@@ -1,0 +1,286 @@
+"""Immutable records and the single transition engine for C3 simulations.
+
+Component modules are adapters: they may construct legacy ``row.Tile`` values,
+but no component owns runtime state.  The engine below is the sole authority
+for manifests, frontiers, attachment checks, and JSON events.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from functools import cached_property
+import hashlib
+import json
+from types import MappingProxyType
+from typing import Iterable, Mapping, Optional, Protocol, Sequence, Tuple
+
+
+Point = tuple[int, int, int]
+Face = Optional[str]
+Faces = Tuple[Face, Face, Face, Face, Face, Face]
+DIRS = ("xm", "xp", "ym", "yp", "zm", "zp")
+VECS: tuple[Point, ...] = (
+    (-1, 0, 0), (1, 0, 0), (0, -1, 0),
+    (0, 1, 0), (0, 0, -1), (0, 0, 1),
+)
+OPPOSITE = (1, 0, 3, 2, 5, 4)
+
+
+def _digest(value: object) -> str:
+    encoded = json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def add(a: Point, b: Point) -> Point:
+    return (a[0] + b[0], a[1] + b[1], a[2] + b[2])
+
+
+@dataclass(frozen=True, order=True)
+class TileType:
+    faces: Faces
+
+    @cached_property
+    def type_id(self) -> str:
+        return _digest([face or "" for face in self.faces])[:20]
+
+
+@dataclass(frozen=True, order=True)
+class Occurrence:
+    position: Point
+    tile_type: TileType
+    role: str
+    owner: str = ""
+
+    @classmethod
+    def from_tile(cls, tile: object) -> "Occurrence":
+        return cls(tuple(tile.pos), TileType(tuple(tile.faces)), tile.role, tile.owner)
+
+
+@dataclass(frozen=True)
+class InventoryIdentity:
+    name: str
+    face_types: int
+    type_sha256: str
+
+
+@dataclass(frozen=True)
+class Inventory:
+    name: str
+    entries: tuple[tuple[TileType, str], ...]
+
+    @classmethod
+    def from_stock(cls, name: str, stock: Mapping[tuple[Face, ...], object]) -> "Inventory":
+        entries = tuple(sorted(
+            ((TileType(tuple(key)), tile.role) for key, tile in stock.items()),
+            key=lambda item: tuple(face or "" for face in item[0].faces),
+        ))
+        if len({tile_type for tile_type, _ in entries}) != len(entries):
+            raise ValueError(f"{name}: duplicate face type")
+        return cls(name, entries)
+
+    @cached_property
+    def roles(self) -> Mapping[TileType, str]:
+        return MappingProxyType(dict(self.entries))
+
+    @cached_property
+    def index(self) -> Mapping[tuple[int, str], frozenset[TileType]]:
+        mutable: dict[tuple[int, str], set[TileType]] = {}
+        for tile_type, _ in self.entries:
+            for direction, label in enumerate(tile_type.faces):
+                if label is not None:
+                    mutable.setdefault((direction, label), set()).add(tile_type)
+        return MappingProxyType({key: frozenset(values) for key, values in mutable.items()})
+
+    @cached_property
+    def identity(self) -> InventoryIdentity:
+        rows = sorted([face or "" for face in tile_type.faces] for tile_type, _ in self.entries)
+        return InventoryIdentity(self.name, len(self.entries), _digest(rows))
+
+
+@dataclass(frozen=True)
+class Manifest:
+    occurrences: tuple[Occurrence, ...]
+
+    @classmethod
+    def from_tiles(cls, tiles: Mapping[Point, object] | Iterable[object]) -> "Manifest":
+        values = tiles.values() if isinstance(tiles, Mapping) else tiles
+        return cls.from_occurrences(Occurrence.from_tile(tile) for tile in values)
+
+    @classmethod
+    def from_occurrences(cls, values: Iterable[Occurrence]) -> "Manifest":
+        occurrences = tuple(sorted(values, key=lambda value: value.position))
+        if len({value.position for value in occurrences}) != len(occurrences):
+            raise ValueError("manifest has duplicate coordinates")
+        return cls(occurrences)
+
+    @cached_property
+    def by_position(self) -> Mapping[Point, Occurrence]:
+        return MappingProxyType({value.position: value for value in self.occurrences})
+
+    @cached_property
+    def sha256(self) -> str:
+        return _digest([[list(value.position), list(value.tile_type.faces)]
+                        for value in self.occurrences])
+
+    def place(self, occurrence: Occurrence) -> "Manifest":
+        if occurrence.position in self.by_position:
+            raise ValueError(f"occupied position: {occurrence.position}")
+        return Manifest.from_occurrences((*self.occurrences, occurrence))
+
+
+@dataclass(frozen=True, order=True)
+class FrontierCell:
+    position: Point
+    candidates: tuple[TileType, ...]
+
+
+@dataclass(frozen=True)
+class Frontier:
+    cells: tuple[FrontierCell, ...]
+
+    @classmethod
+    def complete(cls, manifest: Manifest, inventory: Inventory) -> "Frontier":
+        placed = manifest.by_position
+        candidates: dict[Point, set[TileType]] = {}
+        index = inventory.index
+        for occurrence in manifest.occurrences:
+            for outward, vector in enumerate(VECS):
+                label = occurrence.tile_type.faces[outward]
+                position = add(occurrence.position, vector)
+                if label is None or position in placed:
+                    continue
+                receivers = index.get((OPPOSITE[outward], label), frozenset())
+                if receivers:
+                    candidates.setdefault(position, set()).update(receivers)
+        return cls._from_mapping(candidates)
+
+    @classmethod
+    def _from_mapping(cls, values: Mapping[Point, Iterable[TileType]]) -> "Frontier":
+        cells = []
+        for position, types in values.items():
+            ordered = tuple(sorted(set(types), key=lambda t: tuple(face or "" for face in t.faces)))
+            if ordered:
+                cells.append(FrontierCell(position, ordered))
+        return cls(tuple(sorted(cells, key=lambda cell: cell.position)))
+
+    @cached_property
+    def by_position(self) -> Mapping[Point, tuple[TileType, ...]]:
+        return MappingProxyType({cell.position: cell.candidates for cell in self.cells})
+
+    def after_placement(self, before: Manifest, after: Manifest,
+                        occurrence: Occurrence, inventory: Inventory) -> "Frontier":
+        # Only the occupied site and its six neighbours can change.  Returning
+        # a new value keeps state immutable while retaining linear replay cost.
+        values = {cell.position: set(cell.candidates) for cell in self.cells
+                  if cell.position != occurrence.position}
+        placed = after.by_position
+        index = inventory.index
+        for vector in VECS:
+            position = add(occurrence.position, vector)
+            if position in placed:
+                values.pop(position, None)
+                continue
+            found: set[TileType] = set()
+            for direction, neighbour_vector in enumerate(VECS):
+                neighbour = placed.get(add(position, neighbour_vector))
+                if neighbour is None:
+                    continue
+                label = neighbour.tile_type.faces[OPPOSITE[direction]]
+                if label is not None:
+                    found.update(index.get((direction, label), frozenset()))
+            if found:
+                values[position] = found
+            else:
+                values.pop(position, None)
+        return Frontier._from_mapping(values)
+
+
+@dataclass(frozen=True)
+class Step:
+    phase: str
+    occurrence: Occurrence
+
+
+@dataclass(frozen=True)
+class Event:
+    absolute_step: int
+    phase: str
+    phase_step: int
+    kind: str
+    intended: Occurrence
+    frontier_before: Frontier
+    parent_position: Point | None
+    child_to_parent: str | None
+    manifest_tiles_before: int
+    manifest_sha256_before: str
+
+
+@dataclass(frozen=True)
+class EngineState:
+    manifest: Manifest
+    frontier: Frontier
+
+
+@dataclass(frozen=True)
+class RunResult:
+    initial_manifest: Manifest
+    final_state: EngineState
+    events: tuple[Event, ...]
+    completed_by_phase: tuple[tuple[str, int], ...]
+    errors: tuple[str, ...]
+
+
+class ComponentAdapter(Protocol):
+    """Pure bridge from a component fixture to the unified engine."""
+
+    @property
+    def inventory(self) -> Inventory: ...
+    def initial_manifest(self, payload: tuple[int, ...]) -> Manifest: ...
+    def schedule(self, payload: tuple[int, ...]) -> Sequence[Step]: ...
+
+
+def positive_parents(occurrence: Occurrence, manifest: Manifest) -> tuple[tuple[Point, str], ...]:
+    placed = manifest.by_position
+    answer = []
+    for direction, vector in enumerate(VECS):
+        neighbour_position = add(occurrence.position, vector)
+        neighbour = placed.get(neighbour_position)
+        label = occurrence.tile_type.faces[direction]
+        if (neighbour is not None and label is not None
+                and neighbour.tile_type.faces[OPPOSITE[direction]] == label):
+            answer.append((neighbour_position, DIRS[direction]))
+    return tuple(answer)
+
+
+class Simulator:
+    def run(self, adapter: ComponentAdapter, payload: tuple[int, ...],
+            *, stop_at_divergence: bool = True) -> RunResult:
+        inventory = adapter.inventory
+        initial = adapter.initial_manifest(payload)
+        state = EngineState(initial, Frontier.complete(initial, inventory))
+        counts: dict[str, int] = {}
+        events: list[Event] = []
+        errors: list[str] = []
+        for absolute_step, step in enumerate(adapter.schedule(payload)):
+            expected = {step.occurrence.position: (step.occurrence.tile_type,)}
+            parents = positive_parents(step.occurrence, state.manifest)
+            singleton = dict(state.frontier.by_position) == expected
+            kind = "attachment" if singleton and len(parents) == 1 else "divergence"
+            event = Event(
+                absolute_step, step.phase, counts.get(step.phase, 0), kind,
+                step.occurrence, state.frontier,
+                parents[0][0] if len(parents) == 1 else None,
+                parents[0][1] if len(parents) == 1 else None,
+                len(state.manifest.occurrences), state.manifest.sha256,
+            )
+            events.append(event)
+            if kind == "divergence":
+                if len(parents) != 1:
+                    errors.append(f"step {absolute_step} {step.phase}/{step.occurrence.role} has {len(parents)} parents")
+                if stop_at_divergence:
+                    break
+                continue
+            after = state.manifest.place(step.occurrence)
+            state = EngineState(after, state.frontier.after_placement(
+                state.manifest, after, step.occurrence, inventory))
+            counts[step.phase] = counts.get(step.phase, 0) + 1
+        return RunResult(initial, state, tuple(events), tuple(counts.items()), tuple(errors))

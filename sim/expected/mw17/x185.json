@@ -1,0 +1,284 @@
+{
+  "input_sha256": "55390698e17817f9884ce6891178bdd0bd9742a79ef9d5c263051b138c915631",
+  "code_sha256": "a0ae5b68fbd78fb9f54858f55413eba27688ed5142ec7de27c0da209c6c025e5",
+  "status": "MATCH",
+  "scope": "Complete full-seed positive-ancestry closure; H empty control only; no trichotomy counterexample",
+  "parameters": {
+    "m": 2,
+    "K": 17,
+    "N": 360,
+    "h": 20,
+    "M": 720,
+    "L": 5,
+    "U": 3,
+    "G": 8
+  },
+  "seed_stable": true,
+  "seed_cross_supported": true,
+  "full_face_rows_distinct": true,
+  "seed_bond_edges": 4,
+  "closure": {
+    "prefixes": 27,
+    "leaves": 9,
+    "positioned_types": 27,
+    "max_depth_nonseed": 16,
+    "max_ancestry_length": 17,
+    "bounds": [
+      0,
+      6,
+      -1,
+      2
+    ],
+    "exact_prefix_set_equal": true,
+    "exact_leaf_set_equal": true,
+    "stack_exhausted": true,
+    "every_fresh_type_direction_considered": true,
+    "fresh_type_choices_considered": 1088,
+    "all_inside_true_zone": true,
+    "H_count": 0
+  },
+  "native_word_seed_access": [
+    [
+      1,
+      -1,
+      "seed"
+    ]
+  ],
+  "native_word_bonds_simple": true,
+  "records": [
+    [
+      0,
+      1,
+      0,
+      "S0"
+    ],
+    [
+      1,
+      2,
+      0,
+      "S1"
+    ],
+    [
+      8,
+      3,
+      2,
+      "H2"
+    ],
+    [
+      11,
+      4,
+      0,
+      "S0"
+    ],
+    [
+      12,
+      5,
+      0,
+      "S1"
+    ]
+  ],
+  "candidates": [
+    {
+      "pair": [
+        0,
+        11
+      ],
+      "delta": [
+        3,
+        0
+      ],
+      "first_wrong": {
+        "source": 5,
+        "position": [
+          4,
+          1
+        ],
+        "proposed": "Q0",
+        "actual": "q",
+        "owner": [
+          "word",
+          10
+        ]
+      },
+      "all_native_contacts": [
+        {
+          "source": 5,
+          "position": [
+            4,
+            1
+          ],
+          "proposed": "Q0",
+          "actual": "q",
+          "owner": [
+            "word",
+            10
+          ]
+        },
+        {
+          "source": 6,
+          "position": [
+            4,
+            2
+          ],
+          "proposed": "H0",
+          "actual": "H3",
+          "owner": [
+            "word",
+            9
+          ]
+        }
+      ],
+      "first_wrong_incoming_positive": false,
+      "owner_incoming_face": 0,
+      "forced_pin": {
+        "source": 6,
+        "position": [
+          4,
+          2
+        ],
+        "proposed": "H0",
+        "actual": "H3",
+        "owner": [
+          "word",
+          9
+        ]
+      },
+      "phase_residue": [
+        1,
+        2
+      ],
+      "phase_alias_indices": [
+        6,
+        9
+      ],
+      "next_step": [
+        1,
+        0
+      ],
+      "pinned_east": 0
+    },
+    {
+      "pair": [
+        1,
+        12
+      ],
+      "delta": [
+        3,
+        0
+      ],
+      "first_wrong": {
+        "source": 5,
+        "position": [
+          4,
+          1
+        ],
+        "proposed": "Q0",
+        "actual": "q",
+        "owner": [
+          "word",
+          10
+        ]
+      },
+      "all_native_contacts": [
+        {
+          "source": 5,
+          "position": [
+            4,
+            1
+          ],
+          "proposed": "Q0",
+          "actual": "q",
+          "owner": [
+            "word",
+            10
+          ]
+        },
+        {
+          "source": 6,
+          "position": [
+            4,
+            2
+          ],
+          "proposed": "H0",
+          "actual": "H3",
+          "owner": [
+            "word",
+            9
+          ]
+        }
+      ],
+      "first_wrong_incoming_positive": false,
+      "owner_incoming_face": 0,
+      "forced_pin": {
+        "source": 6,
+        "position": [
+          4,
+          2
+        ],
+        "proposed": "H0",
+        "actual": "H3",
+        "owner": [
+          "word",
+          9
+        ]
+      },
+      "phase_residue": [
+        1,
+        2
+      ],
+      "phase_alias_indices": [
+        6,
+        9
+      ],
+      "next_step": [
+        1,
+        0
+      ],
+      "pinned_east": 0
+    }
+  ],
+  "native_west_seams": [
+    [
+      3,
+      3,
+      1,
+      "Q2",
+      8
+    ],
+    [
+      4,
+      2,
+      1,
+      "Q1",
+      7
+    ]
+  ],
+  "west_full_states_and_labels_distinct": true,
+  "ledger": [
+    [
+      "MATCH",
+      "Complete27prefixes,9leaves,allfullseedroots; exact sets equal frozen data"
+    ],
+    [
+      "MATCH",
+      "Seed stable by four positive bond edges; five cross-supported tiles"
+    ],
+    [
+      "MATCH",
+      "m2 K17 N360 h20; allreachableplacements in truezone,H empty"
+    ],
+    [
+      "MATCH",
+      "Nativeword positive,simple,seed-accessible; L5 U3 G8"
+    ],
+    [
+      "MATCH",
+      "Both recordpairs firstwrong source5\u2192q@4,1; nextphaseposition pinnedH3@4,2 has E0"
+    ],
+    [
+      "MATCH",
+      "NativeWESTfullstates and usedlabels have no repeats"
+    ]
+  ],
+  "elapsed_seconds": 0.001363
+}

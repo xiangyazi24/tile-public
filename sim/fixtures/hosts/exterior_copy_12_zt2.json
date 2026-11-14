@@ -1,0 +1,29 @@
+{
+  "schema_version": "zt2-literal-constraints-v1",
+  "id": "EXTERIOR-COPY-12",
+  "m": 4,
+  "h": 40,
+  "sign": 1,
+  "old_edges": [[[4,6],[5,6]],[[16,6],[17,6]]],
+  "current_period_waypoints": [[40,0],[41,0],[41,-2],[48,-2],[48,4],[60,4],[60,1],[52,1],[52,0]],
+  "current_cutoff_receiver": [53,0],
+  "old_target_segment_waypoints": [[61,-3],[56,-3],[56,-2]],
+  "target": [56,-2],
+  "target_type": "tau_A",
+  "current_source_type": "tau_C",
+  "required_fulltype_inequality": ["tau_A","tau_C"],
+  "required_old_P4": true,
+  "required_target_after_old_cutoff": true,
+  "required_current_compatible_with_old_F": true,
+  "selected_ell": null,
+  "old_original": null,
+  "current_original": null,
+  "full_table": null,
+  "zone": null,
+  "source": {
+    "paper": "383-pro-S250.md section 5",
+    "paper_sha256": "68d5b8990d70809da9af271c5f7c92304e29b45015e6af446338e1972dfd2a3e",
+    "plan_head_at_pointer": "14b608664",
+    "scope": "Literal fixed segments and required premises, not an instantiated TAS or actual calls"
+  }
+}

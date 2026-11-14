@@ -1,0 +1,22 @@
+{
+  "schema_version": "zu4-fixed-mixed-prototype-v1",
+  "id": "LOCAL-OLD-P8A-CURRENT-P4-DELTA4",
+  "scope": "One role-reversed mixed-leaf control, not an exact realization of the three 386 templates",
+  "m": 1,
+  "h": 10,
+  "ell2": -5,
+  "zone": {"kind": "box", "box": [-6,17,-4,10]},
+  "seed_waypoints": [[-4,6],[-5,6],[-5,-4],[16,-4],[16,-1]],
+  "common_waypoints": [[-3,6],[10,6],[10,0],[8,0],[8,4],[0,4],[0,0],[1,0],[1,-1],[4,-1],[4,0],[5,0]],
+  "old_tail_waypoints": [[5,0],[6,0],[6,1],[7,1],[7,-2],[13,-2],[13,10]],
+  "current_tail_waypoints": [[5,0],[5,-1],[14,-1],[14,10]],
+  "witness_tail_waypoints": [[5,0],[5,-1],[8,-1],[8,-2],[14,-2],[14,10]],
+  "old_sender_positions": [[0,0],[4,0]],
+  "current_sender_positions": [[5,-1],[9,-1]],
+  "target": [10,-1],
+  "witness_source": [14,-1],
+  "current_source": [6,-1],
+  "declared_identifications": {"T": [[1,0],[5,0]], "A": ["P@10,-1","C@14,-1"], "C_Q_prefix": "C at5..8,-1 has old native1..4,-1 fulltypes"},
+  "actual_H_completeness": "NOT_CLAIMED",
+  "frozen_MW17_frame": "NOT_SATISFIED_LOCAL_CONNECTED_SEED"
+}

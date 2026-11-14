@@ -1,0 +1,87 @@
+{
+  "schema": "sim-paper1-direction-map-golden-v1",
+  "fixture_id": "P1-FIRST-ADAPTER-DIRECTION-MAP",
+  "source_order": [
+    "xm",
+    "xp",
+    "ym",
+    "yp",
+    "zm",
+    "zp"
+  ],
+  "source_faces": [
+    "label_xm",
+    "label_xp",
+    "label_ym",
+    "label_yp",
+    "label_zm",
+    "label_zp"
+  ],
+  "core_order": [
+    "+x",
+    "-x",
+    "+y",
+    "-y",
+    "+z",
+    "-z"
+  ],
+  "core_take_source_indices": [
+    1,
+    0,
+    3,
+    2,
+    5,
+    4
+  ],
+  "expected_core_faces": [
+    "label_xp",
+    "label_xm",
+    "label_yp",
+    "label_ym",
+    "label_zp",
+    "label_zm"
+  ],
+  "expected_core_axes": [
+    [
+      1,
+      0,
+      0
+    ],
+    [
+      -1,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      0
+    ],
+    [
+      0,
+      -1,
+      0
+    ],
+    [
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      -1
+    ]
+  ],
+  "expected_core_opposite": [
+    1,
+    0,
+    3,
+    2,
+    5,
+    4
+  ],
+  "scope": "Golden declared permutation and canonical core-axis contract only. No actual paper1 adapter or port is implemented.",
+  "actual_paper1_adapter_first_fixture": "PENDING_PORT",
+  "authority": "[historical locator omitted]"
+}

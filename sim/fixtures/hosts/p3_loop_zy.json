@@ -1,0 +1,13 @@
+{
+  "schema_version":"zy-accepted-receipt-loop-audit-v1",
+  "expected_rows":25,
+  "inputs":[
+    {"id":"SHIFT","path":"sim/validation/check-zs/shift.json","sha256":"5c03ec4c0203db1f751a01a28d1a178c953d9b4fcd938e19a7a7834adfa66114", "historical_sha256": "23b7460ee343a72915209f03e3da732fd54fcb7a741108abdd0914f1969b8025","source_commit":"85d5e1f9da4200b050f907ffeca02c17e0e92ceb","fixture":"sim/fixtures/hosts/shift4_postfork_zs.json","fixture_sha256":"5c03ec4c0203db1f751a01a28d1a178c953d9b4fcd938e19a7a7834adfa66114"},
+    {"id":"zt","path":"sim/validation/check-zt/direct.json","sha256":"1c192a6f977996233687da4324ea580d408bd7e03fef0abc957472a64b705693","source_commit":"5c48f9d7d6cb86f0df491fe7a36758b002b58420"},
+    {"id":"zu","path":"sim/validation/check-zu/attempts.json","sha256":"701473ae16ac2c49a4682b3ed8b0bee1c35809760cffb46fcc3d99509e61be87","source_commit":"a7c7eb92555f3f8f2ca6c87dfebb13fdcd5a51fc"},
+    {"id":"zv","path":"sim/validation/check-zv/attempts.json","sha256":"f946a5092cc3c3784d1eed8dc430bfaab3c7ee9752827318090d61451b119226","source_commit":"267bc9f3eb4c208da14e3fc7c15f7ca5c9600dcf"},
+    {"id":"zw","path":"sim/validation/check-zw/attempts.json","sha256":"88b08a232c72aae14b89cff73ee21ab61561d4dc1284e00853911b0b622a2408","source_commit":"fbaa4175db7152c7f6f269d428a5c06314abafe1"},
+    {"id":"zx","path":"sim/validation/check-zx/attempts.json","sha256":"17f2905fbff3df4a7ed48ff0c393ee5efa2266a30d593e5b0595d3725d6e66ad","source_commit":"44cc2f53cb9ff02f6aea721184f6a2e35253a016"}
+  ],
+  "scope":"Every available old-record attempt, including rejected/unavailable rows; no call/replay/census reruns"
+}

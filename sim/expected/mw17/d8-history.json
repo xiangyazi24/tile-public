@@ -1,0 +1,313 @@
+{
+  "W1_checkpoint_donor_observations": 2,
+  "checkpoint_unit": "role-specific checkpoints, not distinct assemblies",
+  "checkpoints": [
+    {
+      "INV_current": true,
+      "W1_donors": [],
+      "assembly_sha256": "b35ee49b3a742f03ed542619e4b6363e4f34658f21c9743633ce4a0b04eded02",
+      "assembly_size": 1,
+      "completed_history_choices": [],
+      "current_compatible": true,
+      "last_contact": {
+        "contacts": [],
+        "e": null,
+        "tau": null
+      },
+      "own_partial": null,
+      "scope": "LIVE_PRE_STAGE",
+      "stage": 0
+    },
+    {
+      "INV_current": true,
+      "W1_donors": [
+        {
+          "call_index": 1,
+          "cutoff": 58,
+          "cutoff_edge_retained": true,
+          "cutoff_sender_retained": true,
+          "delta": [
+            10,
+            1
+          ],
+          "first_blocking_record_for_earlier_J": "NOT_APPLICABLE: rollback INV did not fail; J is current path or later",
+          "leaf": "P4",
+          "least_compatible_J": 1,
+          "q": 77,
+          "reference_index": 59,
+          "regime": "post",
+          "retained_length": 60,
+          "rollback_COMP_indices": [
+            1
+          ],
+          "rollback_INV_current": true,
+          "rollback_compatible_predecessors": [],
+          "same_ell_height_sign": true,
+          "source_a": 14,
+          "source_tile": [
+            12,
+            3,
+            "A@12,3"
+          ],
+          "source_u": 48,
+          "stage": 0,
+          "tail_collision": [
+            12,
+            3,
+            "A@22,4"
+          ],
+          "tail_r": 17,
+          "tail_successor": [
+            12,
+            4,
+            "A@22,5"
+          ],
+          "zero_seam": true
+        }
+      ],
+      "assembly_sha256": "230721d81ea7ed2bb66cd12caa810052c4220797eb5b8127542986099c57f547",
+      "assembly_size": 61,
+      "completed_history_choices": [
+        [
+          0,
+          1
+        ]
+      ],
+      "current_compatible": true,
+      "last_contact": {
+        "contacts": [
+          {
+            "call_index": 1,
+            "cutoff": 58,
+            "cutoff_edge_retained": true,
+            "cutoff_sender_retained": true,
+            "leaf": "P4",
+            "reference_index": 59,
+            "regime": "post",
+            "retained_length": 60,
+            "same_ell_height_sign": true,
+            "stage": 0
+          }
+        ],
+        "e": 59,
+        "g_star": {
+          "height": 3,
+          "index": 3,
+          "sign": 1,
+          "typed_edge": [
+            [
+              1,
+              3,
+              "A@1,3"
+            ],
+            [
+              2,
+              3,
+              "A@2,3"
+            ]
+          ]
+        },
+        "tau": [
+          17,
+          1,
+          "A@8,0"
+        ]
+      },
+      "own_partial": null,
+      "scope": "LIVE_PRE_STAGE",
+      "stage": 1
+    },
+    {
+      "INV_current": true,
+      "W1_donors": [
+        {
+          "call_index": 1,
+          "cutoff": 58,
+          "cutoff_edge_retained": true,
+          "cutoff_sender_retained": true,
+          "delta": [
+            10,
+            1
+          ],
+          "first_blocking_record_for_earlier_J": "NOT_APPLICABLE: rollback INV did not fail; J is current path or later",
+          "leaf": "P4",
+          "least_compatible_J": 1,
+          "q": 77,
+          "reference_index": 59,
+          "regime": "post",
+          "retained_length": 60,
+          "rollback_COMP_indices": [
+            1
+          ],
+          "rollback_INV_current": true,
+          "rollback_compatible_predecessors": [],
+          "same_ell_height_sign": true,
+          "source_a": 14,
+          "source_tile": [
+            12,
+            3,
+            "A@12,3"
+          ],
+          "source_u": 48,
+          "stage": 0,
+          "tail_collision": [
+            12,
+            3,
+            "A@22,4"
+          ],
+          "tail_r": 17,
+          "tail_successor": [
+            12,
+            4,
+            "A@22,5"
+          ],
+          "zero_seam": true
+        }
+      ],
+      "assembly_sha256": "230721d81ea7ed2bb66cd12caa810052c4220797eb5b8127542986099c57f547",
+      "assembly_size": 61,
+      "completed_history_choices": [
+        [
+          0,
+          1
+        ]
+      ],
+      "current_compatible": true,
+      "last_contact": {
+        "contacts": [
+          {
+            "call_index": 1,
+            "cutoff": 58,
+            "cutoff_edge_retained": true,
+            "cutoff_sender_retained": true,
+            "leaf": "P4",
+            "reference_index": 59,
+            "regime": "post",
+            "retained_length": 60,
+            "same_ell_height_sign": true,
+            "stage": 0
+          }
+        ],
+        "e": 59,
+        "g_star": {
+          "height": 3,
+          "index": 3,
+          "sign": 1,
+          "typed_edge": [
+            [
+              1,
+              3,
+              "A@1,3"
+            ],
+            [
+              2,
+              3,
+              "A@2,3"
+            ]
+          ]
+        },
+        "tau": [
+          17,
+          1,
+          "A@8,0"
+        ]
+      },
+      "own_partial": {
+        "J_conflicting_placement_made": false,
+        "alpha_unchanged": true,
+        "call_index": 0,
+        "first_unretained_proposal": [
+          13,
+          1,
+          "A@14,1"
+        ],
+        "first_unretained_reference_index": 55,
+        "installed_type_at_stop": "A@4,0",
+        "new_placements": 0,
+        "retained_length": 55
+      },
+      "scope": "POST_OWN_SURVIVOR",
+      "stage": 1
+    }
+  ],
+  "complete_H_members": 6,
+  "completed_blocking_transitions": 2,
+  "distinct_terminal_histories": [
+    {
+      "raw_vector_multiplicity": 20,
+      "status": "ALL_BLOCKED",
+      "trace": [
+        {
+          "call_index": 0,
+          "leaf": "P4",
+          "retained": 59,
+          "stage": 0,
+          "survives": false
+        },
+        {
+          "skip": true,
+          "stage": 1
+        },
+        {
+          "skip": true,
+          "stage": 2
+        },
+        {
+          "skip": true,
+          "stage": 3
+        },
+        {
+          "skip": true,
+          "stage": 4
+        },
+        {
+          "skip": true,
+          "stage": 5
+        }
+      ]
+    },
+    {
+      "raw_vector_multiplicity": 20,
+      "status": "FIRST_FAILED_STAGE",
+      "trace": [
+        {
+          "call_index": 1,
+          "leaf": "P4",
+          "retained": 60,
+          "stage": 0,
+          "survives": false
+        },
+        {
+          "call_index": 0,
+          "leaf": "P4",
+          "retained": 55,
+          "stage": 1,
+          "survives": true
+        }
+      ]
+    }
+  ],
+  "domain_lengths": [
+    2,
+    1,
+    2,
+    1,
+    5,
+    2
+  ],
+  "fixed_frame_status": "FAIL: sourceN10<2020,ell1.5!=705.5; all findings are local to this existing system",
+  "physical_W1_state_donor_count": 1,
+  "qualifying_rollback_INV_failure_observations": 0,
+  "raw_complete_vectors": 40,
+  "raw_vector_terminal_statuses": {
+    "ALL_BLOCKED": 20,
+    "FIRST_FAILED_STAGE": 20
+  },
+  "rollback_branches": [],
+  "saved_call_count": 13,
+  "scope": "complete saved D8 H/call domains only; no new census; every vector stops at first failed stage",
+  "source_pin": "864326c91",
+  "status": "MATCH_FIXED_HISTORY_TRAVERSAL",
+  "unique_checkpoints": 3,
+  "unique_current_assembly_states": 2
+}

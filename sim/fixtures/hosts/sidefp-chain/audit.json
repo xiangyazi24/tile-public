@@ -1,0 +1,51 @@
+{
+ "canonical": [
+  {
+   "model_ref": "sim/fixtures/hosts/endpoint-collar/433-B1c.json",
+   "model_sha256": "fa77cf7b179069e184800d51d205ff3cf15efbfe6204aae5192bd7f0efde2e80",
+   "record_ref": "[historical locator omitted]",
+   "record_sha256": "86a4bfb338c20c6f47c338aa24474aed1ee107b4c0d6c1d6ee9d6b2eeb4d39c8"
+  },
+  {
+   "model_ref": "sim/fixtures/hosts/endpoint-collar/433-C1c.json",
+   "model_sha256": "5198905c0e8da7b4156b260bf2564f981b3f84ead4257c3644b1496dc8cf7288",
+   "record_ref": "[historical locator omitted]",
+   "record_sha256": "3784d325f59bdf75e35dd6f35ae8b2457c3a81664e5b96fcc2df0b423678f426"
+  },
+  {
+   "model_ref": "sim/fixtures/hosts/endpoint-collar/433-C1c4.json",
+   "model_sha256": "bb041a3bc5af8a05901203604357b2ddc05ba44cfff844c7998783fbb6f0455e",
+   "record_ref": "[historical locator omitted]",
+   "record_sha256": "a86349e4b19bc9fff475ac9aab205082797ea39554b6e563192d8b8c8c3ca653"
+  },
+  {
+   "model_ref": "sim/fixtures/hosts/endpoint-collar/433-C2c.json",
+   "model_sha256": "48fa366ddd5ff05c056a0f7671fef928a5b9d2dfbdb21436a1da24fb00fef571",
+   "record_ref": "[historical locator omitted]",
+   "record_sha256": "f364ac594b4af8d9bd1a91c5d8737153f727cfc9bf709dcbb5b95b421a101336"
+  }
+ ],
+ "depth_control": {
+  "model_ref": "sim/fixtures/hosts/double_hook_25_321.json",
+  "model_sha256": "1eda21379b334c9a1bfcaa85eabd321ad400e339beaaedb3f506d2244af6da95",
+  "record_ref": "sim/validation/intersection-package.json",
+  "record_sha256": "b7fa6483549f2cfb570612b852efda1ae739b354e0cda634d901d3609ff439e0"
+ },
+ "frozen": [
+  {
+   "chronology_scope": "HYPOTHETICAL literal named W then named O; A third step is obstructed by missing REP before native P; B O stage is unreached due rank 1 missing REP; not an actual full schedule",
+   "model_ref": "sim/fixtures/hosts/actual-history/408-A-seed-shield.json",
+   "model_sha256": "b13a2eae14e456d00ed460bbbfdd915549dd3b410018bf551b20784343a12ed6",
+   "record_ref": "[historical locator omitted]",
+   "record_sha256": "ce8d30b639f096084a553bd4346556bc2b654cf5d5920adc551d38fa63d741ab"
+  },
+  {
+   "chronology_scope": "HYPOTHETICAL literal named W then named O; A third step is obstructed by missing REP before native P; B O stage is unreached due rank 1 missing REP; not an actual full schedule",
+   "model_ref": "sim/fixtures/hosts/actual-history/408-B-seed-shield.json",
+   "model_sha256": "c886ebe35e1154f4fe275359ef64dfacb61208f6b9480cc47352529e90d475f4",
+   "record_ref": "[historical locator omitted]",
+   "record_sha256": "155e5ec0d8a695f5d2030c8919c0bee522c311b339d7027ec2277242f7ae3b19"
+  }
+ ],
+ "schema": "sidefp-chain/1"
+}

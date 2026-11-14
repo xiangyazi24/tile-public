@@ -1,0 +1,16 @@
+{
+  "schema_version": "zu4-nonP4-required-fields-v1",
+  "source": {"paper": "386-pro-S253.md section 5", "paper_sha256": "41ef8fe94a1242d1e774d4ec67d3b318782ee7e6d98c052132b207beae8f262c"},
+  "delta": [4,0],
+  "target": [4,0],
+  "minus_source": [0,0],
+  "plus_source": [8,0],
+  "m": null,
+  "records": [
+    {"id": "OPPOSITE-SOURCE-4", "old_leaf_options": ["P4","P9"], "current_leaf": "P8a", "old_source_sign": -1, "current_source_sign": 1, "full_table": null, "raw_words": null},
+    {"id": "UNINSTALLED-WITNESS-4", "same_source_variants": [["P8a","P8a",1],["P9","P9",-1]], "full_table": null, "raw_words": null},
+    {"id": "P8A-NATIVE-OWNER-4", "old_leaf": "P8a", "old_native_owner_at_i_plus_one": true, "required_f_le_i": true, "required_aligned_through_fork": true, "required_delta_minus_one_ge_KO_plus_one": true, "required_postfork_current_cutoff": true, "required_P_avoids_owner": true, "full_table": null, "raw_words": null}
+  ],
+  "fifth_control_receipt": {"path": "sim/validation/check-zu/attempts.json", "sha256": "701473ae16ac2c49a4682b3ed8b0bee1c35809760cffb46fcc3d99509e61be87", "source_commit": "a7c7eb92555f3f8f2ca6c87dfebb13fdcd5a51fc"},
+  "D8_constructor_audit": {"source_commit": "a7fccc78a189d5b944602e558660edd8976aebf4", "path": "[historical locator omitted]", "blob": "73ad313619af4ace6ba6a7b41f289410eb95ff50", "sha256": "68863c00aca2a7cd87a080c71bf7a5c36711227fbd41c2355ebc5764831855e7", "source_pair": ["(I,0)","(J1,1)"], "other_pair": ["(G0,0)","(J,1)"], "dy_invariant": 1, "exact_delta4_0_by_parameters": false, "execution": "NOT_RUN_READ_ONLY_SOURCE_AUDIT"}
+}

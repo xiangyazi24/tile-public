@@ -1,0 +1,151 @@
+"""Seeded aTAM simulator (any temperature, d = 2 or 3).
+
+UNTRUSTED discovery aid: runs are for building intuition, generating
+manifests, and sanity-checking dynamics claims before formalization. A run
+proves nothing; producibility claims go through Lean.
+
+Model (matches the frozen semantics): tiles have one glue per oriented face;
+a glue is (label, strength) with strength ≥ 0; two abutting faces contribute
+their common strength iff label AND strength agree; a placement at an empty
+cell is legal iff the sum of contributions over occupied neighbours reaches
+the temperature. One tile per step, nondeterminism resolved by a seeded RNG
+or a caller-provided chooser.
+"""
+from __future__ import annotations
+import random
+from dataclasses import dataclass, field
+from .manifest import Manifest
+
+AXES2 = [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0)]
+AXES3 = AXES2 + [(0, 0, 1), (0, 0, -1)]
+OPP = {"E": "W", "W": "E", "N": "S", "S": "N", "U": "D", "D": "U"}
+DIRNAME = {(1, 0, 0): "E", (-1, 0, 0): "W", (0, 1, 0): "N", (0, -1, 0): "S",
+           (0, 0, 1): "U", (0, 0, -1): "D"}
+
+
+@dataclass(frozen=True)
+class Glue:
+    label: str
+    strength: int
+
+
+NULL = Glue("", 0)
+
+
+@dataclass(frozen=True)
+class TileType:
+    name: str
+    glues: tuple  # dict-like: mapping dir-name -> Glue, frozen as tuple of pairs
+    role: str = "simtile"
+
+    def glue(self, dirname):
+        for k, v in self.glues:
+            if k == dirname:
+                return v
+        return NULL
+
+
+def tile(name, role="simtile", **kw):
+    """tile('armT', E=('g4',2), W=('g4',2))"""
+    glues = tuple((k, Glue(lbl, s)) for k, (lbl, s) in kw.items())
+    return TileType(name, glues, role)
+
+
+def _match(a: Glue, b: Glue) -> int:
+    return a.strength if (a.label == b.label and a.strength == b.strength
+                          and a.strength > 0) else 0
+
+
+@dataclass
+class System:
+    tiles: list
+    seed: dict            # {(x,y,z): TileType}
+    temperature: int = 2
+    dim: int = 2
+
+    def axes(self):
+        return AXES2 if self.dim == 2 else AXES3
+
+
+@dataclass
+class Run:
+    system: System
+    rng: random.Random = field(default_factory=lambda: random.Random(0))
+    chooser: object = None      # optional fn(candidates) -> candidate
+    assembly: dict = field(default_factory=dict)
+    history: list = field(default_factory=list)
+
+    def __post_init__(self):
+        self.assembly = dict(self.system.seed)
+
+    def strength(self, pos, t: TileType) -> int:
+        x, y, z = pos
+        s = 0
+        for dx, dy, dz in self.system.axes():
+            q = (x + dx, y + dy, z + dz)
+            nb = self.assembly.get(q)
+            if nb is not None:
+                d = DIRNAME[(dx, dy, dz)]
+                s += _match(t.glue(d), nb.glue(OPP[d]))
+        return s
+
+    def frontier(self):
+        cands = []
+        seen = set()
+        for (x, y, z) in self.assembly:
+            for dx, dy, dz in self.system.axes():
+                q = (x + dx, y + dy, z + dz)
+                if q in self.assembly or q in seen:
+                    continue
+                seen.add(q)
+                for t in self.system.tiles:
+                    if self.strength(q, t) >= self.system.temperature:
+                        cands.append((q, t))
+        return cands
+
+    def nondeterministic_sites(self):
+        """Sites where >1 tile type can currently attach — WebTAS's
+        report-nondeterminism; mirrors the determinism side condition the
+        Lean statements carry."""
+        from collections import defaultdict
+        d = defaultdict(set)
+        for pos, t in self.frontier():
+            d[pos].add(t.name)
+        return {p: ns for p, ns in d.items() if len(ns) > 1}
+
+    def step(self) -> bool:
+        cands = self.frontier()
+        if not cands:
+            return False
+        pick = (self.chooser or (lambda cs: self.rng.choice(cs)))(cands)
+        if pick is None:
+            return False
+        pos, t = pick
+        self.assembly[pos] = t
+        self.history.append((pos, t.name))
+        return True
+
+    def run(self, max_steps=10000):
+        n = 0
+        while n < max_steps and self.step():
+            n += 1
+        return n
+
+    def to_manifest(self, title="") -> Manifest:
+        m = Manifest(title=title)
+        for (x, y, z), t in sorted(self.assembly.items()):
+            m.cell(x, y, t.role, z=z,
+                   label=t.name if len(t.name) <= 2 else None)
+        # positive bonds
+        for (x, y, z), t in self.assembly.items():
+            for dx, dy, dz in self.system.axes():
+                if (dx, dy, dz) not in ((1, 0, 0), (0, 1, 0), (0, 0, 1)):
+                    continue  # each undirected edge once
+                q = (x + dx, y + dy, z + dz)
+                nb = self.assembly.get(q)
+                if nb is not None:
+                    d = DIRNAME[(dx, dy, dz)]
+                    if _match(t.glue(d), nb.glue(OPP[d])) > 0:
+                        from .manifest import Bond
+                        m.bonds.append(Bond((x, y, z), q))
+        return m

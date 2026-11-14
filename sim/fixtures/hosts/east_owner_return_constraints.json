@@ -1,0 +1,33 @@
+{
+  "schema_version": "zs2-literal-constraints-v1",
+  "id": "EAST-OWNER-RETURN-SPEC-ONLY",
+  "model_status": "UNSUPPLIED_COMPLETE_TILE_TABLE",
+  "source": {
+    "plan_pin": "03be6514d",
+    "positions": "376-pro-S243.md section 5",
+    "positions_sha256": "b211e45c49fc26eabead215a0755d20b45a4af930b07f43bb7e08bb5cfe347cf",
+    "port_recipe": "378-pro-S245.md section 6.1",
+    "port_recipe_sha256": "acb98cc565e4f044f97e0477a1fdc885d65c9f86e5298bee4ee0c032a0dd6a6b"
+  },
+  "m": 2,
+  "h": 20,
+  "selected_ell2": 1,
+  "old_pair_edges": [[[4,0],[5,0]],[[8,0],[9,0]]],
+  "current_source_edge": [[12,10],[13,10]],
+  "current_cutoff_edge": [[32,4],[33,4]],
+  "current_delta": [20,-6],
+  "earlier_marker": [37,14],
+  "current_fixed_waypoints": [[12,10],[13,10],[13,12],[-10,12],[-10,10],[-11,10],[-11,20],[17,20],[17,3],[32,3],[32,4],[33,4]],
+  "copied_target_X": [10,4],
+  "old_owner_T": [9,4],
+  "old_owner_B": [16,-1],
+  "old_tail_U": [20,-1],
+  "required_ports": {"X":{"W":"q"},"Z":{"E":"q"},"T":{"E":"r","S":"s"},"predecessor_T":{"N":"s"}},
+  "required_inequalities": [["r","q"]],
+  "unused_faces": "null except displayed positive edges and explicit required ports",
+  "type_identifications": "only common old/current prefix and required translated current pump segment",
+  "X_source_preimage": [-10,10],
+  "X_south_alternative_waypoints": [[-10,10],[-10,9],[-9,9],[-9,10],[-9,11],[-10,11]],
+  "X_alternative_closing_edge": [[-9,11],[-10,11]],
+  "unsupplied_objects": ["full NESW inventory","seed","all connector coordinates","complete old reference provenance","actual zone","complete H"]
+}

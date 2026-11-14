@@ -1,0 +1,172 @@
+#!/usr/bin/env python3
+"""Bounded shortest ancestry audit of one W2 control; no assembly census."""
+import hashlib
+import json
+from pathlib import Path
+import resource
+import subprocess
+import time
+
+resource.setrlimit(resource.RLIMIT_CPU, (3, 3))
+START = time.process_time()
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[3]
+PIN = '864326c91023b0a61e4690e63c95dd10065c53d5'
+INPUT = 'plans/conj14/case3/201-support/w2-model.json'
+raw = (ROOT/INPUT).read_bytes()
+assert hashlib.sha256(raw).hexdigest() == 'd5519774d54346ea8003457097b0c425b6b4a741785269717358090c6a5ca513'
+M = json.loads(raw)
+TABLE = M['table_NESW']
+SEED, A, P, Q = M['seed'], M['A'], M['P'], M['Q']
+K,m,N,h = (M[k] for k in ('K','m','N','h'))
+DIRS = [(0,1),(1,0),(0,-1),(-1,0)]
+
+def pos(t):
+    return tuple(t[:2])
+
+def in_zone(t):
+    x,y=t[:2]
+    return ((0<=x<=(N+2)*m-1 and -m<=y<=2*m-1)
+            or (-m<=x<=-1 and 0<=y<=m-1)
+            or (N*m<=x<=(N+3)*m-1 and y>=0))
+
+def positive(a,b):
+    d=(b[0]-a[0],b[1]-a[1])
+    if d not in DIRS:
+        return False
+    k=DIRS.index(d)
+    x,y=TABLE[a[2]][k],TABLE[b[2]][(k+2)%4]
+    return x!=0 and x==y
+
+def successors(t,occupied):
+    out=[]
+    for dx,dy in DIRS:
+        x,y=t[0]+dx,t[1]+dy
+        if (x,y) in occupied:
+            continue
+        for typ in sorted(TABLE):
+            q=[x,y,typ]
+            if positive(t,q):
+                out.append(q)
+    return out
+
+def shortest(base,depth_cap):
+    """All positive simple paths from base up to the first outside depth."""
+    occupied={pos(t) for t in base}
+    frontier=[(root,[],frozenset()) for root in base]
+    counts=[]
+    inspected=0
+    initial=[]
+    for depth in range(1,depth_cap+1):
+        fresh=[]
+        exits=[]
+        for root,path,used in frontier:
+            end=path[-1] if path else root
+            for t in successors(end,occupied|used):
+                nxt=path+[t]
+                inspected+=1
+                assert inspected<10000, 'prefix cap reached: UNKNOWN'
+                if depth==1:
+                    initial.append(t)
+                if not in_zone(t):
+                    exits.append({'anchor':root,'new_tiles':nxt})
+                else:
+                    fresh.append((root,nxt,used|{pos(t)}))
+        counts.append({'depth':depth,'inside_prefixes':len(fresh),'outside_prefixes':len(exits)})
+        if exits:
+            return {'shortest_new_placements':depth,'witness':exits[0],
+                    'all_shorter_depths_complete':True,'counts':counts,
+                    'prefixes_inspected':inspected,'initial_positive_receivers':initial,
+                    'kind':'simple positive ancestry prefixes, not assembly states'}
+        frontier=fresh
+    raise AssertionError('no escape by depth cap: UNKNOWN beyond cap')
+
+def verify_extension(base,anchor,word):
+    occupied={pos(t) for t in base}
+    assert anchor in base
+    previous=anchor
+    for k,t in enumerate(word):
+        assert pos(t) not in occupied and positive(previous,t)
+        assert in_zone(t) == (k<len(word)-1)
+        occupied.add(pos(t))
+        previous=t
+
+global_result=shortest(SEED,6)
+alpha=SEED+Q
+alpha_result=shortest(alpha,11)
+assert global_result['shortest_new_placements']==6
+assert alpha_result['shortest_new_placements']==11
+for base,res in [(SEED,global_result),(alpha,alpha_result)]:
+    verify_extension(base,res['witness']['anchor'],res['witness']['new_tiles'])
+
+# Formal pump vertices are translates of these finite bases.
+BASES={'A':A,'P':P,'Q':Q}
+vx,vy=M['REP']['delta']
+assert vy==-1
+def source_witness(t):
+    for name,word in BASES.items():
+        for k,b in enumerate(word):
+            if t[2]!=b[2]:
+                continue
+            n=b[1]-t[1]
+            if t[:2]==[b[0]+n*vx,b[1]+n*vy]:
+                return {'source':name,'index':k,'coefficient':n}
+    return None
+
+def first_unavailable(word):
+    for k,t in enumerate(word):
+        if source_witness(t) is None:
+            return {'new_index':k,'tile':t}
+    return None
+
+raw_grammar={
+    'seed_shortest_first_unavailable':first_unavailable(global_result['witness']['new_tiles']),
+    'alpha_shortest_first_unavailable':first_unavailable(alpha_result['witness']['new_tiles']),
+    'old_846_ray_first_unavailable':first_unavailable(M['escape']),
+}
+assert raw_grammar['seed_shortest_first_unavailable']['tile']==[1,0,'Corner']
+assert raw_grammar['alpha_shortest_first_unavailable']['tile']==[297,-1,'Turn']
+assert raw_grammar['old_846_ray_first_unavailable']['tile']==[147,0,'Run']
+i,j=M['REP']['i'],M['REP']['j']
+end=848
+deletion=A[:i+1]+[[x-vx,y-vy,t] for x,y,t in A[j+1:end+1]]
+assert len(deletion)==694 and deletion[-1]==[690,4,'UpV']
+verify_extension(SEED,SEED[0],deletion)
+assert all(source_witness(t) is not None for t in deletion)
+alpha_map={pos(t):t for t in alpha}
+conflicts=[{'index':k,'proposed':t,'owner':alpha_map[pos(t)]}
+           for k,t in enumerate(deletion)
+           if pos(t) in alpha_map and t[2]!=alpha_map[pos(t)][2]]
+assert conflicts[0]['proposed']==[148,1,'H'] and conflicts[0]['owner']==[148,1,'B']
+q=452
+seed_prefix_first=[A[0][0]+vx,A[0][1]+vy,A[0][2]]
+assert P[q]==[150,-1,'Turn'] and seed_prefix_first==[151,-1,'Run']
+assert not positive(P[q],seed_prefix_first)
+result={
+    'status':'PASS','source_pin':PIN,'input':INPUT,'input_sha256':hashlib.sha256(raw).hexdigest(),
+    'seed_global':global_result,'from_alpha':alpha_result,'raw_escape_grammar':raw_grammar,
+    'literal_SCFPE3':{'expression':{'concat':[{'source':'A','inclusive_indices':[0,i]},
+        {'source':'A','inclusive_indices':[j+1,end],'translate':[-vx,-vy]}]},
+        'new_placements_from_seed':len(deletion),'first_outside':deletion[-1],
+        'all_earlier_tiles_in_true_Z':True,'positive_simple_full_seed_clear':True,
+        'alpha_compatible':False,'first_alpha_conflict':conflicts[0],
+        'minimal_within_source_grammar':'NOT_CLAIMED','word':deletion},
+    'seed_prefix_from_W2_hit':{'start':P[q],'first_proposal':seed_prefix_first,
+        'start_E':TABLE['Turn'][1],'receiver_W':TABLE['Run'][3],'positive':False},
+    'global_premise_status':{'Z3':False,'INV':'NOT_SUPPLIED','complete_H':'NOT_SUPPLIED'},
+}
+(HERE/'m1-check-result.json').write_text(json.dumps(result,sort_keys=True,indent=2)+'\n')
+sources=[]
+for p in ['plans/conj14/PLAN.md','plans/conj14/rounds/r07-dot.md',
+          'plans/conj14/case3/293-pro-S161.md','plans/conj14/case3/300-pro-S168.md',INPUT]:
+    b=subprocess.check_output(['git','show',f'{PIN}:{p}'],cwd=ROOT)
+    blob=subprocess.check_output(['git','rev-parse',f'{PIN}:{p}'],cwd=ROOT,text=True).strip()
+    sources.append({'path':p,'blob':blob,'sha256':hashlib.sha256(b).hexdigest()})
+receipt={'command':'python3 -I plans/conj14/case3/202-support/m1-check.py',
+    'cpu_limit_seconds':3,'cpu_seconds':time.process_time()-START,'status':'PASS',
+    'sources':sources,'files':{name:hashlib.sha256((HERE/name).read_bytes()).hexdigest()
+                             for name in ['m1-check.py','m1-check-result.json']}}
+(HERE/'m1-check-receipt.json').write_text(json.dumps(receipt,sort_keys=True,indent=2)+'\n')
+compact={k:v for k,v in result.items() if k!='literal_SCFPE3'}
+compact['literal_SCFPE3']={k:v for k,v in result['literal_SCFPE3'].items() if k!='word'}
+print(json.dumps(compact,sort_keys=True))

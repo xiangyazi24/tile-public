@@ -1,0 +1,35 @@
+{
+  "schema_version": "zu2-literal-required-alignment-v1",
+  "m": 4,
+  "h": 40,
+  "source": {
+    "paper": "384-pro-S251.md sections 5 and 6.3",
+    "paper_sha256": "10b17f8b7994f6a9db13d6dfe763a7d8add4ca528719e115b3d50f3d4d648844",
+    "plan_head_at_pointer": "70ae5927f"
+  },
+  "offset": {
+    "id": "OFFSET-ANCESTOR-12/13",
+    "old_period_waypoints": [[30,6],[31,6],[31,-2],[43,-2],[43,6]],
+    "old_receiver": [44,6],
+    "current_period_waypoints": [[40,0],[41,0],[41,-2],[48,-2],[48,4],[60,4],[60,1],[52,1],[52,0]],
+    "current_receiver": [53,0],
+    "target": [56,-2],
+    "required_old_P4": true,
+    "required_old_period_after_selected_ell": true,
+    "required_aligned_P_F_through_old_cutoff": true,
+    "required_simple_current_original": true,
+    "scope": "Required actual positive first-h and whole-visible scaffold; full originals/ell/calls are not supplied"
+  },
+  "preell": {
+    "id": "PREELL-OWNER-12",
+    "selected_edge": [[80,0],[81,0]],
+    "old_edges": [[[100,0],[101,0]],[[112,0],[113,0]]],
+    "current_shift": [80,0],
+    "target": [136,-2],
+    "old_owner_region": "NATIVE_PRE_ELL",
+    "scope": "No complete pre-ell connectors, full originals, seed or old stored word supplied"
+  },
+  "full_table": null,
+  "seed": null,
+  "zone": null
+}

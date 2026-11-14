@@ -1,0 +1,262 @@
+{
+  "schema": "sim-e-designed-host-v1",
+  "id": "H1_SHORT_SEED_BLOCK",
+  "name": "H1_SHORT_SEED_BLOCK",
+  "m": 2,
+  "K": 13,
+  "N": 280,
+  "h": 20,
+  "ell2": 193,
+  "table_NESW": {
+    "Seed": [
+      "a0",
+      null,
+      null,
+      null
+    ],
+    "A0": [
+      null,
+      "a1",
+      "a0",
+      null
+    ],
+    "A1": [
+      null,
+      "a2",
+      null,
+      "a1"
+    ],
+    "A2": [
+      null,
+      "a3",
+      null,
+      "a2"
+    ],
+    "A3": [
+      null,
+      "a4",
+      null,
+      "a3"
+    ],
+    "A4": [
+      null,
+      "a5",
+      null,
+      "a4"
+    ],
+    "A5": [
+      null,
+      "a6",
+      null,
+      "a5"
+    ],
+    "A6": [
+      null,
+      "a7",
+      null,
+      "a6"
+    ],
+    "A7": [
+      null,
+      "a8",
+      null,
+      "a7"
+    ],
+    "A8": [
+      null,
+      "a9",
+      null,
+      "a8"
+    ],
+    "A9": [
+      null,
+      null,
+      "d",
+      "a9"
+    ],
+    "Turn": [
+      "d",
+      null,
+      null,
+      "g"
+    ],
+    "Run": [
+      null,
+      "g",
+      null,
+      "g"
+    ]
+  },
+  "seed": [
+    [
+      0,
+      0,
+      "Seed"
+    ]
+  ],
+  "native_seed_parent": [
+    0,
+    0,
+    "Seed"
+  ],
+  "native_word": [
+    [
+      0,
+      1,
+      "A0"
+    ],
+    [
+      1,
+      1,
+      "A1"
+    ],
+    [
+      2,
+      1,
+      "A2"
+    ],
+    [
+      3,
+      1,
+      "A3"
+    ],
+    [
+      4,
+      1,
+      "A4"
+    ],
+    [
+      5,
+      1,
+      "A5"
+    ],
+    [
+      6,
+      1,
+      "A6"
+    ],
+    [
+      7,
+      1,
+      "A7"
+    ],
+    [
+      8,
+      1,
+      "A8"
+    ],
+    [
+      9,
+      1,
+      "A9"
+    ],
+    [
+      9,
+      0,
+      "Turn"
+    ],
+    [
+      8,
+      0,
+      "Run"
+    ],
+    [
+      7,
+      0,
+      "Run"
+    ],
+    [
+      6,
+      0,
+      "Run"
+    ],
+    [
+      5,
+      0,
+      "Run"
+    ],
+    [
+      4,
+      0,
+      "Run"
+    ],
+    [
+      3,
+      0,
+      "Run"
+    ],
+    [
+      2,
+      0,
+      "Run"
+    ],
+    [
+      1,
+      0,
+      "Run"
+    ]
+  ],
+  "designated_pair": {
+    "i": 11,
+    "j": 17,
+    "delta": [
+      -6,
+      0
+    ],
+    "indexing": "zero-based nonseed native_word"
+  },
+  "scope": {
+    "family": "H1",
+    "claim": "Private unique access followed by westward repeated Run types blocked by the original seed. Not an actual REP pair: no ell crossing; native is not first-height. Uniform all-production confinement proof is in report206, independent closure pending."
+  },
+  "design_checks": {
+    "seed_audit": {
+      "well_formed": true,
+      "seed_stable": true,
+      "temperature": 1,
+      "binding_min_cut": null,
+      "stability_method": "positive_connectivity",
+      "stable_temperature_one": true,
+      "seed_sites": 1,
+      "positive_connected_sites": 1
+    },
+    "native_core_validation": "MATCH",
+    "native_tiles": 19,
+    "native_simple": true,
+    "native_seed_clear": true,
+    "native_first_h": false,
+    "native_inside_true_zone": true,
+    "native_max_x": 9,
+    "actual_g": null,
+    "pair_directions": [
+      "W",
+      "W"
+    ],
+    "pair_visible": [
+      true,
+      true
+    ],
+    "designated_pair_is_REP": false,
+    "formal_pump_stop": {
+      "index": 1,
+      "position": [
+        0,
+        0
+      ],
+      "requested_type": "Run",
+      "action": "WRONG_OWNER",
+      "reason": "WRONG_OWNER",
+      "owner_type": "Seed"
+    },
+    "formal_pump_births": 1,
+    "raw_call_status": "NOT_APPLICABLE_NO_REP",
+    "whole_production_closure": "NOT_RUN"
+  },
+  "source": {
+    "construction": "Integrating executor fixed R=9 private-access proposal; independently checked literal table and indices by Party X.",
+    "plan_pin": "fa26694c5eb0244d3fdaedf12b93af3f609c7ac2",
+    "core_sha256": "67b65e1ee338d16400917b51b808e59afeae9bb3182ddcc4a6cdbba817b34205",
+    "engine_sha256": "af9f16bf63f1a2425b6fef212923ffedbedbd651324e0195392117d844a8e58d",
+    "check_scope": "One literal word and two formal period proposals; no closure enumeration"
+  }
+}

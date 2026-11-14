@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tile-atam-sim"
+version = "0.1.0"
+description = "Finite aTAM simulation, trace replay, and scoped tile-assembly checks"
+readme = "README.md"
+requires-python = ">=3.9"
+license = {file = "LICENSE"}
+authors = [{name = "Xiang Huang"}]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "License :: OSI Approved :: MIT License",
+  "Topic :: Scientific/Engineering",
+]
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=7,<9"]
+
+[tool.setuptools]
+packages = ["sim", "sim.core", "sim.mw17", "sim.reference"]
+package-dir = {sim = "."}
+include-package-data = false
+
+[tool.setuptools.package-data]
+sim = ["provenance.json", "fixtures/**/*", "expected/**/*"]

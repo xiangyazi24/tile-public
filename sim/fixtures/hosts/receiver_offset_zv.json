@@ -1,0 +1,11 @@
+{
+  "schema_version": "zv-four-fixed-copy-offsets-v1",
+  "base_receipt": {"path": "sim/validation/check-zu/attempts.json", "sha256": "701473ae16ac2c49a4682b3ed8b0bee1c35809760cffb46fcc3d99509e61be87"},
+  "scope": "Four local fixed variants; no actual-H or frozen-frame claim",
+  "attempts": [
+    {"id":"A-offset2", "cutoff":[10,0], "alias_old_first_to_portal":false, "waypoints":[[8,0],[11,0],[11,-1],[12,-1],[12,-2],[18,-2],[18,20]], "types_at":{"11,0":"T","11,-1":"Portal","12,-1":"C052"}},
+    {"id":"B-offset3", "cutoff":[10,0], "alias_old_first_to_portal":true, "waypoints":[[8,0],[11,0],[11,-1],[12,-1],[12,-2],[18,-2],[18,20]], "types_at":{"11,0":"T","11,-1":"Portal","12,-1":"C052"}},
+    {"id":"C-diagonal-control", "cutoff":[10,1], "alias_old_first_to_portal":false, "waypoints":[[8,0],[10,0],[10,1],[11,1],[11,-1],[12,-1],[12,-2],[18,-2],[18,20]], "types_at":{"11,1":"T","11,0":"C047","11,-1":"Portal","12,-1":"C052"}},
+    {"id":"D-offset3-avoid-target", "cutoff":[10,0], "alias_old_first_to_portal":true, "waypoints":[[8,0],[11,0],[11,-2],[18,-2],[18,20]], "types_at":{"11,0":"T","11,-1":"Portal"}}
+  ]
+}

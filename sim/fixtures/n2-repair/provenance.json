@@ -1,0 +1,19 @@
+{
+  "sources": [
+    {
+      "file": "near-miss-d3.json",
+      "source": "[historical locator omitted]",
+      "sha256": "7837bd2508213300c2539f150a806ba9e5be3020fa53e2e98145795ac7646090"
+    },
+    {
+      "file": "diverse-0000.json",
+      "source": "[historical locator omitted]",
+      "sha256": "d90638670eaa6997054a87a91a42e64914854d31c58f1ed478a5c8ad3bd1efd5"
+    },
+    {
+      "file": "diverse-0000-receipt.json",
+      "source": "[historical locator omitted]",
+      "sha256": "13d10949c6f4034597b77323c51c8fd3cadbf79f2278c3e100a31e457f3c2a1d"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "schema_version":"zx-five-fixed-no-return-v1",
+  "base_receipt":{"path":"sim/validation/check-zu/attempts.json","sha256":"701473ae16ac2c49a4682b3ed8b0bee1c35809760cffb46fcc3d99509e61be87"},
+  "attempts":[
+    {"id":"A-exterior-backward-south","mode":"exterior","tail":[[11,-2],[11,-3],[18,-3],[18,20]]},
+    {"id":"B-exterior-backward-east","mode":"exterior","tail":[[11,-2],[18,-2],[18,20]]},
+    {"id":"C-exterior-type-receiver","mode":"exterior-alt","tail":[[11,-2],[11,-3],[18,-3],[18,20]]},
+    {"id":"D-intrinsic-period-return","mode":"intrinsic"},
+    {"id":"E-incompatible-recolored-return","mode":"recolored","cutoff":[8,0],"alias_old_first_to_portal":false,"waypoints":[[8,0],[9,0],[9,1],[11,1],[11,-1],[12,-1],[12,-2],[18,-2],[18,20]],"types_at":{"9,0":"T","11,-1":"FRESH_LATE11","12,-1":"FRESH_LATE12"}}
+  ],
+  "exterior":{"prefix_end":[7,0],"waypoints":[[7,0],[7,-1],[7,-2],[-2,-2],[-2,-4],[0,-4],[0,-3],[10,-3],[10,-2],[11,-2]],"current_senders":[[-1,-4],[10,-2]],"added_seed":[16,-1],"scope":"Explicit extra seed tile below original16,0 with matching positive bond; local model only"},
+  "intrinsic":{"m":2,"h":20,"ell2":-5,"zone":{"kind":"box","box":[-5,20,-4,20]},"common":[[-3,6],[0,6],[0,0],[1,0],[1,-1],[4,-1],[4,2],[10,2],[10,1],[6,1],[6,0],[7,0]],"O_tail":[[7,0],[12,0],[12,20]],"P_tail":[[7,0],[9,0],[10,0],[12,0],[12,20]],"P_types":{"9,0":"T","10,0":"OLD_AT_4_0"}}
+}

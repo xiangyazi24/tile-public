@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+"""Independent finite full-assembly transition validation; no engine import."""
+import collections,json,time
+V=((1,0,1,3),(-1,0,3,1),(0,-1,2,0),(0,1,0,2))
+def validate(c,raw,seconds=15):
+ start=time.monotonic();table=c['table_NESW'];seed=tuple(sorted(tuple(p) for p in c['seed']));m,N=c['m'],c['N']
+ def inside(pos):
+  x,y=pos;arm=m*N
+  return 0<=x<arm+2*m and -m<=y<2*m or -m<=x<0 and 0<=y<m or arm<=x<arm+3*m and y>=0
+ def positive_supports(state,p):
+  occupied={(x,y):t for x,y,t in state};x,y,t=p;ss=set()
+  for dx,dy,i,j in V:
+   q=x+dx,y+dy
+   if q in occupied and table[t][i]!=0 and table[t][i]==table[occupied[q]][j]:ss.add((q[0],q[1],occupied[q],i,table[t][i]))
+  return ss
+ assert len({p[:2] for p in seed})==len(seed) and len(set(tuple(row) for row in table.values()))==len(table)
+ assert c['K']==len(table) and c['N']>=20*(len(table)+1)
+ assert all((0<=x<m and -m<=y<2*m or -m<=x<2*m and 0<=y<m) and inside((x,y)) for x,y,t in seed)
+ reachable={seed[0][:2]};todo=list(reachable);sd={p[:2]:p[2] for p in seed}
+ while todo:
+  x,y=todo.pop()
+  for dx,dy,i,j in V:
+   p=x+dx,y+dy
+   if p in sd and p not in reachable and table[sd[x,y]][i]!=0 and table[sd[x,y]][i]==table[sd[p]][j]:reachable.add(p);todo.append(p)
+ assert len(reachable)==len(seed)
+ # Pay outside evidence even when the entire raw closure or its validation is capped.
+ witness=raw['summary']['first_outside'];checked_escape=False
+ if witness is not None:
+  current=seed
+  for i,p in enumerate(witness['assembly_attachment_word']):
+   p=tuple(p);assert p[:2] not in {q[:2] for q in current} and positive_supports(current,p)
+   assert inside(p[:2])==(i<len(witness['assembly_attachment_word'])-1)
+   current=tuple(sorted(current+(p,)))
+  checked_escape=True
+ states=[tuple(tuple(p) for p in s) for s in raw['states']];assert states[0]==seed and len(states)==len(set(states));incoming=collections.Counter();outgoing=collections.defaultdict(dict)
+ for i,s in enumerate(states):
+  if time.monotonic()-start>seconds:return {'status':'UNKNOWN','reason':'independent_validation_time_cap','outside_witness_checked':checked_escape}
+  assert tuple(sorted(s))==s and len({p[:2] for p in s})==len(s) and set(seed)<=set(s)
+  assert all(p[2] in table for p in s)
+ for edge in raw['edges']:
+  i,j=edge['source'],edge['target'];p=tuple(edge['placed']);assert 0<=i<len(states) and 0<j<len(states)
+  assert p[:2] not in {q[:2] for q in states[i]}
+  assert tuple(sorted(states[i]+(p,)))==states[j]
+  supports=positive_supports(states[i],p);assert supports and supports==set(tuple(s) for s in edge['positive_supports'])
+  assert p not in outgoing[i];outgoing[i][p]=j;incoming[j]+=1
+ assert all(incoming[j]>0 for j in range(1,len(states))), 'UNREACHABLE_STORED_ASSEMBLY'
+ # Every edge grows cardinality by one; incoming witnesses therefore inductively
+ # pay all states from the unique fullseed root, not merely a connected graph.
+ complete=raw['summary']['closure_status']=='COMPLETE';expanded=raw['summary']['fully_expanded_states']
+ assert not complete or expanded==len(states)
+ terminal=[]
+ for i in range(expanded):
+  if time.monotonic()-start>seconds:return {'status':'UNKNOWN','reason':'independent_validation_time_cap','outside_witness_checked':checked_escape}
+  s=states[i];occupied={p[:2] for p in s};boundary=set()
+  for x,y in occupied:
+   for dx,dy,a,b in V:
+    if (x+dx,y+dy) not in occupied:boundary.add((x+dx,y+dy))
+  expected=set()
+  for x,y in boundary:
+   for t in table:
+    p=(x,y,t)
+    if positive_supports(s,p):expected.add(p)
+  assert expected==set(outgoing[i]), ('OMITTED_OR_EXTRA_ATTACHMENT',i)
+  if not expected:terminal.append(i)
+ assert terminal==raw['terminal_state_ids']
+ assert raw['summary']['assembly_states_discovered']==len(states) and raw['summary']['witnessed_edges']==len(raw['edges'])
+ if complete:
+  allinside=all(inside(p[:2]) for s in states for p in s)
+  assert allinside==raw['summary']['all_production_confined']
+ return {'status':'MATCH','whole_closure_complete':complete,'all_stored_states_reachable':True,'all_witnessed_edges_legal':True,'all_expanded_successors_exact':True,'outside_witness_checked':checked_escape,'states':len(states),'edges':len(raw['edges']),'terminal_states_certified':len(terminal),'elapsed_seconds':time.monotonic()-start}

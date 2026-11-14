@@ -1,0 +1,27 @@
+{
+ "catalogs": [
+  {
+   "catalog_decoded_sha256": "ce8d30b639f096084a553bd4346556bc2b654cf5d5920adc551d38fa63d741ab",
+   "catalog_ref": "[historical locator omitted]",
+   "model_ref": "sim/fixtures/hosts/actual-history/408-A-seed-shield.json",
+   "model_sha256": "b13a2eae14e456d00ed460bbbfdd915549dd3b410018bf551b20784343a12ed6"
+  },
+  {
+   "catalog_decoded_sha256": "155e5ec0d8a695f5d2030c8919c0bee522c311b339d7027ec2277242f7ae3b19",
+   "catalog_ref": "[historical locator omitted]",
+   "model_ref": "sim/fixtures/hosts/actual-history/408-B-seed-shield.json",
+   "model_sha256": "c886ebe35e1154f4fe275359ef64dfacb61208f6b9480cc47352529e90d475f4"
+  }
+ ],
+ "endpoint": {
+  "model_ref": "sim/fixtures/hosts/endpoint-collar/433-B1c.json",
+  "model_sha256": "fa77cf7b179069e184800d51d205ff3cf15efbfe6204aae5192bd7f0efde2e80",
+  "record_ref": "[historical locator omitted]",
+  "record_sha256": "86a4bfb338c20c6f47c338aa24474aed1ee107b4c0d6c1d6ee9d6b2eeb4d39c8"
+ },
+ "schema": "carrier-matrix/1",
+ "sidefp_record": {
+  "decoded_sha256": "d0299406a417619530c34e152f33499b1045dc0f8efde906417468e033478670",
+  "path": "[historical locator omitted]"
+ }
+}

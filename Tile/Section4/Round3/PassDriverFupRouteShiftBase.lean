@@ -1,0 +1,313 @@
+/-
+Copyright (c) 2026 Xiang Huang. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Xiang Huang
+-/
+module
+public import Tile.Section4.Round3.PassDriverFupSeamTables
+public import Tile.Section4.Round3.PassDriverFUPStockFast
+import all Tile.Section4.Round3.PassDriverFUPPieceGenerated
+
+@[expose] public section
+
+
+/-!
+# FUP route checks transport from pass `0` to every pass: the transport and the row condition
+
+The tables of pass `j` are those of pass `0` with every stock row shifted by `876 * j`
+(`PassDriverFupTables.stationTable_shift` and its siblings), and the cells do not move.
+`rawRouteCheck` reads, at every tile but the last, the cells and the receivers of the tile's
+row.  So if the receivers of row `r + n` are those of row `r` shifted by `n` (`RowShift`), the
+check of the shifted route equals the check of the original one
+(`rawRouteCheck_shiftEntries`).  A face whose neighbour is a blocker of the route is never
+read for receivers, so the condition is only needed on the other faces (`ShiftOK`).  The
+route-check modules then decide pass `0` only.
+
+The row condition follows from the pass relabelling of the stock
+(`PassDriverFupRowShift.rowShift_census`).  It fails, as designed, in two places, both
+excluded:
+* the `zm` face of the launch tile (`launchRow 0 p`), whose label is shared with the
+  previous pass's rows; its neighbour `(-1,1,0)` is a station blocker (`covered_fast`);
+* the last head tile of parity `e` at the last pass (its `zp` face meets the FAN face
+  instead of a next launch); it is excluded by `j < 8`, the only place it is needed.
+-/
+
+set_option autoImplicit false
+
+namespace Tile.Section4.Round3.PassDriverFupRouteShift
+
+open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace
+open Tile.Section4.Round3.PassDriverFUPPieceGenerated
+open Tile.Section4.Round3.PassDriverFup
+open Tile.Section4.Round3.PassDriverFupTables
+open Tile.Section4.Round3.PassDriverFupRouteTables
+open Tile.Section4.Round3.PassDriverFupSeamTables
+
+/-! ### The check over a receiver parameter
+
+All transport lemmas are proved for `rawRouteCheckG R`, the route check with the receiver
+lookup `R` of a stock row as a variable, and specialised once to the stock by
+`rawRouteCheck_eq`.  So no tactic in them can unfold the literal stock (`rfl`, `simp` and
+`congrArg` see only the variable `R`). -/
+
+/-- `rawRouteCheck` with the receivers of a stock row as a parameter. -/
+def rawRouteCheckG (R : ℕ → Direction 3 → Array ℕ) : List Cell → List Entry → Bool
+  | _, [] => true
+  | _, [_] => true
+  | occupied, current :: next :: rest =>
+      decide (cellNbr current.cell (cellDir current.cell next.cell) = next.cell) &&
+      decide (next.cell ∉ occupied) &&
+      decide (R current.row (cellDir current.cell next.cell) = #[next.row]) &&
+      ((directions 3).all fun d => decide (d = cellDir current.cell next.cell) ||
+        decide (cellNbr current.cell d ∈ occupied) ||
+        decide (R current.row d = #[])) &&
+      rawRouteCheckG R (current.cell :: occupied) (next :: rest)
+
+/-- The receivers of a stock row in one direction. -/
+def stockR (r : ℕ) (d : Direction 3) : Array ℕ := receiverIndices (inventoryTileAt r) d
+
+theorem stockR_eq (r : ℕ) (d : Direction 3) :
+    stockR r d = receiverIndices (inventoryTileAt r) d := rfl
+
+theorem rawRouteCheck_eq : ∀ (occupied : List Cell) (route : List Entry),
+    rawRouteCheck occupied route = rawRouteCheckG stockR occupied route
+  | _, [] => rfl
+  | _, [_] => rfl
+  | occupied, current :: next :: rest => by
+      simp only [rawRouteCheck, rawRouteCheckG]
+      rw [rawRouteCheck_eq (current.cell :: occupied) (next :: rest)]
+      rfl
+
+/-- At a route tile `e` with blockers `occupied`: every face either faces a blocker or its
+receivers at row `e.row + n` are those at `e.row` shifted by `n`. -/
+def ShiftOKG (R : ℕ → Direction 3 → Array ℕ) (n : ℕ) (occupied : List Cell) (e : Entry) :
+    Prop :=
+  ∀ d, cellNbr e.cell d ∈ occupied ∨ R (e.row + n) d = (R e.row d).map (· + n)
+
+theorem list_map_add_inj (n : ℕ) : ∀ {a b : List ℕ}, a.map (· + n) = b.map (· + n) → a = b
+  | [], [], _ => rfl
+  | [], _ :: _, h => nomatch h
+  | _ :: _, [], h => nomatch h
+  | x :: a, y :: b, h => by
+      simp only [List.map_cons, List.cons.injEq] at h
+      rw [Nat.add_right_cancel h.1, list_map_add_inj n h.2]
+
+theorem map_add_inj (n : ℕ) {a b : Array ℕ} (h : a.map (· + n) = b.map (· + n)) : a = b := by
+  apply Array.toList_inj.mp
+  have h' := congrArg Array.toList h
+  simp only [Array.toList_map] at h'
+  exact list_map_add_inj n h'
+
+theorem map_add_singleton (n k : ℕ) : (#[k] : Array ℕ).map (· + n) = #[k + n] := by simp
+
+theorem map_add_empty (n : ℕ) : (#[] : Array ℕ).map (· + n) = #[] := by simp
+
+theorem decide_map_add_singleton (n k : ℕ) (a : Array ℕ) :
+    decide (a.map (· + n) = #[k + n]) = decide (a = #[k]) :=
+  decide_eq_decide.mpr ⟨fun h => map_add_inj n (by rw [h, map_add_singleton]),
+    fun h => by rw [h, map_add_singleton]⟩
+
+theorem decide_map_add_empty (n : ℕ) (a : Array ℕ) :
+    decide (a.map (· + n) = #[]) = decide (a = #[]) :=
+  decide_eq_decide.mpr ⟨fun h => map_add_inj n (by rw [h, map_add_empty]),
+    fun h => by rw [h, map_add_empty]⟩
+
+theorem ShiftOKG.mono {R : ℕ → Direction 3 → Array ℕ} {n : ℕ} {occ occ' : List Cell}
+    {e : Entry}
+    (hs : ∀ c ∈ occ, c ∈ occ') (h : ShiftOKG R n occ e) : ShiftOKG R n occ' e :=
+  fun d => (h d).imp (hs _) id
+
+theorem step_shiftG (R : ℕ → Direction 3 → Array ℕ) (n : ℕ) (occupied : List Cell)
+    (c x c' x' : Entry) (hc : c'.cell = c.cell) (hcr : c'.row = c.row + n)
+    (hx : x'.cell = x.cell) (hxr : x'.row = x.row + n) (h : ShiftOKG R n occupied c) :
+    (decide (cellNbr c'.cell (cellDir c'.cell x'.cell) = x'.cell) &&
+      decide (x'.cell ∉ occupied) &&
+      decide (R c'.row (cellDir c'.cell x'.cell) = #[x'.row])) =
+    (decide (cellNbr c.cell (cellDir c.cell x.cell) = x.cell) &&
+      decide (x.cell ∉ occupied) &&
+      decide (R c.row (cellDir c.cell x.cell) = #[x.row])) := by
+  rw [hc, hcr, hx, hxr]
+  rcases h (cellDir c.cell x.cell) with h | h
+  · by_cases hn : cellNbr c.cell (cellDir c.cell x.cell) = x.cell
+    · have hm : x.cell ∈ occupied := hn ▸ h
+      simp only [hm, not_true_eq_false, decide_false, Bool.and_false, Bool.false_and]
+    · simp only [hn, decide_false, Bool.false_and]
+  · rw [h, decide_map_add_singleton]
+
+theorem faces_shiftG (R : ℕ → Direction 3 → Array ℕ) (n : ℕ) (occupied : List Cell)
+    (c c' : Entry) (dir : Direction 3) (hcell : c'.cell = c.cell) (hrow : c'.row = c.row + n)
+    (h : ShiftOKG R n occupied c) :
+    ((directions 3).all fun d => decide (d = dir) || decide (cellNbr c'.cell d ∈ occupied) ||
+        decide (R c'.row d = #[])) =
+    ((directions 3).all fun d => decide (d = dir) || decide (cellNbr c.cell d ∈ occupied) ||
+        decide (R c.row d = #[])) := by
+  rw [hcell, hrow]
+  refine congrArg (List.all (directions 3)) (funext fun d => ?_)
+  rcases h d with h | h
+  · simp only [decide_eq_true h, Bool.or_true, Bool.true_or]
+  · rw [h, decide_map_add_empty]
+
+/-- **Route checks transport along a row shift.**  Shifting every stock row of a route by
+`n` keeps its cells, so the check of the shifted route reads the same cells and, at every
+tile but the last, the receivers shifted by `n` on the faces it reads. -/
+theorem rawRouteCheckG_shiftEntries (R : ℕ → Direction 3 → Array ℕ) (n : ℕ) :
+    ∀ (occupied : List Cell) (route : List Entry),
+    (∀ e ∈ route.dropLast, ShiftOKG R n occupied e) →
+    rawRouteCheckG R occupied (shiftEntries n route) = rawRouteCheckG R occupied route
+  | _, [], _ => rfl
+  | _, [_], _ => rfl
+  | occupied, current :: next :: rest, h => by
+      have hc : ShiftOKG R n occupied current := h current (by simp)
+      have hr : ∀ e ∈ (next :: rest).dropLast, ShiftOKG R n (current.cell :: occupied) e :=
+        fun e he => (h e (by rw [List.dropLast_cons_cons]; exact List.mem_cons_of_mem _ he)).mono
+          (fun _ hm => List.mem_cons_of_mem _ hm)
+      have ih := rawRouteCheckG_shiftEntries R n (current.cell :: occupied) (next :: rest) hr
+      change rawRouteCheckG R occupied
+        (shiftEntry n current :: shiftEntry n next :: shiftEntries n rest) = _
+      simp only [rawRouteCheckG]
+      rw [step_shiftG R n occupied current next (shiftEntry n current) (shiftEntry n next)
+          rfl rfl rfl rfl hc,
+        faces_shiftG R n occupied current (shiftEntry n current) _ rfl rfl hc, ← ih]
+      rfl
+
+/-! ### The stock instance -/
+
+/-- The receivers of stock row `r + n` in direction `d` are those of row `r` shifted by `n`. -/
+def RowShiftDir (n r : ℕ) (d : Direction 3) : Prop :=
+  stockR (r + n) d = (stockR r d).map (· + n)
+
+/-- `ShiftOKG` at the stock. -/
+def ShiftOK (n : ℕ) (occupied : List Cell) (e : Entry) : Prop := ShiftOKG stockR n occupied e
+
+/-- A route that ends in an exit, shifted. -/
+theorem rawRouteCheck_shift_append (n : ℕ) (occupied : List Cell) (t : List Entry) (x : Entry)
+    (h : ∀ e ∈ t, ShiftOK n occupied e) (h0 : rawRouteCheck occupied (t ++ [x]) = true) :
+    rawRouteCheck occupied (shiftEntries n t ++ [shiftEntry n x]) = true := by
+  have hs : shiftEntries n t ++ [shiftEntry n x] = shiftEntries n (t ++ [x]) := by
+    simp only [shiftEntries, List.map_append, List.map_cons, List.map_nil]
+  rw [rawRouteCheck_eq] at h0 ⊢
+  rw [hs, rawRouteCheckG_shiftEntries stockR n occupied (t ++ [x])
+    (by rw [List.dropLast_concat]; exact h), h0]
+
+/-- A route without an exit, shifted. -/
+theorem rawRouteCheck_shift (n : ℕ) (occupied : List Cell) (t : List Entry)
+    (h : ∀ e ∈ t.dropLast, ShiftOK n occupied e) (h0 : rawRouteCheck occupied t = true) :
+    rawRouteCheck occupied (shiftEntries n t) = true := by
+  rw [rawRouteCheck_eq] at h0 ⊢
+  rw [rawRouteCheckG_shiftEntries stockR n occupied t h, h0]
+
+/-! ## The exits shift with their pass -/
+
+theorem exitTable_shift (j : Fin 9) (p final : Bool) :
+    exitTable j p final = shiftEntry (876 * j.val) (exitTable 0 p final) := by
+  cases final
+  · change ((31 : ℤ), (1 : ℤ), (1 : ℤ), launchRow j p) =
+      ((31 : ℤ), (1 : ℤ), (1 : ℤ), launchRow 0 p + 876 * j.val)
+    rw [launchRow_shift]
+  · change ((31 : ℤ), (2 : ℤ), (0 : ℤ), resetRow j p) =
+      ((31 : ℤ), (2 : ℤ), (0 : ℤ), resetRow 0 p + 876 * j.val)
+    rw [resetRow_shift]
+
+theorem prefixExit_shift (j : Fin 9) (p : Bool) :
+    prefixExit j p = shiftEntry (876 * j.val) (prefixExit 0 p) := by
+  change ((31 : ℤ), (8 : ℤ), (4 : ℤ), segRow j p true) =
+    ((31 : ℤ), (8 : ℤ), (4 : ℤ), segRow 0 p true + 876 * j.val)
+  rw [segRow_shift]
+
+theorem segExit_shift (j : Fin 9) (p final : Bool) :
+    segExit j p final = shiftEntry (876 * j.val) (segExit 0 p final) := by
+  cases final
+  · change ((-1 : ℤ), (8 : ℤ), (4 : ℤ), segRow j p false) =
+      ((-1 : ℤ), (8 : ℤ), (4 : ℤ), segRow 0 p false + 876 * j.val)
+    rw [segRow_shift]
+  · change ((-1 : ℤ), (8 : ℤ), (6 : ℤ), headRow j p) =
+      ((-1 : ℤ), (8 : ℤ), (6 : ℤ), headRow 0 p + 876 * j.val)
+    rw [headRow_shift]
+
+theorem nextLU_shift (j : Fin 9) (p : Bool) (hj : j.val < 8) :
+    nextLU j p = shiftEntry (876 * j.val) (nextLU 0 p) := by
+  have h1 : (j + 1 : Fin 9).val = j.val + 1 := by
+    rw [Fin.val_add, Nat.mod_eq_of_lt (by change j.val + 1 < 9; omega)]
+    rfl
+  have h0 : ((0 : Fin 9) + 1).val = 1 := rfl
+  change ((-1 : ℤ), (18 : ℤ), (8 : ℤ), launchRow (j + 1) (!p)) =
+    ((-1 : ℤ), (18 : ℤ), (8 : ℤ), launchRow (0 + 1) (!p) + 876 * j.val)
+  rw [launchRow_shift (j + 1), launchRow_shift (0 + 1), h1, h0,
+    show 876 * (j.val + 1) = 876 * 1 + 876 * j.val by omega, Nat.add_assoc]
+
+/-! ## The row condition on the stock -/
+
+/-- The launch tile's `zm` face, the one designed exception to `RowShiftDir`. -/
+def launchZmB (r : ℕ) (d : Direction 3) : Bool :=
+  decide (d = zm) && (r == launchRow 0 false || r == launchRow 0 true)
+
+theorem map_add_zero (a : Array ℕ) : a.map (· + 0) = a := by simp
+
+theorem rowShiftDir_zero (r : ℕ) (d : Direction 3) : RowShiftDir 0 r d := by
+  unfold RowShiftDir
+  rw [Nat.add_zero, map_add_zero]
+
+/-- The set of stock rows of a list of entries, as a bit mask (each row once, so the row
+check below reads every row once however often it occurs). -/
+def rowMask (l : List Entry) : ℕ := l.foldl (fun m e => m ||| 2 ^ e.row) 0
+
+theorem testBit_foldl_of_testBit (r : ℕ) : ∀ (l : List Entry) (m : ℕ), m.testBit r = true →
+    (l.foldl (fun m e => m ||| 2 ^ e.row) m).testBit r = true
+  | [], _, h => h
+  | _ :: l, _, h => testBit_foldl_of_testBit r l _ (by rw [Nat.testBit_or, h, Bool.true_or])
+
+theorem testBit_foldl_of_mem : ∀ (l : List Entry) (m : ℕ) {e : Entry}, e ∈ l →
+    (l.foldl (fun m e => m ||| 2 ^ e.row) m).testBit e.row = true
+  | _ :: l, _, _, h => by
+      rcases List.mem_cons.mp h with rfl | h
+      · exact testBit_foldl_of_testBit _ l _
+          (by rw [Nat.testBit_or, Nat.testBit_two_pow_self, Bool.or_true])
+      · exact testBit_foldl_of_mem l _ h
+
+theorem testBit_rowMask {l : List Entry} {e : Entry} (h : e ∈ l) :
+    (rowMask l).testBit e.row = true :=
+  testBit_foldl_of_mem l 0 h
+
+theorem lt_of_testBit_of_lt {m r k : ℕ} (hm : m < 2 ^ k) (h : m.testBit r = true) : r < k := by
+  apply Nat.lt_of_not_le
+  intro hk
+  have := Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hm (Nat.pow_le_pow_right (by decide) hk))
+  rw [h] at this
+  exact Bool.noConfusion this
+
+/-- Every entry of a pass-`0` table that is not the last tile of its route, both parities. -/
+def bodyEntries : List Entry :=
+  stationTable 0 false false ++ stationTable 0 false true ++ segTable 0 false true ++
+    segTable 0 false false ++ prefixTable 0 false ++ headBody 0 false ++
+  stationTable 0 true false ++ stationTable 0 true true ++ segTable 0 true true ++
+    segTable 0 true false ++ prefixTable 0 true ++ headBody 0 true
+
+theorem rowMask_lt : rowMask bodyEntries < 2 ^ 876 := by
+  decide +kernel
+
+/-! The row check of a pass is cut into blocks of 128 rows, one declaration each: a kernel check
+reads only the rows and buckets it asks for (`PassDriverFUPStockFast`), so the peak follows the
+size of the largest block. -/
+
+/-- A property of the rows `< 876`, from the seven blocks of 128. -/
+theorem blocks_cover (P : ℕ → Prop)
+    (h0 : ∀ r : Fin 128, P (128 * 0 + r.val)) (h1 : ∀ r : Fin 128, P (128 * 1 + r.val))
+    (h2 : ∀ r : Fin 128, P (128 * 2 + r.val)) (h3 : ∀ r : Fin 128, P (128 * 3 + r.val))
+    (h4 : ∀ r : Fin 128, P (128 * 4 + r.val)) (h5 : ∀ r : Fin 128, P (128 * 5 + r.val))
+    (h6 : ∀ r : Fin 128, P (128 * 6 + r.val)) (r : Fin 876) : P r.val := by
+  have hm : r.val % 128 < 128 := Nat.mod_lt _ (by decide)
+  have hq : r.val / 128 < 7 := by omega
+  have key : ∀ k, k < 7 → P (128 * k + r.val % 128) := fun k hk => by
+    match k, hk with
+    | 0, _ => exact h0 ⟨_, hm⟩
+    | 1, _ => exact h1 ⟨_, hm⟩
+    | 2, _ => exact h2 ⟨_, hm⟩
+    | 3, _ => exact h3 ⟨_, hm⟩
+    | 4, _ => exact h4 ⟨_, hm⟩
+    | 5, _ => exact h5 ⟨_, hm⟩
+    | 6, _ => exact h6 ⟨_, hm⟩
+    | n + 7, h => exact absurd h (by omega)
+  have h := key _ hq
+  rwa [Nat.div_add_mod] at h
+
+end Tile.Section4.Round3.PassDriverFupRouteShift

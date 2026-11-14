@@ -1,0 +1,389 @@
+{
+  "execution_identity": "Each actual run must record the accepted sim code commit and exact test command/result; no future commit is asserted here.",
+  "fixtures": {
+    "expected/mw17/d8-history.json": {
+      "bytes": 7358,
+      "conversion": "none; exact raw bytes",
+      "runtime_oracle": false,
+      "sha256": "813fb25e2346b5da34188b5f6b6b4c0eca75c7aacf17a8964badb28f3674f312",
+      "source_blob": "122fc798b40525453d78db791eede073f926b75b",
+      "source_commit": "0b14af0fe3c73eba2c8afe67d7af4ef94da8c94f",
+      "source_path": "plans/conj14/case3/202-support/m2-result.json",
+      "source_repository": "tile-plan-conj14"
+    },
+    "expected/mw17/f7-m3-assembly.json": {
+      "bytes": 2354,
+      "conversion": "Public provenance text normalized; mathematical payload unchanged. historical_fixture_sha256 and historical_fixture_bytes identify the original fixture; source hashes identify historical source bytes.",
+      "historical_fixture_bytes": 2349,
+      "historical_fixture_sha256": "95e0f5bd8ffeb2b0dbda47deffa870991c4f3044ab0a72dc6c53f048cdf41300",
+      "runtime_oracle": false,
+      "sha256": "50f3614a8e758abcbb3a4f24c014eed2d7ee92c6c0d1d705afecd3d0fc90b0a5",
+      "source_blob": "7498e08c7a39d680bd8697024b36f4586d86d0d0",
+      "source_commit": "0b14af0fe3c73eba2c8afe67d7af4ef94da8c94f",
+      "source_path": "plans/conj14/case3/196-support/baseline-result-7204/out/receipt.json",
+      "source_repository": "tile-plan-conj14"
+    },
+    "expected/mw17/g3.json": {
+      "bytes": 41899,
+      "conversion": "JSON projection: validation/members identity,parameters,seed,census,order,completeness,outcome,template,history,local_residual_count,path_checks excluding path/reference/E/P/word; omit REP_pairs_first and all nested lemma objects/arrays, retaining scalar lemma values",
+      "runtime_oracle": false,
+      "sha256": "6ee7dced9f4ae8c60c585827f0ba88b2630bf8adbbe0ec1286b643af7434310e",
+      "source_blob": "0c5c9871b43783b56923937ee09866c9c86e6795",
+      "source_bytes": 635631,
+      "source_commit": "0b14af0fe3c73eba2c8afe67d7af4ef94da8c94f",
+      "source_path": "[historical locator omitted]",
+      "source_repository": "tile-plan-conj14",
+      "source_sha256": "ae99312d51cb62a0a4b615d769689d0cccb831f05a7b3278833d0943078fb23e"
+    },
+    "expected/mw17/strict-slab-278.txt": {
+      "bytes": 647,
+      "conversion": "none; exact raw bytes",
+      "runtime_oracle": false,
+      "sha256": "d5c6beb06f82d4dafd725e43e81225781b3e1dd094869bf25cdbf00588cbbf46",
+      "source_blob": "ec0c00539d1551ba1cd82acdec5d39e16739975e",
+      "source_commit": "0b14af0fe3c73eba2c8afe67d7af4ef94da8c94f",
+      "source_path": "plans/conj14/case3/278-support/s146_result.txt",
+      "source_repository": "tile-plan-conj14"
+    },
+    "expected/mw17/w2-201.json": {
+      "bytes": 2264,
+      "conversion": "none; exact raw bytes",
+      "runtime_oracle": false,
+      "sha256": "4de1fc3b3460447abda4ab0d4efdf935150e513bd8d42d6927441a360027a9df",
+      "source_blob": "87560d4516904b1e9602f2ec73a72007bf44cae1",
+      "source_commit": "0b14af0fe3c73eba2c8afe67d7af4ef94da8c94f",
+      "source_path": "plans/conj14/case3/201-support/w2-check.json",
+      "source_repository": "tile-plan-conj14"
+    },
+    "expected/mw17/x185.json": {
+      "bytes": 4891,
+      "conversion": "none; exact raw bytes",
+      "runtime_oracle": false,
+      "sha256": "51038370d9be2f1dc77eeefc225b92ef773fb6b085ac6172812411d8f24cb234",
+      "source_blob": "fb5ae781bad83a003f35c014dd7b97f28ed7ea2b",
+      "source_commit": "0b14af0fe3c73eba2c8afe67d7af4ef94da8c94f",
+      "source_path": "plans/conj14/case3/185-support/independent-result.json",
+      "source_repository": "tile-plan-conj14"
+    },
+    "fixtures/core/c3-unified-core.py.txt": {
+      "archive_sha256": "811fde04fb47f7879b77ebfc60950b5c569891c3195b228eb5f07641be738471",
+      "bytes": 10646,
+      "conversion": "none; exact captured working bytes, do not assume HEAD byte identity",
+      "head_blob": "9c3d759fffe4035276265c758b332bd17af8c3b9",
+      "runtime_oracle": false,
+      "sha256": "f7c7c83af0fda9a9d1be288cb63e6d5c953cc2137124bc2357a888f038f15300",
+      "source_commit_context": "076fd786191e4e88ebc407c13fd838ad085fe403",
+      "source_path": ".tilecc/rebuild/tables/c3_unified_core.py",
+      "source_repository": "tile",
+      "test_only_oracle": true,
+      "working_blob": "9c3d759fffe4035276265c758b332bd17af8c3b9"
+    },
+    "fixtures/core/paper1-direction-map.json": {
+      "actual_paper1_adapter": "PENDING_PORT",
+      "authority": "[historical locator omitted]",
+      "authority_sha256": "4e9c14a342aa8e57df3d647e9b8577155fb72c196552d9c58c180942ac426005",
+      "bytes": 1171,
+      "conversion": "Public provenance text normalized; mathematical payload unchanged. historical_fixture_sha256 and historical_fixture_bytes identify the original fixture; source hashes identify historical source bytes.",
+      "historical_fixture_bytes": 1173,
+      "historical_fixture_sha256": "081bf0f882355ecf5f3ee1bdca36c3c25f75dbb78f08c4f76fddfb93a4c5637d",
+      "runtime_oracle": false,
+      "scope": "Declaration/core-axis contract; no actual adapter or production-port equivalence",
+      "sha256": "96102a0196aaa1a17657f5964c3ccab940ac66a50460d1cf3bb96bac3cf7ba8f",
+      "source_kind": "own_fixed_golden_contract",
+      "test_only": true
+    },
+    "fixtures/core/tileviz-atam.py.txt": {
+      "archive_sha256": "811fde04fb47f7879b77ebfc60950b5c569891c3195b228eb5f07641be738471",
+      "bytes": 5001,
+      "conversion": "none; exact captured working bytes, do not assume HEAD byte identity",
+      "head_blob": "a090a95fee31f4262746260babcb4100105263ba",
+      "runtime_oracle": false,
+      "sha256": "9a0e7f92e858c2acefee920bafbc914ef4c5c799e56fb0b79d30fd2317f0a005",
+      "source_commit_context": "076fd786191e4e88ebc407c13fd838ad085fe403",
+      "source_path": "tileviz/tileviz/atam.py",
+      "source_repository": "tile",
+      "test_only_oracle": true,
+      "working_blob": "a090a95fee31f4262746260babcb4100105263ba"
+    },
+    "fixtures/mw17/d8/certificate.json": {
+      "bytes": 617988,
+      "conversion": "none; exact raw bytes",
+      "runtime_oracle": false,
+      "sha256": "f0c758a43631685bb2e41de185e623a1ebac433fb8a889f88f1d4b7da0bfa380",
+      "source_blob": "aea852ee0aad0ba4e60163b79df993aaafe39ea1",
+      "source_commit": "0b14af0fe3c73eba2c8afe67d7af4ef94da8c94f",
+      "source_path": "plans/conj14/case3/37-dot-S8-support/certificate.json",
+      "source_repository": "tile-plan-conj14"
+    },
+    "fixtures/mw17/d8/instance-input.json": {
+      "bytes": 13088,
+      "conversion": "none; exact raw bytes",
+      "runtime_oracle": false,
+      "sha256": "9594b5ca9b93d691dc8c019806f5a29223853e11a79db29394c57c30d682803d",
+      "source_blob": "278d7a657f54823fbe90bd1eb6c4296554c07cc7",
+      "source_commit": "0b14af0fe3c73eba2c8afe67d7af4ef94da8c94f",
+      "source_path": "plans/conj14/case3/37-dot-S8-support/instance-input.json",
+      "source_repository": "tile-plan-conj14"
+    },
+    "fixtures/mw17/f7-m3/model.json": {
+      "bytes": 4824,
+      "conversion": "none; exact raw bytes",
+      "runtime_oracle": false,
+      "sha256": "302a42f0f3cdb4eb82fc525bf9073cede4e69dc4cdf018d2a73b7b0e9c08698d",
+      "source_blob": "bef18c631907b8b8c67a9196c268cf78f32cbff3",
+      "source_commit": "0b14af0fe3c73eba2c8afe67d7af4ef94da8c94f",
+      "source_path": "plans/conj14/case3/196-support/baseline-model.json",
+      "source_repository": "tile-plan-conj14"
+    },
+    "fixtures/mw17/g3/builder.py.txt": {
+      "bytes": 8550,
+      "conversion": "Public provenance text normalized; mathematical payload unchanged. historical_fixture_sha256 and historical_fixture_bytes identify the original fixture; source hashes identify historical source bytes.",
+      "historical_fixture_bytes": 8547,
+      "historical_fixture_sha256": "6496818c6bd4b2e13622db3a4e02b1e8fc74e4b5620bc9deacc7bb740d9ae305",
+      "runtime_oracle": false,
+      "sha256": "2f831fc0222f91eae523a12bf4f4cce76c0f29128f74e65be2f03edc5e88c018",
+      "source_blob": "99ac10b448e3cf22621d2b4b18193d91e93d2fdc",
+      "source_commit": "0b14af0fe3c73eba2c8afe67d7af4ef94da8c94f",
+      "source_path": "[historical locator omitted]",
+      "source_repository": "tile-plan-conj14"
+    },
+    "fixtures/mw17/n2-203/type-split-base.json": {
+      "bytes": 456,
+      "conversion": "none; exact raw bytes",
+      "runtime_oracle": false,
+      "sha256": "9375f2e5d60de19abdc8991c21cf3ba969559c87a28a1edbbb32ce1fcedbe2ec",
+      "source_blob": "598ac25fa2b3bd5b354572d82a75ec2b15a2d60f",
+      "source_commit": "0b14af0fe3c73eba2c8afe67d7af4ef94da8c94f",
+      "source_path": "plans/conj14/case3/203-support/n2-model.json",
+      "source_repository": "tile-plan-conj14"
+    },
+    "fixtures/mw17/oracle/assembly_validate_193.py.txt": {
+      "bytes": 4272,
+      "conversion": "none; exact frozen bytes",
+      "independence": "Independent frozen full-assembly graph validator; imports only collections,json,time and does not import the new core.",
+      "runtime_oracle": false,
+      "sha256": "b6e519d4bc0666fe4883af3c87bc2daf0652b71d402c3665d2788840aa9f0357",
+      "source_blob": "81cda125fb0fec9fe62288d17f5145228ea2c9c9",
+      "source_commit": "439deeb29b529323094cb61c49c0141e48c28e59",
+      "source_path": "plans/conj14/case3/193-support/assembly_validate.py",
+      "source_repository": "tile-plan-conj14",
+      "test_only_oracle": true
+    },
+    "fixtures/mw17/oracle/engine2.py.txt": {
+      "bytes": 33412,
+      "constraint": "Regression tests may load with SourceFileLoader; production code must never import this snapshot.",
+      "conversion": "Public provenance text normalized; mathematical payload unchanged. historical_fixture_sha256 and historical_fixture_bytes identify the original fixture; source hashes identify historical source bytes.",
+      "historical_fixture_bytes": 33413,
+      "historical_fixture_sha256": "ff200bd5061ec291eaaccf19ce82871f324feded5d697b91bb48239df775ec09",
+      "runtime_oracle": false,
+      "sha256": "9d13830311e81d544cafaa32e7f27dc5dd71da65bb078178fd13ec3ea89b7516",
+      "source_blob": "cf07fec93f06267584f7c55762e47820896eebdd",
+      "source_commit": "0b14af0fe3c73eba2c8afe67d7af4ef94da8c94f",
+      "source_path": "[historical locator omitted]",
+      "source_repository": "tile-plan-conj14",
+      "test_only_oracle": true
+    },
+    "fixtures/mw17/strict-slab-278/builder.py.txt": {
+      "bytes": 3579,
+      "conversion": "none; exact raw bytes",
+      "runtime_oracle": false,
+      "sha256": "bc1ce842d214db66786ad5ce4936727e1cfebc0e51a2604e4f0856d6a8e2b1f1",
+      "source_blob": "090536d6a8386a4f1ebfb97248b6b391af9d87a3",
+      "source_commit": "0b14af0fe3c73eba2c8afe67d7af4ef94da8c94f",
+      "source_path": "plans/conj14/case3/278-support/s146_closure.py",
+      "source_repository": "tile-plan-conj14"
+    },
+    "fixtures/mw17/w2-201/deletion-result-202.json": {
+      "bytes": 42589,
+      "conversion": "Public provenance text normalized; mathematical payload unchanged. Historical fixture and source hashes identify their original bytes.",
+      "historical_fixture_bytes": 42605,
+      "historical_fixture_sha256": "679fed26e7401d71adc23ae6b82f54e7c05f8f698fdb34213ddbd65da6fbbeac",
+      "runtime_oracle": false,
+      "sha256": "1d6b2f6325e334c475efe8bbb511c967d04fc811138f011db7671e320d5e75c9",
+      "source_blob": "c6568d7f59d238cdaa0ef253fdefe9f46151c46e",
+      "source_commit": "0b14af0fe3c73eba2c8afe67d7af4ef94da8c94f",
+      "source_path": "plans/conj14/case3/202-support/m1-check-result.json",
+      "source_repository": "tile-plan-conj14"
+    },
+    "fixtures/mw17/w2-201/deletion-source-202.py.txt": {
+      "bytes": 7251,
+      "conversion": "none; exact raw bytes",
+      "runtime_oracle": false,
+      "sha256": "2aa16ed462d552d22d99bb4bd3f9ea7b7114595ce3e9a5c72d58c1a1844f9be1",
+      "source_blob": "b97f4a1fc13ca185badfbafa9978d637ada979ea",
+      "source_commit": "0b14af0fe3c73eba2c8afe67d7af4ef94da8c94f",
+      "source_path": "plans/conj14/case3/202-support/m1-check.py",
+      "source_repository": "tile-plan-conj14"
+    },
+    "fixtures/mw17/w2-201/model.json": {
+      "bytes": 146310,
+      "conversion": "Public provenance text normalized; mathematical payload unchanged. Historical fixture and source hashes identify their original bytes.",
+      "historical_fixture_bytes": 146320,
+      "historical_fixture_sha256": "d5519774d54346ea8003457097b0c425b6b4a741785269717358090c6a5ca513",
+      "runtime_oracle": false,
+      "sha256": "51ef45a64da7408e41ea65bb22a59c8695e955b102267996ab8559516df7c4a7",
+      "source_blob": "2d35a03df2dce2a44f7e231c8b595d6626c849f8",
+      "source_commit": "0b14af0fe3c73eba2c8afe67d7af4ef94da8c94f",
+      "source_path": "plans/conj14/case3/201-support/w2-model.json",
+      "source_repository": "tile-plan-conj14"
+    },
+    "fixtures/mw17/x185/control.json": {
+      "bytes": 22567,
+      "conversion": "none; exact raw bytes",
+      "runtime_oracle": false,
+      "sha256": "55390698e17817f9884ce6891178bdd0bd9742a79ef9d5c263051b138c915631",
+      "source_blob": "6f92f56eef3ba98348c9ccb97f9fbdea90d1ecd0",
+      "source_commit": "0b14af0fe3c73eba2c8afe67d7af4ef94da8c94f",
+      "source_path": "plans/conj14/case3/185-support/capped-comb.json",
+      "source_repository": "tile-plan-conj14"
+    }
+  },
+  "prototype_preservation": {
+    "archive_sha256": "a85eaa34ecd09f2152047f953a8ffc0dca9e27485e2e97f71d0b7825ea9564bd",
+    "bytes": 112640,
+    "members": 11,
+    "receipt_sha256": "633903c5f1974f350ed3c531d2165cce84c5b6c6f1e285a246222cbe4c5522b8"
+  },
+  "schema": "sim-source-provenance-v1",
+  "seed_contract": {
+    "authority": "[historical locator omitted]",
+    "literal_typed_X_m_identity": "not defined; not required",
+    "requirements": [
+      "full seed well formed and temperature-one stable",
+      "full seed support contained in five-block cross (0,0),(\u00b11,0),(0,\u00b11) at block size m"
+    ]
+  },
+  "semantic_sources": {
+    "Tile/ATAM/Binding.lean": {
+      "bytes": 13588,
+      "git_blob": "5f98dec9427f74594cd00eef2dcf29781e905304",
+      "locators": {
+        "Bonded": 32,
+        "PositiveBond": 26,
+        "faceStrength": 18
+      },
+      "master_commit": "22b35e0914b24296721aa30ae716dc560d9e56e4",
+      "scope": "Exact working file SHA; commit is context, not an assumption that foreign dirty source matches commit.",
+      "sha256": "4572708942c3c28714d6f7a7b33c4b886ddc09dbd33847c7dce695ae00591ac4",
+      "working_blob": "5f98dec9427f74594cd00eef2dcf29781e905304",
+      "working_matches_declared_git_blob": true
+    },
+    "Tile/ATAM/Glue.lean": {
+      "bytes": 2853,
+      "git_blob": "ca522340b62d74286acb180adfba93e5db6e321a",
+      "locators": {
+        "GluePhysics": 16,
+        "GluePort": 20,
+        "bond": 25
+      },
+      "master_commit": "22b35e0914b24296721aa30ae716dc560d9e56e4",
+      "scope": "Exact working file SHA; commit is context, not an assumption that foreign dirty source matches commit.",
+      "sha256": "fc488911f57decdcf3dc87b1544248affbe52d1cad01397f979f9d732834a41c",
+      "working_blob": "ca522340b62d74286acb180adfba93e5db6e321a",
+      "working_matches_declared_git_blob": true
+    },
+    "Tile/ATAM/LocalAttachment.lean": {
+      "bytes": 10313,
+      "git_blob": "bc76a7870d9e47b70fec144b5a3d94e73cbd2268",
+      "locators": {
+        "EnabledAt": 41,
+        "attachmentStrength": 34,
+        "contribution": 25
+      },
+      "master_commit": "22b35e0914b24296721aa30ae716dc560d9e56e4",
+      "scope": "Exact working file SHA; commit is context, not an assumption that foreign dirty source matches commit.",
+      "sha256": "d8e3bb4fe71a958f46c20c26f9196dac4bde1ac04fd62ce56181d480ce17b509",
+      "working_blob": "bc76a7870d9e47b70fec144b5a3d94e73cbd2268",
+      "working_matches_declared_git_blob": true
+    },
+    "Tile/ATAM/Sequence.lean": {
+      "bytes": 9700,
+      "git_blob": "12a823323f125791d31185c3212f3eadd81c7780",
+      "locators": {
+        "Produces": 139
+      },
+      "master_commit": "22b35e0914b24296721aa30ae716dc560d9e56e4",
+      "scope": "Exact working file SHA; commit is context, not an assumption that foreign dirty source matches commit.",
+      "sha256": "bb182ae21bc1ba60504969fbdcf955d0692ea2508e3f139efac47dc73d94e17c",
+      "working_blob": "12a823323f125791d31185c3212f3eadd81c7780",
+      "working_matches_declared_git_blob": true
+    },
+    "Tile/ATAM/System.lean": {
+      "bytes": 8799,
+      "git_blob": "3815bdf0588272dfe2cf28280758ae5e5733eef9",
+      "locators": {
+        "AddsOne": 58,
+        "CanAttach": 134,
+        "FiniteProduces": 75,
+        "OneStep": 65,
+        "OneStep.isSubconfiguration": 111,
+        "System": 26,
+        "attachState": 142,
+        "oneStep_iff_exists_canAttach": 181
+      },
+      "master_commit": "22b35e0914b24296721aa30ae716dc560d9e56e4",
+      "scope": "Exact working file SHA; commit is context, not an assumption that foreign dirty source matches commit.",
+      "sha256": "e7c1aadc7e61aff7bbedd7f7fc2774127bf3a0b8469121bd7c0628c30814ab33",
+      "working_blob": "3815bdf0588272dfe2cf28280758ae5e5733eef9",
+      "working_matches_declared_git_blob": true
+    },
+    "Tile/ATAM/Terminal.lean": {
+      "bytes": 4398,
+      "git_blob": "57ea5dd957602446f908614b1d792414932adbb9",
+      "locators": {
+        "Producible": 22
+      },
+      "master_commit": "22b35e0914b24296721aa30ae716dc560d9e56e4",
+      "scope": "Exact working file SHA; commit is context, not an assumption that foreign dirty source matches commit.",
+      "sha256": "b42140458f3f0a3946c50f7d982f4951531621fed5b0d3c7be6ab9e0ddb6c1a0",
+      "working_blob": "57ea5dd957602446f908614b1d792414932adbb9",
+      "working_matches_declared_git_blob": true
+    },
+    "Tile/ATAM/TileType.lean": {
+      "bytes": 1264,
+      "git_blob": "286fb8ec711e6cb97db7174afc6dd77db00e4d91",
+      "locators": {
+        "TileType": 17,
+        "bondStrength": 21
+      },
+      "master_commit": "22b35e0914b24296721aa30ae716dc560d9e56e4",
+      "scope": "Exact working file SHA; commit is context, not an assumption that foreign dirty source matches commit.",
+      "sha256": "155f6249af41b45f2f26c1ceade742835a5116cf02e6db2137496a7f87cd85ec",
+      "working_blob": "286fb8ec711e6cb97db7174afc6dd77db00e4d91",
+      "working_matches_declared_git_blob": true
+    }
+  },
+  "semantic_versions": {
+    "legacy_normalization_version": "full-face-alias/1.0.0",
+    "model_adapter_version": "mw17-engine2/1.0.0",
+    "observer_version": "sim-e-gb/1.0.0",
+    "physical_semantics_version": "atam-global-strength/1.0.0",
+    "policy_schema_version": "explicit-policy/1.0.0"
+  },
+  "source_commit": "0b14af0fe3c73eba2c8afe67d7af4ef94da8c94f",
+  "status": "G0c fixture staging; no acceptance or regression run yet",
+  "unsupplied": {
+    "f7_m2_typed_host": "Only f7_pattern_m2 untyped geometry and f7_instance_m3 typed host located; m2 typed host UNSUPPLIED. Actual staged host is m3."
+  },
+  "version_implementation_status": "Contract IDs supplied by C; tests/version validation pending. Unknown major versions must reject.",
+  "wrapper_predecessor_preservation": {
+    "archive": "[historical locator omitted]",
+    "bytes": 20480,
+    "members": {
+      ".tilecc/rebuild/tables/c3_unified_core.py": {
+        "bytes": 10646,
+        "head_blob": "9c3d759fffe4035276265c758b332bd17af8c3b9",
+        "sha256": "f7c7c83af0fda9a9d1be288cb63e6d5c953cc2137124bc2357a888f038f15300",
+        "working_blob": "9c3d759fffe4035276265c758b332bd17af8c3b9"
+      },
+      "tileviz/tileviz/atam.py": {
+        "bytes": 5001,
+        "head_blob": "a090a95fee31f4262746260babcb4100105263ba",
+        "sha256": "9a0e7f92e858c2acefee920bafbc914ef4c5c799e56fb0b79d30fd2317f0a005",
+        "working_blob": "a090a95fee31f4262746260babcb4100105263ba"
+      }
+    },
+    "readback_match": true,
+    "sha256": "811fde04fb47f7879b77ebfc60950b5c569891c3195b228eb5f07641be738471"
+  }
+}

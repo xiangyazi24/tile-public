@@ -1,0 +1,689 @@
+{
+ "catalogs": [
+  {
+   "catalog_decoded_sha256": "ce8d30b639f096084a553bd4346556bc2b654cf5d5920adc551d38fa63d741ab",
+   "catalog_name": "408-A-seed-shield-census.json.gz",
+   "id": "A",
+   "model_ref": "sim/fixtures/hosts/actual-history/408-A-seed-shield.json",
+   "model_sha256": "b13a2eae14e456d00ed460bbbfdd915549dd3b410018bf551b20784343a12ed6",
+   "native_O_stage_relevance": "A: actual least-compatible second original after W under full-catalog ledger SKIP; source-every-E stops rank1 noREP, so not a full Section6 history"
+  },
+  {
+   "catalog_decoded_sha256": "155e5ec0d8a695f5d2030c8919c0bee522c311b339d7027ec2277242f7ae3b19",
+   "catalog_name": "408-B-resumed-fixed-calls-r1.json.gz",
+   "id": "B",
+   "model_ref": "sim/fixtures/hosts/actual-history/408-B-seed-shield.json",
+   "model_sha256": "c886ebe35e1154f4fe275359ef64dfacb61208f6b9480cc47352529e90d475f4",
+   "native_O_stage_relevance": "B: hypothetical native O stage; actual next after W is rank1 noREP, before native O rank72"
+  }
+ ],
+ "order_only": [
+  {
+   "ell2": 1,
+   "h": 3,
+   "id": "equal-suffix-fallback",
+   "m": 1,
+   "paths": {
+    "F": [
+     [
+      -3,
+      0,
+      "T0"
+     ],
+     [
+      -2,
+      0,
+      "T1"
+     ],
+     [
+      -1,
+      0,
+      "T3"
+     ],
+     [
+      0,
+      0,
+      "T5"
+     ],
+     [
+      1,
+      0,
+      "T7"
+     ],
+     [
+      2,
+      0,
+      "T8"
+     ]
+    ],
+    "O": [
+     [
+      -3,
+      0,
+      "T0"
+     ],
+     [
+      -2,
+      0,
+      "T1"
+     ],
+     [
+      -2,
+      1,
+      "T2"
+     ],
+     [
+      -1,
+      1,
+      "T4"
+     ],
+     [
+      0,
+      1,
+      "T6"
+     ],
+     [
+      0,
+      0,
+      "T5"
+     ],
+     [
+      1,
+      0,
+      "T7"
+     ],
+     [
+      2,
+      0,
+      "T8"
+     ],
+     [
+      2,
+      1,
+      "T9"
+     ],
+     [
+      2,
+      2,
+      "T10"
+     ],
+     [
+      2,
+      3,
+      "T11"
+     ]
+    ],
+    "P": [
+     [
+      -3,
+      0,
+      "T0"
+     ],
+     [
+      -2,
+      0,
+      "T1"
+     ],
+     [
+      -1,
+      0,
+      "T3"
+     ],
+     [
+      0,
+      0,
+      "T5"
+     ],
+     [
+      1,
+      0,
+      "T7"
+     ],
+     [
+      2,
+      0,
+      "T8"
+     ],
+     [
+      3,
+      0,
+      "T12"
+     ],
+     [
+      3,
+      1,
+      "T13"
+     ],
+     [
+      3,
+      2,
+      "T14"
+     ],
+     [
+      3,
+      3,
+      "T15"
+     ]
+    ],
+    "W": [
+     [
+      -3,
+      0,
+      "T0"
+     ],
+     [
+      -2,
+      0,
+      "T1"
+     ],
+     [
+      -1,
+      0,
+      "T3"
+     ],
+     [
+      0,
+      0,
+      "T5"
+     ],
+     [
+      1,
+      0,
+      "T7"
+     ],
+     [
+      2,
+      0,
+      "T8"
+     ],
+     [
+      2,
+      1,
+      "T9"
+     ],
+     [
+      2,
+      2,
+      "T10"
+     ],
+     [
+      2,
+      3,
+      "T11"
+     ]
+    ]
+   },
+   "rank": {
+    "SEED": 0,
+    "T0": 1,
+    "T1": 2,
+    "T10": 8,
+    "T11": 9,
+    "T12": 13,
+    "T13": 14,
+    "T14": 15,
+    "T15": 16,
+    "T2": 10,
+    "T3": 3,
+    "T4": 11,
+    "T5": 4,
+    "T6": 12,
+    "T7": 5,
+    "T8": 6,
+    "T9": 7
+   },
+   "scope": "ORDER_ONLY; F is a ROOT-positive supplied path, no actual REP/enclosing-call/history/confinement claim",
+   "seed": [
+    [
+     -4,
+     0,
+     "SEED"
+    ]
+   ],
+   "table_NESW": {
+    "SEED": [
+     null,
+     "positive-0",
+     null,
+     null
+    ],
+    "T0": [
+     null,
+     "positive-1",
+     null,
+     "positive-0"
+    ],
+    "T1": [
+     "positive-2",
+     "positive-3",
+     null,
+     "positive-1"
+    ],
+    "T10": [
+     "positive-4",
+     null,
+     "positive-5",
+     null
+    ],
+    "T11": [
+     null,
+     null,
+     "positive-4",
+     null
+    ],
+    "T12": [
+     "positive-6",
+     null,
+     null,
+     "positive-7"
+    ],
+    "T13": [
+     "positive-8",
+     null,
+     "positive-6",
+     null
+    ],
+    "T14": [
+     "positive-9",
+     null,
+     "positive-8",
+     null
+    ],
+    "T15": [
+     null,
+     null,
+     "positive-9",
+     null
+    ],
+    "T2": [
+     null,
+     "positive-10",
+     "positive-2",
+     null
+    ],
+    "T3": [
+     null,
+     "positive-11",
+     null,
+     "positive-3"
+    ],
+    "T4": [
+     null,
+     "positive-12",
+     null,
+     "positive-10"
+    ],
+    "T5": [
+     "positive-13",
+     "positive-14",
+     null,
+     "positive-11"
+    ],
+    "T6": [
+     null,
+     null,
+     "positive-13",
+     "positive-12"
+    ],
+    "T7": [
+     null,
+     "positive-15",
+     null,
+     "positive-14"
+    ],
+    "T8": [
+     "positive-16",
+     "positive-7",
+     null,
+     "positive-15"
+    ],
+    "T9": [
+     "positive-5",
+     null,
+     "positive-16",
+     null
+    ]
+   },
+   "zone": {
+    "box": [
+     -4,
+     4,
+     0,
+     3
+    ],
+    "kind": "box"
+   }
+  },
+  {
+   "ell2": 1,
+   "h": 4,
+   "id": "retained-native-index-mismatch",
+   "m": 1,
+   "paths": {
+    "F": [
+     [
+      0,
+      2,
+      "T0"
+     ],
+     [
+      1,
+      2,
+      "T1"
+     ],
+     [
+      2,
+      2,
+      "T4"
+     ],
+     [
+      2,
+      1,
+      "T3"
+     ],
+     [
+      2,
+      0,
+      "T2"
+     ],
+     [
+      3,
+      0,
+      "T5"
+     ],
+     [
+      4,
+      0,
+      "T9"
+     ]
+    ],
+    "O": [
+     [
+      0,
+      2,
+      "T0"
+     ],
+     [
+      1,
+      2,
+      "T1"
+     ],
+     [
+      2,
+      2,
+      "T4"
+     ],
+     [
+      3,
+      2,
+      "T6"
+     ],
+     [
+      4,
+      2,
+      "T10"
+     ],
+     [
+      4,
+      3,
+      "T11"
+     ],
+     [
+      4,
+      4,
+      "T12"
+     ]
+    ],
+    "P": [
+     [
+      0,
+      2,
+      "T0"
+     ],
+     [
+      1,
+      2,
+      "T1"
+     ],
+     [
+      2,
+      2,
+      "T4"
+     ],
+     [
+      2,
+      1,
+      "T3"
+     ],
+     [
+      2,
+      0,
+      "T2"
+     ],
+     [
+      3,
+      0,
+      "T5"
+     ],
+     [
+      4,
+      0,
+      "T9"
+     ],
+     [
+      5,
+      0,
+      "T13"
+     ],
+     [
+      5,
+      1,
+      "T14"
+     ],
+     [
+      5,
+      2,
+      "T15"
+     ],
+     [
+      5,
+      3,
+      "T16"
+     ],
+     [
+      5,
+      4,
+      "T17"
+     ]
+    ],
+    "W": [
+     [
+      0,
+      2,
+      "T0"
+     ],
+     [
+      1,
+      2,
+      "T1"
+     ],
+     [
+      2,
+      2,
+      "T4"
+     ],
+     [
+      3,
+      2,
+      "T6"
+     ],
+     [
+      3,
+      3,
+      "T7"
+     ],
+     [
+      3,
+      4,
+      "T8"
+     ]
+    ]
+   },
+   "rank": {
+    "SEED": 0,
+    "T0": 1,
+    "T1": 2,
+    "T10": 7,
+    "T11": 8,
+    "T12": 9,
+    "T13": 14,
+    "T14": 15,
+    "T15": 16,
+    "T16": 17,
+    "T17": 18,
+    "T2": 11,
+    "T3": 10,
+    "T4": 3,
+    "T5": 12,
+    "T6": 4,
+    "T7": 5,
+    "T8": 6,
+    "T9": 13
+   },
+   "scope": "ORDER_ONLY; F is a ROOT-positive supplied path, no actual REP/enclosing-call/history/confinement claim",
+   "seed": [
+    [
+     -1,
+     2,
+     "SEED"
+    ]
+   ],
+   "table_NESW": {
+    "SEED": [
+     null,
+     "positive-0",
+     null,
+     null
+    ],
+    "T0": [
+     null,
+     "positive-1",
+     null,
+     "positive-0"
+    ],
+    "T1": [
+     null,
+     "positive-2",
+     null,
+     "positive-1"
+    ],
+    "T10": [
+     "positive-3",
+     null,
+     null,
+     "positive-4"
+    ],
+    "T11": [
+     "positive-5",
+     null,
+     "positive-3",
+     null
+    ],
+    "T12": [
+     null,
+     null,
+     "positive-5",
+     null
+    ],
+    "T13": [
+     "positive-6",
+     null,
+     null,
+     "positive-7"
+    ],
+    "T14": [
+     "positive-8",
+     null,
+     "positive-6",
+     null
+    ],
+    "T15": [
+     "positive-9",
+     null,
+     "positive-8",
+     null
+    ],
+    "T16": [
+     "positive-10",
+     null,
+     "positive-9",
+     null
+    ],
+    "T17": [
+     null,
+     null,
+     "positive-10",
+     null
+    ],
+    "T2": [
+     "positive-11",
+     "positive-12",
+     null,
+     null
+    ],
+    "T3": [
+     "positive-13",
+     null,
+     "positive-11",
+     null
+    ],
+    "T4": [
+     null,
+     "positive-14",
+     "positive-13",
+     "positive-2"
+    ],
+    "T5": [
+     null,
+     "positive-15",
+     null,
+     "positive-12"
+    ],
+    "T6": [
+     "positive-16",
+     "positive-4",
+     null,
+     "positive-14"
+    ],
+    "T7": [
+     "positive-17",
+     null,
+     "positive-16",
+     null
+    ],
+    "T8": [
+     null,
+     null,
+     "positive-17",
+     null
+    ],
+    "T9": [
+     null,
+     "positive-7",
+     null,
+     "positive-15"
+    ]
+   },
+   "zone": {
+    "box": [
+     -1,
+     6,
+     0,
+     4
+    ],
+    "kind": "box"
+   }
+  }
+ ],
+ "schema": "splice-order/1"
+}

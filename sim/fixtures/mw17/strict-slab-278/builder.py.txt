@@ -1,0 +1,112 @@
+#!/usr/bin/env python3
+from collections import defaultdict
+
+DIR = {'N': (0, 1), 'E': (1, 0), 'S': (0, -1), 'W': (-1, 0)}
+OPP = {'N': 'S', 'S': 'N', 'E': 'W', 'W': 'E'}
+
+
+def build(n, cycle):
+    faces = {}
+    def add(name, N='0', E='0', S='0', W='0'):
+        assert name not in faces
+        faces[name] = {'N': N, 'E': E, 'S': S, 'W': W}
+
+    add('seed', W='s0')
+    add('W0', N='s1', E='s0')
+    add('W1', N='s2', S='s1')
+    add('W2', N='s3', S='s2')
+    add('W3', N='a0', S='s3')
+
+    gate_count = n if cycle else n + 1
+    for i in range(gate_count):
+        east = 'g%d_0' % i if (cycle or i < n) else '0'
+        add('S%d' % i, E=east, S='a%d' % i)
+
+    for i in range(n):
+        nxt = (i + 1) % n if cycle else i + 1
+        g = ['g%d_%d' % (i, j) for j in range(8)]
+        add('T1_%d' % i, E=g[1], W=g[0])
+        add('T2_%d' % i, S=g[2], W=g[1])
+        add('D_%d' % i, N=g[2], W=g[3])
+        add('L_%d' % i, E=g[3], S=g[4])
+        add('V_%d' % i, N=g[4], E=g[5])
+        add('E1_%d' % i, E=g[6], W=g[5])
+        add('E2_%d' % i, N=g[7], W=g[6])
+        add('U_%d' % i, N='a%d' % nxt, S=g[7])
+
+    seed = {(1, -1): 'seed', (0, -1): 'W0', (0, 0): 'W1',
+            (0, 1): 'W2', (0, 2): 'W3'}
+    return faces, seed
+
+
+def in_zone(p, K):
+    x, y = p
+    N = 20 * (K + 1)
+    return ((0 <= x <= 2 * (N + 2) - 1 and -2 <= y <= 3) or
+            (-2 <= x <= -1 and 0 <= y <= 1) or
+            (2 * N <= x <= 2 * (N + 3) - 1 and y >= 0))
+
+
+def closure(n, cycle, cap=10000):
+    faces, seed = build(n, cycle)
+    K = len(faces)
+    recv = defaultdict(list)
+    for t, f in faces.items():
+        for d, lab in f.items():
+            if lab != '0':
+                recv[(d, lab)].append(t)
+
+    asm = dict(seed)
+    depth = 0
+    while depth < cap:
+        cand = set()
+        for (x, y), t in asm.items():
+            for d, (dx, dy) in DIR.items():
+                lab = faces[t][d]
+                if lab == '0':
+                    continue
+                q = (x + dx, y + dy)
+                if q in asm:
+                    continue
+                for u in recv[(OPP[d], lab)]:
+                    cand.add((q, u))
+
+        outside = sorted((q, t) for q, t in cand if not in_zone(q, K))
+        if outside:
+            q, t = outside[0]
+            return {'status': 'ESCAPE', 'K': K, 'placement': depth + 1,
+                    'tile': t, 'position': q, 'assemblies': depth + 1}
+
+        inside = sorted((q, t) for q, t in cand if in_zone(q, K))
+        if not inside:
+            return {'status': 'TERMINAL', 'K': K, 'depth': depth,
+                    'assemblies': depth + 1,
+                    'xmax': max(x for x, y in asm),
+                    'yrange': (min(y for x, y in asm), max(y for x, y in asm))}
+        if len(inside) != 1:
+            return {'status': 'BRANCH', 'K': K, 'depth': depth,
+                    'candidates': inside[:20], 'count': len(inside)}
+
+        q, t = inside[0]
+        asm[q] = t
+        depth += 1
+
+    return {'status': 'UNKNOWN_CAP', 'K': K, 'depth': depth}
+
+
+if __name__ == '__main__':
+    for r in (2, 3, 4):
+        got = closure(r, False)
+        assert got['status'] == 'TERMINAL'
+        assert got['K'] == 9 * r + 6
+        assert got['depth'] == 9 * r + 1
+        assert got['assemblies'] == 9 * r + 2
+        print('TERM', r, got)
+
+    for p in (1, 2, 4):
+        got = closure(p, True, cap=6000)
+        assert got['status'] == 'ESCAPE'
+        assert got['K'] == 9 * p + 5
+        assert got['position'] == (360 * p + 246, 1)
+        assert got['placement'] == 1080 * p + 737
+        print('CYCLE', p, got)

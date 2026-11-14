@@ -1,0 +1,1022 @@
+{
+  "schema": "sim-e-local-tas-v1",
+  "id": "318_HOOK_40",
+  "name": "318_HOOK_40",
+  "classification": "LOCAL_TAS",
+  "host_denominator_eligible": false,
+  "temperature": 1,
+  "K": 40,
+  "h": 10,
+  "ell2_status": "UNSUPPLIED",
+  "local_box": [
+    -3,
+    8,
+    -1,
+    10
+  ],
+  "zone": {
+    "kind": "box",
+    "box": [
+      -3,
+      8,
+      -1,
+      10
+    ]
+  },
+  "table_NESW": {
+    "P00": [
+      null,
+      "e00",
+      null,
+      null
+    ],
+    "P01": [
+      null,
+      "e01",
+      null,
+      "e00"
+    ],
+    "P02": [
+      null,
+      "e02",
+      null,
+      "e01"
+    ],
+    "P03": [
+      null,
+      "e03",
+      null,
+      "e02"
+    ],
+    "P04": [
+      null,
+      "e04",
+      null,
+      "e03"
+    ],
+    "P05": [
+      null,
+      "e05",
+      null,
+      "e04"
+    ],
+    "P06": [
+      null,
+      "e06",
+      null,
+      "e05"
+    ],
+    "P07": [
+      null,
+      "e07",
+      null,
+      "e06"
+    ],
+    "P08": [
+      "e08",
+      null,
+      null,
+      "e07"
+    ],
+    "P09": [
+      "e09",
+      null,
+      "e08",
+      null
+    ],
+    "P10": [
+      null,
+      null,
+      "e09",
+      "e10"
+    ],
+    "P11": [
+      "e11",
+      "e10",
+      null,
+      null
+    ],
+    "P12": [
+      null,
+      null,
+      "e11",
+      "e12"
+    ],
+    "P13": [
+      null,
+      "e12",
+      null,
+      "e13"
+    ],
+    "P14": [
+      null,
+      "e13",
+      null,
+      "e14"
+    ],
+    "P15": [
+      null,
+      "e14",
+      null,
+      "e15"
+    ],
+    "P16": [
+      null,
+      "e15",
+      null,
+      "e16"
+    ],
+    "P17": [
+      null,
+      "e16",
+      null,
+      "e17"
+    ],
+    "P18": [
+      null,
+      "e17",
+      "e18",
+      null
+    ],
+    "P19": [
+      "e18",
+      "g",
+      null,
+      null
+    ],
+    "P20": [
+      null,
+      "e20",
+      null,
+      "g"
+    ],
+    "P21": [
+      null,
+      "e21",
+      null,
+      "e20"
+    ],
+    "P22": [
+      null,
+      "g",
+      null,
+      "e21"
+    ],
+    "P23": [
+      null,
+      null,
+      "e23",
+      "g"
+    ],
+    "P24": [
+      "e23",
+      null,
+      null,
+      "e24"
+    ],
+    "P25": [
+      null,
+      "e24",
+      null,
+      "e25"
+    ],
+    "P26": [
+      null,
+      "e25",
+      null,
+      "e26"
+    ],
+    "P27": [
+      null,
+      "e26",
+      null,
+      "e27"
+    ],
+    "P28": [
+      null,
+      "e27",
+      null,
+      "e28"
+    ],
+    "P29": [
+      "e29",
+      "e28",
+      null,
+      null
+    ],
+    "P30": [
+      "e30",
+      null,
+      "e29",
+      null
+    ],
+    "P31": [
+      "e31",
+      null,
+      "e30",
+      null
+    ],
+    "P32": [
+      "e32",
+      null,
+      "e31",
+      null
+    ],
+    "P33": [
+      "e33",
+      null,
+      "e32",
+      null
+    ],
+    "P34": [
+      "e34",
+      null,
+      "e33",
+      null
+    ],
+    "P35": [
+      "e35",
+      null,
+      "e34",
+      null
+    ],
+    "P36": [
+      "e36",
+      null,
+      "e35",
+      null
+    ],
+    "P37": [
+      "e37",
+      null,
+      "e36",
+      null
+    ],
+    "P38": [
+      "e38",
+      null,
+      "e37",
+      null
+    ],
+    "P39": [
+      null,
+      null,
+      "e38",
+      null
+    ]
+  },
+  "glue_strengths": {
+    "e00": 1,
+    "e01": 1,
+    "e02": 1,
+    "e03": 1,
+    "e04": 1,
+    "e05": 1,
+    "e06": 1,
+    "e07": 1,
+    "e08": 1,
+    "e09": 1,
+    "e10": 1,
+    "e11": 1,
+    "e12": 1,
+    "e13": 1,
+    "e14": 1,
+    "e15": 1,
+    "e16": 1,
+    "e17": 1,
+    "e18": 1,
+    "g": 1,
+    "e20": 1,
+    "e21": 1,
+    "e23": 1,
+    "e24": 1,
+    "e25": 1,
+    "e26": 1,
+    "e27": 1,
+    "e28": 1,
+    "e29": 1,
+    "e30": 1,
+    "e31": 1,
+    "e32": 1,
+    "e33": 1,
+    "e34": 1,
+    "e35": 1,
+    "e36": 1,
+    "e37": 1,
+    "e38": 1
+  },
+  "seed": [
+    [
+      0,
+      -1,
+      "P00"
+    ]
+  ],
+  "native_seed_parent": [
+    0,
+    -1,
+    "P00"
+  ],
+  "native_word": [
+    [
+      1,
+      -1,
+      "P01"
+    ],
+    [
+      2,
+      -1,
+      "P02"
+    ],
+    [
+      3,
+      -1,
+      "P03"
+    ],
+    [
+      4,
+      -1,
+      "P04"
+    ],
+    [
+      5,
+      -1,
+      "P05"
+    ],
+    [
+      6,
+      -1,
+      "P06"
+    ],
+    [
+      7,
+      -1,
+      "P07"
+    ],
+    [
+      8,
+      -1,
+      "P08"
+    ],
+    [
+      8,
+      0,
+      "P09"
+    ],
+    [
+      8,
+      1,
+      "P10"
+    ],
+    [
+      7,
+      1,
+      "P11"
+    ],
+    [
+      7,
+      2,
+      "P12"
+    ],
+    [
+      6,
+      2,
+      "P13"
+    ],
+    [
+      5,
+      2,
+      "P14"
+    ],
+    [
+      4,
+      2,
+      "P15"
+    ],
+    [
+      3,
+      2,
+      "P16"
+    ],
+    [
+      2,
+      2,
+      "P17"
+    ],
+    [
+      1,
+      2,
+      "P18"
+    ],
+    [
+      1,
+      1,
+      "P19"
+    ],
+    [
+      2,
+      1,
+      "P20"
+    ],
+    [
+      3,
+      1,
+      "P21"
+    ],
+    [
+      4,
+      1,
+      "P22"
+    ],
+    [
+      5,
+      1,
+      "P23"
+    ],
+    [
+      5,
+      0,
+      "P24"
+    ],
+    [
+      4,
+      0,
+      "P25"
+    ],
+    [
+      3,
+      0,
+      "P26"
+    ],
+    [
+      2,
+      0,
+      "P27"
+    ],
+    [
+      1,
+      0,
+      "P28"
+    ],
+    [
+      0,
+      0,
+      "P29"
+    ],
+    [
+      0,
+      1,
+      "P30"
+    ],
+    [
+      0,
+      2,
+      "P31"
+    ],
+    [
+      0,
+      3,
+      "P32"
+    ],
+    [
+      0,
+      4,
+      "P33"
+    ],
+    [
+      0,
+      5,
+      "P34"
+    ],
+    [
+      0,
+      6,
+      "P35"
+    ],
+    [
+      0,
+      7,
+      "P36"
+    ],
+    [
+      0,
+      8,
+      "P37"
+    ],
+    [
+      0,
+      9,
+      "P38"
+    ],
+    [
+      0,
+      10,
+      "P39"
+    ]
+  ],
+  "seed_inclusive_source_word": [
+    [
+      0,
+      -1,
+      "P00"
+    ],
+    [
+      1,
+      -1,
+      "P01"
+    ],
+    [
+      2,
+      -1,
+      "P02"
+    ],
+    [
+      3,
+      -1,
+      "P03"
+    ],
+    [
+      4,
+      -1,
+      "P04"
+    ],
+    [
+      5,
+      -1,
+      "P05"
+    ],
+    [
+      6,
+      -1,
+      "P06"
+    ],
+    [
+      7,
+      -1,
+      "P07"
+    ],
+    [
+      8,
+      -1,
+      "P08"
+    ],
+    [
+      8,
+      0,
+      "P09"
+    ],
+    [
+      8,
+      1,
+      "P10"
+    ],
+    [
+      7,
+      1,
+      "P11"
+    ],
+    [
+      7,
+      2,
+      "P12"
+    ],
+    [
+      6,
+      2,
+      "P13"
+    ],
+    [
+      5,
+      2,
+      "P14"
+    ],
+    [
+      4,
+      2,
+      "P15"
+    ],
+    [
+      3,
+      2,
+      "P16"
+    ],
+    [
+      2,
+      2,
+      "P17"
+    ],
+    [
+      1,
+      2,
+      "P18"
+    ],
+    [
+      1,
+      1,
+      "P19"
+    ],
+    [
+      2,
+      1,
+      "P20"
+    ],
+    [
+      3,
+      1,
+      "P21"
+    ],
+    [
+      4,
+      1,
+      "P22"
+    ],
+    [
+      5,
+      1,
+      "P23"
+    ],
+    [
+      5,
+      0,
+      "P24"
+    ],
+    [
+      4,
+      0,
+      "P25"
+    ],
+    [
+      3,
+      0,
+      "P26"
+    ],
+    [
+      2,
+      0,
+      "P27"
+    ],
+    [
+      1,
+      0,
+      "P28"
+    ],
+    [
+      0,
+      0,
+      "P29"
+    ],
+    [
+      0,
+      1,
+      "P30"
+    ],
+    [
+      0,
+      2,
+      "P31"
+    ],
+    [
+      0,
+      3,
+      "P32"
+    ],
+    [
+      0,
+      4,
+      "P33"
+    ],
+    [
+      0,
+      5,
+      "P34"
+    ],
+    [
+      0,
+      6,
+      "P35"
+    ],
+    [
+      0,
+      7,
+      "P36"
+    ],
+    [
+      0,
+      8,
+      "P37"
+    ],
+    [
+      0,
+      9,
+      "P38"
+    ],
+    [
+      0,
+      10,
+      "P39"
+    ]
+  ],
+  "designated_pair": {
+    "i": 18,
+    "j": 21,
+    "delta": [
+      3,
+      0
+    ],
+    "indexing": "zero-based nonseed native_word",
+    "paper_seed_inclusive_i": 19,
+    "paper_seed_inclusive_j": 22,
+    "status": "FORMAL_PERIOD_NOT_REP"
+  },
+  "pump_probe": {
+    "initial_assembly_recipe": {
+      "kind": "FULL_ORIGINAL_SEED_PLUS_NATIVE_PREFIX",
+      "through_native_index": 21
+    },
+    "proposals": [
+      [
+        5,
+        1,
+        "P20"
+      ],
+      [
+        6,
+        1,
+        "P21"
+      ],
+      [
+        7,
+        1,
+        "P22"
+      ]
+    ],
+    "source_owner": {
+      "position": [
+        7,
+        1
+      ],
+      "type": "P11",
+      "native_index": 10,
+      "paper_seed_inclusive_index": 11
+    }
+  },
+  "allowed_support": [
+    [
+      -3,
+      0
+    ],
+    [
+      -3,
+      1
+    ],
+    [
+      -3,
+      2
+    ],
+    [
+      -3,
+      3
+    ],
+    [
+      -3,
+      4
+    ],
+    [
+      -3,
+      5
+    ],
+    [
+      -3,
+      6
+    ],
+    [
+      -3,
+      7
+    ],
+    [
+      -3,
+      8
+    ],
+    [
+      -3,
+      9
+    ],
+    [
+      -3,
+      10
+    ],
+    [
+      -2,
+      0
+    ],
+    [
+      -1,
+      0
+    ],
+    [
+      0,
+      -1
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      0,
+      3
+    ],
+    [
+      0,
+      4
+    ],
+    [
+      0,
+      5
+    ],
+    [
+      0,
+      6
+    ],
+    [
+      0,
+      7
+    ],
+    [
+      0,
+      8
+    ],
+    [
+      0,
+      9
+    ],
+    [
+      0,
+      10
+    ],
+    [
+      1,
+      -1
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      -1
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      2,
+      2
+    ],
+    [
+      3,
+      -1
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      3,
+      2
+    ],
+    [
+      4,
+      -1
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      4,
+      1
+    ],
+    [
+      4,
+      2
+    ],
+    [
+      5,
+      -1
+    ],
+    [
+      5,
+      0
+    ],
+    [
+      5,
+      1
+    ],
+    [
+      5,
+      2
+    ],
+    [
+      6,
+      -1
+    ],
+    [
+      6,
+      1
+    ],
+    [
+      6,
+      2
+    ],
+    [
+      7,
+      -1
+    ],
+    [
+      7,
+      1
+    ],
+    [
+      7,
+      2
+    ],
+    [
+      8,
+      -1
+    ],
+    [
+      8,
+      0
+    ],
+    [
+      8,
+      1
+    ]
+  ],
+  "support_recipe": "positions(P[0..39]) union (positions(P[23..39])-(3,0)) union {(6,1)}; inclusive source indices",
+  "frozen_frame_diagnostic": {
+    "m": 1,
+    "K": 40,
+    "N": 820,
+    "h": 10,
+    "ell2": 327,
+    "status": "NOT_THE_LOCAL_MODEL",
+    "native_within_true_zone": false,
+    "reason": "Local path uses y=2 before the tower; no calibrated REP/EC/history supplied."
+  },
+  "source_assertions": {
+    "source_vertices": 40,
+    "nonseed_native_tiles": 39,
+    "distinct_full_rows": 40,
+    "fresh_pump_births": 2,
+    "blocked_proposal_number": 3,
+    "support_union_positions": 54,
+    "all_production_support_claim": "SUBSET_OF_ALLOWED_SUPPORT",
+    "whole_closure_status": "NOT_RUN",
+    "expected_fields_scope": "Paper318 assertions, not measured closure outcomes"
+  },
+  "source": {
+    "paper": "[historical locator omitted]",
+    "section": "7",
+    "commit": "6848cd57d25f714d1770be9ebc5b589ae835484d",
+    "sha256": "909c36c323655651978822bf69b27fb30a359f03b6e667f65ca8d5698425e4a3",
+    "type_names": "P00..P39 correspond exactly to the source position types; X=P20,Y=P21,T=P23",
+    "private_label_names": "eNN at source edge NN, except edges19/22 share g; all strengths1",
+    "transcription_scope": "No extra positive faces or types."
+  },
+  "provenance_obligations": {
+    "REP": "UNSUPPLIED",
+    "EC_RECORDS": "UNSUPPLIED",
+    "complete_H": "UNSUPPLIED",
+    "ORD2_HISTORY": "UNSUPPLIED",
+    "INV": "UNSUPPLIED",
+    "CASE3_ADMISSION": "UNSUPPLIED",
+    "RELAXED_STAGE_ADMISSION": "UNSUPPLIED"
+  },
+  "scope": "Local TAS/source-prefix shortcut probe only; not frozen-frame or EC/Case3 input. Complete closure and support must be independently validated before any shortcut verdict."
+}

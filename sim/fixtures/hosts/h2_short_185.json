@@ -1,0 +1,282 @@
+{
+  "schema": "sim-e-designed-host-v1",
+  "id": "H2_SHORT_185",
+  "name": "H2_SHORT_185",
+  "m": 2,
+  "K": 17,
+  "N": 360,
+  "h": 20,
+  "ell2": 249,
+  "table_NESW": {
+    "H0": [
+      null,
+      "1",
+      "6",
+      null
+    ],
+    "H1": [
+      null,
+      "2",
+      null,
+      "1"
+    ],
+    "H2": [
+      null,
+      "3",
+      null,
+      "2"
+    ],
+    "H3": [
+      null,
+      null,
+      "4",
+      "3"
+    ],
+    "P_end": [
+      "5",
+      null,
+      null,
+      "10"
+    ],
+    "Q0": [
+      "6",
+      "7",
+      null,
+      null
+    ],
+    "Q1": [
+      null,
+      "8",
+      null,
+      "7"
+    ],
+    "Q2": [
+      null,
+      null,
+      "5",
+      "8"
+    ],
+    "S0": [
+      "14",
+      "9",
+      "15",
+      null
+    ],
+    "S1": [
+      null,
+      "10",
+      null,
+      "9"
+    ],
+    "V_end": [
+      null,
+      null,
+      null,
+      "10"
+    ],
+    "W0": [
+      "11",
+      "16",
+      null,
+      null
+    ],
+    "W1": [
+      "12",
+      null,
+      "11",
+      null
+    ],
+    "W2": [
+      "13",
+      null,
+      "12",
+      null
+    ],
+    "W3": [
+      null,
+      null,
+      "13",
+      null
+    ],
+    "q": [
+      "4",
+      null,
+      "14",
+      null
+    ],
+    "seed": [
+      "15",
+      null,
+      null,
+      "16"
+    ]
+  },
+  "seed": [
+    [
+      0,
+      -1,
+      "W0"
+    ],
+    [
+      0,
+      0,
+      "W1"
+    ],
+    [
+      0,
+      1,
+      "W2"
+    ],
+    [
+      0,
+      2,
+      "W3"
+    ],
+    [
+      1,
+      -1,
+      "seed"
+    ]
+  ],
+  "native_seed_parent": [
+    1,
+    -1,
+    "seed"
+  ],
+  "native_word": [
+    [
+      1,
+      0,
+      "S0"
+    ],
+    [
+      2,
+      0,
+      "S1"
+    ],
+    [
+      3,
+      0,
+      "P_end"
+    ],
+    [
+      3,
+      1,
+      "Q2"
+    ],
+    [
+      2,
+      1,
+      "Q1"
+    ],
+    [
+      1,
+      1,
+      "Q0"
+    ],
+    [
+      1,
+      2,
+      "H0"
+    ],
+    [
+      2,
+      2,
+      "H1"
+    ],
+    [
+      3,
+      2,
+      "H2"
+    ],
+    [
+      4,
+      2,
+      "H3"
+    ],
+    [
+      4,
+      1,
+      "q"
+    ],
+    [
+      4,
+      0,
+      "S0"
+    ],
+    [
+      5,
+      0,
+      "S1"
+    ],
+    [
+      6,
+      0,
+      "V_end"
+    ]
+  ],
+  "designated_pair": {
+    "i": 0,
+    "j": 11,
+    "delta": [
+      3,
+      0
+    ],
+    "indexing": "zero-based nonseed native_word"
+  },
+  "scope": {
+    "family": "H2",
+    "claim": "Exact prior short full-seed control after explicit positive-integer-label string encoding; native word is not first-height, selected repeat is not REP. Existing G1/G2 whole-assembly closure evidence is reusable only after identity comparison.",
+    "source_fixture": "sim/fixtures/mw17/x185/control.json",
+    "source_sha256": "55390698e17817f9884ce6891178bdd0bd9742a79ef9d5c263051b138c915631"
+  },
+  "design_checks": {
+    "seed_audit": {
+      "well_formed": true,
+      "seed_stable": true,
+      "temperature": 1,
+      "binding_min_cut": null,
+      "stability_method": "positive_connectivity",
+      "stable_temperature_one": true,
+      "seed_sites": 5,
+      "positive_connected_sites": 5
+    },
+    "native_core_validation": "MATCH",
+    "native_tiles": 14,
+    "native_simple": true,
+    "native_seed_clear": true,
+    "native_first_h": false,
+    "native_inside_true_zone": true,
+    "native_max_x": 6,
+    "actual_g": null,
+    "pair_directions": [
+      "E",
+      "E"
+    ],
+    "pair_visible": [
+      true,
+      true
+    ],
+    "designated_pair_is_REP": false,
+    "formal_pump_stop": {
+      "index": 4,
+      "position": [
+        4,
+        1
+      ],
+      "requested_type": "Q0",
+      "action": "WRONG_OWNER",
+      "reason": "WRONG_OWNER",
+      "owner_type": "q"
+    },
+    "formal_pump_births": 4,
+    "raw_call_status": "UNSUPPLIED_COMPLETE_H",
+    "whole_production_closure": "NOT_RUN"
+  },
+  "source": {
+    "plan_pin": "fa26694c5eb0244d3fdaedf12b93af3f609c7ac2",
+    "core_sha256": "67b65e1ee338d16400917b51b808e59afeae9bb3182ddcc4a6cdbba817b34205",
+    "engine_sha256": "af9f16bf63f1a2425b6fef212923ffedbedbd651324e0195392117d844a8e58d",
+    "check_scope": "One literal word and one formal period replay; no closure or history enumeration"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "schema_version": "zw-five-fixed-absent-owner-v1",
+  "base_receipt": {"path":"sim/validation/check-zu/attempts.json","sha256":"701473ae16ac2c49a4682b3ed8b0bee1c35809760cffb46fcc3d99509e61be87"},
+  "scope": "Finite listed H2 local attempts; no actual-H or global-confinement claim",
+  "attempts": [
+    {"id":"A-type-divergent-receiver","mode":"inherited","cutoff":[10,0],"alias_old_first_to_portal":true,"waypoints":[[8,0],[11,0],[11,-2],[18,-2],[18,20]],"types_at":{"11,0":"ALT_RECEIVER","11,-1":"Portal"}},
+    {"id":"B-north-delta8","mode":"inherited","cutoff":[8,0],"alias_old_first_to_portal":false,"waypoints":[[8,0],[9,0],[9,1],[11,1],[11,-1],[12,-1],[12,-2],[18,-2],[18,20]],"types_at":{"9,0":"T","11,-1":"Portal","12,-1":"C052"}},
+    {"id":"C-north-delta9","mode":"inherited","cutoff":[9,0],"alias_old_first_to_portal":false,"waypoints":[[8,0],[10,0],[10,1],[11,1],[11,-1],[12,-1],[12,-2],[18,-2],[18,20]],"types_at":{"10,0":"T","11,-1":"Portal","12,-1":"C052"}},
+    {"id":"D-fresh-north-noalias","mode":"fresh","alias_old_first_to_portal":false},
+    {"id":"E-fresh-north-Portal-alias","mode":"fresh","alias_old_first_to_portal":true}
+  ],
+  "fresh": {
+    "m":2,"h":20,"ell2":-5,"zone":{"kind":"box","box":[-6,19,-5,20]},
+    "common_waypoints":[[-3,6],[0,6],[0,0],[1,0],[1,-1],[6,-1],[6,0],[8,0]],
+    "old_tail_waypoints":[[8,0],[8,1],[9,1],[9,-2],[10,-2],[10,20]],
+    "current_tail_waypoints":[[8,0],[11,0],[11,1],[14,1],[14,-1],[15,-1],[15,20]],
+    "seed_trunk_waypoints":[[-4,6],[-5,6],[-5,-4],[16,-4],[16,0]],
+    "seed_branch_waypoints":[[12,-4],[12,0]],
+    "seed_scope":"Two declared positive routes form a connected LOCAL seed tree, not a frozen-frame cross"
+  }
+}

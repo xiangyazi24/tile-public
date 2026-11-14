@@ -1,0 +1,13 @@
+{
+  "schema_version": "zt-fixed-displacement-routes-v1",
+  "base_fixture": "shift4_postfork_zs.json",
+  "base_sha256": "5c03ec4c0203db1f751a01a28d1a178c953d9b4fcd938e19a7a7834adfa66114",
+  "scope": "Declared local completions, including displacement controls; no adaptive search or actual-H completeness",
+  "attempts": [
+    {"id": "straight-control", "waypoints": null},
+    {"id": "upper-delta-7-1", "senders": [[10,-3],[17,-2]], "waypoints": [[8,0],[10,0],[10,2],[11,2],[11,-2],[5,-2],[5,-3],[13,-3],[13,-1],[15,-1],[15,-2],[18,-2],[18,20]]},
+    {"id": "west-return-delta-7", "senders": [[10,-3],[17,-3]], "waypoints": [[8,0],[10,0],[10,2],[11,2],[11,-2],[5,-2],[5,-3],[12,-3],[12,-4],[0,-4],[0,-1],[-1,-1],[-1,-5],[17,-5],[17,-3],[18,-3],[18,20]]},
+    {"id": "west-return-same-delta-control", "waypoints": [[8,0],[10,0],[10,2],[11,2],[11,-2],[5,-2],[5,-3],[12,-3],[12,-4],[-1,-4],[-1,-1],[-2,-1],[-2,-5],[16,-5],[16,-3],[18,-3],[18,20]]},
+    {"id": "early-source-postfork-near-miss", "senders": [[1,-1],[8,-1]], "typed_identifications": [{"current": [7,-1], "old_native": [1,-1]}, {"current": [8,-1], "old_native": [2,-1]}, {"current": [9,-1], "old_native": [3,-1]}, {"current": [12,-1], "old_native": [6,-1]}], "extra_named_old_edges": [[2,-1]], "waypoints": [[8,0],[10,0],[10,2],[11,2],[11,-1],[13,-1],[13,-3],[7,-3],[7,-1],[9,-1],[9,-2],[6,-2],[6,-4],[18,-4],[18,20]]}
+  ]
+}

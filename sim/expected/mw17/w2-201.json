@@ -1,0 +1,139 @@
+{
+  "INV": "NOT_SUPPLIED",
+  "P4_certificate": {
+    "complete_receiver_scan": true,
+    "endpoint_options": [
+      [
+        298,
+        -1,
+        "D"
+      ]
+    ],
+    "j_ray_hidden_after_second_step": true,
+    "second_options": [
+      [
+        297,
+        -1,
+        "W"
+      ],
+      [
+        297,
+        -1,
+        "Turn"
+      ]
+    ],
+    "universal_family_emptiness": "symbolic two-step ray obstruction; no H census"
+  },
+  "REP": {
+    "delta": [
+      150,
+      -1
+    ],
+    "i": 147,
+    "j": 302,
+    "period": 155
+  },
+  "W2": {
+    "P_index": 452,
+    "next_translated": [
+      0,
+      -1,
+      "DownRight"
+    ],
+    "proposed_bond": 1,
+    "proposed_type": "Turn",
+    "seed_bond": 0,
+    "seed_type": "Seed",
+    "tail_index": 148,
+    "translated_endpoint": [
+      690,
+      21,
+      "UpV"
+    ],
+    "unshifted_tile": [
+      150,
+      -1,
+      "Turn"
+    ]
+  },
+  "Z3_failure": {
+    "actual_full_seed_positive_word": true,
+    "first_outside_placement": 846,
+    "tile": [
+      846,
+      0,
+      "Run"
+    ]
+  },
+  "actual_distinct_full_rows": 20,
+  "all_production_confinement": false,
+  "complete_H": "NOT_SUPPLIED",
+  "contact": {
+    "c": 303,
+    "e": 303,
+    "tile": [
+      298,
+      0,
+      "B"
+    ],
+    "u": 148
+  },
+  "current_P_own_call": "NOT_SUPPLIED",
+  "excluded": {
+    "index": 304,
+    "owner": [
+      298,
+      1,
+      "DownLeft"
+    ],
+    "tile": [
+      298,
+      1,
+      "C"
+    ]
+  },
+  "reference_visibility_i_j": [
+    true,
+    true
+  ],
+  "same_actual_lowest_ell": [
+    {
+      "index": 144,
+      "label": "r",
+      "row": 0,
+      "sign": 1,
+      "types": [
+        "Run",
+        "Run"
+      ]
+    }
+  ],
+  "status": "PASS_LOCAL_CONTROL",
+  "whole_original_visibility_i_j": [
+    true,
+    true
+  ],
+  "words": {
+    "A": {
+      "all_in_true_zone": true,
+      "length": 866,
+      "position_simple": true,
+      "positive": true,
+      "seed_clear": true
+    },
+    "P": {
+      "all_in_true_zone": true,
+      "length": 1166,
+      "position_simple": true,
+      "positive": true,
+      "seed_clear": true
+    },
+    "Q": {
+      "all_in_true_zone": true,
+      "length": 304,
+      "position_simple": true,
+      "positive": true,
+      "seed_clear": true
+    }
+  }
+}

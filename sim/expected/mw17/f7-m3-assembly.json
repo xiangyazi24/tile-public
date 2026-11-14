@@ -1,0 +1,73 @@
+{
+  "effective_closure_status": "COMPLETE",
+  "elapsed_seconds": 3.9222393771633506,
+  "error": null,
+  "independent_result_required": true,
+  "job": "7204",
+  "node": "reference-run",
+  "result": {
+    "H_status": "EMPTY by complete full-assembly support bound",
+    "certified_support_bounds": {
+      "max_x": 11,
+      "max_y": 4,
+      "min_x": 0,
+      "min_y": -3,
+      "positions": 76
+    },
+    "independent_validation": {
+      "all_expanded_successors_exact": true,
+      "all_stored_states_reachable": true,
+      "all_witnessed_edges_legal": true,
+      "edges": 839,
+      "elapsed_seconds": 3.267631988041103,
+      "outside_witness_checked": false,
+      "states": 406,
+      "status": "MATCH",
+      "terminal_states_certified": 8,
+      "whole_closure_complete": true
+    },
+    "input_sha256": "302a42f0f3cdb4eb82fc525bf9073cede4e69dc4cdf018d2a73b7b0e9c08698d",
+    "raw_assembly_count_is_not_ancestry_count": true,
+    "summary": {
+      "H_complete": false,
+      "H_status": "NOT_COMPUTED: assembly closure is not an ancestry word census",
+      "all_production_confined": true,
+      "assembly_states_discovered": 406,
+      "cap_reason": null,
+      "caps": {
+        "edges": 25000,
+        "seconds": 10,
+        "states": 5000,
+        "tiles": 256
+      },
+      "closure_status": "COMPLETE",
+      "elapsed_seconds": 0.5606112778186798,
+      "first_outside": null,
+      "frame": {
+        "K": 43,
+        "N": 880,
+        "calibrated_N": true,
+        "declared_K_matches": true,
+        "ell": 437.5,
+        "h": 30,
+        "m": 3,
+        "seed_cross_supported": true,
+        "seed_in_true_zone": true,
+        "seed_stable_temp1": true
+      },
+      "fully_expanded_states": 406,
+      "maximum_nonseed_tiles_observed": 56,
+      "partial_expansion_state": null,
+      "pending_states": 0,
+      "rhomin_status": "NOT_COMPUTED: interface semantics pending",
+      "terminal_states_certified": 8,
+      "witnessed_edges": 839
+    }
+  },
+  "source_sha256": {
+    "case3/193-support/assembly_engine.py": "81f6597de28659e624083ec8767251c06d5a2f260b8ed1351958aace99cf5bcb",
+    "case3/193-support/assembly_validate.py": "b6e519d4bc0666fe4883af3c87bc2daf0652b71d402c3665d2788840aa9f0357",
+    "case3/196-support/run_case.py": "87e95a66726c78ea8d4a5297efce0a6dc4a5c07b10f7b8dc3f1b55ee3e12dffe"
+  },
+  "worker_exit": 0
+}

@@ -1,0 +1,139 @@
+/-
+Copyright (c) 2026 Xiang Huang. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Xiang Huang
+-/
+module
+public import Tile.Section4.U4.FanStructuralStoreNorthEntryExclusion
+public import Tile.Section4.U4.FanStructuralReaderJoint
+
+@[expose] public section
+
+
+/-! The northPath-0 upward store step in the canonical FAN-local union.
+Its receiving first north-run tile is decoded from the native-store source grammar. -/
+set_option autoImplicit false
+namespace Tile.Section4.U4.FanStructuralStoreNorthEntry
+open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
+open Tile.Section4.U4.FanStructuralCore Tile.Section4.U4.FanStructuralMachine
+open Tile.Section4.U4.FanStructuralReader Tile.Section4.U4.FanStructuralStation
+open Tile.Section4.U4.FanStructuralStoreNorthEntryReceivers Tile.Section4.U4.FanStructuralStoreNorthEntryExclusion
+open Tile.Section4.U4.FanStructuralStore
+open Tile.Section4.U4.FanStructuralRouteRoles
+open Tile.Section4.U4.FanStructuralCanonicalInventory
+
+/-- The northPath-0 receiving face identifies the native first north-run tile. -/
+theorem station_receiver (p : Parity) (s : State) (b : Bool)
+    (t : PhysicalTile 3 Label) (ht : t ∈ stationFamily.stock)
+    (hf : t ym = some (.north (.northPath (transition p s b) 0))) :
+    t = (firstMove p s b).2 := by
+  obtain ⟨q,u,c,x,hx⟩ := (mem_stationFamily_stock_iff t).mp ht
+  unfold stationPiece at hx
+  rcases List.mem_append.mp hx with hfro | hfork
+  · rcases List.mem_append.mp hfro with hn | hg
+    · unfold nativeStationPiece at hn
+      rcases List.mem_append.mp hn with hn | hr
+      · rcases List.mem_append.mp hn with hn | he
+        · rcases List.mem_append.mp hn with hreader | hstore
+          · exact False.elim (reader_noNorth q u c (x,t) hreader _ _ _ hf)
+          · exact native_receiver p q s u b c (x,t) hstore hf
+        · exact False.elim (excursion_noNorth q u c (x,t) he _ (transition p s b) 0 hf)
+      · exact False.elim (noNorth_nativeReturnPiece q u c (x,t) hr _ (transition p s b) 0 hf)
+    · exact False.elim (guide_noNorth q (nextState u c) (x,t) hg _ (transition p s b) 0 hf)
+  · have he : t = forkTile q u c := congrArg Prod.snd (List.mem_singleton.mp hfork)
+    rw [he] at hf
+    exact False.elim (noNorth_forkTile q u c _ (transition p s b) 0 hf)
+
+/-- The exact first north-run move occurs in its source station. -/
+theorem first_mem_station (p : Parity) (s : State) (b : Bool) :
+    (firstMove p s b).2 ∈ stationFamily.stock := by
+  apply (mem_stationFamily_stock_iff _).mpr
+  refine ⟨p,s,b,(firstMove p s b).1,?_⟩
+  apply List.mem_append_left
+  apply List.mem_append_left
+  apply List.mem_append_left
+  apply List.mem_append_left
+  apply List.mem_append_right
+  exact first_mem_native p s b
+
+/-- The station stock has exactly the first north-run receiver on this port. -/
+theorem station_fibre (p : Parity) (s : State) (b : Bool) :
+    stationFamily.fibre ym (some (.north (.northPath (transition p s b) 0))) =
+      {(firstMove p s b).2} := by
+  ext t
+  rw [Family.mem_fibre]
+  constructor
+  · rintro ⟨ht,hf⟩
+    exact Finset.mem_singleton.mpr (station_receiver p s b t ht hf)
+  · intro ht
+    have he := Finset.mem_singleton.mp ht
+    subst t
+    exact ⟨first_mem_station p s b,by simp [firstMove,northRunTile,firstIndex,tile2,ym,yp,transitionOf]⟩
+
+/-- Shared launchers and release routes cannot receive the northPath-0 store port. -/
+theorem canonical_fibre (p : Parity) (s : State) (b : Bool) :
+    canonicalFanFamily.fibre ym (some (.north (.northPath (transition p s b) 0))) =
+      {(firstMove p s b).2} := by
+  let e := ym
+  let g : Option Label := some (.north (.northPath (transition p s b) 0))
+  have hr : routeRoleFamily.fibre e g = ∅ := by
+    ext t
+    simp only [Finset.notMem_empty,iff_false]
+    intro ht
+    obtain ⟨ht,hf⟩ := Family.mem_fibre.mp ht
+    obtain ⟨⟨q,r⟩,he⟩ := Family.mem_stock.mp ht
+    change roleTile q r = t at he
+    rw [← he] at hf
+    exact roleTile_noNorth q r e (transition p s b) 0 hf
+  have hb : bfLauncherFamily.fibre e g = ∅ := by
+    ext t
+    simp only [Finset.notMem_empty,iff_false]
+    intro ht
+    obtain ⟨ht,hf⟩ := Family.mem_fibre.mp ht
+    obtain ⟨q,he⟩ := Family.mem_stock.mp ht
+    change bfLauncherTile q = t at he
+    rw [← he] at hf
+    change bfLauncherTile q e = some (.north (.northPath (transition p s b) 0)) at hf
+    simp only [bfLauncherTile] at hf
+    split_ifs at hf <;> simp_all
+  simp only [canonicalFanFamily,Family.fibre_union]
+  change (stationFamily.fibre e g ∪ routeRoleFamily.fibre e g) ∪
+    bfLauncherFamily.fibre e g = _
+  rw [hr,hb]
+  simp only [Finset.union_empty]
+  exact station_fibre p s b
+
+
+/-- The first northbound step, from the corner to run index zero. The
+terminal cannot alias this receiver because its northPath index is positive.
+This is one obligation for the future nativeStorePiece_route composition. -/
+theorem northEntry_localStep (S : System 3 Label)
+    (hstock : S.tileSet = canonicalFanFamily.stock)
+    (hpos : ∀ g, 0 < S.glue.strength g)
+    (p : Parity) (s : State) (b : Bool) (occupied : Finset (Position 3))
+    (hfresh : (firstMove p s b).1 ∉ occupied)
+    (hback : nbr (pos (storeX p) (sourceStartY b) 2) zm ∈ occupied) :
+    LocalStepOK S (canonicalIndex S.tileSet) occupied
+      ⟨(pos (storeX p) (sourceStartY b) 2,northCornerTile p s b),yp,
+        firstMove p s b⟩ := by
+  refine ⟨?_,hfresh,?_,?_⟩
+  · change nbr (pos (storeX p) (sourceStartY b) 2) yp =
+      pos (storeX p) (sourceStartY b + 1) 2
+    cases p <;> cases b <;> decide
+  · apply FanStructuralExcursionExit.indexedIncoming_of_fibre S hstock hpos
+      _ _ yp (.north (.northPath (transition p s b) 0))
+    · simp [northCornerTile,tile2,yp,zm,transitionOf]
+    · exact canonical_fibre p s b
+  · intro e he
+    by_cases hb : e = zm
+    · subst e
+      exact Or.inl hback
+    · right
+      rw [indexedIncoming_eq_incomingTiles S _ (canonicalIndex_checkB _)]
+      apply incomingTiles_of_blank
+      simp [northCornerTile,tile2,hb,he]
+
+#print axioms station_receiver
+#print axioms canonical_fibre
+#print axioms northEntry_localStep
+end Tile.Section4.U4.FanStructuralStoreNorthEntry

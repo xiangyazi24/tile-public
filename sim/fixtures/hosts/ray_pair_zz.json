@@ -1,0 +1,17 @@
+{
+  "schema_version":"zz-five-fixed-postcontact-ray-pairs-v1",
+  "base_receipt":{"path":"sim/validation/check-zu/attempts.json","sha256":"701473ae16ac2c49a4682b3ed8b0bee1c35809760cffb46fcc3d99509e61be87"},
+  "local_zone":{"kind":"box","box":[-6,35,-9,20]},
+  "scope":"Fixed local finite H2 attempts; all geometry/calls measured without actual-H or frozen-frame admission",
+  "attempts":[
+    {"id":"A-literal-tail-visibility-control","mode":"inherited","cutoff":[10,0],"alias_old_first_to_portal":false,"waypoints":[[8,0],[11,0],[11,-1],[12,-1],[12,-2],[6,-2],[6,-3],[18,-3],[18,20]],"types_at":{"11,0":"T","11,-1":"Portal","12,-1":"C052"}},
+    {"id":"B-left-cutoff-priority-south","mode":"left","tail":[[6,-3],[6,-4],[12,-4],[12,-1],[13,-1],[13,-6],[6,-6],[6,-7],[18,-7],[18,20]],"copy_matches":[]},
+    {"id":"C-left-cutoff-type-receiver","mode":"left-alt","tail":[[6,-3],[6,-4],[12,-4],[12,-1],[13,-1],[13,-6],[6,-6],[6,-7],[18,-7],[18,20]],"copy_matches":[]},
+    {"id":"D-exterior-nonpriority-departure","mode":"left","tail":[[6,-3],[8,-3],[8,-2],[12,-2],[12,-1],[13,-1],[13,-6],[6,-6],[6,-7],[18,-7],[18,20]],"copy_matches":[{"native":[7,-3],"source":[1,-5]},{"native":[8,-3],"source":[2,-5]},{"native":[11,-2],"source":[5,-4]}]},
+    {"id":"E-interior-nonpriority-departure","mode":"left-interior","tail":[[6,-3],[9,-3],[9,-2],[12,-2],[12,-1],[13,-1],[13,-6],[6,-6],[6,-7],[18,-7],[18,20]],"copy_matches":[{"native":[7,-3],"source":[1,-5]},{"native":[8,-3],"source":[2,-5]},{"native":[9,-3],"source":[3,-5]},{"native":[11,-2],"source":[5,-4]}]}
+  ],
+  "left_exterior_prefix":[[7,0],[7,-1],[7,-2],[-2,-2],[-2,-5],[5,-5],[5,-3],[6,-3]],
+  "left_interior_prefix":[[8,0],[8,-1],[8,-2],[-2,-2],[-2,-5],[5,-5],[5,-3],[6,-3]],
+  "current_senders":[[-1,-5],[5,-3]],
+  "added_seed":[16,-1]
+}

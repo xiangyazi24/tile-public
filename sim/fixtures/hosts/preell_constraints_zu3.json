@@ -1,0 +1,28 @@
+{
+  "schema_version": "zu3-fixed-partial-preell-v1",
+  "id": "PREELL-OWNER-12-REVISED",
+  "m": 4,
+  "h": 40,
+  "ell2": 1,
+  "selected_edge": [[0,0],[1,0]],
+  "old_preell_waypoints": [[-20,6],[60,6],[60,-2],[56,-2],[56,5],[-10,5],[-10,0],[1,0]],
+  "old_edges": [[[20,0],[21,0]],[[32,0],[33,0]]],
+  "current_fixed_stem": [[40,0],[41,0],[41,-1],[41,-2],[42,-2],[43,-2],[44,-2]],
+  "current_cutoff_edge": [[52,0],[53,0]],
+  "target": [56,-2],
+  "target_type": "tau_A",
+  "current_source_type": "tau_C",
+  "required_wrong_type": true,
+  "current_period_remainder": null,
+  "old_postell_original": null,
+  "current_rooted_original": null,
+  "full_table": null,
+  "seed": null,
+  "zone": null,
+  "source": {
+    "paper": "385-pro-S252.md section 6",
+    "paper_sha256": "85d9fde201dcc5998b799b9164348edf18bccaf1ebaa5d6bbcafd34a0037c22d",
+    "plan_head_at_pointer": "ebef5f776",
+    "scope": "Only the current stem is fixed; no import of the full 383 period"
+  }
+}

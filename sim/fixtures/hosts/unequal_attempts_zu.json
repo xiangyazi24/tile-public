@@ -1,0 +1,14 @@
+{
+  "schema_version": "zu-fixed-targeted-routes-v1",
+  "base_fixture": "shift4_postfork_zs.json",
+  "base_sha256": "5c03ec4c0203db1f751a01a28d1a178c953d9b4fcd938e19a7a7834adfa66114",
+  "zone": {"kind": "box", "box": [-5,25,-7,20]},
+  "scope": "Five fixed unequal-displacement local attempts, no adaptive repair or actual-H claim",
+  "attempts": [
+    {"id": "target-portal-delta-7-plus1", "target": [11,-1], "senders": [[10,-4],[17,-3]], "waypoints": [[8,0],[10,0],[10,2],[11,2],[11,-2],[5,-2],[5,-4],[12,-4],[12,-5],[4,-5],[4,-2],[3,-2],[3,-6],[17,-6],[17,-3],[18,-3],[18,20]]},
+    {"id": "target-portal-delta-7-minus1", "target": [11,-1], "senders": [[10,-4],[17,-5]], "waypoints": [[8,0],[10,0],[10,2],[11,2],[11,-2],[5,-2],[5,-4],[12,-4],[12,-3],[4,-3],[4,0],[3,0],[3,-6],[17,-6],[17,-5],[18,-5],[18,20]]},
+    {"id": "target-portal-delta-8-plus2", "target": [11,-1], "senders": [[10,-5],[18,-3]], "waypoints": [[8,0],[10,0],[10,2],[11,2],[11,-2],[5,-2],[5,-5],[12,-5],[12,-6],[3,-6],[3,-3],[2,-3],[2,-7],[18,-7],[18,-3],[19,-3],[19,20]]},
+    {"id": "early-source-delta-7-revised-exit", "target": [9,-1], "senders": [[1,-1],[8,-1]], "typed_identifications": [{"current": [7,-1], "old_native": [1,-1]}, {"current": [8,-1], "old_native": [2,-1]}, {"current": [9,-1], "old_native": [3,-1]}, {"current": [12,-1], "old_native": [6,-1]}], "extra_named_old_edges": [[2,-1]], "waypoints": [[8,0],[10,0],[10,2],[11,2],[11,-1],[13,-1],[13,-3],[7,-3],[7,-1],[9,-1],[9,-2],[10,-2],[10,-4],[18,-4],[18,20]]},
+    {"id": "early-source-delta-10-seed-blocker", "target": [12,-1], "senders": [[1,-1],[11,-1]], "seed_blocker_completion": true, "zone": {"kind": "box", "box": [-6,35,-5,20]}, "old_tail_waypoints": [[8,0],[8,1],[9,1],[9,-2],[30,-2],[30,20]], "seed_waypoints": [[-4,6],[-5,6],[-5,19],[16,19],[16,0]], "typed_identifications": [{"current": [7,-1], "old_native": [1,-1]}, {"current": [8,-1], "old_native": [2,-1]}, {"current": [9,-1], "old_native": [3,-1]}, {"current": [12,-1], "old_native": [6,-1]}], "rank_copy_later_than_native": {"copy_old_position": [2,-1], "native_old_position": [6,-1]}, "waypoints": [[8,0],[9,0],[9,-1],[7,-1],[7,-2],[5,-2],[5,-3],[11,-3],[11,-1],[12,-1],[12,-2],[18,-2],[18,20]]}
+  ]
+}

@@ -1,0 +1,25 @@
+/-
+Copyright (c) 2026 Xiang Huang. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Xiang Huang
+-/
+import Tile.MW17.Compatibility.TheoremTypes
+import Tile.MW17.Compatibility.Theorems.Geometry_Reachability
+
+set_option autoImplicit false
+
+/-! Literal theorem TYPE receipt inputs.
+Expected propositions come only from the pinned literal signature definitions. -/
+
+#literal_signature_receipt Tile.Geometry.exists_crossing_of_reflTransGen Tile.Geometry.mw17Signature_exists_crossing_of_reflTransGen as MW17.Compatibility.TheoremChecks.Geometry_Reachability.Geometry_exists_crossing_of_reflTransGen
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Reachability.Geometry_exists_crossing_of_reflTransGen
+
+#literal_signature_receipt Tile.Geometry.reflTransGen_symm_of_symm Tile.Geometry.mw17Signature_reflTransGen_symm_of_symm as MW17.Compatibility.TheoremChecks.Geometry_Reachability.Geometry_reflTransGen_symm_of_symm
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Reachability.Geometry_reflTransGen_symm_of_symm
+
+#literal_signature_receipt Tile.Geometry.reflTransGen_old_or_exceptional Tile.Geometry.mw17Signature_reflTransGen_old_or_exceptional as MW17.Compatibility.TheoremChecks.Geometry_Reachability.Geometry_reflTransGen_old_or_exceptional
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Reachability.Geometry_reflTransGen_old_or_exceptional
+
+#literal_signature_receipt Tile.Geometry.connectedWithin_crosses_window Tile.Geometry.mw17Signature_connectedWithin_crosses_window as MW17.Compatibility.TheoremChecks.Geometry_Reachability.Geometry_connectedWithin_crosses_window
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Reachability.Geometry_connectedWithin_crosses_window
+

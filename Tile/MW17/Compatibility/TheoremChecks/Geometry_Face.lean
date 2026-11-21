@@ -1,0 +1,70 @@
+/-
+Copyright (c) 2026 Xiang Huang. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Xiang Huang
+-/
+import Tile.MW17.Compatibility.TheoremTypes
+import Tile.MW17.Compatibility.Theorems.Geometry_Face
+
+set_option autoImplicit false
+
+/-! Literal theorem TYPE receipt inputs.
+Expected propositions come only from the pinned literal signature definitions. -/
+
+#literal_signature_receipt Tile.Geometry.Face.based_cell Tile.Geometry.Face.mw17Signature_based_cell as MW17.Compatibility.TheoremChecks.Geometry_Face.Geometry_Face_based_cell
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Face.Geometry_Face_based_cell
+
+#literal_signature_receipt Tile.Geometry.Face.based_direction Tile.Geometry.Face.mw17Signature_based_direction as MW17.Compatibility.TheoremChecks.Geometry_Face.Geometry_Face_based_direction
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Face.Geometry_Face_based_direction
+
+#literal_signature_receipt Tile.Geometry.Face.based_neighbor Tile.Geometry.Face.mw17Signature_based_neighbor as MW17.Compatibility.TheoremChecks.Geometry_Face.Geometry_Face_based_neighbor
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Face.Geometry_Face_based_neighbor
+
+#literal_signature_receipt Tile.Geometry.Face.neighbor_apply Tile.Geometry.Face.mw17Signature_neighbor_apply as MW17.Compatibility.TheoremChecks.Geometry_Face.Geometry_Face_neighbor_apply
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Face.Geometry_Face_neighbor_apply
+
+#literal_signature_receipt Tile.Geometry.Face.mate_cell Tile.Geometry.Face.mw17Signature_mate_cell as MW17.Compatibility.TheoremChecks.Geometry_Face.Geometry_Face_mate_cell
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Face.Geometry_Face_mate_cell
+
+#literal_signature_receipt Tile.Geometry.Face.mate_direction Tile.Geometry.Face.mw17Signature_mate_direction as MW17.Compatibility.TheoremChecks.Geometry_Face.Geometry_Face_mate_direction
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Face.Geometry_Face_mate_direction
+
+#literal_signature_receipt Tile.Geometry.Face.mate_neighbor Tile.Geometry.Face.mw17Signature_mate_neighbor as MW17.Compatibility.TheoremChecks.Geometry_Face.Geometry_Face_mate_neighbor
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Face.Geometry_Face_mate_neighbor
+
+#literal_signature_receipt Tile.Geometry.Face.mate_mate Tile.Geometry.Face.mw17Signature_mate_mate as MW17.Compatibility.TheoremChecks.Geometry_Face.Geometry_Face_mate_mate
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Face.Geometry_Face_mate_mate
+
+#literal_signature_receipt Tile.Geometry.Face.mate_ne_self Tile.Geometry.Face.mw17Signature_mate_ne_self as MW17.Compatibility.TheoremChecks.Geometry_Face.Geometry_Face_mate_ne_self
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Face.Geometry_Face_mate_ne_self
+
+#literal_signature_receipt Tile.Geometry.Face.translate_cell Tile.Geometry.Face.mw17Signature_translate_cell as MW17.Compatibility.TheoremChecks.Geometry_Face.Geometry_Face_translate_cell
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Face.Geometry_Face_translate_cell
+
+#literal_signature_receipt Tile.Geometry.Face.translate_direction Tile.Geometry.Face.mw17Signature_translate_direction as MW17.Compatibility.TheoremChecks.Geometry_Face.Geometry_Face_translate_direction
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Face.Geometry_Face_translate_direction
+
+#literal_signature_receipt Tile.Geometry.Face.translate_neighbor Tile.Geometry.Face.mw17Signature_translate_neighbor as MW17.Compatibility.TheoremChecks.Geometry_Face.Geometry_Face_translate_neighbor
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Face.Geometry_Face_translate_neighbor
+
+#literal_signature_receipt Tile.Geometry.Face.translate_mate Tile.Geometry.Face.mw17Signature_translate_mate as MW17.Compatibility.TheoremChecks.Geometry_Face.Geometry_Face_translate_mate
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Face.Geometry_Face_translate_mate
+
+#literal_signature_receipt Tile.Geometry.Face.translate_zero Tile.Geometry.Face.mw17Signature_translate_zero as MW17.Compatibility.TheoremChecks.Geometry_Face.Geometry_Face_translate_zero
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Face.Geometry_Face_translate_zero
+
+#literal_signature_receipt Tile.Geometry.Face.translate_translate Tile.Geometry.Face.mw17Signature_translate_translate as MW17.Compatibility.TheoremChecks.Geometry_Face.Geometry_Face_translate_translate
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Face.Geometry_Face_translate_translate
+
+#literal_signature_receipt Tile.Geometry.Face.translate_injective Tile.Geometry.Face.mw17Signature_translate_injective as MW17.Compatibility.TheoremChecks.Geometry_Face.Geometry_Face_translate_injective
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Face.Geometry_Face_translate_injective
+
+#literal_signature_receipt Tile.Geometry.Face.translate_neg Tile.Geometry.Face.mw17Signature_translate_neg as MW17.Compatibility.TheoremChecks.Geometry_Face.Geometry_Face_translate_neg
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Face.Geometry_Face_translate_neg
+
+#literal_signature_receipt Tile.Geometry.Face.translate_neg_left Tile.Geometry.Face.mw17Signature_translate_neg_left as MW17.Compatibility.TheoremChecks.Geometry_Face.Geometry_Face_translate_neg_left
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Face.Geometry_Face_translate_neg_left
+
+#literal_signature_receipt Tile.Geometry.Face.existsUnique_between Tile.Geometry.Face.mw17Signature_existsUnique_between as MW17.Compatibility.TheoremChecks.Geometry_Face.Geometry_Face_existsUnique_between
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Face.Geometry_Face_existsUnique_between
+

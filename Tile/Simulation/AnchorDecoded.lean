@@ -16,7 +16,7 @@ Root 1666 chose `Blocks.Representation.FullyDecoded` -- every occupied
 macroblock decodes -- as the macrostep normal form.  That choice is refuted by
 this repository's own seed.
 
-`Tile/Section4/Paper/SeedSupertile.lean` places the seed's four written
+`Tile/Construction/Seed/Supertile.lean` places the seed's four written
 superside bands at frame depth `-1`, and says so in its own words: "Band cells
 have a coordinate equal to `-1` or `2 * mid + 1`, which is exactly the statement
 that they lie in a neighbouring block."  So the compiled seed occupies five
@@ -41,7 +41,7 @@ Its branch-neutrality reading is the one the construction needs: a target cell
 that does not decode has a *vacant anchor*, so no race has been decided there --
 while the block may perfectly well already hold the input superside its parent
 built for it, which is what the child needs in order to grow at all.  And the
-seed satisfies it: `CompilerC7.seedPos_ne_other_centre` says only the seed
+seed satisfies it: `Tile.Construction.Seed.CompilerC7.seedPos_ne_other_centre` says only the seed
 block's centre cell is occupied.
 
 That last point is where the earlier choice went wrong in substance and not only

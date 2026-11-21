@@ -25,7 +25,7 @@ namespace Tile
 namespace Simulation
 namespace CanonicalTargetAttach
 
-open ATAM Tile.Section4.Encoding.BindingMatrix
+open ATAM Tile.Construction.Encoding.BindingMatrix
 
 /-- In-range tile ids decode through the list lookup. -/
 theorem tileOfId_eq (code : CanonicalTargetCode 2) {i : ℕ} (hi : i < code.tiles.length) :

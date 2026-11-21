@@ -1,0 +1,58 @@
+/-
+Copyright (c) 2026 Xiang Huang. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Xiang Huang
+-/
+module
+public import Tile.Construction.FrameZero.Lo3Core
+public import Tile.Construction.FrameZero.Lo3Drop
+public import Tile.Construction.Labels.PartialCatalog
+
+@[expose] public section
+
+
+/-! Exact source-structural LO3 fibre of the installed frame-zero Z10B.
+The odd station component supplies its physical LU singleton. Every other
+component is excluded using source constructors and label namespaces. -/
+set_option autoImplicit false
+namespace Tile.Construction.FrameZero.Lo3
+open Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Spelling
+
+/-- The unframed source union has exactly the odd station's LU receiver at LO3.
+This is unconditional in both the source state and the arbitrary read bit. -/
+theorem base_lo3_fibre (s : State) (b : Bool) :
+    Z10BStructural.base.fibre zm (some (labelSpell (.north (.lo true s 3)))) =
+      {physicalSpell (readerTile true s b .lu)} := by
+  apply Finset.ext
+  intro t
+  rw [Tile.Construction.Family.Family.mem_fibre, Finset.mem_singleton]
+  constructor
+  · rintro ⟨ht,hf⟩
+    rcases (Z10BStructural.mem_base_stock t).mp ht with hs | hd | hc
+    · exact False.elim (seed_no_lo3 s t hs hf)
+    · have hm := Tile.Construction.Family.Family.mem_fibre.mpr ⟨hd,hf⟩
+      rw [Tile.Construction.FrameZero.Lo3Drop.drop_lo3_empty s] at hm
+      exact False.elim (Finset.notMem_empty t hm)
+    · rcases (Tile.Construction.FrameZero.Core.mem_core_stock t).mp hc with
+        ho | hr | hret | hseal | hp | hpr
+      · have hm := Tile.Construction.Family.Family.mem_fibre.mpr ⟨ho,hf⟩
+        rw [Tile.Construction.Prefix.StringLo3.string_lo3_fibre s b] at hm
+        exact Finset.mem_singleton.mp hm
+      · exact False.elim (reset_no_lo3 s t hr hf)
+      · exact False.elim (return_no_lo3 s t hret hf)
+      · exact False.elim (seal_no_lo3 s t hseal hf)
+      · exact False.elim (probe_station_no_lo3 s t hp hf)
+      · exact False.elim (probe_reset_no_lo3 s t hpr hf)
+  · rintro rfl
+    have hm : physicalSpell (readerTile true s b .lu) ∈
+        Tile.Construction.Prefix.OddFamily.stringFamily.fibre zm
+          (some (labelSpell (.north (.lo true s 3)))) := by
+      rw [Tile.Construction.Prefix.StringLo3.string_lo3_fibre s b]
+      exact Finset.mem_singleton_self _
+    obtain ⟨ht,hf⟩ := Tile.Construction.Family.Family.mem_fibre.mp hm
+    exact ⟨(Z10BStructural.mem_base_stock _).mpr
+      (Or.inr (Or.inr ((Tile.Construction.FrameZero.Core.mem_core_stock _).mpr (Or.inl ht)))),hf⟩
+
+#print axioms base_lo3_fibre
+end Tile.Construction.FrameZero.Lo3

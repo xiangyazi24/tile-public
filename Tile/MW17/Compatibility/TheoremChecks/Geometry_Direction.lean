@@ -1,0 +1,52 @@
+/-
+Copyright (c) 2026 Xiang Huang. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Xiang Huang
+-/
+import Tile.MW17.Compatibility.TheoremTypes
+import Tile.MW17.Compatibility.Theorems.Geometry_Direction
+
+set_option autoImplicit false
+
+/-! Literal theorem TYPE receipt inputs.
+Expected propositions come only from the pinned literal signature definitions. -/
+
+#literal_signature_receipt Tile.Geometry.AxisSign.opposite_opposite Tile.Geometry.AxisSign.mw17Signature_opposite_opposite as MW17.Compatibility.TheoremChecks.Geometry_Direction.Geometry_AxisSign_opposite_opposite
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Direction.Geometry_AxisSign_opposite_opposite
+
+#literal_signature_receipt Tile.Geometry.AxisSign.coefficient_opposite Tile.Geometry.AxisSign.mw17Signature_coefficient_opposite as MW17.Compatibility.TheoremChecks.Geometry_Direction.Geometry_AxisSign_coefficient_opposite
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Direction.Geometry_AxisSign_coefficient_opposite
+
+#literal_signature_receipt Tile.Geometry.AxisSign.coefficient_ne_zero Tile.Geometry.AxisSign.mw17Signature_coefficient_ne_zero as MW17.Compatibility.TheoremChecks.Geometry_Direction.Geometry_AxisSign_coefficient_ne_zero
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Direction.Geometry_AxisSign_coefficient_ne_zero
+
+#literal_signature_receipt Tile.Geometry.AxisSign.coefficient_injective Tile.Geometry.AxisSign.mw17Signature_coefficient_injective as MW17.Compatibility.TheoremChecks.Geometry_Direction.Geometry_AxisSign_coefficient_injective
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Direction.Geometry_AxisSign_coefficient_injective
+
+#literal_signature_receipt Tile.Geometry.Direction.opposite_axis Tile.Geometry.Direction.mw17Signature_opposite_axis as MW17.Compatibility.TheoremChecks.Geometry_Direction.Geometry_Direction_opposite_axis
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Direction.Geometry_Direction_opposite_axis
+
+#literal_signature_receipt Tile.Geometry.Direction.opposite_sign Tile.Geometry.Direction.mw17Signature_opposite_sign as MW17.Compatibility.TheoremChecks.Geometry_Direction.Geometry_Direction_opposite_sign
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Direction.Geometry_Direction_opposite_sign
+
+#literal_signature_receipt Tile.Geometry.Direction.opposite_opposite Tile.Geometry.Direction.mw17Signature_opposite_opposite as MW17.Compatibility.TheoremChecks.Geometry_Direction.Geometry_Direction_opposite_opposite
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Direction.Geometry_Direction_opposite_opposite
+
+#literal_signature_receipt Tile.Geometry.Direction.opposite_ne_self Tile.Geometry.Direction.mw17Signature_opposite_ne_self as MW17.Compatibility.TheoremChecks.Geometry_Direction.Geometry_Direction_opposite_ne_self
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Direction.Geometry_Direction_opposite_ne_self
+
+#literal_signature_receipt Tile.Geometry.Direction.opposite_injective Tile.Geometry.Direction.mw17Signature_opposite_injective as MW17.Compatibility.TheoremChecks.Geometry_Direction.Geometry_Direction_opposite_injective
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Direction.Geometry_Direction_opposite_injective
+
+#literal_signature_receipt Tile.Geometry.Direction.step_axis Tile.Geometry.Direction.mw17Signature_step_axis as MW17.Compatibility.TheoremChecks.Geometry_Direction.Geometry_Direction_step_axis
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Direction.Geometry_Direction_step_axis
+
+#literal_signature_receipt Tile.Geometry.Direction.step_opposite Tile.Geometry.Direction.mw17Signature_step_opposite as MW17.Compatibility.TheoremChecks.Geometry_Direction.Geometry_Direction_step_opposite
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Direction.Geometry_Direction_step_opposite
+
+#literal_signature_receipt Tile.Geometry.Direction.step_ne_zero Tile.Geometry.Direction.mw17Signature_step_ne_zero as MW17.Compatibility.TheoremChecks.Geometry_Direction.Geometry_Direction_step_ne_zero
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Direction.Geometry_Direction_step_ne_zero
+
+#literal_signature_receipt Tile.Geometry.Direction.step_injective Tile.Geometry.Direction.mw17Signature_step_injective as MW17.Compatibility.TheoremChecks.Geometry_Direction.Geometry_Direction_step_injective
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Direction.Geometry_Direction_step_injective
+

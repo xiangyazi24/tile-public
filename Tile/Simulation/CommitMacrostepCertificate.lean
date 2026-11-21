@@ -117,7 +117,7 @@ structure MacrostepData
               (CodeR pattern).represented slice realization.1
   /-- Every simulator placement is decoder-neutral or one legal target step. -/
   paper_commit_sound :
-    Tile.Section4.Paper.Simulation.PaperOneStepCommitSound (CodeR pattern) slice simulator target
+    Tile.Simulation.Simulation.PaperOneStepCommitSound (CodeR pattern) slice simulator target
   /-- Every producible state is support-confined near its represented blocks. -/
   support_confined : ∀ source : simulator.State, simulator.Producible source →
     (CodeR pattern).SupportConfined slice source.1
@@ -272,12 +272,12 @@ theorem decodedSeedWitness (M : MacrostepData (scale := scale) slice simulator t
 theorem image_sound (M : MacrostepData (scale := scale) slice simulator target) :
     ∀ source : simulator.State, simulator.Producible source →
       target.RawProducible (M.R.represented slice source.1) :=
-  Tile.Section4.Paper.Simulation.representedImageSound_of_paperOneStepCommitSound
+  Tile.Simulation.Simulation.representedImageSound_of_paperOneStepCommitSound
     M.decodedSeedWitness M.paper_commit_sound
 
 theorem follows (M : MacrostepData (scale := scale) slice simulator target) :
     Follows M.R slice simulator target :=
-  Tile.Section4.Paper.Simulation.follows_of_paperOneStepCommitSound
+  Tile.Simulation.Simulation.follows_of_paperOneStepCommitSound
     M.decodedSeedWitness M.paper_commit_sound
 
 theorem clean (M : MacrostepData (scale := scale) slice simulator target) :

@@ -7,10 +7,7 @@ import Tile.Simulation.CanonicalTarget
 
 /-! Canonical target binding semantics, independent of the stream encoding. -/
 
-namespace Tile
-namespace Section4
-namespace Encoding
-namespace BindingMatrix
+namespace Tile.Construction.Encoding.BindingMatrix
 
 open ATAM
 open Simulation
@@ -79,7 +76,4 @@ theorem positivelyBinds_iff_bondStrength
     List.getElem?_eq_getElem hcandidate]
   simp
 
-end BindingMatrix
-end Encoding
-end Section4
-end Tile
+end Tile.Construction.Encoding.BindingMatrix

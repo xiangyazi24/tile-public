@@ -232,7 +232,7 @@ def eowHeadOffsets : List (ℤ × ℤ × ℤ) :=
    (5, -2, 3), (5, -2, 4), (5, -2, 5)]
 
 /-- The head has thirty-eight cells. -/
-@[simp] theorem length_eowHeadOffsets : eowHeadOffsets.length = 38 := rfl
+@[simp] theorem length_eowHeadOffsets : eowHeadOffsets.length = 38 := by simp [eowHeadOffsets]
 
 /-- The head offsets are pairwise distinct. A constant finite table, so a
 decision procedure is appropriate; nothing parametric is decided here. -/

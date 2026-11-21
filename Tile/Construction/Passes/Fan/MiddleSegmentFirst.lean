@@ -1,0 +1,58 @@
+/-
+Copyright (c) 2026 Xiang Huang. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Xiang Huang
+-/
+module
+public import Tile.Construction.Passes.Fan.MiddleForkLowerStep
+public import Tile.Construction.Passes.Fan.SegmentTranslation
+
+@[expose] public section
+
+
+/-! The fork handoff's enabled move is exactly the next middle segment head. -/
+set_option autoImplicit false
+
+namespace Tile.Construction.Passes.Fan.MiddleSegmentFirst
+
+open Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
+open Tile.Construction.Passes.Fan.Core
+open Tile.Construction.Passes.Fan.Route
+open Tile.Construction.Passes.Fan.StructuralRouteRoles
+open Tile.Construction.Passes.Fan.MiddlePolyline
+open Tile.Construction.Passes.Fan.MiddleWestFullRoute
+open Tile.Construction.Passes.Fan.MiddleSteps
+open Tile.Construction.Passes.Fan.MiddleForkLowerFibre
+open Tile.Construction.Passes.Fan.MiddleSegmentIdentity
+open Tile.Construction.Passes.Fan.MiddleForkLowerStep
+
+theorem base_middle_first (p : Parity) :
+    (middleWestRoute p).head? = some (nextMiddleFirst p) := by
+  have hlen : 0 < (lowerPoints false 31).length := middleFirstIndex.isLt
+  have hr : (List.range' 0 (lowerPoints false 31).length).head? = some 0 := by
+    cases h : (lowerPoints false 31).length with
+    | zero => omega
+    | succ k => simp [List.range'_succ]
+  have hne : ((List.range' 0 (lowerPoints false 31).length).map
+      (middleLowerMoveNat p)) ≠ [] := by
+    have hm : 0 < ((List.range' 0 (lowerPoints false 31).length).map
+        (middleLowerMoveNat p)).length := by simpa using hlen
+    intro he
+    simp [he] at hm
+  rw [middleWestRoute]
+  rw [List.append_assoc]
+  rw [List.head?_append_of_ne_nil _ hne,
+    List.head?_map,hr]
+  have hmove : middleLowerMoveNat p 0 = nextMiddleFirst p := by
+    rw [middleLowerMoveNat_eq p 0 hlen]
+    have hi : (⟨0,hlen⟩ : Fin (lowerPoints false 31).length) =
+        middleFirstIndex := Fin.ext rfl
+    rw [hi]
+    change (middlePosition middleFirstIndex,
+      roleTile p (.lowerMiddle middleFirstIndex)) = _
+    have hp : middlePosition middleFirstIndex = pos 31 8 4 := by rfl
+    simp only [nextMiddleFirst,hp]
+  simpa [hmove]
+
+#print axioms base_middle_first
+end Tile.Construction.Passes.Fan.MiddleSegmentFirst

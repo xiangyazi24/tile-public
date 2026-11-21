@@ -17,12 +17,12 @@ public import Tile.Simulation.PaperSimulation
 soundness to one physical obligation, but only for the code-only decoder of a
 `Blocks.CommitPattern`.  Nothing in that argument is special to commit
 patterns: the two decoder-neutral branches follow from block locality
-(`Tile.Section4.K7` : one placement can change at most one represented target
+(`Tile.Blocks` : one placement can change at most one represented target
 coordinate) and from the validity field of `Blocks.Representation`, which is
 exactly monotonicity.
 
 This module runs that argument for an arbitrary `Blocks.Representation`, so the
-compiled trace decoder of `Tile.Section4.Paper.CompilerC7` is covered as well.
+compiled trace decoder of `Tile.Construction.Seed.CompilerC7` is covered as well.
 What is left is `CommitAttachable`: whenever one placement resolves a block
 from undecoded to a target tile, that tile attaches in every producible target
 state carrying the before-image.
@@ -88,7 +88,7 @@ from the commit obligation.  The neutral branches use only block locality and
 representation monotonicity. -/
 theorem paperOneStepCommitSound_of_commitAttachable
     (h : CommitAttachable R slice simulator target) :
-    Tile.Section4.Paper.Simulation.PaperOneStepCommitSound R slice simulator target := by
+    Tile.Simulation.Simulation.PaperOneStepCommitSound R slice simulator target := by
   intro before after hbefore event alpha halpha hdecode
   have hafter : after.1 = before.1.place event.position event.tile :=
     event_after_val simulator event
@@ -122,7 +122,7 @@ theorem paperOneStepCommitSound_of_commitAttachable
         · rw [Configuration.place_of_ne _ _ hy]
           by_contra hne
           refine hy ?_
-          refine Tile.Section4.K7.represented_place_changes_at_most_one
+          refine Tile.Blocks.represented_place_changes_at_most_one
             R slice before.1 event.position event.tile ?_ ?_
           · rw [← hafter]
             exact Ne.symm hne

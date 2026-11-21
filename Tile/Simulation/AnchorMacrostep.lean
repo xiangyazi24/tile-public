@@ -140,7 +140,7 @@ def macrostepAtAnchor
       R.MapsCleanly slice source.1)
     (build : AnchorBuildOneBlock R slice anchor simulator target)
     (erasure : AnchorCoreExists R slice anchor simulator)
-    (commit : Tile.Section4.Paper.Simulation.PaperOneStepCommitSound R slice
+    (commit : Tile.Simulation.Simulation.PaperOneStepCommitSound R slice
       simulator target)
     (live : OpenFrontierIsLive R slice simulator target) :
     RepresentationMacrostep.Macrostep R slice simulator target where
@@ -162,7 +162,7 @@ def macrostepAtAnchor
   terminal_sound := by
     intro source hsource hterminal
     exact terminal_sound_of_openFrontier
-      (Tile.Section4.Paper.Simulation.representedImageSound_of_paperOneStepCommitSound
+      (Tile.Simulation.Simulation.representedImageSound_of_paperOneStepCommitSound
         ⟨target.seedState, target.seed_producible, seed_decodes.symm⟩ commit)
       live source hsource hterminal
 
@@ -180,7 +180,7 @@ def macrostepAtAnchor_of_bondedLaunch
     (launch : FreshBlockBondedToDecoded R slice simulator)
     (build : AnchorBuildOneBlock R slice anchor simulator target)
     (erasure : AnchorCoreExists R slice anchor simulator)
-    (commit : Tile.Section4.Paper.Simulation.PaperOneStepCommitSound R slice
+    (commit : Tile.Simulation.Simulation.PaperOneStepCommitSound R slice
       simulator target)
     (live : OpenFrontierIsLive R slice simulator target) :
     RepresentationMacrostep.Macrostep R slice simulator target :=
@@ -198,7 +198,7 @@ def certificateAtAnchor
       R.MapsCleanly slice source.1)
     (build : AnchorBuildOneBlock R slice anchor simulator target)
     (erasure : AnchorCoreExists R slice anchor simulator)
-    (commit : Tile.Section4.Paper.Simulation.PaperOneStepCommitSound R slice
+    (commit : Tile.Simulation.Simulation.PaperOneStepCommitSound R slice
       simulator target)
     (live : OpenFrontierIsLive R slice simulator target) :
     CanonicalSimulationCertificate R slice simulator target :=
@@ -215,7 +215,7 @@ def certificateAtAnchor_of_bondedLaunch
     (launch : FreshBlockBondedToDecoded R slice simulator)
     (build : AnchorBuildOneBlock R slice anchor simulator target)
     (erasure : AnchorCoreExists R slice anchor simulator)
-    (commit : Tile.Section4.Paper.Simulation.PaperOneStepCommitSound R slice
+    (commit : Tile.Simulation.Simulation.PaperOneStepCommitSound R slice
       simulator target)
     (live : OpenFrontierIsLive R slice simulator target) :
     CanonicalSimulationCertificate R slice simulator target :=

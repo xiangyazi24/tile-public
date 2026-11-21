@@ -117,7 +117,7 @@ import Tile.MRW20.Section4Unconditional
 import Tile.MW17.Errata.Corollary56
 
 -- Local source-atom evidence retained against pruning.
-import Tile.Section4.Paper.ErrataEvidence
+import Tile.Construction.Seed.ErrataEvidence
 
 -- the accepted build final: paper counterparts, printed-form errata and the strengthened MW17 closure.
 import Tile.MRW20.RealAuxCurves
@@ -134,3 +134,45 @@ import Tile.MW17.Errata.Thm12Printed
 import Tile.MW17.Errata.ShapePremiseWitness
 import Tile.MW17.Errata.SeedCleanNecessary
 import Tile.MW17.Closure
+
+-- MW17 compatibility layer and literal definition ports: whole-module roots of the paper row in
+-- docs/refactor/ROOTS.md that no other module imports.
+import Tile.MW17.Compatibility.Definitions
+import Tile.MW17.Compatibility.FlippedL
+import Tile.MW17.Compatibility.Vocabulary
+import Tile.MW17.Definitions.Def_Tile_ATAM_Binding_r3
+import Tile.MW17.Definitions.Def_Tile_ATAM_Connectivity_r3
+import Tile.MW17.Definitions.Def_Tile_ATAM_Glue
+import Tile.MW17.Definitions.Def_Tile_ATAM_InventoryExtension_r3
+import Tile.MW17.Definitions.Def_Tile_ATAM_LocalAttachment_r3
+import Tile.MW17.Definitions.Def_Tile_ATAM_LocalConsistency_r3
+import Tile.MW17.Definitions.Def_Tile_ATAM_Locality_r3
+import Tile.MW17.Definitions.Def_Tile_ATAM_OneCell_r3
+import Tile.MW17.Definitions.Def_Tile_ATAM_Reseed_r3
+import Tile.MW17.Definitions.Def_Tile_ATAM_Sequence_r3
+import Tile.MW17.Definitions.Def_Tile_ATAM_Stability_r3
+import Tile.MW17.Definitions.Def_Tile_ATAM_System_r3
+import Tile.MW17.Definitions.Def_Tile_ATAM_Terminal_r3
+import Tile.MW17.Definitions.Def_Tile_ATAM_TileType_r3
+import Tile.MW17.Definitions.Def_Tile_Assembly_Assembly_r3
+import Tile.MW17.Definitions.Def_Tile_Assembly_Configuration
+import Tile.MW17.Definitions.Def_Tile_Assembly_GridConfiguration_r3
+import Tile.MW17.Definitions.Def_Tile_Assembly_Omega_r3
+import Tile.MW17.Definitions.Def_Tile_Blocks_Clean_r3
+import Tile.MW17.Definitions.Def_Tile_Blocks_CommitFamily_r3
+import Tile.MW17.Definitions.Def_Tile_Blocks_Content_r3
+import Tile.MW17.Definitions.Def_Tile_Blocks_Embedding
+import Tile.MW17.Definitions.Def_Tile_Blocks_Index_r3
+import Tile.MW17.Definitions.Def_Tile_Blocks_Representation_r3
+import Tile.MW17.Definitions.Def_Tile_Geometry_Direction_r3
+import Tile.MW17.Definitions.Def_Tile_Geometry_Face_r3
+import Tile.MW17.Definitions.Def_Tile_Geometry_Grid_r3
+import Tile.MW17.Definitions.Def_Tile_Geometry_Manhattan_r3
+import Tile.MW17.Definitions.Def_Tile_Geometry_Position
+import Tile.MW17.Definitions.Def_Tile_Geometry_Reachability_r3
+import Tile.MW17.Definitions.Def_Tile_Geometry_Window_r3
+import Tile.MW17.Definitions.Def_Tile_Model_Dynamics
+import Tile.MW17.Definitions.Def_Tile_Model_Interaction
+import Tile.MW17.Definitions.Def_Tile_Simulation_CleanConfinement_r3
+import Tile.MW17.Definitions.Def_Tile_Simulation_Dynamics_r3
+import Tile.MW17.Definitions.Def_Tile_Simulation_Productions_r3

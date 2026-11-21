@@ -6,7 +6,7 @@ Authors: Xiang Huang
 module
 public import Tile.Checker.FiniteSingletonRoute
 public import Tile.ATAM.LocalFrontierAdvance
-public import Tile.Section4.Round3.WindowRunCompose
+public import Tile.Construction.Probe.WindowRunCompose
 
 @[expose] public section
 
@@ -32,7 +32,7 @@ set_option autoImplicit false
 namespace Tile.Checker.FiniteSingletonTrace
 
 open Tile.ATAM Tile.Geometry
-open Tile.Section4.Round3.CrossBlock
+open Tile.Construction.Probe.CrossBlock
 
 variable {d : ℕ} {Label : Type*} [DecidableEq Label]
 

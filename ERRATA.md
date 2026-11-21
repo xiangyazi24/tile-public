@@ -40,7 +40,7 @@ texts of MW17 and MRW20 were not compared.
   (no 3D temperature-1 tile set is even pointwise universal for all 2D aTAM systems) and
   `Tile.Negative.PrintedErrata.printed_executable_theorem_1_3_false` (the same for an executable
   compiler). Corrected theorem:
-  `Tile.Section4.Round3.R5StarExecutableCompiler.thm_1_3_computable`.
+  `Tile.Construction.Native.ExecutableCompiler.thm_1_3_computable`.
 
 ### 1.2 Cross-dimensional representation, §2.3 [statement]
 
@@ -58,7 +58,7 @@ texts of MW17 and MRW20 were not compared.
   dimensions the convention is the identity.
 - **Lean.** `Tile.Blocks.MapsCleanlyTo`, `Tile.Blocks.SliceEmbedding.plane2In3` (definitions);
   used by `Tile.Negative.not_pointwiseUniversalAt_temperatureOne_dim3` and
-  `Tile.Section4.Round3.R5StarExecutableCompiler.thm_1_3_computable`.
+  `Tile.Construction.Native.ExecutableCompiler.thm_1_3_computable`.
 
 ### 1.3 Footnote 3 [statement]
 
@@ -162,17 +162,17 @@ texts of MW17 and MRW20 were not compared.
   n, y, f is printed per candidate.
 - **Correction.** Implement the text, in both the normalized and the grouped source layout.
 - **Lean.** Encoders with parsers that invert them:
-  `Tile.Section4.Encoding.BindingMatrix.parse_encode`,
-  `Tile.Section4.Encoding.BindingMatrix.SourceLayout.parse_encode`.
+  `Tile.Construction.Encoding.BindingMatrix.parse_encode`,
+  `Tile.Construction.Encoding.BindingMatrix.SourceLayout.parse_encode`.
 
 ### 1.11 Figure 12, worked example [statement]
 
 - **Printed** (p. 28): the south field of t_2 is "Sn0n1n2n3f4".
 - **Problem.** The south glue of t_2 binds the north faces of t_0 and t_1, not t_4.
 - **Correction.** "Sy0f1n2n3n4". The other nineteen fields agree with the figure.
-- **Lean.** `Tile.Section4.Encoding.BindingMatrix.figure12_t2_south_corrected`,
-  `Tile.Section4.Encoding.BindingMatrix.figure12_t2_south_rejects_printed_field`,
-  `Tile.Section4.Encoding.BindingMatrix.figure12_all_twenty_rows_corrected`.
+- **Lean.** `Tile.Construction.Encoding.BindingMatrix.figure12_t2_south_corrected`,
+  `Tile.Construction.Encoding.BindingMatrix.figure12_t2_south_rejects_printed_field`,
+  `Tile.Construction.Encoding.BindingMatrix.figure12_all_twenty_rows_corrected`.
 
 ### 1.12 Output sides of the seed [statement]
 
@@ -183,9 +183,9 @@ texts of MW17 and MRW20 were not compared.
   is a valid target; its north side has no partner, and the seed rule would start a child block that
   can never decode.
 - **Correction.** Use "some tile actually binds this side" in both places.
-- **Lean.** `Tile.Section4.Paper.DeadGlueSideCriterion.compiler_sideCriterion_strictly_stronger`
+- **Lean.** `Tile.Construction.Seed.DeadGlueSideCriterion.compiler_sideCriterion_strictly_stronger`
   (the two criteria differ, on the valid one-tile code
-  `Tile.Section4.Paper.DeadGlueSideCriterion.deadGlueCode_valid`).
+  `Tile.Construction.Seed.DeadGlueSideCriterion.deadGlueCode_valid`).
 
 ### 1.13 The representation function, §4.2.8 [statement]
 
@@ -197,8 +197,8 @@ texts of MW17 and MRW20 were not compared.
 - **Correction.** As on p. 33: a block represents empty space until its selection is complete.
   "An occupied centre implies a decoded block" is false for this construction and is carried as a
   hypothesis where it is needed.
-- **Lean.** `Tile.Section4.Paper.C7CommitmentFreshness.decoded_of_centre_occupied`,
-  `Tile.Section4.Paper.C7CommitmentFreshness.centre_vacant_of_undecoded`.
+- **Lean.** `Tile.Construction.Seed.C7CommitmentFreshness.decoded_of_centre_occupied`,
+  `Tile.Construction.Seed.C7CommitmentFreshness.centre_vacant_of_undecoded`.
 
 ## 2. MW17: The non-cooperative tile assembly model is not intrinsically universal or capable of bounded Turing machine simulation
 

@@ -1,0 +1,40 @@
+/-
+Copyright (c) 2026 Xiang Huang. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Xiang Huang
+-/
+import Tile.MW17.Compatibility.TheoremTypes
+import Tile.MW17.Compatibility.Theorems.ATAM_System
+
+set_option autoImplicit false
+
+/-! Literal theorem TYPE receipt inputs.
+Expected propositions come only from the pinned literal signature definitions. -/
+
+#literal_signature_receipt Tile.ATAM.System.seed_finitelyProduces_self Tile.ATAM.System.mw17Signature_seed_finitelyProduces_self as MW17.Compatibility.TheoremChecks.ATAM_System.ATAM_System_seed_finitelyProduces_self
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_System.ATAM_System_seed_finitelyProduces_self
+
+#literal_signature_receipt Tile.ATAM.System.FiniteProduces.finite_support Tile.ATAM.System.FiniteProduces.mw17Signature_finite_support as MW17.Compatibility.TheoremChecks.ATAM_System.ATAM_System_FiniteProduces_finite_support
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_System.ATAM_System_FiniteProduces_finite_support
+
+#literal_signature_receipt Tile.ATAM.System.FiniteProduces.finite_support_of_seed Tile.ATAM.System.FiniteProduces.mw17Signature_finite_support_of_seed as MW17.Compatibility.TheoremChecks.ATAM_System.ATAM_System_FiniteProduces_finite_support_of_seed
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_System.ATAM_System_FiniteProduces_finite_support_of_seed
+
+#literal_signature_receipt Tile.ATAM.System.OneStep.isSubconfiguration Tile.ATAM.System.OneStep.mw17Signature_isSubconfiguration as MW17.Compatibility.TheoremChecks.ATAM_System.ATAM_System_OneStep_isSubconfiguration
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_System.ATAM_System_OneStep_isSubconfiguration
+
+#literal_signature_receipt Tile.ATAM.System.usesOnly_place Tile.ATAM.System.mw17Signature_usesOnly_place as MW17.Compatibility.TheoremChecks.ATAM_System.ATAM_System_usesOnly_place
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_System.ATAM_System_usesOnly_place
+
+#literal_signature_receipt Tile.ATAM.System.attachState_val Tile.ATAM.System.mw17Signature_attachState_val as MW17.Compatibility.TheoremChecks.ATAM_System.ATAM_System_attachState_val
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_System.ATAM_System_attachState_val
+
+#literal_signature_receipt Tile.ATAM.System.canAttach_oneStep Tile.ATAM.System.mw17Signature_canAttach_oneStep as MW17.Compatibility.TheoremChecks.ATAM_System.ATAM_System_canAttach_oneStep
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_System.ATAM_System_canAttach_oneStep
+
+#literal_signature_receipt Tile.ATAM.System.OneStep.exists_canAttach Tile.ATAM.System.OneStep.mw17Signature_exists_canAttach as MW17.Compatibility.TheoremChecks.ATAM_System.ATAM_System_OneStep_exists_canAttach
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_System.ATAM_System_OneStep_exists_canAttach
+
+#literal_signature_receipt Tile.ATAM.System.oneStep_iff_exists_canAttach Tile.ATAM.System.mw17Signature_oneStep_iff_exists_canAttach as MW17.Compatibility.TheoremChecks.ATAM_System.ATAM_System_oneStep_iff_exists_canAttach
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_System.ATAM_System_oneStep_iff_exists_canAttach
+

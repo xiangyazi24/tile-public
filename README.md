@@ -57,8 +57,8 @@ seed and decoder table, together with a proof that the emitted system simulates 
 |---|---|---|---|
 | `Tile.Negative.not_pointwiseUniversalAt_temperatureOne_dim2` | Theorem 1.1 | No finite planar tile set at temperature 1 is pointwise universal for the class of all planar aTAM systems. | Stronger than printed: no computability is assumed in the negated notion. |
 | `Tile.Negative.not_pointwiseUniversalAt_temperatureOne_dim3` | Theorem 1.2 | No finite 3D tile set at temperature 1 is pointwise universal for planar aTAM targets embedded as the plane z = 0. | Stronger than printed; uses the cross-dimensional clean-mapping convention (the printed formula is ill-typed; ERRATA, Section 2). |
-| `Tile.Section4.Round3.R5StarExecutableCompiler.thm_1_3_computable` | Theorem 1.3 (corrected) | One fixed finite 3D tile set at temperature 1 has a computable compiler from finite descriptions of planar temperature-1 targets to scale, finite seed and decoder table whose output simulates the target; and it is pointwise universal for every planar temperature-1 system with a finite seed. | Target class restricted to temperature 1: the printed class "all 2D aTAM systems" contradicts Theorem 1.6. Finite seeds are covered (Section 4 of the paper treats single-tile seeds). The scale bound of §4.2.7 is not part of the statement. |
-| `Tile.Section4.Round3.I2Unconditional.i2` | Theorem 1.3, semantic part | The same fixed 3D tile set is pointwise universal for planar temperature-1 systems with finite seeds. | Omits computability; never to be cited alone as Theorem 1.3. |
+| `Tile.Construction.Native.ExecutableCompiler.thm_1_3_computable` | Theorem 1.3 (corrected) | One fixed finite 3D tile set at temperature 1 has a computable compiler from finite descriptions of planar temperature-1 targets to scale, finite seed and decoder table whose output simulates the target; and it is pointwise universal for every planar temperature-1 system with a finite seed. | Target class restricted to temperature 1: the printed class "all 2D aTAM systems" contradicts Theorem 1.6. Finite seeds are covered (Section 4 of the paper treats single-tile seeds). The scale bound of §4.2.7 is not part of the statement. |
+| `Tile.Construction.Platform.PointwiseUniversal.i2` | Theorem 1.3, semantic part | The same fixed 3D tile set is pointwise universal for planar temperature-1 systems with finite seeds. | Omits computability; never to be cited alone as Theorem 1.3. |
 | `Tile.Negative.PrintedErrata.printed_theorem_1_3_false` | Theorem 1.3 as printed | For every 3D tile set at temperature 1, pointwise universality for the class of all planar aTAM systems fails. | The printed statement is false. |
 | `Tile.Negative.conjecture_1_4` | Conjecture 1.4 | No finite planar tile set at temperature 1 is pointwise universal for planar temperature-1 systems with finite seeds. | Settled through MW17 Theorem 1.1 (`MW17.thm_1_1`); stronger form (no computability). |
 | `Tile.Negative.conjecture_1_4_temperatureOne` | Conjecture 1.4 | The same for the class of all planar temperature-1 systems. | Equivalent class: every system has a finite seed. |
@@ -108,7 +108,7 @@ axiom, or `native_decide`. To check after `lake build`, put the following in a f
 ```lean
 import Tile
 
-#print axioms Tile.Section4.Round3.R5StarExecutableCompiler.thm_1_3_computable
+#print axioms Tile.Construction.Native.ExecutableCompiler.thm_1_3_computable
 #print axioms Tile.Negative.conjecture_1_4
 #print axioms MW17.thm_1_1
 #print axioms MW17.thm_6_1
@@ -133,9 +133,13 @@ repository.
 ## Contents
 
 - `Tile/`, `Tile.lean`, `TileFindings.lean`: Lean sources.
-  `Tile/Negative/`, `Tile/Section4/`, `Tile/Simulation/`: MPSTWW14; `Tile/MW17/`: MW17;
-  `Tile/MRW20/`, `Tile/TwoHAM/`, `Tile/Geometry/RealPlane/`: MRW20; `Tile/ATAM/`, `Tile/Blocks/`,
-  `Tile/Movies/`: the shared model and the window movie lemma.
+  `Tile/Negative/`, `Tile/Simulation/`: MPSTWW14 statements and negative results;
+  `Tile/Construction/`: the MPSTWW14 Section 4 construction (Theorem 1.3), arranged by topic;
+  `Tile/MW17/`: MW17, including the compatibility layer `Tile/MW17/Compatibility/` and the literal
+  definition ports `Tile/MW17/Definitions/`; `Tile/MRW20/`, `Tile/TwoHAM/`, `Tile/Geometry/RealPlane/`:
+  MRW20; `Tile/ATAM/`, `Tile/Blocks/`, `Tile/Movies/`: the shared model and the window movie lemma;
+  `Tile/Gadgets/`, `Tile/Checker/`, `Tile/Geometry/`: generic library layers.
+  Every Lean file in the repository is built by the default target.
 - `Tile/External/Schoenflies/`: vendored Jordan curve theorem (see Licences).
 - `sim/`, `tileviz/`: simulator and visualisation (Python).
 - `ERRATA.md`: errors found in the three papers and the corrections proved here.

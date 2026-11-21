@@ -14,7 +14,7 @@ public import Tile.ATAM.RegionForcedPrefix
 # Cross-block safety: a block's forced prefix survives the other blocks
 
 Every physical pass of Round 3 is proved as a `ForcedPrefix` of the pass run
-alone (`PassDriver.Driver.pass_forced`, carried to the union stock by
+alone (`Tile.Construction.Passes.Driver.Driver.pass_forced`, carried to the union stock by
 `StockExtension.forcedPrefix_extendStock`).  In the whole-plane assembly many
 blocks grow at once, in an arbitrary interleaving.  A `ForcedPrefix` is a
 global statement ("the only attachment anywhere"), so it is false in the joint
@@ -113,7 +113,7 @@ invariant into the `RimClean` premise of `RegionForced`.
 ## What is not here
 
 * Rotation equivariance of blocks (the stock must be rotation-closed; the
-  prefix-level statement is `RotationEquivariance.rotateForcedPrefix`).
+  prefix-level statement is `Tile.Construction.Native.RotationEquivariance.rotateForcedPrefix`).
 * A waiting block with several input cells (`Block.ofWaitingRun` handles one
   input cell and one handoff tile).
 * The R5 instantiation: footprints, exits and ports for the R5 blocks are table
@@ -122,7 +122,7 @@ invariant into the `RimClean` premise of `RegionForced`.
 
 set_option autoImplicit false
 
-namespace Tile.Section4.Round3.CrossBlock
+namespace Tile.Construction.Probe.CrossBlock
 
 open Tile.ATAM Tile.Geometry
 
@@ -1016,4 +1016,4 @@ theorem rimClean_of_jointInv {U : System d Label} {ι : Type*} {blk : ι → Blo
 #print axioms foreign_step_preserves_canAttach
 #print axioms rimClean_of_jointInv
 
-end Tile.Section4.Round3.CrossBlock
+end Tile.Construction.Probe.CrossBlock

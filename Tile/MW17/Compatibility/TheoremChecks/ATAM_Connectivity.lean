@@ -1,0 +1,31 @@
+/-
+Copyright (c) 2026 Xiang Huang. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Xiang Huang
+-/
+import Tile.MW17.Compatibility.TheoremTypes
+import Tile.MW17.Compatibility.Theorems.ATAM_Connectivity
+
+set_option autoImplicit false
+
+/-! Literal theorem TYPE receipt inputs.
+Expected propositions come only from the pinned literal signature definitions. -/
+
+#literal_signature_receipt Tile.ATAM.bindingGraph_adj Tile.ATAM.mw17Signature_bindingGraph_adj as MW17.Compatibility.TheoremChecks.ATAM_Connectivity.ATAM_bindingGraph_adj
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_Connectivity.ATAM_bindingGraph_adj
+
+#literal_signature_receipt Tile.ATAM.restrictedBonded_mono Tile.ATAM.mw17Signature_restrictedBonded_mono as MW17.Compatibility.TheoremChecks.ATAM_Connectivity.ATAM_restrictedBonded_mono
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_Connectivity.ATAM_restrictedBonded_mono
+
+#literal_signature_receipt Tile.ATAM.cutHasWeightAtLeast_one_of_positiveBond_crossing Tile.ATAM.mw17Signature_cutHasWeightAtLeast_one_of_positiveBond_crossing as MW17.Compatibility.TheoremChecks.ATAM_Connectivity.ATAM_cutHasWeightAtLeast_one_of_positiveBond_crossing
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_Connectivity.ATAM_cutHasWeightAtLeast_one_of_positiveBond_crossing
+
+#literal_signature_receipt Tile.ATAM.bindingConnected_of_stable_one Tile.ATAM.mw17Signature_bindingConnected_of_stable_one as MW17.Compatibility.TheoremChecks.ATAM_Connectivity.ATAM_bindingConnected_of_stable_one
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_Connectivity.ATAM_bindingConnected_of_stable_one
+
+#literal_signature_receipt Tile.ATAM.stable_one_of_bindingConnected Tile.ATAM.mw17Signature_stable_one_of_bindingConnected as MW17.Compatibility.TheoremChecks.ATAM_Connectivity.ATAM_stable_one_of_bindingConnected
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_Connectivity.ATAM_stable_one_of_bindingConnected
+
+#literal_signature_receipt Tile.ATAM.stable_one_iff_bindingConnected Tile.ATAM.mw17Signature_stable_one_iff_bindingConnected as MW17.Compatibility.TheoremChecks.ATAM_Connectivity.ATAM_stable_one_iff_bindingConnected
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_Connectivity.ATAM_stable_one_iff_bindingConnected
+

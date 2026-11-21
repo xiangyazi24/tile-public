@@ -1,0 +1,31 @@
+/-
+Copyright (c) 2026 Xiang Huang. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Xiang Huang
+-/
+import Tile.MW17.Compatibility.TheoremTypes
+import Tile.MW17.Compatibility.Theorems.Assembly_GridConfiguration
+
+set_option autoImplicit false
+
+/-! Literal theorem TYPE receipt inputs.
+Expected propositions come only from the pinned literal signature definitions. -/
+
+#literal_signature_receipt Tile.Configuration.translate_apply Tile.Configuration.mw17Signature_translate_apply as MW17.Compatibility.TheoremChecks.Assembly_GridConfiguration.Configuration_translate_apply
+#print axioms MW17.Compatibility.TheoremChecks.Assembly_GridConfiguration.Configuration_translate_apply
+
+#literal_signature_receipt Tile.Configuration.onSide_isSubconfiguration Tile.Configuration.mw17Signature_onSide_isSubconfiguration as MW17.Compatibility.TheoremChecks.Assembly_GridConfiguration.Configuration_onSide_isSubconfiguration
+#print axioms MW17.Compatibility.TheoremChecks.Assembly_GridConfiguration.Configuration_onSide_isSubconfiguration
+
+#literal_signature_receipt Tile.Configuration.onSide_compatible Tile.Configuration.mw17Signature_onSide_compatible as MW17.Compatibility.TheoremChecks.Assembly_GridConfiguration.Configuration_onSide_compatible
+#print axioms MW17.Compatibility.TheoremChecks.Assembly_GridConfiguration.Configuration_onSide_compatible
+
+#literal_signature_receipt Tile.Configuration.join_onSides Tile.Configuration.mw17Signature_join_onSides as MW17.Compatibility.TheoremChecks.Assembly_GridConfiguration.Configuration_join_onSides
+#print axioms MW17.Compatibility.TheoremChecks.Assembly_GridConfiguration.Configuration_join_onSides
+
+#literal_signature_receipt Tile.Configuration.translate_onSide Tile.Configuration.mw17Signature_translate_onSide as MW17.Compatibility.TheoremChecks.Assembly_GridConfiguration.Configuration_translate_onSide
+#print axioms MW17.Compatibility.TheoremChecks.Assembly_GridConfiguration.Configuration_translate_onSide
+
+#literal_signature_receipt Tile.Configuration.translate_place Tile.Configuration.mw17Signature_translate_place as MW17.Compatibility.TheoremChecks.Assembly_GridConfiguration.Configuration_translate_place
+#print axioms MW17.Compatibility.TheoremChecks.Assembly_GridConfiguration.Configuration_translate_place
+

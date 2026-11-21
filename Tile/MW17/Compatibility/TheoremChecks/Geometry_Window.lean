@@ -1,0 +1,40 @@
+/-
+Copyright (c) 2026 Xiang Huang. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Xiang Huang
+-/
+import Tile.MW17.Compatibility.TheoremTypes
+import Tile.MW17.Compatibility.Theorems.Geometry_Window
+
+set_option autoImplicit false
+
+/-! Literal theorem TYPE receipt inputs.
+Expected propositions come only from the pinned literal signature definitions. -/
+
+#literal_signature_receipt Tile.Geometry.Window.translate_apply Tile.Geometry.Window.mw17Signature_translate_apply as MW17.Compatibility.TheoremChecks.Geometry_Window.Geometry_Window_translate_apply
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Window.Geometry_Window_translate_apply
+
+#literal_signature_receipt Tile.Geometry.Window.mem_boundary Tile.Geometry.Window.mw17Signature_mem_boundary as MW17.Compatibility.TheoremChecks.Geometry_Window.Geometry_Window_mem_boundary
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Window.Geometry_Window_mem_boundary
+
+#literal_signature_receipt Tile.Geometry.Window.mate_mem_boundary_iff Tile.Geometry.Window.mw17Signature_mate_mem_boundary_iff as MW17.Compatibility.TheoremChecks.Geometry_Window.Geometry_Window_mate_mem_boundary_iff
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Window.Geometry_Window_mate_mem_boundary_iff
+
+#literal_signature_receipt Tile.Geometry.Window.translate_face_mem_boundary_iff Tile.Geometry.Window.mw17Signature_translate_face_mem_boundary_iff as MW17.Compatibility.TheoremChecks.Geometry_Window.Geometry_Window_translate_face_mem_boundary_iff
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Window.Geometry_Window_translate_face_mem_boundary_iff
+
+#literal_signature_receipt Tile.Geometry.Window.boundary_translate Tile.Geometry.Window.mw17Signature_boundary_translate as MW17.Compatibility.TheoremChecks.Geometry_Window.Geometry_Window_boundary_translate
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Window.Geometry_Window_boundary_translate
+
+#literal_signature_receipt Tile.Geometry.Window.translate_neg Tile.Geometry.Window.mw17Signature_translate_neg as MW17.Compatibility.TheoremChecks.Geometry_Window.Geometry_Window_translate_neg
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Window.Geometry_Window_translate_neg
+
+#literal_signature_receipt Tile.Geometry.Window.translate_neg_left Tile.Geometry.Window.mw17Signature_translate_neg_left as MW17.Compatibility.TheoremChecks.Geometry_Window.Geometry_Window_translate_neg_left
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Window.Geometry_Window_translate_neg_left
+
+#literal_signature_receipt Tile.Geometry.Window.shore_complement Tile.Geometry.Window.mw17Signature_shore_complement as MW17.Compatibility.TheoremChecks.Geometry_Window.Geometry_Window_shore_complement
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Window.Geometry_Window_shore_complement
+
+#literal_signature_receipt Tile.Geometry.Window.adjacent_crosses_iff Tile.Geometry.Window.mw17Signature_adjacent_crosses_iff as MW17.Compatibility.TheoremChecks.Geometry_Window.Geometry_Window_adjacent_crosses_iff
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Window.Geometry_Window_adjacent_crosses_iff
+

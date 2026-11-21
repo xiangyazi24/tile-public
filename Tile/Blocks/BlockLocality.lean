@@ -21,9 +21,7 @@ Section 4 inventories and of the eventual final event classifier.
 
 set_option autoImplicit false
 
-namespace Tile
-namespace Section4
-namespace K7
+namespace Tile.Blocks
 
 open ATAM
 
@@ -301,6 +299,4 @@ theorem represented_stutter_of_ownerBlock_offSlice
     R slice before.1 event.position event.tile
       (by simpa [ownerBlock] using hoff)
 
-end K7
-end Section4
-end Tile
+end Tile.Blocks

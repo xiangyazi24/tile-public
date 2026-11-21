@@ -1,0 +1,966 @@
+/-
+Copyright (c) 2026 Xiang Huang. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Xiang Huang
+-/
+module
+public import Mathlib
+public import Tile.Construction.Passes.Lift.Lift1JBase
+public import Tile.Construction.Passes.Out.BtermLiftJ
+public import Tile.Construction.Passes.Lift.Lft1Shear
+public import Tile.Construction.Passes.Lift.CopyFamily
+public import Tile.Construction.Labels.StringReplaceCertificate
+import all Init.Data.Repr
+import all Tile.Construction.Passes.Fup.PieceGenerated
+import all Tile.Construction.Passes.Tdn.TDNKCellsGenerated
+import all Tile.Construction.Passes.Tdn.KCells
+import Tile.Checker.FiniteSeedCertificate
+import all Tile.Construction.Prefix.ReaderTemplates
+import all Init.Prelude
+import all Init.Core
+import all Init.Data.List.Basic
+import all Init.Data.List.FinRange
+import all Init.Data.Option.Basic
+import all Init.Data.ToString.Basic
+import all Init.Data.Char.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Bootstrap
+import all Init.Data.String.Decode
+import all Init.Data.String.Defs
+import all Init.Data.String.Extra
+import all Init.Data.String.FindPos
+import all Init.Data.String.Hashable
+import all Init.Data.String.Iter.Basic
+import all Init.Data.String.Iter.Intercalate
+import all Init.Data.String.Iterate
+import all Init.Data.String.Iterator
+import all Init.Data.String.Legacy
+import all Init.Data.String.Length
+import all Init.Data.String.Modify
+import all Init.Data.String.OrderInstances
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.PosRaw
+import all Init.Data.String.Search
+import all Init.Data.String.Slice
+import all Init.Data.String.Stream
+import all Init.Data.String.Subslice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Termination
+import all Init.Data.String.ToSlice
+import all Mathlib.Data.Finset.Dedup
+import all Mathlib.Data.Finset.Insert
+import all Init.Data.List.Attach
+import all Mathlib.Data.Multiset.AddSub
+import all Mathlib.Data.Int.LeastGreatest
+import all Mathlib.Algebra.Group.Nat.Defs
+import all Mathlib.Algebra.GroupWithZero.Nat
+import all Mathlib.Data.Multiset.FinsetOps
+import all Init.Data.UInt.Basic
+import all Init.WFExtrinsicFix
+import all Init.Control.Basic
+import all Init.Data.Nat.Bitwise.Basic
+import all Mathlib.Order.Defs.LinearOrder
+import all Init.Omega.IntList
+import all Init.Data.Bool
+import all Mathlib.Order.Bounds.Defs
+import all Mathlib.Data.Multiset.Filter
+import all Init.Control.Id
+import all Init.Data.Zero
+import all Mathlib.Algebra.Ring.Defs
+import all Mathlib.Order.Directed
+import all Init.Data.Array.Basic
+import all Init.Data.Iterators.Consumers.Loop
+import all Mathlib.Data.Fin.Tuple.Basic
+import all Init.WF
+import all Mathlib.Logic.Function.Basic
+import all Mathlib.Algebra.GroupWithZero.Defs
+import all Mathlib.Data.Fintype.Basic
+import all Mathlib.Data.Finset.Prod
+import all Mathlib.Data.List.Defs
+import all Mathlib.Data.Finset.Defs
+import all Mathlib.Order.Defs.PartialOrder
+import all Mathlib.Algebra.BigOperators.Group.Multiset.Defs
+import all Mathlib.Data.Multiset.Defs
+import all Mathlib.Data.Int.Cast.Defs
+import all Mathlib.Algebra.Notation.Prod
+import all Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import all Init.Omega.LinearCombo
+import all Init.Data.Cast
+import all Mathlib.Algebra.Order.Ring.Nat
+import all Mathlib.Data.SProd
+import all Mathlib.Data.Finset.Union
+import all Mathlib.Algebra.Ring.Int.Defs
+import all Mathlib.Algebra.Notation.Pi.Basic
+import all Init.Data.ByteArray.Bootstrap
+import all Mathlib.Logic.Function.Defs
+import all Mathlib.Algebra.Ring.Nat
+import all Init.Data.ByteArray.Basic
+import all Init.SizeOf
+import all Mathlib.Data.Multiset.MapFold
+import all Init.Data.Iterators.Consumers.Monadic.Loop
+import all Init.Data.Nat.Lemmas
+import all Mathlib.Data.Fin.VecNotation
+import all Mathlib.Order.ConditionallyCompletePartialOrder.Defs
+import all Mathlib.Algebra.Group.Defs
+import all Init.Data.Fin.Lemmas
+import all Mathlib.Data.Fintype.Prod
+import all Init.Classical
+import all Init.Data.BitVec.Basic
+import all Init.Data.Ord.Basic
+import all Mathlib.Data.Set.Defs
+import all Init.Data.Vector.Basic
+import all Init.Data.Array.DecidableEq
+import all Mathlib.Data.Finset.Empty
+import all Mathlib.Algebra.Group.Int.Defs
+import all Init.Omega.Constraint
+import all Init.Data.List.Perm
+import all Mathlib.Data.Multiset.ZeroCons
+import all Mathlib.Data.Nat.Basic
+import all Mathlib.Algebra.Notation.Pi.Defs
+import all Mathlib.Data.FunLike.Equiv
+import all Mathlib.Data.Int.ConditionallyCompleteOrder
+import all Init.PropLemmas
+import all Init.Data.Iterators.Basic
+import all Mathlib.Data.Multiset.Dedup
+import all Init.Data.Int.Basic
+import all Mathlib.Algebra.Group.Basic
+import all Mathlib.Order.ConditionallyCompleteLattice.Basic
+import all Init.Data.List.OfFn
+import all Init.Data.UInt.BasicAux
+import all Init.Data.Function
+import all Mathlib.Data.SetLike.Basic
+import all Init.Data.Fin.Fold
+import all Mathlib.Data.Finset.Filter
+import all Mathlib.Algebra.Star.Basic
+import all Init.Omega.Coeffs
+import all Mathlib.Algebra.Order.Group.Multiset
+import all Mathlib.Order.SuccPred.Basic
+import all Mathlib.Data.Nat.Cast.Defs
+import all Mathlib.Data.Nat.Find
+import all Mathlib.Data.Nat.SuccPred
+import all Mathlib.Tactic.NormNum.Result
+import all Mathlib.Data.Fintype.Defs
+import all Mathlib.Data.Finset.Lattice.Basic
+import all Init.Data.Fin.Basic
+import all Mathlib.Data.Multiset.Bind
+import all Mathlib.Data.Int.Order.Basic
+import all Init.Util
+import all Mathlib.Logic.Equiv.Defs
+import all Mathlib.Data.List.Monad
+import all Mathlib.Data.Fintype.OfMap
+import all Mathlib.Data.Finset.Image
+import all Init.GetElem
+import all Mathlib.Logic.Embedding.Basic
+import all Mathlib.Order.Lattice
+import all Mathlib.Data.FunLike.Basic
+import all Mathlib.Order.ConditionallyCompleteLattice.Defs
+import all Init.Data.Nat.Basic
+
+@[expose] public section
+
+
+/-!
+# The LIFT_1 stations in a joint system
+
+`Tile.Construction.Passes.Out.BtermLiftJ` ends at LIFT_1's first LU.  This file supplies what was
+missing for LIFT_1 (its "Not covered" note): receiver facts for the LFT
+station tiles, a step check over the whole sheared LIFT_1 station (reader with
+the stored bit as blocker, store and return with their north17 bridges, the LO
+tail, the 63-tile guide, the fork, the two +7 shear bridges), the station pass
+at any offset, its J-form, and the station-shape and spelled seams to LIFT_2.
+
+## Source data
+
+The tiles are the structural family's: `Tile.Construction.Passes.Lift.Lft1Station.stationPiece`
+sheared by `Tile.Construction.Passes.Lift.Lft1Shear.shearMoves` (`shearedStationPiece p s b`); no
+generated stock (`PassDriverLFTGenerated*`) is used.  §2–3 mirror these source
+definitions with context-free labels `LL`, and `shearedStationPiece_eq` proves
+that the source station is the local station of shape `(p, b, written s b)`
+spelled in the context `(p, s, b)` (the shear commutes with spelling,
+`shearMoves_relabel`).
+
+## Proof architecture (no stock enumeration, no generated-table decide)
+
+1. **Local check** (§4–5): `ents p b w` annotates the sheared local station
+   with cells and receiving faces; `shapeOK` (one pass `stationCk`, distinct
+   private labels, distinct cells, slab bounds) is kernel-checked once for each
+   of the eight shapes `(p, b, w)` (§12, `allShapes`).
+2. **Reference system** (§6–7): global labels `GLab` scoped exactly as the
+   source spellings (state-scoped reader labels, next-state LO/guide/fork
+   labels, transition-private store/return/shear labels); the stock is every
+   station tile of every context `(p, s, b)` plus the keyed route's stand-in.
+   `recv_in` (by cases on the label: private labels by search, state-scoped
+   labels by their formula tile), `face_spec` and `recv_out`: every producing
+   face of a station tile admits exactly the next tile.
+3. **Route** (§8–9): `good_of_ck` turns the checked station into a good route
+   in any system with these receivers; `routeOK_glob`.  The branch is steered by
+   the stored bit (`readGuardC`), the fork by the exit guard (`exitGuardC`).
+4. **J-form** (§10–11): `LiftLaw F U` (receiver law of the renamed station tiles
+   on their non-receiving faces; `liftLaw_ref` non-vacuity), `routeOK_J`, the
+   pass driver `liftDriver F p v` with `liftDriver_obligations`, and
+   **`lift1_pass_forcedJ`** (`Tile.Construction.Passes.Driver.Driver.pass_forced`: any word, any
+   offset).
+5. **Source identification** (§13–14): `template_source` (with the source
+   spelling `spellG` the templates are `shearedStationPiece`),
+   **`shearedPass_source`** (the source pass `Tile.Construction.Passes.Lift.Lft1Shear.shearedPass` is the
+   driver's station row followed by the sheared keyed route),
+   `bterm_launch_first` (OUT → LIFT_1 seam), `final_reset_spell` (the last
+   fork's exit label is the keyed route's reset input).
+6. **LIFT_2/3** (§15–16): the copy passes' stations are the same driver's
+   templates at the identity state with the copy spelling (`template_copy`), and
+   `lift1_launch_eq_lift2_lu`: LIFT_1's keyed-route launch is LIFT_2's first LU.
+
+## Not covered (stopped)
+
+The LIFT_1 keyed return route itself (`Tile.Construction.Passes.Lift.Lft1Route.routePieceN`, sheared:
+tail, lower/west/fork segments, head) has no RouteOK here: the station pass
+ends at its declared handoff (the route stand-in `t0Tile` at the reset tail's
+first cell `(31, 2, 0)`), and the LIFT_1 → LIFT_2 seam is proved at the
+station-shape and launch-label level only.
+
+No `sorry`, `axiom` or `native_decide`.
+-/
+
+set_option autoImplicit false
+
+namespace Tile.Construction.Passes.Lift.Lift1J
+
+open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
+open Tile.Construction.Passes.Lift.Lft1Control
+open Tile.Construction.Passes.Lift.Lft1Spelling (StoreEdge GuidePort northPortSpell guidePortSpell
+  paritySpell resetStartSpell transitionOf)
+
+open Tile.Construction.Passes.Out.BtermLiftJ (dirs mem_dirs mv dv P P_injective nbr_P)
+open Tile.Construction.Passes.Fan.StructuralGuide (toward thisPoint prevPoint)
+
+/-! Sections 1–7 and 12 (the generator and the eight shapes) are in `Tile.Construction.Passes.Lift.Lift1JBase`. -/
+
+attribute [local irreducible] stockG
+
+/-! ## 8. The station route, in any system with the station receivers -/
+
+open Tile.Construction.Passes.Out.BtermLiftJ (GoodStep GoodRoute routeOK_of_good)
+
+section Route
+
+variable {L' : Type} [DecidableEq L']
+
+/-- The blocker cells of a station: the read guard and the exit guard. -/
+def guardSet (b final : Bool) : Finset (Position 3) := {P (readGuardC b), P (exitGuardC final)}
+
+/-- **A checked station is a good route** in any system `S` in which every
+producing face of a station tile admits exactly the next tile, every blank
+non-receiving face admits nothing, and the fork's exit face admits exactly the
+exit tile `X`. -/
+theorem good_of_ck (S : System 3 L') (p : Parity) (b final : Bool) (M : Ent → PhysicalTile 3 L')
+    (X : PhysicalTile 3 L') (Lall : List Ent)
+    (hout : ∀ en ∈ Lall, ∀ en' ∈ Lall, en'.ind.opposite ≠ en.ind →
+      en.t en'.ind.opposite = some (inLab en') →
+      incomingTiles S (M en) en'.ind.opposite = {M en'})
+    (hblank : ∀ en ∈ Lall, ∀ e, e ≠ en.ind → en.t e = none → incomingTiles S (M en) e = ∅)
+    (hexit : ∀ en ∈ Lall, exitDir final ≠ en.ind → en.t (exitDir final) = some (exitLab final) →
+      incomingTiles S (M en) (exitDir final) = {X}) :
+    ∀ (pred : Pt) (L : List Ent), (∀ x ∈ L, x ∈ Lall) → stationCk p b final pred L = true →
+      GoodRoute S (guardSet b final) (P pred)
+        (L.map (fun en => (P en.c, M en)) ++ [(P (exitCell final), X)])
+  | _, [], _, _ => trivial
+  | pred, [en], hsub, h => by
+    have hen := hsub en (by simp)
+    simp only [stationCk, stepOK, Bool.and_eq_true, beq_iff_eq, bne_iff_ne, ne_eq,
+      List.all_eq_true] at h
+    obtain ⟨⟨-, -⟩, ⟨⟨⟨hmv, hlab⟩, hne⟩, hall⟩⟩ := h
+    refine ⟨⟨exitDir final, (by rw [nbr_P, hmv]), hexit en hen hne hlab, fun e he => ?_⟩, trivial⟩
+    have := hall e (mem_dirs e)
+    simp only [Bool.or_eq_true, beq_iff_eq, Bool.and_eq_true, bne_iff_ne, ne_eq,
+      Option.isNone_iff_eq_none, List.contains_cons, List.contains_nil, Bool.or_false] at this
+    rcases this with (((h1 | ⟨h2, h3⟩) | ⟨h4, h5⟩) | h6)
+    · exact absurd h1 he
+    · left; rw [nbr_P, h3]
+    · right; right; exact hblank en hen e h4 h5
+    · right; left
+      rw [nbr_P]
+      simp only [guardSet, Finset.mem_insert, Finset.mem_singleton]
+      rcases h6 with h6 | h6
+      · left; rw [h6]
+      · right; rw [h6]
+  | pred, en :: en' :: rest, hsub, h => by
+    have hen := hsub en (by simp)
+    have hen' := hsub en' (by simp)
+    simp only [stationCk, stepOK, Bool.and_eq_true, beq_iff_eq, bne_iff_ne, ne_eq,
+      List.all_eq_true] at h
+    obtain ⟨⟨⟨-, -⟩, ⟨⟨⟨hmv, hlab⟩, hne⟩, hall⟩⟩, hrest⟩ := h
+    refine ⟨⟨en'.ind.opposite, (by rw [nbr_P, hmv]),
+      hout en hen en' hen' hne hlab, fun e he => ?_⟩, ?_⟩
+    · have := hall e (mem_dirs e)
+      simp only [Bool.or_eq_true, beq_iff_eq, Bool.and_eq_true, bne_iff_ne, ne_eq,
+        Option.isNone_iff_eq_none, List.contains_cons, List.contains_nil, Bool.or_false] at this
+      rcases this with (((h1 | ⟨h2, h3⟩) | ⟨h4, h5⟩) | h6)
+      · exact absurd h1 he
+      · left; rw [nbr_P, h3]
+      · right; right; exact hblank en hen e h4 h5
+      · right; left
+        rw [nbr_P]
+        simp only [guardSet, Finset.mem_insert, Finset.mem_singleton]
+        rcases h6 with h6 | h6
+        · left; rw [h6]
+        · right; rw [h6]
+    · have := good_of_ck S p b final M X Lall hout hblank hexit en.c (en' :: rest)
+        (fun x hx => hsub x (List.mem_cons_of_mem _ hx)) hrest
+      simpa using this
+
+end Route
+
+/-! ## 9. The station route in the reference system -/
+
+/-- The exit tile of the station `(p, s, b)`: the next station's LU
+(non-final), or the keyed route's stand-in (final). -/
+def exitTile (p : Parity) (s : State) (b final : Bool) : PhysicalTile 3 GLab :=
+  if final then t0Tile p (step s b) else relabel (tag p (step s b) false) (readerTileL false .lu)
+
+/-- **The station route of context `(p, s, b)`** in the reference system:
+the tagged sheared station, then its exit. -/
+def routeG (p : Parity) (s : State) (b final : Bool) : List (PhysicalMove 3 GLab) :=
+  (ents p b (written s b)).map (fun en => (P en.c, relabel (tag p s b) en.t)) ++
+    [(P (exitCell final), exitTile p s b final)]
+
+theorem lu_mem_stock (hA : AllShapes) (p : Parity) (x : State) :
+    relabel (tag p x false) (readerTileL false .lu) ∈ stockG := by
+  obtain ⟨en, hh, -, ht⟩ := (hA p false (written x false)).head
+  rw [← ht]
+  exact mem_stockG_ctx p x false en (List.mem_of_mem_head? hh)
+
+/-- The exit face of the fork admits exactly the exit tile. -/
+theorem recv_exit (hA : AllShapes) (p : Parity) (s : State) (b final : Bool)
+    (hlive : final = true →
+      (Tile.Construction.Passes.Lift.Lft1Shear.finalRouteKey (step s b)).isSome = true)
+    (en : Ent) (hlab : en.t (exitDir final) = some (exitLab final)) :
+    incomingTiles globSys (relabel (tag p s b) en.t) (exitDir final) = {exitTile p s b final} := by
+  cases final with
+  | false =>
+    refine recv_out hA _ zp (.rdr p (step s b) (.lo false 3)) _ ?_ rfl ?_
+      (lu_mem_stock hA p (step s b)) ?_
+    · simp only [exitDir, exitLab, Bool.false_eq_true, if_false] at hlab
+      simp [relabel, hlab, tag, tag']
+    · simp [recvTile, recvF, tagFor, exitTile]
+    · simp [dirG, dirF, exitTile, relabel, readerTileL, tag, tag']
+  | true =>
+    refine recv_out hA _ yp (.rdr p (step s b) .reset) _ ?_ rfl rfl
+      (mem_stockG_t0 _ _ (hlive rfl)) ?_
+    · simp only [exitDir, exitLab, if_true] at hlab
+      simp [relabel, hlab, tag, tag']
+    · simp [dirG, dirF, exitTile, t0Tile]
+
+/-- **The station route is a good route of the reference system.** -/
+theorem good_glob (hA : AllShapes) (p : Parity) (s : State) (b final : Bool)
+    (hlive : final = true →
+      (Tile.Construction.Passes.Lift.Lft1Shear.finalRouteKey (step s b)).isSome = true) :
+    GoodRoute globSys (guardSet b final) (P parentC) (routeG p s b final) :=
+  good_of_ck globSys p b final (fun en => relabel (tag p s b) en.t) (exitTile p s b final)
+    (ents p b (written s b))
+    (fun en _ en' hen' _ hlab => recv_next hA p s b en en' hen' hlab)
+    (fun en _ e _ hb => recvG_blank _ _ (by simp [relabel, hb]))
+    (fun en _ _ hlab => recv_exit hA p s b final hlive en hlab)
+    parentC _ (fun _ hx => hx) ((hA p b (written s b)).ck final)
+
+/-! ## 10. The J-form: the LIFT_1 stations in a joint system
+
+Decision D (`the transport plan` §0a): the stations run directly in
+a joint system `U` (in the campaign, `D.simulator`) under a receiver law
+relative to the reference system, on the renamed station tiles and their
+non-receiving faces, exactly as `Tile.Construction.Passes.Out.BtermLiftJ.BtLaw` does for the keyed
+return.  `liftLaw_ref` is its non-vacuity. -/
+
+section Joint
+
+variable {L' : Type} [DecidableEq L']
+
+/-- **The receiver law of the LIFT_1 stations in a joint system `U`**:
+temperature one, and every non-receiving face of every renamed station tile
+(every context `(p, s, b)`) has, in `U`, exactly the renamed reference
+receivers.  (Receiving faces are exempt: they look at the cell placed just
+before; `F` maps the route stand-in `t0Tile` to the actual keyed route's first
+tile.) -/
+structure LiftLaw (F : PhysicalTile 3 GLab → PhysicalTile 3 L') (U : System 3 L') : Prop where
+  /-- Temperature one. -/
+  temp : U.temperature = 1
+  /-- The receiver law on the non-receiving faces of the station tiles. -/
+  recv : ∀ (p : Parity) (s : State) (b : Bool), ∀ en ∈ ents p b (written s b), ∀ e, e ≠ en.ind →
+    incomingTiles U (F (relabel (tag p s b) en.t)) e =
+      (incomingTiles globSys (relabel (tag p s b) en.t) e).image F
+
+end Joint
+
+/-! ## 11. The LIFT_1 pass driver in a joint system
+
+The stations of a LIFT_1 pass are the driver `liftDriver F p v`: control
+`Tile.Construction.Passes.Lift.Lft1Control.step`, station `(s, b)` the renamed sheared station of
+shape `(p, b, written s b)`, pitch `-32` along `x`, offset `v`; carried
+blockers the stored bit's cell and the exit guard, parent the previous fork.
+`liftDriver_obligations` discharges `Tile.Construction.Passes.Driver.Driver.Obligations` in `U`
+from the law, and `lift1_pass_forcedJ` is `Driver.pass_forced` for it. -/
+
+section Driver
+
+open Tile.Construction.Passes.Driver (Driver)
+
+variable {L' : Type} [DecidableEq L']
+
+/-- **The LIFT_1 pass driver** of parity `p` at offset `v`, tiles renamed by `F`. -/
+def liftDriver (F : PhysicalTile 3 GLab → PhysicalTile 3 L') (p : Parity) (v : Position 3) :
+    Driver 3 L' where
+  State := State
+  step := step
+  shift := P (-32, 0, 0)
+  template s b := ((ents p b (written s b)).map fun en =>
+    (P en.c, F (relabel (tag p s b) en.t))).map (translateMove v)
+  first s b := translateMove v (P (-1, 1, 1), F (relabel (tag p s b) (readerTileL false .lu)))
+  exit s b final := translateMove v (P (exitCell final), F (exitTile p s b final))
+  carried _ b final := (guardSet b final).image (Position.translate v)
+  parent _ _ _ := {Position.translate v (P parentC)}
+  live s b := (Tile.Construction.Passes.Lift.Lft1Shear.finalRouteKey (step s b)).isSome
+
+theorem P_add (a b : Pt) : Position.translate (P a) (P b) = P (a + b) := by
+  funext i
+  fin_cases i <;> simp [P, Position.translate]
+
+theorem translate_P_shift (v : Position 3) (c : Pt) :
+    Position.translate (P (-32, 0, 0)) (Position.translate v (P c)) =
+      Position.translate v (P (c.1 - 32, c.2.1, c.2.2)) := by
+  rw [Position.translate_commute, P_add]
+  congr 2
+  obtain ⟨x, y, z⟩ := c
+  simp only [Prod.mk_add_mk, Prod.mk.injEq]
+  refine ⟨by ring, by ring, by ring⟩
+
+/-- The slab of the stations along `x`, for the separation obligations. -/
+def liftExtent (hA : AllShapes) (F : PhysicalTile 3 GLab → PhysicalTile 3 L') (p : Parity)
+    (v : Position 3) : (liftDriver F p v).Extent where
+  axis := 0
+  lo := v 0 + -1
+  hi := v 0 + 31
+  Lo := fun q => ∃ c : Pt, q = Position.translate v (P c) ∧
+    (10 ≤ c.2.1 ∨ c.2.2 ≤ 2) ∧ c ≠ parentC
+  Hi := fun q => ∃ c : Pt, q = Position.translate v (P c) ∧
+    (c = (31, 1, 0) ∨ (6 ≤ c.2.2 ∧ c.2.1 ≤ 9))
+  lo_lt_hi := by omega
+  shift_axis := by simp [liftDriver, P]
+  extent := by
+    intro s b q hq
+    simp only [liftDriver, List.map_map, List.mem_map, Function.comp_apply] at hq
+    obtain ⟨en, hen, rfl⟩ := hq
+    have := ((hA p b (written s b)).slab en hen).1
+    simp only [translateMove, Position.translate_apply, P]
+    simp
+    omega
+  lo_face := by
+    intro s b q hq hlo
+    simp only [liftDriver, List.map_map, List.mem_map, Function.comp_apply] at hq
+    obtain ⟨en, hen, rfl⟩ := hq
+    have hx : en.c.1 = -1 := by
+      simp only [translateMove, Position.translate_apply, P] at hlo
+      simp at hlo
+      omega
+    exact ⟨en.c, rfl, ((hA p b (written s b)).slab en hen).2.1 hx⟩
+  hi_face := by
+    intro s b q hq hhi
+    simp only [liftDriver, List.map_map, List.mem_map, Function.comp_apply] at hq
+    obtain ⟨en, hen, rfl⟩ := hq
+    have hx : en.c.1 = 31 := by
+      simp only [translateMove, Position.translate_apply, P] at hhi
+      simp at hhi
+      omega
+    exact ⟨en.c, rfl, ((hA p b (written s b)).slab en hen).2.2 hx⟩
+  faces_apart := by
+    rintro q ⟨c, rfl, hc⟩ ⟨c', hc', h1, h2⟩
+    have hs : (liftDriver F p v).shift = P (-32, 0, 0) := rfl
+    rw [hs, translate_P_shift] at hc'
+    have he := P_injective ((Position.translate_injective v) hc')
+    subst he
+    rcases hc with hc | ⟨hz, hy⟩
+    · subst hc; exact h2 rfl
+    · rcases h1 with h1 | h1 <;> simp at h1 <;> omega
+  exit_extent := by
+    intro s b _
+    simp [liftDriver, translateMove, P, exitCell]
+  exit_lo := by
+    intro s b _ h
+    simp [liftDriver, translateMove, P, exitCell] at h
+
+end Driver
+
+/-! ## 13. The renamed stations are the source stations
+
+With the renaming `relabel spellG` (the source spelling of the global
+labels), the driver's station templates are exactly the source sheared
+stations `Tile.Construction.Passes.Lift.Lft1Shear.shearedStationPiece p s b`, translated. -/
+
+theorem annotate_map : ∀ (pr : Pt) (L : List MoveL),
+    (annotate pr L).map (fun en => (P en.c, en.t)) = L
+  | _, [] => rfl
+  | pr, m :: rest => by simp [annotate, P_P3, annotate_map]
+
+theorem ents_map (p : Parity) (b w : Bool) :
+    (ents p b w).map (fun en => (P en.c, en.t)) = stationL p b w := annotate_map _ _
+
+/-- **The source spelling of the global labels.** -/
+def spellG : GLab → String
+  | .rdr p x (.lo _ n) => northPortSpell (.lo p x n)
+  | .rdr p x (.guide g) => guidePortSpell p x g
+  | .rdr p x .reset => resetStartSpell p x
+  | .rdr p x l => spellC p x false l
+  | .prv p s b l => spellC p s b l
+
+theorem spellG_tag (p : Parity) (s : State) (b : Bool) (l : LL) :
+    spellG (tag p s b l) = spellC p s b l := by
+  cases l with
+  | lo nxt n => cases nxt <;> rfl
+  | _ => rfl
+
+theorem relabel_relabel {α β γ : Type} (g : β → γ) (h : α → β) (t : PhysicalTile 3 α) :
+    relabel g (relabel h t) = relabel (g ∘ h) t := by
+  funext e
+  simp [relabel, Option.map_map]
+
+theorem spellG_comp_tag (p : Parity) (s : State) (b : Bool) :
+    spellG ∘ tag p s b = spellC p s b := funext (spellG_tag p s b)
+
+/-- **The driver's stations are the source stations**: with the source
+spelling, the template of `(s, b)` is `Tile.Construction.Passes.Lift.Lft1Shear.shearedStationPiece p s b`
+translated by `v`. -/
+theorem template_source (p : Parity) (v : Position 3) (s : State) (b : Bool) :
+    (liftDriver (relabel spellG) p v).template s b =
+      (Tile.Construction.Passes.Lift.Lft1Shear.shearedStationPiece p s b).map (translateMove v) := by
+  rw [shearedStationPiece_eq, ← ents_map]
+  simp only [liftDriver, List.map_map]
+  congr 1
+  funext en
+  simp [relabelMove, relabel_relabel, spellG_comp_tag]
+
+/-- The first move of a station is the source reader LU. -/
+theorem first_source (p : Parity) (v : Position 3) (s : State) (b : Bool) :
+    (liftDriver (relabel spellG) p v).first s b =
+      translateMove v (pos (-1) 1 1, Tile.Construction.Passes.Lift.Lft1Reader.readerTile p s b .lu) := by
+  simp only [liftDriver, relabel_relabel, spellG_comp_tag, readerTile_eq]
+  rfl
+
+/-- **The final exit is the keyed route's reset input**: at a productive final
+state, the label the last fork produces on `yp` is the source reset-start
+label `Tile.Construction.Passes.Lift.Lft1Route.resetStart p k` received by the route's first tile. -/
+theorem final_reset_spell (p : Parity) (q : State)
+    (k : Tile.Construction.Passes.Lift.Lft1Route.RouteKey)
+    (hk : Tile.Construction.Passes.Lift.Lft1Shear.finalRouteKey q = some k) :
+    spellG (.rdr p q .reset) = Tile.Construction.Passes.Lift.Lft1Route.resetStart p k := by
+  unfold Tile.Construction.Passes.Lift.Lft1Shear.finalRouteKey at hk
+  cases hf : finalKey q with
+  | none => rw [hf] at hk; cases hk
+  | some f =>
+    rw [hf] at hk
+    cases f <;> cases hk <;>
+      (change resetStartSpell p q = _
+       delta resetStartSpell Tile.Construction.Passes.Lift.Lft1Spelling.resetTokenSpell
+       rw [hf]
+       rfl)
+
+/-! ## 14. The whole source pass
+
+`Tile.Construction.Passes.Lift.Lft1Shear.shearedPass p k bits` shears the concatenation of the
+stations (station `i` at `x + 32 i`) and the keyed route once.  The shear is
+local (it compares consecutive cells), every station starts and ends at
+`y = 1` and the route starts at `y = 2`, so the shear of the concatenation is
+the concatenation of the shears; it commutes with `x`-translations.  Hence the
+station part of the source pass is exactly the driver's station sequence
+(`passMoves`) at offset `32 (n - 1)`. -/
+
+section SourcePass
+
+open Tile.Construction.Passes.Lift.Lft1Shear (shearGo shearMoves shifted crossesUp crossesDown
+  crossedGlue beforeBridge afterBridge bridgeMoves stationAt stationRun shearedPass
+  orderedPass)
+
+/-- The last move of `o :: A`. -/
+def lastOf (o : SMove) : List SMove → SMove
+  | [] => o
+  | a :: A => lastOf a A
+
+theorem shearGo_append (b : SMove) (B : List SMove) (hb : b.1 1 < 13) :
+    ∀ (A : List SMove) (o sp : SMove), (lastOf o A).1 1 < 13 →
+      shearGo o sp (A ++ b :: B) = shearGo o sp A ++ shearGo b (shifted b) B
+  | [], o, sp, ho => by
+    have hu : crossesUp o b = false := by
+      simp only [crossesUp, decide_eq_false_iff_not, not_and, not_le]; intro; exact hb
+    have hd : crossesDown o b = false := by
+      simp only [crossesDown, decide_eq_false_iff_not, not_and, not_lt]
+      intro h; simp only [lastOf] at ho; omega
+    simp [shearGo, hu, hd]
+  | a :: A, o, sp, ho => by
+    have ih := shearGo_append b B hb A a
+    simp only [List.cons_append, shearGo]
+    split_ifs <;> simp [ih _ ho]
+
+theorem shearMoves_append (A B : List SMove) (a : SMove) (b : SMove)
+    (ha : (lastOf a A).1 1 < 13) (hb : b.1 1 < 13) :
+    shearMoves ((a :: A) ++ (b :: B)) = shearMoves (a :: A) ++ shearMoves (b :: B) := by
+  simp only [List.cons_append, shearMoves]
+  exact shearGo_append b B hb A a (shifted a) ha
+
+/-- Translation along `x`. -/
+def tx (d : ℤ) (m : SMove) : SMove := (pos (m.1 0 + d) (m.1 1) (m.1 2), m.2)
+
+@[simp] theorem pos_apply0 (x y z : ℤ) : pos x y z 0 = x := rfl
+@[simp] theorem pos_apply1 (x y z : ℤ) : pos x y z 1 = y := rfl
+@[simp] theorem pos_apply2 (x y z : ℤ) : pos x y z 2 = z := rfl
+
+theorem shearGo_tx (d : ℤ) : ∀ (A : List SMove) (o sp : SMove),
+    shearGo (tx d o) (tx d sp) (A.map (tx d)) = (shearGo o sp A).map (tx d)
+  | [], _, _ => rfl
+  | a :: A, o, sp => by
+    have hu : crossesUp (tx d o) (tx d a) = crossesUp o a := by rfl
+    have hd : crossesDown (tx d o) (tx d a) = crossesDown o a := by rfl
+    have hs : shifted (tx d a) = tx d (shifted a) := rfl
+    have hg : ∀ up, crossedGlue (tx d o) up = crossedGlue o up := fun _ => rfl
+    have hbb : ∀ m g up, beforeBridge (tx d m) g up = tx d (beforeBridge m g up) :=
+      fun _ _ _ => rfl
+    have hab : ∀ m g up, afterBridge (tx d m) g up = tx d (afterBridge m g up) :=
+      fun _ _ _ => rfl
+    have hbm : ∀ m m' g up, bridgeMoves (tx d m) (tx d m') g up =
+        (bridgeMoves m m' g up).map (tx d) := by
+      intro m m' g up
+      simp [bridgeMoves, tx, List.map_map, Function.comp_def]
+    simp only [List.map_cons, shearGo, hu, hd, hs, hg]
+    split_ifs <;> simp [hbb, hab, hbm, shearGo_tx d A]
+
+theorem shearMoves_tx (d : ℤ) (A : List SMove) :
+    shearMoves (A.map (tx d)) = (shearMoves A).map (tx d) := by
+  cases A with
+  | nil => rfl
+  | cons a A =>
+    simp only [List.map_cons, shearMoves]
+    have hs : shifted (tx d a) = tx d (shifted a) := rfl
+    rw [hs, shearGo_tx]
+
+theorem lastOf_append (o z : SMove) : ∀ (X : List SMove), lastOf o (X ++ [z]) = z
+  | [] => rfl
+  | a :: X => lastOf_append a z X
+
+theorem lastOf_map_tx (d : ℤ) : ∀ (o : SMove) (X : List SMove),
+    lastOf (tx d o) (X.map (tx d)) = tx d (lastOf o X)
+  | _, [] => rfl
+  | _, a :: X => lastOf_map_tx d a X
+
+/-- A source station starts at the LU `(-1,1,1)` and ends at the fork `(31,1,0)`. -/
+theorem stationPiece_ends (p : Parity) (s : State) (b : Bool) :
+    ∃ a A, Tile.Construction.Passes.Lift.Lft1Station.stationPiece p s b = a :: A ∧ a.1 1 = 1 ∧
+      (lastOf a A).1 1 = 1 := by
+  rw [stationPiece_eq]
+  refine ⟨relabelMove (spellC p s b) (pos (-1) 1 1, readerTileL b .lu),
+    ((((readerPieceL b).tail ++ nativeStorePieceL p b (written s b) ++
+      nativeReturnPieceL p (written s b)) ++ guidePieceL)).map (relabelMove (spellC p s b)) ++
+      [relabelMove (spellC p s b) (pos 31 1 0, forkTileL)], ?_, rfl, ?_⟩
+  · simp [stationPieceL, nativeStationPieceL, readerPieceL,
+      Tile.Construction.Passes.Lift.Lft1Reader.readerPos, List.map_append]
+  · rw [lastOf_append]
+    rfl
+
+theorem stationAt_ends (p : Parity) (s : State) (b : Bool) (i : ℕ) :
+    ∃ a A, stationAt p s b i = a :: A ∧ a.1 1 = 1 ∧ (lastOf a A).1 1 = 1 := by
+  obtain ⟨a, A, h, ha, hl⟩ := stationPiece_ends p s b
+  refine ⟨tx (32 * (i : ℤ)) a, A.map (tx (32 * (i : ℤ))), ?_, ?_, ?_⟩
+  · simp only [stationAt, h, List.map_cons]
+    rfl
+  · simpa [tx] using ha
+  · rw [lastOf_map_tx]
+    simpa [tx] using hl
+
+theorem shearMoves_stationAt (p : Parity) (s : State) (b : Bool) (i : ℕ) :
+    shearMoves (stationAt p s b i) =
+      (Tile.Construction.Passes.Lift.Lft1Shear.shearedStationPiece p s b).map (tx (32 * (i : ℤ))) := by
+  have : stationAt p s b i =
+      (Tile.Construction.Passes.Lift.Lft1Station.stationPiece p s b).map (tx (32 * (i : ℤ))) := rfl
+  rw [this, shearMoves_tx]
+  rfl
+
+/-- The source keyed route starts at the reset tail's first cell, `y = 2`. -/
+theorem routePieceN_head (p : Parity) (k : Tile.Construction.Passes.Lift.Lft1Route.RouteKey) (n : ℕ) :
+    ∃ r R, Tile.Construction.Passes.Lift.Lft1Route.routePieceN p k n = r :: R ∧ r.1 1 = 2 := by
+  simp only [Tile.Construction.Passes.Lift.Lft1Route.routePieceN,
+    Tile.Construction.Passes.Lift.Lft1Route.tailPiece, Tile.Construction.Passes.Lift.Lft1Route.serialPiece,
+    Tile.Construction.Passes.Delay.StructuralRouteGeometry.tailPoints,
+    Tile.Construction.Passes.Fan.StructuralGuide.polyline]
+  simp only [List.length_cons, List.finRange_succ, List.map_cons,
+    List.cons_append]
+  exact ⟨_, _, rfl, by simp [Tile.Construction.Passes.Lift.Lft1Route.point]⟩
+
+/-- The station moves of a driver's row: one placed station per symbol. -/
+def passMoves {L' : Type} [DecidableEq L'] (D : Tile.Construction.Passes.Driver.Driver 3 L') :
+    D.State → List Bool → List (PhysicalMove 3 L')
+  | _, [] => []
+  | s, b :: w => D.placed s b w.length ++ passMoves D (D.step s b) w
+
+theorem translate_tx (p : Parity) (v : Position 3) (k : ℕ) (d : ℤ) (m : SMove)
+    (hv : v = P (d + 32 * (k : ℤ), 0, 0)) :
+    translateMove ((liftDriver (relabel spellG) p v).origin k) (translateMove v m) =
+      tx d m := by
+  have ho : ∀ a, (liftDriver (relabel spellG) p v).origin k a = (k : ℤ) * P (-32, 0, 0) a :=
+    fun a => Tile.Construction.Passes.Driver.Driver.origin_apply _ k a
+  simp only [translateMove, tx, Prod.mk.injEq, and_true]
+  funext a
+  rw [Position.translate_apply, Position.translate_apply, ho, hv]
+  fin_cases a <;> simp [P] <;> ring
+
+/-- **The station part of the source pass is the driver's row.**  For a word
+`bits` read from state `s`, with station `j` at `x + 32 (i + j)`, the shear of
+the station sequence is the driver's station moves at offset
+`32 (i + |bits| - 1)`. -/
+theorem shear_stationRun (p : Parity) :
+    ∀ (bits : List Bool) (s : State) (i : ℕ) (v : Position 3), bits ≠ [] →
+      v = P (32 * ((i : ℤ) + bits.length - 1), 0, 0) →
+      shearMoves (stationRun p s i bits).1 = passMoves (liftDriver (relabel spellG) p v) s bits
+  | [], _, _, _, h, _ => absurd rfl h
+  | [b], s, i, v, _, hv => by
+    simp only [stationRun, List.append_nil, passMoves, List.length_nil]
+    rw [shearMoves_stationAt]
+    simp only [Tile.Construction.Passes.Driver.Driver.placed, template_source, List.map_map]
+    congr 1
+    funext m
+    refine (translate_tx p v 0 (32 * (i : ℤ)) m ?_).symm
+    rw [hv]
+    congr 2
+    simp
+  | b :: b' :: w, s, i, v, _, hv => by
+    obtain ⟨a, A, ha, -, hl⟩ := stationAt_ends p s b i
+    obtain ⟨r, R, hr, hr1, -⟩ := stationAt_ends p (step s b) b' (i + 1)
+    have hrest : (stationRun p (step s b) (i + 1) (b' :: w)).1 =
+        r :: (R ++ (stationRun p (step (step s b) b') (i + 1 + 1) w).1) := by
+      simp only [stationRun, hr, List.cons_append]
+    rw [show (stationRun p s i (b :: b' :: w)).1 =
+      stationAt p s b i ++ (stationRun p (step s b) (i + 1) (b' :: w)).1 by
+        simp only [stationRun], ha, hrest,
+      shearMoves_append A _ a r (by rw [hl]; norm_num) (by rw [hr1]; norm_num), ← ha, ← hrest,
+      shear_stationRun p (b' :: w) (step s b) (i + 1) v (by simp)
+        (by rw [hv]; congr 2; simp; ring)]
+    change _ = (liftDriver (relabel spellG) p v).placed s b (b' :: w).length ++ _
+    congr 1
+    rw [shearMoves_stationAt]
+    simp only [Tile.Construction.Passes.Driver.Driver.placed, template_source, List.map_map]
+    congr 1
+    funext m
+    refine (translate_tx p v (b' :: w).length (32 * (i : ℤ)) m ?_).symm
+    rw [hv]
+    congr 2
+    simp
+    ring
+
+theorem lastOf_append_cons (o c : SMove) : ∀ (A C : List SMove),
+    lastOf o (A ++ c :: C) = lastOf c C
+  | [], _ => rfl
+  | a :: A, C => lastOf_append_cons a c A C
+
+theorem stationRun_ends (p : Parity) : ∀ (bits : List Bool) (s : State) (i : ℕ), bits ≠ [] →
+    ∃ a A, (stationRun p s i bits).1 = a :: A ∧ (lastOf a A).1 1 = 1
+  | [], _, _, h => absurd rfl h
+  | [b], s, i, _ => by
+    obtain ⟨a, A, ha, -, hl⟩ := stationAt_ends p s b i
+    exact ⟨a, A, by simp [stationRun, ha], hl⟩
+  | b :: b' :: w, s, i, _ => by
+    obtain ⟨a, A, ha, -, -⟩ := stationAt_ends p s b i
+    obtain ⟨r, R, hr, hl⟩ := stationRun_ends p (b' :: w) (step s b) (i + 1) (by simp)
+    refine ⟨a, A ++ r :: R, ?_, by rw [lastOf_append_cons]; exact hl⟩
+    rw [show (stationRun p s i (b :: b' :: w)).1 =
+      stationAt p s b i ++ (stationRun p (step s b) (i + 1) (b' :: w)).1 by
+        simp only [stationRun], ha, hr]
+    rfl
+
+/-- **The source LIFT_1 pass is the driver's row followed by the keyed route**:
+`Tile.Construction.Passes.Lift.Lft1Shear.shearedPass p k bits` (read from `initial`, stations at
+`x = 32 j`, one shear of the whole sequence) is the driver's station moves at
+offset `32 (|bits| - 1)` followed by the sheared keyed route. -/
+theorem shearedPass_source (p : Parity) (k : Tile.Construction.Passes.Lift.Lft1Route.RouteKey)
+    (bits : List Bool) (hb : bits ≠ []) :
+    shearedPass p k bits =
+      passMoves (liftDriver (relabel spellG) p (P (32 * ((bits.length : ℤ) - 1), 0, 0)))
+          initial bits ++
+        shearMoves (Tile.Construction.Passes.Lift.Lft1Route.routePieceN p k bits.length) := by
+  obtain ⟨b, w, rfl⟩ := List.exists_cons_of_ne_nil hb
+  obtain ⟨r, R, hr, hr1⟩ := routePieceN_head p k (b :: w).length
+  obtain ⟨a', A', hA', hl⟩ := stationRun_ends p (b :: w) initial 0 hb
+  rw [shearedPass, orderedPass, hA', hr,
+    shearMoves_append A' R a' r (by rw [hl]; norm_num) (by rw [hr1]; norm_num),
+    ← hA', ← hr, shear_stationRun p (b :: w) initial 0
+      (P (32 * (((b :: w).length : ℤ) - 1), 0, 0)) hb (by simp)]
+
+end SourcePass
+
+/-! ## 15. LIFT_2 and LIFT_3 share the station shape
+
+`Tile.Construction.Passes.Lift.CopyFamily` builds the copy passes from the LIFT_1 station at the
+absorbing identity state, relabelled by `copySpell j mu` before the shear.
+Their sheared stations are therefore the same local stations, spelled by
+`spellW (copySpell j mu ∘ baseL p identityState b)`; with the renaming
+`relabel (spellG2 j mu)` the LIFT_1 driver's templates at `identityState` are
+exactly the copy stations, so `lift1_pass_forcedJ` applies verbatim to them
+under `LiftLaw (relabel (spellG2 j mu)) U`. -/
+
+/-- Labels that are not shear-bridge labels. -/
+def noShearL : LL → Bool
+  | .shear _ _ => false
+  | .missing => false
+  | _ => true
+
+theorem comp_spellW_of_noShear (h : String → String) (g : LL → String) (l : LL)
+    (hl : noShearL l = true) : h (spellW g l) = spellW (h ∘ g) l := by
+  cases l <;> first | rfl | simp [noShearL] at hl
+
+/-- The unsheared local stations carry no shear labels. -/
+def noShearOK (p : Parity) (b w : Bool) : Bool :=
+  (stationPieceL p b w).all fun m => allLab noShearL m.2
+
+theorem noShear_all : ∀ (p : Parity) (b w : Bool), noShearOK p b w = true := by decide
+
+/-- **The copy stations are the local stations, copy-spelled.** -/
+theorem copyStation_eq (p : Parity) (j : Tile.Construction.Passes.Lift.CopyFamily.Pass)
+    (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode) (b : Bool) :
+    Tile.Construction.Passes.Lift.CopyFamily.shearedStationPiece p j mu b =
+      (stationL p b b).map (relabelMove (spellW (Tile.Construction.Passes.Lift.CopyFamily.copySpell j mu ∘
+        baseL p Tile.Construction.Passes.Lift.CopyFamily.identityState b))) := by
+  rw [stationL, ← shearMoves_relabel]
+  unfold Tile.Construction.Passes.Lift.CopyFamily.shearedStationPiece
+    Tile.Construction.Passes.Lift.CopyFamily.copyStationPiece
+  rw [stationPiece_eq, Tile.Construction.Passes.Lift.CopyFamily.identity_written, List.map_map]
+  congr 1
+  apply List.map_congr_left
+  intro m hm
+  have hns := (List.all_eq_true.mp (noShear_all p b b)) m hm
+  simp only [Function.comp_apply, relabelMove, Prod.mk.injEq, true_and]
+  funext e
+  simp only [Tile.Construction.Passes.Lift.CopyFamily.copyTile, relabel, Option.map_map]
+  cases ht : m.2 e with
+  | none => rfl
+  | some l =>
+    simp only [Option.map_some, Function.comp_apply]
+    exact congrArg some (comp_spellW_of_noShear _ _ l (allLab_sound hns e l ht))
+
+/-- The copy spelling of the global labels. -/
+def spellG2 (j : Tile.Construction.Passes.Lift.CopyFamily.Pass)
+    (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode) : GLab → String
+  | .rdr p x l => Tile.Construction.Passes.Lift.CopyFamily.copySpell j mu (spellG (.rdr p x l))
+  | .prv p s b l => spellW (Tile.Construction.Passes.Lift.CopyFamily.copySpell j mu ∘ baseL p s b) l
+
+theorem spellG2_tag (j : Tile.Construction.Passes.Lift.CopyFamily.Pass)
+    (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode) (p : Parity) (s : State) (b : Bool) (l : LL) :
+    spellG2 j mu (tag p s b l) =
+      spellW (Tile.Construction.Passes.Lift.CopyFamily.copySpell j mu ∘ baseL p s b) l := by
+  cases l with
+  | lo nxt n => cases nxt <;> rfl
+  | _ => rfl
+
+/-- **LIFT_2/LIFT_3 stations are LIFT_1 driver templates**: at the identity
+state, with the copy spelling, the driver's template is the copy pass's
+sheared station, translated. -/
+theorem template_copy (p : Parity) (j : Tile.Construction.Passes.Lift.CopyFamily.Pass)
+    (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode) (v : Position 3) (b : Bool) :
+    (liftDriver (relabel (spellG2 j mu)) p v).template
+        Tile.Construction.Passes.Lift.CopyFamily.identityState b =
+      (Tile.Construction.Passes.Lift.CopyFamily.shearedStationPiece p j mu b).map (translateMove v) := by
+  rw [copyStation_eq, ← ents_map]
+  simp only [liftDriver, Tile.Construction.Passes.Lift.CopyFamily.identity_written, List.map_map]
+  congr 1
+  funext en
+  simp only [Function.comp_apply, relabelMove, relabel_relabel]
+  congr 3
+  funext l
+  exact spellG2_tag j mu p _ b l
+
+/-! ## 16. The spelled LIFT_1 → LIFT_2 seam
+
+The keyed route of LIFT_1 ends with the head path's `zp` face
+`Tile.Construction.Passes.Lift.Lft1Route.nextLaunch p k`; it is exactly the `zm` face of the first LU
+of the LIFT_2 copy pass at the opposite parity in mode `k`
+(`copySpell 0 (k = T)` of the LU label at the identity state).  The two
+`String.replace`s of `copySpell` are evaluated through the bounded semantic
+certificates of `Tile.Construction.Labels.StringReplaceCertificate`. -/
+
+section Seam
+
+open Tile.Construction.Labels.StringReplaceCertificate
+
+private def luText (p : Parity) : String :=
+  "c43-r1-north[north17[base,lo[" ++ paritySpell p ++ "," ++ paritySpell p ++
+    ":kLFT1.END.LFT1D,3]]]"
+
+private def luHead (p : Parity) : String :=
+  "c43-r1-north[north17[base,lo[" ++ paritySpell p ++ "," ++ paritySpell p ++ ":k"
+
+def luCopied (p : Parity) : String :=
+  "c43-r1-north[north17[base,lo[" ++ paritySpell p ++ "," ++ paritySpell p ++ ":kLFT.2,3]]]"
+
+private theorem lu_spell (p : Parity) :
+    northPortSpell (.lo p Tile.Construction.Passes.Lift.CopyFamily.identityState 3) = luText p := by
+  cases p <;> decide
+
+private theorem lu_replace1 (p : Parity) :
+    (luText p).replace "LFT1.END.LFT1D" "LFT.2" = luCopied p := by
+  let s := luText p
+  let a : s.toSlice.Pos := s.toSlice.pos ⟨34⟩ (by cases p <;> decide)
+  let c : s.toSlice.Pos := s.toSlice.pos ⟨48⟩ (by cases p <;> decide)
+  have cert : OneMatchCert s "LFT1.END.LFT1D" (luHead p) ",3]]]" :=
+    ⟨a, c, by cases p <;> decide, by cases p <;> decide,
+      by cases p <;> decide +kernel,
+      by cases p <;> decide +kernel,
+      by cases p <;> decide +kernel,
+      by cases p <;> decide +kernel,
+      by cases p <;> decide +kernel⟩
+  rw [replace_of_oneMatch s "LFT1.END.LFT1D" "LFT.2" (luHead p) ",3]]]" (by decide) cert]
+  cases p <;> decide +kernel
+
+private theorem lu_replace2 (p : Parity) :
+    (luCopied p).replace "LFT1D" "LFT2" = luCopied p := by
+  apply replace_of_noMatch _ _ _ (by decide)
+  · cases p <;> decide
+  · cases p <;> decide +kernel
+
+/-- The LIFT_2 copy pass's first LU label (parity `p`, mode `mu`). -/
+theorem copy_lu_spell (p : Parity) (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode) :
+    Tile.Construction.Passes.Lift.CopyFamily.copySpell 0 mu
+        (northPortSpell (.lo p Tile.Construction.Passes.Lift.CopyFamily.identityState 3)) =
+      luCopied p ++ "~" ++ Tile.Construction.Passes.Lift.CopyFamily.modeName mu := by
+  rw [lu_spell]
+  simp only [Tile.Construction.Passes.Lift.CopyFamily.copySpell,
+    Tile.Construction.Passes.Lift.CopyFamily.modeSpell, Tile.Construction.Passes.Lift.CopyFamily.copyBaseSpell,
+    Tile.Construction.Passes.Lift.CopyFamily.passName, Tile.Construction.Passes.Lift.CopyFamily.passKey,
+    Tile.Construction.Passes.Lift.CopyFamily.passNumber]
+  rw [show (toString ((0 : Fin 2).val + 2)) = "2" from rfl]
+  rw [show ("LFT." ++ "2" : String) = "LFT.2" from rfl,
+    show ("LFT" ++ "2" : String) = "LFT2" from rfl, lu_replace1, lu_replace2]
+
+/-- **The spelled LIFT_1 → LIFT_2 seam**: the launch `nextLaunch p k` that
+ends LIFT_1's keyed route is the `zm` face of the first LU of the LIFT_2 copy
+stations (driver `liftDriver (relabel (spellG2 0 mu)) p.flip v`, state
+`identityState`, `mu = (k = T)`). -/
+theorem lift1_launch_eq_lift2_lu (p : Parity) (k : Tile.Construction.Passes.Lift.Lft1Route.RouteKey)
+    (v : Position 3) (b : Bool) :
+    ((liftDriver (relabel (spellG2 0 (decide (k = .T)))) p.flip v).first
+        Tile.Construction.Passes.Lift.CopyFamily.identityState b).2 zm =
+      some (Tile.Construction.Passes.Lift.Lft1Route.nextLaunch p k) := by
+  simp only [liftDriver, translateMove, relabel, readerTileL, if_true, Option.map_some]
+  change some (spellG2 0 (decide (k = .T)) (.rdr p.flip _ (.lo false 3))) = _
+  simp only [spellG2, spellG, Bool.false_eq_true, if_false]
+  rw [copy_lu_spell]
+  cases p <;> cases k <;> decide
+
+end Seam
+
+/-! ## 17. Headlines with the shapes discharged -/
+
+#print axioms shearedStationPiece_eq
+#print axioms allShapes
+#print axioms template_source
+#print axioms shearedPass_source
+#print axioms final_reset_spell
+#print axioms template_copy
+#print axioms lift1_launch_eq_lift2_lu
+
+end Tile.Construction.Passes.Lift.Lift1J

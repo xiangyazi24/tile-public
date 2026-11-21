@@ -94,7 +94,7 @@ structure Macrostep
             R.represented slice core.1 = R.represented slice realization.1
   /-- Every simulator placement is decoder-neutral or one legal target step. -/
   paper_commit_sound :
-    Tile.Section4.Paper.Simulation.PaperOneStepCommitSound R slice simulator target
+    Tile.Simulation.Simulation.PaperOneStepCommitSound R slice simulator target
   /-- Every producible state maps cleanly under the representation. -/
   clean : ∀ source : simulator.State, simulator.Producible source →
     R.MapsCleanly slice source.1
@@ -230,12 +230,12 @@ theorem seedWitness (M : Macrostep R slice simulator target) :
 theorem imageSound (M : Macrostep R slice simulator target) :
     ∀ source : simulator.State, simulator.Producible source →
       target.RawProducible (R.represented slice source.1) :=
-  Tile.Section4.Paper.Simulation.representedImageSound_of_paperOneStepCommitSound
+  Tile.Simulation.Simulation.representedImageSound_of_paperOneStepCommitSound
     M.seedWitness M.paper_commit_sound
 
 theorem followsTarget (M : Macrostep R slice simulator target) :
     Follows R slice simulator target :=
-  Tile.Section4.Paper.Simulation.follows_of_paperOneStepCommitSound
+  Tile.Simulation.Simulation.follows_of_paperOneStepCommitSound
     M.seedWitness M.paper_commit_sound
 
 theorem cleanly (M : Macrostep R slice simulator target) :

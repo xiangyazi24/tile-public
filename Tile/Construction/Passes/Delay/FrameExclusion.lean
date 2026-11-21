@@ -1,0 +1,184 @@
+/-
+Copyright (c) 2026 Xiang Huang. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Xiang Huang
+-/
+module
+public import Tile.Construction.Passes.Delay.GateTerminal
+public import Tile.Construction.Passes.Delay.SpellingFields
+public import Tile.Construction.Family.F0DelayTagged
+public import Tile.Construction.Frames.Frozen
+public import Tile.Construction.Travel.TrvFamily
+public import Tile.Construction.Family.F0
+public import Mathlib.Tactic
+import all Init.Prelude
+import all Init.Core
+import all Init.Data.Repr
+import all Init.Data.ToString.Basic
+import all Init.Data.Char.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Bootstrap
+import all Init.Data.String.Decode
+import all Init.Data.String.Defs
+import all Init.Data.String.Extra
+import all Init.Data.String.FindPos
+import all Init.Data.String.Hashable
+import all Init.Data.String.Iter.Basic
+import all Init.Data.String.Iter.Intercalate
+import all Init.Data.String.Iterate
+import all Init.Data.String.Iterator
+import all Init.Data.String.Legacy
+import all Init.Data.String.Length
+import all Init.Data.String.Modify
+import all Init.Data.String.OrderInstances
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.PosRaw
+import all Init.Data.String.Search
+import all Init.Data.String.Slice
+import all Init.Data.String.Stream
+import all Init.Data.String.Subslice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Termination
+import all Init.Data.String.ToSlice
+import all Mathlib.Data.Finset.Dedup
+import all Mathlib.Data.Finset.Insert
+import all Init.Data.List.Attach
+import all Mathlib.Data.Multiset.AddSub
+import all Mathlib.Data.Multiset.FinsetOps
+import all Init.Data.UInt.Basic
+import all Init.Data.Nat.Bitwise.Basic
+import all Init.Data.List.Basic
+import all Mathlib.Data.Multiset.Filter
+import all Init.Data.Zero
+import all Mathlib.Data.Fin.Tuple.Basic
+import all Init.WF
+import all Mathlib.Data.Fintype.Basic
+import all Mathlib.Data.Finset.Prod
+import all Mathlib.Data.List.Defs
+import all Mathlib.Data.Finset.Defs
+import all Mathlib.Algebra.BigOperators.Group.Multiset.Defs
+import all Mathlib.Data.Multiset.Defs
+import all Mathlib.Data.SProd
+import all Init.Data.ByteArray.Bootstrap
+import all Mathlib.Logic.Function.Defs
+import all Init.Data.ByteArray.Basic
+import all Mathlib.Data.Multiset.MapFold
+import all Mathlib.Data.Fin.VecNotation
+import all Mathlib.Algebra.Group.Defs
+import all Init.Data.Fin.Lemmas
+import all Mathlib.Data.Fintype.Prod
+import all Init.Data.BitVec.Basic
+import all Mathlib.Data.Set.Defs
+import all Mathlib.Data.Finset.Empty
+import all Init.Data.List.Perm
+import all Init.Data.Option.Basic
+import all Mathlib.Data.Multiset.ZeroCons
+import all Init.Data.List.FinRange
+import all Mathlib.Data.FunLike.Equiv
+import all Init.PropLemmas
+import all Mathlib.Data.Multiset.Dedup
+import all Init.Data.List.OfFn
+import all Init.Data.UInt.BasicAux
+import all Init.Data.Function
+import all Mathlib.Data.SetLike.Basic
+import all Init.Data.Fin.Fold
+import all Mathlib.Data.Finset.Filter
+import all Mathlib.Algebra.Order.Group.Multiset
+import all Mathlib.Data.Fintype.Defs
+import all Init.Data.Fin.Basic
+import all Mathlib.Data.Multiset.Bind
+import all Init.Util
+import all Mathlib.Logic.Equiv.Defs
+import all Mathlib.Data.Fintype.OfMap
+import all Mathlib.Data.Finset.Image
+import all Init.GetElem
+import all Mathlib.Logic.Embedding.Basic
+import all Mathlib.Data.FunLike.Basic
+
+@[expose] public section
+
+
+set_option autoImplicit false
+
+namespace Tile.Construction.Passes.Delay.FrameExclusion
+
+open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace
+open Tile.Construction.Passes.Delay.Control
+open Tile.Construction.Passes.Delay.Core
+open Tile.Construction.Passes.Delay.Inventory
+open Tile.Construction.Passes.Delay.Spelling
+open Tile.Construction.Passes.Delay.WestSpelling
+
+inductive InternalReceiverQuery : Direction 3 → Label → Prop where
+  | north (e : Direction 3) (μ : Mode) (p : NorthPort) :
+      InternalReceiverQuery e (.north μ p)
+  | guide (e : Direction 3) (μ : Mode) (p : Parity)
+      (s : DState) (port : GuidePort) :
+      InternalReceiverQuery e (.guide μ p s port)
+  | resetStart (e : Direction 3) (μ : Mode) (p : Parity)
+      (token : ResetToken) :
+      InternalReceiverQuery e (.resetStart μ p token)
+  | west (e : Direction 3)
+      (g : Tile.Construction.Passes.Delay.West.WestLabel) :
+      InternalReceiverQuery e (.west g)
+  | route (e : Direction 3) (μ : Mode) (p : Parity)
+      (k : DKey) (port : RoutePort) :
+      InternalReceiverQuery e (.route μ p k port)
+
+private theorem guidePortSpell_mode_suffix
+    (μ : Mode) (p : Parity) (s : DState) (g : GuidePort) :
+    ∃ stem : String,
+      Tile.Construction.Passes.Delay.NorthSpelling.guidePortSpell μ p s g =
+        stem ++ modeSpell μ := by
+  cases g with
+  | entrance =>
+      refine ⟨"c43-r1-guide-in[" ++ paritySpell p ++ "," ++
+        Tile.Construction.Passes.Delay.StateView.stateName s ++ "]~", ?_⟩
+      rfl
+  | edge i =>
+      refine ⟨"c43-r1-edge[guide," ++ paritySpell p ++ "," ++
+        Tile.Construction.Passes.Delay.StateView.stateName s ++ "," ++
+        toString i.val ++ "]~", ?_⟩
+      rfl
+  | fork =>
+      refine ⟨"c43-r1-guide-fork[" ++ paritySpell p ++ "," ++
+        Tile.Construction.Passes.Delay.StateView.stateName s ++ "]~", ?_⟩
+      rfl
+
+theorem query_spell_mode_suffix
+    {e : Direction 3} {g : Label} (hq : InternalReceiverQuery e g) :
+    ∃ (stem : String) (μ : Mode), spell g = stem ++ modeSpell μ := by
+  cases hq with
+  | north μ port =>
+      refine ⟨Tile.Construction.Passes.Delay.NorthSpelling.portSpell port ++ "~",
+        μ, ?_⟩
+      simp [Tile.Construction.Passes.Delay.Spelling.spell, Tile.Construction.Passes.Delay.NorthSpelling.spell,
+        String.append_assoc]
+  | guide μ p s port =>
+      obtain ⟨stem, hs⟩ := guidePortSpell_mode_suffix μ p s port
+      exact ⟨stem, μ, hs⟩
+  | resetStart μ p token =>
+      refine ⟨"c43-r1-reset-start[" ++ paritySpell p ++ "," ++
+        Tile.Construction.Passes.Delay.NorthSpelling.resetTokenSpell token ++
+        "]~", μ, ?_⟩
+      rfl
+  | west g =>
+      rcases g with ⟨μ, p, k, port⟩
+      refine ⟨Tile.Construction.Passes.Delay.WestSpelling.portSpell p port ++
+        "#" ++ Tile.Construction.Passes.Delay.WestSpelling.keySpell k ++ "~",
+        μ, ?_⟩
+      simp [Tile.Construction.Passes.Delay.Spelling.spell, Tile.Construction.Passes.Delay.WestSpelling.spell,
+        String.append_assoc]
+  | route μ p k port =>
+      refine ⟨routePortSpell p port ++ "#" ++
+        Tile.Construction.Passes.Delay.WestSpelling.keySpell k ++ "~",
+        μ, ?_⟩
+      simp [Tile.Construction.Passes.Delay.Spelling.spell, routeSpell, String.append_assoc]
+
+#print axioms query_spell_mode_suffix
+
+end Tile.Construction.Passes.Delay.FrameExclusion

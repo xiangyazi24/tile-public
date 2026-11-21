@@ -1,0 +1,40 @@
+/-
+Copyright (c) 2026 Xiang Huang. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Xiang Huang
+-/
+import Tile.MW17.Compatibility.TheoremTypes
+import Tile.MW17.Compatibility.Theorems.ATAM_Locality
+
+set_option autoImplicit false
+
+/-! Literal theorem TYPE receipt inputs.
+Expected propositions come only from the pinned literal signature definitions. -/
+
+#literal_signature_receipt Tile.ATAM.mem_attachmentRegion_self Tile.ATAM.mw17Signature_mem_attachmentRegion_self as MW17.Compatibility.TheoremChecks.ATAM_Locality.ATAM_mem_attachmentRegion_self
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_Locality.ATAM_mem_attachmentRegion_self
+
+#literal_signature_receipt Tile.ATAM.mem_attachmentRegion_neighbor Tile.ATAM.mw17Signature_mem_attachmentRegion_neighbor as MW17.Compatibility.TheoremChecks.ATAM_Locality.ATAM_mem_attachmentRegion_neighbor
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_Locality.ATAM_mem_attachmentRegion_neighbor
+
+#literal_signature_receipt Tile.ATAM.SameAttachmentView.center Tile.ATAM.SameAttachmentView.mw17Signature_center as MW17.Compatibility.TheoremChecks.ATAM_Locality.ATAM_SameAttachmentView_center
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_Locality.ATAM_SameAttachmentView_center
+
+#literal_signature_receipt Tile.ATAM.SameAttachmentView.neighbor Tile.ATAM.SameAttachmentView.mw17Signature_neighbor as MW17.Compatibility.TheoremChecks.ATAM_Locality.ATAM_SameAttachmentView_neighbor
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_Locality.ATAM_SameAttachmentView_neighbor
+
+#literal_signature_receipt Tile.ATAM.contribution_eq_of_sameAttachmentView Tile.ATAM.mw17Signature_contribution_eq_of_sameAttachmentView as MW17.Compatibility.TheoremChecks.ATAM_Locality.ATAM_contribution_eq_of_sameAttachmentView
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_Locality.ATAM_contribution_eq_of_sameAttachmentView
+
+#literal_signature_receipt Tile.ATAM.attachmentStrength_eq_of_sameAttachmentView Tile.ATAM.mw17Signature_attachmentStrength_eq_of_sameAttachmentView as MW17.Compatibility.TheoremChecks.ATAM_Locality.ATAM_attachmentStrength_eq_of_sameAttachmentView
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_Locality.ATAM_attachmentStrength_eq_of_sameAttachmentView
+
+#literal_signature_receipt Tile.ATAM.enabledAt_iff_of_sameAttachmentView Tile.ATAM.mw17Signature_enabledAt_iff_of_sameAttachmentView as MW17.Compatibility.TheoremChecks.ATAM_Locality.ATAM_enabledAt_iff_of_sameAttachmentView
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_Locality.ATAM_enabledAt_iff_of_sameAttachmentView
+
+#literal_signature_receipt Tile.ATAM.System.OmegaSequence.eventually_sameAttachmentView Tile.ATAM.System.OmegaSequence.mw17Signature_eventually_sameAttachmentView as MW17.Compatibility.TheoremChecks.ATAM_Locality.ATAM_System_OmegaSequence_eventually_sameAttachmentView
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_Locality.ATAM_System_OmegaSequence_eventually_sameAttachmentView
+
+#literal_signature_receipt Tile.ATAM.System.OmegaSequence.canAttach_eventually_of_limit Tile.ATAM.System.OmegaSequence.mw17Signature_canAttach_eventually_of_limit as MW17.Compatibility.TheoremChecks.ATAM_Locality.ATAM_System_OmegaSequence_canAttach_eventually_of_limit
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_Locality.ATAM_System_OmegaSequence_canAttach_eventually_of_limit
+

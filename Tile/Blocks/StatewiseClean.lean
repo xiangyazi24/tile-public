@@ -14,9 +14,7 @@ public import Tile.ATAM.PointwiseInvariant
 
 set_option autoImplicit false
 
-namespace Tile
-namespace Section4
-namespace Rebuild
+namespace Tile.Blocks
 namespace DynamicalObligations
 
 open Tile.ATAM
@@ -79,6 +77,4 @@ theorem mapsCleanly_of_statewise
 end Clean
 
 end DynamicalObligations
-end Rebuild
-end Section4
-end Tile
+end Tile.Blocks

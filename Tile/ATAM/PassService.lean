@@ -81,7 +81,7 @@ set_option autoImplicit false
 namespace Tile.ATAM.R5Service
 
 open Tile.ATAM Tile.Geometry
-open Tile.Section4.Round3.CrossBlock
+open Tile.Construction.Probe.CrossBlock
 
 variable {Label : Type} [DecidableEq Label]
 
@@ -249,7 +249,7 @@ delivery edge.  The logical actor that places a tile there is a job of a
 macroblock (`Model.Acts`); at a handoff cell the delivered word chooses the
 actor, never the owner.  For R5 the handoff of edge `e` owns the Q6SER read
 guards `(2,0,0)`, `(2,2,0)` of every column of the delivery along `e`
-(`R5ServiceSeam.seam_static_guards`: the only cells both writers can place,
+(`Tile.Construction.Model.ServiceSeam.seam_static_guards`: the only cells both writers can place,
 each written exactly once, by the TDN sender or the Q6SER receiver according
 to the bit). -/
 
@@ -499,7 +499,7 @@ def Inv {U : System 3 Label} {TL : Type} [DecidableEq TL] {scale : ℕ+}
     (M : Model U (TileType 2 (GluePort TL))) (st : U.State) : Prop :=
   (∃ w : World M, WorldAt R slice M w st) ∧
     System.StatewiseHolds U
-      (Tile.Section4.Rebuild.DynamicalObligations.BlockNearRepresented
+      (Tile.Blocks.DynamicalObligations.BlockNearRepresented
         R slice U) st
 
 /-! ## 3. Service lemmas -/

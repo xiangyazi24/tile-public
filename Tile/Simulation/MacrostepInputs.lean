@@ -76,7 +76,7 @@ structure MacrostepInputs
   /-- The undecoded blocks can be left out and put back. -/
   erasure : ErasureIsAProduction R slice simulator
   /-- Every placement is decoder-neutral or one legal target step. -/
-  commit : Tile.Section4.Paper.Simulation.PaperOneStepCommitSound R slice simulator target
+  commit : Tile.Simulation.Simulation.PaperOneStepCommitSound R slice simulator target
   /-- An open target frontier keeps the simulator alive. -/
   live : OpenFrontierIsLive R slice simulator target
 
@@ -123,7 +123,7 @@ theorem seedWitness (I : MacrostepInputs R slice simulator target) :
 theorem imageSound (I : MacrostepInputs R slice simulator target) :
     ∀ source : simulator.State, simulator.Producible source →
       target.RawProducible (R.represented slice source.1) :=
-  Tile.Section4.Paper.Simulation.representedImageSound_of_paperOneStepCommitSound
+  Tile.Simulation.Simulation.representedImageSound_of_paperOneStepCommitSound
     I.seedWitness I.commit
 
 /-- **All ten fields.** -/

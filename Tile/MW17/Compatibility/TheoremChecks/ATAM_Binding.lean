@@ -1,0 +1,70 @@
+/-
+Copyright (c) 2026 Xiang Huang. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Xiang Huang
+-/
+import Tile.MW17.Compatibility.TheoremTypes
+import Tile.MW17.Compatibility.Theorems.ATAM_Binding
+
+set_option autoImplicit false
+
+/-! Literal theorem TYPE receipt inputs.
+Expected propositions come only from the pinned literal signature definitions. -/
+
+#literal_signature_receipt Tile.ATAM.faceStrength_mate Tile.ATAM.mw17Signature_faceStrength_mate as MW17.Compatibility.TheoremChecks.ATAM_Binding.ATAM_faceStrength_mate
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_Binding.ATAM_faceStrength_mate
+
+#literal_signature_receipt Tile.ATAM.positiveBond_mate_iff Tile.ATAM.mw17Signature_positiveBond_mate_iff as MW17.Compatibility.TheoremChecks.ATAM_Binding.ATAM_positiveBond_mate_iff
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_Binding.ATAM_positiveBond_mate_iff
+
+#literal_signature_receipt Tile.ATAM.Bonded.symm Tile.ATAM.Bonded.mw17Signature_symm as MW17.Compatibility.TheoremChecks.ATAM_Binding.ATAM_Bonded_symm
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_Binding.ATAM_Bonded_symm
+
+#literal_signature_receipt Tile.ATAM.Bonded.adjacent Tile.ATAM.Bonded.mw17Signature_adjacent as MW17.Compatibility.TheoremChecks.ATAM_Binding.ATAM_Bonded_adjacent
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_Binding.ATAM_Bonded_adjacent
+
+#literal_signature_receipt Tile.ATAM.faceStrength_translate Tile.ATAM.mw17Signature_faceStrength_translate as MW17.Compatibility.TheoremChecks.ATAM_Binding.ATAM_faceStrength_translate
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_Binding.ATAM_faceStrength_translate
+
+#literal_signature_receipt Tile.ATAM.faceStrength_place_at Tile.ATAM.mw17Signature_faceStrength_place_at as MW17.Compatibility.TheoremChecks.ATAM_Binding.ATAM_faceStrength_place_at
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_Binding.ATAM_faceStrength_place_at
+
+#literal_signature_receipt Tile.ATAM.faceStrength_place_mate_at Tile.ATAM.mw17Signature_faceStrength_place_mate_at as MW17.Compatibility.TheoremChecks.ATAM_Binding.ATAM_faceStrength_place_mate_at
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_Binding.ATAM_faceStrength_place_mate_at
+
+#literal_signature_receipt Tile.ATAM.faceStrength_place_of_away Tile.ATAM.mw17Signature_faceStrength_place_of_away as MW17.Compatibility.TheoremChecks.ATAM_Binding.ATAM_faceStrength_place_of_away
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_Binding.ATAM_faceStrength_place_of_away
+
+#literal_signature_receipt Tile.ATAM.exists_neighbor_of_contribution_pos Tile.ATAM.mw17Signature_exists_neighbor_of_contribution_pos as MW17.Compatibility.TheoremChecks.ATAM_Binding.ATAM_exists_neighbor_of_contribution_pos
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_Binding.ATAM_exists_neighbor_of_contribution_pos
+
+#literal_signature_receipt Tile.ATAM.exists_cell_tile_of_positiveBond Tile.ATAM.mw17Signature_exists_cell_tile_of_positiveBond as MW17.Compatibility.TheoremChecks.ATAM_Binding.ATAM_exists_cell_tile_of_positiveBond
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_Binding.ATAM_exists_cell_tile_of_positiveBond
+
+#literal_signature_receipt Tile.ATAM.exists_neighbor_tile_of_positiveBond Tile.ATAM.mw17Signature_exists_neighbor_tile_of_positiveBond as MW17.Compatibility.TheoremChecks.ATAM_Binding.ATAM_exists_neighbor_tile_of_positiveBond
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_Binding.ATAM_exists_neighbor_tile_of_positiveBond
+
+#literal_signature_receipt Tile.ATAM.exists_label_of_positiveBond Tile.ATAM.mw17Signature_exists_label_of_positiveBond as MW17.Compatibility.TheoremChecks.ATAM_Binding.ATAM_exists_label_of_positiveBond
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_Binding.ATAM_exists_label_of_positiveBond
+
+#literal_signature_receipt Tile.ATAM.PositiveBond.mono Tile.ATAM.PositiveBond.mw17Signature_mono as MW17.Compatibility.TheoremChecks.ATAM_Binding.ATAM_PositiveBond_mono
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_Binding.ATAM_PositiveBond_mono
+
+#literal_signature_receipt Tile.ATAM.faceStrength_eq_of_subconfiguration_of_positiveBond Tile.ATAM.mw17Signature_faceStrength_eq_of_subconfiguration_of_positiveBond as MW17.Compatibility.TheoremChecks.ATAM_Binding.ATAM_faceStrength_eq_of_subconfiguration_of_positiveBond
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_Binding.ATAM_faceStrength_eq_of_subconfiguration_of_positiveBond
+
+#literal_signature_receipt Tile.ATAM.Bonded.mono Tile.ATAM.Bonded.mw17Signature_mono as MW17.Compatibility.TheoremChecks.ATAM_Binding.ATAM_Bonded_mono
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_Binding.ATAM_Bonded_mono
+
+#literal_signature_receipt Tile.ATAM.Bonded.of_place_of_away Tile.ATAM.Bonded.mw17Signature_of_place_of_away as MW17.Compatibility.TheoremChecks.ATAM_Binding.ATAM_Bonded_of_place_of_away
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_Binding.ATAM_Bonded_of_place_of_away
+
+#literal_signature_receipt Tile.ATAM.Bonded.place_old_or_incident Tile.ATAM.Bonded.mw17Signature_place_old_or_incident as MW17.Compatibility.TheoremChecks.ATAM_Binding.ATAM_Bonded_place_old_or_incident
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_Binding.ATAM_Bonded_place_old_or_incident
+
+#literal_signature_receipt Tile.ATAM.positiveBond_endpoints_ne_of_vacant Tile.ATAM.mw17Signature_positiveBond_endpoints_ne_of_vacant as MW17.Compatibility.TheoremChecks.ATAM_Binding.ATAM_positiveBond_endpoints_ne_of_vacant
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_Binding.ATAM_positiveBond_endpoints_ne_of_vacant
+
+#literal_signature_receipt Tile.ATAM.faceStrength_place_of_positiveBond Tile.ATAM.mw17Signature_faceStrength_place_of_positiveBond as MW17.Compatibility.TheoremChecks.ATAM_Binding.ATAM_faceStrength_place_of_positiveBond
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_Binding.ATAM_faceStrength_place_of_positiveBond
+

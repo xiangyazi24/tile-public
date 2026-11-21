@@ -1,0 +1,40 @@
+/-
+Copyright (c) 2026 Xiang Huang. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Xiang Huang
+-/
+import Tile.MW17.Compatibility.TheoremTypes
+import Tile.MW17.Compatibility.Theorems.Blocks_Content
+
+set_option autoImplicit false
+
+/-! Literal theorem TYPE receipt inputs.
+Expected propositions come only from the pinned literal signature definitions. -/
+
+#literal_signature_receipt Tile.Blocks.extract_apply Tile.Blocks.mw17Signature_extract_apply as MW17.Compatibility.TheoremChecks.Blocks_Content.Blocks_extract_apply
+#print axioms MW17.Compatibility.TheoremChecks.Blocks_Content.Blocks_extract_apply
+
+#literal_signature_receipt Tile.Blocks.extract_address Tile.Blocks.mw17Signature_extract_address as MW17.Compatibility.TheoremChecks.Blocks_Content.Blocks_extract_address
+#print axioms MW17.Compatibility.TheoremChecks.Blocks_Content.Blocks_extract_address
+
+#literal_signature_receipt Tile.Blocks.extract_mono Tile.Blocks.mw17Signature_extract_mono as MW17.Compatibility.TheoremChecks.Blocks_Content.Blocks_extract_mono
+#print axioms MW17.Compatibility.TheoremChecks.Blocks_Content.Blocks_extract_mono
+
+#literal_signature_receipt Tile.Blocks.extract_eq_of_eq_on_cells Tile.Blocks.mw17Signature_extract_eq_of_eq_on_cells as MW17.Compatibility.TheoremChecks.Blocks_Content.Blocks_extract_eq_of_eq_on_cells
+#print axioms MW17.Compatibility.TheoremChecks.Blocks_Content.Blocks_extract_eq_of_eq_on_cells
+
+#literal_signature_receipt Tile.Blocks.extract_place_of_blockIndex_ne Tile.Blocks.mw17Signature_extract_place_of_blockIndex_ne as MW17.Compatibility.TheoremChecks.Blocks_Content.Blocks_extract_place_of_blockIndex_ne
+#print axioms MW17.Compatibility.TheoremChecks.Blocks_Content.Blocks_extract_place_of_blockIndex_ne
+
+#literal_signature_receipt Tile.Blocks.cellOf_translate_block Tile.Blocks.mw17Signature_cellOf_translate_block as MW17.Compatibility.TheoremChecks.Blocks_Content.Blocks_cellOf_translate_block
+#print axioms MW17.Compatibility.TheoremChecks.Blocks_Content.Blocks_cellOf_translate_block
+
+#literal_signature_receipt Tile.Blocks.extract_translate_scale Tile.Blocks.mw17Signature_extract_translate_scale as MW17.Compatibility.TheoremChecks.Blocks_Content.Blocks_extract_translate_scale
+#print axioms MW17.Compatibility.TheoremChecks.Blocks_Content.Blocks_extract_translate_scale
+
+#literal_signature_receipt Tile.Blocks.extract_support_nonempty_iff Tile.Blocks.mw17Signature_extract_support_nonempty_iff as MW17.Compatibility.TheoremChecks.Blocks_Content.Blocks_extract_support_nonempty_iff
+#print axioms MW17.Compatibility.TheoremChecks.Blocks_Content.Blocks_extract_support_nonempty_iff
+
+#literal_signature_receipt Tile.Configuration.OmegaChain.extract_eventually_eq_limit Tile.Configuration.OmegaChain.mw17Signature_extract_eventually_eq_limit as MW17.Compatibility.TheoremChecks.Blocks_Content.Configuration_OmegaChain_extract_eventually_eq_limit
+#print axioms MW17.Compatibility.TheoremChecks.Blocks_Content.Configuration_OmegaChain_extract_eventually_eq_limit
+

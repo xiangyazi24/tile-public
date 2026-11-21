@@ -1,0 +1,46 @@
+/-
+Copyright (c) 2026 Xiang Huang. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Xiang Huang
+-/
+import Tile.MW17.Compatibility.TheoremTypes
+import Tile.MW17.Compatibility.Theorems.ATAM_LocalAttachment
+
+set_option autoImplicit false
+
+/-! Literal theorem TYPE receipt inputs.
+Expected propositions come only from the pinned literal signature definitions. -/
+
+#literal_signature_receipt Tile.ATAM.enabledAt_of_singleSideSufficient Tile.ATAM.mw17Signature_enabledAt_of_singleSideSufficient as MW17.Compatibility.TheoremChecks.ATAM_LocalAttachment.ATAM_enabledAt_of_singleSideSufficient
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_LocalAttachment.ATAM_enabledAt_of_singleSideSufficient
+
+#literal_signature_receipt Tile.ATAM.contribution_translate Tile.ATAM.mw17Signature_contribution_translate as MW17.Compatibility.TheoremChecks.ATAM_LocalAttachment.ATAM_contribution_translate
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_LocalAttachment.ATAM_contribution_translate
+
+#literal_signature_receipt Tile.ATAM.contribution_mono Tile.ATAM.mw17Signature_contribution_mono as MW17.Compatibility.TheoremChecks.ATAM_LocalAttachment.ATAM_contribution_mono
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_LocalAttachment.ATAM_contribution_mono
+
+#literal_signature_receipt Tile.ATAM.attachmentStrength_mono Tile.ATAM.mw17Signature_attachmentStrength_mono as MW17.Compatibility.TheoremChecks.ATAM_LocalAttachment.ATAM_attachmentStrength_mono
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_LocalAttachment.ATAM_attachmentStrength_mono
+
+#literal_signature_receipt Tile.ATAM.EnabledAt.mono Tile.ATAM.EnabledAt.mw17Signature_mono as MW17.Compatibility.TheoremChecks.ATAM_LocalAttachment.ATAM_EnabledAt_mono
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_LocalAttachment.ATAM_EnabledAt_mono
+
+#literal_signature_receipt Tile.ATAM.EnabledAt.of_contribution_le Tile.ATAM.EnabledAt.mw17Signature_of_contribution_le as MW17.Compatibility.TheoremChecks.ATAM_LocalAttachment.ATAM_EnabledAt_of_contribution_le
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_LocalAttachment.ATAM_EnabledAt_of_contribution_le
+
+#literal_signature_receipt Tile.ATAM.attachmentStrength_translate Tile.ATAM.mw17Signature_attachmentStrength_translate as MW17.Compatibility.TheoremChecks.ATAM_LocalAttachment.ATAM_attachmentStrength_translate
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_LocalAttachment.ATAM_attachmentStrength_translate
+
+#literal_signature_receipt Tile.ATAM.enabledAt_translate_iff Tile.ATAM.mw17Signature_enabledAt_translate_iff as MW17.Compatibility.TheoremChecks.ATAM_LocalAttachment.ATAM_enabledAt_translate_iff
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_LocalAttachment.ATAM_enabledAt_translate_iff
+
+#literal_signature_receipt Tile.ATAM.attachmentStrength_pos_iff Tile.ATAM.mw17Signature_attachmentStrength_pos_iff as MW17.Compatibility.TheoremChecks.ATAM_LocalAttachment.ATAM_attachmentStrength_pos_iff
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_LocalAttachment.ATAM_attachmentStrength_pos_iff
+
+#literal_signature_receipt Tile.ATAM.enabledAt_one_iff Tile.ATAM.mw17Signature_enabledAt_one_iff as MW17.Compatibility.TheoremChecks.ATAM_LocalAttachment.ATAM_enabledAt_one_iff
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_LocalAttachment.ATAM_enabledAt_one_iff
+
+#literal_signature_receipt Tile.ATAM.not_cooperativeEvent_one Tile.ATAM.mw17Signature_not_cooperativeEvent_one as MW17.Compatibility.TheoremChecks.ATAM_LocalAttachment.ATAM_not_cooperativeEvent_one
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_LocalAttachment.ATAM_not_cooperativeEvent_one
+

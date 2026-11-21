@@ -1,0 +1,58 @@
+/-
+Copyright (c) 2026 Xiang Huang. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Xiang Huang
+-/
+import Tile.MW17.Compatibility.TheoremTypes
+import Tile.MW17.Compatibility.Theorems.ATAM_Replay
+
+set_option autoImplicit false
+
+/-! Literal theorem TYPE receipt inputs.
+Expected propositions come only from the pinned literal signature definitions. -/
+
+#literal_signature_receipt Tile.ATAM.PositiveRouteStep.of_bonded Tile.ATAM.PositiveRouteStep.mw17Signature_of_bonded as MW17.Compatibility.TheoremChecks.ATAM_Replay.ATAM_PositiveRouteStep_of_bonded
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_Replay.ATAM_PositiveRouteStep_of_bonded
+
+#literal_signature_receipt Tile.ATAM.PositiveRouteStep.translate Tile.ATAM.PositiveRouteStep.mw17Signature_translate as MW17.Compatibility.TheoremChecks.ATAM_Replay.ATAM_PositiveRouteStep_translate
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_Replay.ATAM_PositiveRouteStep_translate
+
+#literal_signature_receipt Tile.ATAM.PositiveLabeledPath.translate Tile.ATAM.PositiveLabeledPath.mw17Signature_translate as MW17.Compatibility.TheoremChecks.ATAM_Replay.ATAM_PositiveLabeledPath_translate
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_Replay.ATAM_PositiveLabeledPath_translate
+
+#literal_signature_receipt Tile.ATAM.System.CanAttach.mono Tile.ATAM.System.CanAttach.mw17Signature_mono as MW17.Compatibility.TheoremChecks.ATAM_Replay.ATAM_System_CanAttach_mono
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_Replay.ATAM_System_CanAttach_mono
+
+#literal_signature_receipt Tile.ATAM.System.CanAttach.of_positiveRouteStep Tile.ATAM.System.CanAttach.mw17Signature_of_positiveRouteStep as MW17.Compatibility.TheoremChecks.ATAM_Replay.ATAM_System_CanAttach_of_positiveRouteStep
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_Replay.ATAM_System_CanAttach_of_positiveRouteStep
+
+#literal_signature_receipt Tile.ATAM.System.CanAttach.of_thresholdRouteStep Tile.ATAM.System.CanAttach.mw17Signature_of_thresholdRouteStep as MW17.Compatibility.TheoremChecks.ATAM_Replay.ATAM_System_CanAttach_of_thresholdRouteStep
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_Replay.ATAM_System_CanAttach_of_thresholdRouteStep
+
+#literal_signature_receipt Tile.ATAM.System.FiniteProduces.isSubconfiguration Tile.ATAM.System.FiniteProduces.mw17Signature_isSubconfiguration as MW17.Compatibility.TheoremChecks.ATAM_Replay.ATAM_System_FiniteProduces_isSubconfiguration
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_Replay.ATAM_System_FiniteProduces_isSubconfiguration
+
+#literal_signature_receipt Tile.ATAM.System.Produces.isSubconfiguration Tile.ATAM.System.Produces.mw17Signature_isSubconfiguration as MW17.Compatibility.TheoremChecks.ATAM_Replay.ATAM_System_Produces_isSubconfiguration
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_Replay.ATAM_System_Produces_isSubconfiguration
+
+#literal_signature_receipt Tile.ATAM.System.FiniteProduces.replayInside Tile.ATAM.System.FiniteProduces.mw17Signature_replayInside as MW17.Compatibility.TheoremChecks.ATAM_Replay.ATAM_System_FiniteProduces_replayInside
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_Replay.ATAM_System_FiniteProduces_replayInside
+
+#literal_signature_receipt Tile.ATAM.System.FiniteProduces.replayFromIntermediate Tile.ATAM.System.FiniteProduces.mw17Signature_replayFromIntermediate as MW17.Compatibility.TheoremChecks.ATAM_Replay.ATAM_System_FiniteProduces_replayFromIntermediate
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_Replay.ATAM_System_FiniteProduces_replayFromIntermediate
+
+#literal_signature_receipt Tile.ATAM.System.replayPositivePath Tile.ATAM.System.mw17Signature_replayPositivePath as MW17.Compatibility.TheoremChecks.ATAM_Replay.ATAM_System_replayPositivePath
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_Replay.ATAM_System_replayPositivePath
+
+#literal_signature_receipt Tile.ATAM.System.placementOfNode_position Tile.ATAM.System.mw17Signature_placementOfNode_position as MW17.Compatibility.TheoremChecks.ATAM_Replay.ATAM_System_placementOfNode_position
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_Replay.ATAM_System_placementOfNode_position
+
+#literal_signature_receipt Tile.ATAM.System.placementOfNode_tile Tile.ATAM.System.mw17Signature_placementOfNode_tile as MW17.Compatibility.TheoremChecks.ATAM_Replay.ATAM_System_placementOfNode_tile
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_Replay.ATAM_System_placementOfNode_tile
+
+#literal_signature_receipt Tile.ATAM.System.placementRunPositivePath Tile.ATAM.System.mw17Signature_placementRunPositivePath as MW17.Compatibility.TheoremChecks.ATAM_Replay.ATAM_System_placementRunPositivePath
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_Replay.ATAM_System_placementRunPositivePath
+
+#literal_signature_receipt Tile.ATAM.System.replayThresholdPath Tile.ATAM.System.mw17Signature_replayThresholdPath as MW17.Compatibility.TheoremChecks.ATAM_Replay.ATAM_System_replayThresholdPath
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_Replay.ATAM_System_replayThresholdPath
+

@@ -1,0 +1,49 @@
+/-
+Copyright (c) 2026 Xiang Huang. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Xiang Huang
+-/
+import Tile.MW17.Compatibility.TheoremTypes
+import Tile.MW17.Compatibility.Theorems.Geometry_Position
+
+set_option autoImplicit false
+
+/-! Literal theorem TYPE receipt inputs.
+Expected propositions come only from the pinned literal signature definitions. -/
+
+#literal_signature_receipt Tile.Geometry.Position.origin_apply Tile.Geometry.Position.mw17Signature_origin_apply as MW17.Compatibility.TheoremChecks.Geometry_Position.Geometry_Position_origin_apply
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Position.Geometry_Position_origin_apply
+
+#literal_signature_receipt Tile.Geometry.Position.translate_apply Tile.Geometry.Position.mw17Signature_translate_apply as MW17.Compatibility.TheoremChecks.Geometry_Position.Geometry_Position_translate_apply
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Position.Geometry_Position_translate_apply
+
+#literal_signature_receipt Tile.Geometry.Position.translate_origin Tile.Geometry.Position.mw17Signature_translate_origin as MW17.Compatibility.TheoremChecks.Geometry_Position.Geometry_Position_translate_origin
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Position.Geometry_Position_translate_origin
+
+#literal_signature_receipt Tile.Geometry.Position.origin_translate Tile.Geometry.Position.mw17Signature_origin_translate as MW17.Compatibility.TheoremChecks.Geometry_Position.Geometry_Position_origin_translate
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Position.Geometry_Position_origin_translate
+
+#literal_signature_receipt Tile.Geometry.Position.translate_translate Tile.Geometry.Position.mw17Signature_translate_translate as MW17.Compatibility.TheoremChecks.Geometry_Position.Geometry_Position_translate_translate
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Position.Geometry_Position_translate_translate
+
+#literal_signature_receipt Tile.Geometry.Position.translate_commute Tile.Geometry.Position.mw17Signature_translate_commute as MW17.Compatibility.TheoremChecks.Geometry_Position.Geometry_Position_translate_commute
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Position.Geometry_Position_translate_commute
+
+#literal_signature_receipt Tile.Geometry.Position.translate_neg Tile.Geometry.Position.mw17Signature_translate_neg as MW17.Compatibility.TheoremChecks.Geometry_Position.Geometry_Position_translate_neg
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Position.Geometry_Position_translate_neg
+
+#literal_signature_receipt Tile.Geometry.Position.translate_neg_left Tile.Geometry.Position.mw17Signature_translate_neg_left as MW17.Compatibility.TheoremChecks.Geometry_Position.Geometry_Position_translate_neg_left
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Position.Geometry_Position_translate_neg_left
+
+#literal_signature_receipt Tile.Geometry.Position.translate_sub_translate Tile.Geometry.Position.mw17Signature_translate_sub_translate as MW17.Compatibility.TheoremChecks.Geometry_Position.Geometry_Position_translate_sub_translate
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Position.Geometry_Position_translate_sub_translate
+
+#literal_signature_receipt Tile.Geometry.Position.translate_injective Tile.Geometry.Position.mw17Signature_translate_injective as MW17.Compatibility.TheoremChecks.Geometry_Position.Geometry_Position_translate_injective
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Position.Geometry_Position_translate_injective
+
+#literal_signature_receipt Tile.Geometry.Position.ne_of_coord Tile.Geometry.Position.mw17Signature_ne_of_coord as MW17.Compatibility.TheoremChecks.Geometry_Position.Geometry_Position_ne_of_coord
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Position.Geometry_Position_ne_of_coord
+
+#literal_signature_receipt Tile.Geometry.Position.exists_coord_ne Tile.Geometry.Position.mw17Signature_exists_coord_ne as MW17.Compatibility.TheoremChecks.Geometry_Position.Geometry_Position_exists_coord_ne
+#print axioms MW17.Compatibility.TheoremChecks.Geometry_Position.Geometry_Position_exists_coord_ne
+

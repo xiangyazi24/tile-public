@@ -1,0 +1,59 @@
+/-
+Copyright (c) 2026 Xiang Huang. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Xiang Huang
+-/
+module
+public import Tile.Construction.FrameZero.ProbeTailRouteProbeChain
+public import Tile.Construction.FrameZero.Probe
+
+@[expose] public section
+
+
+/-!
+# Structural ingredients for mapped PROBE routes
+
+The map is the actual physical station construction: typed spelling followed
+by terminal-fork repair. It preserves positions and blank faces. Existing
+`Recv` facts retain the successful decoder query and give exact typed fibres;
+these facts are kept explicitly when replaying the symbolic segment builders.
+-/
+set_option autoImplicit false
+namespace Tile.Construction.FrameZero.ProbeTailProbeMappedCore
+open Tile.Geometry Tile.Checker.FiniteSingletonTrace
+open Tile.Construction.Prefix.ProbeReader
+open Tile.Construction.Probe.TailRouteProbeDecoder (D D_ok)
+open Tile.Construction.FrameZero.ProbeTailRouteProbeChain (TS Recv)
+
+/-- The physical image used by the actual source station family. -/
+def mapTile (t : PhysicalTile 3 Label) : PhysicalTile 3 String :=
+  Tile.Construction.FrameZero.Probe.repair (physicalSpell t)
+
+/-- The source geometry is unchanged by spelling and repair. -/
+def mapMove (m : PhysicalMove 3 Label) : PhysicalMove 3 String := (m.1, mapTile m.2)
+
+/-- The original `Recv` fact retains the decoder success consumed by source-union ownership. -/
+theorem decoded_of_recv (v : PhysicalTile 3 Label) (d : Direction 3) (l : Label)
+    (hR : Recv v d l) : D d l = some v := by
+  simp only [D, hR.1, hR.2.1, ↓reduceIte]
+
+/-- A valid decoded receiver in the typed stock is the complete typed fibre.
+Both success and stock membership are supplied by the existing segment constructors. -/
+theorem typed_fibre_of_recv (d : Direction 3) (l : Label) (v : PhysicalTile 3 Label)
+    (hR : Recv v d l) (hv : v ∈ TS) :
+    Tile.Construction.Prefix.ProbeFamily.stationFamily.fibre d (some l) = {v} := by
+  have hdec := decoded_of_recv v d l hR
+  ext x
+  rw [Tile.Construction.Family.Family.mem_fibre, Finset.mem_singleton]
+  constructor
+  · rintro ⟨hx, hface⟩
+    rcases D_ok x hx d l hface with hn | hx'
+    · rw [hdec] at hn
+      cases hn
+    · rw [hdec] at hx'
+      exact (Option.some.inj hx').symm
+  · rintro rfl
+    exact ⟨hv, hR.2.2⟩
+
+end Tile.Construction.FrameZero.ProbeTailProbeMappedCore
+#print axioms Tile.Construction.FrameZero.ProbeTailProbeMappedCore.typed_fibre_of_recv

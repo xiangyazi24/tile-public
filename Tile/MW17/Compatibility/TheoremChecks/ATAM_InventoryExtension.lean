@@ -1,0 +1,43 @@
+/-
+Copyright (c) 2026 Xiang Huang. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Xiang Huang
+-/
+import Tile.MW17.Compatibility.TheoremTypes
+import Tile.MW17.Compatibility.Theorems.ATAM_InventoryExtension
+
+set_option autoImplicit false
+
+/-! Literal theorem TYPE receipt inputs.
+Expected propositions come only from the pinned literal signature definitions. -/
+
+#literal_signature_receipt Tile.ATAM.System.extendInventory_glue Tile.ATAM.System.mw17Signature_extendInventory_glue as MW17.Compatibility.TheoremChecks.ATAM_InventoryExtension.ATAM_System_extendInventory_glue
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_InventoryExtension.ATAM_System_extendInventory_glue
+
+#literal_signature_receipt Tile.ATAM.System.extendInventory_tileSet Tile.ATAM.System.mw17Signature_extendInventory_tileSet as MW17.Compatibility.TheoremChecks.ATAM_InventoryExtension.ATAM_System_extendInventory_tileSet
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_InventoryExtension.ATAM_System_extendInventory_tileSet
+
+#literal_signature_receipt Tile.ATAM.System.extendInventory_seed Tile.ATAM.System.mw17Signature_extendInventory_seed as MW17.Compatibility.TheoremChecks.ATAM_InventoryExtension.ATAM_System_extendInventory_seed
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_InventoryExtension.ATAM_System_extendInventory_seed
+
+#literal_signature_receipt Tile.ATAM.System.extendInventory_temperature Tile.ATAM.System.mw17Signature_extendInventory_temperature as MW17.Compatibility.TheoremChecks.ATAM_InventoryExtension.ATAM_System_extendInventory_temperature
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_InventoryExtension.ATAM_System_extendInventory_temperature
+
+#literal_signature_receipt Tile.ATAM.System.liftState_val Tile.ATAM.System.mw17Signature_liftState_val as MW17.Compatibility.TheoremChecks.ATAM_InventoryExtension.ATAM_System_liftState_val
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_InventoryExtension.ATAM_System_liftState_val
+
+#literal_signature_receipt Tile.ATAM.System.canAttach_lift Tile.ATAM.System.mw17Signature_canAttach_lift as MW17.Compatibility.TheoremChecks.ATAM_InventoryExtension.ATAM_System_canAttach_lift
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_InventoryExtension.ATAM_System_canAttach_lift
+
+#literal_signature_receipt Tile.ATAM.System.liftState_attachState Tile.ATAM.System.mw17Signature_liftState_attachState as MW17.Compatibility.TheoremChecks.ATAM_InventoryExtension.ATAM_System_liftState_attachState
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_InventoryExtension.ATAM_System_liftState_attachState
+
+#literal_signature_receipt Tile.ATAM.System.liftPlacement_position Tile.ATAM.System.mw17Signature_liftPlacement_position as MW17.Compatibility.TheoremChecks.ATAM_InventoryExtension.ATAM_System_liftPlacement_position
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_InventoryExtension.ATAM_System_liftPlacement_position
+
+#literal_signature_receipt Tile.ATAM.System.liftPlacement_tile Tile.ATAM.System.mw17Signature_liftPlacement_tile as MW17.Compatibility.TheoremChecks.ATAM_InventoryExtension.ATAM_System_liftPlacement_tile
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_InventoryExtension.ATAM_System_liftPlacement_tile
+
+#literal_signature_receipt Tile.ATAM.System.PlacementRun.liftInventory Tile.ATAM.System.PlacementRun.mw17Signature_liftInventory as MW17.Compatibility.TheoremChecks.ATAM_InventoryExtension.ATAM_System_PlacementRun_liftInventory
+#print axioms MW17.Compatibility.TheoremChecks.ATAM_InventoryExtension.ATAM_System_PlacementRun_liftInventory
+

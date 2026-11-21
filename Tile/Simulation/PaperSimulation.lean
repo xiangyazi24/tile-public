@@ -29,7 +29,7 @@ including strict omega productions.
 
 set_option autoImplicit false
 
-namespace Tile.Section4.Paper.Simulation
+namespace Tile.Simulation.Simulation
 
 open Tile.ATAM
 
@@ -239,4 +239,4 @@ theorem follows_of_paperOneStepCommitSound
 #print axioms representedOneStepClassifier_of_paperOneStepCommitSound
 #print axioms follows_of_paperOneStepCommitSound
 
-end Tile.Section4.Paper.Simulation
+end Tile.Simulation.Simulation

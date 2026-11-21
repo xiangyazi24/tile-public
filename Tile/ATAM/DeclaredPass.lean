@@ -16,8 +16,8 @@ public import Tile.ATAM.Frontier
 
 The whole-block machine is a sequence of passes (PFX, PROBE, the centre race,
 SELECT, ALIGN/PACE, ..., DROP), each already proved on its own stock by one of
-three engines: `PassDriver.Driver.pass_forced` (a globally forced prefix),
-`PassDriverChoice.Driver.pass_declared` (a declared run with take/skip
+three engines: `Tile.Construction.Passes.Driver.Driver.pass_forced` (a globally forced prefix),
+`Tile.Construction.Passes.Choice.Driver.pass_declared` (a declared run with take/skip
 alternatives) and `RegionForced` (a region-relative forced chronology that
 tolerates outside activity).  `DeclaredPass` is the common wrapper the
 composition layer (`Tile.ATAM.PassProgram`) consumes.  It is not a new physics
@@ -49,13 +49,13 @@ handoff.
 
 * `ofForced` — from a family of `ForcedPrefix`es, one per legal entry state
   (the shape `pass_forced` and every `*_forced` headline returns); the
-  `PassDriver` instantiation is in `Tile.Section4.Round3.PassDriverDeclared`.
+  `Tile.Construction.Passes.Driver` instantiation is in `Tile.Construction.Passes.Declared`.
 * `handoffStub` — the pass that places the declared handoff move.
 * `ofRegionForced` — from a `RegionForced` contract, with the guard obligation
   surfaced as an explicit hypothesis.
 
 The `pass_declared` adapter needs `DeclRun` and lives in
-`Tile.Section4.Round3.PassDriverDeclared`.
+`Tile.Construction.Passes.Declared`.
 -/
 
 set_option autoImplicit false

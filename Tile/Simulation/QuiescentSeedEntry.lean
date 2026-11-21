@@ -57,7 +57,7 @@ def macrostepOfQuiescentSeed
     (launch : OrientedLaunchDiscipline R slice simulator)
     (build : BuildOneBlock R slice simulator target)
     (erasure : ErasureIsAProduction R slice simulator)
-    (commit : Tile.Section4.Paper.Simulation.PaperOneStepCommitSound R slice
+    (commit : Tile.Simulation.Simulation.PaperOneStepCommitSound R slice
       simulator target)
     (live : OpenFrontierIsLive R slice simulator target) :
     RepresentationMacrostep.Macrostep R slice simulator target where
@@ -81,7 +81,7 @@ def macrostepOfQuiescentSeed
   terminal_sound := by
     intro source hsource hterminal
     exact terminal_sound_of_openFrontier
-      (Tile.Section4.Paper.Simulation.representedImageSound_of_paperOneStepCommitSound
+      (Tile.Simulation.Simulation.representedImageSound_of_paperOneStepCommitSound
         ⟨target.seedState, target.seed_producible, seed_decodes.symm⟩ commit)
       live source hsource hterminal
 
@@ -102,7 +102,7 @@ def certificateOfQuiescentSeed
     (launch : OrientedLaunchDiscipline R slice simulator)
     (build : BuildOneBlock R slice simulator target)
     (erasure : ErasureIsAProduction R slice simulator)
-    (commit : Tile.Section4.Paper.Simulation.PaperOneStepCommitSound R slice
+    (commit : Tile.Simulation.Simulation.PaperOneStepCommitSound R slice
       simulator target)
     (live : OpenFrontierIsLive R slice simulator target) :
     CanonicalSimulationCertificate R slice simulator target :=

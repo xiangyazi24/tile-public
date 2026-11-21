@@ -1,0 +1,25 @@
+/-
+Copyright (c) 2026 Xiang Huang. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Xiang Huang
+-/
+import Tile.MW17.Compatibility.TheoremTypes
+import Tile.MW17.Compatibility.Theorems.Simulation_IntrinsicUniversality
+
+set_option autoImplicit false
+
+/-! Literal theorem TYPE receipt inputs.
+Expected propositions come only from the pinned literal signature definitions. -/
+
+#literal_signature_receipt Tile.Simulation.TilePlatform.ProgramsAt.temperatureOne Tile.Simulation.TilePlatform.ProgramsAt.mw17Signature_temperatureOne as MW17.Compatibility.TheoremChecks.Simulation_IntrinsicUniversality.Simulation_TilePlatform_ProgramsAt_temperatureOne
+#print axioms MW17.Compatibility.TheoremChecks.Simulation_IntrinsicUniversality.Simulation_TilePlatform_ProgramsAt_temperatureOne
+
+#literal_signature_receipt Tile.Simulation.finiteSeedTemperatureOneATAM_iff Tile.Simulation.mw17Signature_finiteSeedTemperatureOneATAM_iff as MW17.Compatibility.TheoremChecks.Simulation_IntrinsicUniversality.Simulation_finiteSeedTemperatureOneATAM_iff
+#print axioms MW17.Compatibility.TheoremChecks.Simulation_IntrinsicUniversality.Simulation_finiteSeedTemperatureOneATAM_iff
+
+#literal_signature_receipt Tile.Simulation.singletonSeedTemperatureOneATAM_subset_finiteSeed Tile.Simulation.mw17Signature_singletonSeedTemperatureOneATAM_subset_finiteSeed as MW17.Compatibility.TheoremChecks.Simulation_IntrinsicUniversality.Simulation_singletonSeedTemperatureOneATAM_subset_finiteSeed
+#print axioms MW17.Compatibility.TheoremChecks.Simulation_IntrinsicUniversality.Simulation_singletonSeedTemperatureOneATAM_subset_finiteSeed
+
+#literal_signature_receipt Tile.Simulation.PointwiseUniversalAt.mono Tile.Simulation.PointwiseUniversalAt.mw17Signature_mono as MW17.Compatibility.TheoremChecks.Simulation_IntrinsicUniversality.Simulation_PointwiseUniversalAt_mono
+#print axioms MW17.Compatibility.TheoremChecks.Simulation_IntrinsicUniversality.Simulation_PointwiseUniversalAt_mono
+

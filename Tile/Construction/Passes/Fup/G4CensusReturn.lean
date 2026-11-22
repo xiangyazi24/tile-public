@@ -47,8 +47,8 @@ How it is proved.
    occurs on the erased tile of some move of `ms`, where the erased tile (`eraseTile`) depends only
    on the move and its two neighbours.  Induction over `shearGoL`; no list is evaluated.
 2. **Pieces** (`segT_append`): the erased tiles of `A ++ B` are those of `A` and of `B`, each with
-   its boundary neighbour.  The station is reader ++ store ++ return path ++ lo tail ++ guide ++ fork
-   (by definition).
+   its boundary neighbour.  The station is reader ++ store ++ return path ++ lo tail ++ guide ++
+   fork (by definition).
 3. **Pieces without the family**, symbolically: the reader, the lo tail, the guide (all 63 tiles,
    for every index) and the fork carry no `returnPath` label (`*_noRP`, by unfolding their tile
    definitions).
@@ -178,7 +178,8 @@ def segT (prev after : Option MoveL) (X : List MoveL) : List (PhysicalTile 3 LL)
 def faces6 (t : PhysicalTile 3 LL) : List (Option LL) := [t xm, t xp, t ym, t yp, t zm, t zp]
 
 theorem faces6_mem (t : PhysicalTile 3 LL) (e : Direction 3) : t e ∈ faces6 t :=
-  Tile.Checker.TreeStock.Stock.dir_cases (fun e => t e ∈ faces6 t) (by simp [faces6]) (by simp [faces6]) (by simp [faces6])
+  Tile.Checker.TreeStock.Stock.dir_cases (fun e => t e ∈ faces6 t) (by simp [faces6])
+      (by simp [faces6]) (by simp [faces6])
     (by simp [faces6]) (by simp [faces6]) (by simp [faces6]) e
 
 theorem faces6_exists (t : PhysicalTile 3 LL) (o : Option LL) (h : o ∈ faces6 t) :

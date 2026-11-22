@@ -10,8 +10,9 @@ import Tile.MW17.Compatibility.OrdinaryGuard
 set_option autoImplicit false
 
 /-! Literal ordinary-definition comparison input.
-Frozen source: 7b72466be00a4979047e2512c7d0009c2e150126 frozen/Definitions/Def_Tile_Simulation_Dynamics_r3.lean.txt:128
-Only self identifiers are fresh; dependencies still require accepted rows. -/
+Frozen source: 7b72466be00a4979047e2512c7d0009c2e150126
+frozen/Definitions/Def_Tile_Simulation_Dynamics_r3.lean.txt:128 Only self identifiers are fresh;
+dependencies still require accepted rows. -/
 
 namespace Tile.Simulation.ModelsWitness
 section
@@ -63,21 +64,34 @@ run_cmd do
   let rec binders : Expr → List String
     | .forallE _ _ body bi => reprStr bi :: binders body
     | _ => []
-  unless binders native.type == ["Lean.BinderInfo.implicit", "Lean.BinderInfo.implicit", "Lean.BinderInfo.implicit", "Lean.BinderInfo.implicit", "Lean.BinderInfo.implicit", "Lean.BinderInfo.instImplicit", "Lean.BinderInfo.instImplicit", "Lean.BinderInfo.implicit", "Lean.BinderInfo.implicit", "Lean.BinderInfo.implicit", "Lean.BinderInfo.implicit", "Lean.BinderInfo.implicit", "Lean.BinderInfo.default", "Lean.BinderInfo.default"] &&
-      binders fresh.type == ["Lean.BinderInfo.implicit", "Lean.BinderInfo.implicit", "Lean.BinderInfo.implicit", "Lean.BinderInfo.implicit", "Lean.BinderInfo.implicit", "Lean.BinderInfo.instImplicit", "Lean.BinderInfo.instImplicit", "Lean.BinderInfo.implicit", "Lean.BinderInfo.implicit", "Lean.BinderInfo.implicit", "Lean.BinderInfo.implicit", "Lean.BinderInfo.implicit", "Lean.BinderInfo.default", "Lean.BinderInfo.default"] do
+  unless binders native.type == ["Lean.BinderInfo.implicit", "Lean.BinderInfo.implicit",
+      "Lean.BinderInfo.implicit", "Lean.BinderInfo.implicit", "Lean.BinderInfo.implicit",
+      "Lean.BinderInfo.instImplicit", "Lean.BinderInfo.instImplicit", "Lean.BinderInfo.implicit",
+      "Lean.BinderInfo.implicit", "Lean.BinderInfo.implicit", "Lean.BinderInfo.implicit",
+      "Lean.BinderInfo.implicit", "Lean.BinderInfo.default", "Lean.BinderInfo.default"] &&
+      binders fresh.type == ["Lean.BinderInfo.implicit", "Lean.BinderInfo.implicit",
+          "Lean.BinderInfo.implicit", "Lean.BinderInfo.implicit", "Lean.BinderInfo.implicit",
+          "Lean.BinderInfo.instImplicit", "Lean.BinderInfo.instImplicit",
+          "Lean.BinderInfo.implicit", "Lean.BinderInfo.implicit", "Lean.BinderInfo.implicit",
+          "Lean.BinderInfo.implicit", "Lean.BinderInfo.implicit", "Lean.BinderInfo.default",
+          "Lean.BinderInfo.default"] do
     throwError "ordinary binder inventory differs"
 
-run_cmd _root_.MW17.Compatibility.assertLiteralOrdinaryNoNativeSelf ``Tile.Simulation.ModelsWitness.toCofinal ``Tile.Simulation.ModelsWitness.mw17Literal_toCofinal
+run_cmd _root_.MW17.Compatibility.assertLiteralOrdinaryNoNativeSelf
+            ``Tile.Simulation.ModelsWitness.toCofinal
+            ``Tile.Simulation.ModelsWitness.mw17Literal_toCofinal
 
 namespace MW17.Compatibility.Ordinary.Simulation_ModelsWitness_toCofinal
 universe receipt_u0 receipt_u1
 
 theorem literal_type_eq :
     (literal_const_type% @Tile.Simulation.ModelsWitness.toCofinal.{receipt_u0, receipt_u1}) =
-      (literal_const_type% @Tile.Simulation.ModelsWitness.mw17Literal_toCofinal.{receipt_u0, receipt_u1}) := rfl
+      (literal_const_type% @Tile.Simulation.ModelsWitness.mw17Literal_toCofinal.{receipt_u0,
+                              receipt_u1}) := rfl
 
 theorem literal_value_eq :
-    @Tile.Simulation.ModelsWitness.toCofinal.{receipt_u0, receipt_u1} = @Tile.Simulation.ModelsWitness.mw17Literal_toCofinal.{receipt_u0, receipt_u1} := rfl
+    @Tile.Simulation.ModelsWitness.toCofinal.{receipt_u0, receipt_u1} =
+        @Tile.Simulation.ModelsWitness.mw17Literal_toCofinal.{receipt_u0, receipt_u1} := rfl
 
 end MW17.Compatibility.Ordinary.Simulation_ModelsWitness_toCofinal
 

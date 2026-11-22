@@ -8,17 +8,18 @@ import Tile.Construction.Tower.DecorationReindex
 /-!
 # AdvanceCommit: a finite-past Commit moves to every later birth of the same history
 
-Review the source analysis §6.4 (`AdvanceCommit`, the finite-past Commit transport leaf of the corrected
-birth tower); `docs/r5-sender-fibre-proof.md` §2.2 (B8, WitnessPersist).
+Review the source analysis §6.4 (`AdvanceCommit`, the finite-past Commit transport leaf of the
+corrected birth tower); `docs/r5-sender-fibre-proof.md` §2.2 (B8, WitnessPersist).
 
 On one fixed history, an earlier atom of `p` is an earlier atom of every `c` with
 `rank p < rank c` (`EarlierAtom.advance`: same reference, site and full tile; a birth
 reference `m < rank p` stays `< rank c`), and every earlier atom of `c` is present in every
 finite past of `c` (`earlierAtom_present`).  So a `DecoratedCommit history p b` moves to `c`
 (`advanceCommit`): the exact witness is transferred to a finite past of `c`
-(`Tile.Construction.Tower.WitnessTransfer.transfer`, same cells, branch and TAKE index), every dependency atom
-is advanced, and the represented target tile is unchanged (`advanceCommit_targetTile`).
-No arbitrary-state monotonicity of the representation and no ancestry is used.
+(`Tile.Construction.Tower.WitnessTransfer.transfer`, same cells, branch and TAKE index), every
+dependency atom is advanced, and the represented target tile is unchanged
+(`advanceCommit_targetTile`). No arbitrary-state monotonicity of the representation and no ancestry
+is used.
 -/
 
 set_option autoImplicit false
@@ -26,16 +27,23 @@ set_option autoImplicit false
 namespace Tile.Construction.Tower.AdvanceCommit
 
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Prefix.DecoderWitness
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Prefix.DecoderWitness
 
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
   {finish : (simulator code hcode hseed).State}
@@ -83,7 +91,8 @@ def advanceCommit {p c : history.NonseedOccurrence} (h : history.rank p < histor
     {b : Position 2} (dc : DecoratedCommit history p b) : DecoratedCommit history c b := by
   let past := Classical.choice (history.finitePast_nonempty c)
   have keep : ∀ cell ∈ dc.commit.witness.cells, ∀ τ,
-      Blocks.extract (Tile.Construction.Model.Repr.blockScale code.tiles.length) dc.commit.past.state.1
+      Blocks.extract (Tile.Construction.Model.Repr.blockScale code.tiles.length)
+          dc.commit.past.state.1
           (Tile.Construction.Encoding.GridLayout.slice.embed b) cell = some τ →
         Blocks.extract (Tile.Construction.Model.Repr.blockScale code.tiles.length) past.state.1
           (Tile.Construction.Encoding.GridLayout.slice.embed b) cell = some τ := by
@@ -114,7 +123,8 @@ def advanceCommit {p c : history.NonseedOccurrence} (h : history.rank p < histor
   unfold CommitDependencies
   exact {
     atom := fun cell m => (commitAtom dc cell (mem cell m)).advance h
-    position_eq := fun cell m => (Tile.Construction.Tower.DecorationReindex.commitAtom_spec dc cell (mem cell m)).1
+    position_eq := fun cell m => (Tile.Construction.Tower.DecorationReindex.commitAtom_spec dc cell
+                                    (mem cell m)).1
     tile_eq := fun cell m => by
       unfold FullAtomAt EarlierCommit.raw
       exact earlierAtom_present ((commitAtom dc cell (mem cell m)).advance h) past }

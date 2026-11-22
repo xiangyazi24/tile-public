@@ -11,9 +11,9 @@ import Tile.Construction.Passes.Cbp.FupLaunch
 /-!
 # Orientation cone, keyed returns: the launch children resolved
 
-The keyed-return block `Tile.Construction.Orientation.Keyed` with its consumer launch split by key and parity
-(`keyed_case`): a positive bond of a keyed tile with a U* tile is on its input, or the partner is a
-keyed source on its input, or
+The keyed-return block `Tile.Construction.Orientation.Keyed` with its consumer launch split by key
+and parity (`keyed_case`): a positive bond of a keyed tile with a U* tile is on its input, or the
+partner is a keyed source on its input, or
 
 * `fup` key: the FUP row receiving the `kFUP.1` launch, a source of the FUP block on its input
   (`FupChild`, from `Tile.Construction.Passes.Cbp.FupLaunch.launch_positive_contact`);
@@ -39,9 +39,12 @@ open Tile.Construction.Passes.Out.BtermLiftJ (inDir)
 open Tile.Construction.Passes.Delay.DepositRepairStock (starInventory)
 open Tile.Construction.Orientation.Keyed (Src tileRaw input)
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
   Tile.Construction.Select.Select.Data.stock Tile.Construction.Select.Select.Data.rows
-  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+      Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 
 /-! ## 1. The launch -/
 
@@ -105,7 +108,8 @@ def EvenChild (u : PhysicalTile 3 String) (e : Direction 3) : Prop :=
 def LaunchChild (u : PhysicalTile 3 String) (e : Direction 3) : Prop :=
   ∃ (k : Fin 4) (parity : Bool) (key : Key),
     (key = .bterm ∨ (parity = false ∧ (key = .align ∨ key = .pace))) ∧
-    u e.opposite = some (Tile.Construction.Orientation.SelectKeyedClassifier.queryLabel k parity key .launch)
+    u e.opposite = some (Tile.Construction.Orientation.SelectKeyedClassifier.queryLabel k parity
+        key .launch)
 
 /-- The `ConeLaw` clause of one source, with the launch children. -/
 def Case (s : Src) : Prop :=
@@ -117,10 +121,12 @@ def Case (s : Src) : Prop :=
 /-- **The keyed-return contact law, every side, parity, key and role.** -/
 theorem keyed_case (k : Fin 4) (idx : Index) : Case (.keyed k idx) := by
   intro u e hu hpos
-  change 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw (renderKeyed k idx) u e at hpos
+  change 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
+      (renderKeyed k idx) u e at hpos
   obtain ⟨L, hs, hr⟩ := Tile.Construction.Orientation.Projection.positive_faces _ _ _ hpos
   let perm : Direction 3 ≃ Direction 3 :=
-    Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex k).val)
+    Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow
+        (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex k).val)
   obtain ⟨d, rfl⟩ : ∃ d, σk k d = e := ⟨perm.symm e, Equiv.apply_symm_apply perm e⟩
   obtain ⟨p, hp, hpl⟩ :=
     Tile.Construction.Orientation.SelectKeyedContact.rendered_face_some k idx d L hs
@@ -134,7 +140,8 @@ theorem keyed_case (k : Fin 4) (idx : Index) : Case (.keyed k idx) := by
     subst hrole
     cases key with
     | fup =>
-        rcases Tile.Construction.Passes.Cbp.FupLaunch.launch_positive_contact k parity u (σk k d) hu hpos with
+        rcases Tile.Construction.Passes.Cbp.FupLaunch.launch_positive_contact k parity u (σk k d) hu
+            hpos with
           ⟨hz, -⟩ | ⟨k', hk', hpred, rfl, hop⟩
         · exact Or.inl (hz.trans (σk_zm k).symm)
         · refine Or.inr (Or.inr (Or.inl ⟨.fup k k' hk' _ hpred hu ?_, rfl, hop⟩))
@@ -146,7 +153,8 @@ theorem keyed_case (k : Fin 4) (idx : Index) : Case (.keyed k idx) := by
         | false =>
             exact Or.inr (Or.inr (Or.inr (Or.inr ⟨k, false, .align, Or.inr ⟨rfl, Or.inl rfl⟩, hr⟩)))
         | true =>
-            rcases Tile.Construction.Orientation.SelectKeyedLaunch.positive_contact k .align u hu _ hpos with
+            rcases Tile.Construction.Orientation.SelectKeyedLaunch.positive_contact k .align u hu _
+                hpos with
               h | ⟨o, ho, hd⟩
             · exact Or.inl h
             · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨k, o, ho, hd⟩)))
@@ -155,7 +163,8 @@ theorem keyed_case (k : Fin 4) (idx : Index) : Case (.keyed k idx) := by
         | false =>
             exact Or.inr (Or.inr (Or.inr (Or.inr ⟨k, false, .pace, Or.inr ⟨rfl, Or.inr rfl⟩, hr⟩)))
         | true =>
-            rcases Tile.Construction.Orientation.SelectKeyedLaunch.positive_contact k .pace u hu _ hpos with
+            rcases Tile.Construction.Orientation.SelectKeyedLaunch.positive_contact k .pace u hu _
+                hpos with
               h | ⟨o, ho, hd⟩
             · exact Or.inl h
             · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨k, o, ho, hd⟩)))

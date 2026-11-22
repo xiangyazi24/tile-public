@@ -11,8 +11,9 @@ import Tile.Construction.Family.OwnedFrameZero
 
 `labelSpell_no_at`: for every typed station label `l`, the frame delimiter `@` does not occur
 in `labelSpell l`. Proof on the character grammar `labelChars`: the atomic fields are free of
-`@` (`Tile.Construction.Family.OwnedSpellInjFree`), the punctuation literals are checked character by character,
-and the grammar only appends these. `oddNoAt` restates it as `Tile.Construction.Family.OwnedFrameZero.OddNoAt`.
+`@` (`Tile.Construction.Family.OwnedSpellInjFree`), the punctuation literals are checked character
+by character, and the grammar only appends these. `oddNoAt` restates it as
+`Tile.Construction.Family.OwnedFrameZero.OddNoAt`.
 -/
 
 set_option autoImplicit false

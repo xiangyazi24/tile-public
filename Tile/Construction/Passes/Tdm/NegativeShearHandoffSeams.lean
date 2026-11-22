@@ -32,7 +32,8 @@ It has one original outgoing port, `.launch`, on zp. -/
 private theorem fixed_gate_port :
     Tile.Construction.Passes.Tdn.RouteJ.roleTileL
       (.base (.head Tile.Construction.Native.KeyData.gateIdx)) zp = some .launch := by
-  change (Tile.Construction.Passes.Tdn.RouteJ.headTileL Tile.Construction.Native.KeyData.gateIdx) zp = some .launch
+  change (Tile.Construction.Passes.Tdn.RouteJ.headTileL Tile.Construction.Native.KeyData.gateIdx)
+      zp = some .launch
   have hlast :
       ¬ Tile.Construction.Native.KeyData.gateIdx.val + 1 <
         (Tile.Construction.Passes.Delay.StructuralRouteGeometry.headPoints (-1) 0).length := by
@@ -47,7 +48,8 @@ private theorem fixed_gate_port :
           (Tile.Construction.Passes.Delay.StructuralRouteGeometry.headPoints (-1) 0)
           (-1,8,5) Tile.Construction.Native.KeyData.gateIdx) := by
     decide
-  simp [Tile.Construction.Passes.Tdn.RouteJ.headTileL, Tile.Construction.Passes.Lift.Lift1RouteJ.serialTileR,
+  simp [Tile.Construction.Passes.Tdn.RouteJ.headTileL,
+      Tile.Construction.Passes.Lift.Lift1RouteJ.serialTileR,
     hlast, hdir]
 
 /-- The source routeBody endpoint for an arbitrary ORIGINAL spelling M.
@@ -58,7 +60,8 @@ private theorem routeBody_last
       fun m => (m.1, plainTile j m.2))).getLast? =
     some (pos (-1) 18 (-7),
       plainTile j (GlueLift.liftTile M
-        (Tile.Construction.Passes.Tdn.RouteJ.roleTileL (.base (.head Tile.Construction.Native.KeyData.gateIdx))))) := by
+        (Tile.Construction.Passes.Tdn.RouteJ.roleTileL (.base
+            (.head Tile.Construction.Native.KeyData.gateIdx))))) := by
   obtain ⟨en, hen, hc, ht⟩ := Tile.Construction.Passes.Tdn.RouteJ.gate_ent
   have hraw :
       (Tile.Construction.Passes.Tdn.RouteJ.routeBody (GlueLift.liftTile M) n).getLast? =
@@ -187,7 +190,8 @@ private theorem next_tdn_head (w : WordVersion) (j : Fin 12)
       fun P => placed f (P.moves f.turn)).head? =
       some (f.place (pos (-1) 1 1),
         plainTile f.turn
-          (Tile.Construction.Passes.Lift.Lift1J.relabel (Tile.Construction.Passes.Tdn.StructJ.spellN j p
+          (Tile.Construction.Passes.Lift.Lift1J.relabel (Tile.Construction.Passes.Tdn.StructJ.spellN
+              j p
             (w.bits[0]'hL)) (Tile.Construction.Passes.Lift.Lift1J.readerTileL false .lu))) := by
   have hh := Tile.Construction.Arm.Parents.tdnStation_head w j p
     (⟨0,hL⟩ : Fin w.bits.length) f
@@ -241,7 +245,8 @@ private theorem next_tdm_head (w : WordVersion) (j : Fin 3)
 /-- DELAY at generation zero does not change the output word. It changes
 the renderer: the next *complete* first tile is delayTile, not plainTile. -/
 private theorem next_delay_head (w : WordVersion) (f : NativeFrame)
-    (mu : Tile.Construction.Passes.Delay.Control.Mode) (p : Tile.Construction.Passes.Delay.Control.Parity)
+    (mu : Tile.Construction.Passes.Delay.Control.Mode)
+        (p : Tile.Construction.Passes.Delay.Control.Parity)
     (hL : 0 < w.bits.length) :
     let run : Tile.Construction.Passes.Out.OutgoingSource.DelayRun := ⟨w,f,mu,p,0⟩
     ((Tile.Construction.Arm.Passes.passPieces ⟨run.word,.delay run⟩).flatMap
@@ -329,17 +334,21 @@ private theorem link_plain (f : NativeFrame) (g : String)
 /-- The DELAY reader has the source F0 north spelling (NOT .gate/@F1).
 Only its incoming zm face is used. -/
 private theorem delay_north_face (f : NativeFrame)
-    (mu : Tile.Construction.Passes.Delay.Control.Mode) (p : Tile.Construction.Passes.Delay.Control.Parity)
+    (mu : Tile.Construction.Passes.Delay.Control.Mode)
+        (p : Tile.Construction.Passes.Delay.Control.Parity)
     (b : Bool) :
     (delayTile f.turn
-       (Tile.Construction.Passes.Delay.Reader.readerTile mu p Tile.Construction.Passes.Delay.Control.initial b .lu)) zm =
+       (Tile.Construction.Passes.Delay.Reader.readerTile mu p
+           Tile.Construction.Passes.Delay.Control.initial b .lu)) zm =
      some (Tile.Construction.Frames.Frozen.label f.turn
        (Tile.Construction.Passes.Delay.NorthSpelling.spell mu
          (.lo p Tile.Construction.Passes.Delay.Control.initial 3))) := by
   change (Tile.Construction.Passes.Delay.DepositFBoundary.dlyRenderedTile f.turn
-    (Tile.Construction.Passes.Delay.Reader.readerTile mu p Tile.Construction.Passes.Delay.Control.initial b .lu)) zm = _
+    (Tile.Construction.Passes.Delay.Reader.readerTile mu p
+        Tile.Construction.Passes.Delay.Control.initial b .lu)) zm = _
   rw [Tile.Construction.Passes.Delay.DepositFBoundary.dlyRenderedTile_face]
-  have hz : ((Tile.Construction.Family.FrameAction.standard String).rotDir f.turn).symm zm = zm := by
+  have hz : ((Tile.Construction.Family.FrameAction.standard String).rotDir f.turn).symm zm =
+      zm := by
     generalize f.turn = j
     fin_cases j <;> rfl
   rw [hz]
@@ -349,16 +358,20 @@ private theorem delay_north_face (f : NativeFrame)
   congr 1
   unfold Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered
   change Tile.Construction.Family.F0DelayTagged.render
-      (Tile.Construction.Passes.Delay.NorthSpelling.spell mu (.lo p Tile.Construction.Passes.Delay.Control.initial 3),
+      (Tile.Construction.Passes.Delay.NorthSpelling.spell mu
+          (.lo p Tile.Construction.Passes.Delay.Control.initial 3),
         (0 : Fin 4)+f.turn) =
     Tile.Construction.Frames.Frozen.label f.turn
-      (Tile.Construction.Passes.Delay.NorthSpelling.spell mu (.lo p Tile.Construction.Passes.Delay.Control.initial 3))
-  rw [zero_add,Tile.Construction.Passes.Delay.DepositProbeTailBoundary.render_eq_frame,Tile.Construction.Passes.Delay.DepositProbeTailBoundary.frozen_eq_frame]
+      (Tile.Construction.Passes.Delay.NorthSpelling.spell mu
+          (.lo p Tile.Construction.Passes.Delay.Control.initial 3))
+  rw [zero_add,Tile.Construction.Passes.Delay.DepositProbeTailBoundary.render_eq_frame,
+      Tile.Construction.Passes.Delay.DepositProbeTailBoundary.frozen_eq_frame]
 
 private theorem link_delay (f : NativeFrame) (mu : Tile.Construction.Passes.Delay.Control.Mode)
     (p : Tile.Construction.Passes.Delay.Control.Parity) (gate : PhysicalTile 3 String) (b : Bool)
     (hg : gate zp = some
-      (Tile.Construction.Passes.Delay.NorthSpelling.spell mu (.lo p Tile.Construction.Passes.Delay.Control.initial 3))) :
+      (Tile.Construction.Passes.Delay.NorthSpelling.spell mu
+          (.lo p Tile.Construction.Passes.Delay.Control.initial 3))) :
     SLink
       (f.place (pos (-1) 18 (-7)),plainTile f.turn gate)
       ((f.shift (pos 0 17 (-7))).place (pos (-1) 1 1),
@@ -435,7 +448,8 @@ theorem scheduled_tdn_interpass
       some (Tile.Construction.Passes.Tdn.Core.lo j.succ (!p) 3) := by
     rw [tdn_gate_zp, hlab]
   have hreader :
-      (Tile.Construction.Passes.Lift.Lift1J.relabel (Tile.Construction.Passes.Tdn.StructJ.spellN j.succ (!p)
+      (Tile.Construction.Passes.Lift.Lift1J.relabel (Tile.Construction.Passes.Tdn.StructJ.spellN
+          j.succ (!p)
         (w'.bits[0]'hL')) (Tile.Construction.Passes.Lift.Lift1J.readerTileL false .lu)) zm =
         some (Tile.Construction.Passes.Tdn.Core.lo j.succ (!p) 3) :=
     Tile.Construction.Passes.Tdm.TdnParents.tdn_station_head_input j.succ (!p) _
@@ -510,7 +524,8 @@ theorem scheduled_tdm_interpass
       some (Tile.Construction.Passes.Tdm.North.lo j.succ mu (!p) 3) := by
     rw [tdm_gate_zp, hlaunch]
   have hreader :
-      (Tile.Construction.Passes.Lift.Lift1J.relabel (Tile.Construction.Passes.Tdm.StationParents.tdmSpell
+      (Tile.Construction.Passes.Lift.Lift1J.relabel
+          (Tile.Construction.Passes.Tdm.StationParents.tdmSpell
         j.succ mu (!p) (w'.bits[0]'hL'))
         (Tile.Construction.Passes.Lift.Lift1J.readerTileL false .lu)) zm =
       some (Tile.Construction.Passes.Tdm.North.lo j.succ mu (!p) 3) :=
@@ -603,7 +618,8 @@ theorem scheduled_tdm2_delay_seam
     (Tile.Construction.Passes.Tdm.RouteFamily.delayMode mu)
     (Tile.Construction.Passes.Tdm.RouteFamily.delayParity (!p))
     (GlueLift.liftTile (Tile.Construction.Passes.Out.OutgoingSource.tdmRouteSpell j mu p)
-      (Tile.Construction.Passes.Tdn.RouteJ.roleTileL (.base (.head Tile.Construction.Native.KeyData.gateIdx))))
+      (Tile.Construction.Passes.Tdn.RouteJ.roleTileL (.base
+          (.head Tile.Construction.Native.KeyData.gateIdx))))
     (w'.bits[0]'hL') hsource
   refine ⟨htarget,?_⟩
   intro a b ha hb

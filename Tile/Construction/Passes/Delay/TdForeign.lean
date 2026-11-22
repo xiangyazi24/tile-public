@@ -17,17 +17,18 @@ public import Tile.Construction.Seed.ForeignLabelCensusHard
 
 For every frame `j` and every source constructor argument, every tile placed by the actual
 outgoing source pieces `delayStation`, `delayIdle`, `delayNew`, `delayTail`, `tdmStation`,
-`tdmRoute`, `tdnStation`, `tdnRoute` (`Tile.Construction.Passes.Out.OutgoingSource.SourcePiece.moves`) has only
-foreign labels (`Tile.Construction.Labels.LabelHead.FgTile`): neither a SELECT store face nor the SEED centre
-bond.
+`tdmRoute`, `tdnStation`, `tdnRoute`
+(`Tile.Construction.Passes.Out.OutgoingSource.SourcePiece.moves`) has only foreign labels
+(`Tile.Construction.Labels.LabelHead.FgTile`): neither a SELECT store face nor the SEED centre bond.
 
 * DELAY: every old label is `taggedSpell` of a DELAY label constructor (both existing stem
   walks, `delay_taggedSpell_stem`); the repaired deposit prefix's fresh labels begin with the
-  literal `!` (`Tile.Construction.Passes.Delay.DepositRepairLabels.freshBase`); the renderer only appends frame tags.
+  literal `!` (`Tile.Construction.Passes.Delay.DepositRepairLabels.freshBase`); the renderer only
+  appends frame tags.
 * TDM/TDN stations: the native station walk, the outer shear, the bridge chains, the guide
   and the fork are covered by the existing TDM/TDN tile walks of both censuses.
-* TDM/TDN routes: uniform label maps `tdmRouteSpell` / `Tile.Construction.Passes.Tdn.RouteJ.spellT`, whose every value
-  is a route label, a shear spelling or the literal `<missing-crossing>`.
+* TDM/TDN routes: uniform label maps `tdmRouteSpell` / `Tile.Construction.Passes.Tdn.RouteJ.spellT`,
+  whose every value is a route label, a shear spelling or the literal `<missing-crossing>`.
 -/
 
 set_option autoImplicit false
@@ -52,19 +53,23 @@ theorem fgMoves_map {α : Type} (xs : List α) (f : α → Position 3 × TileTyp
 
 /-! ## DELAY -/
 
-theorem tagged_fg (a : Tile.Construction.Passes.Delay.Core.Label) : Fg (Tile.Construction.Family.F0DelayTagged.taggedSpell a).1 :=
+theorem tagged_fg (a : Tile.Construction.Passes.Delay.Core.Label) :
+    Fg (Tile.Construction.Family.F0DelayTagged.taggedSpell a).1 :=
   Fg.of_stems (Tile.Construction.Labels.BFNamespaceCensus.FLCTrv.delay_taggedSpell_stem a)
     (Tile.Construction.Seed.RootedNative.FLCTrv.delay_taggedSpell_stem a)
 
 /-- The DELAY renderer appends at most a frame tag. -/
 theorem renderTile_fg (j : Fin 4) (t : PhysicalTile 3 (String × Fin 4))
-    (h : ∀ e g, t e = some g → Fg g.1) : FgTile (Tile.Construction.Passes.Delay.DepositRepairStock.renderTile j t) := by
+    (h : ∀ e g, t e = some g → Fg g.1) :
+        FgTile (Tile.Construction.Passes.Delay.DepositRepairStock.renderTile j t) := by
   intro e l hl
   unfold Tile.Construction.Passes.Delay.DepositRepairStock.renderTile at hl
-  rw [GlueLift.liftTile_apply, Tile.Construction.Family.FrameAction.rotateTile_apply, Option.map_map] at hl
+  rw [GlueLift.liftTile_apply, Tile.Construction.Family.FrameAction.rotateTile_apply,
+      Option.map_map] at hl
   obtain ⟨g, hg, rfl⟩ := Option.map_eq_some_iff.mp hl
   have hg1 := h _ g hg
-  simp only [Function.comp_apply, Tile.Construction.Family.FrameAction.standard_rotLabel, Tile.Construction.Family.FrameAction.tagAdd,
+  simp only [Function.comp_apply, Tile.Construction.Family.FrameAction.standard_rotLabel,
+      Tile.Construction.Family.FrameAction.tagAdd,
     Equiv.coe_fn_mk, Tile.Construction.Family.F0DelayTagged.render]
   split
   · exact hg1
@@ -79,9 +84,11 @@ theorem delayTile_fg (j : Fin 4) (t : PhysicalTile 3 Tile.Construction.Passes.De
   exact tagged_fg a
 
 theorem bangs_eq : Tile.Construction.Passes.Delay.DepositRepairLabels.bangs =
-    "!" ++ String.ofList (List.replicate Tile.Construction.Passes.Delay.DepositRepairLabels.M '!') := by
+    "!" ++ String.ofList (List.replicate Tile.Construction.Passes.Delay.DepositRepairLabels.M
+        '!') := by
   apply String.toList_injective
-  simp [Tile.Construction.Passes.Delay.DepositRepairLabels.bangs, String.toList_append, List.replicate_succ]
+  simp [Tile.Construction.Passes.Delay.DepositRepairLabels.bangs, String.toList_append,
+      List.replicate_succ]
 
 /-- The repaired deposit prefix's fresh labels begin with `!`. -/
 theorem fresh_fg (x : Tile.Construction.Passes.Delay.DepositRepairLabels.Fields) :
@@ -93,16 +100,19 @@ theorem fresh_fg (x : Tile.Construction.Passes.Delay.DepositRepairLabels.Fields)
 
 theorem newTagged_fg (a : Tile.Construction.Passes.Delay.DepositRepairStock.Params)
     (i : Fin (Tile.Construction.Passes.Delay.DepositRepairStock.newPoints a).length) :
-    ∀ e g, Tile.Construction.Passes.Delay.DepositRepairStock.newTaggedTile a i e = some g → Fg g.1 := by
+    ∀ e g, Tile.Construction.Passes.Delay.DepositRepairStock.newTaggedTile a i e = some g →
+        Fg g.1 := by
   intro e g hg
-  unfold Tile.Construction.Passes.Delay.DepositRepairStock.newTaggedTile Tile.Construction.Passes.Delay.DepositRepairStock.serialPort at hg
+  unfold Tile.Construction.Passes.Delay.DepositRepairStock.newTaggedTile
+      Tile.Construction.Passes.Delay.DepositRepairStock.serialPort at hg
   split_ifs at hg
   · cases hg
     unfold Tile.Construction.Passes.Delay.DepositRepairStock.newInput
     split
     · exact tagged_fg _
     · exact fresh_fg _
-  · have hout : ∀ d g', Tile.Construction.Passes.Delay.DepositRepairStock.newOutput a i = some (d, g') → Fg g'.1 := by
+  · have hout : ∀ d g', Tile.Construction.Passes.Delay.DepositRepairStock.newOutput a i =
+      some (d, g') → Fg g'.1 := by
       intro d g' h
       unfold Tile.Construction.Passes.Delay.DepositRepairStock.newOutput at h
       split at h
@@ -146,12 +156,14 @@ theorem bf_tdmStation (pass : Tile.Construction.Passes.Tdm.Core.Pass) (mode p b 
   intro m hm
   unfold Tile.Construction.Passes.Out.OutgoingSource.tdmStation at hm
   simp only [List.mem_append, List.mem_singleton] at hm
-  have hbridge : ∀ dir k, TileStem (Tile.Construction.Passes.Tdm.StationShear.bridgeTile pass mode p b dir k) := by
+  have hbridge : ∀ dir k, TileStem (Tile.Construction.Passes.Tdm.StationShear.bridgeTile pass mode p
+      b dir k) := by
     intro dir k
     unfold Tile.Construction.Passes.Tdm.StationShear.bridgeTile
     split <;> exact ite_stem (shearBridgeTile_stem _ _ _ _) (shearBridgeTile_stem _ _ _ _)
   have hmoved : ∀ x ∈ Tile.Construction.Passes.Tdm.North.nativeStation pass mode p b,
-      TileStem (Tile.Construction.Passes.Tdm.StationShear.outerBaseMove pass mode p b x).2 := fun x hx =>
+      TileStem (Tile.Construction.Passes.Tdm.StationShear.outerBaseMove pass mode p b x).2 :=
+          fun x hx =>
     outerBaseMoves_stem pass mode p b _ (List.mem_map_of_mem hx)
   rcases hm with (hm | hm) | rfl
   · obtain ⟨x, hx, hm⟩ := List.mem_flatMap.mp hm
@@ -196,12 +208,14 @@ theorem sd_tdmStation (pass : Tile.Construction.Passes.Tdm.Core.Pass) (mode p b 
   intro m hm
   unfold Tile.Construction.Passes.Out.OutgoingSource.tdmStation at hm
   simp only [List.mem_append, List.mem_singleton] at hm
-  have hbridge : ∀ dir k, TileStem (Tile.Construction.Passes.Tdm.StationShear.bridgeTile pass mode p b dir k) := by
+  have hbridge : ∀ dir k, TileStem (Tile.Construction.Passes.Tdm.StationShear.bridgeTile pass mode p
+      b dir k) := by
     intro dir k
     unfold Tile.Construction.Passes.Tdm.StationShear.bridgeTile
     split <;> exact ite_stem (shearBridgeTile_stem _ _ _ _) (shearBridgeTile_stem _ _ _ _)
   have hmoved : ∀ x ∈ Tile.Construction.Passes.Tdm.North.nativeStation pass mode p b,
-      TileStem (Tile.Construction.Passes.Tdm.StationShear.outerBaseMove pass mode p b x).2 := fun x hx =>
+      TileStem (Tile.Construction.Passes.Tdm.StationShear.outerBaseMove pass mode p b x).2 :=
+          fun x hx =>
     outerBaseMoves_stem pass mode p b _ (List.mem_map_of_mem hx)
   rcases hm with (hm | hm) | rfl
   · obtain ⟨x, hx, hm⟩ := List.mem_flatMap.mp hm
@@ -240,15 +254,18 @@ end TdmSD
 
 /-- Every tile of a TDN route body is the label map applied to a role tile. -/
 theorem routeBody_tile {L' : Type} [DecidableEq L']
-    (M : PhysicalTile 3 Tile.Construction.Passes.Lift.Lift1RouteJ.LR → PhysicalTile 3 L') (n : Nat) :
+    (M : PhysicalTile 3 Tile.Construction.Passes.Lift.Lift1RouteJ.LR → PhysicalTile 3 L')
+        (n : Nat) :
     ∀ m ∈ Tile.Construction.Passes.Tdn.RouteJ.routeBody M n, ∃ u, m.2 = M u := by
   intro m hm
-  simp only [Tile.Construction.Passes.Tdn.RouteJ.routeBody, Tile.Construction.Passes.Tdn.RouteJ.segG, List.mem_append, List.mem_map,
+  simp only [Tile.Construction.Passes.Tdn.RouteJ.routeBody,
+      Tile.Construction.Passes.Tdn.RouteJ.segG, List.mem_append, List.mem_map,
     List.mem_flatMap] at hm
   rcases hm with ⟨e, -, rfl⟩ | ⟨_, -, e, -, rfl⟩ | ⟨e, -, rfl⟩ <;>
     exact ⟨_, rfl⟩
 
-theorem plain_fg (j : Fin 4) (t : PhysicalTile 3 String) (h : FgTile t) : FgTile (plainTile j t) := by
+theorem plain_fg (j : Fin 4) (t : PhysicalTile 3 String) (h : FgTile t) :
+    FgTile (plainTile j t) := by
   rw [plainTile_eq]; exact h.frame j
 
 theorem tdmStation_fg (j : Fin 4) (word : WordVersion) (pass : Fin 3) (mode parity : Bool)
@@ -284,7 +301,8 @@ theorem bf_tdnStation (pass : Tile.Construction.Passes.Tdn.Core.Pass) (p b : Boo
   have hbridge : ∀ dir k, TS (Tile.Construction.Passes.Tdn.Station.bridgeTile pass p b dir k) := by
     intro dir k
     unfold Tile.Construction.Passes.Tdn.Station.bridgeTile
-    split <;> split <;> simp only [Tile.Construction.Passes.Tdn.Station.shearBridgeTile] <;> bf_ts_tac
+    split <;> split <;> simp only
+                            [Tile.Construction.Passes.Tdn.Station.shearBridgeTile] <;> bf_ts_tac
   have hmoved : ∀ x ∈ Tile.Construction.Passes.Tdn.Station.nativeStation pass p b,
       TS (Tile.Construction.Passes.Tdn.Station.outerBaseMove pass p b x).2 := fun x hx =>
     outerBaseMove_TS pass p b x (nativeStation_TS pass p b x hx)
@@ -312,7 +330,8 @@ theorem bf_tdnStation (pass : Tile.Construction.Passes.Tdn.Core.Pass) (p b : Boo
   · exact fork_TS (pass, p)
 
 theorem bf_spellT (pass : Tile.Construction.Passes.Tdn.Core.Pass) (p : Bool) :
-    ∀ l, Tile.Construction.Labels.BFNamespaceCensus.Stem (Tile.Construction.Passes.Tdn.RouteJ.spellT pass p l) := by
+    ∀ l, Tile.Construction.Labels.BFNamespaceCensus.Stem
+        (Tile.Construction.Passes.Tdn.RouteJ.spellT pass p l) := by
   intro l
   cases l <;> simp only [Tile.Construction.Passes.Tdn.RouteJ.spellT] <;> bf_ts_tac <;>
     exact Tile.Construction.Labels.BFNamespaceCensus.Stem.lit (by decide)
@@ -358,7 +377,8 @@ theorem sd_tdnStation (pass : Tile.Construction.Passes.Tdn.Core.Pass) (p b : Boo
   · exact fork_TS (pass, p)
 
 theorem sd_spellT (pass : Tile.Construction.Passes.Tdn.Core.Pass) (p : Bool) :
-    ∀ l, Tile.Construction.Seed.RootedNative.Stem (Tile.Construction.Passes.Tdn.RouteJ.spellT pass p l) := by
+    ∀ l, Tile.Construction.Seed.RootedNative.Stem (Tile.Construction.Passes.Tdn.RouteJ.spellT pass p
+        l) := by
   intro l
   cases l <;> simp only [Tile.Construction.Passes.Tdn.RouteJ.spellT] <;> ts_tac <;>
     exact Tile.Construction.Seed.RootedNative.Stem.lit (by decide)

@@ -137,9 +137,9 @@ import all Init.Data.Nat.Basic
 /-!
 # take_last from two enabling premises (the source analysis C3–C6; BOARD P9/P15, I2)
 
-`Tile.Construction.Native.CommitLegal.TakeLastPositional` asks, at every producible state, that a SELECT take at
-the in-range station `k` of side `d` of block `b` come with an occupied centre and, if
-that centre gates `d`, occupied earlier stations.  This file reduces it to two
+`Tile.Construction.Native.CommitLegal.TakeLastPositional` asks, at every producible state, that a
+SELECT take at the in-range station `k` of side `d` of block `b` come with an occupied centre and,
+if that centre gates `d`, occupied earlier stations.  This file reduces it to two
 **one-step** premises about enabled placements (the smallest form: they speak only of the
 state in which a take is attachable, never of a producible history):
 
@@ -166,8 +166,8 @@ every such tile in every producible state, finite or limit) and the derivation
 * `station_deep`: every in-range station cell is at receiver depth `≥ 130` from all four
   faces (`y = -a + 17 = -(c/2) + 130`, `|x| ≤ 32L + 17 - 32·131 < c/2 - 130`);
 * `station_not_cross`: hence no sender crossing cell (receiver depth `≤ 122`,
-  `Tile.Construction.Model.ServiceModel.transit_depth_le`) of any block is a station cell of any block
-  (`Tile.Construction.Model.ServiceModel.cross_not_recv_of_deep`).
+  `Tile.Construction.Model.ServiceModel.transit_depth_le`) of any block is a station cell of any
+  block (`Tile.Construction.Model.ServiceModel.cross_not_recv_of_deep`).
 
 What remains of C6 is same-block: no other job of block `b` (another side's SELECT,
 Q6SER, RET, C'/D', RACE, FUP/FAN/OUT) enables a take type at a station cell.  Cells of
@@ -196,21 +196,28 @@ open Tile.Construction.Chain.RetentionHome (Lz hz)
 
 /-- Every in-range native station has `x ≤ -17`, `x ≥ -(32L+17) + 32·131`, `y = -a + 17`. -/
 theorem commitNative_coords (n k : ℕ) (hk : k < siteCount n) :
-    commitNative n k 1 = -(Tile.Construction.Model.Scale.radiusR5 n : ℤ) + 17 ∧ commitNative n k 2 = 0 ∧
+    commitNative n k 1 = -(Tile.Construction.Model.Scale.radiusR5 n : ℤ) + 17 ∧ commitNative n k 2 =
+        0 ∧
       -(32 * Lz n + 17) + 32 * 131 ≤ commitNative n k 0 ∧ commitNative n k 0 ≤ -17 := by
-  have hle := siteBit_add_le_wordLength n (Tile.Construction.Model.Scale.widths n).1 (Tile.Construction.Model.Scale.widths n).2 k hk
+  have hle := siteBit_add_le_wordLength n (Tile.Construction.Model.Scale.widths n).1
+      (Tile.Construction.Model.Scale.widths n).2 k hk
   have hL : Tile.Construction.Model.Scale.wordLengthR5 n =
-      Tile.Construction.Model.Scale.wordLength n (Tile.Construction.Model.Scale.widths n).1 (Tile.Construction.Model.Scale.widths n).2 := rfl
+      Tile.Construction.Model.Scale.wordLength n (Tile.Construction.Model.Scale.widths n).1
+          (Tile.Construction.Model.Scale.widths n).2 := rfl
   rw [← hL] at hle
-  have h131 : 131 ≤ siteBit n (Tile.Construction.Model.Scale.widths n).1 k := by unfold siteBit; omega
-  simp only [commitNative, Tile.Construction.Model.Repr.selectCommitRel, Tile.Construction.Race.Generated.pos,
+  have h131 : 131 ≤ siteBit n (Tile.Construction.Model.Scale.widths n).1 k := by
+      unfold siteBit; omega
+  simp only [commitNative, Tile.Construction.Model.Repr.selectCommitRel,
+      Tile.Construction.Race.Generated.pos,
     Lz]
   refine ⟨by simp; ring, by simp, by simp; omega, by simp; omega⟩
 
 /-- Deep from all four faces. -/
 def Deep (n : ℕ) (w : Position 3) : Prop :=
-  130 ≤ Tile.Construction.Model.Repr.halfScale n + w 0 ∧ 130 ≤ Tile.Construction.Model.Repr.halfScale n + w 1 ∧
-    130 ≤ Tile.Construction.Model.Repr.halfScale n - w 0 ∧ 130 ≤ Tile.Construction.Model.Repr.halfScale n - w 1
+  130 ≤ Tile.Construction.Model.Repr.halfScale n + w 0 ∧ 130 ≤
+      Tile.Construction.Model.Repr.halfScale n + w 1 ∧
+    130 ≤ Tile.Construction.Model.Repr.halfScale n - w 0 ∧ 130 ≤
+        Tile.Construction.Model.Repr.halfScale n - w 1
 
 theorem deep_rotQ {n : ℕ} {w : Position 3} (h : Deep n w) : Deep n (rotQ w) := by
   obtain ⟨h1, h2, h3, h4⟩ := h
@@ -241,7 +248,8 @@ theorem station_deep (n : ℕ) (d : Fin 4) (k : ℕ) (hk : k < siteCount n) :
 
 /-- **The centred coordinates of a station cell** are the rotated native cell. -/
 theorem station_centred (n : ℕ) (q : Position 3) (d : Fin 4) (k : ℕ) (hk : k < siteCount n) :
-    Tile.Construction.Model.ServiceModel.centred n q (Blocks.cellOf (Tile.Construction.Model.Repr.blockScale n) q (station n d k)) =
+    Tile.Construction.Model.ServiceModel.centred n q (Blocks.cellOf
+        (Tile.Construction.Model.Repr.blockScale n) q (station n d k)) =
       ((rotQn d (commitNative n k)) 0, (rotQn d (commitNative n k)) 1,
         (rotQn d (commitNative n k)) 2) := by
   have hb := station_bounded n d k hk

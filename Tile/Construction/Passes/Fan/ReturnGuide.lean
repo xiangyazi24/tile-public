@@ -217,7 +217,8 @@ private theorem noEntranceXm_nativeStationPiece (p : Parity) (s : State) (b : Bo
   · exact noEntranceXm_excursionPiece p s b x hexcursion
   · exact noEntranceXm_nativeReturnPiece p s b x hreturn
 
-private theorem noEntranceXm_roleTile (p : Parity) (r : Tile.Construction.Passes.Fan.StructuralRouteRoles.Role) :
+private theorem noEntranceXm_roleTile (p : Parity)
+    (r : Tile.Construction.Passes.Fan.StructuralRouteRoles.Role) :
     NoGuideEntranceXm (roleTile p r) := by
   intro q st
   cases r with
@@ -297,7 +298,9 @@ private theorem first_guide_incoming_direction :
 
 private theorem first_guide_xm (p : Parity) (s : State) :
     guideTile p s 0 xm = some (.guide p s .entrance) := by
-  simp [guideTile,← first_guide_incoming_direction,Tile.Construction.Passes.Fan.StructuralGuide.incoming]
+  simp
+      [guideTile,← first_guide_incoming_direction,
+      Tile.Construction.Passes.Fan.StructuralGuide.incoming]
 
 private theorem station_entrance_fibre (p : Parity) (u : State) (b : Bool) :
     stationFamily.fibre xm (some (.guide p (nextState u b) .entrance)) =

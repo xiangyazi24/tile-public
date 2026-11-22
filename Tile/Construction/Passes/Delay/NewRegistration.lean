@@ -15,24 +15,34 @@ namespace Tile.Construction.Passes.Delay.NewRegistration
 open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
 open Tile.Checker.TreeStock (pos xm xp ym yp zm zp)
 open Tile.Construction.Passes.Delay.Control
-open Tile.Construction.Passes.Delay.DepositRepairStock Tile.Construction.Passes.Delay.DepositRepairInternal
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep Tile.Construction.Select.SeamLifts
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep Tile.Construction.Passes.Out.OutgoingSource
+open Tile.Construction.Passes.Delay.DepositRepairStock
+open Tile.Construction.Passes.Delay.DepositRepairInternal
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Select.SeamLifts
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep Tile.Construction.Passes.Out.OutgoingSource
 noncomputable section
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 
 private abbrev Dep (run : DelayRun) := ∃ ph bit first final, run.key = .deposit ph bit first final
 private abbrev origin (run : DelayRun) := columnOrigin run.word.bits.length (run.word.bits.length-1)
 private abbrev pointPos (a : Params) (i : Fin (newPoints a).length) :=
-  Tile.Construction.Passes.Delay.StageGeometry.pointPosition (Tile.Construction.Passes.Delay.StructuralRoutePrefix.point (newPoints a) i)
+  Tile.Construction.Passes.Delay.StageGeometry.pointPosition
+      (Tile.Construction.Passes.Delay.StructuralRoutePrefix.point (newPoints a) i)
 private abbrev priorPos (a : Params) (i : Fin (newPoints a).length) :=
   Tile.Construction.Passes.Delay.StageGeometry.pointPosition
-    (Tile.Construction.Passes.Delay.StructuralRoutePrefix.prior (newPoints a) Tile.Construction.Passes.Delay.DepositRepairGeometry.producer i)
+    (Tile.Construction.Passes.Delay.StructuralRoutePrefix.prior (newPoints a)
+        Tile.Construction.Passes.Delay.DepositRepairGeometry.producer i)
 
 private theorem source_length (run : DelayRun) (dep : Dep run) (j : Fin 4) :
-    ((SourcePiece.delayNew run dep).moves j).length = (newPoints (depositParams run dep)).length := by
+    ((SourcePiece.delayNew run dep).moves j).length = (newPoints
+        (depositParams run dep)).length := by
   simp only [SourcePiece.moves,List.length_map,List.length_finRange]
 
 private def sourceIndex (run : DelayRun) (dep : Dep run) (r : Occurrence)
@@ -44,7 +54,8 @@ private def sourceIndex (run : DelayRun) (dep : Dep run) (r : Occurrence)
 
 private theorem source_move (run : DelayRun) (dep : Dep run) (r : Occurrence)
     (source : r.source = .delayNew run dep) :
-    r.localMove = (Position.translate (origin run) (pointPos (depositParams run dep) (sourceIndex run dep r source)),
+    r.localMove = (Position.translate (origin run) (pointPos (depositParams run dep)
+        (sourceIndex run dep r source)),
       newTile (depositParams run dep) r.frame.turn (sourceIndex run dep r source)) := by
   unfold Occurrence.localMove
   simp only [source,SourcePiece.moves,List.getElem_map,List.getElem_finRange]
@@ -54,11 +65,16 @@ private theorem source_last (run : DelayRun) (dep : Dep run) (r : Occurrence)
     (source : r.source=.delayNew run dep)
     (last : r.index.val+1=(r.source.moves r.frame.turn).length) :
     r.localMove=(Position.translate (origin run)
-      (pointPos (depositParams run dep) (Tile.Construction.Passes.Delay.DepositRepairContacts.lastIndex (depositParams run dep))),
-      newTile (depositParams run dep) r.frame.turn (Tile.Construction.Passes.Delay.DepositRepairContacts.lastIndex (depositParams run dep))) := by
+      (pointPos (depositParams run dep)
+          (Tile.Construction.Passes.Delay.DepositRepairContacts.lastIndex (depositParams run dep))),
+      newTile (depositParams run dep) r.frame.turn
+          (Tile.Construction.Passes.Delay.DepositRepairContacts.lastIndex
+          (depositParams run dep))) := by
   have length:=congrArg (fun P : SourcePiece => (P.moves r.frame.turn).length) source
   rw [source_length] at length
-  have eq : sourceIndex run dep r source=Tile.Construction.Passes.Delay.DepositRepairContacts.lastIndex (depositParams run dep) := by
+  have eq :
+      sourceIndex run dep r source=Tile.Construction.Passes.Delay.DepositRepairContacts.lastIndex
+      (depositParams run dep) := by
     apply Fin.ext
     dsimp only [sourceIndex,Tile.Construction.Passes.Delay.DepositRepairContacts.lastIndex]
     omega
@@ -72,10 +88,12 @@ private theorem source_previous (run : DelayRun) (dep : Dep run) (s : SourcePiec
         ⟨k, by rw [source,source_length] at bound; exact bound⟩) := by
   subst s
   by_cases zero : k=0
-  · simp only [dif_pos zero,SourcePiece.producer,priorPos,Tile.Construction.Passes.Delay.StructuralRoutePrefix.prior,
+  · simp only [dif_pos zero,SourcePiece.producer,priorPos,
+      Tile.Construction.Passes.Delay.StructuralRoutePrefix.prior,
       Fin.val_mk,zero,ite_true,Tile.Construction.Passes.Delay.DepositRepairGeometry.producer]
     rfl
-  · simp only [dif_neg zero,priorPos,Tile.Construction.Passes.Delay.StructuralRoutePrefix.prior,Fin.val_mk,if_neg zero,
+  · simp only [dif_neg zero,priorPos,Tile.Construction.Passes.Delay.StructuralRoutePrefix.prior,
+      Fin.val_mk,if_neg zero,
       SourcePiece.moves,List.getElem_map,List.getElem_finRange]
     rfl
 
@@ -93,10 +111,13 @@ private theorem input_neighbor (a : Params) (i : Fin (newPoints a).length) :
   have hd := (Tile.Construction.Passes.Delay.PrefixAdjacency.adjacent_geometry _ _ h).2
   have rev := nbr_nbr_opposite
     (Tile.Construction.Passes.Delay.StageGeometry.pointPosition
-      ((Tile.Construction.Passes.Delay.DepositRepairGeometry.producer :: newPoints a)[i.val]'(by simp only [List.length_cons]; omega)))
+      ((Tile.Construction.Passes.Delay.DepositRepairGeometry.producer ::
+          newPoints a)[i.val]'(by simp only [List.length_cons]; omega)))
     (Tile.Construction.Passes.Fan.StructuralGuide.toward
-      ((Tile.Construction.Passes.Delay.DepositRepairGeometry.producer :: newPoints a)[i.val]'(by simp only [List.length_cons]; omega))
-      ((Tile.Construction.Passes.Delay.DepositRepairGeometry.producer :: newPoints a)[i.val+1]'(by simp only [List.length_cons]; omega)))
+      ((Tile.Construction.Passes.Delay.DepositRepairGeometry.producer ::
+          newPoints a)[i.val]'(by simp only [List.length_cons]; omega))
+      ((Tile.Construction.Passes.Delay.DepositRepairGeometry.producer ::
+          newPoints a)[i.val+1]'(by simp only [List.length_cons]; omega)))
   rw [hp] at rev
   rw [← hd] at rev
   simpa only [newInputFace,priorPos,pointPos,prior_eq_extended,
@@ -119,14 +140,18 @@ private theorem internal_receiver (a : Params) (j : Fin 4) (i : Fin (newPoints a
     (child : PhysicalTile 3 String) (member : child ∈ starInventory.stock)
     (e : Direction 3) (g : String)
     (face : newTile a j i e = some g) (recv : child e.opposite = some g)
-    (notInput : e ≠ (Tile.Construction.Family.FrameAction.standard String).rotDir j (newInputFace a i)) :
+    (notInput : e ≠ (Tile.Construction.Family.FrameAction.standard String).rotDir j
+        (newInputFace a i)) :
     (∃ hi : i.val+1 < (newPoints a).length,
       e = (Tile.Construction.Family.FrameAction.standard String).rotDir j (internalOut a i hi) ∧
       child = newTile a j ⟨i.val+1,hi⟩) ∨
     (∃ d l, ¬ i.val+1 < (newPoints a).length ∧
-      Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixFinal a.1 a.2.1 (key a)=some (d,l) ∧
+      Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixFinal a.1 a.2.1 (key a)=some
+          (d,l) ∧
       e=(Tile.Construction.Family.FrameAction.standard String).rotDir j d ∧
-      child ∈ starInventory.fibre e.opposite (some (Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered l j))) := by
+      child ∈
+          starInventory.fibre e.opposite
+          (some (Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered l j))) := by
   rcases newTile_face_source a j i e g face with h | h | ⟨hi,he,hg⟩ | ⟨d,l,hi,hf,he,hg⟩
   · exact False.elim (notInput h.2.1)
   · exact False.elim (notInput h.2.1)
@@ -146,7 +171,8 @@ private theorem serial_target (run : DelayRun) (dep : Dep run) (r : Occurrence)
       after.choice=none ∧ after.frame=r.frame ∧ after.predecessorLocal=r.localMove.1 ∧
       after.localMove=(Position.translate (origin run)
         (pointPos (depositParams run dep) ⟨(sourceIndex run dep r source).val+1,more⟩),
-        newTile (depositParams run dep) r.frame.turn ⟨(sourceIndex run dep r source).val+1,more⟩) := by
+        newTile (depositParams run dep) r.frame.turn ⟨(sourceIndex run dep r source).val+1,
+            more⟩) := by
   have bound : r.index.val+1 < (r.source.moves r.frame.turn).length := by
     have length:=congrArg (fun P : SourcePiece => (P.moves r.frame.turn).length) source
     rw [source_length] at length
@@ -168,7 +194,8 @@ private theorem input_of_neighbor (r : Occurrence) (e : Direction 3)
     (h : nbr r.position e = r.predecessorPosition) : r.inputFace=e := by
   let d := (Tile.Construction.Family.OwnedFrame.turnJ r.frame.turn).symm e
   have hd : r.frame.direction d=e := by
-    change (Tile.Construction.Family.OwnedFrame.turnJ r.frame.turn) ((Tile.Construction.Family.OwnedFrame.turnJ r.frame.turn).symm e)=e
+    change (Tile.Construction.Family.OwnedFrame.turnJ r.frame.turn)
+        ((Tile.Construction.Family.OwnedFrame.turnJ r.frame.turn).symm e)=e
     exact Equiv.apply_symm_apply _ _
   have localEdge : nbr r.localMove.1 d=r.predecessorLocal := by
     apply frame_injective r.frame
@@ -176,7 +203,8 @@ private theorem input_of_neighbor (r : Occurrence) (e : Direction 3)
     change nbr (r.frame.place r.localMove.1) (r.frame.direction d)=r.frame.place r.predecessorLocal
     rw [hd]
     exact h
-  change r.frame.direction (Tile.Construction.Select.Select.routeDirection r.localMove.1 r.predecessorLocal)=e
+  change r.frame.direction (Tile.Construction.Select.Select.routeDirection r.localMove.1
+      r.predecessorLocal)=e
   rw [Tile.Construction.Orientation.SelectInput.routeDirection_eq_of_nbr _ _ _ localEdge]
   exact hd
 
@@ -194,7 +222,8 @@ private theorem tail_target (run : DelayRun) (dep : Dep run) (r : Occurrence)
       after.choice=none ∧ after.frame=r.frame ∧ after.predecessorPosition=r.position ∧
       after.localMove=(Position.translate (origin run) (pos 31 8 5),
         Tile.Construction.Passes.Delay.DepositFBoundary.dlyRenderedTile r.frame.turn
-          (Tile.Construction.Passes.Delay.StructuralRouteContinuation.tailForkTile run.mode run.parity run.key)) := by
+          (Tile.Construction.Passes.Delay.StructuralRouteContinuation.tailForkTile run.mode
+              run.parity run.key)) := by
   have cont : Tile.Construction.Passes.Delay.West.continuing run.key=true := by rw [hk]; rfl
   have hw : run.word.bits ≠ [] := by
     have h:=r.nonemptyWord; rw [source] at h; exact h
@@ -204,7 +233,8 @@ private theorem tail_target (run : DelayRun) (dep : Dep run) (r : Occurrence)
   have hh' : (piece.moves r.frame.turn).head?=some
       (Position.translate (origin run) (pos 31 8 5),
         Tile.Construction.Passes.Delay.DepositFBoundary.dlyRenderedTile r.frame.turn
-          (Tile.Construction.Passes.Delay.StructuralRouteContinuation.tailForkTile run.mode run.parity run.key)) := by
+          (Tile.Construction.Passes.Delay.StructuralRouteContinuation.tailForkTile run.mode
+              run.parity run.key)) := by
     have hx : pos (-1+32*(run.word.bits.length:Int)) 8 5=
         Position.translate (origin run) (pos 31 8 5) := by
       dsimp only [origin]
@@ -220,7 +250,8 @@ private theorem tail_target (run : DelayRun) (dep : Dep run) (r : Occurrence)
       have hp := frame_injective r.frame (congrArg Prod.fst he)
       have equal : m=(Position.translate (origin run) (pos 31 8 5),
           Tile.Construction.Passes.Delay.DepositFBoundary.dlyRenderedTile r.frame.turn
-            (Tile.Construction.Passes.Delay.StructuralRouteContinuation.tailForkTile run.mode run.parity run.key)) := by
+            (Tile.Construction.Passes.Delay.StructuralRouteContinuation.tailForkTile run.mode
+                run.parity run.key)) := by
         injection he with hpos htile
         exact Prod.ext (frame_injective r.frame hpos) htile
       exact congrArg some equal
@@ -232,7 +263,8 @@ private theorem tail_target (run : DelayRun) (dep : Dep run) (r : Occurrence)
       have h:=r.frame_eq; rw [source] at h; exact h,hw,⟨0,nonempty⟩,none,rfl⟩
   have move : after.localMove=(Position.translate (origin run) (pos 31 8 5),
       Tile.Construction.Passes.Delay.DepositFBoundary.dlyRenderedTile r.frame.turn
-        (Tile.Construction.Passes.Delay.StructuralRouteContinuation.tailForkTile run.mode run.parity run.key)) := by
+        (Tile.Construction.Passes.Delay.StructuralRouteContinuation.tailForkTile run.mode run.parity
+            run.key)) := by
     exact first_get _ _ nonempty hh'
   refine ⟨after,SourceGraph.join r after ?_ rfl last rfl ?_,rfl,rfl,rfl,rfl,?_,move⟩
   · rw [source]; exact PieceJoin.delayRejoin run dep cont
@@ -255,62 +287,80 @@ private theorem final_first (run : DelayRun) (ph : Nat) (hL : 0<run.original.bit
     let mu:=Tile.Construction.Passes.Delay.DepositTravelBoundary.travelMode run.mode
     (Tile.Construction.Intake.DeliveryMoves.placed f
       ((SourcePiece.travelStation w p mu ⟨0,hL⟩).moves f.turn)).head?=
-      some (f.place (pos (-1) 1 1),Tile.Construction.Passes.Delay.DepositTravelBoundary.renderedLU f.turn run.mode p) := by
+      some (f.place (pos (-1) 1 1),Tile.Construction.Passes.Delay.DepositTravelBoundary.renderedLU
+          f.turn run.mode p) := by
   dsimp only
   rw [Tile.Construction.Arm.Parents.travelStation_head]
   have hc : columnOrigin (run.word.write run.original.bits).bits.length 0=pos 0 0 0 := by
     change columnOrigin run.original.bits.length 0=pos 0 0 0
-    simpa [pos] using Tile.Construction.Dispatch.Cube.columnOrigin_coords run.original.bits.length 0 hL
+    simpa [pos] using Tile.Construction.Dispatch.Cube.columnOrigin_coords run.original.bits.length 0
+        hL
   rw [hc]
-  have hs : Engine.stateAt (.travel (Tile.Construction.Passes.Delay.DepositTravelBoundary.travelMode run.mode))
+  have hs : Engine.stateAt (.travel (Tile.Construction.Passes.Delay.DepositTravelBoundary.travelMode
+      run.mode))
       (run.word.write run.original.bits).bits 0=Tile.Construction.Travel.TrvControl.initial
         (Tile.Construction.Passes.Delay.DepositTravelBoundary.travelMode run.mode) := rfl
   rw [hs,plainTile_eq]
-  simp [Tile.Construction.Passes.Delay.DepositTravelBoundary.renderedLU,Tile.Construction.Passes.Delay.DepositTravelBoundary.initialLU,
+  simp [Tile.Construction.Passes.Delay.DepositTravelBoundary.renderedLU,
+      Tile.Construction.Passes.Delay.DepositTravelBoundary.initialLU,
     Tile.Construction.Travel.TrvReader.readerTile,NativeFrame.place,Position.translate,pos]
 
 private theorem boundary_receiver (a : Params) (j : Fin 4)
-    (child : PhysicalTile 3 String) (d : Direction 3) (l : Tile.Construction.Passes.Delay.Core.Label)
-    (hf : Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixFinal a.1 a.2.1 (key a)=some (d,l))
+    (child : PhysicalTile 3 String) (d : Direction 3) (l :
+        Tile.Construction.Passes.Delay.Core.Label)
+    (hf : Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixFinal a.1 a.2.1 (key a)=some
+        (d,l))
     (member : child ∈ starInventory.fibre
       (((Tile.Construction.Family.FrameAction.standard String).rotDir j d).opposite)
       (some (Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered l j))) :
     (∃ ph bit first, key a=.deposit ph bit first false ∧ d=xm ∧
       child=Tile.Construction.Passes.Delay.DepositFBoundary.dlyRenderedTile j
-        (Tile.Construction.Passes.Delay.StructuralRouteContinuation.tailForkTile a.1 a.2.1 (key a))) ∨
+        (Tile.Construction.Passes.Delay.StructuralRouteContinuation.tailForkTile a.1 a.2.1
+            (key a))) ∨
     (∃ ph bit first, key a=.deposit ph bit first true ∧ d=zp ∧
-      child=Tile.Construction.Passes.Delay.DepositTravelBoundary.renderedLU ((1:Fin 4)+j) a.1 (uniformLaunch a.2.1 ph)) := by
+      child=Tile.Construction.Passes.Delay.DepositTravelBoundary.renderedLU ((1:Fin 4)+j) a.1
+          (uniformLaunch a.2.1 ph)) := by
   obtain ⟨ph,bit,first,final,hk⟩ := key_deposit a
   cases final with
   | false =>
     have parts : d=xm ∧ l=.route a.1 a.2.1 (key a) .tailFork := by
-      simpa only [Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixFinal,hk,Option.some.injEq,Prod.mk.injEq]
+      simpa only [Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixFinal,hk,
+          Option.some.injEq,Prod.mk.injEq]
         using hf.symm
     rcases parts with ⟨rfl,rfl⟩
     have cont : Tile.Construction.Passes.Delay.West.continuing (key a)=true := by rw [hk]; rfl
     have hm := member
     rw [← frame_opposite,show xm.opposite=xp from rfl,
       Tile.Construction.Passes.Delay.DepositBoundaryEncoding.boundary_tail] at hm
-    change child ∈ starInventory.fibre ((Tile.Construction.Family.FrameAction.standard String).rotDir j xp)
-      (some (Tile.Construction.Passes.Delay.DepositProbeTailBoundary.framedQuery (.tail a.1 a.2.1 (key a)) j)) at hm
-    have fibre:=Tile.Construction.Passes.Delay.DepositRepairFibres.continuing_tail_fibre j a.1 a.2.1 a.2.2.val cont
+    change child ∈ starInventory.fibre ((Tile.Construction.Family.FrameAction.standard
+        String).rotDir j xp)
+      (some (Tile.Construction.Passes.Delay.DepositProbeTailBoundary.framedQuery
+          (.tail a.1 a.2.1 (key a)) j)) at hm
+    have fibre:=Tile.Construction.Passes.Delay.DepositRepairFibres.continuing_tail_fibre j a.1 a.2.1
+        a.2.2.val cont
     change starInventory.fibre ((Tile.Construction.Family.FrameAction.standard String).rotDir j xp)
-      (some (Tile.Construction.Passes.Delay.DepositProbeTailBoundary.framedQuery (.tail a.1 a.2.1 (key a)) j))=_ at fibre
+      (some (Tile.Construction.Passes.Delay.DepositProbeTailBoundary.framedQuery
+          (.tail a.1 a.2.1 (key a)) j))=_ at fibre
     rw [fibre] at hm
     exact Or.inl ⟨ph,bit,first,hk,rfl,Finset.mem_singleton.mp hm⟩
   | true =>
     have parts : d=zp ∧ l=.gate a.1 (uniformLaunch a.2.1 ph) := by
-      simpa only [Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixFinal,hk,Option.some.injEq,Prod.mk.injEq]
+      simpa only [Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixFinal,hk,
+          Option.some.injEq,Prod.mk.injEq]
         using hf.symm
     rcases parts with ⟨rfl,rfl⟩
-    rw [Tile.Construction.Passes.Delay.DepositRepairContacts.frame_zp,Tile.Construction.Passes.Delay.DepositRepairLabels.boundary_gate,
-      show zp.opposite=zm from rfl,Tile.Construction.Passes.Delay.DepositRepairFibres.travel_gate_fibre] at member
+    rw [Tile.Construction.Passes.Delay.DepositRepairContacts.frame_zp,
+        Tile.Construction.Passes.Delay.DepositRepairLabels.boundary_gate,
+      show zp.opposite=zm from rfl,
+          Tile.Construction.Passes.Delay.DepositRepairFibres.travel_gate_fibre] at member
     exact Or.inr ⟨ph,bit,first,hk,rfl,Finset.mem_singleton.mp member⟩
 
 private theorem place_z (f : NativeFrame) (q : Position 3) :
     f.place q (2:Fin 3)=f.origin 2+q 2 := by
   rcases f with ⟨o,j⟩
-  fin_cases j <;> simp [NativeFrame.place,QuarterTurn.rotatePosition,Tile.Construction.Native.QT.rhoPow,Tile.Construction.Native.QT.comp,Tile.Construction.Native.QT.rho,
+  fin_cases j <;> simp [NativeFrame.place,QuarterTurn.rotatePosition,
+      Tile.Construction.Native.QT.rhoPow,Tile.Construction.Native.QT.comp,
+      Tile.Construction.Native.QT.rho,
     Position.translate,pos,Matrix.vecHead,Matrix.vecTail,Matrix.cons_val_zero,
     Matrix.cons_val_one,Matrix.cons_val_two]
 
@@ -318,17 +368,20 @@ private theorem final_target
     {n : Nat} {root : Dispatch.Root} {bay : Fin 3} {s idx pass : Nat}
     (run : DelayRun) (dep : Dep run) (r : Occurrence)
     (source : r.source=.delayNew run dep) (ref : EntryRef)
-    (hA : Tile.Construction.Passes.Out.OutgoingEnvelope.At n root bay s idx pass ⟨run.word,.delay run⟩ r.frame)
+    (hA : Tile.Construction.Passes.Out.OutgoingEnvelope.At n root bay s idx pass
+        ⟨run.word,.delay run⟩ r.frame)
     (ph : Nat) (bit first : Bool) (hk : run.key=.deposit ph bit first true)
     (last : r.index.val+1=(r.source.moves r.frame.turn).length) :
     ∃ after : Occurrence, SourceGraph r after ∧ after.ref=ref ∧ after.parent=r.ref ∧
       after.choice=none ∧ after.predecessorPosition=r.position ∧
       nbr r.position zp=after.position ∧
-      after.tile=Tile.Construction.Passes.Delay.DepositTravelBoundary.renderedLU ((1:Fin 4)+r.frame.turn)
+      after.tile=Tile.Construction.Passes.Delay.DepositTravelBoundary.renderedLU
+          ((1:Fin 4)+r.frame.turn)
         run.mode (uniformLaunch run.parity ph) := by
   have hf : r.frame=run.frame := by have h:=r.frame_eq; rw [source] at h; exact h
   have hw : run.word.bits ≠ [] := by have h:=r.nonemptyWord; rw [source] at h; exact h
-  have hlen : run.word.bits.length=run.original.bits.length := Tile.Construction.Passes.Delay.Word.stageRow_length _ _
+  have hlen : run.word.bits.length=run.original.bits.length :=
+      Tile.Construction.Passes.Delay.Word.stageRow_length _ _
   have hL : 0<run.original.bits.length := by rw [← hlen]; exact List.length_pos_iff.mpr hw
   let w:=run.word.write run.original.bits
   let p:=uniformLaunch run.parity ph
@@ -337,14 +390,16 @@ private theorem final_target
   let piece : SourcePiece := .travelStation w p mu ⟨0,hL⟩
   have firstPlaced := final_first run ph hL f
   have firstLocal : (piece.moves f.turn).head?=some
-      (pos (-1) 1 1,Tile.Construction.Passes.Delay.DepositTravelBoundary.renderedLU f.turn run.mode p) := by
+      (pos (-1) 1 1,Tile.Construction.Passes.Delay.DepositTravelBoundary.renderedLU f.turn run.mode
+          p) := by
     simp only [Tile.Construction.Intake.DeliveryMoves.placed,List.head?_map] at firstPlaced
     cases hm : (piece.moves f.turn).head? with
     | none => rw [hm] at firstPlaced; cases firstPlaced
     | some m =>
       rw [hm,Option.map_some] at firstPlaced
       have he:=Option.some.inj firstPlaced
-      have equal : m=(pos (-1) 1 1,Tile.Construction.Passes.Delay.DepositTravelBoundary.renderedLU f.turn run.mode p) := by
+      have equal : m=(pos (-1) 1 1,Tile.Construction.Passes.Delay.DepositTravelBoundary.renderedLU
+          f.turn run.mode p) := by
         injection he with hpos htile
         exact Prod.ext (frame_injective f hpos) htile
       exact congrArg some equal
@@ -360,7 +415,8 @@ private theorem final_target
   have hand : r.source.handoff r.frame=some (.outgoing piece.context f) := by
     rw [source]; simp only [SourcePiece.handoff,hk]; rfl
   have oldLast : ((Tile.Construction.Arm.Passes.passPieces ⟨run.word,.delay run⟩).flatMap
-      (fun P=>Tile.Construction.Intake.DeliveryMoves.placed r.frame (P.moves r.frame.turn))).getLast?=
+      (fun P=>Tile.Construction.Intake.DeliveryMoves.placed r.frame
+          (P.moves r.frame.turn))).getLast?=
       some (r.position,r.tile) := by
     have he : Tile.Construction.Arm.Passes.delayEnd run=[SourcePiece.delayNew run dep] := by
       unfold Tile.Construction.Arm.Passes.delayEnd
@@ -369,22 +425,28 @@ private theorem final_target
     have hr := Tile.Construction.Arm.Parents.delayNew_last run dep r.frame
     change _=some (r.frame.place r.localMove.1,r.localMove.2)
     rw [source_last run dep r source last]
-    simp only [Tile.Construction.Arm.Passes.passPieces,Tile.Construction.Arm.Passes.delayPieces,he,List.flatMap_append,
+    simp only [Tile.Construction.Arm.Passes.passPieces,Tile.Construction.Arm.Passes.delayPieces,he,
+        List.flatMap_append,
       List.flatMap_singleton,List.getLast?_append]
     rw [hr]
     simp only [Option.some_or]
   have newHead : ((Tile.Construction.Arm.Passes.passPieces piece.context).flatMap
-      (fun P=>Tile.Construction.Intake.DeliveryMoves.placed f (P.moves f.turn))).head?=some (after.position,after.tile) := by
+      (fun P=>Tile.Construction.Intake.DeliveryMoves.placed f (P.moves f.turn))).head?=some
+          (after.position,after.tile) := by
     change ((Tile.Construction.Arm.Passes.passPieces ⟨w,.travel p mu⟩).flatMap
       (fun P=>Tile.Construction.Intake.DeliveryMoves.placed f (P.moves f.turn))).head?=
       some (f.place after.localMove.1,after.localMove.2)
     rw [afterMove]
     have hfirst:=final_first run ph hL f
     have hblock := Tile.Construction.Passes.Fup.Links.head?_flatMap hL
-      (fun c : Fin w.bits.length=>Tile.Construction.Intake.DeliveryMoves.placed f ((SourcePiece.travelStation w p mu c).moves f.turn)) hfirst
-    simpa only [Tile.Construction.Arm.Passes.passPieces,Tile.Construction.Arm.Passes.travelPieces,List.flatMap_append,
-      List.flatMap_map,Function.comp_def,w,WordVersion.write] using Tile.Construction.Passes.Fup.Links.head?_append_of hblock
-  obtain ⟨ctx,g,ht,seam⟩:=Tile.Construction.Passes.Delay.TravelSeam.scheduled_delay_travel_seam run r.frame hA ph bit first hk
+      (fun c : Fin w.bits.length=>Tile.Construction.Intake.DeliveryMoves.placed f
+          ((SourcePiece.travelStation w p mu c).moves f.turn)) hfirst
+    simpa only [Tile.Construction.Arm.Passes.passPieces,Tile.Construction.Arm.Passes.travelPieces,
+        List.flatMap_append,
+      List.flatMap_map,Function.comp_def,w,WordVersion.write] using
+          Tile.Construction.Passes.Fup.Links.head?_append_of hblock
+  obtain ⟨ctx,g,ht,seam⟩:=Tile.Construction.Passes.Delay.TravelSeam.scheduled_delay_travel_seam run
+      r.frame hA ph bit first hk
   have he : ctx=piece.context ∧ g=f := by
     rw [show (SourcePiece.delayNew run ⟨ph,bit,first,true,hk⟩).handoff r.frame=
       r.source.handoff r.frame by rw [source]] at ht
@@ -398,15 +460,19 @@ private theorem final_target
     have fields:=Tile.Construction.Passes.Delay.HandoffEntry.final_key_data run ph bit first hk
     obtain ⟨rfl,rfl,_,_⟩:=fields
     dsimp only [pointPos] at lastMove
-    rw [(Tile.Construction.Passes.Delay.DepositRepairContacts.final_last_geometry (depositParams run dep) ph hk).1] at lastMove
+    rw [(Tile.Construction.Passes.Delay.DepositRepairContacts.final_last_geometry
+        (depositParams run dep) ph hk).1] at lastMove
     change r.frame.place r.localMove.1 2=_
     rw [lastMove,place_z,hf]
     have ho : origin run (2:Fin 3)=0 := by
       dsimp only [origin]
-      rw [Tile.Construction.Passes.Fup.Links.columnOrigin_eq (by have := List.length_pos_iff.mpr hw; omega)]
+      rw [Tile.Construction.Passes.Fup.Links.columnOrigin_eq
+          (by have := List.length_pos_iff.mpr hw; omega)]
       rfl
     change run.entryFrame.place (pos 0 (17*(run.generation:Int)) 0) 2+
-      ((origin run).translate (pos 45 (Tile.Construction.Passes.Delay.StructuralRouteGeometry.depositOffset ph+4) 0)) 2=_
+      ((origin run).translate
+          (pos 45 (Tile.Construction.Passes.Delay.StructuralRouteGeometry.depositOffset ph+4) 0))
+          2=_
     rw [place_z]
     simp only [Position.translate_apply,ho]
     change run.entryFrame.origin 2+0+(0+0)=run.entryFrame.origin 2
@@ -470,7 +536,8 @@ theorem raw_delay_new_node (T : Tower raw N) (c : history.NonseedOccurrence)
     ∃ after : Occurrence, SourceSuccessor r after ∧ after.ref=.birth (history.rank c) ∧
       after.parent=r.ref ∧ after.choice=none ∧
       ((history.placement c).position,(history.placement c).tile)=(after.position,after.tile) := by
-  obtain ⟨position,stock,positive,fresh⟩:=Tile.Construction.Select.InteriorLift.birth_contact T c hc a ha parent
+  obtain ⟨position,stock,positive,fresh⟩:=Tile.Construction.Select.InteriorLift.birth_contact T c hc
+      a ha parent
   rw [registered] at position positive fresh
   have haN : history.rank a<N := hc ▸ ha
   have reg : (T.1 a haN).source=.outgoing r := registered
@@ -479,28 +546,33 @@ theorem raw_delay_new_node (T : Tower raw N) (c : history.NonseedOccurrence)
   let e:=(raw.parent c).direction.opposite
   have move:=source_move run dep r source
   change (history.placement c).position=nbr r.position e at position
-  change 0<bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw r.tile (history.placement c).tile e at positive
+  change 0<bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw r.tile
+      (history.placement c).tile e at positive
   obtain ⟨label,face,recv⟩:=Tile.Construction.Orientation.Projection.positive_faces _ _ _ positive
   have srcFace : newTile params r.frame.turn i e=some label := by
     change r.localMove.2 e=some label at face
     rw [move] at face
     exact face
-  have notInput : e≠(Tile.Construction.Family.FrameAction.standard String).rotDir r.frame.turn (newInputFace params i) := by
+  have notInput : e≠(Tile.Construction.Family.FrameAction.standard String).rotDir r.frame.turn
+      (newInputFace params i) := by
     intro he
     apply fresh
-    have neighbor:=Tile.Construction.Arm.Parents.placed_neighbor r.frame (origin run) _ _ _ (input_neighbor params i)
+    have neighbor:=Tile.Construction.Arm.Parents.placed_neighbor r.frame (origin run) _ _ _
+        (input_neighbor params i)
     rw [← he] at neighbor
     have hp : (history.placement c).position=r.predecessorPosition := by
       rw [position,Occurrence.position,move,neighbor]
       change r.frame.place _=r.frame.place r.predecessorLocal
       rw [source_predecessor run dep r source]
     rw [hp]
-    exact Tile.Construction.Tower.PredCell.predCell_mem_Blk (AuthSource.outgoing r : AuthSource code hcode hseed)
+    exact Tile.Construction.Tower.PredCell.predCell_mem_Blk
+        (AuthSource.outgoing r : AuthSource code hcode hseed)
   have target : ∃ after : Occurrence, SourceGraph r after ∧
       after.ref=.birth (history.rank c) ∧ after.parent=r.ref ∧ after.choice=none ∧
       after.predecessorPosition=r.position ∧ nbr r.position e=after.position ∧
       (history.placement c).tile=after.tile := by
-    rcases internal_receiver params r.frame.turn i (history.placement c).tile stock e label srcFace recv notInput with
+    rcases internal_receiver params r.frame.turn i (history.placement c).tile stock e label srcFace
+        recv notInput with
       ⟨more,he,child⟩ | ⟨d,l,nomore,hfinal,he,child⟩
     · obtain ⟨after,graph,href,hpar,none,frame,predecessor,afterMove⟩:=
         serial_target run dep r source (.birth (history.rank c)) more
@@ -508,7 +580,8 @@ theorem raw_delay_new_node (T : Tower raw N) (c : history.NonseedOccurrence)
       · change after.frame.place after.predecessorLocal=r.frame.place r.localMove.1
         rw [frame,predecessor]
       · rw [he,Occurrence.position,move,Occurrence.position,afterMove,frame]
-        exact Tile.Construction.Arm.Parents.placed_neighbor r.frame (origin run) _ _ _ (internal_neighbor params i more)
+        exact Tile.Construction.Arm.Parents.placed_neighbor r.frame (origin run) _ _ _
+            (internal_neighbor params i more)
       · change _=after.localMove.2
         rw [afterMove]; exact child
     · have last : r.index.val+1=(r.source.moves r.frame.turn).length := by
@@ -520,7 +593,8 @@ theorem raw_delay_new_node (T : Tower raw N) (c : history.NonseedOccurrence)
         change ¬ r.index.val+1<(newPoints params).length at nomore
         change r.index.val<(newPoints params).length at hi
         omega
-      rcases boundary_receiver params r.frame.turn (history.placement c).tile d l hfinal (by rwa [← he]) with
+      rcases boundary_receiver params r.frame.turn (history.placement c).tile d l hfinal
+          (by rwa [← he]) with
         ⟨ph,bit,first,hk,rfl,child⟩ | ⟨ph,bit,first,hk,rfl,child⟩
       · have hkey : run.key=.deposit ph bit first false := hk
         obtain ⟨after,graph,href,hpar,none,frame,pred,afterMove⟩:=
@@ -528,15 +602,18 @@ theorem raw_delay_new_node (T : Tower raw N) (c : history.NonseedOccurrence)
         refine ⟨after,graph,href,hpar,none,pred,?_,?_⟩
         · have lastMove:=source_last run dep r source last
           dsimp only [pointPos] at lastMove
-          rw [(Tile.Construction.Passes.Delay.DepositRepairContacts.continuing_last_geometry params ph bit first hk).1] at lastMove
+          rw [(Tile.Construction.Passes.Delay.DepositRepairContacts.continuing_last_geometry params
+              ph bit first hk).1] at lastMove
           rw [he,Occurrence.position,lastMove,Occurrence.position,afterMove,frame]
-          exact Tile.Construction.Arm.Parents.placed_neighbor r.frame (origin run) _ _ xm (by decide)
+          exact Tile.Construction.Arm.Parents.placed_neighbor r.frame (origin run) _ _ xm
+              (by decide)
         · change _=after.localMove.2
           rw [afterMove]; exact child
       · have hkey : run.key=.deposit ph bit first true := hk
         obtain ⟨root,bay,_,canonical,s,_,idx,pass,atBefore⟩:=
           Tile.Construction.Tower.Outputs.outgoingEnvelopeB raw N T a haN r reg
-        have hA : Tile.Construction.Passes.Out.OutgoingEnvelope.At code.tiles.length root bay s idx pass
+        have hA : Tile.Construction.Passes.Out.OutgoingEnvelope.At code.tiles.length root bay s idx
+            pass
             ⟨run.word,.delay run⟩ r.frame := by
           rw [source] at atBefore; exact atBefore
         obtain ⟨after,graph,href,hpar,none,pred,edge,tile⟩:=

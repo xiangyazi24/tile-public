@@ -52,15 +52,19 @@ theorem seedFields_of_emitted (D : R5CodeData platform index code hcode)
       mapTile (ι ∘ sideLabel 0) t ∈ platform.tileSet)
     (hcenter : ∀ i, ((D.center i : Fin D.scale) : ℕ) =
       ((Tile.Construction.Model.Repr.centerOff D.n i : Fin _) : ℕ))
-    (hprog : D.program.seed = Tile.Construction.Seed.MacroSeedProgram.r5SeedList D.n (e.1.decode 2) mask words
-      (r5Tid index ι D.n (e.1.decode 2) mask words Tile.Construction.Seed.MacroSeedProgram.centreRel)
+    (hprog : D.program.seed = Tile.Construction.Seed.MacroSeedProgram.r5SeedList D.n (e.1.decode 2)
+        mask words
+      (r5Tid index ι D.n (e.1.decode 2) mask words
+          Tile.Construction.Seed.MacroSeedProgram.centreRel)
       (r5Tid index ι D.n (e.1.decode 2) mask words))
     (hseedC : D.seedOf (seedCTile ι) = some (code.tileOfId e.2)) :
     D.representation.represented Tile.Construction.Encoding.GridLayout.slice D.simulator.seed =
         (code.system hcode).seed ∧
-      D.representation.AnchorDecoded Tile.Construction.Encoding.GridLayout.slice D.anchor D.simulator.seed ∧
+      D.representation.AnchorDecoded Tile.Construction.Encoding.GridLayout.slice D.anchor
+          D.simulator.seed ∧
       System.StatewiseHolds D.simulator
-        (Tile.Blocks.DynamicalObligations.BlockNearRepresented D.representation Tile.Construction.Encoding.GridLayout.slice
+        (Tile.Blocks.DynamicalObligations.BlockNearRepresented D.representation
+            Tile.Construction.Encoding.GridLayout.slice
           D.simulator)
         D.simulator.seedState := by
   apply Tile.Construction.Seed.MacroSeedDecode.seedFields_of_census hseed

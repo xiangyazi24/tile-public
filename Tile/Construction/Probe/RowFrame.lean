@@ -138,7 +138,8 @@ theorem offset_lastStation (D : Driver 3 Label) (v : Position 3)
   induction w generalizing s b with
   | nil => rfl
   | cons b' w ih =>
-      simpa only [Tile.Construction.Passes.Driver.Driver.lastStation_cons, Tile.Construction.Passes.Driver.Driver.offset] using ih (D.step s b) b'
+      simpa only [Tile.Construction.Passes.Driver.Driver.lastStation_cons,
+          Tile.Construction.Passes.Driver.Driver.offset] using ih (D.step s b) b'
 
 end Tile.Construction.Probe.RowFrame
 

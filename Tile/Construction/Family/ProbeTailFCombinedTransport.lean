@@ -36,12 +36,14 @@ theorem guide_source
     ∀ d g, Tile.Construction.Labels.LabelOwnershipR1F.sourceAllows d g → SourceOK HProbe g.1 := by
   intro d g hg
   exact sourceOK_mono
-    (fun p hp => List.mem_append_left _ (Tile.Construction.FrameZero.ProbeTailOwnClass.hprobe_sub p hp)) (hs d g hg)
+    (fun p hp => List.mem_append_left _ (Tile.Construction.FrameZero.ProbeTailOwnClass.hprobe_sub p
+        hp)) (hs d g hg)
 
 /-- Every PROBE label is covered by the combined query grammar. -/
 theorem probe_head (l : Tile.Construction.Prefix.ProbeReader.Label) :
     HeadIn heads (Tile.Construction.Prefix.ProbeReader.labelSpell l) :=
-  Tile.Construction.Family.ProbeTailOwnStrings.headIn_mono (Tile.Construction.FrameZero.ProbeTailOwnClass.probe_headIn l)
+  Tile.Construction.Family.ProbeTailOwnStrings.headIn_mono
+      (Tile.Construction.FrameZero.ProbeTailOwnClass.probe_headIn l)
     (fun p hp => List.mem_append_left _ hp)
 
 /-- All actual installed F frames exclude each framed PROBE spelling once
@@ -49,14 +51,18 @@ the five source producers have supplied the combined invariant. -/
 theorem probe_absent
     (hs : ∀ d g, Tile.Construction.Labels.LabelOwnershipR1F.sourceAllows d g → SourceOK heads g.1)
     (j k : Fin 4) (l : Tile.Construction.Prefix.ProbeReader.Label) :
-    Tile.Construction.Probe.TailOwnPlatform.Absent (.f j) (Tile.Construction.Frames.Frozen.label k (Tile.Construction.Prefix.ProbeReader.labelSpell l)) :=
-  Tile.Construction.Family.ProbeTailFInstalledTransport.installed_absent heads hs (guide_source hs) j k _
+    Tile.Construction.Probe.TailOwnPlatform.Absent (.f j)
+        (Tile.Construction.Frames.Frozen.label k (Tile.Construction.Prefix.ProbeReader.labelSpell
+        l)) :=
+  Tile.Construction.Family.ProbeTailFInstalledTransport.installed_absent heads hs (guide_source hs)
+      j k _
     (Tile.Construction.Prefix.EvenSourceLabels.probeSpell_shaped l).2 (probe_head l)
 
 /-- Every actual PROBE reset port is explicitly covered by the combined heads. -/
 theorem reset_head (r : Tile.Construction.Prefix.ProbeResetLN.Port) :
     HeadIn heads (Tile.Construction.Prefix.ProbeResetLN.spell r) :=
-  Tile.Construction.Family.ProbeTailOwnStrings.headIn_mono (Tile.Construction.FrameZero.ProbeTailOwnClass.reset_port_headIn r)
+  Tile.Construction.Family.ProbeTailOwnStrings.headIn_mono
+      (Tile.Construction.FrameZero.ProbeTailOwnClass.reset_port_headIn r)
     (fun p hp => List.mem_append_left _ hp)
 
 /-- The same completed source invariant excludes every closed reset port,
@@ -66,7 +72,8 @@ theorem reset_absent
     (j k : Fin 4) (r : Tile.Construction.Prefix.ProbeResetLN.Port) :
     Tile.Construction.Probe.TailOwnPlatform.Absent (.f j)
       (Tile.Construction.Frames.Frozen.label k (Tile.Construction.Prefix.ProbeResetLN.spell r)) :=
-  Tile.Construction.Family.ProbeTailFInstalledTransport.installed_absent heads hs (guide_source hs) j k _
+  Tile.Construction.Family.ProbeTailFInstalledTransport.installed_absent heads hs (guide_source hs)
+      j k _
     (Tile.Construction.Prefix.EvenSourceLabels.resetSpell_shaped r).2 (reset_head r)
 
 end Tile.Construction.Family.ProbeTailFCombinedTransport

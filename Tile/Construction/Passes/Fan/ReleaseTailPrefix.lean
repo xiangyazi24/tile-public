@@ -133,7 +133,8 @@ theorem canonical_tailEdge_fibre (p : Parity)
     · intro ht
       simp only [Finset.mem_singleton] at ht
       subst t
-      refine ⟨Tile.Construction.Family.Family.gen_mem_stock routeRoleFamily (p,.tail (tailNext i hi)), ?_⟩
+      refine ⟨Tile.Construction.Family.Family.gen_mem_stock routeRoleFamily
+          (p,.tail (tailNext i hi)), ?_⟩
       change serialTile (tailPoints 31) (31,1,0) (.resetStart p .live)
         (fun k => .route p (.tailEdge k)) (some (xm, .route p .tailFork))
         (tailNext i hi) (tailDirection i hi).opposite = _
@@ -147,13 +148,15 @@ theorem canonical_tailEdge_fibre (p : Parity)
     simp only [Finset.notMem_empty, iff_false]
     intro ht
     exact stationFamily_noRoute _ p (.tailEdge i.val) t
-      (Tile.Construction.Family.Family.mem_fibre.mp ht).1 (Tile.Construction.Family.Family.mem_fibre.mp ht).2
+      (Tile.Construction.Family.Family.mem_fibre.mp ht).1
+          (Tile.Construction.Family.Family.mem_fibre.mp ht).2
   have hb : bfLauncherFamily.fibre (tailDirection i hi).opposite
       (some (.route p (.tailEdge i.val))) = ∅ := by
     ext t
     simp only [Finset.notMem_empty, iff_false]
     intro ht
-    obtain ⟨q,rfl⟩ := Tile.Construction.Family.Family.mem_stock.mp (Tile.Construction.Family.Family.mem_fibre.mp ht).1
+    obtain ⟨q,rfl⟩ := Tile.Construction.Family.Family.mem_stock.mp
+        (Tile.Construction.Family.Family.mem_fibre.mp ht).1
     have hface := (Tile.Construction.Family.Family.mem_fibre.mp ht).2
     change bfLauncherTile q (tailDirection i hi).opposite = _ at hface
     simp only [bfLauncherTile] at hface

@@ -209,7 +209,8 @@ theorem q_station_frame (C j : ℕ) (p : Position 3) :
       cp ((C : ℤ) + 1 - j) (posCell p) := by
   funext i
   fin_cases i <;>
-    simp [qFrame, Position.translate_apply, Tile.Construction.Passes.Driver.Driver.origin_apply, q6serDriver, cp,
+    simp [qFrame, Position.translate_apply, Tile.Construction.Passes.Driver.Driver.origin_apply,
+        q6serDriver, cp,
       cellPos, addCell, col, posCell, pos] <;> ring
 
 set_option backward.isDefEq.respectTransparency false in
@@ -303,9 +304,11 @@ theorem stations_exists (s : D.State) (w : List Bool) (j : ℕ) (hj : j < w.leng
   | nil => simp at hj
   | cons b w ih =>
       by_cases h : j = w.length
-      · exact ⟨(s, b, w), by rw [Tile.Construction.Passes.Driver.Driver.stations_cons]; exact List.mem_cons_self, h.symm⟩
+      · exact ⟨(s, b, w), by rw [Tile.Construction.Passes.Driver.Driver.stations_cons]; exact
+                              List.mem_cons_self, h.symm⟩
       · obtain ⟨t, ht, hl⟩ := ih (D.step s b) (by simp only [List.length_cons] at hj; omega)
-        exact ⟨t, by rw [Tile.Construction.Passes.Driver.Driver.stations_cons]; exact List.mem_cons_of_mem _ ht, hl⟩
+        exact ⟨t, by rw [Tile.Construction.Passes.Driver.Driver.stations_cons]; exact
+                        List.mem_cons_of_mem _ ht, hl⟩
 
 end Stations
 
@@ -499,7 +502,8 @@ end Delivered
 every station path. -/
 theorem guide_checked (g : Fin 7) : pos 31 8 6 ∈ qgeom g :=
   Tile.Construction.Prefix.StationGeometryCells.qgeom_cases (fun L => pos 31 8 6 ∈ L) g
-    (fun b w tail trigger _ => Tile.Construction.Prefix.StationGeometryCells.guide_cell_mem b w tail trigger)
+    (fun b w tail trigger _ => Tile.Construction.Prefix.StationGeometryCells.guide_cell_mem b w tail
+        trigger)
 
 theorem guide_mem (s : QState) (b : Bool) : pos 31 8 6 ∈ qgeom (qgeoOf s b) :=
   guide_checked ⟨_, (qgeo_class s b).1⟩
@@ -530,16 +534,26 @@ theorem triggerMaterial_checked :
   rw [← Tile.Construction.Passes.Lift.SemanticGeometry.trigger_geometry]
   simp only [triggerMaterial, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true,
     decide_eq_true_eq]
-  have h136 : Tile.Construction.Prefix.Backwrite.backwritePoints[136]? = some (-98, 18, -15) := by decide
-  have h377 : Tile.Construction.Prefix.Backwrite.backwritePoints[377]? = some (-97, 25, -10) := by decide
-  have h366 : Tile.Construction.Prefix.Backwrite.backwritePoints[366]? = some (-96, 20, -15) := by decide
-  have h420 : Tile.Construction.Prefix.Backwrite.backwritePoints[420]? = some (-67, 18, -16) := by decide
-  have h454 : Tile.Construction.Prefix.Backwrite.backwritePoints[454]? = some (-35, 18, -16) := by decide +kernel
-  have h490 : Tile.Construction.Prefix.Backwrite.backwritePoints[490]? = some (-3, 18, -16) := by decide +kernel
-  have h142 : Tile.Construction.Prefix.Backwrite.backwritePoints[142]? = some (-94, 17, -14) := by decide
-  have h176 : Tile.Construction.Prefix.Backwrite.backwritePoints[176]? = some (-62, 19, -14) := by decide
-  have h214 : Tile.Construction.Prefix.Backwrite.backwritePoints[214]? = some (-30, 19, -14) := by decide
-  have h254 : Tile.Construction.Prefix.Backwrite.backwritePoints[254]? = some (2, 19, -14) := by decide
+  have h136 : Tile.Construction.Prefix.Backwrite.backwritePoints[136]? = some (-98, 18, -15) := by
+      decide
+  have h377 : Tile.Construction.Prefix.Backwrite.backwritePoints[377]? = some (-97, 25, -10) := by
+      decide
+  have h366 : Tile.Construction.Prefix.Backwrite.backwritePoints[366]? = some (-96, 20, -15) := by
+      decide
+  have h420 : Tile.Construction.Prefix.Backwrite.backwritePoints[420]? = some (-67, 18, -16) := by
+      decide
+  have h454 : Tile.Construction.Prefix.Backwrite.backwritePoints[454]? = some (-35, 18, -16) := by
+      decide +kernel
+  have h490 : Tile.Construction.Prefix.Backwrite.backwritePoints[490]? = some (-3, 18, -16) := by
+      decide +kernel
+  have h142 : Tile.Construction.Prefix.Backwrite.backwritePoints[142]? = some (-94, 17, -14) := by
+      decide
+  have h176 : Tile.Construction.Prefix.Backwrite.backwritePoints[176]? = some (-62, 19, -14) := by
+      decide
+  have h214 : Tile.Construction.Prefix.Backwrite.backwritePoints[214]? = some (-30, 19, -14) := by
+      decide
+  have h254 : Tile.Construction.Prefix.Backwrite.backwritePoints[254]? = some (2, 19, -14) := by
+      decide
   exact ⟨Tile.Construction.Prefix.StationGeometryCells.backwrite_index_mem _ _ _ _ h136,
     Tile.Construction.Prefix.StationGeometryCells.backwrite_index_mem _ _ _ _ h377,
     Tile.Construction.Prefix.StationGeometryCells.backwrite_index_mem _ _ _ _ h366,
@@ -570,7 +584,8 @@ theorem probeWord_eq_trigger :
     true :: Tile.Construction.Probe.RowFrame.probeTail ds 0 =
       [true, false, false, false] ++ triggerSuffix ds := by
   simp [Tile.Construction.Probe.RowFrame.probeTail, probeWord, rowWord, triggerSuffix,
-    Tile.Construction.Prefix.ReaderTriggerWord.probeTail, probeBits, sepSym, Tile.Construction.Probe.Word.endSym,
+    Tile.Construction.Prefix.ReaderTriggerWord.probeTail, probeBits, sepSym,
+        Tile.Construction.Probe.Word.endSym,
     Tile.Construction.Prefix.ReaderTriggerWord.endSym]
 
 /-- The probe stations of row zero: bit, and suffix relation to the trigger. -/
@@ -635,7 +650,8 @@ theorem trig_cp (hfs : fs.length = 14) (x y z : ℤ) (hp : pos x y z ∈ trigger
 /-- The row-zero read guard of a probe station, in the chain frame. -/
 theorem read_pos (hlen : (probeWord (rowWord ds 0)).length = M + 2) (b : Bool) (j : ℕ) :
     Position.translate (rowOffset C M ds 0)
-      (Position.translate ((Tile.Construction.Probe.Probe.probeDriver .even).origin j) (readGuard b)) =
+      (Position.translate ((Tile.Construction.Probe.Probe.probeDriver .even).origin j)
+          (readGuard b)) =
       cp ((C : ℤ) + 1 - j) (2, if b then 17 else 19, -14) := by
   rw [rowOffset_of_coupling C M ds hlen 0]
   cases b <;> funext i <;> fin_cases i <;>
@@ -729,7 +745,8 @@ theorem delivered_occ_covered (hfs : fs.length = 14)
     subst hq
     have ht0 : t' ∈ (Tile.Construction.Probe.Probe.probeDriver .even).stations pInitial
         (true :: Tile.Construction.Probe.RowFrame.probeTail ds 0) :=
-      (mem_offset_stations_iff (Tile.Construction.Probe.Probe.probeDriver .even) (rowOffset C M ds 0)
+      (mem_offset_stations_iff (Tile.Construction.Probe.Probe.probeDriver .even)
+          (rowOffset C M ds 0)
         _ _ t').mp ht'
     rw [read_pos C M ds hlen]
     obtain ⟨hmax, hhead, hsep, htail⟩ := probe_station_bit M ds hlen t' ht0
@@ -799,33 +816,41 @@ theorem posCell_pos (x y z : ℤ) : posCell (pos x y z) = (x, y, z) := rfl
 
 /-- The reader cells of read bit `b`. -/
 abbrev readerCells (b : Bool) : List (Position 3) :=
-  ([.lu, .ln, .pb, .bl, .en, .branch, .branchBack, .branchLow] : List Tile.Construction.Prefix.PrefixStructuralReader.Role).map
+  ([.lu, .ln, .pb, .bl, .en, .branch, .branchBack, .branchLow] :
+      List Tile.Construction.Prefix.PrefixStructuralReader.Role).map
     (Tile.Construction.Prefix.PrefixStructuralReader.readerPos b)
 
 /-- The LO cell of written bit `w`. -/
 abbrev loCell (w : Bool) : Position 3 :=
-  Tile.Construction.Prefix.StationShift.northShift (Tile.Construction.Prefix.Store.sourceStoreY w) (pos 7 1 0)
+  Tile.Construction.Prefix.StationShift.northShift (Tile.Construction.Prefix.Store.sourceStoreY w)
+      (pos 7 1 0)
 
 /-- **A Boolean property of every cell of a Q6SER geometry**, from the links of the station
 paths (reader, store, double, return, LO, marker, guide, fork) and, for the trigger geometry `4`,
 BACKWRITE. -/
 theorem all_qgCells (Q : Cell → Bool) (g : Fin 7)
     (hr : ∀ b : Bool, ((readerCells b).map posCell).all Q = true)
-    (hs : ∀ b w : Bool, ((Tile.Construction.Passes.Lift.SemanticGeometry.store b w).map posCell).all Q = true)
-    (hd : ∀ w : Bool, ((Tile.Construction.Passes.Lift.SemanticGeometry.double w).map posCell).all Q = true)
-    (hret : ∀ w : Bool, ((Tile.Construction.Passes.Lift.SemanticGeometry.returning w).map posCell).all Q = true)
+    (hs : ∀ b w : Bool, ((Tile.Construction.Passes.Lift.SemanticGeometry.store b w).map posCell).all
+        Q = true)
+    (hd : ∀ w : Bool, ((Tile.Construction.Passes.Lift.SemanticGeometry.double w).map posCell).all
+        Q = true)
+    (hret : ∀ w : Bool, ((Tile.Construction.Passes.Lift.SemanticGeometry.returning w).map
+        posCell).all Q = true)
     (hlo : ∀ w : Bool, Q (posCell (loCell w)) = true)
     (hm : (Tile.Construction.Passes.Lift.SemanticGeometry.marker.map posCell).all Q = true)
     (hg : (Tile.Construction.Passes.Lift.SemanticGeometry.guide.map posCell).all Q = true)
     (hf : Q (posCell (pos 31 1 0)) = true)
-    (hbw : (g : ℕ) = 4 → (Tile.Construction.Passes.Lift.SemanticGeometry.backwrite.map posCell).all Q = true) :
+    (hbw : (g : ℕ) = 4 → (Tile.Construction.Passes.Lift.SemanticGeometry.backwrite.map posCell).all
+        Q = true) :
     (qgCells g).all Q = true := by
-  refine Tile.Construction.Prefix.StationGeometryCells.qgeom_cases (fun L => (L.map posCell).all Q = true) g
+  refine Tile.Construction.Prefix.StationGeometryCells.qgeom_cases
+      (fun L => (L.map posCell).all Q = true) g
     (fun b w tail trigger htg => ?_)
   simp only [List.all_map]
   have conv : ∀ L : List (Position 3), (L.map posCell).all Q = true → L.all (Q ∘ posCell) = true :=
     fun L h => by rwa [List.all_map] at h
-  exact Tile.Construction.Prefix.StationGeometryCells.positions_all _ b w tail trigger (conv _ (hr b)) (conv _ (hs b w))
+  exact Tile.Construction.Prefix.StationGeometryCells.positions_all _ b w tail trigger
+      (conv _ (hr b)) (conv _ (hs b w))
     (fun _ => conv _ (hd w)) (conv _ (hret w)) (hlo w) (fun _ => conv _ hm)
     (fun ht => conv _ (hbw (htg ht))) (conv _ hg) hf
 

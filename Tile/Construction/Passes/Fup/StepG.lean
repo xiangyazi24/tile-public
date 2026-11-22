@@ -39,17 +39,19 @@ import all Init.GetElem
 # The receivers of a pass-`0` face, from the generator
 
 The receivers of a face of stock row `r` are the rows carrying its code on the opposite face
-(`Tile.Construction.Passes.Fup.StockG.stockR_toList`, `Tile.Construction.Passes.Fup.G4Faces.recvG`).  For a pass-`0` row `r` whose face `d`
-carries a non-launch label `γ` received from `d.opposite`, they are exactly the one template row `r'`
-carrying `γ` on `d.opposite` (`recvG_step`):
+(`Tile.Construction.Passes.Fup.StockG.stockR_toList`, `Tile.Construction.Passes.Fup.G4Faces.recvG`).
+For a pass-`0` row `r` whose face `d` carries a non-launch label `γ` received from `d.opposite`,
+they are exactly the one template row `r'` carrying `γ` on `d.opposite` (`recvG_step`):
 
 * a later pass shifts every non-launch code by `876 j` and the FAN rows carry codes above `7884`
-  (`Tile.Construction.Passes.Fup.G4Rows.codeG_decomp`, `codeG_fan`), so only pass-`0` rows carry the code;
-* the code of a pass-`0` face is `enc0` of its label plus one, and `enc0` is injective on the labels that
-  occur (`Tile.Construction.Passes.Fup.G4Codec.enc0_spec`), so such a row carries `γ` itself;
-* a template carrying `γ` on its receiving face is the generator's receiver of `γ` (`tile_of_input`: the
-  station receiver `Tile.Construction.Passes.Lift.Lift1J.recv_in`, the route receiver `Tile.Construction.Passes.Lift.Lift1RouteJ.recvR_in`; the route's reset
-  start is the only route tile receiving a station label), and the templates are duplicate-free.
+  (`Tile.Construction.Passes.Fup.G4Rows.codeG_decomp`, `codeG_fan`), so only pass-`0` rows carry the
+  code;
+* the code of a pass-`0` face is `enc0` of its label plus one, and `enc0` is injective on the labels
+  that occur (`Tile.Construction.Passes.Fup.G4Codec.enc0_spec`), so such a row carries `γ` itself;
+* a template carrying `γ` on its receiving face is the generator's receiver of `γ` (`tile_of_input`:
+  the station receiver `Tile.Construction.Passes.Lift.Lift1J.recv_in`, the route receiver
+  `Tile.Construction.Passes.Lift.Lift1RouteJ.recvR_in`; the route's reset start is the only route
+  tile receiving a station label), and the templates are duplicate-free.
 
 A blank face has no receivers (`recvG_blank`).  No row is evaluated.
 -/
@@ -61,16 +63,20 @@ namespace Tile.Construction.Passes.Fup.StepG
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace
 open Tile.Construction.Passes.Lift.Lft1Control (written)
 open Tile.Construction.Passes.Lift.Lft1Route (RouteKey)
-open Tile.Construction.Passes.Lift.Lift1J (Parity LL GLab tag tag' Ent ents relabel inLab allShapes recv_in
+open Tile.Construction.Passes.Lift.Lift1J (Parity LL GLab tag tag' Ent ents relabel inLab allShapes
+    recv_in
   inFace_some recvTile)
-open Tile.Construction.Passes.Lift.Lift1RouteJ (LR GR tagR EntR allE inLabR recvR_in recvR inFaceR faces_all)
+open Tile.Construction.Passes.Lift.Lift1RouteJ (LR GR tagR EntR allE inLabR recvR_in recvR inFaceR
+    faces_all)
 open Tile.Construction.Passes.Fup.TemplateTables (FLab idS stL rtL dirFL)
 open Tile.Construction.Passes.Fup.TypedFamily (templates0 stationTiles routeTiles tileBitDep faces)
 open Tile.Construction.Passes.Fup.G4Codec (enc0 isLaunch enc0_spec)
-open Tile.Construction.Passes.Fup.G4Rows (codeG c0 tlab tlab_occ luLab enc0_lu_lt codeG_base c0_cases codeG_decomp
+open Tile.Construction.Passes.Fup.G4Rows (codeG c0 tlab tlab_occ luLab enc0_lu_lt codeG_base
+    c0_cases codeG_decomp
   codeG_fan bucketG mem_bucketG bucketG_sorted)
 open Tile.Construction.Passes.Fup.G4Faces (tilesP allT allT_length tlab_eq templates0_eq oppI recvG)
-open Tile.Construction.Passes.Fup.G4Contact (FaceLaw faceLaw_st faceLaw_rt written_idS faces_idx route_entry
+open Tile.Construction.Passes.Fup.G4Contact (FaceLaw faceLaw_st faceLaw_rt written_idS faces_idx
+    route_entry
   annotate_t opp_ne)
 open Tile.Construction.Passes.Fup.Check (idx)
 open Tile.Construction.Passes.Fup.StockG (oppI_idx)
@@ -84,7 +90,8 @@ theorem relabel_comp {α β δ : Type} (f : α → β) (g : β → δ) (t : Phys
   funext e
   simp only [relabel, Option.map_map]
 
-theorem station_entry (p : Parity) (b : Bool) {u : PhysicalTile 3 FLab} (hu : u ∈ stationTiles p b) :
+theorem station_entry (p : Parity) (b : Bool) {u : PhysicalTile 3 FLab}
+    (hu : u ∈ stationTiles p b) :
     ∃ g ∈ ents p b (written idS b), u = relabel (stL p b) g.t := by
   unfold stationTiles at hu
   obtain ⟨m, hm, rfl⟩ := List.mem_map.mp hu
@@ -128,7 +135,8 @@ theorem input_of_law {u : PhysicalTile 3 FLab} {ind e : Direction 3} {γ : FLab}
   rw [hd] at h2
   exact opp_ne e h2.symm
 
-theorem input_st {p : Parity} {b : Bool} {g : Ent} (hg : g ∈ ents p b (written idS b)) {e : Direction 3}
+theorem input_st {p : Parity} {b : Bool} {g : Ent} (hg : g ∈ ents p b (written idS b))
+    {e : Direction 3}
     {γ : FLab} (he : relabel (stL p b) g.t e = some γ) (hd : dirFL γ = e) :
     γ = stL p b (inLab g) := by
   have hind := input_of_law (faceLaw_st p b g hg) he hd
@@ -196,14 +204,16 @@ theorem st_not_reset {p : Parity} {b : Bool} {g : Ent} (hg : g ∈ ents p b (wri
   simpa using h
 
 /-- **Two template tiles receiving the same label from the same face are equal.** -/
-theorem tile_of_input {u₁ u₂ : PhysicalTile 3 FLab} (h₁ : u₁ ∈ allT) (h₂ : u₂ ∈ allT) {e : Direction 3}
+theorem tile_of_input {u₁ u₂ : PhysicalTile 3 FLab} (h₁ : u₁ ∈ allT) (h₂ : u₂ ∈ allT)
+    {e : Direction 3}
     {γ : FLab} (hu₁ : u₁ e = some γ) (hu₂ : u₂ e = some γ) (hd : dirFL γ = e) : u₁ = u₂ := by
   rcases allT_cases h₁ with ⟨p₁, b₁, g₁, hg₁, rfl⟩ | ⟨p₁, g₁, hg₁, rfl⟩ <;>
     rcases allT_cases h₂ with ⟨p₂, b₂, g₂, hg₂, rfl⟩ | ⟨p₂, g₂, hg₂, rfl⟩
   · -- station, station
     have e₁ := input_st hg₁ hu₁ hd
     have e₂ := input_st hg₂ hu₂ hd
-    have hlab : tag p₁ idS b₁ (inLab g₁) = tag p₂ idS b₂ (inLab g₂) := Sum.inl.inj (e₁.symm.trans e₂)
+    have hlab : tag p₁ idS b₁ (inLab g₁) = tag p₂ idS b₂ (inLab g₂) :=
+        Sum.inl.inj (e₁.symm.trans e₂)
     have r₁ := (recv_in p₁ idS b₁ (allShapes p₁ b₁ (written idS b₁)) g₁ hg₁).1
     have r₂ := (recv_in p₂ idS b₂ (allShapes p₂ b₂ (written idS b₂)) g₂ hg₂).1
     rw [hlab, r₂] at r₁
@@ -267,7 +277,8 @@ theorem row_of_input {s s' : ℕ} (hs : s < 876) (hs' : s' < 876) {e : Direction
 
 /-! ## The receivers -/
 
-theorem c0_of_tlab {r i : ℕ} (hr : r < 876) {γ : FLab} (h : tlab r i = some γ) (hl : isLaunch γ = false) :
+theorem c0_of_tlab {r i : ℕ} (hr : r < 876) {γ : FLab} (h : tlab r i = some γ)
+    (hl : isLaunch γ = false) :
     c0 r i = enc0 γ + 1 ∧ enc0 γ < 876 := by
   rcases c0_cases r i hr with ⟨h0, -⟩ | ⟨x, hx, -, hc, hlt⟩ | ⟨p, k, hx, -⟩
   · rw [h] at h0

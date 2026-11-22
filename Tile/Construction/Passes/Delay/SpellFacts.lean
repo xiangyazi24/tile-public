@@ -14,15 +14,18 @@ public import Tile.Construction.Passes.Delay.Spelling
 
 `SpellFacts`: the DELAY source spelling is injective on the labels that occur on faces of the
 operational DELAY stock, and no stock face carries the unused excursion label.  It is proved in
-`Tile.Construction.Passes.Delay.SpellInj.spellFacts_holds` and consumed (as a hypothesis) in `Tile.Construction.Passes.Delay.NativeLaw`.
+`Tile.Construction.Passes.Delay.SpellInj.spellFacts_holds` and consumed (as a hypothesis) in
+`Tile.Construction.Passes.Delay.NativeLaw`.
 
 The two cannot be imported together at this pin: every DELAY spelling-injectivity module
-(`Tile.Construction.Passes.Delay.NorthSupportSpelling`, `…GuideSpelling`, `…WestSpellingInj`, `…RouteSpelling`,
-`…ResetSpelling`, hence `…FaceSupport`, `…LabelPartition`) and `Tile.Construction.Family.F0DelayTagged` (hence the
-whole platform) each generate `Tile.Construction.Passes.Delay.Spelling.gateSpell.eq_1` locally (`simp
-[gateSpell]`), and Lean refuses to import two modules that both contain it.  Realizing
-`gateSpell.eq_1` once in `Tile.Construction.Passes.Delay.Spelling` itself removes the clash; then
-`Tile.Construction.Passes.Delay.NativeLaw` can import `Tile.Construction.Passes.Delay.SpellInj` and discharge the hypothesis.
+(`Tile.Construction.Passes.Delay.NorthSupportSpelling`, `…GuideSpelling`, `…WestSpellingInj`,
+`…RouteSpelling`, `…ResetSpelling`, hence `…FaceSupport`, `…LabelPartition`) and
+`Tile.Construction.Family.F0DelayTagged` (hence the whole platform) each generate
+`Tile.Construction.Passes.Delay.Spelling.gateSpell.eq_1` locally (`simp [gateSpell]`), and Lean
+refuses to import two modules that both contain it.  Realizing `gateSpell.eq_1` once in
+`Tile.Construction.Passes.Delay.Spelling` itself removes the clash; then
+`Tile.Construction.Passes.Delay.NativeLaw` can import `Tile.Construction.Passes.Delay.SpellInj` and
+discharge the hypothesis.
 
 This module imports only `Tile.Construction.Passes.Delay.Spelling`, so both sides can import it.
 -/

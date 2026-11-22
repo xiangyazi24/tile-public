@@ -128,7 +128,8 @@ equals the installed FAN renderer on FAN's launcher tile), from:
   generated-to-structural FAN alphabet map `g`) at this one tile;
 * OUT's LU tile faces: `(5, [1])` on `zm`, a reader label `ℓr` on `xp`
   (`nativeSpell? q ℓr = spell (.bfReaderStart q)`), none elsewhere (OUT table facts, carried).
-The launch face is `Tile.Construction.Passes.Fan.OutLauncherSpelling.labelName_launch`; the reader face is the new
+The launch face is `Tile.Construction.Passes.Fan.OutLauncherSpelling.labelName_launch`; the reader
+face is the new
 **`labelName_readerStart`** (same certificate method: one `BF0` match, no `FAN0`/`FUP0`, on the
 literal reader string); the frames agree (`frame_eq`: `cbpFrameIndex side = outerFrame side`).
 
@@ -207,14 +208,19 @@ private theorem reader_noFup (side : Fin 4) (q : Bool) (r : String) :
   · fin_cases side <;> cases q <;> decide +kernel
 
 /-- **The two source renderers agree on the BF reader-start label** (the `xp` face of the shared
-launcher), for all four sides: the analogue of `Tile.Construction.Passes.Fan.OutLauncherSpelling.labelName_launch`. -/
+launcher), for all four sides: the analogue of
+`Tile.Construction.Passes.Fan.OutLauncherSpelling.labelName_launch`. -/
 theorem labelName_readerStart (side : Fin 4) (q : Bool) :
     Tile.Construction.Passes.Fan.String.labelName side (.bfReaderStart q) =
-      Tile.Construction.Family.SelectSpelling.sideSpell side (Tile.Construction.Passes.Fan.Spelling.spell (.bfReaderStart q)) := by
-  simp only [Tile.Construction.Passes.Fan.String.labelName, Tile.Construction.Passes.Fan.String.sideSpell, Tile.Construction.Family.SelectSpelling.sideSpell,
+      Tile.Construction.Family.SelectSpelling.sideSpell side
+          (Tile.Construction.Passes.Fan.Spelling.spell (.bfReaderStart q)) := by
+  simp only [Tile.Construction.Passes.Fan.String.labelName,
+      Tile.Construction.Passes.Fan.String.sideSpell,
+      Tile.Construction.Family.SelectSpelling.sideSpell,
     spell_reader, reader_noFan, reader_header, reader_noFup]
 
-theorem frame_eq (side : Fin 4) : Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side = Tile.Construction.Passes.Fan.String.outerFrame side := by
+theorem frame_eq (side : Fin 4) : Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side =
+    Tile.Construction.Passes.Fan.String.outerFrame side := by
   fin_cases side <;> rfl
 
 end Launcher

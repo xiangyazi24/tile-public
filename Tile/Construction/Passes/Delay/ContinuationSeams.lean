@@ -114,9 +114,11 @@ private theorem next_parity (run : DelayRun) :
 
 private theorem next_word_length (run : DelayRun) :
     run.next.word.bits.length = run.word.bits.length := by
-  change (Tile.Construction.Passes.Delay.Word.stageRow run.original.bits (run.generation+1)).length =
+  change (Tile.Construction.Passes.Delay.Word.stageRow run.original.bits
+      (run.generation+1)).length =
     (Tile.Construction.Passes.Delay.Word.stageRow run.original.bits run.generation).length
-  rw [Tile.Construction.Passes.Delay.Word.stageRow_length,Tile.Construction.Passes.Delay.Word.stageRow_length]
+  rw [Tile.Construction.Passes.Delay.Word.stageRow_length,
+      Tile.Construction.Passes.Delay.Word.stageRow_length]
 
 /-- Checked stage_keys retains the exact generation phase on both
 output and idle branches of the original nonfinal stage. -/
@@ -127,9 +129,12 @@ private theorem continuing_phase (run : DelayRun)
     phaseOf run.key = run.generation % 32 := by
   obtain ⟨hdep,hidle⟩ := Tile.Construction.Passes.Delay.Word.stage_keys run.original.bits hw.1 hw.2
   have hkey := Tile.Construction.Passes.Delay.Generation.run_key_eq run
-  by_cases hout : Tile.Construction.Passes.Delay.Transducer.phasePass (Tile.Construction.Passes.Delay.Word.outsBefore run.generation)=run.generation
-  · have hm : Tile.Construction.Passes.Delay.Word.outsBefore run.generation < run.original.bits.length := by
-      have hb := Tile.Construction.Passes.Delay.Word.outsBefore_le_last run.original.bits run.generation hg.le
+  by_cases hout : Tile.Construction.Passes.Delay.Transducer.phasePass
+      (Tile.Construction.Passes.Delay.Word.outsBefore run.generation)=run.generation
+  · have hm : Tile.Construction.Passes.Delay.Word.outsBefore run.generation <
+      run.original.bits.length := by
+      have hb := Tile.Construction.Passes.Delay.Word.outsBefore_le_last run.original.bits
+          run.generation hg.le
       have hsize := hw.2
       omega
     have hk := hdep _ hm
@@ -165,7 +170,8 @@ private theorem next_full_first (run : DelayRun)
           (run.next.word.bits[0]'hL) .lu)) := by
   have h0 := Tile.Construction.Arm.Parents.delayStation_head run.next
     (⟨0,hL⟩ : Fin run.next.word.bits.length) run.next.frame
-  have hc : Tile.Construction.Passes.Out.OutgoingSource.columnOrigin run.next.word.bits.length 0=0 := by
+  have hc : Tile.Construction.Passes.Out.OutgoingSource.columnOrigin run.next.word.bits.length
+      0=0 := by
     rw [Tile.Construction.Passes.Fup.Links.columnOrigin_eq hL]
     simp [pos]
   have hfirst : (placed run.next.frame
@@ -173,7 +179,8 @@ private theorem next_full_first (run : DelayRun)
         Fin run.next.word.bits.length)).moves run.next.frame.turn)).head? =
       some (run.next.frame.place (pos (-1) 1 1),
         Tile.Construction.Passes.Out.OutgoingSource.delayTile run.next.frame.turn
-          (Tile.Construction.Passes.Delay.Reader.readerTile run.mode run.next.parity run.next.initial
+          (Tile.Construction.Passes.Delay.Reader.readerTile run.mode run.next.parity
+              run.next.initial
             (run.next.word.bits[0]'hL) .lu)) := by
     have hs : Tile.Construction.Passes.Out.OutgoingSource.Engine.stateAt (.delay run.next.initial)
         run.next.word.bits 0=run.next.initial := rfl
@@ -263,18 +270,22 @@ private theorem continuing_passNext (run : DelayRun) (f : NativeFrame)
       some (.outgoing ⟨run.next.word,.delay run.next⟩ run.next.frame) := by
   cases hk : run.key with
   | idle ph =>
-    simp only [Tile.Construction.Arm.Passes.passNext,Tile.Construction.Arm.Passes.passPieces,Tile.Construction.Arm.Passes.delayPieces,
-      idle_end run ph hk,List.getLast?_append,List.getLast?_singleton,Option.some_or,Option.bind_some]
+    simp only [Tile.Construction.Arm.Passes.passNext,Tile.Construction.Arm.Passes.passPieces,
+        Tile.Construction.Arm.Passes.delayPieces,
+      idle_end run ph hk,List.getLast?_append,List.getLast?_singleton,Option.some_or,
+          Option.bind_some]
     rfl
   | deposit ph bit first final =>
     cases final with
     | false =>
-      simp only [Tile.Construction.Arm.Passes.passNext,Tile.Construction.Arm.Passes.passPieces,Tile.Construction.Arm.Passes.delayPieces,
+      simp only [Tile.Construction.Arm.Passes.passNext,Tile.Construction.Arm.Passes.passPieces,
+          Tile.Construction.Arm.Passes.delayPieces,
         tail_end run ph bit first hk hc,List.getLast?_append,List.getLast?_cons_cons,
         List.getLast?_singleton,Option.some_or,Option.bind_some]
       rfl
     | true => simp only [hk,Tile.Construction.Passes.Delay.West.continuing,Bool.false_eq_true] at hc
-  | dormant => simp only [hk,Tile.Construction.Passes.Delay.West.continuing,Bool.false_eq_true] at hc
+  | dormant => simp only [hk,Tile.Construction.Passes.Delay.West.continuing,Bool.false_eq_true]
+                  at hc
 
 /-- The whole old generation ends at the emitted head, including after
 actual deletion of the old prefix in the repaired deposit tail. -/
@@ -284,17 +295,20 @@ private theorem continuing_full_last (run : DelayRun)
       placed run.frame (P.moves run.frame.turn)).getLast?=some (emittedHeadLast run) := by
   cases hk : run.key with
   | idle ph =>
-    simp only [Tile.Construction.Arm.Passes.passPieces,Tile.Construction.Arm.Passes.delayPieces,idle_end run ph hk,
+    simp only [Tile.Construction.Arm.Passes.passPieces,Tile.Construction.Arm.Passes.delayPieces,
+        idle_end run ph hk,
       List.flatMap_append,List.flatMap_map,List.flatMap_singleton,List.getLast?_append,
       idle_last run ph hk,Option.some_or]
   | deposit ph bit first final =>
     cases final with
     | false =>
-      simp only [Tile.Construction.Arm.Passes.passPieces,Tile.Construction.Arm.Passes.delayPieces,tail_end run ph bit first hk hc,
+      simp only [Tile.Construction.Arm.Passes.passPieces,Tile.Construction.Arm.Passes.delayPieces,
+          tail_end run ph bit first hk hc,
         List.flatMap_append,List.flatMap_map,List.flatMap_cons,List.flatMap_nil,List.append_nil,
         List.getLast?_append,tail_last run ⟨ph,bit,first,false,hk⟩ hc,Option.some_or]
     | true => simp only [hk,Tile.Construction.Passes.Delay.West.continuing,Bool.false_eq_true] at hc
-  | dormant => simp only [hk,Tile.Construction.Passes.Delay.West.continuing,Bool.false_eq_true] at hc
+  | dormant => simp only [hk,Tile.Construction.Passes.Delay.West.continuing,Bool.false_eq_true]
+                  at hc
 
 /-- The original At clause supplies the two exact scheduler facts. -/
 private theorem scheduled_run_data
@@ -380,17 +394,24 @@ theorem scheduled_delay_continuing_interpass
 /-- The continuing branch of an actual original handoff, with the same
 arbitrary successor object used by the arm recursion. -/
 theorem scheduled_delay_continuing_of_next
-    {n : Nat} {root : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Root} {bay : Fin 3} {s idx i : Nat}
+    {n : Nat} {root : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Root} {bay : Fin 3}
+        {s idx i : Nat}
     (run : DelayRun) (f : NativeFrame)
-    (hA : Tile.Construction.Passes.Out.OutgoingEnvelope.At n root bay s idx i ⟨run.word,.delay run⟩ f)
+    (hA : Tile.Construction.Passes.Out.OutgoingEnvelope.At n root bay s idx i ⟨run.word,.delay run⟩
+        f)
     (hc : Tile.Construction.Passes.Delay.West.continuing run.key=true)
     (ctx' : RunContext) (f' : NativeFrame)
-    (hnext : Tile.Construction.Arm.Passes.passNext ⟨run.word,.delay run⟩ f=some (.outgoing ctx' f')) :
-    Seam ((Tile.Construction.Arm.Passes.passPieces ⟨run.word,.delay run⟩).flatMap fun P => placed f (P.moves f.turn))
-      ((Tile.Construction.Arm.Passes.passPieces ctx').flatMap fun P => placed f' (P.moves f'.turn)) := by
+    (hnext : Tile.Construction.Arm.Passes.passNext ⟨run.word,.delay run⟩ f=some
+        (.outgoing ctx' f')) :
+    Seam ((Tile.Construction.Arm.Passes.passPieces ⟨run.word,.delay run⟩).flatMap fun P =>
+        placed f (P.moves f.turn))
+      ((Tile.Construction.Arm.Passes.passPieces ctx').flatMap fun P =>
+          placed f' (P.moves f'.turn)) := by
   have h := scheduled_delay_continuing_interpass run f hA hc
   have hn := h.1.symm.trans hnext
-  simp only [Option.some.injEq,Tile.Construction.Passes.Out.OutgoingSource.HandoffTarget.outgoing.injEq] at hn
+  simp only
+      [Option.some.injEq,Tile.Construction.Passes.Out.OutgoingSource.HandoffTarget.outgoing.injEq]
+      at hn
   obtain ⟨rfl,rfl⟩ := hn
   exact h.2
 

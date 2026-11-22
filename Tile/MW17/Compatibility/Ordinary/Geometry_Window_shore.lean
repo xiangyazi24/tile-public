@@ -10,8 +10,9 @@ import Tile.MW17.Compatibility.OrdinaryGuard
 set_option autoImplicit false
 
 /-! Literal ordinary-definition comparison input.
-Frozen source: 7b72466be00a4979047e2512c7d0009c2e150126 frozen/Definitions/Def_Tile_Geometry_Window_r3.lean.txt:35
-Only self identifiers are fresh; dependencies still require accepted rows. -/
+Frozen source: 7b72466be00a4979047e2512c7d0009c2e150126
+frozen/Definitions/Def_Tile_Geometry_Window_r3.lean.txt:35 Only self identifiers are fresh;
+dependencies still require accepted rows. -/
 
 namespace Tile.Geometry.Window
 section
@@ -35,11 +36,14 @@ run_cmd do
   let rec binders : Expr → List String
     | .forallE _ _ body bi => reprStr bi :: binders body
     | _ => []
-  unless binders native.type == ["Lean.BinderInfo.implicit", "Lean.BinderInfo.default", "Lean.BinderInfo.default"] &&
-      binders fresh.type == ["Lean.BinderInfo.implicit", "Lean.BinderInfo.default", "Lean.BinderInfo.default"] do
+  unless binders native.type == ["Lean.BinderInfo.implicit", "Lean.BinderInfo.default",
+      "Lean.BinderInfo.default"] &&
+      binders fresh.type == ["Lean.BinderInfo.implicit", "Lean.BinderInfo.default",
+          "Lean.BinderInfo.default"] do
     throwError "ordinary binder inventory differs"
 
-run_cmd _root_.MW17.Compatibility.assertLiteralOrdinaryNoNativeSelf ``Tile.Geometry.Window.shore ``Tile.Geometry.Window.mw17Literal_shore
+run_cmd _root_.MW17.Compatibility.assertLiteralOrdinaryNoNativeSelf ``Tile.Geometry.Window.shore
+            ``Tile.Geometry.Window.mw17Literal_shore
 
 namespace MW17.Compatibility.Ordinary.Geometry_Window_shore
 

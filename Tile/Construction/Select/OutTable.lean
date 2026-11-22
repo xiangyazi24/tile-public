@@ -14,11 +14,11 @@ public import Tile.Construction.Select.Table
 
 OUT is the pass in which the winner sides of the BF driver differ: the side-`d`
 table writes `LIVE` on segment `turnSeg d k = (k - d) mod 4` of the `B†`
-record (`Tile.Construction.Passes.Out.CarriedWord.outStep d`, `b2.py` `out`), which is why the four sides
-are four tables (`design-round5/cbp/bf_side_conjugacy.json`).  This module
+record (`Tile.Construction.Passes.Out.CarriedWord.outStep d`, `b2.py` `out`), which is why the four
+sides are four tables (`design-round5/cbp/bf_side_conjugacy.json`).  This module
 proves, for every table that passes the OUT code checks, that the physical
-OUT pass computes `Tile.Construction.Passes.Out.CarriedWord.outPass d` on the whole carried word, and at
-the end of the ALIGN/PACE phase computes `out_pass`: `LIVE` on
+OUT pass computes `Tile.Construction.Passes.Out.CarriedWord.outPass d` on the whole carried word,
+and at the end of the ALIGN/PACE phase computes `out_pass`: `LIVE` on
 `outSide d k` of record `j + 1`, handing off the `bterm` (LIFT_1) head when
 that segment has a takeable flag and exposing no live key otherwise (HALT).
 
@@ -93,12 +93,14 @@ def outAlphabet : List Sym :=
   [Sym.D false, Sym.D true, Sym.B false false, Sym.B false true, Sym.B true false,
     Sym.B true true, Sym.SEG false, Sym.SEG true] ++ flagAlphabet ++ auxAlphabet
 
-/-- **The OUT code table** of a table for winner side `d` (`Tile.Construction.Select.Reach`): the pairs reachable from
-`(ph0, oq0N)` under the wrapped finite OUT scan, in the tuple form `outCodeOf` reads. -/
+/-- **The OUT code table** of a table for winner side `d` (`Tile.Construction.Select.Reach`): the
+pairs reachable from `(ph0, oq0N)` under the wrapped finite OUT scan, in the tuple form `outCodeOf`
+reads. -/
 def outReachCode (D : Data) (d : Fin 4) (start : ℕ) :
     List ((ℕ × ℕ × Bool) × (ℕ × ℕ × Bool × ℕ × Bool × Bool) × ℕ) :=
   (scanReach (gstep (outStepN d)) (admG outAdm) outAlphabet D outKeyCode start (ph0, oq0N)).map
-    fun x => (x.1.1, (x.1.2.1, x.1.2.2.dig, x.1.2.2.insel, x.1.2.2.seg, x.1.2.2.tgt, x.1.2.2.ok), x.2)
+    fun x => (x.1.1, (x.1.2.1, x.1.2.2.dig, x.1.2.2.insel, x.1.2.2.seg, x.1.2.2.tgt, x.1.2.2.ok),
+                x.2)
 
 theorem turnSeg_lt (d : Fin 4) (k : ℕ) : turnSeg d k < 4 := Nat.mod_lt _ (by norm_num)
 
@@ -184,7 +186,8 @@ theorem isD_cbSyms (ss : Option ℕ) : ∀ (i : ℕ) (cb : List (List (Bool × B
 theorem isD_recsFrom (c : Content) (mk : Marks) : ∀ (k r : ℕ), (recsFrom c mk r k).countP isD = 0
   | 0, r => by simp [recsFrom]
   | k + 1, r => by
-      simp only [recsFrom, recSyms, List.countP_append, List.countP_cons, isD_recsFrom c mk k (r + 1)]
+      simp only [recsFrom, recSyms, List.countP_append, List.countP_cons,
+          isD_recsFrom c mk k (r + 1)]
       have : (segsOf c mk.live mk.em mk.t r).countP isD = 0 :=
         List.countP_eq_zero.mpr fun x hx => by
           have := inSeg_segsOf c _ _ _ r x hx

@@ -114,7 +114,8 @@ theorem take_taken {q : SState} {s : Sym} {a : Act} {s' : Sym} {q' : SState}
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
 
-theorem tab_keyALIGN (i : Fin 4) : (Tile.Construction.Labels.SelExhaustion.tab i).base.keyALIGN = 0 := by
+theorem tab_keyALIGN (i : Fin 4) : (Tile.Construction.Labels.SelExhaustion.tab i).base.keyALIGN =
+    0 := by
   fin_cases i <;> rfl
 
 /-- **SELECT continuation (CanonTrace).** An even semantic TAKE station on a word that encodes
@@ -123,34 +124,43 @@ output extends the station's written prefix and written bit. -/
 theorem take_exit (role : SelectStationRole) (htake : role.IsTake) (hodd : role.odd = false)
     {W p : Nat} {s : Fin 4}
     (hEnc : Tile.Construction.Select.Payload.Encodes code hcode W role.word.bits p s) :
-    ∃ exit : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.CbpExit role.word role.side role.odd 3,
+    ∃ exit : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.CbpExit role.word role.side
+        role.odd 3,
       exit.key = .align ∧ role.trace.writtenPrefix ++ [role.trace.row.bp] <+: exit.output := by
   obtain ⟨d, hd⟩ : ∃ d, Tile.Construction.Seed.MacroSeedLane.sideIdx d = role.side :=
-    (Finite.surjective_of_injective Tile.Construction.Invariant.FirstDecodeChronology.sideIdx_injective) role.side
+    (Finite.surjective_of_injective
+        Tile.Construction.Invariant.FirstDecodeChronology.sideIdx_injective) role.side
   have hD : Tile.Construction.Passes.Out.OutgoingSource.cbpData role.side role.odd =
-      Tile.Construction.Family.Select.evenData (Tile.Construction.Seed.MacroSeedLane.sideIdx d) := by
+      Tile.Construction.Family.Select.evenData (Tile.Construction.Seed.MacroSeedLane.sideIdx
+          d) := by
     rw [hodd, ← hd]; rfl
   -- the actual option path of the TAKE station, as an effect path
   have hpath := role.trace.path
   rw [hD] at hpath
   obtain ⟨events, hev⟩ := effectPath_of_outputPath namedTakeB hpath
-  have hr : role.trace.row ∈ (Tile.Construction.Family.Select.evenData (Tile.Construction.Seed.MacroSeedLane.sideIdx d)).rows := by
+  have hr : role.trace.row ∈ (Tile.Construction.Family.Select.evenData
+      (Tile.Construction.Seed.MacroSeedLane.sideIdx d)).rows := by
     have := role.trace.row_mem
     rwa [hD] at this
   have hbit : role.word.bits[role.column.val]? = some role.trace.row.b := by
     rw [role.trace.read_eq, List.getElem?_eq_getElem role.column.isLt]
-  have hk : 4 ≤ (Tile.Construction.Family.Select.evenData (Tile.Construction.Seed.MacroSeedLane.sideIdx d)).keyOf role.trace.row.s := by
-    have := Tile.Construction.Invariant.StationTake.take_source_keyed role.side role.odd role.trace.row.s
+  have hk : 4 ≤ (Tile.Construction.Family.Select.evenData
+      (Tile.Construction.Seed.MacroSeedLane.sideIdx d)).keyOf role.trace.row.s := by
+    have := Tile.Construction.Invariant.StationTake.take_source_keyed role.side role.odd
+        role.trace.row.s
       role.trace.row.b role.trace.row.bp role.trace.row.t htake.2
     rwa [hD] at this
-  have hpath' : EffectPath (Tile.Construction.Family.Select.evenData (Tile.Construction.Seed.MacroSeedLane.sideIdx d)) namedTakeB 3
+  have hpath' : EffectPath (Tile.Construction.Family.Select.evenData
+      (Tile.Construction.Seed.MacroSeedLane.sideIdx d)) namedTakeB 3
       (role.word.bits.take role.column.val) role.trace.writtenPrefix events role.trace.row.s := by
     rw [role.trace.source_eq]; exact hev
-  have hc := (Tile.Construction.Take.PrimeRecognition.canonical_current_iff_named code hcode d W role.word.bits p s
+  have hc := (Tile.Construction.Take.PrimeRecognition.canonical_current_iff_named code hcode d W
+      role.word.bits p s
     hEnc role.column.val role.trace.row hr hbit hk role.trace.writtenPrefix events hpath').mpr
     htake.2
   obtain ⟨dig, cb, probe, hfr, -, hw, hsel⟩ := hc
-  set cc := Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig cb probe with hcc
+  set cc := Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig cb probe with
+      hcc
   set body := rowF cc (selInMarks (p, s)) with hbody
   generalize hI : role.word.bits.take role.column.val ++ [role.trace.row.b] = I at hsel
   generalize hO : role.trace.writtenPrefix ++ [role.trace.row.bp] = O at hsel
@@ -174,7 +184,8 @@ theorem take_exit (role : SelectStationRole) (htake : role.IsTake) (hodd : role.
   -- the installed option path of the header, the body and `E`
   obtain ⟨hph, hfin⟩ := render_phRun cc hfr (selInMarks (p, s)) rfl
   have halpha := rowF_sel cc (p, s)
-  have hFact := Tile.Construction.Take.PrimeRecognition.prefixEffectFact_even (Tile.Construction.Seed.MacroSeedLane.sideIdx d)
+  have hFact := Tile.Construction.Take.PrimeRecognition.prefixEffectFact_even
+      (Tile.Construction.Seed.MacroSeedLane.sideIdx d)
   obtain ⟨t0, hH, hc0⟩ := hFact.header_forward
   obtain ⟨t1, hB, hc1⟩ := effect_of_frun _ _ _ hFact hrunBody ph0 t0 halpha hph hc0
   rw [hfin] at hc1
@@ -184,33 +195,41 @@ theorem take_exit (role : SelectStationRole) (htake : role.IsTake) (hodd : role.
   have h6E : (encF Sym.E).take 6 = encF Sym.E := by rw [← hE6, List.take_length]
   rw [h6E] at hEp
   -- the end key is ALIGN
-  have hend := List.all_eq_true.mp (Tile.Construction.Select.ExitTake.evenData_selEnd (Tile.Construction.Seed.MacroSeedLane.sideIdx d))
+  have hend := List.all_eq_true.mp (Tile.Construction.Select.ExitTake.evenData_selEnd
+      (Tile.Construction.Seed.MacroSeedLane.sideIdx d))
     _ hx
   have hend' := List.all_eq_true.mp hend false (by simp)
   simp only [Bool.and_eq_true, beq_iff_eq] at hend'
   obtain ⟨hscan, hkey⟩ := hend'
-  have hst := Tile.Construction.Select.ExitTake.scan_eq (Tile.Construction.Select.ExitTake.evenData_wf
+  have hst := Tile.Construction.Select.ExitTake.scan_eq
+      (Tile.Construction.Select.ExitTake.evenData_wf
     (Tile.Construction.Seed.MacroSeedLane.sideIdx d)) false hEp hscan
   rw [hst] at hkey
   have hsigT : (sig qEnd).2.2.2 = true := htakenEnd
   rw [tab_keyALIGN] at hkey
-  have hkey' : (Tile.Construction.Family.Select.evenData (Tile.Construction.Seed.MacroSeedLane.sideIdx d)).keyOf tEnd = 0 := by
+  have hkey' : (Tile.Construction.Family.Select.evenData
+      (Tile.Construction.Seed.MacroSeedLane.sideIdx d)).keyOf tEnd = 0 := by
     simpa [hsigT] using hkey
   -- the whole installed path on the word
   have hAll := hH.append (hB.append hEp)
   have hword : role.word.bits = [true] ++ (body.flatMap encF ++ encF Sym.E) := by
-    rw [hw, Tile.Construction.Select.Payload.rowWord, render_eq_rowF, Tile.Construction.Select.SiteIndex.bits_append,
-      Tile.Construction.Select.SiteIndex.bits_cons, Tile.Construction.Select.SiteIndex.bits_nil, List.append_nil]
+    rw [hw, Tile.Construction.Select.Payload.rowWord, render_eq_rowF,
+        Tile.Construction.Select.SiteIndex.bits_append,
+      Tile.Construction.Select.SiteIndex.bits_cons, Tile.Construction.Select.SiteIndex.bits_nil,
+          List.append_nil]
     rfl
   rw [← hword] at hAll
   have hP := hAll.output
   rw [← hD] at hP
   have hlen : 0 < role.word.bits.length := by rw [hword]; simp
   have hcol : role.word.bits.length - 1 + 1 = role.word.bits.length := by omega
-  have hsplit := Tile.Construction.Passes.Out.Word.split_last role.word.bits (role.word.bits.length - 1) hcol
+  have hsplit := Tile.Construction.Passes.Out.Word.split_last role.word.bits
+      (role.word.bits.length - 1) hcol
   rw [hsplit] at hP
-  obtain ⟨out', u, r, hp, hrm, hrs, hrb, hoe, hrt⟩ := Tile.Construction.Passes.Out.Word.outputPath_snoc_inv _ _ hP
-  let exit : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.CbpExit role.word role.side role.odd 3 :=
+  obtain ⟨out', u, r, hp, hrm, hrs, hrb, hoe, hrt⟩ :=
+      Tile.Construction.Passes.Out.Word.outputPath_snoc_inv _ _ hP
+  let exit : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.CbpExit role.word role.side
+      role.odd 3 :=
     ⟨⟨role.word.bits.length - 1, by omega⟩, hcol, ⟨out', u, hp, r, hrm, hrs, hrb⟩, .align, by
       show (Tile.Construction.Passes.Out.OutgoingSource.cbpData role.side role.odd).keyOf r.t = 0
       rw [hD, hrt]; exact hkey'⟩

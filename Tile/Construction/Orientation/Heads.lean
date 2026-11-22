@@ -36,8 +36,10 @@ open Tile.Construction.Passes.Out.OutgoingSource.PaperStatic
 open Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Spelling
 open Tile.Construction.Orientation.Projection
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
-  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory Tile.Construction.Passes.Delay.DepositRepairStock.E
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
+  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+      Tile.Construction.Passes.Delay.DepositRepairStock.E
   Tile.Construction.Platform.Construction.simulator
 
 /-- The original Q6D HEAD LU, with the even incoming face restored. -/
@@ -94,27 +96,33 @@ theorem base_closed (parity : Bool) (e : Direction 3) (s : String)
     cases parity <;> rfl
 
 theorem rotation_zm (turn : Fin 4) :
-    (Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow turn.val)) zm = zm := by
+    (Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow turn.val))
+        zm = zm := by
   generalize Tile.Construction.Native.QT.rhoPow turn.val = q
   cases q <;> rfl
 
 theorem inverse_rotation_zm (turn : Fin 4) :
-    (Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow turn.val)).symm zm = zm := by
-  apply (Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow turn.val)).injective
+    (Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow
+        turn.val)).symm zm = zm := by
+  apply (Tile.Construction.Family.FrameAction.dirPerm
+      (Tile.Construction.Native.QT.rhoPow turn.val)).injective
   simpa only [Equiv.apply_symm_apply] using (rotation_zm turn).symm
 
 theorem input_face (parity : Bool) (turn : Fin 4) :
     ordinaryHead parity turn zm =
       some (Tile.Construction.Frames.Frozen.label turn (inputLabel parity)) := by
-  change (base parity ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow turn.val)).symm zm)).map
+  change (base parity ((Tile.Construction.Family.FrameAction.dirPerm
+      (Tile.Construction.Native.QT.rhoPow turn.val)).symm zm)).map
     (Tile.Construction.Frames.Frozen.label turn) = _
   rw [inverse_rotation_zm, base_input] <;> rfl
 
 theorem output_face (parity : Bool) (turn : Fin 4) :
     ordinaryHead parity turn (output turn) =
       some (Tile.Construction.Frames.Frozen.label turn (outputLabel parity)) := by
-  change (base parity ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow turn.val)).symm
-    ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow turn.val)) xp))).map
+  change (base parity ((Tile.Construction.Family.FrameAction.dirPerm
+      (Tile.Construction.Native.QT.rhoPow turn.val)).symm
+    ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow turn.val))
+        xp))).map
       (Tile.Construction.Frames.Frozen.label turn) = _
   rw [Equiv.symm_apply_apply, base_output] <;> rfl
 
@@ -122,14 +130,18 @@ theorem output_face (parity : Bool) (turn : Fin 4) :
 theorem support (parity : Bool) (turn : Fin 4) (e : Direction 3)
     (h : ordinaryHead parity turn e ≠ none) : e = zm ∨ e = output turn := by
   have hbase : base parity
-      ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow turn.val)).symm e) ≠ none :=
-    (Tile.Construction.Passes.Delay.DepositRepairStock.map_ne_none (Tile.Construction.Frames.Frozen.label turn) _).mp h
+      ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow
+          turn.val)).symm e) ≠ none :=
+    (Tile.Construction.Passes.Delay.DepositRepairStock.map_ne_none
+        (Tile.Construction.Frames.Frozen.label turn) _).mp h
   rcases base_support parity _ hbase with hi | ho
   · exact Or.inl (by
-      have he := congrArg (Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow turn.val)) hi
+      have he := congrArg (Tile.Construction.Family.FrameAction.dirPerm
+          (Tile.Construction.Native.QT.rhoPow turn.val)) hi
       simpa only [Equiv.apply_symm_apply, rotation_zm] using he)
   · exact Or.inr (by
-      have he := congrArg (Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow turn.val)) ho
+      have he := congrArg (Tile.Construction.Family.FrameAction.dirPerm
+          (Tile.Construction.Native.QT.rhoPow turn.val)) ho
       simpa only [Equiv.apply_symm_apply, output] using he)
 
 /-- The two structural roles are individually the installed two Q6D keys. -/
@@ -140,8 +152,10 @@ theorem base_eq_installed (parity : Bool) :
   · exact Tile.Construction.Prefix.Decrement.even_key.symm
   · exact Tile.Construction.Prefix.Decrement.odd_key.symm
 
-theorem base_member (parity : Bool) : base parity ∈ Tile.Construction.Family.FamiliesSmall.q6dFamily.stock := by
-  rw [Tile.Construction.Family.FamiliesSmall.q6dFamily, Tile.Construction.Family.Family.stock_ofList]
+theorem base_member (parity : Bool) : base parity ∈
+    Tile.Construction.Family.FamiliesSmall.q6dFamily.stock := by
+  rw [Tile.Construction.Family.FamiliesSmall.q6dFamily,
+      Tile.Construction.Family.Family.stock_ofList]
   apply List.mem_toFinset.mpr
   rw [base_eq_installed]
   cases parity <;> simp [Tile.Construction.Family.FamiliesSmall.q6dKeys]
@@ -157,13 +171,16 @@ theorem base_coverage (tile : PhysicalTile 3 String)
 /-- Normalize only the designated Q6D catalog row, including frame zero. -/
 theorem catalog_stock (turn : Fin 4) :
     (Tile.Construction.Labels.Inventory.r5Inventory.family (.q6d turn)).stock =
-      (Tile.Construction.Frames.Frozen.family turn Tile.Construction.Family.FamiliesSmall.q6dFamily).stock := by
+      (Tile.Construction.Frames.Frozen.family turn
+          Tile.Construction.Family.FamiliesSmall.q6dFamily).stock := by
   by_cases hz : turn.val = 0
   · have ht : turn = 0 := Fin.ext hz
     subst turn
     change Tile.Construction.Family.FamiliesSmall.q6dFamily.stock =
-      (Tile.Construction.Frames.Frozen.family 0 Tile.Construction.Family.FamiliesSmall.q6dFamily).stock
-    exact (Tile.Construction.Frames.Frozen.stock_family_zero Tile.Construction.Family.FamiliesSmall.q6dFamily).symm
+      (Tile.Construction.Frames.Frozen.family 0
+          Tile.Construction.Family.FamiliesSmall.q6dFamily).stock
+    exact (Tile.Construction.Frames.Frozen.stock_family_zero
+        Tile.Construction.Family.FamiliesSmall.q6dFamily).symm
   · change (if turn.val = 0 then Tile.Construction.Family.FamiliesSmall.q6dFamily else
       Tile.Construction.Frames.FrozenFamilies.frame .q6d turn).stock = _
     rw [if_neg hz] <;> rfl
@@ -185,18 +202,22 @@ theorem member_U0 (parity : Bool) (turn : Fin 4) :
   exact Tile.Construction.Frames.Frozen.mem_stock_image (base_member parity)
 
 theorem not_delete6 (parity : Bool) (turn : Fin 4) :
-    ¬ Tile.Construction.Prefix.ProbeTailForkReplacementDesign.Delete6 (ordinaryHead parity turn) := by
+    ¬ Tile.Construction.Prefix.ProbeTailForkReplacementDesign.Delete6
+        (ordinaryHead parity turn) := by
   intro hdelete
   obtain ⟨j, p, _, he⟩ := (Tile.Construction.FrameZero.ApexSeamRepair.delete6_iff _).mp hdelete
-  have hcover : Tile.Construction.Passes.Delay.DepositRepairStock.PortCover (ordinaryHead parity turn) :=
+  have hcover : Tile.Construction.Passes.Delay.DepositRepairStock.PortCover
+      (ordinaryHead parity turn) :=
     ⟨zm, output turn, support parity turn⟩
   rw [he] at hcover
   exact Tile.Construction.Passes.Delay.DepositRepairStock.not_cover_of_three _
     (Tile.Construction.Passes.Delay.DepositRepairStock.oldFork_three j p) hcover
 
 theorem seam_unchanged (parity : Bool) (turn : Fin 4) :
-    Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll (ordinaryHead parity turn) = ordinaryHead parity turn :=
-  Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll_of_not_delete6 _ (not_delete6 parity turn)
+    Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll (ordinaryHead parity turn) =
+        ordinaryHead parity turn :=
+  Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll_of_not_delete6 _
+      (not_delete6 parity turn)
 
 /-- The actual P5 row keeps the original source witness for each generator. -/
 theorem seam_generator_coverage (turn : Fin 4)
@@ -205,7 +226,8 @@ theorem seam_generator_coverage (turn : Fin 4)
       (Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.family (.q6d turn)).gen i =
         ordinaryHead parity turn := by
   obtain ⟨parity, hp⟩ := catalog_coverage turn _
-    (Tile.Construction.Family.Family.gen_mem_stock (Tile.Construction.Labels.Inventory.r5Inventory.family (.q6d turn)) i)
+    (Tile.Construction.Family.Family.gen_mem_stock
+        (Tile.Construction.Labels.Inventory.r5Inventory.family (.q6d turn)) i)
   exact ⟨parity, (congrArg Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll hp).trans
     (seam_unchanged parity turn)⟩
 
@@ -220,11 +242,14 @@ theorem not_deleted (parity : Bool) (turn : Fin 4) :
     (base parity) (base_closed parity) turn
 
 theorem member_star (parity : Bool) (turn : Fin 4) :
-    ordinaryHead parity turn ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock :=
-  Tile.Construction.Passes.Delay.DepositRepairStock.old_mem_star _ (member_U5 parity turn) (not_deleted parity turn)
+    ordinaryHead parity turn ∈
+        Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock :=
+  Tile.Construction.Passes.Delay.DepositRepairStock.old_mem_star _ (member_U5 parity turn)
+      (not_deleted parity turn)
 
 theorem nonblank (parity : Bool) (turn : Fin 4) :
-    Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.nonblank (ordinaryHead parity turn) = true :=
+    Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.nonblank (ordinaryHead parity turn) =
+        true :=
   nonblank_of_face _ zm _ (input_face parity turn)
 
 end Tile.Construction.Orientation.Heads

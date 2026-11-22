@@ -41,7 +41,8 @@ theorem mw17Literal_EquivalentProductions_iff
     (slice : Blocks.SliceEmbedding targetDim simulatorDim)
     (simulator : System simulatorDim SimulatorLabel)
     (target : System targetDim TargetLabel) :
-    Tile.Simulation.mw17Literal_EquivalentProductions R slice simulator target ↔ Tile.Simulation.EquivalentProductions R slice simulator target := by
+    Tile.Simulation.mw17Literal_EquivalentProductions R slice simulator target ↔
+        Tile.Simulation.EquivalentProductions R slice simulator target := by
   constructor
   · intro x
     exact ⟨x.producible_images, x.terminal_images, x.clean⟩
@@ -54,38 +55,55 @@ end Tile.Simulation
 namespace MW17.Compatibility.Records.Simulation_EquivalentProductions
 open MW17.Compatibility
 universe receipt_u0 receipt_u1
-run_cmd assertLiteralRecordMetadata ``Tile.Simulation.mw17Literal_EquivalentProductions ``Tile.Simulation.EquivalentProductions
+run_cmd assertLiteralRecordMetadata ``Tile.Simulation.mw17Literal_EquivalentProductions
+            ``Tile.Simulation.EquivalentProductions
 
 theorem literal_carrier_type :
     (literal_const_type% @Tile.Simulation.EquivalentProductions.{receipt_u0, receipt_u1}) =
-      (literal_record_type% @Tile.Simulation.mw17Literal_EquivalentProductions.{receipt_u0, receipt_u1}
-        replacing Tile.Simulation.mw17Literal_EquivalentProductions with Tile.Simulation.EquivalentProductions) := rfl
+      (literal_record_type% @Tile.Simulation.mw17Literal_EquivalentProductions.{receipt_u0,
+                              receipt_u1}
+        replacing Tile.Simulation.mw17Literal_EquivalentProductions with
+            Tile.Simulation.EquivalentProductions) := rfl
 
 theorem literal_constructor_type :
     (literal_const_type% @Tile.Simulation.EquivalentProductions.mk.{receipt_u0, receipt_u1}) =
-      (literal_record_type% @Tile.Simulation.mw17Literal_EquivalentProductions.mk.{receipt_u0, receipt_u1}
-        replacing Tile.Simulation.mw17Literal_EquivalentProductions with Tile.Simulation.EquivalentProductions) := rfl
+      (literal_record_type% @Tile.Simulation.mw17Literal_EquivalentProductions.mk.{receipt_u0,
+                              receipt_u1}
+        replacing Tile.Simulation.mw17Literal_EquivalentProductions with
+            Tile.Simulation.EquivalentProductions) := rfl
 
 theorem literal_field_producible_images_type :
-    (literal_const_type% @Tile.Simulation.EquivalentProductions.producible_images.{receipt_u0, receipt_u1}) =
-      (literal_record_type% @Tile.Simulation.mw17Literal_EquivalentProductions.producible_images.{receipt_u0, receipt_u1}
-        replacing Tile.Simulation.mw17Literal_EquivalentProductions with Tile.Simulation.EquivalentProductions) := rfl
+    (literal_const_type% @Tile.Simulation.EquivalentProductions.producible_images.{receipt_u0,
+                            receipt_u1}) =
+      (literal_record_type%
+          @Tile.Simulation.mw17Literal_EquivalentProductions.producible_images.{receipt_u0,
+              receipt_u1}
+        replacing Tile.Simulation.mw17Literal_EquivalentProductions with
+            Tile.Simulation.EquivalentProductions) := rfl
 
 theorem literal_field_terminal_images_type :
-    (literal_const_type% @Tile.Simulation.EquivalentProductions.terminal_images.{receipt_u0, receipt_u1}) =
-      (literal_record_type% @Tile.Simulation.mw17Literal_EquivalentProductions.terminal_images.{receipt_u0, receipt_u1}
-        replacing Tile.Simulation.mw17Literal_EquivalentProductions with Tile.Simulation.EquivalentProductions) := rfl
+    (literal_const_type% @Tile.Simulation.EquivalentProductions.terminal_images.{receipt_u0,
+                            receipt_u1}) =
+      (literal_record_type%
+          @Tile.Simulation.mw17Literal_EquivalentProductions.terminal_images.{receipt_u0,
+              receipt_u1}
+        replacing Tile.Simulation.mw17Literal_EquivalentProductions with
+            Tile.Simulation.EquivalentProductions) := rfl
 
 theorem literal_field_clean_type :
     (literal_const_type% @Tile.Simulation.EquivalentProductions.clean.{receipt_u0, receipt_u1}) =
-      (literal_record_type% @Tile.Simulation.mw17Literal_EquivalentProductions.clean.{receipt_u0, receipt_u1}
-        replacing Tile.Simulation.mw17Literal_EquivalentProductions with Tile.Simulation.EquivalentProductions) := rfl
+      (literal_record_type% @Tile.Simulation.mw17Literal_EquivalentProductions.clean.{receipt_u0,
+                              receipt_u1}
+        replacing Tile.Simulation.mw17Literal_EquivalentProductions with
+            Tile.Simulation.EquivalentProductions) := rfl
 
 end MW17.Compatibility.Records.Simulation_EquivalentProductions
 
 #print axioms MW17.Compatibility.Records.Simulation_EquivalentProductions.literal_carrier_type
 #print axioms MW17.Compatibility.Records.Simulation_EquivalentProductions.literal_constructor_type
-#print axioms MW17.Compatibility.Records.Simulation_EquivalentProductions.literal_field_producible_images_type
-#print axioms MW17.Compatibility.Records.Simulation_EquivalentProductions.literal_field_terminal_images_type
+#print axioms
+    MW17.Compatibility.Records.Simulation_EquivalentProductions.literal_field_producible_images_type
+#print axioms
+    MW17.Compatibility.Records.Simulation_EquivalentProductions.literal_field_terminal_images_type
 #print axioms MW17.Compatibility.Records.Simulation_EquivalentProductions.literal_field_clean_type
 #print axioms Tile.Simulation.mw17Literal_EquivalentProductions_iff

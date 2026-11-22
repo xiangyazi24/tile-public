@@ -9,20 +9,22 @@ import Tile.Construction.Orientation.RaceRet
 /-!
 # Orientation cone, odd Q6 core: CHAIN children, the seal case, port exclusion for CHAIN roles
 
-The CHAIN roles (`Tile.Construction.Passes.Lift.ChainStock.Role` = working reset ⊕ periodic return ⊕ retained seal) are
-the reset, return and seal sources of `Tile.Construction.Orientation.OddCore` with the same input: the CHAIN
-input face `inF` agrees with the family input `roleIn` on every role (`reset_inF`, `ret_inF`; the
-seal input is `sealInF` on both sides).  So a CHAIN child (`Tile.Construction.Prefix.SealReceivers.ChainChild`) is
-an odd-core source on that input (`chain_src`): the CHAIN alias needs no new source.
+The CHAIN roles (`Tile.Construction.Passes.Lift.ChainStock.Role` = working reset ⊕ periodic return ⊕
+retained seal) are the reset, return and seal sources of `Tile.Construction.Orientation.OddCore`
+with the same input: the CHAIN input face `inF` agrees with the family input `roleIn` on every role
+(`reset_inF`, `ret_inF`; the seal input is `sealInF` on both sides).  So a CHAIN child
+(`Tile.Construction.Prefix.SealReceivers.ChainChild`) is an odd-core source on that input
+(`chain_src`): the CHAIN alias needs no new source.
 
 `seal_case`: the `ConeLaw` clause of every retained seal source, from
-`Tile.Construction.Prefix.SealReceivers.positive_contact_internal`, with its CHAIN children as odd-core sources and
-one child outside the block: the PROBE launch output (`ProbeLaunch`).
+`Tile.Construction.Prefix.SealReceivers.positive_contact_internal`, with its CHAIN children as
+odd-core sources and one child outside the block: the PROBE launch output (`ProbeLaunch`).
 
 `hinOK_reset`, `hinOK_ret`, `hinOK_seal`: the input face of a CHAIN role carries the spelled input
-wire `spellW (inW r)` (`Tile.Construction.Prefix.ProbeTailRouteChainReceiver.node_input`).  No input wire is the final
-launch (`inW_ne_launch`), so the wire is a private CHAIN wire (`c43-r1-Q…`, byte `7` = `Q`) or the
-public reset entry (byte `7` checked on the literal), and its framed label is not a port label.
+wire `spellW (inW r)` (`Tile.Construction.Prefix.ProbeTailRouteChainReceiver.node_input`).  No input
+wire is the final launch (`inW_ne_launch`), so the wire is a private CHAIN wire (`c43-r1-Q…`, byte
+`7` = `Q`) or the public reset entry (byte `7` checked on the literal), and its framed label is not
+a port label.
 
 No `sorry`, `axiom` or `native_decide`; no stock is enumerated.
 -/
@@ -36,12 +38,17 @@ open Tile.Construction.Family.OwnedFrame (turnJ tile_face)
 open Tile.Construction.Passes.Delay.DepositRepairStock (starInventory)
 open Tile.Construction.Prefix.ProbeTailRouteChainWire (W spellW)
 open Tile.Construction.Prefix.ProbeTailRouteChainTyped (inF inW)
-open Tile.Construction.Orientation.OddCore (Src tileRaw input tileRaw_reset tileRaw_ret tileRaw_seal input_reset
+open Tile.Construction.Orientation.OddCore (Src tileRaw input tileRaw_reset tileRaw_ret tileRaw_seal
+    input_reset
   input_ret input_seal)
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
-  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
-  Tile.Construction.Platform.Construction.simulator Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
+  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+      Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
+  Tile.Construction.Platform.Construction.simulator
+      Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
 
 /-! ## 1. CHAIN inputs are the family inputs -/
 
@@ -55,13 +62,16 @@ theorem ret_inF (r : Tile.Construction.Prefix.Return.Role) :
     inF (.inr (.inl r)) = Tile.Construction.Prefix.PeriodicReturnContact.roleIn r := by
   cases r with
   | entrance i =>
-    change Tile.Construction.Prefix.ProbeTailRouteChainTyped.retInF (.entrance i) = Tile.Construction.Prefix.PeriodicReturnContact.entIn i
+    change Tile.Construction.Prefix.ProbeTailRouteChainTyped.retInF (.entrance i) =
+        Tile.Construction.Prefix.PeriodicReturnContact.entIn i
     revert i; decide
   | middle i =>
-    change Tile.Construction.Prefix.ProbeTailRouteChainTyped.retInF (.middle i) = Tile.Construction.Prefix.PeriodicReturnContact.midIn i
+    change Tile.Construction.Prefix.ProbeTailRouteChainTyped.retInF (.middle i) =
+        Tile.Construction.Prefix.PeriodicReturnContact.midIn i
     revert i; decide
   | terminal i =>
-    change Tile.Construction.Prefix.ProbeTailRouteChainTyped.retInF (.terminal i) = Tile.Construction.Prefix.PeriodicReturnContact.termIn i
+    change Tile.Construction.Prefix.ProbeTailRouteChainTyped.retInF (.terminal i) =
+        Tile.Construction.Prefix.PeriodicReturnContact.termIn i
     revert i; decide
   | fork => rfl
 
@@ -72,7 +82,8 @@ def ofChain (turn : Fin 4) : Tile.Construction.Passes.Lift.ChainStock.Role → S
   | .inr (.inr r) => .seal turn r
 
 theorem ofChain_tile (turn : Fin 4) (r : Tile.Construction.Passes.Lift.ChainStock.Role) :
-    tileRaw (ofChain turn r) = Tile.Construction.Frames.Frozen.tile turn (Tile.Construction.Passes.Lift.ChainStock.faces r) := by
+    tileRaw (ofChain turn r) = Tile.Construction.Frames.Frozen.tile turn
+        (Tile.Construction.Passes.Lift.ChainStock.faces r) := by
   rcases r with r | r | r
   · rw [ofChain, tileRaw_reset]; rfl
   · rw [ofChain, tileRaw_ret]; rfl
@@ -116,13 +127,15 @@ theorem inW_ne_launch : ∀ r : Tile.Construction.Passes.Lift.ChainStock.Role, i
         (try split_ifs) <;> (intro h; cases h)
   | .inr (.inr r) => (Tile.Construction.Prefix.SealReceivers.sealInW_ne r).2
 
-theorem resetEntry_byte7 : Tile.Construction.Orientation.RaceRet.byte7OK (spellW .resetEntry) = true := by
+theorem resetEntry_byte7 : Tile.Construction.Orientation.RaceRet.byte7OK (spellW .resetEntry) =
+    true := by
   decide
 
 /-- The spelled input wire of every CHAIN role has an admissible byte `7`. -/
 theorem inW_byte7 (r : Tile.Construction.Passes.Lift.ChainStock.Role) :
     Tile.Construction.Orientation.RaceRet.byte7OK (spellW (inW r)) = true := by
-  rcases Tile.Construction.Prefix.ProbeTailChainPrivateWire.wire_classification (inW r) with h | h | h
+  rcases Tile.Construction.Prefix.ProbeTailChainPrivateWire.wire_classification (inW r) with
+      h | h | h
   · obtain ⟨tail, ht⟩ := Tile.Construction.Prefix.SealReceivers.q_of_chainCls h
     rw [ht]
     unfold Tile.Construction.Orientation.RaceRet.byte7OK
@@ -133,19 +146,22 @@ theorem inW_byte7 (r : Tile.Construction.Passes.Lift.ChainStock.Role) :
 
 /-- **The input face of a framed CHAIN role is not a port face.** -/
 theorem chain_not_port (turn : Fin 4) (r : Tile.Construction.Passes.Lift.ChainStock.Role) :
-    ¬ Tile.Construction.Orientation.Cone.PortFace (tileRaw (ofChain turn r)) (input (ofChain turn r)) := by
+    ¬ Tile.Construction.Orientation.Cone.PortFace (tileRaw (ofChain turn r))
+        (input (ofChain turn r)) := by
   rintro ⟨hz, l, hl, hport⟩
   rw [← hz, ofChain_tile, ofChain_input, tile_face] at hl
   have hf := Tile.Construction.Prefix.ProbeTailRouteChainReceiver.node_input (.role r)
   change Tile.Construction.Passes.Lift.ChainStock.faces r (inF r) = some (spellW (inW r)) at hf
   rw [hf, Option.map_some] at hl
   cases hl
-  have h := Tile.Construction.Orientation.RaceRet.not_port_of_byte7 turn (spellW (inW r)) "" (inW_byte7 r)
+  have h := Tile.Construction.Orientation.RaceRet.not_port_of_byte7 turn (spellW (inW r)) ""
+      (inW_byte7 r)
   rw [String.append_empty] at h
   exact h hport
 
 theorem hinOK_reset (turn : Fin 4) (r : Tile.Construction.Prefix.WorkingReset.ResetRole) :
-    ¬ Tile.Construction.Orientation.Cone.PortFace (tileRaw (.reset turn r)) (input (.reset turn r)) :=
+    ¬ Tile.Construction.Orientation.Cone.PortFace (tileRaw (.reset turn r))
+        (input (.reset turn r)) :=
   chain_not_port turn (.inl r)
 
 theorem hinOK_ret (turn : Fin 4) (r : Tile.Construction.Prefix.Return.Role) :

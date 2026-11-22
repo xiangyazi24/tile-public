@@ -47,7 +47,8 @@ elab "literal_inductive_type% " t:term " replacing " fresh:ident " with " native
   return ty
 
 /-- Exact metadata, raw constructor types and primitive recursor rules after alpha/self renaming. -/
-def assertLiteralInductiveMetadata (fresh native : Name) (ctors : List Name) : CommandElabM Unit := do
+def assertLiteralInductiveMetadata (fresh native : Name) (ctors : List Name) : CommandElabM Unit :=
+    do
   let env ← getEnv
   let some (.inductInfo f) := env.find? fresh | throwError "missing literal inductive"
   let some (.inductInfo n) := env.find? native | throwError "missing native inductive"
@@ -59,7 +60,8 @@ def assertLiteralInductiveMetadata (fresh native : Name) (ctors : List Name) : C
     throwError "literal/native inductive metadata differs"
   let names := literalInductiveNames fresh native ctors
   let canonical (ci : ConstantInfo) (e : Expr) (isFresh : Bool) :=
-    let levels := (List.range ci.levelParams.length).map (fun i => Level.param (Name.num `inductive_u i))
+    let levels := (List.range ci.levelParams.length).map
+        (fun i => Level.param (Name.num `inductive_u i))
     let ty := e.instantiateLevelParams ci.levelParams levels
     literalAlphaExpr (if isFresh then renameLiteralRecord names ty else ty)
   for pair in names do

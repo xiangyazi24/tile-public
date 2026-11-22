@@ -117,7 +117,8 @@ theorem g1_5 :
   obtain ⟨a', b'⟩ := q
   simp only [UnitStep] at hpq
   -- the cell shared by the two points
-  have inc : ∀ a b x y : ℤ, CellIncident (a, b) (x, y) ↔ (x = a ∨ x = a - 1) ∧ (y = b ∨ y = b - 1) :=
+  have inc : ∀ a b x y : ℤ, CellIncident (a, b) (x, y) ↔ (x = a ∨ x = a - 1) ∧
+      (y = b ∨ y = b - 1) :=
     fun _ _ _ _ => Iff.rfl
   have key : ∃ c : Cell, CellIncident (a, b) c ∧ CellIncident (a', b') c := by
     rcases hpq with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
@@ -265,7 +266,8 @@ theorem sideParity_west (c : Cell) (hx : ∀ i ≤ κ.m, c.1 < (κ.core.pt i).1)
     omega
   have h0 : c.1 < κ.X0 := hx 0 (Nat.zero_le _)
   have hm : c.1 < κ.X1 := hx κ.m le_rfl
-  rw [hcore, ind_false _ (fun h => by have := h.2; omega), ind_false _ (fun h => by have := h.2; omega)]
+  rw [hcore, ind_false _ (fun h => by have := h.2; omega),
+      ind_false _ (fun h => by have := h.2; omega)]
   rfl
 
 theorem ind_not_eq (P : Prop) [Decidable P] : ind (¬P) = 1 + ind P := by
@@ -318,7 +320,8 @@ theorem leftValue_pos (hd : κ.d0 = .positive) :
     intro i hi; have := hB i hi; simp only [Box.Contains] at this; simp only; omega
   rw [← h, κ.sideParity_above _ hb]
   simp only
-  rw [ind_congr (show (κ.d0 = .positive ∧ κ.X0 ≤ κ.X0) ↔ True from ⟨fun _ => trivial, fun _ => ⟨hd, le_rfl⟩⟩)]
+  rw [ind_congr (show (κ.d0 = .positive ∧ κ.X0 ≤ κ.X0) ↔
+      True from ⟨fun _ => trivial, fun _ => ⟨hd, le_rfl⟩⟩)]
   unfold ind
   simp
 
@@ -492,7 +495,8 @@ theorem g1_18_up (hd0 : κ.d0 = .negative) (hd1 : κ.d1 = .positive) (b : Point)
   have h := κ.g1_18_cal b .positive (Or.inr hd1.symm) k hk q hq' hoff n hn
   have hF : κ.farCount .positive b.1 = ind (κ.X1 ≤ b.1) := by
     unfold farCount
-    rw [ind_false (κ.d0 = .positive ∧ κ.X0 ≤ b.1) (fun h => by have := h.1; rw [hd0] at this; cases this),
+    rw [ind_false (κ.d0 = .positive ∧ κ.X0 ≤ b.1) (fun h => by have :=
+                                                                h.1; rw [hd0] at this; cases this),
       ind_congr (and_iff_right_of_imp (fun _ => hd1)), zero_add]
   have hlv : κ.leftValue = 0 := (κ.g1_7.2.2.2.1) ⟨hd0, hd1⟩
   rw [hF, hlv] at h
@@ -988,7 +992,8 @@ theorem g1_10 (hmix : κ.d0 ≠ κ.d1) :
     · exact absurd (hd0.trans hd1.symm) hmix
     · exact κ.g1_10_negpos hd0 hd1 c c' h
     · have := κ.reverse.g1_10_negpos (by simpa [reverse] using hd1)
-        (by simpa [reverse] using hd0) c c' (by rw [κ.sideParity_reverse, κ.sideParity_reverse]; exact h)
+        (by simpa [reverse] using hd0) c c' (by rw [κ.sideParity_reverse,
+                                                    κ.sideParity_reverse]; exact h)
       exact κ.dualReach_reverse this
     · exact absurd (hd0.trans hd1.symm) hmix
   · obtain ⟨c, -, hc⟩ := (κ.g1_8.2 (κ.cutPt 0) ⟨0, rfl⟩).1

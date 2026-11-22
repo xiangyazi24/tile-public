@@ -572,7 +572,9 @@ theorem returnLanding_nextHub_face (kind : ReturnKind) :
     returnTile (.landing kind) finalEast = some (.nextHub kind) := by
   simp [returnTile, returnTwoPorts, finalEast, finalUp]
 
-private def returnRoleEquiv : ReturnRole ≃ (ReturnKind × (Unit ⊕ Unit ⊕ ReceiptInStep ⊕ Fin 20 ⊕ Unit ⊕ ReceiptExitStep ⊕ Unit ⊕ Fin 20 ⊕ Unit ⊕ ReturnWestStep ⊕ ReturnClimbStep ⊕ ReturnEastStep ⊕ Unit)) where
+private def returnRoleEquiv : ReturnRole ≃ (ReturnKind ×
+    (Unit ⊕ Unit ⊕ ReceiptInStep ⊕ Fin 20 ⊕ Unit ⊕ ReceiptExitStep ⊕ Unit ⊕ Fin 20 ⊕ Unit ⊕
+    ReturnWestStep ⊕ ReturnClimbStep ⊕ ReturnEastStep ⊕ Unit)) where
   toFun
     | .receiptStart k => (k, .inl ())
     | .receiptWest k => (k, .inr (.inl ()))
@@ -584,9 +586,12 @@ private def returnRoleEquiv : ReturnRole ≃ (ReturnKind × (Unit ⊕ Unit ⊕ R
     | .rail k a => (k, .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl a))))))))
     | .railStop k => (k, .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl ())))))))))
     | .returnWest k a => (k, .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl a))))))))))
-    | .returnClimb k a => (k, .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl a)))))))))))
-    | .returnEast k a => (k, .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl a))))))))))))
-    | .landing k => (k, .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (())))))))))))))
+    | .returnClimb k a => (k, .inr (.inr (.inr (.inr (.inr
+        (.inr (.inr (.inr (.inr (.inr (.inl a)))))))))))
+    | .returnEast k a => (k, .inr (.inr (.inr (.inr (.inr
+        (.inr (.inr (.inr (.inr (.inr (.inr (.inl a))))))))))))
+    | .landing k => (k, .inr (.inr (.inr (.inr (.inr (.inr
+        (.inr (.inr (.inr (.inr (.inr (.inr (())))))))))))))
   invFun
     | (k, .inl ⟨⟩) => .receiptStart k
     | (k, .inr (.inl ⟨⟩)) => .receiptWest k
@@ -598,12 +603,16 @@ private def returnRoleEquiv : ReturnRole ≃ (ReturnKind × (Unit ⊕ Unit ⊕ R
     | (k, .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl a)))))))) => .rail k a
     | (k, .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl ⟨⟩))))))))) => .railStop k
     | (k, .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl a)))))))))) => .returnWest k a
-    | (k, .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl a))))))))))) => .returnClimb k a
-    | (k, .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl a)))))))))))) => .returnEast k a
-    | (k, .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (⟨⟩))))))))))))) => .landing k
+    | (k, .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr
+        (.inr (.inr (.inl a))))))))))) => .returnClimb k a
+    | (k, .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr
+        (.inr (.inr (.inr (.inl a)))))))))))) => .returnEast k a
+    | (k, .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr
+        (.inr (.inr (.inr (.inr (⟨⟩))))))))))))) => .landing k
   left_inv := by intro x; cases x <;> rfl
   right_inv := by
-    rintro ⟨k, (⟨⟩ | (⟨⟩ | (a | (a | (⟨⟩ | (a | (⟨⟩ | (a | (⟨⟩ | (a | (a | (a | ⟨⟩))))))))))))⟩ <;> rfl
+    rintro
+        ⟨k, (⟨⟩ | (⟨⟩ | (a | (a | (⟨⟩ | (a | (⟨⟩ | (a | (⟨⟩ | (a | (a | (a | ⟨⟩))))))))))))⟩ <;> rfl
 
 /-- The fixed return inventory has sixty-five owned roles for each of the two
 return kinds, hence one hundred thirty nominal roles. -/
@@ -624,7 +633,9 @@ theorem card_returnTileSet : returnTileSet.card = 130 := by
   rw [returnTileSet, Finset.card_image_iff.mpr returnTile_injective.injOn]
   exact card_returnRole
 
-private def returnGlueEquiv : ReturnGlue ≃ (ReturnKind × (Unit ⊕ Unit ⊕ ReceiptInStep ⊕ Fin 20 ⊕ Unit ⊕ ReceiptExitStep ⊕ Unit ⊕ Fin 20 ⊕ Unit ⊕ ReturnWestStep ⊕ ReturnClimbStep ⊕ ReturnEastStep ⊕ Unit ⊕ Unit)) where
+private def returnGlueEquiv : ReturnGlue ≃ (ReturnKind ×
+    (Unit ⊕ Unit ⊕ ReceiptInStep ⊕ Fin 20 ⊕ Unit ⊕ ReceiptExitStep ⊕ Unit ⊕ Fin 20 ⊕ Unit ⊕
+    ReturnWestStep ⊕ ReturnClimbStep ⊕ ReturnEastStep ⊕ Unit ⊕ Unit)) where
   toFun
     | .receiptEntry k => (k, .inl ())
     | .receiptWest k => (k, .inr (.inl ()))
@@ -636,10 +647,14 @@ private def returnGlueEquiv : ReturnGlue ≃ (ReturnKind × (Unit ⊕ Unit ⊕ R
     | .railStep k a => (k, .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl a))))))))
     | .railStop k => (k, .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl ())))))))))
     | .returnWest k a => (k, .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl a))))))))))
-    | .returnClimb k a => (k, .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl a)))))))))))
-    | .returnEast k a => (k, .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl a))))))))))))
-    | .returnLanding k => (k, .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl ())))))))))))))
-    | .nextHub k => (k, .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (()))))))))))))))
+    | .returnClimb k a => (k, .inr (.inr (.inr (.inr (.inr
+        (.inr (.inr (.inr (.inr (.inr (.inl a)))))))))))
+    | .returnEast k a => (k, .inr (.inr (.inr (.inr (.inr
+        (.inr (.inr (.inr (.inr (.inr (.inr (.inl a))))))))))))
+    | .returnLanding k => (k, .inr (.inr (.inr (.inr (.inr
+        (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl ())))))))))))))
+    | .nextHub k => (k, .inr (.inr (.inr (.inr (.inr (.inr
+        (.inr (.inr (.inr (.inr (.inr (.inr (.inr (()))))))))))))))
   invFun
     | (k, .inl ⟨⟩) => .receiptEntry k
     | (k, .inr (.inl ⟨⟩)) => .receiptWest k
@@ -651,10 +666,14 @@ private def returnGlueEquiv : ReturnGlue ≃ (ReturnKind × (Unit ⊕ Unit ⊕ R
     | (k, .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl a)))))))) => .railStep k a
     | (k, .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl ⟨⟩))))))))) => .railStop k
     | (k, .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl a)))))))))) => .returnWest k a
-    | (k, .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl a))))))))))) => .returnClimb k a
-    | (k, .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl a)))))))))))) => .returnEast k a
-    | (k, .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl ⟨⟩))))))))))))) => .returnLanding k
-    | (k, .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (⟨⟩)))))))))))))) => .nextHub k
+    | (k, .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr
+        (.inr (.inr (.inl a))))))))))) => .returnClimb k a
+    | (k, .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr
+        (.inr (.inr (.inr (.inl a)))))))))))) => .returnEast k a
+    | (k, .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr
+        (.inr (.inr (.inr (.inr (.inl ⟨⟩))))))))))))) => .returnLanding k
+    | (k, .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr
+        (.inr (.inr (.inr (.inr (.inr (⟨⟩)))))))))))))) => .nextHub k
   left_inv := by intro x; cases x <;> rfl
   right_inv := by
     rintro ⟨k, (⟨⟩ | (⟨⟩ | (a | (a | (⟨⟩ | (a | (⟨⟩ | (a | (⟨⟩ | (a | (a | (a | (⟨⟩ | ⟨⟩)))))))))))))⟩ <;> rfl

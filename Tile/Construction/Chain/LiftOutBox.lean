@@ -72,8 +72,8 @@ and the OUT row put the station `i` LU at `(ox - 1 + 32 i, y + 1, z + 1)`.
 * **LIFT_j**: `liftPass` assembles the `+7`-sheared pieces of
   `lift_r5.lift_pass('lft', j, ..)`: one station template per (parity, read bit,
   written bit), then the keyed return, each the polyline through its corners
-  (`Tile.Construction.Chain.ShearRule.stationTurnsD 7`, `segTurnsD 0 7`, `headTurnsD 0 7`; the prefix is
-  `Rule.tailCorners`, below the cut).  `R5LiftOutNumericBridge` proves that these are
+  (`Tile.Construction.Chain.ShearRule.stationTurnsD 7`, `segTurnsD 0 7`, `headTurnsD 0 7`; the
+  prefix is `Rule.tailCorners`, below the cut).  `R5LiftOutNumericBridge` proves that these are
   the former generated tables `PassDriverLiftOutGenerated.lift*` and `out*`, whose
   generator checks that `liftPass` reproduces the positions of
   `lift_r5.lift_pass` exactly (in order) for LIFT_1 on every full ABI word of
@@ -209,7 +209,8 @@ def liftHead (_odd : Bool) : List Pt :=
 sheared `+7` (`lift_r5.lift_pass('lft', j, ..)`; `R5LiftOutNumericBridge` proves that the pieces
 are the former generated tables). -/
 def liftPass (odd : Bool) (sh : List (Bool × Bool)) : List Pt :=
-  stations (liftSt odd) 0 sh ++ route (liftPre odd) (liftSegE odd) (liftSegW odd) (liftHead odd) sh.length
+  stations (liftSt odd) 0 sh ++ route (liftPre odd) (liftSegE odd) (liftSegW odd) (liftHead odd)
+      sh.length
 
 /-- A polyline lies in a box when its segment boxes do (a test on the corners). -/
 theorem all_inB_polyline {xs : List Pt} {x0 x1 y0 y1 z0 z1 : ℤ}
@@ -222,7 +223,8 @@ theorem all_inB_polyline {xs : List Pt} {x0 x1 y0 y1 z0 z1 : ℤ}
   exact this
 
 /-- Local piece extents (both parities), read off the corners. -/
-theorem liftSt_box : ∀ odd b b' : Bool, (liftSt odd b b').all (inB (-1) 31 (-1) 20 0 10) = true := by
+theorem liftSt_box : ∀ odd b b' : Bool, (liftSt odd b b').all (inB (-1) 31 (-1) 20 0 10) =
+    true := by
   intro odd b b'
   exact all_inB_polyline (by cases odd <;> cases b <;> cases b' <;> decide +kernel)
 
@@ -277,7 +279,8 @@ theorem lift_pass_tight (odd : Bool) (sh : List (Bool × Bool)) (hn : sh ≠ [])
     have := of_all (liftSt_box odd b b') h0
     simp only [Tight, sx]; omega
   · exact route_tight hn1
-      (inB_mono (liftPre_box odd) le_rfl le_rfl (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+      (inB_mono (liftPre_box odd) le_rfl le_rfl (by norm_num) (by norm_num) (by norm_num)
+          (by norm_num))
       (inB_mono (liftSegE_box odd) le_rfl le_rfl (by norm_num) (by norm_num) le_rfl (by norm_num))
       (inB_mono (liftSegW_box odd) le_rfl le_rfl (by norm_num) (by norm_num) le_rfl (by norm_num))
       (inB_mono (liftHead_box odd) le_rfl le_rfl (by norm_num) le_rfl (by norm_num) le_rfl) c hc
@@ -302,8 +305,8 @@ theorem lift_pass_stdBox (n : ℕ) (odd : Bool) (sh : List (Bool × Bool))
 /-! ## 4. OUT: the `bterm` return -/
 
 /-! The OUT `bterm` pieces, in the frame of `route`: the unsheared serial route corners
-(`Tile.Construction.Chain.TrvRouteBox.preCells`, `segCells`, `headCells` moved by `-31`, resp. `+1`).  The same
-for both parities; the parity argument is kept for the statements. -/
+(`Tile.Construction.Chain.TrvRouteBox.preCells`, `segCells`, `headCells` moved by `-31`, resp.
+`+1`).  The same for both parities; the parity argument is kept for the statements. -/
 
 def outPre (_odd : Bool) : List Pt :=
   Tile.Geometry.Segments.polyline
@@ -349,14 +352,18 @@ theorem out_route_tight (odd : Bool) (n : ℕ) (hn : 1 ≤ n) :
 
 /-- The data of the eight certified BF tables (sides `0..3`, parities `e`, `o`). -/
 def bfData : List Data :=
-  [Tile.Construction.Select.Select.BF.data, Tile.Construction.Select.Select.BF0o.data, Tile.Construction.Select.Select.BF1e.data,
-    Tile.Construction.Select.Select.BF1o.data, Tile.Construction.Select.Select.BF2e.data, Tile.Construction.Select.Select.BF2o.data,
+  [Tile.Construction.Select.Select.BF.data, Tile.Construction.Select.Select.BF0o.data,
+      Tile.Construction.Select.Select.BF1e.data,
+    Tile.Construction.Select.Select.BF1o.data, Tile.Construction.Select.Select.BF2e.data,
+        Tile.Construction.Select.Select.BF2o.data,
     Tile.Construction.Select.Select.BF3e.data, Tile.Construction.Select.Select.BF3o.data]
 
 /-- The eight certified OUT tables. -/
 def outTables : List Tile.Construction.Select.Select.BFOutTable :=
-  [Tile.Construction.Select.Select.BF.outTable, Tile.Construction.Select.Select.BF0o.outTable, Tile.Construction.Select.Select.BF1e.outTable,
-    Tile.Construction.Select.Select.BF1o.outTable, Tile.Construction.Select.Select.BF2e.outTable, Tile.Construction.Select.Select.BF2o.outTable,
+  [Tile.Construction.Select.Select.BF.outTable, Tile.Construction.Select.Select.BF0o.outTable,
+      Tile.Construction.Select.Select.BF1e.outTable,
+    Tile.Construction.Select.Select.BF1o.outTable, Tile.Construction.Select.Select.BF2e.outTable,
+        Tile.Construction.Select.Select.BF2o.outTable,
     Tile.Construction.Select.Select.BF3e.outTable, Tile.Construction.Select.Select.BF3o.outTable]
 
 /-- The OUT tables run on the BF data. -/
@@ -401,17 +408,20 @@ theorem slotsYm1B_of {D : Data} (h : ∀ bp : Bool, ∃ x ∈ D.slots false bp, 
   exact h bp
 
 /-- The tables of sides `1`, `2`, `3` have the shapes of the side-`0` table of their parity
-(`Tile.Construction.Family.SelectStock`), so the check is made on `BF` and `BF0o` only, whose slot positions are
-read off the station corners (`Tile.Construction.Select.SlotGeometry`). -/
+(`Tile.Construction.Family.SelectStock`), so the check is made on `BF` and `BF0o` only, whose slot
+positions are read off the station corners (`Tile.Construction.Select.SlotGeometry`). -/
 theorem bfData_slots : bfData.all (fun D => slotsBoxB D && slotsYm1B D) = true := by
   have he :
-      (slotsBoxB Tile.Construction.Select.Select.BF.data && slotsYm1B Tile.Construction.Select.Select.BF.data) = true := by
+      (slotsBoxB Tile.Construction.Select.Select.BF.data &&
+          slotsYm1B Tile.Construction.Select.Select.BF.data) = true := by
     rw [Bool.and_eq_true]
-    refine ⟨slotsBoxB_of fun b bp x hx => ?_, slotsYm1B_of Tile.Construction.Select.SlotGeometry.even_ym1⟩
+    refine ⟨slotsBoxB_of fun b bp x hx => ?_, slotsYm1B_of
+        Tile.Construction.Select.SlotGeometry.even_ym1⟩
     have := Tile.Construction.Select.SlotGeometry.even_slot_box b bp x hx
     omega
   have ho :
-      (slotsBoxB Tile.Construction.Select.Select.BF0o.data && slotsYm1B Tile.Construction.Select.Select.BF0o.data) = true := by
+      (slotsBoxB Tile.Construction.Select.Select.BF0o.data &&
+          slotsYm1B Tile.Construction.Select.Select.BF0o.data) = true := by
     rw [Bool.and_eq_true]
     exact ⟨slotsBoxB_of Tile.Construction.Select.SlotGeometry.odd_slot_box,
       slotsYm1B_of Tile.Construction.Select.SlotGeometry.odd_ym1⟩
@@ -525,8 +535,10 @@ theorem out_pass_stdBox (n : ℕ) (D : Data) (hD : D ∈ bfData) (odd : Bool) (s
 
 /-- The OUT pass of each certified OUT table, from its OUT start state, lies in
 `stdBox n`. -/
-theorem outTable_pass_stdBox (n : ℕ) (T : Tile.Construction.Select.Select.BFOutTable) (hT : T ∈ outTables)
-    (odd : Bool) (w : List (Bool × Bool)) (hL : (w.length : ℤ) = Tile.Construction.Chain.RetentionHome.Lz n) :
+theorem outTable_pass_stdBox (n : ℕ) (T : Tile.Construction.Select.Select.BFOutTable)
+    (hT : T ∈ outTables)
+    (odd : Bool) (w : List (Bool × Bool)) (hL : (w.length : ℤ) =
+        Tile.Construction.Chain.RetentionHome.Lz n) :
     ∀ c ∈ outPassCells T.base.data odd T.outS w, Tile.Construction.Chain.Footprint.stdBox n c :=
   out_pass_stdBox n T.base.data (outTables_data T hT) odd T.outS w hL
 

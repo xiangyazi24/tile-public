@@ -7,8 +7,9 @@ import Tile.MRW20.Errata.ProofSteps
 import Mathlib.Tactic.Linarith
 
 /-!
-Kernel checks for MRW20-S02, MRW20-S05 and MRW20-S18. Checked 2026-11-11 (controller, realplane stage): 20 theorems,
-standard axioms. controller fixes: explicit adjacency chain for `s05Path`, `pathNode` unfolding.
+Kernel checks for MRW20-S02, MRW20-S05 and MRW20-S18. Checked 2026-11-11 (controller, realplane
+stage): 20 theorems, standard axioms. controller fixes: explicit adjacency chain for `s05Path`,
+`pathNode` unfolding.
 -/
 
 namespace Tile.MRW20.ErrataProofSteps

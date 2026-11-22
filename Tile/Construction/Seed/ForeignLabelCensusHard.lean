@@ -47,8 +47,8 @@ side rename `String.replace`.
 
 ## `String.replace` after a fixed stem
 
-`Tile.Construction.Labels.ProbeTailStringReplacePrefix.replace_prefix_of_first_byte` only says that *some*
-prefix survives a replacement.  The census needs the namespace byte that
+`Tile.Construction.Labels.ProbeTailStringReplacePrefix.replace_prefix_of_first_byte` only says
+that *some* prefix survives a replacement.  The census needs the namespace byte that
 follows the stem, so we prove two exact statements from the library search
 model (`IsValidSearchFrom`, `replace_of_certificate`):
 
@@ -83,8 +83,8 @@ is; that head check is the only `decide`, and it reads a short literal.
   about the four generated SELECT codebooks only; everything after the codebook
   lookup (placeholder filling, side rename, keyed routes, frame) is proved.
 * `.q6e` — `q6e_foreign`, conditional on `Q6ECodebookStem`, a statement about
-  the generated Q6E codebook `Tile.Construction.Prefix.EvenLabelData.labelAt` only; the codebook is an
-  unsorted literal tree with no generating function, so no structural argument
+  the generated Q6E codebook `Tile.Construction.Prefix.EvenLabelData.labelAt` only; the codebook is
+  an unsorted literal tree with no generating function, so no structural argument
   exists for it.
 -/
 
@@ -207,7 +207,8 @@ theorem replace_hit (p tail pat r : String) (hpat : pat ≠ "") (hn : NoStartIn 
   let finish := Slice.Pos.ofEqAppend he'
   have hbf : bound ≤ finish := by
     have hbo : bound.offset = p.rawEndPos := (Slice.Pos.splits_ofEqAppend he).offset_eq_rawEndPos
-    have hfo : finish.offset = (p ++ pat).rawEndPos := (Slice.Pos.splits_ofEqAppend he').offset_eq_rawEndPos
+    have hfo : finish.offset = (p ++ pat).rawEndPos :=
+        (Slice.Pos.splits_ofEqAppend he').offset_eq_rawEndPos
     rw [Slice.Pos.le_iff, hbo, hfo]
     simp [String.Pos.Raw.le_iff]
   have hm : IsLongestMatchAt pat bound finish := by
@@ -312,11 +313,14 @@ theorem fan_spell_pre (g : Label) :
   cases g with
   | north g =>
     left; cases g <;> (dsimp only [spell, northPortSpell, northBase]; try simp only []) <;> pre_tac
-  | guide p s g => left; cases g <;> (dsimp only [spell, guidePortSpell]; try simp only []) <;> pre_tac
-  | excursion p s b g => left; cases g <;> (dsimp only [spell, excursionPortSpell]; try simp only []) <;> pre_tac
+  | guide p s g => left; cases g <;> (dsimp only [spell, guidePortSpell]; try
+                                      simp only []) <;> pre_tac
+  | excursion p s b g => left; cases g <;> (dsimp only [spell, excursionPortSpell]; try
+                                              simp only []) <;> pre_tac
   | resetStart p k => left; (dsimp only [spell]; try simp only []); pre_tac
   | west p g => left; cases g <;> (dsimp only [spell, westPortSpell]; try simp only []) <;> pre_tac
-  | route p g => left; cases g <;> (dsimp only [spell, routePortSpell]; try simp only []) <;> pre_tac
+  | route p g => left; cases g <;> (dsimp only [spell, routePortSpell]; try
+                                      simp only []) <;> pre_tac
   | gateWire p k => left; (dsimp only [spell, gateWireSpell]; try simp only []); pre_tac
   | bfLaunch p => right; (dsimp only [spell]; try simp only []); pre_tac
   | bfReaderStart p => right; (dsimp only [spell]; try simp only []); pre_tac
@@ -614,7 +618,8 @@ open Tile.Construction.Travel.TrvSpelling Tile.Construction.Travel.TrvRoute
 
 /-- Every north17 station port of TRAVEL begins with `c43-r1-north[north17[`. -/
 theorem trv_northPort_stem (g : NorthPort) : Stem (northPortSpell g) := by
-  cases g <;> (dsimp only [northPortSpell, northBase]; try simp only [← String.append_assoc]) <;> stem_tac
+  cases g <;> (dsimp only [northPortSpell, northBase]; try simp only
+                                                              [← String.append_assoc]) <;> stem_tac
 
 /-- Every TRAVEL guide port begins with a literal guide/edge head. -/
 theorem trv_guidePort_stem (p : Parity) (next : Tile.Construction.Travel.TrvControl.State)
@@ -642,7 +647,8 @@ theorem trv_tailFork_stem (p : Parity) (k : Tile.Construction.Travel.TrvKey.Key)
     Stem (tailFork p k) := trv_routeLabel_stem _ _ _ (by decide)
 theorem trv_lowerStart_stem (p : Parity) (k : Tile.Construction.Travel.TrvKey.Key) (b : Bool) :
     Stem (lowerStart p k b) := trv_routeLabel_stem _ _ _ (by decide)
-theorem trv_lowerEdge_stem (p : Parity) (k : Tile.Construction.Travel.TrvKey.Key) (b : Bool) (i : Nat) :
+theorem trv_lowerEdge_stem (p : Parity) (k : Tile.Construction.Travel.TrvKey.Key) (b : Bool)
+    (i : Nat) :
     Stem (lowerEdge p k b i) := trv_routeLabel_stem _ _ _ (by decide)
 theorem trv_westIn_stem (p : Parity) (k : Tile.Construction.Travel.TrvKey.Key) :
     Stem (westIn p k) := trv_routeLabel_stem _ _ _ (by decide)
@@ -661,10 +667,13 @@ theorem trv_nextLaunch_stem (p : Parity) (k : Tile.Construction.Travel.TrvKey.Ke
   cases k <;>
     (dsimp only [nextLaunch, trvLaunch, delayLaunch, tdmLaunch, tdnLaunch,
       northPortSpell, northBase,
-      Tile.Construction.Passes.Delay.NorthSpelling.spell, Tile.Construction.Passes.Delay.NorthSpelling.portSpell,
+      Tile.Construction.Passes.Delay.NorthSpelling.spell,
+          Tile.Construction.Passes.Delay.NorthSpelling.portSpell,
       Tile.Construction.Passes.Delay.NorthSpelling.northBase,
-      Tile.Construction.Passes.Tdm.North.lo, Tile.Construction.Passes.Tdm.North.localLab, Tile.Construction.Passes.Tdm.North.baseLab,
-      Tile.Construction.Passes.Tdm.North.rawLab, Tile.Construction.Passes.Tdm.Core.modeSpell]; try simp only [← String.append_assoc]) <;> stem_tac
+      Tile.Construction.Passes.Tdm.North.lo, Tile.Construction.Passes.Tdm.North.localLab,
+          Tile.Construction.Passes.Tdm.North.baseLab,
+      Tile.Construction.Passes.Tdm.North.rawLab, Tile.Construction.Passes.Tdm.Core.modeSpell]; try
+          simp only [← String.append_assoc]) <;> stem_tac
 
 end TRV
 
@@ -672,8 +681,10 @@ end TRV
 
 section TRVStation
 
-open Tile.Construction.Travel.TrvSpelling Tile.Construction.Travel.TrvControl Tile.Construction.Travel.TrvReader Tile.Construction.Travel.TrvStore
-  Tile.Construction.Travel.TrvReturn Tile.Construction.Travel.TrvGuide Tile.Construction.Travel.TrvStation
+open Tile.Construction.Travel.TrvSpelling Tile.Construction.Travel.TrvControl
+open Tile.Construction.Travel.TrvReader Tile.Construction.Travel.TrvStore
+  Tile.Construction.Travel.TrvReturn Tile.Construction.Travel.TrvGuide
+      Tile.Construction.Travel.TrvStation
 
 theorem trv_tile2_stem (d₁ : Direction 3) (g₁ : String) (d₂ : Direction 3) (g₂ : String)
     (h₁ : Stem g₁) (h₂ : Stem g₂) : TileStem (tile2 d₁ g₁ d₂ g₂) := by
@@ -831,28 +842,39 @@ private theorem delay_taggedSpell_stem_north :
     ∀ μ port, Stem (Tile.Construction.Family.F0DelayTagged.taggedSpell (.north μ port)).1 := by
   intro μ port
   cases port <;>
-    (dsimp only [Tile.Construction.Family.F0DelayTagged.taggedSpell, Tile.Construction.Passes.Delay.Spelling.spell,
-      Tile.Construction.Passes.Delay.NorthSpelling.spell, Tile.Construction.Passes.Delay.NorthSpelling.portSpell,
-      Tile.Construction.Passes.Delay.NorthSpelling.northBase]; try simp only [← String.append_assoc]) <;> stem_tac
+    (dsimp only [Tile.Construction.Family.F0DelayTagged.taggedSpell,
+        Tile.Construction.Passes.Delay.Spelling.spell,
+      Tile.Construction.Passes.Delay.NorthSpelling.spell,
+          Tile.Construction.Passes.Delay.NorthSpelling.portSpell,
+      Tile.Construction.Passes.Delay.NorthSpelling.northBase]; try
+          simp only [← String.append_assoc]) <;> stem_tac
 
 private theorem delay_taggedSpell_stem_guide :
-    ∀ μ p next port, Stem (Tile.Construction.Family.F0DelayTagged.taggedSpell (.guide μ p next port)).1 := by
+    ∀ μ p next port, Stem (Tile.Construction.Family.F0DelayTagged.taggedSpell
+        (.guide μ p next port)).1 := by
   intro μ p next port
   cases port <;>
-    (dsimp only [Tile.Construction.Family.F0DelayTagged.taggedSpell, Tile.Construction.Passes.Delay.Spelling.spell,
-      Tile.Construction.Passes.Delay.NorthSpelling.guidePortSpell]; try simp only [← String.append_assoc]) <;> stem_tac
+    (dsimp only [Tile.Construction.Family.F0DelayTagged.taggedSpell,
+        Tile.Construction.Passes.Delay.Spelling.spell,
+      Tile.Construction.Passes.Delay.NorthSpelling.guidePortSpell]; try
+          simp only [← String.append_assoc]) <;> stem_tac
 
 private theorem delay_taggedSpell_stem_excursion :
-    ∀ μ p k port, Stem (Tile.Construction.Family.F0DelayTagged.taggedSpell (.excursion μ p k port)).1 := by
+    ∀ μ p k port, Stem (Tile.Construction.Family.F0DelayTagged.taggedSpell
+        (.excursion μ p k port)).1 := by
   intro μ p k port
-  (dsimp only [Tile.Construction.Family.F0DelayTagged.taggedSpell, Tile.Construction.Passes.Delay.Spelling.spell]; try simp only [])
+  (dsimp only [Tile.Construction.Family.F0DelayTagged.taggedSpell,
+      Tile.Construction.Passes.Delay.Spelling.spell]; try simp only [])
   exact Stem.lit (by decide)
 
 private theorem delay_taggedSpell_stem_resetStart :
-    ∀ μ p token, Stem (Tile.Construction.Family.F0DelayTagged.taggedSpell (.resetStart μ p token)).1 := by
+    ∀ μ p token, Stem (Tile.Construction.Family.F0DelayTagged.taggedSpell
+        (.resetStart μ p token)).1 := by
   intro μ p token
-  (dsimp only [Tile.Construction.Family.F0DelayTagged.taggedSpell, Tile.Construction.Passes.Delay.Spelling.spell,
-    Tile.Construction.Passes.Delay.NorthSpelling.resetStartSpell]; try simp only [← String.append_assoc])
+  (dsimp only [Tile.Construction.Family.F0DelayTagged.taggedSpell,
+      Tile.Construction.Passes.Delay.Spelling.spell,
+    Tile.Construction.Passes.Delay.NorthSpelling.resetStartSpell]; try
+        simp only [← String.append_assoc])
   stem_tac
 
 private theorem delay_taggedSpell_stem_west :
@@ -860,21 +882,30 @@ private theorem delay_taggedSpell_stem_west :
   intro g
   obtain ⟨μ, p, k, port⟩ := g
   cases port <;>
-    (dsimp only [Tile.Construction.Family.F0DelayTagged.taggedSpell, Tile.Construction.Passes.Delay.Spelling.spell,
-      Tile.Construction.Passes.Delay.WestSpelling.spell, Tile.Construction.Passes.Delay.WestSpelling.portSpell]; try simp only [← String.append_assoc]) <;> stem_tac
+    (dsimp only [Tile.Construction.Family.F0DelayTagged.taggedSpell,
+        Tile.Construction.Passes.Delay.Spelling.spell,
+      Tile.Construction.Passes.Delay.WestSpelling.spell,
+          Tile.Construction.Passes.Delay.WestSpelling.portSpell]; try
+          simp only [← String.append_assoc]) <;> stem_tac
 
 private theorem delay_taggedSpell_stem_route :
-    ∀ μ p k port, Stem (Tile.Construction.Family.F0DelayTagged.taggedSpell (.route μ p k port)).1 := by
+    ∀ μ p k port, Stem (Tile.Construction.Family.F0DelayTagged.taggedSpell
+        (.route μ p k port)).1 := by
   intro μ p k port
   cases port <;>
-    (dsimp only [Tile.Construction.Family.F0DelayTagged.taggedSpell, Tile.Construction.Passes.Delay.Spelling.spell,
-      Tile.Construction.Passes.Delay.Spelling.routeSpell, Tile.Construction.Passes.Delay.Spelling.routePortSpell]; try simp only [← String.append_assoc]) <;> stem_tac
+    (dsimp only [Tile.Construction.Family.F0DelayTagged.taggedSpell,
+        Tile.Construction.Passes.Delay.Spelling.spell,
+      Tile.Construction.Passes.Delay.Spelling.routeSpell,
+          Tile.Construction.Passes.Delay.Spelling.routePortSpell]; try
+          simp only [← String.append_assoc]) <;> stem_tac
 
 private theorem delay_taggedSpell_stem_gate :
     ∀ μ p, Stem (Tile.Construction.Family.F0DelayTagged.taggedSpell (.gate μ p)).1 := by
   intro μ p
   (dsimp only [Tile.Construction.Family.F0DelayTagged.taggedSpell,
-    Tile.Construction.Family.F0DelayTagged.gateBase, Tile.Construction.Passes.Delay.WestSpelling.paritySpell]; try simp only [← String.append_assoc])
+    Tile.Construction.Family.F0DelayTagged.gateBase,
+        Tile.Construction.Passes.Delay.WestSpelling.paritySpell]; try
+        simp only [← String.append_assoc])
   stem_tac
 
 /-- Every DELAY label is spelled (after frame tagging) with a separating
@@ -959,14 +990,18 @@ macro "lstem_tac" : tactic =>
 
 /-- **Copy spelling keeps the stem.** The two LFT1 renamings cannot touch a
 good stem, and the mode suffix only appends. -/
-theorem copySpell_stem (j : Tile.Construction.Passes.Lift.CopyFamily.Pass) (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode)
-    {ℓ : String} (h : LStem ℓ) : Stem (Tile.Construction.Passes.Lift.CopyFamily.copySpell j mu ℓ) := by
+theorem copySpell_stem (j : Tile.Construction.Passes.Lift.CopyFamily.Pass)
+    (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode)
+    {ℓ : String} (h : LStem ℓ) : Stem (Tile.Construction.Passes.Lift.CopyFamily.copySpell j mu
+        ℓ) := by
   obtain ⟨p, rest, ⟨hs, h1, h2⟩, rfl⟩ := h
   obtain ⟨t1, ht1⟩ := replace_keep p rest "LFT1.END.LFT1D"
     (Tile.Construction.Passes.Lift.CopyFamily.passName j) (by decide) h1
-  obtain ⟨t2, ht2⟩ := replace_keep p t1 "LFT1D" (Tile.Construction.Passes.Lift.CopyFamily.passKey j) (by decide) h2
+  obtain ⟨t2, ht2⟩ := replace_keep p t1 "LFT1D" (Tile.Construction.Passes.Lift.CopyFamily.passKey j)
+      (by decide) h2
   refine ⟨p, t2 ++ "~" ++ Tile.Construction.Passes.Lift.CopyFamily.modeName mu, hs, ?_⟩
-  simp only [Tile.Construction.Passes.Lift.CopyFamily.copySpell, Tile.Construction.Passes.Lift.CopyFamily.modeSpell,
+  simp only [Tile.Construction.Passes.Lift.CopyFamily.copySpell,
+      Tile.Construction.Passes.Lift.CopyFamily.modeSpell,
     Tile.Construction.Passes.Lift.CopyFamily.copyBaseSpell, ht1, ht2, String.append_assoc]
 
 /-! ## LIFT_1 source labels -/
@@ -1248,7 +1283,9 @@ theorem allIn_stationPiece (p : Parity) (s : State) (b : Bool) :
 
 /-- A serial route tile carries only its incoming label, an edge label, or
 its final port label. -/
-theorem tileIn_serialTile {P : String → Prop} (xs : List Tile.Construction.Passes.Fan.StructuralGuide.Pt) (producer : Tile.Construction.Passes.Fan.StructuralGuide.Pt)
+theorem tileIn_serialTile {P : String → Prop} (xs :
+    List Tile.Construction.Passes.Fan.StructuralGuide.Pt)
+    (producer : Tile.Construction.Passes.Fan.StructuralGuide.Pt)
     (incoming : String) (edge : Nat → String) (finalPort : Option (Direction 3 × String))
     (i : Fin xs.length) (hin : P incoming) (hedge : ∀ n, P (edge n))
     (hfinal : ∀ d g, finalPort = some (d, g) → P g) :
@@ -1270,7 +1307,9 @@ theorem tileIn_serialTile {P : String → Prop} (xs : List Tile.Construction.Pas
       · cases h
     · cases h
 
-theorem allIn_serialPiece {P : String → Prop} (xs : List Tile.Construction.Passes.Fan.StructuralGuide.Pt) (producer : Tile.Construction.Passes.Fan.StructuralGuide.Pt)
+theorem allIn_serialPiece {P : String → Prop} (xs :
+    List Tile.Construction.Passes.Fan.StructuralGuide.Pt)
+    (producer : Tile.Construction.Passes.Fan.StructuralGuide.Pt)
     (incoming : String) (edge : Nat → String) (finalPort : Option (Direction 3 × String))
     (hin : P incoming) (hedge : ∀ n, P (edge n))
     (hfinal : ∀ d g, finalPort = some (d, g) → P g) :
@@ -1333,7 +1372,8 @@ theorem allIn_routePieceN (p : Parity) (k : RouteKey) (n : Nat) :
 
 /-! ## LFT.2/3 copy passes -/
 
-theorem tileIn_copyTile (j : Tile.Construction.Passes.Lift.CopyFamily.Pass) (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode)
+theorem tileIn_copyTile (j : Tile.Construction.Passes.Lift.CopyFamily.Pass)
+    (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode)
     (t : PhysicalTile 3 String) (ht : TileIn LStem t) :
     TileIn Stem (Tile.Construction.Passes.Lift.CopyFamily.copyTile j mu t) := by
   intro e l h
@@ -1341,9 +1381,11 @@ theorem tileIn_copyTile (j : Tile.Construction.Passes.Lift.CopyFamily.Pass) (mu 
   obtain ⟨a, ha, rfl⟩ := h
   exact copySpell_stem j mu (ht e a ha)
 
-theorem allIn_copyMap (j : Tile.Construction.Passes.Lift.CopyFamily.Pass) (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode)
+theorem allIn_copyMap (j : Tile.Construction.Passes.Lift.CopyFamily.Pass)
+    (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode)
     (xs : List Move) (hxs : AllIn LStem xs) :
-    AllIn Stem (xs.map fun (q, t) => (q, Tile.Construction.Passes.Lift.CopyFamily.copyTile j mu t)) := by
+    AllIn Stem (xs.map fun (q, t) => (q, Tile.Construction.Passes.Lift.CopyFamily.copyTile j mu
+                                        t)) := by
   rw [allIn_map]
   rintro ⟨q, t⟩ hmem
   exact tileIn_copyTile j mu t (hxs _ hmem)
@@ -1364,11 +1406,13 @@ theorem allIn_setLastLaunch {P : String → Prop} (xs : List Move) (launch : Str
       exact allIn_cons.mpr ⟨hxs.1, ih hxs.2⟩
 
 theorem copy_nextLaunch_stem (p : Parity) (j : Tile.Construction.Passes.Lift.CopyFamily.Pass)
-    (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode) : Stem (Tile.Construction.Passes.Lift.CopyFamily.nextLaunch p j mu) := by
+    (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode) :
+        Stem (Tile.Construction.Passes.Lift.CopyFamily.nextLaunch p j mu) := by
   unfold Tile.Construction.Passes.Lift.CopyFamily.nextLaunch
   split
   · (dsimp only [Tile.Construction.Passes.Lift.CopyFamily.modeSpell]; try simp only []); stem_tac
-  · (dsimp only [Tile.Construction.Travel.TrvRoute.trvLaunch, Tile.Construction.Travel.TrvSpelling.northPortSpell,
+  · (dsimp only [Tile.Construction.Travel.TrvRoute.trvLaunch,
+      Tile.Construction.Travel.TrvSpelling.northPortSpell,
       Tile.Construction.Travel.TrvSpelling.northBase]; try simp only [← String.append_assoc])
     stem_tac
 
@@ -1427,7 +1471,8 @@ theorem baseLab_stem (μ : Mode) (family : String) (fields : List String) :
   stem_tac
 
 theorem localLab_stem (j : Pass) (μ : Mode) (p : Parity) (family : String)
-    (fields : List String) : Stem (Tile.Construction.Passes.Tdm.North.localLab j μ p family fields) :=
+    (fields : List String) : Stem (Tile.Construction.Passes.Tdm.North.localLab j μ p family
+        fields) :=
   baseLab_stem _ _ _
 
 theorem transitionLab_stem (j : Pass) (μ : Mode) (p : Parity) (b : Bool)
@@ -1467,7 +1512,8 @@ theorem nextLaunch_stem (j : Pass) (μ : Mode) (p : Parity) :
   unfold Tile.Construction.Passes.Tdm.RouteFamily.nextLaunch
   split
   · exact lo_stem _ _ _ _
-  · (dsimp only [Tile.Construction.Passes.Delay.NorthSpelling.spell, Tile.Construction.Passes.Delay.NorthSpelling.portSpell,
+  · (dsimp only [Tile.Construction.Passes.Delay.NorthSpelling.spell,
+      Tile.Construction.Passes.Delay.NorthSpelling.portSpell,
       Tile.Construction.Passes.Delay.NorthSpelling.northBase]; try simp only [])
     stem_tac
 
@@ -1534,7 +1580,8 @@ def MovesStem (L : List Tile.Construction.Passes.Tdm.North.Move) : Prop := ∀ m
 
 theorem MovesStem.nil : MovesStem [] := by intro m hm; simp at hm
 
-theorem MovesStem.cons {m : Tile.Construction.Passes.Tdm.North.Move} {L : List Tile.Construction.Passes.Tdm.North.Move}
+theorem MovesStem.cons {m : Tile.Construction.Passes.Tdm.North.Move}
+    {L : List Tile.Construction.Passes.Tdm.North.Move}
     (hm : TileStem m.2) (hL : MovesStem L) : MovesStem (m :: L) := by
   intro x hx
   rcases List.mem_cons.mp hx with rfl | hx
@@ -1554,7 +1601,8 @@ theorem MovesStem.map {α : Type} (L : List α) (f : α → Tile.Construction.Pa
   obtain ⟨a, ha, rfl⟩ := List.mem_map.mp hx
   exact h a ha
 
-theorem MovesStem.flatMap {α : Type} (L : List α) (f : α → List Tile.Construction.Passes.Tdm.North.Move)
+theorem MovesStem.flatMap {α : Type} (L : List α) (f : α →
+    List Tile.Construction.Passes.Tdm.North.Move)
     (h : ∀ a ∈ L, MovesStem (f a)) : MovesStem (L.flatMap f) := by
   intro x hx
   obtain ⟨a, ha, hx⟩ := List.mem_flatMap.mp hx
@@ -1675,11 +1723,16 @@ macro "route_lab" : tactic =>
     | with_reducible exact resetStart_stem _ _ _
     | with_reducible exact nextLaunch_stem _ _ _
     | with_reducible exact shearSpelling_stem _ _
-    | (simp only [Tile.Construction.Passes.Tdm.RouteFamily.tailEdge, Tile.Construction.Passes.Tdm.RouteFamily.tailFork,
-        Tile.Construction.Passes.Tdm.RouteFamily.lowerStart, Tile.Construction.Passes.Tdm.RouteFamily.lowerEdge,
-        Tile.Construction.Passes.Tdm.RouteFamily.westIn, Tile.Construction.Passes.Tdm.RouteFamily.westEdge,
-        Tile.Construction.Passes.Tdm.RouteFamily.westArrive, Tile.Construction.Passes.Tdm.RouteFamily.upperStart,
-        Tile.Construction.Passes.Tdm.RouteFamily.headEdge, Tile.Construction.Passes.Tdm.RouteFamily.routeLabel,
+    | (simp only [Tile.Construction.Passes.Tdm.RouteFamily.tailEdge,
+        Tile.Construction.Passes.Tdm.RouteFamily.tailFork,
+        Tile.Construction.Passes.Tdm.RouteFamily.lowerStart,
+            Tile.Construction.Passes.Tdm.RouteFamily.lowerEdge,
+        Tile.Construction.Passes.Tdm.RouteFamily.westIn,
+            Tile.Construction.Passes.Tdm.RouteFamily.westEdge,
+        Tile.Construction.Passes.Tdm.RouteFamily.westArrive,
+            Tile.Construction.Passes.Tdm.RouteFamily.upperStart,
+        Tile.Construction.Passes.Tdm.RouteFamily.headEdge,
+            Tile.Construction.Passes.Tdm.RouteFamily.routeLabel,
         Tile.Construction.Passes.Tdm.RouteFamily.keyed, String.reduceAppend]
        apply modeSpell_stem
        stem_tac))
@@ -1987,7 +2040,8 @@ theorem nativeStation_TS (j : Pass) (p : Parity) (b : Bool) :
       | (apply patchLo3_TS; ts_tac)
 
 open Tile.Construction.Passes.Tdn.Station in
-theorem outerBaseMove_TS (j : Pass) (p : Parity) (b : Bool) (m : Tile.Construction.Passes.Tdm.North.Move)
+theorem outerBaseMove_TS (j : Pass) (p : Parity) (b : Bool)
+    (m : Tile.Construction.Passes.Tdm.North.Move)
     (h : TS m.2) : TS (outerBaseMove j p b m).2 := by
   unfold outerBaseMove
   dsimp only

@@ -15,7 +15,8 @@ parity, the read bit, and the emitted bit. No numeric tile row is inspected. -/
 set_option autoImplicit false
 namespace Tile.Construction.Passes.Lift.ProbeGeometry
 open Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.ProbeState Tile.Construction.Prefix.ProbeReader Tile.Construction.Prefix.ProbeStore
+open Tile.Construction.Prefix.ProbeState Tile.Construction.Prefix.ProbeReader
+open Tile.Construction.Prefix.ProbeStore
 open Tile.Construction.Prefix.ProbeNativeReturn Tile.Construction.Prefix.ProbeStationShift
 open Tile.Construction.Prefix.ProbeGuide Tile.Construction.Prefix.ProbeStation
 
@@ -75,7 +76,8 @@ theorem return_positions (p : Bool) (s : State) (b : Bool) :
   simp only [shiftedReturnPiece, returning, List.map_flatMap]
   congr 1
   funext i
-  split_ifs <;> simp_all only [List.map_cons, List.map_nil, returnBridge, Bool.false_eq_true, Bool.true_eq, ite_true, ite_false]
+  split_ifs <;> simp_all only [List.map_cons, List.map_nil, returnBridge, Bool.false_eq_true,
+      Bool.true_eq, ite_true, ite_false]
 
 theorem tail_positions (p : Bool) (s : State) (b : Bool) :
     (shiftedLoTail p s b).map Prod.fst = tail p (step s b).1 := by

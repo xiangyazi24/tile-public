@@ -20,9 +20,12 @@ import Tile.Construction.Tower.Outputs
 set_option autoImplicit false
 
 open Tile.Checker.FiniteSingletonTrace in
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
   Tile.Construction.Platform.Construction.codeData
 attribute [local irreducible] Tile.Construction.Passes.Lift.Lift1J.stockG
@@ -40,7 +43,8 @@ namespace Tile.Construction.Passes.Out.BtermLiftOwnership
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace
 open Tile.Checker.TreeStock (xm xp ym yp zm zp)
 open Tile.Construction.Labels.Inventory
-open Tile.Construction.Family.OwnedCore Tile.Construction.Family.OwnedFamHeads Tile.Construction.Family.OwnedFamGroupA Tile.Construction.Family.OwnedFamGroupB
+open Tile.Construction.Family.OwnedCore Tile.Construction.Family.OwnedFamHeads
+open Tile.Construction.Family.OwnedFamGroupA Tile.Construction.Family.OwnedFamGroupB
 open Tile.Construction.Family.OwnedFamRet
 open Tile.Construction.Family.ProbeTailOwnForeign (drpStems q6dStems drp_grammar q6d_grammar)
 open Tile.Construction.Passes.Delay.DepositRepairStock
@@ -57,7 +61,8 @@ theorem launch_head (side : Fin 4) (odd : Bool) :
     HeadIn BtermHeads (launchLabel side odd) := by
   change HeadIn BtermHeads
     (Tile.Construction.Family.SelectKeyedRoute.launchSpell side odd .bterm ++
-      Tile.Construction.Frames.Frozen.suffix (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side))
+      Tile.Construction.Frames.Frozen.suffix (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+          side))
   apply HeadIn.append
   apply HeadIn.of_stemIn
   apply StemIn.lit
@@ -129,7 +134,8 @@ theorem seed_t : FaceB Tile.Construction.FrameZero.Seed.family := by
   · obtain ⟨r, _, _, rfl⟩ :=
       (Tile.Construction.FrameZero.Seed.mem_support_stock τ).mp hs
     exact hleg r hl
-  · rw [Tile.Construction.FrameZero.Seed.controllerFamily, Tile.Construction.Family.Family.stock_ofList] at hc
+  · rw [Tile.Construction.FrameZero.Seed.controllerFamily,
+      Tile.Construction.Family.Family.stock_ofList] at hc
     simp only [List.mem_toFinset, List.mem_map] at hc
     obtain ⟨r, _, rfl⟩ := hc
     exact hleg r hl
@@ -137,7 +143,8 @@ theorem seed_t : FaceB Tile.Construction.FrameZero.Seed.family := by
     subst τ
     rcases e with ⟨axis, sign⟩
     fin_cases axis <;> cases sign <;>
-      simp [Tile.Construction.FrameZero.Seed.predecessorTile, Tile.Construction.Family.FamiliesSmall.mk,
+      simp [Tile.Construction.FrameZero.Seed.predecessorTile,
+          Tile.Construction.Family.FamiliesSmall.mk,
         xm, xp, ym, yp, zm] at hl
     all_goals (subst hl; exact leg_t .predecessor)
   · rw [Tile.Construction.FrameZero.Seed.mem_root_stock] at hr
@@ -266,7 +273,8 @@ theorem probe_label_t (l : Tile.Construction.Prefix.ProbeReader.Label) :
   | guide a b port =>
     cases port <;>
       (dsimp only [Tile.Construction.Prefix.ProbeReader.labelSpell,
-        Tile.Construction.Prefix.ProbeReader.guidePortSpell]; try simp only []) <;> bterm_lift_stem_tac
+        Tile.Construction.Prefix.ProbeReader.guidePortSpell]; try
+            simp only []) <;> bterm_lift_stem_tac
   | _ =>
     (dsimp only [Tile.Construction.Prefix.ProbeReader.labelSpell]; try simp only [])
     bterm_lift_stem_tac
@@ -281,14 +289,16 @@ theorem reset_first_t (a : Tile.Construction.Prefix.Stitch.ResetPhase) :
   cases a <;>
     (dsimp only [Tile.Construction.Prefix.WorkingReset.firstLabel,
       Tile.Construction.Prefix.WorkingReset.resetEntry,
-      Tile.Construction.Prefix.WorkingReset.namespaceReset]; try simp only []) <;> bterm_lift_stem_tac
+      Tile.Construction.Prefix.WorkingReset.namespaceReset]; try
+          simp only []) <;> bterm_lift_stem_tac
 
 theorem reset_final_t (a : Tile.Construction.Prefix.Stitch.ResetPhase) :
     BStem (Tile.Construction.Prefix.WorkingReset.finalLabel a) := by
   cases a <;>
     (dsimp only [Tile.Construction.Prefix.WorkingReset.finalLabel,
       Tile.Construction.Prefix.WorkingReset.returnEntry,
-      Tile.Construction.Prefix.WorkingReset.namespaceReset]; try simp only []) <;> bterm_lift_stem_tac
+      Tile.Construction.Prefix.WorkingReset.namespaceReset]; try
+          simp only []) <;> bterm_lift_stem_tac
 
 theorem reset_edge_t (a : Tile.Construction.Prefix.Stitch.ResetPhase) (k : Nat) :
     BStem (Tile.Construction.Prefix.WorkingReset.edge a k) := by
@@ -538,7 +548,8 @@ theorem initialLabel_launch (side : Fin 4) (odd : Bool) :
 
 theorem route_label_ne_initial
     (p q : Parity) (key : Tile.Construction.Passes.Lift.Lft1Route.RouteKey)
-    (l : Tile.Construction.Passes.Lift.Lift1RouteJ.LR) (hl : Tile.Construction.Passes.Lift.SpellFaithful.Shallow l) :
+    (l : Tile.Construction.Passes.Lift.Lift1RouteJ.LR)
+        (hl : Tile.Construction.Passes.Lift.SpellFaithful.Shallow l) :
     Tile.Construction.Passes.Lift.Lift1RouteJ.spellR q key l ≠ initialLabel p := by
   intro h
   have hn := Tile.Construction.Passes.Lift.Lft1LabelDir.north_c7 (.lo p initial 3)
@@ -560,7 +571,8 @@ theorem identity_label_ne_initial (p q : Parity) :
   have he : GLab.rdr q identityState (.lo false 3) =
       GLab.rdr p initial (.lo false 3) :=
     Tile.Construction.Passes.Delay.SpellFaithful2.spellG_inj
-      Tile.Construction.Family.FStationCodebook.liftName Tile.Construction.Family.FStationCodebook.liftFinal
+      Tile.Construction.Family.FStationCodebook.liftName
+          Tile.Construction.Family.FStationCodebook.liftFinal
       _ _ rfl rfl h
   have hs : identityState = initial := (GLab.rdr.inj he).2.1
   have hv := congrArg Fin.val hs
@@ -583,7 +595,8 @@ theorem copy_station_label_ne_initial
   rw [StationFace_unpaint j mu hg, initialLabel_unpaint] at hu
   have he : gamma = GLab.rdr p initial (.lo false 3) :=
     Tile.Construction.Passes.Delay.SpellFaithful2.spellG_inj
-      Tile.Construction.Family.FStationCodebook.liftName Tile.Construction.Family.FStationCodebook.liftFinal
+      Tile.Construction.Family.FStationCodebook.liftName
+          Tile.Construction.Family.FStationCodebook.liftFinal
       _ _ (StationFace_canon hg) rfl hu
   obtain ⟨en, hen, e, hface⟩ := hg
   change (en.t e).map (tag q identityState b) = some gamma at hface
@@ -592,9 +605,11 @@ theorem copy_station_label_ne_initial
 
 theorem copy_route_label_ne_initial
     (p q : Parity) (j : Tile.Construction.Passes.Lift.CopyFamily.Pass)
-    (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode) (l : Tile.Construction.Passes.Lift.Lift1RouteJ.LR)
+    (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode)
+        (l : Tile.Construction.Passes.Lift.Lift1RouteJ.LR)
     (hl : RouteFace l) :
-    Tile.Construction.Passes.Lift.Lift1RouteJ.spellWR (Tile.Construction.Passes.Lift.PaintLiftCopy.copyBase q j mu) l ≠
+    Tile.Construction.Passes.Lift.Lift1RouteJ.spellWR
+        (Tile.Construction.Passes.Lift.PaintLiftCopy.copyBase q j mu) l ≠
       initialLabel p := by
   intro h
   by_cases hlaunch : l = .launch
@@ -643,7 +658,8 @@ theorem station_initial_receiver
   have hc := Tile.Construction.Passes.Lift.Lft1StationOrient.face_canon q s b en hen zm gamma hgamma
   have he : gamma = GLab.rdr p initial (.lo false 3) :=
     Tile.Construction.Passes.Delay.SpellFaithful2.spellG_inj
-      Tile.Construction.Family.FStationCodebook.liftName Tile.Construction.Family.FStationCodebook.liftFinal
+      Tile.Construction.Family.FStationCodebook.liftName
+          Tile.Construction.Family.FStationCodebook.liftFinal
       _ _ hc rfl hspell
   rw [he] at hgamma
   rcases Tile.Construction.Passes.Lift.Lift1J.face_spec allShapes (relabel (tag q s b) en.t)
@@ -667,9 +683,11 @@ theorem lft_initial_receiver
     (ht : t ∈ Tile.Construction.Passes.Lift.CopyFamily.lftFamily.stock)
     (hf : t zm = some (initialLabel p)) :
     t = initialLU p := by
-  rw [Tile.Construction.Passes.Lift.CopyFamily.lftFamily, Tile.Construction.Family.Family.stock_union, Finset.mem_union] at ht
+  rw [Tile.Construction.Passes.Lift.CopyFamily.lftFamily,
+      Tile.Construction.Family.Family.stock_union, Finset.mem_union] at ht
   rcases ht with hlft | hcopy
-  · rw [Tile.Construction.Passes.Lift.Lft1Shear.lift1Family, Tile.Construction.Family.Family.stock_union, Finset.mem_union] at hlft
+  · rw [Tile.Construction.Passes.Lift.Lft1Shear.lift1Family,
+      Tile.Construction.Family.Family.stock_union, Finset.mem_union] at hlft
     rcases hlft with hstation | hroute
     · exact station_initial_receiver p t hstation hf
     · obtain ⟨q, key, en, hen, rfl⟩ :=
@@ -687,10 +705,12 @@ theorem framed_lft_initial_receiver
     (hf : Tile.Construction.Frames.Frozen.tile frame t zm =
       some (Tile.Construction.Frames.Frozen.label j (initialLabel p))) :
     frame = j ∧
-      Tile.Construction.Frames.Frozen.tile frame t = Tile.Construction.Frames.Frozen.tile j (initialLU p) := by
+      Tile.Construction.Frames.Frozen.tile frame t = Tile.Construction.Frames.Frozen.tile j
+          (initialLU p) := by
   rw [Tile.Construction.Frames.Frozen.tile_apply] at hf
   have hz :
-      (Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow frame.val)).symm zm = zm := by
+      (Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow
+          frame.val)).symm zm = zm := by
     fin_cases frame <;> rfl
   rw [hz] at hf
   obtain ⟨a, ha, hlabel⟩ := Option.map_eq_some_iff.mp hf
@@ -722,7 +742,8 @@ theorem station_not_bare_north
     (h : (Tile.Construction.Passes.Cbp.Elbow.cbp side).gen i e = some l)
     (frame : Fin 4) :
     ¬ HeadIn HNorth
-      (Tile.Construction.Frames.Frozen.label frame (Tile.Construction.Family.SelectSpelling.spell side l)) := by
+      (Tile.Construction.Frames.Frozen.label frame (Tile.Construction.Family.SelectSpelling.spell
+          side l)) := by
   have hlt := Tile.Construction.Passes.Cbp.FupFace.station_class_lt side i e l h
   unfold Tile.Construction.Family.SelectSpelling.spell Tile.Construction.Frames.Frozen.label
   cases hs : nativeSpell? l.1 l.2 with
@@ -784,12 +805,14 @@ theorem bterm_launch_bare_north (side : Fin 4) (odd : Bool) :
   have hn : HeadIn HNorth
       (Tile.Construction.Family.SelectKeyedRoute.launchSpell side odd .bterm) := by
     fin_cases side <;> cases odd <;> decide
-  exact hn.append (Tile.Construction.Frames.Frozen.suffix (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side))
+  exact hn.append (Tile.Construction.Frames.Frozen.suffix
+      (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side))
 
 theorem cbp_no_bterm_receiver
     (cbpSide side : Fin 4) (odd : Bool) (t : PhysicalTile 3 String)
     (ht : t ∈ (Tile.Construction.Family.Select.physicalFamily cbpSide).stock) :
-    t zm ≠ some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
+    t zm ≠ some (Tile.Construction.Frames.Frozen.label
+        (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
       (Tile.Construction.Family.SelectKeyedRoute.launchSpell side odd .bterm)) := by
   intro hface
   have he := cbp_bare_north_face cbpSide t ht zm _
@@ -799,7 +822,8 @@ theorem cbp_no_bterm_receiver
 theorem installed_cbp_no_bterm_receiver
     (cbpSide side : Fin 4) (odd : Bool) (t : PhysicalTile 3 String)
     (ht : t ∈ (Tile.Construction.Labels.Inventory.r5Inventory.family (.cbp cbpSide)).stock) :
-    t zm ≠ some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
+    t zm ≠ some (Tile.Construction.Frames.Frozen.label
+        (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
       (Tile.Construction.Family.SelectKeyedRoute.launchSpell side odd .bterm)) := by
   change t ∈ (Tile.Construction.Family.Select.physicalFamily cbpSide).stock at ht
   exact cbp_no_bterm_receiver cbpSide side odd t ht
@@ -832,9 +856,11 @@ private theorem encoded_face {α : Type}
       ((Tile.Construction.Family.FrameAction.standard String).rotateTile frame
         (GlueLift.liftTile encode u)) e = some label) :
     ∃ a, u (((Tile.Construction.Family.FrameAction.standard String).rotDir frame).symm e) = some a ∧
-      render ((Tile.Construction.Family.FrameAction.standard String).rotLabel frame (encode a)) = label := by
+      render ((Tile.Construction.Family.FrameAction.standard String).rotLabel frame (encode a)) =
+          label := by
   change (((u (((Tile.Construction.Family.FrameAction.standard String).rotDir frame).symm e)).map
-    encode).map ((Tile.Construction.Family.FrameAction.standard String).rotLabel frame)).map render =
+    encode).map ((Tile.Construction.Family.FrameAction.standard String).rotLabel frame)).map
+        render =
       some label at face
   obtain ⟨v, hv, hlabel⟩ := Option.map_eq_some_iff.mp face
   obtain ⟨v0, hv0, rfl⟩ := Option.map_eq_some_iff.mp hv
@@ -845,7 +871,8 @@ theorem f_bterm_receiver
     (side : Fin 4) (odd : Bool) (frame : Fin 4)
     (t : PhysicalTile 3 String)
     (ht : t ∈ (Tile.Construction.Labels.Inventory.r5Inventory.family (.f frame)).stock)
-    (hf : t zm = some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
+    (hf : t zm = some (Tile.Construction.Frames.Frozen.label
+        (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
       (Tile.Construction.Family.SelectKeyedRoute.launchSpell side odd .bterm))) :
     t = Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
       (initialLU (Tile.Construction.Passes.Delay.Control.Parity.ofBool (!odd))) := by
@@ -856,14 +883,16 @@ theorem f_bterm_receiver
   rcases i with (((i | i) | i) | i) | i
   · exfalso
     obtain ⟨a, ha, hlabel⟩ := encoded_face
-      (Tile.Construction.Travel.TrvFamily.trvFamily.gen i) (Tile.Construction.Family.FrameAction.tag0 String)
+      (Tile.Construction.Travel.TrvFamily.trvFamily.gen i)
+          (Tile.Construction.Family.FrameAction.tag0 String)
       frame zm _ hf
     have h := trv_inert frame i _ a ha
     rw [hlabel] at h
     exact bterm_launch_not_inert side odd h
   · exfalso
     obtain ⟨a, ha, hlabel⟩ := encoded_face
-      (Tile.Construction.Passes.Delay.Inventory.delayFamily.gen i) Tile.Construction.Family.F0DelayTagged.taggedSpell
+      (Tile.Construction.Passes.Delay.Inventory.delayFamily.gen i)
+          Tile.Construction.Family.F0DelayTagged.taggedSpell
       frame zm _ hf
     have h := delay_inert frame i _ a ha
     rw [hlabel] at h
@@ -882,17 +911,20 @@ theorem f_bterm_receiver
       (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side) frame
       (Tile.Construction.Passes.Delay.Control.Parity.ofBool (!odd))
       (Tile.Construction.Passes.Lift.CopyFamily.lftFamily.gen i)
-      (Tile.Construction.Family.Family.gen_mem_stock Tile.Construction.Passes.Lift.CopyFamily.lftFamily i) hf).2
+      (Tile.Construction.Family.Family.gen_mem_stock
+          Tile.Construction.Passes.Lift.CopyFamily.lftFamily i) hf).2
   · exfalso
     obtain ⟨a, ha, hlabel⟩ := encoded_face
-      (Tile.Construction.Passes.Tdm.PassFamily.componentFamily.gen i) (Tile.Construction.Family.FrameAction.tag0 String)
+      (Tile.Construction.Passes.Tdm.PassFamily.componentFamily.gen i)
+          (Tile.Construction.Family.FrameAction.tag0 String)
       frame zm _ hf
     have h := tdm_inert frame i _ a ha
     rw [hlabel] at h
     exact bterm_launch_not_inert side odd h
   · exfalso
     obtain ⟨a, ha, hlabel⟩ := encoded_face
-      (Tile.Construction.Family.F0Tdn.componentFamily.gen i) (Tile.Construction.Family.FrameAction.tag0 String)
+      (Tile.Construction.Family.F0Tdn.componentFamily.gen i)
+          (Tile.Construction.Family.FrameAction.tag0 String)
       frame zm _ hf
     have h := tdn_inert frame i _ a ha
     rw [hlabel] at h
@@ -905,7 +937,8 @@ namespace Tile.Construction.Passes.Out.BtermLiftRegistration
 open Tile.ATAM Tile.Geometry Tile.Simulation
 open Tile.Checker.FiniteSingletonTrace
 open Tile.Checker.TreeStock (pos zm zp)
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
 open Tile.Construction.Passes.Out.OutgoingSource
   (Occurrence SourcePiece WordVersion OutExit NativeFrame EntryRef plainTile Engine)
 open Tile.Construction.Family.SelectKeyedRoute (sourceFaces spell)
@@ -938,12 +971,15 @@ theorem bterm_suffix (word : WordVersion) (side : Fin 4) (odd : Bool)
     (exit : OutExit word side odd) (turn : Fin 4) :
     ∃ front : List Tile.Construction.Passes.Out.OutgoingSource.StringMove,
       (SourcePiece.bterm word side odd exit).moves turn = front ++
-        [(pos (-1) 18 (-1), Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
+        [(pos (-1) 18 (-1), Tile.Construction.Frames.Frozen.tile
+            (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
           (GlueLift.liftTile (spell side odd .bterm) (sourceFaces (.head 49)))),
-         (pos (-1) 18 0, Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
+         (pos (-1) 18 0, Tile.Construction.Frames.Frozen.tile
+             (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
           (GlueLift.liftTile (spell side odd .bterm) (sourceFaces (.head 50))))] := by
   rw [Tile.Construction.Arm.Parents.bterm_source]
-  exact Tile.Construction.Dispatch.ReturnRegistration.return_suffix (Tile.Construction.Arm.Passes.toCbp exit)
+  exact Tile.Construction.Dispatch.ReturnRegistration.return_suffix
+      (Tile.Construction.Arm.Passes.toCbp exit)
 
 theorem bterm_endpoint (before : Occurrence) (word : WordVersion)
     (side : Fin 4) (odd : Bool) (exit : OutExit word side odd)
@@ -951,7 +987,8 @@ theorem bterm_endpoint (before : Occurrence) (word : WordVersion)
     (last : before.index.val + 1 =
       (before.source.moves before.frame.turn).length) :
     before.position = before.frame.place (pos (-1) 18 0) ∧
-      before.tile = Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
+      before.tile = Tile.Construction.Frames.Frozen.tile
+          (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
         (GlueLift.liftTile (spell side odd .bterm) (sourceFaces (.head 50))) ∧
       before.predecessorPosition = before.frame.place (pos (-1) 18 (-1)) := by
   rcases before with ⟨ref, parent, src, frame, frameEq, ne, index, choice, choiceEq⟩
@@ -990,13 +1027,15 @@ theorem lift_entry (word : WordVersion) (parity : Tile.Construction.Passes.Delay
       (after.position, after.tile) =
         (frame.place (pos (-1) 1 1),
           plainTile frame.turn
-            (Tile.Construction.Passes.Lift.Lft1Reader.readerTile parity Tile.Construction.Passes.Lift.Lft1Control.initial bit .lu)) ∧
+            (Tile.Construction.Passes.Lift.Lft1Reader.readerTile parity
+                Tile.Construction.Passes.Lift.Lft1Control.initial bit .lu)) ∧
       after.predecessorPosition = frame.place (pos (-1) 1 0) ∧
       after.inputFace = frame.direction zm := by
   let P := SourcePiece.lift1 word parity key live
   have head : (P.moves frame.turn).head? =
       some (pos (-1) 1 1, plainTile frame.turn
-        (Tile.Construction.Passes.Lift.Lft1Reader.readerTile parity Tile.Construction.Passes.Lift.Lft1Control.initial bit .lu)) := by
+        (Tile.Construction.Passes.Lift.Lft1Reader.readerTile parity
+            Tile.Construction.Passes.Lift.Lft1Control.initial bit .lu)) := by
     simp only [P, SourcePiece.moves, List.head?_map, bits,
       Tile.Construction.Passes.Lift.PaintLiftPass.lift1_pass_head, Option.map_some]
     rfl
@@ -1019,11 +1058,13 @@ theorem lift_entry (word : WordVersion) (parity : Tile.Construction.Passes.Delay
       choice_eq := rfl }
   have move : after.localMove =
       (pos (-1) 1 1, plainTile frame.turn
-        (Tile.Construction.Passes.Lift.Lft1Reader.readerTile parity Tile.Construction.Passes.Lift.Lft1Control.initial bit .lu)) := by
+        (Tile.Construction.Passes.Lift.Lft1Reader.readerTile parity
+            Tile.Construction.Passes.Lift.Lft1Control.initial bit .lu)) := by
     change (P.moves frame.turn)[0]'length = _
     have zero : (P.moves frame.turn)[0]? =
         some (pos (-1) 1 1, plainTile frame.turn
-          (Tile.Construction.Passes.Lift.Lft1Reader.readerTile parity Tile.Construction.Passes.Lift.Lft1Control.initial bit .lu)) := by
+          (Tile.Construction.Passes.Lift.Lft1Reader.readerTile parity
+              Tile.Construction.Passes.Lift.Lft1Control.initial bit .lu)) := by
       rw [moves]
       rfl
     rw [List.getElem?_eq_getElem length] at zero
@@ -1062,7 +1103,8 @@ theorem outgoing_lift (raw : RawSkeleton history) {n : Nat} (T : Tower raw n)
   rw [source] at href
   refine Tile.Construction.Select.SeamLifts.admit_birth raw child parent earlier
     (prevOf T child atRank) parentRef (.outgoing after) node
-    (Tile.Construction.Select.SeamLifts.outgoing_none_bound after child self pending) trivial ?_ ?_ ?_
+    (Tile.Construction.Select.SeamLifts.outgoing_none_bound after child self pending) trivial ?_ ?_
+        ?_
   · change after.parent = .birth (history.rank parent)
     exact successor.parent_eq.trans href.1
   · rw [source]
@@ -1107,7 +1149,8 @@ private theorem bterm_down (frame : NativeFrame) :
     nbr (frame.place (pos (-1) 18 0)) zm =
       frame.place (pos (-1) 18 (-1)) := by
   rw [← frame_zm frame]
-  change nbr (frame.place (pos (-1) 18 0)) (Tile.Construction.Family.OwnedFrame.turnJ frame.turn zm) = _
+  change nbr (frame.place (pos (-1) 18 0)) (Tile.Construction.Family.OwnedFrame.turnJ frame.turn
+      zm) = _
   rw [Tile.Construction.Return.KeyedReturnContact.place_nbr]
   congr 1
   funext axis
@@ -1117,7 +1160,8 @@ private theorem bterm_up (frame : NativeFrame) :
     nbr (frame.place (pos (-1) 18 0)) zp =
       frame.place (pos (-1) 18 1) := by
   rw [← frame_zp frame]
-  change nbr (frame.place (pos (-1) 18 0)) (Tile.Construction.Family.OwnedFrame.turnJ frame.turn zp) = _
+  change nbr (frame.place (pos (-1) 18 0)) (Tile.Construction.Family.OwnedFrame.turnJ frame.turn
+      zp) = _
   rw [Tile.Construction.Return.KeyedReturnContact.place_nbr]
   congr 1
   funext axis
@@ -1137,7 +1181,8 @@ theorem raw_terminal_bterm_admitted_of_launch_inverse
     (launch_inverse :
       ∀ (side : Fin 4) (odd : Bool) (tile : PhysicalTile 3 String),
         tile ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock →
-        tile zm = some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
+        tile zm = some (Tile.Construction.Frames.Frozen.label
+            (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
           (Tile.Construction.Family.SelectKeyedRoute.launchSpell side odd .bterm)) →
         tile = plainTile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
           (Tile.Construction.Passes.Lift.Lft1Reader.readerTile
@@ -1202,9 +1247,11 @@ theorem raw_terminal_bterm_admitted_of_launch_inverse
     Tile.Construction.Dispatch.ReturnRegistration.head50_noninput
       side odd .bterm e label headFace notInput
   have received : (history.placement child).tile zm =
-      some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
+      some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+          side)
         (Tile.Construction.Family.SelectKeyedRoute.launchSpell side odd .bterm)) := by
-    simpa only [direction, labelEq, show Tile.Construction.Family.SelectKeyedRoute.zp.opposite = zm from rfl] using childFace
+    simpa only [direction, labelEq, show Tile.Construction.Family.SelectKeyedRoute.zp.opposite =
+        zm from rfl] using childFace
   have whole := launch_inverse side odd (history.placement child).tile stock received
   have actualPosition : (history.placement child).position =
       before.frame.place (pos (-1) 18 1) := by
@@ -1216,14 +1263,16 @@ theorem raw_terminal_bterm_admitted_of_launch_inverse
   have afterTile : after.tile = (history.placement child).tile := by
     calc
       after.tile = plainTile frame.turn
-          (Tile.Construction.Passes.Lift.Lft1Reader.readerTile parity Tile.Construction.Passes.Lift.Lft1Control.initial bit .lu) :=
+          (Tile.Construction.Passes.Lift.Lft1Reader.readerTile parity
+              Tile.Construction.Passes.Lift.Lft1Control.initial bit .lu) :=
         congrArg Prod.snd firstNode
       _ = plainTile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
           (Tile.Construction.Passes.Lift.Lft1Reader.readerTile
             (Tile.Construction.Passes.Delay.Control.Parity.ofBool (!odd))
             Tile.Construction.Passes.Lift.Lft1Control.initial false .lu) := by
         change plainTile before.frame.turn
-          (Tile.Construction.Passes.Lift.Lft1Reader.readerTile parity Tile.Construction.Passes.Lift.Lft1Control.initial bit .lu) = _
+          (Tile.Construction.Passes.Lift.Lft1Reader.readerTile parity
+              Tile.Construction.Passes.Lift.Lft1Control.initial bit .lu) = _
         rw [turn]
         rfl
       _ = (history.placement child).tile := whole.symm
@@ -1242,7 +1291,8 @@ theorem raw_terminal_bterm_admitted_of_launch_inverse
     refine ⟨Tile.Construction.Passes.Out.OutgoingSource.SourceGraph.handoff before after
         handoff last first pending, parentEq, predecessor, adjacent, label, ?_, ?_⟩
     · rw [input, afterTile]
-      simpa only [direction, show Tile.Construction.Family.SelectKeyedRoute.zp.opposite = zm from rfl] using childFace
+      simpa only [direction, show Tile.Construction.Family.SelectKeyedRoute.zp.opposite =
+          zm from rfl] using childFace
     · rw [input]
       simpa only [direction, show zm.opposite = zp from rfl,
         show Tile.Construction.Family.SelectKeyedRoute.zp = zp from rfl] using parentFace
@@ -1260,13 +1310,16 @@ namespace Tile.Construction.Passes.Out.BtermLiftRegistration
 open Tile.ATAM Tile.Geometry Tile.Simulation
 open Tile.Checker.FiniteSingletonTrace
 open Tile.Checker.TreeStock (zm)
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
-open Tile.Construction.Passes.Out.OutgoingSource (Occurrence SourcePiece WordVersion OutExit plainTile)
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Passes.Out.OutgoingSource (Occurrence SourcePiece WordVersion OutExit
+    plainTile)
 
 theorem star_bterm_receiver (side : Fin 4) (odd : Bool)
     (tile : PhysicalTile 3 String)
     (stock : tile ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
-    (face : tile zm = some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
+    (face : tile zm = some (Tile.Construction.Frames.Frozen.label
+        (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
       (Tile.Construction.Family.SelectKeyedRoute.launchSpell side odd .bterm))) :
     tile = plainTile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
       (Tile.Construction.Passes.Lift.Lft1Reader.readerTile
@@ -1326,7 +1379,8 @@ theorem raw_bterm_admitted
   · have interior : before.index.val+1 < (before.source.moves before.frame.turn).length := by
       have bound := before.index.isLt
       omega
-    exact Tile.Construction.Passes.Out.ReturnRegistration.raw_outgoing_return_admitted raw T child atRank
+    exact Tile.Construction.Passes.Out.ReturnRegistration.raw_outgoing_return_admitted raw T child
+        atRank
       parent earlier parentRef before source word side odd exit (Or.inr ⟨piece,interior⟩)
 
 end Tile.Construction.Passes.Out.BtermLiftRegistration

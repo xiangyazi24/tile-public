@@ -121,7 +121,8 @@ namespace Tile.Construction.Family.ProbeTailCensusSeamTransfer
 
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace
-open Tile.Construction.Prefix.ProbeTailForkReplacementDesign Tile.Construction.FrameZero.ApexSeamRepair
+open Tile.Construction.Prefix.ProbeTailForkReplacementDesign
+open Tile.Construction.FrameZero.ApexSeamRepair
 
 /-- None of the six inserted seam keys carries the apex receiving label.
 This checks the direction convention independently: an inserted key on the

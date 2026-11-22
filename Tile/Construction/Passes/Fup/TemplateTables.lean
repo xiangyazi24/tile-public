@@ -74,27 +74,29 @@ import all Init.Data.List.Lemmas
 /-!
 # The FUP pass-`0` route checks from the generator (structural)
 
-`fup_stock.fup_pass` builds pass `0` of FUP from the LIFT_1 station at the copy driver's state and the
-LIFT_1 keyed route, sheared once.  Their typed generators are `Tile.Construction.Passes.Lift.Lift1J.stationL` (stations) and
-`Tile.Construction.Passes.Lift.Lift1RouteJ.TR`, `LoR`, `WR`, `HR` (route blocks).  The pass-`0` route tables are these moves, placed
-in the table's frame, with the row of a tile its first occurrence in the serial pass
-(`Tile.Construction.Passes.Fup.TypedTables.rowOf`).
+`fup_stock.fup_pass` builds pass `0` of FUP from the LIFT_1 station at the copy driver's state and
+the LIFT_1 keyed route, sheared once.  Their typed generators are
+`Tile.Construction.Passes.Lift.Lift1J.stationL` (stations) and
+`Tile.Construction.Passes.Lift.Lift1RouteJ.TR`, `LoR`, `WR`, `HR` (route blocks).  The pass-`0`
+route tables are these moves, placed in the table's frame, with the row of a tile its first
+occurrence in the serial pass (`Tile.Construction.Passes.Fup.TypedTables.rowOf`).
 
-**Placements.**  A route is walked on its typed placements `Pl` (a cell and a typed tile): `stationP`,
-`prefixP`, `segP`, `headP`.  Their entries (`ent`: the cell and the row) are the tables
+**Placements.**  A route is walked on its typed placements `Pl` (a cell and a typed tile):
+`stationP`, `prefixP`, `segP`, `headP`.  Their entries (`ent`: the cell and the row) are the tables
 (`stationP_ent`, ...), by `List.map_map` and the definitions; no row is evaluated.
 
-**Receivers** (`Tile.Construction.Passes.Fup.StepG`): for a producing face `d` of a template tile carrying a non-launch
-label `γ` received from `d.opposite`, the receivers of its row are exactly the row of the template tile
-carrying `γ` on `d.opposite` (`recvG_step`); a blank face has none (`recvG_blank`).  The stock is read
-through the generator encoding (`Tile.Construction.Passes.Fup.StockG.stockR_toList`).
+**Receivers** (`Tile.Construction.Passes.Fup.StepG`): for a producing face `d` of a template tile
+carrying a non-launch label `γ` received from `d.opposite`, the receivers of its row are exactly the
+row of the template tile carrying `γ` on `d.opposite` (`recvG_step`); a blank face has none
+(`recvG_blank`).  The stock is read through the generator encoding
+(`Tile.Construction.Passes.Fup.StockG.stockR_toList`).
 
-**The walk** (`walkT`): the cells and blockers of `rawRouteCheck`, and at every step the label handed on
-(labels only, `stepT`).  `walk_sound` turns it into `rawRouteCheckG stockR`.
+**The walk** (`walkT`): the cells and blockers of `rawRouteCheck`, and at every step the label
+handed on (labels only, `stepT`).  `walk_sound` turns it into `rawRouteCheckG stockR`.
 
-**The handoff** (`recvG_handoff`): the head's last tile carries the launch on `zp`; its only receiver is
-the next pass's LU tile, a row of pass `1` (the LU input sits on a `zm` face only at the LU tile,
-`Tile.Construction.Passes.Fup.G4Faces.lu_face`).
+**The handoff** (`recvG_handoff`): the head's last tile carries the launch on `zp`; its only
+receiver is the next pass's LU tile, a row of pass `1` (the LU input sits on a `zm` face only at the
+LU tile, `Tile.Construction.Passes.Fup.G4Faces.lu_face`).
 -/
 
 set_option autoImplicit false
@@ -117,7 +119,8 @@ open Tile.Construction.Passes.Fup.TypedRows (launchIdx allT_launch row_lt_of_get
   route_mem_seg route_mem_HR)
 open Tile.Construction.Passes.Fup.TypedFamily (templates0 stationTiles faces)
 open Tile.Construction.Passes.Fup.G4Codec (enc0 dec0 isLaunch enc0_spec)
-open Tile.Construction.Passes.Fup.G4Rows (tlab c0 c0_cases luLab codeG codeG_base codeG_shift codeG_decomp
+open Tile.Construction.Passes.Fup.G4Rows (tlab c0 c0_cases luLab codeG codeG_base codeG_shift
+    codeG_decomp
   codeG_fan bucketG mem_bucketG bucketG_sorted tlab_occ enc0_lu_lt dec0_lu)
 open Tile.Construction.Passes.Fup.G4Faces (allT allT_length tlab_eq recvG launch_face lu_face)
 open Tile.Construction.Passes.Fup.G4Contact (faces_idx)
@@ -154,7 +157,8 @@ def stationP (p : Parity) (b : Bool) : List Pl := (stationL p b b).map (pl 0 (st
 def prefixP (p : Parity) : List Pl := (TR.map (pl (-31) (rtL p))).map (shP 31)
 
 /-- A segment (lower path and west chain), in its station's frame. -/
-def segP (p : Parity) (east : Bool) : List Pl := ((LoR east ++ WR).map (pl (-31) (rtL p))).map (shP 31)
+def segP (p : Parity) (east : Bool) : List Pl := ((LoR east ++ WR).map (pl (-31) (rtL p))).map
+    (shP 31)
 
 /-- The head, in the westmost station's frame. -/
 def headP (p : Parity) : List Pl := (HR.map (pl 1 (rtL p))).map (shP (-1))
@@ -238,8 +242,8 @@ theorem stockR_of_recvG {s : ℕ} {d : Direction 3} {l : List ℕ} (h : recvG s 
 
 /-! ## The walk -/
 
-/-- The label a producing face `d` hands on: received from `d.opposite`, not a launch, and carried by
-the next tile on its face `d.opposite`. -/
+/-- The label a producing face `d` hands on: received from `d.opposite`, not a launch, and carried
+by the next tile on its face `d.opposite`. -/
 def stepT (a b : Pl) (d : Direction 3) : Bool :=
   match a.2 d with
   | some γ => !isLaunch γ && decide (dirFL γ = d.opposite) && decide (b.2 d.opposite = some γ)
@@ -408,7 +412,8 @@ theorem prefix_route0 (p : Bool) (hw : prefixWalkB p = true) :
     (tmpl_append (prefixP_tmpl _) (exitOf_tmpl (segP_tmpl _ _) _)) ?_ hw
   unfold prefixRt
   rw [List.map_append, prefixP_ent]
-  exact congrArg (prefixTable 0 p ++ ·) (exitOf_ent _ _ ((31 : ℤ), (8 : ℤ), (4 : ℤ), segRow 0 p true)
+  exact congrArg (prefixTable 0 p ++ ·) (exitOf_ent _ _
+      ((31 : ℤ), (8 : ℤ), (4 : ℤ), segRow 0 p true)
     (by rw [segP_ent]; exact segTable_head 0 p true))
 
 /-- The walk of the head. -/
@@ -422,8 +427,8 @@ theorem head_route0 (p : Bool) (hw : headWalkB p = true) :
 /-! ## The handoff to the next pass
 
 The head's last tile carries the launch label on `zp`.  Its code is pass `1`'s code of the LU input,
-which sits on a `zm` face only at the LU tile (`lu_face`); so its only receiver is pass `1`'s LU tile of
-the flipped parity. -/
+which sits on a `zm` face only at the LU tile (`lu_face`); so its only receiver is pass `1`'s LU
+tile of the flipped parity. -/
 
 theorem launch_zm (q : Parity) :
     ((stationTiles q false)[0]?).map (fun t => t zm) = some (some (luLab q)) := by
@@ -482,7 +487,8 @@ theorem recvG_handoff {r : ℕ} (hr : r < 876) {q : Parity} {k : RouteKey}
   unfold recvG
   rw [codeG_base r 5 hr, hc, if_neg (by omega)]
   show bucketG 4 _ = _
-  apply Tile.Construction.Passes.Fup.G4Rows.eq_of_mem_iff (bucketG_sorted _ _) (List.pairwise_singleton _ _)
+  apply Tile.Construction.Passes.Fup.G4Rows.eq_of_mem_iff (bucketG_sorted _ _)
+      (List.pairwise_singleton _ _)
   intro s
   rw [mem_bucketG, List.mem_singleton]
   constructor
@@ -542,7 +548,8 @@ theorem rawRouteCheckG_cons_cons (R : ℕ → Direction 3 → Array ℕ) (occupi
       (stepPart R occupied a b && rawRouteCheckG R (a.cell :: occupied) (b :: rest)) := rfl
 
 theorem rawRouteCheckG_two (occupied : List Cell) (y : Pl) (x : Entry) (hy : faces y.2 ∈ templates0)
-    (h : lastStepT occupied y x.cell = true) (hr : stockR (rowOf y.2) (cellDir y.1 x.cell) = #[x.row]) :
+    (h : lastStepT occupied y x.cell = true) (hr : stockR (rowOf y.2) (cellDir y.1 x.cell) =
+        #[x.row]) :
     rawRouteCheckG stockR occupied [ent y, x] = true := by
   simp only [lastStepT, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, Bool.or_eq_true] at h
   obtain ⟨⟨hn, hfree⟩, hall⟩ := h
@@ -591,7 +598,8 @@ are blank or blocked, and its `zp` face carries the launch of its parity. -/
 def handoffB (p : Bool) : Bool :=
   match (headP (par p)).getLast? with
   | some y =>
-      lastStepT ((((headP (par p)).dropLast.map Prod.fst).reverse) ++ [((-1 : ℤ), (8 : ℤ), (5 : ℤ))]) y
+      lastStepT ((((headP (par p)).dropLast.map Prod.fst).reverse) ++
+          [((-1 : ℤ), (8 : ℤ), (5 : ℤ))]) y
           ((-1 : ℤ), (18 : ℤ), (8 : ℤ)) &&
         decide (cellDir y.1 ((-1 : ℤ), (18 : ℤ), (8 : ℤ)) = zp) &&
         decide (y.2 zp = some (Sum.inr (par p, RouteKey.D, LR.launch) : FLab))
@@ -624,11 +632,13 @@ theorem handoff_route0 (p : Bool) (hw : handoffB p = true)
       show stockR (rowOf y.2) (cellDir y.1 ((-1 : ℤ), (18 : ℤ), (8 : ℤ))) = #[launchRow 1 (!p)]
       rw [hdir, launchRow_one]
       exact stockR_of_recvG hrecv
-    have h1 : rawRouteCheckG stockR [((-1 : ℤ), (8 : ℤ), (5 : ℤ))] ((headP (par p)).map ent) = true := by
+    have h1 : rawRouteCheckG stockR [((-1 : ℤ), (8 : ℤ), (5 : ℤ))] ((headP (par p)).map ent) =
+        true := by
       rw [headP_ent, ← rawRouteCheck_eq]
       exact hhead
     rw [hsplit, List.map_append, List.map_singleton] at h1
-    rw [rawRouteCheck_eq, ← headP_ent, hsplit, List.map_append, List.map_singleton, List.append_assoc,
+    rw [rawRouteCheck_eq, ← headP_ent, hsplit, List.map_append, List.map_singleton,
+        List.append_assoc,
       List.singleton_append]
     apply rawRouteCheckG_snoc _ _ _ _ _ h1
     rw [List.map_map]

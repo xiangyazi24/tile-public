@@ -221,7 +221,8 @@ variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
 
 
 abbrev CodeData :=
-  R5CodeData Tile.Construction.Platform.TileNumbering.platform Tile.Construction.Platform.TileNumbering.tileIndex code hcode
+  R5CodeData Tile.Construction.Platform.TileNumbering.platform
+      Tile.Construction.Platform.TileNumbering.tileIndex code hcode
 
 
 variable {D : CodeData (code := code) (hcode := hcode)}

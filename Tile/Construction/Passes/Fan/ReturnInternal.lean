@@ -22,7 +22,8 @@ open Tile.Construction.Passes.Fan.StructuralStore
 open Tile.Construction.Passes.Fan.StructuralGuide (toward)
 open Tile.Construction.Passes.Fan.ReturnReceivers
 open Tile.Construction.Passes.Fan.ReturnExclusion
-open Tile.Construction.Passes.Fan.StructuralCanonicalInventory Tile.Construction.Passes.Fan.StructuralRouteRoles
+open Tile.Construction.Passes.Fan.StructuralCanonicalInventory
+open Tile.Construction.Passes.Fan.StructuralRouteRoles
 
 /-- Original source direction for an internal return edge. -/
 def out (p : Parity) (s : State) (b : Bool)
@@ -78,7 +79,8 @@ theorem station_receiver (p : Parity) (s : State) (b : Bool)
       · rcases List.mem_append.mp hn with hn | he
         · rcases List.mem_append.mp hn with hreader | hstore
           · exact False.elim (noReturnPath_readerPiece q u c (x,t) hreader _ p s b _ (by omega) hf)
-          · exact False.elim (noReturnPath_nativeStorePiece q u c (x,t) hstore _ p s b _ (by omega) hf)
+          · exact False.elim (noReturnPath_nativeStorePiece q u c (x,t) hstore _ p s b _ (by omega)
+              hf)
         · exact False.elim (noReturnPath_excursionPiece q u c (x,t) he _ p s b _ (by omega) hf)
       · rcases List.mem_append.mp hr with hp | hl
         · exact path_receiver p q s u b c i hi (x,t) hp hf
@@ -145,7 +147,8 @@ theorem canonical_fibre (p : Parity) (s : State) (b : Bool)
     rw [← he] at hf
     simp only [bfLauncherTile] at hf
     split_ifs at hf <;> simp_all
-  simp only [canonicalFanFamily,Tile.Construction.Family.Family.fibre_union,hs,hr,hb,Finset.union_empty]
+  simp only [canonicalFanFamily,Tile.Construction.Family.Family.fibre_union,hs,hr,hb,
+      Finset.union_empty]
 
 /-- Actual shifted return occurrence, with all native face patches retained. -/
 def move (p : Parity) (s : State) (b : Bool)

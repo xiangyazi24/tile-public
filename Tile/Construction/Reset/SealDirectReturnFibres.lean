@@ -123,7 +123,8 @@ private theorem prefix_char (a b : String) (n : Nat) (hn : n < a.toList.length) 
 private theorem framed_prefix_ne_direct (pre extra : String) (j k : Fin 4)
     (n : Nat) (hp : n < pre.toList.length) (hq : n < returnExit.toList.length)
     (hc : pre.toList[n]? ≠ returnExit.toList[n]?) :
-    Tile.Construction.Frames.Frozen.label j (pre ++ extra) ≠ Tile.Construction.Frames.Frozen.label k returnExit := by
+    Tile.Construction.Frames.Frozen.label j (pre ++ extra) ≠
+        Tile.Construction.Frames.Frozen.label k returnExit := by
   intro h
   have he := congrArg (fun s : String => s.toList[n]?) h
   change ((pre ++ extra) ++ Tile.Construction.Frames.Frozen.suffix j).toList[n]? =
@@ -132,27 +133,31 @@ private theorem framed_prefix_ne_direct (pre extra : String) (j k : Fin 4)
   exact hc he
 
 private theorem namespace_framed_ne_direct (a : String) (j k : Fin 4) :
-    Tile.Construction.Frames.Frozen.label j (oddNamespace a) ≠ Tile.Construction.Frames.Frozen.label k returnExit := by
+    Tile.Construction.Frames.Frozen.label j (oddNamespace a) ≠
+        Tile.Construction.Frames.Frozen.label k returnExit := by
   have hs : oddNamespace a = "c43-r1-Q6SEAL-odd[" ++ (a ++ "]") :=
     String.append_assoc
   rw [hs]
   exact framed_prefix_ne_direct _ _ j k 11 (by decide) (by decide) (by decide)
 
 private theorem originalReset_framed_ne_direct (j k : Fin 4) :
-    Tile.Construction.Frames.Frozen.label j (spell .originalReset) ≠ Tile.Construction.Frames.Frozen.label k returnExit := by
+    Tile.Construction.Frames.Frozen.label j (spell .originalReset) ≠
+        Tile.Construction.Frames.Frozen.label k returnExit := by
   simpa only [String.append_empty] using
     framed_prefix_ne_direct (spell .originalReset) "" j k 7
       (by decide) (by decide) (by decide)
 
 private theorem launch_framed_ne_direct (j k : Fin 4) :
-    Tile.Construction.Frames.Frozen.label j (spell .launch) ≠ Tile.Construction.Frames.Frozen.label k returnExit := by
+    Tile.Construction.Frames.Frozen.label j (spell .launch) ≠
+        Tile.Construction.Frames.Frozen.label k returnExit := by
   simpa only [String.append_empty] using
     framed_prefix_ne_direct (spell .launch) "" j k 7
       (by decide) (by decide) (by decide)
 
 /-- Exact semantic port and independent-frame decoder for the patched seam. -/
 theorem spell_framed_eq_direct_iff (p : Port) (j k : Fin 4) :
-    Tile.Construction.Frames.Frozen.label j (spell p) = Tile.Construction.Frames.Frozen.label k returnExit ↔
+    Tile.Construction.Frames.Frozen.label j (spell p) =
+        Tile.Construction.Frames.Frozen.label k returnExit ↔
       p = .directReturn ∧ j = k := by
   constructor
   · intro h
@@ -173,7 +178,8 @@ theorem mem_frozen_direct_fibre_iff (j k : Fin 4) (d : Direction 3)
     (t : PhysicalTile 3 String) :
     t ∈ (Tile.Construction.Frames.Frozen.family j family).fibre d
       (some (Tile.Construction.Frames.Frozen.label k returnExit)) ↔
-      j = k ∧ d = (Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow j.val)) xp ∧
+      j = k ∧ d = (Tile.Construction.Family.FrameAction.dirPerm
+          (Tile.Construction.Native.QT.rhoPow j.val)) xp ∧
         t = Tile.Construction.Frames.Frozen.tile j (faces (.cap capZero)) := by
   constructor
   · intro h
@@ -181,8 +187,10 @@ theorem mem_frozen_direct_fibre_iff (j k : Fin 4) (d : Direction 3)
     rw [Tile.Construction.Frames.Frozen.stock_family] at ht
     obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp ht
     obtain ⟨r, rfl⟩ := (mem_stock_iff u).mp hu
-    change ((typedFaces r ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow j.val)).symm d)).map spell).map
-      (Tile.Construction.Frames.Frozen.label j) = some (Tile.Construction.Frames.Frozen.label k returnExit) at he
+    change ((typedFaces r ((Tile.Construction.Family.FrameAction.dirPerm
+        (Tile.Construction.Native.QT.rhoPow j.val)).symm d)).map spell).map
+      (Tile.Construction.Frames.Frozen.label j) = some (Tile.Construction.Frames.Frozen.label k
+          returnExit) at he
     obtain ⟨a, ha, he⟩ := Option.map_eq_some_iff.mp he
     obtain ⟨p, hp, hpa⟩ := Option.map_eq_some_iff.mp ha
     subst a
@@ -192,14 +200,19 @@ theorem mem_frozen_direct_fibre_iff (j k : Fin 4) (d : Direction 3)
     refine ⟨hjk, ?_, congrArg (fun r => Tile.Construction.Frames.Frozen.tile j (faces r)) hr⟩
     calc
       d = (Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow j.val))
-          ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow j.val)).symm d) :=
-            ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow j.val)).apply_symm_apply d).symm
-      _ = (Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow j.val)) xp := congrArg _ hd
+          ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow
+              j.val)).symm d) :=
+            ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow
+                j.val)).apply_symm_apply d).symm
+      _ = (Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow j.val))
+          xp := congrArg _ hd
   · rintro ⟨rfl, rfl, rfl⟩
-    refine Tile.Construction.Family.Family.mem_fibre.mpr ⟨Tile.Construction.Frames.Frozen.mem_stock_image
+    refine Tile.Construction.Family.Family.mem_fibre.mpr
+        ⟨Tile.Construction.Frames.Frozen.mem_stock_image
       ((mem_stock_iff _).mpr ⟨_, rfl⟩), ?_⟩
     rw [Tile.Construction.Frames.Frozen.tile_apply, Equiv.symm_apply_apply]
-    change ((typedFaces (.cap capZero) xp).map spell).map (Tile.Construction.Frames.Frozen.label j) = _
+    change ((typedFaces (.cap capZero) xp).map spell).map
+        (Tile.Construction.Frames.Frozen.label j) = _
     rw [cap_zero_receives]
     rfl
 

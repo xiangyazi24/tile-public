@@ -15,21 +15,23 @@ import all Tile.Construction.Passes.Tdn.TDNKCellsGenerated
 /-!
 # The TRAVEL v2 passes by position only
 
-A TRAVEL v2 station (`Tile.Construction.Travel.PackedTables.TemplateGeometry`) is the **unsheared** station of the TDN
-cell rule: reader, store column, return column, LO tail, guide and fork
-(`Tile.Construction.Passes.Tdn.TDNKGenerated.Rule.flatStationPts p b w`), with read bit `b` and written bit `w`.
-The TDN station is the sheared `w = b` instance of the same rule.  Here the station cells are
-the polyline through the corners `Rule.flatStationTurns p b w`, and the **position schedule**
-`runCells p s w` lists, in placement order, the cells of the pass over the row `w` from
-controller state `s`, in the driver frame of `Tile.Construction.Travel.Travel.travelDriver` (the station with
-`k` symbols still to read `32 k` west of the origin).  The controller is the TRAVEL v2 Mealy
-machine: its transitions `Tile.Construction.Travel.PackedTables.stepTab` and its output bit `Tile.Construction.Travel.PackedTables.outTab`.
+A TRAVEL v2 station (`Tile.Construction.Travel.PackedTables.TemplateGeometry`) is the **unsheared**
+station of the TDN cell rule: reader, store column, return column, LO tail, guide and fork
+(`Tile.Construction.Passes.Tdn.TDNKGenerated.Rule.flatStationPts p b w`), with read bit `b` and
+written bit `w`. The TDN station is the sheared `w = b` instance of the same rule.  Here the station
+cells are the polyline through the corners `Rule.flatStationTurns p b w`, and the **position
+schedule** `runCells p s w` lists, in placement order, the cells of the pass over the row `w` from
+controller state `s`, in the driver frame of `Tile.Construction.Travel.Travel.travelDriver` (the
+station with `k` symbols still to read `32 k` west of the origin).  The controller is the TRAVEL v2
+Mealy machine: its transitions `Tile.Construction.Travel.PackedTables.stepTab` and its output bit
+`Tile.Construction.Travel.PackedTables.outTab`.
 
 Nothing here reads a stock row or a template table.  `R5TravelNumericBridge` proves that the
 positions of the numeric pass `travelDriver` are `runCells`.
 
 Also here, with the names they had, so that position-only readers need not import the TRAVEL
-stock: `Tile.Construction.Travel.Travel.Parity` (with `idx`, `bnat`), `Tile.Construction.Travel.ChainTravelBox.legLocal` and
+stock: `Tile.Construction.Travel.Travel.Parity` (with `idx`, `bnat`),
+`Tile.Construction.Travel.ChainTravelBox.legLocal` and
 `Tile.Construction.Travel.ChainTravelBox.TightBox`.
 -/
 
@@ -60,7 +62,8 @@ namespace Tile.Construction.Travel.ChainTravelBox
 /-- **The leg frame of a TRAVEL pass of `L` symbols**: the driver frame (last station at
 the lattice origin, stations `32` apart towards `-x`) shifted by `32 (L - 1)` along `x`,
 so that the first-read station's LU is at `(-1, 1, 1)`. -/
-def legLocal (L : ℕ) (q : Position 3) : Tile.Construction.Model.Scale.Pt := (q 0 + 32 * ((L : ℤ) - 1), q 1, q 2)
+def legLocal (L : ℕ) (q : Position 3) : Tile.Construction.Model.Scale.Pt :=
+    (q 0 + 32 * ((L : ℤ) - 1), q 1, q 2)
 
 /-- The tight box of a pass of `L` symbols in the leg frame. -/
 def TightBox (L : ℤ) (u : Tile.Construction.Model.Scale.Pt) : Prop :=
@@ -101,7 +104,8 @@ abbrev nStates : ℕ := 516
 
 /-- The transition of the controller (`Tile.Construction.Travel.Travel.step`). -/
 noncomputable def step (s : Fin nStates) (b : Bool) : Fin nStates :=
-  ⟨Nat.mod (Tile.Construction.Travel.PackedTables.stepTab.get (Nat.add (Nat.mul 2 s.val) (bnat b))) nStates,
+  ⟨Nat.mod (Tile.Construction.Travel.PackedTables.stepTab.get (Nat.add (Nat.mul 2 s.val) (bnat b)))
+      nStates,
     Nat.mod_lt _ (by decide)⟩
 
 /-- The bit the station of state `s` writes when it reads `b` (the Mealy output). -/
@@ -124,25 +128,30 @@ noncomputable def runCells (p : Bool) : Fin nStates → List Bool → List (Posi
 `[-1, 32L - 1] × [-1, 20] × [0, 7]`, `L = |w|`. -/
 theorem runCells_tight (p : Bool) :
     ∀ (s : Fin nStates) (w : List Bool), ∀ q ∈ runCells p s w,
-      Tile.Construction.Travel.ChainTravelBox.TightBox w.length (Tile.Construction.Travel.ChainTravelBox.legLocal w.length q)
+      Tile.Construction.Travel.ChainTravelBox.TightBox w.length
+          (Tile.Construction.Travel.ChainTravelBox.legLocal w.length q)
   | _, [] => by simp [runCells]
   | s, b :: w => by
     intro q hq
     simp only [runCells, List.mem_append, List.mem_map] at hq
     rcases hq with ⟨c, hc, rfl⟩ | hq
     · obtain ⟨h1, h2, h3, h4, h5, h6⟩ := stationCells_box p b (written s b) c hc
-      simp only [Tile.Construction.Travel.ChainTravelBox.TightBox, Tile.Construction.Travel.ChainTravelBox.legLocal, stationAt, cellPos_zero,
+      simp only [Tile.Construction.Travel.ChainTravelBox.TightBox,
+          Tile.Construction.Travel.ChainTravelBox.legLocal, stationAt, cellPos_zero,
         cellPos_one, cellPos_two, List.length_cons, Nat.cast_add, Nat.cast_one]
       omega
     · have h := runCells_tight p (step s b) w q hq
-      simp only [Tile.Construction.Travel.ChainTravelBox.TightBox, Tile.Construction.Travel.ChainTravelBox.legLocal, List.length_cons,
+      simp only [Tile.Construction.Travel.ChainTravelBox.TightBox,
+          Tile.Construction.Travel.ChainTravelBox.legLocal, List.length_cons,
         Nat.cast_add, Nat.cast_one] at h ⊢
       omega
 
 /-- **Every cell of a pass of `Lz n` symbols lies in `stdBox n`** of its leg frame. -/
 theorem runCells_stdBox (n : ℕ) (p : Bool) (s : Fin nStates) (w : List Bool)
-    (hL : (w.length : ℤ) = Tile.Construction.Chain.RetentionHome.Lz n) (q : Position 3) (hq : q ∈ runCells p s w) :
-    Tile.Construction.Chain.Footprint.stdBox n (Tile.Construction.Travel.ChainTravelBox.legLocal w.length q) := by
+    (hL : (w.length : ℤ) = Tile.Construction.Chain.RetentionHome.Lz n) (q : Position 3)
+        (hq : q ∈ runCells p s w) :
+    Tile.Construction.Chain.Footprint.stdBox n (Tile.Construction.Travel.ChainTravelBox.legLocal
+        w.length q) := by
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := runCells_tight p s w q hq
   unfold Tile.Construction.Chain.Footprint.stdBox
   omega

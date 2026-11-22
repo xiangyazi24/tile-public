@@ -27,7 +27,8 @@ open Tile.Construction.Orientation.SelectKeyedClassifier (queryLabel rendered_fa
 open Tile.Construction.Orientation.SelectOccurrence (EvenOccurrence stock_coverage)
 open Tile.Construction.Labels.SelExhaustion (σk σk_opp DigitBF bfStem)
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
   Tile.Construction.Select.Select.Data.stock Tile.Construction.Select.Select.Data.rows
   Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
 
@@ -63,11 +64,14 @@ theorem query_digitBF (k : Fin 4) (c : LaunchKey) : DigitBF k (query k c) := by
     cases c
     · refine ⟨Tile.Construction.Select.StoreSpelling.P5 ++ ("H.al" ++ ",3]]]"), ?_⟩
       change spell k true .align .launch = _
-      simpa only [bfStem, ← String.append_assoc, hprefix] using Tile.Construction.Select.StoreSpelling.keyed_align k
+      simpa only [bfStem, ← String.append_assoc, hprefix] using
+          Tile.Construction.Select.StoreSpelling.keyed_align k
     · refine ⟨Tile.Construction.Select.StoreSpelling.P5 ++ ("H.pa" ++ ",3]]]"), ?_⟩
       change spell k true .pace .launch = _
-      simpa only [bfStem, ← String.append_assoc, hprefix] using Tile.Construction.Select.StoreSpelling.keyed_pace k
-  exact hn.append (Tile.Construction.Frames.Frozen.suffix (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex k))
+      simpa only [bfStem, ← String.append_assoc, hprefix] using
+          Tile.Construction.Select.StoreSpelling.keyed_pace k
+  exact hn.append (Tile.Construction.Frames.Frozen.suffix
+      (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex k))
 
 /-- The six existing foreign BF tail constructors are H.sel/H.out ports;
 none has either concrete H.al/H.pa launch spelling, in any frame. -/
@@ -129,7 +133,8 @@ theorem noninput_face (k : Fin 4) (c : LaunchKey) (e : Direction 3)
     (label : String) (hface : tile k c e = some label)
     (hne : e ≠ input k) : e = output k := by
   let perm : Direction 3 ≃ Direction 3 :=
-    Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex k).val)
+    Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow
+        (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex k).val)
   let d : Direction 3 := perm.symm e
   have he : σk k d = e := by
     change perm (perm.symm e) = e
@@ -149,9 +154,11 @@ theorem noninput_face (k : Fin 4) (c : LaunchKey) (e : Direction 3)
 /-- Whole-U* contact law for the actual odd ALIGN/PACE terminal-head
 subfamily, over every positive face and every physical receiver alias. -/
 theorem positive_contact (k : Fin 4) (c : LaunchKey)
-    (u : PhysicalTile 3 String) (hu : u ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
+    (u : PhysicalTile 3 String)
+        (hu : u ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
     (e : Direction 3)
-    (hpositive : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw (tile k c) u e) :
+    (hpositive : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
+        (tile k c) u e) :
     e = input k ∨ ∃ o : EvenOccurrence k, u = o.tile ∧ e.opposite = o.pred := by
   by_cases hin : e = input k
   · exact Or.inl hin

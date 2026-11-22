@@ -102,8 +102,11 @@ theorem faceHead_of_stock {F : Family String}
 private DROP7 root -/
 
 /-- Every LEG source port spells in `c43-word-`. -/
-theorem leg_head (l : Tile.Construction.Labels.LegSource.Label) : Head (Tile.Construction.Labels.LegSource.spell l) := by
-  cases l <;> (try (rename_i b; cases b)) <;> simp only [Tile.Construction.Labels.LegSource.spell] <;> zedge_head_tac
+theorem leg_head (l : Tile.Construction.Labels.LegSource.Label) :
+    Head (Tile.Construction.Labels.LegSource.spell l) := by
+  cases
+      l <;> (try (rename_i b; cases
+              b)) <;> simp only [Tile.Construction.Labels.LegSource.spell] <;> zedge_head_tac
 
 /-- The private root glue begins `DRP7_Q6SER_PRIVATE:`. -/
 theorem root_head : Head Tile.Construction.FrameZero.Seed.privateRootGlue := by
@@ -114,7 +117,8 @@ theorem root_head : Head Tile.Construction.FrameZero.Seed.privateRootGlue := by
 theorem seed_head : FaceHead Tile.Construction.FrameZero.Seed.family := by
   apply faceHead_of_stock
   intro τ ht e l hl
-  have hleg (r : Tile.Construction.Labels.LegSource.Role) (h : Tile.Construction.Labels.LegSource.tile r e = some l) :
+  have hleg (r : Tile.Construction.Labels.LegSource.Role)
+      (h : Tile.Construction.Labels.LegSource.tile r e = some l) :
       Head l := by
     obtain ⟨m, rfl⟩ := Tile.Construction.Labels.LegSource.tile_face r e _ h
     exact leg_head m
@@ -123,7 +127,8 @@ theorem seed_head : FaceHead Tile.Construction.FrameZero.Seed.family := by
   rcases ht with ((hs | hc) | hp) | hr
   · obtain ⟨r, _, _, rfl⟩ := (Tile.Construction.FrameZero.Seed.mem_support_stock τ).mp hs
     exact hleg r hl
-  · rw [Tile.Construction.FrameZero.Seed.controllerFamily, Tile.Construction.Family.Family.stock_ofList] at hc
+  · rw [Tile.Construction.FrameZero.Seed.controllerFamily,
+      Tile.Construction.Family.Family.stock_ofList] at hc
     simp only [List.mem_toFinset, List.mem_map] at hc
     obtain ⟨r, _, rfl⟩ := hc
     exact hleg r hl
@@ -131,13 +136,15 @@ theorem seed_head : FaceHead Tile.Construction.FrameZero.Seed.family := by
     subst τ
     rcases e with ⟨axis, sign⟩
     fin_cases axis <;> cases sign <;>
-      simp [Tile.Construction.FrameZero.Seed.predecessorTile, Tile.Construction.Family.FamiliesSmall.mk, xm, xp, ym, yp, zm] at hl
+      simp [Tile.Construction.FrameZero.Seed.predecessorTile,
+          Tile.Construction.Family.FamiliesSmall.mk, xm, xp, ym, yp, zm] at hl
     all_goals (subst hl; exact leg_head .predecessor)
   · rw [Tile.Construction.FrameZero.Seed.mem_root_stock] at hr
     subst τ
     rcases e with ⟨axis, sign⟩
     fin_cases axis <;> cases sign <;>
-      simp [Tile.Construction.FrameZero.Seed.rootTile, Tile.Construction.Family.FamiliesSmall.mk, xm, xp, ym, yp, zm] at hl
+      simp [Tile.Construction.FrameZero.Seed.rootTile, Tile.Construction.Family.FamiliesSmall.mk,
+          xm, xp, ym, yp, zm] at hl
     all_goals (subst hl; exact root_head)
 
 /-! ## DROP block: the old (B0) and private (Q6SER) DROP7 writers -/
@@ -210,7 +217,8 @@ theorem q6_label_head (l : Tile.Construction.Prefix.PrefixStructuralReader.Label
   cases l with
   | north port =>
     cases port <;> dsimp only [Tile.Construction.Prefix.Spelling.labelSpell,
-      Tile.Construction.Prefix.Spelling.northPortSpell, Tile.Construction.Prefix.Spelling.northBase] <;> zedge_head_tac
+      Tile.Construction.Prefix.Spelling.northPortSpell,
+          Tile.Construction.Prefix.Spelling.northBase] <;> zedge_head_tac
   | downDown l =>
     dsimp only [Tile.Construction.Prefix.Spelling.labelSpell]
     zedge_head_tac
@@ -227,7 +235,8 @@ theorem probe_label_head (l : Tile.Construction.Prefix.ProbeReader.Label) :
   cases l with
   | north port =>
     cases port <;> dsimp only [Tile.Construction.Prefix.ProbeReader.labelSpell,
-      Tile.Construction.Prefix.ProbeReader.northPortSpell, Tile.Construction.Prefix.ProbeReader.northBase] <;> zedge_head_tac
+      Tile.Construction.Prefix.ProbeReader.northPortSpell,
+          Tile.Construction.Prefix.ProbeReader.northBase] <;> zedge_head_tac
   | guide a b port =>
     cases port <;> dsimp only [Tile.Construction.Prefix.ProbeReader.labelSpell,
       Tile.Construction.Prefix.ProbeReader.guidePortSpell] <;> zedge_head_tac
@@ -243,16 +252,19 @@ theorem reset_namespace_head (l : String) :
 theorem reset_first_head (a : Tile.Construction.Prefix.Stitch.ResetPhase) :
     Head (Tile.Construction.Prefix.WorkingReset.firstLabel a) := by
   cases a <;> dsimp only [Tile.Construction.Prefix.WorkingReset.firstLabel,
-    Tile.Construction.Prefix.WorkingReset.resetEntry, Tile.Construction.Prefix.WorkingReset.namespaceReset] <;> zedge_head_tac
+    Tile.Construction.Prefix.WorkingReset.resetEntry,
+        Tile.Construction.Prefix.WorkingReset.namespaceReset] <;> zedge_head_tac
 
 theorem reset_final_head (a : Tile.Construction.Prefix.Stitch.ResetPhase) :
     Head (Tile.Construction.Prefix.WorkingReset.finalLabel a) := by
   cases a <;> dsimp only [Tile.Construction.Prefix.WorkingReset.finalLabel,
-    Tile.Construction.Prefix.WorkingReset.returnEntry, Tile.Construction.Prefix.WorkingReset.namespaceReset] <;> zedge_head_tac
+    Tile.Construction.Prefix.WorkingReset.returnEntry,
+        Tile.Construction.Prefix.WorkingReset.namespaceReset] <;> zedge_head_tac
 
 theorem reset_edge_head (a : Tile.Construction.Prefix.Stitch.ResetPhase) (k : Nat) :
     Head (Tile.Construction.Prefix.WorkingReset.edge a k) := by
-  dsimp only [Tile.Construction.Prefix.WorkingReset.edge, Tile.Construction.Prefix.WorkingReset.namespaceReset]
+  dsimp only [Tile.Construction.Prefix.WorkingReset.edge,
+      Tile.Construction.Prefix.WorkingReset.namespaceReset]
   zedge_head_tac
 
 /-- Every working-reset role face has a separating head. -/
@@ -261,7 +273,8 @@ theorem reset_role_head (r : Tile.Construction.Prefix.WorkingReset.ResetRole) (e
   cases r with
   | inl pi =>
     obtain ⟨a, i⟩ := pi
-    simp only [Tile.Construction.Prefix.WorkingReset.faces, Tile.Construction.Prefix.WorkingReset.resetTile] at h
+    simp only [Tile.Construction.Prefix.WorkingReset.faces,
+        Tile.Construction.Prefix.WorkingReset.resetTile] at h
     split_ifs at h <;> simp only [Option.some.injEq] at h
     all_goals subst h
     all_goals first
@@ -270,7 +283,8 @@ theorem reset_role_head (r : Tile.Construction.Prefix.WorkingReset.ResetRole) (e
       | with_reducible exact reset_edge_head _ _
   | inr b =>
     cases b <;>
-      simp only [Tile.Construction.Prefix.WorkingReset.faces, Tile.Construction.Prefix.WorkingReset.resetFork,
+      simp only [Tile.Construction.Prefix.WorkingReset.faces,
+          Tile.Construction.Prefix.WorkingReset.resetFork,
         Bool.false_eq_true, ↓reduceIte] at h <;>
       split_ifs at h <;> simp only [Option.some.injEq] at h
     all_goals subst h
@@ -280,14 +294,16 @@ theorem reset_role_head (r : Tile.Construction.Prefix.WorkingReset.ResetRole) (e
 
 theorem return_port_head (a : Tile.Construction.Prefix.Return.Port) :
     Head (Tile.Construction.Prefix.Return.spell a) := by
-  cases a <;> dsimp only [Tile.Construction.Prefix.Return.spell, Tile.Construction.Prefix.Return.lab] <;> zedge_head_tac
+  cases a <;> dsimp only [Tile.Construction.Prefix.Return.spell,
+                  Tile.Construction.Prefix.Return.lab] <;> zedge_head_tac
 
 theorem probe_reset_port_head (a : Tile.Construction.Prefix.ProbeResetLN.Port) :
     Head (Tile.Construction.Prefix.ProbeResetLN.spell a) := by
   cases a with
   | launch b => exact probe_label_head (.north (.lo (!b) .head 3))
   | edge p ph i =>
-    cases ph <;> dsimp only [Tile.Construction.Prefix.ProbeResetLN.spell, Tile.Construction.Prefix.ProbeResetLN.phaseStem] <;>
+    cases ph <;> dsimp only [Tile.Construction.Prefix.ProbeResetLN.spell,
+                    Tile.Construction.Prefix.ProbeResetLN.phaseStem] <;>
       zedge_head_tac
   | _ => dsimp only [Tile.Construction.Prefix.ProbeResetLN.spell]; zedge_head_tac
 
@@ -295,8 +311,10 @@ theorem seal_port_head (a : Tile.Construction.Prefix.SealLN.Port) :
     Head (Tile.Construction.Prefix.SealLN.spell a) := by
   cases a with
   | launch => exact probe_label_head (.north (.lo false .head 3))
-  | _ => dsimp only [Tile.Construction.Prefix.SealLN.spell, Tile.Construction.Prefix.SealLN.oddNamespace,
-      Tile.Construction.Prefix.WorkingReset.resetEntry, Tile.Construction.Prefix.WorkingReset.returnExit]; zedge_head_tac
+  | _ => dsimp only [Tile.Construction.Prefix.SealLN.spell,
+      Tile.Construction.Prefix.SealLN.oddNamespace,
+      Tile.Construction.Prefix.WorkingReset.resetEntry,
+          Tile.Construction.Prefix.WorkingReset.returnExit]; zedge_head_tac
 
 /-- **Core.** Every face of each of the six core components has a separating
 head; the PROBE repair only appends `#side0` on `yp`. -/
@@ -314,17 +332,21 @@ theorem core_head : FaceHead Tile.Construction.FrameZero.Core.coreFamily := by
   · obtain ⟨r, hr⟩ := Tile.Construction.Prefix.Return.recipe.gen_surjective i
     change Tile.Construction.Prefix.Return.recipe.gen i e = some l at h
     rw [← hr] at h
-    change (Tile.Construction.Prefix.Return.typedFaces r e).map Tile.Construction.Prefix.Return.spell = some l at h
+    change (Tile.Construction.Prefix.Return.typedFaces r e).map
+        Tile.Construction.Prefix.Return.spell = some l at h
     obtain ⟨m, _, rfl⟩ := Option.map_eq_some_iff.mp h
     exact return_port_head m
   · obtain ⟨r, hr⟩ := Tile.Construction.Prefix.SealLN.recipe.gen_surjective i
     change Tile.Construction.Prefix.SealLN.recipe.gen i e = some l at h
     rw [← hr] at h
-    change (Tile.Construction.Prefix.SealLN.typedFaces r e).map Tile.Construction.Prefix.SealLN.spell = some l at h
+    change (Tile.Construction.Prefix.SealLN.typedFaces r e).map
+        Tile.Construction.Prefix.SealLN.spell = some l at h
     obtain ⟨m, _, rfl⟩ := Option.map_eq_some_iff.mp h
     exact seal_port_head m
-  · change Tile.Construction.FrameZero.Probe.repair (Tile.Construction.Prefix.ProbeFamily.stringFamily.gen i) e = some l at h
-    have hbase : ∀ f m, (Tile.Construction.Prefix.ProbeFamily.stringFamily.gen i) f = some m → Head m := by
+  · change Tile.Construction.FrameZero.Probe.repair
+      (Tile.Construction.Prefix.ProbeFamily.stringFamily.gen i) e = some l at h
+    have hbase : ∀ f m, (Tile.Construction.Prefix.ProbeFamily.stringFamily.gen i) f = some m →
+        Head m := by
       intro f m hm
       obtain ⟨a, _, rfl⟩ := Option.map_eq_some_iff.mp hm
       exact probe_label_head a
@@ -345,7 +367,8 @@ theorem core_head : FaceHead Tile.Construction.FrameZero.Core.coreFamily := by
 theorem installed_head (j : Fin 4) :
     FaceHead (r5Inventory.family (.z10b j)) := by
   intro i e l h
-  obtain ⟨a, ha, rfl⟩ := Tile.Construction.Labels.LabelOwnershipR1FrameZero.installed_sound j i e l h
+  obtain ⟨a, ha, rfl⟩ := Tile.Construction.Labels.LabelOwnershipR1FrameZero.installed_sound j i e l
+      h
   have hz : Head a := by
     rcases ha with ⟨k, hk⟩ | ⟨k, hk⟩ | ⟨k, hk⟩
     · exact seed_head k _ a hk

@@ -222,7 +222,8 @@ other operational labels; the terminal mode character separates the external
 TRV gate launch from DELAY north wires. -/
 set_option autoImplicit false
 namespace Tile.Construction.Passes.Delay.StructuralNorthSpellingInj
-open Tile.Construction.Passes.Delay.Control Tile.Construction.Passes.Delay.Core Tile.Construction.Passes.Delay.NorthSpelling
+open Tile.Construction.Passes.Delay.Control Tile.Construction.Passes.Delay.Core
+open Tile.Construction.Passes.Delay.NorthSpelling
 
 private theorem north_prefix (μ : Mode) (a : NorthPort) :
     (spell μ a).toList.take 13 = "c43-r1-north[".toList := by
@@ -241,27 +242,36 @@ theorem north_preimage (g : Label) (μ : Mode) (a : NorthPort)
       rfl
   | guide ν p s b =>
       cases b <;>
-        dsimp only [Tile.Construction.Passes.Delay.Spelling.spell, spell, portSpell, northBase, guidePortSpell] at hp <;>
+        dsimp only [Tile.Construction.Passes.Delay.Spelling.spell, spell, portSpell, northBase,
+            guidePortSpell] at hp <;>
         simp [String.toList_append] at hp
   | excursion ν p k b =>
-      dsimp only [Tile.Construction.Passes.Delay.Spelling.spell, spell, portSpell, northBase] at hp <;>
+      dsimp only [Tile.Construction.Passes.Delay.Spelling.spell, spell, portSpell, northBase]
+          at hp <;>
         simp [String.toList_append] at hp
   | resetStart ν p k =>
-      dsimp only [Tile.Construction.Passes.Delay.Spelling.spell, spell, portSpell, northBase, resetStartSpell] at hp <;>
+      dsimp only [Tile.Construction.Passes.Delay.Spelling.spell, spell, portSpell, northBase,
+          resetStartSpell] at hp <;>
         simp [String.toList_append] at hp
   | west b =>
       rcases b with ⟨ν,p,k,b⟩
       cases b <;>
-        dsimp only [Tile.Construction.Passes.Delay.Spelling.spell, spell, portSpell, northBase, Tile.Construction.Passes.Delay.WestSpelling.spell, Tile.Construction.Passes.Delay.WestSpelling.portSpell] at hp <;>
+        dsimp only [Tile.Construction.Passes.Delay.Spelling.spell, spell, portSpell, northBase,
+            Tile.Construction.Passes.Delay.WestSpelling.spell,
+            Tile.Construction.Passes.Delay.WestSpelling.portSpell] at hp <;>
         simp [String.toList_append] at hp
   | route ν p k b =>
       cases b <;>
-        dsimp only [Tile.Construction.Passes.Delay.Spelling.spell, spell, portSpell, northBase, Tile.Construction.Passes.Delay.Spelling.routeSpell, Tile.Construction.Passes.Delay.Spelling.routePortSpell] at hp <;>
+        dsimp only [Tile.Construction.Passes.Delay.Spelling.spell, spell, portSpell, northBase,
+            Tile.Construction.Passes.Delay.Spelling.routeSpell,
+            Tile.Construction.Passes.Delay.Spelling.routePortSpell] at hp <;>
         simp [String.toList_append] at hp
   | gate ν =>
       have hs := congrArg (fun x : String => x.toList.reverse.head?) h
       cases μ <;> cases ν <;>
-        dsimp only [Tile.Construction.Passes.Delay.Spelling.spell, spell, Tile.Construction.Passes.Delay.Spelling.gateSpell, Tile.Construction.Passes.Delay.WestSpelling.modeSpell] at hs <;>
+        dsimp only [Tile.Construction.Passes.Delay.Spelling.spell, spell,
+            Tile.Construction.Passes.Delay.Spelling.gateSpell,
+            Tile.Construction.Passes.Delay.WestSpelling.modeSpell] at hs <;>
         simp [String.toList_append, List.reverse_append] at hs
 
 #print axioms north_preimage

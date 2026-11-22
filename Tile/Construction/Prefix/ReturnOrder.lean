@@ -19,9 +19,12 @@ the original source list by equality, independently of the receiver proof.
 set_option autoImplicit false
 namespace Tile.Construction.Prefix.ReturnOrder
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
-open Tile.Construction.Prefix.NativeReturn Tile.Construction.Prefix.StationShift Tile.Construction.Prefix.Station
-open Tile.Construction.Prefix.ReturnPath Tile.Construction.Prefix.ReturnFaces Tile.Construction.Prefix.ResetReceivers
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
+open Tile.Construction.Prefix.NativeReturn Tile.Construction.Prefix.StationShift
+open Tile.Construction.Prefix.Station
+open Tile.Construction.Prefix.ReturnPath Tile.Construction.Prefix.ReturnFaces
+open Tile.Construction.Prefix.ResetReceivers
 
 /-- Raw index at which the source inserts its one downward bridge. -/
 def crossing (w : Bool) : Nat := if w then 11 else 7
@@ -54,7 +57,8 @@ def pathCell (s : State) (b : Bool) (i : PathIndex s b) := roleCell (pathRole s 
 
 /-- Bridge payload; it is used in the schedule only at the witnessed crossing. -/
 def bridgeCell (s : State) (b : Bool) : Position 3 × PhysicalTile 3 Label :=
-  ((returnBridge true s b).1,nativeReturnTile true s b (returnBridge true s b).1 (returnBridge true s b).2)
+  ((returnBridge true s b).1,nativeReturnTile true s b (returnBridge true s b).1
+      (returnBridge true s b).2)
 
 /-- One continuous order for the original return source and final patched LO. -/
 def move (s : State) (b : Bool) (j : Fin (Count (step s b).1)) :=
@@ -110,7 +114,8 @@ def edgeAt (s : State) (b : Bool) (k : Fin (Count (step s b).1-1)) : Edge s b :=
             (by change k.val-1+1<(returnPoints true (step s b).1).length; omega)
             (not_crossing (step s b).1 _ (by change k.val-1≠crossing (step s b).1; omega))
         · exact .toLo ⟨(returnPoints true (step s b).1).length-1,by omega⟩
-            (by change (returnPoints true (step s b).1).length-1+1=(returnPoints true (step s b).1).length; omega)
+            (by change (returnPoints true (step s b).1).length-1+1=(returnPoints true
+                    (step s b).1).length; omega)
 
 /-- Current cells agree with the exact source order. -/
 theorem edgeAt_current (s : State) (b : Bool) (k : Fin (Count (step s b).1-1)) :

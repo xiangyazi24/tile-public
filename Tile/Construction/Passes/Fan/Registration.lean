@@ -16,16 +16,21 @@ namespace Tile.Construction.Passes.Fan.Registration
 
 open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
 open Tile.Checker.TreeStock (pos xm xp ym yp zm zp)
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep Tile.Construction.Select.SeamLifts
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Select.SeamLifts
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
 open Tile.Construction.Passes.Out.OutgoingSource
 open Tile.Construction.Passes.Fan.RouteComposition (occupiedAfter)
 
 noncomputable section
 
 attribute [local irreducible] Tile.Construction.Family.Inventory.stock
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 
 private abbrev FMove := PhysicalMove 3 Tile.Construction.Passes.Fan.Core.Label
 
@@ -71,22 +76,27 @@ private theorem segment_no_launch (p : Bool) (first : Bool) (j : Nat) (m : FMove
   simp only [Tile.Construction.Passes.Fan.Route.segmentPiece,List.mem_append] at member
   rcases member with (lower | west) | fork
   · exact Tile.Construction.Passes.Fan.StructuralLaunchRoute.noLaunch_lowerPiece p first _ m lower
-  · exact Tile.Construction.Passes.Fan.StructuralLaunchRoutePieces.noLaunch_westRoutePiece p _ m west
+  · exact Tile.Construction.Passes.Fan.StructuralLaunchRoutePieces.noLaunch_westRoutePiece p _ m
+      west
   · obtain rfl := List.mem_singleton.mp fork
     exact Tile.Construction.Passes.Fan.StructuralLaunchRoute.noLaunch_middleForkTile p
 
 private theorem reset_native_owned (p : Bool) (length : Nat) (m : FMove)
-    (member : m ∈ resetNative p length) : m.2 ∈ Tile.Construction.Passes.Fan.String.ownFamily.stock := by
+    (member : m ∈ resetNative p length) : m.2 ∈
+        Tile.Construction.Passes.Fan.String.ownFamily.stock := by
   simp only [resetNative,List.mem_append] at member
   rcases member with (tail | fork) | segments
-  · exact own_of_route _ (Tile.Construction.Passes.Fan.StructuralRouteCoverage.tailPiece_mem p _ m tail)
+  · exact own_of_route _ (Tile.Construction.Passes.Fan.StructuralRouteCoverage.tailPiece_mem p _ m
+      tail)
   · obtain rfl := List.mem_singleton.mp fork
     exact own_of_route _ (Tile.Construction.Passes.Fan.StructuralRouteCoverage.role_mem p .tailFork)
   · obtain ⟨i,_,member⟩ := List.mem_flatMap.mp segments
-    exact own_of_route _ (Tile.Construction.Passes.Fan.StructuralRouteCoverage.segmentPiece_mem p _ _ m member)
+    exact own_of_route _ (Tile.Construction.Passes.Fan.StructuralRouteCoverage.segmentPiece_mem p _
+        _ m member)
 
 private theorem reset_native_no_launch (p : Bool) (length : Nat) (m : FMove)
-    (member : m ∈ resetNative p length) : Tile.Construction.Passes.Fan.StructuralLaunchFibre.NoLaunch m.2 := by
+    (member : m ∈ resetNative p length) :
+        Tile.Construction.Passes.Fan.StructuralLaunchFibre.NoLaunch m.2 := by
   simp only [resetNative,List.mem_append] at member
   rcases member with (tail | fork) | segments
   · exact Tile.Construction.Passes.Fan.StructuralLaunchRoute.noLaunch_tailPiece p _ m tail
@@ -98,12 +108,14 @@ private theorem reset_native_no_launch (p : Bool) (length : Nat) (m : FMove)
 /-- These are source projections, not a classification assumption on a raw birth. -/
 private theorem native_owned_no_launch {root : Dispatch.Root} {s : Dispatch.SourcePiece}
     (source : ResetAncestor root s) (m : FMove) (member : m ∈ nativeSource s) :
-    m.2 ∈ Tile.Construction.Passes.Fan.String.ownFamily.stock ∧ Tile.Construction.Passes.Fan.StructuralLaunchFibre.NoLaunch m.2 := by
+    m.2 ∈ Tile.Construction.Passes.Fan.String.ownFamily.stock ∧
+        Tile.Construction.Passes.Fan.StructuralLaunchFibre.NoLaunch m.2 := by
   cases source with
   | station column =>
       obtain ⟨n,stationMember,rfl⟩ := List.mem_map.mp member
       refine ⟨?_,?_⟩
-      · rw [Tile.Construction.Passes.Fan.String.ownFamily,Tile.Construction.Family.Family.stock_union]
+      · rw [Tile.Construction.Passes.Fan.String.ownFamily,
+          Tile.Construction.Family.Family.stock_union]
         apply Finset.mem_union_left
         exact (Tile.Construction.Passes.Fan.Station.mem_stationFamily_stock_iff n.2).mpr
           ⟨root.fanParity,root.fanStateAt column.val,
@@ -121,7 +133,8 @@ private theorem source_native {root : Dispatch.Root} (r : Dispatch.Occurrence)
     (source : ResetAncestor root r.source) :
     ∃ m ∈ nativeSource r.source,
       r.localMove = (m.1,Dispatch.fanTile root.side m.2) ∧
-      m.2 ∈ Tile.Construction.Passes.Fan.String.ownFamily.stock ∧ Tile.Construction.Passes.Fan.StructuralLaunchFibre.NoLaunch m.2 := by
+      m.2 ∈ Tile.Construction.Passes.Fan.String.ownFamily.stock ∧
+          Tile.Construction.Passes.Fan.StructuralLaunchFibre.NoLaunch m.2 := by
   have member := List.getElem_mem r.index.isLt
   change r.localMove ∈ r.source.moves at member
   rw [native_moves source] at member
@@ -131,25 +144,32 @@ private theorem source_native {root : Dispatch.Root} (r : Dispatch.Occurrence)
 
 private theorem native_direction {root : Dispatch.Root} {s : Dispatch.SourcePiece}
     (source : ResetAncestor root s) (d : Direction 3) :
-    s.frame.direction d = Tile.Construction.Family.OwnedFrame.turnJ (Tile.Construction.Passes.Fan.String.outerFrame root.side) d := by
+    s.frame.direction d = Tile.Construction.Family.OwnedFrame.turnJ
+        (Tile.Construction.Passes.Fan.String.outerFrame root.side) d := by
   cases source <;> change Tile.Construction.Family.OwnedFrame.turnJ root.fanFrame.turn d = _ <;>
     rw [Tile.Construction.Passes.Fan.Links.fanFrame_turn root]
 
 private theorem render_injective (side : Fin 4) : Function.Injective (Dispatch.fanTile side) := by
   intro a b equal
   exact GlueLift.liftTile_injective (Tile.Construction.Passes.Fan.String.labelName side)
-    (Tile.Construction.Passes.Fan.SpellInj.labelName_injective side) (Tile.Construction.Frames.Frozen.tile_injective _ equal)
+    (Tile.Construction.Passes.Fan.SpellInj.labelName_injective side)
+        (Tile.Construction.Frames.Frozen.tile_injective _ equal)
 
 
-private theorem render_face (side : Fin 4) (t : PhysicalTile 3 Tile.Construction.Passes.Fan.Core.Label)
+private theorem render_face (side : Fin 4) (t : PhysicalTile 3
+    Tile.Construction.Passes.Fan.Core.Label)
     (d : Direction 3) :
-    Dispatch.fanTile side t (Tile.Construction.Family.OwnedFrame.turnJ (Tile.Construction.Passes.Fan.String.outerFrame side) d) =
-      (t d).map (fun g => Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Fan.String.outerFrame side) (Tile.Construction.Passes.Fan.String.labelName side g)) :=
+    Dispatch.fanTile side t (Tile.Construction.Family.OwnedFrame.turnJ
+        (Tile.Construction.Passes.Fan.String.outerFrame side) d) =
+      (t d).map (fun g => Tile.Construction.Frames.Frozen.label
+          (Tile.Construction.Passes.Fan.String.outerFrame side)
+          (Tile.Construction.Passes.Fan.String.labelName side g)) :=
   Tile.Construction.Orientation.Fan.fanTile_face side t d
 
 /-- A non-launch source face cannot carry a BF-token label. -/
 private theorem source_face_non_bf {t : PhysicalTile 3 Tile.Construction.Passes.Fan.Core.Label}
-    (owned : t ∈ Tile.Construction.Passes.Fan.String.ownFamily.stock) (noLaunch : Tile.Construction.Passes.Fan.StructuralLaunchFibre.NoLaunch t)
+    (owned : t ∈ Tile.Construction.Passes.Fan.String.ownFamily.stock)
+        (noLaunch : Tile.Construction.Passes.Fan.StructuralLaunchFibre.NoLaunch t)
     {d : Direction 3} {g : Tile.Construction.Passes.Fan.Core.Label} (face : t d = some g) :
     Tile.Construction.Orientation.Fan.isBF g = false := by
   cases h : Tile.Construction.Orientation.Fan.isBF g
@@ -165,17 +185,21 @@ private theorem source_face_non_bf {t : PhysicalTile 3 Tile.Construction.Passes.
 source-derived absence of a BF launch excludes the external gate branch. -/
 theorem native_partner (side : Fin 4)
     (t : PhysicalTile 3 Tile.Construction.Passes.Fan.Core.Label)
-    (owned : t ∈ Tile.Construction.Passes.Fan.String.ownFamily.stock) (noLaunch : Tile.Construction.Passes.Fan.StructuralLaunchFibre.NoLaunch t)
-    (currentStock : Dispatch.fanTile side t ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
+    (owned : t ∈ Tile.Construction.Passes.Fan.String.ownFamily.stock)
+        (noLaunch : Tile.Construction.Passes.Fan.StructuralLaunchFibre.NoLaunch t)
+    (currentStock : Dispatch.fanTile side t ∈
+        Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
     (u : PhysicalTile 3 String) (d : Direction 3)
     (stock : u ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
     (positive : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
-      (Dispatch.fanTile side t) u (Tile.Construction.Family.OwnedFrame.turnJ (Tile.Construction.Passes.Fan.String.outerFrame side) d))
+      (Dispatch.fanTile side t) u (Tile.Construction.Family.OwnedFrame.turnJ
+          (Tile.Construction.Passes.Fan.String.outerFrame side) d))
     (notInput : d ≠ Tile.Construction.Passes.Fan.Orientation.input t) :
     ∃ child ∈ Tile.Construction.Passes.Fan.String.ownFamily.stock, u = Dispatch.fanTile side child ∧
       ∃ g, t d = some g ∧ child d.opposite = some g := by
   have contact := Tile.Construction.Orientation.Fan.fan_case side t owned currentStock u
-    (Tile.Construction.Family.OwnedFrame.turnJ (Tile.Construction.Passes.Fan.String.outerFrame side) d) stock positive
+    (Tile.Construction.Family.OwnedFrame.turnJ (Tile.Construction.Passes.Fan.String.outerFrame side)
+        d) stock positive
   rcases contact with input | ⟨child,tile,_⟩ | ⟨other,q,face⟩
   · exact False.elim (notInput ((Tile.Construction.Family.OwnedFrame.turnJ _).injective input))
   · cases child with
@@ -185,10 +209,14 @@ theorem native_partner (side : Fin 4)
         Tile.Construction.Orientation.Projection.positive_faces _ _ _ positive
       rw [render_face] at parentFace
       obtain ⟨g,hg,hlabel⟩ := Option.map_eq_some_iff.mp parentFace
-      let d' := (Tile.Construction.Family.OwnedFrame.turnJ (Tile.Construction.Passes.Fan.String.outerFrame other)).symm
-        (Tile.Construction.Family.OwnedFrame.turnJ (Tile.Construction.Passes.Fan.String.outerFrame side) d).opposite
-      have direction : Tile.Construction.Family.OwnedFrame.turnJ (Tile.Construction.Passes.Fan.String.outerFrame other) d' =
-          (Tile.Construction.Family.OwnedFrame.turnJ (Tile.Construction.Passes.Fan.String.outerFrame side) d).opposite :=
+      let d' := (Tile.Construction.Family.OwnedFrame.turnJ
+          (Tile.Construction.Passes.Fan.String.outerFrame other)).symm
+        (Tile.Construction.Family.OwnedFrame.turnJ (Tile.Construction.Passes.Fan.String.outerFrame
+            side) d).opposite
+      have direction : Tile.Construction.Family.OwnedFrame.turnJ
+          (Tile.Construction.Passes.Fan.String.outerFrame other) d' =
+          (Tile.Construction.Family.OwnedFrame.turnJ (Tile.Construction.Passes.Fan.String.outerFrame
+              side) d).opposite :=
         Equiv.apply_symm_apply _ _
       rw [← tile,← direction,render_face] at childFace
       obtain ⟨g',hg',hlabel'⟩ := Option.map_eq_some_iff.mp childFace
@@ -197,7 +225,9 @@ theorem native_partner (side : Fin 4)
       subst other
       subst g'
       have dd : d' = d.opposite := by
-        apply (Tile.Construction.Family.OwnedFrame.turnJ (Tile.Construction.Passes.Fan.String.outerFrame side)).injective
+        apply
+            (Tile.Construction.Family.OwnedFrame.turnJ
+            (Tile.Construction.Passes.Fan.String.outerFrame side)).injective
         rw [direction,Tile.Construction.Family.OwnedFrame.turnJ_opp]
       rw [dd] at hg'
       exact ⟨child,childOwned,tile.symm,g,hg,hg'⟩
@@ -215,20 +245,24 @@ native receiver, never to a tile inferred merely from its input label. -/
 theorem checked_contact (side : Fin 4) (current next : FMove)
     (owned : current.2 ∈ Tile.Construction.Passes.Fan.String.ownFamily.stock)
     (noLaunch : Tile.Construction.Passes.Fan.StructuralLaunchFibre.NoLaunch current.2)
-    (currentStock : Dispatch.fanTile side current.2 ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
+    (currentStock : Dispatch.fanTile side current.2 ∈
+        Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
     (past : Finset (Position 3)) (out : Direction 3)
-    (step : LocalStepOK Tile.Construction.Passes.Fan.Links.refS (canonicalIndex Tile.Construction.Passes.Fan.Links.refS.tileSet)
+    (step : LocalStepOK Tile.Construction.Passes.Fan.Links.refS
+        (canonicalIndex Tile.Construction.Passes.Fan.Links.refS.tileSet)
       past ⟨current,out,next⟩)
     (u : PhysicalTile 3 String) (d : Direction 3)
     (stock : u ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
     (positive : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
-      (Dispatch.fanTile side current.2) u (Tile.Construction.Family.OwnedFrame.turnJ (Tile.Construction.Passes.Fan.String.outerFrame side) d))
+      (Dispatch.fanTile side current.2) u (Tile.Construction.Family.OwnedFrame.turnJ
+          (Tile.Construction.Passes.Fan.String.outerFrame side) d))
     (notInput : d ≠ Tile.Construction.Passes.Fan.Orientation.input current.2) :
     (d = out ∧ u = Dispatch.fanTile side next.2) ∨ nbr current.1 d ∈ past := by
   obtain ⟨child,childOwned,tile,g,parentFace,childFace⟩ :=
     native_partner side current.2 owned noLaunch currentStock u d stock positive notInput
   have childStock : child ∈ Tile.Construction.Passes.Fan.Links.refS.tileSet := by
-    rw [Tile.Construction.Passes.Fan.Links.refS_stock,Tile.Construction.Passes.Fan.String.own_stock_union_launchers]
+    rw [Tile.Construction.Passes.Fan.Links.refS_stock,
+        Tile.Construction.Passes.Fan.String.own_stock_union_launchers]
     exact Finset.mem_union_left _ childOwned
   have receives : child ∈ indexedIncoming Tile.Construction.Passes.Fan.Links.refS
       (canonicalIndex Tile.Construction.Passes.Fan.Links.refS.tileSet) current.2 d := by
@@ -287,7 +321,8 @@ variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.
 /-- Assigned-input occupancy is recovered only at actual earlier Tower nodes. -/
 def InputBlocked (root : Dispatch.Root) (r : Dispatch.Occurrence) : Prop :=
   ∃ t ∈ Tile.Construction.Passes.Fan.String.ownFamily.stock, r.tile = Dispatch.fanTile root.side t ∧
-    nbr r.position (Tile.Construction.Family.OwnedFrame.turnJ (Tile.Construction.Passes.Fan.String.outerFrame root.side)
+    nbr r.position (Tile.Construction.Family.OwnedFrame.turnJ
+        (Tile.Construction.Passes.Fan.String.outerFrame root.side)
       (Tile.Construction.Passes.Fan.Orientation.input t)) ∈
       (AuthSource.dispatch r : AuthSource code hcode hseed).Blk
 
@@ -300,8 +335,10 @@ private theorem input_step {root : Dispatch.Root} (before after : Dispatch.Occur
   obtain ⟨m,member,move,childOwned,noLaunch⟩ := source_native after source
   have childTile : after.tile = Dispatch.fanTile root.side m.2 := congrArg Prod.snd move
   let e := after.inputFace.opposite
-  let d := (Tile.Construction.Family.OwnedFrame.turnJ (Tile.Construction.Passes.Fan.String.outerFrame root.side)).symm e
-  have de : Tile.Construction.Family.OwnedFrame.turnJ (Tile.Construction.Passes.Fan.String.outerFrame root.side) d = e :=
+  let d := (Tile.Construction.Family.OwnedFrame.turnJ
+      (Tile.Construction.Passes.Fan.String.outerFrame root.side)).symm e
+  have de : Tile.Construction.Family.OwnedFrame.turnJ
+      (Tile.Construction.Passes.Fan.String.outerFrame root.side) d = e :=
     Equiv.apply_symm_apply _ _
   have adjacent : nbr before.position e = after.position := by
     rw [← edge.adjacent]
@@ -316,22 +353,27 @@ private theorem input_step {root : Dispatch.Root} (before after : Dispatch.Occur
   rw [tile,← de,render_face] at parentFace
   obtain ⟨g,hg,hlabel⟩ := Option.map_eq_some_iff.mp parentFace
   have childFace' : Dispatch.fanTile root.side m.2
-      (Tile.Construction.Family.OwnedFrame.turnJ (Tile.Construction.Passes.Fan.String.outerFrame root.side) d.opposite) =
-      some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Fan.String.outerFrame root.side) (Tile.Construction.Passes.Fan.String.labelName root.side g)) := by
+      (Tile.Construction.Family.OwnedFrame.turnJ (Tile.Construction.Passes.Fan.String.outerFrame
+          root.side) d.opposite) =
+      some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Fan.String.outerFrame
+          root.side) (Tile.Construction.Passes.Fan.String.labelName root.side g)) := by
     rw [Tile.Construction.Family.OwnedFrame.turnJ_opp,de]
     simpa only [e,Direction.opposite_opposite,childTile,hlabel] using childFace
   rw [render_face] at childFace'
   obtain ⟨g',hg',equal⟩ := Option.map_eq_some_iff.mp childFace'
   have same : g' = g := (Tile.Construction.Orientation.Fan.framed_inj equal).2
   subst g'
-  have input := Tile.Construction.Passes.Fan.Orientation.own_closure owned childOwned d g hg hg' notInput
+  have input := Tile.Construction.Passes.Fan.Orientation.own_closure owned childOwned d g hg hg'
+      notInput
   refine ⟨m.2,childOwned,childTile,?_⟩
-  have direction : Tile.Construction.Family.OwnedFrame.turnJ (Tile.Construction.Passes.Fan.String.outerFrame root.side)
+  have direction : Tile.Construction.Family.OwnedFrame.turnJ
+      (Tile.Construction.Passes.Fan.String.outerFrame root.side)
       (Tile.Construction.Passes.Fan.Orientation.input m.2) = after.inputFace := by
     rw [← input,Tile.Construction.Family.OwnedFrame.turnJ_opp,de]
     exact Direction.opposite_opposite _
   rw [direction,edge.adjacent,edge.position]
-  exact Tile.Construction.Tower.PredCell.predCell_mem_Blk (AuthSource.dispatch after : AuthSource code hcode hseed)
+  exact Tile.Construction.Tower.PredCell.predCell_mem_Blk
+      (AuthSource.dispatch after : AuthSource code hcode hseed)
 
 /-- At the actual FUP base, its recovered original row and the FAN
 header interface determine the assigned FAN input. -/
@@ -343,15 +385,18 @@ private theorem input_fup_step {root : Dispatch.Root} (before after : Dispatch.O
   obtain ⟨k,hk,p,parentTile,assigned,blocked⟩ := old
   obtain ⟨m,member,move,owned,noLaunch⟩ := source_native after source
   have tile : after.tile = Dispatch.fanTile root.side m.2 := congrArg Prod.snd move
-  let d := (Tile.Construction.Family.OwnedFrame.turnJ (Tile.Construction.Passes.Fan.String.outerFrame root.side)).symm after.inputFace
-  have direction : Tile.Construction.Family.OwnedFrame.turnJ (Tile.Construction.Passes.Fan.String.outerFrame root.side) d = after.inputFace :=
+  let d := (Tile.Construction.Family.OwnedFrame.turnJ
+      (Tile.Construction.Passes.Fan.String.outerFrame root.side)).symm after.inputFace
+  have direction : Tile.Construction.Family.OwnedFrame.turnJ
+      (Tile.Construction.Passes.Fan.String.outerFrame root.side) d = after.inputFace :=
     Equiv.apply_symm_apply _ _
   obtain ⟨label,childFace,parentFace⟩ := edge.port
   rw [tile,← direction,render_face] at childFace
   obtain ⟨g,hg,hlabel⟩ := Option.map_eq_some_iff.mp childFace
   have nonBF := source_face_non_bf owned noLaunch hg
   have fupFace : Tile.Construction.Passes.Fup.Contact.fupTile root.side k after.inputFace.opposite =
-      some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Fan.String.outerFrame root.side) (Tile.Construction.Passes.Fan.String.labelName root.side g)) := by
+      some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Fan.String.outerFrame
+          root.side) (Tile.Construction.Passes.Fan.String.labelName root.side g)) := by
     change before.tile after.inputFace.opposite = some label at parentFace
     rw [parentTile,← hlabel] at parentFace
     exact parentFace
@@ -360,7 +405,8 @@ private theorem input_fup_step {root : Dispatch.Root} (before after : Dispatch.O
   have input := Tile.Construction.Orientation.Fan.header_input owned hg
   refine ⟨m.2,owned,tile,?_⟩
   rw [← input,direction,edge.adjacent,edge.position]
-  exact Tile.Construction.Tower.PredCell.predCell_mem_Blk (AuthSource.dispatch after : AuthSource code hcode hseed)
+  exact Tile.Construction.Tower.PredCell.predCell_mem_Blk
+      (AuthSource.dispatch after : AuthSource code hcode hseed)
 
 /-- This descent uses only registrations whose genuine raw ranks are
 strictly earlier than the child under construction. -/
@@ -405,7 +451,8 @@ theorem registered_input (T : Tower raw N) :
         · exact input_step before r
             (ih (history.rank b) (rank ▸ hb) b hbN rfl before old root beforeSource)
             source successor fresh
-        · have invariant := Tile.Construction.Passes.Fup.Registration.registered_input T _ b hbN rfl before old
+        · have invariant := Tile.Construction.Passes.Fup.Registration.registered_input T _ b hbN rfl
+            before old
             root (beforeSource ▸ Tile.Construction.Passes.Fup.Registration.FupSource.head pass)
           exact input_fup_step before r invariant source successor
 
@@ -417,11 +464,13 @@ private def NativeSteps : Finset (Position 3) → List FMove → Prop
   | _, [_] => True
   | base, current :: next :: rest =>
       (∃ past out, LocalStepOK Tile.Construction.Passes.Fan.Links.refS
-        (canonicalIndex Tile.Construction.Passes.Fan.Links.refS.tileSet) past ⟨current,out,next⟩ ∧ past ⊆ base) ∧
+        (canonicalIndex Tile.Construction.Passes.Fan.Links.refS.tileSet) past ⟨current,out,next⟩ ∧
+            past ⊆ base) ∧
       NativeSteps (insert current.1 base) (next :: rest)
 
 private theorem steps_of_route (base : Finset (Position 3)) (route : List FMove)
-    (checked : RouteOK Tile.Construction.Passes.Fan.Links.refS (canonicalIndex Tile.Construction.Passes.Fan.Links.refS.tileSet)
+    (checked : RouteOK Tile.Construction.Passes.Fan.Links.refS
+        (canonicalIndex Tile.Construction.Passes.Fan.Links.refS.tileSet)
       base route) : NativeSteps base route := by
   induction route generalizing base with
   | nil => trivial
@@ -537,7 +586,8 @@ private theorem fork_in_base {length c : Nat} (bound : c < length) :
 private theorem steps_prepend (base : Finset (Position 3)) (current next : FMove)
     (rest : List FMove) (head : rest.head? = some next)
     (past : Finset (Position 3)) (out : Direction 3)
-    (step : LocalStepOK Tile.Construction.Passes.Fan.Links.refS (canonicalIndex Tile.Construction.Passes.Fan.Links.refS.tileSet)
+    (step : LocalStepOK Tile.Construction.Passes.Fan.Links.refS
+        (canonicalIndex Tile.Construction.Passes.Fan.Links.refS.tileSet)
       past ⟨current,out,next⟩) (origin : past ⊆ base)
     (tail : NativeSteps (insert current.1 base) rest) :
     NativeSteps base (current :: rest) := by
@@ -546,36 +596,43 @@ private theorem steps_prepend (base : Finset (Position 3)) (current next : FMove
 
 attribute [local irreducible] NativeSteps RouteOK
   Tile.Construction.Passes.Fan.Route.lowerPoints Tile.Construction.Passes.Fan.Route.headPoints
-  Tile.Construction.Passes.Fan.StructuralRouteRoles.roleTile Tile.Construction.Passes.Fan.LowerWestRoute.lowerWestRoute
+  Tile.Construction.Passes.Fan.StructuralRouteRoles.roleTile
+      Tile.Construction.Passes.Fan.LowerWestRoute.lowerWestRoute
   Tile.Construction.Passes.Fan.LowerSteps.lowerMoveNat
 
 private theorem lower_first_two :
     ∃ rest, Tile.Construction.Passes.Fan.Route.lowerPoints true 31 =
       ((31,8,4) : Tile.Construction.Passes.Fan.StructuralGuide.Pt) :: (31,9,4) :: rest := by
-  obtain ⟨rest,spelling⟩ := List.head?_eq_some_iff.mp Tile.Construction.Passes.Fan.LowerPolyline.lower_flatMap_head
+  obtain ⟨rest,spelling⟩ := List.head?_eq_some_iff.mp
+      Tile.Construction.Passes.Fan.LowerPolyline.lower_flatMap_head
   rw [Tile.Construction.Passes.Fan.LowerPolyline.lowerPoints_eq_segments,spelling]
   exact ⟨rest,rfl⟩
 
 private theorem serial_first_face (xs : List Tile.Construction.Passes.Fan.StructuralGuide.Pt)
-    (i : Fin xs.length) (zero : i.val = 0) (rest : List Tile.Construction.Passes.Fan.StructuralGuide.Pt)
+    (i : Fin xs.length) (zero : i.val = 0) (rest : List
+        Tile.Construction.Passes.Fan.StructuralGuide.Pt)
     (spelling : xs = (31,8,4) :: (31,9,4) :: rest)
-    (incoming : Tile.Construction.Passes.Fan.Core.Label) (edge : Nat → Tile.Construction.Passes.Fan.Core.Label)
+    (incoming : Tile.Construction.Passes.Fan.Core.Label)
+        (edge : Nat → Tile.Construction.Passes.Fan.Core.Label)
     (finalPort : Option (Direction 3 × Tile.Construction.Passes.Fan.Core.Label)) (d : Direction 3) :
     Tile.Construction.Passes.Fan.Route.serialTile xs (31,8,5) incoming edge finalPort i d =
       if d = zp then some incoming else if d = yp then some (edge 0) else none := by
   subst xs
   have index : i = ⟨0,by simp⟩ := Fin.ext zero
   subst i
-  simp [Tile.Construction.Passes.Fan.Route.serialTile,Tile.Construction.Passes.Fan.Route.point,Tile.Construction.Passes.Fan.Route.prior,
+  simp [Tile.Construction.Passes.Fan.Route.serialTile,Tile.Construction.Passes.Fan.Route.point,
+      Tile.Construction.Passes.Fan.Route.prior,
     Tile.Construction.Passes.Fan.StructuralGuide.toward,zp,yp] <;> rfl
 
 private theorem first_lower_step (p : Bool) :
-    LocalStepOK Tile.Construction.Passes.Fan.Links.refS (canonicalIndex Tile.Construction.Passes.Fan.Links.refS.tileSet)
+    LocalStepOK Tile.Construction.Passes.Fan.Links.refS
+        (canonicalIndex Tile.Construction.Passes.Fan.Links.refS.tileSet)
       {pos 31 8 5}
       ⟨Tile.Construction.Passes.Fan.LowerSteps.lowerMoveNat p 0,yp,
         Tile.Construction.Passes.Fan.ReleaseLowerHandoff.lowerSecond p⟩ := by
   have step := Tile.Construction.Passes.Fan.ReleaseLowerHandoff.lowerFirst_localStep
-    Tile.Construction.Passes.Fan.Links.refS Tile.Construction.Passes.Fan.Links.refS_stock Tile.Construction.Passes.Fan.Links.refS_pos p
+    Tile.Construction.Passes.Fan.Links.refS Tile.Construction.Passes.Fan.Links.refS_stock
+        Tile.Construction.Passes.Fan.Links.refS_pos p
   rw [Tile.Construction.Passes.Fan.Links.lowerMoveNat_zero]
   refine ⟨step.1,?_,step.2.2.1,?_⟩
   · change pos 31 9 4 ∉ ({pos 31 8 5} : Finset (Position 3))
@@ -591,9 +648,11 @@ private theorem first_lower_step (p : Bool) :
       apply incomingTiles_of_blank
       obtain ⟨rest,spelling⟩ := lower_first_two
       rw [Tile.Construction.Passes.Fan.StructuralRouteRoles.roleTile]
-      change Tile.Construction.Passes.Fan.Route.serialTile (Tile.Construction.Passes.Fan.Route.lowerPoints true 31)
+      change Tile.Construction.Passes.Fan.Route.serialTile
+          (Tile.Construction.Passes.Fan.Route.lowerPoints true 31)
         (31,8,5) (.route p (.lowerStart true)) (fun k => .route p (.lowerEdge true k))
-        (some (xm,.west p .entrance)) Tile.Construction.Passes.Fan.ReleaseForkBranch.lowerFirstIndex d = none
+        (some (xm,.west p .entrance)) Tile.Construction.Passes.Fan.ReleaseForkBranch.lowerFirstIndex
+            d = none
       rw [serial_first_face _ _ rfl rest spelling _ _ _ d,if_neg input,if_neg different]
 
 private theorem lower_occupied_one (p : Bool)
@@ -603,7 +662,8 @@ private theorem lower_occupied_one (p : Bool)
   obtain ⟨xs,spelling⟩ := lower_first_two
   have current : Tile.Construction.Passes.Fan.LowerPolyline.lowerPositionNat 0 = pos 31 8 4 := by
     rw [Tile.Construction.Passes.Fan.LowerPolyline.lowerPositionNat,dif_pos (by omega)]
-    unfold Tile.Construction.Passes.Fan.LowerPolyline.lowerPosition Tile.Construction.Passes.Fan.Route.point
+    unfold Tile.Construction.Passes.Fan.LowerPolyline.lowerPosition
+        Tile.Construction.Passes.Fan.Route.point
     simp only [spelling,List.getElem_cons_zero]
   rw [Tile.Construction.Passes.Fan.Links.lowerMoveNat_zero]
   simp only [Tile.Construction.Passes.Fan.LowerPolyline.lowerOccupied,Finset.range_one,
@@ -617,12 +677,14 @@ private theorem segment_steps_one (p : Bool) (first : Bool) :
   cases first
   · rw [Tile.Construction.Passes.Fan.MiddleSegmentIdentity.middle_segment_one_eq_route]
     have h := steps_of_route _ _
-      (Tile.Construction.Passes.Fan.MiddleWestFullRoute.middleWestRoute_ok Tile.Construction.Passes.Fan.Links.refS
+      (Tile.Construction.Passes.Fan.MiddleWestFullRoute.middleWestRoute_ok
+          Tile.Construction.Passes.Fan.Links.refS
         Tile.Construction.Passes.Fan.Links.refS_stock Tile.Construction.Passes.Fan.Links.refS_pos p)
     simpa only [Tile.Construction.Passes.Fan.MiddlePolyline.middleOccupied,Finset.range_zero,
       Finset.image_empty,Finset.insert_empty] using h
   · rw [Tile.Construction.Passes.Fan.MiddleSegmentIdentity.first_segment_one_eq_tail]
-    have route := Tile.Construction.Passes.Fan.LowerWestRoute.lowerWestRoute_ok Tile.Construction.Passes.Fan.Links.refS
+    have route := Tile.Construction.Passes.Fan.LowerWestRoute.lowerWestRoute_ok
+        Tile.Construction.Passes.Fan.Links.refS
       Tile.Construction.Passes.Fan.Links.refS_stock Tile.Construction.Passes.Fan.Links.refS_pos p
     obtain ⟨rest,first⟩ := Tile.Construction.Passes.Fan.LowerWestConsumer.lowerWestPrefix_first p
     have spelling : Tile.Construction.Passes.Fan.LowerWestRoute.lowerWestRoute p =
@@ -652,13 +714,16 @@ private theorem segment_steps (p : Bool) (first : Bool) (j : Nat) :
 
 private def segmentPre (p : Bool) (first : Bool) (j : Nat) : List FMove :=
   Tile.Construction.Passes.Fan.Route.lowerPiece p first (Tile.Construction.Passes.Fan.Route.routeColumn j) ++
-    Tile.Construction.Passes.Fan.Route.westRoutePiece p (Tile.Construction.Passes.Fan.Route.routeColumn j)
+    Tile.Construction.Passes.Fan.Route.westRoutePiece p
+        (Tile.Construction.Passes.Fan.Route.routeColumn j)
 
 private def segmentFork (p : Bool) (j : Nat) : FMove :=
-  (pos (Tile.Construction.Passes.Fan.Route.routeColumn j-32) 8 5,Tile.Construction.Passes.Fan.Route.middleForkTile p)
+  (pos (Tile.Construction.Passes.Fan.Route.routeColumn j-32) 8 5,
+      Tile.Construction.Passes.Fan.Route.middleForkTile p)
 
 private theorem segment_spelling (p : Bool) (first : Bool) (j : Nat) :
-    Tile.Construction.Passes.Fan.Route.segmentPiece p first j = segmentPre p first j ++ [segmentFork p j] := rfl
+    Tile.Construction.Passes.Fan.Route.segmentPiece p first j = segmentPre p first
+                                                                j ++ [segmentFork p j] := rfl
 
 private theorem segment_west_prior (p : Bool) (first : Bool) (j : Nat) :
     pos (Tile.Construction.Passes.Fan.Route.routeColumn j-31) 8 5 ∈
@@ -695,8 +760,10 @@ private theorem boundary_lower {length j : Nat} (positive : 1 < j) (bound : j �
       [segmentFork p j,nextLower p j] := by
   let shift := pos (Tile.Construction.Passes.Fan.Route.routeColumn j-63) 0 0
   have step := (Tile.Construction.Passes.Fan.MiddleForkLowerStep.middleFork_lower_localStep
-    Tile.Construction.Passes.Fan.Links.refS Tile.Construction.Passes.Fan.Links.refS_stock Tile.Construction.Passes.Fan.Links.refS_pos p).translate shift
-  have current : translateMove shift (pos 31 8 5,Tile.Construction.Passes.Fan.Route.middleForkTile p) =
+    Tile.Construction.Passes.Fan.Links.refS Tile.Construction.Passes.Fan.Links.refS_stock
+        Tile.Construction.Passes.Fan.Links.refS_pos p).translate shift
+  have current : translateMove shift (pos 31 8 5,Tile.Construction.Passes.Fan.Route.middleForkTile
+      p) =
       segmentFork p j := by
     apply Prod.ext
     · funext axis
@@ -724,7 +791,8 @@ private theorem boundary_lower {length j : Nat} (positive : 1 < j) (bound : j �
     have equal : Position.translate shift (pos 31 8 6) = pos (32*((j-2 : Nat) : Int)+31) 8 6 := by
       have cast : ((j-2 : Nat) : Int) = (j : Int)-2 := by omega
       funext axis
-      fin_cases axis <;> simp [shift,Position.translate,pos,Tile.Construction.Passes.Fan.Route.routeColumn,cast] <;> ring
+      fin_cases axis <;> simp [shift,Position.translate,pos,
+                          Tile.Construction.Passes.Fan.Route.routeColumn,cast] <;> ring
     rw [equal]
     exact guide_in_base (by omega)
 
@@ -733,7 +801,8 @@ private theorem boundary_head (p : Bool) (first : Bool) (base : Finset (Position
     NativeSteps (occupiedAfter base (segmentPre p first 1))
       [segmentFork p 1,Tile.Construction.Passes.Fan.HeadRanges.headMoveNat p 0] := by
   have step := Tile.Construction.Passes.Fan.MiddleForkStep.middle_localStep
-    Tile.Construction.Passes.Fan.Links.refS Tile.Construction.Passes.Fan.Links.refS_stock Tile.Construction.Passes.Fan.Links.refS_pos p
+    Tile.Construction.Passes.Fan.Links.refS Tile.Construction.Passes.Fan.Links.refS_stock
+        Tile.Construction.Passes.Fan.Links.refS_pos p
   simp only [NativeSteps]
   refine ⟨⟨_,zp,step,?_⟩,trivial⟩
   intro q member
@@ -749,7 +818,8 @@ private theorem segment_with_lower {length j : Nat} (positive : 1 < j) (bound : 
     (p : Bool) (first : Bool) (base : Finset (Position 3))
     (initial : resetBase length ⊆ base)
     (entry : pos (Tile.Construction.Passes.Fan.Route.routeColumn j) 8 5 ∈ base) :
-    NativeSteps base (Tile.Construction.Passes.Fan.Route.segmentPiece p first j ++ [nextLower p j]) := by
+    NativeSteps base (Tile.Construction.Passes.Fan.Route.segmentPiece p first
+        j ++ [nextLower p j]) := by
   rw [segment_spelling,List.append_assoc]
   apply steps_splice
   · rw [← segment_spelling]
@@ -818,11 +888,14 @@ private theorem segments_steps (p : Bool) (length : Nat) :
         (decide (count+2 = length)) (count+2)
       let remaining := resetSegments p length (count+1)
       have head := segments_head p length (count+1) (by omega) (by omega)
-      have same : translateMove (pos (Tile.Construction.Passes.Fan.Route.routeColumn (count+1)-31) 0 0)
-          (Tile.Construction.Passes.Fan.MiddleForkLowerStep.nextMiddleFirst p) = nextLower p (count+2) := by
+      have same : translateMove (pos (Tile.Construction.Passes.Fan.Route.routeColumn (count+1)-31) 0
+          0)
+          (Tile.Construction.Passes.Fan.MiddleForkLowerStep.nextMiddleFirst p) =
+              nextLower p (count+2) := by
         congr 1
         funext axis
-        fin_cases axis <;> simp [nextLower,Tile.Construction.Passes.Fan.Route.routeColumn,pos] <;> ring
+        fin_cases axis <;> simp [nextLower,Tile.Construction.Passes.Fan.Route.routeColumn,
+                            pos] <;> ring
       rw [same] at head
       obtain ⟨rest,spell⟩ := List.head?_eq_some_iff.mp head
       have second := ih (by omega) (by omega) (occupiedAfter base segment) ?_ ?_
@@ -842,7 +915,8 @@ private theorem segments_steps (p : Bool) (length : Nat) :
         have equal : (segmentFork p (count+2)).1 =
             pos (Tile.Construction.Passes.Fan.Route.routeColumn (count+1)) 8 5 := by
           funext axis
-          fin_cases axis <;> simp [segmentFork,Tile.Construction.Passes.Fan.Route.routeColumn,pos] <;> ring
+          fin_cases axis <;> simp [segmentFork,Tile.Construction.Passes.Fan.Route.routeColumn,
+                              pos] <;> ring
         simpa only [List.map_singleton,List.mem_singleton,equal]
 
 /-- Complete source reset with one actual emitted head sentinel. Width
@@ -853,11 +927,14 @@ private theorem reset_steps (p : Bool) (length : Nat) (positive : 0 < length) :
   let shift := pos (32*((length-1 : Nat) : Int)) 0 0
   let tail := Tile.Construction.Passes.Fan.Route.tailPiece p (32*((length-1 : Nat) : Int)+31) ++
     [(pos (32*((length-1 : Nat) : Int)+31) 8 5,Tile.Construction.Passes.Fan.Route.tailForkTile p)]
-  let first := translateMove shift (pos 31 8 4,Tile.Construction.Passes.Fan.StructuralRouteRoles.roleTile p
+  let first :=
+              translateMove shift
+              (pos 31 8 4,Tile.Construction.Passes.Fan.StructuralRouteRoles.roleTile p
     (.lowerFirst Tile.Construction.Passes.Fan.ReleaseForkBranch.lowerFirstIndex))
   have tailRoute := RouteOK.translate _ _
     (Tile.Construction.Passes.Fan.ReleaseTailFork.tailPiece_fork_lower_route
-      Tile.Construction.Passes.Fan.Links.refS Tile.Construction.Passes.Fan.Links.refS_stock Tile.Construction.Passes.Fan.Links.refS_pos p) shift
+      Tile.Construction.Passes.Fan.Links.refS Tile.Construction.Passes.Fan.Links.refS_stock
+          Tile.Construction.Passes.Fan.Links.refS_pos p) shift
   have tailSpell :
       ((Tile.Construction.Passes.Fan.Route.tailPiece p 31 ++
         [(pos 31 8 5,Tile.Construction.Passes.Fan.Route.tailForkTile p)]) ++
@@ -904,7 +981,8 @@ private theorem reset_steps (p : Bool) (length : Nat) (positive : 0 < length) :
         (pos 31 8 4,Tile.Construction.Passes.Fan.StructuralRouteRoles.roleTile p
           (.lowerFirst Tile.Construction.Passes.Fan.ReleaseForkBranch.lowerFirstIndex)))
       have cast : ((n+1-1 : Nat) : Int) = (n : Int) := by omega
-      simp only [shift,first,cast,Tile.Construction.Passes.Fan.Route.routeColumn,Nat.cast_add,Nat.cast_one]
+      simp only [shift,first,cast,Tile.Construction.Passes.Fan.Route.routeColumn,Nat.cast_add,
+          Nat.cast_one]
       funext axis
       fin_cases axis <;> simp [pos] <;> ring
     obtain ⟨remaining,spell⟩ := List.head?_eq_some_iff.mp head
@@ -941,7 +1019,8 @@ private theorem segments_last (p : Bool) (length : Nat) :
     | succ count => rw [ih (by omega)]; rfl
 
 private theorem reset_last (p : Bool) (length : Nat) (positive : 0 < length) :
-    (resetNative p length).getLast? = some (pos (-1) 8 5,Tile.Construction.Passes.Fan.Route.middleForkTile p) := by
+    (resetNative p length).getLast? = some (pos (-1) 8 5,
+        Tile.Construction.Passes.Fan.Route.middleForkTile p) := by
   change ((_ ++ _) ++ resetSegments p length length).getLast? = _
   rw [List.getLast?_append,segments_last p length length positive]
   rfl
@@ -1054,7 +1133,8 @@ private theorem reset_target (root : Dispatch.Root) (live : root.fanFinalState =
     · have terminal : r.index.val+1 = native.length := by
         simpa only [source,reset_moves,List.length_map] using last
       have move := get_last_of native _
-        (reset_last root.fanParity root.fanWord.bits.length (Tile.Construction.Passes.Fan.Links.fanWord_length_pos root))
+        (reset_last root.fanParity root.fanWord.bits.length
+            (Tile.Construction.Passes.Fan.Links.fanWord_length_pos root))
         r.index.val bound terminal
       have oldMove := reset_move root live r source
       change r.localMove = ((native[r.index.val]'bound).1,
@@ -1073,8 +1153,10 @@ private theorem reset_target (root : Dispatch.Root) (live : root.fanFinalState =
       simp only [piece,Dispatch.SourcePiece.moves,Dispatch.fanHead,List.getElem_map,
         List.getElem_finRange,List.getElem_cons_zero]
       dsimp only [head]
-      rw [Tile.Construction.Passes.Fan.HeadRanges.headMoveNat_eq _ 0 Tile.Construction.Passes.Fan.ReleaseForkBranch.headFirstIndex.isLt]
-      unfold Tile.Construction.Passes.Fan.HeadSegments.headMove Tile.Construction.Passes.Fan.HeadSegments.headPosition
+      rw [Tile.Construction.Passes.Fan.HeadRanges.headMoveNat_eq _ 0
+          Tile.Construction.Passes.Fan.ReleaseForkBranch.headFirstIndex.isLt]
+      unfold Tile.Construction.Passes.Fan.HeadSegments.headMove
+          Tile.Construction.Passes.Fan.HeadSegments.headPosition
         Tile.Construction.Passes.Fan.StructuralRouteRoles.roleTile
       rfl
 
@@ -1104,12 +1186,14 @@ private theorem station_cell_not_birth (T : Tower raw N) (c a : history.NonseedO
     (listed : q ∈ (Dispatch.SourcePiece.fanStation root column).moves.map
       (fun m => root.fanFrame.place m.1)) : q ≠ (history.placement c).position := by
   obtain ⟨b,hb,station,before,stationReg,stationSource,last⟩ :=
-    Tile.Construction.Passes.Fan.OutReadStopCover.fanReset_completed_station T a ha r registered root live source column
+    Tile.Construction.Passes.Fan.OutReadStopCover.fanReset_completed_station T a ha r registered
+        root live source column
   have stationListed : q ∈ station.source.moves.map (fun m => station.frame.place m.1) := by
     simpa only [Dispatch.Occurrence.frame,stationSource,Dispatch.SourcePiece.frame] using listed
   have allowed : FanWriter root station.source := by rw [stationSource]; rfl
   obtain ⟨d,hd,writer,writerRank,writerReg,writerSource,writerPosition⟩ :=
-    Tile.Construction.Passes.Fan.OutgoingExitCapCover.completed_fan_writer T b hb station stationReg root
+    Tile.Construction.Passes.Fan.OutgoingExitCapCover.completed_fan_writer T b hb station stationReg
+        root
       allowed last q stationListed
   intro equal
   apply Tile.Construction.Select.ReturnRegistration.not_earlier_cell c d
@@ -1121,7 +1205,8 @@ private theorem station_cell_not_birth (T : Tower raw N) (c a : history.NonseedO
 private theorem station_guide_listed (root : Dispatch.Root)
     (column : Fin root.fanWord.bits.length) :
     root.fanFrame.place (pos (32*(column.val : Int)+31) 8 6) ∈
-      (Dispatch.SourcePiece.fanStation root column).moves.map (fun m => root.fanFrame.place m.1) := by
+      (Dispatch.SourcePiece.fanStation root column).moves.map
+          (fun m => root.fanFrame.place m.1) := by
   rw [native_moves (ResetAncestor.station column)]
   simp only [nativeSource,List.map_map,Function.comp_def]
   rw [Tile.Construction.Passes.Fup.Links.stationOrigin_pos rfl column.isLt]
@@ -1135,7 +1220,8 @@ private theorem station_guide_listed (root : Dispatch.Root)
 private theorem station_fork_listed (root : Dispatch.Root)
     (column : Fin root.fanWord.bits.length) :
     root.fanFrame.place (pos (32*(column.val : Int)+31) 1 0) ∈
-      (Dispatch.SourcePiece.fanStation root column).moves.map (fun m => root.fanFrame.place m.1) := by
+      (Dispatch.SourcePiece.fanStation root column).moves.map
+          (fun m => root.fanFrame.place m.1) := by
   rw [native_moves (ResetAncestor.station column)]
   simp only [nativeSource,List.map_map,Function.comp_def]
   rw [Tile.Construction.Passes.Fup.Links.stationOrigin_pos rfl column.isLt]
@@ -1184,8 +1270,10 @@ theorem raw_fan_reset_node (T : Tower raw N) (c : history.NonseedOccurrence)
     (source : r.source = .fanReset root live) :
     ∃ after : Dispatch.Occurrence, Dispatch.SourceSuccessor r after ∧
       after.ref = .birth (history.rank c) ∧ after.parent = r.ref ∧ after.choice = none ∧
-      ((history.placement c).position,(history.placement c).tile) = (after.position,after.tile) := by
-  obtain ⟨position,stock,positive,fresh⟩ := Tile.Construction.Select.InteriorLift.birth_contact T c hc a ha parent
+      ((history.placement c).position,(history.placement c).tile) =
+          (after.position,after.tile) := by
+  obtain ⟨position,stock,positive,fresh⟩ := Tile.Construction.Select.InteriorLift.birth_contact T c
+      hc a ha parent
   rw [registered] at position positive fresh
   have haN : history.rank a < N := hc ▸ ha
   have reg : (T.1 a haN).source = .dispatch r := registered
@@ -1212,12 +1300,16 @@ theorem raw_fan_reset_node (T : Tower raw N) (c : history.NonseedOccurrence)
       (Tile.Construction.Passes.Fan.Links.fanWord_length_pos root)) nextBound
   rw [List.getElem_append_left bound] at step
   let e := (raw.parent c).direction.opposite
-  let d := (Tile.Construction.Family.OwnedFrame.turnJ (Tile.Construction.Passes.Fan.String.outerFrame root.side)).symm e
-  have de : Tile.Construction.Family.OwnedFrame.turnJ (Tile.Construction.Passes.Fan.String.outerFrame root.side) d = e :=
+  let d := (Tile.Construction.Family.OwnedFrame.turnJ
+      (Tile.Construction.Passes.Fan.String.outerFrame root.side)).symm e
+  have de : Tile.Construction.Family.OwnedFrame.turnJ
+      (Tile.Construction.Passes.Fan.String.outerFrame root.side) d = e :=
     Equiv.apply_symm_apply _ _
   change (history.placement c).position = nbr r.position e at position
-  change 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw r.tile (history.placement c).tile e at positive
-  have notInput : d ≠ Tile.Construction.Passes.Fan.Orientation.input (native[r.index.val]'bound).2 := by
+  change 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw r.tile
+      (history.placement c).tile e at positive
+  have notInput : d ≠ Tile.Construction.Passes.Fan.Orientation.input
+      (native[r.index.val]'bound).2 := by
     intro equal
     apply fresh
     rw [position,← de,equal]
@@ -1229,7 +1321,8 @@ theorem raw_fan_reset_node (T : Tower raw N) (c : history.NonseedOccurrence)
     rw [reg] at node
     change r.tile = (history.placement a).tile at node
     rw [← node] at h
-    change r.localMove.2 ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock at h
+    change r.localMove.2 ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock
+        at h
     rw [congrArg Prod.snd move] at h
     exact h
   have nativePositive := positive
@@ -1237,7 +1330,8 @@ theorem raw_fan_reset_node (T : Tower raw N) (c : history.NonseedOccurrence)
     (history.placement c).tile e at nativePositive
   rw [congrArg Prod.snd move,← de] at nativePositive
   have classification := checked_contact root.side native[r.index.val] route[r.index.val+1]
-    owned noLaunch currentStock past out step (history.placement c).tile d stock nativePositive notInput
+    owned noLaunch currentStock past out step (history.placement c).tile d stock nativePositive
+        notInput
   have frame : r.frame = root.fanFrame := congrArg Dispatch.SourcePiece.frame source
   have direction : r.frame.direction d = e :=
     (native_direction ancestor d).trans de
@@ -1267,7 +1361,8 @@ theorem raw_fan_reset_node (T : Tower raw N) (c : history.NonseedOccurrence)
       rw [afterFrame,afterMove,predecessor,move,
         Tile.Construction.Orientation.SelectInput.routeDirection_eq_of_nbr _ _ _ reverse]
       have turn : r.frame.direction out.opposite =
-          Tile.Construction.Family.OwnedFrame.turnJ (Tile.Construction.Passes.Fan.String.outerFrame root.side) out.opposite :=
+          Tile.Construction.Family.OwnedFrame.turnJ (Tile.Construction.Passes.Fan.String.outerFrame
+              root.side) out.opposite :=
         native_direction ancestor out.opposite
       rw [turn,Tile.Construction.Family.OwnedFrame.turnJ_opp,← forward,de]
     have successor : Dispatch.SourceSuccessor r after := by

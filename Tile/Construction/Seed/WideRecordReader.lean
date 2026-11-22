@@ -31,8 +31,8 @@ other, by *occupancy* of the blocker cells of `Tile.Construction.Seed.WideRecord
   value `true` and `z-` at the blocker cell of value `false`; exactly one is
   occupied, so exactly one branch attaches:
   `true`: `RT (o,Y-1,0) → T1 (o,Y-2,0) → T2 (o+1,Y-2,0) → MT (o+1,Y-2,1)`;
-  `false`: `RF (o,Y,1) → W1 (o-1,Y,1) → W2 (o-1,Y-1,1) → W3 (o-1,Y-2,1) → W4 (o,Y-2,1) → MF (o+1,Y-2,1)`;
-  both publish `q` southward; `Q1 (o+1,Y-3,1) → QE (o+1,Y-3,0)`, the *end
+  `false`: `RF (o,Y,1) → W1 (o-1,Y,1) → W2 (o-1,Y-1,1) → W3 (o-1,Y-2,1) → W4 (o,Y-2,1) → MF
+  (o+1,Y-2,1)`; both publish `q` southward; `Q1 (o+1,Y-3,1) → QE (o+1,Y-3,0)`, the *end
   probe*, aims `x-` at the next side cap `(o, Y-3, 0)` and `y-` at the
   terminator cell `(o+1, Y-4, 0)`: exactly one is occupied;
 * non-final level: `CT (o+1,Y-4,0) → NX (o+1,Y-4,1)` re-enters the next level;

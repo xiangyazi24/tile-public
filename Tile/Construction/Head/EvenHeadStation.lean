@@ -58,16 +58,21 @@ set_option autoImplicit false
 namespace Tile.Construction.Head.EvenHeadStation
 
 open Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader
-open Tile.Construction.Prefix.Spelling Tile.Construction.Prefix.Store Tile.Construction.Prefix.NativeReturn
-open Tile.Construction.Prefix.StationShift Tile.Construction.Prefix.Station Tile.Construction.Prefix.Tail Tile.Construction.Prefix.Guide
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader
+open Tile.Construction.Prefix.Spelling Tile.Construction.Prefix.Store
+open Tile.Construction.Prefix.NativeReturn
+open Tile.Construction.Prefix.StationShift Tile.Construction.Prefix.Station
+open Tile.Construction.Prefix.Tail Tile.Construction.Prefix.Guide
 
-attribute [local irreducible] Tile.Construction.Family.Family.stock Tile.Construction.Family.Inventory.stock
+attribute [local irreducible] Tile.Construction.Family.Family.stock
+    Tile.Construction.Family.Inventory.stock
 
 def query : String := labelSpell (.north (.ln false .head 0))
 
 def receiver : PhysicalTile 3 String :=
-  Tile.Construction.Prefix.EvenStation.spellTile (Tile.Construction.Prefix.EvenStation.reader .head false .ln)
+  Tile.Construction.Prefix.EvenStation.spellTile (Tile.Construction.Prefix.EvenStation.reader .head
+      false .ln)
 
 /-- Keep only the typed LN identity, including an arbitrary tail wrapper. -/
 private def lnKey : Label → Option (Parity × State × Fin 2)
@@ -135,70 +140,96 @@ private theorem noLN_label_ne_query (l : Label) (h : lnKey l = none) :
     cases n with
     | ln p s i => cases h
     | lo p s n =>
-      change (("c43-r1-north[north17[base," ++ ("lo[" ++ paritySpell p ++ "," ++ stateSpell p s ++ "," ++ toString n ++ "]")) ++ "]]") ≠ query
+      change (("c43-r1-north[north17[base," ++ ("lo[" ++ paritySpell p ++ "," ++ stateSpell p s ++
+          "," ++ toString n ++ "]")) ++ "]]") ≠ query
       simpa only [String.append_assoc] using
         prefix_ne_query 27 ("c43-r1-north[north17[base," ++ "lo[")
-          (paritySpell p ++ "," ++ stateSpell p s ++ "," ++ toString n ++ "]" ++ "]]") (by simp) (by rw [query_char27]; simp)
+          (paritySpell p ++ "," ++ stateSpell p s ++ "," ++ toString n ++ "]" ++ "]]") (by simp)
+              (by rw [query_char27]; simp)
     | bi p s =>
-      change (("c43-r1-north[north17[base," ++ ("bi[" ++ paritySpell p ++ "," ++ stateSpell p s ++ "]")) ++ "]]") ≠ query
+      change (("c43-r1-north[north17[base," ++ ("bi[" ++ paritySpell p ++ "," ++ stateSpell p s ++
+          "]")) ++ "]]") ≠ query
       simpa only [String.append_assoc] using
         prefix_ne_query 27 ("c43-r1-north[north17[base," ++ "bi[")
-          (paritySpell p ++ "," ++ stateSpell p s ++ "]" ++ "]]") (by simp) (by rw [query_char27]; simp)
+          (paritySpell p ++ "," ++ stateSpell p s ++ "]" ++ "]]") (by simp)
+              (by rw [query_char27]; simp)
     | cp p s =>
-      change (("c43-r1-north[north17[base," ++ ("cp[" ++ paritySpell p ++ "," ++ stateSpell p s ++ "]")) ++ "]]") ≠ query
+      change (("c43-r1-north[north17[base," ++ ("cp[" ++ paritySpell p ++ "," ++ stateSpell p s ++
+          "]")) ++ "]]") ≠ query
       simpa only [String.append_assoc] using
         prefix_ne_query 27 ("c43-r1-north[north17[base," ++ "cp[")
-          (paritySpell p ++ "," ++ stateSpell p s ++ "]" ++ "]]") (by simp) (by rw [query_char27]; simp)
+          (paritySpell p ++ "," ++ stateSpell p s ++ "]" ++ "]]") (by simp)
+              (by rw [query_char27]; simp)
     | branch p s b =>
-      change (("c43-r1-north[north17[base," ++ ("branch[" ++ paritySpell p ++ "," ++ stateSpell p s ++ "," ++ bitSpell b ++ "]")) ++ "]]") ≠ query
+      change (("c43-r1-north[north17[base," ++ ("branch[" ++ paritySpell p ++ "," ++
+          stateSpell p s ++ "," ++ bitSpell b ++ "]")) ++ "]]") ≠ query
       simpa only [String.append_assoc] using
         prefix_ne_query 27 ("c43-r1-north[north17[base," ++ "branch[")
-          (paritySpell p ++ "," ++ stateSpell p s ++ "," ++ bitSpell b ++ "]" ++ "]]") (by simp) (by rw [query_char27]; simp)
+          (paritySpell p ++ "," ++ stateSpell p s ++ "," ++ bitSpell b ++ "]" ++ "]]") (by simp)
+              (by rw [query_char27]; simp)
     | q p s b =>
-      change (("c43-r1-north[north17[base," ++ ("q[" ++ paritySpell p ++ "," ++ stateSpell p s ++ "," ++ bitSpell b ++ "]")) ++ "]]") ≠ query
+      change (("c43-r1-north[north17[base," ++ ("q[" ++ paritySpell p ++ "," ++ stateSpell p s ++
+          "," ++ bitSpell b ++ "]")) ++ "]]") ≠ query
       simpa only [String.append_assoc] using
         prefix_ne_query 27 ("c43-r1-north[north17[base," ++ "q[")
-          (paritySpell p ++ "," ++ stateSpell p s ++ "," ++ bitSpell b ++ "]" ++ "]]") (by simp) (by rw [query_char27]; simp)
+          (paritySpell p ++ "," ++ stateSpell p s ++ "," ++ bitSpell b ++ "]" ++ "]]") (by simp)
+              (by rw [query_char27]; simp)
     | d p s b =>
-      change (("c43-r1-north[north17[base," ++ ("d[" ++ paritySpell p ++ "," ++ stateSpell p s ++ "," ++ bitSpell b ++ "]")) ++ "]]") ≠ query
+      change (("c43-r1-north[north17[base," ++ ("d[" ++ paritySpell p ++ "," ++ stateSpell p s ++
+          "," ++ bitSpell b ++ "]")) ++ "]]") ≠ query
       simpa only [String.append_assoc] using
         prefix_ne_query 27 ("c43-r1-north[north17[base," ++ "d[")
-          (paritySpell p ++ "," ++ stateSpell p s ++ "," ++ bitSpell b ++ "]" ++ "]]") (by simp) (by rw [query_char27]; simp)
+          (paritySpell p ++ "," ++ stateSpell p s ++ "," ++ bitSpell b ++ "]" ++ "]]") (by simp)
+              (by rw [query_char27]; simp)
     | sa p s b =>
-      change (("c43-r1-north[north17[base," ++ ("sa[" ++ paritySpell p ++ "," ++ stateSpell p s ++ "," ++ bitSpell b ++ "]")) ++ "]]") ≠ query
+      change (("c43-r1-north[north17[base," ++ ("sa[" ++ paritySpell p ++ "," ++ stateSpell p s ++
+          "," ++ bitSpell b ++ "]")) ++ "]]") ≠ query
       simpa only [String.append_assoc] using
         prefix_ne_query 27 ("c43-r1-north[north17[base," ++ "sa[")
-          (paritySpell p ++ "," ++ stateSpell p s ++ "," ++ bitSpell b ++ "]" ++ "]]") (by simp) (by rw [query_char27]; simp)
+          (paritySpell p ++ "," ++ stateSpell p s ++ "," ++ bitSpell b ++ "]" ++ "]]") (by simp)
+              (by rw [query_char27]; simp)
     | store tr edge =>
-      change (("c43-r1-north[north17[base," ++ ("store[" ++ transitionSpell tr ++ "," ++ storeEdgeSpell edge ++ "]")) ++ "]]") ≠ query
+      change (("c43-r1-north[north17[base," ++ ("store[" ++ transitionSpell tr ++ "," ++
+          storeEdgeSpell edge ++ "]")) ++ "]]") ≠ query
       simpa only [String.append_assoc] using
         prefix_ne_query 27 ("c43-r1-north[north17[base," ++ "store[")
-          (transitionSpell tr ++ "," ++ storeEdgeSpell edge ++ "]" ++ "]]") (by simp) (by rw [query_char27]; simp)
+          (transitionSpell tr ++ "," ++ storeEdgeSpell edge ++ "]" ++ "]]") (by simp)
+              (by rw [query_char27]; simp)
     | northPath tr edge =>
-      change (("c43-r1-north[north17[base," ++ ("np[" ++ transitionSpell tr ++ "," ++ toString edge ++ "]")) ++ "]]") ≠ query
+      change (("c43-r1-north[north17[base," ++ ("np[" ++ transitionSpell tr ++ "," ++
+          toString edge ++ "]")) ++ "]]") ≠ query
       simpa only [String.append_assoc] using
         prefix_ne_query 27 ("c43-r1-north[north17[base," ++ "np[")
-          (transitionSpell tr ++ "," ++ toString edge ++ "]" ++ "]]") (by simp) (by rw [query_char27]; simp)
+          (transitionSpell tr ++ "," ++ toString edge ++ "]" ++ "]]") (by simp)
+              (by rw [query_char27]; simp)
     | evenJog tr edge =>
-      change (("c43-r1-north[north17[base," ++ ("even-jog[" ++ transitionSpell tr ++ "," ++ toString edge.val ++ "]")) ++ "]]") ≠ query
+      change (("c43-r1-north[north17[base," ++ ("even-jog[" ++ transitionSpell tr ++ "," ++
+          toString edge.val ++ "]")) ++ "]]") ≠ query
       simpa only [String.append_assoc] using
         prefix_ne_query 27 ("c43-r1-north[north17[base," ++ "even-jog[")
-          (transitionSpell tr ++ "," ++ toString edge.val ++ "]" ++ "]]") (by simp) (by rw [query_char27]; simp)
+          (transitionSpell tr ++ "," ++ toString edge.val ++ "]" ++ "]]") (by simp)
+              (by rw [query_char27]; simp)
     | evenDrop tr edge =>
-      change (("c43-r1-north[north17[base," ++ ("even-drop[" ++ transitionSpell tr ++ "," ++ toString edge.val ++ "]")) ++ "]]") ≠ query
+      change (("c43-r1-north[north17[base," ++ ("even-drop[" ++ transitionSpell tr ++ "," ++
+          toString edge.val ++ "]")) ++ "]]") ≠ query
       simpa only [String.append_assoc] using
         prefix_ne_query 27 ("c43-r1-north[north17[base," ++ "even-drop[")
-          (transitionSpell tr ++ "," ++ toString edge.val ++ "]" ++ "]]") (by simp) (by rw [query_char27]; simp)
+          (transitionSpell tr ++ "," ++ toString edge.val ++ "]" ++ "]]") (by simp)
+              (by rw [query_char27]; simp)
     | oddRepair tr edge =>
-      change (("c43-r1-north[north17[base," ++ ("odd-repair[" ++ transitionSpell tr ++ "," ++ toString edge ++ "]")) ++ "]]") ≠ query
+      change (("c43-r1-north[north17[base," ++ ("odd-repair[" ++ transitionSpell tr ++ "," ++
+          toString edge ++ "]")) ++ "]]") ≠ query
       simpa only [String.append_assoc] using
         prefix_ne_query 27 ("c43-r1-north[north17[base," ++ "odd-repair[")
-          (transitionSpell tr ++ "," ++ toString edge ++ "]" ++ "]]") (by simp) (by rw [query_char27]; simp)
+          (transitionSpell tr ++ "," ++ toString edge ++ "]" ++ "]]") (by simp)
+              (by rw [query_char27]; simp)
     | returnPath tr edge =>
-      change (("c43-r1-north[north17[base," ++ ("return[" ++ transitionSpell tr ++ "," ++ toString edge ++ "]")) ++ "]]") ≠ query
+      change (("c43-r1-north[north17[base," ++ ("return[" ++ transitionSpell tr ++ "," ++
+          toString edge ++ "]")) ++ "]]") ≠ query
       simpa only [String.append_assoc] using
         prefix_ne_query 27 ("c43-r1-north[north17[base," ++ "return[")
-          (transitionSpell tr ++ "," ++ toString edge ++ "]" ++ "]]") (by simp) (by rw [query_char27]; simp)
+          (transitionSpell tr ++ "," ++ toString edge ++ "]" ++ "]]") (by simp)
+              (by rw [query_char27]; simp)
     | bridge tr number outgoing =>
       change ("c43-r1-north[north17[bridge," ++ transitionSpell tr ++ "," ++
         toString number.val ++ "," ++ (if outgoing then "out" else "in") ++ "]]") ≠ query
@@ -216,9 +247,11 @@ private theorem noLN_label_ne_query (l : Label) (h : lnKey l = none) :
         prefix_ne_query 7 "c43-r1-guide-in[" (paritySpell p ++ "," ++ sourceName s ++ "]")
           (by simp) (by rw [query_char7]; simp)
     | edge i =>
-      change ("c43-r1-edge[guide," ++ paritySpell p ++ "," ++ sourceName s ++ "," ++ toString i.val ++ "]") ≠ query
+      change ("c43-r1-edge[guide," ++ paritySpell p ++ "," ++ sourceName s ++ "," ++
+          toString i.val ++ "]") ≠ query
       simpa only [String.append_assoc] using
-        prefix_ne_query 7 "c43-r1-edge[guide," (paritySpell p ++ "," ++ sourceName s ++ "," ++ toString i.val ++ "]")
+        prefix_ne_query 7 "c43-r1-edge[guide," (paritySpell p ++ "," ++ sourceName s ++ "," ++
+            toString i.val ++ "]")
           (by simp) (by rw [query_char7]; simp)
     | fork =>
       change ("c43-r1-guide-fork[" ++ paritySpell p ++ "," ++ sourceName s ++ "]") ≠ query
@@ -236,19 +269,26 @@ private theorem noLN_label_ne_query (l : Label) (h : lnKey l = none) :
       prefix_ne_query 7 "c43-r1-reset-start[" (paritySpell p ++ "," ++ resetKeySpell key ++ "]")
         (by simp) (by rw [query_char7]; simp)
   | doubleIn p s b =>
-    change ("c43-r1-Q6SER-double-in[" ++ paritySpell p ++ "," ++ sourceName s ++ "," ++ bitSpell b ++ "]") ≠ query
+    change ("c43-r1-Q6SER-double-in[" ++ paritySpell p ++ "," ++ sourceName s ++ "," ++
+        bitSpell b ++ "]") ≠ query
     simpa only [String.append_assoc] using
-      prefix_ne_query 7 "c43-r1-Q6SER-double-in[" (paritySpell p ++ "," ++ sourceName s ++ "," ++ bitSpell b ++ "]")
+      prefix_ne_query 7 "c43-r1-Q6SER-double-in[" (paritySpell p ++ "," ++ sourceName s ++ "," ++
+          bitSpell b ++ "]")
         (by simp) (by rw [query_char7]; simp)
   | doubleOut p s b =>
-    change ("c43-r1-Q6SER-double-out[" ++ paritySpell p ++ "," ++ sourceName s ++ "," ++ bitSpell b ++ "]") ≠ query
+    change ("c43-r1-Q6SER-double-out[" ++ paritySpell p ++ "," ++ sourceName s ++ "," ++
+        bitSpell b ++ "]") ≠ query
     simpa only [String.append_assoc] using
-      prefix_ne_query 7 "c43-r1-Q6SER-double-out[" (paritySpell p ++ "," ++ sourceName s ++ "," ++ bitSpell b ++ "]")
+      prefix_ne_query 7 "c43-r1-Q6SER-double-out[" (paritySpell p ++ "," ++ sourceName s ++ "," ++
+          bitSpell b ++ "]")
         (by simp) (by rw [query_char7]; simp)
   | doubleEdge p s b i =>
-    change ("c43-r1-edge[Q6SER,double-store," ++ paritySpell p ++ "," ++ sourceName s ++ "," ++ bitSpell b ++ "," ++ toString i.val ++ "]") ≠ query
+    change ("c43-r1-edge[Q6SER,double-store," ++ paritySpell p ++ "," ++ sourceName s ++ "," ++
+        bitSpell b ++ "," ++ toString i.val ++ "]") ≠ query
     simpa only [String.append_assoc] using
-      prefix_ne_query 7 "c43-r1-edge[Q6SER,double-store," (paritySpell p ++ "," ++ sourceName s ++ "," ++ bitSpell b ++ "," ++ toString i.val ++ "]")
+      prefix_ne_query 7 "c43-r1-edge[Q6SER,double-store,"
+          (paritySpell p ++ "," ++ sourceName s ++ "," ++ bitSpell b ++ "," ++ toString i.val ++
+          "]")
         (by simp) (by rw [query_char7]; simp)
   | markIn p s =>
     change ("c43-r1-Q6SEAL-mark[" ++ guidePortSpell p s .entrance ++ "]") ≠ query
@@ -256,9 +296,11 @@ private theorem noLN_label_ne_query (l : Label) (h : lnKey l = none) :
       prefix_ne_query 7 "c43-r1-Q6SEAL-mark[" (guidePortSpell p s .entrance ++ "]")
         (by simp) (by rw [query_char7]; simp)
   | markEdge p s i =>
-    change ("c43-r1-edge[Q6SEAL,mark," ++ guidePortSpell p s .entrance ++ "," ++ toString i ++ "]") ≠ query
+    change ("c43-r1-edge[Q6SEAL,mark," ++ guidePortSpell p s .entrance ++ "," ++ toString i ++
+        "]") ≠ query
     simpa only [String.append_assoc] using
-      prefix_ne_query 7 "c43-r1-edge[Q6SEAL,mark," (guidePortSpell p s .entrance ++ "," ++ toString i ++ "]")
+      prefix_ne_query 7 "c43-r1-edge[Q6SEAL,mark," (guidePortSpell p s .entrance ++ "," ++
+          toString i ++ "]")
         (by simp) (by rw [query_char7]; simp)
   | backwriteIn =>
     change "c43-r1-Q6SER[backwrite,e,in]" ≠ query
@@ -572,11 +614,13 @@ private theorem ln_one_ne_query (s : State) :
   cases hn
 
 private theorem pb_no_query (s : State) (b : Bool) :
-    Tile.Construction.Prefix.EvenStation.spellTile (Tile.Construction.Prefix.EvenStation.reader s b .pb) xm ≠
+    Tile.Construction.Prefix.EvenStation.spellTile (Tile.Construction.Prefix.EvenStation.reader s
+        b .pb) xm ≠
       some query := by
   intro hf
   cases ht : hasTail s <;>
-    simp [Tile.Construction.Prefix.EvenStation.spellTile, Tile.Construction.Prefix.EvenStation.reader,
+    simp [Tile.Construction.Prefix.EvenStation.spellTile,
+        Tile.Construction.Prefix.EvenStation.reader,
       readerTile, rawTile, Tile.Construction.Prefix.EvenStation.evenSpell, ht, xm, xp, zm] at hf
   · exact ln_one_ne_query s hf
   · exact wrapped_ne_query _ hf
@@ -597,7 +641,8 @@ private theorem ln_physical_of_input (s : State) (b : Bool)
   cases ht : hasTail s
   · have he : labelSpell (.north (.ln false s 0)) =
         labelSpell (.north (.ln false .head 0)) := by
-      simpa [Tile.Construction.Prefix.EvenStation.spellTile, Tile.Construction.Prefix.EvenStation.reader,
+      simpa [Tile.Construction.Prefix.EvenStation.spellTile,
+          Tile.Construction.Prefix.EvenStation.reader,
         readerTile, rawTile, Tile.Construction.Prefix.EvenStation.evenSpell, query, ht, xm, xp, zm]
         using hf
     rw [ln_render, ln_render] at he
@@ -608,7 +653,8 @@ private theorem ln_physical_of_input (s : State) (b : Bool)
         Tile.Construction.Prefix.EvenStation.reader, readerTile, rawTile,
         Tile.Construction.Prefix.EvenStation.evenSpell, hasTail, ht, ln_render, xm, xp, zm]
   · have he : labelSpell (.downDown (.north (.ln false s 0))) = query := by
-      simpa [Tile.Construction.Prefix.EvenStation.spellTile, Tile.Construction.Prefix.EvenStation.reader,
+      simpa [Tile.Construction.Prefix.EvenStation.spellTile,
+          Tile.Construction.Prefix.EvenStation.reader,
         readerTile, rawTile, Tile.Construction.Prefix.EvenStation.evenSpell, ht, xm, xp, zm]
         using hf
     exact False.elim (wrapped_ne_query _ he)
@@ -619,7 +665,8 @@ theorem mem_station_iff (t : PhysicalTile 3 String) :
       ∃ (s : State) (b : Bool) (q : Position 3),
         (q,t) ∈ Tile.Construction.Prefix.EvenStation.stationPiece s b := by
   change t ∈ Tile.Construction.Prefix.EvenStation.recipe.family.stock ↔ _
-  rw [Tile.Construction.Prefix.Index.Recipe.family_stock, Tile.Construction.Prefix.Index.Recipe.mem_stock_iff]
+  rw [Tile.Construction.Prefix.Index.Recipe.family_stock,
+      Tile.Construction.Prefix.Index.Recipe.mem_stock_iff]
   constructor
   · rintro ⟨i,rfl⟩
     let cell := (Tile.Construction.Prefix.EvenStation.stationPiece i.1.1 i.1.2)[i.2.val]

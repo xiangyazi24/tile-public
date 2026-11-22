@@ -11,9 +11,9 @@ import Tile.Construction.Select.Input
 
 The chronology of `docs/r5-m1m2-proof.md` §3.3 (claim-centre and late-pass cases) uses the
 actual source ancestors of an old TAKE: its receiver's claim and its earlier SELECT stations.
-`Tile.Construction.Invariant.ParentPresent.ancestor_present_producible` transports presence along the raw-parent
-relation `ParentOf`; every `AuthenticatedAncestry.source_edge` parent is a `ParentOf` parent.
-This file records the needed ancestors as `ParentOf` chains (`Anc`).
+`Tile.Construction.Invariant.ParentPresent.ancestor_present_producible` transports presence along
+the raw-parent relation `ParentOf`; every `AuthenticatedAncestry.source_edge` parent is a `ParentOf`
+parent. This file records the needed ancestors as `ParentOf` chains (`Anc`).
 
 * `exists_occurrence`: a nonseed tile of the final assembly is an occurrence of the history;
 * `claim_ancestor`: every registered receiver RET or C′/D′ occurrence (and the claim itself)
@@ -31,16 +31,23 @@ set_option autoImplicit false
 namespace Tile.Construction.Invariant.SourceAncestry
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Invariant.ParentPresent
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Invariant.ParentPresent
 
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
   {finish : (simulator code hcode hseed).State}
@@ -151,7 +158,8 @@ theorem stationEdge_facts {before after : SelectStationRole}
       before.frame = after.frame ∧
       ((after.slot.val = before.slot.val + 1 ∧ after.column.val = before.column.val) ∨
         (after.slot.val = 0 ∧ after.column.val = before.column.val + 1 ∧
-          before.slot.val + 1 = ((Tile.Construction.Passes.Out.OutgoingSource.cbpData before.side before.odd).slots
+          before.slot.val + 1 = ((Tile.Construction.Passes.Out.OutgoingSource.cbpData before.side
+              before.odd).slots
             before.trace.row.b before.trace.row.bp).length)) :=
   match edge with
   | .serial _ _ word side odd frame column _ _ _ next =>
@@ -244,7 +252,8 @@ theorem station_column_ancestor (ancestry : AuthenticatedAncestry raw) :
         (choice' : Option Tile.Construction.Passes.Out.OutgoingSource.EntryRef),
         Anc raw anc child ∧ (ancestry.registration anc).source = .selectStation role' choice' ∧
         role'.column.val = c ∧
-        role'.slot.val + 1 = ((Tile.Construction.Passes.Out.OutgoingSource.cbpData role'.side role'.odd).slots
+        role'.slot.val + 1 = ((Tile.Construction.Passes.Out.OutgoingSource.cbpData role'.side
+            role'.odd).slots
           role'.trace.row.b role'.trace.row.bp).length ∧
         role'.word = role.word ∧ role'.side = role.side ∧ role'.odd = role.odd ∧
         role'.frame = role.frame := by

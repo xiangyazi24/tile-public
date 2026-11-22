@@ -54,7 +54,8 @@ theorem demand_support
 
 /-- `B(y) ⊆ E_y`. -/
 theorem cells_subset_demandCells_self (slice : Blocks.SliceEmbedding 2 3) (y : Position 2) :
-    Blocks.cells scale (slice.embed y) ⊆ Tile.Construction.Model.Witness.demandCells scale slice y := by
+    Blocks.cells scale (slice.embed y) ⊆ Tile.Construction.Model.Witness.demandCells scale slice
+        y := by
   intro p hp
   exact Finset.mem_biUnion.mpr ⟨y,mem_attachmentRegion_self y,hp⟩
 

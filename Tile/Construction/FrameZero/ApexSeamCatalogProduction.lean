@@ -14,8 +14,8 @@ public import Tile.Construction.Labels.PartialCatalog
 # P5 production repair, slice S2: the production instance
 
 `r5InventorySeam` is the production inventory with the six old terminal-fork keys replaced
-physically in every family (`Tile.Construction.FrameZero.ApexSeamCatalog`). Whichever families install `oldFork j p` (`z10b j`,
-the numeric `q6e j`, or any other), the key is replaced everywhere.
+physically in every family (`Tile.Construction.FrameZero.ApexSeamCatalog`). Whichever families
+install `oldFork j p` (`z10b j`, the numeric `q6e j`, or any other), the key is replaced everywhere.
 
 The `Tile.Construction.Labels.PartialCatalog` closure (315 unbuilt modules) does not fit the cloud.
 The generic lemmas it instantiates are compiled in `Tile.Construction.FrameZero.ApexSeamCatalog`.
@@ -28,7 +28,8 @@ set_option autoImplicit false
 namespace Tile.Construction.FrameZero.ApexSeamRepair
 
 -- keep the generated inventory opaque; membership goes through the Inventory API.
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace
 open Tile.Construction.Prefix.ProbeTailForkReplacementDesign
@@ -49,7 +50,8 @@ theorem oldFork_mem_r5Inventory (j : Fin 4) (p : Bool) :
 /-- **Whole-catalog stock equation** for the production inventory. -/
 theorem mem_r5InventorySeam_stock_iff (t : PhysicalTile 3 String) :
     t ∈ r5InventorySeam.stock ↔
-      (t ∈ Tile.Construction.Labels.Inventory.r5Inventory.stock ∧ ¬ Delete6 t) ∨ ∃ j p, j ≠ 2 ∧ t = seamFork j p := by
+      (t ∈ Tile.Construction.Labels.Inventory.r5Inventory.stock ∧ ¬ Delete6 t) ∨ ∃ j p, j ≠ 2 ∧ t =
+          seamFork j p := by
     simpa only [r5InventorySeam] using
       (mem_seamStock_iff Tile.Construction.Labels.Inventory.r5Inventory
         (fun j p _ => oldFork_mem_r5Inventory j p) t)

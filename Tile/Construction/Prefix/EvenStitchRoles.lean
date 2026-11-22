@@ -34,13 +34,17 @@ open Tile.Construction.Passes.Delay.DepositRepairStock
 open Tile.Construction.Labels.SourceLabelGrammar (Closed)
 open Tile.Construction.Prefix.ProbeTailRouteChainWire (W Tag tag)
 open Tile.Construction.Prefix.ProbeTailRouteChainTyped (TW inF inW outs)
-open Tile.Construction.Prefix.EvenWire (spellE spellTileE toChain faces_eq cap14 capReentry_some preE spellE_eq
+open Tile.Construction.Prefix.EvenWire (spellE spellTileE toChain faces_eq cap14 capReentry_some
+    preE spellE_eq
   restE)
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
   starInventory E N Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
-  Tile.Construction.Passes.Delay.DepositRepairLabels.M Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+  Tile.Construction.Passes.Delay.DepositRepairLabels.M
+      Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
 
 abbrev Role := Tile.Construction.Prefix.Stitch.StitchRole
 
@@ -57,7 +61,8 @@ theorem spellE_closed (w : W) : Closed (spellE w) := by
   | rEdge p k => exact closed_end _
   | rLower b => cases b <;> exact closed_end _
   | rWestIn | rUpper | rTailFork | rArrive => exact closed_end _
-  | resetEntry | fromHead | toQ0 => exact Tile.Construction.Prefix.WorkingResetContact.closed_lit (by decide)
+  | resetEntry | fromHead | toQ0 => exact Tile.Construction.Prefix.WorkingResetContact.closed_lit
+                                      (by decide)
   | retE i | retM i | retT i => exact closed_end _
   | retFork | retCont | retStop => exact closed_end _
   | sEdge p i => exact Tile.Construction.Prefix.ProbeTailChainPrivateWire.wire_closed (.sEdge p i)
@@ -82,9 +87,11 @@ theorem role_face (r : Role) (d : Direction 3) (l : String)
     | capReentry => exact Or.inr ⟨rfl, capReentry_some h⟩
     | _ => cases hc
 
-theorem stitch_closed (u : PhysicalTile 3 String) (hu : u ∈ Tile.Construction.Prefix.Stitch.family.stock)
+theorem stitch_closed (u : PhysicalTile 3 String) (hu : u ∈
+    Tile.Construction.Prefix.Stitch.family.stock)
     (e : Direction 3) (l : String) (h : u e = some l) : Closed l := by
-  obtain ⟨r, rfl, _⟩ := (Tile.Construction.Prefix.Stitch.mem_fibre_iff e l u).mp (Tile.Construction.Family.Family.mem_fibre.mpr ⟨hu, h⟩)
+  obtain ⟨r, rfl, _⟩ := (Tile.Construction.Prefix.Stitch.mem_fibre_iff e l u).mp
+      (Tile.Construction.Family.Family.mem_fibre.mpr ⟨hu, h⟩)
   rcases role_face r e l h with ⟨_, w, _, _, rfl⟩ | ⟨_, ⟨_, rfl⟩ | ⟨_, rfl⟩⟩
   · exact spellE_closed w
   · exact spellE_closed _
@@ -102,7 +109,8 @@ theorem sealE_closed (u : PhysicalTile 3 String)
     (hu : u ∈ Tile.Construction.Prefix.Lo3PrefixEven.sealFamily.stock)
     (e : Direction 3) (l : String) (h : u e = some l) : Closed l := by
   obtain ⟨r, rfl⟩ := Tile.Construction.Family.Family.mem_stock.mp hu
-  change (Tile.Construction.Prefix.Lo3PrefixEven.sealTypedFaces r e).map Tile.Construction.Prefix.Lo3PrefixEven.sealSpell =
+  change (Tile.Construction.Prefix.Lo3PrefixEven.sealTypedFaces r e).map
+      Tile.Construction.Prefix.Lo3PrefixEven.sealSpell =
     some l at h
   obtain ⟨p, _, rfl⟩ := Option.map_eq_some_iff.mp h
   exact sealSpell_closed p
@@ -126,11 +134,13 @@ theorem q_of_spellE (w : W) (h1 : w ≠ .resetEntry) (h2 : w ≠ .launch) :
   simp only [String.toList_append, String.toList_ofList, List.append_assoc]
 
 /-- Every stitch role presents a private `c43-r1-Q…` label on some face. -/
-theorem q_face (r : Role) : ∃ d tail, Tile.Construction.Prefix.Stitch.faces r d = some ("c43-r1-Q" ++ tail) := by
+theorem q_face (r : Role) : ∃ d tail, Tile.Construction.Prefix.Stitch.faces r d =
+    some ("c43-r1-Q" ++ tail) := by
   cases hc : toChain r with
   | none =>
     cases r with
-    | capReentry => exact ⟨Tile.Construction.Prefix.Return.xp, "6SER-direct-return-even[to-q0]", by decide +kernel⟩
+    | capReentry => exact ⟨Tile.Construction.Prefix.Return.xp,
+        "6SER-direct-return-even[to-q0]", by decide +kernel⟩
     | _ => cases hc
   | some c =>
     by_cases hw : inW c = .resetEntry
@@ -144,12 +154,14 @@ theorem q_face (r : Role) : ∃ d tail, Tile.Construction.Prefix.Stitch.faces r 
           subst hp
           have hi : i = ⟨0, by decide⟩ := Fin.ext h0
           subst hi
-          exact ⟨Tile.Construction.Prefix.Return.zp, "6SER-working-reset-even[c43-r1-edge[tail,e,0]]",
+          exact
+              ⟨Tile.Construction.Prefix.Return.zp, "6SER-working-reset-even[c43-r1-edge[tail,e,0]]",
             by decide +kernel⟩
       | resetFork b => cases hc; cases b <;> cases hw
       | periodicReturn r =>
         cases hc
-        cases r <;> simp only [inW, Tile.Construction.Prefix.ProbeTailRouteChainTyped.retInW] at hw <;>
+        cases r <;> simp only [inW, Tile.Construction.Prefix.ProbeTailRouteChainTyped.retInW]
+                        at hw <;>
           (try split_ifs at hw) <;> cases hw
       | capReentry => cases hc
     · have hl : inW c ≠ .launch := by
@@ -170,14 +182,17 @@ theorem q_face (r : Role) : ∃ d tail, Tile.Construction.Prefix.Stitch.faces r 
       refine ⟨inF c, tail, ?_⟩
       rw [faces_eq r c hc]
       change (TW c (inF c)).map spellE = _
-      rw [show TW c (inF c) = some (inW c) from Tile.Construction.Prefix.ProbeTailRouteChainTyped.ioT_in _ _ _]
+      rw [show TW c (inF c) =
+          some (inW c) from Tile.Construction.Prefix.ProbeTailRouteChainTyped.ioT_in _ _ _]
       exact congrArg some ht
 
 /-- The seam repair fixes every framed stitch role. -/
 theorem frame_fixed (turn : Fin 4) (r : Role) :
-    Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll (frameRole turn r) = frameRole turn r := by
+    Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll (frameRole turn r) =
+        frameRole turn r := by
   obtain ⟨d, tail, hd⟩ := q_face r
-  apply Tile.Construction.Probe.SeamRepairPrivateExclusion.seamRepairAll_fixed_of_q _ turn (turnJ turn d) tail
+  apply Tile.Construction.Probe.SeamRepairPrivateExclusion.seamRepairAll_fixed_of_q _ turn
+      (turnJ turn d) tail
   rw [frameRole, tile_face, hd]
   rfl
 
@@ -185,29 +200,35 @@ private theorem mem_of_family (I : Tile.Construction.Family.Inventory String) (f
     (x : PhysicalTile 3 String) (h : x ∈ (I.family f).stock) : x ∈ I.stock :=
   Tile.Construction.Family.Inventory.mem_stock.mpr ⟨f, h⟩
 
-theorem faces_mem (r : Role) : Tile.Construction.Prefix.Stitch.faces r ∈ Tile.Construction.Prefix.Stitch.family.stock := by
+theorem faces_mem (r : Role) : Tile.Construction.Prefix.Stitch.faces r ∈
+    Tile.Construction.Prefix.Stitch.family.stock := by
   change _ ∈ Tile.Construction.Prefix.Stitch.recipe.family.stock
-  rw [Tile.Construction.Prefix.Index.Recipe.family_stock, Tile.Construction.Prefix.Index.Recipe.mem_stock_iff]
+  rw [Tile.Construction.Prefix.Index.Recipe.family_stock,
+      Tile.Construction.Prefix.Index.Recipe.mem_stock_iff]
   exact ⟨r, rfl⟩
 
 /-- **Every framed stitch role is an installed U5 tile.** -/
 theorem frame_mem_U5 (turn : Fin 4) (r : Role) :
     frameRole turn r ∈ Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock := by
-  have h : frameRole turn r ∈ ((Tile.Construction.Labels.Inventory.r5Inventory.family (.q6eStitch turn)).map
+  have h : frameRole turn r ∈ ((Tile.Construction.Labels.Inventory.r5Inventory.family
+      (.q6eStitch turn)).map
       Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll).stock := by
     rw [Tile.Construction.Family.Family.stock_map]
     refine Finset.mem_image.mpr ⟨frameRole turn r, ?_, frame_fixed turn r⟩
     rw [Tile.Construction.Prefix.EvenPlatform.q6eStitch_stock]
     exact Finset.mem_image_of_mem _ (faces_mem r)
   unfold Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
-  exact mem_of_family (Tile.Construction.FrameZero.ApexSeamRepair.mapInventory Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll
-    Tile.Construction.Labels.Inventory.r5Inventory) (Tile.Construction.Labels.Inventory.Fam.q6eStitch turn) _ h
+  exact mem_of_family (Tile.Construction.FrameZero.ApexSeamRepair.mapInventory
+      Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll
+    Tile.Construction.Labels.Inventory.r5Inventory)
+        (Tile.Construction.Labels.Inventory.Fam.q6eStitch turn) _ h
 
 /-- **Every framed stitch role is a U* tile.** -/
 theorem frame_mem_star (turn : Fin 4) (r : Role) :
     frameRole turn r ∈ starInventory.stock :=
   old_mem_star _ (frame_mem_U5 turn r) (Tile.Construction.Prefix.WorkingResetContact.frozen_not_E _
-    (fun d l h => Tile.Construction.Passes.Delay.DepositCatalogSources.stitch_role_head r d l h) turn)
+    (fun d l h => Tile.Construction.Passes.Delay.DepositCatalogSources.stitch_role_head r d l h)
+        turn)
 
 /-! ## 3. The retained even seal -/
 
@@ -227,7 +248,8 @@ theorem seal_no_direct (r : Tile.Construction.Prefix.Lo3PrefixEven.SealRole) (d 
     split_ifs at h <;> cases h
 
 /-- A serial seal tile carries an edge port only of its own phase, as output or input. -/
-theorem serial_edge {p : Phase} {k : Fin (Tile.Construction.Prefix.SealLN.points p).length} {d : Direction 3}
+theorem serial_edge {p : Phase} {k : Fin (Tile.Construction.Prefix.SealLN.points p).length}
+    {d : Direction 3}
     {p' : Phase} {n : Nat} (h : serialTile p k d = some (.edge p' n)) :
     p' = p ∧ (n = k.val ∨ n + 1 = k.val) := by
   unfold serialTile at h
@@ -246,10 +268,12 @@ def capRetained15 : Bool := decide (0 < (Tile.Construction.Prefix.SealLN.points 
 theorem capRetained15_true : capRetained15 = true := by decide
 
 /-- The first retained cap role of the even seal (source cap cell 15). -/
-def evenCap0 : Tile.Construction.Prefix.Lo3PrefixEven.SealRole := .cap ⟨0, of_decide_eq_true capRetained15_true⟩
+def evenCap0 : Tile.Construction.Prefix.Lo3PrefixEven.SealRole := .cap
+    ⟨0, of_decide_eq_true capRetained15_true⟩
 
 /-- Its physical tile. -/
-abbrev evenCapTile : PhysicalTile 3 String := Tile.Construction.Prefix.Lo3PrefixEven.sealFamily.gen evenCap0
+abbrev evenCapTile : PhysicalTile 3 String := Tile.Construction.Prefix.Lo3PrefixEven.sealFamily.gen
+    evenCap0
 
 theorem sealSpell_cap14 (p : Tile.Construction.Prefix.SealLN.Port)
     (h : Tile.Construction.Prefix.Lo3PrefixEven.sealSpell p = cap14) : p = .edge .cap 14 := by
@@ -257,7 +281,8 @@ theorem sealSpell_cap14 (p : Tile.Construction.Prefix.SealLN.Port)
     := rfl
   cases p with
   | edge ph i =>
-    change "c43-r1-Q6SEAL-even[c43-r1-edge[Q6SEAL," ++ Tile.Construction.Prefix.SealLN.phaseName ph ++ "," ++
+    change "c43-r1-Q6SEAL-even[c43-r1-edge[Q6SEAL," ++
+        Tile.Construction.Prefix.SealLN.phaseName ph ++ "," ++
       toString i ++ "]]" = cap14 at h
     rw [hc] at h
     simp only [String.append_assoc, String.append_right_inj] at h
@@ -291,11 +316,13 @@ theorem sealSpell_cap14 (p : Tile.Construction.Prefix.SealLN.Port)
 
 /-- **The cap re-entry edge on `zp` is received only by the first retained cap role.** -/
 theorem cap14_recv (u : PhysicalTile 3 String)
-    (hu : u ∈ Tile.Construction.Prefix.Lo3PrefixEven.sealFamily.fibre Tile.Construction.Prefix.Return.zp (some cap14)) :
+    (hu : u ∈ Tile.Construction.Prefix.Lo3PrefixEven.sealFamily.fibre
+        Tile.Construction.Prefix.Return.zp (some cap14)) :
     u = evenCapTile := by
   obtain ⟨hs, hd⟩ := Tile.Construction.Family.Family.mem_fibre.mp hu
   obtain ⟨r, rfl⟩ := Tile.Construction.Family.Family.mem_stock.mp hs
-  change (Tile.Construction.Prefix.Lo3PrefixEven.sealTypedFaces r _).map Tile.Construction.Prefix.Lo3PrefixEven.sealSpell =
+  change (Tile.Construction.Prefix.Lo3PrefixEven.sealTypedFaces r _).map
+      Tile.Construction.Prefix.Lo3PrefixEven.sealSpell =
     some cap14 at hd
   obtain ⟨p, hp, hsp⟩ := Option.map_eq_some_iff.mp hd
   have := sealSpell_cap14 p hsp

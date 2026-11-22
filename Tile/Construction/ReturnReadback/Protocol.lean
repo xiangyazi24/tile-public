@@ -44,14 +44,16 @@ The repeated `returnHub` and `payloadHub` roles carry no position index.  Their
 unbounded repetition is atlas data, not physical tile data. -/
 inductive ForwardBond : Endpoint → Endpoint → Geometry.Direction 3 → Prop where
   | center_over (side : Tile.Construction.Orientation.Side4) :
-      ForwardBond (.centerClaim side) (.rr side .overLift) Tile.Construction.Orientation.Side4.layerUp
+      ForwardBond (.centerClaim side) (.rr side .overLift)
+          Tile.Construction.Orientation.Side4.layerUp
   | over_lift_cross (side : Tile.Construction.Orientation.Side4) :
       ForwardBond (.rr side .overLift) (.rr side .overCross) side.towardBase
   | over_cross_side (side : Tile.Construction.Orientation.Side4) :
       ForwardBond (.rr side .overCross) (.rr side .overSide)
         side.counterclockwise
   | over_side_land (side : Tile.Construction.Orientation.Side4) :
-      ForwardBond (.rr side .overSide) (.rr side .returnHead) Tile.Construction.Orientation.Side4.layerDown
+      ForwardBond (.rr side .overSide) (.rr side .returnHead)
+          Tile.Construction.Orientation.Side4.layerDown
   | return_head_straight (side : Tile.Construction.Orientation.Side4) :
       ForwardBond (.rr side .returnHead) (.rr side .returnHub) side.towardBase
   | return_hub_straight (side : Tile.Construction.Orientation.Side4) :
@@ -113,7 +115,8 @@ private theorem clockwise_ne_towardCenter_opposite (side : Tile.Construction.Ori
     side.clockwise ≠ side.towardCenter.opposite := by
   cases side <;> decide
 
-private theorem layerDown_ne_layerUp : Tile.Construction.Orientation.Side4.layerDown ≠ Tile.Construction.Orientation.Side4.layerUp := by
+private theorem layerDown_ne_layerUp : Tile.Construction.Orientation.Side4.layerDown ≠
+    Tile.Construction.Orientation.Side4.layerUp := by
   decide
 
 private theorem towardCenterOpposite_ne_readFalse (side : Tile.Construction.Orientation.Side4) :
@@ -132,7 +135,8 @@ def receiverAt (source : Endpoint) (direction : Geometry.Direction 3) :
     Option Endpoint :=
   match source with
   | .centerClaim side =>
-      if direction = Tile.Construction.Orientation.Side4.layerUp then some (.rr side .overLift) else none
+      if direction = Tile.Construction.Orientation.Side4.layerUp then
+          some (.rr side .overLift) else none
   | .selectorEntrance _ => none
   | .rr side role =>
       match role with
@@ -141,7 +145,8 @@ def receiverAt (source : Endpoint) (direction : Geometry.Direction 3) :
       | .overCross =>
           if direction = side.counterclockwise then some (.rr side .overSide) else none
       | .overSide =>
-          if direction = Tile.Construction.Orientation.Side4.layerDown then some (.rr side .returnHead) else none
+          if direction = Tile.Construction.Orientation.Side4.layerDown then
+              some (.rr side .returnHead) else none
       | .returnHead =>
           if direction = side.towardBase then some (.rr side .returnHub)
           else if direction = side.clockwise then some (.rr side .payloadHub)

@@ -146,14 +146,16 @@ theorem offset_cutOccupied_subset (D : Driver 3 Label) (v : Position 3)
   · obtain ⟨t, ht, hq⟩ := mem_listUnion.mp hq
     obtain ⟨q0, hq0, rfl⟩ := Finset.mem_image.mp hq
     obtain ⟨q1, hq1, rfl⟩ := Finset.mem_image.mp hq0
-    rw [Tile.Construction.Passes.Driver.Driver.offset_origin, Tile.Construction.Passes.Driver.translate_comm]
+    rw [Tile.Construction.Passes.Driver.Driver.offset_origin,
+        Tile.Construction.Passes.Driver.translate_comm]
     apply Finset.mem_image_of_mem
     apply Finset.mem_union_left
     exact mem_listUnion.mpr ⟨t, (mem_offset_stations_iff D v s (b :: w) t).mp ht,
       Finset.mem_image_of_mem _ hq1⟩
   · obtain ⟨q0, hq0, rfl⟩ := Finset.mem_image.mp hq
     obtain ⟨q1, hq1, rfl⟩ := Finset.mem_image.mp hq0
-    rw [Tile.Construction.Passes.Driver.Driver.offset_origin, Tile.Construction.Passes.Driver.translate_comm]
+    rw [Tile.Construction.Passes.Driver.Driver.offset_origin,
+        Tile.Construction.Passes.Driver.translate_comm]
     exact Finset.mem_image_of_mem _ (Finset.mem_union_right _ (Finset.mem_image_of_mem _ hq1))
 
 /-- Occupied-cell data compose under two offsets without rewriting the
@@ -170,7 +172,8 @@ theorem offset_offset_cutOccupied (D : Driver 3 Label) (u v : Position 3)
   rw [offset_stations D u s (b :: w)]
   rw [offset_stations D (Position.translate v u) s (b :: w)]
   simp only [Tile.Construction.Passes.Driver.Driver.offset_origin]
-  simp only [Tile.Construction.Passes.Driver.Driver.offset, Finset.image_image, Function.comp_def, hp]
+  simp only [Tile.Construction.Passes.Driver.Driver.offset, Finset.image_image, Function.comp_def,
+      hp]
 
 /-- The successor-frame identity specialized to occupied cells over `PState`.
 The only final equality transported is equality of offset vectors. -/
@@ -269,7 +272,8 @@ theorem next_reset_headGuard_eq_mark (n m : ℕ) (ds : List Bool) (k : ℕ) :
   rw [rowOffset_succ, probeTail_length_succ]
   funext i
   fin_cases i <;>
-    simp [Position.translate_apply, Tile.Construction.Passes.Driver.Driver.origin_apply, probeDriver, pos] <;> ring
+    simp [Position.translate_apply, Tile.Construction.Passes.Driver.Driver.origin_apply,
+        probeDriver, pos] <;> ring
 
 /-- The next reset head guard belongs to the preceding reset's exact
 must-write set, independently of any initial assembly or cut assumption. -/

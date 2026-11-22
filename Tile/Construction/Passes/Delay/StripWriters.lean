@@ -28,10 +28,14 @@ namespace Tile.Construction.Passes.Delay.StripWriters
 
 open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
 open Tile.Checker.TreeStock (pos)
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
 open Tile.Construction.Passes.Out.OutgoingSource
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
-open Tile.Construction.Passes.Out.OutgoingPassWriters Tile.Construction.Passes.Out.OutgoingStationChain Tile.Construction.Passes.Out.OutgoingStripCover
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Passes.Out.OutgoingPassWriters
+open Tile.Construction.Passes.Out.OutgoingStationChain
+open Tile.Construction.Passes.Out.OutgoingStripCover
 open Tile.Construction.Passes.Tdn.StripWriters Tile.Construction.Travel.StripWriters
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
@@ -40,17 +44,22 @@ variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
   {history : SourceHistory code hcode hseed finish}
 
 /-- Every DELAY station places its north-shifted store cell. -/
-theorem store_cell_mem (μ : Tile.Construction.Passes.Delay.Control.Mode) (p : Tile.Construction.Passes.Delay.Control.Parity)
+theorem store_cell_mem (μ : Tile.Construction.Passes.Delay.Control.Mode)
+    (p : Tile.Construction.Passes.Delay.Control.Parity)
     (s : Tile.Construction.Passes.Delay.Control.DState) (b : Bool) :
-    pos 2 (Tile.Construction.Passes.Delay.Store.sourceStoreY (Tile.Construction.Passes.Delay.Control.delta s b).1 + 1) 0 ∈
+    pos 2 (Tile.Construction.Passes.Delay.Store.sourceStoreY
+        (Tile.Construction.Passes.Delay.Control.delta s b).1 + 1) 0 ∈
       (Tile.Construction.Passes.Delay.Station.stationPiece μ p s b).map Prod.fst := by
-  have raw : pos 2 (Tile.Construction.Passes.Delay.Store.sourceStoreY (Tile.Construction.Passes.Delay.Control.delta s b).1) 0 ∈
+  have raw : pos 2 (Tile.Construction.Passes.Delay.Store.sourceStoreY
+      (Tile.Construction.Passes.Delay.Control.delta s b).1) 0 ∈
       (Tile.Construction.Passes.Delay.Store.rawStorePiece μ p s b).map Prod.fst := by
-    cases p <;> simp [Tile.Construction.Passes.Delay.Store.rawStorePiece, Tile.Construction.Passes.Delay.Store.evenTerminal,
+    cases p <;> simp [Tile.Construction.Passes.Delay.Store.rawStorePiece,
+        Tile.Construction.Passes.Delay.Store.evenTerminal,
       Tile.Construction.Passes.Delay.Store.oddTerminal]
   obtain ⟨⟨q, t⟩, hm, hq⟩ := List.mem_map.mp raw
   have native : Tile.Construction.Passes.Delay.Station.northShift
-      (Tile.Construction.Passes.Delay.Store.sourceStoreY (Tile.Construction.Passes.Delay.Control.delta s b).1) q ∈
+      (Tile.Construction.Passes.Delay.Store.sourceStoreY
+          (Tile.Construction.Passes.Delay.Control.delta s b).1) q ∈
       (Tile.Construction.Passes.Delay.Station.nativeStorePiece μ p s b).map Prod.fst := by
     unfold Tile.Construction.Passes.Delay.Station.nativeStorePiece
     rw [List.map_flatMap]
@@ -58,21 +67,25 @@ theorem store_cell_mem (μ : Tile.Construction.Passes.Delay.Control.Mode) (p : T
     dsimp only
     split_ifs <;> simp
   have e : Tile.Construction.Passes.Delay.Station.northShift
-      (Tile.Construction.Passes.Delay.Store.sourceStoreY (Tile.Construction.Passes.Delay.Control.delta s b).1) q =
-      pos 2 (Tile.Construction.Passes.Delay.Store.sourceStoreY (Tile.Construction.Passes.Delay.Control.delta s b).1 + 1) 0 := by
+      (Tile.Construction.Passes.Delay.Store.sourceStoreY
+          (Tile.Construction.Passes.Delay.Control.delta s b).1) q =
+      pos 2 (Tile.Construction.Passes.Delay.Store.sourceStoreY
+          (Tile.Construction.Passes.Delay.Control.delta s b).1 + 1) 0 := by
     dsimp only at hq
     subst hq
     funext d
     fin_cases d <;> simp [Tile.Construction.Passes.Delay.Station.northShift, pos]
   rw [e] at native
-  unfold Tile.Construction.Passes.Delay.Station.stationPiece Tile.Construction.Passes.Delay.Station.nativeStationPiece
+  unfold Tile.Construction.Passes.Delay.Station.stationPiece
+      Tile.Construction.Passes.Delay.Station.nativeStationPiece
   simp only [List.map_append, List.mem_append]
   left; left; left; right
   exact native
 
 /-- A point of an indexed polyline piece is a cell of that piece. -/
 theorem indexed_mem {L : Type} (pts : List Tile.Construction.Passes.Fan.StructuralGuide.Pt)
-    (tile : Fin pts.length → PhysicalTile 3 L) (q : Tile.Construction.Passes.Fan.StructuralGuide.Pt) (hq : q ∈ pts) :
+    (tile : Fin pts.length → PhysicalTile 3 L) (q : Tile.Construction.Passes.Fan.StructuralGuide.Pt)
+        (hq : q ∈ pts) :
     pos q.1 q.2.1 q.2.2 ∈ ((List.finRange pts.length).map fun i =>
       let r := Tile.Construction.Passes.Delay.StructuralRoutePrefix.point pts i
       (pos r.1 r.2.1 r.2.2, tile i)).map Prod.fst := by
@@ -81,10 +94,13 @@ theorem indexed_mem {L : Type} (pts : List Tile.Construction.Passes.Fan.Structur
   exact List.mem_map.mpr ⟨i, List.mem_finRange i, rfl⟩
 
 /-- The continuation after its prefix carries every segment marker and the head stop. -/
-theorem continuation_cells (μ : Tile.Construction.Passes.Delay.Control.Mode) (p : Tile.Construction.Passes.Delay.Control.Parity)
+theorem continuation_cells (μ : Tile.Construction.Passes.Delay.Control.Mode)
+    (p : Tile.Construction.Passes.Delay.Control.Parity)
     (k : Tile.Construction.Passes.Delay.Control.DKey) (n : Nat) :
-    let xs := (Tile.Construction.Passes.Delay.StructuralRouteContinuation.continuingPiece μ p k 0 0 n).drop
-      (Tile.Construction.Passes.Delay.StructuralRouteGeometry.prefixPoints (32 * (n : Int) - 1) 0 k).length
+    let xs := (Tile.Construction.Passes.Delay.StructuralRouteContinuation.continuingPiece μ p k 0 0
+        n).drop
+      (Tile.Construction.Passes.Delay.StructuralRouteGeometry.prefixPoints (32 * (n : Int) - 1) 0
+          k).length
     (∀ c, c < n →
       pos (32 * (c : Int) + 31) (if decide (c + 1 = n) then 18 else 19)
         (if decide (c + 1 = n) then 1 else 0) ∈ xs.map Prod.fst) ∧
@@ -94,11 +110,14 @@ theorem continuation_cells (μ : Tile.Construction.Passes.Delay.Control.Mode) (p
   have hxs : xs = [(pos (32 * (n : Int) - 1) (0 + 8) 5,
         Tile.Construction.Passes.Delay.StructuralRouteContinuation.tailForkTile μ p k)] ++
       ((List.range n).reverse.flatMap fun i =>
-        Tile.Construction.Passes.Delay.StructuralRouteContinuation.segmentPiece μ p k (decide (i + 1 = n))
+        Tile.Construction.Passes.Delay.StructuralRouteContinuation.segmentPiece μ p k
+            (decide (i + 1 = n))
           (0 - 1 + 32 * ((i + 1 : Nat) : Int)) 0) ++
       Tile.Construction.Passes.Delay.StructuralRouteContinuation.headPiece μ p k
-        (Tile.Construction.Passes.Delay.StructuralRouteContinuation.nextLaunch μ p k) (0 - 1) 0 := by
-    simp only [xs, Tile.Construction.Passes.Delay.StructuralRouteContinuation.continuingPiece, hx, List.append_assoc]
+        (Tile.Construction.Passes.Delay.StructuralRouteContinuation.nextLaunch μ p k) (0 - 1)
+            0 := by
+    simp only [xs, Tile.Construction.Passes.Delay.StructuralRouteContinuation.continuingPiece, hx,
+        List.append_assoc]
     rw [List.drop_left']
     simp [Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixPiece]
   rw [hxs]
@@ -108,10 +127,12 @@ theorem continuation_cells (μ : Tile.Construction.Passes.Delay.Control.Mode) (p
     left; right
     rw [List.map_flatMap]
     refine List.mem_flatMap.mpr ⟨c, by simpa using hc, ?_⟩
-    unfold Tile.Construction.Passes.Delay.StructuralRouteContinuation.segmentPiece Tile.Construction.Passes.Delay.StructuralRouteContinuation.lowerPiece
+    unfold Tile.Construction.Passes.Delay.StructuralRouteContinuation.segmentPiece
+        Tile.Construction.Passes.Delay.StructuralRouteContinuation.lowerPiece
     simp only [List.map_append, List.mem_append]
     left; left
-    have h := Tile.Construction.Passes.Lift.PassCells.lower_marker_mem (0 - 1 + 32 * ((c + 1 : Nat) : Int)) 0
+    have h := Tile.Construction.Passes.Lift.PassCells.lower_marker_mem
+        (0 - 1 + 32 * ((c + 1 : Nat) : Int)) 0
       (decide (c + 1 = n))
     have e : pos (32 * (c : Int) + 31) (if decide (c + 1 = n) then 18 else 19)
         (if decide (c + 1 = n) then 1 else 0) =
@@ -138,14 +159,18 @@ theorem next_bits (run : DelayRun) :
   rw [Tile.Construction.Passes.Delay.Generation.bitRun_delay_eq]
   rfl
 
-theorem delay_output_get (init : Tile.Construction.Passes.Delay.Control.DState) (w : List Bool) (c : Nat)
+theorem delay_output_get (init : Tile.Construction.Passes.Delay.Control.DState) (w : List Bool)
+    (c : Nat)
     (hc : c < w.length) :
-    (Engine.output (.delay init) w)[c]'(by rw [Tile.Construction.Passes.Delay.Generation.output_length]; exact hc) =
+    (Engine.output (.delay init) w)[c]'(by
+        rw [Tile.Construction.Passes.Delay.Generation.output_length]; exact hc) =
       (Tile.Construction.Passes.Delay.Control.delta (Engine.stateAt (.delay init) w c) w[c]).1 := by
-  have h := Tile.Construction.Travel.AdjacentConsistent.bitRun_output_get? (Engine.delta (.delay init)) w
+  have h := Tile.Construction.Travel.AdjacentConsistent.bitRun_output_get?
+      (Engine.delta (.delay init)) w
     (Engine.initial (.delay init)) c
   change (Engine.output (.delay init) w)[c]? =
-    w[c]?.map (fun b => (Tile.Construction.Passes.Delay.Control.delta (Engine.stateAt (.delay init) w c) b).1) at h
+    w[c]?.map (fun b => (Tile.Construction.Passes.Delay.Control.delta
+                            (Engine.stateAt (.delay init) w c) b).1) at h
   have ho : c < (Engine.output (.delay init) w).length := by
     rw [Tile.Construction.Passes.Delay.Generation.output_length]
     exact hc
@@ -235,7 +260,8 @@ theorem generation_strip_writers {raw : RawSkeleton history} {N : Nat} (T : Towe
         rw [rframe]; exact index
       obtain ⟨a, ha, w, hw, ws, wf, wi⟩ :=
         route_station_writer T (delayFamily (code := code) (hcode := hcode) (hseed := hseed) run)
-          a0 (lt_of_le_of_lt ha0 hp) r hr rnot rentry rjoin c ⟨index.val, by rw [rframe]; exact index.isLt⟩
+          a0 (lt_of_le_of_lt ha0 hp) r hr rnot rentry rjoin c
+              ⟨index.val, by rw [rframe]; exact index.isLt⟩
       refine ⟨a, le_trans (le_of_lt ha) ha0, w, hw, ?_, wf.trans rframe, ?_⟩
       · rw [ws, hctx]; rfl
       · rw [writer_position w _ gate.frame index ws (wf.trans rframe) wi]
@@ -320,9 +346,11 @@ theorem idle_strip_writers {raw : RawSkeleton history} {N : Nat} (T : Tower raw 
       cases h with
       | delayIdle _ c column _ _ => exact ⟨c, column, rfl⟩) rfl ?_
   obtain ⟨hm, hs⟩ := continuation_cells run.mode run.parity (.idle phase) run.word.bits.length
-  have sub : ∀ q, q ∈ ((Tile.Construction.Passes.Delay.StructuralRouteContinuation.continuingPiece run.mode run.parity
+  have sub : ∀ q, q ∈ ((Tile.Construction.Passes.Delay.StructuralRouteContinuation.continuingPiece
+      run.mode run.parity
       (.idle phase) 0 0 run.word.bits.length).drop
-        (Tile.Construction.Passes.Delay.StructuralRouteGeometry.prefixPoints (32 * (run.word.bits.length : Int) - 1) 0
+        (Tile.Construction.Passes.Delay.StructuralRouteGeometry.prefixPoints
+            (32 * (run.word.bits.length : Int) - 1) 0
           (.idle phase)).length).map Prod.fst →
       q ∈ (gate.source.moves gate.frame.turn).map Prod.fst := by
     intro q hq
@@ -372,9 +400,11 @@ theorem tail_strip_writers {raw : RawSkeleton history} {N : Nat} (T : Tower raw 
       | delayNew _ c column _ => exact ⟨c, column, rfl⟩)
     (by rw [hbs, hctx]; rfl) ?_
   obtain ⟨hm, hs⟩ := continuation_cells run.mode run.parity run.key run.word.bits.length
-  have sub : ∀ q, q ∈ ((Tile.Construction.Passes.Delay.StructuralRouteContinuation.continuingPiece run.mode run.parity
+  have sub : ∀ q, q ∈ ((Tile.Construction.Passes.Delay.StructuralRouteContinuation.continuingPiece
+      run.mode run.parity
       run.key 0 0 run.word.bits.length).drop
-        (Tile.Construction.Passes.Delay.StructuralRouteGeometry.prefixPoints (32 * (run.word.bits.length : Int) - 1) 0
+        (Tile.Construction.Passes.Delay.StructuralRouteGeometry.prefixPoints
+            (32 * (run.word.bits.length : Int) - 1) 0
           run.key).length).map Prod.fst →
       q ∈ (gate.source.moves gate.frame.turn).map Prod.fst := by
     intro q hq

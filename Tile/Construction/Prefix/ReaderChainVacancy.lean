@@ -20,8 +20,9 @@ schedule in the chain frame writes none of these cells.
 Method.  Constant-size kernel certificates (`sepX`) compare each of the seven
 Q6SER geometries with each CHAIN template, each even-parity PROBE geometry,
 the probe handoff and each reset class, and list the only column offsets at
-which a contact exists.  The station classification of `Tile.Construction.Prefix.ReaderChainMaterial`
-then puts every admitted contact outside the actual column ranges:
+which a contact exists.  The station classification of
+`Tile.Construction.Prefix.ReaderChainMaterial` then puts every admitted contact outside the actual
+column ranges:
 
 * CHAIN: `P` and `HE` only at offsets 0 and 2, excluded by the station
   columns `0 … C+1`; the trigger meets `TC`, `W`, `HS` only at offsets
@@ -159,7 +160,8 @@ theorem delivered_misses_initialVacNeed (hfs : fs.length = 14)
     (hlen : (probeWord (rowWord ds 0)).length = M + 2) :
     Disjoint (qCells S C (deliveredWord d0 d1 mark c fs body ds))
       (initialVacNeed S C M ds) := by
-  have hts : (triggerSuffix ds).length + 2 = M := Tile.Construction.Prefix.ReaderRetFrame.triggerSuffix_length_add_two M ds hlen
+  have hts : (triggerSuffix ds).length + 2 = M :=
+      Tile.Construction.Prefix.ReaderRetFrame.triggerSuffix_length_add_two M ds hlen
   have hts15 : (triggerSuffix ds).length = 15 + 6 * ds.length := triggerSuffix_length ds
   have hr0 : (Tile.Construction.Probe.RowFrame.probeTail ds 0).length = M + 1 :=
     tail_length_of_coupling M ds hlen 0
@@ -206,7 +208,8 @@ theorem delivered_misses_initialVacNeed (hfs : fs.length = 14)
         · -- row zero: bit-correlated certificate
           have ht0 : t' ∈ (Tile.Construction.Probe.Probe.probeDriver .even).stations pInitial
               (true :: Tile.Construction.Probe.RowFrame.probeTail ds 0) :=
-            (mem_offset_stations_iff (Tile.Construction.Probe.Probe.probeDriver .even) (rowOffset C M ds 0)
+            (mem_offset_stations_iff (Tile.Construction.Probe.Probe.probeDriver .even)
+                (rowOffset C M ds 0)
               _ _ t').mp ht'
           obtain ⟨hpg4, hpgbit⟩ := pgeo_even t'.1 t'.2.1
           obtain ⟨hmax, hhead, hsep, htail⟩ := probe_station_bit M ds hlen t' ht0

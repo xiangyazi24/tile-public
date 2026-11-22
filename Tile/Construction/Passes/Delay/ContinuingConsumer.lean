@@ -22,13 +22,16 @@ set_option autoImplicit false
 namespace Tile.Construction.Passes.Delay.ContinuingConsumer
 open Tile.ATAM Tile.Geometry Tile.Checker.TreeStock Tile.Checker.FiniteSingletonTrace
 open Tile.Construction.Passes.Delay.Control Tile.Construction.Passes.Delay.Core
-open Tile.Construction.Passes.Delay.StructuralRouteGeometry Tile.Construction.Passes.Delay.StructuralRoutePrefix
-open Tile.Construction.Passes.Delay.StructuralRouteContinuation Tile.Construction.Passes.Delay.StageGeometry
+open Tile.Construction.Passes.Delay.StructuralRouteGeometry
+open Tile.Construction.Passes.Delay.StructuralRoutePrefix
+open Tile.Construction.Passes.Delay.StructuralRouteContinuation
+open Tile.Construction.Passes.Delay.StageGeometry
 open Tile.Construction.Passes.Delay.PrefixIndexed (count)
 open Tile.Construction.Passes.Delay.PrefixReceivers Tile.Construction.Passes.Delay.ContinuingIndexed
 open Tile.Construction.Passes.Delay.Inventory Tile.Construction.Passes.Delay.IndexedRoute
 
-private theorem live (s : DState) (hs : Tile.Construction.Passes.Delay.West.continuing (keyOf s) = true) :
+private theorem live (s : DState) (hs : Tile.Construction.Passes.Delay.West.continuing (keyOf s) =
+    true) :
     (keyOf s).live = true := by
   cases hk : keyOf s <;> simp_all [Tile.Construction.Passes.Delay.West.continuing,DKey.live]
 
@@ -44,7 +47,8 @@ private theorem final_port (μ : Mode) (p : Parity) (s : DState)
 /-- All prefix edges retain their source receiver after adding the cap blocker. -/
 theorem prefix_step (S : System 3 Label)
     (hstock : S.tileSet = delayFamily.stock) (hpositive : ∀ g, 0 < S.glue.strength g)
-    (μ : Mode) (p : Parity) (s : DState) (hs : Tile.Construction.Passes.Delay.West.continuing (keyOf s) = true)
+    (μ : Mode) (p : Parity) (s : DState) (hs : Tile.Construction.Passes.Delay.West.continuing
+        (keyOf s) = true)
     (i : Fin (count s)) :
     ∃ out, LocalStepOK S (canonicalIndex S.tileSet) (occupied μ p s i.val)
       ⟨sourceMove μ p s i.val,out,sourceMove μ p s (i.val+1)⟩ := by
@@ -52,12 +56,15 @@ theorem prefix_step (S : System 3 Label)
   by_cases hi : i.val+1 < count s
   · refine ⟨prefixOutgoing (keyOf s) i,?_,future_vacant μ p s hs _ _ (by omega) (by omega),?_,?_⟩
     · rw [source_prefix μ p s i.val i.isLt,source_prefix μ p s (i.val+1) hi]
-      exact (Tile.Construction.Passes.Delay.PrefixConsumer.prefix_localStep S hstock hpositive μ p s (live s hs) i hi).1
+      exact (Tile.Construction.Passes.Delay.PrefixConsumer.prefix_localStep S hstock hpositive μ p s
+          (live s hs) i hi).1
     · rw [source_prefix μ p s i.val i.isLt,source_prefix μ p s (i.val+1) hi]
-      exact (Tile.Construction.Passes.Delay.PrefixConsumer.prefix_localStep S hstock hpositive μ p s (live s hs) i hi).2.2.1
+      exact (Tile.Construction.Passes.Delay.PrefixConsumer.prefix_localStep S hstock hpositive μ p s
+          (live s hs) i hi).2.2.1
     · intro d hd
       rw [source_prefix μ p s i.val i.isLt]
-      rcases (Tile.Construction.Passes.Delay.PrefixConsumer.prefix_localStep S hstock hpositive μ p s (live s hs) i hi).2.2.2 d hd with hb | he
+      rcases (Tile.Construction.Passes.Delay.PrefixConsumer.prefix_localStep S hstock hpositive μ p
+          s (live s hs) i hi).2.2.2 d hd with hb | he
       · exact Or.inl (hsub hb)
       · exact Or.inr he
   · have he : i.val+1 = count s := by omega
@@ -65,19 +72,25 @@ theorem prefix_step (S : System 3 Label)
       rw [last_position μ p s hs i he,he,source_fork]
       change nbr (pos 32 8 5) xm = pos 31 8 5
       decide
-    have hocc : nbr (sourceMove μ p s i.val).1 (prefixIncoming (keyOf s) i) ∈ occupied μ p s i.val := by
-      rw [source_prefix μ p s i.val i.isLt,Tile.Construction.Passes.Delay.PrefixIndexed.sourceMove_at μ p s i]
-      exact hsub (Tile.Construction.Passes.Delay.PrefixIndexed.predecessor_occupied μ p s (live s hs) i)
+    have hocc : nbr (sourceMove μ p s i.val).1 (prefixIncoming (keyOf s) i) ∈
+        occupied μ p s i.val := by
+      rw [source_prefix μ p s i.val i.isLt,
+          Tile.Construction.Passes.Delay.PrefixIndexed.sourceMove_at μ p s i]
+      exact hsub (Tile.Construction.Passes.Delay.PrefixIndexed.predecessor_occupied μ p s
+          (live s hs) i)
     have hneq : xm ≠ prefixIncoming (keyOf s) i := by
       intro hh
       rw [←hh,hgeo] at hocc
       exact future_vacant μ p s hs _ _ (by omega) (by omega) hocc
     have hface : prefixTile μ p (keyOf s) 31 0 i xm = some (.route μ p (keyOf s) .tailFork) := by
       simp [prefixTile,serialTile,hi,final_port μ p s hs,
-        show xm ≠ Tile.Construction.Passes.Fan.StructuralGuide.toward (point (prefixPoints 31 0 (keyOf s)) i)
+        show xm ≠ Tile.Construction.Passes.Fan.StructuralGuide.toward
+            (point (prefixPoints 31 0 (keyOf s)) i)
           (prior (prefixPoints 31 0 (keyOf s)) (31,1,0) i) from hneq]
     refine ⟨xm,hgeo,future_vacant μ p s hs _ _ (by omega) (by omega),?_,?_⟩
-    · rw [source_prefix μ p s i.val i.isLt,Tile.Construction.Passes.Delay.PrefixIndexed.sourceMove_at μ p s i,he,source_fork]
+    · rw
+        [source_prefix μ p s i.val i.isLt,Tile.Construction.Passes.Delay.PrefixIndexed.sourceMove_at
+        μ p s i,he,source_fork]
       simp only [forkMove,indexedIncoming,hface,hpositive,↓reduceIte]
       ext t
       rw [PortIndex.mem_lookup_iff (canonicalIndex S.tileSet) S.tileSet
@@ -89,17 +102,20 @@ theorem prefix_step (S : System 3 Label)
       by_cases hin : d = prefixIncoming (keyOf s) i
       · left; rw [hin]; exact hocc
       · right
-        rw [source_prefix μ p s i.val i.isLt,Tile.Construction.Passes.Delay.PrefixIndexed.sourceMove_at μ p s i]
+        rw [source_prefix μ p s i.val i.isLt,
+            Tile.Construction.Passes.Delay.PrefixIndexed.sourceMove_at μ p s i]
         have hface : prefixTile μ p (keyOf s) 31 0 i d = none := by
           simp [prefixTile,serialTile,hi,final_port μ p s hs,hd,
-            show d ≠ Tile.Construction.Passes.Fan.StructuralGuide.toward (point (prefixPoints 31 0 (keyOf s)) i)
+            show d ≠ Tile.Construction.Passes.Fan.StructuralGuide.toward
+                (point (prefixPoints 31 0 (keyOf s)) i)
               (prior (prefixPoints 31 0 (keyOf s)) (31,1,0) i) from hin]
         simp [indexedIncoming,hface]
 
 /-- The fork's incoming neighbor and upper cap block its two other live faces. -/
 theorem fork_step (S : System 3 Label)
     (hstock : S.tileSet = delayFamily.stock) (hpositive : ∀ g, 0 < S.glue.strength g)
-    (μ : Mode) (p : Parity) (s : DState) (hs : Tile.Construction.Passes.Delay.West.continuing (keyOf s) = true) :
+    (μ : Mode) (p : Parity) (s : DState) (hs : Tile.Construction.Passes.Delay.West.continuing
+        (keyOf s) = true) :
     LocalStepOK S (canonicalIndex S.tileSet) (occupied μ p s (count s))
       ⟨sourceMove μ p s (count s),zm,sourceMove μ p s (count s+1)⟩ := by
   refine ⟨?_,future_vacant μ p s hs _ _ (by omega) (by omega),?_,?_⟩
@@ -121,7 +137,8 @@ theorem fork_step (S : System 3 Label)
     rw [source_fork]
     by_cases hx : d = xp
     · left; subst d
-      have hn : 0 < count s := Tile.Construction.Passes.Delay.StructuralRouteEntry.prefixPoints_pos 31 0 (keyOf s) (live s hs)
+      have hn : 0 < count s := Tile.Construction.Passes.Delay.StructuralRouteEntry.prefixPoints_pos
+          31 0 (keyOf s) (live s hs)
       apply Finset.mem_union_right
       apply Finset.mem_image.mpr
       refine ⟨count s-1,Finset.mem_range.mpr (by omega),?_⟩
@@ -141,7 +158,8 @@ theorem fork_step (S : System 3 Label)
 /-- The whole continuing source route is checked with exactly the producer and cap blockers. -/
 theorem continuing_route_ok (S : System 3 Label)
     (hstock : S.tileSet = delayFamily.stock) (hpositive : ∀ g, 0 < S.glue.strength g)
-    (μ : Mode) (p : Parity) (s : DState) (hs : Tile.Construction.Passes.Delay.West.continuing (keyOf s) = true) :
+    (μ : Mode) (p : Parity) (s : DState) (hs : Tile.Construction.Passes.Delay.West.continuing
+        (keyOf s) = true) :
     RouteOK S (canonicalIndex S.tileSet) {pos 31 1 0,pos 31 8 6} (sourceMoves μ p s) := by
   rw [source_eq_range]
   have h := indexed_range_route S (canonicalIndex S.tileSet)

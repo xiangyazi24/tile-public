@@ -48,7 +48,8 @@ theorem head_slot (side : Fin 4) (b bp : Bool) :
       some ((pos (-1) 1 1, (Tile.Construction.Family.Select.oddData side).luKind,
         Mode.plain) : Slot) := by
   change
-    (Tile.Construction.Passes.Cbp.Elbow.elbowSlots ((Tile.Construction.Family.Select.oddData side).slots b bp))[0]? = _
+    (Tile.Construction.Passes.Cbp.Elbow.elbowSlots ((Tile.Construction.Family.Select.oddData
+        side).slots b bp))[0]? = _
   apply elbowSlots_head_slot
   · exact (Tile.Construction.Odd.AlignSourceInverse.odd_wf side).head b bp
   · change (Tile.Construction.Family.Select.oddData side).luKind.fxm = none

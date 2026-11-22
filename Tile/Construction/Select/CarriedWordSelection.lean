@@ -13,17 +13,18 @@ public import Tile.Construction.Encoding.TileSetEncoder
 /-!
 # The carried word's records are the Figure-13 listing; SELECT is the selection row
 
-`Tile.Construction.Passes.Out.CarriedWord` treats the flag lists of the carried word as arbitrary lists of
-Figure-13 marks.  This file instantiates them with the paper's encoding and
+`Tile.Construction.Passes.Out.CarriedWord` treats the flag lists of the carried word as arbitrary
+lists of Figure-13 marks.  This file instantiates them with the paper's encoding and
 connects the word-level passes to the existing paper-level semantics, instead
 of redefining it:
 
 * `codeTab` — record `r ≥ 1` of the carried word is tile `r - 1`, and its
-  segment `s` (N, E, S, W) lists the marks of `Tile.Construction.Encoding.TileSetEncoder.sideOf`, i.e.
-  `Tile.Construction.Encoding.SideEncoder.sideString` of that tile across `segDir s`;
+  segment `s` (N, E, S, W) lists the marks of `Tile.Construction.Encoding.TileSetEncoder.sideOf`,
+  i.e. `Tile.Construction.Encoding.SideEncoder.sideString` of that tile across `segDir s`;
 * `takeable_iff_mem_bindingSet` — a flag of a segment is takeable exactly when
-  its tile is in the `Tile.Construction.Encoding.SideEncoder` binding set of that side, so the takeable
-  flags of the LIVE segment are the candidate list `Tile.Construction.Encoding.SideEncoder.listOf`;
+  its tile is in the `Tile.Construction.Encoding.SideEncoder` binding set of that side, so the
+  takeable flags of the LIVE segment are the candidate list
+  `Tile.Construction.Encoding.SideEncoder.listOf`;
 * `selRun_eq_run` — the word-level selection run is
   `Tile.Construction.Encoding.SelectionAutomaton.run` (schedules indexed by ordinal vs. by
   `Fin |T|`), so `select_pass_code` reads: **SELECT on the carried word is the
@@ -36,11 +37,12 @@ of redefining it:
 
 **Orientation (resolved 2026-09-29).**  Segment `s` is `b2.py`'s `rho` side `s`: it
 lists the tiles placed one `s`-step from the record's tile, so its candidates bind to
-the record tile across `segDir s = (side4 (s + 2)).dir` (`Tile.Construction.Encoding.SideEncoder.Binds`: the placed
-tile's face against the anchor's opposite face).  With the installed OUT tables
-(`T.side = -w`, `design-round5/u4/global_frame_contract.py`) OUT writes `LIVE` on the
-exit side `ρ_d(k)` (ROUND3.md §2.1 and OUT_k), and the child, sitting on that side of
-its parent, reads it (`Tile.Construction.Model.WordCodec.outSide_neg_exit`).
+the record tile across `segDir s = (side4 (s + 2)).dir`
+(`Tile.Construction.Encoding.SideEncoder.Binds`: the placed tile's face against the anchor's
+opposite face).  With the installed OUT tables (`T.side = -w`,
+`design-round5/u4/global_frame_contract.py`) OUT writes `LIVE` on the exit side `ρ_d(k)` (ROUND3.md
+§2.1 and OUT_k), and the child, sitting on that side of its parent, reads it
+(`Tile.Construction.Model.WordCodec.outSide_neg_exit`).
 -/
 
 set_option autoImplicit false
@@ -80,11 +82,12 @@ variable (code : CanonicalTargetCode 2) (hcode : code.Valid)
 
 /-- The flag table of the carried word built from a target code: record `r`
 (`1 ≤ r ≤ |T|`) is tile `r - 1`; its segment `s` is the mark column of the
-Figure-13 side string `Tile.Construction.Encoding.TileSetEncoder.sideOf (r - 1) (side4 (s + 2))`, the tiles placed
-one `s`-step from tile `r - 1` (`segDir`). -/
+Figure-13 side string `Tile.Construction.Encoding.TileSetEncoder.sideOf (r - 1) (side4 (s + 2))`,
+the tiles placed one `s`-step from tile `r - 1` (`segDir`). -/
 def codeTab (r : ℕ) (s : Fin 4) : List Mark :=
   if h : 1 ≤ r ∧ r - 1 < code.tiles.length then
-    (Tile.Construction.Encoding.TileSetEncoder.sideOf code hcode ⟨r - 1, h.2⟩ (side4 (s + 2))).map Prod.fst
+    (Tile.Construction.Encoding.TileSetEncoder.sideOf code hcode ⟨r - 1, h.2⟩ (side4 (s + 2))).map
+        Prod.fst
   else []
 
 /-- The carried word's content for a target code (the counters, digits and
@@ -97,14 +100,15 @@ def codeContent (dig : Bool × Bool) (cb : List (List (Bool × Bool))) (probe : 
 def recTile (r : ℕ) (h : 1 ≤ r ∧ r ≤ code.tiles.length) : TargetTile code :=
   tileAt code ⟨r - 1, by omega⟩
 
-/-- A segment of a real record is the `Tile.Construction.Encoding.SideEncoder` mark column of that tile's
-side. -/
+/-- A segment of a real record is the `Tile.Construction.Encoding.SideEncoder` mark column of that
+tile's side. -/
 theorem codeTab_eq (r : ℕ) (h : 1 ≤ r ∧ r ≤ code.tiles.length) (s : Fin 4) :
     codeTab code hcode r s =
       List.ofFn (markAt code hcode (recTile code r h) (segDir s)) := by
   unfold codeTab
   rw [dif_pos ⟨h.1, by omega⟩, Tile.Construction.Encoding.TileSetEncoder.sideOf_eq_sideString]
-  simp [Tile.Construction.Encoding.SideEncoder.sideString, List.map_ofFn, Function.comp_def, recTile, segDir]
+  simp [Tile.Construction.Encoding.SideEncoder.sideString, List.map_ofFn, Function.comp_def,
+      recTile, segDir]
 
 /-- The code's carried word is well formed: every segment lists all `|T|`
 tiles. -/
@@ -114,8 +118,8 @@ theorem codeContent_wf (dig : Bool × Bool) (cb : List (List (Bool × Bool))) (p
   simp only [codeContent] at h2 ⊢
   rw [codeTab_eq code hcode r ⟨h1, h2⟩ s, List.length_ofFn]
 
-/-- **The takeable flags are the Tile.Construction.Encoding.SideEncoder candidates.**  In segment `s` of
-record `r`, the flag at ordinal `j` is takeable (`≠ n`) exactly when tile `j`
+/-- **The takeable flags are the Tile.Construction.Encoding.SideEncoder candidates.**  In segment
+`s` of record `r`, the flag at ordinal `j` is takeable (`≠ n`) exactly when tile `j`
 is in the binding set of the record's tile across that side. -/
 theorem takeable_iff_mem_bindingSet (r : ℕ) (h : 1 ≤ r ∧ r ≤ code.tiles.length) (s : Fin 4)
     (j : Fin code.tiles.length) :
@@ -123,7 +127,8 @@ theorem takeable_iff_mem_bindingSet (r : ℕ) (h : 1 ≤ r ∧ r ≤ code.tiles.
         rw [codeTab_eq code hcode r h, List.length_ofFn]; exact j.isLt) ≠ Mark.n ↔
       tileAt code j ∈ bindingSet code hcode (recTile code r h) (segDir s) := by
   simp only [codeTab_eq code hcode r h, List.getElem_ofFn, ne_eq,
-    Tile.Construction.Encoding.SideEncoder.markAt_eq_n_iff, not_not, Tile.Construction.Encoding.SideEncoder.mem_bindingSet,
+    Tile.Construction.Encoding.SideEncoder.markAt_eq_n_iff, not_not,
+        Tile.Construction.Encoding.SideEncoder.mem_bindingSet,
     Tile.Construction.Encoding.SideEncoder.tileAt_mem_tileFinset, true_and]
 
 /-! ## SELECT is `Tile.Construction.Encoding.SelectionAutomaton.run` -/

@@ -52,7 +52,8 @@ private theorem storeWireLabel_false {l g : Tile.Construction.Passes.Delay.Core.
     (hg : isStoreWire g = true) : False :=
   storeWireLabel_ne l g hl hg (Option.some.inj he)
 
-private theorem noStoreWire_tile2 (d₁ d₂ : Direction 3) (g₁ g₂ : Tile.Construction.Passes.Delay.Core.Label)
+private theorem noStoreWire_tile2 (d₁ d₂ : Direction 3)
+    (g₁ g₂ : Tile.Construction.Passes.Delay.Core.Label)
     (h₁ : isStoreWire g₁ = false) (h₂ : isStoreWire g₂ = false) :
     NoStoreWire (tile2 d₁ g₁ d₂ g₂) := by
   intro e g hg he
@@ -157,7 +158,8 @@ theorem noStoreWire_forkTile (μ : Mode) (p : Parity) (s : DState) (b : Bool) :
 
 
 theorem noStoreWire_roleTile (μ : Mode) (p : Parity) (k : DKey)
-    (r : Tile.Construction.Passes.Delay.StructuralRouteRoles.Role k) : NoStoreWire (roleTile μ p k r) := by
+    (r : Tile.Construction.Passes.Delay.StructuralRouteRoles.Role k) :
+        NoStoreWire (roleTile μ p k r) := by
   intro e g hg
   have exclude : ∀ l, isStoreWire l = false → l ≠ g := by
     intro l hl he

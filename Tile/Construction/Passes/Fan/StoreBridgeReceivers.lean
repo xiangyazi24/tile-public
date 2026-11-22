@@ -142,7 +142,8 @@ def lastIndex (s : State) (b : Bool) : Fin (northRunCount b (output s b).1) :=
 
 /-- The final run row is at Y−1. -/
 theorem last_position (p : Parity) (s : State) (b : Bool) :
-    (nativeRunMove p s b (lastIndex s b)).1 = pos (storeX p) (sourceStoreY (output s b).1 - 1) 2 := by
+    (nativeRunMove p s b (lastIndex s b)).1 = pos (storeX p) (sourceStoreY (output s b).1 - 1)
+        2 := by
   have hn := count_two b (output s b).1
   have hend := run_end b (output s b).1
   funext a

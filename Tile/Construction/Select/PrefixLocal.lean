@@ -206,7 +206,8 @@ theorem run_sound (D : Data) (opts : Nat → Bool → List (Bool × Nat)) (activ
     intro ps nodes h n hn
     have hh : nodes.all (guardB ps) = true ∧
         (nodes.all (localB opts active ps edge bs.isEmpty b) = true ∧
-        runCheck opts active edge (tails ps) bs (nextLevel opts ps edge bs.isEmpty b nodes) = true) := by
+        runCheck opts active edge (tails ps) bs (nextLevel opts ps edge bs.isEmpty b nodes) =
+            true) := by
       simpa only [runCheck,Bool.and_eq_true] using h
     have hg := guard_sound (List.all_eq_true.mp hh.1 n hn)
     have hl := local_sound (List.all_eq_true.mp hh.2.1 n hn)
@@ -227,11 +228,13 @@ theorem run_sound (D : Data) (opts : Nat → Bool → List (Bool × Nat)) (activ
             rw [← hOpts]
             simpa only [hs,hb] using ((D.mem_rows r).mp hr).2
           have hc := hchild _ (next_mem hn ho)
-          obtain ⟨a,p',ha,hp',hout,hev,hfinish⟩ := hc.reverse k (by simp only [List.length_cons] at hk; omega) _ _ _ hp
+          obtain ⟨a,p',ha,hp',hout,hev,hfinish⟩ := hc.reverse k
+              (by simp only [List.length_cons] at hk; omega) _ _ _ hp
           obtain ⟨ha0,hm⟩ := (enabled_next _ _ _ _ _ _ a).mp ha
           obtain ⟨p,hp0,hout0,hev0,_⟩ := bitMatches_sound hm
           have hpt : p' = tailPlan p := by
-            have ht : some (tailPlan p) = some p' := by simpa only [tails,hp0,Option.map_some] using hp'
+            have ht : some (tailPlan p) = some p' := by
+                simpa only [tails,hp0,Option.map_some] using hp'
             exact (Option.some.inj ht).symm
           subst p'
           refine ⟨a,p,ha0,hp0,?_,?_,?_⟩
@@ -321,7 +324,8 @@ def prefixLocalCheck (D : Data) (ct : SelCode) (start : Nat) : Bool :=
 theorem prefixLocal_sound (D : Data) (ct : SelCode) (start : Nat)
     (hTree : Tile.Construction.Select.TraceTable.TreeOK D)
     (hCheck : prefixLocalCheck D ct start = true) : PrefixEffectFact D ct start := by
-  let opts := Tile.Construction.Select.TraceTable.optsT (Tile.Construction.Select.TraceTable.recTree D)
+  let opts := Tile.Construction.Select.TraceTable.optsT
+      (Tile.Construction.Select.TraceTable.recTree D)
   let active := activeT D (Tile.Construction.Select.TraceTable.recTree D)
   have hOpts : ∀ s b, D.opts s b = opts s b :=
     fun s b => (Tile.Construction.Select.TraceTable.optsT_eq D hTree s b).symm
@@ -330,8 +334,10 @@ theorem prefixLocal_sound (D : Data) (ct : SelCode) (start : Nat)
     ct.all (fun x => selAlphabetF.all fun s => decide (phStep x.1.1 s = phBad) ||
       checkPlans opts active namedTakeB (bodyPlans ct x s) x.2 (encF s))) &&
     ct.all (fun x => decide (x.1.1 ≠ phFin) ||
-      checkPlans opts active namedTakeB (singletonPlans terminalPlan) x.2 (encF Sym.E))) = true at hCheck
-  have hh : (checkPlans opts active namedTakeB (singletonPlans (headerPlan ct)) start [true] = true ∧
+      checkPlans opts active namedTakeB (singletonPlans terminalPlan) x.2 (encF Sym.E))) =
+          true at hCheck
+  have hh : (checkPlans opts active namedTakeB (singletonPlans (headerPlan ct)) start [true] =
+      true ∧
     ct.all (fun x => selAlphabetF.all fun s => decide (phStep x.1.1 s = phBad) ||
       checkPlans opts active namedTakeB (bodyPlans ct x s) x.2 (encF s)) = true) ∧
     ct.all (fun x => decide (x.1.1 ≠ phFin) ||
@@ -354,7 +360,8 @@ theorem prefixLocal_sound (D : Data) (ct : SelCode) (start : Nat)
     exact checkPlans_sound D opts active namedTakeB hOpts hActive _ _ _ h
   constructor
   · intro t out events hpath
-    obtain ⟨a,p,_,hp,ho,he,hf⟩ := hheader.reverse 1 (by simp) t out events (by simpa only [initial,List.take_succ_cons,List.take_zero] using hpath)
+    obtain ⟨a,p,_,hp,ho,he,hf⟩ := hheader.reverse 1 (by simp) t out events
+        (by simpa only [initial,List.take_succ_cons,List.take_zero] using hpath)
     have hpp := singleton_plan hp
     subst p
     exact ⟨ho,he,of_decide_eq_true (hf rfl)⟩
@@ -373,7 +380,8 @@ theorem prefixLocal_sound (D : Data) (ct : SelCode) (start : Nat)
     have hpp : singletonPlans terminalPlan false = some terminalPlan := rfl
     obtain ⟨t,hpath,_⟩ := (hterminal x hx hp).forward false terminalPlan
       (initial_enabled _ _ _ _ hpp) hpp k hk
-    exact ⟨t,by simpa only [initial,terminalPlan,List.take_replicate,Nat.min_eq_left hk] using hpath⟩
+    exact ⟨t,by simpa only [initial,terminalPlan,List.take_replicate,Nat.min_eq_left hk] using
+                    hpath⟩
   · intro x hx s hs hp k hk t out events hpath
     obtain ⟨a,p,_,hpp,ho,he,hf⟩ := (hbody x hx s hs hp).reverse k hk t out events hpath
     cases hstep : selectStep (fun _ => action a) (canon x.1.2) s with

@@ -13,11 +13,12 @@ public import Tile.Construction.Prefix.StockStates
 /-!
 # The PROBE6 station rows of the stock, by rule, and their owner law
 
-The 17,258 PROBE6 rows are the distinct tiles of `Tile.Construction.Prefix.ProbeStation.stationPiece p s b` over both
-parities, the 47 countdown states and both read bits. As for the Q6SER stations (`Tile.Construction.Prefix.StockStation`), a
-tile is one row named by the parameters its labels mention: the reader prefix `(p, s)`, the native part of
-the transition `(p, s, b)`, and the LO tail, guide and fork of the successor `(p, t)`. `cand` lists the
-candidate owners of a label from its constructor, and `tile_cand` is the owner law.
+The 17,258 PROBE6 rows are the distinct tiles of `Tile.Construction.Prefix.ProbeStation.stationPiece
+p s b` over both parities, the 47 countdown states and both read bits. As for the Q6SER stations
+(`Tile.Construction.Prefix.StockStation`), a tile is one row named by the parameters its labels
+mention: the reader prefix `(p, s)`, the native part of the transition `(p, s, b)`, and the LO tail,
+guide and fork of the successor `(p, t)`. `cand` lists the candidate owners of a label from its
+constructor, and `tile_cand` is the owner law.
 -/
 
 set_option autoImplicit false
@@ -27,7 +28,8 @@ namespace Tile.Construction.Prefix.StockProbe
 open Tile.Construction.Prefix.StockStates (wcode wdec wdec_wcode wcode_lt prefix_length)
 open Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
 open Tile.Construction.Prefix.State
-open Tile.Construction.Prefix.ProbeState Tile.Construction.Prefix.ProbeReader Tile.Construction.Prefix.ProbeStore
+open Tile.Construction.Prefix.ProbeState Tile.Construction.Prefix.ProbeReader
+open Tile.Construction.Prefix.ProbeStore
 open Tile.Construction.Prefix.ProbeStationShift Tile.Construction.Prefix.ProbeStation
 
 abbrev PState := Tile.Construction.Prefix.ProbeState.State
@@ -203,8 +205,8 @@ def storeRows (p : Bool) (s : PState) (b : Bool) : List Row :=
 def retRows (p : Bool) (s : PState) (b : Bool) : List Row :=
   .retBridge p s b :: (List.range (retLen p s b)).map (.ret p s b)
 
-/-- The rows carrying the store bridge labels: the bridge tile and the store tiles at the two cells around
-the cut (`shiftedStoreTile`). -/
+/-- The rows carrying the store bridge labels: the bridge tile and the store tiles at the two cells
+around the cut (`shiftedStoreTile`). -/
 def storeBridgeRows (p : Bool) (s : PState) (b : Bool) : List Row :=
   .storeBridge p s b :: (List.range (storeLen p s b)).filterMap fun i =>
     match (rawStorePiece p s b)[i]? with
@@ -213,11 +215,13 @@ def storeBridgeRows (p : Bool) (s : PState) (b : Bool) : List Row :=
           q = pos (storeX p) (sourceStoreY (step s b).1) 2 then some (.store p s b i) else none
     | none => none
 
-/-- The rows carrying the return bridge labels: the bridge tile and the return tiles that cross the cut. -/
+/-- The rows carrying the return bridge labels: the bridge tile and the return tiles that cross the
+cut. -/
 def retBridgeRows (p : Bool) (s : PState) (b : Bool) : List Row :=
   .retBridge p s b :: (List.range (retLen p s b)).filterMap fun i =>
     if h : i < (Tile.Construction.Prefix.ProbeNativeReturn.returnPoints p (step s b).1).length then
-      if crossesDown p (step s b).1 ⟨i, h⟩ || crossesIn p (step s b).1 ⟨i, h⟩ then some (.ret p s b i)
+      if crossesDown p (step s b).1 ⟨i, h⟩ || crossesIn p (step s b).1 ⟨i, h⟩ then
+          some (.ret p s b i)
       else none
     else none
 
@@ -239,7 +243,8 @@ theorem mem_retBridgeRows {p : Bool} {s : PState} {b : Bool} {i : Nat}
   rw [dif_pos hi, if_pos (by rcases hc with hc | hc <;> simp [hc])]
 
 def candNorth : NorthPort → List Row
-  | .lo p t _ => (List.finRange 5).map (.pre p t) ++ [.fork p t] ++ (List.finRange 3).map (.lo p t) ++
+  | .lo p t _ => (List.finRange 5).map (.pre p t) ++ [.fork p t] ++
+                  (List.finRange 3).map (.lo p t) ++
       (preds p t).map fun sb => .ret p sb.1 sb.2 (retLen p sb.1 sb.2 - 1)
   | .ln p s _ => (List.finRange 5).map (.pre p s)
   | .bi p s => (List.finRange 5).map (.pre p s)
@@ -251,7 +256,8 @@ def candNorth : NorthPort → List Row
   | .store tr _ => (List.range 4).map (.store tr.parity tr.current tr.readBit)
   | .northPath tr n =>
       let st := if tr.parity then 4 else 3
-      [.store tr.parity tr.current tr.readBit (st - 1 + n), .store tr.parity tr.current tr.readBit (st + n)]
+      [.store tr.parity tr.current tr.readBit (st - 1 + n), .store tr.parity tr.current tr.readBit
+          (st + n)]
   | .evenJog tr _ => storeRows tr.parity tr.current tr.readBit
   | .evenDrop tr _ => storeRows tr.parity tr.current tr.readBit
   | .oddRepair tr _ => storeRows tr.parity tr.current tr.readBit
@@ -323,7 +329,8 @@ theorem store_mem_storeRows {p : Bool} {s : PState} {b : Bool} {i : Nat} {q : Po
   omega
 
 /-- Raw store tiles, odd parity. -/
-theorem rawStore_cand_odd (s : PState) (b : Bool) (i : Nat) (q : Position 3) (t : PhysicalTile 3 Label)
+theorem rawStore_cand_odd (s : PState) (b : Bool) (i : Nat) (q : Position 3)
+    (t : PhysicalTile 3 Label)
     (hi : (rawStorePiece true s b)[i]? = some (q, t)) {e : Direction 3} {l : Label}
     (h : t e = some l) : Row.store true s b i ∈ cand l := by
   have hk := storeLen_odd s b
@@ -390,7 +397,8 @@ theorem rawStore_cand_odd (s : PState) (b : Bool) (i : Nat) (q : Position 3) (t 
       | _ + 6, hi => simp at hi
 
 /-- Raw store tiles, even parity. -/
-theorem rawStore_cand_even (s : PState) (b : Bool) (i : Nat) (q : Position 3) (t : PhysicalTile 3 Label)
+theorem rawStore_cand_even (s : PState) (b : Bool) (i : Nat) (q : Position 3)
+    (t : PhysicalTile 3 Label)
     (hi : (rawStorePiece false s b)[i]? = some (q, t)) {e : Direction 3} {l : Label}
     (h : t e = some l) : Row.store false s b i ∈ cand l := by
   have hk := storeLen_even s b
@@ -529,8 +537,8 @@ theorem tile_cand (r : Row) (e : Direction 3) (l : Label) (h : tile r e = some l
 
 /-! ## Candidates by face
 
-As for the stations (`Tile.Construction.Prefix.StockStation.tile_cand_face`): the predecessor return rows carry their `lo` label
-only on face `xp`. -/
+As for the stations (`Tile.Construction.Prefix.StockStation.tile_cand_face`): the predecessor return
+rows carry their `lo` label only on face `xp`. -/
 
 def candNorthCore : NorthPort → List Row
   | .lo p t _ => (List.finRange 5).map (.pre p t) ++ [.fork p t] ++ (List.finRange 3).map (.lo p t)
@@ -562,9 +570,11 @@ theorem predsPart_ret {l : Label} {r : Row} (h : r ∈ predsPart l) :
     exact ⟨_, sb.1, sb.2, rfl⟩
   | _ => simp [predsPart] at h
 
-theorem lastFace (p w : Bool) (i : Fin (Tile.Construction.Prefix.ProbeNativeReturn.returnPoints p w).length)
+theorem lastFace (p w : Bool) (i : Fin (Tile.Construction.Prefix.ProbeNativeReturn.returnPoints p
+    w).length)
     (h : ¬ i.val + 1 < (Tile.Construction.Prefix.ProbeNativeReturn.returnPoints p w).length) :
-    Tile.Construction.Prefix.ProbeNativeReturn.toward (Tile.Construction.Prefix.ProbeNativeReturn.returnPoint p w i)
+    Tile.Construction.Prefix.ProbeNativeReturn.toward
+        (Tile.Construction.Prefix.ProbeNativeReturn.returnPoint p w i)
       (Tile.Construction.Prefix.ProbeNativeReturn.successor p w i) = xp := by
   revert i h
   cases p <;> cases w <;> decide

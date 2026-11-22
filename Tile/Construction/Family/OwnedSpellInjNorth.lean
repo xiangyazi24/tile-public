@@ -15,7 +15,8 @@ public import Tile.Construction.Family.OwnedSpellInjFields
 `north_inj`: `northPortChars g = northPortChars g'` forces `g = g'`. Different constructors
 are told apart by `northKey`, a `Nat`-valued function of four fixed character positions of
 the literal head (`base,`/`bridge,` and the port word), evaluated once per constructor by the
-kernel. Equal constructors are separated field by field (`Tile.Construction.Family.OwnedSpellInjFields`).
+kernel. Equal constructors are separated field by field
+(`Tile.Construction.Family.OwnedSpellInjFields`).
 -/
 
 set_option autoImplicit false

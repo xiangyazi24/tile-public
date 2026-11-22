@@ -9,13 +9,14 @@ import Tile.Construction.Passes.Tdn.RouteOrient
 /-!
 # The TDM keyed routes are the TDN route blocks, TDM-spelled, and they are oriented
 
-The TDM route roles (`Tile.Construction.Passes.Tdm.RouteShear.shearedRoleTile j μ p r`) are the local role tiles
-of the TDN route (`Tile.Construction.Passes.Tdn.RouteJ.roleTileL r`, the same role grammar and shear) spelled by the TDM
-route spelling `spellTM j μ p` (`roleTileL_spellM`).  Hence (`mem_route_cases`) every TDM route
-tile is `rTileM j μ p en = relabel (spellTM j μ p) en.t` for a block entry `en ∈ Tile.Construction.Passes.Tdn.RouteJ.allE`
-(`Tile.Construction.Passes.Tdn.RouteOrient.role_ent`), and (**`route_oriented`**) it is `OrientedBy RecvTMR` on the
-entry's receiving face, where `RecvTMR L d` says that `L` is the TDM spelling of the receiving
-label of a block entry with receiving face `d`.
+The TDM route roles (`Tile.Construction.Passes.Tdm.RouteShear.shearedRoleTile j μ p r`) are the
+local role tiles of the TDN route (`Tile.Construction.Passes.Tdn.RouteJ.roleTileL r`, the same role
+grammar and shear) spelled by the TDM route spelling `spellTM j μ p` (`roleTileL_spellM`).  Hence
+(`mem_route_cases`) every TDM route tile is `rTileM j μ p en = relabel (spellTM j μ p) en.t` for a
+block entry `en ∈ Tile.Construction.Passes.Tdn.RouteJ.allE`
+(`Tile.Construction.Passes.Tdn.RouteOrient.role_ent`), and (**`route_oriented`**) it is `OrientedBy
+RecvTMR` on the entry's receiving face, where `RecvTMR L d` says that `L` is the TDM spelling of the
+receiving label of a block entry with receiving face `d`.
 
 No `sorry`, `axiom` or `native_decide`.
 -/
@@ -52,19 +53,23 @@ def spellTM (j : Pass) (μ : Mode) (p : Bool) : LR → String
   | .missing => "<missing-crossing>"
 
 theorem roleTileU_spellM (j : Pass) (μ : Mode) (p : Bool) (r : Role) :
-    relabel (spellTM j μ p) (roleTileU r) = Tile.Construction.Passes.Tdm.RouteFamily.roleTile j μ p r := by
+    relabel (spellTM j μ p) (roleTileU r) = Tile.Construction.Passes.Tdm.RouteFamily.roleTile j μ p
+        r := by
   cases r with
   | tail i => rw [roleTileU, tailTileL, serialTile_relabel]; rfl
   | tailFork =>
-    funext e; simp only [roleTileU, relabel, tailForkTileR, Tile.Construction.Passes.Tdm.RouteFamily.roleTile,
+    funext e; simp only [roleTileU, relabel, tailForkTileR,
+        Tile.Construction.Passes.Tdm.RouteFamily.roleTile,
       Tile.Construction.Passes.Tdm.RouteFamily.tailForkTile]; split_ifs <;> rfl
   | lowerFirst i => rw [roleTileU, lowerTileL, serialTile_relabel]; rfl
   | lowerMiddle i => rw [roleTileU, lowerTileL, serialTile_relabel]; rfl
   | west i =>
-    funext e; simp only [roleTileU, relabel, westTileR, Tile.Construction.Passes.Tdm.RouteFamily.roleTile,
+    funext e; simp only [roleTileU, relabel, westTileR,
+        Tile.Construction.Passes.Tdm.RouteFamily.roleTile,
       Tile.Construction.Passes.Tdm.RouteFamily.westTile]; split_ifs <;> rfl
   | middleFork =>
-    funext e; simp only [roleTileU, relabel, middleForkTileR, Tile.Construction.Passes.Tdm.RouteFamily.roleTile,
+    funext e; simp only [roleTileU, relabel, middleForkTileR,
+        Tile.Construction.Passes.Tdm.RouteFamily.roleTile,
       Tile.Construction.Passes.Tdm.RouteFamily.middleForkTile]; split_ifs <;> rfl
   | head i => rw [roleTileU, headTileL, serialTile_relabel]; rfl
 
@@ -78,7 +83,8 @@ theorem shearBridgeR (j : Pass) (μ : Mode) (p : Bool) (crossed : LR) (k : ℕ)
 
 /-- **The local role tiles spelled are the TDM source role tiles.** -/
 theorem roleTileL_spellM (j : Pass) (μ : Mode) (p : Bool) (r : ShearedRole) :
-    relabel (spellTM j μ p) (roleTileL r) = Tile.Construction.Passes.Tdm.RouteShear.shearedRoleTile j μ p r := by
+    relabel (spellTM j μ p) (roleTileL r) = Tile.Construction.Passes.Tdm.RouteShear.shearedRoleTile
+        j μ p r := by
   cases r with
   | base r =>
     have hb := roleTileU_spellM j μ p

@@ -10,8 +10,8 @@ import Mathlib.Data.Finite.Sum
 /-!
 # The canonical carried-word layout is primitive recursive
 
-`Tile.Construction.Passes.Out.CarriedWord.render c mk` lays out a carried word from its static content `c`
-and working marks `mk`.  Word symbols (`Sym`) form a finite type, so every
+`Tile.Construction.Passes.Out.CarriedWord.render c mk` lays out a carried word from its static
+content `c` and working marks `mk`.  Word symbols (`Sym`) form a finite type, so every
 per-symbol map (constructors, bit encodings) is primitive recursive by
 `Primrec.dom_finite`.  The three recursive pieces of the layout (`cbSyms`,
 `flagSyms`, `recsFrom`) are restated as `List.range`-indexed maps

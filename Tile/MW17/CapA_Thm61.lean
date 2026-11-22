@@ -14,12 +14,12 @@ open Tile Tile.ATAM Tile.Blocks
 
 /-- **Theorem 6.1**, fixed-target form (repaired shape statement, E3), at the printed threshold
 `N ≥ 10 |S.tileSet|`: for every planar temperature-1 system `S`, every scale `m` and every valid
-`m`-block representation `R`, if the represented seed has the support of the target seed and the seed
-and every producible terminal assembly map cleanly, then the represented terminal supports differ from
-the terminal supports of the flipped-L system `T_N`.  The printed statement omits the clean clauses and
-is false (`Errata.LatentRail.printed_thm_6_1_shape_only_false`).  The production-equivalence negation and
-the global-clean form are corollaries (`Thm_MW17_ten.lean`). Target and simulator label universes are
-independent. -/
+`m`-block representation `R`, if the represented seed has the support of the target seed and the
+seed and every producible terminal assembly map cleanly, then the represented terminal supports
+differ from the terminal supports of the flipped-L system `T_N`.  The printed statement omits the
+clean clauses and is false (`Errata.LatentRail.printed_thm_6_1_shape_only_false`).  The
+production-equivalence negation and the global-clean form are corollaries (`Thm_MW17_ten.lean`).
+Target and simulator label universes are independent. -/
 theorem thm_6_1.{u, v}
     {Label : Type v} [DecidableEq Label]
     (S : System 2 Label) (htemp : S.TemperatureOne)

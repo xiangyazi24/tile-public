@@ -9,10 +9,10 @@ import Tile.Construction.Family.OwnedFrame
 /-!
 # The G2 receiver law from the per-family owned law
 
-The G2 consumer (`Tile.Construction.Family.OwnedAssembly.hroute_of_fibre`) asks the route-local law `G2Fibre D Sz`:
-along each visited typed station route, at each move, the receivers in the native simulator of
-the framed tile across a face whose neighbour is not yet occupied are the framed receivers in the
-typed source `Sz`.  This module
+The G2 consumer (`Tile.Construction.Family.OwnedAssembly.hroute_of_fibre`) asks the route-local law
+`G2Fibre D Sz`: along each visited typed station route, at each move, the receivers in the native
+simulator of the framed tile across a face whose neighbour is not yet occupied are the framed
+receivers in the typed source `Sz`.  This module
 
 * fixes the typed source: `Sz`, unit glue on the Z10B source stock `Z10BStructural.base.stock`
   (frame 0; the odd Q6SER stations, the working reset, the periodic return, the seal, the PROBE
@@ -23,9 +23,9 @@ typed source `Sz`.  This module
   occupied at that step"), so that `OwnedX Sz (tile j) (turn j) (DomRoute …) (XRoute …)` gives the
   route law (`routeLaw_of_owned`, `fibreOK_of_routeLaw`);
 * assembles `G2Fibre` from the 21 family facts (`g2Fibre_of_parts`), the label faithfulness
-  (`Tile.Construction.Family.OwnedFrame.faceRel_tile`, proved) and the fibre installation `G2Inst` (every typed
-  receiver of a visited face is installed in frame `j`; open: it excludes the two PROBE terminal
-  forks deleted by the P5 seam repair).
+  (`Tile.Construction.Family.OwnedFrame.faceRel_tile`, proved) and the fibre installation `G2Inst`
+  (every typed receiver of a visited face is installed in frame `j`; open: it excludes the two PROBE
+  terminal forks deleted by the P5 seam repair).
 
 No `sorry`, `axiom` or `native_decide`.
 -/
@@ -34,8 +34,10 @@ set_option autoImplicit false
 
 namespace Tile.Construction.Family.Owned
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
-  Tile.Construction.Labels.Inventory.r5Inventory Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
+  Tile.Construction.Labels.Inventory.r5Inventory
+      Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
 
 open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
 open Tile.ATAM.R5Service (Macro Side)
@@ -52,7 +54,8 @@ noncomputable section
 
 /-- **The typed Z10B source**: unit glue on the Z10B source stock, frame 0. -/
 def Sz : System 3 String :=
-  Tile.Construction.Travel.TdnJ.oneTileSystem Tile.Construction.Platform.TileNumbering.glue Tile.Construction.FrameZero.Z10BStructural.base.stock
+  Tile.Construction.Travel.TdnJ.oneTileSystem Tile.Construction.Platform.TileNumbering.glue
+      Tile.Construction.FrameZero.Z10BStructural.base.stock
     (Tile.Construction.Prefix.ProbeTailForkReplacementDesign.oldFork 0 false) (by
       have h := Tile.Construction.FrameZero.ApexSeamRepair.oldFork_mem_framed_base 0 false
       rwa [Tile.Construction.Frames.Frozen.stock_family_zero] at h)
@@ -84,7 +87,8 @@ def XRoute (occ : Finset (Position 3)) (route : List (PhysicalMove 3 String))
   ∀ k (hk : k + 1 < route.length), (route[k]).2 = u → nbr (route[k]).1 e ∈ occAt occ route k
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
-  (D : Tile.Construction.Model.Witness.R5CodeData Tile.Construction.Platform.TileNumbering.platform Tile.Construction.Platform.TileNumbering.tileIndex code hcode)
+  (D : Tile.Construction.Model.Witness.R5CodeData Tile.Construction.Platform.TileNumbering.platform
+      Tile.Construction.Platform.TileNumbering.tileIndex code hcode)
 
 /-! ## 3. The G2 receiver law from the 21 families -/
 

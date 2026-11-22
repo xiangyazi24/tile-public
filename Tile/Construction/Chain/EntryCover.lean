@@ -29,9 +29,11 @@ set_option autoImplicit false
 namespace Tile.Construction.Chain.Q6PriorWriters
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
 open Tile.Construction.Tower.PredCell Tile.Construction.Tower.BlockedOccupied
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
   {hseed : code.seed.length = 1}
@@ -202,7 +204,8 @@ set_option autoImplicit false
 namespace Tile.Construction.Chain.Q6ChainGeometry
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0
+open Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
   {hseed : code.seed.length = 1}
@@ -213,7 +216,8 @@ its delivered-word schedule, in this receiver's own entire lane frame. -/
 theorem q6_positions (context : ReceiverContext code) :
     ((List.finRange context.original.bits.length).flatMap
       (fun col => context.q6Moves col)).map Prod.fst =
-    ((Tile.Construction.Prefix.ReaderChainMaterial.qSchedule Tile.Construction.Native.ProbeTailLawU.refP5 context.C context.original.bits).map
+    ((Tile.Construction.Prefix.ReaderChainMaterial.qSchedule
+        Tile.Construction.Native.ProbeTailLawU.refP5 context.C context.original.bits).map
       System.Placement.position).map context.place := by
   have htail : context.fields.tailBits.length = context.C + 1 := by
     have hfull := context.fields.full_length
@@ -226,39 +230,54 @@ theorem q6_positions (context : ReceiverContext code) :
     rw [htail]
     funext i
     fin_cases i <;>
-      simp [Tile.Construction.Prefix.ReaderRetFrame.qFrame, Tile.Construction.Passes.Driver.Driver.origin_apply,
+      simp [Tile.Construction.Prefix.ReaderRetFrame.qFrame,
+          Tile.Construction.Passes.Driver.Driver.origin_apply,
         Tile.Construction.Prefix.PrefixReader.q6serDriver, Tile.Construction.Intake.Chain.colOrigin,
         Tile.Checker.TreeStock.pos, Matrix.vecHead, Matrix.vecTail] <;> ring
-  have hword : Tile.Construction.Passes.Lift.SemanticWord.word (Tile.Construction.Tower.History.simulator code hcode hseed)
+  have hword : Tile.Construction.Passes.Lift.SemanticWord.word
+      (Tile.Construction.Tower.History.simulator code hcode hseed)
       (Tile.Construction.Intake.Chain.colOrigin 0) .head context.original.bits =
-      Tile.Construction.Passes.Lift.SemanticSchedule.pass (Tile.Construction.Tower.History.simulator code hcode hseed)
-        (Tile.Construction.Prefix.ReaderRetFrame.qFrame context.C) Tile.Construction.Prefix.Q6serGen.qInitial context.original.bits := by
+      Tile.Construction.Passes.Lift.SemanticSchedule.pass
+          (Tile.Construction.Tower.History.simulator code hcode hseed)
+        (Tile.Construction.Prefix.ReaderRetFrame.qFrame context.C)
+            Tile.Construction.Prefix.Q6serGen.qInitial context.original.bits := by
     rw [context.word_eq]
-    change Tile.Construction.Passes.Lift.SemanticWord.word (Tile.Construction.Tower.History.simulator code hcode hseed)
+    change Tile.Construction.Passes.Lift.SemanticWord.word
+        (Tile.Construction.Tower.History.simulator code hcode hseed)
       (Tile.Construction.Intake.Chain.colOrigin 0) .head (true :: context.fields.tailBits) =
-      Tile.Construction.Passes.Lift.SemanticSchedule.pass (Tile.Construction.Tower.History.simulator code hcode hseed)
-        (Tile.Construction.Prefix.ReaderRetFrame.qFrame context.C) Tile.Construction.Prefix.Q6serGen.qInitial (true :: context.fields.tailBits)
+      Tile.Construction.Passes.Lift.SemanticSchedule.pass
+          (Tile.Construction.Tower.History.simulator code hcode hseed)
+        (Tile.Construction.Prefix.ReaderRetFrame.qFrame context.C)
+            Tile.Construction.Prefix.Q6serGen.qInitial (true :: context.fields.tailBits)
     rw [Tile.Construction.Passes.Lift.SemanticSchedule.pass_eq_word, horigin,
       Tile.Construction.Intake.ReceiverCube.sourceState_qInitial]
-  have hshape : ∀ t ∈ Tile.Construction.Prefix.PrefixReader.q6serDriver.stations Tile.Construction.Prefix.Q6serGen.qInitial
+  have hshape : ∀ t ∈ Tile.Construction.Prefix.PrefixReader.q6serDriver.stations
+      Tile.Construction.Prefix.Q6serGen.qInitial
       context.original.bits,
-      (Tile.Construction.Prefix.Station.stationPiece true (Tile.Construction.Prefix.Q6serGen.sourceState t.1) t.2.1).map Prod.fst =
-        Tile.Construction.Prefix.Q6serGen.qgeom (Tile.Construction.Prefix.Q6serGen.qgeoOf t.1 t.2.1) := by
+      (Tile.Construction.Prefix.Station.stationPiece true
+          (Tile.Construction.Prefix.Q6serGen.sourceState t.1) t.2.1).map Prod.fst =
+        Tile.Construction.Prefix.Q6serGen.qgeom (Tile.Construction.Prefix.Q6serGen.qgeoOf t.1
+            t.2.1) := by
     rw [context.word_eq]
     exact Tile.Construction.Passes.Lift.SemanticDeliveredGeometry.delivered_station_positions
       context.fields.d0 context.fields.d1 context.fields.mark context.fields.counter0
       context.fields.fields context.fields.body context.fields.ds context.fields.fields_length
-  have hpass := Tile.Construction.Passes.Lift.SemanticSchedule.pass_positions (Tile.Construction.Tower.History.simulator code hcode hseed)
-    Tile.Construction.Native.ProbeTailLawU.refP5 (Tile.Construction.Prefix.ReaderRetFrame.qFrame context.C) Tile.Construction.Prefix.Q6serGen.qInitial
+  have hpass := Tile.Construction.Passes.Lift.SemanticSchedule.pass_positions
+      (Tile.Construction.Tower.History.simulator code hcode hseed)
+    Tile.Construction.Native.ProbeTailLawU.refP5 (Tile.Construction.Prefix.ReaderRetFrame.qFrame
+        context.C) Tile.Construction.Prefix.Q6serGen.qInitial
     context.original.bits hshape
   have hlocal :
-      (Tile.Construction.Passes.Lift.SemanticWord.word (Tile.Construction.Tower.History.simulator code hcode hseed)
+      (Tile.Construction.Passes.Lift.SemanticWord.word (Tile.Construction.Tower.History.simulator
+          code hcode hseed)
         (Tile.Construction.Intake.Chain.colOrigin 0) .head context.original.bits).map
         System.Placement.position =
-      (Tile.Construction.Prefix.ReaderChainMaterial.qSchedule Tile.Construction.Native.ProbeTailLawU.refP5 context.C context.original.bits).map
+      (Tile.Construction.Prefix.ReaderChainMaterial.qSchedule
+          Tile.Construction.Native.ProbeTailLawU.refP5 context.C context.original.bits).map
         System.Placement.position := by
     rw [hword, hpass]
-    unfold Tile.Construction.Prefix.ReaderChainMaterial.qSchedule Tile.Construction.Prefix.ReaderChainMaterial.qDriver
+    unfold Tile.Construction.Prefix.ReaderChainMaterial.qSchedule
+        Tile.Construction.Prefix.ReaderChainMaterial.qDriver
     set_option backward.isDefEq.respectTransparency false in
       rw [Tile.Construction.Probe.RowTransport.offset_passSchedule]
     simp only [List.map_map]
@@ -283,14 +302,17 @@ theorem chain_need_geometry (context : ReceiverContext code)
   have hinitial : point ∈ Tile.Construction.Prefix.ProbeTailDiagnosticInitialMaterial.initialOccNeed
       context.C context.M context.fields.ds :=
     Finset.mem_union_left _ (Finset.mem_union_left _ hblock)
-  rcases Tile.Construction.Prefix.ReaderChainMaterial.delivered_occ_covered Tile.Construction.Native.ProbeTailLawU.refP5 context.C context.M
+  rcases Tile.Construction.Prefix.ReaderChainMaterial.delivered_occ_covered
+      Tile.Construction.Native.ProbeTailLawU.refP5 context.C context.M
       context.fields.d0 context.fields.d1 context.fields.mark context.fields.counter0
       context.fields.fields context.fields.body context.fields.ds context.fields.fields_length
-      context.fields.full_length context.fields.probe_length point hinitial with hstop | ⟨pl, hp, site⟩
+      context.fields.full_length context.fields.probe_length point hinitial with
+          hstop | ⟨pl, hp, site⟩
   · exact Or.inl (congrArg context.place hstop)
   · right
     have hmem : context.place point ∈
-        ((Tile.Construction.Prefix.ReaderChainMaterial.qSchedule Tile.Construction.Native.ProbeTailLawU.refP5 context.C context.original.bits).map
+        ((Tile.Construction.Prefix.ReaderChainMaterial.qSchedule
+            Tile.Construction.Native.ProbeTailLawU.refP5 context.C context.original.bits).map
           System.Placement.position).map context.place := by
       apply List.mem_map.mpr
       refine ⟨point, ?_, rfl⟩
@@ -310,8 +332,10 @@ end Tile.Construction.Chain.Q6ChainGeometry
 namespace Tile.Construction.Chain.EntryCover
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
   {hseed : code.seed.length = 1}

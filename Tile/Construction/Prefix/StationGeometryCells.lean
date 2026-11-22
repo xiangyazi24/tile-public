@@ -14,10 +14,10 @@ public import Tile.Construction.Prefix.PathGeometry
 # Cells of the seven Q6SER station geometries
 
 The seven numeric geometries `Q6serGen.qgeom g` are the source station paths
-`Tile.Construction.Passes.Lift.SemanticGeometry.positions b w tail trigger` (`qgeom_cases`). A station path is the
-concatenation of its source links: reader, store, double (tail stations only), return, LO,
-marker (tail stations only), BACKWRITE (the trigger only), guide and fork. Facts about all
-seven geometries are therefore facts about these links (`positions_all`), and single cells are
+`Tile.Construction.Passes.Lift.SemanticGeometry.positions b w tail trigger` (`qgeom_cases`). A
+station path is the concatenation of its source links: reader, store, double (tail stations only),
+return, LO, marker (tail stations only), BACKWRITE (the trigger only), guide and fork. Facts about
+all seven geometries are therefore facts about these links (`positions_all`), and single cells are
 found in the link that contains them (`guide_cell_mem`, `marker_cell_mem`,
 `backwrite_index_mem`).
 -/
@@ -29,7 +29,8 @@ namespace Tile.Construction.Prefix.StationGeometryCells
 open Tile.Geometry
 open Tile.Checker.TreeStock (pos)
 open Tile.Construction.Prefix.PrefixStructuralReader (Role readerPos)
-open Tile.Construction.Passes.Lift.SemanticGeometry (positions store returning double marker backwrite
+open Tile.Construction.Passes.Lift.SemanticGeometry
+    (positions store returning double marker backwrite
   guide)
 
 /-- **The seven numeric Q6SER geometries are source station paths**: a property of every
@@ -81,7 +82,8 @@ theorem positions_all (P : Position 3 → Bool) (b w tail trigger : Bool)
     (hs : (store b w).all P = true)
     (hd : tail = true → (double w).all P = true)
     (hret : (returning w).all P = true)
-    (hlo : P (Tile.Construction.Prefix.StationShift.northShift (Tile.Construction.Prefix.Store.sourceStoreY w)
+    (hlo : P (Tile.Construction.Prefix.StationShift.northShift
+        (Tile.Construction.Prefix.Store.sourceStoreY w)
       (pos 7 1 0)) = true)
     (hm : tail = true → marker.all P = true)
     (hbw : trigger = true → backwrite.all P = true)
@@ -117,7 +119,8 @@ theorem marker_cell_mem (b w trigger : Bool) : pos (-3) 18 (-16) ∈ positions b
 
 /-- The BACKWRITE link is its source path, read in order. -/
 theorem backwrite_eq_map :
-    backwrite = Tile.Construction.Prefix.Backwrite.backwritePoints.map fun q => pos q.1 q.2.1 q.2.2 := by
+    backwrite = Tile.Construction.Prefix.Backwrite.backwritePoints.map fun q =>
+        pos q.1 q.2.1 q.2.2 := by
   apply List.ext_getElem
   · simp [backwrite, Tile.Construction.Prefix.Backwrite.backwrite_length]
   · intro i h1 h2

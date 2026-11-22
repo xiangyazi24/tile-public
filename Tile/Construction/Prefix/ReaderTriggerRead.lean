@@ -20,8 +20,8 @@ Its remaining suffix is `triggerSuffix ds`, including the last three bits of
 that separator, all probe digits, the closing separator and `E`.
 
 `Q6serBackwriteForced` combines this word fact with the physical
-BACKWRITE producer in `delivered_backwrite_produced`. Its state-dependent caller obligation is the entry
-`PassCut`; neither trigger membership nor completion of the word run is assumed.
+BACKWRITE producer in `delivered_backwrite_produced`. Its state-dependent caller obligation is the
+entry `PassCut`; neither trigger membership nor completion of the word run is assumed.
 The family has arbitrary counter widths, digits and marks, arbitrary valid body
 symbols, and arbitrary probe digits. This is a theorem about the stated ABI;
 it does not construct the preceding assembly stages or discharge their cut.

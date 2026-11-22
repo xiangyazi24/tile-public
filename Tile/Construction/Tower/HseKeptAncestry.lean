@@ -18,18 +18,27 @@ to its X datum by the `CertificateTransport` relation with map `rk`. -/
 set_option autoImplicit false
 namespace Tile.Construction.Tower.HseKeptAncestry
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource Tile.Construction.Prefix.DecoderWitness
-open Tile.Construction.Tower.KeptHistory Tile.Construction.Tower.BindingReindex Tile.Construction.Tower.DecorationReindex Tile.Construction.Tower.RecordReindex
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource
+open Tile.Construction.Prefix.DecoderWitness
+open Tile.Construction.Tower.KeptHistory Tile.Construction.Tower.BindingReindex
+open Tile.Construction.Tower.DecorationReindex Tile.Construction.Tower.RecordReindex
 open Tile.Construction.Tower.AuthEdgeReindex Tile.Construction.Tower.HseKeep
 open Classical
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
@@ -235,7 +244,8 @@ theorem parent_rel (y : K.hist.NonseedOccurrence) (x : cX.history.NonseedOccurre
     (h : K.src y = x) :
     CertificateTransport.Atom (rk cX) (cX.raw.parent x).atom ((rawH cX K).parent y).atom := by
   subst h
-  exact atom_reindex_rel (hlook cX K) (hlt cX) (good_src cX K y) (rank_src cX K y) _ (parent_good cX (K.src_keep y))
+  exact atom_reindex_rel (hlook cX K) (hlt cX) (good_src cX K y) (rank_src cX K y) _
+      (parent_good cX (K.src_keep y))
 
 theorem direction_rel (y : K.hist.NonseedOccurrence) (x : cX.history.NonseedOccurrence)
     (h : K.src y = x) : ((rawH cX K).parent y).direction = (cX.raw.parent x).direction := by

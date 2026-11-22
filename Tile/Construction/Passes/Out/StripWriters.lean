@@ -19,8 +19,9 @@ The BTERM gate of an actual completed OUT pass hands its output word
   earlier column has an actual completed registered station whose output prefix is a prefix of the
   final output (`PieceJoin.outNext`'s written relation, unchanged by pending refinement);
 * read `c`: the CBP store slot `(2,17|19,0)` of station `c` with its written bit
-  (`Tile.Construction.Passes.Cbp.NonzeroCbpReadGeometry.cbp_store_mem`); exit / cap / stop: the BTERM body is the keyed
-  return body `Tile.Construction.Passes.Out.BtermLiftJ.bodyM` (`Tile.Construction.Travel.StripWriters.bodyM_cells`).
+  (`Tile.Construction.Passes.Cbp.NonzeroCbpReadGeometry.cbp_store_mem`); exit / cap / stop: the
+  BTERM body is the keyed return body `Tile.Construction.Passes.Out.BtermLiftJ.bodyM`
+  (`Tile.Construction.Travel.StripWriters.bodyM_cells`).
 -/
 
 set_option autoImplicit false
@@ -29,11 +30,15 @@ namespace Tile.Construction.Passes.Out.StripWriters
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
 open Tile.Checker.TreeStock (pos)
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
 open Tile.Construction.Passes.Out.OutgoingSource
 open Tile.Construction.Tower.BlockedOccupied
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
-open Tile.Construction.Passes.Out.OutgoingPassWriters Tile.Construction.Passes.Out.OutgoingStationChain Tile.Construction.Passes.Out.OutgoingStripCover
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Passes.Out.OutgoingPassWriters
+open Tile.Construction.Passes.Out.OutgoingStationChain
+open Tile.Construction.Passes.Out.OutgoingStripCover
 open Tile.Construction.Passes.Tdn.StripWriters
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
@@ -212,7 +217,8 @@ theorem out_station_prev {raw : RawSkeleton history} {N : Nat} (T : Tower raw N)
         cases join with
         | outNext _ _ _ c1 _ before _ column _ written =>
           exact ⟨parent, earlier, previous, c1, before, hparent, hbs, last, frame, column, written⟩
-      · have entry := Tile.Construction.Passes.Delay.HandoffEntry.handoffEntry code hcode hseed previous r successor
+      · have entry := Tile.Construction.Passes.Delay.HandoffEntry.handoffEntry code hcode hseed
+          previous r successor
           target last first
         simp only [IsEntry, piece] at entry
         omega
@@ -269,12 +275,15 @@ theorem marker_P (c L : Nat) (hL : 0 < L) :
     congr 1; apply propext; omega
   rw [hd]
   cases decide (c + 1 = L) <;> funext d <;> fin_cases d <;>
-    simp [Tile.Construction.Passes.Out.BtermLiftJ.P, Tile.Construction.Passes.Out.BtermLiftJ.sh, pos] <;> ring
+    simp [Tile.Construction.Passes.Out.BtermLiftJ.P, Tile.Construction.Passes.Out.BtermLiftJ.sh,
+        pos] <;> ring
 
 theorem stop_P : pos 0 17 0 + pos (-1) 8 4 =
-    Tile.Construction.Passes.Out.BtermLiftJ.P ((0, 25, 4) + Tile.Construction.Passes.Out.BtermLiftJ.sh 0) := by
+    Tile.Construction.Passes.Out.BtermLiftJ.P ((0, 25, 4) +
+        Tile.Construction.Passes.Out.BtermLiftJ.sh 0) := by
   funext d
-  fin_cases d <;> simp [pos, Tile.Construction.Passes.Out.BtermLiftJ.P, Tile.Construction.Passes.Out.BtermLiftJ.sh]
+  fin_cases d <;> simp [pos, Tile.Construction.Passes.Out.BtermLiftJ.P,
+      Tile.Construction.Passes.Out.BtermLiftJ.sh]
 
 theorem bterm_target (gate : Occurrence) (word : WordVersion) (side : Fin 4) (odd : Bool)
     (exit : OutExit word side odd) (piece : gate.source = .bterm word side odd exit)
@@ -301,7 +310,8 @@ theorem bterm_strip_writers {raw : RawSkeleton history} {N : Nat} (T : Tower raw
   have hnot : NotOutStation gate.source := by rw [piece]; trivial
   have hctx : gate.source.context = ⟨word, .out side odd⟩ := by rw [piece]; rfl
   have hL : word.bits.length = exit.column.val + 1 := exit.final.symm
-  have hplen := Tile.Construction.Passes.Cbp.NonzeroCbpReadGeometry.cbpColumn_prefix_length exit.trace
+  have hplen := Tile.Construction.Passes.Cbp.NonzeroCbpReadGeometry.cbpColumn_prefix_length
+      exit.trace
   have hlen : context.word.bits.length = word.bits.length := by
     rw [hbits, List.length_append, List.length_singleton, hplen]; omega
   -- the extra piece and the completed final station
@@ -334,15 +344,18 @@ theorem bterm_strip_writers {raw : RawSkeleton history} {N : Nat} (T : Tower raw
       (T.1 a (lt_of_le_of_lt ha hp)).source = .outgoing w ∧
       w.source.context = gate.source.context ∧ w.frame = gate.frame ∧
       w.position = gate.frame.place q
-  have hroute : ∀ q, q ∈ (Tile.Construction.Passes.Out.BtermLiftJ.bodyM (word.bits.length - 1)).map Prod.fst → W q := by
+  have hroute : ∀ q, q ∈ (Tile.Construction.Passes.Out.BtermLiftJ.bodyM (word.bits.length - 1)).map
+      Prod.fst → W q := by
     intro q hq
     refine route_site_writer T p hp gate registered hnot last q ?_
     obtain ⟨m, hm, rfl⟩ := List.mem_map.mp hq
     rw [piece]
     simp only [SourcePiece.moves, List.map_map, Function.comp_def]
     exact List.mem_map.mpr ⟨m, hm, rfl⟩
-  obtain ⟨hmarker, hstopCell⟩ := Tile.Construction.Travel.StripWriters.bodyM_cells (word.bits.length - 1)
-  refine Tile.Construction.Travel.StripWriters.strip_writers_of_cells T p hp gate context (pos 0 17 0) W
+  obtain ⟨hmarker, hstopCell⟩ := Tile.Construction.Travel.StripWriters.bodyM_cells
+      (word.bits.length - 1)
+  refine Tile.Construction.Travel.StripWriters.strip_writers_of_cells T p hp gate context
+      (pos 0 17 0) W
     (fun q h => h) ?_ ?_ ?_ ?_
   · -- read: the store slot of the completed station of that column
     intro column
@@ -351,7 +364,8 @@ theorem bterm_strip_writers {raw : RawSkeleton history} {N : Nat} (T : Tower raw
     obtain ⟨a, ha, st, d, trace', hs, ss, ls, fs, dv, pre⟩ :=
       out_chain T word side odd _ a3 (lt_of_le_of_lt ha3p hp) b2 exit.column exit.trace rfl h3
         hb2 last2 cv (by omega)
-    have hbit := Tile.Construction.Passes.Cbp.NonzeroCbpReadGeometry.cbpColumn_written_of_prefix trace'
+    have hbit := Tile.Construction.Passes.Cbp.NonzeroCbpReadGeometry.cbpColumn_written_of_prefix
+        trace'
       (exit.trace.writtenPrefix ++ [exit.trace.row.bp]) pre
     have hj : cv < (exit.trace.writtenPrefix ++ [exit.trace.row.bp]).length := by
       rw [← hbits]; rw [hlen]; exact hc
@@ -360,12 +374,15 @@ theorem bterm_strip_writers {raw : RawSkeleton history} {N : Nat} (T : Tower raw
       rw [dv, List.getElem?_eq_getElem hj] at hbit
       exact Option.some.inj hbit
     obtain ⟨slot, hslot, hslot1⟩ :=
-      Tile.Construction.Passes.Cbp.NonzeroCbpReadGeometry.cbp_store_mem side odd trace'.row.b trace'.row.bp
+      Tile.Construction.Passes.Cbp.NonzeroCbpReadGeometry.cbp_store_mem side odd trace'.row.b
+          trace'.row.bp
     obtain ⟨k, hk, hkget⟩ := List.mem_iff_getElem.mp hslot
     have hmove : (st.source.moves st.frame.turn)[k]? = some
         (Position.translate (cbpStationOrigin side odd word.bits.length d.val) slot.1,
-          Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
-            (GlueLift.liftTile (fun l => Tile.Construction.Family.SelectSpelling.spell side (odd, l))
+          Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+              side)
+            (GlueLift.liftTile (fun l => Tile.Construction.Family.SelectSpelling.spell side
+                (odd, l))
               ((cbpData side odd).tile slot.2.1 trace'.row))) := by
       rw [ss]
       simp only [SourcePiece.moves, List.getElem?_map, List.getElem?_eq_getElem hk, hkget,

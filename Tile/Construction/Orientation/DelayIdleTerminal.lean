@@ -27,15 +27,20 @@ namespace Tile.Construction.Orientation.DelayIdleTerminal
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
 open Tile.Construction.Passes.Delay.Control Tile.Construction.Passes.Delay.Core
-open Tile.Construction.Passes.Delay.StructuralRouteGeometry Tile.Construction.Passes.Delay.StructuralRoutePrefix
+open Tile.Construction.Passes.Delay.StructuralRouteGeometry
+open Tile.Construction.Passes.Delay.StructuralRoutePrefix
 open Tile.Construction.Passes.Delay.PrefixReceivers
-open Tile.Construction.Passes.Delay.DepositFBoundary Tile.Construction.Passes.Delay.DepositProbeTailBoundary
+open Tile.Construction.Passes.Delay.DepositFBoundary
+open Tile.Construction.Passes.Delay.DepositProbeTailBoundary
 open Tile.Construction.Passes.Delay.DepositRepairStock
 open Tile.Construction.Passes.Delay.DepositRepairInternal (frame_opposite)
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.E
-  Tile.Construction.Passes.Delay.DepositRepairStock.N Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.E
+  Tile.Construction.Passes.Delay.DepositRepairStock.N
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
 
 /-- The exact actual-state/phase equation remains part of the generator
 domain. Its canonical constructor is `⟨s, ph, hk⟩`. -/
@@ -49,7 +54,8 @@ theorem idle_live (a : IdleState) : (keyOf a.val).live = true := by
 
 def lastIndex (a : IdleState) : Fin (prefixPoints 31 0 (keyOf a.val)).length :=
   ⟨(prefixPoints 31 0 (keyOf a.val)).length - 1, by
-    have hp := Tile.Construction.Passes.Delay.StructuralRouteEntry.prefixPoints_pos 31 0 (keyOf a.val) (idle_live a)
+    have hp := Tile.Construction.Passes.Delay.StructuralRouteEntry.prefixPoints_pos 31 0
+        (keyOf a.val) (idle_live a)
     omega⟩
 
 def raw (μ : Mode) (p : Parity) (a : IdleState) : PhysicalTile 3 Label :=
@@ -69,7 +75,8 @@ def query (μ : Mode) (p : Parity) (a : IdleState) (j : Fin 4) : String :=
 
 def target (μ : Mode) (p : Parity) (a : IdleState) (j : Fin 4) :
     PhysicalTile 3 String :=
-  dlyRenderedTile j (Tile.Construction.Passes.Delay.StructuralRouteContinuation.tailForkTile μ p (keyOf a.val))
+  dlyRenderedTile j (Tile.Construction.Passes.Delay.StructuralRouteContinuation.tailForkTile μ p
+      (keyOf a.val))
 
 /-- Only the two definitionally equal renderers and tile transforms unfold;
 there is no stock expression in this generator identity. -/
@@ -82,7 +89,8 @@ theorem raw_mem (μ : Mode) (p : Parity) (a : IdleState) :
     raw μ p a ∈ Tile.Construction.Passes.Delay.Inventory.delayFamily.stock := by
   apply (Tile.Construction.Passes.Delay.Inventory.mem_delayFamily_stock_iff _).mpr
   apply Or.inr
-  exact Tile.Construction.Family.Family.gen_mem_stock Tile.Construction.Passes.Delay.StructuralRouteRoles.routeFamily
+  exact Tile.Construction.Family.Family.gen_mem_stock
+      Tile.Construction.Passes.Delay.StructuralRouteRoles.routeFamily
     ⟨(μ,p,⟨a.val,idle_live a⟩),.prefix (lastIndex a)⟩
 
 /-- The actual normalized DELAY summand installs this exact physical tile. -/
@@ -98,7 +106,8 @@ theorem source_mem_U0 (μ : Mode) (p : Parity) (a : IdleState) (j : Fin 4) :
   rw [Tile.Construction.Labels.Inventory.r5Inventory,Tile.Construction.Family.Inventory.mem_stock]
   refine ⟨Tile.Construction.Labels.Inventory.Fam.f j,?_⟩
   change source μ p a j ∈ (Tile.Construction.Family.F0.family j).stock
-  rw [Tile.Construction.Family.F0.family_eq_base,Tile.Construction.Family.F0.mem_stock_baseFamily_iff]
+  rw [Tile.Construction.Family.F0.family_eq_base,
+      Tile.Construction.Family.F0.mem_stock_baseFamily_iff]
   exact ⟨_,htag,(source_eq_generator μ p a j).symm⟩
 
 /-- Every source serial constructor has at most two nonblank faces. -/
@@ -155,7 +164,8 @@ theorem pred_nonblank (μ : Mode) (p : Parity) (a : IdleState) (j : Fin 4) :
 
 /-- The physical renderer and the boundary-query API use the same tail spelling. -/
 private theorem rendered_tail_query (μ : Mode) (p : Parity) (k : DKey) (j : Fin 4) :
-    Tile.Construction.Family.F0DelayTagged.render (Tile.Construction.Passes.Delay.Spelling.routeSpell μ p k .tailFork,j) =
+    Tile.Construction.Family.F0DelayTagged.render
+        (Tile.Construction.Passes.Delay.Spelling.routeSpell μ p k .tailFork,j) =
       framedQuery (.tail μ p k) j := rfl
 
 end Tile.Construction.Orientation.DelayIdleTerminal

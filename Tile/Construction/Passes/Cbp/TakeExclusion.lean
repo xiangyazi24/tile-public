@@ -23,8 +23,8 @@ the SELECT/ALIGN/PACE/OUT stations, the final extra head and the keyed return.
 * `phaseStart_header`: every ALIGN/PACE dispatch phase starts at the `H.al` or `H.pa` index.
 
 Every CBP-rendered label has a separating stem that does not begin with `S`
-(`Tile.Construction.Seed.RootedNative.cbp_spell_stem`, `cbp_route_stem`), so none of these tiles is the
-SEED centre (`NSTile.ne_sourceCentre`).
+(`Tile.Construction.Seed.RootedNative.cbp_spell_stem`, `cbp_route_stem`), so none of these tiles is
+the SEED centre (`NSTile.ne_sourceCentre`).
 -/
 
 set_option autoImplicit false
@@ -55,16 +55,21 @@ theorem NSTile.ne_sourceCentre {t : TileType 3 (GluePort String)} (h : NSTile t)
   exact (h _ _ hz).ne_seed rfl
 
 theorem nsTile_cbp (side : Fin 4) (odd : Bool) (t : PTile) :
-    NSTile (Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
-      (GlueLift.liftTile (fun l => Tile.Construction.Family.SelectSpelling.spell side (odd, l)) t)) := by
+    NSTile (Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+        side)
+      (GlueLift.liftTile (fun l => Tile.Construction.Family.SelectSpelling.spell side (odd, l))
+          t)) := by
   intro e l hl
   rw [Tile.Construction.Frames.Frozen.tile_apply, GlueLift.liftTile_apply, Option.map_map] at hl
   obtain ⟨a, -, rfl⟩ := Option.map_eq_some_iff.mp hl
-  exact (Tile.Construction.Seed.RootedNative.cbp_spell_stem Tile.Construction.Passes.Cbp.Static45.cbp side (odd, a)).append _
+  exact (Tile.Construction.Seed.RootedNative.cbp_spell_stem
+      Tile.Construction.Passes.Cbp.Static45.cbp side (odd, a)).append _
 
-theorem nsTile_keyed (side : Fin 4) (odd : Bool) (key : Tile.Construction.Family.SelectKeyedRoute.Key)
+theorem nsTile_keyed (side : Fin 4) (odd : Bool) (key :
+    Tile.Construction.Family.SelectKeyedRoute.Key)
     (t : TileType 3 (GluePort Tile.Construction.Family.SelectKeyedRoute.Port)) :
-    NSTile (Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
+    NSTile (Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+        side)
       (GlueLift.liftTile (Tile.Construction.Family.SelectKeyedRoute.spell side odd key) t)) := by
   intro e l hl
   rw [Tile.Construction.Frames.Frozen.tile_apply, GlueLift.liftTile_apply, Option.map_map] at hl
@@ -74,31 +79,40 @@ theorem nsTile_keyed (side : Fin 4) (odd : Bool) (key : Tile.Construction.Family
 /-! ## The side and store class of a CBP-rendered prime TAKE face -/
 
 theorem cbp_store_class (side : Fin 4) (odd : Bool) (t : PTile) (i : Fin 4) (k : Nat)
-    (h : Tile.Construction.Take.Prime.TakePrime i k (Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
-      (GlueLift.liftTile (fun l => Tile.Construction.Family.SelectSpelling.spell side (odd, l)) t))) :
+    (h : Tile.Construction.Take.Prime.TakePrime i k (Tile.Construction.Frames.Frozen.tile
+        (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
+      (GlueLift.liftTile (fun l => Tile.Construction.Family.SelectSpelling.spell side (odd, l))
+          t))) :
     side = i ∧ ∃ (l : Label) (bp : Bool), t zp = some l ∧ l.1 = storeClass odd bp := by
   obtain ⟨s, u, -, hz⟩ := h
-  rw [Tile.Construction.Frames.Frozen.tile_apply, Tile.Construction.Passes.Cbp.TakePrime.zp_fixed, GlueLift.liftTile_apply,
+  rw [Tile.Construction.Frames.Frozen.tile_apply, Tile.Construction.Passes.Cbp.TakePrime.zp_fixed,
+      GlueLift.liftTile_apply,
     Option.map_map] at hz
   obtain ⟨l, hl, he⟩ := Option.map_eq_some_iff.mp hz
   simp only [Function.comp_apply] at he
-  have hdig := Tile.Construction.Take.LastClosed.storeLabel_digit i .e true s u (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex i)
+  have hdig := Tile.Construction.Take.LastClosed.storeLabel_digit i .e true s u
+      (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex i)
   have hside : side = i := by
-    rcases Tile.Construction.Labels.SelExhaustion.spell_class Tile.Construction.Passes.Cbp.Static45.cbp side (odd, l) with h1 | h1
+    rcases Tile.Construction.Labels.SelExhaustion.spell_class
+        Tile.Construction.Passes.Cbp.Static45.cbp side (odd, l) with h1 | h1
     · have h2 : Tile.Construction.Labels.SelExhaustion.DigitBF side
-          (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
+          (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+              side)
             (Tile.Construction.Family.SelectSpelling.spell side (odd, l))) := h1.append _
       rw [he] at h2
       exact Tile.Construction.Labels.SelExhaustion.DigitBF.inj h2 hdig
     · have h2 : Tile.Construction.Labels.SelExhaustion.BStem
-          (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
+          (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+              side)
             (Tile.Construction.Family.SelectSpelling.spell side (odd, l))) := h1.append _
       rw [he] at h2
       exact absurd hdig.BFNs h2.not_BFNs
   subst hside
-  have hspell : Tile.Construction.Family.SelectSpelling.spell side (odd, l) = storeLabel side .e true s u :=
+  have hspell : Tile.Construction.Family.SelectSpelling.spell side (odd, l) =
+      storeLabel side .e true s u :=
     Tile.Construction.Frames.Frozen.label_injective _ he
-  obtain ⟨bp, hcls⟩ := Tile.Construction.Select.SpellStoreClassProved.spellStoreClass odd side l .e true s u hspell
+  obtain ⟨bp, hcls⟩ := Tile.Construction.Select.SpellStoreClassProved.spellStoreClass odd side l .e
+      true s u hspell
   exact ⟨rfl, l, bp, hl, hcls⟩
 
 /-! ## Heads and keyed returns -/
@@ -107,10 +121,13 @@ theorem cbp_store_class (side : Fin 4) (odd : Bool) (t : PTile) (i : Fin 4) (k :
 theorem head_mem (side : Fin 4) (odd : Bool) (key : Nat) :
     (cbpData side odd).head key ∈ (cbpData side odd).extras := by
   fin_cases side <;> cases odd <;>
-    simp only [cbpData, Tile.Construction.Family.Select.evenData, Tile.Construction.Family.Select.oddData, Tile.Construction.Select.Select.Data.elbow,
+    simp only [cbpData, Tile.Construction.Family.Select.evenData,
+        Tile.Construction.Family.Select.oddData, Tile.Construction.Select.Select.Data.elbow,
       Bool.false_eq_true, if_true, if_false, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
-      Tile.Construction.Select.Select.BF.data, Tile.Construction.Select.Select.BF1e.data, Tile.Construction.Select.Select.BF2e.data,
-      Tile.Construction.Select.Select.BF3e.data, Tile.Construction.Select.Select.BF0o.data, Tile.Construction.Select.Select.BF1o.data,
+      Tile.Construction.Select.Select.BF.data, Tile.Construction.Select.Select.BF1e.data,
+          Tile.Construction.Select.Select.BF2e.data,
+      Tile.Construction.Select.Select.BF3e.data, Tile.Construction.Select.Select.BF0o.data,
+          Tile.Construction.Select.Select.BF1o.data,
       Tile.Construction.Select.Select.BF2o.data, Tile.Construction.Select.Select.BF3o.data] <;>
     first
     | (unfold Tile.Construction.Select.Select.BF.head; split_ifs <;> simp [Tile.Construction.Select.Select.BF.extras])
@@ -124,7 +141,8 @@ theorem head_mem (side : Fin 4) (odd : Bool) (key : Nat) :
 
 /-- **No CBP head tile carries a prime TAKE face.** -/
 theorem head_not_takePrime (side : Fin 4) (odd : Bool) (key : Nat) (i : Fin 4) (k : Nat) :
-    ¬ Tile.Construction.Take.Prime.TakePrime i k (Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
+    ¬ Tile.Construction.Take.Prime.TakePrime i k (Tile.Construction.Frames.Frozen.tile
+        (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
       (GlueLift.liftTile (fun l => Tile.Construction.Family.SelectSpelling.spell side (odd, l))
         ((cbpData side odd).head key))) := by
   intro h
@@ -138,27 +156,36 @@ theorem head_not_takePrime (side : Fin 4) (odd : Bool) (key : Nat) (i : Fin 4) (
 /-- **No keyed-return tile carries a prime TAKE face.** -/
 theorem keyed_not_takePrime (side : Fin 4) (odd : Bool)
     (key : Tile.Construction.Family.SelectKeyedRoute.Key)
-    (t : TileType 3 (GluePort Tile.Construction.Family.SelectKeyedRoute.Port)) (i : Fin 4) (k : Nat) :
-    ¬ Tile.Construction.Take.Prime.TakePrime i k (Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
+    (t : TileType 3 (GluePort Tile.Construction.Family.SelectKeyedRoute.Port)) (i : Fin 4)
+        (k : Nat) :
+    ¬ Tile.Construction.Take.Prime.TakePrime i k (Tile.Construction.Frames.Frozen.tile
+        (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
       (GlueLift.liftTile (Tile.Construction.Family.SelectKeyedRoute.spell side odd key) t)) := by
   rintro ⟨s, u, -, hz⟩
-  rw [Tile.Construction.Frames.Frozen.tile_apply, Tile.Construction.Passes.Cbp.TakePrime.zp_fixed, GlueLift.liftTile_apply,
+  rw [Tile.Construction.Frames.Frozen.tile_apply, Tile.Construction.Passes.Cbp.TakePrime.zp_fixed,
+      GlueLift.liftTile_apply,
     Option.map_map] at hz
   obtain ⟨port, -, he⟩ := Option.map_eq_some_iff.mp hz
   simp only [Function.comp_apply] at he
-  have hdig := Tile.Construction.Take.LastClosed.storeLabel_digit i .e true s u (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex i)
+  have hdig := Tile.Construction.Take.LastClosed.storeLabel_digit i .e true s u
+      (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex i)
   have hside : side = i := by
     rcases Tile.Construction.Labels.SelExhaustion.route_class side odd key port with h1 | h1
-    · have h2 : Tile.Construction.Labels.SelExhaustion.DigitBF side (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
+    · have h2 : Tile.Construction.Labels.SelExhaustion.DigitBF side
+        (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+        side)
           (Tile.Construction.Family.SelectKeyedRoute.spell side odd key port)) := h1.append _
       rw [he] at h2
       exact Tile.Construction.Labels.SelExhaustion.DigitBF.inj h2 hdig
-    · have h2 : Tile.Construction.Labels.SelExhaustion.BStem (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
+    · have h2 : Tile.Construction.Labels.SelExhaustion.BStem
+        (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+        side)
           (Tile.Construction.Family.SelectKeyedRoute.spell side odd key port)) := h1.append _
       rw [he] at h2
       exact absurd hdig.BFNs h2.not_BFNs
   subst hside
-  exact keyed_spell_ne_store side odd key port .e true s u (Tile.Construction.Frames.Frozen.label_injective _ he)
+  exact keyed_spell_ne_store side odd key port .e true s u
+      (Tile.Construction.Frames.Frozen.label_injective _ he)
 
 /-! ## Station shapes -/
 
@@ -198,7 +225,8 @@ theorem sideTable_starts (side : Fin 4) (odd : Bool) :
 
 theorem phaseStart_header (root : Dispatch.Root) (phase : Nat) :
     ∃ header : InstalledCbp.Header, header ≠ .select ∧ root.phaseStart phase = header.index := by
-  unfold Dispatch.Root.phaseStart Tile.Construction.Align.Chain.phaseT Tile.Construction.Select.Select.BFTable.phaseStart
+  unfold Dispatch.Root.phaseStart Tile.Construction.Align.Chain.phaseT
+      Tile.Construction.Select.Select.BFTable.phaseStart
   have hs := sideTable_starts root.side (Tile.Construction.Align.PaceJ.passParity root.parity phase)
   split_ifs
   · exact ⟨.align, (fun h => nomatch h), hs.1⟩

@@ -8,8 +8,8 @@ import Tile.Construction.Progress.ReceiverIdentity
 /-! # Receiver-context identity in every actual history, finite or omega
 
 `docs/r5-colored-one-step-proof.md` §5 item 1 cites
-`Tile.Construction.Progress.ReceiverIdentity.context_unique`, which is stated for a finite `PlacementRun`.
-`ColoredScript` quantifies over every `LineageCertificate`, whose history may be
+`Tile.Construction.Progress.ReceiverIdentity.context_unique`, which is stated for a finite
+`PlacementRun`. `ColoredScript` quantifies over every `LineageCertificate`, whose history may be
 `.omega` (cold review the source analysis §6.1). This module removes the finiteness restriction:
 
 * `occurrence_eq_of_position`: in every `SourceHistory` (finite or omega) two noninitial
@@ -22,15 +22,22 @@ import Tile.Construction.Progress.ReceiverIdentity
 set_option autoImplicit false
 namespace Tile.Construction.Progress.ContextUnique
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Progress.ReceiverIdentity
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Progress.ReceiverIdentity
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 

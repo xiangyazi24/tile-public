@@ -3,8 +3,9 @@ Copyright (c) 2026 Xiang Huang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiang Huang
 -/
-/- Verified by the designated CHECK. Source-derived delta from an earlier draft: result c90cd63230abb3df7e849e5f428a060e980a39b9.
-Reuses accepted canonical prerequisite; original embedded copy is archived, not duplicated. -/
+/- Verified by the designated CHECK. Source-derived delta from an earlier draft: result
+c90cd63230abb3df7e849e5f428a060e980a39b9. Reuses accepted canonical prerequisite; original embedded
+copy is archived, not duplicated. -/
 import Tile.Construction.Select.StopCover
 import Tile.Construction.Select.PhaseZeroReturnCover
 import Tile.Construction.Invariant.FirstDecodeChronology
@@ -21,7 +22,8 @@ namespace Tile.Construction.Select.ExitCapGeometry
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
 open Tile.Checker.TreeStock (pos)
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Out.OutgoingSource
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Out.OutgoingSource
 open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
 open Tile.Construction.Select.ChainGeometry
 
@@ -71,14 +73,16 @@ theorem middle_component (context : ReceiverContext code) (column : Nat)
   let before : List (Tile.Construction.Prefix.Q6serGen.CKind × Int) :=
     [(.P, (context.C : Int)+2), (.F, (context.C : Int)+1)] ++ pre
   let after := post ++
-    (Tile.Construction.Chain.Chain.qtail 2 context.C ++ Tile.Construction.Chain.Chain.wtail context.C context.M)
+    (Tile.Construction.Chain.Chain.qtail 2 context.C ++
+        Tile.Construction.Chain.Chain.wtail context.C context.M)
   have pieces : receiverChainPieces context = before ++ (.M, (column : Int)) :: after := by
     dsimp only [receiverChainPieces, before, after]
     rw [split]
     simp only [List.append_assoc, List.cons_append, List.nil_append]
   have slot := middle_exit_get context.side (column : Int)
   rw [List.getElem?_map] at slot
-  cases hslot : (Tile.Construction.Prefix.ProbeTailDrivers.pmS context.side (.M, (column : Int)))[27]? with
+  cases hslot : (Tile.Construction.Prefix.ProbeTailDrivers.pmS context.side
+      (.M, (column : Int)))[27]? with
   | none => simp only [hslot, Option.map_none, reduceCtorEq] at slot
   | some move =>
     have position : move.1 = pos (32 * (column : Int)+31) 19 0 := by
@@ -95,12 +99,14 @@ theorem first_component (context : ReceiverContext code) :
           context.place (pos (32 * ((context.C : Int)+1) + 31) 18 1) := by
   let before : List (Tile.Construction.Prefix.Q6serGen.CKind × Int) := [(.P, (context.C : Int)+2)]
   let after := Tile.Construction.Chain.Chain.mtail context.C ++
-    (Tile.Construction.Chain.Chain.qtail 2 context.C ++ Tile.Construction.Chain.Chain.wtail context.C context.M)
+    (Tile.Construction.Chain.Chain.qtail 2 context.C ++
+        Tile.Construction.Chain.Chain.wtail context.C context.M)
   have pieces : receiverChainPieces context =
       before ++ (.F, (context.C : Int)+1) :: after := rfl
   have slot := first_cap_get context.side ((context.C : Int)+1)
   rw [List.getElem?_map] at slot
-  cases hslot : (Tile.Construction.Prefix.ProbeTailDrivers.pmS context.side (.F, (context.C : Int)+1))[25]? with
+  cases hslot : (Tile.Construction.Prefix.ProbeTailDrivers.pmS context.side
+      (.F, (context.C : Int)+1))[25]? with
   | none => simp only [hslot, Option.map_none, reduceCtorEq] at slot
   | some move =>
     have position : move.1 = pos (32 * ((context.C : Int)+1)+31) 18 1 := by
@@ -196,8 +202,10 @@ namespace Tile.Construction.Select.ExitCapCover
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
 open Tile.Checker.TreeStock (pos)
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
 open Tile.Construction.Passes.Out.OutgoingSource
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
@@ -273,7 +281,8 @@ theorem select_exit_cap_mem_cover {raw : RawSkeleton history} {N : Nat}
         · exact kind.elim
         · exact kind.elim
     | selectStation before _ oldChoice newChoice edge choiceStep =>
-      obtain ⟨_, _, _, _, advance⟩ := Tile.Construction.Invariant.SourceAncestry.stationEdge_facts edge
+      obtain ⟨_, _, _, _, advance⟩ := Tile.Construction.Invariant.SourceAncestry.stationEdge_facts
+          edge
       rcases advance with ⟨slot, _⟩ | ⟨_, nextColumn, _⟩ <;> omega
 
 /-- Exact indexed interface for any exit/cap branch of unchanged SELECT needs. -/

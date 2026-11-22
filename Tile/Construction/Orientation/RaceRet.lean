@@ -9,25 +9,28 @@ import Tile.Construction.Return.RetContactRun
 /-!
 # Orientation cone, RACE55 serial roles and the repaired RET rows
 
-A block of the cone `Src` of `Tile.Construction.Orientation.Cone` (field `orientation`): the RACE55 serial
-roles (bridge apex, claim, RET_START, AIN0; the fork is outside the cone) and the RET / RET_SIDE
-rows with an input assignment (`Tile.Construction.Return.RetContact.predOf`), at every outer frame `j` and side `s`.
+A block of the cone `Src` of `Tile.Construction.Orientation.Cone` (field `orientation`): the RACE55
+serial roles (bridge apex, claim, RET_START, AIN0; the fork is outside the cone) and the RET /
+RET_SIDE rows with an input assignment (`Tile.Construction.Return.RetContact.predOf`), at every
+outer frame `j` and side `s`.
 
 A source carries the U* membership of its tile (`hmem`): every child named by a family law is a
 U* tile by the hypothesis of the law, so the closure needs no separate forward membership lemma.
 
 `Case s` is the `ConeLaw` clause of one source, with one child outside the block: the side gate
-`Tile.Construction.Frames.FrozenBgateSides.key s j` on `Tile.Construction.Frames.FrozenBgateSides.inputDir s j` (the RET_SIDE `286`
-output, a BGATE_SIDE source).  `race_case` translates the six RACE55 serial laws
-(`Tile.Construction.Race.Contact`), `ret_case` the RET law (`Tile.Construction.Return.RetContact.ret_contact` with the one
-checker run `Tile.Construction.Return.RetContactRun.retCheck_true`).  The AIN0 child is RET row `150`, whose
+`Tile.Construction.Frames.FrozenBgateSides.key s j` on
+`Tile.Construction.Frames.FrozenBgateSides.inputDir s j` (the RET_SIDE `286` output, a BGATE_SIDE
+source).  `race_case` translates the six RACE55 serial laws (`Tile.Construction.Race.Contact`),
+`ret_case` the RET law (`Tile.Construction.Return.RetContact.ret_contact` with the one checker run
+`Tile.Construction.Return.RetContactRun.retCheck_true`).  The AIN0 child is RET row `150`, whose
 assigned input is `xp`.
 
 `hin`, `hinOK`: every input face is nonblank and is not a seed port face.  RACE55 serial inputs
 are never `zp`.  For RET rows, the assigned input face is nonblank by the propagation that assigns
-it (`Tile.Construction.Return.RetContact.predOf_face`), and every stripped RET label has byte `7` present and not
-`n` by the label grammar (`byte7_stripped`); a port label has byte `7` = `n` (`Tile.Construction.Seed.RootedNative.port_char`), and
-neither the side tag nor the frame suffix changes byte `7`.
+it (`Tile.Construction.Return.RetContact.predOf_face`), and every stripped RET label has byte `7`
+present and not `n` by the label grammar (`byte7_stripped`); a port label has byte `7` = `n`
+(`Tile.Construction.Seed.RootedNative.port_char`), and neither the side tag nor the frame suffix
+changes byte `7`.
 
 No `sorry`, `axiom` or `native_decide`; no stock is enumerated.
 -/
@@ -55,18 +58,21 @@ def byte7OK (x : String) : Bool :=
   | none => false
 
 /-- A label in the RET namespace `c43-r1-ret[` has byte `7` = `r`. -/
-theorem byte7_retNs {x : String} (h : Tile.Construction.Return.RetLabels.RetNs x) : byte7OK x = true := by
+theorem byte7_retNs {x : String} (h : Tile.Construction.Return.RetLabels.RetNs x) : byte7OK x =
+    true := by
   obtain ⟨t, ht⟩ := h
-  have hl : ("c43-r1-ret[" : String).toList = ['c', '4', '3', '-', 'r', '1', '-', 'r', 'e', 't', '['] := by
+  have hl : ("c43-r1-ret[" : String).toList = ['c', '4', '3', '-', 'r', '1', '-', 'r', 'e', 't',
+      '['] := by
     decide +kernel
   unfold byte7OK
   rw [← ht, hl]
   rfl
 
 /-- **Every stripped RET label passes `byte7OK`**: the RET namespace by the label grammar
-(`Tile.Construction.Return.RetLabels.stripped_ret`), and three closed checks for the PRB climb (`0`), the centre (`1`) and
-the seed link (`289`). -/
-theorem byte7_stripped (c : Tile.Construction.Return.Generated.Label) : byte7OK (stripped c) = true := by
+(`Tile.Construction.Return.RetLabels.stripped_ret`), and three closed checks for the PRB climb
+(`0`), the centre (`1`) and the seed link (`289`). -/
+theorem byte7_stripped (c : Tile.Construction.Return.Generated.Label) : byte7OK (stripped c) =
+    true := by
   by_cases h0 : c.val = 0
   · have hc : c = (⟨0, by decide⟩ : Tile.Construction.Return.Generated.Label) := Fin.ext h0
     rw [hc]
@@ -88,15 +94,20 @@ theorem in_row {i : ℕ} {p : Direction 3} (hp : predOf i = some p) :
   | none => rw [hc] at hi; cases hi
   | some c => exact ⟨c, rfl, byte7_stripped c⟩
 
-attribute [local irreducible] Tile.Construction.Labels.Inventory.r5Inventory Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+attribute [local irreducible] Tile.Construction.Labels.Inventory.r5Inventory
+    Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N starInventory
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairStock.E
+    Tile.Construction.Passes.Delay.DepositRepairStock.N starInventory
 attribute [local irreducible] Tile.Construction.Return.RetContact.retCheck
 
 /-- A label with an admissible byte `7` keeps it under a suffix and a frame. -/
 theorem not_port_of_byte7 (j : Fin 4) (a t : String) (ha : byte7OK a = true) :
-    ¬ Tile.Construction.Seed.RootedNative.portP (Tile.Construction.Frames.Frozen.label j (a ++ t)) := by
+    ¬ Tile.Construction.Seed.RootedNative.portP (Tile.Construction.Frames.Frozen.label j
+        (a ++ t)) := by
   rintro ⟨k, hk⟩
   have h := Tile.Construction.Seed.RootedNative.port_char k
   rw [← hk] at h
@@ -144,7 +155,8 @@ def input : Src → Direction 3
   | .ret j s _ p _ _ => rotD j s p
 
 theorem tileRaw_race (j s : Fin 4) (r : Role) (hr : Serial r)
-    (hmem : raceTile j s r ∈ starInventory.stock) : tileRaw (.race j s r hr hmem) = raceTile j s r :=
+    (hmem : raceTile j s r ∈ starInventory.stock) : tileRaw (.race j s r hr hmem) =
+        raceTile j s r :=
   rfl
 
 theorem tileRaw_ret (j s : Fin 4) (i : ℕ) (p : Direction 3) (hp : predOf i = some p)
@@ -165,9 +177,11 @@ theorem input_ret (j s : Fin 4) (i : ℕ) (p : Direction 3) (hp : predOf i = som
 theorem din_port (r : Role) (hr : Serial r) : ∃ b, nativeTile r (din r) = some b := by
   cases r with
   | fork p => exact absurd rfl (hr p)
-  | apex p k => exact ⟨_, (Tile.Construction.Race.Race55Source.nativeTile_some_iff _ _ _).mpr (.apexIn p k)⟩
+  | apex p k => exact ⟨_, (Tile.Construction.Race.Race55Source.nativeTile_some_iff _ _ _).mpr
+      (.apexIn p k)⟩
   | claim => exact ⟨_, (Tile.Construction.Race.Race55Source.nativeTile_some_iff _ _ _).mpr .claimIn⟩
-  | start k => exact ⟨_, (Tile.Construction.Race.Race55Source.nativeTile_some_iff _ _ _).mpr (.startIn k)⟩
+  | start k => exact ⟨_, (Tile.Construction.Race.Race55Source.nativeTile_some_iff _ _ _).mpr
+      (.startIn k)⟩
   | ain0 => exact ⟨_, (Tile.Construction.Race.Race55Source.nativeTile_some_iff _ _ _).mpr .ainIn⟩
 
 theorem din_ne_zp (r : Role) (hr : Serial r) : din r ≠ Tile.Construction.Race.Race55Source.zp := by
@@ -219,7 +233,8 @@ theorem tile_mem (s : Src) : tileRaw s ∈ nonblankStock := by
   exact ⟨star_mem s, Tile.Construction.Orientation.Projection.nonblank_of_face _ _ _ hl⟩
 
 /-- The certificate tile of a source. -/
-def tile (s : Src) : Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Tile := ⟨tileRaw s, tile_mem s⟩
+def tile (s : Src) : Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Tile :=
+    ⟨tileRaw s, tile_mem s⟩
 
 theorem tile_val (s : Src) : (tile s).val = tileRaw s := rfl
 
@@ -227,7 +242,8 @@ theorem tile_val (s : Src) : (tile s).val = tileRaw s := rfl
 
 /-- The child outside the block: the side gate of side `s`, outer frame `j`, on its input. -/
 def GateChild (u : PhysicalTile 3 String) (e : Direction 3) : Prop :=
-  ∃ j s : Fin 4, u = Tile.Construction.Frames.FrozenBgateSides.key s j ∧ e.opposite = Tile.Construction.Frames.FrozenBgateSides.inputDir s j
+  ∃ j s : Fin 4, u = Tile.Construction.Frames.FrozenBgateSides.key s j ∧ e.opposite =
+      Tile.Construction.Frames.FrozenBgateSides.inputDir s j
 
 /-- The `ConeLaw` clause of one source, with the side-gate child. -/
 def Case (s : Src) : Prop :=
@@ -263,7 +279,8 @@ theorem predOf_150 : predOf 150 = some Tile.Construction.Return.Generated.xp := 
     rw [Tile.Construction.Return.RetContact.predList_getD_of_lt 150 hk]
     exact Tile.Construction.Return.RetContact.propagate_preserves 150 1
       (by omega) 400 Tile.Construction.Return.RetContact.start (by rfl)
-  change Tile.Construction.Return.RetContact.dirOf (Tile.Construction.Return.RetContact.predList.getD 150 6) =
+  change Tile.Construction.Return.RetContact.dirOf
+      (Tile.Construction.Return.RetContact.predList.getD 150 6) =
     some Tile.Construction.Return.Generated.xp
   rw [h150]
   rfl
@@ -274,7 +291,8 @@ successor is RET row `150` on `θ(xp)`. -/
 theorem race_case_inner (j s : Fin 4) (r : Role) (hr : Serial r)
     (hmem : raceTile j s r ∈ starInventory.stock) (u : PhysicalTile 3 String) (e : Direction 3)
     (hu : u ∈ starInventory.stock)
-    (hpos : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw (tileRaw (.race j s r hr hmem)) u e) :
+    (hpos : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
+        (tileRaw (.race j s r hr hmem)) u e) :
     e = input (.race j s r hr hmem) ∨ ∃ s' : Src, tileRaw s' = u ∧ e.opposite = input s' := by
   rw [tileRaw_race] at hpos
   rw [input_race]
@@ -294,7 +312,8 @@ theorem race_case_inner (j s : Fin 4) (r : Role) (hr : Serial r)
       · exact Or.inl h
       · exact Or.inr (race_child j s _ serial_claim hu hx hd)
   | claim =>
-    rcases Tile.Construction.Race.Contact.claim_positive_contact j s u e hu hpos with ⟨h, -⟩ | ⟨hx, hd⟩
+    rcases Tile.Construction.Race.Contact.claim_positive_contact j s u e hu hpos with
+        ⟨h, -⟩ | ⟨hx, hd⟩
     · exact Or.inl h
     · exact Or.inr (race_child j s _ (serial_start _) hu hx hd)
   | start k =>
@@ -311,7 +330,8 @@ theorem race_case_inner (j s : Fin 4) (r : Role) (hr : Serial r)
       · exact Or.inl h
       · exact Or.inr (race_child j s _ serial_ain0 hu hx hd)
   | ain0 =>
-    rcases Tile.Construction.Race.Contact.ain0_positive_contact j s u e hu hpos with ⟨h, -⟩ | ⟨hx, hd⟩
+    rcases Tile.Construction.Race.Contact.ain0_positive_contact j s u e hu hpos with
+        ⟨h, -⟩ | ⟨hx, hd⟩
     · exact Or.inl h
     · refine Or.inr (ret_child j s 150 _ predOf_150 hu hx ?_)
       rw [hd, Tile.Construction.Race.RetFibre.rotD_eq_theta]
@@ -323,7 +343,8 @@ theorem ret_case (j s : Fin 4) (i : ℕ) (p : Direction 3) (hp : predOf i = some
   intro u e hu hpos
   rw [tileRaw_ret] at hpos
   rw [input_ret]
-  rcases Tile.Construction.Return.RetContact.ret_contact Tile.Construction.Return.RetContactRun.retCheck_true i p hp j s u e hu hpos with
+  rcases Tile.Construction.Return.RetContact.ret_contact
+      Tile.Construction.Return.RetContactRun.retCheck_true i p hp j s u e hu hpos with
     ⟨h, -⟩ | ⟨k, q, hq, hx, hd⟩ | ⟨hx, hd⟩ | ⟨hx, hd⟩
   · exact Or.inl h
   · exact Or.inr (Or.inl (ret_child j s k q hq hu hx hd))

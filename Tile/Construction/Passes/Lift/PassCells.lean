@@ -35,8 +35,10 @@ open Tile.Construction.Passes.Fan.StructuralGuide (Pt polyline axisSegment)
 /-! ### The +7 shear keeps every shifted source cell -/
 
 theorem shearGo_mem :
-    ∀ (xs : List Tile.Construction.Passes.Lift.Lft1Shear.Move) (oldPrev shiftedPrev : Tile.Construction.Passes.Lift.Lft1Shear.Move),
-      shiftedPrev.1 ∈ (Tile.Construction.Passes.Lift.Lft1Shear.shearGo oldPrev shiftedPrev xs).map Prod.fst ∧
+    ∀ (xs : List Tile.Construction.Passes.Lift.Lft1Shear.Move)
+        (oldPrev shiftedPrev : Tile.Construction.Passes.Lift.Lft1Shear.Move),
+      shiftedPrev.1 ∈ (Tile.Construction.Passes.Lift.Lft1Shear.shearGo oldPrev shiftedPrev xs).map
+          Prod.fst ∧
       ∀ m ∈ xs, (Tile.Construction.Passes.Lift.Lft1Shear.shifted m).1 ∈
         (Tile.Construction.Passes.Lift.Lft1Shear.shearGo oldPrev shiftedPrev xs).map Prod.fst := by
   intro xs
@@ -46,28 +48,36 @@ theorem shearGo_mem :
     intro oldPrev shiftedPrev
     unfold Tile.Construction.Passes.Lift.Lft1Shear.shearGo
     split_ifs
-    · obtain ⟨h1, h2⟩ := ih cur (Tile.Construction.Passes.Lift.Lft1Shear.afterBridge (Tile.Construction.Passes.Lift.Lft1Shear.shifted cur)
+    · obtain ⟨h1, h2⟩ := ih cur (Tile.Construction.Passes.Lift.Lft1Shear.afterBridge
+        (Tile.Construction.Passes.Lift.Lft1Shear.shifted cur)
         (Tile.Construction.Passes.Lift.Lft1Shear.crossedGlue oldPrev true) true)
       refine ⟨by simp [Tile.Construction.Passes.Lift.Lft1Shear.beforeBridge], ?_⟩
       intro m hm
       rcases List.mem_cons.mp hm with rfl | hm
-      · have h : (Tile.Construction.Passes.Lift.Lft1Shear.shifted m).1 ∈ (Tile.Construction.Passes.Lift.Lft1Shear.shearGo m
-            (Tile.Construction.Passes.Lift.Lft1Shear.afterBridge (Tile.Construction.Passes.Lift.Lft1Shear.shifted m)
-              (Tile.Construction.Passes.Lift.Lft1Shear.crossedGlue oldPrev true) true) rest).map Prod.fst := by
+      · have h : (Tile.Construction.Passes.Lift.Lft1Shear.shifted m).1 ∈
+          (Tile.Construction.Passes.Lift.Lft1Shear.shearGo m
+            (Tile.Construction.Passes.Lift.Lft1Shear.afterBridge
+                (Tile.Construction.Passes.Lift.Lft1Shear.shifted m)
+              (Tile.Construction.Passes.Lift.Lft1Shear.crossedGlue oldPrev true) true) rest).map
+                  Prod.fst := by
           simpa only [Tile.Construction.Passes.Lift.Lft1Shear.afterBridge] using h1
         simp only [List.map_cons, List.map_append, List.mem_cons, List.mem_append]
         first | exact h | exact Or.inr h | exact Or.inr (Or.inr h)
       · have h := h2 m hm
         simp only [List.map_cons, List.map_append, List.mem_cons, List.mem_append]
         first | exact h | exact Or.inr h | exact Or.inr (Or.inr h)
-    · obtain ⟨h1, h2⟩ := ih cur (Tile.Construction.Passes.Lift.Lft1Shear.afterBridge (Tile.Construction.Passes.Lift.Lft1Shear.shifted cur)
+    · obtain ⟨h1, h2⟩ := ih cur (Tile.Construction.Passes.Lift.Lft1Shear.afterBridge
+        (Tile.Construction.Passes.Lift.Lft1Shear.shifted cur)
         (Tile.Construction.Passes.Lift.Lft1Shear.crossedGlue oldPrev false) false)
       refine ⟨by simp [Tile.Construction.Passes.Lift.Lft1Shear.beforeBridge], ?_⟩
       intro m hm
       rcases List.mem_cons.mp hm with rfl | hm
-      · have h : (Tile.Construction.Passes.Lift.Lft1Shear.shifted m).1 ∈ (Tile.Construction.Passes.Lift.Lft1Shear.shearGo m
-            (Tile.Construction.Passes.Lift.Lft1Shear.afterBridge (Tile.Construction.Passes.Lift.Lft1Shear.shifted m)
-              (Tile.Construction.Passes.Lift.Lft1Shear.crossedGlue oldPrev false) false) rest).map Prod.fst := by
+      · have h : (Tile.Construction.Passes.Lift.Lft1Shear.shifted m).1 ∈
+          (Tile.Construction.Passes.Lift.Lft1Shear.shearGo m
+            (Tile.Construction.Passes.Lift.Lft1Shear.afterBridge
+                (Tile.Construction.Passes.Lift.Lft1Shear.shifted m)
+              (Tile.Construction.Passes.Lift.Lft1Shear.crossedGlue oldPrev false) false) rest).map
+                  Prod.fst := by
           simpa only [Tile.Construction.Passes.Lift.Lft1Shear.afterBridge] using h1
         simp only [List.map_cons, List.map_append, List.mem_cons, List.mem_append]
         first | exact h | exact Or.inr h | exact Or.inr (Or.inr h)
@@ -83,13 +93,16 @@ theorem shearGo_mem :
       · simp only [List.map_cons, List.mem_cons]
         exact Or.inr (h2 m hm)
 
-theorem shifted_mem_shearMoves (xs : List Tile.Construction.Passes.Lift.Lft1Shear.Move) (m : Tile.Construction.Passes.Lift.Lft1Shear.Move)
+theorem shifted_mem_shearMoves (xs : List Tile.Construction.Passes.Lift.Lft1Shear.Move)
+    (m : Tile.Construction.Passes.Lift.Lft1Shear.Move)
     (hm : m ∈ xs) :
-    (Tile.Construction.Passes.Lift.Lft1Shear.shifted m).1 ∈ (Tile.Construction.Passes.Lift.Lft1Shear.shearMoves xs).map Prod.fst := by
+    (Tile.Construction.Passes.Lift.Lft1Shear.shifted m).1 ∈
+        (Tile.Construction.Passes.Lift.Lft1Shear.shearMoves xs).map Prod.fst := by
   cases xs with
   | nil => cases hm
   | cons first rest =>
-    obtain ⟨h1, h2⟩ := shearGo_mem rest first (Tile.Construction.Passes.Lift.Lft1Shear.shifted first)
+    obtain ⟨h1, h2⟩ := shearGo_mem rest first (Tile.Construction.Passes.Lift.Lft1Shear.shifted
+                                                first)
     rcases List.mem_cons.mp hm with rfl | hm
     · exact h1
     · exact h2 m hm
@@ -144,7 +157,8 @@ theorem x_endpoint_two (x y z : Int) : (x, y, z) ∈ axisSegment (x - 2, y, z) (
 theorem lower_marker_mem (x y : Int) (first : Bool) :
     (x, y + (if first then 18 else 19), (if first then (1 : Int) else 0)) ∈
       Tile.Construction.Passes.Delay.StructuralRouteGeometry.lowerPoints x y first := by
-  unfold Tile.Construction.Passes.Delay.StructuralRouteGeometry.lowerPoints Tile.Construction.Passes.Delay.StructuralRouteGeometry.lowerCorners
+  unfold Tile.Construction.Passes.Delay.StructuralRouteGeometry.lowerPoints
+      Tile.Construction.Passes.Delay.StructuralRouteGeometry.lowerCorners
   dsimp only
   have h := polyline_segment_member
     [(x,y+8,4), (x,y+9,4), (x-1,y+9,4), (x-1,y+9,9),
@@ -163,8 +177,10 @@ theorem lower_marker_mem (x y : Int) (first : Bool) :
 
 /-- The head stop `(x, y+25, 4)`. -/
 theorem head_stop_mem (x y : Int) :
-    (x, y + 25, (4 : Int)) ∈ Tile.Construction.Passes.Delay.StructuralRouteGeometry.headPoints x y := by
-  unfold Tile.Construction.Passes.Delay.StructuralRouteGeometry.headPoints Tile.Construction.Passes.Delay.StructuralRouteGeometry.headCorners
+    (x, y + 25, (4 : Int)) ∈ Tile.Construction.Passes.Delay.StructuralRouteGeometry.headPoints x
+        y := by
+  unfold Tile.Construction.Passes.Delay.StructuralRouteGeometry.headPoints
+      Tile.Construction.Passes.Delay.StructuralRouteGeometry.headCorners
   have h := polyline_segment_member
     [(x,y+8,6), (x-2,y+8,6), (x-2,y+8,11), (x-2,y+24,11), (x-2,y+24,4)]
     (x-2, y+25, 4) (x, y+25, 4)
@@ -177,14 +193,16 @@ theorem head_stop_mem (x y : Int) :
 theorem serial_mem (xs : List Pt) (producer : Pt) (incoming : String) (edge : Nat → String)
     (finalPort : Option (Direction 3 × String)) (q : Pt) (hq : q ∈ xs) :
     pos q.1 q.2.1 q.2.2 ∈
-      (Tile.Construction.Passes.Lift.Lft1Route.serialPiece xs producer incoming edge finalPort).map Prod.fst := by
+      (Tile.Construction.Passes.Lift.Lft1Route.serialPiece xs producer incoming edge finalPort).map
+          Prod.fst := by
   obtain ⟨i, rfl⟩ := List.mem_iff_get.mp hq
   unfold Tile.Construction.Passes.Lift.Lft1Route.serialPiece
   simp only [List.map_map, Function.comp_def]
   exact List.mem_map.mpr ⟨i, List.mem_finRange i, rfl⟩
 
 /-- Segment `c` of the LIFT₁ route carries the lower marker at `x = 32c+31`. -/
-theorem route_marker_mem (p : Tile.Construction.Passes.Delay.Control.Parity) (k : Tile.Construction.Passes.Lift.Lft1Route.RouteKey)
+theorem route_marker_mem (p : Tile.Construction.Passes.Delay.Control.Parity)
+    (k : Tile.Construction.Passes.Lift.Lft1Route.RouteKey)
     (n c : Nat) (hc : c < n) :
     pos (32 * (c : Int) + 31) (if decide (c + 1 = n) then 18 else 19)
         (if decide (c + 1 = n) then 1 else 0) ∈
@@ -194,8 +212,10 @@ theorem route_marker_mem (p : Tile.Construction.Passes.Delay.Control.Parity) (k 
   rw [zero_add] at h
   have hseg : pos (32 * (c : Int) + 31) (if decide (c + 1 = n) then 18 else 19)
       (if decide (c + 1 = n) then 1 else 0) ∈
-      (Tile.Construction.Passes.Lift.Lft1Route.segmentPiece p k (decide (c + 1 = n)) (c + 1)).map Prod.fst := by
-    unfold Tile.Construction.Passes.Lift.Lft1Route.segmentPiece Tile.Construction.Passes.Lift.Lft1Route.lowerPiece
+      (Tile.Construction.Passes.Lift.Lft1Route.segmentPiece p k (decide (c + 1 = n)) (c + 1)).map
+          Prod.fst := by
+    unfold Tile.Construction.Passes.Lift.Lft1Route.segmentPiece
+        Tile.Construction.Passes.Lift.Lft1Route.lowerPiece
     simp only [List.map_append]
     refine List.mem_append_left _ (List.mem_append_left _ ?_)
     rw [hx]
@@ -207,29 +227,36 @@ theorem route_marker_mem (p : Tile.Construction.Passes.Delay.Control.Parity) (k 
   exact List.mem_flatMap.mpr ⟨c, by simpa using hc, hseg⟩
 
 /-- The LIFT₁ route head carries the stop `(-1,25,4)`. -/
-theorem route_stop_mem (p : Tile.Construction.Passes.Delay.Control.Parity) (k : Tile.Construction.Passes.Lift.Lft1Route.RouteKey)
+theorem route_stop_mem (p : Tile.Construction.Passes.Delay.Control.Parity)
+    (k : Tile.Construction.Passes.Lift.Lft1Route.RouteKey)
     (n : Nat) :
     pos (-1) 25 4 ∈ (Tile.Construction.Passes.Lift.Lft1Route.routePieceN p k n).map Prod.fst := by
   have h := head_stop_mem (-1) 0
   rw [zero_add] at h
-  unfold Tile.Construction.Passes.Lift.Lft1Route.routePieceN Tile.Construction.Passes.Lift.Lft1Route.headPiece
+  unfold Tile.Construction.Passes.Lift.Lft1Route.routePieceN
+      Tile.Construction.Passes.Lift.Lft1Route.headPiece
   simp only [List.map_append]
   exact List.mem_append_right _ (serial_mem _ _ _ _ _ _ h)
 
 /-! ### LIFT₁ station cells -/
 
 /-- Every LIFT₁ station places its north-shifted store cell. -/
-theorem store_cell_mem (p : Tile.Construction.Passes.Delay.Control.Parity) (s : Tile.Construction.Passes.Lift.Lft1Control.State)
+theorem store_cell_mem (p : Tile.Construction.Passes.Delay.Control.Parity)
+    (s : Tile.Construction.Passes.Lift.Lft1Control.State)
     (b : Bool) :
-    pos 2 (Tile.Construction.Passes.Delay.Store.sourceStoreY (Tile.Construction.Passes.Lift.Lft1Control.written s b) + 1) 0 ∈
+    pos 2 (Tile.Construction.Passes.Delay.Store.sourceStoreY
+        (Tile.Construction.Passes.Lift.Lft1Control.written s b) + 1) 0 ∈
       (Tile.Construction.Passes.Lift.Lft1Station.stationPiece p s b).map Prod.fst := by
-  have raw : pos 2 (Tile.Construction.Passes.Delay.Store.sourceStoreY (Tile.Construction.Passes.Lift.Lft1Control.written s b)) 0 ∈
+  have raw : pos 2 (Tile.Construction.Passes.Delay.Store.sourceStoreY
+      (Tile.Construction.Passes.Lift.Lft1Control.written s b)) 0 ∈
       (Tile.Construction.Passes.Lift.Lft1Store.rawStorePiece p s b).map Prod.fst := by
-    cases p <;> simp [Tile.Construction.Passes.Lift.Lft1Store.rawStorePiece, Tile.Construction.Passes.Lift.Lft1Store.evenTerminal,
+    cases p <;> simp [Tile.Construction.Passes.Lift.Lft1Store.rawStorePiece,
+        Tile.Construction.Passes.Lift.Lft1Store.evenTerminal,
       Tile.Construction.Passes.Lift.Lft1Store.oddTerminal]
   obtain ⟨⟨q, t⟩, hm, hq⟩ := List.mem_map.mp raw
   have native : Tile.Construction.Passes.Lift.Lft1Station.northShift
-      (Tile.Construction.Passes.Delay.Store.sourceStoreY (Tile.Construction.Passes.Lift.Lft1Control.written s b)) q ∈
+      (Tile.Construction.Passes.Delay.Store.sourceStoreY
+          (Tile.Construction.Passes.Lift.Lft1Control.written s b)) q ∈
       (Tile.Construction.Passes.Lift.Lft1Station.nativeStorePiece p s b).map Prod.fst := by
     unfold Tile.Construction.Passes.Lift.Lft1Station.nativeStorePiece
     rw [List.map_flatMap]
@@ -237,14 +264,17 @@ theorem store_cell_mem (p : Tile.Construction.Passes.Delay.Control.Parity) (s : 
     dsimp only
     split_ifs <;> simp
   have e : Tile.Construction.Passes.Lift.Lft1Station.northShift
-      (Tile.Construction.Passes.Delay.Store.sourceStoreY (Tile.Construction.Passes.Lift.Lft1Control.written s b)) q =
-      pos 2 (Tile.Construction.Passes.Delay.Store.sourceStoreY (Tile.Construction.Passes.Lift.Lft1Control.written s b) + 1) 0 := by
+      (Tile.Construction.Passes.Delay.Store.sourceStoreY
+          (Tile.Construction.Passes.Lift.Lft1Control.written s b)) q =
+      pos 2 (Tile.Construction.Passes.Delay.Store.sourceStoreY
+          (Tile.Construction.Passes.Lift.Lft1Control.written s b) + 1) 0 := by
     dsimp only at hq
     subst hq
     funext d
     fin_cases d <;> simp [Tile.Construction.Passes.Lift.Lft1Station.northShift, pos]
   rw [e] at native
-  unfold Tile.Construction.Passes.Lift.Lft1Station.stationPiece Tile.Construction.Passes.Lift.Lft1Station.nativeStationPiece
+  unfold Tile.Construction.Passes.Lift.Lft1Station.stationPiece
+      Tile.Construction.Passes.Lift.Lft1Station.nativeStationPiece
   simp only [List.map_append, List.mem_append]
   left; left; left; right
   exact native

@@ -23,22 +23,27 @@ open Tile.Construction.Passes.Out.OutgoingSource (SourcePiece WordVersion Native
 noncomputable section
 
 /-- Every source TRAVEL station retains exactly the annotated native cells. -/
-theorem native_station_positions (p : Parity) (s : Tile.Construction.Travel.TrvControl.State) (b : Bool) :
+theorem native_station_positions (p : Parity) (s : Tile.Construction.Travel.TrvControl.State)
+    (b : Bool) :
     (Tile.Construction.Travel.TrvStation.stationPiece p s b).map Prod.fst =
-    (Tile.Construction.Travel.J.entsT p b (Tile.Construction.Travel.TrvControl.written s b)).map (fun en => P en.c) := by
+    (Tile.Construction.Travel.J.entsT p b (Tile.Construction.Travel.TrvControl.written s b)).map
+        (fun en => P en.c) := by
   rw [Tile.Construction.Travel.J.stationPiece_eqT,←Tile.Construction.Travel.J.entsT_map]
   simp only [List.map_map,Function.comp_def,Tile.Construction.Passes.Lift.Lift1J.relabelMove]
 
 /-- Each actual local station has distinct positions. -/
-theorem native_station_positions_nodup (p : Parity) (s : Tile.Construction.Travel.TrvControl.State) (b : Bool) :
+theorem native_station_positions_nodup (p : Parity) (s : Tile.Construction.Travel.TrvControl.State)
+    (b : Bool) :
     ((Tile.Construction.Travel.TrvStation.stationPiece p s b).map Prod.fst).Nodup := by
   rw [native_station_positions]
   simpa only [List.map_map,Function.comp_def] using
-    ((Tile.Construction.Travel.J.allShapesT p b (Tile.Construction.Travel.TrvControl.written s b)).cells).map P_injective
+    ((Tile.Construction.Travel.J.allShapesT p b (Tile.Construction.Travel.TrvControl.written s
+        b)).cells).map P_injective
 
 /-- The actual reset-tail head is not in the emitted body; the whole
 source return, with that head retained, has distinct positions. -/
-theorem native_route_positions_nodup (p : Parity) (k : Tile.Construction.Travel.TrvKey.Key) (m : Nat) :
+theorem native_route_positions_nodup (p : Parity) (k : Tile.Construction.Travel.TrvKey.Key)
+    (m : Nat) :
     ((Tile.Construction.Travel.J.trvRoute p k m).map Prod.fst).Nodup := by
   have hfull : ((Tile.Construction.Passes.Out.BtermLiftJ.routeM m).map Prod.fst).Nodup := by
     rw [Tile.Construction.Passes.Out.BtermLiftJ.routeM_fst]
@@ -57,14 +62,17 @@ theorem native_route_positions_nodup (p : Parity) (k : Tile.Construction.Travel.
     obtain ⟨c,hc,he⟩ := List.mem_map.mp hf
     have he' := P_injective he
     subst c
-    exact Tile.Construction.Passes.Out.BtermLiftJ.cellsM_off m _ hc (by simp [Tile.Construction.Passes.Out.BtermLiftJ.blockersL])
+    exact Tile.Construction.Passes.Out.BtermLiftJ.cellsM_off m _ hc
+        (by simp [Tile.Construction.Passes.Out.BtermLiftJ.blockersL])
   have hsrc := List.nodup_cons.mpr ⟨hhead,hbody⟩
-  simpa only [Tile.Construction.Travel.J.trvRoute,Tile.Construction.Travel.J.outRouteRL,List.map_map,List.map_cons,
+  simpa only [Tile.Construction.Travel.J.trvRoute,Tile.Construction.Travel.J.outRouteRL,
+      List.map_map,List.map_cons,
     Function.comp_def,Tile.Construction.Passes.Lift.Lift1J.relabelMove] using hsrc
 
 /-- The native station slabs separate distinct positive source columns. -/
 theorem native_station_columns_disjoint (p : Parity) (b w c v : Bool)
-    (a z : Ent) (ha : a ∈ Tile.Construction.Travel.J.entsT p b w) (hz : z ∈ Tile.Construction.Travel.J.entsT p c v)
+    (a z : Ent) (ha : a ∈ Tile.Construction.Travel.J.entsT p b w)
+        (hz : z ∈ Tile.Construction.Travel.J.entsT p c v)
     (i j : Nat) (hij : i < j) :
     sx (32*(i : Int)) a.c ≠ sx (32*(j : Int)) z.c := by
   obtain ⟨hax,hal,har⟩ := (Tile.Construction.Travel.J.allShapesT p b w).slab a ha
@@ -93,16 +101,19 @@ theorem native_station_columns_disjoint (p : Parity) (b w c v : Bool)
 
 /-- The actual source station uses the positive column index, its actual
 prefix control state and its actual read bit. -/
-theorem station_positions (w : WordVersion) (p : Parity) (mode : Tile.Construction.Travel.TrvKey.Mode)
+theorem station_positions (w : WordVersion) (p : Parity)
+    (mode : Tile.Construction.Travel.TrvKey.Mode)
     (c : Fin w.bits.length) (turn : Fin 4) :
     ((SourcePiece.travelStation w p mode c).moves turn).map Prod.fst =
     (Tile.Construction.Travel.J.entsT p (w.bits[c.val])
       (Tile.Construction.Travel.TrvControl.written (Engine.stateAt (.travel mode) w.bits c.val)
         (w.bits[c.val]))).map (fun en => P (sx (32*(c.val : Int)) en.c)) := by
-  simp only [SourcePiece.moves,Tile.Construction.Passes.Out.OutgoingSource.shiftMoves,List.map_map,Function.comp_def]
+  simp only [SourcePiece.moves,Tile.Construction.Passes.Out.OutgoingSource.shiftMoves,List.map_map,
+      Function.comp_def]
   change (Tile.Construction.Travel.TrvStation.stationPiece p
       (Engine.stateAt (.travel mode) w.bits c.val) (w.bits[c.val])).map
-      (fun m => Position.translate (Tile.Construction.Passes.Out.OutgoingSource.columnOrigin w.bits.length c.val) m.1) = _
+      (fun m => Position.translate (Tile.Construction.Passes.Out.OutgoingSource.columnOrigin
+          w.bits.length c.val) m.1) = _
   have h := congrArg (List.map (Position.translate
     (Tile.Construction.Passes.Out.OutgoingSource.columnOrigin w.bits.length c.val)))
     (native_station_positions p (Engine.stateAt (.travel mode) w.bits c.val) (w.bits[c.val]))
@@ -115,7 +126,8 @@ theorem station_positions (w : WordVersion) (p : Parity) (mode : Tile.Constructi
   fin_cases q <;> simp [P,sx,Position.translate,add_comm]
 
 /-- Distinct actual station columns share no source position. -/
-theorem station_positions_disjoint (w : WordVersion) (p : Parity) (mode : Tile.Construction.Travel.TrvKey.Mode)
+theorem station_positions_disjoint (w : WordVersion) (p : Parity)
+    (mode : Tile.Construction.Travel.TrvKey.Mode)
     (c d : Fin w.bits.length) (hcd : c ≠ d) (turn : Fin 4) :
     List.Disjoint (((SourcePiece.travelStation w p mode c).moves turn).map Prod.fst)
       (((SourcePiece.travelStation w p mode d).moves turn).map Prod.fst) := by
@@ -129,7 +141,8 @@ theorem station_positions_disjoint (w : WordVersion) (p : Parity) (mode : Tile.C
   · exact native_station_columns_disjoint p _ _ _ _ z a hz ha d.val c.val hgt hh
 
 /-- Every actual source station has distinct positions after its column shift. -/
-theorem station_positions_nodup (w : WordVersion) (p : Parity) (mode : Tile.Construction.Travel.TrvKey.Mode)
+theorem station_positions_nodup (w : WordVersion) (p : Parity)
+    (mode : Tile.Construction.Travel.TrvKey.Mode)
     (c : Fin w.bits.length) (turn : Fin 4) :
     (((SourcePiece.travelStation w p mode c).moves turn).map Prod.fst).Nodup := by
   have h := native_station_positions_nodup p
@@ -151,9 +164,11 @@ theorem stations_positions_nodup (w : WordVersion) (p : Parity)
 
 /-- The actual rendered return retains its reset-tail head and has distinct
 positions for the original word and actual live key. -/
-theorem route_positions_nodup (w : WordVersion) (p : Parity) (mode : Tile.Construction.Travel.TrvKey.Mode)
+theorem route_positions_nodup (w : WordVersion) (p : Parity)
+    (mode : Tile.Construction.Travel.TrvKey.Mode)
     (key : Tile.Construction.Travel.TrvKey.Key)
-    (live : Tile.Construction.Travel.TrvControl.finalKey (Engine.finalState (.travel mode) w.bits)=some (.live key))
+    (live : Tile.Construction.Travel.TrvControl.finalKey
+        (Engine.finalState (.travel mode) w.bits)=some (.live key))
     (turn : Fin 4) :
     (((SourcePiece.travelRoute w p mode key live).moves turn).map Prod.fst).Nodup := by
   simpa only [SourcePiece.moves,List.map_map,Function.comp_def] using
@@ -169,7 +184,8 @@ theorem shearCell_sx (d : Int) (c : Pt) :
 
 /-- Even when its faces are repaired, the pending previous move is emitted
 at its retained position. -/
-theorem shearGoL_previous_mem (old shifted : Tile.Construction.Passes.Lift.Lift1J.MoveL) (rest : List Tile.Construction.Passes.Lift.Lift1J.MoveL) :
+theorem shearGoL_previous_mem (old shifted : Tile.Construction.Passes.Lift.Lift1J.MoveL)
+    (rest : List Tile.Construction.Passes.Lift.Lift1J.MoveL) :
     shifted.1 ∈ (Tile.Construction.Passes.Lift.Lift1J.shearGoL old shifted rest).map Prod.fst := by
   cases rest with
   | nil => exact List.mem_singleton_self _
@@ -181,13 +197,16 @@ theorem shearGoL_previous_mem (old shifted : Tile.Construction.Passes.Lift.Lift1
 insertion and face edits do not remove original vertices. -/
 theorem shearGoL_tail_mem (rest : List Tile.Construction.Passes.Lift.Lift1J.MoveL) :
     ∀ (old shifted m : Tile.Construction.Passes.Lift.Lift1J.MoveL), m ∈ rest →
-      (Tile.Construction.Passes.Lift.Lift1J.shiftedL m).1 ∈ (Tile.Construction.Passes.Lift.Lift1J.shearGoL old shifted rest).map Prod.fst := by
+      (Tile.Construction.Passes.Lift.Lift1J.shiftedL m).1 ∈
+          (Tile.Construction.Passes.Lift.Lift1J.shearGoL old shifted rest).map Prod.fst := by
   induction rest with
   | nil => intro old shifted m hm; cases hm
   | cons cur rest ih =>
     intro old shifted m hm
-    have hrec (next : Tile.Construction.Passes.Lift.Lift1J.MoveL) (hn : next.1=(Tile.Construction.Passes.Lift.Lift1J.shiftedL cur).1) :
-        (Tile.Construction.Passes.Lift.Lift1J.shiftedL m).1 ∈ (Tile.Construction.Passes.Lift.Lift1J.shearGoL cur next rest).map Prod.fst := by
+    have hrec (next : Tile.Construction.Passes.Lift.Lift1J.MoveL)
+        (hn : next.1=(Tile.Construction.Passes.Lift.Lift1J.shiftedL cur).1) :
+        (Tile.Construction.Passes.Lift.Lift1J.shiftedL m).1 ∈
+            (Tile.Construction.Passes.Lift.Lift1J.shearGoL cur next rest).map Prod.fst := by
       rcases List.mem_cons.mp hm with he | hm
       · subst m
         rw [←hn]
@@ -204,9 +223,11 @@ theorem shearGoL_tail_mem (rest : List Tile.Construction.Passes.Lift.Lift1J.Move
 
 /-- Every vertex of the exact original move list has an actual emitted
 sheared vertex; no equality of its possibly repaired tile is asserted. -/
-theorem shearMovesL_position_mem (ms : List Tile.Construction.Passes.Lift.Lift1J.MoveL) (m : Tile.Construction.Passes.Lift.Lift1J.MoveL)
+theorem shearMovesL_position_mem (ms : List Tile.Construction.Passes.Lift.Lift1J.MoveL)
+    (m : Tile.Construction.Passes.Lift.Lift1J.MoveL)
     (hm : m ∈ ms) :
-    (Tile.Construction.Passes.Lift.Lift1J.shiftedL m).1 ∈ (Tile.Construction.Passes.Lift.Lift1J.shearMovesL ms).map Prod.fst := by
+    (Tile.Construction.Passes.Lift.Lift1J.shiftedL m).1 ∈
+        (Tile.Construction.Passes.Lift.Lift1J.shearMovesL ms).map Prod.fst := by
   cases ms with
   | nil => cases hm
   | cons first rest =>
@@ -217,11 +238,13 @@ theorem shearMovesL_position_mem (ms : List Tile.Construction.Passes.Lift.Lift1J
 
 /-- An original unsheared station move has a genuinely emitted annotated
 sheared station entry at its shifted position. -/
-theorem stationPieceL_shifted_mem (p : Parity) (b v : Bool) (m : Tile.Construction.Passes.Lift.Lift1J.MoveL)
+theorem stationPieceL_shifted_mem (p : Parity) (b v : Bool)
+    (m : Tile.Construction.Passes.Lift.Lift1J.MoveL)
     (hm : m ∈ Tile.Construction.Passes.Lift.Lift1J.stationPieceL p b v) :
     ∃ en ∈ Tile.Construction.Passes.Lift.Lift1J.ents p b v, en.c = shearCell (P3 m.1) := by
   have hs := shearMovesL_position_mem _ m hm
-  change (Tile.Construction.Passes.Lift.Lift1J.shiftedL m).1 ∈ (Tile.Construction.Passes.Lift.Lift1J.stationL p b v).map Prod.fst at hs
+  change (Tile.Construction.Passes.Lift.Lift1J.shiftedL m).1 ∈
+      (Tile.Construction.Passes.Lift.Lift1J.stationL p b v).map Prod.fst at hs
   rw [←Tile.Construction.Passes.Lift.Lift1J.ents_map,List.map_map] at hs
   obtain ⟨en,hen,he⟩ := List.mem_map.mp hs
   have hc := congrArg P3 he
@@ -235,14 +258,16 @@ theorem actual_station_shifted_mem (w : WordVersion) (p : Parity)
     (a : Tile.Construction.Passes.Out.OutgoingSource.StringMove)
     (ha : a ∈ (SourcePiece.travelStation w p mode c).moves turn) :
     ∃ en ∈ Tile.Construction.Passes.Lift.Lift1J.ents p (w.bits[c.val])
-        (Tile.Construction.Travel.TrvControl.written (Engine.stateAt (.travel mode) w.bits c.val) (w.bits[c.val])),
+        (Tile.Construction.Travel.TrvControl.written (Engine.stateAt (.travel mode) w.bits c.val)
+            (w.bits[c.val])),
       shearCell (P3 a.1) = sx (32*(c.val : Int)) en.c := by
   have hp : a.1 ∈ ((SourcePiece.travelStation w p mode c).moves turn).map Prod.fst :=
     List.mem_map.mpr ⟨a,ha,rfl⟩
   rw [station_positions] at hp
   obtain ⟨enT,henT,he⟩ := List.mem_map.mp hp
   have hm : (P enT.c,enT.t) ∈ Tile.Construction.Passes.Lift.Lift1J.stationPieceL p (w.bits[c.val])
-      (Tile.Construction.Travel.TrvControl.written (Engine.stateAt (.travel mode) w.bits c.val) (w.bits[c.val])) := by
+      (Tile.Construction.Travel.TrvControl.written (Engine.stateAt (.travel mode) w.bits c.val)
+          (w.bits[c.val])) := by
     rw [←Tile.Construction.Travel.J.entsT_map]
     exact List.mem_map.mpr ⟨enT,henT,rfl⟩
   obtain ⟨en,hen,hcell⟩ := stationPieceL_shifted_mem _ _ _ _ hm
@@ -271,7 +296,8 @@ theorem actual_station_ne_head (w : WordVersion) (p : Parity)
   have hy := congrArg (fun q : Pt => q.2.1) hcell
   have hz := congrArg (fun q : Pt => q.2.2) hcell
   have hlen : w.bits.length-1+1=w.bits.length := by have := c.isLt;omega
-  simp only [sx,Tile.Construction.Passes.Out.BtermLiftJ.headCell,hlen,Tile.Construction.Passes.Out.BtermLiftJ.sh,
+  simp only [sx,Tile.Construction.Passes.Out.BtermLiftJ.headCell,hlen,
+      Tile.Construction.Passes.Out.BtermLiftJ.sh,
     Prod.fst_add,Prod.snd_add,zero_add,add_zero] at hx hy hz
   have hx31 : en.c.1=31 := by have := c.isLt;omega
   rcases hright hx31 with hend | hhigh
@@ -426,12 +452,14 @@ theorem bodyM_sigma_mem (m : Nat)
 head and its original body and excluding the reference successor LU. -/
 theorem route_positions (w : WordVersion) (p : Parity) (mode : Tile.Construction.Travel.TrvKey.Mode)
     (key : Tile.Construction.Travel.TrvKey.Key)
-    (live : Tile.Construction.Travel.TrvControl.finalKey (Engine.finalState (.travel mode) w.bits)=some (.live key))
+    (live : Tile.Construction.Travel.TrvControl.finalKey
+        (Engine.finalState (.travel mode) w.bits)=some (.live key))
     (turn : Fin 4) :
     ((SourcePiece.travelRoute w p mode key live).moves turn).map Prod.fst =
       P (Tile.Construction.Passes.Out.BtermLiftJ.headCell (w.bits.length-1)) ::
         (Tile.Construction.Passes.Out.BtermLiftJ.bodyM (w.bits.length-1)).map Prod.fst := by
-  simp only [SourcePiece.moves,Tile.Construction.Travel.J.trvRoute,Tile.Construction.Travel.J.outRouteRL,
+  simp only [SourcePiece.moves,Tile.Construction.Travel.J.trvRoute,
+      Tile.Construction.Travel.J.outRouteRL,
     List.map_map,List.map_cons,Function.comp_def,Tile.Construction.Passes.Lift.Lift1J.relabelMove]
 
 /-- An actual source station and the actual keyed return share no position.
@@ -439,8 +467,10 @@ The body case transfers a hypothetical collision through the same shear
 into the checked sheared LIFT station/route separation theorem. -/
 theorem station_route_positions_disjoint (w : WordVersion) (p : Parity)
     (mode : Tile.Construction.Travel.TrvKey.Mode) (key : Tile.Construction.Travel.TrvKey.Key)
-    (live : Tile.Construction.Travel.TrvControl.finalKey (Engine.finalState (.travel mode) w.bits)=some (.live key))
-    (c : Fin w.bits.length) (turn : Fin 4) (a b : Tile.Construction.Passes.Out.OutgoingSource.StringMove)
+    (live : Tile.Construction.Travel.TrvControl.finalKey
+        (Engine.finalState (.travel mode) w.bits)=some (.live key))
+    (c : Fin w.bits.length) (turn : Fin 4)
+        (a b : Tile.Construction.Passes.Out.OutgoingSource.StringMove)
     (ha : a ∈ (SourcePiece.travelStation w p mode c).moves turn)
     (hb : b ∈ (SourcePiece.travelRoute w p mode key live).moves turn) : a.1 ≠ b.1 := by
   have hp : b.1 ∈ ((SourcePiece.travelRoute w p mode key live).moves turn).map Prod.fst :=
@@ -454,7 +484,8 @@ theorem station_route_positions_disjoint (w : WordVersion) (p : Parity)
     have hroute := bodyM_sigma_mem (w.bits.length-1) r hr
     have hlen : w.bits.length-1+1=w.bits.length := by have := c.isLt;omega
     rw [hlen] at hroute
-    apply Tile.Construction.Passes.Lift.Lift1RouteJ.station_route_disjoint p _ _ en hen w.bits.length c.val c.isLt
+    apply Tile.Construction.Passes.Lift.Lift1RouteJ.station_route_disjoint p _ _ en hen
+        w.bits.length c.val c.isLt
       (shearCell (P3 r.1)) hroute
     have hs : en.c + sh32 (c.val : Int) = sx (32*(c.val : Int)) en.c := by
       rcases en.c with ⟨x,y,z⟩
@@ -479,7 +510,8 @@ theorem travel_positions_nodup (w : WordVersion) (p : Parity)
     obtain ⟨a,ha,rfl⟩ := List.mem_map.mp hx
     obtain ⟨c,hc,hac⟩ := List.mem_flatMap.mp ha
     obtain ⟨b,hb,rfl⟩ := List.mem_map.mp hy
-    exact station_route_positions_disjoint w p mode hkey.choose hkey.choose_spec c turn a b hac hb he
+    exact station_route_positions_disjoint w p mode hkey.choose hkey.choose_spec c turn a b hac hb
+        he
   · simpa only [List.flatMap_nil,List.map_nil,List.append_nil] using
       stations_positions_nodup w p mode turn
 
@@ -487,9 +519,11 @@ theorem travel_positions_nodup (w : WordVersion) (p : Parity)
 positions, including the actual route head and complete original body. -/
 theorem travel_placed_positions_nodup (w : WordVersion) (p : Parity)
     (mode : Tile.Construction.Travel.TrvKey.Mode) (f : NativeFrame) :
-    ((Tile.Construction.Intake.DeliveryMoves.placed f ((Tile.Construction.Arm.Passes.travelPieces w p mode).flatMap
+    ((Tile.Construction.Intake.DeliveryMoves.placed f ((Tile.Construction.Arm.Passes.travelPieces w
+        p mode).flatMap
       (fun piece => piece.moves f.turn))).map Prod.fst).Nodup :=
-  Tile.Construction.Passes.Lift.CopyConsistent.placed_positions_nodup f _ (travel_positions_nodup w p mode f.turn)
+  Tile.Construction.Passes.Lift.CopyConsistent.placed_positions_nodup f _
+      (travel_positions_nodup w p mode f.turn)
 
 end
 end Tile.Construction.Travel.Consistent

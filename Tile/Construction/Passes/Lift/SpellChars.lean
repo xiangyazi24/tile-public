@@ -17,9 +17,9 @@ import all Init.Data.String.Bootstrap
 /-!
 # Character-level form of the PROBE source spelling
 
-`labelChars` is the source spelling grammar `Tile.Construction.Prefix.ProbeReader.labelSpell` written over
-`List Char`: the same constructors, the same punctuation, list append in place of string
-append. `labelSpell_eq` proves, symbolically for every typed label, that
+`labelChars` is the source spelling grammar `Tile.Construction.Prefix.ProbeReader.labelSpell`
+written over `List Char`: the same constructors, the same punctuation, list append in place of
+string append. `labelSpell_eq` proves, symbolically for every typed label, that
 
   `labelSpell l = String.ofList (labelChars l)`.
 
@@ -112,25 +112,32 @@ theorem sourceName_eq (s : State) : sourceName s = String.ofList (nameChars s) :
   | head => kernel_rfl
   | bad => kernel_rfl
   | start p =>
-      change "PROBE6.S.b1.seen0.p" ++ bitsCode p.1 = String.ofList (chars% "PROBE6.S.b1.seen0.p" ++ bitsChars p.1)
+      change "PROBE6.S.b1.seen0.p" ++ bitsCode p.1 = String.ofList
+          (chars% "PROBE6.S.b1.seen0.p" ++ bitsChars p.1)
       rewrite [String.ofList_append, bitsCode_eq]
       kernel_rfl
   | digits0 p =>
-      change "PROBE6.P.b1.seen0.p" ++ bitsCode p.1 = String.ofList (chars% "PROBE6.P.b1.seen0.p" ++ bitsChars p.1)
+      change "PROBE6.P.b1.seen0.p" ++ bitsCode p.1 = String.ofList
+          (chars% "PROBE6.P.b1.seen0.p" ++ bitsChars p.1)
       rewrite [String.ofList_append, bitsCode_eq]
       kernel_rfl
   | digits1 borrow p =>
-      change "PROBE6.P.b" ++ boolCode borrow ++ ".seen1.p" ++ bitsCode p.1 = String.ofList (chars% "PROBE6.P.b" ++ boolChars borrow ++ chars% ".seen1.p" ++ bitsChars p.1)
+      change "PROBE6.P.b" ++ boolCode borrow ++ ".seen1.p" ++ bitsCode p.1 =
+          String.ofList (chars% "PROBE6.P.b" ++ boolChars borrow ++ chars% ".seen1.p" ++
+          bitsChars p.1)
       rewrite [String.ofList_append, String.ofList_append,
         String.ofList_append, bitsCode_eq, boolCode_eq]
       kernel_rfl
   | ending borrow p =>
-      change "PROBE6.E.b" ++ boolCode borrow ++ ".seen1.p" ++ bitsCode p.1 = String.ofList (chars% "PROBE6.E.b" ++ boolChars borrow ++ chars% ".seen1.p" ++ bitsChars p.1)
+      change "PROBE6.E.b" ++ boolCode borrow ++ ".seen1.p" ++ bitsCode p.1 =
+          String.ofList (chars% "PROBE6.E.b" ++ boolChars borrow ++ chars% ".seen1.p" ++
+          bitsChars p.1)
       rewrite [String.ofList_append, String.ofList_append,
         String.ofList_append, bitsCode_eq, boolCode_eq]
       kernel_rfl
   | done borrow =>
-      change "PROBE6.DONE.b" ++ boolCode borrow ++ ".seen1.p" = String.ofList (chars% "PROBE6.DONE.b" ++ boolChars borrow ++ chars% ".seen1.p")
+      change "PROBE6.DONE.b" ++ boolCode borrow ++ ".seen1.p" =
+          String.ofList (chars% "PROBE6.DONE.b" ++ boolChars borrow ++ chars% ".seen1.p")
       rewrite [String.ofList_append, String.ofList_append, boolCode_eq]
       kernel_rfl
 

@@ -69,7 +69,8 @@ theorem offset_origin (v : Position d) (k : ℕ) : (D.offset v).origin k = D.ori
   induction k with
   | zero => rfl
   | succ k ih =>
-      show Position.translate D.shift ((D.offset v).origin k) = Position.translate D.shift (D.origin k)
+      show Position.translate D.shift ((D.offset v).origin k) =
+          Position.translate D.shift (D.origin k)
       rw [ih]
 
 /-- **The obligations transport to every offset.** -/

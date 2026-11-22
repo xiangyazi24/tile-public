@@ -123,8 +123,8 @@ seam label on no face at all.
   `spell (s, resetTerminal p)` on the receiving face iff `(s', r) = (s, apex p 0)`. Each of the
   eight cases is one kernel enumeration of the 824 RACE55 indices.
 * `race55_source_fibre`: hence the source fibre is the singleton of the apex head generator.
-* `race55_seam_fibre`: transported through `Tile.Construction.Frames.Frozen.fibre_family`, the frame-two fibre is
-  `{apexHead s p}`.
+* `race55_seam_fibre`: transported through `Tile.Construction.Frames.Frozen.fibre_family`, the
+  frame-two fibre is `{apexHead s p}`.
 * `race55_framed_seam_fibre_empty` (`j ≠ 2`) and `race55_source_seam_fibre_empty` (the unframed
   family installed as frame zero): these fibres are empty on every face. The proof reads the last
   two characters only: the seam label ends in `F2`, a frame-zero RACE55 spelling ends in `e` and
@@ -157,8 +157,10 @@ private theorem label_eq (j : Fin 4) (x : String) :
 /-- Every RACE55 source spelling ends in `e` followed by its side digit (`#side0`, …, `#side3`). -/
 private theorem spell_tail (g : Tile.Construction.Race.Race55Source.Label) :
     Tile.Construction.Race.Race55Source.spell g =
-      (Tile.Construction.Race.Race55Source.baseSpell g.2 ++ "#sid") ++ ("e" ++ toString g.1.val) := by
-  unfold Tile.Construction.Race.Race55Source.spell Tile.Construction.Labels.SourceSpell.side Tile.Construction.Labels.SourceSpell.suffix
+      (Tile.Construction.Race.Race55Source.baseSpell g.2 ++ "#sid") ++
+          ("e" ++ toString g.1.val) := by
+  unfold Tile.Construction.Race.Race55Source.spell Tile.Construction.Labels.SourceSpell.side
+      Tile.Construction.Labels.SourceSpell.suffix
   rw [show "#side" = "#sid" ++ "e" from by decide]
   simp only [String.append_assoc]
 
@@ -171,29 +173,38 @@ private theorem side_tail (k : Fin 4) :
 /-- A RACE55 spelling framed in a frame other than two is never a seam label. The seam label
 ends in `F2`. A frame-zero spelling ends in `e` and a side digit. Frames one and three end in
 `F1` and `F3`. -/
-theorem framed_spell_ne_seamLabel (j : Fin 4) (hj : j ≠ 2) (g : Tile.Construction.Race.Race55Source.Label)
+theorem framed_spell_ne_seamLabel (j : Fin 4) (hj : j ≠ 2)
+    (g : Tile.Construction.Race.Race55Source.Label)
     (s : Fin 4) (p : Bool) :
-    Tile.Construction.Frames.Frozen.label j (Tile.Construction.Race.Race55Source.spell g) ≠ seamLabel s p := by
+    Tile.Construction.Frames.Frozen.label j (Tile.Construction.Race.Race55Source.spell g) ≠
+        seamLabel s p := by
   intro h
   unfold seamLabel at h
-  rw [label_eq, label_eq, show Tile.Construction.Frames.Frozen.suffix 2 = "@" ++ "F2" from by decide,
+  rw [label_eq, label_eq, show Tile.Construction.Frames.Frozen.suffix 2 = "@" ++
+      "F2" from by decide,
     ← String.append_assoc] at h
   match j, hj with
   | 0, _ =>
-    rw [show Tile.Construction.Frames.Frozen.suffix 0 = "" from by decide, String.append_empty, spell_tail] at h
+    rw [show Tile.Construction.Frames.Frozen.suffix 0 = "" from by decide, String.append_empty,
+        spell_tail] at h
     have ht := side_tail g.1
     exact ht.2 (fixed_suffix_inj _ _ _ _ ht.1 h).2
   | 1, _ =>
-    rw [show Tile.Construction.Frames.Frozen.suffix 1 = "@" ++ "F1" from by decide, ← String.append_assoc] at h
+    rw [show Tile.Construction.Frames.Frozen.suffix 1 = "@" ++
+        "F1" from by decide, ← String.append_assoc] at h
     exact absurd (fixed_suffix_inj _ _ _ _ (by decide) h).2 (by decide)
   | 3, _ =>
-    rw [show Tile.Construction.Frames.Frozen.suffix 3 = "@" ++ "F3" from by decide, ← String.append_assoc] at h
+    rw [show Tile.Construction.Frames.Frozen.suffix 3 = "@" ++
+        "F3" from by decide, ← String.append_assoc] at h
     exact absurd (fixed_suffix_inj _ _ _ _ (by decide) h).2 (by decide)
 
 /-- Every face label of a RACE55 source tile is a RACE55 spelling. -/
-theorem race55_face_spell {i : Tile.Construction.Race.Race55Source.Index} {e : Direction 3} {l : String}
-    (h : Tile.Construction.Race.Race55Source.stringFamily.gen i e = some l) : ∃ g, l = Tile.Construction.Race.Race55Source.spell g := by
-  change (Tile.Construction.Race.Race55Source.typedTile i e).map Tile.Construction.Race.Race55Source.spell = some l at h
+theorem race55_face_spell {i : Tile.Construction.Race.Race55Source.Index} {e : Direction 3}
+    {l : String}
+    (h : Tile.Construction.Race.Race55Source.stringFamily.gen i e = some l) : ∃ g, l =
+        Tile.Construction.Race.Race55Source.spell g := by
+  change (Tile.Construction.Race.Race55Source.typedTile i e).map
+      Tile.Construction.Race.Race55Source.spell = some l at h
   rcases hx : Tile.Construction.Race.Race55Source.typedTile i e with _ | g
   · rw [hx] at h
     cases h

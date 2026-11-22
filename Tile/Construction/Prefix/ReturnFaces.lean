@@ -20,9 +20,12 @@ receiver uniqueness is a separate obligation.
 set_option autoImplicit false
 namespace Tile.Construction.Prefix.ReturnFaces
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
-open Tile.Construction.Prefix.NativeReturn Tile.Construction.Prefix.StationShift Tile.Construction.Prefix.Station
-open Tile.Construction.Prefix.ReturnInternal Tile.Construction.Prefix.ResetReceivers Tile.Construction.Prefix.ReturnPath
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
+open Tile.Construction.Prefix.NativeReturn Tile.Construction.Prefix.StationShift
+open Tile.Construction.Prefix.Station
+open Tile.Construction.Prefix.ReturnInternal Tile.Construction.Prefix.ResetReceivers
+open Tile.Construction.Prefix.ReturnPath
 
 /-- The exact native label wrapper used on the return and LO pieces. -/
 def wrapped (s : State) (l : Label) : Label := if hasTail s then .downDown l else l

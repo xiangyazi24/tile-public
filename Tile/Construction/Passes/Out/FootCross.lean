@@ -31,13 +31,14 @@ The proof is a zone reduction, not an `omega` over leg pairs.
 1. **Zones** (`Zone H w`, `H = c/2`, `w` the centred offset of a cell in its owner's frame).
    Every own-chain cell has `-8 ≤ z ≤ 102`, and is either
    * a `Core` cell: in the home cube `[-H, H)³` and outside the four receiving strips widened by
-     one (`Tile.Construction.Passes.Out.RimBlank.chain_far_strip`), written as four linear disjunctions; or
+     one (`Tile.Construction.Passes.Out.RimBlank.chain_far_strip`), written as four linear
+     disjunctions; or
    * a `Transit` cell: outside the home cube, in the receiving strip of the neighbour across the
      crossed face, *with a lateral margin of `130`* from the neighbour's side faces
      (`leg_zone`, per leg and side, `omega` on the closed forms).  The margin is the extra fact
-     over `Tile.Construction.Native.ZoneTable.chainLegs_strip`; without it the strip abstraction is too coarse at the
-     block corners (a strip-1 cell at `(-H + 5, H - 1)` would touch a strip-0 cell of the block
-     above).  The real crossing legs sit at lateral offsets `[-32L - 20, -17]`, and
+     over `Tile.Construction.Native.ZoneTable.chainLegs_strip`; without it the strip abstraction is
+     too coarse at the block corners (a strip-1 cell at `(-H + 5, H - 1)` would touch a strip-0 cell
+     of the block above).  The real crossing legs sit at lateral offsets `[-32L - 20, -17]`, and
      `H ≥ 32L + 17R + 433`.
 2. **Geometry** (`zone_far`): two zone offsets of owners `b ≠ b'` are far.  The `z` band forces
    the same layer, `|w_x|, |w_y| ≤ H + 124` forces `|b - b'| ≤ 1` coordinatewise, and the eight
@@ -81,7 +82,8 @@ def Transit (H : ℤ) (w : Pt) : Prop :=
 
 /-! ## 2. Per leg: the `z` band, and transit cells with lateral margin -/
 
-/-- The per-leg tactic (`Tile.Construction.Native.ZoneTable.strip_ok` with the margins and the `z` band). -/
+/-- The per-leg tactic (`Tile.Construction.Native.ZoneTable.strip_ok` with the margins and the `z`
+band). -/
 macro "zone_ok " n:term : tactic => `(tactic| (
   intro side i u hlo hhi hu
   obtain ⟨hH, hR14, hRh, hb1, hb2, hL1⟩ := params $n

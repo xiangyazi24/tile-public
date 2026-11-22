@@ -25,19 +25,22 @@ def phaseRows (root : Root) (phase : Fin (root.content.n+1))
   (Tile.Construction.Transport.TrunkTraces.phaseTrace root phase c).row
 
 /-- Read/write bits of those exact rows, with the accepted padding convention. -/
-def phaseBeta (root : Root) (phase : Fin (root.content.n+1)) : Nat → Tile.Construction.Passes.Cbp.GridNodup.Bits :=
+def phaseBeta (root : Root) (phase : Fin (root.content.n+1)) : Nat →
+    Tile.Construction.Passes.Cbp.GridNodup.Bits :=
   beta (phaseRows root phase)
 
 /-- The source list is exactly one placed original full row, including all tiles. -/
 theorem phaseMoves_eq (root : Root) (phase : Fin (root.content.n+1)) :
     phaseMoves root phase = placed (root.phaseFrame phase.val)
-      (fullRow (phaseRows root phase) (Tile.Construction.Transport.TrunkTraces.phaseExit root phase)) := by
+      (fullRow (phaseRows root phase) (Tile.Construction.Transport.TrunkTraces.phaseExit root
+          phase)) := by
   simp only [phaseMoves,pieceMoves,Dispatch.SourcePiece.frame,Dispatch.SourcePiece.moves,
     fullRow,phaseRows,stationRaw,placed,List.map_append,List.map_flatMap,List.append_assoc]
 
 /-- Original unplaced phase geometry is the already checked CBP level. -/
 theorem phaseRow_cells (root : Root) (phase : Fin (root.content.n+1)) :
-    cells (fullRow (phaseRows root phase) (Tile.Construction.Transport.TrunkTraces.phaseExit root phase)) =
+    cells (fullRow (phaseRows root phase) (Tile.Construction.Transport.TrunkTraces.phaseExit root
+        phase)) =
       (Tile.Construction.Passes.Cbp.Level.cbpLevel (root.phaseParity phase.val)).cells
         (phaseBeta root phase) (root.phaseWord phase.val).bits.length :=
   fullRow_cells _ _
@@ -49,9 +52,11 @@ theorem phaseRows_b (root : Root) (phase : Fin (root.content.n+1))
   (Tile.Construction.Transport.TrunkTraces.phaseTrace root phase c).read_eq
 
 /-- Prefix/suffix scan composition identifies the actual emitted bit at a column. -/
-private theorem scanColumn_get {side : Fin 4} {odd : Bool} {D : Tile.Construction.Select.Select.Data}
+private theorem scanColumn_get {side : Fin 4} {odd : Bool}
+    {D : Tile.Construction.Select.Select.Data}
     (hM : Tile.Construction.Passes.Out.PrefixEffect.SameMachine (cbpData side odd) D) (start : Nat)
-    (word : List Bool) (h : Tile.Construction.Transport.TrunkTraces.ScanRun D start word) (c : Fin word.length) :
+    (word : List Bool) (h : Tile.Construction.Transport.TrunkTraces.ScanRun D start word)
+        (c : Fin word.length) :
     (D.tableScan start (Tile.Construction.Passes.Out.PrefixEffect.lift word)).2[c.val]? =
       some (Tile.Construction.Transport.TrunkTraces.scanColumn hM start word h c).row.bp := by
   let tr := Tile.Construction.Transport.TrunkTraces.scanColumn hM start word h c
@@ -72,14 +77,17 @@ private theorem scanColumn_get {side : Fin 4} {odd : Bool} {D : Tile.Constructio
 /-- Each actual phase write is the corresponding original exit-output bit. -/
 theorem phaseRows_bp (root : Root) (phase : Fin (root.content.n+1))
     (c : Fin (root.phaseWord phase.val).bits.length) :
-    (phaseRows root phase c).bp = (Tile.Construction.Transport.TrunkTraces.phaseExit root phase).output[c.val]'(by
+    (phaseRows root phase c).bp = (Tile.Construction.Transport.TrunkTraces.phaseExit root
+        phase).output[c.val]'(by
       rw [Tile.Construction.Select.Tail.output_length]; exact c.isLt) := by
   have hp := scanColumn_get
-    (Tile.Construction.Transport.TrunkTraces.sideTable_machine root.side (root.phaseParity phase.val))
+    (Tile.Construction.Transport.TrunkTraces.sideTable_machine root.side
+        (root.phaseParity phase.val))
     (root.phaseStart phase.val) (root.phaseWord phase.val).bits
     (Tile.Construction.Transport.TrunkTraces.phase_run root phase) c
   have hout := Tile.Construction.Transport.TrunkTraces.scanExit_output
-    (Tile.Construction.Transport.TrunkTraces.sideTable_machine root.side (root.phaseParity phase.val))
+    (Tile.Construction.Transport.TrunkTraces.sideTable_machine root.side
+        (root.phaseParity phase.val))
     (root.phaseStart phase.val) (root.phaseWord phase.val)
     (Tile.Construction.Transport.TrunkTraces.phase_run root phase)
     (Tile.Construction.Transport.TrunkTraces.phaseWord_pos root phase.val) (root.phaseKey phase.val)
@@ -120,8 +128,10 @@ theorem phase_word_length (root : Root) (phase : Fin (root.content.n+1)) :
   exact all phase.val phase.isLt
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
-  {G : (Tile.Construction.Tower.History.simulator code hcode hseed).State} {alpha : (code.system hcode).State}
-  {cert : Tile.Construction.Passes.Cbp.Adm0.LineageCertificate code hcode hseed G alpha} {x : Position 2}
+  {G : (Tile.Construction.Tower.History.simulator code hcode hseed).State}
+      {alpha : (code.system hcode).State}
+  {cert : Tile.Construction.Passes.Cbp.Adm0.LineageCertificate code hcode hseed G alpha}
+      {x : Position 2}
   {u : TileType 2 (GluePort code.Label)}
 
 /-- Original SELECT full row followed by the original CBP rows, before placement. -/
@@ -148,8 +158,10 @@ private theorem rowCells (sel : SourceSelection cert x u) (k : Fin (sel.root.con
 private theorem rowBeta_dom (sel : SourceSelection cert x u) (k : Fin (sel.root.content.n+2)) :
     ∀ a, rowBeta sel k a ∈ (Tile.Construction.Passes.Cbp.Level.cbpLevel (rowOdd sel k)).dom := by
   by_cases h : k.val = 0
-  · simpa only [rowBeta,rowOdd,dif_pos h,if_pos h,Tile.Construction.Passes.Cbp.Level.cbpLevel] using beta_dom (selectedRows sel)
-  · simpa only [rowBeta,rowOdd,dif_neg h,if_neg h,phaseBeta,Tile.Construction.Passes.Cbp.Level.cbpLevel] using
+  · simpa only [rowBeta,rowOdd,dif_pos h,if_pos h,Tile.Construction.Passes.Cbp.Level.cbpLevel] using
+      beta_dom (selectedRows sel)
+  · simpa only [rowBeta,rowOdd,dif_neg h,if_neg h,phaseBeta,
+      Tile.Construction.Passes.Cbp.Level.cbpLevel] using
       beta_dom (phaseRows sel.root ⟨k.val-1,by omega⟩)
 
 private theorem rowOdd_next (sel : SourceSelection cert x u)
@@ -167,7 +179,8 @@ private theorem rowOdd_next (sel : SourceSelection cert x u)
 
 private theorem rowCouple (sel : SourceSelection cert x u)
     (k l : Fin (sel.root.content.n+2)) (h : l.val = k.val+1) :
-    ∀ a, Tile.Construction.Passes.Cbp.Level.writeRead (rowBeta sel k a) (rowBeta sel l a) = true := by
+    ∀ a, Tile.Construction.Passes.Cbp.Level.writeRead (rowBeta sel k a) (rowBeta sel l a) =
+        true := by
   intro a
   have hl : l.val ≠ 0 := by omega
   have lenl : (sel.root.phaseWord (l.val-1)).bits.length = sel.role.word.bits.length :=
@@ -204,7 +217,8 @@ private theorem rowCouple (sel : SourceSelection cert x u)
       simp [rowBeta,hk,hl,beta,phaseBeta,hak,hal,Tile.Construction.Passes.Cbp.Level.writeRead]
 
 /-- Original rows translated into the single SELECT frame; all tile payloads are retained. -/
-def levelMoves (sel : SourceSelection cert x u) (k : Fin (sel.root.content.n+2)) : List StringMove :=
+def levelMoves (sel : SourceSelection cert x u) (k : Fin (sel.root.content.n+2)) :
+    List StringMove :=
   (rowMoves sel k).map fun m =>
     (Position.translate (Tile.Construction.Select.Select.pos 0 (17*(k.val:Int)) 0) m.1,m.2)
 
@@ -212,7 +226,8 @@ def levelMoves (sel : SourceSelection cert x u) (k : Fin (sel.root.content.n+2))
 theorem select_phases_subset (sel : SourceSelection cert x u) :
     ∀ m ∈ selectContinuation sel ++
       (List.finRange (sel.root.content.n+1)).flatMap (phaseMoves sel.root),
-    m ∈ placed sel.role.frame ((List.finRange (sel.root.content.n+2)).flatMap (levelMoves sel)) := by
+    m ∈ placed sel.role.frame ((List.finRange (sel.root.content.n+2)).flatMap
+        (levelMoves sel)) := by
   intro m hm
   rcases List.mem_append.mp hm with hs | hp
   · obtain ⟨q,hq,rfl⟩ := List.mem_map.mp (continuation_subset sel m hs)
@@ -237,7 +252,8 @@ theorem select_phases_subset (sel : SourceSelection cert x u) :
       simpa [rowMoves,k] using hq
     · rw [← heq]
       apply Prod.ext
-      · simp only [Root.phaseFrame,Tile.Construction.Tower.PredSeams.frame_shift_place,sel.root_frame,k]
+      · simp only [Root.phaseFrame,Tile.Construction.Tower.PredSeams.frame_shift_place,
+          sel.root_frame,k]
         rfl
       · rfl
 
@@ -247,7 +263,8 @@ open Tile.Construction.Passes.Fup.Consistent Tile.Construction.Passes.Fup.Level
 open Tile.Construction.Passes.Fup.Consistent
 
 private theorem parAt_succ (p : Bool) : ∀ j : Nat,
-    Tile.Construction.Passes.Fup.Stage.parAt p (j+1) = !(Tile.Construction.Passes.Fup.Stage.parAt p j) := by
+    Tile.Construction.Passes.Fup.Stage.parAt p (j+1) =
+        !(Tile.Construction.Passes.Fup.Stage.parAt p j) := by
   intro j
   induction j generalizing p with
   | zero => rfl
@@ -261,7 +278,8 @@ private theorem passParity_parAt (p : Bool) : ∀ j : Nat,
 /-- Every original FUP pass retains the common column domain of the root. -/
 theorem fup_word_length (root : Root) (j : Fin 9) :
     (root.fupWord j).bits.length = root.word.bits.length := by
-  have ho := Tile.Construction.Transport.TrunkTraces.phaseExit_output_fup root ⟨root.content.n,by omega⟩ rfl
+  have ho := Tile.Construction.Transport.TrunkTraces.phaseExit_output_fup root
+      ⟨root.content.n,by omega⟩ rfl
   have hl := congrArg List.length ho
   rw [Tile.Construction.Select.Tail.output_length,phase_word_length] at hl
   exact hl.symm
@@ -286,7 +304,8 @@ private theorem cbp_fup_couple (root : Root) : ∀ a,
   · have hb : a < (root.fupWord 0).bits.length := by omega
     simp only [phaseBeta,beta,dif_pos ha,fupBeta,Tile.Construction.Passes.Cbp.Level.writeRead]
     rw [phaseRows_bp,List.getD_eq_getElem _ _ hb]
-    have he := Tile.Construction.Transport.TrunkTraces.phaseExit_output_fup root ⟨root.content.n,by omega⟩ rfl
+    have he := Tile.Construction.Transport.TrunkTraces.phaseExit_output_fup root
+        ⟨root.content.n,by omega⟩ rfl
     simp only [he]
     simp
   · have hb : ¬a < (root.fupWord 0).bits.length := by omega
@@ -302,7 +321,8 @@ private theorem cbp_fup_disjoint (sel : SourceSelection cert x u) :
         sel.role.word.bits.length).map (· + up 0)) := by
   rw [cbp_fup_parity]
   exact pair_disjoint (β := phaseBeta sel.root ⟨sel.root.content.n,by omega⟩)
-    (β' := fupBeta sel.root 0) (cbp_fup_ok _) (Tile.Construction.Passes.Cbp.Level.cbpLevel_ok _) (fupLevel_ok _ _)
+    (β' := fupBeta sel.root 0) (cbp_fup_ok _) (Tile.Construction.Passes.Cbp.Level.cbpLevel_ok _)
+        (fupLevel_ok _ _)
     (by simpa only [phaseBeta,Tile.Construction.Passes.Cbp.Level.cbpLevel] using
       beta_dom (phaseRows sel.root ⟨sel.root.content.n,by omega⟩))
     (by simpa only [cbp_fup_parity] using fupBeta_dom sel.root 0)
@@ -330,30 +350,38 @@ private theorem ofsAt_eq (v : Position 3) : ∀ j : Nat,
       Position.translate (Tile.Construction.Select.Select.pos 0 (17*(j:Int)) (7*(j:Int))) v := by
   intro j
   induction j generalizing v with
-  | zero => funext axis; fin_cases axis <;> simp [Tile.Construction.Passes.Fup.Stage.ofsAt,Position.translate,Tile.Construction.Select.Select.pos]
+  | zero => funext axis; fin_cases axis <;> simp [Tile.Construction.Passes.Fup.Stage.ofsAt,
+      Position.translate,Tile.Construction.Select.Select.pos]
   | succ j ih =>
     rw [Tile.Construction.Passes.Fup.Stage.ofsAt,ih]
     funext axis
-    fin_cases axis <;> simp [Position.translate,Tile.Construction.Select.Select.pos,Tile.Construction.Passes.Fup.Seam.V,
-      Tile.Construction.Passes.Fup.PieceGenerated.pos,Tile.Checker.TreeStock.pos,Matrix.vecHead,Matrix.vecTail] <;> omega
+    fin_cases axis <;> simp [Position.translate,Tile.Construction.Select.Select.pos,
+        Tile.Construction.Passes.Fup.Seam.V,
+      Tile.Construction.Passes.Fup.PieceGenerated.pos,Tile.Checker.TreeStock.pos,Matrix.vecHead,
+          Matrix.vecTail] <;> omega
 
 /-- Exact placement of original FUP passes in the original SELECT/root frame. -/
 theorem fup_frame_place (root : Root) (j : Fin 9) (q : Position 3) :
     (root.fupFrame j).place q = root.frame.place
-      (Position.translate (Tile.Construction.Select.Select.pos 0 (17*((root.content.n+2+j.val:Nat):Int))
+      (Position.translate (Tile.Construction.Select.Select.pos 0
+          (17*((root.content.n+2+j.val:Nat):Int))
         (7*(j.val:Int))) q) := by
-  simp only [Root.fupFrame,Root.fupFirstFrame,Tile.Construction.Tower.PredSeams.frame_shift_place,ofsAt_eq]
+  simp only [Root.fupFrame,Root.fupFirstFrame,Tile.Construction.Tower.PredSeams.frame_shift_place,
+      ofsAt_eq]
   apply congrArg root.frame.place
   funext axis
-  fin_cases axis <;> simp [Position.translate,Tile.Construction.Select.Select.pos,Tile.Checker.TreeStock.pos,Matrix.vecHead,Matrix.vecTail] <;> omega
+  fin_cases axis <;> simp [Position.translate,Tile.Construction.Select.Select.pos,
+                      Tile.Checker.TreeStock.pos,Matrix.vecHead,Matrix.vecTail] <;> omega
 
 /-- Original full SELECT/CBP rows followed by the original nine FUP source rows. -/
 def allRows (sel : SourceSelection cert x u) (k : Fin (sel.root.content.n+11)) : List StringMove :=
   if h : k.val < sel.root.content.n+2 then rowMoves sel ⟨k.val,h⟩
-  else Tile.Construction.Passes.Fup.Consistent.sourceRow sel.root ⟨k.val-(sel.root.content.n+2),by omega⟩
+  else Tile.Construction.Passes.Fup.Consistent.sourceRow sel.root
+          ⟨k.val-(sel.root.content.n+2),by omega⟩
 
 def allData (sel : SourceSelection cert x u) (k : Fin (sel.root.content.n+11)) : LevelData :=
-  if h : k.val < sel.root.content.n+2 then Tile.Construction.Passes.Cbp.Level.cbpLevel (rowOdd sel ⟨k.val,h⟩)
+  if h : k.val < sel.root.content.n+2 then Tile.Construction.Passes.Cbp.Level.cbpLevel
+                                              (rowOdd sel ⟨k.val,h⟩)
   else fupLevel ⟨k.val-(sel.root.content.n+2),by omega⟩
     (sel.root.fupParity ⟨k.val-(sel.root.content.n+2),by omega⟩)
 
@@ -364,7 +392,8 @@ def allBeta (sel : SourceSelection cert x u) (k : Fin (sel.root.content.n+11)) :
 def allOffset (sel : SourceSelection cert x u) (k : Fin (sel.root.content.n+11)) : Pt :=
   (0,17*(k.val:Int),7*((k.val-(sel.root.content.n+2):Nat):Int))
 
-def allLevelMoves (sel : SourceSelection cert x u) (k : Fin (sel.root.content.n+11)) : List StringMove :=
+def allLevelMoves (sel : SourceSelection cert x u) (k : Fin (sel.root.content.n+11)) :
+    List StringMove :=
   (allRows sel k).map fun m =>
     (Position.translate (Tile.Construction.Select.Select.pos 0 (17*(k.val:Int))
       (7*((k.val-(sel.root.content.n+2):Nat):Int))) m.1,m.2)
@@ -391,14 +420,17 @@ private theorem allCells (sel : SourceSelection cert x u) (k : Fin (sel.root.con
     apply List.map_congr_left
     intro m _
     apply Prod.ext
-    · simp [Tile.Construction.Passes.Lift.Lift1J.P3,allOffset,Position.translate,Tile.Construction.Select.Select.pos,add_comm]
-    · apply Prod.ext <;> simp [Tile.Construction.Passes.Lift.Lift1J.P3,allOffset,Position.translate,Tile.Construction.Select.Select.pos,add_comm]
+    · simp [Tile.Construction.Passes.Lift.Lift1J.P3,allOffset,Position.translate,
+        Tile.Construction.Select.Select.pos,add_comm]
+    · apply Prod.ext <;> simp [Tile.Construction.Passes.Lift.Lift1J.P3,allOffset,Position.translate,
+        Tile.Construction.Select.Select.pos,add_comm]
   rw [ht]
   congr 1
   by_cases h : k.val < sel.root.content.n+2
   · simp only [allRows,allData,allBeta,dif_pos h]; exact rowCells sel _
   · simp only [allRows,allData,allBeta,dif_neg h]
-    rw [Tile.Construction.Passes.Fup.Consistent.sourceRow_cells,fup_word_length,selected_root_length]
+    rw [Tile.Construction.Passes.Fup.Consistent.sourceRow_cells,fup_word_length,
+        selected_root_length]
 
 private theorem shifted_disjoint {A B : List Pt} {v w : Pt} {dz : Int}
     (h : List.Disjoint A (B.map (· + up dz))) (hw : w = v + up dz) :
@@ -422,8 +454,10 @@ private theorem allPair (sel : SourceSelection cert x u)
   · have hk : k.val < sel.root.content.n+2 := by omega
     apply shifted_disjoint (dz := 0)
     · simp only [allData,allBeta,dif_pos hk,dif_pos hl]
-      have dis := pair_disjoint (Tile.Construction.Passes.Cbp.Level.cbp_cbp_ok (rowOdd sel ⟨k.val,hk⟩))
-        (Tile.Construction.Passes.Cbp.Level.cbpLevel_ok _) (Tile.Construction.Passes.Cbp.Level.cbpLevel_ok _)
+      have dis := pair_disjoint (Tile.Construction.Passes.Cbp.Level.cbp_cbp_ok
+          (rowOdd sel ⟨k.val,hk⟩))
+        (Tile.Construction.Passes.Cbp.Level.cbpLevel_ok _)
+            (Tile.Construction.Passes.Cbp.Level.cbpLevel_ok _)
         (rowBeta_dom sel ⟨k.val,hk⟩)
         (by simpa only [rowOdd_next sel ⟨k.val,hk⟩ ⟨l.val,hl⟩ hs] using rowBeta_dom sel ⟨l.val,hl⟩)
         (rowCouple sel ⟨k.val,hk⟩ ⟨l.val,hl⟩ hs) sel.role.word.bits.length
@@ -453,7 +487,8 @@ theorem select_cbp_fup_subset (sel : SourceSelection cert x u) :
     ∀ m ∈ (selectContinuation sel ++
       (List.finRange (sel.root.content.n+1)).flatMap (phaseMoves sel.root)) ++
       (List.finRange 9).flatMap (Tile.Construction.Intake.DeliveryMoves.fupMoves sel.root),
-    m ∈ placed sel.role.frame ((List.finRange (sel.root.content.n+11)).flatMap (allLevelMoves sel)) := by
+    m ∈ placed sel.role.frame ((List.finRange (sel.root.content.n+11)).flatMap
+        (allLevelMoves sel)) := by
   intro m hm
   rcases List.mem_append.mp hm with hcbp | hfup
   · obtain ⟨q,hq,rfl⟩ := List.mem_map.mp (select_phases_subset sel m hcbp)
@@ -470,7 +505,8 @@ theorem select_cbp_fup_subset (sel : SourceSelection cert x u) :
     have hk : ¬k.val < sel.root.content.n+2 := by dsimp [k]; omega
     have hjk : k.val-(sel.root.content.n+2) = j.val := by dsimp [k]; omega
     apply List.mem_map.mpr
-    refine ⟨(Position.translate (Tile.Construction.Select.Select.pos 0 (17*(k.val:Int)) (7*(j.val:Int))) q.1,q.2),
+    refine ⟨(Position.translate (Tile.Construction.Select.Select.pos 0 (17*(k.val:Int))
+        (7*(j.val:Int))) q.1,q.2),
       List.mem_flatMap.mpr ⟨k,List.mem_finRange _,?_⟩,?_⟩
     · simp only [allLevelMoves,allRows,dif_neg hk,hjk]
       apply List.mem_map.mpr
@@ -487,11 +523,14 @@ private theorem fan_word_length (root : Root) : root.fanWord.bits.length = root.
 
 private theorem fan_frame_place (root : Root) (q : Position 3) :
     root.fanFrame.place q = root.frame.place
-      (Position.translate (Tile.Construction.Select.Select.pos 0 (17*((root.content.n+11:Nat):Int)) 63) q) := by
-  simp only [Root.fanFrame,Root.fupFirstFrame,Tile.Construction.Tower.PredSeams.frame_shift_place,ofsAt_eq]
+      (Position.translate (Tile.Construction.Select.Select.pos 0 (17*((root.content.n+11:Nat):Int))
+          63) q) := by
+  simp only [Root.fanFrame,Root.fupFirstFrame,Tile.Construction.Tower.PredSeams.frame_shift_place,
+      ofsAt_eq]
   apply congrArg root.frame.place
   funext axis
-  fin_cases axis <;> simp [Position.translate,Tile.Construction.Select.Select.pos,Tile.Checker.TreeStock.pos,
+  fin_cases axis <;> simp [Position.translate,Tile.Construction.Select.Select.pos,
+      Tile.Checker.TreeStock.pos,
     Matrix.vecHead,Matrix.vecTail] <;> omega
 
 private theorem fan_parity (root : Root) : root.fanParity = !(root.fupParity 8) := by
@@ -500,14 +539,17 @@ private theorem fan_parity (root : Root) : root.fanParity = !(root.fupParity 8) 
   exact parAt_succ _ 8
 
 private theorem fup_fan_couple (root : Root) : ∀ a,
-    Tile.Construction.Passes.Fup.Level.readRead (fupBeta root 8 a) (Tile.Construction.Passes.Fan.Consistent.fanBeta root a) = true := by
+    Tile.Construction.Passes.Fup.Level.readRead (fupBeta root 8 a)
+        (Tile.Construction.Passes.Fan.Consistent.fanBeta root a) = true := by
   intro a
   by_cases ha : a < root.fanWord.bits.length
-  · simp only [Tile.Construction.Passes.Fup.Level.readRead,fupBeta,Tile.Construction.Passes.Fan.Consistent.fanBeta,dif_pos ha]
+  · simp only [Tile.Construction.Passes.Fup.Level.readRead,fupBeta,
+      Tile.Construction.Passes.Fan.Consistent.fanBeta,dif_pos ha]
     have hb : a < (root.fupWord 8).bits.length := ha
     rw [List.getD_eq_getElem _ _ hb]
     simp only [Root.fupWord,Root.fanWord,beq_self_eq_true]
-  · simp only [Tile.Construction.Passes.Fup.Level.readRead,fupBeta,Tile.Construction.Passes.Fan.Consistent.fanBeta,dif_neg ha]
+  · simp only [Tile.Construction.Passes.Fup.Level.readRead,fupBeta,
+      Tile.Construction.Passes.Fan.Consistent.fanBeta,dif_neg ha]
     have hb : ¬a < (root.fupWord 8).bits.length := ha
     rw [List.getD_eq_default _ false (Nat.le_of_not_gt hb)]
     rfl
@@ -515,13 +557,16 @@ private theorem fup_fan_couple (root : Root) : ∀ a,
 private theorem fup_fan_disjoint (sel : SourceSelection cert x u) (bay : Fin 3) :
     List.Disjoint ((fupLevel 8 (sel.root.fupParity 8)).cells (fupBeta sel.root 8)
       sel.role.word.bits.length)
-      (((fanLevel sel.root.fanParity bay).cells (Tile.Construction.Passes.Fan.Consistent.fanBeta sel.root)
+      (((fanLevel sel.root.fanParity bay).cells (Tile.Construction.Passes.Fan.Consistent.fanBeta
+          sel.root)
         sel.role.word.bits.length).map (· + up 7)) := by
   rw [fan_parity]
-  exact pair_disjoint (β := fupBeta sel.root 8) (β' := Tile.Construction.Passes.Fan.Consistent.fanBeta sel.root)
+  exact pair_disjoint (β := fupBeta sel.root 8) (β' :=
+      Tile.Construction.Passes.Fan.Consistent.fanBeta sel.root)
     (fup_fan_ok _ bay) (fupLevel_ok _ _) (fanLevel_ok _ _)
     (fupBeta_dom sel.root 8)
-    (by simpa only [fan_parity] using Tile.Construction.Passes.Fan.Consistent.fanBeta_dom sel.root bay)
+    (by simpa only [fan_parity] using Tile.Construction.Passes.Fan.Consistent.fanBeta_dom sel.root
+            bay)
     (fup_fan_couple sel.root) _
 
 /-- The already fixed full original rows, with the actual FAN row appended once. -/
@@ -533,12 +578,17 @@ def deliveryLevelMoves (sel : SourceSelection cert x u) (bay : Fin 3)
 
 private def deliveryData (sel : SourceSelection cert x u) (bay : Fin 3)
     (k : Fin (sel.root.content.n+12)) : LevelData :=
-  if h : k.val < sel.root.content.n+11 then allData sel ⟨k.val,h⟩ else fanLevel sel.root.fanParity bay
+  if h : k.val < sel.root.content.n+11 then allData sel ⟨k.val,h⟩ else
+                                              fanLevel sel.root.fanParity bay
 
-private def deliveryBeta (sel : SourceSelection cert x u) (k : Fin (sel.root.content.n+12)) : Nat → Bits :=
-  if h : k.val < sel.root.content.n+11 then allBeta sel ⟨k.val,h⟩ else Tile.Construction.Passes.Fan.Consistent.fanBeta sel.root
+private def deliveryBeta (sel : SourceSelection cert x u) (k : Fin (sel.root.content.n+12)) : Nat →
+    Bits :=
+  if h : k.val < sel.root.content.n+11 then allBeta sel ⟨k.val,h⟩ else
+                                              Tile.Construction.Passes.Fan.Consistent.fanBeta
+                                                  sel.root
 
-private def deliveryOffset (sel : SourceSelection cert x u) (k : Fin (sel.root.content.n+12)) : Pt :=
+private def deliveryOffset (sel : SourceSelection cert x u) (k : Fin (sel.root.content.n+12)) :
+    Pt :=
   if h : k.val < sel.root.content.n+11 then allOffset sel ⟨k.val,h⟩ else (0,17*(k.val:Int),63)
 
 private theorem deliveryData_ok (sel : SourceSelection cert x u) (bay : Fin 3)
@@ -567,18 +617,23 @@ private theorem deliveryCells (sel : SourceSelection cert x u) (bay : Fin 3)
   · simp only [deliveryLevelMoves,deliveryData,deliveryBeta,deliveryOffset,dif_neg h]
     have ht : cells ((Tile.Construction.Passes.Fan.Consistent.sourceRow sel.root bay).map fun m =>
         (Position.translate (Tile.Construction.Select.Select.pos 0 (17*(k.val:Int)) 63) m.1,m.2)) =
-        (cells (Tile.Construction.Passes.Fan.Consistent.sourceRow sel.root bay)).map (· + ((0,17*(k.val:Int),63):Pt)) := by
+        (cells (Tile.Construction.Passes.Fan.Consistent.sourceRow sel.root bay)).map
+            (· + ((0,17*(k.val:Int),63):Pt)) := by
       simp only [cells,List.map_map,Function.comp_def]
       apply List.map_congr_left
       intro m _
       apply Prod.ext
-      · simp [Tile.Construction.Passes.Lift.Lift1J.P3,Position.translate,Tile.Construction.Select.Select.pos,add_comm]
-      · apply Prod.ext <;> simp [Tile.Construction.Passes.Lift.Lift1J.P3,Position.translate,Tile.Construction.Select.Select.pos,add_comm]
-    rw [ht,Tile.Construction.Passes.Fan.Consistent.sourceRow_cells,fan_word_length,selected_root_length]
+      · simp [Tile.Construction.Passes.Lift.Lift1J.P3,Position.translate,
+          Tile.Construction.Select.Select.pos,add_comm]
+      · apply Prod.ext <;> simp [Tile.Construction.Passes.Lift.Lift1J.P3,Position.translate,
+          Tile.Construction.Select.Select.pos,add_comm]
+    rw [ht,Tile.Construction.Passes.Fan.Consistent.sourceRow_cells,fan_word_length,
+        selected_root_length]
 
 private theorem deliveryPair (sel : SourceSelection cert x u) (bay : Fin 3)
     (k l : Fin (sel.root.content.n+12)) (hs : l.val=k.val+1) :
-    List.Disjoint (cells (deliveryLevelMoves sel bay k)) (cells (deliveryLevelMoves sel bay l)) := by
+    List.Disjoint (cells (deliveryLevelMoves sel bay k))
+        (cells (deliveryLevelMoves sel bay l)) := by
   by_cases hl : l.val < sel.root.content.n+11
   · have hk : k.val < sel.root.content.n+11 := by omega
     simp only [deliveryLevelMoves,dif_pos hk,dif_pos hl]
@@ -594,13 +649,16 @@ private theorem deliveryPair (sel : SourceSelection cert x u) (bay : Fin 3)
       · apply Prod.ext <;> simp [deliveryOffset,hk,hl,allOffset,up] <;> omega
 
 private theorem delivery_levels_nodup (sel : SourceSelection cert x u) (bay : Fin 3) :
-    ((List.finRange (sel.root.content.n+12)).flatMap fun k => cells (deliveryLevelMoves sel bay k)).Nodup := by
-  let ls := (List.finRange (sel.root.content.n+12)).map fun k => (k.val,cells (deliveryLevelMoves sel bay k))
+    ((List.finRange (sel.root.content.n+12)).flatMap fun k =>
+        cells (deliveryLevelMoves sel bay k)).Nodup := by
+  let ls := (List.finRange (sel.root.content.n+12)).map fun k =>
+      (k.val,cells (deliveryLevelMoves sel bay k))
   have each : ∀ v ∈ ls, v.2.Nodup ∧ ∀ p ∈ v.2, InLevel v.1 p := by
     intro v hv
     obtain ⟨k,hk,rfl⟩ := List.mem_map.mp hv
     rw [deliveryCells]
-    refine ⟨(LevelData.cells_nodup (deliveryData_ok sel bay k) (deliveryBeta_dom sel bay k) _).map ?_,?_⟩
+    refine ⟨(LevelData.cells_nodup (deliveryData_ok sel bay k) (deliveryBeta_dom sel bay k) _).map
+        ?_,?_⟩
     · intro a b hab; exact add_right_cancel hab
     · intro p hp
       obtain ⟨q,hq,rfl⟩ := List.mem_map.mp hp
@@ -627,16 +685,20 @@ theorem delivery_full_positions_nodup (sel : SourceSelection cert x u) (bay : Fi
     ((placed sel.role.frame ((List.finRange (sel.root.content.n+12)).flatMap
       (deliveryLevelMoves sel bay))).map Prod.fst).Nodup := by
   apply Tile.Construction.Passes.Lift.CopyConsistent.placed_positions_nodup
-  have hc : (cells ((List.finRange (sel.root.content.n+12)).flatMap (deliveryLevelMoves sel bay))).Nodup := by
+  have hc : (cells ((List.finRange (sel.root.content.n+12)).flatMap
+      (deliveryLevelMoves sel bay))).Nodup := by
     simpa only [cells,List.map_flatMap] using delivery_levels_nodup sel bay
-  have hp : ((((List.finRange (sel.root.content.n+12)).flatMap (deliveryLevelMoves sel bay)).map Prod.fst).map
-      Tile.Construction.Passes.Lift.Lift1J.P3).Nodup := by simpa only [cells,List.map_map,Function.comp_def] using hc
+  have hp : ((((List.finRange (sel.root.content.n+12)).flatMap (deliveryLevelMoves sel bay)).map
+      Prod.fst).map
+      Tile.Construction.Passes.Lift.Lift1J.P3).Nodup := by
+          simpa only [cells,List.map_map,Function.comp_def] using hc
   exact hp.of_map
 
 /-- Every move of the actual original delivery belongs to that unchanged full-tile chain. -/
 theorem delivery_subset (sel : SourceSelection cert x u) (bay : Fin 3) :
     ∀ m ∈ delivery sel bay,
-    m ∈ placed sel.role.frame ((List.finRange (sel.root.content.n+12)).flatMap (deliveryLevelMoves sel bay)) := by
+    m ∈ placed sel.role.frame ((List.finRange (sel.root.content.n+12)).flatMap
+        (deliveryLevelMoves sel bay)) := by
   intro m hm
   have hm' : m ∈ (selectContinuation sel ++
       (List.finRange (sel.root.content.n+1)).flatMap (phaseMoves sel.root)) ++
@@ -654,7 +716,8 @@ theorem delivery_subset (sel : SourceSelection cert x u) (bay : Fin 3) :
     let k : Fin (sel.root.content.n+12) := ⟨sel.root.content.n+11,by omega⟩
     have hk : ¬k.val < sel.root.content.n+11 := by dsimp [k]; omega
     apply List.mem_map.mpr
-    refine ⟨(Position.translate (Tile.Construction.Select.Select.pos 0 (17*(k.val:Int)) 63) q.1,q.2),
+    refine ⟨(Position.translate (Tile.Construction.Select.Select.pos 0 (17*(k.val:Int)) 63) q.1,
+        q.2),
       List.mem_flatMap.mpr ⟨k,List.mem_finRange _,?_⟩,?_⟩
     · simp only [deliveryLevelMoves,dif_neg hk]
       apply List.mem_map.mpr

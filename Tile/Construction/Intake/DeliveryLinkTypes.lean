@@ -17,10 +17,11 @@ public import Tile.ATAM.TileType
 /-!
 # Positive links, linked lists and serial chains of moves
 
-The link vocabulary of `Tile.Construction.Intake.DeliveryLinks` (`Move`, `SLink`, `Linked`, `Serial` and their lemmas,
-`place_step`, `frame_sLink`), moved out under the same namespace (same full names) so that its users
-need not import the simulator. `sLink_of_port` closes the glue strength by `Nat.zero_lt_one` (the proof
-of `Tile.Construction.Platform.Platform.glue_positive`) instead of citing it.
+The link vocabulary of `Tile.Construction.Intake.DeliveryLinks` (`Move`, `SLink`, `Linked`, `Serial`
+and their lemmas, `place_step`, `frame_sLink`), moved out under the same namespace (same full names)
+so that its users need not import the simulator. `sLink_of_port` closes the glue strength by
+`Nat.zero_lt_one` (the proof of `Tile.Construction.Platform.Platform.glue_positive`) instead of
+citing it.
 -/
 
 set_option autoImplicit false
@@ -72,8 +73,10 @@ theorem Linked.append {ctx : Move → Prop} {l₁ l₂ : List Move} (h₁ : Link
       simp only [List.get_eq_getElem]; exact List.getElem_append_right (by omega)
     rcases h₂ ⟨i.val - l₁.length, hk⟩ with ⟨j, hj, hl⟩ | ⟨a, ha | ha, hl⟩
     · left
-      refine ⟨⟨j.val + l₁.length, by rw [List.length_append]; omega⟩, by simp only at hj ⊢; omega, ?_⟩
-      have hgj : (l₁ ++ l₂).get ⟨j.val + l₁.length, by rw [List.length_append]; omega⟩ = l₂.get j := by
+      refine ⟨⟨j.val + l₁.length, by rw [List.length_append]; omega⟩, by simp only at hj ⊢; omega,
+          ?_⟩
+      have hgj : (l₁ ++ l₂).get ⟨j.val + l₁.length, by rw [List.length_append]; omega⟩ =
+          l₂.get j := by
         simp only [List.get_eq_getElem]
         rw [List.getElem_append_right (by omega)]
         congr 1; omega
@@ -147,13 +150,17 @@ theorem frame_sLink (f : NativeFrame) (pa pb : Position 3)
     (ta tb : TileType 3 (GluePort String)) (e : Direction 3)
     (hpos : Position.translate e.step pb = pa) (l : String) (hb : tb e = some l)
     (ha : ta e.opposite = some l) :
-    SLink (f.place pa, Tile.Construction.Frames.Frozen.tile f.turn ta) (f.place pb, Tile.Construction.Frames.Frozen.tile f.turn tb) := by
-  refine sLink_of_port (Tile.Construction.Family.OwnedFrame.turnJ f.turn e) ?_ (Tile.Construction.Frames.Frozen.label f.turn l) ?_ ?_
+    SLink (f.place pa, Tile.Construction.Frames.Frozen.tile f.turn ta)
+        (f.place pb, Tile.Construction.Frames.Frozen.tile f.turn tb) := by
+  refine sLink_of_port (Tile.Construction.Family.OwnedFrame.turnJ f.turn e) ?_
+      (Tile.Construction.Frames.Frozen.label f.turn l) ?_ ?_
   · show Position.translate _ (f.place pb) = f.place pa
     rw [← place_step, hpos]
-  · show Tile.Construction.Frames.Frozen.tile f.turn tb (Tile.Construction.Family.OwnedFrame.turnJ f.turn e) = _
+  · show Tile.Construction.Frames.Frozen.tile f.turn tb
+      (Tile.Construction.Family.OwnedFrame.turnJ f.turn e) = _
     rw [Tile.Construction.Family.OwnedFrame.tile_face, hb]; rfl
-  · show Tile.Construction.Frames.Frozen.tile f.turn ta (Tile.Construction.Family.OwnedFrame.turnJ f.turn e).opposite = _
+  · show Tile.Construction.Frames.Frozen.tile f.turn ta
+      (Tile.Construction.Family.OwnedFrame.turnJ f.turn e).opposite = _
     rw [Tile.Construction.Family.OwnedFrame.tile_face_opp, ha]; rfl
 
 end Tile.Construction.Intake.DeliveryLinks

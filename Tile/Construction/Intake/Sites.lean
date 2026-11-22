@@ -19,25 +19,27 @@ list `I(c) = intakeRoles hcode hseed c` of a receiver context `c` splits as
 site is a lane point `c.place q` of the incoming lane, and `c.place` is injective
 (`Tile.Construction.Intake.OwnIntakeRet.place_inj`), so everything is compared in lane coordinates.
 
-* Q6: the Q6 columns are the framed structural chronology (`Tile.Construction.Intake.Chain.q6_flat`),
-  whose positions are a translate of the Q6SER pass schedule on the delivered word
-  (`Tile.Construction.Passes.Lift.SemanticSchedule.pass_eq_word`, `pass_positions` with
-  `delivered_station_positions`); the pass has no repeated position
+* Q6: the Q6 columns are the framed structural chronology
+  (`Tile.Construction.Intake.Chain.q6_flat`), whose positions are a translate of the Q6SER pass
+  schedule on the delivered word (`Tile.Construction.Passes.Lift.SemanticSchedule.pass_eq_word`,
+  `pass_positions` with `delivered_station_positions`); the pass has no repeated position
   (`follow_pass_nodup`, `q6serNodupObligations`).
 * P5: the CHAIN and the PROBE/reset rows, in `I(c)` order, are exactly the
-  structural complete chronology `Tile.Construction.Probe.TailSchedule.completeScheduleS` in the lane
-  (`p5_move`); its positions are those of the numeric complete schedule
+  structural complete chronology `Tile.Construction.Probe.TailSchedule.completeScheduleS` in the
+  lane (`p5_move`); its positions are those of the numeric complete schedule
   (`completeScheduleS_positions`), which has no repeats
-  (`Tile.Construction.Passes.Lift.WholeSchedule.completeSchedule_positions_nodup`, from the context's own
-  `digits_nonempty` and `probe_length`).
+  (`Tile.Construction.Passes.Lift.WholeSchedule.completeSchedule_positions_nodup`, from the
+  context's own `digits_nonempty` and `probe_length`).
 * APEX: `apexOff` is injective (`Tile.Construction.Intake.Functional.apex_index_inj`).
 * Q6 versus P5: a Q6 site is a `qSchedule` cell of the delivered word
   (`Tile.Construction.Intake.OwnIntakeRet.q6_hit`), a P5 site is a cell of `initialVacNeed`
-  (`Tile.Construction.Prefix.ProbeTailSchedVacNeed.completeSchedule_mem_initialVacNeed`), and these are disjoint
-  for every delivered input (`Tile.Construction.Prefix.ReaderChainVacancy.delivered_misses_initialVacNeed`,
-  applied to `c.fields`).
+  (`Tile.Construction.Prefix.ProbeTailSchedVacNeed.completeSchedule_mem_initialVacNeed`), and these
+  are disjoint for every delivered input
+  (`Tile.Construction.Prefix.ReaderChainVacancy.delivered_misses_initialVacNeed`, applied to
+  `c.fields`).
 * P5 versus APEX: the APEX lane point is `apexLocal` (`apexLocal_eq`), which no
-  complete-schedule cell reaches (`Tile.Construction.Intake.ProbeTailApexWriteSeparation.complete_off_apex`).
+  complete-schedule cell reaches
+  (`Tile.Construction.Intake.ProbeTailApexWriteSeparation.complete_off_apex`).
 * Q6 versus APEX and claim, APEX versus claim: `Tile.Construction.Intake.Functional`.
 * P5 versus claim: the claim centre is in no turned band (`Tile.Construction.Intake.Bands`).
 
@@ -46,16 +48,20 @@ one site are the same role (`role_eq_of_site`), and `intakeFunctional`. -/
 set_option autoImplicit false
 namespace Tile.Construction.Intake.Sites
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Progress.CaseHeadNoClaim Tile.Construction.Intake.ReceiverCube
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Progress.CaseHeadNoClaim Tile.Construction.Intake.ReceiverCube
 open Tile.Construction.Intake.OwnIntakeRet (place_inj)
 open Tile.Construction.Model.ServiceInstallLayout (opp)
 open Tile.Construction.Chain.RetentionHome (Lz hz)
 open Tile.Construction.Native.ProbeTailLawU (refP5 refP5_glue)
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
@@ -103,7 +109,8 @@ def apexRoles (hcode : code.Valid) (hseed : code.seed.length = 1) (c : ReceiverC
 
 theorem intakeRoles_eq (c : ReceiverContext code) :
     intakeRoles hcode hseed c =
-      q6Roles hcode hseed c ++ (p5Roles hcode hseed c ++ (apexRoles hcode hseed c ++ [.claim])) := by
+      q6Roles hcode hseed c ++ (p5Roles hcode hseed c ++
+          (apexRoles hcode hseed c ++ [.claim])) := by
   unfold intakeRoles q6Roles p5Roles apexRoles
   simp only [List.append_assoc]
 
@@ -131,19 +138,23 @@ theorem p5_not_claim {c : ReceiverContext code} {r : ReceiverRole hcode hseed c}
 
 /-- A structural placement read in the lane of `c`. -/
 def laneMove (hcode : code.Valid) (hseed : code.seed.length = 1) (c : ReceiverContext code)
-    (pl : (simulator code hcode hseed).Placement) : Tile.Construction.Passes.Out.OutgoingSource.StringMove :=
+    (pl : (simulator code hcode hseed).Placement) :
+        Tile.Construction.Passes.Out.OutgoingSource.StringMove :=
   (c.place pl.position, pl.tile)
 
 /-- PROBE row `k`, followed by its reset when `k` is below the height. -/
 def rowMoves (hcode : code.Valid) (hseed : code.seed.length = 1) (c : ReceiverContext code)
     (k : ℕ) : List Tile.Construction.Passes.Out.OutgoingSource.StringMove :=
   ((Tile.Construction.Prefix.ProbeTailDrivers.rowDriverS c.side c.C c.M c.fields.ds k).passSchedule
-      (simulator code hcode hseed) Tile.Construction.Prefix.ProbeState.State.head (c.probeWord k)).map
+      (simulator code hcode hseed) Tile.Construction.Prefix.ProbeState.State.head
+          (c.probeWord k)).map
     (laneMove hcode hseed c) ++
   (if k < c.height then
     (Tile.Construction.Prefix.ProbeTailDrivers.resetScheduleAtS (simulator code hcode hseed)
-      (Tile.Construction.Probe.RowFrame.rowOffset c.C c.M c.fields.ds k) c.side (Tile.Construction.Probe.RowFrame.rowParity k)
-      (Tile.Construction.Probe.RowFrame.probeTail c.fields.ds k).length).map (laneMove hcode hseed c)
+      (Tile.Construction.Probe.RowFrame.rowOffset c.C c.M c.fields.ds k) c.side
+          (Tile.Construction.Probe.RowFrame.rowParity k)
+      (Tile.Construction.Probe.RowFrame.probeTail c.fields.ds k).length).map
+          (laneMove hcode hseed c)
   else [])
 
 theorem row_move (c : ReceiverContext code) (row : Fin (c.height+1)) :
@@ -179,7 +190,8 @@ theorem rows_move (c : ReceiverContext code) :
 theorem rows_range (c : ReceiverContext code) :
     ∀ k, k ≤ c.height →
       (List.range k).flatMap (rowMoves hcode hseed c) =
-        ((List.range k).flatMap (Tile.Construction.Probe.TailSchedule.roundScheduleS (simulator code hcode hseed)
+        ((List.range k).flatMap (Tile.Construction.Probe.TailSchedule.roundScheduleS
+            (simulator code hcode hseed)
           c.side c.C c.M c.fields.ds)).map (laneMove hcode hseed c)
   | 0, _ => by simp
   | k+1, hk => by
@@ -202,13 +214,15 @@ theorem entry_eq (S : System 3 String) (s : Fin 4) (n m : ℕ) (ds : List Bool) 
     simp
 
 theorem chain_eq (c : ReceiverContext code) :
-    c.chainMoves = (Tile.Construction.Probe.TailSchedule.entryScheduleS (simulator code hcode hseed) c.side c.C c.M
+    c.chainMoves = (Tile.Construction.Probe.TailSchedule.entryScheduleS (simulator code hcode hseed)
+        c.side c.C c.M
       c.fields.ds 0).map (laneMove hcode hseed c) := by
   unfold ReceiverContext.chainMoves
   simp only [Tile.Construction.Probe.TailSchedule.entryScheduleS, List.map_map]
   rfl
 
-theorem height_val (c : ReceiverContext code) : Tile.Construction.Probe.Word.val c.fields.ds = c.height := by
+theorem height_val (c : ReceiverContext code) : Tile.Construction.Probe.Word.val c.fields.ds =
+    c.height := by
   rw [c.probe_eq, receiverProbe_eq, Tile.Construction.Intake.TailRuns.val_seedProbe]
   show _ = receiverHeight _
   rw [receiverHeight_eq]
@@ -216,7 +230,8 @@ theorem height_val (c : ReceiverContext code) : Tile.Construction.Probe.Word.val
 /-- **The P5 part of `I(c)` is the structural complete chronology in the lane.** -/
 theorem p5_move (c : ReceiverContext code) :
     (p5Roles hcode hseed c).map ReceiverRole.move =
-      (Tile.Construction.Probe.TailSchedule.completeScheduleS (simulator code hcode hseed) c.side c.C c.M
+      (Tile.Construction.Probe.TailSchedule.completeScheduleS (simulator code hcode hseed) c.side
+          c.C c.M
         c.fields.ds).map (laneMove hcode hseed c) := by
   unfold p5Roles
   rw [List.map_append, map_get_comp c.chainMoves
@@ -250,12 +265,14 @@ theorem p5_local (c : ReceiverContext code) {r : ReceiverRole hcode hseed c}
 /-- A Q6 site is the lane point of a cell of the Q6SER schedule on the delivered word. -/
 theorem q6_local (c : ReceiverContext code) (column : Fin c.original.bits.length)
     {m : Tile.Construction.Passes.Out.OutgoingSource.StringMove} (hm : m ∈ c.q6Moves column) :
-    ∃ pl ∈ Tile.Construction.Prefix.ReaderChainMaterial.qSchedule refP5 (receiverC code.tiles.length) c.original.bits,
+    ∃ pl ∈ Tile.Construction.Prefix.ReaderChainMaterial.qSchedule refP5
+        (receiverC code.tiles.length) c.original.bits,
       m.1 = c.place pl.position := by
   unfold ReceiverContext.q6Moves at hm
   dsimp only at hm
   obtain ⟨mv,hmv,rfl⟩ := List.mem_map.mp hm
-  obtain ⟨pl, hpl, hplpos⟩ := Tile.Construction.Intake.OwnIntakeRet.q6_hit refP5 (receiverC code.tiles.length)
+  obtain ⟨pl, hpl, hplpos⟩ := Tile.Construction.Intake.OwnIntakeRet.q6_hit refP5
+      (receiverC code.tiles.length)
     c.original.bits c.word_eq c.fields.fields_length column.val column.isLt hmv
   obtain ⟨c0,c1,c2⟩ := q6_station_coords c.original.bits.length column.val column.isLt mv.1
   have hlen : c.original.bits.length = receiverC code.tiles.length + 2 := by
@@ -270,24 +287,33 @@ theorem q6_local (c : ReceiverContext code) (column : Fin c.original.bits.length
       (receiverC code.tiles.length : ℤ) + 1 - column.val := by
     rw [Nat.cast_sub (by omega)]; push_cast; omega
   have e0 : Tile.Construction.Chain.Chain.cp ((receiverC code.tiles.length : ℤ) + 1 -
-      ((c.original.bits.length - (column.val + 1) : ℕ) : ℤ)) (Tile.Construction.Probe.RowReset.posCell mv.1) 0 =
-      Position.translate (Tile.Construction.Passes.Out.OutgoingSource.stationOrigin Tile.Construction.Prefix.PrefixReader.q6serDriver
+      ((c.original.bits.length - (column.val + 1) : ℕ) : ℤ))
+          (Tile.Construction.Probe.RowReset.posCell mv.1) 0 =
+      Position.translate (Tile.Construction.Passes.Out.OutgoingSource.stationOrigin
+          Tile.Construction.Prefix.PrefixReader.q6serDriver
         c.original.bits.length column.val) mv.1 0 := by
     rw [c0, hsub]
-    simp [Tile.Construction.Chain.Chain.cp, Tile.Construction.Chain.Chain.addCell, Tile.Construction.Chain.Chain.col, Tile.Construction.Probe.RowReset.posCell]
+    simp [Tile.Construction.Chain.Chain.cp, Tile.Construction.Chain.Chain.addCell,
+        Tile.Construction.Chain.Chain.col, Tile.Construction.Probe.RowReset.posCell]
     ring
   have e1 : Tile.Construction.Chain.Chain.cp ((receiverC code.tiles.length : ℤ) + 1 -
-      ((c.original.bits.length - (column.val + 1) : ℕ) : ℤ)) (Tile.Construction.Probe.RowReset.posCell mv.1) 1 =
-      Position.translate (Tile.Construction.Passes.Out.OutgoingSource.stationOrigin Tile.Construction.Prefix.PrefixReader.q6serDriver
+      ((c.original.bits.length - (column.val + 1) : ℕ) : ℤ))
+          (Tile.Construction.Probe.RowReset.posCell mv.1) 1 =
+      Position.translate (Tile.Construction.Passes.Out.OutgoingSource.stationOrigin
+          Tile.Construction.Prefix.PrefixReader.q6serDriver
         c.original.bits.length column.val) mv.1 1 := by
     rw [c1]
-    simp [Tile.Construction.Chain.Chain.cp, Tile.Construction.Chain.Chain.addCell, Tile.Construction.Chain.Chain.col, Tile.Construction.Probe.RowReset.posCell]
+    simp [Tile.Construction.Chain.Chain.cp, Tile.Construction.Chain.Chain.addCell,
+        Tile.Construction.Chain.Chain.col, Tile.Construction.Probe.RowReset.posCell]
   have e2 : Tile.Construction.Chain.Chain.cp ((receiverC code.tiles.length : ℤ) + 1 -
-      ((c.original.bits.length - (column.val + 1) : ℕ) : ℤ)) (Tile.Construction.Probe.RowReset.posCell mv.1) 2 =
-      Position.translate (Tile.Construction.Passes.Out.OutgoingSource.stationOrigin Tile.Construction.Prefix.PrefixReader.q6serDriver
+      ((c.original.bits.length - (column.val + 1) : ℕ) : ℤ))
+          (Tile.Construction.Probe.RowReset.posCell mv.1) 2 =
+      Position.translate (Tile.Construction.Passes.Out.OutgoingSource.stationOrigin
+          Tile.Construction.Prefix.PrefixReader.q6serDriver
         c.original.bits.length column.val) mv.1 2 := by
     rw [c2]
-    simp [Tile.Construction.Chain.Chain.cp, Tile.Construction.Chain.Chain.addCell, Tile.Construction.Chain.Chain.col, Tile.Construction.Probe.RowReset.posCell]
+    simp [Tile.Construction.Chain.Chain.cp, Tile.Construction.Chain.Chain.addCell,
+        Tile.Construction.Chain.Chain.col, Tile.Construction.Probe.RowReset.posCell]
   funext i
   fin_cases i
   · exact e0.symm
@@ -311,7 +337,8 @@ theorem apexLocal_eq (n C M m : ℕ) (hC : (C : ℤ) + 2 = Lz n) (hm : (m : ℤ)
     unfold Tile.Construction.Intake.TailConcrete.apexOff; split_ifs <;> rfl
   funext i
   fin_cases i <;>
-    simp [Tile.Construction.Native.IntakeSeparation.apexLocal, claimPos, retBase, Position.translate_apply, cellPos,
+    simp [Tile.Construction.Native.IntakeSeparation.apexLocal, claimPos, retBase,
+        Position.translate_apply, cellPos,
       addCell, aAnchor, claimCell, claimEntry, Entry.cell, Tile.Construction.Return.Generated.pos,
       Tile.Checker.TreeStock.pos, hz0] <;> linarith
 
@@ -333,12 +360,14 @@ theorem q6_ne_p5 (c : ReceiverContext code) {r r' : ReceiverRole hcode hseed c}
     (receiverC code.tiles.length) (receiverM code.tiles.length)
     c.fields.d0 c.fields.d1 c.fields.mark c.fields.counter0 c.fields.fields c.fields.body
     c.fields.ds c.fields.fields_length c.fields.full_length c.fields.probe_length
-  have hq : pl.position ∈ Tile.Construction.Prefix.ReaderChainMaterial.qCells refP5 (receiverC code.tiles.length)
+  have hq : pl.position ∈ Tile.Construction.Prefix.ReaderChainMaterial.qCells refP5
+      (receiverC code.tiles.length)
       c.fields.word := by
     rw [← c.word_eq]
     unfold Tile.Construction.Prefix.ReaderChainMaterial.qCells
     exact List.mem_toFinset.mpr (List.mem_map_of_mem hpl)
-  have hv := Tile.Construction.Prefix.ProbeTailSchedVacNeed.completeSchedule_mem_initialVacNeed refP5 c.C c.M c.fields.ds pl' hpl'
+  have hv := Tile.Construction.Prefix.ProbeTailSchedVacNeed.completeSchedule_mem_initialVacNeed
+      refP5 c.C c.M c.fields.ds pl' hpl'
   rw [← hx] at hv
   exact Finset.disjoint_left.mp hdis hq hv
 
@@ -364,7 +393,8 @@ theorem p5_ne_apex (c : ReceiverContext code) {r : ReceiverRole hcode hseed c}
     show ((receiverHeight code.tiles.length : ℕ) : ℤ) = _
     rw [receiverHeight_eq]
     rfl
-  apply Tile.Construction.Intake.ProbeTailApexWriteSeparation.complete_off_apex c.C c.M c.fields.ds c.fields.probe_length hh k pl hpl
+  apply Tile.Construction.Intake.ProbeTailApexWriteSeparation.complete_off_apex c.C c.M c.fields.ds
+      c.fields.probe_length hh k pl hpl
   rw [hq, apexLocal_eq code.tiles.length _ _ _ hC hm]
 
 theorem ne_claim (c : ReceiverContext code) (r : ReceiverRole hcode hseed c) (hi : IsIntake r)
@@ -379,31 +409,42 @@ theorem ne_claim (c : ReceiverContext code) (r : ReceiverRole hcode hseed c) (hi
 /-! ## 6. No repeated site -/
 
 /-- The Q6SER chronology on a delivered word has no repeated position. -/
-theorem word_nodup {C M : ℕ} (T : System 3 String) (I : Tile.Construction.Prefix.ReaderChainJoin.DeliveredInput C M)
+theorem word_nodup {C M : ℕ} (T : System 3 String)
+    (I : Tile.Construction.Prefix.ReaderChainJoin.DeliveredInput C M)
     (u : Position 3) :
-    ((Tile.Construction.Passes.Lift.SemanticWord.word T u .head I.word).map System.Placement.position).Nodup := by
+    ((Tile.Construction.Passes.Lift.SemanticWord.word T u .head I.word).map
+        System.Placement.position).Nodup := by
   obtain ⟨b, w, hbw⟩ : ∃ b w, I.word = b :: w := by
     have hl : I.word.length = C + 2 := I.full_length
     cases h : I.word with
     | nil => rw [h] at hl; simp at hl
     | cons b w => exact ⟨b, w, rfl⟩
-  have hshape : ∀ t ∈ Tile.Construction.Prefix.PrefixReader.q6serDriver.stations Tile.Construction.Prefix.Q6serGen.qInitial (b :: w),
-      (Tile.Construction.Prefix.Station.stationPiece true (Tile.Construction.Prefix.Q6serGen.sourceState t.1) t.2.1).map Prod.fst =
-        Tile.Construction.Prefix.Q6serGen.qgeom (Tile.Construction.Prefix.Q6serGen.qgeoOf t.1 t.2.1) := by
+  have hshape : ∀ t ∈ Tile.Construction.Prefix.PrefixReader.q6serDriver.stations
+      Tile.Construction.Prefix.Q6serGen.qInitial (b :: w),
+      (Tile.Construction.Prefix.Station.stationPiece true
+          (Tile.Construction.Prefix.Q6serGen.sourceState t.1) t.2.1).map Prod.fst =
+        Tile.Construction.Prefix.Q6serGen.qgeom (Tile.Construction.Prefix.Q6serGen.qgeoOf t.1
+            t.2.1) := by
     intro t ht
     rw [← hbw] at ht
-    exact Tile.Construction.Passes.Lift.SemanticDeliveredGeometry.delivered_station_positions I.d0 I.d1 I.mark
+    exact Tile.Construction.Passes.Lift.SemanticDeliveredGeometry.delivered_station_positions I.d0
+        I.d1 I.mark
       I.counter0 I.fields I.body I.ds I.fields_length t ht
   have hp := Tile.Construction.Passes.Lift.SemanticSchedule.pass_eq_word T
-    (u - Tile.Construction.Prefix.PrefixReader.q6serDriver.origin w.length) Tile.Construction.Prefix.Q6serGen.qInitial b w
+    (u - Tile.Construction.Prefix.PrefixReader.q6serDriver.origin w.length)
+        Tile.Construction.Prefix.Q6serGen.qInitial b w
   rw [sub_add_cancel] at hp
   rw [hbw, show Tile.Construction.Passes.Lift.SemanticWord.word T u .head (b :: w) =
-      Tile.Construction.Passes.Lift.SemanticSchedule.pass T (u - Tile.Construction.Prefix.PrefixReader.q6serDriver.origin w.length)
+      Tile.Construction.Passes.Lift.SemanticSchedule.pass T
+          (u - Tile.Construction.Prefix.PrefixReader.q6serDriver.origin w.length)
         Tile.Construction.Prefix.Q6serGen.qInitial (b :: w) from hp.symm,
     Tile.Construction.Passes.Lift.SemanticSchedule.pass_positions T refP5 _ _ _ hshape]
   exact (Tile.Construction.Passes.Lift.SemanticSchedule.follow_pass_nodup refP5
-    (Tile.Construction.Prefix.Q6serGen.stock.portIndex (N := Tile.Construction.Prefix.Q6serGen.labelCount)) Tile.Construction.Prefix.PrefixReader.q6serDriver
-    Tile.Construction.Prefix.PrefixReader.q6serNodupObligations Tile.Construction.Prefix.Q6serGen.qInitial (b :: w)).map
+    (Tile.Construction.Prefix.Q6serGen.stock.portIndex
+        (N := Tile.Construction.Prefix.Q6serGen.labelCount))
+        Tile.Construction.Prefix.PrefixReader.q6serDriver
+    Tile.Construction.Prefix.PrefixReader.q6serNodupObligations
+        Tile.Construction.Prefix.Q6serGen.qInitial (b :: w)).map
       (Position.translate_injective _)
 
 theorem q6Roles_move (c : ReceiverContext code) :
@@ -441,7 +482,8 @@ theorem p5_nodup (c : ReceiverContext code) :
   have h2 : (Prod.fst ∘ laneMove hcode hseed c) = c.place ∘ System.Placement.position := rfl
   rw [h2, ← List.map_map, Tile.Construction.Probe.TailSchedule.completeScheduleS_positions _ refP5]
   refine List.Nodup.map (fun _ _ h => place_inj c h) ?_
-  exact Tile.Construction.Passes.Lift.WholeSchedule.completeSchedule_positions_nodup refP5 refP5_glue c.C c.M c.fields.ds
+  exact Tile.Construction.Passes.Lift.WholeSchedule.completeSchedule_positions_nodup refP5
+      refP5_glue c.C c.M c.fields.ds
     c.fields.digits_nonempty c.fields.probe_length
 
 theorem apex_nodup (c : ReceiverContext code) :
@@ -451,7 +493,8 @@ theorem apex_nodup (c : ReceiverContext code) :
   refine List.Nodup.map (fun k l h => ?_) (List.nodup_finRange 55)
   change (ReceiverRole.apex k : ReceiverRole hcode hseed c).move.1 =
     (ReceiverRole.apex l : ReceiverRole hcode hseed c).move.1 at h
-  rw [Tile.Construction.Intake.OwnIntakeRet.apex_lane, Tile.Construction.Intake.OwnIntakeRet.apex_lane] at h
+  rw [Tile.Construction.Intake.OwnIntakeRet.apex_lane,
+      Tile.Construction.Intake.OwnIntakeRet.apex_lane] at h
   have hq := place_inj c h
   apply Tile.Construction.Intake.Functional.apex_index_inj
   have hk2 : Tile.Construction.Intake.TailConcrete.apexOff k 2 = 0 := by
@@ -464,11 +507,14 @@ theorem apex_nodup (c : ReceiverContext code) :
     Matrix.head_cons, Matrix.tail_cons] at h0 h1
   funext i
   fin_cases i
-  · show Tile.Construction.Intake.TailConcrete.apexOff k 0 = Tile.Construction.Intake.TailConcrete.apexOff l 0
+  · show Tile.Construction.Intake.TailConcrete.apexOff k 0 =
+      Tile.Construction.Intake.TailConcrete.apexOff l 0
     omega
-  · show Tile.Construction.Intake.TailConcrete.apexOff k 1 = Tile.Construction.Intake.TailConcrete.apexOff l 1
+  · show Tile.Construction.Intake.TailConcrete.apexOff k 1 =
+      Tile.Construction.Intake.TailConcrete.apexOff l 1
     omega
-  · show Tile.Construction.Intake.TailConcrete.apexOff k 2 = Tile.Construction.Intake.TailConcrete.apexOff l 2
+  · show Tile.Construction.Intake.TailConcrete.apexOff k 2 =
+      Tile.Construction.Intake.TailConcrete.apexOff l 2
     rw [hk2, hl2]
 
 /-- **The sites of `I(c)` are pairwise distinct.** -/

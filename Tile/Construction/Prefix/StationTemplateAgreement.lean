@@ -38,7 +38,8 @@ abbrev SourceTile := PhysicalTile 3 Tile.Construction.Prefix.PrefixStructuralRea
 abbrev TargetTile := PhysicalTile 3 Q6serGen.Label
 
 /-- Only the positions and tile payloads of one source station participate. -/
-def sourceMoves (s : State) (b : Bool) : List (PhysicalMove 3 Tile.Construction.Prefix.PrefixStructuralReader.Label) :=
+def sourceMoves (s : State) (b : Bool) : List (PhysicalMove 3
+    Tile.Construction.Prefix.PrefixStructuralReader.Label) :=
   stationPiece true s b
 
 /-- Pair each source occurrence with the original numeric row at that ordinal.
@@ -74,7 +75,8 @@ def StationIndexedOpenAgreement (S : System 3 Tile.Construction.Prefix.PrefixStr
 /-- The source station route transports directly into the generated index.
 Its remaining numeric premise concerns only chronological exposed fibres. -/
 structure StationIndexedRouteInputs
-    (S : System 3 Tile.Construction.Prefix.PrefixStructuralReader.Label) (T : System 3 Q6serGen.Label)
+    (S : System 3 Tile.Construction.Prefix.PrefixStructuralReader.Label)
+        (T : System 3 Q6serGen.Label)
     (s : State) (q : QState) (b final : Bool) : Prop where
   stock : S.tileSet = Tile.Construction.Prefix.OddFamily.stationFamily.stock
   strength : ∀ l, 0 < S.glue.strength l

@@ -297,7 +297,8 @@ variable {S : System 2 Label} {P : TypedPath 2 S.glue.interactionLaw} {i j k : �
 
 theorem route_adj (h : IsShield S P i j k) {g : ℕ} (hg : g + 1 < (route h).length) :
     Adjacent ((route h)[g]) ((route h)[g + 1]) :=
-  GraphEdge.adjacent h.lt_len (List.isChain_iff_getElem.mp (adm_tail_chain (qStar_admissible h)) g hg)
+  GraphEdge.adjacent h.lt_len (List.isChain_iff_getElem.mp (adm_tail_chain (qStar_admissible h)) g
+      hg)
     h.lt_ik
 
 /-- **The turn at a route vertex** against the route cut `ρ` of `q*`. -/
@@ -310,7 +311,8 @@ theorem turn_at (h : IsShield S P i j k) {b : ℕ} (hb : b < (cutRoute h).length
   have h1 := rho_step_in h hb'
   have hux := rPred_adj h hb'
   rw [hx] at h1 hux
-  have h2 : (rho h).IsCutStep (scale4Position ((route h)[b])) (segPt ((route h)[b]) ((route h)[b + 1]) 1) := by
+  have h2 : (rho h).IsCutStep (scale4Position ((route h)[b]))
+      (segPt ((route h)[b]) ((route h)[b + 1]) 1) := by
     by_cases hb2 : b + 1 < (cutRoute h).length
     · have := rho_step_out h (g := b) hb2
       rwa [hx, rW_vertexAt_route h hb2] at this

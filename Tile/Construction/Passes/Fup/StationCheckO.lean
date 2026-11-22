@@ -66,11 +66,12 @@ every FUP station template at parity `o`: all nine states `FUP.(j+1)`, both
 read bits, both finalities, with blockers the read guard
 `readGuardCell b`, the exit guard `exitGuardCell final` and the launch
 parent `(-1,1,0)` (the source analysis geometry, verified against the `fup_replay.py`
-trace).  Pass `0` is proved from the generator (`Tile.Construction.Passes.Fup.TemplateTables.station_route0`: the
-typed station of `Tile.Construction.Passes.Lift.Lift1J`, its face law, and the pinned numbering; no receiver bucket is
-read; the walk is evaluated at the identity transition,
-`Tile.Construction.Passes.Fup.IdentityWalk.stationWalkB_eq`, without the transition table); every other
-pass is pass `0` with its rows shifted and follows by
+trace).  Pass `0` is proved from the generator
+(`Tile.Construction.Passes.Fup.TemplateTables.station_route0`: the typed station of
+`Tile.Construction.Passes.Lift.Lift1J`, its face law, and the pinned numbering; no receiver bucket
+is read; the walk is evaluated at the identity transition,
+`Tile.Construction.Passes.Fup.IdentityWalk.stationWalkB_eq`, without the transition table); every
+other pass is pass `0` with its rows shifted and follows by
 `Tile.Construction.Passes.Fup.RouteShift.rawRouteCheck_shift_append`.
 -/
 
@@ -84,35 +85,44 @@ open Tile.Construction.Passes.Fup.Fup
 open Tile.Construction.Passes.Fup.Tables
 open Tile.Construction.Passes.Fup.RouteShift
 
-private theorem idWalk_o_ff : Tile.Construction.Passes.Fup.IdentityWalk.idStationWalk true false false = true := by
+private theorem idWalk_o_ff : Tile.Construction.Passes.Fup.IdentityWalk.idStationWalk true false
+    false = true := by
   decide +kernel
 
-private theorem walk_o_ff : Tile.Construction.Passes.Fup.TemplateTables.stationWalkB true false false = true := by
+private theorem walk_o_ff : Tile.Construction.Passes.Fup.TemplateTables.stationWalkB true false
+    false = true := by
   rw [Tile.Construction.Passes.Fup.IdentityWalk.stationWalkB_eq]
   exact idWalk_o_ff
 
-private theorem idWalk_o_ft : Tile.Construction.Passes.Fup.IdentityWalk.idStationWalk true false true = true := by
+private theorem idWalk_o_ft : Tile.Construction.Passes.Fup.IdentityWalk.idStationWalk true false
+    true = true := by
   decide +kernel
 
-private theorem walk_o_ft : Tile.Construction.Passes.Fup.TemplateTables.stationWalkB true false true = true := by
+private theorem walk_o_ft : Tile.Construction.Passes.Fup.TemplateTables.stationWalkB true false
+    true = true := by
   rw [Tile.Construction.Passes.Fup.IdentityWalk.stationWalkB_eq]
   exact idWalk_o_ft
 
-private theorem idWalk_o_tf : Tile.Construction.Passes.Fup.IdentityWalk.idStationWalk true true false = true := by
+private theorem idWalk_o_tf : Tile.Construction.Passes.Fup.IdentityWalk.idStationWalk true true
+    false = true := by
   decide +kernel
 
-private theorem walk_o_tf : Tile.Construction.Passes.Fup.TemplateTables.stationWalkB true true false = true := by
+private theorem walk_o_tf : Tile.Construction.Passes.Fup.TemplateTables.stationWalkB true true
+    false = true := by
   rw [Tile.Construction.Passes.Fup.IdentityWalk.stationWalkB_eq]
   exact idWalk_o_tf
 
-private theorem idWalk_o_tt : Tile.Construction.Passes.Fup.IdentityWalk.idStationWalk true true true = true := by
+private theorem idWalk_o_tt : Tile.Construction.Passes.Fup.IdentityWalk.idStationWalk true true
+    true = true := by
   decide +kernel
 
-private theorem walk_o_tt : Tile.Construction.Passes.Fup.TemplateTables.stationWalkB true true true = true := by
+private theorem walk_o_tt : Tile.Construction.Passes.Fup.TemplateTables.stationWalkB true true
+    true = true := by
   rw [Tile.Construction.Passes.Fup.IdentityWalk.stationWalkB_eq]
   exact idWalk_o_tt
 
-private theorem walk_o (b final : Bool) : Tile.Construction.Passes.Fup.TemplateTables.stationWalkB true b final = true := by
+private theorem walk_o (b final : Bool) : Tile.Construction.Passes.Fup.TemplateTables.stationWalkB
+    true b final = true := by
   cases b <;> cases final
   exacts [walk_o_ff, walk_o_ft, walk_o_tf, walk_o_tt]
 

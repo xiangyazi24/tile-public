@@ -10,16 +10,19 @@ import Tile.Construction.Family.OwnedTdnCore
 
 **The law.** For a source system `S` (labels `La`), a spelling-and-framing map
 `f : PhysicalTile 3 La → PhysicalTile 3 String`, a direction map `σ`, a domain `Dom` of source
-tiles and an exemption `X` (source tile, face), `Tile.Construction.Family.ExemptWorld.OwnedX S f σ Dom X` says: every
-tile of the installed platform `Tile.Construction.Platform.TileNumbering.platform` presenting, on the face opposite to `σ e`,
-the label `f u (σ e)` of a domain tile `u` on a non-exempt face `e`, is an image tile `f t`,
-`t ∈ S.tileSet`.  All three consumers of the I2 headline (G2 `hroute`, the tail `P5RecvGoal`,
-G10 `tdnLaw`/`emittingLaw`) are instances; the instantiation is in `Tile.Construction.Family.OwnedAssembly`.
+tiles and an exemption `X` (source tile, face), `Tile.Construction.Family.ExemptWorld.OwnedX S f σ
+Dom X` says: every tile of the installed platform
+`Tile.Construction.Platform.TileNumbering.platform` presenting, on the face opposite to `σ e`, the
+label `f u (σ e)` of a domain tile `u` on a non-exempt face `e`, is an image tile `f t`, `t ∈
+S.tileSet`.  All three consumers of the I2 headline (G2 `hroute`, the tail `P5RecvGoal`, G10
+`tdnLaw`/`emittingLaw`) are instances; the instantiation is in
+`Tile.Construction.Family.OwnedAssembly`.
 
 **The per-family split.** The platform stock is the union of the 21 catalogue families
-(`Tile.Construction.Labels.Inventory.Fam`, each P5 seam-repaired: `Tile.Construction.Platform.TileNumbering.installedInventory`).  `FamOwned … k` is
-the law restricted to family `k` (the generalisation of `Tile.Construction.Family.OwnedTdnCore.FamOwnedN` to an
-arbitrary source), and `owned_of_parts` assembles `OwnedX` from the 21 named family facts.
+(`Tile.Construction.Labels.Inventory.Fam`, each P5 seam-repaired:
+`Tile.Construction.Platform.TileNumbering.installedInventory`).  `FamOwned … k` is the law
+restricted to family `k` (the generalisation of `Tile.Construction.Family.OwnedTdnCore.FamOwnedN` to
+an arbitrary source), and `owned_of_parts` assembles `OwnedX` from the 21 named family facts.
 
 **The namespace route.** A family that never presents a label of the namespace `Ns` the source
 uses on its non-exempt faces (`Free Ns F`, `Presents Ns f σ Dom X`) owns nothing of the source
@@ -42,7 +45,8 @@ open Tile.Construction.Family.ExemptWorld (OwnedX ownedX_of_families)
 /-- The v7g inventory (family names `Fam`). -/
 abbrev Inv := Tile.Construction.Labels.Inventory.r5Inventory
 
-/-- The installed (P5 seam-repaired) inventory; `Tile.Construction.Platform.TileNumbering.platform.tileSet` is its stock. -/
+/-- The installed (P5 seam-repaired) inventory;
+`Tile.Construction.Platform.TileNumbering.platform.tileSet` is its stock. -/
 abbrev InstInv := Tile.Construction.Platform.TileNumbering.installedInventory
 
 variable {La : Type} [DecidableEq La]
@@ -66,7 +70,8 @@ theorem ownedX_of_famOwned {S : System 3 La} {f : PhysicalTile 3 La → Physical
   ownedX_of_families h
 
 /-- **The platform-wide receiver law from its 21 catalogue families.**  Each hypothesis is the
-law on one family constructor of `Tile.Construction.Labels.Inventory.Fam` (frames and sides quantified). -/
+law on one family constructor of `Tile.Construction.Labels.Inventory.Fam` (frames and sides
+quantified). -/
 theorem owned_of_parts (S : System 3 La) (f : PhysicalTile 3 La → PhysicalTile 3 String)
     (σ : Direction 3 → Direction 3) (Dom : PhysicalTile 3 La → Prop)
     (X : PhysicalTile 3 La → Direction 3 → Prop)
@@ -141,10 +146,12 @@ theorem famOwned_of_free {Ns : String → Prop} {S : System 3 La}
   exact (hF x hx _ _ hxe (hP u hu e he ℓ hℓ)).elim
 
 /-- Freeness of the installed family from freeness of the v7g family and of the seam output
-labels of the P5 fork replacement (`Tile.Construction.Family.OwnedTdnCore.installed_faces_of_old`). -/
+labels of the P5 fork replacement
+(`Tile.Construction.Family.OwnedTdnCore.installed_faces_of_old`). -/
 theorem free_installed_of_old (Ns : String → Prop) (k : Inv.Fam)
     (hold : Free Ns (Inv.family k))
-    (hseam : ∀ j p, j ≠ 2 → ¬ Ns (Tile.Construction.Prefix.ProbeTailForkReplacementDesign.seamLabel (j + 2) p)) :
+    (hseam : ∀ j p, j ≠ 2 → ¬ Ns (Tile.Construction.Prefix.ProbeTailForkReplacementDesign.seamLabel
+        (j + 2) p)) :
     Free Ns (InstInv.family k) :=
   Tile.Construction.Family.OwnedTdnCore.installed_faces_of_old k (fun ℓ => ¬ Ns ℓ) hold hseam
 

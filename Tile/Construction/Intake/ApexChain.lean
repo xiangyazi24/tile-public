@@ -29,9 +29,12 @@ open Tile.Construction.Intake.TailConcrete (apexOff apexTile)
 open Tile.Construction.Native.QT (rhoPow)
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
@@ -39,7 +42,8 @@ variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.
 /-- The faces of the framed claim: face `rotD 2 s e` is the RACE55 claim face `e`, spelled. -/
 theorem claim_face (c : ReceiverContext code) (e : Direction 3) :
     c.claimTile (rotD 2 c.side e) =
-      ((nativeTile .claim e).map (fun g => Tile.Construction.Race.Race55Source.spell (c.side, g))).map
+      ((nativeTile .claim e).map (fun g => Tile.Construction.Race.Race55Source.spell
+          (c.side, g))).map
         (Tile.Construction.Frames.Frozen.label 2) := by
   simp only [ReceiverContext.claimTile, Tile.Construction.Frames.Frozen.tile]
   rw [Tile.Construction.Family.FamNativeCentre.stringFamily_face]
@@ -49,7 +53,8 @@ theorem claim_face (c : ReceiverContext code) (e : Direction 3) :
 
 /-- The APEX parity of `c`. -/
 def par (c : ReceiverContext code) : Bool :=
-  Tile.Construction.Prefix.ProbeTailDrivers.bitOf (Tile.Construction.Probe.RowFrame.rowParity c.height)
+  Tile.Construction.Prefix.ProbeTailDrivers.bitOf (Tile.Construction.Probe.RowFrame.rowParity
+      c.height)
 
 /-- **`apex k` is the positive parent of `apex (k+1)`.** -/
 theorem apex_link (c : ReceiverContext code) (k : ℕ) (hk : k + 1 < 55) :
@@ -65,19 +70,23 @@ theorem apex_link (c : ReceiverContext code) (k : ℕ) (hk : k + 1 < 55) :
   · show Position.translate _ (Position.translate (c.centre hcode hseed)
         (rotP 2 c.side (apexOff ⟨k+1, hk⟩))) =
       Position.translate (c.centre hcode hseed) (rotP 2 c.side (apexOff ⟨k, by omega⟩))
-    rw [hoff, Tile.Construction.Return.RetNativeJ.rotP_add, Direction.step_opposite, Tile.Construction.Return.RetNativeJ.rotD_step]
+    rw [hoff, Tile.Construction.Return.RetNativeJ.rotP_add, Direction.step_opposite,
+        Tile.Construction.Return.RetNativeJ.rotD_step]
     simp only [Position.translate]
     abel
   · apply (GluePhysics.bond_pos_iff _ _ _).mpr
-    refine ⟨Tile.Construction.Frames.Frozen.label 2 (Tile.Construction.Race.Race55Source.spell (c.side, aOutLabel (par c) ⟨k, by omega⟩)),
+    refine ⟨Tile.Construction.Frames.Frozen.label 2 (Tile.Construction.Race.Race55Source.spell
+        (c.side, aOutLabel (par c) ⟨k, by omega⟩)),
       ?_, ?_, strength_pos _⟩
     · show apexTile c.side (par c) ⟨k+1, hk⟩ _ = _
-      rw [← Tile.Construction.Intake.TailLaws.rotD_opposite, Tile.Construction.Intake.TailLaws.aOut_opposite k hk,
+      rw [← Tile.Construction.Intake.TailLaws.rotD_opposite,
+          Tile.Construction.Intake.TailLaws.aOut_opposite k hk,
         Tile.Construction.Intake.TailRuns.apexTile_face, Tile.Construction.Intake.TailLaws.aIn_spec,
         Tile.Construction.Intake.TailLaws.aInLabel_succ (par c) k hk]
       rfl
     · show apexTile c.side (par c) ⟨k, by omega⟩ _ = _
-      rw [Direction.opposite_opposite, Tile.Construction.Intake.TailRuns.apexTile_face, Tile.Construction.Intake.TailLaws.aOut_spec]
+      rw [Direction.opposite_opposite, Tile.Construction.Intake.TailRuns.apexTile_face,
+          Tile.Construction.Intake.TailLaws.aOut_spec]
       rfl
 
 /-- **`apex 54` is the positive parent of the claim.** -/
@@ -88,19 +97,23 @@ theorem claim_link (c : ReceiverContext code) :
   refine ⟨rotD 2 c.side Tile.Construction.Race.Race55Source.ym, ?_, ?_⟩
   · show Position.translate _ (c.centre hcode hseed) =
       Position.translate (c.centre hcode hseed) (rotP 2 c.side (apexOff (Fin.last 54)))
-    rw [Tile.Construction.Intake.TailConcrete.apexOff_last, Tile.Construction.Return.RetNativeJ.rotD_step]
+    rw [Tile.Construction.Intake.TailConcrete.apexOff_last,
+        Tile.Construction.Return.RetNativeJ.rotD_step]
     simp only [Position.translate]
     abel
   · apply (GluePhysics.bond_pos_iff _ _ _).mpr
-    refine ⟨Tile.Construction.Frames.Frozen.label 2 (Tile.Construction.Race.Race55Source.spell (c.side, .centre)), ?_, ?_, strength_pos _⟩
+    refine ⟨Tile.Construction.Frames.Frozen.label 2 (Tile.Construction.Race.Race55Source.spell
+        (c.side, .centre)), ?_, ?_, strength_pos _⟩
     · show c.claimTile _ = _
-      rw [claim_face, show nativeTile .claim Tile.Construction.Race.Race55Source.ym = some .centre from
+      rw [claim_face, show nativeTile .claim Tile.Construction.Race.Race55Source.ym =
+          some .centre from
         (Tile.Construction.Race.Race55Source.nativeTile_some_iff _ _ _).mpr .claimIn]
       rfl
     · show apexTile c.side (par c) (Fin.last 54) _ = _
       rw [← Tile.Construction.Intake.TailLaws.rotD_opposite,
         show Tile.Construction.Race.Race55Source.ym.opposite = aOut (Fin.last 54) from rfl,
-        Tile.Construction.Intake.TailRuns.apexTile_face, Tile.Construction.Intake.TailLaws.aOut_spec]
+        Tile.Construction.Intake.TailRuns.apexTile_face,
+            Tile.Construction.Intake.TailLaws.aOut_spec]
       rfl
 
 end

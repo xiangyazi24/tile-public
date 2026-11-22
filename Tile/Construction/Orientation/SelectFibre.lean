@@ -22,12 +22,16 @@ namespace Tile.Construction.Orientation.SelectFibre
 
 open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
 open Tile.Construction.Select.Select Tile.Construction.Passes.Choice
-open Tile.Construction.Native.SelectClassifier Tile.Construction.Labels.SelExhaustion Tile.Construction.Select.CertNative
+open Tile.Construction.Native.SelectClassifier Tile.Construction.Labels.SelExhaustion
+open Tile.Construction.Select.CertNative
 open Tile.Construction.Orientation.SelectHeader Tile.Construction.Orientation.SelectChecked
-open Tile.Construction.Passes.Delay.Control Tile.Construction.Passes.Delay.DepositRepairStock Tile.Construction.Passes.Delay.DepositRepairInternal
+open Tile.Construction.Passes.Delay.Control Tile.Construction.Passes.Delay.DepositRepairStock
+open Tile.Construction.Passes.Delay.DepositRepairInternal
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock Data.stock Data.rows
-  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory Tile.Construction.Passes.Delay.DepositRepairStock.E
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock Data.stock Data.rows
+  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+      Tile.Construction.Passes.Delay.DepositRepairStock.E
   Tile.Construction.Passes.Delay.DepositRepairStock.N
 
 /-- All faces of actual CBP members exclude new DELAY aliases. Membership in
@@ -58,20 +62,23 @@ theorem new_fibre_empty_of_cbp_owned (k : Fin 4) (witness : PhysicalTile 3 Strin
       simp only [Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixFinal] at hfinal
       have hlabel := congrArg Prod.snd (Option.some.inj hfinal)
       dsimp only [Prod.snd] at hlabel
-      rw [hboundary, ← hlabel, Tile.Construction.Passes.Delay.DepositBoundaryEncoding.boundary_tail] at hface
+      rw [hboundary, ← hlabel, Tile.Construction.Passes.Delay.DepositBoundaryEncoding.boundary_tail]
+          at hface
       exact cbp_query_ne k witness hown face
         (.tail a.1 a.2.1 (.deposit phase bit first false)) frame hface
     | true =>
       simp only [Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixFinal] at hfinal
       have hlabel := congrArg Prod.snd (Option.some.inj hfinal)
       dsimp only [Prod.snd] at hlabel
-      rw [hboundary, ← hlabel, Tile.Construction.Passes.Delay.DepositRepairLabels.boundary_gate] at hface
+      rw [hboundary, ← hlabel, Tile.Construction.Passes.Delay.DepositRepairLabels.boundary_gate]
+          at hface
       exact cbp_gate_ne k witness hown face a.1
         (uniformLaunch a.2.1 phase) ((1 : Fin 4) + frame) hface
 
 /-- Auxiliary temperature-one system: only its exact U5 tile set is used. -/
 private def reference : System 3 String :=
-  Tile.Construction.Travel.TdnJ.oneTileSystem Tile.Construction.Platform.TileNumbering.glue Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock
+  Tile.Construction.Travel.TdnJ.oneTileSystem Tile.Construction.Platform.TileNumbering.glue
+      Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock
     (nextTile 0) (next_member_U5 0)
 
 /-- Source-to-installed fibre transport on the precise Checked domain.

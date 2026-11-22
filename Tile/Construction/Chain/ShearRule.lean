@@ -23,9 +23,9 @@ segments, head) sheared by `dz` in `z` above the cut `y = 13`: TDN/TDM by `dz = 
 * `headTurnsD x dz`: the head, starting at `x`, last cell the gate `(x, 18, dz)`.
 
 The TDN corners of `Tile.Construction.Passes.Tdn.TDNKGenerated.Rule` are the `dz = -7` instances
-(`stationTurns_eq`, `segTurns_eq`, `headTurns_eq`); the LIFT pieces of `Tile.Construction.Chain.LiftOutBox` are
-the polylines through the `dz = 7` instances.  The prefix (below the cut) is not sheared:
-`Rule.tailCorners`.
+(`stationTurns_eq`, `segTurns_eq`, `headTurns_eq`); the LIFT pieces of
+`Tile.Construction.Chain.LiftOutBox` are the polylines through the `dz = 7` instances.  The prefix
+(below the cut) is not sheared: `Rule.tailCorners`.
 -/
 
 set_option autoImplicit false

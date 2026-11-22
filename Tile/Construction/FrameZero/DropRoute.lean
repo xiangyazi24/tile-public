@@ -403,7 +403,8 @@ theorem routeRaw_length_two (ox y : Int) (n : Nat) : 2 ≤ (routeRaw false ox y 
 /-- The first source edge rises within the lower lifted band. -/
 theorem routeRaw_first_edge (ox y : Int) (n : Nat) :
     distance (lift y ((routeRaw false ox y n)[1]'(by have := routeRaw_length_two ox y n; omega)).1)
-      (lift y ((routeRaw false ox y n)[0]'(by have := routeRaw_length_two ox y n; omega)).1) = 1 := by
+      (lift y ((routeRaw false ox y n)[0]'(by have := routeRaw_length_two ox y n; omega)).1) =
+          1 := by
   change distance (lift y (add (0,2,1) (ox+32*(n:Int)-1,y,0)))
     (lift y (add (0,2,0) (ox+32*(n:Int)-1,y,0))) = 1
   have hy : 2+y < y+13 := by omega

@@ -28,27 +28,32 @@ end Tile.ATAM
 namespace MW17.Compatibility.Inductives.PositiveLabeledPath
 universe receipt_u0
 open MW17.Compatibility
-run_cmd assertLiteralInductiveMetadata ``Tile.ATAM.mw17Literal_PositiveLabeledPath ``Tile.ATAM.PositiveLabeledPath [`nil, `cons]
+run_cmd assertLiteralInductiveMetadata ``Tile.ATAM.mw17Literal_PositiveLabeledPath
+            ``Tile.ATAM.PositiveLabeledPath [`nil, `cons]
 
 theorem literal_carrier_type :
     (literal_const_type% @Tile.ATAM.PositiveLabeledPath.{receipt_u0}) =
       (literal_inductive_type% @Tile.ATAM.mw17Literal_PositiveLabeledPath.{receipt_u0}
-        replacing Tile.ATAM.mw17Literal_PositiveLabeledPath with Tile.ATAM.PositiveLabeledPath) := rfl
+        replacing Tile.ATAM.mw17Literal_PositiveLabeledPath with Tile.ATAM.PositiveLabeledPath) :=
+            rfl
 
 theorem literal_nil_type :
     (literal_const_type% @Tile.ATAM.PositiveLabeledPath.nil.{receipt_u0}) =
       (literal_inductive_type% @Tile.ATAM.mw17Literal_PositiveLabeledPath.nil.{receipt_u0}
-        replacing Tile.ATAM.mw17Literal_PositiveLabeledPath with Tile.ATAM.PositiveLabeledPath) := rfl
+        replacing Tile.ATAM.mw17Literal_PositiveLabeledPath with Tile.ATAM.PositiveLabeledPath) :=
+            rfl
 
 theorem literal_cons_type :
     (literal_const_type% @Tile.ATAM.PositiveLabeledPath.cons.{receipt_u0}) =
       (literal_inductive_type% @Tile.ATAM.mw17Literal_PositiveLabeledPath.cons.{receipt_u0}
-        replacing Tile.ATAM.mw17Literal_PositiveLabeledPath with Tile.ATAM.PositiveLabeledPath) := rfl
+        replacing Tile.ATAM.mw17Literal_PositiveLabeledPath with Tile.ATAM.PositiveLabeledPath) :=
+            rfl
 
 theorem literal_recursor_type :
     (literal_const_type% @Tile.ATAM.PositiveLabeledPath.rec.{receipt_u0}) =
       (literal_inductive_type% @Tile.ATAM.mw17Literal_PositiveLabeledPath.rec.{receipt_u0}
-        replacing Tile.ATAM.mw17Literal_PositiveLabeledPath with Tile.ATAM.PositiveLabeledPath) := rfl
+        replacing Tile.ATAM.mw17Literal_PositiveLabeledPath with Tile.ATAM.PositiveLabeledPath) :=
+            rfl
 
 theorem literal_iff {d : ℕ} {PortState : Type receipt_u0}
     (law : Tile.Model.InteractionLaw PortState)

@@ -51,9 +51,9 @@ import all Tile.Construction.Family.OriginELabelCert
 /-!
 # The ORIGIN codebook as character lists; the four ORIGIN frames do not collide
 
-`Tile.Construction.Family.OriginE.frameLabel j` leaves a label unchanged at frame `0` and appends `@F<j>` at
-frames `1 … 3`.  Two framed ORIGIN labels of different frames could only coincide if a native
-label ended in `@F1`, `@F2` or `@F3`.
+`Tile.Construction.Family.OriginE.frameLabel j` leaves a label unchanged at frame `0` and appends
+`@F<j>` at frames `1 … 3`.  Two framed ORIGIN labels of different frames could only coincide if a
+native label ended in `@F1`, `@F2` or `@F3`.
 
 The kernel reads a `String` through its UTF-8 bytes, so every per-label String operation costs
 an encode and a decode (about 80 ms per label here).  It compares a string literal with
@@ -126,54 +126,85 @@ theorem tall_split (p : List Char → Bool) (t : T (List Char)) :
 
 /-! `tall lastOk charsTree` in one declaration peaks at about 9 GB, so it is checked on 16
 subtrees and assembled, as the order check in `Tile.Construction.Family.OriginELabelCert`. -/
-theorem last_r0000 : tall lastOk (sub [false, false, false, false] charsTree) = true := by decide +kernel
-theorem last_r0001 : tall lastOk (sub [false, false, false, true] charsTree) = true := by decide +kernel
-theorem last_r0010 : tall lastOk (sub [false, false, true, false] charsTree) = true := by decide +kernel
-theorem last_r0011 : tall lastOk (sub [false, false, true, true] charsTree) = true := by decide +kernel
-theorem last_r0100 : tall lastOk (sub [false, true, false, false] charsTree) = true := by decide +kernel
-theorem last_r0101 : tall lastOk (sub [false, true, false, true] charsTree) = true := by decide +kernel
-theorem last_r0110 : tall lastOk (sub [false, true, true, false] charsTree) = true := by decide +kernel
-theorem last_r0111 : tall lastOk (sub [false, true, true, true] charsTree) = true := by decide +kernel
-theorem last_r1000 : tall lastOk (sub [true, false, false, false] charsTree) = true := by decide +kernel
-theorem last_r1001 : tall lastOk (sub [true, false, false, true] charsTree) = true := by decide +kernel
-theorem last_r1010 : tall lastOk (sub [true, false, true, false] charsTree) = true := by decide +kernel
-theorem last_r1011 : tall lastOk (sub [true, false, true, true] charsTree) = true := by decide +kernel
-theorem last_r1100 : tall lastOk (sub [true, true, false, false] charsTree) = true := by decide +kernel
-theorem last_r1101 : tall lastOk (sub [true, true, false, true] charsTree) = true := by decide +kernel
-theorem last_r1110 : tall lastOk (sub [true, true, true, false] charsTree) = true := by decide +kernel
-theorem last_r1111 : tall lastOk (sub [true, true, true, true] charsTree) = true := by decide +kernel
-theorem lastRoot_r000 : rootOk lastOk (sub [false, false, false] charsTree) = true := by decide +kernel
+theorem last_r0000 : tall lastOk (sub [false, false, false, false] charsTree) = true := by
+    decide +kernel
+theorem last_r0001 : tall lastOk (sub [false, false, false, true] charsTree) = true := by
+    decide +kernel
+theorem last_r0010 : tall lastOk (sub [false, false, true, false] charsTree) = true := by
+    decide +kernel
+theorem last_r0011 : tall lastOk (sub [false, false, true, true] charsTree) = true := by
+    decide +kernel
+theorem last_r0100 : tall lastOk (sub [false, true, false, false] charsTree) = true := by
+    decide +kernel
+theorem last_r0101 : tall lastOk (sub [false, true, false, true] charsTree) = true := by
+    decide +kernel
+theorem last_r0110 : tall lastOk (sub [false, true, true, false] charsTree) = true := by
+    decide +kernel
+theorem last_r0111 : tall lastOk (sub [false, true, true, true] charsTree) = true := by
+    decide +kernel
+theorem last_r1000 : tall lastOk (sub [true, false, false, false] charsTree) = true := by
+    decide +kernel
+theorem last_r1001 : tall lastOk (sub [true, false, false, true] charsTree) = true := by
+    decide +kernel
+theorem last_r1010 : tall lastOk (sub [true, false, true, false] charsTree) = true := by
+    decide +kernel
+theorem last_r1011 : tall lastOk (sub [true, false, true, true] charsTree) = true := by
+    decide +kernel
+theorem last_r1100 : tall lastOk (sub [true, true, false, false] charsTree) = true := by
+    decide +kernel
+theorem last_r1101 : tall lastOk (sub [true, true, false, true] charsTree) = true := by
+    decide +kernel
+theorem last_r1110 : tall lastOk (sub [true, true, true, false] charsTree) = true := by
+    decide +kernel
+theorem last_r1111 : tall lastOk (sub [true, true, true, true] charsTree) = true := by
+    decide +kernel
+theorem lastRoot_r000 : rootOk lastOk (sub [false, false, false] charsTree) = true := by
+    decide +kernel
 theorem last_r000 : tall lastOk (sub [false, false, false] charsTree) = true := by
   rw [tall_split, ← sub_snoc, ← sub_snoc]
-  simp only [List.nil_append, List.cons_append, last_r0000, last_r0001, lastRoot_r000, Bool.and_self]
-theorem lastRoot_r001 : rootOk lastOk (sub [false, false, true] charsTree) = true := by decide +kernel
+  simp only [List.nil_append, List.cons_append, last_r0000, last_r0001, lastRoot_r000,
+      Bool.and_self]
+theorem lastRoot_r001 : rootOk lastOk (sub [false, false, true] charsTree) = true := by
+    decide +kernel
 theorem last_r001 : tall lastOk (sub [false, false, true] charsTree) = true := by
   rw [tall_split, ← sub_snoc, ← sub_snoc]
-  simp only [List.nil_append, List.cons_append, last_r0010, last_r0011, lastRoot_r001, Bool.and_self]
-theorem lastRoot_r010 : rootOk lastOk (sub [false, true, false] charsTree) = true := by decide +kernel
+  simp only [List.nil_append, List.cons_append, last_r0010, last_r0011, lastRoot_r001,
+      Bool.and_self]
+theorem lastRoot_r010 : rootOk lastOk (sub [false, true, false] charsTree) = true := by
+    decide +kernel
 theorem last_r010 : tall lastOk (sub [false, true, false] charsTree) = true := by
   rw [tall_split, ← sub_snoc, ← sub_snoc]
-  simp only [List.nil_append, List.cons_append, last_r0100, last_r0101, lastRoot_r010, Bool.and_self]
-theorem lastRoot_r011 : rootOk lastOk (sub [false, true, true] charsTree) = true := by decide +kernel
+  simp only [List.nil_append, List.cons_append, last_r0100, last_r0101, lastRoot_r010,
+      Bool.and_self]
+theorem lastRoot_r011 : rootOk lastOk (sub [false, true, true] charsTree) = true := by
+    decide +kernel
 theorem last_r011 : tall lastOk (sub [false, true, true] charsTree) = true := by
   rw [tall_split, ← sub_snoc, ← sub_snoc]
-  simp only [List.nil_append, List.cons_append, last_r0110, last_r0111, lastRoot_r011, Bool.and_self]
-theorem lastRoot_r100 : rootOk lastOk (sub [true, false, false] charsTree) = true := by decide +kernel
+  simp only [List.nil_append, List.cons_append, last_r0110, last_r0111, lastRoot_r011,
+      Bool.and_self]
+theorem lastRoot_r100 : rootOk lastOk (sub [true, false, false] charsTree) = true := by
+    decide +kernel
 theorem last_r100 : tall lastOk (sub [true, false, false] charsTree) = true := by
   rw [tall_split, ← sub_snoc, ← sub_snoc]
-  simp only [List.nil_append, List.cons_append, last_r1000, last_r1001, lastRoot_r100, Bool.and_self]
-theorem lastRoot_r101 : rootOk lastOk (sub [true, false, true] charsTree) = true := by decide +kernel
+  simp only [List.nil_append, List.cons_append, last_r1000, last_r1001, lastRoot_r100,
+      Bool.and_self]
+theorem lastRoot_r101 : rootOk lastOk (sub [true, false, true] charsTree) = true := by
+    decide +kernel
 theorem last_r101 : tall lastOk (sub [true, false, true] charsTree) = true := by
   rw [tall_split, ← sub_snoc, ← sub_snoc]
-  simp only [List.nil_append, List.cons_append, last_r1010, last_r1011, lastRoot_r101, Bool.and_self]
-theorem lastRoot_r110 : rootOk lastOk (sub [true, true, false] charsTree) = true := by decide +kernel
+  simp only [List.nil_append, List.cons_append, last_r1010, last_r1011, lastRoot_r101,
+      Bool.and_self]
+theorem lastRoot_r110 : rootOk lastOk (sub [true, true, false] charsTree) = true := by
+    decide +kernel
 theorem last_r110 : tall lastOk (sub [true, true, false] charsTree) = true := by
   rw [tall_split, ← sub_snoc, ← sub_snoc]
-  simp only [List.nil_append, List.cons_append, last_r1100, last_r1101, lastRoot_r110, Bool.and_self]
+  simp only [List.nil_append, List.cons_append, last_r1100, last_r1101, lastRoot_r110,
+      Bool.and_self]
 theorem lastRoot_r111 : rootOk lastOk (sub [true, true, true] charsTree) = true := by decide +kernel
 theorem last_r111 : tall lastOk (sub [true, true, true] charsTree) = true := by
   rw [tall_split, ← sub_snoc, ← sub_snoc]
-  simp only [List.nil_append, List.cons_append, last_r1110, last_r1111, lastRoot_r111, Bool.and_self]
+  simp only [List.nil_append, List.cons_append, last_r1110, last_r1111, lastRoot_r111,
+      Bool.and_self]
 theorem lastRoot_r00 : rootOk lastOk (sub [false, false] charsTree) = true := by decide +kernel
 theorem last_r00 : tall lastOk (sub [false, false] charsTree) = true := by
   rw [tall_split, ← sub_snoc, ← sub_snoc]
@@ -210,7 +241,8 @@ noncomputable def charsCheck : Bool :=
 /-- The tree checks, assembled from the checks above. -/
 theorem charsCheck_true : charsCheck = true := by
   have hl : tall lastOk charsTree = true := last_r
-  simp [charsCheck, Tile.Construction.Family.OriginELabelCert.wf_true, Tile.Construction.Family.OriginELabelCert.size_true, hl]
+  simp [charsCheck, Tile.Construction.Family.OriginELabelCert.wf_true,
+      Tile.Construction.Family.OriginELabelCert.size_true, hl]
 
 /-- **Label `i` is `String.ofList` of its character list.** -/
 theorem labelAt_chars (i : Nat) (hi : i < 17931) :
@@ -260,7 +292,8 @@ theorem ne_suffix {x : String} (hx : LastC x) (y : String) (d : Fin 4) (hd : d.v
 /-- **Frame separation.** -/
 theorem frame_sep {x y : String} (hx : LastC x) (hy : LastC y) {j k : Fin 4}
     (h : Tile.Construction.Family.OriginE.frameLabel j (Tile.Construction.Family.OriginE.tag x) =
-      Tile.Construction.Family.OriginE.frameLabel k (Tile.Construction.Family.OriginE.tag y)) : j = k ∧ x = y := by
+      Tile.Construction.Family.OriginE.frameLabel k (Tile.Construction.Family.OriginE.tag y)) : j =
+          k ∧ x = y := by
   unfold Tile.Construction.Family.OriginE.frameLabel Tile.Construction.Family.OriginE.tag at h
   by_cases hj : j.val = 0 <;> by_cases hk : k.val = 0 <;> simp only [hj, hk, ↓reduceIte] at h
   · exact ⟨Fin.ext (hj.trans hk.symm), (String.append_right_inj _).mp h⟩

@@ -23,14 +23,17 @@ open Tile.Construction.Select.Select (Label PTile)
 open Tile.Construction.Family.SelectSpelling (spell)
 open Tile.Construction.Native.SelectClassifier (renderSelect)
 open Tile.Construction.Select.Fibres (render_face_opp)
-open Tile.Construction.Labels.SelExhaustion (σk σk_symm σk_opp render_eq liftTile_comp DigitBF cbp_face_class)
+open Tile.Construction.Labels.SelExhaustion (σk σk_symm σk_opp render_eq liftTile_comp DigitBF
+    cbp_face_class)
 open Tile.Construction.Orientation.SelectKeyedFibre (renderKeyed)
 open Tile.Construction.Family.SelectKeyedRoute (Key Port Index)
 open Tile.Construction.Passes.Delay.DepositRepairStock
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
   Tile.Construction.Select.Select.Data.stock Tile.Construction.Select.Select.Data.rows
-  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory Tile.Construction.Passes.Delay.DepositRepairStock.E
+  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+      Tile.Construction.Passes.Delay.DepositRepairStock.E
   Tile.Construction.Passes.Delay.DepositRepairStock.N
 
 def queryLabel (k : Fin 4) (parity : Bool) (key : Key) (p : Port) : String :=
@@ -81,7 +84,8 @@ def Receiver (k : Fin 4) (parity : Bool) (key : Key) (p : Port)
     u = renderKeyed k idx) ∨
   (∃ f : Tile.Construction.Labels.Inventory.Fam, (∀ s, f ≠ .cbp s) ∧
     u ∈ (Tile.Construction.Labels.Inventory.r5Inventory.family f).stock ∧
-    Tile.Construction.Labels.BFNamespaceCensus.ForeignBF (σk k e).opposite (queryLabel k parity key p))
+    Tile.Construction.Labels.BFNamespaceCensus.ForeignBF (σk k e).opposite
+        (queryLabel k parity key p))
 
 /-- The query is the actual source face after the installed CBP frame. -/
 theorem rendered_face (k : Fin 4) (idx : Index) (e : Direction 3) (p : Port)

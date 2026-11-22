@@ -13,9 +13,10 @@ public import Tile.Construction.Prefix.StockProbe
 /-!
 # PROBE6 station labels as numbers
 
-As `Tile.Construction.Prefix.StockLabels` for the PROBE6 label grammar (`Tile.Construction.Prefix.ProbeReader.Label`): a tag below 32 and a
-mixed-radix payload; countdown states by `Tile.Construction.Prefix.StockProbe.encP`. Used only through the round-trip test in
-the stock's face function.
+As `Tile.Construction.Prefix.StockLabels` for the PROBE6 label grammar
+(`Tile.Construction.Prefix.ProbeReader.Label`): a tag below 32 and a mixed-radix payload; countdown
+states by `Tile.Construction.Prefix.StockProbe.encP`. Used only through the round-trip test in the
+stock's face function.
 -/
 
 set_option autoImplicit false
@@ -122,7 +123,8 @@ def dec (c : Nat) : Option Label :=
 
 /-! ## The codec law
 
-`dec` inverts `enc` on the labels whose edge indices fit their radix and that fit (`small`). The stock's face function checks `small` (a few comparisons) instead of decoding. -/
+`dec` inverts `enc` on the labels whose edge indices fit their radix and that fit (`small`). The
+stock's face function checks `small` (a few comparisons) instead of decoding. -/
 
 /-- `omega` after unfolding the radices. -/
 macro "q6parith" : tactic => `(tactic| ((try simp only [stateRadix, natRadix] at *) <;> omega))
@@ -171,7 +173,8 @@ theorem decTr_encTr (tr : Transition) : decTr (encTr tr) = some tr := by
   have hp := encPS_lt p s
   have hr := b2n_le r
   have hw := b2n_le w
-  have h4 : encTr ⟨p, s, r, w, t⟩ / stateRadix / 4 = encPS p s := by unfold encTr; dsimp only; q6parith
+  have h4 : encTr ⟨p, s, r, w, t⟩ / stateRadix / 4 = encPS p s := by
+      unfold encTr; dsimp only; q6parith
   have hm : encTr ⟨p, s, r, w, t⟩ % stateRadix = encP t := by unfold encTr; dsimp only; q6parith
   have h2 : encTr ⟨p, s, r, w, t⟩ / stateRadix / 2 = encPS p s * 2 + b2n r := by
     unfold encTr; dsimp only; q6parith
@@ -220,8 +223,10 @@ theorem decNorth_encNorth (p : NorthPort) (h : smallN p = true) :
     simp only [smallN, decide_eq_true_eq] at h
     simp only [encNorth, decNorth, Nat.mod_eq_of_lt h, decTr_div tr natRadix n h, Option.map_some]
     congr 2; q6parith
-  | evenJog tr e => simp only [encNorth, decNorth, decTr_div tr 2 e.val e.isLt, Option.map_some, fin2_mul2]
-  | evenDrop tr e => simp only [encNorth, decNorth, decTr_div tr 2 e.val e.isLt, Option.map_some, fin2_mul2]
+  | evenJog tr e => simp only [encNorth, decNorth, decTr_div tr 2 e.val e.isLt, Option.map_some,
+      fin2_mul2]
+  | evenDrop tr e => simp only [encNorth, decNorth, decTr_div tr 2 e.val e.isLt, Option.map_some,
+      fin2_mul2]
   | oddRepair tr n =>
     simp only [smallN, decide_eq_true_eq] at h
     simp only [encNorth, decNorth, Nat.mod_eq_of_lt h, decTr_div tr natRadix n h, Option.map_some]
@@ -270,7 +275,8 @@ theorem dec_enc (l : Label) (h : small l = true) : dec (enc l) = some l := by
       | edge i => have := i.isLt; simp only [encPort]; omega
       | fork => decide
     have h1 : (17 + 32 * (encPS p t * 64 + encPort port)) % 32 = 17 := by omega
-    have h2 : (17 + 32 * (encPS p t * 64 + encPort port)) / 32 = encPS p t * 64 + encPort port := by omega
+    have h2 : (17 + 32 * (encPS p t * 64 + encPort port)) / 32 = encPS p t * 64 + encPort port := by
+        omega
     have h3 : (encPS p t * 64 + encPort port) % 64 = encPort port := by omega
     unfold dec
     simp only [enc, h1, h2]

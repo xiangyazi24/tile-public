@@ -16,11 +16,17 @@ same valid-state token image. -/
 set_option autoImplicit false
 namespace Tile.Construction.Passes.Delay.StructuralResetLabels
 open Tile.ATAM Tile.Geometry Tile.Checker.TreeStock Tile.Checker.FiniteSingletonTrace
-open Tile.Construction.Passes.Delay.Control Tile.Construction.Passes.Delay.Core Tile.Construction.Passes.Delay.NorthSpelling
-open Tile.Construction.Passes.Delay.ResetSpelling Tile.Construction.Passes.Delay.Station Tile.Construction.Passes.Delay.Reader
-open Tile.Construction.Passes.Delay.Return Tile.Construction.Passes.Delay.Guide Tile.Construction.Passes.Delay.StructuralRouteRoles
-open Tile.Construction.Passes.Delay.StructuralRoutePrefix Tile.Construction.Passes.Delay.StructuralRouteContinuation Tile.Construction.Passes.Delay.StructuralRouteGeometry
-open Tile.Construction.Passes.Delay.ExitReceivers Tile.Construction.Passes.Delay.StructuralSerialReceivers
+open Tile.Construction.Passes.Delay.Control Tile.Construction.Passes.Delay.Core
+open Tile.Construction.Passes.Delay.NorthSpelling
+open Tile.Construction.Passes.Delay.ResetSpelling Tile.Construction.Passes.Delay.Station
+open Tile.Construction.Passes.Delay.Reader
+open Tile.Construction.Passes.Delay.Return Tile.Construction.Passes.Delay.Guide
+open Tile.Construction.Passes.Delay.StructuralRouteRoles
+open Tile.Construction.Passes.Delay.StructuralRoutePrefix
+open Tile.Construction.Passes.Delay.StructuralRouteContinuation
+open Tile.Construction.Passes.Delay.StructuralRouteGeometry
+open Tile.Construction.Passes.Delay.ExitReceivers
+open Tile.Construction.Passes.Delay.StructuralSerialReceivers
 
 private theorem lo_tail_no_reset (μ ν : Mode) (p q : Parity) (s : DState) (b : Bool)
     (x : Position 3 × PhysicalTile 3 Label)
@@ -32,7 +38,9 @@ private theorem lo_tail_no_reset (μ ν : Mode) (p q : Parity) (s : DState) (b :
     simp only [Tile.Construction.Passes.Delay.Store.tile2]
     split_ifs <;> simp
   · simp only [evenLoTail,List.mem_cons,List.not_mem_nil,or_false] at hx
-    rcases hx with rfl | rfl | rfl <;> simp only [Tile.Construction.Passes.Delay.Store.tile2] <;> split_ifs <;> simp
+    rcases hx with
+        rfl | rfl | rfl <;> simp only
+                                [Tile.Construction.Passes.Delay.Store.tile2] <;> split_ifs <;> simp
 
 /-- Every station reset-start face comes from its fork's successor state. -/
 theorem station_reset_support (t : PhysicalTile 3 Label) (ht : t ∈ stationFamily.stock)
@@ -65,7 +73,8 @@ theorem station_reset_support (t : PhysicalTile 3 Label) (ht : t ∈ stationFami
     exact ⟨(delta s b).2.val,(delta s b).2.property,he.2.2.symm⟩
 
 private theorem serial_property (P : Label → Prop)
-    (xs : List Tile.Construction.Passes.Delay.StructuralRoutePrefix.Pt) (producer : Tile.Construction.Passes.Delay.StructuralRoutePrefix.Pt)
+    (xs : List Tile.Construction.Passes.Delay.StructuralRoutePrefix.Pt)
+        (producer : Tile.Construction.Passes.Delay.StructuralRoutePrefix.Pt)
     (incoming : Label) (edge : Nat → Label) (finalPort : Option (Direction 3 × Label))
     (hi : P incoming) (he : ∀ n, P (edge n))
     (hf : ∀ d g, finalPort = some (d,g) → P g)

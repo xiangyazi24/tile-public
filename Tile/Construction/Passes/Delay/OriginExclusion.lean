@@ -16,7 +16,8 @@ set_option autoImplicit false
 namespace Tile.Construction.Passes.Delay.OriginExclusion
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace
 open Tile.Construction.Labels.Inventory
-open Tile.Construction.Passes.Delay.Core Tile.Construction.Passes.Delay.Spelling Tile.Construction.Passes.Delay.FrameExclusion
+open Tile.Construction.Passes.Delay.Core Tile.Construction.Passes.Delay.Spelling
+open Tile.Construction.Passes.Delay.FrameExclusion
 open Tile.Construction.Passes.Delay.Core Tile.Construction.Passes.Delay.Spelling
 open Tile.Construction.Passes.Delay.InventoryWrappers
 
@@ -35,7 +36,8 @@ def bulkSource : Bulk → Tile.Construction.Family.Family String
 /-- The source wrapper is exactly the installed inventory component. -/
 theorem bulk_family_eq (k : Bulk) (j : Fin 4) :
     r5Inventory.family (bulkId k j) =
-      ((bulkSource k).map (GlueLift.liftTile Tile.Construction.Family.OriginE.tag)).map (Tile.Construction.Family.OriginE.rotate j) := by
+      ((bulkSource k).map (GlueLift.liftTile Tile.Construction.Family.OriginE.tag)).map
+          (Tile.Construction.Family.OriginE.rotate j) := by
   cases k
   · change Tile.Construction.Family.OriginE.probeRace j = _
     rw [Tile.Construction.Family.OriginE.probeRace_eq]

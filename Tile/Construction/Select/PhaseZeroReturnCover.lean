@@ -24,8 +24,10 @@ set_option autoImplicit false
 namespace Tile.Construction.Select.PhaseZeroReturnCover
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Tower.BlockedOccupied
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Tower.BlockedOccupied
 open Tile.Construction.Passes.Out.OutgoingSource (EntryRef)
 
 noncomputable section
@@ -102,7 +104,8 @@ theorem return_prior_writer {raw : RawSkeleton history} {N : Nat}
               (hseed := hseed) before choice).prior ∨ q = before.position := by
           rw [return_prior] at hq ⊢
           exact ret_prior_step before side odd frame
-            (congrArg (fun w : Tile.Construction.Passes.Out.OutgoingSource.WordVersion => w.bits.length) word)
+            (congrArg (fun w : Tile.Construction.Passes.Out.OutgoingSource.WordVersion =>
+                w.bits.length) word)
             column step hq
         rcases hstep with hprior | hsite
         · obtain ⟨a, ha, r, choice', hlt, hreg, hw, hs, ho, hf, hposition⟩ :=
@@ -216,7 +219,8 @@ theorem columnOrigin_eq (length column : Nat) (hcol : column < length) :
   funext axis
   fin_cases axis <;>
     simp [columnOrigin, stationOrigin, Position.translate,
-      Tile.Construction.Passes.Driver.Driver.origin_apply, Tile.Construction.Passes.Delay.Driver.driver, pos] <;> omega
+      Tile.Construction.Passes.Driver.Driver.origin_apply,
+          Tile.Construction.Passes.Delay.Driver.driver, pos] <;> omega
 
 /-- The final exit and cap coincide at this actual return-body cell. -/
 theorem body_cap_mem (length : Nat) (hlen : 0 < length) :
@@ -281,18 +285,21 @@ theorem shift_exit_final :
     Position.translate (pos 0 17 0) (Tile.Construction.Passes.Delay.Driver.exitGuard true) =
       pos 31 18 1 := by
   funext axis
-  fin_cases axis <;> norm_num [Position.translate, pos, Tile.Construction.Passes.Delay.Driver.exitGuard]
+  fin_cases axis <;> norm_num [Position.translate, pos,
+      Tile.Construction.Passes.Delay.Driver.exitGuard]
 
 theorem shift_exit_nonfinal :
     Position.translate (pos 0 17 0) (Tile.Construction.Passes.Delay.Driver.exitGuard false) =
       pos 31 19 0 := by
   funext axis
-  fin_cases axis <;> norm_num [Position.translate, pos, Tile.Construction.Passes.Delay.Driver.exitGuard]
+  fin_cases axis <;> norm_num [Position.translate, pos,
+      Tile.Construction.Passes.Delay.Driver.exitGuard]
 
 theorem shift_cap :
     Position.translate (pos 0 17 0) (pos 31 1 1) = pos 31 18 1 := by
   funext axis
-  fin_cases axis <;> norm_num [Position.translate, pos, Tile.Construction.Passes.Delay.Driver.exitGuard]
+  fin_cases axis <;> norm_num [Position.translate, pos,
+      Tile.Construction.Passes.Delay.Driver.exitGuard]
 
 end
 
@@ -311,8 +318,10 @@ namespace Tile.Construction.Select.PhaseZeroReturnCover
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
 open Tile.Checker.TreeStock (pos)
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
 open Tile.Construction.Passes.Out.OutgoingSource
 
 noncomputable section
@@ -380,7 +389,8 @@ theorem phaseZero_return_covers {raw : RawSkeleton history} {N : Nat}
   have positive : 0 < final.word.bits.length :=
     lt_of_le_of_lt (Nat.zero_le _) final.exit.column.isLt
   have cover : ∀ (need : Need) (q : Position 3),
-      q ∈ (Tile.Construction.Passes.Out.BtermLiftJ.bodyM (final.word.bits.length - 1)).map Prod.fst →
+      q ∈ (Tile.Construction.Passes.Out.BtermLiftJ.bodyM (final.word.bits.length - 1)).map
+          Prod.fst →
       q ≠ pos (-1) 18 0 → need.position = final.frame.place q →
       Nonempty (SourceCover (prevOf T c hc) (.dispatch root (.cbp phase)) need) := by
     intro need q member different site
@@ -394,7 +404,8 @@ theorem phaseZero_return_covers {raw : RawSkeleton history} {N : Nat}
         final.moves.map (fun m => final.frame.place m.1) := by
       obtain ⟨m, hm, hq⟩ := List.mem_map.mp cellMem
       exact List.mem_map.mpr ⟨m, hm, congrArg final.frame.place hq⟩
-    have prior := completed_return_prior_of_mem (code := code) (hcode := hcode) (hseed := hseed) final choice last (final.frame.place q)
+    have prior := completed_return_prior_of_mem (code := code) (hcode := hcode) (hseed := hseed)
+        final choice last (final.frame.place q)
       listed (by
         intro he
         exact different (nativeFrame_place_injective final.frame
@@ -428,7 +439,8 @@ theorem phaseZero_return_covers {raw : RawSkeleton history} {N : Nat}
     · change (root.phaseFrame phase.val).place
           (Position.translate (columnOrigin (root.phaseWord phase.val).bits.length
             ((root.phaseWord phase.val).bits.length - 1)) (pos 31 1 1)) = _
-      rw [lengthEq, (show root.phaseFrame phase.val = root.phaseFrame 0 from congrArg root.phaseFrame zero), Tile.Construction.Select.ReturnGuardGeometry.phaseZero_place,
+      rw [lengthEq, (show root.phaseFrame phase.val = root.phaseFrame 0 from congrArg
+          root.phaseFrame zero), Tile.Construction.Select.ReturnGuardGeometry.phaseZero_place,
         Tile.Construction.Select.ReturnGuardGeometry.shift_cap, finalFrame]
   · apply cover _ (pos (-1) 25 4)
     · exact Tile.Construction.Select.ReturnGuardGeometry.body_stop_mem _
@@ -459,7 +471,8 @@ theorem phaseZero_return_covers {raw : RawSkeleton history} {N : Nat}
               (Tile.Construction.Passes.Delay.Driver.exitGuard
                 (decide (column.val + 1 = (root.phaseWord phase.val).bits.length)))) = _
         simp only [lengthEq, hfinal, decide_true]
-        rw [(show root.phaseFrame phase.val = root.phaseFrame 0 from congrArg root.phaseFrame zero), Tile.Construction.Select.ReturnGuardGeometry.phaseZero_place,
+        rw [(show root.phaseFrame phase.val = root.phaseFrame 0 from congrArg root.phaseFrame zero),
+            Tile.Construction.Select.ReturnGuardGeometry.phaseZero_place,
           Tile.Construction.Select.ReturnGuardGeometry.shift_exit_final, hcolumnEq, finalFrame]
     · apply cover _ (Position.translate
         (columnOrigin final.word.bits.length column.val) (pos 31 19 0))
@@ -473,7 +486,8 @@ theorem phaseZero_return_covers {raw : RawSkeleton history} {N : Nat}
               (Tile.Construction.Passes.Delay.Driver.exitGuard
                 (decide (column.val + 1 = (root.phaseWord phase.val).bits.length)))) = _
         simp only [lengthEq, hfinal, decide_false]
-        rw [(show root.phaseFrame phase.val = root.phaseFrame 0 from congrArg root.phaseFrame zero), Tile.Construction.Select.ReturnGuardGeometry.phaseZero_place,
+        rw [(show root.phaseFrame phase.val = root.phaseFrame 0 from congrArg root.phaseFrame zero),
+            Tile.Construction.Select.ReturnGuardGeometry.phaseZero_place,
           Tile.Construction.Select.ReturnGuardGeometry.shift_exit_nonfinal, finalFrame]
 
 /-- The actual return-written cases of the unchanged needs list. The tag

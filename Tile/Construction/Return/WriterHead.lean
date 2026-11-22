@@ -13,28 +13,29 @@ public import Tile.Construction.Intake.TailConcrete
 /-!
 # The C′/D′ writer-head reader is a placement of the winner intake's working reset
 
-`Tile.Construction.Return.CdResidue` carried `WriterHead`: the C′/D′ reader `c = a_0 + (-1,3,-1)` occupied.  The design
-names its supplier `writer.head(no endpoint)` (`G1-DPRIME/dprime-context.json`): the head path of
-the R1 writer pass one generation below (`rcd2_static.working_row_ctx`, offset
-`(-32 i - 1, -17, 0)` from `a_i`; the head path `restart.head_path`, cell `(0, 20, -1)` of it,
-index `47` of `51`).
+`Tile.Construction.Return.CdResidue` carried `WriterHead`: the C′/D′ reader `c = a_0 + (-1,3,-1)`
+occupied.  The design names its supplier `writer.head(no endpoint)`
+(`G1-DPRIME/dprime-context.json`): the head path of the R1 writer pass one generation below
+(`rcd2_static.working_row_ctx`, offset `(-32 i - 1, -17, 0)` from `a_i`; the head path
+`restart.head_path`, cell `(0, 20, -1)` of it, index `47` of `51`).
 
 ## Identification (`head_cell_mem_walk`)
 
-In the chain frame (the frame of the Q6SER station columns, `Tile.Construction.Chain.Chain.col`), the C′/D′
-writer frame sits at `writerOrigin = (0, 17, 0)` (`Tile.Construction.Native.RetLaunch.cd_entry_position`), so
-`c` is the chain cell `(-1, 20, -1)`.  That cell is entry `47` of the working-reset head template
-`HE` (`(-33, 20, -1)`, stock row `17054`) placed at column `1`: the piece `HE@1` is always in the
-chain (`mtail` ends with `(.HE, 1)`), so `c` is a position of `Tile.Construction.Chain.Chain.walkMoves C M` for
-every `C M`, hence of the complete P5 schedule `completeSchedule refP5 C M ds`
-(`head_cell_mem_complete`).  So the writer head **is** part of the winner intake's schedule: the
-chain (working reset, R1 RESET head) of its P5 tail, not a probe row.
+In the chain frame (the frame of the Q6SER station columns, `Tile.Construction.Chain.Chain.col`),
+the C′/D′ writer frame sits at `writerOrigin = (0, 17, 0)`
+(`Tile.Construction.Native.RetLaunch.cd_entry_position`), so `c` is the chain cell `(-1, 20, -1)`.
+That cell is entry `47` of the working-reset head template `HE` (`(-33, 20, -1)`, stock row `17054`)
+placed at column `1`: the piece `HE@1` is always in the chain (`mtail` ends with `(.HE, 1)`), so `c`
+is a position of `Tile.Construction.Chain.Chain.walkMoves C M` for every `C M`, hence of the
+complete P5 schedule `completeSchedule refP5 C M ds` (`head_cell_mem_complete`).  So the writer
+head **is** part of the winner intake's schedule: the chain (working reset, R1 RESET head) of its P5
+tail, not a probe row.
 
 ## The reader in the native frame (`writerHead_of_placed`, `writerHead_of_tip`)
 
 In the native frame of frame `2` (the lane frame of the winning intake,
-`Tile.Construction.Return.RetResidue.retLane_eq_retFrame`; `C + 2 = Lz n`, `m = hz n`, `k + M = C`), the C′/D′ frame
-`cdFrame D 2 b s (M+1) m k` sends `c` to the lane image of `(-1, 20, -1)`
+`Tile.Construction.Return.RetResidue.retLane_eq_retFrame`; `C + 2 = Lz n`, `m = hz n`, `k + M = C`),
+the C′/D′ frame `cdFrame D 2 b s (M+1) m k` sends `c` to the lane image of `(-1, 20, -1)`
 (`cdFrame_c_eq_lane`).  `writerHead_of_placed`: if `tailP5` is placed, `WriterHead` holds.
 `writerHead_of_tip`: for the intake job built by `schedProgDataNR` whose schedule ends with and
 contains the concrete tail, at a state where its input receipt is present and the tip is placed,

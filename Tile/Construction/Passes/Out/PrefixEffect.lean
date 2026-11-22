@@ -13,16 +13,16 @@ public import Tile.Construction.Select.PrefixEffect
 /-! # Installed OUT option paths are the deterministic OUT scan (transport W2, checker half)
 
 `docs/r5-transport-proof.md` §1.2 (W2, OutPathSemantic) asks for a linear installed
-prefix-effect checker for the OUT tables, in the style of `Tile.Construction.Select.PrefixEffect`, connecting an
-arbitrary installed option path `Tile.Construction.Select.PrefixEffect.OutputPath D 1 …` (the field of
-`Tile.Construction.Passes.Out.OutgoingSource.CbpColumn`) to the deterministic table scan `Data.tableScan` read by
-`Tile.Construction.Select.OutTable.BFOutTable.out_table`.
+prefix-effect checker for the OUT tables, in the style of `Tile.Construction.Select.PrefixEffect`,
+connecting an arbitrary installed option path `Tile.Construction.Select.PrefixEffect.OutputPath D 1
+…` (the field of `Tile.Construction.Passes.Out.OutgoingSource.CbpColumn`) to the deterministic table
+scan `Data.tableScan` read by `Tile.Construction.Select.OutTable.BFOutTable.out_table`.
 
 **Statement change against the paper (reported).** The paper proposed the six-field shape of
-`Tile.Construction.Select.PrefixEffect.PrefixEffectFact` (frontier explanation of every option per symbol prefix).
-For OUT that shape is not needed: on every installed table the *active closure* of the OUT
-header (states reachable from `H.out` through states with key `≥ 4`, 1483 states per table) is
-deterministic, every active state in it having exactly one option on each read bit. So the
+`Tile.Construction.Select.PrefixEffect.PrefixEffectFact` (frontier explanation of every option per
+symbol prefix). For OUT that shape is not needed: on every installed table the *active closure* of
+the OUT header (states reachable from `H.out` through states with key `≥ 4`, 1483 states per table)
+is deterministic, every active state in it having exactly one option on each read bit. So the
 fact proved here is stronger and simpler:
 * `OutPrefixEffectFact.path_scan` — every installed option path from `H.out` is the
   deterministic scan (`tableScan` with all acts `false`), state and written bits;
@@ -76,7 +76,8 @@ theorem rows_eq (h : SameMachine D D') : D.rows = D'.rows := by
 theorem pick_eq (h : SameMachine D D') (s : Nat) (b a : Bool) : D.pick s b a = D'.pick s b a := by
   unfold Data.pick; rw [h.opts_eq]
 
-theorem symm (h : SameMachine D D') : SameMachine D' D := ⟨h.n_eq.symm, h.key_eq.symm, h.opt_eq.symm⟩
+theorem symm (h : SameMachine D D') : SameMachine D' D :=
+    ⟨h.n_eq.symm, h.key_eq.symm, h.opt_eq.symm⟩
 
 /-- Installed option paths depend only on the machine. -/
 theorem outputPath (h : SameMachine D D') {s t : Nat} {input out : List Bool}

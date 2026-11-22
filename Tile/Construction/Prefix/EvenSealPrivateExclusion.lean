@@ -85,7 +85,8 @@ theorem sealSpell_ne_private (p : Tile.Construction.Prefix.SealLN.Port) (j k : F
   | continuePort => exact evenSeal_ne "c43-r1-Q6SEAL[continue]]" j k q tail
   | stopPort => exact evenSeal_ne "c43-r1-Q6SEAL[stop]]" j k q tail
   | originalReset =>
-      obtain ⟨ha, hb, he⟩ := Tile.Construction.Odd.StationPrivateExclusion.spellingHead_separates .reset q
+      obtain ⟨ha, hb, he⟩ :=
+          Tile.Construction.Odd.StationPrivateExclusion.spellingHead_separates .reset q
       exact Tile.Construction.Odd.StationPrivateExclusion.framed_prefix_ne
         SpellingHead.reset.text q.text "eset-start[e,Q6SER-complete]" tail
         j k _ ha hb he
@@ -107,7 +108,8 @@ theorem seal_fibre_empty (j k : Fin 4) (d : Direction 3)
   rw [Tile.Construction.Frames.Frozen.stock_family] at ht
   obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp ht
   obtain ⟨r, rfl⟩ := Tile.Construction.Family.Family.mem_stock.mp hu
-  change ((sealTypedFaces r _).map sealSpell).map (Tile.Construction.Frames.Frozen.label j) = _ at he
+  change ((sealTypedFaces r _).map sealSpell).map (Tile.Construction.Frames.Frozen.label j) =
+      _ at he
   obtain ⟨a, ha, he⟩ := Option.map_eq_some_iff.mp he
   obtain ⟨p, _, hp⟩ := Option.map_eq_some_iff.mp ha
   subst a

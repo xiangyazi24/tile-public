@@ -30,9 +30,9 @@ equality and face adjacency (`not_mem_halo_of_far`).
 
 ## §2 The other OUT chains of the same block (proved, on the tight templates)
 
-The R5 layout (`Tile.Construction.Chain.Footprint.chain0/1/3`) puts the three chains of a block at bays
-`z = 63, 42, 21` (pitch `21`).  The loose template box `stdBox` has height `27 > 21`, so the boxes
-overlap; the **tight** extents of the generated passes do not:
+The R5 layout (`Tile.Construction.Chain.Footprint.chain0/1/3`) puts the three chains of a block at
+bays `z = 63, 42, 21` (pitch `21`).  The loose template box `stdBox` has height `27 > 21`, so the
+boxes overlap; the **tight** extents of the generated passes do not:
 
 | leg (leg frame of each pass) | tight box | committed source |
 |---|---|---|
@@ -44,27 +44,30 @@ overlap; the **tight** extents of the generated passes do not:
 `tightBox n l u` is this box for the leg `l`.  **`chains_far`**: for any two legs of different
 chains of one block (`chain0/chain1/chain3`, same side), any passes in range and any template
 cells in the tight boxes, the placed cells are far (`Far`).  Proof: `omega` per leg pair on the
-closed forms (`Tile.Construction.Chain.Footprint.params`).  At the level of whole leg boxes the only near pairs are
-LIFT pass `i` of a chain against LIFT pass `i+1` of the chain below (`Δy = 17`, `Δz = -14`); the
-piece boxes separate them (the lower pass's stations and pre lie at `z ≤ -4`, its route and head
-at `y ≥ 25` with `z ≤ 4`, against the upper pass's head at `z ≥ 6` and the rest at `y ≤ 20`).
+closed forms (`Tile.Construction.Chain.Footprint.params`).  At the level of whole leg boxes the only
+near pairs are LIFT pass `i` of a chain against LIFT pass `i+1` of the chain below (`Δy = 17`,
+`Δz = -14`); the piece boxes separate them (the lower pass's stations and pre lie at `z ≤ -4`, its
+route and head at `y ≥ 25` with `z ≤ 4`, against the upper pass's head at `z ≥ 6` and the rest at `y
+≤ 20`).
 
 ## §3 Neighbour chains passing through the block (proved, on the loose templates)
 
-Transit cells of a sender lie in the receiver's receiving strips (`Tile.Construction.Chain.RetentionCommit.transit_strip`;
-`Tile.Construction.Chain.Footprint.chainCell_not_transit`).  **`chain_far_strip`**: every own-chain cell of a block
-in its home cube lies outside the strips widened by one in each horizontal direction
+Transit cells of a sender lie in the receiver's receiving strips
+(`Tile.Construction.Chain.RetentionCommit.transit_strip`;
+`Tile.Construction.Chain.Footprint.chainCell_not_transit`).  **`chain_far_strip`**: every own-chain
+cell of a block in its home cube lies outside the strips widened by one in each horizontal direction
 (`InStripW`), i.e. is far from every strip cell: every leg, every pass, every side, the loose box
-`kindBox`.  Same tactic as `Tile.Construction.Chain.Footprint.chain0_ok` with the strip bounds moved by one.
+`kindBox`.  Same tactic as `Tile.Construction.Chain.Footprint.chain0_ok` with the strip bounds moved
+by one.
 
 ## §4 The FAN after the forks (verdict, not in Lean)
 
 In FAN coordinates the forks are `F0 (-1,18,-1)`, `F1 (-1,18,-22)`, `F3 (-1,18,-43)` and the gates
 are directly above them (`PassDriverFANGenerated/Tables.lean:194–216`).  The head pieces after the
 forks occupy, on both parities (read off `TemplatesE/O.lean`, `headBE` from line 12916):
-`headB`: `x ∈ [-3,1], y ∈ [18,25], z ∈ [-22,-2]`, the only cell at `z = -2` being `headB0 (-1,18,-2)`;
-`headC`: same `x, y`, `z ∈ [-43,-23]`, the only cell at `z = -23` being `headC0 (-1,18,-23)`.
-If the OUT chain of bay `k` is placed so that its first LU is the FAN's `outLU p k`
+`headB`: `x ∈ [-3,1], y ∈ [18,25], z ∈ [-22,-2]`, the only cell at `z = -2` being `headB0
+(-1,18,-2)`; `headC`: same `x, y`, `z ∈ [-43,-23]`, the only cell at `z = -23` being `headC0
+(-1,18,-23)`. If the OUT chain of bay `k` is placed so that its first LU is the FAN's `outLU p k`
 (`(-1,18,bayZ k + 1)`, the R1 LU `(-1,1,1)` of the leg frame; this identification is the
 FAN → OUT launch seam, carried as `hbridge` in `R5OutLaunch`), its cells lie at `y ≥ 16`,
 `z ≥ bayZ k - 1`, and its cells at `z = bayZ k - 1` have `y ≥ 25` (route segments and head).
@@ -76,10 +79,10 @@ bounds above are read from the generated tables (no committed bound lemma for `y
 ## What these results do not cover
 
 * They are about the **templates**.  The OUT chains of the model (`H.out.chain`, free data of
-  `Asm2Data`) are not yet tied to `Tile.Construction.Chain.Footprint.chainLegs`: `ChainTemplates` carries only the
-  loose box, and `OutZoneH` only says each chain window lies in the union of the block's chain
-  cells.  The fact still missing is "the cells of OUT chain `j` of block `b` are the placed tight
-  template cells of chain `j`'s legs".
+  `Asm2Data`) are not yet tied to `Tile.Construction.Chain.Footprint.chainLegs`: `ChainTemplates`
+  carries only the loose box, and `OutZoneH` only says each chain window lies in the union of the
+  block's chain cells.  The fact still missing is "the cells of OUT chain `j` of block `b` are the
+  placed tight template cells of chain `j`'s legs".
 * They assume the foreign attachable moves are cells of the foreign job's own schedule.  A move a
   foreign chain exposes off its own schedule (a stray glue) is not covered.
 
@@ -142,7 +145,8 @@ macro "pair_far " n:term : tactic => `(tactic| (
   obtain ⟨x, y, z⟩ := u
   obtain ⟨x', y', z'⟩ := u'
   simp only [tightBox, liftBox, tdnBox, flatBox, dlyTight] at hu hu'
-  simp [Leg.place, rot, rot1, T1, T31, T32, T33, yF, Tile.Construction.Model.Scale.px, Far] at hlo hhi hlo' hhi' hu hu' ⊢
+  simp [Leg.place, rot, rot1, T1, T31, T32, T33, yF, Tile.Construction.Model.Scale.px, Far]
+      at hlo hhi hlo' hhi' hu hu' ⊢
   omega))
 
 end Chains
@@ -163,12 +167,13 @@ def InStripW (H : ℤ) : Fin 4 → Pt → Prop
 def LegFar (n : ℕ) (l : ChainLeg) : Prop :=
   ∀ (side : Fin 4) (i : ℤ) (u : Pt), l.leg.lo ≤ i → i ≤ l.leg.hi → kindBox n l.kind u →
     InCube (Tile.Construction.Model.Repr.halfScale n) (rot (l.leg.place i u) side) →
-    ∀ f : Fin 4, ¬ InStripW (Tile.Construction.Model.Repr.halfScale n) f (rot (l.leg.place i u) side)
+    ∀ f : Fin 4, ¬ InStripW (Tile.Construction.Model.Repr.halfScale n) f
+        (rot (l.leg.place i u) side)
 
-/-- `Tile.Construction.Chain.Footprint.leg_ok` with the widened strips.  The placement, the rotations and the
-strips are unfolded definitionally (`dsimp only`); `omega` does all of the arithmetic (a full
-`simp` normalizing the affine coordinates in each of the 16 side/strip cases cost about 0.7 s
-per case). -/
+/-- `Tile.Construction.Chain.Footprint.leg_ok` with the widened strips.  The placement, the
+rotations and the strips are unfolded definitionally (`dsimp only`); `omega` does all of the
+arithmetic (a full `simp` normalizing the affine coordinates in each of the 16 side/strip cases cost
+about 0.7 s per case). -/
 macro "leg_far " n:term : tactic => `(tactic| (
   intro side i u hlo hhi hu hin f
   obtain ⟨hH, hR14, hRh, hb1, hb2, hL1⟩ := params $n
@@ -177,7 +182,8 @@ macro "leg_far " n:term : tactic => `(tactic| (
   rw [hH] at hin ⊢
   simp only [kindBox, stdBox, dlyBox] at hu
   fin_cases side <;> fin_cases f <;>
-    dsimp only [Leg.place, rot, rot1, InCube, InStripW, T1, T31, T32, T33, yF, Tile.Construction.Model.Scale.px,
+    dsimp only [Leg.place, rot, rot1, InCube, InStripW, T1, T31, T32, T33, yF,
+        Tile.Construction.Model.Scale.px,
       Fin.isValue, Nat.iterate] at hin hlo hhi ⊢ <;>
     omega))
 
@@ -201,7 +207,8 @@ cube lies outside the widened strips, so no strip cell (where transit cells of t
 lie, `transit_strip`) is within distance one of it horizontally. -/
 theorem chain_far_strip (n : ℕ) (side : Fin 4) {l : ChainLeg} (hl : l ∈ chainLegs n)
     {i : ℤ} (hlo : l.leg.lo ≤ i) (hhi : i ≤ l.leg.hi) {u : Pt} (hu : kindBox n l.kind u)
-    (hin : InCube (Tile.Construction.Model.Repr.halfScale n) (rot (l.leg.place i u) side)) (f : Fin 4) :
+    (hin : InCube (Tile.Construction.Model.Repr.halfScale n) (rot (l.leg.place i u) side))
+        (f : Fin 4) :
     ¬ InStripW (Tile.Construction.Model.Repr.halfScale n) f (rot (l.leg.place i u) side) := by
   simp only [chainLegs, List.mem_append] at hl
   rcases hl with (hl | hl) | hl

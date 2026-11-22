@@ -13,12 +13,14 @@ public import Tile.Construction.Select.Generated
 /-!
 # The ALIGN, PACE and SELECT code tables of the BF table, computed
 
-The three passes' alphabets, admissibility and start states (moved here from `Tile.Construction.Select.Align`,
-`Tile.Construction.Passes.Pace`, `Tile.Construction.Select.SelectTable`, names unchanged), and the code tables `BF.alignCode`,
+The three passes' alphabets, admissibility and start states (moved here from
+`Tile.Construction.Select.Align`, `Tile.Construction.Passes.Pace`,
+`Tile.Construction.Select.SelectTable`, names unchanged), and the code tables `BF.alignCode`,
 `BF.paceCode`, `BF.selCode` as the reachable pairs of the wrapped scans on the `BF` machine table
-(`Tile.Construction.Select.Reach`), in the tuple form the checks read. The side and parity modules use these tables
-(their machines agree with `BF` on every state these passes reach). They replace the literal lists of
-`gen_round5_bf_lean.py`; `gen_round5_bf_codes.py` checked the equality entry for entry.
+(`Tile.Construction.Select.Reach`), in the tuple form the checks read. The side and parity modules
+use these tables (their machines agree with `BF` on every state these passes reach). They replace
+the literal lists of `gen_round5_bf_lean.py`; `gen_round5_bf_codes.py` checked the equality entry
+for entry.
 -/
 
 set_option autoImplicit false
@@ -65,7 +67,8 @@ namespace BF
 
 /-- ALIGN symbol codes: ((phase), (bst, em, live)) ↦ table state. -/
 def alignCode : List ((ℕ × ℕ × Bool) × (ℕ × ℕ × Bool) × ℕ) :=
-  (scanReach (gstep alignStep) (admG alignAdm) alignAlphabet data alignKeyCode alignStart (ph0, aq0)).map
+  (scanReach (gstep alignStep) (admG alignAdm) alignAlphabet data alignKeyCode alignStart
+      (ph0, aq0)).map
     fun x => (x.1.1, (x.1.2.bst, x.1.2.em, x.1.2.live), x.2)
 
 /-- SELECT symbol codes: ((phase), (b0, live, first, taken)) ↦ table state. -/

@@ -59,7 +59,8 @@ private theorem guideEntranceLabel_false {l g : Tile.Construction.Passes.Delay.C
     (hg : isGuideEntrance g = true) : False :=
   guideEntranceLabel_ne l g hl hg (Option.some.inj he)
 
-private theorem noGuideEntrance_tile2 (d₁ d₂ : Direction 3) (g₁ g₂ : Tile.Construction.Passes.Delay.Core.Label)
+private theorem noGuideEntrance_tile2 (d₁ d₂ : Direction 3)
+    (g₁ g₂ : Tile.Construction.Passes.Delay.Core.Label)
     (h₁ : isGuideEntrance g₁ = false) (h₂ : isGuideEntrance g₂ = false) :
     NoGuideEntrance (tile2 d₁ g₁ d₂ g₂) := by
   intro e g hg he
@@ -237,7 +238,8 @@ theorem noGuideEntrance_forkTile (μ : Mode) (p : Parity) (s : DState) (b : Bool
 
 
 theorem noGuideEntrance_roleTile (μ : Mode) (p : Parity) (k : DKey)
-    (r : Tile.Construction.Passes.Delay.StructuralRouteRoles.Role k) : NoGuideEntrance (roleTile μ p k r) := by
+    (r : Tile.Construction.Passes.Delay.StructuralRouteRoles.Role k) :
+        NoGuideEntrance (roleTile μ p k r) := by
   intro e g hg
   have exclude : ∀ l, isGuideEntrance l = false → l ≠ g := by
     intro l hl he
@@ -419,7 +421,8 @@ private theorem route_splice (S : System 3 Label)
     (pre : List (PhysicalMove 3 Label)) (sentinel : PhysicalMove 3 Label)
     (post : List (PhysicalMove 3 Label))
     (hpre : RouteOK S index A (pre ++ [sentinel]))
-    (hpost : RouteOK S index (Tile.Construction.Passes.Delay.LoRoute.occupiedAfter A pre) (sentinel :: post)) :
+    (hpost : RouteOK S index (Tile.Construction.Passes.Delay.LoRoute.occupiedAfter A pre)
+        (sentinel :: post)) :
     RouteOK S index A (pre ++ sentinel :: post) := by
   induction pre generalizing A with
   | nil => exact hpost
@@ -438,7 +441,8 @@ theorem fullGuideEntrancePrefix_route (S : System 3 Label)
     (A : Finset (Position 3))
     (hpre : RouteOK S (canonicalIndex S.tileSet) A preRoute)
     (hprev : pos 6 1 0 ∈ Tile.Construction.Passes.Delay.LoRoute.occupiedAfter A preRoute.dropLast)
-    (hvacant : pos 8 1 0 ∉ Tile.Construction.Passes.Delay.LoRoute.occupiedAfter A preRoute.dropLast) :
+    (hvacant : pos 8 1 0 ∉ Tile.Construction.Passes.Delay.LoRoute.occupiedAfter A
+        preRoute.dropLast) :
     RouteOK S (canonicalIndex S.tileSet) A
       (preRoute ++ [firstGuideMove μ p (delta s b).2]) := by
   have hp : RouteOK S (canonicalIndex S.tileSet) A

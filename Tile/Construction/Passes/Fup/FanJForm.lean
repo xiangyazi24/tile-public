@@ -16,10 +16,10 @@ public import Tile.Construction.Passes.Fup.All
 
 `the transport plan` §0a (decision D) runs every driver directly
 in `D.simulator` through the U4 joint-system engine: a receiver law off a set
-of exception faces (`Tile.Construction.Travel.TdnJ.Cert`, `Tile.Construction.Native.ProbeTailLawU.P5Law`) transports a driver's
-obligations, proved once against its own reference stock, to any joint
-system `U` whose receivers agree with that stock off the exceptions.  §3's
-dispatch-slot row (L6) names two drivers whose J-form at a general offset is
+of exception faces (`Tile.Construction.Travel.TdnJ.Cert`,
+`Tile.Construction.Native.ProbeTailLawU.P5Law`) transports a driver's obligations, proved once
+against its own reference stock, to any joint system `U` whose receivers agree with that stock off
+the exceptions.  §3's dispatch-slot row (L6) names two drivers whose J-form at a general offset is
 missing: FUP (`R5FamiliesDispatch.fupProgData`, `fup_schedRuns`) and FAN
 (`PassDriverFupFan.StageEntry`, `PassDriverFanPass.fan_pass_main`).
 
@@ -27,17 +27,17 @@ Both `fupDriver p` (`Tile.Construction.Passes.Fup.All.lean:69`) and `fanDriver p
 (`PassDriverFan.lean:103`) already carry a full `Driver.Obligations`
 certificate against their own reference stock (`fup_obligations`,
 `fan_obligations`): exactly the shape the odd Q6SER port used
-(`Tile.Construction.Native.ProbeTailLawU.pass_regionalU`, `Tile.Construction.Travel.TdnJ.obligationsJ`) — `Obligations.offset`
-to any lattice offset, then `Obligations.mapTiles` to any joint system whose
-receivers agree off an exception set, then the generic engine
-`Driver.pass_forced_regional` runs the renamed, offset pass inside a window
+(`Tile.Construction.Native.ProbeTailLawU.pass_regionalU`,
+`Tile.Construction.Travel.TdnJ.obligationsJ`) — `Obligations.offset` to any lattice offset, then
+`Obligations.mapTiles` to any joint system whose receivers agree off an exception set, then the
+generic engine `Driver.pass_forced_regional` runs the renamed, offset pass inside a window
 of `U`.  This file ports exactly that for
 
 * `fupDriver p` at its native state `j : Fin 9` — **the whole FUP stage, at a
   general offset and a general row, in `U`** (`fup_station_regionalU`).  FUP's
   nine passes are one driver at nine states whose `step` never changes state
-  inside a row (the source analysis, `Tile.Construction.Passes.Fup.All.lean:14-17`), so one instance at a
-  general `j` covers `FUP.1 .. FUP.9` uniformly;
+  inside a row (the source analysis, `Tile.Construction.Passes.Fup.All.lean:14-17`), so one instance
+  at a general `j` covers `FUP.1 .. FUP.9` uniformly;
 * `fanDriver p`'s station row — **the FAN station pass, at a general offset
   and a general row, in `U`** (`fan_stations_regionalU`), the J-form of
   `PassDriverFan.fan_stations_forced` (`PassDriverFan.lean:265-279`).
@@ -104,7 +104,8 @@ variable {L' : Type} [DecidableEq L']
 
 /-- **The FUP stock law in a joint system `U`**: temperature one, and off the
 exception faces `X` the receivers in `U` of a renamed FUP tile are the
-renamed FUP receivers (the `Tile.Construction.Travel.TdnJ.Cert`/`Tile.Construction.Native.ProbeTailLawU.P5Law` shape for the
+renamed FUP receivers (the
+`Tile.Construction.Travel.TdnJ.Cert`/`Tile.Construction.Native.ProbeTailLawU.P5Law` shape for the
 FUP stock). -/
 structure FupLaw (f : PhysicalTile 3 Label → PhysicalTile 3 L') (U : System 3 L')
     (X : PhysicalTile 3 Label → Direction 3 → Prop) : Prop where

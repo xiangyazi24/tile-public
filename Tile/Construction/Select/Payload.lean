@@ -73,13 +73,15 @@ variable (code : CanonicalTargetCode 2) (hcode : code.Valid)
 /-- The SELECT-input row of a content with LIVE mark `(p, s)`. -/
 def rowWord (dig : Bool × Bool) (cb : List (List (Bool × Bool))) (probe : List Bool) (p : ℕ)
     (s : Fin 4) : List Bool :=
-  true :: bits (render (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig cb probe)
+  true :: bits (render (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig cb
+      probe)
     (selInMarks (p, s)))
 
 /-- `v` is the row of a framed content of counter width `W` with LIVE mark `(p, s)`. -/
 def Encodes (W : ℕ) (v : List Bool) (p : ℕ) (s : Fin 4) : Prop :=
   (1 ≤ p ∧ p ≤ code.tiles.length) ∧
-    ∃ dig cb probe, Framed (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig cb probe) ∧
+    ∃ dig cb probe, Framed (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig
+        cb probe) ∧
       (∀ x ∈ cb, x.length = W) ∧ v = rowWord code hcode dig cb probe p s
 
 /-! ## 3. The concrete payload specifications -/

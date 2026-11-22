@@ -49,20 +49,23 @@ theorem literal_no_match
       ⟨p, east, hc, heast⟩ | ⟨p, hc, hkm⟩
   · obtain ⟨hK, htx⟩ := station_match_forces_P K t ht p b c hc hgeom
     have hcol : col = (C : ℤ) + 2 := by
-      simpa [hK] using (Tile.Construction.Chain.ProbeTailScheduleEntryPieces.mem_chainParts C M K col).1 hpart
+      simpa [hK] using (Tile.Construction.Chain.ProbeTailScheduleEntryPieces.mem_chainParts C M K
+          col).1 hpart
     omega
   · exact prefix_match_impossible K t ht p c hc hgeom
   · obtain ⟨heastFalse, hK, hdelta⟩ :=
       segment_match_forces_P_west K t ht p east c hc hgeom
     have hcol : col = (C : ℤ) + 2 := by
-      simpa [hK] using (Tile.Construction.Chain.ProbeTailScheduleEntryPieces.mem_chainParts C M K col).1 hpart
+      simpa [hK] using (Tile.Construction.Chain.ProbeTailScheduleEntryPieces.mem_chainParts C M K
+          col).1 hpart
     rcases heast with ⟨htrue, -⟩ | ⟨hfalse, hkpos⟩
     · rw [heastFalse] at htrue
       cases htrue
     · omega
   · obtain ⟨hKM, hdelta⟩ := head_match_forces_F_or_M K t ht p c hc hgeom
     have hcol0 : 0 ≤ col := by
-      have hp := (Tile.Construction.Chain.ProbeTailScheduleEntryPieces.mem_chainParts C M K col).1 hpart
+      have hp := (Tile.Construction.Chain.ProbeTailScheduleEntryPieces.mem_chainParts C M K col).1
+          hpart
       rcases hKM with hF | hM
       · simp [hF] at hp
         omega

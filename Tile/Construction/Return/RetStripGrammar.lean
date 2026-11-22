@@ -86,7 +86,8 @@ private theorem ret_ne_prb (tail : String) :
 
 private theorem strip_ret_keep (p tail : String)
     (hn : NoStartIn p "c43-r1-RET:") :
-    ∃ rest, Tile.Construction.Return.SourceDecomposition.stripDriver ("c43-r1-RET:" ++ (p ++ tail)) =
+    ∃ rest, Tile.Construction.Return.SourceDecomposition.stripDriver
+        ("c43-r1-RET:" ++ (p ++ tail)) =
       "c43-r1-" ++ (p ++ rest) := by
   unfold Tile.Construction.Return.SourceDecomposition.stripDriver
   rw [if_neg (ret_ne_prb (p ++ tail))]
@@ -94,7 +95,8 @@ private theorem strip_ret_keep (p tail : String)
 
 private theorem strip_ret_safe (p tail : String)
     (hn : NoStartIn p "c43-r1-RET:") (hs : Safe9 ("c43-r1-" ++ p)) :
-    Safe9 (Tile.Construction.Return.SourceDecomposition.stripDriver ("c43-r1-RET:" ++ (p ++ tail))) := by
+    Safe9 (Tile.Construction.Return.SourceDecomposition.stripDriver
+        ("c43-r1-RET:" ++ (p ++ tail))) := by
   obtain ⟨rest, hr⟩ := strip_ret_keep p tail hn
   rw [hr, ← String.append_assoc]
   exact safe9_append hs rest
@@ -109,7 +111,8 @@ theorem source_safe (a : Tile.Construction.Return.Source.SourceLabel) :
   | prbClimb =>
     refine ⟨prb_raw_safe, ?_⟩
     intro _
-    change Safe9 (Tile.Construction.Return.SourceDecomposition.stripDriver "c43-r1-PRB:win-climb[in]")
+    change Safe9 (Tile.Construction.Return.SourceDecomposition.stripDriver
+        "c43-r1-PRB:win-climb[in]")
     simp [Tile.Construction.Return.SourceDecomposition.stripDriver]
     exact prb_stripped_safe
   | retWire body =>
@@ -133,7 +136,8 @@ centre stem. -/
 theorem labelName_safe (i : Fin 290) :
     Safe9 (Tile.Construction.Return.RoleData.labelName i) ∧
       (i.val ≠ 1 → Safe9
-        (Tile.Construction.Return.SourceDecomposition.stripDriver (Tile.Construction.Return.RoleData.labelName i))) := by
+        (Tile.Construction.Return.SourceDecomposition.stripDriver
+            (Tile.Construction.Return.RoleData.labelName i))) := by
   have hs := source_safe (Tile.Construction.Return.RoleData.decode i)
   refine ⟨?_, ?_⟩
   · simpa [Tile.Construction.Return.RoleData.labelName] using hs.1

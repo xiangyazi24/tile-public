@@ -21,7 +21,8 @@ no-new-X).  Every nonseed occurrence of an authenticated history carries the til
 registered source (`AuthRegistration.node_eq`).  Over all source constructors:
 
 * a receiver role, a FUP/FAN dispatch piece, and every non-CBP outgoing piece have only
-  foreign labels (`Tile.Construction.Labels.LabelHead.FgTile`): neither a store face nor the SEED bond;
+  foreign labels (`Tile.Construction.Labels.LabelHead.FgTile`): neither a store face nor the SEED
+  bond;
 * a CBP head extra or keyed return has no store face, a CBP station of an actual ALIGN, PACE
   or OUT column cannot carry a semantic TAKE (C5);
 * a SELECT station carrying the prime TAKE face of side `i` is even, on side `i`, at its
@@ -29,12 +30,15 @@ registered source (`AuthRegistration.node_eq`).  Over all source constructors:
 
 Results, with the exact statements pinned by the consumers:
 
-* `takeClassification : Tile.Construction.Invariant.FirstDecodeLocal.TakeClassification code hcode hseed`;
-* `noSeedCentreBirth : Tile.Construction.Invariant.FirstDecodeLocal.NoSeedCentreBirth code hcode hseed`;
-* `seedNoTakePrime : Tile.Construction.Invariant.FirstDecodeChronology.SeedNoTakePrime code hcode hseed`
-  (every native seed tile is a SEED or F tile, whose faces are outside the BF namespace);
-* `noFreshSeedCentre_of : BirthAuthentication → Tile.Construction.Invariant.RootOwnership.NoFreshSeedCentre`
-  (the installed layout's `seedOf` is the prime decoder's, `Tile.Construction.Platform.Construction.layout_eq_positional`).
+* `takeClassification : Tile.Construction.Invariant.FirstDecodeLocal.TakeClassification code hcode
+  hseed`;
+* `noSeedCentreBirth : Tile.Construction.Invariant.FirstDecodeLocal.NoSeedCentreBirth code hcode
+  hseed`;
+* `seedNoTakePrime : Tile.Construction.Invariant.FirstDecodeChronology.SeedNoTakePrime code hcode
+  hseed` (every native seed tile is a SEED or F tile, whose faces are outside the BF namespace);
+* `noFreshSeedCentre_of : BirthAuthentication →
+  Tile.Construction.Invariant.RootOwnership.NoFreshSeedCentre` (the installed layout's `seedOf` is
+  the prime decoder's, `Tile.Construction.Platform.Construction.layout_eq_positional`).
 -/
 
 set_option autoImplicit false
@@ -42,7 +46,8 @@ set_option autoImplicit false
 namespace Tile.Construction.Take.Classification
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Out.OutgoingSource
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Out.OutgoingSource
 open Tile.Construction.Platform.StaticContracts
 open Tile.Construction.Labels.LabelHead Tile.Construction.Passes.Cbp.TakeExclusion
 
@@ -51,7 +56,8 @@ def Excl (t : TileType 3 (GluePort String)) : Prop :=
   NSTile t ∧ ∀ (i : Fin 4) (k : Nat), ¬ Tile.Construction.Take.Prime.TakePrime i k t
 
 theorem excl_of_fg {t : TileType 3 (GluePort String)} (h : FgTile t) : Excl t :=
-  ⟨Tile.Construction.Passes.Cbp.TakeExclusion.FgTile.nsTile h, Tile.Construction.Labels.LabelHead.FgTile.not_takePrime h⟩
+  ⟨Tile.Construction.Passes.Cbp.TakeExclusion.FgTile.nsTile h,
+      Tile.Construction.Labels.LabelHead.FgTile.not_takePrime h⟩
 
 theorem fgMoves_excl {xs : List StringMove} (h : FgMoves xs) {m : StringMove} (hm : m ∈ xs) :
     Excl m.2 := excl_of_fg (h m hm)
@@ -63,7 +69,8 @@ theorem receiver_excl {code : CanonicalTargetCode 2} (hcode : code.Valid)
     (role : ReceiverRole hcode hseed context) : Excl role.move.2 := by
   cases role with
   | q6 column index =>
-      exact fgMoves_excl (Tile.Construction.Prefix.ChainForeign.q6Moves_fg (context := context) column)
+      exact fgMoves_excl (Tile.Construction.Prefix.ChainForeign.q6Moves_fg (context := context)
+          column)
         (List.get_mem _ _)
   | chain index =>
       exact fgMoves_excl (Tile.Construction.Prefix.ChainForeign.chainMoves_fg (context := context))
@@ -74,8 +81,10 @@ theorem receiver_excl {code : CanonicalTargetCode 2} (hcode : code.Valid)
   | reset row index =>
       exact fgMoves_excl (Tile.Construction.Probe.RetForeign.resetMoves_fg hcode hseed context row)
         (List.get_mem _ _)
-  | apex index => exact excl_of_fg (Tile.Construction.Prefix.ChainForeign.apexMove_fg hcode hseed context index)
-  | claim => exact excl_of_fg (Tile.Construction.Prefix.ChainForeign.claimTile_fg (context := context))
+  | apex index => exact excl_of_fg (Tile.Construction.Prefix.ChainForeign.apexMove_fg hcode hseed
+      context index)
+  | claim => exact excl_of_fg (Tile.Construction.Prefix.ChainForeign.claimTile_fg
+      (context := context))
   | ret index =>
       exact fgMoves_excl (Tile.Construction.Probe.RetForeign.retMoves_fg hcode hseed context)
         (List.get_mem _ _)
@@ -119,7 +128,8 @@ theorem column_excl (side : Fin 4) (odd : Bool) (start : Nat) (header : Installe
   generalize trace.writtenPrefix = out at hpath
   generalize word.take column.val = inp at hpath
   rw [← hs, ← ho, heq] at hpath
-  exact hne (Tile.Construction.Passes.Cbp.TakePrime.cbp_takePrime_header role i k hp header inp out hpath)
+  exact hne (Tile.Construction.Passes.Cbp.TakePrime.cbp_takePrime_header role i k hp header inp out
+      hpath)
 
 /-! ## Dispatch and outgoing pieces -/
 
@@ -133,28 +143,36 @@ theorem dispatch_excl (piece : Dispatch.SourcePiece) (m : StringMove) (hm : m �
   | cbpExtra root phase exit key => exact exit_extra_excl exit hm
   | cbpReturn root phase exit key => exact exit_return_excl exit hm
   | fupStation root pass c =>
-      exact fgMoves_excl (Tile.Construction.Dispatch.Foreign.dispatch_fg _ (by intro _ _ _ _ h; cases h)
+      exact fgMoves_excl (Tile.Construction.Dispatch.Foreign.dispatch_fg _
+          (by intro _ _ _ _ h; cases h)
         (by intro _ _ _ _ h; cases h) (by intro _ _ _ _ h; cases h)) hm
   | fupPrefix root pass =>
-      exact fgMoves_excl (Tile.Construction.Dispatch.Foreign.dispatch_fg _ (by intro _ _ _ _ h; cases h)
+      exact fgMoves_excl (Tile.Construction.Dispatch.Foreign.dispatch_fg _
+          (by intro _ _ _ _ h; cases h)
         (by intro _ _ _ _ h; cases h) (by intro _ _ _ _ h; cases h)) hm
   | fupSegment root pass segment =>
-      exact fgMoves_excl (Tile.Construction.Dispatch.Foreign.dispatch_fg _ (by intro _ _ _ _ h; cases h)
+      exact fgMoves_excl (Tile.Construction.Dispatch.Foreign.dispatch_fg _
+          (by intro _ _ _ _ h; cases h)
         (by intro _ _ _ _ h; cases h) (by intro _ _ _ _ h; cases h)) hm
   | fupHead root pass =>
-      exact fgMoves_excl (Tile.Construction.Dispatch.Foreign.dispatch_fg _ (by intro _ _ _ _ h; cases h)
+      exact fgMoves_excl (Tile.Construction.Dispatch.Foreign.dispatch_fg _
+          (by intro _ _ _ _ h; cases h)
         (by intro _ _ _ _ h; cases h) (by intro _ _ _ _ h; cases h)) hm
   | fanStation root c =>
-      exact fgMoves_excl (Tile.Construction.Dispatch.Foreign.dispatch_fg _ (by intro _ _ _ _ h; cases h)
+      exact fgMoves_excl (Tile.Construction.Dispatch.Foreign.dispatch_fg _
+          (by intro _ _ _ _ h; cases h)
         (by intro _ _ _ _ h; cases h) (by intro _ _ _ _ h; cases h)) hm
   | fanReset root live =>
-      exact fgMoves_excl (Tile.Construction.Dispatch.Foreign.dispatch_fg _ (by intro _ _ _ _ h; cases h)
+      exact fgMoves_excl (Tile.Construction.Dispatch.Foreign.dispatch_fg _
+          (by intro _ _ _ _ h; cases h)
         (by intro _ _ _ _ h; cases h) (by intro _ _ _ _ h; cases h)) hm
   | fanHead root live =>
-      exact fgMoves_excl (Tile.Construction.Dispatch.Foreign.dispatch_fg _ (by intro _ _ _ _ h; cases h)
+      exact fgMoves_excl (Tile.Construction.Dispatch.Foreign.dispatch_fg _
+          (by intro _ _ _ _ h; cases h)
         (by intro _ _ _ _ h; cases h) (by intro _ _ _ _ h; cases h)) hm
   | fanGate root live bay =>
-      exact fgMoves_excl (Tile.Construction.Dispatch.Foreign.dispatch_fg _ (by intro _ _ _ _ h; cases h)
+      exact fgMoves_excl (Tile.Construction.Dispatch.Foreign.dispatch_fg _
+          (by intro _ _ _ _ h; cases h)
         (by intro _ _ _ _ h; cases h) (by intro _ _ _ _ h; cases h)) hm
 
 theorem outgoing_excl (j : Fin 4) (piece : SourcePiece) (m : StringMove)
@@ -171,16 +189,20 @@ theorem outgoing_excl (j : Fin 4) (piece : SourcePiece) (m : StringMove)
       simp only [SourcePiece.moves, List.mem_map] at hm
       obtain ⟨x, -, rfl⟩ := hm
       exact ⟨nsTile_keyed _ _ _ _, fun i k => keyed_not_takePrime _ _ _ _ i k⟩
-  | lift1 word p key live => exact fgMoves_excl (Tile.Construction.Passes.Lift.TravelForeign.lift1_fg j _ _ _ _) hm
-  | copy word p pass mode => exact fgMoves_excl (Tile.Construction.Passes.Lift.TravelForeign.copy_fg j _ _ _ _) hm
+  | lift1 word p key live =>
+      exact fgMoves_excl (Tile.Construction.Passes.Lift.TravelForeign.lift1_fg j _ _ _ _) hm
+  | copy word p pass mode => exact fgMoves_excl (Tile.Construction.Passes.Lift.TravelForeign.copy_fg
+                              j _ _ _ _) hm
   | travelStation word p mode c =>
       exact fgMoves_excl (Tile.Construction.Passes.Lift.TravelForeign.travelStation_fg j _ _ _ _) hm
   | travelRoute word p mode key live =>
       exact fgMoves_excl (Tile.Construction.Passes.Lift.TravelForeign.travelRoute_fg j _ _ _ _ _) hm
-  | delayStation run c => exact fgMoves_excl (Tile.Construction.Passes.Delay.TdForeign.delayStation_fg j _ _) hm
+  | delayStation run c =>
+      exact fgMoves_excl (Tile.Construction.Passes.Delay.TdForeign.delayStation_fg j _ _) hm
   | delayIdle run phase key =>
       exact fgMoves_excl (Tile.Construction.Passes.Delay.TdForeign.delayIdle_fg j _ _ _) hm
-  | delayNew run deposit => exact fgMoves_excl (Tile.Construction.Passes.Delay.TdForeign.delayNew_fg j _ _) hm
+  | delayNew run deposit => exact fgMoves_excl (Tile.Construction.Passes.Delay.TdForeign.delayNew_fg
+                              j _ _) hm
   | delayTail run deposit continuing =>
       exact fgMoves_excl (Tile.Construction.Passes.Delay.TdForeign.delayTail_fg j _ _ _) hm
   | tdmStation word pass mode p c =>
@@ -211,7 +233,8 @@ theorem source_takePrime {code : CanonicalTargetCode 2} {hcode : code.Valid}
   cases src with
   | receiver context role => exact absurd h ((receiver_excl hcode hseed context role).2 i k)
   | selectStation role choice =>
-      obtain ⟨hs, ho, hm, -, hn⟩ := Tile.Construction.Passes.Cbp.TakePrime.cbp_takePrime role.station i k h
+      obtain ⟨hs, ho, hm, -, hn⟩ := Tile.Construction.Passes.Cbp.TakePrime.cbp_takePrime
+          role.station i k h
       exact ⟨role, choice, rfl, ⟨hm, hn⟩, ho, hs⟩
   | selectReturn role choice => exact absurd h ((selectReturn_excl role).2 i k)
   | dispatch role =>
@@ -234,7 +257,8 @@ theorem source_nsTile {code : CanonicalTargetCode 2} {hcode : code.Valid}
 variable (code : CanonicalTargetCode 2) (hcode : code.Valid) (hseed : code.seed.length = 1)
 
 /-- **(C) TAKE classification**, the exact statement consumed by first-decode legality. -/
-theorem takeClassification : Tile.Construction.Invariant.FirstDecodeLocal.TakeClassification code hcode hseed := by
+theorem takeClassification : Tile.Construction.Invariant.FirstDecodeLocal.TakeClassification code
+    hcode hseed := by
   intro finish history raw ancestry child d k h
   have htile : (ancestry.registration child).source.move.2 = (history.placement child).tile :=
     congrArg Prod.snd (ancestry.registration child).node_eq
@@ -245,21 +269,25 @@ theorem takeClassification : Tile.Construction.Invariant.FirstDecodeLocal.TakeCl
 theorem occurrence_ne_sourceCentre {finish : (simulator code hcode hseed).State}
     {history : SourceHistory code hcode hseed finish} {raw : RawSkeleton history}
     (ancestry : AuthenticatedAncestry raw) (child : history.NonseedOccurrence) :
-    (history.placement child).tile ≠ Tile.Construction.Native.CommonSeedSourceDecoder.sourceCentre := by
+    (history.placement child).tile ≠
+        Tile.Construction.Native.CommonSeedSourceDecoder.sourceCentre := by
   have htile : (ancestry.registration child).source.move.2 = (history.placement child).tile :=
     congrArg Prod.snd (ancestry.registration child).node_eq
   rw [← htile]
   exact (source_nsTile _).ne_sourceCentre
 
 /-- **(C) No seed-centre birth**, the exact statement consumed by first-decode legality. -/
-theorem noSeedCentreBirth : Tile.Construction.Invariant.FirstDecodeLocal.NoSeedCentreBirth code hcode hseed := by
+theorem noSeedCentreBirth : Tile.Construction.Invariant.FirstDecodeLocal.NoSeedCentreBirth code
+    hcode hseed := by
   intro finish history raw ancestry child
-  change Tile.Construction.Native.CommonSeedSourceDecoder.sourceSeedOf code hseed (history.placement child).tile = none
+  change Tile.Construction.Native.CommonSeedSourceDecoder.sourceSeedOf code hseed
+      (history.placement child).tile = none
   unfold Tile.Construction.Native.CommonSeedSourceDecoder.sourceSeedOf
   rw [if_neg (occurrence_ne_sourceCentre code hcode hseed ancestry child)]
 
 /-- **(C) The native seed has no prime TAKE tile.** -/
-theorem seedNoTakePrime : Tile.Construction.Invariant.FirstDecodeChronology.SeedNoTakePrime code hcode hseed := by
+theorem seedNoTakePrime : Tile.Construction.Invariant.FirstDecodeChronology.SeedNoTakePrime code
+    hcode hseed := by
   intro p τ d k hτ hprime
   obtain ⟨s, u, -, hz⟩ := hprime
   rw [Tile.Construction.Platform.Construction.simulator_seed_eq_native code hcode hseed 0 []] at hτ
@@ -267,10 +295,12 @@ theorem seedNoTakePrime : Tile.Construction.Invariant.FirstDecodeChronology.Seed
   exact Tile.Construction.Select.SeedFree.seedF_no_bf hmem _ _ hz
     (storeLabel_BFNs (Tile.Construction.Seed.MacroSeedLane.sideIdx d) .e true s u _)
 
-/-- **No fresh seed centre** (an earlier draft B's residual) from birth authentication: the installed
-layout's `seedOf` is the prime decoder's seed table (definitionally,
-`Tile.Construction.Platform.Construction.layout_eq_positional`), and no nonseed occurrence carries the SEED centre. -/
-theorem noFreshSeedCentre_of (auth : Tile.Construction.Passes.Cbp.Adm0.BirthAuthentication code hcode hseed) :
+/-- **No fresh seed centre** (an earlier draft B's residual) from birth authentication: the
+installed layout's `seedOf` is the prime decoder's seed table (definitionally,
+`Tile.Construction.Platform.Construction.layout_eq_positional`), and no nonseed occurrence carries
+the SEED centre. -/
+theorem noFreshSeedCentre_of (auth : Tile.Construction.Passes.Cbp.Adm0.BirthAuthentication code
+    hcode hseed) :
     Tile.Construction.Invariant.RootOwnership.NoFreshSeedCentre code hcode hseed := by
   intro source history o block _
   obtain ⟨raw, ancestry, -⟩ := auth source history

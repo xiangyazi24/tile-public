@@ -8,8 +8,8 @@ import Tile.Construction.Passes.Fup.Contact
 /-!
 # CBP → FUP: whole-U* contact of the `kFUP.1` keyed-route launch tile
 
-The CBP keyed-return supplement (`Tile.Construction.Family.SelectKeyedRoute`) ends every route in the
-head role `head 50`.  For the live key `fup` this tile has two faces: its input `-z`
+The CBP keyed-return supplement (`Tile.Construction.Family.SelectKeyedRoute`) ends every route in
+the head role `head 50`.  For the live key `fup` this tile has two faces: its input `-z`
 (`headEdge 49`) and its launch `+z`, spelled `launchSpell side parity .fup`
 (`c43-r1-FUP<side>:…kFUP.1…`).  `launchTile side parity` is that tile in the installed CBP
 frame; `launchTile_mem` places it in the installed CBP family.
@@ -24,11 +24,12 @@ frame; `launchTile_mem` places it in the installed CBP family.
 ## Proof
 
 The launch label is in the FUP namespace (`launch_eq`: it is the FUP label `434` or `3`),
-so the partner is a FUP or a CBP tile (`Tile.Construction.Family.FNs.fupNs_owner`).  A CBP tile presents a FUP
-label only on `+z` (`Tile.Construction.Passes.Cbp.FupFace.cbp_hu`), but the partner face is `-z`.  A FUP row of
-side `s'` carrying the label on `-z`: the side digit and `labelName_injective` give `s' = side`
-and the label `3`/`434` (`Tile.Construction.Passes.Fup.Contact.fupLabel_inj`); the masks of these labels have
-the `+z` bit and the checker forbids opposite bits, so `-z` is the row's assigned input.
+so the partner is a FUP or a CBP tile (`Tile.Construction.Family.FNs.fupNs_owner`).  A CBP tile
+presents a FUP label only on `+z` (`Tile.Construction.Passes.Cbp.FupFace.cbp_hu`), but the partner
+face is `-z`.  A FUP row of side `s'` carrying the label on `-z`: the side digit and
+`labelName_injective` give `s' = side` and the label `3`/`434`
+(`Tile.Construction.Passes.Fup.Contact.fupLabel_inj`); the masks of these labels have the `+z` bit
+and the checker forbids opposite bits, so `-z` is the row's assigned input.
 
 No `sorry`, `axiom` or `native_decide`; the only new kernel facts are direction checks and the
 two faces of the source cell `head 50`.
@@ -66,7 +67,8 @@ theorem head50_faces : ∀ d : Direction 3,
 
 /-- The CBP frame turn. -/
 abbrev σ (side : Fin 4) : Direction 3 ≃ Direction 3 :=
-  Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side).val)
+  Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow
+      (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side).val)
 
 theorem σ_symm_zp : ∀ side : Fin 4, (σ side).symm zp = zp := by decide
 
@@ -80,13 +82,15 @@ theorem launchTile_apply (side : Fin 4) (parity : Bool) (e : Direction 3) :
     launchTile side parity e =
       ((Tile.Construction.Family.SelectKeyedRoute.sourceFaces (.head 50) ((σ side).symm e)).map
         (Tile.Construction.Family.SelectKeyedRoute.spell side parity .fup)).map
-          (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)) := rfl
+          (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+              side)) := rfl
 
 theorem R_zm : ∀ s : Fin 4, R s zm = zm := by decide
 
 /-- The launch face carries the framed `kFUP.1` launch spelling. -/
 theorem launchTile_zp (side : Fin 4) (parity : Bool) :
-    launchTile side parity zp = some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
+    launchTile side parity zp = some (Tile.Construction.Frames.Frozen.label
+        (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
       (Tile.Construction.Family.SelectKeyedRoute.launchSpell side parity .fup)) := by
   rw [launchTile_apply, σ_symm_zp, head50_faces, if_neg (show zp ≠ zm by decide), if_pos rfl]
   rfl
@@ -118,7 +122,8 @@ attribute [local irreducible] E N starInventory
 the FUP row `fupTile side k'` (`k' < 7884`) whose assigned input face is `-z`. -/
 theorem launch_positive_contact (side : Fin 4) (parity : Bool)
     (tile : PhysicalTile 3 String) (e : Direction 3) (ht : tile ∈ starInventory.stock)
-    (hpos : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw (launchTile side parity) tile e) :
+    (hpos : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
+        (launchTile side parity) tile e) :
     (e = zm ∧ ∃ label : String, launchTile side parity zm = some label ∧
         tile zm.opposite = some label) ∨
       (∃ k', k' < 7884 ∧ predOf k' = some zm ∧ tile = fupTile side k' ∧
@@ -143,7 +148,8 @@ theorem launch_positive_contact (side : Fin 4) (parity : Bool)
   have hz : zp.opposite = zm := rfl
   rw [hz] at hT
   have hfr := cbpFrame_eq side
-  have hHU : HeadIn HU (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
+  have hHU : HeadIn HU (Tile.Construction.Frames.Frozen.label
+      (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
       (Tile.Construction.Family.SelectKeyedRoute.launchSpell side parity .fup)) := by
     rw [launchSpell_eq]
     exact labelName_hu side _ (launchCode_not_fan parity) _
@@ -162,7 +168,8 @@ theorem launch_positive_contact (side : Fin 4) (parity : Bool)
       · rw [hp, hpz]
       · exfalso
         have hb := hmask zm (launchCode parity) hc' hpz
-        have hpf := pair_free Tile.Construction.Passes.Fup.CheckRun.fupCheck_true (launchCode parity).val
+        have hpf := pair_free Tile.Construction.Passes.Fup.CheckRun.fupCheck_true
+            (launchCode parity).val
           (launchCode parity).isLt 4 (by decide)
         rw [oppIdx_4] at hpf
         exact hpf ⟨hb, launchCode_mask parity⟩

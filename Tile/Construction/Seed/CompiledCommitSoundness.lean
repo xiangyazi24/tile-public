@@ -10,10 +10,11 @@ import Tile.Construction.Encoding.GridLayout
 /-!
 # The paper event theorem at the compiled program, and its one residual
 
-Everything in `Tile.Construction.Seed.TraceCommitBinds` is stated for an abstract program whose decoder
-table is a compiled trace table.  The paper's own program is such a program:
-`Tile.Construction.Seed.CompilerC7.compile` is literally `Tile.Construction.Seed.TraceDecoder.traceProgram` of
-`Tile.Construction.Seed.CompilerC7.readers`, so the agreement hypothesis is `rfl`.
+Everything in `Tile.Construction.Seed.TraceCommitBinds` is stated for an abstract program whose
+decoder table is a compiled trace table.  The paper's own program is such a program:
+`Tile.Construction.Seed.CompilerC7.compile` is literally
+`Tile.Construction.Seed.TraceDecoder.traceProgram` of `Tile.Construction.Seed.CompilerC7.readers`,
+so the agreement hypothesis is `rfl`.
 
 Instantiating there gives the campaign's target in the form it will finally be
 used: for any platform spec and any valid temperature-one code, the paper's
@@ -92,8 +93,10 @@ owner's completed selection row, where the block had no reading before, selects
 a candidate that positively binds a tile id the neighbour across its slot
 already decodes to. -/
 def PaperCompleteRowBinds : Prop :=
-  Tile.Construction.Seed.TraceCommitBinds.CompleteRowBinds (program := Tile.Construction.Seed.CompilerC7.compile P code)
-    (Tile.Construction.Seed.CompilerC7.readers P code) (Tile.Construction.Seed.CompilerC7.decoderValid P code)
+  Tile.Construction.Seed.TraceCommitBinds.CompleteRowBinds
+      (program := Tile.Construction.Seed.CompilerC7.compile P code)
+    (Tile.Construction.Seed.CompilerC7.readers P code)
+        (Tile.Construction.Seed.CompilerC7.decoderValid P code)
     Tile.Construction.Encoding.GridLayout.slice (simulator P code)
 
 /-- The compiled program's table is the compiled trace table of its own
@@ -103,8 +106,10 @@ theorem compile_decoder :
     (Tile.Construction.Seed.CompilerC7.compile P code).decoder =
       traceRows P.index (Tile.Construction.Seed.CompilerC7.compile P code).scale
         (Tile.Construction.Seed.CompilerC7.readers P code) :=
-  Tile.Construction.Seed.TraceDecoder.traceProgram_decoder P.index (Tile.Construction.Seed.CompilerC7.scalePred code)
-    (Tile.Construction.Seed.CompilerC7.readers P code) (Tile.Construction.Seed.CompilerC7.seedPlacements P code)
+  Tile.Construction.Seed.TraceDecoder.traceProgram_decoder P.index
+      (Tile.Construction.Seed.CompilerC7.scalePred code)
+    (Tile.Construction.Seed.CompilerC7.readers P code)
+        (Tile.Construction.Seed.CompilerC7.seedPlacements P code)
 
 /-- **The paper event theorem for the exact compiled pair, from the residual
 alone.** -/
@@ -114,8 +119,10 @@ theorem paperOneStepCommitSound_of_residual (hcode : code.Valid)
       (representation P code) Tile.Construction.Encoding.GridLayout.slice (simulator P code)
       (code.system hcode) :=
   Tile.Construction.Seed.TraceCommitBinds.paperOneStepCommitSound_of_completeRowBinds
-    (program := Tile.Construction.Seed.CompilerC7.compile P code) (Tile.Construction.Seed.CompilerC7.readers P code)
-    (Tile.Construction.Seed.CompilerC7.decoderValid P code) Tile.Construction.Encoding.GridLayout.slice (simulator P code)
+    (program := Tile.Construction.Seed.CompilerC7.compile P code)
+        (Tile.Construction.Seed.CompilerC7.readers P code)
+    (Tile.Construction.Seed.CompilerC7.decoderValid P code)
+        Tile.Construction.Encoding.GridLayout.slice (simulator P code)
     (compile_decoder P code) hcode htemp h
 
 end Tile.Construction.Seed.CompiledCommitSoundness

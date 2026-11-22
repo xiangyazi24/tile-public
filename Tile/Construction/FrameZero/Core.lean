@@ -26,7 +26,8 @@ def coreFamily : Tile.Construction.Family.Family String :=
     (Tile.Construction.Prefix.WorkingReset.family.union
       (Tile.Construction.Prefix.Return.family.union
         (Tile.Construction.Prefix.SealLN.family.union
-          (Tile.Construction.FrameZero.Probe.stationFamily.union Tile.Construction.FrameZero.Probe.resetFamily))))
+          (Tile.Construction.FrameZero.Probe.stationFamily.union
+              Tile.Construction.FrameZero.Probe.resetFamily))))
 
 /-- Physical union of the six source stocks, retaining their source order. -/
 theorem core_stock : coreFamily.stock =

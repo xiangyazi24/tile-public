@@ -196,76 +196,93 @@ theorem readbackTile_has_nonblank (endpoint : Tile.Construction.ReturnReadback.E
   cases endpoint with
   | centerClaim side =>
       exact ⟨Tile.Construction.Orientation.Side4.layerUp, ⟨side, .centerLift⟩, by
-        simp [Tile.Construction.ReturnReadback.protocolTile, Tile.Construction.ReturnReadback.faceTable,
+        simp [Tile.Construction.ReturnReadback.protocolTile,
+            Tile.Construction.ReturnReadback.faceTable,
           Tile.Construction.ReturnReadback.inPort, Tile.Construction.ReturnReadback.outPort]⟩
   | selectorEntrance side =>
       exact ⟨side.towardCenter, ⟨side, .selectorSeam⟩, by
-        simp [Tile.Construction.ReturnReadback.protocolTile, Tile.Construction.ReturnReadback.faceTable,
+        simp [Tile.Construction.ReturnReadback.protocolTile,
+            Tile.Construction.ReturnReadback.faceTable,
           Tile.Construction.ReturnReadback.inPort]⟩
   | rr side role =>
       cases role with
       | overLift =>
           exact ⟨Tile.Construction.Orientation.Side4.layerDown, ⟨side, .centerLift⟩, by
-            simp [Tile.Construction.ReturnReadback.protocolTile, Tile.Construction.ReturnReadback.faceTable,
+            simp [Tile.Construction.ReturnReadback.protocolTile,
+                Tile.Construction.ReturnReadback.faceTable,
               Tile.Construction.ReturnReadback.inPort]⟩
       | overCross =>
           exact ⟨side.towardCenter, ⟨side, .liftCross⟩, by
-            simp [Tile.Construction.ReturnReadback.protocolTile, Tile.Construction.ReturnReadback.faceTable,
+            simp [Tile.Construction.ReturnReadback.protocolTile,
+                Tile.Construction.ReturnReadback.faceTable,
               Tile.Construction.ReturnReadback.inPort]⟩
       | overSide =>
           exact ⟨side.clockwise, ⟨side, .crossSide⟩, by
-            simp [Tile.Construction.ReturnReadback.protocolTile, Tile.Construction.ReturnReadback.faceTable,
+            simp [Tile.Construction.ReturnReadback.protocolTile,
+                Tile.Construction.ReturnReadback.faceTable,
               Tile.Construction.ReturnReadback.inPort]⟩
       | returnHead =>
           exact ⟨Tile.Construction.Orientation.Side4.layerUp, ⟨side, .sideLand⟩, by
-            simp [Tile.Construction.ReturnReadback.protocolTile, Tile.Construction.ReturnReadback.faceTable,
+            simp [Tile.Construction.ReturnReadback.protocolTile,
+                Tile.Construction.ReturnReadback.faceTable,
               Tile.Construction.ReturnReadback.inPort]⟩
       | returnHub =>
           exact ⟨side.towardCenter, ⟨side, .returnWire⟩, by
-            simp [Tile.Construction.ReturnReadback.protocolTile, Tile.Construction.ReturnReadback.faceTable,
+            simp [Tile.Construction.ReturnReadback.protocolTile,
+                Tile.Construction.ReturnReadback.faceTable,
               Tile.Construction.ReturnReadback.inPort]⟩
       | returnGuard =>
           exact ⟨side.clockwise, ⟨side, .guardSupport⟩, by
-            simp [Tile.Construction.ReturnReadback.protocolTile, Tile.Construction.ReturnReadback.faceTable,
+            simp [Tile.Construction.ReturnReadback.protocolTile,
+                Tile.Construction.ReturnReadback.faceTable,
               Tile.Construction.ReturnReadback.inPort, Tile.Construction.ReturnReadback.outPort]⟩
       | returnStop =>
           exact ⟨side.towardBase, ⟨side, .stopSupport⟩, by
-            simp [Tile.Construction.ReturnReadback.protocolTile, Tile.Construction.ReturnReadback.faceTable,
+            simp [Tile.Construction.ReturnReadback.protocolTile,
+                Tile.Construction.ReturnReadback.faceTable,
               Tile.Construction.ReturnReadback.inPort, Tile.Construction.ReturnReadback.outPort]⟩
       | payloadBlock bit =>
           exact ⟨Tile.Construction.ReturnReadback.blockedDirection bit,
             ⟨side, .payloadBlockSupport bit⟩, by
-              simp [Tile.Construction.ReturnReadback.protocolTile, Tile.Construction.ReturnReadback.faceTable,
+              simp [Tile.Construction.ReturnReadback.protocolTile,
+                  Tile.Construction.ReturnReadback.faceTable,
                 Tile.Construction.ReturnReadback.inPort, Tile.Construction.ReturnReadback.outPort]⟩
       | payloadGuard =>
           exact ⟨side.towardBase, ⟨side, .payloadGuardSupport⟩, by
-            simp [Tile.Construction.ReturnReadback.protocolTile, Tile.Construction.ReturnReadback.faceTable,
+            simp [Tile.Construction.ReturnReadback.protocolTile,
+                Tile.Construction.ReturnReadback.faceTable,
               Tile.Construction.ReturnReadback.inPort, Tile.Construction.ReturnReadback.outPort]⟩
       | payloadHub =>
           exact ⟨side.counterclockwise, ⟨side, .toPayload⟩, by
-            simp [Tile.Construction.ReturnReadback.protocolTile, Tile.Construction.ReturnReadback.faceTable,
+            simp [Tile.Construction.ReturnReadback.protocolTile,
+                Tile.Construction.ReturnReadback.faceTable,
               Tile.Construction.ReturnReadback.inPort]⟩
       | payloadRead bit =>
           exact ⟨Tile.Construction.ReturnReadback.blockedDirection bit,
             ⟨side, .readBit bit⟩, by
-              simp [Tile.Construction.ReturnReadback.protocolTile, Tile.Construction.ReturnReadback.faceTable,
+              simp [Tile.Construction.ReturnReadback.protocolTile,
+                  Tile.Construction.ReturnReadback.faceTable,
                 Tile.Construction.ReturnReadback.inPort]⟩
       | payloadRejoin bit =>
           exact ⟨side.counterclockwise, ⟨side, .rejoinBit bit⟩, by
-            simp [Tile.Construction.ReturnReadback.protocolTile, Tile.Construction.ReturnReadback.faceTable,
+            simp [Tile.Construction.ReturnReadback.protocolTile,
+                Tile.Construction.ReturnReadback.faceTable,
               Tile.Construction.ReturnReadback.inPort]⟩
       | payloadCopy bit =>
           exact ⟨Tile.Construction.ReturnReadback.readDirection bit,
             ⟨side, .copyBit bit⟩, by
-              simp [Tile.Construction.ReturnReadback.protocolTile, Tile.Construction.ReturnReadback.faceTable,
+              simp [Tile.Construction.ReturnReadback.protocolTile,
+                  Tile.Construction.ReturnReadback.faceTable,
                 Tile.Construction.ReturnReadback.inPort]⟩
       | payloadEnd =>
           exact ⟨side.towardCenter, ⟨side, .endPayload⟩, by
-            simp [Tile.Construction.ReturnReadback.protocolTile, Tile.Construction.ReturnReadback.faceTable,
+            simp [Tile.Construction.ReturnReadback.protocolTile,
+                Tile.Construction.ReturnReadback.faceTable,
               Tile.Construction.ReturnReadback.inPort]⟩
       | selectorReady =>
           exact ⟨side.counterclockwise, ⟨side, .readySelector⟩, by
-            simp [Tile.Construction.ReturnReadback.protocolTile, Tile.Construction.ReturnReadback.faceTable,
+            simp [Tile.Construction.ReturnReadback.protocolTile,
+                Tile.Construction.ReturnReadback.faceTable,
               Tile.Construction.ReturnReadback.inPort]⟩
 
 /-- Every role tile has at least one nonblank face.  Besides ruling out a

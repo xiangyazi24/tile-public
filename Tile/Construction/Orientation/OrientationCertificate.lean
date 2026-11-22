@@ -24,15 +24,16 @@ import Tile.Construction.Orientation.Lft
 /-!
 # Orientation cone: the sum of the landed blocks
 
-The cone `Src` of `Tile.Construction.Orientation.Cone` (field `orientation`) as the sum of the family blocks
-committed so far: the odd Q6 core (`Tile.Construction.Orientation.OddCore`), RACE55 serial roles and RET rows
-(`Tile.Construction.Orientation.RaceRet`), FUP rows (`Tile.Construction.Orientation.Fup`), the ordinary HEADs
-(`Tile.Construction.Orientation.Head`), the even splice (`Tile.Construction.Orientation.EvenSplice`: Q6ESTITCH and the
-retained even seal), the retained DELAY sources (`Tile.Construction.Orientation.DelayRetained`) and
-the ORIGIN rows/seal (`Tile.Construction.Orientation.Origin`) and the PROBE stations/reset sources
+The cone `Src` of `Tile.Construction.Orientation.Cone` (field `orientation`) as the sum of the
+family blocks committed so far: the odd Q6 core (`Tile.Construction.Orientation.OddCore`), RACE55
+serial roles and RET rows (`Tile.Construction.Orientation.RaceRet`), FUP rows
+(`Tile.Construction.Orientation.Fup`), the ordinary HEADs (`Tile.Construction.Orientation.Head`),
+the even splice (`Tile.Construction.Orientation.EvenSplice`: Q6ESTITCH and the retained even seal),
+the retained DELAY sources (`Tile.Construction.Orientation.DelayRetained`) and the ORIGIN rows/seal
+(`Tile.Construction.Orientation.Origin`) and the PROBE stations/reset sources
 (`Tile.Construction.Orientation.Probe`), and the gate/even SELECT sources
-(`Tile.Construction.Orientation.GateSelect`), FAN (`Tile.Construction.Orientation.Fan`) and all keyed
-parities (`Tile.Construction.Orientation.Keyed`).
+(`Tile.Construction.Orientation.GateSelect`), FAN (`Tile.Construction.Orientation.Fan`) and all
+keyed parities (`Tile.Construction.Orientation.Keyed`).
 
 Proved here for the sum: `tile` (nonblank U* tiles), `hin`, `hinOK` (no input is a seed port
 face), `hhead`, `zmClosed`, and the `ConeLaw` clause (`SumCase`)
@@ -60,9 +61,9 @@ the four head-50 launch boundaries respectively.
 
 The four committed row blocks are added as the last four constructors:
 `Tile.Construction.Orientation.Tdn` (row 24), `Tile.Construction.Orientation.Tdm` (row 23), the full
-`Tile.Construction.Orientation.Delay` (row 20) and `Tile.Construction.Orientation.Lft` (row 22), each with its
-`hin`, `hinOK` and `tile_mem` clauses. `tdm_case` closes the first DELAY child through the
-full DELAY block (`delayChild_src`) and the first TDN LO3 child through a TDN station source
+`Tile.Construction.Orientation.Delay` (row 20) and `Tile.Construction.Orientation.Lft` (row 22),
+each with its `hin`, `hinOK` and `tile_mem` clauses. `tdm_case` closes the first DELAY child through
+the full DELAY block (`delayChild_src`) and the first TDN LO3 child through a TDN station source
 (`tdnChild_src`). The full DELAY block's cone clause is stated conditionally on its two
 remaining external child classes (`delayFull_sumCase_of_NChild_TRVChild`), and LIFT/COPY's
 conditionally on its TRAVEL reader (`lft_sumCase_of_TRVChild`); neither disjunct is a field
@@ -89,9 +90,13 @@ open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.Tree
 open Tile.Construction.Passes.Delay.DepositRepairStock (starInventory)
 open Tile.Construction.Passes.Out.OutgoingSource.PaperStatic (nonblankStock ordinaryHead)
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
-  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
-  Tile.Construction.Platform.Construction.simulator Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
+  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+      Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
+  Tile.Construction.Platform.Construction.simulator
+      Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
 
 /-- The cone sources: the sum of the landed blocks. -/
 inductive Src where
@@ -182,7 +187,8 @@ theorem tile_mem : ∀ s : Src, tileRaw s ∈ nonblankStock
   | .lft s => Tile.Construction.Orientation.Lft.tile_mem s
 
 /-- The certificate tile of a source. -/
-noncomputable def tile (s : Src) : Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Tile := ⟨tileRaw s, tile_mem s⟩
+noncomputable def tile (s : Src) : Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Tile :=
+    ⟨tileRaw s, tile_mem s⟩
 
 theorem tile_val (s : Src) : (tile s).val = tileRaw s := rfl
 
@@ -221,12 +227,15 @@ theorem hinOK_delay : ∀ s : Tile.Construction.Orientation.DelayRetained.Src,
   | .travelLU r μ p => Tile.Construction.Orientation.SplicePort.hinOK_travelLU r μ p
 
 private theorem p5_input_not_port (j : Fin 4) (l : String)
-    (hclosed : Tile.Construction.Prefix.EvenSourceLabels.Closed l) (hclass : Tile.Construction.FrameZero.ProbeTailOwnClass.P5Cls l) :
+    (hclosed : Tile.Construction.Prefix.EvenSourceLabels.Closed l)
+        (hclass : Tile.Construction.FrameZero.ProbeTailOwnClass.P5Cls l) :
     ¬ Tile.Construction.Seed.RootedNative.portP (Tile.Construction.Frames.Frozen.label j l) := by
   rintro ⟨k,hk⟩
   rw [Tile.Construction.Orientation.ResidueGate.port_eq] at hk
-  have hport : Tile.Construction.Prefix.EvenSourceLabels.Closed Tile.Construction.Labels.DRPString.portLabel := by
-    unfold Tile.Construction.Prefix.EvenSourceLabels.Closed Tile.Construction.Labels.DRPString.portLabel
+  have hport : Tile.Construction.Prefix.EvenSourceLabels.Closed
+      Tile.Construction.Labels.DRPString.portLabel := by
+    unfold Tile.Construction.Prefix.EvenSourceLabels.Closed
+        Tile.Construction.Labels.DRPString.portLabel
     decide
   have hl := (Tile.Construction.Family.ProbeTailOwnStrings.label_eq_of_closed hclosed hport hk).2
   rw [hl] at hclass
@@ -244,10 +253,12 @@ private theorem probe_hinOK : ∀ s : Tile.Construction.Orientation.Probe.Src,
       rintro ⟨hz,L,hL,hport⟩
       rw [← hz] at hL
       change Tile.Construction.Probe.Receivers.stile j a
-        (Tile.Construction.FrameZero.ProbeTailOwnFibre.turn j (Tile.Construction.Probe.StationFaces.inF a)) = some L at hL
+        (Tile.Construction.FrameZero.ProbeTailOwnFibre.turn j
+            (Tile.Construction.Probe.StationFaces.inF a)) = some L at hL
       have he := Option.some.inj (hi.symm.trans hL)
       apply p5_input_not_port j (Tile.Construction.Prefix.ProbeReader.labelSpell l)
-        (Tile.Construction.Probe.Receivers.probe_closed l) (Tile.Construction.FrameZero.ProbeTailOwnClass.probe_headIn l)
+        (Tile.Construction.Probe.Receivers.probe_closed l)
+            (Tile.Construction.FrameZero.ProbeTailOwnClass.probe_headIn l)
       rwa [he]
   | .reset j r hk hg => by
       obtain ⟨g,hg'⟩ := Tile.Construction.Probe.ResetFaces.in_face r hg
@@ -255,10 +266,12 @@ private theorem probe_hinOK : ∀ s : Tile.Construction.Orientation.Probe.Src,
       rintro ⟨hz,L,hL,hport⟩
       rw [← hz] at hL
       change Tile.Construction.Probe.Receivers.rtile j r
-        (Tile.Construction.FrameZero.ProbeTailOwnFibre.turn j (Tile.Construction.Probe.ResetFaces.rIn r)) = some L at hL
+        (Tile.Construction.FrameZero.ProbeTailOwnFibre.turn j
+            (Tile.Construction.Probe.ResetFaces.rIn r)) = some L at hL
       have he := Option.some.inj (hi.symm.trans hL)
       apply p5_input_not_port j (Tile.Construction.Prefix.ProbeResetLN.spell g)
-        (Tile.Construction.Probe.Receivers.reset_closed g) (Tile.Construction.FrameZero.ProbeTailOwnClass.reset_port_headIn g)
+        (Tile.Construction.Probe.Receivers.reset_closed g)
+            (Tile.Construction.FrameZero.ProbeTailOwnClass.reset_port_headIn g)
       rwa [he]
 
 /-- **No source input is a seed port face** (the `hinOK` clause of `valid`). -/
@@ -287,7 +300,8 @@ def SumCase (s : Src) : Prop :=
     0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw (tileRaw s) u e →
       e = input s ∨ ∃ s' : Src, tileRaw s' = u ∧ e.opposite = input s'
 
-theorem of_odd {s : Tile.Construction.Orientation.OddCore.Src} (h : Tile.Construction.Orientation.OddCore.Case s) :
+theorem of_odd {s : Tile.Construction.Orientation.OddCore.Src}
+    (h : Tile.Construction.Orientation.OddCore.Case s) :
     SumCase (.odd s) := by
   intro u e hu hpos
   rcases h u e hu hpos with h | ⟨s', hx, hd⟩
@@ -295,7 +309,8 @@ theorem of_odd {s : Tile.Construction.Orientation.OddCore.Src} (h : Tile.Constru
   · exact Or.inr ⟨.odd s', hx, hd⟩
 
 theorem station_case (turn : Fin 4) (s : Tile.Construction.Prefix.State.State) (b : Bool) (k : ℕ)
-    (hk : k < (Tile.Construction.Prefix.StationRoute.route s b).length) : SumCase (.odd (.station turn s b k hk)) :=
+    (hk : k < (Tile.Construction.Prefix.StationRoute.route s b).length) :
+        SumCase (.odd (.station turn s b k hk)) :=
   of_odd (Tile.Construction.Orientation.OddCore.station_case turn s b k hk)
 
 theorem reset_case (turn : Fin 4) (r : Tile.Construction.Prefix.WorkingReset.ResetRole) :
@@ -318,7 +333,8 @@ theorem oddSeal_case (turn : Fin 4) (r : Tile.Construction.Prefix.SealLN.Role) :
 
 /-- Every original PROBE station has its whole-U* child in this sum,
 including the terminal fork's original RACE55 apex child. -/
-theorem probeStation_case (j : Fin 4) (a : PhysicalTile 3 Tile.Construction.Prefix.ProbeReader.Label)
+theorem probeStation_case (j : Fin 4) (a : PhysicalTile 3
+    Tile.Construction.Prefix.ProbeReader.Label)
     (ha : a ∈ Tile.Construction.Probe.StationFaces.TS) : SumCase (.probe (.station j a ha)) := by
   intro u e hu hpos
   rcases Tile.Construction.Probe.Terminal.station_case_full j a ha u e hu hpos with
@@ -342,18 +358,21 @@ theorem oddHead_case (turn : Fin 4) : SumCase (.head (true, turn)) := by
   · exact Or.inl h
   · exact Or.inr ⟨.odd s', hx, hd⟩
 
-theorem race_case (j s : Fin 4) (r : Tile.Construction.Race.Race55Source.Role) (hr : Tile.Construction.Orientation.RaceRet.Serial r)
+theorem race_case (j s : Fin 4) (r : Tile.Construction.Race.Race55Source.Role)
+    (hr : Tile.Construction.Orientation.RaceRet.Serial r)
     (hmem : Tile.Construction.Race.Labels.raceTile j s r ∈ starInventory.stock) :
     SumCase (.raceRet (.race j s r hr hmem)) := by
   intro u e hu hpos
-  rcases Tile.Construction.Orientation.RaceRet.race_case_inner j s r hr hmem u e hu hpos with h | ⟨s', hx, hd⟩
+  rcases Tile.Construction.Orientation.RaceRet.race_case_inner j s r hr hmem u e hu hpos with
+      h | ⟨s', hx, hd⟩
   · exact Or.inl h
   · exact Or.inr ⟨.raceRet s', hx, hd⟩
 
 theorem stitch_case (turn : Fin 4) (r : Tile.Construction.Prefix.Stitch.StitchRole) :
     SumCase (.even (.stitch turn r)) := by
   intro u e hu hpos
-  rcases Tile.Construction.Orientation.EvenSplice.stitch_case turn r u e hu hpos with h | ⟨s', hx, hd⟩
+  rcases Tile.Construction.Orientation.EvenSplice.stitch_case turn r u e hu hpos with
+      h | ⟨s', hx, hd⟩
   · exact Or.inl h
   · exact Or.inr ⟨.even s', hx, hd⟩
 
@@ -366,11 +385,13 @@ theorem evenSeal_case (turn : Fin 4) (r : Tile.Construction.Prefix.Lo3PrefixEven
       (h | ⟨child,hchild,hinput⟩) | ⟨hchild,hinput⟩
   · exact Or.inl h
   · exact Or.inr ⟨.even child,hchild,hinput⟩
-  · have member : Tile.Construction.Family.OriginE.rotate turn Tile.Construction.Family.OriginE.seal0 ∈ starInventory.stock :=
+  · have member : Tile.Construction.Family.OriginE.rotate turn
+      Tile.Construction.Family.OriginE.seal0 ∈ starInventory.stock :=
       hchild ▸ hu
     refine Or.inr ⟨.origin (.seal turn member),hchild.symm,?_⟩
     change e.opposite = Tile.Construction.Orientation.Origin.σ turn ym
-    have frame : Tile.Construction.Orientation.Origin.σ turn ym = Tile.Construction.Family.OwnedFrame.turnJ turn ym := by
+    have frame : Tile.Construction.Orientation.Origin.σ turn ym =
+        Tile.Construction.Family.OwnedFrame.turnJ turn ym := by
       fin_cases turn <;> rfl
     rw [frame]
     exact hinput
@@ -405,7 +426,8 @@ theorem selectExtra_case (k : Fin 4) (key : Tile.Construction.Family.SelectKeyed
 /-- Every original RET row's side-gate child now belongs to the sum. -/
 theorem ret_case (j s : Fin 4) (i : Nat) (p : Direction 3)
     (hp : Tile.Construction.Return.RetContact.predOf i = some p)
-    (hmem : Tile.Construction.Return.RetNativeJ.fN j s (Tile.Construction.Return.Generated.inventoryTileAt i) ∈
+    (hmem : Tile.Construction.Return.RetNativeJ.fN j s
+        (Tile.Construction.Return.Generated.inventoryTileAt i) ∈
       starInventory.stock) : SumCase (.raceRet (.ret j s i p hp hmem)) := by
   intro u e hu hpos
   rcases Tile.Construction.Orientation.RaceRet.ret_case j s i p hp hmem u e hu hpos with
@@ -418,7 +440,8 @@ theorem ret_case (j s : Fin 4) (i : Nat) (p : Direction 3)
 /-- FAN sources retain their precise external BF receiver boundary. -/
 theorem fan_contact (s : Tile.Construction.Orientation.Fan.Src)
     (u : PhysicalTile 3 String) (e : Direction 3) (hu : u ∈ starInventory.stock)
-    (hpos : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw (tileRaw (.fan s)) u e) :
+    (hpos : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
+        (tileRaw (.fan s)) u e) :
     e = input (.fan s) ∨
       (∃ child : Src, tileRaw child = u ∧ e.opposite = input child) ∨
       Tile.Construction.Orientation.Fan.BFChild u e := by
@@ -440,7 +463,8 @@ theorem fup_case (s : Tile.Construction.Orientation.Fup.Src) : SumCase (.fup s) 
 FUP and even-occurrence children already lie inside the sum. -/
 theorem keyed_contact (s : Tile.Construction.Orientation.Keyed.Src)
     (u : PhysicalTile 3 String) (e : Direction 3) (hu : u ∈ starInventory.stock)
-    (hpos : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw (tileRaw (.keyed s)) u e) :
+    (hpos : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
+        (tileRaw (.keyed s)) u e) :
     e = input (.keyed s) ∨
       (∃ child : Src, tileRaw child = u ∧ e.opposite = input child) ∨
       Tile.Construction.Orientation.KeyedChildren.LaunchChild u e := by
@@ -454,18 +478,22 @@ theorem keyed_contact (s : Tile.Construction.Orientation.Keyed.Src)
 
 /-- Every nonterminal role at either parity closes, using the original typed
 face and the already proved whole-U* nonlaunch receiver theorem. -/
-theorem keyedNonterminal_all_case (k : Fin 4) (idx : Tile.Construction.Family.SelectKeyedRoute.Index)
+theorem keyedNonterminal_all_case (k : Fin 4) (idx :
+    Tile.Construction.Family.SelectKeyedRoute.Index)
     (hn : idx.role ≠ .head 50) : SumCase (.keyed (.keyed k idx)) := by
   intro u e hu hpos
   change 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
     (Tile.Construction.Orientation.SelectKeyedFibre.renderKeyed k idx) u e at hpos
   obtain ⟨L,hs,hr⟩ := Tile.Construction.Orientation.Projection.positive_faces _ _ _ hpos
   let perm : Direction 3 ≃ Direction 3 :=
-    Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex k).val)
+    Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow
+        (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex k).val)
   obtain ⟨d,rfl⟩ : ∃ d, Tile.Construction.Labels.SelExhaustion.σk k d = e :=
     ⟨perm.symm e,Equiv.apply_symm_apply perm e⟩
-  obtain ⟨p,hp,hpl⟩ := Tile.Construction.Orientation.SelectKeyedContact.rendered_face_some k idx d L hs
-  by_cases hi : d = Tile.Construction.Passes.Out.BtermLiftJ.inDir (Tile.Construction.Orientation.SelectKeyedRoles.inputPort idx.role)
+  obtain ⟨p,hp,hpl⟩ := Tile.Construction.Orientation.SelectKeyedContact.rendered_face_some k idx d L
+      hs
+  by_cases hi : d = Tile.Construction.Passes.Out.BtermLiftJ.inDir
+      (Tile.Construction.Orientation.SelectKeyedRoles.inputPort idx.role)
   · exact Or.inl (by rw [hi]; rfl)
   have hnl : p ≠ .launch := fun heq => hn
     (Tile.Construction.Orientation.KeyedChildren.launch_role (heq ▸ hp))
@@ -482,9 +510,11 @@ theorem keyedFup_all_terminal_case (k : Fin 4) (parity : Bool) :
     ⟨hz,-⟩ | ⟨row,hrow,hpred,ht,hd⟩
   · exact Or.inl (hz.trans (Tile.Construction.Orientation.KeyedChildren.σk_zm k).symm)
   · have hmem : Tile.Construction.Passes.Fup.Contact.fupTile k row ∈ starInventory.stock := ht ▸ hu
-    have hsome : (Tile.Construction.Passes.Fup.Contact.fupTile k row (Tile.Construction.Passes.Fup.Contact.R k zm)).isSome = true := by
+    have hsome : (Tile.Construction.Passes.Fup.Contact.fupTile k row
+        (Tile.Construction.Passes.Fup.Contact.R k zm)).isSome = true := by
       rw [← ht]
-      change (u (Tile.Construction.Passes.Fup.Contact.R k Tile.Construction.Passes.Cbp.FupLaunch.zm)).isSome = true
+      change (u (Tile.Construction.Passes.Fup.Contact.R k
+          Tile.Construction.Passes.Cbp.FupLaunch.zm)).isSome = true
       rw [← hd,hr]
       rfl
     exact Or.inr ⟨.fup (.fup k row hrow zm hpred hmem hsome),ht.symm,hd⟩
@@ -504,7 +534,8 @@ theorem keyedOddLaunch_case (k : Fin 4)
 /-- **The first TDN station entry** of parity `p`, bit `b`: the annotated LU cell of pass `0`,
 which receives on `zm` and carries the reader tile `readerTileL false .lu`. -/
 theorem first_entry (p b : Bool) :
-    ∃ en : Tile.Construction.Passes.Lift.Lift1J.Ent, en ∈ Tile.Construction.Passes.Tdn.StructJ.entsN p b ∧
+    ∃ en : Tile.Construction.Passes.Lift.Lift1J.Ent, en ∈
+        Tile.Construction.Passes.Tdn.StructJ.entsN p b ∧
       en.ind = zm ∧ en.t = Tile.Construction.Passes.Lift.Lift1J.readerTileL false .lu := by
   obtain ⟨en, hh, hc, ht⟩ := (Tile.Construction.Passes.Tdn.StructJ.allShapesN p b).head
   have member : en ∈ Tile.Construction.Passes.Tdn.StructJ.entsN p b := by
@@ -514,23 +545,27 @@ theorem first_entry (p b : Bool) :
     exact chosen ▸ List.getElem_mem bound
   refine ⟨en, member, ?_, ht⟩
   cases station : Tile.Construction.Passes.Tdn.StructJ.stationN p b with
-  | nil => simp [Tile.Construction.Passes.Tdn.StructJ.entsN, station, Tile.Construction.Passes.Lift.Lift1J.annotate] at hh
+  | nil => simp [Tile.Construction.Passes.Tdn.StructJ.entsN, station,
+              Tile.Construction.Passes.Lift.Lift1J.annotate] at hh
   | cons m rest =>
-    simp only [Tile.Construction.Passes.Tdn.StructJ.entsN, station, Tile.Construction.Passes.Lift.Lift1J.annotate,
+    simp only [Tile.Construction.Passes.Tdn.StructJ.entsN, station,
+        Tile.Construction.Passes.Lift.Lift1J.annotate,
       List.head?_cons, Option.some.injEq] at hh
     subst en
-    change Tile.Construction.Passes.Lift.Lift1J.dirTo (Tile.Construction.Passes.Lift.Lift1J.P3 m.1) Tile.Construction.Passes.Lift.Lift1J.parentC = zm
+    change Tile.Construction.Passes.Lift.Lift1J.dirTo (Tile.Construction.Passes.Lift.Lift1J.P3 m.1)
+        Tile.Construction.Passes.Lift.Lift1J.parentC = zm
     change Tile.Construction.Passes.Lift.Lift1J.P3 m.1 = (-1, 1, 1) at hc
     rw [hc]
     rfl
 
 /-- **The TDM block's first-TDN child is a TDN source.**  The exact first LO3 tile
-`Tile.Construction.Frames.Frozen.tile f (firstLO3 0 p)` is the station source of the first entry of pass `0`,
-parity `p`, bit `false`; its designated input is `zm`. -/
+`Tile.Construction.Frames.Frozen.tile f (firstLO3 0 p)` is the station source of the first entry of
+pass `0`, parity `p`, bit `false`; its designated input is `zm`. -/
 theorem tdnChild_src (u : PhysicalTile 3 String) (e : Direction 3)
     (h : Tile.Construction.Orientation.Tdm.TdnChild u e) :
     ∃ s' : Tile.Construction.Orientation.Tdn.Src,
-      Tile.Construction.Orientation.Tdn.tileRaw s' = u ∧ e.opposite = Tile.Construction.Orientation.Tdn.input s' := by
+      Tile.Construction.Orientation.Tdn.tileRaw s' = u ∧ e.opposite =
+          Tile.Construction.Orientation.Tdn.input s' := by
   obtain ⟨f, p, hu, hd⟩ := h
   obtain ⟨en, hen, hind, hent⟩ := first_entry p false
   have hsome : en.t zm = some (Tile.Construction.Passes.Lift.Lift1J.LL.lo false 3) := by
@@ -546,12 +581,14 @@ theorem tdnChild_src (u : PhysicalTile 3 String) (e : Direction 3)
   have hstr : Tile.Construction.Passes.Tdn.StationOrient.strTile 0 p false en =
       Tile.Construction.Passes.Tdn.RouteReceiving.firstLO3 0 p :=
     Tile.Construction.Passes.Tdn.RouteReceiving.station_lo3_same 0 p false en hen 0 p hface
-  have hmem : Tile.Construction.Frames.Frozen.tile f (Tile.Construction.Passes.Tdn.StationOrient.strTile 0 p false en) ∈
+  have hmem : Tile.Construction.Frames.Frozen.tile f
+      (Tile.Construction.Passes.Tdn.StationOrient.strTile 0 p false en) ∈
       starInventory.stock := by
     rw [hstr]
     exact Tile.Construction.Passes.Tdn.RouteReceiving.firstLO3_mem_star 0 p f
   refine ⟨.station f 0 p false en hen hmem, ?_, ?_⟩
-  · show Tile.Construction.Frames.Frozen.tile f (Tile.Construction.Passes.Tdn.StationOrient.strTile 0 p false en) = u
+  · show Tile.Construction.Frames.Frozen.tile f (Tile.Construction.Passes.Tdn.StationOrient.strTile
+      0 p false en) = u
     rw [hstr]
     exact hu.symm
   · show e.opposite = Tile.Construction.Travel.TrvStationOrient.rot f en.ind
@@ -584,10 +621,12 @@ theorem tdm_case (s : Tile.Construction.Orientation.Tdm.Src) : SumCase (.tdm s) 
 and the TDM sources), or one of the block's two remaining external child classes. -/
 theorem delayFull_contact (s : Tile.Construction.Orientation.Delay.Src)
     (u : PhysicalTile 3 String) (e : Direction 3) (hu : u ∈ starInventory.stock)
-    (hpos : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw (tileRaw (.delayFull s)) u e) :
+    (hpos : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
+        (tileRaw (.delayFull s)) u e) :
     e = input (.delayFull s) ∨
       (∃ s' : Src, tileRaw s' = u ∧ e.opposite = input s') ∨
-      Tile.Construction.Orientation.Delay.NChild u e ∨ Tile.Construction.Orientation.Delay.TRVChild u e := by
+      Tile.Construction.Orientation.Delay.NChild u e ∨ Tile.Construction.Orientation.Delay.TRVChild
+          u e := by
   rcases Tile.Construction.Orientation.Delay.case s u e hu hpos with
     h | ⟨s', ht, hi⟩ | hN | hT | ⟨s', ht, hi⟩
   · exact Or.inl h
@@ -600,7 +639,8 @@ theorem delayFull_contact (s : Tile.Construction.Orientation.Delay.Src)
 TRAVEL reader child. -/
 theorem lft_contact (s : Tile.Construction.Orientation.Lft.Src)
     (u : PhysicalTile 3 String) (e : Direction 3) (hu : u ∈ starInventory.stock)
-    (hpos : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw (tileRaw (.lft s)) u e) :
+    (hpos : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
+        (tileRaw (.lft s)) u e) :
     e = input (.lft s) ∨
       (∃ s' : Src, tileRaw s' = u ∧ e.opposite = input s') ∨
       Tile.Construction.Orientation.Lft.TRVChild u e := by
@@ -628,7 +668,8 @@ dropped. -/
 /-- Contact of an ORIGIN source: the input, an ORIGIN source, or the ORIGIN gate child. -/
 theorem origin_contact (s : Tile.Construction.Orientation.Origin.Src)
     (u : PhysicalTile 3 String) (e : Direction 3) (hu : u ∈ starInventory.stock)
-    (hpos : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw (tileRaw (.origin s)) u e) :
+    (hpos : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
+        (tileRaw (.origin s)) u e) :
     e = input (.origin s) ∨
       (∃ s' : Src, tileRaw s' = u ∧ e.opposite = input s') ∨
       Tile.Construction.Orientation.Origin.GateChild u e := by
@@ -641,7 +682,8 @@ theorem origin_contact (s : Tile.Construction.Orientation.Origin.Src)
 station with its own predecessor. -/
 theorem evenHead_contact (turn : Fin 4) (u : PhysicalTile 3 String) (e : Direction 3)
     (hu : u ∈ starInventory.stock)
-    (hpos : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw (tileRaw (.head (false, turn))) u e) :
+    (hpos : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
+        (tileRaw (.head (false, turn))) u e) :
     e = input (.head (false, turn)) ∨
       (∃ s' : Src, tileRaw s' = u ∧ e.opposite = input s') ∨
       (u = Tile.Construction.Head.EvenHeadInstalled.receiver turn ∧

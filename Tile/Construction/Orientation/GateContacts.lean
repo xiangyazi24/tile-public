@@ -33,12 +33,16 @@ namespace Tile.Construction.Orientation.GateContacts
 open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
 open Tile.Checker.TreeStock
 open Tile.Construction.Passes.Delay.Control
-open Tile.Construction.Passes.Delay.DepositRepairStock Tile.Construction.Passes.Delay.DepositRepairInternal
+open Tile.Construction.Passes.Delay.DepositRepairStock
+open Tile.Construction.Passes.Delay.DepositRepairInternal
 open Tile.Construction.Orientation.Projection
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
-  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory Tile.Construction.Passes.Delay.DepositRepairStock.E
-  Tile.Construction.Passes.Delay.DepositRepairStock.N Tile.Construction.Platform.Construction.simulator
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
+  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+      Tile.Construction.Passes.Delay.DepositRepairStock.E
+  Tile.Construction.Passes.Delay.DepositRepairStock.N
+      Tile.Construction.Platform.Construction.simulator
 
 def launchLabel (turn : Fin 4) : String :=
   Tile.Construction.Frames.Frozen.label turn (Tile.Construction.Frames.FrozenBgate.bfLaunch turn)
@@ -46,9 +50,12 @@ def launchLabel (turn : Fin 4) : String :=
 /-- The actual installed even SELECT LU, including the source BF index and
 its registered physical recipe frame. -/
 def header (turn : Fin 4) : PhysicalTile 3 String :=
-  Tile.Construction.Native.SelectClassifier.renderSelect (Tile.Construction.Seed.MacroSeedLane.sideIdx turn) false
-    ((Tile.Construction.Family.FamNativeSelected2.evenTable (Tile.Construction.Seed.MacroSeedLane.sideIdx turn)).base.data.luTile
-      (Tile.Construction.Family.FamNativeSelected2.evenTable (Tile.Construction.Seed.MacroSeedLane.sideIdx turn)).selS)
+  Tile.Construction.Native.SelectClassifier.renderSelect
+      (Tile.Construction.Seed.MacroSeedLane.sideIdx turn) false
+    ((Tile.Construction.Family.FamNativeSelected2.evenTable
+        (Tile.Construction.Seed.MacroSeedLane.sideIdx turn)).base.data.luTile
+      (Tile.Construction.Family.FamNativeSelected2.evenTable
+          (Tile.Construction.Seed.MacroSeedLane.sideIdx turn)).selS)
 
 theorem totalFrame_eq_add (side outer : Fin 4) :
     Tile.Construction.Frames.FrozenBgateSides.totalFrame side outer = side + outer := rfl
@@ -67,7 +74,8 @@ theorem shifted_turn (turn : Fin 4) : (2 : Fin 4) + (turn + 2) = turn := by
 
 /-- Closed owning-source theorem; no global stock computation is introduced. -/
 theorem owning_fibre (turn : Fin 4) :
-    (Tile.Construction.Family.Select.physicalFamily (Tile.Construction.Seed.MacroSeedLane.sideIdx turn)).fibre zm
+    (Tile.Construction.Family.Select.physicalFamily (Tile.Construction.Seed.MacroSeedLane.sideIdx
+        turn)).fibre zm
       (some (launchLabel turn)) = {header turn} := by
   have h := Tile.Construction.Family.GateClosed.owning_cbp_fibre (turn + 2)
   -- Keep the complete dependent header projection behind a single function.
@@ -90,9 +98,11 @@ theorem U5_fibre (turn : Fin 4) :
 
 theorem header_owning (turn : Fin 4) :
     header turn ∈
-      (Tile.Construction.Family.Select.physicalFamily (Tile.Construction.Seed.MacroSeedLane.sideIdx turn)).stock := by
+      (Tile.Construction.Family.Select.physicalFamily (Tile.Construction.Seed.MacroSeedLane.sideIdx
+          turn)).stock := by
   have hm : header turn ∈
-      (Tile.Construction.Family.Select.physicalFamily (Tile.Construction.Seed.MacroSeedLane.sideIdx turn)).fibre zm
+      (Tile.Construction.Family.Select.physicalFamily (Tile.Construction.Seed.MacroSeedLane.sideIdx
+          turn)).fibre zm
         (some (launchLabel turn)) := by
     rw [owning_fibre]
     exact Finset.mem_singleton_self _
@@ -101,7 +111,8 @@ theorem header_owning (turn : Fin 4) :
 theorem header_input (turn : Fin 4) :
     header turn zm = some (launchLabel turn) := by
   have hm : header turn ∈
-      (Tile.Construction.Family.Select.physicalFamily (Tile.Construction.Seed.MacroSeedLane.sideIdx turn)).fibre zm
+      (Tile.Construction.Family.Select.physicalFamily (Tile.Construction.Seed.MacroSeedLane.sideIdx
+          turn)).fibre zm
         (some (launchLabel turn)) := by
     rw [owning_fibre]
     exact Finset.mem_singleton_self _
@@ -142,7 +153,8 @@ theorem launch_first (turn : Fin 4) :
 
 theorem fresh_ne_launch (a : Tile.Construction.Passes.Delay.DepositRepairLabels.Fields)
     (frame turn : Fin 4) :
-    Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered a frame ≠ launchLabel turn := by
+    Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered a frame ≠
+        launchLabel turn := by
   intro heq
   have hchar := congrArg (fun text : String => text.toList[0]?) heq
   rw [freshRendered_first, launch_first] at hchar
@@ -162,7 +174,8 @@ theorem final_ne_launch (a : Params) (frame turn : Fin 4)
     (d : Direction 3) (label : Tile.Construction.Passes.Delay.Core.Label)
     (hfinal : Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixFinal a.1 a.2.1 (key a) =
       some (d, label)) :
-    Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered label frame ≠ launchLabel turn := by
+    Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered label frame ≠
+        launchLabel turn := by
   obtain ⟨phase, bit, first, final, hkey⟩ := key_deposit a
   rw [hkey] at hfinal
   cases final with
@@ -217,7 +230,8 @@ theorem header_nonblank (turn : Fin 4) :
 
 /-- A concrete source role for the installed child, with its actual input.
 Its outgoing-contact theorem is deliberately not included here. -/
-noncomputable def childRole (turn : Fin 4) : Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Tile :=
+noncomputable def childRole (turn : Fin 4) :
+    Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Tile :=
   ⟨header turn, (mem_nonblankStock_iff _).mpr
     ⟨header_member_star turn, header_nonblank turn⟩⟩
 
@@ -230,7 +244,8 @@ theorem bgate_positive_contact (turn : Fin 4) (tile : PhysicalTile 3 String)
     (hpositive : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
       (Tile.Construction.Frames.FrozenBgate.frameKey turn) tile e) :
     (e = Tile.Construction.Orientation.Gates.input turn ∧ ∃ label : String,
-      Tile.Construction.Frames.FrozenBgate.frameKey turn (Tile.Construction.Orientation.Gates.input turn) = some label ∧
+      Tile.Construction.Frames.FrozenBgate.frameKey turn
+          (Tile.Construction.Orientation.Gates.input turn) = some label ∧
       tile (Tile.Construction.Orientation.Gates.input turn).opposite = some label) ∨
     (tile = (childRole turn).val ∧ e.opposite = childPred turn) := by
   rcases Tile.Construction.Orientation.Gates.positive_contact turn tile e hstock hpositive with
@@ -248,11 +263,13 @@ theorem bgate_side_positive_contact (side outer : Fin 4)
     (hpositive : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
       (Tile.Construction.Frames.FrozenBgateSides.key side outer) tile e) :
     (e = Tile.Construction.Frames.FrozenBgateSides.inputDir side outer ∧ ∃ label : String,
-      Tile.Construction.Frames.FrozenBgateSides.key side outer (Tile.Construction.Frames.FrozenBgateSides.inputDir side outer) =
+      Tile.Construction.Frames.FrozenBgateSides.key side outer
+          (Tile.Construction.Frames.FrozenBgateSides.inputDir side outer) =
         some label ∧
       tile (Tile.Construction.Frames.FrozenBgateSides.inputDir side outer).opposite = some label) ∨
     (tile = (childRole (Tile.Construction.Frames.FrozenBgateSides.totalFrame side outer)).val ∧
-      e.opposite = childPred (Tile.Construction.Frames.FrozenBgateSides.totalFrame side outer)) := by
+      e.opposite = childPred (Tile.Construction.Frames.FrozenBgateSides.totalFrame side
+          outer)) := by
   obtain ⟨label, hsource, hother⟩ := positive_faces _ _ _ hpositive
   have hnonblank : Tile.Construction.Frames.FrozenBgateSides.key side outer e ≠ none := by
     rw [hsource]
@@ -261,13 +278,15 @@ theorem bgate_side_positive_contact (side outer : Fin 4)
   · exact Or.inl ⟨hi, label, by simpa only [hi] using hsource,
       by simpa only [hi] using hother⟩
   · subst e
-    have heq : label = launchLabel (Tile.Construction.Frames.FrozenBgateSides.totalFrame side outer) :=
+    have heq : label = launchLabel (Tile.Construction.Frames.FrozenBgateSides.totalFrame side
+        outer) :=
       Option.some.inj
         (hsource.symm.trans (Tile.Construction.Frames.FrozenBgateSides.key_launch side outer))
     have hopposite : (zp : Direction 3).opposite = zm := rfl
     have hfibre : tile ∈ starInventory.fibre zm
         (some (launchLabel (Tile.Construction.Frames.FrozenBgateSides.totalFrame side outer))) :=
-      Tile.Construction.Family.Inventory.mem_fibre.mpr ⟨hstock, by simpa only [heq, hopposite] using hother⟩
+      Tile.Construction.Family.Inventory.mem_fibre.mpr ⟨hstock, by
+          simpa only [heq, hopposite] using hother⟩
     rw [star_fibre] at hfibre
     exact Or.inr ⟨Finset.mem_singleton.mp hfibre, rfl⟩
 

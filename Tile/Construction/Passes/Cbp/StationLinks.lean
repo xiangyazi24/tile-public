@@ -14,7 +14,8 @@ slots of shape `(r.b, r.bp)` of `cbpData side odd`, placed at the column origin,
 framed exactly as `Dispatch.SourcePiece.moves (.cbpStation ..)` and
 `SelectStationRole.sourcePrefix` place them (`station_dispatch`, `sourcePrefix_eq`).
 
-* `station_serial`: every station is a serial chain (`Tile.Construction.Intake.DeliveryLinks.Serial`);
+* `station_serial`: every station is a serial chain
+  (`Tile.Construction.Intake.DeliveryLinks.Serial`);
 * `column_seam`: the fork `(31,1,0)` of column `c` links the launch `LU` `(-1,1,1)` of
   column `c+1` for every row `r'` with `r'.s = r.t`;
 * `exit_seam`: the fork links the handoff head at `(31,2,0)` of a live key
@@ -202,7 +203,8 @@ theorem routeB_last (D : Data) (b bp final : Bool) :
       (by rwa [List.getLast?_cons_cons] at hl)
 
 theorem exitLUB_faces (D : Data) {κ : Kind} (h : D.exitLUB κ = true) :
-    κ.face zp = some (D.launchClass, [Sel.t]) ∧ D.luKind.face zm = some (D.launchClass, [Sel.s]) := by
+    κ.face zp = some (D.launchClass, [Sel.t]) ∧ D.luKind.face zm =
+        some (D.launchClass, [Sel.s]) := by
   unfold Data.exitLUB at h
   simp only [Bool.and_eq_true] at h
   exact ⟨of_decide_eq_true h.1.1.1.1.1, of_decide_eq_true h.1.2⟩
@@ -261,10 +263,12 @@ theorem good_of_wf {D : Data} (hW : D.WF) : Good D where
 
 /-! ## 3. The elbow rewrite -/
 
-theorem storeMatch_spec {a b c : Slot} (h : Tile.Construction.Passes.Cbp.Elbow.storeMatch a b c = true) :
+theorem storeMatch_spec {a b c : Slot} (h : Tile.Construction.Passes.Cbp.Elbow.storeMatch a b c =
+    true) :
     b.1 = a.1 + pos (-1) 0 0 ∧ c.1 = a.1 + pos (-1) 0 1 ∧ a.2.1.fxm.isSome = true ∧
       b.2.1.fzp.isSome = true ∧ a.2.1.fzp = none ∧ c.2.1.fxp = none := by
-  simp only [Tile.Construction.Passes.Cbp.Elbow.storeMatch, Bool.and_eq_true, decide_eq_true_eq] at h
+  simp only [Tile.Construction.Passes.Cbp.Elbow.storeMatch, Bool.and_eq_true, decide_eq_true_eq]
+      at h
   obtain ⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, -⟩, h4⟩, -⟩, h6⟩, h7⟩, h8⟩ := h
   exact ⟨h1, h2, h4, h6, Option.isNone_iff_eq_none.mp h7, Option.isNone_iff_eq_none.mp h8⟩
 
@@ -337,7 +341,8 @@ theorem elbow_chain : ∀ xs : List Slot, (xs.map Prod.fst).Nodup → KChain xs 
         exact hpa a rfl
 
 /-- The elbow keeps the cell and the `+z`, `+y` faces of the last slot. -/
-theorem elbow_last : ∀ (xs : List Slot) (y : Slot), (Tile.Construction.Passes.Cbp.Elbow.elbowSlots xs).getLast? = some y →
+theorem elbow_last : ∀ (xs : List Slot) (y : Slot),
+    (Tile.Construction.Passes.Cbp.Elbow.elbowSlots xs).getLast? = some y →
     ∃ x, xs.getLast? = some x ∧ y.1 = x.1 ∧ y.2.1.face zp = x.2.1.face zp ∧
       y.2.1.face yp = x.2.1.face yp
   | [], y, h => ⟨y, h, rfl, rfl, rfl⟩
@@ -345,7 +350,8 @@ theorem elbow_last : ∀ (xs : List Slot) (y : Slot), (Tile.Construction.Passes.
   | [a, b], y, h => ⟨y, h, rfl, rfl, rfl⟩
   | a :: b :: c :: rest, y, h => by
     by_cases hit : Tile.Construction.Passes.Cbp.Elbow.storeMatch a b c = true
-    · rw [Tile.Construction.Passes.Cbp.Elbow.elbowSlots, if_pos hit, List.getLast?_cons_cons, List.getLast?_cons_cons] at h
+    · rw [Tile.Construction.Passes.Cbp.Elbow.elbowSlots, if_pos hit, List.getLast?_cons_cons,
+        List.getLast?_cons_cons] at h
       rw [List.getLast?_cons_cons, List.getLast?_cons_cons]
       cases rest with
       | nil =>
@@ -357,12 +363,14 @@ theorem elbow_last : ∀ (xs : List Slot) (y : Slot), (Tile.Construction.Passes.
         rw [List.getLast?_cons_cons] at h ⊢
         exact ⟨y, h, rfl, rfl, rfl⟩
     · rw [Tile.Construction.Passes.Cbp.Elbow.elbowSlots, if_neg hit,
-        Tile.Construction.Tower.PredCell.getLast?_cons_ne a (Tile.Construction.Tower.PredCell.elbow_ne_nil b (c :: rest))] at h
+        Tile.Construction.Tower.PredCell.getLast?_cons_ne a
+            (Tile.Construction.Tower.PredCell.elbow_ne_nil b (c :: rest))] at h
       rw [List.getLast?_cons_cons]
       exact elbow_last (b :: c :: rest) y h
 
 /-- The elbow keeps the cell and the `-z` face of the first slot. -/
-theorem elbow_head (xs : List Slot) (y : Slot) (h : (Tile.Construction.Passes.Cbp.Elbow.elbowSlots xs).head? = some y) :
+theorem elbow_head (xs : List Slot) (y : Slot) (h :
+    (Tile.Construction.Passes.Cbp.Elbow.elbowSlots xs).head? = some y) :
     ∃ x, xs.head? = some x ∧ y.1 = x.1 ∧ y.2.1.face zm = x.2.1.face zm := by
   match xs, h with
   | [], h => exact ⟨y, h, rfl, rfl⟩
@@ -385,7 +393,8 @@ theorem good_elbow {D : Data} (hW : D.WF) : Good D.elbow where
       (List.nodup_append.mp (hW.nodup b bp false)).1
     exact (elbow_chain _ hnd ((good_of_wf hW).chain b bp)).1
   last b bp := by
-    have hl : ((Tile.Construction.Passes.Cbp.Elbow.elbowSlots (D.slots b bp)).getLast?).map Prod.fst = some (pos 31 1 0) := by
+    have hl : ((Tile.Construction.Passes.Cbp.Elbow.elbowSlots (D.slots b bp)).getLast?).map
+        Prod.fst = some (pos 31 1 0) := by
       rw [Tile.Construction.Tower.PredCell.elbow_last_cell]; exact hW.last b bp
     cases hy : (Tile.Construction.Passes.Cbp.Elbow.elbowSlots (D.slots b bp)).getLast? with
     | none => rw [hy] at hl; exact absurd hl (by simp)
@@ -451,20 +460,24 @@ def stationMoves (side : Fin 4) (odd : Bool) (f : NativeFrame) (L c : Nat) (r : 
 theorem station_dispatch (root : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Root)
     (phase : Fin (root.content.n+1))
     (c : Fin (root.phaseWord phase.val).bits.length)
-    (trace : Tile.Construction.Passes.Out.OutgoingSource.CbpColumn root.side (root.phaseParity phase.val)
+    (trace : Tile.Construction.Passes.Out.OutgoingSource.CbpColumn root.side
+        (root.phaseParity phase.val)
       (root.phaseStart phase.val) (root.phaseWord phase.val).bits c) (f : NativeFrame) :
-    ((Tile.Construction.Passes.Out.OutgoingSource.Dispatch.SourcePiece.cbpStation root phase c trace).moves.map
+    ((Tile.Construction.Passes.Out.OutgoingSource.Dispatch.SourcePiece.cbpStation root phase c
+        trace).moves.map
         fun m => (f.place m.1, m.2)) =
       stationMoves root.side (root.phaseParity phase.val) f
         (root.phaseWord phase.val).bits.length c.val trace.row := by
-  simp only [Tile.Construction.Passes.Out.OutgoingSource.Dispatch.SourcePiece.moves, stationMoves, List.map_map]
+  simp only [Tile.Construction.Passes.Out.OutgoingSource.Dispatch.SourcePiece.moves, stationMoves,
+      List.map_map]
   rfl
 
 theorem frame_sLink_j (f : NativeFrame) (j : Fin 4) (hj : f.turn = j) (pa pb : Position 3)
     (ta tb : TileType 3 (GluePort String)) (e : Direction 3)
     (hpos : Position.translate e.step pb = pa) (l : String) (hb : tb e = some l)
     (ha : ta e.opposite = some l) :
-    SLink (f.place pa, Tile.Construction.Frames.Frozen.tile j ta) (f.place pb, Tile.Construction.Frames.Frozen.tile j tb) := by
+    SLink (f.place pa, Tile.Construction.Frames.Frozen.tile j ta)
+        (f.place pb, Tile.Construction.Frames.Frozen.tile j tb) := by
   subst hj; exact frame_sLink f pa pb ta tb e hpos l hb ha
 
 theorem kLink_sLink (f : NativeFrame) (j : Fin 4) (hj : f.turn = j) (O : Position 3)
@@ -539,7 +552,8 @@ theorem station_head (side : Fin 4) (odd : Bool) (f : NativeFrame) (L c : Nat) (
 /-- **(b) Column seam**: the fork of column `c` links the launch of column `c+1`, for every
 row `r'` read from the target `r.t`. -/
 theorem column_seam (side : Fin 4) (odd : Bool) (f : NativeFrame)
-    (hf : f.turn = Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side) (L c : Nat) (hc : c + 1 < L) (r r' : Row)
+    (hf : f.turn = Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side) (L c : Nat)
+        (hc : c + 1 < L) (r r' : Row)
     (hs : r'.s = r.t) (h₁ : 0 < (stationMoves side odd f L c r).length)
     (h₂ : 0 < (stationMoves side odd f L (c + 1) r').length) :
     SLink ((stationMoves side odd f L c r)[(stationMoves side odd f L c r).length - 1]'(by omega))
@@ -548,7 +562,8 @@ theorem column_seam (side : Fin 4) (odd : Bool) (f : NativeFrame)
   obtain ⟨y, hyh, hy1, hyzm⟩ := (cbp_good side odd).head r'.b r'.bp
   rw [station_last side odd f L c r x hxl h₁, station_head side odd f L (c + 1) r' y hyh h₂]
   refine frame_sLink_j f _ hf _ _ _ _ zm ?_
-    (Tile.Construction.Family.SelectSpelling.spell side (odd, ((cbpData side odd).launchClass, [r.t]))) ?_ ?_
+    (Tile.Construction.Family.SelectSpelling.spell side
+        (odd, ((cbpData side odd).launchClass, [r.t]))) ?_ ?_
   · rw [hx1, hy1, Tile.Construction.Tower.PredCell.cbpStationOrigin_val side odd L c (by omega),
       Tile.Construction.Tower.PredCell.cbpStationOrigin_val side odd L (c + 1) hc, step_zm]
     simp only [Position.translate, tpos, pos_add]
@@ -584,12 +599,15 @@ theorem exit_seam (side : Fin 4) (odd : Bool) (f : NativeFrame)
   · rw [spell_tile, show ym.opposite = yp from rfl, hxyp]; simp [evalSel]
 
 /-- `CbpExit.extraMoves`, placed by the frame, is the head move of the exit column. -/
-theorem exit_extra {word : Tile.Construction.Passes.Out.OutgoingSource.WordVersion} {side : Fin 4} {odd : Bool}
-    {start : Nat} (exit : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.CbpExit word side odd start) (f : NativeFrame) :
+theorem exit_extra {word : Tile.Construction.Passes.Out.OutgoingSource.WordVersion} {side : Fin 4}
+    {odd : Bool}
+    {start : Nat} (exit : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.CbpExit word side odd
+        start) (f : NativeFrame) :
     exit.extraMoves.map (fun m => (f.place m.1, m.2)) =
       [headMove side odd f word.bits.length exit.column.val
         ((cbpData side odd).keyOf exit.trace.row.t)] := by
-  simp only [Tile.Construction.Passes.Out.OutgoingSource.Dispatch.CbpExit.extraMoves, headMove, List.map_cons,
+  simp only [Tile.Construction.Passes.Out.OutgoingSource.Dispatch.CbpExit.extraMoves, headMove,
+      List.map_cons,
     List.map_nil]
 
 end Tile.Construction.Passes.Cbp.StationLinks

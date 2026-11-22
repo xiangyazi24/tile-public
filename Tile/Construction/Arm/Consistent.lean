@@ -25,7 +25,8 @@ The repaired DELAY box keeps its +20 east extent and y minimum -15.
 set_option autoImplicit false
 namespace Tile.Construction.Arm.Consistent
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Passes.Out.OutgoingSource (NativeFrame SourcePiece StringMove RunContext RunKind DelayRun)
+open Tile.Construction.Passes.Out.OutgoingSource (NativeFrame SourcePiece StringMove RunContext
+    RunKind DelayRun)
 open Tile.Construction.Passes.Out.OutgoingSource.Dispatch (Root)
 open Tile.Construction.Passes.Out.OutgoingLegs (Seg segAt legAt)
 open Tile.Construction.Passes.Out.OutgoingEnvelope (At fr)
@@ -54,7 +55,8 @@ theorem at_frame_eq {n : Nat} {root : Root} {bay : Fin 3} {s idx i : Nat}
     obtain ⟨run,hctx,hf,hF,hg,-,-,-⟩ := hcl
     obtain ⟨-,hdz,-⟩ := Tile.Construction.Passes.Out.OutgoingLegs.dly_leg n bay hidx hseg
     have hF0 : run.entryFrame = legFrame n
-        (Tile.Construction.Encoding.GridLayout.slice.embed root.word.sender) s (legAt n bay idx) 0 := by
+        (Tile.Construction.Encoding.GridLayout.slice.embed root.word.sender) s (legAt n bay idx)
+            0 := by
       rw [hF]
       unfold fr
       simp
@@ -122,18 +124,22 @@ theorem at_source_local_box {n : Nat} {root : Root} {bay : Fin 3} {s idx i : Nat
     rw [hseg] at hcl
     obtain ⟨run,hctx,-,-,-,-,-,-⟩ := hcl
     have hk : P.context.kind = .delay run := by rw [hctx]
-    have hrl : run.word.bits.length = Tile.Construction.Model.Scale.wordLengthR5 n := by rw [←hlen,hctx]
+    have hrl : run.word.bits.length = Tile.Construction.Model.Scale.wordLengthR5 n := by
+        rw [←hlen,hctx]
     have hb := Tile.Construction.Passes.Delay.Cube.delay_moves_box P run hk
-      (by rw [hrl]; have := Tile.Construction.Passes.Out.OutgoingEnvelope.two_le_L n; omega) f.turn ha
+      (by rw [hrl]; have := Tile.Construction.Passes.Out.OutgoingEnvelope.two_le_L n; omega) f.turn
+          ha
     rw [hrl] at hb
     change Tile.Construction.Passes.Delay.Cube.dlyBoxR n (ptOf a.1)
     exact hb
 
 /-- Source rotations are injective, via the checked native quarter turn. -/
-theorem rot_injective (s : Nat) : Function.Injective (fun u : Tile.Construction.Model.Scale.Pt => Tile.Construction.Model.Scale.rot u s) := by
+theorem rot_injective (s : Nat) : Function.Injective
+    (fun u : Tile.Construction.Model.Scale.Pt => Tile.Construction.Model.Scale.rot u s) := by
   intro u v he
   have hv := congrArg Tile.Construction.Chain.RetentionHome.vec he
-  rw [Tile.Construction.Passes.Out.OutgoingFrames.vec_rot,Tile.Construction.Passes.Out.OutgoingFrames.vec_rot] at hv
+  rw [Tile.Construction.Passes.Out.OutgoingFrames.vec_rot,
+      Tile.Construction.Passes.Out.OutgoingFrames.vec_rot] at hv
   have hw := QuarterTurn.rotatePosition_injective (Tile.Construction.Native.QT.rhoPow (s%4)) hv
   have hp := congrArg ptOf hw
   rcases u with ⟨ux,uy,uz⟩
@@ -141,11 +147,14 @@ theorem rot_injective (s : Nat) : Function.Injective (fun u : Tile.Construction.
   simpa [ptOf,Tile.Construction.Chain.RetentionHome.vec] using hp
 
 /-- Same-leg collisions preserve the exact unrotated 17-pitch y equation. -/
-theorem same_leg_y_eq (leg : Tile.Construction.Chain.RetentionHome.Leg) (i j : Int) (u v : Tile.Construction.Model.Scale.Pt)
+theorem same_leg_y_eq (leg : Tile.Construction.Chain.RetentionHome.Leg) (i j : Int)
+    (u v : Tile.Construction.Model.Scale.Pt)
     (he : leg.place i u = leg.place j v) :
     leg.y + 17*i + u.2.1 = leg.y + 17*j + v.2.1 := by
-  change leg.T + Tile.Construction.Model.Scale.rot (leg.ox+u.1,leg.y+17*i+u.2.1,leg.z+leg.dz*i+u.2.2) leg.j =
-    leg.T + Tile.Construction.Model.Scale.rot (leg.ox+v.1,leg.y+17*j+v.2.1,leg.z+leg.dz*j+v.2.2) leg.j at he
+  change leg.T + Tile.Construction.Model.Scale.rot (leg.ox+u.1,leg.y+17*i+u.2.1,
+      leg.z+leg.dz*i+u.2.2) leg.j =
+    leg.T + Tile.Construction.Model.Scale.rot (leg.ox+v.1,leg.y+17*j+v.2.1,leg.z+leg.dz*j+v.2.2)
+        leg.j at he
   have hl := rot_injective leg.j (add_left_cancel he)
   exact congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.2.1) hl
 
@@ -160,7 +169,8 @@ theorem at_site_eq_leg {n : Nat} {root : Root} {bay : Fin 3} {s idx i idx' j : N
       (legAt n bay idx').place (j:Int) (ptOf b.1) := by
   rw [at_frame_eq hA,at_frame_eq hB] at he
   unfold fr at he
-  rw [Tile.Construction.Passes.Out.OutgoingFrames.legFrame_place,Tile.Construction.Passes.Out.OutgoingFrames.legFrame_place] at he
+  rw [Tile.Construction.Passes.Out.OutgoingFrames.legFrame_place,
+      Tile.Construction.Passes.Out.OutgoingFrames.legFrame_place] at he
   exact rot_injective s (Tile.Construction.Passes.Out.WindowGate.place_inj he)
 
 /-- Largest pass gap not already excluded by a single original local box. -/
@@ -180,7 +190,8 @@ theorem at_same_leg_collision_gap {n : Nat} {root : Root} {bay : Fin 3} {s idx i
   have hy := same_leg_y_eq (legAt n bay idx) (i:Int) (j:Int)
     (ptOf a.1) (ptOf b.1) (at_site_eq_leg hA hB he)
   cases hs : segAt bay idx <;>
-    simp only [hs,LocalBox,passGap,Tile.Construction.Chain.Footprint.stdBox,Tile.Construction.Passes.Delay.Cube.dlyBoxR] at hu hv ⊢ <;>
+    simp only [hs,LocalBox,passGap,Tile.Construction.Chain.Footprint.stdBox,
+        Tile.Construction.Passes.Delay.Cube.dlyBoxR] at hu hv ⊢ <;>
     omega
 
 /-- Every one of the seven actual pass families has unique placed sites.
@@ -191,14 +202,16 @@ theorem pass_at_positions_nodup {n : Nat} {root : Root} {bay : Fin 3} {s idx i :
       Tile.Construction.Intake.DeliveryMoves.placed f (P.moves f.turn)).map Prod.fst).Nodup := by
   obtain ⟨w,k⟩ := ctx
   cases k with
-  | out side odd => exact Tile.Construction.Passes.Out.Consistent.out_pass_placed_positions_nodup w side odd f
+  | out side odd => exact Tile.Construction.Passes.Out.Consistent.out_pass_placed_positions_nodup w
+                      side odd f
   | lift1 p =>
     change (((Tile.Construction.Arm.Passes.liftPieces w p).flatMap fun P =>
       Tile.Construction.Intake.DeliveryMoves.placed f (P.moves f.turn)).map Prod.fst).Nodup
     unfold Tile.Construction.Arm.Passes.liftPieces
     split_ifs with hk
     · simpa only [List.flatMap_singleton] using
-        Tile.Construction.Passes.Lift.CopyConsistent.lift1_placed_positions_nodup w p hk.choose hk.choose_spec f
+        Tile.Construction.Passes.Lift.CopyConsistent.lift1_placed_positions_nodup w p hk.choose
+            hk.choose_spec f
           (Tile.Construction.Arm.Parents.at_bits_nonempty hA)
     · simp only [List.flatMap_nil,List.map_nil,List.nodup_nil]
   | copy p pass mode =>
@@ -206,7 +219,8 @@ theorem pass_at_positions_nodup {n : Nat} {root : Root} {bay : Fin 3} {s idx i :
       Tile.Construction.Passes.Lift.CopyConsistent.copy_placed_positions_nodup w p pass mode f
         (Tile.Construction.Arm.Parents.at_bits_nonempty hA)
   | travel p mode =>
-    simpa only [Tile.Construction.Arm.Passes.passPieces,Tile.Construction.Intake.DeliveryMoves.placed,List.map_flatMap,
+    simpa only [Tile.Construction.Arm.Passes.passPieces,
+        Tile.Construction.Intake.DeliveryMoves.placed,List.map_flatMap,
       List.flatMap_map,List.map_map,Function.comp_def] using
       Tile.Construction.Travel.Consistent.travel_placed_positions_nodup w p mode f
   | delay run =>
@@ -214,7 +228,8 @@ theorem pass_at_positions_nodup {n : Nat} {root : Root} {bay : Fin 3} {s idx i :
     have hw : w = run.word := congrArg RunContext.word he
     subst w
     exact Tile.Construction.Passes.Delay.CrossConsistent.delay_at_positions_nodup run f hA
-  | tdm j mode p => exact Tile.Construction.Passes.Tdm.TdnConsistent.tdm_at_positions_nodup w j mode p f hA
+  | tdm j mode p => exact Tile.Construction.Passes.Tdm.TdnConsistent.tdm_at_positions_nodup w j mode
+                      p f hA
   | tdn j p => exact Tile.Construction.Passes.Tdm.TdnConsistent.tdn_at_positions_nodup w j p f hA
 
 /-- Two actual arm moves have one common side and literal source witnesses.
@@ -302,17 +317,21 @@ theorem at_pass_le_hi {n : Nat} {root : Root} {bay : Fin 3} {s idx i : Nat}
     rw [(Tile.Construction.Passes.Out.OutgoingLegs.dly_leg n bay hidx hseg).1]
     have holen : run.original.bits.length = Tile.Construction.Model.Scale.wordLengthR5 n := by
       rw [hctx] at hlen
-      change (Tile.Construction.Passes.Delay.Word.stageRow run.original.bits run.generation).length = _ at hlen
+      change (Tile.Construction.Passes.Delay.Word.stageRow run.original.bits
+          run.generation).length = _ at hlen
       rwa [Tile.Construction.Passes.Delay.Word.stageRow_length] at hlen
-    have hlast := Tile.Construction.Chain.DelayBox.lastPass_eq_dlyLast (w := run.original.bits) n holen
-    have hG' : (run.generation : Int) ≤ (Tile.Construction.Passes.Delay.Generation.lastGeneration run.original.bits : Int) := by
+    have hlast := Tile.Construction.Chain.DelayBox.lastPass_eq_dlyLast (w := run.original.bits) n
+        holen
+    have hG' : (run.generation : Int) ≤ (Tile.Construction.Passes.Delay.Generation.lastGeneration
+        run.original.bits : Int) := by
       exact_mod_cast hG
     rw [←hg]
     exact hG'.trans (le_of_eq hlast)
 
 /- The original chain0 literal layout; all pass indices remain symbolic. -/
 private theorem far_rect_chain0 (n : Nat) (a b : Nat) (i j : Int)
-    (u v : Tile.Construction.Model.Scale.Pt) (hb : b < Tile.Construction.Passes.Out.OutgoingLegs.len (0 : Fin 3))
+    (u v : Tile.Construction.Model.Scale.Pt) (hb : b <
+        Tile.Construction.Passes.Out.OutgoingLegs.len (0 : Fin 3))
     (hab : a + 2 ≤ b) (hex : ¬((0 : Fin 3) = (2 : Fin 3) ∧ a = 2 ∧ b = 9))
     (hi0 : 0 ≤ i) (hi : i ≤ (legAt n (0 : Fin 3) a).hi)
     (hj0 : 0 ≤ j) (hj : j ≤ (legAt n (0 : Fin 3) b).hi)
@@ -324,25 +343,32 @@ private theorem far_rect_chain0 (n : Nat) (a b : Nat) (i j : Int)
   intro he
   have hx := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.1) he
   have hy := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.2.1) he
-  simp only [Tile.Construction.Passes.Out.OutgoingLegs.len,Tile.Construction.Passes.Out.OutgoingLegs.segs,
+  simp only [Tile.Construction.Passes.Out.OutgoingLegs.len,
+      Tile.Construction.Passes.Out.OutgoingLegs.segs,
       List.length_cons,List.length_nil] at hb <;>
     interval_cases b <;> interval_cases a <;> try omega
   all_goals
     simp only [LocalBox,segAt,Tile.Construction.Passes.Out.OutgoingLegs.segs,legAt,
-      Tile.Construction.Passes.Out.OutgoingLegs.chainLegAt,Tile.Construction.Passes.Out.OutgoingLegs.chainOf,
-      Tile.Construction.Chain.Footprint.chain0,Tile.Construction.Chain.Footprint.chain1,Tile.Construction.Chain.Footprint.chain3,
+      Tile.Construction.Passes.Out.OutgoingLegs.chainLegAt,
+          Tile.Construction.Passes.Out.OutgoingLegs.chainOf,
+      Tile.Construction.Chain.Footprint.chain0,Tile.Construction.Chain.Footprint.chain1,
+          Tile.Construction.Chain.Footprint.chain3,
       List.getD_cons_zero,List.getD_cons_succ,
       Tile.Construction.Chain.Footprint.stdBox,Tile.Construction.Passes.Delay.Cube.dlyBoxR,
-      Tile.Construction.Chain.RetentionHome.Leg.place,Tile.Construction.Model.Scale.rot,Tile.Construction.Model.Scale.rot1,
-      Tile.Construction.Chain.Footprint.T1,Tile.Construction.Chain.Footprint.T31,Tile.Construction.Chain.Footprint.T32,
-      Tile.Construction.Chain.Footprint.T33,Tile.Construction.Chain.Footprint.yF,Tile.Construction.Model.Scale.px,
+      Tile.Construction.Chain.RetentionHome.Leg.place,Tile.Construction.Model.Scale.rot,
+          Tile.Construction.Model.Scale.rot1,
+      Tile.Construction.Chain.Footprint.T1,Tile.Construction.Chain.Footprint.T31,
+          Tile.Construction.Chain.Footprint.T32,
+      Tile.Construction.Chain.Footprint.T33,Tile.Construction.Chain.Footprint.yF,
+          Tile.Construction.Model.Scale.px,
       Fin.isValue,Nat.reduceMod,Function.iterate_succ,Function.iterate_zero,
       Function.comp_apply,id_eq,Prod.fst_add,Prod.snd_add] at hu hv hi hj hx hy
     omega
 
 /- The original chain1 literal layout; all pass indices remain symbolic. -/
 private theorem far_rect_chain1 (n : Nat) (a b : Nat) (i j : Int)
-    (u v : Tile.Construction.Model.Scale.Pt) (hb : b < Tile.Construction.Passes.Out.OutgoingLegs.len (1 : Fin 3))
+    (u v : Tile.Construction.Model.Scale.Pt) (hb : b <
+        Tile.Construction.Passes.Out.OutgoingLegs.len (1 : Fin 3))
     (hab : a + 2 ≤ b) (hex : ¬((1 : Fin 3) = (2 : Fin 3) ∧ a = 2 ∧ b = 9))
     (hi0 : 0 ≤ i) (hi : i ≤ (legAt n (1 : Fin 3) a).hi)
     (hj0 : 0 ≤ j) (hj : j ≤ (legAt n (1 : Fin 3) b).hi)
@@ -354,25 +380,32 @@ private theorem far_rect_chain1 (n : Nat) (a b : Nat) (i j : Int)
   intro he
   have hx := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.1) he
   have hy := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.2.1) he
-  simp only [Tile.Construction.Passes.Out.OutgoingLegs.len,Tile.Construction.Passes.Out.OutgoingLegs.segs,
+  simp only [Tile.Construction.Passes.Out.OutgoingLegs.len,
+      Tile.Construction.Passes.Out.OutgoingLegs.segs,
       List.length_cons,List.length_nil] at hb <;>
     interval_cases b <;> interval_cases a <;> try omega
   all_goals
     simp only [LocalBox,segAt,Tile.Construction.Passes.Out.OutgoingLegs.segs,legAt,
-      Tile.Construction.Passes.Out.OutgoingLegs.chainLegAt,Tile.Construction.Passes.Out.OutgoingLegs.chainOf,
-      Tile.Construction.Chain.Footprint.chain0,Tile.Construction.Chain.Footprint.chain1,Tile.Construction.Chain.Footprint.chain3,
+      Tile.Construction.Passes.Out.OutgoingLegs.chainLegAt,
+          Tile.Construction.Passes.Out.OutgoingLegs.chainOf,
+      Tile.Construction.Chain.Footprint.chain0,Tile.Construction.Chain.Footprint.chain1,
+          Tile.Construction.Chain.Footprint.chain3,
       List.getD_cons_zero,List.getD_cons_succ,
       Tile.Construction.Chain.Footprint.stdBox,Tile.Construction.Passes.Delay.Cube.dlyBoxR,
-      Tile.Construction.Chain.RetentionHome.Leg.place,Tile.Construction.Model.Scale.rot,Tile.Construction.Model.Scale.rot1,
-      Tile.Construction.Chain.Footprint.T1,Tile.Construction.Chain.Footprint.T31,Tile.Construction.Chain.Footprint.T32,
-      Tile.Construction.Chain.Footprint.T33,Tile.Construction.Chain.Footprint.yF,Tile.Construction.Model.Scale.px,
+      Tile.Construction.Chain.RetentionHome.Leg.place,Tile.Construction.Model.Scale.rot,
+          Tile.Construction.Model.Scale.rot1,
+      Tile.Construction.Chain.Footprint.T1,Tile.Construction.Chain.Footprint.T31,
+          Tile.Construction.Chain.Footprint.T32,
+      Tile.Construction.Chain.Footprint.T33,Tile.Construction.Chain.Footprint.yF,
+          Tile.Construction.Model.Scale.px,
       Fin.isValue,Nat.reduceMod,Function.iterate_succ,Function.iterate_zero,
       Function.comp_apply,id_eq,Prod.fst_add,Prod.snd_add] at hu hv hi hj hx hy
     omega
 
 /- The original chain3 literal layout; all pass indices remain symbolic. -/
 private theorem far_rect_chain3 (n : Nat) (a b : Nat) (i j : Int)
-    (u v : Tile.Construction.Model.Scale.Pt) (hb : b < Tile.Construction.Passes.Out.OutgoingLegs.len (2 : Fin 3))
+    (u v : Tile.Construction.Model.Scale.Pt) (hb : b <
+        Tile.Construction.Passes.Out.OutgoingLegs.len (2 : Fin 3))
     (hab : a + 2 ≤ b) (hex : ¬((2 : Fin 3) = (2 : Fin 3) ∧ a = 2 ∧ b = 9))
     (hi0 : 0 ≤ i) (hi : i ≤ (legAt n (2 : Fin 3) a).hi)
     (hj0 : 0 ≤ j) (hj : j ≤ (legAt n (2 : Fin 3) b).hi)
@@ -384,18 +417,24 @@ private theorem far_rect_chain3 (n : Nat) (a b : Nat) (i j : Int)
   intro he
   have hx := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.1) he
   have hy := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.2.1) he
-  simp only [Tile.Construction.Passes.Out.OutgoingLegs.len,Tile.Construction.Passes.Out.OutgoingLegs.segs,
+  simp only [Tile.Construction.Passes.Out.OutgoingLegs.len,
+      Tile.Construction.Passes.Out.OutgoingLegs.segs,
       List.length_cons,List.length_nil] at hb <;>
     interval_cases b <;> interval_cases a <;> try omega
   all_goals
     simp only [LocalBox,segAt,Tile.Construction.Passes.Out.OutgoingLegs.segs,legAt,
-      Tile.Construction.Passes.Out.OutgoingLegs.chainLegAt,Tile.Construction.Passes.Out.OutgoingLegs.chainOf,
-      Tile.Construction.Chain.Footprint.chain0,Tile.Construction.Chain.Footprint.chain1,Tile.Construction.Chain.Footprint.chain3,
+      Tile.Construction.Passes.Out.OutgoingLegs.chainLegAt,
+          Tile.Construction.Passes.Out.OutgoingLegs.chainOf,
+      Tile.Construction.Chain.Footprint.chain0,Tile.Construction.Chain.Footprint.chain1,
+          Tile.Construction.Chain.Footprint.chain3,
       List.getD_cons_zero,List.getD_cons_succ,
       Tile.Construction.Chain.Footprint.stdBox,Tile.Construction.Passes.Delay.Cube.dlyBoxR,
-      Tile.Construction.Chain.RetentionHome.Leg.place,Tile.Construction.Model.Scale.rot,Tile.Construction.Model.Scale.rot1,
-      Tile.Construction.Chain.Footprint.T1,Tile.Construction.Chain.Footprint.T31,Tile.Construction.Chain.Footprint.T32,
-      Tile.Construction.Chain.Footprint.T33,Tile.Construction.Chain.Footprint.yF,Tile.Construction.Model.Scale.px,
+      Tile.Construction.Chain.RetentionHome.Leg.place,Tile.Construction.Model.Scale.rot,
+          Tile.Construction.Model.Scale.rot1,
+      Tile.Construction.Chain.Footprint.T1,Tile.Construction.Chain.Footprint.T31,
+          Tile.Construction.Chain.Footprint.T32,
+      Tile.Construction.Chain.Footprint.T33,Tile.Construction.Chain.Footprint.yF,
+          Tile.Construction.Model.Scale.px,
       Fin.isValue,Nat.reduceMod,Function.iterate_succ,Function.iterate_zero,
       Function.comp_apply,id_eq,Prod.fst_add,Prod.snd_add] at hu hv hi hj hx hy
     omega
@@ -404,7 +443,8 @@ private theorem far_rect_chain3 (n : Nat) (a b : Nat) (i j : Int)
 The excluded bay2 legs2/9 have genuinely intersecting rectangles. Each
 source chain is proved separately at default limits; no pass range is split. -/
 theorem far_rect_ne (n : Nat) (bay : Fin 3) (a b : Nat) (i j : Int)
-    (u v : Tile.Construction.Model.Scale.Pt) (hb : b < Tile.Construction.Passes.Out.OutgoingLegs.len bay)
+    (u v : Tile.Construction.Model.Scale.Pt) (hb : b <
+        Tile.Construction.Passes.Out.OutgoingLegs.len bay)
     (hab : a + 2 ≤ b) (hex : ¬(bay = (2 : Fin 3) ∧ a = 2 ∧ b = 9))
     (hi0 : 0 ≤ i) (hi : i ≤ (legAt n bay a).hi)
     (hj0 : 0 ≤ j) (hj : j ≤ (legAt n bay b).hi)

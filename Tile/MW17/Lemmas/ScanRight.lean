@@ -11,8 +11,8 @@ set_option relaxedAutoImplicit false
 /-!
 # The one-state right-scanning acceptor: execution facts
 
-`scanCfg x k` is the TM0 configuration of `scanRightMachine` after `k ≤ |x|` transitions on input `x`; the machine then
-writes one blank into the accepting state at step `|x| + 1` and halts.
+`scanCfg x k` is the TM0 configuration of `scanRightMachine` after `k ≤ |x|` transitions on input
+`x`; the machine then writes one blank into the accepting state at step `|x| + 1` and halts.
 -/
 
 namespace MW17.BoundedTM

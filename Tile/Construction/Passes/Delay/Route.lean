@@ -218,21 +218,24 @@ open Tile.Construction.Passes.Delay.StructuralRoutePrefix
 
 def lowerTile (μ : Mode) (p : Parity) (k : DKey)
     (first : Bool) (x y : Int)
-    (i : Fin (lowerPoints x y first).length) : PhysicalTile 3 Tile.Construction.Passes.Delay.Core.Label :=
+    (i : Fin (lowerPoints x y first).length) : PhysicalTile 3
+        Tile.Construction.Passes.Delay.Core.Label :=
   serialTile (lowerPoints x y first) (x,y+8,5)
     (.route μ p k (.lowerStart first))
     (fun n => .route μ p k (.lowerEdge first n))
     (some (xm, .west ⟨μ,p,k,.entrance⟩)) i
 
 def lowerPiece (μ : Mode) (p : Parity) (k : DKey)
-    (first : Bool) (x y : Int) : List (Position 3 × PhysicalTile 3 Tile.Construction.Passes.Delay.Core.Label) :=
+    (first : Bool) (x y : Int) : List (Position 3 × PhysicalTile 3
+        Tile.Construction.Passes.Delay.Core.Label) :=
   (List.finRange (lowerPoints x y first).length).map fun i =>
     let q := point (lowerPoints x y first) i
     (pos q.1 q.2.1 q.2.2, lowerTile μ p k first x y i)
 
 def westTile (μ : Mode) (p : Parity) (k : DKey)
     (i : Fin 30) : PhysicalTile 3 Tile.Construction.Passes.Delay.Core.Label :=
-  fun e => (Tile.Construction.Passes.Delay.West.westTile μ p k i e).map Tile.Construction.Passes.Delay.Core.Label.west
+  fun e => (Tile.Construction.Passes.Delay.West.westTile μ p k i e).map
+      Tile.Construction.Passes.Delay.Core.Label.west
 
 def westPiece (μ : Mode) (p : Parity) (k : DKey)
     (x y : Int) : List (Position 3 × PhysicalTile 3 Tile.Construction.Passes.Delay.Core.Label) :=

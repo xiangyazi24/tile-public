@@ -57,7 +57,8 @@ theorem dynamics_beta {State : Type u} (f : State → State → Prop) :
 theorem dynamics_eta {State : Type u} (g : Tile.Model.Dynamics State) :
     Tile.Model.Dynamics.mk g.step = g := by cases g; rfl
 
-run_cmd assertLiteralRecordSchema ``Tile.Model.InteractionLaw 1 [.default] [`strength, `symmetric] [[.default, .default], [.default, .default]]
+run_cmd assertLiteralRecordSchema ``Tile.Model.InteractionLaw 1 [.default] [`strength, `symmetric]
+            [[.default, .default], [.default, .default]]
 
 theorem interactionLaw_carrier_type :
     (literal_const_type% @Tile.Model.InteractionLaw.{u}) =

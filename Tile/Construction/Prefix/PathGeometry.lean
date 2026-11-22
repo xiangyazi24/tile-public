@@ -108,7 +108,8 @@ private theorem guide_source_segments :
 concatenation is the single seventy-eight-segment source path, not a cell table. -/
 private theorem backwrite_source_segments :
     Tile.Construction.Prefix.Backwrite.backwritePoints =
-      (Tile.Construction.Prefix.Backwrite.waypoints.zip Tile.Construction.Prefix.Backwrite.waypoints.tail).flatMap
+      (Tile.Construction.Prefix.Backwrite.waypoints.zip
+          Tile.Construction.Prefix.Backwrite.waypoints.tail).flatMap
         (fun ab => axisSegment ab.1 ab.2) := by
   unfold Tile.Construction.Prefix.Backwrite.backwritePoints
   simp only [Tile.Construction.Prefix.Backwrite.part0, Tile.Construction.Prefix.Backwrite.part1,
@@ -131,7 +132,8 @@ private theorem guide_segments_apart :
 /-- Seventy-eight BACKWRITE segment boxes are disjoint. The checked objects are
 source corner intervals; the 534 interpolated cells are never enumerated here. -/
 private theorem backwrite_segments_apart :
-    (Tile.Construction.Prefix.Backwrite.waypoints.zip Tile.Construction.Prefix.Backwrite.waypoints.tail).Pairwise
+    (Tile.Construction.Prefix.Backwrite.waypoints.zip
+        Tile.Construction.Prefix.Backwrite.waypoints.tail).Pairwise
       SegmentApart := by decide
 
 /-- The actual ninety-cell marker source path has no repeated position. This
@@ -178,7 +180,8 @@ theorem doublePoints_rectangle (y : Int) (q : Pt)
 
 /-- Every marker cell is below the plane occupied by the preceding native
 return and the non-double station prefix. -/
-theorem marker_z_neg (q : Pt) (hq : q ∈ Tile.Construction.Prefix.Tail.markerPoints) : q.2.2 < 0 := by
+theorem marker_z_neg (q : Pt) (hq : q ∈ Tile.Construction.Prefix.Tail.markerPoints) : q.2.2 <
+    0 := by
   have hb : ∀ ab ∈ markerCorners.zip markerCorners.tail,
       max (firstStep ab.1 ab.2).2.2 ab.2.2.2 < 0 := by decide
   rw [marker_source_segments] at hq
@@ -190,7 +193,8 @@ theorem marker_z_neg (q : Pt) (hq : q ∈ Tile.Construction.Prefix.Tail.markerPo
 transition removes the double rectangle from its incoming occupied prefix. -/
 theorem backwrite_z_neg (q : Pt) (hq : q ∈ Tile.Construction.Prefix.Backwrite.backwritePoints) :
     q.2.2 < 0 := by
-  have hb : ∀ ab ∈ Tile.Construction.Prefix.Backwrite.waypoints.zip Tile.Construction.Prefix.Backwrite.waypoints.tail,
+  have hb : ∀ ab ∈ Tile.Construction.Prefix.Backwrite.waypoints.zip
+      Tile.Construction.Prefix.Backwrite.waypoints.tail,
       max (firstStep ab.1 ab.2).2.2 ab.2.2.2 < 0 :=
     fun _ hab => (Tile.Construction.Prefix.Backwrite.segBounds_of_mem hab).1
   rw [backwrite_source_segments] at hq
@@ -229,7 +233,8 @@ theorem guide_bounds (q : Pt) (hq : q ∈ Tile.Construction.Prefix.Guide.guidePo
 
 /-- Both explicit fork blockers are outside all guide source segment boxes.
 The selected blocker is already present before the station starts. -/
-theorem guide_avoids_blockers (q : Pt) (hq : q ∈ Tile.Construction.Prefix.Guide.guidePoints.drop 1) :
+theorem guide_avoids_blockers (q : Pt) (hq : q ∈ Tile.Construction.Prefix.Guide.guidePoints.drop
+    1) :
     q ≠ (31,1,1) ∧ q ≠ (31,2,0) := by
   have hb : ∀ ab ∈ guideCorners.zip guideCorners.tail,
       ¬ InBox (firstStep ab.1 ab.2) ab.2 (31,1,1) ∧
@@ -259,7 +264,8 @@ theorem marker_x_bounds (q : Pt) (hq : q ∈ Tile.Construction.Prefix.Tail.marke
 /-- Every BACKWRITE cell lies at x at most 8, by its seventy-eight source corners. -/
 theorem backwrite_x_le (q : Pt) (hq : q ∈ Tile.Construction.Prefix.Backwrite.backwritePoints) :
     q.1 ≤ 8 := by
-  have hb : ∀ ab ∈ Tile.Construction.Prefix.Backwrite.waypoints.zip Tile.Construction.Prefix.Backwrite.waypoints.tail,
+  have hb : ∀ ab ∈ Tile.Construction.Prefix.Backwrite.waypoints.zip
+      Tile.Construction.Prefix.Backwrite.waypoints.tail,
       max (firstStep ab.1 ab.2).1 ab.2.1 ≤ 8 :=
     fun _ hab => (Tile.Construction.Prefix.Backwrite.segBounds_of_mem hab).2.1
   rw [backwrite_source_segments] at hq
@@ -291,7 +297,8 @@ theorem backwrite_off (q : Pt) (hq : q ∈ Tile.Construction.Prefix.Backwrite.ba
   have hr := axisSegment_inHalfBox ab.1 ab.2 q hq
   have hoff := (Tile.Construction.Prefix.Backwrite.segBounds_of_mem hab).2.2.2.2 c hc
   rintro rfl
-  simp only [Tile.Construction.Prefix.Backwrite.boxOff, Bool.not_eq_true', decide_eq_false_iff_not] at hoff
+  simp only [Tile.Construction.Prefix.Backwrite.boxOff, Bool.not_eq_true', decide_eq_false_iff_not]
+      at hoff
   exact hoff hr
 
 /-- The guide stays at x at most 31, and on the plane x = 31 it is either at

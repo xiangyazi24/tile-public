@@ -152,14 +152,15 @@ import all Mathlib.Data.FunLike.Basic
 /-!
 # G10 paint, LIFT_2 and LIFT_3: the copy passes are bond chains
 
-`Tile.Construction.Passes.Lift.CopyFamily.shearedPass p j mu bits` is the source copy pass `LFT.(j+2)`
-in mode `mu` (D/T) at parity `p`: the LIFT_1 stations at the identity state
+`Tile.Construction.Passes.Lift.CopyFamily.shearedPass p j mu bits` is the source copy pass
+`LFT.(j+2)` in mode `mu` (D/T) at parity `p`: the LIFT_1 stations at the identity state
 with the copy spelling (`Tile.Construction.Passes.Lift.Lift1J.template_copy`), then the LIFT_1 keyed
 route of key `D` with the copy spelling and the pass's own launch on the last
 tile, one shear of the whole sequence.
 
 * `copy_station_chain`: a copy station with its exit is a chain — the same
-  good route `Tile.Construction.Passes.Lift.Lift1J.good_glob` at `identityState`, spelled by `spellG2`.
+  good route `Tile.Construction.Passes.Lift.Lift1J.good_glob` at `identityState`, spelled by
+  `spellG2`.
 * `copyRoute_eq`: the copy route (`setLastLaunch` of the copy-spelled LIFT_1
   route) is the raw local route spelled by `copyBase` (`Tile.Construction.Passes.Lift.PaintLiftRaw`:
   the raw tiles are clean and carry the launch only on the head's last `+z`
@@ -170,7 +171,8 @@ tile, one shear of the whole sequence.
   always productive, `Tile.Construction.Passes.Lift.Lift1J.copy_live`).
 * `copy_pass_head`, `copyLU_zm_lift3`: the pass starts with the copy LU,
   which receives the previous pass's launch on `-z` (LIFT_1 → LIFT_2 is
-  `Tile.Construction.Passes.Lift.PaintLiftPass.lift1_lift2_bond`; LIFT_2 → LIFT_3 is `lift2_lift3_bond`).
+  `Tile.Construction.Passes.Lift.PaintLiftPass.lift1_lift2_bond`; LIFT_2 → LIFT_3 is
+  `lift2_lift3_bond`).
 -/
 
 set_option autoImplicit false
@@ -181,16 +183,19 @@ open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.Tree
 open Tile.Construction.Passes.Lift.Lft1Control (State step written initial)
 open Tile.Construction.Passes.Lift.Lft1Shear (shearMoves finalRouteKey setFace)
 open Tile.Construction.Passes.Lift.Lft1Route (RouteKey routePieceN resetStart)
-open Tile.Construction.Passes.Lift.CopyFamily (Pass Mode identityState identity_step identity_written
+open Tile.Construction.Passes.Lift.CopyFamily (Pass Mode identityState identity_step
+    identity_written
   copySpell copyTile copyStationPiece orderedPass setLastLaunch)
 open Tile.Construction.Passes.Out.BtermLiftJ (P)
-open Tile.Construction.Passes.Lift.Lift1J (Parity GLab globSys spellG spellG2 tag relabel relabelMove
+open Tile.Construction.Passes.Lift.Lift1J (Parity GLab globSys spellG spellG2 tag relabel
+    relabelMove
   relabel_relabel ents exitCell exitTile t0Tile routeG good_glob allShapes readerTileL
   liftDriver tx shearMoves_tx lastOf stationPiece_ends final_reset_spell template_copy)
 open Tile.Construction.Passes.Lift.Lift1RouteJ (LR spellWR baseR spellR luTileR eT headE mvS sh32
   routeR TR txR Low shear_app Low_append Low_nil mem_eT_head)
 open Tile.Construction.Passes.Lift.PaintChain
-open Tile.Construction.Passes.Lift.PaintLiftStation (routeG_spelled bondChain_tx tx_exit exitCell_false
+open Tile.Construction.Passes.Lift.PaintLiftStation
+    (routeG_spelled bondChain_tx tx_exit exitCell_false
   exitCell_true)
 open Tile.Construction.Passes.Lift.PaintLiftRoute (route_chain_gen routeM_relabel routeM_head)
 open Tile.Construction.Passes.Lift.PaintLiftRaw
@@ -243,7 +248,8 @@ theorem copy_station_chain (p : Parity) (j : Pass) (mu : Mode) (b final : Bool) 
 theorem lu_tag_indep (p : Parity) (b : Bool) :
     relabel (tag p identityState b) (readerTileL false .lu) =
       relabel (tag p identityState false) (readerTileL false .lu) :=
-  Tile.Construction.Passes.Lift.Lift1J.relabel_tag'_cur (Tile.Construction.Passes.Lift.Lift1J.readerTile_cur false .lu) p identityState b false _ _
+  Tile.Construction.Passes.Lift.Lift1J.relabel_tag'_cur
+      (Tile.Construction.Passes.Lift.Lift1J.readerTile_cur false .lu) p identityState b false _ _
 
 /-- The copy station's non-final exit is the copy LU. -/
 theorem copy_exit_false (p : Parity) (j : Pass) (mu : Mode) (b : Bool) :
@@ -252,7 +258,8 @@ theorem copy_exit_false (p : Parity) (j : Pass) (mu : Mode) (b : Bool) :
 
 /-- The copy station starts with the copy LU at `(-1, 1, 1)`. -/
 theorem copy_station_head (p : Parity) (j : Pass) (mu : Mode) (b : Bool) :
-    (Tile.Construction.Passes.Lift.CopyFamily.shearedStationPiece p j mu b).head? = some (P (-1, 1, 1), copyLU p j mu) := by
+    (Tile.Construction.Passes.Lift.CopyFamily.shearedStationPiece p j mu b).head? =
+        some (P (-1, 1, 1), copyLU p j mu) := by
   obtain ⟨en, hh, hc, ht⟩ := (allShapes p b (written identityState b)).head
   rw [← copy_station_spelled, List.head?_map, hh, Option.map_some, hc, ht, ← relabel_relabel,
     lu_tag_indep]
@@ -278,7 +285,8 @@ theorem copy_exit_true (p : Parity) (j : Pass) (mu : Mode) (b : Bool) :
 def copyStationsAt (p : Parity) (j : Pass) (mu : Mode) : ℕ → List Bool → List SMove
   | _, [] => []
   | i, b :: w =>
-      (Tile.Construction.Passes.Lift.CopyFamily.shearedStationPiece p j mu b).map (tx (32 * (i : ℤ))) ++
+      (Tile.Construction.Passes.Lift.CopyFamily.shearedStationPiece p j mu b).map
+          (tx (32 * (i : ℤ))) ++
         copyStationsAt p j mu (i + 1) w
 
 /-- The source placement of a copy station at `x = 32 i`. -/
@@ -392,7 +400,8 @@ theorem copyStations_chain (p : Parity) (j : Pass) (mu : Mode) : ∀ (bits : Lis
         ring
       rw [hoff] at ih
       rw [show copyStationsAt p j mu i (b :: b' :: w) =
-        (Tile.Construction.Passes.Lift.CopyFamily.shearedStationPiece p j mu b).map (tx (32 * (i : ℤ))) ++
+        (Tile.Construction.Passes.Lift.CopyFamily.shearedStationPiece p j mu b).map
+            (tx (32 * (i : ℤ))) ++
           copyStationsAt p j mu (i + 1) (b' :: w) from rfl, List.append_assoc]
       have hfalse := bondChain_tx (32 * (i : ℤ)) _ (copy_station_chain p j mu b false)
       rw [List.map_append, List.map_singleton, exitCell_false, copy_exit_false] at hfalse
@@ -404,7 +413,8 @@ theorem copyStations_chain (p : Parity) (j : Pass) (mu : Mode) : ∀ (bits : Lis
             (P (31, 2, 0), relabel (spellG2 j mu) (exitTile p identityState false true))]).head? =
           some (tx (32 * (((i + 1 : ℕ) : ℤ))) (P (-1, 1, 1), copyLU p j mu)) := by
         rw [show copyStationsAt p j mu (i + 1) (b' :: w) =
-          (Tile.Construction.Passes.Lift.CopyFamily.shearedStationPiece p j mu b').map (tx (32 * (((i + 1 : ℕ) : ℤ)))) ++
+          (Tile.Construction.Passes.Lift.CopyFamily.shearedStationPiece p j mu b').map
+              (tx (32 * (((i + 1 : ℕ) : ℤ)))) ++
             copyStationsAt p j mu (i + 1 + 1) w from rfl,
           List.append_assoc, List.head?_append, List.head?_map, copy_station_head]
         rfl
@@ -420,7 +430,8 @@ theorem copyStationsAt_head (p : Parity) (j : Pass) (mu : Mode) (i : ℕ) (b : B
     (w : List Bool) :
     (copyStationsAt p j mu i (b :: w)).head? =
       some (tx (32 * (i : ℤ)) (P (-1, 1, 1), copyLU p j mu)) := by
-  show ((Tile.Construction.Passes.Lift.CopyFamily.shearedStationPiece p j mu b).map (tx (32 * (i : ℤ))) ++ _).head? = _
+  show ((Tile.Construction.Passes.Lift.CopyFamily.shearedStationPiece p j mu b).map
+      (tx (32 * (i : ℤ))) ++ _).head? = _
   rw [List.head?_append, List.head?_map, copy_station_head]
   rfl
 
@@ -471,7 +482,8 @@ theorem copyRoute_eq (p : Parity) (j : Pass) (mu : Mode) (n : ℕ) (hn : 1 ≤ n
 /-- The LU stand-in of the next pass, with the copy spelling. -/
 theorem copy_lu_spelled (p : Parity) (j : Pass) (mu : Mode) :
     relabel (spellWR (copyBase p j mu)) luTileR = fun e =>
-      if e = zm then some (Tile.Construction.Passes.Lift.CopyFamily.nextLaunch p j mu) else none := by
+      if e = zm then some (Tile.Construction.Passes.Lift.CopyFamily.nextLaunch p j mu) else
+                      none := by
   funext e
   simp only [luTileR, relabel]
   split_ifs <;> rfl
@@ -492,7 +504,8 @@ theorem copy_pass_eq (p : Parity) (j : Pass) (mu : Mode) (bits : List Bool) (hb 
       copyStationsAt p j mu 0 bits ++
         (routeR bits.length).map (relabelMove (spellWR (copyBase p j mu))) := by
   have hn : 1 ≤ bits.length := List.length_pos_of_ne_nil hb
-  rw [Tile.Construction.Passes.Lift.CopyFamily.shearedPass, orderedPass_eq, copyRoute_eq p j mu _ hn,
+  rw [Tile.Construction.Passes.Lift.CopyFamily.shearedPass, orderedPass_eq,
+      copyRoute_eq p j mu _ hn,
     shear_app (copyStationsRaw_low p j mu bits 0), shear_copyStations, shear_rawR]
   intro c C hc
   have hr := rawR_split bits.length
@@ -542,7 +555,8 @@ theorem copy_pass_chain (p : Parity) (j : Pass) (mu : Mode) (bits : List Bool) (
 
 /-- The copy pass starts with the copy LU at `(-1, 1, 1)`. -/
 theorem copy_pass_head (p : Parity) (j : Pass) (mu : Mode) (b : Bool) (w : List Bool) :
-    (Tile.Construction.Passes.Lift.CopyFamily.shearedPass p j mu (b :: w)).head? = some (P (-1, 1, 1), copyLU p j mu) := by
+    (Tile.Construction.Passes.Lift.CopyFamily.shearedPass p j mu (b :: w)).head? =
+        some (P (-1, 1, 1), copyLU p j mu) := by
   rw [copy_pass_eq p j mu (b :: w) (by simp), List.head?_append, copyStationsAt_head, tx_zero]
   rfl
 
@@ -591,10 +605,14 @@ theorem copy_lu_spell3 (p : Parity) (mu : Mode) :
     copySpell 1 mu (northPortSpell (.lo p identityState 3)) =
       luCopied3 p ++ "~" ++ Tile.Construction.Passes.Lift.CopyFamily.modeName mu := by
   rw [lu_spell]
-  simp only [copySpell, Tile.Construction.Passes.Lift.CopyFamily.modeSpell, Tile.Construction.Passes.Lift.CopyFamily.copyBaseSpell,
-    Tile.Construction.Passes.Lift.CopyFamily.passName, Tile.Construction.Passes.Lift.CopyFamily.passKey, Tile.Construction.Passes.Lift.CopyFamily.passNumber]
+  simp only [copySpell, Tile.Construction.Passes.Lift.CopyFamily.modeSpell,
+      Tile.Construction.Passes.Lift.CopyFamily.copyBaseSpell,
+    Tile.Construction.Passes.Lift.CopyFamily.passName,
+        Tile.Construction.Passes.Lift.CopyFamily.passKey,
+        Tile.Construction.Passes.Lift.CopyFamily.passNumber]
   rw [show (toString ((1 : Fin 2).val + 2)) = "3" from rfl]
-  rw [show ("LFT." ++ "3" : String) = "LFT.3" from rfl, show ("LFT" ++ "3" : String) = "LFT3" from rfl,
+  rw [show ("LFT." ++ "3" : String) = "LFT.3" from rfl, show ("LFT" ++ "3" : String) =
+      "LFT3" from rfl,
     lu_replace1, lu_replace2]
 
 /-- **LIFT_3's first LU receives LIFT_2's launch**: the copy LU of pass `1` at

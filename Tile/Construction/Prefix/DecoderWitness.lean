@@ -17,12 +17,18 @@ open Tile.Construction.Tower.History
 universe u
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 
 /-- Exact prime decoder witness data for M3 §1 clause 5 and §4 exact
@@ -32,33 +38,47 @@ inductive ExactDecoderWitness (code : CanonicalTargetCode 2) (hcode : code.Valid
     (hseed : code.seed.length = 1) (source : (simulator code hcode hseed).State)
     (block : Position 2) (targetTile : TileType 2 (GluePort code.Label)) where
   | seed (centerTile : TileType 3 (GluePort String))
-      (present : (Blocks.extract (Tile.Construction.Model.Repr.blockScale code.tiles.length) source.1
+      (present : (Blocks.extract (Tile.Construction.Model.Repr.blockScale code.tiles.length)
+          source.1
         (Tile.Construction.Encoding.GridLayout.slice.embed block))
-          (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).center = some centerTile)
-      (seed_eq : (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).seedOf centerTile =
+          (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).center =
+              some centerTile)
+      (seed_eq : (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).seedOf
+          centerTile =
         some targetTile)
   | commit (centerTile : TileType 3 (GluePort String))
-      (present : (Blocks.extract (Tile.Construction.Model.Repr.blockScale code.tiles.length) source.1
+      (present : (Blocks.extract (Tile.Construction.Model.Repr.blockScale code.tiles.length)
+          source.1
         (Tile.Construction.Encoding.GridLayout.slice.embed block))
-          (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).center = some centerTile)
-      (nonseed : (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).seedOf centerTile = none)
+          (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).center =
+              some centerTile)
+      (nonseed : (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).seedOf
+          centerTile = none)
       (side : Fin 4) (index : Nat)
-      (side_eq : (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).sideOf centerTile = some side)
-      (bound : index < (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).entryCount side)
+      (side_eq : (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).sideOf
+          centerTile = some side)
+      (bound : index < (Tile.Construction.Platform.Construction.layout code hcode hseed 0
+          []).entryCount side)
       (takeTile : TileType 3 (GluePort String))
-      (take_present : (Blocks.extract (Tile.Construction.Model.Repr.blockScale code.tiles.length) source.1
+      (take_present : (Blocks.extract (Tile.Construction.Model.Repr.blockScale code.tiles.length)
+          source.1
         (Tile.Construction.Encoding.GridLayout.slice.embed block))
-          ((Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).station side index) = some takeTile)
-      (take_class : (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).IsTake side index takeTile)
+          ((Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).station side
+              index) = some takeTile)
+      (take_class : (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).IsTake
+          side index takeTile)
       (passTiles : Fin index → TileType 3 (GluePort String))
       (pass_present : ∀ j : Fin index,
         (Blocks.extract (Tile.Construction.Model.Repr.blockScale code.tiles.length) source.1
           (Tile.Construction.Encoding.GridLayout.slice.embed block))
-            ((Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).station side j.val) =
+            ((Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).station side
+                j.val) =
               some (passTiles j))
       (pass_class : ∀ j : Fin index,
-        (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).IsPass side j.val (passTiles j))
-      (entry_eq : (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).entry side index
+        (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).IsPass side j.val
+            (passTiles j))
+      (entry_eq : (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).entry side
+          index
         (Blocks.extract (Tile.Construction.Model.Repr.blockScale code.tiles.length) source.1
           (Tile.Construction.Encoding.GridLayout.slice.embed block)) = some targetTile)
 
@@ -89,7 +109,8 @@ theorem decode (w : ExactDecoderWitness code hcode hseed source block targetTile
     exact Tile.Construction.Native.CommitDecoder.CommitLayout.decode_seed _ present seed_eq
   | commit centerTile present nonseed side index side_eq bound takeTile take_present
       take_class passTiles pass_present pass_class entry_eq =>
-    apply Tile.Construction.Native.CommitDecoder.CommitLayout.decode_commit _ present nonseed side_eq _ entry_eq
+    apply Tile.Construction.Native.CommitDecoder.CommitLayout.decode_commit _ present nonseed
+        side_eq _ entry_eq
     refine ⟨bound,⟨takeTile,take_present,take_class⟩,?_⟩
     intro j hj
     exact ⟨passTiles ⟨j,hj⟩,pass_present ⟨j,hj⟩,pass_class ⟨j,hj⟩⟩
@@ -179,7 +200,8 @@ M3 §4.3's finite Commit dependencies. -/
     {hseed : code.seed.length = 1} {finish : (simulator code hcode hseed).State}
     {history : SourceHistory code hcode hseed finish} {child : history.NonseedOccurrence}
     {owner : Position 2} (commit : EarlierCommit history child owner) : Type :=
-  FiniteAtomDependencies (Blocks.Offset 3 (Tile.Construction.Model.Repr.blockScale code.tiles.length))
+  FiniteAtomDependencies (Blocks.Offset 3 (Tile.Construction.Model.Repr.blockScale
+      code.tiles.length))
     (history.EarlierAtom child) commit.witness.ContainsCell
     (fun atom : history.EarlierAtom child => atom.position)
     (fun atom : history.EarlierAtom child => atom.tile)

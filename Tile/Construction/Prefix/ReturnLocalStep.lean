@@ -21,10 +21,14 @@ source-prefix proof, separately from this semantic edge interface.
 set_option autoImplicit false
 namespace Tile.Construction.Prefix.ReturnLocalStep
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
-open Tile.Construction.Prefix.NativeReturn Tile.Construction.Prefix.StationShift Tile.Construction.Prefix.Station
-open Tile.Construction.Prefix.ReturnPath Tile.Construction.Prefix.ReturnFaces Tile.Construction.Prefix.ReturnReceiver Tile.Construction.Prefix.ReturnLoReceiver
-open Tile.Construction.Prefix.ReturnPath Tile.Construction.Prefix.ReturnFaces Tile.Construction.Prefix.ReturnLoReceiver
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
+open Tile.Construction.Prefix.NativeReturn Tile.Construction.Prefix.StationShift
+open Tile.Construction.Prefix.Station
+open Tile.Construction.Prefix.ReturnPath Tile.Construction.Prefix.ReturnFaces
+open Tile.Construction.Prefix.ReturnReceiver Tile.Construction.Prefix.ReturnLoReceiver
+open Tile.Construction.Prefix.ReturnPath Tile.Construction.Prefix.ReturnFaces
+open Tile.Construction.Prefix.ReturnLoReceiver
 
 /-- Complete receiver classification for every semantic native-return edge,
 including both sides of the bridge and the successor-state LO seam. -/
@@ -53,9 +57,11 @@ theorem edge_localStep (S : System 3 Label)
   · change indexedIncoming S _ (current s b e).2 (out s b e)=_
     simp only [indexedIncoming,edge_output,hstrength,↓reduceIte]
     have hi : (canonicalIndex S.tileSet).lookup ((out s b e).opposite,some (port s b e))=
-        Tile.Construction.Prefix.OddFamily.stationFamily.fibre (out s b e).opposite (some (port s b e)) := by
+        Tile.Construction.Prefix.OddFamily.stationFamily.fibre (out s b e).opposite
+            (some (port s b e)) := by
       ext t
-      rw [PortIndex.mem_lookup_iff _ _ (canonicalIndex_checkB S.tileSet),Tile.Construction.Family.Family.mem_fibre,hstock]
+      rw [PortIndex.mem_lookup_iff _ _ (canonicalIndex_checkB S.tileSet),
+          Tile.Construction.Family.Family.mem_fibre,hstock]
     rw [hi,station_edge_fibre]
   · intro d hd
     rcases hother d hd with ho | hn
@@ -128,8 +134,10 @@ theorem native_routeOK (S : System 3 Label)
   · intro j hj
     simpa only [move_position] using occupied_succ base (step s b).1 j hj
 
-open Tile.Construction.Prefix.StoreRoute Tile.Construction.Prefix.StoreSchedule Tile.Construction.Prefix.StoreComposition
-open Tile.Construction.Prefix.StoreExit Tile.Construction.Prefix.DoubleSchedule Tile.Construction.Prefix.DoubleComposition
+open Tile.Construction.Prefix.StoreRoute Tile.Construction.Prefix.StoreSchedule
+open Tile.Construction.Prefix.StoreComposition
+open Tile.Construction.Prefix.StoreExit Tile.Construction.Prefix.DoubleSchedule
+open Tile.Construction.Prefix.DoubleComposition
 open Tile.Construction.Prefix.ReturnSchedule
 
 private theorem native_head (s : State) (b : Bool) :

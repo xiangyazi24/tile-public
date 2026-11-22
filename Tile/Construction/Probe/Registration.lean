@@ -23,7 +23,9 @@ namespace Tile.Construction.Probe.Registration
 
 open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
 open Tile.Checker.TreeStock (pos xm xp ym yp zm zp)
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep Tile.Construction.Select.SeamLifts
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Select.SeamLifts
 open Tile.Construction.Select.InteriorLift Tile.Construction.Tower.PredCell
 open Tile.Construction.Prefix.ProbeState (State step)
 open Tile.Construction.Prefix.ProbeReader (Label Parity rawTile readerPos readerPiece labelSpell)
@@ -37,12 +39,18 @@ open Tile.Construction.Intake.Parents (probeLast resetFirst context_row_done con
   context_probe_head context_probe_last context_reset_head apex_zero_eq)
 
 noncomputable section
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 def pitch (k : Nat) : Position 3 := pos (-32 * (k : Int)) 0 0
 
@@ -56,7 +64,8 @@ theorem pitch_eq_origin (side : Fin 4) (p : Tile.Construction.Prefix.Q6serGen.Pa
     pitch k = (Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS side p).origin k := by
   funext a
   rw [Tile.Construction.Passes.Driver.Driver.origin_apply]
-  fin_cases a <;> dsimp [pitch, Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS, pos] <;> ring
+  fin_cases a <;> dsimp [pitch, Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS,
+                      pos] <;> ring
 
 theorem flink_translate (v : Position 3) {a b : TMove} (h : FLink a b) :
     FLink (translateMove v a) (translateMove v b) := by
@@ -137,7 +146,8 @@ theorem typedPass_map (c : ReceiverContext code) (v : Position 3)
     apply Prod.ext
     · change c.place (Position.translate
           (Position.translate v
-            ((Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS c.side p).origin w.length)) a.1) =
+            ((Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS c.side p).origin w.length))
+                a.1) =
         c.place (Position.translate v (Position.translate (pitch w.length) a.1))
       rw [← pitch_eq_origin c.side p w.length]
       congr 1
@@ -147,11 +157,13 @@ theorem typedPass_map (c : ReceiverContext code) (v : Position 3)
     · rfl
 
 def typedRow (c : ReceiverContext code) (row : Fin (c.height + 1)) : List TMove :=
-  (typedPass (Tile.Construction.Prefix.ProbeTailDrivers.bitOf (Tile.Construction.Probe.RowFrame.rowParity row.val))
+  (typedPass (Tile.Construction.Prefix.ProbeTailDrivers.bitOf
+      (Tile.Construction.Probe.RowFrame.rowParity row.val))
     .head (c.probeWord row.val)).map
       (translateMove (Tile.Construction.Probe.RowFrame.rowOffset c.C c.M c.fields.ds row.val))
 
-def install (c : ReceiverContext code) (a : TMove) : Tile.Construction.Passes.Out.OutgoingSource.StringMove :=
+def install (c : ReceiverContext code) (a : TMove) :
+    Tile.Construction.Passes.Out.OutgoingSource.StringMove :=
   (c.place a.1, stile c.turn a.2)
 
 theorem probeMoves_eq (c : ReceiverContext code) (row : Fin (c.height + 1)) :
@@ -187,12 +199,14 @@ theorem probe_length (c : ReceiverContext code) (row : Fin (c.height + 1)) :
 
 def localAt (c : ReceiverContext code) (row : Fin (c.height + 1))
     (i : Fin (c.probeMoves hcode hseed row).length) : TMove :=
-  (typedRow c row).get ⟨i.val, by rw [← probe_length (hcode := hcode) (hseed := hseed) c row]; exact i.isLt⟩
+  (typedRow c row).get ⟨i.val, by rw [← probe_length (hcode := hcode) (hseed := hseed) c row]; exact
+                                      i.isLt⟩
 
 theorem get_localAt (c : ReceiverContext code) (row : Fin (c.height + 1))
     (i : Fin (c.probeMoves hcode hseed row).length) :
     (c.probeMoves hcode hseed row).get i = install c (localAt c row i) := by
-  have h := congrArg (fun l : List Tile.Construction.Passes.Out.OutgoingSource.StringMove => l[i.val]?)
+  have h := congrArg (fun l : List Tile.Construction.Passes.Out.OutgoingSource.StringMove =>
+      l[i.val]?)
     (probeMoves_eq (hcode := hcode) (hseed := hseed) c row)
   rw [List.getElem?_eq_getElem i.isLt, List.getElem?_map,
     List.getElem?_eq_getElem (show i.val < (typedRow c row).length by
@@ -203,7 +217,8 @@ theorem localAt_station (c : ReceiverContext code) (row : Fin (c.height + 1))
     (i : Fin (c.probeMoves hcode hseed row).length) :
     ∃ t ∈ (Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS c.side
         (Tile.Construction.Probe.RowFrame.rowParity row.val)).stations .head (c.probeWord row.val),
-      ∃ m ∈ stationPiece (Tile.Construction.Prefix.ProbeTailDrivers.bitOf (Tile.Construction.Probe.RowFrame.rowParity row.val))
+      ∃ m ∈ stationPiece (Tile.Construction.Prefix.ProbeTailDrivers.bitOf
+          (Tile.Construction.Probe.RowFrame.rowParity row.val))
           t.1 t.2.1,
         localAt c row i =
           translateMove (Tile.Construction.Probe.RowFrame.rowOffset c.C c.M c.fields.ds row.val)
@@ -265,9 +280,11 @@ theorem localAt_first_input (c : ReceiverContext code) (row : Fin (c.height + 1)
       Tile.Construction.Probe.ReceiverEntryParentGeometry.probeParentLocal c row.val := by
   have hh : (typedRow c row).head? =
       some (translateMove (Tile.Construction.Probe.RowFrame.rowOffset c.C c.M c.fields.ds row.val)
-        (translateMove (pitch (Tile.Construction.Probe.RowFrame.probeTail c.fields.ds row.val).length)
+        (translateMove (pitch (Tile.Construction.Probe.RowFrame.probeTail c.fields.ds
+            row.val).length)
           (pos (-1) 1 1,
-            rawTile (Tile.Construction.Prefix.ProbeTailDrivers.bitOf (Tile.Construction.Probe.RowFrame.rowParity row.val))
+            rawTile (Tile.Construction.Prefix.ProbeTailDrivers.bitOf
+                (Tile.Construction.Probe.RowFrame.rowParity row.val))
               .head true .lu))) := by
     simp only [typedRow, ReceiverContext.probeWord, List.head?_map, typedPass_head, Option.map_some]
     rfl
@@ -278,20 +295,24 @@ theorem localAt_first_input (c : ReceiverContext code) (row : Fin (c.height + 1)
   rw [List.head?_eq_getElem?, List.getElem?_eq_getElem hl] at hh
   have hz : localAt c row i =
       translateMove (Tile.Construction.Probe.RowFrame.rowOffset c.C c.M c.fields.ds row.val)
-        (translateMove (pitch (Tile.Construction.Probe.RowFrame.probeTail c.fields.ds row.val).length)
-          (pos (-1) 1 1, rawTile (Tile.Construction.Prefix.ProbeTailDrivers.bitOf (Tile.Construction.Probe.RowFrame.rowParity row.val))
+        (translateMove (pitch (Tile.Construction.Probe.RowFrame.probeTail c.fields.ds
+            row.val).length)
+          (pos (-1) 1 1, rawTile (Tile.Construction.Prefix.ProbeTailDrivers.bitOf
+              (Tile.Construction.Probe.RowFrame.rowParity row.val))
             .head true .lu)) := by
     simpa only [localAt, List.get_eq_getElem, hi] using Option.some.inj hh
   rw [hz]
   change nbr (Position.translate _ (Position.translate _ (pos (-1) 1 1)))
     (inF (rawTile _ .head true .lu)) = _
-  rw [lu_inF, Tile.Construction.Prefix.ProbeTailRoutePt.nbr_translate, Tile.Construction.Prefix.ProbeTailRoutePt.nbr_translate]
+  rw [lu_inF, Tile.Construction.Prefix.ProbeTailRoutePt.nbr_translate,
+      Tile.Construction.Prefix.ProbeTailRoutePt.nbr_translate]
   rw [show nbr (pos (-1) 1 1) zm = pos (-1) 1 0 by
     funext d; fin_cases d <;> rfl]
   rw [Tile.Construction.Passes.Driver.translate_comm]
   have hp := Tile.Construction.Probe.ReceiverEntryParentGeometry.probe_parent_origin c row.val
   change Position.translate
-    (((Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS c.side (Tile.Construction.Probe.RowFrame.rowParity row.val)).offset
+    (((Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS c.side
+        (Tile.Construction.Probe.RowFrame.rowParity row.val)).offset
       (Tile.Construction.Probe.RowFrame.rowOffset c.C c.M c.fields.ds row.val)).origin
         (Tile.Construction.Probe.RowFrame.probeTail c.fields.ds row.val).length)
     (Position.translate (Tile.Construction.Probe.RowFrame.rowOffset c.C c.M c.fields.ds row.val)
@@ -306,7 +327,8 @@ theorem localAt_first_input (c : ReceiverContext code) (row : Fin (c.height + 1)
 
 theorem probe_cut_mem_Blk (c : ReceiverContext code) (row : Fin (c.height + 1))
     (i : Fin (c.probeMoves hcode hseed row).length) (q : Position 3)
-    (hq : q ∈ (Tile.Construction.Prefix.ProbeTailDrivers.rowDriverS c.side c.C c.M c.fields.ds row.val).cutOccupied
+    (hq : q ∈ (Tile.Construction.Prefix.ProbeTailDrivers.rowDriverS c.side c.C c.M c.fields.ds
+        row.val).cutOccupied
       .head true (Tile.Construction.Probe.RowFrame.probeTail c.fields.ds row.val)) :
     c.place q ∈ (AuthSource.receiver c (.probe row i) : AuthSource code hcode hseed).Blk := by
   unfold AuthSource.Blk
@@ -314,7 +336,8 @@ theorem probe_cut_mem_Blk (c : ReceiverContext code) (row : Fin (c.height + 1))
   apply List.mem_append_left
   change c.place q ∈ (Tile.Construction.Passes.Cbp.Adm0.SourceMaterial.needs hcode hseed
     (.receiver c (.probe row))).map Tile.Construction.Passes.Cbp.Adm0.SourceMaterial.Need.position
-  unfold Tile.Construction.Passes.Cbp.Adm0.SourceMaterial.needs Tile.Construction.Passes.Cbp.Adm0.SourceMaterial.receiverNeeds
+  unfold Tile.Construction.Passes.Cbp.Adm0.SourceMaterial.needs
+      Tile.Construction.Passes.Cbp.Adm0.SourceMaterial.receiverNeeds
   exact List.mem_map.mpr ⟨⟨.cut,c.place q⟩,
     List.mem_map.mpr ⟨q, Finset.mem_toList.mpr hq, rfl⟩, rfl⟩
 
@@ -363,14 +386,16 @@ theorem probe_row_cut_disjoint (c : ReceiverContext code)
 
 theorem probe_parent_mem_cut (c : ReceiverContext code) (row : Fin (c.height + 1)) :
     Tile.Construction.Probe.ReceiverEntryParentGeometry.probeParentLocal c row.val ∈
-      (Tile.Construction.Prefix.ProbeTailDrivers.rowDriverS c.side c.C c.M c.fields.ds row.val).cutOccupied
+      (Tile.Construction.Prefix.ProbeTailDrivers.rowDriverS c.side c.C c.M c.fields.ds
+          row.val).cutOccupied
         .head true (Tile.Construction.Probe.RowFrame.probeTail c.fields.ds row.val) := by
   rw [← Tile.Construction.Probe.ReceiverEntryParentGeometry.probe_parent_origin c row.val]
   unfold Tile.Construction.Passes.Driver.Driver.cutOccupied
   apply Finset.mem_union_right
   apply Finset.mem_image.mpr
   refine ⟨Position.translate
-    (Tile.Construction.Probe.RowFrame.rowOffset c.C c.M c.fields.ds row.val) (pos (-1) 1 0), ?_, rfl⟩
+    (Tile.Construction.Probe.RowFrame.rowOffset c.C c.M c.fields.ds row.val) (pos (-1) 1 0), ?_,
+        rfl⟩
   change Position.translate _ (pos (-1) 1 0) ∈
     ({pos (-1) 1 0} : Finset (Position 3)).image (Position.translate _)
   exact Finset.mem_image_of_mem _ (Finset.mem_singleton_self _)
@@ -385,13 +410,15 @@ theorem localAt_avoids_start (c : ReceiverContext code) (row : Fin (c.height + 1
   rw [get_localAt]
   exact congrArg c.place he
 
-theorem offset_stations_string (D : Tile.Construction.Passes.Driver.Driver 3 String) (v : Position 3)
+theorem offset_stations_string (D : Tile.Construction.Passes.Driver.Driver 3 String)
+    (v : Position 3)
     (s : D.State) (w : List Bool) :
     (D.offset v).stations s w = D.stations s w := by
   induction w generalizing s with
   | nil => rfl
   | cons b w ih =>
-    simpa only [Tile.Construction.Passes.Driver.Driver.stations_cons, Tile.Construction.Passes.Driver.Driver.offset] using
+    simpa only [Tile.Construction.Passes.Driver.Driver.stations_cons,
+        Tile.Construction.Passes.Driver.Driver.offset] using
       congrArg (fun tail => (s,b,w) :: tail) (ih (D.step s b))
 
 theorem carried_mem_cutOccupied (D : Tile.Construction.Passes.Driver.Driver 3 String)
@@ -411,14 +438,17 @@ theorem row_guard_mem (c : ReceiverContext code) (row : Fin (c.height + 1))
       Tile.Construction.Passes.Lift.TypedDriver.exitGuard t.2.2.isEmpty} : Finset (Position 3))) :
     Position.translate (Tile.Construction.Probe.RowFrame.rowOffset c.C c.M c.fields.ds row.val)
       (Position.translate (pitch t.2.2.length) q) ∈
-        (Tile.Construction.Prefix.ProbeTailDrivers.rowDriverS c.side c.C c.M c.fields.ds row.val).cutOccupied
+        (Tile.Construction.Prefix.ProbeTailDrivers.rowDriverS c.side c.C c.M c.fields.ds
+            row.val).cutOccupied
           .head true (Tile.Construction.Probe.RowFrame.probeTail c.fields.ds row.val) := by
-  let D := Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS c.side (Tile.Construction.Probe.RowFrame.rowParity row.val)
+  let D := Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS c.side
+      (Tile.Construction.Probe.RowFrame.rowParity row.val)
   let v := Tile.Construction.Probe.RowFrame.rowOffset c.C c.M c.fields.ds row.val
   have ht' : t ∈ (D.offset v).stations .head
       (true :: Tile.Construction.Probe.RowFrame.probeTail c.fields.ds row.val) := by
     have hs := offset_stations_string
-      (Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS c.side (Tile.Construction.Probe.RowFrame.rowParity row.val)) v State.head
+      (Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS c.side
+          (Tile.Construction.Probe.RowFrame.rowParity row.val)) v State.head
       (true :: Tile.Construction.Probe.RowFrame.probeTail c.fields.ds row.val)
     exact hs.symm ▸ ht
   have hcar : Position.translate v q ∈
@@ -427,7 +457,8 @@ theorem row_guard_mem (c : ReceiverContext code) (row : Fin (c.height + 1))
       (D.carried t.1 t.2.1 t.2.2.isEmpty).image (Position.translate v)
     exact Finset.mem_image_of_mem _ hq
   have hg := carried_mem_cutOccupied (D.offset v) .head true
-    (Tile.Construction.Probe.RowFrame.probeTail c.fields.ds row.val) t ht' (Position.translate v q) hcar
+    (Tile.Construction.Probe.RowFrame.probeTail c.fields.ds row.val) t ht' (Position.translate v q)
+        hcar
   rw [Tile.Construction.Passes.Driver.Driver.offset_origin] at hg
   change Position.translate (D.origin t.2.2.length) (Position.translate v q) ∈ _ at hg
   rw [← pitch_eq_origin c.side (Tile.Construction.Probe.RowFrame.rowParity row.val) t.2.2.length,
@@ -563,7 +594,8 @@ theorem probe_input_mem_Blk (c : ReceiverContext code) (row : Fin (c.height + 1)
       rfl
     · have hz : i.val = 0 := by omega
       rw [localAt_first_input c row i hz]
-      exact (Tile.Construction.Probe.ReceiverEntryParentGeometry.probe_receiverPred_zero c row i hz).symm
+      exact (Tile.Construction.Probe.ReceiverEntryParentGeometry.probe_receiverPred_zero c row i
+          hz).symm
   rw [hsite]
   exact predCell_mem_Blk _
 
@@ -677,7 +709,8 @@ theorem station_support (p : Bool) (s : State) (b : Bool)
     TwoFaces m.2 ∨
       m = (readerPos b .en, rawTile p s b .en) ∨
       m = (pos 31 1 0, forkTile p s b) := by
-  simp only [Tile.Construction.FrameZero.ProbeTailRouteProbeChain.station_eq, List.mem_append, List.mem_cons,
+  simp only [Tile.Construction.FrameZero.ProbeTailRouteProbeChain.station_eq, List.mem_append,
+      List.mem_cons,
     List.not_mem_nil, or_false] at hm
   rcases hm with hr | hs | hu | rfl | ht | ha | rfl | hb | hl | hg | rfl
   · rcases reader_support p s b m hr with h | h
@@ -726,11 +759,13 @@ theorem fork_inF (p : Bool) (s : State) (b : Bool) :
     (show D xm (.guide p (step s b).2 .fork) = some (forkTile p s b) from rfl)).symm
 
 theorem wrong_read_neighbour (b : Bool) :
-    nbr (pos 2 1 0) (if b then ym else yp) = Tile.Construction.Passes.Lift.TypedDriver.readGuard b := by
+    nbr (pos 2 1 0) (if b then ym else yp) = Tile.Construction.Passes.Lift.TypedDriver.readGuard
+        b := by
   cases b <;> funext a <;> fin_cases a <;> rfl
 
 theorem wrong_fork_neighbour (final : Bool) :
-    nbr (pos 31 1 0) (if final then zp else yp) = Tile.Construction.Passes.Lift.TypedDriver.exitGuard final := by
+    nbr (pos 31 1 0) (if final then zp else yp) =
+        Tile.Construction.Passes.Lift.TypedDriver.exitGuard final := by
   cases final <;> funext a <;> fin_cases a <;> rfl
 
 theorem guarded_en_output (p : Bool) (s : State) (b : Bool)
@@ -804,7 +839,8 @@ theorem star_decoded_receiver (j : Fin 4) (d : Direction 3) (l : Label)
     (hp : producer ∈ Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock)
     (f : Direction 3)
     (hf : producer f = some (Tile.Construction.Frames.Frozen.label j (labelSpell l)))
-    (x : PhysicalTile 3 String) (hx : x ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
+    (x : PhysicalTile 3 String)
+        (hx : x ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
     (hd : x (turn j d) = some (Tile.Construction.Frames.Frozen.label j (labelSpell l))) :
     x = stile j v := by
   obtain ⟨y, rfl, hy, halt⟩ := Tile.Construction.Probe.Receivers.station_recv j l producer hp f hf
@@ -835,7 +871,8 @@ theorem star_decoded_output (j : Fin 4) (a : PhysicalTile 3 Label)
     (ha : a ∈ Tile.Construction.Probe.StationFaces.TS) (e : Direction 3) (l : Label)
     (hae : a e = some l) (v : PhysicalTile 3 Label)
     (hdec : D e.opposite l = some v)
-    (x : PhysicalTile 3 String) (hx : x ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
+    (x : PhysicalTile 3 String)
+        (hx : x ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
     (hpos : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
       (stile j a) x (turn j e)) :
     x = stile j v := by
@@ -851,10 +888,12 @@ theorem star_decoded_output (j : Fin 4) (a : PhysicalTile 3 Label)
 
 theorem star_continue_receiver (j : Fin 4) (q : Bool)
     (producer : PhysicalTile 3 String)
-    (hp : producer ∈ Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock) (f : Direction 3)
+    (hp : producer ∈ Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock)
+        (f : Direction 3)
     (hf : producer f =
       some (Tile.Construction.Frames.Frozen.label j (labelSpell (.resetStart q .continueKey))))
-    (x : PhysicalTile 3 String) (hx : x ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
+    (x : PhysicalTile 3 String)
+        (hx : x ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
     (hd : x (turn j ym) =
       some (Tile.Construction.Frames.Frozen.label j (labelSpell (.resetStart q .continueKey)))) :
     x = Tile.Construction.Probe.Receivers.rtile j
@@ -871,7 +910,8 @@ theorem star_continue_receiver (j : Fin 4) (q : Bool)
     have hge : g = .continueIn q := Tile.Construction.Probe.TailSpellReflectReset.spell_injective
       (hspell.trans (Tile.Construction.Probe.TailProbeUnionGrammar.continue_alias q).symm)
     subst g
-    have hmem : Tile.Construction.Prefix.ProbeResetLN.typedFaces r ∈ Tile.Construction.Probe.TailRouteReset.stockT :=
+    have hmem : Tile.Construction.Prefix.ProbeResetLN.typedFaces r ∈
+        Tile.Construction.Probe.TailRouteReset.stockT :=
       Finset.mem_image.mpr ⟨r, Finset.mem_univ _, rfl⟩
     have hdec : Tile.Construction.Probe.TailRouteReset.DR ym (.continueIn q) =
         some (Tile.Construction.Probe.TailRouteReset.firstTile q .tail) :=
@@ -895,7 +935,8 @@ theorem star_continue_receiver (j : Fin 4) (q : Bool)
 theorem star_continue_output (j : Fin 4) (a : PhysicalTile 3 Label)
     (ha : a ∈ Tile.Construction.Probe.StationFaces.TS) (q : Bool)
     (hae : a yp = some (.resetStart q .continueKey))
-    (x : PhysicalTile 3 String) (hx : x ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
+    (x : PhysicalTile 3 String)
+        (hx : x ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
     (hpos : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
       (stile j a) x (turn j yp)) :
     x = Tile.Construction.Probe.Receivers.rtile j
@@ -903,17 +944,20 @@ theorem star_continue_output (j : Fin 4) (a : PhysicalTile 3 Label)
   obtain ⟨g, hag, hxg⟩ := Tile.Construction.Orientation.Projection.positive_faces _ _ _ hpos
   have ht := Tile.Construction.Probe.Receivers.stile_face j a yp
     (.resetStart q .continueKey) hae (by intro p he; cases he)
-  have hgl : g = Tile.Construction.Frames.Frozen.label j (labelSpell (.resetStart q .continueKey)) :=
+  have hgl : g = Tile.Construction.Frames.Frozen.label j
+      (labelSpell (.resetStart q .continueKey)) :=
     Option.some.inj (hag.symm.trans ht)
   subst g
   apply star_continue_receiver j q (stile j a)
     (Tile.Construction.Probe.Receivers.stile_mem_U5 j ha) (turn j yp) ht x hx
-  simpa only [← Tile.Construction.FrameZero.ProbeTailOwnFibre.turn_opp, show yp.opposite = ym by rfl] using hxg
+  simpa only [← Tile.Construction.FrameZero.ProbeTailOwnFibre.turn_opp, show yp.opposite =
+      ym by rfl] using hxg
 
 theorem star_terminal_output (j : Fin 4) (a : PhysicalTile 3 Label)
     (ha : a ∈ Tile.Construction.Probe.StationFaces.TS) (q : Bool)
     (hae : a yp = some (.resetStart q .terminalKey))
-    (x : PhysicalTile 3 String) (hx : x ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
+    (x : PhysicalTile 3 String)
+        (hx : x ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
     (hpos : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
       (stile j a) x (turn j yp)) :
     x = Tile.Construction.FrameZero.ApexSeamRepair.apexHead (j + 2) q := by
@@ -938,7 +982,8 @@ theorem continue_tile_actual (side : Fin 4) (p : Tile.Construction.Prefix.Q6serG
     Tile.Construction.Probe.Receivers.rtile (side + 2)
       (.serial (Tile.Construction.Prefix.ProbeTailDrivers.bitOf p) .tail
         ⟨0, Tile.Construction.Probe.TailRouteReset.phase_length_pos .tail⟩) =
-      Tile.Construction.Prefix.ProbeTailDrivers.renderS side (Tile.Construction.Reset.TailHead.tailSourceMove p 0).2 := by
+      Tile.Construction.Prefix.ProbeTailDrivers.renderS side
+          (Tile.Construction.Reset.TailHead.tailSourceMove p 0).2 := by
   cases p <;> rfl
 
 
@@ -982,7 +1027,8 @@ theorem probe_nonterminal_contact (c : ReceiverContext code)
   obtain ⟨o, l, hgeo, hface, hdec, hoi⟩ := probe_forward c row i j rfl
   have hon : (localAt c row i).2 o ≠ none := by simp [hface]
   obtain ⟨t, ht, m, hm, hrep⟩ := localAt_station c row i
-  have htile : (localAt c row i).2 = m.2 := by simpa only [translateMove] using congrArg (fun x : TMove => x.2) hrep
+  have htile : (localAt c row i).2 = m.2 := by
+      simpa only [translateMove] using congrArg (fun x : TMove => x.2) hrep
   have here (q : Position 3)
       (hq : q ∈ ({Tile.Construction.Passes.Lift.TypedDriver.readGuard t.2.1,
         Tile.Construction.Passes.Lift.TypedDriver.exitGuard t.2.2.isEmpty} : Finset (Position 3))) :
@@ -991,7 +1037,8 @@ theorem probe_nonterminal_contact (c : ReceiverContext code)
     apply hblocked
     rw [localAt_nbr, hrep]
     change c.place (nbr (Position.translate _ (Position.translate _ m.1)) d) ∈ _
-    rw [Tile.Construction.Prefix.ProbeTailRoutePt.nbr_translate, Tile.Construction.Prefix.ProbeTailRoutePt.nbr_translate, hq']
+    rw [Tile.Construction.Prefix.ProbeTailRoutePt.nbr_translate,
+        Tile.Construction.Prefix.ProbeTailRoutePt.nbr_translate, hq']
     exact probe_cut_mem_Blk c row i _ (row_guard_mem c row t ht q hq)
   have there (q : Position 3)
       (hq : q ∈ ({Tile.Construction.Passes.Lift.TypedDriver.readGuard t.2.1,
@@ -1003,9 +1050,11 @@ theorem probe_nonterminal_contact (c : ReceiverContext code)
     change c.place (localAt c row j).1 = _
     rw [← hgeo, hrep]
     change c.place (nbr (Position.translate _ (Position.translate _ m.1)) o) = _
-    rw [Tile.Construction.Prefix.ProbeTailRoutePt.nbr_translate, Tile.Construction.Prefix.ProbeTailRoutePt.nbr_translate, hq']
+    rw [Tile.Construction.Prefix.ProbeTailRoutePt.nbr_translate,
+        Tile.Construction.Prefix.ProbeTailRoutePt.nbr_translate, hq']
   have hd : d = o := station_outputs_unique
-    (Tile.Construction.Prefix.ProbeTailDrivers.bitOf (Tile.Construction.Probe.RowFrame.rowParity row.val)) t.1 t.2.1
+    (Tile.Construction.Prefix.ProbeTailDrivers.bitOf (Tile.Construction.Probe.RowFrame.rowParity
+        row.val)) t.1 t.2.1
     m hm t.2.2.isEmpty d o
     (by simpa only [htile] using hn) (by simpa only [htile] using hon)
     (by simpa only [htile] using hdi) (by simpa only [htile] using hoi)
@@ -1046,7 +1095,8 @@ theorem probeLast_neighbor (c : ReceiverContext code) (k : Nat) (d : Direction 3
     nbr (probeLast c k).1 (turn c.turn d) =
       c.place (Position.translate (Tile.Construction.Probe.RowFrame.rowOffset c.C c.M c.fields.ds k)
         (nbr (pos 31 1 0) d)) := by
-  change nbr (c.place (Position.translate (Tile.Construction.Probe.RowFrame.rowOffset c.C c.M c.fields.ds k)
+  change nbr (c.place (Position.translate (Tile.Construction.Probe.RowFrame.rowOffset c.C c.M
+      c.fields.ds k)
     (pos 31 1 0))) (Tile.Construction.Family.OwnedFrame.turnJ c.turn d) = _
   rw [Tile.Construction.Chain.Registration.place_nbr]
   congr 1
@@ -1059,14 +1109,16 @@ theorem placed_station_before_fork (c : ReceiverContext code) (v : Position 3)
         pre ++ [Tile.Construction.Probe.ForwardChain.placedMove c v
           (pos 31 1 0, forkTile p s b)] ∧
       c.place (Position.translate v (pos 30 1 0)) ∈ pre.map Prod.fst := by
-  let pre := (Tile.Construction.Prefix.ProbeStation.nativePiece p s b ++ guidePiece p (step s b).2).map
+  let pre := (Tile.Construction.Prefix.ProbeStation.nativePiece p s b ++
+      guidePiece p (step s b).2).map
     (Tile.Construction.Probe.ForwardChain.placedMove c v)
   refine ⟨pre, ?_, ?_⟩
   · simp only [pre, stationPiece, List.map_append, List.map_cons, List.map_nil]
   · dsimp only [pre]
     rw [List.map_map]
     apply List.mem_map.mpr
-    refine ⟨(pos 30 1 0, Tile.Construction.Prefix.ProbeGuide.guideTile p (step s b).2 (62 : Fin 63)),
+    refine ⟨(pos 30 1 0, Tile.Construction.Prefix.ProbeGuide.guideTile p (step s b).2
+        (62 : Fin 63)),
       ?_, rfl⟩
     apply List.mem_append_right
     unfold guidePiece
@@ -1110,7 +1162,8 @@ theorem probe_pass_before_fork (c : ReceiverContext code) (v : Position 3)
 theorem probe_last_input_mem_Blk (c : ReceiverContext code) (row : Fin (c.height + 1))
     (i : Fin (c.probeMoves hcode hseed row).length)
     (hi : i.val + 1 = (c.probeMoves hcode hseed row).length) :
-    c.place (Position.translate (Tile.Construction.Probe.RowFrame.rowOffset c.C c.M c.fields.ds row.val)
+    c.place (Position.translate (Tile.Construction.Probe.RowFrame.rowOffset c.C c.M c.fields.ds
+        row.val)
       (pos 30 1 0)) ∈
       (AuthSource.receiver c (.probe row i) : AuthSource code hcode hseed).Blk := by
   obtain ⟨pre, he, hmem⟩ := probe_pass_before_fork c
@@ -1138,7 +1191,8 @@ theorem probe_last_input_mem_Blk (c : ReceiverContext code) (row : Fin (c.height
 
 theorem probe_last_cap_mem_Blk (c : ReceiverContext code) (row : Fin (c.height + 1))
     (i : Fin (c.probeMoves hcode hseed row).length) :
-    c.place (Position.translate (Tile.Construction.Probe.RowFrame.rowOffset c.C c.M c.fields.ds row.val)
+    c.place (Position.translate (Tile.Construction.Probe.RowFrame.rowOffset c.C c.M c.fields.ds
+        row.val)
       (pos 31 1 1)) ∈
       (AuthSource.receiver c (.probe row i) : AuthSource code hcode hseed).Blk := by
   let D := Tile.Construction.Prefix.ProbeTailDrivers.rowDriverS c.side c.C c.M c.fields.ds row.val
@@ -1149,7 +1203,8 @@ theorem probe_last_cap_mem_Blk (c : ReceiverContext code) (row : Fin (c.height +
     D.lastStation_mem_stations _ true w
   have hcar : Position.translate v (pos 31 1 1) ∈ D.carried z.1 z.2 true := by
     change Position.translate v (pos 31 1 1) ∈
-      ({Tile.Construction.Passes.Lift.TypedDriver.readGuard z.2, Tile.Construction.Passes.Lift.TypedDriver.exitGuard true} : Finset (Position 3)).image
+      ({Tile.Construction.Passes.Lift.TypedDriver.readGuard z.2,
+          Tile.Construction.Passes.Lift.TypedDriver.exitGuard true} : Finset (Position 3)).image
         (Position.translate v)
     apply Finset.mem_image.mpr
     refine ⟨pos 31 1 1, ?_, rfl⟩
@@ -1162,7 +1217,8 @@ theorem probe_last_cap_mem_Blk (c : ReceiverContext code) (row : Fin (c.height +
   refine ⟨(z.1, z.2, ([] : List Bool)), hm, ?_⟩
   apply Finset.mem_image.mpr
   refine ⟨Position.translate v (pos 31 1 1), hcar, ?_⟩
-  simp only [List.length_nil, Tile.Construction.Passes.Driver.Driver.origin_zero, Tile.Construction.Passes.Driver.translate_zero]
+  simp only [List.length_nil, Tile.Construction.Passes.Driver.Driver.origin_zero,
+      Tile.Construction.Passes.Driver.translate_zero]
 
 theorem probe_last_contact (c : ReceiverContext code) (row : Fin (c.height + 1))
     (i : Fin (c.probeMoves hcode hseed row).length)
@@ -1209,10 +1265,12 @@ theorem probe_last_contact (c : ReceiverContext code) (row : Fin (c.height + 1))
       if row.val < c.height then .done false else .done true at hdone
     by_cases hr : row.val < c.height
     · rw [if_pos hr] at hdone
-      have hae : a yp = some (.resetStart (Tile.Construction.Prefix.ProbeTailDrivers.bitOf p) .continueKey) := by
+      have hae : a yp = some (.resetStart (Tile.Construction.Prefix.ProbeTailDrivers.bitOf
+          p) .continueKey) := by
         simp [a, forkTile, hdone, Tile.Construction.Prefix.ProbeStation.resetKey, xm, zp, yp]
       have hxt : x = (resetFirst c row.val).2 :=
-        (star_continue_output c.turn a ha (Tile.Construction.Prefix.ProbeTailDrivers.bitOf p) hae x hx hpos).trans
+        (star_continue_output c.turn a ha (Tile.Construction.Prefix.ProbeTailDrivers.bitOf p) hae x
+            hx hpos).trans
           (continue_tile_actual c.side p)
       let row' : Fin c.height := ⟨row.val, hr⟩
       obtain ⟨hj, hget⟩ := get_zero_of_head (c.resetMoves hcode hseed row')
@@ -1225,10 +1283,13 @@ theorem probe_last_contact (c : ReceiverContext code) (row : Fin (c.height + 1))
       exact Prod.ext rfl hxt.symm
     · rw [if_neg hr] at hdone
       have hrow : row.val = c.height := by have := row.isLt; omega
-      have hae : a yp = some (.resetStart (Tile.Construction.Prefix.ProbeTailDrivers.bitOf p) .terminalKey) := by
+      have hae : a yp = some (.resetStart (Tile.Construction.Prefix.ProbeTailDrivers.bitOf
+          p) .terminalKey) := by
         simp [a, forkTile, hdone, Tile.Construction.Prefix.ProbeStation.resetKey, xm, zp, yp]
-      have hxt : x = Tile.Construction.Intake.TailConcrete.apexTile c.side (Tile.Construction.Prefix.ProbeTailDrivers.bitOf p) 0 :=
-        (star_terminal_output c.turn a ha (Tile.Construction.Prefix.ProbeTailDrivers.bitOf p) hae x hx hpos).trans
+      have hxt : x = Tile.Construction.Intake.TailConcrete.apexTile c.side
+          (Tile.Construction.Prefix.ProbeTailDrivers.bitOf p) 0 :=
+        (star_terminal_output c.turn a ha (Tile.Construction.Prefix.ProbeTailDrivers.bitOf p) hae x
+            hx hpos).trans
           (terminal_apex_tile c (Tile.Construction.Prefix.ProbeTailDrivers.bitOf p))
       refine ⟨.apex 0, ReceiverEdge.probeApex row i 0 hrow hi rfl, ?_⟩
       rw [apex_zero_eq, probeLast_neighbor]
@@ -1261,9 +1322,11 @@ theorem raw_probe_admitted (raw : RawSkeleton history) {n : Nat}
       .receiver context (.probe row index)) :
     ∃ reg : AuthRegistration history child,
       EdgeData (raw := raw) (prevOf T child atRank) reg ∧
-      ∀ d : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence, reg.source = .dispatch d →
+      ∀ d : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence,
+          reg.source = .dispatch d →
         SelectedRootBindingPrior (prevOf T child atRank) d.source.root := by
-  exact Tile.Construction.Select.InteriorLift.receiver_interior T child atRank parent earlier parentRef
+  exact Tile.Construction.Select.InteriorLift.receiver_interior T child atRank parent earlier
+      parentRef
     context (.probe row index) source (probe_contact context row index)
 
 #check probe_contact

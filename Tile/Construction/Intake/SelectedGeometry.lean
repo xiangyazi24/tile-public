@@ -28,8 +28,8 @@ open Tile.Construction.Return.WinnerReturnForced
 
 /-- RET_START climbs and runs south in the column `x = 49` (up to `y = 39`), then runs west at
 `y = 8`; the first fork stays at `y = 8`.  Read off the corners of the rule
-(`Tile.Construction.Return.WinnerReturnForced.hCells_eq`): every cell lies in the column `x = 49, y ≤ 39` or in the region
-`x ≤ 49, y ≤ 38`. -/
+(`Tile.Construction.Return.WinnerReturnForced.hCells_eq`): every cell lies in the column `x = 49, y
+≤ 39` or in the region `x ≤ 49, y ≤ 38`. -/
 private theorem ret_head_bound :
     ∀ c ∈ hCells, c.1 ≤ 49 ∧ c.2.1 ≤ 39 ∧
       (c.2.1 = 39 → c.1 = 49) := by
@@ -182,7 +182,8 @@ end RawRet
 noncomputable section
 
 --/: keep the generated installed stock opaque.
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
   {hseed : code.seed.length = 1} {sp : ℕ}

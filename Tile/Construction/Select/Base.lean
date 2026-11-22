@@ -700,7 +700,8 @@ def luTile (s : ℕ) : PTile := D.tile D.luKind ⟨s, false, false, 0⟩
 launch kind, whose labels read only the source state. -/
 def exitLUB (κ : Kind) : Bool :=
   decide (κ.face zp = some (D.launchClass, [Sel.t])) && decide (D.launchClass < D.nClasses) &&
-  (D.sitesOf D.launchClass).all (fun z => !(decide (z.2.2.1 = zm)) || decide (z.2.2.2.1 = D.luKind)) &&
+  (D.sitesOf D.launchClass).all (fun z => !(decide (z.2.2.1 = zm)) ||
+      decide (z.2.2.2.1 = D.luKind)) &&
   !(decide (zm ∈ D.extraDirs D.launchClass)) &&
   decide (D.luKind.face zm = some (D.launchClass, [Sel.s])) &&
   closedB D.luKind [Sel.s]

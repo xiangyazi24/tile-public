@@ -91,12 +91,14 @@ theorem canonical_tailFork_fibre (p : Parity) :
     simp only [Finset.notMem_empty,iff_false]
     intro ht
     exact stationFamily_noRoute xp p .tailFork t
-      (Tile.Construction.Family.Family.mem_fibre.mp ht).1 (Tile.Construction.Family.Family.mem_fibre.mp ht).2
+      (Tile.Construction.Family.Family.mem_fibre.mp ht).1
+          (Tile.Construction.Family.Family.mem_fibre.mp ht).2
   have hb : bfLauncherFamily.fibre xp (some (.route p .tailFork)) = ∅ := by
     ext t
     simp only [Finset.notMem_empty,iff_false]
     intro ht
-    obtain ⟨q,rfl⟩ := Tile.Construction.Family.Family.mem_stock.mp (Tile.Construction.Family.Family.mem_fibre.mp ht).1
+    obtain ⟨q,rfl⟩ := Tile.Construction.Family.Family.mem_stock.mp
+        (Tile.Construction.Family.Family.mem_fibre.mp ht).1
     have hface := (Tile.Construction.Family.Family.mem_fibre.mp ht).2
     change bfLauncherTile q xp = _ at hface
     simpa [bfLauncherTile,xp,zm] using hface

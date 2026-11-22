@@ -49,7 +49,8 @@ def oddData : Fin 4 → Data
   | 3 => BF3o.data
 
 theorem cbp_data (d : Fin 4) :
-    Tile.Construction.Passes.Cbp.Elbow.cbp d = Tile.Construction.Passes.Cbp.Elbow.cbpFamily (evenData d) (oddData d) := by
+    Tile.Construction.Passes.Cbp.Elbow.cbp d = Tile.Construction.Passes.Cbp.Elbow.cbpFamily
+        (evenData d) (oddData d) := by
   fin_cases d <;> rfl
 
 /-- Retained station and elbow stock, spelled by the existing source renderer. -/
@@ -63,13 +64,15 @@ def stringFamily (d : Fin 4) : Family String :=
 
 /-- The recipe-framed structural SELECT/BF family over string labels. -/
 def physicalFamily (d : Fin 4) : Family String :=
-  Tile.Construction.Frames.Frozen.family (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex d) (stringFamily d)
+  Tile.Construction.Frames.Frozen.family (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex d)
+      (stringFamily d)
 
 /-- Physical stock is the fixed-frame image of the source String union. -/
 theorem stock_physicalFamily (d : Fin 4) :
     (physicalFamily d).stock =
       (stringFamily d).stock.image
-        (Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex d)) :=
+        (Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+            d)) :=
   Tile.Construction.Frames.Frozen.stock_family _ _
 
 end Tile.Construction.Family.Select

@@ -20,7 +20,8 @@ or the remaining even-station segments.
 set_option autoImplicit false
 namespace Tile.Construction.Prefix.EvenReaderContact
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader
 open Tile.Construction.Prefix.EvenStation (reader spellTile evenSpell)
 open Tile.Construction.Prefix.ReaderSchedule (Edge sourceRole targetRole ordinal out)
 open Tile.Construction.Prefix.EvenReaderRoute
@@ -29,8 +30,10 @@ open Tile.Construction.Family.OwnedFrame (turnJ turnJ_opp tile_face)
 open Tile.Construction.Family.ProbeTailOwnStrings (HeadIn Sep not_headIn_of_sep)
 open Tile.Construction.Prefix.EvenStationHeads (EvenNs doneE)
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
-  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
+  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+      Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
 
 /-- The actual original reader source in its installed frame. -/
 def frameReader (turn : Fin 4) (s : State) (b : Bool) (r : Role) : PhysicalTile 3 String :=
@@ -74,7 +77,8 @@ theorem query_not_head (s : State) (b : Bool) (k : Edge)
 /-- The whole repaired stock has exactly the actual next reader as the receiver
 of an internal reader output, in the same installed frame. -/
 theorem output_receiver (turn : Fin 4) (s : State) (b : Bool) (k : Edge)
-    (u : PhysicalTile 3 String) (hu : u ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
+    (u : PhysicalTile 3 String)
+        (hu : u ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
     (hf : u (turnJ turn (out b k)).opposite =
       some (Tile.Construction.Frames.Frozen.label turn (evenSpell (readerQuery s b k)))) :
     u = frameReader turn s b (targetRole k) := by
@@ -92,7 +96,8 @@ theorem output_receiver (turn : Fin 4) (s : State) (b : Bool) (k : Edge)
     exact (query_not_head s b k hd' hl).elim
 
 private theorem output_contact (turn : Fin 4) (s : State) (b : Bool) (k : Edge)
-    (u : PhysicalTile 3 String) (hu : u ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
+    (u : PhysicalTile 3 String)
+        (hu : u ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
     (hp : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
       (frameReader turn s b (sourceRole k)) u (turnJ turn (out b k))) :
     u = frameReader turn s b (targetRole k) := by
@@ -125,11 +130,14 @@ theorem positive_contact (turn : Fin 4) (s : State) (b : Bool) (k : Edge)
     (hp : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
       (frameReader turn s b (sourceRole k)) u e) :
     e = turnJ turn (Tile.Construction.Prefix.EvenRoute.inDir s b (ordinal k)) ∨
-    (u = Tile.Construction.Frames.Frozen.tile turn (Tile.Construction.Prefix.EvenRoute.cell s b (ordinal k + 1)).2 ∧
+    (u = Tile.Construction.Frames.Frozen.tile turn (Tile.Construction.Prefix.EvenRoute.cell s b
+        (ordinal k + 1)).2 ∧
       e.opposite = turnJ turn (Tile.Construction.Prefix.EvenRoute.inDir s b (ordinal k + 1))) ∨
     (k = .en ∧
-      u = Tile.Construction.Frames.Frozen.tile turn (Tile.Construction.Prefix.EvenRoute.cell s (!b) (ordinal k + 1)).2 ∧
-      e.opposite = turnJ turn (Tile.Construction.Prefix.EvenRoute.inDir s (!b) (ordinal k + 1))) := by
+      u = Tile.Construction.Frames.Frozen.tile turn (Tile.Construction.Prefix.EvenRoute.cell s (!b)
+          (ordinal k + 1)).2 ∧
+      e.opposite = turnJ turn (Tile.Construction.Prefix.EvenRoute.inDir s (!b)
+          (ordinal k + 1))) := by
   obtain ⟨d, rfl⟩ : ∃ d, e = turnJ turn d :=
     ⟨(turnJ turn).symm e, by simp⟩
   obtain ⟨l, hs, _⟩ := Tile.Construction.Orientation.Projection.positive_faces _ _ _ hp
@@ -155,7 +163,8 @@ theorem positive_contact (turn : Fin 4) (s : State) (b : Bool) (k : Edge)
     rw [alternate] at hp ⊢
     have same : frameReader turn s b (sourceRole .en) =
         frameReader turn s (!b) (sourceRole .en) :=
-      congrArg (fun t => Tile.Construction.Frames.Frozen.tile turn (spellTile t)) (en_bit_independent s b)
+      congrArg (fun t => Tile.Construction.Frames.Frozen.tile turn (spellTile t))
+          (en_bit_independent s b)
     rw [same] at hp
     right; right
     refine ⟨rfl, ?_, ?_⟩

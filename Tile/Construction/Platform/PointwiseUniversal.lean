@@ -15,9 +15,11 @@ open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
 universe u
 
 theorem i2 :
-    PointwiseUniversalAt Tile.Construction.Platform.Platform.platform 1 Tile.Construction.Encoding.GridLayout.slice
+    PointwiseUniversalAt Tile.Construction.Platform.Platform.platform 1
+        Tile.Construction.Encoding.GridLayout.slice
       FiniteSeedTemperatureOneATAM.{u} :=
-  Tile.Construction.Platform.PointwiseUniversalReduction.i2_of_open ⟨Tile.Construction.Orientation.Certificate.orientation⟩
+  Tile.Construction.Platform.PointwiseUniversalReduction.i2_of_open
+      ⟨Tile.Construction.Orientation.Certificate.orientation⟩
 
 #check @i2
 #print axioms i2

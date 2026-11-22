@@ -34,16 +34,25 @@ given finite history is itself the source certificate. -/
 set_option autoImplicit false
 namespace Tile.Construction.Progress.DecodedOwnerExtraction
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Tower.KeptHistory Tile.Construction.Tower.HseKeep
-open Tile.Construction.Tower.HseKeptAncestry Tile.Construction.Tower.HseKeptMaterials Tile.Construction.Tower.HseExtraction
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Tower.KeptHistory
+open Tile.Construction.Tower.HseKeep
+open Tile.Construction.Tower.HseKeptAncestry Tile.Construction.Tower.HseKeptMaterials
+open Tile.Construction.Tower.HseExtraction
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
@@ -72,7 +81,8 @@ theorem image_state (commit : RepresentationCommitSound.CommitAttachable
     (st : (simulator code hcode hseed).State)
     (hst : (simulator code hcode hseed).Producible st) :
     ∃ alpha : (code.system hcode).State, (code.system hcode).Producible alpha ∧
-      alpha.1 = (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice st.1 :=
+      alpha.1 = (representation code hcode hseed).represented
+          Tile.Construction.Encoding.GridLayout.slice st.1 :=
   Tile.Simulation.Simulation.representedImageSound_of_paperOneStepCommitSound
     (Tile.Construction.Platform.Semantics.decodedSeed code hcode hseed)
     (RepresentationCommitSound.paperOneStepCommitSound_of_commitAttachable _ _ _ _ commit)
@@ -92,7 +102,8 @@ theorem decodedOwnerExtraction_of (clean : CleanAndRootOwnership code hcode hsee
   refine ⟨K.state,alpha,lineageH cX K clean halpha.symm,halpha,K.state_le,
     fun p τ h => seed_sub K.hist.producible h,?_⟩
   intro o ho
-  cases hown : (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice st.1
+  cases hown : (representation code hcode hseed).represented
+      Tile.Construction.Encoding.GridLayout.slice st.1
       (ancestry.registration o).source.owner with
   | none => rfl
   | some t =>

@@ -8,7 +8,8 @@ Original transcription of the reviewed LFT/COPY receiving-face exclusion
 (paper §§11.1/12, accepted for transcription, SHA b4f0fcb2…).  Root/runner own every CHECK.
 
 Public target (exact, framed):
-  (p) (s) (b) (en) (hen) (u) (hu : u ∈ Tile.Construction.Passes.Lift.CopyFamily.lftFamily.stock) (f j) :
+  (p) (s) (b) (en) (hen) (u) (hu : u ∈ Tile.Construction.Passes.Lift.CopyFamily.lftFamily.stock) (f
+  j) :
     Tile.Construction.Frames.Frozen.tile j u (rot f en.ind) ≠
       Tile.Construction.Frames.Frozen.tile f (strTile p s b en) (rot f en.ind)
 
@@ -57,7 +58,8 @@ open Tile.Construction.Passes.Tdm.CrossOrient (trv_station_avoids)
 open Tile.Construction.Passes.Lift.LftCopyGrammar (RecvLft RecvLift RecvCopy lftFamily_oriented
   recvLft_safe StationFace RouteFace StationFace_canon)
 open Tile.Construction.Family.FOrientCore (OrientedBy oriented_fs Functional Safe)
-open Tile.Construction.Passes.Lift.CopyFamily (lftFamily copyFamily nextLaunch setLastLaunch orderedPass
+open Tile.Construction.Passes.Lift.CopyFamily (lftFamily copyFamily nextLaunch setLastLaunch
+    orderedPass
   shearedPass copySpell copyTile copyStationPiece modeSpell sourceBits WordIndex
   Pass Mode)
 open Tile.Construction.Passes.Lift.Lft1Shear (lift1Family setFace)
@@ -77,28 +79,36 @@ theorem incoming_char7 (p : Parity) (s : State) (b : Bool) (en : Ent)
   have hF := allShapesT p b (written s b)
   have hin : inOK p b en = true := (hF.ent en hen).1
   have hlab : en.t en.ind = some (inLab en) := inFace_some hin
-  have hcanon : Tile.Construction.Passes.Delay.SpellFaithful2.CanonT (tag p s b (inLab en)) = true :=
+  have hcanon : Tile.Construction.Passes.Delay.SpellFaithful2.CanonT (tag p s b (inLab en)) =
+      true :=
     face_canon p s b en hen en.ind (tag p s b (inLab en))
       (by simp only [relabel, hlab, Option.map_some])
-  rcases station_class (tag p s b (inLab en)) hcanon with ⟨g, hg⟩ | ⟨p0, x0, g, hg⟩ | ⟨-, p0, x0, hg⟩
+  rcases station_class (tag p s b (inLab en)) hcanon with
+      ⟨g, hg⟩ | ⟨p0, x0, g, hg⟩ | ⟨-, p0, x0, hg⟩
   · exact Or.inl (hg.symm ▸ northPort_c7 g)
   · rcases guidePort_c7 p0 x0 g with hc | hc
     · exact Or.inr (Or.inl (hg.symm ▸ hc))
     · exact Or.inr (Or.inr (hg.symm ▸ hc))
   · -- reset class: impossible for an actual receiving label
-    have hcanon0 : Tile.Construction.Passes.Delay.SpellFaithful2.CanonT (GLab.rdr p0 x0 .reset) = true := rfl
+    have hcanon0 : Tile.Construction.Passes.Delay.SpellFaithful2.CanonT (GLab.rdr p0 x0 .reset) =
+        true := rfl
     have hge : tag p s b (inLab en) = GLab.rdr p0 x0 .reset :=
-      Tile.Construction.Passes.Delay.SpellFaithful2.trv_spellG_inj Tile.Construction.Family.FStationCodebook.trvName
-        Tile.Construction.Family.FStationCodebook.trvFinal (tag p s b (inLab en)) (GLab.rdr p0 x0 .reset)
+      Tile.Construction.Passes.Delay.SpellFaithful2.trv_spellG_inj
+          Tile.Construction.Family.FStationCodebook.trvName
+        Tile.Construction.Family.FStationCodebook.trvFinal (tag p s b (inLab en))
+            (GLab.rdr p0 x0 .reset)
         hcanon hcanon0 (hg.trans (by rfl))
     have hreset : inLab en = .reset := eq_reset_of_tag hge
-    simp [Tile.Construction.Passes.Lift.Lift1J.inOK, hreset, Tile.Construction.Passes.Lift.Lift1J.isPriv] at hin
+    simp [Tile.Construction.Passes.Lift.Lift1J.inOK, hreset,
+        Tile.Construction.Passes.Lift.Lift1J.isPriv] at hin
 
 /-- Consequently the incoming label is not any reset start spelling, in particular not a
 LIFT one (`Tile.Construction.Passes.Lift.Lft1LabelDir.reset_c7` gives it `Char7 'r'`). -/
 theorem incoming_ne_liftReset (p : Parity) (s : State) (b : Bool) (en : Ent)
-    (hen : en ∈ entsT p b (written s b)) (p' : Parity) (s' : Tile.Construction.Passes.Lift.Lft1Control.State) :
-    spellG (tag p s b (inLab en)) ≠ Tile.Construction.Passes.Lift.Lft1Spelling.resetStartSpell p' s' := by
+    (hen : en ∈ entsT p b (written s b)) (p' : Parity)
+        (s' : Tile.Construction.Passes.Lift.Lft1Control.State) :
+    spellG (tag p s b (inLab en)) ≠ Tile.Construction.Passes.Lift.Lft1Spelling.resetStartSpell p'
+        s' := by
   intro h
   have hc := Tile.Construction.Passes.Lift.Lft1LabelDir.reset_c7 p' s'
   rw [← h] at hc
@@ -110,12 +120,14 @@ theorem incoming_ne_liftReset (p : Parity) (s : State) (b : Bool) (en : Ent)
 /-- The LIFT-family label exclusion at the queried face. -/
 theorem lft_lift_not_incoming (p : Parity) (s : State) (b : Bool) (en : Ent)
     (hen : en ∈ entsT p b (written s b))
-    (gamma : Tile.Construction.Passes.Lift.Lift1J.GLab) (hcanon : Tile.Construction.Passes.Delay.SpellFaithful2.CanonB gamma = true) :
+    (gamma : Tile.Construction.Passes.Lift.Lift1J.GLab)
+        (hcanon : Tile.Construction.Passes.Delay.SpellFaithful2.CanonB gamma = true) :
     Tile.Construction.Passes.Lift.Lift1J.spellG gamma ≠ spellG (tag p s b (inLab en)) := by
   intro h
   have hL : 'L' ∉ (spellG (tag p s b (inLab en))).toList := by
     have hF := allShapesT p b (written s b)
-    have hcanon' : Tile.Construction.Passes.Delay.SpellFaithful2.CanonT (tag p s b (inLab en)) = true :=
+    have hcanon' : Tile.Construction.Passes.Delay.SpellFaithful2.CanonT (tag p s b (inLab en)) =
+        true :=
       face_canon p s b en hen en.ind (tag p s b (inLab en))
         (by simp only [relabel, inFace_some (hF.ent en hen).1, Option.map_some])
     exact trv_station_noL _ hcanon'
@@ -125,19 +137,22 @@ theorem lft_lift_not_incoming (p : Parity) (s : State) (b : Bool) (en : Ent)
 
 theorem lft_route_not_incoming (p : Parity) (s : State) (b : Bool) (en : Ent)
     (hen : en ∈ entsT p b (written s b))
-    (q : Parity) (c : Tile.Construction.Passes.Lift.Lft1Route.RouteKey) (l : Tile.Construction.Passes.Lift.Lift1RouteJ.LR)
+    (q : Parity) (c : Tile.Construction.Passes.Lift.Lft1Route.RouteKey)
+        (l : Tile.Construction.Passes.Lift.Lift1RouteJ.LR)
     (hsh : Tile.Construction.Passes.Lift.SpellFaithful.Shallow l) :
     Tile.Construction.Passes.Lift.Lift1RouteJ.spellR q c l ≠ spellG (tag p s b (inLab en)) := by
   intro h
   have hF := allShapesT p b (written s b)
-  have hcanon' : Tile.Construction.Passes.Delay.SpellFaithful2.CanonT (tag p s b (inLab en)) = true :=
+  have hcanon' : Tile.Construction.Passes.Delay.SpellFaithful2.CanonT (tag p s b (inLab en)) =
+      true :=
     face_canon p s b en hen en.ind (tag p s b (inLab en))
       (by simp only [relabel, inFace_some (hF.ent en hen).1, Option.map_some])
   exact trv_station_noL _ hcanon' (h ▸ lft_route_hasL q c l hsh)
 
 /-! ## (3) The whole-pass shear invariant (S) of paper §12.2
 
-A label is *sheared* when it is `Tile.Construction.Passes.Lift.Lft1Shear.shearLabel c k` for some `c k`. -/
+A label is *sheared* when it is `Tile.Construction.Passes.Lift.Lft1Shear.shearLabel c k` for some `c
+k`. -/
 
 def Sheared (l : String) : Prop := ∃ c k, l = Tile.Construction.Passes.Lift.Lft1Shear.shearLabel c k
 
@@ -188,14 +203,16 @@ theorem afterBridge_faceGood {Orig} {b : Position 3 × PhysicalTile 3 String}
     have ht : (Tile.Construction.Passes.Lift.Lft1Shear.afterBridge b crossed up).2 e = none := by
       have hcross : (if up then ym else yp) ≠ (if up then zm else zp) := by
         cases up <;> decide
-      simp only [Tile.Construction.Passes.Lift.Lft1Shear.afterBridge, setFace, hcl, hcross, if_false, if_true]
+      simp only [Tile.Construction.Passes.Lift.Lft1Shear.afterBridge, setFace, hcl, hcross,
+          if_false, if_true]
     rw [ht] at hl
     exact absurd hl (by simp)
   · by_cases hov : e = if up then zm else zp
     · -- overwritten face
       have ht : (Tile.Construction.Passes.Lift.Lft1Shear.afterBridge b crossed up).2 e
           = some (Tile.Construction.Passes.Lift.Lft1Shear.shearLabel crossed 7) := by
-        simp only [Tile.Construction.Passes.Lift.Lft1Shear.afterBridge, setFace, hcl, hov, if_false, if_true]
+        simp only [Tile.Construction.Passes.Lift.Lft1Shear.afterBridge, setFace, hcl, hov, if_false,
+            if_true]
       rw [ht] at hl
       exact Or.inl ⟨crossed, 7, (Option.some.inj hl).symm⟩
     · -- retained face
@@ -207,7 +224,8 @@ theorem afterBridge_faceGood {Orig} {b : Position 3 × PhysicalTile 3 String}
 /-- Every face of a `bridgeTile` carries a `shearLabel`; the witness index is `k.val` on the
 incoming face and `k.val+1` on the outgoing one. -/
 theorem bridgeTile_faceGood (crossed : String) (up : Bool) (k : Fin 7) :
-    FaceGood (fun _ => False) (Tile.Construction.Passes.Lift.Lft1Shear.bridgeTile crossed up k) := by
+    FaceGood (fun _ => False) (Tile.Construction.Passes.Lift.Lft1Shear.bridgeTile crossed up
+        k) := by
   intro e l hl
   simp only [Tile.Construction.Passes.Lift.Lft1Shear.bridgeTile] at hl
   split_ifs at hl
@@ -219,7 +237,8 @@ theorem bridgeTile_faceGood (crossed : String) (up : Bool) (k : Fin 7) :
 
 theorem bridgeMoves_faceGood {Orig} (crossed : String) (up : Bool)
     (a b : Position 3 × PhysicalTile 3 String) :
-    ∀ m ∈ Tile.Construction.Passes.Lift.Lft1Shear.bridgeMoves a b crossed up, FaceGood Orig m.2 := by
+    ∀ m ∈ Tile.Construction.Passes.Lift.Lft1Shear.bridgeMoves a b crossed up,
+        FaceGood Orig m.2 := by
   intro m hm
   simp only [Tile.Construction.Passes.Lift.Lft1Shear.bridgeMoves, List.mem_map] at hm
   obtain ⟨k, -, rfl⟩ := hm
@@ -230,7 +249,8 @@ theorem shearGo_faceGood (Orig : PhysicalTile 3 String → Prop) :
     ∀ (xs : List (Position 3 × PhysicalTile 3 String)), (∀ m ∈ xs, Orig m.2) →
       ∀ (oldPrev shiftedPrev : Position 3 × PhysicalTile 3 String),
         FaceGood Orig shiftedPrev.2 →
-        ∀ m ∈ Tile.Construction.Passes.Lift.Lft1Shear.shearGo oldPrev shiftedPrev xs, FaceGood Orig m.2
+        ∀ m ∈ Tile.Construction.Passes.Lift.Lft1Shear.shearGo oldPrev shiftedPrev xs,
+            FaceGood Orig m.2
   | [], _, _, _, hprev, m, hm => by
     rw [Tile.Construction.Passes.Lift.Lft1Shear.shearGo, List.mem_singleton] at hm
     subst hm
@@ -246,7 +266,8 @@ theorem shearGo_faceGood (Orig : PhysicalTile 3 String → Prop) :
       · exact beforeBridge_faceGood hprev _ true
       · exact bridgeMoves_faceGood _ true _ _ m hm
       · refine shearGo_faceGood Orig rest hrest cur
-          (Tile.Construction.Passes.Lift.Lft1Shear.afterBridge (Tile.Construction.Passes.Lift.Lft1Shear.shifted cur)
+          (Tile.Construction.Passes.Lift.Lft1Shear.afterBridge
+              (Tile.Construction.Passes.Lift.Lft1Shear.shifted cur)
             (Tile.Construction.Passes.Lift.Lft1Shear.crossedGlue oldPrev true) true) ?_ m hm
         exact afterBridge_faceGood (FaceGood.of_orig hcur) _ true
     · -- crossing down
@@ -255,14 +276,16 @@ theorem shearGo_faceGood (Orig : PhysicalTile 3 String → Prop) :
       · exact beforeBridge_faceGood hprev _ false
       · exact bridgeMoves_faceGood _ false _ _ m hm
       · refine shearGo_faceGood Orig rest hrest cur
-          (Tile.Construction.Passes.Lift.Lft1Shear.afterBridge (Tile.Construction.Passes.Lift.Lft1Shear.shifted cur)
+          (Tile.Construction.Passes.Lift.Lft1Shear.afterBridge
+              (Tile.Construction.Passes.Lift.Lft1Shear.shifted cur)
             (Tile.Construction.Passes.Lift.Lft1Shear.crossedGlue oldPrev false) false) ?_ m hm
         exact afterBridge_faceGood (FaceGood.of_orig hcur) _ false
     · -- no crossing
       simp only [List.mem_cons] at hm
       rcases hm with rfl | hm
       · exact hprev
-      · refine shearGo_faceGood Orig rest hrest cur (Tile.Construction.Passes.Lift.Lft1Shear.shifted cur) ?_ m hm
+      · refine shearGo_faceGood Orig rest hrest cur (Tile.Construction.Passes.Lift.Lft1Shear.shifted
+          cur) ?_ m hm
         rw [shifted_tile]
         exact FaceGood.of_orig hcur
 
@@ -276,7 +299,8 @@ theorem shearMoves_faceGood (xs : List (Position 3 × PhysicalTile 3 String)) :
   | nil => simp [Tile.Construction.Passes.Lift.Lft1Shear.shearMoves] at hm
   | cons first rest =>
     refine shearGo_faceGood (fun T => ∃ x ∈ first :: rest, x.2 = T) rest ?_
-      first (Tile.Construction.Passes.Lift.Lft1Shear.shifted first) (FaceGood.of_orig ⟨first, List.mem_cons_self, rfl⟩) m ?_
+      first (Tile.Construction.Passes.Lift.Lft1Shear.shifted first)
+              (FaceGood.of_orig ⟨first, List.mem_cons_self, rfl⟩) m ?_
     · intro x hx
       exact ⟨x, List.mem_cons_of_mem first hx, rfl⟩
     · simpa only [Tile.Construction.Passes.Lift.Lft1Shear.shearMoves] using hm
@@ -369,7 +393,8 @@ private theorem shear_prefix_char7 (a b c d : String) :
 
 /-- `shearLabel` has eighth character `s`, so it is never the incoming station label. -/
 theorem shearLabel_char7 (c : String) (k : Nat) :
-    Tile.Construction.Travel.TrvLabelDir.Char7 's' (Tile.Construction.Passes.Lift.Lft1Shear.shearLabel c k) := by
+    Tile.Construction.Travel.TrvLabelDir.Char7 's'
+        (Tile.Construction.Passes.Lift.Lft1Shear.shearLabel c k) := by
   exact shear_prefix_char7 c "," (toString k) "]"
 
 /-- The mode marker is independent of every source-state and parity spelling. -/
@@ -415,11 +440,13 @@ theorem copy_face_ne (p : Parity) (j : Pass) (mu : Mode) (bits : List Bool)
       · have hpaint := nextLaunch_zero_has_tilde p j mu hj
         exact hLt (hl.symm ▸ hpaint)
       · -- the bare TRV launch: its actual receiving direction is `zm`, the label sits on `zp`
-        have htrv : spellG gamma = Tile.Construction.Travel.TrvRoute.trvLaunch p.flip (if mu then .T else .D) := by
+        have htrv : spellG gamma = Tile.Construction.Travel.TrvRoute.trvLaunch p.flip
+            (if mu then .T else .D) := by
           change L = _
           rw [hl]
           simp only [nextLaunch, hj, if_false]
-        have hdir := Tile.Construction.Travel.TrvLabelDir.trv_launch_dir gamma hcanon p (if mu then .T else .D) htrv
+        have hdir := Tile.Construction.Travel.TrvLabelDir.trv_launch_dir gamma hcanon p
+            (if mu then .T else .D) htrv
         rw [he, hdir] at hezp
         exact absurd hezp (by decide)
 
@@ -436,10 +463,12 @@ theorem lft_travel_receiver_ne (p : Parity) (s : State) (b : Bool) (en : Ent)
   have hlab : en.t en.ind = some (inLab en) := inFace_some hin
   have hSpell : strTile p s b en en.ind = some (spellG (tag p s b (inLab en))) := by
     rw [strTile_eq]; simp only [relabel, hlab, Option.map_some]
-  have hcanon : Tile.Construction.Passes.Delay.SpellFaithful2.CanonT (tag p s b (inLab en)) = true :=
+  have hcanon : Tile.Construction.Passes.Delay.SpellFaithful2.CanonT (tag p s b (inLab en)) =
+      true :=
     face_canon p s b en hen en.ind (tag p s b (inLab en))
       (by simp only [relabel, hlab, Option.map_some])
-  have hdir : dirG (tag p s b (inLab en)) = en.ind := (Tile.Construction.Travel.J.recv_in p s b hF en hen).2
+  have hdir : dirG (tag p s b (inLab en)) = en.ind :=
+      (Tile.Construction.Travel.J.recv_in p s b hF en hen).2
   have hRecv : RecvDir (spellG (tag p s b (inLab en))) en.ind :=
     Or.inl ⟨tag p s b (inLab en), hcanon, rfl, hdir⟩
   have hFS : FrameSafe (spellG (tag p s b (inLab en))) := recvDir_fs hRecv
@@ -454,7 +483,8 @@ theorem lft_travel_receiver_ne (p : Parity) (s : State) (b : Bool) (en : Ent)
   -- frame safety of the candidate side, then the exact frame/label split
   obtain ⟨i, hOrt, -⟩ := Tile.Construction.Passes.Lift.LftCopyGrammar.lftFamily_oriented u hu
   obtain ⟨hframe, hlab_eq⟩ := frame_eq
-    (Tile.Construction.Family.FOrientCore.oriented_fs (R := RecvLft) recvLft_safe hOrt _ a ha) hFS hlabel
+    (Tile.Construction.Family.FOrientCore.oriented_fs (R := RecvLft) recvLft_safe hOrt _ a ha) hFS
+        hlabel
   rw [hlab_eq] at ha
   rw [hframe] at ha
   simp only [rot, Equiv.symm_apply_apply] at ha

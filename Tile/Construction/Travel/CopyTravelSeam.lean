@@ -45,7 +45,8 @@ theorem copy1_travel_bond (p : Parity) (mode : Bool)
   let ex : Tile.Construction.Passes.Lift.PaintChain.SMove :=
     (Tile.Construction.Passes.Out.BtermLiftJ.P (-1,18,8),
       Tile.Construction.Passes.Lift.Lift1J.relabel
-        (Tile.Construction.Passes.Lift.Lift1RouteJ.spellWR (Tile.Construction.Passes.Lift.PaintLiftCopy.copyBase p 1 mode))
+        (Tile.Construction.Passes.Lift.Lift1RouteJ.spellWR
+            (Tile.Construction.Passes.Lift.PaintLiftCopy.copyBase p 1 mode))
         Tile.Construction.Passes.Lift.Lift1RouteJ.luTileR)
   have hlast := BondChain.last_bonds ex
     (Tile.Construction.Passes.Lift.CopyFamily.shearedPass p 1 mode bits) a
@@ -53,7 +54,8 @@ theorem copy1_travel_bond (p : Parity) (mode : Bool)
   refine Tile.Construction.Passes.Lift.PaintChain.Bonds.replace_right hlast rfl ?_
   intro e l hl
   change Tile.Construction.Passes.Lift.Lift1J.relabel
-    (Tile.Construction.Passes.Lift.Lift1RouteJ.spellWR (Tile.Construction.Passes.Lift.PaintLiftCopy.copyBase p 1 mode))
+    (Tile.Construction.Passes.Lift.Lift1RouteJ.spellWR
+        (Tile.Construction.Passes.Lift.PaintLiftCopy.copyBase p 1 mode))
     Tile.Construction.Passes.Lift.Lift1RouteJ.luTileR e = some l at hl
   rw [Tile.Construction.Passes.Lift.PaintLiftCopy.copy_lu_spelled] at hl
   simp only at hl
@@ -145,7 +147,8 @@ theorem copy1_travel_passPieces (w : WordVersion) (p : Parity)
 scheduled consumer requires no header, liveness or seam premise. -/
 theorem copy1_travel_at {n : Nat} {root : Root} {bay : Fin 3} {s idx i : Nat}
     (w : WordVersion) (p : Parity) (mode : Bool) (f : NativeFrame)
-    (hA : Tile.Construction.Passes.Out.OutgoingEnvelope.At n root bay s idx i ⟨w,.copy p 1 mode⟩ f) :
+    (hA : Tile.Construction.Passes.Out.OutgoingEnvelope.At n root bay s idx i ⟨w,.copy p 1 mode⟩
+        f) :
     let P := SourcePiece.copy w p 1 mode
     let w' := w.write P.output
     let f' := f.shift (pos 0 17 7)

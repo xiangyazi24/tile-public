@@ -13,7 +13,8 @@ import all Tile.Construction.Select.Generated
 
 
 /-!
-# The physical ALIGN pass computes `Tile.Construction.Passes.Out.CarriedWord.alignPass` on the whole carried word (P10)
+# The physical ALIGN pass computes `Tile.Construction.Passes.Out.CarriedWord.alignPass` on the whole
+carried word (P10)
 
 ALIGN runs on the **BF stock**: the CB/P-wrapped bit machine
 `design-round5/cbp/cbp_driver_table.json` (side `d = 0`, 2904 states) has one
@@ -50,8 +51,8 @@ accepted by the grammar.  The ALIGN alphabet excludes daggered headers
   exactly the head of its key;
 * `BF.align_render_physical` — the same for any framed carried word without
   `B†` (arbitrary `n`, arbitrary marks without `S*`);
-* `BF.align_stage_physical` — along `Tile.Construction.Passes.Out.CarriedWord.cursor_invariant`: the `i`-th
-  post-SELECT pass (`i ≤ j`) on `render c (stage (p, s) j c.n i)` writes
+* `BF.align_stage_physical` — along `Tile.Construction.Passes.Out.CarriedWord.cursor_invariant`: the
+  `i`-th post-SELECT pass (`i ≤ j`) on `render c (stage (p, s) j c.n i)` writes
   `render c (stage … (i+1))` and exposes the head of `stageKey j c.n (i+1)`.
 
 ## Scope
@@ -154,7 +155,8 @@ theorem countP_EM_flagSyms (L : Bool) (em t : Option ℕ) : ∀ (i : ℕ) (ms : 
           have := ih2 (Or.inr fun x hx => by rw [hL.2] at hx; cases hx; omega)
           rw [h, this]
           simp [isEM]
-        · have : isEM (Sym.flag m (L && decide (em = some i)) (L && decide (t = some i))) = false := by
+        · have : isEM (Sym.flag m (L && decide (em = some i)) (L && decide (t = some i))) =
+            false := by
             simp only [Bool.not_eq_true] at h; simp [isEM, h]
           rw [this]; simp only [Bool.false_eq_true, if_false]; omega
       · have hh : (L && decide (em = some i)) = false := by
@@ -353,15 +355,18 @@ def kid : Key → Option ℕ
 theorem align_codes : codesOK alignKeyCode (alignCodeS) = true := by decide +kernel
 
 theorem align_scan0 : (((alignCodeS).drop (0 * 64)).take 64).all
-    (rowCheckF (gstep alignStep) (admG alignAdm) alignAlphabet (Tile.Construction.Select.TraceTable.recTree data)
+    (rowCheckF (gstep alignStep) (admG alignAdm) alignAlphabet
+        (Tile.Construction.Select.TraceTable.recTree data)
       alignKeyCode (codeTree (alignCodeS))) = true := by
   decide +kernel
 theorem align_scan1 : (((alignCodeS).drop (1 * 64)).take 64).all
-    (rowCheckF (gstep alignStep) (admG alignAdm) alignAlphabet (Tile.Construction.Select.TraceTable.recTree data)
+    (rowCheckF (gstep alignStep) (admG alignAdm) alignAlphabet
+        (Tile.Construction.Select.TraceTable.recTree data)
       alignKeyCode (codeTree (alignCodeS))) = true := by
   decide +kernel
 theorem align_scan2 : (((alignCodeS).drop (2 * 64)).take 64).all
-    (rowCheckF (gstep alignStep) (admG alignAdm) alignAlphabet (Tile.Construction.Select.TraceTable.recTree data)
+    (rowCheckF (gstep alignStep) (admG alignAdm) alignAlphabet
+        (Tile.Construction.Select.TraceTable.recTree data)
       alignKeyCode (codeTree (alignCodeS))) = true := by
   decide +kernel
 theorem align_codeLen : (alignCodeS).length ≤ 3 * 64 := by decide +kernel
@@ -369,7 +374,8 @@ theorem align_codeLen : (alignCodeS).length ≤ 3 * 64 := by decide +kernel
 /-- **The ALIGN symbol check** (3 fast kernel chunks of 64 codes). -/
 theorem align_scanCheck :
     data.scanCheckB (gstep alignStep) (admG alignAdm) alignAlphabet (alignCodeS) = true :=
-  Data.scanCheckB_of_fast (gstep alignStep) (admG alignAdm) alignAlphabet data treeOK alignKeyCode align_codes
+  Data.scanCheckB_of_fast (gstep alignStep) (admG alignAdm) alignAlphabet data treeOK alignKeyCode
+      align_codes
     (all_of_chunks _ 64 3 _ align_codeLen fun i hi => by
       match i, hi with
       | 0, _ => exact align_scan0

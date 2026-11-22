@@ -80,28 +80,38 @@ theorem guide_preimage (g : Label) (μ : Mode) (p : Parity) (s : DState) (a : Gu
   cases g with
   | north ν b =>
       cases b <;> cases a <;>
-        dsimp only [Tile.Construction.Passes.Delay.Spelling.spell, Tile.Construction.Passes.Delay.NorthSpelling.spell, Tile.Construction.Passes.Delay.NorthSpelling.portSpell, northBase, guidePortSpell] at hp <;>
+        dsimp only [Tile.Construction.Passes.Delay.Spelling.spell,
+            Tile.Construction.Passes.Delay.NorthSpelling.spell,
+            Tile.Construction.Passes.Delay.NorthSpelling.portSpell, northBase, guidePortSpell]
+            at hp <;>
         simp [String.toList_append] at hp
   | guide ν q t b =>
       obtain ⟨rfl,rfl,rfl,rfl⟩ := guidePortSpell_injective ν μ q p t s b a h
       rfl
   | excursion ν q k b =>
-      cases a <;> dsimp only [Tile.Construction.Passes.Delay.Spelling.spell, guidePortSpell] at hp <;>
+      cases a <;> dsimp only [Tile.Construction.Passes.Delay.Spelling.spell, guidePortSpell]
+                      at hp <;>
         simp [String.toList_append] at hp
   | resetStart ν q k =>
-      cases a <;> dsimp only [Tile.Construction.Passes.Delay.Spelling.spell, resetStartSpell, guidePortSpell] at hp <;>
+      cases a <;> dsimp only [Tile.Construction.Passes.Delay.Spelling.spell, resetStartSpell,
+                      guidePortSpell] at hp <;>
         simp [String.toList_append] at hp
   | west b =>
       rcases b with ⟨ν,q,k,b⟩
       cases b <;> cases a <;>
-        dsimp only [Tile.Construction.Passes.Delay.Spelling.spell, Tile.Construction.Passes.Delay.WestSpelling.spell, Tile.Construction.Passes.Delay.WestSpelling.portSpell, guidePortSpell] at hp <;>
+        dsimp only [Tile.Construction.Passes.Delay.Spelling.spell,
+            Tile.Construction.Passes.Delay.WestSpelling.spell,
+            Tile.Construction.Passes.Delay.WestSpelling.portSpell, guidePortSpell] at hp <;>
         simp [String.toList_append] at hp
   | route ν q k b =>
       cases b <;> cases a <;>
-        dsimp only [Tile.Construction.Passes.Delay.Spelling.spell, Tile.Construction.Passes.Delay.Spelling.routeSpell, Tile.Construction.Passes.Delay.Spelling.routePortSpell, guidePortSpell] at hp <;>
+        dsimp only [Tile.Construction.Passes.Delay.Spelling.spell,
+            Tile.Construction.Passes.Delay.Spelling.routeSpell,
+            Tile.Construction.Passes.Delay.Spelling.routePortSpell, guidePortSpell] at hp <;>
         simp [String.toList_append] at hp
   | gate ν =>
-      cases a <;> dsimp only [Tile.Construction.Passes.Delay.Spelling.spell, Tile.Construction.Passes.Delay.Spelling.gateSpell, guidePortSpell] at hp <;>
+      cases a <;> dsimp only [Tile.Construction.Passes.Delay.Spelling.spell,
+                      Tile.Construction.Passes.Delay.Spelling.gateSpell, guidePortSpell] at hp <;>
         simp [String.toList_append] at hp
 
 #print axioms guide_preimage

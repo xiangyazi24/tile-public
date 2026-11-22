@@ -48,12 +48,13 @@ import all Init.Data.String.ToSlice
 /-!
 # FAN spellings as words over two namespace tokens
 
-Every source FAN spelling `Tile.Construction.Passes.Fan.Spelling.spell g` is a word: literal pieces, the token
-`FAN0` and the token `BF0` (`spell_eq_word`).  No literal piece contains an `F` or a `B` byte
-(`word_good`).  Hence `Tile.Construction.Passes.Fan.String.sideSpell side`, which replaces `FAN0` and then `BF0` by the side
-names, replaces exactly the tokens (`labelName_eq_word`, through `Tile.Construction.Labels.ReplaceChunks`), and the
-reverse replacement `unSide side` recovers the source spelling (`unSide_labelName`).  So equal
-side spellings have equal source spellings (`labelName_eq_spell`).
+Every source FAN spelling `Tile.Construction.Passes.Fan.Spelling.spell g` is a word: literal pieces,
+the token `FAN0` and the token `BF0` (`spell_eq_word`).  No literal piece contains an `F` or a `B`
+byte (`word_good`).  Hence `Tile.Construction.Passes.Fan.String.sideSpell side`, which replaces
+`FAN0` and then `BF0` by the side names, replaces exactly the tokens (`labelName_eq_word`, through
+`Tile.Construction.Labels.ReplaceChunks`), and the reverse replacement `unSide side` recovers the
+source spelling (`unSide_labelName`).  So equal side spellings have equal source spellings
+(`labelName_eq_spell`).
 
 No `sorry`, `axiom` or `native_decide`; no stock or label is enumerated.
 -/
@@ -191,7 +192,8 @@ theorem bf0_chunk : 0 < "BF0".utf8ByteSize ∧ NoStartIn "BF0" "FAN0" := by deci
 
 /-- **The side spelling of a word replaces exactly its tokens.** -/
 theorem sideSpell_word (side : Fin 4) (w : List Piece) (hw : GoodW w) :
-    Tile.Construction.Passes.Fan.String.sideSpell side (renderW "FAN0" "BF0" w) = renderW (fanTok side) (bfTok side) w := by
+    Tile.Construction.Passes.Fan.String.sideSpell side (renderW "FAN0" "BF0" w) =
+        renderW (fanTok side) (bfTok side) w := by
   unfold Tile.Construction.Passes.Fan.String.sideSpell
   rw [replace_fan "FAN0" "BF0" ("FAN" ++ toString side.val) w hw (by decide) (by decide)
       bf0_chunk]
@@ -224,7 +226,8 @@ def baseW (head : String) (p : Parity) (s : State) (tail : String) : List Piece 
 
 /-- A label carrying a whole transition tuple. -/
 def tupW (pre : String) (tr : Transition) (tail : String) : List Piece :=
-  [.lit "c43-r1-", .fan, .lit (pre ++ paritySpell tr.parity ++ "," ++ paritySpell tr.parity ++ ":k"),
+  [.lit "c43-r1-", .fan, .lit (pre ++ paritySpell tr.parity ++ "," ++ paritySpell tr.parity ++
+      ":k"),
    .fan, .lit ("." ++ SR tr.current ++ "," ++ bitSpell tr.readBit ++ "," ++
       bitSpell tr.writtenBit ++ "," ++ paritySpell tr.parity ++ ":k"),
    .fan, .lit ("." ++ SR tr.next ++ tail)]
@@ -362,7 +365,8 @@ elab "nb_step" : tactic => do
     else if s.isAppOf ``Tile.Construction.Passes.Fan.Core.bitSpell then `(tactic| exact NB_bit _)
     else if s.isAppOf ``ToString.toString then `(tactic| exact NB_nat _)
     else if s.isAppOf ``SR then `(tactic| exact NB_SR _)
-    else if s.isAppOf ``Tile.Construction.Passes.Fan.Spelling.storeEdgeSpell then `(tactic| exact NB_edge _)
+    else if s.isAppOf ``Tile.Construction.Passes.Fan.Spelling.storeEdgeSpell then
+            `(tactic| exact NB_edge _)
     else if s.isAppOf ``ite then `(tactic| apply NB_ite)
     else `(tactic| closed_decide)
   Lean.Elab.Tactic.evalTactic tac
@@ -408,7 +412,8 @@ theorem word_good (g : Label) : GoodW (word g) := by
 
 /-- **The side spelling of a FAN label is the side rendering of its word.** -/
 theorem labelName_eq_word (side : Fin 4) (g : Label) :
-    Tile.Construction.Passes.Fan.String.labelName side g = renderW (fanTok side) (bfTok side) (word g) := by
+    Tile.Construction.Passes.Fan.String.labelName side g =
+        renderW (fanTok side) (bfTok side) (word g) := by
   unfold Tile.Construction.Passes.Fan.String.labelName
   rw [spell_eq_word]
   exact sideSpell_word side _ (word_good g)
@@ -420,7 +425,8 @@ theorem unSide_labelName (side : Fin 4) (g : Label) :
 
 /-- **Equal side spellings have equal source spellings.** -/
 theorem labelName_eq_spell (side : Fin 4) {g g' : Label}
-    (h : Tile.Construction.Passes.Fan.String.labelName side g = Tile.Construction.Passes.Fan.String.labelName side g') : spell g = spell g' := by
+    (h : Tile.Construction.Passes.Fan.String.labelName side g =
+        Tile.Construction.Passes.Fan.String.labelName side g') : spell g = spell g' := by
   rw [← unSide_labelName side g, ← unSide_labelName side g', h]
 
 end Tile.Construction.Passes.Fan.SpellWord

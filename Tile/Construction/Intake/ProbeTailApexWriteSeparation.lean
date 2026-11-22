@@ -28,8 +28,10 @@ namespace Tile.Construction.Intake.ProbeTailApexWriteSeparation
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
 open Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.Q6serGen Tile.Construction.Passes.Driver Tile.Construction.Chain.Chain Tile.Construction.Probe.Reset
-open Tile.Construction.Probe.Word Tile.Construction.Probe.RowFrame Tile.Construction.Probe.RowLedger Tile.Construction.Probe.RowsAllCuts
+open Tile.Construction.Prefix.Q6serGen Tile.Construction.Passes.Driver Tile.Construction.Chain.Chain
+open Tile.Construction.Probe.Reset
+open Tile.Construction.Probe.Word Tile.Construction.Probe.RowFrame Tile.Construction.Probe.RowLedger
+open Tile.Construction.Probe.RowsAllCuts
 open Tile.Construction.Probe.RowsRegionalComplete
 open Tile.Construction.Probe.RowReset (pgCells)
 open Tile.Construction.Prefix.ReaderProbeLedgerSeparation (resetClassCells)
@@ -56,7 +58,8 @@ def eastBoxes : List (ℤ × ℤ × ℤ × ℤ × ℤ × ℤ) :=
 theorem InEastBox.of_axisSegment {r : ℤ × ℤ × ℤ × ℤ × ℤ × ℤ} {a b q : ProbePoint}
     (ha : InEastBox r a) (hb : InEastBox r b)
     (hq : q ∈ Tile.Construction.Prefix.Guide.axisSegment a b) : InEastBox r q := by
-  obtain ⟨hx1, hx2, hy1, hy2, hz1, hz2⟩ := Tile.Construction.Prefix.PathGeometry.axisSegment_inBox a b q hq
+  obtain ⟨hx1, hx2, hy1, hy2, hz1, hz2⟩ := Tile.Construction.Prefix.PathGeometry.axisSegment_inBox a
+      b q hq
   obtain ⟨a1, a2, a3, a4, a5, a6⟩ := ha
   obtain ⟨b1, b2, b3, b4, b5, b6⟩ := hb
   exact ⟨(le_min a1 b1).trans hx1, hx2.trans (max_le a2 b2),
@@ -96,7 +99,8 @@ theorem probe_east_checked (g : Fin 8) :
 theorem lowerFirst_points_y18 :
     ∀ q ∈ Tile.Construction.Prefix.Stitch.points .lowerFirst, ResetBox (-1) 1 8 18 (-1) 9 q := by
   intro q hq
-  simp only [Tile.Construction.Prefix.Stitch.points, Tile.Construction.Prefix.Stitch.lowerFirstCorners] at hq
+  simp only [Tile.Construction.Prefix.Stitch.points,
+      Tile.Construction.Prefix.Stitch.lowerFirstCorners] at hq
   exact resetPolyline_box (by decide) q hq
 
 /-- The coordinates of an entry's cell. -/
@@ -247,7 +251,8 @@ theorem chain_y (S : System 3 Label) (C M : ℕ)
   obtain ⟨part, _, hp⟩ := mem_route hm
   rw [pm_fst] at hp
   obtain ⟨c, hc, he⟩ := List.mem_map.mp hp
-  have hb := List.all_eq_true.mp (Tile.Construction.Probe.LedgerChainSeparation.chain_y_checked part.1) c hc
+  have hb := List.all_eq_true.mp (Tile.Construction.Probe.LedgerChainSeparation.chain_y_checked
+      part.1) c hc
   simp only [decide_eq_true_eq] at hb
   change mv.1 1 ≤ 25
   rw [← he]
@@ -322,7 +327,8 @@ theorem complete_off_apex (C M : ℕ) (ds : List Bool)
   have hx := apexLocal_x_lower C M (val ds) k
   have hz := Tile.Construction.Native.IntakeSeparation.apexLocal_z C M (val ds) k
   rw [he] at hx hz
-  have hp := complete_east_y Tile.Construction.Native.ProbeTailLawU.refP5 C M ds hlen hh pl hpl hx hz
+  have hp := complete_east_y Tile.Construction.Native.ProbeTailLawU.refP5 C M ds hlen hh pl hpl hx
+      hz
   have ha := Tile.Construction.Native.ApexGeometryReduction.apexLocal_y_lower C M (val ds) k
   rw [he] at ha
   omega

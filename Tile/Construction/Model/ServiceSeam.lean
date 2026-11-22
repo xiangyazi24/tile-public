@@ -164,8 +164,8 @@ import all Init.Core
 # The TDN_12 / Q6SER seam, per delivery (BOARD I2, the source analysis §4.1)
 
 All statements are in the **consumer frame** of `Tile.Construction.Passes.Tdn.KPass.cAt_consumer`
-(= the normalized Q6SER frame of `Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin`, gate `(-1,1,0)`, first LU
-`(-1,1,1)`): the final TDN pass over the row `b :: w` (`n = |w|`) sits at base
+(= the normalized Q6SER frame of `Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin`, gate
+`(-1,1,0)`, first LU `(-1,1,1)`): the final TDN pass over the row `b :: w` (`n = |w|`) sits at base
 `consumerBase n = (32 n, -17, 7)`, its template cell `c` at slot `k` lands on
 `(c.x - 32 k + 32 n, c.y - 17, c.z + 7)`; Q6SER column `j` (reading bit `j` of
 the same row) places geometry cell `q` at `cp j q = (32 j + q.x, q.y, q.z)`.  So
@@ -191,8 +191,8 @@ is such a cell.
   (edge, stamp, word), not per chain or per parity.
 * `tdn_cells_e_odd_q6ser_disjoint`: the real schedules.  The positions of the TDN
   position schedule at parity `e` (`fullCells`, consumer base) and the placements of
-  the real odd Q6SER row (`Tile.Construction.Prefix.ReaderChainMaterial.qSchedule`) over the same word never
-  share a position (`tdn_e_odd_q6ser_disjoint`, the same for the numeric pass
+  the real odd Q6SER row (`Tile.Construction.Prefix.ReaderChainMaterial.qSchedule`) over the same
+  word never share a position (`tdn_e_odd_q6ser_disjoint`, the same for the numeric pass
   `fullSched`, is in module `R5TdnNumericBridge`).  The even Q6SER after TDN `o` is covered at
   the template level by
   `seam_frame`; its schedule-level link (`PassDriverQ6serEven` geometry) is not
@@ -238,14 +238,16 @@ open Tile.ATAM.R5Service (Edge)
 /-- The station geometry `g` of the Q6SER of parity `odd` (`true`: `Q6serGen`,
 `false`: `Q6serGenEven`), as lattice triples. -/
 def qGeo (odd : Bool) (g : ℕ) : List Cell :=
-  (if odd then Tile.Construction.Prefix.Q6serGen.qgeom g else Tile.Construction.Prefix.Q6serGenEven.qgeom g).map posCell
+  (if odd then Tile.Construction.Prefix.Q6serGen.qgeom g else
+                  Tile.Construction.Prefix.Q6serGenEven.qgeom g).map posCell
 
 /-- The bit a geometry reads: `1, 2, 6` read `1`, the others `0`. -/
 def geoBit (g : ℕ) : Bool := g == 1 || g == 2 || g == 6
 
 /-- **Odd Q6SER**: a station's geometry is one of the seven and reads its bit. -/
 theorem geo_odd (s : Tile.Construction.Prefix.Q6serGen.QState) : ∀ b,
-    Tile.Construction.Prefix.Q6serGen.qgeoOf s b < 7 ∧ geoBit (Tile.Construction.Prefix.Q6serGen.qgeoOf s b) = b := by
+    Tile.Construction.Prefix.Q6serGen.qgeoOf s b < 7 ∧
+        geoBit (Tile.Construction.Prefix.Q6serGen.qgeoOf s b) = b := by
   cases s <;> intro b <;> cases b <;> decide
 
 /-- Geometry extents used by the check: `y ≥ -1`. The odd geometries are the source station
@@ -316,7 +318,8 @@ theorem cAt_consumer_coords (n k : ℕ) (c : Cell) :
 
 theorem cp_coords (j : ℤ) (q : Cell) :
     cp j q 0 = 32 * j + q.1 ∧ cp j q 1 = q.2.1 ∧ cp j q 2 = q.2.2 := by
-  simp [cp, Tile.Construction.Chain.Chain.cellPos, Tile.Construction.Chain.Chain.addCell, Tile.Construction.Chain.Chain.col,
+  simp [cp, Tile.Construction.Chain.Chain.cellPos, Tile.Construction.Chain.Chain.addCell,
+      Tile.Construction.Chain.Chain.col,
     Tile.Checker.TreeStock.pos]
 
 /-- **The seam in the consumer frame, per delivery** (all `n`, all words): a
@@ -445,7 +448,8 @@ theorem recvCell_injective (n : ℕ) (e : Edge) : Function.Injective (recvCell n
     have h0 := h' 0
     have h1 := h' 1
     have h2 := h' 2
-    simp only [Tile.Construction.Chain.RetentionCommit.at_, Tile.Construction.Chain.RetentionHome.vec, add_right_inj] at h0 h1 h2
+    simp only [Tile.Construction.Chain.RetentionCommit.at_,
+        Tile.Construction.Chain.RetentionHome.vec, add_right_inj] at h0 h1 h2
     ext
     · simpa using h0
     · simpa using h1

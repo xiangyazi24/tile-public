@@ -12,26 +12,28 @@ import Tile.Construction.Prefix.PrefixeTypedOwned
 /-!
 # `BaseOwned`: the owned receiver law inside the typed Z10B base, on the station routes
 
-`Tile.Construction.Family.OwnedSource.BaseOwned`: a Z10B source tile `x` (frame 0) receiving, across a face whose
-neighbour is not yet occupied at every occurrence of the tile in the route, the spelled label of
-a station tile `u` of the route (the fork excluded) is itself a spelled odd station tile.
+`Tile.Construction.Family.OwnedSource.BaseOwned`: a Z10B source tile `x` (frame 0) receiving, across
+a face whose neighbour is not yet occupied at every occurrence of the tile in the route, the spelled
+label of a station tile `u` of the route (the fork excluded) is itself a spelled odd station tile.
 
-Proof, by the component of `x` (`Z10BStructural.mem_base_stock`, `Tile.Construction.FrameZero.Core.mem_core_stock`):
+Proof, by the component of `x` (`Z10BStructural.mem_base_stock`,
+`Tile.Construction.FrameZero.Core.mem_core_stock`):
 
 * odd station component: `x` is a spelled station tile, done;
 * every other component: its face labels are classified (`Rcv`): a label under a fine odd head
-  (`Tile.Construction.Family.OwnedFrameZero.oddHeads`) is the working-reset entry `c43-r1-reset-start[o,Q6SER-complete]`
-  or the DROP7 head's launch literal `lo[o,o:kQ6SER.HEAD,3]`.  The classification is the
-  structural walk of `Tile.Construction.Family.OwnedBaseAtWalk` with the leaf predicate exchanged: stems separate
-  (`Tile.Construction.Family.OwnedBaseAtWalk.P_sep`), the PROBE components are off the namespace
-  (`Tile.Construction.Prefix.PrefixeTypedProbe`), and the two literals are named.  The presented label is under a fine
-  odd head (`Tile.Construction.Family.OwnedPresent.oddPresents`), so it is one of the two literals:
+  (`Tile.Construction.Family.OwnedFrameZero.oddHeads`) is the working-reset entry
+  `c43-r1-reset-start[o,Q6SER-complete]` or the DROP7 head's launch literal `lo[o,o:kQ6SER.HEAD,3]`.
+  The classification is the structural walk of `Tile.Construction.Family.OwnedBaseAtWalk` with the
+  leaf predicate exchanged: stems separate (`Tile.Construction.Family.OwnedBaseAtWalk.P_sep`), the
+  PROBE components are off the namespace (`Tile.Construction.Prefix.PrefixeTypedProbe`), and the two
+  literals are named.  The presented label is under a fine odd head
+  (`Tile.Construction.Family.OwnedPresent.oddPresents`), so it is one of the two literals:
   - the reset entry is `labelSpell (.resetStart true .complete)` (spelling injectivity,
-    `Tile.Construction.Family.OwnedSpellInj.labelSpell_injective`), and no station tile before the fork carries a
-    `resetStart` label (`xsT_noRes`, typed, one case per piece);
+    `Tile.Construction.Family.OwnedSpellInj.labelSpell_injective`), and no station tile before the
+    fork carries a `resetStart` label (`xsT_noRes`, typed, one case per piece);
   - the launch literal is `labelSpell (.north (.lo true .head 3))`, which sits only on the `zm`
-    face of the LU cell (`Tile.Construction.Family.OwnedStation.station_lo_head`), whose neighbour is the parent
-    cell, occupied at every occurrence: the face is exempt.
+    face of the LU cell (`Tile.Construction.Family.OwnedStation.station_lo_head`), whose neighbour
+    is the parent cell, occupied at every occurrence: the face is exempt.
 
 No `sorry`, `axiom` or `native_decide`; no stock enumeration.
 -/
@@ -40,7 +42,8 @@ set_option autoImplicit false
 
 namespace Tile.Construction.Family.OwnedBaseRecv
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
 
 open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
 open Tile.Checker.TreeStock (pos xm xp ym yp zm zp)
@@ -147,7 +150,8 @@ theorem backwrite_noRes : ∀ m ∈ backwritePiece, NoRes m.2 := by
   intro m hm e l h
   obtain ⟨i, -, rfl⟩ := List.mem_map.mp hm
   replace h : backwriteTile i e = some l := h
-  simp only [backwriteTile, Tile.Construction.Prefix.Backwrite.incoming, Tile.Construction.Prefix.Backwrite.outgoing] at h
+  simp only [backwriteTile, Tile.Construction.Prefix.Backwrite.incoming,
+      Tile.Construction.Prefix.Backwrite.outgoing] at h
   split_ifs at h <;> res_close h
 
 theorem guide_noRes (next : State) : ∀ m ∈ guidePiece true next, NoRes m.2 := by
@@ -193,7 +197,8 @@ theorem spell_resetEntry :
     labelSpell (.resetStart true .complete) = Tile.Construction.Prefix.WorkingReset.resetEntry := by
   decide +kernel
 
-theorem spell_portLabel : labelSpell (.north (.lo true .head 3)) = Tile.Construction.Labels.DRPString.portLabel := by
+theorem spell_portLabel : labelSpell (.north (.lo true .head 3)) =
+    Tile.Construction.Labels.DRPString.portLabel := by
   decide +kernel
 
 /-! ## 3. String: the seven non-station components -/
@@ -201,7 +206,8 @@ theorem spell_portLabel : labelSpell (.north (.lo true .head 3)) = Tile.Construc
 /-- A face label of a non-station component: under a fine odd head it is one of the two
 shared literals. -/
 def Rcv (ℓ : String) : Prop :=
-  HeadIn oddHeads ℓ → ℓ = Tile.Construction.Prefix.WorkingReset.resetEntry ∨ ℓ = Tile.Construction.Labels.DRPString.portLabel
+  HeadIn oddHeads ℓ → ℓ = Tile.Construction.Prefix.WorkingReset.resetEntry ∨ ℓ =
+      Tile.Construction.Labels.DRPString.portLabel
 
 theorem rcv_of_stem {ℓ : String} (h : StemIn P ℓ) : Rcv ℓ :=
   fun hh => absurd hh (not_headIn_of_stemIn P_sep h)
@@ -226,17 +232,22 @@ macro "rcv_tac" : tactic =>
 
 /-! ### Seed block -/
 
-theorem leg_rcv (l : Tile.Construction.Labels.LegSource.Label) : Rcv (Tile.Construction.Labels.LegSource.spell l) := by
-  cases l <;> (try (rename_i b; cases b)) <;> dsimp only [Tile.Construction.Labels.LegSource.spell] <;> rcv_tac
+theorem leg_rcv (l : Tile.Construction.Labels.LegSource.Label) :
+    Rcv (Tile.Construction.Labels.LegSource.spell l) := by
+  cases
+      l <;> (try (rename_i b; cases
+              b)) <;> dsimp only [Tile.Construction.Labels.LegSource.spell] <;> rcv_tac
 
 theorem root_rcv : Rcv Tile.Construction.FrameZero.Seed.privateRootGlue := by
   dsimp only [Tile.Construction.FrameZero.Seed.privateRootGlue]
   rcv_tac
 
-theorem seed_rcv : ∀ τ ∈ Tile.Construction.FrameZero.Seed.family.stock, ∀ (e : Direction 3) (l : String),
+theorem seed_rcv : ∀ τ ∈ Tile.Construction.FrameZero.Seed.family.stock, ∀ (e : Direction 3)
+    (l : String),
     τ e = some l → Rcv l := by
   intro τ ht e l hl
-  have hleg (r : Tile.Construction.Labels.LegSource.Role) (h : Tile.Construction.Labels.LegSource.tile r e = some l) :
+  have hleg (r : Tile.Construction.Labels.LegSource.Role)
+      (h : Tile.Construction.Labels.LegSource.tile r e = some l) :
       Rcv l := by
     obtain ⟨m, rfl⟩ := Tile.Construction.Labels.LegSource.tile_face r e _ h
     exact leg_rcv m
@@ -245,7 +256,8 @@ theorem seed_rcv : ∀ τ ∈ Tile.Construction.FrameZero.Seed.family.stock, ∀
   rcases ht with ((hs | hc) | hp) | hr
   · obtain ⟨r, _, _, rfl⟩ := (Tile.Construction.FrameZero.Seed.mem_support_stock τ).mp hs
     exact hleg r hl
-  · rw [Tile.Construction.FrameZero.Seed.controllerFamily, Tile.Construction.Family.Family.stock_ofList] at hc
+  · rw [Tile.Construction.FrameZero.Seed.controllerFamily,
+      Tile.Construction.Family.Family.stock_ofList] at hc
     simp only [List.mem_toFinset, List.mem_map] at hc
     obtain ⟨r, _, rfl⟩ := hc
     exact hleg r hl
@@ -253,13 +265,15 @@ theorem seed_rcv : ∀ τ ∈ Tile.Construction.FrameZero.Seed.family.stock, ∀
     subst τ
     rcases e with ⟨axis, sign⟩
     fin_cases axis <;> cases sign <;>
-      simp [Tile.Construction.FrameZero.Seed.predecessorTile, Tile.Construction.Family.FamiliesSmall.mk, xm, xp, ym, yp, zm] at hl
+      simp [Tile.Construction.FrameZero.Seed.predecessorTile,
+          Tile.Construction.Family.FamiliesSmall.mk, xm, xp, ym, yp, zm] at hl
     all_goals (subst hl; exact leg_rcv .predecessor)
   · rw [Tile.Construction.FrameZero.Seed.mem_root_stock] at hr
     subst τ
     rcases e with ⟨axis, sign⟩
     fin_cases axis <;> cases sign <;>
-      simp [Tile.Construction.FrameZero.Seed.rootTile, Tile.Construction.Family.FamiliesSmall.mk, xm, xp, ym, yp, zm] at hl
+      simp [Tile.Construction.FrameZero.Seed.rootTile, Tile.Construction.Family.FamiliesSmall.mk,
+          xm, xp, ym, yp, zm] at hl
     all_goals (subst hl; exact root_rcv)
 
 /-! ### DROP block -/
@@ -285,7 +299,8 @@ theorem oldLaunch_rcv : Rcv (Tile.Construction.Labels.DRPString.oldLaunch false)
 theorem private_prefix_rcv (g : String) : Rcv ("DRP7_Q6SER_PRIVATE:" ++ g) := by
   rcv_tac
 
-theorem old_rcv : ∀ τ ∈ Tile.Construction.FrameZero.Drop.oldFamily.stock, ∀ (e : Direction 3) (l : String),
+theorem old_rcv : ∀ τ ∈ Tile.Construction.FrameZero.Drop.oldFamily.stock, ∀ (e : Direction 3)
+    (l : String),
     τ e = some l → Rcv l := by
   intro τ hτ e l hl
   by_contra hn
@@ -308,7 +323,8 @@ theorem private_rcv : ∀ τ ∈ Tile.Construction.FrameZero.Drop.privateFamily.
     (fun g hg => hn (hg ▸ private_prefix_rcv g))] at hm
   exact Finset.notMem_empty _ hm
 
-theorem drop_rcv : ∀ τ ∈ Tile.Construction.FrameZero.Drop.family.stock, ∀ (e : Direction 3) (l : String),
+theorem drop_rcv : ∀ τ ∈ Tile.Construction.FrameZero.Drop.family.stock, ∀ (e : Direction 3)
+    (l : String),
     τ e = some l → Rcv l := by
   intro τ hτ e l hl
   rw [Tile.Construction.FrameZero.Drop.family_stock, Finset.mem_union] at hτ
@@ -333,11 +349,13 @@ theorem reset_first_rcv (a : Tile.Construction.Prefix.Stitch.ResetPhase) :
 theorem reset_final_rcv (a : Tile.Construction.Prefix.Stitch.ResetPhase) :
     Rcv (Tile.Construction.Prefix.WorkingReset.finalLabel a) := by
   cases a <;> dsimp only [Tile.Construction.Prefix.WorkingReset.finalLabel,
-    Tile.Construction.Prefix.WorkingReset.returnEntry, Tile.Construction.Prefix.WorkingReset.namespaceReset] <;> rcv_tac
+    Tile.Construction.Prefix.WorkingReset.returnEntry,
+        Tile.Construction.Prefix.WorkingReset.namespaceReset] <;> rcv_tac
 
 theorem reset_edge_rcv (a : Tile.Construction.Prefix.Stitch.ResetPhase) (k : Nat) :
     Rcv (Tile.Construction.Prefix.WorkingReset.edge a k) := by
-  dsimp only [Tile.Construction.Prefix.WorkingReset.edge, Tile.Construction.Prefix.WorkingReset.namespaceReset]
+  dsimp only [Tile.Construction.Prefix.WorkingReset.edge,
+      Tile.Construction.Prefix.WorkingReset.namespaceReset]
   rcv_tac
 
 theorem reset_role_rcv (r : Tile.Construction.Prefix.WorkingReset.ResetRole) (e : Direction 3)
@@ -345,7 +363,8 @@ theorem reset_role_rcv (r : Tile.Construction.Prefix.WorkingReset.ResetRole) (e 
   cases r with
   | inl pi =>
     obtain ⟨a, i⟩ := pi
-    simp only [Tile.Construction.Prefix.WorkingReset.faces, Tile.Construction.Prefix.WorkingReset.resetTile] at h
+    simp only [Tile.Construction.Prefix.WorkingReset.faces,
+        Tile.Construction.Prefix.WorkingReset.resetTile] at h
     split_ifs at h <;> simp only [Option.some.injEq] at h
     all_goals subst h
     all_goals first
@@ -354,7 +373,8 @@ theorem reset_role_rcv (r : Tile.Construction.Prefix.WorkingReset.ResetRole) (e 
       | with_reducible exact reset_edge_rcv _ _
   | inr b =>
     cases b <;>
-      simp only [Tile.Construction.Prefix.WorkingReset.faces, Tile.Construction.Prefix.WorkingReset.resetFork,
+      simp only [Tile.Construction.Prefix.WorkingReset.faces,
+          Tile.Construction.Prefix.WorkingReset.resetFork,
         Bool.false_eq_true, ↓reduceIte] at h <;>
       split_ifs at h <;> simp only [Option.some.injEq] at h
     all_goals subst h
@@ -371,8 +391,10 @@ theorem reset_rcv : ∀ τ ∈ Tile.Construction.Prefix.WorkingReset.family.stoc
   rw [← hr] at h
   exact reset_role_rcv r e l h
 
-theorem return_port_rcv (a : Tile.Construction.Prefix.Return.Port) : Rcv (Tile.Construction.Prefix.Return.spell a) := by
-  cases a <;> dsimp only [Tile.Construction.Prefix.Return.spell, Tile.Construction.Prefix.Return.lab] <;> rcv_tac
+theorem return_port_rcv (a : Tile.Construction.Prefix.Return.Port) :
+    Rcv (Tile.Construction.Prefix.Return.spell a) := by
+  cases a <;> dsimp only [Tile.Construction.Prefix.Return.spell,
+                  Tile.Construction.Prefix.Return.lab] <;> rcv_tac
 
 theorem return_rcv : ∀ τ ∈ Tile.Construction.Prefix.Return.family.stock,
     ∀ (e : Direction 3) (l : String), τ e = some l → Rcv l := by
@@ -381,15 +403,19 @@ theorem return_rcv : ∀ τ ∈ Tile.Construction.Prefix.Return.family.stock,
   obtain ⟨r, hr⟩ := Tile.Construction.Prefix.Return.recipe.gen_surjective i
   change Tile.Construction.Prefix.Return.recipe.gen i e = some l at h
   rw [← hr] at h
-  change (Tile.Construction.Prefix.Return.typedFaces r e).map Tile.Construction.Prefix.Return.spell = some l at h
+  change (Tile.Construction.Prefix.Return.typedFaces r e).map
+      Tile.Construction.Prefix.Return.spell = some l at h
   obtain ⟨m, _, rfl⟩ := Option.map_eq_some_iff.mp h
   exact return_port_rcv m
 
-theorem seal_port_rcv (a : Tile.Construction.Prefix.SealLN.Port) : Rcv (Tile.Construction.Prefix.SealLN.spell a) := by
+theorem seal_port_rcv (a : Tile.Construction.Prefix.SealLN.Port) :
+    Rcv (Tile.Construction.Prefix.SealLN.spell a) := by
   cases a with
   | launch =>
-    exact rcv_of_off (Tile.Construction.Prefix.PrefixeTypedProbe.probe_label_off (.north (.lo false .head 3)))
-  | _ => dsimp only [Tile.Construction.Prefix.SealLN.spell, Tile.Construction.Prefix.SealLN.oddNamespace,
+    exact rcv_of_off (Tile.Construction.Prefix.PrefixeTypedProbe.probe_label_off
+        (.north (.lo false .head 3)))
+  | _ => dsimp only [Tile.Construction.Prefix.SealLN.spell,
+      Tile.Construction.Prefix.SealLN.oddNamespace,
       Tile.Construction.Prefix.WorkingReset.returnExit]; rcv_tac
 
 theorem seal_rcv : ∀ τ ∈ Tile.Construction.Prefix.SealLN.family.stock,
@@ -399,7 +425,8 @@ theorem seal_rcv : ∀ τ ∈ Tile.Construction.Prefix.SealLN.family.stock,
   obtain ⟨r, hr⟩ := Tile.Construction.Prefix.SealLN.recipe.gen_surjective i
   change Tile.Construction.Prefix.SealLN.recipe.gen i e = some l at h
   rw [← hr] at h
-  change (Tile.Construction.Prefix.SealLN.typedFaces r e).map Tile.Construction.Prefix.SealLN.spell = some l at h
+  change (Tile.Construction.Prefix.SealLN.typedFaces r e).map
+      Tile.Construction.Prefix.SealLN.spell = some l at h
   obtain ⟨m, _, rfl⟩ := Option.map_eq_some_iff.mp h
   exact seal_port_rcv m
 
@@ -463,7 +490,8 @@ theorem baseOwned : BaseOwned := by
     rcases hcore with hodd | hreset | hret | hseal | hps | hpr
     · change x ∈ Tile.Construction.Prefix.OddFamily.stationFamily.stock.image
         physicalSpell
-      rw [Tile.Construction.Prefix.OddFamily.stringFamily, Tile.Construction.Family.Family.stock_map] at hodd
+      rw [Tile.Construction.Prefix.OddFamily.stringFamily,
+          Tile.Construction.Family.Family.stock_map] at hodd
       exact hodd
     · exact (absurd_of_rcv hk hl he (reset_rcv x hreset _ _ hxe')).elim
     · exact (absurd_of_rcv hk hl he (return_rcv x hret _ _ hxe')).elim

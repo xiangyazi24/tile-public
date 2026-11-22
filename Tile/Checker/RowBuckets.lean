@@ -110,7 +110,8 @@ theorem indexBucket_bucketsOf (codes : Array Nat) {n c : Nat} (hc : c < n) :
 theorem indexBucket_bucketsOf_of_le (codes : Array Nat) {n c : Nat} (hc : n ≤ c) :
     indexBucket (bucketsOf codes n) c = #[] := by
   unfold indexBucket bucketsOf
-  have hlen : ((List.range n).map fun c => (codeBucketFrom c 0 codes.toList).toArray).length ≤ c := by
+  have hlen : ((List.range n).map fun c => (codeBucketFrom c 0 codes.toList).toArray).length ≤
+      c := by
     rw [List.length_map, List.length_range]
     exact hc
   rw [List.getElem?_toArray, List.getElem?_eq_none hlen]

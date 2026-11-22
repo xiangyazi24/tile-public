@@ -29,27 +29,30 @@ moves (`Tile.Construction.Passes.Fup.Links.placed`) of
   `fanStation` columns `0, …, L-1`, `fanReset`, `(fanHead).take (bayForkNat bay + 1)`, `fanGate bay`
 
 form one serial chain (`fan_serial`): the gate's parent is the head tile of index
-`bayForkNat bay` (`Dispatch.FanBranch`, `Tile.Construction.Passes.Fan.HeadBays.bay_gate_face`).  The last FUP head
-tile (pass `8`) links to the first FAN station tile (`fup_fan_seam`, `PieceJoin.fupFan`), so the
-whole FUP+FAN trunk is serial (`fupFan_serial`).
+`bayForkNat bay` (`Dispatch.FanBranch`, `Tile.Construction.Passes.Fan.HeadBays.bay_gate_face`).  The
+last FUP head tile (pass `8`) links to the first FAN station tile (`fup_fan_seam`,
+`PieceJoin.fupFan`), so the whole FUP+FAN trunk is serial (`fupFan_serial`).
 
 Every link inside a FAN piece comes from an installed structural route certificate in the
 reference system `Tile.Construction.Passes.Fan.J.refFanS` (structural stock, unit glue):
 `Tile.Construction.Passes.Fan.DriverRoute.fan_obligations_route` (stations with their exits),
-`Tile.Construction.Passes.Fan.ReleaseTailFork.tailPiece_fork_lower_route` (reset tail, tail fork, first lower
-cell), `Tile.Construction.Passes.Fan.LowerSteps.lower_range_route` and `Tile.Construction.Passes.Fan.LowerWestRoute.lowerWestRoute_ok`
-(the first segment), `Tile.Construction.Passes.Fan.MiddleSegmentIdentity.middle_segment_route_ok` (the other
-segments), `Tile.Construction.Passes.Fan.HeadRanges.headA/B/C_route` (the head ranges).  A checked step is a face
-match (`localStep_link`, through the canonical port index).  The fork seams (middle fork to the
+`Tile.Construction.Passes.Fan.ReleaseTailFork.tailPiece_fork_lower_route` (reset tail, tail fork,
+first lower cell), `Tile.Construction.Passes.Fan.LowerSteps.lower_range_route` and
+`Tile.Construction.Passes.Fan.LowerWestRoute.lowerWestRoute_ok` (the first segment),
+`Tile.Construction.Passes.Fan.MiddleSegmentIdentity.middle_segment_route_ok` (the other segments),
+`Tile.Construction.Passes.Fan.HeadRanges.headA/B/C_route` (the head ranges).  A checked step is a
+face match (`localStep_link`, through the canonical port index).  The fork seams (middle fork to the
 next lower cell, last middle fork to the head, the two continuing head forks, the gate) are
 literal face facts of the fork tiles.  Pieces are rigid translates of the `x = 31` normal form
 (`segment_piece_shift`, `tail_piece_shift`).
 
-The FUP-to-FAN seam uses the installed handoff check (`Tile.Construction.Passes.Fup.FanTables.fan_handoff_check`),
-the literal FUP launch row (`Tile.Construction.Intake.MigratedCore.fupLaunchTile_row`) and one string identity per
-side: `Tile.Construction.Passes.Fan.String.labelName side` of the FAN header port is the FUP handoff label
-`Tile.Construction.Passes.Fup.String.fanEven/fanOdd side` (`fan_header_label`), proved with a replacement certificate
-(`Tile.Construction.Labels.StringReplaceCertificate`), not by reducing `String.replace`.
+The FUP-to-FAN seam uses the installed handoff check
+(`Tile.Construction.Passes.Fup.FanTables.fan_handoff_check`), the literal FUP launch row
+(`Tile.Construction.Intake.MigratedCore.fupLaunchTile_row`) and one string identity per side:
+`Tile.Construction.Passes.Fan.String.labelName side` of the FAN header port is the FUP handoff label
+`Tile.Construction.Passes.Fup.String.fanEven/fanOdd side` (`fan_header_label`), proved with a
+replacement certificate (`Tile.Construction.Labels.StringReplaceCertificate`), not by reducing
+`String.replace`.
 
 No table, stock or entry list is decided here.
 -/
@@ -66,14 +69,17 @@ open Tile.Construction.Passes.Fan.Core (Label Parity Bay State)
 open Tile.Construction.Intake.DeliveryLinks (Move SLink Serial)
 open Tile.Construction.Passes.Out.OutgoingSource (NativeFrame StringMove stationOrigin)
 open Tile.Construction.Passes.Out.OutgoingSource.Dispatch (Root SourcePiece fanTile fupTile)
-open Tile.Construction.Passes.Fup.Links (Ch PathTo Seam placed serial_cons_iff serial_of_path path_glue path_flatMap
+open Tile.Construction.Passes.Fup.Links (Ch PathTo Seam placed serial_cons_iff serial_of_path
+    path_glue path_flatMap
   head?_flatMap head?_append_of serial_append_of_seam seam_congr ne_nil_of_head? phi rawAt
   RLink check_last_link pos_zero stationOrigin_pos shift_place ofsAt_shift)
 
-attribute [local irreducible] Tile.Construction.Passes.Fan.J.refFanS Tile.Construction.Passes.Fan.Route.headPoints
+attribute [local irreducible] Tile.Construction.Passes.Fan.J.refFanS
+    Tile.Construction.Passes.Fan.Route.headPoints
   Tile.Construction.Passes.Fan.StructuralCanonicalInventory.canonicalFanFamily
   Tile.Checker.FiniteSingletonTrace.canonicalIndex
-  Tile.Construction.Passes.Fan.Route.segmentPiece Tile.Construction.Passes.Fan.LowerWestRoute.lowerWestRoute
+  Tile.Construction.Passes.Fan.Route.segmentPiece
+      Tile.Construction.Passes.Fan.LowerWestRoute.lowerWestRoute
 
 /-! ## 1. Header label of the FAN launch, every side -/
 
@@ -87,13 +93,16 @@ open Tile.Construction.Passes.Fan.Core (Label Parity Bay State)
 open Tile.Construction.Intake.DeliveryLinks (Move SLink Serial)
 open Tile.Construction.Passes.Out.OutgoingSource (NativeFrame StringMove stationOrigin)
 open Tile.Construction.Passes.Out.OutgoingSource.Dispatch (Root SourcePiece fanTile fupTile)
-open Tile.Construction.Passes.Fup.Links (Ch PathTo Seam placed serial_cons_iff serial_of_path path_glue path_flatMap
+open Tile.Construction.Passes.Fup.Links (Ch PathTo Seam placed serial_cons_iff serial_of_path
+    path_glue path_flatMap
   head?_flatMap head?_append_of serial_append_of_seam seam_congr ne_nil_of_head? phi rawAt
   RLink check_last_link pos_zero stationOrigin_pos shift_place ofsAt_shift)
-attribute [local irreducible] Tile.Construction.Passes.Fan.J.refFanS Tile.Construction.Passes.Fan.Route.headPoints
+attribute [local irreducible] Tile.Construction.Passes.Fan.J.refFanS
+    Tile.Construction.Passes.Fan.Route.headPoints
   Tile.Construction.Passes.Fan.StructuralCanonicalInventory.canonicalFanFamily
   Tile.Checker.FiniteSingletonTrace.canonicalIndex
-  Tile.Construction.Passes.Fan.Route.segmentPiece Tile.Construction.Passes.Fan.LowerWestRoute.lowerWestRoute
+  Tile.Construction.Passes.Fan.Route.segmentPiece
+      Tile.Construction.Passes.Fan.LowerWestRoute.lowerWestRoute
 
 open Tile.Construction.Passes.Fan.Spelling
 open Tile.Construction.Labels.StringReplaceCertificate
@@ -173,8 +182,10 @@ theorem no_bf0 (side : Fin 4) (q : Bool) (r : String) :
 /-- **The FAN header port of every side is the FUP handoff label.** -/
 theorem fan_header_label (side : Fin 4) (q : Bool) :
     Tile.Construction.Passes.Fan.String.labelName side (.north (.lo q .header 3)) =
-      if q then Tile.Construction.Passes.Fup.String.fanOdd side else Tile.Construction.Passes.Fup.String.fanEven side := by
-  simp only [Tile.Construction.Passes.Fan.String.labelName, Tile.Construction.Passes.Fan.String.sideSpell, spell_header, fan0_replace, no_bf0]
+      if q then Tile.Construction.Passes.Fup.String.fanOdd side else
+                  Tile.Construction.Passes.Fup.String.fanEven side := by
+  simp only [Tile.Construction.Passes.Fan.String.labelName,
+      Tile.Construction.Passes.Fan.String.sideSpell, spell_header, fan0_replace, no_bf0]
   fin_cases side <;> cases q <;> decide +kernel
 
 end Tile.Construction.Passes.Fan.Links.HeaderLabel
@@ -187,13 +198,16 @@ open Tile.Construction.Passes.Fan.Core (Label Parity Bay State)
 open Tile.Construction.Intake.DeliveryLinks (Move SLink Serial)
 open Tile.Construction.Passes.Out.OutgoingSource (NativeFrame StringMove stationOrigin)
 open Tile.Construction.Passes.Out.OutgoingSource.Dispatch (Root SourcePiece fanTile fupTile)
-open Tile.Construction.Passes.Fup.Links (Ch PathTo Seam placed serial_cons_iff serial_of_path path_glue path_flatMap
+open Tile.Construction.Passes.Fup.Links (Ch PathTo Seam placed serial_cons_iff serial_of_path
+    path_glue path_flatMap
   head?_flatMap head?_append_of serial_append_of_seam seam_congr ne_nil_of_head? phi rawAt
   RLink check_last_link pos_zero stationOrigin_pos shift_place ofsAt_shift)
-attribute [local irreducible] Tile.Construction.Passes.Fan.J.refFanS Tile.Construction.Passes.Fan.Route.headPoints
+attribute [local irreducible] Tile.Construction.Passes.Fan.J.refFanS
+    Tile.Construction.Passes.Fan.Route.headPoints
   Tile.Construction.Passes.Fan.StructuralCanonicalInventory.canonicalFanFamily
   Tile.Checker.FiniteSingletonTrace.canonicalIndex
-  Tile.Construction.Passes.Fan.Route.segmentPiece Tile.Construction.Passes.Fan.LowerWestRoute.lowerWestRoute
+  Tile.Construction.Passes.Fan.Route.segmentPiece
+      Tile.Construction.Passes.Fan.LowerWestRoute.lowerWestRoute
 
 /-! ## 2. Raw FAN links from the structural route certificates -/
 
@@ -277,28 +291,33 @@ theorem fch_translate (v : Position 3) : ∀ {x : FMove} {l : List FMove}, FCh x
 def phiF (side : Fin 4) (f : NativeFrame) (m : FMove) : Move :=
   (f.place m.1, fanTile side m.2)
 
-theorem sLink_phiF {side : Fin 4} {f : NativeFrame} (hf : f.turn = Tile.Construction.Passes.Fan.String.outerFrame side)
+theorem sLink_phiF {side : Fin 4} {f : NativeFrame}
+    (hf : f.turn = Tile.Construction.Passes.Fan.String.outerFrame side)
     {a b : FMove} (h : FLink a b) : SLink (phiF side f a) (phiF side f b) := by
   obtain ⟨e, hpos, l, hb, ha⟩ := h
   have hlink := Tile.Construction.Intake.DeliveryLinks.frame_sLink f a.1 b.1
     (GlueLift.liftTile (Tile.Construction.Passes.Fan.String.labelName side) a.2)
-    (GlueLift.liftTile (Tile.Construction.Passes.Fan.String.labelName side) b.2) e hpos (Tile.Construction.Passes.Fan.String.labelName side l)
+    (GlueLift.liftTile (Tile.Construction.Passes.Fan.String.labelName side) b.2) e hpos
+        (Tile.Construction.Passes.Fan.String.labelName side l)
     (by simp [GlueLift.liftTile_apply, hb]) (by simp [GlueLift.liftTile_apply, ha])
   unfold phiF fanTile
   rw [← hf]
   exact hlink
 
-theorem ch_phiF {side : Fin 4} {f : NativeFrame} (hf : f.turn = Tile.Construction.Passes.Fan.String.outerFrame side) :
+theorem ch_phiF {side : Fin 4} {f : NativeFrame} (hf : f.turn =
+    Tile.Construction.Passes.Fan.String.outerFrame side) :
     ∀ {x : FMove} {l : List FMove}, FCh x l → Ch (phiF side f x) (l.map (phiF side f))
   | _, [], _ => trivial
   | _, _ :: _, h => ⟨sLink_phiF hf h.1, ch_phiF hf h.2⟩
 
-theorem serial_of_fch {side : Fin 4} {f : NativeFrame} (hf : f.turn = Tile.Construction.Passes.Fan.String.outerFrame side)
+theorem serial_of_fch {side : Fin 4} {f : NativeFrame}
+    (hf : f.turn = Tile.Construction.Passes.Fan.String.outerFrame side)
     {x : FMove} {l : List FMove} (h : FCh x l) : Serial ((x :: l).map (phiF side f)) := by
   rw [List.map_cons, serial_cons_iff]
   exact ch_phiF hf h
 
-theorem path_of_route {side : Fin 4} {f : NativeFrame} (hf : f.turn = Tile.Construction.Passes.Fan.String.outerFrame side)
+theorem path_of_route {side : Fin 4} {f : NativeFrame}
+    (hf : f.turn = Tile.Construction.Passes.Fan.String.outerFrame side)
     {S : System 3 Label} {occ : Finset (Position 3)} {l : List FMove} {y : FMove} (v : Position 3)
     (h : RouteOK S (Tile.Checker.FiniteSingletonTrace.canonicalIndex S.tileSet) occ (l ++ [y])) :
     PathTo ((l.map (translateMove v)).map (phiF side f)) (phiF side f (translateMove v y)) := by
@@ -319,7 +338,8 @@ theorem translateMove_zero (m : FMove) : translateMove 0 m = m := by
 /-- The reference system of the structural FAN stock. -/
 abbrev refS : System 3 Label := Tile.Construction.Passes.Fan.J.refFanS
 
-theorem refS_stock : refS.tileSet = Tile.Construction.Passes.Fan.StructuralCanonicalInventory.canonicalFanFamily.stock :=
+theorem refS_stock : refS.tileSet =
+    Tile.Construction.Passes.Fan.StructuralCanonicalInventory.canonicalFanFamily.stock :=
   Tile.Construction.Passes.Fan.J.refFanS_tileSet
 
 theorem refS_pos : ∀ g, 0 < refS.glue.strength g := Tile.Construction.Passes.Fan.J.refFanS_pos
@@ -328,7 +348,8 @@ section Root
 
 variable (root : Root)
 
-theorem fanFrame_turn : root.fanFrame.turn = Tile.Construction.Passes.Fan.String.outerFrame root.side := by
+theorem fanFrame_turn : root.fanFrame.turn = Tile.Construction.Passes.Fan.String.outerFrame
+    root.side := by
   rw [show root.fanFrame.turn = root.frame.turn from rfl, root.frame_eq,
     Tile.Construction.Passes.Fup.Links.cbpFrameIndex_eq_outerFrame]
   rfl
@@ -340,7 +361,8 @@ theorem fanStateAt_zero : root.fanStateAt 0 = .header := rfl
 
 theorem fanStateAt_succ (c : ℕ) (hc : c < root.fanWord.bits.length) :
     root.fanStateAt (c + 1) =
-      Tile.Construction.Passes.Fan.StructuralMachine.nextState (root.fanStateAt c) (root.fanWord.bits[c]'hc) := by
+      Tile.Construction.Passes.Fan.StructuralMachine.nextState (root.fanStateAt c)
+          (root.fanWord.bits[c]'hc) := by
   unfold Root.fanStateAt
   rw [List.take_succ, List.getElem?_eq_getElem hc, Option.toList_some,
     Tile.Construction.Passes.Fan.StructuralWord.fanRun_append]
@@ -357,7 +379,8 @@ theorem fanStation_placed (c : Fin root.fanWord.bits.length) :
       ((Tile.Construction.Passes.Fan.Station.stationPiece root.fanParity (root.fanStateAt c.val)
           (root.fanWord.bits[c.val]'c.isLt)).map (translateMove (pos (32 * (c.val : ℤ)) 0 0))).map
         (phiF root.side root.fanFrame) := by
-  rw [← stationOrigin_pos (D := Tile.Construction.Passes.Fan.Driver.fanDriver root.fanParity) rfl c.isLt]
+  rw [← stationOrigin_pos (D := Tile.Construction.Passes.Fan.Driver.fanDriver root.fanParity) rfl
+      c.isLt]
   simp only [placed, SourcePiece.moves, SourcePiece.frame, List.map_map]
   rfl
 
@@ -380,18 +403,21 @@ theorem fanStation_path (live : root.fanFinalState = .done) (c : Fin root.fanWor
     show Tile.Construction.Passes.Fan.StructuralMachine.nextState _ _ = _
     rw [← fanStateAt_succ root c.val c.isLt, hc, ← fanFinal_eq, live]
   exact path_of_route (fanFrame_turn root) _
-    (Tile.Construction.Passes.Fan.DriverRoute.fan_obligations_route refS refS_stock refS_pos root.fanParity
+    (Tile.Construction.Passes.Fan.DriverRoute.fan_obligations_route refS refS_stock refS_pos
+        root.fanParity
       _ _ _ hlive)
 
 theorem fanStation_head (c : Fin root.fanWord.bits.length) :
     (placed (.fanStation root c)).head? =
       some (phiF root.side root.fanFrame (translateMove (pos (32 * (c.val : ℤ)) 0 0)
-        (pos (-1) 1 1, Tile.Construction.Passes.Fan.StructuralReader.readerTile root.fanParity (root.fanStateAt c.val)
+        (pos (-1) 1 1, Tile.Construction.Passes.Fan.StructuralReader.readerTile root.fanParity
+            (root.fanStateAt c.val)
           false .lu))) := by
   rw [fanStation_placed, List.head?_map, List.head?_map]
   have h : (Tile.Construction.Passes.Fan.Station.stationPiece root.fanParity (root.fanStateAt c.val)
       (root.fanWord.bits[c.val]'c.isLt)).head? =
-      some (pos (-1) 1 1, Tile.Construction.Passes.Fan.StructuralReader.readerTile root.fanParity (root.fanStateAt c.val)
+      some (pos (-1) 1 1, Tile.Construction.Passes.Fan.StructuralReader.readerTile root.fanParity
+          (root.fanStateAt c.val)
         false .lu) :=
     Tile.Construction.Passes.Fan.Driver.template_head _ _ _
   rw [h]
@@ -419,7 +445,8 @@ theorem fanStations_path (live : root.fanFinalState = .done) :
         have := d.isLt
         omega
       rw [decide_eq_false hne]
-      have hst : root.fanStateAt d.val = Tile.Construction.Passes.Fan.StructuralMachine.nextState (root.fanStateAt c.val)
+      have hst : root.fanStateAt d.val = Tile.Construction.Passes.Fan.StructuralMachine.nextState
+          (root.fanStateAt c.val)
           (root.fanWord.bits[c.val]'c.isLt) := by
         rw [hcd]; exact fanStateAt_succ root c.val c.isLt
       rw [hst]
@@ -442,28 +469,36 @@ theorem tail_piece_shift (p : Parity) (x : Int) :
     Tile.Construction.Passes.Fan.Route.tailPiece p x =
       (Tile.Construction.Passes.Fan.Route.tailPiece p 31).map (translateMove (pos (x-31) 0 0)) := by
   apply List.ext_getElem
-  · simp [Tile.Construction.Passes.Fan.Route.tailPiece, Tile.Construction.Passes.Fan.Route.serialPiece,
+  · simp [Tile.Construction.Passes.Fan.Route.tailPiece,
+      Tile.Construction.Passes.Fan.Route.serialPiece,
       Tile.Construction.Passes.Fan.StructuralTranslate.tailPoints_length]
   · intro i hi hj
     have hbase : i < (Tile.Construction.Passes.Fan.Route.tailPoints 31).length := by
-      simpa [Tile.Construction.Passes.Fan.Route.tailPiece, Tile.Construction.Passes.Fan.Route.serialPiece,
+      simpa [Tile.Construction.Passes.Fan.Route.tailPiece,
+          Tile.Construction.Passes.Fan.Route.serialPiece,
         Tile.Construction.Passes.Fan.StructuralTranslate.tailPoints_length] using hi
     have hx : (31 : Int) + (x-31) = x := by omega
     have hpoints := Tile.Construction.Passes.Fan.StructuralTranslate.tailPoints_shiftX 31 (x-31)
     rw [hx] at hpoints
-    have hpoint : Tile.Construction.Passes.Fan.Route.point (Tile.Construction.Passes.Fan.Route.tailPoints x) ⟨i, by
-        simpa only [Tile.Construction.Passes.Fan.StructuralTranslate.tailPoints_length x] using hbase⟩ =
+    have hpoint : Tile.Construction.Passes.Fan.Route.point
+        (Tile.Construction.Passes.Fan.Route.tailPoints x) ⟨i, by
+        simpa only [Tile.Construction.Passes.Fan.StructuralTranslate.tailPoints_length x] using
+            hbase⟩ =
         Tile.Construction.Passes.Fan.StructuralTranslate.shiftX (x-31)
-          (Tile.Construction.Passes.Fan.Route.point (Tile.Construction.Passes.Fan.Route.tailPoints 31) ⟨i, hbase⟩) := by
+          (Tile.Construction.Passes.Fan.Route.point (Tile.Construction.Passes.Fan.Route.tailPoints
+              31) ⟨i, hbase⟩) := by
       simp [Tile.Construction.Passes.Fan.Route.point, hpoints]
-    simp only [Tile.Construction.Passes.Fan.Route.tailPiece, Tile.Construction.Passes.Fan.Route.serialPiece, List.getElem_map,
+    simp only [Tile.Construction.Passes.Fan.Route.tailPiece,
+        Tile.Construction.Passes.Fan.Route.serialPiece, List.getElem_map,
       List.getElem_finRange]
     simp only [translateMove, Prod.mk.injEq]
     constructor
-    · simp [hpoint, Tile.Construction.Passes.Fan.StructuralTranslate.shiftX, Position.translate, pos]
+    · simp [hpoint, Tile.Construction.Passes.Fan.StructuralTranslate.shiftX, Position.translate,
+        pos]
       omega
     · exact Tile.Construction.Passes.Fan.StructuralTranslate.tailTile_eq p x ⟨i, by
-        simpa only [Tile.Construction.Passes.Fan.StructuralTranslate.tailPoints_length x] using hbase⟩
+        simpa only [Tile.Construction.Passes.Fan.StructuralTranslate.tailPoints_length x] using
+            hbase⟩
 
 theorem map_flatMap' {α β : Type} (g : ℕ → List α) (φ : α → β) :
     ∀ l : List ℕ, (l.flatMap g).map φ = l.flatMap fun i => (g i).map φ
@@ -489,7 +524,8 @@ theorem fanReset_placed (live : root.fanFinalState = .done) :
             (decide (i + 1 = root.fanWord.bits.length)) (i + 1)).map
             (phiF root.side root.fanFrame) := by
   simp only [placed, SourcePiece.moves, SourcePiece.frame,
-    Tile.Construction.Passes.Out.OutgoingSource.Dispatch.fanReset, List.map_map, List.map_append, map_flatMap']
+    Tile.Construction.Passes.Out.OutgoingSource.Dispatch.fanReset, List.map_map, List.map_append,
+        map_flatMap']
   rfl
 
 theorem lowerMoveNat_zero (p : Parity) :
@@ -509,21 +545,25 @@ theorem segment_one_head (p : Parity) (first : Bool) :
   cases first
   · refine ⟨Tile.Construction.Passes.Fan.StructuralRouteRoles.roleTile p
       (.lowerMiddle Tile.Construction.Passes.Fan.MiddleForkLowerFibre.middleFirstIndex), ?_,
-      fun _ => Tile.Construction.Passes.Fan.MiddleForkLowerFibre.middleFirst_receiver p, fun h => by cases h⟩
+      fun _ => Tile.Construction.Passes.Fan.MiddleForkLowerFibre.middleFirst_receiver p, fun h => by
+          cases h⟩
     rw [Tile.Construction.Passes.Fan.MiddleSegmentIdentity.middle_segment_one_eq_route,
       Tile.Construction.Passes.Fan.MiddleSegmentFirst.base_middle_first]
     rfl
   · refine ⟨Tile.Construction.Passes.Fan.StructuralRouteRoles.roleTile p
-      (.lowerFirst Tile.Construction.Passes.Fan.ReleaseForkBranch.lowerFirstIndex), ?_, (fun h => by cases h),
+      (.lowerFirst Tile.Construction.Passes.Fan.ReleaseForkBranch.lowerFirstIndex), ?_,
+          (fun h => by cases h),
       fun _ => rfl⟩
-    rw [Tile.Construction.Passes.Fan.MiddleSegmentIdentity.first_segment_one_eq_tail, List.head?_cons,
+    rw [Tile.Construction.Passes.Fan.MiddleSegmentIdentity.first_segment_one_eq_tail,
+        List.head?_cons,
       lowerMoveNat_zero]
 
 theorem segment_one_last (p : Parity) (first : Bool) :
     (Tile.Construction.Passes.Fan.Route.segmentPiece p first 1).getLast? =
       some (pos (-1) 8 5, Tile.Construction.Passes.Fan.Route.middleForkTile p) := by
   have h : Tile.Construction.Passes.Fan.Route.routeColumn 1 - 32 = -1 := by decide
-  simp only [Tile.Construction.Passes.Fan.Route.segmentPiece, h, List.getLast?_append, List.getLast?_singleton,
+  simp only [Tile.Construction.Passes.Fan.Route.segmentPiece, h, List.getLast?_append,
+      List.getLast?_singleton,
     Option.some_or]
 
 /-- Transport a structural route along its list identity before exposing its first link. -/
@@ -543,9 +583,11 @@ attribute [local irreducible] FCh
 private theorem segment_one_fch_of (S : System 3 Label)
     (hstock : S.tileSet=Tile.Construction.Passes.Fan.StructuralCanonicalInventory.canonicalFanFamily.stock)
     (hpos : ∀ g,0<S.glue.strength g) (p : Parity) (first : Bool) :
-    ∃ x rest, Tile.Construction.Passes.Fan.Route.segmentPiece p first 1 = x :: rest ∧ FCh x rest := by
+    ∃ x rest, Tile.Construction.Passes.Fan.Route.segmentPiece p first
+        1 = x :: rest ∧ FCh x rest := by
   cases first
-  · have h := Tile.Construction.Passes.Fan.MiddleSegmentIdentity.middle_segment_route_ok S hstock hpos
+  · have h := Tile.Construction.Passes.Fan.MiddleSegmentIdentity.middle_segment_route_ok S hstock
+      hpos
       p 1
     have hb := Tile.Construction.Passes.Fan.MiddleSegmentFirst.base_middle_first p
     rw [← Tile.Construction.Passes.Fan.MiddleSegmentIdentity.middle_segment_one_eq_route] at hb
@@ -554,7 +596,8 @@ private theorem segment_one_fch_of (S : System 3 Label)
     | cons x rest =>
       exact ⟨x, rest, rfl, routeOK_ch_of_eq h hs⟩
   · have hlw := Tile.Construction.Passes.Fan.LowerWestRoute.lowerWestRoute_ok S hstock hpos p
-    have hstep := Tile.Construction.Passes.Fan.ReleaseLowerHandoff.lowerFirst_localStep S hstock hpos p
+    have hstep := Tile.Construction.Passes.Fan.ReleaseLowerHandoff.lowerFirst_localStep S hstock
+        hpos p
     obtain ⟨rest, hrest⟩ := Tile.Construction.Passes.Fan.LowerWestConsumer.lowerWestPrefix_first p
     have hroute : Tile.Construction.Passes.Fan.LowerWestRoute.lowerWestRoute p =
         Tile.Construction.Passes.Fan.ReleaseLowerHandoff.lowerSecond p ::
@@ -562,7 +605,8 @@ private theorem segment_one_fch_of (S : System 3 Label)
       have hh := (Tile.Construction.Passes.Fan.LowerWestConsumer.lowerWestPrefix_exit p).symm
       rw [hrest,List.cons_append] at hh
       exact hh
-    refine ⟨Tile.Construction.Passes.Fan.LowerSteps.lowerMoveNat p 0, Tile.Construction.Passes.Fan.LowerWestRoute.lowerWestRoute p,
+    refine ⟨Tile.Construction.Passes.Fan.LowerSteps.lowerMoveNat p 0,
+        Tile.Construction.Passes.Fan.LowerWestRoute.lowerWestRoute p,
       Tile.Construction.Passes.Fan.MiddleSegmentIdentity.first_segment_one_eq_tail p, ?_⟩
     rw [hroute]
     apply fch_cons
@@ -579,18 +623,21 @@ theorem segment_one_fch (p : Parity) (first : Bool) :
 /-- Middle fork `(-1,8,5)` to the next lower cell `(-1,8,4)`. -/
 theorem fork_lower_link (p : Parity) (t : PhysicalTile 3 Label)
     (ht : t zp = some (.route p (.lowerStart false))) :
-    FLink (pos (-1) 8 5, Tile.Construction.Passes.Fan.Route.middleForkTile p) (pos (-1) 8 4, t) := by
+    FLink (pos (-1) 8 5, Tile.Construction.Passes.Fan.Route.middleForkTile p)
+        (pos (-1) 8 4, t) := by
   refine ⟨zp, ?_, _, ht, ?_⟩
   · show Position.translate zp.step (pos (-1) 8 4) = pos (-1) 8 5
     decide
   · show Tile.Construction.Passes.Fan.Route.middleForkTile p zm = _
     rfl
 
-/-- The last middle fork to the first head cell (`Tile.Construction.Passes.Fan.MiddleForkStep.middle_localStep`). -/
+/-- The last middle fork to the first head cell
+(`Tile.Construction.Passes.Fan.MiddleForkStep.middle_localStep`). -/
 theorem fork_head_link (p : Parity) :
     FLink (pos (-1) 8 5, Tile.Construction.Passes.Fan.Route.middleForkTile p)
       (Tile.Construction.Passes.Fan.HeadRanges.headMoveNat p 0) :=
-  localStep_link (Tile.Construction.Passes.Fan.MiddleForkStep.middle_localStep refS refS_stock refS_pos p)
+  localStep_link (Tile.Construction.Passes.Fan.MiddleForkStep.middle_localStep refS refS_stock
+      refS_pos p)
 
 /-- The translated segment `j` of a root's reset. -/
 def segP (p : Parity) (L j : ℕ) (side : Fin 4) (f : NativeFrame) : List Move :=
@@ -599,11 +646,13 @@ def segP (p : Parity) (L j : ℕ) (side : Fin 4) (f : NativeFrame) : List Move :
 theorem segP_eq (p : Parity) (L j : ℕ) (side : Fin 4) (f : NativeFrame) :
     segP p L j side f =
       ((Tile.Construction.Passes.Fan.Route.segmentPiece p (decide (j = L)) 1).map
-        (translateMove (pos (Tile.Construction.Passes.Fan.Route.routeColumn j - 31) 0 0))).map (phiF side f) := by
+        (translateMove (pos (Tile.Construction.Passes.Fan.Route.routeColumn j - 31) 0 0))).map
+            (phiF side f) := by
   unfold segP
   rw [Tile.Construction.Passes.Fan.SegmentTranslation.segment_piece_shift]
 
-theorem segP_serial {side : Fin 4} {f : NativeFrame} (hf : f.turn = Tile.Construction.Passes.Fan.String.outerFrame side)
+theorem segP_serial {side : Fin 4} {f : NativeFrame}
+    (hf : f.turn = Tile.Construction.Passes.Fan.String.outerFrame side)
     (p : Parity) (L j : ℕ) : Serial (segP p L j side f) := by
   rw [segP_eq]
   obtain ⟨x, rest, hx, hch⟩ := segment_one_fch p (decide (j = L))
@@ -612,7 +661,8 @@ theorem segP_serial {side : Fin 4} {f : NativeFrame} (hf : f.turn = Tile.Constru
 
 theorem segP_last (p : Parity) (L j : ℕ) (side : Fin 4) (f : NativeFrame) :
     (segP p L j side f).getLast? =
-      some (phiF side f (translateMove (pos (Tile.Construction.Passes.Fan.Route.routeColumn j - 31) 0 0)
+      some (phiF side f (translateMove (pos (Tile.Construction.Passes.Fan.Route.routeColumn j - 31)
+          0 0)
         (pos (-1) 8 5, Tile.Construction.Passes.Fan.Route.middleForkTile p))) := by
   rw [segP_eq, List.getLast?_map, List.getLast?_map, segment_one_last]
   rfl
@@ -633,7 +683,8 @@ theorem segsP_succ (p : Parity) (L m : ℕ) (side : Fin 4) (f : NativeFrame) :
   unfold segsP
   rw [range_succ_reverse, List.flatMap_cons]
 
-theorem segsP_props {side : Fin 4} {f : NativeFrame} (hf : f.turn = Tile.Construction.Passes.Fan.String.outerFrame side)
+theorem segsP_props {side : Fin 4} {f : NativeFrame}
+    (hf : f.turn = Tile.Construction.Passes.Fan.String.outerFrame side)
     (p : Parity) (L : ℕ) : ∀ m, 1 ≤ m → m ≤ L →
       Serial (segsP p L m side f) ∧
       (segsP p L m side f).head? = (segP p L m side f).head? ∧
@@ -645,7 +696,8 @@ theorem segsP_props {side : Fin 4} {f : NativeFrame} (hf : f.turn = Tile.Constru
       rw [segsP_succ]; simp [segsP]
     rw [hs, segP_last]
     refine ⟨segP_serial hf p L 1, rfl, ?_⟩
-    have hz : pos (Tile.Construction.Passes.Fan.Route.routeColumn 1 - 31) 0 0 = (0 : Position 3) := by
+    have hz : pos (Tile.Construction.Passes.Fan.Route.routeColumn 1 - 31) 0 0 =
+        (0 : Position 3) := by
       funext a; fin_cases a <;> decide
     rw [hz, translateMove_zero]
   | m + 2, _, hm => by
@@ -655,7 +707,8 @@ theorem segsP_props {side : Fin 4} {f : NativeFrame} (hf : f.turn = Tile.Constru
     have hdec : decide (m + 1 = L) = false := by
       simp only [decide_eq_false_iff_not]; omega
     have hhead' : (segsP p L (m + 1) side f).head? =
-        some (phiF side f (translateMove (pos (Tile.Construction.Passes.Fan.Route.routeColumn (m + 1) - 31) 0 0)
+        some (phiF side f (translateMove (pos (Tile.Construction.Passes.Fan.Route.routeColumn
+            (m + 1) - 31) 0 0)
           (pos 31 8 4, t))) := by
       rw [hhead, segP_eq, hdec, List.head?_map, List.head?_map, ht]
       rfl
@@ -666,7 +719,8 @@ theorem segsP_props {side : Fin 4} {f : NativeFrame} (hf : f.turn = Tile.Constru
       simp only [Option.some.injEq] at ha hb
       subst ha hb
       apply sLink_phiF hf
-      have hl := flink_translate (pos (Tile.Construction.Passes.Fan.Route.routeColumn (m + 2) - 31) 0 0)
+      have hl := flink_translate (pos (Tile.Construction.Passes.Fan.Route.routeColumn (m + 2) - 31)
+          0 0)
         (fork_lower_link p t (htz rfl))
       convert hl using 1
       apply Prod.ext
@@ -684,8 +738,10 @@ theorem segsP_props {side : Fin 4} {f : NativeFrame} (hf : f.turn = Tile.Constru
 
 theorem reset_tail_eq (p : Parity) (L : ℕ) :
     Tile.Construction.Passes.Fan.Route.tailPiece p (32 * ((L - 1 : ℕ) : ℤ) + 31) ++
-        [(pos (32 * ((L - 1 : ℕ) : ℤ) + 31) 8 5, Tile.Construction.Passes.Fan.Route.tailForkTile p)] =
-      (Tile.Construction.Passes.Fan.Route.tailPiece p 31 ++ [(pos 31 8 5, Tile.Construction.Passes.Fan.Route.tailForkTile p)]).map
+        [(pos (32 * ((L - 1 : ℕ) : ℤ) + 31) 8 5, Tile.Construction.Passes.Fan.Route.tailForkTile
+            p)] =
+      (Tile.Construction.Passes.Fan.Route.tailPiece p 31 ++
+          [(pos 31 8 5, Tile.Construction.Passes.Fan.Route.tailForkTile p)]).map
         (translateMove (pos (32 * ((L - 1 : ℕ) : ℤ)) 0 0)) := by
   rw [tail_piece_shift p (32 * ((L - 1 : ℕ) : ℤ) + 31), List.map_append]
   have h : 32 * ((L - 1 : ℕ) : ℤ) + 31 - 31 = 32 * ((L - 1 : ℕ) : ℤ) := by ring
@@ -705,16 +761,19 @@ theorem fanHead_placed (live : root.fanFinalState = .done) :
     Tile.Construction.Passes.Out.OutgoingSource.Dispatch.fanHead, List.map_map]
   rfl
 
-theorem headMoveNat_get (p : Parity) (k : ℕ) (hk : k < (Tile.Construction.Passes.Fan.Route.headPoints (-1)).length)
+theorem headMoveNat_get (p : Parity) (k : ℕ) (hk : k <
+    (Tile.Construction.Passes.Fan.Route.headPoints (-1)).length)
     (h : k < ((List.finRange (Tile.Construction.Passes.Fan.Route.headPoints (-1)).length).map
       (Tile.Construction.Passes.Fan.HeadSegments.headMove p)).length) :
     ((List.finRange (Tile.Construction.Passes.Fan.Route.headPoints (-1)).length).map
       (Tile.Construction.Passes.Fan.HeadSegments.headMove p))[k]'h =
       Tile.Construction.Passes.Fan.HeadRanges.headMoveNat p k := by
-  rw [Tile.Construction.Passes.Fan.HeadRanges.headMoveNat_eq p k hk, List.getElem_map, List.getElem_finRange]
+  rw [Tile.Construction.Passes.Fan.HeadRanges.headMoveNat_eq p k hk, List.getElem_map,
+      List.getElem_finRange]
   rfl
 
-theorem serial_map_of {side : Fin 4} {f : NativeFrame} (hf : f.turn = Tile.Construction.Passes.Fan.String.outerFrame side)
+theorem serial_map_of {side : Fin 4} {f : NativeFrame}
+    (hf : f.turn = Tile.Construction.Passes.Fan.String.outerFrame side)
     {l : List FMove} (h : ∀ (i : ℕ) (hi : i + 1 < l.length), FLink (l[i]'(by omega)) (l[i+1]'hi)) :
     Serial (l.map (phiF side f)) := by
   intro i hi
@@ -731,30 +790,41 @@ theorem range_link {S : System 3 Label} {occ : Finset (Position 3)} (p : Parity)
   simp only [List.getElem_map, List.getElem_range'] at this
   convert this using 2 <;> omega
 
-theorem headMove_fst (p : Parity) (i : Fin (Tile.Construction.Passes.Fan.Route.headPoints (-1)).length) :
+theorem headMove_fst (p : Parity) (i : Fin (Tile.Construction.Passes.Fan.Route.headPoints
+    (-1)).length) :
     (Tile.Construction.Passes.Fan.HeadSegments.headMove p i).1 =
-      pos (Tile.Construction.Passes.Fan.Route.point (Tile.Construction.Passes.Fan.Route.headPoints (-1)) i).1
-        (Tile.Construction.Passes.Fan.Route.point (Tile.Construction.Passes.Fan.Route.headPoints (-1)) i).2.1
-        (Tile.Construction.Passes.Fan.Route.point (Tile.Construction.Passes.Fan.Route.headPoints (-1)) i).2.2 := rfl
+      pos (Tile.Construction.Passes.Fan.Route.point (Tile.Construction.Passes.Fan.Route.headPoints
+          (-1)) i).1
+        (Tile.Construction.Passes.Fan.Route.point (Tile.Construction.Passes.Fan.Route.headPoints
+            (-1)) i).2.1
+        (Tile.Construction.Passes.Fan.Route.point (Tile.Construction.Passes.Fan.Route.headPoints
+            (-1)) i).2.2 := rfl
 
 /-- A continuing head fork links to the next head cell (bays `0` and `1`). -/
 theorem continuing_link (p : Parity) (k : Fin 2) :
-    FLink (Tile.Construction.Passes.Fan.HeadRanges.headMoveNat p (Tile.Construction.Passes.Fan.HeadBays.bayForkNat
+    FLink (Tile.Construction.Passes.Fan.HeadRanges.headMoveNat p
+        (Tile.Construction.Passes.Fan.HeadBays.bayForkNat
         (Tile.Construction.Passes.Fan.HeadBays.continuingBay k)))
-      (Tile.Construction.Passes.Fan.HeadRanges.headMoveNat p (Tile.Construction.Passes.Fan.HeadBays.bayForkNat
+      (Tile.Construction.Passes.Fan.HeadRanges.headMoveNat p
+          (Tile.Construction.Passes.Fan.HeadBays.bayForkNat
         (Tile.Construction.Passes.Fan.HeadBays.continuingBay k) + 1)) := by
   obtain ⟨hzm, hzp⟩ := Tile.Construction.Passes.Fan.HeadBays.continuing_faces p k
   rw [Tile.Construction.Passes.Fan.HeadRanges.headMoveNat_eq p
-      (Tile.Construction.Passes.Fan.HeadBays.bayForkNat (Tile.Construction.Passes.Fan.HeadBays.continuingBay k) + 1)
+      (Tile.Construction.Passes.Fan.HeadBays.bayForkNat
+          (Tile.Construction.Passes.Fan.HeadBays.continuingBay k) + 1)
       (Tile.Construction.Passes.Fan.HeadBays.continuing_next_lt k),
-    Tile.Construction.Passes.Fan.HeadRanges.headMoveNat_eq p _ (Tile.Construction.Passes.Fan.HeadBays.bayForkNat_lt _)]
+    Tile.Construction.Passes.Fan.HeadRanges.headMoveNat_eq p _
+        (Tile.Construction.Passes.Fan.HeadBays.bayForkNat_lt _)]
   refine ⟨zp, ?_, _, hzp, hzm⟩
-  have h1 := (Tile.Construction.Passes.Fan.HeadBays.bay_source_point (Tile.Construction.Passes.Fan.HeadBays.continuingBay k)).1
+  have h1 := (Tile.Construction.Passes.Fan.HeadBays.bay_source_point
+      (Tile.Construction.Passes.Fan.HeadBays.continuingBay k)).1
   have h2 := Tile.Construction.Passes.Fan.HeadBays.continuing_source_point k
   change Position.translate zp.step
-      (Tile.Construction.Passes.Fan.HeadSegments.headMove p (Tile.Construction.Passes.Fan.HeadBays.bayNextIndex k)).1 =
+      (Tile.Construction.Passes.Fan.HeadSegments.headMove p
+          (Tile.Construction.Passes.Fan.HeadBays.bayNextIndex k)).1 =
     (Tile.Construction.Passes.Fan.HeadSegments.headMove p
-      (Tile.Construction.Passes.Fan.HeadBays.bayForkIndex (Tile.Construction.Passes.Fan.HeadBays.continuingBay k))).1
+      (Tile.Construction.Passes.Fan.HeadBays.bayForkIndex
+          (Tile.Construction.Passes.Fan.HeadBays.continuingBay k))).1
   rw [headMove_fst, headMove_fst, h1, h2]
   fin_cases k <;> decide
 
@@ -763,16 +833,19 @@ theorem head_link (p : Parity) (k : ℕ) (hk : k + 1 < 136) :
     FLink (Tile.Construction.Passes.Fan.HeadRanges.headMoveNat p k)
       (Tile.Construction.Passes.Fan.HeadRanges.headMoveNat p (k + 1)) := by
   rcases Nat.lt_or_ge k 49 with h49 | h49
-  · exact range_link p 0 50 (Tile.Construction.Passes.Fan.HeadRanges.headA_route refS refS_stock refS_pos p) k
+  · exact range_link p 0 50 (Tile.Construction.Passes.Fan.HeadRanges.headA_route refS refS_stock
+      refS_pos p) k
       (by omega) (by omega)
   rcases Nat.eq_or_lt_of_le h49 with rfl | h49
   · exact continuing_link p 0
   rcases Nat.lt_or_ge k 92 with h92 | h92
-  · exact range_link p 50 43 (Tile.Construction.Passes.Fan.HeadRanges.headB_route refS refS_stock refS_pos p) k
+  · exact range_link p 50 43 (Tile.Construction.Passes.Fan.HeadRanges.headB_route refS refS_stock
+      refS_pos p) k
       (by omega) (by omega)
   rcases Nat.eq_or_lt_of_le h92 with rfl | h92
   · exact continuing_link p 1
-  · exact range_link p 93 43 (Tile.Construction.Passes.Fan.HeadRanges.headC_route refS refS_stock refS_pos p) k
+  · exact range_link p 93 43 (Tile.Construction.Passes.Fan.HeadRanges.headC_route refS refS_stock
+      refS_pos p) k
       (by omega) (by omega)
 
 theorem bayForkNat_le (bay : Bay) : Tile.Construction.Passes.Fan.HeadBays.bayForkNat bay ≤ 135 := by
@@ -780,7 +853,8 @@ theorem bayForkNat_le (bay : Bay) : Tile.Construction.Passes.Fan.HeadBays.bayFor
 
 /-- The head through the fork of `bay` is serial. -/
 theorem headTake_serial (live : root.fanFinalState = .done) (bay : Bay) :
-    Serial ((placed (.fanHead root live)).take (Tile.Construction.Passes.Fan.HeadBays.bayForkNat bay + 1)) := by
+    Serial ((placed (.fanHead root live)).take (Tile.Construction.Passes.Fan.HeadBays.bayForkNat
+        bay + 1)) := by
   rw [fanHead_placed, ← List.map_take]
   apply serial_map_of (fanFrame_turn root)
   intro i hi
@@ -792,8 +866,10 @@ theorem headTake_serial (live : root.fanFinalState = .done) (bay : Bay) :
   exact head_link root.fanParity i (by omega)
 
 theorem headTake_head (live : root.fanFinalState = .done) (bay : Bay) :
-    ((placed (.fanHead root live)).take (Tile.Construction.Passes.Fan.HeadBays.bayForkNat bay + 1)).head? =
-      some (phiF root.side root.fanFrame (Tile.Construction.Passes.Fan.HeadRanges.headMoveNat root.fanParity 0)) := by
+    ((placed (.fanHead root live)).take (Tile.Construction.Passes.Fan.HeadBays.bayForkNat bay +
+        1)).head? =
+      some (phiF root.side root.fanFrame (Tile.Construction.Passes.Fan.HeadRanges.headMoveNat
+          root.fanParity 0)) := by
   have h0 : 0 < (Tile.Construction.Passes.Fan.Route.headPoints (-1)).length := by
     have := Tile.Construction.Passes.Fan.HeadBays.bayForkNat_lt bay; omega
   rw [List.head?_take, if_neg (Nat.add_one_ne_zero _), fanHead_placed, List.head?_map,
@@ -803,19 +879,24 @@ theorem headTake_head (live : root.fanFinalState = .done) (bay : Bay) :
 
 /-- The fork of bay `k` links to its gate. -/
 theorem gate_link (p : Parity) (k : Bay) :
-    FLink (Tile.Construction.Passes.Fan.HeadRanges.headMoveNat p (Tile.Construction.Passes.Fan.HeadBays.bayForkNat k))
-      (pos (-1) 18 (Tile.Construction.Passes.Fan.Core.bayZ k), Tile.Construction.Passes.Fan.Core.gateTile p k) := by
-  rw [Tile.Construction.Passes.Fan.HeadRanges.headMoveNat_eq p _ (Tile.Construction.Passes.Fan.HeadBays.bayForkNat_lt k)]
+    FLink (Tile.Construction.Passes.Fan.HeadRanges.headMoveNat p
+        (Tile.Construction.Passes.Fan.HeadBays.bayForkNat k))
+      (pos (-1) 18 (Tile.Construction.Passes.Fan.Core.bayZ k),
+          Tile.Construction.Passes.Fan.Core.gateTile p k) := by
+  rw [Tile.Construction.Passes.Fan.HeadRanges.headMoveNat_eq p _
+      (Tile.Construction.Passes.Fan.HeadBays.bayForkNat_lt k)]
   refine ⟨zm, ?_, .gateWire p k, Tile.Construction.Passes.Fan.HeadBays.bay_gate_receiver p k,
     Tile.Construction.Passes.Fan.HeadBays.bay_gate_face p k⟩
   have h1 := (Tile.Construction.Passes.Fan.HeadBays.bay_source_point k).1
   change Position.translate zm.step (pos (-1) 18 (Tile.Construction.Passes.Fan.Core.bayZ k)) =
-    (Tile.Construction.Passes.Fan.HeadSegments.headMove p (Tile.Construction.Passes.Fan.HeadBays.bayForkIndex k)).1
+    (Tile.Construction.Passes.Fan.HeadSegments.headMove p
+        (Tile.Construction.Passes.Fan.HeadBays.bayForkIndex k)).1
   rw [headMove_fst, h1]
   fin_cases k <;> decide
 
 theorem take_getLast (live : root.fanFinalState = .done) (bay : Bay) :
-    ((placed (.fanHead root live)).take (Tile.Construction.Passes.Fan.HeadBays.bayForkNat bay + 1)).getLast? =
+    ((placed (.fanHead root live)).take (Tile.Construction.Passes.Fan.HeadBays.bayForkNat bay +
+        1)).getLast? =
       some (phiF root.side root.fanFrame
         (Tile.Construction.Passes.Fan.HeadRanges.headMoveNat root.fanParity
           (Tile.Construction.Passes.Fan.HeadBays.bayForkNat bay))) := by
@@ -846,7 +927,8 @@ theorem fan_serial (live : root.fanFinalState = .done) (bay : Bay) :
         (phiF root.side root.fanFrame)) =
       segsP root.fanParity root.fanWord.bits.length root.fanWord.bits.length root.side
         root.fanFrame := rfl
-  have htail := Tile.Construction.Passes.Fan.ReleaseTailFork.tailPiece_fork_lower_route refS refS_stock refS_pos
+  have htail := Tile.Construction.Passes.Fan.ReleaseTailFork.tailPiece_fork_lower_route refS
+      refS_stock refS_pos
     root.fanParity
   have htail' : RouteOK refS (Tile.Checker.FiniteSingletonTrace.canonicalIndex refS.tileSet)
       {pos 31 8 6, pos 31 1 0}
@@ -873,7 +955,8 @@ theorem fan_serial (live : root.fanFinalState = .done) (bay : Bay) :
         (translateMove (pos (32 * ((root.fanWord.bits.length - 1 : ℕ) : ℤ)) 0 0)
           (pos 31 8 4, Tile.Construction.Passes.Fan.StructuralRouteRoles.roleTile root.fanParity
             (.lowerFirst Tile.Construction.Passes.Fan.ReleaseForkBranch.lowerFirstIndex)))) := by
-    rw [hsegH, segP_eq, decide_eq_true (rfl : root.fanWord.bits.length = root.fanWord.bits.length), List.head?_map,
+    rw [hsegH, segP_eq, decide_eq_true (rfl : root.fanWord.bits.length = root.fanWord.bits.length),
+        List.head?_map,
       List.head?_map, ht0, ht0e rfl, hw]
     rfl
   have hReset : Serial (placed (.fanReset root live)) := by
@@ -908,10 +991,12 @@ theorem fan_serial (live : root.fanFinalState = .done) (bay : Bay) :
     headTake_serial root live bay
   have hHTHead : ((placed (.fanHead root live)).take
       (Tile.Construction.Passes.Fan.HeadBays.bayForkNat bay + 1)).head? =
-      some (phiF root.side root.fanFrame (Tile.Construction.Passes.Fan.HeadRanges.headMoveNat root.fanParity 0)) := by
+      some (phiF root.side root.fanFrame (Tile.Construction.Passes.Fan.HeadRanges.headMoveNat
+          root.fanParity 0)) := by
     exact headTake_head root live bay
   have hSRH : Serial (fanStations root ++ placed (.fanReset root live) ++
-      (placed (.fanHead root live)).take (Tile.Construction.Passes.Fan.HeadBays.bayForkNat bay + 1)) := by
+      (placed (.fanHead root live)).take (Tile.Construction.Passes.Fan.HeadBays.bayForkNat bay +
+          1)) := by
     refine serial_append_of_seam hSR hHT ?_
     intro a b ha hb
     rw [List.getLast?_append, hResetLast] at ha
@@ -955,7 +1040,8 @@ theorem launch_zm (q : Bool) :
   cases q <;> decide
 
 theorem launch_label (side : Fin 4) (q : Bool) :
-    Tile.Construction.Passes.Fup.String.labelName side (if q then ⟨7884, by decide⟩ else ⟨7885, by decide⟩) =
+    Tile.Construction.Passes.Fup.String.labelName side
+        (if q then ⟨7884, by decide⟩ else ⟨7885, by decide⟩) =
       Tile.Construction.Passes.Fan.String.labelName side (.north (.lo (!q) .header 3)) := by
   rw [HeaderLabel.fan_header_label]
   cases q <;> simp [Tile.Construction.Passes.Fup.String.labelName]
@@ -978,27 +1064,35 @@ theorem fup_fan_seam (pass : Fin 9) (last : pass.val = 8) (c : Fin root.fanWord.
   have hcheck := Tile.Construction.Passes.Fup.FanTables.fan_handoff_check (root.fupParity 8)
   rw [← Tile.Construction.Passes.Fup.RouteTables.headBody_append, List.append_assoc] at hcheck
   obtain ⟨e, hpos, l, hb, ha⟩ :=
-    check_last_link (Tile.Construction.Passes.Fup.RouteTables.headBody 8 (root.fupParity 8)) hcheck 0
+    check_last_link (Tile.Construction.Passes.Fup.RouteTables.headBody 8 (root.fupParity 8)) hcheck
+        0
   have hlast := Tile.Construction.Passes.Fup.RouteTables.headLast_cell 8 (root.fupParity 8)
-  have hbpos : (rawAt 0 (Tile.Construction.Passes.Fup.FanTables.fanLU (root.fupParity 8))).1=pos (-1) 18 8 := by
-    simp [rawAt,Tile.Construction.Passes.Fup.FanTables.fanLU,Tile.Construction.Passes.Fup.PieceGenerated.Entry.cell,
-      Tile.Construction.Passes.Fup.PieceGenerated.cellPos,Tile.Construction.Passes.Fup.PieceGenerated.pos,Position.translate,pos]
-  have hapos : (rawAt 0 (Tile.Construction.Passes.Fup.RouteTables.headLast 8 (root.fupParity 8))).1=pos (-1) 18 7 := by
+  have hbpos : (rawAt 0 (Tile.Construction.Passes.Fup.FanTables.fanLU (root.fupParity 8))).1=pos
+      (-1) 18 8 := by
+    simp [rawAt,Tile.Construction.Passes.Fup.FanTables.fanLU,
+        Tile.Construction.Passes.Fup.PieceGenerated.Entry.cell,
+      Tile.Construction.Passes.Fup.PieceGenerated.cellPos,
+          Tile.Construction.Passes.Fup.PieceGenerated.pos,Position.translate,pos]
+  have hapos : (rawAt 0 (Tile.Construction.Passes.Fup.RouteTables.headLast 8
+      (root.fupParity 8))).1=pos (-1) 18 7 := by
     change Position.translate 0 (Tile.Construction.Passes.Fup.PieceGenerated.cellPos
       (Tile.Construction.Passes.Fup.RouteTables.headLast 8 (root.fupParity 8)).cell)=_
     rw [hlast]
-    simp [Tile.Construction.Passes.Fup.PieceGenerated.cellPos,Tile.Construction.Passes.Fup.PieceGenerated.pos,Position.translate,pos]
+    simp [Tile.Construction.Passes.Fup.PieceGenerated.cellPos,
+        Tile.Construction.Passes.Fup.PieceGenerated.pos,Position.translate,pos]
   have hp := hpos
   rw [hbpos,hapos] at hp
   have he : e = zm := by
     rcases e with ⟨axis,sign⟩
     fin_cases axis <;> cases sign <;> first | rfl | exact absurd hp (by decide)
   subst he
-  have hb' : Tile.Construction.Intake.MigratedCore.fupLaunchTile (root.fupParity 8) zm = some l := hb
+  have hb' : Tile.Construction.Intake.MigratedCore.fupLaunchTile (root.fupParity 8) zm = some l :=
+      hb
   have hl : l = if root.fupParity 8 then ⟨7884, by decide⟩ else ⟨7885, by decide⟩ :=
     Option.some.inj (hb'.symm.trans (launch_zm _))
   have hlabel : Tile.Construction.Passes.Fup.String.labelName root.side l =
-      Tile.Construction.Passes.Fan.String.labelName root.side (.north (.lo root.fanParity .header 3)) := by
+      Tile.Construction.Passes.Fan.String.labelName root.side
+          (.north (.lo root.fanParity .header 3)) := by
     rw [hl, fanParity_eq]
     exact launch_label root.side (root.fupParity 8)
   have ha' := ha
@@ -1012,7 +1106,8 @@ theorem fup_fan_seam (pass : Fin 9) (last : pass.val = 8) (c : Fin root.fanWord.
       (Tile.Construction.Passes.Fup.PieceGenerated.inventoryTileAt
         (Tile.Construction.Passes.Fup.RouteTables.headLast 8 (root.fupParity 8)).row))
     (GlueLift.liftTile (Tile.Construction.Passes.Fan.String.labelName root.side)
-      (Tile.Construction.Passes.Fan.StructuralReader.readerTile root.fanParity .header false .lu)) zm hpos
+      (Tile.Construction.Passes.Fan.StructuralReader.readerTile root.fanParity .header false .lu))
+          zm hpos
     (Tile.Construction.Passes.Fup.String.labelName root.side l)
     (by
       rw [hlabel]
@@ -1031,19 +1126,23 @@ theorem fup_fan_seam (pass : Fin 9) (last : pass.val = 8) (c : Fin root.fanWord.
       funext a
       fin_cases a <;> simp [translateMove, pos, Tile.Construction.Passes.Fup.PieceGenerated.pos,
         Tile.Construction.Passes.Fup.PieceGenerated.cellPos, Position.translate_apply,
-        Tile.Construction.Passes.Fup.Seam.V, Tile.Construction.Passes.Fup.FanTables.fanLU, Tile.Construction.Passes.Fup.PieceGenerated.Entry.cell]
+        Tile.Construction.Passes.Fup.Seam.V, Tile.Construction.Passes.Fup.FanTables.fanLU,
+            Tile.Construction.Passes.Fup.PieceGenerated.Entry.cell]
     · show fanTile root.side _ = Tile.Construction.Frames.Frozen.tile (root.fupFrame 8).turn _
       rw [hturn]
       rfl
 
 /-- The whole FUP+FAN trunk of a live root through the gate of `bay` is serial. -/
 theorem fupFan_serial (live : root.fanFinalState = .done) (bay : Bay) :
-    Serial ((List.finRange 9).flatMap (Tile.Construction.Passes.Fup.Links.fupPass root) ++ fanTrunk root live bay) := by
-  refine serial_append_of_seam (Tile.Construction.Passes.Fup.Links.fup_trunk_serial root) (fan_serial root live bay) ?_
+    Serial ((List.finRange 9).flatMap (Tile.Construction.Passes.Fup.Links.fupPass root) ++
+        fanTrunk root live bay) := by
+  refine serial_append_of_seam (Tile.Construction.Passes.Fup.Links.fup_trunk_serial root)
+      (fan_serial root live bay) ?_
   have hL := fanWord_length_pos root
   refine seam_congr (fup_fan_seam root 8 rfl ⟨0, hL⟩ rfl) ?_ ?_
   · rw [List.finRange_succ_last, List.flatMap_append, List.flatMap_singleton,
-      List.getLast?_append, Tile.Construction.Passes.Fup.Links.fupPass_getLast, Tile.Construction.Passes.Fup.Links.getLast?_head,
+      List.getLast?_append, Tile.Construction.Passes.Fup.Links.fupPass_getLast,
+          Tile.Construction.Passes.Fup.Links.getLast?_head,
       Tile.Construction.Passes.Fup.Links.getLast?_head]
     rfl
   · rw [fanStation_head]

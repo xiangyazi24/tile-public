@@ -52,9 +52,10 @@ nonempty string in which no occurrence of the pattern can start (`NoStartIn`, a 
 inside the chunk), is rewritten by `String.replace` chunk by chunk: every pattern chunk becomes the
 replacement, every other chunk is kept (`replace_chunks`).
 
-The proof builds the search certificate of `Tile.Construction.Labels.StringReplaceCertificate.replace_of_certificate`: one
-`matched` step per pattern chunk and one `rejected` step per other chunk.  It never evaluates the
-library searcher.  No `sorry`, `axiom` or `native_decide`.
+The proof builds the search certificate of
+`Tile.Construction.Labels.StringReplaceCertificate.replace_of_certificate`: one `matched` step per
+pattern chunk and one `rejected` step per other chunk.  It never evaluates the library searcher.  No
+`sorry`, `axiom` or `native_decide`.
 -/
 
 set_option autoImplicit false
@@ -150,7 +151,8 @@ private theorem steps_exist (pat r : String) (hpat : pat ≠ "") (s : Slice) :
           change A.utf8ByteSize < (A ++ c).utf8ByteSize
           simp only [String.utf8ByteSize_append]
           omega
-        have key : s.copy.toByteArray = A.toByteArray ++ (c.toByteArray ++ (concat cs).toByteArray) := by
+        have key : s.copy.toByteArray = A.toByteArray ++ (c.toByteArray ++
+            (concat cs).toByteArray) := by
           rw [h, concat_cons, String.toByteArray_append, String.toByteArray_append]
         refine ⟨.rejected (Slice.Pos.ofEqAppend h) (Slice.Pos.ofEqAppend h') :: steps,
           .mismatched hlt ?_ hv, ?_⟩

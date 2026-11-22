@@ -67,7 +67,8 @@ def edgeWire (μ : Mode) (p : Parity) (tr : Transition)
     (i : Fin (terminalCount p - 1)) : Label :=
   match p with
   | .even => if h : i.val < 2 then .north μ (.evenJog tr ⟨i.val,h⟩)
-      else .north μ (.evenDrop tr ⟨i.val-2,by have hi := i.isLt; simp only [terminalCount] at hi; omega⟩)
+      else .north μ (.evenDrop tr ⟨i.val-2,by have hi :=
+                                                  i.isLt; simp only [terminalCount] at hi; omega⟩)
   | .odd => .north μ (.oddRepair tr i.val)
 
 def receiverWire (μ : Mode) (p : Parity) (s : DState) (b : Bool)

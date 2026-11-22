@@ -9,8 +9,9 @@ import Tile.MW17.Compatibility.Placement
 set_option autoImplicit false
 
 /-! Literal ordinary-definition comparison input.
-Frozen source: 7b72466be00a4979047e2512c7d0009c2e150126 frozen/Definitions/Def_Tile_Assembly_Configuration.lean.txt:372
-Only self identifiers are fresh; dependencies still require accepted rows. -/
+Frozen source: 7b72466be00a4979047e2512c7d0009c2e150126
+frozen/Definitions/Def_Tile_Assembly_Configuration.lean.txt:372 Only self identifiers are fresh;
+dependencies still require accepted rows. -/
 
 namespace Tile.Configuration
 section
@@ -38,8 +39,10 @@ run_cmd do
   let rec binders : Expr → List String
     | .forallE _ _ body bi => reprStr bi :: binders body
     | _ => []
-  unless binders native.type == ["Lean.BinderInfo.implicit", "Lean.BinderInfo.implicit", "Lean.BinderInfo.instImplicit", "Lean.BinderInfo.default", "Lean.BinderInfo.default"] &&
-      binders fresh.type == ["Lean.BinderInfo.implicit", "Lean.BinderInfo.implicit", "Lean.BinderInfo.instImplicit", "Lean.BinderInfo.default", "Lean.BinderInfo.default"] do
+  unless binders native.type == ["Lean.BinderInfo.implicit", "Lean.BinderInfo.implicit",
+      "Lean.BinderInfo.instImplicit", "Lean.BinderInfo.default", "Lean.BinderInfo.default"] &&
+      binders fresh.type == ["Lean.BinderInfo.implicit", "Lean.BinderInfo.implicit",
+          "Lean.BinderInfo.instImplicit", "Lean.BinderInfo.default", "Lean.BinderInfo.default"] do
     throwError "ordinary binder inventory differs"
 
 namespace MW17.Compatibility.Ordinary.Configuration_runPlacements
@@ -47,10 +50,12 @@ universe receipt_u0 receipt_u1
 
 theorem literal_type_eq :
     (literal_const_type% @Tile.Configuration.runPlacements.{receipt_u0, receipt_u1}) =
-      (literal_const_type% @Tile.Configuration.mw17Literal_runPlacements.{receipt_u0, receipt_u1}) := rfl
+      (literal_const_type% @Tile.Configuration.mw17Literal_runPlacements.{receipt_u0,
+                              receipt_u1}) := rfl
 
 theorem literal_value_eq :
-    @Tile.Configuration.runPlacements.{receipt_u0, receipt_u1} = @Tile.Configuration.mw17Literal_runPlacements.{receipt_u0, receipt_u1} := by
+    @Tile.Configuration.runPlacements.{receipt_u0, receipt_u1} =
+        @Tile.Configuration.mw17Literal_runPlacements.{receipt_u0, receipt_u1} := by
   funext ι α inst c placements
   induction placements generalizing c with
   | nil => rfl
@@ -68,7 +73,8 @@ theorem literal_cons {ι : Type receipt_u0} {α : Type receipt_u1} [DecidableEq 
     (c : Tile.Configuration ι α) (placement : Tile.Configuration.Placement ι α)
     (rest : List (Tile.Configuration.Placement ι α)) :
     Tile.Configuration.mw17Literal_runPlacements c (placement :: rest) =
-      Tile.Configuration.mw17Literal_runPlacements (c.place placement.pos placement.payload) rest := rfl
+      Tile.Configuration.mw17Literal_runPlacements (c.place placement.pos placement.payload) rest :=
+          rfl
 
 /-- Equality of the complete output graphs; no output or configuration is specialized. -/
 theorem literal_graph_iff {ι : Type receipt_u0} {α : Type receipt_u1} [DecidableEq ι]

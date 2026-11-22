@@ -36,9 +36,9 @@ The checked station_template theorem supplies its actual-source equality. -/
 private def liftSites (odd b wb : Bool) : List Tile.Construction.Passes.Lift.Lift1J.Pt :=
   Tile.Construction.Chain.LiftOutBox.liftSt (!odd) b wb
 
-/-- The LIFT station corners: those of `Tile.Construction.Chain.ShearRule.stationTurnsD 7`, with the TDNK store
-column (`x = -1` odd, `0` even), start row (`y = 3` reading `1`, `-1` reading `0`) and store
-top (`y = 17` writing `1`, `19` writing `0`) written out. -/
+/-- The LIFT station corners: those of `Tile.Construction.Chain.ShearRule.stationTurnsD 7`, with the
+TDNK store column (`x = -1` odd, `0` even), start row (`y = 3` reading `1`, `-1` reading `0`) and
+store top (`y = 17` writing `1`, `19` writing `0`) written out. -/
 def liftCorners (odd b w : Bool) : List (ℤ × ℤ × ℤ) :=
   let x₀ : ℤ := if odd then -1 else 0
   let ys : ℤ := if b then 3 else -1
@@ -58,8 +58,10 @@ def liftCorners (odd b w : Bool) : List (ℤ × ℤ × ℤ) :=
 theorem liftCorners_eq (odd b w : Bool) :
     liftCorners odd b w = Tile.Construction.Chain.ShearRule.stationTurnsD 7 odd b w := by
   cases odd <;> cases b <;> cases w <;>
-    simp [liftCorners, Tile.Construction.Chain.ShearRule.stationTurnsD, Tile.Construction.Passes.Tdn.TDNKGenerated.Rule.storeX,
-      Tile.Construction.Passes.Tdn.TDNKGenerated.Rule.startY, Tile.Construction.Passes.Tdn.TDNKGenerated.Rule.storeY,
+    simp [liftCorners, Tile.Construction.Chain.ShearRule.stationTurnsD,
+        Tile.Construction.Passes.Tdn.TDNKGenerated.Rule.storeX,
+      Tile.Construction.Passes.Tdn.TDNKGenerated.Rule.startY,
+          Tile.Construction.Passes.Tdn.TDNKGenerated.Rule.storeY,
       Tile.Construction.Passes.Tdn.TDNKGenerated.Rule.guideTail]
 
 /-- The LIFT sites are the polyline through the LIFT station corners. -/
@@ -80,20 +82,22 @@ private theorem outSites_side (side : Fin 4) (odd b bp : Bool) :
 private theorem outSites_box (side : Fin 4) (odd b bp : Bool)
     (u : Tile.Construction.Passes.Lift.Lift1J.Pt) (hu : u ∈ outSites side odd b bp) :
     -1 ≤ u.1 ∧ u.1 ≤ 31 ∧ u.2.1 ≤ 20 := by
-  obtain ⟨sl, hsl, rfl⟩ : ∃ sl ∈ (Tile.Construction.Passes.Out.OutgoingSource.cbpData side odd).slots b bp,
+  obtain ⟨sl, hsl, rfl⟩ : ∃ sl ∈ (Tile.Construction.Passes.Out.OutgoingSource.cbpData side
+      odd).slots b bp,
       (sl.1 0, sl.1 1, sl.1 2) = u := by
     simpa only [outSites, List.mem_map] using hu
   obtain ⟨hx0,hx1,hy0,hy1,hz0,hz1⟩ :=
     Tile.Construction.Dispatch.Cube.cbp_slot_box side odd b bp hsl
   exact ⟨hx0,hx1,hy1⟩
 
-/-- The eight LIFT templates have these axis bounds (`Tile.Construction.Chain.LiftOutBox.liftSt_box`, read
-off the corners). -/
+/-- The eight LIFT templates have these axis bounds
+(`Tile.Construction.Chain.LiftOutBox.liftSt_box`, read off the corners). -/
 private theorem liftSites_box (odd b wb : Bool)
     (v : Tile.Construction.Passes.Lift.Lift1J.Pt) (hv : v ∈ liftSites odd b wb) :
     -1 ≤ v.1 ∧ v.1 ≤ 31 ∧ -1 ≤ v.2.1 := by
   obtain ⟨h1, h2, h3, -, -, -⟩ :=
-    Tile.Construction.Chain.LiftOutBox.of_all (Tile.Construction.Chain.LiftOutBox.liftSt_box (!odd) b wb) hv
+    Tile.Construction.Chain.LiftOutBox.of_all (Tile.Construction.Chain.LiftOutBox.liftSt_box (!odd)
+        b wb) hv
   exact ⟨h1, h2, h3⟩
 
 /-- Extract only cells that could possibly participate in an OUT/LIFT
@@ -110,12 +114,14 @@ private def liftLow (odd b wb : Bool) :
 (`Tile.Construction.Passes.Cbp.Level.Boxes.slotPts_polyline`, odd elbow included). -/
 private theorem outSites_corners (odd b bp : Bool) :
     outSites 0 odd b bp =
-      Tile.Geometry.Segments.polyline (Tile.Construction.Passes.Cbp.Level.Boxes.stationCorners odd b bp) :=
+      Tile.Geometry.Segments.polyline (Tile.Construction.Passes.Cbp.Level.Boxes.stationCorners odd b
+          bp) :=
   Tile.Construction.Passes.Cbp.Level.Boxes.slotPts_polyline odd b bp
 
 /-- The same-column slice, on the station corners and the sheared LIFT station corners. -/
 private theorem corner_same_column (odd b bp wb : Bool) :
-    ((Tile.Geometry.Segments.polyline (Tile.Construction.Passes.Cbp.Level.Boxes.stationCorners odd b bp)).filter
+    ((Tile.Geometry.Segments.polyline (Tile.Construction.Passes.Cbp.Level.Boxes.stationCorners odd b
+        bp)).filter
       (fun u => decide (16 ≤ u.2.1))).all (fun u =>
         ((Tile.Geometry.Segments.polyline (liftCorners (!odd) bp wb)).filter
           (fun v => decide (v.2.1 ≤ 3))).all
@@ -140,7 +146,8 @@ private theorem same_column_slice (odd b bp wb : Bool)
 
 /-- The neighbouring-column slice, on the station corners and the LIFT station corners. -/
 private theorem corner_adjacent_column (odd b bp bLift wb right : Bool) :
-    ((Tile.Geometry.Segments.polyline (Tile.Construction.Passes.Cbp.Level.Boxes.stationCorners odd b bp)).filter
+    ((Tile.Geometry.Segments.polyline (Tile.Construction.Passes.Cbp.Level.Boxes.stationCorners odd b
+        bp)).filter
       (fun u => decide (16 ≤ u.2.1))).all (fun u =>
         ((Tile.Geometry.Segments.polyline (liftCorners (!odd) bLift wb)).filter
           (fun v => decide (v.2.1 ≤ 3))).all
@@ -231,8 +238,10 @@ private theorem stationsAt_member_shape (p : Tile.Construction.Passes.Delay.Cont
       (m : Tile.Construction.Passes.Out.OutgoingSource.StringMove),
       m ∈ Tile.Construction.Passes.Lift.PaintLiftStation.stationsAt p st i bits →
       ∃ (d : Fin bits.length) (wb : Bool) (v : Tile.Construction.Passes.Lift.Lift1J.Pt),
-        v ∈ Tile.Construction.Chain.LiftOutBox.liftSt (Tile.Construction.Passes.Lift.PaintLiftGeom.tabOdd p) (bits[d.val]'d.isLt) wb ∧
-        Tile.Construction.Passes.Lift.Lift1J.P3 m.1 = Tile.Construction.Chain.LiftOutBox.sx (32*((i+d.val:Nat):Int)) v := by
+        v ∈ Tile.Construction.Chain.LiftOutBox.liftSt
+            (Tile.Construction.Passes.Lift.PaintLiftGeom.tabOdd p) (bits[d.val]'d.isLt) wb ∧
+        Tile.Construction.Passes.Lift.Lift1J.P3 m.1 = Tile.Construction.Chain.LiftOutBox.sx
+            (32*((i+d.val:Nat):Int)) v := by
   intro bits
   induction bits with
   | nil => intro st i m hm; simp [Tile.Construction.Passes.Lift.PaintLiftStation.stationsAt] at hm
@@ -241,12 +250,16 @@ private theorem stationsAt_member_shape (p : Tile.Construction.Passes.Delay.Cont
     rw [Tile.Construction.Passes.Lift.PaintLiftStation.stationsAt,List.mem_append] at hm
     rcases hm with hh | ht
     · obtain ⟨q,hq,rfl⟩ := List.mem_map.mp hh
-      refine ⟨⟨0,by simp⟩,Tile.Construction.Passes.Lift.Lft1Control.written st b,Tile.Construction.Passes.Lift.Lift1J.P3 q.1,?_,?_⟩
+      refine ⟨⟨0,by simp⟩,Tile.Construction.Passes.Lift.Lft1Control.written st b,
+          Tile.Construction.Passes.Lift.Lift1J.P3 q.1,?_,?_⟩
       · change Tile.Construction.Passes.Lift.PaintLiftGeom.cellOf q ∈
-          Tile.Construction.Chain.LiftOutBox.liftSt (Tile.Construction.Passes.Lift.PaintLiftGeom.tabOdd p) b (Tile.Construction.Passes.Lift.Lft1Control.written st b)
+          Tile.Construction.Chain.LiftOutBox.liftSt
+              (Tile.Construction.Passes.Lift.PaintLiftGeom.tabOdd p) b
+              (Tile.Construction.Passes.Lift.Lft1Control.written st b)
         rw [← Tile.Construction.Passes.Lift.PaintLiftGeom.shearedStation_cells p st b]
         exact List.mem_map_of_mem hq
-      · change Tile.Construction.Passes.Lift.PaintLiftGeom.cellOf (Tile.Construction.Passes.Lift.Lift1J.tx (32*(i:Int)) q) = _
+      · change Tile.Construction.Passes.Lift.PaintLiftGeom.cellOf
+          (Tile.Construction.Passes.Lift.Lift1J.tx (32*(i:Int)) q) = _
         rw [Tile.Construction.Passes.Lift.PaintLiftGeom.cellOf_tx]
         rfl
     · obtain ⟨d,wb,v,hv,he⟩ := ih (Tile.Construction.Passes.Lift.Lft1Control.step st b) (i+1) m ht
@@ -288,7 +301,8 @@ private theorem cbp_east_boundary (side : Fin 4) (odd b bp : Bool)
     (hx : slot.1 0 = 31) : slot.1 1 = 1 ∨ 6 ≤ slot.1 2 := by
   cases odd with
   | false =>
-    exact slots_east_boundary (Tile.Construction.Passes.Cbp.StationLinks.even_wf side) b bp slot hs hx
+    exact slots_east_boundary (Tile.Construction.Passes.Cbp.StationLinks.even_wf side) b bp slot hs
+        hx
   | true =>
     obtain ⟨v,hv,he⟩ := Tile.Construction.Dispatch.Cube.mem_elbowSlots
       ((Tile.Construction.Family.Select.oddData side).slots b bp) slot hs
@@ -296,7 +310,8 @@ private theorem cbp_east_boundary (side : Fin 4) (odd b bp : Bool)
       rcases he with he | he
       · simpa only [he] using hx
       · simpa [he,Pi.add_apply,Tile.Construction.Select.Select.pos] using hx
-    rcases slots_east_boundary (Tile.Construction.Passes.Cbp.StationLinks.odd_wf side) b bp v hv hvx with hy | hz
+    rcases slots_east_boundary (Tile.Construction.Passes.Cbp.StationLinks.odd_wf side) b bp v hv hvx
+        with hy | hz
     · left
       rcases he with he | he <;> rw [he] <;>
         simp [Pi.add_apply,Tile.Construction.Select.Select.pos,hy]
@@ -386,21 +401,25 @@ theorem original_out_slot_vs_lift_routeR
       ⟨k,hk,q,hq,hrq⟩ | ⟨q,hq,hrq⟩
   · -- Only the initial tail has y potentially below 8.
     obtain ⟨hqxlo,hqxhi,hqylo,hqyhi,_,_⟩ :=
-      Tile.Construction.Chain.LiftOutBox.of_all (Tile.Construction.Chain.LiftOutBox.liftPre_box false) hq
+      Tile.Construction.Chain.LiftOutBox.of_all (Tile.Construction.Chain.LiftOutBox.liftPre_box
+          false) hq
     have hrx : r.1 0 = 32*(L : Int)-1 + q.1 := by
       have h := congrArg (fun a : Tile.Construction.Model.Scale.Pt => a.1) hrq
-      simpa [Tile.Construction.Passes.Lift.PaintLiftGeom.cellOf,Tile.Construction.Passes.Lift.Lift1J.P3,
+      simpa [Tile.Construction.Passes.Lift.PaintLiftGeom.cellOf,
+          Tile.Construction.Passes.Lift.Lift1J.P3,
         Tile.Construction.Chain.LiftOutBox.sx,add_comm] using h
     have hry : r.1 1 = q.2.1 := by
       have h := congrArg (fun a : Tile.Construction.Model.Scale.Pt => a.2.1) hrq
-      simpa [Tile.Construction.Passes.Lift.PaintLiftGeom.cellOf,Tile.Construction.Passes.Lift.Lift1J.P3,
+      simpa [Tile.Construction.Passes.Lift.PaintLiftGeom.cellOf,
+          Tile.Construction.Passes.Lift.Lift1J.P3,
         Tile.Construction.Chain.LiftOutBox.sx] using h
     have hcL : (c.val : Int) + 1 ≤ (L : Int) := by
       exact_mod_cast Nat.succ_le_of_lt c.isLt
     have hs31 : slot.1 0 = 31 := by omega
     have hrz : r.1 2 = q.2.2 := by
       have h := congrArg (fun a : Tile.Construction.Model.Scale.Pt => a.2.2) hrq
-      simpa [Tile.Construction.Passes.Lift.PaintLiftGeom.cellOf,Tile.Construction.Passes.Lift.Lift1J.P3,Tile.Construction.Chain.LiftOutBox.sx] using h
+      simpa [Tile.Construction.Passes.Lift.PaintLiftGeom.cellOf,
+          Tile.Construction.Passes.Lift.Lift1J.P3,Tile.Construction.Chain.LiftOutBox.sx] using h
     rcases cbp_east_boundary side odd b bp slot hs hs31 with hsy | hsz
     · omega
     · omega
@@ -409,7 +428,8 @@ theorem original_out_slot_vs_lift_routeR
       (Tile.Construction.Chain.LiftOutBox.liftSegE_box false) hq).2.2.1
     have hry : r.1 1 = q.2.1 := by
       have h := congrArg (fun a : Tile.Construction.Model.Scale.Pt => a.2.1) hrq
-      simpa [Tile.Construction.Passes.Lift.PaintLiftGeom.cellOf,Tile.Construction.Passes.Lift.Lift1J.P3,
+      simpa [Tile.Construction.Passes.Lift.PaintLiftGeom.cellOf,
+          Tile.Construction.Passes.Lift.Lift1J.P3,
         Tile.Construction.Chain.LiftOutBox.sx] using h
     omega
   · -- Every middle segment likewise has y>=8, regardless of its index k.
@@ -417,7 +437,8 @@ theorem original_out_slot_vs_lift_routeR
       (Tile.Construction.Chain.LiftOutBox.liftSegW_box false) hq).2.2.1
     have hry : r.1 1 = q.2.1 := by
       have h := congrArg (fun a : Tile.Construction.Model.Scale.Pt => a.2.1) hrq
-      simpa [Tile.Construction.Passes.Lift.PaintLiftGeom.cellOf,Tile.Construction.Passes.Lift.Lift1J.P3,
+      simpa [Tile.Construction.Passes.Lift.PaintLiftGeom.cellOf,
+          Tile.Construction.Passes.Lift.Lift1J.P3,
         Tile.Construction.Chain.LiftOutBox.sx] using h
     omega
   · -- The actual sheared head is also entirely above the OUT stations.
@@ -425,7 +446,8 @@ theorem original_out_slot_vs_lift_routeR
       (Tile.Construction.Chain.LiftOutBox.liftHead_box false) hq).2.2.1
     have hry : r.1 1 = q.2.1 := by
       have h := congrArg (fun a : Tile.Construction.Model.Scale.Pt => a.2.1) hrq
-      simpa [Tile.Construction.Passes.Lift.PaintLiftGeom.cellOf,Tile.Construction.Passes.Lift.Lift1J.P3,
+      simpa [Tile.Construction.Passes.Lift.PaintLiftGeom.cellOf,
+          Tile.Construction.Passes.Lift.Lift1J.P3,
         Tile.Construction.Chain.LiftOutBox.sx] using h
     omega
 
@@ -440,7 +462,8 @@ private theorem nextWord_length (w : WordVersion) (side : Fin 4)
     (nextWord w side odd ex).bits.length = w.bits.length := by
   have hl := Tile.Construction.Select.Tail.output_length (Tile.Construction.Arm.Passes.toCbp ex)
   simpa [nextWord,WordVersion.write,SourcePiece.output,
-    Tile.Construction.Arm.Passes.toCbp,Tile.Construction.Passes.Out.OutgoingSource.Dispatch.CbpExit.output]
+    Tile.Construction.Arm.Passes.toCbp,
+        Tile.Construction.Passes.Out.OutgoingSource.Dispatch.CbpExit.output]
     using hl
 
 /-! The original LIFT route is this source list, and the outer renderer
@@ -513,7 +536,8 @@ theorem actual_outStation_nextLift_route_disjoint
         (Tile.Construction.Arm.Passes.outTrace ex c).row.bp).map
           (fun slot =>
             (Position.translate (cbpStationOrigin side odd w.bits.length c.val) slot.1,
-             Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
+             Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+                 side)
                (GlueLift.liftTile
                  (fun lab => Tile.Construction.Family.SelectSpelling.spell side (odd,lab))
                  ((Tile.Construction.Passes.Out.OutgoingSource.cbpData side odd).tile slot.2.1
@@ -565,11 +589,14 @@ open Tile.ATAM Tile.Geometry
 open Tile.Checker.TreeStock (pos)
 open Tile.Construction.Passes.Lift.CopyConsistent
 
-open Tile.Construction.Passes.Out.OutgoingSource (WordVersion OutExit NativeFrame SourcePiece StringMove plainTile)
+open Tile.Construction.Passes.Out.OutgoingSource (WordVersion OutExit NativeFrame SourcePiece
+    StringMove plainTile)
 
-private def emittedLiftStations (w : WordVersion) (p : Tile.Construction.Passes.Delay.Control.Parity)
+private def emittedLiftStations (w : WordVersion) (p :
+    Tile.Construction.Passes.Delay.Control.Parity)
     (f : NativeFrame) : List StringMove :=
-  (Tile.Construction.Passes.Lift.PaintLiftStation.stationsAt p Tile.Construction.Passes.Lift.Lft1Control.initial 0 w.bits).map
+  (Tile.Construction.Passes.Lift.PaintLiftStation.stationsAt p
+      Tile.Construction.Passes.Lift.Lft1Control.initial 0 w.bits).map
     (fun m => (m.1,plainTile f.turn m.2))
 
 /-- Actual OUT slots and the next word's actual LIFT station prefix.
@@ -586,9 +613,11 @@ theorem actual_outStation_nextLift_stations_disjoint
   simp only [SourcePiece.moves] at hOut
   obtain ⟨slot,hslot,hslotEq⟩ := List.mem_map.mp hOut
   have hOutPos : mOut.1 = Position.translate
-      (Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin side odd w.bits.length c.val) slot.1 := by
+      (Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin side odd w.bits.length c.val)
+          slot.1 := by
     exact congrArg (fun a : StringMove => a.1) hslotEq.symm
-  change mLift ∈ (Tile.Construction.Passes.Lift.PaintLiftStation.stationsAt p Tile.Construction.Passes.Lift.Lft1Control.initial 0
+  change mLift ∈ (Tile.Construction.Passes.Lift.PaintLiftStation.stationsAt p
+      Tile.Construction.Passes.Lift.Lft1Control.initial 0
     (Tile.Construction.Arm.Passes.toCbp ex).output).map
       (fun m => (m.1,plainTile (f.shift (pos 0 17 0)).turn m.2)) at hLift
   obtain ⟨src,hsrc,hsrcEq⟩ := List.mem_map.mp hLift
@@ -596,15 +625,18 @@ theorem actual_outStation_nextLift_stations_disjoint
     cases hsrcEq
     rfl
   obtain ⟨d,wb,v,hv,hshape⟩ := stationsAt_member_shape p
-    (Tile.Construction.Arm.Passes.toCbp ex).output Tile.Construction.Passes.Lift.Lft1Control.initial 0 src hsrc
+    (Tile.Construction.Arm.Passes.toCbp ex).output Tile.Construction.Passes.Lift.Lft1Control.initial
+        0 src hsrc
   have hpar : Tile.Construction.Passes.Lift.PaintLiftGeom.tabOdd p = !odd := by cases odd <;> rfl
-  have hv' : v ∈ liftSites odd ((Tile.Construction.Arm.Passes.toCbp ex).output[d.val]'d.isLt) wb := by
+  have hv' : v ∈ liftSites odd ((Tile.Construction.Arm.Passes.toCbp ex).output[d.val]'d.isLt)
+      wb := by
     simpa only [liftSites,hpar] using hv
   have hSync : c.val = d.val →
       (Tile.Construction.Arm.Passes.toCbp ex).output[d.val]'d.isLt =
         (Tile.Construction.Arm.Passes.outTrace ex c).row.bp := by
     intro hcd
-    have hb := Tile.Construction.Select.Tail.colTrace_bp (Tile.Construction.Arm.Passes.toCbp ex) c.val c.isLt
+    have hb := Tile.Construction.Select.Tail.colTrace_bp (Tile.Construction.Arm.Passes.toCbp ex)
+        c.val c.isLt
     calc
       (Tile.Construction.Arm.Passes.toCbp ex).output[d.val]'d.isLt =
           (Tile.Construction.Arm.Passes.toCbp ex).output[c.val]'(by
@@ -614,12 +646,14 @@ theorem actual_outStation_nextLift_stations_disjoint
       _ = (Tile.Construction.Arm.Passes.outTrace ex c).row.bp := hb.symm
   intro he
   have hlocal : Position.translate
-      (Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin side odd w.bits.length c.val) slot.1 =
+      (Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin side odd w.bits.length c.val)
+          slot.1 =
       pos 0 17 0 + src.1 := by
     apply LiftRoute.place_inj f
     calc
       f.place (Position.translate
-          (Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin side odd w.bits.length c.val) slot.1) =
+          (Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin side odd w.bits.length
+              c.val) slot.1) =
           f.place mOut.1 := by rw [hOutPos]
       _ = (f.shift (pos 0 17 0)).place mLift.1 := he
       _ = f.place (pos 0 17 0 + src.1) := by
@@ -636,15 +670,18 @@ theorem actual_outStation_nextLift_stations_disjoint
   simp [Tile.Construction.Passes.Lift.Lift1J.P3,Tile.Construction.Chain.LiftOutBox.sx] at h0 h1 h2
   apply out_lift_station_source_disjoint side odd (Tile.Construction.Arm.Passes.outTrace ex c).row.b
     (Tile.Construction.Arm.Passes.outTrace ex c).row.bp _ wb c.val d.val hSync
-    (Tile.Construction.Passes.Lift.Lift1J.P3 slot.1) v (out_slot_is_source_site _ _ _ _ slot hslot) hv'
+    (Tile.Construction.Passes.Lift.Lift1J.P3 slot.1) v (out_slot_is_source_site _ _ _ _ slot hslot)
+        hv'
   apply Prod.ext
   · simp only [Tile.Construction.Passes.Lift.Lift1J.P3]
     omega
   · apply Prod.ext <;> simp only [Tile.Construction.Passes.Lift.Lift1J.P3] <;> omega
 
-private theorem lift_piece_parts (w : WordVersion) (p : Tile.Construction.Passes.Delay.Control.Parity)
+private theorem lift_piece_parts (w : WordVersion)
+    (p : Tile.Construction.Passes.Delay.Control.Parity)
     (key : Tile.Construction.Passes.Lift.Lft1Route.RouteKey)
-    (live : Tile.Construction.Passes.Lift.Lft1Shear.finalRouteKey (Tile.Construction.Passes.Out.OutgoingSource.Engine.finalState .lift1 w.bits)=some key)
+    (live : Tile.Construction.Passes.Lift.Lft1Shear.finalRouteKey
+        (Tile.Construction.Passes.Out.OutgoingSource.Engine.finalState .lift1 w.bits)=some key)
     (f : NativeFrame) (hw : w.bits ≠ []) :
     (SourcePiece.lift1 w p key live).moves f.turn =
       emittedLiftStations w p f ++ LiftRoute.emittedLiftRoute w p key f := by
@@ -656,7 +693,8 @@ theorem actual_outStation_nextLift_piece_ne
     (w : WordVersion) (side : Fin 4) (odd : Bool) (ex : OutExit w side odd)
     (c : Fin w.bits.length) (f : NativeFrame)
     (key : Tile.Construction.Passes.Lift.Lft1Route.RouteKey)
-    (live : Tile.Construction.Passes.Lift.Lft1Shear.finalRouteKey (Tile.Construction.Passes.Out.OutgoingSource.Engine.finalState .lift1
+    (live : Tile.Construction.Passes.Lift.Lft1Shear.finalRouteKey
+        (Tile.Construction.Passes.Out.OutgoingSource.Engine.finalState .lift1
       (LiftRoute.nextWord w side odd ex).bits)=some key)
     (mOut mLift : StringMove)
     (hOut : mOut ∈ (SourcePiece.outStation w side odd c
@@ -682,22 +720,26 @@ theorem actual_outStation_nextLift_piece_ne
 next LIFT key. The complete OUT station prefix is disjoint from the whole
 actual next pass, with original full moves and frames. -/
 theorem out_stations_next_lift_at
-    {n : Nat} {root : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Root} {bay : Fin 3} {s idx i : Nat}
+    {n : Nat} {root : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Root} {bay : Fin 3}
+        {s idx i : Nat}
     (w : WordVersion) (side : Fin 4) (odd : Bool) (f : NativeFrame)
     (hcb : root.content.cb=Tile.Construction.Seed.MacroSeedWord.seedCB n)
     (hA : Tile.Construction.Passes.Out.OutgoingEnvelope.At n root bay s idx i ⟨w,.out side odd⟩ f)
     (ctx' : Tile.Construction.Passes.Out.OutgoingSource.RunContext) (f' : NativeFrame)
     (hnext : Tile.Construction.Arm.Passes.passNext ⟨w,.out side odd⟩ f=some (.outgoing ctx' f')) :
     ∃ ex : OutExit w side odd,
-      ctx'=⟨LiftRoute.nextWord w side odd ex,.lift1 (Tile.Construction.Passes.Delay.Control.Parity.ofBool (!odd))⟩ ∧
+      ctx'=⟨LiftRoute.nextWord w side odd ex,.lift1
+          (Tile.Construction.Passes.Delay.Control.Parity.ofBool (!odd))⟩ ∧
       f'=f.shift (pos 0 17 0) ∧
       ((Tile.Construction.Arm.Passes.passPieces ⟨w,.out side odd⟩).flatMap fun P =>
         Tile.Construction.Intake.DeliveryMoves.placed f (P.moves f.turn)) =
         ((List.finRange w.bits.length).flatMap fun c =>
           Tile.Construction.Intake.DeliveryMoves.placed f ((SourcePiece.outStation w side odd c
             (Tile.Construction.Arm.Passes.outTrace ex c)).moves f.turn)) ++
-        Tile.Construction.Intake.DeliveryMoves.placed f ((SourcePiece.outExtra w side odd ex).moves f.turn) ++
-        Tile.Construction.Intake.DeliveryMoves.placed f ((SourcePiece.bterm w side odd ex).moves f.turn) ∧
+        Tile.Construction.Intake.DeliveryMoves.placed f ((SourcePiece.outExtra w side odd ex).moves
+            f.turn) ++
+        Tile.Construction.Intake.DeliveryMoves.placed f ((SourcePiece.bterm w side odd ex).moves
+            f.turn) ∧
       List.Disjoint
         (((List.finRange w.bits.length).flatMap fun c =>
           Tile.Construction.Intake.DeliveryMoves.placed f ((SourcePiece.outStation w side odd c
@@ -709,40 +751,47 @@ theorem out_stations_next_lift_at
   · let ex := Classical.choice he
     have hl : (Tile.Construction.Arm.Passes.passPieces ⟨w,.out side odd⟩).getLast?=
         some (SourcePiece.bterm w side odd ex) := by
-      simp only [Tile.Construction.Arm.Passes.passPieces,Tile.Construction.Arm.Passes.outPieces,dif_pos he,
+      simp only [Tile.Construction.Arm.Passes.passPieces,Tile.Construction.Arm.Passes.outPieces,
+          dif_pos he,
         List.getLast?_append,List.getLast?_cons_cons,List.getLast?_singleton,Option.some_or] <;> rfl
     have hhand : (SourcePiece.bterm w side odd ex).handoff f=some (.outgoing ctx' f') := by
       simpa only [Tile.Construction.Arm.Passes.passNext,hl,Option.bind_some] using hnext
     obtain ⟨idx',i',-,hA'⟩ := Tile.Construction.Arm.Passes.adv_at hcb hA hhand
     have hshape : ctx'=⟨LiftRoute.nextWord w side odd ex,
-        .lift1 (Tile.Construction.Passes.Delay.Control.Parity.ofBool (!odd))⟩ ∧ f'=f.shift (pos 0 17 0) := by
+        .lift1 (Tile.Construction.Passes.Delay.Control.Parity.ofBool (!odd))⟩ ∧
+            f'=f.shift (pos 0 17 0) := by
       simpa only [SourcePiece.handoff,LiftRoute.nextWord,Option.some.injEq,
         Tile.Construction.Passes.Out.OutgoingSource.HandoffTarget.outgoing.injEq] using hhand.symm
     obtain ⟨rfl,rfl⟩ := hshape
     refine ⟨ex,rfl,rfl,?_,?_⟩
-    · simp only [Tile.Construction.Arm.Passes.passPieces,Tile.Construction.Arm.Passes.outPieces,dif_pos he,
+    · simp only [Tile.Construction.Arm.Passes.passPieces,Tile.Construction.Arm.Passes.outPieces,
+        dif_pos he,
         List.flatMap_append,List.flatMap_map,List.flatMap_cons,List.flatMap_nil,
         List.append_nil,List.append_assoc]
       rfl
     · have hex := Tile.Construction.Passes.Lift.CopyHandoffSeams.lift1_key_of_at _ _ _ hcb hA'
       let key := hex.choose
       have hp : Tile.Construction.Arm.Passes.passPieces
-          ⟨LiftRoute.nextWord w side odd ex,.lift1 (Tile.Construction.Passes.Delay.Control.Parity.ofBool (!odd))⟩ =
+          ⟨LiftRoute.nextWord w side odd ex,.lift1
+              (Tile.Construction.Passes.Delay.Control.Parity.ofBool (!odd))⟩ =
           [SourcePiece.lift1 (LiftRoute.nextWord w side odd ex)
             (Tile.Construction.Passes.Delay.Control.Parity.ofBool (!odd)) key hex.choose_spec] := by
-        simp only [Tile.Construction.Arm.Passes.passPieces,Tile.Construction.Arm.Passes.liftPieces,dif_pos hex] <;> rfl
+        simp only [Tile.Construction.Arm.Passes.passPieces,Tile.Construction.Arm.Passes.liftPieces,
+            dif_pos hex] <;> rfl
       rw [hp]
       simp only [List.flatMap_singleton]
       intro x hx hy
       rw [List.map_flatMap] at hx
       obtain ⟨c,hc,hcx⟩ := List.mem_flatMap.mp hx
-      simp only [Tile.Construction.Intake.DeliveryMoves.placed,List.map_map,Function.comp_def] at hcx hy
+      simp only [Tile.Construction.Intake.DeliveryMoves.placed,List.map_map,Function.comp_def]
+          at hcx hy
       obtain ⟨a,ha,hax⟩ := List.mem_map.mp hcx
       obtain ⟨b,hb,hbx⟩ := List.mem_map.mp hy
       exact actual_outStation_nextLift_piece_ne w side odd ex c f key hex.choose_spec
         a b ha hb (hax.trans hbx.symm)
   · have hz : Tile.Construction.Arm.Passes.passNext ⟨w,.out side odd⟩ f=none := by
-      simp only [Tile.Construction.Arm.Passes.passNext,Tile.Construction.Arm.Passes.passPieces,Tile.Construction.Arm.Passes.outPieces,
+      simp only [Tile.Construction.Arm.Passes.passNext,Tile.Construction.Arm.Passes.passPieces,
+          Tile.Construction.Arm.Passes.outPieces,
         dif_neg he,List.getLast?_nil,Option.bind_none]
     rw [hz] at hnext
     cases hnext
@@ -752,7 +801,8 @@ namespace Tile.Construction.Passes.Out.LiftConsistent.BtermRoute
 open Tile.ATAM Tile.Geometry
 open Tile.Checker.TreeStock (pos)
 open Tile.Construction.Passes.Lift.CopyConsistent
-open Tile.Construction.Passes.Out.OutgoingSource (WordVersion OutExit NativeFrame SourcePiece StringMove plainTile)
+open Tile.Construction.Passes.Out.OutgoingSource (WordVersion OutExit NativeFrame SourcePiece
+    StringMove plainTile)
 
 open Tile.ATAM Tile.Geometry
 open Tile.Construction.Passes.Out.BtermLiftJ (P sh tailC segC headC cellsM mem_segsC)
@@ -910,7 +960,8 @@ theorem bterm_lift_reference_disjoint (m : Nat) :
 checked reference geometric route. routeM_eq is used ONLY to inject the
 emitted body into the reference; the LU is not put in bodyM. -/
 theorem emitted_bterm_mem_cells (m : Nat)
-    (a : Tile.Checker.FiniteSingletonTrace.PhysicalMove 3 Tile.Construction.Family.SelectKeyedRoute.Port)
+    (a : Tile.Checker.FiniteSingletonTrace.PhysicalMove 3
+        Tile.Construction.Family.SelectKeyedRoute.Port)
     (ha : a ∈ Tile.Construction.Passes.Out.BtermLiftJ.bodyM m) :
     Tile.Construction.Passes.Lift.Lift1J.P3 a.1 ∈ cellsM m := by
   have hf : a ∈ Tile.Construction.Passes.Out.BtermLiftJ.routeM m := by
@@ -932,7 +983,8 @@ theorem emitted_lift_mem_cells (n : Nat) (a : Tile.Construction.Passes.Lift.Lift
     (ha : a ∈ Tile.Construction.Passes.Lift.Lift1RouteJ.routeR n) :
     Tile.Construction.Passes.Lift.Lift1J.P3 a.1 ∈ cellsR n := by
   have hm : Tile.Construction.Passes.Lift.Lift1J.P3 a.1 ∈
-      (Tile.Construction.Passes.Lift.Lift1RouteJ.routeR n).map Tile.Construction.Passes.Lift.PaintLiftGeom.cellOf := by
+      (Tile.Construction.Passes.Lift.Lift1RouteJ.routeR n).map
+          Tile.Construction.Passes.Lift.PaintLiftGeom.cellOf := by
     exact List.mem_map_of_mem ha
   have hc := Tile.Construction.Passes.Lift.CopyConsistent.route_cells_with_lu n
   rw [← hc]
@@ -942,7 +994,8 @@ theorem emitted_lift_mem_cells (n : Nat) (a : Tile.Construction.Passes.Lift.Lift
 retains the original parity and final key and exactly the unchanged
 symbolic tile. This only projects its position. -/
 theorem actual_lift_return_mem_cells
-    (p : Tile.Construction.Passes.Lift.Lift1J.Parity) (key : Tile.Construction.Passes.Lift.Lft1Route.RouteKey)
+    (p : Tile.Construction.Passes.Lift.Lift1J.Parity) (key :
+        Tile.Construction.Passes.Lift.Lft1Route.RouteKey)
     (n : Nat) (hn : 1 ≤ n)
     (a : Tile.Construction.Passes.Lift.Lft1Shear.Move)
     (ha : a ∈ Tile.Construction.Passes.Lift.Lft1Shear.shearMoves
@@ -950,7 +1003,8 @@ theorem actual_lift_return_mem_cells
     Tile.Construction.Passes.Lift.Lift1J.P3 a.1 ∈ cellsR n := by
   rw [Tile.Construction.Passes.Lift.Lift1RouteJ.shearedRoute_eq p key n hn] at ha
   obtain ⟨u,hu,he⟩ := List.mem_map.mp ha
-  have hpos : Tile.Construction.Passes.Lift.Lift1J.P3 a.1 = Tile.Construction.Passes.Lift.Lift1J.P3 u.1 := by
+  have hpos : Tile.Construction.Passes.Lift.Lift1J.P3 a.1 =
+      Tile.Construction.Passes.Lift.Lift1J.P3 u.1 := by
     rw [←he]
     rfl
   rw [hpos]
@@ -961,9 +1015,11 @@ exact inputs. The original frame shift is +17 in y with unchanged turn.
 This consumes no independently chosen wrong word, parity or key. -/
 theorem original_bterm_lift_return_disjoint
     (m : Nat) (frame : Tile.Construction.Passes.Out.OutgoingSource.NativeFrame)
-    (out : Tile.Checker.FiniteSingletonTrace.PhysicalMove 3 Tile.Construction.Family.SelectKeyedRoute.Port)
+    (out : Tile.Checker.FiniteSingletonTrace.PhysicalMove 3
+        Tile.Construction.Family.SelectKeyedRoute.Port)
     (hout : out ∈ Tile.Construction.Passes.Out.BtermLiftJ.bodyM m)
-    (p : Tile.Construction.Passes.Lift.Lift1J.Parity) (key : Tile.Construction.Passes.Lift.Lft1Route.RouteKey)
+    (p : Tile.Construction.Passes.Lift.Lift1J.Parity) (key :
+        Tile.Construction.Passes.Lift.Lft1Route.RouteKey)
     (lift : Tile.Construction.Passes.Lift.Lft1Shear.Move)
     (hlift : lift ∈ Tile.Construction.Passes.Lift.Lft1Shear.shearMoves
       (Tile.Construction.Passes.Lift.Lft1Route.routePieceN p key (m+1))) :
@@ -994,7 +1050,8 @@ namespace Tile.Construction.Passes.Out.LiftConsistent
 open Tile.ATAM Tile.Geometry
 open Tile.Checker.TreeStock (pos)
 open Tile.Construction.Passes.Lift.CopyConsistent
-open Tile.Construction.Passes.Out.OutgoingSource (WordVersion OutExit NativeFrame SourcePiece StringMove plainTile)
+open Tile.Construction.Passes.Out.OutgoingSource (WordVersion OutExit NativeFrame SourcePiece
+    StringMove plainTile)
 
 
 /-! ### Emitted BTERM body versus actual LIFT stations
@@ -1005,7 +1062,8 @@ namespace Tile.Construction.Passes.Out.LiftConsistent.BtermStations
 open Tile.ATAM Tile.Geometry
 open Tile.Checker.TreeStock (pos)
 open Tile.Construction.Passes.Lift.CopyConsistent
-open Tile.Construction.Passes.Out.OutgoingSource (WordVersion OutExit NativeFrame SourcePiece StringMove plainTile)
+open Tile.Construction.Passes.Out.OutgoingSource (WordVersion OutExit NativeFrame SourcePiece
+    StringMove plainTile)
 open Tile.Construction.Passes.Out.BtermLiftJ
 
 private def nextY (e : Pt) : Pt := (e.1,e.2.1+17,e.2.2)
@@ -1189,7 +1247,8 @@ namespace Tile.Construction.Passes.Out.LiftConsistent
 open Tile.ATAM Tile.Geometry
 open Tile.Checker.TreeStock (pos)
 open Tile.Construction.Passes.Lift.CopyConsistent
-open Tile.Construction.Passes.Out.OutgoingSource (WordVersion OutExit NativeFrame SourcePiece StringMove plainTile)
+open Tile.Construction.Passes.Out.OutgoingSource (WordVersion OutExit NativeFrame SourcePiece
+    StringMove plainTile)
 
 
 /-- The exact BTERM source tiles avoid the actual next station prefix;
@@ -1207,7 +1266,8 @@ theorem actual_bterm_nextLift_stations_disjoint
   simp only [SourcePiece.moves] at hOut
   obtain ⟨srcOut,hsrcOut,hOutEq⟩ := List.mem_map.mp hOut
   have hOutPos : mOut.1 = srcOut.1 := by cases hOutEq; rfl
-  change mLift ∈ (Tile.Construction.Passes.Lift.PaintLiftStation.stationsAt p Tile.Construction.Passes.Lift.Lft1Control.initial 0
+  change mLift ∈ (Tile.Construction.Passes.Lift.PaintLiftStation.stationsAt p
+      Tile.Construction.Passes.Lift.Lft1Control.initial 0
     v.bits).map (fun m => (m.1,plainTile (f.shift (pos 0 17 0)).turn m.2)) at hLift
   obtain ⟨srcLift,hsrcLift,hLiftEq⟩ := List.mem_map.mp hLift
   have hLiftPos : mLift.1 = srcLift.1 := by cases hLiftEq; rfl
@@ -1217,7 +1277,8 @@ theorem actual_bterm_nextLift_stations_disjoint
   have hpar : Tile.Construction.Passes.Lift.PaintLiftGeom.tabOdd p = !odd := by cases odd <;> rfl
   have he' : e ∈ liftSites odd (v.bits[d.val]'d.isLt) wb := by
     simpa only [liftSites,hpar] using he
-  have hbody : Tile.Construction.Passes.Lift.Lift1J.P3 srcOut.1 ∈ BtermStations.bodyCells (w.bits.length-1) := by
+  have hbody : Tile.Construction.Passes.Lift.Lift1J.P3 srcOut.1 ∈
+      BtermStations.bodyCells (w.bits.length-1) := by
     rw [← BtermStations.bodyM_positions]
     exact List.mem_map_of_mem hsrcOut
   intro hcollision
@@ -1266,7 +1327,8 @@ theorem actual_bterm_nextLift_route_disjoint
   obtain ⟨srcLift,hsrcLift,hLiftEq⟩ := List.mem_map.mp hLift
   have hLiftPos : mLift.1 = srcLift.1 := by cases hLiftEq; rfl
   change srcLift ∈ Tile.Construction.Passes.Lift.Lft1Shear.shearMoves
-    (Tile.Construction.Passes.Lift.Lft1Route.routePieceN _ key (LiftRoute.nextWord w side odd ex).bits.length) at hsrcLift
+    (Tile.Construction.Passes.Lift.Lft1Route.routePieceN _ key
+        (LiftRoute.nextWord w side odd ex).bits.length) at hsrcLift
   rw [hlen,← hn] at hsrcLift
   rw [hOutPos,hLiftPos]
   exact BtermRoute.original_bterm_lift_return_disjoint (w.bits.length-1) f
@@ -1276,7 +1338,8 @@ theorem actual_bterm_nextLift_route_disjoint
 theorem actual_bterm_nextLift_piece_ne
     (w : WordVersion) (side : Fin 4) (odd : Bool) (ex : OutExit w side odd)
     (f : NativeFrame) (key : Tile.Construction.Passes.Lift.Lft1Route.RouteKey)
-    (live : Tile.Construction.Passes.Lift.Lft1Shear.finalRouteKey (Tile.Construction.Passes.Out.OutgoingSource.Engine.finalState .lift1
+    (live : Tile.Construction.Passes.Lift.Lft1Shear.finalRouteKey
+        (Tile.Construction.Passes.Out.OutgoingSource.Engine.finalState .lift1
       (LiftRoute.nextWord w side odd ex).bits)=some key)
     (mOut mLift : StringMove)
     (hOut : mOut ∈ (SourcePiece.bterm w side odd ex).moves f.turn)
@@ -1305,7 +1368,8 @@ The lower bound comes from the checked whole source pass cell map. -/
 theorem actual_outExtra_nextLift_piece_ne
     (w : WordVersion) (side : Fin 4) (odd : Bool) (ex : OutExit w side odd)
     (f : NativeFrame) (key : Tile.Construction.Passes.Lift.Lft1Route.RouteKey)
-    (live : Tile.Construction.Passes.Lift.Lft1Shear.finalRouteKey (Tile.Construction.Passes.Out.OutgoingSource.Engine.finalState .lift1
+    (live : Tile.Construction.Passes.Lift.Lft1Shear.finalRouteKey
+        (Tile.Construction.Passes.Out.OutgoingSource.Engine.finalState .lift1
       (LiftRoute.nextWord w side odd ex).bits)=some key)
     (mOut mLift : StringMove)
     (hOut : mOut ∈ (SourcePiece.outExtra w side odd ex).moves f.turn)
@@ -1332,18 +1396,23 @@ theorem actual_outExtra_nextLift_piece_ne
   obtain ⟨src,hsrc,hsrcEq⟩ := List.mem_map.mp hLift
   have hLiftPos : mLift.1 = src.1 := by cases hsrcEq; rfl
   have hm : Tile.Construction.Passes.Lift.PaintLiftGeom.cellOf src ∈
-      Tile.Construction.Chain.LiftOutBox.liftPass (Tile.Construction.Passes.Lift.PaintLiftGeom.tabOdd p)
-        (Tile.Construction.Passes.Lift.PaintLiftGeom.shapes p Tile.Construction.Passes.Lift.Lft1Control.initial v.bits) := by
+      Tile.Construction.Chain.LiftOutBox.liftPass
+          (Tile.Construction.Passes.Lift.PaintLiftGeom.tabOdd p)
+        (Tile.Construction.Passes.Lift.PaintLiftGeom.shapes p
+            Tile.Construction.Passes.Lift.Lft1Control.initial v.bits) := by
     rw [← Tile.Construction.Passes.Lift.PaintLiftGeom.lift1_pass_cells p key v.bits hw]
     exact List.mem_map_of_mem hsrc
-  have hsh : Tile.Construction.Passes.Lift.PaintLiftGeom.shapes p Tile.Construction.Passes.Lift.Lft1Control.initial v.bits ≠ [] := by
+  have hsh : Tile.Construction.Passes.Lift.PaintLiftGeom.shapes p
+      Tile.Construction.Passes.Lift.Lft1Control.initial v.bits ≠ [] := by
     intro hz
-    have hl := Tile.Construction.Passes.Lift.PaintLiftGeom.shapes_length p v.bits Tile.Construction.Passes.Lift.Lft1Control.initial
+    have hl := Tile.Construction.Passes.Lift.PaintLiftGeom.shapes_length p v.bits
+        Tile.Construction.Passes.Lift.Lft1Control.initial
     rw [hz] at hl
     have hpos := List.length_pos_of_ne_nil hw
     simp only [List.length_nil] at hl
     omega
-  have ht := Tile.Construction.Chain.LiftOutBox.lift_pass_tight (Tile.Construction.Passes.Lift.PaintLiftGeom.tabOdd p) _ hsh _ hm
+  have ht := Tile.Construction.Chain.LiftOutBox.lift_pass_tight
+      (Tile.Construction.Passes.Lift.PaintLiftGeom.tabOdd p) _ hsh _ hm
   have hLiftY : -1 ≤ mLift.1 1 := by
     rw [hLiftPos]
     exact ht.2.2.1
@@ -1360,7 +1429,8 @@ theorem actual_outExtra_nextLift_piece_ne
 no common position. The actual schedule supplies the exit, output word,
 live key and frame; no independent geometry or liveness premise is added. -/
 theorem out_lift_at_positions_disjoint
-    {n : Nat} {root : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Root} {bay : Fin 3} {s idx i : Nat}
+    {n : Nat} {root : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Root} {bay : Fin 3}
+        {s idx i : Nat}
     (w : WordVersion) (side : Fin 4) (odd : Bool) (f : NativeFrame)
     (hcb : root.content.cb=Tile.Construction.Seed.MacroSeedWord.seedCB n)
     (hA : Tile.Construction.Passes.Out.OutgoingEnvelope.At n root bay s idx i ⟨w,.out side odd⟩ f)
@@ -1383,14 +1453,17 @@ theorem out_lift_at_positions_disjoint
           (LiftRoute.nextWord w side odd ex).bits)=some key
     · let key := hex.choose
       have hp : Tile.Construction.Arm.Passes.passPieces
-          ⟨LiftRoute.nextWord w side odd ex,.lift1 (Tile.Construction.Passes.Delay.Control.Parity.ofBool (!odd))⟩ =
+          ⟨LiftRoute.nextWord w side odd ex,.lift1
+              (Tile.Construction.Passes.Delay.Control.Parity.ofBool (!odd))⟩ =
           [SourcePiece.lift1 (LiftRoute.nextWord w side odd ex)
             (Tile.Construction.Passes.Delay.Control.Parity.ofBool (!odd)) key hex.choose_spec] := by
-        simp only [Tile.Construction.Arm.Passes.passPieces,Tile.Construction.Arm.Passes.liftPieces,dif_pos hex] <;> rfl
+        simp only [Tile.Construction.Arm.Passes.passPieces,Tile.Construction.Arm.Passes.liftPieces,
+            dif_pos hex] <;> rfl
       rw [hp]
       simp only [List.flatMap_singleton]
       intro x hx hy
-      simp only [Tile.Construction.Intake.DeliveryMoves.placed,List.map_map,Function.comp_def] at hx hy
+      simp only [Tile.Construction.Intake.DeliveryMoves.placed,List.map_map,Function.comp_def]
+          at hx hy
       obtain ⟨a,ha,hax⟩ := List.mem_map.mp hx
       obtain ⟨b,hb,hbx⟩ := List.mem_map.mp hy
       first
@@ -1398,7 +1471,8 @@ theorem out_lift_at_positions_disjoint
           a b ha hb (hax.trans hbx.symm)
       | exact actual_bterm_nextLift_piece_ne w side odd ex f key hex.choose_spec
           a b ha hb (hax.trans hbx.symm)
-    · simp only [Tile.Construction.Arm.Passes.passPieces,Tile.Construction.Arm.Passes.liftPieces,dif_neg hex,
+    · simp only [Tile.Construction.Arm.Passes.passPieces,Tile.Construction.Arm.Passes.liftPieces,
+        dif_neg hex,
         List.flatMap_nil,List.map_nil,List.disjoint_nil_right]
 
 

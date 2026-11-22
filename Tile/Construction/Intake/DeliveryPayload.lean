@@ -68,7 +68,8 @@ variable (code : CanonicalTargetCode 2) (hcode : code.Valid) (n : ℕ)
 
 /-- The completed chain's content, including its retained D bits. -/
 def completedContent (dig : Bool × Bool) : Content :=
-  Tile.Construction.Chain.Word.spentContent (digVal dig) (codeContent code hcode dig (seedCB n) (seedProbe n))
+  Tile.Construction.Chain.Word.spentContent (digVal dig)
+      (codeContent code hcode dig (seedCB n) (seedProbe n))
 
 /-- OUT's actual LIVE mark, before and after spending the counters. -/
 def completedMarks (w : Side) (dig : Bool × Bool)
@@ -79,7 +80,8 @@ def completedMarks (w : Side) (dig : Bool × Bool)
 theorem cb_length (dig : Bool × Bool) :
     (completedContent code hcode n dig).cb.length = 15 := by
   simp [completedContent, Tile.Construction.Chain.Word.spentContent, codeContent,
-    Tile.Construction.Chain.Word.length_spend, seedCB, Tile.Construction.Seed.MacroSeedWord.seedCounters_length]
+    Tile.Construction.Chain.Word.length_spend, seedCB,
+        Tile.Construction.Seed.MacroSeedWord.seedCounters_length]
 
 private theorem cb_cons (dig : Bool × Bool) :
     (completedContent code hcode n dig).cb =
@@ -93,9 +95,11 @@ private theorem cb_cons (dig : Bool × Bool) :
 /-- Spending counter digits and retaining arbitrary D bits preserve the full R5 length. -/
 theorem completedWord_length (hn : code.tiles.length = n) (w : Side) (dig : Bool × Bool)
     (u : TileType 2 (GluePort code.Label)) :
-    (Tile.Construction.Intake.DeliverySource.completedWord code hcode n w dig u).length = Tile.Construction.Model.Scale.wordLengthR5 n := by
+    (Tile.Construction.Intake.DeliverySource.completedWord code hcode n w dig u).length =
+        Tile.Construction.Model.Scale.wordLengthR5 n := by
   have hwf : (completedContent code hcode n dig).WF :=
-    Tile.Construction.Select.CarriedWordSelection.codeContent_wf code hcode dig (seedCB n) (seedProbe n)
+    Tile.Construction.Select.CarriedWordSelection.codeContent_wf code hcode dig (seedCB n)
+        (seedProbe n)
   have h := Tile.Construction.Select.Fits.len_render (completedContent code hcode n dig) hwf
     (Tile.Construction.Model.Scale.widths n).1 (cb_length code hcode n dig)
     (by
@@ -103,7 +107,8 @@ theorem completedWord_length (hn : code.tiles.length = n) (w : Side) (dig : Bool
       obtain ⟨y, hy, hxy⟩ := Tile.Construction.Passes.Cbp.RawOffered.spend_len hx
       exact hxy.trans (Tile.Construction.Passes.Cbp.RawOffered.seedCB_width n hy))
     (completedMarks code hcode n w dig u)
-  have hp : (completedContent code hcode n dig).probe.length = (Tile.Construction.Model.Scale.widths n).2 := by
+  have hp : (completedContent code hcode n dig).probe.length =
+      (Tile.Construction.Model.Scale.widths n).2 := by
     simp [completedContent, Tile.Construction.Chain.Word.spentContent, codeContent, seedProbe]
   have hc : (completedContent code hcode n dig).n = n := by
     simp [completedContent, Tile.Construction.Chain.Word.spentContent, codeContent, hn]

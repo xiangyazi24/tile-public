@@ -31,8 +31,10 @@ set_option autoImplicit false
 namespace Tile.Construction.Prefix.StationSupport
 
 open Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
-open Tile.Construction.Prefix.NativeReturn Tile.Construction.Prefix.StationShift Tile.Construction.Prefix.Station Tile.Construction.Prefix.Tail
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
+open Tile.Construction.Prefix.NativeReturn Tile.Construction.Prefix.StationShift
+open Tile.Construction.Prefix.Station Tile.Construction.Prefix.Tail
 open Tile.Construction.Prefix.Guide
 
 /-- At most two nonblank faces. -/
@@ -263,7 +265,8 @@ theorem double_twoFace (s : State) (b : Bool) (i : Fin 30) :
 theorem marker_twoFace (next : State) (i : Fin 90) : TwoFace (markerTile true next i) :=
   twoFace_ite _ _ _ _ _ (fun _ => rfl)
 
-theorem backwrite_twoFace (i : Fin 534) : TwoFace (Tile.Construction.Prefix.Backwrite.backwriteTile i) :=
+theorem backwrite_twoFace (i : Fin 534) : TwoFace (Tile.Construction.Prefix.Backwrite.backwriteTile
+    i) :=
   twoFace_ite _ _ _ _ _ (fun _ => rfl)
 
 /-! ## Native return -/

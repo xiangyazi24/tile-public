@@ -112,12 +112,14 @@ theorem canonical_upperStart_fibre (p : Parity) :
     simp only [Finset.notMem_empty,iff_false]
     intro ht
     exact stationFamily_noRoute zm p .upperStart t
-      (Tile.Construction.Family.Family.mem_fibre.mp ht).1 (Tile.Construction.Family.Family.mem_fibre.mp ht).2
+      (Tile.Construction.Family.Family.mem_fibre.mp ht).1
+          (Tile.Construction.Family.Family.mem_fibre.mp ht).2
   have hb : bfLauncherFamily.fibre zm (some (.route p .upperStart)) = ∅ := by
     ext t
     simp only [Finset.notMem_empty,iff_false]
     intro ht
-    obtain ⟨q,rfl⟩ := Tile.Construction.Family.Family.mem_stock.mp (Tile.Construction.Family.Family.mem_fibre.mp ht).1
+    obtain ⟨q,rfl⟩ := Tile.Construction.Family.Family.mem_stock.mp
+        (Tile.Construction.Family.Family.mem_fibre.mp ht).1
     have hface := (Tile.Construction.Family.Family.mem_fibre.mp ht).2
     change bfLauncherTile q zm = _ at hface
     simpa [bfLauncherTile,zp,zm,xp] using hface

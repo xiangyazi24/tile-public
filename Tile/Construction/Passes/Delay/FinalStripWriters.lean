@@ -10,10 +10,11 @@ import Tile.Construction.Passes.Delay.FinalCells
 # The final turned DELAY strip is written by the deposits of the same run
 
 The final DELAY gate `delayNew run` (final deposit key) hands the original word to TRAVEL in
-`run.turnedFrame`.  On an actual run (stoppable, `Tile.Construction.Passes.Delay.Lineage`) the gate's generation is
-the last one, and output `m < L` was deposited at generation `phasePass m` with the bit
-`w[L-1-m]` (`Tile.Construction.Passes.Delay.Word.stage_keys`).  Each non-parent need of the turned strip is a
-cell of one actual completed deposit piece of the same run (`Tile.Construction.Passes.Delay.GenerationAncestry`):
+`run.turnedFrame`.  On an actual run (stoppable, `Tile.Construction.Passes.Delay.Lineage`) the
+gate's generation is the last one, and output `m < L` was deposited at generation `phasePass m` with
+the bit `w[L-1-m]` (`Tile.Construction.Passes.Delay.Word.stage_keys`).  Each non-parent need of the
+turned strip is a cell of one actual completed deposit piece of the same run
+(`Tile.Construction.Passes.Delay.GenerationAncestry`):
 
 * read `c`: output `L-1-c`, its read guard (`read_cell`);
 * exit `c < L-1`: output `L-2-c`, its non-final exit guard (`exit_cell`);
@@ -30,18 +31,24 @@ namespace Tile.Construction.Passes.Delay.FinalStripWriters
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
 open Tile.Checker.TreeStock (pos)
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
 open Tile.Construction.Passes.Out.OutgoingSource
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
-open Tile.Construction.Passes.Out.OutgoingPassWriters Tile.Construction.Passes.Out.OutgoingStripCover
-open Tile.Construction.Passes.Delay.Generation Tile.Construction.Passes.Delay.GenerationAncestry Tile.Construction.Passes.Delay.FinalCells
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Passes.Out.OutgoingPassWriters
+open Tile.Construction.Passes.Out.OutgoingStripCover
+open Tile.Construction.Passes.Delay.Generation Tile.Construction.Passes.Delay.GenerationAncestry
+open Tile.Construction.Passes.Delay.FinalCells
 
 /-- The deposit schedule arithmetic. -/
 theorem arith (m : Nat) :
     17 * (Tile.Construction.Passes.Delay.Transducer.phasePass m : Int) +
-      Tile.Construction.Passes.Delay.StructuralRouteGeometry.depositOffset (Tile.Construction.Passes.Delay.Transducer.phasePass m % 32) =
+      Tile.Construction.Passes.Delay.StructuralRouteGeometry.depositOffset
+          (Tile.Construction.Passes.Delay.Transducer.phasePass m % 32) =
       32 * (m : Int) + 17 := by
-  unfold Tile.Construction.Passes.Delay.Transducer.phasePass Tile.Construction.Passes.Delay.StructuralRouteGeometry.depositOffset
+  unfold Tile.Construction.Passes.Delay.Transducer.phasePass
+      Tile.Construction.Passes.Delay.StructuralRouteGeometry.depositOffset
   omega
 
 theorem turned_place (run : DelayRun) (q : Position 3) :
@@ -51,7 +58,8 @@ theorem turned_place (run : DelayRun) (q : Position 3) :
   rcases run with ⟨original, ⟨origin, turn⟩, mode, parity, generation⟩
   fin_cases turn <;> funext d <;> fin_cases d <;>
     simp [DelayRun.turnedFrame, NativeFrame.place,
-      QuarterTurn.rotatePosition, Tile.Construction.Native.QT.rhoPow, Tile.Construction.Native.QT.comp, Tile.Construction.Native.QT.rho,
+      QuarterTurn.rotatePosition, Tile.Construction.Native.QT.rhoPow,
+          Tile.Construction.Native.QT.comp, Tile.Construction.Native.QT.rho,
       Position.translate, pos, Matrix.vecHead, Matrix.vecTail,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two] <;> omega
 
@@ -90,7 +98,8 @@ theorem final_generation (run : DelayRun) (hw : Stoppable run.original.bits)
 /-- The key of output `m`. -/
 theorem deposit_key (run : DelayRun) (hw : Stoppable run.original.bits) (m : Nat)
     (hm : m < run.original.bits.length) :
-    ({ run with generation := Tile.Construction.Passes.Delay.Transducer.phasePass m } : DelayRun).key =
+    ({ run with generation := Tile.Construction.Passes.Delay.Transducer.phasePass m } :
+        DelayRun).key =
       .deposit (Tile.Construction.Passes.Delay.Transducer.phasePass m % 32)
         ((run.original.bits[run.original.bits.length - 1 - m]?).getD false)
         (decide (m = 0)) (decide (m = run.original.bits.length - 1)) := by
@@ -101,11 +110,13 @@ theorem deposit_key (run : DelayRun) (hw : Stoppable run.original.bits) (m : Nat
 theorem deposit_position (w : Occurrence) (R : DelayRun)
     (dep : ∃ phase bit first final, R.key = .deposit phase bit first final)
     (hs : w.source = .delayNew R dep)
-    (i : Fin (Tile.Construction.Passes.Delay.DepositRepairStock.newPoints (depositParams R dep)).length)
+    (i : Fin (Tile.Construction.Passes.Delay.DepositRepairStock.newPoints
+        (depositParams R dep)).length)
     (hi : w.index.val = i.val) :
     w.position = w.frame.place (Position.translate
       (columnOrigin R.word.bits.length (R.word.bits.length - 1))
-      (pos (Tile.Construction.Passes.Delay.StructuralRoutePrefix.point _ i).1 (Tile.Construction.Passes.Delay.StructuralRoutePrefix.point _ i).2.1
+      (pos (Tile.Construction.Passes.Delay.StructuralRoutePrefix.point _ i).1
+          (Tile.Construction.Passes.Delay.StructuralRoutePrefix.point _ i).2.1
         (Tile.Construction.Passes.Delay.StructuralRoutePrefix.point _ i).2.2)) := by
   have hlen : i.val < ((SourcePiece.delayNew R dep).moves w.frame.turn).length := by
     simp [SourcePiece.moves]
@@ -120,37 +131,46 @@ theorem read_coord (L cv : Nat) (hc : cv < L) (b : Bool) :
     pos 0 (17 * (Tile.Construction.Passes.Delay.Transducer.phasePass (L - 1 - cv) : Int)) 0 +
         Position.translate (columnOrigin L (L - 1))
           (pos (44 + (if b then 0 else 2))
-            (Tile.Construction.Passes.Delay.StructuralRouteGeometry.depositOffset (Tile.Construction.Passes.Delay.Transducer.phasePass (L - 1 - cv) % 32) + 1)
+            (Tile.Construction.Passes.Delay.StructuralRouteGeometry.depositOffset
+                (Tile.Construction.Passes.Delay.Transducer.phasePass (L - 1 - cv) % 32) + 1)
             0) =
       turnedLocal L (Position.translate (columnOrigin L cv)
         (Tile.Construction.Passes.Delay.Driver.readGuard b)) := by
   have h := arith (L - 1 - cv)
   have hcast : ((L - 1 - cv : Nat) : Int) = (L : Int) - 1 - cv := by omega
-  rw [Tile.Construction.Passes.Fup.Links.columnOrigin_eq (by omega : L - 1 < L), Tile.Construction.Passes.Fup.Links.columnOrigin_eq hc]
+  rw [Tile.Construction.Passes.Fup.Links.columnOrigin_eq (by omega : L - 1 < L),
+      Tile.Construction.Passes.Fup.Links.columnOrigin_eq hc]
   have hcast2 : ((L - 1 : Nat) : Int) = (L : Int) - 1 := by omega
   cases b <;> funext d <;> fin_cases d <;>
-    simp [turnedLocal, pos, Position.translate, Tile.Construction.Passes.Delay.Driver.readGuard] <;> omega
+    simp
+        [turnedLocal, pos, Position.translate,
+        Tile.Construction.Passes.Delay.Driver.readGuard] <;> omega
 
 theorem exit_coord (L cv : Nat) (hc : cv + 1 < L) :
     pos 0 (17 * (Tile.Construction.Passes.Delay.Transducer.phasePass (L - 2 - cv) : Int)) 0 +
         Position.translate (columnOrigin L (L - 1))
           (pos 46
-            (Tile.Construction.Passes.Delay.StructuralRouteGeometry.depositOffset (Tile.Construction.Passes.Delay.Transducer.phasePass (L - 2 - cv) % 32) + 4)
+            (Tile.Construction.Passes.Delay.StructuralRouteGeometry.depositOffset
+                (Tile.Construction.Passes.Delay.Transducer.phasePass (L - 2 - cv) % 32) + 4)
             0) =
       turnedLocal L (Position.translate (columnOrigin L cv)
         (Tile.Construction.Passes.Delay.Driver.exitGuard false)) := by
   have h := arith (L - 2 - cv)
   have hcast : ((L - 2 - cv : Nat) : Int) = (L : Int) - 2 - cv := by omega
-  rw [Tile.Construction.Passes.Fup.Links.columnOrigin_eq (by omega : L - 1 < L), Tile.Construction.Passes.Fup.Links.columnOrigin_eq (by omega : cv < L)]
+  rw [Tile.Construction.Passes.Fup.Links.columnOrigin_eq (by omega : L - 1 < L),
+      Tile.Construction.Passes.Fup.Links.columnOrigin_eq (by omega : cv < L)]
   have hcast2 : ((L - 1 : Nat) : Int) = (L : Int) - 1 := by omega
   funext d
   fin_cases d <;>
-    simp [turnedLocal, pos, Position.translate, Tile.Construction.Passes.Delay.Driver.exitGuard] <;> omega
+    simp
+        [turnedLocal, pos, Position.translate,
+        Tile.Construction.Passes.Delay.Driver.exitGuard] <;> omega
 
 theorem cap_coord (L : Nat) (hL : 2 ≤ L) :
     pos 0 (17 * (Tile.Construction.Passes.Delay.Transducer.phasePass 0 : Int)) 0 +
         Position.translate (columnOrigin L (L - 1))
-          (pos 45 (Tile.Construction.Passes.Delay.StructuralRouteGeometry.depositOffset (Tile.Construction.Passes.Delay.Transducer.phasePass 0 % 32) - 28) 1) =
+          (pos 45 (Tile.Construction.Passes.Delay.StructuralRouteGeometry.depositOffset
+              (Tile.Construction.Passes.Delay.Transducer.phasePass 0 % 32) - 28) 1) =
       turnedLocal L (Position.translate (columnOrigin L (L - 1)) (pos 31 1 1)) := by
   have h := arith 0
   rw [Tile.Construction.Passes.Fup.Links.columnOrigin_eq (by omega : L - 1 < L)]
@@ -161,7 +181,8 @@ theorem cap_coord (L : Nat) (hL : 2 ≤ L) :
 theorem stop_coord (L : Nat) (hL : 2 ≤ L) :
     pos 0 (17 * (Tile.Construction.Passes.Delay.Transducer.phasePass (L - 1) : Int)) 0 +
         Position.translate (columnOrigin L (L - 1))
-          (pos 52 (Tile.Construction.Passes.Delay.StructuralRouteGeometry.depositOffset (Tile.Construction.Passes.Delay.Transducer.phasePass (L - 1) % 32) + 4) 4) =
+          (pos 52 (Tile.Construction.Passes.Delay.StructuralRouteGeometry.depositOffset
+              (Tile.Construction.Passes.Delay.Transducer.phasePass (L - 1) % 32) + 4) 4) =
       turnedLocal L (pos (-1) 8 4) := by
   have h := arith (L - 1)
   rw [Tile.Construction.Passes.Fup.Links.columnOrigin_eq (by omega : L - 1 < L)]
@@ -195,8 +216,10 @@ theorem deposit_cell_writer {raw : RawSkeleton history} {N : Nat} (T : Tower raw
     (last : gate.index.val + 1 = (gate.source.moves gate.frame.turn).length)
     (hw : Stoppable run.original.bits)
     (hgen : run.generation = lastGeneration run.original.bits)
-    (m : Nat) (hm : m < run.original.bits.length) (q : Tile.Construction.Passes.Fan.StructuralGuide.Pt)
-    (hq : q ∈ Tile.Construction.Passes.Delay.DepositRepairGeometry.points (Tile.Construction.Passes.Delay.Transducer.phasePass m % 32)
+    (m : Nat) (hm : m < run.original.bits.length) (q :
+        Tile.Construction.Passes.Fan.StructuralGuide.Pt)
+    (hq : q ∈ Tile.Construction.Passes.Delay.DepositRepairGeometry.points
+        (Tile.Construction.Passes.Delay.Transducer.phasePass m % 32)
       ((run.original.bits[run.original.bits.length - 1 - m]?).getD false)
       (decide (m = 0)) (decide (m = run.original.bits.length - 1))) :
     ∃ (a : history.NonseedOccurrence) (ha : history.rank a ≤ history.rank p) (writer : Occurrence),
@@ -209,7 +232,8 @@ theorem deposit_cell_writer {raw : RawSkeleton history} {N : Nat} (T : Tower raw
             (pos q.1 q.2.1 q.2.2)) := by
   have hk := deposit_key run hw m hm
   obtain ⟨Rg, hRg⟩ : ∃ Rg : DelayRun,
-      Rg = ({ run with generation := Tile.Construction.Passes.Delay.Transducer.phasePass m } : DelayRun) := ⟨_, rfl⟩
+      Rg = ({ run with generation := Tile.Construction.Passes.Delay.Transducer.phasePass m } :
+          DelayRun) := ⟨_, rfl⟩
   rw [← hRg] at hk
   have hle : Tile.Construction.Passes.Delay.Transducer.phasePass m ≤ run.generation := by
     rw [hgen]; unfold lastGeneration Tile.Construction.Passes.Delay.Transducer.phasePass; omega
@@ -227,11 +251,13 @@ theorem deposit_cell_writer {raw : RawSkeleton history} {N : Nat} (T : Tower raw
       subst e
       exact ⟨p, le_rfl, gate, dep, registered, piece, last⟩
   have hnp : Tile.Construction.Passes.Delay.DepositRepairStock.newPoints (depositParams Rg dep') =
-      Tile.Construction.Passes.Delay.DepositRepairGeometry.points (Tile.Construction.Passes.Delay.Transducer.phasePass m % 32)
+      Tile.Construction.Passes.Delay.DepositRepairGeometry.points
+          (Tile.Construction.Passes.Delay.Transducer.phasePass m % 32)
         ((run.original.bits[run.original.bits.length - 1 - m]?).getD false)
         (decide (m = 0)) (decide (m = run.original.bits.length - 1)) := by
     unfold Tile.Construction.Passes.Delay.DepositRepairStock.newPoints
-    rw [show Tile.Construction.Passes.Delay.DepositRepairStock.key (depositParams Rg dep') = Rg.key from rfl, hk]
+    rw [show Tile.Construction.Passes.Delay.DepositRepairStock.key (depositParams Rg dep') =
+        Rg.key from rfl, hk]
   rw [← hnp] at hq
   obtain ⟨i, hi⟩ := List.mem_iff_get.mp hq
   have hlen : i.val < (b.source.moves b.frame.turn).length := by
@@ -253,7 +279,8 @@ theorem deposit_cell_writer {raw : RawSkeleton history} {N : Nat} (T : Tower raw
     have hG : Rg.generation = Tile.Construction.Passes.Delay.Transducer.phasePass m := by rw [hRg]
     rw [hL, hE, hG]
     congr 3
-    simp only [Tile.Construction.Passes.Delay.StructuralRoutePrefix.point, List.get_eq_getElem] at hi ⊢
+    simp only [Tile.Construction.Passes.Delay.StructuralRoutePrefix.point, List.get_eq_getElem]
+        at hi ⊢
     rw [hi]
 
 /-- **Final DELAY strip writers.** -/
@@ -268,7 +295,8 @@ theorem final_writers {raw : RawSkeleton history} {N : Nat} (T : Tower raw N)
     FinalWriters T p hp run context frame := by
   obtain ⟨⟨phase, bit, first, hk⟩, hbits, rfl⟩ :=
     final_target gate run dep piece context frame target
-  obtain ⟨hw, hg⟩ := Tile.Construction.Passes.Delay.Lineage.delay_run_ready T p hp gate registered run
+  obtain ⟨hw, hg⟩ := Tile.Construction.Passes.Delay.Lineage.delay_run_ready T p hp gate registered
+      run
     (by rw [piece]; rfl)
   have hgen := final_generation run hw hg hk
   have hL2 : 2 ≤ run.original.bits.length := hw.2
@@ -308,7 +336,8 @@ theorem final_writers {raw : RawSkeleton history} {N : Nat} (T : Tower raw N)
       rw [hd]
       have hq : ((45 : Int), Tile.Construction.Passes.Delay.StructuralRouteGeometry.depositOffset
           (Tile.Construction.Passes.Delay.Transducer.phasePass 0 % 32) - 28, (1 : Int)) ∈
-          Tile.Construction.Passes.Delay.DepositRepairGeometry.points (Tile.Construction.Passes.Delay.Transducer.phasePass 0 % 32)
+          Tile.Construction.Passes.Delay.DepositRepairGeometry.points
+              (Tile.Construction.Passes.Delay.Transducer.phasePass 0 % 32)
             ((run.original.bits[run.original.bits.length - 1 - 0]?).getD false)
             (decide (0 = 0)) (decide (0 = run.original.bits.length - 1)) := by
         have h0 : decide (0 = run.original.bits.length - 1) = false := decide_eq_false (by omega)
@@ -322,9 +351,11 @@ theorem final_writers {raw : RawSkeleton history} {N : Nat} (T : Tower raw N)
       rw [hd]
       have hc1 : cv + 1 < run.original.bits.length := by omega
       have hq : ((46 : Int), Tile.Construction.Passes.Delay.StructuralRouteGeometry.depositOffset
-          (Tile.Construction.Passes.Delay.Transducer.phasePass (run.original.bits.length - 2 - cv) % 32) + 4, (0 : Int)) ∈
+          (Tile.Construction.Passes.Delay.Transducer.phasePass (run.original.bits.length - 2 - cv) %
+              32) + 4, (0 : Int)) ∈
           Tile.Construction.Passes.Delay.DepositRepairGeometry.points
-            (Tile.Construction.Passes.Delay.Transducer.phasePass (run.original.bits.length - 2 - cv) % 32)
+            (Tile.Construction.Passes.Delay.Transducer.phasePass
+                (run.original.bits.length - 2 - cv) % 32)
             ((run.original.bits[run.original.bits.length - 1 -
               (run.original.bits.length - 2 - cv)]?).getD false)
             (decide (run.original.bits.length - 2 - cv = 0))
@@ -340,7 +371,8 @@ theorem final_writers {raw : RawSkeleton history} {N : Nat} (T : Tower raw N)
   · -- cap: written by output 0
     have hq : ((45 : Int), Tile.Construction.Passes.Delay.StructuralRouteGeometry.depositOffset
         (Tile.Construction.Passes.Delay.Transducer.phasePass 0 % 32) - 28, (1 : Int)) ∈
-        Tile.Construction.Passes.Delay.DepositRepairGeometry.points (Tile.Construction.Passes.Delay.Transducer.phasePass 0 % 32)
+        Tile.Construction.Passes.Delay.DepositRepairGeometry.points
+            (Tile.Construction.Passes.Delay.Transducer.phasePass 0 % 32)
           ((run.original.bits[run.original.bits.length - 1 - 0]?).getD false)
           (decide (0 = 0)) (decide (0 = run.original.bits.length - 1)) := by
       have h0 : decide (0 = run.original.bits.length - 1) = false := decide_eq_false (by omega)
@@ -354,7 +386,8 @@ theorem final_writers {raw : RawSkeleton history} {N : Nat} (T : Tower raw N)
     exact congrArg run.entryFrame.place (cap_coord _ hL2)
   · -- stop: written by output `L-1`, the gate's own deposit
     have hq : ((52 : Int), Tile.Construction.Passes.Delay.StructuralRouteGeometry.depositOffset
-        (Tile.Construction.Passes.Delay.Transducer.phasePass (run.original.bits.length - 1) % 32) + 4, (4 : Int)) ∈
+        (Tile.Construction.Passes.Delay.Transducer.phasePass (run.original.bits.length - 1) % 32) +
+            4, (4 : Int)) ∈
         Tile.Construction.Passes.Delay.DepositRepairGeometry.points
           (Tile.Construction.Passes.Delay.Transducer.phasePass (run.original.bits.length - 1) % 32)
           ((run.original.bits[run.original.bits.length - 1 -
@@ -420,7 +453,8 @@ theorem delay_final_entry_cover {raw : RawSkeleton history} {N : Nat}
       ((needs hcode hseed (.outgoing after.source.context after.frame)).get i)) := by
   by_cases parent : ((needs hcode hseed (.outgoing after.source.context after.frame)).get i).kind =
       .parent
-  · exact Tile.Construction.Passes.Out.OutgoingParentCover.outgoing_parent_branch (prevOf T c hc) reg hedge after hreg
+  · exact Tile.Construction.Passes.Out.OutgoingParentCover.outgoing_parent_branch (prevOf T c hc)
+      reg hedge after hreg
       entry i parent
   · have member : (needs hcode hseed (.outgoing after.source.context after.frame)).get i ∈
         strip after.source.context.word after.frame := by

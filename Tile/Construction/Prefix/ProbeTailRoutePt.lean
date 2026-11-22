@@ -64,17 +64,23 @@ theorem toward_mz (x y z : ℤ) : toward (x, y, z) (x, y, z - 1) = zm := by
   unfold toward; dsimp only; split_ifs <;> first | rfl | (exfalso; omega)
 
 theorem nbr_xp (x y z : ℤ) : nbr (pos x y z) xp = pos (x + 1) y z := by
-  funext i; fin_cases i <;> simp [nbr, Position.translate, Direction.step, xp, pos, AxisSign.coefficient] <;> ring
+  funext i; fin_cases i <;> simp [nbr, Position.translate, Direction.step, xp, pos,
+                              AxisSign.coefficient] <;> ring
 theorem nbr_xm (x y z : ℤ) : nbr (pos x y z) xm = pos (x - 1) y z := by
-  funext i; fin_cases i <;> simp [nbr, Position.translate, Direction.step, xm, pos, AxisSign.coefficient] <;> ring
+  funext i; fin_cases i <;> simp [nbr, Position.translate, Direction.step, xm, pos,
+                              AxisSign.coefficient] <;> ring
 theorem nbr_yp (x y z : ℤ) : nbr (pos x y z) yp = pos x (y + 1) z := by
-  funext i; fin_cases i <;> simp [nbr, Position.translate, Direction.step, yp, pos, AxisSign.coefficient] <;> ring
+  funext i; fin_cases i <;> simp [nbr, Position.translate, Direction.step, yp, pos,
+                              AxisSign.coefficient] <;> ring
 theorem nbr_ym (x y z : ℤ) : nbr (pos x y z) ym = pos x (y - 1) z := by
-  funext i; fin_cases i <;> simp [nbr, Position.translate, Direction.step, ym, pos, AxisSign.coefficient] <;> ring
+  funext i; fin_cases i <;> simp [nbr, Position.translate, Direction.step, ym, pos,
+                              AxisSign.coefficient] <;> ring
 theorem nbr_zp (x y z : ℤ) : nbr (pos x y z) zp = pos x y (z + 1) := by
-  funext i; fin_cases i <;> simp [nbr, Position.translate, Direction.step, zp, pos, AxisSign.coefficient] <;> ring
+  funext i; fin_cases i <;> simp [nbr, Position.translate, Direction.step, zp, pos,
+                              AxisSign.coefficient] <;> ring
 theorem nbr_zm (x y z : ℤ) : nbr (pos x y z) zm = pos x y (z - 1) := by
-  funext i; fin_cases i <;> simp [nbr, Position.translate, Direction.step, zm, pos, AxisSign.coefficient] <;> ring
+  funext i; fin_cases i <;> simp [nbr, Position.translate, Direction.step, zm, pos,
+                              AxisSign.coefficient] <;> ring
 
 /-- **The face toward the next point leads to the next cell.** -/
 theorem toward_nbr (a b : Pt) (h : UnitStep a b) : nbr (cp a) (toward a b) = cp b := by

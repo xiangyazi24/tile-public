@@ -33,7 +33,8 @@ open Tile.ATAM Tile.Geometry
 open Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
 
 noncomputable section
-attribute [local irreducible] Tile.Construction.Platform.TileNumbering.platform Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
+attribute [local irreducible] Tile.Construction.Platform.TileNumbering.platform
+    Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
 
 /-! Original numeric rows and retained Probe reset roles, not WorkingReset. -/
 
@@ -103,7 +104,8 @@ def forkRole (p : Tile.Construction.Prefix.Q6serGen.Parity) (first : Bool) :
 
 noncomputable def renderEntry (e : Tile.Construction.Chain.Chain.Entry) : PhysicalMove 3 String :=
   ((Tile.Construction.Chain.Chain.dec e).1,
-    GlueLift.liftTile Tile.Construction.FrameZero.String.labelName (Tile.Construction.Chain.Chain.dec e).2)
+    GlueLift.liftTile Tile.Construction.FrameZero.String.labelName
+        (Tile.Construction.Chain.Chain.dec e).2)
 
 noncomputable abbrev rawTail (p : Tile.Construction.Prefix.Q6serGen.Parity) (i : Fin 13) :
     PhysicalTile 3 String :=
@@ -226,7 +228,8 @@ theorem renderEntry_atE (v : Tile.Construction.Chain.Chain.Cell)
 
 theorem numeric_head_source_list_atE (v : Tile.Construction.Chain.Chain.Cell)
     (p : Tile.Construction.Prefix.Q6serGen.Parity) :
-    ((Tile.Construction.Prefix.Q6serGen.resetHead p).map (Tile.Construction.Chain.Chain.atE v)).map renderEntry =
+    ((Tile.Construction.Prefix.Q6serGen.resetHead p).map (Tile.Construction.Chain.Chain.atE v)).map
+        renderEntry =
       ((List.finRange 51).map (headSourceMove p)).map
         (translateMove (Tile.Construction.Chain.Chain.cellPos v)) := by
   calc

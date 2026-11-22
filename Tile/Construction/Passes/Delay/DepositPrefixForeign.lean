@@ -134,9 +134,11 @@ theorem Head.frame {l : String} (h : Head l) (j : Fin 4) :
       simpa only [← String.append_assoc] using (probeTail_frame_prefix p).append (toString j.val)
 
 /-- The upper grammar of a physical family. -/
-abbrev FaceHead (F : Tile.Construction.Family.Family String) : Prop := F.FaceLabelsIn (fun _ l => Head l)
+abbrev FaceHead (F : Tile.Construction.Family.Family String) : Prop :=
+    F.FaceLabelsIn (fun _ l => Head l)
 
-theorem faceHead_union {F G : Tile.Construction.Family.Family String} (hF : FaceHead F) (hG : FaceHead G) :
+theorem faceHead_union {F G : Tile.Construction.Family.Family String} (hF : FaceHead F)
+    (hG : FaceHead G) :
     FaceHead (F.union G) := by
   intro i e l h
   cases i with
@@ -153,8 +155,11 @@ theorem faceHead_of_stock {F : Tile.Construction.Family.Family String}
 private DROP7 root -/
 
 /-- Every LEG source port spells in `c43-word-`. -/
-theorem leg_head (l : Tile.Construction.Labels.LegSource.Label) : Head (Tile.Construction.Labels.LegSource.spell l) := by
-  cases l <;> (try (rename_i b; cases b)) <;> simp only [Tile.Construction.Labels.LegSource.spell] <;> q6foreign_head_tac
+theorem leg_head (l : Tile.Construction.Labels.LegSource.Label) :
+    Head (Tile.Construction.Labels.LegSource.spell l) := by
+  cases
+      l <;> (try (rename_i b; cases
+              b)) <;> simp only [Tile.Construction.Labels.LegSource.spell] <;> q6foreign_head_tac
 
 /-- The private root glue begins `DRP7_Q6SER_PRIVATE:`. -/
 theorem root_head : Head Tile.Construction.FrameZero.Seed.privateRootGlue := by
@@ -165,7 +170,8 @@ theorem root_head : Head Tile.Construction.FrameZero.Seed.privateRootGlue := by
 theorem seed_head : FaceHead Tile.Construction.FrameZero.Seed.family := by
   apply faceHead_of_stock
   intro τ ht e l hl
-  have hleg (r : Tile.Construction.Labels.LegSource.Role) (h : Tile.Construction.Labels.LegSource.tile r e = some l) :
+  have hleg (r : Tile.Construction.Labels.LegSource.Role)
+      (h : Tile.Construction.Labels.LegSource.tile r e = some l) :
       Head l := by
     obtain ⟨m, rfl⟩ := Tile.Construction.Labels.LegSource.tile_face r e _ h
     exact leg_head m
@@ -174,7 +180,8 @@ theorem seed_head : FaceHead Tile.Construction.FrameZero.Seed.family := by
   rcases ht with ((hs | hc) | hp) | hr
   · obtain ⟨r, _, _, rfl⟩ := (Tile.Construction.FrameZero.Seed.mem_support_stock τ).mp hs
     exact hleg r hl
-  · rw [Tile.Construction.FrameZero.Seed.controllerFamily, Tile.Construction.Family.Family.stock_ofList] at hc
+  · rw [Tile.Construction.FrameZero.Seed.controllerFamily,
+      Tile.Construction.Family.Family.stock_ofList] at hc
     simp only [List.mem_toFinset, List.mem_map] at hc
     obtain ⟨r, _, rfl⟩ := hc
     exact hleg r hl
@@ -182,13 +189,15 @@ theorem seed_head : FaceHead Tile.Construction.FrameZero.Seed.family := by
     subst τ
     rcases e with ⟨axis, sign⟩
     fin_cases axis <;> cases sign <;>
-      simp [Tile.Construction.FrameZero.Seed.predecessorTile, Tile.Construction.Family.FamiliesSmall.mk, xm, xp, ym, yp, zm] at hl
+      simp [Tile.Construction.FrameZero.Seed.predecessorTile,
+          Tile.Construction.Family.FamiliesSmall.mk, xm, xp, ym, yp, zm] at hl
     all_goals (subst hl; exact leg_head .predecessor)
   · rw [Tile.Construction.FrameZero.Seed.mem_root_stock] at hr
     subst τ
     rcases e with ⟨axis, sign⟩
     fin_cases axis <;> cases sign <;>
-      simp [Tile.Construction.FrameZero.Seed.rootTile, Tile.Construction.Family.FamiliesSmall.mk, xm, xp, ym, yp, zm] at hl
+      simp [Tile.Construction.FrameZero.Seed.rootTile, Tile.Construction.Family.FamiliesSmall.mk,
+          xm, xp, ym, yp, zm] at hl
     all_goals (subst hl; exact root_head)
 
 /-! ## DROP block: the old (B0) and private (Q6SER) DROP7 writers -/
@@ -261,12 +270,14 @@ theorem q6_north_head (port : Tile.Construction.Prefix.PrefixStructuralReader.No
   cases port with
   | lo p s n =>
     obtain ⟨r, hr⟩ := Tile.Construction.Prefix.EvenSourceLabels.q6ser_name_stem s
-    dsimp only [Tile.Construction.Prefix.Spelling.northPortSpell, Tile.Construction.Prefix.Spelling.northBase,
+    dsimp only [Tile.Construction.Prefix.Spelling.northPortSpell,
+        Tile.Construction.Prefix.Spelling.northBase,
       Tile.Construction.Prefix.Spelling.stateSpell, Tile.Construction.Prefix.Spelling.paritySpell]
     cases p <;> simp only [hr, Bool.false_eq_true, ↓reduceIte,
       ← String.append_assoc, String.reduceAppend] <;> q6foreign_head_tac
   | _ =>
-    dsimp only [Tile.Construction.Prefix.Spelling.northPortSpell, Tile.Construction.Prefix.Spelling.northBase]
+    dsimp only [Tile.Construction.Prefix.Spelling.northPortSpell,
+        Tile.Construction.Prefix.Spelling.northBase]
     all_goals q6foreign_head_tac
 
 /-- The complete Q6 typed spelling grammar, before framing. -/
@@ -279,7 +290,8 @@ theorem q6_label_head (l : Tile.Construction.Prefix.PrefixStructuralReader.Label
       Tile.Construction.Prefix.Spelling.guidePortSpell] <;> q6foreign_head_tac
   | resetStart p key =>
     cases p <;> cases key <;>
-      dsimp only [Tile.Construction.Prefix.Spelling.labelSpell, Tile.Construction.Prefix.Spelling.paritySpell,
+      dsimp only [Tile.Construction.Prefix.Spelling.labelSpell,
+          Tile.Construction.Prefix.Spelling.paritySpell,
         Tile.Construction.Prefix.Spelling.resetKeySpell] <;>
       simp only [Bool.false_eq_true, ↓reduceIte, ← String.append_assoc,
         String.reduceAppend] <;> q6foreign_head_tac
@@ -292,12 +304,14 @@ theorem probe_north_head (port : Tile.Construction.Prefix.ProbeReader.NorthPort)
   | lo p s n =>
     obtain ⟨r, hr⟩ := Tile.Construction.Prefix.PrefixeTypedProbe.probe_name_stem s
     dsimp only [Tile.Construction.Prefix.ProbeReader.northPortSpell,
-      Tile.Construction.Prefix.ProbeReader.northBase, Tile.Construction.Prefix.ProbeReader.stateSpell,
+      Tile.Construction.Prefix.ProbeReader.northBase,
+          Tile.Construction.Prefix.ProbeReader.stateSpell,
       Tile.Construction.Prefix.ProbeReader.paritySpell]
     cases p <;> simp only [hr, Bool.false_eq_true, ↓reduceIte,
       ← String.append_assoc, String.reduceAppend] <;> q6foreign_head_tac
   | _ =>
-    dsimp only [Tile.Construction.Prefix.ProbeReader.northPortSpell, Tile.Construction.Prefix.ProbeReader.northBase]
+    dsimp only [Tile.Construction.Prefix.ProbeReader.northPortSpell,
+        Tile.Construction.Prefix.ProbeReader.northBase]
     all_goals q6foreign_head_tac
 
 /-- The complete PROBE typed spelling grammar. -/
@@ -310,7 +324,8 @@ theorem probe_label_head (l : Tile.Construction.Prefix.ProbeReader.Label) :
       Tile.Construction.Prefix.ProbeReader.guidePortSpell] <;> q6foreign_head_tac
   | resetStart p key =>
     cases p <;> cases key <;>
-      dsimp only [Tile.Construction.Prefix.ProbeReader.labelSpell, Tile.Construction.Prefix.ProbeReader.paritySpell,
+      dsimp only [Tile.Construction.Prefix.ProbeReader.labelSpell,
+          Tile.Construction.Prefix.ProbeReader.paritySpell,
         Tile.Construction.Prefix.ProbeReader.resetKeySpell] <;>
       simp only [Bool.false_eq_true, ↓reduceIte, ← String.append_assoc,
         String.reduceAppend] <;> q6foreign_head_tac
@@ -323,16 +338,19 @@ theorem reset_namespace_head (l : String) :
 theorem reset_first_head (a : Tile.Construction.Prefix.Stitch.ResetPhase) :
     Head (Tile.Construction.Prefix.WorkingReset.firstLabel a) := by
   cases a <;> dsimp only [Tile.Construction.Prefix.WorkingReset.firstLabel,
-    Tile.Construction.Prefix.WorkingReset.resetEntry, Tile.Construction.Prefix.WorkingReset.namespaceReset] <;> q6foreign_head_tac
+    Tile.Construction.Prefix.WorkingReset.resetEntry,
+        Tile.Construction.Prefix.WorkingReset.namespaceReset] <;> q6foreign_head_tac
 
 theorem reset_final_head (a : Tile.Construction.Prefix.Stitch.ResetPhase) :
     Head (Tile.Construction.Prefix.WorkingReset.finalLabel a) := by
   cases a <;> dsimp only [Tile.Construction.Prefix.WorkingReset.finalLabel,
-    Tile.Construction.Prefix.WorkingReset.returnEntry, Tile.Construction.Prefix.WorkingReset.namespaceReset] <;> q6foreign_head_tac
+    Tile.Construction.Prefix.WorkingReset.returnEntry,
+        Tile.Construction.Prefix.WorkingReset.namespaceReset] <;> q6foreign_head_tac
 
 theorem reset_edge_head (a : Tile.Construction.Prefix.Stitch.ResetPhase) (k : Nat) :
     Head (Tile.Construction.Prefix.WorkingReset.edge a k) := by
-  dsimp only [Tile.Construction.Prefix.WorkingReset.edge, Tile.Construction.Prefix.WorkingReset.namespaceReset]
+  dsimp only [Tile.Construction.Prefix.WorkingReset.edge,
+      Tile.Construction.Prefix.WorkingReset.namespaceReset]
   q6foreign_head_tac
 
 /-- Every working-reset role face has a separating prefix. -/
@@ -341,7 +359,8 @@ theorem reset_role_head (r : Tile.Construction.Prefix.WorkingReset.ResetRole) (e
   cases r with
   | inl pi =>
     obtain ⟨a, i⟩ := pi
-    simp only [Tile.Construction.Prefix.WorkingReset.faces, Tile.Construction.Prefix.WorkingReset.resetTile] at h
+    simp only [Tile.Construction.Prefix.WorkingReset.faces,
+        Tile.Construction.Prefix.WorkingReset.resetTile] at h
     split_ifs at h <;> simp only [Option.some.injEq] at h
     all_goals subst h
     all_goals first
@@ -350,7 +369,8 @@ theorem reset_role_head (r : Tile.Construction.Prefix.WorkingReset.ResetRole) (e
       | with_reducible exact reset_edge_head _ _
   | inr b =>
     cases b <;>
-      simp only [Tile.Construction.Prefix.WorkingReset.faces, Tile.Construction.Prefix.WorkingReset.resetFork,
+      simp only [Tile.Construction.Prefix.WorkingReset.faces,
+          Tile.Construction.Prefix.WorkingReset.resetFork,
         Bool.false_eq_true, ↓reduceIte] at h <;>
       split_ifs at h <;> simp only [Option.some.injEq] at h
     all_goals subst h
@@ -360,7 +380,8 @@ theorem reset_role_head (r : Tile.Construction.Prefix.WorkingReset.ResetRole) (e
 
 theorem return_port_head (a : Tile.Construction.Prefix.Return.Port) :
     Head (Tile.Construction.Prefix.Return.spell a) := by
-  cases a <;> dsimp only [Tile.Construction.Prefix.Return.spell, Tile.Construction.Prefix.Return.lab] <;> q6foreign_head_tac
+  cases a <;> dsimp only [Tile.Construction.Prefix.Return.spell,
+                  Tile.Construction.Prefix.Return.lab] <;> q6foreign_head_tac
 
 theorem probe_reset_port_head (a : Tile.Construction.Prefix.ProbeResetLN.Port) :
     Head (Tile.Construction.Prefix.ProbeResetLN.spell a) := by
@@ -374,7 +395,8 @@ theorem probe_reset_port_head (a : Tile.Construction.Prefix.ProbeResetLN.Port) :
     cases p <;> dsimp only [Tile.Construction.Prefix.ProbeResetLN.spell,
       Tile.Construction.Prefix.ProbeReader.paritySpell] <;> q6foreign_head_tac
   | edge p ph i =>
-    cases ph <;> dsimp only [Tile.Construction.Prefix.ProbeResetLN.spell, Tile.Construction.Prefix.ProbeResetLN.phaseStem] <;>
+    cases ph <;> dsimp only [Tile.Construction.Prefix.ProbeResetLN.spell,
+                    Tile.Construction.Prefix.ProbeResetLN.phaseStem] <;>
       q6foreign_head_tac
   | _ => dsimp only [Tile.Construction.Prefix.ProbeResetLN.spell]; q6foreign_head_tac
 
@@ -382,8 +404,10 @@ theorem seal_port_head (a : Tile.Construction.Prefix.SealLN.Port) :
     Head (Tile.Construction.Prefix.SealLN.spell a) := by
   cases a with
   | launch => exact probe_label_head (.north (.lo false .head 3))
-  | _ => dsimp only [Tile.Construction.Prefix.SealLN.spell, Tile.Construction.Prefix.SealLN.oddNamespace,
-      Tile.Construction.Prefix.WorkingReset.resetEntry, Tile.Construction.Prefix.WorkingReset.returnExit]; q6foreign_head_tac
+  | _ => dsimp only [Tile.Construction.Prefix.SealLN.spell,
+      Tile.Construction.Prefix.SealLN.oddNamespace,
+      Tile.Construction.Prefix.WorkingReset.resetEntry,
+          Tile.Construction.Prefix.WorkingReset.returnExit]; q6foreign_head_tac
 
 /-- **Core.** Every face of each of the six core components has a separating
 head; the PROBE repair only appends `#side0` on `yp`. -/
@@ -401,17 +425,21 @@ theorem core_head : FaceHead Tile.Construction.FrameZero.Core.coreFamily := by
   · obtain ⟨r, hr⟩ := Tile.Construction.Prefix.Return.recipe.gen_surjective i
     change Tile.Construction.Prefix.Return.recipe.gen i e = some l at h
     rw [← hr] at h
-    change (Tile.Construction.Prefix.Return.typedFaces r e).map Tile.Construction.Prefix.Return.spell = some l at h
+    change (Tile.Construction.Prefix.Return.typedFaces r e).map
+        Tile.Construction.Prefix.Return.spell = some l at h
     obtain ⟨m, _, rfl⟩ := Option.map_eq_some_iff.mp h
     exact return_port_head m
   · obtain ⟨r, hr⟩ := Tile.Construction.Prefix.SealLN.recipe.gen_surjective i
     change Tile.Construction.Prefix.SealLN.recipe.gen i e = some l at h
     rw [← hr] at h
-    change (Tile.Construction.Prefix.SealLN.typedFaces r e).map Tile.Construction.Prefix.SealLN.spell = some l at h
+    change (Tile.Construction.Prefix.SealLN.typedFaces r e).map
+        Tile.Construction.Prefix.SealLN.spell = some l at h
     obtain ⟨m, _, rfl⟩ := Option.map_eq_some_iff.mp h
     exact seal_port_head m
-  · change Tile.Construction.FrameZero.Probe.repair (Tile.Construction.Prefix.ProbeFamily.stringFamily.gen i) e = some l at h
-    have hbase : ∀ f m, (Tile.Construction.Prefix.ProbeFamily.stringFamily.gen i) f = some m → Head m := by
+  · change Tile.Construction.FrameZero.Probe.repair
+      (Tile.Construction.Prefix.ProbeFamily.stringFamily.gen i) e = some l at h
+    have hbase : ∀ f m, (Tile.Construction.Prefix.ProbeFamily.stringFamily.gen i) f = some m →
+        Head m := by
       intro f m hm
       obtain ⟨a, _, rfl⟩ := Option.map_eq_some_iff.mp hm
       exact probe_label_head a
@@ -440,10 +468,12 @@ theorem even_label_head (l : Tile.Construction.Prefix.PrefixStructuralReader.Lab
     Head (Tile.Construction.Prefix.EvenStation.evenSpell l) := by
   cases l
   case backwriteIn =>
-    dsimp only [Tile.Construction.Prefix.EvenStation.evenSpell, Tile.Construction.Prefix.EvenStation.backwriteIn]
+    dsimp only [Tile.Construction.Prefix.EvenStation.evenSpell,
+        Tile.Construction.Prefix.EvenStation.backwriteIn]
     q6foreign_head_tac
   case backwriteResume =>
-    dsimp only [Tile.Construction.Prefix.EvenStation.evenSpell, Tile.Construction.Prefix.EvenStation.backwriteResume]
+    dsimp only [Tile.Construction.Prefix.EvenStation.evenSpell,
+        Tile.Construction.Prefix.EvenStation.backwriteResume]
     q6foreign_head_tac
   all_goals exact q6_label_head _
 
@@ -465,7 +495,8 @@ theorem detour_head (i : Fin Tile.Construction.Prefix.EvenStation.detour.length)
   split_ifs at h <;> simp only [Option.some.injEq, reduceCtorEq] at h
   all_goals subst h
   all_goals dsimp only [Tile.Construction.Prefix.EvenStation.backwriteIn,
-    Tile.Construction.Prefix.EvenStation.backwriteEdge, Tile.Construction.Prefix.EvenStation.backwriteResume]
+    Tile.Construction.Prefix.EvenStation.backwriteEdge,
+        Tile.Construction.Prefix.EvenStation.backwriteResume]
   all_goals q6foreign_head_tac
 
 /-- The two spelled typed blocks and the inserted BACKWRITE path exhaust
@@ -531,14 +562,16 @@ both preserve a face label's separating prefix. -/
 theorem framed_head (F : Tile.Construction.Family.Family String) (hF : FaceHead F) (j : Fin 4) :
     FaceHead (Tile.Construction.Frames.Frozen.family j F) := by
   intro i e l h
-  change (F.gen i ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow j.val)).symm e)).map
+  change (F.gen i ((Tile.Construction.Family.FrameAction.dirPerm
+      (Tile.Construction.Native.QT.rhoPow j.val)).symm e)).map
     (Tile.Construction.Frames.Frozen.label j) = some l at h
   obtain ⟨a,ha,rfl⟩ := Option.map_eq_some_iff.mp h
   exact (hF i _ a ha).frame j
 
 /-- A rendered query begins with one of the four query-class prefixes. -/
 def QueryC (pc : List Char) : Prop := ∃ q ∈ queryHeads, q <+: pc
-instance queryCDecidable (pc : List Char) : Decidable (QueryC pc) := by unfold QueryC; infer_instance
+instance queryCDecidable (pc : List Char) : Decidable (QueryC pc) := by
+    unfold QueryC; infer_instance
 
 def QueryStem (l : String) : Prop := QueryC l.toList
 
@@ -582,7 +615,8 @@ theorem live_reset_query (μ : Mode) (p : Parity) (k : DKey) :
   cases p <;> cases k <;>
     dsimp only [Tile.Construction.Passes.Delay.NorthSpelling.resetStartSpell,
       Tile.Construction.Passes.Delay.NorthSpelling.resetTokenSpell,
-      Tile.Construction.Passes.Delay.WestSpelling.paritySpell, Tile.Construction.Passes.Delay.WestSpelling.keySpell] <;>
+      Tile.Construction.Passes.Delay.WestSpelling.paritySpell,
+          Tile.Construction.Passes.Delay.WestSpelling.keySpell] <;>
     q6foreign_query_tac
 
 /-- The explicit fallback marker has a short fixed query prefix. The
@@ -597,13 +631,15 @@ theorem invalid_reset_query (μ : Mode) (p : Parity) :
       query_of _ (chars% "c43-r1-reset-start[e,I") rfl (by decide)
     simpa only [Tile.Construction.Passes.Delay.WestSpelling.paritySpell, ← String.append_assoc,
       String.reduceAppend] using
-      (h.append "NVALID-DORMANT-STATE]~").append (Tile.Construction.Passes.Delay.WestSpelling.modeSpell μ)
+      (h.append "NVALID-DORMANT-STATE]~").append
+          (Tile.Construction.Passes.Delay.WestSpelling.modeSpell μ)
   | odd =>
     have h : QueryStem "c43-r1-reset-start[o,I" :=
       query_of _ (chars% "c43-r1-reset-start[o,I") rfl (by decide)
     simpa only [Tile.Construction.Passes.Delay.WestSpelling.paritySpell, ← String.append_assoc,
       String.reduceAppend] using
-      (h.append "NVALID-DORMANT-STATE]~").append (Tile.Construction.Passes.Delay.WestSpelling.modeSpell μ)
+      (h.append "NVALID-DORMANT-STATE]~").append
+          (Tile.Construction.Passes.Delay.WestSpelling.modeSpell μ)
 
 /-- Raw dormant tokens either carry the dormant spelling or the explicit
 invalid marker, both separated from Q6SER/PROBE reset keys. -/
@@ -635,7 +671,8 @@ theorem dormant_reset_query (μ : Mode) (p : Parity) (s : DState) :
 theorem tail_query (μ : Mode) (p : Parity) (k : DKey) :
     QueryStem (Tile.Construction.Passes.Delay.Spelling.routeSpell μ p k .tailFork) := by
   cases p <;> cases k <;> dsimp only [Tile.Construction.Passes.Delay.Spelling.routeSpell,
-    Tile.Construction.Passes.Delay.Spelling.routePortSpell, Tile.Construction.Passes.Delay.WestSpelling.paritySpell,
+    Tile.Construction.Passes.Delay.Spelling.routePortSpell,
+        Tile.Construction.Passes.Delay.WestSpelling.paritySpell,
     Tile.Construction.Passes.Delay.WestSpelling.keySpell] <;> q6foreign_query_tac
 
 /-- Arbitrary phase and edge indices do not alter the excursion prefix. -/
@@ -643,7 +680,8 @@ theorem excursion_query (μ : Mode) (p : Parity) (ph : Nat)
     (bit first final : Bool) (n : Nat) :
     QueryStem (Tile.Construction.Passes.Delay.Spelling.routeSpell μ p (.deposit ph bit first final)
       (.excursionEdge n)) := by
-  dsimp only [Tile.Construction.Passes.Delay.Spelling.routeSpell, Tile.Construction.Passes.Delay.Spelling.routePortSpell]
+  dsimp only [Tile.Construction.Passes.Delay.Spelling.routeSpell,
+      Tile.Construction.Passes.Delay.Spelling.routePortSpell]
   q6foreign_query_tac
 
 /-- Each gate spells the TRAVEL header state, rather than a Q6SER/PROBE state. -/

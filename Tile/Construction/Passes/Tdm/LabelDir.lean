@@ -13,12 +13,13 @@ import Tile.Construction.Passes.Tdm.SpellInj
 `dirG γ = d`.
 
 * **`spellGM_dir`**: equal TDM station spellings of canonical labels have equal receiving faces.
-  Non-shear labels: the transport `Tile.Construction.Passes.Tdm.SpellInj.phi_spellM` gives equal modes and equal TDN
-  spellings, then `Tile.Construction.Probe.SpellFaithful3.spellN_inj`; shear labels: the crossed labels by
-  `rsplit_comma`; a shear label against a non-shear label: the TDM shear head
-  `c43-r1-shear[tdm,` is incomparable with every TDN station head.
+  Non-shear labels: the transport `Tile.Construction.Passes.Tdm.SpellInj.phi_spellM` gives equal
+  modes and equal TDN spellings, then `Tile.Construction.Probe.SpellFaithful3.spellN_inj`; shear
+  labels: the crossed labels by `rsplit_comma`; a shear label against a non-shear label: the TDM
+  shear head `c43-r1-shear[tdm,` is incomparable with every TDN station head.
 * **`station_oriented`**: every TDM station entry tile `strTileM j μ p b en` is
-  `OrientedBy RecvM` on its receiving face (the TDN station geometry, `Tile.Construction.Passes.Tdn.StationOrient`).
+  `OrientedBy RecvM` on its receiving face (the TDN station geometry,
+  `Tile.Construction.Passes.Tdn.StationOrient`).
 
 No `sorry`, `axiom` or `native_decide`; `decide` only on literal heads and characters.
 -/
@@ -85,7 +86,8 @@ theorem base_dir {jm jm' : Pass} {μ μ' : Mode} {γ γ' : GLab} (hγ : CanonN �
   have h1 := congrArg (List.map phi) h
   rw [phi_spellGM jm μ γ hγ hs, phi_spellGM jm' μ' γ' hγ' hs'] at h1
   obtain ⟨h2, h3⟩ := List.append_inj' h1 ((modeStr_len μ).trans (modeStr_len μ').symm)
-  refine ⟨Tile.Construction.Probe.SpellFaithful3.spellN_inj _ _ ((canon_setP _ γ).trans hγ) ((canon_setP _ γ').trans hγ')
+  refine ⟨Tile.Construction.Probe.SpellFaithful3.spellN_inj _ _ ((canon_setP _ γ).trans hγ)
+      ((canon_setP _ γ').trans hγ')
     (String.toList_inj.mp h2), modeStr_inj h3⟩
 
 theorem shearM_toList (jm : Pass) (μ : Mode) (j : Tile.Construction.Passes.Tdn.Core.Pass)
@@ -183,7 +185,8 @@ theorem station_oriented (jm : Pass) (μ : Mode) (p b : Bool) (en : Ent) (hen : 
     rw [strTileM_eq] at h
     obtain ⟨γ, hγ, rfl⟩ := Option.map_eq_some_iff.mp h
     have ho := Tile.Construction.Passes.Tdn.StationOrient.face_out 0 p b en hen e γ hγ he
-    refine ⟨jm, μ, γ, Tile.Construction.Passes.Tdn.StationOrient.face_canon 0 p b en hen e γ hγ, rfl, ?_⟩
+    refine ⟨jm, μ, γ, Tile.Construction.Passes.Tdn.StationOrient.face_canon 0 p b en hen e γ hγ,
+        rfl, ?_⟩
     rw [ho, Direction.opposite_opposite]
 
 theorem in_some (jm : Pass) (μ : Mode) (p b : Bool) (en : Ent) (hen : en ∈ entsN p b) :

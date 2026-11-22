@@ -12,7 +12,8 @@ import Tile.Construction.Family.GateFibre
 
 `HU = ["c43-r1-FUP"]` is the namespace of the FUP labels (and of the CBP `kFUP.1` handoffs);
 `HA = ["c43-r1-FAN"]` that of the two FUP → FAN launch labels and of the FAN source labels.
-This module shows, on any face of any tile of U\* (`Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock`):
+This module shows, on any face of any tile of U\*
+(`Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock`):
 
 * `fupNs_owner`: a tile presenting an `HU` label is a FUP tile or a CBP tile of some side;
 * `fanNs_owner`: a tile presenting an `HA` label is a FUP tile or a FAN tile of some side.
@@ -21,13 +22,14 @@ This module shows, on any face of any tile of U\* (`Tile.Construction.Passes.Del
 
 * **The joint namespace `H2 = HU ++ HA`** (`foreign_free`).  The eighteen catalogue families
   other than FUP, FAN, CBP are free of it: fifteen by their literal stem grammars
-  (`OwnedFam*`, `Tile.Construction.Family.ProbeTailOwnForeign`), `.f` by the rooted walk `Tile.Construction.Family.FRoot.f_free_of`,
-  `.q6e` by the structural source stems, `.z10b` by `Tile.Construction.Family.FNsFrameZero.z10b_ffree`.
+  (`OwnedFam*`, `Tile.Construction.Family.ProbeTailOwnForeign`), `.f` by the rooted walk
+  `Tile.Construction.Family.FRoot.f_free_of`, `.q6e` by the structural source stems, `.z10b` by
+  `Tile.Construction.Family.FNsFrameZero.z10b_ffree`.
 * **Finer FAN and CBP grammars.**  Every FAN face begins `c43-r1-FAN` or `c43-r1-B`
-  (`fan_labelName_fine`, the proof of `Tile.Construction.Family.GateFibre.fan_labelName_sep` keeping the `AN`), so FAN
-  is free of `HU`; every CBP face has a stem of `cbpFine` (`c43-r1-B`, `c43-r1-FUP`, the two LFT
-  handoff literals, `~CBP-invalid:`; the proof of `Tile.Construction.Family.OwnedFamCbp.cbp_grammar` keeping the
-  `UP`), so CBP is free of `HA`.
+  (`fan_labelName_fine`, the proof of `Tile.Construction.Family.GateFibre.fan_labelName_sep` keeping
+  the `AN`), so FAN is free of `HU`; every CBP face has a stem of `cbpFine` (`c43-r1-B`,
+  `c43-r1-FUP`, the two LFT handoff literals, `~CBP-invalid:`; the proof of
+  `Tile.Construction.Family.OwnedFamCbp.cbp_grammar` keeping the `UP`), so CBP is free of `HA`.
 * **U\* → U0** (`star_mem_U0`): an `H2` label has `c` at position 0 and `F` at position 7, so it
   is neither a fresh deposit label nor a seam fork label.
 
@@ -97,7 +99,8 @@ private theorem originSealStems_sep : ∀ p ∈ originSealStems, Sep p H2 := by 
 theorem fRoots_sep : ∀ p ∈ Tile.Construction.Family.FRoot.fRoots, Sep p H2 := by decide
 
 /-- The literal stems of the structural Q6E source separate from both namespaces. -/
-theorem q6eStems_sep : ∀ p ∈ Tile.Construction.Prefix.EvenSourceLabels.stemsC, Sep (String.ofList p) H2 := by decide
+theorem q6eStems_sep : ∀ p ∈ Tile.Construction.Prefix.EvenSourceLabels.stemsC,
+    Sep (String.ofList p) H2 := by decide
 
 theorem h2_heads : ∀ p ∈ H2, Tile.Construction.Family.FNsFrameZero.gList <+: p.toList := by decide
 
@@ -147,7 +150,8 @@ section Fan
 open Tile.Construction.Passes.Fan.Core Tile.Construction.Passes.Fan.Spelling
 open Tile.Construction.Seed.RootedNative (fan_spell_pre replace_hit replace_keep)
 
-/-- The proof of `Tile.Construction.Family.GateFibre.fan_labelName_sep`, keeping `AN` in the first branch. -/
+/-- The proof of `Tile.Construction.Family.GateFibre.fan_labelName_sep`, keeping `AN` in the first
+branch. -/
 theorem fan_labelName_fine (side : Fin 4) (g : Label) :
     (∃ rest, Tile.Construction.Passes.Fan.String.labelName side g = "c43-r1-FAN" ++ rest) ∨
       (∃ rest, Tile.Construction.Passes.Fan.String.labelName side g = "c43-r1-B" ++ rest) := by
@@ -192,13 +196,16 @@ theorem fan_fine_gen (side : Fin 4) : Gen fanFine (.fan side) := by
     ((Tile.Construction.Passes.Fan.String.sourceFamily side).gen i) e = some l at h
   rw [Tile.Construction.Frames.Frozen.tile_apply] at h
   obtain ⟨x, hx, hl⟩ := Option.map_eq_some_iff.mp h
-  change (Tile.Construction.Passes.Fan.String.ownFamily.gen i _).map (Tile.Construction.Passes.Fan.String.labelName side) = some x at hx
+  change (Tile.Construction.Passes.Fan.String.ownFamily.gen i _).map
+      (Tile.Construction.Passes.Fan.String.labelName side) = some x at hx
   obtain ⟨g, _, hg⟩ := Option.map_eq_some_iff.mp hx
   subst hl hg
   rcases fan_labelName_fine side g with ⟨rest, hrest⟩ | ⟨rest, hrest⟩
-  · exact stemIn_head (rest ++ Tile.Construction.Frames.Frozen.suffix (Tile.Construction.Passes.Fan.String.outerFrame side))
+  · exact stemIn_head (rest ++ Tile.Construction.Frames.Frozen.suffix
+      (Tile.Construction.Passes.Fan.String.outerFrame side))
       (by rw [Tile.Construction.Frames.Frozen.label, hrest, String.append_assoc])
-  · exact stemIn_tail (stemIn_head (rest ++ Tile.Construction.Frames.Frozen.suffix (Tile.Construction.Passes.Fan.String.outerFrame side))
+  · exact stemIn_tail (stemIn_head (rest ++ Tile.Construction.Frames.Frozen.suffix
+      (Tile.Construction.Passes.Fan.String.outerFrame side))
       (by rw [Tile.Construction.Frames.Frozen.label, hrest, String.append_assoc]))
 
 theorem fan_fine_grammar (s : Fin 4) : StemGrammar fanFine (Inv.family (.fan s)) :=
@@ -282,7 +289,8 @@ theorem cbp_spell_fine (d : Fin 4) (l : Bool × Tile.Construction.Select.Select.
   | none => exact cbp_invalid_fine d l.2.1
   | some x =>
     exact cbp_sideSpell_fine d x
-      (cbp_native_class Tile.Construction.Family.CodebookPremisesProved.cbpCodebookNamespaced l.1 l.2 x h)
+      (cbp_native_class Tile.Construction.Family.CodebookPremisesProved.cbpCodebookNamespaced l.1
+          l.2 x h)
 
 /-- **Route branch.** -/
 theorem cbp_route_fine (side : Fin 4) (e : Direction 3) (l : String)
@@ -342,7 +350,8 @@ theorem cbp_route_fine (side : Fin 4) (e : Direction 3) (l : String)
       rw [← hl]
       cases p with
       | launch => exact absurd rfl hp
-      | _ => unfold Tile.Construction.Family.SelectKeyedRoute.spell; simp [String.append_assoc, htoString]
+      | _ => unfold Tile.Construction.Family.SelectKeyedRoute.spell; simp
+              [String.append_assoc, htoString]
     rw [hB, String.append_assoc] at hl'
     exact stemIn_head _ hl'
 
@@ -369,9 +378,12 @@ end Cbp
 
 section Star
 
-attribute [local irreducible] Tile.Construction.Labels.Inventory.r5Inventory Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+attribute [local irreducible] Tile.Construction.Labels.Inventory.r5Inventory
+    Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
 attribute [local irreducible] E N starInventory
 
 /-- An `H2` label has `c` first and `F` at position 7. -/
@@ -383,7 +395,8 @@ theorem h2_chars {l : String} (h : HeadIn H2 l) :
   exact ⟨rfl, rfl⟩
 
 /-- An `H2` label is not a fresh-deposit or seam-fork label. -/
-theorem not_foreignHead {l : String} (h : HeadIn H2 l) : ¬ Tile.Construction.Race.Labels.ForeignHead l := by
+theorem not_foreignHead {l : String} (h : HeadIn H2 l) : ¬ Tile.Construction.Race.Labels.ForeignHead
+    l := by
   obtain ⟨h0, h7⟩ := h2_chars h
   rintro (h' | h' | h' | ⟨h', -⟩)
   · rw [h0] at h'; exact absurd (Option.some.inj h') (by decide)
@@ -399,7 +412,8 @@ theorem star_mem_U0 (B : PhysicalTile 3 String) (hB : B ∈ starInventory.stock)
     (fun u hu he => not_foreignHead hL (Tile.Construction.Race.Labels.N_foreign u hu e L he))
     (Tile.Construction.Family.Inventory.mem_fibre.mpr ⟨hB, hBe⟩)
   obtain ⟨hs, hface⟩ := Tile.Construction.Family.Inventory.mem_fibre.mp hseam
-  rcases (Tile.Construction.FrameZero.ApexSeamRepair.mem_r5InventorySeam_stock_iff B).mp hs with ⟨h0, -⟩ | ⟨j, p, -, rfl⟩
+  rcases (Tile.Construction.FrameZero.ApexSeamRepair.mem_r5InventorySeam_stock_iff B).mp hs with
+      ⟨h0, -⟩ | ⟨j, p, -, rfl⟩
   · exact h0
   · exfalso
     have hl := Tile.Construction.Race.Labels.seamFork_foreign j p e L (by rw [hface]; simp)
@@ -416,7 +430,8 @@ attribute [local irreducible] E N starInventory Tile.Construction.Family.Invento
 theorem h2_owner (B : PhysicalTile 3 String) (hB : B ∈ starInventory.stock)
     (e : Direction 3) (L : String) (hBe : B e = some L) (hL : HeadIn H2 L) :
     ∃ k, Owner k ∧ B ∈ (Inv.family k).stock := by
-  obtain ⟨k, i, rfl⟩ := Tile.Construction.Family.Inventory.mem_stock_iff_gen.mp (star_mem_U0 _ hB e L hBe hL)
+  obtain ⟨k, i, rfl⟩ := Tile.Construction.Family.Inventory.mem_stock_iff_gen.mp
+      (star_mem_U0 _ hB e L hBe hL)
   have hk := Tile.Construction.Family.Family.gen_mem_stock _ i
   by_cases ho : Owner k
   · exact ⟨k, ho, hk⟩

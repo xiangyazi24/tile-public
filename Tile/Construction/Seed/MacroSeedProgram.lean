@@ -55,7 +55,8 @@ theorem position_posCode (p : Position 3) (t : ℕ) :
   fin_cases i <;> rfl
 
 /-- The signed position of the race centre `(0, 0, -14)`. -/
-abbrev centreRel : Position 3 := Tile.Construction.Race.Generated.cellPos Tile.Construction.Race.Race.centreCell
+abbrev centreRel : Position 3 := Tile.Construction.Race.Generated.cellPos
+    Tile.Construction.Race.Race.centreCell
 
 /-- **The masked emitted cells** (the source analysis §1.3): the trunk and hub, and the lane and
 residue branch of side `k` only when `mask k` (a productive side).  With no productive
@@ -64,7 +65,8 @@ def seedRelM (n : ℕ) (words : Fin 4 → List Bool) (mask : Fin 4 → Bool) : L
   Tile.Construction.Seed.MacroSeedCensus.trunk ++ (List.finRange 4).flatMap fun k =>
     if mask k then
       (Tile.Construction.Seed.MacroSeedCensus.lanePath n ++
-        (Tile.Construction.Seed.Columns.seedManifest branchTemplates (resOrigin n) (words k)).map (·.position)).map
+        (Tile.Construction.Seed.Columns.seedManifest branchTemplates (resOrigin n) (words k)).map
+            (·.position)).map
           (Tile.Construction.Seed.MacroSeedCensus.rho k)
     else []
 
@@ -137,8 +139,10 @@ theorem neighbourResidue_r5 (D : R5CodeData platform index code hcode) {y₀ : P
 /-- **The centre census for the emitted program** (the A2/A3 input), given that the
 seed table names the `SEEDC` tile `t₀` and the centre is `centerOff`. -/
 theorem census_r5 (D : R5CodeData platform index code hcode)
-    (hcenter : ∀ i, ((D.center i : Fin D.scale) : ℕ) = ((Tile.Construction.Model.Repr.centerOff D.n i : Fin _) : ℕ))
-    {y₀ : Position 2} {mask : Fin 4 → Bool} {words : Fin 4 → List Bool} {tidC : ℕ} {tid : Position 3 → ℕ}
+    (hcenter : ∀ i, ((D.center i : Fin D.scale) : ℕ) =
+        ((Tile.Construction.Model.Repr.centerOff D.n i : Fin _) : ℕ))
+    {y₀ : Position 2} {mask : Fin 4 → Bool} {words : Fin 4 → List Bool} {tidC : ℕ}
+        {tid : Position 3 → ℕ}
     {t₀ : TileType 2 (GluePort code.Label)}
     (hprog : D.program.seed = r5SeedList D.n y₀ mask words tidC tid)
     (htable : D.seedOf (index.decodeTileId tidC) = some t₀) :

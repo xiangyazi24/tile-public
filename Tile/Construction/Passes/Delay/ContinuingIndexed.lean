@@ -21,15 +21,18 @@ set_option autoImplicit false
 namespace Tile.Construction.Passes.Delay.ContinuingIndexed
 open Tile.ATAM Tile.Geometry Tile.Checker.TreeStock Tile.Checker.FiniteSingletonTrace
 open Tile.Construction.Passes.Delay.Control Tile.Construction.Passes.Delay.Core
-open Tile.Construction.Passes.Delay.StructuralRouteGeometry Tile.Construction.Passes.Delay.StructuralRoutePrefix
-open Tile.Construction.Passes.Delay.StructuralRouteContinuation Tile.Construction.Passes.Delay.StageGeometry
+open Tile.Construction.Passes.Delay.StructuralRouteGeometry
+open Tile.Construction.Passes.Delay.StructuralRoutePrefix
+open Tile.Construction.Passes.Delay.StructuralRouteContinuation
+open Tile.Construction.Passes.Delay.StageGeometry
 open Tile.Construction.Passes.Delay.PrefixIndexed (count pointPosition_injective)
 open Tile.Construction.Passes.Delay.IndexedRoute Tile.Construction.Passes.Delay.ContinuingGeometry
 
 def forkMove (μ : Mode) (p : Parity) (s : DState) : PhysicalMove 3 Label :=
   (pos 31 8 5,tailForkTile μ p (keyOf s))
 def lowerMove (μ : Mode) (p : Parity) (s : DState) : PhysicalMove 3 Label :=
-  Tile.Construction.Passes.Delay.SegmentRoute.lowerMove μ p (keyOf s) true (Tile.Construction.Passes.Delay.SegmentStarts.lowerZero true)
+  Tile.Construction.Passes.Delay.SegmentRoute.lowerMove μ p (keyOf s) true
+      (Tile.Construction.Passes.Delay.SegmentStarts.lowerZero true)
 
 theorem lowerMove_position (μ : Mode) (p : Parity) (s : DState) :
     (lowerMove μ p s).1 = pos 31 8 4 := by rfl
@@ -45,7 +48,8 @@ theorem source_length (μ : Mode) (p : Parity) (s : DState) :
 theorem source_prefix (μ : Mode) (p : Parity) (s : DState) (n : Nat) (hn : n < count s) :
     sourceMove μ p s n = Tile.Construction.Passes.Delay.PrefixIndexed.sourceMove μ p s n := by
   have hl : n < (prefixPiece μ p (keyOf s) 31 0).length := by simpa [prefixPiece,count] using hn
-  simp [sourceMove,sourceMoves,Tile.Construction.Passes.Delay.PrefixIndexed.sourceMove,List.getElem?_append,hl]
+  simp [sourceMove,sourceMoves,Tile.Construction.Passes.Delay.PrefixIndexed.sourceMove,
+      List.getElem?_append,hl]
 
 theorem source_fork (μ : Mode) (p : Parity) (s : DState) :
     sourceMove μ p s (count s) = forkMove μ p s := by
@@ -130,7 +134,8 @@ theorem future_vacant (μ : Mode) (p : Parity) (s : DState)
     have hjn := Finset.mem_range.mp hj
     have hj' : j < (sourceMoves μ p s).length := by rw [source_length]; omega
     have hm' : m < (sourceMoves μ p s).length := by rw [source_length]; exact hm
-    simp only [sourceMove,List.getElem?_eq_getElem hj',List.getElem?_eq_getElem hm',Option.getD_some] at he
+    simp only [sourceMove,List.getElem?_eq_getElem hj',List.getElem?_eq_getElem hm',
+        Option.getD_some] at he
     have hnd := source_nodup μ p s hs
     have hij : j = m := (hnd.getElem_inj_iff
       (hi := by simpa using hj') (hj := by simpa using hm')).mp (by
@@ -142,7 +147,8 @@ theorem last_position (μ : Mode) (p : Parity) (s : DState)
     (hs : Tile.Construction.Passes.Delay.West.continuing (keyOf s) = true)
     (i : Fin (count s)) (hi : i.val+1 = count s) :
     (sourceMove μ p s i.val).1 = pos 32 8 5 := by
-  rw [source_prefix μ p s i.val i.isLt,Tile.Construction.Passes.Delay.PrefixIndexed.sourceMove_at μ p s i]
+  rw [source_prefix μ p s i.val i.isLt,Tile.Construction.Passes.Delay.PrefixIndexed.sourceMove_at μ
+      p s i]
   have hp := prefix_last s hs
   rw [List.getLast?_eq_getElem?] at hp
   have he : (prefixPoints 31 0 (keyOf s)).length-1 = i.val := by change count s-1 = i.val; omega

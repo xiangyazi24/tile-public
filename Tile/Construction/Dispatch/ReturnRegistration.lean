@@ -24,13 +24,14 @@ The final-phase return also produces the first FUP node below. Both parity
 transitions of nonfinal phases are covered; the total CBP extra/return
 producer derives its case split from the original index and phase bounds.
 
-The contact analysis is that of the SELECT return (`Tile.Construction.Select.ReturnRegistration`), placed by
-`root.phaseFrame phase`:
+The contact analysis is that of the SELECT return (`Tile.Construction.Select.ReturnRegistration`),
+placed by `root.phaseFrame phase`:
 
-* return body cell: `Tile.Construction.Return.KeyedReturnContact.body_contact`; the stop is a strip need of the
-  phase, earlier body cells are in `prior`; the head cell is the registered extra of the same
-  exit and the station guides are cells of registered last-slot stations
-  (`Tile.Construction.Dispatch.GuideOccupied.return_anc`), all of smaller rank, so not the vacant birth cell;
+* return body cell: `Tile.Construction.Return.KeyedReturnContact.body_contact`; the stop is a strip
+  need of the phase, earlier body cells are in `prior`; the head cell is the registered extra of the
+  same exit and the station guides are cells of registered last-slot stations
+  (`Tile.Construction.Dispatch.GuideOccupied.return_anc`), all of smaller rank, so not the vacant
+  birth cell;
 * extra: its `-y` face looks at its producer (`predCell`), its `+z` face carries `tailEdge 0`,
   received in U* only by `tailRest 0` (`Tile.Construction.Return.KeyedFibre.star_fibre`).
 -/
@@ -40,9 +41,12 @@ set_option autoImplicit false
 namespace Tile.Construction.Dispatch.ReturnRegistration
 
 open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep Tile.Construction.Select.SeamLifts Tile.Construction.Tower.EntryAncestry
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Select.SeamLifts Tile.Construction.Tower.EntryAncestry
 open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
-open Tile.Construction.Passes.Out.OutgoingSource (NativeFrame cbpData cbpStationOrigin EntryRef CbpColumn)
+open Tile.Construction.Passes.Out.OutgoingSource (NativeFrame cbpData cbpStationOrigin EntryRef
+    CbpColumn)
 open Tile.Construction.Passes.Out.OutgoingSource.Dispatch (CbpExit keyId Occurrence SourcePiece)
 open Tile.Construction.Family.SelectKeyedRoute (Port Key Role sourceFaces spell)
 open Tile.Construction.Passes.Out.BtermLiftJ (bodyM blockers blockersL P sh headCell)
@@ -53,19 +57,25 @@ open Tile.Construction.Select.ReturnRegistration (cell_head cell_stop cell_guide
 
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 /-! ## 1. Moves -/
 
-theorem returnMoves_length {word : Tile.Construction.Passes.Out.OutgoingSource.WordVersion} {side : Fin 4} {odd : Bool}
+theorem returnMoves_length {word : Tile.Construction.Passes.Out.OutgoingSource.WordVersion}
+    {side : Fin 4} {odd : Bool}
     {start : Nat} (exit : CbpExit word side odd start) :
     exit.returnMoves.length = (bodyM (word.bits.length - 1)).length := by
   simp [CbpExit.returnMoves]
 
-theorem returnMoves_get {word : Tile.Construction.Passes.Out.OutgoingSource.WordVersion} {side : Fin 4} {odd : Bool}
+theorem returnMoves_get {word : Tile.Construction.Passes.Out.OutgoingSource.WordVersion}
+    {side : Fin 4} {odd : Bool}
     {start : Nat} (exit : CbpExit word side odd start) (i : Nat)
     (h : i < exit.returnMoves.length) :
     exit.returnMoves[i]'h =
@@ -76,7 +86,8 @@ theorem returnMoves_get {word : Tile.Construction.Passes.Out.OutgoingSource.Word
   simp [CbpExit.returnMoves]
 
 theorem phaseFrame_turn (root : Root) (k : Nat) :
-    (root.phaseFrame k).turn = Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex root.side := root.frame_eq
+    (root.phaseFrame k).turn = Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex root.side :=
+        root.frame_eq
 
 /-- Local geometry of a source step, placed: the child's input face looks back at the parent
 and both facing faces carry one label. -/
@@ -90,7 +101,8 @@ theorem succ_geometry {α β : Type} (F : NativeFrame) (j : Fin 4) (hj : F.turn 
         Tile.Construction.Frames.Frozen.tile j (GlueLift.liftTile gb tb)
             (F.direction (Tile.Construction.Select.Select.routeDirection y x)) = some g ∧
         Tile.Construction.Frames.Frozen.tile j (GlueLift.liftTile ga ta)
-            (F.direction (Tile.Construction.Select.Select.routeDirection y x)).opposite = some g := by
+            (F.direction (Tile.Construction.Select.Select.routeDirection y x)).opposite =
+                some g := by
   subst hj
   have hyx : nbr y out.opposite = x := by
     rw [← hxy]
@@ -105,16 +117,19 @@ theorem succ_geometry {α β : Type} (F : NativeFrame) (j : Fin 4) (hj : F.turn 
     rw [Tile.Construction.Family.OwnedFrame.tile_face, GlueLift.liftTile_apply, hb]
     rfl
   · change Tile.Construction.Frames.Frozen.tile F.turn _ (turnJ F.turn out.opposite).opposite = _
-    rw [Tile.Construction.Family.OwnedFrame.tile_face_opp, Direction.opposite_opposite, GlueLift.liftTile_apply, ha]
+    rw [Tile.Construction.Family.OwnedFrame.tile_face_opp, Direction.opposite_opposite,
+        GlueLift.liftTile_apply, ha]
     rfl
 
 
 theorem cell_pred (O : Position 3) :
-    nbr (Position.translate O (Tile.Construction.Select.Select.pos 31 2 0)) Tile.Construction.Family.SelectKeyedRoute.ym =
+    nbr (Position.translate O (Tile.Construction.Select.Select.pos 31 2 0))
+        Tile.Construction.Family.SelectKeyedRoute.ym =
       Position.translate O (Tile.Construction.Select.Select.pos 31 1 0) := by
   funext axis
   fin_cases axis <;>
-    simp [nbr, Position.translate, Tile.Construction.Select.Select.pos, Direction.step, AxisSign.coefficient,
+    simp [nbr, Position.translate, Tile.Construction.Select.Select.pos, Direction.step,
+        AxisSign.coefficient,
       Matrix.vecHead, Matrix.vecTail] <;>
     omega
 
@@ -125,8 +140,10 @@ theorem phase_prefix (root : Root) (ph : Fin (root.content.n + 1))
     (col : Fin (root.phaseWord ph.val).bits.length)
     (tr : CbpColumn root.side (root.phaseParity ph.val) (root.phaseStart ph.val)
       (root.phaseWord ph.val).bits col) :
-    tr.writtenPrefix = (Tile.Construction.Transport.TrunkTraces.phaseTrace root ph col).writtenPrefix := by
-  have hM := Tile.Construction.Transport.TrunkTraces.sideTable_machine root.side (root.phaseParity ph.val)
+    tr.writtenPrefix = (Tile.Construction.Transport.TrunkTraces.phaseTrace root ph
+        col).writtenPrefix := by
+  have hM := Tile.Construction.Transport.TrunkTraces.sideTable_machine root.side
+      (root.phaseParity ph.val)
   obtain ⟨mask, hdet, hm⟩ := Tile.Construction.Align.PaceDeterminism.phaseStart_det root ph.val
   have hp := hM.outputPath tr.path
   have hscan := (Tile.Construction.Passes.Out.PrefixEffect.path_scan hdet hp hm).1
@@ -152,12 +169,18 @@ theorem phase_body_suffix (m : Nat) :
     ∃ front : List (PhysicalMove 3 Port), bodyM m = front ++
       [(Tile.Checker.TreeStock.pos (-1) 18 (-1), sourceFaces (.head 49)),
        (Tile.Checker.TreeStock.pos (-1) 18 0, sourceFaces (.head 50))] := by
-  have hh : Tile.Construction.Passes.Out.BtermLiftJ.headPiece = Tile.Construction.Passes.Out.BtermLiftJ.headPiece.take 49 ++
-      [(((0, 18, -1) : Tile.Construction.Passes.Out.BtermLiftJ.Pt), Tile.Construction.Passes.Out.BtermLiftJ.RT.role (.head 49)),
-       (((0, 18, 0) : Tile.Construction.Passes.Out.BtermLiftJ.Pt), Tile.Construction.Passes.Out.BtermLiftJ.RT.role (.head 50))] := rfl
-  refine ⟨Tile.Construction.Passes.Out.BtermLiftJ.tailPiece.map (Tile.Construction.Passes.Out.BtermLiftJ.toMove (sh (m+1))) ++
-    ((Tile.Construction.Passes.Out.BtermLiftJ.segPiece .first).map (Tile.Construction.Passes.Out.BtermLiftJ.toMove (sh (m+1))) ++
-      (Tile.Construction.Passes.Out.BtermLiftJ.segsM m ++ (Tile.Construction.Passes.Out.BtermLiftJ.headPiece.take 49).map
+  have hh : Tile.Construction.Passes.Out.BtermLiftJ.headPiece =
+      Tile.Construction.Passes.Out.BtermLiftJ.headPiece.take 49 ++
+      [(((0, 18, -1) : Tile.Construction.Passes.Out.BtermLiftJ.Pt),
+          Tile.Construction.Passes.Out.BtermLiftJ.RT.role (.head 49)),
+       (((0, 18, 0) : Tile.Construction.Passes.Out.BtermLiftJ.Pt),
+           Tile.Construction.Passes.Out.BtermLiftJ.RT.role (.head 50))] := rfl
+  refine ⟨Tile.Construction.Passes.Out.BtermLiftJ.tailPiece.map
+      (Tile.Construction.Passes.Out.BtermLiftJ.toMove (sh (m+1))) ++
+    ((Tile.Construction.Passes.Out.BtermLiftJ.segPiece .first).map
+        (Tile.Construction.Passes.Out.BtermLiftJ.toMove (sh (m+1))) ++
+      (Tile.Construction.Passes.Out.BtermLiftJ.segsM m ++
+          (Tile.Construction.Passes.Out.BtermLiftJ.headPiece.take 49).map
         (Tile.Construction.Passes.Out.BtermLiftJ.toMove (sh 0)))), ?_⟩
   unfold bodyM
   rw [hh, List.map_append]
@@ -174,16 +197,20 @@ theorem launch_control (side : Fin 4) (s t : Nat)
     intro heq
     have ha := Tile.Construction.Return.KeyedReturnLinks.launch_align side true
     have hp := Tile.Construction.Return.KeyedReturnLinks.launch_pace side true
-    obtain ⟨hclass, halign, hpace⟩ := Tile.Construction.Return.KeyedReturnLinks.launch_data side false
-    change Tile.Construction.Family.SelectSpelling.spell side (false, ((cbpData side false).launchClass,
+    obtain ⟨hclass, halign, hpace⟩ := Tile.Construction.Return.KeyedReturnLinks.launch_data side
+        false
+    change Tile.Construction.Family.SelectSpelling.spell side
+        (false, ((cbpData side false).launchClass,
       [(Tile.Construction.Align.Chain.sideTable side false).alignStart])) = _ at ha
-    change Tile.Construction.Family.SelectSpelling.spell side (false, ((cbpData side false).launchClass,
+    change Tile.Construction.Family.SelectSpelling.spell side
+        (false, ((cbpData side false).launchClass,
       [(Tile.Construction.Align.Chain.sideTable side false).paceStart])) = _ at hp
     rw [hclass, halign] at ha
     rw [hclass, hpace] at hp
     have hh := ha.symm.trans (heq.trans hp)
     change spell side true .align .launch = spell side true .pace .launch at hh
-    rw [Tile.Construction.Select.StoreSpelling.keyed_align, Tile.Construction.Select.StoreSpelling.keyed_pace] at hh
+    rw [Tile.Construction.Select.StoreSpelling.keyed_align,
+        Tile.Construction.Select.StoreSpelling.keyed_pace] at hh
     simp only [String.append_right_inj, String.append_left_inj] at hh
     exact (by decide : "H.al" ≠ "H.pa") hh
   rcases hs with rfl | rfl <;> rcases ht with rfl | rfl
@@ -196,7 +223,8 @@ theorem launch_control (side : Fin 4) (s t : Nat)
 actual ALIGN/PACE controls, with the exact launch label retained. -/
 theorem odd_launch_header (side : Fin 4)
     (key : Tile.Construction.Orientation.SelectKeyedLaunch.LaunchKey)
-    (x : PhysicalTile 3 String) (hx : x ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
+    (x : PhysicalTile 3 String)
+        (hx : x ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
     (hface : x (Tile.Construction.Orientation.SelectKeyedLaunch.output side).opposite =
       some (Tile.Construction.Orientation.SelectKeyedLaunch.query side key)) :
     ∃ s : Nat, (s = 0 ∨ s = 2) ∧
@@ -207,15 +235,21 @@ theorem odd_launch_header (side : Fin 4)
   obtain ⟨o, htile, hpred⟩ :=
     Tile.Construction.Orientation.SelectKeyedLaunch.output_receiver side key x hx hface
   rw [htile] at hface
-  have hf : o.tile (Tile.Construction.Labels.SelExhaustion.σk side Tile.Construction.Family.SelectKeyedRoute.zm) =
-      some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
-        (spell side true (Tile.Construction.Orientation.SelectKeyedLaunch.sourceKey key) .launch)) := by
+  have hf : o.tile (Tile.Construction.Labels.SelExhaustion.σk side
+      Tile.Construction.Family.SelectKeyedRoute.zm) =
+      some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+          side)
+        (spell side true (Tile.Construction.Orientation.SelectKeyedLaunch.sourceKey
+            key) .launch)) := by
     simpa only [Tile.Construction.Orientation.SelectKeyedLaunch.output,
-      Tile.Construction.Orientation.SelectKeyedLaunch.query, Tile.Construction.Orientation.SelectKeyedClassifier.queryLabel,
+      Tile.Construction.Orientation.SelectKeyedLaunch.query,
+          Tile.Construction.Orientation.SelectKeyedClassifier.queryLabel,
       Tile.Construction.Labels.SelExhaustion.σk_opp,
-      show Tile.Construction.Family.SelectKeyedRoute.zp.opposite = Tile.Construction.Family.SelectKeyedRoute.zm by rfl] using hface
+      show Tile.Construction.Family.SelectKeyedRoute.zp.opposite =
+          Tile.Construction.Family.SelectKeyedRoute.zm by rfl] using hface
   change Tile.Construction.Native.SelectClassifier.renderSelect side false o.sourceTile
-    (Tile.Construction.Labels.SelExhaustion.σk side Tile.Construction.Family.SelectKeyedRoute.zm) = _ at hf
+    (Tile.Construction.Labels.SelExhaustion.σk side Tile.Construction.Family.SelectKeyedRoute.zm) =
+        _ at hf
   rw [Tile.Construction.Labels.SelExhaustion.render_face] at hf
   obtain ⟨label, hl, he⟩ := Option.map_eq_some_iff.mp hf
   have hspell := (Tile.Construction.Frames.Frozen.label_injective _ he).symm
@@ -225,7 +259,8 @@ theorem odd_launch_header (side : Fin 4)
       (Tile.Construction.Orientation.SelectKeyedLaunch.sourceKey key) .launch hspell
   refine ⟨o.row.s, hs, ?_, ?_⟩
   · rw [htile]
-    have hdata : (Tile.Construction.Labels.SelExhaustion.tab side).base.data = cbpData side false := by
+    have hdata : (Tile.Construction.Labels.SelExhaustion.tab side).base.data =
+        cbpData side false := by
       fin_cases side <;> rfl
     obtain ⟨rest, hslots⟩ := List.head?_eq_some_iff.mp
       (Tile.Construction.Return.KeyedReturnLinks.slots_head side false o.row.b o.row.bp)
@@ -234,7 +269,8 @@ theorem odd_launch_header (side : Fin 4)
     have hslotsO : (Tile.Construction.Labels.SelExhaustion.tab side).base.data.slots row.b row.bp =
         (Tile.Checker.TreeStock.pos (-1) 1 1,
           (cbpData side false).luKind, Tile.Construction.Select.Select.Mode.plain) :: rest := by
-      have he := congrArg (fun D : Tile.Construction.Select.Select.Data => D.slots row.b row.bp) hdata
+      have he := congrArg (fun D : Tile.Construction.Select.Select.Data => D.slots row.b row.bp)
+          hdata
       exact he.trans hslots
     have hslot := o.slot_at
     rw [hzero, hslotsO] at hslot
@@ -242,10 +278,12 @@ theorem odd_launch_header (side : Fin 4)
     change Tile.Construction.Native.SelectClassifier.renderSelect side false
       ((Tile.Construction.Labels.SelExhaustion.tab side).base.data.tile o.slot.2.1 o.row) = _
     rw [← hslot']
-    have ht := congrArg (fun D : Tile.Construction.Select.Select.Data => D.tile (cbpData side false).luKind row) hdata
+    have ht := congrArg (fun D : Tile.Construction.Select.Select.Data =>
+        D.tile (cbpData side false).luKind row) hdata
     rw [ht, Tile.Construction.Odd.InitialDispatchReification.cbp_tile_lu]
     rfl
-  · exact (hspell.trans (congrArg (fun l => Tile.Construction.Family.SelectSpelling.spell side (false, l)) hlabel)).symm
+  · exact (hspell.trans (congrArg (fun l => Tile.Construction.Family.SelectSpelling.spell side
+      (false, l)) hlabel)).symm
 
 /-- The original root supplies the exact phase-entry occurrence at column zero.
 No receiver row, bit, metadata, frame or choice is inferred from labels. -/
@@ -253,18 +291,23 @@ theorem phase_entry (root : Root) (ph : Fin (root.content.n + 1))
     (ref parent : EntryRef) :
     ∃ (col : Fin (root.phaseWord ph.val).bits.length) (a : Occurrence),
       col.val = 0 ∧ a.ref = ref ∧ a.parent = parent ∧
-      a.source = .cbpStation root ph col (Tile.Construction.Transport.TrunkTraces.phaseTrace root ph col) ∧
+      a.source = .cbpStation root ph col (Tile.Construction.Transport.TrunkTraces.phaseTrace root ph
+          col) ∧
       a.index.val = 0 ∧ a.choice = none ∧
       (a.position, a.tile) =
         ((root.phaseFrame ph.val).place (Tile.Checker.TreeStock.pos (-1) 1 1),
-          Tile.Construction.Select.SeamReification.cbpHeader root.side (root.phaseParity ph.val) (root.phaseStart ph.val)) ∧
+          Tile.Construction.Select.SeamReification.cbpHeader root.side (root.phaseParity ph.val)
+              (root.phaseStart ph.val)) ∧
       a.predecessorPosition =
         (root.phaseFrame ph.val).place (Tile.Checker.TreeStock.pos (-1) 1 0) ∧
-      a.inputFace = Tile.Construction.Labels.SelExhaustion.σk root.side Tile.Construction.Family.SelectKeyedRoute.zm := by
-  let col : Fin (root.phaseWord ph.val).bits.length := ⟨0, Tile.Construction.Transport.TrunkTraces.phaseWord_pos root ph.val⟩
+      a.inputFace = Tile.Construction.Labels.SelExhaustion.σk root.side
+          Tile.Construction.Family.SelectKeyedRoute.zm := by
+  let col : Fin (root.phaseWord ph.val).bits.length :=
+      ⟨0, Tile.Construction.Transport.TrunkTraces.phaseWord_pos root ph.val⟩
   let tr := Tile.Construction.Transport.TrunkTraces.phaseTrace root ph col
   obtain ⟨rest, hslots⟩ := List.head?_eq_some_iff.mp
-    (Tile.Construction.Return.KeyedReturnLinks.slots_head root.side (root.phaseParity ph.val) tr.row.b tr.row.bp)
+    (Tile.Construction.Return.KeyedReturnLinks.slots_head root.side (root.phaseParity ph.val)
+        tr.row.b tr.row.bp)
   have hlen : 0 < (SourcePiece.cbpStation root ph col tr).moves.length := by
     simp only [SourcePiece.moves, List.length_map]
     rw [hslots]
@@ -283,11 +326,13 @@ theorem phase_entry (root : Root) (ph : Fin (root.content.n + 1))
         rfl }
   have hs : tr.row.s = root.phaseStart ph.val := by
     rw [tr.source_eq]
-    simp only [tr, Tile.Construction.Transport.TrunkTraces.phaseTrace, Tile.Construction.Transport.TrunkTraces.scanColumn, col, List.take_zero]
+    simp only [tr, Tile.Construction.Transport.TrunkTraces.phaseTrace,
+        Tile.Construction.Transport.TrunkTraces.scanColumn, col, List.take_zero]
     rfl
   have hmove : a.localMove =
       (Tile.Checker.TreeStock.pos (-1) 1 1,
-        Tile.Construction.Select.SeamReification.cbpHeader root.side (root.phaseParity ph.val) (root.phaseStart ph.val)) := by
+        Tile.Construction.Select.SeamReification.cbpHeader root.side (root.phaseParity ph.val)
+            (root.phaseStart ph.val)) := by
     show (SourcePiece.cbpStation root ph col tr).moves[0]'hlen = _
     rw [List.getElem_eq_iff]
     simp only [SourcePiece.moves]
@@ -295,7 +340,8 @@ theorem phase_entry (root : Root) (ph : Fin (root.content.n + 1))
     change some (Position.translate
       (cbpStationOrigin root.side (root.phaseParity ph.val) (root.phaseWord ph.val).bits.length 0)
       (Tile.Checker.TreeStock.pos (-1) 1 1), _) = _
-    rw [Tile.Construction.Tower.PredCell.cbpStationOrigin_zero, Tile.Construction.Odd.InitialDispatchReification.cbp_tile_lu, hs]
+    rw [Tile.Construction.Tower.PredCell.cbpStationOrigin_zero,
+        Tile.Construction.Odd.InitialDispatchReification.cbp_tile_lu, hs]
     change some (0 + Tile.Checker.TreeStock.pos (-1) 1 1, _) = _
     rw [zero_add]
     rfl
@@ -319,17 +365,21 @@ theorem phase_entry (root : Root) (ph : Fin (root.content.n + 1))
     rfl
 
 /-- Map the unchanged full head suffix through the actual exit spelling. -/
-theorem return_suffix {word : Tile.Construction.Passes.Out.OutgoingSource.WordVersion} {side : Fin 4}
+theorem return_suffix {word : Tile.Construction.Passes.Out.OutgoingSource.WordVersion}
+    {side : Fin 4}
     {odd : Bool} {start : Nat} (ex : CbpExit word side odd start) :
     ∃ front : List Tile.Construction.Passes.Out.OutgoingSource.StringMove, ex.returnMoves = front ++
       [(Tile.Checker.TreeStock.pos (-1) 18 (-1),
-          Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
+          Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+              side)
             (GlueLift.liftTile (spell side odd ex.key) (sourceFaces (.head 49)))),
        (Tile.Checker.TreeStock.pos (-1) 18 0,
-          Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
+          Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+              side)
             (GlueLift.liftTile (spell side odd ex.key) (sourceFaces (.head 50))))] := by
   obtain ⟨front, hf⟩ := phase_body_suffix (word.bits.length - 1)
-  refine ⟨front.map (fun m => (m.1, Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
+  refine ⟨front.map (fun m => (m.1, Tile.Construction.Frames.Frozen.tile
+                                  (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
     (GlueLift.liftTile (spell side odd ex.key) m.2))), ?_⟩
   rw [CbpExit.returnMoves, hf, List.map_append]
   rfl
@@ -364,7 +414,8 @@ theorem return_endpoint (root : Root) (ph : Fin (root.content.n + 1))
     (d : Occurrence) (source : d.source = .cbpReturn root ph ex key)
     (last : d.index.val + 1 = d.source.moves.length) :
     d.position = (root.phaseFrame ph.val).place (Tile.Checker.TreeStock.pos (-1) 18 0) ∧
-    d.tile = Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex root.side)
+    d.tile = Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+        root.side)
       (GlueLift.liftTile (spell root.side (root.phaseParity ph.val) ex.key)
         (sourceFaces (.head 50))) ∧
     d.predecessorPosition =
@@ -388,7 +439,8 @@ theorem return_endpoint (root : Root) (ph : Fin (root.content.n + 1))
 
 theorem occurrence_placed (d : Occurrence) :
     ((Tile.Construction.Return.KeyedReturnLinks.placed d.frame d.source.moves)[d.index.val]'
-      (by simp only [Tile.Construction.Return.KeyedReturnLinks.placed, List.length_map]; exact d.index.isLt)) =
+      (by simp only [Tile.Construction.Return.KeyedReturnLinks.placed, List.length_map]; exact
+              d.index.isLt)) =
         (d.position, d.tile) := by
   simp only [Tile.Construction.Return.KeyedReturnLinks.placed, List.getElem_map]
   rfl
@@ -404,7 +456,8 @@ theorem phase_successor (root : Root) (ph next : Fin (root.content.n + 1))
     ∃ (col : Fin (root.phaseWord next.val).bits.length) (a : Occurrence),
       Tile.Construction.Passes.Out.OutgoingSource.Dispatch.SourceSuccessor d a ∧ a.ref = ref ∧
       a.parent = d.ref ∧
-      a.source = .cbpStation root next col (Tile.Construction.Transport.TrunkTraces.phaseTrace root next col) ∧
+      a.source = .cbpStation root next col (Tile.Construction.Transport.TrunkTraces.phaseTrace root
+                                          next col) ∧
       a.index.val = 0 ∧ a.choice = none ∧
       (a.position, a.tile) =
         ((root.phaseFrame next.val).place (Tile.Checker.TreeStock.pos (-1) 1 1),
@@ -416,46 +469,59 @@ theorem phase_successor (root : Root) (ph next : Fin (root.content.n + 1))
   have hposition : d.position = a.predecessorPosition := by
     rw [old.1, hpred]
     unfold Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Root.phaseFrame
-    rw [Tile.Construction.Return.KeyedReturnLinks.shift_place, Tile.Construction.Return.KeyedReturnLinks.shift_place]
+    rw [Tile.Construction.Return.KeyedReturnLinks.shift_place,
+        Tile.Construction.Return.KeyedReturnLinks.shift_place]
     congr 1
     funext axis
     fin_cases axis <;> simp [Position.translate, Tile.Checker.TreeStock.pos, step] <;> omega
-  have oldMoves : (SourcePiece.cbpReturn root ph (Tile.Construction.Transport.TrunkTraces.phaseExit root ph) rfl).moves =
+  have oldMoves : (SourcePiece.cbpReturn root ph (Tile.Construction.Transport.TrunkTraces.phaseExit
+      root ph) rfl).moves =
       d.source.moves := by
     rw [source]
     exact (Tile.Construction.Align.PaceDeterminism.return_moves root ph ex key).symm
-  have holdlen : d.index.val + 1 = (Tile.Construction.Return.KeyedReturnLinks.placed (root.phaseFrame ph.val)
-      (SourcePiece.cbpReturn root ph (Tile.Construction.Transport.TrunkTraces.phaseExit root ph) rfl).moves).length := by
+  have holdlen : d.index.val + 1 = (Tile.Construction.Return.KeyedReturnLinks.placed
+      (root.phaseFrame ph.val)
+      (SourcePiece.cbpReturn root ph (Tile.Construction.Transport.TrunkTraces.phaseExit root ph)
+          rfl).moves).length := by
     rw [oldMoves]
     simpa only [Tile.Construction.Return.KeyedReturnLinks.placed, List.length_map] using last
   have newlen : 0 < (Tile.Construction.Return.KeyedReturnLinks.placed (root.phaseFrame next.val)
-      (SourcePiece.cbpStation root next col (Tile.Construction.Transport.TrunkTraces.phaseTrace root next col)).moves).length := by
+      (SourcePiece.cbpStation root next col (Tile.Construction.Transport.TrunkTraces.phaseTrace root
+          next col)).moves).length := by
     have hh := a.index.isLt
     rw [hi, hsrc] at hh
     simpa only [Tile.Construction.Return.KeyedReturnLinks.placed, List.length_map] using hh
-  have sl := Tile.Construction.Return.KeyedReturnLinks.phase_seam root ph next step col hc d.index.val holdlen newlen
+  have sl := Tile.Construction.Return.KeyedReturnLinks.phase_seam root ph next
+      step col hc d.index.val holdlen newlen
   have hleft : ((Tile.Construction.Return.KeyedReturnLinks.placed (root.phaseFrame ph.val)
-      (SourcePiece.cbpReturn root ph (Tile.Construction.Transport.TrunkTraces.phaseExit root ph) rfl).moves)[d.index.val]'
+      (SourcePiece.cbpReturn root ph (Tile.Construction.Transport.TrunkTraces.phaseExit root ph)
+          rfl).moves)[d.index.val]'
         (by omega)) = (d.position,d.tile) := by
     have he := congrArg (fun l : List Tile.Construction.Passes.Out.OutgoingSource.StringMove =>
-      (Tile.Construction.Return.KeyedReturnLinks.placed (root.phaseFrame ph.val) l)[d.index.val]?) oldMoves
+      (Tile.Construction.Return.KeyedReturnLinks.placed (root.phaseFrame ph.val) l)[d.index.val]?)
+          oldMoves
     have hframe : d.frame = root.phaseFrame ph.val := by rw [Occurrence.frame, source]; rfl
     rw [List.getElem?_eq_getElem (by omega), List.getElem?_eq_getElem (by
-      simp only [Tile.Construction.Return.KeyedReturnLinks.placed,List.length_map]; exact d.index.isLt)] at he
+      simp only [Tile.Construction.Return.KeyedReturnLinks.placed,List.length_map]; exact
+          d.index.isLt)] at he
     have he' := Option.some.inj he
     rw [he', ← hframe]
     exact occurrence_placed d
   have hright : ((Tile.Construction.Return.KeyedReturnLinks.placed (root.phaseFrame next.val)
-      (SourcePiece.cbpStation root next col (Tile.Construction.Transport.TrunkTraces.phaseTrace root next col)).moves)[0]'newlen) =
+      (SourcePiece.cbpStation root next col (Tile.Construction.Transport.TrunkTraces.phaseTrace root
+          next col)).moves)[0]'newlen) =
         (a.position,a.tile) := by
     have hframe : a.frame = root.phaseFrame next.val := by rw [Occurrence.frame, hsrc]; rfl
-    have haopt : (Tile.Construction.Return.KeyedReturnLinks.placed a.frame a.source.moves)[a.index.val]? =
+    have haopt : (Tile.Construction.Return.KeyedReturnLinks.placed a.frame
+        a.source.moves)[a.index.val]? =
         some (a.position,a.tile) := by
-      rw [List.getElem?_eq_getElem (by simp only [Tile.Construction.Return.KeyedReturnLinks.placed,List.length_map]; exact a.index.isLt)]
+      rw [List.getElem?_eq_getElem (by simp only [Tile.Construction.Return.KeyedReturnLinks.placed,
+                                          List.length_map]; exact a.index.isLt)]
       exact congrArg some (occurrence_placed a)
     rw [hi, hframe] at haopt
     have heq := congrArg (fun src : SourcePiece =>
-      (Tile.Construction.Return.KeyedReturnLinks.placed (root.phaseFrame next.val) src.moves)[0]?) hsrc.symm
+      (Tile.Construction.Return.KeyedReturnLinks.placed (root.phaseFrame next.val) src.moves)[0]?)
+          hsrc.symm
     have hh := heq.trans haopt
     rw [List.getElem?_eq_getElem newlen] at hh
     exact Option.some.inj hh
@@ -466,7 +532,8 @@ theorem phase_successor (root : Root) (ph next : Fin (root.content.n + 1))
     have hapos : a.position = (root.phaseFrame next.val).place
         (Tile.Checker.TreeStock.pos (-1) 1 1) := congrArg Prod.fst hnode
     rw [hapos, hinput, hposition, hpred]
-    have hd : Tile.Construction.Labels.SelExhaustion.σk root.side Tile.Construction.Family.SelectKeyedRoute.zm =
+    have hd : Tile.Construction.Labels.SelExhaustion.σk root.side
+        Tile.Construction.Family.SelectKeyedRoute.zm =
         turnJ (root.phaseFrame next.val).turn Tile.Construction.Family.SelectKeyedRoute.zm := by
       rw [phaseFrame_turn]
     rw [hd, place_nbr]
@@ -474,8 +541,10 @@ theorem phase_successor (root : Root) (ph next : Fin (root.content.n + 1))
     funext axis
     fin_cases axis <;> rfl
   have heq : e = a.inputFace :=
-    (Tile.Construction.Orientation.SelectInput.routeDirection_eq_of_nbr a.position d.position e he).symm.trans
-      (Tile.Construction.Orientation.SelectInput.routeDirection_eq_of_nbr a.position d.position a.inputFace hinputpos)
+    (Tile.Construction.Orientation.SelectInput.routeDirection_eq_of_nbr a.position d.position e
+        he).symm.trans
+      (Tile.Construction.Orientation.SelectInput.routeDirection_eq_of_nbr a.position d.position
+          a.inputFace hinputpos)
   obtain ⟨g, ha, hb⟩ := Tile.Construction.Orientation.Projection.positive_faces _ _ _ hpositive
   rw [heq] at ha hb
   refine ⟨col, a, ?_, href, hpar, hsrc, hi, hnone, hnode⟩
@@ -512,18 +581,22 @@ theorem reg_cell (T : Tower raw n) (c : history.NonseedOccurrence) (hc : history
 
 theorem guide_cell (T : Tower raw n) (c : history.NonseedOccurrence) (hc : history.rank c = n)
     (root : Root) (ph : Fin (root.content.n + 1)) (j : Nat)
-    (hreg : Tile.Construction.Dispatch.GuideOccupied.DLast (code := code) (hcode := hcode) (hseed := hseed)
+    (hreg : Tile.Construction.Dispatch.GuideOccupied.DLast (code := code) (hcode := hcode)
+        (hseed := hseed)
       T root ph.val j)
     (h : (root.phaseFrame ph.val).place (Position.translate
         (cbpStationOrigin root.side (root.phaseParity ph.val) (root.phaseWord ph.val).bits.length j)
-        (Tile.Construction.Select.Select.pos 31 8 6)) = (history.placement c).position) : False := by
+        (Tile.Construction.Select.Select.pos 31 8 6)) = (history.placement c).position) :
+            False := by
   obtain ⟨d', ph', col', tr', ⟨a, ha, hsa⟩, hd', hph, hcol, hlast⟩ := hreg
-  have hq := Tile.Construction.Dispatch.GuideOccupied.guide_mem_prior (code := code) (hcode := hcode)
+  have hq := Tile.Construction.Dispatch.GuideOccupied.guide_mem_prior (code := code)
+      (hcode := hcode)
     (hseed := hseed) d' root ph' col' tr' hd' hlast
   rw [hcol] at hq
   rw [hph] at hq
   rw [← hsa] at hq
-  obtain ⟨g, hg, hgpos⟩ := Tile.Construction.Tower.BlockedOccupied.prior_cells_earlier T _ a ha rfl _ hq
+  obtain ⟨g, hg, hgpos⟩ := Tile.Construction.Tower.BlockedOccupied.prior_cells_earlier T _ a ha rfl
+      _ hq
   exact not_earlier_cell c g (by omega) (hgpos.trans h)
 
 theorem choiceStep_of_eq (a b : Occurrence) (h : b.choice = a.choice) :
@@ -564,19 +637,22 @@ theorem dispatch_return_node (T : Tower raw n) (c : history.NonseedOccurrence)
       (root.phaseStart ph.val)) (key : exit.key = root.phaseKey ph.val)
     (hd : d.source = .cbpExtra root ph exit key ∨
       (d.source = .cbpReturn root ph exit key ∧ d.index.val + 1 < d.source.moves.length)) :
-    ∃ after : Occurrence, Tile.Construction.Passes.Out.OutgoingSource.Dispatch.SourceSuccessor d after ∧
+    ∃ after : Occurrence, Tile.Construction.Passes.Out.OutgoingSource.Dispatch.SourceSuccessor d
+        after ∧
       after.ref = .birth (history.rank c) ∧ after.parent = d.ref ∧
       after.source = .cbpReturn root ph exit key ∧ after.choice = d.choice ∧
       ((history.placement c).position, (history.placement c).tile) =
         (after.position, after.tile) := by
-  obtain ⟨position, stock, positive, fresh⟩ := Tile.Construction.Select.InteriorLift.birth_contact T c hc p hp hpar
+  obtain ⟨position, stock, positive, fresh⟩ := Tile.Construction.Select.InteriorLift.birth_contact T
+      c hc p hp hpar
   rw [hs] at position positive fresh
   have hp' : history.rank p < n := by omega
   have hs' : (T.1 p hp').source = .dispatch d := hs
   have hL : 0 < (root.phaseWord ph.val).bits.length := by have := exit.final; omega
   have hcol : exit.column.val = (root.phaseWord ph.val).bits.length - 1 := by
     have := exit.final; omega
-  have hanc := Tile.Construction.Dispatch.GuideOccupied.return_anc T _ p hp' rfl d hs' root ph exit key
+  have hanc := Tile.Construction.Dispatch.GuideOccupied.return_anc T _ p hp' rfl d hs' root ph exit
+      key
     (hd.imp id And.left)
   obtain ⟨dref, dpar, dsrc, didx, dch, dceq⟩ := d
   simp only at hd hanc
@@ -592,25 +668,31 @@ theorem dispatch_return_node (T : Tower raw n) (c : history.NonseedOccurrence)
     set j := Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex root.side with hj
     set O := cbpStationOrigin root.side (root.phaseParity ph.val)
       (root.phaseWord ph.val).bits.length exit.column.val with hO
-    have hmpos : (AuthSource.dispatch (⟨dref, dpar, .cbpExtra root ph exit key, ⟨0, hi0⟩, dch, dceq⟩ :
+    have hmpos : (AuthSource.dispatch (⟨dref, dpar, .cbpExtra root ph exit key, ⟨0, hi0⟩, dch,
+        dceq⟩ :
         Occurrence) : AuthSource code hcode hseed).move.1 =
         F.place (Position.translate O (Tile.Construction.Select.Select.pos 31 2 0)) := rfl
     have hdtile : (⟨dref, dpar, .cbpExtra root ph exit key, ⟨0, hi0⟩, dch, dceq⟩ :
         Occurrence).tile =
         Tile.Construction.Frames.Frozen.tile j (GlueLift.liftTile
-          (fun l => Tile.Construction.Family.SelectSpelling.spell root.side (root.phaseParity ph.val, l))
+          (fun l => Tile.Construction.Family.SelectSpelling.spell root.side
+              (root.phaseParity ph.val, l))
           ((cbpData root.side (root.phaseParity ph.val)).head (keyId exit.key))) := by
       change Tile.Construction.Frames.Frozen.tile j (GlueLift.liftTile
-          (fun l => Tile.Construction.Family.SelectSpelling.spell root.side (root.phaseParity ph.val, l))
+          (fun l => Tile.Construction.Family.SelectSpelling.spell root.side
+              (root.phaseParity ph.val, l))
           ((cbpData root.side (root.phaseParity ph.val)).head
             ((cbpData root.side (root.phaseParity ph.val)).keyOf exit.trace.row.t))) = _
       rw [exit.live]
-    have hmtile : (AuthSource.dispatch (⟨dref, dpar, .cbpExtra root ph exit key, ⟨0, hi0⟩, dch, dceq⟩ :
+    have hmtile : (AuthSource.dispatch (⟨dref, dpar, .cbpExtra root ph exit key, ⟨0, hi0⟩, dch,
+        dceq⟩ :
         Occurrence) : AuthSource code hcode hseed).move.2 =
         Tile.Construction.Frames.Frozen.tile j (GlueLift.liftTile
-          (fun l => Tile.Construction.Family.SelectSpelling.spell root.side (root.phaseParity ph.val, l))
+          (fun l => Tile.Construction.Family.SelectSpelling.spell root.side
+              (root.phaseParity ph.val, l))
           ((cbpData root.side (root.phaseParity ph.val)).head (keyId exit.key))) := hdtile
-    have hpred : (AuthSource.dispatch (⟨dref, dpar, .cbpExtra root ph exit key, ⟨0, hi0⟩, dch, dceq⟩ :
+    have hpred : (AuthSource.dispatch (⟨dref, dpar, .cbpExtra root ph exit key, ⟨0, hi0⟩, dch,
+        dceq⟩ :
         Occurrence) : AuthSource code hcode hseed).predCell =
         F.place (Position.translate O (Tile.Construction.Select.Select.pos 31 1 0)) := rfl
     rw [hmpos] at position
@@ -620,7 +702,8 @@ theorem dispatch_return_node (T : Tower raw n) (c : history.NonseedOccurrence)
     rw [← he] at positive position
     obtain ⟨l, hX, hT⟩ := Tile.Construction.Orientation.Projection.positive_faces _ _ _ positive
     rw [Tile.Construction.Family.OwnedFrame.tile_face, GlueLift.liftTile_apply] at hX
-    have hnb : ∀ q, nbr (F.place (Position.translate O (Tile.Construction.Select.Select.pos 31 2 0))) (turnJ j q) =
+    have hnb : ∀ q, nbr (F.place (Position.translate O
+        (Tile.Construction.Select.Select.pos 31 2 0))) (turnJ j q) =
         F.place (nbr (Position.translate O (Tile.Construction.Select.Select.pos 31 2 0)) q) := by
       intro q
       rw [hj, ← phaseFrame_turn root ph.val]
@@ -636,23 +719,29 @@ theorem dispatch_return_node (T : Tower raw n) (c : history.NonseedOccurrence)
       rw [Tile.Construction.Return.KeyedReturnLinks.head_zp, Option.map_some] at hX
       have hopp : (turnJ j Tile.Construction.Family.SelectKeyedRoute.zp).opposite =
           turnJ j Tile.Construction.Family.SelectKeyedRoute.zm :=
-        (Tile.Construction.Family.OwnedFrame.turnJ_opp _ Tile.Construction.Family.SelectKeyedRoute.zp).symm
+        (Tile.Construction.Family.OwnedFrame.turnJ_opp _
+            Tile.Construction.Family.SelectKeyedRoute.zp).symm
       rw [hopp, ← Option.some.inj hX] at hT
-      have hc' := Tile.Construction.Return.KeyedFibre.star_fibre root.side (root.phaseParity ph.val) exit.key
+      have hc' := Tile.Construction.Return.KeyedFibre.star_fibre root.side (root.phaseParity ph.val)
+          exit.key
         (.tailEdge 0) (by decide) _ stock _ hT
-      have hs'' : (Tile.Construction.Return.KeyedFibre.σ root.side).symm (turnJ j Tile.Construction.Family.SelectKeyedRoute.zm) =
+      have hs'' : (Tile.Construction.Return.KeyedFibre.σ root.side).symm
+          (turnJ j Tile.Construction.Family.SelectKeyedRoute.zm) =
           Tile.Construction.Family.SelectKeyedRoute.zm := Equiv.symm_apply_apply _ _
       rw [Tile.Construction.Return.KeyedFibre.Concl, hs''] at hc'
       have hxt : (history.placement c).tile =
-          Tile.Construction.Return.KeyedFibre.keyedTile root.side (root.phaseParity ph.val) exit.key (.tailRest 0) := by
+          Tile.Construction.Return.KeyedFibre.keyedTile root.side (root.phaseParity ph.val) exit.key
+              (.tailRest 0) := by
         rcases hc' with ⟨r', hr', hxr⟩ | ⟨-, hz⟩
         · rcases Tile.Construction.Passes.Out.BtermLiftJ.face_spec (.role r') _ _ hr' with ⟨h1, -⟩ | h2
-          · simp only [Tile.Construction.Passes.Out.BtermLiftJ.recvR, Tile.Construction.Passes.Out.BtermLiftJ.RT.role.injEq] at h1
+          · simp only [Tile.Construction.Passes.Out.BtermLiftJ.recvR,
+              Tile.Construction.Passes.Out.BtermLiftJ.RT.role.injEq] at h1
             subst h1
             exact hxr
           · exact absurd h2 (by decide)
         · exact absurd hz (by decide)
-      obtain ⟨C, hC⟩ := Tile.Construction.Return.KeyedReturnLinks.bodyM_cons ((root.phaseWord ph.val).bits.length - 1)
+      obtain ⟨C, hC⟩ := Tile.Construction.Return.KeyedReturnLinks.bodyM_cons
+          ((root.phaseWord ph.val).bits.length - 1)
       have hb0 : 0 < exit.returnMoves.length := by
         rw [returnMoves_length, hC]; simp
       have hget0 := returnMoves_get exit 0 hb0
@@ -680,19 +769,22 @@ theorem dispatch_return_node (T : Tower raw n) (c : history.NonseedOccurrence)
         Tile.Construction.Family.SelectKeyedRoute.zp hcell
         ((cbpData root.side (root.phaseParity ph.val)).head (keyId exit.key))
         (sourceFaces (.tailRest 0))
-        (fun l => Tile.Construction.Family.SelectSpelling.spell root.side (root.phaseParity ph.val, l))
+        (fun l => Tile.Construction.Family.SelectSpelling.spell root.side
+            (root.phaseParity ph.val, l))
         (spell root.side (root.phaseParity ph.val) exit.key)
         (spell root.side (root.phaseParity ph.val) exit.key (.tailEdge 0))
         (Tile.Construction.Return.KeyedReturnLinks.head_zp _ _ _) (by
           have h := Tile.Construction.Return.KeyedReturnLinks.tail0_zm
           change sourceFaces (.tailRest 0) Tile.Construction.Family.SelectKeyedRoute.zm = _ at h
-          change Option.map _ (sourceFaces (.tailRest 0) Tile.Construction.Family.SelectKeyedRoute.zm) = _
+          change Option.map _
+              (sourceFaces (.tailRest 0) Tile.Construction.Family.SelectKeyedRoute.zm) = _
           rw [h]
           rfl)
       have hin : after.inputFace = F.direction (Tile.Construction.Select.Select.routeDirection
           (P ((0, 2, 1) + sh ((root.phaseWord ph.val).bits.length - 1 + 1)))
           (Position.translate O (Tile.Construction.Select.Select.pos 31 2 0))) := by
-        change F.direction (Tile.Construction.Select.Select.routeDirection (exit.returnMoves[0]'hb0).1
+        change F.direction (Tile.Construction.Select.Select.routeDirection
+            (exit.returnMoves[0]'hb0).1
           (Position.translate O (Tile.Construction.Select.Select.pos 31 2 0))) = _
         rw [hget0]
         rfl
@@ -725,7 +817,8 @@ theorem dispatch_return_node (T : Tower raw n) (c : history.NonseedOccurrence)
       rw [← returnMoves_length exit]; exact hlast'
     have hget := returnMoves_get exit i hi
     have hget1 := returnMoves_get exit (i + 1) hlast'
-    have hpos : (AuthSource.dispatch (⟨dref, dpar, .cbpReturn root ph exit key, ⟨i, hi⟩, dch, dceq⟩ :
+    have hpos : (AuthSource.dispatch (⟨dref, dpar, .cbpReturn root ph exit key, ⟨i, hi⟩, dch,
+        dceq⟩ :
         Occurrence) : AuthSource code hcode hseed).move.1 =
         (placeMove root.side (root.phaseParity ph.val) exit.key F
           ((bodyM ((root.phaseWord ph.val).bits.length - 1))[i]'(by omega))).1 := by
@@ -739,13 +832,15 @@ theorem dispatch_return_node (T : Tower raw n) (c : history.NonseedOccurrence)
       change (exit.returnMoves[i]'hi).2 = _
       rw [hget]
       rfl
-    have htile : (AuthSource.dispatch (⟨dref, dpar, .cbpReturn root ph exit key, ⟨i, hi⟩, dch, dceq⟩ :
+    have htile : (AuthSource.dispatch (⟨dref, dpar, .cbpReturn root ph exit key, ⟨i, hi⟩, dch,
+        dceq⟩ :
         Occurrence) : AuthSource code hcode hseed).move.2 =
         (placeMove root.side (root.phaseParity ph.val) exit.key F
           ((bodyM ((root.phaseWord ph.val).bits.length - 1))[i]'(by omega))).2 := hdtile
     rw [htile] at positive
     rw [hpos] at position
-    rcases Tile.Construction.Return.KeyedReturnContact.body_contact root.side (root.phaseParity ph.val) exit.key F
+    rcases Tile.Construction.Return.KeyedReturnContact.body_contact root.side
+        (root.phaseParity ph.val) exit.key F
         (phaseFrame_turn root ph.val) ((root.phaseWord ph.val).bits.length - 1) i hiB
         (history.placement c).tile stock _ positive with
       ⟨hnb, hxt⟩ | ⟨q, hq, hnb⟩ | ⟨q, hq, hnb⟩
@@ -771,7 +866,8 @@ theorem dispatch_return_node (T : Tower raw n) (c : history.NonseedOccurrence)
           ((bodyM ((root.phaseWord ph.val).bits.length - 1))[i + 1]'hiB).1
           ((bodyM ((root.phaseWord ph.val).bits.length - 1))[i]'(by omega)).1) := by
         rw [Occurrence.inputFace, hpl]
-        change F.direction (Tile.Construction.Select.Select.routeDirection (exit.returnMoves[i + 1]'hlast').1 _) = _
+        change F.direction (Tile.Construction.Select.Select.routeDirection
+            (exit.returnMoves[i + 1]'hlast').1 _) = _
         rw [hget1]
       obtain ⟨out, l, hxy, ha, hb⟩ := Tile.Construction.Return.KeyedReturnLinks.body_chain
         ((root.phaseWord ph.val).bits.length - 1) i hiB
@@ -920,22 +1016,28 @@ theorem raw_dispatch_phase_node (T : Tower raw n) (c : history.NonseedOccurrence
       ex.key = Tile.Construction.Orientation.SelectKeyedLaunch.sourceKey lk := by
     rw [key]
     by_cases ha : ph.val+1 ≤ root.chosen.val
-    · exact ⟨.align, by simp [Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Root.phaseKey, ha, Tile.Construction.Orientation.SelectKeyedLaunch.sourceKey]⟩
+    · exact ⟨.align, by simp [Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Root.phaseKey,
+        ha, Tile.Construction.Orientation.SelectKeyedLaunch.sourceKey]⟩
     · have hb : ph.val+1 ≤ root.content.n := by omega
-      exact ⟨.pace, by simp [Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Root.phaseKey, ha, hb, Tile.Construction.Orientation.SelectKeyedLaunch.sourceKey]⟩
+      exact ⟨.pace, by simp [Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Root.phaseKey, ha,
+          hb, Tile.Construction.Orientation.SelectKeyedLaunch.sourceKey]⟩
   have old := return_endpoint root ph ex key d source last
   have htile : d.tile = Tile.Construction.Orientation.SelectKeyedLaunch.tile root.side lk := by
     rw [old.2.1, hlk, odd]
     rfl
-  obtain ⟨position, stock, positive, fresh⟩ := Tile.Construction.Select.InteriorLift.birth_contact T c hc p hp hpar
+  obtain ⟨position, stock, positive, fresh⟩ := Tile.Construction.Select.InteriorLift.birth_contact T
+      c hc p hp hpar
   rw [hs] at position positive fresh
-  change (history.placement c).position = nbr d.position (raw.parent c).direction.opposite at position
-  change 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw d.tile (history.placement c).tile
+  change (history.placement c).position = nbr d.position (raw.parent c).direction.opposite
+      at position
+  change 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw d.tile
+      (history.placement c).tile
     (raw.parent c).direction.opposite at positive
   rw [htile] at positive
   let e := (raw.parent c).direction.opposite
   change (history.placement c).position = nbr d.position e at position
-  have inputBack : nbr d.position (Tile.Construction.Orientation.SelectKeyedLaunch.input root.side) =
+  have inputBack : nbr d.position (Tile.Construction.Orientation.SelectKeyedLaunch.input
+      root.side) =
       d.predecessorPosition := by
     rw [old.1, old.2.2]
     have hd : Tile.Construction.Orientation.SelectKeyedLaunch.input root.side =
@@ -950,12 +1052,15 @@ theorem raw_dispatch_phase_node (T : Tower raw n) (c : history.NonseedOccurrence
   · apply False.elim
     apply fresh
     rw [position, hin, inputBack]
-    exact Tile.Construction.Tower.PredCell.predCell_mem_Blk (AuthSource.dispatch d : AuthSource code hcode hseed)
+    exact Tile.Construction.Tower.PredCell.predCell_mem_Blk
+        (AuthSource.dispatch d : AuthSource code hcode hseed)
   obtain ⟨label, parentFace, childFace⟩ :=
     Tile.Construction.Orientation.Projection.positive_faces _ _ _ positive
-  change Tile.Construction.Orientation.SelectKeyedLaunch.tile root.side lk e = some label at parentFace
+  change Tile.Construction.Orientation.SelectKeyedLaunch.tile root.side lk e =
+      some label at parentFace
   change (history.placement c).tile e.opposite = some label at childFace
-  have hout := Tile.Construction.Orientation.SelectKeyedLaunch.noninput_face root.side lk e label parentFace hin
+  have hout := Tile.Construction.Orientation.SelectKeyedLaunch.noninput_face root.side lk e label
+      parentFace hin
   have hlabel : label = Tile.Construction.Orientation.SelectKeyedLaunch.query root.side lk := by
     rw [hout] at parentFace
     exact Option.some.inj (parentFace.symm.trans
@@ -968,10 +1073,13 @@ theorem raw_dispatch_phase_node (T : Tower raw n) (c : history.NonseedOccurrence
     (history.placement c).tile stock received
   have targetControl : root.phaseStart next.val = 0 ∨ root.phaseStart next.val = 2 := by
     have hh := Tile.Construction.Align.PaceDeterminism.phaseStart_cases
-      (Tile.Construction.Align.Chain.sideTable root.side (root.phaseParity next.val)) root.chosen.val next.val
-    have hst := Tile.Construction.Passes.Cbp.TakeExclusion.sideTable_starts root.side (root.phaseParity next.val)
+      (Tile.Construction.Align.Chain.sideTable root.side (root.phaseParity next.val))
+          root.chosen.val next.val
+    have hst := Tile.Construction.Passes.Cbp.TakeExclusion.sideTable_starts root.side
+        (root.phaseParity next.val)
     exact hh.imp (fun h => h.trans hst.1) (fun h => h.trans hst.2)
-  have expectedLaunch := Tile.Construction.Return.KeyedReturnLinks.next_launch_label root ph next step
+  have expectedLaunch := Tile.Construction.Return.KeyedReturnLinks.next_launch_label root ph next
+      step
   rw [neweven, odd, ← key, hlk,
     (Tile.Construction.Return.KeyedReturnLinks.launch_data root.side false).1] at expectedLaunch
   have hstate : s = root.phaseStart next.val :=
@@ -991,7 +1099,8 @@ theorem raw_dispatch_phase_node (T : Tower raw n) (c : history.NonseedOccurrence
       funext axis; fin_cases axis <;> rfl
     rw [hstep]
     unfold Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Root.phaseFrame
-    rw [Tile.Construction.Return.KeyedReturnLinks.shift_place, Tile.Construction.Return.KeyedReturnLinks.shift_place]
+    rw [Tile.Construction.Return.KeyedReturnLinks.shift_place,
+        Tile.Construction.Return.KeyedReturnLinks.shift_place]
     congr 1
     funext axis
     fin_cases axis <;> simp [Position.translate, Tile.Checker.TreeStock.pos, step] <;> omega
@@ -1048,23 +1157,30 @@ theorem fup_launch_receiver (side : Fin 4) (parity : Bool)
     (not_input : e ≠ Tile.Construction.Family.SelectKeyedRoute.zm) :
     e = Tile.Construction.Family.SelectKeyedRoute.zp ∧
       t = Tile.Construction.Passes.Out.OutgoingSource.Dispatch.fupTile side
-        (Tile.Construction.Passes.Fup.PieceGenerated.inventoryTileAt (if parity then 0 else 433)) := by
-  rcases Tile.Construction.Passes.Cbp.FupLaunch.launch_positive_contact side parity t e stock positive with
+        (Tile.Construction.Passes.Fup.PieceGenerated.inventoryTileAt
+            (if parity then 0 else 433)) := by
+  rcases Tile.Construction.Passes.Cbp.FupLaunch.launch_positive_contact side parity t e stock
+      positive with
     hin | ⟨k, hk, _, ht, he⟩
   · exact False.elim (not_input hin.1)
   have he' : e = Tile.Construction.Family.SelectKeyedRoute.zp := by
     rw [Tile.Construction.Passes.Cbp.FupLaunch.R_zm] at he
     have hh := congrArg Direction.opposite he
-    simpa only [Direction.opposite_opposite, show Tile.Construction.Passes.Cbp.FupLaunch.zm.opposite = Tile.Construction.Family.SelectKeyedRoute.zp from by decide] using hh
+    simpa only
+        [Direction.opposite_opposite, show Tile.Construction.Passes.Cbp.FupLaunch.zm.opposite =
+        Tile.Construction.Family.SelectKeyedRoute.zp from by decide] using hh
   refine ⟨he', ?_⟩
   obtain ⟨label, hp, hc⟩ := Tile.Construction.Orientation.Projection.positive_faces _ _ _ positive
   rw [he', Tile.Construction.Passes.Cbp.FupLaunch.launchTile_zp] at hp
   have hl := Option.some.inj hp
-  rw [he', ht, ← hl, show Tile.Construction.Family.SelectKeyedRoute.zp.opposite = Tile.Construction.Family.SelectKeyedRoute.zm from by decide, Tile.Construction.Passes.Fup.Contact.fupTile_apply,
+  rw [he', ht, ← hl, show Tile.Construction.Family.SelectKeyedRoute.zp.opposite =
+      Tile.Construction.Family.SelectKeyedRoute.zm from by decide,
+      Tile.Construction.Passes.Fup.Contact.fupTile_apply,
     Tile.Construction.Passes.Fup.Contact.R_symm_zm] at hc
   obtain ⟨a, ha, hb⟩ := Option.map_eq_some_iff.mp hc
   obtain ⟨c, hrow, hname⟩ := Option.map_eq_some_iff.mp ha
-  rw [Tile.Construction.Passes.Cbp.FupLaunch.launchSpell_eq, Tile.Construction.Passes.Fup.Contact.cbpFrame_eq] at hb
+  rw [Tile.Construction.Passes.Cbp.FupLaunch.launchSpell_eq,
+      Tile.Construction.Passes.Fup.Contact.cbpFrame_eq] at hb
   rw [← hname] at hb
   have hlabel : c = Tile.Construction.Passes.Cbp.FupLaunch.launchCode parity :=
     (Tile.Construction.Passes.Fup.Contact.fupLabel_inj side side _ _ hb).2
@@ -1073,31 +1189,41 @@ theorem fup_launch_receiver (side : Fin 4) (parity : Bool)
     rw [Tile.Construction.Passes.Fup.PieceGenerated.tileRows_length]
     change k < 7886
     omega
-  have hsame : Tile.Construction.Passes.Fup.Check.rowTile k = Tile.Construction.Passes.Fup.PieceGenerated.inventoryTileAt k := by
+  have hsame : Tile.Construction.Passes.Fup.Check.rowTile k =
+      Tile.Construction.Passes.Fup.PieceGenerated.inventoryTileAt k := by
     rw [Tile.Construction.Passes.Fup.PieceGenerated.inventoryTileAt_eq_get k hklen]
     unfold Tile.Construction.Passes.Fup.Check.rowTile
     rw [Tile.Construction.Passes.Fup.Contact.nth_eq _ k _ hklen]
   rw [hsame] at hrow
   have hmem : Tile.Construction.Passes.Fup.PieceGenerated.inventoryTileAt k ∈
       Tile.Construction.Passes.Fup.PieceGenerated.portFiber
-        (Tile.Construction.Family.SelectKeyedRoute.zm, some (Tile.Construction.Passes.Cbp.FupLaunch.launchCode parity)) := by
+        (Tile.Construction.Family.SelectKeyedRoute.zm, some
+            (Tile.Construction.Passes.Cbp.FupLaunch.launchCode parity)) := by
     rw [← Tile.Construction.Passes.Fup.PieceGenerated.portIndex_lookup,
-      PortIndex.mem_lookup_iff Tile.Construction.Passes.Fup.PieceGenerated.portIndex Tile.Construction.Passes.Fup.PieceGenerated.tileSet Tile.Construction.Passes.Fup.PieceGenerated.portIndex_check]
-    exact ⟨Tile.Construction.Passes.Fup.PieceGenerated.inventoryTileAt_mem k (by change k < 7886; omega), hrow⟩
+      PortIndex.mem_lookup_iff Tile.Construction.Passes.Fup.PieceGenerated.portIndex
+          Tile.Construction.Passes.Fup.PieceGenerated.tileSet
+          Tile.Construction.Passes.Fup.PieceGenerated.portIndex_check]
+    exact ⟨Tile.Construction.Passes.Fup.PieceGenerated.inventoryTileAt_mem k
+        (by change k < 7886; omega), hrow⟩
   change Tile.Construction.Passes.Fup.PieceGenerated.inventoryTileAt k ∈
-    ((indexBucket (Tile.Construction.Passes.Fup.PieceGenerated.directionRows Tile.Construction.Family.SelectKeyedRoute.zm)
-      (Tile.Construction.Passes.Fup.PieceGenerated.faceCode (some (Tile.Construction.Passes.Cbp.FupLaunch.launchCode parity)))).toList.map
+    ((indexBucket (Tile.Construction.Passes.Fup.PieceGenerated.directionRows
+        Tile.Construction.Family.SelectKeyedRoute.zm)
+      (Tile.Construction.Passes.Fup.PieceGenerated.faceCode
+          (some (Tile.Construction.Passes.Cbp.FupLaunch.launchCode parity)))).toList.map
         Tile.Construction.Passes.Fup.PieceGenerated.inventoryTileAt).toFinset at hmem
-  have hdirs : Tile.Construction.Passes.Fup.PieceGenerated.directionRows Tile.Construction.Family.SelectKeyedRoute.zm =
+  have hdirs : Tile.Construction.Passes.Fup.PieceGenerated.directionRows
+      Tile.Construction.Family.SelectKeyedRoute.zm =
       Tile.Construction.Passes.Fup.PieceGenerated.portZmRows := by
-    simp only [Tile.Construction.Passes.Fup.PieceGenerated.directionRows_eq, Tile.Construction.Passes.Fup.PieceGenerated.portZmRows,
+    simp only [Tile.Construction.Passes.Fup.PieceGenerated.directionRows_eq,
+        Tile.Construction.Passes.Fup.PieceGenerated.portZmRows,
       Tile.Construction.Passes.Fup.PieceGenerated.zm, Tile.Construction.Family.SelectKeyedRoute.zm]
   rw [hdirs, fup_launch_bucket] at hmem
   have htile : Tile.Construction.Passes.Fup.PieceGenerated.inventoryTileAt k =
       Tile.Construction.Passes.Fup.PieceGenerated.inventoryTileAt (if parity then 0 else 433) := by
     simpa using hmem
   rw [ht]
-  change Tile.Construction.Passes.Out.OutgoingSource.Dispatch.fupTile side (Tile.Construction.Passes.Fup.Check.rowTile k) = _
+  change Tile.Construction.Passes.Out.OutgoingSource.Dispatch.fupTile side
+      (Tile.Construction.Passes.Fup.Check.rowTile k) = _
   rw [hsame, htile]
 
 theorem phase_output_fup (root : Root) (ph : Fin (root.content.n+1))
@@ -1122,7 +1248,8 @@ theorem fup_entry (root : Root) (ref parent : EntryRef) :
       (a.position,a.tile) =
         ((root.fupFrame 0).place (Tile.Checker.TreeStock.pos (-1) 1 1),
           Tile.Construction.Passes.Out.OutgoingSource.Dispatch.fupTile root.side
-            (Tile.Construction.Passes.Fup.PieceGenerated.inventoryTileAt (if root.fupParity 0 then 433 else 0))) ∧
+            (Tile.Construction.Passes.Fup.PieceGenerated.inventoryTileAt
+                (if root.fupParity 0 then 433 else 0))) ∧
       a.predecessorPosition = (root.fupFrame 0).place (Tile.Checker.TreeStock.pos (-1) 1 0) ∧
       a.inputFace = Tile.Construction.Family.SelectKeyedRoute.zm := by
   have hpos : 0 < (root.fupWord 0).bits.length :=
@@ -1134,30 +1261,38 @@ theorem fup_entry (root : Root) (ref parent : EntryRef) :
   have hlist : (SourcePiece.fupStation root 0 col).moves =
       (Tile.Checker.TreeStock.pos (-1) 1 1,
         Tile.Construction.Passes.Out.OutgoingSource.Dispatch.fupTile root.side
-          (Tile.Construction.Passes.Fup.PieceGenerated.inventoryTileAt (if root.fupParity 0 then 433 else 0))) ::
+          (Tile.Construction.Passes.Fup.PieceGenerated.inventoryTileAt
+              (if root.fupParity 0 then 433 else 0))) ::
         (Tile.Construction.Passes.Out.OutgoingSource.Dispatch.fupMoves root.side 0 rest) := by
     simp only [SourcePiece.moves, show col.val = 0 from rfl,
       Tile.Construction.Return.KeyedReturnLinks.stationOrigin_zero]
     rw [hb,hrest]
     have hz : Position.translate (0 : Position 3)
-        (Tile.Construction.Passes.Fup.PieceGenerated.cellPos ((-1),1,1)) = Tile.Checker.TreeStock.pos (-1) 1 1 := by
+        (Tile.Construction.Passes.Fup.PieceGenerated.cellPos ((-1),1,1)) =
+            Tile.Checker.TreeStock.pos (-1) 1 1 := by
       funext axis
-      fin_cases axis <;> norm_num [Position.translate,Tile.Construction.Passes.Fup.PieceGenerated.cellPos,Tile.Construction.Passes.Fup.PieceGenerated.pos,Tile.Checker.TreeStock.pos]
-    change (Position.translate 0 (Tile.Construction.Passes.Fup.PieceGenerated.cellPos ((-1),1,1)), _) ::
+      fin_cases axis <;> norm_num
+                          [Position.translate,Tile.Construction.Passes.Fup.PieceGenerated.cellPos,
+          Tile.Construction.Passes.Fup.PieceGenerated.pos,Tile.Checker.TreeStock.pos]
+    change (Position.translate 0 (Tile.Construction.Passes.Fup.PieceGenerated.cellPos ((-1),1,1)),
+        _) ::
       Tile.Construction.Passes.Out.OutgoingSource.Dispatch.fupMoves root.side 0 rest = _
     rw [hz]
     rfl
-  have hlen : 0 < (SourcePiece.fupStation root 0 col).moves.length := by rw [hlist]; exact Nat.zero_lt_succ _
+  have hlen : 0 < (SourcePiece.fupStation root 0 col).moves.length := by
+      rw [hlist]; exact Nat.zero_lt_succ _
   let a : Occurrence := ⟨ref,parent,.fupStation root 0 col,⟨0,hlen⟩,none,rfl⟩
   have hm : a.localMove =
       (Tile.Checker.TreeStock.pos (-1) 1 1,
         Tile.Construction.Passes.Out.OutgoingSource.Dispatch.fupTile root.side
-          (Tile.Construction.Passes.Fup.PieceGenerated.inventoryTileAt (if root.fupParity 0 then 433 else 0))) := by
+          (Tile.Construction.Passes.Fup.PieceGenerated.inventoryTileAt
+              (if root.fupParity 0 then 433 else 0))) := by
     change (SourcePiece.fupStation root 0 col).moves[0]'hlen = _
     rw [List.getElem_eq_iff, hlist]
     rfl
   have hpred : a.predecessorLocal = Tile.Checker.TreeStock.pos (-1) 1 0 := by
-    change Position.translate (Tile.Construction.Passes.Out.OutgoingSource.stationOrigin _ _ 0) _ = _
+    change Position.translate (Tile.Construction.Passes.Out.OutgoingSource.stationOrigin _ _ 0) _ =
+        _
     rw [Tile.Construction.Return.KeyedReturnLinks.stationOrigin_zero]
     exact zero_add _
   refine ⟨col,a,rfl,rfl,rfl,rfl,rfl,rfl,?_,?_,?_⟩
@@ -1165,10 +1300,12 @@ theorem fup_entry (root : Root) (ref parent : EntryRef) :
     rw [hm]
   · change (root.fupFrame 0).place a.predecessorLocal = _
     rw [hpred]
-  · change (root.fupFrame 0).direction (Tile.Construction.Select.Select.routeDirection a.localMove.1 a.predecessorLocal) = _
+  · change (root.fupFrame 0).direction (Tile.Construction.Select.Select.routeDirection a.localMove.1
+      a.predecessorLocal) = _
     rw [hm,hpred]
     change (root.fupFrame 0).direction Tile.Construction.Family.SelectKeyedRoute.zm = _
-    have hv : ∀ j : Fin 4, turnJ j Tile.Construction.Family.SelectKeyedRoute.zm = Tile.Construction.Family.SelectKeyedRoute.zm := by decide
+    have hv : ∀ j : Fin 4, turnJ j Tile.Construction.Family.SelectKeyedRoute.zm =
+        Tile.Construction.Family.SelectKeyedRoute.zm := by decide
     exact hv _
 
 theorem fup_frame_place (root : Root) (ph : Fin (root.content.n+1))
@@ -1182,7 +1319,8 @@ theorem fup_frame_place (root : Root) (ph : Fin (root.content.n+1))
   congr 1
   funext axis
   fin_cases axis <;>
-    simp [Position.translate, Tile.Checker.TreeStock.pos, Tile.Construction.Passes.Fup.Stage.ofsAt, final, Matrix.vecHead, Matrix.vecTail] <;> omega
+    simp [Position.translate, Tile.Checker.TreeStock.pos, Tile.Construction.Passes.Fup.Stage.ofsAt,
+        final, Matrix.vecHead, Matrix.vecTail] <;> omega
 
 /-- The terminal dispatch phase produces the actual first FUP full node.
 The matching word, flipped parity, tile and occupied input are all derived. -/
@@ -1207,19 +1345,24 @@ theorem raw_dispatch_fup_node (T : Tower raw n) (c : history.NonseedOccurrence)
     simp only [Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Root.phaseKey,final]
     split_ifs <;> first | rfl | omega
   have old := return_endpoint root ph ex key d source last
-  have htile : d.tile = Tile.Construction.Passes.Cbp.FupLaunch.launchTile root.side (root.phaseParity ph.val) := by
+  have htile : d.tile = Tile.Construction.Passes.Cbp.FupLaunch.launchTile root.side
+      (root.phaseParity ph.val) := by
     rw [old.2.1,hkey]
     rfl
-  obtain ⟨position,stock,positive,fresh⟩ := Tile.Construction.Select.InteriorLift.birth_contact T c hc p hp hpar
+  obtain ⟨position,stock,positive,fresh⟩ := Tile.Construction.Select.InteriorLift.birth_contact T c
+      hc p hp hpar
   rw [hs] at position positive fresh
   let e := (raw.parent c).direction.opposite
   change (history.placement c).position = nbr d.position e at position
-  change 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw d.tile (history.placement c).tile e at positive
-  have inputBack : nbr d.position Tile.Construction.Family.SelectKeyedRoute.zm = d.predecessorPosition := by
+  change 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw d.tile
+      (history.placement c).tile e at positive
+  have inputBack : nbr d.position Tile.Construction.Family.SelectKeyedRoute.zm =
+      d.predecessorPosition := by
     rw [old.1,old.2.2]
     have hd : turnJ (root.phaseFrame ph.val).turn Tile.Construction.Family.SelectKeyedRoute.zm =
         Tile.Construction.Family.SelectKeyedRoute.zm := by
-      have hh : ∀ j : Fin 4, turnJ j Tile.Construction.Family.SelectKeyedRoute.zm = Tile.Construction.Family.SelectKeyedRoute.zm := by decide
+      have hh : ∀ j : Fin 4, turnJ j Tile.Construction.Family.SelectKeyedRoute.zm =
+          Tile.Construction.Family.SelectKeyedRoute.zm := by decide
       exact hh _
     rw [← hd,place_nbr]
     congr 1
@@ -1229,7 +1372,8 @@ theorem raw_dispatch_fup_node (T : Tower raw n) (c : history.NonseedOccurrence)
     intro he
     apply fresh
     rw [position,he,inputBack]
-    exact Tile.Construction.Tower.PredCell.predCell_mem_Blk (AuthSource.dispatch d : AuthSource code hcode hseed)
+    exact Tile.Construction.Tower.PredCell.predCell_mem_Blk
+        (AuthSource.dispatch d : AuthSource code hcode hseed)
   have poslaunch := positive
   rw [htile] at poslaunch
   obtain ⟨he,ht⟩ := fup_launch_receiver root.side (root.phaseParity ph.val)
@@ -1239,8 +1383,10 @@ theorem raw_dispatch_fup_node (T : Tower raw n) (c : history.NonseedOccurrence)
     rw [Tile.Construction.Return.KeyedReturnLinks.fupParity_zero,← congrArg root.phaseParity final]
     cases root.phaseParity ph.val <;> rfl
   rw [hparity] at ht
-  have hapos : a.position = (root.phaseFrame ph.val).place (Tile.Checker.TreeStock.pos (-1) 18 1) := by
-    have hh : a.position = (root.fupFrame 0).place (Tile.Checker.TreeStock.pos (-1) 1 1) := congrArg Prod.fst hnode
+  have hapos : a.position = (root.phaseFrame ph.val).place
+      (Tile.Checker.TreeStock.pos (-1) 18 1) := by
+    have hh : a.position = (root.fupFrame 0).place (Tile.Checker.TreeStock.pos (-1) 1 1) :=
+        congrArg Prod.fst hnode
     rw [hh,fup_frame_place root ph final]
     congr 1
     funext axis
@@ -1254,7 +1400,8 @@ theorem raw_dispatch_fup_node (T : Tower raw n) (c : history.NonseedOccurrence)
     rw [position,he,old.1,hapos]
     have hd : turnJ (root.phaseFrame ph.val).turn Tile.Construction.Family.SelectKeyedRoute.zp =
         Tile.Construction.Family.SelectKeyedRoute.zp := by
-      have hh : ∀ j : Fin 4, turnJ j Tile.Construction.Family.SelectKeyedRoute.zp = Tile.Construction.Family.SelectKeyedRoute.zp := by decide
+      have hh : ∀ j : Fin 4, turnJ j Tile.Construction.Family.SelectKeyedRoute.zp =
+          Tile.Construction.Family.SelectKeyedRoute.zp := by decide
       exact hh _
     rw [← hd,place_nbr]
     congr 1
@@ -1265,7 +1412,8 @@ theorem raw_dispatch_fup_node (T : Tower raw n) (c : history.NonseedOccurrence)
     rw [hinput,hapos,old.1]
     have hd : turnJ (root.phaseFrame ph.val).turn Tile.Construction.Family.SelectKeyedRoute.zm =
         Tile.Construction.Family.SelectKeyedRoute.zm := by
-      have hh : ∀ j : Fin 4, turnJ j Tile.Construction.Family.SelectKeyedRoute.zm = Tile.Construction.Family.SelectKeyedRoute.zm := by decide
+      have hh : ∀ j : Fin 4, turnJ j Tile.Construction.Family.SelectKeyedRoute.zm =
+          Tile.Construction.Family.SelectKeyedRoute.zm := by decide
       exact hh _
     rw [← hd,place_nbr]
     congr 1
@@ -1284,9 +1432,11 @@ theorem raw_dispatch_fup_node (T : Tower raw n) (c : history.NonseedOccurrence)
       · rw [Tile.Construction.Passes.Out.OutgoingSource.Dispatch.JoinChoice,source,hsrc]
         exact hnone
     · rw [hinput,← actualTile]
-      simpa only [he, show Tile.Construction.Family.SelectKeyedRoute.zp.opposite = Tile.Construction.Family.SelectKeyedRoute.zm from by decide] using hcface
+      simpa only [he, show Tile.Construction.Family.SelectKeyedRoute.zp.opposite =
+          Tile.Construction.Family.SelectKeyedRoute.zm from by decide] using hcface
     · rw [hinput]
-      simpa only [he, show Tile.Construction.Family.SelectKeyedRoute.zm.opposite = Tile.Construction.Family.SelectKeyedRoute.zp from by decide] using hpface
+      simpa only [he, show Tile.Construction.Family.SelectKeyedRoute.zm.opposite =
+          Tile.Construction.Family.SelectKeyedRoute.zp from by decide] using hpface
   exact ⟨a,hsucc,href,hparent,hnone,Prod.ext actualPosition actualTile⟩
 
 theorem raw_dispatch_fup_admitted (raw : RawSkeleton history) {n : Nat} (T : Tower raw n)
@@ -1321,14 +1471,18 @@ theorem raw_dispatch_fup_admitted (raw : RawSkeleton history) {n : Nat} (T : Tow
 Only the direction permutation and original source constructor are used. -/
 theorem head50_noninput (side : Fin 4) (odd : Bool) (key : Key)
     (e : Direction 3) (label : String)
-    (face : Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
+    (face : Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+        side)
       (GlueLift.liftTile (spell side odd key) (sourceFaces (.head 50))) e = some label)
     (not_input : e ≠ Tile.Construction.Family.SelectKeyedRoute.zm) :
     e = Tile.Construction.Family.SelectKeyedRoute.zp ∧
-      label = Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
+      label =
+          Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+          side)
         (Tile.Construction.Family.SelectKeyedRoute.launchSpell side odd key) := by
   let perm : Direction 3 ≃ Direction 3 :=
-    Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side).val)
+    Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow
+        (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side).val)
   let d := perm.symm e
   have he : Tile.Construction.Labels.SelExhaustion.σk side d = e := by
     change perm (perm.symm e) = e
@@ -1338,19 +1492,24 @@ theorem head50_noninput (side : Fin 4) (odd : Bool) (key : Key)
     rw [he]
     exact face
   obtain ⟨port,hport,hlabel⟩ :=
-    Tile.Construction.Orientation.SelectKeyedContact.rendered_face_some side ⟨odd,key,.head 50⟩ d label hf
+    Tile.Construction.Orientation.SelectKeyedContact.rendered_face_some side ⟨odd,key,.head 50⟩ d
+        label hf
   change sourceFaces (.head 50) d = some port at hport
   rw [Tile.Construction.Orientation.SelectKeyedLaunch.last_source_faces] at hport
   rcases Tile.Construction.Family.SelectKeyedRoute.serial_elim
     (Tile.Construction.Family.SelectKeyedRoute.zm,.headEdge 49)
     (Tile.Construction.Family.SelectKeyedRoute.zp,.launch) d port hport with
       ⟨hd,hp⟩ | ⟨hd,hp⟩
-  · have hz : Tile.Construction.Labels.SelExhaustion.σk side Tile.Construction.Family.SelectKeyedRoute.zm =
+  · have hz : Tile.Construction.Labels.SelExhaustion.σk side
+      Tile.Construction.Family.SelectKeyedRoute.zm =
         Tile.Construction.Family.SelectKeyedRoute.zm := by fin_cases side <;> rfl
-    exact False.elim (not_input (he.symm.trans ((congrArg (Tile.Construction.Labels.SelExhaustion.σk side) hd).trans hz)))
-  · have hz : Tile.Construction.Labels.SelExhaustion.σk side Tile.Construction.Family.SelectKeyedRoute.zp =
+    exact False.elim (not_input (he.symm.trans ((congrArg
+        (Tile.Construction.Labels.SelExhaustion.σk side) hd).trans hz)))
+  · have hz : Tile.Construction.Labels.SelExhaustion.σk side
+      Tile.Construction.Family.SelectKeyedRoute.zp =
         Tile.Construction.Family.SelectKeyedRoute.zp := by fin_cases side <;> rfl
-    refine ⟨he.symm.trans ((congrArg (Tile.Construction.Labels.SelExhaustion.σk side) hd).trans hz), ?_⟩
+    refine ⟨he.symm.trans ((congrArg (Tile.Construction.Labels.SelExhaustion.σk side) hd).trans hz),
+        ?_⟩
     rw [hp] at hlabel
     exact hlabel.symm
 
@@ -1364,8 +1523,10 @@ theorem next_phase_start (root : Root) (ph next : Fin (root.content.n+1))
   unfold Tile.Construction.Select.Select.BFTable.phaseStart
   rw [step]
   split_ifs with h
-  · exact (Tile.Construction.Return.KeyedReturnLinks.launch_data root.side (root.phaseParity (ph.val+1))).2.1
-  · exact (Tile.Construction.Return.KeyedReturnLinks.launch_data root.side (root.phaseParity (ph.val+1))).2.2
+  · exact (Tile.Construction.Return.KeyedReturnLinks.launch_data root.side
+      (root.phaseParity (ph.val+1))).2.1
+  · exact (Tile.Construction.Return.KeyedReturnLinks.launch_data root.side
+      (root.phaseParity (ph.val+1))).2.2
 
 theorem raw_dispatch_even_phase_node (T : Tower raw n) (c : history.NonseedOccurrence)
     (hc : history.rank c = n) (p : history.NonseedOccurrence)
@@ -1392,16 +1553,20 @@ theorem raw_dispatch_even_phase_node (T : Tower raw n) (c : history.NonseedOccur
     phase_successor root ph next step ex key d source last (.birth (history.rank c))
   have old := return_endpoint root ph ex key d source last
   let actualKey : Key := ex.key
-  obtain ⟨position,stock,positive,fresh⟩ := Tile.Construction.Select.InteriorLift.birth_contact T c hc p hp hpar
+  obtain ⟨position,stock,positive,fresh⟩ := Tile.Construction.Select.InteriorLift.birth_contact T c
+      hc p hp hpar
   rw [hs] at position positive fresh
   let e := (raw.parent c).direction.opposite
   change (history.placement c).position = nbr d.position e at position
-  change 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw d.tile (history.placement c).tile e at positive
-  have inputBack : nbr d.position Tile.Construction.Family.SelectKeyedRoute.zm = d.predecessorPosition := by
+  change 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw d.tile
+      (history.placement c).tile e at positive
+  have inputBack : nbr d.position Tile.Construction.Family.SelectKeyedRoute.zm =
+      d.predecessorPosition := by
     rw [old.1,old.2.2]
     have hd : turnJ (root.phaseFrame ph.val).turn Tile.Construction.Family.SelectKeyedRoute.zm =
         Tile.Construction.Family.SelectKeyedRoute.zm := by
-      have hh : ∀ j : Fin 4, turnJ j Tile.Construction.Family.SelectKeyedRoute.zm = Tile.Construction.Family.SelectKeyedRoute.zm := by decide
+      have hh : ∀ j : Fin 4, turnJ j Tile.Construction.Family.SelectKeyedRoute.zm =
+          Tile.Construction.Family.SelectKeyedRoute.zm := by decide
       exact hh _
     rw [← hd,place_nbr]
     congr 1
@@ -1411,22 +1576,28 @@ theorem raw_dispatch_even_phase_node (T : Tower raw n) (c : history.NonseedOccur
     intro he
     apply fresh
     rw [position,he,inputBack]
-    exact Tile.Construction.Tower.PredCell.predCell_mem_Blk (AuthSource.dispatch d : AuthSource code hcode hseed)
-  obtain ⟨label,parentFace,childFace⟩ := Tile.Construction.Orientation.Projection.positive_faces _ _ _ positive
+    exact Tile.Construction.Tower.PredCell.predCell_mem_Blk
+        (AuthSource.dispatch d : AuthSource code hcode hseed)
+  obtain ⟨label,parentFace,childFace⟩ := Tile.Construction.Orientation.Projection.positive_faces _ _
+      _ positive
   change d.tile e = some label at parentFace
   rw [old.2.1] at parentFace
-  change Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex root.side)
-    (GlueLift.liftTile (spell root.side (root.phaseParity ph.val) actualKey) (sourceFaces (.head 50))) e = some label at parentFace
+  change Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+      root.side)
+    (GlueLift.liftTile (spell root.side (root.phaseParity ph.val) actualKey)
+        (sourceFaces (.head 50))) e = some label at parentFace
   rw [even] at parentFace
   obtain ⟨hout,hlabel⟩ := head50_noninput root.side false actualKey e label parentFace notin
   change (history.placement c).tile e.opposite = some label at childFace
   have received : (history.placement c).tile Tile.Construction.Family.SelectKeyedRoute.zm =
-      some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex root.side)
+      some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+          root.side)
         (Tile.Construction.Family.SelectKeyedRoute.launchSpell root.side false actualKey)) := by
     simpa only [hout,hlabel,show Tile.Construction.Family.SelectKeyedRoute.zp.opposite =
       Tile.Construction.Family.SelectKeyedRoute.zm from by decide] using childFace
   have hwhole : (history.placement c).tile =
-      Tile.Construction.Select.SeamReification.cbpHeader root.side true (root.phaseStart next.val) := by
+      Tile.Construction.Select.SeamReification.cbpHeader root.side true
+          (root.phaseStart next.val) := by
     rw [next_phase_start root ph next step]
     by_cases ha : ph.val+1 ≤ root.chosen.val
     · rw [if_pos ha]
@@ -1441,7 +1612,8 @@ theorem raw_dispatch_even_phase_node (T : Tower raw n) (c : history.NonseedOccur
       have hk : actualKey = .pace := by
         change ex.key = _
         rw [key]
-        simp only [Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Root.phaseKey,if_neg ha,if_pos hn]
+        simp only [Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Root.phaseKey,if_neg ha,
+            if_pos hn]
       rw [hk] at received
       exact Tile.Construction.Odd.AlignInventory.star_odd_pace_header root.side _ stock received
   have childPosition : (history.placement c).position =
@@ -1449,7 +1621,8 @@ theorem raw_dispatch_even_phase_node (T : Tower raw n) (c : history.NonseedOccur
     rw [position,hout,old.1]
     have hd : turnJ (root.phaseFrame ph.val).turn Tile.Construction.Family.SelectKeyedRoute.zp =
         Tile.Construction.Family.SelectKeyedRoute.zp := by
-      have hh : ∀ j : Fin 4, turnJ j Tile.Construction.Family.SelectKeyedRoute.zp = Tile.Construction.Family.SelectKeyedRoute.zp := by decide
+      have hh : ∀ j : Fin 4, turnJ j Tile.Construction.Family.SelectKeyedRoute.zp =
+          Tile.Construction.Family.SelectKeyedRoute.zp := by decide
       exact hh _
     rw [← hd,place_nbr]
     have hstep : nbr (Tile.Checker.TreeStock.pos (-1) 18 0)
@@ -1458,7 +1631,8 @@ theorem raw_dispatch_even_phase_node (T : Tower raw n) (c : history.NonseedOccur
       fin_cases axis <;> rfl
     rw [hstep]
     unfold Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Root.phaseFrame
-    rw [Tile.Construction.Return.KeyedReturnLinks.shift_place,Tile.Construction.Return.KeyedReturnLinks.shift_place]
+    rw [Tile.Construction.Return.KeyedReturnLinks.shift_place,
+        Tile.Construction.Return.KeyedReturnLinks.shift_place]
     congr 1
     funext axis
     fin_cases axis <;> simp [Position.translate,Tile.Checker.TreeStock.pos,step] <;> omega
@@ -1512,8 +1686,10 @@ theorem raw_dispatch_cbp_admitted (raw : RawSkeleton history) {n : Nat} (T : Tow
     · have last : d.index.val+1 = d.source.moves.length := by have := d.index.isLt; omega
       by_cases nonfinal : ph.val < root.content.n
       · cases parity : root.phaseParity ph.val with
-        | false => exact raw_dispatch_even_phase_admitted raw T c hc p hp hpar d hs root ph ex key body last parity nonfinal
-        | true => exact raw_dispatch_phase_admitted raw T c hc p hp hpar d hs root ph ex key body last parity nonfinal
+        | false => exact raw_dispatch_even_phase_admitted raw T c hc p hp hpar d hs root ph ex key
+                    body last parity nonfinal
+        | true => exact raw_dispatch_phase_admitted raw T c hc p hp hpar d hs root ph ex key body
+                    last parity nonfinal
       · have final : ph.val = root.content.n := by have := ph.isLt; omega
         exact raw_dispatch_fup_admitted raw T c hc p hp hpar d hs root ph ex key body last final
 

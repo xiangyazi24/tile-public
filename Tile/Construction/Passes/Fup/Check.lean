@@ -16,15 +16,17 @@ import all Tile.Construction.Passes.Fup.PieceGenerated
 /-!
 # FUP: a linear contact checker over the FUP rows, and its soundness
 
-The FUP stock (`Tile.Construction.Passes.Fup.PieceGenerated.tileRows`, rows `0 … 7883`; rows `7884`, `7885` are the
-two FAN launch rows that `Tile.Construction.Passes.Fup.Restrict` removes) exists only as a numeric table.  This module states
-the FUP-internal half of the whole-U* contact law conditional on one Boolean `fupCheck`, and proves
-that implication once; `Tile.Construction.Passes.Fup.CheckRun` evaluates `fupCheck` in the kernel.
+The FUP stock (`Tile.Construction.Passes.Fup.PieceGenerated.tileRows`, rows `0 … 7883`; rows `7884`,
+`7885` are the two FAN launch rows that `Tile.Construction.Passes.Fup.Restrict` removes) exists only
+as a numeric table.  This module states the FUP-internal half of the whole-U* contact law
+conditional on one Boolean `fupCheck`, and proves that implication once;
+`Tile.Construction.Passes.Fup.CheckRun` evaluates `fupCheck` in the kernel.
 
 ## The data
 
-* `predNat` (base 8, digit `k`) assigns every row `k < 7884` its input face (`0 … 5` for `xm, xp, ym, yp, zm, zp`):
-  the receiving face of the row's template (`Tile.Construction.Passes.Fup.G4Contact.predNatG`).
+* `predNat` (base 8, digit `k`) assigns every row `k < 7884` its input face (`0 … 5` for `xm, xp,
+  ym, yp, zm, zp`): the receiving face of the row's template
+  (`Tile.Construction.Passes.Fup.G4Contact.predNatG`).
 * `maskOf c` is a six-bit mask of directions for every label `c < 7888`: the producing face of the
   label the codec decodes (`Tile.Construction.Passes.Fup.G4Contact.maskOfG`).
 
@@ -50,12 +52,14 @@ namespace Tile.Construction.Passes.Fup.Check
 
 open Tile.ATAM Tile.Geometry
 open Tile.Checker.IndexTree
-open Tile.Construction.Passes.Fup.PieceGenerated (TileRow tileRows Label decodePort xm xp ym yp zm zp)
+open Tile.Construction.Passes.Fup.PieceGenerated (TileRow tileRows Label decodePort xm xp ym yp zm
+    zp)
 
 /-! ## 1. Data (from the generator) -/
 
 /-- The assigned input faces of the FUP rows, base 8, row `k` at digit `k`
-(`0 … 5` = `xm, xp, ym, yp, zm, zp`): each template's receiving face (`Tile.Construction.Passes.Fup.G4Contact.predNatG`). -/
+(`0 … 5` = `xm, xp, ym, yp, zm, zp`): each template's receiving face
+(`Tile.Construction.Passes.Fup.G4Contact.predNatG`). -/
 def predNat : Nat := Tile.Construction.Passes.Fup.G4Contact.predNatG
 
 /-! ## 2. The checker -/
@@ -118,7 +122,8 @@ def fupCheck : Bool :=
 /-! ## 3. Soundness -/
 
 /-- The physical (numeric-label) tile of FUP row `k`. -/
-def rowTile (k : Nat) : Tile.Construction.Passes.Fup.PieceGenerated.PhysicalTile := (nth tileRows k blank).toPhysical
+def rowTile (k : Nat) : Tile.Construction.Passes.Fup.PieceGenerated.PhysicalTile :=
+    (nth tileRows k blank).toPhysical
 
 /-- The assigned input face of row `k`. -/
 def predOf (k : Nat) : Option (Direction 3) := dirOf (predNat / 8 ^ k % 8)

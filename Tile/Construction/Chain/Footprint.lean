@@ -13,7 +13,8 @@ public import Tile.Construction.Chain.RetentionCommit
 # The own chains of an R5 block avoid the receiving strips
 
 A block's post-commit output chains `k = 0, 1, 3`, on each of its four sides, are laid out
-by `Tile.Construction.Model.Scale.landAux` with the closed-form `Tile.Construction.Model.Scale.counters`:
+by `Tile.Construction.Model.Scale.landAux` with the closed-form
+`Tile.Construction.Model.Scale.counters`:
 
 * OUT: one pass at the bay `Z_k = 63, 42, 21`, row `yF - 17`, where `yF = -a + 1 + 17R`;
 * LIFT: three `+7` passes from the bay at rows `yF, yF + 17, yF + 34`;
@@ -25,27 +26,29 @@ by `Tile.Construction.Model.Scale.landAux` with the closed-form `Tile.Constructi
 
 `chainLegs n` lists these 24 legs, symbolically in `n`.  Pass `i` of a leg writes its local
 template cell `u` at `Leg.place l i u`, and side `s` turns the whole layout by `s`
-quarter turns (`Tile.Construction.Chain.RetentionHome.place`).  The template of a pass is the R1 pass box
-`x ∈ [-3, 32L]`, `y ∈ [-1, 25]`, `z ∈ [-8, 18]`.  A DELAY pass also reaches
+quarter turns (`Tile.Construction.Chain.RetentionHome.place`).  The template of a pass is the R1
+pass box `x ∈ [-3, 32L]`, `y ∈ [-1, 25]`, `z ∈ [-8, 18]`.  A DELAY pass also reaches
 `x ≤ 32L + 19` (the last pass's gate route) and `y ≥ -15` (the first pass's prefix), as
-`Tile.Construction.Chain.DelayBox.stageSched_exact` proves from the tables.  These are `stdBox` and `dlyBox`.
+`Tile.Construction.Chain.DelayBox.stageSched_exact` proves from the tables.  These are `stdBox` and
+`dlyBox`.
 
 ## Results
 
-* `chainLegs_crossing`: the crossing legs of `Tile.Construction.Chain.RetentionHome.leg` are pass ranges of
-  `chainLegs` legs, so the Lean transit model reads off this layout.
+* `chainLegs_crossing`: the crossing legs of `Tile.Construction.Chain.RetentionHome.leg` are pass
+  ranges of `chainLegs` legs, so the Lean transit model reads off this layout.
 * **`chain_not_strip`**: for every `n`, side, leg and pass, a template cell placed
   inside the home cube `[-H, H)³` lies in none of the four receiving strips
-  `Tile.Construction.Chain.RetentionCommit.InStrip`.  The proof is `omega` on the `Tile.Construction.Model.Scale` closed forms
-  (`a = 17h + 57`, `c = 34h + 340`, `h ≥ R + 16`, `32L + 17R + 320 ≤ a ≤ 32L + 17R + 336`).
-* `chainCell_not_transit`: with `Tile.Construction.Chain.RetentionCommit.transit_strip`, no own-chain cell
-  of a block inside its home cube is a transit cell of any sender.  This is the
+  `Tile.Construction.Chain.RetentionCommit.InStrip`.  The proof is `omega` on the
+  `Tile.Construction.Model.Scale` closed forms (`a = 17h + 57`, `c = 34h + 340`, `h ≥ R + 16`,
+  `32L + 17R + 320 ≤ a ≤ 32L + 17R + 336`).
+* `chainCell_not_transit`: with `Tile.Construction.Chain.RetentionCommit.transit_strip`, no
+  own-chain cell of a block inside its home cube is a transit cell of any sender.  This is the
   `core_not_strip` certificate of `Tile.Construction.Model.ServiceModel.R5Writers`.
 
 Whether every generated pass tile lies in `stdBox`/`dlyBox` is a statement about the
 generator tables.  `ChainTemplates n` carries it as the field `box`, the analogue of
-`Tile.Construction.Chain.RetentionHome.PassTemplates.box`, and `chainCells n tpl b` is the resulting own-chain
-footprint of block `b`.  `chainCell_home` is the `core_not_strip` form: an own-chain cell
+`Tile.Construction.Chain.RetentionHome.PassTemplates.box`, and `chainCells n tpl b` is the resulting
+own-chain footprint of block `b`.  `chainCell_home` is the `core_not_strip` form: an own-chain cell
 in its home block is `at_ n b w` with `w` in the cube and in no strip.
 -/
 
@@ -165,13 +168,18 @@ theorem params (n : ℕ) :
       32 * Lz n + 17 * Rz n + 320 ≤ 17 * hz n + 57 ∧
       17 * hz n + 57 ≤ 32 * Lz n + 17 * Rz n + 336 ∧ 1 ≤ Lz n := by
   have hH := halfScale_eq n
-  have hR := Tile.Construction.Model.Scale.passRows_add_le_height n (Tile.Construction.Model.Scale.widths n).1 (Tile.Construction.Model.Scale.widths n).2
-  have hb := Tile.Construction.Model.Scale.radius_bounds n (Tile.Construction.Model.Scale.widths n).1 (Tile.Construction.Model.Scale.widths n).2
-  have ha := Tile.Construction.Model.Scale.radius_eq n (Tile.Construction.Model.Scale.widths n).1 (Tile.Construction.Model.Scale.widths n).2
+  have hR := Tile.Construction.Model.Scale.passRows_add_le_height n
+      (Tile.Construction.Model.Scale.widths n).1 (Tile.Construction.Model.Scale.widths n).2
+  have hb := Tile.Construction.Model.Scale.radius_bounds n
+      (Tile.Construction.Model.Scale.widths n).1 (Tile.Construction.Model.Scale.widths n).2
+  have ha := Tile.Construction.Model.Scale.radius_eq n (Tile.Construction.Model.Scale.widths n).1
+      (Tile.Construction.Model.Scale.widths n).2
   have hL : 1 ≤ Tile.Construction.Model.Scale.wordLengthR5 n := by
-    unfold Tile.Construction.Model.Scale.wordLengthR5 Tile.Construction.Model.Scale.wordLength; omega
+    unfold Tile.Construction.Model.Scale.wordLengthR5
+        Tile.Construction.Model.Scale.wordLength; omega
   refine ⟨hH, ?_, ?_, ?_, ?_, ?_⟩ <;>
-    simp only [Rz, hz, Lz, Tile.Construction.Model.Scale.heightR5, Tile.Construction.Model.Scale.wordLengthR5] at * <;>
+    simp only [Rz, hz, Lz, Tile.Construction.Model.Scale.heightR5,
+        Tile.Construction.Model.Scale.wordLengthR5] at * <;>
     simp only [Tile.Construction.Model.Scale.passRows] at * <;> omega
 
 /-- `dlyLast` bounds: `17·D ≤ 32(L-1) + 16`. -/
@@ -188,7 +196,8 @@ macro "leg_ok " n:term : tactic => `(tactic| (
   rw [hH] at hin ⊢
   simp only [kindBox, stdBox, dlyBox] at hu
   fin_cases side <;> fin_cases f <;>
-    simp [Leg.place, rot, rot1, InCube, InStrip, T1, T31, T32, T33, yF, Tile.Construction.Model.Scale.px] at hin hlo hhi ⊢ <;>
+    simp [Leg.place, rot, rot1, InCube, InStrip, T1, T31, T32, T33, yF,
+        Tile.Construction.Model.Scale.px] at hin hlo hhi ⊢ <;>
     omega))
 
 /-- **The per-pass templates of the chain legs**: the local cells of pass `i` of leg `l`,
@@ -205,14 +214,20 @@ theorem inCube_of_blockIndex (n : ℕ) (q : Position 3) (w : Pt)
     InCube (Tile.Construction.Model.Repr.halfScale n) w := by
   have hc := scale_eq_two_half n
   have hH := half_ge' n
-  have key : ∀ (b x : ℤ), (Tile.Construction.Model.Scale.scaleR5 n * b + Tile.Construction.Model.Repr.halfScale n + x) /
-      (Tile.Construction.Model.Scale.scaleR5 n : ℤ) = b → -Tile.Construction.Model.Repr.halfScale n ≤ x ∧ x < Tile.Construction.Model.Repr.halfScale n := by
+  have key : ∀ (b x : ℤ), (Tile.Construction.Model.Scale.scaleR5 n * b +
+      Tile.Construction.Model.Repr.halfScale n + x) /
+      (Tile.Construction.Model.Scale.scaleR5 n : ℤ) = b →
+          -Tile.Construction.Model.Repr.halfScale n ≤ x ∧ x <
+          Tile.Construction.Model.Repr.halfScale n := by
     intro b x hb
     have hpos : (0 : ℤ) < Tile.Construction.Model.Scale.scaleR5 n := by omega
-    have e := Int.mul_ediv_add_emod (Tile.Construction.Model.Scale.scaleR5 n * b + Tile.Construction.Model.Repr.halfScale n + x)
+    have e := Int.mul_ediv_add_emod (Tile.Construction.Model.Scale.scaleR5 n * b +
+        Tile.Construction.Model.Repr.halfScale n + x)
       (Tile.Construction.Model.Scale.scaleR5 n : ℤ)
-    have h0 := Int.emod_nonneg (Tile.Construction.Model.Scale.scaleR5 n * b + Tile.Construction.Model.Repr.halfScale n + x) (ne_of_gt hpos)
-    have h1 := Int.emod_lt_of_pos (Tile.Construction.Model.Scale.scaleR5 n * b + Tile.Construction.Model.Repr.halfScale n + x) hpos
+    have h0 := Int.emod_nonneg (Tile.Construction.Model.Scale.scaleR5 n * b +
+        Tile.Construction.Model.Repr.halfScale n + x) (ne_of_gt hpos)
+    have h1 := Int.emod_lt_of_pos (Tile.Construction.Model.Scale.scaleR5 n * b +
+        Tile.Construction.Model.Repr.halfScale n + x) hpos
     rw [hb] at e
     constructor <;> linarith
   have hk := fun k => congrFun h k

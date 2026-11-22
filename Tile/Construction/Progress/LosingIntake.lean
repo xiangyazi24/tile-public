@@ -22,7 +22,9 @@ point turned by different sides differ (`cone_apart`). Hence
 set_option autoImplicit false
 namespace Tile.Construction.Progress.LosingIntake
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Progress.CaseClaimNoEntry Tile.Construction.Intake.ReceiverCube Tile.Construction.Intake.OwnIntakeRet
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Progress.CaseClaimNoEntry Tile.Construction.Intake.ReceiverCube
+open Tile.Construction.Intake.OwnIntakeRet
 open Tile.Construction.Intake.Bands (Band place_eq_at at_inj intake_band)
 open Tile.Construction.Model.ServiceInstallLayout (opp rotSide gX gY)
 open Tile.Construction.Chain.RetentionCommit (at_)
@@ -30,18 +32,23 @@ open Tile.Construction.Chain.RetentionHome (Lz hz)
 open Tile.Construction.Prefix.ReaderRetFrame (retBase)
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
 /-- The closed selected cone `x ≤ 0, y ≤ 0, (y = 0 → x = 0)`. -/
-def Cone (v : Tile.Construction.Model.Scale.Pt) : Prop := v.1 ≤ 0 ∧ v.2.1 ≤ 0 ∧ (v.2.1 = 0 → v.1 = 0)
+def Cone (v : Tile.Construction.Model.Scale.Pt) : Prop := v.1 ≤ 0 ∧ v.2.1 ≤ 0 ∧
+    (v.2.1 = 0 → v.1 = 0)
 
 /-- A band point and a cone point turned by different sides differ. -/
-theorem cone_apart (k d : Fin 4) (hkd : k ≠ d) (u v : Tile.Construction.Model.Scale.Pt) (hu : Band u) (hv : Cone v) :
+theorem cone_apart (k d : Fin 4) (hkd : k ≠ d) (u v : Tile.Construction.Model.Scale.Pt)
+    (hu : Band u) (hv : Cone v) :
     rotSide k u ≠ rotSide d v := by
   obtain ⟨ux, uy, uz⟩ := u
   obtain ⟨vx, vy, vz⟩ := v
@@ -57,7 +64,8 @@ theorem lane_cone (context : ReceiverContext code) (q : Position 3)
     (hy : q 1 ≤ 17 * hz code.tiles.length + 56)
     (htop : q 1 = 17 * hz code.tiles.length + 56 → q 0 = 32 * Lz code.tiles.length + 17) :
     ∃ v : Tile.Construction.Model.Scale.Pt, Cone v ∧
-      context.place q = at_ code.tiles.length (Tile.Construction.Encoding.GridLayout.slice.embed context.receiver)
+      context.place q = at_ code.tiles.length (Tile.Construction.Encoding.GridLayout.slice.embed
+          context.receiver)
         (rotSide (opp context.side) v) := by
   refine ⟨_, ⟨?_, ?_, ?_⟩, place_eq_at context q⟩ <;> simp only [gX, gY]
   · omega
@@ -80,12 +88,14 @@ theorem ret_cone (context : ReceiverContext code)
   have c0 := Tile.Construction.Return.Generated.cellPos_zero en.cell
   have c1 := Tile.Construction.Return.Generated.cellPos_one en.cell
   have hC := Tile.Construction.Model.PayloadScale.r5C_add_two code.tiles.length
-  have hM : (Tile.Construction.Model.PayloadScale.r5M code.tiles.length : ℤ) ≤ Tile.Construction.Model.PayloadScale.r5C code.tiles.length := by
+  have hM : (Tile.Construction.Model.PayloadScale.r5M code.tiles.length : ℤ) ≤
+      Tile.Construction.Model.PayloadScale.r5C code.tiles.length := by
     exact_mod_cast Tile.Construction.Model.PayloadScale.r5M_le_r5C code.tiles.length
   push_cast at hb
   apply lane_cone <;>
     simp [Position.translate_apply, retBase, Tile.Checker.TreeStock.pos, c0, c1] <;>
-    (try intro hTop) <;> (try unfold Lz at *) <;> (try unfold hz at *) <;> push_cast [← hC] at * <;> omega
+    (try intro hTop) <;> (try unfold Lz at *) <;> (try unfold hz
+                                                        at *) <;> push_cast [← hC] at * <;> omega
 
 end Ret
 
@@ -98,8 +108,10 @@ theorem cd_cone (context : ReceiverContext code)
   obtain ⟨c, hc, he⟩ := cd_site context index
   rw [he]
   have hb := Tile.Construction.Native.ClaimFactsS4.cellsK_box _ c hc
-  have hk : ((Tile.Construction.Model.PayloadScale.r5C code.tiles.length - Tile.Construction.Model.PayloadScale.r5M code.tiles.length : ℕ) : ℤ) +
-      Tile.Construction.Model.PayloadScale.r5M code.tiles.length = Tile.Construction.Model.PayloadScale.r5C code.tiles.length := by
+  have hk : ((Tile.Construction.Model.PayloadScale.r5C code.tiles.length -
+      Tile.Construction.Model.PayloadScale.r5M code.tiles.length : ℕ) : ℤ) +
+      Tile.Construction.Model.PayloadScale.r5M code.tiles.length =
+          Tile.Construction.Model.PayloadScale.r5C code.tiles.length := by
     have := Nat.sub_add_cancel (Tile.Construction.Model.PayloadScale.r5M_le_r5C code.tiles.length)
     exact_mod_cast this
   have hC := Tile.Construction.Model.PayloadScale.r5C_add_two code.tiles.length
@@ -108,18 +120,22 @@ theorem cd_cone (context : ReceiverContext code)
   obtain ⟨x, y, z⟩ := c
   simp only at hb
   apply lane_cone <;>
-    simp [Position.translate_apply, retBase, Tile.Construction.Return.CdNativeJ.cdOff, Tile.Construction.Passes.Out.BtermLiftJ.P,
+    simp [Position.translate_apply, retBase, Tile.Construction.Return.CdNativeJ.cdOff,
+        Tile.Construction.Passes.Out.BtermLiftJ.P,
       Tile.Checker.TreeStock.pos] <;>
-    (try intro hTop) <;> (try unfold Lz at *) <;> (try unfold hz at *) <;> push_cast [← hC] at * <;> omega
+    (try intro hTop) <;> (try unfold Lz at *) <;> (try unfold hz
+                                                        at *) <;> push_cast [← hC] at * <;> omega
 
 theorem lu_cone (context : ReceiverContext code) (lu : SelectStationRole)
     (h : IsEntryRole hcode hseed context lu) :
     ∃ v : Tile.Construction.Model.Scale.Pt, Cone v ∧
-      lu.position = at_ code.tiles.length (Tile.Construction.Encoding.GridLayout.slice.embed context.receiver)
+      lu.position = at_ code.tiles.length (Tile.Construction.Encoding.GridLayout.slice.embed
+          context.receiver)
         (rotSide (opp context.side) v) := by
   rw [lu_lane context lu h]
   have hh := Tile.Construction.Native.ApexGeometryReduction.native_height_lower code.tiles.length
-  have hL : (0 : ℤ) ≤ Lz code.tiles.length := Tile.Construction.Model.ServiceInstallLayout.Lz_nonneg _
+  have hL : (0 : ℤ) ≤ Lz code.tiles.length := Tile.Construction.Model.ServiceInstallLayout.Lz_nonneg
+      _
   apply lane_cone <;>
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
       Matrix.tail_cons] <;> (try intro hTop) <;> (try unfold hz at *) <;> omega
@@ -133,11 +149,13 @@ theorem losingIntakeClear : LosingIntakeClear code hcode hseed := by
   have hopp : opp c'.side ≠ opp c.side := by
     intro h
     have := congrArg opp h
-    rw [Tile.Construction.Model.ServiceInstallLayout.opp_opp, Tile.Construction.Model.ServiceInstallLayout.opp_opp] at this
+    rw [Tile.Construction.Model.ServiceInstallLayout.opp_opp,
+        Tile.Construction.Model.ServiceInstallLayout.opp_opp] at this
     exact hside this
   refine ⟨fun r hr => ?_, fun lu hlu => ?_⟩
   · have hv : ∃ v : Tile.Construction.Model.Scale.Pt, Cone v ∧
-        r.move.1 = at_ code.tiles.length (Tile.Construction.Encoding.GridLayout.slice.embed c.receiver)
+        r.move.1 = at_ code.tiles.length (Tile.Construction.Encoding.GridLayout.slice.embed
+            c.receiver)
           (rotSide (opp c.side) v) := by
       cases r with
       | ret index => exact ret_cone c index

@@ -17,7 +17,8 @@ namespace Tile.Construction.Passes.Tdn.Station
 open Tile.ATAM Tile.Geometry Tile.Checker.TreeStock Tile.Checker.FiniteSingletonTrace
 open Tile.Construction.Passes.Tdn.Core
 open Tile.Construction.Family.F0Tdm (withFace)
-open Tile.Construction.Passes.Tdm.North (Move point tile2 tile3 sourceStartY sourceStoreY storeX northRunCount returnPoints toward northShift)
+open Tile.Construction.Passes.Tdm.North (Move point tile2 tile3 sourceStartY sourceStoreY storeX
+    northRunCount returnPoints toward northShift)
 
 /-- The seven-link outer-shear bridge uses TDN's private owner label. -/
 def shearBridgeTile (crossed : String) (k : Nat)

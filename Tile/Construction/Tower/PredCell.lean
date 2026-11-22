@@ -49,7 +49,8 @@ set_option autoImplicit false
 namespace Tile.Construction.Tower.PredCell
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
 
 noncomputable section
 
@@ -58,12 +59,14 @@ variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.
 /-! ### List helpers -/
 
 /-- The cell of the last move of a list, `fallback` for an empty list. -/
-def lastCell (fallback : Position 3) (l : List Tile.Construction.Passes.Out.OutgoingSource.StringMove) : Position 3 :=
+def lastCell (fallback : Position 3)
+    (l : List Tile.Construction.Passes.Out.OutgoingSource.StringMove) : Position 3 :=
   match l.getLast? with
   | some m => m.1
   | none => fallback
 
-theorem lastCell_of_last {fallback : Position 3} {l : List Tile.Construction.Passes.Out.OutgoingSource.StringMove}
+theorem lastCell_of_last {fallback : Position 3}
+    {l : List Tile.Construction.Passes.Out.OutgoingSource.StringMove}
     (i : Fin l.length) (h : i.val + 1 = l.length) : lastCell fallback l = (l.get i).1 := by
   unfold lastCell
   rw [List.getLast?_eq_getElem?]
@@ -118,7 +121,8 @@ def receiverPred (context : ReceiverContext code) :
       else lastCell context.gatePosition (context.retMoves hcode hseed)
 
 /-- **The source predecessor cell** (paper §1.2). -/
-def _root_.Tile.Construction.Prefix.Source.AuthSource.predCell : AuthSource code hcode hseed → Position 3
+def _root_.Tile.Construction.Prefix.Source.AuthSource.predCell : AuthSource code hcode hseed →
+    Position 3
   | .receiver context role => receiverPred context role
   | .selectStation role _ => role.predecessorPosition
   | .selectReturn role _ => role.predecessorPosition
@@ -128,14 +132,16 @@ def _root_.Tile.Construction.Prefix.Source.AuthSource.predCell : AuthSource code
 /-! ### Source-earlier moves of the same pass -/
 
 /-- Cells of the moves strictly before index `i` of a list. -/
-def cellsBefore (l : List Tile.Construction.Passes.Out.OutgoingSource.StringMove) (i : Nat) : List (Position 3) :=
+def cellsBefore (l : List Tile.Construction.Passes.Out.OutgoingSource.StringMove) (i : Nat) :
+    List (Position 3) :=
   (l.take i).map Prod.fst
 
 /-- The receiver source-earlier cells of the same phase. -/
 def receiverPrior (context : ReceiverContext code) :
     ReceiverRole hcode hseed context → List (Position 3)
   | .q6 c i =>
-      ((List.finRange context.original.bits.length).filter (fun d => decide (d.val < c.val))).flatMap
+      ((List.finRange context.original.bits.length).filter
+          (fun d => decide (d.val < c.val))).flatMap
         (fun d => (context.q6Moves d).map Prod.fst) ++ cellsBefore (context.q6Moves c) i.val
   | .chain i => cellsBefore context.chainMoves i.val
   | .probe row i => cellsBefore (context.probeMoves hcode hseed row) i.val
@@ -147,7 +153,8 @@ def receiverPrior (context : ReceiverContext code) :
   | .cd i => cellsBefore (context.cdMoves hcode hseed) i.val
 
 /-- **The source-earlier cells of the same pass** (paper §1.2 `Prior`). -/
-def _root_.Tile.Construction.Prefix.Source.AuthSource.prior : AuthSource code hcode hseed → List (Position 3)
+def _root_.Tile.Construction.Prefix.Source.AuthSource.prior : AuthSource code hcode hseed →
+    List (Position 3)
   | .receiver context role => receiverPrior context role
   | .selectStation role _ => (role.sourcePrefix.take role.slot.val).map Prod.fst
   | .selectReturn role _ =>
@@ -159,7 +166,8 @@ def _root_.Tile.Construction.Prefix.Source.AuthSource.prior : AuthSource code hc
       ((role.source.moves role.frame.turn).take role.index.val).map fun m => role.frame.place m.1
 
 /-- **The blocked cells** `Blk s = predCell :: needs(stage s) ++ prior s` (paper §1.2). -/
-def _root_.Tile.Construction.Prefix.Source.AuthSource.Blk (s : AuthSource code hcode hseed) : List (Position 3) :=
+def _root_.Tile.Construction.Prefix.Source.AuthSource.Blk (s : AuthSource code hcode hseed) :
+    List (Position 3) :=
   s.predCell :: (((stage s).elim [] (needs hcode hseed)).map Need.position ++ s.prior)
 
 theorem predCell_mem_Blk (s : AuthSource code hcode hseed) : s.predCell ∈ s.Blk :=
@@ -263,7 +271,8 @@ theorem getLast?_cons_ne {α : Type} (a : α) {l : List α} (hl : l ≠ []) :
   | nil => exact absurd rfl hl
   | cons b l => rw [List.getLast?_cons_cons]
 
-theorem elbow_ne_nil (b : Tile.Construction.Select.Select.Slot) (l : List Tile.Construction.Select.Select.Slot) :
+theorem elbow_ne_nil (b : Tile.Construction.Select.Select.Slot)
+    (l : List Tile.Construction.Select.Select.Slot) :
     Tile.Construction.Passes.Cbp.Elbow.elbowSlots (b :: l) ≠ [] := by
   match l with
   | [] => simp [Tile.Construction.Passes.Cbp.Elbow.elbowSlots]
@@ -272,7 +281,8 @@ theorem elbow_ne_nil (b : Tile.Construction.Select.Select.Slot) (l : List Tile.C
     rw [Tile.Construction.Passes.Cbp.Elbow.elbowSlots]
     split <;> simp
 
-theorem cell_cons_last (rest : List Tile.Construction.Select.Select.Slot) (z z' : Tile.Construction.Select.Select.Slot)
+theorem cell_cons_last (rest : List Tile.Construction.Select.Select.Slot)
+    (z z' : Tile.Construction.Select.Select.Slot)
     (h : z.1 = z'.1) :
     ((z :: rest).getLast?).map Prod.fst = ((z' :: rest).getLast?).map Prod.fst := by
   cases rest with
@@ -281,23 +291,27 @@ theorem cell_cons_last (rest : List Tile.Construction.Select.Select.Slot) (z z' 
 
 /-- The elbow rewrite keeps the cell of the last slot. -/
 theorem elbow_last_cell : ∀ xs : List Tile.Construction.Select.Select.Slot,
-    ((Tile.Construction.Passes.Cbp.Elbow.elbowSlots xs).getLast?).map Prod.fst = (xs.getLast?).map Prod.fst
+    ((Tile.Construction.Passes.Cbp.Elbow.elbowSlots xs).getLast?).map Prod.fst =
+        (xs.getLast?).map Prod.fst
   | [] => rfl
   | [_] => rfl
   | [_, _] => rfl
   | a :: b :: c :: rest => by
     by_cases hit : Tile.Construction.Passes.Cbp.Elbow.storeMatch a b c = true
-    · rw [Tile.Construction.Passes.Cbp.Elbow.elbowSlots, if_pos hit, List.getLast?_cons_cons, List.getLast?_cons_cons,
+    · rw [Tile.Construction.Passes.Cbp.Elbow.elbowSlots, if_pos hit, List.getLast?_cons_cons,
+        List.getLast?_cons_cons,
         List.getLast?_cons_cons, List.getLast?_cons_cons]
       exact cell_cons_last rest _ _ rfl
-    · rw [Tile.Construction.Passes.Cbp.Elbow.elbowSlots, if_neg hit, getLast?_cons_ne a (elbow_ne_nil b (c :: rest)),
+    · rw [Tile.Construction.Passes.Cbp.Elbow.elbowSlots, if_neg hit,
+        getLast?_cons_ne a (elbow_ne_nil b (c :: rest)),
         List.getLast?_cons_cons]
       exact elbow_last_cell (b :: c :: rest)
 
 /-- **Every installed CBP shape ends at the fork `(31,1,0)`**: the eight checked
 `Data.WF.last` certificates, through the elbow rewrite for odd parity. -/
 theorem cbp_last_slot (side : Fin 4) (odd b bp : Bool) :
-    (((Tile.Construction.Passes.Out.OutgoingSource.cbpData side odd).slots b bp).getLast?).map Prod.fst =
+    (((Tile.Construction.Passes.Out.OutgoingSource.cbpData side odd).slots b bp).getLast?).map
+        Prod.fst =
       some (Tile.Checker.TreeStock.pos 31 1 0) := by
   unfold Tile.Construction.Passes.Out.OutgoingSource.cbpData
   cases odd with
@@ -340,7 +354,8 @@ theorem cbp_driver_origin (side : Fin 4) (odd : Bool) (n : Nat) :
     rw [ih]
     funext axis
     fin_cases axis <;>
-      simp [Position.translate, Tile.Checker.TreeStock.pos, Tile.Construction.Select.Select.pos] <;> omega
+      simp [Position.translate, Tile.Checker.TreeStock.pos,
+          Tile.Construction.Select.Select.pos] <;> omega
 
 /-- The CBP station origin of column `c < len` is `(32c,0,0)`. -/
 theorem cbpStationOrigin_val (side : Fin 4) (odd : Bool) (len c : Nat) (hc : c < len) :
@@ -354,7 +369,8 @@ theorem cbpStationOrigin_val (side : Fin 4) (odd : Bool) (len c : Nat) (hc : c <
 theorem cbp_next_column_cell (side : Fin 4) (odd : Bool) (len c : Nat) (hc : c + 1 < len) :
     Position.translate (Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin side odd len c)
         (Tile.Checker.TreeStock.pos 31 1 0) =
-      Position.translate (Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin side odd len (c + 1))
+      Position.translate (Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin side odd len
+          (c + 1))
         (Tile.Checker.TreeStock.pos (-1) 1 0) := by
   rw [cbpStationOrigin_val side odd len c (by omega),
     cbpStationOrigin_val side odd len (c + 1) hc]
@@ -367,9 +383,11 @@ theorem cbpStationOrigin_zero (side : Fin 4) (odd : Bool) (len : Nat) :
   funext axis
   simp [Position.translate]
 
-theorem shift_place (f : Tile.Construction.Passes.Out.OutgoingSource.NativeFrame) (v u : Position 3) :
+theorem shift_place (f : Tile.Construction.Passes.Out.OutgoingSource.NativeFrame)
+    (v u : Position 3) :
     (f.shift v).place u = f.place (v + u) := by
-  unfold Tile.Construction.Passes.Out.OutgoingSource.NativeFrame.shift Tile.Construction.Passes.Out.OutgoingSource.NativeFrame.place
+  unfold Tile.Construction.Passes.Out.OutgoingSource.NativeFrame.shift
+      Tile.Construction.Passes.Out.OutgoingSource.NativeFrame.place
   rw [QuarterTurn.rotatePosition_add]
   simp only [Position.translate]
   abel
@@ -378,31 +396,38 @@ theorem shift_place (f : Tile.Construction.Passes.Out.OutgoingSource.NativeFrame
 
 /-- The slot list of a SELECT station role. -/
 abbrev slotsOf (r : SelectStationRole) : List Tile.Construction.Select.Select.Slot :=
-  (Tile.Construction.Passes.Out.OutgoingSource.cbpData r.side r.odd).slots r.trace.row.b r.trace.row.bp
+  (Tile.Construction.Passes.Out.OutgoingSource.cbpData r.side r.odd).slots r.trace.row.b
+      r.trace.row.bp
 
 theorem station_position (r : SelectStationRole) :
     r.position = r.frame.place (Position.translate
-      (Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin r.side r.odd r.word.bits.length r.column.val)
+      (Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin r.side r.odd r.word.bits.length
+          r.column.val)
       ((slotsOf r)[r.slot.val]'r.slot.isLt).1) := by
   dsimp only [SelectStationRole.position, SelectStationRole.localPosition,
-    SelectStationRole.station, Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.localPosition,
+    SelectStationRole.station,
+        Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.localPosition,
     Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.sourceSlot, slotsOf]
 
-theorem cbp_pred_succ (r : Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole) (h : 0 < r.slot.val) :
+theorem cbp_pred_succ (r : Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole)
+    (h : 0 < r.slot.val) :
     r.predecessorPosition =
-      (((Tile.Construction.Passes.Out.OutgoingSource.cbpData r.side r.odd).slots r.row.b r.row.bp)[r.slot.val - 1]'
+      (((Tile.Construction.Passes.Out.OutgoingSource.cbpData r.side r.odd).slots r.row.b
+          r.row.bp)[r.slot.val - 1]'
         (Nat.lt_of_le_of_lt (Nat.sub_le _ _) r.slot.isLt)).1 := by
   unfold Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.predecessorPosition
   rw [dif_neg (by omega)]
 
-theorem cbp_pred_zero (r : Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole) (h : r.slot.val = 0) :
+theorem cbp_pred_zero (r : Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole)
+    (h : r.slot.val = 0) :
     r.predecessorPosition = Tile.Checker.TreeStock.pos (-1) 1 0 := by
   unfold Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.predecessorPosition
   rw [dif_pos h]
 
 theorem station_pred_succ (r : SelectStationRole) (h : 0 < r.slot.val) :
     r.predecessorPosition = r.frame.place (Position.translate
-      (Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin r.side r.odd r.word.bits.length r.column.val)
+      (Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin r.side r.odd r.word.bits.length
+          r.column.val)
       ((slotsOf r)[r.slot.val - 1]'(Nat.lt_of_le_of_lt (Nat.sub_le _ _) r.slot.isLt)).1) := by
   show r.frame.place (Position.translate _ r.station.predecessorPosition) = _
   rw [cbp_pred_succ r.station h]
@@ -410,14 +435,16 @@ theorem station_pred_succ (r : SelectStationRole) (h : 0 < r.slot.val) :
 
 theorem station_pred_zero (r : SelectStationRole) (h : r.slot.val = 0) :
     r.predecessorPosition = r.frame.place (Position.translate
-      (Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin r.side r.odd r.word.bits.length r.column.val)
+      (Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin r.side r.odd r.word.bits.length
+          r.column.val)
       (Tile.Checker.TreeStock.pos (-1) 1 0)) := by
   show r.frame.place (Position.translate _ r.station.predecessorPosition) = _
   rw [cbp_pred_zero r.station h]
 
 theorem sourcePrefix_cell (r : SelectStationRole) (k : Nat) (hk : k ≤ r.slot.val) :
     (r.sourcePrefix[k]?).map Prod.fst = some (r.frame.place (Position.translate
-      (Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin r.side r.odd r.word.bits.length r.column.val)
+      (Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin r.side r.odd r.word.bits.length
+          r.column.val)
       ((slotsOf r)[k]'(Nat.lt_of_le_of_lt hk r.slot.isLt)).1)) := by
   have hlt : k < (slotsOf r).length := Nat.lt_of_le_of_lt hk r.slot.isLt
   unfold SelectStationRole.sourcePrefix
@@ -438,8 +465,10 @@ theorem select_serial_predCell (before after : SelectStationRole)
   have hget := get_congr_list hl before.slot
     ⟨after.slot.val - 1, Nat.lt_of_le_of_lt (Nat.sub_le _ _) after.slot.isLt⟩ (by simp only; omega)
   have hw : before.word.bits.length = after.word.bits.length := by rw [word]
-  have e1 : Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin before.side before.odd before.word.bits.length =
-      Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin after.side after.odd after.word.bits.length := by
+  have e1 : Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin before.side before.odd
+      before.word.bits.length =
+      Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin after.side after.odd
+          after.word.bits.length := by
     rw [side, odd, hw]
   have e2 := congrArg Prod.fst hget
   simp only [List.get_eq_getElem] at e2
@@ -472,8 +501,10 @@ theorem select_nextColumn_predCell (before after : SelectStationRole)
   have hlen : before.column.val + 1 < before.word.bits.length := by
     have := after.column.isLt
     omega
-  have e1 : Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin before.side before.odd before.word.bits.length =
-      Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin after.side after.odd after.word.bits.length := by
+  have e1 : Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin before.side before.odd
+      before.word.bits.length =
+      Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin after.side after.odd
+          after.word.bits.length := by
     rw [side, odd, hw]
   rw [cbp_next_column_cell before.side before.odd _ _ hlen, e1, column]
 
@@ -483,9 +514,11 @@ theorem select_reset_predCell (before : SelectStationRole) (after : SelectReturn
     (edge : SelectStationToReturn before after) :
     before.position = after.predecessorPosition := by
   obtain ⟨word, side, odd, frame, column, -, -, -, last, extra, index⟩ := edge
-  rw [station_position, cell_of_last (cbp_last_slot before.side before.odd _ _) before.slot.val last]
+  rw [station_position, cell_of_last (cbp_last_slot before.side before.odd _ _) before.slot.val
+      last]
   have hp : after.predecessorPosition = after.frame.place (Position.translate
-      (Tile.Construction.Passes.Out.OutgoingSource.columnOrigin after.word.bits.length (after.word.bits.length - 1))
+      (Tile.Construction.Passes.Out.OutgoingSource.columnOrigin after.word.bits.length
+          (after.word.bits.length - 1))
       (Tile.Checker.TreeStock.pos 31 1 0)) := by
     unfold SelectReturnRole.predecessorPosition SelectReturnRole.predecessorLocal
     rw [dif_pos index, if_pos extra]
@@ -500,7 +533,8 @@ theorem return_moves_eq (a b : SelectReturnRole) (word : a.word = b.word)
     (side : a.side = b.side) (odd : a.odd = b.odd)
     (column : a.exit.column.val = b.exit.column.val) (row : a.exit.trace.row = b.exit.trace.row)
     (key : a.exit.key = b.exit.key) (extra : a.extra = b.extra) : a.moves = b.moves := by
-  unfold SelectReturnRole.moves Tile.Construction.Passes.Out.OutgoingSource.Dispatch.CbpExit.extraMoves
+  unfold SelectReturnRole.moves
+      Tile.Construction.Passes.Out.OutgoingSource.Dispatch.CbpExit.extraMoves
     Tile.Construction.Passes.Out.OutgoingSource.Dispatch.CbpExit.returnMoves
   rw [extra, column, row, key]
   have hw : a.word.bits.length = b.word.bits.length := by rw [word]
@@ -508,7 +542,8 @@ theorem return_moves_eq (a b : SelectReturnRole) (word : a.word = b.word)
 
 /-- The return head piece ends at `(0,18,0)`. -/
 theorem headPiece_last :
-    (Tile.Construction.Passes.Out.BtermLiftJ.headPiece.getLast?).map Prod.fst = some ((0, 18, 0) : Tile.Construction.Passes.Out.BtermLiftJ.Pt) := by
+    (Tile.Construction.Passes.Out.BtermLiftJ.headPiece.getLast?).map Prod.fst =
+        some ((0, 18, 0) : Tile.Construction.Passes.Out.BtermLiftJ.Pt) := by
   rfl
 
 theorem bodyM_last (m : Nat) :
@@ -532,7 +567,8 @@ theorem bodyM_last (m : Nat) :
   | none => cases this
   | some x =>
     simp only [Option.map_some, Option.some.injEq] at this ⊢
-    simp only [Tile.Construction.Passes.Out.BtermLiftJ.toMove, Tile.Construction.Passes.Out.BtermLiftJ.P, Tile.Construction.Passes.Out.BtermLiftJ.sh, this]
+    simp only [Tile.Construction.Passes.Out.BtermLiftJ.toMove,
+        Tile.Construction.Passes.Out.BtermLiftJ.P, Tile.Construction.Passes.Out.BtermLiftJ.sh, this]
     funext axis
     fin_cases axis <;> simp [Tile.Checker.TreeStock.pos]
 
@@ -566,7 +602,8 @@ theorem select_return_predCell (before after : SelectReturnRole)
       omega
     refine (congrArg (fun x => after.frame.place x.1)
       (getElem_congr_list hm hi before.index.isLt (by omega))).trans ?_
-    simp only [Tile.Construction.Passes.Out.OutgoingSource.Dispatch.CbpExit.extraMoves, List.getElem_cons_zero,
+    simp only [Tile.Construction.Passes.Out.OutgoingSource.Dispatch.CbpExit.extraMoves,
+        List.getElem_cons_zero,
       Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin_eq]
     have hw : before.word.bits.length = after.word.bits.length := by rw [word]
     have hc : before.exit.column.val = after.word.bits.length - 1 := by
@@ -576,9 +613,11 @@ theorem select_return_predCell (before after : SelectReturnRole)
 /-- PC along the SELECT return → dispatch seam. -/
 theorem select_dispatch_predCell (before : SelectReturnRole)
     (after : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence)
-    (root : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Root) (phase : Fin (root.content.n + 1))
+    (root : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Root)
+        (phase : Fin (root.content.n + 1))
     (column : Fin (root.phaseWord phase.val).bits.length)
-    (trace : Tile.Construction.Passes.Out.OutgoingSource.CbpColumn root.side (root.phaseParity phase.val)
+    (trace : Tile.Construction.Passes.Out.OutgoingSource.CbpColumn root.side
+        (root.phaseParity phase.val)
       (root.phaseStart phase.val) (root.phaseWord phase.val).bits column)
     (piece : after.source = .cbpStation root phase column trace) (body : before.extra = false)
     (last : before.index.val + 1 = before.moves.length) (frame : root.frame = before.frame)
@@ -590,7 +629,8 @@ theorem select_dispatch_predCell (before : SelectReturnRole)
       some (Tile.Checker.TreeStock.pos (-1) 18 0) := by
     unfold Tile.Construction.Passes.Out.OutgoingSource.Dispatch.CbpExit.returnMoves
     rw [List.getLast?_map, ← bodyM_last (before.word.bits.length - 1)]
-    cases (Tile.Construction.Passes.Out.BtermLiftJ.bodyM (before.word.bits.length - 1)).getLast? <;> rfl
+    cases (Tile.Construction.Passes.Out.BtermLiftJ.bodyM
+        (before.word.bits.length - 1)).getLast? <;> rfl
   have last' := last.trans (congrArg List.length hm)
   rw [return_position]
   have e := getElem_congr_list hm (i := before.index.val) (j := before.index.val) rfl
@@ -602,7 +642,8 @@ theorem select_dispatch_predCell (before : SelectReturnRole)
     Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence.frame]
   rw [dif_pos first, piece]
   simp only [Tile.Construction.Passes.Out.OutgoingSource.Dispatch.SourcePiece.producer,
-    Tile.Construction.Passes.Out.OutgoingSource.Dispatch.SourcePiece.frame, Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Root.phaseFrame]
+    Tile.Construction.Passes.Out.OutgoingSource.Dispatch.SourcePiece.frame,
+        Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Root.phaseFrame]
   rw [columnZero, cbpStationOrigin_zero, phaseZero, shift_place, frame]
   congr 1
   funext axis
@@ -623,7 +664,8 @@ def CdSelectSeam (code : CanonicalTargetCode 2) (hcode : code.Valid)
 /-- **Static seam TDN.12 → Q6**: the last move of a source handing off to odd Q6 in the
 context's first frame is that context's gate cell. -/
 def TdnGateSeam (code : CanonicalTargetCode 2) : Prop :=
-  ∀ (before : Tile.Construction.Passes.Out.OutgoingSource.Occurrence) (context : ReceiverContext code),
+  ∀ (before : Tile.Construction.Passes.Out.OutgoingSource.Occurrence)
+      (context : ReceiverContext code),
     before.source.handoff before.frame = some (.q6 context.original true context.firstFrame) →
     before.index.val + 1 = (before.source.moves before.frame.turn).length →
     before.position = context.gatePosition
@@ -633,7 +675,8 @@ def TdnGateSeam (code : CanonicalTargetCode 2) : Prop :=
 /-- **Lemma PC** (paper §1.2): along every native source edge, the parent's source cell is
 the child's predecessor cell.  Only the two cross-family seams are hypotheses. -/
 theorem edge_predCell (hcd : CdSelectSeam code hcode hseed) (htdn : TdnGateSeam code)
-    {ref : Tile.Construction.Passes.Out.OutgoingSource.EntryRef} {s₀ s : AuthSource code hcode hseed}
+    {ref : Tile.Construction.Passes.Out.OutgoingSource.EntryRef}
+        {s₀ s : AuthSource code hcode hseed}
     (h : AuthSourceEdge ref s₀ s) : s₀.move.1 = s.predCell := by
   cases h with
   | receiver context before after edge => exact receiver_edge_predCell edge

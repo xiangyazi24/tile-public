@@ -16,8 +16,8 @@ fork, the chosen bay's gate) of the sender `x` of a source selection `sel` is li
 move of the dispatch trunk `trunkMoves sel.root bay`, hence of `pre sel bay fork`:
 
 * `Tile.Construction.Dispatch.OriginalDispatchProgram.registered_prospective_original_program` and
-  `Tile.Construction.Dispatch.PhysicalTrunkEq.trunkMoves_eq_of_original`: the occurrence's own root has the same
-  canonical trunk as `sel.root`;
+  `Tile.Construction.Dispatch.PhysicalTrunkEq.trunkMoves_eq_of_original`: the occurrence's own root
+  has the same canonical trunk as `sel.root`;
 * `Tile.Construction.Align.PaceDeterminism`: every installed CBP column trace/exit of a phase is the
   canonical scan (the ALIGN/PACE active closures are deterministic), so the CBP pieces are
   the canonical ones;
@@ -29,15 +29,20 @@ chosen bay's fork and the gates of the other bays (`OffTrunk`, paper P17).
 set_option autoImplicit false
 namespace Tile.Construction.Dispatch.SamePath
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0
 open Tile.Construction.Passes.Out.OutgoingSource (WordVersion EntryRef cbpData)
 open Tile.Construction.Passes.Out.OutgoingSource.Dispatch (Root SourcePiece CbpExit)
 open Tile.Construction.Intake.DeliveryMoves (pieceMoves placed phaseMoves fanMoves trunkMoves)
 noncomputable section
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
 /-! ## 1. Occurrences and their pieces -/
@@ -65,14 +70,16 @@ theorem owner_eq (d : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occur
 section Trunk
 variable (root : Root) (bay : Fin 3)
 
-theorem phase_mem {m : Tile.Construction.Intake.DeliveryLinks.Move} (phase : Fin (root.content.n + 1))
+theorem phase_mem {m : Tile.Construction.Intake.DeliveryLinks.Move}
+    (phase : Fin (root.content.n + 1))
     (h : m ∈ phaseMoves root phase) : m ∈ trunkMoves root bay := by
   unfold trunkMoves
   exact List.mem_append_left _ (List.mem_append_left _
     (List.mem_flatMap.mpr ⟨phase, List.mem_finRange _, h⟩))
 
 theorem fup_mem {m : Tile.Construction.Intake.DeliveryLinks.Move} (pass : Fin 9)
-    (h : m ∈ Tile.Construction.Intake.DeliveryMoves.fupMoves root pass) : m ∈ trunkMoves root bay := by
+    (h : m ∈ Tile.Construction.Intake.DeliveryMoves.fupMoves root pass) : m ∈
+        trunkMoves root bay := by
   unfold trunkMoves
   exact List.mem_append_left _ (List.mem_append_right _
     (List.mem_flatMap.mpr ⟨pass, List.mem_finRange _, h⟩))
@@ -84,12 +91,14 @@ theorem fan_mem {m : Tile.Construction.Intake.DeliveryLinks.Move} (h : m ∈ fan
 
 theorem station_mem (phase : Fin (root.content.n + 1))
     (c : Fin (root.phaseWord phase.val).bits.length)
-    (tr : Tile.Construction.Passes.Out.OutgoingSource.CbpColumn root.side (root.phaseParity phase.val)
+    (tr : Tile.Construction.Passes.Out.OutgoingSource.CbpColumn root.side
+        (root.phaseParity phase.val)
       (root.phaseStart phase.val) (root.phaseWord phase.val).bits c) :
     pieceMoves (.cbpStation root phase c tr) ⊆ trunkMoves root bay := by
   intro m hm
   have he : pieceMoves (.cbpStation root phase c tr) =
-      pieceMoves (.cbpStation root phase c (Tile.Construction.Transport.TrunkTraces.phaseTrace root phase c)) := by
+      pieceMoves (.cbpStation root phase c (Tile.Construction.Transport.TrunkTraces.phaseTrace root
+          phase c)) := by
     unfold pieceMoves
     rw [Tile.Construction.Align.PaceDeterminism.station_moves root phase c tr]
     rfl
@@ -105,7 +114,8 @@ theorem extra_mem (phase : Fin (root.content.n + 1))
     pieceMoves (.cbpExtra root phase ex key) ⊆ trunkMoves root bay := by
   intro m hm
   have he : pieceMoves (.cbpExtra root phase ex key) =
-      pieceMoves (.cbpExtra root phase (Tile.Construction.Transport.TrunkTraces.phaseExit root phase) rfl) := by
+      pieceMoves (.cbpExtra root phase (Tile.Construction.Transport.TrunkTraces.phaseExit root
+          phase) rfl) := by
     unfold pieceMoves
     rw [Tile.Construction.Align.PaceDeterminism.extra_moves root phase ex key]
     rfl
@@ -120,7 +130,8 @@ theorem return_mem (phase : Fin (root.content.n + 1))
     pieceMoves (.cbpReturn root phase ex key) ⊆ trunkMoves root bay := by
   intro m hm
   have he : pieceMoves (.cbpReturn root phase ex key) =
-      pieceMoves (.cbpReturn root phase (Tile.Construction.Transport.TrunkTraces.phaseExit root phase) rfl) := by
+      pieceMoves (.cbpReturn root phase (Tile.Construction.Transport.TrunkTraces.phaseExit root
+          phase) rfl) := by
     unfold pieceMoves
     rw [Tile.Construction.Align.PaceDeterminism.return_moves root phase ex key]
     rfl
@@ -135,15 +146,18 @@ end Trunk
 
 /-- The dispatch occurrences that the chosen trunk toward `bay` omits: FAN head cells after
 the chosen bay's fork, and the gates of the other bays (paper P17). -/
-def OffTrunk (bay : Fin 3) (d : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence) : Prop :=
+def OffTrunk (bay : Fin 3) (d : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence) :
+    Prop :=
   (∃ (root : Root) (live : root.fanFinalState = .done),
-      d.source = .fanHead root live ∧ Tile.Construction.Passes.Fan.HeadBays.bayForkNat bay < d.index.val) ∨
+      d.source = .fanHead root live ∧ Tile.Construction.Passes.Fan.HeadBays.bayForkNat bay <
+          d.index.val) ∨
   (∃ (root : Root) (live : root.fanFinalState = .done) (b : Fin 3),
       d.source = .fanGate root live b ∧ b ≠ bay)
 
 /-- **Every dispatch occurrence is on the canonical trunk of its own root toward `bay`, or
 is off-trunk.** -/
-theorem mem_trunk_or_offTrunk (bay : Fin 3) (d : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence) :
+theorem mem_trunk_or_offTrunk (bay : Fin 3)
+    (d : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence) :
     (d.position, d.tile) ∈ trunkMoves d.source.root bay ∨ OffTrunk bay d := by
   have hmem := move_mem d
   obtain ⟨ref, parent, src, idx, choice, hch⟩ := d
@@ -213,20 +227,26 @@ occurrence of the sender `x` of a source selection is a move of `pre sel bay for
 is a FAN head cell after the chosen bay's fork or another bay's gate. -/
 theorem dispatch_mem_pre (cert : LineageCertificate code hcode hseed G alpha)
     {x : Position 2} {u : TileType 2 (GluePort code.Label)}
-    (sel : Tile.Construction.Intake.SourceSelection.SourceSelection cert x u) (bay : Fin 3) (fork : EntryRef)
-    {o : cert.history.NonseedOccurrence} {d : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence}
+    (sel : Tile.Construction.Intake.SourceSelection.SourceSelection cert x u) (bay : Fin 3)
+        (fork : EntryRef)
+    {o : cert.history.NonseedOccurrence}
+        {d : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence}
     (hreg : (cert.ancestry.registration o).source = .dispatch d)
     (hsender : d.owner = x) :
-    (d.position, d.tile) ∈ Tile.Construction.Intake.DeliveryPrefixStock.pre sel bay fork ∨ OffTrunk bay d := by
+    (d.position, d.tile) ∈ Tile.Construction.Intake.DeliveryPrefixStock.pre sel bay fork ∨
+        OffTrunk bay d := by
   have howner : d.source.root.word.sender = sel.root.word.sender := by
     rw [← owner_eq, hsender, sel.root_sender]
   obtain ⟨hw, hs, hp, hf⟩ :=
-    Tile.Construction.Dispatch.OriginalDispatchProgram.registered_prospective_original_program cert sel o d hreg howner
-  have htrunk := Tile.Construction.Dispatch.PhysicalTrunkEq.trunkMoves_eq_of_original _ _ hw hs hp hf bay
+    Tile.Construction.Dispatch.OriginalDispatchProgram.registered_prospective_original_program cert
+        sel o d hreg howner
+  have htrunk := Tile.Construction.Dispatch.PhysicalTrunkEq.trunkMoves_eq_of_original _ _ hw hs hp
+      hf bay
   rcases mem_trunk_or_offTrunk bay d with h | h
   · left
     rw [htrunk] at h
-    unfold Tile.Construction.Intake.DeliveryPrefixStock.pre Tile.Construction.Intake.DeliveryMoves.delivery
+    unfold Tile.Construction.Intake.DeliveryPrefixStock.pre
+        Tile.Construction.Intake.DeliveryMoves.delivery
     exact List.mem_append_left _ (List.mem_append_right _ h)
   · exact Or.inr h
 

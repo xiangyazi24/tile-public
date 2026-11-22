@@ -126,7 +126,8 @@ private theorem lowerEdge0_fibre (p : Parity) :
     · intro ht
       simp only [Finset.mem_singleton] at ht
       subst t
-      exact ⟨Tile.Construction.Passes.Fan.StructuralRouteCoverage.role_mem p (.lowerFirst lowerIndex1),
+      exact ⟨Tile.Construction.Passes.Fan.StructuralRouteCoverage.role_mem p
+          (.lowerFirst lowerIndex1),
         lowerSecond_receiver p⟩
   simp only [canonicalFanFamily,Tile.Construction.Family.Family.fibre_union]
   have hs : stationFamily.fibre ym (some (.route p (.lowerEdge true 0))) = ∅ := by
@@ -134,12 +135,14 @@ private theorem lowerEdge0_fibre (p : Parity) :
     simp only [Finset.notMem_empty,iff_false]
     intro ht
     exact stationFamily_noRoute ym p (.lowerEdge true 0) t
-      (Tile.Construction.Family.Family.mem_fibre.mp ht).1 (Tile.Construction.Family.Family.mem_fibre.mp ht).2
+      (Tile.Construction.Family.Family.mem_fibre.mp ht).1
+          (Tile.Construction.Family.Family.mem_fibre.mp ht).2
   have hb : bfLauncherFamily.fibre ym (some (.route p (.lowerEdge true 0))) = ∅ := by
     ext t
     simp only [Finset.notMem_empty,iff_false]
     intro ht
-    obtain ⟨q,rfl⟩ := Tile.Construction.Family.Family.mem_stock.mp (Tile.Construction.Family.Family.mem_fibre.mp ht).1
+    obtain ⟨q,rfl⟩ := Tile.Construction.Family.Family.mem_stock.mp
+        (Tile.Construction.Family.Family.mem_fibre.mp ht).1
     have hface := (Tile.Construction.Family.Family.mem_fibre.mp ht).2
     change bfLauncherTile q ym = _ at hface
     simp only [bfLauncherTile] at hface

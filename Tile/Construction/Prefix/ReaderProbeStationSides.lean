@@ -32,7 +32,8 @@ def probeParity : Parity → Bool
 
 /-- The numeric selector depends only on parity, read bit and written bit. -/
 theorem pgeoOf_shape (p : Parity) (s : PState) (b : Bool) :
-    pgeoOf p s b = Tile.Construction.Passes.Lift.ProbeGeometry.shape (probeParity p) b (pdelta s b).1 := by
+    pgeoOf p s b = Tile.Construction.Passes.Lift.ProbeGeometry.shape (probeParity p) b
+        (pdelta s b).1 := by
   cases p <;> cases s <;> cases b <;> rfl
 
 /-- Every emitted ordinal list has the length of its selected geometry.
@@ -61,7 +62,8 @@ private theorem source_store_write (p b w : Bool) :
     apply List.mem_append_right
     cases p <;> simp
   have hne : pos 2 (Tile.Construction.Prefix.ProbeStore.sourceStoreY w) 0 ≠
-      pos (Tile.Construction.Prefix.ProbeStore.storeX p) (Tile.Construction.Prefix.ProbeStore.sourceStoreY w) 2 := by
+      pos (Tile.Construction.Prefix.ProbeStore.storeX p)
+          (Tile.Construction.Prefix.ProbeStore.sourceStoreY w) 2 := by
     intro heq
     have h : (0 : ℤ) = 2 := congrFun heq (2 : Fin 3)
     omega
@@ -87,8 +89,8 @@ theorem pwrite_mem (p : Parity) (s : PState) (b : Bool) :
 /-! ## Source line segments
 
 The source waypoints `probeCorners` (in `Tile.Construction.Prefix.GeometrySegments`) describe each
-station before interpolation. The largest constructor has thirty primitive segments; segment injectivity and
-box separation prove distinctness of all cells, independently of segment length.
+station before interpolation. The largest constructor has thirty primitive segments; segment
+injectivity and box separation prove distinctness of all cells, independently of segment length.
 -/
 
 open Tile.Construction.Prefix.PathGeometry

@@ -181,16 +181,16 @@ For each law `X`: `X_of_faceRel` (any `f` with `FaceRel` on the image system) an
 
 ## §3 The native frame maps are face maps
 
-`frameTileR r` (the catalog frame action `Tile.Construction.Native.KeyParams.frameTile` at the turn `r mod 4`,
-for a leg turned `r = j + s`).  `frameTile_relabel_eq`: `frameTileR r ∘ relabel sp` is
-`faceMap (dirPerm (ρ^r)) (fun l => render (sp l, r))`; so the native unpatched maps have law witnesses as soon as the spelling `sp` is
-faithful (`SpellFaithful`, carried).
+`frameTileR r` (the catalog frame action `Tile.Construction.Native.KeyParams.frameTile` at the turn
+`r mod 4`, for a leg turned `r = j + s`).  `frameTile_relabel_eq`: `frameTileR r ∘ relabel sp` is
+`faceMap (dirPerm (ρ^r)) (fun l => render (sp l, r))`; so the native unpatched maps have law
+witnesses as soon as the spelling `sp` is faithful (`SpellFaithful`, carried).
 
 ## §4 Leg frames
 
 * `vec_rot`: `vec (rot p r) = ρ^(r mod 4) (vec p)`.
-* `rigidFrame base r` (`p ↦ base + ρ^r p`), `orient_eq`: `Tile.Construction.Model.Scale`'s `orient base r u` is
-  `rigidFrame (base - ρ^r u) r`.
+* `rigidFrame base r` (`p ↦ base + ρ^r p`), `orient_eq`: `Tile.Construction.Model.Scale`'s `orient
+  base r u` is `rigidFrame (base - ρ^r u) r`.
 * **`legAffine n b s l i`**: the frame of pass `i` of chain leg `l` of block `b` on side `s`;
   `legAffine_vec`: `(legAffine …).ρ (vec v) = legFrame n b s l i v`;
   **`legAffine_succ`**: pass `i + 1` is pass `i` moved `(0, 17, dz)`; `legAffine_trv_hF`: for a
@@ -307,13 +307,15 @@ open Tile.Construction.Native.QT (rhoPow)
 def sideOf (r : ℕ) : Tile.ATAM.R5Service.Side := ⟨r % 4, Nat.mod_lt _ (by norm_num)⟩
 
 /-- The direction permutation of the turn `r`. -/
-def dirR (r : ℕ) : Equiv.Perm (Direction 3) := Tile.Construction.Family.FrameAction.dirPerm (rhoPow (r % 4))
+def dirR (r : ℕ) : Equiv.Perm (Direction 3) := Tile.Construction.Family.FrameAction.dirPerm
+    (rhoPow (r % 4))
 
 theorem dirR_opposite (r : ℕ) (e : Direction 3) : dirR r e.opposite = (dirR r e).opposite :=
   QuarterTurn.rotateDirection_opposite _ e
 
 /-- The rendered label of the turn `r`. -/
-def renderR (r : ℕ) (l : String) : String := Tile.Construction.Family.F0TaggedCore.render (l, sideOf r)
+def renderR (r : ℕ) (l : String) : String := Tile.Construction.Family.F0TaggedCore.render
+    (l, sideOf r)
 
 end Native
 

@@ -17,9 +17,12 @@ set_option autoImplicit false
 namespace Tile.Construction.Passes.Delay.HeadReceivers
 open Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
 open Tile.Construction.Passes.Delay.Control Tile.Construction.Passes.Delay.Core
-open Tile.Construction.Passes.Delay.StructuralRouteGeometry Tile.Construction.Passes.Delay.StructuralRoutePrefix
-open Tile.Construction.Passes.Delay.StructuralRouteContinuation Tile.Construction.Passes.Delay.StructuralRouteRoles
-open Tile.Construction.Passes.Delay.SerialClassifier Tile.Construction.Passes.Delay.StructuralSerialReceivers
+open Tile.Construction.Passes.Delay.StructuralRouteGeometry
+open Tile.Construction.Passes.Delay.StructuralRoutePrefix
+open Tile.Construction.Passes.Delay.StructuralRouteContinuation
+open Tile.Construction.Passes.Delay.StructuralRouteRoles
+open Tile.Construction.Passes.Delay.SerialClassifier
+open Tile.Construction.Passes.Delay.StructuralSerialReceivers
 open Tile.Construction.Passes.Delay.HeadGeometry Tile.Construction.Passes.Delay.SegmentReceivers
 open Tile.Construction.Passes.Delay.Inventory Tile.Construction.Passes.Delay.Station
 open Tile.Construction.Passes.Delay.StructuralWestExclusion
@@ -128,7 +131,8 @@ theorem delayFamily_headEdge_fibre (μ : Mode) (p : Parity) (s : DState)
     exact role_headEdge_receiver_eq μ μ' p p' (keyOf s) k' i hi r hf
   · have hlive : (keyOf s).live = true := by
       cases hk : keyOf s <;> simp_all [Tile.Construction.Passes.Delay.West.continuing,DKey.live]
-    exact Tile.Construction.Family.Family.gen_mem_stock routeFamily ⟨(μ,p,⟨s,hlive⟩),.head hs ⟨i.val+1,hi⟩⟩
+    exact Tile.Construction.Family.Family.gen_mem_stock routeFamily
+        ⟨(μ,p,⟨s,hlive⟩),.head hs ⟨i.val+1,hi⟩⟩
   · rw [← (head_internal_geometry i hi).2]
     simpa [headTile,headIncoming] using serialTile_incoming_face (headPoints (-1) 0)
       (-1,8,5) (.route μ p (keyOf s) .upperStart)

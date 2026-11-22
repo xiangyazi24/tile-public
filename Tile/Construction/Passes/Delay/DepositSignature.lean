@@ -23,7 +23,8 @@ open Tile.Construction.Passes.Delay.DepositBoundaryEncoding
 theorem noAt_bitName (b : Bool) : NoAt (Tile.Construction.Passes.Delay.Control.bitName b) := by
   cases b <;> unfold NoAt Tile.Construction.Passes.Delay.Control.bitName <;> decide
 
-theorem noAt_stateName (s : DState) : NoAt (Tile.Construction.Passes.Delay.Control.stateName s) := by
+theorem noAt_stateName (s : DState) : NoAt (Tile.Construction.Passes.Delay.Control.stateName
+    s) := by
   unfold Tile.Construction.Passes.Delay.Control.stateName
   cases hv : s.val with
   | idle ph =>
@@ -91,7 +92,8 @@ theorem noAt_north (μ : Mode) (port : Tile.Construction.Passes.Delay.Core.North
   simp only [noAt_append_iff,noAt_portSpell,noAt_mode,true_and]
   unfold NoAt; decide
 
-theorem noAt_guide (μ : Mode) (p : Parity) (s : DState) (port : Tile.Construction.Passes.Delay.Core.GuidePort) :
+theorem noAt_guide (μ : Mode) (p : Parity) (s : DState)
+    (port : Tile.Construction.Passes.Delay.Core.GuidePort) :
     NoAt (Tile.Construction.Passes.Delay.NorthSpelling.guidePortSpell μ p s port) := by
   cases port <;> dsimp only [Tile.Construction.Passes.Delay.NorthSpelling.guidePortSpell]
   all_goals simp only [noAt_append_iff,noAt_parity,noAt_mode,noAt_stateName,noAt_nat,and_true]
@@ -118,15 +120,18 @@ theorem noAt_routePort (p : Parity) (port : Tile.Construction.Passes.Delay.Core.
   all_goals unfold NoAt
   all_goals decide
 
-theorem noAt_route (μ : Mode) (p : Parity) (key : DKey) (port : Tile.Construction.Passes.Delay.Core.RoutePort) :
+theorem noAt_route (μ : Mode) (p : Parity) (key : DKey)
+    (port : Tile.Construction.Passes.Delay.Core.RoutePort) :
     NoAt (Tile.Construction.Passes.Delay.Spelling.routeSpell μ p key port) := by
   unfold Tile.Construction.Passes.Delay.Spelling.routeSpell
   simp only [noAt_append_iff,noAt_routePort,noAt_key,noAt_mode,true_and]
   unfold NoAt; decide
 
-theorem noAt_gateBase (μ : Mode) (p : Parity) : NoAt (Tile.Construction.Family.F0DelayTagged.gateBase μ p) := by
+theorem noAt_gateBase (μ : Mode) (p : Parity) : NoAt
+    (Tile.Construction.Family.F0DelayTagged.gateBase μ p) := by
   cases μ <;> cases p <;> unfold NoAt Tile.Construction.Family.F0DelayTagged.gateBase
-    Tile.Construction.Passes.Delay.WestSpelling.paritySpell Tile.Construction.Passes.Delay.WestSpelling.modeSpell <;> decide
+    Tile.Construction.Passes.Delay.WestSpelling.paritySpell
+        Tile.Construction.Passes.Delay.WestSpelling.modeSpell <;> decide
 
 /-- Only the normalized gate tag differs from zero; the base of every
 semantic DELAY label has no frame-marker character. -/
@@ -152,9 +157,12 @@ theorem noAt_querySpell (q : Tile.Construction.Passes.Delay.DepositProbeTailBoun
 
 theorem dly_render_query_reflect (g : Tile.Construction.Passes.Delay.Core.Label) (j r : Fin 4)
     (q : Tile.Construction.Passes.Delay.DepositProbeTailBoundary.Query)
-    (h : Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered g j = Tile.Construction.Passes.Delay.DepositProbeTailBoundary.framedQuery q r) :
-    (Tile.Construction.Family.F0DelayTagged.taggedSpell g).1 = Tile.Construction.Passes.Delay.DepositProbeTailBoundary.querySpell q ∧
-      ((Tile.Construction.Family.FrameAction.standard String).rotLabel j (Tile.Construction.Family.F0DelayTagged.taggedSpell g)).2 = r := by
+    (h : Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered g j =
+        Tile.Construction.Passes.Delay.DepositProbeTailBoundary.framedQuery q r) :
+    (Tile.Construction.Family.F0DelayTagged.taggedSpell g).1 =
+        Tile.Construction.Passes.Delay.DepositProbeTailBoundary.querySpell q ∧
+      ((Tile.Construction.Family.FrameAction.standard String).rotLabel j
+          (Tile.Construction.Family.F0DelayTagged.taggedSpell g)).2 = r := by
   apply Tile.Construction.Passes.Delay.DepositRepairLabels.render_no_at_injective _ _ _ _
     (noAt_taggedSpell g) (noAt_querySpell q)
   exact h
@@ -174,24 +182,31 @@ theorem excursionSpell_reflect (μ ν : Mode) (p q : Parity) (k l : DKey) (m n :
     (Tile.Construction.Passes.Delay.WestSpelling.modeSpell ν)
     (by cases μ <;> cases ν <;> decide) h
   have htail : Tile.Construction.Passes.Delay.WestSpelling.paritySpell p ++
-        ("," ++ toString m ++ "]" ++ "#" ++ Tile.Construction.Passes.Delay.WestSpelling.keySpell k) =
+        ("," ++ toString m ++ "]" ++ "#" ++ Tile.Construction.Passes.Delay.WestSpelling.keySpell
+            k) =
       Tile.Construction.Passes.Delay.WestSpelling.paritySpell q ++
-        ("," ++ toString n ++ "]" ++ "#" ++ Tile.Construction.Passes.Delay.WestSpelling.keySpell l) := by
+        ("," ++ toString n ++ "]" ++ "#" ++ Tile.Construction.Passes.Delay.WestSpelling.keySpell
+            l) := by
     apply (String.append_right_inj "c43-r1-edge[dlyx,").mp
     simpa only [String.append_assoc] using (String.append_left_inj "~").mp hbody
   obtain ⟨hpar,hrest⟩ := Tile.Construction.Passes.Delay.SpellingFields.string_fixed_prefix_inj
     (Tile.Construction.Passes.Delay.WestSpelling.paritySpell p) _
     (Tile.Construction.Passes.Delay.WestSpelling.paritySpell q) _
     (by cases p <;> cases q <;> decide) htail
-  have hnum : toString m ++ String.singleton ']' ++ ("#" ++ Tile.Construction.Passes.Delay.WestSpelling.keySpell k) =
-      toString n ++ String.singleton ']' ++ ("#" ++ Tile.Construction.Passes.Delay.WestSpelling.keySpell l) := by
+  have hnum : toString m ++ String.singleton ']' ++ ("#" ++
+      Tile.Construction.Passes.Delay.WestSpelling.keySpell k) =
+      toString n ++ String.singleton ']' ++
+          ("#" ++ Tile.Construction.Passes.Delay.WestSpelling.keySpell l) := by
     have hlit : "]" = String.singleton ']' := rfl
-    have hrest' : "," ++ (toString m ++ "]" ++ "#" ++ Tile.Construction.Passes.Delay.WestSpelling.keySpell k) =
-        "," ++ (toString n ++ "]" ++ "#" ++ Tile.Construction.Passes.Delay.WestSpelling.keySpell l) := by
+    have hrest' : "," ++
+        (toString m ++ "]" ++ "#" ++ Tile.Construction.Passes.Delay.WestSpelling.keySpell k) =
+        "," ++ (toString n ++ "]" ++ "#" ++ Tile.Construction.Passes.Delay.WestSpelling.keySpell
+            l) := by
       simpa only [String.append_assoc] using hrest
     have he := (String.append_right_inj ",").mp hrest'
     simpa only [hlit,String.append_assoc] using he
-  obtain ⟨hm,hkey⟩ := Tile.Construction.Passes.Delay.SpellingFields.nat_field_inj ']' (by decide) m n _ _ hnum
+  obtain ⟨hm,hkey⟩ := Tile.Construction.Passes.Delay.SpellingFields.nat_field_inj ']' (by decide) m
+      n _ _ hnum
   exact ⟨modeSpell_injective hmode,paritySpell_injective hpar,hm,
     keySpell_injective ((String.append_right_inj "#").mp hkey)⟩
 
@@ -209,7 +224,8 @@ theorem old_excursion_start (ph : Nat) (bit first final : Bool) :
   norm_num [Tile.Construction.Passes.Fan.StructuralGuide.axisSegment,List.range_succ]
 
 theorem oldPoints_start (a : Tile.Construction.Passes.Delay.DepositRepairStock.Params) :
-    ∃ rest, Tile.Construction.Passes.Delay.DepositRepairStock.oldPoints a = (31,2,0) :: (32,2,0) :: rest := by
+    ∃ rest, Tile.Construction.Passes.Delay.DepositRepairStock.oldPoints a = (31,2,0) :: (32,2,0) ::
+        rest := by
   obtain ⟨ph,b,f,z,hk⟩ := Tile.Construction.Passes.Delay.DepositRepairStock.key_deposit a
   obtain ⟨rest,hr⟩ := old_excursion_start ph b f z
   unfold Tile.Construction.Passes.Delay.DepositRepairStock.oldPoints
@@ -222,44 +238,62 @@ the distinct east output supplies it; elsewhere the incoming rule does. -/
 theorem oldTyped_dlyx_face (a : Tile.Construction.Passes.Delay.DepositRepairStock.Params)
     (i : Fin (Tile.Construction.Passes.Delay.DepositRepairStock.oldPoints a).length) :
     ∃ (e : Direction 3) (n : Nat),
-      Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixTile a.1 a.2.1 (Tile.Construction.Passes.Delay.DepositRepairStock.key a) 31 0 i e =
-        some (.route a.1 a.2.1 (Tile.Construction.Passes.Delay.DepositRepairStock.key a) (.excursionEdge n)) := by
+      Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixTile a.1 a.2.1
+          (Tile.Construction.Passes.Delay.DepositRepairStock.key a) 31 0 i e =
+        some (.route a.1 a.2.1 (Tile.Construction.Passes.Delay.DepositRepairStock.key a)
+            (.excursionEdge n)) := by
   obtain ⟨ph,b,f,z,hk⟩ := Tile.Construction.Passes.Delay.DepositRepairStock.key_deposit a
   by_cases hz : i.val = 0
   · obtain ⟨rest,hs⟩ := oldPoints_start a
-    have hn : i.val + 1 < (Tile.Construction.Passes.Delay.DepositRepairStock.oldPoints a).length := by
+    have hn : i.val + 1 < (Tile.Construction.Passes.Delay.DepositRepairStock.oldPoints
+        a).length := by
       simp only [hs,List.length_cons]
       omega
-    have hh : Tile.Construction.Passes.Delay.StructuralRoutePrefix.point (Tile.Construction.Passes.Delay.DepositRepairStock.oldPoints a) i = (31,2,0) := by
+    have hh : Tile.Construction.Passes.Delay.StructuralRoutePrefix.point
+        (Tile.Construction.Passes.Delay.DepositRepairStock.oldPoints a) i = (31,2,0) := by
       simp [Tile.Construction.Passes.Delay.StructuralRoutePrefix.point,hs,hz]
-    have hnext : Tile.Construction.Passes.Delay.StructuralRoutePrefix.point (Tile.Construction.Passes.Delay.DepositRepairStock.oldPoints a)
+    have hnext : Tile.Construction.Passes.Delay.StructuralRoutePrefix.point
+        (Tile.Construction.Passes.Delay.DepositRepairStock.oldPoints a)
         ⟨i.val+1,hn⟩ = (32,2,0) := by
       simp [Tile.Construction.Passes.Delay.StructuralRoutePrefix.point,hs,hz]
     have hin : Tile.Construction.Passes.Fan.StructuralGuide.toward
-        (Tile.Construction.Passes.Delay.StructuralRoutePrefix.point (Tile.Construction.Passes.Delay.DepositRepairStock.oldPoints a) i)
-        (Tile.Construction.Passes.Delay.StructuralRoutePrefix.prior (Tile.Construction.Passes.Delay.DepositRepairStock.oldPoints a) (31,1,0) i) = ym := by
-      simp [hh,Tile.Construction.Passes.Delay.StructuralRoutePrefix.prior,hz,Tile.Construction.Passes.Fan.StructuralGuide.toward,ym]
+        (Tile.Construction.Passes.Delay.StructuralRoutePrefix.point
+            (Tile.Construction.Passes.Delay.DepositRepairStock.oldPoints a) i)
+        (Tile.Construction.Passes.Delay.StructuralRoutePrefix.prior
+            (Tile.Construction.Passes.Delay.DepositRepairStock.oldPoints a) (31,1,0) i) = ym := by
+      simp [hh,Tile.Construction.Passes.Delay.StructuralRoutePrefix.prior,hz,
+          Tile.Construction.Passes.Fan.StructuralGuide.toward,ym]
     have hout : Tile.Construction.Passes.Fan.StructuralGuide.toward
-        (Tile.Construction.Passes.Delay.StructuralRoutePrefix.point (Tile.Construction.Passes.Delay.DepositRepairStock.oldPoints a) i)
-        (Tile.Construction.Passes.Delay.StructuralRoutePrefix.point (Tile.Construction.Passes.Delay.DepositRepairStock.oldPoints a) ⟨i.val+1,hn⟩) = xp := by
+        (Tile.Construction.Passes.Delay.StructuralRoutePrefix.point
+            (Tile.Construction.Passes.Delay.DepositRepairStock.oldPoints a) i)
+        (Tile.Construction.Passes.Delay.StructuralRoutePrefix.point
+            (Tile.Construction.Passes.Delay.DepositRepairStock.oldPoints a) ⟨i.val+1,hn⟩) = xp := by
       rw [hh,hnext]
       rfl
     simp only [hz,Nat.zero_add] at hn hout
     refine ⟨xp,0,?_⟩
-    change Tile.Construction.Passes.Delay.StructuralRoutePrefix.serialTile (Tile.Construction.Passes.Delay.DepositRepairStock.oldPoints a) (31,1,0)
+    change Tile.Construction.Passes.Delay.StructuralRoutePrefix.serialTile
+        (Tile.Construction.Passes.Delay.DepositRepairStock.oldPoints a) (31,1,0)
       (.resetStart a.1 a.2.1 (.live (Tile.Construction.Passes.Delay.DepositRepairStock.key a)))
-      (Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixEdge a.1 a.2.1 (Tile.Construction.Passes.Delay.DepositRepairStock.key a))
-      (Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixFinal a.1 a.2.1 (Tile.Construction.Passes.Delay.DepositRepairStock.key a)) i xp = _
+      (Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixEdge a.1 a.2.1
+          (Tile.Construction.Passes.Delay.DepositRepairStock.key a))
+      (Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixFinal a.1 a.2.1
+          (Tile.Construction.Passes.Delay.DepositRepairStock.key a)) i xp = _
     simp only [Tile.Construction.Passes.Delay.StructuralRoutePrefix.serialTile,hin,
       if_neg (by decide : xp ≠ ym),hz,Nat.zero_add,dif_pos hn,hout,if_pos rfl,
       Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixEdge,hk,hz,ite_true]
   · refine ⟨Tile.Construction.Passes.Fan.StructuralGuide.toward
-      (Tile.Construction.Passes.Delay.StructuralRoutePrefix.point (Tile.Construction.Passes.Delay.DepositRepairStock.oldPoints a) i)
-      (Tile.Construction.Passes.Delay.StructuralRoutePrefix.prior (Tile.Construction.Passes.Delay.DepositRepairStock.oldPoints a) (31,1,0) i),i.val-1,?_⟩
-    change Tile.Construction.Passes.Delay.StructuralRoutePrefix.serialTile (Tile.Construction.Passes.Delay.DepositRepairStock.oldPoints a) (31,1,0)
+      (Tile.Construction.Passes.Delay.StructuralRoutePrefix.point
+          (Tile.Construction.Passes.Delay.DepositRepairStock.oldPoints a) i)
+      (Tile.Construction.Passes.Delay.StructuralRoutePrefix.prior
+          (Tile.Construction.Passes.Delay.DepositRepairStock.oldPoints a) (31,1,0) i),i.val-1,?_⟩
+    change Tile.Construction.Passes.Delay.StructuralRoutePrefix.serialTile
+        (Tile.Construction.Passes.Delay.DepositRepairStock.oldPoints a) (31,1,0)
       (.resetStart a.1 a.2.1 (.live (Tile.Construction.Passes.Delay.DepositRepairStock.key a)))
-      (Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixEdge a.1 a.2.1 (Tile.Construction.Passes.Delay.DepositRepairStock.key a))
-      (Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixFinal a.1 a.2.1 (Tile.Construction.Passes.Delay.DepositRepairStock.key a)) i _ = _
+      (Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixEdge a.1 a.2.1
+          (Tile.Construction.Passes.Delay.DepositRepairStock.key a))
+      (Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixFinal a.1 a.2.1
+          (Tile.Construction.Passes.Delay.DepositRepairStock.key a)) i _ = _
     simp only [Tile.Construction.Passes.Delay.StructuralRoutePrefix.serialTile,if_pos rfl,if_neg hz]
     simp only [Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixEdge,hk]
 
@@ -268,21 +302,29 @@ theorem oldTile_dlyx_face (a : Tile.Construction.Passes.Delay.DepositRepairStock
     ∃ (e : Direction 3) (ph : Nat) (b f z : Bool) (n : Nat),
       Tile.Construction.Passes.Delay.DepositRepairStock.key a = .deposit ph b f z ∧
       Tile.Construction.Passes.Delay.DepositRepairStock.oldTile a j i e =
-        some (Tile.Construction.Passes.Delay.DepositProbeTailBoundary.framedQuery (.excursion a.1 a.2.1 ph b f z n) j) := by
+        some (Tile.Construction.Passes.Delay.DepositProbeTailBoundary.framedQuery
+            (.excursion a.1 a.2.1 ph b f z n) j) := by
   obtain ⟨ph,b,f,z,hk⟩ := Tile.Construction.Passes.Delay.DepositRepairStock.key_deposit a
   obtain ⟨e,n,he⟩ := oldTyped_dlyx_face a i
   refine ⟨(Tile.Construction.Family.FrameAction.standard String).rotDir j e,ph,b,f,z,n,hk,?_⟩
-  simp only [Tile.Construction.Passes.Delay.DepositRepairStock.oldTile,Tile.Construction.Passes.Delay.DepositRepairStock.renderTile,
-    GlueLift.liftTile_apply,Tile.Construction.Family.FrameAction.rotateTile_apply,Equiv.symm_apply_apply,
+  simp only [Tile.Construction.Passes.Delay.DepositRepairStock.oldTile,
+      Tile.Construction.Passes.Delay.DepositRepairStock.renderTile,
+    GlueLift.liftTile_apply,Tile.Construction.Family.FrameAction.rotateTile_apply,
+        Equiv.symm_apply_apply,
     he,Option.map_some]
-  simp only [Tile.Construction.Family.F0DelayTagged.taggedSpell,Tile.Construction.Passes.Delay.Spelling.spell,
-    Tile.Construction.Family.FrameAction.standard_rotLabel,Tile.Construction.Family.FrameAction.tagAdd,Equiv.coe_fn_mk,zero_add,
-    Tile.Construction.Passes.Delay.DepositProbeTailBoundary.framedQuery,Tile.Construction.Passes.Delay.DepositProbeTailBoundary.querySpell,hk]
+  simp only [Tile.Construction.Family.F0DelayTagged.taggedSpell,
+      Tile.Construction.Passes.Delay.Spelling.spell,
+    Tile.Construction.Family.FrameAction.standard_rotLabel,
+        Tile.Construction.Family.FrameAction.tagAdd,Equiv.coe_fn_mk,zero_add,
+    Tile.Construction.Passes.Delay.DepositProbeTailBoundary.framedQuery,
+        Tile.Construction.Passes.Delay.DepositProbeTailBoundary.querySpell,hk]
 
-theorem E_has_dlyx (t : PhysicalTile 3 String) (ht : t ∈ Tile.Construction.Passes.Delay.DepositRepairStock.E) :
+theorem E_has_dlyx (t : PhysicalTile 3 String) (ht : t ∈
+    Tile.Construction.Passes.Delay.DepositRepairStock.E) :
     ∃ (e : Direction 3) (μ : Mode) (p : Parity) (ph : Nat) (b f z : Bool)
       (n : Nat) (j : Fin 4),
-      t e = some (Tile.Construction.Passes.Delay.DepositProbeTailBoundary.framedQuery (.excursion μ p ph b f z n) j) := by
+      t e = some (Tile.Construction.Passes.Delay.DepositProbeTailBoundary.framedQuery
+          (.excursion μ p ph b f z n) j) := by
   obtain ⟨a,j,i,rfl⟩ := (Tile.Construction.Passes.Delay.DepositRepairStock.mem_E_iff t).mp ht
   obtain ⟨e,ph,b,f,z,n,_,he⟩ := oldTile_dlyx_face a j i
   exact ⟨e,a.1,a.2.1,ph,b,f,z,n,j,he⟩

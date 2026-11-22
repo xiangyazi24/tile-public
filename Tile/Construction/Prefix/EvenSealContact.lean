@@ -9,19 +9,22 @@ import Tile.Construction.Prefix.PrefixeTypedOwned
 /-!
 # Whole-U* outgoing law of the retained even seal (Q6E)
 
-The retained even seal of the structural Q6E source (`Tile.Construction.Prefix.Lo3PrefixEven.sealFamily`: the cap
-suffix from source cell 15, the west path, the head path without its last cell, and the fork) is
-the odd seal grammar `Tile.Construction.Prefix.SealLN` spelled in the even seal namespace
-`c43-r1-Q6SEAL-even[` (`sealSpell`).  Its first cap cell receives the Q6ESTITCH cap re-entry
-(`Tile.Construction.Prefix.EvenStitchRoles.cap14_recv`); the deleted head exit is replaced by the single ORIGIN seal
-tile `Tile.Construction.Family.OriginE.seal0` (`ORIGIN_E_SEAL`), which presents the head edge 5 on `ym`.
+The retained even seal of the structural Q6E source
+(`Tile.Construction.Prefix.Lo3PrefixEven.sealFamily`: the cap suffix from source cell 15, the west
+path, the head path without its last cell, and the fork) is the odd seal grammar
+`Tile.Construction.Prefix.SealLN` spelled in the even seal namespace `c43-r1-Q6SEAL-even[`
+(`sealSpell`).  Its first cap cell receives the Q6ESTITCH cap re-entry
+(`Tile.Construction.Prefix.EvenStitchRoles.cap14_recv`); the deleted head exit is replaced by the
+single ORIGIN seal tile `Tile.Construction.Family.OriginE.seal0` (`ORIGIN_E_SEAL`), which presents
+the head edge 5 on `ym`.
 
 * `platform_seal`: an installed tile presenting a framed label of the even seal namespace is a
   frozen Q6ESTITCH tile, a frozen retained even-seal tile, or an ORIGIN seal tile (the other
   catalogue families by their stem grammars, F by its six roots, the Z10B/Q6E components by
   their literal stems and the private-`Q` PROBE exclusion);
 * `emb`, `typed_eq`: a retained role is the odd typed seal role with the same faces (cap index
-  shifted by one), so the typed CHAIN wires of `Tile.Construction.Prefix.ProbeTailRouteChainTyped` describe it;
+  shifted by one), so the typed CHAIN wires of `Tile.Construction.Prefix.ProbeTailRouteChainTyped`
+  describe it;
 * `frame_mem_U5`, `frame_mem_star`: every framed retained even-seal role is installed in U*;
 * `positive_contact`: **every positive contact of a framed retained even-seal role with a U*
   tile is on its designated input face `turnJ turn (sealIn r)`, or with a framed retained
@@ -151,30 +154,38 @@ theorem foreign_free (k : Inv.Fam) (hk : ¬ Residual k) :
   | seed => exact installed_free_of_grammar' seed_grammar seedStems_sep
   | z10b j => exact (hk trivial).elim
 
-theorem coreStems_sep : ∀ p ∈ Tile.Construction.Prefix.EvenPlatform.coreStems, Sep p sealHeads := by decide
+theorem coreStems_sep : ∀ p ∈ Tile.Construction.Prefix.EvenPlatform.coreStems, Sep p sealHeads := by
+    decide
 
 theorem SD_sep : ∀ p ∈ Tile.Construction.Chain.Platform.SD, Sep p sealHeads := by decide
 
 /-! ## 3. The platform receivers of an even-seal label -/
 
-private theorem fam_of_mem (I : Tile.Construction.Family.Inventory String) (x : PhysicalTile 3 String)
+private theorem fam_of_mem (I : Tile.Construction.Family.Inventory String)
+    (x : PhysicalTile 3 String)
     (hx : x ∈ I.stock) : ∃ f, x ∈ (I.family f).stock :=
   Tile.Construction.Family.Inventory.mem_stock.mp hx
 
 /-- A PROBE component never presents a private `c43-r1-Q…` label, in any frame. -/
 private theorem probe_not (j k : Fin 4) (y : PhysicalTile 3 String) (D : Direction 3)
     (tail : String)
-    (hy : y ∈ Tile.Construction.FrameZero.Probe.stationFamily.stock ∨ y ∈ Tile.Construction.FrameZero.Probe.resetFamily.stock)
-    (hd : Tile.Construction.Frames.Frozen.tile j y D = some (Tile.Construction.Frames.Frozen.label k ("c43-r1-Q" ++ tail))) : False := by
+    (hy : y ∈ Tile.Construction.FrameZero.Probe.stationFamily.stock ∨ y ∈
+        Tile.Construction.FrameZero.Probe.resetFamily.stock)
+    (hd : Tile.Construction.Frames.Frozen.tile j y D =
+        some (Tile.Construction.Frames.Frozen.label k ("c43-r1-Q" ++ tail))) : False := by
   rcases hy with hy | hy
-  · have hx : Tile.Construction.Frames.Frozen.tile j y ∈ (Tile.Construction.Frames.Frozen.family j Tile.Construction.FrameZero.Probe.stationFamily).fibre D
+  · have hx : Tile.Construction.Frames.Frozen.tile j y ∈
+      (Tile.Construction.Frames.Frozen.family j
+      Tile.Construction.FrameZero.Probe.stationFamily).fibre D
         (some (Tile.Construction.Frames.Frozen.label k ("c43-r1-Q" ++ tail))) := by
       refine Tile.Construction.Family.Family.mem_fibre.mpr ⟨?_, hd⟩
       rw [Tile.Construction.Frames.Frozen.stock_family]
       exact Finset.mem_image_of_mem _ hy
     rw [Tile.Construction.Probe.PrivateExclusion.probeStation_fibre_empty] at hx
     exact absurd hx (Finset.notMem_empty _)
-  · have hx : Tile.Construction.Frames.Frozen.tile j y ∈ (Tile.Construction.Frames.Frozen.family j Tile.Construction.FrameZero.Probe.resetFamily).fibre D
+  · have hx : Tile.Construction.Frames.Frozen.tile j y ∈
+      (Tile.Construction.Frames.Frozen.family j Tile.Construction.FrameZero.Probe.resetFamily).fibre
+      D
         (some (Tile.Construction.Frames.Frozen.label k ("c43-r1-Q" ++ tail))) := by
       refine Tile.Construction.Family.Family.mem_fibre.mpr ⟨?_, hd⟩
       rw [Tile.Construction.Frames.Frozen.stock_family]
@@ -186,13 +197,17 @@ private theorem probe_not (j k : Fin 4) (y : PhysicalTile 3 String) (D : Directi
 `label k L` (`L` in the even seal namespace) on a face `D` is a frozen-frame image of a
 Q6ESTITCH source tile or of a retained even-seal tile (same face), or an ORIGIN seal tile. -/
 theorem platform_seal (k : Fin 4) (L : String) (hc : SealCls L) (D : Direction 3)
-    (x : PhysicalTile 3 String) (hx : x ∈ Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock)
+    (x : PhysicalTile 3 String)
+        (hx : x ∈ Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock)
     (hxD : x D = some (Tile.Construction.Frames.Frozen.label k L)) :
-    (∃ j : Fin 4, x ∈ (Tile.Construction.Frames.Frozen.family j Tile.Construction.Prefix.Stitch.family).fibre D
+    (∃ j : Fin 4, x ∈ (Tile.Construction.Frames.Frozen.family j
+        Tile.Construction.Prefix.Stitch.family).fibre D
       (some (Tile.Construction.Frames.Frozen.label k L))) ∨
-    (∃ j : Fin 4, x ∈ (Tile.Construction.Frames.Frozen.family j Tile.Construction.Prefix.Lo3PrefixEven.sealFamily).fibre D
+    (∃ j : Fin 4, x ∈ (Tile.Construction.Frames.Frozen.family j
+        Tile.Construction.Prefix.Lo3PrefixEven.sealFamily).fibre D
       (some (Tile.Construction.Frames.Frozen.label k L))) ∨
-    (∃ j : Fin 4, x = Tile.Construction.Family.OriginE.rotate j Tile.Construction.Family.OriginE.seal0) := by
+    (∃ j : Fin 4, x = Tile.Construction.Family.OriginE.rotate j
+        Tile.Construction.Family.OriginE.seal0) := by
   have hcf : SealCls (Tile.Construction.Frames.Frozen.label k L) := sealCls_append hc _
   obtain ⟨fam, hfam⟩ := fam_of_mem Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam x hx
   change x ∈ (Tile.Construction.Platform.TileNumbering.installedInventory.family fam).stock at hfam
@@ -201,7 +216,8 @@ theorem platform_seal (k : Fin 4) (L : String) (hc : SealCls L) (D : Direction 3
     cases fam with
     | z10b j =>
       exfalso
-      have hmem : x ∈ ((Tile.Construction.Frames.Frozen.family j Tile.Construction.FrameZero.Z10BStructural.base).map
+      have hmem : x ∈ ((Tile.Construction.Frames.Frozen.family j
+          Tile.Construction.FrameZero.Z10BStructural.base).map
           Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll).fibre D
           (some (Tile.Construction.Frames.Frozen.label k ("c43-r1-Q" ++ tail))) :=
         Tile.Construction.Family.Family.mem_fibre.mpr ⟨hfam, hxD⟩
@@ -212,20 +228,26 @@ theorem platform_seal (k : Fin 4) (L : String) (hc : SealCls L) (D : Direction 3
       have hface := hd
       rw [Tile.Construction.Frames.Frozen.tile_apply] at hface
       obtain ⟨m, hm, hml⟩ := Option.map_eq_some_iff.mp hface
-      rcases (Tile.Construction.FrameZero.Z10BStructural.mem_base_stock y).mp hy with hy' | hy' | hy'
-      · exact framed_stem_ne SD_sep (Tile.Construction.Chain.Platform.seed_stem y hy' _ m hm) j k hc hml
-      · exact framed_stem_ne SD_sep (Tile.Construction.Chain.Platform.drop_stem y hy' _ m hm) j k hc hml
+      rcases (Tile.Construction.FrameZero.Z10BStructural.mem_base_stock y).mp hy with
+          hy' | hy' | hy'
+      · exact framed_stem_ne SD_sep (Tile.Construction.Chain.Platform.seed_stem y hy' _ m hm) j k hc
+          hml
+      · exact framed_stem_ne SD_sep (Tile.Construction.Chain.Platform.drop_stem y hy' _ m hm) j k hc
+          hml
       · rw [Tile.Construction.FrameZero.Core.coreFamily] at hy'
         simp only [Tile.Construction.Family.Family.stock_union, Finset.mem_union] at hy'
         rcases hy' with hy' | hy' | hy' | hy' | hy' | hy'
         · exact framed_stem_ne coreStems_sep
             (Tile.Construction.Prefix.EvenPlatform.core4_stem y (Or.inl hy') _ m hm) j k hc hml
         · exact framed_stem_ne coreStems_sep
-            (Tile.Construction.Prefix.EvenPlatform.core4_stem y (Or.inr (Or.inl hy')) _ m hm) j k hc hml
+            (Tile.Construction.Prefix.EvenPlatform.core4_stem y (Or.inr (Or.inl hy')) _ m hm) j k hc
+                hml
         · exact framed_stem_ne coreStems_sep
-            (Tile.Construction.Prefix.EvenPlatform.core4_stem y (Or.inr (Or.inr (Or.inl hy'))) _ m hm) j k hc hml
+            (Tile.Construction.Prefix.EvenPlatform.core4_stem y (Or.inr (Or.inr (Or.inl hy'))) _ m
+                hm) j k hc hml
         · exact framed_stem_ne coreStems_sep
-            (Tile.Construction.Prefix.EvenPlatform.core4_stem y (Or.inr (Or.inr (Or.inr hy'))) _ m hm) j k hc hml
+            (Tile.Construction.Prefix.EvenPlatform.core4_stem y (Or.inr (Or.inr (Or.inr hy'))) _ m
+                hm) j k hc hml
         · exact probe_not j k y _ tail (Or.inl hy') hd
         · exact probe_not j k y _ tail (Or.inr hy') hd
     | q6e j =>
@@ -235,7 +257,8 @@ theorem platform_seal (k : Fin 4) (L : String) (hc : SealCls L) (D : Direction 3
         Tile.Construction.Family.Family.mem_fibre.mpr ⟨hfam, hxD⟩
       rw [Tile.Construction.Probe.SeamRepairPrivateExclusion.repaired_q_fibre_eq] at hmem
       obtain ⟨hs, hd⟩ := Tile.Construction.Family.Family.mem_fibre.mp hmem
-      rw [Tile.Construction.Prefix.Lo3PrefixEven.sourceFamily, Tile.Construction.Frames.Frozen.stock_family] at hs
+      rw [Tile.Construction.Prefix.Lo3PrefixEven.sourceFamily,
+          Tile.Construction.Frames.Frozen.stock_family] at hs
       obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hs
       have hface := hd
       rw [Tile.Construction.Frames.Frozen.tile_apply] at hface
@@ -271,7 +294,8 @@ theorem platform_seal (k : Fin 4) (L : String) (hc : SealCls L) (D : Direction 3
       rw [Tile.Construction.Probe.SeamRepairPrivateExclusion.repaired_q_fibre_eq] at hmem
       obtain ⟨hs, _⟩ := Tile.Construction.Family.Family.mem_fibre.mp hmem
       change x ∈ (Tile.Construction.Family.OriginE.sealFamily j).stock at hs
-      simp only [Tile.Construction.Family.OriginE.sealFamily, Tile.Construction.Family.Family.stock_ofList, List.mem_toFinset,
+      simp only [Tile.Construction.Family.OriginE.sealFamily,
+          Tile.Construction.Family.Family.stock_ofList, List.mem_toFinset,
         List.mem_singleton] at hs
       exact Or.inr (Or.inr ⟨j, hs⟩)
     | f j => exact (f_seal_free j x hfam D _ hxD hcf).elim
@@ -290,14 +314,17 @@ def emb : SRole → Tile.Construction.Prefix.SealLN.Role
   | .fork => .fork
 
 theorem typed_eq (r : SRole) :
-    Tile.Construction.Prefix.Lo3PrefixEven.sealTypedFaces r = Tile.Construction.Prefix.SealLN.typedFaces (emb r) := by
+    Tile.Construction.Prefix.Lo3PrefixEven.sealTypedFaces r =
+        Tile.Construction.Prefix.SealLN.typedFaces (emb r) := by
   cases r with
   | cap i =>
     funext e
-    have hidx : (⟨i.val + 15, by have := i.isLt; omega⟩ : Fin (Tile.Construction.Prefix.SealLN.points .cap).length) =
+    have hidx : (⟨i.val + 15, by have := i.isLt; omega⟩ :
+        Fin (Tile.Construction.Prefix.SealLN.points .cap).length) =
         Tile.Construction.Prefix.SealLN.capIndex ⟨i.val + 1, by have := i.isLt; omega⟩ :=
       Fin.ext (by simp only [Tile.Construction.Prefix.SealLN.capIndex] <;> omega)
-    change Tile.Construction.Prefix.SealLN.serialTile .cap _ e = Tile.Construction.Prefix.SealLN.capTile _ e
+    change Tile.Construction.Prefix.SealLN.serialTile .cap _ e =
+        Tile.Construction.Prefix.SealLN.capTile _ e
     unfold Tile.Construction.Prefix.SealLN.capTile
     rw [if_neg (by simp), if_neg (by simp), hidx]
   | west i => rfl
@@ -305,15 +332,18 @@ theorem typed_eq (r : SRole) :
   | fork => rfl
 
 /-- The physical retained even-seal tile. -/
-def sealTile (r : SRole) : PhysicalTile 3 String := Tile.Construction.Prefix.Lo3PrefixEven.sealFamily.gen r
+def sealTile (r : SRole) : PhysicalTile 3 String :=
+    Tile.Construction.Prefix.Lo3PrefixEven.sealFamily.gen r
 
 theorem sealTile_apply (r : SRole) (d : Direction 3) :
-    sealTile r d = (Tile.Construction.Prefix.SealLN.typedFaces (emb r) d).map Tile.Construction.Prefix.Lo3PrefixEven.sealSpell := by
+    sealTile r d = (Tile.Construction.Prefix.SealLN.typedFaces (emb r) d).map
+        Tile.Construction.Prefix.Lo3PrefixEven.sealSpell := by
   change (Tile.Construction.Prefix.Lo3PrefixEven.sealTypedFaces r d).map _ = _
   rw [typed_eq]
 
 /-- The designated input face of a retained role (the odd typed seal input face). -/
-def sealIn (r : SRole) : Direction 3 := Tile.Construction.Prefix.ProbeTailRouteChainTyped.sealInF (emb r)
+def sealIn (r : SRole) : Direction 3 := Tile.Construction.Prefix.ProbeTailRouteChainTyped.sealInF
+    (emb r)
 
 /-- The framed retained role. -/
 def frameSeal (turn : Fin 4) (r : SRole) : PhysicalTile 3 String :=
@@ -323,7 +353,8 @@ def frameSeal (turn : Fin 4) (r : SRole) : PhysicalTile 3 String :=
 abbrev cr (r : SRole) : Tile.Construction.Passes.Lift.ChainStock.Role := .inr (.inr (emb r))
 
 theorem tw_eq (r : SRole) (d : Direction 3) :
-    (Tile.Construction.Prefix.SealLN.typedFaces (emb r) d).map Tile.Construction.Prefix.ProbeTailRouteChainTyped.sealW =
+    (Tile.Construction.Prefix.SealLN.typedFaces (emb r) d).map
+        Tile.Construction.Prefix.ProbeTailRouteChainTyped.sealW =
       Tile.Construction.Prefix.ProbeTailRouteChainTyped.TW (cr r) d :=
   Tile.Construction.Prefix.ProbeTailRouteChainTyped.seal_typed_eq (emb r) d
 
@@ -335,7 +366,8 @@ def IsSealW : Tile.Construction.Prefix.ProbeTailRouteChainWire.W → Prop
   | _ => False
 
 /-- Ports of the seal interior. -/
-def SealPort (p : Tile.Construction.Prefix.SealLN.Port) : Prop := IsSealW (Tile.Construction.Prefix.ProbeTailRouteChainTyped.sealW p)
+def SealPort (p : Tile.Construction.Prefix.SealLN.Port) : Prop :=
+    IsSealW (Tile.Construction.Prefix.ProbeTailRouteChainTyped.sealW p)
 
 theorem sealPort_cases {p : Tile.Construction.Prefix.SealLN.Port} (h : SealPort p) :
     (∃ ph i, p = .edge ph i) ∨ p = .forkIn ∨ p = .continuePort ∨ p = .stopPort := by
@@ -350,7 +382,8 @@ theorem edge_spell (ph : Tile.Construction.Prefix.SealLN.Phase) (i : Nat) :
     Tile.Construction.Prefix.Lo3PrefixEven.sealSpell (.edge ph i) =
       sealHead ++ ("c43-r1-edge[Q6SEAL," ++ (Tile.Construction.Prefix.SealLN.phaseName ph ++
         ("," ++ (toString i ++ "]]")))) := by
-  change "c43-r1-Q6SEAL-even[c43-r1-edge[Q6SEAL," ++ Tile.Construction.Prefix.SealLN.phaseName ph ++ "," ++
+  change "c43-r1-Q6SEAL-even[c43-r1-edge[Q6SEAL," ++ Tile.Construction.Prefix.SealLN.phaseName ph ++
+      "," ++
     toString i ++ "]]" = _
   rw [show ("c43-r1-Q6SEAL-even[c43-r1-edge[Q6SEAL," : String) =
     "c43-r1-Q6SEAL-even[" ++ "c43-r1-edge[Q6SEAL," from rfl]
@@ -372,9 +405,11 @@ theorem seal_cls {p : Tile.Construction.Prefix.SealLN.Port} (h : SealPort p) :
   · rw [cont_spell, String.toList_append]; exact List.prefix_append _ _
   · rw [stop_spell, String.toList_append]; exact List.prefix_append _ _
 
-theorem not_seal_reset : ¬ SealCls (Tile.Construction.Prefix.Lo3PrefixEven.sealSpell .originalReset) := by
+theorem not_seal_reset : ¬ SealCls
+    (Tile.Construction.Prefix.Lo3PrefixEven.sealSpell .originalReset) := by
   rw [sealCls_iff]; decide
-theorem not_seal_direct : ¬ SealCls (Tile.Construction.Prefix.Lo3PrefixEven.sealSpell .directReturn) := by
+theorem not_seal_direct : ¬ SealCls
+    (Tile.Construction.Prefix.Lo3PrefixEven.sealSpell .directReturn) := by
   rw [sealCls_iff]; decide
 theorem not_seal_launch : ¬ SealCls (Tile.Construction.Prefix.Lo3PrefixEven.sealSpell .launch) := by
   rw [sealCls_iff]; decide +kernel
@@ -383,7 +418,8 @@ theorem edge_spell' (ph : Tile.Construction.Prefix.SealLN.Phase) (i : Nat) :
     Tile.Construction.Prefix.Lo3PrefixEven.sealSpell (.edge ph i) =
       "c43-r1-Q6SEAL-even[c43-r1-edge[Q6SEAL," ++ (Tile.Construction.Prefix.SealLN.phaseName ph ++
         ("," ++ (toString i ++ "]]"))) := by
-  change "c43-r1-Q6SEAL-even[c43-r1-edge[Q6SEAL," ++ Tile.Construction.Prefix.SealLN.phaseName ph ++ "," ++
+  change "c43-r1-Q6SEAL-even[c43-r1-edge[Q6SEAL," ++ Tile.Construction.Prefix.SealLN.phaseName ph ++
+      "," ++
     toString i ++ "]]" = _
   simp only [String.append_assoc]
 
@@ -392,11 +428,14 @@ theorem edge_char26 (ph : Tile.Construction.Prefix.SealLN.Phase) (i : Nat) :
   rw [edge_spell', Tile.Construction.Odd.StationPrivateExclusion.prefix_char _ _ 26 (by decide)]
   decide
 
-theorem fork_char26 : (Tile.Construction.Prefix.Lo3PrefixEven.sealSpell .forkIn).toList[26]? = some 'Q' := by
+theorem fork_char26 : (Tile.Construction.Prefix.Lo3PrefixEven.sealSpell .forkIn).toList[26]? =
+    some 'Q' := by
   decide +kernel
-theorem cont_char26 : (Tile.Construction.Prefix.Lo3PrefixEven.sealSpell .continuePort).toList[26]? = some 'Q' := by
+theorem cont_char26 : (Tile.Construction.Prefix.Lo3PrefixEven.sealSpell .continuePort).toList[26]? =
+    some 'Q' := by
   decide +kernel
-theorem stop_char26 : (Tile.Construction.Prefix.Lo3PrefixEven.sealSpell .stopPort).toList[26]? = some 'Q' := by
+theorem stop_char26 : (Tile.Construction.Prefix.Lo3PrefixEven.sealSpell .stopPort).toList[26]? =
+    some 'Q' := by
   decide +kernel
 
 private theorem phase_tail_inj (ph ph' : Tile.Construction.Prefix.SealLN.Phase) (i i' : Nat)
@@ -419,7 +458,8 @@ private theorem phase_tail_inj (ph ph' : Tile.Construction.Prefix.SealLN.Phase) 
 
 /-- **The even seal spelling is injective at the interior ports.** -/
 theorem sealSpell_inj {p q : Tile.Construction.Prefix.SealLN.Port} (hp : SealPort p)
-    (h : Tile.Construction.Prefix.Lo3PrefixEven.sealSpell q = Tile.Construction.Prefix.Lo3PrefixEven.sealSpell p) : q = p := by
+    (h : Tile.Construction.Prefix.Lo3PrefixEven.sealSpell q =
+        Tile.Construction.Prefix.Lo3PrefixEven.sealSpell p) : q = p := by
   have hq : SealPort q := by
     have hs : SealCls (Tile.Construction.Prefix.Lo3PrefixEven.sealSpell q) := h ▸ seal_cls hp
     cases q with
@@ -443,45 +483,54 @@ theorem sealSpell_inj {p q : Tile.Construction.Prefix.SealLN.Port} (hp : SealPor
 
 /-! ## 6. Input and output wires of the retained roles -/
 
-theorem in_sealW (r : SRole) : IsSealW (Tile.Construction.Prefix.ProbeTailRouteChainTyped.sealInW (emb r)) := by
+theorem in_sealW (r : SRole) : IsSealW (Tile.Construction.Prefix.ProbeTailRouteChainTyped.sealInW
+    (emb r)) := by
   cases r with
   | cap i =>
-    simp only [emb, Tile.Construction.Prefix.ProbeTailRouteChainTyped.sealInW, Tile.Construction.Prefix.ProbeTailRouteChainTyped.sInW,
+    simp only [emb, Tile.Construction.Prefix.ProbeTailRouteChainTyped.sealInW,
+        Tile.Construction.Prefix.ProbeTailRouteChainTyped.sInW,
       Tile.Construction.Prefix.SealLN.capIndex]
     (try split_ifs) <;> trivial
   | west i =>
-    simp only [emb, Tile.Construction.Prefix.ProbeTailRouteChainTyped.sealInW, Tile.Construction.Prefix.ProbeTailRouteChainTyped.sInW]
+    simp only [emb, Tile.Construction.Prefix.ProbeTailRouteChainTyped.sealInW,
+        Tile.Construction.Prefix.ProbeTailRouteChainTyped.sInW]
     split_ifs <;> trivial
   | head i =>
-    simp only [emb, Tile.Construction.Prefix.ProbeTailRouteChainTyped.sealInW, Tile.Construction.Prefix.ProbeTailRouteChainTyped.sInW]
+    simp only [emb, Tile.Construction.Prefix.ProbeTailRouteChainTyped.sealInW,
+        Tile.Construction.Prefix.ProbeTailRouteChainTyped.sInW]
     split_ifs <;> trivial
   | fork => trivial
 
 theorem head_len : (Tile.Construction.Prefix.SealLN.points .head).length = 7 := by decide
 
-theorem out_sealW (r : SRole) {o : Direction 3} {w : Tile.Construction.Prefix.ProbeTailRouteChainWire.W}
+theorem out_sealW (r : SRole) {o : Direction 3}
+    {w : Tile.Construction.Prefix.ProbeTailRouteChainWire.W}
     (h : (o, w) ∈ Tile.Construction.Prefix.ProbeTailRouteChainTyped.sealOuts (emb r)) :
     IsSealW w ∧ w ≠ .sEdge .cap 14 := by
   cases r with
   | cap i =>
-    simp only [emb, Tile.Construction.Prefix.ProbeTailRouteChainTyped.sealOuts, List.mem_singleton, Prod.mk.injEq] at h
+    simp only [emb, Tile.Construction.Prefix.ProbeTailRouteChainTyped.sealOuts, List.mem_singleton,
+        Prod.mk.injEq] at h
     rw [h.2]
     unfold Tile.Construction.Prefix.ProbeTailRouteChainTyped.sOutW
     split_ifs
     · refine ⟨trivial, ?_⟩
-      simp only [Tile.Construction.Prefix.SealLN.capIndex, ne_eq, Tile.Construction.Prefix.ProbeTailRouteChainWire.W.sEdge.injEq,
+      simp only [Tile.Construction.Prefix.SealLN.capIndex, ne_eq,
+          Tile.Construction.Prefix.ProbeTailRouteChainWire.W.sEdge.injEq,
         true_and]
       omega
     · exact ⟨trivial, by intro h; cases h⟩
   | west i =>
-    simp only [emb, Tile.Construction.Prefix.ProbeTailRouteChainTyped.sealOuts, List.mem_singleton, Prod.mk.injEq] at h
+    simp only [emb, Tile.Construction.Prefix.ProbeTailRouteChainTyped.sealOuts, List.mem_singleton,
+        Prod.mk.injEq] at h
     rw [h.2]
     unfold Tile.Construction.Prefix.ProbeTailRouteChainTyped.sOutW
     split_ifs
     · exact ⟨trivial, by intro h; cases h⟩
     · exact ⟨trivial, by intro h; cases h⟩
   | head i =>
-    simp only [emb, Tile.Construction.Prefix.ProbeTailRouteChainTyped.sealOuts, List.mem_singleton, Prod.mk.injEq] at h
+    simp only [emb, Tile.Construction.Prefix.ProbeTailRouteChainTyped.sealOuts, List.mem_singleton,
+        Prod.mk.injEq] at h
     rw [h.2]
     unfold Tile.Construction.Prefix.ProbeTailRouteChainTyped.sOutW
     split_ifs with hlt
@@ -491,12 +540,14 @@ theorem out_sealW (r : SRole) {o : Direction 3} {w : Tile.Construction.Prefix.Pr
       simp only [head_len] at hlt h1
       omega
   | fork =>
-    simp only [emb, Tile.Construction.Prefix.ProbeTailRouteChainTyped.sealOuts, List.mem_cons, List.not_mem_nil,
+    simp only [emb, Tile.Construction.Prefix.ProbeTailRouteChainTyped.sealOuts, List.mem_cons,
+        List.not_mem_nil,
       or_false, Prod.mk.injEq] at h
     rcases h with ⟨_, rfl⟩ | ⟨_, rfl⟩ <;> exact ⟨trivial, by intro h; cases h⟩
 
 /-- A typed face of a retained role carrying a seal wire carries a seal port. -/
-theorem port_of_wire {r : SRole} {d : Direction 3} {w : Tile.Construction.Prefix.ProbeTailRouteChainWire.W}
+theorem port_of_wire {r : SRole} {d : Direction 3}
+    {w : Tile.Construction.Prefix.ProbeTailRouteChainWire.W}
     (hw : Tile.Construction.Prefix.ProbeTailRouteChainTyped.TW (cr r) d = some w) (hs : IsSealW w) :
     ∃ p, Tile.Construction.Prefix.SealLN.typedFaces (emb r) d = some p ∧
       Tile.Construction.Prefix.ProbeTailRouteChainTyped.sealW p = w ∧ SealPort p := by
@@ -519,16 +570,22 @@ theorem input_face (r : SRole) : (sealTile r (sealIn r)).isSome = true := by
 
 /-! ## 7. The framed retained roles are installed -/
 
-theorem seal_mem_base (r : SRole) : sealTile r ∈ Tile.Construction.Prefix.Lo3PrefixEven.sourceBase.stock :=
-  (Tile.Construction.Prefix.PrefixeTypedFamily.mem_base_stock _).mpr (Or.inr (Or.inl (Tile.Construction.Family.Family.gen_mem_stock Tile.Construction.Prefix.Lo3PrefixEven.sealFamily r)))
+theorem seal_mem_base (r : SRole) : sealTile r ∈
+    Tile.Construction.Prefix.Lo3PrefixEven.sourceBase.stock :=
+  (Tile.Construction.Prefix.PrefixeTypedFamily.mem_base_stock _).mpr
+      (Or.inr (Or.inl (Tile.Construction.Family.Family.gen_mem_stock
+      Tile.Construction.Prefix.Lo3PrefixEven.sealFamily r)))
 
 theorem frame_fixed (turn : Fin 4) (r : SRole) :
-    Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll (frameSeal turn r) = frameSeal turn r := by
+    Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll (frameSeal turn r) =
+        frameSeal turn r := by
   obtain ⟨p, hp, hs⟩ := input_port r
   obtain ⟨tail, ht⟩ := q_of_seal (seal_cls hs)
-  apply Tile.Construction.Probe.SeamRepairPrivateExclusion.seamRepairAll_fixed_of_q _ turn (turnJ turn (sealIn r)) tail
+  apply Tile.Construction.Probe.SeamRepairPrivateExclusion.seamRepairAll_fixed_of_q _ turn
+      (turnJ turn (sealIn r)) tail
   rw [frameSeal, tile_face, sealTile_apply, hp]
-  change some (Tile.Construction.Frames.Frozen.label turn (Tile.Construction.Prefix.Lo3PrefixEven.sealSpell p)) = _
+  change some (Tile.Construction.Frames.Frozen.label turn
+      (Tile.Construction.Prefix.Lo3PrefixEven.sealSpell p)) = _
   rw [ht]
 
 private theorem mem_of_family (I : Tile.Construction.Family.Inventory String) (f : I.Fam)
@@ -538,16 +595,21 @@ private theorem mem_of_family (I : Tile.Construction.Family.Inventory String) (f
 /-- **Every framed retained even-seal role is an installed U5 tile.** -/
 theorem frame_mem_U5 (turn : Fin 4) (r : SRole) :
     frameSeal turn r ∈ Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock := by
-  have h : frameSeal turn r ∈ ((Tile.Construction.Labels.Inventory.r5Inventory.family (.q6e turn)).map
+  have h : frameSeal turn r ∈ ((Tile.Construction.Labels.Inventory.r5Inventory.family
+      (.q6e turn)).map
       Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll).stock := by
     rw [Tile.Construction.Family.Family.stock_map]
     refine Finset.mem_image.mpr ⟨frameSeal turn r, ?_, frame_fixed turn r⟩
-    rw [show Tile.Construction.Labels.Inventory.r5Inventory.family (.q6e turn) = Tile.Construction.Prefix.PrefixeTypedFamily.q6eTyped turn from
-      Tile.Construction.Prefix.PrefixeTypedOwned.repoint_holds turn, Tile.Construction.Prefix.PrefixeTypedFamily.q6eTyped_stock]
+    rw [show Tile.Construction.Labels.Inventory.r5Inventory.family (.q6e turn) =
+        Tile.Construction.Prefix.PrefixeTypedFamily.q6eTyped turn from
+      Tile.Construction.Prefix.PrefixeTypedOwned.repoint_holds turn,
+          Tile.Construction.Prefix.PrefixeTypedFamily.q6eTyped_stock]
     exact ⟨_, seal_mem_base r, rfl⟩
   unfold Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
-  exact mem_of_family (Tile.Construction.FrameZero.ApexSeamRepair.mapInventory Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll
-    Tile.Construction.Labels.Inventory.r5Inventory) (Tile.Construction.Labels.Inventory.Fam.q6e turn) _ h
+  exact mem_of_family (Tile.Construction.FrameZero.ApexSeamRepair.mapInventory
+      Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll
+    Tile.Construction.Labels.Inventory.r5Inventory) (Tile.Construction.Labels.Inventory.Fam.q6e
+        turn) _ h
 
 theorem sealTile_head (r : SRole) (d : Direction 3) (l : String) (h : sealTile r d = some l) :
     Tile.Construction.Passes.Delay.DepositPrefixForeign.Head l := by
@@ -567,7 +629,8 @@ def head5 : String := "c43-r1-Q6SEAL-even[c43-r1-edge[Q6SEAL,head,5]]"
 
 def writer : String := "WRITER_ORIGIN_E:c43-r1-north[north17[base,lo[o,o:kPROBE6.HEAD,3]]]"
 
-theorem seal0_face (q : Direction 3) (a : String) (h : Tile.Construction.Family.OriginE.seal0 q = some a) :
+theorem seal0_face (q : Direction 3) (a : String) (h : Tile.Construction.Family.OriginE.seal0 q =
+    some a) :
     (q = Tile.Checker.TreeStock.ym ∧ a = head5) ∨ a = writer := by
   unfold Tile.Construction.Family.OriginE.seal0 Tile.Construction.Family.OriginE.mk at h
   split_ifs at h with h1 h2 h3 h4 h5 <;>
@@ -577,8 +640,10 @@ theorem seal0_face (q : Direction 3) (a : String) (h : Tile.Construction.Family.
       | cases h
 
 theorem frameLabel_eq (j : Fin 4) (s : String) :
-    Tile.Construction.Family.OriginE.frameLabel j s = Tile.Construction.Frames.Frozen.label j s := by
-  unfold Tile.Construction.Family.OriginE.frameLabel Tile.Construction.Frames.Frozen.label Tile.Construction.Frames.Frozen.suffix
+    Tile.Construction.Family.OriginE.frameLabel j s = Tile.Construction.Frames.Frozen.label j
+        s := by
+  unfold Tile.Construction.Family.OriginE.frameLabel Tile.Construction.Frames.Frozen.label
+      Tile.Construction.Frames.Frozen.suffix
   split_ifs
   · simp
   · simp only [String.append_assoc]
@@ -590,21 +655,26 @@ in the query frame, on its `ym` face.** -/
 theorem origin_face (j k : Fin 4) (D : Direction 3) (p : Tile.Construction.Prefix.SealLN.Port)
     (hp : SealPort p)
     (h : Tile.Construction.Family.OriginE.rotate j Tile.Construction.Family.OriginE.seal0 D =
-      some (Tile.Construction.Frames.Frozen.label k (Tile.Construction.Prefix.Lo3PrefixEven.sealSpell p))) :
+      some
+          (Tile.Construction.Frames.Frozen.label k (Tile.Construction.Prefix.Lo3PrefixEven.sealSpell
+          p))) :
     j = k ∧ p = .edge .head 5 ∧ (turnJ k).symm D = Tile.Checker.TreeStock.ym := by
   unfold Tile.Construction.Family.OriginE.rotate at h
   obtain ⟨a, ha, hal⟩ := Option.map_eq_some_iff.mp h
   rw [frameLabel_eq] at hal
-  have hcl : Closed (Tile.Construction.Prefix.Lo3PrefixEven.sealSpell p) := Tile.Construction.Prefix.EvenStitchRoles.sealSpell_closed p
+  have hcl : Closed (Tile.Construction.Prefix.Lo3PrefixEven.sealSpell p) :=
+      Tile.Construction.Prefix.EvenStitchRoles.sealSpell_closed p
   rcases seal0_face _ a ha with ⟨hq, rfl⟩ | rfl
   · have hc5 : Closed head5 := Tile.Construction.Prefix.WorkingResetContact.closed_lit (by decide)
-    obtain ⟨rfl, he⟩ := Tile.Construction.Labels.SourceLabelGrammar.frame_eq_of_unframed hc5.unframed hcl.unframed hal
+    obtain ⟨rfl, he⟩ := Tile.Construction.Labels.SourceLabelGrammar.frame_eq_of_unframed
+        hc5.unframed hcl.unframed hal
     refine ⟨rfl, ?_, hq⟩
     rw [head5_eq] at he
     exact (sealSpell_inj hp he).symm
   · exfalso
     have hcw : Closed writer := Tile.Construction.Prefix.WorkingResetContact.closed_lit (by decide)
-    obtain ⟨rfl, he⟩ := Tile.Construction.Labels.SourceLabelGrammar.frame_eq_of_unframed hcw.unframed hcl.unframed hal
+    obtain ⟨rfl, he⟩ := Tile.Construction.Labels.SourceLabelGrammar.frame_eq_of_unframed
+        hcw.unframed hcl.unframed hal
     have hs := (sealCls_iff _).mp (seal_cls hp)
     rw [← he] at hs
     revert hs
@@ -614,10 +684,12 @@ theorem origin_face (j k : Fin 4) (D : Direction 3) (p : Tile.Construction.Prefi
 
 /-- No Q6ESTITCH wire is spelled in the even seal namespace. -/
 theorem preE_seal : ∀ t : Tile.Construction.Prefix.ProbeTailRouteChainWire.Tag,
-    Tile.Construction.Prefix.ProbeTailRouteChainWire.Incomparable (Tile.Construction.Prefix.EvenWire.preE t).toList sealHead.toList := by
+    Tile.Construction.Prefix.ProbeTailRouteChainWire.Incomparable
+        (Tile.Construction.Prefix.EvenWire.preE t).toList sealHead.toList := by
   decide +kernel
 
-theorem spellE_not_seal (w : Tile.Construction.Prefix.ProbeTailRouteChainWire.W) : ¬ SealCls (Tile.Construction.Prefix.EvenWire.spellE w) := by
+theorem spellE_not_seal (w : Tile.Construction.Prefix.ProbeTailRouteChainWire.W) : ¬ SealCls
+    (Tile.Construction.Prefix.EvenWire.spellE w) := by
   rw [sealCls_iff, Tile.Construction.Prefix.EvenWire.spellE_eq, String.toList_append]
   intro h
   obtain ⟨h1, h2⟩ := preE_seal (Tile.Construction.Prefix.ProbeTailRouteChainWire.tag w)
@@ -628,19 +700,26 @@ theorem spellE_not_seal (w : Tile.Construction.Prefix.ProbeTailRouteChainWire.W)
 /-- Every U* receiver of a framed interior even-seal label is a framed retained even-seal tile
 presenting the label on the unframed receiving face, the ORIGIN seal tile on `ym` (head edge 5),
 or a Q6ESTITCH tile (cap edge 14). -/
-theorem star_recv (turn : Fin 4) (r : SRole) (d : Direction 3) (p : Tile.Construction.Prefix.SealLN.Port)
+theorem star_recv (turn : Fin 4) (r : SRole) (d : Direction 3)
+    (p : Tile.Construction.Prefix.SealLN.Port)
     (hp : SealPort p) (hl : Tile.Construction.Prefix.SealLN.typedFaces (emb r) d = some p)
-    (x : PhysicalTile 3 String) (hx : x ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
+    (x : PhysicalTile 3 String)
+        (hx : x ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
     (hf : x (turnJ turn d).opposite =
-      some (Tile.Construction.Frames.Frozen.label turn (Tile.Construction.Prefix.Lo3PrefixEven.sealSpell p))) :
+      some
+          (Tile.Construction.Frames.Frozen.label turn
+          (Tile.Construction.Prefix.Lo3PrefixEven.sealSpell p))) :
     (∃ r', x = frameSeal turn r' ∧
       Tile.Construction.Prefix.SealLN.typedFaces (emb r') d.opposite = some p) ∨
-    (x = Tile.Construction.Family.OriginE.rotate turn Tile.Construction.Family.OriginE.seal0 ∧ p = .edge .head 5 ∧
+    (x = Tile.Construction.Family.OriginE.rotate turn Tile.Construction.Family.OriginE.seal0 ∧
+        p = .edge .head 5 ∧
       (turnJ turn).symm (turnJ turn d).opposite = Tile.Checker.TreeStock.ym) ∨
     p = .edge .cap 14 := by
   have hc : SealCls (Tile.Construction.Prefix.Lo3PrefixEven.sealSpell p) := seal_cls hp
-  have hcl : Closed (Tile.Construction.Prefix.Lo3PrefixEven.sealSpell p) := Tile.Construction.Prefix.EvenStitchRoles.sealSpell_closed p
-  rcases (Tile.Construction.Passes.Delay.DepositRepairStock.mem_star_iff x).mp hx with ⟨hold, _⟩ | hnew
+  have hcl : Closed (Tile.Construction.Prefix.Lo3PrefixEven.sealSpell p) :=
+      Tile.Construction.Prefix.EvenStitchRoles.sealSpell_closed p
+  rcases (Tile.Construction.Passes.Delay.DepositRepairStock.mem_star_iff x).mp hx with
+      ⟨hold, _⟩ | hnew
   · rcases platform_seal turn _ hc _ x hold hf with ⟨j, hj⟩ | ⟨j, hj⟩ | ⟨j, rfl⟩
     · right; right
       obtain ⟨_, u, hu, rfl⟩ := Tile.Construction.Prefix.WorkingResetContact.frozen_closed_fibre
@@ -664,10 +743,13 @@ theorem star_recv (turn : Fin 4) (r : SRole) (d : Direction 3) (p : Tile.Constru
       exact Or.inr (Or.inl ⟨rfl, hp5, hD⟩)
   · exfalso
     have hy : frameSeal turn r (turnJ turn d) =
-        some (Tile.Construction.Frames.Frozen.label turn (Tile.Construction.Prefix.Lo3PrefixEven.sealSpell p)) := by
+        some
+            (Tile.Construction.Frames.Frozen.label turn
+            (Tile.Construction.Prefix.Lo3PrefixEven.sealSpell p)) := by
       rw [frameSeal, tile_face, sealTile_apply, hl]; rfl
     exact Tile.Construction.Prefix.WorkingResetContact.N_no_head
-      (Tile.Construction.Passes.Delay.DepositPrefixForeign.even_seal_port_head p) turn _ (frame_mem_U5 turn r) _ hy
+      (Tile.Construction.Passes.Delay.DepositPrefixForeign.even_seal_port_head p) turn _
+          (frame_mem_U5 turn r) _ hy
       x hnew _ hf
 
 /-! ## 10. The family law -/
@@ -678,8 +760,10 @@ def SealChild (turn : Fin 4) (x : PhysicalTile 3 String) (d : Direction 3) : Pro
 
 /-- **Whole-U* outgoing law of every framed retained even-seal role.** -/
 theorem positive_contact (turn : Fin 4) (r : SRole) (x : PhysicalTile 3 String)
-    (e : Direction 3) (hx : x ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
-    (hpos : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw (frameSeal turn r) x e) :
+    (e : Direction 3)
+        (hx : x ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
+    (hpos : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
+        (frameSeal turn r) x e) :
     e = turnJ turn (sealIn r) ∨ SealChild turn x e.opposite ∨
       (x = Tile.Construction.Family.OriginE.rotate turn Tile.Construction.Family.OriginE.seal0 ∧
         e.opposite = turnJ turn Tile.Checker.TreeStock.ym) := by
@@ -689,17 +773,23 @@ theorem positive_contact (turn : Fin 4) (r : SRole) (x : PhysicalTile 3 String)
   obtain ⟨l, hl0, rfl⟩ := Option.map_eq_some_iff.mp hu
   obtain ⟨p, hp, rfl⟩ := Option.map_eq_some_iff.mp hl0
   have hf : x (turnJ turn d).opposite =
-      some (Tile.Construction.Frames.Frozen.label turn (Tile.Construction.Prefix.Lo3PrefixEven.sealSpell p)) := hv
-  have hw : Tile.Construction.Prefix.ProbeTailRouteChainTyped.TW (cr r) d = some (Tile.Construction.Prefix.ProbeTailRouteChainTyped.sealW p) := by
+      some
+          (Tile.Construction.Frames.Frozen.label turn
+          (Tile.Construction.Prefix.Lo3PrefixEven.sealSpell p)) := hv
+  have hw : Tile.Construction.Prefix.ProbeTailRouteChainTyped.TW (cr r) d =
+      some (Tile.Construction.Prefix.ProbeTailRouteChainTyped.sealW p) := by
     rw [← tw_eq, hp]; rfl
-  rcases Tile.Construction.Prefix.ProbeTailRouteChainTyped.ioT_cases _ _ _ d _ hw with ⟨hin, _⟩ | hout
+  rcases Tile.Construction.Prefix.ProbeTailRouteChainTyped.ioT_cases _ _ _ d _ hw with
+      ⟨hin, _⟩ | hout
   · exact Or.inl (by rw [hin]; rfl)
   · obtain ⟨hsw, hne⟩ := out_sealW r hout
     have hps : SealPort p := hsw
     rcases star_recv turn r d p hps hp x hx hf with ⟨r', rfl, hr'⟩ | ⟨rfl, _, hD⟩ | hcap
     · right; left
-      obtain ⟨q, hrecv, _, hdir⟩ := Tile.Construction.Prefix.ProbeTailRouteChainReceiver.output_target hout
-      have hq := Tile.Construction.Prefix.ProbeTailRouteChainReceiver.node_eq_of_receiver_face (q' := .role (cr r'))
+      obtain ⟨q, hrecv, _, hdir⟩ :=
+          Tile.Construction.Prefix.ProbeTailRouteChainReceiver.output_target hout
+      have hq := Tile.Construction.Prefix.ProbeTailRouteChainReceiver.node_eq_of_receiver_face
+          (q' := .role (cr r'))
         hrecv (by
           rw [hdir]
           change Tile.Construction.Passes.Lift.ChainStock.faces (cr r') d.opposite = _

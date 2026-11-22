@@ -37,7 +37,8 @@ station depends on its read bit. The OUT read bit of column `a` is the FAN outpu
 column `a` (`couple`): the copied FAN bit, or the `D` digit of bay `b'` at the two phase-four
 data states (`fanBay`). With that coupling the checked pair condition `pairOK` holds for every
 parity, delivery bay and OUT bay. Each part is closed by `fan_out_close`: the FAN components by
-their corner covers (`Tile.Construction.Passes.Fan.Level.Boxes`), the CBP components by their runs, compared box by box.
+their corner covers (`Tile.Construction.Passes.Fan.Level.Boxes`), the CBP components by their runs,
+compared box by box.
 -/
 set_option autoImplicit false
 -- Synchronous elaboration: with asynchronous proofs each kernel-checked part left about
@@ -51,7 +52,8 @@ open Tile.Construction.Passes.Cbp.Level (cbpLevel cbpGeom)
 /-- The bit the FAN writes toward bay `b` in a column of read bit `bit` and state class `cls`. -/
 def fanBay (b : Fin 3) (bit : Bool) (cls : Fin 3) : Bool :=
   if cls.val = 1 then Tile.Construction.Passes.Fan.StructuralWord.bayBit b (false, false, true)
-  else if cls.val = 2 then Tile.Construction.Passes.Fan.StructuralWord.bayBit b (false, true, true) else bit
+  else if cls.val = 2 then Tile.Construction.Passes.Fan.StructuralWord.bayBit b (false, true, true)
+                              else bit
 
 /-- The OUT read bit of a column is the FAN output toward bay `b`. -/
 def couple (b : Fin 3) (d d' : Bits) : Bool := d'.1 == fanBay b d.1 d.2.2
@@ -95,33 +97,41 @@ macro "fan_out_close" : tactic => `(tactic| (
 
 /-! ## A `pairLeft` part in smaller declarations
 
-The first `pairLeft` part of each FAN parity (bay `0`) pays the kernel work of every box comparison of the
-left pair; the parts for bays `1` and `2` state the same comparisons (`pairLeft` reads no `Fst` of the FAN
-level) and reuse them. In one declaration that work exceeded the default heartbeats, so the
-bay-`0` parts are split by the conjuncts of `pairLeft`, one FAN or CBP column bit per declaration, and
-reassembled by `pairLeft_of`. The parts of FAN levels `1` and `2` are split the same way, both
-parities: unsplit they passed only on work left by earlier declarations (true level `1` exceeded the
-heartbeats in check fup7m-c3; once it was split, true level `2` did in fup7m-c4). -/
+The first `pairLeft` part of each FAN parity (bay `0`) pays the kernel work of every box comparison
+of the left pair; the parts for bays `1` and `2` state the same comparisons (`pairLeft` reads no
+`Fst` of the FAN level) and reuse them. In one declaration that work exceeded the default
+heartbeats, so the bay-`0` parts are split by the conjuncts of `pairLeft`, one FAN or CBP column bit
+per declaration, and reassembled by `pairLeft_of`. The parts of FAN levels `1` and `2` are split the
+same way, both parities: unsplit they passed only on work left by earlier declarations (true level
+`1` exceeded the heartbeats in check fup7m-c3; once it was split, true level `2` did in
+fup7m-c4). -/
 
 theorem pairLeft_of {D D' : LevelData} {dz : ℤ}
     (hA : (D.dom.all fun d => D'.dom.all fun d' => disjB (D.S d) (D'.S d') (V (-1) dz)) = true)
-    (hB : (D.dom.all fun d => disjB (D.S d) D'.NL (V (-1) dz) && disjB (D.S d) D'.Fst (V (-1) dz)) = true)
-    (hC : (D'.dom.all fun d' => disjB D.Lst (D'.S d') (V (-1) dz) && disjB D.NL (D'.S d') (V (-1) dz)) = true)
-    (hX : (disjB D.Lst D'.NL (V (-1) dz) && disjB D.Lst D'.Fst (V (-1) dz) && disjB D.NL D'.NL (V (-1) dz) &&
+    (hB : (D.dom.all fun d => disjB (D.S d) D'.NL (V (-1) dz) && disjB (D.S d) D'.Fst (V (-1) dz)) =
+        true)
+    (hC : (D'.dom.all fun d' => disjB D.Lst (D'.S d') (V (-1) dz) &&
+        disjB D.NL (D'.S d') (V (-1) dz)) = true)
+    (hX : (disjB D.Lst D'.NL (V (-1) dz) && disjB D.Lst D'.Fst (V (-1) dz) &&
+        disjB D.NL D'.NL (V (-1) dz) &&
       disjB D.NL D'.Fst (V (-1) dz)) = true) :
     pairLeft D D' dz = true := by
   unfold pairLeft
   rw [hA, hB, hC]
   exact hX
 
-theorem all_fanDom {P : Bits → Bool} (h0 : P (false, false, 0) = true) (h1 : P (false, false, 1) = true)
-    (h2 : P (false, false, 2) = true) (h3 : P (true, false, 0) = true) (h4 : P (true, false, 1) = true)
+theorem all_fanDom {P : Bits → Bool} (h0 : P (false, false, 0) = true)
+    (h1 : P (false, false, 1) = true)
+    (h2 : P (false, false, 2) = true) (h3 : P (true, false, 0) = true)
+        (h4 : P (true, false, 1) = true)
     (h5 : P (true, false, 2) = true) : Tile.Construction.Passes.Fan.Level.fanDom.all P = true := by
   unfold Tile.Construction.Passes.Fan.Level.fanDom
   simp only [List.all_cons, List.all_nil, h0, h1, h2, h3, h4, h5, Bool.and_true]
 
-theorem all_cbpDom {P : Bits → Bool} (h0 : P (false, false, 0) = true) (h1 : P (false, true, 0) = true)
-    (h2 : P (true, false, 0) = true) (h3 : P (true, true, 0) = true) : Tile.Construction.Passes.Cbp.Level.cbpDom.all P = true := by
+theorem all_cbpDom {P : Bits → Bool} (h0 : P (false, false, 0) = true)
+    (h1 : P (false, true, 0) = true)
+    (h2 : P (true, false, 0) = true) (h3 : P (true, true, 0) = true) :
+        Tile.Construction.Passes.Cbp.Level.cbpDom.all P = true := by
   unfold Tile.Construction.Passes.Cbp.Level.cbpDom
   simp only [List.all_cons, List.all_nil, h0, h1, h2, h3, Bool.and_true]
 
@@ -129,131 +139,172 @@ theorem all_cbpDom {P : Bits → Bool} (h0 : P (false, false, 0) = true) (h1 : P
 took 10.7 GB. -/
 
 theorem fan_out_ok_false_0_0_same_0 :
-    pairSameAt (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0) (couple 0)
+    pairSameAt (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0)
+        (couple 0)
     (false, false, 0) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_0_same_1 :
-    pairSameAt (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0) (couple 0)
+    pairSameAt (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0)
+        (couple 0)
     (false, false, 1) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_0_same_2 :
-    pairSameAt (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0) (couple 0)
+    pairSameAt (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0)
+        (couple 0)
     (false, false, 2) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_0_same_3 :
-    pairSameAt (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0) (couple 0)
+    pairSameAt (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0)
+        (couple 0)
     (true, false, 0) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_0_same_4 :
-    pairSameAt (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0) (couple 0)
+    pairSameAt (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0)
+        (couple 0)
     (true, false, 1) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_0_same_5 :
-    pairSameAt (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0) (couple 0)
+    pairSameAt (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0)
+        (couple 0)
     (true, false, 2) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_0_rest :
-    pairSameRest (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0) = true := by
+    pairSameRest (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0) =
+        true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_0_right :
-    pairRight (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0) = true := by
+    pairRight (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0) =
+        true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_0_leftA_0 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 0).S (false, false, 0)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 0).S (false, false, 0))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_0_leftA_1 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 0).S (false, false, 1)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 0).S (false, false, 1))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_0_leftA_2 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 0).S (false, false, 2)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 0).S (false, false, 2))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_0_leftA_3 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 0).S (true, false, 0)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 0).S (true, false, 0))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_0_leftA_4 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 0).S (true, false, 1)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 0).S (true, false, 1))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_0_leftA_5 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 0).S (true, false, 2)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 0).S (true, false, 2))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_0_leftB_0 :
-    (disjB ((fanLevel false 0).S (false, false, 0)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB ((fanLevel false 0).S (false, false, 0)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB ((fanLevel false 0).S (false, false, 0)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB ((fanLevel false 0).S (false, false, 0)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_0_leftB_1 :
-    (disjB ((fanLevel false 0).S (false, false, 1)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB ((fanLevel false 0).S (false, false, 1)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB ((fanLevel false 0).S (false, false, 1)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB ((fanLevel false 0).S (false, false, 1)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_0_leftB_2 :
-    (disjB ((fanLevel false 0).S (false, false, 2)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB ((fanLevel false 0).S (false, false, 2)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB ((fanLevel false 0).S (false, false, 2)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB ((fanLevel false 0).S (false, false, 2)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_0_leftB_3 :
-    (disjB ((fanLevel false 0).S (true, false, 0)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB ((fanLevel false 0).S (true, false, 0)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB ((fanLevel false 0).S (true, false, 0)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB ((fanLevel false 0).S (true, false, 0)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_0_leftB_4 :
-    (disjB ((fanLevel false 0).S (true, false, 1)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB ((fanLevel false 0).S (true, false, 1)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB ((fanLevel false 0).S (true, false, 1)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB ((fanLevel false 0).S (true, false, 1)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_0_leftB_5 :
-    (disjB ((fanLevel false 0).S (true, false, 2)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB ((fanLevel false 0).S (true, false, 2)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB ((fanLevel false 0).S (true, false, 2)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB ((fanLevel false 0).S (true, false, 2)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_0_leftC_0 :
-    (disjB (fanLevel false 0).Lst ((cbpGeom (!false)).S (false, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB (fanLevel false 0).NL ((cbpGeom (!false)).S (false, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB (fanLevel false 0).Lst ((cbpGeom (!false)).S (false, false, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB (fanLevel false 0).NL ((cbpGeom (!false)).S (false, false, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_0_leftC_1 :
-    (disjB (fanLevel false 0).Lst ((cbpGeom (!false)).S (false, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB (fanLevel false 0).NL ((cbpGeom (!false)).S (false, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB (fanLevel false 0).Lst ((cbpGeom (!false)).S (false, true, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB (fanLevel false 0).NL ((cbpGeom (!false)).S (false, true, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_0_leftC_2 :
-    (disjB (fanLevel false 0).Lst ((cbpGeom (!false)).S (true, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB (fanLevel false 0).NL ((cbpGeom (!false)).S (true, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB (fanLevel false 0).Lst ((cbpGeom (!false)).S (true, false, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB (fanLevel false 0).NL ((cbpGeom (!false)).S (true, false, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_0_leftC_3 :
-    (disjB (fanLevel false 0).Lst ((cbpGeom (!false)).S (true, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB (fanLevel false 0).NL ((cbpGeom (!false)).S (true, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB (fanLevel false 0).Lst ((cbpGeom (!false)).S (true, true, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB (fanLevel false 0).NL ((cbpGeom (!false)).S (true, true, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_0_leftX :
-    (disjB (fanLevel false 0).Lst (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) && disjB (fanLevel false 0).Lst (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB (fanLevel false 0).NL (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) && disjB (fanLevel false 0).NL (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB (fanLevel false 0).Lst (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+        disjB (fanLevel false 0).Lst (cbpGeom (!false)).Fst
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB (fanLevel false 0).NL (cbpGeom (!false)).NL (V (-1)
+          (Tile.Construction.Passes.Fan.Core.bayZ 0)) && disjB (fanLevel false 0).NL
+          (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_0_left :
-    pairLeft (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0) = true :=
-  pairLeft_of (D := (fanLevel false 0)) (D' := (cbpGeom (!false))) (dz := Tile.Construction.Passes.Fan.Core.bayZ 0)
+    pairLeft (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0) =
+        true :=
+  pairLeft_of (D := (fanLevel false 0)) (D' := (cbpGeom (!false)))
+      (dz := Tile.Construction.Passes.Fan.Core.bayZ 0)
     (all_fanDom fan_out_ok_false_0_0_leftA_0 fan_out_ok_false_0_0_leftA_1
       fan_out_ok_false_0_0_leftA_2 fan_out_ok_false_0_0_leftA_3 fan_out_ok_false_0_0_leftA_4
       fan_out_ok_false_0_0_leftA_5)
@@ -269,138 +320,180 @@ theorem fan_out_ok_false_0_0 :
     (couple 0) = true := by
   refine pairOK_of_parts (fun d hd => ?_) fan_out_ok_false_0_0_rest
     fan_out_ok_false_0_0_right fan_out_ok_false_0_0_left
-  simp only [fanLevel, Tile.Construction.Passes.Fan.Level.fanDom, List.mem_cons, List.mem_singleton, List.not_mem_nil,
+  simp only [fanLevel, Tile.Construction.Passes.Fan.Level.fanDom, List.mem_cons, List.mem_singleton,
+      List.not_mem_nil,
     or_false] at hd
   rcases hd with rfl | rfl | rfl | rfl | rfl | rfl
   exacts [fan_out_ok_false_0_0_same_0, fan_out_ok_false_0_0_same_1, fan_out_ok_false_0_0_same_2,
     fan_out_ok_false_0_0_same_3, fan_out_ok_false_0_0_same_4, fan_out_ok_false_0_0_same_5]
 
 theorem fan_out_ok_false_0_1_same_0 :
-    pairSameAt (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1) (couple 1)
+    pairSameAt (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1)
+        (couple 1)
     (false, false, 0) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_1_same_1 :
-    pairSameAt (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1) (couple 1)
+    pairSameAt (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1)
+        (couple 1)
     (false, false, 1) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_1_same_2 :
-    pairSameAt (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1) (couple 1)
+    pairSameAt (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1)
+        (couple 1)
     (false, false, 2) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_1_same_3 :
-    pairSameAt (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1) (couple 1)
+    pairSameAt (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1)
+        (couple 1)
     (true, false, 0) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_1_same_4 :
-    pairSameAt (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1) (couple 1)
+    pairSameAt (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1)
+        (couple 1)
     (true, false, 1) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_1_same_5 :
-    pairSameAt (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1) (couple 1)
+    pairSameAt (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1)
+        (couple 1)
     (true, false, 2) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_1_rest :
-    pairSameRest (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1) = true := by
+    pairSameRest (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1) =
+        true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_1_right :
-    pairRight (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1) = true := by
+    pairRight (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1) =
+        true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_1_leftA_0 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 0).S (false, false, 0)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 0).S (false, false, 0))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_1_leftA_1 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 0).S (false, false, 1)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 0).S (false, false, 1))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_1_leftA_2 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 0).S (false, false, 2)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 0).S (false, false, 2))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_1_leftA_3 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 0).S (true, false, 0)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 0).S (true, false, 0))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_1_leftA_4 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 0).S (true, false, 1)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 0).S (true, false, 1))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_1_leftA_5 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 0).S (true, false, 2)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 0).S (true, false, 2))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_1_leftB_0 :
-    (disjB ((fanLevel false 0).S (false, false, 0)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB ((fanLevel false 0).S (false, false, 0)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB ((fanLevel false 0).S (false, false, 0)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB ((fanLevel false 0).S (false, false, 0)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_1_leftB_1 :
-    (disjB ((fanLevel false 0).S (false, false, 1)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB ((fanLevel false 0).S (false, false, 1)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB ((fanLevel false 0).S (false, false, 1)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB ((fanLevel false 0).S (false, false, 1)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_1_leftB_2 :
-    (disjB ((fanLevel false 0).S (false, false, 2)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB ((fanLevel false 0).S (false, false, 2)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB ((fanLevel false 0).S (false, false, 2)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB ((fanLevel false 0).S (false, false, 2)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_1_leftB_3 :
-    (disjB ((fanLevel false 0).S (true, false, 0)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB ((fanLevel false 0).S (true, false, 0)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB ((fanLevel false 0).S (true, false, 0)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB ((fanLevel false 0).S (true, false, 0)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_1_leftB_4 :
-    (disjB ((fanLevel false 0).S (true, false, 1)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB ((fanLevel false 0).S (true, false, 1)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB ((fanLevel false 0).S (true, false, 1)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB ((fanLevel false 0).S (true, false, 1)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_1_leftB_5 :
-    (disjB ((fanLevel false 0).S (true, false, 2)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB ((fanLevel false 0).S (true, false, 2)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB ((fanLevel false 0).S (true, false, 2)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB ((fanLevel false 0).S (true, false, 2)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_1_leftC_0 :
-    (disjB (fanLevel false 0).Lst ((cbpGeom (!false)).S (false, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB (fanLevel false 0).NL ((cbpGeom (!false)).S (false, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB (fanLevel false 0).Lst ((cbpGeom (!false)).S (false, false, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB (fanLevel false 0).NL ((cbpGeom (!false)).S (false, false, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_1_leftC_1 :
-    (disjB (fanLevel false 0).Lst ((cbpGeom (!false)).S (false, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB (fanLevel false 0).NL ((cbpGeom (!false)).S (false, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB (fanLevel false 0).Lst ((cbpGeom (!false)).S (false, true, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB (fanLevel false 0).NL ((cbpGeom (!false)).S (false, true, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_1_leftC_2 :
-    (disjB (fanLevel false 0).Lst ((cbpGeom (!false)).S (true, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB (fanLevel false 0).NL ((cbpGeom (!false)).S (true, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB (fanLevel false 0).Lst ((cbpGeom (!false)).S (true, false, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB (fanLevel false 0).NL ((cbpGeom (!false)).S (true, false, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_1_leftC_3 :
-    (disjB (fanLevel false 0).Lst ((cbpGeom (!false)).S (true, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB (fanLevel false 0).NL ((cbpGeom (!false)).S (true, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB (fanLevel false 0).Lst ((cbpGeom (!false)).S (true, true, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB (fanLevel false 0).NL ((cbpGeom (!false)).S (true, true, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_1_leftX :
-    (disjB (fanLevel false 0).Lst (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) && disjB (fanLevel false 0).Lst (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB (fanLevel false 0).NL (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) && disjB (fanLevel false 0).NL (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB (fanLevel false 0).Lst (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+        disjB (fanLevel false 0).Lst (cbpGeom (!false)).Fst
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB (fanLevel false 0).NL (cbpGeom (!false)).NL (V (-1)
+          (Tile.Construction.Passes.Fan.Core.bayZ 1)) && disjB (fanLevel false 0).NL
+          (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_1_left :
-    pairLeft (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1) = true :=
-  pairLeft_of (D := (fanLevel false 0)) (D' := (cbpGeom (!false))) (dz := Tile.Construction.Passes.Fan.Core.bayZ 1)
+    pairLeft (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1) =
+        true :=
+  pairLeft_of (D := (fanLevel false 0)) (D' := (cbpGeom (!false)))
+      (dz := Tile.Construction.Passes.Fan.Core.bayZ 1)
     (all_fanDom fan_out_ok_false_0_1_leftA_0 fan_out_ok_false_0_1_leftA_1
       fan_out_ok_false_0_1_leftA_2 fan_out_ok_false_0_1_leftA_3 fan_out_ok_false_0_1_leftA_4
       fan_out_ok_false_0_1_leftA_5)
@@ -416,138 +509,180 @@ theorem fan_out_ok_false_0_1 :
     (couple 1) = true := by
   refine pairOK_of_parts (fun d hd => ?_) fan_out_ok_false_0_1_rest
     fan_out_ok_false_0_1_right fan_out_ok_false_0_1_left
-  simp only [fanLevel, Tile.Construction.Passes.Fan.Level.fanDom, List.mem_cons, List.mem_singleton, List.not_mem_nil,
+  simp only [fanLevel, Tile.Construction.Passes.Fan.Level.fanDom, List.mem_cons, List.mem_singleton,
+      List.not_mem_nil,
     or_false] at hd
   rcases hd with rfl | rfl | rfl | rfl | rfl | rfl
   exacts [fan_out_ok_false_0_1_same_0, fan_out_ok_false_0_1_same_1, fan_out_ok_false_0_1_same_2,
     fan_out_ok_false_0_1_same_3, fan_out_ok_false_0_1_same_4, fan_out_ok_false_0_1_same_5]
 
 theorem fan_out_ok_false_0_2_same_0 :
-    pairSameAt (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2) (couple 2)
+    pairSameAt (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2)
+        (couple 2)
     (false, false, 0) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_2_same_1 :
-    pairSameAt (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2) (couple 2)
+    pairSameAt (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2)
+        (couple 2)
     (false, false, 1) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_2_same_2 :
-    pairSameAt (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2) (couple 2)
+    pairSameAt (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2)
+        (couple 2)
     (false, false, 2) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_2_same_3 :
-    pairSameAt (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2) (couple 2)
+    pairSameAt (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2)
+        (couple 2)
     (true, false, 0) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_2_same_4 :
-    pairSameAt (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2) (couple 2)
+    pairSameAt (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2)
+        (couple 2)
     (true, false, 1) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_2_same_5 :
-    pairSameAt (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2) (couple 2)
+    pairSameAt (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2)
+        (couple 2)
     (true, false, 2) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_2_rest :
-    pairSameRest (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2) = true := by
+    pairSameRest (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2) =
+        true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_2_right :
-    pairRight (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2) = true := by
+    pairRight (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2) =
+        true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_2_leftA_0 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 0).S (false, false, 0)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 0).S (false, false, 0))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_2_leftA_1 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 0).S (false, false, 1)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 0).S (false, false, 1))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_2_leftA_2 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 0).S (false, false, 2)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 0).S (false, false, 2))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_2_leftA_3 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 0).S (true, false, 0)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 0).S (true, false, 0))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_2_leftA_4 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 0).S (true, false, 1)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 0).S (true, false, 1))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_2_leftA_5 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 0).S (true, false, 2)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 0).S (true, false, 2))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_2_leftB_0 :
-    (disjB ((fanLevel false 0).S (false, false, 0)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB ((fanLevel false 0).S (false, false, 0)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB ((fanLevel false 0).S (false, false, 0)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB ((fanLevel false 0).S (false, false, 0)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_2_leftB_1 :
-    (disjB ((fanLevel false 0).S (false, false, 1)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB ((fanLevel false 0).S (false, false, 1)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB ((fanLevel false 0).S (false, false, 1)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB ((fanLevel false 0).S (false, false, 1)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_2_leftB_2 :
-    (disjB ((fanLevel false 0).S (false, false, 2)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB ((fanLevel false 0).S (false, false, 2)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB ((fanLevel false 0).S (false, false, 2)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB ((fanLevel false 0).S (false, false, 2)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_2_leftB_3 :
-    (disjB ((fanLevel false 0).S (true, false, 0)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB ((fanLevel false 0).S (true, false, 0)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB ((fanLevel false 0).S (true, false, 0)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB ((fanLevel false 0).S (true, false, 0)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_2_leftB_4 :
-    (disjB ((fanLevel false 0).S (true, false, 1)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB ((fanLevel false 0).S (true, false, 1)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB ((fanLevel false 0).S (true, false, 1)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB ((fanLevel false 0).S (true, false, 1)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_2_leftB_5 :
-    (disjB ((fanLevel false 0).S (true, false, 2)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB ((fanLevel false 0).S (true, false, 2)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB ((fanLevel false 0).S (true, false, 2)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB ((fanLevel false 0).S (true, false, 2)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_2_leftC_0 :
-    (disjB (fanLevel false 0).Lst ((cbpGeom (!false)).S (false, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB (fanLevel false 0).NL ((cbpGeom (!false)).S (false, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB (fanLevel false 0).Lst ((cbpGeom (!false)).S (false, false, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB (fanLevel false 0).NL ((cbpGeom (!false)).S (false, false, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_2_leftC_1 :
-    (disjB (fanLevel false 0).Lst ((cbpGeom (!false)).S (false, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB (fanLevel false 0).NL ((cbpGeom (!false)).S (false, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB (fanLevel false 0).Lst ((cbpGeom (!false)).S (false, true, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB (fanLevel false 0).NL ((cbpGeom (!false)).S (false, true, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_2_leftC_2 :
-    (disjB (fanLevel false 0).Lst ((cbpGeom (!false)).S (true, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB (fanLevel false 0).NL ((cbpGeom (!false)).S (true, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB (fanLevel false 0).Lst ((cbpGeom (!false)).S (true, false, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB (fanLevel false 0).NL ((cbpGeom (!false)).S (true, false, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_2_leftC_3 :
-    (disjB (fanLevel false 0).Lst ((cbpGeom (!false)).S (true, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB (fanLevel false 0).NL ((cbpGeom (!false)).S (true, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB (fanLevel false 0).Lst ((cbpGeom (!false)).S (true, true, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB (fanLevel false 0).NL ((cbpGeom (!false)).S (true, true, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_2_leftX :
-    (disjB (fanLevel false 0).Lst (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) && disjB (fanLevel false 0).Lst (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB (fanLevel false 0).NL (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) && disjB (fanLevel false 0).NL (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB (fanLevel false 0).Lst (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+        disjB (fanLevel false 0).Lst (cbpGeom (!false)).Fst
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB (fanLevel false 0).NL (cbpGeom (!false)).NL (V (-1)
+          (Tile.Construction.Passes.Fan.Core.bayZ 2)) && disjB (fanLevel false 0).NL
+          (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_0_2_left :
-    pairLeft (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2) = true :=
-  pairLeft_of (D := (fanLevel false 0)) (D' := (cbpGeom (!false))) (dz := Tile.Construction.Passes.Fan.Core.bayZ 2)
+    pairLeft (fanLevel false 0) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2) =
+        true :=
+  pairLeft_of (D := (fanLevel false 0)) (D' := (cbpGeom (!false)))
+      (dz := Tile.Construction.Passes.Fan.Core.bayZ 2)
     (all_fanDom fan_out_ok_false_0_2_leftA_0 fan_out_ok_false_0_2_leftA_1
       fan_out_ok_false_0_2_leftA_2 fan_out_ok_false_0_2_leftA_3 fan_out_ok_false_0_2_leftA_4
       fan_out_ok_false_0_2_leftA_5)
@@ -563,138 +698,180 @@ theorem fan_out_ok_false_0_2 :
     (couple 2) = true := by
   refine pairOK_of_parts (fun d hd => ?_) fan_out_ok_false_0_2_rest
     fan_out_ok_false_0_2_right fan_out_ok_false_0_2_left
-  simp only [fanLevel, Tile.Construction.Passes.Fan.Level.fanDom, List.mem_cons, List.mem_singleton, List.not_mem_nil,
+  simp only [fanLevel, Tile.Construction.Passes.Fan.Level.fanDom, List.mem_cons, List.mem_singleton,
+      List.not_mem_nil,
     or_false] at hd
   rcases hd with rfl | rfl | rfl | rfl | rfl | rfl
   exacts [fan_out_ok_false_0_2_same_0, fan_out_ok_false_0_2_same_1, fan_out_ok_false_0_2_same_2,
     fan_out_ok_false_0_2_same_3, fan_out_ok_false_0_2_same_4, fan_out_ok_false_0_2_same_5]
 
 theorem fan_out_ok_false_1_0_same_0 :
-    pairSameAt (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0) (couple 0)
+    pairSameAt (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0)
+        (couple 0)
     (false, false, 0) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_0_same_1 :
-    pairSameAt (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0) (couple 0)
+    pairSameAt (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0)
+        (couple 0)
     (false, false, 1) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_0_same_2 :
-    pairSameAt (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0) (couple 0)
+    pairSameAt (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0)
+        (couple 0)
     (false, false, 2) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_0_same_3 :
-    pairSameAt (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0) (couple 0)
+    pairSameAt (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0)
+        (couple 0)
     (true, false, 0) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_0_same_4 :
-    pairSameAt (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0) (couple 0)
+    pairSameAt (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0)
+        (couple 0)
     (true, false, 1) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_0_same_5 :
-    pairSameAt (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0) (couple 0)
+    pairSameAt (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0)
+        (couple 0)
     (true, false, 2) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_0_rest :
-    pairSameRest (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0) = true := by
+    pairSameRest (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0) =
+        true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_0_right :
-    pairRight (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0) = true := by
+    pairRight (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0) =
+        true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_0_leftA_0 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 1).S (false, false, 0)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 1).S (false, false, 0))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_0_leftA_1 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 1).S (false, false, 1)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 1).S (false, false, 1))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_0_leftA_2 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 1).S (false, false, 2)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 1).S (false, false, 2))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_0_leftA_3 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 1).S (true, false, 0)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 1).S (true, false, 0))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_0_leftA_4 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 1).S (true, false, 1)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 1).S (true, false, 1))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_0_leftA_5 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 1).S (true, false, 2)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 1).S (true, false, 2))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_0_leftB_0 :
-    (disjB ((fanLevel false 1).S (false, false, 0)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB ((fanLevel false 1).S (false, false, 0)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB ((fanLevel false 1).S (false, false, 0)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB ((fanLevel false 1).S (false, false, 0)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_0_leftB_1 :
-    (disjB ((fanLevel false 1).S (false, false, 1)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB ((fanLevel false 1).S (false, false, 1)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB ((fanLevel false 1).S (false, false, 1)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB ((fanLevel false 1).S (false, false, 1)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_0_leftB_2 :
-    (disjB ((fanLevel false 1).S (false, false, 2)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB ((fanLevel false 1).S (false, false, 2)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB ((fanLevel false 1).S (false, false, 2)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB ((fanLevel false 1).S (false, false, 2)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_0_leftB_3 :
-    (disjB ((fanLevel false 1).S (true, false, 0)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB ((fanLevel false 1).S (true, false, 0)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB ((fanLevel false 1).S (true, false, 0)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB ((fanLevel false 1).S (true, false, 0)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_0_leftB_4 :
-    (disjB ((fanLevel false 1).S (true, false, 1)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB ((fanLevel false 1).S (true, false, 1)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB ((fanLevel false 1).S (true, false, 1)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB ((fanLevel false 1).S (true, false, 1)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_0_leftB_5 :
-    (disjB ((fanLevel false 1).S (true, false, 2)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB ((fanLevel false 1).S (true, false, 2)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB ((fanLevel false 1).S (true, false, 2)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB ((fanLevel false 1).S (true, false, 2)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_0_leftC_0 :
-    (disjB (fanLevel false 1).Lst ((cbpGeom (!false)).S (false, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB (fanLevel false 1).NL ((cbpGeom (!false)).S (false, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB (fanLevel false 1).Lst ((cbpGeom (!false)).S (false, false, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB (fanLevel false 1).NL ((cbpGeom (!false)).S (false, false, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_0_leftC_1 :
-    (disjB (fanLevel false 1).Lst ((cbpGeom (!false)).S (false, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB (fanLevel false 1).NL ((cbpGeom (!false)).S (false, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB (fanLevel false 1).Lst ((cbpGeom (!false)).S (false, true, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB (fanLevel false 1).NL ((cbpGeom (!false)).S (false, true, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_0_leftC_2 :
-    (disjB (fanLevel false 1).Lst ((cbpGeom (!false)).S (true, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB (fanLevel false 1).NL ((cbpGeom (!false)).S (true, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB (fanLevel false 1).Lst ((cbpGeom (!false)).S (true, false, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB (fanLevel false 1).NL ((cbpGeom (!false)).S (true, false, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_0_leftC_3 :
-    (disjB (fanLevel false 1).Lst ((cbpGeom (!false)).S (true, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB (fanLevel false 1).NL ((cbpGeom (!false)).S (true, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB (fanLevel false 1).Lst ((cbpGeom (!false)).S (true, true, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB (fanLevel false 1).NL ((cbpGeom (!false)).S (true, true, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_0_leftX :
-    (disjB (fanLevel false 1).Lst (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) && disjB (fanLevel false 1).Lst (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB (fanLevel false 1).NL (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) && disjB (fanLevel false 1).NL (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB (fanLevel false 1).Lst (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+        disjB (fanLevel false 1).Lst (cbpGeom (!false)).Fst
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB (fanLevel false 1).NL (cbpGeom (!false)).NL (V (-1)
+          (Tile.Construction.Passes.Fan.Core.bayZ 0)) && disjB (fanLevel false 1).NL
+          (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_0_left :
-    pairLeft (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0) = true :=
-  pairLeft_of (D := (fanLevel false 1)) (D' := (cbpGeom (!false))) (dz := Tile.Construction.Passes.Fan.Core.bayZ 0)
+    pairLeft (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0) =
+        true :=
+  pairLeft_of (D := (fanLevel false 1)) (D' := (cbpGeom (!false)))
+      (dz := Tile.Construction.Passes.Fan.Core.bayZ 0)
     (all_fanDom fan_out_ok_false_1_0_leftA_0 fan_out_ok_false_1_0_leftA_1
       fan_out_ok_false_1_0_leftA_2 fan_out_ok_false_1_0_leftA_3 fan_out_ok_false_1_0_leftA_4
       fan_out_ok_false_1_0_leftA_5)
@@ -710,138 +887,180 @@ theorem fan_out_ok_false_1_0 :
     (couple 0) = true := by
   refine pairOK_of_parts (fun d hd => ?_) fan_out_ok_false_1_0_rest
     fan_out_ok_false_1_0_right fan_out_ok_false_1_0_left
-  simp only [fanLevel, Tile.Construction.Passes.Fan.Level.fanDom, List.mem_cons, List.mem_singleton, List.not_mem_nil,
+  simp only [fanLevel, Tile.Construction.Passes.Fan.Level.fanDom, List.mem_cons, List.mem_singleton,
+      List.not_mem_nil,
     or_false] at hd
   rcases hd with rfl | rfl | rfl | rfl | rfl | rfl
   exacts [fan_out_ok_false_1_0_same_0, fan_out_ok_false_1_0_same_1, fan_out_ok_false_1_0_same_2,
     fan_out_ok_false_1_0_same_3, fan_out_ok_false_1_0_same_4, fan_out_ok_false_1_0_same_5]
 
 theorem fan_out_ok_false_1_1_same_0 :
-    pairSameAt (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1) (couple 1)
+    pairSameAt (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1)
+        (couple 1)
     (false, false, 0) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_1_same_1 :
-    pairSameAt (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1) (couple 1)
+    pairSameAt (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1)
+        (couple 1)
     (false, false, 1) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_1_same_2 :
-    pairSameAt (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1) (couple 1)
+    pairSameAt (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1)
+        (couple 1)
     (false, false, 2) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_1_same_3 :
-    pairSameAt (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1) (couple 1)
+    pairSameAt (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1)
+        (couple 1)
     (true, false, 0) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_1_same_4 :
-    pairSameAt (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1) (couple 1)
+    pairSameAt (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1)
+        (couple 1)
     (true, false, 1) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_1_same_5 :
-    pairSameAt (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1) (couple 1)
+    pairSameAt (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1)
+        (couple 1)
     (true, false, 2) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_1_rest :
-    pairSameRest (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1) = true := by
+    pairSameRest (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1) =
+        true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_1_right :
-    pairRight (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1) = true := by
+    pairRight (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1) =
+        true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_1_leftA_0 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 1).S (false, false, 0)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 1).S (false, false, 0))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_1_leftA_1 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 1).S (false, false, 1)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 1).S (false, false, 1))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_1_leftA_2 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 1).S (false, false, 2)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 1).S (false, false, 2))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_1_leftA_3 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 1).S (true, false, 0)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 1).S (true, false, 0))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_1_leftA_4 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 1).S (true, false, 1)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 1).S (true, false, 1))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_1_leftA_5 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 1).S (true, false, 2)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 1).S (true, false, 2))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_1_leftB_0 :
-    (disjB ((fanLevel false 1).S (false, false, 0)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB ((fanLevel false 1).S (false, false, 0)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB ((fanLevel false 1).S (false, false, 0)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB ((fanLevel false 1).S (false, false, 0)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_1_leftB_1 :
-    (disjB ((fanLevel false 1).S (false, false, 1)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB ((fanLevel false 1).S (false, false, 1)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB ((fanLevel false 1).S (false, false, 1)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB ((fanLevel false 1).S (false, false, 1)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_1_leftB_2 :
-    (disjB ((fanLevel false 1).S (false, false, 2)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB ((fanLevel false 1).S (false, false, 2)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB ((fanLevel false 1).S (false, false, 2)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB ((fanLevel false 1).S (false, false, 2)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_1_leftB_3 :
-    (disjB ((fanLevel false 1).S (true, false, 0)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB ((fanLevel false 1).S (true, false, 0)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB ((fanLevel false 1).S (true, false, 0)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB ((fanLevel false 1).S (true, false, 0)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_1_leftB_4 :
-    (disjB ((fanLevel false 1).S (true, false, 1)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB ((fanLevel false 1).S (true, false, 1)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB ((fanLevel false 1).S (true, false, 1)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB ((fanLevel false 1).S (true, false, 1)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_1_leftB_5 :
-    (disjB ((fanLevel false 1).S (true, false, 2)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB ((fanLevel false 1).S (true, false, 2)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB ((fanLevel false 1).S (true, false, 2)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB ((fanLevel false 1).S (true, false, 2)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_1_leftC_0 :
-    (disjB (fanLevel false 1).Lst ((cbpGeom (!false)).S (false, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB (fanLevel false 1).NL ((cbpGeom (!false)).S (false, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB (fanLevel false 1).Lst ((cbpGeom (!false)).S (false, false, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB (fanLevel false 1).NL ((cbpGeom (!false)).S (false, false, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_1_leftC_1 :
-    (disjB (fanLevel false 1).Lst ((cbpGeom (!false)).S (false, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB (fanLevel false 1).NL ((cbpGeom (!false)).S (false, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB (fanLevel false 1).Lst ((cbpGeom (!false)).S (false, true, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB (fanLevel false 1).NL ((cbpGeom (!false)).S (false, true, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_1_leftC_2 :
-    (disjB (fanLevel false 1).Lst ((cbpGeom (!false)).S (true, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB (fanLevel false 1).NL ((cbpGeom (!false)).S (true, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB (fanLevel false 1).Lst ((cbpGeom (!false)).S (true, false, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB (fanLevel false 1).NL ((cbpGeom (!false)).S (true, false, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_1_leftC_3 :
-    (disjB (fanLevel false 1).Lst ((cbpGeom (!false)).S (true, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB (fanLevel false 1).NL ((cbpGeom (!false)).S (true, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB (fanLevel false 1).Lst ((cbpGeom (!false)).S (true, true, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB (fanLevel false 1).NL ((cbpGeom (!false)).S (true, true, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_1_leftX :
-    (disjB (fanLevel false 1).Lst (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) && disjB (fanLevel false 1).Lst (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB (fanLevel false 1).NL (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) && disjB (fanLevel false 1).NL (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB (fanLevel false 1).Lst (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+        disjB (fanLevel false 1).Lst (cbpGeom (!false)).Fst
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB (fanLevel false 1).NL (cbpGeom (!false)).NL (V (-1)
+          (Tile.Construction.Passes.Fan.Core.bayZ 1)) && disjB (fanLevel false 1).NL
+          (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_1_left :
-    pairLeft (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1) = true :=
-  pairLeft_of (D := (fanLevel false 1)) (D' := (cbpGeom (!false))) (dz := Tile.Construction.Passes.Fan.Core.bayZ 1)
+    pairLeft (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1) =
+        true :=
+  pairLeft_of (D := (fanLevel false 1)) (D' := (cbpGeom (!false)))
+      (dz := Tile.Construction.Passes.Fan.Core.bayZ 1)
     (all_fanDom fan_out_ok_false_1_1_leftA_0 fan_out_ok_false_1_1_leftA_1
       fan_out_ok_false_1_1_leftA_2 fan_out_ok_false_1_1_leftA_3 fan_out_ok_false_1_1_leftA_4
       fan_out_ok_false_1_1_leftA_5)
@@ -857,138 +1076,180 @@ theorem fan_out_ok_false_1_1 :
     (couple 1) = true := by
   refine pairOK_of_parts (fun d hd => ?_) fan_out_ok_false_1_1_rest
     fan_out_ok_false_1_1_right fan_out_ok_false_1_1_left
-  simp only [fanLevel, Tile.Construction.Passes.Fan.Level.fanDom, List.mem_cons, List.mem_singleton, List.not_mem_nil,
+  simp only [fanLevel, Tile.Construction.Passes.Fan.Level.fanDom, List.mem_cons, List.mem_singleton,
+      List.not_mem_nil,
     or_false] at hd
   rcases hd with rfl | rfl | rfl | rfl | rfl | rfl
   exacts [fan_out_ok_false_1_1_same_0, fan_out_ok_false_1_1_same_1, fan_out_ok_false_1_1_same_2,
     fan_out_ok_false_1_1_same_3, fan_out_ok_false_1_1_same_4, fan_out_ok_false_1_1_same_5]
 
 theorem fan_out_ok_false_1_2_same_0 :
-    pairSameAt (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2) (couple 2)
+    pairSameAt (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2)
+        (couple 2)
     (false, false, 0) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_2_same_1 :
-    pairSameAt (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2) (couple 2)
+    pairSameAt (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2)
+        (couple 2)
     (false, false, 1) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_2_same_2 :
-    pairSameAt (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2) (couple 2)
+    pairSameAt (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2)
+        (couple 2)
     (false, false, 2) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_2_same_3 :
-    pairSameAt (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2) (couple 2)
+    pairSameAt (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2)
+        (couple 2)
     (true, false, 0) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_2_same_4 :
-    pairSameAt (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2) (couple 2)
+    pairSameAt (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2)
+        (couple 2)
     (true, false, 1) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_2_same_5 :
-    pairSameAt (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2) (couple 2)
+    pairSameAt (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2)
+        (couple 2)
     (true, false, 2) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_2_rest :
-    pairSameRest (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2) = true := by
+    pairSameRest (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2) =
+        true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_2_right :
-    pairRight (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2) = true := by
+    pairRight (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2) =
+        true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_2_leftA_0 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 1).S (false, false, 0)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 1).S (false, false, 0))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_2_leftA_1 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 1).S (false, false, 1)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 1).S (false, false, 1))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_2_leftA_2 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 1).S (false, false, 2)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 1).S (false, false, 2))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_2_leftA_3 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 1).S (true, false, 0)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 1).S (true, false, 0))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_2_leftA_4 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 1).S (true, false, 1)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 1).S (true, false, 1))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_2_leftA_5 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 1).S (true, false, 2)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 1).S (true, false, 2))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_2_leftB_0 :
-    (disjB ((fanLevel false 1).S (false, false, 0)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB ((fanLevel false 1).S (false, false, 0)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB ((fanLevel false 1).S (false, false, 0)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB ((fanLevel false 1).S (false, false, 0)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_2_leftB_1 :
-    (disjB ((fanLevel false 1).S (false, false, 1)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB ((fanLevel false 1).S (false, false, 1)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB ((fanLevel false 1).S (false, false, 1)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB ((fanLevel false 1).S (false, false, 1)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_2_leftB_2 :
-    (disjB ((fanLevel false 1).S (false, false, 2)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB ((fanLevel false 1).S (false, false, 2)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB ((fanLevel false 1).S (false, false, 2)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB ((fanLevel false 1).S (false, false, 2)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_2_leftB_3 :
-    (disjB ((fanLevel false 1).S (true, false, 0)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB ((fanLevel false 1).S (true, false, 0)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB ((fanLevel false 1).S (true, false, 0)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB ((fanLevel false 1).S (true, false, 0)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_2_leftB_4 :
-    (disjB ((fanLevel false 1).S (true, false, 1)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB ((fanLevel false 1).S (true, false, 1)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB ((fanLevel false 1).S (true, false, 1)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB ((fanLevel false 1).S (true, false, 1)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_2_leftB_5 :
-    (disjB ((fanLevel false 1).S (true, false, 2)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB ((fanLevel false 1).S (true, false, 2)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB ((fanLevel false 1).S (true, false, 2)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB ((fanLevel false 1).S (true, false, 2)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_2_leftC_0 :
-    (disjB (fanLevel false 1).Lst ((cbpGeom (!false)).S (false, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB (fanLevel false 1).NL ((cbpGeom (!false)).S (false, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB (fanLevel false 1).Lst ((cbpGeom (!false)).S (false, false, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB (fanLevel false 1).NL ((cbpGeom (!false)).S (false, false, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_2_leftC_1 :
-    (disjB (fanLevel false 1).Lst ((cbpGeom (!false)).S (false, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB (fanLevel false 1).NL ((cbpGeom (!false)).S (false, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB (fanLevel false 1).Lst ((cbpGeom (!false)).S (false, true, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB (fanLevel false 1).NL ((cbpGeom (!false)).S (false, true, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_2_leftC_2 :
-    (disjB (fanLevel false 1).Lst ((cbpGeom (!false)).S (true, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB (fanLevel false 1).NL ((cbpGeom (!false)).S (true, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB (fanLevel false 1).Lst ((cbpGeom (!false)).S (true, false, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB (fanLevel false 1).NL ((cbpGeom (!false)).S (true, false, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_2_leftC_3 :
-    (disjB (fanLevel false 1).Lst ((cbpGeom (!false)).S (true, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB (fanLevel false 1).NL ((cbpGeom (!false)).S (true, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB (fanLevel false 1).Lst ((cbpGeom (!false)).S (true, true, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB (fanLevel false 1).NL ((cbpGeom (!false)).S (true, true, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_2_leftX :
-    (disjB (fanLevel false 1).Lst (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) && disjB (fanLevel false 1).Lst (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB (fanLevel false 1).NL (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) && disjB (fanLevel false 1).NL (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB (fanLevel false 1).Lst (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+        disjB (fanLevel false 1).Lst (cbpGeom (!false)).Fst
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB (fanLevel false 1).NL (cbpGeom (!false)).NL (V (-1)
+          (Tile.Construction.Passes.Fan.Core.bayZ 2)) && disjB (fanLevel false 1).NL
+          (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_1_2_left :
-    pairLeft (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2) = true :=
-  pairLeft_of (D := (fanLevel false 1)) (D' := (cbpGeom (!false))) (dz := Tile.Construction.Passes.Fan.Core.bayZ 2)
+    pairLeft (fanLevel false 1) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2) =
+        true :=
+  pairLeft_of (D := (fanLevel false 1)) (D' := (cbpGeom (!false)))
+      (dz := Tile.Construction.Passes.Fan.Core.bayZ 2)
     (all_fanDom fan_out_ok_false_1_2_leftA_0 fan_out_ok_false_1_2_leftA_1
       fan_out_ok_false_1_2_leftA_2 fan_out_ok_false_1_2_leftA_3 fan_out_ok_false_1_2_leftA_4
       fan_out_ok_false_1_2_leftA_5)
@@ -1004,138 +1265,180 @@ theorem fan_out_ok_false_1_2 :
     (couple 2) = true := by
   refine pairOK_of_parts (fun d hd => ?_) fan_out_ok_false_1_2_rest
     fan_out_ok_false_1_2_right fan_out_ok_false_1_2_left
-  simp only [fanLevel, Tile.Construction.Passes.Fan.Level.fanDom, List.mem_cons, List.mem_singleton, List.not_mem_nil,
+  simp only [fanLevel, Tile.Construction.Passes.Fan.Level.fanDom, List.mem_cons, List.mem_singleton,
+      List.not_mem_nil,
     or_false] at hd
   rcases hd with rfl | rfl | rfl | rfl | rfl | rfl
   exacts [fan_out_ok_false_1_2_same_0, fan_out_ok_false_1_2_same_1, fan_out_ok_false_1_2_same_2,
     fan_out_ok_false_1_2_same_3, fan_out_ok_false_1_2_same_4, fan_out_ok_false_1_2_same_5]
 
 theorem fan_out_ok_false_2_0_same_0 :
-    pairSameAt (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0) (couple 0)
+    pairSameAt (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0)
+        (couple 0)
     (false, false, 0) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_0_same_1 :
-    pairSameAt (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0) (couple 0)
+    pairSameAt (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0)
+        (couple 0)
     (false, false, 1) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_0_same_2 :
-    pairSameAt (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0) (couple 0)
+    pairSameAt (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0)
+        (couple 0)
     (false, false, 2) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_0_same_3 :
-    pairSameAt (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0) (couple 0)
+    pairSameAt (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0)
+        (couple 0)
     (true, false, 0) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_0_same_4 :
-    pairSameAt (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0) (couple 0)
+    pairSameAt (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0)
+        (couple 0)
     (true, false, 1) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_0_same_5 :
-    pairSameAt (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0) (couple 0)
+    pairSameAt (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0)
+        (couple 0)
     (true, false, 2) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_0_rest :
-    pairSameRest (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0) = true := by
+    pairSameRest (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0) =
+        true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_0_right :
-    pairRight (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0) = true := by
+    pairRight (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0) =
+        true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_0_leftA_0 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 2).S (false, false, 0)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 2).S (false, false, 0))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_0_leftA_1 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 2).S (false, false, 1)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 2).S (false, false, 1))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_0_leftA_2 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 2).S (false, false, 2)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 2).S (false, false, 2))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_0_leftA_3 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 2).S (true, false, 0)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 2).S (true, false, 0))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_0_leftA_4 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 2).S (true, false, 1)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 2).S (true, false, 1))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_0_leftA_5 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 2).S (true, false, 2)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 2).S (true, false, 2))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_0_leftB_0 :
-    (disjB ((fanLevel false 2).S (false, false, 0)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB ((fanLevel false 2).S (false, false, 0)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB ((fanLevel false 2).S (false, false, 0)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB ((fanLevel false 2).S (false, false, 0)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_0_leftB_1 :
-    (disjB ((fanLevel false 2).S (false, false, 1)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB ((fanLevel false 2).S (false, false, 1)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB ((fanLevel false 2).S (false, false, 1)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB ((fanLevel false 2).S (false, false, 1)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_0_leftB_2 :
-    (disjB ((fanLevel false 2).S (false, false, 2)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB ((fanLevel false 2).S (false, false, 2)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB ((fanLevel false 2).S (false, false, 2)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB ((fanLevel false 2).S (false, false, 2)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_0_leftB_3 :
-    (disjB ((fanLevel false 2).S (true, false, 0)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB ((fanLevel false 2).S (true, false, 0)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB ((fanLevel false 2).S (true, false, 0)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB ((fanLevel false 2).S (true, false, 0)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_0_leftB_4 :
-    (disjB ((fanLevel false 2).S (true, false, 1)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB ((fanLevel false 2).S (true, false, 1)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB ((fanLevel false 2).S (true, false, 1)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB ((fanLevel false 2).S (true, false, 1)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_0_leftB_5 :
-    (disjB ((fanLevel false 2).S (true, false, 2)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB ((fanLevel false 2).S (true, false, 2)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB ((fanLevel false 2).S (true, false, 2)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB ((fanLevel false 2).S (true, false, 2)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_0_leftC_0 :
-    (disjB (fanLevel false 2).Lst ((cbpGeom (!false)).S (false, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB (fanLevel false 2).NL ((cbpGeom (!false)).S (false, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB (fanLevel false 2).Lst ((cbpGeom (!false)).S (false, false, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB (fanLevel false 2).NL ((cbpGeom (!false)).S (false, false, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_0_leftC_1 :
-    (disjB (fanLevel false 2).Lst ((cbpGeom (!false)).S (false, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB (fanLevel false 2).NL ((cbpGeom (!false)).S (false, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB (fanLevel false 2).Lst ((cbpGeom (!false)).S (false, true, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB (fanLevel false 2).NL ((cbpGeom (!false)).S (false, true, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_0_leftC_2 :
-    (disjB (fanLevel false 2).Lst ((cbpGeom (!false)).S (true, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB (fanLevel false 2).NL ((cbpGeom (!false)).S (true, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB (fanLevel false 2).Lst ((cbpGeom (!false)).S (true, false, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB (fanLevel false 2).NL ((cbpGeom (!false)).S (true, false, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_0_leftC_3 :
-    (disjB (fanLevel false 2).Lst ((cbpGeom (!false)).S (true, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB (fanLevel false 2).NL ((cbpGeom (!false)).S (true, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB (fanLevel false 2).Lst ((cbpGeom (!false)).S (true, true, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB (fanLevel false 2).NL ((cbpGeom (!false)).S (true, true, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_0_leftX :
-    (disjB (fanLevel false 2).Lst (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) && disjB (fanLevel false 2).Lst (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB (fanLevel false 2).NL (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) && disjB (fanLevel false 2).NL (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB (fanLevel false 2).Lst (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+        disjB (fanLevel false 2).Lst (cbpGeom (!false)).Fst
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB (fanLevel false 2).NL (cbpGeom (!false)).NL (V (-1)
+          (Tile.Construction.Passes.Fan.Core.bayZ 0)) && disjB (fanLevel false 2).NL
+          (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_0_left :
-    pairLeft (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0) = true :=
-  pairLeft_of (D := (fanLevel false 2)) (D' := (cbpGeom (!false))) (dz := Tile.Construction.Passes.Fan.Core.bayZ 0)
+    pairLeft (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 0) =
+        true :=
+  pairLeft_of (D := (fanLevel false 2)) (D' := (cbpGeom (!false)))
+      (dz := Tile.Construction.Passes.Fan.Core.bayZ 0)
     (all_fanDom fan_out_ok_false_2_0_leftA_0 fan_out_ok_false_2_0_leftA_1
       fan_out_ok_false_2_0_leftA_2 fan_out_ok_false_2_0_leftA_3 fan_out_ok_false_2_0_leftA_4
       fan_out_ok_false_2_0_leftA_5)
@@ -1151,138 +1454,180 @@ theorem fan_out_ok_false_2_0 :
     (couple 0) = true := by
   refine pairOK_of_parts (fun d hd => ?_) fan_out_ok_false_2_0_rest
     fan_out_ok_false_2_0_right fan_out_ok_false_2_0_left
-  simp only [fanLevel, Tile.Construction.Passes.Fan.Level.fanDom, List.mem_cons, List.mem_singleton, List.not_mem_nil,
+  simp only [fanLevel, Tile.Construction.Passes.Fan.Level.fanDom, List.mem_cons, List.mem_singleton,
+      List.not_mem_nil,
     or_false] at hd
   rcases hd with rfl | rfl | rfl | rfl | rfl | rfl
   exacts [fan_out_ok_false_2_0_same_0, fan_out_ok_false_2_0_same_1, fan_out_ok_false_2_0_same_2,
     fan_out_ok_false_2_0_same_3, fan_out_ok_false_2_0_same_4, fan_out_ok_false_2_0_same_5]
 
 theorem fan_out_ok_false_2_1_same_0 :
-    pairSameAt (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1) (couple 1)
+    pairSameAt (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1)
+        (couple 1)
     (false, false, 0) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_1_same_1 :
-    pairSameAt (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1) (couple 1)
+    pairSameAt (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1)
+        (couple 1)
     (false, false, 1) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_1_same_2 :
-    pairSameAt (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1) (couple 1)
+    pairSameAt (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1)
+        (couple 1)
     (false, false, 2) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_1_same_3 :
-    pairSameAt (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1) (couple 1)
+    pairSameAt (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1)
+        (couple 1)
     (true, false, 0) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_1_same_4 :
-    pairSameAt (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1) (couple 1)
+    pairSameAt (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1)
+        (couple 1)
     (true, false, 1) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_1_same_5 :
-    pairSameAt (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1) (couple 1)
+    pairSameAt (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1)
+        (couple 1)
     (true, false, 2) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_1_rest :
-    pairSameRest (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1) = true := by
+    pairSameRest (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1) =
+        true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_1_right :
-    pairRight (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1) = true := by
+    pairRight (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1) =
+        true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_1_leftA_0 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 2).S (false, false, 0)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 2).S (false, false, 0))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_1_leftA_1 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 2).S (false, false, 1)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 2).S (false, false, 1))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_1_leftA_2 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 2).S (false, false, 2)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 2).S (false, false, 2))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_1_leftA_3 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 2).S (true, false, 0)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 2).S (true, false, 0))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_1_leftA_4 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 2).S (true, false, 1)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 2).S (true, false, 1))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_1_leftA_5 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 2).S (true, false, 2)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 2).S (true, false, 2))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_1_leftB_0 :
-    (disjB ((fanLevel false 2).S (false, false, 0)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB ((fanLevel false 2).S (false, false, 0)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB ((fanLevel false 2).S (false, false, 0)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB ((fanLevel false 2).S (false, false, 0)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_1_leftB_1 :
-    (disjB ((fanLevel false 2).S (false, false, 1)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB ((fanLevel false 2).S (false, false, 1)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB ((fanLevel false 2).S (false, false, 1)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB ((fanLevel false 2).S (false, false, 1)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_1_leftB_2 :
-    (disjB ((fanLevel false 2).S (false, false, 2)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB ((fanLevel false 2).S (false, false, 2)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB ((fanLevel false 2).S (false, false, 2)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB ((fanLevel false 2).S (false, false, 2)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_1_leftB_3 :
-    (disjB ((fanLevel false 2).S (true, false, 0)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB ((fanLevel false 2).S (true, false, 0)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB ((fanLevel false 2).S (true, false, 0)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB ((fanLevel false 2).S (true, false, 0)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_1_leftB_4 :
-    (disjB ((fanLevel false 2).S (true, false, 1)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB ((fanLevel false 2).S (true, false, 1)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB ((fanLevel false 2).S (true, false, 1)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB ((fanLevel false 2).S (true, false, 1)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_1_leftB_5 :
-    (disjB ((fanLevel false 2).S (true, false, 2)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB ((fanLevel false 2).S (true, false, 2)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB ((fanLevel false 2).S (true, false, 2)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB ((fanLevel false 2).S (true, false, 2)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_1_leftC_0 :
-    (disjB (fanLevel false 2).Lst ((cbpGeom (!false)).S (false, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB (fanLevel false 2).NL ((cbpGeom (!false)).S (false, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB (fanLevel false 2).Lst ((cbpGeom (!false)).S (false, false, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB (fanLevel false 2).NL ((cbpGeom (!false)).S (false, false, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_1_leftC_1 :
-    (disjB (fanLevel false 2).Lst ((cbpGeom (!false)).S (false, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB (fanLevel false 2).NL ((cbpGeom (!false)).S (false, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB (fanLevel false 2).Lst ((cbpGeom (!false)).S (false, true, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB (fanLevel false 2).NL ((cbpGeom (!false)).S (false, true, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_1_leftC_2 :
-    (disjB (fanLevel false 2).Lst ((cbpGeom (!false)).S (true, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB (fanLevel false 2).NL ((cbpGeom (!false)).S (true, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB (fanLevel false 2).Lst ((cbpGeom (!false)).S (true, false, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB (fanLevel false 2).NL ((cbpGeom (!false)).S (true, false, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_1_leftC_3 :
-    (disjB (fanLevel false 2).Lst ((cbpGeom (!false)).S (true, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB (fanLevel false 2).NL ((cbpGeom (!false)).S (true, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB (fanLevel false 2).Lst ((cbpGeom (!false)).S (true, true, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB (fanLevel false 2).NL ((cbpGeom (!false)).S (true, true, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_1_leftX :
-    (disjB (fanLevel false 2).Lst (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) && disjB (fanLevel false 2).Lst (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB (fanLevel false 2).NL (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) && disjB (fanLevel false 2).NL (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB (fanLevel false 2).Lst (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+        disjB (fanLevel false 2).Lst (cbpGeom (!false)).Fst
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB (fanLevel false 2).NL (cbpGeom (!false)).NL (V (-1)
+          (Tile.Construction.Passes.Fan.Core.bayZ 1)) && disjB (fanLevel false 2).NL
+          (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_1_left :
-    pairLeft (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1) = true :=
-  pairLeft_of (D := (fanLevel false 2)) (D' := (cbpGeom (!false))) (dz := Tile.Construction.Passes.Fan.Core.bayZ 1)
+    pairLeft (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 1) =
+        true :=
+  pairLeft_of (D := (fanLevel false 2)) (D' := (cbpGeom (!false)))
+      (dz := Tile.Construction.Passes.Fan.Core.bayZ 1)
     (all_fanDom fan_out_ok_false_2_1_leftA_0 fan_out_ok_false_2_1_leftA_1
       fan_out_ok_false_2_1_leftA_2 fan_out_ok_false_2_1_leftA_3 fan_out_ok_false_2_1_leftA_4
       fan_out_ok_false_2_1_leftA_5)
@@ -1298,138 +1643,180 @@ theorem fan_out_ok_false_2_1 :
     (couple 1) = true := by
   refine pairOK_of_parts (fun d hd => ?_) fan_out_ok_false_2_1_rest
     fan_out_ok_false_2_1_right fan_out_ok_false_2_1_left
-  simp only [fanLevel, Tile.Construction.Passes.Fan.Level.fanDom, List.mem_cons, List.mem_singleton, List.not_mem_nil,
+  simp only [fanLevel, Tile.Construction.Passes.Fan.Level.fanDom, List.mem_cons, List.mem_singleton,
+      List.not_mem_nil,
     or_false] at hd
   rcases hd with rfl | rfl | rfl | rfl | rfl | rfl
   exacts [fan_out_ok_false_2_1_same_0, fan_out_ok_false_2_1_same_1, fan_out_ok_false_2_1_same_2,
     fan_out_ok_false_2_1_same_3, fan_out_ok_false_2_1_same_4, fan_out_ok_false_2_1_same_5]
 
 theorem fan_out_ok_false_2_2_same_0 :
-    pairSameAt (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2) (couple 2)
+    pairSameAt (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2)
+        (couple 2)
     (false, false, 0) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_2_same_1 :
-    pairSameAt (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2) (couple 2)
+    pairSameAt (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2)
+        (couple 2)
     (false, false, 1) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_2_same_2 :
-    pairSameAt (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2) (couple 2)
+    pairSameAt (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2)
+        (couple 2)
     (false, false, 2) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_2_same_3 :
-    pairSameAt (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2) (couple 2)
+    pairSameAt (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2)
+        (couple 2)
     (true, false, 0) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_2_same_4 :
-    pairSameAt (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2) (couple 2)
+    pairSameAt (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2)
+        (couple 2)
     (true, false, 1) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_2_same_5 :
-    pairSameAt (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2) (couple 2)
+    pairSameAt (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2)
+        (couple 2)
     (true, false, 2) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_2_rest :
-    pairSameRest (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2) = true := by
+    pairSameRest (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2) =
+        true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_2_right :
-    pairRight (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2) = true := by
+    pairRight (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2) =
+        true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_2_leftA_0 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 2).S (false, false, 0)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 2).S (false, false, 0))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_2_leftA_1 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 2).S (false, false, 1)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 2).S (false, false, 1))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_2_leftA_2 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 2).S (false, false, 2)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 2).S (false, false, 2))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_2_leftA_3 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 2).S (true, false, 0)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 2).S (true, false, 0))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_2_leftA_4 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 2).S (true, false, 1)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 2).S (true, false, 1))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_2_leftA_5 :
-    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 2).S (true, false, 2)) ((cbpGeom (!false)).S d')
+    ((cbpGeom (!false)).dom.all fun d' => disjB ((fanLevel false 2).S (true, false, 2))
+        ((cbpGeom (!false)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_2_leftB_0 :
-    (disjB ((fanLevel false 2).S (false, false, 0)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB ((fanLevel false 2).S (false, false, 0)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB ((fanLevel false 2).S (false, false, 0)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB ((fanLevel false 2).S (false, false, 0)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_2_leftB_1 :
-    (disjB ((fanLevel false 2).S (false, false, 1)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB ((fanLevel false 2).S (false, false, 1)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB ((fanLevel false 2).S (false, false, 1)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB ((fanLevel false 2).S (false, false, 1)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_2_leftB_2 :
-    (disjB ((fanLevel false 2).S (false, false, 2)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB ((fanLevel false 2).S (false, false, 2)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB ((fanLevel false 2).S (false, false, 2)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB ((fanLevel false 2).S (false, false, 2)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_2_leftB_3 :
-    (disjB ((fanLevel false 2).S (true, false, 0)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB ((fanLevel false 2).S (true, false, 0)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB ((fanLevel false 2).S (true, false, 0)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB ((fanLevel false 2).S (true, false, 0)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_2_leftB_4 :
-    (disjB ((fanLevel false 2).S (true, false, 1)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB ((fanLevel false 2).S (true, false, 1)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB ((fanLevel false 2).S (true, false, 1)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB ((fanLevel false 2).S (true, false, 1)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_2_leftB_5 :
-    (disjB ((fanLevel false 2).S (true, false, 2)) (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB ((fanLevel false 2).S (true, false, 2)) (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB ((fanLevel false 2).S (true, false, 2)) (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB ((fanLevel false 2).S (true, false, 2)) (cbpGeom (!false)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_2_leftC_0 :
-    (disjB (fanLevel false 2).Lst ((cbpGeom (!false)).S (false, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB (fanLevel false 2).NL ((cbpGeom (!false)).S (false, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB (fanLevel false 2).Lst ((cbpGeom (!false)).S (false, false, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB (fanLevel false 2).NL ((cbpGeom (!false)).S (false, false, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_2_leftC_1 :
-    (disjB (fanLevel false 2).Lst ((cbpGeom (!false)).S (false, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB (fanLevel false 2).NL ((cbpGeom (!false)).S (false, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB (fanLevel false 2).Lst ((cbpGeom (!false)).S (false, true, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB (fanLevel false 2).NL ((cbpGeom (!false)).S (false, true, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_2_leftC_2 :
-    (disjB (fanLevel false 2).Lst ((cbpGeom (!false)).S (true, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB (fanLevel false 2).NL ((cbpGeom (!false)).S (true, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB (fanLevel false 2).Lst ((cbpGeom (!false)).S (true, false, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB (fanLevel false 2).NL ((cbpGeom (!false)).S (true, false, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_2_leftC_3 :
-    (disjB (fanLevel false 2).Lst ((cbpGeom (!false)).S (true, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB (fanLevel false 2).NL ((cbpGeom (!false)).S (true, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB (fanLevel false 2).Lst ((cbpGeom (!false)).S (true, true, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB (fanLevel false 2).NL ((cbpGeom (!false)).S (true, true, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_2_leftX :
-    (disjB (fanLevel false 2).Lst (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) && disjB (fanLevel false 2).Lst (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB (fanLevel false 2).NL (cbpGeom (!false)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) && disjB (fanLevel false 2).NL (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB (fanLevel false 2).Lst (cbpGeom (!false)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+        disjB (fanLevel false 2).Lst (cbpGeom (!false)).Fst
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB (fanLevel false 2).NL (cbpGeom (!false)).NL (V (-1)
+          (Tile.Construction.Passes.Fan.Core.bayZ 2)) && disjB (fanLevel false 2).NL
+          (cbpGeom (!false)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_false_2_2_left :
-    pairLeft (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2) = true :=
-  pairLeft_of (D := (fanLevel false 2)) (D' := (cbpGeom (!false))) (dz := Tile.Construction.Passes.Fan.Core.bayZ 2)
+    pairLeft (fanLevel false 2) (cbpGeom (!false)) (Tile.Construction.Passes.Fan.Core.bayZ 2) =
+        true :=
+  pairLeft_of (D := (fanLevel false 2)) (D' := (cbpGeom (!false)))
+      (dz := Tile.Construction.Passes.Fan.Core.bayZ 2)
     (all_fanDom fan_out_ok_false_2_2_leftA_0 fan_out_ok_false_2_2_leftA_1
       fan_out_ok_false_2_2_leftA_2 fan_out_ok_false_2_2_leftA_3 fan_out_ok_false_2_2_leftA_4
       fan_out_ok_false_2_2_leftA_5)
@@ -1445,138 +1832,179 @@ theorem fan_out_ok_false_2_2 :
     (couple 2) = true := by
   refine pairOK_of_parts (fun d hd => ?_) fan_out_ok_false_2_2_rest
     fan_out_ok_false_2_2_right fan_out_ok_false_2_2_left
-  simp only [fanLevel, Tile.Construction.Passes.Fan.Level.fanDom, List.mem_cons, List.mem_singleton, List.not_mem_nil,
+  simp only [fanLevel, Tile.Construction.Passes.Fan.Level.fanDom, List.mem_cons, List.mem_singleton,
+      List.not_mem_nil,
     or_false] at hd
   rcases hd with rfl | rfl | rfl | rfl | rfl | rfl
   exacts [fan_out_ok_false_2_2_same_0, fan_out_ok_false_2_2_same_1, fan_out_ok_false_2_2_same_2,
     fan_out_ok_false_2_2_same_3, fan_out_ok_false_2_2_same_4, fan_out_ok_false_2_2_same_5]
 
 theorem fan_out_ok_true_0_0_same_0 :
-    pairSameAt (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0) (couple 0)
+    pairSameAt (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0)
+        (couple 0)
     (false, false, 0) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_0_same_1 :
-    pairSameAt (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0) (couple 0)
+    pairSameAt (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0)
+        (couple 0)
     (false, false, 1) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_0_same_2 :
-    pairSameAt (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0) (couple 0)
+    pairSameAt (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0)
+        (couple 0)
     (false, false, 2) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_0_same_3 :
-    pairSameAt (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0) (couple 0)
+    pairSameAt (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0)
+        (couple 0)
     (true, false, 0) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_0_same_4 :
-    pairSameAt (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0) (couple 0)
+    pairSameAt (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0)
+        (couple 0)
     (true, false, 1) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_0_same_5 :
-    pairSameAt (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0) (couple 0)
+    pairSameAt (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0)
+        (couple 0)
     (true, false, 2) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_0_rest :
-    pairSameRest (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0) = true := by
+    pairSameRest (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0) =
+        true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_0_right :
-    pairRight (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0) = true := by
+    pairRight (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0) =
+        true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_0_leftA_0 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 0).S (false, false, 0)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 0).S (false, false, 0))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_0_leftA_1 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 0).S (false, false, 1)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 0).S (false, false, 1))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_0_leftA_2 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 0).S (false, false, 2)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 0).S (false, false, 2))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_0_leftA_3 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 0).S (true, false, 0)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 0).S (true, false, 0))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_0_leftA_4 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 0).S (true, false, 1)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 0).S (true, false, 1))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_0_leftA_5 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 0).S (true, false, 2)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 0).S (true, false, 2))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_0_leftB_0 :
-    (disjB ((fanLevel true 0).S (false, false, 0)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB ((fanLevel true 0).S (false, false, 0)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB ((fanLevel true 0).S (false, false, 0)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB ((fanLevel true 0).S (false, false, 0)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_0_leftB_1 :
-    (disjB ((fanLevel true 0).S (false, false, 1)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB ((fanLevel true 0).S (false, false, 1)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB ((fanLevel true 0).S (false, false, 1)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB ((fanLevel true 0).S (false, false, 1)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_0_leftB_2 :
-    (disjB ((fanLevel true 0).S (false, false, 2)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB ((fanLevel true 0).S (false, false, 2)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB ((fanLevel true 0).S (false, false, 2)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB ((fanLevel true 0).S (false, false, 2)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_0_leftB_3 :
-    (disjB ((fanLevel true 0).S (true, false, 0)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB ((fanLevel true 0).S (true, false, 0)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB ((fanLevel true 0).S (true, false, 0)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB ((fanLevel true 0).S (true, false, 0)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_0_leftB_4 :
-    (disjB ((fanLevel true 0).S (true, false, 1)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB ((fanLevel true 0).S (true, false, 1)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB ((fanLevel true 0).S (true, false, 1)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB ((fanLevel true 0).S (true, false, 1)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_0_leftB_5 :
-    (disjB ((fanLevel true 0).S (true, false, 2)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB ((fanLevel true 0).S (true, false, 2)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB ((fanLevel true 0).S (true, false, 2)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB ((fanLevel true 0).S (true, false, 2)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_0_leftC_0 :
-    (disjB (fanLevel true 0).Lst ((cbpGeom (!true)).S (false, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB (fanLevel true 0).NL ((cbpGeom (!true)).S (false, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB (fanLevel true 0).Lst ((cbpGeom (!true)).S (false, false, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB (fanLevel true 0).NL ((cbpGeom (!true)).S (false, false, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_0_leftC_1 :
-    (disjB (fanLevel true 0).Lst ((cbpGeom (!true)).S (false, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB (fanLevel true 0).NL ((cbpGeom (!true)).S (false, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB (fanLevel true 0).Lst ((cbpGeom (!true)).S (false, true, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB (fanLevel true 0).NL ((cbpGeom (!true)).S (false, true, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_0_leftC_2 :
-    (disjB (fanLevel true 0).Lst ((cbpGeom (!true)).S (true, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB (fanLevel true 0).NL ((cbpGeom (!true)).S (true, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB (fanLevel true 0).Lst ((cbpGeom (!true)).S (true, false, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB (fanLevel true 0).NL ((cbpGeom (!true)).S (true, false, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_0_leftC_3 :
-    (disjB (fanLevel true 0).Lst ((cbpGeom (!true)).S (true, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB (fanLevel true 0).NL ((cbpGeom (!true)).S (true, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB (fanLevel true 0).Lst ((cbpGeom (!true)).S (true, true, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB (fanLevel true 0).NL ((cbpGeom (!true)).S (true, true, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_0_leftX :
-    (disjB (fanLevel true 0).Lst (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) && disjB (fanLevel true 0).Lst (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB (fanLevel true 0).NL (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) && disjB (fanLevel true 0).NL (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB (fanLevel true 0).Lst (cbpGeom (!true)).NL (V (-1)
+        (Tile.Construction.Passes.Fan.Core.bayZ 0)) && disjB (fanLevel true 0).Lst
+        (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB (fanLevel true 0).NL (cbpGeom (!true)).NL (V (-1)
+          (Tile.Construction.Passes.Fan.Core.bayZ 0)) && disjB (fanLevel true 0).NL
+          (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_0_left :
-    pairLeft (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0) = true :=
-  pairLeft_of (D := (fanLevel true 0)) (D' := (cbpGeom (!true))) (dz := Tile.Construction.Passes.Fan.Core.bayZ 0)
+    pairLeft (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0) =
+        true :=
+  pairLeft_of (D := (fanLevel true 0)) (D' := (cbpGeom (!true)))
+      (dz := Tile.Construction.Passes.Fan.Core.bayZ 0)
     (all_fanDom fan_out_ok_true_0_0_leftA_0 fan_out_ok_true_0_0_leftA_1 fan_out_ok_true_0_0_leftA_2
       fan_out_ok_true_0_0_leftA_3 fan_out_ok_true_0_0_leftA_4 fan_out_ok_true_0_0_leftA_5)
     (all_fanDom fan_out_ok_true_0_0_leftB_0 fan_out_ok_true_0_0_leftB_1 fan_out_ok_true_0_0_leftB_2
@@ -1585,142 +2013,184 @@ theorem fan_out_ok_true_0_0_left :
       fan_out_ok_true_0_0_leftC_3)
     fan_out_ok_true_0_0_leftX
 
-theorem fan_out_ok_true_0_0 : pairOK (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0)
+theorem fan_out_ok_true_0_0 : pairOK (fanLevel true 0) (cbpGeom (!true))
+    (Tile.Construction.Passes.Fan.Core.bayZ 0)
     (couple 0) = true := by
   refine pairOK_of_parts (fun d hd => ?_) fan_out_ok_true_0_0_rest
     fan_out_ok_true_0_0_right fan_out_ok_true_0_0_left
-  simp only [fanLevel, Tile.Construction.Passes.Fan.Level.fanDom, List.mem_cons, List.mem_singleton, List.not_mem_nil,
+  simp only [fanLevel, Tile.Construction.Passes.Fan.Level.fanDom, List.mem_cons, List.mem_singleton,
+      List.not_mem_nil,
     or_false] at hd
   rcases hd with rfl | rfl | rfl | rfl | rfl | rfl
   exacts [fan_out_ok_true_0_0_same_0, fan_out_ok_true_0_0_same_1, fan_out_ok_true_0_0_same_2,
     fan_out_ok_true_0_0_same_3, fan_out_ok_true_0_0_same_4, fan_out_ok_true_0_0_same_5]
 
 theorem fan_out_ok_true_0_1_same_0 :
-    pairSameAt (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1) (couple 1)
+    pairSameAt (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1)
+        (couple 1)
     (false, false, 0) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_1_same_1 :
-    pairSameAt (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1) (couple 1)
+    pairSameAt (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1)
+        (couple 1)
     (false, false, 1) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_1_same_2 :
-    pairSameAt (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1) (couple 1)
+    pairSameAt (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1)
+        (couple 1)
     (false, false, 2) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_1_same_3 :
-    pairSameAt (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1) (couple 1)
+    pairSameAt (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1)
+        (couple 1)
     (true, false, 0) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_1_same_4 :
-    pairSameAt (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1) (couple 1)
+    pairSameAt (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1)
+        (couple 1)
     (true, false, 1) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_1_same_5 :
-    pairSameAt (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1) (couple 1)
+    pairSameAt (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1)
+        (couple 1)
     (true, false, 2) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_1_rest :
-    pairSameRest (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1) = true := by
+    pairSameRest (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1) =
+        true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_1_right :
-    pairRight (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1) = true := by
+    pairRight (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1) =
+        true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_1_leftA_0 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 0).S (false, false, 0)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 0).S (false, false, 0))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_1_leftA_1 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 0).S (false, false, 1)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 0).S (false, false, 1))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_1_leftA_2 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 0).S (false, false, 2)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 0).S (false, false, 2))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_1_leftA_3 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 0).S (true, false, 0)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 0).S (true, false, 0))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_1_leftA_4 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 0).S (true, false, 1)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 0).S (true, false, 1))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_1_leftA_5 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 0).S (true, false, 2)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 0).S (true, false, 2))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_1_leftB_0 :
-    (disjB ((fanLevel true 0).S (false, false, 0)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB ((fanLevel true 0).S (false, false, 0)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB ((fanLevel true 0).S (false, false, 0)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB ((fanLevel true 0).S (false, false, 0)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_1_leftB_1 :
-    (disjB ((fanLevel true 0).S (false, false, 1)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB ((fanLevel true 0).S (false, false, 1)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB ((fanLevel true 0).S (false, false, 1)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB ((fanLevel true 0).S (false, false, 1)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_1_leftB_2 :
-    (disjB ((fanLevel true 0).S (false, false, 2)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB ((fanLevel true 0).S (false, false, 2)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB ((fanLevel true 0).S (false, false, 2)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB ((fanLevel true 0).S (false, false, 2)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_1_leftB_3 :
-    (disjB ((fanLevel true 0).S (true, false, 0)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB ((fanLevel true 0).S (true, false, 0)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB ((fanLevel true 0).S (true, false, 0)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB ((fanLevel true 0).S (true, false, 0)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_1_leftB_4 :
-    (disjB ((fanLevel true 0).S (true, false, 1)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB ((fanLevel true 0).S (true, false, 1)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB ((fanLevel true 0).S (true, false, 1)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB ((fanLevel true 0).S (true, false, 1)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_1_leftB_5 :
-    (disjB ((fanLevel true 0).S (true, false, 2)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB ((fanLevel true 0).S (true, false, 2)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB ((fanLevel true 0).S (true, false, 2)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB ((fanLevel true 0).S (true, false, 2)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_1_leftC_0 :
-    (disjB (fanLevel true 0).Lst ((cbpGeom (!true)).S (false, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB (fanLevel true 0).NL ((cbpGeom (!true)).S (false, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB (fanLevel true 0).Lst ((cbpGeom (!true)).S (false, false, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB (fanLevel true 0).NL ((cbpGeom (!true)).S (false, false, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_1_leftC_1 :
-    (disjB (fanLevel true 0).Lst ((cbpGeom (!true)).S (false, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB (fanLevel true 0).NL ((cbpGeom (!true)).S (false, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB (fanLevel true 0).Lst ((cbpGeom (!true)).S (false, true, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB (fanLevel true 0).NL ((cbpGeom (!true)).S (false, true, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_1_leftC_2 :
-    (disjB (fanLevel true 0).Lst ((cbpGeom (!true)).S (true, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB (fanLevel true 0).NL ((cbpGeom (!true)).S (true, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB (fanLevel true 0).Lst ((cbpGeom (!true)).S (true, false, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB (fanLevel true 0).NL ((cbpGeom (!true)).S (true, false, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_1_leftC_3 :
-    (disjB (fanLevel true 0).Lst ((cbpGeom (!true)).S (true, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB (fanLevel true 0).NL ((cbpGeom (!true)).S (true, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB (fanLevel true 0).Lst ((cbpGeom (!true)).S (true, true, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB (fanLevel true 0).NL ((cbpGeom (!true)).S (true, true, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_1_leftX :
-    (disjB (fanLevel true 0).Lst (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) && disjB (fanLevel true 0).Lst (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB (fanLevel true 0).NL (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) && disjB (fanLevel true 0).NL (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB (fanLevel true 0).Lst (cbpGeom (!true)).NL (V (-1)
+        (Tile.Construction.Passes.Fan.Core.bayZ 1)) && disjB (fanLevel true 0).Lst
+        (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB (fanLevel true 0).NL (cbpGeom (!true)).NL (V (-1)
+          (Tile.Construction.Passes.Fan.Core.bayZ 1)) && disjB (fanLevel true 0).NL
+          (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_1_left :
-    pairLeft (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1) = true :=
-  pairLeft_of (D := (fanLevel true 0)) (D' := (cbpGeom (!true))) (dz := Tile.Construction.Passes.Fan.Core.bayZ 1)
+    pairLeft (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1) =
+        true :=
+  pairLeft_of (D := (fanLevel true 0)) (D' := (cbpGeom (!true)))
+      (dz := Tile.Construction.Passes.Fan.Core.bayZ 1)
     (all_fanDom fan_out_ok_true_0_1_leftA_0 fan_out_ok_true_0_1_leftA_1 fan_out_ok_true_0_1_leftA_2
       fan_out_ok_true_0_1_leftA_3 fan_out_ok_true_0_1_leftA_4 fan_out_ok_true_0_1_leftA_5)
     (all_fanDom fan_out_ok_true_0_1_leftB_0 fan_out_ok_true_0_1_leftB_1 fan_out_ok_true_0_1_leftB_2
@@ -1729,142 +2199,184 @@ theorem fan_out_ok_true_0_1_left :
       fan_out_ok_true_0_1_leftC_3)
     fan_out_ok_true_0_1_leftX
 
-theorem fan_out_ok_true_0_1 : pairOK (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1)
+theorem fan_out_ok_true_0_1 : pairOK (fanLevel true 0) (cbpGeom (!true))
+    (Tile.Construction.Passes.Fan.Core.bayZ 1)
     (couple 1) = true := by
   refine pairOK_of_parts (fun d hd => ?_) fan_out_ok_true_0_1_rest
     fan_out_ok_true_0_1_right fan_out_ok_true_0_1_left
-  simp only [fanLevel, Tile.Construction.Passes.Fan.Level.fanDom, List.mem_cons, List.mem_singleton, List.not_mem_nil,
+  simp only [fanLevel, Tile.Construction.Passes.Fan.Level.fanDom, List.mem_cons, List.mem_singleton,
+      List.not_mem_nil,
     or_false] at hd
   rcases hd with rfl | rfl | rfl | rfl | rfl | rfl
   exacts [fan_out_ok_true_0_1_same_0, fan_out_ok_true_0_1_same_1, fan_out_ok_true_0_1_same_2,
     fan_out_ok_true_0_1_same_3, fan_out_ok_true_0_1_same_4, fan_out_ok_true_0_1_same_5]
 
 theorem fan_out_ok_true_0_2_same_0 :
-    pairSameAt (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2) (couple 2)
+    pairSameAt (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2)
+        (couple 2)
     (false, false, 0) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_2_same_1 :
-    pairSameAt (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2) (couple 2)
+    pairSameAt (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2)
+        (couple 2)
     (false, false, 1) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_2_same_2 :
-    pairSameAt (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2) (couple 2)
+    pairSameAt (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2)
+        (couple 2)
     (false, false, 2) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_2_same_3 :
-    pairSameAt (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2) (couple 2)
+    pairSameAt (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2)
+        (couple 2)
     (true, false, 0) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_2_same_4 :
-    pairSameAt (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2) (couple 2)
+    pairSameAt (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2)
+        (couple 2)
     (true, false, 1) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_2_same_5 :
-    pairSameAt (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2) (couple 2)
+    pairSameAt (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2)
+        (couple 2)
     (true, false, 2) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_2_rest :
-    pairSameRest (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2) = true := by
+    pairSameRest (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2) =
+        true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_2_right :
-    pairRight (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2) = true := by
+    pairRight (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2) =
+        true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_2_leftA_0 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 0).S (false, false, 0)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 0).S (false, false, 0))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_2_leftA_1 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 0).S (false, false, 1)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 0).S (false, false, 1))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_2_leftA_2 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 0).S (false, false, 2)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 0).S (false, false, 2))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_2_leftA_3 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 0).S (true, false, 0)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 0).S (true, false, 0))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_2_leftA_4 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 0).S (true, false, 1)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 0).S (true, false, 1))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_2_leftA_5 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 0).S (true, false, 2)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 0).S (true, false, 2))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_2_leftB_0 :
-    (disjB ((fanLevel true 0).S (false, false, 0)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB ((fanLevel true 0).S (false, false, 0)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB ((fanLevel true 0).S (false, false, 0)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB ((fanLevel true 0).S (false, false, 0)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_2_leftB_1 :
-    (disjB ((fanLevel true 0).S (false, false, 1)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB ((fanLevel true 0).S (false, false, 1)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB ((fanLevel true 0).S (false, false, 1)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB ((fanLevel true 0).S (false, false, 1)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_2_leftB_2 :
-    (disjB ((fanLevel true 0).S (false, false, 2)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB ((fanLevel true 0).S (false, false, 2)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB ((fanLevel true 0).S (false, false, 2)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB ((fanLevel true 0).S (false, false, 2)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_2_leftB_3 :
-    (disjB ((fanLevel true 0).S (true, false, 0)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB ((fanLevel true 0).S (true, false, 0)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB ((fanLevel true 0).S (true, false, 0)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB ((fanLevel true 0).S (true, false, 0)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_2_leftB_4 :
-    (disjB ((fanLevel true 0).S (true, false, 1)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB ((fanLevel true 0).S (true, false, 1)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB ((fanLevel true 0).S (true, false, 1)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB ((fanLevel true 0).S (true, false, 1)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_2_leftB_5 :
-    (disjB ((fanLevel true 0).S (true, false, 2)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB ((fanLevel true 0).S (true, false, 2)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB ((fanLevel true 0).S (true, false, 2)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB ((fanLevel true 0).S (true, false, 2)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_2_leftC_0 :
-    (disjB (fanLevel true 0).Lst ((cbpGeom (!true)).S (false, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB (fanLevel true 0).NL ((cbpGeom (!true)).S (false, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB (fanLevel true 0).Lst ((cbpGeom (!true)).S (false, false, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB (fanLevel true 0).NL ((cbpGeom (!true)).S (false, false, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_2_leftC_1 :
-    (disjB (fanLevel true 0).Lst ((cbpGeom (!true)).S (false, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB (fanLevel true 0).NL ((cbpGeom (!true)).S (false, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB (fanLevel true 0).Lst ((cbpGeom (!true)).S (false, true, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB (fanLevel true 0).NL ((cbpGeom (!true)).S (false, true, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_2_leftC_2 :
-    (disjB (fanLevel true 0).Lst ((cbpGeom (!true)).S (true, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB (fanLevel true 0).NL ((cbpGeom (!true)).S (true, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB (fanLevel true 0).Lst ((cbpGeom (!true)).S (true, false, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB (fanLevel true 0).NL ((cbpGeom (!true)).S (true, false, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_2_leftC_3 :
-    (disjB (fanLevel true 0).Lst ((cbpGeom (!true)).S (true, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB (fanLevel true 0).NL ((cbpGeom (!true)).S (true, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB (fanLevel true 0).Lst ((cbpGeom (!true)).S (true, true, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB (fanLevel true 0).NL ((cbpGeom (!true)).S (true, true, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_2_leftX :
-    (disjB (fanLevel true 0).Lst (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) && disjB (fanLevel true 0).Lst (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB (fanLevel true 0).NL (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) && disjB (fanLevel true 0).NL (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB (fanLevel true 0).Lst (cbpGeom (!true)).NL (V (-1)
+        (Tile.Construction.Passes.Fan.Core.bayZ 2)) && disjB (fanLevel true 0).Lst
+        (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB (fanLevel true 0).NL (cbpGeom (!true)).NL (V (-1)
+          (Tile.Construction.Passes.Fan.Core.bayZ 2)) && disjB (fanLevel true 0).NL
+          (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_0_2_left :
-    pairLeft (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2) = true :=
-  pairLeft_of (D := (fanLevel true 0)) (D' := (cbpGeom (!true))) (dz := Tile.Construction.Passes.Fan.Core.bayZ 2)
+    pairLeft (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2) =
+        true :=
+  pairLeft_of (D := (fanLevel true 0)) (D' := (cbpGeom (!true)))
+      (dz := Tile.Construction.Passes.Fan.Core.bayZ 2)
     (all_fanDom fan_out_ok_true_0_2_leftA_0 fan_out_ok_true_0_2_leftA_1 fan_out_ok_true_0_2_leftA_2
       fan_out_ok_true_0_2_leftA_3 fan_out_ok_true_0_2_leftA_4 fan_out_ok_true_0_2_leftA_5)
     (all_fanDom fan_out_ok_true_0_2_leftB_0 fan_out_ok_true_0_2_leftB_1 fan_out_ok_true_0_2_leftB_2
@@ -1873,142 +2385,184 @@ theorem fan_out_ok_true_0_2_left :
       fan_out_ok_true_0_2_leftC_3)
     fan_out_ok_true_0_2_leftX
 
-theorem fan_out_ok_true_0_2 : pairOK (fanLevel true 0) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2)
+theorem fan_out_ok_true_0_2 : pairOK (fanLevel true 0) (cbpGeom (!true))
+    (Tile.Construction.Passes.Fan.Core.bayZ 2)
     (couple 2) = true := by
   refine pairOK_of_parts (fun d hd => ?_) fan_out_ok_true_0_2_rest
     fan_out_ok_true_0_2_right fan_out_ok_true_0_2_left
-  simp only [fanLevel, Tile.Construction.Passes.Fan.Level.fanDom, List.mem_cons, List.mem_singleton, List.not_mem_nil,
+  simp only [fanLevel, Tile.Construction.Passes.Fan.Level.fanDom, List.mem_cons, List.mem_singleton,
+      List.not_mem_nil,
     or_false] at hd
   rcases hd with rfl | rfl | rfl | rfl | rfl | rfl
   exacts [fan_out_ok_true_0_2_same_0, fan_out_ok_true_0_2_same_1, fan_out_ok_true_0_2_same_2,
     fan_out_ok_true_0_2_same_3, fan_out_ok_true_0_2_same_4, fan_out_ok_true_0_2_same_5]
 
 theorem fan_out_ok_true_1_0_same_0 :
-    pairSameAt (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0) (couple 0)
+    pairSameAt (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0)
+        (couple 0)
     (false, false, 0) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_0_same_1 :
-    pairSameAt (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0) (couple 0)
+    pairSameAt (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0)
+        (couple 0)
     (false, false, 1) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_0_same_2 :
-    pairSameAt (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0) (couple 0)
+    pairSameAt (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0)
+        (couple 0)
     (false, false, 2) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_0_same_3 :
-    pairSameAt (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0) (couple 0)
+    pairSameAt (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0)
+        (couple 0)
     (true, false, 0) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_0_same_4 :
-    pairSameAt (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0) (couple 0)
+    pairSameAt (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0)
+        (couple 0)
     (true, false, 1) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_0_same_5 :
-    pairSameAt (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0) (couple 0)
+    pairSameAt (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0)
+        (couple 0)
     (true, false, 2) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_0_rest :
-    pairSameRest (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0) = true := by
+    pairSameRest (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0) =
+        true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_0_right :
-    pairRight (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0) = true := by
+    pairRight (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0) =
+        true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_0_leftA_0 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 1).S (false, false, 0)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 1).S (false, false, 0))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_0_leftA_1 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 1).S (false, false, 1)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 1).S (false, false, 1))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_0_leftA_2 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 1).S (false, false, 2)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 1).S (false, false, 2))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_0_leftA_3 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 1).S (true, false, 0)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 1).S (true, false, 0))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_0_leftA_4 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 1).S (true, false, 1)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 1).S (true, false, 1))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_0_leftA_5 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 1).S (true, false, 2)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 1).S (true, false, 2))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_0_leftB_0 :
-    (disjB ((fanLevel true 1).S (false, false, 0)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB ((fanLevel true 1).S (false, false, 0)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB ((fanLevel true 1).S (false, false, 0)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB ((fanLevel true 1).S (false, false, 0)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_0_leftB_1 :
-    (disjB ((fanLevel true 1).S (false, false, 1)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB ((fanLevel true 1).S (false, false, 1)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB ((fanLevel true 1).S (false, false, 1)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB ((fanLevel true 1).S (false, false, 1)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_0_leftB_2 :
-    (disjB ((fanLevel true 1).S (false, false, 2)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB ((fanLevel true 1).S (false, false, 2)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB ((fanLevel true 1).S (false, false, 2)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB ((fanLevel true 1).S (false, false, 2)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_0_leftB_3 :
-    (disjB ((fanLevel true 1).S (true, false, 0)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB ((fanLevel true 1).S (true, false, 0)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB ((fanLevel true 1).S (true, false, 0)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB ((fanLevel true 1).S (true, false, 0)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_0_leftB_4 :
-    (disjB ((fanLevel true 1).S (true, false, 1)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB ((fanLevel true 1).S (true, false, 1)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB ((fanLevel true 1).S (true, false, 1)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB ((fanLevel true 1).S (true, false, 1)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_0_leftB_5 :
-    (disjB ((fanLevel true 1).S (true, false, 2)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB ((fanLevel true 1).S (true, false, 2)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB ((fanLevel true 1).S (true, false, 2)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB ((fanLevel true 1).S (true, false, 2)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_0_leftC_0 :
-    (disjB (fanLevel true 1).Lst ((cbpGeom (!true)).S (false, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB (fanLevel true 1).NL ((cbpGeom (!true)).S (false, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB (fanLevel true 1).Lst ((cbpGeom (!true)).S (false, false, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB (fanLevel true 1).NL ((cbpGeom (!true)).S (false, false, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_0_leftC_1 :
-    (disjB (fanLevel true 1).Lst ((cbpGeom (!true)).S (false, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB (fanLevel true 1).NL ((cbpGeom (!true)).S (false, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB (fanLevel true 1).Lst ((cbpGeom (!true)).S (false, true, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB (fanLevel true 1).NL ((cbpGeom (!true)).S (false, true, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_0_leftC_2 :
-    (disjB (fanLevel true 1).Lst ((cbpGeom (!true)).S (true, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB (fanLevel true 1).NL ((cbpGeom (!true)).S (true, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB (fanLevel true 1).Lst ((cbpGeom (!true)).S (true, false, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB (fanLevel true 1).NL ((cbpGeom (!true)).S (true, false, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_0_leftC_3 :
-    (disjB (fanLevel true 1).Lst ((cbpGeom (!true)).S (true, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB (fanLevel true 1).NL ((cbpGeom (!true)).S (true, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB (fanLevel true 1).Lst ((cbpGeom (!true)).S (true, true, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB (fanLevel true 1).NL ((cbpGeom (!true)).S (true, true, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_0_leftX :
-    (disjB (fanLevel true 1).Lst (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) && disjB (fanLevel true 1).Lst (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB (fanLevel true 1).NL (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) && disjB (fanLevel true 1).NL (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB (fanLevel true 1).Lst (cbpGeom (!true)).NL (V (-1)
+        (Tile.Construction.Passes.Fan.Core.bayZ 0)) && disjB (fanLevel true 1).Lst
+        (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB (fanLevel true 1).NL (cbpGeom (!true)).NL (V (-1)
+          (Tile.Construction.Passes.Fan.Core.bayZ 0)) && disjB (fanLevel true 1).NL
+          (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_0_left :
-    pairLeft (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0) = true :=
-  pairLeft_of (D := (fanLevel true 1)) (D' := (cbpGeom (!true))) (dz := Tile.Construction.Passes.Fan.Core.bayZ 0)
+    pairLeft (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0) =
+        true :=
+  pairLeft_of (D := (fanLevel true 1)) (D' := (cbpGeom (!true)))
+      (dz := Tile.Construction.Passes.Fan.Core.bayZ 0)
     (all_fanDom fan_out_ok_true_1_0_leftA_0 fan_out_ok_true_1_0_leftA_1 fan_out_ok_true_1_0_leftA_2
       fan_out_ok_true_1_0_leftA_3 fan_out_ok_true_1_0_leftA_4 fan_out_ok_true_1_0_leftA_5)
     (all_fanDom fan_out_ok_true_1_0_leftB_0 fan_out_ok_true_1_0_leftB_1 fan_out_ok_true_1_0_leftB_2
@@ -2017,142 +2571,184 @@ theorem fan_out_ok_true_1_0_left :
       fan_out_ok_true_1_0_leftC_3)
     fan_out_ok_true_1_0_leftX
 
-theorem fan_out_ok_true_1_0 : pairOK (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0)
+theorem fan_out_ok_true_1_0 : pairOK (fanLevel true 1) (cbpGeom (!true))
+    (Tile.Construction.Passes.Fan.Core.bayZ 0)
     (couple 0) = true := by
   refine pairOK_of_parts (fun d hd => ?_) fan_out_ok_true_1_0_rest
     fan_out_ok_true_1_0_right fan_out_ok_true_1_0_left
-  simp only [fanLevel, Tile.Construction.Passes.Fan.Level.fanDom, List.mem_cons, List.mem_singleton, List.not_mem_nil,
+  simp only [fanLevel, Tile.Construction.Passes.Fan.Level.fanDom, List.mem_cons, List.mem_singleton,
+      List.not_mem_nil,
     or_false] at hd
   rcases hd with rfl | rfl | rfl | rfl | rfl | rfl
   exacts [fan_out_ok_true_1_0_same_0, fan_out_ok_true_1_0_same_1, fan_out_ok_true_1_0_same_2,
     fan_out_ok_true_1_0_same_3, fan_out_ok_true_1_0_same_4, fan_out_ok_true_1_0_same_5]
 
 theorem fan_out_ok_true_1_1_same_0 :
-    pairSameAt (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1) (couple 1)
+    pairSameAt (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1)
+        (couple 1)
     (false, false, 0) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_1_same_1 :
-    pairSameAt (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1) (couple 1)
+    pairSameAt (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1)
+        (couple 1)
     (false, false, 1) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_1_same_2 :
-    pairSameAt (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1) (couple 1)
+    pairSameAt (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1)
+        (couple 1)
     (false, false, 2) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_1_same_3 :
-    pairSameAt (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1) (couple 1)
+    pairSameAt (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1)
+        (couple 1)
     (true, false, 0) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_1_same_4 :
-    pairSameAt (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1) (couple 1)
+    pairSameAt (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1)
+        (couple 1)
     (true, false, 1) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_1_same_5 :
-    pairSameAt (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1) (couple 1)
+    pairSameAt (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1)
+        (couple 1)
     (true, false, 2) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_1_rest :
-    pairSameRest (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1) = true := by
+    pairSameRest (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1) =
+        true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_1_right :
-    pairRight (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1) = true := by
+    pairRight (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1) =
+        true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_1_leftA_0 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 1).S (false, false, 0)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 1).S (false, false, 0))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_1_leftA_1 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 1).S (false, false, 1)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 1).S (false, false, 1))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_1_leftA_2 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 1).S (false, false, 2)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 1).S (false, false, 2))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_1_leftA_3 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 1).S (true, false, 0)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 1).S (true, false, 0))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_1_leftA_4 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 1).S (true, false, 1)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 1).S (true, false, 1))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_1_leftA_5 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 1).S (true, false, 2)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 1).S (true, false, 2))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_1_leftB_0 :
-    (disjB ((fanLevel true 1).S (false, false, 0)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB ((fanLevel true 1).S (false, false, 0)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB ((fanLevel true 1).S (false, false, 0)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB ((fanLevel true 1).S (false, false, 0)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_1_leftB_1 :
-    (disjB ((fanLevel true 1).S (false, false, 1)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB ((fanLevel true 1).S (false, false, 1)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB ((fanLevel true 1).S (false, false, 1)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB ((fanLevel true 1).S (false, false, 1)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_1_leftB_2 :
-    (disjB ((fanLevel true 1).S (false, false, 2)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB ((fanLevel true 1).S (false, false, 2)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB ((fanLevel true 1).S (false, false, 2)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB ((fanLevel true 1).S (false, false, 2)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_1_leftB_3 :
-    (disjB ((fanLevel true 1).S (true, false, 0)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB ((fanLevel true 1).S (true, false, 0)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB ((fanLevel true 1).S (true, false, 0)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB ((fanLevel true 1).S (true, false, 0)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_1_leftB_4 :
-    (disjB ((fanLevel true 1).S (true, false, 1)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB ((fanLevel true 1).S (true, false, 1)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB ((fanLevel true 1).S (true, false, 1)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB ((fanLevel true 1).S (true, false, 1)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_1_leftB_5 :
-    (disjB ((fanLevel true 1).S (true, false, 2)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB ((fanLevel true 1).S (true, false, 2)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB ((fanLevel true 1).S (true, false, 2)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB ((fanLevel true 1).S (true, false, 2)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_1_leftC_0 :
-    (disjB (fanLevel true 1).Lst ((cbpGeom (!true)).S (false, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB (fanLevel true 1).NL ((cbpGeom (!true)).S (false, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB (fanLevel true 1).Lst ((cbpGeom (!true)).S (false, false, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB (fanLevel true 1).NL ((cbpGeom (!true)).S (false, false, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_1_leftC_1 :
-    (disjB (fanLevel true 1).Lst ((cbpGeom (!true)).S (false, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB (fanLevel true 1).NL ((cbpGeom (!true)).S (false, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB (fanLevel true 1).Lst ((cbpGeom (!true)).S (false, true, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB (fanLevel true 1).NL ((cbpGeom (!true)).S (false, true, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_1_leftC_2 :
-    (disjB (fanLevel true 1).Lst ((cbpGeom (!true)).S (true, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB (fanLevel true 1).NL ((cbpGeom (!true)).S (true, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB (fanLevel true 1).Lst ((cbpGeom (!true)).S (true, false, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB (fanLevel true 1).NL ((cbpGeom (!true)).S (true, false, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_1_leftC_3 :
-    (disjB (fanLevel true 1).Lst ((cbpGeom (!true)).S (true, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB (fanLevel true 1).NL ((cbpGeom (!true)).S (true, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB (fanLevel true 1).Lst ((cbpGeom (!true)).S (true, true, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB (fanLevel true 1).NL ((cbpGeom (!true)).S (true, true, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_1_leftX :
-    (disjB (fanLevel true 1).Lst (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) && disjB (fanLevel true 1).Lst (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB (fanLevel true 1).NL (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) && disjB (fanLevel true 1).NL (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB (fanLevel true 1).Lst (cbpGeom (!true)).NL (V (-1)
+        (Tile.Construction.Passes.Fan.Core.bayZ 1)) && disjB (fanLevel true 1).Lst
+        (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB (fanLevel true 1).NL (cbpGeom (!true)).NL (V (-1)
+          (Tile.Construction.Passes.Fan.Core.bayZ 1)) && disjB (fanLevel true 1).NL
+          (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_1_left :
-    pairLeft (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1) = true :=
-  pairLeft_of (D := (fanLevel true 1)) (D' := (cbpGeom (!true))) (dz := Tile.Construction.Passes.Fan.Core.bayZ 1)
+    pairLeft (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1) =
+        true :=
+  pairLeft_of (D := (fanLevel true 1)) (D' := (cbpGeom (!true)))
+      (dz := Tile.Construction.Passes.Fan.Core.bayZ 1)
     (all_fanDom fan_out_ok_true_1_1_leftA_0 fan_out_ok_true_1_1_leftA_1 fan_out_ok_true_1_1_leftA_2
       fan_out_ok_true_1_1_leftA_3 fan_out_ok_true_1_1_leftA_4 fan_out_ok_true_1_1_leftA_5)
     (all_fanDom fan_out_ok_true_1_1_leftB_0 fan_out_ok_true_1_1_leftB_1 fan_out_ok_true_1_1_leftB_2
@@ -2161,142 +2757,184 @@ theorem fan_out_ok_true_1_1_left :
       fan_out_ok_true_1_1_leftC_3)
     fan_out_ok_true_1_1_leftX
 
-theorem fan_out_ok_true_1_1 : pairOK (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1)
+theorem fan_out_ok_true_1_1 : pairOK (fanLevel true 1) (cbpGeom (!true))
+    (Tile.Construction.Passes.Fan.Core.bayZ 1)
     (couple 1) = true := by
   refine pairOK_of_parts (fun d hd => ?_) fan_out_ok_true_1_1_rest
     fan_out_ok_true_1_1_right fan_out_ok_true_1_1_left
-  simp only [fanLevel, Tile.Construction.Passes.Fan.Level.fanDom, List.mem_cons, List.mem_singleton, List.not_mem_nil,
+  simp only [fanLevel, Tile.Construction.Passes.Fan.Level.fanDom, List.mem_cons, List.mem_singleton,
+      List.not_mem_nil,
     or_false] at hd
   rcases hd with rfl | rfl | rfl | rfl | rfl | rfl
   exacts [fan_out_ok_true_1_1_same_0, fan_out_ok_true_1_1_same_1, fan_out_ok_true_1_1_same_2,
     fan_out_ok_true_1_1_same_3, fan_out_ok_true_1_1_same_4, fan_out_ok_true_1_1_same_5]
 
 theorem fan_out_ok_true_1_2_same_0 :
-    pairSameAt (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2) (couple 2)
+    pairSameAt (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2)
+        (couple 2)
     (false, false, 0) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_2_same_1 :
-    pairSameAt (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2) (couple 2)
+    pairSameAt (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2)
+        (couple 2)
     (false, false, 1) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_2_same_2 :
-    pairSameAt (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2) (couple 2)
+    pairSameAt (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2)
+        (couple 2)
     (false, false, 2) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_2_same_3 :
-    pairSameAt (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2) (couple 2)
+    pairSameAt (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2)
+        (couple 2)
     (true, false, 0) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_2_same_4 :
-    pairSameAt (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2) (couple 2)
+    pairSameAt (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2)
+        (couple 2)
     (true, false, 1) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_2_same_5 :
-    pairSameAt (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2) (couple 2)
+    pairSameAt (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2)
+        (couple 2)
     (true, false, 2) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_2_rest :
-    pairSameRest (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2) = true := by
+    pairSameRest (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2) =
+        true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_2_right :
-    pairRight (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2) = true := by
+    pairRight (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2) =
+        true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_2_leftA_0 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 1).S (false, false, 0)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 1).S (false, false, 0))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_2_leftA_1 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 1).S (false, false, 1)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 1).S (false, false, 1))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_2_leftA_2 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 1).S (false, false, 2)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 1).S (false, false, 2))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_2_leftA_3 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 1).S (true, false, 0)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 1).S (true, false, 0))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_2_leftA_4 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 1).S (true, false, 1)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 1).S (true, false, 1))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_2_leftA_5 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 1).S (true, false, 2)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 1).S (true, false, 2))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_2_leftB_0 :
-    (disjB ((fanLevel true 1).S (false, false, 0)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB ((fanLevel true 1).S (false, false, 0)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB ((fanLevel true 1).S (false, false, 0)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB ((fanLevel true 1).S (false, false, 0)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_2_leftB_1 :
-    (disjB ((fanLevel true 1).S (false, false, 1)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB ((fanLevel true 1).S (false, false, 1)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB ((fanLevel true 1).S (false, false, 1)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB ((fanLevel true 1).S (false, false, 1)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_2_leftB_2 :
-    (disjB ((fanLevel true 1).S (false, false, 2)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB ((fanLevel true 1).S (false, false, 2)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB ((fanLevel true 1).S (false, false, 2)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB ((fanLevel true 1).S (false, false, 2)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_2_leftB_3 :
-    (disjB ((fanLevel true 1).S (true, false, 0)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB ((fanLevel true 1).S (true, false, 0)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB ((fanLevel true 1).S (true, false, 0)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB ((fanLevel true 1).S (true, false, 0)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_2_leftB_4 :
-    (disjB ((fanLevel true 1).S (true, false, 1)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB ((fanLevel true 1).S (true, false, 1)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB ((fanLevel true 1).S (true, false, 1)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB ((fanLevel true 1).S (true, false, 1)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_2_leftB_5 :
-    (disjB ((fanLevel true 1).S (true, false, 2)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB ((fanLevel true 1).S (true, false, 2)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB ((fanLevel true 1).S (true, false, 2)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB ((fanLevel true 1).S (true, false, 2)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_2_leftC_0 :
-    (disjB (fanLevel true 1).Lst ((cbpGeom (!true)).S (false, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB (fanLevel true 1).NL ((cbpGeom (!true)).S (false, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB (fanLevel true 1).Lst ((cbpGeom (!true)).S (false, false, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB (fanLevel true 1).NL ((cbpGeom (!true)).S (false, false, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_2_leftC_1 :
-    (disjB (fanLevel true 1).Lst ((cbpGeom (!true)).S (false, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB (fanLevel true 1).NL ((cbpGeom (!true)).S (false, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB (fanLevel true 1).Lst ((cbpGeom (!true)).S (false, true, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB (fanLevel true 1).NL ((cbpGeom (!true)).S (false, true, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_2_leftC_2 :
-    (disjB (fanLevel true 1).Lst ((cbpGeom (!true)).S (true, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB (fanLevel true 1).NL ((cbpGeom (!true)).S (true, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB (fanLevel true 1).Lst ((cbpGeom (!true)).S (true, false, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB (fanLevel true 1).NL ((cbpGeom (!true)).S (true, false, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_2_leftC_3 :
-    (disjB (fanLevel true 1).Lst ((cbpGeom (!true)).S (true, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB (fanLevel true 1).NL ((cbpGeom (!true)).S (true, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB (fanLevel true 1).Lst ((cbpGeom (!true)).S (true, true, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB (fanLevel true 1).NL ((cbpGeom (!true)).S (true, true, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_2_leftX :
-    (disjB (fanLevel true 1).Lst (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) && disjB (fanLevel true 1).Lst (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB (fanLevel true 1).NL (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) && disjB (fanLevel true 1).NL (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB (fanLevel true 1).Lst (cbpGeom (!true)).NL (V (-1)
+        (Tile.Construction.Passes.Fan.Core.bayZ 2)) && disjB (fanLevel true 1).Lst
+        (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB (fanLevel true 1).NL (cbpGeom (!true)).NL (V (-1)
+          (Tile.Construction.Passes.Fan.Core.bayZ 2)) && disjB (fanLevel true 1).NL
+          (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_1_2_left :
-    pairLeft (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2) = true :=
-  pairLeft_of (D := (fanLevel true 1)) (D' := (cbpGeom (!true))) (dz := Tile.Construction.Passes.Fan.Core.bayZ 2)
+    pairLeft (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2) =
+        true :=
+  pairLeft_of (D := (fanLevel true 1)) (D' := (cbpGeom (!true)))
+      (dz := Tile.Construction.Passes.Fan.Core.bayZ 2)
     (all_fanDom fan_out_ok_true_1_2_leftA_0 fan_out_ok_true_1_2_leftA_1 fan_out_ok_true_1_2_leftA_2
       fan_out_ok_true_1_2_leftA_3 fan_out_ok_true_1_2_leftA_4 fan_out_ok_true_1_2_leftA_5)
     (all_fanDom fan_out_ok_true_1_2_leftB_0 fan_out_ok_true_1_2_leftB_1 fan_out_ok_true_1_2_leftB_2
@@ -2305,142 +2943,184 @@ theorem fan_out_ok_true_1_2_left :
       fan_out_ok_true_1_2_leftC_3)
     fan_out_ok_true_1_2_leftX
 
-theorem fan_out_ok_true_1_2 : pairOK (fanLevel true 1) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2)
+theorem fan_out_ok_true_1_2 : pairOK (fanLevel true 1) (cbpGeom (!true))
+    (Tile.Construction.Passes.Fan.Core.bayZ 2)
     (couple 2) = true := by
   refine pairOK_of_parts (fun d hd => ?_) fan_out_ok_true_1_2_rest
     fan_out_ok_true_1_2_right fan_out_ok_true_1_2_left
-  simp only [fanLevel, Tile.Construction.Passes.Fan.Level.fanDom, List.mem_cons, List.mem_singleton, List.not_mem_nil,
+  simp only [fanLevel, Tile.Construction.Passes.Fan.Level.fanDom, List.mem_cons, List.mem_singleton,
+      List.not_mem_nil,
     or_false] at hd
   rcases hd with rfl | rfl | rfl | rfl | rfl | rfl
   exacts [fan_out_ok_true_1_2_same_0, fan_out_ok_true_1_2_same_1, fan_out_ok_true_1_2_same_2,
     fan_out_ok_true_1_2_same_3, fan_out_ok_true_1_2_same_4, fan_out_ok_true_1_2_same_5]
 
 theorem fan_out_ok_true_2_0_same_0 :
-    pairSameAt (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0) (couple 0)
+    pairSameAt (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0)
+        (couple 0)
     (false, false, 0) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_0_same_1 :
-    pairSameAt (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0) (couple 0)
+    pairSameAt (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0)
+        (couple 0)
     (false, false, 1) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_0_same_2 :
-    pairSameAt (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0) (couple 0)
+    pairSameAt (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0)
+        (couple 0)
     (false, false, 2) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_0_same_3 :
-    pairSameAt (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0) (couple 0)
+    pairSameAt (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0)
+        (couple 0)
     (true, false, 0) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_0_same_4 :
-    pairSameAt (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0) (couple 0)
+    pairSameAt (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0)
+        (couple 0)
     (true, false, 1) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_0_same_5 :
-    pairSameAt (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0) (couple 0)
+    pairSameAt (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0)
+        (couple 0)
     (true, false, 2) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_0_rest :
-    pairSameRest (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0) = true := by
+    pairSameRest (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0) =
+        true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_0_right :
-    pairRight (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0) = true := by
+    pairRight (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0) =
+        true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_0_leftA_0 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 2).S (false, false, 0)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 2).S (false, false, 0))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_0_leftA_1 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 2).S (false, false, 1)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 2).S (false, false, 1))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_0_leftA_2 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 2).S (false, false, 2)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 2).S (false, false, 2))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_0_leftA_3 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 2).S (true, false, 0)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 2).S (true, false, 0))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_0_leftA_4 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 2).S (true, false, 1)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 2).S (true, false, 1))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_0_leftA_5 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 2).S (true, false, 2)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 2).S (true, false, 2))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_0_leftB_0 :
-    (disjB ((fanLevel true 2).S (false, false, 0)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB ((fanLevel true 2).S (false, false, 0)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB ((fanLevel true 2).S (false, false, 0)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB ((fanLevel true 2).S (false, false, 0)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_0_leftB_1 :
-    (disjB ((fanLevel true 2).S (false, false, 1)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB ((fanLevel true 2).S (false, false, 1)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB ((fanLevel true 2).S (false, false, 1)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB ((fanLevel true 2).S (false, false, 1)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_0_leftB_2 :
-    (disjB ((fanLevel true 2).S (false, false, 2)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB ((fanLevel true 2).S (false, false, 2)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB ((fanLevel true 2).S (false, false, 2)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB ((fanLevel true 2).S (false, false, 2)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_0_leftB_3 :
-    (disjB ((fanLevel true 2).S (true, false, 0)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB ((fanLevel true 2).S (true, false, 0)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB ((fanLevel true 2).S (true, false, 0)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB ((fanLevel true 2).S (true, false, 0)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_0_leftB_4 :
-    (disjB ((fanLevel true 2).S (true, false, 1)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB ((fanLevel true 2).S (true, false, 1)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB ((fanLevel true 2).S (true, false, 1)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB ((fanLevel true 2).S (true, false, 1)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_0_leftB_5 :
-    (disjB ((fanLevel true 2).S (true, false, 2)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB ((fanLevel true 2).S (true, false, 2)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB ((fanLevel true 2).S (true, false, 2)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB ((fanLevel true 2).S (true, false, 2)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_0_leftC_0 :
-    (disjB (fanLevel true 2).Lst ((cbpGeom (!true)).S (false, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB (fanLevel true 2).NL ((cbpGeom (!true)).S (false, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB (fanLevel true 2).Lst ((cbpGeom (!true)).S (false, false, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB (fanLevel true 2).NL ((cbpGeom (!true)).S (false, false, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_0_leftC_1 :
-    (disjB (fanLevel true 2).Lst ((cbpGeom (!true)).S (false, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB (fanLevel true 2).NL ((cbpGeom (!true)).S (false, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB (fanLevel true 2).Lst ((cbpGeom (!true)).S (false, true, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB (fanLevel true 2).NL ((cbpGeom (!true)).S (false, true, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_0_leftC_2 :
-    (disjB (fanLevel true 2).Lst ((cbpGeom (!true)).S (true, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB (fanLevel true 2).NL ((cbpGeom (!true)).S (true, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB (fanLevel true 2).Lst ((cbpGeom (!true)).S (true, false, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB (fanLevel true 2).NL ((cbpGeom (!true)).S (true, false, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_0_leftC_3 :
-    (disjB (fanLevel true 2).Lst ((cbpGeom (!true)).S (true, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB (fanLevel true 2).NL ((cbpGeom (!true)).S (true, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB (fanLevel true 2).Lst ((cbpGeom (!true)).S (true, true, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB (fanLevel true 2).NL ((cbpGeom (!true)).S (true, true, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_0_leftX :
-    (disjB (fanLevel true 2).Lst (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) && disjB (fanLevel true 2).Lst (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
-      disjB (fanLevel true 2).NL (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) && disjB (fanLevel true 2).NL (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
+    (disjB (fanLevel true 2).Lst (cbpGeom (!true)).NL (V (-1)
+        (Tile.Construction.Passes.Fan.Core.bayZ 0)) && disjB (fanLevel true 2).Lst
+        (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0)) &&
+      disjB (fanLevel true 2).NL (cbpGeom (!true)).NL (V (-1)
+          (Tile.Construction.Passes.Fan.Core.bayZ 0)) && disjB (fanLevel true 2).NL
+          (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 0))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_0_left :
-    pairLeft (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0) = true :=
-  pairLeft_of (D := (fanLevel true 2)) (D' := (cbpGeom (!true))) (dz := Tile.Construction.Passes.Fan.Core.bayZ 0)
+    pairLeft (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0) =
+        true :=
+  pairLeft_of (D := (fanLevel true 2)) (D' := (cbpGeom (!true)))
+      (dz := Tile.Construction.Passes.Fan.Core.bayZ 0)
     (all_fanDom fan_out_ok_true_2_0_leftA_0 fan_out_ok_true_2_0_leftA_1 fan_out_ok_true_2_0_leftA_2
       fan_out_ok_true_2_0_leftA_3 fan_out_ok_true_2_0_leftA_4 fan_out_ok_true_2_0_leftA_5)
     (all_fanDom fan_out_ok_true_2_0_leftB_0 fan_out_ok_true_2_0_leftB_1 fan_out_ok_true_2_0_leftB_2
@@ -2449,142 +3129,184 @@ theorem fan_out_ok_true_2_0_left :
       fan_out_ok_true_2_0_leftC_3)
     fan_out_ok_true_2_0_leftX
 
-theorem fan_out_ok_true_2_0 : pairOK (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 0)
+theorem fan_out_ok_true_2_0 : pairOK (fanLevel true 2) (cbpGeom (!true))
+    (Tile.Construction.Passes.Fan.Core.bayZ 0)
     (couple 0) = true := by
   refine pairOK_of_parts (fun d hd => ?_) fan_out_ok_true_2_0_rest
     fan_out_ok_true_2_0_right fan_out_ok_true_2_0_left
-  simp only [fanLevel, Tile.Construction.Passes.Fan.Level.fanDom, List.mem_cons, List.mem_singleton, List.not_mem_nil,
+  simp only [fanLevel, Tile.Construction.Passes.Fan.Level.fanDom, List.mem_cons, List.mem_singleton,
+      List.not_mem_nil,
     or_false] at hd
   rcases hd with rfl | rfl | rfl | rfl | rfl | rfl
   exacts [fan_out_ok_true_2_0_same_0, fan_out_ok_true_2_0_same_1, fan_out_ok_true_2_0_same_2,
     fan_out_ok_true_2_0_same_3, fan_out_ok_true_2_0_same_4, fan_out_ok_true_2_0_same_5]
 
 theorem fan_out_ok_true_2_1_same_0 :
-    pairSameAt (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1) (couple 1)
+    pairSameAt (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1)
+        (couple 1)
     (false, false, 0) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_1_same_1 :
-    pairSameAt (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1) (couple 1)
+    pairSameAt (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1)
+        (couple 1)
     (false, false, 1) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_1_same_2 :
-    pairSameAt (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1) (couple 1)
+    pairSameAt (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1)
+        (couple 1)
     (false, false, 2) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_1_same_3 :
-    pairSameAt (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1) (couple 1)
+    pairSameAt (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1)
+        (couple 1)
     (true, false, 0) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_1_same_4 :
-    pairSameAt (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1) (couple 1)
+    pairSameAt (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1)
+        (couple 1)
     (true, false, 1) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_1_same_5 :
-    pairSameAt (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1) (couple 1)
+    pairSameAt (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1)
+        (couple 1)
     (true, false, 2) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_1_rest :
-    pairSameRest (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1) = true := by
+    pairSameRest (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1) =
+        true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_1_right :
-    pairRight (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1) = true := by
+    pairRight (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1) =
+        true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_1_leftA_0 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 2).S (false, false, 0)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 2).S (false, false, 0))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_1_leftA_1 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 2).S (false, false, 1)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 2).S (false, false, 1))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_1_leftA_2 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 2).S (false, false, 2)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 2).S (false, false, 2))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_1_leftA_3 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 2).S (true, false, 0)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 2).S (true, false, 0))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_1_leftA_4 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 2).S (true, false, 1)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 2).S (true, false, 1))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_1_leftA_5 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 2).S (true, false, 2)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 2).S (true, false, 2))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_1_leftB_0 :
-    (disjB ((fanLevel true 2).S (false, false, 0)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB ((fanLevel true 2).S (false, false, 0)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB ((fanLevel true 2).S (false, false, 0)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB ((fanLevel true 2).S (false, false, 0)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_1_leftB_1 :
-    (disjB ((fanLevel true 2).S (false, false, 1)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB ((fanLevel true 2).S (false, false, 1)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB ((fanLevel true 2).S (false, false, 1)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB ((fanLevel true 2).S (false, false, 1)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_1_leftB_2 :
-    (disjB ((fanLevel true 2).S (false, false, 2)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB ((fanLevel true 2).S (false, false, 2)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB ((fanLevel true 2).S (false, false, 2)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB ((fanLevel true 2).S (false, false, 2)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_1_leftB_3 :
-    (disjB ((fanLevel true 2).S (true, false, 0)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB ((fanLevel true 2).S (true, false, 0)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB ((fanLevel true 2).S (true, false, 0)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB ((fanLevel true 2).S (true, false, 0)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_1_leftB_4 :
-    (disjB ((fanLevel true 2).S (true, false, 1)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB ((fanLevel true 2).S (true, false, 1)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB ((fanLevel true 2).S (true, false, 1)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB ((fanLevel true 2).S (true, false, 1)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_1_leftB_5 :
-    (disjB ((fanLevel true 2).S (true, false, 2)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB ((fanLevel true 2).S (true, false, 2)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB ((fanLevel true 2).S (true, false, 2)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB ((fanLevel true 2).S (true, false, 2)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_1_leftC_0 :
-    (disjB (fanLevel true 2).Lst ((cbpGeom (!true)).S (false, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB (fanLevel true 2).NL ((cbpGeom (!true)).S (false, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB (fanLevel true 2).Lst ((cbpGeom (!true)).S (false, false, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB (fanLevel true 2).NL ((cbpGeom (!true)).S (false, false, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_1_leftC_1 :
-    (disjB (fanLevel true 2).Lst ((cbpGeom (!true)).S (false, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB (fanLevel true 2).NL ((cbpGeom (!true)).S (false, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB (fanLevel true 2).Lst ((cbpGeom (!true)).S (false, true, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB (fanLevel true 2).NL ((cbpGeom (!true)).S (false, true, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_1_leftC_2 :
-    (disjB (fanLevel true 2).Lst ((cbpGeom (!true)).S (true, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB (fanLevel true 2).NL ((cbpGeom (!true)).S (true, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB (fanLevel true 2).Lst ((cbpGeom (!true)).S (true, false, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB (fanLevel true 2).NL ((cbpGeom (!true)).S (true, false, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_1_leftC_3 :
-    (disjB (fanLevel true 2).Lst ((cbpGeom (!true)).S (true, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB (fanLevel true 2).NL ((cbpGeom (!true)).S (true, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB (fanLevel true 2).Lst ((cbpGeom (!true)).S (true, true, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB (fanLevel true 2).NL ((cbpGeom (!true)).S (true, true, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_1_leftX :
-    (disjB (fanLevel true 2).Lst (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) && disjB (fanLevel true 2).Lst (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
-      disjB (fanLevel true 2).NL (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) && disjB (fanLevel true 2).NL (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
+    (disjB (fanLevel true 2).Lst (cbpGeom (!true)).NL (V (-1)
+        (Tile.Construction.Passes.Fan.Core.bayZ 1)) && disjB (fanLevel true 2).Lst
+        (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1)) &&
+      disjB (fanLevel true 2).NL (cbpGeom (!true)).NL (V (-1)
+          (Tile.Construction.Passes.Fan.Core.bayZ 1)) && disjB (fanLevel true 2).NL
+          (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 1))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_1_left :
-    pairLeft (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1) = true :=
-  pairLeft_of (D := (fanLevel true 2)) (D' := (cbpGeom (!true))) (dz := Tile.Construction.Passes.Fan.Core.bayZ 1)
+    pairLeft (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1) =
+        true :=
+  pairLeft_of (D := (fanLevel true 2)) (D' := (cbpGeom (!true)))
+      (dz := Tile.Construction.Passes.Fan.Core.bayZ 1)
     (all_fanDom fan_out_ok_true_2_1_leftA_0 fan_out_ok_true_2_1_leftA_1 fan_out_ok_true_2_1_leftA_2
       fan_out_ok_true_2_1_leftA_3 fan_out_ok_true_2_1_leftA_4 fan_out_ok_true_2_1_leftA_5)
     (all_fanDom fan_out_ok_true_2_1_leftB_0 fan_out_ok_true_2_1_leftB_1 fan_out_ok_true_2_1_leftB_2
@@ -2593,142 +3315,184 @@ theorem fan_out_ok_true_2_1_left :
       fan_out_ok_true_2_1_leftC_3)
     fan_out_ok_true_2_1_leftX
 
-theorem fan_out_ok_true_2_1 : pairOK (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 1)
+theorem fan_out_ok_true_2_1 : pairOK (fanLevel true 2) (cbpGeom (!true))
+    (Tile.Construction.Passes.Fan.Core.bayZ 1)
     (couple 1) = true := by
   refine pairOK_of_parts (fun d hd => ?_) fan_out_ok_true_2_1_rest
     fan_out_ok_true_2_1_right fan_out_ok_true_2_1_left
-  simp only [fanLevel, Tile.Construction.Passes.Fan.Level.fanDom, List.mem_cons, List.mem_singleton, List.not_mem_nil,
+  simp only [fanLevel, Tile.Construction.Passes.Fan.Level.fanDom, List.mem_cons, List.mem_singleton,
+      List.not_mem_nil,
     or_false] at hd
   rcases hd with rfl | rfl | rfl | rfl | rfl | rfl
   exacts [fan_out_ok_true_2_1_same_0, fan_out_ok_true_2_1_same_1, fan_out_ok_true_2_1_same_2,
     fan_out_ok_true_2_1_same_3, fan_out_ok_true_2_1_same_4, fan_out_ok_true_2_1_same_5]
 
 theorem fan_out_ok_true_2_2_same_0 :
-    pairSameAt (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2) (couple 2)
+    pairSameAt (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2)
+        (couple 2)
     (false, false, 0) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_2_same_1 :
-    pairSameAt (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2) (couple 2)
+    pairSameAt (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2)
+        (couple 2)
     (false, false, 1) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_2_same_2 :
-    pairSameAt (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2) (couple 2)
+    pairSameAt (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2)
+        (couple 2)
     (false, false, 2) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_2_same_3 :
-    pairSameAt (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2) (couple 2)
+    pairSameAt (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2)
+        (couple 2)
     (true, false, 0) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_2_same_4 :
-    pairSameAt (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2) (couple 2)
+    pairSameAt (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2)
+        (couple 2)
     (true, false, 1) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_2_same_5 :
-    pairSameAt (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2) (couple 2)
+    pairSameAt (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2)
+        (couple 2)
     (true, false, 2) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_2_rest :
-    pairSameRest (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2) = true := by
+    pairSameRest (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2) =
+        true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_2_right :
-    pairRight (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2) = true := by
+    pairRight (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2) =
+        true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_2_leftA_0 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 2).S (false, false, 0)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 2).S (false, false, 0))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_2_leftA_1 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 2).S (false, false, 1)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 2).S (false, false, 1))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_2_leftA_2 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 2).S (false, false, 2)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 2).S (false, false, 2))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_2_leftA_3 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 2).S (true, false, 0)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 2).S (true, false, 0))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_2_leftA_4 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 2).S (true, false, 1)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 2).S (true, false, 1))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_2_leftA_5 :
-    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 2).S (true, false, 2)) ((cbpGeom (!true)).S d')
+    ((cbpGeom (!true)).dom.all fun d' => disjB ((fanLevel true 2).S (true, false, 2))
+        ((cbpGeom (!true)).S d')
       (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_2_leftB_0 :
-    (disjB ((fanLevel true 2).S (false, false, 0)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB ((fanLevel true 2).S (false, false, 0)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB ((fanLevel true 2).S (false, false, 0)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB ((fanLevel true 2).S (false, false, 0)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_2_leftB_1 :
-    (disjB ((fanLevel true 2).S (false, false, 1)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB ((fanLevel true 2).S (false, false, 1)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB ((fanLevel true 2).S (false, false, 1)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB ((fanLevel true 2).S (false, false, 1)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_2_leftB_2 :
-    (disjB ((fanLevel true 2).S (false, false, 2)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB ((fanLevel true 2).S (false, false, 2)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB ((fanLevel true 2).S (false, false, 2)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB ((fanLevel true 2).S (false, false, 2)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_2_leftB_3 :
-    (disjB ((fanLevel true 2).S (true, false, 0)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB ((fanLevel true 2).S (true, false, 0)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB ((fanLevel true 2).S (true, false, 0)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB ((fanLevel true 2).S (true, false, 0)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_2_leftB_4 :
-    (disjB ((fanLevel true 2).S (true, false, 1)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB ((fanLevel true 2).S (true, false, 1)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB ((fanLevel true 2).S (true, false, 1)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB ((fanLevel true 2).S (true, false, 1)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_2_leftB_5 :
-    (disjB ((fanLevel true 2).S (true, false, 2)) (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB ((fanLevel true 2).S (true, false, 2)) (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB ((fanLevel true 2).S (true, false, 2)) (cbpGeom (!true)).NL
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB ((fanLevel true 2).S (true, false, 2)) (cbpGeom (!true)).Fst
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_2_leftC_0 :
-    (disjB (fanLevel true 2).Lst ((cbpGeom (!true)).S (false, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB (fanLevel true 2).NL ((cbpGeom (!true)).S (false, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB (fanLevel true 2).Lst ((cbpGeom (!true)).S (false, false, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB (fanLevel true 2).NL ((cbpGeom (!true)).S (false, false, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_2_leftC_1 :
-    (disjB (fanLevel true 2).Lst ((cbpGeom (!true)).S (false, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB (fanLevel true 2).NL ((cbpGeom (!true)).S (false, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB (fanLevel true 2).Lst ((cbpGeom (!true)).S (false, true, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB (fanLevel true 2).NL ((cbpGeom (!true)).S (false, true, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_2_leftC_2 :
-    (disjB (fanLevel true 2).Lst ((cbpGeom (!true)).S (true, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB (fanLevel true 2).NL ((cbpGeom (!true)).S (true, false, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB (fanLevel true 2).Lst ((cbpGeom (!true)).S (true, false, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB (fanLevel true 2).NL ((cbpGeom (!true)).S (true, false, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_2_leftC_3 :
-    (disjB (fanLevel true 2).Lst ((cbpGeom (!true)).S (true, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB (fanLevel true 2).NL ((cbpGeom (!true)).S (true, true, 0)) (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB (fanLevel true 2).Lst ((cbpGeom (!true)).S (true, true, 0))
+        (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB (fanLevel true 2).NL ((cbpGeom (!true)).S (true, true, 0))
+          (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_2_leftX :
-    (disjB (fanLevel true 2).Lst (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) && disjB (fanLevel true 2).Lst (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
-      disjB (fanLevel true 2).NL (cbpGeom (!true)).NL (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) && disjB (fanLevel true 2).NL (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
+    (disjB (fanLevel true 2).Lst (cbpGeom (!true)).NL (V (-1)
+        (Tile.Construction.Passes.Fan.Core.bayZ 2)) && disjB (fanLevel true 2).Lst
+        (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2)) &&
+      disjB (fanLevel true 2).NL (cbpGeom (!true)).NL (V (-1)
+          (Tile.Construction.Passes.Fan.Core.bayZ 2)) && disjB (fanLevel true 2).NL
+          (cbpGeom (!true)).Fst (V (-1) (Tile.Construction.Passes.Fan.Core.bayZ 2))) = true := by
   fan_out_close
 
 theorem fan_out_ok_true_2_2_left :
-    pairLeft (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2) = true :=
-  pairLeft_of (D := (fanLevel true 2)) (D' := (cbpGeom (!true))) (dz := Tile.Construction.Passes.Fan.Core.bayZ 2)
+    pairLeft (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2) =
+        true :=
+  pairLeft_of (D := (fanLevel true 2)) (D' := (cbpGeom (!true)))
+      (dz := Tile.Construction.Passes.Fan.Core.bayZ 2)
     (all_fanDom fan_out_ok_true_2_2_leftA_0 fan_out_ok_true_2_2_leftA_1 fan_out_ok_true_2_2_leftA_2
       fan_out_ok_true_2_2_leftA_3 fan_out_ok_true_2_2_leftA_4 fan_out_ok_true_2_2_leftA_5)
     (all_fanDom fan_out_ok_true_2_2_leftB_0 fan_out_ok_true_2_2_leftB_1 fan_out_ok_true_2_2_leftB_2
@@ -2737,11 +3501,13 @@ theorem fan_out_ok_true_2_2_left :
       fan_out_ok_true_2_2_leftC_3)
     fan_out_ok_true_2_2_leftX
 
-theorem fan_out_ok_true_2_2 : pairOK (fanLevel true 2) (cbpGeom (!true)) (Tile.Construction.Passes.Fan.Core.bayZ 2)
+theorem fan_out_ok_true_2_2 : pairOK (fanLevel true 2) (cbpGeom (!true))
+    (Tile.Construction.Passes.Fan.Core.bayZ 2)
     (couple 2) = true := by
   refine pairOK_of_parts (fun d hd => ?_) fan_out_ok_true_2_2_rest
     fan_out_ok_true_2_2_right fan_out_ok_true_2_2_left
-  simp only [fanLevel, Tile.Construction.Passes.Fan.Level.fanDom, List.mem_cons, List.mem_singleton, List.not_mem_nil,
+  simp only [fanLevel, Tile.Construction.Passes.Fan.Level.fanDom, List.mem_cons, List.mem_singleton,
+      List.not_mem_nil,
     or_false] at hd
   rcases hd with rfl | rfl | rfl | rfl | rfl | rfl
   exacts [fan_out_ok_true_2_2_same_0, fan_out_ok_true_2_2_same_1, fan_out_ok_true_2_2_same_2,
@@ -2749,7 +3515,8 @@ theorem fan_out_ok_true_2_2 : pairOK (fanLevel true 2) (cbpGeom (!true)) (Tile.C
 
 /-- **The coupled FAN/OUT level check.** -/
 theorem fan_out_ok (p : Bool) (bay b : Fin 3) :
-    pairOK (fanLevel p bay) (cbpLevel (!p)) (Tile.Construction.Passes.Fan.Core.bayZ b) (couple b) = true := by
+    pairOK (fanLevel p bay) (cbpLevel (!p)) (Tile.Construction.Passes.Fan.Core.bayZ b) (couple b) =
+        true := by
   rw [← Tile.Construction.Passes.Cbp.Level.cbpGeom_eq]
   cases p <;> fin_cases bay <;> fin_cases b
   · exact fan_out_ok_false_0_0

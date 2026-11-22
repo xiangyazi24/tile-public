@@ -67,7 +67,8 @@ def doubleTile (s : State) (b : Bool) (i : Fin 28) : PhysicalTile 3 Label :=
     if d = toward q prev then
       some (if i.val = 0 then .doubleIn false s b else .doubleEdge false s b ⟨i.val - 1, by omega⟩)
     else if d = toward q next then
-      some (if i.val + 1 < 28 then .doubleEdge false s b ⟨i.val, by omega⟩ else .doubleOut false s b)
+      some (if i.val + 1 < 28 then .doubleEdge false s b ⟨i.val, by omega⟩
+                                      else .doubleOut false s b)
     else none
 
 def doublePiece (s : State) (b : Bool) : List (Position 3 × PhysicalTile 3 Label) :=
@@ -77,11 +78,13 @@ def doublePiece (s : State) (b : Bool) : List (Position 3 × PhysicalTile 3 Labe
     (pos q.1 q.2.1 q.2.2, doubleTile s b i)
 
 /-- The direct even source undoes the entry-route patch on the initial LU. -/
-def reader (s : State) (b : Bool) (r : Tile.Construction.Prefix.PrefixStructuralReader.Role) : PhysicalTile 3 Label :=
+def reader (s : State) (b : Bool) (r : Tile.Construction.Prefix.PrefixStructuralReader.Role) :
+    PhysicalTile 3 Label :=
   if s = .head ∧ r = .lu then rawTile false s b r else readerTile false s b r
 
 def native (s : State) (b : Bool) : List (Position 3 × PhysicalTile 3 Label) :=
-  (([.lu,.ln,.pb,.bl,.en,.branch,.branchBack,.branchLow] : List Tile.Construction.Prefix.PrefixStructuralReader.Role).map
+  (([.lu,.ln,.pb,.bl,.en,.branch,.branchBack,.branchLow] :
+      List Tile.Construction.Prefix.PrefixStructuralReader.Role).map
     fun r => (readerPos b r, reader s b r)) ++
   (shiftedStorePiece false s b).map (fun (q,t) => (q,nativeStoreTile false s b q t)) ++
   (if hasTail s then doublePiece s b else []) ++

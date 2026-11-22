@@ -35,8 +35,10 @@ census, with no independent decoder-installation assumption. -/
 theorem seed_names_input (code : CanonicalTargetCode 2) (hcode : code.Valid)
     (hseed : code.seed.length = 1) :
     (Tile.Construction.Native.StringDecodeTables.nativeDecodeTables code hcode hseed).seedOf
-        (Tile.Construction.Seed.CodeBuilderSeedDecoder.seedCTile Tile.Construction.Seed.Inventory.runtimeLabel) =
-      some (code.tileOfId (Tile.Construction.Seed.CodeBuilderSeedInput.ofSingleton code hseed).entry.2) := by
+        (Tile.Construction.Seed.CodeBuilderSeedDecoder.seedCTile
+            Tile.Construction.Seed.Inventory.runtimeLabel) =
+      some (code.tileOfId (Tile.Construction.Seed.CodeBuilderSeedInput.ofSingleton code
+          hseed).entry.2) := by
   simp only [Tile.Construction.Native.StringDecodeTables.nativeDecodeTables]
   rw [Tile.Construction.Native.CommonSeedSourceDecoder.seedCTile_runtimeLabel_eq_sourceCentre,
     Tile.Construction.Native.CommonSeedSourceDecoder.sourceSeedOf_centre]
@@ -51,18 +53,22 @@ noncomputable def nativeSeedDataOfInput (code : CanonicalTargetCode 2)
     (decoder : List (Option ℕ))
     (hstockC : ∀ t ∈ Tile.Construction.Seed.MacroSeedValid.centreTiles (input.mask hcode),
       Tile.Construction.Seed.MacroSeedGlue.mapTile
-          (Tile.Construction.Seed.Inventory.runtimeLabel ∘ Tile.Construction.Seed.MacroSeedValid.sideLabel 0) t ∈
+          (Tile.Construction.Seed.Inventory.runtimeLabel ∘
+              Tile.Construction.Seed.MacroSeedValid.sideLabel 0) t ∈
         Tile.Construction.Platform.TileNumbering.platform.tileSet)
     (hstockS : ∀ k, input.mask hcode k = true →
       ∀ t, Tile.Construction.Seed.MacroSeedValid.SideKey t →
         Tile.Construction.Seed.MacroSeedGlue.mapTile
-            (Tile.Construction.Seed.Inventory.runtimeLabel ∘ Tile.Construction.Seed.MacroSeedValid.sideLabel k)
+            (Tile.Construction.Seed.Inventory.runtimeLabel ∘
+                Tile.Construction.Seed.MacroSeedValid.sideLabel k)
             (Tile.ATAM.rotateTile (Tile.Construction.Seed.MacroSeedValid.qt k) t) ∈
           Tile.Construction.Platform.TileNumbering.platform.tileSet) :
-    Tile.Construction.Model.Witness.R5CodeData Tile.Construction.Platform.TileNumbering.platform Tile.Construction.Platform.TileNumbering.tileIndex code hcode := by
+    Tile.Construction.Model.Witness.R5CodeData Tile.Construction.Platform.TileNumbering.platform
+        Tile.Construction.Platform.TileNumbering.tileIndex code hcode := by
   have hseedLen : code.seed.length = 1 := by rw [hseed]; rfl
   refine Tile.Construction.Seed.CodeBuilderSeed.codeDataOfSeed
-    (platform := Tile.Construction.Platform.TileNumbering.platform) code hcode Tile.Construction.Platform.TileNumbering.tileIndex
+    (platform := Tile.Construction.Platform.TileNumbering.platform) code hcode
+        Tile.Construction.Platform.TileNumbering.tileIndex
     (Tile.Construction.Native.StringDecodeTables.nativeDecodeTables code hcode hseedLen)
     Tile.Construction.Seed.Inventory.runtimeLabel scalePred decoder input.origin
     (input.mask hcode) (input.words hcode)
@@ -76,7 +82,9 @@ noncomputable def nativeSeedDataOfInput (code : CanonicalTargetCode 2)
 
 /-- A native code data value together with the three emitted-seed fields. -/
 structure NativeSeedCertified (code : CanonicalTargetCode 2) (hcode : code.Valid) where
-  data : Tile.Construction.Model.Witness.R5CodeData Tile.Construction.Platform.TileNumbering.platform Tile.Construction.Platform.TileNumbering.tileIndex code hcode
+  data :
+      Tile.Construction.Model.Witness.R5CodeData Tile.Construction.Platform.TileNumbering.platform
+      Tile.Construction.Platform.TileNumbering.tileIndex code hcode
   represented : data.representation.represented Tile.Construction.Encoding.GridLayout.slice
       data.simulator.seed = (code.system hcode).seed
   quiescent : data.representation.AnchorDecoded Tile.Construction.Encoding.GridLayout.slice
@@ -93,20 +101,26 @@ noncomputable def nativeSeedCertifiedOfInput (code : CanonicalTargetCode 2)
     (decoder : List (Option ℕ))
     (hstockC : ∀ t ∈ Tile.Construction.Seed.MacroSeedValid.centreTiles (input.mask hcode),
       Tile.Construction.Seed.MacroSeedGlue.mapTile
-          (Tile.Construction.Seed.Inventory.runtimeLabel ∘ Tile.Construction.Seed.MacroSeedValid.sideLabel 0) t ∈
+          (Tile.Construction.Seed.Inventory.runtimeLabel ∘
+              Tile.Construction.Seed.MacroSeedValid.sideLabel 0) t ∈
         Tile.Construction.Platform.TileNumbering.platform.tileSet)
     (hstockS : ∀ k, input.mask hcode k = true →
       ∀ t, Tile.Construction.Seed.MacroSeedValid.SideKey t →
         Tile.Construction.Seed.MacroSeedGlue.mapTile
-            (Tile.Construction.Seed.Inventory.runtimeLabel ∘ Tile.Construction.Seed.MacroSeedValid.sideLabel k)
+            (Tile.Construction.Seed.Inventory.runtimeLabel ∘
+                Tile.Construction.Seed.MacroSeedValid.sideLabel k)
             (Tile.ATAM.rotateTile (Tile.Construction.Seed.MacroSeedValid.qt k) t) ∈
-          Tile.Construction.Platform.TileNumbering.platform.tileSet) : NativeSeedCertified code hcode := by
-  let D : Tile.Construction.Model.Witness.R5CodeData Tile.Construction.Platform.TileNumbering.platform Tile.Construction.Platform.TileNumbering.tileIndex code hcode := by
+          Tile.Construction.Platform.TileNumbering.platform.tileSet) :
+              NativeSeedCertified code hcode := by
+  let D : Tile.Construction.Model.Witness.R5CodeData
+      Tile.Construction.Platform.TileNumbering.platform
+      Tile.Construction.Platform.TileNumbering.tileIndex code hcode := by
     refine nativeSeedDataOfInput code hcode input hseed scalePred decoder ?_ ?_
     · assumption
     · assumption
   have hDn : D.n = code.tiles.length := by rfl
-  have hlenD : ∀ k, (input.words hcode k).length = Tile.Construction.Model.Scale.wordLengthR5 D.n := by
+  have hlenD : ∀ k, (input.words hcode k).length = Tile.Construction.Model.Scale.wordLengthR5
+      D.n := by
     intro k
     rw [hDn]
     exact input.words_length hcode k
@@ -116,28 +130,38 @@ noncomputable def nativeSeedCertifiedOfInput (code : CanonicalTargetCode 2)
     rfl
   have hprogD : D.program.seed = Tile.Construction.Seed.MacroSeedProgram.r5SeedList D.n
       (input.entry.1.decode 2) (input.mask hcode) (input.words hcode)
-      (Tile.Construction.Seed.MacroSeedValid.r5Tid Tile.Construction.Platform.TileNumbering.tileIndex Tile.Construction.Seed.Inventory.runtimeLabel D.n
+      (Tile.Construction.Seed.MacroSeedValid.r5Tid
+          Tile.Construction.Platform.TileNumbering.tileIndex
+          Tile.Construction.Seed.Inventory.runtimeLabel D.n
         (input.entry.1.decode 2) (input.mask hcode) (input.words hcode)
         Tile.Construction.Seed.MacroSeedProgram.centreRel)
-      (Tile.Construction.Seed.MacroSeedValid.r5Tid Tile.Construction.Platform.TileNumbering.tileIndex Tile.Construction.Seed.Inventory.runtimeLabel D.n
+      (Tile.Construction.Seed.MacroSeedValid.r5Tid
+          Tile.Construction.Platform.TileNumbering.tileIndex
+          Tile.Construction.Seed.Inventory.runtimeLabel D.n
         (input.entry.1.decode 2) (input.mask hcode) (input.words hcode)) := by
     rfl
-  have hseedCD : D.seedOf (Tile.Construction.Seed.CodeBuilderSeedDecoder.seedCTile Tile.Construction.Seed.Inventory.runtimeLabel) =
+  have hseedCD : D.seedOf (Tile.Construction.Seed.CodeBuilderSeedDecoder.seedCTile
+      Tile.Construction.Seed.Inventory.runtimeLabel) =
       some (code.tileOfId input.entry.2) := by
     have hseedLen : code.seed.length = 1 := by rw [hseed]; rfl
-    change (Tile.Construction.Native.StringDecodeTables.nativeDecodeTables code hcode hseedLen).seedOf
-      (Tile.Construction.Seed.CodeBuilderSeedDecoder.seedCTile Tile.Construction.Seed.Inventory.runtimeLabel) =
+    change (Tile.Construction.Native.StringDecodeTables.nativeDecodeTables code hcode
+        hseedLen).seedOf
+      (Tile.Construction.Seed.CodeBuilderSeedDecoder.seedCTile
+          Tile.Construction.Seed.Inventory.runtimeLabel) =
         some (code.tileOfId input.entry.2)
     rw [Tile.Construction.Native.StringDecodeTables.nativeDecodeTables]
     rw [Tile.Construction.Native.CommonSeedSourceDecoder.seedCTile_runtimeLabel_eq_sourceCentre]
     change Tile.Construction.Native.CommonSeedSourceDecoder.sourceSeedOf code hseedLen
-      Tile.Construction.Native.CommonSeedSourceDecoder.sourceCentre = some (code.tileOfId input.entry.2)
+      Tile.Construction.Native.CommonSeedSourceDecoder.sourceCentre =
+          some (code.tileOfId input.entry.2)
     rw [Tile.Construction.Native.CommonSeedSourceDecoder.sourceSeedOf_centre]
     congr 2
     simp [hseed]
-  have h : D.representation.represented Tile.Construction.Encoding.GridLayout.slice D.simulator.seed =
+  have h : D.representation.represented Tile.Construction.Encoding.GridLayout.slice
+      D.simulator.seed =
         (code.system hcode).seed ∧
-      D.representation.AnchorDecoded Tile.Construction.Encoding.GridLayout.slice D.anchor D.simulator.seed ∧
+      D.representation.AnchorDecoded Tile.Construction.Encoding.GridLayout.slice D.anchor
+          D.simulator.seed ∧
       System.StatewiseHolds D.simulator
         (Tile.Blocks.DynamicalObligations.BlockNearRepresented
           D.representation Tile.Construction.Encoding.GridLayout.slice D.simulator)

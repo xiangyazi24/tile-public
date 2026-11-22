@@ -386,7 +386,8 @@ theorem backwrite_goodSegments :
 theorem backwritePoints_chain : Chain Tile.Construction.Prefix.Backwrite.backwritePoints := by
   have hc := flatMap_axisSegment_chain _ backwrite_goodSegments
   have he : Tile.Construction.Prefix.Backwrite.backwritePoints =
-      (Tile.Construction.Prefix.Backwrite.waypoints.zip Tile.Construction.Prefix.Backwrite.waypoints.tail).flatMap
+      (Tile.Construction.Prefix.Backwrite.waypoints.zip
+          Tile.Construction.Prefix.Backwrite.waypoints.tail).flatMap
         (fun ab => axisSegment ab.1 ab.2) := by
     unfold Tile.Construction.Prefix.Backwrite.backwritePoints
     simp only [Tile.Construction.Prefix.Backwrite.part0, Tile.Construction.Prefix.Backwrite.part1,

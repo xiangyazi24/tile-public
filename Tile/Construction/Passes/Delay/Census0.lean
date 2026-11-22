@@ -8,12 +8,13 @@ import Tile.Construction.Passes.Delay.NativeLaw
 /-!
 # The DELAY census at side 0: `OwnedX` off the exempt faces, up to a named residual
 
-`Tile.Construction.Passes.Delay.NativeLaw.dlyCertR_simulator` needs the census `OwnedX refDly (dlyN s) (dirR s) Dom XN`:
-on a non-exempt face, every platform tile bonding to a DELAY tile is a DELAY image tile.  At
-side `0` this file proves it (**`ownedX_zero`**) from
+`Tile.Construction.Passes.Delay.NativeLaw.dlyCertR_simulator` needs the census `OwnedX refDly (dlyN
+s) (dirR s) Dom XN`: on a non-exempt face, every platform tile bonding to a DELAY tile is a DELAY
+image tile.  At side `0` this file proves it (**`ownedX_zero`**) from
 
-* the existing inventory reduction `Tile.Construction.Passes.Delay.FupExclusion.internal_receiver_without_fup_iff`
-  (every family outside a frame-0 residual is excluded for internal DELAY queries);
+* the existing inventory reduction
+  `Tile.Construction.Passes.Delay.FupExclusion.internal_receiver_without_fup_iff` (every family
+  outside a frame-0 residual is excluded for internal DELAY queries);
 * the F0 summand at frame 0, component by component: DELAY (the receiver is an image tile),
   TRAVEL (stations closed, `station_no_internal_member`; route heads match an internal query only
   at a launch `nextLaunch` on `zp`, `routeTile_query_handoff`, which is the exempt LU launch face
@@ -32,7 +33,9 @@ set_option autoImplicit false
 namespace Tile.Construction.Passes.Delay.Census0
 
 -- keep the generated inventory opaque; membership goes through the Inventory API.
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock Tile.Construction.Labels.Inventory.r5Inventory Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock Tile.Construction.Labels.Inventory.r5Inventory
+    Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
 open Tile.Construction.Passes.Delay.Core (Label)
@@ -47,7 +50,8 @@ open Tile.Construction.Passes.Delay.NativeLaw (dlyN gS dlyN_faceMap Dom)
 
 /-- A first-LU launch label. -/
 def IsLo3 (g : Label) : Prop :=
-  ∃ (μ : Tile.Construction.Passes.Delay.Control.Mode) (p : Tile.Construction.Passes.Delay.Control.Parity)
+  ∃ (μ : Tile.Construction.Passes.Delay.Control.Mode)
+      (p : Tile.Construction.Passes.Delay.Control.Parity)
     (s : Tile.Construction.Passes.Delay.Control.DState), g = .north μ (.lo p s 3)
 
 /-! ## Frame 0 -/

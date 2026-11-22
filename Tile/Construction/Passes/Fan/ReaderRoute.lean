@@ -55,7 +55,8 @@ theorem receiver_unique (p q : Parity) (s u : State) (b c : Bool)
     (h : readerTile q u c r (out b k).opposite = some (.north (port p s b k))) :
     readerTile q u c r = readerTile p s b (target k) := by
   cases k <;> cases r <;> cases b <;> cases c <;>
-    simp_all [readerTile, port, out, target, xp,xm,yp,ym,zp,zm,Direction.opposite,AxisSign.opposite] <;> rfl
+    simp_all [readerTile, port, out, target, xp,xm,yp,ym,zp,zm,Direction.opposite,
+        AxisSign.opposite] <;> rfl
 
 /-- The next reader tile receives the source port on the opposite face. -/
 theorem target_face (p : Parity) (s : State) (b : Bool) (k : Edge) :

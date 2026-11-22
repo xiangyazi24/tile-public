@@ -72,7 +72,8 @@ theorem odd_source_skips_commit_prefix (d : Fin 4) (bp : Bool) :
 theorem odd_elbow_commit_head (d : Fin 4) (bp : Bool) :
     (((Tile.Construction.Family.Select.oddData d).elbow.slots false bp).drop 8).head? =
       some (pos 0 (-1) 0,
-        Tile.Construction.Passes.Cbp.Elbow.saKind ((Tile.Construction.Family.Select.oddData d).choiceKind false bp),
+        Tile.Construction.Passes.Cbp.Elbow.saKind ((Tile.Construction.Family.Select.oddData
+            d).choiceKind false bp),
         Mode.choice) := by
   change ((Tile.Construction.Passes.Cbp.Elbow.elbowSlots
     ((Tile.Construction.Family.Select.oddData d).slots false bp)).drop 8).head? = _
@@ -83,7 +84,8 @@ theorem odd_elbow_commit_head (d : Fin 4) (bp : Bool) :
 stock lookup, well-formedness assumptions, or a carried decoder premise. -/
 theorem odd_elbow_commit_mem (d : Fin 4) (bp : Bool) :
     ((pos 0 (-1) 0,
-      Tile.Construction.Passes.Cbp.Elbow.saKind ((Tile.Construction.Family.Select.oddData d).choiceKind false bp),
+      Tile.Construction.Passes.Cbp.Elbow.saKind ((Tile.Construction.Family.Select.oddData
+          d).choiceKind false bp),
       Mode.choice) : Slot) ∈
         (Tile.Construction.Family.Select.oddData d).elbow.slots false bp := by
   exact List.mem_of_mem_drop

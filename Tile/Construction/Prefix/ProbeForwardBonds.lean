@@ -10,8 +10,9 @@ public import Tile.Construction.Probe.StationChain
 
 /-! Source station bonds, independent of the numeric station certificate: the typed station is a
 chain of shared nonterminal labels (`station_chain`) and its fork reaches the next station's reader
-(`station_next_reader`). The same facts are proved inside `Tile.Construction.Probe.ForwardChain`, which
-imports the station route through `Tile.Construction.Probe.Probe` and so cannot be imported by it. -/
+(`station_next_reader`). The same facts are proved inside `Tile.Construction.Probe.ForwardChain`,
+which imports the station route through `Tile.Construction.Probe.Probe` and so cannot be imported by
+it. -/
 set_option autoImplicit false
 namespace Tile.Construction.Prefix.ProbeForwardBonds
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace

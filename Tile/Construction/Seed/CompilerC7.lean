@@ -11,11 +11,11 @@ import Tile.Simulation.ConstructiveImageSound
 # The C7 compiler over an abstract platform
 
 This module assembles the Section 4 compiler from the three pieces that are
-now available: the grid layout (`Tile.Construction.Encoding.GridLayout`), the abstract platform interface
-(`PlatformSpec`), and the seed supertile (`Tile.Construction.Seed.Supertile`).  It supplies the
-paper's §4.2.8 macroblock decoder as a pair of `Tile.Construction.Seed.TraceDecoder.TraceReaders`,
-emits the runtime `ProgramData`, and proves the two validity contracts and
-hypothesis H0.
+now available: the grid layout (`Tile.Construction.Encoding.GridLayout`), the abstract platform
+interface (`PlatformSpec`), and the seed supertile (`Tile.Construction.Seed.Supertile`).  It
+supplies the paper's §4.2.8 macroblock decoder as a pair of
+`Tile.Construction.Seed.TraceDecoder.TraceReaders`, emits the runtime `ProgramData`, and proves the
+two validity contracts and hypothesis H0.
 
 ## The owner alphabet, and how the seed block decodes
 
@@ -149,7 +149,8 @@ theorem ownerOfTile_seedCenter : ownerOfTile P P.seedCenter = some .seed := by
 
 /-- The mark a selection-row marker cell carries.  All three marks are read as
 *positive occupancy* facts, which is what makes the row reading monotone. -/
-def readMark (t : Tile.Construction.Platform.Spec.Tile' P) : Option Tile.Construction.Platform.Spec.SelMark :=
+def readMark (t : Tile.Construction.Platform.Spec.Tile' P) :
+    Option Tile.Construction.Platform.Spec.SelMark :=
   if t = P.selMarkTile .took then some .took
   else if t = P.selMarkTile .held then some .held
   else if t = P.selMarkTile .miss then some .miss
@@ -351,7 +352,8 @@ theorem selectionComplete_symbols (c₁ c₂ : Blk P code)
       · rw [dif_neg hn, dif_neg hn]
 
 /-- **The paper's macroblock trace readers on the C7 grid.** -/
-def readers : Tile.Construction.Seed.TraceDecoder.TraceReaders P.index (scale (nT code)) code Owner where
+def readers : Tile.Construction.Seed.TraceDecoder.TraceReaders P.index (scale (nT code)) code Owner
+    where
   centerOwner := centerOwner P code
   selectionComplete := selectionComplete P code
   centerOwner_mono := fun hsub s h => centerOwner_mono P code hsub s h
@@ -362,8 +364,8 @@ def readers : Tile.Construction.Seed.TraceDecoder.TraceReaders P.index (scale (n
 
 /-! ## 5. The Figure 13 marks of the target's seed tile, without `hcode` -/
 
-/-- Validity-free form of `Tile.Construction.Encoding.SideEncoder.Binds`.  The packaged system's glue is
-definitionally the code's glue physics, so this is the same proposition with
+/-- Validity-free form of `Tile.Construction.Encoding.SideEncoder.Binds`.  The packaged system's
+glue is definitionally the code's glue physics, so this is the same proposition with
 the validity witness erased — which is what a *total* compiler map needs. -/
 def BindsT (t' t : TargetTile code) (e : Direction 2) : Prop :=
   0 < bondStrength code.gluePhysics.interactionLaw t t' e
@@ -399,10 +401,10 @@ def seedTargetTile : TargetTile code := code.tileOfId (seedTargetId code)
 /-- The Figure 13 mark of entry `j` of the superside the seed writes on its
 side `s`.
 
-The side is `s.opp`, not `s`.  By `Tile.Construction.Encoding.GridLayout.neighbour_superside`, the seed's
-side-`s` output row writes the *neighbour's* side-`s.opp` input word, and by
-the orientation of `Tile.Construction.Encoding.SideEncoder.Binds` a block reading its side-`t` word needs
-`bindingSet` of its neighbour's tile across `dir t`.  Here that neighbour is
+The side is `s.opp`, not `s`.  By `Tile.Construction.Encoding.GridLayout.neighbour_superside`, the
+seed's side-`s` output row writes the *neighbour's* side-`s.opp` input word, and by
+the orientation of `Tile.Construction.Encoding.SideEncoder.Binds` a block reading its side-`t` word
+needs `bindingSet` of its neighbour's tile across `dir t`.  Here that neighbour is
 the seed block, so the list is `bindingSet seedTile (dir s.opp)` — whose face
 of the seed tile is `(dir s.opp).opposite = dir s`, the literal "side `s` of
 the seed tile". -/
@@ -611,7 +613,8 @@ theorem decodeBlock_eq
 theorem traceDecode_extract (raw : RawAssembly 3 (GluePort P.Label))
     (q : Position 2) :
     Tile.Construction.Seed.TraceDecoder.traceDecode (readers P code)
-        (Blocks.extract (compile P code).scale raw (Tile.Construction.Encoding.GridLayout.slice.embed q))
+        (Blocks.extract (compile P code).scale raw
+            (Tile.Construction.Encoding.GridLayout.slice.embed q))
       = (raw (absCell (nT code) q (centerCell (nT code)))).bind
           (fun t => (ownerOfTile P t).bind
             (selectionComplete P code
@@ -723,7 +726,8 @@ theorem seed_decodes (hadm : Admissible code) (hcode : code.Valid) :
     simp only [Option.bind_some, ownerOfTile_seedCenter, selectionComplete,
       dif_pos hlt, Option.map_some]
     rw [decodedTile_eq code (seedTargetId code) hlt]
-  · have hnone : Tile.Construction.Seed.Supertile.rawSeed (nT code) P (markOf code) (writesSide code)
+  · have hnone : Tile.Construction.Seed.Supertile.rawSeed (nT code) P (markOf code)
+      (writesSide code)
         (absCell (nT code) q (centerCell (nT code))) = none :=
       Tile.Construction.Seed.Supertile.rawSeed_eq_none (nT code) P (markOf code) (writesSide code)
         (fun c _ => seedPos_ne_other_centre (nT code) q hq c)

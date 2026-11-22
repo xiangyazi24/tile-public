@@ -20,8 +20,8 @@ The proof reads constructor heads, never an enumeration of labels: the first 11 
 (`cls11`) separate the seven families `guide`, `reset`, `north`, `edge`, `R5-centre`,
 `win-climb` and `ret[`; inside `ret[` the characters 12 and 14 separate the RET_START tuple,
 the A entry and the AIN tuple; the parity letter and the decimal index
-(`Tile.Construction.Race.ApexEdgeSep.repr_bracket_inj_string`) pin the parameters.  Only short literal strings are
-decided.
+(`Tile.Construction.Race.ApexEdgeSep.repr_bracket_inj_string`) pin the parameters.  Only short
+literal strings are decided.
 -/
 
 set_option autoImplicit false
@@ -61,18 +61,22 @@ theorem take11 (b : BaseLabel) :
   cases b with
   | guideFork p =>
     rw [take_of_eq_append (P := "c43-r1-" ++ "guide-fork" ++ "[") (rest := _)
-      (by simp only [Race55Source.baseSpell]; exact Tile.Construction.Family.FamNativeCentre.rlab_eq _ _) 11 (by decide)]
+      (by simp only [Race55Source.baseSpell]; exact Tile.Construction.Family.FamNativeCentre.rlab_eq
+              _ _) 11 (by decide)]
     simp only [cls11]; decide
   | resetTerminal p =>
     rw [take_of_eq_append (P := "c43-r1-" ++ "reset-start" ++ "[") (rest := _)
-      (by simp only [Race55Source.baseSpell]; exact Tile.Construction.Family.FamNativeCentre.rlab_eq _ _) 11 (by decide)]
+      (by simp only [Race55Source.baseSpell]; exact Tile.Construction.Family.FamNativeCentre.rlab_eq
+              _ _) 11 (by decide)]
     simp only [cls11]; decide
   | launchNorth p =>
     rw [take_of_eq_append (P := "c43-r1-" ++ "north" ++ "[") (rest := _)
-      (by simp only [Race55Source.baseSpell]; exact Tile.Construction.Family.FamNativeCentre.rlab_eq _ _) 11 (by decide)]
+      (by simp only [Race55Source.baseSpell]; exact Tile.Construction.Family.FamNativeCentre.rlab_eq
+              _ _) 11 (by decide)]
     simp only [cls11]; decide
   | apexEdge p k =>
-    rw [take_of_eq_append (Tile.Construction.Family.FamNativeCentre.baseSpell_apexEdge p k) 11 (by decide)]
+    rw [take_of_eq_append (Tile.Construction.Family.FamNativeCentre.baseSpell_apexEdge p k) 11
+        (by decide)]
     simp only [cls11]; decide
   | centre => rw [baseSpell_centre]; decide
   | climb => rw [baseSpell_climb]; decide
@@ -104,7 +108,8 @@ theorem parity_inj {p p' : Bool} {x x' : String}
 theorem apexEdge_inj {p p' : Bool} {k k' : Fin 54}
     (h : Race55Source.baseSpell (.apexEdge p' k') = Race55Source.baseSpell (.apexEdge p k)) :
     p' = p ∧ k' = k := by
-  rw [Tile.Construction.Family.FamNativeCentre.baseSpell_apexEdge, Tile.Construction.Family.FamNativeCentre.baseSpell_apexEdge,
+  rw [Tile.Construction.Family.FamNativeCentre.baseSpell_apexEdge,
+      Tile.Construction.Family.FamNativeCentre.baseSpell_apexEdge,
     String.append_right_inj] at h
   have hp := parity_inj h
   subst hp

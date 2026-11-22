@@ -42,7 +42,8 @@ open Tile.Construction.Passes.Fup.RouteTables
 /-! ## Extents and blockers
 
 Proved on the `FUP.1` tables and transported along the row shift of pass `j`
-(`Tile.Construction.Passes.Fup.Tables.stationTable_shift`, `Tile.Construction.Passes.Fup.RouteTables.*_shift`). -/
+(`Tile.Construction.Passes.Fup.Tables.stationTable_shift`,
+`Tile.Construction.Passes.Fup.RouteTables.*_shift`). -/
 
 private theorem prefix_x_one : ∀ (p : Bool),
     ∀ e ∈ prefixTable 0 p ++ [prefixExit 0 p], 31 ≤ e.cell.1 ∧ e.cell.1 ≤ 32 := by
@@ -82,7 +83,8 @@ theorem head_x : ∀ (j : Fin 9) (p : Bool),
 private theorem station_guide_one : ∀ (p b : Bool),
     ∃ e ∈ stationTable 0 p b, e.cell = ((31 : ℤ), (8 : ℤ), (6 : ℤ)) := by
   intro p b
-  exact exists_of_cells (stationTable_cells0 p b) (Tile.Construction.Passes.Fup.Cells.station_guide _ b b)
+  exact exists_of_cells (stationTable_cells0 p b) (Tile.Construction.Passes.Fup.Cells.station_guide
+      _ b b)
 
 /-- Every station template carries the guide cell `(31,8,6)`: the blocker of
 the prefix and, one pitch east, of every nonfinal segment. -/

@@ -11,13 +11,14 @@ import Tile.Construction.Prefix.ProbeTailSealGeometryDirections
 /-!
 # Typed tiles of the CHAIN families (P5T, step 4, chain part)
 
-Every role of the CHAIN union (`Tile.Construction.Passes.Lift.ChainStock.Role`: working reset, periodic return,
-retained seal) is a tile with **one input face and its output faces**:
+Every role of the CHAIN union (`Tile.Construction.Passes.Lift.ChainStock.Role`: working reset,
+periodic return, retained seal) is a tile with **one input face and its output faces**:
 
 * `inF r`, `inW r`: the input face and wire; `outs r`: the output faces and wires (one for a
   serial tile, two for a fork);
 * `TW r := ioT (inF r) (inW r) (outs r)`: the typed tile over the wires `W`;
-* **`faces_eq`**: the String tile `Tile.Construction.Passes.Lift.ChainStock.faces r` is the spelling of `TW r`;
+* **`faces_eq`**: the String tile `Tile.Construction.Passes.Lift.ChainStock.faces r` is the spelling
+  of `TW r`;
 The receiver inversion and output/input continuity needed for a source route certificate remain
 to be established over the combined stock.
 
@@ -121,7 +122,8 @@ def retW : Tile.Construction.Prefix.Return.Port → W
   | .fromHead => .fromHead
   | .toQ0 => .toQ0
 
-theorem spellW_retW (p : Tile.Construction.Prefix.Return.Port) : spellW (retW p) = Tile.Construction.Prefix.Return.spell p := by
+theorem spellW_retW (p : Tile.Construction.Prefix.Return.Port) : spellW (retW p) =
+    Tile.Construction.Prefix.Return.spell p := by
   cases p <;> rfl
 
 /-- Return input face. -/
@@ -181,7 +183,8 @@ open Tile.Construction.Prefix.SealLN (Phase) in
 /-- Seal serial output face. -/
 def sOutF (p : Phase) (j : Fin (Tile.Construction.Prefix.SealLN.points p).length) : Direction 3 :=
   if h : j.val + 1 < (Tile.Construction.Prefix.SealLN.points p).length then
-    toward (Tile.Construction.Prefix.SealLN.points p)[j.val] (Tile.Construction.Prefix.SealLN.points p)[j.val + 1]
+    toward (Tile.Construction.Prefix.SealLN.points p)[j.val]
+        (Tile.Construction.Prefix.SealLN.points p)[j.val + 1]
   else Tile.Checker.TreeStock.zp
 
 open Tile.Construction.Prefix.SealLN (Phase) in
@@ -261,7 +264,8 @@ theorem spell_rEdge (p : ResetPhase) (k : ℕ) :
 theorem reset_faces_eq (p : ResetPhase) (i : Fin (points p).length) :
     Tile.Construction.Prefix.WorkingReset.resetTile p i = spellTile (TW (.inl (.inl ⟨p, i⟩))) := by
   funext d
-  simp only [Tile.Construction.Prefix.WorkingReset.resetTile, spellTile, TW, inF, inW, outs, ioT, ioOut,
+  simp only [Tile.Construction.Prefix.WorkingReset.resetTile, spellTile, TW, inF, inW, outs, ioT,
+      ioOut,
     rInF, rInW, rOutF, rOutW, rPrev]
   by_cases h : i.val + 1 < (points p).length
   · simp only [h, ↓reduceDIte, ↓reduceIte]
@@ -274,7 +278,8 @@ theorem fork_faces_eq (b : Bool) :
     Tile.Construction.Prefix.WorkingReset.resetFork b = spellTile (TW (.inl (.inr b))) := by
   funext d
   cases b <;>
-    simp only [Tile.Construction.Prefix.WorkingReset.resetFork, spellTile, TW, inF, inW, outs, ioT, ioOut,
+    simp only [Tile.Construction.Prefix.WorkingReset.resetFork, spellTile, TW, inF, inW, outs, ioT,
+        ioOut,
       Bool.false_eq_true, ↓reduceIte] <;> split_ifs <;> simp_all <;> rfl
 
 /-- The typed return tiles agree with their symbolic input/output normal forms. -/
@@ -371,15 +376,18 @@ private theorem ret_terminal_high (i : Fin 36) (e : Direction 3) (hi : 22 ≤ i.
     decide +kernel
 
 theorem ret_typed_eq : ∀ (r : Tile.Construction.Prefix.Return.Role) (e : Direction 3),
-    (Tile.Construction.Prefix.Return.typedFaces r e).map retW = ioT (retInF r) (retInW r) (retOuts r) e := by
+    (Tile.Construction.Prefix.Return.typedFaces r e).map retW =
+        ioT (retInF r) (retInW r) (retOuts r) e := by
   intro r e
   cases r with
   | entrance i =>
-      simp only [Tile.Construction.Prefix.Return.typedFaces, Tile.Construction.Prefix.Return.entranceTile,
+      simp only [Tile.Construction.Prefix.Return.typedFaces,
+          Tile.Construction.Prefix.Return.entranceTile,
         Tile.Construction.Prefix.Return.tile2, retInF, retInW, retOuts, ioT, ioOut]
       split_ifs <;> simp_all [Tile.Construction.Prefix.Return.tile2, retW]
   | middle i =>
-      simp only [Tile.Construction.Prefix.Return.typedFaces, Tile.Construction.Prefix.Return.middleTile,
+      simp only [Tile.Construction.Prefix.Return.typedFaces,
+          Tile.Construction.Prefix.Return.middleTile,
         Tile.Construction.Prefix.Return.tile2, retInF, retInW, retOuts, ioT, ioOut]
       split_ifs <;> simp_all [Tile.Construction.Prefix.Return.tile2, retW]
   | terminal i =>
@@ -387,7 +395,8 @@ theorem ret_typed_eq : ∀ (r : Tile.Construction.Prefix.Return.Role) (e : Direc
       · exact ret_terminal_low i e hi
       · exact ret_terminal_high i e (by omega)
   | fork =>
-      simp only [Tile.Construction.Prefix.Return.typedFaces, Tile.Construction.Prefix.Return.forkTile,
+      simp only [Tile.Construction.Prefix.Return.typedFaces,
+          Tile.Construction.Prefix.Return.forkTile,
         retInF, retInW, retOuts, ioT, ioOut]
       split_ifs <;> simp_all [retW]
 
@@ -426,7 +435,8 @@ private theorem seal_serial_typed_eq (p : Tile.Construction.Prefix.SealLN.Phase)
 
 /-- The retained seal tiles agree with their symbolic input/output normal forms. -/
 theorem seal_typed_eq : ∀ (r : Tile.Construction.Prefix.SealLN.Role) (e : Direction 3),
-    (Tile.Construction.Prefix.SealLN.typedFaces r e).map sealW = ioT (sealInF r) (sealInW r) (sealOuts r) e := by
+    (Tile.Construction.Prefix.SealLN.typedFaces r e).map sealW =
+        ioT (sealInF r) (sealInW r) (sealOuts r) e := by
   intro r e
   cases r with
   | cap i =>
@@ -435,7 +445,8 @@ theorem seal_typed_eq : ∀ (r : Tile.Construction.Prefix.SealLN.Role) (e : Dire
         subst i
         revert e
         decide +kernel
-      · simpa only [Tile.Construction.Prefix.SealLN.typedFaces, Tile.Construction.Prefix.SealLN.capTile,
+      · simpa only [Tile.Construction.Prefix.SealLN.typedFaces,
+          Tile.Construction.Prefix.SealLN.capTile,
           sealInF, sealInW, sealOuts, hi, false_and, ↓reduceIte] using
           seal_serial_typed_eq .cap (Tile.Construction.Prefix.SealLN.capIndex i) e
   | west i =>
@@ -447,18 +458,21 @@ theorem seal_typed_eq : ∀ (r : Tile.Construction.Prefix.SealLN.Role) (e : Dire
       decide +kernel
 
 /-- **Every CHAIN source tile is the spelling of its typed tile.** -/
-theorem faces_eq (r : Role) : Tile.Construction.Passes.Lift.ChainStock.faces r = spellTile (TW r) := by
+theorem faces_eq (r : Role) : Tile.Construction.Passes.Lift.ChainStock.faces r =
+    spellTile (TW r) := by
   rcases r with (⟨p, i⟩ | b) | r | r
   · exact reset_faces_eq p i
   · exact fork_faces_eq b
   · funext e
-    show (Tile.Construction.Prefix.Return.typedFaces r e).map Tile.Construction.Prefix.Return.spell = _
+    show (Tile.Construction.Prefix.Return.typedFaces r e).map
+        Tile.Construction.Prefix.Return.spell = _
     simp only [spellTile, TW, inF, inW, outs, ← ret_typed_eq, Option.map_map]
     congr 1
     funext p
     exact (spellW_retW p).symm
   · funext e
-    show (Tile.Construction.Prefix.SealLN.typedFaces r e).map Tile.Construction.Prefix.SealLN.spell = _
+    show (Tile.Construction.Prefix.SealLN.typedFaces r e).map
+        Tile.Construction.Prefix.SealLN.spell = _
     simp only [spellTile, TW, inF, inW, outs, ← seal_typed_eq, Option.map_map]
     congr 1
     funext p

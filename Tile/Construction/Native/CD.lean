@@ -48,33 +48,44 @@ attribute [local irreducible] Tile.Construction.Family.Inventory.stock
 /-- The RACE55 `start k` tile is a serial tile entering at `sIn k` and leaving at `sOut k`: for
 `k < 42` neither port is `+x`, and for `k ≥ 42` the exit port is `-x`. -/
 private theorem start_tile_shape (k : Fin 92) :
-    Tile.Construction.Race.Race55Source.nativeTile (.start k) Tile.Construction.Race.Race55Source.xp = none ∨
-      (Tile.Construction.Race.Race55Source.nativeTile (.start k) Tile.Construction.Race.Race55Source.xm).isSome = true := by
+    Tile.Construction.Race.Race55Source.nativeTile (.start k)
+        Tile.Construction.Race.Race55Source.xp = none ∨
+      (Tile.Construction.Race.Race55Source.nativeTile (.start k)
+          Tile.Construction.Race.Race55Source.xm).isSome = true := by
   by_cases hk : k.val < 42
   · left
-    have hi : Tile.Construction.Race.Race55Source.sIn k ≠ Tile.Construction.Race.Race55Source.xp := by
+    have hi : Tile.Construction.Race.Race55Source.sIn k ≠
+        Tile.Construction.Race.Race55Source.xp := by
       unfold Tile.Construction.Race.Race55Source.sIn
       split_ifs with h1 h2
       · decide
       · decide
       · exfalso
         omega
-    have ho : Tile.Construction.Race.Race55Source.sOut k ≠ Tile.Construction.Race.Race55Source.xp := by
+    have ho : Tile.Construction.Race.Race55Source.sOut k ≠
+        Tile.Construction.Race.Race55Source.xp := by
       unfold Tile.Construction.Race.Race55Source.sOut
       rw [if_pos hk]
       split_ifs with h1
       · decide
       · decide
-    change Tile.Construction.Race.Race55Source.serial (Tile.Construction.Race.Race55Source.sIn k) (Tile.Construction.Race.Race55Source.sOut k)
-      (Tile.Construction.Race.Race55Source.sInLabel k) (Tile.Construction.Race.Race55Source.sOutLabel k) Tile.Construction.Race.Race55Source.xp = none
+    change Tile.Construction.Race.Race55Source.serial (Tile.Construction.Race.Race55Source.sIn k)
+        (Tile.Construction.Race.Race55Source.sOut k)
+      (Tile.Construction.Race.Race55Source.sInLabel k)
+          (Tile.Construction.Race.Race55Source.sOutLabel k) Tile.Construction.Race.Race55Source.xp =
+          none
     simp only [Tile.Construction.Race.Race55Source.serial]
     rw [if_neg (Ne.symm hi), if_neg (Ne.symm ho)]
   · right
-    have ho : Tile.Construction.Race.Race55Source.sOut k = Tile.Construction.Race.Race55Source.xm := by
+    have ho : Tile.Construction.Race.Race55Source.sOut k =
+        Tile.Construction.Race.Race55Source.xm := by
       unfold Tile.Construction.Race.Race55Source.sOut
       rw [if_neg (show ¬ k.val < 11 by omega), if_neg hk]
-    change (Tile.Construction.Race.Race55Source.serial (Tile.Construction.Race.Race55Source.sIn k) (Tile.Construction.Race.Race55Source.sOut k)
-      (Tile.Construction.Race.Race55Source.sInLabel k) (Tile.Construction.Race.Race55Source.sOutLabel k) Tile.Construction.Race.Race55Source.xm).isSome = true
+    change (Tile.Construction.Race.Race55Source.serial (Tile.Construction.Race.Race55Source.sIn k)
+        (Tile.Construction.Race.Race55Source.sOut k)
+      (Tile.Construction.Race.Race55Source.sInLabel k)
+          (Tile.Construction.Race.Race55Source.sOutLabel k)
+          Tile.Construction.Race.Race55Source.xm).isSome = true
     simp only [Tile.Construction.Race.Race55Source.serial]
     split_ifs with h1 h2
     · rfl
@@ -82,7 +93,8 @@ private theorem start_tile_shape (k : Fin 92) :
     · exact absurd ho.symm h2
 
 /-- Every RET_START row has a blank `+x` face or a nonblank `-x` face: the rows are the coded
-RACE55 `start k` tiles (`Tile.Construction.Return.RetRows.start_faces`), whose shape is `start_tile_shape`. -/
+RACE55 `start k` tiles (`Tile.Construction.Return.RetRows.start_faces`), whose shape is
+`start_tile_shape`. -/
 theorem start_shape92 : Tile.Construction.Return.CdInstalledRepair.StartShape := by
   unfold Tile.Construction.Return.CdInstalledRepair.StartShape
   intro e he
@@ -92,18 +104,23 @@ theorem start_shape92 : Tile.Construction.Return.CdInstalledRepair.StartShape :=
     exact hi
   have hrow : (startT[i]'hi).row = Tile.Construction.Return.RetRows.startRow ⟨i, hi'⟩ := by
     rw [Tile.Construction.Return.RetRows.startRow_eq]
-  rw [hrow, Tile.Construction.Return.RetRows.start_faces, Tile.Construction.Return.RetRows.start_faces, Option.isSome_map]
+  rw [hrow, Tile.Construction.Return.RetRows.start_faces,
+      Tile.Construction.Return.RetRows.start_faces, Option.isSome_map]
   rcases start_tile_shape ⟨i, hi'⟩ with h | h
   · exact Or.inl ((congrArg (Option.map Tile.Construction.Return.RetRows.code) h).trans rfl)
   · exact Or.inr h
 
 /-- The KONN row `299` is a repaired walk row, hence not a RET_START row. -/
 private theorem row299_not_start_row :
-    Tile.Construction.Return.CdInstalledRepair.row299.val ∉ startT.map Tile.Construction.Return.Generated.Entry.row := by
+    Tile.Construction.Return.CdInstalledRepair.row299.val ∉
+        startT.map Tile.Construction.Return.Generated.Entry.row := by
   apply Tile.Construction.Return.RetRows.repair_not_start
-  have hr : Tile.Construction.Return.CdInstalledRepair.row299 ∈ Tile.Construction.Return.RoleData.walk11Continuation := by
-    simp [Tile.Construction.Return.CdInstalledRepair.row299, Tile.Construction.Return.RoleData.walk11Continuation,
-      Tile.Construction.Return.RoleData.emitRepair, Tile.Construction.Return.RoleData.walkSpans, Tile.Construction.Return.RoleData.RepairSpan.rows]
+  have hr : Tile.Construction.Return.CdInstalledRepair.row299 ∈
+      Tile.Construction.Return.RoleData.walk11Continuation := by
+    simp [Tile.Construction.Return.CdInstalledRepair.row299,
+        Tile.Construction.Return.RoleData.walk11Continuation,
+      Tile.Construction.Return.RoleData.emitRepair, Tile.Construction.Return.RoleData.walkSpans,
+          Tile.Construction.Return.RoleData.RepairSpan.rows]
   exact List.mem_append_left _ (List.mem_append_left _ hr)
 
 /-- No RET_START row is the KONN tile: the stock rows are distinct tiles
@@ -114,8 +131,11 @@ private theorem start_ne_299
       inventoryTileAt Tile.Construction.Return.CdInstalledRepair.row299.val := by
   intro h
   have hrow : e.row = Tile.Construction.Return.CdInstalledRepair.row299.val :=
-    Tile.Construction.Return.RetRows.inventoryTileAt_inj (Tile.Construction.Return.RetRows.start_row_lt e he) Tile.Construction.Return.CdInstalledRepair.row299.isLt h
-  have hm : e.row ∈ startT.map Tile.Construction.Return.Generated.Entry.row := List.mem_map_of_mem he
+    Tile.Construction.Return.RetRows.inventoryTileAt_inj
+        (Tile.Construction.Return.RetRows.start_row_lt e he)
+        Tile.Construction.Return.CdInstalledRepair.row299.isLt h
+  have hm : e.row ∈ startT.map Tile.Construction.Return.Generated.Entry.row :=
+      List.mem_map_of_mem he
   rw [hrow] at hm
   exact row299_not_start_row hm
 
@@ -173,10 +193,13 @@ theorem nativeKonn_eq_carrier (s : Fin 4) :
 
 theorem nativeCd_eq_repaired (s : Fin 4) :
     Tile.Construction.Native.BoardS.nativeCd s =
-      Tile.Construction.Return.CdInstalledRepair.fCS' s (Tile.Construction.Return.CdCoherence.spellCD 2 s) := by
+      Tile.Construction.Return.CdInstalledRepair.fCS' s
+          (Tile.Construction.Return.CdCoherence.spellCD 2 s) := by
   funext t
-  change Tile.Construction.Native.BoardS.fCS' s (Tile.Construction.Return.CdCoherence.spellCD 2 s) t =
-    Tile.Construction.Return.CdInstalledRepair.fCS' s (Tile.Construction.Return.CdCoherence.spellCD 2 s) t
+  change Tile.Construction.Native.BoardS.fCS' s (Tile.Construction.Return.CdCoherence.spellCD 2 s)
+      t =
+    Tile.Construction.Return.CdInstalledRepair.fCS' s (Tile.Construction.Return.CdCoherence.spellCD
+        2 s) t
   by_cases hk : t = konnTile
   · subst t
     rw [Tile.Construction.Native.BoardS.fCS'_konn,

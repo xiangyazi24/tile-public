@@ -16,8 +16,8 @@ tile, four spokes running out to the four supersides, and, on each superside,
 exactly what an output row of that side *would* have written — the Figure 13
 marked list of the target seed tile's binding set across that side.  Because
 an output row writes one row **outside** its own block
-(`Tile.Construction.Encoding.GridLayout.neighbour_superside`), the seed's four written supersides live in
-the four blocks adjacent to the seed block; the seed assembly therefore spans
+(`Tile.Construction.Encoding.GridLayout.neighbour_superside`), the seed's four written supersides
+live in the four blocks adjacent to the seed block; the seed assembly therefore spans
 five macroblocks and has to be connected across their boundaries.
 
 ## Shape
@@ -25,8 +25,8 @@ five macroblocks and has to be connected across their boundaries.
 The occupied cells form a three-dimensional plus sign with a stem:
 
 * the **stem** is the column `(mid, mid, z)` for `z = 0, …, 4`; its bottom cell
-  `z = 0` is `Tile.Construction.Encoding.GridLayout.centerCell` and carries the special seed centre tile,
-  its top cell `z = 4` is the *hub*, in the strip plane;
+  `z = 0` is `Tile.Construction.Encoding.GridLayout.centerCell` and carries the special seed centre
+  tile, its top cell `z = 4` is the *hub*, in the strip plane;
 * each side's **radial arm** runs, in that side's frame, from depth `mid - 1`
   (adjacent to the hub) out to depth `0`, along the centre column `u = mid`;
 * each side's **band** continues one further cell outward — which is already
@@ -662,8 +662,8 @@ theorem seedPos_entry (hn : 0 < n) (s : Side4) (j : Fin n) :
 
 /-- **The seed places the Figure 13 mark tile of entry `j` of a written side
 `s` exactly at the cell an output row of that side would have written**, which
-by `Tile.Construction.Encoding.GridLayout.neighbour_superside` is entry `j` of the facing superside word
-of the neighbouring supertile. -/
+by `Tile.Construction.Encoding.GridLayout.neighbour_superside` is entry `j` of the facing superside
+word of the neighbouring supertile. -/
 theorem rawSeed_outCell (hn : 0 < n) (s : Side4) (hs : present s = true)
     (j : Fin n) :
     rawSeed n P mk present (outCell n s j)

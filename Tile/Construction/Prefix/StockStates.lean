@@ -11,8 +11,8 @@ public import Tile.Construction.Prefix.State
 
 /-! # Q6SER states as numbers
 
-`encS`: a state's constructor kind (54 kinds) and the bijective base-2 code of its word; `decS` inverts it.
-Used by the rule-generated Q6SER stock (`Tile.Construction.Prefix.StockStation`). -/
+`encS`: a state's constructor kind (54 kinds) and the bijective base-2 code of its word; `decS`
+inverts it. Used by the rule-generated Q6SER stock (`Tile.Construction.Prefix.StockStation`). -/
 
 set_option autoImplicit false
 

@@ -151,7 +151,8 @@ set_option autoImplicit false
 namespace Tile.Construction.Passes.Delay.OriginBoundary
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace
 open Tile.Construction.Labels.Inventory
-open Tile.Construction.Passes.Delay.Core Tile.Construction.Passes.Delay.Spelling Tile.Construction.Passes.Delay.FrameExclusion
+open Tile.Construction.Passes.Delay.Core Tile.Construction.Passes.Delay.Spelling
+open Tile.Construction.Passes.Delay.FrameExclusion
 open Tile.Construction.Passes.Delay.Core Tile.Construction.Passes.Delay.Spelling
 open Tile.Construction.Passes.Delay.InventoryWrappers Tile.Construction.Passes.Delay.OriginExclusion
 
@@ -167,9 +168,11 @@ theorem query_ne_closed_port {e : Direction 3} {g : Label}
 
 /-- The origin rotation uses the same label suffix as Tile.Construction.Frames.Frozen. -/
 theorem origin_frame_label_eq (j : Fin 4) (s : String) :
-    Tile.Construction.Family.OriginE.frameLabel j s = Tile.Construction.Frames.Frozen.label j s := by
+    Tile.Construction.Family.OriginE.frameLabel j s = Tile.Construction.Frames.Frozen.label j
+        s := by
   by_cases hj : j.val = 0 <;>
-    simp [Tile.Construction.Family.OriginE.frameLabel,Tile.Construction.Frames.Frozen.label,Tile.Construction.Frames.Frozen.suffix,hj,String.append_assoc]
+    simp [Tile.Construction.Family.OriginE.frameLabel,Tile.Construction.Frames.Frozen.label,
+        Tile.Construction.Frames.Frozen.suffix,hj,String.append_assoc]
 
 /-- The origin gate's BF launch uses the inverse-frame side, as in the source. -/
 def gateHead (j : Fin 4) : String :=
@@ -182,7 +185,8 @@ theorem gate_face_classification (j : Fin 4) (e : Direction 3) (s : String)
     (hs : Tile.Construction.Family.OriginE.gateTile j e = some s) :
     s.toList.take 1 = ['W'] ∨ s = Tile.Construction.Family.OriginE.frameLabel j (gateHead j) := by
   fin_cases j <;>
-    simp only [Tile.Construction.Family.OriginE.gateTile,Tile.Construction.Family.OriginE.mk] at hs <;>
+    simp only [Tile.Construction.Family.OriginE.gateTile,Tile.Construction.Family.OriginE.mk]
+        at hs <;>
     split_ifs at hs <;> cases hs <;>
     simp [gateHead,Tile.Construction.Family.OriginE.frameLabel,String.toList_append] <;> rfl
 

@@ -19,7 +19,8 @@ namespace Tile.Construction.Prefix.InteriorGeometry
 
 open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
 open Tile.Checker.TreeStock (pos zm)
-open Tile.Construction.Prefix.Source Tile.Construction.Passes.Out.OutgoingSource Tile.Construction.Tower.PredCell
+open Tile.Construction.Prefix.Source Tile.Construction.Passes.Out.OutgoingSource
+open Tile.Construction.Tower.PredCell
 open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
 open Tile.Construction.Prefix.StationRoute Tile.Construction.Prefix.StationContact
 open Tile.Construction.Family.OwnedFrame (turnJ)
@@ -37,7 +38,8 @@ theorem q6_moves_eq (context : ReceiverContext code)
       (route (q6StateBefore context.original.bits column.val)
         (context.original.bits.get column)).map (fun move =>
           (context.place (Position.translate
-            (stationOrigin Tile.Construction.Prefix.PrefixReader.q6serDriver context.original.bits.length column.val)
+            (stationOrigin Tile.Construction.Prefix.PrefixReader.q6serDriver
+                context.original.bits.length column.val)
             move.1), frameTile context.turn move.2)) := by
   unfold ReceiverContext.q6Moves
   simp only [q6SourcePiece, if_true, List.map_map, Function.comp_def]
@@ -55,7 +57,8 @@ theorem q6_get (context : ReceiverContext code)
     (index : Fin (context.q6Moves column).length) :
     (context.q6Moves column).get index =
       (context.place (Position.translate
-        (stationOrigin Tile.Construction.Prefix.PrefixReader.q6serDriver context.original.bits.length column.val)
+        (stationOrigin Tile.Construction.Prefix.PrefixReader.q6serDriver
+            context.original.bits.length column.val)
         ((route (q6StateBefore context.original.bits column.val)
           (context.original.bits.get column))[index.val]'
             (by rw [← q6_length]; exact index.isLt)).1),
@@ -88,8 +91,10 @@ theorem q6_origin (length column : Nat) (bound : column < length) :
 theorem frame_nbr (frame : NativeFrame) (point : Position 3) (direction : Direction 3) :
     nbr (frame.place point) (turnJ frame.turn direction) =
       frame.place (nbr point direction) := by
-  change (QuarterTurn.rotateDirection (Tile.Construction.Native.QT.rhoPow frame.turn.val) direction).step +
-      (frame.origin + QuarterTurn.rotatePosition (Tile.Construction.Native.QT.rhoPow frame.turn.val) point) =
+  change (QuarterTurn.rotateDirection (Tile.Construction.Native.QT.rhoPow frame.turn.val)
+      direction).step +
+      (frame.origin + QuarterTurn.rotatePosition (Tile.Construction.Native.QT.rhoPow frame.turn.val)
+          point) =
     frame.origin + QuarterTurn.rotatePosition (Tile.Construction.Native.QT.rhoPow frame.turn.val)
       (direction.step + point)
   rw [QuarterTurn.rotateDirection_step, QuarterTurn.rotatePosition_add]
@@ -101,7 +106,8 @@ theorem place_nbr (context : ReceiverContext code) (point : Position 3)
       context.place (nbr point direction) := by
   have result := frame_nbr context.firstFrame point direction
   have turn : context.firstFrame.turn = context.turn := rfl
-  rw [turn, Tile.Construction.Tower.PredSeams.firstFrame_place, Tile.Construction.Tower.PredSeams.firstFrame_place] at result
+  rw [turn, Tile.Construction.Tower.PredSeams.firstFrame_place,
+      Tile.Construction.Tower.PredSeams.firstFrame_place] at result
   exact result
 
 theorem place_shift_nbr (context : ReceiverContext code) (offset point : Position 3)
@@ -131,7 +137,8 @@ theorem q6_input_pred (context : ReceiverContext code)
   dsimp only [Prod.fst]
   rw [place_shift_nbr]
   change context.place (Position.translate
-      (stationOrigin Tile.Construction.Prefix.PrefixReader.q6serDriver context.original.bits.length column.val)
+      (stationOrigin Tile.Construction.Prefix.PrefixReader.q6serDriver context.original.bits.length
+          column.val)
       (nbr ((route (q6StateBefore context.original.bits column.val)
         (context.original.bits.get column))[k]).1
         (inDir (q6StateBefore context.original.bits column.val)
@@ -147,7 +154,8 @@ theorem q6_input_pred (context : ReceiverContext code)
         funext axis
         fin_cases axis <;> rfl
       change context.place (Position.translate
-          (stationOrigin Tile.Construction.Prefix.PrefixReader.q6serDriver context.original.bits.length column.val)
+          (stationOrigin Tile.Construction.Prefix.PrefixReader.q6serDriver
+              context.original.bits.length column.val)
           (nbr (pos (-1) 1 1) zm)) = _
       rw [localInput, receiverPred, dif_neg (Nat.lt_irrefl 0)]
       by_cases positive : 0 < column.val
@@ -208,17 +216,22 @@ theorem en_other_neighbor (state : Tile.Construction.Prefix.State.State) (bit : 
 theorem original_read_mem (context : ReceiverContext code)
     (column : Fin context.original.bits.length) :
     Position.translate
-        (stationOrigin Tile.Construction.Prefix.PrefixReader.q6serDriver context.original.bits.length column.val)
+        (stationOrigin Tile.Construction.Prefix.PrefixReader.q6serDriver
+            context.original.bits.length column.val)
         (Q6serGen.readGuard (context.original.bits.get column)) ∈
-      Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.entryOcc context.C context.M context.fields := by
-  have sameBit : Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.bitAt context.fields column.val =
+      Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.entryOcc context.C context.M
+          context.fields := by
+  have sameBit : Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.bitAt context.fields
+      column.val =
       context.original.bits.get column := by
     unfold Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.bitAt
     rw [← context.word_eq, List.getElem?_eq_getElem column.isLt]
     rfl
   have listed : Tile.Construction.Chain.Chain.cp (column.val : Int)
-      (Tile.Construction.Probe.RowReset.posCell (Q6serGen.readGuard (context.original.bits.get column))) ∈
-      Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.inputReadCells context.C context.M context.fields := by
+      (Tile.Construction.Probe.RowReset.posCell (Q6serGen.readGuard
+          (context.original.bits.get column))) ∈
+      Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.inputReadCells context.C context.M
+          context.fields := by
     unfold Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.inputReadCells
     apply Finset.mem_image.mpr
     refine ⟨column.val, ?_, ?_⟩
@@ -227,14 +240,17 @@ theorem original_read_mem (context : ReceiverContext code)
     · exact congrArg (fun bit => Tile.Construction.Chain.Chain.cp (column.val : Int)
         (Tile.Construction.Probe.RowReset.posCell (Q6serGen.readGuard bit))) sameBit
   have samePosition : Position.translate
-      (stationOrigin Tile.Construction.Prefix.PrefixReader.q6serDriver context.original.bits.length column.val)
+      (stationOrigin Tile.Construction.Prefix.PrefixReader.q6serDriver context.original.bits.length
+          column.val)
       (Q6serGen.readGuard (context.original.bits.get column)) =
       Tile.Construction.Chain.Chain.cp (column.val : Int)
-        (Tile.Construction.Probe.RowReset.posCell (Q6serGen.readGuard (context.original.bits.get column))) := by
+        (Tile.Construction.Probe.RowReset.posCell (Q6serGen.readGuard
+            (context.original.bits.get column))) := by
     rw [q6_origin _ _ column.isLt]
     cases context.original.bits.get column <;> funext axis <;> fin_cases axis <;>
       simp [Position.translate, Q6serGen.readGuard, Tile.Construction.Chain.Chain.cp,
-        Tile.Construction.Chain.Chain.cellPos, Tile.Construction.Chain.Chain.addCell, Tile.Construction.Chain.Chain.col,
+        Tile.Construction.Chain.Chain.cellPos, Tile.Construction.Chain.Chain.addCell,
+            Tile.Construction.Chain.Chain.col,
         Tile.Construction.Probe.RowReset.posCell, pos]
   rw [samePosition]
   simp only [Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.entryOcc, Finset.mem_union]
@@ -243,7 +259,8 @@ theorem original_read_mem (context : ReceiverContext code)
 theorem q6_entry_mem_blocked (context : ReceiverContext code)
     (column : Fin context.original.bits.length)
     (index : Fin (context.q6Moves column).length) (point : Position 3)
-    (member : point ∈ Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.entryOcc context.C context.M context.fields) :
+    (member : point ∈ Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.entryOcc context.C
+        context.M context.fields) :
     context.place point ∈
       (AuthSource.receiver context (.q6 column index) : AuthSource code hcode hseed).Blk := by
   unfold AuthSource.Blk

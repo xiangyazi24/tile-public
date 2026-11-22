@@ -21,16 +21,21 @@ namespace Tile.Construction.Orientation.Seed
 open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
 open Tile.Checker.TreeStock
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
-  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory Tile.Construction.Platform.Construction.simulator
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
+  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+      Tile.Construction.Platform.Construction.simulator
 
 theorem exposed_only_ports (code : CanonicalTargetCode 2) (hcode : code.Valid)
     (hseed : code.seed.length = 1) :
-    Tile.Construction.Seed.Ports.ExposedOnlyPorts (Tile.Construction.Platform.Construction.simulator code hcode hseed 0 [])
+    Tile.Construction.Seed.Ports.ExposedOnlyPorts (Tile.Construction.Platform.Construction.simulator
+        code hcode hseed 0 [])
       Tile.Construction.Seed.RootedNative.portP := by
   have hseedEq : (Tile.Construction.Platform.Construction.simulator code hcode hseed 0 []).seed =
-      (Tile.Construction.Native.SeedFieldsAllCode.nativeSeedData code hcode hseed 0 []).simulator.seed := by
-    rw [Tile.Construction.Platform.Construction.simulator_seed_raw,Tile.Construction.Seed.RootedNative.native_seed_eq]
+      (Tile.Construction.Native.SeedFieldsAllCode.nativeSeedData code hcode hseed 0
+          []).simulator.seed := by
+    rw [Tile.Construction.Platform.Construction.simulator_seed_raw,
+        Tile.Construction.Seed.RootedNative.native_seed_eq]
   intro q e tile hq ht label hface
   exact Tile.Construction.Seed.RootedNative.native_exposedOnlyPorts code hcode hseed 0 []
     q e tile (by rwa [← hseedEq]) (by rwa [← hseedEq]) label hface
@@ -39,7 +44,8 @@ theorem exposed_only_ports (code : CanonicalTargetCode 2) (hcode : code.Valid)
 theorem occupied_of_input (code : CanonicalTargetCode 2) (hcode : code.Valid)
     (hseed : code.seed.length = 1) (position : Position 3)
     (tile : PhysicalTile 3 String) (input : Direction 3) (label : String)
-    (hvalue : (Tile.Construction.Platform.Construction.simulator code hcode hseed 0 []).seed position = some tile)
+    (hvalue : (Tile.Construction.Platform.Construction.simulator code hcode hseed 0 []).seed
+        position = some tile)
     (hface : tile input = some label)
     (hnotExposed : ¬ (input = zp ∧ Tile.Construction.Seed.RootedNative.portP label)) :
     ∃ neighbour, (Tile.Construction.Platform.Construction.simulator code hcode hseed 0 []).seed

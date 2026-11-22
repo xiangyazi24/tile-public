@@ -175,9 +175,10 @@ import all Init.Core
 
 The exit row of a CBP phase hands off to its extra tile (the key head at `(31,2,0)` of the
 last column), which starts the keyed return `CbpExit.returnMoves` (the body of
-`Tile.Construction.Passes.Out.BtermLiftJ.routeM`, spelled by `Tile.Construction.Family.SelectKeyedRoute.spell side odd key`).
-The return's last head cell launches the first LU of the next piece.  This module proves the
-`ScriptParents` links of that stretch:
+`Tile.Construction.Passes.Out.BtermLiftJ.routeM`, spelled by
+`Tile.Construction.Family.SelectKeyedRoute.spell side odd key`). The return's last head cell
+launches the first LU of the next piece.  This module proves the `ScriptParents` links of that
+stretch:
 
 * `return_serial`: the placed return body is a `Serial` chain;
 * `extra_return_serial`: the extra tile followed by the placed return body is `Serial`
@@ -186,9 +187,10 @@ The return's last head cell launches the first LU of the next piece.  This modul
   `(0,17,0)`, parity flipped; the spelled launch is the LU's `-z` label at the next start state);
 * `fup_seam`: for the last phase, the same link to the FUP.1 LU of column `0` of FUP pass `0`.
 
-Port source: `Tile.Construction.Passes.Out.BtermLiftJ.good_route` (a good route of the reference system, whose bonds are
-port equality).  The spelled head and launch labels are proved for a symbolic side (section 3);
-the head face, first slot and LU face are single evaluations per side/parity/key.
+Port source: `Tile.Construction.Passes.Out.BtermLiftJ.good_route` (a good route of the reference
+system, whose bonds are port equality).  The spelled head and launch labels are proved for a
+symbolic side (section 3); the head face, first slot and LU face are single evaluations per
+side/parity/key.
 -/
 
 set_option autoImplicit false
@@ -276,17 +278,21 @@ theorem body_chain (m : Nat) : PortChain (Tile.Construction.Passes.Out.BtermLift
 
 /-- The first body cell is the tail cell `(0,2,1)` of the last station. -/
 theorem bodyM_cons (m : Nat) : ∃ C, Tile.Construction.Passes.Out.BtermLiftJ.bodyM m =
-    Tile.Construction.Passes.Out.BtermLiftJ.toMove (Tile.Construction.Passes.Out.BtermLiftJ.sh (m + 1))
+    Tile.Construction.Passes.Out.BtermLiftJ.toMove (Tile.Construction.Passes.Out.BtermLiftJ.sh
+        (m + 1))
       ((0, 2, 1), .role (.tailRest 0)) :: C :=
   ⟨_, by
-    rw [Tile.Construction.Passes.Out.BtermLiftJ.bodyM, Tile.Construction.Passes.Out.BtermLiftJ.tailPiece_cons]
+    rw [Tile.Construction.Passes.Out.BtermLiftJ.bodyM,
+        Tile.Construction.Passes.Out.BtermLiftJ.tailPiece_cons]
     rfl⟩
 
 /-- **The last body cell launches the LU**: its `+z` face is `launch`, toward `(-1,18,1)`. -/
-theorem body_last (m : Nat) (i : Nat) (hi : i + 1 = (Tile.Construction.Passes.Out.BtermLiftJ.bodyM m).length) :
+theorem body_last (m : Nat) (i : Nat) (hi : i + 1 =
+    (Tile.Construction.Passes.Out.BtermLiftJ.bodyM m).length) :
     nbr ((Tile.Construction.Passes.Out.BtermLiftJ.bodyM m)[i]'(by omega)).1
         Tile.Construction.Family.SelectKeyedRoute.zp =
-      Tile.Construction.Passes.Out.BtermLiftJ.P ((0, 18, 1) + Tile.Construction.Passes.Out.BtermLiftJ.sh 0) ∧
+      Tile.Construction.Passes.Out.BtermLiftJ.P ((0, 18, 1) +
+          Tile.Construction.Passes.Out.BtermLiftJ.sh 0) ∧
     ((Tile.Construction.Passes.Out.BtermLiftJ.bodyM m)[i]'(by omega)).2
         Tile.Construction.Family.SelectKeyedRoute.zp = some Port.launch := by
   have hr := route_chain m
@@ -307,7 +313,8 @@ theorem body_last (m : Nat) (i : Nat) (hi : i + 1 = (Tile.Construction.Passes.Ou
 `T` of the placing frame, is a serial chain. -/
 theorem serial_of_chain (f : NativeFrame) (T : Fin 4) (hT : f.turn = T) (g : Port → String)
     (l : List (PhysicalMove 3 Port)) (h : PortChain l) :
-    Serial (l.map fun m => (f.place m.1, Tile.Construction.Frames.Frozen.tile T (GlueLift.liftTile g m.2))) := by
+    Serial (l.map fun m => (f.place m.1, Tile.Construction.Frames.Frozen.tile T
+                            (GlueLift.liftTile g m.2))) := by
   intro i hi
   simp only [List.length_map] at hi
   simp only [List.getElem_map]
@@ -319,10 +326,14 @@ theorem serial_of_chain (f : NativeFrame) (T : Fin 4) (hT : f.turn = T) (g : Por
   · rw [Direction.opposite_opposite, GlueLift.liftTile_apply, h2]; rfl
 
 theorem placed_returnMoves {word : Tile.Construction.Passes.Out.OutgoingSource.WordVersion}
-    {side : Fin 4} {odd : Bool} {start : Nat} (exit : CbpExit word side odd start) (f : NativeFrame) :
-    placed f exit.returnMoves = (Tile.Construction.Passes.Out.BtermLiftJ.bodyM (word.bits.length - 1)).map
-      fun m => (f.place m.1, Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
-        (GlueLift.liftTile (Tile.Construction.Family.SelectKeyedRoute.spell side odd exit.key) m.2)) := by
+    {side : Fin 4} {odd : Bool} {start : Nat} (exit : CbpExit word side odd start)
+        (f : NativeFrame) :
+    placed f exit.returnMoves = (Tile.Construction.Passes.Out.BtermLiftJ.bodyM
+        (word.bits.length - 1)).map
+      fun m => (f.place m.1, Tile.Construction.Frames.Frozen.tile
+                  (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
+        (GlueLift.liftTile (Tile.Construction.Family.SelectKeyedRoute.spell side odd exit.key)
+            m.2)) := by
   simp only [placed, Tile.Construction.Passes.Out.OutgoingSource.Dispatch.CbpExit.returnMoves,
     List.map_map]
   rfl
@@ -330,7 +341,8 @@ theorem placed_returnMoves {word : Tile.Construction.Passes.Out.OutgoingSource.W
 /-- **(1) The placed keyed return is a serial chain.** -/
 theorem return_serial {word : Tile.Construction.Passes.Out.OutgoingSource.WordVersion}
     {side : Fin 4} {odd : Bool} {start : Nat} (exit : CbpExit word side odd start) (f : NativeFrame)
-    (hT : f.turn = Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side) : Serial (placed f exit.returnMoves) := by
+    (hT : f.turn = Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side) :
+        Serial (placed f exit.returnMoves) := by
   rw [placed_returnMoves]
   exact serial_of_chain f _ hT _ _ (body_chain _)
 
@@ -342,8 +354,9 @@ The spelled labels are reduced through the source renderer, for every side at on
   key in the exporter's template table; the template is `c43-r1-BF0` followed by the structural
   text, `tailText` or `launchHead`);
 * the `{0}` substitution and the side substitution `BF0 ↦ BF<side>` by the generic search
-  lemmas `Tile.Construction.Select.SpellInj.side_tail` and `Tile.Construction.Select.StoreSpelling.spell_one_exact` (side symbolic;
-  their only finite checks are on the side-free texts, `tailText_ok`, `launchHead_ok`);
+  lemmas `Tile.Construction.Select.SpellInj.side_tail` and
+  `Tile.Construction.Select.StoreSpelling.spell_one_exact` (side symbolic; their only finite checks
+  are on the side-free texts, `tailText_ok`, `launchHead_ok`);
 * the comparison with the structural spelling: unfolded, it has the same pieces in the same
   order, so reassociation closes it. -/
 
@@ -365,18 +378,22 @@ theorem nativeSpell_zero (odd : Bool) (c : Nat) (b : Bool) (T : String)
   rw [h]
   rfl
 
-theorem stationNames_al : Tile.Construction.Family.SelectSpelling.stationNames[0]? = some "H.al" := by
+theorem stationNames_al : Tile.Construction.Family.SelectSpelling.stationNames[0]? =
+    some "H.al" := by
   simp only [Tile.Construction.Family.SelectSpelling.stationNames, Array.getElem?_map]
   change ((#[StateName.al, StateName.out, StateName.pa, StateName.sel, StateName.q 0] ++
-    Tile.Construction.Family.SelectSpelling.stationPositiveQOrder.map (fun k => StateName.q (k + 1)))[0]?).map
+    Tile.Construction.Family.SelectSpelling.stationPositiveQOrder.map
+        (fun k => StateName.q (k + 1)))[0]?).map
       StateName.text = _
   rw [Array.getElem?_append_left (by simp)]
   rfl
 
-theorem stationNames_pa : Tile.Construction.Family.SelectSpelling.stationNames[2]? = some "H.pa" := by
+theorem stationNames_pa : Tile.Construction.Family.SelectSpelling.stationNames[2]? =
+    some "H.pa" := by
   simp only [Tile.Construction.Family.SelectSpelling.stationNames, Array.getElem?_map]
   change ((#[StateName.al, StateName.out, StateName.pa, StateName.sel, StateName.q 0] ++
-    Tile.Construction.Family.SelectSpelling.stationPositiveQOrder.map (fun k => StateName.q (k + 1)))[2]?).map
+    Tile.Construction.Family.SelectSpelling.stationPositiveQOrder.map
+        (fun k => StateName.q (k + 1)))[2]?).map
       StateName.text = _
   rw [Array.getElem?_append_left (by simp)]
   rfl
@@ -436,13 +453,15 @@ theorem spell_head (side : Fin 4) (odd : Bool) (key : Key) :
 
 /-- The structural launch text between the side prefix and the station name. -/
 def launchHead (p : Bool) : String :=
-  ":" ++ "north[north17[base,lo[" ++ Tile.Construction.Family.SelectKeyedRoute.parityName p ++ "," ++
+  ":" ++ "north[north17[base,lo[" ++ Tile.Construction.Family.SelectKeyedRoute.parityName p ++
+      "," ++
     Tile.Construction.Family.SelectKeyedRoute.parityName p ++ ":k"
 
 /-- The LU launch class `5` of the exporter's template table: arity one, the side-`0` prefix,
 the structural head, the placeholder and `,3]]]` (one lookup per parity). -/
 theorem launch_template (p : Bool) :
-    (if p then Tile.Construction.Family.SelectSpelling.oddTemplates else Tile.Construction.Family.SelectSpelling.evenTemplates)[5]? =
+    (if p then Tile.Construction.Family.SelectSpelling.oddTemplates else
+                Tile.Construction.Family.SelectSpelling.evenTemplates)[5]? =
       some (1, false, ("c43-r1-BF0" ++ launchHead p) ++ ("{0}" ++ ",3]]]")) := by
   cases p <;> decide +kernel
 
@@ -457,7 +476,8 @@ theorem launch_spelled (side : Fin 4) (p : Bool) (s : Nat)
     (hs : s < Tile.Construction.Family.SelectSpelling.stationNames.size) :
     Tile.Construction.Family.SelectSpelling.spell side (p, (5, [s])) =
       "c43-r1-" ++ (("BF" ++ toString side.val) ++
-        (launchHead p ++ (Tile.Construction.Family.SelectSpelling.stationNames[s] ++ ",3]]]"))) := by
+        (launchHead p ++ (Tile.Construction.Family.SelectSpelling.stationNames[s] ++
+            ",3]]]"))) := by
   unfold Tile.Construction.Family.SelectSpelling.spell
   rw [Tile.Construction.Select.StoreSpelling.nativeSpell_one_station p 5 s _ (launch_template p) hs,
     Option.getD_some]
@@ -504,7 +524,8 @@ theorem tail0_zm :
 /-- Every shape starts with the LU slot `(-1,1,1)`. -/
 theorem slots_head (side : Fin 4) (odd b bp : Bool) :
     ((cbpData side odd).slots b bp).head? =
-      some (Tile.Construction.Select.Select.pos (-1) 1 1, (cbpData side odd).luKind, Tile.Construction.Select.Select.Mode.plain) := by
+      some (Tile.Construction.Select.Select.pos (-1) 1 1, (cbpData side odd).luKind,
+          Tile.Construction.Select.Select.Mode.plain) := by
   fin_cases side <;> cases odd <;> cases b <;> cases bp <;> decide +kernel
 
 /-- The LU's `-z` face is the launch class at the source state. -/
@@ -551,7 +572,8 @@ theorem cbp_origin (side : Fin 4) (odd : Bool) (n : Nat) :
     rw [ih]
     funext axis
     fin_cases axis <;>
-      simp [Position.translate, Tile.Checker.TreeStock.pos, Tile.Construction.Select.Select.pos] <;> omega
+      simp [Position.translate, Tile.Checker.TreeStock.pos,
+          Tile.Construction.Select.Select.pos] <;> omega
 
 theorem origin_val (side : Fin 4) (odd : Bool) (len c : Nat) (hc : c < len) :
     cbpStationOrigin side odd len c = Tile.Checker.TreeStock.pos (32 * (c : Int)) 0 0 := by
@@ -603,7 +625,8 @@ theorem head_link {word : Tile.Construction.Passes.Out.OutgoingSource.WordVersio
     (Tile.Construction.Family.SelectKeyedRoute.spell side odd exit.key (.tailEdge 0)) ?_ ?_
   · have hf := exit.final
     rw [origin_val side odd _ _ exit.column.isLt]
-    show nbr (Tile.Construction.Passes.Out.BtermLiftJ.P _) Tile.Construction.Family.SelectKeyedRoute.zm = _
+    show nbr (Tile.Construction.Passes.Out.BtermLiftJ.P _)
+        Tile.Construction.Family.SelectKeyedRoute.zm = _
     rw [Tile.Construction.Passes.Out.BtermLiftJ.nbr_P]
     funext axis
     fin_cases axis <;>
@@ -633,8 +656,10 @@ theorem extra_return_serial {word : Tile.Construction.Passes.Out.OutgoingSource.
         Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
           (GlueLift.liftTile (Tile.Construction.Family.SelectKeyedRoute.spell side odd exit.key)
             (Tile.Construction.Passes.Out.BtermLiftJ.tileOf (.role (.tailRest 0))))) ::
-        C.map fun m => (f.place m.1, Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
-          (GlueLift.liftTile (Tile.Construction.Family.SelectKeyedRoute.spell side odd exit.key) m.2)) := by
+        C.map fun m => (f.place m.1, Tile.Construction.Frames.Frozen.tile
+                        (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
+          (GlueLift.liftTile (Tile.Construction.Family.SelectKeyedRoute.spell side odd exit.key)
+              m.2)) := by
     rw [placed_returnMoves, hC]; rfl
   rw [getElem_zero_of_eq hl]
   exact head_link exit f hT
@@ -645,13 +670,16 @@ theorem extra_return_serial {word : Tile.Construction.Passes.Out.OutgoingSource.
 the last placed return cell links `tb` at `(-1,18,1)` of the return frame. -/
 theorem return_launch {word : Tile.Construction.Passes.Out.OutgoingSource.WordVersion}
     {side : Fin 4} {odd : Bool} {start : Nat} (exit : CbpExit word side odd start) (f : NativeFrame)
-    (hT : f.turn = Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side) (tb : PhysicalTile 3 String)
+    (hT : f.turn = Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
+        (tb : PhysicalTile 3 String)
     (htb : tb Tile.Construction.Family.SelectKeyedRoute.zm =
       some (Tile.Construction.Family.SelectKeyedRoute.launchSpell side odd exit.key))
     (i : Nat) (hi : i + 1 = (placed f exit.returnMoves).length) :
     SLink ((placed f exit.returnMoves)[i]'(by omega))
-      (f.place (Tile.Construction.Passes.Out.BtermLiftJ.P ((0, 18, 1) + Tile.Construction.Passes.Out.BtermLiftJ.sh 0)),
-        Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side) tb) := by
+      (f.place (Tile.Construction.Passes.Out.BtermLiftJ.P
+          ((0, 18, 1) + Tile.Construction.Passes.Out.BtermLiftJ.sh 0)),
+        Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
+            tb) := by
   have hlen : (placed f exit.returnMoves).length =
       (Tile.Construction.Passes.Out.BtermLiftJ.bodyM (word.bits.length - 1)).length := by
     rw [placed_returnMoves, List.length_map]
@@ -659,7 +687,8 @@ theorem return_launch {word : Tile.Construction.Passes.Out.OutgoingSource.WordVe
   obtain ⟨h1, h2⟩ := body_last (word.bits.length - 1) i (by omega)
   have := frame_sLink f
     ((Tile.Construction.Passes.Out.BtermLiftJ.bodyM (word.bits.length - 1))[i]'(by omega)).1
-    (Tile.Construction.Passes.Out.BtermLiftJ.P ((0, 18, 1) + Tile.Construction.Passes.Out.BtermLiftJ.sh 0))
+    (Tile.Construction.Passes.Out.BtermLiftJ.P ((0, 18, 1) +
+        Tile.Construction.Passes.Out.BtermLiftJ.sh 0))
     (GlueLift.liftTile (Tile.Construction.Family.SelectKeyedRoute.spell side odd exit.key)
       ((Tile.Construction.Passes.Out.BtermLiftJ.bodyM (word.bits.length - 1))[i]'(by omega)).2) tb
     Tile.Construction.Family.SelectKeyedRoute.zm
@@ -709,13 +738,16 @@ theorem phase_seam (root : Root) (phase next : Fin (root.content.n + 1))
   obtain ⟨tl, hl⟩ : ∃ tl, placed (root.phaseFrame next.val)
       (SourcePiece.cbpStation root next c (phaseTrace root next c)).moves =
       ((root.phaseFrame next.val).place (Position.translate
-          (cbpStationOrigin root.side (root.phaseParity next.val) (root.phaseWord next.val).bits.length
+          (cbpStationOrigin root.side (root.phaseParity next.val)
+              (root.phaseWord next.val).bits.length
             c.val) (Tile.Construction.Select.Select.pos (-1) 1 1)),
-        Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex root.side)
+        Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+            root.side)
           (GlueLift.liftTile (fun l => Tile.Construction.Family.SelectSpelling.spell root.side
             (root.phaseParity next.val, l))
             ((cbpData root.side (root.phaseParity next.val)).tile
-              (cbpData root.side (root.phaseParity next.val)).luKind (phaseTrace root next c).row))) ::
+              (cbpData root.side (root.phaseParity next.val)).luKind
+                  (phaseTrace root next c).row))) ::
         tl := by
     refine ⟨?_, ?_⟩
     rotate_left
@@ -734,7 +766,8 @@ theorem phase_seam (root : Root) (phase next : Fin (root.content.n + 1))
     funext axis
     fin_cases axis <;>
       simp [Tile.Construction.Passes.Out.BtermLiftJ.P, Tile.Construction.Passes.Out.BtermLiftJ.sh,
-        Position.translate, Tile.Checker.TreeStock.pos, Tile.Construction.Select.Select.pos, hstep] <;> omega
+        Position.translate, Tile.Checker.TreeStock.pos, Tile.Construction.Select.Select.pos,
+            hstep] <;> omega
   rw [hpos]
   refine return_launch (phaseExit root phase) (root.phaseFrame phase.val) root.frame_eq _ ?_ i hi
   have hs : (phaseTrace root next c).row.s = root.phaseStart next.val := by
@@ -752,14 +785,17 @@ theorem phase_seam (root : Root) (phase next : Fin (root.content.n + 1))
 /-! ## 7. The FUP seam (last phase) -/
 
 theorem parAt_succ : ∀ (p : Bool) (k : Nat),
-    Tile.Construction.Passes.Fup.Stage.parAt p (k + 1) = !Tile.Construction.Passes.Fup.Stage.parAt p k
+    Tile.Construction.Passes.Fup.Stage.parAt p (k + 1) =
+        !Tile.Construction.Passes.Fup.Stage.parAt p k
   | p, 0 => rfl
   | p, k + 1 => by
-    show Tile.Construction.Passes.Fup.Stage.parAt (!p) (k + 1) = !Tile.Construction.Passes.Fup.Stage.parAt (!p) k
+    show Tile.Construction.Passes.Fup.Stage.parAt (!p) (k + 1) =
+        !Tile.Construction.Passes.Fup.Stage.parAt (!p) k
     exact parAt_succ (!p) k
 
 theorem passParity_eq_parAt (p : Bool) :
-    ∀ k : Nat, Tile.Construction.Align.PaceJ.passParity p k = Tile.Construction.Passes.Fup.Stage.parAt p (k + 1)
+    ∀ k : Nat, Tile.Construction.Align.PaceJ.passParity p k =
+        Tile.Construction.Passes.Fup.Stage.parAt p (k + 1)
   | 0 => rfl
   | k + 1 => by
     rw [Tile.Construction.Align.PaceJ.passParity_succ, passParity_eq_parAt p k]
@@ -799,7 +835,8 @@ theorem fup_lu (side : Fin 4) (p : Bool) :
     rw [h]
     fin_cases side <;> decide +kernel
 
-theorem outerFrame_eq (side : Fin 4) : Tile.Construction.Passes.Fup.String.outerFrame side = Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side := by
+theorem outerFrame_eq (side : Fin 4) : Tile.Construction.Passes.Fup.String.outerFrame side =
+    Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side := by
   fin_cases side <;> rfl
 
 theorem stationOrigin_zero {L : Type} (D : Tile.Construction.Passes.Driver.Driver 3 L) (len : Nat) :
@@ -827,7 +864,8 @@ theorem fup_seam (root : Root) (phase : Fin (root.content.n + 1))
   obtain ⟨tl, hl⟩ : ∃ tl, placed (root.fupFrame 0) (SourcePiece.fupStation root 0 c).moves =
       ((root.fupFrame 0).place (Position.translate
           (Tile.Construction.Passes.Out.OutgoingSource.stationOrigin
-            (Tile.Construction.Passes.Fup.All.fupDriver (root.fupParity 0)) (root.fupWord 0).bits.length c.val)
+            (Tile.Construction.Passes.Fup.All.fupDriver (root.fupParity 0))
+                (root.fupWord 0).bits.length c.val)
           (Tile.Construction.Passes.Fup.PieceGenerated.cellPos ((-1), 1, 1))),
         Tile.Construction.Passes.Out.OutgoingSource.Dispatch.fupTile root.side
           (Tile.Construction.Passes.Fup.PieceGenerated.inventoryTileAt
@@ -841,7 +879,8 @@ theorem fup_seam (root : Root) (phase : Fin (root.content.n + 1))
   rw [getElem_zero_of_eq hl]
   have hpos : (root.fupFrame 0).place (Position.translate
       (Tile.Construction.Passes.Out.OutgoingSource.stationOrigin
-        (Tile.Construction.Passes.Fup.All.fupDriver (root.fupParity 0)) (root.fupWord 0).bits.length c.val)
+        (Tile.Construction.Passes.Fup.All.fupDriver (root.fupParity 0)) (root.fupWord 0).bits.length
+            c.val)
       (Tile.Construction.Passes.Fup.PieceGenerated.cellPos ((-1), 1, 1))) =
       (root.phaseFrame phase.val).place (Tile.Construction.Passes.Out.BtermLiftJ.P
         ((0, 18, 1) + Tile.Construction.Passes.Out.BtermLiftJ.sh 0)) := by
@@ -851,7 +890,8 @@ theorem fup_seam (root : Root) (phase : Fin (root.content.n + 1))
     funext axis
     fin_cases axis <;>
       simp [Tile.Construction.Passes.Out.BtermLiftJ.P, Tile.Construction.Passes.Out.BtermLiftJ.sh,
-        Position.translate, Tile.Checker.TreeStock.pos, Tile.Construction.Passes.Fup.Stage.ofsAt, hlast] <;> omega
+        Position.translate, Tile.Checker.TreeStock.pos, Tile.Construction.Passes.Fup.Stage.ofsAt,
+            hlast] <;> omega
   rw [hpos]
   unfold Tile.Construction.Passes.Out.OutgoingSource.Dispatch.fupTile
   rw [outerFrame_eq]

@@ -167,7 +167,8 @@ theorem unpaint_atom_append (a : Atom) (ha : GoodAtom a) (tail : List Char) :
         show Nat.toDigits 10 3 = ['3'] from rfl]
   | mode mu =>
     cases mu <;>
-      simp [atomSpell, oldAtomSpell, Tile.Construction.Passes.Lift.CopyFamily.modeName, unpaintChars]
+      simp [atomSpell, oldAtomSpell, Tile.Construction.Passes.Lift.CopyFamily.modeName,
+          unpaintChars]
   | trvHeader mu =>
     cases mu <;> simp [atomSpell, oldAtomSpell, unpaintChars]
 
@@ -196,13 +197,15 @@ end Tile.Construction.Passes.Lift.LftCopyGrammar
 namespace Tile.Construction.Passes.Lift.LftCopyGrammar.SourceWord
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
 
-open Tile.Construction.Passes.Lift.Lft1Spelling (StoreEdge GuidePort paritySpell bitSpell storeEdgeSpell)
+open Tile.Construction.Passes.Lift.Lft1Spelling (StoreEdge GuidePort paritySpell bitSpell
+    storeEdgeSpell)
 open Tile.Construction.Passes.Lift.CopyFamily (identityState)
 open Tile.Construction.Passes.Lift.Lift1J (LL)
 open Tile.Construction.Passes.Lift.Lift1RouteJ (LR)
 open Tile.Construction.Select.StoreSpelling
   (NoByte NoStartIn noStartIn_of_noByte noStartIn_append noByte_toString)
-open Tile.Construction.Labels.ReplaceChunks (concat render Chunk replace_chunks concat_cons concat_nil)
+open Tile.Construction.Labels.ReplaceChunks (concat render Chunk replace_chunks concat_cons
+    concat_nil)
 
 def oldState : String := "LFT1.END.LFT1D"
 def oldKey : String := "LFT1D"
@@ -295,15 +298,20 @@ theorem passName_noKey (j : Pass) :
 
 theorem copySpell_word (j : Pass) (mu : Mode) (w : List Piece) (hw : GoodW w) :
     Tile.Construction.Passes.Lift.CopyFamily.copySpell j mu (renderW oldState oldKey w) =
-      renderW (Tile.Construction.Passes.Lift.CopyFamily.passName j) (Tile.Construction.Passes.Lift.CopyFamily.passKey j) w ++
+      renderW (Tile.Construction.Passes.Lift.CopyFamily.passName j)
+          (Tile.Construction.Passes.Lift.CopyFamily.passKey j) w ++
         "~" ++ Tile.Construction.Passes.Lift.CopyFamily.modeName mu := by
-  unfold Tile.Construction.Passes.Lift.CopyFamily.copySpell Tile.Construction.Passes.Lift.CopyFamily.modeSpell
+  unfold Tile.Construction.Passes.Lift.CopyFamily.copySpell
+      Tile.Construction.Passes.Lift.CopyFamily.modeSpell
     Tile.Construction.Passes.Lift.CopyFamily.copyBaseSpell
-  change ((renderW oldState oldKey w).replace oldState (Tile.Construction.Passes.Lift.CopyFamily.passName j)).replace
-    oldKey (Tile.Construction.Passes.Lift.CopyFamily.passKey j) ++ "~" ++ Tile.Construction.Passes.Lift.CopyFamily.modeName mu = _
+  change ((renderW oldState oldKey w).replace oldState
+      (Tile.Construction.Passes.Lift.CopyFamily.passName j)).replace
+    oldKey (Tile.Construction.Passes.Lift.CopyFamily.passKey j) ++ "~" ++
+        Tile.Construction.Passes.Lift.CopyFamily.modeName mu = _
   rw [replace_state oldState oldKey (Tile.Construction.Passes.Lift.CopyFamily.passName j) w hw
       (by decide) (by decide) ⟨by decide, by decide⟩,
-    replace_key (Tile.Construction.Passes.Lift.CopyFamily.passName j) oldKey (Tile.Construction.Passes.Lift.CopyFamily.passKey j) w hw
+    replace_key (Tile.Construction.Passes.Lift.CopyFamily.passName j) oldKey
+        (Tile.Construction.Passes.Lift.CopyFamily.passKey j) w hw
       (by decide) (by decide) (passName_noKey j)]
 
 def Cold (s : String) : Prop := NoByte 76 s ∧ NoHot s
@@ -337,10 +345,13 @@ elab "copy_cold_step" : tactic => do
   let s := t.consumeMData.appArg!
   let tac ←
     if s.isAppOfArity ``HAppend.hAppend 6 then `(tactic| apply Cold.app)
-    else if s.isAppOf ``Tile.Construction.Passes.Lift.Lft1Spelling.paritySpell then `(tactic| exact cold_par _)
-    else if s.isAppOf ``Tile.Construction.Passes.Lift.Lft1Spelling.bitSpell then `(tactic| exact cold_bit _)
+    else if s.isAppOf ``Tile.Construction.Passes.Lift.Lft1Spelling.paritySpell then
+            `(tactic| exact cold_par _)
+    else if s.isAppOf ``Tile.Construction.Passes.Lift.Lft1Spelling.bitSpell then
+            `(tactic| exact cold_bit _)
     else if s.isAppOf ``ToString.toString then `(tactic| exact cold_nat _)
-    else if s.isAppOf ``Tile.Construction.Passes.Lift.Lft1Spelling.storeEdgeSpell then `(tactic| exact cold_edge _)
+    else if s.isAppOf ``Tile.Construction.Passes.Lift.Lft1Spelling.storeEdgeSpell then
+            `(tactic| exact cold_edge _)
     else if s.isAppOf ``ite then `(tactic| apply cold_ite)
     else `(tactic| (refine ⟨?_, ?_⟩
                     · copy_closed_decide
@@ -421,14 +432,19 @@ theorem identity_reset :
     Tile.Construction.Passes.Lift.Lft1Spelling.resetTokenSpell identityState = oldKey := rfl
 
 theorem baseL_word (p : Parity) (b : Bool) (l : LL) :
-    Tile.Construction.Passes.Lift.Lift1J.baseL p identityState b l = renderW oldState oldKey (baseWord p b l) := by
+    Tile.Construction.Passes.Lift.Lift1J.baseL p identityState b l =
+        renderW oldState oldKey (baseWord p b l) := by
   cases l <;> (try cases ‹GuidePort›) <;>
     dsimp only [Tile.Construction.Passes.Lift.Lift1J.baseL, baseWord, stateWord, transitionWord,
-      Tile.Construction.Passes.Lift.Lft1Spelling.northPortSpell, Tile.Construction.Passes.Lift.Lft1Spelling.northBase,
-      Tile.Construction.Passes.Lift.Lft1Spelling.guidePortSpell, Tile.Construction.Passes.Lift.Lft1Spelling.resetStartSpell,
-      Tile.Construction.Passes.Lift.Lft1Spelling.sourceStateName, Tile.Construction.Passes.Lift.Lft1Spelling.transitionTuple,
+      Tile.Construction.Passes.Lift.Lft1Spelling.northPortSpell,
+          Tile.Construction.Passes.Lift.Lft1Spelling.northBase,
+      Tile.Construction.Passes.Lift.Lft1Spelling.guidePortSpell,
+          Tile.Construction.Passes.Lift.Lft1Spelling.resetStartSpell,
+      Tile.Construction.Passes.Lift.Lft1Spelling.sourceStateName,
+          Tile.Construction.Passes.Lift.Lft1Spelling.transitionTuple,
       Tile.Construction.Passes.Lift.Lft1Spelling.transitionOf, renderW, pieceStr, List.map] <;>
-    simp only [Tile.Construction.Passes.Lift.CopyFamily.identity_step, Tile.Construction.Passes.Lift.CopyFamily.identity_written,
+    simp only [Tile.Construction.Passes.Lift.CopyFamily.identity_step,
+        Tile.Construction.Passes.Lift.CopyFamily.identity_written,
       ite_self, identity_source, identity_reset, concat_cons, concat_nil,
       String.append_empty, String.empty_append, String.append_assoc]
 
@@ -456,13 +472,22 @@ def routeBaseWord (p : Parity) : LR → List Piece
   | .launch | .shear _ _ | .missing => []
 
 theorem baseR_word (p : Parity) (l : LR) (hne : l ≠ .launch) :
-    Tile.Construction.Passes.Lift.Lift1RouteJ.baseR p .D l = renderW oldState oldKey (routeBaseWord p l) := by
+    Tile.Construction.Passes.Lift.Lift1RouteJ.baseR p .D l =
+        renderW oldState oldKey (routeBaseWord p l) := by
   cases l <;> (try exact (hne rfl).elim) <;>
     dsimp only [Tile.Construction.Passes.Lift.Lift1RouteJ.baseR, routeBaseWord, keyedWord,
-      Tile.Construction.Passes.Lift.Lft1Route.resetStart, Tile.Construction.Passes.Lift.Lft1Route.tailEdge, Tile.Construction.Passes.Lift.Lft1Route.tailFork,
-      Tile.Construction.Passes.Lift.Lft1Route.lowerStart, Tile.Construction.Passes.Lift.Lft1Route.lowerEdge, Tile.Construction.Passes.Lift.Lft1Route.westIn,
-      Tile.Construction.Passes.Lift.Lft1Route.westEdge, Tile.Construction.Passes.Lift.Lft1Route.westArrive, Tile.Construction.Passes.Lift.Lft1Route.upperStart,
-      Tile.Construction.Passes.Lift.Lft1Route.headEdge, Tile.Construction.Passes.Lift.Lft1Route.routeLabel, Tile.Construction.Passes.Lift.Lft1Route.keyed,
+      Tile.Construction.Passes.Lift.Lft1Route.resetStart,
+          Tile.Construction.Passes.Lift.Lft1Route.tailEdge,
+          Tile.Construction.Passes.Lift.Lft1Route.tailFork,
+      Tile.Construction.Passes.Lift.Lft1Route.lowerStart,
+          Tile.Construction.Passes.Lift.Lft1Route.lowerEdge,
+          Tile.Construction.Passes.Lift.Lft1Route.westIn,
+      Tile.Construction.Passes.Lift.Lft1Route.westEdge,
+          Tile.Construction.Passes.Lift.Lft1Route.westArrive,
+          Tile.Construction.Passes.Lift.Lft1Route.upperStart,
+      Tile.Construction.Passes.Lift.Lft1Route.headEdge,
+          Tile.Construction.Passes.Lift.Lft1Route.routeLabel,
+          Tile.Construction.Passes.Lift.Lft1Route.keyed,
       Tile.Construction.Passes.Lift.Lft1Route.routeKeyName, oldKey, renderW, pieceStr, List.map] <;>
     simp only [concat_cons, concat_nil, String.append_empty, String.empty_append,
       String.append_assoc]
@@ -470,7 +495,8 @@ theorem baseR_word (p : Parity) (l : LR) (hne : l ≠ .launch) :
 theorem routeBaseWord_good (p : Parity) (l : LR) : GoodW (routeBaseWord p l) := by
   cases l <;>
     simp only [routeBaseWord, keyedWord, Tile.Construction.Passes.Lift.SpellFaithful.intercalate1,
-      Tile.Construction.Passes.Lift.SpellFaithful.intercalate2, Tile.Construction.Passes.Lift.SpellFaithful.intercalate3,
+      Tile.Construction.Passes.Lift.SpellFaithful.intercalate2,
+          Tile.Construction.Passes.Lift.SpellFaithful.intercalate3,
       Tile.Construction.Passes.Lift.SpellFaithful.intercalate4] <;> copy_word_tac
 
 def toAtom (j : Pass) : Piece → Atom
@@ -493,9 +519,11 @@ theorem old_txt (s : String) : oldWord [.txt s] = s := by
 
 theorem paint_atoms (j : Pass) (w : List Piece) :
     paintWord (w.map (toAtom j)) =
-      renderW (Tile.Construction.Passes.Lift.CopyFamily.passName j) (Tile.Construction.Passes.Lift.CopyFamily.passKey j) w := by
+      renderW (Tile.Construction.Passes.Lift.CopyFamily.passName j)
+          (Tile.Construction.Passes.Lift.CopyFamily.passKey j) w := by
   have h : atomSpell ∘ toAtom j =
-      pieceStr (Tile.Construction.Passes.Lift.CopyFamily.passName j) (Tile.Construction.Passes.Lift.CopyFamily.passKey j) := by
+      pieceStr (Tile.Construction.Passes.Lift.CopyFamily.passName j)
+          (Tile.Construction.Passes.Lift.CopyFamily.passKey j) := by
     funext a
     cases a <;> rfl
   simp only [paintWord, renderW, List.map_map, h]
@@ -530,7 +558,8 @@ theorem good_atoms (j : Pass) (w : List Piece) (hw : GoodW w) :
 def copyAtoms (j : Pass) (mu : Mode) (w : List Piece) : List Atom :=
   w.map (toAtom j) ++ [.mode mu]
 theorem paint_copyAtoms (j : Pass) (mu : Mode) (w : List Piece) (hw : GoodW w) :
-    paintWord (copyAtoms j mu w) = Tile.Construction.Passes.Lift.CopyFamily.copySpell j mu (renderW oldState oldKey w) := by
+    paintWord (copyAtoms j mu w) = Tile.Construction.Passes.Lift.CopyFamily.copySpell j mu
+        (renderW oldState oldKey w) := by
   rw [copySpell_word j mu w hw, copyAtoms, paint_append, paint_atoms]
   simp only [paintWord, List.map, concat_cons, concat_nil, atomSpell,
     String.append_empty, String.append_assoc]
@@ -545,7 +574,8 @@ theorem good_copyAtoms (j : Pass) (mu : Mode) (w : List Piece) (hw : GoodW w) :
 def shearWord (w : List Atom) (k : Nat) : List Atom :=
   [.txt "c43-r1-shear[lft,"] ++ w ++ [.txt ("," ++ toString k ++ "]")]
 theorem paint_shearWord (w : List Atom) (k : Nat) :
-    paintWord (shearWord w k) = Tile.Construction.Passes.Lift.Lft1Shear.shearLabel (paintWord w) k := by
+    paintWord (shearWord w k) = Tile.Construction.Passes.Lift.Lft1Shear.shearLabel (paintWord w)
+        k := by
   rw [shearWord, paint_append, paint_append, paint_txt, paint_txt]
   dsimp only [Tile.Construction.Passes.Lift.Lft1Shear.shearLabel]
   simp only [String.append_assoc]
@@ -562,11 +592,13 @@ theorem good_shearWord (w : List Atom) (k : Nat) (hw : GoodWord w) :
 
 theorem paint_baseAtoms (p : Parity) (j : Pass) (mu : Mode) (b : Bool) (l : LL) :
     paintWord (copyAtoms j mu (baseWord p b l)) =
-      Tile.Construction.Passes.Lift.CopyFamily.copySpell j mu (Tile.Construction.Passes.Lift.Lift1J.baseL p identityState b l) := by
+      Tile.Construction.Passes.Lift.CopyFamily.copySpell j mu
+          (Tile.Construction.Passes.Lift.Lift1J.baseL p identityState b l) := by
   rw [baseL_word]
   exact paint_copyAtoms j mu _ (baseWord_good p b l)
 theorem old_baseAtoms (p : Parity) (j : Pass) (mu : Mode) (b : Bool) (l : LL) :
-    oldWord (copyAtoms j mu (baseWord p b l)) = Tile.Construction.Passes.Lift.Lift1J.baseL p identityState b l := by
+    oldWord (copyAtoms j mu (baseWord p b l)) = Tile.Construction.Passes.Lift.Lift1J.baseL p
+        identityState b l := by
   rw [old_copyAtoms, baseL_word]
 
 def stationWord (p : Parity) (j : Pass) (mu : Mode) (b : Bool) : LL → List Atom
@@ -577,12 +609,14 @@ def stationWord (p : Parity) (j : Pass) (mu : Mode) (b : Bool) : LL → List Ato
 theorem paint_stationWord (p : Parity) (j : Pass) (mu : Mode) (b : Bool) (l : LL) :
     paintWord (stationWord p j mu b l) =
       Tile.Construction.Passes.Lift.Lift1J.spellW
-        (Tile.Construction.Passes.Lift.CopyFamily.copySpell j mu ∘ Tile.Construction.Passes.Lift.Lift1J.baseL p identityState b) l := by
+        (Tile.Construction.Passes.Lift.CopyFamily.copySpell j mu ∘
+            Tile.Construction.Passes.Lift.Lift1J.baseL p identityState b) l := by
   induction l <;>
     simp only [stationWord, paint_shearWord, paint_txt, paint_baseAtoms,
       Tile.Construction.Passes.Lift.Lift1J.spellW, Function.comp_apply, *]
 theorem old_stationWord (p : Parity) (j : Pass) (mu : Mode) (b : Bool) (l : LL) :
-    oldWord (stationWord p j mu b l) = Tile.Construction.Passes.Lift.Lift1J.spellC p identityState b l := by
+    oldWord (stationWord p j mu b l) = Tile.Construction.Passes.Lift.Lift1J.spellC p identityState b
+        l := by
   induction l <;>
     simp only [stationWord, old_shearWord, old_txt, old_baseAtoms,
       Tile.Construction.Passes.Lift.Lift1J.spellC, Tile.Construction.Passes.Lift.Lift1J.spellW, *]
@@ -603,7 +637,8 @@ theorem unpaint_station_local (p : Parity) (j : Pass) (mu : Mode)
     (b : Bool) (l : Tile.Construction.Passes.Lift.Lift1J.LL) :
     unpaint
       (Tile.Construction.Passes.Lift.Lift1J.spellW
-        (Tile.Construction.Passes.Lift.CopyFamily.copySpell j mu ∘ Tile.Construction.Passes.Lift.Lift1J.baseL p identityState b) l) =
+        (Tile.Construction.Passes.Lift.CopyFamily.copySpell j mu ∘
+            Tile.Construction.Passes.Lift.Lift1J.baseL p identityState b) l) =
       Tile.Construction.Passes.Lift.Lift1J.spellC p identityState b l := by
   rw [← SourceWord.paint_stationWord,
     unpaint_word _ (SourceWord.good_stationWord p j mu b l), SourceWord.old_stationWord]
@@ -635,16 +670,20 @@ theorem trv_source_mode (mu : Mode) :
       Tile.Construction.Travel.TrvControl.stateName_initial_T
 
 theorem paint_trvWord (p : Parity) (mu : Mode) :
-    paintWord (trvWord p mu) = Tile.Construction.Travel.TrvRoute.trvLaunch p (if mu then .T else .D) := by
+    paintWord (trvWord p mu) = Tile.Construction.Travel.TrvRoute.trvLaunch p
+        (if mu then .T else .D) := by
   dsimp only [trvWord, paintWord, List.map, atomSpell, Tile.Construction.Travel.TrvRoute.trvLaunch,
-    Tile.Construction.Travel.TrvSpelling.northPortSpell, Tile.Construction.Travel.TrvSpelling.northBase,
+    Tile.Construction.Travel.TrvSpelling.northPortSpell,
+        Tile.Construction.Travel.TrvSpelling.northBase,
     Tile.Construction.Travel.TrvSpelling.sourceStateName]
   simp only [trv_source_mode, trv_parity, concat_cons, concat_nil,
     String.append_empty, String.append_assoc]
 theorem old_trvWord (p : Parity) (mu : Mode) :
-    oldWord (trvWord p mu) = Tile.Construction.Passes.Lift.Lift1J.spellG (.rdr p identityState (.lo false 3)) := by
+    oldWord (trvWord p mu) = Tile.Construction.Passes.Lift.Lift1J.spellG
+        (.rdr p identityState (.lo false 3)) := by
   dsimp only [trvWord, oldWord, List.map, oldAtomSpell, Tile.Construction.Passes.Lift.Lift1J.spellG,
-    Tile.Construction.Passes.Lift.Lft1Spelling.northPortSpell, Tile.Construction.Passes.Lift.Lft1Spelling.northBase,
+    Tile.Construction.Passes.Lift.Lft1Spelling.northPortSpell,
+        Tile.Construction.Passes.Lift.Lft1Spelling.northBase,
     Tile.Construction.Passes.Lift.Lft1Spelling.sourceStateName]
   simp only [identity_source, oldState, concat_cons, concat_nil,
     String.append_empty, String.append_assoc]
@@ -663,7 +702,8 @@ def launchWord (p : Parity) (j : Pass) (mu : Mode) : List Atom :=
   else trvWord p.flip mu
 
 theorem pass1_lo (p : Parity) :
-    renderW (Tile.Construction.Passes.Lift.CopyFamily.passName 1) (Tile.Construction.Passes.Lift.CopyFamily.passKey 1)
+    renderW (Tile.Construction.Passes.Lift.CopyFamily.passName 1)
+        (Tile.Construction.Passes.Lift.CopyFamily.passKey 1)
       (baseWord p false (.lo false 3)) =
       "c43-r1-north[north17[base,lo[" ++ paritySpell p ++ "," ++
         paritySpell p ++ ":kLFT.3,3]]]" := by
@@ -688,7 +728,8 @@ theorem old_launchWord (p : Parity) (j : Pass) (mu : Mode) :
     oldWord (launchWord p j mu) =
       Tile.Construction.Passes.Lift.Lift1J.spellG (.rdr p.flip identityState (.lo false 3)) := by
   by_cases hj : j.val = 0
-  · simpa only [launchWord, if_pos hj, Tile.Construction.Passes.Lift.Lift1J.baseL, Tile.Construction.Passes.Lift.Lift1J.spellG,
+  · simpa only [launchWord, if_pos hj, Tile.Construction.Passes.Lift.Lift1J.baseL,
+      Tile.Construction.Passes.Lift.Lift1J.spellG,
       Bool.false_eq_true, if_false]
       using old_baseAtoms p.flip 1 mu false (.lo false 3)
   · simpa only [launchWord, if_neg hj] using old_trvWord p.flip mu
@@ -720,7 +761,8 @@ open Tile.Construction.Passes.Lift.Lift1RouteJ (LR)
 
 theorem paint_routeAtoms (p : Parity) (j : Pass) (mu : Mode)
     (l : LR) (hne : l ≠ .launch) :
-    paintWord (copyAtoms j mu (routeBaseWord p l)) = Tile.Construction.Passes.Lift.PaintLiftCopy.copyBase p j mu l := by
+    paintWord (copyAtoms j mu (routeBaseWord p l)) =
+        Tile.Construction.Passes.Lift.PaintLiftCopy.copyBase p j mu l := by
   rw [Tile.Construction.Passes.Lift.PaintLiftCopy.copyBase_ne p j mu l hne, baseR_word p l hne]
   exact paint_copyAtoms j mu _ (routeBaseWord_good p l)
 
@@ -732,7 +774,8 @@ def routeWord (p : Parity) (j : Pass) (mu : Mode) : LR → List Atom
 
 theorem paint_routeWord (p : Parity) (j : Pass) (mu : Mode) (l : LR) :
     paintWord (routeWord p j mu l) =
-      Tile.Construction.Passes.Lift.Lift1RouteJ.spellWR (Tile.Construction.Passes.Lift.PaintLiftCopy.copyBase p j mu) l := by
+      Tile.Construction.Passes.Lift.Lift1RouteJ.spellWR
+          (Tile.Construction.Passes.Lift.PaintLiftCopy.copyBase p j mu) l := by
   induction l
   case launch => exact paint_launchWord p j mu
   case shear l k ih =>
@@ -759,17 +802,20 @@ def NoLaunch : LR → Prop
   | _ => True
 
 theorem old_routeWord_noLaunch (p : Parity) (j : Pass) (mu : Mode) (l : LR) :
-    NoLaunch l → oldWord (routeWord p j mu l) = Tile.Construction.Passes.Lift.Lift1RouteJ.spellR p .D l := by
+    NoLaunch l → oldWord (routeWord p j mu l) = Tile.Construction.Passes.Lift.Lift1RouteJ.spellR
+        p .D l := by
   induction l
   case launch => intro h; exact h.elim
   case shear l k ih =>
     intro h
-    simpa only [routeWord, old_shearWord, Tile.Construction.Passes.Lift.Lift1RouteJ.spellR, Tile.Construction.Passes.Lift.Lift1RouteJ.spellWR] using
+    simpa only [routeWord, old_shearWord, Tile.Construction.Passes.Lift.Lift1RouteJ.spellR,
+        Tile.Construction.Passes.Lift.Lift1RouteJ.spellWR] using
       congrArg (fun s => Tile.Construction.Passes.Lift.Lft1Shear.shearLabel s k) (ih h)
   case missing => intro _; exact old_txt _
   all_goals
     intro _
-    simp only [routeWord, old_copyAtoms, Tile.Construction.Passes.Lift.Lift1RouteJ.spellR, Tile.Construction.Passes.Lift.Lift1RouteJ.spellWR]
+    simp only [routeWord, old_copyAtoms, Tile.Construction.Passes.Lift.Lift1RouteJ.spellR,
+        Tile.Construction.Passes.Lift.Lift1RouteJ.spellWR]
     symm
     apply baseR_word
     intro h
@@ -795,9 +841,11 @@ open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.Tree
 open Tile.Construction.Passes.Lift.CopyFamily (identityState)
 
 theorem unpaint_route_nonlaunch (p : Parity) (j : Pass) (mu : Mode)
-    (l : Tile.Construction.Passes.Lift.Lift1RouteJ.LR) (hl : Tile.Construction.Passes.Lift.SpellFaithful.Shallow l)
+    (l : Tile.Construction.Passes.Lift.Lift1RouteJ.LR)
+        (hl : Tile.Construction.Passes.Lift.SpellFaithful.Shallow l)
     (hne : l ≠ .launch) (hbad : ∀ n, l ≠ .shear .launch n) :
-    unpaint (Tile.Construction.Passes.Lift.Lift1RouteJ.spellWR (Tile.Construction.Passes.Lift.PaintLiftCopy.copyBase p j mu) l) =
+    unpaint (Tile.Construction.Passes.Lift.Lift1RouteJ.spellWR
+        (Tile.Construction.Passes.Lift.PaintLiftCopy.copyBase p j mu) l) =
       Tile.Construction.Passes.Lift.Lift1RouteJ.spellR p .D l := by
   rw [← SourceWord.paint_routeWord,
     unpaint_word _ (SourceWord.good_routeWord p j mu l)]
@@ -806,9 +854,11 @@ theorem unpaint_route_nonlaunch (p : Parity) (j : Pass) (mu : Mode)
 
 /-- Source-supported station and route labels. The station bit is coupled
 to the actual identity-state output bit. -/
-def StationFace (p : Parity) (b : Bool) (gamma : Tile.Construction.Passes.Lift.Lift1J.GLab) : Prop :=
+def StationFace (p : Parity) (b : Bool) (gamma : Tile.Construction.Passes.Lift.Lift1J.GLab) :
+    Prop :=
   ∃ en ∈ Tile.Construction.Passes.Lift.Lift1J.ents p b b, ∃ e,
-    Tile.Construction.Passes.Lift.Lift1J.relabel (Tile.Construction.Passes.Lift.Lift1J.tag p Tile.Construction.Passes.Lift.CopyFamily.identityState b) en.t e =
+    Tile.Construction.Passes.Lift.Lift1J.relabel (Tile.Construction.Passes.Lift.Lift1J.tag p
+        Tile.Construction.Passes.Lift.CopyFamily.identityState b) en.t e =
       some gamma
 
 def RouteFace (l : Tile.Construction.Passes.Lift.Lift1RouteJ.LR) : Prop :=
@@ -816,9 +866,11 @@ def RouteFace (l : Tile.Construction.Passes.Lift.Lift1RouteJ.LR) : Prop :=
 
 def RecvCopy (L : String) (d : Direction 3) : Prop :=
   (∃ p j mu b gamma, StationFace p b gamma ∧
-    Tile.Construction.Passes.Lift.Lift1J.spellG2 j mu gamma = L ∧ Tile.Construction.Passes.Lift.Lift1J.dirG gamma = d) ∨
+    Tile.Construction.Passes.Lift.Lift1J.spellG2 j mu gamma = L ∧
+        Tile.Construction.Passes.Lift.Lift1J.dirG gamma = d) ∨
   (∃ p j mu l, RouteFace l ∧
-    Tile.Construction.Passes.Lift.Lift1RouteJ.spellWR (Tile.Construction.Passes.Lift.PaintLiftCopy.copyBase p j mu) l = L ∧
+    Tile.Construction.Passes.Lift.Lift1RouteJ.spellWR
+        (Tile.Construction.Passes.Lift.PaintLiftCopy.copyBase p j mu) l = L ∧
     Tile.Construction.Passes.Lift.Lift1RouteJ.dirR (p, .D, l) = d)
 
 end Tile.Construction.Passes.Lift.LftCopyGrammar
@@ -826,9 +878,11 @@ namespace Tile.Construction.Passes.Lift.LftCopyGrammar.RouteDomain
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
 open Tile.Construction.Passes.Lift.CopyFamily (identityState)
 
-open Tile.Construction.Passes.Lift.Lift1RouteJ (LR MoveR setFaceR shiftedR crossedGlueR bridgeTileR bridgeMovesR
+open Tile.Construction.Passes.Lift.Lift1RouteJ (LR MoveR setFaceR shiftedR crossedGlueR bridgeTileR
+    bridgeMovesR
   beforeBridgeR afterBridgeR shearGoR shearMovesR headPieceR WR HR TR LoR allE luE luTileR)
-open Tile.Construction.Passes.Lift.PaintLiftRaw (cleanL cleanTile noLaunch launchZp clean_blocks launch_blocks TBr LoBr)
+open Tile.Construction.Passes.Lift.PaintLiftRaw (cleanL cleanTile noLaunch launchZp clean_blocks
+    launch_blocks TBr LoBr)
 open Tile.Construction.Passes.Out.BtermLiftJ (mem_dirs)
 
 def GoodLabel : LR → Prop
@@ -975,7 +1029,8 @@ theorem rawH_good : RawGood headPieceR := by
   intro m hm
   refine ⟨?_, clean_tile_good _ (List.all_eq_true.mp clean_blocks.2.2.2.2 m hm)⟩
   have hs : headPieceR.dropLast ++
-      [headPieceR.getLast Tile.Construction.Passes.Lift.PaintLiftRaw.headPieceR_ne] = headPieceR := by
+      [headPieceR.getLast Tile.Construction.Passes.Lift.PaintLiftRaw.headPieceR_ne] =
+          headPieceR := by
     simp only [List.dropLast_append_getLast]
   rw [← hs] at hm
   rcases List.mem_append.mp hm with hm | hm
@@ -984,7 +1039,8 @@ theorem rawH_good : RawGood headPieceR := by
     rw [he]
     exact launchZp_y _ Tile.Construction.Passes.Lift.PaintLiftRaw.last_launchZp
 
-theorem allE_good (en : Tile.Construction.Passes.Lift.Lift1RouteJ.EntR) (hen : en ∈ allE) : TileGood en.t := by
+theorem allE_good (en : Tile.Construction.Passes.Lift.Lift1RouteJ.EntR) (hen : en ∈ allE) :
+    TileGood en.t := by
   simp only [allE, List.mem_append, List.mem_singleton] at hen
   rcases hen with ((((hen | hen) | hen) | hen) | hen) | hen
   · obtain ⟨m, hm, he⟩ := Tile.Construction.Passes.Lift.Lft1RouteOrient.annotateR_mem _ _ en hen
@@ -1018,10 +1074,13 @@ namespace Tile.Construction.Passes.Lift.LftCopyGrammar
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
 open Tile.Construction.Passes.Lift.CopyFamily (identityState)
 
-theorem StationFace_canon {p : Parity} {b : Bool} {gamma : Tile.Construction.Passes.Lift.Lift1J.GLab}
-    (h : StationFace p b gamma) : Tile.Construction.Passes.Delay.SpellFaithful2.CanonB gamma = true := by
+theorem StationFace_canon {p : Parity} {b : Bool} {gamma :
+                                                    Tile.Construction.Passes.Lift.Lift1J.GLab}
+    (h : StationFace p b gamma) : Tile.Construction.Passes.Delay.SpellFaithful2.CanonB gamma =
+        true := by
   obtain ⟨en, hen, e, he⟩ := h
-  exact Tile.Construction.Passes.Lift.Lft1StationOrient.face_canon p Tile.Construction.Passes.Lift.CopyFamily.identityState b en
+  exact Tile.Construction.Passes.Lift.Lft1StationOrient.face_canon p
+      Tile.Construction.Passes.Lift.CopyFamily.identityState b en
     (by simpa only [Tile.Construction.Passes.Lift.CopyFamily.identity_written] using hen) e gamma he
 
 theorem RouteFace_shallow {l : Tile.Construction.Passes.Lift.Lift1RouteJ.LR} (h : RouteFace l) :
@@ -1031,20 +1090,25 @@ theorem RouteFace_shallow {l : Tile.Construction.Passes.Lift.Lift1RouteJ.LR} (h 
 
 theorem StationFace_unpaint {p : Parity} (j : Pass) (mu : Mode) {b : Bool}
     {gamma : Tile.Construction.Passes.Lift.Lift1J.GLab} (h : StationFace p b gamma) :
-    unpaint (Tile.Construction.Passes.Lift.Lift1J.spellG2 j mu gamma) = Tile.Construction.Passes.Lift.Lift1J.spellG gamma := by
+    unpaint (Tile.Construction.Passes.Lift.Lift1J.spellG2 j mu gamma) =
+        Tile.Construction.Passes.Lift.Lift1J.spellG gamma := by
   obtain ⟨en, hen, e, he⟩ := h
-  change (en.t e).map (Tile.Construction.Passes.Lift.Lift1J.tag p Tile.Construction.Passes.Lift.CopyFamily.identityState b) =
+  change (en.t e).map (Tile.Construction.Passes.Lift.Lift1J.tag p
+      Tile.Construction.Passes.Lift.CopyFamily.identityState b) =
     some gamma at he
   obtain ⟨l, hl, rfl⟩ := Option.map_eq_some_iff.mp he
-  rw [Tile.Construction.Passes.Lift.Lift1J.spellG2_tag, Tile.Construction.Passes.Lift.Lift1J.spellG_tag]
+  rw [Tile.Construction.Passes.Lift.Lift1J.spellG2_tag,
+      Tile.Construction.Passes.Lift.Lift1J.spellG_tag]
   exact unpaint_station_local p j mu b l
 
 theorem dirR_launch (p : Parity) :
     Tile.Construction.Passes.Lift.Lift1RouteJ.dirR (p, .D, .launch) = zm := by
-  have h := (Tile.Construction.Passes.Lift.Lift1RouteJ.recvR_in p .D Tile.Construction.Passes.Lift.Lift1RouteJ.luE
+  have h := (Tile.Construction.Passes.Lift.Lift1RouteJ.recvR_in p .D
+      Tile.Construction.Passes.Lift.Lift1RouteJ.luE
     Tile.Construction.Passes.Lift.Lift1RouteJ.luE_mem).2
   change Tile.Construction.Passes.Lift.Lift1RouteJ.dirR (p, .D,
-    (if zm = zm then some Tile.Construction.Passes.Lift.Lift1RouteJ.LR.launch else none).getD .missing) = zm at h
+    (if zm = zm then some Tile.Construction.Passes.Lift.Lift1RouteJ.LR.launch else
+                        none).getD .missing) = zm at h
   simpa using h
 
 /-- Direction recovery uses only the already-proved native LIFT1 relation. -/
@@ -1056,7 +1120,8 @@ theorem recvCopy_unpaint {L : String} {d : Direction 3} (h : RecvCopy L d) :
       (StationFace_unpaint j mu hgamma).symm, rfl⟩
   · by_cases hlaunch : l = .launch
     · subst l
-      refine Or.inl ⟨.rdr p.flip Tile.Construction.Passes.Lift.CopyFamily.identityState (.lo false 3),
+      refine Or.inl ⟨.rdr p.flip Tile.Construction.Passes.Lift.CopyFamily.identityState
+          (.lo false 3),
         rfl, ?_, ?_⟩
       · exact (unpaint_nextLaunch p j mu).symm
       · change zm = Tile.Construction.Passes.Lift.Lift1RouteJ.dirR (p, .D, .launch)
@@ -1086,28 +1151,34 @@ theorem station_oriented (p : Parity) (j : Pass) (mu : Mode) (b : Bool)
     (en : Ent) (hen : en ∈ ents p b b) :
     OrientedBy RecvCopy (copyStationTile p j mu b en) en.ind := by
   have hen' : en ∈ ents p b
-      (Tile.Construction.Passes.Lift.Lft1Control.written Tile.Construction.Passes.Lift.CopyFamily.identityState b) := by
+      (Tile.Construction.Passes.Lift.Lft1Control.written
+          Tile.Construction.Passes.Lift.CopyFamily.identityState b) := by
     simpa only [Tile.Construction.Passes.Lift.CopyFamily.identity_written] using hen
   constructor
   · intro L h
-    change (relabel (tag p Tile.Construction.Passes.Lift.CopyFamily.identityState b) en.t en.ind).map
+    change (relabel (tag p Tile.Construction.Passes.Lift.CopyFamily.identityState b) en.t
+        en.ind).map
       (spellG2 j mu) = some L at h
     obtain ⟨gamma, hgamma, rfl⟩ := Option.map_eq_some_iff.mp h
     have hin := inFace_some ((allShapes p b
-      (Tile.Construction.Passes.Lift.Lft1Control.written Tile.Construction.Passes.Lift.CopyFamily.identityState b)).ent en hen').1
-    have heq : gamma = tag p Tile.Construction.Passes.Lift.CopyFamily.identityState b (inLab en) := by
+      (Tile.Construction.Passes.Lift.Lft1Control.written
+          Tile.Construction.Passes.Lift.CopyFamily.identityState b)).ent en hen').1
+    have heq : gamma = tag p Tile.Construction.Passes.Lift.CopyFamily.identityState b
+        (inLab en) := by
       simp only [relabel, hin, Option.map_some, Option.some.injEq] at hgamma
       exact hgamma.symm
     refine Or.inl ⟨p, j, mu, b, gamma, ⟨en, hen, en.ind, hgamma⟩, rfl, ?_⟩
     rw [heq]
     exact (recv_in p Tile.Construction.Passes.Lift.CopyFamily.identityState b
-      (allShapes p b (Tile.Construction.Passes.Lift.Lft1Control.written Tile.Construction.Passes.Lift.CopyFamily.identityState b))
+      (allShapes p b (Tile.Construction.Passes.Lift.Lft1Control.written
+          Tile.Construction.Passes.Lift.CopyFamily.identityState b))
       en hen').2
   · intro e L h he
     change (relabel (tag p Tile.Construction.Passes.Lift.CopyFamily.identityState b) en.t e).map
       (spellG2 j mu) = some L at h
     obtain ⟨gamma, hgamma, rfl⟩ := Option.map_eq_some_iff.mp h
-    have ho := Tile.Construction.Passes.Lift.Lft1StationOrient.face_out p Tile.Construction.Passes.Lift.CopyFamily.identityState b
+    have ho := Tile.Construction.Passes.Lift.Lft1StationOrient.face_out p
+        Tile.Construction.Passes.Lift.CopyFamily.identityState b
       en hen' e gamma hgamma he
     refine Or.inl ⟨p, j, mu, b, gamma, ⟨en, hen, e, hgamma⟩, rfl, ?_⟩
     rw [ho, Direction.opposite_opposite]
@@ -1123,7 +1194,8 @@ theorem route_oriented (p : Parity) (j : Pass) (mu : Mode)
     OrientedBy RecvCopy (copyRouteTile p j mu en) en.ind := by
   constructor
   · intro L h
-    change (en.t en.ind).map (spellWR (Tile.Construction.Passes.Lift.PaintLiftCopy.copyBase p j mu)) =
+    change (en.t en.ind).map (spellWR (Tile.Construction.Passes.Lift.PaintLiftCopy.copyBase p j
+        mu)) =
       some L at h
     obtain ⟨l, hl, rfl⟩ := Option.map_eq_some_iff.mp h
     have hd := (Tile.Construction.Passes.Lift.Lift1RouteJ.recvR_in p .D en hen).2
@@ -1136,7 +1208,8 @@ theorem route_oriented (p : Parity) (j : Pass) (mu : Mode)
       some L at h
     obtain ⟨l, hl, rfl⟩ := Option.map_eq_some_iff.mp h
     have ho := Tile.Construction.Passes.Lift.Lft1RouteOrient.face_outR p .D en hen e (p, .D, l)
-      (by simp only [relabel, hl, Option.map_some, Tile.Construction.Passes.Lift.Lift1RouteJ.tagR]) he
+      (by simp only [relabel, hl, Option.map_some, Tile.Construction.Passes.Lift.Lift1RouteJ.tagR])
+          he
     refine Or.inr ⟨p, j, mu, l, ⟨en, hen, e, hl⟩, rfl, ?_⟩
     rw [ho, Direction.opposite_opposite]
 
@@ -1209,7 +1282,8 @@ theorem station_move_cases (p : Parity) (j : Pass) (mu : Mode) (b : Bool)
   obtain ⟨en, hen, rfl⟩ := List.mem_map.mp hm
   refine ⟨en, ?_, ?_⟩
   · simpa only [Tile.Construction.Passes.Lift.CopyFamily.identity_written] using hen
-  · change relabel (spellG2 j mu ∘ tag p Tile.Construction.Passes.Lift.CopyFamily.identityState b) en.t = _
+  · change relabel (spellG2 j mu ∘ tag p Tile.Construction.Passes.Lift.CopyFamily.identityState b)
+      en.t = _
     exact (Tile.Construction.Passes.Lift.Lift1J.relabel_relabel _ _ _).symm
 
 theorem station_word_cases (p : Parity) (j : Pass) (mu : Mode) :
@@ -1234,7 +1308,8 @@ theorem pass_move_cases (p : Parity) (j : Pass) (mu : Mode)
   rcases List.mem_append.mp hm with hs | hr
   · exact Or.inl (station_word_cases p j mu bits 0 m hs)
   · obtain ⟨m0, hm0, rfl⟩ := List.mem_map.mp hr
-    obtain ⟨en, hen, he⟩ := Tile.Construction.Passes.Lift.Lft1RouteOrient.routeR_tiles bits.length m0 hm0
+    obtain ⟨en, hen, he⟩ := Tile.Construction.Passes.Lift.Lft1RouteOrient.routeR_tiles bits.length
+        m0 hm0
     refine Or.inr ⟨en, hen, ?_⟩
     change relabel (spellWR (Tile.Construction.Passes.Lift.PaintLiftCopy.copyBase p j mu)) m0.2 = _
     rw [← he]
@@ -1276,7 +1351,8 @@ theorem copyFamily_oriented (t : PhysicalTile 3 String)
 theorem copy_mem_lft (t : PhysicalTile 3 String)
     (ht : t ∈ Tile.Construction.Passes.Lift.CopyFamily.copyFamily.stock) :
     t ∈ Tile.Construction.Passes.Lift.CopyFamily.lftFamily.stock := by
-  rw [Tile.Construction.Passes.Lift.CopyFamily.lftFamily, Tile.Construction.Family.Family.stock_union]
+  rw [Tile.Construction.Passes.Lift.CopyFamily.lftFamily,
+      Tile.Construction.Family.Family.stock_union]
   exact Finset.mem_union_right _ ht
 
 /-! ## The original LIFT1 and COPY union
@@ -1366,7 +1442,8 @@ private theorem old_key (k : Tile.Construction.Passes.Lift.Lft1Control.FinalKey)
   · exact old_cold _ (by simp [Tile.Construction.Passes.Lift.Lft1Control.renderFinalKey, NoHot])
       (by simp [Tile.Construction.Passes.Lift.Lft1Control.renderFinalKey, NoR])
 
-private theorem old_state (s : State) : Old (Tile.Construction.Passes.Lift.Lft1Control.sourceStateName s) := by
+private theorem old_state (s : State) :
+    Old (Tile.Construction.Passes.Lift.Lft1Control.sourceStateName s) := by
   unfold Tile.Construction.Passes.Lift.Lft1Control.sourceStateName
   cases Tile.Construction.Passes.Lift.Lft1Control.stateName s with
   | q n =>
@@ -1412,13 +1489,20 @@ elab "old_source_step" : tactic => do
   let t ← Lean.Elab.Tactic.getMainTarget
   let s := t.consumeMData.appArg!
   let tac ←
-    if s.isAppOfArity ``HAppend.hAppend 6 || s.isAppOf ``String.append then `(tactic| apply old_append)
-    else if s.isAppOf ``Tile.Construction.Passes.Lift.Lft1Control.sourceStateName then `(tactic| exact old_state _)
-    else if s.isAppOf ``Tile.Construction.Passes.Lift.Lft1Spelling.paritySpell then `(tactic| exact old_par _)
-    else if s.isAppOf ``Tile.Construction.Passes.Lift.Lft1Spelling.bitSpell then `(tactic| exact old_bit _)
-    else if s.isAppOf ``Tile.Construction.Passes.Lift.Lft1Spelling.storeEdgeSpell then `(tactic| exact old_edge _)
-    else if s.isAppOf ``Tile.Construction.Passes.Lift.Lft1Route.routeKeyName then `(tactic| exact old_routeKey _)
-    else if s.isAppOf ``Tile.Construction.Passes.Lift.Lft1Spelling.resetTokenSpell then `(tactic| exact old_resetToken _)
+    if s.isAppOfArity ``HAppend.hAppend 6 || s.isAppOf ``String.append then
+        `(tactic| apply old_append)
+    else if s.isAppOf ``Tile.Construction.Passes.Lift.Lft1Control.sourceStateName then
+            `(tactic| exact old_state _)
+    else if s.isAppOf ``Tile.Construction.Passes.Lift.Lft1Spelling.paritySpell then
+            `(tactic| exact old_par _)
+    else if s.isAppOf ``Tile.Construction.Passes.Lift.Lft1Spelling.bitSpell then
+            `(tactic| exact old_bit _)
+    else if s.isAppOf ``Tile.Construction.Passes.Lift.Lft1Spelling.storeEdgeSpell then
+            `(tactic| exact old_edge _)
+    else if s.isAppOf ``Tile.Construction.Passes.Lift.Lft1Route.routeKeyName then
+            `(tactic| exact old_routeKey _)
+    else if s.isAppOf ``Tile.Construction.Passes.Lift.Lft1Spelling.resetTokenSpell then
+            `(tactic| exact old_resetToken _)
     else if s.isAppOf ``ToString.toString then `(tactic| exact old_nat _)
     else if s.isAppOf ``ite then `(tactic| apply old_ite)
     else if s.hasFVar || s.hasMVar then
@@ -1485,7 +1569,8 @@ private theorem old_base (p : Parity) (s : State) (b : Bool) (l : LL) :
     | exact old_north _
     | exact old_guide _ _ _
     | exact old_reset _ _
-    | exact old_cold _ (by simp [Tile.Construction.Passes.Lift.Lift1J.baseL, NoHot]) (by simp [Tile.Construction.Passes.Lift.Lift1J.baseL, NoR])
+    | exact old_cold _ (by simp [Tile.Construction.Passes.Lift.Lift1J.baseL, NoHot])
+        (by simp [Tile.Construction.Passes.Lift.Lift1J.baseL, NoR])
 
 private theorem old_station (p : Parity) (s : State) (b : Bool) (l : LL) :
     Old (Tile.Construction.Passes.Lift.Lift1J.spellC p s b l) := by
@@ -1495,26 +1580,40 @@ private theorem old_station (p : Parity) (s : State) (b : Bool) (l : LL) :
     change Old "<missing-crossing>"
     exact old_cold _ (by simp [NoHot]) (by simp [NoR])
   all_goals
-    dsimp only [Tile.Construction.Passes.Lift.Lift1J.spellC, Tile.Construction.Passes.Lift.Lift1J.spellW]
+    dsimp only [Tile.Construction.Passes.Lift.Lift1J.spellC,
+        Tile.Construction.Passes.Lift.Lift1J.spellW]
     exact old_base p s b _
 
 theorem unpaint_station (p : Parity) (s : State) (b : Bool) (l : LL) :
-    unpaint (Tile.Construction.Passes.Lift.Lift1J.spellC p s b l) = Tile.Construction.Passes.Lift.Lift1J.spellC p s b l :=
+    unpaint (Tile.Construction.Passes.Lift.Lift1J.spellC p s b l) =
+        Tile.Construction.Passes.Lift.Lift1J.spellC p s b l :=
   old_fixed (old_station p s b l)
 
 private theorem old_routeBase (p : Parity) (k : Tile.Construction.Passes.Lift.Lft1Route.RouteKey)
     (l : LR) (hl : l ≠ .launch) : Old (Tile.Construction.Passes.Lift.Lift1RouteJ.baseR p k l) := by
   cases l <;> (try exact (hl rfl).elim) <;>
-    dsimp only [Tile.Construction.Passes.Lift.Lift1RouteJ.baseR, Tile.Construction.Passes.Lift.Lft1Route.resetStart,
-      Tile.Construction.Passes.Lift.Lft1Route.tailEdge, Tile.Construction.Passes.Lift.Lft1Route.tailFork, Tile.Construction.Passes.Lift.Lft1Route.lowerStart,
-      Tile.Construction.Passes.Lift.Lft1Route.lowerEdge, Tile.Construction.Passes.Lift.Lft1Route.westIn, Tile.Construction.Passes.Lift.Lft1Route.westEdge,
-      Tile.Construction.Passes.Lift.Lft1Route.westArrive, Tile.Construction.Passes.Lift.Lft1Route.upperStart, Tile.Construction.Passes.Lift.Lft1Route.headEdge,
-      Tile.Construction.Passes.Lift.Lft1Route.routeLabel, Tile.Construction.Passes.Lift.Lft1Route.keyed,
-      Tile.Construction.Passes.Lift.SpellFaithful.intercalate1, Tile.Construction.Passes.Lift.SpellFaithful.intercalate2,
-      Tile.Construction.Passes.Lift.SpellFaithful.intercalate3, Tile.Construction.Passes.Lift.SpellFaithful.intercalate4] <;> old_source_tac
+    dsimp only [Tile.Construction.Passes.Lift.Lift1RouteJ.baseR,
+        Tile.Construction.Passes.Lift.Lft1Route.resetStart,
+      Tile.Construction.Passes.Lift.Lft1Route.tailEdge,
+          Tile.Construction.Passes.Lift.Lft1Route.tailFork,
+          Tile.Construction.Passes.Lift.Lft1Route.lowerStart,
+      Tile.Construction.Passes.Lift.Lft1Route.lowerEdge,
+          Tile.Construction.Passes.Lift.Lft1Route.westIn,
+          Tile.Construction.Passes.Lift.Lft1Route.westEdge,
+      Tile.Construction.Passes.Lift.Lft1Route.westArrive,
+          Tile.Construction.Passes.Lift.Lft1Route.upperStart,
+          Tile.Construction.Passes.Lift.Lft1Route.headEdge,
+      Tile.Construction.Passes.Lift.Lft1Route.routeLabel,
+          Tile.Construction.Passes.Lift.Lft1Route.keyed,
+      Tile.Construction.Passes.Lift.SpellFaithful.intercalate1,
+          Tile.Construction.Passes.Lift.SpellFaithful.intercalate2,
+      Tile.Construction.Passes.Lift.SpellFaithful.intercalate3,
+          Tile.Construction.Passes.Lift.SpellFaithful.intercalate4] <;> old_source_tac
 
-private theorem old_route (p : Parity) (k : Tile.Construction.Passes.Lift.Lft1Route.RouteKey) (l : LR)
-    (hl : SourceWord.NoLaunch l) : Old (Tile.Construction.Passes.Lift.Lift1RouteJ.spellR p k l) := by
+private theorem old_route (p : Parity) (k : Tile.Construction.Passes.Lift.Lft1Route.RouteKey)
+    (l : LR)
+    (hl : SourceWord.NoLaunch l) : Old (Tile.Construction.Passes.Lift.Lift1RouteJ.spellR p k
+        l) := by
   induction l
   case launch => exact hl.elim
   case shear l n ih => exact old_shear _ n (ih hl)
@@ -1522,20 +1621,23 @@ private theorem old_route (p : Parity) (k : Tile.Construction.Passes.Lift.Lft1Ro
     change Old "<missing-crossing>"
     exact old_cold _ (by simp [NoHot]) (by simp [NoR])
   all_goals
-    dsimp only [Tile.Construction.Passes.Lift.Lift1RouteJ.spellR, Tile.Construction.Passes.Lift.Lift1RouteJ.spellWR]
+    dsimp only [Tile.Construction.Passes.Lift.Lift1RouteJ.spellR,
+        Tile.Construction.Passes.Lift.Lift1RouteJ.spellWR]
     apply old_routeBase p k _
     intro h
     cases h
 
 theorem unpaint_route (p : Parity) (k : Tile.Construction.Passes.Lift.Lft1Route.RouteKey) (l : LR)
     (hl : SourceWord.NoLaunch l) :
-    unpaint (Tile.Construction.Passes.Lift.Lift1RouteJ.spellR p k l) = Tile.Construction.Passes.Lift.Lift1RouteJ.spellR p k l :=
+    unpaint (Tile.Construction.Passes.Lift.Lift1RouteJ.spellR p k l) =
+        Tile.Construction.Passes.Lift.Lift1RouteJ.spellR p k l :=
   old_fixed (old_route p k l hl)
 
 /-- Both original launch keys decode into the same identity-state LO3. -/
 theorem unpaint_launch (p : Parity) (k : Tile.Construction.Passes.Lift.Lft1Route.RouteKey) :
     unpaint (Tile.Construction.Passes.Lift.Lft1Route.nextLaunch p k) =
-      Tile.Construction.Passes.Lift.Lft1Spelling.northPortSpell (.lo p.flip Tile.Construction.Passes.Lift.CopyFamily.identityState 3) := by
+      Tile.Construction.Passes.Lift.Lft1Spelling.northPortSpell
+          (.lo p.flip Tile.Construction.Passes.Lift.CopyFamily.identityState 3) := by
   have hs := Tile.Construction.Passes.Lift.Lift1J.lift1_launch_eq_lift2_lu p k (fun _ => 0) false
   change some (Tile.Construction.Passes.Lift.CopyFamily.copySpell 0 (decide (k = .T))
     (northPortSpell (.lo p.flip Tile.Construction.Passes.Lift.CopyFamily.identityState 3))) =
@@ -1563,8 +1665,10 @@ def LiftStationFace (gamma : GLab) : Prop :=
 
 /-- Original LIFT1 receiving labels with internally witnessed source faces. -/
 def RecvLift (L : String) (d : Direction 3) : Prop :=
-  (∃ gamma, LiftStationFace gamma ∧ Tile.Construction.Passes.Lift.Lift1J.spellG gamma = L ∧ dirG gamma = d) ∨
-  (∃ p k l, RouteFace l ∧ Tile.Construction.Passes.Lift.Lift1RouteJ.spellR p k l = L ∧ dirR (p,k,l) = d)
+  (∃ gamma, LiftStationFace gamma ∧ Tile.Construction.Passes.Lift.Lift1J.spellG gamma = L ∧
+      dirG gamma = d) ∨
+  (∃ p k l, RouteFace l ∧ Tile.Construction.Passes.Lift.Lift1RouteJ.spellR p k l = L ∧
+      dirR (p,k,l) = d)
 
 private theorem liftStation_canon {gamma : GLab} (h : LiftStationFace gamma) :
     Tile.Construction.Passes.Delay.SpellFaithful2.CanonB gamma = true := by
@@ -1572,7 +1676,8 @@ private theorem liftStation_canon {gamma : GLab} (h : LiftStationFace gamma) :
   exact Tile.Construction.Passes.Lift.Lft1StationOrient.face_canon p s b en hen e gamma he
 
 private theorem liftStation_fixed {gamma : GLab} (h : LiftStationFace gamma) :
-    unpaint (Tile.Construction.Passes.Lift.Lift1J.spellG gamma) = Tile.Construction.Passes.Lift.Lift1J.spellG gamma := by
+    unpaint (Tile.Construction.Passes.Lift.Lift1J.spellG gamma) =
+        Tile.Construction.Passes.Lift.Lift1J.spellG gamma := by
   obtain ⟨p,s,b,en,hen,e,he⟩ := h
   obtain ⟨l,hl,rfl⟩ := Option.map_eq_some_iff.mp he
   rw [Tile.Construction.Passes.Lift.Lift1J.spellG_tag]
@@ -1590,7 +1695,8 @@ theorem recvLift_unpaint {L : String} {d : Direction 3} (h : RecvLift L d) :
   · exact Or.inl ⟨gamma,liftStation_canon hgamma,(liftStation_fixed hgamma).symm,rfl⟩
   · by_cases he : l = .launch
     · subst l
-      refine Or.inl ⟨.rdr p.flip Tile.Construction.Passes.Lift.CopyFamily.identityState (.lo false 3),rfl,?_,?_⟩
+      refine Or.inl ⟨.rdr p.flip Tile.Construction.Passes.Lift.CopyFamily.identityState
+          (.lo false 3),rfl,?_,?_⟩
       · exact (OldSource.unpaint_launch p k).symm
       · change zm = dirR (p,k,.launch)
         exact (dirR_launch p).symm
@@ -1598,20 +1704,25 @@ theorem recvLift_unpaint {L : String} {d : Direction 3} (h : RecvLift L d) :
         (fun n he => RouteDomain.RouteFace_not_shear_launch n (he ▸ hl))
       exact Or.inr ⟨p,k,l,RouteFace_shallow hl,(OldSource.unpaint_route p k l hn).symm,rfl⟩
 
-private theorem lift_station_oriented (p : Parity) (s : Tile.Construction.Passes.Lift.Lft1Control.State)
-    (b : Bool) (en : Ent) (hen : en ∈ ents p b (Tile.Construction.Passes.Lift.Lft1Control.written s b)) :
-    OrientedBy RecvLift (Tile.Construction.Passes.Lift.Lft1StationOrient.strTile p s b en) en.ind := by
+private theorem lift_station_oriented (p : Parity)
+    (s : Tile.Construction.Passes.Lift.Lft1Control.State)
+    (b : Bool) (en : Ent) (hen : en ∈ ents p b (Tile.Construction.Passes.Lift.Lft1Control.written s
+        b)) :
+    OrientedBy RecvLift (Tile.Construction.Passes.Lift.Lft1StationOrient.strTile p s b en)
+        en.ind := by
   constructor
   · intro L h
     rw [Tile.Construction.Passes.Lift.Lft1StationOrient.strTile_eq] at h
     obtain ⟨gamma,hgamma,rfl⟩ := Option.map_eq_some_iff.mp h
-    have hin := inFace_some ((allShapes p b (Tile.Construction.Passes.Lift.Lft1Control.written s b)).ent en hen).1
+    have hin := inFace_some ((allShapes p b (Tile.Construction.Passes.Lift.Lft1Control.written s
+        b)).ent en hen).1
     have he : gamma = tag p s b (inLab en) := by
       simp only [relabel,hin,Option.map_some,Option.some.injEq] at hgamma
       exact hgamma.symm
     subst gamma
     exact Or.inl ⟨_,⟨p,s,b,en,hen,en.ind,by simp only [relabel,hin,Option.map_some]⟩,
-      rfl,(recv_in p s b (allShapes p b (Tile.Construction.Passes.Lift.Lft1Control.written s b)) en hen).2⟩
+      rfl,(recv_in p s b (allShapes p b (Tile.Construction.Passes.Lift.Lft1Control.written s b)) en
+          hen).2⟩
   · intro e L h he
     rw [Tile.Construction.Passes.Lift.Lft1StationOrient.strTile_eq] at h
     obtain ⟨gamma,hgamma,rfl⟩ := Option.map_eq_some_iff.mp h
@@ -1619,7 +1730,8 @@ private theorem lift_station_oriented (p : Parity) (s : Tile.Construction.Passes
     rw [Tile.Construction.Passes.Lift.Lft1StationOrient.face_out p s b en hen e gamma hgamma he,
       Direction.opposite_opposite]
 
-private theorem lift_route_oriented (p : Parity) (k : Tile.Construction.Passes.Lift.Lft1Route.RouteKey)
+private theorem lift_route_oriented (p : Parity) (k :
+    Tile.Construction.Passes.Lift.Lft1Route.RouteKey)
     (en : EntR) (hen : en ∈ allE) :
     OrientedBy RecvLift (Tile.Construction.Passes.Lift.Lft1RouteOrient.rTile p k en) en.ind := by
   constructor
@@ -1635,16 +1747,19 @@ private theorem lift_route_oriented (p : Parity) (k : Tile.Construction.Passes.L
     change (en.t e).map (Tile.Construction.Passes.Lift.Lift1RouteJ.spellR p k) = some L at h
     obtain ⟨l,hl,rfl⟩ := Option.map_eq_some_iff.mp h
     have ho := Tile.Construction.Passes.Lift.Lft1RouteOrient.face_outR p k en hen e (p,k,l)
-      (by simp only [Tile.Construction.Passes.Lift.Lift1J.relabel,hl,Option.map_some,Tile.Construction.Passes.Lift.Lift1RouteJ.tagR]) he
+      (by simp only [Tile.Construction.Passes.Lift.Lift1J.relabel,hl,Option.map_some,
+          Tile.Construction.Passes.Lift.Lift1RouteJ.tagR]) he
     refine Or.inr ⟨p,k,l,⟨en,hen,e,hl⟩,rfl,?_⟩
     rw [ho,Direction.opposite_opposite]
 
 theorem lift1_source_oriented (t : PhysicalTile 3 String)
     (ht : t ∈ Tile.Construction.Passes.Lift.Lft1Shear.lift1Family.stock) :
     ∃ d, OrientedBy RecvLift t d ∧ (t d).isSome = true := by
-  rw [Tile.Construction.Passes.Lift.Lft1Shear.lift1Family,Tile.Construction.Family.Family.stock_union,Finset.mem_union] at ht
+  rw [Tile.Construction.Passes.Lift.Lft1Shear.lift1Family,
+      Tile.Construction.Family.Family.stock_union,Finset.mem_union] at ht
   rcases ht with hs | hr
-  · obtain ⟨p,s,b,en,hen,rfl⟩ := Tile.Construction.Passes.Lift.Lft1StationOrient.mem_station_cases t hs
+  · obtain ⟨p,s,b,en,hen,rfl⟩ := Tile.Construction.Passes.Lift.Lft1StationOrient.mem_station_cases t
+      hs
     exact ⟨en.ind,lift_station_oriented p s b en hen,
       Tile.Construction.Passes.Lift.Lft1StationOrient.in_some p s b en hen⟩
   · obtain ⟨p,k,en,hen,rfl⟩ := Tile.Construction.Passes.Lift.Lft1RouteOrient.mem_route_cases t hr
@@ -1676,7 +1791,8 @@ private theorem oriented_union {t : PhysicalTile 3 String} {d : Direction 3}
 theorem lftFamily_oriented (t : PhysicalTile 3 String)
     (ht : t ∈ Tile.Construction.Passes.Lift.CopyFamily.lftFamily.stock) :
     ∃ d, OrientedBy RecvLft t d ∧ (t d).isSome = true := by
-  rw [Tile.Construction.Passes.Lift.CopyFamily.lftFamily,Tile.Construction.Family.Family.stock_union,Finset.mem_union] at ht
+  rw [Tile.Construction.Passes.Lift.CopyFamily.lftFamily,
+      Tile.Construction.Family.Family.stock_union,Finset.mem_union] at ht
   rcases ht with hl | hc
   · obtain ⟨d,hd,hs⟩ := lift1_source_oriented t hl
     exact ⟨d,oriented_union hd (fun _ _ h => Or.inl h),hs⟩

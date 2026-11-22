@@ -21,8 +21,8 @@ omega).  One strong induction on birth rank proves, at every registered occurren
   assembly whose cells are seed cells or raw ancestors of `head` (`Backed`);
 * at a dispatch occurrence: `AnchoredRoot`, `CanonicalRoot` (`RenderedEq` form, W5/RenderFields),
   and the sender Commit: an exact prime witness of `recTile (chosen + 1)` at the root's sender
-  block, backed by raw ancestors (`Tile.Construction.Transport.SenderCommit.take_commit` at the TAKE found by
-  `return_take_anc`; the chosen record is tied to the TAKE's site by `chosen_of_site`);
+  block, backed by raw ancestors (`Tile.Construction.Transport.SenderCommit.take_commit` at the TAKE
+  found by `return_take_anc`; the chosen record is tied to the TAKE's site by `chosen_of_site`);
 * at an outgoing occurrence: a dispatch ancestor `φ` with root `ρ` and the static chain invariant
   `O[ρ, bay]` at the occurrence.
 
@@ -30,8 +30,8 @@ The transport of words and geometry along the outgoing chain enters through `Cha
 root-indexed invariant `O` with its entry (`OutgoingSuccessor` from an anchored canonical root), its
 step (`SourceSuccessor`) and the TDN.12 → Q6 handoff clause (the delivered word is the spent
 `outMarks` word of the root, and the receiver block is one `segDir` step from the sender).  Its
-instance is `Tile.Construction.Passes.Out.OutgoingEnvelope` (transport proof §2.3, an earlier draft TWD); until it lands the
-consumers below are stated under a `ChainFacts`.
+instance is `Tile.Construction.Passes.Out.OutgoingEnvelope` (transport proof §2.3, an earlier draft
+TWD); until it lands the consumers below are stated under a `ChainFacts`.
 
 Consumers (§4.4): `travelSourceEncoded` (the residual of `first_decode_legality`),
 `cdInputEncoded`, `rootsCanonical`.
@@ -42,20 +42,30 @@ set_option autoImplicit false
 namespace Tile.Construction.Transport.SenderPrime
 
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Passes.Out.CarriedWord (Content Marks render stage selInMarks outMarks outSide digVal pfxMarks sTarget)
+open Tile.Construction.Passes.Out.CarriedWord (Content Marks render stage selInMarks outMarks
+    outSide digVal pfxMarks sTarget)
 open Tile.Construction.Select.SiteIndex (bits)
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Invariant.ParentPresent Tile.Construction.Invariant.SourceAncestry Tile.Construction.Prefix.DecoderWitness
-  Tile.Construction.Transport.WitnessTransport Tile.Construction.Transport.SenderCommit Tile.Construction.Invariant.ReceiverInput
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Invariant.ParentPresent Tile.Construction.Invariant.SourceAncestry
+open Tile.Construction.Prefix.DecoderWitness
+  Tile.Construction.Transport.WitnessTransport Tile.Construction.Transport.SenderCommit
+      Tile.Construction.Invariant.ReceiverInput
 open Tile.Construction.Passes.Out.OutgoingSource.PaperStatic (Certificate Valid)
 
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
@@ -63,7 +73,8 @@ variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.
 
 /-- The pristine counters have the native width. -/
 theorem seedCB_widths (n : ℕ) :
-    ∀ x ∈ Tile.Construction.Seed.MacroSeedWord.seedCB n, x.length = (Tile.Construction.Model.Scale.widths n).1 := by
+    ∀ x ∈ Tile.Construction.Seed.MacroSeedWord.seedCB n, x.length =
+        (Tile.Construction.Model.Scale.widths n).1 := by
   intro x hx
   simp only [Tile.Construction.Seed.MacroSeedWord.seedCB, List.mem_map] at hx
   obtain ⟨v, -, rfl⟩ := hx
@@ -71,23 +82,30 @@ theorem seedCB_widths (n : ℕ) :
 
 /-- Q6 restoration fixes the pristine counters. -/
 theorem q6RestoreCB_seedCB (n : ℕ) :
-    Tile.Construction.Prefix.q6RestoreCB (Tile.Construction.Seed.MacroSeedWord.seedCB n) = Tile.Construction.Seed.MacroSeedWord.seedCB n := by
-  simp [Tile.Construction.Prefix.q6RestoreCB, Tile.Construction.Prefix.q6RestoreCounter, Tile.Construction.Seed.MacroSeedWord.seedCB, List.map_map, Function.comp_def]
+    Tile.Construction.Prefix.q6RestoreCB (Tile.Construction.Seed.MacroSeedWord.seedCB n) =
+        Tile.Construction.Seed.MacroSeedWord.seedCB n := by
+  simp [Tile.Construction.Prefix.q6RestoreCB, Tile.Construction.Prefix.q6RestoreCounter,
+      Tile.Construction.Seed.MacroSeedWord.seedCB, List.map_map, Function.comp_def]
 
 /-- `Content.restore` fixes a content with pristine counters. -/
 theorem restore_seedContent (dig : Bool × Bool) (probe : List Bool) :
-    (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length)
+    (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig
+        (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length)
       probe).restore =
-    Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length)
+    Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig
+        (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length)
       probe := by
-  simp only [Tile.Construction.Passes.Out.CarriedWord.Content.restore, Tile.Construction.Select.CarriedWordSelection.codeContent]
+  simp only [Tile.Construction.Passes.Out.CarriedWord.Content.restore,
+      Tile.Construction.Select.CarriedWordSelection.codeContent]
   congr 1
   simp [Tile.Construction.Seed.MacroSeedWord.seedCB, List.map_map, Function.comp_def]
 
 /-- `Framed` does not read the digits. -/
 theorem framed_seed (dig : Bool × Bool) :
-    Tile.Construction.Select.Select.Framed (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig
-      (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length) (Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length)) := by
+    Tile.Construction.Select.Select.Framed
+        (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig
+      (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length)
+          (Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length)) := by
   have h := Tile.Construction.Seed.Input.seed_framed code hcode code.tiles.length
   exact ⟨h.1, h.2.1, h.2.2⟩
 
@@ -95,7 +113,8 @@ theorem framed_seed (dig : Bool × Bool) :
 
 /-- Spending keeps the counter widths. -/
 theorem spend_widths {W : ℕ} (lo hi : ℕ) {cb : List (List (Bool × Bool))}
-    (h : ∀ x ∈ cb, x.length = W) : ∀ x ∈ Tile.Construction.Chain.Word.spend lo hi cb, x.length = W := by
+    (h : ∀ x ∈ cb, x.length = W) : ∀ x ∈ Tile.Construction.Chain.Word.spend lo hi cb, x.length =
+        W := by
   intro x hx
   rw [List.mem_iff_getElem] at hx
   obtain ⟨i, hi, rfl⟩ := hx
@@ -109,12 +128,15 @@ theorem spend_widths {W : ℕ} (lo hi : ℕ) {cb : List (List (Bool × Bool))}
 /-- The spent content of a pristine content is framed. -/
 theorem framed_spent (k : ℕ) (dig : Bool × Bool) :
     Tile.Construction.Select.Select.Framed (Tile.Construction.Chain.Word.spentContent k
-      (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length)
+      (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig
+          (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length)
         (Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length))) := by
   have h := framed_seed (code := code) (hcode := hcode) dig
   have hW := Tile.Construction.Model.PayloadScale.widths_pos code.tiles.length
   refine ⟨?_, ?_, h.2.2⟩
-  · simp only [Tile.Construction.Chain.Word.spentContent, Tile.Construction.Select.CarriedWordSelection.codeContent, Tile.Construction.Chain.Word.length_spend]
+  · simp only [Tile.Construction.Chain.Word.spentContent,
+      Tile.Construction.Select.CarriedWordSelection.codeContent,
+      Tile.Construction.Chain.Word.length_spend]
     exact h.1
   · intro x hx
     have := spend_widths (sTarget k) (Tile.Construction.Chain.Word.chainLast k)
@@ -124,14 +146,17 @@ theorem framed_spent (k : ℕ) (dig : Bool × Bool) :
 /-- Spending a `codeContent` spends its counters. -/
 theorem spentContent_codeContent (k : ℕ) (dig : Bool × Bool) (cb : List (List (Bool × Bool)))
     (probe : List Bool) :
-    Tile.Construction.Chain.Word.spentContent k (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig cb probe) =
+    Tile.Construction.Chain.Word.spentContent k
+        (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig cb probe) =
       Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig
-        (Tile.Construction.Chain.Word.spend (sTarget k) (Tile.Construction.Chain.Word.chainLast k) cb) probe := rfl
+        (Tile.Construction.Chain.Word.spend (sTarget k) (Tile.Construction.Chain.Word.chainLast k)
+            cb) probe := rfl
 
 /-- The OUT marks of a `codeContent` are the SELECT input marks of `(a, outSide d (digVal dig))`. -/
 theorem outMarks_codeContent (d : Fin 4) (dig : Bool × Bool) (cb : List (List (Bool × Bool)))
     (probe : List Bool) (a : ℕ) :
-    outMarks d (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig cb probe) a =
+    outMarks d (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig cb probe)
+        a =
       selInMarks (a, outSide d (digVal dig)) := rfl
 
 /-- **The delivered word encodes its row.** The TDN.12 word `true :: bits (render (spentContent k c)
@@ -140,35 +165,45 @@ theorem outMarks_codeContent (d : Fin 4) (dig : Bool × Bool) (cb : List (List (
 theorem encodes_delivered (dig : Bool × Bool) (k a : ℕ) (d : Fin 4)
     (ha : 1 ≤ a ∧ a ≤ code.tiles.length) {v : List Bool}
     (hv : v = true :: bits (render (Tile.Construction.Chain.Word.spentContent k
-      (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length)
+      (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig
+          (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length)
         (Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length)))
       (outMarks d (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig
-        (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length) (Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length))
+        (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length)
+            (Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length))
         a))) :
-    Tile.Construction.Select.Payload.Encodes code hcode (Tile.Construction.Model.Scale.widths code.tiles.length).1 v a
+    Tile.Construction.Select.Payload.Encodes code hcode
+        (Tile.Construction.Model.Scale.widths code.tiles.length).1 v a
       (outSide d (digVal dig)) := by
-  refine ⟨ha, dig, Tile.Construction.Chain.Word.spend (sTarget k) (Tile.Construction.Chain.Word.chainLast k)
-    (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length), Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length,
+  refine ⟨ha, dig, Tile.Construction.Chain.Word.spend (sTarget k)
+      (Tile.Construction.Chain.Word.chainLast k)
+    (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length),
+        Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length,
     framed_spent k dig, spend_widths _ _ (seedCB_widths code.tiles.length), ?_⟩
   rw [hv, Tile.Construction.Select.Payload.rowWord, spentContent_codeContent, outMarks_codeContent]
 
 /-- **Q6 restores the pristine counters of a delivered word.** -/
 theorem selectWord_delivered (r : ReceiverContext code) (dig : Bool × Bool) (k a : ℕ) (d : Fin 4)
     (hv : r.original.bits = true :: bits (render (Tile.Construction.Chain.Word.spentContent k
-      (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length)
+      (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig
+          (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length)
         (Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length)))
       (outMarks d (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig
-        (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length) (Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length))
+        (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length)
+            (Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length))
         a))) :
     r.selectWord.bits = Tile.Construction.Select.Payload.rowWord code hcode dig
-      (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length) (Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length) a
+      (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length)
+          (Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length) a
       (outSide d (digVal dig)) := by
   have h15 : (Tile.Construction.Chain.Word.spentContent k
-      (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length)
+      (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig
+          (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length)
         (Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length))).cb.length = 15 :=
     (framed_spent (code := code) (hcode := hcode) k dig).1
   show (q6Run .head r.original.bits).1 = _
-  rw [hv, Tile.Construction.Prefix.q6Run_render_pfx _ _ h15, Tile.Construction.Chain.Word.restore_spent, restore_seedContent,
+  rw [hv, Tile.Construction.Prefix.q6Run_render_pfx _ _ h15,
+      Tile.Construction.Chain.Word.restore_spent, restore_seedContent,
     Tile.Construction.Select.Payload.rowWord, outMarks_codeContent]
   rfl
 
@@ -176,19 +211,25 @@ theorem selectWord_delivered (r : ReceiverContext code) (dig : Bool × Bool) (k 
 theorem selectWord_seed (r : ReceiverContext code) (branch : Fin 4)
     (hw : r.original = seedQ6Word code hcode hseed branch) :
     r.selectWord.bits = Tile.Construction.Select.Payload.rowWord code hcode (false, false)
-      (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length) (Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length)
-      ((nativeSeedInput code hseed).tileId + 1) (Tile.Construction.Seed.MacroSeedLane.sideIdx branch) := by
+      (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length)
+          (Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length)
+      ((nativeSeedInput code hseed).tileId + 1) (Tile.Construction.Seed.MacroSeedLane.sideIdx
+          branch) := by
   have h15 : (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length).length = 15 :=
     (Tile.Construction.Seed.Input.seed_framed code hcode code.tiles.length).1
   show (q6Run .head r.original.bits).1 = _
   rw [hw]
-  have h := Tile.Construction.Prefix.q6Run_rowWord code hcode (false, false) (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length)
-    (Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length) ((nativeSeedInput code hseed).tileId + 1)
+  have h := Tile.Construction.Prefix.q6Run_rowWord code hcode (false, false)
+      (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length)
+    (Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length)
+        ((nativeSeedInput code hseed).tileId + 1)
     (Tile.Construction.Seed.MacroSeedLane.sideIdx branch) h15
   rw [q6RestoreCB_seedCB] at h
   change (q6Run .head (Tile.Construction.Select.Payload.rowWord code hcode (false, false)
-    (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length) (Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length)
-    ((nativeSeedInput code hseed).tileId + 1) (Tile.Construction.Seed.MacroSeedLane.sideIdx branch))).1 = _
+    (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length)
+        (Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length)
+    ((nativeSeedInput code hseed).tileId + 1) (Tile.Construction.Seed.MacroSeedLane.sideIdx
+        branch))).1 = _
   rw [h]
 
 /-! ## 3. The seed witness -/
@@ -206,11 +247,13 @@ theorem seed_centre :
   change (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice
     (simulator code hcode hseed).seed = (code.system hcode).seed at hrep
   have hR : representation code hcode hseed =
-      (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).toRepresentation (targetDim := 2) :=
+      (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).toRepresentation
+          (targetDim := 2) :=
     Tile.Construction.Platform.Construction.representation_eq code hcode hseed 0 []
   rw [hR] at hrep
   have hdec : (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).decode
-      (Blocks.extract (Tile.Construction.Model.Repr.blockScale code.tiles.length) (simulator code hcode hseed).seed
+      (Blocks.extract (Tile.Construction.Model.Repr.blockScale code.tiles.length)
+          (simulator code hcode hseed).seed
         (Tile.Construction.Encoding.GridLayout.slice.embed (nativeSeedInput code hseed).origin)) =
       some (code.tileOfId (nativeSeedInput code hseed).tileId) := by
     have := congrFun hrep (nativeSeedInput code hseed).origin
@@ -233,10 +276,12 @@ theorem seed_witness {finish : (simulator code hcode hseed).State}
     (history : SourceHistory code hcode hseed finish) (branch : Fin 4) :
     ∃ hp : 1 ≤ (nativeSeedInput code hseed).tileId + 1 ∧
         (nativeSeedInput code hseed).tileId + 1 ≤ code.tiles.length,
-      Position.translate (Tile.Construction.Select.CarriedWordSelection.segDir (Tile.Construction.Seed.MacroSeedLane.sideIdx branch)).step
+      Position.translate (Tile.Construction.Select.CarriedWordSelection.segDir
+          (Tile.Construction.Seed.MacroSeedLane.sideIdx branch)).step
           (seedQ6Receiver code hseed branch) = (nativeSeedInput code hseed).origin ∧
       ∃ w : ExactDecoderWitness code hcode hseed finish (nativeSeedInput code hseed).origin
-          (Tile.Construction.Select.CarriedWordSelection.recTile code ((nativeSeedInput code hseed).tileId + 1) hp),
+          (Tile.Construction.Select.CarriedWordSelection.recTile code
+              ((nativeSeedInput code hseed).tileId + 1) hp),
         ∀ cell ∈ w.cells,
           (simulator code hcode hseed).seed (cellPos (nativeSeedInput code hseed).origin cell) ≠
             none := by
@@ -265,13 +310,16 @@ written bit at site `k` is set iff `k`'s record, side and ordinal are `(p, s, j)
 theorem chosen_of_site (dig : Bool × Bool) (p : ℕ) (s : Fin 4) (j k : ℕ)
     (hk : k < Tile.Construction.Select.Sites.siteCount code.tiles.length)
     (hbit : (true :: bits (render
-      (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length)
+      (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig
+          (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length)
         (Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length))
-      (stage (p, s) j code.tiles.length 0)))[Tile.Construction.Select.Sites.siteBit code.tiles.length
+      (stage (p, s) j code.tiles.length 0)))[Tile.Construction.Select.Sites.siteBit
+          code.tiles.length
         (Tile.Construction.Model.Scale.widths code.tiles.length).1 k]? = some true) :
     k % code.tiles.length = j := by
   set n := code.tiles.length with hn
-  set c := Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig (Tile.Construction.Seed.MacroSeedWord.seedCB n)
+  set c := Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig
+      (Tile.Construction.Seed.MacroSeedWord.seedCB n)
     (Tile.Construction.Seed.MacroSeedWord.seedProbe n) with hc
   have hn0 : 0 < n := by
     rcases Nat.eq_zero_or_pos n with h0 | h0
@@ -295,7 +343,8 @@ theorem chosen_of_site (dig : Bool × Bool) (p : ℕ) (s : Fin 4) (j k : ℕ)
   have hkey : 4 * n * (a + 1 - 1) + n * (⟨b, hb4⟩ : Fin 4).val + j' = k := by
     simp only [Nat.add_sub_cancel]
     rw [h1, h2]; ring
-  have hW := Tile.Construction.Select.SiteIndex.written_site c (Tile.Construction.Select.CarriedWordSelection.codeContent_wf code hcode _ _ _)
+  have hW := Tile.Construction.Select.SiteIndex.written_site c
+      (Tile.Construction.Select.CarriedWordSelection.codeContent_wf code hcode _ _ _)
     (Tile.Construction.Model.Scale.widths n).1 (framed_seed (code := code) (hcode := hcode) dig).1
     (seedCB_widths n) (stage (p, s) j n 0) (a + 1) ⟨by omega, by
       show a + 1 ≤ code.tiles.length; omega⟩ ⟨b, hb4⟩ j' hjn
@@ -313,18 +362,23 @@ theorem chosen_of_site (dig : Bool × Bool) (p : ℕ) (s : Fin 4) (j k : ℕ)
 the root-indexed static invariant `O`, created at an anchored canonical root's FAN gate,
 preserved along outgoing source edges, and at the TDN.12 → Q6 handoff delivering the spent
 `outMarks` word of the root's record `chosen + 1` on the root's side into a receiver whose block
-is one `segDir` step from the sender block.  Instance: `Tile.Construction.Passes.Out.OutgoingEnvelope` (an earlier draft TWD). -/
+is one `segDir` step from the sender block.  Instance:
+`Tile.Construction.Passes.Out.OutgoingEnvelope` (an earlier draft TWD). -/
 structure ChainFacts (code : CanonicalTargetCode 2) (hcode : code.Valid)
     (hseed : code.seed.length = 1) where
-  O : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Root → ℕ → Tile.Construction.Passes.Out.OutgoingSource.Occurrence → Prop
-  entry : ∀ (φ : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence) (x : Tile.Construction.Passes.Out.OutgoingSource.Occurrence),
+  O : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Root → ℕ →
+      Tile.Construction.Passes.Out.OutgoingSource.Occurrence → Prop
+  entry : ∀ (φ : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence)
+      (x : Tile.Construction.Passes.Out.OutgoingSource.Occurrence),
     Tile.Construction.Passes.Out.OutgoingSource.Dispatch.OutgoingSuccessor φ x →
     Tile.Construction.Dispatch.Anchor.AnchoredRoot code hcode hseed φ.source.root →
-    Tile.Construction.Dispatch.Anchor.CanonicalRoot code hcode φ.source.root → ∃ bay, O φ.source.root bay x
+    Tile.Construction.Dispatch.Anchor.CanonicalRoot code hcode φ.source.root → ∃ bay,
+        O φ.source.root bay x
   step : ∀ (ρ : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Root) (bay : ℕ)
     (x y : Tile.Construction.Passes.Out.OutgoingSource.Occurrence),
     Tile.Construction.Passes.Out.OutgoingSource.SourceSuccessor x y → O ρ bay x → O ρ bay y
-  owner : ∀ (ρ : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Root) (bay : ℕ) (x : Tile.Construction.Passes.Out.OutgoingSource.Occurrence),
+  owner : ∀ (ρ : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Root) (bay : ℕ)
+      (x : Tile.Construction.Passes.Out.OutgoingSource.Occurrence),
     O ρ bay x → x.owner = ρ.word.sender
   envelope : ∀ (ρ : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Root) (bay : ℕ)
     (x : Tile.Construction.Passes.Out.OutgoingSource.Occurrence), O ρ bay x →
@@ -336,11 +390,14 @@ structure ChainFacts (code : CanonicalTargetCode 2) (hcode : code.Valid)
     ∃ (dig : Bool × Bool) (k : ℕ),
       r.original.bits = true :: bits (render (Tile.Construction.Chain.Word.spentContent k
         (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig
-          (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length) (Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length)))
+          (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length)
+              (Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length)))
         (outMarks ρ.side (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig
-          (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length) (Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length))
+          (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length)
+              (Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length))
           (ρ.chosen.val + 1))) ∧
-      Position.translate (Tile.Construction.Select.CarriedWordSelection.segDir (outSide ρ.side (digVal dig))).step
+      Position.translate (Tile.Construction.Select.CarriedWordSelection.segDir
+          (outSide ρ.side (digVal dig))).step
         r.receiver = ρ.word.sender
 
 /-! ## 6. The invariant -/
@@ -382,12 +439,16 @@ and the source tile has an exact witness one `segDir` step away, backed by ances
 def SrcEnc (raw : RawSkeleton history) (head : history.NonseedOccurrence)
     (r : ReceiverContext code) : Prop :=
   ∃ (dig : Bool × Bool) (p : ℕ) (s : Fin 4) (hp : 1 ≤ p ∧ p ≤ code.tiles.length),
-    Tile.Construction.Select.Payload.Encodes code hcode (Tile.Construction.Model.Scale.widths code.tiles.length).1 r.original.bits p s ∧
+    Tile.Construction.Select.Payload.Encodes code hcode
+        (Tile.Construction.Model.Scale.widths code.tiles.length).1 r.original.bits p s ∧
     r.selectWord.bits = Tile.Construction.Select.Payload.rowWord code hcode dig
-      (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length) (Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length)
+      (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length)
+          (Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length)
       p s ∧
-    ∃ b : Position 2, b = Position.translate (Tile.Construction.Select.CarriedWordSelection.segDir s).step r.receiver ∧
-      ∃ w : ExactDecoderWitness code hcode hseed finish b (Tile.Construction.Select.CarriedWordSelection.recTile code p hp),
+    ∃ b : Position 2, b = Position.translate (Tile.Construction.Select.CarriedWordSelection.segDir
+        s).step r.receiver ∧
+      ∃ w : ExactDecoderWitness code hcode hseed finish b
+          (Tile.Construction.Select.CarriedWordSelection.recTile code p hp),
         BackedBelow raw head w
 
 /-- **(i), (iii) at a dispatch root**: anchored, canonical, and the sender's Commit of the record
@@ -398,7 +459,8 @@ def DispatchInv (raw : RawSkeleton history) (o : history.NonseedOccurrence)
   Tile.Construction.Dispatch.Anchor.CanonicalRoot code hcode ρ ∧
   ∃ (a : ℕ) (ha : 1 ≤ a ∧ a ≤ code.tiles.length), a = ρ.chosen.val + 1 ∧
     ∃ b : Position 2, b = ρ.word.sender ∧
-      ∃ w : ExactDecoderWitness code hcode hseed finish b (Tile.Construction.Select.CarriedWordSelection.recTile code a ha),
+      ∃ w : ExactDecoderWitness code hcode hseed finish b
+          (Tile.Construction.Select.CarriedWordSelection.recTile code a ha),
         BackedBelow raw o w
 
 /-- The invariant at a registered source. -/
@@ -414,7 +476,8 @@ def InvAt (F : ChainFacts code hcode hseed) (ancestry : AuthenticatedAncestry ra
   | .selectReturn _ _ => True
   | .dispatch d => DispatchInv raw o d.source.root
   | .outgoing x =>
-      ∃ (ρ : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Root) (bay : ℕ) (φ : history.NonseedOccurrence)
+      ∃ (ρ : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Root) (bay : ℕ)
+          (φ : history.NonseedOccurrence)
         (φd : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence),
         (ancestry.registration φ).source = .dispatch φd ∧ φd.source.root = ρ ∧ Anc raw φ o ∧
         F.O ρ bay x
@@ -438,9 +501,11 @@ theorem inv_all (F : ChainFacts code hcode hseed) (ancestry : AuthenticatedAnces
         refine ⟨o, Relation.ReflTransGen.refl, ⟨col, idx, hs, hcol, hidx⟩, ?_⟩
         obtain ⟨hp, hpos, w, hcells⟩ := seed_witness (hcode := hcode) history anchor.branch
         refine ⟨(false, false), (nativeSeedInput code hseed).tileId + 1,
-          Tile.Construction.Seed.MacroSeedLane.sideIdx anchor.branch, hp, ?_, selectWord_seed r anchor.branch hword,
+          Tile.Construction.Seed.MacroSeedLane.sideIdx anchor.branch, hp, ?_,
+              selectWord_seed r anchor.branch hword,
           (nativeSeedInput code hseed).origin, ?_, w, ?_⟩
-        · rw [hword]; exact Tile.Construction.Seed.Receiver.seed_word_encodes code hcode hseed anchor.branch
+        · rw [hword]; exact Tile.Construction.Seed.Receiver.seed_word_encodes code hcode hseed
+            anchor.branch
         · rw [hrecv]; exact hpos.symm
         · intro cell hcell
           exact Or.inl (hcells cell hcell)
@@ -466,28 +531,34 @@ theorem inv_all (F : ChainFacts code hcode hseed) (ancestry : AuthenticatedAnces
       obtain ⟨src, context, index, hrs, hsrc, hwctx, hsctx, hodd, hfctx⟩ :=
         Tile.Construction.Select.Input.select_return_input ancestry parent before choice hps
       have hA : Tile.Construction.Dispatch.Anchor.AnchoredRoot code hcode hseed after.source.root :=
-        Tile.Construction.Dispatch.Anchor.anchoredRoot_entry hedge0 ⟨context, hwctx, hsctx, hodd, hfctx⟩
+        Tile.Construction.Dispatch.Anchor.anchoredRoot_entry hedge0
+            ⟨context, hwctx, hsctx, hodd, hfctx⟩
       have ihs := ih _ (by omega) src rfl
       rw [hsrc] at ihs
       obtain ⟨head, -, -, dig, p, s, hp, hEnc, hsel, -⟩ := ihs
       have hw : before.word.bits = Tile.Construction.Select.Payload.rowWord code hcode dig
-          (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length) (Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length)
+          (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length)
+              (Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length)
           p s := by
         rw [hwctx]; exact hsel
-      obtain ⟨hRE, -, hout⟩ := Tile.Construction.Select.Output.rootContent_of_output code hcode root before.exit
+      obtain ⟨hRE, -, hout⟩ := Tile.Construction.Select.Output.rootContent_of_output code hcode root
+          before.exit
         hodd dig p s hp hw word
       have hroot : after.source.root = root := by rw [piece]; rfl
       show DispatchInv raw o after.source.root
       rw [hroot] at hA ⊢
       refine ⟨hA, ⟨dig, hRE⟩, ?_⟩
       -- the sender's Commit at the TAKE of this SELECT row
-      have hEncSel : Tile.Construction.Select.Payload.Encodes code hcode (Tile.Construction.Model.Scale.widths code.tiles.length).1
+      have hEncSel : Tile.Construction.Select.Payload.Encodes code hcode
+          (Tile.Construction.Model.Scale.widths code.tiles.length).1
           before.word.bits p s := by
         rw [hwctx]
-        exact Tile.Construction.Prefix.q6Run_head_encodes code hcode _ context.original.bits p s hEnc
+        exact Tile.Construction.Prefix.q6Run_head_encodes code hcode _ context.original.bits p s
+            hEnc
       obtain ⟨tk, sr, c, hancTk, hregTk, htake, hsrw, hsrodd, hbit⟩ :=
         return_take_anc ancestry parent before choice hps hodd _ p s hEncSel
-      have hEncSr : Tile.Construction.Select.Payload.Encodes code hcode (Tile.Construction.Model.Scale.widths code.tiles.length).1
+      have hEncSr : Tile.Construction.Select.Payload.Encodes code hcode
+          (Tile.Construction.Model.Scale.widths code.tiles.length).1
           sr.word.bits p s := by
         rw [hsrw]; exact hEncSel
       obtain ⟨ctx', hw', -, -, k, hk, t, hcol, hcand, -, w', hback'⟩ :=
@@ -547,9 +618,10 @@ theorem present_before {before after : (simulator code hcode hseed).State}
   rw [Tile.Blocks.event_after_raw_eq_place event, Configuration.place_of_ne _ _ hne] at h
   exact h
 
-/-- **The residual of `first_decode_legality`** (`Tile.Construction.Invariant.FirstDecodeReduced.TravelSourceEncoded`)
-from the sender induction: every receiver of the AFTER history fed by an earlier TRAVEL route has an
-encoded source whose exact witness is already in the BEFORE state. -/
+/-- **The residual of `first_decode_legality`**
+(`Tile.Construction.Invariant.FirstDecodeReduced.TravelSourceEncoded`) from the sender induction:
+every receiver of the AFTER history fed by an earlier TRAVEL route has an encoded source whose exact
+witness is already in the BEFORE state. -/
 theorem travelSourceEncoded (F : ChainFacts code hcode hseed) (htemp : code.temperature = 1)
     {certificate : Certificate} (valid : Valid certificate) :
     Tile.Construction.Invariant.FirstDecodeReduced.TravelSourceEncoded code hcode hseed := by
@@ -595,7 +667,8 @@ theorem travelSourceEncoded (F : ChainFacts code hcode hseed) (htemp : code.temp
         have := System.Produces.isSubconfiguration (simulator code hcode hseed) hbefore _ _ hsc
         rw [hnone] at this
         cases this
-    · have := ancestor_present_producible htemp valid raw before hbefore hsub (haanc.trans hhc) hpres
+    · have := ancestor_present_producible htemp valid raw before hbefore hsub (haanc.trans hhc)
+        hpres
       rw [hapos] at this
       rw [this]
       exact Option.some_ne_none _

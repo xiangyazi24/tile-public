@@ -251,7 +251,8 @@ theorem line_case1 {S : System 2 Label} {m : ℕ+}
           (P.take (R.k + 1) ++ R.D.take (a + 1) ++ Y.drop (j + 1)).take (r + 2) := by
       rw [← hpref]
       generalize (P.take (R.k + 1) ++ R.D.take (a + 1) ++ Y.drop (j + 1)) = Q at hQlen ⊢
-      rw [show r + 2 = (r + 1) + 1 from rfl, List.take_succ (l := Q) (i := r + 1), List.getElem?_eq_getElem hQlen]
+      rw [show r + 2 = (r + 1) + 1 from rfl, List.take_succ (l := Q) (i := r + 1),
+          List.getElem?_eq_getElem hQlen]
       simp only [Option.toList_some, tl, List.getD_eq_getElem _ _ hQlen]
     rw [hcat]
     exact isPath_take hPU.1.1 (r + 2)
@@ -455,7 +456,8 @@ theorem line_case1 {S : System 2 Label} {m : ℕ+}
           rw [hshape, hq]
           exact DSplice.mid2_splice_ge (Epre R) Y r j g hrE hpos.symm hrg
         have hqY : q + 1 < Y.length := by
-          have hgLen : g + 1 < (P.take (R.k + 1) ++ R.D.take (a + 1) ++ Y.drop (j + 1)).length := hgH.1
+          have hgLen : g + 1 < (P.take (R.k + 1) ++ R.D.take (a + 1) ++ Y.drop (j + 1)).length :=
+              hgH.1
           rw [hshape, hlenSp] at hgLen
           rw [hq]
           omega

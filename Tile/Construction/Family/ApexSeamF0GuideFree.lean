@@ -73,10 +73,10 @@ argument on one face.
 * A label ending in the LFT copy mode suffix `~D`/`~T` is guide-free by its last character
   (`endsMode_guideFree`).
 * The structural traversals of every TRAVEL, LIFT_1 and TDN generator are copied from
-  `Round3/Tile.Construction.Family.FEdgeFree` (`FLCTrv`, `FLCLft`, `FLCTdn`), with its edge stem replaced by the two
-  guide heads. The components' own guide forks stem through their state names `TRV.`, `LFT1.`
-  and `TDN.`, whose first character differs from `PROBE6`. The LFT.2/3 copy passes need no
-  rename-stability argument: every copy label carries the mode suffix.
+  `Round3/Tile.Construction.Family.FEdgeFree` (`FLCTrv`, `FLCLft`, `FLCTdn`), with its edge stem
+  replaced by the two guide heads. The components' own guide forks stem through their state names
+  `TRV.`, `LFT1.` and `TDN.`, whose first character differs from `PROBE6`. The LFT.2/3 copy passes
+  need no rename-stability argument: every copy label carries the mode suffix.
 
 No stock, index type or generated table is enumerated.
 
@@ -101,7 +101,8 @@ open Tile.Construction.Prefix.ProbeTailForkReplacementDesign
 /-! ## The deleted keys' guide labels -/
 
 /-- The RACE55 terminal-fork guide label carried by `oldFork j p` (frame `j`). -/
-abbrev guideLabel (p : Bool) : String := Tile.Construction.Race.Race55Source.baseSpell (.guideFork p)
+abbrev guideLabel (p : Bool) : String := Tile.Construction.Race.Race55Source.baseSpell
+    (.guideFork p)
 
 /-- The unchanged guide face of every old terminal fork (as in `P5SeamRuntimePreservation`). -/
 theorem oldFork_guide (j : Fin 4) (p : Bool) :
@@ -137,7 +138,8 @@ theorem GStem.append {l : String} (h : GStem l) (x : String) : GStem (l ++ x) :=
 
 Kernel reduction of `String.toList` on a literal is quadratic in its length, while the UTF-8
 bytes are built in one linear pass. The ASCII decoder below is copied from
-`Tile.Construction.Prefix.EvenCodebookAscii` (whose import closure carries the 102,405-entry Q6E codebook). -/
+`Tile.Construction.Prefix.EvenCodebookAscii` (whose import closure carries the 102,405-entry Q6E
+codebook). -/
 
 /-- Decode a byte list in which every byte is ASCII; fail on any byte `≥ 128`. -/
 def asciiDecode : List UInt8 → Option (List Char)
@@ -220,17 +222,21 @@ theorem GStem.litB {l : String} (h : gsepB l = true) : GStem l := GStem.lit (gse
 
 /-- No frame image of `l` is a frame image of a RACE55 terminal-fork guide label. -/
 def GuideFree (l : String) : Prop :=
-  ∀ (s j : Fin 4) (p : Bool), Tile.Construction.Frames.Frozen.label s l ≠ Tile.Construction.Frames.Frozen.label j (guideLabel p)
+  ∀ (s j : Fin 4) (p : Bool), Tile.Construction.Frames.Frozen.label s l ≠
+      Tile.Construction.Frames.Frozen.label j (guideLabel p)
 
 /-- **Stemmed labels are guide-free**, in every pair of frames. -/
 theorem GStem.guideFree {l : String} (hl : GStem l) : GuideFree l := by
   obtain ⟨h, rest, hsep, rfl⟩ := hl
   intro s j p heq
   have hlist := congrArg String.toList heq
-  simp only [Tile.Construction.Frames.Frozen.label, String.toList_append, List.append_assoc] at hlist
-  have hh : h.toList <+: (guideLabel p).toList ++ (Tile.Construction.Frames.Frozen.suffix j).toList :=
+  simp only [Tile.Construction.Frames.Frozen.label, String.toList_append, List.append_assoc]
+      at hlist
+  have hh : h.toList <+: (guideLabel p).toList ++ (Tile.Construction.Frames.Frozen.suffix
+      j).toList :=
     ⟨_, hlist⟩
-  have hg : (guideHead p).toList <+: (guideLabel p).toList ++ (Tile.Construction.Frames.Frozen.suffix j).toList :=
+  have hg : (guideHead p).toList <+: (guideLabel p).toList ++
+      (Tile.Construction.Frames.Frozen.suffix j).toList :=
     (guideHead_prefix p).trans (List.prefix_append _ _)
   rcases List.prefix_or_prefix_of_prefix hh hg with h' | h'
   · cases p
@@ -250,7 +256,8 @@ private theorem getLast?_append_ne (l y : String) (hy : y.toList ≠ []) :
 
 private theorem getLast?_label (s : Fin 4) (l : String) :
     (Tile.Construction.Frames.Frozen.label s l).toList.getLast? =
-      if s.val = 0 then l.toList.getLast? else (Tile.Construction.Frames.Frozen.suffix s).toList.getLast? := by
+      if s.val = 0 then l.toList.getLast? else (Tile.Construction.Frames.Frozen.suffix
+                                                  s).toList.getLast? := by
   unfold Tile.Construction.Frames.Frozen.label
   split_ifs with h0
   · simp [Tile.Construction.Frames.Frozen.suffix, h0]
@@ -268,7 +275,8 @@ theorem endsMode_guideFree (x : String) (mu : Bool) :
     cases mu <;> decide
   by_cases hsj : s = j
   · subst hsj
-    have h := congrArg (fun z => z.toList.getLast?) (Tile.Construction.Frames.Frozen.label_injective s heq)
+    have h := congrArg (fun z => z.toList.getLast?) (Tile.Construction.Frames.Frozen.label_injective
+        s heq)
     rw [hm, guideLabel_last] at h
     cases mu <;> simp at h
   · have h := congrArg (fun z => z.toList.getLast?) heq
@@ -278,7 +286,8 @@ theorem endsMode_guideFree (x : String) (mu : Bool) :
 
 /-! ## The catalog frame action, face by face -/
 
-/-- The catalog frame image of a frame-zero source tile (`Tile.Construction.Native.KeyParams.frameTile`). -/
+/-- The catalog frame image of a frame-zero source tile
+(`Tile.Construction.Native.KeyParams.frameTile`). -/
 abbrev frameTile (s : Fin 4) (t : PhysicalTile 3 String) : PhysicalTile 3 String :=
   GlueLift.liftTile Tile.Construction.Family.F0TaggedCore.render
     ((FrameAction.standard String).rotateTile s
@@ -286,19 +295,22 @@ abbrev frameTile (s : Fin 4) (t : PhysicalTile 3 String) : PhysicalTile 3 String
 
 theorem frameTile_apply (s : Fin 4) (t : PhysicalTile 3 String) (d : Direction 3) :
     frameTile s t d =
-      (t (((FrameAction.standard String).rotDir s).symm d)).map (Tile.Construction.Frames.Frozen.label s) := by
+      (t (((FrameAction.standard String).rotDir s).symm d)).map
+          (Tile.Construction.Frames.Frozen.label s) := by
   simp only [frameTile, GlueLift.liftTile_apply, FrameAction.rotateTile_apply, Option.map_map]
   congr 1
   funext l
   simp only [Function.comp, FrameAction.tag0, FrameAction.standard_rotLabel, FrameAction.tagAdd,
-    Equiv.coe_fn_mk, zero_add, Tile.Construction.Family.F0TaggedCore.render, Tile.Construction.Frames.Frozen.label, Tile.Construction.Frames.Frozen.suffix]
+    Equiv.coe_fn_mk, zero_add, Tile.Construction.Family.F0TaggedCore.render,
+        Tile.Construction.Frames.Frozen.label, Tile.Construction.Frames.Frozen.suffix]
   split_ifs <;> simp [String.append_assoc]
 
 /-- **No guide-free source tile is a deleted key in any frame.** -/
 theorem frameTile_not_delete6 (s : Fin 4) (t : PhysicalTile 3 String)
     (ht : ∀ e l, t e = some l → GuideFree l) : ¬ Delete6 (frameTile s t) := by
   rintro ⟨side, p, _, he⟩
-  have hf := congrFun he (Tile.Construction.Race.Race55Source.rot (side + 2) Tile.Checker.TreeStock.xm)
+  have hf := congrFun he (Tile.Construction.Race.Race55Source.rot (side + 2)
+      Tile.Checker.TreeStock.xm)
   rw [oldKey, oldFork_guide, frameTile_apply] at hf
   obtain ⟨l, hl, hlab⟩ := Option.map_eq_some_iff.mp hf
   exact ht _ l hl s (side + 2) p hlab
@@ -409,7 +421,8 @@ private theorem trv_guidePort_stem (p : Parity) (next : Tile.Construction.Travel
     (try simp only [← String.append_assoc])
     p5gf_stem_tac
 
-private theorem trv_resetStartSpell_stem (p : Parity) (s : Tile.Construction.Travel.TrvControl.State) :
+private theorem trv_resetStartSpell_stem (p : Parity)
+    (s : Tile.Construction.Travel.TrvControl.State) :
     GStem (resetStartSpell p s) := by
   ((try simp only [← String.append_assoc]) <;> p5gf_unfold [resetStartSpell] <;>
       (try dsimp only) <;> (try simp only [← String.append_assoc])); p5gf_stem_tac
@@ -435,9 +448,11 @@ private theorem trv_tailEdge_stem (p : Parity) (k : Tile.Construction.Travel.Trv
       ← String.append_assoc])); p5gf_stem_tac
 private theorem trv_tailFork_stem (p : Parity) (k : Tile.Construction.Travel.TrvKey.Key) :
     GStem (tailFork p k) := trv_routeLabel_stem _ _ _ (by decide)
-private theorem trv_lowerStart_stem (p : Parity) (k : Tile.Construction.Travel.TrvKey.Key) (b : Bool) :
+private theorem trv_lowerStart_stem (p : Parity) (k : Tile.Construction.Travel.TrvKey.Key)
+    (b : Bool) :
     GStem (lowerStart p k b) := trv_routeLabel_stem _ _ _ (by decide)
-private theorem trv_lowerEdge_stem (p : Parity) (k : Tile.Construction.Travel.TrvKey.Key) (b : Bool) (i : Nat) :
+private theorem trv_lowerEdge_stem (p : Parity) (k : Tile.Construction.Travel.TrvKey.Key) (b : Bool)
+    (i : Nat) :
     GStem (lowerEdge p k b i) := by
   ((try simp only [String.intercalate_cons_cons, String.intercalate_singleton,
       ← String.append_assoc]) <;> p5gf_unfold [lowerEdge, routeLabel, keyed] <;>
@@ -467,10 +482,14 @@ private theorem trv_nextLaunch_stem (p : Parity) (k : Tile.Construction.Travel.T
     GStem (nextLaunch p k) := by
   cases k <;>
     ((try simp only [← String.append_assoc]) <;> p5gf_unfold [nextLaunch, trvLaunch, delayLaunch,
-        tdmLaunch, tdnLaunch, northPortSpell, northBase, Tile.Construction.Passes.Delay.NorthSpelling.spell,
-        Tile.Construction.Passes.Delay.NorthSpelling.portSpell, Tile.Construction.Passes.Delay.NorthSpelling.northBase,
-        Tile.Construction.Passes.Tdm.North.lo, Tile.Construction.Passes.Tdm.North.localLab, Tile.Construction.Passes.Tdm.North.baseLab,
-        Tile.Construction.Passes.Tdm.North.rawLab, Tile.Construction.Passes.Tdm.Core.modeSpell] <;> (try dsimp only) <;>
+        tdmLaunch, tdnLaunch, northPortSpell, northBase,
+            Tile.Construction.Passes.Delay.NorthSpelling.spell,
+        Tile.Construction.Passes.Delay.NorthSpelling.portSpell,
+            Tile.Construction.Passes.Delay.NorthSpelling.northBase,
+        Tile.Construction.Passes.Tdm.North.lo, Tile.Construction.Passes.Tdm.North.localLab,
+            Tile.Construction.Passes.Tdm.North.baseLab,
+        Tile.Construction.Passes.Tdm.North.rawLab,
+            Tile.Construction.Passes.Tdm.Core.modeSpell] <;> (try dsimp only) <;>
         (try simp only [← String.append_assoc])) <;> p5gf_stem_tac
 
 end TRV
@@ -479,8 +498,10 @@ end TRV
 
 section TRVStation
 
-open Tile.Construction.Travel.TrvSpelling Tile.Construction.Travel.TrvControl Tile.Construction.Travel.TrvReader Tile.Construction.Travel.TrvStore
-  Tile.Construction.Travel.TrvReturn Tile.Construction.Travel.TrvGuide Tile.Construction.Travel.TrvStation
+open Tile.Construction.Travel.TrvSpelling Tile.Construction.Travel.TrvControl
+open Tile.Construction.Travel.TrvReader Tile.Construction.Travel.TrvStore
+  Tile.Construction.Travel.TrvReturn Tile.Construction.Travel.TrvGuide
+      Tile.Construction.Travel.TrvStation
 
 private theorem trv_tile2_stem (d₁ : Direction 3) (g₁ : String) (d₂ : Direction 3) (g₂ : String)
     (h₁ : GStem g₁) (h₂ : GStem g₂) : TileStem (tile2 d₁ g₁ d₂ g₂) := by
@@ -672,7 +693,8 @@ private theorem trv_twoTile_stem (a b : String) (ha : GStem a) (hb : GStem b) :
   simp only at h
   split_ifs at h <;> cases h <;> assumption
 
-private theorem trv_westTile_stem (p : Parity) (k : Tile.Construction.Travel.TrvKey.Key) (i : Fin 30) :
+private theorem trv_westTile_stem (p : Parity) (k : Tile.Construction.Travel.TrvKey.Key)
+    (i : Fin 30) :
     TileStem (westTile p k i) := by
   unfold westTile
   apply trv_twoTile_stem
@@ -692,7 +714,8 @@ private theorem trv_threeTile_stem (a b c : String) (ha : GStem a) (hb : GStem b
   split_ifs at h <;> cases h <;> assumption
 
 /-- Every placed tile of a TRAVEL keyed return route has only stemmed labels. -/
-private theorem trv_routePiece_stem (p : Parity) (k : Tile.Construction.Travel.TrvKey.Key) (n0 : Fin 5) :
+private theorem trv_routePiece_stem (p : Parity) (k : Tile.Construction.Travel.TrvKey.Key)
+    (n0 : Fin 5) :
     AllStem (routePiece p k n0) := by
   unfold routePiece
   dsimp only
@@ -726,7 +749,8 @@ theorem trv_stem :
     ∀ t ∈ Tile.Construction.Travel.TrvFamily.trvFamily.stock, TileStem t := by
   intro t ht
   rcases (Tile.Construction.Travel.TrvFamily.mem_trvFamily_stock_iff t).mp ht with hs | hr
-  · obtain ⟨p, u, b, q, hm⟩ := (Tile.Construction.Travel.TrvStation.mem_stationFamily_stock_iff t).mp hs
+  · obtain ⟨p, u, b, q, hm⟩ := (Tile.Construction.Travel.TrvStation.mem_stationFamily_stock_iff
+      t).mp hs
     exact trv_stationPiece_stem p u b (q, t) hm
   · obtain ⟨i, rfl⟩ := Tile.Construction.Family.Family.mem_stock.mp hr
     exact trv_routePiece_stem i.1.1 i.1.2.1 i.1.2.2 _ (List.getElem_mem i.2.isLt)
@@ -832,7 +856,8 @@ private theorem headEdge_lstem (p : Parity) (k : RouteKey) (i : Nat) : GStem (he
 
 private theorem route_nextLaunch_lstem (p : Parity) (k : RouteKey) :
     GStem (Tile.Construction.Passes.Lift.Lft1Route.nextLaunch p k) := by
-  (p5gf_unfold [Tile.Construction.Passes.Lift.Lft1Route.nextLaunch] <;> (try dsimp only)); p5gf_stem_tac
+  (p5gf_unfold
+      [Tile.Construction.Passes.Lift.Lft1Route.nextLaunch] <;> (try dsimp only)); p5gf_stem_tac
 
 private theorem shearLabel_lstem (g : String) (k : Nat) : GStem (shearLabel g k) := by
   (p5gf_unfold [shearLabel] <;> (try dsimp only)); p5gf_stem_tac
@@ -1062,7 +1087,8 @@ private theorem allIn_stationPiece (p : Parity) (s : State) (b : Bool) :
 
 /-- A serial route tile carries only its incoming label, an edge label, or
 its final port label. -/
-private theorem tileIn_serialTile {P : String → Prop} (xs : List Tile.Construction.Passes.Fan.StructuralGuide.Pt)
+private theorem tileIn_serialTile {P : String → Prop}
+    (xs : List Tile.Construction.Passes.Fan.StructuralGuide.Pt)
     (producer : Tile.Construction.Passes.Fan.StructuralGuide.Pt)
     (incoming : String) (edge : Nat → String) (finalPort : Option (Direction 3 × String))
     (i : Fin xs.length) (hin : P incoming) (hedge : ∀ n, P (edge n))
@@ -1085,7 +1111,8 @@ private theorem tileIn_serialTile {P : String → Prop} (xs : List Tile.Construc
       · cases h
     · cases h
 
-private theorem allIn_serialPiece {P : String → Prop} (xs : List Tile.Construction.Passes.Fan.StructuralGuide.Pt)
+private theorem allIn_serialPiece {P : String → Prop}
+    (xs : List Tile.Construction.Passes.Fan.StructuralGuide.Pt)
     (producer : Tile.Construction.Passes.Fan.StructuralGuide.Pt)
     (incoming : String) (edge : Nat → String) (finalPort : Option (Direction 3 × String))
     (hin : P incoming) (hedge : ∀ n, P (edge n))
@@ -1154,21 +1181,28 @@ Every copy label is `copySpell j mu ℓ`, which ends in the mode suffix `~D`/`~T
 mode-suffixed (pass 2) or a TRAVEL north17 port (pass 3), and the shear adds only its
 `c43-r1-shear[` bridge labels. No rename-stability argument is needed. -/
 
-private theorem copySpell_guideFree (j : Tile.Construction.Passes.Lift.CopyFamily.Pass) (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode)
+private theorem copySpell_guideFree (j : Tile.Construction.Passes.Lift.CopyFamily.Pass)
+    (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode)
     (l : String) : GuideFree (Tile.Construction.Passes.Lift.CopyFamily.copySpell j mu l) := by
-  unfold Tile.Construction.Passes.Lift.CopyFamily.copySpell Tile.Construction.Passes.Lift.CopyFamily.modeSpell Tile.Construction.Passes.Lift.CopyFamily.modeName
+  unfold Tile.Construction.Passes.Lift.CopyFamily.copySpell
+      Tile.Construction.Passes.Lift.CopyFamily.modeSpell
+      Tile.Construction.Passes.Lift.CopyFamily.modeName
   exact endsMode_guideFree _ mu
 
-private theorem tileIn_copyTile (j : Tile.Construction.Passes.Lift.CopyFamily.Pass) (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode)
-    (t : PhysicalTile 3 String) : TileIn GuideFree (Tile.Construction.Passes.Lift.CopyFamily.copyTile j mu t) := by
+private theorem tileIn_copyTile (j : Tile.Construction.Passes.Lift.CopyFamily.Pass)
+    (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode)
+    (t : PhysicalTile 3 String) :
+        TileIn GuideFree (Tile.Construction.Passes.Lift.CopyFamily.copyTile j mu t) := by
   intro e l h
   unfold Tile.Construction.Passes.Lift.CopyFamily.copyTile at h
   obtain ⟨a, _, rfl⟩ := Option.map_eq_some_iff.mp h
   exact copySpell_guideFree j mu a
 
-private theorem allIn_copyMap (j : Tile.Construction.Passes.Lift.CopyFamily.Pass) (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode)
+private theorem allIn_copyMap (j : Tile.Construction.Passes.Lift.CopyFamily.Pass)
+    (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode)
     (xs : List Move) :
-    AllIn GuideFree (xs.map fun (q, t) => (q, Tile.Construction.Passes.Lift.CopyFamily.copyTile j mu t)) := by
+    AllIn GuideFree (xs.map fun (q, t) => (q, Tile.Construction.Passes.Lift.CopyFamily.copyTile j mu
+                                            t)) := by
   rw [allIn_map]
   rintro ⟨q, t⟩ _
   exact tileIn_copyTile j mu t
@@ -1188,22 +1222,27 @@ private theorem allIn_setLastLaunch {P : String → Prop} (xs : List Move) (laun
       simp only [Tile.Construction.Passes.Lift.CopyFamily.setLastLaunch]
       exact allIn_cons.mpr ⟨hxs.1, ih hxs.2⟩
 
-private theorem copy_nextLaunch_guideFree (p : Parity) (j : Tile.Construction.Passes.Lift.CopyFamily.Pass)
-    (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode) : GuideFree (Tile.Construction.Passes.Lift.CopyFamily.nextLaunch p j mu) := by
+private theorem copy_nextLaunch_guideFree (p : Parity)
+    (j : Tile.Construction.Passes.Lift.CopyFamily.Pass)
+    (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode) :
+        GuideFree (Tile.Construction.Passes.Lift.CopyFamily.nextLaunch p j mu) := by
   unfold Tile.Construction.Passes.Lift.CopyFamily.nextLaunch
   split
-  · unfold Tile.Construction.Passes.Lift.CopyFamily.modeSpell Tile.Construction.Passes.Lift.CopyFamily.modeName
+  · unfold Tile.Construction.Passes.Lift.CopyFamily.modeSpell
+      Tile.Construction.Passes.Lift.CopyFamily.modeName
     exact endsMode_guideFree _ mu
   · unfold Tile.Construction.Travel.TrvRoute.trvLaunch
     exact (FLCTrv.trv_northPort_stem _).guideFree
 
-private theorem allIn_copyOrderedPass (p : Parity) (j : Tile.Construction.Passes.Lift.CopyFamily.Pass)
+private theorem allIn_copyOrderedPass (p : Parity)
+    (j : Tile.Construction.Passes.Lift.CopyFamily.Pass)
     (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode) (bits : List Bool) :
     AllIn GuideFree (Tile.Construction.Passes.Lift.CopyFamily.orderedPass p j mu bits) := by
   simp only [Tile.Construction.Passes.Lift.CopyFamily.orderedPass, allIn_append, allIn_flatMap]
   refine ⟨?_, ?_⟩
   · rintro ⟨b, i⟩ _
-    have hc : AllIn GuideFree (Tile.Construction.Passes.Lift.CopyFamily.copyStationPiece p j mu b) :=
+    have hc : AllIn GuideFree (Tile.Construction.Passes.Lift.CopyFamily.copyStationPiece p j mu
+        b) :=
       allIn_copyMap j mu _
     rw [allIn_map]
     rintro ⟨q, t⟩ hmem
@@ -1297,7 +1336,8 @@ private theorem serialTile_TS (xs : List Tile.Construction.Passes.Tdm.RouteFamil
     (edge : Nat → String) (finalPort : Option (Direction 3 × String))
     (i : Fin xs.length) (hin : GStem incoming) (hedge : ∀ n, GStem (edge n))
     (hfin : ∀ d g, finalPort = some (d, g) → GStem g) :
-    TS (Tile.Construction.Passes.Tdm.RouteFamily.serialTile xs producer incoming edge finalPort i) := by
+    TS (Tile.Construction.Passes.Tdm.RouteFamily.serialTile xs producer incoming edge finalPort
+        i) := by
   intro e l h
   simp only [Tile.Construction.Passes.Tdm.RouteFamily.serialTile] at h
   split at h
@@ -1383,7 +1423,8 @@ private theorem tailEdge_stem (j : Pass) (p : Parity) (i : Nat) :
     GStem (Tile.Construction.Passes.Tdn.Route.tailEdge j p i) := by
   ((try simp only [String.intercalate_cons_cons, String.intercalate_singleton,
       ← String.append_assoc]) <;> p5gf_unfold [Tile.Construction.Passes.Tdn.Route.tailEdge,
-      Tile.Construction.Passes.Tdn.Route.routeLabel, Tile.Construction.Passes.Tdn.Route.keyed] <;> (try dsimp only) <;>
+      Tile.Construction.Passes.Tdn.Route.routeLabel,
+          Tile.Construction.Passes.Tdn.Route.keyed] <;> (try dsimp only) <;>
       (try simp only [String.intercalate_cons_cons, String.intercalate_singleton,
       ← String.append_assoc])); p5gf_stem_tac
 
@@ -1399,7 +1440,8 @@ private theorem lowerEdge_stem (j : Pass) (p : Parity) (f : Bool) (i : Nat) :
     GStem (Tile.Construction.Passes.Tdn.Route.lowerEdge j p f i) := by
   ((try simp only [String.intercalate_cons_cons, String.intercalate_singleton,
       ← String.append_assoc]) <;> p5gf_unfold [Tile.Construction.Passes.Tdn.Route.lowerEdge,
-      Tile.Construction.Passes.Tdn.Route.routeLabel, Tile.Construction.Passes.Tdn.Route.keyed] <;> (try dsimp only) <;>
+      Tile.Construction.Passes.Tdn.Route.routeLabel,
+          Tile.Construction.Passes.Tdn.Route.keyed] <;> (try dsimp only) <;>
       (try simp only [String.intercalate_cons_cons, String.intercalate_singleton,
       ← String.append_assoc])); p5gf_stem_tac
 
@@ -1411,7 +1453,8 @@ private theorem westEdge_stem (j : Pass) (p : Parity) (i : Nat) :
     GStem (Tile.Construction.Passes.Tdn.Route.westEdge j p i) := by
   ((try simp only [String.intercalate_cons_cons, String.intercalate_singleton,
       ← String.append_assoc]) <;> p5gf_unfold [Tile.Construction.Passes.Tdn.Route.westEdge,
-      Tile.Construction.Passes.Tdn.Route.routeLabel, Tile.Construction.Passes.Tdn.Route.keyed] <;> (try dsimp only) <;>
+      Tile.Construction.Passes.Tdn.Route.routeLabel,
+          Tile.Construction.Passes.Tdn.Route.keyed] <;> (try dsimp only) <;>
       (try simp only [String.intercalate_cons_cons, String.intercalate_singleton,
       ← String.append_assoc])); p5gf_stem_tac
 
@@ -1427,7 +1470,8 @@ private theorem headEdge_stem (j : Pass) (p : Parity) (i : Nat) :
     GStem (Tile.Construction.Passes.Tdn.Route.headEdge j p i) := by
   ((try simp only [String.intercalate_cons_cons, String.intercalate_singleton,
       ← String.append_assoc]) <;> p5gf_unfold [Tile.Construction.Passes.Tdn.Route.headEdge,
-      Tile.Construction.Passes.Tdn.Route.routeLabel, Tile.Construction.Passes.Tdn.Route.keyed] <;> (try dsimp only) <;>
+      Tile.Construction.Passes.Tdn.Route.routeLabel,
+          Tile.Construction.Passes.Tdn.Route.keyed] <;> (try dsimp only) <;>
       (try simp only [String.intercalate_cons_cons, String.intercalate_singleton,
       ← String.append_assoc])); p5gf_stem_tac
 
@@ -1563,7 +1607,8 @@ private theorem nativeStation_TS (j : Pass) (p : Parity) (b : Bool) :
       | (apply patchLo3_TS; p5gf_ts_tac)
 
 open Tile.Construction.Passes.Tdn.Station in
-private theorem outerBaseMove_TS (j : Pass) (p : Parity) (b : Bool) (m : Tile.Construction.Passes.Tdm.North.Move)
+private theorem outerBaseMove_TS (j : Pass) (p : Parity) (b : Bool)
+    (m : Tile.Construction.Passes.Tdm.North.Move)
     (h : TS m.2) : TS (outerBaseMove j p b m).2 := by
   unfold outerBaseMove
   dsimp only
@@ -1580,11 +1625,13 @@ private theorem stationBase_TS (i : Tile.Construction.Passes.Tdn.Station.station
   rw [← he]
   exact outerBaseMove_TS _ _ _ a (nativeStation_TS _ _ _ a ha)
 
-private theorem stationBridge_TS (i : Tile.Construction.Passes.Tdn.Station.stationBridgeFamily.Index) :
+private theorem stationBridge_TS
+    (i : Tile.Construction.Passes.Tdn.Station.stationBridgeFamily.Index) :
     TS (Tile.Construction.Passes.Tdn.Station.stationBridgeFamily.gen i) := by
   change TS (Tile.Construction.Passes.Tdn.Station.bridgeTile i.1.1.1 i.1.1.2 i.1.2 i.2.1 i.2.2)
   unfold Tile.Construction.Passes.Tdn.Station.bridgeTile
-  split <;> split <;> simp only [Tile.Construction.Passes.Tdn.Station.shearBridgeTile] <;> p5gf_ts_tac
+  split <;> split <;> simp only
+                          [Tile.Construction.Passes.Tdn.Station.shearBridgeTile] <;> p5gf_ts_tac
 
 /-! ## Guide and fork -/
 
@@ -1683,7 +1730,8 @@ theorem component_stock_TS :
   rw [Tile.Construction.Family.F0Tdn.component_stock] at ht
   simp only [Finset.mem_union] at ht
   rcases ht with ((hs | hg) | hf) | hr
-  · rw [Tile.Construction.Passes.Tdn.Station.shearedStationFamily, Tile.Construction.Family.Family.stock_union,
+  · rw [Tile.Construction.Passes.Tdn.Station.shearedStationFamily,
+      Tile.Construction.Family.Family.stock_union,
       Finset.mem_union] at hs
     rcases hs with hb | hb
     · exact stock_TS_of_gen stationBase_TS t hb
@@ -1705,7 +1753,8 @@ theorem trv_frameTile_not_delete6 (s : Fin 4) (t : PhysicalTile 3 String)
 
 /-- **LIFT.** No catalog frame image of an LFT stock tile is a deleted terminal-fork key. -/
 theorem lft_frameTile_not_delete6 (s : Fin 4) (t : PhysicalTile 3 String)
-    (ht : t ∈ Tile.Construction.Passes.Lift.CopyFamily.lftFamily.stock) : ¬ Delete6 (frameTile s t) :=
+    (ht : t ∈ Tile.Construction.Passes.Lift.CopyFamily.lftFamily.stock) : ¬ Delete6
+        (frameTile s t) :=
   frameTile_not_delete6 s t (FLCLft.lft_guideFree t ht)
 
 /-- **TDN.** No catalog frame image of a TDN component stock tile is a deleted terminal-fork

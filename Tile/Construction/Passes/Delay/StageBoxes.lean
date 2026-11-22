@@ -138,12 +138,14 @@ private theorem reader_same_head (b : Bool) : NearApart (readerPositions b) head
   unfold NearApart
   cases b <;> decide
 
-private theorem store_same_head (p : Parity) (b w : Bool) : NearApart (nativeStorePositions p b w) headGeom 0 0 := by
+private theorem store_same_head (p : Parity) (b w : Bool) :
+    NearApart (nativeStorePositions p b w) headGeom 0 0 := by
   apply apart_of_clip _ _ stationRect headRect _ _ (store_rect p b w) head_rect
   unfold NearApart
   cases p <;> cases b <;> cases w <;> decide
 
-private theorem return_same_head (p : Parity) (w : Bool) : NearApart (nativeReturnPositions p w) headGeom 0 0 := by
+private theorem return_same_head (p : Parity) (w : Bool) :
+    NearApart (nativeReturnPositions p w) headGeom 0 0 := by
   apply apart_of_clip _ _ stationRect headRect _ _ (return_rect p w) head_rect
   unfold NearApart
   cases p <;> cases w <;> decide
@@ -189,7 +191,8 @@ private theorem guide_same_segment  (first : Bool) (m : Int)
 private theorem fork_same_segment  (first : Bool) (m : Int)
     (hm : m = -1 ∨ m = 0 ∨ m = 1) :
     NearApart ([pos 31 1 0]) (segmentPositions first) m 0 := by
-  apply apart_of_clip _ _ stationRect segmentRect _ _ ((by unfold Encloses; decide)) (segment_rect first)
+  apply apart_of_clip _ _ stationRect segmentRect _ _ ((by unfold Encloses; decide))
+      (segment_rect first)
   unfold NearApart
   rcases hm with rfl | rfl | rfl <;> skip <;> cases first <;> decide
 
@@ -279,7 +282,8 @@ private theorem head_next_guide  (m : Int) (hm : m = -1 ∨ m = 0) :
 private theorem segment_next_fork  (first : Bool) (m : Int)
     (hm : m = -1 ∨ m = 0 ∨ m = 1) (hf : first = true → 0 ≤ m) :
     NearApart (segmentPositions first) ([pos 31 1 0]) m (-1) := by
-  apply apart_of_clip _ _ segmentRect stationRect _ _ (segment_rect first) ((by unfold Encloses; decide))
+  apply apart_of_clip _ _ segmentRect stationRect _ _ (segment_rect first)
+      ((by unfold Encloses; decide))
   unfold NearApart
   rcases hm with rfl | rfl | rfl <;> cases first <;> skip
   all_goals first | (have h := hf rfl; omega) | decide
@@ -358,13 +362,17 @@ private theorem store_reader_cross (p pr : Parity) (b w br wr : Bool) (m : Int)
   rcases hm with rfl | rfl <;> cases p <;> cases b <;> cases w <;> cases br <;> decide
 
 private theorem store_store_cross (p pr : Parity) (b w br wr : Bool) (m : Int)
-    (hm : m = -1 ∨ m = 1) : NearApart (nativeStorePositions p b w) (nativeStorePositions pr br wr) m (-1) := by
+    (hm : m = -1 ∨ m = 1) : NearApart (nativeStorePositions p b w) (nativeStorePositions pr br wr) m
+        (-1) := by
   apply apart_of_clip _ _ stationRect stationRect _ _ (store_rect p b w) (store_rect pr br wr)
   unfold NearApart
-  rcases hm with rfl | rfl <;> cases p <;> cases pr <;> cases b <;> cases w <;> cases br <;> cases wr <;> decide
+  rcases hm with
+      rfl | rfl <;> cases
+                      p <;> cases pr <;> cases b <;> cases w <;> cases br <;> cases wr <;> decide
 
 private theorem store_return_cross (p pr : Parity) (b w br wr : Bool) (m : Int)
-    (hm : m = -1 ∨ m = 1) : NearApart (nativeStorePositions p b w) (nativeReturnPositions pr wr) m (-1) := by
+    (hm : m = -1 ∨ m = 1) : NearApart (nativeStorePositions p b w) (nativeReturnPositions pr wr) m
+        (-1) := by
   apply apart_of_clip _ _ stationRect stationRect _ _ (store_rect p b w) (return_rect pr wr)
   unfold NearApart
   rcases hm with rfl | rfl <;> cases p <;> cases pr <;> cases b <;> cases w <;> cases wr <;> decide
@@ -377,7 +385,8 @@ private theorem store_guide_cross (p pr : Parity) (b w br wr : Bool) (m : Int)
 
 private theorem store_fork_cross (p pr : Parity) (b w br wr : Bool) (m : Int)
     (hm : m = -1 ∨ m = 1) : NearApart (nativeStorePositions p b w) ([pos 31 1 0]) m (-1) := by
-  apply apart_of_clip _ _ stationRect stationRect _ _ (store_rect p b w) ((by unfold Encloses; decide))
+  apply apart_of_clip _ _ stationRect stationRect _ _ (store_rect p b w)
+      ((by unfold Encloses; decide))
   unfold NearApart
   rcases hm with rfl | rfl <;> cases p <;> cases b <;> cases w <;> decide
 
@@ -388,13 +397,15 @@ private theorem return_reader_cross (p pr : Parity) (b w br wr : Bool) (m : Int)
   rcases hm with rfl | rfl <;> cases p <;> cases w <;> cases br <;> decide
 
 private theorem return_store_cross (p pr : Parity) (b w br wr : Bool) (m : Int)
-    (hm : m = -1 ∨ m = 1) : NearApart (nativeReturnPositions p w) (nativeStorePositions pr br wr) m (-1) := by
+    (hm : m = -1 ∨ m = 1) : NearApart (nativeReturnPositions p w) (nativeStorePositions pr br wr) m
+        (-1) := by
   apply apart_of_clip _ _ stationRect stationRect _ _ (return_rect p w) (store_rect pr br wr)
   unfold NearApart
   rcases hm with rfl | rfl <;> cases p <;> cases pr <;> cases w <;> cases br <;> cases wr <;> decide
 
 private theorem return_return_cross (p pr : Parity) (b w br wr : Bool) (m : Int)
-    (hm : m = -1 ∨ m = 1) : NearApart (nativeReturnPositions p w) (nativeReturnPositions pr wr) m (-1) := by
+    (hm : m = -1 ∨ m = 1) : NearApart (nativeReturnPositions p w) (nativeReturnPositions pr wr) m
+        (-1) := by
   apply apart_of_clip _ _ stationRect stationRect _ _ (return_rect p w) (return_rect pr wr)
   unfold NearApart
   rcases hm with rfl | rfl <;> cases p <;> cases pr <;> cases w <;> cases wr <;> decide
@@ -407,7 +418,8 @@ private theorem return_guide_cross (p pr : Parity) (b w br wr : Bool) (m : Int)
 
 private theorem return_fork_cross (p pr : Parity) (b w br wr : Bool) (m : Int)
     (hm : m = -1 ∨ m = 1) : NearApart (nativeReturnPositions p w) ([pos 31 1 0]) m (-1) := by
-  apply apart_of_clip _ _ stationRect stationRect _ _ (return_rect p w) ((by unfold Encloses; decide))
+  apply apart_of_clip _ _ stationRect stationRect _ _ (return_rect p w)
+      ((by unfold Encloses; decide))
   unfold NearApart
   rcases hm with rfl | rfl <;> cases p <;> cases w <;> decide
 

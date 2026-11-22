@@ -21,18 +21,27 @@ no `BirthAuthentication` record is used. -/
 set_option autoImplicit false
 namespace Tile.Construction.Tower.RecordsOnOrderedHistory
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource Tile.Construction.Tower.RecordReindex
-open Tile.Construction.Tower.PullbackAncestry Tile.Construction.Tower.PullbackMaterials Tile.Construction.Tower.FrozenBirthContract Tile.Construction.Tower.RecordChain
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource
+open Tile.Construction.Tower.RecordReindex
+open Tile.Construction.Tower.PullbackAncestry Tile.Construction.Tower.PullbackMaterials
+open Tile.Construction.Tower.FrozenBirthContract Tile.Construction.Tower.RecordChain
 open Tile.Construction.Tower.RecordChainFacts
 open Classical
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
@@ -71,7 +80,9 @@ theorem realized_congr {entry : H.NonseedOccurrence} {entry' : H'.NonseedOccurre
 
 theorem material_congr {child : H.NonseedOccurrence} {child' : H'.NonseedOccurrence}
     {TT TT' : SourceMaterial.Stage code}
-    {m : SourceMaterial.EntryMaterial anc child TT} {n : SourceMaterial.EntryMaterial anc' child' TT'}
+    {m : SourceMaterial.EntryMaterial anc child TT} {n :
+                                                        SourceMaterial.EntryMaterial anc' child'
+                                                        TT'}
     (hocc : ∀ w, H.rank w ≤ H.rank child → occ1 w = occ2 w)
     (h : CertificateTransport.Material f occ1 m n) : CertificateTransport.Material f occ2 m n := by
   obtain ⟨h1,h2,h3⟩ := h

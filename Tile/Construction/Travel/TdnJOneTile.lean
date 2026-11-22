@@ -13,9 +13,12 @@ public import Tile.ATAM.Connectivity
 /-!
 # A one-tile system (split from `Tile.Construction.Travel.TdnJ`)
 
-`oneSeed` and `oneTileSystem`, moved verbatim from `Tile.Construction.Travel.TdnJ` (same names, same namespace) so that
-reference systems built from them (`Tile.Construction.Passes.Lift.Lift1J.globSys`, `Tile.Construction.Passes.Lift.Lift1RouteJ.routeSys`) do not import the TDN pass
-stack and the Q6SER data that `Tile.Construction.Travel.TdnJ` needs for its own theorems. `Tile.Construction.Travel.TdnJ` imports this module.
+`oneSeed` and `oneTileSystem`, moved verbatim from `Tile.Construction.Travel.TdnJ` (same names, same
+namespace) so that reference systems built from them
+(`Tile.Construction.Passes.Lift.Lift1J.globSys`,
+`Tile.Construction.Passes.Lift.Lift1RouteJ.routeSys`) do not import the TDN pass stack and the Q6SER
+data that `Tile.Construction.Travel.TdnJ` needs for its own theorems.
+`Tile.Construction.Travel.TdnJ` imports this module.
 -/
 
 set_option autoImplicit false

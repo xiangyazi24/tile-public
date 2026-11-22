@@ -37,11 +37,12 @@ gate transaction on `r5Model` with those fields discharged.
   tiles are frame-tagged; `Tile.Construction.Native.KeysClaims.pubReceipt_gate_tile` refutes a
   side-independent gate) and by the writer parity `p` (the literal final-pass
   key `DST_ST` and head-marker role 33 differ between the `e` and `o` writers,
-  an earlier analysis §A.4/§B; `Tile.Construction.Native.KeyParams.keyTile_parity_ne`).  One existential
-  parity governs keys, marker and gate together.
+  an earlier analysis §A.4/§B; `Tile.Construction.Native.KeyParams.keyTile_parity_ne`).  One
+  existential parity governs keys, marker and gate together.
 * `seedInput b s v`: the seed receipt holds in the seed state
   (`seedInputOf`); `inputAt b s v x`: the publication of the unique incoming
-  edge **or** a seed input (`r5InputAt`, the the source analysis/the source analysis reconciliation).
+  edge **or** a seed input (`r5InputAt`, the the source analysis/the source analysis
+  reconciliation).
 * `blk = writerBlock`: owned cells `portOwn n b ∪ rest b` (the sender owns its
   gates, the receiver its first readers), input cells `portInput n b ∪ restInput
   b` (a receiver reads the gates of its incoming edges), exits `portExits n b ∪
@@ -178,7 +179,8 @@ structure WordKeys (SL : Type) where
   /-- The chain-0-frame gate tile on side `s` at `TDN_12` parity `p`. -/
   gateTile : Side → Bool → Tile3 SL
   /-- The `TDN_12` head marker cell of edge `e` (the inherited DRP/head stop
-  `Tile.Construction.Prefix.ReaderChainMaterial.drpStop` in the receiver frame, `recvCell n e drpStop`). -/
+  `Tile.Construction.Prefix.ReaderChainMaterial.drpStop` in the receiver frame, `recvCell n e
+  drpStop`). -/
   markerCell : Edge → Cell
   /-- The `TDN_12` head marker tile on an edge leaving side `s` at parity `p`. -/
   markerTile : Side → Bool → Tile3 SL
@@ -226,53 +228,79 @@ Q6SER `tasks` 130, SELECT 130, RET and C'/D' 127, FUP/FAN/OUT 181, RACE
 interior; side 0 run, the other sides by rotation).  The reader cells are
 interface cells (`portOwn`), not part of `recvOwn`. -/
 
-/-- Centred coordinates of a cell in block `q` (inverse of `Tile.Construction.Chain.RetentionCommit.at_`). -/
+/-- Centred coordinates of a cell in block `q` (inverse of
+`Tile.Construction.Chain.RetentionCommit.at_`). -/
 def centred (n : ℕ) (q p : Position 3) : Pt :=
-  (p 0 - (scaleInt (Tile.Construction.Model.Repr.blockScale n) * q 0 + Tile.Construction.Model.Repr.halfScale n),
-    p 1 - (scaleInt (Tile.Construction.Model.Repr.blockScale n) * q 1 + Tile.Construction.Model.Repr.halfScale n),
-    p 2 - (scaleInt (Tile.Construction.Model.Repr.blockScale n) * q 2 + Tile.Construction.Model.Repr.halfScale n))
+  (p 0 - (scaleInt (Tile.Construction.Model.Repr.blockScale n) * q 0 +
+      Tile.Construction.Model.Repr.halfScale n),
+    p 1 - (scaleInt (Tile.Construction.Model.Repr.blockScale n) * q 1 +
+        Tile.Construction.Model.Repr.halfScale n),
+    p 2 - (scaleInt (Tile.Construction.Model.Repr.blockScale n) * q 2 +
+        Tile.Construction.Model.Repr.halfScale n))
 
 theorem centred_at (n : ℕ) (q : Position 3) (w : Pt) :
     centred n q (Tile.Construction.Chain.RetentionCommit.at_ n q w) = w := by
   obtain ⟨w1, w2, w3⟩ := w
-  simp [centred, Tile.Construction.Chain.RetentionCommit.at_, Tile.Construction.Chain.RetentionHome.vec]
+  simp [centred, Tile.Construction.Chain.RetentionCommit.at_,
+      Tile.Construction.Chain.RetentionHome.vec]
 
 /-- **Sender side of the seam** (affine, every `n`): a transit cell of sender
 `q` lies in the neighbour across some face `f` at receiver depth at most 122. -/
-theorem transit_depth_le {n : ℕ} {tpl : Tile.Construction.Chain.RetentionHome.PassTemplates n} {q p : Position 3}
+theorem transit_depth_le {n : ℕ} {tpl : Tile.Construction.Chain.RetentionHome.PassTemplates n}
+    {q p : Position 3}
     (h : Tile.Construction.Chain.RetentionHome.r5Transit n tpl q p) :
     ∃ f : Fin 4,
-      blockIndex (Tile.Construction.Model.Repr.blockScale n) p = q + Tile.Construction.Chain.RetentionHome.vec (Tile.Construction.Chain.RetentionCommit.dirOf f) ∧
+      blockIndex (Tile.Construction.Model.Repr.blockScale n) p = q +
+          Tile.Construction.Chain.RetentionHome.vec (Tile.Construction.Chain.RetentionCommit.dirOf
+          f) ∧
       Tile.Construction.Native.RetentionNotch.depthOf (Tile.Construction.Model.Repr.halfScale n) f
-        (centred n (q + Tile.Construction.Chain.RetentionHome.vec (Tile.Construction.Chain.RetentionCommit.dirOf f)) p) ≤ 122 := by
+        (centred n (q + Tile.Construction.Chain.RetentionHome.vec
+            (Tile.Construction.Chain.RetentionCommit.dirOf f)) p) ≤ 122 := by
   obtain ⟨⟨side, s, i, hlo, hhi, u, hu, rfl⟩, hne⟩ := h
-  have hout : ¬ Tile.Construction.Chain.RetentionCommit.InCube (Tile.Construction.Model.Repr.halfScale n)
-      (Tile.Construction.Model.Scale.rot ((Tile.Construction.Chain.RetentionHome.leg n s).place i u) side) := by
+  have hout : ¬ Tile.Construction.Chain.RetentionCommit.InCube
+      (Tile.Construction.Model.Repr.halfScale n)
+      (Tile.Construction.Model.Scale.rot ((Tile.Construction.Chain.RetentionHome.leg n s).place i u)
+          side) := by
     intro hin
-    exact hne (by rw [Tile.Construction.Chain.RetentionCommit.place_eq_at]; exact Tile.Construction.Chain.RetentionCommit.blockIndex_at n q hin)
-  have hs := Tile.Construction.Chain.RetentionCommit.strip_of_outside n side s i u hlo hhi (tpl.box s i u hu) hout
+    exact hne (by rw [Tile.Construction.Chain.RetentionCommit.place_eq_at]; exact
+                    Tile.Construction.Chain.RetentionCommit.blockIndex_at n q hin)
+  have hs := Tile.Construction.Chain.RetentionCommit.strip_of_outside n side s i u hlo hhi
+      (tpl.box s i u hu) hout
   refine ⟨Tile.Construction.Chain.RetentionCommit.face side s, ?_, ?_⟩
-  · rw [Tile.Construction.Chain.RetentionCommit.place_eq_at, Tile.Construction.Chain.RetentionCommit.at_recv n q (Tile.Construction.Chain.RetentionCommit.face side s)]
+  · rw [Tile.Construction.Chain.RetentionCommit.place_eq_at,
+      Tile.Construction.Chain.RetentionCommit.at_recv n q
+      (Tile.Construction.Chain.RetentionCommit.face side s)]
     exact Tile.Construction.Chain.RetentionCommit.blockIndex_at n _
-      (Tile.Construction.Chain.RetentionCommit.inCube_of_inStrip (Tile.Construction.Chain.RetentionCommit.half_ge' n) hs)
-  · rw [Tile.Construction.Chain.RetentionCommit.place_eq_at, Tile.Construction.Chain.RetentionCommit.at_recv n q (Tile.Construction.Chain.RetentionCommit.face side s),
+      (Tile.Construction.Chain.RetentionCommit.inCube_of_inStrip
+          (Tile.Construction.Chain.RetentionCommit.half_ge' n) hs)
+  · rw [Tile.Construction.Chain.RetentionCommit.place_eq_at,
+      Tile.Construction.Chain.RetentionCommit.at_recv n q
+      (Tile.Construction.Chain.RetentionCommit.face side s),
       centred_at]
     have hy := (tpl.box s i u hu).2.2.2.1
-    by_cases hd : 113 ≤ Tile.Construction.Native.RetentionNotch.depthOf (Tile.Construction.Model.Repr.halfScale n) (Tile.Construction.Chain.RetentionCommit.face side s)
-        (Tile.Construction.Chain.RetentionCommit.recv (Tile.Construction.Model.Scale.scaleR5 n) (Tile.Construction.Chain.RetentionCommit.face side s)
-          (Tile.Construction.Model.Scale.rot ((Tile.Construction.Chain.RetentionHome.leg n s).place i u) side))
+    by_cases hd : 113 ≤ Tile.Construction.Native.RetentionNotch.depthOf
+        (Tile.Construction.Model.Repr.halfScale n) (Tile.Construction.Chain.RetentionCommit.face
+        side s)
+        (Tile.Construction.Chain.RetentionCommit.recv (Tile.Construction.Model.Scale.scaleR5 n)
+            (Tile.Construction.Chain.RetentionCommit.face side s)
+          (Tile.Construction.Model.Scale.rot ((Tile.Construction.Chain.RetentionHome.leg n s).place
+              i u) side))
     · obtain ⟨-, heq, -⟩ :=
-        Tile.Construction.Native.RetentionNotch.notch_is_tdn12 n side s i u hlo hhi (tpl.box s i u hu) hout hd
+        Tile.Construction.Native.RetentionNotch.notch_is_tdn12 n side s i u hlo hhi
+            (tpl.box s i u hu) hout hd
       rw [heq]; omega
     · omega
 
 /-- The sender crossing footprint of `b`: its transit cells, less the interface cells. -/
-def crossCells (n : ℕ) (tpl : Tile.Construction.Chain.RetentionHome.PassTemplates n) (b : Macro) : Set Cell :=
-  {p | Tile.Construction.Chain.RetentionHome.r5Transit n tpl (slice.embed b) p ∧ ∀ c, p ∉ portOwn n c}
+def crossCells (n : ℕ) (tpl : Tile.Construction.Chain.RetentionHome.PassTemplates n) (b : Macro) :
+    Set Cell :=
+  {p | Tile.Construction.Chain.RetentionHome.r5Transit n tpl (slice.embed b) p ∧ ∀ c, p ∉
+      portOwn n c}
 
 /-- **The carved non-interface cells** of `b`: crossing, receiver-family and
 core cells, less the handoff cells of every edge. -/
-def carved (n : ℕ) (tpl : Tile.Construction.Chain.RetentionHome.PassTemplates n) (recvOwn core : Macro → Set Cell)
+def carved (n : ℕ) (tpl : Tile.Construction.Chain.RetentionHome.PassTemplates n)
+    (recvOwn core : Macro → Set Cell)
     (hand : Edge → Block 3 SL) (b : Macro) : Set Cell :=
   (crossCells n tpl b ∪ recvOwn b ∪ core b) \ {p | ∃ e, p ∈ (hand e).own}
 
@@ -314,12 +342,15 @@ structure R5Writers (SL : Type) (n : ℕ) where
   on the correlated read guards). -/
   rely : Macro → RawAssembly 3 (GluePort SL) → Cell → Tile3 SL → Prop
   /-- Receiver-family cells lie in their own block. -/
-  recv_home : ∀ c p, p ∈ recvOwn c → blockIndex (Tile.Construction.Model.Repr.blockScale n) p = slice.embed c
+  recv_home : ∀ c p, p ∈ recvOwn c → blockIndex (Tile.Construction.Model.Repr.blockScale n) p =
+      slice.embed c
   /-- Core cells lie in their own block. -/
-  core_home : ∀ c p, p ∈ core c → blockIndex (Tile.Construction.Model.Repr.blockScale n) p = slice.embed c
+  core_home : ∀ c p, p ∈ core c → blockIndex (Tile.Construction.Model.Repr.blockScale n) p =
+      slice.embed c
   /-- Core cells avoid the receiving strips of their block. -/
   core_not_strip : ∀ c p, p ∈ core c → ∀ f : Fin 4,
-    ¬ Tile.Construction.Chain.RetentionCommit.InStrip (Tile.Construction.Model.Repr.halfScale n) f (centred n (slice.embed c) p)
+    ¬ Tile.Construction.Chain.RetentionCommit.InStrip (Tile.Construction.Model.Repr.halfScale n) f
+        (centred n (slice.embed c) p)
   /-- **The carved seam field**: a crossing cell that is a receiver-family cell
   is a handoff cell (`Tile.Construction.Model.ServiceSeam.land_intake_guard`; the unconditional
   static form is false, `Tile.Construction.Model.ServiceSeam.static_seam_fails`). -/

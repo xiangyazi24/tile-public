@@ -9,16 +9,16 @@ import Tile.Construction.Family.OwnedSplit
 /-!
 # What the G2 source presents
 
-The G2 instance of the owned law has source `Tile.Construction.Family.Owned.Sz`, map `fW b s`, directions
-`σW D b s`, domain `DomRoute (srcRoute t final)` and exemption
+The G2 instance of the owned law has source `Tile.Construction.Family.Owned.Sz`, map `fW b s`,
+directions `σW D b s`, domain `DomRoute (srcRoute t final)` and exemption
 `XRoute (srcOcc t final) (srcRoute t final)`.
 
-* **One head list.**  the earlier draft's `oddHeads` (43 heads) refines `Tile.Construction.Family.OwnedFamHeads.HOdd`
-  (29 heads): `headIn_HOdd_of_oddHeads`.  The converse fails only on the coarse wrapper head
-  `z9-down[z9-down[` of `HOdd`, which `oddHeads` splits by north role.  `Hrest` (with `loH`,
-  `ln0H`) refines `oddHeads` in turn: `headIn_odd_of_rest`.
-* `oddPresents : Tile.Construction.Family.OwnedFrameZero.OddPresents`: every label of every odd station tile is spelled
-  under `oddHeads`.
+* **One head list.**  the earlier draft's `oddHeads` (43 heads) refines
+  `Tile.Construction.Family.OwnedFamHeads.HOdd` (29 heads): `headIn_HOdd_of_oddHeads`.  The converse
+  fails only on the coarse wrapper head `z9-down[z9-down[` of `HOdd`, which `oddHeads` splits by
+  north role.  `Hrest` (with `loH`, `ln0H`) refines `oddHeads` in turn: `headIn_odd_of_rest`.
+* `oddPresents : Tile.Construction.Family.OwnedFrameZero.OddPresents`: every label of every odd
+  station tile is spelled under `oddHeads`.
 * `g2_presents_odd`, `g2_presents_HOdd`: the `Presents` premise of the namespace route at the
   G2 instance, for every exemption (no face needs to be exempt for it).
 * **The exemption is needed, and suffices, for the two `head` launch literals.**
@@ -37,7 +37,8 @@ set_option autoImplicit false
 
 namespace Tile.Construction.Family.OwnedPresent
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
 
 open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
 open Tile.Checker.TreeStock (pos xm xp zm)
@@ -69,16 +70,19 @@ theorem headIn_of_cover {H H' : List String}
   exact ⟨q, hq, (List.isPrefixOf_iff_prefix.mp hqp).trans hpre⟩
 
 theorem cover_odd_HOddL :
-    ∀ c ∈ Tile.Construction.Prefix.NorthStationHeads.oddHeadsL, (HOdd.any fun p => p.toList.isPrefixOf c) = true := by
+    ∀ c ∈ Tile.Construction.Prefix.NorthStationHeads.oddHeadsL,
+        (HOdd.any fun p => p.toList.isPrefixOf c) = true := by
   decide +kernel
 
 theorem cover_odd_HOdd :
     ∀ h ∈ oddHeads, (HOdd.any fun p => p.toList.isPrefixOf h.toList) = true := fun h hh =>
-  cover_odd_HOddL h.toList (Tile.Construction.Prefix.NorthStationHeads.mem_of_map oddHeads_toList hh)
+  cover_odd_HOddL h.toList (Tile.Construction.Prefix.NorthStationHeads.mem_of_map oddHeads_toList
+      hh)
 
 theorem cover_rest_oddL :
     ∀ c ∈ loH.toList :: ln0H.toList :: Tile.Construction.Prefix.NorthStationHeads.HrestL,
-      (Tile.Construction.Prefix.NorthStationHeads.oddHeadsL.any fun q => q.isPrefixOf c) = true := by
+      (Tile.Construction.Prefix.NorthStationHeads.oddHeadsL.any fun q => q.isPrefixOf c) =
+          true := by
   decide +kernel
 
 theorem cover_rest_odd :
@@ -89,7 +93,8 @@ theorem cover_rest_odd :
       loH.toList :: ln0H.toList :: Tile.Construction.Prefix.NorthStationHeads.HrestL := by
     rw [List.map_cons, List.map_cons, Hrest_toList]
   obtain ⟨q, hq, hpre⟩ :=
-    List.any_eq_true.mp (cover_rest_oddL h.toList (Tile.Construction.Prefix.NorthStationHeads.mem_of_map hm hh))
+    List.any_eq_true.mp
+        (cover_rest_oddL h.toList (Tile.Construction.Prefix.NorthStationHeads.mem_of_map hm hh))
   rw [← oddHeads_toList] at hq
   obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hq
   exact List.any_eq_true.mpr ⟨p, hp, hpre⟩
@@ -116,7 +121,8 @@ theorem fineL_headIn_odd (l : Label) (h : FineL l) : HeadIn oddHeads (labelSpell
       exact List.mem_cons_of_mem _ List.mem_cons_self)
   · exact headIn_mono h3 (fun p hp => List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hp))
 
-/-- **The namespace fact of the odd stations** (`Tile.Construction.Family.OwnedFrameZero.OddPresents`). -/
+/-- **The namespace fact of the odd stations**
+(`Tile.Construction.Family.OwnedFrameZero.OddPresents`). -/
 theorem oddPresents : OddPresents :=
   fun _ _ _ _ ha _ l hl => fineL_headIn_odd l (station_fine ha hl)
 
@@ -244,7 +250,8 @@ theorem g2_label_cases' {t : State × Bool × List Bool} {final : Bool}
 /-! ## 5. The `Presents` premises of the G2 instance -/
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
-  (D : Tile.Construction.Model.Witness.R5CodeData Tile.Construction.Platform.TileNumbering.platform Tile.Construction.Platform.TileNumbering.tileIndex code hcode)
+  (D : Tile.Construction.Model.Witness.R5CodeData Tile.Construction.Platform.TileNumbering.platform
+      Tile.Construction.Platform.TileNumbering.tileIndex code hcode)
 
 end Tile.Construction.Family.OwnedPresent
 

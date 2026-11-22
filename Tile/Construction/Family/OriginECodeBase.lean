@@ -11,7 +11,8 @@ public import Tile.Construction.Family.Frames
 
 set_option autoImplicit false
 namespace Tile.Construction.Family.OriginECodeBase
-open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.IndexTree Tile.Checker.TreeStock
+open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.IndexTree
+open Tile.Checker.TreeStock
 open Tile.Construction.Family.OriginEProbeData
 
 /-- The native six-face row before spelling its glue labels. -/

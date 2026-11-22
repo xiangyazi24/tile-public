@@ -35,7 +35,8 @@ set_option autoImplicit false
 namespace Tile.Construction.Model
 
 /-- A target size and self-consistent stored-counter/radius-counter widths.
-All geometric quantities are derived from the checked `Tile.Construction.Model.Scale` definitions. -/
+All geometric quantities are derived from the checked `Tile.Construction.Model.Scale`
+definitions. -/
 structure _root_.Tile.Construction.Model.Params where
   targetN : ℕ
   w : ℕ
@@ -55,19 +56,23 @@ def ofTargetSize (n : ℕ) : Tile.Construction.Model.Params where
   widths_ok := by simpa using Tile.Construction.Model.Scale.widths_fixed n
 
 /-- The full working word's station count. -/
-def L (P : Tile.Construction.Model.Params) : ℕ := Tile.Construction.Model.Scale.wordLength P.targetN P.w P.wh
+def L (P : Tile.Construction.Model.Params) : ℕ := Tile.Construction.Model.Scale.wordLength P.targetN
+    P.w P.wh
 
 /-- The number of working rows before the lift. -/
 def R (P : Tile.Construction.Model.Params) : ℕ := Tile.Construction.Model.Scale.passRows P.targetN
 
 /-- The rounded radius of the R5 block. -/
-def a (P : Tile.Construction.Model.Params) : ℕ := Tile.Construction.Model.Scale.radius P.targetN P.w P.wh
+def a (P : Tile.Construction.Model.Params) : ℕ := Tile.Construction.Model.Scale.radius P.targetN P.w
+    P.wh
 
 /-- The rounded pitch between adjacent R5 blocks. -/
-def c (P : Tile.Construction.Model.Params) : ℕ := Tile.Construction.Model.Scale.pitch P.targetN P.w P.wh
+def c (P : Tile.Construction.Model.Params) : ℕ := Tile.Construction.Model.Scale.pitch P.targetN P.w
+    P.wh
 
 /-- The value decremented by the probe rows. -/
-def h (P : Tile.Construction.Model.Params) : ℕ := Tile.Construction.Model.Scale.height P.targetN P.w P.wh
+def h (P : Tile.Construction.Model.Params) : ℕ := Tile.Construction.Model.Scale.height P.targetN P.w
+    P.wh
 
 /-- The Lean chain index: `full chainN M` has `chainN+2` working stations.
 The generator's Python index is one larger than this Lean index. -/

@@ -78,7 +78,8 @@ abbrev RetMask := Side → Tile.Construction.Return.Generated.PhysicalTile → D
 /-- The actual RET KONN tile, not its one-face C'/D' reference stand-in. -/
 def nativeKonn (s : Side) : Tile3 String :=
   Tile.Construction.Return.RetResidue.fS 2 s
-    (Tile.Construction.Return.Generated.inventoryTileAt Tile.Construction.Return.CdNativeJ.konnR.row)
+    (Tile.Construction.Return.Generated.inventoryTileAt
+        Tile.Construction.Return.CdNativeJ.konnR.row)
 
 def konnPatch (s : Side) (g : CTile → Tile3 String) (t : CTile) : Tile3 String := by
   classical
@@ -96,7 +97,8 @@ private theorem konn_ne_c0 : Tile.Construction.Return.CdNativeJ.konnTile ≠ sou
   change none = some Port.konn at he
   cases he
 
-private theorem konn_ne_gate : Tile.Construction.Return.CdNativeJ.konnTile ≠ Tile.Construction.Return.CdNativeJ.gateTile := by
+private theorem konn_ne_gate : Tile.Construction.Return.CdNativeJ.konnTile ≠
+    Tile.Construction.Return.CdNativeJ.gateTile := by
   intro h
   have he := congrFun h Tile.Construction.Labels.CDprime.xm
   change some Port.konn = none at he
@@ -155,8 +157,8 @@ Remaining migration, not an inhabitance claim:
   NativeCDContracts fields remain real obligations. outWindow (the bay
   footprint `footT` form) and dispatchWindow are the only additional geometry used here; the
   former OutZoneH form of outWindow is false at the intended frame
-  (`Tile.Construction.Passes.Out.WindowGate.window_not_outZone`). Choosing Zi does not prove IntakeZoneH.
-  Linking forkAtS to the executed fork remains part of the pending physical
+  (`Tile.Construction.Passes.Out.WindowGate.window_not_outZone`). Choosing Zi does not prove
+  IntakeZoneH. Linking forkAtS to the executed fork remains part of the pending physical
   dispatch/launch supplier, not LaunchChain.
 * fCS'_konn proves the KONN assignment only. It does not certify the other
   CD spellings; the cdRel/cdInst/cdOwn fields intentionally remain explicit.

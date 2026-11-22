@@ -18,17 +18,17 @@ import all Tile.Construction.Select.Generated
 /-!
 # Every even SELECT stock label spells into its side's BF namespace (H0)
 
-`Tile.Construction.Select.Fibres.SpellNamespaced k` (H0; a `StaticSel` component of field 8, `take_last`): every
-label `l` on a face of a tile of `Tile.Construction.Family.Select.evenData k`'s stock spells, on side `k`, as
-`c43-r1-BF<k>…` (`Tile.Construction.Labels.SelExhaustion.DigitBF k`).
+`Tile.Construction.Select.Fibres.SpellNamespaced k` (H0; a `StaticSel` component of field 8,
+`take_last`): every label `l` on a face of a tile of `Tile.Construction.Family.Select.evenData k`'s
+stock spells, on side `k`, as `c43-r1-BF<k>…` (`Tile.Construction.Labels.SelExhaustion.DigitBF k`).
 
 * **Validity** (`stock_valid`): every stock label has a template whose arity and key mode fit
   its values, and the values are in range, so `nativeSpell?` succeeds. One `decide +kernel`
   check per table (`stockCheck`) over the four shapes' slot kinds, the five extras, the key
   table (`< 2912 = keyNames.size`) and the option targets (`< 2904 = stationNames.size`).
 * **Head** (`spell_bf_of_some`): the shared descriptor lookup gives a `qHeads`
-  head or a store shape (`Tile.Construction.Passes.Cbp.DescriptorFacts`), so it begins `c43-r1-BF0` and a head without `{`,
-  `B`, `F`;
+  head or a store shape (`Tile.Construction.Passes.Cbp.DescriptorFacts`), so it begins `c43-r1-BF0`
+  and a head without `{`, `B`, `F`;
   a successful spelling then begins `c43-r1-BF<k>` (`side_bf`).
 
 `stock_digitBF` combines both for any table passing `stockCheck`; `digitBF_BF` … `_BF3e`
@@ -287,23 +287,29 @@ theorem sideRows_targets :
 six replacement rows target states. -/
 
 theorem stockCheck_BF1e : stockCheck BF1e.data = true :=
-  stockCheck_of_stock Tile.Construction.Select.ReachTable.slots_BF1e Tile.Construction.Select.ReachTable.extras_BF1e
+  stockCheck_of_stock Tile.Construction.Select.ReachTable.slots_BF1e
+      Tile.Construction.Select.ReachTable.extras_BF1e
     Tile.Construction.Select.ReachTable.keyTable_BF1e Tile.Construction.Select.ReachTable.n_BF1e
-    (Tile.Construction.Select.ReachTable.optAll_BF1e _ (stockCheck_opts stockCheck_BF) sideRows_targets.1
+    (Tile.Construction.Select.ReachTable.optAll_BF1e _ (stockCheck_opts stockCheck_BF)
+        sideRows_targets.1
       sideRows_targets.2)
     stockCheck_BF
 
 theorem stockCheck_BF2e : stockCheck BF2e.data = true :=
-  stockCheck_of_stock Tile.Construction.Select.ReachTable.slots_BF2e Tile.Construction.Select.ReachTable.extras_BF2e
+  stockCheck_of_stock Tile.Construction.Select.ReachTable.slots_BF2e
+      Tile.Construction.Select.ReachTable.extras_BF2e
     Tile.Construction.Select.ReachTable.keyTable_BF2e Tile.Construction.Select.ReachTable.n_BF2e
-    (Tile.Construction.Select.ReachTable.optAll_BF2e _ (stockCheck_opts stockCheck_BF) sideRows_targets.1
+    (Tile.Construction.Select.ReachTable.optAll_BF2e _ (stockCheck_opts stockCheck_BF)
+        sideRows_targets.1
       sideRows_targets.2)
     stockCheck_BF
 
 theorem stockCheck_BF3e : stockCheck BF3e.data = true :=
-  stockCheck_of_stock Tile.Construction.Select.ReachTable.slots_BF3e Tile.Construction.Select.ReachTable.extras_BF3e
+  stockCheck_of_stock Tile.Construction.Select.ReachTable.slots_BF3e
+      Tile.Construction.Select.ReachTable.extras_BF3e
     Tile.Construction.Select.ReachTable.keyTable_BF3e Tile.Construction.Select.ReachTable.n_BF3e
-    (Tile.Construction.Select.ReachTable.optAll_BF3e _ (stockCheck_opts stockCheck_BF) sideRows_targets.1
+    (Tile.Construction.Select.ReachTable.optAll_BF3e _ (stockCheck_opts stockCheck_BF)
+        sideRows_targets.1
       sideRows_targets.2)
     stockCheck_BF
 

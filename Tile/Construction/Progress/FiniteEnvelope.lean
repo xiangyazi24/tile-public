@@ -15,9 +15,9 @@ import Tile.Construction.Progress.FirstMissing
 
 /-! # Stage 9 of I2: the finite fixed-envelope M4 theorem
 
-Field `Tile.Construction.Platform.PointwiseUniversalReduction.I2Open.finite_envelope_move`, conclusion
-`Tile.Construction.Platform.Semantics.FiniteEnvelopeMoves`, paper `docs/r5-m4-proof.md` §§1–3.
-This module proves the field's exact type from the four actual-state case
+Field `Tile.Construction.Platform.PointwiseUniversalReduction.I2Open.finite_envelope_move`,
+conclusion `Tile.Construction.Platform.Semantics.FiniteEnvelopeMoves`, paper `docs/r5-m4-proof.md`
+§§1–3. This module proves the field's exact type from the four actual-state case
 theorems of the paper, and fixes those four statements.
 
 ## Paper → Lean map
@@ -53,15 +53,23 @@ hypothesis is placed on the state. -/
 set_option autoImplicit false
 namespace Tile.Construction.Progress.FiniteEnvelope
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.DecoderWitness Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Platform.Semantics
+open Tile.Construction.Tower.History Tile.Construction.Prefix.DecoderWitness
+open Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0
+open Tile.Construction.Platform.Semantics
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
@@ -131,7 +139,8 @@ def CaseHyp (code : CanonicalTargetCode 2) (hcode : code.Valid) (hseed : code.se
     (ancestry : AuthenticatedAncestry raw),
     SourceMaterial.AuthenticatedMaterials ancestry →
     ∀ (y : Position 2) (t : TileType 2 (GluePort code.Label)),
-      Tile.Construction.Model.Witness.RawDemand (representation code hcode hseed) Tile.Construction.Encoding.GridLayout.slice
+      Tile.Construction.Model.Witness.RawDemand (representation code hcode hseed)
+          Tile.Construction.Encoding.GridLayout.slice
         (code.system hcode) st.1 y t →
       P ancestry y →
       ∃ (p : Position 3) (tile : TileType 3 (GluePort String)),
@@ -139,11 +148,13 @@ def CaseHyp (code : CanonicalTargetCode 2) (hcode : code.Valid) (hseed : code.se
 
 /-- The native cube `B(y)` of target site `y`. -/
 def InCube (code : CanonicalTargetCode 2) (y : Position 2) (p : Position 3) : Prop :=
-  Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length) p = Tile.Construction.Encoding.GridLayout.slice.embed y
+  Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length) p =
+      Tile.Construction.Encoding.GridLayout.slice.embed y
 
 /-- The fixed envelope `E_y`. -/
 def InEnvelope (code : CanonicalTargetCode 2) (y : Position 2) (p : Position 3) : Prop :=
-  p ∈ Tile.Construction.Model.Witness.demandCells (Tile.Construction.Model.Repr.blockScale code.tiles.length) Tile.Construction.Encoding.GridLayout.slice y
+  p ∈ Tile.Construction.Model.Witness.demandCells (Tile.Construction.Model.Repr.blockScale
+      code.tiles.length) Tile.Construction.Encoding.GridLayout.slice y
 
 /-- OPEN, paper §2.4 (CP4 entry-present, the source analysis): with actual owner-`y` SELECT
 material present, there is a move in `B(y)`. -/
@@ -180,7 +191,8 @@ def CaseNoHead (code : CanonicalTargetCode 2) (hcode : code.Valid) (hseed : code
 /-- `B(y) ⊆ E_y`. -/
 theorem inEnvelope_of_inCube {y : Position 2} {p : Position 3} (h : InCube code y p) :
     InEnvelope code y p :=
-  Tile.Construction.Progress.DemandSupport.mem_demandCells_of_blockIndex Tile.Construction.Encoding.GridLayout.slice y h
+  Tile.Construction.Progress.DemandSupport.mem_demandCells_of_blockIndex
+      Tile.Construction.Encoding.GridLayout.slice y h
 
 /-- **Finite M4 for one code** from the four case theorems: the nested actual
 state split of `docs/r5-m4-proof.md` §1 (lines 80–87) is exhaustive. -/
@@ -209,11 +221,13 @@ theorem finiteEnvelopeMoves_of_cases (entry : CaseEntry code hcode hseed)
 def FiniteEnvelopeCases : Prop :=
   ∀ (certificate : Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Certificate),
     Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Valid certificate →
-    Tile.Construction.Passes.Cbp.RawCbp.SourcePrefixCorrect → Tile.Construction.Passes.Cbp.InstalledContracts.InstalledHeaderFacts →
+    Tile.Construction.Passes.Cbp.RawCbp.SourcePrefixCorrect →
+        Tile.Construction.Passes.Cbp.InstalledContracts.InstalledHeaderFacts →
     Tile.Construction.Platform.StaticContracts.InstalledCbp.LiveKeyTables →
     Tile.Construction.Platform.StaticContracts.InstalledCbp.HeaderClosures →
     Tile.Construction.Platform.StaticContracts.InstalledCbp.ResidueAbsorption →
-    Tile.Construction.Passes.Lift.LftCodebook.Codebook → Tile.Construction.Travel.RouteOK.TrvCodebook →
+    Tile.Construction.Passes.Lift.LftCodebook.Codebook →
+        Tile.Construction.Travel.RouteOK.TrvCodebook →
     ∀ (code : CanonicalTargetCode 2) (hcode : code.Valid)
       (_h1 : code.temperature = 1) (hseed : code.seed.length = 1),
     BirthAuthentication code hcode hseed → CleanAndRootOwnership code hcode hseed →
@@ -227,16 +241,19 @@ theorems. This is a reduction, not a discharge. -/
 theorem finite_envelope_move_of (h : FiniteEnvelopeCases) :
     ∀ (certificate : Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Certificate),
       Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Valid certificate →
-      Tile.Construction.Passes.Cbp.RawCbp.SourcePrefixCorrect → Tile.Construction.Passes.Cbp.InstalledContracts.InstalledHeaderFacts →
+      Tile.Construction.Passes.Cbp.RawCbp.SourcePrefixCorrect →
+          Tile.Construction.Passes.Cbp.InstalledContracts.InstalledHeaderFacts →
       Tile.Construction.Platform.StaticContracts.InstalledCbp.LiveKeyTables →
       Tile.Construction.Platform.StaticContracts.InstalledCbp.HeaderClosures →
       Tile.Construction.Platform.StaticContracts.InstalledCbp.ResidueAbsorption →
-      Tile.Construction.Passes.Lift.LftCodebook.Codebook → Tile.Construction.Travel.RouteOK.TrvCodebook →
+      Tile.Construction.Passes.Lift.LftCodebook.Codebook →
+          Tile.Construction.Travel.RouteOK.TrvCodebook →
       ∀ (code : CanonicalTargetCode 2) (hcode : code.Valid)
         (_h1 : code.temperature = 1) (hseed : code.seed.length = 1),
       BirthAuthentication code hcode hseed → CleanAndRootOwnership code hcode hseed →
       RepresentationCommitSound.CommitAttachable (representation code hcode hseed)
-        Tile.Construction.Encoding.GridLayout.slice (simulator code hcode hseed) (code.system hcode) →
+        Tile.Construction.Encoding.GridLayout.slice (simulator code hcode hseed)
+            (code.system hcode) →
       FiniteEnvelopeMoves code hcode hseed := by
   intro certificate valid hsp hqc hlk hhc hra hcb htc code hcode h1 hseed hbirth hclean hcommit
   obtain ⟨entry,claim,head,nohead⟩ :=

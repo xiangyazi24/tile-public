@@ -58,7 +58,8 @@ receiver in the adjoining union. No arbitrary remainder-family premise. -/
 theorem reset_return_head_fibre :
     (family.union Tile.Construction.Prefix.Return.family).fibre zp (some returnEntry) =
       {Tile.Construction.Prefix.Return.faces (.entrance ⟨0, by decide⟩)} := by
-  rw [Tile.Construction.Family.Family.fibre_union, returnEntry_family_fibre_empty, Finset.empty_union]
+  rw [Tile.Construction.Family.Family.fibre_union, returnEntry_family_fibre_empty,
+      Finset.empty_union]
   change Tile.Construction.Prefix.Return.family.fibre zp
     (some (Tile.Construction.Prefix.Return.spell .fromHead)) = _
   rw [Tile.Construction.Return.PeriodicReturnFibres.family_fibre_eq]

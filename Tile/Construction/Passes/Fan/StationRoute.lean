@@ -240,10 +240,13 @@ private theorem noForkXm_guideTile (p : Parity) (s : State) (i : Fin 63) :
     have hi : i.val = 62 := (outgoing_eq_fork_iff i).mp h
     have he : i = (62 : Fin 63) := Fin.ext hi
     subst i
-    have hd : xm = xp := by simpa only [last_outgoing_direction] using ‹xm = toward (thisPoint (62 : Fin 63)) (nextPoint (62 : Fin 63))›
+    have hd : xm = xp := by
+        simpa only [last_outgoing_direction] using ‹xm = toward (thisPoint (62 : Fin 63))
+            (nextPoint (62 : Fin 63))›
     cases hd
 
-private theorem noForkXm_roleTile (p : Parity) (r : Tile.Construction.Passes.Fan.StructuralRouteRoles.Role) :
+private theorem noForkXm_roleTile (p : Parity) (r :
+    Tile.Construction.Passes.Fan.StructuralRouteRoles.Role) :
     NoGuideForkXm (roleTile p r) := by
   intro q st
   cases r with

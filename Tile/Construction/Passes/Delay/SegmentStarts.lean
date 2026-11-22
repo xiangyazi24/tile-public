@@ -14,16 +14,20 @@ set_option autoImplicit false
 namespace Tile.Construction.Passes.Delay.SegmentStarts
 open Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
 open Tile.Construction.Passes.Delay.Control Tile.Construction.Passes.Delay.Core
-open Tile.Construction.Passes.Delay.StructuralRouteGeometry Tile.Construction.Passes.Delay.StructuralRoutePrefix
-open Tile.Construction.Passes.Delay.StructuralRouteContinuation Tile.Construction.Passes.Delay.StructuralRouteRoles
-open Tile.Construction.Passes.Delay.SerialClassifier Tile.Construction.Passes.Delay.StructuralSerialReceivers
+open Tile.Construction.Passes.Delay.StructuralRouteGeometry
+open Tile.Construction.Passes.Delay.StructuralRoutePrefix
+open Tile.Construction.Passes.Delay.StructuralRouteContinuation
+open Tile.Construction.Passes.Delay.StructuralRouteRoles
+open Tile.Construction.Passes.Delay.SerialClassifier
+open Tile.Construction.Passes.Delay.StructuralSerialReceivers
 open Tile.Construction.Passes.Delay.SegmentGeometry Tile.Construction.Passes.Delay.SegmentReceivers
 open Tile.Construction.Passes.Delay.Inventory Tile.Construction.Passes.Delay.Station
 open Tile.Construction.Passes.Delay.StructuralWestExclusion
 
 /-- A glue excluded from every internal and final output can occur only
 at serial index zero, as the declared incoming label. -/
-theorem serial_start_source (xs : List Tile.Construction.Passes.Fan.StructuralGuide.Pt) (producer : Tile.Construction.Passes.Fan.StructuralGuide.Pt) (incoming : Label)
+theorem serial_start_source (xs : List Tile.Construction.Passes.Fan.StructuralGuide.Pt)
+    (producer : Tile.Construction.Passes.Fan.StructuralGuide.Pt) (incoming : Label)
     (edge : Nat → Label) (finalPort : Option (Direction 3 × Label))
     (j : Fin xs.length) (e : Direction 3) (g : Label)
     (hedge : ∀ n, edge n ≠ g)
@@ -103,15 +107,18 @@ theorem delayFamily_lowerStart_fibre (μ : Mode) (p : Parity) (s : DState)
   · have hlive : (keyOf s).live = true := by
       cases hk : keyOf s <;> simp_all [Tile.Construction.Passes.Delay.West.continuing,DKey.live]
     cases first
-    · exact Tile.Construction.Family.Family.gen_mem_stock routeFamily ⟨(μ,p,⟨s,hlive⟩),.lowerMiddle hs (lowerZero false)⟩
-    · exact Tile.Construction.Family.Family.gen_mem_stock routeFamily ⟨(μ,p,⟨s,hlive⟩),.lowerFirst hs (lowerZero true)⟩
+    · exact Tile.Construction.Family.Family.gen_mem_stock routeFamily
+        ⟨(μ,p,⟨s,hlive⟩),.lowerMiddle hs (lowerZero false)⟩
+    · exact Tile.Construction.Family.Family.gen_mem_stock routeFamily
+        ⟨(μ,p,⟨s,hlive⟩),.lowerFirst hs (lowerZero true)⟩
   · have hin : lowerIncoming first (lowerZero first) = zp := by cases first <;> decide
     rw [← hin]
     simpa [lowerTile,lowerIncoming,lowerZero,Tile.Construction.Passes.Delay.West.label] using
       serialTile_incoming_face (lowerPoints 31 0 first) (31,8,5)
         (.route μ p (keyOf s) (.lowerStart first))
         (fun n => .route μ p (keyOf s) (.lowerEdge first n))
-        (some (xm,.west (Tile.Construction.Passes.Delay.West.label μ p (keyOf s) .entrance))) (lowerZero first)
+        (some (xm,.west (Tile.Construction.Passes.Delay.West.label μ p (keyOf s) .entrance)))
+            (lowerZero first)
 
 def headZero : Fin (headPoints (-1) 0).length := ⟨0,by decide⟩
 
@@ -173,8 +180,10 @@ theorem delayFamily_upperStart_fibre (μ : Mode) (p : Parity) (s : DState)
     exact role_upperStart_receiver_eq μ μ' p p' (keyOf s) k' r hf
   · have hlive : (keyOf s).live = true := by
       cases hk : keyOf s <;> simp_all [Tile.Construction.Passes.Delay.West.continuing,DKey.live]
-    exact Tile.Construction.Family.Family.gen_mem_stock routeFamily ⟨(μ,p,⟨s,hlive⟩),.head hs headZero⟩
-  · have hin : Tile.Construction.Passes.Fan.StructuralGuide.toward (point (headPoints (-1) 0) headZero)
+    exact Tile.Construction.Family.Family.gen_mem_stock routeFamily
+        ⟨(μ,p,⟨s,hlive⟩),.head hs headZero⟩
+  · have hin : Tile.Construction.Passes.Fan.StructuralGuide.toward
+      (point (headPoints (-1) 0) headZero)
         (prior (headPoints (-1) 0) (-1,8,5) headZero) = zm := by decide
     rw [← hin]
     simpa [headTile,headZero] using serialTile_incoming_face

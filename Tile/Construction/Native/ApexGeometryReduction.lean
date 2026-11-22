@@ -55,8 +55,10 @@ theorem apexLocal_y_lower (C M m : ℕ) (k : Fin 55) :
 
 /-- Existing scale arithmetic supplies this bound uniformly, including n=0. -/
 theorem native_height_lower (n : ℕ) : 16 ≤ Tile.Construction.Model.Scale.heightR5 n := by
-  have h := Tile.Construction.Model.Scale.passRows_add_le_height n (Tile.Construction.Model.Scale.widths n).1 (Tile.Construction.Model.Scale.widths n).2
-  change Tile.Construction.Model.Scale.passRows n + 16 ≤ Tile.Construction.Model.Scale.heightR5 n at h
+  have h := Tile.Construction.Model.Scale.passRows_add_le_height n
+      (Tile.Construction.Model.Scale.widths n).1 (Tile.Construction.Model.Scale.widths n).2
+  change Tile.Construction.Model.Scale.passRows n + 16 ≤
+      Tile.Construction.Model.Scale.heightR5 n at h
   omega
 
 

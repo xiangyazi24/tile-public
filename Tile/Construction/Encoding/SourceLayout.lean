@@ -8,8 +8,8 @@ import Tile.Construction.Encoding.BindingMatrix
 /-!
 # Grouped source layout for the Figure-13 binding table
 
-`Tile.Construction.Encoding.BindingMatrix.encode` is a normalized record codec: it frames every matrix
-entry separately and repeats the owner and direction fields.  The paper's
+`Tile.Construction.Encoding.BindingMatrix.encode` is a normalized record codec: it frames every
+matrix entry separately and repeats the owner and direction fields.  The paper's
 Figure 13 instead groups the same semantic entries.  It emits one owner word,
 then the four direction rows in `N,E,S,W` order, then one owner delimiter `D`;
 the whole table is enclosed by `B` and `F`.
@@ -18,8 +18,8 @@ This file implements that grouped layout directly.  Its parser is strict: it
 checks fixed-width words, owner and candidate ranges, the four direction
 headers, every owner delimiter, the final delimiter, and the absence of a
 trailing suffix.  The public parser then compares the result with
-`Tile.Construction.Encoding.BindingMatrix.semanticTable`, so a syntactically well-formed stream with a
-false marker or reordered id is rejected.  The two codecs are connected by a
+`Tile.Construction.Encoding.BindingMatrix.semanticTable`, so a syntactically well-formed stream with
+a false marker or reordered id is rejected.  The two codecs are connected by a
 theorem saying that both parse to the same semantic binding table.
 
 This is still target data.  No theorem here says that a tile assembly prints
@@ -494,7 +494,8 @@ theorem parse_encode (code : CanonicalTargetCode 2) :
 binding table.  This is the certified equivalence between the implementation
 normal form and the corrected source layout. -/
 theorem normalized_and_source_parse_eq (code : CanonicalTargetCode 2) :
-    Tile.Construction.Encoding.BindingMatrix.parse code (Tile.Construction.Encoding.BindingMatrix.encode code) =
+    Tile.Construction.Encoding.BindingMatrix.parse code
+        (Tile.Construction.Encoding.BindingMatrix.encode code) =
       parse code (encode code) := by
   simp
 

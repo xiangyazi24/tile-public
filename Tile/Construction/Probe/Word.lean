@@ -116,7 +116,8 @@ theorem probe_pass_word (ds : List Bool) (hds : ds ≠ []) :
       ([true] ++ sepSym false) ++ (ds.flatMap bitSym ++ (sepSym false ++ endSym)) := by
     simp [probeWord]
   have hw' : probeWord (decr true ds).1 =
-      ([true] ++ sepSym false) ++ ((decr true ds).1.flatMap bitSym ++ (sepSym false ++ endSym)) := by
+      ([true] ++ sepSym false) ++ ((decr true ds).1.flatMap bitSym ++
+          (sepSym false ++ endSym)) := by
     simp [probeWord]
   rw [hw, hw', prun_append, head_step]
   simp only

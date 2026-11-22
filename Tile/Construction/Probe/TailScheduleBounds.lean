@@ -126,7 +126,8 @@ theorem chainTmplP_bound :
     (chainTmpl .P).all (fun e => decide ((-1:ℤ) ≤ e.1 ∧ e.1 ≤ 0 ∧ 2 ≤ e.2.1)) = true :=
   List.all_eq_true.mpr fun e he => by
     have h := Tile.Construction.Chain.TemplateBoxes.chainTmpl_box .P e he
-    simp only [Tile.Construction.Chain.TemplateBoxes.InChainBox, Tile.Construction.Chain.TemplateBoxes.chainLo,
+    simp only [Tile.Construction.Chain.TemplateBoxes.InChainBox,
+        Tile.Construction.Chain.TemplateBoxes.chainLo,
       Tile.Construction.Chain.TemplateBoxes.chainHi, Entry.cell] at h
     exact decide_eq_true ⟨by omega, by omega, by omega⟩
 
@@ -134,7 +135,8 @@ theorem chainTmplF_bound :
     (chainTmpl .F).all (fun e => decide ((-1:ℤ) ≤ e.1 ∧ e.1 ≤ 32 ∧ 2 ≤ e.2.1)) = true :=
   List.all_eq_true.mpr fun e he => by
     have h := Tile.Construction.Chain.TemplateBoxes.chainTmpl_box .F e he
-    simp only [Tile.Construction.Chain.TemplateBoxes.InChainBox, Tile.Construction.Chain.TemplateBoxes.chainLo,
+    simp only [Tile.Construction.Chain.TemplateBoxes.InChainBox,
+        Tile.Construction.Chain.TemplateBoxes.chainLo,
       Tile.Construction.Chain.TemplateBoxes.chainHi, Entry.cell] at h
     exact decide_eq_true ⟨by omega, by omega, by omega⟩
 
@@ -142,7 +144,8 @@ theorem chainTmplM_bound :
     (chainTmpl .M).all (fun e => decide ((-1:ℤ) ≤ e.1 ∧ e.1 ≤ 31 ∧ 2 ≤ e.2.1)) = true :=
   List.all_eq_true.mpr fun e he => by
     have h := Tile.Construction.Chain.TemplateBoxes.chainTmpl_box .M e he
-    simp only [Tile.Construction.Chain.TemplateBoxes.InChainBox, Tile.Construction.Chain.TemplateBoxes.chainLo,
+    simp only [Tile.Construction.Chain.TemplateBoxes.InChainBox,
+        Tile.Construction.Chain.TemplateBoxes.chainLo,
       Tile.Construction.Chain.TemplateBoxes.chainHi, Entry.cell] at h
     exact decide_eq_true ⟨by omega, by omega, by omega⟩
 
@@ -150,7 +153,8 @@ theorem chainTmplHE_bound :
     (chainTmpl .HE).all (fun e => decide ((-35:ℤ) ≤ e.1 ∧ e.1 ≤ 0 ∧ 2 ≤ e.2.1)) = true :=
   List.all_eq_true.mpr fun e he => by
     have h := Tile.Construction.Chain.TemplateBoxes.chainTmpl_box .HE e he
-    simp only [Tile.Construction.Chain.TemplateBoxes.InChainBox, Tile.Construction.Chain.TemplateBoxes.chainLo,
+    simp only [Tile.Construction.Chain.TemplateBoxes.InChainBox,
+        Tile.Construction.Chain.TemplateBoxes.chainLo,
       Tile.Construction.Chain.TemplateBoxes.chainHi, Entry.cell] at h
     exact decide_eq_true ⟨by omega, by omega, by omega⟩
 
@@ -158,7 +162,8 @@ theorem chainTmplQ_bound :
     (chainTmpl .Q).all (fun e => decide ((-32:ℤ) ≤ e.1 ∧ e.1 ≤ 0 ∧ 2 ≤ e.2.1)) = true :=
   List.all_eq_true.mpr fun e he => by
     have h := Tile.Construction.Chain.TemplateBoxes.chainTmpl_box .Q e he
-    simp only [Tile.Construction.Chain.TemplateBoxes.InChainBox, Tile.Construction.Chain.TemplateBoxes.chainLo,
+    simp only [Tile.Construction.Chain.TemplateBoxes.InChainBox,
+        Tile.Construction.Chain.TemplateBoxes.chainLo,
       Tile.Construction.Chain.TemplateBoxes.chainHi, Entry.cell] at h
     exact decide_eq_true ⟨by omega, by omega, by omega⟩
 
@@ -166,7 +171,8 @@ theorem chainTmplTC_bound :
     (chainTmpl .TC).all (fun e => decide ((-2:ℤ) ≤ e.1 ∧ e.1 ≤ 33 ∧ 2 ≤ e.2.1)) = true :=
   List.all_eq_true.mpr fun e he => by
     have h := Tile.Construction.Chain.TemplateBoxes.chainTmpl_box .TC e he
-    simp only [Tile.Construction.Chain.TemplateBoxes.InChainBox, Tile.Construction.Chain.TemplateBoxes.chainLo,
+    simp only [Tile.Construction.Chain.TemplateBoxes.InChainBox,
+        Tile.Construction.Chain.TemplateBoxes.chainLo,
       Tile.Construction.Chain.TemplateBoxes.chainHi, Entry.cell] at h
     exact decide_eq_true ⟨by omega, by omega, by omega⟩
 
@@ -174,7 +180,8 @@ theorem chainTmplW_bound :
     (chainTmpl .W).all (fun e => decide ((-2:ℤ) ≤ e.1 ∧ e.1 ≤ 31 ∧ 2 ≤ e.2.1)) = true :=
   List.all_eq_true.mpr fun e he => by
     have h := Tile.Construction.Chain.TemplateBoxes.chainTmpl_box .W e he
-    simp only [Tile.Construction.Chain.TemplateBoxes.InChainBox, Tile.Construction.Chain.TemplateBoxes.chainLo,
+    simp only [Tile.Construction.Chain.TemplateBoxes.InChainBox,
+        Tile.Construction.Chain.TemplateBoxes.chainLo,
       Tile.Construction.Chain.TemplateBoxes.chainHi, Entry.cell] at h
     exact decide_eq_true ⟨by omega, by omega, by omega⟩
 
@@ -182,7 +189,8 @@ theorem chainTmplHS_bound :
     (chainTmpl .HS).all (fun e => decide ((-3:ℤ) ≤ e.1 ∧ e.1 ≤ -1 ∧ 2 ≤ e.2.1)) = true :=
   List.all_eq_true.mpr fun e he => by
     have h := Tile.Construction.Chain.TemplateBoxes.chainTmpl_box .HS e he
-    simp only [Tile.Construction.Chain.TemplateBoxes.InChainBox, Tile.Construction.Chain.TemplateBoxes.chainLo,
+    simp only [Tile.Construction.Chain.TemplateBoxes.InChainBox,
+        Tile.Construction.Chain.TemplateBoxes.chainLo,
       Tile.Construction.Chain.TemplateBoxes.chainHi, Entry.cell] at h
     exact decide_eq_true ⟨by omega, by omega, by omega⟩
 

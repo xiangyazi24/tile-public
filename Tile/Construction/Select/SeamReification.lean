@@ -8,19 +8,20 @@ import Tile.Construction.Select.TakeRealized
 import Tile.Construction.Invariant.FirstDecodeChronology
 
 /-!
-# Symbolic source reification at the seams (the source analysis §9: `Q6FirstMove`, `S1EntryReification`)
+# Symbolic source reification at the seams (the source analysis §9: `Q6FirstMove`,
+`S1EntryReification`)
 
-Two producers of `SourceRegistration`'s seam lifts (`Tile.Construction.Select.SeamLifts`) that are pure source-list
-computations, no stock census:
+Two producers of `SourceRegistration`'s seam lifts (`Tile.Construction.Select.SeamLifts`) that are
+pure source-list computations, no stock census:
 
-* `q6FirstMove` (the source analysis §7.3, consumed by `s4_lift` and `seed_lift`): every receiver context has
-  the Q6 role at column `0`, index `0`, and its move is `(r.headPosition, receiverHeadTile r)`:
-  the state before column `0` is `.head`, the suffix-indexed station origin rebases to `0`, and
-  the first element of the odd station piece is the reader LU at `(-1,1,1)` (whose tile does not
-  depend on the read bit).
-* `s1EntryReification` (the source analysis §4, consumed by `s1_lift`): every receiver context has an initial
-  SELECT LU role (column `0`, slot `0`, no choice reached, empty written prefix, start state `3`)
-  on `r.selectWord`, `r.selectSide`, even parity, in `r.selectFrame`, placed at
+* `q6FirstMove` (the source analysis §7.3, consumed by `s4_lift` and `seed_lift`): every receiver
+  context has the Q6 role at column `0`, index `0`, and its move is `(r.headPosition,
+  receiverHeadTile r)`: the state before column `0` is `.head`, the suffix-indexed station origin
+  rebases to `0`, and the first element of the odd station piece is the reader LU at `(-1,1,1)`
+  (whose tile does not depend on the read bit).
+* `s1EntryReification` (the source analysis §4, consumed by `s1_lift`): every receiver context has
+  an initial SELECT LU role (column `0`, slot `0`, no choice reached, empty written prefix, start
+  state `3`) on `r.selectWord`, `r.selectSide`, even parity, in `r.selectFrame`, placed at
   `(r.selectFrame).place (-1,1,1)` with the full tile `cbpHeader r.selectSide false 3`
   (the LU of the certified even table: `Data.WF.head`, `Data.WF.tile_lu`).
 
@@ -39,17 +40,22 @@ open Tile.Checker.TreeStock (pos)
 
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2}
 
 /-! ## 1. `Q6FirstMove` -/
 
 /-- The suffix-indexed station origin rebases the first station to `0`. -/
-theorem stationOrigin_zero {L : Type} (driver : Tile.Construction.Passes.Driver.Driver 3 L) (len : Nat) :
+theorem stationOrigin_zero {L : Type} (driver : Tile.Construction.Passes.Driver.Driver 3 L)
+    (len : Nat) :
     Tile.Construction.Passes.Out.OutgoingSource.stationOrigin driver len 0 = 0 := by
   unfold Tile.Construction.Passes.Out.OutgoingSource.stationOrigin
   rw [Nat.sub_zero]
@@ -59,8 +65,10 @@ theorem stationOrigin_zero {L : Type} (driver : Tile.Construction.Passes.Driver.
 /-- The first element of the odd HEAD station piece is the reader LU at `(-1,1,1)`. -/
 theorem stationPiece_head (b : Bool) :
     (Tile.Construction.Prefix.Station.stationPiece true .head b)[0]? =
-      some (pos (-1) 1 1, Tile.Construction.Prefix.PrefixStructuralReader.readerTile true .head b .lu) := by
-  have hr : 0 < (Tile.Construction.Prefix.PrefixStructuralReader.readerPiece true .head b).length := by
+      some (pos (-1) 1 1, Tile.Construction.Prefix.PrefixStructuralReader.readerTile true .head
+          b .lu) := by
+  have hr : 0 < (Tile.Construction.Prefix.PrefixStructuralReader.readerPiece true .head
+      b).length := by
     simp [Tile.Construction.Prefix.PrefixStructuralReader.readerPiece]
   have hn : 0 < (Tile.Construction.Prefix.Station.nativePiece true .head b).length := by
     unfold Tile.Construction.Prefix.Station.nativePiece
@@ -92,8 +100,8 @@ theorem bits_pos (r : ReceiverContext code) : 0 < r.original.bits.length := by
   rw [h]
   omega
 
-/-- **`Q6FirstMove`** (the source analysis §7.3): the Q6 role at column `0`, index `0`, moves to the HEAD site
-with the HEAD tile. -/
+/-- **`Q6FirstMove`** (the source analysis §7.3): the Q6 role at column `0`, index `0`, moves to the
+HEAD site with the HEAD tile. -/
 theorem q6FirstMove (hcode : code.Valid) (hseed : code.seed.length = 1) (r : ReceiverContext code) :
     ∃ (column : Fin r.original.bits.length) (index : Fin (r.q6Moves column).length),
       column.val = 0 ∧ index.val = 0 ∧
@@ -103,9 +111,11 @@ theorem q6FirstMove (hcode : code.Valid) (hseed : code.seed.length = 1) (r : Rec
   let column : Fin r.original.bits.length := ⟨0, h0⟩
   have hmoves : r.q6Moves column =
       (Tile.Construction.Prefix.Station.stationPiece true .head (r.original.bits.get column)).map
-        (fun qt => (r.place (Position.translate (Tile.Construction.Passes.Out.OutgoingSource.stationOrigin
+        (fun qt => (r.place
+                    (Position.translate (Tile.Construction.Passes.Out.OutgoingSource.stationOrigin
             Tile.Construction.Prefix.PrefixReader.q6serDriver r.original.bits.length 0) qt.1),
-          Tile.Construction.Frames.Frozen.tile r.turn (Tile.Construction.Prefix.Spelling.physicalSpell qt.2))) := by
+          Tile.Construction.Frames.Frozen.tile r.turn
+              (Tile.Construction.Prefix.Spelling.physicalSpell qt.2))) := by
     unfold ReceiverContext.q6Moves
     simp only [q6SourcePiece, if_true, List.map_map]
     rfl
@@ -124,8 +134,8 @@ theorem q6FirstMove (hcode : code.Valid) (hseed : code.seed.length = 1) (r : Rec
 
 /-! ## 2. `S1EntryReification` -/
 
-/-- The exact expected first SELECT header (the source analysis §4): the LU of the certified table at its
-start state, in the CBP frame of the side. -/
+/-- The exact expected first SELECT header (the source analysis §4): the LU of the certified table
+at its start state, in the CBP frame of the side. -/
 def cbpHeader (side : Fin 4) (odd : Bool) (start : Nat) : TileType 3 (GluePort String) :=
   Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
     (GlueLift.liftTile (fun l => Tile.Construction.Family.SelectSpelling.spell side (odd, l))
@@ -141,8 +151,8 @@ theorem selectWord_pos (r : ReceiverContext code) : 0 < r.selectWord.bits.length
   rw [Tile.Construction.Invariant.FirstDecodeChronology.q6Run_length]
   exact bits_pos r
 
-/-- **`S1EntryReification`** (the source analysis §4): the initial SELECT LU role of a receiver context, at
-`(r.selectFrame).place (-1,1,1)` with the full header tile. -/
+/-- **`S1EntryReification`** (the source analysis §4): the initial SELECT LU role of a receiver
+context, at `(r.selectFrame).place (-1,1,1)` with the full header tile. -/
 theorem s1EntryReification (hcode : code.Valid) (hseed : code.seed.length = 1)
     (r : ReceiverContext code) :
     ∃ a : SelectStationRole,
@@ -151,7 +161,8 @@ theorem s1EntryReification (hcode : code.Valid) (hseed : code.seed.length = 1)
       a.choiceReached = false ∧
       (a.position, a.tile) =
         ((r.selectFrame hcode hseed).place (pos (-1) 1 1), cbpHeader r.selectSide false 3) := by
-  have hDe : Tile.Construction.Passes.Out.OutgoingSource.cbpData r.selectSide false = Tile.Construction.Family.Select.evenData r.selectSide :=
+  have hDe : Tile.Construction.Passes.Out.OutgoingSource.cbpData r.selectSide false =
+      Tile.Construction.Family.Select.evenData r.selectSide :=
     Tile.Construction.Return.Take.cbpData_even rfl
   have hW : (Tile.Construction.Passes.Out.OutgoingSource.cbpData r.selectSide false).WF := by
     rw [hDe]; exact Tile.Construction.Select.ExitTake.evenData_wf _
@@ -160,19 +171,24 @@ theorem s1EntryReification (hcode : code.Valid) (hseed : code.seed.length = 1)
   have hlen : 0 < r.selectWord.bits.length := selectWord_pos r
   let column : Fin r.selectWord.bits.length := ⟨0, hlen⟩
   let row : Tile.Construction.Select.Select.Row :=
-    (Tile.Construction.Passes.Out.OutgoingSource.cbpData r.selectSide false).rowOf 3 (r.selectWord.bits[0]'hlen) false
+    (Tile.Construction.Passes.Out.OutgoingSource.cbpData r.selectSide false).rowOf 3
+        (r.selectWord.bits[0]'hlen) false
   have hrow : row ∈ (Tile.Construction.Passes.Out.OutgoingSource.cbpData r.selectSide false).rows :=
     hW.rowOf_mem 3 h3 _ false
-  obtain ⟨xs, hxs⟩ : ∃ xs, (Tile.Construction.Passes.Out.OutgoingSource.cbpData r.selectSide false).slots row.b row.bp =
-      (pos (-1) 1 1, (Tile.Construction.Passes.Out.OutgoingSource.cbpData r.selectSide false).luKind,
+  obtain ⟨xs, hxs⟩ : ∃ xs, (Tile.Construction.Passes.Out.OutgoingSource.cbpData r.selectSide
+      false).slots row.b row.bp =
+      (pos (-1) 1 1, (Tile.Construction.Passes.Out.OutgoingSource.cbpData r.selectSide
+          false).luKind,
         Tile.Construction.Select.Select.Mode.plain) :: xs := by
     have h := hW.head row.b row.bp
-    cases hsl : (Tile.Construction.Passes.Out.OutgoingSource.cbpData r.selectSide false).slots row.b row.bp with
+    cases hsl : (Tile.Construction.Passes.Out.OutgoingSource.cbpData r.selectSide false).slots row.b
+        row.bp with
     | nil => rw [hsl] at h; cases h
     | cons x xs =>
       rw [hsl] at h
       exact ⟨xs, congrArg (· :: xs) (Option.some.inj h)⟩
-  have hslen : 0 < ((Tile.Construction.Passes.Out.OutgoingSource.cbpData r.selectSide false).slots row.b row.bp).length := by
+  have hslen : 0 < ((Tile.Construction.Passes.Out.OutgoingSource.cbpData r.selectSide false).slots
+      row.b row.bp).length := by
     rw [hxs]; simp
   let trace : SelectColumn r.selectSide false r.selectWord.bits column :=
     { writtenPrefix := []
@@ -192,20 +208,29 @@ theorem s1EntryReification (hcode : code.Valid) (hseed : code.seed.length = 1)
       frame := r.selectFrame hcode hseed
       frame_eq := (Tile.Construction.Select.TakeRealized.cbpFrame_sideIdx (2 + r.side)).symm }
   have hslot : a.station.sourceSlot = (pos (-1) 1 1,
-      (Tile.Construction.Passes.Out.OutgoingSource.cbpData r.selectSide false).luKind, Tile.Construction.Select.Select.Mode.plain) := by
-    show ((Tile.Construction.Passes.Out.OutgoingSource.cbpData r.selectSide false).slots row.b row.bp)[0]'hslen = _
+      (Tile.Construction.Passes.Out.OutgoingSource.cbpData r.selectSide false).luKind,
+          Tile.Construction.Select.Select.Mode.plain) := by
+    show ((Tile.Construction.Passes.Out.OutgoingSource.cbpData r.selectSide false).slots row.b
+        row.bp)[0]'hslen = _
     rw [List.getElem_eq_iff, hxs]
     rfl
   refine ⟨a, rfl, rfl, rfl, rfl, rfl, rfl, ?_, ?_⟩
-  · show (((Tile.Construction.Passes.Out.OutgoingSource.cbpData r.selectSide false).slots row.b row.bp).take (0 + 1)).any
+  · show (((Tile.Construction.Passes.Out.OutgoingSource.cbpData r.selectSide false).slots row.b
+      row.bp).take (0 + 1)).any
       (fun slot => decide (slot.2.2 = Tile.Construction.Select.Select.Mode.choice)) = false
     rw [hxs]
     rfl
-  · show (a.frame.place (Position.translate (Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin r.selectSide false
+  · show
+      (a.frame.place
+      (Position.translate (Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin r.selectSide
+      false
         r.selectWord.bits.length 0) a.station.sourceSlot.1),
-      Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex r.selectSide)
-        (GlueLift.liftTile (fun l => Tile.Construction.Family.SelectSpelling.spell r.selectSide (false, l))
-          ((Tile.Construction.Passes.Out.OutgoingSource.cbpData r.selectSide false).tile a.station.sourceSlot.2.1 row))) = _
+      Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+          r.selectSide)
+        (GlueLift.liftTile (fun l => Tile.Construction.Family.SelectSpelling.spell r.selectSide
+            (false, l))
+          ((Tile.Construction.Passes.Out.OutgoingSource.cbpData r.selectSide false).tile
+              a.station.sourceSlot.2.1 row))) = _
     rw [Tile.Construction.Tower.PredCell.cbpStationOrigin_zero, hslot, hW.tile_lu]
     show (a.frame.place (0 + pos (-1) 1 1), _) = _
     rw [zero_add]

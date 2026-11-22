@@ -10,9 +10,9 @@ import Tile.Construction.Family.FRootFree
 # Whole-U* outgoing contacts of every Q6ESTITCH role
 
 For every installed frame `turn` and each of the 297 source roles of the even splice
-(`Tile.Construction.Prefix.Stitch.StitchRole`: even working reset, the two reset forks, the even periodic
-return, the cap re-entry), every positive contact of the framed role with ANY tile of the actual
-repaired stock U* is
+(`Tile.Construction.Prefix.Stitch.StitchRole`: even working reset, the two reset forks, the even
+periodic return, the cap re-entry), every positive contact of the framed role with ANY tile of the
+actual repaired stock U* is
 
 * on the role's designated input face `turnJ turn (roleIn r)`, or
 * with a framed stitch role whose designated input is the opposite face (`StitchChild`): the
@@ -22,11 +22,12 @@ repaired stock U* is
   on its `zp` input.
 
 The F family presents no even-stitch label (`f_even_free`: every F face label begins with one
-of the six coarse F roots, `Tile.Construction.Family.FRoot.f_free_of`, and the seam output labels begin with the
-reset-terminal stems; both separate from the four even heads).  U5 receivers come from
-`Tile.Construction.Prefix.EvenPlatform.platform_even`,
-frames from closedness, the stitch receiver from `Tile.Construction.Prefix.EvenWire.typed_recv`, the even-seal
-receiver from `Tile.Construction.Prefix.EvenStitchRoles.cap14_recv`; N is excluded by the DELAY query separation.
+of the six coarse F roots, `Tile.Construction.Family.FRoot.f_free_of`, and the seam output labels
+begin with the reset-terminal stems; both separate from the four even heads).  U5 receivers come
+from `Tile.Construction.Prefix.EvenPlatform.platform_even`,
+frames from closedness, the stitch receiver from `Tile.Construction.Prefix.EvenWire.typed_recv`, the
+even-seal receiver from `Tile.Construction.Prefix.EvenStitchRoles.cap14_recv`; N is excluded by the
+DELAY query separation.
 
 No stock, catalogue or state enumeration; no new finite decision over a stock.
 -/
@@ -45,10 +46,12 @@ open Tile.Construction.Family.OwnedFamHeads
 open Tile.Construction.Prefix.ProbeTailRouteChainWire (W Tag tag Incomparable prefix_cases)
 open Tile.Construction.Prefix.ProbeTailRouteChainTyped (TW inF inW outs ioT_cases)
 open Tile.Construction.Prefix.ProbeTailRouteChainReceiver (output_target nodeInF)
-open Tile.Construction.Prefix.EvenWire (spellE spellTileE toChain faces_eq cap14 preE spellE_eq restE
+open Tile.Construction.Prefix.EvenWire (spellE spellTileE toChain faces_eq cap14 preE spellE_eq
+    restE
   spellE_injective typed_recv spellE_ne_cap14)
 open Tile.Construction.Prefix.EvenPlatform (EvenCls evenHeads platform_even)
-open Tile.Construction.Prefix.EvenStitchRoles (frameRole frame_mem_U5 role_face stitch_closed sealE_closed faces_mem
+open Tile.Construction.Prefix.EvenStitchRoles (frameRole frame_mem_U5 role_face stitch_closed
+    sealE_closed faces_mem
   evenCapTile cap14_recv seal_no_direct q_of_spellE)
 open Tile.Construction.Prefix.Return (xp zp zm)
 
@@ -59,17 +62,20 @@ theorem fRoots_even_sep : ∀ p ∈ Tile.Construction.Family.FRoot.fRoots, Sep p
 theorem seam_even_sep : ∀ p ∈ seamStems, Sep p evenHeads := by decide
 
 /-- **The installed F family carries no even-stitch label**, in every frame: the v7g F labels
-begin with an F root (`Tile.Construction.Family.FRoot.f_free_of`) and the P5 seam output labels with a
-reset-terminal stem (`seam_grammar`); both separate from `evenHeads`. -/
+begin with an F root (`Tile.Construction.Family.FRoot.f_free_of`) and the P5 seam output labels with
+a reset-terminal stem (`seam_grammar`); both separate from `evenHeads`. -/
 theorem f_even_free (j : Fin 4) :
     Free EvenCls (InstInv.family (.f j)) :=
   free_installed_of_old EvenCls _ (Tile.Construction.Family.FRoot.f_free_of fRoots_even_sep j)
     (fun j' p _ => not_headIn_of_stemIn seam_even_sep (seam_grammar (j' + 2) p))
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
   starInventory E N Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
-  Tile.Construction.Passes.Delay.DepositRepairLabels.M Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+  Tile.Construction.Passes.Delay.DepositRepairLabels.M
+      Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
 
 abbrev Role := Tile.Construction.Prefix.Stitch.StitchRole
 
@@ -92,7 +98,8 @@ def isRR : Tag → Bool
   | .sEdge _ | .sFork | .sCont | .sStop | .launch => false
   | _ => true
 
-theorem out_rr (r : Role) (c : Tile.Construction.Passes.Lift.ChainStock.Role) (hc : toChain r = some c)
+theorem out_rr (r : Role) (c : Tile.Construction.Passes.Lift.ChainStock.Role)
+    (hc : toChain r = some c)
     {o : Direction 3} {w : W} (h : (o, w) ∈ outs c) :
     isRR (tag w) = true ∧ w ≠ .resetEntry := by
   cases r with
@@ -111,7 +118,8 @@ theorem out_rr (r : Role) (c : Tile.Construction.Passes.Lift.ChainStock.Role) (h
   | periodicReturn r =>
     cases hc
     cases r <;>
-      simp only [outs, Tile.Construction.Prefix.ProbeTailRouteChainTyped.retOuts, List.mem_cons, List.not_mem_nil,
+      simp only [outs, Tile.Construction.Prefix.ProbeTailRouteChainTyped.retOuts, List.mem_cons,
+          List.not_mem_nil,
         or_false, Prod.mk.injEq] at h
     all_goals first
       | (rcases h with ⟨_, rfl⟩ | ⟨_, rfl⟩ <;> exact ⟨rfl, by intro h; cases h⟩)
@@ -153,10 +161,12 @@ theorem seal_ne_out (p : Tile.Construction.Prefix.SealLN.Port) (hp : p ≠ .dire
   intro he
   cases p with
   | edge ph i =>
-    refine rr_ne_seal w h ("c43-r1-edge[Q6SEAL," ++ Tile.Construction.Prefix.SealLN.phaseName ph ++ "," ++
+    refine rr_ne_seal w h ("c43-r1-edge[Q6SEAL," ++ Tile.Construction.Prefix.SealLN.phaseName ph ++
+        "," ++
       toString i ++ "]]") ?_
     rw [← he]
-    change "c43-r1-Q6SEAL-even[c43-r1-edge[Q6SEAL," ++ Tile.Construction.Prefix.SealLN.phaseName ph ++ "," ++
+    change "c43-r1-Q6SEAL-even[c43-r1-edge[Q6SEAL," ++
+        Tile.Construction.Prefix.SealLN.phaseName ph ++ "," ++
       toString i ++ "]]" = _
     rw [show ("c43-r1-Q6SEAL-even[c43-r1-edge[Q6SEAL," : String) =
       "c43-r1-Q6SEAL-even[" ++ "c43-r1-edge[Q6SEAL," from rfl]
@@ -187,23 +197,28 @@ theorem star_recv
     (hl : Tile.Construction.Prefix.Stitch.faces r d = some l) (hE : EvenCls l)
     (x : PhysicalTile 3 String) (hx : x ∈ starInventory.stock)
     (hf : x (turnJ turn d).opposite = some (Tile.Construction.Frames.Frozen.label turn l)) :
-    (∃ u ∈ Tile.Construction.Prefix.Stitch.family.fibre d.opposite (some l), x = Tile.Construction.Frames.Frozen.tile turn u) ∨
+    (∃ u ∈ Tile.Construction.Prefix.Stitch.family.fibre d.opposite (some l), x =
+        Tile.Construction.Frames.Frozen.tile turn u) ∨
     (∃ u ∈ Tile.Construction.Prefix.Lo3PrefixEven.sealFamily.fibre d.opposite (some l),
       x = Tile.Construction.Frames.Frozen.tile turn u) := by
   have hc : Closed l := stitch_closed _ (faces_mem r) d l hl
   rcases (mem_star_iff x).mp hx with ⟨hold, _⟩ | hnew
   · rcases platform_even (fun j => f_even_free j) turn l hE _ x hold hf with ⟨j, hj⟩ | ⟨j, hj⟩
-    · obtain ⟨_, u, hu, rfl⟩ := Tile.Construction.Prefix.WorkingResetContact.frozen_closed_fibre stitch_closed hc hj
+    · obtain ⟨_, u, hu, rfl⟩ := Tile.Construction.Prefix.WorkingResetContact.frozen_closed_fibre
+        stitch_closed hc hj
       rw [← turnJ_opp, Equiv.symm_apply_apply] at hu
       exact Or.inl ⟨u, hu, rfl⟩
-    · obtain ⟨_, u, hu, rfl⟩ := Tile.Construction.Prefix.WorkingResetContact.frozen_closed_fibre sealE_closed hc hj
+    · obtain ⟨_, u, hu, rfl⟩ := Tile.Construction.Prefix.WorkingResetContact.frozen_closed_fibre
+        sealE_closed hc hj
       rw [← turnJ_opp, Equiv.symm_apply_apply] at hu
       exact Or.inr ⟨u, hu, rfl⟩
   · exfalso
-    have hy : frameRole turn r (turnJ turn d) = some (Tile.Construction.Frames.Frozen.label turn l) := by
+    have hy : frameRole turn r (turnJ turn d) = some (Tile.Construction.Frames.Frozen.label turn
+        l) := by
       rw [frameRole, tile_face, hl]; rfl
     exact Tile.Construction.Prefix.WorkingResetContact.N_no_head
-      (Tile.Construction.Passes.Delay.DepositCatalogSources.stitch_role_head r d l hl) turn _ (frame_mem_U5 turn r) _ hy
+      (Tile.Construction.Passes.Delay.DepositCatalogSources.stitch_role_head r d l hl) turn _
+          (frame_mem_U5 turn r) _ hy
       x hnew _ hf
 
 /-! ## 4. The family law -/
@@ -212,7 +227,8 @@ theorem star_recv
 theorem positive_contact
     (turn : Fin 4) (r : Role) (x : PhysicalTile 3 String) (e : Direction 3)
     (hx : x ∈ starInventory.stock)
-    (hpos : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw (frameRole turn r) x e) :
+    (hpos : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
+        (frameRole turn r) x e) :
     e = turnJ turn (roleIn r) ∨ StitchChild turn x e.opposite ∨
       (x = Tile.Construction.Frames.Frozen.tile turn evenCapTile ∧ e.opposite = turnJ turn zp) := by
   obtain ⟨g, hu, hv⟩ := Tile.Construction.Orientation.Projection.positive_faces _ _ _ hpos
@@ -249,7 +265,8 @@ theorem positive_contact
       · exfalso
         obtain ⟨hs, hd⟩ := Tile.Construction.Family.Family.mem_fibre.mp hu
         obtain ⟨sr, rfl⟩ := Tile.Construction.Family.Family.mem_stock.mp hs
-        change (Tile.Construction.Prefix.Lo3PrefixEven.sealTypedFaces sr _).map Tile.Construction.Prefix.Lo3PrefixEven.sealSpell =
+        change (Tile.Construction.Prefix.Lo3PrefixEven.sealTypedFaces sr _).map
+            Tile.Construction.Prefix.Lo3PrefixEven.sealSpell =
           some (spellE w) at hd
         obtain ⟨p, hp, hsp⟩ := Option.map_eq_some_iff.mp hd
         have hpd : p ≠ .directReturn := by

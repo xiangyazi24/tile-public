@@ -17,10 +17,10 @@ import all Init.Data.String.Bootstrap
 # The exposed P5 label class (P5T, step 5, part (i))
 
 Every label a structural PROBE station or reset tile carries is spelled by the typed grammars
-`Tile.Construction.Prefix.ProbeReader.labelSpell` (station, both parities, possibly `#side0`-tagged on the
-repaired terminal fork) and `Tile.Construction.Prefix.ProbeResetLN.spell` (reset ports).  `HP5` is the
-literal head list of that class: the fine PROBE heads `HProbe` (one per constructor and parity,
-running to the state-name root `PROBE6.`) and the reset heads `HReset`.
+`Tile.Construction.Prefix.ProbeReader.labelSpell` (station, both parities, possibly `#side0`-tagged
+on the repaired terminal fork) and `Tile.Construction.Prefix.ProbeResetLN.spell` (reset ports).
+`HP5` is the literal head list of that class: the fine PROBE heads `HProbe` (one per constructor and
+parity, running to the state-name root `PROBE6.`) and the reset heads `HReset`.
 
 * `probe_headIn`, `reset_port_headIn`: every typed label is under a head of `HP5`
   (structural: one case per constructor; every PROBE state name begins with `PROBE6.`);
@@ -48,8 +48,8 @@ open Tile.Construction.Prefix.ProbeReader
 
 /-! ## 1. The head lists -/
 
-/-- The fine heads of the PROBE labels (`Tile.Construction.Prefix.ProbeReader.labelSpell`), both parities:
-role, parity, the state-name root `PROBE6.`; the reset keys `continue`, `terminal`,
+/-- The fine heads of the PROBE labels (`Tile.Construction.Prefix.ProbeReader.labelSpell`), both
+parities: role, parity, the state-name root `PROBE6.`; the reset keys `continue`, `terminal`,
 `dormant-PROBE6.` (the same list as `OwnedFamTailSepA.HProbe`, restated: that module
 sits on the installed catalogue). -/
 def HProbe : List String :=
@@ -96,8 +96,9 @@ def HProbe : List String :=
     "c43-r1-reset-start[e,terminal]",
     "c43-r1-reset-start[e,dormant-PROBE6." ]
 
-/-- The heads of the PROBE reset ports other than the PROBE labels (`Tile.Construction.Prefix.ProbeResetLN`):
-the serial edges of the five phases and the bridge, the fork and column ports, the R2 port. -/
+/-- The heads of the PROBE reset ports other than the PROBE labels
+(`Tile.Construction.Prefix.ProbeResetLN`): the serial edges of the five phases and the bridge, the
+fork and column ports, the R2 port. -/
 def HReset : List String :=
   [ "c43-r1-edge[tail,",
     "c43-r1-edge[lower,",
@@ -126,14 +127,16 @@ theorem hprobe_sub : ∀ h ∈ HProbe, h ∈ HP5 := fun _ hp => List.mem_append_
 /-- The character list of every PROBE state name begins with `PROBE6.`
 (`Tile.Construction.Passes.Lift.SpellChars.nameChars`). -/
 theorem nameChars_stem (s : State) :
-    ∃ r : List Char, Tile.Construction.Passes.Lift.SpellChars.nameChars s = "PROBE6.".toList ++ r := by
+    ∃ r : List Char, Tile.Construction.Passes.Lift.SpellChars.nameChars s = "PROBE6.".toList ++
+        r := by
   cases s <;> exact ⟨_, rfl⟩
 
 /-- **Every PROBE state name begins with `PROBE6.`.** -/
 theorem sourceName_stem (s : State) : ∃ r, sourceName s = "PROBE6." ++ r := by
   obtain ⟨r, hr⟩ := nameChars_stem s
   refine ⟨String.ofList r, ?_⟩
-  rw [Tile.Construction.Passes.Lift.SpellChars.sourceName_eq, hr, String.ofList_append, String.ofList_toList]
+  rw [Tile.Construction.Passes.Lift.SpellChars.sourceName_eq, hr, String.ofList_append,
+      String.ofList_toList]
 
 /-- Unfold the PROBE spelling, substitute the state-name root, fold the literal head, peel. -/
 macro "p5_tac" hr:ident : tactic =>
@@ -191,7 +194,8 @@ theorem probe_headIn (l : Label) : P5Cls (labelSpell l) :=
 
 /-- Unfold a reset spelling, evaluate the parity, fold and peel. -/
 macro "p5reset_tac" : tactic =>
-  `(tactic| (dsimp only [Tile.Construction.Prefix.ProbeResetLN.spell, Tile.Construction.Prefix.ProbeResetLN.phaseStem,
+  `(tactic| (dsimp only [Tile.Construction.Prefix.ProbeResetLN.spell,
+      Tile.Construction.Prefix.ProbeResetLN.phaseStem,
       paritySpell]
              simp only [Bool.false_eq_true, ↓reduceIte, ← String.append_assoc,
                String.reduceAppend]
@@ -238,7 +242,8 @@ theorem reset_headIn (t : PhysicalTile 3 String)
     (ht : t ∈ Tile.Construction.FrameZero.Probe.resetFamily.stock) (d : Direction 3) (ℓ : String)
     (h : t d = some ℓ) : P5Cls ℓ := by
   obtain ⟨r, -, rfl⟩ := (Tile.Construction.FrameZero.Probe.mem_reset_stock t).mp ht
-  change (Tile.Construction.Prefix.ProbeResetLN.typedFaces r d).map Tile.Construction.Prefix.ProbeResetLN.spell =
+  change (Tile.Construction.Prefix.ProbeResetLN.typedFaces r d).map
+      Tile.Construction.Prefix.ProbeResetLN.spell =
     some ℓ at h
   obtain ⟨p, -, rfl⟩ := Option.map_eq_some_iff.mp h
   exact reset_port_headIn p
@@ -247,7 +252,8 @@ theorem reset_headIn (t : PhysicalTile 3 String)
 theorem station_shaped (t : PhysicalTile 3 String)
     (ht : t ∈ Tile.Construction.FrameZero.Probe.stationFamily.stock) (d : Direction 3) (ℓ : String)
     (h : t d = some ℓ) : Shaped ℓ := by
-  rcases Tile.Construction.Prefix.EvenSourceLabels.probeStation_shape t ht d ℓ h with hs | ⟨a, -, rfl⟩
+  rcases Tile.Construction.Prefix.EvenSourceLabels.probeStation_shape t ht d ℓ h with
+      hs | ⟨a, -, rfl⟩
   · exact Or.inl hs.2
   · right
     rw [lastChar_append _ (by decide)]
@@ -261,7 +267,8 @@ theorem reset_shaped (t : PhysicalTile 3 String)
 
 /-! ## 4. The seam label and the side-zero tag -/
 
-theorem resetTerminal_headIn (p : Bool) : P5Cls (Tile.Construction.Race.Race55Source.baseSpell (.resetTerminal p)) := by
+theorem resetTerminal_headIn (p : Bool) : P5Cls (Tile.Construction.Race.Race55Source.baseSpell
+    (.resetTerminal p)) := by
   cases p
   · exact headIn_of_any (by decide)
   · exact headIn_of_any (by decide)
@@ -269,7 +276,8 @@ theorem resetTerminal_headIn (p : Bool) : P5Cls (Tile.Construction.Race.Race55So
 /-- **The seam label is in the class.** -/
 theorem seam_headIn (s : Fin 4) (p : Bool) :
     P5Cls (Tile.Construction.Prefix.ProbeTailForkReplacementDesign.seamLabel s p) := by
-  change P5Cls ((Tile.Construction.Race.Race55Source.baseSpell (.resetTerminal p) ++ ("#side" ++ toString s.val)) ++
+  change P5Cls ((Tile.Construction.Race.Race55Source.baseSpell (.resetTerminal p) ++
+      ("#side" ++ toString s.val)) ++
     Tile.Construction.Frames.Frozen.suffix 2)
   exact ((resetTerminal_headIn p).append _).append _
 

@@ -62,7 +62,8 @@ theorem passSchedule_station_hits (D : Driver d Label) (S : System d Label) :
       · obtain ⟨m, hm, hmc⟩ := List.mem_map.mp hc
         refine ⟨Move.toPlacement S (translateMove (D.origin w.length) m),
           List.mem_append_left _ ?_, ?_⟩
-        · unfold Tile.Construction.Passes.Driver.Driver.stationSchedule Tile.Construction.Passes.Driver.Driver.placed
+        · unfold Tile.Construction.Passes.Driver.Driver.stationSchedule
+            Tile.Construction.Passes.Driver.Driver.placed
           rw [List.map_map]
           exact List.mem_map.mpr ⟨m, hm, rfl⟩
         · simp [translateMove, hmc]
@@ -84,7 +85,8 @@ theorem backwrite_mem :
   rw [List.map_fst_zip (le_of_eq hlen)]
   have hg : qgeoOf .q_BODY_15_0_p00 false = 4 := Eq.refl 4
   rw [hg, ← Tile.Construction.Passes.Lift.SemanticGeometry.trigger_geometry]
-  have h366 : Tile.Construction.Prefix.Backwrite.backwritePoints[366]? = some (-96, 20, -15) := by decide
+  have h366 : Tile.Construction.Prefix.Backwrite.backwritePoints[366]? = some (-96, 20, -15) := by
+      decide
   unfold backwriteCell
   exact Tile.Construction.Prefix.StationGeometryCells.backwrite_index_mem _ _ _ _ h366
 

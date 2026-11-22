@@ -86,13 +86,15 @@ theorem upCells_covers (g : ℕ) : Cover (upCells g) (upBoxes probeBoxes) := by
   exact (pgCells_covers g).map_shift _
 
 theorem upShape_covers (p b w : Bool) :
-    Cover (upCells (Tile.Construction.Passes.Lift.ProbeGeometry.shape p b w)) (upBoxes (shapeBoxes p b w)) := by
+    Cover (upCells (Tile.Construction.Passes.Lift.ProbeGeometry.shape p b w))
+        (upBoxes (shapeBoxes p b w)) := by
   rw [upCells_eq]
   exact (shape_covers p b w).map_shift _
 
 /-! ## The geometry index, its parity, read bit and written bit -/
 
-theorem fin8_shape (g : Fin 8) : ∃ p b w, (g : ℕ) = Tile.Construction.Passes.Lift.ProbeGeometry.shape p b w := by
+theorem fin8_shape (g : Fin 8) : ∃ p b w, (g : ℕ) =
+    Tile.Construction.Passes.Lift.ProbeGeometry.shape p b w := by
   fin_cases g
   exacts [⟨false, false, false, rfl⟩, ⟨false, true, true, rfl⟩, ⟨false, false, true, rfl⟩,
     ⟨false, true, false, rfl⟩, ⟨true, false, false, rfl⟩, ⟨true, true, true, rfl⟩,
@@ -100,18 +102,21 @@ theorem fin8_shape (g : Fin 8) : ∃ p b w, (g : ℕ) = Tile.Construction.Passes
 
 /-- The source station path of flags `p b w` has the cell `(2, 17, 0)` exactly when `w`. -/
 theorem positions_write : ∀ p b w : Bool,
-    decide (((2, 17, 0) : Cell) ∈ (Tile.Construction.Passes.Lift.ProbeGeometry.positions p b w).map posCell) = w := by
+    decide (((2, 17, 0) : Cell) ∈ (Tile.Construction.Passes.Lift.ProbeGeometry.positions p b w).map
+        posCell) = w := by
   decide
 
 /-- The station of flags `p b w` writes `w`: its geometry is the source station path of
 flags `p b w` (`Tile.Construction.Passes.Lift.ProbeGeometry.source_geometry`). -/
-theorem gOut_shape (p b w : Bool) : gOut (Tile.Construction.Passes.Lift.ProbeGeometry.shape p b w) = w := by
+theorem gOut_shape (p b w : Bool) : gOut (Tile.Construction.Passes.Lift.ProbeGeometry.shape p b w) =
+    w := by
   unfold gOut pgCells
   rw [← Tile.Construction.Passes.Lift.ProbeGeometry.source_geometry]
   exact positions_write p b w
 
 theorem chainOK_shape (p b w p' b' w' : Bool) (d : ℤ) :
-    chainOK (Tile.Construction.Passes.Lift.ProbeGeometry.shape p b w) (Tile.Construction.Passes.Lift.ProbeGeometry.shape p' b' w') d =
+    chainOK (Tile.Construction.Passes.Lift.ProbeGeometry.shape p b w)
+        (Tile.Construction.Passes.Lift.ProbeGeometry.shape p' b' w') d =
       (d != 0 || (p != p' && b' == w)) := by
   unfold chainOK
   rw [gOut_shape]
@@ -129,7 +134,8 @@ theorem row_zero_boxes (p b w w' : Bool) :
     sepAllB (fun d => d == 0) (shapeBoxes p b w) (upBoxes (shapeBoxes (!p) w w')) = true := by
   cases p <;> cases b <;> cases w <;> cases w' <;> decide +kernel
 
-/-- Current and next row geometries are disjoint at every permitted column offset; the zero-offset case requires matching written and read bits. -/
+/-- Current and next row geometries are disjoint at every permitted column offset; the zero-offset
+case requires matching written and read bits. -/
 theorem sep_row_next (g g' : Fin 8) :
     sepX (chainOK g g') (pgCells g) (upCells g') = true := by
   obtain ⟨p, b, w, hg⟩ := fin8_shape g

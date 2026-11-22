@@ -36,7 +36,8 @@ end Tile.ATAM.System
 namespace MW17.Compatibility.Records.ATAM_System_Placement
 open MW17.Compatibility
 universe receipt_u0
-run_cmd assertLiteralRecordMetadata ``Tile.ATAM.System.mw17Literal_Placement ``Tile.ATAM.System.Placement
+run_cmd assertLiteralRecordMetadata ``Tile.ATAM.System.mw17Literal_Placement
+            ``Tile.ATAM.System.Placement
 
 theorem literal_carrier_type :
     (literal_const_type% @Tile.ATAM.System.Placement.{receipt_u0}) =

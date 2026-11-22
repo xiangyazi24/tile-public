@@ -13,7 +13,8 @@ set_option relaxedAutoImplicit false
 # Theorem 1.2: the derivation from the Section 7 shape reduction
 
 `thm_1_2_of_reduction` is the proof of `thm_1_2` with `section7_shape_reduction` taken as
-a hypothesis (`Section7Conclusion` is its conclusion, verbatim), via `not_equivalentTerminalShapes_of_nonemptyDecodes_wide`;
+a hypothesis (`Section7Conclusion` is its conclusion, verbatim), via
+`not_equivalentTerminalShapes_of_nonemptyDecodes_wide`;
 `scanRight_satisfies_thm_1_2_hypotheses_of_reduction` is the proof of the witness
 `scanRight_satisfies_thm_1_2_hypotheses`.  See `notes/THM12-613.md`.
 -/
@@ -24,7 +25,8 @@ open Tile Tile.ATAM Tile.Geometry Tile.Blocks
 
 universe u v w
 
-/-- The conclusion of `section7_shape_reduction`, for one instance (verbatim, as a predicate on `F'`). -/
+/-- The conclusion of `section7_shape_reduction`, for one instance (verbatim, as a predicate on
+`F'`). -/
 def Section7Conclusion
     {Q : Type w} [Inhabited Q] [DecidableEq Q]
     (M : BoundedTM.Machine Q) (t B : ℕ → ℕ)
@@ -62,7 +64,8 @@ theorem thm_1_2_of_reduction
   have hN : 20 * ((F'.system x).tileSet.card + 1) ≤ N := by
     rw [F'.same_tileSet x]
     omega
-  exact not_equivalentTerminalShapes_of_nonemptyDecodes_wide.{u} (F'.system x) (F'.temperatureOne x) N hN m R
+  exact not_equivalentTerminalShapes_of_nonemptyDecodes_wide.{u} (F'.system x) (F'.temperatureOne x)
+      N hN m R
     (fun c hc => ⟨_, hdec.2 c hc⟩) hseed hshapes
 
 /-- Existential headline, given the reduction for the scanner. -/

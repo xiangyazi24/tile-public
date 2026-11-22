@@ -30,11 +30,14 @@ of the four additional TDN roots emits it there. The direction is an argument
 to the source port generator, so launch labels can occur only on its up face. -/
 def allows (e : Direction 3) (l : String) : Prop :=
   (∃ (parent : Fin 6) (mask : Fin 32),
-    GlueLift.liftTile Tile.Construction.Family.Seed.normalize (Tile.Construction.Family.Seed.node parent mask) e = some l) ∨
+    GlueLift.liftTile Tile.Construction.Family.Seed.normalize
+        (Tile.Construction.Family.Seed.node parent mask) e = some l) ∨
   (∃ (parent : Fin 5) (mask : Fin 16) (tag : Fin 5),
-    GlueLift.liftTile Tile.Construction.Family.Seed.normalize (Tile.Construction.Family.Seed.root parent mask tag) e = some l) ∨
+    GlueLift.liftTile Tile.Construction.Family.Seed.normalize
+        (Tile.Construction.Family.Seed.root parent mask tag) e = some l) ∨
   (∃ mask : Fin 63,
-    GlueLift.liftTile Tile.Construction.Family.Seed.normalize (Tile.Construction.Family.Seed.centre mask) e = some l) ∨
+    GlueLift.liftTile Tile.Construction.Family.Seed.normalize
+        (Tile.Construction.Family.Seed.centre mask) e = some l) ∨
   (∃ i : Fin 2, Tile.Construction.Family.SeedFrozenRoots.tdnRoot i e = some l) ∨
   (∃ i : Fin 2, Tile.Construction.Family.SeedFrozenRoots.oddRoot i e = some l)
 
@@ -43,7 +46,8 @@ admitted by `allows`. -/
 theorem base_sound : Tile.Construction.Family.Seed.seedFamily.FaceLabelsIn allows := by
   intro i e l h
   unfold Tile.Construction.Family.Seed.seedFamily at i h
-  change GlueLift.liftTile Tile.Construction.Family.Seed.normalize (Tile.Construction.Family.Seed.rawFamily.gen i) e = some l at h
+  change GlueLift.liftTile Tile.Construction.Family.Seed.normalize
+      (Tile.Construction.Family.Seed.rawFamily.gen i) e = some l at h
   rcases i with ⟨parent, mask⟩ | ⟨parent, mask, tag⟩ | mask
   · exact Or.inl ⟨parent, mask, h⟩
   · exact Or.inr (Or.inl ⟨parent, mask, tag, h⟩)
@@ -59,7 +63,8 @@ theorem tdn_sound : Tile.Construction.Family.SeedFrozenRoots.tdnRoots.FaceLabels
       i.val = Tile.Construction.Family.SeedFrozenRoots.oddRoot (1 : Fin 2) := by
     have hm := i.property
     change i.val ∈ [Tile.Construction.Family.SeedFrozenRoots.tdnRoot (0 : Fin 2),
-      Tile.Construction.Family.SeedFrozenRoots.tdnRoot (1 : Fin 2), Tile.Construction.Family.SeedFrozenRoots.oddRoot (0 : Fin 2),
+      Tile.Construction.Family.SeedFrozenRoots.tdnRoot (1 : Fin 2),
+          Tile.Construction.Family.SeedFrozenRoots.oddRoot (0 : Fin 2),
       Tile.Construction.Family.SeedFrozenRoots.oddRoot (1 : Fin 2)].toFinset at hm
     simpa only [List.mem_toFinset, List.mem_cons, List.not_mem_nil, or_false] using hm
   change i.val e = some l at h
@@ -76,7 +81,8 @@ theorem installed_sound :
     (Tile.Construction.Labels.Inventory.r5Inventory.family .seed).FaceLabelsIn allows := by
   change Tile.Construction.Family.SeedFrozenRoots.seedFamily.FaceLabelsIn allows
   intro i e l h
-  change (Tile.Construction.Family.Seed.seedFamily.union Tile.Construction.Family.SeedFrozenRoots.tdnRoots).gen i e = some l at h
+  change (Tile.Construction.Family.Seed.seedFamily.union
+      Tile.Construction.Family.SeedFrozenRoots.tdnRoots).gen i e = some l at h
   cases i with
   | inl i => exact base_sound i e l h
   | inr i => exact tdn_sound i e l h

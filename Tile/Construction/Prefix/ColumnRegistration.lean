@@ -21,19 +21,26 @@ namespace Tile.Construction.Prefix.ColumnRegistration
 
 open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
 open Tile.Checker.TreeStock (pos yp zp)
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
-open Tile.Construction.Prefix.StationRoute Tile.Construction.Prefix.StationContact Tile.Construction.Prefix.InteriorGeometry
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Station
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Prefix.StationRoute Tile.Construction.Prefix.StationContact
+open Tile.Construction.Prefix.InteriorGeometry
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Station
 open Tile.Construction.Prefix.Spelling
 open Tile.Construction.Passes.Out.OutgoingSource (stationOrigin)
 open Tile.Construction.Family.OwnedFrame (turnJ)
 
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
   {hseed : code.seed.length = 1}
@@ -61,7 +68,8 @@ theorem q6_terminal_node (context : ReceiverContext code)
     (terminal : index.val + 1 = (context.q6Moves column).length) :
     (context.q6Moves column).get index =
       (context.place (Position.translate
-        (stationOrigin Tile.Construction.Prefix.PrefixReader.q6serDriver context.original.bits.length column.val)
+        (stationOrigin Tile.Construction.Prefix.PrefixReader.q6serDriver
+            context.original.bits.length column.val)
         (pos 31 1 0)),
        frameTile context.turn (forkTile true
          (q6StateBefore context.original.bits column.val) (context.original.bits.get column))) := by
@@ -82,12 +90,16 @@ theorem original_nonfinal_exit_mem (context : ReceiverContext code)
     (column : Fin context.original.bits.length)
     (nonfinal : column.val + 1 < context.original.bits.length) :
     Position.translate
-        (stationOrigin Tile.Construction.Prefix.PrefixReader.q6serDriver context.original.bits.length column.val)
+        (stationOrigin Tile.Construction.Prefix.PrefixReader.q6serDriver
+            context.original.bits.length column.val)
         (pos 31 2 0) ∈
-      Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.entryOcc context.C context.M context.fields := by
+      Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.entryOcc context.C context.M
+          context.fields := by
   have listed : Tile.Construction.Chain.Chain.cp (column.val : Int)
-      (Tile.Construction.Probe.RowReset.posCell (Tile.Construction.Prefix.PrefixReader.exitGuard false)) ∈
-      Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.nonfinalExitGuards context.C context.M context.fields := by
+      (Tile.Construction.Probe.RowReset.posCell (Tile.Construction.Prefix.PrefixReader.exitGuard
+          false)) ∈
+      Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.nonfinalExitGuards context.C context.M
+          context.fields := by
     unfold Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.nonfinalExitGuards
     apply Finset.mem_image.mpr
     refine ⟨column.val, ?_, rfl⟩
@@ -96,14 +108,18 @@ theorem original_nonfinal_exit_mem (context : ReceiverContext code)
       Nat.lt_of_lt_of_eq nonfinal (congrArg List.length context.word_eq)
     exact (show column.val < context.fields.word.length - 1 from by omega)
   have samePosition : Position.translate
-      (stationOrigin Tile.Construction.Prefix.PrefixReader.q6serDriver context.original.bits.length column.val)
+      (stationOrigin Tile.Construction.Prefix.PrefixReader.q6serDriver context.original.bits.length
+          column.val)
       (pos 31 2 0) = Tile.Construction.Chain.Chain.cp (column.val : Int)
-        (Tile.Construction.Probe.RowReset.posCell (Tile.Construction.Prefix.PrefixReader.exitGuard false)) := by
+        (Tile.Construction.Probe.RowReset.posCell (Tile.Construction.Prefix.PrefixReader.exitGuard
+            false)) := by
     rw [q6_origin _ _ column.isLt]
     funext axis
     fin_cases axis <;>
-      simp [Position.translate, Tile.Construction.Prefix.PrefixReader.exitGuard, Tile.Construction.Chain.Chain.cp,
-        Tile.Construction.Chain.Chain.cellPos, Tile.Construction.Chain.Chain.addCell, Tile.Construction.Chain.Chain.col,
+      simp [Position.translate, Tile.Construction.Prefix.PrefixReader.exitGuard,
+          Tile.Construction.Chain.Chain.cp,
+        Tile.Construction.Chain.Chain.cellPos, Tile.Construction.Chain.Chain.addCell,
+            Tile.Construction.Chain.Chain.col,
         Tile.Construction.Probe.RowReset.posCell, pos]
   rw [samePosition]
   simp only [Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.entryOcc, Finset.mem_union]
@@ -136,7 +152,8 @@ theorem fork_star_zp (turn : Fin 4) (state : State) (bit : Bool) (k : Nat)
     (contact : tile (turnJ turn zp).opposite =
       frameTile turn (forkTile true state bit) (turnJ turn zp)) :
     tile = frameTile turn (readerTile true (step state bit).2 false .lu) := by
-  rcases (Tile.Construction.Passes.Delay.DepositRepairStock.mem_star_iff tile).mp member with ⟨old, _⟩ | added
+  rcases (Tile.Construction.Passes.Delay.DepositRepairStock.mem_star_iff tile).mp member with
+      ⟨old, _⟩ | added
   · exact fork_U5_zp turn state bit k bound terminal tile old contact
   · exfalso
     have label : frameTile turn (forkTile true state bit) (turnJ turn zp) =
@@ -310,7 +327,8 @@ theorem raw_q6_column_admitted (raw : RawSkeleton history) {n : Nat}
     intro firstColumn _
     change column.val + 1 = 0 at firstColumn
     omega
-  refine Tile.Construction.Select.SeamLifts.admit_birth raw child parent earlier (prevOf T child atRank)
+  refine Tile.Construction.Select.SeamLifts.admit_birth raw child parent earlier
+      (prevOf T child atRank)
     parentRef (.receiver context (.q6 next first)) node True.intro root True.intro ?_ ?_
   · rw [source]
     exact AuthSourceEdge.receiver context (.q6 column index) (.q6 next first)

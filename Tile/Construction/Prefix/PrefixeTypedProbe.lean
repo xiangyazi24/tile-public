@@ -13,14 +13,16 @@ public import Tile.Construction.Prefix.Lo3PrefixEven
 /-!
 # The non-station components of typed Q6E spell no label under a fine odd head
 
-Besides the even station, the typed Q6E source `Tile.Construction.Prefix.Lo3PrefixEven.sourceBase` has three
-components, each with its own typed generator:
+Besides the even station, the typed Q6E source `Tile.Construction.Prefix.Lo3PrefixEven.sourceBase`
+has three components, each with its own typed generator:
 
 * the retained even seal (`sealFamily`, spelled by `sealSpell`: the private namespace
   `c43-r1-Q6SEAL-even[`, the even reset entry, the direct even return, and one PROBE launch);
-* the PROBE stations with the side-zero terminal fork (`Tile.Construction.FrameZero.Probe.stationFamily`:
+* the PROBE stations with the side-zero terminal fork
+  (`Tile.Construction.FrameZero.Probe.stationFamily`:
   `Tile.Construction.Prefix.ProbeReader.labelSpell`, possibly followed by `#side0`);
-* the PROBE reset roles (`Tile.Construction.FrameZero.Probe.resetFamily`: `Tile.Construction.Prefix.ProbeResetLN.spell`).
+* the PROBE reset roles (`Tile.Construction.FrameZero.Probe.resetFamily`:
+  `Tile.Construction.Prefix.ProbeResetLN.spell`).
 
 PROBE labels carry both parities, so parity does not separate them from the odd Q6SER heads;
 the state-name root does: every PROBE state name begins with `P` (`PROBE6.`), every fine odd
@@ -129,7 +131,8 @@ theorem station_off (t : PhysicalTile 3 String)
 
 /-- Unfold a reset spelling, evaluate the parity, fold and peel. -/
 macro "reset_tac" : tactic =>
-  `(tactic| (dsimp only [Tile.Construction.Prefix.ProbeResetLN.spell, Tile.Construction.Prefix.ProbeResetLN.phaseStem,
+  `(tactic| (dsimp only [Tile.Construction.Prefix.ProbeResetLN.spell,
+      Tile.Construction.Prefix.ProbeResetLN.phaseStem,
       paritySpell]
              try simp only [↓reduceIte, Bool.false_eq_true, ← String.append_assoc,
                String.reduceAppend]
@@ -157,7 +160,8 @@ theorem reset_off (t : PhysicalTile 3 String)
     (ht : t ∈ Tile.Construction.FrameZero.Probe.resetFamily.stock) (d : Direction 3) (ℓ : String)
     (h : t d = some ℓ) : Off ℓ := by
   obtain ⟨r, -, rfl⟩ := (Tile.Construction.FrameZero.Probe.mem_reset_stock t).mp ht
-  change (Tile.Construction.Prefix.ProbeResetLN.typedFaces r d).map Tile.Construction.Prefix.ProbeResetLN.spell =
+  change (Tile.Construction.Prefix.ProbeResetLN.typedFaces r d).map
+      Tile.Construction.Prefix.ProbeResetLN.spell =
     some ℓ at h
   obtain ⟨p, -, rfl⟩ := Option.map_eq_some_iff.mp h
   exact reset_port_off p
@@ -191,10 +195,12 @@ theorem seal_port_off (p : Tile.Construction.Prefix.SealLN.Port) :
 
 /-- **The retained even seal stock is outside the fine odd namespace.** -/
 theorem seal_off (t : PhysicalTile 3 String)
-    (ht : t ∈ Tile.Construction.Prefix.Lo3PrefixEven.sealFamily.stock) (d : Direction 3) (ℓ : String)
+    (ht : t ∈ Tile.Construction.Prefix.Lo3PrefixEven.sealFamily.stock) (d : Direction 3)
+        (ℓ : String)
     (h : t d = some ℓ) : Off ℓ := by
   obtain ⟨r, rfl⟩ := Tile.Construction.Family.Family.mem_stock.mp ht
-  change (Tile.Construction.Prefix.Lo3PrefixEven.sealTypedFaces r d).map Tile.Construction.Prefix.Lo3PrefixEven.sealSpell =
+  change (Tile.Construction.Prefix.Lo3PrefixEven.sealTypedFaces r d).map
+      Tile.Construction.Prefix.Lo3PrefixEven.sealSpell =
     some ℓ at h
   obtain ⟨p, -, rfl⟩ := Option.map_eq_some_iff.mp h
   exact seal_port_off p

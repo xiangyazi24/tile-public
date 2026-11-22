@@ -122,13 +122,13 @@ import all Init.Core
 /-!
 # Installed receiver fibres of a frozen-frame family (P5T, step 5, the frame half)
 
-Route D of the source analysis, step 5 (`platform_p5_open_shape`), asks for the receivers in the installed
-platform of every label a structural P5 tile exposes.  A structural P5 tile is the installed
-image `seamRepairAll (Tile.Construction.Frames.Frozen.tile j u)` of a frame-zero source tile `u` in the lane frame
-`j`, so every exposed label is a framed label `Tile.Construction.Frames.Frozen.label j ℓ`.  The catalogue families
-that can receive such a label (Z10B, structural Q6E, RACE55) are frozen-frame images of a
-frame-zero source family, installed tile by tile through the P5 seam repair.  This module
-computes their fibres with no stock inspected:
+Route D of the source analysis, step 5 (`platform_p5_open_shape`), asks for the receivers in the
+installed platform of every label a structural P5 tile exposes.  A structural P5 tile is the
+installed image `seamRepairAll (Tile.Construction.Frames.Frozen.tile j u)` of a frame-zero source
+tile `u` in the lane frame `j`, so every exposed label is a framed label
+`Tile.Construction.Frames.Frozen.label j ℓ`.  The catalogue families that can receive such a label
+(Z10B, structural Q6E, RACE55) are frozen-frame images of a frame-zero source family, installed tile
+by tile through the P5 seam repair.  This module computes their fibres with no stock inspected:
 
 * `recv_frame`: **the installed fibre of a frozen-frame family at a framed closed label** is the
   image, under the installation map `seamRepairAll ∘ tile j`, of the frame-zero fibre of its
@@ -139,8 +139,9 @@ computes their fibres with no stock inspected:
   whole source alphabet is needed: only the labels of the queried class `Cls` must be unframed
   (`ClassShaped`);
 * `classShaped_q6e`, `classShaped_race55`: this holds unconditionally for the structural Q6E
-  source (every label closed or side-zero tagged, `Tile.Construction.Prefix.EvenSourceLabels.base_closed`) and for the
-  RACE55 source (every label side-tagged);
+  source (every label closed or side-zero tagged,
+  `Tile.Construction.Prefix.EvenSourceLabels.base_closed`) and for the RACE55 source (every label
+  side-tagged);
 * `race55_fibre_empty`: the RACE55 source never carries a closed label;
 * `inst_face`: the installed tile presents the framed label on the turned face.
 
@@ -159,8 +160,8 @@ open Tile.Construction.Frames.Frozen (label suffix tile)
 open Tile.Construction.Prefix.EvenSourceLabels (Closed)
 open Tile.Construction.Family.ProbeTailOwnStrings
 
-/-- The direction turn of frame `j` (`Tile.Construction.Frames.Frozen.tile j` reads face `turn j e` of the framed
-tile from face `e` of the source tile). -/
+/-- The direction turn of frame `j` (`Tile.Construction.Frames.Frozen.tile j` reads face `turn j e`
+of the framed tile from face `e` of the source tile). -/
 abbrev turn (j : Fin 4) : Equiv.Perm (Direction 3) := Tile.Construction.Race.Race55Source.rot j
 
 theorem tile_turn (j : Fin 4) (t : PhysicalTile 3 String) (e : Direction 3) :
@@ -175,7 +176,8 @@ theorem turn_opp (j : Fin 4) (e : Direction 3) : turn j e.opposite = (turn j e).
 
 /-- The installed image of a v7g family: tile by tile through the P5 seam repair (this is how
 `Tile.Construction.FrameZero.ApexSeamRepair.mapInventory` installs every catalogue family). -/
-abbrev installed (F : Tile.Construction.Family.Family String) : Tile.Construction.Family.Family String := F.map seamRepairAll
+abbrev installed (F : Tile.Construction.Family.Family String) :
+    Tile.Construction.Family.Family String := F.map seamRepairAll
 
 theorem mem_installed_iff (F : Tile.Construction.Family.Family String) (x : PhysicalTile 3 String) :
     x ∈ (installed F).stock ↔ ∃ y ∈ F.stock, seamRepairAll y = x := by
@@ -190,7 +192,8 @@ theorem mem_installed_cases {F : Tile.Construction.Family.Family String} {x : Ph
   obtain ⟨y, hy, rfl⟩ := (mem_installed_iff F x).1 hx
   by_cases hd : Delete6 y
   · obtain ⟨j, p, hj, rfl⟩ := (Tile.Construction.FrameZero.ApexSeamRepair.delete6_iff y).1 hd
-    exact Or.inr ⟨j, p, hj, Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll_oldFork j p, hy⟩
+    exact Or.inr ⟨j, p, hj, Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll_oldFork j p,
+        hy⟩
   · rw [Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll_of_not_delete6 y hd]
     exact Or.inl ⟨hy, hd⟩
 
@@ -222,7 +225,8 @@ theorem seamLabel_eq (s : Fin 4) (p : Bool) :
 
 theorem lastChar_seamSpell (s : Fin 4) (p : Bool) :
     lastChar (Tile.Construction.Race.Race55Source.spell (s, .resetTerminal p)) ≠ some ']' := by
-  change lastChar (Tile.Construction.Race.Race55Source.baseSpell (.resetTerminal p) ++ ("#side" ++ toString s.val)) ≠ _
+  change lastChar (Tile.Construction.Race.Race55Source.baseSpell (.resetTerminal p) ++
+      ("#side" ++ toString s.val)) ≠ _
   rw [lastChar_append _ (by fin_cases s <;> decide)]
   fin_cases s <;> decide
 
@@ -248,9 +252,11 @@ theorem inst_face (j : Fin 4) (u : PhysicalTile 3 String) (e0 : Direction 3) (�
         rfl
       rw [hout, hold, oldFork_output] at h1
       exact label_ne_of_closed_zero hℓ (lastChar_sideZero p) (Option.some.inj h1).symm
-    · rw [Tile.Construction.FrameZero.ApexSeamRepair.seamFork_off_output _ _ _ hout, ← hold, tile_turn, hu]
+    · rw [Tile.Construction.FrameZero.ApexSeamRepair.seamFork_off_output _ _ _ hout, ← hold,
+        tile_turn, hu]
       rfl
-  · rw [Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll_of_not_delete6 _ hdel, tile_turn, hu]
+  · rw [Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll_of_not_delete6 _ hdel, tile_turn,
+      hu]
     rfl
 
 /-! ## 3. The installed fibre of a frozen-frame family -/
@@ -260,7 +266,8 @@ def ClassShaped (F0 : Tile.Construction.Family.Family String) (Cls : String → 
   ∀ y ∈ F0.stock, ∀ d m, y d = some m → Cls m → Unframed m
 
 /-- **A framed source tile presents a framed class label only in its own frame.** -/
-theorem framed_frame_eq {F0 : Tile.Construction.Family.Family String} {j' : Fin 4} {y : PhysicalTile 3 String}
+theorem framed_frame_eq {F0 : Tile.Construction.Family.Family String} {j' : Fin 4}
+    {y : PhysicalTile 3 String}
     (hy : y ∈ F0.stock) {Cls : String → Prop} (hCls : ∀ a b, Cls a → Cls (a ++ b))
     (hcls : ClassShaped F0 Cls) {j : Fin 4} {ℓ : String} (hℓ : Shaped ℓ) (hℓc : Cls ℓ)
     {d : Direction 3} (h : tile j' y d = some (label j ℓ)) : j' = j := by
@@ -286,7 +293,8 @@ theorem framed_frame_eq {F0 : Tile.Construction.Family.Family String} {j' : Fin 
 
 /-- **Receivers in a frozen-frame family at a framed closed class label come from the same frame
 and the frame-zero face.** -/
-theorem framed_recv {F0 : Tile.Construction.Family.Family String} {j' : Fin 4} {y : PhysicalTile 3 String}
+theorem framed_recv {F0 : Tile.Construction.Family.Family String} {j' : Fin 4}
+    {y : PhysicalTile 3 String}
     (hy : y ∈ F0.stock) {Cls : String → Prop} (hCls : ∀ a b, Cls a → Cls (a ++ b))
     (hcls : ClassShaped F0 Cls) {j : Fin 4} {ℓ : String} (hℓ : Closed ℓ) (hℓc : Cls ℓ)
     {d0 : Direction 3} (h : tile j' y (turn j d0) = some (label j ℓ)) :
@@ -335,10 +343,12 @@ theorem recv_frame (F0 F : Tile.Construction.Family.Family String) (j' : Fin 4)
       by_cases hout : turn j d0 = outputDir j'
       · rw [hout] at hxd
         exact absurd hxd (seamFork_output_ne j' p hℓ)
-      · rw [Tile.Construction.FrameZero.ApexSeamRepair.seamFork_off_output _ _ _ hout, ← hy0e] at hxd
+      · rw [Tile.Construction.FrameZero.ApexSeamRepair.seamFork_off_output _ _ _ hout, ← hy0e]
+          at hxd
         obtain ⟨rfl, hyd⟩ := framed_recv hy0 hCls hcls hℓ hℓc hxd
         rw [if_pos rfl]
-        refine Finset.mem_image.mpr ⟨y0, Tile.Construction.Family.Family.mem_fibre.mpr ⟨hy0, hyd⟩, ?_⟩
+        refine Finset.mem_image.mpr ⟨y0, Tile.Construction.Family.Family.mem_fibre.mpr ⟨hy0, hyd⟩,
+            ?_⟩
         rw [hy0e, Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll_oldFork]
   · intro hx
     by_cases hjj : j' = j
@@ -359,14 +369,17 @@ theorem recv_frame (F0 F : Tile.Construction.Family.Family String) (j' : Fin 4)
 `Tile.Construction.Prefix.EvenSourceLabels.base_closed`). -/
 theorem classShaped_q6e (Cls : String → Prop) :
     ClassShaped Tile.Construction.Prefix.Lo3PrefixEven.sourceBase Cls :=
-  fun y hy d m hm _ => unframed_of_closed_or_side (Tile.Construction.Prefix.EvenSourceLabels.base_closed y hy d m hm)
+  fun y hy d m hm _ =>
+      unframed_of_closed_or_side (Tile.Construction.Prefix.EvenSourceLabels.base_closed y hy d m hm)
 
 /-- Every RACE55 source label is side-tagged. -/
-theorem race55_label (y : PhysicalTile 3 String) (hy : y ∈ Tile.Construction.Race.Race55Source.stringFamily.stock)
+theorem race55_label (y : PhysicalTile 3 String) (hy : y ∈
+    Tile.Construction.Race.Race55Source.stringFamily.stock)
     (d : Direction 3) (m : String) (hm : y d = some m) :
     ∃ (a : String) (j : Fin 4), m = a ++ ("#side" ++ toString j.val) := by
   obtain ⟨i, rfl⟩ := Tile.Construction.Family.Family.mem_stock.mp hy
-  change (Tile.Construction.Race.Race55Source.typedTile i d).map Tile.Construction.Race.Race55Source.spell = some m at hm
+  change (Tile.Construction.Race.Race55Source.typedTile i d).map
+      Tile.Construction.Race.Race55Source.spell = some m at hm
   obtain ⟨g, -, rfl⟩ := Option.map_eq_some_iff.mp hm
   exact ⟨_, g.1, rfl⟩
 

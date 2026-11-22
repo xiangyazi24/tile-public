@@ -135,7 +135,8 @@ theorem rayPumpable_transport_iff (g : LatticeSymmetry d) (S : System d Label)
     RayPumpable (g.system S) (g.ray R) ↔ RayPumpable S R := by
   constructor
   · rintro ⟨j, h⟩
-    have h' : Pumpable (g.system S) (((g.ray R).prefixPath j : TypedPath d S.glue.interactionLaw)) :=
+    have h' : Pumpable (g.system S) (((g.ray R).prefixPath j :
+        TypedPath d S.glue.interactionLaw)) :=
       h
     rw [ray_prefixPath] at h'
     exact ⟨j, (pumpable_transport_iff g S _).mp h'⟩
@@ -156,7 +157,8 @@ theorem pumpableOrFragile_transport_iff (g : LatticeSymmetry d) (S : System d La
 /-! ## 2. Prefix lift (SL5, P8-2 Step 9) -/
 
 /-- The pump word of a prefix that contains index `j` is the pump word of the path. -/
-theorem pumpWord_take {PortState : Type*} {law : Model.InteractionLaw PortState} (P : TypedPath d law)
+theorem pumpWord_take {PortState : Type*} {law : Model.InteractionLaw PortState}
+    (P : TypedPath d law)
     (n : ℕ) (hn : 0 < n) (i j : ℕ) (hij : i < j) (hj : j < (P.take n hn).nodes.length) :
     (P.take n hn).pumpWord i j hij hj =
       P.pumpWord i j hij (lt_of_lt_of_le hj (by simp)) := by
@@ -228,7 +230,8 @@ theorem extentAtLeast_rotation_one {PortState : Type*} {law : Model.InteractionL
   · exact extentAtLeast_transport_iff (rotation 1) P.nodes 1 H
 
 theorem rayExtentAtLeast_transport_iff (g : LatticeSymmetry d)
-    {PortState : Type*} {law : Model.InteractionLaw PortState} (R : TypedRay d law) (i : Fin d) (H : ℤ) :
+    {PortState : Type*} {law : Model.InteractionLaw PortState} (R : TypedRay d law) (i : Fin d)
+        (H : ℤ) :
     RayExtentAtLeast (g.ray R) (g.perm i) H ↔ RayExtentAtLeast R i H := by
   unfold RayExtentAtLeast
   simp only [ray_node, node_fst, abs_pos_sub_pos]
@@ -578,7 +581,8 @@ example : ∃ (S' : System 2 Unit) (P' : TypedPath 2 S'.glue.interactionLaw)
     (parent' : Node 2 (GluePort Unit)), SeedAnchored S' parent' P' ∧ EastCanonical S' P' 2 1 := by
   have hhead : north3.head.1 = pt2 0 1 := by
     simp [north3, east3, TypedPath.head, node, rotation_one_pt2]
-  rcases exists_eastCanonical ((rotation 1).system planeSystem) north3 (pt2 0 0, allTile) north3_seedAnchored 2 1 (by norm_num)
+  rcases exists_eastCanonical ((rotation 1).system planeSystem) north3 (pt2 0 0, allTile)
+      north3_seedAnchored 2 1 (by norm_num)
       (by
         intro q hq i
         rw [hhead]

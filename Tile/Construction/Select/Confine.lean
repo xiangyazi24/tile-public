@@ -49,8 +49,8 @@ eight tables), `start3` (state `3` is not live).
 Word (parameter `W`: the bits the PFX output row presents to the SELECT row of each block):
 `siteBitsZero` (every site bit is `0`; word level `Tile.Construction.Select.TakeSites.site_read0`),
 `traceLiveAtEnd` (a live state is reached on the run of `W b` at no station `≤ L` but `L`; the
-the source analysis trace: `2852` (ALIGN) is entered from `1655`, which occurs only after the first five bits
-of the final `E`).
+the source analysis trace: `2852` (ALIGN) is entered from `1655`, which occurs only after the first
+five bits of the final `E`).
 
 Dynamic, each over every finitely produced native state:
 `pfxBeforeGate` (once the gate cell of `(b, d)` holds its non-SELECT gate tile, every read guard
@@ -66,8 +66,8 @@ own block (`q_of_parent`, `blk_rc`).
 ## Results
 
 * `inv_step`, `inv_of_finiteProduces`: `Inv` holds in every finitely produced state;
-* `entryParentReady_even`, `storeParentReady_even`: the parent facts of `Tile.Construction.Take.LastClosed` for
-  the even commit (`odd = false`) in even blocks.
+* `entryParentReady_even`, `storeParentReady_even`: the parent facts of
+  `Tile.Construction.Take.LastClosed` for the even commit (`odd = false`) in even blocks.
 
 No `sorry`, `axiom` or `native_decide`; no `decide` over generated tables in this file.
 -/
@@ -112,8 +112,10 @@ def rtile (d : Fin 4) (y : Slot) (r : Row) : TileType 3 (GluePort String) :=
 
 /-- The odd/keyed exclusion for a label `l` received across source face `f`. -/
 structure NoOddKeyed (k : Fin 4) (f : Direction 3) (l : Label) : Prop where
-  noOdd : ∀ s' ∈ (Tile.Construction.Family.Select.oddData k).elbow.stock, ∀ l', s' f.opposite = some l' →
-    Tile.Construction.Family.SelectSpelling.spell k (true, l') ≠ Tile.Construction.Family.SelectSpelling.spell k (false, l)
+  noOdd : ∀ s' ∈ (Tile.Construction.Family.Select.oddData k).elbow.stock, ∀ l', s' f.opposite =
+      some l' →
+    Tile.Construction.Family.SelectSpelling.spell k (true, l') ≠
+        Tile.Construction.Family.SelectSpelling.spell k (false, l)
   noKeyed : ∀ parity key p, Tile.Construction.Family.SelectKeyedRoute.spell k parity key p ≠
     Tile.Construction.Family.SelectSpelling.spell k (false, l)
 
@@ -131,14 +133,17 @@ theorem receiver_cbp (k : Fin 4) (H1 : Tile.Construction.Select.Fibres.SpellInjC
   have hfam'' := hfam
   rw [Tile.Construction.Family.Select.stock_physicalFamily] at hfam''
   obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp hfam''
-  rw [Tile.Construction.Family.Select.stringFamily, Tile.Construction.Family.Family.stock_union, Finset.mem_union] at hv
+  rw [Tile.Construction.Family.Select.stringFamily, Tile.Construction.Family.Family.stock_union,
+      Finset.mem_union] at hv
   rcases hv with hv | hv
-  · rw [Tile.Construction.Family.Select.stationStringFamily, Tile.Construction.Family.Family.stock_lift, Tile.Construction.Family.Select.cbp_data,
+  · rw [Tile.Construction.Family.Select.stationStringFamily,
+      Tile.Construction.Family.Family.stock_lift, Tile.Construction.Family.Select.cbp_data,
       Tile.Construction.Passes.Cbp.Elbow.stock_cbpFamily] at hv
     obtain ⟨w, hw, rfl⟩ := Finset.mem_image.mp hv
     rcases Finset.mem_union.mp hw with hw | hw
     · obtain ⟨s', hs', rfl⟩ := Finset.mem_image.mp hw
-      have hre : Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex k)
+      have hre :
+          Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex k)
           (GlueLift.liftTile (Tile.Construction.Family.SelectSpelling.spell k)
             (GlueLift.liftTile (fun l => (false, l)) s')) = renderSelect k false s' :=
         (Tile.Construction.Labels.SelExhaustion.render_eq k s').symm
@@ -149,20 +154,23 @@ theorem receiver_cbp (k : Fin 4) (H1 : Tile.Construction.Select.Fibres.SpellInjC
       obtain ⟨hc, hv⟩ := H1 l l' hsl ⟨s', hs', _, hl'⟩ hsp
       exact Or.inl ⟨s', hs', l', hl', hc, hv, rfl⟩
     · obtain ⟨s', hs', rfl⟩ := Finset.mem_image.mp hw
-      have hre : Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex k)
+      have hre :
+          Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex k)
           (GlueLift.liftTile (Tile.Construction.Family.SelectSpelling.spell k)
             (GlueLift.liftTile (fun l => (true, l)) s')) = renderSelect k true s' := by
         rw [Tile.Construction.Labels.SelExhaustion.liftTile_comp]; rfl
       rw [hre] at hul
       rw [Tile.Construction.Select.Fibres.render_face_opp] at hul
       obtain ⟨l', hl', hL'⟩ := Option.map_eq_some_iff.mp hul
-      exact Or.inr fun h => h.noOdd s' hs' l' hl' (Tile.Construction.Frames.Frozen.label_injective _ hL')
+      exact Or.inr fun h => h.noOdd s' hs' l' hl' (Tile.Construction.Frames.Frozen.label_injective _
+          hL')
   · obtain ⟨idx, hidx⟩ := Tile.Construction.Family.Family.mem_stock.mp hv
     subst hidx
     change ((Tile.Construction.Family.SelectKeyedRoute.sourceTile k idx) _).map _ = _ at hul
     obtain ⟨a, ha, hL'⟩ := Option.map_eq_some_iff.mp hul
     obtain ⟨pt, -, rfl⟩ := Option.map_eq_some_iff.mp ha
-    exact Or.inr fun h => h.noKeyed idx.parity idx.key pt (Tile.Construction.Frames.Frozen.label_injective _ hL')
+    exact Or.inr fun h => h.noKeyed idx.parity idx.key pt
+        (Tile.Construction.Frames.Frozen.label_injective _ hL')
 
 /-! ## 2. Geometry shorthands -/
 
@@ -217,8 +225,9 @@ variable (code : CanonicalTargetCode 2) (hcode : code.Valid) (hseed : code.seed.
 /-! ### Parents among the P5 seam keys
 
 The installed stock is the v7g catalog without the six deleted fork keys, plus the seam keys
-`seamFork j p` (`j ≠ 2`, `Tile.Construction.Platform.TileNumbering.mem_platform_iff`).  No face of a seam key is in the CBP
-namespace `c43-r1-BF` (`Tile.Construction.FrameZero.ApexSeamRepair.seamFork_face_not_BF`).  So a seam key never bonds to a
+`seamFork j p` (`j ≠ 2`, `Tile.Construction.Platform.TileNumbering.mem_platform_iff`).  No face of a
+seam key is in the CBP namespace `c43-r1-BF`
+(`Tile.Construction.FrameZero.ApexSeamRepair.seamFork_face_not_BF`).  So a seam key never bonds to a
 SELECT tile through a side-digit BF label; through a separated (`BStem`) label the FUP/LFT facts
 apply exactly as for a v7g foreign parent. -/
 

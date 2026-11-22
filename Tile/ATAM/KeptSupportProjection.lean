@@ -109,8 +109,8 @@ construction argues one attachment at a time, against the state it sees.  This
 lemma is the bridge.  Fix a class `Reach` of states closed under legal
 attachment, and supply, for every `Reach` state lying below the realization and
 every legal attachment at a kept cell out of it, one occupied kept neighbour
-whose oriented bond to the arriving tile is positive.  The induction below packages that neighbour the way the
-causal machinery wants it: as a cell already present in the run's own start
+whose oriented bond to the arriving tile is positive.  The induction below packages that neighbour
+the way the causal machinery wants it: as a cell already present in the run's own start
 state, or as a strictly earlier occurrence of this same run.
 
 Only the packaging is done here.  Nothing is assumed about how the neighbour is

@@ -41,7 +41,8 @@ theorem cross_source_face
     (e : Tile.ATAM.R5Service.Edge)
     (b : Tile.ATAM.R5Service.Macro)
     (hc : laneCell n e (keyPos x.1) ∈
-      Tile.Construction.Model.ServiceModel.crossCells n (Tile.Construction.Chain.CrossSplit.passTemplates n) b) :
+      Tile.Construction.Model.ServiceModel.crossCells n
+          (Tile.Construction.Chain.CrossSplit.passTemplates n) b) :
     ∃ (side : Fin 4) (s : Site) (i : ℤ) (u : Tile.Construction.Model.Scale.Pt),
       (leg n s).lo ≤ i ∧ i ≤ (leg n s).hi ∧
       u ∈ (Tile.Construction.Chain.CrossSplit.passTemplates n).cells s i ∧
@@ -53,7 +54,8 @@ theorem cross_source_face
   have hbox := Tile.Construction.Chain.CrossFaceNormalize.chainIdx_shallow_inLaneBox hx hy
   obtain ⟨side, s, i, hlo, hhi, u, hu, hp⟩ := hc.1.1
   have hne := hc.1.2
-  have hout : ¬ Tile.Construction.Chain.RetentionCommit.InCube (Tile.Construction.Model.Repr.halfScale n)
+  have hout : ¬ Tile.Construction.Chain.RetentionCommit.InCube
+      (Tile.Construction.Model.Repr.halfScale n)
       (Tile.Construction.Model.Scale.rot ((leg n s).place i u) side) := by
     intro hin
     apply hne
@@ -76,7 +78,8 @@ theorem cross_source_face
   rw [hhome, Tile.Construction.Model.ServiceInstallLayout.embed_destination e, hb] at hsrc
   have hdir :
       vec (Tile.Construction.Chain.RetentionCommit.dirOf e.2) =
-      vec (Tile.Construction.Chain.RetentionCommit.dirOf (Tile.Construction.Chain.RetentionCommit.face side s)) :=
+      vec (Tile.Construction.Chain.RetentionCommit.dirOf
+          (Tile.Construction.Chain.RetentionCommit.face side s)) :=
     add_left_cancel hsrc
   exact ⟨side, s, i, u, hlo, hhi, hu, hp,
     (face_of_vec_eq e.2 (Tile.Construction.Chain.RetentionCommit.face side s) hdir).symm⟩

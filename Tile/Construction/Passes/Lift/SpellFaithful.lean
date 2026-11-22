@@ -8,10 +8,11 @@ import Tile.Construction.Native.RotatedRef
 /-!
 # Faithful spellings (structurally): the LIFT keyed-route family
 
-`Tile.Construction.Native.RotatedRef` reduces the native law witnesses to `SpellFaithful S g Dom`: labels that meet
-across a face are equal once their spellings are.  This file proves it **structurally** (no
-decision over a stock or a generated table) for the LIFT keyed-route spelling
-`Tile.Construction.Passes.Lift.Lift1RouteJ.spellGR` on its reference stock, and composes it with the frame rendering.
+`Tile.Construction.Native.RotatedRef` reduces the native law witnesses to `SpellFaithful S g Dom`:
+labels that meet across a face are equal once their spellings are.  This file proves
+it **structurally** (no decision over a stock or a generated table) for the LIFT keyed-route
+spelling `Tile.Construction.Passes.Lift.Lift1RouteJ.spellGR` on its reference stock, and composes it
+with the frame rendering.
 
 ## String toolkit (§1)
 
@@ -104,13 +105,15 @@ theorem rsplit_comma {x y : List Char} (i j : ℕ)
   simp only [List.cons.injEq, true_and] at hr
   have hd : ∀ i : ℕ, ∀ a ∈ (Nat.toDigits 10 i).reverse, a.isDigit = true :=
     fun i a ha => digits_isDigit i a (List.mem_reverse.mp ha)
-  have := (split_delim (r := x.reverse) (r' := y.reverse) (c := ',') (c' := ',') (hd i) (hd j) (by decide) (by decide)).mp
+  have := (split_delim (r := x.reverse) (r' := y.reverse) (c := ',') (c' := ',') (hd i) (hd j)
+      (by decide) (by decide)).mp
     (by simpa [List.append_assoc] using hr)
   refine ⟨List.reverse_injective this.2.2, toDigits_inj (List.reverse_injective this.1)⟩
 
 /-! ## 2. The LIFT keyed-route spelling -/
 
-open Tile.Construction.Passes.Lift.Lift1RouteJ (LR spellR spellWR baseR spellGR GR routeSys allE tagR
+open Tile.Construction.Passes.Lift.Lift1RouteJ (LR spellR spellWR baseR spellGR GR routeSys allE
+    tagR
   stockR mem_stockR)
 open Tile.Construction.Passes.Lift.Lift1J (Parity relabel)
 open Tile.Construction.Passes.Lift.Lft1Route (RouteKey)
@@ -232,7 +235,21 @@ private theorem spellR_tag (p : Parity) (k : RouteKey) (l : LR) (hl : Shallow l)
     ∃ r, (spellR p k l).toList = tagsR[codeR l]'(codeR_lt hl) ++ r := by
   cases l <;> first
     | exact absurd hl id
-    | (dsimp only [spellR, spellWR, baseR, tagsR, codeR, Tile.Construction.Passes.Lift.Lft1Route.resetStart, Tile.Construction.Passes.Lift.Lft1Route.tailEdge, Tile.Construction.Passes.Lift.Lft1Route.tailFork, Tile.Construction.Passes.Lift.Lft1Route.lowerStart, Tile.Construction.Passes.Lift.Lft1Route.lowerEdge, Tile.Construction.Passes.Lift.Lft1Route.westIn, Tile.Construction.Passes.Lift.Lft1Route.westEdge, Tile.Construction.Passes.Lift.Lft1Route.westArrive, Tile.Construction.Passes.Lift.Lft1Route.upperStart, Tile.Construction.Passes.Lift.Lft1Route.headEdge, Tile.Construction.Passes.Lift.Lft1Route.nextLaunch, Tile.Construction.Passes.Lift.Lft1Route.routeLabel, Tile.Construction.Passes.Lift.Lft1Route.keyed, Tile.Construction.Passes.Lift.Lft1Route.routeKeyName,
+    | (dsimp only [spellR, spellWR, baseR, tagsR, codeR,
+        Tile.Construction.Passes.Lift.Lft1Route.resetStart,
+        Tile.Construction.Passes.Lift.Lft1Route.tailEdge,
+        Tile.Construction.Passes.Lift.Lft1Route.tailFork,
+        Tile.Construction.Passes.Lift.Lft1Route.lowerStart,
+        Tile.Construction.Passes.Lift.Lft1Route.lowerEdge,
+        Tile.Construction.Passes.Lift.Lft1Route.westIn,
+        Tile.Construction.Passes.Lift.Lft1Route.westEdge,
+        Tile.Construction.Passes.Lift.Lft1Route.westArrive,
+        Tile.Construction.Passes.Lift.Lft1Route.upperStart,
+        Tile.Construction.Passes.Lift.Lft1Route.headEdge,
+        Tile.Construction.Passes.Lift.Lft1Route.nextLaunch,
+        Tile.Construction.Passes.Lift.Lft1Route.routeLabel,
+        Tile.Construction.Passes.Lift.Lft1Route.keyed,
+        Tile.Construction.Passes.Lift.Lft1Route.routeKeyName,
         Tile.Construction.Passes.Lift.Lft1Shear.shearLabel,
         intercalate1, intercalate2, intercalate3, intercalate4]
        (try split) <;> simp <;> exact ⟨_, rfl⟩)
@@ -251,19 +268,23 @@ private theorem shallowR_of_notShear {l : LR} (hl : NotShear l) : Shallow l := b
 /-- The parity letter separates. -/
 private theorem paritySpell_toList_append_inj (p p' : Parity) (r r' : List Char) :
     (Tile.Construction.Passes.Lift.Lft1Spelling.paritySpell p).toList ++ r =
-      (Tile.Construction.Passes.Lift.Lft1Spelling.paritySpell p').toList ++ r' ↔ p = p' ∧ r = r' := by
-  cases p <;> cases p' <;> dsimp only [Tile.Construction.Passes.Lift.Lft1Spelling.paritySpell] <;> simp
+      (Tile.Construction.Passes.Lift.Lft1Spelling.paritySpell p').toList ++ r' ↔ p = p' ∧ r =
+          r' := by
+  cases p <;> cases p' <;> dsimp only
+                              [Tile.Construction.Passes.Lift.Lft1Spelling.paritySpell] <;> simp
 
 /-- The key suffix separates. -/
 private theorem routeKeyName_toList_inj (k k' : RouteKey) :
     (Tile.Construction.Passes.Lift.Lft1Route.routeKeyName k).toList =
       (Tile.Construction.Passes.Lift.Lft1Route.routeKeyName k').toList ↔ k = k' := by
-  cases k <;> cases k' <;> dsimp only [Tile.Construction.Passes.Lift.Lft1Route.routeKeyName] <;> simp
+  cases k <;> cases k' <;> dsimp only
+                              [Tile.Construction.Passes.Lift.Lft1Route.routeKeyName] <;> simp
 
 private theorem routeKeyName_toList_append_inj (k k' : RouteKey) (r r' : List Char) :
     (Tile.Construction.Passes.Lift.Lft1Route.routeKeyName k).toList ++ r =
       (Tile.Construction.Passes.Lift.Lft1Route.routeKeyName k').toList ++ r' ↔ k = k' ∧ r = r' := by
-  cases k <;> cases k' <;> dsimp only [Tile.Construction.Passes.Lift.Lft1Route.routeKeyName] <;> simp
+  cases k <;> cases k' <;> dsimp only
+                              [Tile.Construction.Passes.Lift.Lft1Route.routeKeyName] <;> simp
 
 /-- The lower-phase word separates. -/
 private theorem phaseWordR_toList_append_inj (f f' : Bool) (r r' : List Char) :
@@ -288,7 +309,19 @@ theorem spellR_inj_base (p p' : Parity) (k k' : RouteKey) (l l' : LR) (hl : NotS
     | exact absurd hl id
     | exact absurd hl' id
     | (dsimp only [codeR] at hc; omega)
-    | ((dsimp only [spellR, spellWR, baseR, Tile.Construction.Passes.Lift.Lft1Route.resetStart, Tile.Construction.Passes.Lift.Lft1Route.tailEdge, Tile.Construction.Passes.Lift.Lft1Route.tailFork, Tile.Construction.Passes.Lift.Lft1Route.lowerStart, Tile.Construction.Passes.Lift.Lft1Route.lowerEdge, Tile.Construction.Passes.Lift.Lft1Route.westIn, Tile.Construction.Passes.Lift.Lft1Route.westEdge, Tile.Construction.Passes.Lift.Lft1Route.westArrive, Tile.Construction.Passes.Lift.Lft1Route.upperStart, Tile.Construction.Passes.Lift.Lft1Route.headEdge, Tile.Construction.Passes.Lift.Lft1Route.nextLaunch, Tile.Construction.Passes.Lift.Lft1Route.routeLabel, Tile.Construction.Passes.Lift.Lft1Route.keyed,
+    | ((dsimp only [spellR, spellWR, baseR, Tile.Construction.Passes.Lift.Lft1Route.resetStart,
+        Tile.Construction.Passes.Lift.Lft1Route.tailEdge,
+        Tile.Construction.Passes.Lift.Lft1Route.tailFork,
+        Tile.Construction.Passes.Lift.Lft1Route.lowerStart,
+        Tile.Construction.Passes.Lift.Lft1Route.lowerEdge,
+        Tile.Construction.Passes.Lift.Lft1Route.westIn,
+        Tile.Construction.Passes.Lift.Lft1Route.westEdge,
+        Tile.Construction.Passes.Lift.Lft1Route.westArrive,
+        Tile.Construction.Passes.Lift.Lft1Route.upperStart,
+        Tile.Construction.Passes.Lift.Lft1Route.headEdge,
+        Tile.Construction.Passes.Lift.Lft1Route.nextLaunch,
+        Tile.Construction.Passes.Lift.Lft1Route.routeLabel,
+        Tile.Construction.Passes.Lift.Lft1Route.keyed,
          intercalate1, intercalate2, intercalate3, intercalate4] at h) <;>
        simp (disch := decide) [paritySpell_toList_append_inj, routeKeyName_toList_inj,
          routeKeyName_toList_append_inj, phaseWordR_toList_append_inj] at h ⊢ <;>

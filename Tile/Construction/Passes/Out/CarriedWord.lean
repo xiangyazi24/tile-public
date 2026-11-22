@@ -563,7 +563,8 @@ theorem align_one_pass (c : Content) (hwf : c.WF) (p : ℕ) (hp1 : 1 ≤ p) (hpn
   have hq0 : (⟨bph m 0, emR p (c.tab p s).length m j 0, false⟩ : AState) = ⟨0, 0, false⟩ := by
     simp [bph, emR]
   rw [hq0] at hall
-  have hall' : scan alignStep ⟨0, 0, false⟩ (render c (cursorMarks (p, s) j (some m) none (some m))) =
+  have hall' : scan alignStep ⟨0, 0, false⟩ (render c
+      (cursorMarks (p, s) j (some m) none (some m))) =
       (render c (cursorMarks (p, s) j (some (m + 1)) none (emNext m j)),
         ⟨bph m (1 + c.n), emR p (c.tab p s).length m j (1 + c.n), l'⟩) := hall
   simp only [alignPass, hall', Prod.mk.injEq, true_and]
@@ -651,7 +652,8 @@ theorem pace_B (a w r : ℕ) (haw : a ≤ w) :
     · by_cases h2 : r = w + 1
       · subst h2; simp <;> omega
       · simp [show ¬ w = r by omega, show ¬ r ≤ w by omega, h2, show w < r by omega,
-          show ¬ w + 1 = r by omega, show ¬ r + 1 ≤ w by omega, show ¬ r + 1 = w + 1 by omega] <;> omega
+          show ¬ w + 1 = r by omega, show ¬ r + 1 ≤ w by omega, show ¬ r + 1 = w + 1 by
+              omega] <;> omega
   · have hlt : a < w := by omega
     rcases lt_trichotomy r w with h | h | h
     · simp [hwa, show ¬ w = r by omega, show r ≤ w by omega, show r + 1 ≤ w by omega,
@@ -932,7 +934,8 @@ theorem out_rec (c : Content) (d : Fin 4) (K a r : ℕ) (mk : Marks) (hdag : mk.
     ∃ q' : OState,
       scan (outStep d) ⟨K, ins, sg, tg, ok⟩ (recSyms c mk r) =
         (recSyms c (outMarksK d K a) r, q') ∧ q'.dig = K ∧
-        q'.ok = (ok || (decide (a = r) && (c.tab a (outSide d K)).any fun x => decide (x ≠ Mark.n))) := by
+        q'.ok = (ok || (decide (a = r) && (c.tab a (outSide d K)).any fun x =>
+            decide (x ≠ Mark.n))) := by
   have hB : outStep d ⟨K, ins, sg, tg, ok⟩
       (Sym.B (decide (mk.bstar = some r)) (decide (mk.bdag = some r))) =
       (Sym.B (decide ((none : Option ℕ) = some r)) (decide ((none : Option ℕ) = some r)),
@@ -1163,8 +1166,8 @@ theorem drop_pass (c : Content) (mk : Marks) : dropPass (render c mk) = render c
 
 SELECT is the one nondeterministic pass.  Its choices are given as a schedule
 `acts : ℕ → Act` indexed by the ordinal of the flag inside the LIVE segment,
-exactly as `Tile.Construction.Encoding.SelectionAutomaton.run` indexes its schedule by inventory index;
-the pass is partial (`none`) on a schedule that is illegal at some flag.  At
+exactly as `Tile.Construction.Encoding.SelectionAutomaton.run` indexes its schedule by inventory
+index; the pass is partial (`none`) on a schedule that is illegal at some flag.  At
 the LIVE segment's flags, while nothing is taken: a `y` may be taken or
 skipped, an `f` must be taken, an `n` must be skipped; after a take, only
 skips.  SELECT also sets `B*` on `B0` and EM on the first LIVE flag, and exposes
@@ -1252,8 +1255,8 @@ structure SState where
 
 /-- SELECT at one LIVE flag of mark `m` and ordinal `i`, under the scheduled act:
 the new `taken` and the T bit written, or `none` if the act is illegal.  This is
-`Tile.Construction.Encoding.SelectionAutomaton.stepMark` on ordinals (compare `selMark_eq_stepMark` in
-`Tile.Construction.Select.CarriedWordSelection`). -/
+`Tile.Construction.Encoding.SelectionAutomaton.stepMark` on ordinals (compare `selMark_eq_stepMark`
+in `Tile.Construction.Select.CarriedWordSelection`). -/
 def selMark : Option ℕ → ℕ → Mark → Act → Option (Option ℕ × Bool)
   | some k, _, _, Act.skip => some (some k, false)
   | some _, _, _, Act.take => none
@@ -1369,13 +1372,15 @@ theorem sel_flags_live (acts : ℕ → Act) (b0 : Bool) : ∀ (i : ℕ) (tk : Op
               · rw [htb]; simp [eq_comm]
               · simp only [List.length_cons, show i + 1 + ms.length = i + (ms.length + 1) by omega]
 
-theorem sel_flags_dead (acts : ℕ → Act) (q : SState) (hq : q.live = false) (em t em' t' : Option ℕ) :
+theorem sel_flags_dead (acts : ℕ → Act) (q : SState) (hq : q.live = false)
+    (em t em' t' : Option ℕ) :
     ∀ (i : ℕ) (ms : List Mark),
       scanO (selectStep acts) q (flagSyms false em t i ms) = some (flagSyms false em' t' i ms, q)
   | _, [] => rfl
   | i, m :: ms => by
       simp only [flagSyms]
-      exact scanO_cons_some _ (by simp [selectStep, hq]) (sel_flags_dead acts q hq em t em' t' (i + 1) ms)
+      exact scanO_cons_some _ (by simp [selectStep, hq])
+          (sel_flags_dead acts q hq em t em' t' (i + 1) ms)
 
 theorem sel_seg_dead (acts : ℕ → Act) (c : Content) (live : Option (ℕ × Fin 4))
     (em t em' t' : Option ℕ) (r : ℕ) (s : Fin 4) (q : SState) (h : live ≠ some (r, s)) :
@@ -1402,7 +1407,8 @@ theorem selectStep_plain (acts : ℕ → Act) (q : SState) (s : Sym) (hs : Plain
   cases s <;> simp_all [Plain, selectStep]
 
 theorem sel_B (acts : ℕ → Act) (q : SState) (hb : q.b0 = true) (r : ℕ) (hr : r ≠ 0) :
-    selectStep acts q (Sym.B (decide ((none : Option ℕ) = some r)) (decide ((none : Option ℕ) = some r))) =
+    selectStep acts q (Sym.B (decide ((none : Option ℕ) = some r))
+        (decide ((none : Option ℕ) = some r))) =
       some (Sym.B (decide (some 0 = some r)) (decide ((none : Option ℕ) = some r)),
         ⟨true, false, false, q.ord, q.taken⟩) := by
   simp [selectStep, hb, Ne.symm hr]
@@ -1441,7 +1447,8 @@ theorem sel_rec_live (acts : ℕ → Act) (c : Content) (p : ℕ) (s : Fin 4) (h
     (hb : q.b0 = true) (ht : q.taken = none) :
     ∃ g : Option ℕ → SState, (∀ x, (g x).b0 = true ∧ (g x).taken = x) ∧
       scanO (selectStep acts) q (recSyms c (selInMarks (p, s)) p) =
-        (selRun acts 0 none (c.tab p s)).map fun x => (recSyms c (selOutMarks (p, s) x) p, g x) := by
+        (selRun acts 0 none (c.tab p s)).map fun x => (recSyms c (selOutMarks (p, s) x) p,
+                                                        g x) := by
   have hB := sel_B acts q hb p (by omega)
   have D := fun (s' : Fin 4) (h : s' ≠ s) (q' : SState) (x : Option ℕ) =>
     sel_seg_dead acts c (some (p, s)) none none (some 0) x p s' q'
@@ -1531,7 +1538,8 @@ theorem render_split (c : Content) (mk : Marks) (p : ℕ) (hp1 : 1 ≤ p) (hpn :
       (Sym.B (decide (mk.bstar = some 0)) (decide (mk.bdag = some 0)) ::
         (recsFrom c mk 1 (p - 1) ++ (recSyms c mk p ++ recsFrom c mk (p + 1) (c.n - p))))) ++
       postSyms c := by
-  have : recsFrom c mk 1 c.n = recsFrom c mk 1 (p - 1) ++ recsFrom c mk (1 + (p - 1)) (c.n - p + 1) := by
+  have : recsFrom c mk 1 c.n = recsFrom c mk 1 (p - 1) ++
+      recsFrom c mk (1 + (p - 1)) (c.n - p + 1) := by
     rw [← recsFrom_add]; congr 1; omega
   rw [render, this, show 1 + (p - 1) = p by omega]
   rfl

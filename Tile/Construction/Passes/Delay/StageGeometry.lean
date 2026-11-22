@@ -133,7 +133,8 @@ theorem axisSegment_y_between (a b q : Pt)
   by_cases hx : b.1-a.1 = 0
   · have hswap : (Tile.Construction.Passes.Fan.StructuralGuide.axisSegment a b).map swapXY =
         Tile.Construction.Passes.Fan.StructuralGuide.axisSegment (swapXY a) (swapXY b) := by
-      simp [Tile.Construction.Passes.Fan.StructuralGuide.axisSegment,swapXY,hx,List.map_map,Function.comp_def]
+      simp [Tile.Construction.Passes.Fan.StructuralGuide.axisSegment,swapXY,hx,List.map_map,
+          Function.comp_def]
       split_ifs <;> simp [List.map_map,Function.comp_def,swapXY]
     have hm := List.mem_map_of_mem (f := swapXY) hq
     rw [hswap] at hm
@@ -161,7 +162,8 @@ theorem polyline_xy_bounds (xs : List Pt) (xlo xhi ylo yhi : Int) :
       subst q
       exact h a (by simp)
     | cons b rest =>
-      simp only [Tile.Construction.Passes.Fan.StructuralGuide.polyline,List.mem_cons,List.mem_append,or_assoc] at hq
+      simp only [Tile.Construction.Passes.Fan.StructuralGuide.polyline,List.mem_cons,
+          List.mem_append,or_assoc] at hq
       rcases hq with rfl | hs | ht
       · exact h q (by simp)
       · have ha := h a (by simp)

@@ -142,8 +142,9 @@ import all Init.Core
 /-!
 # The side-gate fibre and the SELECT launch fibre
 
-`Tile.Construction.Return.CdCoherence.GateFibre frame s` (the installed inventory's fibre of the side-`s` gate label on
-the turned `+y` face is `{key s frame}`) and `Tile.Construction.Return.CdResidue.LaunchFibre` were carried.
+`Tile.Construction.Return.CdCoherence.GateFibre frame s` (the installed inventory's fibre of the
+side-`s` gate label on the turned `+y` face is `{key s frame}`) and
+`Tile.Construction.Return.CdResidue.LaunchFibre` were carried.
 
 ## GateFibre (`gateFibre_of_free`, `gateFree_proved`, `gateFibre_of_rest`)
 
@@ -151,10 +152,10 @@ The target label is `inputLabel s frame = "c43-r1-ret[D,gate]#side" ++ s ++ suff
 `gateFibre_of_free`: `GateFibre` holds as soon as no family other than `BGATE_SIDE<s>_F<frame>`
 carries the target label on any face (`GateFree s frame f`); the owner's stock is the one key.
 
-The exclusion is the prefix separation of `Tile.Construction.Seed.ForeignLabelCensus`, with the target namespace
-`c43-r1-ret[D,gate]#side` in place of `SEED:`/`c43-r1-DRP:` (`ne_of_sep`: a label `p ++ rest`
-whose stem `p` differs from the target's first `n` characters is not the target).  Proved, for
-every frame and side:
+The exclusion is the prefix separation of `Tile.Construction.Seed.ForeignLabelCensus`, with the
+target namespace `c43-r1-ret[D,gate]#side` in place of `SEED:`/`c43-r1-DRP:` (`ne_of_sep`: a label
+`p ++ rest` whose stem `p` differs from the target's first `n` characters is not the target).
+Proved, for every frame and side:
 
 * `.bgate` (`c43-r1-RET:…`, `c43-r1-BF…`), `.bgateSide` other than the owner (the other side
   gates' input labels differ in the side digit or the frame suffix, `inputLabel_inj`),
@@ -167,11 +168,13 @@ every frame and side:
 
 Carried, one field each (`GateFreeRest`):
 
-* `.ret`, `.retSide` — **the RET label table** (`Tile.Construction.Return.RoleData.labelName`, 290 generated
-  entries) and **the RET row table** (`Tile.Construction.Return.Generated.tileRows`): the repaired RET
-  stock spells exactly this namespace (`c43-r1-ret[…]#side<s>`), DSTOP carries the gate label on
-  its producing face, and only a row scan says that no RET row carries it on a receiving face.
-* `.cbp` — the generated SELECT codebooks (as `Tile.Construction.Seed.ForeignLabelCensusHard.CBPCodebookNamespaced`);
+* `.ret`, `.retSide` — **the RET label table** (`Tile.Construction.Return.RoleData.labelName`, 290
+  generated entries) and **the RET row table** (`Tile.Construction.Return.Generated.tileRows`): the
+  repaired RET stock spells exactly this namespace (`c43-r1-ret[…]#side<s>`), DSTOP carries the gate
+  label on its producing face, and only a row scan says that no RET row carries it on a receiving
+  face.
+* `.cbp` — the generated SELECT codebooks (as
+  `Tile.Construction.Seed.ForeignLabelCensusHard.CBPCodebookNamespaced`);
 * `.q6e` — the generated Q6E codebook (as `Q6ECodebookStem`);
 * `.f`, `.drp`, `.seed`, `.z10b` — structural, but their spellings are not ported to this
   target here (the census proved them only against `SEED:`/`DRP`).
@@ -193,7 +196,8 @@ set_option autoImplicit false
 namespace Tile.Construction.Family.GateFibre
 
 -- keep the generated inventory opaque; membership goes through the Inventory API.
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
 
 open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
 open Tile.Construction.Labels.Inventory
@@ -205,13 +209,16 @@ open Tile.Construction.Return.RetNativeJ (rotD)
 def G : String := "c43-r1-ret[D,gate]#side"
 
 theorem inputLabel_eq (s frame : Fin 4) :
-    Tile.Construction.Frames.FrozenBgateSides.inputLabel s frame = G ++ (toString s.val ++ Tile.Construction.Frames.Frozen.suffix frame) := by
-  unfold Tile.Construction.Frames.FrozenBgateSides.inputLabel Tile.Construction.Frames.Frozen.label G
+    Tile.Construction.Frames.FrozenBgateSides.inputLabel s frame = G ++
+        (toString s.val ++ Tile.Construction.Frames.Frozen.suffix frame) := by
+  unfold Tile.Construction.Frames.FrozenBgateSides.inputLabel Tile.Construction.Frames.Frozen.label
+      G
   simp only [String.append_assoc]
 
 /-- A family carries the target label on no face. -/
 def GateFree (s frame : Fin 4) (f : Fam) : Prop :=
-  (r5Inventory.family f).FaceLabelsIn (fun _ l => l ≠ Tile.Construction.Frames.FrozenBgateSides.inputLabel s frame)
+  (r5Inventory.family f).FaceLabelsIn (fun _ l => l ≠
+      Tile.Construction.Frames.FrozenBgateSides.inputLabel s frame)
 
 /-! ## 3. CDPRIME, LEG, Q6D, FUP and the ORIGIN_E families -/
 

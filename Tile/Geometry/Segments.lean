@@ -27,8 +27,8 @@ paths through their waypoints instead of their cells:
   points (`notMem_of_covers`), shifted separation (`apart_of_covers`) and no repetition
   (`nodup_polyline`), each a finite test on the corners, with no cell of the polyline computed.
 
-These were proved in `Tile.Construction.Prefix.PathGeometry` for the Q6SER paths; they are generic and live
-here so that every path family (Q6SER, the TDN templates, …) uses the same statements.
+These were proved in `Tile.Construction.Prefix.PathGeometry` for the Q6SER paths; they are generic
+and live here so that every path family (Q6SER, the TDN templates, …) uses the same statements.
 
 No `sorry`, `axiom` or `native_decide`.
 -/

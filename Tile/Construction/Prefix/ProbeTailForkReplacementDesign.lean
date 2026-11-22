@@ -23,18 +23,21 @@ open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace
 
 /-- Source-role spelling, deliberately without a global change to fPN. -/
 def sourceFork (p : Bool) : PhysicalTile 3 String :=
-  GlueLift.liftTile Tile.Construction.Race.Race55Source.baseSpell (Tile.Construction.Race.Race55Source.nativeTile (.fork p))
+  GlueLift.liftTile Tile.Construction.Race.Race55Source.baseSpell
+      (Tile.Construction.Race.Race55Source.nativeTile (.fork p))
 
 /-- The existing side-zero repaired fork in physical frame j. -/
 def oldFork (j : Fin 4) (p : Bool) : PhysicalTile 3 String :=
-  Tile.Construction.Frames.Frozen.tile j (Tile.Construction.Prefix.InventoryRepair.sideZeroFork (sourceFork p))
+  Tile.Construction.Frames.Frozen.tile j (Tile.Construction.Prefix.InventoryRepair.sideZeroFork
+      (sourceFork p))
 
 def outputDir (j : Fin 4) : Direction 3 :=
   Tile.Construction.Race.Race55Source.rot j Tile.Construction.Race.Race55Source.yp
 
 /-- Already a PHYSICAL label: do not frame it again with j. -/
 def seamLabel (s : Fin 4) (p : Bool) : String :=
-  Tile.Construction.Frames.Frozen.label 2 (Tile.Construction.Race.Race55Source.spell (s, .resetTerminal p))
+  Tile.Construction.Frames.Frozen.label 2 (Tile.Construction.Race.Race55Source.spell
+      (s, .resetTerminal p))
 
 /-- Replace precisely the physical outward face; retain all five other faces.
 The installed specialization must use j = opp s, not j = s. -/

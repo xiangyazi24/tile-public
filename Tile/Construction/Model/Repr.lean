@@ -26,8 +26,8 @@ import all Init.Core
 /-!
 # P15 on the R5 platform: the centre gate of the §7 decoder on the race stock
 
-`Tile.Construction.Native.CommitDecoder` proves the §7 decoder for an abstract `CommitLayout`.  Its non-seed
-branch first reads the centre cell and asks which side `d` the centre tile gates
+`Tile.Construction.Native.CommitDecoder` proves the §7 decoder for an abstract `CommitLayout`.  Its
+non-seed branch first reads the centre cell and asks which side `d` the centre tile gates
 (`sideOf`); only strip `d`'s commit predicates are consulted afterwards.  This file
 fixes that gate physically on the R5 centre competition (`Tile.Construction.Race.Race`, P6):
 
@@ -90,14 +90,14 @@ variable {Target : Type*}
 
 /-! ## Block-offset frame (reconciled proposal: the source analysis §1 ⊓ R5/MACROSEED.md)
 
-`CommitLayout.toRepresentation` (`Tile.Construction.Native.CommitDecoder.lean:220`) needs the layout's `Cell`
-type to be `Blocks.Offset simDim scale`, the finite within-block coordinate every
+`CommitLayout.toRepresentation` (`Tile.Construction.Native.CommitDecoder.lean:220`) needs the
+layout's `Cell` type to be `Blocks.Offset simDim scale`, the finite within-block coordinate every
 macroblock uses uniformly (`Tile/Blocks/Index.lean:299`).  R5's own sources place cells
 in a **signed, block-centred** frame instead (R5.md:46).  Translating between the two
 needs exactly one choice: the shift carrying the signed origin to a point of `[0, c)³`.
 The xy component is forced (`c/2`, an integer because `scaleR5 n = 34·heightR5 n + 340`
-is always even, `Tile.Construction.Model.Scale.scaleR5_closed_form`); the z component is **not** fixed by any
-committed R5 source, and two independent proposals existed:
+is always even, `Tile.Construction.Model.Scale.scaleR5_closed_form`); the z component is **not**
+fixed by any committed R5 source, and two independent proposals existed:
 
 * the source analysis §1 proposed a fixed constant `zBase = 256`, checked only against the specific
   named z-coordinates it audited;
@@ -113,15 +113,15 @@ canonical block-centre convention rather than an ad hoc constant; (2) it is prov
 **unconditionally**, for every `n : ℕ` with no lower bound on `n` and no enumeration of
 named cells: `c(n) ≥ 340` always (§`shift_inBounds` below), so `c(n)/2 ≥ 170`, which
 already exceeds every physical R5 z-coordinate audited by either source (macroseed:
-seed lanes at `z = -32`; the source analysis: race/probe/SELECT centre at `z = -14`, SELECT `z = 0..7`,
-FAN/LIFT bands up to `z ≈ 84..95`) with room to spare — whereas `zBase = 256` is safe only
-because `c(n)` happens to be astronomically larger than 256 for the R5 word lengths
+seed lanes at `z = -32`; the source analysis: race/probe/SELECT centre at `z = -14`, SELECT
+`z = 0..7`, FAN/LIFT bands up to `z ≈ 84..95`) with room to spare — whereas `zBase = 256` is safe
+only because `c(n)` happens to be astronomically larger than 256 for the R5 word lengths
 audited, a coincidence of scale rather than a proved bound.  `zBase = 256` is superseded
 by this section; it is kept out of the file rather than left dead. -/
 
 open Tile.Blocks in
-/-- R5's block side `c(n)` as a positive scale.  `Tile.Construction.Model.Scale.scaleR5_closed_form` gives
-`c(n) = 34·heightR5(n) + 340 ≥ 340 > 0`. -/
+/-- R5's block side `c(n)` as a positive scale.  `Tile.Construction.Model.Scale.scaleR5_closed_form`
+gives `c(n) = 34·heightR5(n) + 340 ≥ 340 > 0`. -/
 def blockScale (n : ℕ) : ℕ+ :=
   ⟨Tile.Construction.Model.Scale.scaleR5 n, by
     have h := (Tile.Construction.Model.Scale.scaleR5_closed_form n).2.1
@@ -158,7 +158,8 @@ cell within this margin is automatically covered. -/
 theorem shift_inBounds (n : ℕ) {z : ℤ} (hz : -150 ≤ z ∧ z < 150) :
     0 ≤ halfScale n + z ∧ halfScale n + z < Blocks.scaleInt (blockScale n) := by
   obtain ⟨hz1, hz2⟩ := hz
-  have hc : Tile.Construction.Model.Scale.scaleR5 n = 34 * Tile.Construction.Model.Scale.heightR5 n + 340 :=
+  have hc : Tile.Construction.Model.Scale.scaleR5 n = 34 *
+      Tile.Construction.Model.Scale.heightR5 n + 340 :=
     (Tile.Construction.Model.Scale.scaleR5_closed_form n).2.1
   have hs : Blocks.scaleInt (blockScale n) = (Tile.Construction.Model.Scale.scaleR5 n : ℤ) := rfl
   unfold halfScale
@@ -171,7 +172,8 @@ theorem centerOff_shift_inBounds (n : ℕ) (i : Fin 3) :
     0 ≤ Position.translate (frameShift n) (cellPos centreCell) i ∧
       Position.translate (frameShift n) (cellPos centreCell) i <
         Blocks.scaleInt (blockScale n) := by
-  have hc : Tile.Construction.Model.Scale.scaleR5 n = 34 * Tile.Construction.Model.Scale.heightR5 n + 340 :=
+  have hc : Tile.Construction.Model.Scale.scaleR5 n = 34 *
+      Tile.Construction.Model.Scale.heightR5 n + 340 :=
     (Tile.Construction.Model.Scale.scaleR5_closed_form n).2.1
   have hs : Blocks.scaleInt (blockScale n) = (Tile.Construction.Model.Scale.scaleR5 n : ℤ) := rfl
   fin_cases i <;>
@@ -185,16 +187,16 @@ the source analysis §2 derives, from the later adopted G1 station-row origin (`
 bitsF`, `Tile.Construction.Select.Scan.lean:51,62`), a native site formula for the physical
 `R1_SA` commit cell of a flag at scan-order index `bitStation` on native side S:
 `(px + 32·bitStation, yd + 16, 0)` with `px = -(32L+17)`, `yd = -a+1`.  This is
-**data only**: no committed `Tile.Construction.Model.Repr.station` table of `bitStation` values exists yet
-(the full-scan-order site generator is a separate deliverable per the source analysis §2, "what is
-still not committed"), so this definition is not wired into a `CommitLayout.station`
+**data only**: no committed `Tile.Construction.Model.Repr.station` table of `bitStation` values
+exists yet (the full-scan-order site generator is a separate deliverable per the source analysis §2,
+"what is still not committed"), so this definition is not wired into a `CommitLayout.station`
 here.  `L` and `a` are R5's word length and radius, `Tile.Construction.Model.Scale.wordLengthR5`/
 `radiusR5`. -/
 
 /-- **Proposal** (the source analysis §2): the native-side physical `R1_SA` commit cell of a LIVE
 flag at scan-order index `bitStation`, in the R5 signed frame, before rotation to side
-`d` and before conversion to a block offset.  `L`, `a` are `Tile.Construction.Model.Scale.wordLengthR5 n`,
-`Tile.Construction.Model.Scale.radiusR5 n`. -/
+`d` and before conversion to a block offset.  `L`, `a` are
+`Tile.Construction.Model.Scale.wordLengthR5 n`, `Tile.Construction.Model.Scale.radiusR5 n`. -/
 def selectCommitRel (L a bitStation : ℕ) : Position 3 :=
   pos (-(32 * (L : ℤ) + 17) + 32 * (bitStation : ℤ)) (-(a : ℤ) + 1 + 16) 0
 

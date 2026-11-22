@@ -149,8 +149,8 @@ pass.
 The geometry is the the source analysis geometry verified against the instrumented
 `fup_replay.py` trace (ROUND5-FUP-the source analysis-GEOMETRY-REPLAY): all blocker and
 parent offsets are `j`- and parity-independent in the station frame
-(`Tile.Construction.Passes.Fup.Fup.readGuardCell`, `Tile.Construction.Passes.Fup.Fup.exitGuardCell`, launch parent
-`(-1,1,0)`, fork `(31,1,0)`).  The per-state tables and their kernel checks
+(`Tile.Construction.Passes.Fup.Fup.readGuardCell`, `Tile.Construction.Passes.Fup.Fup.exitGuardCell`,
+launch parent `(-1,1,0)`, fork `(31,1,0)`).  The per-state tables and their kernel checks
 are in `Tile.Construction.Passes.Fup.Tables`; the 72 whole-inventory route checks
 (9 states × 2 parities × 2 bits × 2 finalities) are in `Tile.Construction.Passes.Fup.StationCheckE`
 and `Tile.Construction.Passes.Fup.StationCheckO`.

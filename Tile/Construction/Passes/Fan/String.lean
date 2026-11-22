@@ -43,7 +43,8 @@ def sideSpell (side : Fin 4) (s : String) : String :=
 
 def labelName (side : Fin 4) (g : Label) : String := sideSpell side (spell g)
 
-def sourceFamily (side : Fin 4) : Tile.Construction.Family.Family String := ownFamily.lift (labelName side)
+def sourceFamily (side : Fin 4) : Tile.Construction.Family.Family String :=
+    ownFamily.lift (labelName side)
 
 def outerFrame (side : Fin 4) : Fin 4 :=
   ⟨(4 - side.val) % 4, Nat.mod_lt _ (by decide)⟩

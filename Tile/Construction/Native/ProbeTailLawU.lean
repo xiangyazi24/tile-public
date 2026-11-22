@@ -58,19 +58,22 @@ abbrev PLabel := Tile.Construction.Prefix.Q6serGen.Label
 abbrev PTile := PhysicalTile 3 PLabel
 
 /-- The odd Q6SER head tile (the chain's first tile) is a P5 stock tile. -/
-theorem headTile_mem : Tile.Construction.Prefix.PrefixReader.headTile ∈ Tile.Construction.Prefix.Q6serGen.tileSet :=
+theorem headTile_mem : Tile.Construction.Prefix.PrefixReader.headTile ∈
+    Tile.Construction.Prefix.Q6serGen.tileSet :=
   (Tile.Checker.TreeStock.Stock.mem_tileSet_iff _).2
     ⟨Tile.Construction.Prefix.Q6serGen.qHead, by decide +kernel, rfl⟩
 
 /-- **The P5 reference system**: the P5 stock and physics, one-tile seed.  Only
 its receivers (`incomingTiles`, a function of stock and physics) are used. -/
 def refP5 : System 3 PLabel :=
-  oneTileSystem (Tile.Checker.TreeStock.physics Tile.Construction.Prefix.Q6serGen.labelCount) Tile.Construction.Prefix.Q6serGen.tileSet
+  oneTileSystem (Tile.Checker.TreeStock.physics Tile.Construction.Prefix.Q6serGen.labelCount)
+      Tile.Construction.Prefix.Q6serGen.tileSet
     Tile.Construction.Prefix.PrefixReader.headTile headTile_mem
 
 theorem refP5_tileSet : refP5.tileSet = Tile.Construction.Prefix.Q6serGen.tileSet := rfl
 
-theorem refP5_glue : refP5.glue = Tile.Checker.TreeStock.physics Tile.Construction.Prefix.Q6serGen.labelCount := rfl
+theorem refP5_glue : refP5.glue = Tile.Checker.TreeStock.physics
+    Tile.Construction.Prefix.Q6serGen.labelCount := rfl
 
 theorem idx_checkRef : Tile.Construction.Chain.Chain.idx.checkB refP5.tileSet = true :=
   Tile.Construction.Prefix.Q6serGen.portIndex_check

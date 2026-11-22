@@ -39,7 +39,8 @@ def RouteCut (S : System d Label) (st : S.State)
 /-- Attach the first route cell and transport precisely the cut invariant. -/
 theorem RouteCut.after_attach
     {S : System d Label} {st : S.State} {occupied : Finset (Position d)}
-    {current : PhysicalMove (d := d) (Label := Label)} {rest : List (PhysicalMove (d := d) (Label := Label))}
+    {current : PhysicalMove (d := d) (Label := Label)}
+        {rest : List (PhysicalMove (d := d) (Label := Label))}
     (hcut : RouteCut S st occupied (current :: rest))
     (hfresh : current.1 ∉ rest.map Prod.fst)
     (enabled : S.CanAttach st current.1 current.2) :

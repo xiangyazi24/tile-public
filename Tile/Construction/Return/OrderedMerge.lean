@@ -26,16 +26,23 @@ set_option autoImplicit false
 namespace Tile.Construction.Return.OrderedMerge
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
 open Tile.ATAM.System Tile.ATAM.System.OmegaCausalProjection
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0
 open Classical
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
@@ -209,12 +216,14 @@ theorem stepOmega0
   have hrun : (simulator code hcode hseed).PlacementRun (simulator code hcode hseed).seedState
       (TL.prefixPlacements N ++ [pl])
       (L.patchedState (simulator code hcode hseed) pl.position pl.tile N henabled 0) :=
-    (TL.prefixRun N).snoc (simulator code hcode hseed) (placement := pl) (henabled N (le_refl N)) rfl
+    (TL.prefixRun N).snoc (simulator code hcode hseed) (placement := pl) (henabled N (le_refl N))
+        rfl
   obtain ⟨R',TR',hlim,hpre,hpost⟩ := prependTrace hrun P TP
   have hlim' : R'.limitState (simulator code hcode hseed) =
       (simulator code hcode hseed).attachState (L.limitState (simulator code hcode hseed))
         pl.position pl.tile en :=
-    hlim.trans (L.patchedRun_limitState (simulator code hcode hseed) pl.position pl.tile en N henabled)
+    hlim.trans (L.patchedRun_limitState (simulator code hcode hseed) pl.position pl.tile en N
+        henabled)
   have hlen : (TL.prefixPlacements N ++ [pl]).length = N+1 := by simp
   refine ⟨SourceHistory.omega R' TR' hlim',fun i => shiftAt N i,?_,?_⟩
   · intro i
@@ -254,14 +263,16 @@ theorem stepOmega {G : (simulator code hcode hseed).State}
 theorem finiteRel : ∀ {G X : (simulator code hcode hseed).State}
     {qs : List (simulator code hcode hseed).Placement},
     (simulator code hcode hseed).PlacementRun G qs X →
-    ∀ H : SourceHistory code hcode hseed G, ∃ J : SourceHistory code hcode hseed X, OrderedExt H J := by
+    ∀ H : SourceHistory code hcode hseed G, ∃ J : SourceHistory code hcode hseed X,
+        OrderedExt H J := by
   intro G X qs relRun
   induction relRun with
   | nil state => intro H; exact ⟨H,OrderedExt.refl H⟩
   | @cons before finish pl rest en tail ih =>
     intro H
     have step : ∃ K : SourceHistory code hcode hseed
-        ((simulator code hcode hseed).attachState before pl.position pl.tile en), OrderedExt H K := by
+        ((simulator code hcode hseed).attachState before pl.position pl.tile en),
+            OrderedExt H K := by
       cases H with
       | finite ps run => exact ⟨_,stepFinite run pl en⟩
       | omega L TL hfin => exact stepOmega L TL hfin pl en

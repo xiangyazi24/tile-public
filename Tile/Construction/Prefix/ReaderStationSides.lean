@@ -27,19 +27,19 @@ and the written bit (`qwriteOK`).  Only the route checks depend on the stock row
 along the route.  The other facts depend on the station only through its geometry,
 and the geometry is not data: `qkindOf s b` is computed from the read bit `b`, the
 written bit `(qdelta s b).1` and the class `qcls s b`, and each of the seven
-geometries is the source cell list of its case (`Tile.Construction.Passes.Lift.SemanticGeometry.suffix`).
-The rows of the template are the station rule's rows (`Q6serGen.qidx_rule`), so its
-LU row is `qLu s` by construction.
+geometries is the source cell list of its case
+(`Tile.Construction.Passes.Lift.SemanticGeometry.suffix`). The rows of the template are the station
+rule's rows (`Q6serGen.qidx_rule`), so its LU row is `qLu s` by construction.
 
 So each side fact is proved once at a variable station, on the source cells
-`Tile.Construction.Passes.Lift.SemanticGeometry.positions` of the station (`qgeom_positions`): the geometry suffix is the
-source suffix at the typed state (`qsuffix_source`), after one table fact about the driver
-(`qcls_cases`).  Distinctness is the source route's freshness
-(`Tile.Construction.Prefix.PositiveParent.station_positions_nodup`).  The class geometry, the exits and the
-written bit follow from one region fact per piece of the station (reader, store, double store,
-return, LO, marker, BACKWRITE, guide, fork), each from the piece's source corners or its explicit
-arithmetic runs; no geometry is expanded cell by cell.  The length of the template is the number
-of cells of the source station (`qlen_ok`): the rule has one row per source cell
+`Tile.Construction.Passes.Lift.SemanticGeometry.positions` of the station (`qgeom_positions`): the
+geometry suffix is the source suffix at the typed state (`qsuffix_source`), after one table fact
+about the driver (`qcls_cases`).  Distinctness is the source route's freshness
+(`Tile.Construction.Prefix.PositiveParent.station_positions_nodup`).  The class geometry, the exits
+and the written bit follow from one region fact per piece of the station (reader, store, double
+store, return, LO, marker, BACKWRITE, guide, fork), each from the piece's source corners or its
+explicit arithmetic runs; no geometry is expanded cell by cell.  The length of the template is the
+number of cells of the source station (`qlen_ok`): the rule has one row per source cell
 (`Tile.Construction.Prefix.StockTemplate.templateRows_length`).
 
 `qstationOK_of_route` replaces `qstationOK_of_parts` in the generated station checks,
@@ -75,18 +75,24 @@ theorem qgeom_qgeoOf (s : QState) (b : Bool) :
 `qLu s` by construction. -/
 theorem qidx_eq (s : QState) (b : Bool) :
     qidx s b = qLu s :: Tile.Construction.Prefix.Stock.q6Idx (.pre (sourceState s) 1) ::
-      Tile.Construction.Prefix.Stock.q6Idx (.pre (sourceState s) 2) :: Tile.Construction.Prefix.Stock.q6Idx (.pre (sourceState s) 3) ::
-      Tile.Construction.Prefix.Stock.q6Idx (.pre (sourceState s) 4) :: Tile.Construction.Prefix.Stock.q6Idx (.branch (sourceState s) b 0) ::
-      (Tile.Construction.Prefix.StockTemplate.tailRows (sourceState s) b).map Tile.Construction.Prefix.Stock.q6Idx := (rfl)
+      Tile.Construction.Prefix.Stock.q6Idx (.pre (sourceState s) 2) ::
+          Tile.Construction.Prefix.Stock.q6Idx (.pre (sourceState s) 3) ::
+      Tile.Construction.Prefix.Stock.q6Idx (.pre (sourceState s) 4) ::
+          Tile.Construction.Prefix.Stock.q6Idx (.branch (sourceState s) b 0) ::
+      (Tile.Construction.Prefix.StockTemplate.tailRows (sourceState s) b).map
+          Tile.Construction.Prefix.Stock.q6Idx := (rfl)
 
 /-- The station class decides the tail and trigger flags of the source state. -/
 private theorem class_flags (src : Tile.Construction.Prefix.State.State) (b : Bool) :
     (Tile.Construction.Prefix.Transition.stationClass src b = 0 →
-      Tile.Construction.Prefix.Transition.isTrigger src b = false ∧ Tile.Construction.Prefix.Transition.hasTail src = false) ∧
+      Tile.Construction.Prefix.Transition.isTrigger src b = false ∧
+          Tile.Construction.Prefix.Transition.hasTail src = false) ∧
     (Tile.Construction.Prefix.Transition.stationClass src b = 1 →
-      Tile.Construction.Prefix.Transition.isTrigger src b = false ∧ Tile.Construction.Prefix.Transition.hasTail src = true) ∧
+      Tile.Construction.Prefix.Transition.isTrigger src b = false ∧
+          Tile.Construction.Prefix.Transition.hasTail src = true) ∧
     (Tile.Construction.Prefix.Transition.stationClass src b = 2 →
-      Tile.Construction.Prefix.Transition.isTrigger src b = true ∧ Tile.Construction.Prefix.Transition.hasTail src = false) := by
+      Tile.Construction.Prefix.Transition.isTrigger src b = true ∧
+          Tile.Construction.Prefix.Transition.hasTail src = false) := by
   have hnt : Tile.Construction.Prefix.Transition.isTrigger src b = true →
       Tile.Construction.Prefix.Transition.hasTail src = false := by
     intro h
@@ -99,11 +105,12 @@ private theorem class_flags (src : Tile.Construction.Prefix.State.State) (b : Bo
     cases ht : Tile.Construction.Prefix.Transition.hasTail src <;> simp_all
 
 /-- **The geometry suffix of a station is the source suffix at its typed state.**  At a variable
-station, from the two driver-table facts `sourceState_writtenBit` and `sourceState_stationClass` and the
-class cases `qcls_cases`. -/
+station, from the two driver-table facts `sourceState_writtenBit` and `sourceState_stationClass` and
+the class cases `qcls_cases`. -/
 theorem qsuffix_source (s : QState) (b : Bool) :
     qsuffix (qkindOf s b) =
-      Tile.Construction.Passes.Lift.SemanticGeometry.suffix b (Tile.Construction.Prefix.Transition.step (sourceState s) b).1
+      Tile.Construction.Passes.Lift.SemanticGeometry.suffix b
+          (Tile.Construction.Prefix.Transition.step (sourceState s) b).1
         (Tile.Construction.Prefix.Transition.hasTail (sourceState s))
         (Tile.Construction.Prefix.Transition.isTrigger (sourceState s) b) := by
   have hc := Tile.Construction.Prefix.StationTemplateAgreement.sourceState_stationClass s b
@@ -128,7 +135,8 @@ theorem qlen_ok (s : QState) (b : Bool) :
     (qgeom (qgeoOf s b)).length = (qidx s b).length := by
   rw [qgeom_qgeoOf, qsuffix_source, ← Tile.Construction.Passes.Lift.SemanticGeometry.positions_eq,
     ← Tile.Construction.Passes.Lift.SemanticGeometry.station_positions, List.length_map,
-    ← Tile.Construction.Prefix.StockTemplate.templateRows_length, qidx_rule, Tile.Construction.Prefix.StockTemplate.templateIdx, List.length_map]
+    ← Tile.Construction.Prefix.StockTemplate.templateRows_length, qidx_rule,
+        Tile.Construction.Prefix.StockTemplate.templateIdx, List.length_map]
 
 /-- The cells of the template are its geometry. -/
 theorem qtemplate_fst (s : QState) (b : Bool) :
@@ -137,23 +145,26 @@ theorem qtemplate_fst (s : QState) (b : Bool) :
 
 /-! ## The template cells are the source station cells
 
-`qgeom (qgeoOf s b)` is `Tile.Construction.Passes.Lift.SemanticGeometry.positions` at the read bit, the written bit and the
-tail and trigger flags of the source state.  The side facts below are proved on `positions` piece by
-piece: each piece is a source path constructor, and its cells are bounded by its source corners
-(`Tile.Construction.Prefix.PathGeometry`) or by its explicit arithmetic runs.  No geometry is expanded cell by cell.
+`qgeom (qgeoOf s b)` is `Tile.Construction.Passes.Lift.SemanticGeometry.positions` at the read bit,
+the written bit and the tail and trigger flags of the source state.  The side facts below are proved
+on `positions` piece by piece: each piece is a source path constructor, and its cells are bounded by
+its source corners (`Tile.Construction.Prefix.PathGeometry`) or by its explicit arithmetic runs.  No
+geometry is expanded cell by cell.
 -/
 
 /-- The cells of a station template are the source station cells. -/
 theorem qgeom_positions (s : QState) (b : Bool) :
     qgeom (qgeoOf s b) =
-      Tile.Construction.Passes.Lift.SemanticGeometry.positions b (Tile.Construction.Prefix.Transition.step (sourceState s) b).1
+      Tile.Construction.Passes.Lift.SemanticGeometry.positions b
+          (Tile.Construction.Prefix.Transition.step (sourceState s) b).1
         (Tile.Construction.Prefix.Transition.hasTail (sourceState s))
         (Tile.Construction.Prefix.Transition.isTrigger (sourceState s) b) := by
   rw [qgeom_qgeoOf, qsuffix_source, ← Tile.Construction.Passes.Lift.SemanticGeometry.positions_eq]
 
 /-- The source station cells are distinct (the constructor-level freshness of the source route). -/
 private theorem positions_nodup (s : QState) (b : Bool) :
-    (Tile.Construction.Passes.Lift.SemanticGeometry.positions b (Tile.Construction.Prefix.Transition.step (sourceState s) b).1
+    (Tile.Construction.Passes.Lift.SemanticGeometry.positions b
+        (Tile.Construction.Prefix.Transition.step (sourceState s) b).1
         (Tile.Construction.Prefix.Transition.hasTail (sourceState s))
         (Tile.Construction.Prefix.Transition.isTrigger (sourceState s) b)).Nodup := by
   rw [← Tile.Construction.Passes.Lift.SemanticGeometry.station_positions]
@@ -185,7 +196,8 @@ station, and outside the trigger detour it lies at `x ≥ -4` and meets the prob
 `x = 2` only at the written bit's double store. -/
 private abbrev GoodDown (w tail trig : Bool) (x y z : ℤ) : Prop :=
   z < 0 → x ≤ 27 ∧ (tail = true ∨ trig = true) ∧
-    (trig = false → -4 ≤ x ∧ (x = 2 → z = -14 → y = Tile.Construction.Prefix.Store.sourceStoreY w + 1))
+    (trig = false → -4 ≤ x ∧ (x = 2 → z = -14 → y = Tile.Construction.Prefix.Store.sourceStoreY w +
+        1))
 
 private abbrev Good (b w tail trig : Bool) (x y z : ℤ) : Prop :=
   GoodUp b w x y z ∧ GoodDown w tail trig x y z
@@ -193,7 +205,8 @@ private abbrev Good (b w tail trig : Bool) (x y z : ℤ) : Prop :=
 private theorem goodUp_intro {b w : Bool} {x y z : ℤ}
     (h1 : 0 ≤ z → -1 ≤ x) (h2 : 0 ≤ z → x ≤ 31) (h3 : 0 ≤ z → x = -1 → z ≤ 2)
     (h4 : 0 ≤ z → x = -1 → y ≠ 1 ∨ z ≠ 0) (h5 : 0 ≤ z → x = 31 → (y = 1 ∧ z = 0) ∨ 6 ≤ z)
-    (h6 : 0 ≤ z → x = 2 → z = 0 → y = 1 ∨ y = Tile.Construction.Prefix.PrefixStructuralReader.branchY b ∨
+    (h6 : 0 ≤ z → x = 2 → z = 0 → y = 1 ∨ y =
+        Tile.Construction.Prefix.PrefixStructuralReader.branchY b ∨
       y = Tile.Construction.Prefix.Store.sourceStoreY w + 1) :
     GoodUp b w x y z :=
   fun hz => ⟨h1 hz, h2 hz, fun hx => ⟨h3 hz hx, h4 hz hx⟩, h5 hz, h6 hz⟩
@@ -217,7 +230,8 @@ private theorem good_of_inner {b w tail trig : Bool} {x y z : ℤ} (hz : 0 ≤ z
 
 private theorem reader_good (b w tail trig : Bool) (q : Position 3)
     (hq : q ∈ ([.lu, .ln, .pb, .bl, .en, .branch, .branchBack, .branchLow] :
-      List Tile.Construction.Prefix.PrefixStructuralReader.Role).map (Tile.Construction.Prefix.PrefixStructuralReader.readerPos b)) :
+      List Tile.Construction.Prefix.PrefixStructuralReader.Role).map
+          (Tile.Construction.Prefix.PrefixStructuralReader.readerPos b)) :
     Good b w tail trig (q 0) (q 1) (q 2) := by
   simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at hq
   rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
@@ -238,17 +252,21 @@ private theorem rawStore_facts (b w : Bool) (r : Position 3)
     exact ⟨by omega, by omega, by omega, by omega, fun _ _ => by omega, fun _ _ => by omega⟩
 
 private theorem store_good (b w tail trig : Bool) (q : Position 3)
-    (hq : q ∈ Tile.Construction.Passes.Lift.SemanticGeometry.store b w) : Good b w tail trig (q 0) (q 1) (q 2) := by
-  have hY : Tile.Construction.Prefix.Store.sourceStoreY w = 16 ∨ Tile.Construction.Prefix.Store.sourceStoreY w = 18 := by
+    (hq : q ∈ Tile.Construction.Passes.Lift.SemanticGeometry.store b w) :
+        Good b w tail trig (q 0) (q 1) (q 2) := by
+  have hY : Tile.Construction.Prefix.Store.sourceStoreY w = 16 ∨
+      Tile.Construction.Prefix.Store.sourceStoreY w = 18 := by
     cases w <;> simp [Tile.Construction.Prefix.Store.sourceStoreY]
-  have hS : Tile.Construction.Prefix.Store.sourceStartY b = 3 ∨ Tile.Construction.Prefix.Store.sourceStartY b = -1 := by
+  have hS : Tile.Construction.Prefix.Store.sourceStartY b = 3 ∨
+      Tile.Construction.Prefix.Store.sourceStartY b = -1 := by
     cases b <;> simp [Tile.Construction.Prefix.Store.sourceStartY]
   unfold Tile.Construction.Passes.Lift.SemanticGeometry.store at hq
   try dsimp only at hq
   obtain ⟨r, hr, hq⟩ := List.mem_flatMap.mp hq
   try dsimp only at hq
   obtain ⟨r0, r1, r2, r3, r4, r5⟩ := rawStore_facts b w r hr
-  have hshift : q = Tile.Construction.Prefix.StationShift.northShift (Tile.Construction.Prefix.Store.sourceStoreY w) r ∨
+  have hshift : q = Tile.Construction.Prefix.StationShift.northShift
+      (Tile.Construction.Prefix.Store.sourceStoreY w) r ∨
       q = pos (-1) (Tile.Construction.Prefix.Store.sourceStoreY w) 2 := by
     split at hq
     · simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
@@ -285,25 +303,34 @@ private theorem doublePoints_facts (Y : ℤ) (p : Tile.Construction.Prefix.Nativ
     p.2.1 = Y ∧ 2 ≤ p.1 ∧ p.1 ≤ 4 ∧ -14 ≤ p.2.2 ∧ p.2.2 ≤ -1 := by
   have hr := Tile.Construction.Prefix.PathGeometry.doublePoints_rectangle Y p hp
   refine ⟨?_, hr⟩
-  simp only [Tile.Construction.Prefix.Tail.doublePoints, List.mem_append, List.mem_cons, List.mem_map,
+  simp only [Tile.Construction.Prefix.Tail.doublePoints, List.mem_append, List.mem_cons,
+      List.mem_map,
     List.mem_range, List.not_mem_nil, or_false, or_assoc] at hp
   rcases hp with ⟨k, -, rfl⟩ | rfl | rfl | ⟨k, -, rfl⟩ | rfl | ⟨k, -, rfl⟩ <;> rfl
 
 private theorem double_good (b w trig : Bool) (q : Position 3)
-    (hq : q ∈ Tile.Construction.Passes.Lift.SemanticGeometry.double w) : Good b w true trig (q 0) (q 1) (q 2) := by
+    (hq : q ∈ Tile.Construction.Passes.Lift.SemanticGeometry.double w) :
+        Good b w true trig (q 0) (q 1) (q 2) := by
   unfold Tile.Construction.Passes.Lift.SemanticGeometry.double at hq
   obtain ⟨i, -, rfl⟩ := List.mem_map.mp hq
-  have hp : Tile.Construction.Prefix.Tail.doublePoint (Tile.Construction.Prefix.Store.sourceStoreY w + 1) i ∈
-      Tile.Construction.Prefix.Tail.doublePoints (Tile.Construction.Prefix.Store.sourceStoreY w + 1) := by
+  have hp : Tile.Construction.Prefix.Tail.doublePoint
+      (Tile.Construction.Prefix.Store.sourceStoreY w + 1) i ∈
+      Tile.Construction.Prefix.Tail.doublePoints (Tile.Construction.Prefix.Store.sourceStoreY w +
+          1) := by
     unfold Tile.Construction.Prefix.Tail.doublePoint
     exact List.getElem_mem _
   change Good b w true trig
-    (Tile.Construction.Prefix.Tail.doublePoint (Tile.Construction.Prefix.Store.sourceStoreY w + 1) i).1
-    (Tile.Construction.Prefix.Tail.doublePoint (Tile.Construction.Prefix.Store.sourceStoreY w + 1) i).2.1
-    (Tile.Construction.Prefix.Tail.doublePoint (Tile.Construction.Prefix.Store.sourceStoreY w + 1) i).2.2
-  generalize Tile.Construction.Prefix.Tail.doublePoint (Tile.Construction.Prefix.Store.sourceStoreY w + 1) i = p at hp ⊢
+    (Tile.Construction.Prefix.Tail.doublePoint (Tile.Construction.Prefix.Store.sourceStoreY w + 1)
+        i).1
+    (Tile.Construction.Prefix.Tail.doublePoint (Tile.Construction.Prefix.Store.sourceStoreY w + 1)
+        i).2.1
+    (Tile.Construction.Prefix.Tail.doublePoint (Tile.Construction.Prefix.Store.sourceStoreY w + 1)
+        i).2.2
+  generalize Tile.Construction.Prefix.Tail.doublePoint
+      (Tile.Construction.Prefix.Store.sourceStoreY w + 1) i = p at hp ⊢
   obtain ⟨hy, hx1, hx2, hz1, hz2⟩ := doublePoints_facts _ p hp
-  exact good_of_down (by omega) (fun _ => ⟨by omega, Or.inl rfl, fun _ => ⟨by omega, fun _ _ => hy⟩⟩)
+  exact good_of_down (by omega) (fun _ => ⟨by omega, Or.inl rfl, fun _ =>
+      ⟨by omega, fun _ _ => hy⟩⟩)
 
 private theorem oddReturn_facts (w : Bool) (p : Tile.Construction.Prefix.NativeReturn.Pt)
     (hp : p ∈ Tile.Construction.Prefix.NativeReturn.oddReturnPoints w) :
@@ -314,7 +341,8 @@ private theorem oddReturn_facts (w : Bool) (p : Tile.Construction.Prefix.NativeR
     rfl <;> exact ⟨by simp, by simp, by simp⟩
 
 private theorem returning_good (b w tail trig : Bool) (q : Position 3)
-    (hq : q ∈ Tile.Construction.Passes.Lift.SemanticGeometry.returning w) : Good b w tail trig (q 0) (q 1) (q 2) := by
+    (hq : q ∈ Tile.Construction.Passes.Lift.SemanticGeometry.returning w) :
+        Good b w tail trig (q 0) (q 1) (q 2) := by
   unfold Tile.Construction.Passes.Lift.SemanticGeometry.returning at hq
   try dsimp only at hq
   obtain ⟨i, -, hq⟩ := List.mem_flatMap.mp hq
@@ -323,7 +351,8 @@ private theorem returning_good (b w tail trig : Bool) (q : Position 3)
       Tile.Construction.Prefix.NativeReturn.oddReturnPoints w := by
     unfold Tile.Construction.Prefix.NativeReturn.returnPoint
     exact List.getElem_mem _
-  have hq' : q = Tile.Construction.Prefix.StationShift.northShift (Tile.Construction.Prefix.Store.sourceStoreY w)
+  have hq' : q = Tile.Construction.Prefix.StationShift.northShift
+      (Tile.Construction.Prefix.Store.sourceStoreY w)
         (pos (Tile.Construction.Prefix.NativeReturn.returnPoint true w i).1
           (Tile.Construction.Prefix.NativeReturn.returnPoint true w i).2.1
           (Tile.Construction.Prefix.NativeReturn.returnPoint true w i).2.2) ∨
@@ -342,7 +371,8 @@ private theorem returning_good (b w tail trig : Bool) (q : Position 3)
     exact good_of_inner (by omega) (by omega) (by omega)
 
 private theorem lo_good (b w tail trig : Bool) (q : Position 3)
-    (hq : q ∈ [Tile.Construction.Prefix.StationShift.northShift (Tile.Construction.Prefix.Store.sourceStoreY w)
+    (hq : q ∈ [Tile.Construction.Prefix.StationShift.northShift
+        (Tile.Construction.Prefix.Store.sourceStoreY w)
       (pos 7 1 0)]) : Good b w tail trig (q 0) (q 1) (q 2) := by
   rw [List.mem_singleton] at hq
   subst hq
@@ -351,14 +381,17 @@ private theorem lo_good (b w tail trig : Bool) (q : Position 3)
   exact good_of_inner (by omega) (by omega) (by omega)
 
 private theorem marker_good (b w trig : Bool) (q : Position 3)
-    (hq : q ∈ Tile.Construction.Passes.Lift.SemanticGeometry.marker) : Good b w true trig (q 0) (q 1) (q 2) := by
+    (hq : q ∈ Tile.Construction.Passes.Lift.SemanticGeometry.marker) :
+        Good b w true trig (q 0) (q 1) (q 2) := by
   unfold Tile.Construction.Passes.Lift.SemanticGeometry.marker at hq
   obtain ⟨i, -, rfl⟩ := List.mem_map.mp hq
-  have hp : Tile.Construction.Prefix.Tail.markerPoint i ∈ Tile.Construction.Prefix.Tail.markerPoints := by
+  have hp : Tile.Construction.Prefix.Tail.markerPoint i ∈
+      Tile.Construction.Prefix.Tail.markerPoints := by
     unfold Tile.Construction.Prefix.Tail.markerPoint
     exact List.getElem_mem _
   change Good b w true trig (Tile.Construction.Prefix.Tail.markerPoint i).1
-    (Tile.Construction.Prefix.Tail.markerPoint i).2.1 (Tile.Construction.Prefix.Tail.markerPoint i).2.2
+    (Tile.Construction.Prefix.Tail.markerPoint i).2.1 (Tile.Construction.Prefix.Tail.markerPoint
+        i).2.2
   generalize Tile.Construction.Prefix.Tail.markerPoint i = p at hp ⊢
   have hz := Tile.Construction.Prefix.PathGeometry.marker_z_neg p hp
   have hx := Tile.Construction.Prefix.PathGeometry.marker_x_bounds p hp
@@ -366,14 +399,17 @@ private theorem marker_good (b w trig : Bool) (q : Position 3)
   exact good_of_down hz (fun _ => ⟨by omega, Or.inl rfl, fun _ => ⟨by omega, fun _ _ => by omega⟩⟩)
 
 private theorem backwrite_good (b w tail : Bool) (q : Position 3)
-    (hq : q ∈ Tile.Construction.Passes.Lift.SemanticGeometry.backwrite) : Good b w tail true (q 0) (q 1) (q 2) := by
+    (hq : q ∈ Tile.Construction.Passes.Lift.SemanticGeometry.backwrite) :
+        Good b w tail true (q 0) (q 1) (q 2) := by
   unfold Tile.Construction.Passes.Lift.SemanticGeometry.backwrite at hq
   obtain ⟨i, -, rfl⟩ := List.mem_map.mp hq
-  have hp : Tile.Construction.Prefix.Backwrite.backwritePoint i ∈ Tile.Construction.Prefix.Backwrite.backwritePoints := by
+  have hp : Tile.Construction.Prefix.Backwrite.backwritePoint i ∈
+      Tile.Construction.Prefix.Backwrite.backwritePoints := by
     unfold Tile.Construction.Prefix.Backwrite.backwritePoint
     exact List.getElem_mem _
   change Good b w tail true (Tile.Construction.Prefix.Backwrite.backwritePoint i).1
-    (Tile.Construction.Prefix.Backwrite.backwritePoint i).2.1 (Tile.Construction.Prefix.Backwrite.backwritePoint i).2.2
+    (Tile.Construction.Prefix.Backwrite.backwritePoint i).2.1
+        (Tile.Construction.Prefix.Backwrite.backwritePoint i).2.2
   generalize Tile.Construction.Prefix.Backwrite.backwritePoint i = p at hp ⊢
   have hz := Tile.Construction.Prefix.PathGeometry.backwrite_z_neg p hp
   have hx := Tile.Construction.Prefix.PathGeometry.backwrite_x_le p hp
@@ -387,14 +423,17 @@ private theorem getElem_succ_mem_drop_one {α : Type} :
     exact List.getElem_mem _
 
 private theorem guide_good (b w tail trig : Bool) (q : Position 3)
-    (hq : q ∈ Tile.Construction.Passes.Lift.SemanticGeometry.guide) : Good b w tail trig (q 0) (q 1) (q 2) := by
+    (hq : q ∈ Tile.Construction.Passes.Lift.SemanticGeometry.guide) :
+        Good b w tail trig (q 0) (q 1) (q 2) := by
   unfold Tile.Construction.Passes.Lift.SemanticGeometry.guide at hq
   obtain ⟨i, -, rfl⟩ := List.mem_map.mp hq
-  have hp : Tile.Construction.Prefix.Guide.thisPoint i ∈ Tile.Construction.Prefix.Guide.guidePoints.drop 1 :=
+  have hp : Tile.Construction.Prefix.Guide.thisPoint i ∈
+      Tile.Construction.Prefix.Guide.guidePoints.drop 1 :=
     getElem_succ_mem_drop_one Tile.Construction.Prefix.Guide.guidePoints i.val
       (by rw [Tile.Construction.Prefix.Guide.guide_length]; omega)
   change Good b w tail trig (Tile.Construction.Prefix.Guide.thisPoint i).1
-    (Tile.Construction.Prefix.Guide.thisPoint i).2.1 (Tile.Construction.Prefix.Guide.thisPoint i).2.2
+    (Tile.Construction.Prefix.Guide.thisPoint i).2.1 (Tile.Construction.Prefix.Guide.thisPoint
+        i).2.2
   generalize Tile.Construction.Prefix.Guide.thisPoint i = p at hp ⊢
   obtain ⟨hx8, hz0⟩ := Tile.Construction.Prefix.PathGeometry.guide_bounds p hp
   obtain ⟨hx31, heast⟩ := Tile.Construction.Prefix.PathGeometry.guide_east p hp
@@ -508,7 +547,8 @@ private theorem qcellOK_of_good {b w tail trig : Bool} {q : Position 3}
 piece of the source station. -/
 theorem qcell_ok (s : QState) (b : Bool) :
     ((qtemplate s b).map Prod.fst).all (qcellOK (qcls s b)) = true := by
-  rw [qtemplate_fst, qgeom_positions, ← Tile.Construction.Prefix.StationTemplateAgreement.sourceState_stationClass]
+  rw [qtemplate_fst,
+      qgeom_positions, ← Tile.Construction.Prefix.StationTemplateAgreement.sourceState_stationClass]
   unfold Tile.Construction.Prefix.Transition.stationClass
   apply List.all_eq_true.mpr
   intro q hq
@@ -548,7 +588,8 @@ private theorem guard_mem (b w tail trig : Bool) :
   exact store_write b w
 
 private theorem guard_not_mem (b w tail trig : Bool) :
-    nextReadGuard (!w) ∉ Tile.Construction.Passes.Lift.SemanticGeometry.positions b w tail trig := by
+    nextReadGuard (!w) ∉ Tile.Construction.Passes.Lift.SemanticGeometry.positions b w tail
+        trig := by
   intro h
   have hu := (positions_good b w tail trig _ h).1
   cases w <;> cases b <;> exact absurd ((hu (by decide)).2.2.2.2 rfl rfl) (by decide)

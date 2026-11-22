@@ -22,9 +22,11 @@ set_option autoImplicit false
 namespace Tile.Construction.Passes.Out.OutgoingStationChain
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
 open Tile.Construction.Passes.Out.OutgoingSource
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
 open Tile.Construction.Passes.Out.OutgoingPassWriters
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
@@ -74,7 +76,8 @@ theorem station_chain_writer {raw : RawSkeleton history} {N : Nat} (T : Tower ra
         · have eq : c' = c'' := Fin.ext (by omega)
           subst eq
           refine Or.inr ⟨rfl, ?_⟩
-          have hl : (b.source.moves b.frame.turn).length = ((S.st c').moves r.frame.turn).length := by
+          have hl : (b.source.moves b.frame.turn).length = ((S.st c').moves
+              r.frame.turn).length := by
             rw [hb, f1, f0]
           omega
       obtain ⟨a, ha, w, hw, ws, wf, wi⟩ :=

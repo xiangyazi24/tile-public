@@ -16,8 +16,8 @@ public import Tile.Construction.Prefix.ReaderChainJoin
 # R5 service model, file 1: installation layout for the chain-0 gate (BOARD I2)
 
 First file of the eight-file order of an earlier analysis §4, restricted to what the
-first milestone (one complete chain-0 gate transaction, `Tile.Construction.Model.ServiceGate`) needs.
-Every definition here is concrete; nothing is a hypothesis.
+first milestone (one complete chain-0 gate transaction, `Tile.Construction.Model.ServiceGate`)
+needs. Every definition here is concrete; nothing is a hypothesis.
 
 ## Side geometry (the source analysis §1.1)
 
@@ -29,22 +29,24 @@ The side convention is the one the R5 transit census is proved in:
 * `destination (b, s) = b + sideStep s`, `receivingSide (b, s) = opp s`;
 * `incoming b s = (b + sideStep s, opp s)` is the unique edge into side `s`
   of `b` (`eq_incoming_iff`, `incoming_destination`);
-* `embed_destination`: on `Tile.Construction.Encoding.GridLayout.slice` the destination is the geometric
-  neighbour `slice.embed b + vec (dirOf s)` used by `Tile.Construction.Chain.RetentionCommit.transit_strip`.
+* `embed_destination`: on `Tile.Construction.Encoding.GridLayout.slice` the destination is the
+  geometric neighbour `slice.embed b + vec (dirOf s)` used by
+  `Tile.Construction.Chain.RetentionCommit.transit_strip`.
 
 `slotSite` maps the three `Slot.outgoing` indices to the physical chains
 `0, 1, 3` (the source analysis §1.1: slot 2 is chain 3, not chain 2), and
-`exitSide winner j = Tile.Construction.Chain.RetentionCommit.face winner (slotSite j)`; chain 0 exits
-on the winning side itself (`exitSide_zero`).
+`exitSide winner j = Tile.Construction.Chain.RetentionCommit.face winner (slotSite j)`; chain 0
+exits on the winning side itself (`exitSide_zero`).
 
 ## The chain-0 gate and the receiver's first reader
 
 `gateCell n b s` is chain 0's final TDN gate of sender `b` running on side `s`:
-the landing cell `(leg n .c0tdn).landing 12` placed by `Tile.Construction.Chain.RetentionHome.place`.
-`readerCell n b s` is the cell above it, `Tile.Construction.Model.Scale.lift` of the landing, where
-the receiver's Q6SER first reader `LU` sits (in Q6SER's native frame these are
-`Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.initialGate = (−1,1,0)` and the launch cell `(−1,1,1)` of
-`entryMove_eq`).  Proved, for every `n` and every side:
+the landing cell `(leg n .c0tdn).landing 12` placed by
+`Tile.Construction.Chain.RetentionHome.place`. `readerCell n b s` is the cell above it,
+`Tile.Construction.Model.Scale.lift` of the landing, where the receiver's Q6SER first reader `LU`
+sits (in Q6SER's native frame these are
+`Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.initialGate = (−1,1,0)` and the launch cell
+`(−1,1,1)` of `entryMove_eq`).  Proved, for every `n` and every side:
 
 * `gateCell_eq_at`, `readerCell_eq_at`: both are cube offsets of the
   *destination* block; `gateCell_blockIndex`, `readerCell_blockIndex`: their
@@ -68,8 +70,8 @@ block, so `blk b` cannot be the geometric macroblock.
 ## Payload
 
 `Payload C M` is the subtype of delivered Q6SER words
-`Tile.Construction.Prefix.ReaderChainJoin.DeliveredInput.word` (header, fifteen counters, body, probe
-digits), the real wire grammar the receiver reads; every payload has length
+`Tile.Construction.Prefix.ReaderChainJoin.DeliveredInput.word` (header, fifteen counters, body,
+probe digits), the real wire grammar the receiver reads; every payload has length
 `C + 2` (`Payload.length_eq`).  Routing metadata (side, source, frame) is not in
 the payload.
 
@@ -92,7 +94,8 @@ abbrev slice : SliceEmbedding 2 3 := Tile.Construction.Encoding.GridLayout.slice
 
 /-! ## 1. Sides, destinations, incoming edges -/
 
-/-- The planar step of side `s`: the `xy` part of `Tile.Construction.Chain.RetentionCommit.dirOf s`. -/
+/-- The planar step of side `s`: the `xy` part of `Tile.Construction.Chain.RetentionCommit.dirOf
+s`. -/
 def sideStep (s : Side) : Macro := ![(dirOf s).1, (dirOf s).2.1]
 
 /-- The opposite side. -/
@@ -212,7 +215,8 @@ def readerCell (n : ℕ) (b : Macro) (s : Side) : Cell :=
   place n (slice.embed b) s.val (Tile.Construction.Model.Scale.lift ((leg n .c0tdn).landing 12))
 
 theorem recv_rotSide (n : ℕ) (s : Side) (z : ℤ) :
-    recv (Tile.Construction.Model.Scale.scaleR5 n) s (rotSide s (-32 * Lz n - 18, 17 * hz n + 285, z)) =
+    recv (Tile.Construction.Model.Scale.scaleR5 n) s (rotSide s
+        (-32 * Lz n - 18, 17 * hz n + 285, z)) =
       rotSide s (gX n, gY n, z) := by
   have hc := Tile.Construction.Chain.RetentionHome.scale_eq n
   fin_cases s <;>
@@ -222,13 +226,15 @@ theorem recv_rotSide (n : ℕ) (s : Side) (z : ℤ) :
 /-- The gate as a cube offset of the destination block. -/
 theorem gateCell_eq_at (n : ℕ) (b : Macro) (s : Side) :
     gateCell n b s = at_ n (slice.embed (destination (b, s))) (rotSide s (gX n, gY n, 0)) := by
-  rw [gateCell, Tile.Construction.Chain.RetentionCommit.place_eq_at, Tile.Construction.Chain.RetentionCommit.at_recv n _ s,
+  rw [gateCell, Tile.Construction.Chain.RetentionCommit.place_eq_at,
+      Tile.Construction.Chain.RetentionCommit.at_recv n _ s,
     embed_destination, rot_eq_rotSide, landing12_eq, recv_rotSide]
 
 /-- The reader as a cube offset of the destination block. -/
 theorem readerCell_eq_at (n : ℕ) (b : Macro) (s : Side) :
     readerCell n b s = at_ n (slice.embed (destination (b, s))) (rotSide s (gX n, gY n, 1)) := by
-  rw [readerCell, Tile.Construction.Chain.RetentionCommit.place_eq_at, Tile.Construction.Chain.RetentionCommit.at_recv n _ s,
+  rw [readerCell, Tile.Construction.Chain.RetentionCommit.place_eq_at,
+      Tile.Construction.Chain.RetentionCommit.at_recv n _ s,
     embed_destination, rot_eq_rotSide, landing12_eq]
   have : Tile.Construction.Model.Scale.lift ((-32 * Lz n - 18, 17 * hz n + 285, (0 : ℤ)) : Pt) =
       (-32 * Lz n - 18, 17 * hz n + 285, 1) := by
@@ -251,9 +257,11 @@ theorem inCube_rotSide (n : ℕ) (s : Side) (z : ℤ) (hz0 : 0 ≤ z) (hz1 : z �
 
 /-- **The reader lies in the destination's geometric block.** -/
 theorem readerCell_blockIndex (n : ℕ) (b : Macro) (s : Side) :
-    blockIndex (Tile.Construction.Model.Repr.blockScale n) (readerCell n b s) = slice.embed (destination (b, s)) := by
+    blockIndex (Tile.Construction.Model.Repr.blockScale n) (readerCell n b s) =
+        slice.embed (destination (b, s)) := by
   rw [readerCell_eq_at]
-  exact Tile.Construction.Chain.RetentionCommit.blockIndex_at n _ (inCube_rotSide n s 1 zero_le_one le_rfl)
+  exact Tile.Construction.Chain.RetentionCommit.blockIndex_at n _
+      (inCube_rotSide n s 1 zero_le_one le_rfl)
 
 theorem embed_injective : Function.Injective slice.embed :=
   slice.project_embed.injective

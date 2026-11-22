@@ -11,12 +11,13 @@ public import Tile.Construction.Select.CarriedWordSelection
 
 
 /-!
-# The physical SELECT pass computes `Tile.Construction.Passes.Out.CarriedWord.selectPass` (ROUND3 6.8; P9)
+# The physical SELECT pass computes `Tile.Construction.Passes.Out.CarriedWord.selectPass`
+(ROUND3 6.8; P9)
 
 The SELECT driver steps the effect-aware B2 bit machine one bit per station.
 This module shows that, read symbol by symbol, the machine *is* the word-level
-SELECT scan `Tile.Construction.Passes.Out.CarriedWord.selectStep`: on the six-bit encoding of `b2.py`
-(`enc`), with the act of each symbol supplied as the choice act of its bits,
+SELECT scan `Tile.Construction.Passes.Out.CarriedWord.selectStep`: on the six-bit encoding of
+`b2.py` (`enc`), with the act of each symbol supplied as the choice act of its bits,
 
 * the bits the stations write are the encoding of the symbols `selectStep`
   writes, and
@@ -40,10 +41,10 @@ carries cleared (`B` unstarred and undaggered, flags with EM and T clear).
 bits `P` of a rendered carried word; `selectStep` copies them unchanged, but
 the bit machine has no encoding for them, so the theorem is stated on
 `b2Word`s (every body symbol in the alphabet).  The composition with the
-paper's `Tile.Construction.Encoding.SelectionAutomaton.run` (`Tile.Construction.Select.CarriedWordSelection.select_pass_code`)
-therefore goes through the word with those symbols removed; `selectPass_strip`
-shows removing them changes neither the key nor the SELECT output on the
-remaining symbols.
+paper's `Tile.Construction.Encoding.SelectionAutomaton.run`
+(`Tile.Construction.Select.CarriedWordSelection.select_pass_code`) therefore goes through the word
+with those symbols removed; `selectPass_strip` shows removing them changes neither the key nor the
+SELECT output on the remaining symbols.
 -/
 
 set_option autoImplicit false
@@ -119,7 +120,8 @@ theorem tableScan_fst : ∀ (s : ℕ) (w : List (Bool × Bool)), (D.tableScan s 
 
 theorem tableScan_append : ∀ (s : ℕ) (l1 l2 : List (Bool × Bool)),
     D.tableScan s (l1 ++ l2) =
-      ((D.tableScan (D.tableScan s l1).1 l2).1, (D.tableScan s l1).2 ++ (D.tableScan (D.tableScan s l1).1 l2).2)
+      ((D.tableScan (D.tableScan s l1).1 l2).1, (D.tableScan s l1).2 ++
+          (D.tableScan (D.tableScan s l1).1 l2).2)
   | _, [], _ => rfl
   | s, σ :: l1, l2 => by
       simp only [List.cons_append, tableScan]

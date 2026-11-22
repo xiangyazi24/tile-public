@@ -17,15 +17,22 @@ strict disjunct of `SourceTransport.Source f`. -/
 set_option autoImplicit false
 namespace Tile.Construction.Tower.RecordReindex
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
@@ -171,7 +178,8 @@ def outgoingReindex (f : Nat → Nat) (r : Occurrence) : Occurrence where
   frame_eq := outgoing_frameCompatible_reindex f r.source r.frame r.frame_eq
   nonemptyWord := by rw [outgoing_bits_reindex]; exact r.nonemptyWord
   index := Fin.cast (congrArg List.length
-    (Tile.Construction.Tower.LineageTransport.outgoing_moves_reindex f r.source r.frame.turn)).symm r.index
+    (Tile.Construction.Tower.LineageTransport.outgoing_moves_reindex f r.source r.frame.turn)).symm
+        r.index
   choice := r.choice.map (EntryRef.reindex f)
   choice_eq := by
     rw [Option.isSome_map,outgoing_choiceReached_reindex]
@@ -225,7 +233,8 @@ theorem dispatchPiece_frame (f : Nat → Nat) (piece : Dispatch.SourcePiece) :
 
 theorem dispatchReindex_move (f : Nat → Nat) (r : Dispatch.Occurrence) :
     ((dispatchReindex f r).position,(dispatchReindex f r).tile) = (r.position,r.tile) := by
-  have h := get_cast_eq (Tile.Construction.Tower.LineageTransport.dispatch_moves_reindex f r.source) r.index
+  have h := get_cast_eq (Tile.Construction.Tower.LineageTransport.dispatch_moves_reindex f r.source)
+      r.index
   have frame : (dispatchReindex f r).frame = r.frame := dispatchPiece_frame f r.source
   unfold Dispatch.Occurrence.position Dispatch.Occurrence.tile Dispatch.Occurrence.localMove
   rw [frame]
@@ -235,7 +244,8 @@ theorem dispatchReindex_move (f : Nat → Nat) (r : Dispatch.Occurrence) :
 theorem outgoingReindex_move (f : Nat → Nat) (r : Occurrence) :
     ((outgoingReindex f r).position,(outgoingReindex f r).tile) = (r.position,r.tile) := by
   have h := get_cast_eq
-    (Tile.Construction.Tower.LineageTransport.outgoing_moves_reindex f r.source r.frame.turn) r.index
+    (Tile.Construction.Tower.LineageTransport.outgoing_moves_reindex f r.source r.frame.turn)
+        r.index
   unfold Occurrence.position Occurrence.tile Occurrence.localMove
   simp only [outgoingReindex, List.get_eq_getElem] at h ⊢
   rw [h]

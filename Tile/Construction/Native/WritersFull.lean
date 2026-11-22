@@ -111,9 +111,10 @@ open Tile.Construction.Chain.RegionOwned (InLaneBox)
 open Tile.Construction.Passes.Tdn.KSep (Kind kCells slotOK)
 open Tile.Construction.Head.EvenTemplates (IsFinal tdnEven evenTemplates)
 
-/- Re-export so existing qualified references (`Tile.Construction.Native.WritersFull.evenTemplates`, etc.)
-keep resolving after `IsFinal`/`tdnEven`/`evenTemplates` moved to `Tile.Construction.Head.EvenTemplates` to let
-`Tile.Construction.Model.Witness` use `evenTemplates` without an import cycle (the source analysis). -/
+/- Re-export so existing qualified references (`Tile.Construction.Native.WritersFull.evenTemplates`,
+etc.) keep resolving after `IsFinal`/`tdnEven`/`evenTemplates` moved to
+`Tile.Construction.Head.EvenTemplates` to let `Tile.Construction.Model.Witness` use `evenTemplates`
+without an import cycle (the source analysis). -/
 export Tile.Construction.Head.EvenTemplates (IsFinal tdnEven evenTemplates)
 
 /-! ## 1. The odd Q6SER lane -/
@@ -134,8 +135,10 @@ theorem Lz_eq (n : ℕ) : Lz n = (Tile.Construction.Model.PayloadScale.r5C n : �
   omega
 
 /-- **Every odd Q6SER cell of a column `j < wordLengthR5 n` is in the lane box**
-(`Tile.Construction.Native.RegionShallow.qGeoBoxOK`: `x ∈ [-98, 31]`, `y ∈ [-1, 25]`, `z ∈ [-18, 7]`). -/
-theorem q6_box (n : ℕ) {j g : ℕ} (hj : j < Tile.Construction.Model.Scale.wordLengthR5 n) (hg : g < 7)
+(`Tile.Construction.Native.RegionShallow.qGeoBoxOK`: `x ∈ [-98, 31]`, `y ∈ [-1, 25]`, `z ∈ [-18,
+7]`). -/
+theorem q6_box (n : ℕ) {j g : ℕ} (hj : j < Tile.Construction.Model.Scale.wordLengthR5 n)
+    (hg : g < 7)
     {q : ℤ × ℤ × ℤ} (hq : q ∈ qGeo true g) :
     InLaneBox n (Tile.Construction.Model.PayloadScale.r5C n) 0 (cp (j : ℤ) q) := by
   have hbox := Tile.Construction.Native.RegionShallow.qGeoBoxOK_true
@@ -145,7 +148,8 @@ theorem q6_box (n : ℕ) {j g : ℕ} (hj : j < Tile.Construction.Model.Scale.wor
   obtain ⟨c0, c1, c2⟩ := cp_coords (j : ℤ) q
   have hC := Tile.Construction.Model.PayloadScale.r5C_add_two n
   have hh := (Tile.Construction.Chain.RegionOwned.scale_facts n).2.2.2
-  refine ⟨Tile.Construction.Model.PayloadScale.r5C_le_Lz n, by simpa using hh, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨Tile.Construction.Model.PayloadScale.r5C_le_Lz n, by simpa using hh, ?_, ?_, ?_, ?_, ?_,
+      ?_⟩
   · rw [c0]; omega
   · rw [c0]; omega
   · rw [c1]; omega
@@ -163,19 +167,24 @@ theorem q6_box (n : ℕ) {j g : ℕ} (hj : j < Tile.Construction.Model.Scale.wor
 receiver depth `≥ 123`. -/
 theorem offFace_depth {n C K : ℕ} {q : Position 3} (hb : InLaneBox n C K q) (hy : q 1 ≤ 8)
     (s f : Fin 4) (hne : f ≠ s) :
-    123 ≤ Tile.Construction.Native.RetentionNotch.depthOf (Tile.Construction.Model.Repr.halfScale n) f (lanePt n s q) := by
+    123 ≤ Tile.Construction.Native.RetentionNotch.depthOf (Tile.Construction.Model.Repr.halfScale n)
+        f (lanePt n s q) := by
   obtain ⟨hH, hgap, hL, hh⟩ := Tile.Construction.Chain.RegionOwned.scale_facts n
   have := hb.hC; have := hb.x_lo; have := hb.x_hi; have := hb.y_lo
   rw [hH]
   fin_cases s <;> fin_cases f <;>
-    simp [Tile.Construction.Native.RetentionNotch.depthOf, Tile.Construction.Intake.Lane.lanePt, rotSide, gX, gY] at hne ⊢ <;>
+    simp [Tile.Construction.Native.RetentionNotch.depthOf, Tile.Construction.Intake.Lane.lanePt,
+        rotSide, gX, gY] at hne ⊢ <;>
     omega
 
 theorem face_of_vec_eq (f g : Fin 4)
-    (h : Tile.Construction.Chain.RetentionHome.vec (Tile.Construction.Chain.RetentionCommit.dirOf f) =
-      Tile.Construction.Chain.RetentionHome.vec (Tile.Construction.Chain.RetentionCommit.dirOf g)) : f = g := by
+    (h : Tile.Construction.Chain.RetentionHome.vec (Tile.Construction.Chain.RetentionCommit.dirOf
+        f) =
+      Tile.Construction.Chain.RetentionHome.vec (Tile.Construction.Chain.RetentionCommit.dirOf g)) :
+          f = g := by
   fin_cases f <;> fin_cases g <;>
-    simp [Tile.Construction.Chain.RetentionCommit.dirOf, Tile.Construction.Chain.RetentionHome.vec] at h ⊢
+    simp [Tile.Construction.Chain.RetentionCommit.dirOf, Tile.Construction.Chain.RetentionHome.vec]
+        at h ⊢
 
 /-- **A shallow crossing of a lane cell is a final TDN cell in the consumer
 frame** (any templates): if the lane cell `q` of edge `e` (lane box, chain
@@ -205,53 +214,69 @@ theorem shallow_final {n C K : ℕ} {tpl : PassTemplates n} {q : Position 3}
   subst hsrc
   obtain ⟨side, s, i, hlo, hhi, u, hu, hp⟩ := hc.1.1
   have hne := hc.1.2
-  have hout : ¬ InCube (Tile.Construction.Model.Repr.halfScale n) (Tile.Construction.Model.Scale.rot ((leg n s).place i u) side) := by
+  have hout : ¬ InCube (Tile.Construction.Model.Repr.halfScale n)
+      (Tile.Construction.Model.Scale.rot ((leg n s).place i u) side) := by
     intro hin
     apply hne
     rw [hp, Tile.Construction.Chain.RetentionCommit.place_eq_at]
     exact Tile.Construction.Chain.RetentionCommit.blockIndex_at n _ hin
-  have hs := Tile.Construction.Chain.RetentionCommit.strip_of_outside n side s i u hlo hhi (tpl.box s i u hu) hout
+  have hs := Tile.Construction.Chain.RetentionCommit.strip_of_outside n side s i u hlo hhi
+      (tpl.box s i u hu) hout
   have hsrcblk : blockIndex (Tile.Construction.Model.Repr.blockScale n) (laneCell n e q) =
-      slice.embed e.1 + Tile.Construction.Chain.RetentionHome.vec (Tile.Construction.Chain.RetentionCommit.dirOf
+      slice.embed e.1 + Tile.Construction.Chain.RetentionHome.vec
+          (Tile.Construction.Chain.RetentionCommit.dirOf
         (Tile.Construction.Chain.RetentionCommit.face side s)) := by
     rw [hp, Tile.Construction.Chain.RetentionCommit.place_eq_at,
-      Tile.Construction.Chain.RetentionCommit.at_recv n (slice.embed e.1) (Tile.Construction.Chain.RetentionCommit.face side s)]
+      Tile.Construction.Chain.RetentionCommit.at_recv n (slice.embed e.1)
+          (Tile.Construction.Chain.RetentionCommit.face side s)]
     exact Tile.Construction.Chain.RetentionCommit.blockIndex_at n _
-      (Tile.Construction.Chain.RetentionCommit.inCube_of_inStrip (Tile.Construction.Chain.RetentionCommit.half_ge' n) hs)
+      (Tile.Construction.Chain.RetentionCommit.inCube_of_inStrip
+          (Tile.Construction.Chain.RetentionCommit.half_ge' n) hs)
   rw [Tile.Construction.Chain.RegionOwned.deep_home hb e, embed_destination e] at hsrcblk
   have hf : Tile.Construction.Chain.RetentionCommit.face side s = e.2 :=
     (face_of_vec_eq e.2 _ (add_left_cancel hsrcblk)).symm
-  have hcoordE : Tile.Construction.Chain.RetentionCommit.recv (Tile.Construction.Model.Scale.scaleR5 n) e.2
+  have hcoordE : Tile.Construction.Chain.RetentionCommit.recv
+      (Tile.Construction.Model.Scale.scaleR5 n) e.2
       (Tile.Construction.Model.Scale.rot ((leg n s).place i u) side) = lanePt n e.2 q := by
     have h := hp
     unfold Tile.Construction.Intake.Lane.laneCell at h
     rw [Tile.Construction.Chain.RetentionCommit.place_eq_at,
-      Tile.Construction.Chain.RetentionCommit.at_recv n (slice.embed e.1) (Tile.Construction.Chain.RetentionCommit.face side s), hf,
+      Tile.Construction.Chain.RetentionCommit.at_recv n (slice.embed e.1)
+          (Tile.Construction.Chain.RetentionCommit.face side s), hf,
       ← embed_destination e] at h
-    have h' := congrArg (Tile.Construction.Model.ServiceModel.centred n (slice.embed (destination e))) h
+    have h' := congrArg (Tile.Construction.Model.ServiceModel.centred n
+        (slice.embed (destination e))) h
     simpa only [Tile.Construction.Model.ServiceModel.centred_at] using h'.symm
-  have hcoordF : Tile.Construction.Chain.RetentionCommit.recv (Tile.Construction.Model.Scale.scaleR5 n) (Tile.Construction.Chain.RetentionCommit.face side s)
+  have hcoordF : Tile.Construction.Chain.RetentionCommit.recv
+      (Tile.Construction.Model.Scale.scaleR5 n) (Tile.Construction.Chain.RetentionCommit.face side
+      s)
       (Tile.Construction.Model.Scale.rot ((leg n s).place i u) side) =
       lanePt n (Tile.Construction.Chain.RetentionCommit.face side s) q := by
     rw [hf]; exact hcoordE
-  have hd : 113 ≤ Tile.Construction.Native.RetentionNotch.depthOf (Tile.Construction.Model.Repr.halfScale n) (Tile.Construction.Chain.RetentionCommit.face side s)
-      (Tile.Construction.Chain.RetentionCommit.recv (Tile.Construction.Model.Scale.scaleR5 n) (Tile.Construction.Chain.RetentionCommit.face side s)
+  have hd : 113 ≤ Tile.Construction.Native.RetentionNotch.depthOf
+      (Tile.Construction.Model.Repr.halfScale n) (Tile.Construction.Chain.RetentionCommit.face side
+      s)
+      (Tile.Construction.Chain.RetentionCommit.recv (Tile.Construction.Model.Scale.scaleR5 n)
+          (Tile.Construction.Chain.RetentionCommit.face side s)
         (Tile.Construction.Model.Scale.rot ((leg n s).place i u) side)) := by
     rw [hf, hcoordE, Tile.Construction.Chain.CrossSelectedDepth.selected_depth]
     omega
   obtain ⟨hsite, hdepth, -⟩ :=
-    Tile.Construction.Native.RetentionNotch.notch_is_tdn12 n side s i u hlo hhi (tpl.box s i u hu) hout hd
+    Tile.Construction.Native.RetentionNotch.notch_is_tdn12 n side s i u hlo hhi (tpl.box s i u hu)
+        hout hd
   rw [hf, hcoordE, Tile.Construction.Chain.CrossSelectedDepth.selected_depth] at hdepth
   have hx := Tile.Construction.Chain.CrossFinalX.final_local_x n side s i u q hsite hcoordF
   have hz := congrFun hp 2
   have hslic : (slice.embed e.1) 2 = 0 := rfl
-  rw [Tile.Construction.Chain.CrossStageDepth.laneCell_z, Tile.Construction.Chain.RetentionHome.place_z, hslic, mul_zero, zero_add,
+  rw [Tile.Construction.Chain.CrossStageDepth.laneCell_z,
+      Tile.Construction.Chain.RetentionHome.place_z, hslic, mul_zero, zero_add,
     Tile.Construction.Chain.CrossFinalZ.final_site_z n s i u hsite] at hz
   exact ⟨side, s, i, u, hlo, hhi, hu, hsite, hx.symm, by omega, by omega⟩
 
 /-! ## 5. Even final passes -/
 
-theorem tdnEven_sub (n : ℕ) {v : Pt} (hv : v ∈ tdnEven n) : v ∈ Tile.Construction.Chain.Templates.tdnCells n := by
+theorem tdnEven_sub (n : ℕ) {v : Pt} (hv : v ∈ tdnEven n) : v ∈
+    Tile.Construction.Chain.Templates.tdnCells n := by
   obtain ⟨bb, w, u, hw, q, hq, rfl⟩ := hv
   exact ⟨false, bb, w, u, hw, q, hq, rfl⟩
 
@@ -301,7 +326,8 @@ theorem q6_not_cross (n : ℕ) {b c : Macro} {p : Cell}
       shallow_final hbox (by rw [c1]; exact hqy) (by omega) e b hp
     obtain ⟨m, k, κ, c', hm, hc', hk, rfl⟩ := tdnEven_shape n (hu.2 hfin)
     obtain ⟨a0, a1, a2⟩ := Tile.Construction.Model.ServiceSeam.cAt_consumer_coords m k c'
-    have heq : Tile.Construction.Passes.Tdn.KPass.cAt (Tile.Construction.Passes.Tdn.KPass.consumerBase m)
+    have heq :
+        Tile.Construction.Passes.Tdn.KPass.cAt (Tile.Construction.Passes.Tdn.KPass.consumerBase m)
         (Tile.Construction.Passes.Tdn.KPass.slot c' k) = cp (j : ℤ) q := by
       apply Tile.Construction.Passes.Tdn.KPass.pos_ext
       · rw [a0]; simp only at hx; omega
@@ -311,7 +337,8 @@ theorem q6_not_cross (n : ℕ) {b c : Macro} {p : Cell}
     have hjm : j ≤ m := by
       have : (j : ℤ) < Lz n := by unfold Lz; exact_mod_cast hj
       omega
-    have hg' := Tile.Construction.Model.ServiceSeam.seam_static_guards false κ hc' m k hk hg hq6 j hjm heq
+    have hg' := Tile.Construction.Model.ServiceSeam.seam_static_guards false κ hc' m k hk hg hq6 j
+        hjm heq
     have : isGuard q = true := by rcases hg' with rfl | rfl <;> decide
     rw [hguard] at this
     exact Bool.false_ne_true this

@@ -271,7 +271,8 @@ structure Obligations (S : System d Label) (index : PortIndex d Label) : Prop wh
 
 /-! ### The pass -/
 
-/-! ### Separation from per-entry extent bounds (as `Tile.Construction.Passes.Driver.Driver.Extent`) -/
+/-! ### Separation from per-entry extent bounds (as
+`Tile.Construction.Passes.Driver.Driver.Extent`) -/
 
 /-- Per-entry bounds along one axis from which both separation obligations
 follow. -/

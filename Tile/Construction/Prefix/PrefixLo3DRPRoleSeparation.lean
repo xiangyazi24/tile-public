@@ -27,7 +27,8 @@ private def PrivateLabel (a : String) : Prop := a.toList[7]? ≠ some 'n'
 private def PrivateTile (t : PhysicalTile 3 String) : Prop :=
   ∀ d a, t d = some a → PrivateLabel a
 
-private theorem drp_private (a : String) : PrivateLabel (Tile.Construction.Labels.DRPString.drp a) := by
+private theorem drp_private (a : String) : PrivateLabel
+    (Tile.Construction.Labels.DRPString.drp a) := by
   simp [PrivateLabel, Tile.Construction.Labels.DRPString.drp, String.toList_append]
 
 /-! The source spelling has a fixed literal head. Its state and transition
@@ -53,7 +54,8 @@ private theorem nativeLabel_private (g : Tile.Construction.Prefix.ProbeReader.La
     | north port =>
       cases port <;>
         (dsimp only [Tile.Construction.Prefix.ProbeReader.labelSpell,
-          Tile.Construction.Prefix.ProbeReader.northPortSpell, Tile.Construction.Prefix.ProbeReader.northBase]
+          Tile.Construction.Prefix.ProbeReader.northPortSpell,
+              Tile.Construction.Prefix.ProbeReader.northBase]
          simp only [String.append_assoc]
          exact SourcePre.append (SourcePre.lit (by decide)) _)
     | guide p s port =>
@@ -67,7 +69,8 @@ private theorem nativeLabel_private (g : Tile.Construction.Prefix.ProbeReader.La
       simp only [String.append_assoc]
       exact SourcePre.append (SourcePre.lit (by decide)) _
   obtain ⟨tail, ht⟩ := hp
-  obtain ⟨rest, hr⟩ := Tile.Construction.Labels.ProbeTailStringReplacePrefix.replace_prefix_of_first_byte
+  obtain ⟨rest, hr⟩ :=
+      Tile.Construction.Labels.ProbeTailStringReplacePrefix.replace_prefix_of_first_byte
     "c43-r1-" tail "PROBE6.BAD" "DRP.c" (by decide) (by
       intro i hi
       change i < 7 at hi
@@ -78,7 +81,8 @@ private theorem nativeLabel_private (g : Tile.Construction.Prefix.ProbeReader.La
   rw [ht,hr,ho]
   exact drp_private out
 
-private theorem native_tile_private (t : PhysicalTile 3 Tile.Construction.Prefix.ProbeReader.Label) :
+private theorem native_tile_private (t : PhysicalTile 3
+    Tile.Construction.Prefix.ProbeReader.Label) :
     PrivateTile (GlueLift.liftTile Tile.Construction.Labels.DRPSourceNative.nativeLabel t) := by
   intro d a ha
   obtain ⟨g, _, rfl⟩ := Option.map_eq_some_iff.mp ha
@@ -86,9 +90,11 @@ private theorem native_tile_private (t : PhysicalTile 3 Tile.Construction.Prefix
 
 private theorem station_private (p b : Bool) (t : PhysicalTile 3 String)
     (ht : t ∈ Tile.Construction.Labels.DRPString.stationTiles p b) : PrivateTile t := by
-  simp only [Tile.Construction.Labels.DRPString.stationTiles, List.mem_append, List.mem_singleton] at ht
+  simp only [Tile.Construction.Labels.DRPString.stationTiles, List.mem_append, List.mem_singleton]
+      at ht
   rcases ht with (ht | ht) | rfl
-  · simp only [Tile.Construction.Labels.DRPSourceNative.nativeTiles, Tile.Construction.Labels.DRPSourceNative.nativePiece,
+  · simp only [Tile.Construction.Labels.DRPSourceNative.nativeTiles,
+      Tile.Construction.Labels.DRPSourceNative.nativePiece,
       List.mem_map] at ht
     obtain ⟨_, ⟨⟨q,u⟩, _, rfl⟩, rfl⟩ := ht
     exact native_tile_private u
@@ -98,11 +104,13 @@ private theorem station_private (p b : Bool) (t : PhysicalTile 3 String)
     unfold Tile.Construction.Labels.DRPString.stationFork at ha
     split_ifs at ha <;> cases ha <;> apply drp_private
 
-private theorem serial_private (points : List Tile.Construction.Labels.DRPString.Pt) (producer : Tile.Construction.Labels.DRPString.Pt)
+private theorem serial_private (points : List Tile.Construction.Labels.DRPString.Pt)
+    (producer : Tile.Construction.Labels.DRPString.Pt)
     (incoming : String) (edge : Nat → String) (finalFace : Direction 3 × String)
     (hin : PrivateLabel incoming) (hedge : ∀ n, PrivateLabel (edge n))
     (hfinal : PrivateLabel finalFace.2) (i : Fin points.length) :
-    PrivateTile (Tile.Construction.Labels.DRPString.serialTile points producer incoming edge finalFace i) := by
+    PrivateTile (Tile.Construction.Labels.DRPString.serialTile points producer incoming edge
+        finalFace i) := by
   intro d a ha
   by_cases hz : i.val = 0 <;> by_cases hn : i.val + 1 < points.length
   all_goals
@@ -110,11 +118,13 @@ private theorem serial_private (points : List Tile.Construction.Labels.DRPString
     split_ifs at ha <;> cases ha
   all_goals first | exact hin | exact hedge _ | exact hfinal
 
-private theorem serial_list_private (points : List Tile.Construction.Labels.DRPString.Pt) (producer : Tile.Construction.Labels.DRPString.Pt)
+private theorem serial_list_private (points : List Tile.Construction.Labels.DRPString.Pt)
+    (producer : Tile.Construction.Labels.DRPString.Pt)
     (incoming : String) (edge : Nat → String) (finalFace : Direction 3 × String)
     (hin : PrivateLabel incoming) (hedge : ∀ n, PrivateLabel (edge n))
     (hfinal : PrivateLabel finalFace.2) (t : PhysicalTile 3 String)
-    (ht : t ∈ Tile.Construction.Labels.DRPString.serialTiles points producer incoming edge finalFace) :
+    (ht : t ∈ Tile.Construction.Labels.DRPString.serialTiles points producer incoming edge
+        finalFace) :
     PrivateTile t := by
   obtain ⟨i, _, rfl⟩ := List.mem_map.mp ht
   exact serial_private points producer incoming edge finalFace hin hedge hfinal i
@@ -129,23 +139,32 @@ private theorem lower_edge_private (p : Bool) (key : String) (first : Bool) (n :
     PrivateLabel (Tile.Construction.Labels.DRPString.lowerEdge p key first n) := drp_private _
 
 private theorem tail_private (p : Bool) (key : String) (x : Int)
-    (t : PhysicalTile 3 String) (ht : t ∈ Tile.Construction.Labels.DRPString.tailTiles p key x) : PrivateTile t :=
+    (t : PhysicalTile 3 String) (ht : t ∈ Tile.Construction.Labels.DRPString.tailTiles p key x) :
+        PrivateTile t :=
   serial_list_private (Tile.Construction.Labels.DRPString.tailPoints x) (x,1,0)
-    (Tile.Construction.Labels.DRPString.drp ("reset-start[" ++ Tile.Construction.Labels.DRPString.parityText p ++ "," ++ key ++ "]"))
-    (Tile.Construction.Labels.DRPString.routeEdge p key "tail") (xm, Tile.Construction.Labels.DRPString.routePort p key "reset-tail-fork")
+    (Tile.Construction.Labels.DRPString.drp ("reset-start[" ++
+        Tile.Construction.Labels.DRPString.parityText p ++ "," ++ key ++ "]"))
+    (Tile.Construction.Labels.DRPString.routeEdge p key "tail")
+        (xm, Tile.Construction.Labels.DRPString.routePort p key "reset-tail-fork")
     (drp_private _) (edge_private p key "tail")
     (route_label_private p key "reset-tail-fork") t ht
 private theorem lower_private (p : Bool) (key : String) (x : Int) (first : Bool)
-    (t : PhysicalTile 3 String) (ht : t ∈ Tile.Construction.Labels.DRPString.lowerTiles p key x first) : PrivateTile t :=
+    (t : PhysicalTile 3 String) (ht : t ∈ Tile.Construction.Labels.DRPString.lowerTiles p key x
+        first) : PrivateTile t :=
   serial_list_private (Tile.Construction.Labels.DRPString.lowerPoints x first) (x,8,5)
-    (Tile.Construction.Labels.DRPString.lowerPort p key first) (Tile.Construction.Labels.DRPString.lowerEdge p key first)
-    (xm, Tile.Construction.Labels.DRPString.routePort p key "reset-west-in") (lower_label_private p key first)
+    (Tile.Construction.Labels.DRPString.lowerPort p key first)
+        (Tile.Construction.Labels.DRPString.lowerEdge p key first)
+    (xm, Tile.Construction.Labels.DRPString.routePort p key "reset-west-in")
+        (lower_label_private p key first)
     (lower_edge_private p key first) (route_label_private p key "reset-west-in") t ht
 private theorem west_private (p : Bool) (key : String) (x : Int)
-    (t : PhysicalTile 3 String) (ht : t ∈ Tile.Construction.Labels.DRPString.westTiles p key x) : PrivateTile t :=
+    (t : PhysicalTile 3 String) (ht : t ∈ Tile.Construction.Labels.DRPString.westTiles p key x) :
+        PrivateTile t :=
   serial_list_private (Tile.Construction.Labels.DRPString.westPoints x) (x-1,8,5)
-    (Tile.Construction.Labels.DRPString.routePort p key "reset-west-in") (Tile.Construction.Labels.DRPString.routeEdge p key "west")
-    (xm, Tile.Construction.Labels.DRPString.routePort p key "reset-arrive") (route_label_private p key "reset-west-in")
+    (Tile.Construction.Labels.DRPString.routePort p key "reset-west-in")
+        (Tile.Construction.Labels.DRPString.routeEdge p key "west")
+    (xm, Tile.Construction.Labels.DRPString.routePort p key "reset-arrive")
+        (route_label_private p key "reset-west-in")
     (edge_private p key "west") (route_label_private p key "reset-arrive") t ht
 private theorem tail_fork_private (p : Bool) (key : String) :
     PrivateTile (Tile.Construction.Labels.DRPString.tailFork p key) := by
@@ -158,20 +177,25 @@ private theorem middle_fork_private (p : Bool) (key : String) :
   unfold Tile.Construction.Labels.DRPString.middleFork at ha
   split_ifs at ha <;> cases ha <;> apply drp_private
 private theorem launch_private (p cont : Bool) :
-    PrivateLabel (if cont then Tile.Construction.Labels.DRPString.contLaunch p else Tile.Construction.Labels.DRPString.oldLaunch p) := by
+    PrivateLabel (if cont then Tile.Construction.Labels.DRPString.contLaunch p else
+                                Tile.Construction.Labels.DRPString.oldLaunch p) := by
   cases cont <;> cases p <;>
-    simp [PrivateLabel, Tile.Construction.Labels.DRPString.contLaunch, Tile.Construction.Labels.DRPString.oldLaunch, Tile.Construction.Labels.DRPString.drp,
+    simp [PrivateLabel, Tile.Construction.Labels.DRPString.contLaunch,
+        Tile.Construction.Labels.DRPString.oldLaunch, Tile.Construction.Labels.DRPString.drp,
       String.toList_append]
 private theorem head_private (p cont : Bool) (key : String)
     (t : PhysicalTile 3 String)
     (ht : t ∈ Tile.Construction.Labels.DRPString.headTiles p key
-      (if cont then Tile.Construction.Labels.DRPString.contLaunch p else Tile.Construction.Labels.DRPString.oldLaunch p)) : PrivateTile t :=
-  serial_list_private Tile.Construction.Labels.DRPString.headPoints (-1,8,5) _ _ _ (route_label_private p key "reset-upper")
+      (if cont then Tile.Construction.Labels.DRPString.contLaunch p else
+                      Tile.Construction.Labels.DRPString.oldLaunch p)) : PrivateTile t :=
+  serial_list_private Tile.Construction.Labels.DRPString.headPoints (-1,8,5) _ _ _
+      (route_label_private p key "reset-upper")
     (edge_private p key "head") (launch_private p cont) t ht
 
 private theorem route_private (p cont : Bool) (n : Fin 5) (t : PhysicalTile 3 String)
     (ht : t ∈ Tile.Construction.Labels.DRPString.routeTiles p cont n) : PrivateTile t := by
-  simp only [Tile.Construction.Labels.DRPString.routeTiles, List.mem_append, List.mem_singleton] at ht
+  simp only [Tile.Construction.Labels.DRPString.routeTiles, List.mem_append, List.mem_singleton]
+      at ht
   rcases ht with ((ht | rfl) | ht) | ht
   · exact tail_private _ _ _ t ht
   · exact tail_fork_private _ _
@@ -195,7 +219,9 @@ theorem raw_zm_private (i : Tile.Construction.Labels.DRPString.SourceRole) :
     · exact route_private _ _ _ _
         (List.mem_of_mem_dropLast (List.getElem_mem k.isLt))
     · intro d a ha
-      simp only [Tile.Construction.Labels.DRPString.rawGen, Tile.Construction.Labels.DRPString.routeHead, Tile.Construction.Labels.DRPString.headTile] at ha
+      simp only [Tile.Construction.Labels.DRPString.rawGen,
+          Tile.Construction.Labels.DRPString.routeHead, Tile.Construction.Labels.DRPString.headTile]
+          at ha
       split_ifs at ha <;> cases ha
       · exact edge_private p (Tile.Construction.Labels.DRPString.keyText cont) "head" 49
       · exact launch_private p true
@@ -209,7 +235,8 @@ theorem repaired_zm_private :
     match Tile.Construction.Labels.DRPString.repairedHead zm with
     | none => True
     | some a => a.toList[7]? ≠ some 'n' := by
-  simp [Tile.Construction.Labels.DRPString.repairedHead, Tile.Construction.Labels.DRPString.headTile, Tile.Construction.Labels.DRPString.routeEdge,
+  simp [Tile.Construction.Labels.DRPString.repairedHead,
+      Tile.Construction.Labels.DRPString.headTile, Tile.Construction.Labels.DRPString.routeEdge,
     Tile.Construction.Labels.DRPString.routeLabel, Tile.Construction.Labels.DRPString.drp, zm, zp]
 
 #print axioms raw_zm_private

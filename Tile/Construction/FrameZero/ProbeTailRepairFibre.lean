@@ -20,7 +20,8 @@ North and guide labels have a different fixed prefix from reset-start labels.
 Thus a tile carrying either on `yp` cannot trigger the terminal-fork repair;
 conversely, a retagged face ends in `0`, whereas every typed spelling ends in
 `]`. These grammar facts give exact fibre transport in all six directions.
-Adapted from the the source analysis source candidate against pin 602169ee54d048f09a847608ecbe0583af7a88be.
+Adapted from the the source analysis source candidate against pin
+602169ee54d048f09a847608ecbe0583af7a88be.
 -/
 set_option autoImplicit false
 
@@ -31,8 +32,10 @@ open Tile.Checker.TreeStock (yp)
 open Tile.Construction.Prefix.ProbeState (State)
 open Tile.Construction.Prefix.ProbeReader
 
-private abbrev rawF : Tile.Construction.Family.Family String := Tile.Construction.Prefix.ProbeFamily.stringFamily
-private abbrev repairedF : Tile.Construction.Family.Family String := Tile.Construction.FrameZero.Probe.stationFamily
+private abbrev rawF : Tile.Construction.Family.Family String :=
+    Tile.Construction.Prefix.ProbeFamily.stringFamily
+private abbrev repairedF : Tile.Construction.Family.Family String :=
+    Tile.Construction.FrameZero.Probe.stationFamily
 
 /-- The repaired tile has exactly the same face away from yp. -/
 private theorem repair_off_yp (t : PhysicalTile 3 String)
@@ -190,11 +193,14 @@ private theorem fibre_yp_of_closed_nonreset (s : String)
     · change Tile.Construction.FrameZero.Probe.repair (rawF.gen i) yp = some s at hface
       cases hf : Tile.Construction.Prefix.InventoryRepair.terminalFork (rawF.gen i) with
       | true =>
-        have htag : Tile.Construction.Prefix.InventoryRepair.sideZeroFork (rawF.gen i) yp = some s := by
-          simpa only [Tile.Construction.FrameZero.Probe.repair, hf, Bool.false_eq_true, ↓reduceIte] using hface
+        have htag : Tile.Construction.Prefix.InventoryRepair.sideZeroFork (rawF.gen i) yp =
+            some s := by
+          simpa only [Tile.Construction.FrameZero.Probe.repair, hf, Bool.false_eq_true, ↓reduceIte]
+              using hface
         exact False.elim (sideZero_yp_ne_closed _ s hc htag)
       | false =>
-        simpa only [Tile.Construction.FrameZero.Probe.repair, hf, Bool.false_eq_true, ↓reduceIte] using hface
+        simpa only [Tile.Construction.FrameZero.Probe.repair, hf, Bool.false_eq_true, ↓reduceIte]
+            using hface
   · intro hx
     obtain ⟨t, ht, rfl⟩ := Finset.mem_image.mp hx
     obtain ⟨hstock, hface⟩ := Tile.Construction.Family.Family.mem_fibre.mp ht
@@ -204,7 +210,8 @@ private theorem fibre_yp_of_closed_nonreset (s : String)
     · obtain ⟨i, hi⟩ := Tile.Construction.Family.Family.mem_stock.mp hstock
       exact Tile.Construction.Family.Family.mem_stock.mpr
         ⟨i, congrArg Tile.Construction.FrameZero.Probe.repair hi⟩
-    · simpa only [Tile.Construction.FrameZero.Probe.repair, hf, Bool.false_eq_true, ↓reduceIte] using hface
+    · simpa only [Tile.Construction.FrameZero.Probe.repair, hf, Bool.false_eq_true, ↓reduceIte]
+        using hface
 
 /-- Unconditional exact repaired PROBE receiver fibre for every north port. -/
 theorem north_fibre (e : Direction 3) (g : NorthPort) :

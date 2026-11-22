@@ -14,8 +14,11 @@ set_option autoImplicit false
 namespace Tile.Construction.Passes.Out.ReturnRegistration
 
 open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep Tile.Construction.Select.SeamLifts
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Select.SeamLifts
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
 open Tile.Construction.Passes.Out.OutgoingSource
 open Tile.Construction.Tower.EntryAncestry (Reg)
 open Tile.Construction.Passes.Out.OutgoingPassWriters
@@ -29,14 +32,19 @@ open Tile.Construction.Select.ReturnRegistration (cell_head cell_stop cell_guide
   head_blank not_earlier_cell)
 
 noncomputable section
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 def btermMoves (word : WordVersion) (side : Fin 4) (odd : Bool) : List StringMove :=
   (bodyM (word.bits.length-1)).map fun m =>
-    (m.1,Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
+    (m.1,Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+        side)
       (GlueLift.liftTile (spell side odd .bterm) m.2))
 
 theorem btermMoves_length (word : WordVersion) (side : Fin 4) (odd : Bool) :
@@ -149,7 +157,8 @@ theorem guide_mem_prior (r : Occurrence) (word : WordVersion) (side : Fin 4) (od
     (piece : r.source = .outStation word side odd col tr)
     (last : r.index.val+1 = (r.source.moves r.frame.turn).length) :
     r.frame.place (Position.translate (cbpStationOrigin side odd word.bits.length col.val)
-      (Tile.Construction.Select.Select.pos 31 8 6)) ∈ (AuthSource.outgoing r : AuthSource code hcode hseed).prior := by
+      (Tile.Construction.Select.Select.pos 31 8 6)) ∈ (AuthSource.outgoing r :
+          AuthSource code hcode hseed).prior := by
   obtain ⟨x,hx,hx1⟩ := Tile.Construction.Select.GuideOccupied.guide_slot side odd tr.row.b tr.row.bp
   change _ ∈ ((r.source.moves r.frame.turn).take r.index.val).map fun m => r.frame.place m.1
   have hlen : (r.source.moves r.frame.turn).length =
@@ -182,7 +191,8 @@ theorem guide_cell (T : Tower raw n) (c : history.NonseedOccurrence) (hc : histo
   have hq := guide_mem_prior (code := code) (hcode := hcode) (hseed := hseed)
     r word side odd col tr hsrc last
   rw [hf,hcol,← hs] at hq
-  obtain ⟨g,hg,hpos⟩ := Tile.Construction.Tower.BlockedOccupied.prior_cells_earlier T _ a ha rfl _ hq
+  obtain ⟨g,hg,hpos⟩ := Tile.Construction.Tower.BlockedOccupied.prior_cells_earlier T _ a ha rfl _
+      hq
   exact not_earlier_cell c g (by omega) (hpos.trans position)
 
 theorem prior_mem_Blk (before : Occurrence) (q : Position 3)
@@ -211,7 +221,8 @@ theorem stop_mem_Blk (before : Occurrence) (word : WordVersion) (side : Fin 4) (
 theorem extra_position (before : Occurrence) (word : WordVersion) (side : Fin 4) (odd : Bool)
     (exit : OutExit word side odd) (piece : before.source = .outExtra word side odd exit) :
     before.position = before.frame.place (Position.translate
-      (columnOrigin word.bits.length (word.bits.length-1)) (Tile.Construction.Select.Select.pos 31 2 0)) := by
+      (columnOrigin word.bits.length (word.bits.length-1))
+          (Tile.Construction.Select.Select.pos 31 2 0)) := by
   have zero : before.index.val = 0 := by
     have hlen : (before.source.moves before.frame.turn).length = 1 := by rw [piece]; rfl
     have h := before.index.isLt
@@ -225,7 +236,8 @@ theorem extra_position (before : Occurrence) (word : WordVersion) (side : Fin 4)
     apply Option.some.inj
     change some ((before.source.moves before.frame.turn)[before.index.val]'before.index.isLt) = _
     rw [← List.getElem?_eq_getElem before.index.isLt]
-    have he := congrArg (fun src : SourcePiece => (src.moves before.frame.turn)[before.index.val]?) piece
+    have he := congrArg (fun src : SourcePiece => (src.moves before.frame.turn)[before.index.val]?)
+        piece
     exact he.trans (by rw [zero]; rfl)
   have hp : before.position = before.frame.place
       (Position.translate (columnOrigin word.bits.length (word.bits.length-1))
@@ -254,8 +266,10 @@ theorem outgoing_return_node (T : Tower raw n) (c : history.NonseedOccurrence)
       after.ref = .birth (history.rank c) ∧ after.parent = d.ref ∧
       after.source = .bterm word side odd exit ∧ after.choice = d.choice ∧
       after.frame = d.frame ∧
-      ((history.placement c).position,(history.placement c).tile) = (after.position,after.tile) := by
-  obtain ⟨position, stock, positive, fresh⟩ := Tile.Construction.Select.InteriorLift.birth_contact T c hc p hp hpar
+      ((history.placement c).position,(history.placement c).tile) =
+          (after.position,after.tile) := by
+  obtain ⟨position, stock, positive, fresh⟩ := Tile.Construction.Select.InteriorLift.birth_contact T
+      c hc p hp hpar
   rw [hs] at position positive fresh
   have hp' : history.rank p < n := by omega
   have hs' : (T.1 p hp').source = .outgoing d := hs
@@ -279,12 +293,15 @@ theorem outgoing_return_node (T : Tower raw n) (c : history.NonseedOccurrence)
     set j := Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side with hj
     set O := cbpStationOrigin side odd
       word.bits.length exit.column.val with hO
-    have hmpos : (AuthSource.outgoing (⟨dref, dpar, .outExtra word side odd exit, F, hcompat, hwne, ⟨0, hi0⟩, dch, dceq⟩ :
+    have hmpos : (AuthSource.outgoing (⟨dref, dpar, .outExtra word side odd exit, F, hcompat, hwne,
+        ⟨0, hi0⟩, dch, dceq⟩ :
         Occurrence) : AuthSource code hcode hseed).move.1 =
         F.place (Position.translate O (Tile.Construction.Select.Select.pos 31 2 0)) := by
-      change F.place (Position.translate (columnOrigin word.bits.length (word.bits.length-1)) (Tile.Construction.Select.Select.pos 31 2 0)) = _
+      change F.place (Position.translate (columnOrigin word.bits.length (word.bits.length-1))
+          (Tile.Construction.Select.Select.pos 31 2 0)) = _
       rw [hO,cbpStationOrigin_eq,hcol]
-    have hdtile : (⟨dref, dpar, .outExtra word side odd exit, F, hcompat, hwne, ⟨0, hi0⟩, dch, dceq⟩ :
+    have hdtile : (⟨dref, dpar, .outExtra word side odd exit, F, hcompat, hwne, ⟨0, hi0⟩, dch,
+        dceq⟩ :
         Occurrence).tile =
         Tile.Construction.Frames.Frozen.tile j (GlueLift.liftTile
           (fun l => Tile.Construction.Family.SelectSpelling.spell side (odd, l))
@@ -295,15 +312,18 @@ theorem outgoing_return_node (T : Tower raw n) (c : history.NonseedOccurrence)
             ((cbpData side odd).keyOf exit.trace.row.t))) = _
       rw [exit.live]
       rfl
-    have hmtile : (AuthSource.outgoing (⟨dref, dpar, .outExtra word side odd exit, F, hcompat, hwne, ⟨0, hi0⟩, dch, dceq⟩ :
+    have hmtile : (AuthSource.outgoing (⟨dref, dpar, .outExtra word side odd exit, F, hcompat, hwne,
+        ⟨0, hi0⟩, dch, dceq⟩ :
         Occurrence) : AuthSource code hcode hseed).move.2 =
         Tile.Construction.Frames.Frozen.tile j (GlueLift.liftTile
           (fun l => Tile.Construction.Family.SelectSpelling.spell side (odd, l))
           ((cbpData side odd).head (keyId .bterm))) := hdtile
-    have hpred : (AuthSource.outgoing (⟨dref, dpar, .outExtra word side odd exit, F, hcompat, hwne, ⟨0, hi0⟩, dch, dceq⟩ :
+    have hpred : (AuthSource.outgoing (⟨dref, dpar, .outExtra word side odd exit, F, hcompat, hwne,
+        ⟨0, hi0⟩, dch, dceq⟩ :
         Occurrence) : AuthSource code hcode hseed).predCell =
         F.place (Position.translate O (Tile.Construction.Select.Select.pos 31 1 0)) := by
-      change F.place (Position.translate (columnOrigin word.bits.length (word.bits.length-1)) (Tile.Construction.Select.Select.pos 31 1 0)) = _
+      change F.place (Position.translate (columnOrigin word.bits.length (word.bits.length-1))
+          (Tile.Construction.Select.Select.pos 31 1 0)) = _
       rw [hO,cbpStationOrigin_eq,hcol]
     rw [hmpos] at position
     rw [hmtile] at positive
@@ -312,7 +332,8 @@ theorem outgoing_return_node (T : Tower raw n) (c : history.NonseedOccurrence)
     rw [← he] at positive position
     obtain ⟨l, hX, hT⟩ := Tile.Construction.Orientation.Projection.positive_faces _ _ _ positive
     rw [Tile.Construction.Family.OwnedFrame.tile_face, GlueLift.liftTile_apply] at hX
-    have hnb : ∀ q, nbr (F.place (Position.translate O (Tile.Construction.Select.Select.pos 31 2 0))) (turnJ j q) =
+    have hnb : ∀ q, nbr (F.place (Position.translate O
+        (Tile.Construction.Select.Select.pos 31 2 0))) (turnJ j q) =
         F.place (nbr (Position.translate O (Tile.Construction.Select.Select.pos 31 2 0)) q) := by
       intro q
       rw [← hf]
@@ -328,18 +349,21 @@ theorem outgoing_return_node (T : Tower raw n) (c : history.NonseedOccurrence)
       rw [Tile.Construction.Return.KeyedReturnLinks.head_zp, Option.map_some] at hX
       have hopp : (turnJ j Tile.Construction.Family.SelectKeyedRoute.zp).opposite =
           turnJ j Tile.Construction.Family.SelectKeyedRoute.zm :=
-        (Tile.Construction.Family.OwnedFrame.turnJ_opp _ Tile.Construction.Family.SelectKeyedRoute.zp).symm
+        (Tile.Construction.Family.OwnedFrame.turnJ_opp _
+            Tile.Construction.Family.SelectKeyedRoute.zp).symm
       rw [hopp, ← Option.some.inj hX] at hT
       have hc' := Tile.Construction.Return.KeyedFibre.star_fibre side odd .bterm
         (.tailEdge 0) (by decide) _ stock _ hT
-      have hs'' : (Tile.Construction.Return.KeyedFibre.σ side).symm (turnJ j Tile.Construction.Family.SelectKeyedRoute.zm) =
+      have hs'' : (Tile.Construction.Return.KeyedFibre.σ side).symm
+          (turnJ j Tile.Construction.Family.SelectKeyedRoute.zm) =
           Tile.Construction.Family.SelectKeyedRoute.zm := Equiv.symm_apply_apply _ _
       rw [Tile.Construction.Return.KeyedFibre.Concl, hs''] at hc'
       have hxt : (history.placement c).tile =
           Tile.Construction.Return.KeyedFibre.keyedTile side odd .bterm (.tailRest 0) := by
         rcases hc' with ⟨r', hr', hxr⟩ | ⟨-, hz⟩
         · rcases Tile.Construction.Passes.Out.BtermLiftJ.face_spec (.role r') _ _ hr' with ⟨h1, -⟩ | h2
-          · simp only [Tile.Construction.Passes.Out.BtermLiftJ.recvR, Tile.Construction.Passes.Out.BtermLiftJ.RT.role.injEq] at h1
+          · simp only [Tile.Construction.Passes.Out.BtermLiftJ.recvR,
+              Tile.Construction.Passes.Out.BtermLiftJ.RT.role.injEq] at h1
             subst h1
             exact hxr
           · exact absurd h2 (by decide)
@@ -349,7 +373,8 @@ theorem outgoing_return_node (T : Tower raw n) (c : history.NonseedOccurrence)
         rw [btermMoves_length, hC]; simp
       have hget0 := btermMoves_get word side odd 0 hb0
       rw [Tile.Construction.Return.KeyedReturnLinks.getElem_zero_of_eq hC] at hget0
-      let after : Occurrence := ⟨.birth (history.rank c), dref, .bterm word side odd exit, F, hcompat, hwne,
+      let after : Occurrence := ⟨.birth (history.rank c), dref, .bterm word side odd exit, F,
+          hcompat, hwne,
         ⟨0, hb0⟩, dch, dceq⟩
       have hapos : after.position = F.place (P ((0, 2, 1) +
           sh (word.bits.length - 1 + 1))) := by
@@ -378,15 +403,19 @@ theorem outgoing_return_node (T : Tower raw n) (c : history.NonseedOccurrence)
         (Tile.Construction.Return.KeyedReturnLinks.head_zp _ _ _) (by
           have h := Tile.Construction.Return.KeyedReturnLinks.tail0_zm
           change sourceFaces (.tailRest 0) Tile.Construction.Family.SelectKeyedRoute.zm = _ at h
-          change Option.map _ (sourceFaces (.tailRest 0) Tile.Construction.Family.SelectKeyedRoute.zm) = _
+          change Option.map _
+              (sourceFaces (.tailRest 0) Tile.Construction.Family.SelectKeyedRoute.zm) = _
           rw [h]
           rfl)
       have hin : after.inputFace = F.direction (Tile.Construction.Select.Select.routeDirection
           (P ((0, 2, 1) + sh (word.bits.length - 1 + 1)))
           (Position.translate O (Tile.Construction.Select.Select.pos 31 2 0))) := by
-        have ho : columnOrigin word.bits.length (word.bits.length-1) = O := by rw [hO,cbpStationOrigin_eq,hcol]
-        change F.direction (Tile.Construction.Select.Select.routeDirection ((btermMoves word side odd)[0]'hb0).1
-          (Position.translate (columnOrigin word.bits.length (word.bits.length-1)) (Tile.Construction.Select.Select.pos 31 2 0))) = _
+        have ho : columnOrigin word.bits.length (word.bits.length-1) = O := by
+            rw [hO,cbpStationOrigin_eq,hcol]
+        change F.direction (Tile.Construction.Select.Select.routeDirection
+            ((btermMoves word side odd)[0]'hb0).1
+          (Position.translate (columnOrigin word.bits.length (word.bits.length-1))
+              (Tile.Construction.Select.Select.pos 31 2 0))) = _
         rw [ho,hget0]
         rfl
       refine ⟨after, ⟨?_, rfl, ?_, ?_, ?_⟩, rfl, rfl, rfl, rfl, rfl, ?_⟩
@@ -395,8 +424,10 @@ theorem outgoing_return_node (T : Tower raw n) (c : history.NonseedOccurrence)
         · rfl
       · rfl
       · rw [hin, hapos]
-        change _ = F.place (Position.translate (columnOrigin word.bits.length (word.bits.length-1)) (Tile.Construction.Select.Select.pos 31 2 0))
-        have ho : columnOrigin word.bits.length (word.bits.length-1) = O := by rw [hO,cbpStationOrigin_eq,hcol]
+        change _ = F.place (Position.translate (columnOrigin word.bits.length (word.bits.length-1))
+            (Tile.Construction.Select.Select.pos 31 2 0))
+        have ho : columnOrigin word.bits.length (word.bits.length-1) = O := by
+            rw [hO,cbpStationOrigin_eq,hcol]
         rw [ho]
         exact hgeo.1
       · obtain ⟨g, hg1, hg2⟩ := hgeo.2
@@ -420,7 +451,8 @@ theorem outgoing_return_node (T : Tower raw n) (c : history.NonseedOccurrence)
       rw [← btermMoves_length word side odd]; exact hlast'
     have hget := btermMoves_get word side odd i hi
     have hget1 := btermMoves_get word side odd (i + 1) hlast'
-    have hpos : (AuthSource.outgoing (⟨dref, dpar, .bterm word side odd exit, F, hcompat, hwne, ⟨i, hi⟩, dch, dceq⟩ :
+    have hpos : (AuthSource.outgoing (⟨dref, dpar, .bterm word side odd exit, F, hcompat, hwne,
+        ⟨i, hi⟩, dch, dceq⟩ :
         Occurrence) : AuthSource code hcode hseed).move.1 =
         (placeMove side odd .bterm F
           ((bodyM (word.bits.length - 1))[i]'(by omega))).1 := by
@@ -434,7 +466,8 @@ theorem outgoing_return_node (T : Tower raw n) (c : history.NonseedOccurrence)
       change ((btermMoves word side odd)[i]'hi).2 = _
       rw [hget]
       rfl
-    have htile : (AuthSource.outgoing (⟨dref, dpar, .bterm word side odd exit, F, hcompat, hwne, ⟨i, hi⟩, dch, dceq⟩ :
+    have htile : (AuthSource.outgoing (⟨dref, dpar, .bterm word side odd exit, F, hcompat, hwne,
+        ⟨i, hi⟩, dch, dceq⟩ :
         Occurrence) : AuthSource code hcode hseed).move.2 =
         (placeMove side odd .bterm F
           ((bodyM (word.bits.length - 1))[i]'(by omega))).2 := hdtile
@@ -444,7 +477,8 @@ theorem outgoing_return_node (T : Tower raw n) (c : history.NonseedOccurrence)
         (hf) (word.bits.length - 1) i hiB
         (history.placement c).tile stock _ positive with
       ⟨hnb, hxt⟩ | ⟨q, hq, hnb⟩ | ⟨q, hq, hnb⟩
-    · let after : Occurrence := ⟨.birth (history.rank c), dref, .bterm word side odd exit, F, hcompat, hwne,
+    · let after : Occurrence := ⟨.birth (history.rank c), dref, .bterm word side odd exit, F,
+        hcompat, hwne,
         ⟨i + 1, hlast'⟩, dch, dceq⟩
       have hapos : after.position = (placeMove side odd .bterm F
           ((bodyM (word.bits.length - 1))[i + 1]'hiB)).1 := by
@@ -466,7 +500,8 @@ theorem outgoing_return_node (T : Tower raw n) (c : history.NonseedOccurrence)
           ((bodyM (word.bits.length - 1))[i + 1]'hiB).1
           ((bodyM (word.bits.length - 1))[i]'(by omega)).1) := by
         rw [Occurrence.inputFace, hpl]
-        change F.direction (Tile.Construction.Select.Select.routeDirection ((btermMoves word side odd)[i + 1]'hlast').1 _) = _
+        change F.direction (Tile.Construction.Select.Select.routeDirection
+            ((btermMoves word side odd)[i + 1]'hlast').1 _) = _
         rw [hget1]
       obtain ⟨out, l, hxy, ha, hb⟩ := Tile.Construction.Return.KeyedReturnLinks.body_chain
         (word.bits.length - 1) i hiB

@@ -12,7 +12,8 @@ receiver in the whole original even-station family. Source positions identify
 it with occurrence 8 and establish StepOK at occurrence 7, retaining the
 native initial reader, tail wrappers and actual String detour. This does not
 claim the remaining store edges, terminal fork or whole-Q6E orientation.
-Adapted from the source-grounded the source analysis candidate at 18a155deec3b54a7ca57d218d6888c8d2b999908.
+Adapted from the source-grounded the source analysis candidate at
+18a155deec3b54a7ca57d218d6888c8d2b999908.
 -/
 
 set_option autoImplicit false
@@ -20,7 +21,8 @@ set_option autoImplicit false
 namespace Tile.Construction.Prefix.EvenStoreStart
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
 open Tile.Construction.Prefix.NativeReturn Tile.Construction.Prefix.StationShift
 open Tile.Construction.Prefix.Station
   (wrapNative storeSite nativeStoreTile nativeReturnTile nativeLoTile
@@ -298,10 +300,12 @@ theorem evenEdge_spell (n : Nat) : backwriteEdge n = String.ofList (evenEdgeChar
   change "c43-r1-edge[Q6SER,backwrite,e," ++ toString n ++ "]" =
     String.ofList (chars% "c43-r1-edge[Q6SER,backwrite,e," ++
       Tile.Construction.Family.OwnedSpellInjChars.natChars n ++ chars% "]")
-  rewrite [String.ofList_append,String.ofList_append,Tile.Construction.Family.OwnedSpellInjChars.toString_eq]
+  rewrite [String.ofList_append,String.ofList_append,
+      Tile.Construction.Family.OwnedSpellInjChars.toString_eq]
   kernel_rfl
 
-theorem evenEdge_key (n : Nat) : Tile.Construction.Family.OwnedSpellInj.labelKey (evenEdgeChars n) = 11 := by
+theorem evenEdge_key (n : Nat) : Tile.Construction.Family.OwnedSpellInj.labelKey (evenEdgeChars n) =
+    11 := by
   rfl
 
 theorem sa_ne_evenEdge (s : State) (b : Bool) (n : Nat) :
@@ -309,7 +313,8 @@ theorem sa_ne_evenEdge (s : State) (b : Bool) (n : Nat) :
   intro he
   rw [evenEdge_spell] at he
   have hc := congrArg String.toList he
-  rw [Tile.Construction.Family.OwnedSpellInjChars.labelSpell_eq,String.toList_ofList,String.toList_ofList] at hc
+  rw [Tile.Construction.Family.OwnedSpellInjChars.labelSpell_eq,String.toList_ofList,
+      String.toList_ofList] at hc
   have hk := congrArg Tile.Construction.Family.OwnedSpellInj.labelKey hc
   rw [Tile.Construction.Family.OwnedSpellInj.labelKey_eq,evenEdge_key] at hk
   cases ht : hasTail s <;> simp [startPort,ht,Tile.Construction.Family.OwnedSpellInj.labelIdx] at hk

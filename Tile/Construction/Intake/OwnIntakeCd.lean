@@ -25,25 +25,31 @@ In lane coordinates of the context's incoming lane:
   column of each part (`parts_facts`) separate it from CD (`chain_ne_cd`) and
   from LU (`chain_ne_lu`: only F has cells at `(·,18,1)`, at `x ≥ 30` of column
   `C+1`);
-* Q6 (`q6_slab`, from the source station cells): slab cells of the seven odd geometries are at `x ∈ {2,3,4}`,
-  `y ≤ 19`; none is at `(·,18,1)`.
+* Q6 (`q6_slab`, from the source station cells): slab cells of the seven odd geometries are at `x ∈
+  {2,3,4}`, `y ≤ 19`; none is at `(·,18,1)`.
 
 The finite template facts are single `decide` checks on the fixed source templates
 (`chainTmpl`, the seven Q6SER geometries, the C′/D′ head/period/tail pieces),
-as `Tile.Construction.Intake.OutHeight.chainTmpl_z_le` and `Tile.Construction.Native.RegionShallow.qGeoBoxOK_true`.
+as `Tile.Construction.Intake.OutHeight.chainTmpl_z_le` and
+`Tile.Construction.Native.RegionShallow.qGeoBoxOK_true`.
 
 `ownIntakeClear : OwnIntakeClear` combines these with `Tile.Construction.Intake.OwnIntakeRet`. -/
 set_option autoImplicit false
 namespace Tile.Construction.Intake.OwnIntakeCd
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Progress.CaseClaimNoEntry Tile.Construction.Intake.ReceiverCube Tile.Construction.Intake.OwnIntakeRet
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Progress.CaseClaimNoEntry Tile.Construction.Intake.ReceiverCube
+open Tile.Construction.Intake.OwnIntakeRet
 open Tile.Construction.Chain.RetentionHome (Lz hz)
 open Tile.Construction.Prefix.ReaderRetFrame (retBase)
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
 
 /-! ## 1. CD in lane coordinates -/
@@ -292,7 +298,8 @@ theorem chain_entry (C M : ℕ) (e : IdxEntry) (he : e ∈ chainIdx C M) :
     ∃ part ∈ ((.P, (C : ℤ) + 2) :: (.F, (C : ℤ) + 1) ::
         (mtail C ++ (qtail 2 C ++ wtail C M)) : List (CKind × ℤ)),
       ∃ t ∈ chainTmpl part.1, e.1 = (32 * part.2 + t.1, t.2.1, t.2.2.1) := by
-  obtain ⟨part, hp, hpe⟩ := (Tile.Construction.Chain.ProbeTailScheduleEntryPieces.mem_chainRouteIdx _ e).mp he
+  obtain ⟨part, hp, hpe⟩ := (Tile.Construction.Chain.ProbeTailScheduleEntryPieces.mem_chainRouteIdx
+      _ e).mp he
   unfold chainPieceIdx at hpe
   obtain ⟨t, ht, rfl⟩ := List.mem_map.mp hpe
   refine ⟨part, hp, t, ht, ?_⟩
@@ -374,7 +381,8 @@ open Tile.Construction.Probe.Word (val rowWord probeWord)
 open Tile.Construction.Probe.RowFrame (rowParity probeTail)
 
 /-- Slab cells of the seven odd Q6SER geometries are at `x ∈ {2,3,4}`, `y ≤ 19`; no cell
-is at `(·,18,1)` (the source station cells, `Tile.Construction.Prefix.StationCellBounds.qgeom_cell`). -/
+is at `(·,18,1)` (the source station cells,
+`Tile.Construction.Prefix.StationCellBounds.qgeom_cell`). -/
 theorem q6_slab {g : ℕ} (hg : g < 7) {u : Position 3} (hu : u ∈ qgeom g) :
     (13 ≤ u 1 → u 1 ≤ 21 → -2 ≤ u 2 → u 2 ≤ 0 → (u 0 = 2 ∨ u 0 = 3 ∨ u 0 = 4) ∧ u 1 ≤ 19) ∧
       ¬(u 1 = 18 ∧ u 2 = 1) := by
@@ -394,9 +402,11 @@ theorem complete_cases (C M : ℕ) (ds : List Bool) (e : IdxEntry)
       pInitial (probeWord (rowWord ds row)) e hProbe
     simp only [rowOffsetKey] at hb
     right; omega
-  · simp only [Tile.Construction.Chain.ProbeTailScheduleEntryPieces.resetAbs, shiftEntries, List.mem_map] at hReset
+  · simp only [Tile.Construction.Chain.ProbeTailScheduleEntryPieces.resetAbs, shiftEntries,
+      List.mem_map] at hReset
     obtain ⟨u, hu, rfl⟩ := hReset
-    have hb := Tile.Construction.Intake.OutHeight.reset_z_le (rowParity row) (probeTail ds row).length u hu
+    have hb := Tile.Construction.Intake.OutHeight.reset_z_le (rowParity row)
+        (probeTail ds row).length u hu
     simp only [addKey, rowOffsetKey]
     right; omega
 
@@ -408,14 +418,17 @@ variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.
 
 /-- The lane shape of an own Q6/CHAIN/PROBE/reset site. -/
 def IntakeLane (n : ℕ) (q : Position 3) : Prop :=
-  (∃ e ∈ Tile.Construction.Probe.ScheduleIdx.chainIdx (Tile.Construction.Model.PayloadScale.r5C n) (Tile.Construction.Model.PayloadScale.r5M n),
+  (∃ e ∈ Tile.Construction.Probe.ScheduleIdx.chainIdx (Tile.Construction.Model.PayloadScale.r5C n)
+      (Tile.Construction.Model.PayloadScale.r5M n),
       e.1 = (q 0, q 1, q 2)) ∨ q 2 ≤ -3 ∨
-    ∃ g < 7, ∃ u ∈ Tile.Construction.Prefix.Q6serGen.qgeom g, ∃ j : ℕ, q 0 = u 0 + 32 * (j : ℤ) ∧ q 1 = u 1 ∧ q 2 = u 2
+    ∃ g < 7, ∃ u ∈ Tile.Construction.Prefix.Q6serGen.qgeom g, ∃ j : ℕ, q 0 = u 0 + 32 * (j : ℤ) ∧
+        q 1 = u 1 ∧ q 2 = u 2
 
 /-- An intake lane point is no CD lane point. -/
 theorem intakeLane_ne_cd (n : ℕ) {q : Position 3} (hq : IntakeLane n q)
     (c : Tile.Construction.Passes.Out.BtermLiftJ.Pt)
-    (hc : c ∈ Tile.Construction.Return.CdNativeJ.cellsK (Tile.Construction.Model.PayloadScale.r5C n - Tile.Construction.Model.PayloadScale.r5M n)) :
+    (hc : c ∈ Tile.Construction.Return.CdNativeJ.cellsK
+        (Tile.Construction.Model.PayloadScale.r5C n - Tile.Construction.Model.PayloadScale.r5M n)) :
     ¬(q 0 = c.1 ∧ q 1 = 17 + c.2.1 ∧ q 2 = c.2.2) := by
   rintro ⟨h0, h1, h2⟩
   have hcd := cdLane_of _ c hc
@@ -447,9 +460,11 @@ open Tile.Construction.Prefix.Q6serGen (QState qdelta qInitial qgeom qgeoOf sour
 /-- Every cell of a typed odd Q6 station piece on a delivered word lies in one of
 the seven geometries. -/
 theorem q6_piece_geom {d0 d1 mark : Bool} {c : List (Bool × Bool)}
-    {fs : List (Bool × List (Bool × Bool))} {body : List Tile.Construction.Prefix.ReaderTriggerWord.BodySymbol}
+    {fs : List (Bool × List (Bool × Bool))}
+        {body : List Tile.Construction.Prefix.ReaderTriggerWord.BodySymbol}
     {ds : List Bool} (word : List Bool)
-    (hword : word = Tile.Construction.Prefix.ReaderTriggerWord.deliveredWord d0 d1 mark c fs body ds)
+    (hword : word = Tile.Construction.Prefix.ReaderTriggerWord.deliveredWord d0 d1 mark c fs body
+        ds)
     (hfs : fs.length = 14) (j : ℕ) (hj : j < word.length)
     {m : Position 3 × TileType 3 (GluePort String)}
     (hm : m ∈ q6SourcePiece true (q6StateBefore word j) (word.get ⟨j,hj⟩)) :
@@ -459,9 +474,11 @@ theorem q6_piece_geom {d0 d1 mark : Bool} {c : List (Bool × Bool)}
   have hpos := Tile.Construction.Passes.Lift.SemanticDeliveredGeometry.delivered_station_positions
     d0 d1 mark c fs body ds hfs _ hst
   dsimp only at hpos
-  have hstate : q6StateBefore (Tile.Construction.Prefix.ReaderTriggerWord.deliveredWord d0 d1 mark c fs body ds) j =
+  have hstate : q6StateBefore (Tile.Construction.Prefix.ReaderTriggerWord.deliveredWord d0 d1 mark c
+      fs body ds) j =
       sourceState (List.foldl Tile.Construction.Prefix.PrefixReader.q6serDriver.step qInitial
-        ((Tile.Construction.Prefix.ReaderTriggerWord.deliveredWord d0 d1 mark c fs body ds).take j)) := by
+        ((Tile.Construction.Prefix.ReaderTriggerWord.deliveredWord d0 d1 mark c fs body ds).take
+            j)) := by
     unfold q6StateBefore
     rw [← sourceState_qInitial]
     exact q6Run_sourceState _ _
@@ -471,8 +488,10 @@ theorem q6_piece_geom {d0 d1 mark : Bool} {c : List (Bool × Bool)}
   obtain ⟨qt,hqt,rfl⟩ := List.mem_map.mp hm
   have hmem : qt.1 ∈ (Tile.Construction.Prefix.Station.stationPiece true
       (sourceState (List.foldl Tile.Construction.Prefix.PrefixReader.q6serDriver.step qInitial
-        ((Tile.Construction.Prefix.ReaderTriggerWord.deliveredWord d0 d1 mark c fs body ds).take j)))
-      ((Tile.Construction.Prefix.ReaderTriggerWord.deliveredWord d0 d1 mark c fs body ds).get ⟨j,hj⟩)).map Prod.fst :=
+        ((Tile.Construction.Prefix.ReaderTriggerWord.deliveredWord d0 d1 mark c fs body ds).take
+            j)))
+      ((Tile.Construction.Prefix.ReaderTriggerWord.deliveredWord d0 d1 mark c fs body ds).get
+          ⟨j,hj⟩)).map Prod.fst :=
     List.mem_map_of_mem hqt
   have hmem2 := (congrArg (fun l => qt.1 ∈ l) hpos).mp hmem
   exact ⟨_, (Tile.Construction.Model.ServiceSeam.geo_odd _ _).1, hmem2⟩
@@ -505,7 +524,8 @@ theorem chain_lane (context : ReceiverContext code) (index : Fin context.chainMo
   obtain ⟨mv,hmv,rfl⟩ := List.mem_map.mp hm
   simp only [ReceiverContext.C,ReceiverContext.M,receiverC_eq,receiverM_eq] at hmv
   have hpos : mv.1 ∈ (Tile.Construction.Prefix.ProbeTailDrivers.walkMovesS context.side
-      (Tile.Construction.Model.PayloadScale.r5C code.tiles.length) (Tile.Construction.Model.PayloadScale.r5M code.tiles.length)).map
+      (Tile.Construction.Model.PayloadScale.r5C code.tiles.length)
+          (Tile.Construction.Model.PayloadScale.r5M code.tiles.length)).map
         Prod.fst := List.mem_map_of_mem hmv
   rw [Tile.Construction.Probe.TailSim.walkMovesS_pos] at hpos
   obtain ⟨mv',hmv',heq⟩ := List.mem_map.mp hpos
@@ -519,13 +539,17 @@ theorem chain_lane (context : ReceiverContext code) (index : Fin context.chainMo
   simp
 
 theorem completeS_lane (n : ℕ) {S : System 3 String} {s : Fin 4} {pl : S.Placement}
-    (hmem : pl ∈ Tile.Construction.Probe.TailSchedule.completeScheduleS S s (Tile.Construction.Model.PayloadScale.r5C n)
-      (Tile.Construction.Model.PayloadScale.r5M n) (Tile.Construction.Seed.MacroSeedWord.seedProbe n)) :
+    (hmem : pl ∈ Tile.Construction.Probe.TailSchedule.completeScheduleS S s
+        (Tile.Construction.Model.PayloadScale.r5C n)
+      (Tile.Construction.Model.PayloadScale.r5M n) (Tile.Construction.Seed.MacroSeedWord.seedProbe
+          n)) :
     IntakeLane n pl.position := by
   have hp := List.mem_map_of_mem (f := fun pl : S.Placement => pl.position) hmem
-  rw [Tile.Construction.Probe.TailSchedule.completeScheduleS_positions _ Tile.Construction.Native.ProbeTailLawU.refP5] at hp
+  rw [Tile.Construction.Probe.TailSchedule.completeScheduleS_positions _
+      Tile.Construction.Native.ProbeTailLawU.refP5] at hp
   obtain ⟨pl0, hpl0, hpos⟩ := List.mem_map.mp hp
-  have hcell := Tile.Construction.Intake.ProbeTailInTailNative.schedCell_of_complete_mem _ _ _ _ hpl0
+  have hcell := Tile.Construction.Intake.ProbeTailInTailNative.schedCell_of_complete_mem _ _ _ _
+      hpl0
   obtain ⟨e, he, hek⟩ := List.mem_map.mp hcell
   rw [hpos] at hek
   rcases complete_cases _ _ _ e he with hc | hz
@@ -549,11 +573,13 @@ theorem probe_lane (context : ReceiverContext code) (row : Fin (context.height+1
     simp only [ReceiverContext.height, receiverHeight_eq] at h
     rw [context.probe_eq, receiverProbe_eq, Tile.Construction.Intake.TailRuns.val_seedProbe]
     exact h
-  have hmem : pl ∈ Tile.Construction.Probe.TailSchedule.completeScheduleS (simulator code hcode hseed) context.side
+  have hmem : pl ∈ Tile.Construction.Probe.TailSchedule.completeScheduleS
+      (simulator code hcode hseed) context.side
       context.C context.M context.fields.ds :=
     probe_mem_completeS _ _ _ _ _ row.val hrow pl hpl
   rw [show context.C = Tile.Construction.Model.PayloadScale.r5C _ from receiverC_eq _,
-    show context.M = Tile.Construction.Model.PayloadScale.r5M _ from receiverM_eq _, context.probe_eq,
+    show context.M = Tile.Construction.Model.PayloadScale.r5M _ from receiverM_eq _,
+        context.probe_eq,
     receiverProbe_eq] at hmem
   exact ⟨_, rfl, completeS_lane _ hmem⟩
 
@@ -590,12 +616,15 @@ theorem laneIntake_clear (context : ReceiverContext code) (q : Position 3)
     rw [he]
     intro h
     obtain ⟨h0, h1, h2⟩ := place_coords context h
-    have hk : ((Tile.Construction.Model.PayloadScale.r5C code.tiles.length - Tile.Construction.Model.PayloadScale.r5M code.tiles.length : ℕ) : ℤ) +
-        Tile.Construction.Model.PayloadScale.r5M code.tiles.length = Tile.Construction.Model.PayloadScale.r5C code.tiles.length := by
+    have hk : ((Tile.Construction.Model.PayloadScale.r5C code.tiles.length -
+        Tile.Construction.Model.PayloadScale.r5M code.tiles.length : ℕ) : ℤ) +
+        Tile.Construction.Model.PayloadScale.r5M code.tiles.length =
+            Tile.Construction.Model.PayloadScale.r5C code.tiles.length := by
       have := Nat.sub_add_cancel (Tile.Construction.Model.PayloadScale.r5M_le_r5C code.tiles.length)
       exact_mod_cast this
     obtain ⟨x, y, z⟩ := c
-    simp [Position.translate_apply, retBase, Tile.Construction.Return.CdNativeJ.cdOff, Tile.Construction.Passes.Out.BtermLiftJ.P,
+    simp [Position.translate_apply, retBase, Tile.Construction.Return.CdNativeJ.cdOff,
+        Tile.Construction.Passes.Out.BtermLiftJ.P,
       Tile.Checker.TreeStock.pos] at h0 h1 h2
     exact intakeLane_ne_cd _ hq _ hc ⟨by simp only; omega, by simp only; omega, by simp only; omega⟩
   · rw [lu_lane context lu hlu]

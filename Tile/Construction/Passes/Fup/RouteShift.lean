@@ -72,9 +72,9 @@ import all Init.Core
 /-!
 # FUP route checks transport from pass `0` to every pass: the assembly
 
-The row condition comes from the generator (`Tile.Construction.Passes.Fup.StockG.rowShift_censusG`, G4's `rowShiftG_census`);
-the transport itself is in `Tile.Construction.Passes.Fup.RouteShiftBase`.  The route-check modules decide pass
-`0` only.
+The row condition comes from the generator (`Tile.Construction.Passes.Fup.StockG.rowShift_censusG`,
+G4's `rowShiftG_census`); the transport itself is in `Tile.Construction.Passes.Fup.RouteShiftBase`.
+The route-check modules decide pass `0` only.
 -/
 
 set_option autoImplicit false
@@ -129,13 +129,15 @@ theorem shiftOK_body (j : Fin 9) {occupied : List Cell} {e : Entry} (he : e ∈ 
   have hr : e.row < 876 := bodyEntries_row_lt e he
   have hne := bodyEntries_row_ne e he
   exact shiftOK_of_rowShift
-    (Tile.Construction.Passes.Fup.StockG.rowShift_censusG j.val e.row hr (Or.inr ⟨by omega, hne.1, hne.2⟩)) hc
+    (Tile.Construction.Passes.Fup.StockG.rowShift_censusG j.val e.row hr
+        (Or.inr ⟨by omega, hne.1, hne.2⟩)) hc
 
 theorem shiftOK_headLast (j : Fin 9) (p : Bool) (hj8 : j.val < 8) {occupied : List Cell}
     (hc : excCoveredB occupied (headLast 0 p) = true) :
     ShiftOK (876 * j.val) occupied (headLast 0 p) :=
   shiftOK_of_rowShift
-    (Tile.Construction.Passes.Fup.StockG.rowShift_censusG j.val (headLast 0 p).row (headLast_lt p) (Or.inl (by omega))) hc
+    (Tile.Construction.Passes.Fup.StockG.rowShift_censusG j.val (headLast 0 p).row (headLast_lt p)
+        (Or.inl (by omega))) hc
 
 /-! ## The blockers of every route family cover the launch exception -/
 
@@ -163,7 +165,8 @@ theorem excCovered_route (occupied : List Cell) {l : List Entry}
 station blocker. -/
 theorem excCovered_station (q : Tile.Construction.Passes.Lift.Lift1J.Parity) (b final : Bool) :
     (stationT q b).all
-      (excCoveredB [readGuardCell b, exitGuardCell final, ((-1 : ℤ), (1 : ℤ), (0 : ℤ))]) = true := by
+      (excCoveredB [readGuardCell b, exitGuardCell final, ((-1 : ℤ), (1 : ℤ), (0 : ℤ))]) =
+          true := by
   refine List.all_eq_true.mpr fun (e : Entry) he => ?_
   by_cases hr : e.row = 0 ∨ e.row = 433
   · obtain ⟨h1, h2, h3⟩ := stationT_lu_cell q b e he hr

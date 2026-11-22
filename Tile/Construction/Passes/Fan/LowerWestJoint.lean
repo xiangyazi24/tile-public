@@ -114,7 +114,8 @@ theorem lowerLast_localStep (S : System 3 Label)
     LocalStepOK S (canonicalIndex S.tileSet) (lowerOccupied lowerLast)
       ⟨lowerMove p lowerLast,xm,westMove p 0⟩ := by
   refine ⟨lowerLast_next p,lowerLast_next_fresh p,?_,?_⟩
-  -- Expose the role tile syntactically: left as `(⟨lowerMove p lowerLast, ..⟩ : SingletonRow).current.2`
+  -- Expose the role tile syntactically: left as `(⟨lowerMove p lowerLast, ..⟩ :
+  -- SingletonRow).current.2`
   -- the unifier unfolds `roleTile` instead, and with it the whole polyline.
   all_goals dsimp only [lowerMove, westMove]
   · rw [indexedIncoming_eq_incomingTiles S _ (canonicalIndex_checkB _)]

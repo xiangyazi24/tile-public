@@ -52,16 +52,25 @@ The seed is vacant on the deep RET/CD/LU sites of the undecoded `y`
 set_option autoImplicit false
 namespace Tile.Construction.Progress.CaseClaimNoEntry
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Progress.FiniteEnvelope Tile.Construction.Progress.OwnerDescent
-open Tile.Construction.Progress.ReceiverIdentity Tile.Construction.Invariant.RootOwnership Tile.Construction.Progress.CaseHeadNoClaim Tile.Construction.Seed.Interior
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Progress.FiniteEnvelope
+open Tile.Construction.Progress.OwnerDescent
+open Tile.Construction.Progress.ReceiverIdentity Tile.Construction.Invariant.RootOwnership
+open Tile.Construction.Progress.CaseHeadNoClaim Tile.Construction.Seed.Interior
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
@@ -122,7 +131,8 @@ def Setting3 (code : CanonicalTargetCode 2) (hcode : code.Valid) (hseed : code.s
     ∀ (child : (SourceHistory.finite placements run).NonseedOccurrence) (c : ReceiverContext code),
       (ancestry.registration child).source = .receiver c .claim →
       ¬SelectPresent ancestry c.receiver →
-      (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice st.1 c.receiver = none →
+      (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice st.1
+          c.receiver = none →
       P st placements run raw ancestry c
 
 /-- OPEN, static (§2.3 lines 127–133): an LU entry role exists, every list tile
@@ -132,9 +142,11 @@ def PreEntryScript (code : CanonicalTargetCode 2) (hcode : code.Valid)
     (hseed : code.seed.length = 1) : Prop :=
   Setting3 code hcode hseed fun _ _ _ _ _ c =>
     ∃ lu : SelectStationRole, IsEntryRole hcode hseed c lu ∧
-      (∀ a ∈ preEntryScript hcode hseed c lu, a.2 ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock) ∧
+      (∀ a ∈ preEntryScript hcode hseed c lu, a.2 ∈
+          Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock) ∧
       ∀ i : Fin (preEntryScript hcode hseed c lu).length, 0 < i.val →
-        Tile.Construction.Progress.FirstMissing.ScriptParent (simulator code hcode hseed) (preEntryScript hcode hseed c lu) i
+        Tile.Construction.Progress.FirstMissing.ScriptParent (simulator code hcode hseed)
+            (preEntryScript hcode hseed c lu) i
 
 /-- OPEN, static: one tile per RET/CD site of `c`, and no RET/CD role of `c`
 at an LU site. -/
@@ -198,7 +210,8 @@ theorem ownRetCd_init (c : ReceiverContext code) (s : AuthSource code hcode hsee
   | ret => exact h.elim
   | cd => exact h.elim
 
-theorem ownRetCd_edge (c : ReceiverContext code) (ref : Tile.Construction.Passes.Out.OutgoingSource.EntryRef)
+theorem ownRetCd_edge (c : ReceiverContext code) (ref :
+    Tile.Construction.Passes.Out.OutgoingSource.EntryRef)
     (s t : AuthSource code hcode hseed) (hedge : AuthSourceEdge ref s t)
     (hP : OwnRetCd c t) : OwnClaim c t ∨ OwnRetCd c s := by
   obtain ⟨r,hr,hrole⟩ := hP
@@ -293,12 +306,16 @@ theorem caseClaimNoEntry_of (h1 : code.temperature = 1)
   classical
   intro st placements run raw ancestry materials y t hdemand ⟨⟨child,c,hreg,hy⟩,hnosel⟩
   subst hy
-  have hund : (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice st.1
+  have hund : (representation code hcode hseed).represented
+      Tile.Construction.Encoding.GridLayout.slice st.1
       c.receiver = none :=
-    (Tile.Construction.Progress.DemandSupport.demand_support _ _ _ (by rw [CanonicalTargetCode.system_temperature]; exact h1)
+    (Tile.Construction.Progress.DemandSupport.demand_support _ _ _
+        (by rw [CanonicalTargetCode.system_temperature]; exact h1)
       hdemand).2.1
-  obtain ⟨lu,hlu,hstock,hpar⟩ := scriptR st placements run raw ancestry materials child c hreg hnosel hund
-  obtain ⟨hfun,hfunLu⟩ := functional st placements run raw ancestry materials child c hreg hnosel hund
+  obtain ⟨lu,hlu,hstock,hpar⟩ := scriptR st placements run raw ancestry materials child c hreg
+      hnosel hund
+  obtain ⟨hfun,hfunLu⟩ := functional st placements run raw ancestry materials child c hreg hnosel
+      hund
   have hown := own st placements run raw ancestry materials child c hreg hnosel hund
   have hlosing := losing st placements run raw ancestry materials child c hreg hnosel hund
   obtain ⟨hdeep,hdeepLu⟩ := deep st placements run raw ancestry materials child c hreg hnosel hund
@@ -308,7 +325,8 @@ theorem caseClaimNoEntry_of (h1 : code.temperature = 1)
       Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length) r.move.1 =
         Tile.Construction.Encoding.GridLayout.slice.embed c.receiver :=
     fun r => Tile.Construction.Intake.ReceiverCube.receiverCube c r
-  have hcubeLu : Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length) lu.position =
+  have hcubeLu : Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length)
+      lu.position =
       Tile.Construction.Encoding.GridLayout.slice.embed c.receiver := by
     obtain ⟨hw,hs,ho,hf,-⟩ := hlu
     have := selectCube lu ⟨c,hw,hs,ho,hf⟩
@@ -330,7 +348,8 @@ theorem caseClaimNoEntry_of (h1 : code.temperature = 1)
       rcases hsite with ⟨r,hr,rfl⟩ | rfl
       · exact hdeep r hr
       · exact hdeepLu lu hlu
-    rcases final_seed_or_occurrence (SourceHistory.finite placements run) hτ with hsp | ⟨o,hpos,htile⟩
+    rcases final_seed_or_occurrence (SourceHistory.finite placements run) hτ with
+        hsp | ⟨o,hpos,htile⟩
     · exfalso
       rw [seed_vacant_of_deep hnotOrigin hcubeP hdeepP] at hsp
       cases hsp
@@ -421,7 +440,8 @@ theorem caseClaimNoEntry_of (h1 : code.temperature = 1)
     simp only [AuthSource.move] at hnode
     rw [hnode]
     exact (SourceHistory.finite placements run).nodeAtFinal child
-  have hcompat : Tile.Construction.Progress.FirstMissing.Compatible st.1 (preEntryScript hcode hseed c lu) := by
+  have hcompat : Tile.Construction.Progress.FirstMissing.Compatible st.1
+      (preEntryScript hcode hseed c lu) := by
     intro a ha
     rcases hval : st.1 a.1 with _ | τ
     · exact Or.inl rfl
@@ -441,13 +461,16 @@ theorem caseClaimNoEntry_of (h1 : code.temperature = 1)
     intro hval
     obtain ⟨r',hrd',hp,-⟩ := occupant lu.position lu.tile (Or.inr rfl) hval
     exact hfunLu lu hlu r' hrd' hp
-  have hstock' : ∀ a ∈ preEntryScript hcode hseed c lu, a.2 ∈ (simulator code hcode hseed).tileSet := by
+  have hstock' : ∀ a ∈ preEntryScript hcode hseed c lu, a.2 ∈
+      (simulator code hcode hseed).tileSet := by
     intro a ha
     rw [Tile.Construction.Platform.Construction.simulator_stock]
     exact hstock a ha
   have hparent : ∀ i : Fin (preEntryScript hcode hseed c lu).length,
-      st.1 ((preEntryScript hcode hseed c lu).get i).1 ≠ some ((preEntryScript hcode hseed c lu).get i).2 →
-        Tile.Construction.Progress.FirstMissing.ParentAt (simulator code hcode hseed) st.1 (preEntryScript hcode hseed c lu) i := by
+      st.1 ((preEntryScript hcode hseed c lu).get i).1 ≠
+          some ((preEntryScript hcode hseed c lu).get i).2 →
+        Tile.Construction.Progress.FirstMissing.ParentAt (simulator code hcode hseed) st.1
+            (preEntryScript hcode hseed c lu) i := by
     intro i hne
     by_cases hi : i.val = 0
     · exfalso
@@ -459,9 +482,11 @@ theorem caseClaimNoEntry_of (h1 : code.temperature = 1)
         rfl
       rw [h0]
       exact hclaimPresent
-    · exact Tile.Construction.Progress.FirstMissing.parentAt_of_scriptParent _ _ _ _ (hpar i (Nat.pos_of_ne_zero hi))
+    · exact Tile.Construction.Progress.FirstMissing.parentAt_of_scriptParent _ _ _ _
+        (hpar i (Nat.pos_of_ne_zero hi))
   obtain ⟨a,ha,-,hcan⟩ := Tile.Construction.Progress.FirstMissing.first_missing_canAttach_of_absent
-    (simulator code hcode hseed) st (preEntryScript hcode hseed c lu) hstock' hparent hcompat hmissing
+    (simulator code hcode hseed) st (preEntryScript hcode hseed c lu) hstock' hparent hcompat
+        hmissing
   refine ⟨a.1,a.2,?_,hcan⟩
   rcases hmemScript a ha with ⟨r,-,rfl⟩ | rfl
   · exact hcubeR r

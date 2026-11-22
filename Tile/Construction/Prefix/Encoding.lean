@@ -15,8 +15,8 @@ The installed Q6 structural run, started at `head`, reads a SELECT row
 `true :: bits (render c mk)` of a fifteen-counter content and writes the PFX
 row `true :: bits (render c.restore (pfxMarks mk))`, ending at `done`
 (`qrun_render_pfx`, `q6Run_render_pfx`).  The proof composes the existing
-whole-block restoration theorem `Tile.Construction.Prefix.ReaderWord.counterBlock_restore` with finite
-single-symbol checks on the emitted table for the header, BODY symbols and the
+whole-block restoration theorem `Tile.Construction.Prefix.ReaderWord.counterBlock_restore` with
+finite single-symbol checks on the emitted table for the header, BODY symbols and the
 probe tail; arbitrary counter widths, counter digits, BODY lists and probe
 lists are handled by list induction.
 
@@ -182,11 +182,13 @@ private theorem body_symbol_output
   | cnt b a =>
       exfalso
       simpa [Tile.Construction.Seed.Input.BodyOK, Tile.Construction.Seed.Input.toBody,
-        Tile.Construction.Select.Select.encF, Tile.Construction.Select.Select.enc, bodySymbolBits] using hx
+        Tile.Construction.Select.Select.encF, Tile.Construction.Select.Select.enc,
+            bodySymbolBits] using hx
   | S mark =>
       exfalso
       simpa [Tile.Construction.Seed.Input.BodyOK, Tile.Construction.Seed.Input.toBody,
-        Tile.Construction.Select.Select.encF, Tile.Construction.Select.Select.enc, bodySymbolBits] using hx
+        Tile.Construction.Select.Select.encF, Tile.Construction.Select.Select.enc,
+            bodySymbolBits] using hx
   | B star dagger =>
       cases star <;> cases dagger <;> decide +kernel
   | SEG live =>
@@ -196,11 +198,13 @@ private theorem body_symbol_output
   | P b =>
       exfalso
       simpa [Tile.Construction.Seed.Input.BodyOK, Tile.Construction.Seed.Input.toBody,
-        Tile.Construction.Select.Select.encF, Tile.Construction.Select.Select.enc, bodySymbolBits] using hx
+        Tile.Construction.Select.Select.encF, Tile.Construction.Select.Select.enc,
+            bodySymbolBits] using hx
   | E =>
       exfalso
       simpa [Tile.Construction.Seed.Input.BodyOK, Tile.Construction.Seed.Input.toBody,
-        Tile.Construction.Select.Select.encF, Tile.Construction.Select.Select.enc, bodySymbolBits] using hx
+        Tile.Construction.Select.Select.encF, Tile.Construction.Select.Select.enc,
+            bodySymbolBits] using hx
 
 private theorem body_output
     (l : List Sym) (h : ∀ x ∈ l, Tile.Construction.Seed.Input.BodyOK x) :
@@ -385,7 +389,8 @@ private theorem codeContent_restore
     (dig : Bool × Bool) (cb : List (List (Bool × Bool)))
     (probe : List Bool) :
     (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig cb probe).restore =
-      Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig (q6RestoreCB cb) probe := by
+      Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig (q6RestoreCB cb)
+          probe := by
   rfl
 
 private theorem pfxMarks_selInMarks (p : Nat) (seg : Fin 4) :
@@ -448,7 +453,8 @@ theorem q6Run_head_encodes
     (W : Nat) (v : List Bool) (p : Nat) (seg : Fin 4)
     (h : Tile.Construction.Select.Payload.Encodes code hcode W v p seg) :
     Tile.Construction.Select.Payload.Encodes code hcode W
-      (Tile.Construction.Prefix.Source.q6Run Tile.Construction.Prefix.State.State.head v).1 p seg := by
+      (Tile.Construction.Prefix.Source.q6Run Tile.Construction.Prefix.State.State.head v).1 p
+          seg := by
   rcases h with
     ⟨hp, dig, cb, probe, hframed, hwidth, rfl⟩
   have h15 : cb.length = 15 := hframed.1

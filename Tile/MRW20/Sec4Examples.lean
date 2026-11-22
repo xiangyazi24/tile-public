@@ -11,8 +11,8 @@ import Tile.MRW20.Theorem46
 PLAN §5.11.7 (P10-3:192; r10-dot:400): on SL4's one-type temperature-one plane system
 (`ATAM.Transport2D.Example.planeSystem`: one tile type with glue `()` of strength one on all
 sides, seed one tile at the origin), the east line `(1,0), (2,0), …, (10241,0)` satisfies every
-hypothesis of `theorem_4_6_of_shieldLemma`: it is producible, every other tile is strictly west of the last
-one, and the last tile is `10241 ≥ K(1,1) = 10240` east of the seed tile.  The same path
+hypothesis of `theorem_4_6_of_shieldLemma`: it is producible, every other tile is strictly west of
+the last one, and the last tile is `10241 ≥ K(1,1) = 10240` east of the seed tile.  The same path
 satisfies `LastUniqueEast`, the common hypothesis of Lemmas 4.1–4.5.
 -/
 
@@ -127,7 +127,8 @@ theorem line_lastUniqueEast : LastUniqueEast planeSystem line := by
     show (a : ℤ) + 1 < 10241
     omega
 
-/-- `theorem_4_6_of_shieldLemma` instantiated on the east line (conditional on the Lemma 3.1 interface). -/
+/-- `theorem_4_6_of_shieldLemma` instantiated on the east line (conditional on the Lemma 3.1
+interface). -/
 example (shieldLemma : ShieldLemmaStatement Unit) :
     Pumpable planeSystem line ∨ FragilePath planeSystem line :=
   theorem_4_6_of_shieldLemma shieldLemma planeSystem line line_hypotheses.1 line_hypotheses.2.1

@@ -93,11 +93,14 @@ theorem stations_nodup (p : Parity) (sh : List (Bool × Bool)) (i : Nat) :
 /-- The emitted source route has exactly the reference cells with its
 terminal next-pass LU stand-in removed. -/
 theorem route_cells_with_lu (n : Nat) :
-    (Tile.Construction.Passes.Lift.Lift1RouteJ.routeR n).map cellOf ++ [(-1,18,8)] = Tile.Construction.Passes.Lift.Lift1RouteJ.cellsR n := by
+    (Tile.Construction.Passes.Lift.Lift1RouteJ.routeR n).map cellOf ++ [(-1,18,8)] =
+        Tile.Construction.Passes.Lift.Lift1RouteJ.cellsR n := by
   have h := congrArg (List.map P3)
-    (Tile.Construction.Passes.Lift.Lift1RouteJ.routeM_fst (Tile.Construction.Passes.Lift.Lift1J.relabel (fun _ => "")) n)
+    (Tile.Construction.Passes.Lift.Lift1RouteJ.routeM_fst
+        (Tile.Construction.Passes.Lift.Lift1J.relabel (fun _ => "")) n)
   rw [Tile.Construction.Passes.Lift.PaintLiftRoute.routeM_relabel] at h
-  change (Tile.Construction.Passes.Lift.Lift1RouteJ.routeR n).map (fun m => P3 m.1) ++ [(-1,18,8)] = _
+  change (Tile.Construction.Passes.Lift.Lift1RouteJ.routeR n).map (fun m => P3 m.1) ++ [(-1,18,8)] =
+      _
   simp only [List.map_append,List.map_map,List.map_singleton,Function.comp_def,
     Tile.Construction.Passes.Lift.Lift1J.relabelMove,P3_P] at h
   change (Tile.Construction.Passes.Lift.Lift1RouteJ.routeR n).map (fun m => P3 m.1) ++ [(-1,18,8)] =
@@ -121,8 +124,10 @@ theorem liftPass_nodup (p : Parity) (sh : List (Bool × Bool)) (hn : 1 ≤ sh.le
   have hrc : r ∈ Tile.Construction.Passes.Lift.Lift1RouteJ.cellsR sh.length := by
     rw [←route_cells_with_lu]
     exact List.mem_append_left _ hr
-  apply Tile.Construction.Passes.Lift.Lift1RouteJ.station_route_disjoint p b w en hen sh.length k (by omega) r hrc
-  have hs : sx (32*(k : Int)) en.c = en.c + Tile.Construction.Passes.Lift.Lift1RouteJ.sh32 (k : Int) := by
+  apply Tile.Construction.Passes.Lift.Lift1RouteJ.station_route_disjoint p b w en hen sh.length k
+      (by omega) r hrc
+  have hs : sx (32*(k : Int)) en.c = en.c + Tile.Construction.Passes.Lift.Lift1RouteJ.sh32
+      (k : Int) := by
     rcases en.c with ⟨x,y,z⟩
     simp only [sx,Tile.Construction.Passes.Lift.Lift1RouteJ.sh32,Prod.mk_add_mk,add_zero]
   rw [←hs]
@@ -136,39 +141,48 @@ theorem lift1_positions_nodup (w : WordVersion) (p : Parity)
       (Tile.Construction.Passes.Out.OutgoingSource.Engine.finalState .lift1 w.bits)=some key)
     (j : Fin 4) (hw : w.bits ≠ []) :
     (((SourcePiece.lift1 w p key live).moves j).map Prod.fst).Nodup := by
-  have h := liftPass_nodup p (Tile.Construction.Passes.Lift.PaintLiftGeom.shapes p Tile.Construction.Passes.Lift.Lft1Control.initial w.bits)
-    (by rw [Tile.Construction.Passes.Lift.PaintLiftGeom.shapes_length]; exact List.length_pos_of_ne_nil hw)
+  have h := liftPass_nodup p (Tile.Construction.Passes.Lift.PaintLiftGeom.shapes p
+      Tile.Construction.Passes.Lift.Lft1Control.initial w.bits)
+    (by rw [Tile.Construction.Passes.Lift.PaintLiftGeom.shapes_length]; exact
+            List.length_pos_of_ne_nil hw)
   rw [←Tile.Construction.Passes.Lift.PaintLiftGeom.lift1_pass_cells p key w.bits hw] at h
-  have hp : ((Tile.Construction.Passes.Lift.Lft1Shear.shearedPass p key w.bits).map Prod.fst).Nodup := by
+  have hp : ((Tile.Construction.Passes.Lift.Lft1Shear.shearedPass p key w.bits).map
+      Prod.fst).Nodup := by
     apply List.Nodup.of_map P3
-    change ((Tile.Construction.Passes.Lift.Lft1Shear.shearedPass p key w.bits).map (fun m => P3 m.1)).Nodup at h
+    change ((Tile.Construction.Passes.Lift.Lft1Shear.shearedPass p key w.bits).map
+        (fun m => P3 m.1)).Nodup at h
     simpa only [List.map_map,Function.comp_def] using h
   simpa only [SourcePiece.moves,List.map_map,Function.comp_def] using hp
 
 /-- Each emitted COPY whole pass has distinct source positions on its exact
 word, parity, pass and mode. -/
 theorem copy_positions_nodup (w : WordVersion) (p : Parity)
-    (pass : Tile.Construction.Passes.Lift.CopyFamily.Pass) (mode : Tile.Construction.Passes.Lift.CopyFamily.Mode)
+    (pass : Tile.Construction.Passes.Lift.CopyFamily.Pass)
+        (mode : Tile.Construction.Passes.Lift.CopyFamily.Mode)
     (j : Fin 4) (hw : w.bits ≠ []) :
     (((SourcePiece.copy w p pass mode).moves j).map Prod.fst).Nodup := by
   have h := liftPass_nodup p (w.bits.map fun b => (b,b))
     (by rw [List.length_map]; exact List.length_pos_of_ne_nil hw)
   rw [←Tile.Construction.Passes.Lift.PaintLiftGeom.copy_pass_cells p pass mode w.bits hw] at h
-  have hp : ((Tile.Construction.Passes.Lift.CopyFamily.shearedPass p pass mode w.bits).map Prod.fst).Nodup := by
+  have hp : ((Tile.Construction.Passes.Lift.CopyFamily.shearedPass p pass mode w.bits).map
+      Prod.fst).Nodup := by
     apply List.Nodup.of_map P3
-    change ((Tile.Construction.Passes.Lift.CopyFamily.shearedPass p pass mode w.bits).map (fun m => P3 m.1)).Nodup at h
+    change ((Tile.Construction.Passes.Lift.CopyFamily.shearedPass p pass mode w.bits).map
+        (fun m => P3 m.1)).Nodup at h
     simpa only [List.map_map,Function.comp_def] using h
   simpa only [SourcePiece.moves,List.map_map,Function.comp_def] using hp
 
 /-- Native placement preserves distinct source positions. -/
-theorem placed_positions_nodup (f : NativeFrame) (ms : List Tile.Construction.Passes.Out.OutgoingSource.StringMove)
+theorem placed_positions_nodup (f : NativeFrame) (ms :
+    List Tile.Construction.Passes.Out.OutgoingSource.StringMove)
     (h : (ms.map Prod.fst).Nodup) :
     ((Tile.Construction.Intake.DeliveryMoves.placed f ms).map Prod.fst).Nodup := by
   have hf : Function.Injective f.place := by
     intro u v h
     apply QuarterTurn.rotatePosition_injective (Tile.Construction.Native.QT.rhoPow f.turn.val)
     exact add_left_cancel h
-  simpa only [Tile.Construction.Intake.DeliveryMoves.placed,List.map_map,Function.comp_def] using h.map hf
+  simpa only [Tile.Construction.Intake.DeliveryMoves.placed,List.map_map,Function.comp_def] using
+      h.map hf
 
 /-- The fully rendered and placed LIFT1 source pass has distinct positions. -/
 theorem lift1_placed_positions_nodup (w : WordVersion) (p : Parity)
@@ -182,7 +196,8 @@ theorem lift1_placed_positions_nodup (w : WordVersion) (p : Parity)
 
 /-- The fully rendered and placed COPY source pass has distinct positions. -/
 theorem copy_placed_positions_nodup (w : WordVersion) (p : Parity)
-    (pass : Tile.Construction.Passes.Lift.CopyFamily.Pass) (mode : Tile.Construction.Passes.Lift.CopyFamily.Mode)
+    (pass : Tile.Construction.Passes.Lift.CopyFamily.Pass)
+        (mode : Tile.Construction.Passes.Lift.CopyFamily.Mode)
     (f : NativeFrame) (hw : w.bits ≠ []) :
     ((Tile.Construction.Intake.DeliveryMoves.placed f
       ((SourcePiece.copy w p pass mode).moves f.turn)).map Prod.fst).Nodup :=

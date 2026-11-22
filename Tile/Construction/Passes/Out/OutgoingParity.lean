@@ -70,7 +70,8 @@ theorem oddB_succ (m : ℕ) : oddB (m + 1) = !oddB m := by
   rw [oddB_add]; cases oddB m <;> rfl
 
 /-- `parAt p m = p ⊕ [m odd]`. -/
-theorem parAt_eq (p : Bool) (m : ℕ) : Tile.Construction.Passes.Fup.Stage.parAt p m = xor p (oddB m) := by
+theorem parAt_eq (p : Bool) (m : ℕ) : Tile.Construction.Passes.Fup.Stage.parAt p m =
+    xor p (oddB m) := by
   induction m generalizing p with
   | zero => simp [Tile.Construction.Passes.Fup.Stage.parAt, oddB]
   | succ m ih =>
@@ -252,7 +253,8 @@ theorem flips_liftArms : flips liftArms = 4 := by
   simp [liftArms, flips, Arm.flip]
 
 /-- The source-correct flip count from OUT to `tdnRoute _ 11 _`. -/
-theorem flips_schedule (g₁ g₂ g₃ : ℕ) (k : ℕ) (V : List ℕ) (hk : k ∈ Tile.Construction.Model.Scale.chains)
+theorem flips_schedule (g₁ g₂ g₃ : ℕ) (k : ℕ) (V : List ℕ)
+    (hk : k ∈ Tile.Construction.Model.Scale.chains)
     (hV : V.length = (Tile.Construction.Model.Scale.counters 0 0 0 k).length) :
     flips (schedule g₁ g₂ g₃ k V) =
       4 + (V.map (· + 1)).sum + (if k = 3 then 3 else 0) + (11 - tdnOffset k) := by
@@ -278,7 +280,8 @@ widths and chain, the parity reached at `tdnRoute _ 11 _` from OUT parity
 `!parAt false (n+11)` is `false`. -/
 theorem tdn11_parity_false (n w wh g₁ g₂ g₃ k : ℕ) (hk : k ∈ Tile.Construction.Model.Scale.chains) :
     xor (!Tile.Construction.Passes.Fup.Stage.parAt false (n + 11))
-      (oddB (flips (schedule g₁ g₂ g₃ k (Tile.Construction.Model.Scale.counters n w wh k)))) = false := by
+      (oddB (flips (schedule g₁ g₂ g₃ k (Tile.Construction.Model.Scale.counters n w wh k)))) =
+          false := by
   have hR := Tile.Construction.Model.Scale.passRows_add_le_height n w wh
   have key : ∀ t : ℕ, t % 2 = n % 2 →
       xor (!Tile.Construction.Passes.Fup.Stage.parAt false (n + 11)) (oddB t) = false := by
@@ -294,14 +297,18 @@ theorem tdn11_parity_false (n w wh g₁ g₂ g₃ k : ℕ) (hk : k ∈ Tile.Cons
   simp only [Tile.Construction.Model.Scale.chains, List.mem_cons, List.not_mem_nil, or_false] at hk
   simp only [Tile.Construction.Model.Scale.passRows] at hR
   rcases hk with rfl | rfl | rfl
-  · simp only [Tile.Construction.Model.Scale.counters, schedule, flips_append, flips_liftArms, flips_travelArms,
+  · simp only [Tile.Construction.Model.Scale.counters, schedule, flips_append, flips_liftArms,
+      flips_travelArms,
       flips_tdnArms, tdnOffset, Tile.Construction.Model.Scale.passRows]
     omega
-  · simp only [Tile.Construction.Model.Scale.counters, schedule, flips_append, flips_liftArms, flips_travelArms,
+  · simp only [Tile.Construction.Model.Scale.counters, schedule, flips_append, flips_liftArms,
+      flips_travelArms,
       flips_tdnArms, flips_delayArms, tdnOffset, Tile.Construction.Model.Scale.passRows]
     omega
-  · simp only [Tile.Construction.Model.Scale.counters, schedule, flips_append, flips_liftArms, flips_travelArms,
-      flips_tdnArms, flips_delayArms, flips_replicate, tdnOffset, Tile.Construction.Model.Scale.passRows]
+  · simp only [Tile.Construction.Model.Scale.counters, schedule, flips_append, flips_liftArms,
+      flips_travelArms,
+      flips_tdnArms, flips_delayArms, flips_replicate, tdnOffset,
+          Tile.Construction.Model.Scale.passRows]
     simp only [Arm.flip, if_true, mul_one]
     omega
 

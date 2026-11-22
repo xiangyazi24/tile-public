@@ -254,7 +254,8 @@ def parityName (p : Bool) : String := if p then "o" else "e"
 def baseSpell : BaseLabel → String
   | .guideFork p => Tile.Construction.Labels.SourceSpell.rlab "guide-fork"
       [parityName p, Tile.Construction.Prefix.ProbeState.sourceName (.done true)]
-  | .resetTerminal p => Tile.Construction.Labels.SourceSpell.rlab "reset-start" [parityName p, "terminal"]
+  | .resetTerminal p => Tile.Construction.Labels.SourceSpell.rlab "reset-start"
+                          [parityName p, "terminal"]
   | .launchNorth p => Tile.Construction.Labels.SourceSpell.rlab "north"
       ["north17[base,lo[" ++ parityName p ++ "," ++ parityName p ++ ":k" ++
         Tile.Construction.Prefix.ProbeState.sourceName (.done true) ++ ",3]]"]
@@ -299,7 +300,8 @@ def claimTile (side : Fin 4) : PhysicalTile 3 String :=
 theorem claim_face (side : Fin 4) (d : Direction 3) :
     claimTile side d =
       (nativeTile .claim ((rot side).symm d)).map (fun g => spell (side,g)) := by
-  simp [claimTile, stringFamily, Tile.Construction.Family.Family.lift, Tile.Construction.Family.Family.map, GlueLift.liftTile_apply,
+  simp [claimTile, stringFamily, Tile.Construction.Family.Family.lift,
+      Tile.Construction.Family.Family.map, GlueLift.liftTile_apply,
     typedFamily, typedTile, Option.map_map, Function.comp_def]
 
 /-- Direction-sensitive role language, independent of stock or fibre membership. -/
@@ -325,7 +327,8 @@ theorem string_faces : stringFamily.FaceLabelsIn allows0 := by
 theorem framed_faces (j : Fin 4) :
     (Tile.Construction.Frames.Frozen.family j stringFamily).FaceLabelsIn (allows j) := by
   intro i d s h
-  change (stringFamily.gen i ((rot j).symm d)).map (Tile.Construction.Frames.Frozen.label j) = some s at h
+  change (stringFamily.gen i ((rot j).symm d)).map (Tile.Construction.Frames.Frozen.label j) =
+      some s at h
   obtain ⟨s0,hs0,hs⟩ := Option.map_eq_some_iff.mp h
   obtain ⟨g,hg,rfl⟩ := string_faces i _ s0 hs0
   exact ⟨g,hg,hs⟩

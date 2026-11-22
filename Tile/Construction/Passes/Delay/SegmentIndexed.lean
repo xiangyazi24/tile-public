@@ -17,7 +17,8 @@ set_option autoImplicit false
 namespace Tile.Construction.Passes.Delay.SegmentIndexed
 open Tile.ATAM Tile.Geometry Tile.Checker.TreeStock Tile.Checker.FiniteSingletonTrace
 open Tile.Construction.Passes.Delay.Control Tile.Construction.Passes.Delay.Core
-open Tile.Construction.Passes.Delay.StructuralRouteGeometry Tile.Construction.Passes.Delay.StructuralRoutePrefix
+open Tile.Construction.Passes.Delay.StructuralRouteGeometry
+open Tile.Construction.Passes.Delay.StructuralRoutePrefix
 open Tile.Construction.Passes.Delay.StructuralRouteContinuation
 open Tile.Construction.Passes.Delay.SegmentGeometry Tile.Construction.Passes.Delay.SegmentRoute
 open Tile.Construction.Passes.Delay.SegmentStarts
@@ -127,7 +128,8 @@ theorem sourceMove_position_injective (μ : Mode) (p : Parity) (s : DState)
     i = j := by
   have hi' : i < (sourceMoves μ p s first final).length := by simpa [sourceMoves_length] using hi
   have hj' : j < (sourceMoves μ p s first final).length := by simpa [sourceMoves_length] using hj
-  simp only [sourceMove,List.getElem?_eq_getElem hi',List.getElem?_eq_getElem hj',Option.getD_some] at heq
+  simp only [sourceMove,List.getElem?_eq_getElem hi',List.getElem?_eq_getElem hj',Option.getD_some]
+      at heq
   have hnodup := sourceMoves_nodup μ p s first final
   apply (hnodup.getElem_inj_iff (hi := by simpa only [List.length_map] using hi')
     (hj := by simpa only [List.length_map] using hj')).mp

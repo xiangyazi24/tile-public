@@ -161,14 +161,15 @@ import all Init.Data.Nat.Basic
 /-!
 # RACE55 outgoing labels: framed tiles, the face law and the U* → U0 fibre transfer
 
-The installed RACE55 family of outer frame `j` is `Tile.Construction.Frames.Frozen.family j stringFamily`
-(`Tile.Construction.Family.FamNativeCentre.race55_stock_eq`, all four frames including `0`).  For a side `s`, a role
-`r` and a source direction `d`:
+The installed RACE55 family of outer frame `j` is `Tile.Construction.Frames.Frozen.family j
+stringFamily` (`Tile.Construction.Family.FamNativeCentre.race55_stock_eq`, all four frames including
+`0`).  For a side `s`, a role `r` and a source direction `d`:
 
 * `raceTile j s r = Tile.Construction.Frames.Frozen.tile j (stringFamily.gen (s, r))`;
 * `theta j s d = rot j (rot s d)`, the physical face;
 * `raceLabel j s b = Tile.Construction.Frames.Frozen.label j (spell (s, b))`, the physical label;
-* `raceTile_theta`: the face law `raceTile j s r (theta j s d) = (nativeTile r d).map (raceLabel j s)`.
+* `raceTile_theta`: the face law `raceTile j s r (theta j s d) = (nativeTile r d).map (raceLabel j
+  s)`.
 
 The six RACE55 **outgoing** base labels (`IsOut`: bridge edges, the centre port, the claim
 climb, the RET_START edges, the A entry and the AIN edge) have a literal head `OutHead`
@@ -188,11 +189,16 @@ namespace Tile.Construction.Race.Labels
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace
 open Tile.Construction.Race.Race55Source (Role BaseLabel nativeTile)
-open Tile.Construction.Passes.Delay.DepositRepairStock Tile.Construction.Passes.Delay.DepositRepairInternal Tile.Construction.Passes.Delay.DepositCatalogForeign
+open Tile.Construction.Passes.Delay.DepositRepairStock
+open Tile.Construction.Passes.Delay.DepositRepairInternal
+open Tile.Construction.Passes.Delay.DepositCatalogForeign
 
-attribute [local irreducible] Tile.Construction.Labels.Inventory.r5Inventory Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+attribute [local irreducible] Tile.Construction.Labels.Inventory.r5Inventory
+    Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
 attribute [local irreducible] E N starInventory
 
 /-! ## 1. Framed RACE55 tiles and labels -/
@@ -213,7 +219,8 @@ def raceTile (j s : Fin 4) (r : Role) : PhysicalTile 3 String :=
 theorem raceTile_theta (j s : Fin 4) (r : Role) (d : Direction 3) :
     raceTile j s r (theta j s d) = (nativeTile r d).map (raceLabel j s) := by
   unfold raceTile theta raceLabel
-  rw [Tile.Construction.Frames.Frozen.tile_apply, Tile.Construction.Family.FamNativeCentre.stringFamily_face]
+  rw [Tile.Construction.Frames.Frozen.tile_apply,
+      Tile.Construction.Family.FamNativeCentre.stringFamily_face]
   simp only [Race55Source.rot, Equiv.symm_apply_apply, Option.map_map]
   rfl
 
@@ -236,12 +243,14 @@ theorem theta_zp : ∀ j s : Fin 4, theta j s Race55Source.zp = Race55Source.zp 
 
 theorem raceLabel_eq (j s : Fin 4) (b : BaseLabel) :
     raceLabel j s b =
-      Race55Source.baseSpell b ++ "#side" ++ toString s.val ++ Tile.Construction.Frames.Frozen.suffix j :=
+      Race55Source.baseSpell b ++ "#side" ++ toString s.val ++
+          Tile.Construction.Frames.Frozen.suffix j :=
   Tile.Construction.Family.FamNativeCentre.race55_label_eq j (s, b)
 
 theorem raceLabel_eq' (j s : Fin 4) (b : BaseLabel) :
     raceLabel j s b =
-      Race55Source.baseSpell b ++ ("#side" ++ (toString s.val ++ Tile.Construction.Frames.Frozen.suffix j)) := by
+      Race55Source.baseSpell b ++ ("#side" ++ (toString s.val ++
+          Tile.Construction.Frames.Frozen.suffix j)) := by
   rw [raceLabel_eq]
   simp only [String.append_assoc]
 
@@ -299,8 +308,10 @@ theorem outHead_lit {P rest : String} (hP : OutHead P) : OutHead (P ++ rest) :=
 theorem baseSpell_startEdge (k : Fin 91) :
     Race55Source.baseSpell (.startEdge k) =
       "c43-r1-ret[('start',)," ++ (toString k.val ++ "]") := by
-  simp only [Race55Source.baseSpell, Tile.Construction.Labels.SourceSpell.chain, Tile.Construction.Family.FamNativeCentre.rlab_eq,
-    String.intercalate_cons_cons, String.intercalate_singleton, Tile.Construction.Labels.SourceSpell.ChainFamily.tupleText]
+  simp only [Race55Source.baseSpell, Tile.Construction.Labels.SourceSpell.chain,
+      Tile.Construction.Family.FamNativeCentre.rlab_eq,
+    String.intercalate_cons_cons, String.intercalate_singleton,
+        Tile.Construction.Labels.SourceSpell.ChainFamily.tupleText]
   simp only [String.append_assoc]
   rfl
 
@@ -339,19 +350,24 @@ theorem outHead_raceLabel (j s : Fin 4) (b : BaseLabel) (hb : IsOut b) :
 
 /-! ## 3. Fresh deposit tiles carry only foreign heads -/
 
-theorem resetStart_chars (μ : Tile.Construction.Passes.Delay.Control.Mode) (p : Tile.Construction.Passes.Delay.Control.Parity)
+theorem resetStart_chars (μ : Tile.Construction.Passes.Delay.Control.Mode)
+    (p : Tile.Construction.Passes.Delay.Control.Parity)
     (t : Tile.Construction.Passes.Delay.Core.ResetToken) :
     (Tile.Construction.Passes.Delay.NorthSpelling.resetStartSpell μ p t).toList[7]? = some 'r' ∧
-      (Tile.Construction.Passes.Delay.NorthSpelling.resetStartSpell μ p t).toList[9]? = some 's' := by
+      (Tile.Construction.Passes.Delay.NorthSpelling.resetStartSpell μ p t).toList[9]? =
+          some 's' := by
   unfold Tile.Construction.Passes.Delay.NorthSpelling.resetStartSpell
   simp only [String.append_assoc]
   exact ⟨char_append _ _ 7 'r' (by decide), char_append _ _ 9 's' (by decide)⟩
 
-theorem tailFork_chars (μ : Tile.Construction.Passes.Delay.Control.Mode) (p : Tile.Construction.Passes.Delay.Control.Parity)
+theorem tailFork_chars (μ : Tile.Construction.Passes.Delay.Control.Mode)
+    (p : Tile.Construction.Passes.Delay.Control.Parity)
     (k : Tile.Construction.Passes.Delay.Control.DKey) :
     (Tile.Construction.Passes.Delay.Spelling.routeSpell μ p k .tailFork).toList[7]? = some 'r' ∧
-      (Tile.Construction.Passes.Delay.Spelling.routeSpell μ p k .tailFork).toList[9]? = some 's' := by
-  unfold Tile.Construction.Passes.Delay.Spelling.routeSpell Tile.Construction.Passes.Delay.Spelling.routePortSpell
+      (Tile.Construction.Passes.Delay.Spelling.routeSpell μ p k .tailFork).toList[9]? =
+          some 's' := by
+  unfold Tile.Construction.Passes.Delay.Spelling.routeSpell
+      Tile.Construction.Passes.Delay.Spelling.routePortSpell
   simp only [String.append_assoc]
   exact ⟨char_append _ _ 7 'r' (by decide), char_append _ _ 9 's' (by decide)⟩
 
@@ -368,20 +384,27 @@ theorem foreign_render (s : String) (t : Fin 4) (h : ForeignHead s) :
 
 theorem final_boundary_foreign (a : Params) (j : Fin 4) (d : Direction 3)
     (l : Tile.Construction.Passes.Delay.Core.Label)
-    (hf : Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixFinal a.1 a.2.1 (key a) = some (d, l)) :
+    (hf : Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixFinal a.1 a.2.1 (key a) =
+        some (d, l)) :
     ForeignHead (Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered l j) := by
   obtain ⟨ph, b, f, z, hk⟩ := key_deposit a
   rw [hk] at hf
   cases z
-  · simp only [Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixFinal, Option.some.injEq, Prod.mk.injEq] at hf
+  · simp only [Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixFinal, Option.some.injEq,
+      Prod.mk.injEq] at hf
     obtain ⟨-, rfl⟩ := hf
-    simp only [Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered, Tile.Construction.Family.F0DelayTagged.taggedSpell,
-      Tile.Construction.Family.FrameAction.standard_rotLabel, Tile.Construction.Family.FrameAction.tagAdd, Tile.Construction.Passes.Delay.Spelling.spell]
+    simp only [Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered,
+        Tile.Construction.Family.F0DelayTagged.taggedSpell,
+      Tile.Construction.Family.FrameAction.standard_rotLabel,
+          Tile.Construction.Family.FrameAction.tagAdd,
+          Tile.Construction.Passes.Delay.Spelling.spell]
     exact foreign_render _ _ (Or.inr (Or.inr (Or.inr (tailFork_chars _ _ _))))
-  · simp only [Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixFinal, Option.some.injEq, Prod.mk.injEq] at hf
+  · simp only [Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixFinal, Option.some.injEq,
+      Prod.mk.injEq] at hf
     obtain ⟨-, rfl⟩ := hf
     rw [Tile.Construction.Passes.Delay.DepositRepairLabels.boundary_gate]
-    exact foreign_render _ _ (Or.inr (Or.inr (Or.inl (Tile.Construction.Tower.StarTransfer.gateBase_char _ _))))
+    exact foreign_render _ _
+        (Or.inr (Or.inr (Or.inl (Tile.Construction.Tower.StarTransfer.gateBase_char _ _))))
 
 /-- **Every face label of a fresh deposit tile has a foreign head.** -/
 theorem N_foreign (u : PhysicalTile 3 String) (hu : u ∈ N) (e : Direction 3) (g : String)
@@ -406,12 +429,14 @@ theorem seamFork_foreign : ∀ (j : Fin 4) (p : Bool) (d : Direction 3),
 
 /-- **The U* fibre of an outgoing RACE55 label lies in its U0 fibre, on every face.** -/
 theorem star_fibre_subset_U0 (e : Direction 3) (g : String) (hg : OutHead g) :
-    starInventory.fibre e (some g) ⊆ Tile.Construction.Labels.Inventory.r5Inventory.fibre e (some g) := by
+    starInventory.fibre e (some g) ⊆ Tile.Construction.Labels.Inventory.r5Inventory.fibre e
+        (some g) := by
   intro t ht
   have hseam := Tile.Construction.Tower.StarTransfer.star_fibre_subset_seam e g
     (fun u hu he => OutHead.ne hg (N_foreign u hu e g he) rfl) ht
   obtain ⟨hs, hface⟩ := Tile.Construction.Family.Inventory.mem_fibre.mp hseam
-  rcases (Tile.Construction.FrameZero.ApexSeamRepair.mem_r5InventorySeam_stock_iff t).mp hs with ⟨h0, -⟩ | ⟨j, p, -, rfl⟩
+  rcases (Tile.Construction.FrameZero.ApexSeamRepair.mem_r5InventorySeam_stock_iff t).mp hs with
+      ⟨h0, -⟩ | ⟨j, p, -, rfl⟩
   · exact Tile.Construction.Family.Inventory.mem_fibre.mpr ⟨h0, hface⟩
   · exfalso
     have hl := seamFork_foreign j p e g (by rw [hface]; simp)

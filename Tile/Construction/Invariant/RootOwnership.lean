@@ -13,8 +13,9 @@ import Tile.Construction.Take.Last
 
 /-! # Stage 5 of I2: decoder-root ownership and finite cleanliness
 
-Field `Tile.Construction.Platform.PointwiseUniversalReduction.I2Open.finite_clean_and_root_ownership`, paper
-`docs/r5-m1m2-proof.md` §4 (M2) and `docs/r5-m3-proof.md` §1 clause 5, §4.1–4.2
+Field
+`Tile.Construction.Platform.PointwiseUniversalReduction.I2Open.finite_clean_and_root_ownership`,
+paper `docs/r5-m1m2-proof.md` §4 (M2) and `docs/r5-m3-proof.md` §1 clause 5, §4.1–4.2
 (decoder roots, line 116). This module proves the field's exact type from three
 named residual theorems and discharges all generic glue between them.
 
@@ -52,53 +53,70 @@ OPEN leaves are independent theorems with the field's own premises. -/
 set_option autoImplicit false
 namespace Tile.Construction.Invariant.RootOwnership
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.DecoderWitness Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0
+open Tile.Construction.Tower.History Tile.Construction.Prefix.DecoderWitness
+open Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 /-! ## 1. Witness cells are deep -/
 
 /-- Receiver depth at least 130 from each of the four horizontal faces of the
 3D block `q`, in the block's centred frame (`Tile.Construction.Native.RetentionNotch.depthOf`). -/
 def DeepIn (n : ℕ) (q p : Position 3) : Prop :=
-  ∀ f : Fin 4, 130 ≤ Tile.Construction.Native.RetentionNotch.depthOf (Tile.Construction.Model.Repr.halfScale n) f (Tile.Construction.Model.ServiceModel.centred n q p)
+  ∀ f : Fin 4, 130 ≤ Tile.Construction.Native.RetentionNotch.depthOf
+      (Tile.Construction.Model.Repr.halfScale n) f (Tile.Construction.Model.ServiceModel.centred n q
+      p)
 
 /-- A bounded signed cell placed in block `q` has exactly its signed
 coordinates as centred coordinates. -/
-theorem centred_cellOf_blockOff (n : ℕ) (q w : Position 3) (hw : Tile.Construction.Select.Sites.Bounded n w) :
-    Tile.Construction.Model.ServiceModel.centred n q (Blocks.cellOf (Tile.Construction.Model.Repr.blockScale n) q (Tile.Construction.Model.Repr.blockOff n w)) =
+theorem centred_cellOf_blockOff (n : ℕ) (q w : Position 3)
+    (hw : Tile.Construction.Select.Sites.Bounded n w) :
+    Tile.Construction.Model.ServiceModel.centred n q (Blocks.cellOf
+        (Tile.Construction.Model.Repr.blockScale n) q (Tile.Construction.Model.Repr.blockOff n w)) =
       (w 0, w 1, w 2) := by
   simp only [Tile.Construction.Model.ServiceModel.centred, Blocks.cellOf]
-  rw [Tile.Construction.Select.Sites.blockOff_coe_of_bounded hw 0, Tile.Construction.Select.Sites.blockOff_coe_of_bounded hw 1,
+  rw [Tile.Construction.Select.Sites.blockOff_coe_of_bounded hw 0,
+      Tile.Construction.Select.Sites.blockOff_coe_of_bounded hw 1,
     Tile.Construction.Select.Sites.blockOff_coe_of_bounded hw 2]
   simp only [Prod.mk.injEq]
   refine ⟨by ring, by ring, by ring⟩
 
 /-- The prime decoder centre is the race centre `(0,0,-14)`. -/
 theorem centerOff_eq (n : ℕ) :
-    Tile.Construction.Model.Repr.centerOff n = Tile.Construction.Model.Repr.blockOff n (Tile.Construction.Race.Generated.pos 0 0 (-14)) := rfl
+    Tile.Construction.Model.Repr.centerOff n = Tile.Construction.Model.Repr.blockOff n
+        (Tile.Construction.Race.Generated.pos 0 0 (-14)) := rfl
 
 /-- The decoder centre cell is at depth `halfScale ≥ 170` from every face. -/
 theorem centre_deepIn (n : ℕ) (q : Position 3) :
-    DeepIn n q (Blocks.cellOf (Tile.Construction.Model.Repr.blockScale n) q (Tile.Construction.Model.Repr.centerOff n)) := by
+    DeepIn n q (Blocks.cellOf (Tile.Construction.Model.Repr.blockScale n) q
+        (Tile.Construction.Model.Repr.centerOff n)) := by
   have hH := Tile.Construction.Chain.RetentionCommit.half_ge n
-  have hb : Tile.Construction.Select.Sites.Bounded n (Tile.Construction.Race.Generated.pos 0 0 (-14)) := by
+  have hb : Tile.Construction.Select.Sites.Bounded n
+      (Tile.Construction.Race.Generated.pos 0 0 (-14)) := by
     intro i
     fin_cases i <;> simp [Tile.Construction.Race.Generated.pos] <;> omega
   intro f
   rw [centerOff_eq, centred_cellOf_blockOff n q _ hb]
-  fin_cases f <;> simp [Tile.Construction.Native.RetentionNotch.depthOf, Tile.Construction.Race.Generated.pos] <;> omega
+  fin_cases f <;> simp [Tile.Construction.Native.RetentionNotch.depthOf,
+                      Tile.Construction.Race.Generated.pos] <;> omega
 
 /-- Every in-range SELECT station cell is at depth at least 130. -/
 theorem station_deepIn (n : ℕ) (q : Position 3) (d : Fin 4) (k : ℕ)
     (hk : k < Tile.Construction.Select.Sites.siteCount n) :
-    DeepIn n q (Blocks.cellOf (Tile.Construction.Model.Repr.blockScale n) q (Tile.Construction.Select.Sites.station n d k)) := by
+    DeepIn n q (Blocks.cellOf (Tile.Construction.Model.Repr.blockScale n) q
+        (Tile.Construction.Select.Sites.station n d k)) := by
   intro f
   rw [Tile.Construction.Take.Last.station_centred n q d k hk]
   obtain ⟨h1,h2,h3,h4⟩ := Tile.Construction.Take.Last.station_deep n d k hk
@@ -108,7 +126,8 @@ section Layout
 variable (code : CanonicalTargetCode 2) (hcode : code.Valid) (hseed : code.seed.length = 1)
 
 theorem layout_center :
-    (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).center = Tile.Construction.Model.Repr.centerOff code.tiles.length := by
+    (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).center =
+        Tile.Construction.Model.Repr.centerOff code.tiles.length := by
   rw [Tile.Construction.Platform.Construction.layout_eq_positional]; rfl
 
 theorem layout_station :
@@ -131,9 +150,11 @@ own block: the centre, and the TAKE/PASS stations `0..index` with
 theorem witness_cell_deepIn {source : (simulator code hcode hseed).State} {block : Position 2}
     {targetTile : TileType 2 (GluePort code.Label)}
     (witness : ExactDecoderWitness code hcode hseed source block targetTile)
-    {cell : Blocks.Offset 3 (Tile.Construction.Model.Repr.blockScale code.tiles.length)} (hcell : cell ∈ witness.cells) :
+    {cell : Blocks.Offset 3 (Tile.Construction.Model.Repr.blockScale code.tiles.length)}
+        (hcell : cell ∈ witness.cells) :
     DeepIn code.tiles.length (Tile.Construction.Encoding.GridLayout.slice.embed block)
-      (Blocks.cellOf (Tile.Construction.Model.Repr.blockScale code.tiles.length) (Tile.Construction.Encoding.GridLayout.slice.embed block) cell) := by
+      (Blocks.cellOf (Tile.Construction.Model.Repr.blockScale code.tiles.length)
+          (Tile.Construction.Encoding.GridLayout.slice.embed block) cell) := by
   cases witness with
   | seed centerTile present seed_eq =>
     simp only [ExactDecoderWitness.cells, Finset.mem_singleton] at hcell
@@ -163,7 +184,8 @@ theorem placement_seed_vacant {source : (simulator code hcode hseed).State}
     change (simulator code hcode hseed).seed (placements.get o).position = none
     rcases hvalue : (simulator code hcode hseed).seed (placements.get o).position with _ | t
     · rfl
-    · have hstart : (simulator code hcode hseed).seedState.1 (placements.get o).position = some t := by
+    · have hstart : (simulator code hcode hseed).seedState.1 (placements.get o).position =
+        some t := by
         rw [seedState_raw]; exact hvalue
       exact absurd rfl (run.position_ne_of_start_value _ hstart (List.get_mem placements o))
   | omega src trace finish_eq =>
@@ -174,7 +196,8 @@ theorem placement_seed_vacant {source : (simulator code hcode hseed).State}
     change (simulator code hcode hseed).seed (trace.placement o).position = none
     rcases hvalue : (simulator code hcode hseed).seed (trace.placement o).position with _ | t
     · rfl
-    · have hstart : (simulator code hcode hseed).seedState.1 (trace.placement o).position = some t := by
+    · have hstart : (simulator code hcode hseed).seedState.1 (trace.placement o).position =
+        some t := by
         rw [seedState_raw]; exact hvalue
       exact absurd rfl ((trace.prefixRun (o+1)).position_ne_of_start_value _ hstart hmem)
 
@@ -223,12 +246,16 @@ def IsOutgoingSource : AuthSource code hcode hseed → Prop
 inside the owner's 3D cube, or, for an outgoing role only, inside a
 horizontal neighbour's cube at depth at most 122 from the crossed face. -/
 def EnvelopeAt (n : ℕ) (owner : Position 2) (outgoing : Prop) (p : Position 3) : Prop :=
-  Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale n) p = Tile.Construction.Encoding.GridLayout.slice.embed owner ∨
+  Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale n) p =
+      Tile.Construction.Encoding.GridLayout.slice.embed owner ∨
     (outgoing ∧ ∃ f : Fin 4,
       Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale n) p =
-          Tile.Construction.Encoding.GridLayout.slice.embed owner + Tile.Construction.Chain.RetentionHome.vec (Tile.Construction.Chain.RetentionCommit.dirOf f) ∧
+          Tile.Construction.Encoding.GridLayout.slice.embed owner +
+              Tile.Construction.Chain.RetentionHome.vec
+              (Tile.Construction.Chain.RetentionCommit.dirOf f) ∧
         Tile.Construction.Native.RetentionNotch.depthOf (Tile.Construction.Model.Repr.halfScale n) f
-          (Tile.Construction.Model.ServiceModel.centred n (Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale n) p) p) ≤ 122)
+          (Tile.Construction.Model.ServiceModel.centred n (Blocks.blockIndex
+              (Tile.Construction.Model.Repr.blockScale n) p) p) ≤ 122)
 
 /-- OPEN (M1/M2 §§4.2–4.3, M3 §4.1 L-B): every authenticated registration of
 every actual finite or omega history lies in its owner's envelope. Receiver,
@@ -252,9 +279,11 @@ def NoFreshSeedCentre (code : CanonicalTargetCode 2) (hcode : code.Valid)
     (history : SourceHistory code hcode hseed source)
     (o : history.NonseedOccurrence) (block : Position 2),
     (history.placement o).position =
-        Blocks.cellOf (Tile.Construction.Model.Repr.blockScale code.tiles.length) (Tile.Construction.Encoding.GridLayout.slice.embed block)
+        Blocks.cellOf (Tile.Construction.Model.Repr.blockScale code.tiles.length)
+            (Tile.Construction.Encoding.GridLayout.slice.embed block)
           (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).center →
-      (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).seedOf (history.placement o).tile = none
+      (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).seedOf
+          (history.placement o).tile = none
 
 /-- OPEN (M1/M2 §4.3 sponsor table, §4.4): at a finitely produced state that
 satisfies the regular clause, the first tile of a previously empty block has a
@@ -265,13 +294,16 @@ def FirstOpeningSponsor (code : CanonicalTargetCode 2) (hcode : code.Valid)
     (simulator code hcode hseed).FiniteProduces (simulator code hcode hseed).seedState before →
     System.StatewiseHolds (simulator code hcode hseed)
       (Tile.Blocks.DynamicalObligations.BlockNearRepresented
-        (representation code hcode hseed) Tile.Construction.Encoding.GridLayout.slice (simulator code hcode hseed)) before →
+        (representation code hcode hseed) Tile.Construction.Encoding.GridLayout.slice
+            (simulator code hcode hseed)) before →
     ∀ (p : Position 3) (tile : TileType 3 (GluePort String)),
       (simulator code hcode hseed).CanAttach before p tile →
       (∀ q ∈ Blocks.cells (Tile.Construction.Model.Repr.blockScale code.tiles.length)
-          (Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length) p), before.1 q = none) →
+          (Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length) p),
+              before.1 q = none) →
       Blocks.NearRepresented Tile.Construction.Encoding.GridLayout.slice
-        ((representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice before.1)
+        ((representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice
+            before.1)
         (Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length) p)
 
 /-! ## 4. The reductions -/
@@ -330,10 +362,14 @@ theorem decoderRootOwnership_of (envelope : RegistrationEnvelope code hcode hsee
 blocks keep their sponsor by representation monotonicity (DISTANCE-ONE §1). -/
 theorem finite_mapsCleanly_of_sponsor (sponsor : FirstOpeningSponsor code hcode hseed)
     {source : (simulator code hcode hseed).State}
-    (hfinite : (simulator code hcode hseed).FiniteProduces (simulator code hcode hseed).seedState source) :
-    (representation code hcode hseed).MapsCleanly Tile.Construction.Encoding.GridLayout.slice source.1 := by
-  refine Tile.Construction.Model.Witness.mapsCleanly_of_finiteStep (representation code hcode hseed) Tile.Construction.Encoding.GridLayout.slice
-    (simulator code hcode hseed) (Tile.Construction.Platform.Construction.seed_blockNear code hcode hseed 0 []) ?_
+    (hfinite : (simulator code hcode hseed).FiniteProduces (simulator code hcode hseed).seedState
+        source) :
+    (representation code hcode hseed).MapsCleanly Tile.Construction.Encoding.GridLayout.slice
+        source.1 := by
+  refine Tile.Construction.Model.Witness.mapsCleanly_of_finiteStep (representation code hcode hseed)
+      Tile.Construction.Encoding.GridLayout.slice
+    (simulator code hcode hseed) (Tile.Construction.Platform.Construction.seed_blockNear code hcode
+        hseed 0 []) ?_
     (Or.inl hfinite)
   intro before hbefore p tile hattach hstate
   unfold Tile.Blocks.DynamicalObligations.BlockNearRepresented
@@ -342,15 +378,20 @@ theorem finite_mapsCleanly_of_sponsor (sponsor : FirstOpeningSponsor code hcode 
       ((simulator code hcode hseed).attachState before p tile hattach).1 := by
     rw [(simulator code hcode hseed).attachState_val before p tile hattach]
     exact Configuration.isSubconfiguration_place hattach.2.1
-  have hmono := fun {Q : Position 3} (h : Blocks.NearRepresented Tile.Construction.Encoding.GridLayout.slice
-      ((representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice before.1) Q) =>
-    Tile.Blocks.DynamicalObligations.nearRepresented_mono Tile.Construction.Encoding.GridLayout.slice
-      ((representation code hcode hseed).represented_mono Tile.Construction.Encoding.GridLayout.slice hsub) h
+  have hmono := fun {Q : Position 3} (h : Blocks.NearRepresented
+      Tile.Construction.Encoding.GridLayout.slice
+      ((representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice
+          before.1) Q) =>
+    Tile.Blocks.DynamicalObligations.nearRepresented_mono
+        Tile.Construction.Encoding.GridLayout.slice
+      ((representation code hcode hseed).represented_mono
+          Tile.Construction.Encoding.GridLayout.slice hsub) h
   have hPeq : P = Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length) p :=
     ((Blocks.mem_cells_iff _ _ _).mp hP).symm
   subst hPeq
   by_cases hocc : ∃ q ∈ Blocks.cells (Tile.Construction.Model.Repr.blockScale code.tiles.length)
-      (Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length) p), ∃ t, before.1 q = some t
+      (Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length) p), ∃ t,
+          before.1 q = some t
   · obtain ⟨q,hq,t,ht⟩ := hocc
     exact hmono (hstate q t ht _ hq)
   · apply hmono
@@ -372,11 +413,13 @@ theorem cleanAndRootOwnership_of (envelope : RegistrationEnvelope code hcode hse
 def CleanRootObligations : Prop :=
   ∀ (certificate : Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Certificate),
     Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Valid certificate →
-    Tile.Construction.Passes.Cbp.RawCbp.SourcePrefixCorrect → Tile.Construction.Passes.Cbp.InstalledContracts.InstalledHeaderFacts →
+    Tile.Construction.Passes.Cbp.RawCbp.SourcePrefixCorrect →
+        Tile.Construction.Passes.Cbp.InstalledContracts.InstalledHeaderFacts →
     Tile.Construction.Platform.StaticContracts.InstalledCbp.LiveKeyTables →
     Tile.Construction.Platform.StaticContracts.InstalledCbp.HeaderClosures →
     Tile.Construction.Platform.StaticContracts.InstalledCbp.ResidueAbsorption →
-    Tile.Construction.Passes.Lift.LftCodebook.Codebook → Tile.Construction.Travel.RouteOK.TrvCodebook →
+    Tile.Construction.Passes.Lift.LftCodebook.Codebook →
+        Tile.Construction.Travel.RouteOK.TrvCodebook →
     ∀ (code : CanonicalTargetCode 2) (hcode : code.Valid)
       (_h1 : code.temperature = 1) (hseed : code.seed.length = 1),
     BirthAuthentication code hcode hseed →
@@ -388,11 +431,13 @@ three residual theorems. This is a reduction, not a discharge. -/
 theorem finite_clean_and_root_ownership_of (h : CleanRootObligations) :
     ∀ (certificate : Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Certificate),
       Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Valid certificate →
-      Tile.Construction.Passes.Cbp.RawCbp.SourcePrefixCorrect → Tile.Construction.Passes.Cbp.InstalledContracts.InstalledHeaderFacts →
+      Tile.Construction.Passes.Cbp.RawCbp.SourcePrefixCorrect →
+          Tile.Construction.Passes.Cbp.InstalledContracts.InstalledHeaderFacts →
       Tile.Construction.Platform.StaticContracts.InstalledCbp.LiveKeyTables →
       Tile.Construction.Platform.StaticContracts.InstalledCbp.HeaderClosures →
       Tile.Construction.Platform.StaticContracts.InstalledCbp.ResidueAbsorption →
-      Tile.Construction.Passes.Lift.LftCodebook.Codebook → Tile.Construction.Travel.RouteOK.TrvCodebook →
+      Tile.Construction.Passes.Lift.LftCodebook.Codebook →
+          Tile.Construction.Travel.RouteOK.TrvCodebook →
       ∀ (code : CanonicalTargetCode 2) (hcode : code.Valid)
         (_h1 : code.temperature = 1) (hseed : code.seed.length = 1),
       BirthAuthentication code hcode hseed → CleanAndRootOwnership code hcode hseed := by

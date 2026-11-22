@@ -9,23 +9,25 @@ import Tile.Construction.Probe.Contact
 /-!
 # Orientation cone, PROBE block: the source roles and their cone cases
 
-The PROBE block of the cone `Src` of `Tile.Construction.Orientation.Cone` (field `orientation`): every typed
-PROBE station role (`Tile.Construction.Probe.StationFaces.TS`, both parities, all countdown states, both read
-bits) and every retained non-guard PROBE reset role, in every installed lane frame `j`.  Each role
-is given its certificate tile (`tile`: the installed tile `stile j a` / `rtile j r`, a nonblank U*
-tile) and its designated input (`input`: `turn j (inF a)` / `turn j (rIn r)`).
+The PROBE block of the cone `Src` of `Tile.Construction.Orientation.Cone` (field `orientation`):
+every typed PROBE station role (`Tile.Construction.Probe.StationFaces.TS`, both parities, all
+countdown states, both read bits) and every retained non-guard PROBE reset role, in every installed
+lane frame `j`.  Each role is given its certificate tile (`tile`: the installed tile `stile j a` /
+`rtile j r`, a nonblank U* tile) and its designated input (`input`: `turn j (inF a)` / `turn j (rIn
+r)`).
 
 `Case s` is the `ConeLaw` clause of one source (the same shape as
 `Tile.Construction.Orientation.OddCore.Case`).
 
 * `reset_case`: every reset source satisfies `Case` (children: stations and resets of this block);
 * `station_case`: every station source satisfies `Case`, or the contact is across the final
-  fork's terminal reset port (`Tile.Construction.Probe.Contact.TerminalPort`, the RACE55 handoff whose
-  receiver is the RACE apex head, outside this block);
+  fork's terminal reset port (`Tile.Construction.Probe.Contact.TerminalPort`, the RACE55 handoff
+  whose receiver is the RACE apex head, outside this block);
 * `seal_case`: every positive contact of a framed retained odd seal role
-  (`Tile.Construction.Prefix.SealReceivers.frameRole`, a source of `Tile.Construction.Orientation.OddCore`) is on its input,
-  with the CHAIN role named by its output wire (`Tile.Construction.Prefix.SealReceivers.ChainChild`), or with a
-  station source of this block whose input is the opposite face.
+  (`Tile.Construction.Prefix.SealReceivers.frameRole`, a source of
+  `Tile.Construction.Orientation.OddCore`) is on its input, with the CHAIN role named by its output
+  wire (`Tile.Construction.Prefix.SealReceivers.ChainChild`), or with a station source of this block
+  whose input is the opposite face.
 * `hin`: every input face is nonblank.
 
 No `sorry`, `axiom` or `native_decide`; no stock is enumerated.
@@ -46,14 +48,19 @@ open Tile.Construction.Prefix.ProbeResetLN (Role)
 open Tile.Construction.Passes.Delay.DepositRepairStock (starInventory)
 open Tile.Construction.Passes.Out.OutgoingSource.PaperStatic (nonblankStock)
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
-  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
-  Tile.Construction.Platform.Construction.simulator Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
+  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+      Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
+  Tile.Construction.Platform.Construction.simulator
+      Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
 
 /-- The PROBE sources: installed station roles and retained non-guard reset roles. -/
 inductive Src where
   | station (j : Fin 4) (a : PhysicalTile 3 Label) (ha : a ∈ TS)
-  | reset (j : Fin 4) (r : Role) (hk : Tile.Construction.FrameZero.Probe.keepReset r = true) (hg : r ≠ .guard)
+  | reset (j : Fin 4) (r : Role) (hk : Tile.Construction.FrameZero.Probe.keepReset r = true)
+      (hg : r ≠ .guard)
 
 /-- The physical tile of a source. -/
 def tileRaw : Src → PhysicalTile 3 String
@@ -68,13 +75,15 @@ noncomputable def input : Src → Direction 3
 theorem tileRaw_station (j : Fin 4) (a : PhysicalTile 3 Label) (ha : a ∈ TS) :
     tileRaw (.station j a ha) = stile j a := rfl
 
-theorem tileRaw_reset (j : Fin 4) (r : Role) (hk : Tile.Construction.FrameZero.Probe.keepReset r = true)
+theorem tileRaw_reset (j : Fin 4) (r : Role) (hk : Tile.Construction.FrameZero.Probe.keepReset r =
+    true)
     (hg : r ≠ .guard) : tileRaw (.reset j r hk hg) = rtile j r := rfl
 
 theorem input_station (j : Fin 4) (a : PhysicalTile 3 Label) (ha : a ∈ TS) :
     input (.station j a ha) = turn j (inF a) := rfl
 
-theorem input_reset (j : Fin 4) (r : Role) (hk : Tile.Construction.FrameZero.Probe.keepReset r = true)
+theorem input_reset (j : Fin 4) (r : Role) (hk : Tile.Construction.FrameZero.Probe.keepReset r =
+    true)
     (hg : r ≠ .guard) : input (.reset j r hk hg) = turn j (rIn r) := rfl
 
 /-! ## Inputs are nonblank -/
@@ -85,7 +94,8 @@ theorem nonterm_of_decoded {f : Direction 3} {l : Label} {x : PhysicalTile 3 Lab
     Tile.Construction.Probe.StationChain.NonTerm l := by
   intro q h
   subst h
-  exact Tile.Construction.Probe.StationFaces.rs_not_decoded (l := .resetStart q .terminalKey) trivial hd
+  exact Tile.Construction.Probe.StationFaces.rs_not_decoded (l := .resetStart q .terminalKey)
+      trivial hd
 
 theorem input_label : ∀ s : Src, ∃ L, tileRaw s (input s) = some L
   | .station j a ha => by
@@ -111,7 +121,8 @@ theorem tile_mem (s : Src) : tileRaw s ∈ nonblankStock := by
   exact ⟨star_mem s, Tile.Construction.Orientation.Projection.nonblank_of_face _ _ _ hL⟩
 
 /-- The certificate tile of a source. -/
-noncomputable def tile (s : Src) : Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Tile := ⟨tileRaw s, tile_mem s⟩
+noncomputable def tile (s : Src) : Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Tile :=
+    ⟨tileRaw s, tile_mem s⟩
 
 theorem tile_val (s : Src) : (tile s).val = tileRaw s := rfl
 
@@ -134,7 +145,8 @@ theorem reset_child {j : Fin 4} {u : PhysicalTile 3 String} {d : Direction 3}
   exact ⟨.reset j r hk hg, rfl, hd.symm⟩
 
 /-- **Reset sources**: the cone clause, children in this block. -/
-theorem reset_case (j : Fin 4) (r : Role) (hk : Tile.Construction.FrameZero.Probe.keepReset r = true)
+theorem reset_case (j : Fin 4) (r : Role) (hk : Tile.Construction.FrameZero.Probe.keepReset r =
+    true)
     (hg : r ≠ .guard) : Case (.reset j r hk hg) := by
   intro u e hu hpos
   rcases Tile.Construction.Probe.Contact.reset_contact j r hk u e hu hpos with h | h | h
@@ -146,7 +158,8 @@ theorem reset_case (j : Fin 4) (r : Role) (hk : Tile.Construction.FrameZero.Prob
 the final decision fork (the RACE55 handoff). -/
 theorem station_case (j : Fin 4) (a : PhysicalTile 3 Label) (ha : a ∈ TS)
     (u : PhysicalTile 3 String) (e : Direction 3) (hu : u ∈ starInventory.stock)
-    (hpos : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw (tileRaw (.station j a ha)) u e) :
+    (hpos : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
+        (tileRaw (.station j a ha)) u e) :
     (e = input (.station j a ha) ∨ ∃ s' : Src, tileRaw s' = u ∧ e.opposite = input s') ∨
       TerminalPort j a e := by
   rcases Tile.Construction.Probe.Contact.station_contact j ha u e hu hpos with h | h | h | h
@@ -156,11 +169,13 @@ theorem station_case (j : Fin 4) (a : PhysicalTile 3 Label) (ha : a ∈ TS)
   · exact Or.inr h
 
 /-- **The odd seal**: the third branch of the seal law lands in this block. -/
-theorem seal_case (turn' : Fin 4) (r : Tile.Construction.Prefix.SealLN.Role) (u : PhysicalTile 3 String)
+theorem seal_case (turn' : Fin 4) (r : Tile.Construction.Prefix.SealLN.Role)
+    (u : PhysicalTile 3 String)
     (e : Direction 3) (hu : u ∈ starInventory.stock)
     (hpos : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
       (Tile.Construction.Prefix.SealReceivers.frameRole turn' r) u e) :
-    e = Tile.Construction.Family.OwnedFrame.turnJ turn' (Tile.Construction.Prefix.ProbeTailRouteChainTyped.sealInF r) ∨
+    e = Tile.Construction.Family.OwnedFrame.turnJ turn'
+        (Tile.Construction.Prefix.ProbeTailRouteChainTyped.sealInF r) ∨
       Tile.Construction.Prefix.SealReceivers.ChainChild turn' u e.opposite ∨
       ∃ s' : Src, tileRaw s' = u ∧ e.opposite = input s' := by
   rcases Tile.Construction.Probe.Contact.seal_positive_contact turn' r u e hu hpos with h | h | h

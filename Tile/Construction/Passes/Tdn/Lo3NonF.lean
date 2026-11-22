@@ -23,8 +23,10 @@ set_option autoImplicit false
 namespace Tile.Construction.Passes.Tdn.Lo3NonF
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace
-open Tile.Construction.Family.OwnedCore Tile.Construction.Family.OwnedFamHeads Tile.Construction.Family.OwnedFamGroupA
-  Tile.Construction.Family.OwnedFamGroupB Tile.Construction.Family.OwnedFamRet Tile.Construction.Family.OwnedFamCbp
+open Tile.Construction.Family.OwnedCore Tile.Construction.Family.OwnedFamHeads
+open Tile.Construction.Family.OwnedFamGroupA
+  Tile.Construction.Family.OwnedFamGroupB Tile.Construction.Family.OwnedFamRet
+      Tile.Construction.Family.OwnedFamCbp
 open Tile.Construction.Family.ProbeTailOwnForeign (drpStems q6dStems drp_grammar q6d_grammar)
 
 /-- The original LO3 prefix stops before the arbitrary pass number. -/
@@ -36,9 +38,11 @@ def lo3Head (p : Bool) : String :=
 symbolic, and the renderer appends the actual query-frame suffix. -/
 theorem lo3_prefix (j : Tile.Construction.Passes.Tdn.Core.Pass) (p : Bool) (f : Fin 4) :
     (lo3Head p).toList <+:
-      (Tile.Construction.Frames.Frozen.label f (Tile.Construction.Passes.Tdn.Core.lo j p 3)).toList := by
+      (Tile.Construction.Frames.Frozen.label f (Tile.Construction.Passes.Tdn.Core.lo j p
+          3)).toList := by
   cases p <;>
-    (dsimp only [lo3Head, Tile.Construction.Frames.Frozen.label, Tile.Construction.Passes.Tdn.Core.lo,
+    (dsimp only [lo3Head, Tile.Construction.Frames.Frozen.label,
+        Tile.Construction.Passes.Tdn.Core.lo,
       Tile.Construction.Passes.Tdn.Core.northBase, Tile.Construction.Passes.Tdn.Core.stateName,
       Tile.Construction.Passes.Tdn.Core.passName, Tile.Construction.Passes.Tdn.Core.parityName]
      simp only [Bool.false_eq_true, ↓reduceIte, ← String.append_assoc,
@@ -121,7 +125,8 @@ theorem q6e_gen_no_lo3 (jf : Fin 4)
     (i : (Tile.Construction.Prefix.Lo3PrefixEven.sourceFamily jf).Index)
     (e : Direction 3) (j : Tile.Construction.Passes.Tdn.Core.Pass) (p : Bool) (f : Fin 4) :
     (Tile.Construction.Prefix.Lo3PrefixEven.sourceFamily jf).gen i e ≠
-      some (Tile.Construction.Frames.Frozen.label f (Tile.Construction.Passes.Tdn.Core.lo j p 3)) := by
+      some (Tile.Construction.Frames.Frozen.label f (Tile.Construction.Passes.Tdn.Core.lo j p
+          3)) := by
   intro face
   exact Tile.Construction.Prefix.EvenSourceLabels.not_prefix_of_incomp (lo3Head_q6e_incomp p)
     (Tile.Construction.Prefix.EvenSourceLabels.family_stem jf i e _ face) (lo3_prefix j p f)
@@ -130,7 +135,8 @@ theorem q6e_gen_no_lo3 (jf : Fin 4)
 theorem q6e_no_lo3 (jf : Fin 4) (u : PhysicalTile 3 String)
     (hu : u ∈ (Tile.Construction.Prefix.Lo3PrefixEven.sourceFamily jf).stock)
     (e : Direction 3) (j : Tile.Construction.Passes.Tdn.Core.Pass) (p : Bool) (f : Fin 4) :
-    u e ≠ some (Tile.Construction.Frames.Frozen.label f (Tile.Construction.Passes.Tdn.Core.lo j p 3)) := by
+    u e ≠ some (Tile.Construction.Frames.Frozen.label f
+        (Tile.Construction.Passes.Tdn.Core.lo j p 3)) := by
   obtain ⟨i, rfl⟩ := Tile.Construction.Family.Family.mem_stock.mp hu
   exact q6e_gen_no_lo3 jf i e j p f
 
@@ -139,7 +145,8 @@ theorem q6e_catalogue_no_lo3 (jf : Fin 4) (u : PhysicalTile 3 String)
     (hu : u ∈ (Tile.Construction.Labels.Inventory.r5Inventory.family (.q6e jf)).stock)
     (j : Tile.Construction.Passes.Tdn.Core.Pass) (p : Bool) (f : Fin 4) :
     u Tile.Checker.TreeStock.zm ≠
-      some (Tile.Construction.Frames.Frozen.label f (Tile.Construction.Passes.Tdn.Core.lo j p 3)) := by
+      some (Tile.Construction.Frames.Frozen.label f (Tile.Construction.Passes.Tdn.Core.lo j p
+          3)) := by
   change u ∈ (Tile.Construction.Prefix.Lo3PrefixEven.sourceFamily jf).stock at hu
   exact q6e_no_lo3 jf u hu Tile.Checker.TreeStock.zm j p f
 
@@ -277,7 +284,8 @@ theorem seed_allows_zm
 /-- Appending a physical suffix does not change the first source character. -/
 private theorem seed_query_head
     (j : Tile.Construction.Passes.Tdn.Core.Pass) (p : Bool) (f : Fin 4) :
-    (Tile.Construction.Frames.Frozen.label f (Tile.Construction.Passes.Tdn.Core.lo j p 3)).toList.head? =
+    (Tile.Construction.Frames.Frozen.label f (Tile.Construction.Passes.Tdn.Core.lo j p
+        3)).toList.head? =
       some 'c' := by
   obtain ⟨tail, prefix_eq⟩ := lo3_prefix j p f
   rw [← prefix_eq]
@@ -300,7 +308,8 @@ theorem seed_no_lo3
     (hu : u ∈ (Tile.Construction.Labels.Inventory.r5Inventory.family .seed).stock)
     (j : Tile.Construction.Passes.Tdn.Core.Pass) (p : Bool) (f : Fin 4) :
     u Tile.Checker.TreeStock.zm ≠
-      some (Tile.Construction.Frames.Frozen.label f (Tile.Construction.Passes.Tdn.Core.lo j p 3)) := by
+      some (Tile.Construction.Frames.Frozen.label f (Tile.Construction.Passes.Tdn.Core.lo j p
+          3)) := by
   intro face
   obtain ⟨i, hi⟩ := Tile.Construction.Family.Family.mem_stock.mp hu
   have grammar :
@@ -347,7 +356,8 @@ private theorem seed : FaceAway Tile.Construction.FrameZero.Seed.family := by
   · obtain ⟨r, _, _, rfl⟩ :=
       (Tile.Construction.FrameZero.Seed.mem_support_stock t).mp hs
     exact fromLeg r hl
-  · rw [Tile.Construction.FrameZero.Seed.controllerFamily, Tile.Construction.Family.Family.stock_ofList] at hc
+  · rw [Tile.Construction.FrameZero.Seed.controllerFamily,
+      Tile.Construction.Family.Family.stock_ofList] at hc
     simp only [List.mem_toFinset, List.mem_map] at hc
     obtain ⟨r, _, rfl⟩ := hc
     exact fromLeg r hl
@@ -355,7 +365,8 @@ private theorem seed : FaceAway Tile.Construction.FrameZero.Seed.family := by
     subst t
     rcases e with ⟨axis, sign⟩
     fin_cases axis <;> cases sign <;>
-      simp [Tile.Construction.FrameZero.Seed.predecessorTile, Tile.Construction.Family.FamiliesSmall.mk,
+      simp [Tile.Construction.FrameZero.Seed.predecessorTile,
+          Tile.Construction.Family.FamiliesSmall.mk,
         Tile.Checker.TreeStock.xm, Tile.Checker.TreeStock.xp,
         Tile.Checker.TreeStock.ym, Tile.Checker.TreeStock.yp,
         Tile.Checker.TreeStock.zm] at hl
@@ -448,8 +459,10 @@ private theorem seal_port (p : Tile.Construction.Prefix.SealLN.Port) :
   cases p with
   | launch => exact probe (.north (.lo false .head 3))
   | _ =>
-      dsimp only [Tile.Construction.Prefix.SealLN.spell, Tile.Construction.Prefix.SealLN.oddNamespace,
-        Tile.Construction.Prefix.WorkingReset.resetEntry, Tile.Construction.Prefix.WorkingReset.returnExit]
+      dsimp only [Tile.Construction.Prefix.SealLN.spell,
+          Tile.Construction.Prefix.SealLN.oddNamespace,
+        Tile.Construction.Prefix.WorkingReset.resetEntry,
+            Tile.Construction.Prefix.WorkingReset.returnExit]
       lo3_foreign_stem
 
 /-- Six original source summands, preserving their queried source face.
@@ -472,12 +485,14 @@ private theorem core (t : PhysicalTile 3 String)
   · change t ∈ Tile.Construction.Prefix.Return.recipe.family.stock at ht
     rw [Tile.Construction.Prefix.Index.Recipe.family_stock] at ht
     obtain ⟨r, rfl⟩ := (Tile.Construction.Prefix.Return.mem_stock_iff t).mp ht
-    change (Tile.Construction.Prefix.Return.typedFaces r e).map Tile.Construction.Prefix.Return.spell =
+    change (Tile.Construction.Prefix.Return.typedFaces r e).map
+        Tile.Construction.Prefix.Return.spell =
       some l at hl
     obtain ⟨p, _, rfl⟩ := Option.map_eq_some_iff.mp hl
     exact returning p
   · obtain ⟨r, rfl⟩ := (Tile.Construction.Prefix.SealLN.mem_stock_iff t).mp ht
-    change (Tile.Construction.Prefix.SealLN.typedFaces r e).map Tile.Construction.Prefix.SealLN.spell =
+    change (Tile.Construction.Prefix.SealLN.typedFaces r e).map
+        Tile.Construction.Prefix.SealLN.spell =
       some l at hl
     obtain ⟨p, _, rfl⟩ := Option.map_eq_some_iff.mp hl
     exact seal_port p
@@ -508,7 +523,8 @@ theorem z10b_no_lo3 (jf : Fin 4) (u : PhysicalTile 3 String)
     (hu : u ∈ (Tile.Construction.Labels.Inventory.r5Inventory.family (.z10b jf)).stock)
     (j : Tile.Construction.Passes.Tdn.Core.Pass) (p : Bool) (f : Fin 4) :
     u Tile.Checker.TreeStock.zm ≠
-      some (Tile.Construction.Frames.Frozen.label f (Tile.Construction.Passes.Tdn.Core.lo j p 3)) := by
+      some (Tile.Construction.Frames.Frozen.label f (Tile.Construction.Passes.Tdn.Core.lo j p
+          3)) := by
   intro hface
   exact Z10B.installed jf u hu Tile.Checker.TreeStock.zm _ hface
     (framed_head j p f)
@@ -522,7 +538,8 @@ private theorem no_lo3_of_stemGrammar {P : List String} {F : Tile.Construction.F
     (u : PhysicalTile 3 String) (hu : u ∈ F.stock)
     (j : Tile.Construction.Passes.Tdn.Core.Pass) (p : Bool) (f : Fin 4) :
     u Tile.Checker.TreeStock.zm ≠
-      some (Tile.Construction.Frames.Frozen.label f (Tile.Construction.Passes.Tdn.Core.lo j p 3)) := by
+      some (Tile.Construction.Frames.Frozen.label f (Tile.Construction.Passes.Tdn.Core.lo j p
+          3)) := by
   intro face
   exact free_of_stemGrammar grammar separate
     u hu Tile.Checker.TreeStock.zm _ face (framed_head j p f)
@@ -537,7 +554,8 @@ theorem nonF_lo3_zm
     (hu : u ∈ (Tile.Construction.Labels.Inventory.r5Inventory.family fam).stock)
     (j : Tile.Construction.Passes.Tdn.Core.Pass) (p : Bool) (f : Fin 4) :
     u Tile.Checker.TreeStock.zm ≠
-      some (Tile.Construction.Frames.Frozen.label f (Tile.Construction.Passes.Tdn.Core.lo j p 3)) := by
+      some (Tile.Construction.Frames.Frozen.label f (Tile.Construction.Passes.Tdn.Core.lo j p
+          3)) := by
   cases fam with
   | f jf => exact (nonF jf rfl).elim
   | q6e jf => exact q6e_catalogue_no_lo3 jf u hu j p f

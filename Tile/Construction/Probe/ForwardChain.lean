@@ -530,16 +530,21 @@ def lastPair : State → Bool → List Bool → State × Bool
 
 
 /-- The final structural station follows the existing checked control translation. -/
-theorem lastPair_result_numeric (q : Tile.Construction.Prefix.Q6serGen.PState) (b : Bool) (w : List Bool) :
+theorem lastPair_result_numeric (q : Tile.Construction.Prefix.Q6serGen.PState) (b : Bool)
+    (w : List Bool) :
     (step (lastPair (Tile.Construction.Passes.Lift.ProbeState.sourceState q) b w).1
       (lastPair (Tile.Construction.Passes.Lift.ProbeState.sourceState q) b w).2).2 =
-      Tile.Construction.Passes.Lift.ProbeState.sourceState (Tile.Construction.Probe.Word.prun q (b :: w)).2 := by
+      Tile.Construction.Passes.Lift.ProbeState.sourceState
+          (Tile.Construction.Probe.Word.prun q (b :: w)).2 := by
   induction w generalizing q b with
   | nil => exact (Tile.Construction.Passes.Lift.ProbeTransition.pdelta_next q b).symm
   | cons b' w ih =>
-    change (step (lastPair (step (Tile.Construction.Passes.Lift.ProbeState.sourceState q) b).2 b' w).1
+    change (step (lastPair (step (Tile.Construction.Passes.Lift.ProbeState.sourceState q) b).2 b'
+        w).1
       (lastPair (step (Tile.Construction.Passes.Lift.ProbeState.sourceState q) b).2 b' w).2).2 =
-        Tile.Construction.Passes.Lift.ProbeState.sourceState (Tile.Construction.Probe.Word.prun (Tile.Construction.Prefix.Q6serGen.pdelta q b).2 (b' :: w)).2
+        Tile.Construction.Passes.Lift.ProbeState.sourceState
+            (Tile.Construction.Probe.Word.prun (Tile.Construction.Prefix.Q6serGen.pdelta q b).2
+            (b' :: w)).2
     rw [← Tile.Construction.Passes.Lift.ProbeTransition.pdelta_next q b]
     exact ih (Tile.Construction.Prefix.Q6serGen.pdelta q b).2 b'
 
@@ -547,20 +552,28 @@ theorem lastPair_probeWord (ds : List Bool) (hds : ds ≠ []) :
     (step (lastPair .head true (Tile.Construction.Probe.Word.probeWord ds).tail).1
       (lastPair .head true (Tile.Construction.Probe.Word.probeWord ds).tail).2).2 =
       .done (Tile.Construction.Probe.Word.decr true ds).2 := by
-  have h := lastPair_result_numeric Tile.Construction.Prefix.Q6serGen.pInitial true (Tile.Construction.Probe.Word.probeWord ds).tail
+  have h := lastPair_result_numeric Tile.Construction.Prefix.Q6serGen.pInitial true
+      (Tile.Construction.Probe.Word.probeWord ds).tail
   change (step (lastPair .head true (Tile.Construction.Probe.Word.probeWord ds).tail).1
       (lastPair .head true (Tile.Construction.Probe.Word.probeWord ds).tail).2).2 =
-      Tile.Construction.Passes.Lift.ProbeState.sourceState (Tile.Construction.Probe.Word.prun Tile.Construction.Prefix.Q6serGen.pInitial (Tile.Construction.Probe.Word.probeWord ds)).2 at h
+      Tile.Construction.Passes.Lift.ProbeState.sourceState
+          (Tile.Construction.Probe.Word.prun Tile.Construction.Prefix.Q6serGen.pInitial
+          (Tile.Construction.Probe.Word.probeWord ds)).2 at h
   rw [Tile.Construction.Probe.Word.probe_pass_word ds hds] at h
-  have hd (borrow : Bool) : Tile.Construction.Passes.Lift.ProbeState.sourceState (Tile.Construction.Prefix.Q6serGen.pDone borrow) = .done borrow := by
+  have hd (borrow : Bool) : Tile.Construction.Passes.Lift.ProbeState.sourceState
+      (Tile.Construction.Prefix.Q6serGen.pDone borrow) = .done borrow := by
     cases borrow <;> rfl
   exact h.trans (hd _)
 
 noncomputable section
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
 /-- The source repair preserves every typed shared face other than its terminal reset port. -/
@@ -577,7 +590,8 @@ theorem repaired_nonterm_face (t : PhysicalTile 3 Label) (e : Direction 3) (l : 
       obtain ⟨-, p, hp⟩ :=
         Tile.Construction.FrameZero.ProbeSemantics.terminalFork_physicalSpell_iff t |>.mp h
       exact hnt p (Option.some.inj (hl.symm.trans hp))
-    simpa only [Tile.Construction.FrameZero.Probe.repair, hf, Bool.false_eq_true, ↓reduceIte] using hs
+    simpa only [Tile.Construction.FrameZero.Probe.repair, hf, Bool.false_eq_true, ↓reduceIte] using
+        hs
   · unfold Tile.Construction.FrameZero.Probe.repair
     split_ifs
     · simpa only [Tile.Construction.Prefix.InventoryRepair.sideZeroFork, if_neg he] using hs
@@ -586,18 +600,22 @@ theorem repaired_nonterm_face (t : PhysicalTile 3 Label) (e : Direction 3) (l : 
 /-- Installed seam repair preserves the closed spelling of an internal typed face. -/
 theorem stationTile_face (side : Fin 4) (t : PhysicalTile 3 Label) (e : Direction 3)
     (l : Label) (hl : t e = some l) (hnt : NonTerm l) :
-    Tile.Construction.Prefix.ProbeTailDrivers.stationTileS side t (Tile.Construction.Family.OwnedFrame.turnJ (side + 2) e) =
+    Tile.Construction.Prefix.ProbeTailDrivers.stationTileS side t
+        (Tile.Construction.Family.OwnedFrame.turnJ (side + 2) e) =
       some (Tile.Construction.Frames.Frozen.label (side + 2) (labelSpell l)) := by
   exact Tile.Construction.FrameZero.ProbeTailOwnFibre.inst_face (side + 2)
     (Tile.Construction.FrameZero.Probe.repair (physicalSpell t)) e (labelSpell l)
-    (Tile.Construction.Prefix.EvenSourceLabels.probeSpell_shaped l).2 (repaired_nonterm_face t e l hl hnt)
+    (Tile.Construction.Prefix.EvenSourceLabels.probeSpell_shaped l).2
+        (repaired_nonterm_face t e l hl hnt)
 
 /-- A typed forward station bond gives the actual positive bond after both repairs. -/
 theorem installed_link (c : ReceiverContext code) (v : Position 3)
     {a b : PhysicalMove 3 Label} (h : FLink a b) :
     Link hcode hseed
-      (c.place (Position.translate v a.1), Tile.Construction.Prefix.ProbeTailDrivers.stationTileS c.side a.2)
-      (c.place (Position.translate v b.1), Tile.Construction.Prefix.ProbeTailDrivers.stationTileS c.side b.2) := by
+      (c.place (Position.translate v a.1), Tile.Construction.Prefix.ProbeTailDrivers.stationTileS
+          c.side a.2)
+      (c.place (Position.translate v b.1), Tile.Construction.Prefix.ProbeTailDrivers.stationTileS
+          c.side b.2) := by
   obtain ⟨out, hp, l, ha, hb, hnt⟩ := h
   have hback : Position.translate out.opposite.step b.1 = a.1 := by
     rw [← hp]
@@ -620,25 +638,31 @@ theorem installed_link (c : ReceiverContext code) (v : Position 3)
 theorem installed_chain (c : ReceiverContext code) (v : Position 3)
     (route : List (PhysicalMove 3 Label)) (hc : List.IsChain FLink route) :
     List.IsChain (Link hcode hseed) (route.map fun a =>
-      (c.place (Position.translate v a.1), Tile.Construction.Prefix.ProbeTailDrivers.stationTileS c.side a.2)) :=
+      (c.place (Position.translate v a.1), Tile.Construction.Prefix.ProbeTailDrivers.stationTileS
+          c.side a.2)) :=
   (List.isChain_map _).mpr (hc.imp fun _ _ h => installed_link c v h)
 
 
 def placedMove (c : ReceiverContext code) (v : Position 3)
     (a : PhysicalMove 3 Label) : PhysicalMove 3 String :=
-  (c.place (Position.translate v a.1), Tile.Construction.Prefix.ProbeTailDrivers.stationTileS c.side a.2)
+  (c.place (Position.translate v a.1), Tile.Construction.Prefix.ProbeTailDrivers.stationTileS c.side
+      a.2)
 
 def placedPlacement (c : ReceiverContext code) (v : Position 3)
-    (a : (Tile.Construction.Tower.History.simulator code hcode hseed).Placement) : PhysicalMove 3 String :=
+    (a : (Tile.Construction.Tower.History.simulator code hcode hseed).Placement) :
+        PhysicalMove 3 String :=
   (c.place (Position.translate v a.position), a.tile)
 
 theorem probe_station_eq (c : ReceiverContext code) (v : Position 3)
     (p : Tile.Construction.Prefix.Q6serGen.Parity) (s : State) (b : Bool) (k : Nat) :
     ((Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS c.side p).stationSchedule
-      (Tile.Construction.Tower.History.simulator code hcode hseed) s b k).map (placedPlacement c v) =
+      (Tile.Construction.Tower.History.simulator code hcode hseed) s b k).map
+          (placedPlacement c v) =
     (stationPiece (Tile.Construction.Prefix.ProbeTailDrivers.bitOf p) s b).map
-      (placedMove c (Position.translate v ((Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS c.side p).origin k))) := by
-  simp only [Tile.Construction.Passes.Driver.Driver.stationSchedule, Tile.Construction.Passes.Driver.Driver.placed, List.map_map]
+      (placedMove c (Position.translate v ((Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS
+          c.side p).origin k))) := by
+  simp only [Tile.Construction.Passes.Driver.Driver.stationSchedule,
+      Tile.Construction.Passes.Driver.Driver.placed, List.map_map]
   have ht : (Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS c.side p).template s b =
       (stationPiece (Tile.Construction.Prefix.ProbeTailDrivers.bitOf p) s b).map (fun a =>
         (a.1, Tile.Construction.Prefix.ProbeTailDrivers.stationTileS c.side a.2)) := by
@@ -664,7 +688,8 @@ theorem probe_pass_cons (c : ReceiverContext code) (p : Tile.Construction.Prefix
       (Tile.Construction.Tower.History.simulator code hcode hseed) (step s b).2 w :=
   (Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS c.side p).passSchedule_cons _ s b w
 
-theorem probe_pass_nil (c : ReceiverContext code) (p : Tile.Construction.Prefix.Q6serGen.Parity) (s : State) :
+theorem probe_pass_nil (c : ReceiverContext code) (p : Tile.Construction.Prefix.Q6serGen.Parity)
+    (s : State) :
     (Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS c.side p).passSchedule
       (Tile.Construction.Tower.History.simulator code hcode hseed) s [] = [] :=
   Tile.Construction.Passes.Driver.Driver.passSchedule.eq_1 ..
@@ -686,8 +711,11 @@ theorem placed_station_last (c : ReceiverContext code) (v : Position 3)
 theorem probe_pass_head (c : ReceiverContext code) (v : Position 3)
     (p : Tile.Construction.Prefix.Q6serGen.Parity) (s : State) (b : Bool) (w : List Bool) :
     (((Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS c.side p).passSchedule
-      (Tile.Construction.Tower.History.simulator code hcode hseed) s (b :: w)).map (placedPlacement c v)).head? =
-    some (placedMove c (Position.translate v ((Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS c.side p).origin w.length))
+      (Tile.Construction.Tower.History.simulator code hcode hseed) s (b :: w)).map
+          (placedPlacement c v)).head? =
+    some
+        (placedMove c (Position.translate v ((Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS
+        c.side p).origin w.length))
       (readerPos b .lu, rawTile (Tile.Construction.Prefix.ProbeTailDrivers.bitOf p) s b .lu)) := by
   rw [probe_pass_cons, List.map_append, probe_station_eq, List.head?_append,
     placed_station_head]
@@ -696,14 +724,17 @@ theorem probe_pass_head (c : ReceiverContext code) (v : Position 3)
 theorem probe_pass_last (c : ReceiverContext code) (v : Position 3)
     (p : Tile.Construction.Prefix.Q6serGen.Parity) (s : State) (b : Bool) (w : List Bool) :
     (((Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS c.side p).passSchedule
-      (Tile.Construction.Tower.History.simulator code hcode hseed) s (b :: w)).map (placedPlacement c v)).getLast? =
+      (Tile.Construction.Tower.History.simulator code hcode hseed) s (b :: w)).map
+          (placedPlacement c v)).getLast? =
     some (placedMove c v (pos 31 1 0,
-      forkTile (Tile.Construction.Prefix.ProbeTailDrivers.bitOf p) (lastPair s b w).1 (lastPair s b w).2)) := by
+      forkTile (Tile.Construction.Prefix.ProbeTailDrivers.bitOf p) (lastPair s b w).1
+          (lastPair s b w).2)) := by
   induction w generalizing s b with
   | nil =>
     rw [probe_pass_cons, List.map_append, probe_pass_nil, List.map_nil, List.append_nil,
       probe_station_eq, placed_station_last]
-    have hz : Position.translate v ((Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS c.side p).origin 0) = v := by
+    have hz : Position.translate v ((Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS c.side
+        p).origin 0) = v := by
       change Position.translate v 0 = v
       funext a
       simp [Position.translate]
@@ -717,17 +748,25 @@ theorem probe_pass_last (c : ReceiverContext code) (v : Position 3)
 theorem probe_column_seam (c : ReceiverContext code) (v : Position 3)
     (p : Tile.Construction.Prefix.Q6serGen.Parity) (s : State) (b b' : Bool) (k : Nat) :
     Link hcode hseed
-      (placedMove c (Position.translate v ((Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS c.side p).origin (k + 1)))
+      (placedMove c (Position.translate v ((Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS
+          c.side p).origin (k + 1)))
         (pos 31 1 0, forkTile (Tile.Construction.Prefix.ProbeTailDrivers.bitOf p) s b))
-      (placedMove c (Position.translate v ((Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS c.side p).origin k))
-        (readerPos b' .lu, rawTile (Tile.Construction.Prefix.ProbeTailDrivers.bitOf p) (step s b).2 b' .lu)) := by
+      (placedMove c (Position.translate v ((Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS
+          c.side p).origin k))
+        (readerPos b' .lu, rawTile (Tile.Construction.Prefix.ProbeTailDrivers.bitOf p) (step s b).2
+            b' .lu)) := by
   have h := installed_link (hcode := hcode) (hseed := hseed) c
-    (Position.translate v ((Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS c.side p).origin (k + 1)))
+    (Position.translate v ((Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS c.side p).origin
+        (k + 1)))
     (station_next_reader (Tile.Construction.Prefix.ProbeTailDrivers.bitOf p) s b b')
-  have he : placedMove c (Position.translate v ((Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS c.side p).origin k))
-      (readerPos b' .lu, rawTile (Tile.Construction.Prefix.ProbeTailDrivers.bitOf p) (step s b).2 b' .lu) =
+  have he :
+      placedMove c (Position.translate v ((Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS
+      c.side p).origin k))
+      (readerPos b' .lu, rawTile (Tile.Construction.Prefix.ProbeTailDrivers.bitOf p) (step s b).2
+          b' .lu) =
       (c.place (Position.translate
-        (Position.translate v ((Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS c.side p).origin (k + 1))) (pos 31 1 1)),
+        (Position.translate v ((Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS c.side
+            p).origin (k + 1))) (pos 31 1 1)),
         Tile.Construction.Prefix.ProbeTailDrivers.stationTileS c.side
           (rawTile (Tile.Construction.Prefix.ProbeTailDrivers.bitOf p) (step s b).2 b' .lu)) := by
     apply Prod.ext
@@ -736,7 +775,8 @@ theorem probe_column_seam (c : ReceiverContext code) (v : Position 3)
       congr 1
       rw [Tile.Construction.Passes.Driver.Driver.origin_succ]
       change Position.translate (Position.translate v _) (pos (-1) 1 1) =
-        Position.translate (Position.translate v (Position.translate (pos (-32) 0 0) _)) (pos 31 1 1)
+        Position.translate (Position.translate v (Position.translate (pos (-32) 0 0) _))
+            (pos 31 1 1)
       funext a
       fin_cases a <;> dsimp [Position.translate, pos] <;> omega
     · rfl
@@ -747,13 +787,15 @@ theorem probe_pass_chain (c : ReceiverContext code) (v : Position 3)
     (p : Tile.Construction.Prefix.Q6serGen.Parity) (s : State) (w : List Bool) :
     List.IsChain (Link hcode hseed)
       (((Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS c.side p).passSchedule
-        (Tile.Construction.Tower.History.simulator code hcode hseed) s w).map (placedPlacement c v)) := by
+        (Tile.Construction.Tower.History.simulator code hcode hseed) s w).map
+            (placedPlacement c v)) := by
   induction w generalizing s with
   | nil => exact List.isChain_nil
   | cons b w ih =>
     rw [probe_pass_cons, List.map_append, probe_station_eq]
     have hc := installed_chain (hcode := hcode) (hseed := hseed) c
-      (Position.translate v ((Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS c.side p).origin w.length))
+      (Position.translate v ((Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS c.side
+          p).origin w.length))
       _ (station_chain (Tile.Construction.Prefix.ProbeTailDrivers.bitOf p) s b)
     cases w with
     | nil =>

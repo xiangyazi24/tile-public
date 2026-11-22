@@ -110,7 +110,8 @@ private theorem raw0_open_face {q : Geometry.Position 3}
   all_goals fin_cases axis <;> cases sign
   all_goals simp only [armCell, entranceCell, selCell, supp0Cell, supp1Cell,
     upCell, downCell, pt, reader_translate_vec] at hv
-  all_goals simp_all [raw0, armTile, entranceTile, upTile, downTile, sel0Tile, supp0Tile, block0Tile,
+  all_goals simp_all [raw0, armTile, entranceTile, upTile, downTile, sel0Tile, supp0Tile,
+      block0Tile,
       sel1Tile, supp1Tile, block1Tile, armCell, entranceCell, selCell, supp0Cell, supp1Cell,
       upCell, downCell, pt, xp, xm, yp, ym, zp, zm, reader_translate_vec,
       Geometry.Direction.step, Pi.single_apply, Geometry.AxisSign.coefficient]
@@ -137,7 +138,8 @@ private theorem raw1_open_face {q : Geometry.Position 3}
   all_goals fin_cases axis <;> cases sign
   all_goals simp only [armCell, entranceCell, selCell, supp0Cell, supp1Cell,
     upCell, downCell, pt, reader_translate_vec] at hv
-  all_goals simp_all [raw1, armTile, entranceTile, upTile, downTile, sel0Tile, supp0Tile, block0Tile,
+  all_goals simp_all [raw1, armTile, entranceTile, upTile, downTile, sel0Tile, supp0Tile,
+      block0Tile,
       sel1Tile, supp1Tile, block1Tile, armCell, entranceCell, selCell, supp0Cell, supp1Cell,
       upCell, downCell, pt, xp, xm, yp, ym, zp, zm, reader_translate_vec,
       Geometry.Direction.step, Pi.single_apply, Geometry.AxisSign.coefficient]

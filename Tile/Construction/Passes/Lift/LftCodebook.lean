@@ -14,8 +14,8 @@ public import Tile.Construction.Passes.Lift.Lft1Control
 /-! C13(b)'s closed LIFT_1 source controller and its printed boundary map.
 The source is `design-round4/B/lift.py:159--210`, with the compiler's
 absorbing receipts at :228--236. The map and restricted equations are
-`docs/r5-paper-proof.md:563--575`. The symbolic source cases and visited-prefix equations below prove the
-certificate directly against the installed rows without a full-symbol census.
+`docs/r5-paper-proof.md:563--575`. The symbolic source cases and visited-prefix equations below
+prove the certificate directly against the installed rows without a full-symbol census.
 -/
 set_option autoImplicit false
 namespace Tile.Construction.Passes.Lift.LftCodebook
@@ -122,7 +122,8 @@ def phi : Boundary → _root_.Tile.Construction.Passes.Lift.Lft1Control.State
   | .bad => 2
 
 /-- Read the installed bit table left to right, retaining every output. -/
-def tableRun : _root_.Tile.Construction.Passes.Lift.Lft1Control.State → List Bool → List Bool × _root_.Tile.Construction.Passes.Lift.Lft1Control.State
+def tableRun : _root_.Tile.Construction.Passes.Lift.Lft1Control.State → List Bool → List Bool ×
+    _root_.Tile.Construction.Passes.Lift.Lft1Control.State
   | state, [] => ([],state)
   | state, read :: input =>
       let rest := tableRun (_root_.Tile.Construction.Passes.Lift.Lft1Control.step state read) input
@@ -132,9 +133,12 @@ def tableRun : _root_.Tile.Construction.Passes.Lift.Lft1Control.State → List B
 nonfinal steps constrain only the final row, never the emitted bits.
 The separate absorber clause supplies all 192 copying equations. -/
 def Codebook : Prop :=
-  (_root_.Tile.Construction.Passes.Lift.Lft1Control.written _root_.Tile.Construction.Passes.Lift.Lft1Control.initial true = true ∧
-    _root_.Tile.Construction.Passes.Lift.Lft1Control.step _root_.Tile.Construction.Passes.Lift.Lft1Control.initial true = phi .d00 ∧
-    _root_.Tile.Construction.Passes.Lift.Lft1Control.step _root_.Tile.Construction.Passes.Lift.Lft1Control.initial false = phi .bad) ∧
+  (_root_.Tile.Construction.Passes.Lift.Lft1Control.written
+      _root_.Tile.Construction.Passes.Lift.Lft1Control.initial true = true ∧
+    _root_.Tile.Construction.Passes.Lift.Lft1Control.step
+        _root_.Tile.Construction.Passes.Lift.Lft1Control.initial true = phi .d00 ∧
+    _root_.Tile.Construction.Passes.Lift.Lft1Control.step
+        _root_.Tile.Construction.Passes.Lift.Lft1Control.initial false = phi .bad) ∧
   (∀ (state : Boundary), Nonfinal state → ∀ input : Bit6,
     ((sourceStep state input).2 ≠ .bad →
       tableRun (phi state) (bits input) =

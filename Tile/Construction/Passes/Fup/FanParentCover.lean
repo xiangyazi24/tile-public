@@ -19,8 +19,10 @@ namespace Tile.Construction.Passes.Fup.FanParentCover
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
 open Tile.Checker.TreeStock (pos)
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
 open Tile.Construction.Passes.Out.OutgoingSource
 
 noncomputable section
@@ -104,7 +106,8 @@ theorem fup_entry_parent_position (after : Dispatch.Occurrence)
   change (root.fupFrame pass).place (Position.translate
       (stationOrigin (Tile.Construction.Passes.Fup.All.fupDriver (root.fupParity pass))
         (root.fupWord pass).bits.length column.val) (pos (-1) 1 0)) = _
-  simp [firstColumn, Tile.Construction.Select.SeamReification.stationOrigin_zero, Position.translate]
+  simp [firstColumn, Tile.Construction.Select.SeamReification.stationOrigin_zero,
+      Position.translate]
 
 /-- Existing station-origin-at-zero geometry, applied to FAN's own driver. -/
 theorem fan_entry_parent_position (after : Dispatch.Occurrence)
@@ -119,7 +122,8 @@ theorem fan_entry_parent_position (after : Dispatch.Occurrence)
   change root.fanFrame.place (Position.translate
       (stationOrigin (Tile.Construction.Passes.Fan.Driver.fanDriver root.fanParity)
         root.fanWord.bits.length column.val) (pos (-1) 1 0)) = _
-  simp [firstColumn, Tile.Construction.Select.SeamReification.stationOrigin_zero, Position.translate]
+  simp [firstColumn, Tile.Construction.Select.SeamReification.stationOrigin_zero,
+      Position.translate]
 
 /-- FUP cannot have a SELECT-to-CBP entry edge. Its actual dispatch parent
 has the exact allowed previous phase and the exact parent need position. -/

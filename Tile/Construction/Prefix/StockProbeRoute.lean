@@ -22,14 +22,16 @@ rows, with no stock row, bucket or table evaluated:
 * `receiver_forward`: a bond from row `r` to row `r'` through face `o`, with `o.opposite` the
   receiving face of the bond label, has the single receiver `r'`, given the admission of both
   rows in the layout (`Admitted`), the pinned code of the label and the absence of the label from
-  the tail; the other owners are excluded by `Tile.Construction.Prefix.StockProbeReceiver.owner_prIdx`;
+  the tail; the other owners are excluded by
+  `Tile.Construction.Prefix.StockProbeReceiver.owner_prIdx`;
 * `receiver_tail`: the same for a bond into a tail row;
 * `rawRouteCheck_of_steps`: the numeric check from its steps (`Steps`);
 * `rows_steps`: the steps of a chain of typed rows (`RLink`), by induction along the chain with
   the invariant that every receiving face of the current tile faces an occupied cell. The face
-  law of the typed station tiles (`Tile.Construction.Probe.StationFaces.Spec2`) makes every bond face an output
-  received on the opposite face, and the face count (`Tile.Construction.Prefix.StockProbeReceiver.Two`) leaves no other
-  sending face, except at the two wide rows, whose third face is given.
+  law of the typed station tiles (`Tile.Construction.Probe.StationFaces.Spec2`) makes every bond
+  face an output received on the opposite face, and the face count
+  (`Tile.Construction.Prefix.StockProbeReceiver.Two`) leaves no other sending face, except at the
+  two wide rows, whose third face is given.
 -/
 
 set_option autoImplicit false

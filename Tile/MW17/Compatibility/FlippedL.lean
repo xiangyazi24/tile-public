@@ -28,7 +28,8 @@ open Tile Tile.ATAM Tile.Geometry
 universe u
 
 /-- The two independently declared label families have the same literal carrier. -/
-theorem label_eq (N : ℕ) : _root_.MW17.FlippedL.Label.{u} N = Tile.Witness.FlippedL.Label.{u} N := rfl
+theorem label_eq (N : ℕ) : _root_.MW17.FlippedL.Label.{u} N = Tile.Witness.FlippedL.Label.{u} N :=
+    rfl
 
 /-- The modulo presentation agrees with the native horizontal label on its domain. -/
 theorem glue_eq_g (N : ℕ) (k : Fin (N + 1)) :

@@ -9,10 +9,11 @@ import Tile.Construction.Passes.Lift.SpellFaithful
 /-!
 # Orientation of the LIFT_1 keyed routes
 
-The tiles of `Tile.Construction.Passes.Lift.Lft1Shear.shearedRouteFamily` are the entries `en ∈ Tile.Construction.Passes.Lift.Lift1RouteJ.allE` of
-the five fixed sheared route blocks, spelled in the context `(p, k)`:
-`rTile p k en = relabel (spellR p k) en.t` (`Tile.Construction.Passes.Lift.Lift1RouteJ.shearedRoute_eq`).  Each entry has its
-receiving face `en.ind`.
+The tiles of `Tile.Construction.Passes.Lift.Lft1Shear.shearedRouteFamily` are the entries `en ∈
+Tile.Construction.Passes.Lift.Lift1RouteJ.allE` of the five fixed sheared route blocks, spelled in
+the context `(p, k)`: `rTile p k en = relabel (spellR p k) en.t`
+(`Tile.Construction.Passes.Lift.Lift1RouteJ.shearedRoute_eq`).  Each entry has its receiving face
+`en.ind`.
 
 * `face_outR`: every labelled face of a route entry other than its receiving face points
   against the receiving face `dirR γ` of its label (the block check `faces_all`).
@@ -28,7 +29,8 @@ namespace Tile.Construction.Passes.Lift.Lft1RouteOrient
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
 open Tile.Construction.Passes.Lift.Lft1Route (RouteKey)
-open Tile.Construction.Passes.Lift.Lift1RouteJ (LR GR EntR allE eT eLo eW eH annotateR tagR dirR recvR
+open Tile.Construction.Passes.Lift.Lift1RouteJ (LR GR EntR allE eT eLo eW eH annotateR tagR dirR
+    recvR
   faces_all recvR_in inFaceR inLabR spellR routeR txR TR LoR WR HR shearedRoute_eq luE)
 open Tile.Construction.Passes.Lift.Lift1J (relabel relabelMove)
 
@@ -60,9 +62,11 @@ def rTile (p : Parity) (k : RouteKey) (en : EntR) : PhysicalTile 3 String :=
   relabel (spellR p k) en.t
 
 /-- The translation of a move keeps its tile. -/
-theorem txR_snd (d : ℤ) (m : Tile.Construction.Passes.Lift.Lift1RouteJ.MoveR) : (txR d m).2 = m.2 := rfl
+theorem txR_snd (d : ℤ) (m : Tile.Construction.Passes.Lift.Lift1RouteJ.MoveR) : (txR d m).2 = m.2 :=
+    rfl
 
-theorem annotateR_tiles : ∀ (pr : Tile.Construction.Passes.Out.BtermLiftJ.Pt) (L : List Tile.Construction.Passes.Lift.Lift1RouteJ.MoveR),
+theorem annotateR_tiles : ∀ (pr : Tile.Construction.Passes.Out.BtermLiftJ.Pt)
+    (L : List Tile.Construction.Passes.Lift.Lift1RouteJ.MoveR),
     ∀ m ∈ L, ∃ en ∈ annotateR pr L, en.t = m.2
   | _, [], m, hm => by simp at hm
   | pr, a :: rest, m, hm => by
@@ -71,7 +75,8 @@ theorem annotateR_tiles : ∀ (pr : Tile.Construction.Passes.Out.BtermLiftJ.Pt) 
     · obtain ⟨en, hen, he⟩ := annotateR_tiles _ rest m hm
       exact ⟨en, List.mem_cons_of_mem _ hen, he⟩
 
-theorem annotateR_mem : ∀ (pr : Tile.Construction.Passes.Out.BtermLiftJ.Pt) (L : List Tile.Construction.Passes.Lift.Lift1RouteJ.MoveR),
+theorem annotateR_mem : ∀ (pr : Tile.Construction.Passes.Out.BtermLiftJ.Pt)
+    (L : List Tile.Construction.Passes.Lift.Lift1RouteJ.MoveR),
     ∀ en ∈ annotateR pr L, ∃ m ∈ L, en.t = m.2
   | _, [], en, hen => by simp [annotateR] at hen
   | pr, a :: rest, en, hen => by
@@ -81,7 +86,8 @@ theorem annotateR_mem : ∀ (pr : Tile.Construction.Passes.Out.BtermLiftJ.Pt) (L
       exact ⟨m, List.mem_cons_of_mem _ hm, he⟩
 
 /-- Every move of the local route is a block entry tile. -/
-theorem routeR_tiles (n : ℕ) (m : Tile.Construction.Passes.Lift.Lift1RouteJ.MoveR) (hm : m ∈ routeR n) :
+theorem routeR_tiles (n : ℕ) (m : Tile.Construction.Passes.Lift.Lift1RouteJ.MoveR)
+    (hm : m ∈ routeR n) :
     ∃ en ∈ allE, en.t = m.2 := by
   obtain ⟨sT, sLt, sLf, sW, sH⟩ := Tile.Construction.Passes.Lift.Lift1RouteJ.sub_allE
   simp only [routeR, List.mem_append, List.mem_map, List.mem_flatMap] at hm
@@ -103,7 +109,8 @@ theorem routeR_tiles (n : ℕ) (m : Tile.Construction.Passes.Lift.Lift1RouteJ.Mo
     exact ⟨en, sH en hen, he⟩
 
 theorem routeTile_cases (i : Tile.Construction.Passes.Lift.Lft1Shear.RouteIndex) :
-    ∃ p k en, en ∈ allE ∧ Tile.Construction.Passes.Lift.Lft1Shear.shearedRouteFamily.gen i = rTile p k en := by
+    ∃ p k en, en ∈ allE ∧ Tile.Construction.Passes.Lift.Lft1Shear.shearedRouteFamily.gen i =
+        rTile p k en := by
   obtain ⟨x, j⟩ := i
   have key : ∀ m ∈ Tile.Construction.Passes.Lift.Lft1Shear.shearedRoutePiece x.1 x.2.1 x.2.2, ∃ en,
       en ∈ allE ∧ m.2 = rTile x.1 x.2.1 en := by

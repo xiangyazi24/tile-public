@@ -13,8 +13,8 @@ set_option relaxedAutoImplicit false
 
 `F` low and grown from the seed, `Y ∈ PU`, `Y_b = F_v` as tiles, and no cell of `Y[b+1..]` is a
 cell of `F[0..v]`: then `F[0..v] Y[b+1..] ∈ PU` (`sp_mem_PU`), and `b + 1 < |Y|` (`sp_succ_lt`).
-The bounds `v < |F|`, `b < |Y|` are needed (the source analysis: without them the statement is false for the
-frozen accessor `tl = getD`).
+The bounds `v < |F|`, `b < |Y|` are needed (the source analysis: without them the statement is false
+for the frozen accessor `tl = getD`).
 -/
 
 namespace MW17.SP

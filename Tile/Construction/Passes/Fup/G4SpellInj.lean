@@ -45,25 +45,31 @@ import all Init.Data.String.ToSlice
 /-!
 # G4-d: the FUP spelling is injective on the occurring labels (grammar lemma)
 
-The labels the codec decodes (`Tile.Construction.Passes.Fup.G4Codec.dec`, every code but FAN's two launch codes) are exactly the values of
-`toLab` on the flat type `Fam`: one constructor per label family, with the context fixed as the generator fixes
-it (state `idS`, route key `.D`, reader `lo` with `nxt = false`, no launch, no `resetStart`, no `missing`).
+The labels the codec decodes (`Tile.Construction.Passes.Fup.G4Codec.dec`, every code but FAN's two
+launch codes) are exactly the values of `toLab` on the flat type `Fam`: one constructor per label
+family, with the context fixed as the generator fixes it (state `idS`, route key `.D`, reader `lo`
+with `nxt = false`, no launch, no `resetStart`, no `missing`).
 
-`tailT` is a FUP label's spelling after its namespace: `Tile.Construction.Passes.Fup.TypedFamily.fupSpell side (toLab f) =
-fupPrefixG side ++ tailT (toLab f)` (`spell_toLab`; `fupPrefixG side = "c43-r1-FUP{side}:"`).  It is written per
-constructor (no wildcard arm), mirroring `spellF.spellLL`/`spellLR` and `bodyL`/`bodyR` of `Tile.Construction.Passes.Fup.TypedFamily`.
+`tailT` is a FUP label's spelling after its namespace:
+`Tile.Construction.Passes.Fup.TypedFamily.fupSpell side (toLab f) = fupPrefixG side ++ tailT (toLab
+f)` (`spell_toLab`; `fupPrefixG side = "c43-r1-FUP{side}:"`).  It is written per constructor (no
+wildcard arm), mirroring `spellF.spellLL`/`spellLR` and `bodyL`/`bodyR` of
+`Tile.Construction.Passes.Fup.TypedFamily`.
 
-**The grammar lemma** (`spellFam_injective`): `spellFam = tailT ∘ toLab` is injective.  A spelling is a
-right-nested chain of literals and fields; fields (`paritySpell`, `bitSpell`, `storeEdgeSpell`, decimal numbers,
-the `out`/`in` and `first`/`middle` choices) contain no separator character and each is followed by a literal that
-starts with one, so equal chains have equal fields (`Tile.Construction.Passes.Fan.SpellInj.fld_split`); different literals are told
-apart by their characters (`Tile.Construction.Passes.Fan.SpellInj.apart_ne`).  The tactic `fpeel` (the FAN `peel` with the FUP field
-spellings, and the pass `j` read from `toString (j + 1)`) performs these steps on the two spellings of the goal; a
-terminator `#` is appended first so that the trailing pass number of a route key is followed by a separator too.
-One lemma per family, each casing on the other label's family: no label list, no table, no `String` comparison
-beyond the literals of two spellings.
+**The grammar lemma** (`spellFam_injective`): `spellFam = tailT ∘ toLab` is injective.  A spelling
+is a right-nested chain of literals and fields; fields (`paritySpell`, `bitSpell`, `storeEdgeSpell`,
+decimal numbers, the `out`/`in` and `first`/`middle` choices) contain no separator character and
+each is followed by a literal that starts with one, so equal chains have equal fields
+(`Tile.Construction.Passes.Fan.SpellInj.fld_split`); different literals are told apart by their
+characters (`Tile.Construction.Passes.Fan.SpellInj.apart_ne`).  The tactic `fpeel` (the FAN `peel`
+with the FUP field spellings, and the pass `j` read from `toString (j + 1)`) performs these steps on
+the two spellings of the goal; a terminator `#` is appended first so that the trailing pass number
+of a route key is followed by a separator too. One lemma per family, each casing on the other
+label's family: no label list, no table, no `String` comparison beyond the literals of two
+spellings.
 
-No `sorry`, `axiom` or `native_decide`.  Not imported by `Tile` (step 3; the consumers move in step 4).
+No `sorry`, `axiom` or `native_decide`.  Not imported by `Tile` (step 3; the consumers move in
+step 4).
 -/
 
 set_option autoImplicit false
@@ -73,9 +79,12 @@ namespace Tile.Construction.Passes.Fup.G4SpellInj
 open Tile.Construction.Passes.Lift.Lift1J (Parity LL GLab)
 open Tile.Construction.Passes.Lift.Lift1RouteJ (LR)
 open Tile.Construction.Passes.Fup.TemplateTables (FLab idS)
-open Tile.Construction.Passes.Fup.TypedFamily (FupLab bodyL bodyR nb tup stTok stName keyName rl fm fanBody fanLnBody)
-open Tile.Construction.Passes.Lift.Lft1Spelling (StoreEdge GuidePort paritySpell bitSpell storeEdgeSpell)
-open Tile.Construction.Passes.Fan.SpellInj (Fld SepHead Apart sepChars fld_split fld_lit fld_nat fld_ite
+open Tile.Construction.Passes.Fup.TypedFamily (FupLab bodyL bodyR nb tup stTok stName keyName rl fm
+    fanBody fanLnBody)
+open Tile.Construction.Passes.Lift.Lft1Spelling (StoreEdge GuidePort paritySpell bitSpell
+    storeEdgeSpell)
+open Tile.Construction.Passes.Fan.SpellInj (Fld SepHead Apart sepChars fld_split fld_lit fld_nat
+    fld_ite
   sepHead_app apart_ne nat_inj ite_inj)
 
 /-! ## 1. The occurring label families -/
@@ -173,7 +182,8 @@ def tailLL (j : Fin 9) (p : Parity) (b : Bool) : LL → String
   | .bridge k o => bodyL (stName j) (keyName j) p b (.bridge k o)
   | .guide g => bodyL (stName j) (keyName j) p b (.guide g)
   | .reset => bodyL (stName j) (keyName j) p b .reset
-  | .shear l k => "shear[fup," ++ ("c43-r1-" ++ bodyL (stName j) (keyName j) p b l) ++ "," ++ toString k ++ "]"
+  | .shear l k => "shear[fup," ++ ("c43-r1-" ++ bodyL (stName j) (keyName j) p b l) ++ "," ++
+                      toString k ++ "]"
   | .missing => "<missing-crossing>"
 
 /-- A route label's spelling after `c43-r1-FUP{side}:` (as `spellF.spellLR`). -/
@@ -192,8 +202,8 @@ def tailLR (j : Fin 9) (p : Parity) : LR → String
   | .shear l k => "shear[fup," ++ ("c43-r1-" ++ bodyR (keyName j) p l) ++ "," ++ toString k ++ "]"
   | .missing => "<missing-crossing>"
 
-/-- **A FUP label's spelling after its namespace.**  (FAN's launch keeps the FAN namespace and is not a tail;
-its arm is never read.) -/
+/-- **A FUP label's spelling after its namespace.**  (FAN's launch keeps the FAN namespace and is
+not a tail; its arm is never read.) -/
 def tailT : FupLab → String
   | .pass j (.inl (.rdr p _ l)) => tailLL j p false l
   | .pass j (.inl (.prv p _ b l)) => tailLL j p b l
@@ -236,20 +246,26 @@ meta def strLit (s : String) : Expr := mkStrLit s
 
 /-- A proof of `Fld x` for a field term `x`. -/
 meta partial def fldProof (x : Expr) : MetaM Expr := do
-  if x.isAppOf ``Tile.Construction.Passes.Lift.Lft1Spelling.paritySpell then mkAppM ``Tile.Construction.Passes.Fup.G4SpellInj.fld_par #[x.appArg!]
-  else if x.isAppOf ``Tile.Construction.Passes.Lift.Lft1Spelling.bitSpell then mkAppM ``Tile.Construction.Passes.Fup.G4SpellInj.fld_bit #[x.appArg!]
-  else if x.isAppOf ``Tile.Construction.Passes.Lift.Lft1Spelling.storeEdgeSpell then mkAppM ``Tile.Construction.Passes.Fup.G4SpellInj.fld_edge #[x.appArg!]
-  else if x.isAppOfArity ``ToString.toString 3 then mkAppM ``Tile.Construction.Passes.Fan.SpellInj.fld_nat #[x.appArg!]
+  if x.isAppOf ``Tile.Construction.Passes.Lift.Lft1Spelling.paritySpell then
+      mkAppM ``Tile.Construction.Passes.Fup.G4SpellInj.fld_par #[x.appArg!]
+  else if x.isAppOf ``Tile.Construction.Passes.Lift.Lft1Spelling.bitSpell then
+          mkAppM ``Tile.Construction.Passes.Fup.G4SpellInj.fld_bit #[x.appArg!]
+  else if x.isAppOf ``Tile.Construction.Passes.Lift.Lft1Spelling.storeEdgeSpell then
+          mkAppM ``Tile.Construction.Passes.Fup.G4SpellInj.fld_edge #[x.appArg!]
+  else if x.isAppOfArity ``ToString.toString 3 then
+          mkAppM ``Tile.Construction.Passes.Fan.SpellInj.fld_nat #[x.appArg!]
   else if x.isAppOfArity ``ite 5 then
     let args := x.getAppArgs
     let pa ← fldProof args[3]!
     let pb ← fldProof args[4]!
-    mkAppOptM ``Tile.Construction.Passes.Fan.SpellInj.fld_ite #[args[1]!, args[2]!, none, none, pa, pb]
+    mkAppOptM ``Tile.Construction.Passes.Fan.SpellInj.fld_ite
+        #[args[1]!, args[2]!, none, none, pa, pb]
   else if (getStringValue? x).isSome then
     let ty ← mkAppM ``Tile.Construction.Passes.Fan.SpellInj.Fld #[x]
     let inner ← mkEq (← mkAppM ``List.all #[← mkAppM ``String.toList #[x],
       ← withLocalDeclD `c (mkConst ``Char) fun c => do
-        mkLambdaFVars #[c] (← mkAppM ``not #[← mkAppM ``List.contains #[mkConst ``Tile.Construction.Passes.Fan.SpellInj.sepChars, c]])])
+        mkLambdaFVars #[c] (← mkAppM ``not #[← mkAppM ``List.contains
+            #[mkConst ``Tile.Construction.Passes.Fan.SpellInj.sepChars, c]])])
       (mkConst ``Bool.true)
     let pf ← mkDecideProof inner
     let r ← mkAppM ``Tile.Construction.Passes.Fan.SpellInj.fld_lit #[pf]
@@ -287,11 +303,15 @@ meta partial def useEq (g : MVarId) (pf : Expr) : MetaM MVarId := g.withContext 
 
 /-- An equation between two field terms. -/
 meta def fieldEq (g : MVarId) (x pf : Expr) : MetaM MVarId := do
-  if x.isAppOf ``Tile.Construction.Passes.Lift.Lft1Spelling.paritySpell then useEq g (← mkAppM ``Tile.Construction.Passes.Fup.G4SpellInj.par_inj #[pf])
-  else if x.isAppOf ``Tile.Construction.Passes.Lift.Lft1Spelling.bitSpell then useEq g (← mkAppM ``Tile.Construction.Passes.Fup.G4SpellInj.bit_inj #[pf])
+  if x.isAppOf ``Tile.Construction.Passes.Lift.Lft1Spelling.paritySpell then
+      useEq g (← mkAppM ``Tile.Construction.Passes.Fup.G4SpellInj.par_inj #[pf])
+  else if x.isAppOf ``Tile.Construction.Passes.Lift.Lft1Spelling.bitSpell then
+          useEq g (← mkAppM ``Tile.Construction.Passes.Fup.G4SpellInj.bit_inj #[pf])
   else if x.isAppOf ``Tile.Construction.Passes.Lift.Lft1Spelling.storeEdgeSpell then
     useEq g (← mkAppM ``Tile.Construction.Passes.Fup.G4SpellInj.edge_inj #[pf])
-  else if x.isAppOfArity ``ToString.toString 3 then useEq g (← mkAppM ``Tile.Construction.Passes.Fan.SpellInj.nat_inj #[pf])
+  else if x.isAppOfArity ``ToString.toString 3 then useEq g
+                                                      (← mkAppM
+      ``Tile.Construction.Passes.Fan.SpellInj.nat_inj #[pf])
   else if x.isAppOfArity ``ite 5 then
     let args := x.getAppArgs
     let hab ← mkDecideProof (← mkAppM ``Not #[← mkEq args[3]! args[4]!])
@@ -354,7 +374,8 @@ elab "fpeel_step " h:ident : tactic => withMainContext do
         let hA ← mkDecideProof (← mkAppM ``Tile.Construction.Passes.Fan.SpellInj.Apart #[x, y])
         close (← mkAppM ``Tile.Construction.Passes.Fan.SpellInj.apart_ne #[hA, r, r', hE])
     | none, none =>
-      let pf ← mkAppM ``Tile.Construction.Passes.Fan.SpellInj.fld_split #[← fldProof x, ← fldProof y, ← sepHeadProof r,
+      let pf ← mkAppM ``Tile.Construction.Passes.Fan.SpellInj.fld_split
+          #[← fldProof x, ← fldProof y, ← sepHeadProof r,
         ← sepHeadProof r', hE]
       let r1 ← g.replace decl.fvarId pf (some (mkAnd (← mkEq x y) (← mkEq r r')))
       replaceMainGoal [r1.mvarId]
@@ -374,10 +395,11 @@ end Peel
 
 /-! ## 5. Injectivity, one lemma per family -/
 
-/-- Normalise the spelling hypothesis `h` (passed by name: a hypothesis named inside the quotation would be
-hygienic, `h✝`, and not the caller's). -/
+/-- Normalise the spelling hypothesis `h` (passed by name: a hypothesis named inside the quotation
+would be hygienic, `h✝`, and not the caller's). -/
 macro "fspell_norm " h:ident : tactic => `(tactic| (
-  dsimp only [spellFam, toLab, tailT, tailLL, tailLR, bodyL, bodyR, nb, tup, stTok, stName, keyName, rl, fm,
+  dsimp only [spellFam, toLab, tailT, tailLL, tailLR, bodyL, bodyR, nb, tup, stTok, stName, keyName,
+      rl, fm,
     fanLnBody] at $h:ident
   simp only [String.intercalate_cons_cons, String.intercalate_singleton, String.append_assoc,
     Tile.Construction.Passes.Fan.SpellWord.litMerge, String.reduceAppend] at $h:ident))
@@ -387,7 +409,8 @@ theorem inj_lo (j : Fin 9) (p : Parity) (n : ℕ) (g : Fam) (h : spellFam (.lo j
   replace h := congrArg (fun s => s ++ "#") h
   cases g <;> fspell_norm h <;> fpeel h <;> rfl
 
-theorem inj_ln (j : Fin 9) (p : Parity) (e : Fin 2) (g : Fam) (h : spellFam (.ln j p e) = spellFam g) :
+theorem inj_ln (j : Fin 9) (p : Parity) (e : Fin 2) (g : Fam)
+    (h : spellFam (.ln j p e) = spellFam g) :
     Fam.ln j p e = g := by
   replace h := congrArg (fun s => s ++ "#") h
   cases g <;> fspell_norm h <;> fpeel h <;> rfl
@@ -402,7 +425,8 @@ theorem inj_cp (j : Fin 9) (p : Parity) (g : Fam) (h : spellFam (.cp j p) = spel
   replace h := congrArg (fun s => s ++ "#") h
   cases g <;> fspell_norm h <;> fpeel h <;> rfl
 
-theorem inj_branch (j : Fin 9) (p : Parity) (b : Bool) (g : Fam) (h : spellFam (.branch j p b) = spellFam g) :
+theorem inj_branch (j : Fin 9) (p : Parity) (b : Bool) (g : Fam)
+    (h : spellFam (.branch j p b) = spellFam g) :
     Fam.branch j p b = g := by
   replace h := congrArg (fun s => s ++ "#") h
   cases g <;> fspell_norm h <;> fpeel h <;> rfl
@@ -417,7 +441,8 @@ theorem inj_d (j : Fin 9) (p : Parity) (b : Bool) (g : Fam) (h : spellFam (.d j 
   replace h := congrArg (fun s => s ++ "#") h
   cases g <;> fspell_norm h <;> fpeel h <;> rfl
 
-theorem inj_sa (j : Fin 9) (p : Parity) (b : Bool) (g : Fam) (h : spellFam (.sa j p b) = spellFam g) :
+theorem inj_sa (j : Fin 9) (p : Parity) (b : Bool) (g : Fam)
+    (h : spellFam (.sa j p b) = spellFam g) :
     Fam.sa j p b = g := by
   replace h := congrArg (fun s => s ++ "#") h
   cases g <;> fspell_norm h <;> fpeel h <;> rfl
@@ -427,7 +452,8 @@ theorem inj_gIn (j : Fin 9) (p : Parity) (g : Fam) (h : spellFam (.gIn j p) = sp
   replace h := congrArg (fun s => s ++ "#") h
   cases g <;> fspell_norm h <;> fpeel h <;> rfl
 
-theorem inj_gEdge (j : Fin 9) (p : Parity) (i : Fin 62) (g : Fam) (h : spellFam (.gEdge j p i) = spellFam g) :
+theorem inj_gEdge (j : Fin 9) (p : Parity) (i : Fin 62) (g : Fam)
+    (h : spellFam (.gEdge j p i) = spellFam g) :
     Fam.gEdge j p i = g := by
   replace h := congrArg (fun s => s ++ "#") h
   cases g <;> fspell_norm h <;> fpeel h <;> rfl
@@ -442,52 +468,62 @@ theorem inj_reset (j : Fin 9) (p : Parity) (g : Fam) (h : spellFam (.reset j p) 
   replace h := congrArg (fun s => s ++ "#") h
   cases g <;> fspell_norm h <;> fpeel h <;> rfl
 
-theorem inj_store (j : Fin 9) (p : Parity) (b : Bool) (e : StoreEdge) (g : Fam) (h : spellFam (.store j p b e) = spellFam g) :
+theorem inj_store (j : Fin 9) (p : Parity) (b : Bool) (e : StoreEdge) (g : Fam)
+    (h : spellFam (.store j p b e) = spellFam g) :
     Fam.store j p b e = g := by
   replace h := congrArg (fun s => s ++ "#") h
   cases g <;> fspell_norm h <;> fpeel h <;> rfl
 
-theorem inj_np (j : Fin 9) (p : Parity) (b : Bool) (n : ℕ) (g : Fam) (h : spellFam (.np j p b n) = spellFam g) :
+theorem inj_np (j : Fin 9) (p : Parity) (b : Bool) (n : ℕ) (g : Fam)
+    (h : spellFam (.np j p b n) = spellFam g) :
     Fam.np j p b n = g := by
   replace h := congrArg (fun s => s ++ "#") h
   cases g <;> fspell_norm h <;> fpeel h <;> rfl
 
-theorem inj_jog (j : Fin 9) (p : Parity) (b : Bool) (e : Fin 2) (g : Fam) (h : spellFam (.jog j p b e) = spellFam g) :
+theorem inj_jog (j : Fin 9) (p : Parity) (b : Bool) (e : Fin 2) (g : Fam)
+    (h : spellFam (.jog j p b e) = spellFam g) :
     Fam.jog j p b e = g := by
   replace h := congrArg (fun s => s ++ "#") h
   cases g <;> fspell_norm h <;> fpeel h <;> rfl
 
-theorem inj_drop (j : Fin 9) (p : Parity) (b : Bool) (e : Fin 2) (g : Fam) (h : spellFam (.drop j p b e) = spellFam g) :
+theorem inj_drop (j : Fin 9) (p : Parity) (b : Bool) (e : Fin 2) (g : Fam)
+    (h : spellFam (.drop j p b e) = spellFam g) :
     Fam.drop j p b e = g := by
   replace h := congrArg (fun s => s ++ "#") h
   cases g <;> fspell_norm h <;> fpeel h <;> rfl
 
-theorem inj_rep (j : Fin 9) (p : Parity) (b : Bool) (n : ℕ) (g : Fam) (h : spellFam (.rep j p b n) = spellFam g) :
+theorem inj_rep (j : Fin 9) (p : Parity) (b : Bool) (n : ℕ) (g : Fam)
+    (h : spellFam (.rep j p b n) = spellFam g) :
     Fam.rep j p b n = g := by
   replace h := congrArg (fun s => s ++ "#") h
   cases g <;> fspell_norm h <;> fpeel h <;> rfl
 
-theorem inj_ret (j : Fin 9) (p : Parity) (b : Bool) (n : ℕ) (g : Fam) (h : spellFam (.ret j p b n) = spellFam g) :
+theorem inj_ret (j : Fin 9) (p : Parity) (b : Bool) (n : ℕ) (g : Fam)
+    (h : spellFam (.ret j p b n) = spellFam g) :
     Fam.ret j p b n = g := by
   replace h := congrArg (fun s => s ++ "#") h
   cases g <;> fspell_norm h <;> fpeel h <;> rfl
 
-theorem inj_bridge (j : Fin 9) (p : Parity) (b : Bool) (k : Fin 2) (o : Bool) (g : Fam) (h : spellFam (.bridge j p b k o) = spellFam g) :
+theorem inj_bridge (j : Fin 9) (p : Parity) (b : Bool) (k : Fin 2) (o : Bool) (g : Fam)
+    (h : spellFam (.bridge j p b k o) = spellFam g) :
     Fam.bridge j p b k o = g := by
   replace h := congrArg (fun s => s ++ "#") h
   cases g <;> fspell_norm h <;> fpeel h <;> rfl
 
-theorem inj_shNp (j : Fin 9) (p : Parity) (b : Bool) (n k : ℕ) (g : Fam) (h : spellFam (.shNp j p b n k) = spellFam g) :
+theorem inj_shNp (j : Fin 9) (p : Parity) (b : Bool) (n k : ℕ) (g : Fam)
+    (h : spellFam (.shNp j p b n k) = spellFam g) :
     Fam.shNp j p b n k = g := by
   replace h := congrArg (fun s => s ++ "#") h
   cases g <;> fspell_norm h <;> fpeel h <;> rfl
 
-theorem inj_shRet (j : Fin 9) (p : Parity) (b : Bool) (n k : ℕ) (g : Fam) (h : spellFam (.shRet j p b n k) = spellFam g) :
+theorem inj_shRet (j : Fin 9) (p : Parity) (b : Bool) (n k : ℕ) (g : Fam)
+    (h : spellFam (.shRet j p b n k) = spellFam g) :
     Fam.shRet j p b n k = g := by
   replace h := congrArg (fun s => s ++ "#") h
   cases g <;> fspell_norm h <;> fpeel h <;> rfl
 
-theorem inj_tEdge (j : Fin 9) (p : Parity) (i : ℕ) (g : Fam) (h : spellFam (.tEdge j p i) = spellFam g) :
+theorem inj_tEdge (j : Fin 9) (p : Parity) (i : ℕ) (g : Fam)
+    (h : spellFam (.tEdge j p i) = spellFam g) :
     Fam.tEdge j p i = g := by
   replace h := congrArg (fun s => s ++ "#") h
   cases g <;> fspell_norm h <;> fpeel h <;> rfl
@@ -497,12 +533,14 @@ theorem inj_tFork (j : Fin 9) (p : Parity) (g : Fam) (h : spellFam (.tFork j p) 
   replace h := congrArg (fun s => s ++ "#") h
   cases g <;> fspell_norm h <;> fpeel h <;> rfl
 
-theorem inj_lStart (j : Fin 9) (p : Parity) (f : Bool) (g : Fam) (h : spellFam (.lStart j p f) = spellFam g) :
+theorem inj_lStart (j : Fin 9) (p : Parity) (f : Bool) (g : Fam)
+    (h : spellFam (.lStart j p f) = spellFam g) :
     Fam.lStart j p f = g := by
   replace h := congrArg (fun s => s ++ "#") h
   cases g <;> fspell_norm h <;> fpeel h <;> rfl
 
-theorem inj_lEdge (j : Fin 9) (p : Parity) (f : Bool) (i : ℕ) (g : Fam) (h : spellFam (.lEdge j p f i) = spellFam g) :
+theorem inj_lEdge (j : Fin 9) (p : Parity) (f : Bool) (i : ℕ) (g : Fam)
+    (h : spellFam (.lEdge j p f i) = spellFam g) :
     Fam.lEdge j p f i = g := by
   replace h := congrArg (fun s => s ++ "#") h
   cases g <;> fspell_norm h <;> fpeel h <;> rfl
@@ -512,7 +550,8 @@ theorem inj_wIn (j : Fin 9) (p : Parity) (g : Fam) (h : spellFam (.wIn j p) = sp
   replace h := congrArg (fun s => s ++ "#") h
   cases g <;> fspell_norm h <;> fpeel h <;> rfl
 
-theorem inj_wEdge (j : Fin 9) (p : Parity) (i : ℕ) (g : Fam) (h : spellFam (.wEdge j p i) = spellFam g) :
+theorem inj_wEdge (j : Fin 9) (p : Parity) (i : ℕ) (g : Fam)
+    (h : spellFam (.wEdge j p i) = spellFam g) :
     Fam.wEdge j p i = g := by
   replace h := congrArg (fun s => s ++ "#") h
   cases g <;> fspell_norm h <;> fpeel h <;> rfl
@@ -527,17 +566,20 @@ theorem inj_uStart (j : Fin 9) (p : Parity) (g : Fam) (h : spellFam (.uStart j p
   replace h := congrArg (fun s => s ++ "#") h
   cases g <;> fspell_norm h <;> fpeel h <;> rfl
 
-theorem inj_hEdge (j : Fin 9) (p : Parity) (i : ℕ) (g : Fam) (h : spellFam (.hEdge j p i) = spellFam g) :
+theorem inj_hEdge (j : Fin 9) (p : Parity) (i : ℕ) (g : Fam)
+    (h : spellFam (.hEdge j p i) = spellFam g) :
     Fam.hEdge j p i = g := by
   replace h := congrArg (fun s => s ++ "#") h
   cases g <;> fspell_norm h <;> fpeel h <;> rfl
 
-theorem inj_shLow (j : Fin 9) (p : Parity) (f : Bool) (i k : ℕ) (g : Fam) (h : spellFam (.shLow j p f i k) = spellFam g) :
+theorem inj_shLow (j : Fin 9) (p : Parity) (f : Bool) (i k : ℕ) (g : Fam)
+    (h : spellFam (.shLow j p f i k) = spellFam g) :
     Fam.shLow j p f i k = g := by
   replace h := congrArg (fun s => s ++ "#") h
   cases g <;> fspell_norm h <;> fpeel h <;> rfl
 
-theorem inj_shHead (j : Fin 9) (p : Parity) (i k : ℕ) (g : Fam) (h : spellFam (.shHead j p i k) = spellFam g) :
+theorem inj_shHead (j : Fin 9) (p : Parity) (i k : ℕ) (g : Fam)
+    (h : spellFam (.shHead j p i k) = spellFam g) :
     Fam.shHead j p i k = g := by
   replace h := congrArg (fun s => s ++ "#") h
   cases g <;> fspell_norm h <;> fpeel h <;> rfl
@@ -547,7 +589,8 @@ theorem inj_fanLn (p : Parity) (g : Fam) (h : spellFam (.fanLn p) = spellFam g) 
   replace h := congrArg (fun s => s ++ "#") h
   cases g <;> fspell_norm h <;> fpeel h <;> rfl
 
-/-- **G4-d: the FUP spelling is injective on the occurring labels** (by grammar, family by family). -/
+/-- **G4-d: the FUP spelling is injective on the occurring labels** (by grammar, family by
+family). -/
 theorem spellFam_injective : Function.Injective spellFam := by
   intro f g h
   cases f

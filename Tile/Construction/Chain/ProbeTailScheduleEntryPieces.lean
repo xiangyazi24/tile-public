@@ -15,8 +15,8 @@ public import Tile.Construction.Probe.SeamStartSafe
 
 `completeScheduleIdx C M ds` is built by list recursion (`passKeys`,
 `chainRouteIdx`, `entryScheduleIdx`).  The face argument of
-`Tile.Construction.Passes.Lift.ProbeTailScheduleEntryContacts` needs both directions of membership, piece by
-piece, in absolute coordinates:
+`Tile.Construction.Passes.Lift.ProbeTailScheduleEntryContacts` needs both directions of membership,
+piece by piece, in absolute coordinates:
 
 * **elimination** (`mem_complete_cases`): every schedule entry is an entry of
   one chain piece `(kind, column)` of `chainParts C M`, of one probe station

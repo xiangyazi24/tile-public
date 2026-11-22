@@ -14,17 +14,18 @@ public import Tile.Construction.Model.WordCodec
 # The delivered word of an R5 outgoing chain
 
 The word-level effect of one outgoing chain `k` of the sender, independent of stocks, in the
-`Tile.Construction.Passes.Out.CarriedWord` model: OUT, then LIFT_1, then the TRAVEL v2 passes of chain `k` (with the DELAY
-turns between them), then DROP (the final transfer pass, `TDN_12`).  The input is the row
-the sender's SELECT/ALIGN/PACE passes leave in front of OUT (`carried_word_protocol`): any
-rendered row `render c mk` with `B†` on the record `a` of the taken tile.
+`Tile.Construction.Passes.Out.CarriedWord` model: OUT, then LIFT_1, then the TRAVEL v2 passes of
+chain `k` (with the DELAY turns between them), then DROP (the final transfer pass, `TDN_12`).  The
+input is the row the sender's SELECT/ALIGN/PACE passes leave in front of OUT
+(`carried_word_protocol`): any rendered row `render c mk` with `B†` on the record `a` of the taken
+tile.
 
 ## The TRAVEL pass on `Sym` words
 
-`Tile.Construction.Chain.MarkedCounter.V2` states TRAVEL on `FSym` words (`stepV2`, `travelV2_scan`).  The symbol
-bridge `toF` reads `cnt b a` as a digit, `S s` as a separator and every other symbol as
-opaque; `ofF` inverts it.  `travelPass last m w` is the Mealy scan of `stepV2 last` from
-`pre m 0` on `w.map toF`, read back by `ofF`, with the pass-end key.  `travel_pass`: on a
+`Tile.Construction.Chain.MarkedCounter.V2` states TRAVEL on `FSym` words (`stepV2`,
+`travelV2_scan`).  The symbol bridge `toF` reads `cnt b a` as a digit, `S s` as a separator and
+every other symbol as opaque; `ofF` inverts it.  `travelPass last m w` is the Mealy scan of `stepV2
+last` from `pre m 0` on `w.map toF`, read back by `ofF`, with the pass-end key.  `travel_pass`: on a
 rendered row whose `S*` is on stage `i` of a `Good` configuration it writes the rendered
 row of `travelV2 last` of that configuration and ends with its key (`travelV2_scan`).
 
@@ -53,8 +54,8 @@ the word after pass `t` (the DELAY turns; `dly t = id` where the program has no 
 
 ## What is assumed, not proved
 
-* **DELAY** has no word-level Lean lemma.  `Tile.Construction.Passes.Delay.Transducer` proves the delay-by-one row
-  arithmetic of one turn pass, not that a completed turn hands the carried word on
+* **DELAY** has no word-level Lean lemma.  `Tile.Construction.Passes.Delay.Transducer` proves the
+  delay-by-one row arithmetic of one turn pass, not that a completed turn hands the carried word on
   unchanged.  Here DELAY enters as `dly` with the hypothesis `hdly : dly t (render c mk) =
   render c mk`.
 * The start of the chain: `carried_word_protocol` gives SELECT → ALIGN/PACE → OUT →

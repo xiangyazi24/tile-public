@@ -28,7 +28,8 @@ open Tile.ATAM Tile.Geometry
 replacement head. The queried direction remains part of the relation. -/
 def sourceAllows (e : Direction 3) (s : String) : Prop :=
   (∃ i : Tile.Construction.Labels.DRPString.SourceRole,
-    Tile.Construction.Labels.DRPString.keepRaw i ∧ Tile.Construction.Labels.DRPString.rawGen i e = some s) ∨
+    Tile.Construction.Labels.DRPString.keepRaw i ∧ Tile.Construction.Labels.DRPString.rawGen i e =
+        some s) ∨
   Tile.Construction.Labels.DRPString.repairedHead e = some s
 
 /-- A physical frame transports the source-facing role grammar by its inverse
@@ -36,7 +37,8 @@ rotation and String suffix. Shared source labels remain allowed. -/
 def allows (j : Fin 4) (e : Direction 3) (l : String) : Prop :=
   ∃ s : String,
     sourceAllows
-      ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow j.val)).symm e) s ∧
+      ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow
+          j.val)).symm e) s ∧
     Tile.Construction.Frames.Frozen.label j s = l
 
 /-- Every generator of the D1 base family is a retained source role or its
@@ -59,10 +61,12 @@ theorem sound (j : Fin 4) :
     (Tile.Construction.Labels.DRPString.frame j).FaceLabelsIn (allows j) := by
   intro i e l hl
   change (Tile.Construction.Labels.DRPString.base.gen i
-    ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow j.val)).symm e)).map
+    ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow j.val)).symm
+        e)).map
       (Tile.Construction.Frames.Frozen.label j) = some l at hl
   cases he : Tile.Construction.Labels.DRPString.base.gen i
-    ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow j.val)).symm e) with
+    ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow j.val)).symm
+        e) with
   | none => simp [he] at hl
   | some s =>
     refine ⟨s, base_sound i _ s he, ?_⟩

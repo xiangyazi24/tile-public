@@ -14,8 +14,8 @@ import Tile.Simulation.BoundedLengthSearch
 The singleton seed input fixes the branch words `input.words hcode` and the
 productive-side mask `input.mask hcode` through the Figure-13 flag table.  This
 module gives total versions `wordsRaw code`, `maskRaw code` that read the code
-only through first-order data (`Tile.Construction.Seed.CarriedWordSelectionPrimrec.codeTabRaw` and the
-head of the seed list), proves that they equal the installed ones on every
+only through first-order data (`Tile.Construction.Seed.CarriedWordSelectionPrimrec.codeTabRaw` and
+the head of the seed list), proves that they equal the installed ones on every
 valid singleton code (`words_eq_raw`, `mask_eq_raw`), and that they are
 primitive recursive (`wordsRaw_primrec`, `maskRaw_primrec`).
 
@@ -36,12 +36,14 @@ open Tile.Construction.Seed.MacroSeedWord
 open Tile.Construction.Seed.MacroSeedLane (sideIdx)
 open Tile.Construction.Select.SiteIndex (bits)
 
-attribute [local irreducible] Tile.Construction.Model.Scale.widths Tile.Construction.Model.Scale.pitch Tile.Construction.Model.Scale.scaleR5
+attribute [local irreducible] Tile.Construction.Model.Scale.widths
+    Tile.Construction.Model.Scale.pitch Tile.Construction.Model.Scale.scaleR5
 
 /-! ## 1. Code-independent fields -/
 
 theorem paddedBitsLE_eq (w : ℕ) : ∀ v : ℕ,
-    Tile.Construction.Model.Params.paddedBitsLE w v = (List.range w).map fun j => v / 2 ^ j % 2 == 1 := by
+    Tile.Construction.Model.Params.paddedBitsLE w v = (List.range w).map fun j => v / 2 ^ j % 2 ==
+        1 := by
   induction w with
   | zero => intro v; rfl
   | succ w ih =>
@@ -137,7 +139,8 @@ theorem seedWord_eq_raw (code : CanonicalTargetCode 2) (hcode : code.Valid) (n r
 def headTileId (code : CanonicalTargetCode 2) : ℕ := (code.seed.headD (⟨[]⟩, 0)).2
 
 theorem tileId_eq (code : CanonicalTargetCode 2) (hseed : code.seed.length = 1) :
-    (Tile.Construction.Seed.CodeBuilderSeedInput.ofSingleton code hseed).tileId = headTileId code := by
+    (Tile.Construction.Seed.CodeBuilderSeedInput.ofSingleton code hseed).tileId =
+        headTileId code := by
   unfold headTileId Tile.Construction.Seed.CodeBuilderSeedInput.Input.tileId
   rw [(Tile.Construction.Seed.CodeBuilderSeedInput.ofSingleton code hseed).seed_eq]
   rfl
@@ -152,16 +155,20 @@ def maskRaw (code : CanonicalTargetCode 2) (k : Fin 4) : Bool :=
 
 theorem words_eq_raw (code : CanonicalTargetCode 2) (hcode : code.Valid)
     (hseed : code.seed.length = 1) :
-    (Tile.Construction.Seed.CodeBuilderSeedInput.ofSingleton code hseed).words hcode = wordsRaw code := by
+    (Tile.Construction.Seed.CodeBuilderSeedInput.ofSingleton code hseed).words hcode =
+        wordsRaw code := by
   funext k
-  unfold Tile.Construction.Seed.CodeBuilderSeedInput.Input.words Tile.Construction.Seed.Input.r5SeedWords wordsRaw
+  unfold Tile.Construction.Seed.CodeBuilderSeedInput.Input.words
+      Tile.Construction.Seed.Input.r5SeedWords wordsRaw
   rw [tileId_eq, seedWord_eq_raw]
 
 theorem mask_eq_raw (code : CanonicalTargetCode 2) (hcode : code.Valid)
     (hseed : code.seed.length = 1) :
-    (Tile.Construction.Seed.CodeBuilderSeedInput.ofSingleton code hseed).mask hcode = maskRaw code := by
+    (Tile.Construction.Seed.CodeBuilderSeedInput.ofSingleton code hseed).mask hcode =
+        maskRaw code := by
   funext k
-  unfold Tile.Construction.Seed.CodeBuilderSeedInput.Input.mask Tile.Construction.Seed.Input.r5Mask maskRaw
+  unfold Tile.Construction.Seed.CodeBuilderSeedInput.Input.mask Tile.Construction.Seed.Input.r5Mask
+      maskRaw
   rw [tileId_eq, codeTab_eq_raw]
 
 /-! ## 3. Primitive recursion -/

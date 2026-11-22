@@ -35,7 +35,8 @@ def physics : GluePhysics Glue where
   strength := fun _ => 1
 
 /-- Fixed-side label embedding. -/
-def relabelGlue (side : Tile.Construction.Orientation.Side4) (receipt : ReceiptBridgeLabel) : Glue :=
+def relabelGlue (side : Tile.Construction.Orientation.Side4) (receipt : ReceiptBridgeLabel) :
+    Glue :=
   .side side receipt
 
 theorem relabelGlue_injective (side : Tile.Construction.Orientation.Side4) :

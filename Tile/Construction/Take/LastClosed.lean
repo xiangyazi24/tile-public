@@ -36,12 +36,12 @@ import all Init.Data.Repr
 /-!
 # `take_last` for the native data: the static half, and the two parent cells left
 
-`Tile.Construction.Take.LastNative.takeLast_native_iff` reduces the residual field `take_last` of the native
-all-code data `ND code hcode hseed scalePred decoder` (= `Tile.Construction.Native.KeysClaims.nD …`) exactly to
-the two finite enabling premises `ClaimBeforeSelectFinite` (C3) and `InOrderScanFinite`
-(C4/C5).  Both quantify over **every** installed tile `τ` with the native take label
-(`SourceWrite (sideIdx d) true τ` on its upward face) and over every way it can attach.  This
-file removes that quantification.
+`Tile.Construction.Take.LastNative.takeLast_native_iff` reduces the residual field `take_last` of
+the native all-code data `ND code hcode hseed scalePred decoder` (=
+`Tile.Construction.Native.KeysClaims.nD …`) exactly to the two finite enabling premises
+`ClaimBeforeSelectFinite` (C3) and `InOrderScanFinite` (C4/C5).  Both quantify over **every**
+installed tile `τ` with the native take label (`SourceWrite (sideIdx d) true τ` on its upward face)
+and over every way it can attach.  This file removes that quantification.
 
 ## 1–2. The take classifier (proved, from codebook facts only)
 
@@ -50,8 +50,8 @@ file removes that quantification.
 SELECT table.  The proof walks the inventory by family:
 
 * every non-CBP family: its `c43-r1-BF` labels are foreign `lo`/`ln` ports
-  (`Tile.Construction.Labels.BFNamespaceCensus.bf_census`), and character 30 of a store label is the `s` of
-  `store[` (`foreignBF_ne_store`);
+  (`Tile.Construction.Labels.BFNamespaceCensus.bf_census`), and character 30 of a store label is the
+  `s` of `store[` (`foreignBF_ne_store`);
 * a CBP family of another side: its labels are `DigitBF k` or separated
   (`Tile.Construction.Labels.SelExhaustion.cbp_face_class`), and the store label is `DigitBF i`;
 * the keyed-return branch of side `i`: no store face
@@ -59,17 +59,21 @@ SELECT table.  The proof walks the inventory by family:
 * the station branch of side `i`: the store class is recovered by `SpellStoreClass`, then
   `sourceWrite_true_commit_of_storeClass` gives the row.
 
-The installed stock is the P5 seam-repaired catalog (`Tile.Construction.Platform.TileNumbering.mem_platform_iff`).  A take
-tile is never one of the deleted or inserted fork keys (`sourceWrite_not_forkKey`: their faces
-carry no `c43-r1-BF` label), so every installed take tile is a v7g catalog tile
-(`enabledFinite_of_parents`) and the commit tiles stay installed (`sourceWrite_not_delete6`).
+The installed stock is the P5 seam-repaired catalog
+(`Tile.Construction.Platform.TileNumbering.mem_platform_iff`).  A take tile is never one of the
+deleted or inserted fork keys (`sourceWrite_not_forkKey`: their faces carry no `c43-r1-BF` label),
+so every installed take tile is a v7g catalog tile (`enabledFinite_of_parents`) and the commit tiles
+stay installed (`sourceWrite_not_delete6`).
 
 Carried (`StaticFacts`), each a statement about generated codebook tables only:
-`Tile.Construction.Labels.BFNamespaceCensus.Q6ECodebookBF` (`Tile.Construction.Prefix.EvenLabelData.labelAt`),
-`Tile.Construction.Labels.BFNamespaceCensus.RetCodebookBF` (`Tile.Construction.Return.RoleData.labelName`),
-`Tile.Construction.Seed.RootedNative.CBPCodebookNamespaced` (`Tile.Construction.Family.SelectSpelling.{even,odd}{Templates,Private}`
-namespaces), and the new `SpellStoreClass false` / `SpellStoreClass true` (the store-class
-inverse of `Tile.Construction.Family.SelectSpelling.spell` on the even resp. odd tables).
+`Tile.Construction.Labels.BFNamespaceCensus.Q6ECodebookBF`
+(`Tile.Construction.Prefix.EvenLabelData.labelAt`),
+`Tile.Construction.Labels.BFNamespaceCensus.RetCodebookBF`
+(`Tile.Construction.Return.RoleData.labelName`),
+`Tile.Construction.Seed.RootedNative.CBPCodebookNamespaced`
+(`Tile.Construction.Family.SelectSpelling.{even,odd}{Templates,Private}` namespaces), and the new
+`SpellStoreClass false` / `SpellStoreClass true` (the store-class inverse of
+`Tile.Construction.Family.SelectSpelling.spell` on the even resp. odd tables).
 
 ## 3. The faces of a commit tile (proved)
 
@@ -101,7 +105,8 @@ set_option autoImplicit false
 namespace Tile.Construction.Take.LastClosed
 
 -- keep the generated inventory opaque; membership goes through the Inventory API.
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
 open Tile.Construction.Select.Select (Row Label Kind xp zp)
@@ -115,7 +120,8 @@ open Tile.Construction.Native.CommonSelectSourceDecoder (storeLabel SourceWrite 
 def storeHead (d : Fin 4) : String :=
   "c43-r1-BF" ++ toString d.val ++ ":north[north17[base,store["
 
-theorem storeLabel_head (d : Fin 4) (p : Tile.Construction.Labels.SourceSpell.Parity) (bp : Bool) (s t : StateName) :
+theorem storeLabel_head (d : Fin 4) (p : Tile.Construction.Labels.SourceSpell.Parity) (bp : Bool)
+    (s t : StateName) :
     ∃ R, storeLabel d p bp s t = storeHead d ++ R := by
   have hlit : ":north[north17[base,store[" = ":north[north17[base," ++ ("store" ++ "[") := by
     decide
@@ -126,9 +132,11 @@ theorem storeLabel_head (d : Fin 4) (p : Tile.Construction.Labels.SourceSpell.Pa
   exact ⟨I ++ "]" ++ "]]", by simp only [storeHead, hlit, String.append_assoc]⟩
 
 /-- A framed store label of side `d` is `DigitBF d`. -/
-theorem storeLabel_digit (d : Fin 4) (p : Tile.Construction.Labels.SourceSpell.Parity) (bp : Bool) (s t : StateName)
+theorem storeLabel_digit (d : Fin 4) (p : Tile.Construction.Labels.SourceSpell.Parity) (bp : Bool)
+    (s t : StateName)
     (j : Fin 4) :
-    Tile.Construction.Labels.SelExhaustion.DigitBF d (Tile.Construction.Frames.Frozen.label j (storeLabel d p bp s t)) := by
+    Tile.Construction.Labels.SelExhaustion.DigitBF d (Tile.Construction.Frames.Frozen.label j
+        (storeLabel d p bp s t)) := by
   obtain ⟨R, hR⟩ := storeLabel_head d p bp s t
   refine ⟨":north[north17[base,store[" ++ R ++ Tile.Construction.Frames.Frozen.suffix j, ?_⟩
   unfold Tile.Construction.Frames.Frozen.label
@@ -137,24 +145,25 @@ theorem storeLabel_digit (d : Fin 4) (p : Tile.Construction.Labels.SourceSpell.P
 
 /-! ## 2. The take classifier: every installed take tile is a SELECT commit -/
 
-/-- **Carried codebook fact (one per parity; tables `Tile.Construction.Family.SelectSpelling.evenTemplates`,
-`evenPrivate` for `odd = false`, `oddTemplates`, `oddPrivate` for `odd = true`, filled from
-`stationNames`/`keyNames`).**  A structured SELECT label whose side-`d` spelling is a source
-store label (`storeLabel`, read bit `0`, tail `sa-sb`/`sa-sa2`) has one of the two read-zero
-commit store classes (`112`/`184` even, `116`/`194` odd).  Off-line (`#eval` of the tables,
-not a Lean proof): the even templates with a `store[` head are classes `112, 123, 184, 185,
-235, 236`, the odd ones `7, 116, 127, 138, 194, 195, 196, 251, 252, 253`; all but the commit
-classes differ from `storeLabel` in the read bit or the tail; no private entry has a
-`store[` head. -/
+/-- **Carried codebook fact (one per parity; tables
+`Tile.Construction.Family.SelectSpelling.evenTemplates`, `evenPrivate` for `odd = false`,
+`oddTemplates`, `oddPrivate` for `odd = true`, filled from `stationNames`/`keyNames`).**  A
+structured SELECT label whose side-`d` spelling is a source store label (`storeLabel`, read bit `0`,
+tail `sa-sb`/`sa-sa2`) has one of the two read-zero commit store classes (`112`/`184` even,
+`116`/`194` odd).  Off-line (`#eval` of the tables, not a Lean proof): the even templates with a
+`store[` head are classes `112, 123, 184, 185, 235, 236`, the odd ones `7, 116, 127, 138, 194, 195,
+196, 251, 252, 253`; all but the commit classes differ from `storeLabel` in the read bit or the
+tail; no private entry has a `store[` head. -/
 def SpellStoreClass (odd : Bool) : Prop :=
-  ∀ (d : Fin 4) (l : Label) (p : Tile.Construction.Labels.SourceSpell.Parity) (bp : Bool) (s t : StateName),
+  ∀ (d : Fin 4) (l : Label) (p : Tile.Construction.Labels.SourceSpell.Parity) (bp : Bool)
+      (s t : StateName),
     Tile.Construction.Family.SelectSpelling.spell d (odd, l) = storeLabel d p bp s t →
       ∃ bp', l.1 = storeClass odd bp'
 
 /-- The static facts the take classifier carries: the two BF-census codebook facts of
 `Tile.Construction.Labels.BFNamespaceCensus.bf_census`, the CBP codebook namespace fact of
-`Tile.Construction.Labels.SelExhaustion.cbp_face_class`, and `SpellStoreClass` for both parities.  Each is a
-statement about generated codebook tables only. -/
+`Tile.Construction.Labels.SelExhaustion.cbp_face_class`, and `SpellStoreClass` for both parities.
+Each is a statement about generated codebook tables only. -/
 structure StaticFacts : Prop where
   q6e : Tile.Construction.Labels.BFNamespaceCensus.Q6ECodebookBF
   ret : Tile.Construction.Labels.BFNamespaceCensus.RetCodebookBF
@@ -166,7 +175,8 @@ structure StaticFacts : Prop where
 
 /-- The direction permutation of the side-`i` CBP rendering frame. -/
 def framePerm (i : Fin 4) : Direction 3 ≃ Direction 3 :=
-  Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex i).val)
+  Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow
+      (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex i).val)
 
 theorem framePerm_symm_zp (i : Fin 4) : (framePerm i).symm zp = zp := by
   fin_cases i <;> rfl

@@ -16,7 +16,8 @@ This module does not assume or prove whole-family receiver uniqueness.
 set_option autoImplicit false
 namespace Tile.Construction.Prefix.EvenReaderGeometry
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader
 open Tile.Construction.Prefix.EvenRoute
 open Tile.Construction.Prefix.ReaderSchedule (Edge sourceRole targetRole ordinal out)
 
@@ -138,7 +139,8 @@ theorem reader_lu_input (s : State) (b : Bool) :
   rw [reader_current]
   apply (spellTile_blank _ _).not.mpr
   by_cases head : s = .head <;>
-    simp [Tile.Construction.Prefix.EvenStation.reader, readerTile, rawTile, sourceRole, head, zm, xp]
+    simp [Tile.Construction.Prefix.EvenStation.reader, readerTile, rawTile, sourceRole, head, zm,
+        xp]
 
 #check reader_support
 #print axioms reader_support

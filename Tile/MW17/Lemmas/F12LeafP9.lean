@@ -13,11 +13,12 @@ set_option relaxedAutoImplicit false
 /-!
 # P9: the forward branch
 
-The P9 case of the proof of MW17 Lemma 5.10 (the forward branch).  `full_visible` is R6 at P9: the omitted edge
-does not hide glue `j` (the omitted-edge fact of the repaired Lemma 5.10, see `docs/errata/mw17.md`).  `leaf`
-assembles the enclosing branch `D` of `P9Data` with its nowhere-h-successful, same-visible-glue and turn
-clauses; the departure step it uses is `local_departure` in this file.  The file is complete: no `sorry`,
-no `admit`, no `native_decide`, no new axiom.
+The P9 case of the proof of MW17 Lemma 5.10 (the forward branch).  `full_visible` is R6 at P9: the
+omitted edge does not hide glue `j` (the omitted-edge fact of the repaired Lemma 5.10, see
+`docs/errata/mw17.md`).  `leaf` assembles the enclosing branch `D` of `P9Data` with its
+nowhere-h-successful, same-visible-glue and turn clauses; the departure step it uses is
+`local_departure` in this file.  The file is complete: no `sorry`, no `admit`, no `native_decide`,
+no new axiom.
 -/
 
 namespace MW17.LeafP9
@@ -61,8 +62,10 @@ structure P9Data (S : System 2 Label) (m : ℕ+) (P A U Sx : List (PTile Label))
   hSx : t + 1 ≤ Sx.length
   visU : Visible U i
   sameU : SameVisibleGlueOnEll S m U P
-  grows : GrowsFrom S S.seedState (P.take (j + 1) ++ fwd P i j ((di P A i j L).take (a + 1) ++ Sx.take t))
-  low : NowhereHSuccessful m (P.take (j + 1) ++ fwd P i j ((di P A i j L).take (a + 1) ++ Sx.take t))
+  grows : GrowsFrom S S.seedState (P.take (j + 1) ++
+      fwd P i j ((di P A i j L).take (a + 1) ++ Sx.take t))
+  low : NowhereHSuccessful m (P.take (j + 1) ++ fwd P i j
+      ((di P A i j L).take (a + 1) ++ Sx.take t))
   same : SameVisibleGlueOnEll S m
     (P.take (j + 1) ++ fwd P i j ((di P A i j L).take (a + 1) ++ Sx.take t)) P
   visJ : Visible (P.take (j + 1) ++ fwd P i j ((di P A i j L).take (a + 1) ++ Sx.take t)) j

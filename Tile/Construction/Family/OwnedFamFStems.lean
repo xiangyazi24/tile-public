@@ -12,20 +12,22 @@ import Tile.Construction.Passes.Delay.StemClash
 # Family `f` against the odd Q6SER heads: the stem predicate and its leaf tactic
 
 `H = ln0H :: Hrest` is the head list of the odd typed Q6SER station labels other than the launch
-port (`Tile.Construction.Family.OwnedSplit`).  `Stem ℓ`: the label `ℓ` begins with a literal `p` that is
-prefix-incomparable with every head of `H` (`Tile.Construction.Family.OwnedCore.Sep p H`); such a label is outside
-`HeadIn H` (`Stem.not_headIn`), and stems survive appending on the right (`Stem.append`).
+port (`Tile.Construction.Family.OwnedSplit`).  `Stem ℓ`: the label `ℓ` begins with a literal `p`
+that is prefix-incomparable with every head of `H` (`Tile.Construction.Family.OwnedCore.Sep p H`);
+such a label is outside `HeadIn H` (`Stem.not_headIn`), and stems survive appending on the right
+(`Stem.append`).
 
 The stems of the family are a grammar. A base station stem is
-`northBase ++ port ++ "[" ++ tail` with `port` one of the 14 `Tile.Construction.Passes.Delay.StemClash.northPorts` and `tail`
-one of `tails` (parity `e`, or parity `o` and the first letter of a state root other than
-`Q6SER`); every head is `northBase ++ port ++ "[o,o:kQ" ++ …` or one of the 28 heads `hOther`,
-which clash with `northBase` (`H_cover`). So a base stem separates from every head by its port
-word (the ports are prefix-free) or, at the same port, by its tail, which clashes with
-`o,o:kQ` (`Tile.Construction.Passes.Delay.StemClash.sep_cover_north`): no table over stems and heads. The other 37 stems
-(guide, edge, reset, bridge, shear, the excursion label) are the literal list `fRest`; each
-clashes with `northBase` and with the heads `hOther` (`fRest_sep`, by `stem_sep_cover`). One
-stem, `fHead`, is checked against the heads directly (`fHead_sep`).
+`northBase ++ port ++ "[" ++ tail` with `port` one of the 14
+`Tile.Construction.Passes.Delay.StemClash.northPorts` and `tail` one of `tails` (parity `e`, or
+parity `o` and the first letter of a state root other than `Q6SER`); every head is `northBase ++
+port ++ "[o,o:kQ" ++ …` or one of the 28 heads `hOther`, which clash with `northBase` (`H_cover`).
+So a base stem separates from every head by its port word (the ports are prefix-free) or, at the
+same port, by its tail, which clashes with `o,o:kQ`
+(`Tile.Construction.Passes.Delay.StemClash.sep_cover_north`): no table over stems and heads. The
+other 37 stems (guide, edge, reset, bridge, shear, the excursion label) are the literal list
+`fRest`; each clashes with `northBase` and with the heads `hOther` (`fRest_sep`, by
+`stem_sep_cover`). One stem, `fHead`, is checked against the heads directly (`fHead_sep`).
 
 `stem_lit` closes `Pre "literal"`: it reads the literal's port and tail (or finds its stem in
 `fRest`) in the elaborator, and emits `sep_cover_north` (or `fRest_sep`) with the one
@@ -84,8 +86,10 @@ def hOther : List String :=
    "c43-r1-edge[Q6SER,backwrite,o,"]
 
 /-- Every head is a base label `northBase ++ port ++ "[o,o:kQ" ++ …` or a head of `hOther`
-(which clashes with `northBase`): one Boolean check over the heads (`Tile.Construction.Passes.Delay.StemClash.cover_of_check`). -/
-theorem H_cover : Tile.Construction.Passes.Delay.StemClash.NorthCover [qL] hOther H := by north_cover
+(which clashes with `northBase`): one Boolean check over the heads
+(`Tile.Construction.Passes.Delay.StemClash.cover_of_check`). -/
+theorem H_cover : Tile.Construction.Passes.Delay.StemClash.NorthCover [qL] hOther H := by
+    north_cover
 
 /-- The other stems (guide, edge, reset, bridge, shear, the excursion label): a literal list. -/
 def fRest : List String :=
@@ -208,9 +212,11 @@ elab "stem_lit" : tactic => withMainContext <| withTransparency .default do
     throwError "stem_lit: the goal is not `Pre _`"
   let arg := t.appArg!
   let .lit (.strVal s) := arg | throwError "stem_lit: not a literal: {arg}"
-  let some b := getStringValue? (← whnf (mkConst ``Tile.Construction.Passes.Delay.StemClash.northBase))
+  let some b :=
+      getStringValue? (← whnf (mkConst ``Tile.Construction.Passes.Delay.StemClash.northBase))
     | throwError "stem_lit: base"
-  let ports ← Tile.Construction.Passes.Delay.StemClash.literalStrings (mkConst ``Tile.Construction.Passes.Delay.StemClash.northPorts)
+  let ports ← Tile.Construction.Passes.Delay.StemClash.literalStrings
+      (mkConst ``Tile.Construction.Passes.Delay.StemClash.northPorts)
   let tails ← Tile.Construction.Passes.Delay.StemClash.literalStrings (mkConst ``tails)
   if b.toList.isPrefixOf s.toList then
     let r := s.toList.drop b.length
@@ -225,7 +231,8 @@ elab "stem_lit" : tactic => withMainContext <| withTransparency .default do
             for _ in [0:i] do
               mem ← `(List.Mem.tail _ $mem)
             evalTactic (← `(tactic| exact Pre.intro
-              (Tile.Construction.Passes.Delay.StemClash.sep_cover_north H_cover (w := $(Syntax.mkStrLit w).toList)
+              (Tile.Construction.Passes.Delay.StemClash.sep_cover_north H_cover
+                  (w := $(Syntax.mkStrLit w).toList)
                 (List.mem_map_of_mem $mem)
                 $(Syntax.mkStrLit p) (t := $(Syntax.mkStrLit tl).toList)
                 (by decide +kernel) (by decide +kernel))

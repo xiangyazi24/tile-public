@@ -58,7 +58,8 @@ open Tile.Construction.Native.QT (rhoPow)
 
 /-- The source-frame point of slot offset `p` of station `st`. -/
 def rowPt (n st : ℕ) (p : Position 3) : Position 3 :=
-  Tile.Construction.Model.Repr.selectCommitRel (Tile.Construction.Model.Scale.wordLengthR5 n) (Tile.Construction.Model.Scale.radiusR5 n) st + (p - pos 0 (-1) 0)
+  Tile.Construction.Model.Repr.selectCommitRel (Tile.Construction.Model.Scale.wordLengthR5 n)
+      (Tile.Construction.Model.Scale.radiusR5 n) st + (p - pos 0 (-1) 0)
 
 /-- Slot positions of the even shapes of side `i`. -/
 def SlotPos (i : Fin 4) (p : Position 3) : Prop :=

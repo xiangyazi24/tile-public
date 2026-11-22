@@ -11,7 +11,8 @@ import Tile.Construction.Passes.Fan.OutgoingExitCapCover
 
 Every actual registered outgoing occurrence of a tower carries `DelayReady` of its run context:
 
-* `DelayBounded` (the generation bound, `Tile.Construction.Passes.Delay.Generation.delayBounded_step`);
+* `DelayBounded` (the generation bound,
+  `Tile.Construction.Passes.Delay.Generation.delayBounded_step`);
 * every DELAY run context has a stoppable original word (true head, length `≥ 2`);
 * every TDM run context has a stoppable word.
 
@@ -27,9 +28,11 @@ namespace Tile.Construction.Passes.Delay.Lineage
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
 open Tile.Checker.TreeStock (pos)
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
 open Tile.Construction.Passes.Out.OutgoingSource
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
 open Tile.Construction.Passes.Delay.Generation
 
 /-- The DELAY readiness of a run context. -/
@@ -46,31 +49,40 @@ theorem ready_of_kind {ctx : RunContext}
 
 private abbrev sinkState : Tile.Construction.Travel.TrvControl.State := ⟨11, by decide⟩
 
-private theorem header_not_live (mode : Tile.Construction.Travel.TrvKey.Mode) (key : Tile.Construction.Travel.TrvKey.Key) :
-    Tile.Construction.Travel.TrvControl.finalKey (Tile.Construction.Travel.TrvControl.initial mode) ≠ some (.live key) := by
+private theorem header_not_live (mode : Tile.Construction.Travel.TrvKey.Mode)
+    (key : Tile.Construction.Travel.TrvKey.Key) :
+    Tile.Construction.Travel.TrvControl.finalKey (Tile.Construction.Travel.TrvControl.initial
+        mode) ≠ some (.live key) := by
   cases mode <;> cases key <;> decide
 
 private theorem sink_not_live (key : Tile.Construction.Travel.TrvKey.Key) :
     Tile.Construction.Travel.TrvControl.finalKey sinkState ≠ some (.live key) := by
   cases key <;> decide
 
-private theorem one_not_live (mode : Tile.Construction.Travel.TrvKey.Mode) (key : Tile.Construction.Travel.TrvKey.Key) :
+private theorem one_not_live (mode : Tile.Construction.Travel.TrvKey.Mode)
+    (key : Tile.Construction.Travel.TrvKey.Key) :
     Tile.Construction.Travel.TrvControl.finalKey
-      (Tile.Construction.Travel.TrvControl.step (Tile.Construction.Travel.TrvControl.initial mode) true) ≠ some (.live key) := by
+      (Tile.Construction.Travel.TrvControl.step (Tile.Construction.Travel.TrvControl.initial mode)
+          true) ≠ some (.live key) := by
   cases mode <;> cases key <;> decide
 
 /-- **A live TRAVEL route reads a stoppable word.** -/
-theorem live_stoppable (mode : Tile.Construction.Travel.TrvKey.Mode) (w : List Bool) (key : Tile.Construction.Travel.TrvKey.Key)
-    (live : Tile.Construction.Travel.TrvControl.finalKey (Engine.finalState (.travel mode) w) = some (.live key)) :
+theorem live_stoppable (mode : Tile.Construction.Travel.TrvKey.Mode) (w : List Bool)
+    (key : Tile.Construction.Travel.TrvKey.Key)
+    (live : Tile.Construction.Travel.TrvControl.finalKey (Engine.finalState (.travel mode) w) =
+        some (.live key)) :
     Stoppable w := by
   match w with
   | [] => exact (header_not_live mode key live).elim
   | false :: rest =>
-    have hs := Tile.Construction.Passes.Delay.HandoffEntry.false_header_prefix_sink mode (false :: rest)
+    have hs := Tile.Construction.Passes.Delay.HandoffEntry.false_header_prefix_sink mode
+        (false :: rest)
       (false :: rest).length rfl (by simp)
     have e : Engine.finalState (.travel mode) (false :: rest) =
         Engine.stateAt (.travel mode) (false :: rest) (false :: rest).length := by
-      simp only [Engine.finalState, Engine.stateAt, Tile.Construction.Passes.Out.OutgoingSource.controlAt, List.take_length]
+      simp only
+          [Engine.finalState, Engine.stateAt, Tile.Construction.Passes.Out.OutgoingSource.controlAt,
+          List.take_length]
     rw [e, hs] at live
     exact (sink_not_live key live).elim
   | [true] => exact (one_not_live mode key live).elim

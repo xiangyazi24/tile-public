@@ -16,8 +16,10 @@ set_option autoImplicit false
 namespace Tile.Construction.Passes.Delay.HeadConsumer
 open Tile.ATAM Tile.Geometry Tile.Checker.TreeStock Tile.Checker.FiniteSingletonTrace
 open Tile.Construction.Passes.Delay.Control Tile.Construction.Passes.Delay.Core
-open Tile.Construction.Passes.Delay.StructuralRouteGeometry Tile.Construction.Passes.Delay.StructuralRoutePrefix
-open Tile.Construction.Passes.Delay.StructuralRouteContinuation Tile.Construction.Passes.Delay.HeadGeometry
+open Tile.Construction.Passes.Delay.StructuralRouteGeometry
+open Tile.Construction.Passes.Delay.StructuralRoutePrefix
+open Tile.Construction.Passes.Delay.StructuralRouteContinuation
+open Tile.Construction.Passes.Delay.HeadGeometry
 open Tile.Construction.Passes.Delay.HeadIndexed Tile.Construction.Passes.Delay.HeadReceivers
 open Tile.Construction.Passes.Delay.Inventory Tile.Construction.Passes.Delay.IndexedRoute
 open Tile.Construction.Passes.Delay.SerialClassifier
@@ -105,7 +107,8 @@ theorem head_localStep (S : System 3 Label)
       ext t
       rw [PortIndex.mem_lookup_iff (canonicalIndex S.tileSet) S.tileSet
         (canonicalIndex_checkB S.tileSet) (_,_) t]
-      rw [hstock,← Tile.Construction.Family.Family.mem_fibre,delayFamily_headEdge_fibre μ p s hs i hi]
+      rw [hstock,← Tile.Construction.Family.Family.mem_fibre,
+          delayFamily_headEdge_fibre μ p s hs i hi]
     · have he : i.val+1 = 51 := by have := head_length; omega
       rw [he,sourceMove_exit,(head_final_geometry i hi).2.1]
       have hf := head_final_output μ p (keyOf s) i hi

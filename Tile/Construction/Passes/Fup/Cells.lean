@@ -13,11 +13,12 @@ public import Tile.Construction.Passes.Lift.Lift1StationShear
 # The cells of the FUP pieces lie in fixed slabs, read off their shear boxes
 
 The FUP pass tables are placements of the LIFT_1 pieces: the route blocks
-`Tile.Construction.Passes.Lift.Lift1RouteJBase.TR`, `LoR`, `WR`, `HR` and the stations `Tile.Construction.Passes.Lift.Lift1JBase.stationL p b b`.
-Their cells are shears of corner polylines, covered by the sheared segment boxes of those
-corners (`Tile.Construction.Passes.Lift.Lift1RouteJ.coverT`, `coverLo`, `coverH`, `coverW`,
-`Tile.Construction.Passes.Lift.Lift1StationShear.ents_cover`).  A bound on every cell is therefore a bound on the corners
-of finitely many boxes:
+`Tile.Construction.Passes.Lift.Lift1RouteJBase.TR`, `LoR`, `WR`, `HR` and the stations
+`Tile.Construction.Passes.Lift.Lift1JBase.stationL p b b`. Their cells are shears of corner
+polylines, covered by the sheared segment boxes of those corners
+(`Tile.Construction.Passes.Lift.Lift1RouteJ.coverT`, `coverLo`, `coverH`, `coverW`,
+`Tile.Construction.Passes.Lift.Lift1StationShear.ents_cover`).  A bound on every cell is therefore a
+bound on the corners of finitely many boxes:
 
 * a list covered by boxes that all lie in a region lies in it (`Segments.region_of_covers`);
 * `TR_slab`, `seg_slab`, `HR_slab`, `station_slab`: the slabs of the pieces, each checked on the
@@ -29,8 +30,8 @@ These are the extents the FUP pass tables state for their cells (`x` per piece; 
 The other cell facts of the route tables are read off the pieces the same way: last cells and
 guard cells are last cells and corners of the sheared polylines (`getLast?_shear`,
 `shP_corner_mem`); no repeated cell and the exclusions between pieces are the bounded block facts
-`Tile.Construction.Passes.Lift.Lift1RouteJ.geo` (`cT_eq`, `cS_eq`, `cH_eq` identify the blocks with the pieces); the segment
-and the reset tail are apart by their boxes (`seg_TR_apart`).
+`Tile.Construction.Passes.Lift.Lift1RouteJ.geo` (`cT_eq`, `cS_eq`, `cH_eq` identify the blocks with
+the pieces); the segment and the reset tail are apart by their boxes (`seg_TR_apart`).
 
 No `sorry`, `axiom` or `native_decide`.
 -/
@@ -44,7 +45,8 @@ open Tile.Geometry.Segments (Covers InReg BoxIn InBox region_of_covers)
 
 /-! ## The route blocks -/
 
-open Tile.Construction.Passes.Lift.Lift1RouteJ (MoveR cellR annotateR_cells TR LoR WR HR eT eLo eW eH
+open Tile.Construction.Passes.Lift.Lift1RouteJ (MoveR cellR annotateR_cells TR LoR WR HR eT eLo eW
+    eH
   boxT boxLo boxW boxH coverT coverLo coverW coverH)
 
 /-- The cells of the reset tail and its fork are covered by `boxT`. -/
@@ -146,7 +148,8 @@ theorem shP_corner_mem {xs : List Pt} (h : List.IsChain Aligned xs) {c : Pt} (hc
 
 /-- The cells of the reset tail and its fork: the sheared tail polyline and the fork. -/
 theorem TR_cells : TR.map cellR =
-    shear (Tile.Construction.Passes.Fan.StructuralGuide.polyline Tile.Construction.Passes.Lift.Lift1RouteJ.tailCR ++ [(31, 8, 5)]) := by
+    shear (Tile.Construction.Passes.Fan.StructuralGuide.polyline
+        Tile.Construction.Passes.Lift.Lift1RouteJ.tailCR ++ [(31, 8, 5)]) := by
   rw [← annotateR_cells (31, 1, 0) TR]
   exact Tile.Construction.Passes.Lift.Lift1RouteJ.eT_cells
 
@@ -159,7 +162,8 @@ theorem LoR_cells (first : Bool) :
 
 /-- The cells of the head: its sheared polyline. -/
 theorem HR_cells :
-    HR.map cellR = shear (Tile.Construction.Passes.Fan.StructuralGuide.polyline (headCorners (-1) 0)) := by
+    HR.map cellR = shear (Tile.Construction.Passes.Fan.StructuralGuide.polyline
+        (headCorners (-1) 0)) := by
   rw [← annotateR_cells (-1, 8, 5) HR]
   exact Tile.Construction.Passes.Lift.Lift1RouteJ.eH_cells
 
@@ -213,23 +217,29 @@ theorem LoR_marker (first : Bool) :
 
 /-! ## No repeated cell, and the pieces apart
 
-The block cells `Tile.Construction.Passes.Lift.Lift1RouteJ.cT`, `cS f`, `cH` are the cells of `TR`, `LoR f ++ WR` and
-`HR` with the LU cell `(-1,18,8)` (`cT_eq`, `cS_eq`, `cH_eq`), so their bounded facts
-`Tile.Construction.Passes.Lift.Lift1RouteJ.geo` (no repeated cell; segment cells west of `x = 0` on the row `(8,5)`, east of
-`x = 31` off it; head cells off the segments) are facts of the FUP pieces.  The segment and the
-reset tail are apart by their boxes (`seg_TR_apart`, one box check). -/
+The block cells `Tile.Construction.Passes.Lift.Lift1RouteJ.cT`, `cS f`, `cH` are the cells of `TR`,
+`LoR f ++ WR` and `HR` with the LU cell `(-1,18,8)` (`cT_eq`, `cS_eq`, `cH_eq`), so their bounded
+facts `Tile.Construction.Passes.Lift.Lift1RouteJ.geo` (no repeated cell; segment cells west of `x =
+0` on the row `(8,5)`, east of `x = 31` off it; head cells off the segments) are facts of the FUP
+pieces.  The segment and the reset tail are apart by their boxes (`seg_TR_apart`, one box check). -/
 
 open Tile.Geometry.Segments (nodup_append_single apart_of_covers covers_single)
 
-theorem cT_eq : Tile.Construction.Passes.Lift.Lift1RouteJ.cT = TR.map cellR := annotateR_cells (31, 1, 0) TR
+theorem cT_eq : Tile.Construction.Passes.Lift.Lift1RouteJ.cT = TR.map cellR :=
+    annotateR_cells (31, 1, 0) TR
 
-theorem cS_eq (f : Bool) : Tile.Construction.Passes.Lift.Lift1RouteJ.cS f = (LoR f ++ WR).map cellR := by
-  show (Tile.Construction.Passes.Lift.Lift1RouteJ.annotateR (31, 8, 5) (LoR f) ++ Tile.Construction.Passes.Lift.Lift1RouteJ.annotateR (30, 8, 5) WR).map
+theorem cS_eq (f : Bool) : Tile.Construction.Passes.Lift.Lift1RouteJ.cS f =
+    (LoR f ++ WR).map cellR := by
+  show (Tile.Construction.Passes.Lift.Lift1RouteJ.annotateR (31, 8, 5) (LoR f) ++
+      Tile.Construction.Passes.Lift.Lift1RouteJ.annotateR (30, 8, 5) WR).map
     Tile.Construction.Passes.Lift.Lift1RouteJ.EntR.c = _
   rw [List.map_append, annotateR_cells, annotateR_cells, List.map_append]
 
-theorem cH_eq : Tile.Construction.Passes.Lift.Lift1RouteJ.cH = HR.map cellR ++ [((-1 : ℤ), (18 : ℤ), (8 : ℤ))] := by
-  show (Tile.Construction.Passes.Lift.Lift1RouteJ.annotateR (-1, 8, 5) HR ++ [Tile.Construction.Passes.Lift.Lift1RouteJ.luE]).map Tile.Construction.Passes.Lift.Lift1RouteJ.EntR.c = _
+theorem cH_eq : Tile.Construction.Passes.Lift.Lift1RouteJ.cH = HR.map cellR ++
+    [((-1 : ℤ), (18 : ℤ), (8 : ℤ))] := by
+  show (Tile.Construction.Passes.Lift.Lift1RouteJ.annotateR (-1, 8, 5) HR ++
+      [Tile.Construction.Passes.Lift.Lift1RouteJ.luE]).map
+      Tile.Construction.Passes.Lift.Lift1RouteJ.EntR.c = _
   rw [List.map_append, annotateR_cells]
   rfl
 
@@ -277,11 +287,12 @@ theorem station_slab (p : Parity) (b w : Bool) :
 
 /-! ## Station facts
 
-The station cells are the cells of the annotated station `Tile.Construction.Passes.Lift.Lift1J.ents p b w`, so the
-kernel-checked station shapes `Tile.Construction.Passes.Lift.Lift1J.allShapes` (no repeated cell, the exit and guard cells
-off the station, the `x = 31` face) are facts of the FUP stations; the guide cell is
-`Tile.Construction.Passes.Lift.Lift1StationShear.ents_guide`; the store's last cell is a corner of the store piece, lifted
-north and sheared; the stations are apart from the reset tail and from the head by their boxes. -/
+The station cells are the cells of the annotated station `Tile.Construction.Passes.Lift.Lift1J.ents
+p b w`, so the kernel-checked station shapes `Tile.Construction.Passes.Lift.Lift1J.allShapes` (no
+repeated cell, the exit and guard cells off the station, the `x = 31` face) are facts of the FUP
+stations; the guide cell is `Tile.Construction.Passes.Lift.Lift1StationShear.ents_guide`; the
+store's last cell is a corner of the store piece, lifted north and sheared; the stations are apart
+from the reset tail and from the head by their boxes. -/
 
 open Tile.Construction.Passes.Lift.Lift1StationShear (ents_guide ents_shear cells_eq rawStore_cells
   storeC termC)
@@ -321,7 +332,8 @@ theorem station_guide (p : Parity) (b w : Bool) :
 
 /-- The station cells are the shear of the unsheared station cells. -/
 theorem station_shear (p : Parity) (b w : Bool) :
-    (stationL p b w).map cellL = shear ((Tile.Construction.Passes.Lift.Lift1J.stationPieceL p b w).map cellL) := by
+    (stationL p b w).map cellL = shear ((Tile.Construction.Passes.Lift.Lift1J.stationPieceL p b
+        w).map cellL) := by
   rw [← annotate_cells Tile.Construction.Passes.Lift.Lift1J.parentC (stationL p b w)]
   exact ents_shear p b w
 
@@ -329,7 +341,8 @@ theorem station_shear (p : Parity) (b w : Bool) :
 station cell. -/
 theorem station_store_end (p : Parity) (b w : Bool) :
     shP (nsP (Tile.Construction.Passes.Lift.Lft1Store.sourceStoreY w)
-      (2, Tile.Construction.Passes.Lift.Lft1Store.sourceStoreY w, 0)) ∈ (stationL p b w).map cellL := by
+      (2, Tile.Construction.Passes.Lift.Lft1Store.sourceStoreY w, 0)) ∈
+          (stationL p b w).map cellL := by
   have h1 : ((2 : ℤ), Tile.Construction.Passes.Lift.Lft1Store.sourceStoreY w, (0 : ℤ)) ∈
       (Tile.Construction.Passes.Lift.Lift1J.rawStorePieceL p b w).map cellL := by
     rw [rawStore_cells]

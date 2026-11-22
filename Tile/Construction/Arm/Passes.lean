@@ -20,16 +20,17 @@ an `O[ρ,bay]` chain that ends at `tdnRoute 11`:
   DELAY stations and the idle / deposit (+ tail) end of the generation; TDM/TDN stations and route);
 * `armFrom k ctx frame`: iterate the handoff of the last piece of each pass (`k` passes at most);
   `arm ρ bay fork` starts at the OUT entry and uses the explicit bound `armFuel`;
-* `adv_*`: the handoff lemmas of `Tile.Construction.Passes.Out.OutgoingEnvelope` with the successor index named
-  (`Adv`: the next pass of the leg, or pass `0` of the next leg);
+* `adv_*`: the handoff lemmas of `Tile.Construction.Passes.Out.OutgoingEnvelope` with the successor
+  index named (`Adv`: the next pass of the leg, or pass `0` of the next leg);
 * `pass_last`: under `At`, the last piece of a pass is a route piece whose handoff is outgoing,
   or `tdnRoute 11` (the end); the live keys come from W3 (`lift1Key`), W4 (`travel_step`,
   `travel_exit`, `travel_last`) and the DELAY stage keys (`stage_stop`);
 * **`arm_at`**: every piece of the arm satisfies `At` at its frame;
 * **`arm_last`**: the arm ends with `tdnRoute w 11 p` (whose handoff is `.q6`), given an OUT exit.
 
-The OUT exit is the premise `Nonempty (OutExit …)`: it is W2-live (`Tile.Construction.Passes.Out.Word.outExit_live`)
-on the productive bay (BondSide), supplied by the delivery proof. -/
+The OUT exit is the premise `Nonempty (OutExit …)`: it is W2-live
+(`Tile.Construction.Passes.Out.Word.outExit_live`) on the productive bay (BondSide), supplied by the
+delivery proof. -/
 set_option autoImplicit false
 noncomputable section
 
@@ -54,7 +55,8 @@ open Tile.Construction.Passes.Out.OutgoingEnvelope
 def toCbp {w : WordVersion} {side : Fin 4} {odd : Bool} (ex : OutExit w side odd) :
     CbpExit w side odd 1 := ⟨ex.column, ex.final, ex.trace, .bterm, ex.live⟩
 
-/-- The OUT column trace of column `c` of an exit's word (`Tile.Construction.Select.Tail.colTrace`). -/
+/-- The OUT column trace of column `c` of an exit's word
+(`Tile.Construction.Select.Tail.colTrace`). -/
 def outTrace {w : WordVersion} {side : Fin 4} {odd : Bool} (ex : OutExit w side odd)
     (c : Fin w.bits.length) : OutColumn side odd w.bits c :=
   Tile.Construction.Select.Tail.colTrace (toCbp ex) c.val c.isLt
@@ -70,8 +72,10 @@ def outPieces (w : WordVersion) (side : Fin 4) (odd : Bool) : List SourcePiece :
 
 open Classical in
 /-- LIFT₁: one piece with its final route key. -/
-def liftPieces (w : WordVersion) (p : Tile.Construction.Passes.Delay.Control.Parity) : List SourcePiece :=
-  if h : ∃ key, Tile.Construction.Passes.Lift.Lft1Shear.finalRouteKey (Engine.finalState .lift1 w.bits) = some key then
+def liftPieces (w : WordVersion) (p : Tile.Construction.Passes.Delay.Control.Parity) :
+    List SourcePiece :=
+  if h : ∃ key, Tile.Construction.Passes.Lift.Lft1Shear.finalRouteKey
+      (Engine.finalState .lift1 w.bits) = some key then
     [.lift1 w p h.choose h.choose_spec]
   else []
 
@@ -80,7 +84,8 @@ open Classical in
 def travelPieces (w : WordVersion) (p : Tile.Construction.Passes.Delay.Control.Parity)
     (mode : Tile.Construction.Travel.TrvKey.Mode) : List SourcePiece :=
   (List.finRange w.bits.length).map (SourcePiece.travelStation w p mode) ++
-    if h : ∃ key, Tile.Construction.Travel.TrvControl.finalKey (Engine.finalState (.travel mode) w.bits) =
+    if h : ∃ key, Tile.Construction.Travel.TrvControl.finalKey
+        (Engine.finalState (.travel mode) w.bits) =
         some (.live key) then [.travelRoute w p mode h.choose h.choose_spec]
     else []
 
@@ -127,7 +132,8 @@ def armFrom : ℕ → RunContext → NativeFrame → List (SourcePiece × Native
 
 /-- A bound on the pass index of every leg (`i < passBound n` under `At`). -/
 def passBound (n : ℕ) : ℕ :=
-  13 + Tile.Construction.Passes.Delay.Transducer.phasePass (Tile.Construction.Model.Scale.wordLengthR5 n - 1) +
+  13 + Tile.Construction.Passes.Delay.Transducer.phasePass
+      (Tile.Construction.Model.Scale.wordLengthR5 n - 1) +
     (Tile.Construction.Seed.MacroSeedWord.seedCounters n).sum
 
 /-- The number of passes the iteration is allowed. -/
@@ -143,8 +149,10 @@ def arm (ρ : Root) (bay : Fin 3) (fork : EntryRef) : List (SourcePiece × Nativ
   armFrom (armFuel ρ.content.n bay) (outCtx ρ bay fork) (ρ.bayFrame bay)
 
 /-- The placed moves of the arm. -/
-def armMoves (ρ : Root) (bay : Fin 3) (fork : EntryRef) : List Tile.Construction.Intake.DeliveryLinks.Move :=
-  (arm ρ bay fork).flatMap fun x => Tile.Construction.Intake.DeliveryMoves.placed x.2 (x.1.moves x.2.turn)
+def armMoves (ρ : Root) (bay : Fin 3) (fork : EntryRef) :
+    List Tile.Construction.Intake.DeliveryLinks.Move :=
+  (arm ρ bay fork).flatMap fun x => Tile.Construction.Intake.DeliveryMoves.placed x.2
+      (x.1.moves x.2.turn)
 
 /-! ## 2. Handoffs with the successor index -/
 
@@ -234,7 +242,8 @@ theorem adv_lift (W3o : Lift1Output) (W3k : Lift1Key)
       obtain ⟨rfl, rfl⟩ := h
       have hj : 0 < (chainVals n (chainId bay)).length := by
         rcases Tile.Construction.Travel.Word.chain_shape n (chainId bay) with h | h | h <;> omega
-      refine ⟨2, 0, Or.inr ⟨rfl, rfl⟩, by have := Tile.Construction.Passes.Out.OutgoingLegs.len_ge bay; omega, hsend, ?_, ?_, ?_⟩
+      refine ⟨2, 0, Or.inr ⟨rfl, rfl⟩, by have := Tile.Construction.Passes.Out.OutgoingLegs.len_ge
+                                              bay; omega, hsend, ?_, ?_, ?_⟩
       · show (Engine.output (.copy 1) word.bits).length = _
         rw [copy_output, hlen]
       · rw [phi_two]
@@ -244,7 +253,8 @@ theorem adv_lift (W3o : Lift1Output) (W3k : Lift1Key)
       · rw [Tile.Construction.Passes.Out.OutgoingLegs.seg_two]
         refine ⟨?_, Nat.zero_le _, ⟨p'.flip, ?_⟩, ?_⟩
         · rw [hfr]
-          exact seam' n ρ bay s (by have := Tile.Construction.Passes.Out.OutgoingLegs.len_ge bay; omega)
+          exact seam' n ρ bay s (by have := Tile.Construction.Passes.Out.OutgoingLegs.len_ge
+                                      bay; omega)
             (not_dly_lift hseg) hhi hdz
         · rw [stageVal_pos' n bay hj]; rfl
         · show Engine.output (.copy 1) word.bits = _
@@ -256,7 +266,8 @@ theorem adv_lift (W3o : Lift1Output) (W3k : Lift1Key)
       | (simp [SourcePiece.context] at hkind; done)
       | (simp [SourcePiece.handoff] at h; done)
 
-theorem adv_trv (hcb : ρ.content.cb = Tile.Construction.Seed.MacroSeedWord.seedCB n) {piece : SourcePiece} {j : ℕ}
+theorem adv_trv (hcb : ρ.content.cb = Tile.Construction.Seed.MacroSeedWord.seedCB n)
+    {piece : SourcePiece} {j : ℕ}
     (hA : At n ρ bay s idx i piece.context frame)
     (hseg : segAt bay idx = .trv j) (h : piece.handoff frame = some (.outgoing ctx' frame')) :
     ∃ idx' i', Adv idx i idx' i' ∧ At n ρ bay s idx' i' ctx' frame' := by
@@ -271,21 +282,26 @@ theorem adv_trv (hcb : ρ.content.cb = Tile.Construction.Seed.MacroSeedWord.seed
     obtain ⟨rfl, rfl⟩ := hkind
     simp only [SourcePiece.handoff, Option.some.injEq] at h
     have hbits' : word.bits = stageWord (cK ρ bay) (mk0 ρ bay) n (chainId bay) j i := hbits
-    have hout : (SourcePiece.travelRoute word p' (modeAt (stageVal n (chainId bay) j) i) key live).output =
+    have hout : (SourcePiece.travelRoute word p' (modeAt (stageVal n (chainId bay) j) i) key
+        live).output =
         Engine.output (.travel (modeAt (stageVal n (chainId bay) j) i)) word.bits := rfl
     rw [hout] at h
     rcases Nat.lt_or_ge i (stageVal n (chainId bay) j) with hq | hq
     · -- a decrement pass
-      obtain ⟨ho, hk⟩ := Tile.Construction.Travel.Word.travel_step (cK ρ bay) (mk0 ρ bay) n (chainId bay) j i hj hq
+      obtain ⟨ho, hk⟩ := Tile.Construction.Travel.Word.travel_step (cK ρ bay) (mk0 ρ bay) n
+          (chainId bay) j i hj hq
       rw [← hbits'] at ho hk
       rw [hk] at live
       simp only [Option.some.injEq, Tile.Construction.Travel.TrvControl.FinalKey.live.injEq] at live
       subst live
       rw [phi_trv hseg] at hbit
-      have hlen' : (Engine.output (.travel (modeAt (stageVal n (chainId bay) j) i)) word.bits).length =
-          Tile.Construction.Model.Scale.wordLengthR5 n := by rw [Tile.Construction.Passes.Delay.Generation.output_length, hlen]
+      have hlen' : (Engine.output (.travel (modeAt (stageVal n (chainId bay) j) i))
+          word.bits).length =
+          Tile.Construction.Model.Scale.wordLengthR5 n := by
+              rw [Tile.Construction.Passes.Delay.Generation.output_length, hlen]
       split_ifs at h with hne
-      · simp only [travelReceiver, Tile.Construction.Travel.TrvKey.receiver, HandoffTarget.outgoing.injEq] at h
+      · simp only [travelReceiver, Tile.Construction.Travel.TrvKey.receiver,
+          HandoffTarget.outgoing.injEq] at h
         obtain ⟨rfl, rfl⟩ := h
         refine ⟨idx, i + 1, Or.inl ⟨rfl, rfl⟩, hidx, hsend, hlen', ?_, ?_⟩
         · rw [phi_trv hseg]; show p'.flip.toBool = _; rw [toBool_flip']; exact bit_flip hbit
@@ -293,7 +309,8 @@ theorem adv_trv (hcb : ρ.content.cb = Tile.Construction.Seed.MacroSeedWord.seed
           refine ⟨by rw [hfr]; exact fr_succ n ρ bay s idx i hdz, by omega, ⟨p'.flip, ?_⟩, ho⟩
           simp only [modeAt, RunKind.travel.injEq, true_and]
           rw [if_pos (by omega)]
-      · simp only [travelReceiver, Tile.Construction.Travel.TrvKey.receiver, HandoffTarget.outgoing.injEq] at h
+      · simp only [travelReceiver, Tile.Construction.Travel.TrvKey.receiver,
+          HandoffTarget.outgoing.injEq] at h
         obtain ⟨rfl, rfl⟩ := h
         refine ⟨idx, i + 1, Or.inl ⟨rfl, rfl⟩, hidx, hsend, hlen', ?_, ?_⟩
         · rw [phi_trv hseg]; show p'.flip.toBool = _; rw [toBool_flip']; exact bit_flip hbit
@@ -304,7 +321,8 @@ theorem adv_trv (hcb : ρ.content.cb = Tile.Construction.Seed.MacroSeedWord.seed
     · -- the exit pass
       obtain rfl : i = stageVal n (chainId bay) j := le_antisymm hiV hq
       have hlen' : (Engine.output (.travel (modeAt (stageVal n (chainId bay) j)
-          (stageVal n (chainId bay) j))) word.bits).length = Tile.Construction.Model.Scale.wordLengthR5 n := by
+          (stageVal n (chainId bay) j))) word.bits).length =
+              Tile.Construction.Model.Scale.wordLengthR5 n := by
         rw [Tile.Construction.Passes.Delay.Generation.output_length, hlen]
       have hflip : ∀ x : Bool, x = p'.flip.toBool →
           x = xor (!ρ.fanParity) (oddB (phi n bay (idx + 1) 0)) := by
@@ -314,26 +332,32 @@ theorem adv_trv (hcb : ρ.content.cb = Tile.Construction.Seed.MacroSeedWord.seed
         rw [hfr]; exact seam' n ρ bay s hidx1 (not_dly_trv hseg) hhi hdz
       rcases hnext with ⟨hj1, hpk⟩ | ⟨hjl, hsegn, pk, hpk, htdn, hoff, hrec⟩
       · rcases hpk with ⟨hpk, hsegn⟩ | ⟨hpk, hsegn⟩ | ⟨hpk, hsegn⟩
-        · obtain ⟨ho, hk⟩ := Tile.Construction.Travel.Word.travel_exit (cK ρ bay) (mk0 ρ bay) n (chainId bay) j
+        · obtain ⟨ho, hk⟩ := Tile.Construction.Travel.Word.travel_exit (cK ρ bay) (mk0 ρ bay) n
+            (chainId bay) j
             hj1 _ hpk rfl
           rw [← hbits'] at ho hk
           rw [hk] at live
-          simp only [Option.some.injEq, Tile.Construction.Travel.TrvControl.FinalKey.live.injEq] at live
+          simp only [Option.some.injEq, Tile.Construction.Travel.TrvControl.FinalKey.live.injEq]
+              at live
           subst live
-          simp only [travelReceiver, Tile.Construction.Travel.RouteOK.exitKey, if_true, Tile.Construction.Travel.TrvKey.receiver,
+          simp only [travelReceiver, Tile.Construction.Travel.RouteOK.exitKey, if_true,
+              Tile.Construction.Travel.TrvKey.receiver,
             HandoffTarget.outgoing.injEq] at h
           obtain ⟨rfl, rfl⟩ := h
           refine ⟨idx + 1, 0, Or.inr ⟨rfl, rfl⟩, hidx1, hsend, hlen', hflip _ rfl, ?_⟩
           rw [hsegn]
           refine ⟨hfr', Nat.zero_le _, ⟨p'.flip, ?_⟩, ho⟩
           rw [stageVal_pos' n bay hj1]
-        · obtain ⟨ho, hk⟩ := Tile.Construction.Travel.Word.travel_exit (cK ρ bay) (mk0 ρ bay) n (chainId bay) j
+        · obtain ⟨ho, hk⟩ := Tile.Construction.Travel.Word.travel_exit (cK ρ bay) (mk0 ρ bay) n
+            (chainId bay) j
             hj1 _ hpk rfl
           rw [← hbits'] at ho hk
           rw [hk] at live
-          simp only [Option.some.injEq, Tile.Construction.Travel.TrvControl.FinalKey.live.injEq] at live
+          simp only [Option.some.injEq, Tile.Construction.Travel.TrvControl.FinalKey.live.injEq]
+              at live
           subst live
-          simp only [travelReceiver, Tile.Construction.Travel.RouteOK.exitKey, if_true, Tile.Construction.Travel.TrvKey.receiver,
+          simp only [travelReceiver, Tile.Construction.Travel.RouteOK.exitKey, if_true,
+              Tile.Construction.Travel.TrvKey.receiver,
             HandoffTarget.outgoing.injEq] at h
           obtain ⟨rfl, rfl⟩ := h
           refine ⟨idx + 1, 0, Or.inr ⟨rfl, rfl⟩, hidx1, hsend, ?_, hflip _ rfl, ?_⟩
@@ -341,23 +365,28 @@ theorem adv_trv (hcb : ρ.content.cb = Tile.Construction.Seed.MacroSeedWord.seed
             rw [Tile.Construction.Passes.Delay.Word.stageRow_length]; exact hlen'
           · rw [hsegn]
             exact dly_entry_clause _ rfl rfl hfr' ho
-        · obtain ⟨ho, hk⟩ := Tile.Construction.Travel.Word.travel_exit (cK ρ bay) (mk0 ρ bay) n (chainId bay) j
+        · obtain ⟨ho, hk⟩ := Tile.Construction.Travel.Word.travel_exit (cK ρ bay) (mk0 ρ bay) n
+            (chainId bay) j
             hj1 _ hpk rfl
           rw [← hbits'] at ho hk
           rw [hk] at live
-          simp only [Option.some.injEq, Tile.Construction.Travel.TrvControl.FinalKey.live.injEq] at live
+          simp only [Option.some.injEq, Tile.Construction.Travel.TrvControl.FinalKey.live.injEq]
+              at live
           subst live
-          simp only [travelReceiver, Tile.Construction.Travel.RouteOK.exitKey, if_true, Tile.Construction.Travel.TrvKey.receiver,
+          simp only [travelReceiver, Tile.Construction.Travel.RouteOK.exitKey, if_true,
+              Tile.Construction.Travel.TrvKey.receiver,
             HandoffTarget.outgoing.injEq] at h
           obtain ⟨rfl, rfl⟩ := h
           refine ⟨idx + 1, 0, Or.inr ⟨rfl, rfl⟩, hidx1, hsend, hlen', hflip _ rfl, ?_⟩
           rw [hsegn]
           exact ⟨hfr', by norm_num, p'.flip.toBool, rfl, ho⟩
-      · obtain ⟨ho, hk⟩ := Tile.Construction.Travel.Word.travel_last (cK ρ bay) (mk0 ρ bay) n (chainId bay) j
+      · obtain ⟨ho, hk⟩ := Tile.Construction.Travel.Word.travel_last (cK ρ bay) (mk0 ρ bay) n
+          (chainId bay) j
           hcb' hjl pk hpk htdn
         rw [← hbits'] at ho hk
         rw [hk] at live
-        simp only [Option.some.injEq, Tile.Construction.Travel.TrvControl.FinalKey.live.injEq] at live
+        simp only [Option.some.injEq, Tile.Construction.Travel.TrvControl.FinalKey.live.injEq]
+            at live
         subst live
         unfold travelReceiver at h
         rw [hrec] at h
@@ -381,7 +410,8 @@ theorem adv_dly {piece : SourcePiece} {j : ℕ}
     rw [hw]; exact stoppable_of_render _ _
   have holen : run.original.bits.length = Tile.Construction.Model.Scale.wordLengthR5 n := by
     have h1 := hlen; rw [hctx] at h1
-    change (Tile.Construction.Passes.Delay.Word.stageRow run.original.bits run.generation).length = _ at h1
+    change (Tile.Construction.Passes.Delay.Word.stageRow run.original.bits run.generation).length =
+        _ at h1
     rwa [Tile.Construction.Passes.Delay.Word.stageRow_length] at h1
   rw [hctx] at hsend hbit
   rw [phi_dly hseg] at hbit
@@ -429,12 +459,15 @@ theorem adv_dly {piece : SourcePiece} {j : ℕ}
       obtain ⟨rfl, rfl⟩ := h
       have hl := Tile.Construction.Passes.Out.OutgoingParity.delayNew_launch run' hk hstop hG
       obtain ⟨hidx1, hsegn⟩ := Tile.Construction.Passes.Out.OutgoingLegs.next_dly bay hidx hseg
-      obtain ⟨-, hturnj, hplace⟩ := Tile.Construction.Passes.Out.OutgoingLegs.dly_turn n bay hidx hseg
+      obtain ⟨-, hturnj, hplace⟩ := Tile.Construction.Passes.Out.OutgoingLegs.dly_turn n bay hidx
+          hseg
       obtain ⟨hj, -, -⟩ := Tile.Construction.Passes.Out.OutgoingLegs.trv_leg n bay hidx1 hsegn
-      have hF0 : run'.entryFrame = legFrame n (Tile.Construction.Encoding.GridLayout.slice.embed ρ.word.sender) s
+      have hF0 : run'.entryFrame = legFrame n (Tile.Construction.Encoding.GridLayout.slice.embed
+          ρ.word.sender) s
           (legAt n bay idx) 0 := by rw [hF]; unfold fr; simp
       have hturn : run'.turnedFrame = fr n ρ bay s (idx + 1) 0 := by
-        rw [Tile.Construction.Passes.Out.OutgoingFrames.delay_turn n run' hF0 (by rw [holen]; rfl) hturnj hplace]
+        rw [Tile.Construction.Passes.Out.OutgoingFrames.delay_turn n run' hF0 (by rw [holen]; rfl)
+            hturnj hplace]
         unfold fr; simp
       refine ⟨idx + 1, 0, Or.inr ⟨rfl, rfl⟩, hidx1, hsend, ?_, ?_, ?_⟩
       · show run'.original.bits.length = _; exact holen
@@ -442,7 +475,8 @@ theorem adv_dly {piece : SourcePiece} {j : ℕ}
         rw [hl, hbit]
         simp only [phi, phiBase_succ n bay hidx, hseg, segFlips, hsegn, passFlips, Nat.add_zero]
       · rw [hsegn]
-        refine ⟨hturn, Nat.zero_le _, ⟨Tile.Construction.Passes.Delay.Control.uniformLaunch run'.parity phase, ?_⟩, hw⟩
+        refine ⟨hturn, Nat.zero_le _, ⟨Tile.Construction.Passes.Delay.Control.uniformLaunch
+            run'.parity phase, ?_⟩, hw⟩
         rw [hm, stageVal_pos' n bay hj]; rfl
     next => simp at h
   all_goals first
@@ -480,7 +514,8 @@ theorem adv_tdm {piece : SourcePiece} {j : ℕ}
       have hi2 : i = 2 := by simp at hlt; omega
       subst hi2
       obtain ⟨hidx1, hsegn⟩ := Tile.Construction.Passes.Out.OutgoingLegs.next_tdm bay hidx hseg
-      have hfr' : frame.shift (Tile.Checker.TreeStock.pos 0 17 (-7)) = fr n ρ bay s (idx + 1) 0 := by
+      have hfr' : frame.shift (Tile.Checker.TreeStock.pos 0 17 (-7)) =
+          fr n ρ bay s (idx + 1) 0 := by
         rw [hfr]; exact seam' n ρ bay s hidx1 (not_dly_tdm hseg) (by rw [hhi]; rfl) hdz
       refine ⟨idx + 1, 0, Or.inr ⟨rfl, rfl⟩, hidx1, hsend, ?_, ?_, ?_⟩
       · show (Tile.Construction.Passes.Delay.Word.stageRow _ 0).length = _
@@ -651,26 +686,32 @@ theorem pass_context (ctx : RunContext)
       rcases hP with ⟨c, rfl⟩ | rfl <;> rfl
 
 /-- TRAVEL: the route key of an `At` pass is live (W4). -/
-theorem trv_live (hcb : ρ.content.cb = Tile.Construction.Seed.MacroSeedWord.seedCB n) {j : ℕ} (hidx : idx < len bay)
+theorem trv_live (hcb : ρ.content.cb = Tile.Construction.Seed.MacroSeedWord.seedCB n) {j : ℕ}
+    (hidx : idx < len bay)
     (hseg : segAt bay idx = .trv j) (hiV : i ≤ stageVal n (chainId bay) j) :
     ∃ key, Tile.Construction.Travel.TrvControl.finalKey (Engine.finalState
       (.travel (modeAt (stageVal n (chainId bay) j) i)) (wTrv n ρ bay j i)) = some (.live key) := by
   obtain ⟨hj, -, -⟩ := Tile.Construction.Passes.Out.OutgoingLegs.trv_leg n bay hidx hseg
   have hcb' : (cK ρ bay).cb = Tile.Construction.Seed.MacroSeedWord.seedCB n := by rw [cK_cb, hcb]
   rcases Nat.lt_or_ge i (stageVal n (chainId bay) j) with hq | hq
-  · exact ⟨_, (Tile.Construction.Travel.Word.travel_step (cK ρ bay) (mk0 ρ bay) n (chainId bay) j i hj hq).2⟩
+  · exact ⟨_, (Tile.Construction.Travel.Word.travel_step (cK ρ bay) (mk0 ρ bay) n (chainId bay) j i
+      hj hq).2⟩
   · obtain rfl : i = stageVal n (chainId bay) j := le_antisymm hiV hq
     obtain ⟨-, hnext⟩ := Tile.Construction.Passes.Out.OutgoingLegs.next_trv n bay hidx hseg
     rcases hnext with ⟨hj1, hpk⟩ | ⟨hjl, -, pk, hpk, htdn, -⟩
     · rcases hpk with ⟨hpk, -⟩ | ⟨hpk, -⟩ | ⟨hpk, -⟩ <;>
-        exact ⟨_, (Tile.Construction.Travel.Word.travel_exit (cK ρ bay) (mk0 ρ bay) n (chainId bay) j hj1 _
+        exact ⟨_, (Tile.Construction.Travel.Word.travel_exit (cK ρ bay) (mk0 ρ bay) n (chainId bay)
+            j hj1 _
           hpk rfl).2⟩
-    · exact ⟨_, (Tile.Construction.Travel.Word.travel_last (cK ρ bay) (mk0 ρ bay) n (chainId bay) j hcb' hjl pk
+    · exact ⟨_, (Tile.Construction.Travel.Word.travel_last (cK ρ bay) (mk0 ρ bay) n (chainId bay) j
+        hcb' hjl pk
         hpk htdn).2⟩
 
 /-- DELAY: the last piece of a bounded generation hands off to an outgoing context. -/
-theorem delayEnd_last (run : DelayRun) (hstop : Tile.Construction.Passes.Delay.Generation.Stoppable run.original.bits)
-    (hG : run.generation ≤ Tile.Construction.Passes.Delay.Generation.lastGeneration run.original.bits) (f : NativeFrame) :
+theorem delayEnd_last (run : DelayRun) (hstop : Tile.Construction.Passes.Delay.Generation.Stoppable
+    run.original.bits)
+    (hG : run.generation ≤ Tile.Construction.Passes.Delay.Generation.lastGeneration
+        run.original.bits) (f : NativeFrame) :
     ∃ P, (delayEnd run).getLast? = some P ∧ ∃ ctx' f', P.handoff f = some (.outgoing ctx' f') := by
   have hkey := Tile.Construction.Passes.Delay.Generation.run_key_eq run
   rcases Nat.lt_or_eq_of_le hG with hlt | heq
@@ -706,7 +747,8 @@ theorem delayEnd_last (run : DelayRun) (hstop : Tile.Construction.Passes.Delay.G
       next hne => exact (hne _ _ _ hk).elim
     next h' => rw [hk] at h'; cases h'
 
-theorem travelReceiver_outgoing (w : WordVersion) (p : Tile.Construction.Passes.Delay.Control.Parity)
+theorem travelReceiver_outgoing (w : WordVersion) (p :
+    Tile.Construction.Passes.Delay.Control.Parity)
     (key : Tile.Construction.Travel.TrvKey.Key) (frame : NativeFrame) :
     ∃ ctx' f', travelReceiver w p key frame = .outgoing ctx' f' := by
   unfold travelReceiver
@@ -717,7 +759,8 @@ def OutLive (ctx : RunContext) : Prop :=
   ∀ side odd, ctx.kind = .out side odd → Nonempty (OutExit ctx.word side odd)
 
 /-- **The last piece of an `At` pass**: its handoff is outgoing, or it is `tdnRoute 11`. -/
-theorem pass_last (hcb : ρ.content.cb = Tile.Construction.Seed.MacroSeedWord.seedCB n) {ctx : RunContext}
+theorem pass_last (hcb : ρ.content.cb = Tile.Construction.Seed.MacroSeedWord.seedCB n)
+    {ctx : RunContext}
     (hA : At n ρ bay s idx i ctx f) (hout : segAt bay idx = .out → OutLive ctx) :
     ∃ P, (passPieces ctx).getLast? = some P ∧
       ((∃ ctx' f', P.handoff f = some (.outgoing ctx' f')) ∨
@@ -743,7 +786,8 @@ theorem pass_last (hcb : ρ.content.cb = Tile.Construction.Seed.MacroSeedWord.se
       rcases hcases with ⟨rfl, ⟨p, hkind⟩, hbits⟩ | ⟨rfl, ⟨p, hkind⟩, hbits⟩ |
           ⟨rfl, ⟨p, hkind⟩, hbits⟩ <;> simp only at hkind hbits <;> subst hkind
       · have hk := lift1Key (cK ρ bay) (mk0 ρ bay) (framed_cK ρ bay) rfl (dig3 ρ bay)
-        have hex : ∃ key, Tile.Construction.Passes.Lift.Lft1Shear.finalRouteKey (Engine.finalState .lift1 w.bits) = some key := by
+        have hex : ∃ key, Tile.Construction.Passes.Lift.Lft1Shear.finalRouteKey
+            (Engine.finalState .lift1 w.bits) = some key := by
           rw [hbits]; exact ⟨_, hk⟩
         refine ⟨.lift1 w p hex.choose hex.choose_spec, ?_, Or.inl ⟨_, _, rfl⟩⟩
         simp only [passPieces, liftPieces, dif_pos hex, List.getLast?_singleton]
@@ -821,7 +865,8 @@ theorem at_lt {ctx : RunContext} (hA : At n ρ bay s idx i ctx f) : i < passBoun
   | trv j =>
       rw [hseg] at hcl
       have hiV := hcl.2.1
-      have : stageVal n (chainId bay) j ≤ (Tile.Construction.Seed.MacroSeedWord.seedCounters n).sum :=
+      have : stageVal n (chainId bay) j ≤ (Tile.Construction.Seed.MacroSeedWord.seedCounters
+          n).sum :=
         getD_le_sum _ _
       omega
   | dly j =>
@@ -829,10 +874,12 @@ theorem at_lt {ctx : RunContext} (hA : At n ρ bay s idx i ctx f) : i < passBoun
       obtain ⟨run, hctx, -, -, hg, -, -, hG⟩ := hcl
       have holen : run.original.bits.length = Tile.Construction.Model.Scale.wordLengthR5 n := by
         rw [hctx] at hlen
-        change (Tile.Construction.Passes.Delay.Word.stageRow run.original.bits run.generation).length = _ at hlen
+        change (Tile.Construction.Passes.Delay.Word.stageRow run.original.bits
+            run.generation).length = _ at hlen
         rwa [Tile.Construction.Passes.Delay.Word.stageRow_length] at hlen
       have : Tile.Construction.Passes.Delay.Generation.lastGeneration run.original.bits =
-          Tile.Construction.Passes.Delay.Transducer.phasePass (Tile.Construction.Model.Scale.wordLengthR5 n - 1) := by
+          Tile.Construction.Passes.Delay.Transducer.phasePass
+              (Tile.Construction.Model.Scale.wordLengthR5 n - 1) := by
         unfold Tile.Construction.Passes.Delay.Generation.lastGeneration; rw [holen]
       omega
   | tdm j => rw [hseg] at hcl; obtain ⟨-, h3, -⟩ := hcl; omega
@@ -855,7 +902,8 @@ theorem armFrom_at (hcb : ρ.content.cb = Tile.Construction.Seed.MacroSeedWord.s
         next ctx' f' hnext =>
           unfold passNext at hnext
           obtain ⟨P, hP, hh⟩ := Option.bind_eq_some_iff.mp hnext
-          have hPc := pass_context ctx (fun run hk => at_delay hA run hk) P (List.mem_of_getLast? hP)
+          have hPc := pass_context ctx (fun run hk => at_delay hA run hk) P
+              (List.mem_of_getLast? hP)
           obtain ⟨idx', i', hA'⟩ :=
             handoff_at lift1Output lift1Key hcb (by rw [hPc]; exact hA) hh
           exact armFrom_at hcb k hA' x hx
@@ -937,7 +985,8 @@ variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.
 
 /-- **The OUT entry**: the arm's first pass is pass `0` of leg `0` of the bay's chain. -/
 theorem out_at {ρ : Root} (ha : Tile.Construction.Dispatch.Anchor.AnchoredRoot code hcode hseed ρ)
-    (hc : Tile.Construction.Dispatch.Anchor.CanonicalRoot code hcode ρ) (bay : Fin 3) (fork : EntryRef) :
+    (hc : Tile.Construction.Dispatch.Anchor.CanonicalRoot code hcode ρ) (bay : Fin 3)
+        (fork : EntryRef) :
     ∃ s, ρ.frame.turn.val = s % 4 ∧
       At code.tiles.length ρ bay s 0 0 (outCtx ρ bay fork) (ρ.bayFrame bay) := by
   obtain ⟨s, hs⟩ := Tile.Construction.Passes.Out.OutgoingFrames.bayFrame_eq ha hc bay
@@ -948,7 +997,8 @@ theorem out_at {ρ : Root} (ha : Tile.Construction.Dispatch.Anchor.AnchoredRoot 
   refine ⟨s, hturn, ?_⟩
   refine ⟨by have := Tile.Construction.Passes.Out.OutgoingLegs.len_ge bay; omega, rfl, ?_, ?_, ?_⟩
   · show (ρ.bayWord bay fork).bits.length = _
-    rw [bayWord_length, Tile.Construction.Dispatch.Cube.anchored_length ha, Tile.Construction.Model.PayloadScale.r5C_add_two]
+    rw [bayWord_length, Tile.Construction.Dispatch.Cube.anchored_length ha,
+        Tile.Construction.Model.PayloadScale.r5C_add_two]
   · rw [phi_zero]; simp [runBit, oddB, outCtx]
   · rw [Tile.Construction.Passes.Out.OutgoingLegs.seg_zero]
     refine ⟨rfl, ?_, rfl, Tile.Construction.Transport.BayWord.bayWord_bits ρ bay _⟩
@@ -957,7 +1007,8 @@ theorem out_at {ρ : Root} (ha : Tile.Construction.Dispatch.Anchor.AnchoredRoot 
 
 /-- **Every piece of the arm satisfies `At`** at its frame. -/
 theorem arm_at {ρ : Root} (ha : Tile.Construction.Dispatch.Anchor.AnchoredRoot code hcode hseed ρ)
-    (hc : Tile.Construction.Dispatch.Anchor.CanonicalRoot code hcode ρ) (bay : Fin 3) (fork : EntryRef) :
+    (hc : Tile.Construction.Dispatch.Anchor.CanonicalRoot code hcode ρ) (bay : Fin 3)
+        (fork : EntryRef) :
     ∃ s, ρ.frame.turn.val = s % 4 ∧
       ∀ x ∈ arm ρ bay fork, ∃ idx i, At code.tiles.length ρ bay s idx i x.1.context x.2 := by
   obtain ⟨s, hs, hA⟩ := out_at ha hc bay fork
@@ -965,11 +1016,13 @@ theorem arm_at {ρ : Root} (ha : Tile.Construction.Dispatch.Anchor.AnchoredRoot 
 
 /-- **The arm ends at `tdnRoute 11`** (whose handoff is the `.q6` target), given the OUT exit. -/
 theorem arm_last {ρ : Root} (ha : Tile.Construction.Dispatch.Anchor.AnchoredRoot code hcode hseed ρ)
-    (hc : Tile.Construction.Dispatch.Anchor.CanonicalRoot code hcode ρ) (bay : Fin 3) (fork : EntryRef)
+    (hc : Tile.Construction.Dispatch.Anchor.CanonicalRoot code hcode ρ) (bay : Fin 3)
+        (fork : EntryRef)
     (hex : Nonempty (OutExit (ρ.bayWord bay fork) ρ.side (!ρ.fanParity))) :
     ∃ s, ρ.frame.turn.val = s % 4 ∧ ∃ w p f,
       (arm ρ bay fork).getLast? = some (.tdnRoute w ⟨11, by omega⟩ p, f) ∧
-      ∃ idx i, At code.tiles.length ρ bay s idx i (SourcePiece.tdnRoute w ⟨11, by omega⟩ p).context f := by
+      ∃ idx i, At code.tiles.length ρ bay s idx i (SourcePiece.tdnRoute w ⟨11, by omega⟩ p).context
+          f := by
   obtain ⟨s, hs, hA⟩ := out_at ha hc bay fork
   refine ⟨s, hs, ?_⟩
   have hk : (len bay - 0) * passBound code.tiles.length - 0 ≤ armFuel ρ.content.n bay := by

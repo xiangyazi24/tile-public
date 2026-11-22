@@ -27,7 +27,8 @@ private theorem prefix_char (a b : String) (n : Nat) (hn : n < a.toList.length) 
 private theorem framed_prefix_ne (a b x y : String) (j k : Fin 4) (n : Nat)
     (ha : n < a.toList.length) (hb : n < b.toList.length)
     (hne : a.toList[n]? ≠ b.toList[n]?) :
-    Tile.Construction.Frames.Frozen.label j (a ++ x) ≠ Tile.Construction.Frames.Frozen.label k (b ++ y) := by
+    Tile.Construction.Frames.Frozen.label j (a ++ x) ≠
+        Tile.Construction.Frames.Frozen.label k (b ++ y) := by
   intro h
   have he := congrArg (fun s : String => s.toList[n]?) h
   change ((a ++ x) ++ Tile.Construction.Frames.Frozen.suffix j).toList[n]? =
@@ -41,9 +42,11 @@ private theorem rlab_append_ne_q (family : String) (args : List String)
     (hlen : 7 < ("c43-r1-" ++ family ++ "[").toList.length)
     (hchar : ("c43-r1-" ++ family ++ "[").toList[7]? ≠
       ("c43-r1-Q" : String).toList[7]?) :
-    Tile.Construction.Frames.Frozen.label j (Tile.Construction.Labels.SourceSpell.rlab family args ++ extra) ≠
+    Tile.Construction.Frames.Frozen.label j (Tile.Construction.Labels.SourceSpell.rlab family
+        args ++ extra) ≠
       Tile.Construction.Frames.Frozen.label k ("c43-r1-Q" ++ tail) := by
-  simpa only [Tile.Construction.Labels.SourceSpell.rlab, Tile.Construction.Labels.SourceSpell.lab, String.append_assoc] using
+  simpa only [Tile.Construction.Labels.SourceSpell.rlab, Tile.Construction.Labels.SourceSpell.lab,
+      String.append_assoc] using
     (framed_prefix_ne ("c43-r1-" ++ family ++ "[") "c43-r1-Q"
       (String.intercalate "," args ++ "]" ++ extra) tail j k 7
       hlen (by decide) hchar)

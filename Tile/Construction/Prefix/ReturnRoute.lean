@@ -20,9 +20,12 @@ set_option autoImplicit false
 namespace Tile.Construction.Prefix.ReturnRoute
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
-open Tile.Construction.Prefix.NativeReturn Tile.Construction.Prefix.StationShift Tile.Construction.Prefix.Station Tile.Construction.Prefix.Tail Tile.Construction.Prefix.Guide
-open Tile.Construction.Prefix.ResetReceivers Tile.Construction.Prefix.OddCoverage Tile.Construction.Prefix.StoreRoute Tile.Construction.Prefix.StoreSchedule
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
+open Tile.Construction.Prefix.NativeReturn Tile.Construction.Prefix.StationShift
+open Tile.Construction.Prefix.Station Tile.Construction.Prefix.Tail Tile.Construction.Prefix.Guide
+open Tile.Construction.Prefix.ResetReceivers Tile.Construction.Prefix.OddCoverage
+open Tile.Construction.Prefix.StoreRoute Tile.Construction.Prefix.StoreSchedule
 
 open Tile.Construction.Prefix.StoreExit
 
@@ -64,13 +67,15 @@ private theorem rawStore_noTailReturn (s : State) (b : Bool) (a : StoreAtom (s,b
         oddTerminal,tile2,tailKey] <;> split_ifs <;> simp_all [tailKey]
 
 private theorem shiftedStore_noTailReturn (s : State) (b : Bool) (q : Position 3)
-    (t : PhysicalTile 3 Label) (h : NoTailReturn t) : NoTailReturn (shiftedStoreTile true s b q t) := by
+    (t : PhysicalTile 3 Label) (h : NoTailReturn t) : NoTailReturn
+        (shiftedStoreTile true s b q t) := by
   intro d
   unfold shiftedStoreTile
   split_ifs <;> first | rfl | exact h d
 
 private theorem nativeStore_noTailReturn (s : State) (b : Bool) (q : Position 3)
-    (t : PhysicalTile 3 Label) (h : NoTailReturn t) : NoTailReturn (nativeStoreTile true s b q t) := by
+    (t : PhysicalTile 3 Label) (h : NoTailReturn t) : NoTailReturn
+        (nativeStoreTile true s b q t) := by
   intro d
   unfold nativeStoreTile
   split_ifs <;> first | rfl | exact wrap_noTailReturn s t h d
@@ -111,7 +116,8 @@ private theorem lo_source_noTailReturn (s : State) (b : Bool) (q : Position 3)
   simp only [tile2]
   split_ifs <;> rfl
 
-private theorem marker_noTailReturn (s : State) (i : Fin 90) : NoTailReturn (markerTile true s i) := by
+private theorem marker_noTailReturn (s : State) (i : Fin 90) :
+    NoTailReturn (markerTile true s i) := by
   intro d
   unfold markerTile markerIncoming markerOutgoing
   split_ifs <;> rfl
@@ -119,7 +125,8 @@ private theorem marker_noTailReturn (s : State) (i : Fin 90) : NoTailReturn (mar
 private theorem backwrite_noTailReturn (i : Fin 534) :
     NoTailReturn (Tile.Construction.Prefix.Backwrite.backwriteTile i) := by
   intro d
-  unfold Tile.Construction.Prefix.Backwrite.backwriteTile Tile.Construction.Prefix.Backwrite.incoming Tile.Construction.Prefix.Backwrite.outgoing
+  unfold Tile.Construction.Prefix.Backwrite.backwriteTile
+      Tile.Construction.Prefix.Backwrite.incoming Tile.Construction.Prefix.Backwrite.outgoing
   split_ifs <;> rfl
 
 private theorem guide_noTailReturn (s : State) (b : Bool) (q : Position 3) (i : Fin 63) :

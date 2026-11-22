@@ -4,7 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiang Huang
 -/
 /-
-Compiled by the controller: mw17-sync-check int-v, 21 theorems, axioms propext, Classical.choice, Quot.sound (draft Pro the source analysis; fixes: trivial for True, id hS, qualified pt2).
+Compiled by the controller: mw17-sync-check int-v, 21 theorems, axioms propext, Classical.choice,
+Quot.sound (draft Pro the source analysis; fixes: trivial for True, id hS, qualified pt2).
 
 Intended file: Tile/MRW20/SpanRemarkDirected.lean
 Target: Lean 4.33; Mathlib db584cd6d46c92f209a44c0f1c829460d327499d.

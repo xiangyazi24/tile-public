@@ -38,7 +38,8 @@ set_option autoImplicit false
 namespace Tile.Construction.Native.RetLaunch
 
 -- keep the generated inventory opaque; membership goes through the Inventory API.
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
 open Tile.ATAM.R5Service (Macro Side Tile3)
@@ -50,17 +51,22 @@ open Tile.Construction.Prefix.ReaderChainJoin (DeliveredInput)
 /-- The chosen first native RET tile above a winning claim: the RACE55 semantic
 role `start 0`, installed in the frozen outer frame. -/
 def startTile (frame side : Fin 4) : Tile3 String :=
-  Tile.Construction.Frames.Frozen.tile frame (Tile.Construction.Race.Race55Source.stringFamily.gen (side, .start 0))
+  Tile.Construction.Frames.Frozen.tile frame (Tile.Construction.Race.Race55Source.stringFamily.gen
+      (side, .start 0))
 
 theorem inverse_rot_zm (frame : Fin 4) :
-    (Tile.Construction.Race.Race55Source.rot frame).symm Tile.Construction.Race.Race55Source.zm = Tile.Construction.Race.Race55Source.zm := by
+    (Tile.Construction.Race.Race55Source.rot frame).symm Tile.Construction.Race.Race55Source.zm =
+        Tile.Construction.Race.Race55Source.zm := by
   fin_cases frame <;> rfl
 
 theorem start_down (frame side : Fin 4) :
     startTile frame side Tile.Construction.Race.Race55Source.zm =
-      some (Tile.Construction.Frames.Frozen.label frame (Tile.Construction.Race.Race55Source.spell (side, .climb))) := by
+      some (Tile.Construction.Frames.Frozen.label frame (Tile.Construction.Race.Race55Source.spell
+          (side, .climb))) := by
   change (Tile.Construction.Race.Race55Source.stringFamily.gen (side, .start 0)
-    ((Tile.Construction.Race.Race55Source.rot frame).symm Tile.Construction.Race.Race55Source.zm)).map (Tile.Construction.Frames.Frozen.label frame) = _
+    ((Tile.Construction.Race.Race55Source.rot frame).symm
+        Tile.Construction.Race.Race55Source.zm)).map (Tile.Construction.Frames.Frozen.label frame) =
+        _
   rw [inverse_rot_zm, Tile.Construction.Family.FamNativeCentre.stringFamily_face, inverse_rot_zm]
   rfl
 

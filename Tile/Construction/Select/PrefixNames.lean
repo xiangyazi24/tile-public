@@ -62,7 +62,8 @@ theorem fastNamedTakeB_eq (s : Nat) (b bp : Bool) (t : Nat) :
   all_goals
     have hs' := (fastName_eq s).symm.trans hs
     have ht' := (fastName_eq t).symm.trans ht
-    simp only [fastNamedTakeB,takeFromNames,Tile.Construction.Select.PrefixEffect.namedTakeB,hs,ht,hs',ht']
+    simp only [fastNamedTakeB,takeFromNames,Tile.Construction.Select.PrefixEffect.namedTakeB,hs,ht,
+        hs',ht']
 
 #print axioms nameFromPositive
 #print axioms nameFromPositive_eq

@@ -16,15 +16,20 @@ west. Context adapters retain the actual row offsets for both PROBE and reset li
 set_option autoImplicit false
 namespace Tile.Construction.Reset.ForwardChain
 open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
-open Tile.Construction.Prefix.Source Tile.Construction.Intake.Chain Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Tower.History
+open Tile.Construction.Prefix.Source Tile.Construction.Intake.Chain
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Tower.History
 open Tile.Construction.Prefix.ProbeResetLN (Phase Port points serialTile)
 open Tile.Construction.Probe.TailRouteReset (phaseMove outFace inFace inPort outPort)
 open Tile.Construction.Prefix.ProbeTailRoutePt (cp nbr_translate toward_nbr)
 noncomputable section
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 /-- A typed reset parent and child have adjacent cells with equal facing ports. -/
 def PortLink (a b : PhysicalMove 3 Port) : Prop :=
@@ -43,7 +48,8 @@ theorem phase_successor (p : Bool) (ph : Phase) (v : Position 3) (i : Nat)
   refine ⟨outFace ph a, ?_, .edge p ph i, ?_, ?_⟩
   · change nbr (Position.translate v (cp (points ph)[i])) (outFace ph a) =
       Position.translate v (cp (points ph)[i + 1])
-    rw [Tile.Construction.Prefix.ProbeTailRoutePt.nbr_translate, Tile.Construction.Probe.TailRouteReset.outFace_next ph a hi]
+    rw [Tile.Construction.Prefix.ProbeTailRoutePt.nbr_translate,
+        Tile.Construction.Probe.TailRouteReset.outFace_next ph a hi]
     exact congrArg (Position.translate v)
       (toward_nbr _ _ (Tile.Construction.Probe.TailRouteReset.unit_next ph i hi))
   · change serialTile p ph a (outFace ph a) = some (.edge p ph i)
@@ -66,7 +72,8 @@ def firstIndex (ph : Phase) : Fin (points ph).length :=
   ⟨0, Tile.Construction.Probe.TailRouteReset.phase_length_pos ph⟩
 
 def lastIndex (ph : Phase) : Fin (points ph).length :=
-  ⟨(points ph).length - 1, by have := Tile.Construction.Probe.TailRouteReset.phase_length_pos ph; omega⟩
+  ⟨(points ph).length - 1, by have := Tile.Construction.Probe.TailRouteReset.phase_length_pos
+                                  ph; omega⟩
 
 theorem phase_first_face (p : Bool) (ph : Phase) :
     serialTile p ph (firstIndex ph) (inFace ph (firstIndex ph)) =
@@ -118,7 +125,8 @@ theorem first_fork_lower (p : Bool) :
 
 theorem middle_fork_lower (p : Bool) :
     PortLink (forkMove p false)
-      (phaseMove p .lowerMiddle (Tile.Checker.TreeStock.pos (-1) 0 0) (firstIndex .lowerMiddle)) := by
+      (phaseMove p .lowerMiddle (Tile.Checker.TreeStock.pos (-1) 0 0)
+          (firstIndex .lowerMiddle)) := by
   refine ⟨Tile.Checker.TreeStock.zm, ?_, .lower p false, ?_, ?_⟩
   · change nbr (Tile.Checker.TreeStock.pos (-1) 8 5) Tile.Checker.TreeStock.zm =
       Position.translate (Tile.Checker.TreeStock.pos (-1) 0 0)
@@ -134,7 +142,8 @@ theorem middle_fork_lower (p : Bool) :
 theorem lower_west (p : Bool) (first : Bool) :
     PortLink
       (phaseMove p (if first then .lowerFirst else .lowerMiddle)
-        (Tile.Checker.TreeStock.pos 31 0 0) (lastIndex (if first then .lowerFirst else .lowerMiddle)))
+        (Tile.Checker.TreeStock.pos 31 0 0) (lastIndex (if first
+            then .lowerFirst else .lowerMiddle)))
       (phaseMove p .west (Tile.Checker.TreeStock.pos 31 0 0) (firstIndex .west)) := by
   cases first
   all_goals refine ⟨Tile.Checker.TreeStock.xm, ?_, .westIn p, ?_, ?_⟩
@@ -178,11 +187,14 @@ theorem fork_head (p : Bool) :
 /-- The installed map preserves a reset port's closed source spelling. -/
 theorem installed_face (side : Fin 4) (t : PhysicalTile 3 Port) (e : Direction 3)
     (g : Port) (ht : t e = some g) :
-    Tile.Construction.Prefix.ProbeTailDrivers.renderS side (GlueLift.liftTile Tile.Construction.Prefix.ProbeResetLN.spell t)
+    Tile.Construction.Prefix.ProbeTailDrivers.renderS side
+        (GlueLift.liftTile Tile.Construction.Prefix.ProbeResetLN.spell t)
       (Tile.Construction.Family.OwnedFrame.turnJ (side + 2) e) =
-        some (Tile.Construction.Frames.Frozen.label (side + 2) (Tile.Construction.Prefix.ProbeResetLN.spell g)) := by
+        some (Tile.Construction.Frames.Frozen.label (side + 2)
+            (Tile.Construction.Prefix.ProbeResetLN.spell g)) := by
   exact Tile.Construction.FrameZero.ProbeTailOwnFibre.inst_face (side + 2)
-    (GlueLift.liftTile Tile.Construction.Prefix.ProbeResetLN.spell t) e (Tile.Construction.Prefix.ProbeResetLN.spell g)
+    (GlueLift.liftTile Tile.Construction.Prefix.ProbeResetLN.spell t) e
+        (Tile.Construction.Prefix.ProbeResetLN.spell g)
     (Tile.Construction.Prefix.EvenSourceLabels.resetSpell_shaped g).2
     (by rw [GlueLift.liftTile_apply, ht]; rfl)
 
@@ -208,7 +220,8 @@ theorem join_fin {α : Type} {R : α → α → Prop} (n m : Nat) (hn : 0 < n) (
     (hg : List.IsChain R ((List.finRange m).map g))
     (hlink : R (f ⟨n - 1, by omega⟩) (g ⟨0, hm⟩)) :
     List.IsChain R (((List.finRange n).map f) ++ ((List.finRange m).map g)) :=
-  Tile.Construction.Probe.StationChain.chain_join _ _ hf hg (finMap_last n hn f) (finMap_head m hm g) hlink
+  Tile.Construction.Probe.StationChain.chain_join _ _ hf hg (finMap_last n hn f)
+      (finMap_head m hm g) hlink
 
 
 theorem finRange_one : List.finRange 1 = [0] := rfl
@@ -222,11 +235,13 @@ theorem return_origin (side : Fin 4) (p : Tile.Construction.Prefix.Q6serGen.Pari
   funext a
   rw [Tile.Construction.Passes.Driver.Driver.origin_apply]
   fin_cases a <;>
-    simp [Tile.Construction.Prefix.ProbeTailDrivers.returnDriverS, Tile.Construction.Chain.Chain.cellPos, Tile.Construction.Chain.Chain.col,
+    simp [Tile.Construction.Prefix.ProbeTailDrivers.returnDriverS,
+        Tile.Construction.Chain.Chain.cellPos, Tile.Construction.Chain.Chain.col,
       Tile.Checker.TreeStock.pos] <;> ring
 
 /-- Offset changes every placed position and preserves the driver chronology. -/
-theorem offset_passSchedule {S : System 3 String} (D : Tile.Construction.Passes.Driver.Driver 3 String)
+theorem offset_passSchedule {S : System 3 String} (D :
+    Tile.Construction.Passes.Driver.Driver 3 String)
     (v : Position 3) (s : D.State) (w : List Bool) :
     (D.offset v).passSchedule S s w =
       (D.passSchedule S s w).map (fun a =>
@@ -235,10 +250,12 @@ theorem offset_passSchedule {S : System 3 String} (D : Tile.Construction.Passes.
   | nil => rfl
   | cons b w ih =>
     simp only [Tile.Construction.Passes.Driver.Driver.passSchedule, List.map_append]
-    change (D.offset v).stationSchedule S s b w.length ++ (D.offset v).passSchedule S (D.step s b) w = _
+    change (D.offset v).stationSchedule S s b w.length ++
+        (D.offset v).passSchedule S (D.step s b) w = _
     rw [ih]
     congr 1
-    simp only [Tile.Construction.Passes.Driver.Driver.stationSchedule, Tile.Construction.Passes.Driver.Driver.offset_placed, List.map_map]
+    simp only [Tile.Construction.Passes.Driver.Driver.stationSchedule,
+        Tile.Construction.Passes.Driver.Driver.offset_placed, List.map_map]
     apply List.map_congr_left
     intro a ha
     rfl
@@ -248,7 +265,8 @@ variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.
 def installedMove (c : ReceiverContext code) (v : Position 3)
     (a : PhysicalMove 3 Port) : PhysicalMove 3 String :=
   (c.place (Position.translate v a.1),
-    Tile.Construction.Prefix.ProbeTailDrivers.renderS c.side (GlueLift.liftTile Tile.Construction.Prefix.ProbeResetLN.spell a.2))
+    Tile.Construction.Prefix.ProbeTailDrivers.renderS c.side
+        (GlueLift.liftTile Tile.Construction.Prefix.ProbeResetLN.spell a.2))
 
 /-- A typed reset bond is a real positive bond of the installed receiver schedule. -/
 theorem installed_link (c : ReceiverContext code) (v : Position 3)
@@ -267,7 +285,8 @@ theorem installed_link (c : ReceiverContext code) (v : Position 3)
     simp only [Position.translate]
     abel
   · apply (GluePhysics.bond_pos_iff _ _ _).mpr
-    refine ⟨Tile.Construction.Frames.Frozen.label c.turn (Tile.Construction.Prefix.ProbeResetLN.spell g), ?_, ?_, strength_pos _⟩
+    refine ⟨Tile.Construction.Frames.Frozen.label c.turn
+        (Tile.Construction.Prefix.ProbeResetLN.spell g), ?_, ?_, strength_pos _⟩
     · exact installed_face c.side b.2 out.opposite g hb
     · rw [← Tile.Construction.Family.OwnedFrame.turnJ_opp, Direction.opposite_opposite]
       exact installed_face c.side a.2 out g ha
@@ -310,21 +329,25 @@ theorem source_phase_chain (c : ReceiverContext code) (v w : Position 3)
   exact phase_installed_chain c v w p ph
 
 /-- The actual thirteen tail source occurrences form an installed chain. -/
-theorem tail_source_chain (c : ReceiverContext code) (v : Position 3) (p : Tile.Construction.Prefix.Q6serGen.Parity) :
+theorem tail_source_chain (c : ReceiverContext code) (v : Position 3)
+    (p : Tile.Construction.Prefix.Q6serGen.Parity) :
     List.IsChain (Link hcode hseed)
       (((List.finRange 13).map (Tile.Construction.Reset.TailHead.tailSourceMove p)).map
         (placedSourceMove c v)) :=
   source_phase_chain c v (Tile.Checker.TreeStock.pos 31 0 0)
-    (Tile.Construction.Reset.TailHead.parityBit p) .tail 13 (Tile.Construction.Reset.TailHead.tailSourceMove p)
+    (Tile.Construction.Reset.TailHead.parityBit p) .tail 13
+        (Tile.Construction.Reset.TailHead.tailSourceMove p)
     Tile.Construction.Reset.TailHead.sourceTail_length (fun _ => rfl)
 
 /-- The actual fifty-one head source occurrences form an installed chain. -/
-theorem head_source_chain (c : ReceiverContext code) (v : Position 3) (p : Tile.Construction.Prefix.Q6serGen.Parity) :
+theorem head_source_chain (c : ReceiverContext code) (v : Position 3)
+    (p : Tile.Construction.Prefix.Q6serGen.Parity) :
     List.IsChain (Link hcode hseed)
       (((List.finRange 51).map (Tile.Construction.Reset.TailHead.headSourceMove p)).map
         (placedSourceMove c v)) :=
   source_phase_chain c v (Tile.Checker.TreeStock.pos (-1) 0 0)
-    (Tile.Construction.Reset.TailHead.parityBit p) .head 51 (Tile.Construction.Reset.TailHead.headSourceMove p)
+    (Tile.Construction.Reset.TailHead.parityBit p) .head 51
+        (Tile.Construction.Reset.TailHead.headSourceMove p)
     Tile.Construction.Reset.TailHead.sourceHead_length (fun _ => rfl)
 
 /-- The actual first lower path forms an installed chain. -/
@@ -334,7 +357,8 @@ theorem lower_first_source_chain (c : ReceiverContext code) (v : Position 3)
       (((List.finRange 47).map (Tile.Construction.Reset.LowerFirst.sourceMove p)).map
         (placedSourceMove c v)) :=
   source_phase_chain c v (Tile.Checker.TreeStock.pos 31 0 0)
-    (Tile.Construction.Reset.LowerFirst.parityBit p) .lowerFirst 47 (Tile.Construction.Reset.LowerFirst.sourceMove p)
+    (Tile.Construction.Reset.LowerFirst.parityBit p) .lowerFirst 47
+        (Tile.Construction.Reset.LowerFirst.sourceMove p)
     Tile.Construction.Reset.LowerFirst.sourceLowerFirst_length (fun _ => rfl)
 
 /-- The actual middle lower path forms an installed chain. -/
@@ -344,11 +368,13 @@ theorem lower_middle_source_chain (c : ReceiverContext code) (v : Position 3)
       (((List.finRange 47).map (Tile.Construction.Reset.LowerMiddle.sourceMove p)).map
         (placedSourceMove c v)) :=
   source_phase_chain c v (Tile.Checker.TreeStock.pos 31 0 0)
-    (Tile.Construction.Reset.LowerMiddle.parityBit p) .lowerMiddle 47 (Tile.Construction.Reset.LowerMiddle.sourceMove p)
+    (Tile.Construction.Reset.LowerMiddle.parityBit p) .lowerMiddle 47
+        (Tile.Construction.Reset.LowerMiddle.sourceMove p)
     Tile.Construction.Reset.LowerMiddle.sourceLowerMiddle_length (fun _ => rfl)
 
 /-- The actual thirty west-path occurrences form an installed chain. -/
-theorem west_source_chain (c : ReceiverContext code) (v : Position 3) (p : Tile.Construction.Prefix.Q6serGen.Parity) :
+theorem west_source_chain (c : ReceiverContext code) (v : Position 3)
+    (p : Tile.Construction.Prefix.Q6serGen.Parity) :
     List.IsChain (Link hcode hseed)
       (((List.finRange 30).map (Tile.Construction.Reset.West.sourceMove p)).map
         (placedSourceMove c v)) :=
@@ -361,15 +387,20 @@ theorem fork_source_eq (c : ReceiverContext code) (v : Position 3)
     placedSourceMove c v (Tile.Construction.Reset.TailHead.forkSourceMove p first) =
       installedMove c v (forkMove (Tile.Construction.Reset.TailHead.parityBit p) first) := rfl
 
-theorem tail_fork_installed (c : ReceiverContext code) (v : Position 3) (p : Tile.Construction.Prefix.Q6serGen.Parity) :
+theorem tail_fork_installed (c : ReceiverContext code) (v : Position 3)
+    (p : Tile.Construction.Prefix.Q6serGen.Parity) :
     Link hcode hseed
       (placedSourceMove c v (Tile.Construction.Reset.TailHead.tailSourceMove p ⟨12, by decide⟩))
       (placedSourceMove c v (Tile.Construction.Reset.TailHead.forkSourceMove p true)) := by
-  have he (i : Fin 13) : placedSourceMove c v (Tile.Construction.Reset.TailHead.tailSourceMove p i) =
+  have he (i : Fin 13) : placedSourceMove c v (Tile.Construction.Reset.TailHead.tailSourceMove p
+      i) =
       installedMove c v (phaseMove (Tile.Construction.Reset.TailHead.parityBit p) .tail
-        (Tile.Checker.TreeStock.pos 31 0 0) ⟨i.val, by rw [Tile.Construction.Reset.TailHead.sourceTail_length]; exact i.isLt⟩) := rfl
+        (Tile.Checker.TreeStock.pos 31 0 0)
+            ⟨i.val, by rw [Tile.Construction.Reset.TailHead.sourceTail_length]; exact i.isLt⟩) :=
+            rfl
   rw [he, fork_source_eq]
-  have hi : (⟨12, by rw [Tile.Construction.Reset.TailHead.sourceTail_length]; decide⟩ : Fin (points .tail).length) =
+  have hi : (⟨12, by rw [Tile.Construction.Reset.TailHead.sourceTail_length]; decide⟩ :
+      Fin (points .tail).length) =
       lastIndex .tail := by
     apply Fin.ext
     simp only [lastIndex, Tile.Construction.Reset.TailHead.sourceTail_length]
@@ -383,47 +414,59 @@ theorem first_fork_lower_installed (c : ReceiverContext code) (v : Position 3)
       (placedSourceMove c v (Tile.Construction.Reset.LowerFirst.sourceMove p 0)) := by
   have he (i : Fin 47) : placedSourceMove c v (Tile.Construction.Reset.LowerFirst.sourceMove p i) =
       installedMove c v (phaseMove (Tile.Construction.Reset.LowerFirst.parityBit p) .lowerFirst
-        (Tile.Checker.TreeStock.pos 31 0 0) ⟨i.val, by rw [Tile.Construction.Reset.LowerFirst.sourceLowerFirst_length]; exact i.isLt⟩) := rfl
+        (Tile.Checker.TreeStock.pos 31 0 0)
+            ⟨i.val, by rw [Tile.Construction.Reset.LowerFirst.sourceLowerFirst_length]; exact
+                        i.isLt⟩) := rfl
   rw [he, fork_source_eq]
   exact installed_link c v (first_fork_lower (Tile.Construction.Reset.TailHead.parityBit p))
 
 theorem lower_west_installed (c : ReceiverContext code) (v : Position 3)
     (p : Tile.Construction.Prefix.Q6serGen.Parity) (first : Bool) :
     Link hcode hseed
-      (placedSourceMove c v (if first then Tile.Construction.Reset.LowerFirst.sourceMove p ⟨46, by decide⟩
+      (placedSourceMove c v (if first then Tile.Construction.Reset.LowerFirst.sourceMove p
+                                              ⟨46, by decide⟩
         else Tile.Construction.Reset.LowerMiddle.sourceMove p ⟨46, by decide⟩))
       (placedSourceMove c v (Tile.Construction.Reset.West.sourceMove p 0)) := by
   cases first
-  · have hl (i : Fin 47) : placedSourceMove c v (Tile.Construction.Reset.LowerMiddle.sourceMove p i) =
+  · have hl (i : Fin 47) : placedSourceMove c v (Tile.Construction.Reset.LowerMiddle.sourceMove p
+      i) =
         installedMove c v (phaseMove (Tile.Construction.Reset.LowerMiddle.parityBit p) .lowerMiddle
-          (Tile.Checker.TreeStock.pos 31 0 0) ⟨i.val, by rw [Tile.Construction.Reset.LowerMiddle.sourceLowerMiddle_length]; exact i.isLt⟩) := rfl
+          (Tile.Checker.TreeStock.pos 31 0 0)
+              ⟨i.val, by rw [Tile.Construction.Reset.LowerMiddle.sourceLowerMiddle_length]; exact
+                          i.isLt⟩) := rfl
     have hw (i : Fin 30) : placedSourceMove c v (Tile.Construction.Reset.West.sourceMove p i) =
         installedMove c v (phaseMove (Tile.Construction.Reset.West.parityBit p) .west
           (Tile.Checker.TreeStock.pos 31 0 0) ⟨i.val, by rw [west_length]; exact i.isLt⟩) := rfl
     simp only [Bool.false_eq_true, if_false]
     rw [hl, hw]
-    have hi : (⟨46, by rw [Tile.Construction.Reset.LowerMiddle.sourceLowerMiddle_length]; decide⟩ : Fin (points .lowerMiddle).length) =
+    have hi : (⟨46, by rw [Tile.Construction.Reset.LowerMiddle.sourceLowerMiddle_length]; decide⟩ :
+        Fin (points .lowerMiddle).length) =
         lastIndex .lowerMiddle := by
       apply Fin.ext
       simp only [lastIndex, Tile.Construction.Reset.LowerMiddle.sourceLowerMiddle_length]
     rw [hi]
     exact installed_link c v (lower_west (Tile.Construction.Reset.LowerMiddle.parityBit p) false)
-  · have hl (i : Fin 47) : placedSourceMove c v (Tile.Construction.Reset.LowerFirst.sourceMove p i) =
+  · have hl (i : Fin 47) : placedSourceMove c v (Tile.Construction.Reset.LowerFirst.sourceMove p
+      i) =
         installedMove c v (phaseMove (Tile.Construction.Reset.LowerFirst.parityBit p) .lowerFirst
-          (Tile.Checker.TreeStock.pos 31 0 0) ⟨i.val, by rw [Tile.Construction.Reset.LowerFirst.sourceLowerFirst_length]; exact i.isLt⟩) := rfl
+          (Tile.Checker.TreeStock.pos 31 0 0)
+              ⟨i.val, by rw [Tile.Construction.Reset.LowerFirst.sourceLowerFirst_length]; exact
+                          i.isLt⟩) := rfl
     have hw (i : Fin 30) : placedSourceMove c v (Tile.Construction.Reset.West.sourceMove p i) =
         installedMove c v (phaseMove (Tile.Construction.Reset.West.parityBit p) .west
           (Tile.Checker.TreeStock.pos 31 0 0) ⟨i.val, by rw [west_length]; exact i.isLt⟩) := rfl
     simp only [if_true]
     rw [hl, hw]
-    have hi : (⟨46, by rw [Tile.Construction.Reset.LowerFirst.sourceLowerFirst_length]; decide⟩ : Fin (points .lowerFirst).length) =
+    have hi : (⟨46, by rw [Tile.Construction.Reset.LowerFirst.sourceLowerFirst_length]; decide⟩ :
+        Fin (points .lowerFirst).length) =
         lastIndex .lowerFirst := by
       apply Fin.ext
       simp only [lastIndex, Tile.Construction.Reset.LowerFirst.sourceLowerFirst_length]
     rw [hi]
     exact installed_link c v (lower_west (Tile.Construction.Reset.LowerFirst.parityBit p) true)
 
-theorem west_fork_installed (c : ReceiverContext code) (v : Position 3) (p : Tile.Construction.Prefix.Q6serGen.Parity) :
+theorem west_fork_installed (c : ReceiverContext code) (v : Position 3)
+    (p : Tile.Construction.Prefix.Q6serGen.Parity) :
     Link hcode hseed
       (placedSourceMove c v (Tile.Construction.Reset.West.sourceMove p ⟨29, by decide⟩))
       (placedSourceMove c v (Tile.Construction.Reset.TailHead.forkSourceMove p false)) := by
@@ -437,13 +480,17 @@ theorem west_fork_installed (c : ReceiverContext code) (v : Position 3) (p : Til
   rw [hi]
   exact installed_link c v (west_fork (Tile.Construction.Reset.West.parityBit p))
 
-theorem fork_head_installed (c : ReceiverContext code) (v : Position 3) (p : Tile.Construction.Prefix.Q6serGen.Parity) :
+theorem fork_head_installed (c : ReceiverContext code) (v : Position 3)
+    (p : Tile.Construction.Prefix.Q6serGen.Parity) :
     Link hcode hseed
       (placedSourceMove c v (Tile.Construction.Reset.TailHead.forkSourceMove p false))
       (placedSourceMove c v (Tile.Construction.Reset.TailHead.headSourceMove p 0)) := by
-  have he (i : Fin 51) : placedSourceMove c v (Tile.Construction.Reset.TailHead.headSourceMove p i) =
+  have he (i : Fin 51) : placedSourceMove c v (Tile.Construction.Reset.TailHead.headSourceMove p
+      i) =
       installedMove c v (phaseMove (Tile.Construction.Reset.TailHead.parityBit p) .head
-        (Tile.Checker.TreeStock.pos (-1) 0 0) ⟨i.val, by rw [Tile.Construction.Reset.TailHead.sourceHead_length]; exact i.isLt⟩) := rfl
+        (Tile.Checker.TreeStock.pos (-1) 0 0)
+            ⟨i.val, by rw [Tile.Construction.Reset.TailHead.sourceHead_length]; exact i.isLt⟩) :=
+            rfl
   rw [he, fork_source_eq]
   exact installed_link c v (fork_head (Tile.Construction.Reset.TailHead.parityBit p))
 
@@ -458,11 +505,14 @@ theorem middle_fork_lower_installed (c : ReceiverContext code) (v : Position 3)
         (Tile.Construction.Reset.LowerMiddle.sourceMove p i) =
       installedMove c v (phaseMove (Tile.Construction.Reset.LowerMiddle.parityBit p) .lowerMiddle
         (Tile.Checker.TreeStock.pos (-1) 0 0)
-        ⟨i.val, by rw [Tile.Construction.Reset.LowerMiddle.sourceLowerMiddle_length]; exact i.isLt⟩) := by
+        ⟨i.val, by rw [Tile.Construction.Reset.LowerMiddle.sourceLowerMiddle_length]; exact
+                    i.isLt⟩) := by
     apply Prod.ext
-    · change c.place (Position.translate (Position.translate v (Tile.Checker.TreeStock.pos (-32) 0 0))
+    · change c.place (Position.translate (Position.translate v
+        (Tile.Checker.TreeStock.pos (-32) 0 0))
           (Position.translate (Tile.Checker.TreeStock.pos 31 0 0) (cp _))) =
-        c.place (Position.translate v (Position.translate (Tile.Checker.TreeStock.pos (-1) 0 0) (cp _)))
+        c.place (Position.translate v (Position.translate (Tile.Checker.TreeStock.pos (-1) 0 0)
+            (cp _)))
       congr 1
       funext a
       fin_cases a <;> simp only [Position.translate, Pi.add_apply, Tile.Checker.TreeStock.pos,
@@ -473,8 +523,10 @@ theorem middle_fork_lower_installed (c : ReceiverContext code) (v : Position 3)
   exact installed_link c v (middle_fork_lower (Tile.Construction.Reset.TailHead.parityBit p))
 
 /-- The exact installed tail includes its first fork. -/
-theorem tail_installed_chain (c : ReceiverContext code) (v : Position 3) (p : Tile.Construction.Prefix.Q6serGen.Parity) :
-    List.IsChain (Link hcode hseed) ((Tile.Construction.Prefix.ProbeTailDrivers.tailMovesS c.side p).map fun a =>
+theorem tail_installed_chain (c : ReceiverContext code) (v : Position 3)
+    (p : Tile.Construction.Prefix.Q6serGen.Parity) :
+    List.IsChain (Link hcode hseed) ((Tile.Construction.Prefix.ProbeTailDrivers.tailMovesS c.side
+        p).map fun a =>
       (c.place (Position.translate v a.1), a.2)) := by
   have hf := tail_source_chain (hcode := hcode) (hseed := hseed) c v p
   rw [List.map_map] at hf
@@ -482,17 +534,21 @@ theorem tail_installed_chain (c : ReceiverContext code) (v : Position 3) (p : Ti
     (fun i => placedSourceMove c v (Tile.Construction.Reset.TailHead.tailSourceMove p i))
     (fun _ => placedSourceMove c v (Tile.Construction.Reset.TailHead.forkSourceMove p true))
     hf (List.isChain_singleton _) (tail_fork_installed c v p)
-  simpa only [Tile.Construction.Prefix.ProbeTailDrivers.tailMovesS, List.map_append, List.map_map, List.map_cons,
-    List.map_nil, finRange_one, Function.comp_def, Tile.Construction.Prefix.ProbeTailDrivers.renderMove,
+  simpa only [Tile.Construction.Prefix.ProbeTailDrivers.tailMovesS, List.map_append, List.map_map,
+      List.map_cons,
+    List.map_nil, finRange_one, Function.comp_def,
+        Tile.Construction.Prefix.ProbeTailDrivers.renderMove,
     placedSourceMove] using h
 
 /-- One exact installed reset column: lower phase, west phase, and middle fork. -/
 theorem column_installed_chain (c : ReceiverContext code) (v : Position 3)
     (p : Tile.Construction.Prefix.Q6serGen.Parity) (first : Bool) :
-    List.IsChain (Link hcode hseed) ((Tile.Construction.Prefix.ProbeTailDrivers.colS c.side p first).map fun a =>
+    List.IsChain (Link hcode hseed) ((Tile.Construction.Prefix.ProbeTailDrivers.colS c.side p
+        first).map fun a =>
       (c.place (Position.translate v a.1), a.2)) := by
   let lower : Fin 47 → PhysicalMove 3 String := fun i =>
-    if first then Tile.Construction.Reset.LowerFirst.sourceMove p i else Tile.Construction.Reset.LowerMiddle.sourceMove p i
+    if first then Tile.Construction.Reset.LowerFirst.sourceMove p i else
+                    Tile.Construction.Reset.LowerMiddle.sourceMove p i
   have hl : List.IsChain (Link hcode hseed)
       ((List.finRange 47).map fun i => placedSourceMove c v (lower i)) := by
     cases first
@@ -518,9 +574,11 @@ theorem column_installed_chain (c : ReceiverContext code) (v : Position 3)
     (placedSourceMove c v (Tile.Construction.Reset.West.sourceMove p 0)) hl hwest
     (finMap_last 47 (by decide) _) hhead (lower_west_installed c v p first)
   cases first <;>
-    simpa only [Tile.Construction.Prefix.ProbeTailDrivers.colS, lower, Bool.false_eq_true, if_false, if_true,
+    simpa only [Tile.Construction.Prefix.ProbeTailDrivers.colS, lower, Bool.false_eq_true, if_false,
+        if_true,
       List.map_append, List.map_map, List.map_cons, List.map_nil, finRange_one,
-      Function.comp_def, Tile.Construction.Prefix.ProbeTailDrivers.renderMove, placedSourceMove, List.append_assoc] using hall
+      Function.comp_def, Tile.Construction.Prefix.ProbeTailDrivers.renderMove, placedSourceMove,
+          List.append_assoc] using hall
 
 def laneMove (c : ReceiverContext code) (v : Position 3) (a : PhysicalMove 3 String) :
     PhysicalMove 3 String := (c.place (Position.translate v a.1), a.2)
@@ -529,27 +587,33 @@ def lanePlacement (c : ReceiverContext code) (v : Position 3)
     (a : (simulator code hcode hseed).Placement) : PhysicalMove 3 String :=
   (c.place (Position.translate v a.position), a.tile)
 
-theorem tail_last (c : ReceiverContext code) (v : Position 3) (p : Tile.Construction.Prefix.Q6serGen.Parity) :
+theorem tail_last (c : ReceiverContext code) (v : Position 3)
+    (p : Tile.Construction.Prefix.Q6serGen.Parity) :
     ((Tile.Construction.Prefix.ProbeTailDrivers.tailMovesS c.side p).map (laneMove c v)).getLast? =
       some (placedSourceMove c v (Tile.Construction.Reset.TailHead.forkSourceMove p true)) := by
-  simp only [Tile.Construction.Prefix.ProbeTailDrivers.tailMovesS, List.map_append, List.map_map, List.map_cons,
+  simp only [Tile.Construction.Prefix.ProbeTailDrivers.tailMovesS, List.map_append, List.map_map,
+      List.map_cons,
     List.map_nil, List.getLast?_append, List.getLast?_singleton, Option.some_or]
   rfl
 
-theorem column_last (c : ReceiverContext code) (v : Position 3) (p : Tile.Construction.Prefix.Q6serGen.Parity)
+theorem column_last (c : ReceiverContext code) (v : Position 3)
+    (p : Tile.Construction.Prefix.Q6serGen.Parity)
     (first : Bool) :
     ((Tile.Construction.Prefix.ProbeTailDrivers.colS c.side p first).map (laneMove c v)).getLast? =
       some (placedSourceMove c v (Tile.Construction.Reset.TailHead.forkSourceMove p false)) := by
-  simp only [Tile.Construction.Prefix.ProbeTailDrivers.colS, List.map_append, List.map_map, List.map_cons,
+  simp only [Tile.Construction.Prefix.ProbeTailDrivers.colS, List.map_append, List.map_map,
+      List.map_cons,
     List.map_nil, List.getLast?_append, List.getLast?_singleton, Option.some_or]
   rfl
 
-theorem column_head (c : ReceiverContext code) (v : Position 3) (p : Tile.Construction.Prefix.Q6serGen.Parity)
+theorem column_head (c : ReceiverContext code) (v : Position 3)
+    (p : Tile.Construction.Prefix.Q6serGen.Parity)
     (first : Bool) :
     ((Tile.Construction.Prefix.ProbeTailDrivers.colS c.side p first).map (laneMove c v)).head? =
       some (laneMove c v (Tile.Construction.Prefix.ProbeTailDrivers.colFirstS c.side p first)) := by
   cases first <;>
-    simp only [Tile.Construction.Prefix.ProbeTailDrivers.colS, Bool.false_eq_true, if_false, if_true,
+    simp only [Tile.Construction.Prefix.ProbeTailDrivers.colS, Bool.false_eq_true, if_false,
+        if_true,
       List.map_append, List.map_map]
   all_goals rw [List.head?_append, List.head?_append, finMap_head 47 (by decide)]
   all_goals rfl
@@ -559,8 +623,10 @@ theorem return_station_eq (c : ReceiverContext code) (v : Position 3)
     (((Tile.Construction.Prefix.ProbeTailDrivers.returnDriverS c.side p).stationSchedule
       (simulator code hcode hseed) first b k).map (lanePlacement c v)) =
       (Tile.Construction.Prefix.ProbeTailDrivers.colS c.side p first).map
-        (laneMove c (Position.translate v ((Tile.Construction.Prefix.ProbeTailDrivers.returnDriverS c.side p).origin k))) := by
-  simp only [Tile.Construction.Passes.Driver.Driver.stationSchedule, Tile.Construction.Passes.Driver.Driver.placed, List.map_map]
+        (laneMove c (Position.translate v ((Tile.Construction.Prefix.ProbeTailDrivers.returnDriverS
+            c.side p).origin k))) := by
+  simp only [Tile.Construction.Passes.Driver.Driver.stationSchedule,
+      Tile.Construction.Passes.Driver.Driver.placed, List.map_map]
   apply List.map_congr_left
   intro a ha
   apply Prod.ext
@@ -579,7 +645,8 @@ theorem return_offset_map (c : ReceiverContext code) (v offset : Position 3)
     (((Tile.Construction.Prefix.ProbeTailDrivers.returnDriverS c.side p).offset offset).passSchedule
       (simulator code hcode hseed) first w).map (lanePlacement c v) =
     ((Tile.Construction.Prefix.ProbeTailDrivers.returnDriverS c.side p).passSchedule
-      (simulator code hcode hseed) first w).map (lanePlacement c (Position.translate v offset)) := by
+      (simulator code hcode hseed) first w).map (lanePlacement c
+          (Position.translate v offset)) := by
   rw [offset_passSchedule (S := simulator code hcode hseed)
     (Tile.Construction.Prefix.ProbeTailDrivers.returnDriverS c.side p) offset first w, List.map_map]
   apply List.map_congr_left
@@ -596,14 +663,19 @@ theorem return_offset_map (c : ReceiverContext code) (v offset : Position 3)
 theorem return_seam (c : ReceiverContext code) (v : Position 3)
     (p : Tile.Construction.Prefix.Q6serGen.Parity) (k : Nat) :
     Link hcode hseed
-      (placedSourceMove c (Position.translate v ((Tile.Construction.Prefix.ProbeTailDrivers.returnDriverS c.side p).origin (k + 1)))
+      (placedSourceMove c
+          (Position.translate v ((Tile.Construction.Prefix.ProbeTailDrivers.returnDriverS c.side
+          p).origin (k + 1)))
         (Tile.Construction.Reset.TailHead.forkSourceMove p false))
-      (laneMove c (Position.translate v ((Tile.Construction.Prefix.ProbeTailDrivers.returnDriverS c.side p).origin k))
+      (laneMove c (Position.translate v ((Tile.Construction.Prefix.ProbeTailDrivers.returnDriverS
+          c.side p).origin k))
         (Tile.Construction.Prefix.ProbeTailDrivers.colFirstS c.side p false)) := by
   have hpos : Position.translate
-      (Position.translate v ((Tile.Construction.Prefix.ProbeTailDrivers.returnDriverS c.side p).origin (k + 1)))
+      (Position.translate v ((Tile.Construction.Prefix.ProbeTailDrivers.returnDriverS c.side
+          p).origin (k + 1)))
       (Tile.Checker.TreeStock.pos (-32) 0 0) =
-      Position.translate v ((Tile.Construction.Prefix.ProbeTailDrivers.returnDriverS c.side p).origin k) := by
+      Position.translate v ((Tile.Construction.Prefix.ProbeTailDrivers.returnDriverS c.side
+          p).origin k) := by
     rw [Tile.Construction.Passes.Driver.Driver.origin_succ]
     change Position.translate (Position.translate v
       (Position.translate (Tile.Checker.TreeStock.pos 32 0 0)
@@ -612,7 +684,8 @@ theorem return_seam (c : ReceiverContext code) (v : Position 3)
     funext a
     fin_cases a <;> dsimp [Position.translate, Tile.Checker.TreeStock.pos] <;> omega
   have h := middle_fork_lower_installed (hcode := hcode) (hseed := hseed) c
-    (Position.translate v ((Tile.Construction.Prefix.ProbeTailDrivers.returnDriverS c.side p).origin (k + 1))) p
+    (Position.translate v ((Tile.Construction.Prefix.ProbeTailDrivers.returnDriverS c.side p).origin
+        (k + 1))) p
   rw [hpos] at h
   exact h
 
@@ -621,10 +694,12 @@ theorem return_pass_cons (c : ReceiverContext code) (p : Tile.Construction.Prefi
     (Tile.Construction.Prefix.ProbeTailDrivers.returnDriverS c.side p).passSchedule (simulator code hcode hseed) first (b :: w) =
       (Tile.Construction.Prefix.ProbeTailDrivers.returnDriverS c.side p).stationSchedule
         (simulator code hcode hseed) first b w.length ++
-      (Tile.Construction.Prefix.ProbeTailDrivers.returnDriverS c.side p).passSchedule (simulator code hcode hseed) false w :=
+      (Tile.Construction.Prefix.ProbeTailDrivers.returnDriverS c.side p).passSchedule
+          (simulator code hcode hseed) false w :=
   (Tile.Construction.Prefix.ProbeTailDrivers.returnDriverS c.side p).passSchedule_cons _ first b w
 
-theorem return_pass_nil (c : ReceiverContext code) (p : Tile.Construction.Prefix.Q6serGen.Parity) (first : Bool) :
+theorem return_pass_nil (c : ReceiverContext code) (p : Tile.Construction.Prefix.Q6serGen.Parity)
+    (first : Bool) :
     (Tile.Construction.Prefix.ProbeTailDrivers.returnDriverS c.side p).passSchedule (simulator code hcode hseed) first [] =
       [] :=
   Tile.Construction.Passes.Driver.Driver.passSchedule.eq_1 ..
@@ -634,7 +709,10 @@ theorem return_pass_head (c : ReceiverContext code) (v : Position 3)
     (p : Tile.Construction.Prefix.Q6serGen.Parity) (first b : Bool) (w : List Bool) :
     (((Tile.Construction.Prefix.ProbeTailDrivers.returnDriverS c.side p).passSchedule
       (simulator code hcode hseed) first (b :: w)).map (lanePlacement c v)).head? =
-      some (laneMove c (Position.translate v ((Tile.Construction.Prefix.ProbeTailDrivers.returnDriverS c.side p).origin w.length))
+      some
+          (laneMove c
+          (Position.translate v ((Tile.Construction.Prefix.ProbeTailDrivers.returnDriverS c.side
+          p).origin w.length))
         (Tile.Construction.Prefix.ProbeTailDrivers.colFirstS c.side p first)) := by
   simp only [return_pass_cons, List.map_append, return_station_eq,
     List.head?_append, column_head, Option.some_or]
@@ -648,7 +726,8 @@ theorem return_pass_last (c : ReceiverContext code) (v : Position 3)
   induction w generalizing first b with
   | nil =>
     simp only [return_pass_cons, return_pass_nil, List.map_append, List.map_nil, List.length_nil,
-      List.append_nil, return_station_eq, column_last, Tile.Construction.Passes.Driver.Driver.origin_zero,
+      List.append_nil, return_station_eq, column_last,
+          Tile.Construction.Passes.Driver.Driver.origin_zero,
       Tile.Construction.Passes.Driver.translate_zero]
     congr 2
     funext a
@@ -668,7 +747,8 @@ theorem return_pass_chain (c : ReceiverContext code) (v : Position 3)
   | cons b w ih =>
     rw [return_pass_cons, List.map_append, return_station_eq]
     have hc := column_installed_chain (hcode := hcode) (hseed := hseed) c
-      (Position.translate v ((Tile.Construction.Prefix.ProbeTailDrivers.returnDriverS c.side p).origin w.length)) p first
+      (Position.translate v ((Tile.Construction.Prefix.ProbeTailDrivers.returnDriverS c.side
+          p).origin w.length)) p first
     cases w with
     | nil =>
       rw [return_pass_nil, List.map_nil, List.append_nil]
@@ -679,24 +759,29 @@ theorem return_pass_chain (c : ReceiverContext code) (v : Position 3)
         (return_seam c v p w.length)
 
 
-def resetPass (c : ReceiverContext code) (v : Position 3) (p : Tile.Construction.Prefix.Q6serGen.Parity) (n : Nat) :
+def resetPass (c : ReceiverContext code) (v : Position 3)
+    (p : Tile.Construction.Prefix.Q6serGen.Parity) (n : Nat) :
     List (PhysicalMove 3 String) :=
   ((Tile.Construction.Prefix.ProbeTailDrivers.resetDriverS c.side p n).passSchedule
-    (simulator code hcode hseed) true (Tile.Construction.Probe.Reset.resetWord n)).map (lanePlacement c v)
+    (simulator code hcode hseed) true (Tile.Construction.Probe.Reset.resetWord n)).map
+        (lanePlacement c v)
 
 theorem reset_pass_chain (c : ReceiverContext code) (v : Position 3)
-    (p : Tile.Construction.Prefix.Q6serGen.Parity) (n : Nat) : List.IsChain (Link hcode hseed) (resetPass (hcode := hcode) (hseed := hseed) c v p n) := by
+    (p : Tile.Construction.Prefix.Q6serGen.Parity) (n : Nat) :
+        List.IsChain (Link hcode hseed) (resetPass (hcode := hcode) (hseed := hseed) c v p n) := by
   unfold resetPass Tile.Construction.Prefix.ProbeTailDrivers.resetDriverS
   rw [return_offset_map]
   exact return_pass_chain c _ p true _
 
 theorem reset_first_origin (c : ReceiverContext code) (v : Position 3)
     (p : Tile.Construction.Prefix.Q6serGen.Parity) (n : Nat) :
-    Position.translate (Position.translate v (Tile.Construction.Chain.Chain.cellPos (Tile.Construction.Chain.Chain.col (-(n : Int)))))
+    Position.translate (Position.translate v (Tile.Construction.Chain.Chain.cellPos
+        (Tile.Construction.Chain.Chain.col (-(n : Int)))))
       ((Tile.Construction.Prefix.ProbeTailDrivers.returnDriverS c.side p).origin n) = v := by
   rw [return_origin]
   funext a
-  fin_cases a <;> dsimp [Position.translate, Tile.Construction.Chain.Chain.cellPos, Tile.Construction.Chain.Chain.col,
+  fin_cases a <;> dsimp [Position.translate, Tile.Construction.Chain.Chain.cellPos,
+      Tile.Construction.Chain.Chain.col,
     Tile.Checker.TreeStock.pos] <;> ring
 
 theorem reset_pass_head (c : ReceiverContext code) (v : Position 3)
@@ -723,7 +808,8 @@ theorem head_map_eq (c : ReceiverContext code) (v : Position 3)
     (p : Tile.Construction.Prefix.Q6serGen.Parity) (n : Nat) :
     (Tile.Construction.Prefix.ProbeTailDrivers.headMovesS c.side p n).map (laneMove c v) =
       (List.finRange 51).map (fun i => placedSourceMove c
-        (Position.translate v (Tile.Construction.Chain.Chain.cellPos (Tile.Construction.Chain.Chain.col (-(n : Int)))))
+        (Position.translate v (Tile.Construction.Chain.Chain.cellPos
+            (Tile.Construction.Chain.Chain.col (-(n : Int)))))
           (Tile.Construction.Reset.TailHead.headSourceMove p i)) := by
   simp only [Tile.Construction.Prefix.ProbeTailDrivers.headMovesS, List.map_map]
   apply List.map_congr_left
@@ -740,16 +826,20 @@ theorem head_map_eq (c : ReceiverContext code) (v : Position 3)
 theorem reset_installed_chain (c : ReceiverContext code) (v : Position 3)
     (p : Tile.Construction.Prefix.Q6serGen.Parity) (n : Nat) :
     List.IsChain (Link hcode hseed)
-      ((Tile.Construction.Prefix.ProbeTailDrivers.resetScheduleS (simulator code hcode hseed) c.side p n).map
+      ((Tile.Construction.Prefix.ProbeTailDrivers.resetScheduleS (simulator code hcode hseed) c.side
+          p n).map
         (lanePlacement c v)) := by
   have ht := tail_installed_chain (hcode := hcode) (hseed := hseed) c v p
-  change List.IsChain (Link hcode hseed) ((Tile.Construction.Prefix.ProbeTailDrivers.tailMovesS c.side p).map (laneMove c v)) at ht
+  change List.IsChain (Link hcode hseed) ((Tile.Construction.Prefix.ProbeTailDrivers.tailMovesS
+      c.side p).map (laneMove c v)) at ht
   have hp := reset_pass_chain (hcode := hcode) (hseed := hseed) c v p n
   have htp := Tile.Construction.Probe.StationChain.chain_join _ _ ht hp (tail_last c v p)
     (reset_pass_head c v p n) (first_fork_lower_installed c v p)
   have hh := head_source_chain (hcode := hcode) (hseed := hseed) c
-    (Position.translate v (Tile.Construction.Chain.Chain.cellPos (Tile.Construction.Chain.Chain.col (-(n : Int))))) p
-  have hlast : (((Tile.Construction.Prefix.ProbeTailDrivers.tailMovesS c.side p).map (laneMove c v)) ++
+    (Position.translate v (Tile.Construction.Chain.Chain.cellPos
+        (Tile.Construction.Chain.Chain.col (-(n : Int))))) p
+  have hlast : (((Tile.Construction.Prefix.ProbeTailDrivers.tailMovesS c.side p).map
+      (laneMove c v)) ++
       resetPass (hcode := hcode) (hseed := hseed) c v p n).getLast? =
       some (placedSourceMove c (Position.translate v
         (Tile.Construction.Chain.Chain.cellPos (Tile.Construction.Chain.Chain.col (-(n : Int)))))
@@ -774,30 +864,37 @@ theorem context_reset_chain (c : ReceiverContext code) (row : Fin c.height) :
     List.IsChain (Link hcode hseed) (c.resetMoves hcode hseed row) := by
   unfold ReceiverContext.resetMoves Tile.Construction.Prefix.ProbeTailDrivers.resetScheduleAtS
   simp only [List.map_map]
-  exact reset_installed_chain c (Tile.Construction.Probe.RowFrame.rowOffset c.C c.M c.fields.ds row.val)
-    (Tile.Construction.Probe.RowFrame.rowParity row.val) (Tile.Construction.Probe.RowFrame.probeTail c.fields.ds row.val).length
+  exact reset_installed_chain c (Tile.Construction.Probe.RowFrame.rowOffset c.C c.M c.fields.ds
+      row.val)
+    (Tile.Construction.Probe.RowFrame.rowParity row.val)
+        (Tile.Construction.Probe.RowFrame.probeTail c.fields.ds row.val).length
 
 /-- The context PROBE list retains its installed row offset and current state transition. -/
 theorem context_probe_chain (c : ReceiverContext code) (row : Fin (c.height + 1)) :
     List.IsChain (Link hcode hseed) (c.probeMoves hcode hseed row) := by
   unfold ReceiverContext.probeMoves Tile.Construction.Prefix.ProbeTailDrivers.rowDriverS
   rw [offset_passSchedule (S := simulator code hcode hseed)
-    (Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS c.side (Tile.Construction.Probe.RowFrame.rowParity row.val))
-    (Tile.Construction.Probe.RowFrame.rowOffset c.C c.M c.fields.ds row.val) .head (c.probeWord row.val), List.map_map]
+    (Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS c.side
+        (Tile.Construction.Probe.RowFrame.rowParity row.val))
+    (Tile.Construction.Probe.RowFrame.rowOffset c.C c.M c.fields.ds row.val) .head
+        (c.probeWord row.val), List.map_map]
   exact Tile.Construction.Probe.ForwardChain.probe_pass_chain c
     (Tile.Construction.Probe.RowFrame.rowOffset c.C c.M c.fields.ds row.val)
     (Tile.Construction.Probe.RowFrame.rowParity row.val) .head (c.probeWord row.val)
 
 theorem reset_schedule_head (c : ReceiverContext code) (v : Position 3)
     (p : Tile.Construction.Prefix.Q6serGen.Parity) (n : Nat) :
-    ((Tile.Construction.Prefix.ProbeTailDrivers.resetScheduleS (simulator code hcode hseed) c.side p n).map
+    ((Tile.Construction.Prefix.ProbeTailDrivers.resetScheduleS (simulator code hcode hseed) c.side p
+        n).map
       (lanePlacement c v)).head? =
       some (placedSourceMove c v (Tile.Construction.Reset.TailHead.tailSourceMove p 0)) := by
-  simp only [Tile.Construction.Prefix.ProbeTailDrivers.resetScheduleS, List.map_append, List.head?_append]
+  simp only [Tile.Construction.Prefix.ProbeTailDrivers.resetScheduleS, List.map_append,
+      List.head?_append]
   have hh : (((Tile.Construction.Prefix.ProbeTailDrivers.tailMovesS c.side p).map (Move.toPlacement
       (simulator code hcode hseed))).map (lanePlacement c v)).head? =
       some (placedSourceMove c v (Tile.Construction.Reset.TailHead.tailSourceMove p 0)) := by
-    simp only [Tile.Construction.Prefix.ProbeTailDrivers.tailMovesS, List.map_append, List.map_map, List.head?_append]
+    simp only [Tile.Construction.Prefix.ProbeTailDrivers.tailMovesS, List.map_append, List.map_map,
+        List.head?_append]
     rw [finMap_head 13 (by omega)]
     rfl
   rw [hh]
@@ -805,18 +902,22 @@ theorem reset_schedule_head (c : ReceiverContext code) (v : Position 3)
 
 theorem reset_schedule_last (c : ReceiverContext code) (v : Position 3)
     (p : Tile.Construction.Prefix.Q6serGen.Parity) (n : Nat) :
-    ((Tile.Construction.Prefix.ProbeTailDrivers.resetScheduleS (simulator code hcode hseed) c.side p n).map
+    ((Tile.Construction.Prefix.ProbeTailDrivers.resetScheduleS (simulator code hcode hseed) c.side p
+        n).map
       (lanePlacement c v)).getLast? =
       some (placedSourceMove c (Position.translate v
         (Tile.Construction.Chain.Chain.cellPos (Tile.Construction.Chain.Chain.col (-(n : Int)))))
           (Tile.Construction.Reset.TailHead.headSourceMove p (Fin.last 50))) := by
-  simp only [Tile.Construction.Prefix.ProbeTailDrivers.resetScheduleS, List.map_append, List.getLast?_append]
-  have hh : (((Tile.Construction.Prefix.ProbeTailDrivers.headMovesS c.side p n).map (Move.toPlacement
+  simp only [Tile.Construction.Prefix.ProbeTailDrivers.resetScheduleS, List.map_append,
+      List.getLast?_append]
+  have hh : (((Tile.Construction.Prefix.ProbeTailDrivers.headMovesS c.side p n).map
+      (Move.toPlacement
       (simulator code hcode hseed))).map (lanePlacement c v)).getLast? =
       some (placedSourceMove c (Position.translate v
         (Tile.Construction.Chain.Chain.cellPos (Tile.Construction.Chain.Chain.col (-(n : Int)))))
           (Tile.Construction.Reset.TailHead.headSourceMove p (Fin.last 50))) := by
-    change ((Tile.Construction.Prefix.ProbeTailDrivers.headMovesS c.side p n).map (laneMove c v)).getLast? = _
+    change ((Tile.Construction.Prefix.ProbeTailDrivers.headMovesS c.side p n).map
+        (laneMove c v)).getLast? = _
     rw [head_map_eq, finMap_last 51 (by omega)]
     rfl
   rw [hh]
@@ -853,7 +954,8 @@ namespace Tile.Construction.Reset.ProbeResetSeams
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
 open Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.Source Tile.Construction.Intake.Chain Tile.Construction.Prefix.ProbeTailDrivers
+open Tile.Construction.Prefix.Source Tile.Construction.Intake.Chain
+open Tile.Construction.Prefix.ProbeTailDrivers
 
 noncomputable section
 
@@ -895,7 +997,8 @@ private theorem fork_continue_output (p : Tile.Construction.Prefix.Q6serGen.Pari
     Tile.Construction.Prefix.ProbeStation.resetKey, xm, zp, yp]
 
 theorem done_false_to_tail (c : ReceiverContext code) (v : Position 3)
-    (p : Tile.Construction.Prefix.Q6serGen.Parity) (s : Tile.Construction.Prefix.ProbeState.State) (b : Bool)
+    (p : Tile.Construction.Prefix.Q6serGen.Parity) (s : Tile.Construction.Prefix.ProbeState.State)
+        (b : Bool)
     (hq : (Tile.Construction.Prefix.ProbeState.step s b).2 = .done false) :
     Link hcode hseed
       (c.place (v + pos 31 1 0),
@@ -949,7 +1052,8 @@ theorem terminal_station_eq_seamFork
   exact Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll_oldFork (side + 2) (bitOf p)
 
 theorem done_true_to_apex (c : ReceiverContext code) (v : Position 3)
-    (p : Tile.Construction.Prefix.Q6serGen.Parity) (s : Tile.Construction.Prefix.ProbeState.State) (b : Bool)
+    (p : Tile.Construction.Prefix.Q6serGen.Parity) (s : Tile.Construction.Prefix.ProbeState.State)
+        (b : Bool)
     (hq : (Tile.Construction.Prefix.ProbeState.step s b).2 = .done true) :
     Link hcode hseed
       (c.place (v + pos 31 1 0),

@@ -16,23 +16,24 @@ public import Tile.Construction.Probe.WindowRunCompose
 
 
 /-!
-# The native intake slot of `R5Families` (plan rows L5′, L6, L7; an earlier analysis §3.1, N2, N4, N5)
+# The native intake slot of `R5Families` (plan rows L5′, L6, L7; an earlier analysis §3.1, N2, N4,
+N5)
 
 `R5Families.intake b s : JobData D.simulator (Payload (r5C n) (r5M n))` is the strand of the
 receiving slot `(b, s)`.  This file builds it **in the native simulator** under decision (D)
 (`the transport plan` §0a: drivers run directly in the world through their
-J-forms, no `Lift`), ending — as the source analysis §5 N5 requires — at the intake's real tip, and proves
-assembly input 1 (`hidle`) for it.
+J-forms, no `Lift`), ending — as the source analysis §5 N5 requires — at the intake's real tip, and
+proves assembly input 1 (`hidle`) for it.
 
 ## 1. The lane frame (`laneCell`, rows L5′/N2 geometry)
 
 The native placement of chain-frame cell `q` of the intake of edge `e = incoming b s` is
-`Tile.Construction.Intake.Lane.laneCell n e q` (= `Tile.Construction.Model.ServiceSeam.recvCell`).  It is affine with linear part the
-quarter turn `QT.rhoPow e.2` (`recvCell_eq`, from `vec_rotSide`: the service layout's
-`rotSide t` is `rhoPow t`).  `laneFrame n e` packages it as an `AffineFrame` (injective,
-neighbour-preserving through `rotateDirection (rhoPow e.2)`, linear part `laneRot e`).
-The certified driver sits at the chain frame `u = qFrame C` (the source analysis §3.1); for payloads of
-`C + 2` bits its launch parent and first LU cell are the native `TDN_12` gate and reader
+`Tile.Construction.Intake.Lane.laneCell n e q` (= `Tile.Construction.Model.ServiceSeam.recvCell`).
+It is affine with linear part the quarter turn `QT.rhoPow e.2` (`recvCell_eq`, from `vec_rotSide`:
+the service layout's `rotSide t` is `rhoPow t`).  `laneFrame n e` packages it as an `AffineFrame`
+(injective, neighbour-preserving through `rotateDirection (rhoPow e.2)`, linear part `laneRot e`).
+The certified driver sits at the chain frame `u = qFrame C` (the source analysis §3.1); for payloads
+of `C + 2` bits its launch parent and first LU cell are the native `TDN_12` gate and reader
 cells: `native_parent`, `native_first` (`laneCell_gate`, `laneCell_reader`).  This is the
 L5′ origin decision in favour of `laneCell`, stated and proved.
 
@@ -49,8 +50,8 @@ L5′ origin decision in favour of `laneCell`, stated and proved.
 * §5–6 `schedProgDataNR`: `R5FamiliesConcrete.schedProgData` on the shared window pass
   `R5WindowInert.ofWindowInert` / `windowInertService` (window-only classifier, guard the
   window, admission `Producible ∧ RimInert V`): no rim argument (false in general for an intake
-  ending next to the centre, the source analysis N4), and a losing intake stays admitted when a rival claim
-  becomes attachable at the centre.
+  ending next to the centre, the source analysis N4), and a losing intake stays admitted when a
+  rival claim becomes attachable at the centre.
 
 ## 8. The idle core (row L7, the source analysis Appendix A `nativeLaneCore`)
 
@@ -148,10 +149,13 @@ structure AffineFrame where
 /-- The explicit quarter turn `rotSide t` of the service layout is the quarter turn
 `QT.rhoPow t` on lattice vectors. -/
 theorem vec_rotSide (t : Side) (p : Pt) :
-    Tile.Construction.Chain.RetentionHome.vec (rotSide t p) = (rhoPow (t : ℕ)).rotatePosition (Tile.Construction.Chain.RetentionHome.vec p) := by
+    Tile.Construction.Chain.RetentionHome.vec (rotSide t p) =
+        (rhoPow (t : ℕ)).rotatePosition (Tile.Construction.Chain.RetentionHome.vec p) := by
   obtain ⟨x, y, z⟩ := p
   fin_cases t <;> funext i <;> fin_cases i <;>
-    simp [rotSide, Tile.Construction.Chain.RetentionHome.vec, rhoPow, Tile.Construction.Native.QT.rho, Tile.Construction.Native.QT.comp, QuarterTurn.rotatePosition]
+    simp [rotSide, Tile.Construction.Chain.RetentionHome.vec, rhoPow,
+        Tile.Construction.Native.QT.rho, Tile.Construction.Native.QT.comp,
+        QuarterTurn.rotatePosition]
 
 /-- The rotation of the lane of edge `e`: the quarter turn of its side `e.2`. -/
 def laneRot (e : Edge) : Position 3 → Position 3 := (rhoPow (e.2 : ℕ)).rotatePosition
@@ -161,7 +165,8 @@ def laneBase (n : ℕ) (e : Edge) : Position 3 :=
   Tile.Construction.Chain.RetentionCommit.at_ n (slice.embed (destination e)) (0, 0, 0)
 
 /-- The chain-frame shift of the receiver-centred frame: `(gX + 1, gY - 1, 0)`. -/
-def laneShift (n : ℕ) : Position 3 := Tile.Construction.Chain.RetentionHome.vec (gX n + 1, gY n - 1, 0)
+def laneShift (n : ℕ) : Position 3 := Tile.Construction.Chain.RetentionHome.vec
+    (gX n + 1, gY n - 1, 0)
 
 /-- **`recvCell` is affine**: block centre plus the side's quarter turn of the shifted
 chain-frame point. -/
@@ -171,7 +176,8 @@ theorem recvCell_eq (n : ℕ) (e : Edge) (x : Position 3) :
   have hv : ((gX n + x 0 + 1, gY n + x 1 - 1, x 2) : Pt) =
       (gX n + 1 + x 0, gY n - 1 + x 1, 0 + x 2) := by
     refine Prod.ext (by ring) (Prod.ext (by ring) (by ring))
-  have hs : Tile.Construction.Chain.RetentionHome.vec ((gX n + 1 + x 0, gY n - 1 + x 1, 0 + x 2) : Pt) =
+  have hs : Tile.Construction.Chain.RetentionHome.vec
+      ((gX n + 1 + x 0, gY n - 1 + x 1, 0 + x 2) : Pt) =
       Position.translate (laneShift n) x := by
     funext i; fin_cases i <;> simp [Tile.Construction.Chain.RetentionHome.vec, laneShift]
   unfold recvCell laneBase laneRot

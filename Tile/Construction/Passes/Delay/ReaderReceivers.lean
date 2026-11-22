@@ -47,7 +47,8 @@ private theorem readerLabel_false {l g : Tile.Construction.Passes.Delay.Core.Lab
     (hg : isReaderLabel g = true) : False :=
   readerLabel_ne l g hl hg (Option.some.inj he)
 
-private theorem noReader_tile2 (d₁ d₂ : Direction 3) (g₁ g₂ : Tile.Construction.Passes.Delay.Core.Label)
+private theorem noReader_tile2 (d₁ d₂ : Direction 3)
+    (g₁ g₂ : Tile.Construction.Passes.Delay.Core.Label)
     (h₁ : isReaderLabel g₁ = false) (h₂ : isReaderLabel g₂ = false) :
     NoReader (tile2 d₁ g₁ d₂ g₂) := by
   intro e g hg he
@@ -292,7 +293,8 @@ open Tile.Construction.Passes.Delay.Inventory
 
 /-- Keyed route source roles have no reader-internal label. -/
 theorem noReader_roleTile (μ : Mode) (p : Parity) (k : DKey)
-    (r : Tile.Construction.Passes.Delay.StructuralRouteRoles.Role k) : NoReader (roleTile μ p k r) := by
+    (r : Tile.Construction.Passes.Delay.StructuralRouteRoles.Role k) :
+        NoReader (roleTile μ p k r) := by
   intro e g hg
   have exclude : ∀ l, isReaderLabel l = false → l ≠ g := by
     intro l hl he
@@ -473,7 +475,8 @@ theorem delayFamily_reader_en_fibre (μ : Mode) (p : Parity) (s : DState) :
 theorem delayFamily_reader_branch_fibre (μ : Mode) (p : Parity) (s : DState) (b : Bool) :
     delayFamily.fibre (if b then ym else yp) (some (.north μ (.branch p s b))) =
       {readerTile μ p s b .branch} := by
-  apply delayFamily_reader_fibre μ p s b .branch (if b then ym else yp) (.north μ (.branch p s b)) rfl
+  apply delayFamily_reader_fibre μ p s b .branch (if b then ym else yp) (.north μ (.branch p s b))
+      rfl
   · cases b <;> rfl
   · intro μ' p' s' b' r' h
     cases b <;> cases b' <;> cases r' <;>

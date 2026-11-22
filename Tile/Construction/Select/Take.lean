@@ -249,7 +249,8 @@ theorem render_live_split (c : Content) (hwf : c.WF) (w : ℕ) (hcb : c.cb.lengt
   have hrest : Guarded (recsFrom c mk (p + 1) (c.n - p) ++ postSyms c) := by
     cases hk : c.n - p with
     | zero => simpa [recsFrom] using guarded_postSyms c
-    | succ k => simp only [recsFrom, recSyms, List.cons_append, List.append_assoc]; exact .kill _ _ trivial
+    | succ k => simp only [recsFrom, recSyms, List.cons_append, List.append_assoc]; exact .kill _ _
+                    trivial
   have key : ∀ X Y : List Sym,
       segsOf c mk.live mk.em mk.t p = X ++ segSyms c mk.live mk.em mk.t p s ++ Y →
       (bits X).length = s.val * (6 + 6 * c.n) →
@@ -260,7 +261,8 @@ theorem render_live_split (c : Content) (hwf : c.WF) (w : ℕ) (hcb : c.cb.lengt
         Guarded R := by
     intro X Y hXY hX hY
     refine ⟨preSyms c mk ++ [Sym.B (decide (mk.bstar = some 0)) (decide (mk.bdag = some 0))] ++
-        recsFrom c mk 1 (p - 1) ++ [Sym.B (decide (mk.bstar = some p)) (decide (mk.bdag = some p))] ++
+        recsFrom c mk 1 (p - 1) ++ [Sym.B (decide (mk.bstar = some p))
+            (decide (mk.bdag = some p))] ++
         X, Y ++ recsFrom c mk (p + 1) (c.n - p) ++ postSyms c, ?_, ?_, hY⟩
     · rw [render, hsplit, recSyms, hXY, hseg]
       simp [List.append_assoc]
@@ -331,10 +333,12 @@ row of a framed code content with LIVE `(p, s)` ends at the station bit `siteBit
 of an in-range site `k`, whose positional candidate is a tile of the binding set of the
 record's tile across `segDir s`. -/
 theorem take_candidate (W : ℕ) (dig : Bool × Bool) (cb : List (List (Bool × Bool)))
-    (probe : List Bool) (hfr : Framed (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig cb probe))
+    (probe : List Bool) (hfr : Framed (Tile.Construction.Select.CarriedWordSelection.codeContent
+        code hcode dig cb probe))
     (hw : ∀ x ∈ cb, x.length = W) (p : ℕ) (hp : 1 ≤ p ∧ p ≤ code.tiles.length) (s : Fin 4)
     (d : Fin 4) (input out events : List Bool)
-    (h : HselTakePrefix (rowF (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig cb probe)
+    (h : HselTakePrefix (rowF (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode
+        dig cb probe)
       (selInMarks (p, s))) input out events) :
     ∃ k, k < Tile.Construction.Select.Sites.siteCount code.tiles.length ∧
       input.length = Tile.Construction.Select.Sites.siteBit code.tiles.length W k + 1 ∧
@@ -379,11 +383,16 @@ theorem take_candidate (W : ℕ) (dig : Bool × Bool) (cb : List (List (Bool × 
       · unfold Tile.Construction.Select.Sites.cand
         rw [if_pos hkc, hk3, List.getElem?_eq_getElem hj]
         rfl
-      · rw [← Tile.Construction.Select.CarriedWordSelection.takeable_iff_mem_bindingSet code hcode p hp s ⟨j, hj⟩]
-        have hm' : (Tile.Construction.Select.CarriedWordSelection.codeTab code hcode p s)[j]? = some Mark.y ∨
-            (Tile.Construction.Select.CarriedWordSelection.codeTab code hcode p s)[j]? = some Mark.f := hm
-        have hlt : j < (Tile.Construction.Select.CarriedWordSelection.codeTab code hcode p s).length := by
-          rw [Tile.Construction.Select.CarriedWordSelection.codeTab_eq code hcode p hp s, List.length_ofFn]; exact hj
+      · rw [← Tile.Construction.Select.CarriedWordSelection.takeable_iff_mem_bindingSet code hcode p
+          hp s ⟨j, hj⟩]
+        have hm' : (Tile.Construction.Select.CarriedWordSelection.codeTab code hcode p s)[j]? =
+            some Mark.y ∨
+            (Tile.Construction.Select.CarriedWordSelection.codeTab code hcode p s)[j]? =
+                some Mark.f := hm
+        have hlt : j < (Tile.Construction.Select.CarriedWordSelection.codeTab code hcode p
+            s).length := by
+          rw [Tile.Construction.Select.CarriedWordSelection.codeTab_eq code hcode p hp s,
+              List.length_ofFn]; exact hj
         rw [List.getElem?_eq_getElem hlt] at hm'
         rcases hm' with hy | hf
         · rw [Option.some.inj hy]; exact fun h => by cases h
@@ -391,12 +400,14 @@ theorem take_candidate (W : ℕ) (dig : Bool × Bool) (cb : List (List (Bool × 
 
 /-- **The same for every canonical current TAKE of a word encoding the row.** -/
 theorem encodes_take_candidate (W : ℕ) (v : List Bool) (p : ℕ) (s : Fin 4) (d : Fin 4)
-    (hEnc : Tile.Construction.Select.Payload.Encodes code hcode W v p s) (input out events : List Bool)
+    (hEnc : Tile.Construction.Select.Payload.Encodes code hcode W v p s)
+        (input out events : List Bool)
     (htake : CanonicalTakePrefix code hcode W v p s input out events) :
     ∃ k, k < Tile.Construction.Select.Sites.siteCount code.tiles.length ∧
       input.length = Tile.Construction.Select.Sites.siteBit code.tiles.length W k + 1 ∧
       ∃ t, Tile.Construction.Select.Sites.cand code code.tiles.length d k = some t ∧
-        t ∈ bindingSet code hcode (Tile.Construction.Select.CarriedWordSelection.recTile code p hEnc.1)
+        t ∈ bindingSet code hcode (Tile.Construction.Select.CarriedWordSelection.recTile code p
+            hEnc.1)
           (Tile.Construction.Select.CarriedWordSelection.segDir s) := by
   obtain ⟨dig, cb, probe, hfr, hw, -, ht⟩ := htake
   exact take_candidate code hcode W dig cb probe hfr hw p hEnc.1 s d input out events ht

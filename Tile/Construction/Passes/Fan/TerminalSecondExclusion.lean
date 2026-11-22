@@ -109,7 +109,8 @@ theorem noSecond_forkTile (p : Parity) (s : State) (b : Bool) :
 open Tile.Construction.Passes.Fan.Route Tile.Construction.Passes.Fan.StructuralRouteRoles
 open Tile.Construction.Passes.Fan.StructuralSerialReceivers
 
-theorem roleTile_noSecond (p : Parity) (r : Tile.Construction.Passes.Fan.StructuralRouteRoles.Role) :
+theorem roleTile_noSecond (p : Parity)
+    (r : Tile.Construction.Passes.Fan.StructuralRouteRoles.Role) :
     NoSecond (roleTile p r) := by
   intro e q st bit
   cases r with

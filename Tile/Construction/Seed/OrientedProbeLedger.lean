@@ -156,7 +156,8 @@ theorem inwardPoint_injective (side : Side) (anchor : Position3) {m n : ℕ}
 /-- The canonical north inward face is literally the `CounterProbe` inward
 face.  Both are `⟨1, .negative⟩`. -/
 theorem towardCenter_north_eq_inward :
-    (Tile.Construction.Orientation.Side4.north).towardCenter = Tile.Gadgets.CounterProbe.Layout.inward :=
+    (Tile.Construction.Orientation.Side4.north).towardCenter =
+        Tile.Gadgets.CounterProbe.Layout.inward :=
   rfl
 
 /-- **Bridge.**  On the north side the oriented ledger is definitionally the
@@ -220,7 +221,8 @@ theorem translate_towardCenter_tipOf (side : Side) (center : Position3)
 tip.  This is the coordinate half of the common-carrier map that
 `Tile.Construction.Seed.Competition` records as its first missing implication. -/
 theorem tipOf_competition (side : Side) {span : ℕ} (hspan : 1 ≤ span) :
-    tipOf side Tile.Construction.Seed.Competition.center span = Tile.Construction.Seed.Competition.tipPosition side :=
+    tipOf side Tile.Construction.Seed.Competition.center span =
+        Tile.Construction.Seed.Competition.tipPosition side :=
   tipOf_eq side Tile.Construction.Seed.Competition.center hspan
 
 /-- **S4-29 clause (iii): every oriented tip's inward mate is the one shared
@@ -236,12 +238,14 @@ theorem translate_towardCenter_tipPosition (side : Side) :
 
 /-- The shared center is a face neighbour of every arrived tip. -/
 theorem adjacent_tipPosition_center (side : Side) :
-    Geometry.Adjacent (Tile.Construction.Seed.Competition.tipPosition side) Tile.Construction.Seed.Competition.center :=
+    Geometry.Adjacent (Tile.Construction.Seed.Competition.tipPosition side)
+        Tile.Construction.Seed.Competition.center :=
   ⟨side.towardCenter, (translate_towardCenter_tipPosition side).symm⟩
 
 /-- The four arrived tips are four distinct cells, so the four approaches are
 genuinely four different lanes. -/
-theorem tipPosition_injective : Function.Injective Tile.Construction.Seed.Competition.tipPosition := by
+theorem tipPosition_injective : Function.Injective
+    Tile.Construction.Seed.Competition.tipPosition := by
   intro a b h
   cases a <;> cases b <;> first
     | rfl
@@ -286,7 +290,8 @@ theorem inwardPoint_rotate (side : Side) (anchor : Position3) (n : ℕ) :
   show Position.translate ((n : ℤ) • side.towardCenter.step)
       (side.turn.rotatePosition anchor)
     = side.turn.rotatePosition
-        (Position.translate ((n : ℤ) • (Tile.Construction.Orientation.Side4.north).towardCenter.step) anchor)
+        (Position.translate
+            ((n : ℤ) • (Tile.Construction.Orientation.Side4.north).towardCenter.step) anchor)
   rw [Geometry.QuarterTurn.rotatePosition_translate, rotatePosition_smul]
   congr 2
   rw [Tile.Construction.Orientation.Side4.towardCenter_eq_rotate,
@@ -444,7 +449,8 @@ def witnessData : Layout.Data where
 
 open Tile.Gadgets.CounterProbe in
 theorem witnessData_anchor :
-    witnessData.anchor = anchorOf .north Tile.Construction.Seed.Competition.center witnessData.span :=
+    witnessData.anchor = anchorOf .north Tile.Construction.Seed.Competition.center
+        witnessData.span :=
   rfl
 
 open Tile.Gadgets.CounterProbe in

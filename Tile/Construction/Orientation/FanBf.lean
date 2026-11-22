@@ -34,9 +34,13 @@ open Tile.Construction.Labels.SelExhaustion (tab σk)
 /- Keep source-membership arguments opaque during local elaboration and
 linter traversal, following the committed TRV block. The raw public
 membership hypotheses and the original source constructors are unchanged. -/
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
-  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
-  Tile.Construction.Platform.Construction.simulator Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
+  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+      Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
+  Tile.Construction.Platform.Construction.simulator
+      Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
 
 private theorem fan_rotate_zp (q : QuarterTurn) :
     QuarterTurn.rotateDirection q zp = zp := by
@@ -58,7 +62,8 @@ theorem native_noninput_bf_contact
     (hb : Tile.Construction.Orientation.Fan.BFChild u e) :
     ∃ q : Tile.Construction.Passes.Fan.Core.Parity,
       t zp = some (.bfLaunch q) ∧ e = zp ∧
-      u zm = some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Fan.String.outerFrame side)
+      u zm = some (Tile.Construction.Frames.Frozen.label
+          (Tile.Construction.Passes.Fan.String.outerFrame side)
         (Tile.Construction.Passes.Fan.String.labelName side (.bfLaunch q))) := by
   obtain ⟨L, hX, hT⟩ :=
     Tile.Construction.Orientation.Projection.positive_faces _ _ _ hp
@@ -90,7 +95,8 @@ theorem contextual_bf_direction
     (hne : e ≠ Tile.Construction.Orientation.Fan.input a)
     (hb : Tile.Construction.Orientation.Fan.BFChild u e) :
     e = zp ∧ ∃ (side : Fin 4) (q : Tile.Construction.Passes.Fan.Core.Parity),
-      u zm = some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Fan.String.outerFrame side)
+      u zm = some (Tile.Construction.Frames.Frozen.label
+          (Tile.Construction.Passes.Fan.String.outerFrame side)
         (Tile.Construction.Passes.Fan.String.labelName side (.bfLaunch q))) := by
   cases a with
   | fan side t ht hmem =>
@@ -166,7 +172,8 @@ private theorem evenOutOccurrence_tile (side : Fin 4) :
   change Tile.Construction.Native.SelectClassifier.renderSelect side false
     (evenOutOccurrence side).sourceTile = _
   rw [ht]
-  exact Tile.Construction.Labels.SelExhaustion.render_eq side ((Tile.Construction.Family.Select.evenData side).luTile 1)
+  exact Tile.Construction.Labels.SelExhaustion.render_eq side
+      ((Tile.Construction.Family.Select.evenData side).luTile 1)
 
 private theorem oddOutOccurrence_tile (side : Fin 4) :
     (oddOutOccurrence side).tile =
@@ -175,7 +182,8 @@ private theorem oddOutOccurrence_tile (side : Fin 4) :
     ((Tile.Construction.Family.Select.oddData side).elbow.tile
       (Tile.Construction.Family.Select.oddData side).luKind
       ((Tile.Construction.Family.Select.oddData side).rowOf 1 false false)) = _
-  rw [Tile.Construction.Passes.Cbp.Elbow.tile_elbow, (Tile.Construction.Passes.Cbp.StationLinks.odd_wf side).tile_lu]
+  rw [Tile.Construction.Passes.Cbp.Elbow.tile_elbow,
+      (Tile.Construction.Passes.Cbp.StationLinks.odd_wf side).tile_lu]
   change Tile.Construction.Native.SelectClassifier.renderSelect side true
     ((Tile.Construction.Family.Select.oddData side).luTile 1) = _
   exact Tile.Construction.Passes.Out.FanOutOddInverse.render_out_lu side

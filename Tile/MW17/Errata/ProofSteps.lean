@@ -6,8 +6,8 @@ Authors: Xiang Huang
 /-
 MW17 errata: kernel checks for printed proof steps (docs/errata/mw17.md E1, E2, E4).
 against lean/mw17-port 273519371; seven `decide` sites on
-non-decidable goals (vacancy, HasGlue, OutputDir, CanAttach) replaced by the controller with structural
-proofs. Controller compile: 29 theorems, standard axioms.
+non-decidable goals (vacancy, HasGlue, OutputDir, CanAttach) replaced by the controller with
+structural proofs. Controller compile: 29 theorems, standard axioms.
 
 E1: the typed recurrence fails at the initial pumping endpoint.
 E2: the literal midpoint-only visibility test includes a north output.

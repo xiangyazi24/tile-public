@@ -57,7 +57,8 @@ def mw17Literal_ModelsWitness_equiv
     (simulator : System simulatorDim SimulatorLabel)
     (target : System targetDim TargetLabel)
     (alpha : target.State) :
-    Tile.Simulation.mw17Literal_ModelsWitness R slice simulator target alpha ≃ Tile.Simulation.ModelsWitness R slice simulator target alpha where
+    Tile.Simulation.mw17Literal_ModelsWitness R slice simulator target alpha ≃
+        Tile.Simulation.ModelsWitness R slice simulator target alpha where
   toFun x := ⟨x.reps, x.typed, x.forward, x.backward⟩
   invFun x := ⟨x.reps, x.typed, x.forward, x.backward⟩
   left_inv x := by cases x; rfl
@@ -69,37 +70,47 @@ end Tile.Simulation
 namespace MW17.Compatibility.Records.Simulation_ModelsWitness
 open MW17.Compatibility
 universe receipt_u0 receipt_u1
-run_cmd assertLiteralRecordMetadata ``Tile.Simulation.mw17Literal_ModelsWitness ``Tile.Simulation.ModelsWitness
+run_cmd assertLiteralRecordMetadata ``Tile.Simulation.mw17Literal_ModelsWitness
+            ``Tile.Simulation.ModelsWitness
 
 theorem literal_carrier_type :
     (literal_const_type% @Tile.Simulation.ModelsWitness.{receipt_u0, receipt_u1}) =
       (literal_record_type% @Tile.Simulation.mw17Literal_ModelsWitness.{receipt_u0, receipt_u1}
-        replacing Tile.Simulation.mw17Literal_ModelsWitness with Tile.Simulation.ModelsWitness) := rfl
+        replacing Tile.Simulation.mw17Literal_ModelsWitness with Tile.Simulation.ModelsWitness) :=
+            rfl
 
 theorem literal_constructor_type :
     (literal_const_type% @Tile.Simulation.ModelsWitness.mk.{receipt_u0, receipt_u1}) =
       (literal_record_type% @Tile.Simulation.mw17Literal_ModelsWitness.mk.{receipt_u0, receipt_u1}
-        replacing Tile.Simulation.mw17Literal_ModelsWitness with Tile.Simulation.ModelsWitness) := rfl
+        replacing Tile.Simulation.mw17Literal_ModelsWitness with Tile.Simulation.ModelsWitness) :=
+            rfl
 
 theorem literal_field_reps_type :
     (literal_const_type% @Tile.Simulation.ModelsWitness.reps.{receipt_u0, receipt_u1}) =
       (literal_record_type% @Tile.Simulation.mw17Literal_ModelsWitness.reps.{receipt_u0, receipt_u1}
-        replacing Tile.Simulation.mw17Literal_ModelsWitness with Tile.Simulation.ModelsWitness) := rfl
+        replacing Tile.Simulation.mw17Literal_ModelsWitness with Tile.Simulation.ModelsWitness) :=
+            rfl
 
 theorem literal_field_typed_type :
     (literal_const_type% @Tile.Simulation.ModelsWitness.typed.{receipt_u0, receipt_u1}) =
-      (literal_record_type% @Tile.Simulation.mw17Literal_ModelsWitness.typed.{receipt_u0, receipt_u1}
-        replacing Tile.Simulation.mw17Literal_ModelsWitness with Tile.Simulation.ModelsWitness) := rfl
+      (literal_record_type% @Tile.Simulation.mw17Literal_ModelsWitness.typed.{receipt_u0,
+                              receipt_u1}
+        replacing Tile.Simulation.mw17Literal_ModelsWitness with Tile.Simulation.ModelsWitness) :=
+            rfl
 
 theorem literal_field_forward_type :
     (literal_const_type% @Tile.Simulation.ModelsWitness.forward.{receipt_u0, receipt_u1}) =
-      (literal_record_type% @Tile.Simulation.mw17Literal_ModelsWitness.forward.{receipt_u0, receipt_u1}
-        replacing Tile.Simulation.mw17Literal_ModelsWitness with Tile.Simulation.ModelsWitness) := rfl
+      (literal_record_type% @Tile.Simulation.mw17Literal_ModelsWitness.forward.{receipt_u0,
+                              receipt_u1}
+        replacing Tile.Simulation.mw17Literal_ModelsWitness with Tile.Simulation.ModelsWitness) :=
+            rfl
 
 theorem literal_field_backward_type :
     (literal_const_type% @Tile.Simulation.ModelsWitness.backward.{receipt_u0, receipt_u1}) =
-      (literal_record_type% @Tile.Simulation.mw17Literal_ModelsWitness.backward.{receipt_u0, receipt_u1}
-        replacing Tile.Simulation.mw17Literal_ModelsWitness with Tile.Simulation.ModelsWitness) := rfl
+      (literal_record_type% @Tile.Simulation.mw17Literal_ModelsWitness.backward.{receipt_u0,
+                              receipt_u1}
+        replacing Tile.Simulation.mw17Literal_ModelsWitness with Tile.Simulation.ModelsWitness) :=
+            rfl
 
 end MW17.Compatibility.Records.Simulation_ModelsWitness
 

@@ -16,19 +16,21 @@ public import Tile.Construction.Intake.DeliveryPayload
 ## (A) The terminal probe row is the block height (`val_seedProbe`)
 
 Every delivered word carries the probe digits `seedProbe n = paddedBitsLE wh (heightR5 n)`
-(`Tile.Construction.Intake.DeliveryPayload.completedInput.ds`, `Tile.Construction.Seed.Input.seedInput.ds`; the chain spends only
-counters, `Tile.Construction.Chain.Word.spentContent`).  `val_paddedBitsLE`: the value of the padded digits is
-`v mod 2^w`; `heightR5_lt`: the width fixed point (`Tile.Construction.Model.Scale.widths_fixed`) makes the height
-fit, `heightR5 n < 2 ^ (widths n).2`.  So `val (seedProbe n) = heightR5 n` and the terminal row
-`val ds` is `hz n` for every delivered word: RET's vertical parameter is fixed by the code size,
-`Tile.Construction.Return.RetResidue.retLane_eq_retFrame` stands as is (`m = heightR5 D.n`,
-`completed_terminal_row`, `seed_terminal_row`).  The coupling `M = 6 |ds| + 17` holds too
+(`Tile.Construction.Intake.DeliveryPayload.completedInput.ds`,
+`Tile.Construction.Seed.Input.seedInput.ds`; the chain spends only counters,
+`Tile.Construction.Chain.Word.spentContent`).  `val_paddedBitsLE`: the value of the padded digits is
+`v mod 2^w`; `heightR5_lt`: the width fixed point (`Tile.Construction.Model.Scale.widths_fixed`)
+makes the height fit, `heightR5 n < 2 ^ (widths n).2`.  So `val (seedProbe n) = heightR5 n` and the
+terminal row `val ds` is `hz n` for every delivered word: RET's vertical parameter is fixed by the
+code size, `Tile.Construction.Return.RetResidue.retLane_eq_retFrame` stands as is (`m = heightR5
+D.n`, `completed_terminal_row`, `seed_terminal_row`).  The coupling `M = 6 |ds| + 17` holds too
 (`|seedProbe n| = (widths n).2`, `r5M n = 17 + 6 (widths n).2`).
 
 ## (B) The thread-0 bridge as a forced route in `D.simulator` (`apex_runJ`)
 
-The bridge `apexSched` of `Tile.Construction.Intake.TailConcrete` (RACE55 roles `apex par k`, frame `2`) runs in
-the native simulator as a regional declared run, by `Tile.Construction.Return.RetNativeJ.route_regionalDecl` and
+The bridge `apexSched` of `Tile.Construction.Intake.TailConcrete` (RACE55 roles `apex par k`, frame
+`2`) runs in the native simulator as a regional declared run, by
+`Tile.Construction.Return.RetNativeJ.route_regionalDecl` and
 `Tile.Construction.Passes.Out.BtermLiftJ.routeOK_of_good`:
 
 * geometry, proved: the bridge offsets follow the roles' ports (`geo_out`, `geo_in`: each
@@ -40,8 +42,8 @@ the native simulator as a regional declared run, by `Tile.Construction.Return.Re
   (`apexTile_face`, `incomingTiles_of_blank`);
 * carried, the receiver census `ApexLaw s par`: the output face of `apex k` admits exactly
   `apex (k+1)` in the native stock, and the tip's output face exactly the claim of side `s`
-  (the label-ownership fact of the RACE55 bridge labels in `Tile.Construction.Labels.Inventory`; same status as
-  `RetLaw`).
+  (the label-ownership fact of the RACE55 bridge labels in `Tile.Construction.Labels.Inventory`;
+  same status as `RetLaw`).
 * `apex_runJ`: from the terminal fork occupied, the bridge cells and the centre vacant, and
   RACE55 `apex par 0` the only attachment inside a window `V` containing the bridge but not the
   centre, the bridge runs as a `RegionalDeclRun V` ending with nothing attachable inside `V`
@@ -50,10 +52,11 @@ the native simulator as a regional declared run, by `Tile.Construction.Return.Re
 
 ## (C) The P5 run in the lane frame: the transport needed
 
-`Tile.Construction.Native.RotatedRef.lean` (the generic rotated-reference construction) is not in the tree.  The lemma
-the P5 piece needs is stated as `RotatedWindowTransport` (§C): a window run of the pulled-back
-system `rotateSystem q⁻¹ (translateSystem (-c) U)` is a window run of `U` at the moved cells
-with the turned tiles.  With it, `P5PassU.p5_run` in the pulled-back system gives `P5LaneRun`.
+`Tile.Construction.Native.RotatedRef.lean` (the generic rotated-reference construction) is not in
+the tree.  The lemma the P5 piece needs is stated as `RotatedWindowTransport` (§C): a window run of
+the pulled-back system `rotateSystem q⁻¹ (translateSystem (-c) U)` is a window run of `U` at the
+moved cells with the turned tiles.  With it, `P5PassU.p5_run` in the pulled-back system gives
+`P5LaneRun`.
 
 No `sorry`, `axiom` or `native_decide`; no `decide` over stock or generated tables.
 -/
@@ -84,17 +87,20 @@ theorem val_paddedBitsLE : ∀ (w v : ℕ), val (paddedBitsLE w v) = v % 2 ^ w
       rcases Nat.mod_two_eq_zero_or_one v with h | h <;> simp [h]
 
 /-- **The height fits its width** (the width fixed point). -/
-theorem heightR5_lt (n : ℕ) : Tile.Construction.Model.Scale.heightR5 n < 2 ^ (Tile.Construction.Model.Scale.widths n).2 := by
+theorem heightR5_lt (n : ℕ) : Tile.Construction.Model.Scale.heightR5 n < 2 ^
+    (Tile.Construction.Model.Scale.widths n).2 := by
   have hf := congrArg Prod.snd (Tile.Construction.Model.Scale.widths_fixed n)
   simp only [Tile.Construction.Model.Scale.widthStep] at hf
   have hs := Nat.lt_size_self (Tile.Construction.Model.Scale.heightR5 n)
-  have hle : Nat.size (Tile.Construction.Model.Scale.heightR5 n) ≤ (Tile.Construction.Model.Scale.widths n).2 := by
+  have hle : Nat.size (Tile.Construction.Model.Scale.heightR5 n) ≤
+      (Tile.Construction.Model.Scale.widths n).2 := by
     rw [← hf]; exact le_max_right _ _
   exact lt_of_lt_of_le hs (Nat.pow_le_pow_right (by norm_num) hle)
 
 /-- **The delivered probe digits encode the block height.** -/
 theorem val_seedProbe (n : ℕ) :
-    val (Tile.Construction.Seed.MacroSeedWord.seedProbe n) = Tile.Construction.Model.Scale.heightR5 n := by
+    val (Tile.Construction.Seed.MacroSeedWord.seedProbe n) =
+        Tile.Construction.Model.Scale.heightR5 n := by
   rw [Tile.Construction.Seed.MacroSeedWord.seedProbe, val_paddedBitsLE]
   exact Nat.mod_eq_of_lt (heightR5_lt n)
 
@@ -133,7 +139,8 @@ theorem geo_out (k : Fin 55) : offN k.val + Direction.step (aOut k) = offN (k.va
   rcases Nat.lt_or_ge k.val 18 with h | h
   · rw [if_pos h, if_pos (by omega : k.val ≤ 18), if_pos (by omega : k.val + 1 ≤ 18)]
     funext i
-    fin_cases i <;> simp [Tile.Construction.Race.Race55Source.xp, Direction.step, AxisSign.coefficient]
+    fin_cases i <;> simp [Tile.Construction.Race.Race55Source.xp, Direction.step,
+        AxisSign.coefficient]
     ring
   · rw [if_neg (by omega : ¬ k.val < 18), if_neg (by omega : ¬ k.val + 1 ≤ 18)]
     rcases Nat.lt_or_ge (k.val + 1) 55 with h2 | h2
@@ -168,7 +175,8 @@ theorem offN_inj {a b : ℕ} (ha : a ≤ 55) (hb : b ≤ 55) (h : offN a = offN 
 role's face `e`, spelled. -/
 theorem apexTile_face (s : Fin 4) (par : Bool) (k : Fin 55) (e : Direction 3) :
     apexTile s par k (rotD 2 s e) =
-      ((nativeTile (.apex par k) e).map (fun g => Tile.Construction.Race.Race55Source.spell (s, g))).map
+      ((nativeTile (.apex par k) e).map (fun g => Tile.Construction.Race.Race55Source.spell
+          (s, g))).map
         (Tile.Construction.Frames.Frozen.label 2) := by
   simp only [apexTile, Tile.Construction.Frames.Frozen.tile]
   rw [Tile.Construction.Family.FamNativeCentre.stringFamily_face]
@@ -179,7 +187,8 @@ theorem apexTile_face (s : Fin 4) (par : Bool) (k : Fin 55) (e : Direction 3) :
 /-! ### The receiver census (carried) and the run -/
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
-  (D : R5CodeData Tile.Construction.Platform.TileNumbering.platform Tile.Construction.Platform.TileNumbering.tileIndex code
+  (D : R5CodeData Tile.Construction.Platform.TileNumbering.platform
+      Tile.Construction.Platform.TileNumbering.tileIndex code
     hcode)
 
 /-- **Carried: the native receiver census of the bridge of side `s`, parity `par`** (frame

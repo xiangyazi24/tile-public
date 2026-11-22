@@ -55,11 +55,13 @@ theorem noAt_resetToken (token : ResetToken) :
   | dormant s =>
     cases hv : Tile.Construction.Passes.Delay.StateView.view s with
     | idle ph =>
-      simp only [Tile.Construction.Passes.Delay.NorthSpelling.resetTokenSpell,hv,Bool.false_eq_true,↓reduceIte]
+      simp only [Tile.Construction.Passes.Delay.NorthSpelling.resetTokenSpell,hv,Bool.false_eq_true,
+          ↓reduceIte]
       unfold NoAt; decide
     | output ph first held seen =>
       cases seen <;> cases held <;>
-        simp only [Tile.Construction.Passes.Delay.NorthSpelling.resetTokenSpell,hv,Bool.false_eq_true,↓reduceIte]
+        simp only [Tile.Construction.Passes.Delay.NorthSpelling.resetTokenSpell,hv,
+            Bool.false_eq_true,↓reduceIte]
       all_goals first
       | (unfold NoAt; decide)
       | (simp only [noAt_append_iff,noAt_nat,and_true]
@@ -73,7 +75,8 @@ theorem noAt_reset (μ : Mode) (p : Parity) (token : ResetToken) :
 
 theorem noAt_tail (μ : Mode) (p : Parity) (k : DKey) :
     NoAt (Tile.Construction.Passes.Delay.Spelling.routeSpell μ p k .tailFork) := by
-  unfold Tile.Construction.Passes.Delay.Spelling.routeSpell Tile.Construction.Passes.Delay.Spelling.routePortSpell
+  unfold Tile.Construction.Passes.Delay.Spelling.routeSpell
+      Tile.Construction.Passes.Delay.Spelling.routePortSpell
   simp only [noAt_append_iff,noAt_mode,noAt_parity,noAt_key,and_true]
   unfold NoAt; decide
 
@@ -151,7 +154,8 @@ theorem keySpell_injective : Function.Injective keySpell := by
   | dormant =>
     cases b with
     | idle n => exact False.elim (keySpell_idle_ne_dormant n h.symm)
-    | deposit n bit first final => exact False.elim (keySpell_deposit_ne_dormant n bit first final h.symm)
+    | deposit n bit first final => exact False.elim (keySpell_deposit_ne_dormant n bit first
+        final h.symm)
     | dormant => rfl
 
 /-- Every dormant-token branch has a distinct source constructor head.
@@ -184,10 +188,12 @@ theorem dormantToken_ne_live (s : DState) (k : DKey) (hk : k.live = true) :
     Tile.Construction.Passes.Delay.NorthSpelling.resetTokenSpell (.dormant s) ≠ keySpell k := by
   cases hv : Tile.Construction.Passes.Delay.StateView.view s with
   | idle ph =>
-    simpa only [Tile.Construction.Passes.Delay.NorthSpelling.resetTokenSpell,hv,Bool.false_eq_true,↓reduceIte] using invalidStem_ne_key k
+    simpa only [Tile.Construction.Passes.Delay.NorthSpelling.resetTokenSpell,hv,Bool.false_eq_true,
+        ↓reduceIte] using invalidStem_ne_key k
   | output ph first held seen =>
     cases seen <;> cases held <;>
-      simp only [Tile.Construction.Passes.Delay.NorthSpelling.resetTokenSpell,hv,Bool.false_eq_true,↓reduceIte]
+      simp only [Tile.Construction.Passes.Delay.NorthSpelling.resetTokenSpell,hv,Bool.false_eq_true,
+          ↓reduceIte]
     all_goals first
     | exact invalidStem_ne_key k
     | (simpa only [String.append_assoc] using
@@ -197,7 +203,8 @@ theorem dormantToken_ne_live (s : DState) (k : DKey) (hk : k.live = true) :
        exact dormantStem_ne_live "FZ" k hk)
 
 theorem resetToken_eq_live (t : ResetToken) (k : DKey) (hk : k.live = true)
-    (h : Tile.Construction.Passes.Delay.NorthSpelling.resetTokenSpell t = keySpell k) : t = .live k := by
+    (h : Tile.Construction.Passes.Delay.NorthSpelling.resetTokenSpell t = keySpell k) :
+        t = .live k := by
   cases t with
   | live k' => exact congrArg ResetToken.live (keySpell_injective h)
   | dormant s => exact False.elim (dormantToken_ne_live s k hk h)
@@ -212,7 +219,8 @@ theorem resetSpell_live_reflect (μ ν : Mode) (p q : Parity) (t : ResetToken) (
       Tile.Construction.Passes.Delay.NorthSpelling.resetTokenSpell t ++ "]~") (modeSpell μ)
     ("c43-r1-reset-start[" ++ paritySpell q ++ "," ++ keySpell k ++ "]~") (modeSpell ν)
     (by cases μ <;> cases ν <;> decide) h
-  have htail : paritySpell p ++ ("," ++ Tile.Construction.Passes.Delay.NorthSpelling.resetTokenSpell t) =
+  have htail : paritySpell p ++ ("," ++ Tile.Construction.Passes.Delay.NorthSpelling.resetTokenSpell
+      t) =
       paritySpell q ++ ("," ++ keySpell k) := by
     apply (String.append_right_inj "c43-r1-reset-start[").mp
     simpa only [String.append_assoc] using (String.append_left_inj "]~").mp hbody
@@ -223,7 +231,8 @@ theorem resetSpell_live_reflect (μ ν : Mode) (p q : Parity) (t : ResetToken) (
 
 theorem tailSpell_reflect (μ ν : Mode) (p q : Parity) (k l : DKey)
     (h : Tile.Construction.Passes.Delay.Spelling.routeSpell μ p k .tailFork =
-      Tile.Construction.Passes.Delay.Spelling.routeSpell ν q l .tailFork) : μ = ν ∧ p = q ∧ k = l := by
+      Tile.Construction.Passes.Delay.Spelling.routeSpell ν q l .tailFork) : μ = ν ∧ p = q ∧ k =
+          l := by
   obtain ⟨hbody,hmode⟩ := string_fixed_suffix_inj
     ("c43-r1-reset-tail-fork[" ++ paritySpell p ++ "]" ++ "#" ++ keySpell k ++ "~") (modeSpell μ)
     ("c43-r1-reset-tail-fork[" ++ paritySpell q ++ "]" ++ "#" ++ keySpell l ++ "~") (modeSpell ν)
@@ -239,15 +248,21 @@ theorem tailSpell_reflect (μ ν : Mode) (p q : Parity) (k l : DKey)
 
 theorem boundary_reset (μ : Mode) (p : Parity) (t : ResetToken) (j : Fin 4) :
     Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered (.resetStart μ p t) j =
-      Tile.Construction.Family.F0DelayTagged.render (Tile.Construction.Passes.Delay.NorthSpelling.resetStartSpell μ p t,j) := by
-  simp [Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered,Tile.Construction.Family.F0DelayTagged.taggedSpell,
-    Tile.Construction.Family.FrameAction.standard_rotLabel,Tile.Construction.Family.FrameAction.tagAdd,Tile.Construction.Passes.Delay.Spelling.spell]
+      Tile.Construction.Family.F0DelayTagged.render
+          (Tile.Construction.Passes.Delay.NorthSpelling.resetStartSpell μ p t,j) := by
+  simp [Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered,
+      Tile.Construction.Family.F0DelayTagged.taggedSpell,
+    Tile.Construction.Family.FrameAction.standard_rotLabel,
+        Tile.Construction.Family.FrameAction.tagAdd,Tile.Construction.Passes.Delay.Spelling.spell]
 
 theorem boundary_tail (μ : Mode) (p : Parity) (k : DKey) (j : Fin 4) :
     Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered (.route μ p k .tailFork) j =
-      Tile.Construction.Family.F0DelayTagged.render (Tile.Construction.Passes.Delay.Spelling.routeSpell μ p k .tailFork,j) := by
-  simp [Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered,Tile.Construction.Family.F0DelayTagged.taggedSpell,
-    Tile.Construction.Family.FrameAction.standard_rotLabel,Tile.Construction.Family.FrameAction.tagAdd,Tile.Construction.Passes.Delay.Spelling.spell]
+      Tile.Construction.Family.F0DelayTagged.render
+          (Tile.Construction.Passes.Delay.Spelling.routeSpell μ p k .tailFork,j) := by
+  simp [Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered,
+      Tile.Construction.Family.F0DelayTagged.taggedSpell,
+    Tile.Construction.Family.FrameAction.standard_rotLabel,
+        Tile.Construction.Family.FrameAction.tagAdd,Tile.Construction.Passes.Delay.Spelling.spell]
 
 #print axioms NoAt
 #print axioms noAt_append

@@ -8,8 +8,8 @@ import Tile.Construction.Tower.BirthStep
 /-!
 # Registered ancestors of a stage entry on the corrected tower
 
-`docs/r5-sender-fibre-proof.md` §2.4 (Lemma MC, item PathAnc) and review the source analysis §4.2.  A
-writer of a stage-entry need must be the source of a registration strictly earlier than the
+`docs/r5-sender-fibre-proof.md` §2.4 (Lemma MC, item PathAnc) and review the source analysis §4.2.
+A writer of a stage-entry need must be the source of a registration strictly earlier than the
 entry `c`.  On a tower `T : Tower raw n` with `rank c = n`, every registration of `T` is strictly
 earlier than `c`, so it suffices that the writer is *registered in `T`* (`Reg T s`).
 
@@ -31,7 +31,8 @@ set_option autoImplicit false
 namespace Tile.Construction.Tower.EntryAncestry
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
 
 noncomputable section
 
@@ -115,7 +116,8 @@ def RBefore (R' R : ReceiverRole hcode hseed ctx) : Prop :=
 
 /-- Phase bounds: probe rows are at most `height`, reset rows below it. -/
 theorem rPhase_bound (R : ReceiverRole hcode hseed ctx) :
-    (∀ r i, R = .probe r i → r.val ≤ ctx.height) ∧ (∀ r i, R = .reset r i → r.val < ctx.height) := by
+    (∀ r i, R = .probe r i → r.val ≤ ctx.height) ∧ (∀ r i, R = .reset r i → r.val <
+        ctx.height) := by
   refine ⟨fun r i _ => Nat.lt_succ_iff.mp r.isLt, fun r i _ => r.isLt⟩
 
 /-- **The keys determine the role.** -/
@@ -202,12 +204,14 @@ theorem not_before_q6_zero {R' : ReceiverRole hcode hseed ctx}
     {c : Fin ctx.original.bits.length} {i : Fin (ctx.q6Moves c).length}
     (hc : c.val = 0) (hi : i.val = 0) : ¬ RBefore R' (.q6 c i) := by
   intro h
-  (try simp only [RBefore, rPhase, rCol, rIdx, hc, hi, true_and, and_true, true_or, or_true] at h) <;> omega
+  (try simp only [RBefore, rPhase, rCol, rIdx, hc, hi, true_and, and_true, true_or, or_true]
+          at h) <;> omega
 
 set_option hygiene false in
 /-- Unfold the order keys and close by linear arithmetic. -/
 local macro "ord_tac" : tactic =>
-  `(tactic| ((try simp only [RBefore, rPhase, rCol, rIdx, true_and, and_true, true_or, or_true] at h ⊢) <;> omega))
+  `(tactic| ((try simp only [RBefore, rPhase, rCol, rIdx, true_and, and_true, true_or, or_true]
+                      at h ⊢) <;> omega))
 
 /-- **Every receiver edge is a cover of the source order.** -/
 theorem edge_cover {R₀ R : ReceiverRole hcode hseed ctx} (e : ReceiverEdge R₀ R)

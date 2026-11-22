@@ -163,7 +163,8 @@ import all Init.Data.Nat.Basic
 # SELECT skip rows: non-selected flag sites carry pass tiles
 
 This file lands steps 1-4 of the "minimal landing order" of an earlier analysis
-(`an earlier draft-answers/the source analysis-cbbe6293.md`, native common-String SELECT skip bridge).
+(`an earlier draft-answers/the source analysis-cbbe6293.md`, native common-String SELECT skip
+bridge).
 
 1. `pass_site_tile_of_not_selected` (the source analysis §2).  Along a declared run of a physical
    SELECT pass, the commit cell of every *non-selected* flag site holds exactly the
@@ -209,8 +210,8 @@ open Tile.Construction.Select.TakeSites
 /-! ## Byte absence and literal substitution with symbolic arguments
 
 `String.replace` is computed through the library search model
-(`Tile.Construction.Labels.StringReplaceCertificate.replace_of_certificate`).  A pattern cannot match at a
-position whose relevant byte is absent from the string, so the absence of one pattern
+(`Tile.Construction.Labels.StringReplaceCertificate.replace_of_certificate`).  A pattern cannot
+match at a position whose relevant byte is absent from the string, so the absence of one pattern
 byte from the symbolic pieces decides every search step. -/
 
 section Strings
@@ -437,7 +438,8 @@ private theorem store_first (odd bp : Bool) (a : String) :
 
 /-- The second placeholder, after a state name has been substituted for the first. -/
 private theorem store_second (odd bp : Bool) (s t : StateName) :
-    ("c43-r1-BF0" ++ storeHead odd ++ s.text ++ (storeMid odd bp ++ ("{1}" ++ storeEnd odd))).replace
+    ("c43-r1-BF0" ++ storeHead odd ++ s.text ++ (storeMid odd bp ++
+        ("{1}" ++ storeEnd odd))).replace
         "{1}" t.text =
       "c43-r1-BF0" ++ storeHead odd ++ s.text ++ storeMid odd bp ++ t.text ++ storeEnd odd := by
   have h0 : 0 < ("c43-r1-BF0" : String).utf8ByteSize := by decide
@@ -451,8 +453,8 @@ private theorem store_second (odd bp : Bool) (s t : StateName) :
   simp only [String.append_assoc] at h ⊢
   exact h
 
-/-- The two side substitutions of `Tile.Construction.Family.SelectSpelling.sideSpell` on a filled store
-label: one `BF0` occurrence, no `FUP0` occurrence (no `U` byte). -/
+/-- The two side substitutions of `Tile.Construction.Family.SelectSpelling.sideSpell` on a filled
+store label: one `BF0` occurrence, no `FUP0` occurrence (no `U` byte). -/
 private theorem store_side (d : Fin 4) (odd bp : Bool) (s t : StateName) :
     Tile.Construction.Family.SelectSpelling.sideSpell d
         ("c43-r1-BF0" ++ storeHead odd ++ s.text ++ storeMid odd bp ++ t.text ++ storeEnd odd) =
@@ -475,7 +477,8 @@ private theorem store_side (d : Fin 4) (odd bp : Bool) (s t : StateName) :
     exact NoByte.append (NoByte.append (NoByte.append (NoByte.append
       (hB _ (Or.inl rfl) b hb) hs) (hB _ (Or.inr (Or.inl rfl)) b hb)) ht)
       (hB _ (Or.inr (Or.inr rfl)) b hb)
-  have hne : 0 < (storeHead odd ++ s.text ++ storeMid odd bp ++ t.text ++ storeEnd odd).utf8ByteSize := by
+  have hne : 0 < (storeHead odd ++ s.text ++ storeMid odd bp ++ t.text ++
+      storeEnd odd).utf8ByteSize := by
     have : 0 < (storeEnd odd).utf8ByteSize := by cases odd <;> decide
     simp only [String.utf8ByteSize_append]
     omega
@@ -497,8 +500,10 @@ private theorem store_final (d : Fin 4) (odd bp : Bool) (s t : StateName) :
   rw [wrap_eq]
   apply String.toList_injective
   cases odd <;> cases bp <;>
-    simp [storeHead, storeMid, storeEnd, Tile.Construction.Labels.SourceSpell.lab, stateSpell, bitText,
-      Tile.Construction.Labels.SourceSpell.Parity.text, String.intercalate_cons_cons, String.intercalate_singleton,
+    simp [storeHead, storeMid, storeEnd, Tile.Construction.Labels.SourceSpell.lab, stateSpell,
+        bitText,
+      Tile.Construction.Labels.SourceSpell.Parity.text, String.intercalate_cons_cons,
+          String.intercalate_singleton,
       String.toList_append, List.append_assoc]
 
 /-- **Step 3 (the source analysis §3.2).**  If both state indices of a row look up to source
@@ -511,7 +516,8 @@ theorem renderedCommit_store_spelling_of_rowNames (d : Fin 4) (odd bp : Bool)
     (ht : Tile.Construction.Family.SelectSpelling.stationNames[r.t]? = some t.text) :
     Tile.Construction.Family.SelectSpelling.spell d (odd, (storeClass odd bp, [r.s, r.t])) =
       storeLabel d (if odd then .o else .e) bp s t := by
-  have hn : Tile.Construction.Family.SelectSpelling.nativeSpell? odd (storeClass odd bp, [r.s, r.t]) =
+  have hn : Tile.Construction.Family.SelectSpelling.nativeSpell? odd
+      (storeClass odd bp, [r.s, r.t]) =
       some (((storeTemplate odd bp).replace "{0}" s.text).replace "{1}" t.text) :=
     (nativeSpell_store odd bp r.s r.t _).mpr ⟨_, hs, _, ht, rfl⟩
   unfold Tile.Construction.Family.SelectSpelling.spell

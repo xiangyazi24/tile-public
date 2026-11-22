@@ -60,8 +60,11 @@ theorem readGuard_shift (bit : Bool) :
           (Tile.Construction.Passes.Fup.Fup.readGuardCell bit)) =
       Position.translate (pos 0 17 7) (Tile.Construction.Passes.Delay.Driver.readGuard bit) := by
   cases bit <;> funext axis <;> fin_cases axis <;>
-    simp [Tile.Construction.Passes.Fup.PieceGenerated.cellPos, Tile.Construction.Passes.Fup.PieceGenerated.pos,
-      Tile.Construction.Passes.Fup.SeamTables.shiftV, Tile.Construction.Passes.Fup.Fup.readGuardCell, Tile.Construction.Passes.Delay.Driver.readGuard,
+    simp [Tile.Construction.Passes.Fup.PieceGenerated.cellPos,
+        Tile.Construction.Passes.Fup.PieceGenerated.pos,
+      Tile.Construction.Passes.Fup.SeamTables.shiftV,
+          Tile.Construction.Passes.Fup.Fup.readGuardCell,
+          Tile.Construction.Passes.Delay.Driver.readGuard,
       Position.translate, pos, Matrix.vecHead, Matrix.vecTail]
 
 private theorem translate_comm (a b p : Position 3) :
@@ -105,7 +108,8 @@ theorem fupStation_read_local_mem (root : Dispatch.Root) (previous : Fin 9)
     (column : Fin (root.fupWord previous).bits.length) :
     Position.translate (pos 0 17 7)
         (Position.translate (columnOrigin (root.fupWord previous).bits.length column.val)
-          (Tile.Construction.Passes.Delay.Driver.readGuard ((root.fupWord previous).bits.get column))) ∈
+          (Tile.Construction.Passes.Delay.Driver.readGuard ((root.fupWord previous).bits.get
+              column))) ∈
       (Dispatch.SourcePiece.fupStation root previous column).moves.map Prod.fst := by
   have member := fupStation_shifted_read_local_mem root previous column
   rw [fup_stationOrigin_eq_columnOrigin] at member
@@ -119,10 +123,12 @@ theorem fup_read_column_mem (root : Dispatch.Root)
     (column : Fin (root.fupWord current).bits.length) :
     (root.fupFrame current).place
         (Position.translate (columnOrigin (root.fupWord current).bits.length column.val)
-          (Tile.Construction.Passes.Delay.Driver.readGuard ((root.fupWord current).bits.get column))) ∈
+          (Tile.Construction.Passes.Delay.Driver.readGuard ((root.fupWord current).bits.get
+              column))) ∈
       (Dispatch.SourcePiece.fupStation root previous column).moves.map
         (fun move => (root.fupFrame previous).place move.1) := by
-  rw [Tile.Construction.Passes.Fup.HeadStopGeometry.fup_place_from_previous root previous current step]
+  rw [Tile.Construction.Passes.Fup.HeadStopGeometry.fup_place_from_previous root previous current
+      step]
   have member := fupStation_read_local_mem root previous column
   have placed := List.mem_map_of_mem (f := (root.fupFrame previous).place) member
   set_option backward.isDefEq.respectTransparency false in
@@ -196,8 +202,10 @@ set_option autoImplicit false
 namespace Tile.Construction.Passes.Fup.FanReadCover
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
 open Tile.Construction.Passes.Out.OutgoingSource
 
 noncomputable section
@@ -354,7 +362,8 @@ theorem fupZeroSegment_completed_prefix {raw : RawSkeleton history} {N : Nat}
       generalize hparent : (T.1 parent hpN).source = parentSource at edge
       cases edge with
       | selectDispatch old choice after oldRoot oldPhase oldColumn oldTrace oldPiece
-          body last word sender job version anchor side parity frame zero columnZero first pending =>
+          body last word sender job version anchor side parity frame zero columnZero first
+              pending =>
         rw [hpiece] at oldPiece
         cases oldPiece
       | dispatch before after successor =>
@@ -400,7 +409,8 @@ theorem fupPrefix_last_station {raw : RawSkeleton history} {N : Nat}
       generalize hparent : (T.1 parent hpN).source = parentSource at edge
       cases edge with
       | selectDispatch old choice after oldRoot oldPhase oldColumn oldTrace oldPiece
-          body last word sender job version anchor side parity frame zero columnZero first pending =>
+          body last word sender job version anchor side parity frame zero columnZero first
+              pending =>
         rw [hpiece] at oldPiece
         cases oldPiece
       | dispatch before after successor =>
@@ -447,7 +457,8 @@ theorem fupStation_earlier_column {raw : RawSkeleton history} {N : Nat}
       generalize hparent : (T.1 parent hpN).source = parentSource at edge
       cases edge with
       | selectDispatch old choice after oldRoot oldPhase oldColumn oldTrace oldPiece
-          body last word sender job version anchor side parity frame zero columnZero first pending =>
+          body last word sender job version anchor side parity frame zero columnZero first
+              pending =>
         rw [hpiece] at oldPiece
         cases oldPiece
       | dispatch before after successor =>
@@ -488,7 +499,8 @@ theorem fupHead_completed_station {raw : RawSkeleton history} {N : Nat}
   let zeroSegment : Fin (root.fupWord pass).bits.length := ⟨0, positive⟩
   obtain ⟨segmentEnd, hsegmentN, segmentSource, hsegmentRank, hsegmentReg,
       hsegmentPiece, hsegmentLast⟩ :=
-    Tile.Construction.Passes.Fup.FanExitCapCover.fupHead_completed_segment T terminal ht final registered
+    Tile.Construction.Passes.Fup.FanExitCapCover.fupHead_completed_segment T terminal ht final
+        registered
       root pass piece zeroSegment
   obtain ⟨resetEnd, hresetN, resetSource, hresetRank, hresetReg, hresetPiece, hresetLast⟩ :=
     fupZeroSegment_completed_prefix T (history.rank segmentEnd) segmentEnd hsegmentN rfl
@@ -520,8 +532,10 @@ set_option autoImplicit false
 namespace Tile.Construction.Passes.Fup.FanReadCover
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
 open Tile.Construction.Passes.Out.OutgoingSource Tile.Construction.Tower.BlockedOccupied
 
 noncomputable section
@@ -592,7 +606,8 @@ theorem fupStation_prior_writer {raw : RawSkeleton history} {N : Nat}
       generalize hparent : (T.1 parent hpN).source = parentSource at edge
       cases edge with
       | selectDispatch old choice after oldRoot oldPhase oldColumn oldTrace oldPiece
-          body last word sender job version anchor side parity frame zero columnZero first pending =>
+          body last word sender job version anchor side parity frame zero columnZero first
+              pending =>
         rw [hpiece] at oldPiece
         cases oldPiece
       | dispatch before after successor =>
@@ -641,8 +656,10 @@ set_option autoImplicit false
 namespace Tile.Construction.Passes.Fup.FanReadCover
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
 open Tile.Construction.Passes.Out.OutgoingSource
 
 noncomputable section

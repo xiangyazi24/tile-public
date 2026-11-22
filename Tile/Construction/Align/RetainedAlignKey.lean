@@ -9,7 +9,8 @@ import Tile.Construction.Select.SeamLifts
 /-!
 # Actual retained SELECT-return ALIGN key
 
-Originally published Verified by the designated development CHECK with actual public types and allowed axioms.
+Originally published Verified by the designated development CHECK with actual public types and
+allowed axioms.
 
 This draft extracts the actual-path end-check calculation already performed in
 Tile.Construction.Select.Output.path_output. It retains the original exit, row, trace, and end
@@ -44,14 +45,18 @@ key. This is the initial actual-trace portion of SelectOutput.path_output, keepi
 its terminal end-check equation instead of discarding it after proving taken. -/
 theorem actual_path_key_align (i : Fin 4) (dig : Bool × Bool) (cb : List (List (Bool × Bool)))
     (probe : List Bool) (p : ℕ) (s : Fin 4) (hp : 1 ≤ p ∧ p ≤ code.tiles.length)
-    (hfr : Framed (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig cb probe))
+    (hfr : Framed (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig cb
+        probe))
     (v : List Bool) (hv : v = Tile.Construction.Select.Payload.rowWord code hcode dig cb probe p s)
     (L : Nat) (hL : L + 1 = v.length) (out events : List Bool) (u : Nat)
-    (hpath : EffectPath (Tile.Construction.Family.Select.evenData i) namedTakeB 3 (v.take L) out events u)
-    (r : Row) (hr : r ∈ (Tile.Construction.Family.Select.evenData i).rows) (hs : r.s = u) (hb : v[L]? = some r.b)
+    (hpath : EffectPath (Tile.Construction.Family.Select.evenData i) namedTakeB 3 (v.take L) out
+        events u)
+    (r : Row) (hr : r ∈ (Tile.Construction.Family.Select.evenData i).rows) (hs : r.s = u)
+        (hb : v[L]? = some r.b)
     (hlive : (Tile.Construction.Family.Select.evenData i).keyOf r.t < 4) :
     (Tile.Construction.Family.Select.evenData i).keyOf r.t = 0 := by
-  set cc := Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig cb probe with hcc
+  set cc := Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig cb probe with
+      hcc
   set body := rowF cc (selInMarks (p,s))
   have hv' : v = true :: (body ++ [Sym.E]).flatMap encF := by
     rw [hv,Tile.Construction.Select.Payload.rowWord,render_eq_rowF]
@@ -79,9 +84,11 @@ theorem actual_path_key_align (i : Fin 4) (dig : Bool × Bool) (cb : List (List 
     have hhead : EffectPath (Tile.Construction.Family.Select.evenData i) namedTakeB 3 [true] [r0.bp]
         [namedTakeB 3 true r0.bp r0.t] r0.t :=
       .cons 3 true [] [] [] r0.t r0 hr0 hs0 hb0 hk0 (.nil r0.t)
-    obtain ⟨hout0,-,hcode0⟩ := hFact.header_reverse r0.t [r0.bp] [namedTakeB 3 true r0.bp r0.t] hhead
+    obtain ⟨hout0,-,hcode0⟩ := hFact.header_reverse r0.t [r0.bp] [namedTakeB 3 true r0.bp r0.t]
+        hhead
     obtain ⟨body',used,q',u',o₂,e₁,e₂,hrun,ho,-,hcode',hE5⟩ :=
-      select_body_split _ _ _ hFact body ph0 Tile.Construction.Select.Select.Data.q0 r0.t halpha hph hcode0
+      select_body_split _ _ _ hFact body ph0 Tile.Construction.Select.Select.Data.q0 r0.t halpha hph
+          hcode0
         ((encF Sym.E).take 5) out' events' u hrest
     rw [hfin] at hcode'
     have hx := mem_of_lookupCode hcode'
@@ -109,8 +116,10 @@ theorem actual_path_key_align (i : Fin 4) (dig : Bool × Bool) (cb : List (List 
       have hne' : (sig q').2.2.2 = false := by simpa using hne
       simp only [hne',Bool.false_eq_true,
         evenData_liveKeys] at hkey
-      have : (Tile.Construction.Family.Select.evenData i).keyOf r.t = 0 ∨ (Tile.Construction.Family.Select.evenData i).keyOf r.t = 1 ∨
-          (Tile.Construction.Family.Select.evenData i).keyOf r.t = 2 ∨ (Tile.Construction.Family.Select.evenData i).keyOf r.t = 3 := by
+      have : (Tile.Construction.Family.Select.evenData i).keyOf r.t = 0 ∨
+          (Tile.Construction.Family.Select.evenData i).keyOf r.t = 1 ∨
+          (Tile.Construction.Family.Select.evenData i).keyOf r.t = 2 ∨
+              (Tile.Construction.Family.Select.evenData i).keyOf r.t = 3 := by
         omega
       rcases this with h | h | h | h <;> rw [h] at hkey <;> simp at hkey
     rw [Tile.Construction.Select.Continuation.tab_keyALIGN] at hkey
@@ -119,10 +128,12 @@ theorem actual_path_key_align (i : Fin 4) (dig : Bool × Bool) (cb : List (List 
 /-- The actual supplied CbpExit has ALIGN key. No existential exit is chosen. -/
 theorem select_exit_key_align
     {word : Tile.Construction.Passes.Out.OutgoingSource.WordVersion} {side : Fin 4} {odd : Bool}
-    (exit : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.CbpExit word side odd 3) (hodd : odd = false)
+    (exit : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.CbpExit word side odd 3)
+        (hodd : odd = false)
     (dig : Bool × Bool) (cb : List (List (Bool × Bool))) (probe : List Bool)
     (p : ℕ) (s : Fin 4) (hp : 1 ≤ p ∧ p ≤ code.tiles.length)
-    (hfr : Framed (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig cb probe))
+    (hfr : Framed (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig cb
+        probe))
     (hw : word.bits = Tile.Construction.Select.Payload.rowWord code hcode dig cb probe p s) :
     exit.key = .align := by
   subst hodd
@@ -146,7 +157,8 @@ theorem select_exit_key_align
 
 section Tower
 
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain
 open Tile.Construction.Passes.Out.OutgoingSource (EntryRef)
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}

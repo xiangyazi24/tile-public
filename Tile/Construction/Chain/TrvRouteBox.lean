@@ -17,20 +17,21 @@ import all Init.Core
 /-!
 # The TRAVEL keyed return routes `TRVtdn{k}` lie in the R1 pass box
 
-`Tile.Construction.Travel.Cells` bounds the station cells of a TRAVEL pass; its route head is the last
-station's station-local `(31, 2, 0)`, leg-frame `(32L - 1, 2, 0)`.  This module bounds the
+`Tile.Construction.Travel.Cells` bounds the station cells of a TRAVEL pass; its route head is the
+last station's station-local `(31, 2, 0)`, leg-frame `(32L - 1, 2, 0)`.  This module bounds the
 rest of the pass: the keyed return route `TRVtdn{k}` (`k = 0, 1, 3`) that runs from the
 handoff back west to the gate handing over to `TDN.s`.
 
-**The route of `L` stations** is the serial route of `Tile.Construction.Passes.Delay.StructuralRouteGeometry`, unsheared,
-the same for every key and parity: the prefix (reset tail and tail fork, `preCells`), the east
-segment (`segCells true`) at the last station, an interior segment (`segCells false`) at
-slots `L - 1, …, 1`, then the head (`headCells`, last tile the gate), in the leg frame of
-`Tile.Construction.Travel.ChainTravelBox.legLocal` (`routeCells`).  Each piece is the polyline through its corners,
-the unsheared corner lists of the TDN route rule (`Tile.Construction.Passes.Tdn.TDNKGenerated.Rule.tailCorners`,
-`lowerCorners`, `headCorners`).  `routeList_eq` (in `R5TravelNumericBridge`) proves that these are
-the cells of the generated route pieces (`PassDriverTRVRouteGenerated`) of every key and
-parity, assembled as `routeList`.
+**The route of `L` stations** is the serial route of
+`Tile.Construction.Passes.Delay.StructuralRouteGeometry`, unsheared, the same for every key and
+parity: the prefix (reset tail and tail fork, `preCells`), the east segment (`segCells true`) at the
+last station, an interior segment (`segCells false`) at slots `L - 1, …, 1`, then the head
+(`headCells`, last tile the gate), in the leg frame of
+`Tile.Construction.Travel.ChainTravelBox.legLocal` (`routeCells`).  Each piece is the polyline
+through its corners, the unsheared corner lists of the TDN route rule
+(`Tile.Construction.Passes.Tdn.TDNKGenerated.Rule.tailCorners`, `lowerCorners`, `headCorners`).
+`routeList_eq` (in `R5TravelNumericBridge`) proves that these are the cells of the generated route
+pieces (`PassDriverTRVRouteGenerated`) of every key and parity, assembled as `routeList`.
 
 ## Results
 
@@ -63,7 +64,8 @@ inductive Key
   deriving DecidableEq
 
 /-- The prefix of the route (reset tail and tail fork), station frame of the last station. -/
-def preCells : List Tile.Construction.Model.Scale.Pt := polyline (Rule.tailCorners 31 0 ++ [((31, 8, 5) : Tile.Construction.Model.Scale.Pt)])
+def preCells : List Tile.Construction.Model.Scale.Pt :=
+    polyline (Rule.tailCorners 31 0 ++ [((31, 8, 5) : Tile.Construction.Model.Scale.Pt)])
 
 /-- A return segment (`east`: the first one): lower path, west chain and middle fork. -/
 def segCells (east : Bool) : List Tile.Construction.Model.Scale.Pt :=
@@ -73,23 +75,27 @@ def segCells (east : Bool) : List Tile.Construction.Model.Scale.Pt :=
 def headCells : List Tile.Construction.Model.Scale.Pt := polyline (Rule.headCorners (-1) 0)
 
 /-- A cell moved by `d` along `x`. -/
-def shiftX (d : ℤ) (c : Tile.Construction.Model.Scale.Pt) : Tile.Construction.Model.Scale.Pt := (c.1 + d, c.2.1, c.2.2)
+def shiftX (d : ℤ) (c : Tile.Construction.Model.Scale.Pt) : Tile.Construction.Model.Scale.Pt :=
+    (c.1 + d, c.2.1, c.2.2)
 
 /-- **The keyed route of `L` stations in the leg frame**, in route order:
 prefix and east segment at the last station, interior segments at slots `L-1, …, 1`, head. -/
 def routeCells (L : ℕ) : List Tile.Construction.Model.Scale.Pt :=
   preCells.map (shiftX (32 * ((L : ℤ) - 1))) ++ (segCells true).map (shiftX (32 * ((L : ℤ) - 1))) ++
-    (List.range (L - 1)).reverse.flatMap (fun i : ℕ => (segCells false).map (shiftX (32 * (i : ℤ)))) ++
+    (List.range (L - 1)).reverse.flatMap (fun i : ℕ =>
+        (segCells false).map (shiftX (32 * (i : ℤ)))) ++
     headCells.map (shiftX 0)
 
 /-! ## 2. The piece extents (from the corners) -/
 
 theorem pre_box : ∀ c ∈ preCells, InReg 31 32 2 8 0 5 c :=
-  region_of_covers (covers_polyline (Rule.tailCorners 31 0 ++ [((31, 8, 5) : Tile.Construction.Model.Scale.Pt)]))
+  region_of_covers (covers_polyline (Rule.tailCorners 31 0 ++
+      [((31, 8, 5) : Tile.Construction.Model.Scale.Pt)]))
     (x0 := 31) (x1 := 32) (y0 := 2) (y1 := 8) (z0 := 0) (z1 := 5) (by decide +kernel)
 
 theorem seg_box (east : Bool) : ∀ c ∈ segCells east, InReg (-1) 32 8 19 (-1) 9 c :=
-  region_of_covers (covers_polyline (Rule.lowerCorners 31 0 east ++ [((-1, 8, 5) : Tile.Construction.Model.Scale.Pt)]))
+  region_of_covers (covers_polyline (Rule.lowerCorners 31 0 east ++
+      [((-1, 8, 5) : Tile.Construction.Model.Scale.Pt)]))
     (x0 := -1) (x1 := 32) (y0 := 8) (y1 := 19) (z0 := -1) (z1 := 9)
     (by cases east <;> decide +kernel)
 
@@ -127,7 +133,8 @@ theorem routeCells_tight (L : ℕ) (hL : 1 ≤ L) : ∀ c ∈ routeCells L, Rout
 
 /-- **The route of a word of `Lz n` symbols lies in the R1 pass box `stdBox n`** of the leg
 frame. -/
-theorem routeCells_stdBox (n : ℕ) (w : List Bool) (hL : (w.length : ℤ) = Tile.Construction.Chain.RetentionHome.Lz n) :
+theorem routeCells_stdBox (n : ℕ) (w : List Bool) (hL : (w.length : ℤ) =
+    Tile.Construction.Chain.RetentionHome.Lz n) :
     ∀ c ∈ routeCells w.length, Tile.Construction.Chain.Footprint.stdBox n c := by
   have h1 := (Tile.Construction.Chain.Footprint.params n).2.2.2.2.2
   intro c hc

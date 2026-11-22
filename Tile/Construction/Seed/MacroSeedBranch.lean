@@ -14,18 +14,19 @@ import all Tile.Construction.Seed.ColumnsTdnGenerated
 # P13: the branch-head column templates of the R5 macroseed
 
 In the R5 macroseed (`macroseed.py`, `build`) each residue branch is the column seed
-`Tile.Construction.Seed.Columns.seedManifest` of `seed_tdn12.build` (templates `Tile.Construction.Seed.ColumnsTdn.templates`,
-the even TDN_12 residue), except that its residue-local `SEEDC` at column coordinates
-`(-41, -39, 7)` is demoted to an ordinary seed node, the **branch head**, whose parent is
-the riser cell below it.  The only change to the
+`Tile.Construction.Seed.Columns.seedManifest` of `seed_tdn12.build` (templates
+`Tile.Construction.Seed.ColumnsTdn.templates`, the even TDN_12 residue), except that its
+residue-local `SEEDC` at column coordinates `(-41, -39, 7)` is demoted to an ordinary seed node,
+the **branch head**, whose parent is the riser cell below it.  The only change to the
 committed templates is therefore one face: the head gains `zm = SEED:zp` (face code `6`,
 label `5`), matching the riser's `zp = SEED:zp`.  (`P13-SEED-PLAN.md` §c.2.)
 
 * `branchTemplates`: the committed `templates` with that one face added (`headFix`).
 * `branchTemplates_checks : checksB branchTemplates = true`: the eight template checks
-  still hold, so every generic `Tile.Construction.Seed.Columns.seedManifest_*` theorem applies (connectivity,
-  position `Nodup`, stability).  Carried over from the committed
-  `Tile.Construction.Seed.ColumnsTdn.templates_checks` along `headFix` (`checksB_map`), with no second pass.
+  still hold, so every generic `Tile.Construction.Seed.Columns.seedManifest_*` theorem applies
+  (connectivity, position `Nodup`, stability).  Carried over from the committed
+  `Tile.Construction.Seed.ColumnsTdn.templates_checks` along `headFix` (`checksB_map`), with no
+  second pass.
 * `branchTemplates_bounds`: the coordinate facts the whole-seed disjointness proof uses:
   `-41 ≤ x ≤ 32`, `-39 ≤ y ≤ 25`, `-1 ≤ z ≤ 18`, `z ≠ -14`, and the only cell at
   `(x, y) = (-41, -39)` is the head at `z = 7`.  One `decide +kernel`.
@@ -56,7 +57,8 @@ one entry.  The template checks only use the face codes through `linkB`, and onl
 use (`checksB_map`).  The link of the head across `zm` is used by none of them: the head's
 parent lies across `yp` (`pd = 3`), and no entry lies below the head, in its own column or in
 the next one (`branchTemplates_bounds`).  So `branchTemplates_checks` follows from the
-committed `Tile.Construction.Seed.ColumnsTdn.templates_checks`, with no second pass over the templates. -/
+committed `Tile.Construction.Seed.ColumnsTdn.templates_checks`, with no second pass over the
+templates. -/
 
 section MapChecks
 
@@ -220,7 +222,8 @@ theorem head_mem : ∀ b l : Bool, headEntry ∈ branchTemplates b true l := fun
 
 /-- Positions, in generator order, of the committed `DST_ST` key, head-marker, gate,
 exit-guard and final exit-guard entries in `branchTemplates b f l` (the templates are the
-generated `Tile.Construction.Seed.ColumnsTdn` lists). A membership fact reads one position instead of searching. -/
+generated `Tile.Construction.Seed.ColumnsTdn` lists). A membership fact reads one position instead
+of searching. -/
 def keyIdx : Bool → Bool → Bool → ℕ
   | false, false, false => 79
   | false, false, true => 81
@@ -306,7 +309,8 @@ theorem headFix_link (e e' : Entry) (he : ∃ b f l, e ∈ tdnTemplates b f l)
 committed `Tile.Construction.Seed.ColumnsTdn.templates_checks` along `headFix`. -/
 theorem branchTemplates_checks : checksB branchTemplates = true :=
   checksB_map (F := headFix) (T := tdnTemplates) (P := fun e => ∃ b f l, e ∈ tdnTemplates b f l)
-    (fun b f l e he => ⟨b, f, l, he⟩) headFix_link headFix_keeps Tile.Construction.Seed.ColumnsTdn.templates_checks
+    (fun b f l e he => ⟨b, f, l, he⟩) headFix_link headFix_keeps
+        Tile.Construction.Seed.ColumnsTdn.templates_checks
 
 #print axioms branchTemplates_checks
 #print axioms head_mem

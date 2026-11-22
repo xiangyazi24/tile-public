@@ -68,7 +68,8 @@ private theorem bit (b : Bool) : NoM (Tile.Construction.Passes.Delay.WestSpellin
   cases b <;> simp [Tile.Construction.Passes.Delay.WestSpelling.bitSpell, NoM]
 
 private theorem sourceState (p : Tile.Construction.Passes.Delay.Control.Parity)
-    (s : Tile.Construction.Passes.Delay.Control.DState) : NoM (Tile.Construction.Passes.Delay.Control.sourceStateName p s) := by
+    (s : Tile.Construction.Passes.Delay.Control.DState) :
+        NoM (Tile.Construction.Passes.Delay.Control.sourceStateName p s) := by
   rw [Tile.Construction.Passes.Delay.FieldGrammar.sourceStateName_eq]
   exact append (append (parity p) (by simp [NoM])) (state s)
 
@@ -83,13 +84,18 @@ elab "tdm_delay_scalar" : tactic => do
   let s := t.consumeMData.appArg!
   let tac ←
     if s.isAppOf ``Tile.Construction.Passes.Delay.Control.stateName then `(tactic| exact state _)
-    else if s.isAppOf ``Tile.Construction.Passes.Delay.Control.sourceStateName then `(tactic| exact sourceState _ _)
+    else if s.isAppOf ``Tile.Construction.Passes.Delay.Control.sourceStateName then
+            `(tactic| exact sourceState _ _)
     else if s.isAppOf ``Tile.Construction.Passes.Delay.StateView.stateName then
       `(tactic| (change NoM (Tile.Construction.Passes.Delay.Control.stateName _); exact state _))
-    else if s.isAppOf ``Tile.Construction.Passes.Delay.WestSpelling.paritySpell then `(tactic| exact parity _)
-    else if s.isAppOf ``Tile.Construction.Passes.Delay.WestSpelling.modeSpell then `(tactic| exact mode _)
-    else if s.isAppOf ``Tile.Construction.Passes.Delay.WestSpelling.bitSpell then `(tactic| exact bit _)
-    else if s.isAppOf ``Tile.Construction.Passes.Delay.WestSpelling.keySpell then `(tactic| exact key _)
+    else if s.isAppOf ``Tile.Construction.Passes.Delay.WestSpelling.paritySpell then
+            `(tactic| exact parity _)
+    else if s.isAppOf ``Tile.Construction.Passes.Delay.WestSpelling.modeSpell then
+            `(tactic| exact mode _)
+    else if s.isAppOf ``Tile.Construction.Passes.Delay.WestSpelling.bitSpell then
+            `(tactic| exact bit _)
+    else if s.isAppOf ``Tile.Construction.Passes.Delay.WestSpelling.keySpell then
+            `(tactic| exact key _)
     else `(tactic| tdm_delay_noM_step)
   Lean.Elab.Tactic.evalTactic tac
 
@@ -108,21 +114,27 @@ elab "tdm_delay_port_step" : tactic => do
   let t ← Lean.Elab.Tactic.getMainTarget
   let s := t.consumeMData.appArg!
   let tac ←
-    if s.isAppOf ``Tile.Construction.Passes.Delay.NorthSpelling.transitionTuple then `(tactic| exact transition _)
-    else if s.isAppOf ``Tile.Construction.Passes.Delay.NorthSpelling.storeEdgeSpell then `(tactic| exact store _)
+    if s.isAppOf ``Tile.Construction.Passes.Delay.NorthSpelling.transitionTuple then
+        `(tactic| exact transition _)
+    else if s.isAppOf ``Tile.Construction.Passes.Delay.NorthSpelling.storeEdgeSpell then
+            `(tactic| exact store _)
     else `(tactic| tdm_delay_scalar)
   Lean.Elab.Tactic.evalTactic tac
 
 macro "tdm_delay_ports" : tactic => `(tactic| repeat' tdm_delay_port_step)
 
-private theorem north (mu : Tile.Construction.Passes.Delay.Control.Mode) (g : Tile.Construction.Passes.Delay.Core.NorthPort) :
+private theorem north (mu : Tile.Construction.Passes.Delay.Control.Mode)
+    (g : Tile.Construction.Passes.Delay.Core.NorthPort) :
     NoM (Tile.Construction.Passes.Delay.NorthSpelling.spell mu g) := by
   cases g <;> dsimp only [Tile.Construction.Passes.Delay.NorthSpelling.spell,
-    Tile.Construction.Passes.Delay.NorthSpelling.portSpell, Tile.Construction.Passes.Delay.NorthSpelling.northBase]
+    Tile.Construction.Passes.Delay.NorthSpelling.portSpell,
+        Tile.Construction.Passes.Delay.NorthSpelling.northBase]
   all_goals tdm_delay_ports
 
-private theorem guide (mu : Tile.Construction.Passes.Delay.Control.Mode) (p : Tile.Construction.Passes.Delay.Control.Parity)
-    (s : Tile.Construction.Passes.Delay.Control.DState) (g : Tile.Construction.Passes.Delay.Core.GuidePort) :
+private theorem guide (mu : Tile.Construction.Passes.Delay.Control.Mode)
+    (p : Tile.Construction.Passes.Delay.Control.Parity)
+    (s : Tile.Construction.Passes.Delay.Control.DState)
+        (g : Tile.Construction.Passes.Delay.Core.GuidePort) :
     NoM (Tile.Construction.Passes.Delay.NorthSpelling.guidePortSpell mu p s g) := by
   cases g <;> dsimp only [Tile.Construction.Passes.Delay.NorthSpelling.guidePortSpell]
   all_goals tdm_delay_fields
@@ -130,18 +142,23 @@ private theorem guide (mu : Tile.Construction.Passes.Delay.Control.Mode) (p : Ti
 private theorem west (g : Tile.Construction.Passes.Delay.West.WestLabel) :
     NoM (Tile.Construction.Passes.Delay.WestSpelling.spell g) := by
   cases hp : g.port <;>
-    dsimp only [Tile.Construction.Passes.Delay.WestSpelling.spell, Tile.Construction.Passes.Delay.WestSpelling.portSpell] <;>
+    dsimp only [Tile.Construction.Passes.Delay.WestSpelling.spell,
+        Tile.Construction.Passes.Delay.WestSpelling.portSpell] <;>
     rw [hp]
   all_goals dsimp only []
   all_goals tdm_delay_fields
 
-private theorem route (mu : Tile.Construction.Passes.Delay.Control.Mode) (p : Tile.Construction.Passes.Delay.Control.Parity)
-    (k : Tile.Construction.Passes.Delay.Control.DKey) (g : Tile.Construction.Passes.Delay.Core.RoutePort) :
+private theorem route (mu : Tile.Construction.Passes.Delay.Control.Mode)
+    (p : Tile.Construction.Passes.Delay.Control.Parity)
+    (k : Tile.Construction.Passes.Delay.Control.DKey) (g :
+        Tile.Construction.Passes.Delay.Core.RoutePort) :
     NoM (Tile.Construction.Passes.Delay.Spelling.routeSpell mu p k g) := by
-  cases g <;> dsimp only [Tile.Construction.Passes.Delay.Spelling.routeSpell, Tile.Construction.Passes.Delay.Spelling.routePortSpell]
+  cases g <;> dsimp only [Tile.Construction.Passes.Delay.Spelling.routeSpell,
+      Tile.Construction.Passes.Delay.Spelling.routePortSpell]
   all_goals tdm_delay_fields
 
-private theorem gate (mu : Tile.Construction.Passes.Delay.Control.Mode) (p : Tile.Construction.Passes.Delay.Control.Parity) :
+private theorem gate (mu : Tile.Construction.Passes.Delay.Control.Mode)
+    (p : Tile.Construction.Passes.Delay.Control.Parity) :
     NoM (Tile.Construction.Passes.Delay.Spelling.gateSpell mu p) := by
   dsimp only [Tile.Construction.Passes.Delay.Spelling.gateSpell]
   tdm_delay_fields
@@ -207,16 +224,22 @@ private theorem station_away_reset (jm : Tile.Construction.Passes.Tdm.Core.Pass)
   cases l <;> (try cases ‹Tile.Construction.Passes.Lift.Lft1Spelling.GuidePort›)
   all_goals try exact (notReset rfl).elim
   all_goals
-    dsimp only [Tile.Construction.Passes.Tdm.StationRef.spellM,Tile.Construction.Passes.Tdm.StationRef.spellBaseM,
-      Tile.Construction.Passes.Tdm.North.lo,Tile.Construction.Passes.Tdm.North.localLab,Tile.Construction.Passes.Tdm.North.transitionLab,
-      Tile.Construction.Passes.Tdm.North.baseLab,Tile.Construction.Passes.Tdm.North.rawLab,Tile.Construction.Passes.Tdm.North.bridgeLab,
-      Tile.Construction.Passes.Tdm.North.sa,Tile.Construction.Passes.Tdm.Core.modeSpell,Tile.Construction.Passes.Tdm.Core.guidePortSpell,
+    dsimp only [Tile.Construction.Passes.Tdm.StationRef.spellM,
+        Tile.Construction.Passes.Tdm.StationRef.spellBaseM,
+      Tile.Construction.Passes.Tdm.North.lo,Tile.Construction.Passes.Tdm.North.localLab,
+          Tile.Construction.Passes.Tdm.North.transitionLab,
+      Tile.Construction.Passes.Tdm.North.baseLab,Tile.Construction.Passes.Tdm.North.rawLab,
+          Tile.Construction.Passes.Tdm.North.bridgeLab,
+      Tile.Construction.Passes.Tdm.North.sa,Tile.Construction.Passes.Tdm.Core.modeSpell,
+          Tile.Construction.Passes.Tdm.Core.guidePortSpell,
       Tile.Construction.Family.F0Tdm.shearSpelling]
     tdm_reset_separate
 
 private theorem reset_spell_head (mu : Tile.Construction.Passes.Delay.Control.Mode)
-    (p : Tile.Construction.Passes.Delay.Control.Parity) (token : Tile.Construction.Passes.Delay.Core.ResetToken) :
-    ∃ rest, Tile.Construction.Passes.Delay.NorthSpelling.resetStartSpell mu p token = resetHead ++ rest := by
+    (p : Tile.Construction.Passes.Delay.Control.Parity)
+        (token : Tile.Construction.Passes.Delay.Core.ResetToken) :
+    ∃ rest, Tile.Construction.Passes.Delay.NorthSpelling.resetStartSpell mu p token = resetHead ++
+        rest := by
   have regroup (a b c d e : String) :
       resetHead ++ a ++ b ++ c ++ d ++ e = resetHead ++ (a ++ b ++ c ++ d ++ e) := by
     simp only [String.append_assoc]
@@ -227,8 +250,10 @@ private theorem reset_spell_head (mu : Tile.Construction.Passes.Delay.Control.Mo
 /-- The reset fallback is retained in its original domain.  At the only
 matching constructor head, the D/I-versus-T source field theorem separates
 it from TDM's key; every other constructor has a different literal head. -/
-theorem reset_ne (dmu : Tile.Construction.Passes.Delay.Control.Mode) (dp : Tile.Construction.Passes.Delay.Control.Parity)
-    (token : Tile.Construction.Passes.Delay.Core.ResetToken) (jm : Tile.Construction.Passes.Tdm.Core.Pass)
+theorem reset_ne (dmu : Tile.Construction.Passes.Delay.Control.Mode)
+    (dp : Tile.Construction.Passes.Delay.Control.Parity)
+    (token : Tile.Construction.Passes.Delay.Core.ResetToken)
+        (jm : Tile.Construction.Passes.Tdm.Core.Pass)
     (mu : Bool) (gamma : Tile.Construction.Passes.Tdn.StructJ.GLab) :
     Tile.Construction.Passes.Delay.NorthSpelling.resetStartSpell dmu dp token ≠
       Tile.Construction.Passes.Tdm.LabelDir.spellGM jm mu gamma := by
@@ -243,7 +268,8 @@ theorem reset_ne (dmu : Tile.Construction.Passes.Delay.Control.Mode) (dp : Tile.
         rw [String.append_assoc]
         rfl
       simpa only [Tile.Construction.Passes.Tdm.RouteFamily.resetStart,
-        Tile.Construction.Passes.Tdm.ForkFamily.resetStartForkSpelling, Tile.Construction.Passes.Tdm.RouteFamily.routeKey,
+        Tile.Construction.Passes.Tdm.ForkFamily.resetStartForkSpelling,
+            Tile.Construction.Passes.Tdm.RouteFamily.routeKey,
         Tile.Construction.Passes.Tdm.Core.modeSpell,← String.append_assoc,commaTdm] using
         Tile.Construction.Passes.Delay.FieldGrammar.resetStart_ne_tdm dmu dp token jm mu p
     · obtain ⟨tail,head⟩ := reset_spell_head dmu dp token
@@ -254,7 +280,8 @@ theorem reset_ne (dmu : Tile.Construction.Passes.Delay.Control.Mode) (dp : Tile.
   | prv j p b l => exact each p b l
 
 private theorem reset_safe (mu : Tile.Construction.Passes.Delay.Control.Mode)
-    (p : Tile.Construction.Passes.Delay.Control.Parity) (token : Tile.Construction.Passes.Delay.Core.ResetToken) :
+    (p : Tile.Construction.Passes.Delay.Control.Parity)
+        (token : Tile.Construction.Passes.Delay.Core.ResetToken) :
     Tile.Construction.Travel.TrvComponentOrient.FrameSafe
       (Tile.Construction.Passes.Delay.NorthSpelling.resetStartSpell mu p token) := by
   dsimp only [Tile.Construction.Passes.Delay.NorthSpelling.resetStartSpell]
@@ -263,12 +290,16 @@ private theorem reset_safe (mu : Tile.Construction.Passes.Delay.Control.Mode)
   · cases mu <;> decide
   · cases mu <;> decide
 
-theorem framed_reset_ne (dmu : Tile.Construction.Passes.Delay.Control.Mode) (dp : Tile.Construction.Passes.Delay.Control.Parity)
-    (token : Tile.Construction.Passes.Delay.Core.ResetToken) (jm : Tile.Construction.Passes.Tdm.Core.Pass)
+theorem framed_reset_ne (dmu : Tile.Construction.Passes.Delay.Control.Mode)
+    (dp : Tile.Construction.Passes.Delay.Control.Parity)
+    (token : Tile.Construction.Passes.Delay.Core.ResetToken)
+        (jm : Tile.Construction.Passes.Tdm.Core.Pass)
     (mu : Bool) (gamma : Tile.Construction.Passes.Tdn.StructJ.GLab)
     (canonical : Tile.Construction.Probe.SpellFaithful3.CanonN gamma = true) (j k : Fin 4) :
-    Tile.Construction.Frames.Frozen.label j (Tile.Construction.Passes.Delay.NorthSpelling.resetStartSpell dmu dp token) ≠
-      Tile.Construction.Frames.Frozen.label k (Tile.Construction.Passes.Tdm.LabelDir.spellGM jm mu gamma) := by
+    Tile.Construction.Frames.Frozen.label j
+        (Tile.Construction.Passes.Delay.NorthSpelling.resetStartSpell dmu dp token) ≠
+      Tile.Construction.Frames.Frozen.label k (Tile.Construction.Passes.Tdm.LabelDir.spellGM jm mu
+          gamma) := by
   intro equal
   have both := Tile.Construction.Travel.TrvComponentOrient.frame_eq (reset_safe dmu dp token)
     (Tile.Construction.Passes.Tdm.ComponentOrient.spellGM_fs jm mu gamma canonical) equal
@@ -293,24 +324,32 @@ private theorem boundary_ordinary_noM (g : Tile.Construction.Passes.Delay.Core.L
     | resetStart mu p token => exact (notReset mu p token rfl).elim
     | _ => exact ordinary_noM _ notReset
   change NoM (Tile.Construction.Family.F0DelayTagged.render
-    ((Tile.Construction.Family.F0DelayTagged.taggedSpell g).1,(Tile.Construction.Family.F0DelayTagged.taggedSpell g).2+j))
+    ((Tile.Construction.Family.F0DelayTagged.taggedSpell g).1,
+        (Tile.Construction.Family.F0DelayTagged.taggedSpell g).2+j))
   exact render_noM _ _ base
 
 /-- The installed normalized DELAY renderer keeps its intrinsic gate turn;
 all non-gate ports use their actual outer frame. -/
-theorem boundary_ne (g : Tile.Construction.Passes.Delay.Core.Label) (jm : Tile.Construction.Passes.Tdm.Core.Pass)
+theorem boundary_ne (g : Tile.Construction.Passes.Delay.Core.Label)
+    (jm : Tile.Construction.Passes.Tdm.Core.Pass)
     (mu : Bool) (gamma : Tile.Construction.Passes.Tdn.StructJ.GLab)
     (canonical : Tile.Construction.Probe.SpellFaithful3.CanonN gamma = true) (j k : Fin 4) :
     Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered g j ≠
-      Tile.Construction.Frames.Frozen.label k (Tile.Construction.Passes.Tdm.LabelDir.spellGM jm mu gamma) := by
+      Tile.Construction.Frames.Frozen.label k (Tile.Construction.Passes.Tdm.LabelDir.spellGM jm mu
+          gamma) := by
   by_cases hr : ∃ dmu dp token, g = .resetStart dmu dp token
   · obtain ⟨dmu,dp,token,rfl⟩ := hr
-    have render : Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered (.resetStart dmu dp token) j =
-        Tile.Construction.Frames.Frozen.label j (Tile.Construction.Passes.Delay.NorthSpelling.resetStartSpell dmu dp token) := by
-      dsimp only [Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered,Tile.Construction.Family.F0DelayTagged.taggedSpell,
-        Tile.Construction.Family.FrameAction.standard_rotLabel,Tile.Construction.Family.FrameAction.tagAdd,Equiv.coe_fn_mk]
+    have render : Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered
+        (.resetStart dmu dp token) j =
+        Tile.Construction.Frames.Frozen.label j
+            (Tile.Construction.Passes.Delay.NorthSpelling.resetStartSpell dmu dp token) := by
+      dsimp only [Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered,
+          Tile.Construction.Family.F0DelayTagged.taggedSpell,
+        Tile.Construction.Family.FrameAction.standard_rotLabel,
+            Tile.Construction.Family.FrameAction.tagAdd,Equiv.coe_fn_mk]
       rw [zero_add]
-      dsimp only [Tile.Construction.Family.F0DelayTagged.render,Tile.Construction.Frames.Frozen.label,Tile.Construction.Frames.Frozen.suffix,
+      dsimp only [Tile.Construction.Family.F0DelayTagged.render,
+          Tile.Construction.Frames.Frozen.label,Tile.Construction.Frames.Frozen.suffix,
         Tile.Construction.Passes.Delay.Spelling.spell]
       split_ifs <;> simp only [String.append_empty,String.append_assoc]
     rw [render]
@@ -320,7 +359,8 @@ theorem boundary_ne (g : Tile.Construction.Passes.Delay.Core.Label) (jm : Tile.C
     have right : 'M' ∈ (Tile.Construction.Frames.Frozen.label k
         (Tile.Construction.Passes.Tdm.LabelDir.spellGM jm mu gamma)).toList := by
       rw [Tile.Construction.Frames.Frozen.label,String.toList_append]
-      exact List.mem_append_left _ (Tile.Construction.Passes.Tdm.CrossOrient.tdm_station_M jm mu gamma canonical)
+      exact List.mem_append_left _ (Tile.Construction.Passes.Tdm.CrossOrient.tdm_station_M jm mu
+          gamma canonical)
     intro equal
     apply left
     rw [equal]
@@ -331,10 +371,13 @@ excluded, before or after the repair deletion. -/
 theorem component_ne (j : Fin 4) (t : PhysicalTile 3 String)
     (owned : t ∈ (Tile.Construction.Passes.Delay.DepositFBoundary.dlyComponent j).stock)
     (e : Direction 3) (jm : Tile.Construction.Passes.Tdm.Core.Pass) (mu : Bool)
-    (gamma : Tile.Construction.Passes.Tdn.StructJ.GLab) (canonical : Tile.Construction.Probe.SpellFaithful3.CanonN gamma = true)
+    (gamma : Tile.Construction.Passes.Tdn.StructJ.GLab)
+        (canonical : Tile.Construction.Probe.SpellFaithful3.CanonN gamma = true)
     (k : Fin 4) :
-    t e ≠ some (Tile.Construction.Frames.Frozen.label k (Tile.Construction.Passes.Tdm.LabelDir.spellGM jm mu gamma)) := by
-  obtain ⟨u,hu,rfl⟩ := (Tile.Construction.Passes.Delay.DepositFBoundary.dlyComponent_mem j t).mp owned
+    t e ≠ some (Tile.Construction.Frames.Frozen.label k
+        (Tile.Construction.Passes.Tdm.LabelDir.spellGM jm mu gamma)) := by
+  obtain ⟨u,hu,rfl⟩ := (Tile.Construction.Passes.Delay.DepositFBoundary.dlyComponent_mem j t).mp
+      owned
   rw [Tile.Construction.Passes.Delay.DepositFBoundary.dlyRenderedTile_face]
   intro equal
   obtain ⟨g,hg,hlabel⟩ := Option.map_eq_some_iff.mp equal

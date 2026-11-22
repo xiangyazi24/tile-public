@@ -13,15 +13,15 @@ public import Tile.Construction.Family.SelectKeyedRoute
 /-!
 # The even launch and head labels are spelled by no odd tile and no keyed port
 
-`Tile.Construction.Select.Confine.Facts.launchSep` and `headSep` (field 8, `take_last`): the even launch label
-`(5, [t])` (`t ≠ 0, 2`) and the even head label `(37, [v])` are spelled by no valid odd label
-(`noOdd`) and by no keyed-return port (`noKeyed`).
+`Tile.Construction.Select.Confine.Facts.launchSep` and `headSep` (field 8, `take_last`): the even
+launch label `(5, [t])` (`t ≠ 0, 2`) and the even head label `(37, [v])` are spelled by no valid odd
+label (`noOdd`) and by no keyed-return port (`noKeyed`).
 
 * A valid even spelling has the prefix `c43-r1-BF<k>` + `P` (`P5 = :north[north17[base,lo[e,e:k`,
   `P37 = :reset-start[e,`); an invalid one begins with `~`.
-* Odd: `Tile.Construction.Select.OddSpell.sep_or_exc` with the head lists `heads5` / `heads37`. The only odd
-  exceptions are the private entries `…lo[e,e:kH.al,3]]]`, `…lo[e,e:kH.pa,3]]]`, which spell the
-  even launch of station name `H.al` / `H.pa` exactly, i.e. `t = 0` / `t = 2`
+* Odd: `Tile.Construction.Select.OddSpell.sep_or_exc` with the head lists `heads5` / `heads37`. The
+  only odd exceptions are the private entries `…lo[e,e:kH.al,3]]]`, `…lo[e,e:kH.pa,3]]]`, which
+  spell the even launch of station name `H.al` / `H.pa` exactly, i.e. `t = 0` / `t = 2`
   (`stationNames_al`, `stationNames_pa`).
 * Keyed: one `decide +kernel` pass over every side, parity, key and port (`keyed5`, `keyed37`):
   no keyed spelling has the even prefix, except the odd keyed `ALIGN`/`PACE` launches, which are

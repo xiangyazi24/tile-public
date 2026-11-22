@@ -20,17 +20,23 @@ set_option autoImplicit false
 namespace Tile.Construction.Prefix.InteriorRegistration
 
 open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
-open Tile.Construction.Prefix.StationRoute Tile.Construction.Prefix.StationContact Tile.Construction.Prefix.InteriorGeometry
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Prefix.StationRoute Tile.Construction.Prefix.StationContact
+open Tile.Construction.Prefix.InteriorGeometry
 open Tile.Construction.Passes.Out.OutgoingSource (stationOrigin)
 open Tile.Construction.Family.OwnedFrame (turnJ)
 
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
   {hseed : code.seed.length = 1}
@@ -143,8 +149,10 @@ theorem raw_q6_nonterminal_admitted (raw : RawSkeleton history) {n : Nat}
   let next : Fin (context.q6Moves column).length := ⟨index.val + 1, nonterminal⟩
   have node : (AuthSource.receiver context (.q6 column next) : AuthSource code hcode hseed).move =
       ((history.placement child).position, (history.placement child).tile) :=
-    raw_q6_next_node raw T child atRank parent earlier parentRef context column index source nonterminal
-  have root : (AuthSource.receiver context (.q6 column next) : AuthSource code hcode hseed).RootBound
+    raw_q6_next_node raw T child atRank parent earlier parentRef context column index source
+        nonterminal
+  have root : (AuthSource.receiver context (.q6 column next) :
+      AuthSource code hcode hseed).RootBound
       history child := by
     have oldRoot := (prevOf T child atRank parent earlier).root_bound
     rw [source] at oldRoot
@@ -154,7 +162,8 @@ theorem raw_q6_nonterminal_admitted (raw : RawSkeleton history) {n : Nat}
     intro _ first
     change index.val + 1 = 0 at first
     omega
-  refine Tile.Construction.Select.SeamLifts.admit_birth raw child parent earlier (prevOf T child atRank)
+  refine Tile.Construction.Select.SeamLifts.admit_birth raw child parent earlier
+      (prevOf T child atRank)
     parentRef (.receiver context (.q6 column next)) node True.intro root True.intro ?_ ?_
   · rw [source]
     exact AuthSourceEdge.receiver context (.q6 column index) (.q6 column next)

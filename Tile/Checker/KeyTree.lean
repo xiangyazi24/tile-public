@@ -10,9 +10,9 @@ module
 /-!
 # Search trees keyed by natural numbers
 
-A literal binary search tree, used for small layout tables (one entry per block of rows, not per row) whose
-lookups are checked where they are used, so no ordering invariant is needed here. `floor_mem` says
-only that a floor lookup returns an entry of the tree.
+A literal binary search tree, used for small layout tables (one entry per block of rows, not per
+row) whose lookups are checked where they are used, so no ordering invariant is needed here.
+`floor_mem` says only that a floor lookup returns an entry of the tree.
 -/
 
 set_option autoImplicit false
@@ -47,7 +47,8 @@ def toList : KTree α → List (Nat × α)
   | .leaf => []
   | .node l k v r => l.toList ++ (k, v) :: r.toList
 
-/-- `floor` returns an entry of the tree, with key at most the query (no ordering invariant needed). -/
+/-- `floor` returns an entry of the tree, with key at most the query (no ordering invariant
+needed). -/
 theorem floor_mem : ∀ {t : KTree α} {x : Nat} {e : Nat × α},
     t.floor x = some e → e ∈ t.toList ∧ e.1 ≤ x
   | .leaf, _, _, h => by simp [floor] at h

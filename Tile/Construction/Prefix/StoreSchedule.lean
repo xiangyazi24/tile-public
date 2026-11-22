@@ -14,8 +14,10 @@ patched store-start tile and retains the reader prefix's occupied cells. -/
 set_option autoImplicit false
 namespace Tile.Construction.Prefix.StoreSchedule
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
-open Tile.Construction.Prefix.StationShift Tile.Construction.Prefix.Station Tile.Construction.Prefix.StoreRoute
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
+open Tile.Construction.Prefix.StationShift Tile.Construction.Prefix.Station
+open Tile.Construction.Prefix.StoreRoute
 open Tile.Construction.Prefix.ResetReceivers
 
 private theorem start_position (s : State) (b : Bool) :
@@ -55,7 +57,8 @@ theorem store_entry_localStep (S : System 3 Label)
     have hi : (canonicalIndex S.tileSet).lookup (xp,some (startPort s b)) =
         Tile.Construction.Prefix.OddFamily.stationFamily.fibre xp (some (startPort s b)) := by
       ext t
-      rw [PortIndex.mem_lookup_iff _ _ (canonicalIndex_checkB S.tileSet),Tile.Construction.Family.Family.mem_fibre,hstock]
+      rw [PortIndex.mem_lookup_iff _ _ (canonicalIndex_checkB S.tileSet),
+          Tile.Construction.Family.Family.mem_fibre,hstock]
     change (canonicalIndex S.tileSet).lookup (xp,some (startPort s b)) = _
     rw [hi,station_start_fibre]
   · intro e he
@@ -124,8 +127,10 @@ private theorem initial_receiving_fibre (s : State) (b : Bool) (k : InitialEdge)
   have hz : zp.opposite=zm := by decide
   cases k with
   | start => simpa [initialOut,initialTarget,initialFace,hx] using station_initial_fibre s b .second
-  | second => simpa [initialOut,initialTarget,initialFace,hz] using station_initial_fibre s b .bridgeStart
-  | bridge => simpa [initialOut,initialTarget,initialFace,hz] using station_initial_fibre s b .northCorner
+  | second => simpa [initialOut,initialTarget,initialFace,hz] using station_initial_fibre s
+                  b .bridgeStart
+  | bridge => simpa [initialOut,initialTarget,initialFace,hz] using station_initial_fibre s
+                  b .northCorner
 
 private theorem initial_other_faces (s : State) (b final : Bool) (k : InitialEdge)
     (e : Direction 3) (hne : e ≠ initialOut k) :
@@ -165,7 +170,8 @@ theorem store_initial_localStep (S : System 3 Label)
         Tile.Construction.Prefix.OddFamily.stationFamily.fibre (initialOut k).opposite
           (some (initialPort s b (initialTarget k))) := by
       ext t
-      rw [PortIndex.mem_lookup_iff _ _ (canonicalIndex_checkB S.tileSet),Tile.Construction.Family.Family.mem_fibre,hstock]
+      rw [PortIndex.mem_lookup_iff _ _ (canonicalIndex_checkB S.tileSet),
+          Tile.Construction.Family.Family.mem_fibre,hstock]
     rw [hi,initial_receiving_fibre]
   · intro e he
     rcases initial_other_faces s b final k e he with ho | hn
@@ -207,8 +213,10 @@ private theorem north_fresh (b final : Bool) (j : Nat) :
   constructor
   · cases b <;> cases final <;>
       simp [northBaseOccupied,initialRoles,initialPos,entryOccupied,
-        Tile.Construction.Prefix.ReaderSchedule.occupied,Tile.Construction.Prefix.ReaderSchedule.initialOccupied,
-        Tile.Construction.Prefix.ReaderSchedule.ordinal,Tile.Construction.Prefix.ReaderSchedule.roles,
+        Tile.Construction.Prefix.ReaderSchedule.occupied,
+            Tile.Construction.Prefix.ReaderSchedule.initialOccupied,
+        Tile.Construction.Prefix.ReaderSchedule.ordinal,
+            Tile.Construction.Prefix.ReaderSchedule.roles,
         readerPos,northPos,sourceStartY,storeX,pos] <;> omega
   · intro he
     obtain ⟨k,hk,he⟩ := Finset.mem_image.mp he
@@ -265,9 +273,11 @@ theorem store_north_localStep (S : System 3 Label)
     have hop : yp.opposite=ym := by decide
     rw [hop]
     have hindex : (canonicalIndex S.tileSet).lookup (ym,some (northPort s b (i.val+1))) =
-        Tile.Construction.Prefix.OddFamily.stationFamily.fibre ym (some (northPort s b (i.val+1))) := by
+        Tile.Construction.Prefix.OddFamily.stationFamily.fibre ym
+            (some (northPort s b (i.val+1))) := by
       ext t
-      rw [PortIndex.mem_lookup_iff _ _ (canonicalIndex_checkB S.tileSet),Tile.Construction.Family.Family.mem_fibre,hstock]
+      rw [PortIndex.mem_lookup_iff _ _ (canonicalIndex_checkB S.tileSet),
+          Tile.Construction.Family.Family.mem_fibre,hstock]
     rw [hindex,station_north_fibre s b ⟨i.val+1,hi⟩]
   · intro e he
     rcases north_other_faces s b final i e he with ho | hn
@@ -312,7 +322,8 @@ theorem store_corner_localStep (S : System 3 Label)
     have hindex : (canonicalIndex S.tileSet).lookup (ym,some (northPort s b 0)) =
         Tile.Construction.Prefix.OddFamily.stationFamily.fibre ym (some (northPort s b 0)) := by
       ext t
-      rw [PortIndex.mem_lookup_iff _ _ (canonicalIndex_checkB S.tileSet),Tile.Construction.Family.Family.mem_fibre,hstock]
+      rw [PortIndex.mem_lookup_iff _ _ (canonicalIndex_checkB S.tileSet),
+          Tile.Construction.Family.Family.mem_fibre,hstock]
     rw [hindex,station_north_fibre s b ⟨0,northRun_pos b (step s b).1⟩]
   · intro e he
     by_cases hz : e=zm
@@ -413,9 +424,11 @@ theorem store_north_bridge_localStep (S : System 3 Label)
     have hop : yp.opposite=ym := by decide
     rw [hop]
     have hindex : (canonicalIndex S.tileSet).lookup (ym,some (bridgePort s b false)) =
-        Tile.Construction.Prefix.OddFamily.stationFamily.fibre ym (some (bridgePort s b false)) := by
+        Tile.Construction.Prefix.OddFamily.stationFamily.fibre ym
+            (some (bridgePort s b false)) := by
       ext t
-      rw [PortIndex.mem_lookup_iff _ _ (canonicalIndex_checkB S.tileSet),Tile.Construction.Family.Family.mem_fibre,hstock]
+      rw [PortIndex.mem_lookup_iff _ _ (canonicalIndex_checkB S.tileSet),
+          Tile.Construction.Family.Family.mem_fibre,hstock]
     rw [hindex,station_bridge_fibre]
   · intro e he
     rcases north_other_faces s b final i e he with ho | hn
@@ -488,7 +501,8 @@ theorem store_terminal_localStep (S : System 3 Label)
     (s : State) (b final : Bool) (k : TerminalBodyRole)
     (hstrength : 0<S.glue.strength (terminalBodyPort s b k)) :
     LocalStepOK S (canonicalIndex S.tileSet) (terminalOccupied b final (step s b).1 k)
-      ⟨terminalCell s b (terminalSource k),terminalOut k,terminalCell s b (terminalBodyRole k)⟩ := by
+      ⟨terminalCell s b (terminalSource k),terminalOut k,
+          terminalCell s b (terminalBodyRole k)⟩ := by
   refine ⟨?_,?_,?_,?_⟩
   · change nbr (terminalCell s b (terminalSource k)).1 (terminalOut k)=
       (terminalCell s b (terminalBodyRole k)).1
@@ -505,9 +519,11 @@ theorem store_terminal_localStep (S : System 3 Label)
     rw [hop]
     have hindex : (canonicalIndex S.tileSet).lookup
         (terminalBodyFace k,some (terminalBodyPort s b k)) =
-        Tile.Construction.Prefix.OddFamily.stationFamily.fibre (terminalBodyFace k) (some (terminalBodyPort s b k)) := by
+        Tile.Construction.Prefix.OddFamily.stationFamily.fibre (terminalBodyFace k)
+            (some (terminalBodyPort s b k)) := by
       ext t
-      rw [PortIndex.mem_lookup_iff _ _ (canonicalIndex_checkB S.tileSet),Tile.Construction.Family.Family.mem_fibre,hstock]
+      rw [PortIndex.mem_lookup_iff _ _ (canonicalIndex_checkB S.tileSet),
+          Tile.Construction.Family.Family.mem_fibre,hstock]
     rw [hindex,station_terminal_fibre]
   · intro e he
     rcases terminal_other_faces s b final k e he with ho | hn
@@ -531,7 +547,8 @@ theorem store_terminal_routeOK (S : System 3 Label)
   rw [terminal_position]
   refine ⟨⟨_,store_terminal_localStep S hstock s b final .eastDrop (hstrength .eastDrop)⟩,?_⟩
   rw [terminal_position]
-  exact ⟨⟨_,store_terminal_localStep S hstock s b final .returnPort (hstrength .returnPort)⟩,True.intro⟩
+  exact ⟨⟨_,store_terminal_localStep S hstock s b final .returnPort (hstrength .returnPort)⟩,
+      True.intro⟩
 
 /-- The inserted store bridge leads to the translated topDrop, preserving
 the source insertion order [bridge, translated crossing]. -/
@@ -562,7 +579,8 @@ theorem store_bridge_top_localStep (S : System 3 Label)
     have hindex : (canonicalIndex S.tileSet).lookup (ym,some (bridgePort s b true)) =
         Tile.Construction.Prefix.OddFamily.stationFamily.fibre ym (some (bridgePort s b true)) := by
       ext t
-      rw [PortIndex.mem_lookup_iff _ _ (canonicalIndex_checkB S.tileSet),Tile.Construction.Family.Family.mem_fibre,hstock]
+      rw [PortIndex.mem_lookup_iff _ _ (canonicalIndex_checkB S.tileSet),
+          Tile.Construction.Family.Family.mem_fibre,hstock]
     rw [hindex,station_top_fibre]
   · intro e he
     by_cases hy : e=ym
@@ -608,7 +626,8 @@ theorem store_source_schedule (s : State) (b : Bool) :
     exact (ne_of_lt (hlt b (step s b).1)) hy
   have hinit : ((initialRoles.map (storeInitialCell (s,b))).flatMap trans).map native =
       initialRoles.map (initialCell s b) := by
-    simp [initialRoles,trans,native,hn .start,hn .second,hn .bridgeStart,hn .northCorner,initialCell]
+    simp [initialRoles,trans,native,hn .start,hn .second,hn .bridgeStart,hn .northCorner,
+        initialCell]
   have hrunCell (i : Fin (northRunCount b (step s b).1)) :
       (trans (rawRun i)).map native=[northCell s b i] := by
     have hn : (rawRun i).1 ≠ pos (storeX true) (sourceStoreY (step s b).1) 2 := by
@@ -619,7 +638,8 @@ theorem store_source_schedule (s : State) (b : Bool) :
       have hi := i.isLt
       omega
     simp [trans,hn,native,northCell,rawRun]
-  have hrun : (((List.finRange (northRunCount b (step s b).1)).map rawRun).flatMap trans).map native =
+  have hrun : (((List.finRange (northRunCount b (step s b).1)).map rawRun).flatMap trans).map
+      native =
       (List.finRange (northRunCount b (step s b).1)).map (northCell s b) := by
     simp only [List.flatMap_map,List.map_flatMap,hrunCell]
     generalize List.finRange (northRunCount b (step s b).1)=xs

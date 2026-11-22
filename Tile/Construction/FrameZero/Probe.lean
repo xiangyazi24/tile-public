@@ -21,10 +21,12 @@ open Tile.Geometry Tile.Checker.FiniteSingletonTrace
 /-- Apply the side-zero repair exactly when the original source tile is a
 terminal decision fork. All other source station tiles retain their faces. -/
 def repair (t : PhysicalTile 3 String) : PhysicalTile 3 String :=
-  if Tile.Construction.Prefix.InventoryRepair.terminalFork t then Tile.Construction.Prefix.InventoryRepair.sideZeroFork t else t
+  if Tile.Construction.Prefix.InventoryRepair.terminalFork t then
+      Tile.Construction.Prefix.InventoryRepair.sideZeroFork t else t
 
 /-- Source station family with repaired terminal forks; no fixture indices. -/
-def stationFamily : Tile.Construction.Family.Family String := Tile.Construction.Prefix.ProbeFamily.stringFamily.map repair
+def stationFamily : Tile.Construction.Family.Family String :=
+    Tile.Construction.Prefix.ProbeFamily.stringFamily.map repair
 
 /-- The legacy bridge is the only removed reset source phase. Forks and the
 all-blank occupancy guard remain. -/
@@ -49,7 +51,8 @@ theorem mem_reset_stock (t : PhysicalTile 3 String) :
     exact ⟨⟨r, hr⟩, ht⟩
 
 /-- Every retained reset tile comes from the existing complete reset grammar. -/
-theorem reset_stock_subset : resetFamily.stock ⊆ Tile.Construction.Prefix.ProbeResetLN.family.stock := by
+theorem reset_stock_subset : resetFamily.stock ⊆
+    Tile.Construction.Prefix.ProbeResetLN.family.stock := by
   intro t ht
   obtain ⟨r, _, hr⟩ := (mem_reset_stock t).mp ht
   exact (Tile.Construction.Prefix.ProbeResetLN.mem_stock_iff t).mpr ⟨r, hr⟩

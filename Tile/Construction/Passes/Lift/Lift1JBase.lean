@@ -21,9 +21,9 @@ public import Tile.Construction.Travel.TdnJOneTile
 The local labels `LL`, the mirrored source station, its `+7` shear, the annotated entries
 `ents`, the station check `shapeOK`, the global labels `GLab` with their receiving faces
 `dirG`, the reference system and its receivers, and the eight kernel-checked shapes
-(`allShapes`).  Split out of `Tile.Construction.Passes.Lift.Lift1J` (same namespace and names, statements verbatim) so
-that the FUP pass-`0` route checks can read the generator without importing the FUP
-checks that `Tile.Construction.Passes.Lift.Lift1J` sits above.
+(`allShapes`).  Split out of `Tile.Construction.Passes.Lift.Lift1J` (same namespace and names,
+statements verbatim) so that the FUP pass-`0` route checks can read the generator without importing
+the FUP checks that `Tile.Construction.Passes.Lift.Lift1J` sits above.
 -/
 
 set_option autoImplicit false
@@ -32,7 +32,8 @@ namespace Tile.Construction.Passes.Lift.Lift1J
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
 open Tile.Construction.Passes.Lift.Lft1Control
-open Tile.Construction.Passes.Lift.Lft1Spelling (StoreEdge GuidePort northPortSpell guidePortSpell paritySpell
+open Tile.Construction.Passes.Lift.Lft1Spelling (StoreEdge GuidePort northPortSpell guidePortSpell
+    paritySpell
   resetStartSpell transitionOf)
 
 abbrev Parity := Tile.Construction.Passes.Delay.Control.Parity
@@ -106,8 +107,9 @@ def relabelMove {α β : Type} (g : α → β) (m : Position 3 × PhysicalTile 3
 /-! ## 2. The source station, mirrored with local labels
 
 Each definition below is the source definition of `Tile.Construction.Passes.Lift.Lft1Reader`,
-`Tile.Construction.Passes.Lift.Lft1Store`, `Tile.Construction.Passes.Lift.Lft1Return`, `Tile.Construction.Passes.Lift.Lft1Station`, `Tile.Construction.Passes.Lift.Lft1Guide`
-with the `String` spellings replaced by `LL`; positions are the source ones. -/
+`Tile.Construction.Passes.Lift.Lft1Store`, `Tile.Construction.Passes.Lift.Lft1Return`,
+`Tile.Construction.Passes.Lift.Lft1Station`, `Tile.Construction.Passes.Lift.Lft1Guide` with the
+`String` spellings replaced by `LL`; positions are the source ones. -/
 
 section Mirror
 
@@ -171,7 +173,8 @@ def tile2L (d₁ : Direction 3) (g₁ : LL) (d₂ : Direction 3) (g₂ : LL) : P
 
 theorem relabel_tile2 (g : LL → String) (d₁ : Direction 3) (g₁ : LL) (d₂ : Direction 3)
     (g₂ : LL) :
-    relabel g (tile2L d₁ g₁ d₂ g₂) = Tile.Construction.Passes.Lift.Lft1Store.tile2 d₁ (g g₁) d₂ (g g₂) := by
+    relabel g (tile2L d₁ g₁ d₂ g₂) = Tile.Construction.Passes.Lift.Lft1Store.tile2 d₁ (g g₁) d₂
+        (g g₂) := by
   funext e
   simp only [relabel, tile2L, Tile.Construction.Passes.Lift.Lft1Store.tile2]
   split_ifs <;> rfl
@@ -257,7 +260,8 @@ def nativeStorePieceL (p : Parity) (b w : Bool) : List (Position 3 × PhysicalTi
 theorem changedStoreTile_eq (p : Parity) (s : State) (b : Bool) (q : Position 3)
     (t : PhysicalTile 3 LL) :
     relabel (spellC p s b) (changedStoreTileL p (written s b) q t) =
-      Tile.Construction.Passes.Lift.Lft1Station.changedStoreTile p s b q (relabel (spellC p s b) t) := by
+      Tile.Construction.Passes.Lift.Lft1Station.changedStoreTile p s b q
+          (relabel (spellC p s b) t) := by
   funext e
   simp only [relabel, changedStoreTileL, Tile.Construction.Passes.Lift.Lft1Station.changedStoreTile]
   split_ifs <;> rfl
@@ -272,7 +276,8 @@ theorem storeBridge_eq (p : Parity) (s : State) (b : Bool) :
 theorem nativeStorePiece_eq (p : Parity) (s : State) (b : Bool) :
     Tile.Construction.Passes.Lift.Lft1Station.nativeStorePiece p s b =
       (nativeStorePieceL p b (written s b)).map (relabelMove (spellC p s b)) := by
-  rw [Tile.Construction.Passes.Lift.Lft1Station.nativeStorePiece, rawStorePiece_eq, nativeStorePieceL,
+  rw [Tile.Construction.Passes.Lift.Lft1Station.nativeStorePiece, rawStorePiece_eq,
+      nativeStorePieceL,
     List.flatMap_map, List.map_flatMap]
   congr 1
   funext m
@@ -307,7 +312,8 @@ def nativeReturnPathL (p : Parity) (w : Bool) : List (Position 3 × PhysicalTile
 theorem nativeReturnPath_eq (p : Parity) (s : State) (b : Bool) :
     Tile.Construction.Passes.Lift.Lft1Station.nativeReturnPath p s b =
       (nativeReturnPathL p (written s b)).map (relabelMove (spellC p s b)) := by
-  rw [Tile.Construction.Passes.Lift.Lft1Station.nativeReturnPath, nativeReturnPathL, List.map_flatMap]
+  rw [Tile.Construction.Passes.Lift.Lft1Station.nativeReturnPath, nativeReturnPathL,
+      List.map_flatMap]
   congr 1
   funext i
   have ht : relabel (spellC p s b) (changedReturnTileL p (written s b) i) =
@@ -345,7 +351,8 @@ def nativeReturnPieceL (p : Parity) (w : Bool) : List (Position 3 × PhysicalTil
 theorem changedLoTile_eq (p : Parity) (s : State) (b : Bool) (q : Position 3)
     (t : PhysicalTile 3 LL) :
     relabel (spellC p s b) (changedLoTileL q t) =
-      Tile.Construction.Passes.Lift.Lft1Station.changedLoTile p s b q (relabel (spellC p s b) t) := by
+      Tile.Construction.Passes.Lift.Lft1Station.changedLoTile p s b q
+          (relabel (spellC p s b) t) := by
   funext e
   simp only [relabel, changedLoTileL, Tile.Construction.Passes.Lift.Lft1Station.changedLoTile]
   split_ifs <;> rfl
@@ -362,7 +369,8 @@ theorem loTail_eq (p : Parity) (s : State) (b : Bool) :
 theorem nativeReturnPiece_eq (p : Parity) (s : State) (b : Bool) :
     Tile.Construction.Passes.Lift.Lft1Station.nativeReturnPiece p s b =
       (nativeReturnPieceL p (written s b)).map (relabelMove (spellC p s b)) := by
-  rw [Tile.Construction.Passes.Lift.Lft1Station.nativeReturnPiece, nativeReturnPieceL, List.map_append,
+  rw [Tile.Construction.Passes.Lift.Lft1Station.nativeReturnPiece, nativeReturnPieceL,
+      List.map_append,
     nativeReturnPath_eq, loTail_eq, loPieceL, List.map_map, List.map_map]
   congr 1
   congr 1
@@ -488,7 +496,8 @@ variable (base : LL → String)
 theorem crossedGlue_relabel (a : MoveL) (up : Bool) :
     Tile.Construction.Passes.Lift.Lft1Shear.crossedGlue (relabelMove (spellW base) a) up =
       spellW base (crossedGlueL a up) := by
-  simp only [Tile.Construction.Passes.Lift.Lft1Shear.crossedGlue, crossedGlueL, relabelMove, relabel]
+  simp only [Tile.Construction.Passes.Lift.Lft1Shear.crossedGlue, crossedGlueL, relabelMove,
+      relabel]
   cases a.2 (if up then yp else ym) <;> rfl
 
 theorem beforeBridge_relabel (a : MoveL) (c : LL) (up : Bool) :
@@ -533,7 +542,8 @@ theorem shearGo_relabel : ∀ (L : List MoveL) (o sp : MoveL),
         (relabelMove (spellW base) cur) = crossesDownL o cur := rfl
     have hsh : Tile.Construction.Passes.Lift.Lft1Shear.shifted (relabelMove (spellW base) cur) =
         relabelMove (spellW base) (shiftedL cur) := rfl
-    simp only [List.map_cons, Tile.Construction.Passes.Lift.Lft1Shear.shearGo, shearGoL, hup, hdn, hsh,
+    simp only [List.map_cons, Tile.Construction.Passes.Lift.Lft1Shear.shearGo, shearGoL, hup, hdn,
+        hsh,
       crossedGlue_relabel]
     split_ifs
     · rw [beforeBridge_relabel, bridgeMoves_relabel, afterBridge_relabel,
@@ -561,8 +571,8 @@ end Shear
 /-- **The sheared local station** of shape `(p, b, w)`. -/
 def stationL (p : Parity) (b w : Bool) : List MoveL := shearMovesL (stationPieceL p b w)
 
-/-- **Mirror of the sheared station**: `Tile.Construction.Passes.Lift.Lft1Shear.shearedStationPiece p s b`
-is the sheared local station of shape `(p, b, written s b)`, spelled in
+/-- **Mirror of the sheared station**: `Tile.Construction.Passes.Lift.Lft1Shear.shearedStationPiece
+p s b` is the sheared local station of shape `(p, b, written s b)`, spelled in
 context `(p, s, b)`. -/
 theorem shearedStationPiece_eq (p : Parity) (s : State) (b : Bool) :
     Tile.Construction.Passes.Lift.Lft1Shear.shearedStationPiece p s b =
@@ -1010,11 +1020,11 @@ attribute [local irreducible] stockG
 `Finset.mem_union_left`, `Finset.mem_biUnion.mpr`) against it makes the unifier unfold the concrete
 `Fintype` instance and evaluate `Finset.univ`, beyond the default recursion depth (probe
 `R5Probe/p8/liftsteps2.lean`: `(p, s, b) ∈ (Finset.univ : Finset (Parity × State × Bool)) :=
-Finset.mem_univ _` itself fails at depth 512, `by simp` passes); the constructor-name linter does the
-same with `whnf` on any local hypothesis that is a membership in the unfolded stock. So `stockG` is
-irreducible right after its definition, the membership lemmas rewrite with the `Finset` simp lemmas
-(which match instances without unfolding them) or apply a lemma stated at a variable index type, and no
-local hypothesis ever has the unfolded stock in its type. -/
+Finset.mem_univ _` itself fails at depth 512, `by simp` passes); the constructor-name linter does
+the same with `whnf` on any local hypothesis that is a membership in the unfolded stock. So `stockG`
+is irreducible right after its definition, the membership lemmas rewrite with the `Finset` simp
+lemmas (which match instances without unfolding them) or apply a lemma stated at a variable index
+type, and no local hypothesis ever has the unfolded stock in its type. -/
 
 /-- Membership in the image of a filtered `Finset.univ`, at a variable index type. -/
 theorem mem_univ_filter_image_of {α β : Type _} {inst : Fintype α} {dec : DecidableEq β}
@@ -1038,7 +1048,8 @@ theorem mem_stockG_t0 (p : Parity) (x : State)
 /-- A tile of the reference stock is a station tile of a context or a route stand-in. -/
 theorem mem_stockG_cases {u : PhysicalTile 3 GLab} (hu : u ∈ stockG) :
     (∃ c, u ∈ (ctxTiles c).toFinset) ∨
-      ∃ px : Parity × State, (Tile.Construction.Passes.Lift.Lft1Shear.finalRouteKey px.2).isSome = true ∧ t0Tile px.1 px.2 = u := by
+      ∃ px : Parity × State, (Tile.Construction.Passes.Lift.Lft1Shear.finalRouteKey px.2).isSome =
+          true ∧ t0Tile px.1 px.2 = u := by
   simp only [stockG, Finset.mem_union, Finset.mem_biUnion, Finset.mem_univ, true_and,
     Finset.mem_image, Finset.mem_filter] at hu
   exact hu
@@ -1047,7 +1058,8 @@ theorem mem_stockG_cases {u : PhysicalTile 3 GLab} (hu : u ∈ stockG) :
 def refPhG : GluePhysics GLab := ⟨fun _ => 1⟩
 
 /-- The seed state has a productive final key (closed fact, checked by the kernel). -/
-theorem t0_live : (Tile.Construction.Passes.Lift.Lft1Shear.finalRouteKey (⟨0, by decide⟩ : State)).isSome = true := by decide +kernel
+theorem t0_live : (Tile.Construction.Passes.Lift.Lft1Shear.finalRouteKey
+    (⟨0, by decide⟩ : State)).isSome = true := by decide +kernel
 
 /-- **The global reference system** (one-tile seed; only its receivers are
 used). -/

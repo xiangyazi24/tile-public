@@ -29,8 +29,10 @@ structure mw17Literal_System (d : ℕ) (Label : Type*) [DecidableEq Label] where
 
 def mw17Literal_System_equiv (d : ℕ) (Label : Type*) [DecidableEq Label] :
     Tile.ATAM.mw17Literal_System d Label ≃ Tile.ATAM.System d Label where
-  toFun x := ⟨x.glue, x.tileSet, x.seed, x.temperature, x.temperature_pos, x.seed_finite, x.seed_isAssembly, x.seed_usesOnly, x.seed_stable⟩
-  invFun x := ⟨x.glue, x.tileSet, x.seed, x.temperature, x.temperature_pos, x.seed_finite, x.seed_isAssembly, x.seed_usesOnly, x.seed_stable⟩
+  toFun x := ⟨x.glue, x.tileSet, x.seed, x.temperature, x.temperature_pos, x.seed_finite,
+      x.seed_isAssembly, x.seed_usesOnly, x.seed_stable⟩
+  invFun x := ⟨x.glue, x.tileSet, x.seed, x.temperature, x.temperature_pos, x.seed_finite,
+      x.seed_isAssembly, x.seed_usesOnly, x.seed_stable⟩
   left_inv x := by cases x; rfl
   right_inv x := by cases x; rfl
 

@@ -25,12 +25,17 @@ open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace
 open Tile.Checker.TreeStock
 open Tile.Construction.Passes.Out.OutgoingSource.PaperStatic Tile.Construction.Orientation.Heads
 open Tile.Construction.Passes.Delay.Control Tile.Construction.Passes.Delay.DepositRepairStock
-open Tile.Construction.Passes.Delay.DepositRepairInternal Tile.Construction.Passes.Delay.DepositPrefixForeign
+open Tile.Construction.Passes.Delay.DepositRepairInternal
+open Tile.Construction.Passes.Delay.DepositPrefixForeign
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
-  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory Tile.Construction.Passes.Delay.DepositRepairStock.E
-  Tile.Construction.Passes.Delay.DepositRepairStock.N Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
+  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+      Tile.Construction.Passes.Delay.DepositRepairStock.E
+  Tile.Construction.Passes.Delay.DepositRepairStock.N
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
   Tile.Construction.Passes.Delay.DepositRepairLabels.M
 
 theorem head_ne_query (parity : Bool) (turn : Fin 4)
@@ -42,7 +47,8 @@ theorem head_ne_query (parity : Bool) (turn : Fin 4)
 
 theorem head_ne_final (parity : Bool) (turn : Fin 4) (a : Params) (j : Fin 4)
     (d : Direction 3) (l : Tile.Construction.Passes.Delay.Core.Label)
-    (hf : Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixFinal a.1 a.2.1 (key a) = some (d,l)) :
+    (hf : Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixFinal a.1 a.2.1 (key a) =
+        some (d,l)) :
     Tile.Construction.Frames.Frozen.label turn (outputLabel parity) ≠
       Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered l j := by
   obtain ⟨ph,bit,first,final,hk⟩ := key_deposit a
@@ -75,10 +81,12 @@ theorem new_no_head (parity : Bool) (turn : Fin 4) (a : Params) (j : Fin 4)
   · rw [Tile.Construction.Passes.Delay.DepositBoundaryEncoding.boundary_reset] at hspell
     exact head_ne_query parity turn a.1 a.2.1 _
       (Or.inl ⟨key a, Tile.Construction.Passes.Delay.DepositRepairFibres.key_live a, rfl⟩) j hspell
-  · have hold : ordinaryHead parity turn ∈ Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock := by
+  · have hold : ordinaryHead parity turn ∈
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock := by
       rw [Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock]
       exact Finset.mem_union_right _ (member_U5 parity turn)
-    exact Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered_ne_old_face (fields a n) j
+    exact Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered_ne_old_face (fields a n)
+        j
       (ordinaryHead parity turn) hold (output turn)
       (Tile.Construction.Frames.Frozen.label turn (outputLabel parity)) (output_face parity turn)
       hfresh.symm

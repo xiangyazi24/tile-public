@@ -17,8 +17,10 @@ set_option autoImplicit false
 namespace Tile.Construction.Passes.Cbp.NonzeroCbpParentCover
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
 open Tile.Construction.Passes.Out.OutgoingSource (EntryRef)
 open Tile.Construction.Passes.Out.OutgoingSource
 
@@ -31,7 +33,8 @@ The intra-pass cbpNext constructor cannot enter column zero. -/
 theorem cbp_first_join_precedes {source : Dispatch.SourcePiece}
     (root : Dispatch.Root) (phase : Fin (root.content.n + 1))
     (column : Fin (root.phaseWord phase.val).bits.length)
-    (trace : Tile.Construction.Passes.Out.OutgoingSource.CbpColumn root.side (root.phaseParity phase.val)
+    (trace : Tile.Construction.Passes.Out.OutgoingSource.CbpColumn root.side
+        (root.phaseParity phase.val)
       (root.phaseStart phase.val) (root.phaseWord phase.val).bits column)
     (firstColumn : column.val = 0)
     (join : Dispatch.PieceJoin source (.cbpStation root phase column trace)) :
@@ -47,7 +50,8 @@ selects its preceding phase, not just a same-root source. -/
 theorem cbp_entry_precedes {before after : Dispatch.Occurrence}
     (root : Dispatch.Root) (phase : Fin (root.content.n + 1))
     (column : Fin (root.phaseWord phase.val).bits.length)
-    (trace : Tile.Construction.Passes.Out.OutgoingSource.CbpColumn root.side (root.phaseParity phase.val)
+    (trace : Tile.Construction.Passes.Out.OutgoingSource.CbpColumn root.side
+        (root.phaseParity phase.val)
       (root.phaseStart phase.val) (root.phaseWord phase.val).bits column)
     (piece : after.source = .cbpStation root phase column trace)
     (firstColumn : column.val = 0) (firstIndex : after.index.val = 0)
@@ -72,7 +76,8 @@ The station-origin identity is the existing source zero-column lemma. -/
 theorem cbp_entry_parent_position (after : Dispatch.Occurrence)
     (root : Dispatch.Root) (phase : Fin (root.content.n + 1))
     (column : Fin (root.phaseWord phase.val).bits.length)
-    (trace : Tile.Construction.Passes.Out.OutgoingSource.CbpColumn root.side (root.phaseParity phase.val)
+    (trace : Tile.Construction.Passes.Out.OutgoingSource.CbpColumn root.side
+        (root.phaseParity phase.val)
       (root.phaseStart phase.val) (root.phaseWord phase.val).bits column)
     (piece : after.source = .cbpStation root phase column trace)
     (firstColumn : column.val = 0) (firstIndex : after.index.val = 0) :
@@ -83,7 +88,8 @@ theorem cbp_entry_parent_position (after : Dispatch.Occurrence)
   change after.source.frame.place after.source.producer = _
   rw [piece]
   change (root.phaseFrame phase.val).place (Position.translate
-      (Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin root.side (root.phaseParity phase.val)
+      (Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin root.side
+          (root.phaseParity phase.val)
         (root.phaseWord phase.val).bits.length column.val)
       (Tile.Checker.TreeStock.pos (-1) 1 0)) = _
   rw [firstColumn, Tile.Construction.Tower.PredCell.cbpStationOrigin_zero]
@@ -97,7 +103,8 @@ theorem cbp_nonzero_edge_parent (ref : EntryRef)
     (source : AuthSource code hcode hseed) (after : Dispatch.Occurrence)
     (root : Dispatch.Root) (phase : Fin (root.content.n + 1))
     (column : Fin (root.phaseWord phase.val).bits.length)
-    (trace : Tile.Construction.Passes.Out.OutgoingSource.CbpColumn root.side (root.phaseParity phase.val)
+    (trace : Tile.Construction.Passes.Out.OutgoingSource.CbpColumn root.side
+        (root.phaseParity phase.val)
       (root.phaseStart phase.val) (root.phaseWord phase.val).bits column)
     (piece : after.source = .cbpStation root phase column trace)
     (nonzero : phase.val ≠ 0)
@@ -132,7 +139,8 @@ theorem cbp_nonzero_registered_parent {raw : RawSkeleton history}
     (after : Dispatch.Occurrence) (registered : reg.source = .dispatch after)
     (root : Dispatch.Root) (phase : Fin (root.content.n + 1))
     (column : Fin (root.phaseWord phase.val).bits.length)
-    (trace : Tile.Construction.Passes.Out.OutgoingSource.CbpColumn root.side (root.phaseParity phase.val)
+    (trace : Tile.Construction.Passes.Out.OutgoingSource.CbpColumn root.side
+        (root.phaseParity phase.val)
       (root.phaseStart phase.val) (root.phaseWord phase.val).bits column)
     (piece : after.source = .cbpStation root phase column trace)
     (nonzero : phase.val ≠ 0)
@@ -164,7 +172,8 @@ theorem cbp_nonzero_parent_cover {raw : RawSkeleton history}
     (after : Dispatch.Occurrence) (registered : reg.source = .dispatch after)
     (root : Dispatch.Root) (phase : Fin (root.content.n + 1))
     (column : Fin (root.phaseWord phase.val).bits.length)
-    (trace : Tile.Construction.Passes.Out.OutgoingSource.CbpColumn root.side (root.phaseParity phase.val)
+    (trace : Tile.Construction.Passes.Out.OutgoingSource.CbpColumn root.side
+        (root.phaseParity phase.val)
       (root.phaseStart phase.val) (root.phaseWord phase.val).bits column)
     (piece : after.source = .cbpStation root phase column trace)
     (nonzero : phase.val ≠ 0)
@@ -213,7 +222,8 @@ theorem cbp_nonzero_parent_branch {raw : RawSkeleton history}
     (after : Dispatch.Occurrence) (registered : reg.source = .dispatch after)
     (root : Dispatch.Root) (phase : Fin (root.content.n + 1))
     (column : Fin (root.phaseWord phase.val).bits.length)
-    (trace : Tile.Construction.Passes.Out.OutgoingSource.CbpColumn root.side (root.phaseParity phase.val)
+    (trace : Tile.Construction.Passes.Out.OutgoingSource.CbpColumn root.side
+        (root.phaseParity phase.val)
       (root.phaseStart phase.val) (root.phaseWord phase.val).bits column)
     (piece : after.source = .cbpStation root phase column trace)
     (nonzero : phase.val ≠ 0)

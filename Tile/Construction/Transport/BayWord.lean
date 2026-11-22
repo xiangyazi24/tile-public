@@ -19,9 +19,10 @@ of the bay, every mark unchanged:
      true :: bits (render {ρ.content with dig := chainDigits bay}
        (stage ρ.live ρ.chosen ρ.content.n (ρ.content.n + 1)))`
 
-(`bayWord_bits`, from `Tile.Construction.Passes.Fan.StructuralWord.fan_word`). Its marks (`stage_fan`): no `S*`, no
-`B*`, `B†` on record `a = ρ.chosen + 1`, LIVE `ρ.live`, no EM, `T = ρ.chosen`; in particular
-the OUT premises `mk.sstar = none`, `mk.bdag = some a`, `1 ≤ a ≤ n` of W2. -/
+(`bayWord_bits`, from `Tile.Construction.Passes.Fan.StructuralWord.fan_word`). Its marks
+(`stage_fan`): no `S*`, no `B*`, `B†` on record `a = ρ.chosen + 1`, LIVE `ρ.live`, no EM, `T =
+ρ.chosen`; in particular the OUT premises `mk.sstar = none`, `mk.bdag = some a`, `1 ≤ a ≤ n` of
+W2. -/
 set_option autoImplicit false
 
 namespace Tile.Construction.Transport.BayWord
@@ -36,7 +37,8 @@ theorem fanWord_bits (ρ : Root) :
       (ρ.content.n + 1))) := rfl
 
 /-- **W1.** The OUT word of bay `bay`. -/
-theorem bayWord_bits (ρ : Root) (bay : Fin 3) (fork : Tile.Construction.Passes.Out.OutgoingSource.EntryRef) :
+theorem bayWord_bits (ρ : Root) (bay : Fin 3) (fork :
+    Tile.Construction.Passes.Out.OutgoingSource.EntryRef) :
     (ρ.bayWord bay fork).bits = true :: bits (render { ρ.content with dig := chainDigits bay }
       (stage ρ.live ρ.chosen.val ρ.content.n (ρ.content.n + 1))) := by
   show ((fanRun fanInit ρ.fanWord.bits).1.map (bayBit bay)) = _

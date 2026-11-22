@@ -11,7 +11,8 @@ set_option relaxedAutoImplicit false
 
 
 /-!
-# MW17 Theorem 1.2 and the bounded-TM scanner (statements; frozen, the frozen statement list, reading C sections 5.2-5.3)
+# MW17 Theorem 1.2 and the bounded-TM scanner (statements; frozen, the frozen statement list,
+reading C sections 5.2-5.3)
 -/
 
 namespace MW17

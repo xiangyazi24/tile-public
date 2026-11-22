@@ -10,8 +10,8 @@ import Tile.Construction.Family.ProbeTailOwnStrings
 # F source exclusion against the combined PROBE/reset/CHAIN heads: the TDN component
 
 `tdn_source_exclusion`: every face label of every tile of the R5 F0 TDN component
-(`Tile.Construction.Family.F0Tdn.componentFamily`: sheared copy stations with their bridges, the 63-cell
-guide, the decision fork and the keyed return route) satisfies
+(`Tile.Construction.Family.F0Tdn.componentFamily`: sheared copy stations with their bridges, the
+63-cell guide, the decision fork and the keyed return route) satisfies
 `OK`, the TDN producer of
 `Tile.Construction.Family.ProbeTailFSourceExclusion.source_ok_of_components`.
 
@@ -28,8 +28,9 @@ Two leaf kinds (the walk is that of `Tile.Construction.Family.OwnedFamFTdn`):
 No `sorry`, `axiom` or `native_decide`; no stock or generated table is inspected.
 -/
 
-/-! Copy of `Tile.Construction.Family.FProbeTdn` with the side-tag aware leaf predicate `Tile.Construction.Family.FSide.OK`
-(`Tile.Construction.Family.FSideStems`): keyed suffixes use `suffix_okS`, mode suffixes `mode_okS`. -/
+/-! Copy of `Tile.Construction.Family.FProbeTdn` with the side-tag aware leaf predicate
+`Tile.Construction.Family.FSide.OK` (`Tile.Construction.Family.FSideStems`): keyed suffixes use
+`suffix_okS`, mode suffixes `mode_okS`. -/
 
 set_option autoImplicit false
 set_option linter.unusedSimpArgs false
@@ -106,7 +107,8 @@ theorem serialTile_TS (xs : List Tile.Construction.Passes.Tdm.RouteFamily.Pt)
     (edge : Nat → String) (finalPort : Option (Direction 3 × String))
     (i : Fin xs.length) (hin : OK incoming) (hedge : ∀ n, OK (edge n))
     (hfin : ∀ d g, finalPort = some (d, g) → OK g) :
-    TS (Tile.Construction.Passes.Tdm.RouteFamily.serialTile xs producer incoming edge finalPort i) := by
+    TS (Tile.Construction.Passes.Tdm.RouteFamily.serialTile xs producer incoming edge finalPort
+        i) := by
   intro e l h
   simp only [Tile.Construction.Passes.Tdm.RouteFamily.serialTile] at h
   split at h
@@ -184,19 +186,23 @@ theorem nextLaunch_stem (j : Pass) (p : Parity) : Stem (nextLaunch j p) := by
 theorem baseLab_stem (family : String) (j : Pass) (p : Parity) (fields : List String)
     (he : Pre ("c43-r1-north[north17[base," ++ family ++ "[e,e:kT"))
     (ho : Pre ("c43-r1-north[north17[base," ++ family ++ "[o,o:kT")) :
-    Stem (Tile.Construction.Passes.Tdn.Station.baseLab family (parityName p :: stateName j p :: fields)) := by
+    Stem (Tile.Construction.Passes.Tdn.Station.baseLab family
+        (parityName p :: stateName j p :: fields)) := by
   obtain ⟨r, hr⟩ := intercalate_head2 (parityName p) (stateName j p) fields
   obtain ⟨t, ht⟩ := passName_root j
-  unfold Tile.Construction.Passes.Tdn.Station.baseLab northBase Tile.Construction.Passes.Tdn.Station.rawLab
+  unfold Tile.Construction.Passes.Tdn.Station.baseLab northBase
+      Tile.Construction.Passes.Tdn.Station.rawLab
   rw [hr]
   cases p
   · have h := (Stem.lit he).append (t ++ r ++ "]" ++ "]]")
     have e : ("[e,e:kT" : String) = "[" ++ ("e" ++ ("," ++ ("e" ++ (":k" ++ "T")))) := by decide
-    simpa only [Tile.Construction.Passes.Tdn.Core.parityName, Tile.Construction.Passes.Tdn.Core.stateName, ht,
+    simpa only [Tile.Construction.Passes.Tdn.Core.parityName,
+        Tile.Construction.Passes.Tdn.Core.stateName, ht,
       Bool.false_eq_true, ↓reduceIte, e, String.append_assoc] using h
   · have h := (Stem.lit ho).append (t ++ r ++ "]" ++ "]]")
     have e : ("[o,o:kT" : String) = "[" ++ ("o" ++ ("," ++ ("o" ++ (":k" ++ "T")))) := by decide
-    simpa only [Tile.Construction.Passes.Tdn.Core.parityName, Tile.Construction.Passes.Tdn.Core.stateName, ht, ↓reduceIte, e,
+    simpa only [Tile.Construction.Passes.Tdn.Core.parityName,
+        Tile.Construction.Passes.Tdn.Core.stateName, ht, ↓reduceIte, e,
       String.append_assoc] using h
 
 theorem localLab_stem (j : Pass) (p : Parity) (family : String) (fields : List String)
@@ -235,7 +241,8 @@ theorem keySuffix_facts (j : Pass) :
 
 /-- **A keyed route label is `OK`** on the unframed nonclosed branch of its key suffix,
 whatever its (possibly reset-head) prefix and fields. -/
-theorem keyed_ok (j : Pass) (base : String) : OK (Tile.Construction.Passes.Tdn.Route.keyed j base) := by
+theorem keyed_ok (j : Pass) (base : String) : OK (Tile.Construction.Passes.Tdn.Route.keyed j
+    base) := by
   obtain ⟨h1, h2, h3⟩ := keySuffix_facts j
   unfold Tile.Construction.Passes.Tdn.Route.keyed
   rw [String.append_assoc]
@@ -399,7 +406,8 @@ theorem nativeStation_TS (j : Pass) (p : Parity) (b : Bool) :
       | (apply patchLo3_TS; tdn_ts_tac)
 
 open Tile.Construction.Passes.Tdn.Station in
-theorem outerBaseMove_TS (j : Pass) (p : Parity) (b : Bool) (m : Tile.Construction.Passes.Tdm.North.Move)
+theorem outerBaseMove_TS (j : Pass) (p : Parity) (b : Bool)
+    (m : Tile.Construction.Passes.Tdm.North.Move)
     (h : TS m.2) : TS (outerBaseMove j p b m).2 := by
   unfold outerBaseMove
   dsimp only
@@ -420,7 +428,8 @@ theorem stationBridge_TS (i : Tile.Construction.Passes.Tdn.Station.stationBridge
     TS (Tile.Construction.Passes.Tdn.Station.stationBridgeFamily.gen i) := by
   change TS (Tile.Construction.Passes.Tdn.Station.bridgeTile i.1.1.1 i.1.1.2 i.1.2 i.2.1 i.2.2)
   unfold Tile.Construction.Passes.Tdn.Station.bridgeTile
-  split <;> split <;> simp only [Tile.Construction.Passes.Tdn.Station.shearBridgeTile] <;> tdn_ts_tac
+  split <;> split <;> simp only
+                          [Tile.Construction.Passes.Tdn.Station.shearBridgeTile] <;> tdn_ts_tac
 
 /-! ## Guide and fork -/
 
@@ -517,7 +526,8 @@ theorem component_stock_TS :
   rw [Tile.Construction.Family.F0Tdn.component_stock] at ht
   simp only [Finset.mem_union] at ht
   rcases ht with ((hs | hg) | hf) | hr
-  · rw [Tile.Construction.Passes.Tdn.Station.shearedStationFamily, Tile.Construction.Family.Family.stock_union,
+  · rw [Tile.Construction.Passes.Tdn.Station.shearedStationFamily,
+      Tile.Construction.Family.Family.stock_union,
       Finset.mem_union] at hs
     rcases hs with hb | hb
     · exact stock_TS_of_gen stationBase_TS t hb

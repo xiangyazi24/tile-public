@@ -10,9 +10,9 @@ import Tile.Construction.Family.FamNativeIntake
 # The two cross-family seams of Lemma PC
 
 `docs/r5-sender-fibre-proof.md` §1.2 (Lemma PC), review the source analysis §6.2, and
-`docs/r5-transport-proof.md` §2.4 (HandoffLane-geo, LanePlace).  `Tile.Construction.Tower.PredCell.edge_predCell`
-takes two static seam statements as hypotheses; both are proved here, so Lemma PC holds with no
-premise (`edge_predCell'`).
+`docs/r5-transport-proof.md` §2.4 (HandoffLane-geo, LanePlace).
+`Tile.Construction.Tower.PredCell.edge_predCell` takes two static seam statements as hypotheses;
+both are proved here, so Lemma PC holds with no premise (`edge_predCell'`).
 
 * **LanePlace** (`firstFrame_place`): for every receiver context and every point,
   `c.firstFrame.place v = c.place v`.  `c.place` is the lane cell `laneCell n e` of the incoming
@@ -20,8 +20,8 @@ premise (`edge_predCell'`).
   (`Tile.Construction.Family.FamNativeIntake.laneCell_translate` at `p = 0`).
 * **TdnGateSeam** (`tdnGateSeam`): the only source handing off to odd Q6 is TDN pass 11's route,
   with target frame `frame.shift (0,17,-7)`; its last move is the route gate at local
-  `(-1,18,-7)` (`Tile.Construction.Passes.Tdn.RouteJ.gate_ent`), which is `(0,17,-7) + (-1,1,0)`, the target context's
-  gate cell `place (-1,1,0)`.
+  `(-1,18,-7)` (`Tile.Construction.Passes.Tdn.RouteJ.gate_ent`), which is `(0,17,-7) + (-1,1,0)`,
+  the target context's gate cell `place (-1,1,0)`.
 * **CdSelectSeam** (`cdSelectSeam`): the last CD move is the B_GATE entry of `cdFullJ` at
   local `(-1,1,0)` in the C′/D′ frame `cdPlace`; `cdPlace` is affine with linear part
   `rotP 2 side`, the quarter turn `rhoPow (2+side)` of the SELECT frame, so the gate is
@@ -33,7 +33,8 @@ set_option autoImplicit false
 namespace Tile.Construction.Tower.PredSeams
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Out.OutgoingSource
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Out.OutgoingSource
 open Tile.Checker.TreeStock (pos)
 
 noncomputable section
@@ -64,8 +65,10 @@ theorem firstFrame_place (c : ReceiverContext code) (v : Position 3) :
   have hv : Position.translate v (0 : Position 3) = v := by
     simp [Position.translate]
   rw [hv] at h
-  show Position.translate (c.place 0) (QuarterTurn.rotatePosition (Tile.Construction.Native.QT.rhoPow c.turn.val) v) =
-    Tile.Construction.Intake.Lane.laneCell code.tiles.length (Tile.Construction.Model.ServiceInstallLayout.incoming c.receiver c.side) v
+  show Position.translate (c.place 0) (QuarterTurn.rotatePosition
+      (Tile.Construction.Native.QT.rhoPow c.turn.val) v) =
+    Tile.Construction.Intake.Lane.laneCell code.tiles.length
+        (Tile.Construction.Model.ServiceInstallLayout.incoming c.receiver c.side) v
   rw [h]
   unfold Tile.Construction.Family.FamNativeIntake.laneRot
   simp only [Position.translate]
@@ -94,7 +97,8 @@ theorem handoff_q6_frame {piece : SourcePiece} {frame : NativeFrame} {word : Wor
       · simp only [Option.some.injEq, HandoffTarget.q6.injEq] at h
         exact h.2.2.symm
   | travelRoute w p mode key live =>
-      simp only [SourcePiece.handoff, Tile.Construction.Passes.Out.OutgoingSource.travelReceiver] at h
+      simp only [SourcePiece.handoff, Tile.Construction.Passes.Out.OutgoingSource.travelReceiver]
+          at h
       split at h <;> simp at h
   | delayNew run deposit =>
       simp only [SourcePiece.handoff] at h
@@ -111,10 +115,12 @@ theorem handoff_q6_frame {piece : SourcePiece} {frame : NativeFrame} {word : Wor
 theorem tdnRoute_last (w : WordVersion) (pass : Fin 12) (p : Bool) (j : Fin 4) :
     ∃ t, ((SourcePiece.tdnRoute w pass p).moves j).getLast? = some (pos (-1) 18 (-7), t) := by
   obtain ⟨en, hen, hc, -⟩ := Tile.Construction.Passes.Tdn.RouteJ.gate_ent
-  refine ⟨plainTile j ((GlueLift.liftTile (Tile.Construction.Passes.Tdn.RouteJ.spellT pass p)) en.t), ?_⟩
+  refine ⟨plainTile j ((GlueLift.liftTile (Tile.Construction.Passes.Tdn.RouteJ.spellT pass p))
+      en.t), ?_⟩
   simp only [SourcePiece.moves, Tile.Construction.Passes.Tdn.RouteJ.routeBody, List.getLast?_map]
   rw [getLast?_append_of _ _ (getLast?_append_of _ _ (by rw [List.getLast?_map, hen]; rfl))]
-  simp only [Option.map_some, Tile.Construction.Passes.Tdn.RouteJ.mvS, hc, Tile.Construction.Passes.Tdn.RouteJ.sh32_zero, add_zero]
+  simp only [Option.map_some, Tile.Construction.Passes.Tdn.RouteJ.mvS, hc,
+      Tile.Construction.Passes.Tdn.RouteJ.sh32_zero, add_zero]
   rfl
 
 /-- **TdnGateSeam** (static, proved). -/
@@ -138,9 +144,11 @@ theorem tdnGateSeam : Tile.Construction.Tower.PredCell.TdnGateSeam code := by
 /-- The C′/D′ frame is affine with linear part the SELECT frame's quarter turn. -/
 theorem cdPlace_eq_select (context : ReceiverContext code) (v : Position 3) :
     context.cdPlace hcode hseed v = (context.selectFrame hcode hseed).place v := by
-  have hlin := (context.retFrame hcode hseed).lin v (Tile.Construction.Return.CdNativeJ.cdOff context.cdWidth)
+  have hlin := (context.retFrame hcode hseed).lin v (Tile.Construction.Return.CdNativeJ.cdOff
+      context.cdWidth)
   have h0 : context.cdPlace hcode hseed 0 =
-      (context.retFrame hcode hseed).ρ (Tile.Construction.Return.CdNativeJ.cdOff context.cdWidth) := by
+      (context.retFrame hcode hseed).ρ (Tile.Construction.Return.CdNativeJ.cdOff
+          context.cdWidth) := by
     unfold ReceiverContext.cdPlace
     congr 1
     simp [Position.translate]
@@ -158,14 +166,16 @@ theorem cdPlace_eq_select (context : ReceiverContext code) (v : Position 3) :
   unfold Tile.Construction.Return.RetNativeJ.rotP
   generalize context.side = s
   fin_cases s <;> funext i <;> fin_cases i <;>
-    simp [Tile.Construction.Native.QT.rhoPow, Tile.Construction.Native.QT.rho, Tile.Construction.Native.QT.comp, QuarterTurn.rotatePosition] <;> ring
+    simp [Tile.Construction.Native.QT.rhoPow, Tile.Construction.Native.QT.rho,
+        Tile.Construction.Native.QT.comp, QuarterTurn.rotatePosition] <;> ring
 
 /-- The last CD move is the B_GATE at `cdPlace (-1,1,0)`. -/
 theorem cdMoves_last (context : ReceiverContext code) :
     ∃ t, (context.cdMoves hcode hseed).getLast? =
       some (context.cdPlace hcode hseed (pos (-1) 1 0), t) := by
   unfold ReceiverContext.cdMoves
-  simp only [Tile.Construction.Return.CdNativeJ.cdFullJ, List.map_append, List.map_cons, List.map_nil]
+  simp only [Tile.Construction.Return.CdNativeJ.cdFullJ, List.map_append, List.map_cons,
+      List.map_nil]
   refine ⟨_, getLast?_append_of _ _ rfl⟩
 
 /-- **CdSelectSeam** (static, proved). -/
@@ -176,7 +186,8 @@ theorem cdSelectSeam : Tile.Construction.Tower.PredCell.CdSelectSeam code hcode 
   rw [List.get_eq_getElem, h, ← cdPlace_eq_select]
 
 /-- **Lemma PC with no premise.** -/
-theorem edge_predCell' {ref : Tile.Construction.Passes.Out.OutgoingSource.EntryRef} {s₀ s : AuthSource code hcode hseed}
+theorem edge_predCell' {ref : Tile.Construction.Passes.Out.OutgoingSource.EntryRef}
+    {s₀ s : AuthSource code hcode hseed}
     (h : AuthSourceEdge ref s₀ s) : s₀.move.1 = s.predCell :=
   Tile.Construction.Tower.PredCell.edge_predCell cdSelectSeam tdnGateSeam h
 

@@ -31,7 +31,8 @@ def base : Tile.Construction.Family.Family String :=
 the family constructor. This exposes component provenance to the catalog. -/
 theorem base_stock : base.stock =
     Tile.Construction.FrameZero.Seed.family.stock ∪
-      (Tile.Construction.FrameZero.Drop.family.stock ∪ Tile.Construction.FrameZero.Core.coreFamily.stock) := by
+      (Tile.Construction.FrameZero.Drop.family.stock ∪
+          Tile.Construction.FrameZero.Core.coreFamily.stock) := by
   simp only [base, Tile.Construction.Family.Family.stock_union]
 
 /-- A source-base tile comes from the seed, one of the DROP writers, or the

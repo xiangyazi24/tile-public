@@ -154,7 +154,8 @@ theorem first_mem_native (p : Parity) (s : State) (b : Bool) :
   apply List.mem_flatMap.mpr
   have hmem : firstMove p s b ∈ rawStorePiece p s b := by
     have hr : firstMove p s b ∈ (List.finRange (northRunCount b (output s b).1)).map
-        (fun i => (pos (storeX p) (sourceStartY b + 1 + (i.val : Int)) 2,northRunTile p s b i)) := by
+        (fun i => (pos (storeX p) (sourceStartY b + 1 + (i.val : Int)) 2,
+                    northRunTile p s b i)) := by
       apply List.mem_map.mpr
       refine ⟨firstIndex s b,by simp,?_⟩
       simp [firstMove,firstIndex]

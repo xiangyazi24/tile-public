@@ -13,9 +13,9 @@ public import Tile.Construction.Prefix.EvenLabelData
 # The Q6E codebook, part 1: an ASCII decoder the kernel can run
 
 The installed Q6E family spells its faces through the generated codebook
-`Tile.Construction.Prefix.EvenLabelData.labelAt`, a literal tree of 102,405 Strings. Eight census modules carry a fact
-about this codebook as a named premise (`Q6ECodebookStem`, `Q6ECodebookBF`, `Q6ECodebookGate`
-twice, `Q6ECodebookZStem`, `Q6ECodebookNoModeEnd`, `Q6ECodebookCentreFree`,
+`Tile.Construction.Prefix.EvenLabelData.labelAt`, a literal tree of 102,405 Strings. Eight census
+modules carry a fact about this codebook as a named premise (`Q6ECodebookStem`, `Q6ECodebookBF`,
+`Q6ECodebookGate` twice, `Q6ECodebookZStem`, `Q6ECodebookNoModeEnd`, `Q6ECodebookCentreFree`,
 `Q6ECodebookEdgeFree`). Each one reads a fixed-length prefix of an entry, or its last character.
 
 Kernel reduction of `String.toList` on a literal is quadratic in its length (about 2 s for 128
@@ -123,19 +123,28 @@ def prefixes16 : List (List Char) :=
     ['Q', '6', 'S', 'E', 'R', '-', 'i', 'n', 's', 't', 'a', 'n', 'c', 'e', ':', 's']]
 
 /-- The literal heads that the eight carried codebook premises separate from, in this order:
-`SEED:`, `c43-r1-DRP:`, `Tile.Construction.Family.SeedFrozenRoots.tdnLaunch`, `Tile.Construction.Labels.DRPString.portLabel`, the two gate targets
-`c43-r1-ret[D,gate]#side` and `c43-r1-win-climb[in]#side`, `c43-r1-BF`, the centre stem
-`c43-r1-R5-centre-port[` and the edge stem `c43-r1-edge[R5-apex39,`. -/
+`SEED:`, `c43-r1-DRP:`, `Tile.Construction.Family.SeedFrozenRoots.tdnLaunch`,
+`Tile.Construction.Labels.DRPString.portLabel`, the two gate targets `c43-r1-ret[D,gate]#side` and
+`c43-r1-win-climb[in]#side`, `c43-r1-BF`, the centre stem `c43-r1-R5-centre-port[` and the edge stem
+`c43-r1-edge[R5-apex39,`. -/
 def premiseStems : List (List Char) :=
   [['S', 'E', 'E', 'D', ':'],
     ['c', '4', '3', '-', 'r', '1', '-', 'D', 'R', 'P', ':'],
-    ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1', '7', '[', 'b', 'a', 's', 'e', ',', 'l', 'o', '[', 'e', ',', 'e', ':', 'k', 'T', 'D', 'N', '.', '1', '2', ',', '3', ']', ']', ']'],
-    ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1', '7', '[', 'b', 'a', 's', 'e', ',', 'l', 'o', '[', 'o', ',', 'o', ':', 'k', 'Q', '6', 'S', 'E', 'R', '.', 'H', 'E', 'A', 'D', ',', '3', ']', ']', ']'],
-    ['c', '4', '3', '-', 'r', '1', '-', 'r', 'e', 't', '[', 'D', ',', 'g', 'a', 't', 'e', ']', '#', 's', 'i', 'd', 'e'],
-    ['c', '4', '3', '-', 'r', '1', '-', 'w', 'i', 'n', '-', 'c', 'l', 'i', 'm', 'b', '[', 'i', 'n', ']', '#', 's', 'i', 'd', 'e'],
+    ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1',
+        '7', '[', 'b', 'a', 's', 'e', ',', 'l', 'o', '[', 'e', ',', 'e', ':', 'k', 'T', 'D', 'N',
+        '.', '1', '2', ',', '3', ']', ']', ']'],
+    ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1',
+        '7', '[', 'b', 'a', 's', 'e', ',', 'l', 'o', '[', 'o', ',', 'o', ':', 'k', 'Q', '6', 'S',
+        'E', 'R', '.', 'H', 'E', 'A', 'D', ',', '3', ']', ']', ']'],
+    ['c', '4', '3', '-', 'r', '1', '-', 'r', 'e', 't', '[', 'D', ',', 'g', 'a', 't', 'e', ']', '#',
+        's', 'i', 'd', 'e'],
+    ['c', '4', '3', '-', 'r', '1', '-', 'w', 'i', 'n', '-', 'c', 'l', 'i', 'm', 'b', '[', 'i', 'n',
+        ']', '#', 's', 'i', 'd', 'e'],
     ['c', '4', '3', '-', 'r', '1', '-', 'B', 'F'],
-    ['c', '4', '3', '-', 'r', '1', '-', 'R', '5', '-', 'c', 'e', 'n', 't', 'r', 'e', '-', 'p', 'o', 'r', 't', '['],
-    ['c', '4', '3', '-', 'r', '1', '-', 'e', 'd', 'g', 'e', '[', 'R', '5', '-', 'a', 'p', 'e', 'x', '3', '9', ',']]
+    ['c', '4', '3', '-', 'r', '1', '-', 'R', '5', '-', 'c', 'e', 'n', 't', 'r', 'e', '-', 'p', 'o',
+        'r', 't', '['],
+    ['c', '4', '3', '-', 'r', '1', '-', 'e', 'd', 'g', 'e', '[', 'R', '5', '-', 'a', 'p', 'e', 'x',
+        '3', '9', ',']]
 
 /-- Neither list is a prefix of the other. -/
 def incomparable (q cs : List Char) : Bool := !(q.isPrefixOf cs) && !(cs.isPrefixOf q)

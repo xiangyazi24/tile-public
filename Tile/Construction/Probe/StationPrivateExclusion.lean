@@ -39,7 +39,8 @@ theorem repair_faces (t : PhysicalTile 3 String)
 theorem station_source_faces : Tile.Construction.FrameZero.Probe.stationFamily.FaceLabelsIn
     (fun _ s => ∃ (g : Label) (extra : String), labelSpell g ++ extra = s) := by
   intro i d s h
-  change Tile.Construction.FrameZero.Probe.repair (Tile.Construction.Prefix.ProbeFamily.stringFamily.gen i) d =
+  change Tile.Construction.FrameZero.Probe.repair
+      (Tile.Construction.Prefix.ProbeFamily.stringFamily.gen i) d =
     some s at h
   refine repair_faces _ ?_ d s h
   intro d0 s0 hs0
@@ -47,11 +48,13 @@ theorem station_source_faces : Tile.Construction.FrameZero.Probe.stationFamily.F
   exact ⟨g, "", by simpa only [String.append_empty] using he⟩
 
 theorem station_framed_faces (j : Fin 4) :
-    (Tile.Construction.Frames.Frozen.family j Tile.Construction.FrameZero.Probe.stationFamily).FaceLabelsIn
+    (Tile.Construction.Frames.Frozen.family j
+        Tile.Construction.FrameZero.Probe.stationFamily).FaceLabelsIn
       (fun _ s => ∃ (g : Label) (extra : String),
         Tile.Construction.Frames.Frozen.label j (labelSpell g ++ extra) = s) := by
   intro i d s h
-  change (Tile.Construction.FrameZero.Probe.stationFamily.gen i _).map (Tile.Construction.Frames.Frozen.label j) =
+  change (Tile.Construction.FrameZero.Probe.stationFamily.gen i _).map
+      (Tile.Construction.Frames.Frozen.label j) =
     some s at h
   obtain ⟨s0, hs0, he⟩ := Option.map_eq_some_iff.mp h
   obtain ⟨g, extra, rfl⟩ := station_source_faces i _ s0 hs0
@@ -59,7 +62,8 @@ theorem station_framed_faces (j : Fin 4) :
 
 /-- No terminalFork classification, deleted-key census, or stock oracle is used. -/
 theorem probeStation_fibre_empty (j k : Fin 4) (d : Direction 3) (tail : String) :
-    (Tile.Construction.Frames.Frozen.family j Tile.Construction.FrameZero.Probe.stationFamily).fibre d
+    (Tile.Construction.Frames.Frozen.family j Tile.Construction.FrameZero.Probe.stationFamily).fibre
+        d
       (some (Tile.Construction.Frames.Frozen.label k ("c43-r1-Q" ++ tail))) = ∅ := by
   apply Tile.Construction.Family.Family.fibre_eq_empty_of_faceLabelsIn (station_framed_faces j)
   rintro ⟨g, extra, he⟩

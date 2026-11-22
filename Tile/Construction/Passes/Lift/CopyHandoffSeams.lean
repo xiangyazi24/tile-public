@@ -57,7 +57,8 @@ private theorem lift_shift_link (f : NativeFrame)
 
 /-- Extract the exact source last element, preserving its full native tile. -/
 private theorem lift1_placed_last (w : WordVersion)
-    (p : Tile.Construction.Passes.Delay.Control.Parity) (key : Tile.Construction.Passes.Lift.Lft1Route.RouteKey)
+    (p : Tile.Construction.Passes.Delay.Control.Parity)
+        (key : Tile.Construction.Passes.Lift.Lft1Route.RouteKey)
     (live : Tile.Construction.Passes.Lift.Lft1Shear.finalRouteKey
       (Tile.Construction.Passes.Out.OutgoingSource.Engine.finalState .lift1 w.bits) = some key)
     (f : NativeFrame) (a : Tile.Construction.Passes.Lift.PaintChain.SMove)
@@ -85,7 +86,8 @@ private theorem copy_placed_head (w : WordVersion)
 
 /-- The word handed to COPY0 is nonempty, by the ORIGINAL LIFT engine. -/
 private theorem lift_output_ne_nil (w : WordVersion) (hw : w.bits ≠ []) :
-    (w.write (Tile.Construction.Passes.Out.OutgoingSource.Engine.output .lift1 w.bits)).bits ≠ [] := by
+    (w.write (Tile.Construction.Passes.Out.OutgoingSource.Engine.output .lift1 w.bits)).bits ≠
+        [] := by
   have hlen := Tile.Construction.Passes.Delay.Generation.output_length
     Tile.Construction.Passes.Out.OutgoingSource.Engine.lift1 w.bits
   have hpos : 0 < w.bits.length := List.length_pos_of_ne_nil hw
@@ -117,7 +119,8 @@ theorem lift1_to_copy0_piece
   have hw' : w'.bits ≠ [] := lift_output_ne_nil w hw
   have hhead := copy_placed_head w' p.flip 0 mu f' hw'
   have hkey : Tile.Construction.Passes.Lift.Lft1Shear.finalRouteKey
-      (Tile.Construction.Passes.Lift.Lft1Shear.stationRun p Tile.Construction.Passes.Lift.Lft1Control.initial 0 w.bits).2 =
+      (Tile.Construction.Passes.Lift.Lft1Shear.stationRun p
+          Tile.Construction.Passes.Lift.Lft1Control.initial 0 w.bits).2 =
       some key := by
     rw [Tile.Construction.Arm.Parents.lift_stationRun_state]
     exact live
@@ -198,7 +201,8 @@ theorem copy0_copy1_passPieces
   dsimp only
   constructor
   · rfl
-  · simpa only [Tile.Construction.Arm.Passes.passPieces,List.flatMap_singleton,SourcePiece.output] using
+  · simpa only [Tile.Construction.Arm.Passes.passPieces,List.flatMap_singleton,SourcePiece.output]
+      using
       copy0_to_copy1_piece w p mu f hw
 
 /-- The original dependent source constructor preserves its precise key,
@@ -206,7 +210,8 @@ word write and translated frame in both native key branches. -/
 private theorem lift1_handoff (w : WordVersion) (p : Tile.Construction.Passes.Delay.Control.Parity)
     (key : Tile.Construction.Passes.Lift.Lft1Route.RouteKey)
     (live : Tile.Construction.Passes.Lift.Lft1Shear.finalRouteKey
-      (Tile.Construction.Passes.Out.OutgoingSource.Engine.finalState .lift1 w.bits)=some key) (f : NativeFrame) :
+      (Tile.Construction.Passes.Out.OutgoingSource.Engine.finalState .lift1 w.bits)=some key)
+          (f : NativeFrame) :
     (SourcePiece.lift1 w p key live).handoff f=some
       (Tile.Construction.Passes.Out.OutgoingSource.HandoffTarget.outgoing
         ⟨w.write (Tile.Construction.Passes.Out.OutgoingSource.Engine.output .lift1 w.bits),
@@ -281,12 +286,16 @@ theorem lift1_copy0_at {n : Nat} {root : Tile.Construction.Passes.Out.OutgoingSo
     (hA : Tile.Construction.Passes.Out.OutgoingEnvelope.At n root bay s idx i ⟨w,.lift1 p⟩ f)
     (ctx' : Tile.Construction.Passes.Out.OutgoingSource.RunContext) (f' : NativeFrame)
     (hnext : Tile.Construction.Arm.Passes.passNext ⟨w,.lift1 p⟩ f=some (.outgoing ctx' f')) :
-    Seam ((Tile.Construction.Arm.Passes.passPieces ⟨w,.lift1 p⟩).flatMap fun P => placed f (P.moves f.turn))
-      ((Tile.Construction.Arm.Passes.passPieces ctx').flatMap fun P => placed f' (P.moves f'.turn)) := by
+    Seam ((Tile.Construction.Arm.Passes.passPieces ⟨w,.lift1 p⟩).flatMap fun P =>
+        placed f (P.moves f.turn))
+      ((Tile.Construction.Arm.Passes.passPieces ctx').flatMap fun P =>
+          placed f' (P.moves f'.turn)) := by
   have he := lift1_key_of_at w p f hcb hA
   have hc := lift1_copy0_passPieces w p f (Tile.Construction.Arm.Parents.at_bits_nonempty hA) he
   have hn := hc.1.symm.trans hnext
-  simp only [Option.some.injEq,Tile.Construction.Passes.Out.OutgoingSource.HandoffTarget.outgoing.injEq] at hn
+  simp only
+      [Option.some.injEq,Tile.Construction.Passes.Out.OutgoingSource.HandoffTarget.outgoing.injEq]
+      at hn
   obtain ⟨rfl,rfl⟩ := hn
   exact hc.2
 
@@ -298,11 +307,15 @@ theorem copy0_copy1_at {n : Nat} {root : Tile.Construction.Passes.Out.OutgoingSo
     (hA : Tile.Construction.Passes.Out.OutgoingEnvelope.At n root bay s idx i ⟨w,.copy p 0 mu⟩ f)
     (ctx' : Tile.Construction.Passes.Out.OutgoingSource.RunContext) (f' : NativeFrame)
     (hnext : Tile.Construction.Arm.Passes.passNext ⟨w,.copy p 0 mu⟩ f=some (.outgoing ctx' f')) :
-    Seam ((Tile.Construction.Arm.Passes.passPieces ⟨w,.copy p 0 mu⟩).flatMap fun P => placed f (P.moves f.turn))
-      ((Tile.Construction.Arm.Passes.passPieces ctx').flatMap fun P => placed f' (P.moves f'.turn)) := by
+    Seam ((Tile.Construction.Arm.Passes.passPieces ⟨w,.copy p 0 mu⟩).flatMap fun P =>
+        placed f (P.moves f.turn))
+      ((Tile.Construction.Arm.Passes.passPieces ctx').flatMap fun P =>
+          placed f' (P.moves f'.turn)) := by
   have hc := copy0_copy1_passPieces w p mu f (Tile.Construction.Arm.Parents.at_bits_nonempty hA)
   have hn := hc.1.symm.trans hnext
-  simp only [Option.some.injEq,Tile.Construction.Passes.Out.OutgoingSource.HandoffTarget.outgoing.injEq] at hn
+  simp only
+      [Option.some.injEq,Tile.Construction.Passes.Out.OutgoingSource.HandoffTarget.outgoing.injEq]
+      at hn
   obtain ⟨rfl,rfl⟩ := hn
   exact hc.2
 

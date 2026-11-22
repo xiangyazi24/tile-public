@@ -55,19 +55,22 @@ theorem represented_eq_of_traceReadings_eq
         = traceDecode (Tile.Construction.Seed.CompilerC7.readers P code)
           (Blocks.extract (Tile.Construction.Seed.CompilerC7.compile P code).scale c
             (Tile.Construction.Encoding.GridLayout.slice.embed x))) :
-    (Tile.Construction.Seed.CompiledCommitSoundness.representation P code).represented Tile.Construction.Encoding.GridLayout.slice d
+    (Tile.Construction.Seed.CompiledCommitSoundness.representation P code).represented
+        Tile.Construction.Encoding.GridLayout.slice d
       = (Tile.Construction.Seed.CompiledCommitSoundness.representation P code).represented
           Tile.Construction.Encoding.GridLayout.slice c := by
   funext x
   rw [Tile.Construction.Seed.C7RaceFactorization.representation_eq,
     Tile.Construction.Seed.TraceCommitSound.represented_eq_trace
-      (program := Tile.Construction.Seed.CompilerC7.compile P code) (index := P.index) (code := code)
+      (program := Tile.Construction.Seed.CompilerC7.compile P code) (index := P.index)
+          (code := code)
       (R := Tile.Construction.Seed.CompilerC7.readers P code)
       (hrows := Tile.Construction.Seed.CompiledCommitSoundness.compile_decoder P code)
       (hvalid := Tile.Construction.Seed.CompilerC7.decoderValid P code)
       (slice := Tile.Construction.Encoding.GridLayout.slice) (c := d) (x := x),
     Tile.Construction.Seed.TraceCommitSound.represented_eq_trace
-      (program := Tile.Construction.Seed.CompilerC7.compile P code) (index := P.index) (code := code)
+      (program := Tile.Construction.Seed.CompilerC7.compile P code) (index := P.index)
+          (code := code)
       (R := Tile.Construction.Seed.CompilerC7.readers P code)
       (hrows := Tile.Construction.Seed.CompiledCommitSoundness.compile_decoder P code)
       (hvalid := Tile.Construction.Seed.CompilerC7.decoderValid P code)
@@ -99,7 +102,8 @@ theorem represented_place_eq_of_ownerTraceNeutral
     {c : Configuration (Position 3) (TileType 3 (GluePort P.Label))}
     {p : Position 3} {tile : TileType 3 (GluePort P.Label)}
     (hneutral : OwnerTraceNeutral P code c p tile) :
-    (Tile.Construction.Seed.CompiledCommitSoundness.representation P code).represented Tile.Construction.Encoding.GridLayout.slice
+    (Tile.Construction.Seed.CompiledCommitSoundness.representation P code).represented
+        Tile.Construction.Encoding.GridLayout.slice
         (c.place p tile)
       = (Tile.Construction.Seed.CompiledCommitSoundness.representation P code).represented
           Tile.Construction.Encoding.GridLayout.slice c := by
@@ -108,7 +112,8 @@ theorem represented_place_eq_of_ownerTraceNeutral
       = Tile.Construction.Encoding.GridLayout.slice.embed x
   · exact hneutral x hblock
   · exact congrArg _ (Blocks.extract_place_of_blockIndex_ne
-      (Tile.Construction.Seed.CompilerC7.compile P code).scale c p tile (Tile.Construction.Encoding.GridLayout.slice.embed x)
+      (Tile.Construction.Seed.CompilerC7.compile P code).scale c p tile
+          (Tile.Construction.Encoding.GridLayout.slice.embed x)
       hblock)
 
 /-! ## 3. From one placement to a whole run -/
@@ -122,22 +127,27 @@ theorem represented_eq_and_inv_of_finiteProduces
       (p : Position 3) (t : TileType 3 (GluePort P.Label))
       (h : (Tile.Construction.Seed.CompiledCommitSoundness.simulator P code).CanAttach st p t),
       Inv st → OwnerTraceNeutral P code st.1 p t ∧
-        Inv ((Tile.Construction.Seed.CompiledCommitSoundness.simulator P code).attachState st p t h))
+        Inv ((Tile.Construction.Seed.CompiledCommitSoundness.simulator P code).attachState st p t
+            h))
     {before after : (Tile.Construction.Seed.CompiledCommitSoundness.simulator P code).State}
     (hinv : Inv before)
-    (hprod : (Tile.Construction.Seed.CompiledCommitSoundness.simulator P code).FiniteProduces before after) :
-    ((Tile.Construction.Seed.CompiledCommitSoundness.representation P code).represented Tile.Construction.Encoding.GridLayout.slice
+    (hprod : (Tile.Construction.Seed.CompiledCommitSoundness.simulator P code).FiniteProduces before
+        after) :
+    ((Tile.Construction.Seed.CompiledCommitSoundness.representation P code).represented
+        Tile.Construction.Encoding.GridLayout.slice
         after.1
       = (Tile.Construction.Seed.CompiledCommitSoundness.representation P code).represented
           Tile.Construction.Encoding.GridLayout.slice before.1) ∧ Inv after := by
-  change Relation.ReflTransGen (Tile.Construction.Seed.CompiledCommitSoundness.simulator P code).OneStep
+  change Relation.ReflTransGen (Tile.Construction.Seed.CompiledCommitSoundness.simulator P
+      code).OneStep
     before after at hprod
   induction hprod with
   | refl => exact ⟨rfl, hinv⟩
   | @tail middle finish _hprefix hlast ih =>
       obtain ⟨himage, hinvmid⟩ := ih
       obtain ⟨p, t, hattach, hfinish⟩ :=
-        ((Tile.Construction.Seed.CompiledCommitSoundness.simulator P code).oneStep_iff_exists_canAttach
+        ((Tile.Construction.Seed.CompiledCommitSoundness.simulator P
+            code).oneStep_iff_exists_canAttach
           middle finish).mp hlast
       obtain ⟨hneutral, hnext⟩ := hstep middle p t hattach hinvmid
       subst hfinish
@@ -156,11 +166,14 @@ theorem represented_eq_of_finiteProduces
       (p : Position 3) (t : TileType 3 (GluePort P.Label))
       (h : (Tile.Construction.Seed.CompiledCommitSoundness.simulator P code).CanAttach st p t),
       Inv st → OwnerTraceNeutral P code st.1 p t ∧
-        Inv ((Tile.Construction.Seed.CompiledCommitSoundness.simulator P code).attachState st p t h))
+        Inv ((Tile.Construction.Seed.CompiledCommitSoundness.simulator P code).attachState st p t
+            h))
     {before after : (Tile.Construction.Seed.CompiledCommitSoundness.simulator P code).State}
     (hinv : Inv before)
-    (hprod : (Tile.Construction.Seed.CompiledCommitSoundness.simulator P code).FiniteProduces before after) :
-    (Tile.Construction.Seed.CompiledCommitSoundness.representation P code).represented Tile.Construction.Encoding.GridLayout.slice
+    (hprod : (Tile.Construction.Seed.CompiledCommitSoundness.simulator P code).FiniteProduces before
+        after) :
+    (Tile.Construction.Seed.CompiledCommitSoundness.representation P code).represented
+        Tile.Construction.Encoding.GridLayout.slice
         after.1
       = (Tile.Construction.Seed.CompiledCommitSoundness.representation P code).represented
           Tile.Construction.Encoding.GridLayout.slice before.1 :=

@@ -16,7 +16,8 @@ successor states, allowing structural induction through the encoded word.
 set_option autoImplicit false
 namespace Tile.Construction.Select.NoTakeOutput
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Passes.Out.CarriedWord Tile.Construction.Select.Select Tile.Construction.Select.PrefixEffect Tile.Construction.Take.PrimeRecognition
+open Tile.Construction.Passes.Out.CarriedWord Tile.Construction.Select.Select
+open Tile.Construction.Select.PrefixEffect Tile.Construction.Take.PrimeRecognition
 open Tile.Construction.Encoding.SelectionAutomaton (Act)
 
 /-- With functional options, fixed input and output determine the annotated events
@@ -249,7 +250,8 @@ theorem semanticTakePrefix_plain {q : SState} {word : List Sym}
       simpa only [List.mem_cons, List.not_mem_nil, or_false, or_self] using he
   | next q s rest a u r input out events step tail ih =>
     obtain ⟨plain,he,hplain⟩ := ih
-    have hfalse := step_plain_of_next_untaken q s a u r step (Tile.Construction.Take.Sites.stp_untaken tail)
+    have hfalse := step_plain_of_next_untaken q s a u r step
+        (Tile.Construction.Take.Sites.stp_untaken tail)
     refine ⟨expectedEvents (sig q) s a (encF s).length ++ plain, ?_, ?_⟩
     · rw [he, List.append_assoc]
     · intro e he
@@ -280,23 +282,29 @@ theorem canonicalTakePrefix_plain
 theorem take_trace_events_false
     {code : CanonicalTargetCode 2} {hcode : code.Valid}
     (take : Tile.Construction.Prefix.Source.SelectStationRole) (hodd : take.odd = false)
-    (htake : take.IsTake) (d : Fin 4) (hside : take.side = Tile.Construction.Seed.MacroSeedLane.sideIdx d)
+    (htake : take.IsTake) (d : Fin 4) (hside : take.side =
+        Tile.Construction.Seed.MacroSeedLane.sideIdx d)
     (W p : Nat) (s : Fin 4)
     (hEnc : Tile.Construction.Select.Payload.Encodes code hcode W take.word.bits p s) :
-    ∃ events, EffectPath (Tile.Construction.Passes.Out.OutgoingSource.cbpData take.side take.odd) namedTakeB
+    ∃ events, EffectPath (Tile.Construction.Passes.Out.OutgoingSource.cbpData take.side take.odd)
+        namedTakeB
       3 (take.word.bits.take take.column.val) take.trace.writtenPrefix events take.trace.state ∧
       ∀ e ∈ events, e = false := by
   obtain ⟨events,hev⟩ := effectPath_of_outputPath namedTakeB take.trace.path
   have hD : Tile.Construction.Passes.Out.OutgoingSource.cbpData take.side take.odd =
-      Tile.Construction.Family.Select.evenData (Tile.Construction.Seed.MacroSeedLane.sideIdx d) := by rw [hodd,hside]; rfl
-  have hrow : take.trace.row ∈ (Tile.Construction.Family.Select.evenData (Tile.Construction.Seed.MacroSeedLane.sideIdx d)).rows := by
+      Tile.Construction.Family.Select.evenData (Tile.Construction.Seed.MacroSeedLane.sideIdx
+          d) := by rw [hodd,hside]; rfl
+  have hrow : take.trace.row ∈ (Tile.Construction.Family.Select.evenData
+      (Tile.Construction.Seed.MacroSeedLane.sideIdx d)).rows := by
     rw [← hD]; exact take.trace.row_mem
   have hbit : take.word.bits[take.column.val]? = some take.trace.row.b := by
     rw [List.getElem?_eq_getElem take.column.isLt, take.trace.read_eq]
-  have hk := Tile.Construction.Invariant.StationTake.take_source_keyed take.side take.odd take.trace.row.s
+  have hk := Tile.Construction.Invariant.StationTake.take_source_keyed take.side take.odd
+      take.trace.row.s
     take.trace.row.b take.trace.row.bp take.trace.row.t htake.2
   rw [hD] at hk
-  have hp : EffectPath (Tile.Construction.Family.Select.evenData (Tile.Construction.Seed.MacroSeedLane.sideIdx d)) namedTakeB
+  have hp : EffectPath (Tile.Construction.Family.Select.evenData
+      (Tile.Construction.Seed.MacroSeedLane.sideIdx d)) namedTakeB
       3 (take.word.bits.take take.column.val) take.trace.writtenPrefix events take.trace.row.s := by
     rw [take.trace.source_eq, ← hD]; exact hev
   have ht := (canonical_current_iff_named code hcode d W take.word.bits p s hEnc
@@ -345,9 +353,11 @@ theorem even_eventfree_output_unique
   obtain ⟨hph,hfin⟩ := render_phRun cc hfr (selInMarks (p,s)) rfl
   have halpha := rowF_sel cc (p,s)
   have hfact := prefixEffectFact_even side
-  have hs₁ := hsel_prefix_effect (Tile.Construction.Family.Select.evenData side) (evenCode side) 3 hfact
+  have hs₁ := hsel_prefix_effect (Tile.Construction.Family.Select.evenData side) (evenCode side) 3
+      hfact
     body halpha hph hfin input out₁ ev₁ t₁ hword h₁
-  have hs₂ := hsel_prefix_effect (Tile.Construction.Family.Select.evenData side) (evenCode side) 3 hfact
+  have hs₂ := hsel_prefix_effect (Tile.Construction.Family.Select.evenData side) (evenCode side) 3
+      hfact
     body halpha hph hfin input out₂ ev₂ t₂ hword h₂
   have hout := hsel_zero_output_unique hs₁ hs₂ z₁ z₂
   exact ⟨hout, Tile.Construction.Return.Take.outputPath_unique

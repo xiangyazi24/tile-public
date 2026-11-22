@@ -15,13 +15,14 @@ public import Tile.Construction.FrameZero.ProbeTailRouteProbeChain
 PROBE station `Tile.Construction.Prefix.ProbeStation.stationPiece p s b` in its normal form
 (`Tile.Construction.FrameZero.ProbeTailRouteProbeChain.station_eq`)
 
-`reader ++ start ++ run ++ storeBridge :: term ++ retA ++ returnBridge :: retB ++ lo ++ guide ++ [fork]`
+`reader ++ start ++ run ++ storeBridge :: term ++ retA ++ returnBridge :: retB ++ lo ++ guide ++
+[fork]`
 
 has every move adjacent to its predecessor through the predecessor's output face, with the
 same label on the two facing faces (`FLink`). The geometry is the existing closed checks of
-`Tile.Construction.Prefix.ProbeTailRouteProbeGeom` (return path, bridges, guide); the labels are read off the
-normal forms. No shared label is the terminal reset key (`NonTerm`), so the terminal-fork
-repair never touches a station bond. -/
+`Tile.Construction.Prefix.ProbeTailRouteProbeGeom` (return path, bridges, guide); the labels are
+read off the normal forms. No shared label is the terminal reset key (`NonTerm`), so the
+terminal-fork repair never touches a station bond. -/
 set_option autoImplicit false
 namespace Tile.Construction.Probe.StationChain
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
@@ -119,7 +120,8 @@ theorem reader_chain : List.IsChain FLink (readerPiece p s b) := by
     List.isChain_singleton _⟩⟩⟩⟩⟩⟩⟩
   all_goals cases b
   all_goals first
-    | (simp only [readerPos, Tile.Construction.Prefix.PrefixStructuralReader.readerPos, Tile.Construction.Prefix.PrefixStructuralReader.branchY,
+    | (simp only [readerPos, Tile.Construction.Prefix.PrefixStructuralReader.readerPos,
+        Tile.Construction.Prefix.PrefixStructuralReader.branchY,
          Bool.false_eq_true, ↓reduceIte]
        first
         | (rw [nbr_xp]; norm_num) | (rw [nbr_xm]; norm_num) | (rw [nbr_yp]; norm_num)

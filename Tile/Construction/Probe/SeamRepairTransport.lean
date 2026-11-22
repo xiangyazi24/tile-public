@@ -16,7 +16,8 @@ set_option autoImplicit false
 namespace Tile.Construction.Probe.SeamRepairTransport
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace
-open Tile.Construction.Prefix.ProbeTailForkReplacementDesign Tile.Construction.FrameZero.ApexSeamRepair
+open Tile.Construction.Prefix.ProbeTailForkReplacementDesign
+open Tile.Construction.FrameZero.ApexSeamRepair
 
 /-- Directly unfold the three production replacement steps; no Delete6,
 old-key installation, frame equality or stock hypothesis is required. -/

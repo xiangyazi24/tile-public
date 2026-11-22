@@ -253,14 +253,16 @@ def base : Tile.Construction.Family.Family String :=
       unfold keepRaw
       infer_instance)).union (Tile.Construction.Family.Family.ofList [repairedHead])
 
-def frame (j : Fin 4) : Tile.Construction.Family.Family String := Tile.Construction.Frames.Frozen.family j base
+def frame (j : Fin 4) : Tile.Construction.Family.Family String :=
+    Tile.Construction.Frames.Frozen.family j base
 
 set_option backward.isDefEq.respectTransparency false in
 theorem mem_stock_base_iff (t : PhysicalTile 3 String) :
     t ∈ base.stock ↔
       (∃ i : SourceRole, keepRaw i ∧ rawGen i = t) ∨ t = repairedHead := by
   rw [base, Tile.Construction.Family.Family.stock_union, Finset.mem_union,
-    Tile.Construction.Family.Family.mem_stock_restrict, Tile.Construction.Family.Family.stock_ofList]
+    Tile.Construction.Family.Family.mem_stock_restrict,
+        Tile.Construction.Family.Family.stock_ofList]
   change (∃ i : SourceRole, keepRaw i ∧ rawGen i = t) ∨
     t ∈ ([repairedHead] : List (PhysicalTile 3 String)).toFinset ↔ _
   simp only [List.toFinset_cons, List.toFinset_nil, Finset.mem_insert]

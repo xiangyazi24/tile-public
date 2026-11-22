@@ -127,21 +127,23 @@ import all Mathlib.Data.Finset.Sigma
 /-!
 # Frame-suffix separation and the typed facts the owned law rests on
 
-Kernel-checked here (tab candidates Z1 `the source analysis`, C5 `the source analysis`, previously CLAIMED):
+Kernel-checked here (tab candidates Z1 `the source analysis`, C5 `the source analysis`, previously
+CLAIMED):
 
 * `step_ne_head`: the typed Q6SER transition never returns to `State.head` (so no station fork
   ever launches a `head` LU; the `lo[o,o:kQ6SER.HEAD,3]` receivers of the Q6D key and of the
   DROP7 head are never asked on a non-exempt face).
 * (Z2 `labelSpell_no_at`, "no typed Q6SER label spelling contains `@`", is NOT here: the
   candidate proof projects string literals and times out in 4.33; it is carried as the
-  named hypothesis `Tile.Construction.Family.OwnedFrameZero.OddNoAt` until a `List Char` spelling grammar of the Q6SER
-  labels exists, as `Tile.Construction.Passes.Lift.SpellChars` does for the PROBE labels.)
-* `label_frame_inj`: `Tile.Construction.Frames.Frozen.label j s = label j' s'` with `@`-free `s, s'` forces
-  `j = j'` and `s = s'`; `label_ne_unframed`.
+  named hypothesis `Tile.Construction.Family.OwnedFrameZero.OddNoAt` until a `List Char` spelling
+  grammar of the Q6SER labels exists, as `Tile.Construction.Passes.Lift.SpellChars` does for the
+  PROBE labels.)
+* `label_frame_inj`: `Tile.Construction.Frames.Frozen.label j s = label j' s'` with `@`-free `s, s'`
+  forces `j = j'` and `s = s'`; `label_ne_unframed`.
 * `tile_face`, `faceRel_tile`: the frozen-frame tile map is a face map for the turn
   `rotateDirection (rhoPow j)` (the lane direction map of the side with `opp s = j`), and
-  satisfies `Tile.Construction.Native.RotatedRef.FaceRel` for every source system and domain (label faithfulness of the
-  G2 instance).
+  satisfies `Tile.Construction.Native.RotatedRef.FaceRel` for every source system and domain (label
+  faithfulness of the G2 instance).
 
 No `sorry`, `axiom` or `native_decide`.
 -/

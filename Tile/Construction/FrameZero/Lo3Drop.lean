@@ -36,7 +36,9 @@ private theorem bridge_ne (g : String) (k : Nat) (s : State) :
     bridgeLabel g k ≠ query s := by
   intro he
   have hc := congrArg (fun a : String => a.toList[0]?) he
-  dsimp only [bridgeLabel, query, Tile.Construction.Prefix.Spelling.labelSpell, Tile.Construction.Prefix.Spelling.northPortSpell, Tile.Construction.Prefix.Spelling.northBase] at hc ⊢
+  dsimp only [bridgeLabel, query, Tile.Construction.Prefix.Spelling.labelSpell,
+      Tile.Construction.Prefix.Spelling.northPortSpell, Tile.Construction.Prefix.Spelling.northBase]
+      at hc ⊢
   simpa [String.toList_append] using hc
 
 private theorem prefix_ne (g : String) (s : State) :
@@ -45,18 +47,25 @@ private theorem prefix_ne (g : String) (s : State) :
   split_ifs
   · intro he
     have hc := congrArg (fun a : String => a.toList[7]?) he
-    dsimp only [query, Tile.Construction.Prefix.Spelling.labelSpell, Tile.Construction.Prefix.Spelling.northPortSpell, Tile.Construction.Prefix.Spelling.northBase] at hc ⊢
+    dsimp only [query, Tile.Construction.Prefix.Spelling.labelSpell,
+        Tile.Construction.Prefix.Spelling.northPortSpell,
+        Tile.Construction.Prefix.Spelling.northBase] at hc ⊢
     simpa [String.toList_append] using hc
   · intro he
     have hc := congrArg (fun a : String => a.toList[0]?) he
-    dsimp only [query, Tile.Construction.Prefix.Spelling.labelSpell, Tile.Construction.Prefix.Spelling.northPortSpell, Tile.Construction.Prefix.Spelling.northBase] at hc ⊢
+    dsimp only [query, Tile.Construction.Prefix.Spelling.labelSpell,
+        Tile.Construction.Prefix.Spelling.northPortSpell,
+        Tile.Construction.Prefix.Spelling.northBase] at hc ⊢
     simpa [String.toList_append] using hc
 
 private theorem old_launch_ne (s : State) :
     Tile.Construction.Labels.DRPString.oldLaunch false ≠ query s := by
   intro he
   have hc := congrArg (fun a : String => a.toList[7]?) he
-  dsimp only [Tile.Construction.Labels.DRPString.oldLaunch, query, Tile.Construction.Prefix.Spelling.labelSpell, Tile.Construction.Prefix.Spelling.northPortSpell, Tile.Construction.Prefix.Spelling.northBase] at hc ⊢
+  dsimp only [Tile.Construction.Labels.DRPString.oldLaunch, query,
+      Tile.Construction.Prefix.Spelling.labelSpell,
+      Tile.Construction.Prefix.Spelling.northPortSpell, Tile.Construction.Prefix.Spelling.northBase]
+      at hc ⊢
   simpa [String.toList_append] using hc
 
 private theorem relabel7_clean (s : State) (launch : String)
@@ -192,7 +201,8 @@ private theorem keyedRoute_zm_launch_free (p : Bool) (ox y : Int) (n : Nat) :
 
 private theorem private_pass_zm_launch_free :
     ∀ t ∈ passTiles Tile.Construction.FrameZero.Words.privateWord
-      (Tile.Construction.FrameZero.Drop.sourceOrigin Tile.Construction.FrameZero.Words.privateWord) 0
+      (Tile.Construction.FrameZero.Drop.sourceOrigin Tile.Construction.FrameZero.Words.privateWord)
+          0
       Tile.Construction.Labels.DRPString.portLabel,
       t.2 zm ≠ some Tile.Construction.Labels.DRPString.portLabel := by
   intro t ht
@@ -207,7 +217,8 @@ private theorem old_faces (s : State) : ∀ t ∈ Tile.Construction.FrameZero.Dr
     t.2 zm ≠ some (query s) := by
   have hc : cleanList s ((passTiles Tile.Construction.FrameZero.Words.oldWord
       (Tile.Construction.FrameZero.Drop.sourceOrigin Tile.Construction.FrameZero.Words.oldWord) 0
-      (Tile.Construction.Labels.DRPString.oldLaunch false)).map (relabel7 (Tile.Construction.Labels.DRPString.oldLaunch false))) := by
+      (Tile.Construction.Labels.DRPString.oldLaunch false)).map
+          (relabel7 (Tile.Construction.Labels.DRPString.oldLaunch false))) := by
     intro t ht
     obtain ⟨u, hu, rfl⟩ := List.mem_map.mp ht
     exact relabel7_clean s _ (old_launch_ne s) u
@@ -221,8 +232,10 @@ private theorem old_faces (s : State) : ∀ t ∈ Tile.Construction.FrameZero.Dr
 private theorem private_faces (s : State) :
     ∀ t ∈ Tile.Construction.FrameZero.Drop.privateTiles, t.2 zm ≠ some (query s) := by
   have hc : cleanList s ((passTiles Tile.Construction.FrameZero.Words.privateWord
-      (Tile.Construction.FrameZero.Drop.sourceOrigin Tile.Construction.FrameZero.Words.privateWord) 0
-      Tile.Construction.Labels.DRPString.portLabel).map (relabel7 Tile.Construction.Labels.DRPString.portLabel)) := by
+      (Tile.Construction.FrameZero.Drop.sourceOrigin Tile.Construction.FrameZero.Words.privateWord)
+          0
+      Tile.Construction.Labels.DRPString.portLabel).map (relabel7
+          Tile.Construction.Labels.DRPString.portLabel)) := by
     intro t ht
     obtain ⟨u, hu, rfl⟩ := List.mem_map.mp ht
     exact relabel7_clean_of_launch_free s _ u
@@ -233,7 +246,8 @@ private theorem private_faces (s : State) :
     Tile.Construction.Labels.DRPString.portLabel
   change writer Tile.Construction.FrameZero.Words.privateWord
     (Tile.Construction.FrameZero.Drop.sourceOrigin Tile.Construction.FrameZero.Words.privateWord) 0
-    Tile.Construction.Labels.DRPString.portLabel = some Tile.Construction.FrameZero.Drop.privateRawTiles at hw
+    Tile.Construction.Labels.DRPString.portLabel = some
+        Tile.Construction.FrameZero.Drop.privateRawTiles at hw
   simp only [writer, shear] at hw
   have hraw := shearAux_clean s 0 _ none [] Tile.Construction.FrameZero.Drop.privateRawTiles hc
     (by simp [cleanList]) hw
@@ -249,7 +263,9 @@ private theorem private_faces (s : State) :
     split_ifs at he with hl
     · exact hraw u hu (by rw [hf, he])
     · have hc0 := congrArg (fun a : String => a.toList[0]?) he
-      dsimp only [query, Tile.Construction.Prefix.Spelling.labelSpell, Tile.Construction.Prefix.Spelling.northPortSpell, Tile.Construction.Prefix.Spelling.northBase] at hc0 ⊢
+      dsimp only [query, Tile.Construction.Prefix.Spelling.labelSpell,
+          Tile.Construction.Prefix.Spelling.northPortSpell,
+          Tile.Construction.Prefix.Spelling.northBase] at hc0 ⊢
       simpa [String.toList_append] using hc0
 
 theorem old_lo3_empty (s : State) :

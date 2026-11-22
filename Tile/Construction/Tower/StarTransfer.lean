@@ -15,8 +15,9 @@ public import Tile.Construction.Labels.SelExhaustion
 # Star transfer: U* fibres away from the deposit labels
 
 `docs/r5-sender-fibre-proof.md` §1.3 Step 1 (Lemma ST).  The repaired stock is
-`U* = (U5 \ E) ∪ N` (`Tile.Construction.Passes.Delay.DepositRepairStock.stock_star`), so every U* fibre is contained in
-the U5 fibre plus the fibre of the fresh family `N` (`Tile.Construction.Passes.Delay.DepositRepairFibres.star_fibre`).
+`U* = (U5 \ E) ∪ N` (`Tile.Construction.Passes.Delay.DepositRepairStock.stock_star`), so every U*
+fibre is contained in the U5 fibre plus the fibre of the fresh family `N`
+(`Tile.Construction.Passes.Delay.DepositRepairFibres.star_fibre`).
 
 * `star_fibre_subset_seam`: if no `N` tile carries `g` on face `e`, the U* fibre is inside
   the U5 fibre;
@@ -28,8 +29,9 @@ the U5 fibre plus the fibre of the fresh family `N` (`Tile.Construction.Passes.D
   index 7 `'B'`) has U* fibre inside its U5 fibre, on every face.
 
 The last statement is the U* half of the audit of the checked SELECT label `(4,[1])`, whose
-spelling coincides with the FAN reader-start port name (`Tile.Construction.Orientation.CertSelNativeProved`, module doc
-and `H4`): no fresh deposit tile can receive any CBP-namespace label.
+spelling coincides with the FAN reader-start port name
+(`Tile.Construction.Orientation.CertSelNativeProved`, module doc and `H4`): no fresh deposit tile
+can receive any CBP-namespace label.
 -/
 
 set_option autoImplicit false
@@ -37,17 +39,23 @@ set_option autoImplicit false
 namespace Tile.Construction.Tower.StarTransfer
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Passes.Delay.DepositRepairStock Tile.Construction.Passes.Delay.DepositRepairInternal Tile.Construction.Passes.Delay.DepositCatalogForeign
+open Tile.Construction.Passes.Delay.DepositRepairStock
+open Tile.Construction.Passes.Delay.DepositRepairInternal
+open Tile.Construction.Passes.Delay.DepositCatalogForeign
 
-attribute [local irreducible] Tile.Construction.Labels.Inventory.r5Inventory Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+attribute [local irreducible] Tile.Construction.Labels.Inventory.r5Inventory
+    Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
 attribute [local irreducible] E N starInventory
 
 /-- **Lemma ST, inclusion form.** -/
 theorem star_fibre_subset_seam (e : Direction 3) (g : String)
     (hN : ∀ u ∈ N, u e ≠ some g) :
-    starInventory.fibre e (some g) ⊆ Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.fibre e (some g) := by
+    starInventory.fibre e (some g) ⊆
+        Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.fibre e (some g) := by
   intro t ht
   rw [Tile.Construction.Passes.Delay.DepositRepairFibres.star_fibre] at ht
   rcases Finset.mem_union.mp ht with h | h
@@ -58,7 +66,8 @@ theorem star_fibre_subset_seam (e : Direction 3) (g : String)
 /-- **Lemma ST, equality form.** -/
 theorem star_fibre_eq_seam (e : Direction 3) (g : String)
     (hE : ∀ u ∈ E, u e ≠ some g) (hN : ∀ u ∈ N, u e ≠ some g) :
-    starInventory.fibre e (some g) = Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.fibre e (some g) := by
+    starInventory.fibre e (some g) =
+        Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.fibre e (some g) := by
   apply Finset.Subset.antisymm (star_fibre_subset_seam e g hN)
   intro t ht
   rw [Tile.Construction.Passes.Delay.DepositRepairFibres.star_fibre]
@@ -67,48 +76,61 @@ theorem star_fibre_eq_seam (e : Direction 3) (g : String)
 
 /-- Rendering keeps every character of the untagged string. -/
 theorem render_char (s : String) (t : Fin 4) (n : Nat) (c : Char)
-    (h : s.toList[n]? = some c) : (Tile.Construction.Family.F0DelayTagged.render (s, t)).toList[n]? = some c := by
+    (h : s.toList[n]? = some c) : (Tile.Construction.Family.F0DelayTagged.render
+        (s, t)).toList[n]? = some c := by
   unfold Tile.Construction.Family.F0DelayTagged.render
   split_ifs
   · exact h
   · exact char_append _ _ n c (char_append _ _ n c h)
 
-theorem resetStart_char (μ : Tile.Construction.Passes.Delay.Control.Mode) (p : Tile.Construction.Passes.Delay.Control.Parity)
+theorem resetStart_char (μ : Tile.Construction.Passes.Delay.Control.Mode)
+    (p : Tile.Construction.Passes.Delay.Control.Parity)
     (t : Tile.Construction.Passes.Delay.Core.ResetToken) :
     (Tile.Construction.Passes.Delay.NorthSpelling.resetStartSpell μ p t).toList[7]? = some 'r' := by
   unfold Tile.Construction.Passes.Delay.NorthSpelling.resetStartSpell
   simp only [String.append_assoc]
   exact char_append _ _ 7 'r' (by decide)
 
-theorem gateBase_char (μ : Tile.Construction.Passes.Delay.Control.Mode) (p : Tile.Construction.Passes.Delay.Control.Parity) :
+theorem gateBase_char (μ : Tile.Construction.Passes.Delay.Control.Mode)
+    (p : Tile.Construction.Passes.Delay.Control.Parity) :
     (Tile.Construction.Family.F0DelayTagged.gateBase μ p).toList[7]? = some 'n' := by
   unfold Tile.Construction.Family.F0DelayTagged.gateBase
   simp only [String.append_assoc]
   exact char_append _ _ 7 'n' (by decide)
 
-theorem tailFork_char (μ : Tile.Construction.Passes.Delay.Control.Mode) (p : Tile.Construction.Passes.Delay.Control.Parity)
+theorem tailFork_char (μ : Tile.Construction.Passes.Delay.Control.Mode)
+    (p : Tile.Construction.Passes.Delay.Control.Parity)
     (k : Tile.Construction.Passes.Delay.Control.DKey) :
     (Tile.Construction.Passes.Delay.Spelling.routeSpell μ p k .tailFork).toList[7]? = some 'r' := by
-  unfold Tile.Construction.Passes.Delay.Spelling.routeSpell Tile.Construction.Passes.Delay.Spelling.routePortSpell
+  unfold Tile.Construction.Passes.Delay.Spelling.routeSpell
+      Tile.Construction.Passes.Delay.Spelling.routePortSpell
   simp only [String.append_assoc]
   exact char_append _ _ 7 'r' (by decide)
 
 /-- The final boundary label of a repaired deposit path. -/
 theorem final_boundary_char (a : Params) (j : Fin 4) (d : Direction 3)
     (l : Tile.Construction.Passes.Delay.Core.Label)
-    (hf : Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixFinal a.1 a.2.1 (key a) = some (d, l)) :
-    (Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered l j).toList[7]? = some 'r' ∨
-      (Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered l j).toList[7]? = some 'n' := by
+    (hf : Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixFinal a.1 a.2.1 (key a) =
+        some (d, l)) :
+    (Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered l j).toList[7]? =
+        some 'r' ∨
+      (Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered l j).toList[7]? =
+          some 'n' := by
   obtain ⟨ph, b, f, z, hk⟩ := key_deposit a
   rw [hk] at hf
   cases z
-  · simp only [Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixFinal, Option.some.injEq, Prod.mk.injEq] at hf
+  · simp only [Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixFinal, Option.some.injEq,
+      Prod.mk.injEq] at hf
     obtain ⟨-, rfl⟩ := hf
     left
-    simp only [Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered, Tile.Construction.Family.F0DelayTagged.taggedSpell,
-      Tile.Construction.Family.FrameAction.standard_rotLabel, Tile.Construction.Family.FrameAction.tagAdd, Tile.Construction.Passes.Delay.Spelling.spell]
+    simp only [Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered,
+        Tile.Construction.Family.F0DelayTagged.taggedSpell,
+      Tile.Construction.Family.FrameAction.standard_rotLabel,
+          Tile.Construction.Family.FrameAction.tagAdd,
+          Tile.Construction.Passes.Delay.Spelling.spell]
     exact render_char _ _ 7 'r' (tailFork_char _ _ _)
-  · simp only [Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixFinal, Option.some.injEq, Prod.mk.injEq] at hf
+  · simp only [Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixFinal, Option.some.injEq,
+      Prod.mk.injEq] at hf
     obtain ⟨-, rfl⟩ := hf
     right
     rw [Tile.Construction.Passes.Delay.DepositRepairLabels.boundary_gate]
@@ -141,7 +163,8 @@ theorem N_no_bf (g : String) (h0 : g.toList[0]? = some 'c') (h7 : g.toList[7]? =
 /-- **CBP-namespace labels**: their U* fibre lies inside the U5 fibre, on every face. -/
 theorem bf_star_fibre_subset_seam (e : Direction 3) (g : String)
     (h0 : g.toList[0]? = some 'c') (h7 : g.toList[7]? = some 'B') :
-    starInventory.fibre e (some g) ⊆ Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.fibre e (some g) :=
+    starInventory.fibre e (some g) ⊆
+        Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.fibre e (some g) :=
   star_fibre_subset_seam e g fun u hu => N_no_bf g h0 h7 u hu e
 
 #print axioms star_fibre_subset_seam
@@ -161,12 +184,14 @@ theorem bfns_chars (g : String) (h : Tile.Construction.Labels.BFNamespaceCensus.
 
 /-- **Every `c43-r1-BF` label** (in particular the checked SELECT label `(4,[1])` whenever it
 spells the FAN reader-start port `c43-r1-BF<d>:north[north17[base,ln[e,e:kH.out,0]]]`,
-`Tile.Construction.Orientation.CertSelNativeProved.checked_tail`) has its U* fibre inside its U5 fibre on every face:
-no fresh deposit tile receives it. With `Tile.Construction.Orientation.CertSelNativeProved.H4` (no non-CBP installed
-family carries a checked label) and `E ⊆ U0` its U* receivers are CBP-family tiles. -/
+`Tile.Construction.Orientation.CertSelNativeProved.checked_tail`) has its U* fibre inside its U5
+fibre on every face: no fresh deposit tile receives it. With
+`Tile.Construction.Orientation.CertSelNativeProved.H4` (no non-CBP installed family carries a
+checked label) and `E ⊆ U0` its U* receivers are CBP-family tiles. -/
 theorem bfns_star_fibre_subset_seam (e : Direction 3) (g : String)
     (h : Tile.Construction.Labels.BFNamespaceCensus.BFNs g) :
-    starInventory.fibre e (some g) ⊆ Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.fibre e (some g) :=
+    starInventory.fibre e (some g) ⊆
+        Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.fibre e (some g) :=
   bf_star_fibre_subset_seam e g (bfns_chars g h).1 (bfns_chars g h).2
 
 #print axioms bfns_star_fibre_subset_seam

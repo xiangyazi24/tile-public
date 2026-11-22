@@ -14,18 +14,22 @@ public import Tile.Construction.Passes.Delay.StationExclusion
 set_option autoImplicit false
 namespace Tile.Construction.Passes.Delay.StructuralRouteDomain
 open Tile.ATAM Tile.Geometry Tile.Checker.TreeStock Tile.Checker.FiniteSingletonTrace
-open Tile.Construction.Passes.Delay.Control Tile.Construction.Passes.Delay.Core Tile.Construction.Passes.Delay.StructuralRouteGeometry
-open Tile.Construction.Passes.Delay.StructuralRoutePrefix Tile.Construction.Passes.Delay.StructuralRouteContinuation
+open Tile.Construction.Passes.Delay.Control Tile.Construction.Passes.Delay.Core
+open Tile.Construction.Passes.Delay.StructuralRouteGeometry
+open Tile.Construction.Passes.Delay.StructuralRoutePrefix
+open Tile.Construction.Passes.Delay.StructuralRouteContinuation
 
 /-- A serial face uses its incoming label, a bounded internal edge, or final port. -/
 theorem serial_property_bounded (P : Label → Prop)
-    (xs : List Tile.Construction.Passes.Fan.StructuralGuide.Pt) (producer : Tile.Construction.Passes.Fan.StructuralGuide.Pt)
+    (xs : List Tile.Construction.Passes.Fan.StructuralGuide.Pt)
+        (producer : Tile.Construction.Passes.Fan.StructuralGuide.Pt)
     (incoming : Label) (edge : Nat → Label) (last : Option (Direction 3 × Label))
     (hi : P incoming) (he : ∀ n, n + 1 < xs.length → P (edge n))
     (hl : ∀ d g, last = some (d,g) → P g)
     (i : Fin xs.length) (d : Direction 3) (g : Label)
     (hf : serialTile xs producer incoming edge last i d = some g) : P g := by
-  by_cases hin : d = Tile.Construction.Passes.Fan.StructuralGuide.toward (point xs i) (prior xs producer i)
+  by_cases hin : d = Tile.Construction.Passes.Fan.StructuralGuide.toward (point xs i)
+      (prior xs producer i)
   · simp only [serialTile,hin,if_true] at hf
     by_cases hz : i.val = 0
     · simp only [hz,if_true,Option.some.injEq] at hf
@@ -59,8 +63,10 @@ source classification is the coverage premise for the six spelling classes. -/
 set_option autoImplicit false
 namespace Tile.Construction.Passes.Delay.FaceSupport
 open Tile.ATAM Tile.Geometry Tile.Checker.TreeStock Tile.Checker.FiniteSingletonTrace
-open Tile.Construction.Passes.Delay.Control Tile.Construction.Passes.Delay.Core Tile.Construction.Passes.Delay.StructuralRoutePrefix
-open Tile.Construction.Passes.Delay.StructuralRouteContinuation Tile.Construction.Passes.Delay.StructuralRouteRoles
+open Tile.Construction.Passes.Delay.Control Tile.Construction.Passes.Delay.Core
+open Tile.Construction.Passes.Delay.StructuralRoutePrefix
+open Tile.Construction.Passes.Delay.StructuralRouteContinuation
+open Tile.Construction.Passes.Delay.StructuralRouteRoles
 open Tile.Construction.Passes.Delay.StructuralRouteDomain
 
 /-- Actual source labels use precisely the six implemented constructor classes. -/

@@ -32,14 +32,16 @@ private theorem ne_of_starts {A B L R : String}
 
 /-- A spelling whose exposed leading literal is prefix-incomparable with the TDN reset
 start differs from that label. -/
-private theorem reset_ne_of_starts {A L : String} {j : Tile.Construction.Passes.Tdn.Core.Pass} {q : Bool}
+private theorem reset_ne_of_starts {A L : String} {j : Tile.Construction.Passes.Tdn.Core.Pass}
+    {q : Bool}
     (hAB : ¬ A.toList <+: ("c43-r1-reset-start[" : String).toList)
     (hBA : ¬ ("c43-r1-reset-start[" : String).toList <+: A.toList)
     (hL : Starts A L) :
     L ≠ Tile.Construction.Passes.Tdn.Core.resetStart j q := by
   intro heq
   exact ne_of_starts (A := A) (B := "c43-r1-reset-start[") hAB hBA hL
-    (by dsimp only [Tile.Construction.Passes.Tdn.Core.resetStart]; unfold Starts; simp [String.append_assoc]) heq
+    (by dsimp only [Tile.Construction.Passes.Tdn.Core.resetStart]; unfold Starts; simp
+            [String.append_assoc]) heq
 
 example : Starts "c43-r1-north[north17[" ("c43-r1-north[north17[base," ++ "x") := by
   unfold Starts; simp [String.append_assoc]
@@ -72,55 +74,83 @@ private theorem dormant_label_ne (par : Bool) (name : String)
           cases par
           · -- par false
             intro heq
-            have hL : Starts ("c43-r1-reset-start[e,dormant-") ("c43-r1-reset-start[" ++ Tile.Construction.Prefix.Spelling.paritySpell false ++ ",dormant-" ++ name ++ "]") := by
+            have hL : Starts ("c43-r1-reset-start[e,dormant-")
+                ("c43-r1-reset-start[" ++ Tile.Construction.Prefix.Spelling.paritySpell false ++
+                ",dormant-" ++ name ++ "]") := by
               unfold Starts
-              simp [String.append_assoc, Tile.Construction.Prefix.Spelling.paritySpell, Bool.false_eq_true]
-            have hR : Starts ("c43-r1-reset-start[e,T") (Tile.Construction.Passes.Tdn.Core.resetStart j false) := by
-              dsimp only [Tile.Construction.Passes.Tdn.Core.resetStart, Tile.Construction.Passes.Tdn.Core.parityName]
+              simp [String.append_assoc, Tile.Construction.Prefix.Spelling.paritySpell,
+                  Bool.false_eq_true]
+            have hR :
+                Starts ("c43-r1-reset-start[e,T") (Tile.Construction.Passes.Tdn.Core.resetStart j
+                false) := by
+              dsimp only [Tile.Construction.Passes.Tdn.Core.resetStart,
+                  Tile.Construction.Passes.Tdn.Core.parityName]
               rw [hr]
               try simp only [String.reduceAppend]
               unfold Starts; simp [String.append_assoc]
-            exact ne_of_starts (A := "c43-r1-reset-start[e,dormant-") (B := "c43-r1-reset-start[e,T")
+            exact ne_of_starts (A := "c43-r1-reset-start[e,dormant-")
+                (B := "c43-r1-reset-start[e,T")
               (by decide) (by decide) hL hR heq
           · -- par true
 
             intro heq
-            have hL : Starts ("c43-r1-reset-start[o,dormant-") ("c43-r1-reset-start[" ++ Tile.Construction.Prefix.Spelling.paritySpell true ++ ",dormant-" ++ name ++ "]") := by
+            have hL : Starts ("c43-r1-reset-start[o,dormant-")
+                ("c43-r1-reset-start[" ++ Tile.Construction.Prefix.Spelling.paritySpell true ++
+                ",dormant-" ++ name ++ "]") := by
               unfold Starts
-              simp [String.append_assoc, Tile.Construction.Prefix.Spelling.paritySpell, Bool.false_eq_true]
-            have hR : Starts ("c43-r1-reset-start[e,T") (Tile.Construction.Passes.Tdn.Core.resetStart j false) := by
-              dsimp only [Tile.Construction.Passes.Tdn.Core.resetStart, Tile.Construction.Passes.Tdn.Core.parityName]
+              simp [String.append_assoc, Tile.Construction.Prefix.Spelling.paritySpell,
+                  Bool.false_eq_true]
+            have hR :
+                Starts ("c43-r1-reset-start[e,T") (Tile.Construction.Passes.Tdn.Core.resetStart j
+                false) := by
+              dsimp only [Tile.Construction.Passes.Tdn.Core.resetStart,
+                  Tile.Construction.Passes.Tdn.Core.parityName]
               rw [hr]
               try simp only [String.reduceAppend]
               unfold Starts; simp [String.append_assoc]
-            exact ne_of_starts (A := "c43-r1-reset-start[o,dormant-") (B := "c43-r1-reset-start[e,T")
+            exact ne_of_starts (A := "c43-r1-reset-start[o,dormant-")
+                (B := "c43-r1-reset-start[e,T")
               (by decide) (by decide) hL hR heq
     · -- Q6SER-land key
           cases par
           · -- par false
             intro heq
-            have hL : Starts ("c43-r1-reset-start[e,dormant-") ("c43-r1-reset-start[" ++ Tile.Construction.Prefix.Spelling.paritySpell false ++ ",dormant-" ++ name ++ "]") := by
+            have hL : Starts ("c43-r1-reset-start[e,dormant-")
+                ("c43-r1-reset-start[" ++ Tile.Construction.Prefix.Spelling.paritySpell false ++
+                ",dormant-" ++ name ++ "]") := by
               unfold Starts
-              simp [String.append_assoc, Tile.Construction.Prefix.Spelling.paritySpell, Bool.false_eq_true]
-            have hR : Starts ("c43-r1-reset-start[e,Q6SER-l") (Tile.Construction.Passes.Tdn.Core.resetStart j false) := by
-              dsimp only [Tile.Construction.Passes.Tdn.Core.resetStart, Tile.Construction.Passes.Tdn.Core.parityName]
+              simp [String.append_assoc, Tile.Construction.Prefix.Spelling.paritySpell,
+                  Bool.false_eq_true]
+            have hR :
+                Starts ("c43-r1-reset-start[e,Q6SER-l")
+                (Tile.Construction.Passes.Tdn.Core.resetStart j false) := by
+              dsimp only [Tile.Construction.Passes.Tdn.Core.resetStart,
+                  Tile.Construction.Passes.Tdn.Core.parityName]
               rw [hr]
               try simp only [String.reduceAppend]
               unfold Starts; simp [String.append_assoc]
-            exact ne_of_starts (A := "c43-r1-reset-start[e,dormant-") (B := "c43-r1-reset-start[e,Q6SER-l")
+            exact ne_of_starts (A := "c43-r1-reset-start[e,dormant-")
+                (B := "c43-r1-reset-start[e,Q6SER-l")
               (by decide) (by decide) hL hR heq
           · -- par true
 
             intro heq
-            have hL : Starts ("c43-r1-reset-start[o,dormant-") ("c43-r1-reset-start[" ++ Tile.Construction.Prefix.Spelling.paritySpell true ++ ",dormant-" ++ name ++ "]") := by
+            have hL : Starts ("c43-r1-reset-start[o,dormant-")
+                ("c43-r1-reset-start[" ++ Tile.Construction.Prefix.Spelling.paritySpell true ++
+                ",dormant-" ++ name ++ "]") := by
               unfold Starts
-              simp [String.append_assoc, Tile.Construction.Prefix.Spelling.paritySpell, Bool.false_eq_true]
-            have hR : Starts ("c43-r1-reset-start[e,Q6SER-l") (Tile.Construction.Passes.Tdn.Core.resetStart j false) := by
-              dsimp only [Tile.Construction.Passes.Tdn.Core.resetStart, Tile.Construction.Passes.Tdn.Core.parityName]
+              simp [String.append_assoc, Tile.Construction.Prefix.Spelling.paritySpell,
+                  Bool.false_eq_true]
+            have hR :
+                Starts ("c43-r1-reset-start[e,Q6SER-l")
+                (Tile.Construction.Passes.Tdn.Core.resetStart j false) := by
+              dsimp only [Tile.Construction.Passes.Tdn.Core.resetStart,
+                  Tile.Construction.Passes.Tdn.Core.parityName]
               rw [hr]
               try simp only [String.reduceAppend]
               unfold Starts; simp [String.append_assoc]
-            exact ne_of_starts (A := "c43-r1-reset-start[o,dormant-") (B := "c43-r1-reset-start[e,Q6SER-l")
+            exact ne_of_starts (A := "c43-r1-reset-start[o,dormant-")
+                (B := "c43-r1-reset-start[e,Q6SER-l")
               (by decide) (by decide) hL hR heq
   · -- q true
     rcases keyName_root j with ⟨r, hr⟩ | hr
@@ -128,55 +158,83 @@ private theorem dormant_label_ne (par : Bool) (name : String)
           cases par
           · -- par false
             intro heq
-            have hL : Starts ("c43-r1-reset-start[e,dormant-") ("c43-r1-reset-start[" ++ Tile.Construction.Prefix.Spelling.paritySpell false ++ ",dormant-" ++ name ++ "]") := by
+            have hL : Starts ("c43-r1-reset-start[e,dormant-")
+                ("c43-r1-reset-start[" ++ Tile.Construction.Prefix.Spelling.paritySpell false ++
+                ",dormant-" ++ name ++ "]") := by
               unfold Starts
-              simp [String.append_assoc, Tile.Construction.Prefix.Spelling.paritySpell, Bool.false_eq_true]
-            have hR : Starts ("c43-r1-reset-start[o,T") (Tile.Construction.Passes.Tdn.Core.resetStart j true) := by
-              dsimp only [Tile.Construction.Passes.Tdn.Core.resetStart, Tile.Construction.Passes.Tdn.Core.parityName]
+              simp [String.append_assoc, Tile.Construction.Prefix.Spelling.paritySpell,
+                  Bool.false_eq_true]
+            have hR :
+                Starts ("c43-r1-reset-start[o,T") (Tile.Construction.Passes.Tdn.Core.resetStart j
+                true) := by
+              dsimp only [Tile.Construction.Passes.Tdn.Core.resetStart,
+                  Tile.Construction.Passes.Tdn.Core.parityName]
               rw [hr]
               try simp only [String.reduceAppend]
               unfold Starts; simp [String.append_assoc]
-            exact ne_of_starts (A := "c43-r1-reset-start[e,dormant-") (B := "c43-r1-reset-start[o,T")
+            exact ne_of_starts (A := "c43-r1-reset-start[e,dormant-")
+                (B := "c43-r1-reset-start[o,T")
               (by decide) (by decide) hL hR heq
           · -- par true
 
             intro heq
-            have hL : Starts ("c43-r1-reset-start[o,dormant-") ("c43-r1-reset-start[" ++ Tile.Construction.Prefix.Spelling.paritySpell true ++ ",dormant-" ++ name ++ "]") := by
+            have hL : Starts ("c43-r1-reset-start[o,dormant-")
+                ("c43-r1-reset-start[" ++ Tile.Construction.Prefix.Spelling.paritySpell true ++
+                ",dormant-" ++ name ++ "]") := by
               unfold Starts
-              simp [String.append_assoc, Tile.Construction.Prefix.Spelling.paritySpell, Bool.false_eq_true]
-            have hR : Starts ("c43-r1-reset-start[o,T") (Tile.Construction.Passes.Tdn.Core.resetStart j true) := by
-              dsimp only [Tile.Construction.Passes.Tdn.Core.resetStart, Tile.Construction.Passes.Tdn.Core.parityName]
+              simp [String.append_assoc, Tile.Construction.Prefix.Spelling.paritySpell,
+                  Bool.false_eq_true]
+            have hR :
+                Starts ("c43-r1-reset-start[o,T") (Tile.Construction.Passes.Tdn.Core.resetStart j
+                true) := by
+              dsimp only [Tile.Construction.Passes.Tdn.Core.resetStart,
+                  Tile.Construction.Passes.Tdn.Core.parityName]
               rw [hr]
               try simp only [String.reduceAppend]
               unfold Starts; simp [String.append_assoc]
-            exact ne_of_starts (A := "c43-r1-reset-start[o,dormant-") (B := "c43-r1-reset-start[o,T")
+            exact ne_of_starts (A := "c43-r1-reset-start[o,dormant-")
+                (B := "c43-r1-reset-start[o,T")
               (by decide) (by decide) hL hR heq
     · -- Q6SER-land key
           cases par
           · -- par false
             intro heq
-            have hL : Starts ("c43-r1-reset-start[e,dormant-") ("c43-r1-reset-start[" ++ Tile.Construction.Prefix.Spelling.paritySpell false ++ ",dormant-" ++ name ++ "]") := by
+            have hL : Starts ("c43-r1-reset-start[e,dormant-")
+                ("c43-r1-reset-start[" ++ Tile.Construction.Prefix.Spelling.paritySpell false ++
+                ",dormant-" ++ name ++ "]") := by
               unfold Starts
-              simp [String.append_assoc, Tile.Construction.Prefix.Spelling.paritySpell, Bool.false_eq_true]
-            have hR : Starts ("c43-r1-reset-start[o,Q6SER-l") (Tile.Construction.Passes.Tdn.Core.resetStart j true) := by
-              dsimp only [Tile.Construction.Passes.Tdn.Core.resetStart, Tile.Construction.Passes.Tdn.Core.parityName]
+              simp [String.append_assoc, Tile.Construction.Prefix.Spelling.paritySpell,
+                  Bool.false_eq_true]
+            have hR :
+                Starts ("c43-r1-reset-start[o,Q6SER-l")
+                (Tile.Construction.Passes.Tdn.Core.resetStart j true) := by
+              dsimp only [Tile.Construction.Passes.Tdn.Core.resetStart,
+                  Tile.Construction.Passes.Tdn.Core.parityName]
               rw [hr]
               try simp only [String.reduceAppend]
               unfold Starts; simp [String.append_assoc]
-            exact ne_of_starts (A := "c43-r1-reset-start[e,dormant-") (B := "c43-r1-reset-start[o,Q6SER-l")
+            exact ne_of_starts (A := "c43-r1-reset-start[e,dormant-")
+                (B := "c43-r1-reset-start[o,Q6SER-l")
               (by decide) (by decide) hL hR heq
           · -- par true
 
             intro heq
-            have hL : Starts ("c43-r1-reset-start[o,dormant-") ("c43-r1-reset-start[" ++ Tile.Construction.Prefix.Spelling.paritySpell true ++ ",dormant-" ++ name ++ "]") := by
+            have hL : Starts ("c43-r1-reset-start[o,dormant-")
+                ("c43-r1-reset-start[" ++ Tile.Construction.Prefix.Spelling.paritySpell true ++
+                ",dormant-" ++ name ++ "]") := by
               unfold Starts
-              simp [String.append_assoc, Tile.Construction.Prefix.Spelling.paritySpell, Bool.false_eq_true]
-            have hR : Starts ("c43-r1-reset-start[o,Q6SER-l") (Tile.Construction.Passes.Tdn.Core.resetStart j true) := by
-              dsimp only [Tile.Construction.Passes.Tdn.Core.resetStart, Tile.Construction.Passes.Tdn.Core.parityName]
+              simp [String.append_assoc, Tile.Construction.Prefix.Spelling.paritySpell,
+                  Bool.false_eq_true]
+            have hR :
+                Starts ("c43-r1-reset-start[o,Q6SER-l")
+                (Tile.Construction.Passes.Tdn.Core.resetStart j true) := by
+              dsimp only [Tile.Construction.Passes.Tdn.Core.resetStart,
+                  Tile.Construction.Passes.Tdn.Core.parityName]
               rw [hr]
               try simp only [String.reduceAppend]
               unfold Starts; simp [String.append_assoc]
-            exact ne_of_starts (A := "c43-r1-reset-start[o,dormant-") (B := "c43-r1-reset-start[o,Q6SER-l")
+            exact ne_of_starts (A := "c43-r1-reset-start[o,dormant-")
+                (B := "c43-r1-reset-start[o,Q6SER-l")
               (by decide) (by decide) hL hR heq
 
 /-- The reset-start spelling's comma/dormant literal grouping is only associativity. -/
@@ -322,7 +380,8 @@ private theorem evenSpell_reset_ne (l : Tile.Construction.Prefix.PrefixStructura
       labelSpell_reset_ne _ j q
 
 /-- The repaired even BACKWRITE edge labels differ from every TDN reset start. -/
-private theorem backwriteEdge_reset_ne (i : Nat) (j : Tile.Construction.Passes.Tdn.Core.Pass) (q : Bool) :
+private theorem backwriteEdge_reset_ne (i : Nat) (j : Tile.Construction.Passes.Tdn.Core.Pass)
+    (q : Bool) :
     Tile.Construction.Prefix.EvenStation.backwriteEdge i ≠
       Tile.Construction.Passes.Tdn.Core.resetStart j q := by
   dsimp only [Tile.Construction.Prefix.EvenStation.backwriteEdge]
@@ -335,7 +394,8 @@ private theorem stationPiece_reset_ne (s : Tile.Construction.Prefix.State.State)
     (b : Bool) (q0 : Position 3) (t : PhysicalTile 3 String)
     (hm : (q0, t) ∈ Tile.Construction.Prefix.EvenStation.stationPiece s b)
     (e : Direction 3) (ℓ : String) (h : t e = some ℓ)
-    (j : Tile.Construction.Passes.Tdn.Core.Pass) (q : Bool) : ℓ ≠ Tile.Construction.Passes.Tdn.Core.resetStart j q := by
+    (j : Tile.Construction.Passes.Tdn.Core.Pass) (q : Bool) : ℓ ≠
+        Tile.Construction.Passes.Tdn.Core.resetStart j q := by
   simp only [Tile.Construction.Prefix.EvenStation.stationPiece, List.mem_append] at hm
   rcases hm with (hm | hm) | hm
   · obtain ⟨⟨q1, t1⟩, -, he⟩ := List.mem_map.mp hm
@@ -359,7 +419,8 @@ private theorem stationPiece_reset_ne (s : Tile.Construction.Prefix.State.State)
 private theorem station_reset_ne (t : PhysicalTile 3 String)
     (ht : t ∈ Tile.Construction.Prefix.EvenStation.family.stock)
     (e : Direction 3) (ℓ : String) (h : t e = some ℓ)
-    (j : Tile.Construction.Passes.Tdn.Core.Pass) (q : Bool) : ℓ ≠ Tile.Construction.Passes.Tdn.Core.resetStart j q := by
+    (j : Tile.Construction.Passes.Tdn.Core.Pass) (q : Bool) : ℓ ≠
+        Tile.Construction.Passes.Tdn.Core.resetStart j q := by
   change t ∈ Tile.Construction.Prefix.EvenStation.recipe.family.stock at ht
   rw [Tile.Construction.Prefix.Index.Recipe.family_stock,
     Tile.Construction.Prefix.Index.Recipe.mem_stock_iff] at ht
@@ -423,7 +484,8 @@ private theorem probeSpell_reset_ne (l : Tile.Construction.Prefix.ProbeReader.La
       exact dormant_label_ne p (Tile.Construction.Prefix.ProbeState.sourceName s) j q
 
 /-- A `#side0`-tagged label is never a TDN reset start (the endings differ). -/
-private theorem side0_ne_reset (a : String) (j : Tile.Construction.Passes.Tdn.Core.Pass) (q : Bool) :
+private theorem side0_ne_reset (a : String) (j : Tile.Construction.Passes.Tdn.Core.Pass)
+    (q : Bool) :
     a ++ "#side0" ≠ Tile.Construction.Passes.Tdn.Core.resetStart j q := by
   intro h
   have hlast := congrArg (fun s => s.toList.getLast?) h
@@ -535,7 +597,8 @@ private theorem sealSpell_reset_ne (p : Tile.Construction.Prefix.SealLN.Port)
 private theorem seal_reset_ne (t : PhysicalTile 3 String)
     (ht : t ∈ Tile.Construction.Prefix.Lo3PrefixEven.sealFamily.stock)
     (d : Direction 3) (ℓ : String) (h : t d = some ℓ)
-    (j : Tile.Construction.Passes.Tdn.Core.Pass) (q : Bool) : ℓ ≠ Tile.Construction.Passes.Tdn.Core.resetStart j q := by
+    (j : Tile.Construction.Passes.Tdn.Core.Pass) (q : Bool) : ℓ ≠
+        Tile.Construction.Passes.Tdn.Core.resetStart j q := by
   obtain ⟨r, rfl⟩ := Tile.Construction.Family.Family.mem_stock.mp ht
   change (Tile.Construction.Prefix.Lo3PrefixEven.sealTypedFaces r d).map
     Tile.Construction.Prefix.Lo3PrefixEven.sealSpell = some ℓ at h
@@ -546,7 +609,8 @@ private theorem seal_reset_ne (t : PhysicalTile 3 String)
 private theorem probeStation_reset_ne (t : PhysicalTile 3 String)
     (ht : t ∈ Tile.Construction.FrameZero.Probe.stationFamily.stock)
     (d : Direction 3) (ℓ : String) (h : t d = some ℓ)
-    (j : Tile.Construction.Passes.Tdn.Core.Pass) (q : Bool) : ℓ ≠ Tile.Construction.Passes.Tdn.Core.resetStart j q := by
+    (j : Tile.Construction.Passes.Tdn.Core.Pass) (q : Bool) : ℓ ≠
+        Tile.Construction.Passes.Tdn.Core.resetStart j q := by
   obtain ⟨i, rfl⟩ := Tile.Construction.Family.Family.mem_stock.mp ht
   change Tile.Construction.FrameZero.Probe.repair
     (Tile.Construction.Prefix.ProbeReader.physicalSpell
@@ -561,7 +625,8 @@ private theorem probeStation_reset_ne (t : PhysicalTile 3 String)
 private theorem probeReset_reset_ne (t : PhysicalTile 3 String)
     (ht : t ∈ Tile.Construction.FrameZero.Probe.resetFamily.stock)
     (d : Direction 3) (ℓ : String) (h : t d = some ℓ)
-    (j : Tile.Construction.Passes.Tdn.Core.Pass) (q : Bool) : ℓ ≠ Tile.Construction.Passes.Tdn.Core.resetStart j q := by
+    (j : Tile.Construction.Passes.Tdn.Core.Pass) (q : Bool) : ℓ ≠
+        Tile.Construction.Passes.Tdn.Core.resetStart j q := by
   obtain ⟨r, -, rfl⟩ :=
     (Tile.Construction.FrameZero.Probe.mem_reset_stock t).mp ht
   change (Tile.Construction.Prefix.ProbeResetLN.typedFaces r d).map
@@ -573,7 +638,8 @@ private theorem probeReset_reset_ne (t : PhysicalTile 3 String)
 private theorem sourceBase_reset_ne (t : PhysicalTile 3 String)
     (ht : t ∈ Tile.Construction.Prefix.Lo3PrefixEven.sourceBase.stock)
     (d : Direction 3) (ℓ : String) (h : t d = some ℓ)
-    (j : Tile.Construction.Passes.Tdn.Core.Pass) (q : Bool) : ℓ ≠ Tile.Construction.Passes.Tdn.Core.resetStart j q := by
+    (j : Tile.Construction.Passes.Tdn.Core.Pass) (q : Bool) : ℓ ≠
+        Tile.Construction.Passes.Tdn.Core.resetStart j q := by
   rcases (Tile.Construction.Prefix.PrefixeTypedFamily.mem_base_stock t).mp ht with
     ht | ht | ht | ht
   · exact station_reset_ne t ht d ℓ h j q

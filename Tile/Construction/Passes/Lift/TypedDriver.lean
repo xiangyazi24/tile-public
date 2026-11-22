@@ -17,18 +17,19 @@ import Tile.Construction.Select.TraceProved
 /-!
 # The typed Q6SER driver (G2, generator-primary intake)
 
-The intake job of the I2 board used the numeric certified table `Tile.Construction.Prefix.Q6serTable.odd`
-(literal rows, literal templates) renamed by `fQ`.  The tiles the platform actually installs
-are the typed source stations: `Tile.Construction.Prefix.OddFamily.stringFamily`, a component of
-`Z10BStructural.base`, is the spelled image of `Tile.Construction.Prefix.Station.stationPiece`.  This
-module states the Q6SER pass directly on those:
+The intake job of the I2 board used the numeric certified table
+`Tile.Construction.Prefix.Q6serTable.odd` (literal rows, literal templates) renamed by `fQ`.  The
+tiles the platform actually installs are the typed source stations:
+`Tile.Construction.Prefix.OddFamily.stringFamily`, a component of `Z10BStructural.base`, is the
+spelled image of `Tile.Construction.Prefix.Station.stationPiece`.  This module states the Q6SER pass
+directly on those:
 
-* `typedDriver : Tile.Construction.Passes.Driver.Driver 3 String`: states `Tile.Construction.Prefix.State.State`, transition
-  `Tile.Construction.Prefix.Transition.step`, pitch `(-32, 0, 0)`, template the spelled
-  `stationPiece true s b`, launch the spelled LU reader at `(-1, 1, 1)`, nonfinal exit the
-  next station's LU at `(31, 1, 1)`, final exit the working-reset head
-  `Tile.Construction.Prefix.WorkingReset.headTile` at `(31, 2, 0)`, the read/exit guards and the parent
-  cell of the Q6SER station geometry, live exactly when the next state is `State.done`;
+* `typedDriver : Tile.Construction.Passes.Driver.Driver 3 String`: states
+  `Tile.Construction.Prefix.State.State`, transition `Tile.Construction.Prefix.Transition.step`,
+  pitch `(-32, 0, 0)`, template the spelled `stationPiece true s b`, launch the spelled LU reader at
+  `(-1, 1, 1)`, nonfinal exit the next station's LU at `(31, 1, 1)`, final exit the working-reset
+  head `Tile.Construction.Prefix.WorkingReset.headTile` at `(31, 2, 0)`, the read/exit guards and
+  the parent cell of the Q6SER station geometry, live exactly when the next state is `State.done`;
 * `worldDriver u F j`: the same driver at offset `u`, in the affine frame `F`, in the frozen
   frame `j` (`Tile.Construction.Frames.Frozen.tile j`), as one `Driver.mapRot` with position map
   `worldρ u F p = F.ρ (u + p)`;

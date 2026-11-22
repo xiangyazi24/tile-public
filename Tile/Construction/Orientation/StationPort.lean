@@ -10,26 +10,27 @@ import Tile.Construction.Orientation.ResidueGate
 # Orientation cone, odd Q6SER stations: no station input is a seed port face
 
 `hinOK_station`: the designated input of every framed odd-station occurrence is not an exposed
-port face (`Tile.Construction.Orientation.Cone.PortFace`), the last `hinOK` clause of the odd Q6 core block
-`Tile.Construction.Orientation.OddCore`.
+port face (`Tile.Construction.Orientation.Cone.PortFace`), the last `hinOK` clause of the odd Q6
+core block `Tile.Construction.Orientation.OddCore`.
 
 The port label of frame `k'` is the framed spelled HEAD launch `P = .north (.lo true .head 3)`
-(`Tile.Construction.Orientation.ResidueGate.port_eq`, `Tile.Construction.Family.OwnedBaseRecv.spell_portLabel`); spelled labels
-have no `@`, so a framed equality fixes the frame and the typed label
-(`Tile.Construction.Family.OwnedFrame.label_frame_inj`, `Tile.Construction.Family.OwnedSpellInj.labelSpell_injective`).  So the claim is
-typed: no occurrence `k` of a station route `route s b` carries `P` on its input face `zp`
-(`no_port_input`).
+(`Tile.Construction.Orientation.ResidueGate.port_eq`,
+`Tile.Construction.Family.OwnedBaseRecv.spell_portLabel`); spelled labels have no `@`, so a framed
+equality fixes the frame and the typed label (`Tile.Construction.Family.OwnedFrame.label_frame_inj`,
+`Tile.Construction.Family.OwnedSpellInj.labelSpell_injective`).  So the claim is typed: no
+occurrence `k` of a station route `route s b` carries `P` on its input face `zp` (`no_port_input`).
 
 * `k = 0` (LU): the input is `zm`.  The last occurrence (the fork): the input is `xm`
   (`fork_input`).
 * Otherwise the previous occurrence `k - 1` carries `P` on its output `zm`.  Framed in frame `0` it
   is a U* tile with the port label on `zm`, hence the odd ordinary HEAD
-  (`Tile.Construction.Orientation.ResidueGate.port_receiver`), which is the LU `R₀` of the odd `head` route
-  `R = route .head false`.  The route then runs backwards through `R`: if occurrence `m` is `Rⱼ`
-  (`j ≤ 3`, a two-face cell) with output `inDir .head false j`, its input is `outDir .head false j`, so occurrence `m - 1`
-  carries `Rⱼ`'s output label on the opposite face and is `Rⱼ₊₁` with output `inR (j+1)` (the
-  typed whole-station receiver fibre `Tile.Construction.Prefix.StationRoute.out_fibre`).  At `m = 0` the LU output
-  `xp` is never an `inDir .head false j`; at `j = 4`, `R₄` is the EN tile with three faces, which only the EN
+  (`Tile.Construction.Orientation.ResidueGate.port_receiver`), which is the LU `R₀` of the odd
+  `head` route `R = route .head false`.  The route then runs backwards through `R`: if occurrence
+  `m` is `Rⱼ` (`j ≤ 3`, a two-face cell) with output `inDir .head false j`, its input is `outDir
+  .head false j`, so occurrence `m - 1` carries `Rⱼ`'s output label on the opposite face and is
+  `Rⱼ₊₁` with output `inR (j+1)` (the typed whole-station receiver fibre
+  `Tile.Construction.Prefix.StationRoute.out_fibre`).  At `m = 0` the LU output `xp` is never an
+  `inDir .head false j`; at `j = 4`, `R₄` is the EN tile with three faces, which only the EN
   occurrence `4` of a route carries, whose output is not its input `xm`.
 
 No `sorry`, `axiom` or `native_decide`; no stock or state is enumerated.
@@ -40,15 +41,21 @@ set_option autoImplicit false
 namespace Tile.Construction.Orientation.StationPort
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Spelling
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.PrefixStructuralReader
+open Tile.Construction.Prefix.Spelling
 open Tile.Construction.Prefix.StationRoute
 open Tile.Construction.Family.OwnedFrame (turnJ tile_face)
-open Tile.Construction.Prefix.HeadReaderStation (out_zero in_one in_two route_one route_two one_lt two_lt)
+open Tile.Construction.Prefix.HeadReaderStation (out_zero in_one in_two route_one route_two one_lt
+    two_lt)
 open Tile.Construction.Orientation.OddCore (Src tileRaw input tileRaw_station input_station)
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
-  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
-  Tile.Construction.Platform.Construction.simulator Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
+  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+      Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
+  Tile.Construction.Platform.Construction.simulator
+      Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
 
 /-- The typed HEAD launch: the port label before spelling and frame. -/
 abbrev P : Label := .north (.lo true .head 3)
@@ -60,7 +67,8 @@ theorem turnJ_zp (turn : Fin 4) : turnJ turn zp = zp := by fin_cases turn <;> rf
 theorem turnJ_zm (turn : Fin 4) : turnJ turn zm = zm := by fin_cases turn <;> rfl
 
 theorem frameTile_inj (turn : Fin 4) {u v : PhysicalTile 3 Label}
-    (h : Tile.Construction.Prefix.StationContact.frameTile turn u = Tile.Construction.Prefix.StationContact.frameTile turn v) :
+    (h : Tile.Construction.Prefix.StationContact.frameTile turn u =
+        Tile.Construction.Prefix.StationContact.frameTile turn v) :
     u = v := by
   funext d
   have h1 := Tile.Construction.Prefix.StationContact.frame_face_inj turn (d := d) (d' := d)
@@ -103,7 +111,8 @@ theorem inR_ne_xp (j : ℕ) (hj : j ≤ 4) : inDir .head false j ≠ xp := by
 /-- Occurrence `m` of `route s b` is the cell `Rⱼ`, with output `inDir .head false j`. -/
 def Inv (s : State) (b : Bool) (m j : ℕ) : Prop :=
   ∃ (hm : m + 1 < (route s b).length) (hj : j < (route .head false).length),
-    ((route s b)[m]'(Nat.lt_of_succ_lt hm)).2 = ((route .head false)[j]'hj).2 ∧ outDir s b m = inDir .head false j
+    ((route s b)[m]'(Nat.lt_of_succ_lt hm)).2 = ((route .head false)[j]'hj).2 ∧ outDir s b m =
+        inDir .head false j
 
 theorem inv_step (s : State) (b : Bool) (m j : ℕ) (hj3 : j ≤ 3) (h : Inv s b m j) :
     ∃ m', Inv s b m' (j + 1) := by
@@ -153,9 +162,11 @@ theorem inv_four (s : State) (b : Bool) (m : ℕ) (h : Inv s b m 4) : False := b
   have hin4 : inDir .head false 4 = xm := by
     change (outDir .head false 3).opposite = xm
     rw [out_three .head false (by have := len_gt .head false; omega)]; rfl
-  have hmem : (route s b)[m]'(Nat.lt_of_succ_lt hm) ∈ Tile.Construction.Prefix.Station.stationPiece true s b :=
+  have hmem : (route s b)[m]'(Nat.lt_of_succ_lt hm) ∈
+      Tile.Construction.Prefix.Station.stationPiece true s b :=
     List.getElem_mem _
-  rcases Tile.Construction.Prefix.StationSupport.station_support s b _ _ hmem with ⟨hq, -⟩ | ⟨hq, -⟩ | htwo
+  rcases Tile.Construction.Prefix.StationSupport.station_support s b _ _ hmem with
+      ⟨hq, -⟩ | ⟨hq, -⟩ | htwo
   · have h4 := en_index s b m (Nat.lt_of_succ_lt hm) hq
     subst h4
     have hi4 : inDir s b 4 = xm := by
@@ -167,9 +178,12 @@ theorem inv_four (s : State) (b : Bool) (m : ℕ) (h : Inv s b m 4) : False := b
   · obtain ⟨A, B, hAB⟩ := htwo
     simp only [List.get_eq_getElem] at hAB
     rw [hcell, hR4] at hAB
-    have h1 := hAB xm (by simp [readerTile, rawTile, Tile.Construction.Prefix.Transition.hasTail, xm, zm])
-    have h2 := hAB ym (by simp [readerTile, rawTile, Tile.Construction.Prefix.Transition.hasTail, ym, xm, zm])
-    have h3 := hAB yp (by simp [readerTile, rawTile, Tile.Construction.Prefix.Transition.hasTail, yp, ym, xm, zm])
+    have h1 := hAB xm (by simp [readerTile, rawTile, Tile.Construction.Prefix.Transition.hasTail,
+        xm, zm])
+    have h2 := hAB ym (by simp [readerTile, rawTile, Tile.Construction.Prefix.Transition.hasTail,
+        ym, xm, zm])
+    have h3 := hAB yp (by simp [readerTile, rawTile, Tile.Construction.Prefix.Transition.hasTail,
+        yp, ym, xm, zm])
     rcases h1 with rfl | rfl <;> rcases h2 with h2 | h2 <;> rcases h3 with h3 | h3 <;>
       first
       | exact absurd h2 (by decide)
@@ -207,14 +221,18 @@ theorem no_port_input (s : State) (b : Bool) (k : ℕ) (hk : k < (route s b).len
     rw [hz, hP, hout] at hnext
     -- occurrence `k'`, framed in frame `0`, is the odd ordinary HEAD
     have hstar := Tile.Construction.Prefix.StationContact.frame_mem_star 0 s b k' (by omega)
-    have hzm : Tile.Construction.Prefix.StationContact.frameTile 0 ((route s b)[k']'(by omega)).2 zm =
-        some (Tile.Construction.Seed.Inventory.runtimeLabel (Tile.Construction.Seed.ColumnsTdn.portCode, 0)) := by
-      have h := Tile.Construction.Prefix.StationContact.frameTile_face 0 ((route s b)[k']'(by omega)).2 zm
+    have hzm : Tile.Construction.Prefix.StationContact.frameTile 0 ((route s b)[k']'(by omega)).2
+        zm =
+        some (Tile.Construction.Seed.Inventory.runtimeLabel
+            (Tile.Construction.Seed.ColumnsTdn.portCode, 0)) := by
+      have h := Tile.Construction.Prefix.StationContact.frameTile_face 0
+          ((route s b)[k']'(by omega)).2 zm
       rw [turnJ_zm, ← hnext] at h
       rw [h, Tile.Construction.Orientation.ResidueGate.port_eq]
       simp only [Option.map_some, Tile.Construction.Family.OwnedBaseRecv.spell_portLabel]
     have hhead := Tile.Construction.Orientation.ResidueGate.port_receiver 0 _ hstar hzm
-    have hR0 : ((route s b)[k']'(by omega)).2 = ((route .head false)[0]'(by have := len_gt .head false; omega)).2 :=
+    have hR0 : ((route s b)[k']'(by omega)).2 = ((route .head false)[0]'(by
+        have := len_gt .head false; omega)).2 :=
       frameTile_inj 0 hhead
     exact inv_false s b k' 0 (by omega)
       ⟨by omega, by have := len_gt .head false; omega, hR0, hout⟩
@@ -229,7 +247,8 @@ theorem hinOK_station (turn : Fin 4) (s : State) (b : Bool) (k : ℕ)
   have hz' : inDir s b k = zp := by
     apply (turnJ turn).injective
     rw [hz, turnJ_zp]
-  rw [tileRaw_station, ← turnJ_zp turn, Tile.Construction.Prefix.StationContact.frameTile_face] at hl
+  rw [tileRaw_station, ← turnJ_zp turn, Tile.Construction.Prefix.StationContact.frameTile_face]
+      at hl
   obtain ⟨a, ha, hal⟩ := Option.map_eq_some_iff.mp hl
   obtain ⟨L, hL, rfl⟩ := Option.map_eq_some_iff.mp ha
   rw [Tile.Construction.Orientation.ResidueGate.port_eq, ← Tile.Construction.Family.OwnedBaseRecv.spell_portLabel] at hal

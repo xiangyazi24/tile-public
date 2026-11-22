@@ -47,7 +47,8 @@ private theorem prefix_mem_iff (p : Parity) (s : State) (b : Bool) (q : Position
       q ∈ readerInitial b ∨ q ∈ Tile.Construction.Passes.Fan.Positions.readerPositions b ∨
         q ∈ Tile.Construction.Passes.Fan.Positions.nativeStorePositions p b (output s b).1 := by
   simp only [prefixOccupied,mem_occupiedAfter_iff,List.map_append,List.mem_append]
-  have hr : (readerPiece p s b).map Prod.fst = Tile.Construction.Passes.Fan.Positions.readerPositions b := rfl
+  have hr : (readerPiece p s b).map Prod.fst =
+      Tile.Construction.Passes.Fan.Positions.readerPositions b := rfl
   rw [hr,Tile.Construction.Passes.Fan.Positions.nativeStore_positions]
 
 private theorem excursion_negative (w : Output) :
@@ -92,16 +93,20 @@ private theorem excursion_fresh_prefix (p : Parity) (s : State) (b : Bool) :
       have hnn := initial_nonnegative b m.1 hi
       omega
     · rcases hp with hp | hp
-      · exact (List.disjoint_left.mp (Tile.Construction.Passes.Fan.Positions.readerExcursionDisjoint p b (output s b))) hp hepos
-      · exact (List.disjoint_left.mp (Tile.Construction.Passes.Fan.Positions.storeExcursionDisjoint p b (output s b))) hp hepos
+      · exact (List.disjoint_left.mp (Tile.Construction.Passes.Fan.Positions.readerExcursionDisjoint
+          p b (output s b))) hp hepos
+      · exact (List.disjoint_left.mp (Tile.Construction.Passes.Fan.Positions.storeExcursionDisjoint
+          p b (output s b))) hp hepos
   · simp only [List.mem_singleton] at hr
     subst m
     rcases hp with hi | hp
     · exact initial_ne_return b (output s b).1 hi
     · rcases hp with hp | hp
-      · exact (List.disjoint_left.mp (Tile.Construction.Passes.Fan.Positions.readerReturnDisjoint p b (output s b)))
+      · exact (List.disjoint_left.mp (Tile.Construction.Passes.Fan.Positions.readerReturnDisjoint p
+          b (output s b)))
           hp (firstReturn_mem_positions p s b)
-      · exact (List.disjoint_left.mp (Tile.Construction.Passes.Fan.Positions.storeReturnDisjoint p b (output s b)))
+      · exact (List.disjoint_left.mp (Tile.Construction.Passes.Fan.Positions.storeReturnDisjoint p b
+          (output s b)))
           hp (firstReturn_mem_positions p s b)
 
 private theorem storeLast_mem_prefix (p : Parity) (s : State) (b : Bool) :
@@ -118,7 +123,8 @@ private theorem storeLast_mem_prefix (p : Parity) (s : State) (b : Bool) :
 private theorem storeLast_position (p : Parity) (s : State) (b : Bool) :
     (storeLast p s b).1 = pos 2 (storedY (output s b).1) 0 := by
   cases p <;> simp [storeLast,Tile.Construction.Passes.Fan.TerminalTailReceivers.nextMove,
-    Tile.Construction.Passes.Fan.TerminalTailReceivers.rawNextMove,Tile.Construction.Passes.Fan.TerminalTailReceivers.count,
+    Tile.Construction.Passes.Fan.TerminalTailReceivers.rawNextMove,
+        Tile.Construction.Passes.Fan.TerminalTailReceivers.count,
     changedStoreTile,storeX,pos,northShift]
   all_goals cases (output s b).1 <;> rfl
 

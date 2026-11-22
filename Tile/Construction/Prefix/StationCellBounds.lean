@@ -14,10 +14,10 @@ public import Tile.Construction.Prefix.PathGeometry
 # Coordinate bounds of the odd Q6SER station cells
 
 The seven odd station geometries `Q6serGen.qgeom g` are the source station cells
-`Tile.Construction.Passes.Lift.SemanticGeometry.positions` (`ordinary_geometry`, `tail_geometry`, `trigger_geometry`). This
-module proves the coordinate facts the receiver and intake separations read off them
-(`Fits`: height from `-1` to `25`, depth at most `11`, the north rows, the slab `13 ≤ y ≤ 21`,
-`-2 ≤ z ≤ 0` and the cell `(·, 18, 1)`) piece by piece from the source constructors:
+`Tile.Construction.Passes.Lift.SemanticGeometry.positions` (`ordinary_geometry`, `tail_geometry`,
+`trigger_geometry`). This module proves the coordinate facts the receiver and intake separations
+read off them (`Fits`: height from `-1` to `25`, depth at most `11`, the north rows, the slab `13 ≤
+y ≤ 21`, `-2 ≤ z ≤ 0` and the cell `(·, 18, 1)`) piece by piece from the source constructors:
 
 * the reader cells, the native store and the native return with their north shift, the double
   store and the two single cells, by their formulas;
@@ -115,9 +115,11 @@ theorem fits_of_segment {a b q : Pt} (hq : q ∈ Tile.Construction.Prefix.Guide.
 theorem guide_points_fit (q : Pt) (hq : q ∈ Tile.Construction.Prefix.Guide.guidePoints) :
     Fits q.1 q.2.1 q.2.2 := by
   have hb : ∀ ab ∈ Tile.Construction.Prefix.PathGeometry.guideCorners.zip
-      Tile.Construction.Prefix.PathGeometry.guideCorners.tail, boxFitsB (firstStep ab.1 ab.2) ab.2 = true := by
+      Tile.Construction.Prefix.PathGeometry.guideCorners.tail, boxFitsB (firstStep ab.1 ab.2) ab.2 =
+          true := by
     decide
-  have hg : Tile.Construction.Prefix.Guide.guidePoints = (7, 1, 0) :: Tile.Construction.Prefix.Guide.guidePoints.drop 1 := rfl
+  have hg : Tile.Construction.Prefix.Guide.guidePoints = (7, 1, 0) ::
+      Tile.Construction.Prefix.Guide.guidePoints.drop 1 := rfl
   rw [hg, List.mem_cons] at hq
   rcases hq with rfl | hq
   · change Fits 7 1 0
@@ -152,7 +154,8 @@ theorem marker_points_fit (q : Pt) (hq : q ∈ Tile.Construction.Prefix.Tail.mar
 /-- The eight BACKWRITE pieces are the half-open segments of the 79 source waypoints. -/
 private theorem backwrite_segments :
     Tile.Construction.Prefix.Backwrite.backwritePoints =
-      (Tile.Construction.Prefix.Backwrite.waypoints.zip Tile.Construction.Prefix.Backwrite.waypoints.tail).flatMap
+      (Tile.Construction.Prefix.Backwrite.waypoints.zip
+          Tile.Construction.Prefix.Backwrite.waypoints.tail).flatMap
         (fun ab => Tile.Construction.Prefix.Guide.axisSegment ab.1 ab.2) := by
   unfold Tile.Construction.Prefix.Backwrite.backwritePoints
   simp only [Tile.Construction.Prefix.Backwrite.part0, Tile.Construction.Prefix.Backwrite.part1,
@@ -164,7 +167,8 @@ private theorem backwrite_segments :
   congr 1
 
 /-- The BACKWRITE cells fit, by the bounds of the source segments. -/
-theorem backwrite_points_fit (q : Pt) (hq : q ∈ Tile.Construction.Prefix.Backwrite.backwritePoints) :
+theorem backwrite_points_fit (q : Pt)
+    (hq : q ∈ Tile.Construction.Prefix.Backwrite.backwritePoints) :
     Fits q.1 q.2.1 q.2.2 := by
   rw [backwrite_segments] at hq
   obtain ⟨ab, hab, hq⟩ := List.mem_flatMap.mp hq
@@ -182,38 +186,47 @@ theorem backwrite_points_fit (q : Pt) (hq : q ∈ Tile.Construction.Prefix.Backw
 
 theorem reader_fits (b : Bool) :
     AllFits (([.lu, .ln, .pb, .bl, .en, .branch, .branchBack, .branchLow] :
-      List Tile.Construction.Prefix.PrefixStructuralReader.Role).map (Tile.Construction.Prefix.PrefixStructuralReader.readerPos b)) := by
+      List Tile.Construction.Prefix.PrefixStructuralReader.Role).map
+          (Tile.Construction.Prefix.PrefixStructuralReader.readerPos b)) := by
   intro u hu
   simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at hu
   cases b <;>
     rcases hu with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-    simp only [Tile.Construction.Prefix.PrefixStructuralReader.readerPos, Tile.Construction.Prefix.PrefixStructuralReader.branchY, Bool.false_eq_true,
+    simp only [Tile.Construction.Prefix.PrefixStructuralReader.readerPos,
+        Tile.Construction.Prefix.PrefixStructuralReader.branchY, Bool.false_eq_true,
       ↓reduceIte] <;>
     exact fits_pos (by unfold Fits; omega)
 
 /-- A native store cell after the north shift. -/
 theorem rawStore_fits (b w : Bool) (q : Position 3)
     (hq : q ∈ Tile.Construction.Passes.Lift.SemanticGeometry.rawStore b w) :
-    CellFits (Tile.Construction.Prefix.StationShift.northShift (Tile.Construction.Prefix.Store.sourceStoreY w) q) := by
-  simp only [Tile.Construction.Passes.Lift.SemanticGeometry.rawStore, List.mem_append, List.mem_cons, List.mem_map,
+    CellFits (Tile.Construction.Prefix.StationShift.northShift
+        (Tile.Construction.Prefix.Store.sourceStoreY w) q) := by
+  simp only [Tile.Construction.Passes.Lift.SemanticGeometry.rawStore, List.mem_append,
+      List.mem_cons, List.mem_map,
     List.mem_finRange, true_and, List.not_mem_nil, or_false] at hq
   rcases hq with ((rfl | rfl | rfl | rfl) | ⟨i, rfl⟩) | (rfl | rfl | rfl | rfl | rfl | rfl)
   all_goals apply fits_northShift
   · cases b <;> cases w <;>
-      simp only [Tile.Construction.Prefix.Store.sourceStoreY, Tile.Construction.Prefix.Store.sourceStartY,
+      simp only [Tile.Construction.Prefix.Store.sourceStoreY,
+          Tile.Construction.Prefix.Store.sourceStartY,
         Bool.false_eq_true, ↓reduceIte] <;> unfold Fits <;> omega
   · cases b <;> cases w <;>
-      simp only [Tile.Construction.Prefix.Store.sourceStoreY, Tile.Construction.Prefix.Store.sourceStartY,
+      simp only [Tile.Construction.Prefix.Store.sourceStoreY,
+          Tile.Construction.Prefix.Store.sourceStartY,
         Bool.false_eq_true, ↓reduceIte] <;> unfold Fits <;> omega
   · cases b <;> cases w <;>
-      simp only [Tile.Construction.Prefix.Store.sourceStoreY, Tile.Construction.Prefix.Store.sourceStartY,
+      simp only [Tile.Construction.Prefix.Store.sourceStoreY,
+          Tile.Construction.Prefix.Store.sourceStartY,
         Bool.false_eq_true, ↓reduceIte] <;> unfold Fits <;> omega
   · cases b <;> cases w <;>
-      simp only [Tile.Construction.Prefix.Store.sourceStoreY, Tile.Construction.Prefix.Store.sourceStartY,
+      simp only [Tile.Construction.Prefix.Store.sourceStoreY,
+          Tile.Construction.Prefix.Store.sourceStartY,
         Bool.false_eq_true, ↓reduceIte] <;> unfold Fits <;> omega
   · have hi := i.isLt
     cases b <;> cases w <;>
-      simp only [Tile.Construction.Prefix.Store.sourceStoreY, Tile.Construction.Prefix.Store.sourceStartY,
+      simp only [Tile.Construction.Prefix.Store.sourceStoreY,
+          Tile.Construction.Prefix.Store.sourceStartY,
         Tile.Construction.Prefix.Store.northRunCount, Bool.false_eq_true, ↓reduceIte] at hi ⊢ <;>
       unfold Fits <;> (try split_ifs) <;> omega
   all_goals
@@ -221,7 +234,8 @@ theorem rawStore_fits (b w : Bool) (q : Position 3)
       simp only [Tile.Construction.Prefix.Store.sourceStoreY, Bool.false_eq_true, ↓reduceIte] <;>
       unfold Fits <;> omega
 
-theorem store_fits (b w : Bool) : AllFits (Tile.Construction.Passes.Lift.SemanticGeometry.store b w) := by
+theorem store_fits (b w : Bool) : AllFits (Tile.Construction.Passes.Lift.SemanticGeometry.store b
+    w) := by
   intro u hu
   simp only [Tile.Construction.Passes.Lift.SemanticGeometry.store, List.mem_flatMap] at hu
   obtain ⟨q, hq, hu⟩ := hu
@@ -249,8 +263,10 @@ theorem castRange_bound {n : ℕ} {k : ℤ} (h : k ∈ ((List.range n : List ℕ
 /-- A point of the odd native return. -/
 theorem oddReturn_fits (w : Bool) (q : Pt)
     (hq : q ∈ Tile.Construction.Prefix.NativeReturn.oddReturnPoints w) :
-    Fits q.1 (q.2.1 + if Tile.Construction.Prefix.Store.sourceStoreY w ≤ q.2.1 then 1 else 0) q.2.2 := by
-  have hY : Tile.Construction.Prefix.Store.sourceStoreY w = 16 ∨ Tile.Construction.Prefix.Store.sourceStoreY w = 18 := by
+    Fits q.1 (q.2.1 + if Tile.Construction.Prefix.Store.sourceStoreY w ≤ q.2.1 then 1 else 0)
+        q.2.2 := by
+  have hY : Tile.Construction.Prefix.Store.sourceStoreY w = 16 ∨
+      Tile.Construction.Prefix.Store.sourceStoreY w = 18 := by
     cases w
     · exact Or.inr rfl
     · exact Or.inl rfl
@@ -279,9 +295,11 @@ theorem oddReturn_fits (w : Bool) (q : Pt)
   · simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
     rcases hq with rfl | rfl | rfl | rfl <;> dsimp only <;> unfold Fits <;> split_ifs <;> omega
 
-theorem returning_fits (w : Bool) : AllFits (Tile.Construction.Passes.Lift.SemanticGeometry.returning w) := by
+theorem returning_fits (w : Bool) :
+    AllFits (Tile.Construction.Passes.Lift.SemanticGeometry.returning w) := by
   intro u hu
-  simp only [Tile.Construction.Passes.Lift.SemanticGeometry.returning, List.mem_flatMap, List.mem_finRange, true_and] at hu
+  simp only [Tile.Construction.Passes.Lift.SemanticGeometry.returning, List.mem_flatMap,
+      List.mem_finRange, true_and] at hu
   obtain ⟨i, hu⟩ := hu
   have hq : Tile.Construction.Prefix.NativeReturn.returnPoint true w i ∈
       Tile.Construction.Prefix.NativeReturn.oddReturnPoints w :=
@@ -302,25 +320,32 @@ theorem returning_fits (w : Bool) : AllFits (Tile.Construction.Passes.Lift.Seman
 /-- A point of the double store at height `y`. -/
 theorem double_point (y : ℤ) (q : Pt) (hq : q ∈ Tile.Construction.Prefix.Tail.doublePoints y) :
     2 ≤ q.1 ∧ q.1 ≤ 4 ∧ q.2.1 = y ∧ -14 ≤ q.2.2 ∧ q.2.2 ≤ -1 := by
-  simp only [Tile.Construction.Prefix.Tail.doublePoints, List.mem_append, List.mem_cons, List.mem_map,
+  simp only [Tile.Construction.Prefix.Tail.doublePoints, List.mem_append, List.mem_cons,
+      List.mem_map,
     List.mem_range, List.not_mem_nil, or_false] at hq
   rcases hq with ((((⟨k, hk, rfl⟩ | (rfl | rfl)) | ⟨k, hk, rfl⟩) | rfl) | ⟨k, hk, rfl⟩) <;>
     dsimp only <;> refine ⟨?_, ?_, rfl, ?_, ?_⟩ <;> omega
 
-theorem double_fits (w : Bool) : AllFits (Tile.Construction.Passes.Lift.SemanticGeometry.double w) := by
+theorem double_fits (w : Bool) : AllFits (Tile.Construction.Passes.Lift.SemanticGeometry.double
+    w) := by
   intro u hu
-  simp only [Tile.Construction.Passes.Lift.SemanticGeometry.double, List.mem_map, List.mem_finRange, true_and] at hu
+  simp only [Tile.Construction.Passes.Lift.SemanticGeometry.double, List.mem_map, List.mem_finRange,
+      true_and] at hu
   obtain ⟨i, rfl⟩ := hu
-  have hq : Tile.Construction.Prefix.Tail.doublePoint (Tile.Construction.Prefix.Store.sourceStoreY w + 1) i ∈
-      Tile.Construction.Prefix.Tail.doublePoints (Tile.Construction.Prefix.Store.sourceStoreY w + 1) :=
+  have hq : Tile.Construction.Prefix.Tail.doublePoint
+      (Tile.Construction.Prefix.Store.sourceStoreY w + 1) i ∈
+      Tile.Construction.Prefix.Tail.doublePoints (Tile.Construction.Prefix.Store.sourceStoreY w +
+          1) :=
     List.getElem_mem _
   obtain ⟨h1, h2, h3, h4, h5⟩ := double_point _ _ hq
   apply fits_point
-  have hY : Tile.Construction.Prefix.Store.sourceStoreY w = 16 ∨ Tile.Construction.Prefix.Store.sourceStoreY w = 18 := by
+  have hY : Tile.Construction.Prefix.Store.sourceStoreY w = 16 ∨
+      Tile.Construction.Prefix.Store.sourceStoreY w = 18 := by
     cases w
     · exact Or.inr rfl
     · exact Or.inl rfl
-  generalize Tile.Construction.Prefix.Tail.doublePoint (Tile.Construction.Prefix.Store.sourceStoreY w + 1) i = q
+  generalize Tile.Construction.Prefix.Tail.doublePoint
+      (Tile.Construction.Prefix.Store.sourceStoreY w + 1) i = q
     at h1 h2 h3 h4 h5 ⊢
   generalize Tile.Construction.Prefix.Store.sourceStoreY w = Y at h3 hY
   unfold Fits
@@ -328,19 +353,22 @@ theorem double_fits (w : Bool) : AllFits (Tile.Construction.Passes.Lift.Semantic
 
 theorem marker_fits : AllFits Tile.Construction.Passes.Lift.SemanticGeometry.marker := by
   intro u hu
-  simp only [Tile.Construction.Passes.Lift.SemanticGeometry.marker, List.mem_map, List.mem_finRange, true_and] at hu
+  simp only [Tile.Construction.Passes.Lift.SemanticGeometry.marker, List.mem_map, List.mem_finRange,
+      true_and] at hu
   obtain ⟨i, rfl⟩ := hu
   exact fits_point (marker_points_fit _ (List.getElem_mem _))
 
 theorem backwrite_fits : AllFits Tile.Construction.Passes.Lift.SemanticGeometry.backwrite := by
   intro u hu
-  simp only [Tile.Construction.Passes.Lift.SemanticGeometry.backwrite, List.mem_map, List.mem_finRange, true_and] at hu
+  simp only [Tile.Construction.Passes.Lift.SemanticGeometry.backwrite, List.mem_map,
+      List.mem_finRange, true_and] at hu
   obtain ⟨i, rfl⟩ := hu
   exact fits_point (backwrite_points_fit _ (List.getElem_mem _))
 
 theorem guide_fits : AllFits Tile.Construction.Passes.Lift.SemanticGeometry.guide := by
   intro u hu
-  simp only [Tile.Construction.Passes.Lift.SemanticGeometry.guide, List.mem_map, List.mem_finRange, true_and] at hu
+  simp only [Tile.Construction.Passes.Lift.SemanticGeometry.guide, List.mem_map, List.mem_finRange,
+      true_and] at hu
   obtain ⟨i, rfl⟩ := hu
   exact fits_point (guide_points_fit _ (List.getElem_mem _))
 

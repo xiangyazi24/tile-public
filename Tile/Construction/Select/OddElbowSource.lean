@@ -31,6 +31,7 @@ attribute [local irreducible] Data.stock Data.rows
 def saSlot (a : Slot) : Slot := (a.1, Tile.Construction.Passes.Cbp.Elbow.saKind a.2.1, a.2.2)
 def elbowSlot (a b : Slot) : Slot :=
   (a.1 + pos 0 0 1, Tile.Construction.Passes.Cbp.Elbow.elbowKind a.2.1 b.2.1, b.2.2)
-def sbSlot (b c : Slot) : Slot := (c.1, Tile.Construction.Passes.Cbp.Elbow.sbKind b.2.1 c.2.1, c.2.2)
+def sbSlot (b c : Slot) : Slot := (c.1, Tile.Construction.Passes.Cbp.Elbow.sbKind b.2.1 c.2.1,
+    c.2.2)
 
 end Tile.Construction.Select.OddElbowSource

@@ -37,7 +37,8 @@ theorem actual_final_notch
     (e : Tile.ATAM.R5Service.Edge)
     (b : Tile.ATAM.R5Service.Macro)
     (hc : laneCell n e (keyPos x.1) ∈
-      Tile.Construction.Model.ServiceModel.crossCells n (Tile.Construction.Chain.CrossSplit.passTemplates n) b) :
+      Tile.Construction.Model.ServiceModel.crossCells n
+          (Tile.Construction.Chain.CrossSplit.passTemplates n) b) :
     ∃ (side : Fin 4) (s : Site) (i : ℤ) (u : Tile.Construction.Model.Scale.Pt),
       (leg n s).lo ≤ i ∧ i ≤ (leg n s).hi ∧
       u ∈ (Tile.Construction.Chain.CrossSplit.passTemplates n).cells s i ∧
@@ -53,7 +54,8 @@ theorem actual_final_notch
   have hb : b = e.1 :=
     Tile.Construction.Chain.CrossFaceNormalize.chain_cross_source hx hy e b hc
   have hne := hc.1.2
-  have hout : ¬ Tile.Construction.Chain.RetentionCommit.InCube (Tile.Construction.Model.Repr.halfScale n)
+  have hout : ¬ Tile.Construction.Chain.RetentionCommit.InCube
+      (Tile.Construction.Model.Repr.halfScale n)
       (Tile.Construction.Model.Scale.rot ((leg n s).place i u) side) := by
     intro hin
     apply hne

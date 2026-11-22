@@ -19,17 +19,24 @@ history with finitely many kept births gives a finite history. -/
 set_option autoImplicit false
 namespace Tile.Construction.Tower.KeptHistory
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Tower.KeptTrace
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Tower.KeptTrace
 open Tile.ATAM.System Tile.ATAM.System.OmegaCausalProjection
 open Classical
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
@@ -345,7 +352,8 @@ def omegaKept
     intro parent child hpred hchild
     rcases hpred with hsup | hsem
     · exact (hkN parent).mpr
-        (closed child ((hkN child).mp hchild) parent (Classical.choose_spec (edge child) parent hsup))
+        (closed child ((hkN child).mp hchild) parent (Classical.choose_spec (edge child) parent
+            hsup))
     · exact hsem.elim
   by_cases hinf : (Set.ofPred keepN).Infinite
   · exact {
@@ -406,7 +414,8 @@ variable {X : (simulator code hcode hseed).State} {history : SourceHistory code 
   {keep : history.NonseedOccurrence → Prop} (K : KeptHistory history keep)
 
 theorem rank_lt {x y : history.NonseedOccurrence} (hx : keep x) (hy : keep y)
-    (h : history.rank x < history.rank y) : K.hist.rank (K.occ x hx) < K.hist.rank (K.occ y hy) := by
+    (h : history.rank x < history.rank y) : K.hist.rank (K.occ x hx) <
+        K.hist.rank (K.occ y hy) := by
   rw [K.occ_rank,K.occ_rank]
   exact Nat.count_strict_mono ⟨x,rfl,hx⟩ h
 

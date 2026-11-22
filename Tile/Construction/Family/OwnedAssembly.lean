@@ -27,15 +27,17 @@ import Tile.Construction.Select.TraceProved
 /-!
 # The three consumers of the platform-wide receiver law
 
-The generic law is `Tile.Construction.Family.ExemptWorld.OwnedX S f σ Dom X`, assembled from its 21 catalogue families
-by `Tile.Construction.Family.OwnedCore.owned_of_parts`.  This module states each consumer of the I2 headline as an
-instance and derives the consumer's own form from the per-family facts:
+The generic law is `Tile.Construction.Family.ExemptWorld.OwnedX S f σ Dom X`, assembled from its 21
+catalogue families by `Tile.Construction.Family.OwnedCore.owned_of_parts`.  This module states each
+consumer of the I2 headline as an instance and derives the consumer's own form from the per-family
+facts:
 
-* **G10 `tdnLaw`** (`tdnLaw_of_famOwned`): source `Tile.Construction.Passes.Tdn.StructJ.globSys`, map `fnU s`, directions
-  `dirR s.val`, domain `DomN`, exemption `XN` (the launch face); `Tile.Construction.Family.OwnedTdnCore.FamOwnedN` is
-  this instance (`famOwnedN_iff`).
-* **G10 `emittingLaw`** (`emittingLaw_of_famOwned`): source `Tile.Construction.Passes.Tdn.RouteJ.routeSys`, map `fRnU s`,
-  domain the tiles of the emitting route bodies (`DomR`), exemption `XR` (the reset-start face).
+* **G10 `tdnLaw`** (`tdnLaw_of_famOwned`): source `Tile.Construction.Passes.Tdn.StructJ.globSys`,
+  map `fnU s`, directions `dirR s.val`, domain `DomN`, exemption `XN` (the launch face);
+  `Tile.Construction.Family.OwnedTdnCore.FamOwnedN` is this instance (`famOwnedN_iff`).
+* **G10 `emittingLaw`** (`emittingLaw_of_famOwned`): source
+  `Tile.Construction.Passes.Tdn.RouteJ.routeSys`, map `fRnU s`, domain the tiles of the emitting
+  route bodies (`DomR`), exemption `XR` (the reset-start face).
 * **G2 obligation 11 `hroute`** (`hroute_of_fibre`): the typed Q6SER station routes are
   transported from a typed source system `Sz` (string labels, tiles of the Z10B source family) to
   the native simulator by `routeOK_mapTiles_prog`, a route-progress-aware twin of
@@ -56,8 +58,10 @@ set_option autoImplicit false
 
 namespace Tile.Construction.Family.OwnedAssembly
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
-  Tile.Construction.Labels.Inventory.r5Inventory Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
+  Tile.Construction.Labels.Inventory.r5Inventory
+      Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
 
 open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
 open Tile.ATAM.R5Service (Macro Side)
@@ -85,7 +89,8 @@ open Tile.Construction.Model.PayloadScale (r5C)
 open Tile.Construction.Prefix.ReaderRetFrame (qFrame)
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
-  (D : Tile.Construction.Model.Witness.R5CodeData Tile.Construction.Platform.TileNumbering.platform Tile.Construction.Platform.TileNumbering.tileIndex code hcode)
+  (D : Tile.Construction.Model.Witness.R5CodeData Tile.Construction.Platform.TileNumbering.platform
+      Tile.Construction.Platform.TileNumbering.tileIndex code hcode)
 
 /-- The source route of a visited station: the typed template followed by the exit move. -/
 abbrev srcRoute (t : State × Bool × List Bool) (final : Bool) : List (PhysicalMove 3 String) :=

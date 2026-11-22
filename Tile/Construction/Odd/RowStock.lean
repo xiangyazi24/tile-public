@@ -16,7 +16,8 @@ import Tile.Construction.Select.TraceProved
 A row placement is legal only if its tile is in the simulator's tile set.
 The native simulator's tile set is the installed R5 platform: the v7g
 catalogue stock (`r5Inventory.stock`) without the six deleted terminal-fork
-keys (`Delete6`), plus the repaired seam forks (`Tile.Construction.Platform.TileNumbering.mem_platform_iff`).
+keys (`Delete6`), plus the repaired seam forks
+(`Tile.Construction.Platform.TileNumbering.mem_platform_iff`).
 
 * Family membership of every corrected odd row tile is structural
   (`Tile.Construction.Passes.Lift.ElbowRows.pass_tile_mem`, `sourceString_mem`): the row's tiles are
@@ -24,8 +25,8 @@ keys (`Delete6`), plus the repaired seam forks (`Tile.Construction.Platform.Tile
   elbowed odd stock, which the side's CBP family carries.
 * Survival of the six-key deletion is the only new fact.  The deleted keys
   carry a `c43-r1-guide-fork[…` label on their `−x` face in their frame
-  (`Tile.Construction.Family.ApexSeamF0GuideFree.oldFork_guide`); a CBP face label is `spell side ·`,
-  which under the codebook certificate `CBPCodebookNamespaced` starts with
+  (`Tile.Construction.Family.ApexSeamF0GuideFree.oldFork_guide`); a CBP face label is `spell side
+  ·`, which under the codebook certificate `CBPCodebookNamespaced` starts with
   `c43-r1-BFd:`, `c43-r1-FUPd:`, the LFT handoff or the invalid marker —
   all prefix-incomparable with the guide heads, hence `GStem`, hence
   `GuideFree` in every pair of frames.  This mirrors

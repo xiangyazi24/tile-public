@@ -21,13 +21,16 @@ open Tile.Construction.Probe.SeamRepairTransport Tile.Construction.Probe.RepairK
 
 /-- All source Return roles are fixed, with no restriction on the frame. -/
 theorem odd_return_frozen_fixed (j : Fin 4) (r : Tile.Construction.Prefix.Return.Role) :
-    seamRepairAll (Tile.Construction.Frames.Frozen.tile j (Tile.Construction.Prefix.Return.faces r)) =
+    seamRepairAll (Tile.Construction.Frames.Frozen.tile j
+        (Tile.Construction.Prefix.Return.faces r)) =
       Tile.Construction.Frames.Frozen.tile j (Tile.Construction.Prefix.Return.faces r) :=
   seamRepairAll_fixed_of_ne _ (frozen_odd_ne_oldFork j r)
 
 /-- Actual serial and fork constructors, not an arbitrary support premise. -/
-theorem working_reset_frozen_fixed (j : Fin 4) (r : Tile.Construction.Prefix.WorkingReset.ResetRole) :
-    seamRepairAll (Tile.Construction.Frames.Frozen.tile j (Tile.Construction.Prefix.WorkingReset.faces r)) =
+theorem working_reset_frozen_fixed (j : Fin 4) (r :
+    Tile.Construction.Prefix.WorkingReset.ResetRole) :
+    seamRepairAll (Tile.Construction.Frames.Frozen.tile j
+        (Tile.Construction.Prefix.WorkingReset.faces r)) =
       Tile.Construction.Frames.Frozen.tile j (Tile.Construction.Prefix.WorkingReset.faces r) := by
   apply seamRepairAll_fixed_of_ne
   intro k b

@@ -23,9 +23,9 @@ public import Tile.Construction.Head.EvenTemplates
 
 `Tile.Section4.Rebuild.t1u1_of_witnesses` turns a family of per-code
 `CodeWitness`es on one fixed platform into
-`PointwiseUniversalAt platform 1 Tile.Construction.Encoding.GridLayout.slice FiniteSeedTemperatureOneATAM`.
-The hostile audit the source analysis found that no constructor of `CodeWitness` for the
-real R5/U4 platform exists.  This file states precisely what such a
+`PointwiseUniversalAt platform 1 Tile.Construction.Encoding.GridLayout.slice
+FiniteSeedTemperatureOneATAM`. The hostile audit the source analysis found that no constructor of
+`CodeWitness` for the real R5/U4 platform exists.  This file states precisely what such a
 constructor still owes, after every generic reducer already in the repository
 has been applied, and proves that those residuals suffice.
 
@@ -99,8 +99,8 @@ has been applied, and proves that those residuals suffice.
 ## What is owed (the fields of `R5CodeData` and `R5Residuals`)
 
 The data: the size parameter `n`, the emitted seed list with its validity on
-the fixed numbering, and the frozen decoder tables.  The propositions: A1 seed naming, A2 seed image,
-A3 seed checkpoint, A4 seed/step sponsorship, A5 request refinement stages,
+the fixed numbering, and the frozen decoder tables.  The propositions: A1 seed naming, A2 seed
+image, A3 seed checkpoint, A4 seed/step sponsorship, A5 request refinement stages,
 A6 home interfaces, A7 decode-change legality, A8 realized world and demand
 invariant.  Each docstring names the BOARD row (P1–P15, I1, I2) that owns it.
 The service world (`R5Service.Model`, `WorldAt`) forces the label type of the
@@ -162,14 +162,14 @@ variable {L : Type} [DecidableEq L]
 The seed is an emitted placement list (`ProgramData.seed`; the other two
 fields of `ProgramData` are unused here, `decodeSeed_eq_of_seed_eq`) decoded
 through the fixed numbering `index`, valid in the sense of
-`ProgramData.SeedValid` (P13).  The scale is R5's `Tile.Construction.Model.Repr.blockScale n` (P14).  The representation is the §7
-decoder (`Tile.Construction.Native.CommitLegal.positionalLayout`) on the frozen R5 tables: centre cell,
-seed table, side gate, the SELECT commit cells of `Tile.Construction.Select.Sites` (`4n²` flag
-sites per side, `station_coe`), take/pass classifiers, and the positional
-entry table `Tile.Construction.Select.Sites.cand` (the candidate of a flag is its ordinal in
-its segment; the SELECT row carries no tile-id bits).  The anchor of the
-checkpoint normal form is the centre cell (P6/P15; `Tile.Construction.Model.Repr.centerOff n` in R5).
-The propositions here are A1's seed-naming input, the pinning of the stations
+`ProgramData.SeedValid` (P13).  The scale is R5's `Tile.Construction.Model.Repr.blockScale n` (P14).
+The representation is the §7 decoder (`Tile.Construction.Native.CommitLegal.positionalLayout`) on
+the frozen R5 tables: centre cell, seed table, side gate, the SELECT commit cells of
+`Tile.Construction.Select.Sites` (`4n²` flag sites per side, `station_coe`), take/pass classifiers,
+and the positional entry table `Tile.Construction.Select.Sites.cand` (the candidate of a flag is its
+ordinal in its segment; the SELECT row carries no tile-id bits).  The anchor of the
+checkpoint normal form is the centre cell (P6/P15; `Tile.Construction.Model.Repr.centerOff n` in
+R5). The propositions here are A1's seed-naming input, the pinning of the stations
 and the P15 fact that no commit cell is the centre
 (`station_ne_center_of_center_coe` discharges it for `center = centerOff n`). -/
 structure R5CodeData (platform : TilePlatform 3 L) (index : PlatformTileIndex platform)
@@ -198,11 +198,13 @@ structure R5CodeData (platform : TilePlatform 3 L) (index : PlatformTileIndex pl
   /-- P13: the emitted seed is well formed, an assembly, and stable at
   temperature one on the platform (`ProgramSeedCertificate.checkB_sound`). -/
   seedValid : program.SeedValid index 1
-  /-- P15/P6: the centre cell as a block offset (`Tile.Construction.Model.Repr.centerOff n` in R5). -/
+  /-- P15/P6: the centre cell as a block offset (`Tile.Construction.Model.Repr.centerOff n` in
+  R5). -/
   center : Blocks.Offset 3 scale
   /-- P15/P13: the seed table: which centre tile carries which target seed tile. -/
   seedOf : TileType 3 (GluePort L) → Option (TileType 2 (GluePort code.Label))
-  /-- P15/P6: the side gate of a centre tile (`Tile.Construction.Model.Repr.raceSide` on the race stock). -/
+  /-- P15/P6: the side gate of a centre tile (`Tile.Construction.Model.Repr.raceSide` on the race
+  stock). -/
   sideOf : TileType 3 (GluePort L) → Option (Fin 4)
   /-- P15/P9: the number of SELECT entries on each side. -/
   entryCount : Fin 4 → ℕ
@@ -213,7 +215,8 @@ structure R5CodeData (platform : TilePlatform 3 L) (index : PlatformTileIndex pl
   /-- P15/P9: the stations are the `R1_SA` commit cells of `Tile.Construction.Select.Sites`
   (coordinatewise, so that no field type mentions `Tile.Construction.Model.Repr.blockScale n`). -/
   station_coe : ∀ d k (i : Fin 3),
-    ((station d k i : Fin scale) : ℕ) = ((Tile.Construction.Select.Sites.station n d k i : Fin _) : ℕ)
+    ((station d k i : Fin scale) : ℕ) = ((Tile.Construction.Select.Sites.station n d k i : Fin _) :
+        ℕ)
   /-- P15/P9: the take classifier of a station tile. -/
   IsTake : Fin 4 → ℕ → TileType 3 (GluePort L) → Prop
   /-- P15/P9: the pass classifier of a station tile. -/
@@ -232,13 +235,15 @@ variable {platform : TilePlatform 3 L} {index : PlatformTileIndex platform}
   {code : CanonicalTargetCode 2} {hcode : code.Valid}
 /-- A0: the per-code simulator: the platform programmed with the code's seed
 (`ProgramData.system`). -/
-def simulator (D : R5CodeData platform index code hcode) : System 3 L := D.program.system index 1 Nat.one_pos D.seedValid
+def simulator (D : R5CodeData platform index code hcode) : System 3 L :=
+    D.program.system index 1 Nat.one_pos D.seedValid
 
 /-- The §7 decoder on the frozen tables, with the positional entry table. -/
 def layout (D : R5CodeData platform index code hcode) :
     CommitLayout (Blocks.Offset 3 D.scale) (TileType 3 (GluePort L)) (Fin 4)
       (TileType 2 (GluePort code.Label)) :=
-  Tile.Construction.Native.CommitLegal.positionalLayout D.center D.seedOf D.sideOf D.entryCount D.station D.IsTake
+  Tile.Construction.Native.CommitLegal.positionalLayout D.center D.seedOf D.sideOf D.entryCount
+      D.station D.IsTake
     D.IsPass D.take_not_pass (Tile.Construction.Select.Sites.cand code D.n)
 
 /-- A0: the representation is the §7 decoder read as a `Blocks.Representation`. -/
@@ -254,11 +259,13 @@ abbrev anchor (D : R5CodeData platform index code hcode) : Blocks.Offset 3 D.sca
 theorem programmed (D : R5CodeData platform index code hcode) : platform.ProgramsAt 1 D.simulator :=
   ProgramData.system_programsAt D.program index 1 Nat.one_pos D.seedValid
 
-theorem temperatureOne (D : R5CodeData platform index code hcode) : D.simulator.TemperatureOne := rfl
+theorem temperatureOne (D : R5CodeData platform index code hcode) : D.simulator.TemperatureOne :=
+    rfl
 
 /-- **A1 `rangeIn`**, over arbitrary block contents, from the seed-naming input
 and the range of the positional entry table. -/
-theorem rangeIn (D : R5CodeData platform index code hcode) : D.representation.RangeIn (code.system hcode).tileSet :=
+theorem rangeIn (D : R5CodeData platform index code hcode) :
+    D.representation.RangeIn (code.system hcode).tileSet :=
   CommitLayout.toRepresentation_rangeIn D.layout _ D.seed_names
     (fun d k _ _ h => Tile.Construction.Select.Sites.cand_mem hcode D.n d k h)
 
@@ -274,7 +281,8 @@ theorem station_ne_station (D : R5CodeData platform index code hcode) (d : Fin 4
   rw [← D.station_coe d j i, ← D.station_coe d k i, h]
 
 /-- **P15 separation of the R5 layout.** -/
-theorem separated (D : R5CodeData platform index code hcode) : Tile.Construction.Native.CommitLegal.Separated D.layout :=
+theorem separated (D : R5CodeData platform index code hcode) :
+    Tile.Construction.Native.CommitLegal.Separated D.layout :=
   ⟨D.station_ne_center, fun d _ _ hjk hk => D.station_ne_station d hjk hk⟩
 
 end R5CodeData
@@ -496,19 +504,22 @@ theorem mapsCleanly_of_finiteStep
       (TileType simulatorDim (GluePort Label)) (TileType targetDim (GluePort TargetLabel)))
     (slice : Blocks.SliceEmbedding targetDim simulatorDim)
     (S : System simulatorDim Label)
-    (hseed : System.StatewiseHolds S (Tile.Blocks.DynamicalObligations.BlockNearRepresented R slice S)
+    (hseed : System.StatewiseHolds S (Tile.Blocks.DynamicalObligations.BlockNearRepresented R slice
+        S)
       S.seedState)
     (hstep : ∀ (before : S.State), S.FiniteProduces S.seedState before →
       ∀ (p : Geometry.Position simulatorDim)
         (tile : TileType simulatorDim (GluePort Label))
         (hattach : S.CanAttach before p tile),
-      System.StatewiseHolds S (Tile.Blocks.DynamicalObligations.BlockNearRepresented R slice S) before →
+      System.StatewiseHolds S (Tile.Blocks.DynamicalObligations.BlockNearRepresented R slice S)
+          before →
         Tile.Blocks.DynamicalObligations.BlockNearRepresented R slice S
           (S.attachState before p tile hattach) p tile)
     {assembly : S.State} (hproducible : S.Producible assembly) :
     R.MapsCleanly slice assembly.1 :=
   Tile.Blocks.DynamicalObligations.mapsCleanly_of_statewise R slice S
-    (statewise_of_finiteStep S (Tile.Blocks.DynamicalObligations.blockNearRepresented_mono R slice S)
+    (statewise_of_finiteStep S (Tile.Blocks.DynamicalObligations.blockNearRepresented_mono R slice
+        S)
       hseed hstep hproducible)
 
 end FiniteStep

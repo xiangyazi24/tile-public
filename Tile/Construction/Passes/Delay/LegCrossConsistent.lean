@@ -24,7 +24,9 @@ open Tile.Construction.Travel.AdjacentConsistent (trvCells)
 parity, with no control-state, pass, stock or word enumeration. -/
 private theorem station_native_checked (p : Parity) (b w : Bool) :
     (Tile.Construction.Passes.Delay.Positions.stationPositions p b w).all
-      (fun q => decide (Tile.Construction.Passes.Lift.Lift1J.P3 q ∈ (Tile.Construction.Travel.J.entsT p b w).map Tile.Construction.Passes.Lift.Lift1J.Ent.c)) = true := by
+      (fun q => decide (Tile.Construction.Passes.Lift.Lift1J.P3 q ∈
+          (Tile.Construction.Travel.J.entsT p b w).map
+          Tile.Construction.Passes.Lift.Lift1J.Ent.c)) = true := by
   cases p <;> cases b <;> cases w <;> decide
 
 /-- Every original DELAY station position belongs to its actual native
@@ -32,7 +34,8 @@ read/write shape. This is a position projection, never tile identification. -/
 theorem delay_station_native (mu : Mode) (p : Parity) (s : DState) (b : Bool)
     (q : Position 3)
     (hq : q ∈ (Tile.Construction.Passes.Delay.Station.stationPiece mu p s b).map Prod.fst) :
-    Tile.Construction.Passes.Lift.Lift1J.P3 q ∈ (Tile.Construction.Travel.J.entsT p b (delta s b).1).map Tile.Construction.Passes.Lift.Lift1J.Ent.c := by
+    Tile.Construction.Passes.Lift.Lift1J.P3 q ∈ (Tile.Construction.Travel.J.entsT p b
+        (delta s b).1).map Tile.Construction.Passes.Lift.Lift1J.Ent.c := by
   change q ∈ (Tile.Construction.Passes.Delay.Driver.localMoves mu p s b).map Prod.fst at hq
   rw [Tile.Construction.Passes.Delay.Positions.localMoves_positions] at hq
   exact of_decide_eq_true (List.all_eq_true.mp (station_native_checked p b (delta s b).1) q hq)
@@ -48,10 +51,12 @@ private theorem segment_native_checked (first : Bool) :
 /-- The emitted source head contains its actual gate, not a future LU. -/
 private theorem head_native_checked :
     Tile.Construction.Passes.Delay.StageGeometry.headGeom.all
-      (fun q => decide (Tile.Construction.Passes.Lift.Lift1J.P3 q + (1,0,0) ∈ headPiece.map Prod.fst)) = true := by decide
+      (fun q => decide (Tile.Construction.Passes.Lift.Lift1J.P3 q + (1,0,0) ∈
+          headPiece.map Prod.fst)) = true := by decide
 
 
-open Tile.Construction.Passes.Delay.StructuralRouteContinuation (continuingPiece segmentPiece nextLaunch)
+open Tile.Construction.Passes.Delay.StructuralRouteContinuation
+    (continuingPiece segmentPiece nextLaunch)
 open Tile.Construction.Travel.AdjacentConsistent (trvCells)
 
 private theorem middle_member (q : Tile.Construction.Passes.Lift.Lift1J.Pt) (hq : q ∈ segC .middle)
@@ -71,12 +76,14 @@ only a source-derived width is required by this position-only helper. -/
 theorem retained_tail_native (mu : Mode) (p : Parity) (k : DKey)
     (L : Nat) (hL : 2 ≤ L) (a : PhysicalMove 3 Tile.Construction.Passes.Delay.Core.Label)
     (ha : a ∈ (continuingPiece mu p k 0 0 L).drop
-      (Tile.Construction.Passes.Delay.StructuralRouteGeometry.prefixPoints (32*(L:Int)-1) 0 k).length) :
+      (Tile.Construction.Passes.Delay.StructuralRouteGeometry.prefixPoints (32*(L:Int)-1) 0
+          k).length) :
     Tile.Construction.Passes.Lift.Lift1J.P3 a.1 ∈ trvCells (L-1) := by
   have hlen : L-1+1=L := by omega
   rw [Tile.Construction.Passes.Delay.Cube.drop_continuing] at ha
   simp only [zero_sub,zero_add,List.mem_append] at ha
-  change Tile.Construction.Passes.Lift.Lift1J.P3 a.1 ∈ Tile.Construction.Passes.Out.BtermLiftJ.headCell (L-1) ::
+  change Tile.Construction.Passes.Lift.Lift1J.P3 a.1 ∈
+      Tile.Construction.Passes.Out.BtermLiftJ.headCell (L-1) ::
     Tile.Construction.Passes.Out.LiftConsistent.BtermStations.bodyCells (L-1)
   simp only [List.mem_cons,Tile.Construction.Passes.Out.LiftConsistent.BtermStations.bodyCells,hlen,
     List.mem_append,List.mem_map]
@@ -90,12 +97,14 @@ theorem retained_tail_native (mu : Mode) (p : Parity) (k : DKey)
     have hiL : i < L := List.mem_range.mp (List.mem_reverse.mp hi)
     rw [Tile.Construction.Passes.Delay.ReturnParents.segmentPiece_shift] at hai
     obtain ⟨v,hv,rfl⟩ := List.mem_map.mp hai
-    have hp : v.1 ∈ Tile.Construction.Passes.Delay.SegmentGeometry.segmentPositions (decide (i+1=L)) := by
+    have hp : v.1 ∈ Tile.Construction.Passes.Delay.SegmentGeometry.segmentPositions
+        (decide (i+1=L)) := by
       rw [←Tile.Construction.Passes.Delay.SegmentGeometry.segmentPiece_positions mu p k]
       exact List.mem_map_of_mem hv
     have hm := of_decide_eq_true
       (List.all_eq_true.mp (segment_native_checked (decide (i+1=L))) v.1 hp)
-    have heq : Tile.Construction.Passes.Lift.Lift1J.P3 (Tile.Checker.FiniteSingletonTrace.translateMove
+    have heq : Tile.Construction.Passes.Lift.Lift1J.P3
+        (Tile.Checker.FiniteSingletonTrace.translateMove
         (pos ((-1+32*((i+1:Nat):Int))-31) 0 0) v).1 =
         (Tile.Construction.Passes.Lift.Lift1J.P3 v.1+(-31,0,0))+sh (i+1) := by
       apply Prod.ext
@@ -114,7 +123,8 @@ theorem retained_tail_native (mu : Mode) (p : Parity) (k : DKey)
       exact Or.inr (Or.inr (Or.inr (Or.inl
         (heq ▸ middle_member _ hm (i+1) (L-1) (by omega) (by omega)))))
   · have hp : a.1 ∈ Tile.Construction.Passes.Delay.StageGeometry.headGeom := by
-      rw [←Tile.Construction.Passes.Delay.StageGeometry.headPiece_positions mu p k (nextLaunch mu p k)]
+      rw [←Tile.Construction.Passes.Delay.StageGeometry.headPiece_positions mu p k
+          (nextLaunch mu p k)]
       exact List.mem_map_of_mem hh
     have hm := of_decide_eq_true (List.all_eq_true.mp head_native_checked a.1 hp)
     obtain ⟨v,hv,hve⟩ := List.mem_map.mp hm
@@ -125,7 +135,8 @@ theorem retained_tail_native (mu : Mode) (p : Parity) (k : DKey)
 
 /-- Original rendered delayTail membership retains its exact full tile
 until this projection. No future occurrence or altered return is supplied. -/
-theorem delay_tail_native (run : DelayRun) (d : ∃ phase bit first final, run.key = .deposit phase bit first final)
+theorem delay_tail_native (run : DelayRun) (d : ∃ phase bit first final,
+    run.key = .deposit phase bit first final)
     (hc : Tile.Construction.Passes.Delay.West.continuing run.key=true) (turn : Fin 4)
     (hL : 2 ≤ run.word.bits.length) (a : StringMove)
     (ha : a ∈ (SourcePiece.delayTail run d hc).moves turn) :
@@ -153,7 +164,8 @@ private def TravelGeometry (w : WordVersion) (p : Parity)
     (mode : Tile.Construction.Travel.TrvKey.Mode) (q : Position 3) : Prop :=
   (∃ (c : Fin w.bits.length) (e : Ent),
     e ∈ Tile.Construction.Travel.J.entsT p w.bits[c.val]
-      (Tile.Construction.Travel.TrvControl.written (Engine.stateAt (.travel mode) w.bits c.val) w.bits[c.val]) ∧
+      (Tile.Construction.Travel.TrvControl.written (Engine.stateAt (.travel mode) w.bits c.val)
+          w.bits[c.val]) ∧
     Tile.Construction.Passes.Lift.Lift1J.P3 q=sx (32*(c.val:Int)) e.c) ∨
   Tile.Construction.Passes.Lift.Lift1J.P3 q ∈ trvCells (w.bits.length-1)
 
@@ -161,7 +173,8 @@ private theorem source_travel_geometry (P : SourcePiece) (w : WordVersion) (p : 
     (mode : Tile.Construction.Travel.TrvKey.Mode) (hc : P.context=⟨w,.travel p mode⟩)
     (turn : Fin 4) (hL : 2 ≤ w.bits.length) (a : StringMove) (ha : a ∈ P.moves turn) :
     TravelGeometry w p mode a.1 ∧
-      Tile.Construction.Transport.PieceBoxRoutes.StdBox w.bits.length (Tile.Construction.Passes.Out.OutgoingFrames.ptOf a.1) := by
+      Tile.Construction.Transport.PieceBoxRoutes.StdBox w.bits.length
+          (Tile.Construction.Passes.Out.OutgoingFrames.ptOf a.1) := by
   cases P
   case travelStation w0 p0 mode0 c =>
     simp only [SourcePiece.context,RunContext.mk.injEq,RunKind.travel.injEq] at hc
@@ -174,12 +187,14 @@ private theorem source_travel_geometry (P : SourcePiece) (w : WordVersion) (p : 
   case travelRoute w0 p0 mode0 key live =>
     simp only [SourcePiece.context,RunContext.mk.injEq,RunKind.travel.injEq] at hc
     obtain ⟨rfl,rfl,rfl⟩ := hc
-    refine ⟨Or.inr ?_,Tile.Construction.Transport.PieceBoxRoutes.travelRoute_box w0 p0 mode0 key live (by omega) turn ha⟩
+    refine ⟨Or.inr ?_,Tile.Construction.Transport.PieceBoxRoutes.travelRoute_box w0 p0 mode0 key
+        live (by omega) turn ha⟩
     rw [←Tile.Construction.Travel.AdjacentConsistent.travel_route_cells w0 p0 mode0 key live turn]
     exact List.mem_map_of_mem ha
   all_goals simp [SourcePiece.context] at hc
 
-private theorem tail_y_upper : ∀ q ∈ Tile.Construction.Passes.Out.BtermLiftJ.tailC, q.2.1 ≤ 8 := by decide
+private theorem tail_y_upper : ∀ q ∈ Tile.Construction.Passes.Out.BtermLiftJ.tailC, q.2.1 ≤ 8 := by
+    decide
 private theorem first_y_upper : ∀ q ∈ segC .first, q.2.1 ≤ 18 := by decide
 
 /-- The complete original TRAVEL route, not just its final station,
@@ -246,9 +261,11 @@ private theorem delay_station_geometry (run : DelayRun) (c : Fin run.word.bits.l
   refine ⟨e,he,?_⟩
   rw [heq,Tile.Construction.Dispatch.Cube.columnOrigin_coords _ _ c.isLt]
   apply Prod.ext
-  · simp [Tile.Construction.Passes.Lift.Lift1J.P3,sx,Position.translate,pos,Matrix.vecHead,Matrix.vecTail,add_comm]
+  · simp [Tile.Construction.Passes.Lift.Lift1J.P3,sx,Position.translate,pos,Matrix.vecHead,
+      Matrix.vecTail,add_comm]
   · apply Prod.ext <;>
-      simp [Tile.Construction.Passes.Lift.Lift1J.P3,sx,Position.translate,pos,Matrix.vecHead,Matrix.vecTail]
+      simp [Tile.Construction.Passes.Lift.Lift1J.P3,sx,Position.translate,pos,Matrix.vecHead,
+          Matrix.vecTail]
 
 private theorem delay_station_lower (run : DelayRun) (c : Fin run.word.bits.length)
     (turn : Fin 4) (a : StringMove) (ha : a ∈ (SourcePiece.delayStation run c).moves turn) :
@@ -267,15 +284,18 @@ private theorem delay_tail_lower (run : DelayRun)
   simp only [SourcePiece.moves,List.mem_map] at ha
   obtain ⟨v,hv,rfl⟩ := ha
   rw [Tile.Construction.Passes.Delay.Cube.drop_continuing] at hv
-  have hb := Tile.Construction.Passes.Delay.Cube.rest_box run.mode run.parity run.key _ (by omega) hv
+  have hb := Tile.Construction.Passes.Delay.Cube.rest_box run.mode run.parity run.key _ (by omega)
+      hv
   have hy := hb.2.2.1
   change 8 ≤ v.1 1 at hy
   change -1 ≤ v.1 1
   omega
 
 private theorem idle_prefix_lower (ph : Nat) (q : Position 3)
-    (hq : q ∈ Tile.Construction.Passes.Delay.StageGeometry.serialPrefixPositions (.idle ph)) : 2 ≤ q 1 := by
-  have h : ∀ q ∈ Tile.Construction.Passes.Delay.StageGeometry.serialPrefixPositions (.idle 0), 2 ≤ q 1 := by decide
+    (hq : q ∈ Tile.Construction.Passes.Delay.StageGeometry.serialPrefixPositions (.idle ph)) : 2 ≤
+        q 1 := by
+  have h : ∀ q ∈ Tile.Construction.Passes.Delay.StageGeometry.serialPrefixPositions (.idle 0), 2 ≤
+      q 1 := by decide
   exact h q hq
 
 private theorem delay_idle_lower (run : DelayRun) (ph : Nat) (hk : run.key=.idle ph)
@@ -283,7 +303,8 @@ private theorem delay_idle_lower (run : DelayRun) (ph : Nat) (hk : run.key=.idle
     (ha : a ∈ (SourcePiece.delayIdle run ph hk).moves turn) : -1 ≤ a.1 1 := by
   simp only [SourcePiece.moves,List.mem_map] at ha
   obtain ⟨v,hv,rfl⟩ := ha
-  rcases Tile.Construction.Passes.Delay.Cube.mem_continuing run.mode run.parity (.idle ph) _ hv with hp | hr
+  rcases Tile.Construction.Passes.Delay.Cube.mem_continuing run.mode run.parity (.idle ph) _ hv with
+      hp | hr
   · rw [Tile.Construction.Passes.Delay.ReturnParents.prefixPiece_shift] at hp
     obtain ⟨u,hu,rfl⟩ := List.mem_map.mp hp
     have hpos := List.mem_map_of_mem (f := Prod.fst) hu
@@ -291,7 +312,8 @@ private theorem delay_idle_lower (run : DelayRun) (ph : Nat) (hk : run.key=.idle
     have hy := idle_prefix_lower ph u.1 hpos
     change -1 ≤ 0+u.1 1
     omega
-  · have hb := Tile.Construction.Passes.Delay.Cube.rest_box run.mode run.parity (.idle ph) _ (by omega) hr
+  · have hb := Tile.Construction.Passes.Delay.Cube.rest_box run.mode run.parity (.idle ph) _
+      (by omega) hr
     have hy := hb.2.2.1
     change 8 ≤ v.1 1 at hy
     change -1 ≤ v.1 1
@@ -310,7 +332,8 @@ private theorem travel_new_shift_ne (P : SourcePiece) (w : WordVersion) (p : Par
   have hbox := (source_travel_geometry P w p mode hc turn hL a ha).2
   have hxmax := hbox.2.1
   change a.1 0 ≤ 32*(w.bits.length:Int) at hxmax
-  have hs := Tile.Construction.Passes.Delay.CrossConsistent.repaired_new_slices run d turn (by omega) b hb
+  have hs := Tile.Construction.Passes.Delay.CrossConsistent.repaired_new_slices run d turn
+      (by omega) b hb
   rw [hlen] at hs
   intro he
   have hx := congrFun he (0:Fin 3)
@@ -330,20 +353,25 @@ private theorem travel_delay_station_local_ne (P : SourcePiece) (w : WordVersion
     (hb : b ∈ (SourcePiece.delayStation run c).moves turn) : a.1 ≠ pos 0 17 0+b.1 := by
   obtain ⟨z,hz,hbz⟩ := delay_station_geometry run c turn b hb
   rw [hpar] at hz
-  have hlen : run.word.bits.length=w.bits.length := by rw [hbits,Tile.Construction.Passes.Delay.Generation.output_length]
+  have hlen : run.word.bits.length=w.bits.length := by
+      rw [hbits,Tile.Construction.Passes.Delay.Generation.output_length]
   have hga := (source_travel_geometry P w p mode hc turn hL a ha).1
   intro he
-  have hpt : Tile.Construction.Passes.Lift.Lift1J.P3 a.1=up17 (Tile.Construction.Passes.Lift.Lift1J.P3 b.1) := by
+  have hpt : Tile.Construction.Passes.Lift.Lift1J.P3 a.1=up17
+      (Tile.Construction.Passes.Lift.Lift1J.P3 b.1) := by
     have hh := congrArg Tile.Construction.Passes.Lift.Lift1J.P3 he
     simpa [Tile.Construction.Passes.Lift.Lift1J.P3,pos,Pi.add_apply,up17] using hh
   rw [hbz] at hpt
   rcases hga with ⟨d,x,hx,hax⟩ | haR
   · have hread : d.val=c.val → run.word.bits[c.val]=
-        Tile.Construction.Travel.TrvControl.written (Engine.stateAt (.travel mode) w.bits d.val) w.bits[d.val] := by
+        Tile.Construction.Travel.TrvControl.written (Engine.stateAt (.travel mode) w.bits d.val)
+            w.bits[d.val] := by
       intro hdc
-      simpa only [hbits,←hdc] using Tile.Construction.Travel.AdjacentConsistent.travel_output_get w.bits mode d.val d.isLt
+      simpa only [hbits,←hdc] using Tile.Construction.Travel.AdjacentConsistent.travel_output_get
+          w.bits mode d.val d.isLt
     rw [hax] at hpt
-    exact Tile.Construction.Travel.AdjacentConsistent.station_pair_positions_ne p _ _ _ _ x z hx hz _ _ hread hpt
+    exact Tile.Construction.Travel.AdjacentConsistent.station_pair_positions_ne p _ _ _ _ x z hx hz
+        _ _ hread hpt
   · exact Tile.Construction.Travel.AdjacentConsistent.travel_RS _ hL p.flip _ _ c.val
       (by rw [←hlen]; exact c.isLt) z hz _ haR hpt
 
@@ -358,17 +386,21 @@ private theorem travel_delay_tail_local_ne (P : SourcePiece) (w : WordVersion) (
   rw [hlen] at hbR
   have hga := (source_travel_geometry P w p mode hc turn hL a ha).1
   intro he
-  have hpt : Tile.Construction.Passes.Lift.Lift1J.P3 a.1=up17 (Tile.Construction.Passes.Lift.Lift1J.P3 b.1) := by
+  have hpt : Tile.Construction.Passes.Lift.Lift1J.P3 a.1=up17
+      (Tile.Construction.Passes.Lift.Lift1J.P3 b.1) := by
     have hh := congrArg Tile.Construction.Passes.Lift.Lift1J.P3 he
     simpa [Tile.Construction.Passes.Lift.Lift1J.P3,pos,Pi.add_apply,up17] using hh
   rcases hga with ⟨c,x,hx,hax⟩ | haR
   · rw [hax] at hpt
-    exact Tile.Construction.Travel.AdjacentConsistent.travel_SR _ hL p _ _ c.val c.isLt x hx _ hbR hpt
+    exact Tile.Construction.Travel.AdjacentConsistent.travel_SR _ hL p _ _ c.val c.isLt x hx _ hbR
+        hpt
   · exact Tile.Construction.Travel.AdjacentConsistent.travel_RR _ hL _ _ haR hbR hpt
 
 private theorem zero_not_idle (run : DelayRun) (hg : run.generation=0)
-    (hw : Tile.Construction.Passes.Delay.Generation.Stoppable run.original.bits) (ph : Nat) : run.key ≠ .idle ph := by
-  have hs := (Tile.Construction.Passes.Delay.Word.stage_keys run.original.bits hw.1 hw.2).1 0 (by have := hw.2; omega)
+    (hw : Tile.Construction.Passes.Delay.Generation.Stoppable run.original.bits) (ph : Nat) :
+        run.key ≠ .idle ph := by
+  have hs := (Tile.Construction.Passes.Delay.Word.stage_keys run.original.bits hw.1 hw.2).1 0
+      (by have := hw.2; omega)
   have hzero : Tile.Construction.Passes.Delay.Transducer.phasePass 0=0 := rfl
   rw [hzero] at hs
   intro hk
@@ -407,12 +439,14 @@ private theorem delay_lower_or_new (Q : SourcePiece) (run : DelayRun)
 private theorem travel_delay_zero_local_ne (P Q : SourcePiece) (w : WordVersion) (p : Parity)
     (mode : Tile.Construction.Travel.TrvKey.Mode) (hc : P.context=⟨w,.travel p mode⟩)
     (run : DelayRun) (hQ : Q.context=⟨run.word,.delay run⟩)
-    (hg : run.generation=0) (hw : Tile.Construction.Passes.Delay.Generation.Stoppable run.original.bits)
+    (hg : run.generation=0) (hw : Tile.Construction.Passes.Delay.Generation.Stoppable
+        run.original.bits)
     (turn : Fin 4) (hL : 2 ≤ w.bits.length)
     (hbits : run.word.bits=Engine.output (.travel mode) w.bits) (hpar : run.parity=p.flip)
     (a b : StringMove) (ha : a ∈ P.moves turn) (hb : b ∈ Q.moves turn) :
     a.1 ≠ pos 0 17 0+b.1 := by
-  have hlen : run.word.bits.length=w.bits.length := by rw [hbits,Tile.Construction.Passes.Delay.Generation.output_length]
+  have hlen : run.word.bits.length=w.bits.length := by
+      rw [hbits,Tile.Construction.Passes.Delay.Generation.output_length]
   cases Q
   case delayStation r c =>
     simp only [SourcePiece.context,RunContext.mk.injEq,RunKind.delay.injEq] at hQ
@@ -458,7 +492,8 @@ private theorem fr_shift_zero (n : Nat) (root : Root) (bay : Fin 3)
     (s idx i j : Nat) (hz : (legAt n bay idx).dz=0) :
     (fr n root bay s idx i).shift (pos 0 (17*((j:Int)-i)) 0)=fr n root bay s idx j := by
   have hh := Tile.Construction.Passes.Out.OutgoingFrames.legFrame_advance n
-    (Tile.Construction.Encoding.GridLayout.slice.embed root.word.sender) s (legAt n bay idx) (i:Int) ((j:Int)-i)
+    (Tile.Construction.Encoding.GridLayout.slice.embed root.word.sender) s (legAt n bay idx) (i:Int)
+        ((j:Int)-i)
   have hi : (i:Int)+((j:Int)-i)=j := by ring
   simpa only [fr,hz,zero_mul,hi] using hh
 
@@ -474,7 +509,8 @@ private theorem incoming_frames
   have h1 := Tile.Construction.Passes.Out.OutgoingEnvelope.seam' n root bay s hB.1
     (Tile.Construction.Passes.Out.OutgoingEnvelope.not_dly_trv ht) hhi hz
   have h2 := fr_shift_zero n root bay s (idx+1) 0 j hz'
-  rw [Tile.Construction.Arm.Consistent.at_frame_eq hA,Tile.Construction.Arm.Consistent.at_frame_eq hB]
+  rw [Tile.Construction.Arm.Consistent.at_frame_eq hA,
+      Tile.Construction.Arm.Consistent.at_frame_eq hB]
   calc
     fr n root bay s (idx+1) j=(fr n root bay s (idx+1) 0).shift (pos 0 (17*(j:Int)) 0) := by
       simpa only [Nat.cast_zero,sub_zero] using h2.symm
@@ -513,7 +549,8 @@ theorem travel_delay_legs_source_ne
   obtain ⟨run,hctxB,_,_,hgen,_,hbitsOriginal,_⟩ := hclB
   have hBrun : At n root bay s (idx+1) j ⟨run.word,.delay run⟩ g := by
     simpa only [←hctxB] using hB
-  obtain ⟨_,_,_,hstop,_⟩ := Tile.Construction.Passes.Delay.AdjacentConsistent.at_delay_source_data run g hBrun
+  obtain ⟨_,_,_,hstop,_⟩ := Tile.Construction.Passes.Delay.AdjacentConsistent.at_delay_source_data
+      run g hBrun
   have hL : 2 ≤ P.context.word.bits.length := by
     rw [hA.2.2.1]
     exact Tile.Construction.Passes.Out.OutgoingEnvelope.two_le_L n
@@ -541,7 +578,8 @@ theorem travel_delay_legs_source_ne
   have hy := congrFun hp (1:Fin 3)
   change a.1 1=17*(gap:Int)+b.1 1 at hy
   have hgap1 : gap=1 := by omega
-  have hfinal : i=stageVal n (chainId bay) stage ∧ j=0 := by dsimp [gap] at hgap1; constructor <;> omega
+  have hfinal : i=stageVal n (chainId bay) stage ∧ j=0 := by
+      dsimp [gap] at hgap1; constructor <;> omega
   obtain ⟨rfl,rfl⟩ := hfinal
   have hg : run.generation=0 := hgen
   have hparA := hA.2.2.2.1
@@ -596,14 +634,16 @@ private def plus7 (q : Pt) : Pt := (q.1,q.2.1,q.2.2+7)
 
 private theorem tdm_station_high_checked (p b : Bool) :
     ((Tile.Construction.Passes.Tdn.StructJ.entsN p b).filter (fun e => decide (16 ≤ e.c.2.1))).all
-      (fun e => decide (plus7 e.c ∈ (Tile.Construction.Travel.J.entsT (Tile.Construction.Passes.Tdn.StructJ.par p) b b).map Ent.c)) = true := by
+      (fun e => decide (plus7 e.c ∈ (Tile.Construction.Travel.J.entsT
+          (Tile.Construction.Passes.Tdn.StructJ.par p) b b).map Ent.c)) = true := by
   cases p <;> cases b <;> decide
 
 /-- The actual outer negative shear is inverted only above both crossing
 bands. Original north17 bridges and actual read/write bits remain present. -/
 theorem tdm_station_high_unsheared (p b : Bool) (e : Ent)
     (he : e ∈ Tile.Construction.Passes.Tdn.StructJ.entsN p b) (hy : 16 ≤ e.c.2.1) :
-    plus7 e.c ∈ (Tile.Construction.Travel.J.entsT (Tile.Construction.Passes.Tdn.StructJ.par p) b b).map Ent.c := by
+    plus7 e.c ∈ (Tile.Construction.Travel.J.entsT (Tile.Construction.Passes.Tdn.StructJ.par p) b
+        b).map Ent.c := by
   exact of_decide_eq_true (List.all_eq_true.mp (tdm_station_high_checked p b) e
     (List.mem_filter.mpr ⟨he,by simpa only [decide_eq_true_eq] using hy⟩))
 
@@ -612,7 +652,8 @@ private theorem negative_tail_high_checked :
 
 private theorem negative_segment_high_checked (first : Bool) :
     ((Tile.Construction.Passes.Tdn.RouteJ.cS first).filter (fun q => decide (16 ≤ q.2.1))).all
-      (fun q => decide (plus7 q + (-31,0,0) ∈ segC (if first then .first else .middle))) = true := by
+      (fun q => decide (plus7 q + (-31,0,0) ∈ segC (if first then .first else .middle))) =
+          true := by
   cases first <;> decide
 
 /-- Only eH is emitted: the reference LU at y18 is deliberately absent. -/
@@ -642,10 +683,12 @@ theorem tdm_route_high_unsheared (L : Nat) (hL : 2 ≤ L)
     (a : PhysicalMove 3 Label) (ha : a ∈ Tile.Construction.Passes.Tdn.RouteJ.routeBody M L)
     (hy : 16 ≤ a.1 1) : plus7 (Tile.Construction.Passes.Lift.Lift1J.P3 a.1) ∈ trvCells (L-1) := by
   have hlen : L-1+1=L := by omega
-  simp only [Tile.Construction.Passes.Tdn.RouteJ.routeBody,Tile.Construction.Passes.Tdn.RouteJ.segG,List.mem_append,
+  simp only [Tile.Construction.Passes.Tdn.RouteJ.routeBody,Tile.Construction.Passes.Tdn.RouteJ.segG,
+      List.mem_append,
     List.mem_map,List.mem_flatMap,List.mem_reverse,List.mem_range] at ha
   change plus7 (Tile.Construction.Passes.Lift.Lift1J.P3 a.1) ∈
-    Tile.Construction.Passes.Out.BtermLiftJ.headCell (L-1) :: Tile.Construction.Passes.Out.LiftConsistent.BtermStations.bodyCells (L-1)
+    Tile.Construction.Passes.Out.BtermLiftJ.headCell (L-1) ::
+        Tile.Construction.Passes.Out.LiftConsistent.BtermStations.bodyCells (L-1)
   simp only [List.mem_cons,Tile.Construction.Passes.Out.LiftConsistent.BtermStations.bodyCells,hlen,
     List.mem_append,List.mem_map]
   rcases ha with ⟨e,he,rfl⟩ | ⟨i,hi,⟨e,he,rfl⟩⟩ | ⟨e,he,rfl⟩
@@ -654,13 +697,16 @@ theorem tdm_route_high_unsheared (L : Nat) (hL : 2 ≤ L)
     change e.c.2.1 < 16 at hb
     change 16 ≤ e.c.2.1+0 at hy
     omega
-  · have hq : e.c ∈ Tile.Construction.Passes.Tdn.RouteJ.cS (decide (i+1=L)) := List.mem_map.mpr ⟨e,List.mem_append.mpr he,rfl⟩
+  · have hq : e.c ∈ Tile.Construction.Passes.Tdn.RouteJ.cS (decide (i+1=L)) :=
+      List.mem_map.mpr ⟨e,List.mem_append.mpr he,rfl⟩
     have hhigh : 16 ≤ e.c.2.1 := by
       change 16 ≤ e.c.2.1+0 at hy
       omega
     have hm := high_member (negative_segment_high_checked (decide (i+1=L))) hq hhigh
     have hoff := plus7_offset e.c i
-    have hpos : Tile.Construction.Passes.Lift.Lift1J.P3 (Tile.Construction.Passes.Tdn.RouteJ.mvS M (Tile.Construction.Passes.Tdn.RouteJ.sh32 i) e).1 =
+    have hpos : Tile.Construction.Passes.Lift.Lift1J.P3
+        (Tile.Construction.Passes.Tdn.RouteJ.mvS M (Tile.Construction.Passes.Tdn.RouteJ.sh32 i)
+        e).1 =
         e.c+Tile.Construction.Passes.Tdn.RouteJ.sh32 i := by rfl
     rw [hpos,hoff]
     by_cases heq : i+1=L
@@ -669,7 +715,8 @@ theorem tdm_route_high_unsheared (L : Nat) (hL : 2 ≤ L)
     · simp only [decide_eq_false_iff_not.mpr heq,ite_false] at hm
       exact Or.inr (Or.inr (Or.inr (Or.inl
         (middle_member _ hm (i+1) (L-1) (by omega) (by omega)))))
-  · have hq : e.c ∈ Tile.Construction.Passes.Tdn.RouteJ.eH.map Tile.Construction.Passes.Tdn.RouteJ.EntR.c := List.mem_map.mpr ⟨e,he,rfl⟩
+  · have hq : e.c ∈ Tile.Construction.Passes.Tdn.RouteJ.eH.map
+      Tile.Construction.Passes.Tdn.RouteJ.EntR.c := List.mem_map.mpr ⟨e,he,rfl⟩
     have hhigh : 16 ≤ e.c.2.1 := by
       change 16 ≤ e.c.2.1+0 at hy
       omega
@@ -692,7 +739,8 @@ theorem tdm_route_high_unsheared (L : Nat) (hL : 2 ≤ L)
 
 private def TdmNativeGeometry (w : WordVersion) (p : Bool) (q : Pt) : Prop :=
   (∃ (c : Fin w.bits.length) (e : Ent),
-    e ∈ Tile.Construction.Travel.J.entsT (Tile.Construction.Passes.Tdn.StructJ.par p) w.bits[c.val] w.bits[c.val] ∧
+    e ∈ Tile.Construction.Travel.J.entsT (Tile.Construction.Passes.Tdn.StructJ.par p) w.bits[c.val]
+        w.bits[c.val] ∧
     q=sx (32*(c.val:Int)) e.c) ∨ q ∈ trvCells (w.bits.length-1)
 
 private theorem tdm_high_geometry (P : SourcePiece) (w : WordVersion)
@@ -707,7 +755,8 @@ private theorem tdm_high_geometry (P : SourcePiece) (w : WordVersion)
     have hp := List.mem_map_of_mem (f := Prod.fst) ha
     rw [Tile.Construction.Passes.Tdm.TdnConsistent.tdmStation_positions] at hp
     obtain ⟨e,he,heq⟩ := List.mem_map.mp hp
-    have hpos : Tile.Construction.Passes.Lift.Lift1J.P3 a.1=sx (32*(c.val:Int)) e.c := by rw [←heq]; rfl
+    have hpos : Tile.Construction.Passes.Lift.Lift1J.P3 a.1=sx (32*(c.val:Int)) e.c := by
+        rw [←heq]; rfl
     have hyE : 16 ≤ e.c.2.1 := by
       have hh := congrArg (fun q : Pt => q.2.1) hpos
       change a.1 1=e.c.2.1 at hh
@@ -729,8 +778,10 @@ private theorem tdm_high_right_strip (w : WordVersion) (p : Bool) (q : Pt)
     (hL : 2 ≤ w.bits.length) (hq : TdmNativeGeometry w p q)
     (hx : 32*(w.bits.length:Int)-1 ≤ q.1) : q.2.1 ≤ 18 := by
   rcases hq with ⟨c,e,he,rfl⟩ | hr
-  · have hb := Tile.Construction.Travel.AdjacentConsistent.station_bounds (Tile.Construction.Passes.Tdn.StructJ.par p) _ _ e he
-    have hs := (Tile.Construction.Travel.J.allShapesT (Tile.Construction.Passes.Tdn.StructJ.par p) _ _).slab e he
+  · have hb := Tile.Construction.Travel.AdjacentConsistent.station_bounds
+      (Tile.Construction.Passes.Tdn.StructJ.par p) _ _ e he
+    have hs := (Tile.Construction.Travel.J.allShapesT (Tile.Construction.Passes.Tdn.StructJ.par p) _
+        _).slab e he
     have hc := c.isLt
     change 32*(w.bits.length:Int)-1 ≤ e.c.1+32*(c.val:Int) at hx
     change e.c.2.1 ≤ 18
@@ -741,7 +792,8 @@ private theorem tdm_high_right_strip (w : WordVersion) (p : Bool) (q : Pt)
 
 private theorem plus7_collision (a b : StringMove)
     (he : a.1=pos 0 17 (-7)+b.1) :
-    plus7 (Tile.Construction.Passes.Lift.Lift1J.P3 a.1)=up17 (Tile.Construction.Passes.Lift.Lift1J.P3 b.1) := by
+    plus7 (Tile.Construction.Passes.Lift.Lift1J.P3 a.1)=up17
+        (Tile.Construction.Passes.Lift.Lift1J.P3 b.1) := by
   rw [he]
   apply Prod.ext
   · simp [plus7,Tile.Construction.Passes.Lift.Lift1J.P3,up17,pos,Pi.add_apply]
@@ -757,7 +809,8 @@ private theorem tdm_new_shift_ne (P : SourcePiece) (w : WordVersion)
     (hb : b ∈ (SourcePiece.delayNew run d).moves turn)
     (hxmax : a.1 0 ≤ 32*(w.bits.length:Int)) (gap : Nat) (hgap : 1 ≤ gap) (z : Int) :
     a.1 ≠ pos 0 (17*(gap:Int)) z+b.1 := by
-  have hs := Tile.Construction.Passes.Delay.CrossConsistent.repaired_new_slices run d turn (by omega) b hb
+  have hs := Tile.Construction.Passes.Delay.CrossConsistent.repaired_new_slices run d turn
+      (by omega) b hb
   rw [hlen] at hs
   intro he
   have hx := congrFun he (0:Fin 3)
@@ -778,9 +831,11 @@ private theorem tdm_new_shift_ne (P : SourcePiece) (w : WordVersion)
 private theorem tdm_delay_zero_local_ne (P Q : SourcePiece) (w : WordVersion)
     (j : Tile.Construction.Passes.Tdm.Core.Pass) (mu p : Bool) (hc : P.context=⟨w,.tdm j mu p⟩)
     (run : DelayRun) (hQ : Q.context=⟨run.word,.delay run⟩)
-    (hg : run.generation=0) (hw : Tile.Construction.Passes.Delay.Generation.Stoppable run.original.bits)
+    (hg : run.generation=0) (hw : Tile.Construction.Passes.Delay.Generation.Stoppable
+        run.original.bits)
     (turn : Fin 4) (hL : 2 ≤ w.bits.length)
-    (hbits : run.word.bits=w.bits) (hpar : run.parity=(Tile.Construction.Passes.Tdn.StructJ.par p).flip)
+    (hbits : run.word.bits=w.bits) (hpar : run.parity=(Tile.Construction.Passes.Tdn.StructJ.par
+        p).flip)
     (a b : StringMove) (ha : a ∈ P.moves turn) (hb : b ∈ Q.moves turn)
     (hxmax : a.1 0 ≤ 32*(w.bits.length:Int)) : a.1 ≠ pos 0 17 (-7)+b.1 := by
   have hlen : run.word.bits.length=w.bits.length := congrArg List.length hbits
@@ -803,9 +858,11 @@ private theorem tdm_delay_zero_local_ne (P Q : SourcePiece) (w : WordVersion)
         intro hdc
         simp only [hbits,hdc]
       rw [hax] at hpt
-      exact Tile.Construction.Travel.AdjacentConsistent.station_pair_positions_ne (Tile.Construction.Passes.Tdn.StructJ.par p)
+      exact Tile.Construction.Travel.AdjacentConsistent.station_pair_positions_ne
+          (Tile.Construction.Passes.Tdn.StructJ.par p)
         _ _ _ _ x z hx hz _ _ hread hpt
-    · exact Tile.Construction.Travel.AdjacentConsistent.travel_RS _ hL (Tile.Construction.Passes.Tdn.StructJ.par p).flip
+    · exact Tile.Construction.Travel.AdjacentConsistent.travel_RS _ hL
+        (Tile.Construction.Passes.Tdn.StructJ.par p).flip
         _ _ c.val (by rw [←hlen]; exact c.isLt) z hz _ haR hpt
   case delayIdle r ph hk =>
     simp only [SourcePiece.context,RunContext.mk.injEq,RunKind.delay.injEq] at hQ
@@ -832,7 +889,8 @@ private theorem tdm_delay_zero_local_ne (P Q : SourcePiece) (w : WordVersion)
     have hpt := plus7_collision a b he
     rcases hga with ⟨c,x,hx,hax⟩ | haR
     · rw [hax] at hpt
-      exact Tile.Construction.Travel.AdjacentConsistent.travel_SR _ hL (Tile.Construction.Passes.Tdn.StructJ.par p)
+      exact Tile.Construction.Travel.AdjacentConsistent.travel_SR _ hL
+          (Tile.Construction.Passes.Tdn.StructJ.par p)
         _ _ c.val c.isLt x hx _ hbR hpt
     · exact Tile.Construction.Travel.AdjacentConsistent.travel_RR _ hL _ _ haR hbR hpt
   all_goals simp [SourcePiece.context] at hQ
@@ -846,7 +904,8 @@ private theorem tdm_incoming_frames
   obtain ⟨hhi,hz⟩ := Tile.Construction.Passes.Out.OutgoingLegs.tdm_leg n bay hA.1 ht
   obtain ⟨_,hz',_⟩ := Tile.Construction.Passes.Out.OutgoingLegs.dly_leg n bay hB.1 hd
   have h0 := Tile.Construction.Passes.Out.OutgoingFrames.legFrame_advance n
-    (Tile.Construction.Encoding.GridLayout.slice.embed root.word.sender) s (legAt n bay idx) (i:Int) (2-(i:Int))
+    (Tile.Construction.Encoding.GridLayout.slice.embed root.word.sender) s (legAt n bay idx) (i:Int)
+        (2-(i:Int))
   have h1 := Tile.Construction.Passes.Out.OutgoingEnvelope.seam' n root bay s hB.1
     (Tile.Construction.Passes.Out.OutgoingEnvelope.not_dly_tdm ht) (by rw [hhi]; rfl) hz
   have h2 := fr_shift_zero n root bay s (idx+1) 0 j hz'
@@ -854,7 +913,8 @@ private theorem tdm_incoming_frames
   simp only [hz,hi] at h0
   have h0' : (fr n root bay s idx i).shift (pos 0 (17*(2-(i:Int))) (-7*(2-(i:Int))))=
       fr n root bay s idx 2 := by simpa only [fr,Nat.cast_ofNat] using h0
-  rw [Tile.Construction.Arm.Consistent.at_frame_eq hA,Tile.Construction.Arm.Consistent.at_frame_eq hB]
+  rw [Tile.Construction.Arm.Consistent.at_frame_eq hA,
+      Tile.Construction.Arm.Consistent.at_frame_eq hB]
   calc
     fr n root bay s (idx+1) j=(fr n root bay s (idx+1) 0).shift (pos 0 (17*(j:Int)) 0) := by
       simpa only [Nat.cast_zero,sub_zero] using h2.symm
@@ -886,7 +946,8 @@ theorem tdm_delay_legs_source_ne
   obtain ⟨run,hctxB,_,_,hgen,_,hbitsOriginal,_⟩ := hclB
   have hBrun : At n root bay s (idx+1) j ⟨run.word,.delay run⟩ g := by
     simpa only [←hctxB] using hB
-  obtain ⟨_,_,_,hstop,_⟩ := Tile.Construction.Passes.Delay.AdjacentConsistent.at_delay_source_data run g hBrun
+  obtain ⟨_,_,_,hstop,_⟩ := Tile.Construction.Passes.Delay.AdjacentConsistent.at_delay_source_data
+      run g hBrun
   have hL : 2 ≤ P.context.word.bits.length := by
     rw [hA.2.2.1]
     exact Tile.Construction.Passes.Out.OutgoingEnvelope.two_le_L n
@@ -935,8 +996,10 @@ theorem tdm_delay_legs_source_ne
   change run.entryParity.toBool=_ at hparB
   have hstep : Tile.Construction.Passes.Out.OutgoingEnvelope.phi n bay (idx+1) 0=
       Tile.Construction.Passes.Out.OutgoingEnvelope.phi n bay idx 2+1 := by
-    simp only [Tile.Construction.Passes.Out.OutgoingEnvelope.phi,Tile.Construction.Passes.Out.OutgoingEnvelope.phiBase_succ n bay hA.1,
-      ht,hd,Tile.Construction.Passes.Out.OutgoingEnvelope.segFlips,Tile.Construction.Passes.Out.OutgoingEnvelope.passFlips,Nat.add_zero]
+    simp only [Tile.Construction.Passes.Out.OutgoingEnvelope.phi,
+        Tile.Construction.Passes.Out.OutgoingEnvelope.phiBase_succ n bay hA.1,
+      ht,hd,Tile.Construction.Passes.Out.OutgoingEnvelope.segFlips,
+          Tile.Construction.Passes.Out.OutgoingEnvelope.passFlips,Nat.add_zero]
   rw [hstep] at hparB
   have hpar0 : run.parity=run.entryParity := by simp [DelayRun.parity,hg]
   have hpar : run.parity=(Tile.Construction.Passes.Tdn.StructJ.par p).flip := by

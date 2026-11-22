@@ -20,8 +20,8 @@ import all Init.Data.String.Bootstrap
 rotation by `(-side) mod 4`.  The two FAN handoff labels keep their FAN namespace.
 
 The name of code `i` is the construction's spelling of the label the codec decodes
-(`Tile.Construction.Passes.Fup.G4Spell.tailG i = tailT (dec i)`); FAN's two launch codes are `enc (.fan p)` = `7884`/`7885`
-(`Tile.Construction.Passes.Fup.G4Spell.labelNameG_eq`). -/
+(`Tile.Construction.Passes.Fup.G4Spell.tailG i = tailT (dec i)`); FAN's two launch codes are `enc
+(.fan p)` = `7884`/`7885` (`Tile.Construction.Passes.Fup.G4Spell.labelNameG_eq`). -/
 
 set_option autoImplicit false
 

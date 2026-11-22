@@ -14,9 +14,9 @@ public import Tile.Construction.Chain.LiftOutBox
 # G10 paint, LIFT geometry: the source passes sit on the LIFT pieces
 
 The native OUT image places the LIFT slots on the LIFT pieces (polylines
-through the `+7`-sheared corners; `Tile.Construction.Chain.LiftOutBox.liftPass odd sh`: station templates `liftSt odd b b'` at
-`32 i`, then the keyed return `route pre segE segW head n`), while the tiles
-come from the source generator (`Tile.Construction.Passes.Lift.Lft1Shear.shearedPass`,
+through the `+7`-sheared corners; `Tile.Construction.Chain.LiftOutBox.liftPass odd sh`: station
+templates `liftSt odd b b'` at `32 i`, then the keyed return `route pre segE segW head n`), while
+the tiles come from the source generator (`Tile.Construction.Passes.Lift.Lft1Shear.shearedPass`,
 `Tile.Construction.Passes.Lift.CopyFamily.shearedPass`).  This module identifies the two geometries:
 
 * `station_cells`: the sheared local station of shape `(p, b, w)` sits exactly
@@ -59,7 +59,8 @@ def tabOdd : Parity → Bool
   | .odd => true
 
 /-- The cell of a move, as a lattice point. -/
-def cellOf {L : Type} (m : Position 3 × PhysicalTile 3 L) : Tile.Construction.Model.Scale.Pt := P3 m.1
+def cellOf {L : Type} (m : Position 3 × PhysicalTile 3 L) : Tile.Construction.Model.Scale.Pt :=
+    P3 m.1
 
 /-! ## 1. Stations -/
 
@@ -76,7 +77,8 @@ theorem cellOf_relabelMove {L L' : Type} (g : L → L') (m : Position 3 × Physi
 /-- The sheared source station of context `(p, s, b)` sits on the template of
 shape `(p, b, written s b)`. -/
 theorem shearedStation_cells (p : Parity) (s : State) (b : Bool) :
-    (Tile.Construction.Passes.Lift.Lft1Shear.shearedStationPiece p s b).map cellOf = liftSt (tabOdd p) b (written s b) := by
+    (Tile.Construction.Passes.Lift.Lft1Shear.shearedStationPiece p s b).map cellOf =
+        liftSt (tabOdd p) b (written s b) := by
   rw [shearedStationPiece_eq, List.map_map, ← station_cells]
   rfl
 
@@ -103,7 +105,8 @@ theorem stationsAt_cells (p : Parity) : ∀ (bits : List Bool) (s : State) (i : 
 
 /-- The copy station sits on the template of shape `(p, b, b)`. -/
 theorem copyStation_cells (p : Parity) (j : Pass) (mu : Mode) (b : Bool) :
-    (Tile.Construction.Passes.Lift.CopyFamily.shearedStationPiece p j mu b).map cellOf = liftSt (tabOdd p) b b := by
+    (Tile.Construction.Passes.Lift.CopyFamily.shearedStationPiece p j mu b).map cellOf =
+        liftSt (tabOdd p) b b := by
   rw [← copy_station_spelled, List.map_map, identity_written]
   have h := congrArg (List.map cellOf) (ents_map p b b)
   rw [List.map_map, station_cells] at h
@@ -141,7 +144,8 @@ theorem txR_cells (d : ℤ) (X : List MoveR) :
   simp only [List.map_map]
   rfl
 
-theorem sx_sx (d d' : ℤ) (c : Tile.Construction.Model.Scale.Pt) : sx d (sx d' c) = sx (d' + d) c := by
+theorem sx_sx (d d' : ℤ) (c : Tile.Construction.Model.Scale.Pt) : sx d (sx d' c) =
+    sx (d' + d) c := by
   simp only [sx]
   refine Prod.ext ?_ rfl
   simp only
@@ -216,7 +220,8 @@ theorem lift1_pass_cells (p : Parity) (k : RouteKey) (bits : List Bool) (hb : bi
   have hn : 1 ≤ bits.length := List.length_pos_of_ne_nil hb
   rw [lift1_pass_eq p k bits hb, List.map_append, stationsAt_cells, liftPass, shapes_length,
     Tile.Construction.Passes.Lift.Lift1RouteJ.shearedRoute_eq p k bits.length hn, List.map_map,
-    show cellOf ∘ relabelMove (Tile.Construction.Passes.Lift.Lift1RouteJ.spellR p k) = cellOf from rfl, route_cells (tabOdd p) _ hn]
+    show cellOf ∘ relabelMove (Tile.Construction.Passes.Lift.Lift1RouteJ.spellR p k) =
+        cellOf from rfl, route_cells (tabOdd p) _ hn]
 
 /-- **The source copy pass sits on `liftPass` with the shapes `(b, b)`.** -/
 theorem copy_pass_cells (p : Parity) (j : Pass) (mu : Mode) (bits : List Bool) (hb : bits ≠ []) :
@@ -225,7 +230,8 @@ theorem copy_pass_cells (p : Parity) (j : Pass) (mu : Mode) (bits : List Bool) (
   have hn : 1 ≤ bits.length := List.length_pos_of_ne_nil hb
   rw [copy_pass_eq p j mu bits hb, List.map_append, copyStationsAt_cells, liftPass,
     List.length_map, List.map_map,
-    show cellOf ∘ relabelMove (Tile.Construction.Passes.Lift.Lift1RouteJ.spellWR (Tile.Construction.Passes.Lift.PaintLiftCopy.copyBase p j mu)) = cellOf
+    show cellOf ∘ relabelMove (Tile.Construction.Passes.Lift.Lift1RouteJ.spellWR
+        (Tile.Construction.Passes.Lift.PaintLiftCopy.copyBase p j mu)) = cellOf
       from rfl,
     route_cells (tabOdd p) _ hn]
 

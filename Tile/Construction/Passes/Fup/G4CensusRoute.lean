@@ -32,21 +32,21 @@ import all Init.GetElem
 # G4 census, the LIFT_1 keyed route families
 
 The pass-`0` route tiles are the five sheared blocks `TR`, `LoR true`, `WR`, `LoR false`, `HR`
-(`Tile.Construction.Passes.Fup.TypedFamily.routeTiles`).  Each block is a parameter-free piece; its labels, shear labels included,
-are written here family by family from the block definitions:
+(`Tile.Construction.Passes.Fup.TypedFamily.routeTiles`).  Each block is a parameter-free piece; its
+labels, shear labels included, are written here family by family from the block definitions:
 
 * tail (`tailPieceR`, `tailForkTileR`): `resetStart`, `tailEdge i` for `i < 12`, `tailFork`,
   `lowerStart true`, `upperStart`;
-* lower path (`lowerPieceR first`): `lowerStart first`, `lowerEdge first i` for `i ≤ 45` except the two
-  shear crossings `10`, `35` (the path crosses the plane `y = 13` up and back down), whose glue becomes
-  `shear (lowerEdge first h) k`, `k < 8`; `westIn`;
+* lower path (`lowerPieceR first`): `lowerStart first`, `lowerEdge first i` for `i ≤ 45` except the
+  two shear crossings `10`, `35` (the path crosses the plane `y = 13` up and back down), whose glue
+  becomes `shear (lowerEdge first h) k`, `k < 8`; `westIn`;
 * west run (`westPieceR`, `middleForkTileR`): `westIn`, `westEdge i` for `i < 29`, `westArrive`,
   `lowerStart false`, `upperStart`;
 * head (`headPieceR`): `upperStart`, `headEdge i` for `i ≤ 49` except the shear crossing `11`
   (`shear (headEdge 11) k`, `k < 8`), `launch`.
 
-`route_census`: a label occurs on the route tiles iff it is in `routeLabs`; one evaluation of the five
-blocks.  Checked first on `scripts/data/fup-pass0-typed.tsv` (ranges and holes per family).
+`route_census`: a label occurs on the route tiles iff it is in `routeLabs`; one evaluation of the
+five blocks.  Checked first on `scripts/data/fup-pass0-typed.tsv` (ranges and holes per family).
 Plain file, not imported by `Tile`.
 -/
 
@@ -105,17 +105,20 @@ def rangeBut (n : ℕ) (holes : List ℕ) : List ℕ := (List.range n).filter fu
 def shearOf (l : LR) : List LR := (List.range 8).map fun k => LR.shear l k
 
 def tailLabs : List LR :=
-  [.resetStart, .tailFork, .lowerStart true, .upperStart] ++ (List.range 12).map (fun i => LR.tailEdge i)
+  [.resetStart, .tailFork, .lowerStart true, .upperStart] ++
+      (List.range 12).map (fun i => LR.tailEdge i)
 
 def lowerLabs (first : Bool) : List LR :=
   [.lowerStart first, .westIn] ++ (rangeBut 46 [10, 35]).map (fun i => LR.lowerEdge first i) ++
     shearOf (.lowerEdge first 10) ++ shearOf (.lowerEdge first 35)
 
 def westLabs : List LR :=
-  [.westIn, .westArrive, .lowerStart false, .upperStart] ++ (List.range 29).map (fun i => LR.westEdge i)
+  [.westIn, .westArrive, .lowerStart false, .upperStart] ++
+      (List.range 29).map (fun i => LR.westEdge i)
 
 def headLabs : List LR :=
-  [.upperStart, .launch] ++ (rangeBut 50 [11]).map (fun i => LR.headEdge i) ++ shearOf (.headEdge 11)
+  [.upperStart, .launch] ++ (rangeBut 50 [11]).map (fun i => LR.headEdge i) ++
+      shearOf (.headEdge 11)
 
 /-- **The labels of the pass-`0` route tiles.** -/
 def routeLabs : List LR := tailLabs ++ lowerLabs true ++ westLabs ++ lowerLabs false ++ headLabs

@@ -262,7 +262,8 @@ theorem headRow_shift (j : Fin 9) (p : Bool) :
   rw [headTable_shift j p]
   exact headD_row_shift _ _ (headTable_zero_ne_nil p)
 
-theorem prefixExit_cell (j : Fin 9) (p : Bool) : (prefixExit j p).cell = (prefixExit 0 p).cell := (rfl)
+theorem prefixExit_cell (j : Fin 9) (p : Bool) : (prefixExit j p).cell = (prefixExit 0 p).cell :=
+    (rfl)
 
 /-- `l.dropLast ++ [l.getLastD d] = l` for a nonempty list, whatever the default. -/
 theorem dropLast_append_getLastD {α : Type} :
@@ -302,9 +303,9 @@ theorem prefixTable_head : ∀ (j : Fin 9) (p : Bool),
 /-! ## The pass-0 cells are the cells of the route pieces
 
 The pass-0 tables are the typed route pieces placed by `entOf dx` and moved back by `shiftX`
-(`firstT`, `segT`, `headT`): their cells are the pieces' cells (`Tile.Construction.Passes.Lift.Lift1RouteJ.cellR`), with
-no entry computed.  Cell facts of the pass-0 tables are then facts of the pieces
-(`Tile.Construction.Passes.Fup.Cells`). -/
+(`firstT`, `segT`, `headT`): their cells are the pieces' cells
+(`Tile.Construction.Passes.Lift.Lift1RouteJ.cellR`), with no entry computed.  Cell facts of the
+pass-0 tables are then facts of the pieces (`Tile.Construction.Passes.Fup.Cells`). -/
 
 /-- Placing a typed move by `entOf dx` and shifting back by `-dx` keeps its cell. -/
 theorem cell_entOf {α : Type} (dx sx : ℤ) (hs : dx + sx = 0)
@@ -326,7 +327,8 @@ theorem cells_entOf {α : Type} (dx sx : ℤ) (hs : dx + sx = 0)
 
 /-- **The pass-0 prefix cells are the reset tail's cells.** -/
 theorem prefixTable_cells0 (p : Bool) :
-    (prefixTable 0 p).map Entry.cell = Tile.Construction.Passes.Lift.Lift1RouteJ.TR.map Tile.Construction.Passes.Lift.Lift1RouteJ.cellR := by
+    (prefixTable 0 p).map Entry.cell = Tile.Construction.Passes.Lift.Lift1RouteJ.TR.map
+        Tile.Construction.Passes.Lift.Lift1RouteJ.cellR := by
   cases p
   · exact cells_entOf (-31) 31 (by decide) _ _
   · exact cells_entOf (-31) 31 (by decide) _ _
@@ -334,26 +336,31 @@ theorem prefixTable_cells0 (p : Bool) :
 /-- **The pass-0 segment cells are the segment piece's cells.** -/
 theorem segTable_cells0 (p east : Bool) :
     (segTable 0 p east).map Entry.cell =
-      (Tile.Construction.Passes.Lift.Lift1RouteJ.LoR east ++ Tile.Construction.Passes.Lift.Lift1RouteJ.WR).map Tile.Construction.Passes.Lift.Lift1RouteJ.cellR := by
+      (Tile.Construction.Passes.Lift.Lift1RouteJ.LoR east ++
+          Tile.Construction.Passes.Lift.Lift1RouteJ.WR).map
+          Tile.Construction.Passes.Lift.Lift1RouteJ.cellR := by
   cases p <;> cases east
   all_goals exact cells_entOf (-31) 31 (by decide) _ _
 
 /-- **The pass-0 head cells are the head piece's cells.** -/
 theorem headTable_cells0 (p : Bool) :
-    (headTable 0 p).map Entry.cell = Tile.Construction.Passes.Lift.Lift1RouteJ.HR.map Tile.Construction.Passes.Lift.Lift1RouteJ.cellR := by
+    (headTable 0 p).map Entry.cell = Tile.Construction.Passes.Lift.Lift1RouteJ.HR.map
+        Tile.Construction.Passes.Lift.Lift1RouteJ.cellR := by
   cases p
   · exact cells_entOf 1 (-1) (by decide) _ _
   · exact cells_entOf 1 (-1) (by decide) _ _
 
 /-- A pass-0 cell bound read off a piece slab. -/
-theorem slab_of_cells {T : List Entry} {L : List Tile.Construction.Passes.Lift.Lift1J.Pt} {x0 x1 y0 y1 z0 z1 : ℤ}
+theorem slab_of_cells {T : List Entry} {L : List Tile.Construction.Passes.Lift.Lift1J.Pt}
+    {x0 x1 y0 y1 z0 z1 : ℤ}
     (hT : T.map Entry.cell = L) (hL : ∀ q ∈ L, Tile.Geometry.Segments.InReg x0 x1 y0 y1 z0 z1 q) :
     ∀ e ∈ T, Tile.Geometry.Segments.InReg x0 x1 y0 y1 z0 z1 e.cell := by
   intro e he
   exact hL _ (hT ▸ List.mem_map.mpr ⟨e, he, rfl⟩)
 
 /-- A cell of the piece is the cell of a pass-0 entry. -/
-theorem exists_of_cells {T : List Entry} {L : List Tile.Construction.Passes.Lift.Lift1J.Pt} (hT : T.map Entry.cell = L)
+theorem exists_of_cells {T : List Entry} {L : List Tile.Construction.Passes.Lift.Lift1J.Pt}
+    (hT : T.map Entry.cell = L)
     {c : Tile.Construction.Passes.Lift.Lift1J.Pt} (hc : c ∈ L) : ∃ e ∈ T, e.cell = c := by
   rw [← hT] at hc
   exact List.mem_map.mp hc
@@ -445,7 +452,8 @@ theorem headBody_append : ∀ (j : Fin 9) (p : Bool),
 private theorem segTable_x_one : ∀ (p east : Bool),
     ∀ e ∈ segTable 0 p east, -1 ≤ e.cell.1 ∧ e.cell.1 ≤ 32 := by
   intro p east e he
-  have h := slab_of_cells (segTable_cells0 p east) (Tile.Construction.Passes.Fup.Cells.seg_slab east) e he
+  have h := slab_of_cells (segTable_cells0 p east) (Tile.Construction.Passes.Fup.Cells.seg_slab
+      east) e he
   simp only [Tile.Geometry.Segments.InReg] at h
   omega
 

@@ -20,16 +20,21 @@ namespace Tile.Construction.Passes.Fup.Registration
 
 open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
 open Tile.Checker.TreeStock (pos xm xp ym yp zm zp)
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep Tile.Construction.Select.SeamLifts
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Select.SeamLifts
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
 open Tile.Construction.Passes.Out.OutgoingSource
 open Tile.Construction.Passes.Fup.PieceGenerated
 
 noncomputable section
 
 attribute [local irreducible] Tile.Construction.Family.Inventory.stock
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N tileRows
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N tileRows
 
 /-- The two original FAN launch-label masks have only the north output
 direction. This reads two mask leaves, without scanning source rows. -/
@@ -62,10 +67,13 @@ theorem bonus_mem (p : Bool) : Tile.Construction.Intake.MigratedCore.fupLaunchTi
   · exact inventoryTileAt_mem 7884 (by decide)
 
 theorem bonus_not_owned (p : Bool) :
-    Tile.Construction.Intake.MigratedCore.fupLaunchTile p ∉ Tile.Construction.Passes.Fup.Restrict.fupFamily.stock := by
+    Tile.Construction.Intake.MigratedCore.fupLaunchTile p ∉
+        Tile.Construction.Passes.Fup.Restrict.fupFamily.stock := by
   intro owned
-  rw [Tile.Construction.Passes.Fup.Restrict.fupFamily_eq, Tile.Construction.Family.Family.stock_ofFinset] at owned
-  exact (Finset.mem_sdiff.mp owned).2 (Tile.Construction.Intake.MigratedCore.fupLaunchTile_excluded p)
+  rw [Tile.Construction.Passes.Fup.Restrict.fupFamily_eq,
+      Tile.Construction.Family.Family.stock_ofFinset] at owned
+  exact (Finset.mem_sdiff.mp owned).2 (Tile.Construction.Intake.MigratedCore.fupLaunchTile_excluded
+      p)
 
 /-- An original FAN launch code has the corresponding reference bonus
 receiver. This uses the two already checked boundary-row identities. -/
@@ -102,7 +110,8 @@ theorem internal_fan_blocked
     (step : LocalStepOK Tile.Construction.Passes.Fup.FanJForm.refFup portIndex occupied
       ⟨current, out, next⟩)
     (ownedNext : next.2 ∈ Tile.Construction.Passes.Fup.Restrict.fupFamily.stock)
-    (k : Nat) (hk : k < 7884) (currentRow : current.2 = Tile.Construction.Passes.Fup.Check.rowTile k)
+    (k : Nat) (hk : k < 7884) (currentRow : current.2 =
+        Tile.Construction.Passes.Fup.Check.rowTile k)
     (p : Direction 3) (hp : Tile.Construction.Passes.Fup.Check.predOf k = some p)
     (d : Direction 3) (notInput : d ≠ p) (c : Label)
     (face : current.2 d = some c) (fan : c.val = 7884 ∨ c.val = 7885) :
@@ -137,7 +146,8 @@ physical rendering are the original source entries, not inferred labels. -/
 theorem source_owned_move {root : Dispatch.Root} {s : Dispatch.SourcePiece}
     (source : FupSource root s) (m : StringMove) (member : m ∈ s.moves) :
     ∃ t : Tile.Construction.Passes.Fup.PieceGenerated.PhysicalTile,
-      t ∈ Tile.Construction.Passes.Fup.Restrict.fupFamily.stock ∧ m.2 = Dispatch.fupTile root.side t := by
+      t ∈ Tile.Construction.Passes.Fup.Restrict.fupFamily.stock ∧ m.2 =
+          Dispatch.fupTile root.side t := by
   cases source with
   | station pass c =>
       change m ∈ Dispatch.fupMoves root.side _ _ at member
@@ -147,7 +157,8 @@ theorem source_owned_move {root : Dispatch.Root} {s : Dispatch.SourcePiece}
   | pre pass =>
       change m ∈ Dispatch.fupMoves root.side _ _ at member
       obtain ⟨e, he, rfl⟩ := List.mem_map.mp member
-      exact ⟨_, Tile.Construction.Passes.Fup.PieceOwned.prefix_owned pass (root.fupParity pass) e he, rfl⟩
+      exact ⟨_, Tile.Construction.Passes.Fup.PieceOwned.prefix_owned pass (root.fupParity pass) e
+          he, rfl⟩
   | segment pass s =>
       change m ∈ Dispatch.fupMoves root.side _ _ at member
       obtain ⟨e, he, rfl⟩ := List.mem_map.mp member
@@ -156,11 +167,13 @@ theorem source_owned_move {root : Dispatch.Root} {s : Dispatch.SourcePiece}
   | head pass =>
       change m ∈ Dispatch.fupMoves root.side _ _ at member
       obtain ⟨e, he, rfl⟩ := List.mem_map.mp member
-      exact ⟨_, Tile.Construction.Passes.Fup.PieceOwned.head_owned pass (root.fupParity pass) e he, rfl⟩
+      exact ⟨_, Tile.Construction.Passes.Fup.PieceOwned.head_owned pass (root.fupParity pass) e he,
+          rfl⟩
 
 theorem source_family {root : Dispatch.Root} (r : Dispatch.Occurrence)
     (source : FupSource root r.source) :
-    r.tile ∈ (Tile.Construction.Labels.Inventory.r5Inventory.family (Tile.Construction.Labels.Inventory.Fam.fup root.side)).stock := by
+    r.tile ∈ (Tile.Construction.Labels.Inventory.r5Inventory.family
+        (Tile.Construction.Labels.Inventory.Fam.fup root.side)).stock := by
   obtain ⟨t, owned, tile⟩ := source_owned_move source r.localMove
     (List.getElem_mem r.index.isLt)
   rw [show r.tile = Dispatch.fupTile root.side t from tile]
@@ -264,7 +277,8 @@ theorem input_step {root : Dispatch.Root} (before after : Dispatch.Occurrence)
   obtain ⟨x, hx, hlabel⟩ := Option.map_eq_some_iff.mp parentFace
   obtain ⟨c, hc, hname⟩ := Option.map_eq_some_iff.mp hx
   have child : after.tile (Tile.Construction.Passes.Fup.Contact.R root.side d).opposite =
-      some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Fup.String.outerFrame root.side)
+      some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Fup.String.outerFrame
+          root.side)
         (Tile.Construction.Passes.Fup.String.labelName root.side c)) := by
     rw [de]
     simp only [e, Direction.opposite_opposite]
@@ -277,11 +291,13 @@ theorem input_step {root : Dispatch.Root} (before after : Dispatch.Occurrence)
     rw [← hd, de]
     exact Direction.opposite_opposite _
   rw [input, edge.adjacent, edge.position]
-  exact Tile.Construction.Tower.PredCell.predCell_mem_Blk (AuthSource.dispatch after : AuthSource code hcode hseed)
+  exact Tile.Construction.Tower.PredCell.predCell_mem_Blk
+      (AuthSource.dispatch after : AuthSource code hcode hseed)
 
 theorem edge_positive {before after : Dispatch.Occurrence}
     (edge : Dispatch.SourceSuccessor before after) :
-    0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw before.tile after.tile
+    0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw before.tile
+        after.tile
       after.inputFace.opposite := by
   obtain ⟨label, child, parent⟩ := edge.port
   change 0 < Tile.Construction.Platform.TileNumbering.glue.bond _ _
@@ -318,9 +334,11 @@ theorem input_cbp_step {root : Dispatch.Root} (before after : Dispatch.Occurrenc
   have inputBack : nbr before.position Tile.Checker.TreeStock.zm =
       before.predecessorPosition := by
     rw [endpoint.1, endpoint.2.2]
-    have fixed : ∀ j : Fin 4, Tile.Construction.Family.OwnedFrame.turnJ j Tile.Checker.TreeStock.zm =
+    have fixed : ∀ j : Fin 4, Tile.Construction.Family.OwnedFrame.turnJ j
+        Tile.Checker.TreeStock.zm =
         Tile.Checker.TreeStock.zm := by decide
-    rw [← fixed (root.phaseFrame phase.val).turn, Tile.Construction.Return.KeyedReturnContact.place_nbr]
+    rw [← fixed (root.phaseFrame phase.val).turn,
+        Tile.Construction.Return.KeyedReturnContact.place_nbr]
     congr 1
     funext axis
     fin_cases axis <;> rfl
@@ -332,7 +350,8 @@ theorem input_cbp_step {root : Dispatch.Root} (before after : Dispatch.Occurrenc
     intro same
     apply fresh
     rw [← next, same, inputBack]
-    exact Tile.Construction.Tower.PredCell.predCell_mem_Blk (AuthSource.dispatch before : AuthSource code hcode hseed)
+    exact Tile.Construction.Tower.PredCell.predCell_mem_Blk
+        (AuthSource.dispatch before : AuthSource code hcode hseed)
   have positive := edge_positive edge
   rw [tile] at positive
   rcases Tile.Construction.Passes.Cbp.FupLaunch.launch_positive_contact root.side
@@ -342,10 +361,12 @@ theorem input_cbp_step {root : Dispatch.Root} (before after : Dispatch.Occurrenc
   · refine ⟨k, hk, Tile.Checker.TreeStock.zm, ht, hp, ?_⟩
     have direction : Tile.Construction.Passes.Fup.Contact.R root.side Tile.Checker.TreeStock.zm =
         after.inputFace := by
-      have he' : e.opposite = Tile.Construction.Passes.Fup.Contact.R root.side Tile.Checker.TreeStock.zm := he
+      have he' : e.opposite = Tile.Construction.Passes.Fup.Contact.R root.side
+          Tile.Checker.TreeStock.zm := he
       exact he'.symm.trans (Direction.opposite_opposite _)
     rw [direction, edge.adjacent, edge.position]
-    exact Tile.Construction.Tower.PredCell.predCell_mem_Blk (AuthSource.dispatch after : AuthSource code hcode hseed)
+    exact Tile.Construction.Tower.PredCell.predCell_mem_Blk
+        (AuthSource.dispatch after : AuthSource code hcode hseed)
 
 /-- Actual earlier Tower nodes provide the assigned-input invariant.
 The recursion descends strictly through raw parents and never assumes a
@@ -397,10 +418,12 @@ theorem registered_input (T : Tower raw N) :
           rw [← node] at stock
           exact input_cbp_step before r ph ex key hs final last successor stock fresh
 
-theorem row_stock (k : Nat) (hk : k < 7884) : Tile.Construction.Passes.Fup.Check.rowTile k ∈ tileSet := by
+theorem row_stock (k : Nat) (hk : k < 7884) : Tile.Construction.Passes.Fup.Check.rowTile k ∈
+    tileSet := by
   have bound : k < tileRows.length := by rw [tileRows_length]; change k < 7886; omega
   unfold Tile.Construction.Passes.Fup.Check.rowTile
-  rw [Tile.Construction.Passes.Fup.Contact.nth_eq tileRows k Tile.Construction.Passes.Fup.Check.blank bound]
+  rw [Tile.Construction.Passes.Fup.Contact.nth_eq tileRows k
+      Tile.Construction.Passes.Fup.Check.blank bound]
   change (tileRows[k]).toPhysical ∈ (tileRows.map TileRow.toPhysical).toFinset
   exact List.mem_toFinset.mpr (List.mem_map.mpr ⟨_, List.getElem_mem bound, rfl⟩)
 
@@ -409,8 +432,10 @@ numeric reference receiver fibre. No tile is reconstructed from a label. -/
 theorem numeric_contact (side : Fin 4) (k k' : Nat) (hk' : k' < 7884)
     (e : Direction 3)
     (positive : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
-      (Tile.Construction.Passes.Fup.Contact.fupTile side k) (Tile.Construction.Passes.Fup.Contact.fupTile side k') e) :
-    Tile.Construction.Passes.Fup.Check.rowTile k' ∈ receivers (Tile.Construction.Passes.Fup.Check.rowTile k)
+      (Tile.Construction.Passes.Fup.Contact.fupTile side k)
+          (Tile.Construction.Passes.Fup.Contact.fupTile side k') e) :
+    Tile.Construction.Passes.Fup.Check.rowTile k' ∈ receivers
+        (Tile.Construction.Passes.Fup.Check.rowTile k)
       ((Tile.Construction.Passes.Fup.Contact.R side).symm e) := by
   obtain ⟨label, ha, hb⟩ := Tile.Construction.Orientation.Projection.positive_faces _ _ _ positive
   rw [Tile.Construction.Passes.Fup.Contact.fupTile_apply] at ha hb
@@ -418,8 +443,11 @@ theorem numeric_contact (side : Fin 4) (k k' : Nat) (hk' : k' < 7884)
   obtain ⟨c, hc, hcname⟩ := Option.map_eq_some_iff.mp hn
   obtain ⟨name', hn', hlabel'⟩ := Option.map_eq_some_iff.mp hb
   obtain ⟨c', hc', hcname'⟩ := Option.map_eq_some_iff.mp hn'
-  have names : Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Fup.String.outerFrame side) (Tile.Construction.Passes.Fup.String.labelName side c') =
-      Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Fup.String.outerFrame side) (Tile.Construction.Passes.Fup.String.labelName side c) := by
+  have names : Tile.Construction.Frames.Frozen.label
+      (Tile.Construction.Passes.Fup.String.outerFrame side)
+      (Tile.Construction.Passes.Fup.String.labelName side c') =
+      Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Fup.String.outerFrame side)
+          (Tile.Construction.Passes.Fup.String.labelName side c) := by
     rw [hcname', hlabel', hcname, hlabel]
   have same : c' = c := (Tile.Construction.Passes.Fup.Contact.fupLabel_inj side side c c' names).2
   subst c'
@@ -432,19 +460,29 @@ theorem numeric_contact (side : Fin 4) (k k' : Nat) (hk' : k' < 7884)
 
 theorem fan_label_code (side : Fin 4) (c : Label)
     (label : String)
-    (name : Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Fup.String.outerFrame side) (Tile.Construction.Passes.Fup.String.labelName side c) = label)
-    (fan : label = Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Fup.String.outerFrame side) (Tile.Construction.Passes.Fup.String.fanEven side) ∨
-      label = Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Fup.String.outerFrame side) (Tile.Construction.Passes.Fup.String.fanOdd side)) :
+    (name : Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Fup.String.outerFrame
+        side) (Tile.Construction.Passes.Fup.String.labelName side c) = label)
+    (fan : label = Tile.Construction.Frames.Frozen.label
+        (Tile.Construction.Passes.Fup.String.outerFrame side)
+        (Tile.Construction.Passes.Fup.String.fanEven side) ∨
+      label = Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Fup.String.outerFrame
+          side) (Tile.Construction.Passes.Fup.String.fanOdd side)) :
     c.val = 7884 ∨ c.val = 7885 := by
   rcases fan with even | odd
-  · have h : Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Fup.String.outerFrame side) (Tile.Construction.Passes.Fup.String.labelName side c) =
+  · have h : Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Fup.String.outerFrame
+      side) (Tile.Construction.Passes.Fup.String.labelName side c) =
         Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Fup.String.outerFrame side)
-          (Tile.Construction.Passes.Fup.String.labelName side (⟨7884, by decide⟩ : Label)) := name.trans even
-    exact Or.inl (congrArg Fin.val (Tile.Construction.Passes.Fup.Contact.fupLabel_inj side side _ _ h).2)
-  · have h : Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Fup.String.outerFrame side) (Tile.Construction.Passes.Fup.String.labelName side c) =
+          (Tile.Construction.Passes.Fup.String.labelName side (⟨7884, by decide⟩ : Label)) :=
+              name.trans even
+    exact Or.inl (congrArg Fin.val (Tile.Construction.Passes.Fup.Contact.fupLabel_inj side side _ _
+        h).2)
+  · have h : Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Fup.String.outerFrame
+      side) (Tile.Construction.Passes.Fup.String.labelName side c) =
         Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Fup.String.outerFrame side)
-          (Tile.Construction.Passes.Fup.String.labelName side (⟨7885, by decide⟩ : Label)) := name.trans odd
-    exact Or.inr (congrArg Fin.val (Tile.Construction.Passes.Fup.Contact.fupLabel_inj side side _ _ h).2)
+          (Tile.Construction.Passes.Fup.String.labelName side (⟨7885, by decide⟩ : Label)) :=
+              name.trans odd
+    exact Or.inr (congrArg Fin.val (Tile.Construction.Passes.Fup.Contact.fupLabel_inj side side _ _
+        h).2)
 
 /-- The original reference step resolves an actual whole-U* contact into
 its exact full-tile successor or one of its original blocked cells. -/
@@ -453,7 +491,8 @@ theorem checked_contact (side : Fin 4) (k : Nat) (hk : k < 7884)
     (occupied : Finset (Position 3)) (current next : Position 3 ×
       Tile.Construction.Passes.Fup.PieceGenerated.PhysicalTile) (out : Direction 3)
     (row : current.2 = Tile.Construction.Passes.Fup.Check.rowTile k)
-    (step : LocalStepOK Tile.Construction.Passes.Fup.FanJForm.refFup portIndex occupied ⟨current,out,next⟩)
+    (step : LocalStepOK Tile.Construction.Passes.Fup.FanJForm.refFup portIndex occupied
+        ⟨current,out,next⟩)
     (ownedNext : next.2 ∈ Tile.Construction.Passes.Fup.Restrict.fupFamily.stock)
     (u : PhysicalTile 3 String) (e : Direction 3)
     (stock : u ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
@@ -525,7 +564,9 @@ theorem checked_step : ∀ (i : Nat) (occupied : List Cell) (route : List Entry)
         · exact Or.inl base
       · exact Or.inr (List.mem_cons_of_mem _ earlier)
   | _, occupied, [], checked, bound => by simp at bound
-  | _, occupied, [a], checked, bound => by simp only [List.length_cons, List.length_nil] at bound; omega
+  | _, occupied, [a], checked, bound => by
+                                          simp only [List.length_cons, List.length_nil]
+                                              at bound; omega
 
 /-- The original entry of any already registered FUP piece occurs no
 later than its current atom. Only earlier raw parents are traversed. -/
@@ -598,7 +639,8 @@ theorem producer_not_birth (T : Tower raw N) (c a : history.NonseedOccurrence)
     change w.source.frame.place w.source.producer = r.source.frame.place r.source.producer
     rw [hs]
   rw [← position, ← parent]
-  exact Tile.Construction.Tower.PredCell.predCell_mem_Blk (AuthSource.dispatch w : AuthSource code hcode hseed)
+  exact Tile.Construction.Tower.PredCell.predCell_mem_Blk
+      (AuthSource.dispatch w : AuthSource code hcode hseed)
 
 inductive ReturnSource (root : Dispatch.Root) (pass : Fin 9) : Dispatch.SourcePiece → Prop where
   | pre : ReturnSource root pass (.fupPrefix root pass)
@@ -631,14 +673,17 @@ theorem prefix_ancestor (T : Tower raw N) (a : history.NonseedOccurrence)
   | segment s =>
       by_cases first : s.val = 0
       · obtain ⟨b, hb, w, earlier, hw, hs, last⟩ :=
-          Tile.Construction.Passes.Fup.FanReadCover.fupZeroSegment_completed_prefix T _ a ha rfl r registered
+          Tile.Construction.Passes.Fup.FanReadCover.fupZeroSegment_completed_prefix T _ a ha rfl r
+              registered
             root pass s first piece
         exact ⟨b, hb, w, earlier.le, hw, hs⟩
       · obtain ⟨b, hb, w, earlier, hw, hs, last⟩ :=
-          Tile.Construction.Passes.Fup.FanExitCapCover.fupSegment_earlier_segment T _ a ha rfl r registered
+          Tile.Construction.Passes.Fup.FanExitCapCover.fupSegment_earlier_segment T _ a ha rfl r
+              registered
             root pass s zero piece (by change 0 < s.val; omega)
         obtain ⟨c, hc, v, earlier', hv, hvsource, last'⟩ :=
-          Tile.Construction.Passes.Fup.FanReadCover.fupZeroSegment_completed_prefix T _ b hb rfl w hw
+          Tile.Construction.Passes.Fup.FanReadCover.fupZeroSegment_completed_prefix T _ b hb rfl w
+              hw
             root pass zero rfl hs
         exact ⟨c, hc, v, (lt_trans earlier' earlier).le, hv, hvsource⟩
   | head =>
@@ -664,14 +709,16 @@ theorem completed_station (T : Tower raw N) (a : history.NonseedOccurrence)
   obtain ⟨p, hp, reset, resetRank, resetReg, resetSource⟩ :=
     prefix_ancestor T a ha r registered root pass source
   obtain ⟨b, hb, station, column, earlier, stationReg, stationSource, last, lastColumn⟩ :=
-    Tile.Construction.Passes.Fup.FanReadCover.fupPrefix_last_station T _ p hp rfl reset resetReg root pass resetSource
+    Tile.Construction.Passes.Fup.FanReadCover.fupPrefix_last_station T _ p hp rfl reset resetReg
+        root pass resetSource
   have stationRank := lt_of_lt_of_le earlier resetRank
   by_cases equal : target.val = column.val
   · have same : target = column := Fin.ext equal
     subst target
     exact ⟨b, hb, station, stationRank, stationReg, stationSource, last⟩
   · obtain ⟨c, hc, w, beforeStation, hw, hs, last'⟩ :=
-      Tile.Construction.Passes.Fup.FanReadCover.fupStation_earlier_column T _ b hb rfl station stationReg
+      Tile.Construction.Passes.Fup.FanReadCover.fupStation_earlier_column T _ b hb rfl station
+          stationReg
         root pass column target stationSource (by have bound := target.isLt; omega)
     exact ⟨c, hc, w, lt_trans beforeStation stationRank, hw, hs, last'⟩
 
@@ -690,7 +737,8 @@ theorem station_cell_not_birth (T : Tower raw N) (c a : history.NonseedOccurrenc
   have stationListed : q ∈ station.source.moves.map (fun m => station.frame.place m.1) := by
     simpa only [Dispatch.Occurrence.frame, stationSource, Dispatch.SourcePiece.frame] using listed
   obtain ⟨d, hd, writer, hle, writerReg, writerSource, writerPosition⟩ :=
-    Tile.Construction.Passes.Fup.FanReadCover.completed_fupStation_writer T b hb station stationReg root pass
+    Tile.Construction.Passes.Fup.FanReadCover.completed_fupStation_writer T b hb station stationReg
+        root pass
       column stationSource last q stationListed
   intro equal
   apply Tile.Construction.Select.ReturnRegistration.not_earlier_cell c d
@@ -719,7 +767,8 @@ theorem station_guide_not_birth (T : Tower raw N) (c a : history.NonseedOccurren
     (root : Dispatch.Root) (pass : Fin 9) (source : ReturnSource root pass r.source)
     (column : Fin (root.fupWord pass).bits.length) :
     (root.fupFrame pass).place
-      (Position.translate (stationOrigin (Tile.Construction.Passes.Fup.All.fupDriver (root.fupParity pass))
+      (Position.translate (stationOrigin (Tile.Construction.Passes.Fup.All.fupDriver
+          (root.fupParity pass))
         (root.fupWord pass).bits.length column.val) (Tile.Checker.TreeStock.pos 31 8 6)) ≠
         (history.placement c).position := by
   apply station_cell_not_birth T c a ha earlier r registered root pass source column
@@ -743,7 +792,8 @@ theorem stop_mem_Blk (root : Dispatch.Root) (pass : Fin 9) (r : Dispatch.Occurre
   rw [stageEq]
   change _ ∈ (needs hcode hseed (.dispatch root (.fup pass))).map Need.position
   unfold needs
-  refine List.mem_map.mpr ⟨⟨.stop, (root.fupFrame pass).place (Tile.Checker.TreeStock.pos (-1) 8 4)⟩, ?_, rfl⟩
+  refine List.mem_map.mpr ⟨⟨.stop, (root.fupFrame pass).place
+      (Tile.Checker.TreeStock.pos (-1) 8 4)⟩, ?_, rfl⟩
   simp [strip]
 
 theorem prefix_blocker_not_birth (T : Tower raw N) (c a : history.NonseedOccurrence)
@@ -754,7 +804,8 @@ theorem prefix_blocker_not_birth (T : Tower raw N) (c a : history.NonseedOccurre
     (root.fupFrame pass).place (Position.translate
       (columnOrigin (root.fupWord pass).bits.length ((root.fupWord pass).bits.length-1))
       (cellPos q)) ≠ (history.placement c).position := by
-  have hsource : ReturnSource root pass r.source := source ▸ Tile.Construction.Passes.Fup.Registration.ReturnSource.pre
+  have hsource : ReturnSource root pass r.source := source ▸
+      Tile.Construction.Passes.Fup.Registration.ReturnSource.pre
   simp only [List.mem_cons, List.mem_singleton, List.not_mem_nil, or_false] at member
   rcases member with rfl | rfl
   · have h := producer_not_birth T c a ha earlier r registered root hsource.fup
@@ -780,7 +831,8 @@ theorem segment_blocker_not_birth (T : Tower raw N) (c a : history.NonseedOccurr
       ((Tile.Construction.Passes.Fup.Route.routeDriver pass (root.fupParity pass)).origin
         ((root.fupWord pass).bits.length-1-s.val)) (cellPos q)) ≠
           (history.placement c).position := by
-  have hsource : ReturnSource root pass r.source := source ▸ Tile.Construction.Passes.Fup.Registration.ReturnSource.segment s
+  have hsource : ReturnSource root pass r.source := source ▸
+      Tile.Construction.Passes.Fup.Registration.ReturnSource.segment s
   simp only [List.mem_cons, List.mem_singleton, List.not_mem_nil, or_false] at member
   rcases member with rfl | rfl
   · have h := producer_not_birth T c a ha earlier r registered root hsource.fup
@@ -794,7 +846,8 @@ theorem segment_blocker_not_birth (T : Tower raw N) (c a : history.NonseedOccurr
       have h := registered_fresh T a c ha earlier
       rw [registered] at h
       have hz : Position.translate (Tile.Checker.TreeStock.pos (32 * (0 : Int)) 0 0)
-          (cellPos ((-1 : Int),8,4)) = Tile.Checker.TreeStock.pos (-1) 8 4 := by funext axis; fin_cases axis <;> rfl
+          (cellPos ((-1 : Int),8,4)) = Tile.Checker.TreeStock.pos (-1) 8 4 := by
+              funext axis; fin_cases axis <;> rfl
       simp only [Nat.cast_zero]
       rw [hz]
       intro same
@@ -803,13 +856,16 @@ theorem segment_blocker_not_birth (T : Tower raw N) (c a : history.NonseedOccurr
       let column : Fin (root.fupWord pass).bits.length :=
         ⟨(root.fupWord pass).bits.length-2-s.val, by have bound := s.isLt; omega⟩
       have h := station_guide_not_birth T c a ha earlier r registered root pass hsource column
-      rw [Tile.Construction.Passes.Fup.Links.fupStationOrigin (root.fupParity pass) column.isLt] at h
+      rw [Tile.Construction.Passes.Fup.Links.fupStationOrigin (root.fupParity pass) column.isLt]
+          at h
       have point : Position.translate
           (Tile.Checker.TreeStock.pos (32 * ((root.fupWord pass).bits.length-1-s.val : Nat)) 0 0)
           (cellPos ((-1 : Int),8,6)) =
-          Position.translate (Tile.Checker.TreeStock.pos (32 * (column.val : Int)) 0 0) (Tile.Checker.TreeStock.pos 31 8 6) := by
+          Position.translate (Tile.Checker.TreeStock.pos (32 * (column.val : Int)) 0 0)
+              (Tile.Checker.TreeStock.pos 31 8 6) := by
         have bound := s.isLt
-        have index : (root.fupWord pass).bits.length-1-s.val = column.val+1 := by dsimp [column]; omega
+        have index : (root.fupWord pass).bits.length-1-s.val = column.val+1 := by
+            dsimp [column]; omega
         rw [index]
         funext axis
         fin_cases axis <;> simp [Position.translate, cellPos, Tile.Checker.TreeStock.pos,
@@ -819,16 +875,19 @@ theorem segment_blocker_not_birth (T : Tower raw N) (c a : history.NonseedOccurr
 /-! The following four projections merely expose the original return
 constructors to their already checked numeric-route API. -/
 def returnEntries : Dispatch.SourcePiece → List Entry
-  | .fupPrefix root pass => Tile.Construction.Passes.Fup.RouteTables.prefixTable pass (root.fupParity pass)
+  | .fupPrefix root pass => Tile.Construction.Passes.Fup.RouteTables.prefixTable pass
+                              (root.fupParity pass)
   | .fupSegment root pass s => Tile.Construction.Passes.Fup.RouteTables.segTable pass
       (root.fupParity pass) (decide (s.val = 0))
-  | .fupHead root pass => Tile.Construction.Passes.Fup.RouteTables.headTable pass (root.fupParity pass)
+  | .fupHead root pass => Tile.Construction.Passes.Fup.RouteTables.headTable pass
+                              (root.fupParity pass)
   | _ => []
 
 def returnOffset : Dispatch.SourcePiece → Position 3
   | .fupPrefix root pass => columnOrigin (root.fupWord pass).bits.length
       ((root.fupWord pass).bits.length-1)
-  | .fupSegment root pass s => (Tile.Construction.Passes.Fup.Route.routeDriver pass (root.fupParity pass)).origin
+  | .fupSegment root pass s => (Tile.Construction.Passes.Fup.Route.routeDriver pass
+                                  (root.fupParity pass)).origin
       ((root.fupWord pass).bits.length-1-s.val)
   | _ => 0
 
@@ -840,8 +899,10 @@ def returnBlockers : Dispatch.SourcePiece → List Cell
   | _ => []
 
 def returnExit : Dispatch.SourcePiece → List Entry
-  | .fupPrefix root pass => [Tile.Construction.Passes.Fup.RouteTables.prefixExit pass (root.fupParity pass)]
-  | .fupSegment root pass s => [Tile.Construction.Passes.Fup.RouteTables.segExit pass (root.fupParity pass)
+  | .fupPrefix root pass => [Tile.Construction.Passes.Fup.RouteTables.prefixExit pass
+      (root.fupParity pass)]
+  | .fupSegment root pass s => [Tile.Construction.Passes.Fup.RouteTables.segExit pass
+      (root.fupParity pass)
       (decide (s.val+1 = (root.fupWord pass).bits.length))]
   | _ => []
 
@@ -857,7 +918,8 @@ theorem return_check {root : Dispatch.Root} {pass : Fin 9} {s : Dispatch.SourceP
   | pre => exact Tile.Construction.Passes.Fup.Route.prefix_check pass (root.fupParity pass)
   | segment s =>
       simpa only [returnBlockers,returnEntries,returnExit,decide_eq_true_eq]
-        using Tile.Construction.Passes.Fup.Route.seg_check pass (root.fupParity pass) (decide (s.val = 0))
+        using Tile.Construction.Passes.Fup.Route.seg_check pass (root.fupParity pass)
+            (decide (s.val = 0))
           (decide (s.val+1 = (root.fupWord pass).bits.length))
   | head =>
       simpa only [returnBlockers,returnEntries,returnExit,List.append_nil,
@@ -866,10 +928,12 @@ theorem return_check {root : Dispatch.Root} {pass : Fin 9} {s : Dispatch.SourceP
 
 theorem return_owned {root : Dispatch.Root} {pass : Fin 9} {s : Dispatch.SourcePiece}
     (source : ReturnSource root pass s) :
-    ∀ e ∈ returnEntries s, inventoryTileAt e.row ∈ Tile.Construction.Passes.Fup.Restrict.fupFamily.stock := by
+    ∀ e ∈ returnEntries s, inventoryTileAt e.row ∈
+        Tile.Construction.Passes.Fup.Restrict.fupFamily.stock := by
   cases source with
   | pre => exact Tile.Construction.Passes.Fup.PieceOwned.prefix_owned pass (root.fupParity pass)
-  | segment s => exact Tile.Construction.Passes.Fup.PieceOwned.segment_owned pass (root.fupParity pass) (decide (s.val = 0))
+  | segment s => exact Tile.Construction.Passes.Fup.PieceOwned.segment_owned pass
+                  (root.fupParity pass) (decide (s.val = 0))
   | head => exact Tile.Construction.Passes.Fup.PieceOwned.head_owned pass (root.fupParity pass)
 
 theorem return_blockers_not_birth (T : Tower raw N) (c a : history.NonseedOccurrence)
@@ -914,8 +978,10 @@ theorem return_get {root : Dispatch.Root} {pass : Fin 9} {s : Dispatch.SourcePie
 
 theorem render_injective (side : Fin 4) : Function.Injective (Dispatch.fupTile side) := by
   intro a b equal
-  exact GlueLift.liftTile_injective (Tile.Construction.Passes.Fup.String.labelName side) (Tile.Construction.Passes.Fup.String.labelName_injective side)
-    (Tile.Construction.Frames.Frozen.tile_injective (Tile.Construction.Passes.Fup.String.outerFrame side) equal)
+  exact GlueLift.liftTile_injective (Tile.Construction.Passes.Fup.String.labelName side)
+      (Tile.Construction.Passes.Fup.String.labelName_injective side)
+    (Tile.Construction.Frames.Frozen.tile_injective (Tile.Construction.Passes.Fup.String.outerFrame
+        side) equal)
 
 theorem return_direction {root : Dispatch.Root} {pass : Fin 9} {s : Dispatch.SourcePiece}
     (source : ReturnSource root pass s) (d : Direction 3) :
@@ -957,7 +1023,8 @@ theorem raw_fup_return_node (T : Tower raw N) (c : history.NonseedOccurrence)
       after.ref = .birth (history.rank c) ∧ after.parent = r.ref ∧
       after.source = r.source ∧ after.index.val = r.index.val+1 ∧
       after.choice = none ∧
-      ((history.placement c).position,(history.placement c).tile) = (after.position,after.tile) := by
+      ((history.placement c).position,(history.placement c).tile) =
+          (after.position,after.tile) := by
   obtain ⟨position, stock, positive, fresh⟩ :=
     Tile.Construction.Select.InteriorLift.birth_contact T c hc a ha parent
   rw [registered] at position positive fresh
@@ -967,7 +1034,8 @@ theorem raw_fup_return_node (T : Tower raw N) (c : history.NonseedOccurrence)
     registered_input T _ a haN rfl r reg root source.fup
   let e := (raw.parent c).direction.opposite
   change (history.placement c).position = nbr r.position e at position
-  change 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw r.tile (history.placement c).tile e at positive
+  change 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw r.tile
+      (history.placement c).tile e at positive
   have notInput : e ≠ Tile.Construction.Passes.Fup.Contact.R root.side input := by
     intro equal
     apply fresh
@@ -983,7 +1051,8 @@ theorem raw_fup_return_node (T : Tower raw N) (c : history.NonseedOccurrence)
   have fullBound : r.index.val+1 < (entries ++ suffix).length := by
     simp only [List.length_append]
     omega
-  obtain ⟨past, out, step, origin⟩ := checked_step (code := code) r.index.val (returnBlockers r.source)
+  obtain ⟨past, out, step, origin⟩ := checked_step (code := code) r.index.val
+      (returnBlockers r.source)
     (entries ++ suffix) (return_check source) fullBound
   rw [List.getElem_append_left indexBound, List.getElem_append_left nextBound] at step
   have move := return_get source r.index.val r.index.isLt
@@ -991,7 +1060,8 @@ theorem raw_fup_return_node (T : Tower raw N) (c : history.NonseedOccurrence)
     congrArg Prod.snd move
   have row : (decodeEntry entries[r.index.val]).2 = Tile.Construction.Passes.Fup.Check.rowTile k :=
     render_injective root.side (tile.symm.trans oldTile)
-  have ownedNext : (decodeEntry entries[r.index.val+1]).2 ∈ Tile.Construction.Passes.Fup.Restrict.fupFamily.stock :=
+  have ownedNext : (decodeEntry entries[r.index.val+1]).2 ∈
+      Tile.Construction.Passes.Fup.Restrict.fupFamily.stock :=
     return_owned source _ (List.getElem_mem nextBound)
   have nativePositive := positive
   rw [oldTile] at nativePositive
@@ -1048,7 +1118,8 @@ theorem raw_fup_return_node (T : Tower raw N) (c : history.NonseedOccurrence)
       rw [predecessor,oldLocal,nextLocal,
         Tile.Construction.Orientation.SelectInput.routeDirection_eq_of_nbr _ _ _ reverse]
       exact (return_direction source out.opposite).trans
-        ((Tile.Construction.Passes.Fup.Contact.R_opposite root.side out).trans (congrArg Direction.opposite forward.symm))
+        ((Tile.Construction.Passes.Fup.Contact.R_opposite root.side out).trans
+            (congrArg Direction.opposite forward.symm))
     have successor : Dispatch.SourceSuccessor r after := by
       refine ⟨Dispatch.SourceGraph.serial r after rfl rfl ?_,rfl,?_,?_,?_⟩
       · unfold Dispatch.ChoiceStep
@@ -1057,7 +1128,8 @@ theorem raw_fup_return_node (T : Tower raw N) (c : history.NonseedOccurrence)
       · change r.frame.place r.localMove.1 = r.frame.place after.predecessorLocal
         rw [predecessor]
       · rw [incoming,← childPosition,position,nbr_nbr_opposite]
-      · obtain ⟨label,hparent,hchild⟩ := Tile.Construction.Orientation.Projection.positive_faces _ _ _ positive
+      · obtain ⟨label,hparent,hchild⟩ := Tile.Construction.Orientation.Projection.positive_faces _ _
+          _ positive
         refine ⟨label,?_,?_⟩
         · rw [incoming,← childTile]
           exact hchild
@@ -1144,7 +1216,8 @@ private theorem first_of_head {α : Type*} (entries : List α) (entry : α)
 private theorem rendered_head (side : Fin 4) (offset : Position 3)
     (entries : List Entry) (entry : Entry) (h : entries.head? = some entry) :
     (Dispatch.fupMoves side offset entries).head? = some
-      (Position.translate offset (decodeEntry entry).1,Dispatch.fupTile side (decodeEntry entry).2) := by
+      (Position.translate offset (decodeEntry entry).1,Dispatch.fupTile side
+          (decodeEntry entry).2) := by
   cases entries with
   | nil => cases h
   | cons first rest =>
@@ -1180,11 +1253,13 @@ private theorem return_join_target {root : Dispatch.Root} {pass : Fin 9}
           (Tile.Construction.Passes.Fup.RouteTables.segTable_head pass (root.fupParity pass) true)
         simpa only [Dispatch.SourcePiece.moves,returnOffset,next,Fin.val_mk,
           Nat.sub_zero,decide_true,Tile.Construction.Passes.Fup.RouteTables.prefixExit,
-          Tile.Construction.Passes.Fup.Links.routeOrigin,Tile.Construction.Passes.Fup.Links.columnOrigin_eq
+          Tile.Construction.Passes.Fup.Links.routeOrigin,
+              Tile.Construction.Passes.Fup.Links.columnOrigin_eq
             (L := (root.fupWord pass).bits.length)
             (c := (root.fupWord pass).bits.length-1) (by omega)] using head
       · have cell := entry_last_cell (code := code) _ _
-          (Tile.Construction.Passes.Fup.RouteTables.prefixTable_last pass (root.fupParity pass)) i oldLast
+          (Tile.Construction.Passes.Fup.RouteTables.prefixTable_last pass (root.fupParity pass)) i
+              oldLast
         rw [return_get old i (by omega)]
         change Position.translate _ (Tile.Checker.TreeStock.pos 31 8 5) =
           Position.translate _ (decodeEntry _).1
@@ -1193,7 +1268,8 @@ private theorem return_join_target {root : Dispatch.Root} {pass : Fin 9}
         simp only [returnEntries]
         rw [cell]
         simp only [returnOffset,next,Fin.val_mk,Nat.sub_zero,
-          Tile.Construction.Passes.Fup.Links.routeOrigin,Tile.Construction.Passes.Fup.Links.columnOrigin_eq
+          Tile.Construction.Passes.Fup.Links.routeOrigin,
+              Tile.Construction.Passes.Fup.Links.columnOrigin_eq
             (L := (root.fupWord pass).bits.length)
             (c := (root.fupWord pass).bits.length-1) (by omega)]
         rfl
@@ -1209,7 +1285,8 @@ private theorem return_join_target {root : Dispatch.Root} {pass : Fin 9}
         · have head := rendered_head root.side 0 _ _
             (Tile.Construction.Passes.Fup.RouteTables.headTable_head pass (root.fupParity pass))
           have index : (root.fupWord pass).bits.length-1-segment.val = 0 := by omega
-          simpa only [Dispatch.SourcePiece.moves,returnOffset,Tile.Construction.Passes.Fup.RouteTables.segExit,
+          simpa only [Dispatch.SourcePiece.moves,returnOffset,
+              Tile.Construction.Passes.Fup.RouteTables.segExit,
             if_true,Tile.Construction.Passes.Fup.Links.routeOrigin,index,Nat.cast_zero,mul_zero,
             Tile.Construction.Passes.Fup.Links.pos_zero] using head
         · rw [return_get old i (by omega)]
@@ -1218,7 +1295,8 @@ private theorem return_join_target {root : Dispatch.Root} {pass : Fin 9}
           simp only [returnEntries]
           rw [cell]
           have index : (root.fupWord pass).bits.length-1-segment.val = 0 := by omega
-          simp only [returnOffset,Tile.Construction.Passes.Fup.Links.routeOrigin,index,Nat.cast_zero,mul_zero]
+          simp only [returnOffset,Tile.Construction.Passes.Fup.Links.routeOrigin,index,
+              Nat.cast_zero,mul_zero]
           funext axis
           fin_cases axis <;> rfl
       · have bound := segment.isLt
@@ -1226,21 +1304,28 @@ private theorem return_join_target {root : Dispatch.Root} {pass : Fin 9}
         have index : (root.fupWord pass).bits.length-1-segment.val =
             ((root.fupWord pass).bits.length-1-next.val)+1 := by dsimp [next]; omega
         have shift (y z : Int) :
-            Position.translate ((Tile.Construction.Passes.Fup.Route.routeDriver pass (root.fupParity pass)).origin
+            Position.translate ((Tile.Construction.Passes.Fup.Route.routeDriver pass
+                (root.fupParity pass)).origin
               ((root.fupWord pass).bits.length-1-next.val)) (Tile.Checker.TreeStock.pos 31 y z) =
-            Position.translate ((Tile.Construction.Passes.Fup.Route.routeDriver pass (root.fupParity pass)).origin
-              ((root.fupWord pass).bits.length-1-segment.val)) (Tile.Checker.TreeStock.pos (-1) y z) := by
-          rw [Tile.Construction.Passes.Fup.Links.routeOrigin,Tile.Construction.Passes.Fup.Links.routeOrigin,index]
+            Position.translate ((Tile.Construction.Passes.Fup.Route.routeDriver pass
+                (root.fupParity pass)).origin
+              ((root.fupWord pass).bits.length-1-segment.val)) (Tile.Checker.TreeStock.pos (-1) y
+                  z) := by
+          rw [Tile.Construction.Passes.Fup.Links.routeOrigin,
+              Tile.Construction.Passes.Fup.Links.routeOrigin,index]
           funext axis
-          fin_cases axis <;> simp [Position.translate,Tile.Checker.TreeStock.pos,Nat.cast_add] <;> ring
+          fin_cases axis <;> simp [Position.translate,Tile.Checker.TreeStock.pos,
+                              Nat.cast_add] <;> ring
         refine ⟨.fupSegment root pass next,Tile.Construction.Passes.Fup.RouteTables.segExit pass
-          (root.fupParity pass) false,Tile.Construction.Passes.Fup.Registration.ReturnSource.segment next,
+          (root.fupParity pass) false,Tile.Construction.Passes.Fup.Registration.ReturnSource.segment
+              next,
           Dispatch.PieceJoin.fupSegment root pass segment next rfl,rfl,?_,?_,?_⟩
         · simp only [returnExit,final,decide_false]
         · have head := rendered_head root.side
             ((Tile.Construction.Passes.Fup.Route.routeDriver pass (root.fupParity pass)).origin
               ((root.fupWord pass).bits.length-1-next.val)) _ _
-            (Tile.Construction.Passes.Fup.RouteTables.segTable_head pass (root.fupParity pass) false)
+            (Tile.Construction.Passes.Fup.RouteTables.segTable_head pass (root.fupParity pass)
+                false)
           have east : ¬ (next.val = 0) := by simp [next]
           change (Dispatch.fupMoves root.side _
             (Tile.Construction.Passes.Fup.RouteTables.segTable pass (root.fupParity pass)
@@ -1282,7 +1367,8 @@ theorem raw_fup_join_node (T : Tower raw N) (c : history.NonseedOccurrence)
     ∃ after : Dispatch.Occurrence, Dispatch.SourceSuccessor r after ∧
       after.ref = .birth (history.rank c) ∧ after.parent = r.ref ∧
       after.index.val = 0 ∧ after.choice = none ∧
-      ((history.placement c).position,(history.placement c).tile) = (after.position,after.tile) := by
+      ((history.placement c).position,(history.placement c).tile) =
+          (after.position,after.tile) := by
   have oldSource := source.returnSource
   obtain ⟨next,entry,nextSource,join,frameEq,exitEq,nextHead,producer⟩ :=
     return_join_target (code := code) source r.index.val last
@@ -1304,7 +1390,8 @@ theorem raw_fup_join_node (T : Tower raw N) (c : history.NonseedOccurrence)
     registered_input T _ a haN rfl r reg root oldSource.fup
   let e := (raw.parent c).direction.opposite
   change (history.placement c).position = nbr r.position e at position
-  change 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw r.tile (history.placement c).tile e at positive
+  change 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw r.tile
+      (history.placement c).tile e at positive
   have notInput : e ≠ Tile.Construction.Passes.Fup.Contact.R root.side input := by
     intro equal
     apply fresh
@@ -1336,7 +1423,8 @@ theorem raw_fup_join_node (T : Tower raw N) (c : history.NonseedOccurrence)
     after.localMove (List.getElem_mem after.index.isLt)
   have nativeNext : (decodeEntry entry).2 = actualNext :=
     render_injective root.side ((congrArg Prod.snd afterMove).symm.trans nextTile)
-  have nativeOwned : (decodeEntry entry).2 ∈ Tile.Construction.Passes.Fup.Restrict.fupFamily.stock := by
+  have nativeOwned : (decodeEntry entry).2 ∈
+      Tile.Construction.Passes.Fup.Restrict.fupFamily.stock := by
     rw [nativeNext]
     exact ownedNext
   have nativePositive := positive
@@ -1378,14 +1466,16 @@ theorem raw_fup_join_node (T : Tower raw N) (c : history.NonseedOccurrence)
       rw [afterFrame,predecessor,oldLocal,afterMove,
         Tile.Construction.Orientation.SelectInput.routeDirection_eq_of_nbr _ _ _ reverse]
       exact (return_direction oldSource out.opposite).trans
-        ((Tile.Construction.Passes.Fup.Contact.R_opposite root.side out).trans (congrArg Direction.opposite forward.symm))
+        ((Tile.Construction.Passes.Fup.Contact.R_opposite root.side out).trans
+            (congrArg Direction.opposite forward.symm))
     have successor : Dispatch.SourceSuccessor r after := by
       refine ⟨Dispatch.SourceGraph.join r after join last rfl ?_,rfl,?_,?_,?_⟩
       · exact return_join_choice source r after rfl rfl
       · change r.frame.place r.localMove.1 = after.frame.place after.predecessorLocal
         rw [afterFrame,predecessor]
       · rw [incoming,← childPosition,position,nbr_nbr_opposite]
-      · obtain ⟨label,hparent,hchild⟩ := Tile.Construction.Orientation.Projection.positive_faces _ _ _ positive
+      · obtain ⟨label,hparent,hchild⟩ := Tile.Construction.Orientation.Projection.positive_faces _ _
+          _ positive
         refine ⟨label,?_,?_⟩
         · rw [incoming,← childTile]
           exact hchild
@@ -1457,13 +1547,17 @@ private theorem head_last_local {code : CanonicalTargetCode 2} (root : Dispatch.
     (r : Dispatch.Occurrence) (source : r.source = .fupHead root pass)
     (last : r.index.val+1 = r.source.moves.length) :
     r.localMove.1 = Tile.Checker.TreeStock.pos (-1) 18 7 := by
-  have oldSource : ReturnSource root pass r.source := source ▸ Tile.Construction.Passes.Fup.Registration.ReturnSource.head
-  have cells : (Tile.Construction.Passes.Fup.RouteTables.headTable pass (root.fupParity pass)).getLast?.map
+  have oldSource : ReturnSource root pass r.source := source ▸
+      Tile.Construction.Passes.Fup.Registration.ReturnSource.head
+  have cells : (Tile.Construction.Passes.Fup.RouteTables.headTable pass
+      (root.fupParity pass)).getLast?.map
       Entry.cell = some ((-1 : Int),18,7) := by
     rw [← Tile.Construction.Passes.Fup.RouteTables.headBody_append]
     rw [List.getLast?_append,List.getLast?_singleton]
-    change some (Tile.Construction.Passes.Fup.RouteTables.headLast pass (root.fupParity pass)).cell = _
-    exact congrArg some (Tile.Construction.Passes.Fup.RouteTables.headLast_cell pass (root.fupParity pass))
+    change some (Tile.Construction.Passes.Fup.RouteTables.headLast pass
+        (root.fupParity pass)).cell = _
+    exact congrArg some (Tile.Construction.Passes.Fup.RouteTables.headLast_cell pass
+        (root.fupParity pass))
   have bound : r.index.val+1 = (Tile.Construction.Passes.Fup.RouteTables.headTable pass
       (root.fupParity pass)).length := by
     have h := last.trans (return_length oldSource)
@@ -1472,30 +1566,36 @@ private theorem head_last_local {code : CanonicalTargetCode 2} (root : Dispatch.
   have move : r.localMove = _ := return_get oldSource r.index.val r.index.isLt
   rw [move]
   change Position.translate (returnOffset r.source)
-    (cellPos ((returnEntries r.source)[r.index.val]'(by rw [← return_length oldSource]; exact r.index.isLt)).cell) = _
+    (cellPos ((returnEntries r.source)[r.index.val]'(by rw [← return_length oldSource]; exact
+                                                            r.index.isLt)).cell) = _
   simp only [source,returnEntries,returnOffset]
   rw [cell]
   funext axis
   fin_cases axis <;> rfl
 
-private theorem head_next_target {code : CanonicalTargetCode 2} (root : Dispatch.Root) (pass : Fin 9) (hasNext : pass.val < 8)
+private theorem head_next_target {code : CanonicalTargetCode 2} (root : Dispatch.Root)
+    (pass : Fin 9) (hasNext : pass.val < 8)
     (r : Dispatch.Occurrence) (source : r.source = .fupHead root pass)
     (last : r.index.val+1 = r.source.moves.length) (ref : EntryRef) :
     ∃ after : Dispatch.Occurrence, FupSource root after.source ∧
       Dispatch.SourceGraph r after ∧ after.ref = ref ∧ after.parent = r.ref ∧ after.choice = none ∧
       after.position = r.frame.place (Position.translate (returnOffset r.source)
-        (decodeEntry (Tile.Construction.Passes.Fup.SeamTables.nextLU pass (root.fupParity pass))).1) ∧
+        (decodeEntry (Tile.Construction.Passes.Fup.SeamTables.nextLU pass
+            (root.fupParity pass))).1) ∧
       after.tile = Dispatch.fupTile root.side
-        (decodeEntry (Tile.Construction.Passes.Fup.SeamTables.nextLU pass (root.fupParity pass))).2 ∧
+        (decodeEntry (Tile.Construction.Passes.Fup.SeamTables.nextLU pass
+            (root.fupParity pass))).2 ∧
       r.position = after.predecessorPosition ∧
-      after.inputFace = Tile.Construction.Passes.Fup.Contact.R root.side Tile.Checker.TreeStock.zm := by
+      after.inputFace = Tile.Construction.Passes.Fup.Contact.R root.side
+          Tile.Checker.TreeStock.zm := by
   let next : Fin 9 := ⟨pass.val+1,by omega⟩
   have step : next.val = pass.val+1 := rfl
   let column : Fin (root.fupWord next).bits.length :=
     ⟨0,Tile.Construction.Passes.Fup.FanExitCapGeometry.fup_length_pos root next⟩
   let piece := Dispatch.SourcePiece.fupStation root next column
   have pieceSource : FupSource root piece := FupSource.station next column
-  let first : Entry := ((-1 : Int),1,1,Tile.Construction.Passes.Fup.Tables.launchRow next (root.fupParity next))
+  let first : Entry := ((-1 : Int),1,1,Tile.Construction.Passes.Fup.Tables.launchRow next
+      (root.fupParity next))
   have head : piece.moves.head? = some
       (Tile.Checker.TreeStock.pos (-1) 1 1,Dispatch.fupTile root.side (decodeEntry first).2) := by
     have h := rendered_head root.side
@@ -1522,11 +1622,13 @@ private theorem head_next_target {code : CanonicalTargetCode 2} (root : Dispatch
   let after : Dispatch.Occurrence :=
     ⟨ref,r.ref,piece,⟨0,bound⟩,none,by rfl⟩
   have afterMove : after.localMove =
-      (Tile.Checker.TreeStock.pos (-1) 1 1,Dispatch.fupTile root.side (decodeEntry first).2) := headMove
+      (Tile.Checker.TreeStock.pos (-1) 1 1,Dispatch.fupTile root.side (decodeEntry first).2) :=
+          headMove
   have beforeFrame : r.frame = root.fupFrame pass := congrArg Dispatch.SourcePiece.frame source
   have afterFrame : after.frame = root.fupFrame next := rfl
   have afterProducer : after.predecessorLocal = Tile.Checker.TreeStock.pos (-1) 1 0 := by
-    change Position.translate (stationOrigin (Tile.Construction.Passes.Fup.All.fupDriver (root.fupParity next))
+    change Position.translate (stationOrigin (Tile.Construction.Passes.Fup.All.fupDriver
+        (root.fupParity next))
       (root.fupWord next).bits.length column.val) (Tile.Checker.TreeStock.pos (-1) 1 0) = _
     rw [Tile.Construction.Passes.Fup.Links.fupStationOrigin (root.fupParity next) column.isLt]
     dsimp [column]
@@ -1543,7 +1645,8 @@ private theorem head_next_target {code : CanonicalTargetCode 2} (root : Dispatch
     simp only [Dispatch.JoinChoice,source]
     rfl
   · change after.frame.place after.localMove.1 = _
-    rw [afterFrame,afterMove,beforeFrame,Tile.Construction.Passes.Fup.Links.fupFrame_succ root pass next step]
+    rw [afterFrame,afterMove,beforeFrame,Tile.Construction.Passes.Fup.Links.fupFrame_succ root pass
+        next step]
     congr 1
     simp only [source,returnOffset]
     funext axis
@@ -1562,7 +1665,8 @@ private theorem head_next_target {code : CanonicalTargetCode 2} (root : Dispatch
   · change after.frame.direction (Tile.Construction.Select.Select.routeDirection after.localMove.1
       after.predecessorLocal) = _
     rw [afterMove,afterProducer]
-    have direction : Tile.Construction.Select.Select.routeDirection (Tile.Checker.TreeStock.pos (-1) 1 1)
+    have direction : Tile.Construction.Select.Select.routeDirection
+        (Tile.Checker.TreeStock.pos (-1) 1 1)
         (Tile.Checker.TreeStock.pos (-1) 1 0) = Tile.Checker.TreeStock.zm := by
       apply Tile.Construction.Orientation.SelectInput.routeDirection_eq_of_nbr
       funext axis
@@ -1581,11 +1685,14 @@ theorem raw_fup_head_node (T : Tower raw N) (c : history.NonseedOccurrence)
     (hasNext : pass.val < 8) (last : r.index.val+1 = r.source.moves.length) :
     ∃ after : Dispatch.Occurrence, Dispatch.SourceSuccessor r after ∧
       after.ref = .birth (history.rank c) ∧ after.parent = r.ref ∧ after.choice = none ∧
-      ((history.placement c).position,(history.placement c).tile) = (after.position,after.tile) := by
-  have oldSource : ReturnSource root pass r.source := source ▸ Tile.Construction.Passes.Fup.Registration.ReturnSource.head
+      ((history.placement c).position,(history.placement c).tile) =
+          (after.position,after.tile) := by
+  have oldSource : ReturnSource root pass r.source := source ▸
+      Tile.Construction.Passes.Fup.Registration.ReturnSource.head
   obtain ⟨after,nextSource,graph,href,hparent,hnone,nextPosition,nextTile,predecessor,incoming⟩ :=
     head_next_target (code := code) root pass hasNext r source last (.birth (history.rank c))
-  obtain ⟨position,stock,positive,fresh⟩ := Tile.Construction.Select.InteriorLift.birth_contact T c hc a ha parent
+  obtain ⟨position,stock,positive,fresh⟩ := Tile.Construction.Select.InteriorLift.birth_contact T c
+      hc a ha parent
   rw [registered] at position positive fresh
   have haN : history.rank a < N := hc ▸ ha
   have reg : (T.1 a haN).source = .dispatch r := registered
@@ -1593,7 +1700,8 @@ theorem raw_fup_head_node (T : Tower raw N) (c : history.NonseedOccurrence)
     registered_input T _ a haN rfl r reg root oldSource.fup
   let e := (raw.parent c).direction.opposite
   change (history.placement c).position = nbr r.position e at position
-  change 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw r.tile (history.placement c).tile e at positive
+  change 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw r.tile
+      (history.placement c).tile e at positive
   have notInput : e ≠ Tile.Construction.Passes.Fup.Contact.R root.side input := by
     intro equal
     apply fresh
@@ -1625,7 +1733,8 @@ theorem raw_fup_head_node (T : Tower raw N) (c : history.NonseedOccurrence)
     (List.getElem_mem after.index.isLt)
   have nativeEq : (decodeEntry entry).2 = native :=
     render_injective root.side (nextTile.symm.trans rendered)
-  have nativeOwned : (decodeEntry entry).2 ∈ Tile.Construction.Passes.Fup.Restrict.fupFamily.stock := by
+  have nativeOwned : (decodeEntry entry).2 ∈
+      Tile.Construction.Passes.Fup.Restrict.fupFamily.stock := by
     rw [nativeEq]
     exact owned
   have nativePositive := positive
@@ -1651,7 +1760,8 @@ theorem raw_fup_head_node (T : Tower raw N) (c : history.NonseedOccurrence)
       have current := head_last_local (code := code) root pass r source last
       have oldLocal : r.localMove = _ := move
       rw [oldLocal] at current
-      simpa only [entries,source,returnOffset,Position.translate,Pi.zero_apply,zero_add] using current
+      simpa only [entries,source,returnOffset,Position.translate,Pi.zero_apply,zero_add] using
+          current
     have reverse : nbr (decodeEntry entry).1 out.opposite =
         (decodeEntry entries[r.index.val]).1 := by rw [← step.1,nbr_nbr_opposite]
     have outOpposite : out.opposite = Tile.Checker.TreeStock.zm := by
@@ -1672,7 +1782,8 @@ theorem raw_fup_head_node (T : Tower raw N) (c : history.NonseedOccurrence)
     have successor : Dispatch.SourceSuccessor r after := by
       refine ⟨graph,hparent,predecessor,?_,?_⟩
       · rw [face,← childPosition,position,nbr_nbr_opposite]
-      · obtain ⟨label,hparentTile,hchild⟩ := Tile.Construction.Orientation.Projection.positive_faces _ _ _ positive
+      · obtain ⟨label,hparentTile,hchild⟩ := Tile.Construction.Orientation.Projection.positive_faces
+          _ _ _ positive
         refine ⟨label,?_,?_⟩
         · rw [face,← childTile]
           exact hchild
@@ -1729,11 +1840,15 @@ The original station grammar determines its whole header LU tile. -/
 private theorem fan_header_native (t : PhysicalTile 3 Tile.Construction.Passes.Fan.Core.Label)
     (owned : t ∈ Tile.Construction.Passes.Fan.String.ownFamily.stock) (p : Bool) (d : Direction 3)
     (face : t d = some (.north (.lo p .header 3))) :
-    t = Tile.Construction.Passes.Fan.StructuralReader.readerTile p .header false .lu ∧ d = Tile.Checker.TreeStock.zm := by
-  rw [Tile.Construction.Passes.Fan.String.ownFamily,Tile.Construction.Family.Family.stock_union,Finset.mem_union] at owned
+    t = Tile.Construction.Passes.Fan.StructuralReader.readerTile p .header false .lu ∧ d =
+        Tile.Checker.TreeStock.zm := by
+  rw [Tile.Construction.Passes.Fan.String.ownFamily,Tile.Construction.Family.Family.stock_union,
+      Finset.mem_union] at owned
   rcases owned with station | route
-  · obtain ⟨q,s,b,point,member⟩ := (Tile.Construction.Passes.Fan.Station.mem_stationFamily_stock_iff t).mp station
-    rcases Tile.Construction.Passes.Fan.OpenFaces.station_face_private_or_entry q s b (point,t) member d
+  · obtain ⟨q,s,b,point,member⟩ := (Tile.Construction.Passes.Fan.Station.mem_stationFamily_stock_iff
+      t).mp station
+    rcases Tile.Construction.Passes.Fan.OpenFaces.station_face_private_or_entry q s b (point,t)
+        member d
       (.north (.lo p .header 3)) face with privateFace | ⟨state,first,direction,label⟩
     · exact False.elim (privateFace trivial)
     · have parity : q = p := by cases label; rfl
@@ -1747,14 +1862,19 @@ private theorem fan_header_native (t : PhysicalTile 3 Tile.Construction.Passes.F
 
 private theorem fan_header_physical (side : Fin 4) (p : Bool) (u : PhysicalTile 3 String)
     (e : Direction 3) (fanSide : Fin 4)
-    (owned : u ∈ (Tile.Construction.Labels.Inventory.r5Inventory.family (Tile.Construction.Labels.Inventory.Fam.fan fanSide)).stock)
-    (face : u e.opposite = some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Fan.String.outerFrame side)
+    (owned : u ∈ (Tile.Construction.Labels.Inventory.r5Inventory.family
+        (Tile.Construction.Labels.Inventory.Fam.fan fanSide)).stock)
+    (face : u e.opposite = some (Tile.Construction.Frames.Frozen.label
+        (Tile.Construction.Passes.Fan.String.outerFrame side)
       (Tile.Construction.Passes.Fan.String.labelName side (.north (.lo p .header 3))))) :
-    u = Dispatch.fanTile side (Tile.Construction.Passes.Fan.StructuralReader.readerTile p .header false .lu) ∧
+    u = Dispatch.fanTile side (Tile.Construction.Passes.Fan.StructuralReader.readerTile p .header
+        false .lu) ∧
       e = Tile.Construction.Passes.Fup.Contact.R side Tile.Checker.TreeStock.zp := by
   obtain ⟨t,typed,rfl⟩ := Tile.Construction.Orientation.Fan.mem_fan_stock fanSide u owned
-  let d := (Tile.Construction.Family.OwnedFrame.turnJ (Tile.Construction.Passes.Fan.String.outerFrame fanSide)).symm e.opposite
-  have direction : Tile.Construction.Family.OwnedFrame.turnJ (Tile.Construction.Passes.Fan.String.outerFrame fanSide) d = e.opposite :=
+  let d := (Tile.Construction.Family.OwnedFrame.turnJ
+      (Tile.Construction.Passes.Fan.String.outerFrame fanSide)).symm e.opposite
+  have direction : Tile.Construction.Family.OwnedFrame.turnJ
+      (Tile.Construction.Passes.Fan.String.outerFrame fanSide) d = e.opposite :=
     Equiv.apply_symm_apply _ _
   rw [← direction,Tile.Construction.Orientation.Fan.fanTile_face] at face
   obtain ⟨g,native,name⟩ := Option.map_eq_some_iff.mp face
@@ -1763,17 +1883,20 @@ private theorem fan_header_physical (side : Fin 4) (p : Bool) (u : PhysicalTile 
   subst g
   obtain ⟨whole,input⟩ := fan_header_native t typed p d native
   refine ⟨congrArg (Dispatch.fanTile side) whole,?_⟩
-  have back : e.opposite = Tile.Construction.Passes.Fup.Contact.R side Tile.Checker.TreeStock.zm := by
+  have back : e.opposite = Tile.Construction.Passes.Fup.Contact.R side
+      Tile.Checker.TreeStock.zm := by
     rw [← direction,input]
     rfl
   calc
     e = e.opposite.opposite := (Direction.opposite_opposite e).symm
-    _ = (Tile.Construction.Passes.Fup.Contact.R side Tile.Checker.TreeStock.zm).opposite := congrArg Direction.opposite back
+    _ = (Tile.Construction.Passes.Fup.Contact.R side Tile.Checker.TreeStock.zm).opposite :=
+        congrArg Direction.opposite back
     _ = Tile.Construction.Passes.Fup.Contact.R side Tile.Checker.TreeStock.zp :=
       (Tile.Construction.Passes.Fup.Contact.R_opposite side Tile.Checker.TreeStock.zm).symm
 
 private theorem row_owned (k : Nat) (hk : k < 7884) :
-    Tile.Construction.Passes.Fup.Check.rowTile k ∈ Tile.Construction.Passes.Fup.Restrict.fupFamily.stock := by
+    Tile.Construction.Passes.Fup.Check.rowTile k ∈
+        Tile.Construction.Passes.Fup.Restrict.fupFamily.stock := by
   have bound : k < tileRows.length := by rw [tileRows_length]; change k < 7886; omega
   have row : Tile.Construction.Passes.Fup.Check.rowTile k = inventoryTileAt k := by
     rw [inventoryTileAt_eq_get k bound]
@@ -1783,7 +1906,8 @@ private theorem row_owned (k : Nat) (hk : k < 7884) :
   exact Tile.Construction.Intake.MigratedCore.inventoryTileAt_owned k hk
 
 private theorem fan_reference_tile (p : Bool) :
-    (decodeEntry (Tile.Construction.Passes.Fup.FanTables.fanLU p)).2 = Tile.Construction.Intake.MigratedCore.fupLaunchTile p := by
+    (decodeEntry (Tile.Construction.Passes.Fup.FanTables.fanLU p)).2 =
+        Tile.Construction.Intake.MigratedCore.fupLaunchTile p := by
   rfl
 
 /-- The checked reference launch rules out owned FUP receivers and the
@@ -1793,7 +1917,8 @@ private theorem checked_fan_contact (side : Fin 4) (k : Nat) (hk : k < 7884)
     (occupied : Finset (Position 3)) (current next : Position 3 ×
       Tile.Construction.Passes.Fup.PieceGenerated.PhysicalTile) (out : Direction 3)
     (row : current.2 = Tile.Construction.Passes.Fup.Check.rowTile k)
-    (step : LocalStepOK Tile.Construction.Passes.Fup.FanJForm.refFup portIndex occupied ⟨current,out,next⟩)
+    (step : LocalStepOK Tile.Construction.Passes.Fup.FanJForm.refFup portIndex occupied
+        ⟨current,out,next⟩)
     (p : Bool) (reference : next.2 = Tile.Construction.Intake.MigratedCore.fupLaunchTile p)
     (north : out = Tile.Checker.TreeStock.zp)
     (u : PhysicalTile 3 String) (e : Direction 3)
@@ -1802,7 +1927,8 @@ private theorem checked_fan_contact (side : Fin 4) (k : Nat) (hk : k < 7884)
       (Tile.Construction.Passes.Fup.Contact.fupTile side k) u e)
     (notInput : e ≠ Tile.Construction.Passes.Fup.Contact.R side input) :
     (e = Tile.Construction.Passes.Fup.Contact.R side out ∧
-      u = Dispatch.fanTile side (Tile.Construction.Passes.Fan.StructuralReader.readerTile (!p) .header false .lu)) ∨
+      u = Dispatch.fanTile side (Tile.Construction.Passes.Fan.StructuralReader.readerTile
+          (!p) .header false .lu)) ∨
       nbr current.1 ((Tile.Construction.Passes.Fup.Contact.R side).symm e) ∈ occupied := by
   let d := (Tile.Construction.Passes.Fup.Contact.R side).symm e
   have de : Tile.Construction.Passes.Fup.Contact.R side d = e := Equiv.apply_symm_apply _ _
@@ -1834,30 +1960,38 @@ private theorem checked_fan_contact (side : Fin 4) (k : Nat) (hk : k < 7884)
   · rw [Tile.Construction.Passes.Fup.Contact.fupTile_apply] at parentFace
     obtain ⟨name,hn,hlabel⟩ := Option.map_eq_some_iff.mp parentFace
     obtain ⟨c,hc,hname⟩ := Option.map_eq_some_iff.mp hn
-    have nameEq : Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Fup.String.outerFrame side) (Tile.Construction.Passes.Fup.String.labelName side c) =
+    have nameEq : Tile.Construction.Frames.Frozen.label
+        (Tile.Construction.Passes.Fup.String.outerFrame side)
+        (Tile.Construction.Passes.Fup.String.labelName side c) =
         label := by rw [hname,hlabel]
     have fanCode := fan_label_code side c label nameEq launch
     have nativeFace : current.2 d = some c := row.symm ▸ hc
     have nativeNorth : d = Tile.Checker.TreeStock.zp :=
       fan_face_direction k hk input assigned d dne c hc fanCode
     have member : Tile.Construction.Intake.MigratedCore.fupLaunchTile p ∈
-        indexedIncoming Tile.Construction.Passes.Fup.FanJForm.refFup portIndex current.2 Tile.Checker.TreeStock.zp := by
+        indexedIncoming Tile.Construction.Passes.Fup.FanJForm.refFup portIndex current.2
+            Tile.Checker.TreeStock.zp := by
       rw [← north,step.2.2.1,reference]
       exact Finset.mem_singleton_self _
     rw [← receivers_eq _ Tile.Construction.Passes.Fup.FanJForm.refFup_glue] at member
     rw [nativeNorth] at nativeFace
     rw [receivers,nativeFace] at member
-    change Tile.Construction.Intake.MigratedCore.fupLaunchTile p ∈ portFiber (Tile.Checker.TreeStock.zm,some c) at member
+    change Tile.Construction.Intake.MigratedCore.fupLaunchTile p ∈
+        portFiber (Tile.Checker.TreeStock.zm,some c) at member
     rw [← portIndex_lookup,PortIndex.mem_lookup_iff _ tileSet portIndex_check] at member
     have codeEq : c = (if p then ⟨7884,by decide⟩ else ⟨7885,by decide⟩ : Label) :=
       Option.some.inj (member.2.symm.trans (Tile.Construction.Passes.Fan.Links.launch_zm p))
-    have header : label = Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Fan.String.outerFrame side)
+    have header : label = Tile.Construction.Frames.Frozen.label
+        (Tile.Construction.Passes.Fan.String.outerFrame side)
         (Tile.Construction.Passes.Fan.String.labelName side (.north (.lo (!p) .header 3))) := by
       rw [← nameEq,codeEq]
-      exact congrArg (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Fup.String.outerFrame side)) (Tile.Construction.Passes.Fan.Links.launch_label side p)
+      exact congrArg (Tile.Construction.Frames.Frozen.label
+          (Tile.Construction.Passes.Fup.String.outerFrame side))
+          (Tile.Construction.Passes.Fan.Links.launch_label side p)
     rw [header] at childFace
     obtain ⟨whole,physicalNorth⟩ := fan_header_physical side (!p) u e fanSide fanStock childFace
-    exact Or.inl ⟨physicalNorth.trans (congrArg (Tile.Construction.Passes.Fup.Contact.R side) north.symm),whole⟩
+    exact Or.inl ⟨physicalNorth.trans (congrArg (Tile.Construction.Passes.Fup.Contact.R side)
+        north.symm),whole⟩
 
 private theorem head_fan_target {code : CanonicalTargetCode 2}
     (root : Dispatch.Root) (r : Dispatch.Occurrence)
@@ -1868,29 +2002,38 @@ private theorem head_fan_target {code : CanonicalTargetCode 2}
       after.position = r.frame.place (Position.translate (returnOffset r.source)
         (decodeEntry (Tile.Construction.Passes.Fup.FanTables.fanLU (root.fupParity 8))).1) ∧
       after.tile = Dispatch.fanTile root.side
-        (Tile.Construction.Passes.Fan.StructuralReader.readerTile (!root.fupParity 8) .header false .lu) ∧
+        (Tile.Construction.Passes.Fan.StructuralReader.readerTile (!root.fupParity 8) .header
+            false .lu) ∧
       r.position = after.predecessorPosition ∧
-      after.inputFace = Tile.Construction.Passes.Fup.Contact.R root.side Tile.Checker.TreeStock.zm := by
+      after.inputFace = Tile.Construction.Passes.Fup.Contact.R root.side
+          Tile.Checker.TreeStock.zm := by
   let column : Fin root.fanWord.bits.length :=
     ⟨0,Tile.Construction.Passes.Fup.FanExitCapGeometry.fan_length_pos root⟩
   let piece := Dispatch.SourcePiece.fanStation root column
   have zero : stationOrigin (Tile.Construction.Passes.Fan.Driver.fanDriver root.fanParity)
       root.fanWord.bits.length column.val = 0 := by
-    rw [Tile.Construction.Passes.Fup.Links.stationOrigin_pos (D := Tile.Construction.Passes.Fan.Driver.fanDriver root.fanParity)
+    rw [Tile.Construction.Passes.Fup.Links.stationOrigin_pos
+        (D := Tile.Construction.Passes.Fan.Driver.fanDriver root.fanParity)
       rfl column.isLt]
     dsimp [column]
     exact Tile.Construction.Passes.Fup.Links.pos_zero
-  have state : root.fanStateAt column.val = .header := Tile.Construction.Passes.Fan.Links.fanStateAt_zero root
+  have state : root.fanStateAt column.val = .header :=
+      Tile.Construction.Passes.Fan.Links.fanStateAt_zero root
   have head : piece.moves.head? = some (Tile.Checker.TreeStock.pos (-1) 1 1,
-      Dispatch.fanTile root.side (Tile.Construction.Passes.Fan.StructuralReader.readerTile root.fanParity .header false .lu)) := by
-    have native : (Tile.Construction.Passes.Fan.Station.stationPiece root.fanParity (root.fanStateAt column.val)
+      Dispatch.fanTile root.side (Tile.Construction.Passes.Fan.StructuralReader.readerTile
+          root.fanParity .header false .lu)) := by
+    have native : (Tile.Construction.Passes.Fan.Station.stationPiece root.fanParity
+        (root.fanStateAt column.val)
         (root.fanWord.bits[column.val]'column.isLt)).head? =
         some (Tile.Checker.TreeStock.pos (-1) 1 1,
-          Tile.Construction.Passes.Fan.StructuralReader.readerTile root.fanParity (root.fanStateAt column.val) false .lu) :=
+          Tile.Construction.Passes.Fan.StructuralReader.readerTile root.fanParity
+              (root.fanStateAt column.val) false .lu) :=
       Tile.Construction.Passes.Fan.Driver.template_head _ _ _
-    change ((Tile.Construction.Passes.Fan.Station.stationPiece root.fanParity (root.fanStateAt column.val)
+    change ((Tile.Construction.Passes.Fan.Station.stationPiece root.fanParity
+        (root.fanStateAt column.val)
       (root.fanWord.bits[column.val]'column.isLt)).map (fun m =>
-        (Position.translate (stationOrigin (Tile.Construction.Passes.Fan.Driver.fanDriver root.fanParity)
+        (Position.translate (stationOrigin (Tile.Construction.Passes.Fan.Driver.fanDriver
+            root.fanParity)
           root.fanWord.bits.length column.val) m.1,Dispatch.fanTile root.side m.2))).head? = _
     rw [List.head?_map,native]
     simp only [Option.map_some,zero,state]
@@ -1902,11 +2045,13 @@ private theorem head_fan_target {code : CanonicalTargetCode 2}
   obtain ⟨bound,headMove⟩ := first_of_head piece.moves _ head
   let after : Dispatch.Occurrence := ⟨ref,r.ref,piece,⟨0,bound⟩,none,by rfl⟩
   have afterMove : after.localMove = (Tile.Checker.TreeStock.pos (-1) 1 1,
-      Dispatch.fanTile root.side (Tile.Construction.Passes.Fan.StructuralReader.readerTile root.fanParity .header false .lu)) := headMove
+      Dispatch.fanTile root.side (Tile.Construction.Passes.Fan.StructuralReader.readerTile
+          root.fanParity .header false .lu)) := headMove
   have beforeFrame : r.frame = root.fupFrame 8 := congrArg Dispatch.SourcePiece.frame source
   have afterFrame : after.frame = root.fanFrame := rfl
   have afterProducer : after.predecessorLocal = Tile.Checker.TreeStock.pos (-1) 1 0 := by
-    change Position.translate (stationOrigin (Tile.Construction.Passes.Fan.Driver.fanDriver root.fanParity)
+    change Position.translate (stationOrigin (Tile.Construction.Passes.Fan.Driver.fanDriver
+        root.fanParity)
       root.fanWord.bits.length column.val) (Tile.Checker.TreeStock.pos (-1) 1 0) = _
     rw [zero]
     funext axis
@@ -1933,7 +2078,8 @@ private theorem head_fan_target {code : CanonicalTargetCode 2}
   · change after.frame.direction (Tile.Construction.Select.Select.routeDirection after.localMove.1
       after.predecessorLocal) = _
     rw [afterMove,afterProducer]
-    have direction : Tile.Construction.Select.Select.routeDirection (Tile.Checker.TreeStock.pos (-1) 1 1)
+    have direction : Tile.Construction.Select.Select.routeDirection
+        (Tile.Checker.TreeStock.pos (-1) 1 1)
         (Tile.Checker.TreeStock.pos (-1) 1 0) = Tile.Checker.TreeStock.zm := by
       apply Tile.Construction.Orientation.SelectInput.routeDirection_eq_of_nbr
       funext axis
@@ -1942,20 +2088,25 @@ private theorem head_fan_target {code : CanonicalTargetCode 2}
     change Tile.Construction.Family.OwnedFrame.turnJ root.frame.turn Tile.Checker.TreeStock.zm = _
     rw [root.frame_eq,Tile.Construction.Passes.Fup.Contact.cbpFrame_eq]
 
-/-- The last original FUP head registers the actual FAN header LU, with the whole tile derived from the source family. -/
+/-- The last original FUP head registers the actual FAN header LU, with the whole tile derived from
+the source family. -/
 theorem raw_fup_fan_node (T : Tower raw N) (c : history.NonseedOccurrence)
     (hc : history.rank c = N) (a : history.NonseedOccurrence)
     (ha : history.rank a < history.rank c)
     (parent : (raw.parent c).atom.ref = .birth (history.rank a))
     (r : Dispatch.Occurrence) (registered : (prevOf T c hc a ha).source = .dispatch r)
-    (root : Dispatch.Root) (source : r.source = .fupHead root 8) (last : r.index.val+1 = r.source.moves.length) :
+    (root : Dispatch.Root) (source : r.source = .fupHead root 8)
+        (last : r.index.val+1 = r.source.moves.length) :
     ∃ after : Dispatch.Occurrence, Dispatch.SourceSuccessor r after ∧
       after.ref = .birth (history.rank c) ∧ after.parent = r.ref ∧ after.choice = none ∧
-      ((history.placement c).position,(history.placement c).tile) = (after.position,after.tile) := by
-  have oldSource : ReturnSource root 8 r.source := source ▸ Tile.Construction.Passes.Fup.Registration.ReturnSource.head
+      ((history.placement c).position,(history.placement c).tile) =
+          (after.position,after.tile) := by
+  have oldSource : ReturnSource root 8 r.source := source ▸
+      Tile.Construction.Passes.Fup.Registration.ReturnSource.head
   obtain ⟨after,graph,href,hparent,hnone,nextPosition,nextTile,predecessor,incoming⟩ :=
     head_fan_target (code := code) root r source last (.birth (history.rank c))
-  obtain ⟨position,stock,positive,fresh⟩ := Tile.Construction.Select.InteriorLift.birth_contact T c hc a ha parent
+  obtain ⟨position,stock,positive,fresh⟩ := Tile.Construction.Select.InteriorLift.birth_contact T c
+      hc a ha parent
   rw [registered] at position positive fresh
   have haN : history.rank a < N := hc ▸ ha
   have reg : (T.1 a haN).source = .dispatch r := registered
@@ -1963,7 +2114,8 @@ theorem raw_fup_fan_node (T : Tower raw N) (c : history.NonseedOccurrence)
     registered_input T _ a haN rfl r reg root oldSource.fup
   let e := (raw.parent c).direction.opposite
   change (history.placement c).position = nbr r.position e at position
-  change 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw r.tile (history.placement c).tile e at positive
+  change 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw r.tile
+      (history.placement c).tile e at positive
   have notInput : e ≠ Tile.Construction.Passes.Fup.Contact.R root.side input := by
     intro equal
     apply fresh
@@ -2040,7 +2192,8 @@ theorem raw_fup_fan_node (T : Tower raw N) (c : history.NonseedOccurrence)
     have successor : Dispatch.SourceSuccessor r after := by
       refine ⟨graph,hparent,predecessor,?_,?_⟩
       · rw [face,← childPosition,position,nbr_nbr_opposite]
-      · obtain ⟨label,hparentTile,hchild⟩ := Tile.Construction.Orientation.Projection.positive_faces _ _ _ positive
+      · obtain ⟨label,hparentTile,hchild⟩ := Tile.Construction.Orientation.Projection.positive_faces
+          _ _ _ positive
         refine ⟨label,?_,?_⟩
         · rw [face,← childTile]
           exact hchild
@@ -2076,7 +2229,8 @@ theorem raw_fup_head_admitted (raw : RawSkeleton history) {N : Nat} (T : Tower r
     (root : Dispatch.Root) (pass : Fin 9) (source : r.source = .fupHead root pass) :
     Admitted raw c (prevOf T c hc) := by
   by_cases hasNext : pass.val < 8
-  · exact raw_fup_nonfinal_head_admitted raw T c hc a ha parent r registered root pass source hasNext
+  · exact raw_fup_nonfinal_head_admitted raw T c hc a ha parent r registered root pass source
+      hasNext
   · have final : pass = 8 := Fin.ext (by have := pass.isLt; omega)
     subst pass
     by_cases nonterminal : r.index.val+1 < r.source.moves.length
@@ -2109,8 +2263,10 @@ theorem raw_fup_return_total_admitted (raw : RawSkeleton history) {N : Nat} (T :
       (∃ s : Fin (root.fupWord pass).bits.length, r.source = .fupSegment root pass s) ∨
       r.source = .fupHead root pass) : Admitted raw c (prevOf T c hc) := by
   rcases source with first | middle | head
-  · exact raw_fup_prefix_segment_admitted raw T c hc a ha parent r registered root pass (Or.inl first)
-  · exact raw_fup_prefix_segment_admitted raw T c hc a ha parent r registered root pass (Or.inr middle)
+  · exact raw_fup_prefix_segment_admitted raw T c hc a ha parent r registered root pass
+      (Or.inl first)
+  · exact raw_fup_prefix_segment_admitted raw T c hc a ha parent r registered root pass
+      (Or.inr middle)
   · exact raw_fup_head_admitted raw T c hc a ha parent r registered root pass head
 
 end

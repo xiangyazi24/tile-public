@@ -91,7 +91,8 @@ theorem chainTmpl_shallow_check (K : CKind) :
     -- the other templates: their boxes suffice
     refine decide_eq_true ?_
     have h := Tile.Construction.Chain.TemplateBoxes.chainTmpl_box _ t ht
-    simp only [Tile.Construction.Chain.TemplateBoxes.InChainBox, Tile.Construction.Chain.TemplateBoxes.chainLo,
+    simp only [Tile.Construction.Chain.TemplateBoxes.InChainBox,
+        Tile.Construction.Chain.TemplateBoxes.chainLo,
       Tile.Construction.Chain.TemplateBoxes.chainHi, Tile.Construction.Chain.Chain.Entry.cell] at h
     omega
 
@@ -110,14 +111,18 @@ theorem chainIdx_shallow_xy {n M : ℕ} {x : IdxEntry}
     (-3 : ℤ) ≤ keyPos x.1 0 ∧
       keyPos x.1 0 ≤ 32 * Lz n + 1 ∧
       2 ≤ keyPos x.1 1 ∧ keyPos x.1 1 ≤ 8 := by
-  simp only [Tile.Construction.Intake.LaneExtra.keyPos_0, Tile.Construction.Intake.LaneExtra.keyPos_1]
+  simp only [Tile.Construction.Intake.LaneExtra.keyPos_0,
+      Tile.Construction.Intake.LaneExtra.keyPos_1]
   have hx' :
       x ∈ chainRouteIdx
-        (Tile.Construction.Chain.ProbeTailScheduleEntryPieces.chainParts (Tile.Construction.Model.PayloadScale.r5C n) M) := by
-    simpa [Tile.Construction.Probe.ScheduleIdx.chainIdx, Tile.Construction.Chain.ProbeTailScheduleEntryPieces.chainParts] using hx
+        (Tile.Construction.Chain.ProbeTailScheduleEntryPieces.chainParts
+            (Tile.Construction.Model.PayloadScale.r5C n) M) := by
+    simpa [Tile.Construction.Probe.ScheduleIdx.chainIdx,
+        Tile.Construction.Chain.ProbeTailScheduleEntryPieces.chainParts] using hx
   obtain ⟨part, hpart, t, ht, hcoord⟩ :=
     Tile.Construction.Intake.LaneExtra.mem_chainRouteIdx
-      (Tile.Construction.Chain.ProbeTailScheduleEntryPieces.chainParts (Tile.Construction.Model.PayloadScale.r5C n) M) x hx'
+      (Tile.Construction.Chain.ProbeTailScheduleEntryPieces.chainParts
+          (Tile.Construction.Model.PayloadScale.r5C n) M) x hx'
   rcases part with ⟨K, c⟩
   have hty : t.2.1 ≤ 8 := by
     rw [hcoord] at hy
@@ -151,11 +156,14 @@ theorem chainIdx_shallow_inLaneBox {n M : ℕ} {x : IdxEntry}
   have hxy := chainIdx_shallow_xy hx hy
   have hx' :
       x ∈ chainRouteIdx
-        (Tile.Construction.Chain.ProbeTailScheduleEntryPieces.chainParts (Tile.Construction.Model.PayloadScale.r5C n) M) := by
-    simpa [Tile.Construction.Probe.ScheduleIdx.chainIdx, Tile.Construction.Chain.ProbeTailScheduleEntryPieces.chainParts] using hx
+        (Tile.Construction.Chain.ProbeTailScheduleEntryPieces.chainParts
+            (Tile.Construction.Model.PayloadScale.r5C n) M) := by
+    simpa [Tile.Construction.Probe.ScheduleIdx.chainIdx,
+        Tile.Construction.Chain.ProbeTailScheduleEntryPieces.chainParts] using hx
   have hyz :=
     Tile.Construction.Intake.LaneExtra.chainRouteIdx_box
-      (Tile.Construction.Chain.ProbeTailScheduleEntryPieces.chainParts (Tile.Construction.Model.PayloadScale.r5C n) M) x hx'
+      (Tile.Construction.Chain.ProbeTailScheduleEntryPieces.chainParts
+          (Tile.Construction.Model.PayloadScale.r5C n) M) x hx'
   have hCL :
       (Tile.Construction.Model.PayloadScale.r5C n : ℤ) + 2 = Lz n := by
     have h :=
@@ -197,7 +205,8 @@ theorem offFace_depth {n : ℕ} {q : Position 3}
   fin_cases s <;> fin_cases f <;>
     simp [Tile.Construction.Native.RetentionNotch.depthOf, Tile.Construction.Intake.Lane.lanePt,
       Tile.Construction.Model.ServiceInstallLayout.rotSide,
-      Tile.Construction.Model.ServiceInstallLayout.gX, Tile.Construction.Model.ServiceInstallLayout.gY] at hne ⊢ <;>
+      Tile.Construction.Model.ServiceInstallLayout.gX,
+          Tile.Construction.Model.ServiceInstallLayout.gY] at hne ⊢ <;>
     omega
 
 /-! ## 3. Global face/source normalization -/

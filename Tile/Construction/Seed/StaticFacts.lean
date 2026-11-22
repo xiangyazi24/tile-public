@@ -246,7 +246,8 @@ code, all four branches, no word restriction:
 
 No `sorry`, `axiom` or `native_decide`.  One `decide`, on two literal label strings (the seed
 gate's `zp` label against the parity-`o` launch, per frame); no `decide` over stock or
-generated tables (the template boxes used are the committed `Tile.Construction.Probe.RegionBounds` checks).
+generated tables (the template boxes used are the committed `Tile.Construction.Probe.RegionBounds`
+checks).
 -/
 
 set_option autoImplicit false
@@ -268,7 +269,8 @@ open Tile.Construction.Native.KeysClaims (nD)
 either the bottom lane row `z = -32` on the axis, or the centre column `(0, 0, z)`. -/
 def SeedQ (n : ℕ) (w : List Bool) (q : Position 3) : Prop :=
   SideOK n w (q 0) (q 1) (q 2) ∧
-    (q 1 ≤ Tile.Construction.Model.Repr.halfScale n → q 0 = 0 ∧ (q 2 = -32 ∨ (q 1 = 0 ∧ -32 ≤ q 2 ∧ q 2 ≤ -14)))
+    (q 1 ≤ Tile.Construction.Model.Repr.halfScale n → q 0 = 0 ∧
+        (q 2 = -32 ∨ (q 1 = 0 ∧ -32 ≤ q 2 ∧ q 2 ≤ -14)))
 
 theorem seedQ_lane (n : ℕ) (w : List Bool) {q : Position 3} (hq : q ∈ lanePath n) :
     SeedQ n w q := by
@@ -283,17 +285,21 @@ theorem seedQ_lane (n : ℕ) (w : List Bool) {q : Position 3} (hq : q ∈ lanePa
     · obtain ⟨j, -, rfl⟩ := List.mem_map.mp hq
       exact ⟨rfl, Or.inl rfl⟩
     · obtain ⟨j, -, rfl⟩ := List.mem_map.mp hq
-      simp only [Tile.Construction.Seed.MacroSeedCensus.pos, Matrix.cons_val_zero, Matrix.cons_val_one,
+      simp only [Tile.Construction.Seed.MacroSeedCensus.pos, Matrix.cons_val_zero,
+          Matrix.cons_val_one,
         Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons] at hy
       omega
   · obtain ⟨j, -, rfl⟩ := List.mem_map.mp hq
-    simp only [Tile.Construction.Seed.MacroSeedCensus.pos, Matrix.cons_val_zero, Matrix.cons_val_one,
+    simp only [Tile.Construction.Seed.MacroSeedCensus.pos, Matrix.cons_val_zero,
+        Matrix.cons_val_one,
       Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons] at hy
     omega
 
-theorem seedQ_residue (n : ℕ) {w : List Bool} (hlen : w.length = Tile.Construction.Model.Scale.wordLengthR5 n)
+theorem seedQ_residue (n : ℕ) {w : List Bool} (hlen : w.length =
+    Tile.Construction.Model.Scale.wordLengthR5 n)
     {q : Position 3}
-    (hq : q ∈ (Tile.Construction.Seed.Columns.seedManifest Tile.Construction.Seed.MacroSeedBranch.branchTemplates
+    (hq : q ∈ (Tile.Construction.Seed.Columns.seedManifest
+        Tile.Construction.Seed.MacroSeedBranch.branchTemplates
       (Tile.Construction.Seed.MacroSeedLane.resOrigin n) w).map (·.position)) :
     SeedQ n w q := by
   refine ⟨sideOK_residue n hlen hq, fun hy => ?_⟩
@@ -301,9 +307,11 @@ theorem seedQ_residue (n : ℕ) {w : List Bool} (hlen : w.length = Tile.Construc
   obtain ⟨cell, hc, rfl⟩ := List.mem_map.mp hq
   obtain ⟨i, -, e, he, rfl⟩ := Tile.Construction.Seed.Columns.mem_seedManifest.mp hc
   have hb := Tile.Construction.Seed.MacroSeedBranch.branchTemplates_bounds _ _ _ e he
-  have hy' : (Tile.Construction.Seed.Columns.colCell (Tile.Construction.Seed.MacroSeedLane.resOrigin n) i e).position 1 =
+  have hy' : (Tile.Construction.Seed.Columns.colCell
+      (Tile.Construction.Seed.MacroSeedLane.resOrigin n) i e).position 1 =
       Tile.Construction.Model.Repr.halfScale n + 97 + e.y := by
-    simp [Tile.Construction.Seed.Columns.colCell, Tile.Construction.Seed.Columns.cellPos, Tile.Construction.Seed.MacroSeedLane.resOrigin, Tile.Construction.Seed.Columns.pos,
+    simp [Tile.Construction.Seed.Columns.colCell, Tile.Construction.Seed.Columns.cellPos,
+        Tile.Construction.Seed.MacroSeedLane.resOrigin, Tile.Construction.Seed.Columns.pos,
       Tile.Construction.Seed.MacroSeedCensus.pos]
   rw [hy'] at hy
   omega
@@ -317,7 +325,8 @@ theorem seedQ_axis (n : ℕ) (w : List Bool) {q : Position 3} (h0 : q 0 = 0) (h1
   exact sideOK_axis n w le_rfl (by omega) hz0 hz
 
 theorem centreRel_coords : Tile.Construction.Seed.MacroSeedProgram.centreRel 0 = 0 ∧
-    Tile.Construction.Seed.MacroSeedProgram.centreRel 1 = 0 ∧ Tile.Construction.Seed.MacroSeedProgram.centreRel 2 = -14 :=
+    Tile.Construction.Seed.MacroSeedProgram.centreRel 1 = 0 ∧
+        Tile.Construction.Seed.MacroSeedProgram.centreRel 2 = -14 :=
   ⟨rfl, rfl, rfl⟩
 
 variable (code : CanonicalTargetCode 2) (hcode : code.Valid) (hseed : code.seed.length = 1)
@@ -331,22 +340,28 @@ and a cell outside the seed block (`y > H`) belongs to an emitted branch. -/
 theorem seed_cell_cases {p : Cell}
     (hp : (nD code hcode hseed scalePred decoder).simulator.seedState.1 p ≠ none) :
     ∃ (k : Fin 4) (q : Position 3),
-      p = at_ code.tiles.length (Tile.Construction.Model.ServiceInstallLayout.slice.embed (Y₀ code hseed))
+      p = at_ code.tiles.length (Tile.Construction.Model.ServiceInstallLayout.slice.embed
+          (Y₀ code hseed))
         (rho k q 0, rho k q 1, rho k q 2) ∧
-      SeedQ code.tiles.length ((Tile.Construction.Seed.CodeBuilderSeedInput.ofSingleton code hseed).words hcode k) q ∧
+      SeedQ code.tiles.length ((Tile.Construction.Seed.CodeBuilderSeedInput.ofSingleton code
+          hseed).words hcode k) q ∧
       (Tile.Construction.Model.Repr.halfScale code.tiles.length < q 1 →
-        (Tile.Construction.Seed.CodeBuilderSeedInput.ofSingleton code hseed).mask hcode k = true) := by
+        (Tile.Construction.Seed.CodeBuilderSeedInput.ofSingleton code hseed).mask hcode k =
+            true) := by
   have hrho0 : ∀ q : Position 3, rho 0 q = q := by
     intro q; funext i; fin_cases i <;> rfl
-  have hlen := (Tile.Construction.Seed.CodeBuilderSeedInput.ofSingleton code hseed).words_length hcode
-  rw [Tile.Construction.Seed.MacroSeedLane.simulator_seedState (nD code hcode hseed scalePred decoder)] at hp
+  have hlen := (Tile.Construction.Seed.CodeBuilderSeedInput.ofSingleton code hseed).words_length
+      hcode
+  rw [Tile.Construction.Seed.MacroSeedLane.simulator_seedState
+      (nD code hcode hseed scalePred decoder)] at hp
   obtain ⟨τ, hτ⟩ := Option.ne_none_iff_exists'.mp hp
   obtain ⟨entry, hmem, hpos, -⟩ := ProgramData.decodeSeed_eq_some hτ
   rw [Tile.Construction.Take.AuthNative.native_program_seed code hcode hseed scalePred decoder,
     Tile.Construction.Seed.MacroSeedProgram.r5SeedList, List.mem_cons] at hmem
   rcases hmem with rfl | hmem
   · refine ⟨0, Tile.Construction.Seed.MacroSeedProgram.centreRel, ?_, ?_, fun h => absurd h ?_⟩
-    · rw [← hpos, Tile.Construction.Seed.MacroSeedProgram.position_posCode, Tile.Construction.Seed.MacroSeedLane.placeR5_eq_at, hrho0]
+    · rw [← hpos, Tile.Construction.Seed.MacroSeedProgram.position_posCode,
+        Tile.Construction.Seed.MacroSeedLane.placeR5_eq_at, hrho0]
       rfl
     · exact seedQ_axis _ _ centreRel_coords.1 centreRel_coords.2.1
         (by rw [centreRel_coords.2.2]; omega) (by rw [centreRel_coords.2.2])
@@ -355,9 +370,11 @@ theorem seed_cell_cases {p : Cell}
       have h1 := centreRel_coords.2.1
       omega
   · obtain ⟨r, hr, rfl⟩ := List.mem_map.mp hmem
-    have hp' : p = at_ code.tiles.length (Tile.Construction.Model.ServiceInstallLayout.slice.embed (Y₀ code hseed))
+    have hp' : p = at_ code.tiles.length (Tile.Construction.Model.ServiceInstallLayout.slice.embed
+        (Y₀ code hseed))
         (r 0, r 1, r 2) := by
-      rw [← hpos, Tile.Construction.Seed.MacroSeedProgram.position_posCode, Tile.Construction.Seed.MacroSeedLane.placeR5_eq_at]
+      rw [← hpos, Tile.Construction.Seed.MacroSeedProgram.position_posCode,
+          Tile.Construction.Seed.MacroSeedLane.placeR5_eq_at]
       rfl
     unfold Tile.Construction.Seed.MacroSeedProgram.seedRelM at hr
     rcases List.mem_append.mp hr with ht | hr
@@ -365,9 +382,11 @@ theorem seed_cell_cases {p : Cell}
       obtain ⟨j, hj, rfl⟩ := List.mem_map.mp ht
       have hj' := List.mem_range.mp hj
       refine ⟨0, _, by rw [hp', hrho0], seedQ_axis _ _ rfl rfl
-        (by simp only [Tile.Construction.Seed.MacroSeedCensus.pos, Matrix.cons_val_two, Matrix.tail_cons,
+        (by simp only [Tile.Construction.Seed.MacroSeedCensus.pos, Matrix.cons_val_two,
+            Matrix.tail_cons,
           Matrix.head_cons]; omega)
-        (by simp only [Tile.Construction.Seed.MacroSeedCensus.pos, Matrix.cons_val_two, Matrix.tail_cons,
+        (by simp only [Tile.Construction.Seed.MacroSeedCensus.pos, Matrix.cons_val_two,
+            Matrix.tail_cons,
           Matrix.head_cons]; omega), fun h => ?_⟩
       exfalso
       have := half_ge code.tiles.length
@@ -376,7 +395,8 @@ theorem seed_cell_cases {p : Cell}
       have := Lz_nonneg code.tiles.length
       omega
     · obtain ⟨k, -, hk⟩ := List.mem_flatMap.mp hr
-      by_cases hm : (Tile.Construction.Seed.CodeBuilderSeedInput.ofSingleton code hseed).mask hcode k = true
+      by_cases hm : (Tile.Construction.Seed.CodeBuilderSeedInput.ofSingleton code hseed).mask hcode
+          k = true
       · rw [if_pos hm] at hk
         obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hk
         refine ⟨k, q, hp', ?_, fun _ => hm⟩
@@ -407,10 +427,13 @@ theorem d_cases {H d a b : ℤ} (hH : 671 ≤ H) (h : a = b + 2 * H * d) (ha0 : 
 whose coordinates differ from `w` by `2H·(b - Y₀)` in the plane, with `b - Y₀ ∈ {-1,0,1}²`. -/
 theorem seed_hit {p : Cell}
     (hp : (nD code hcode hseed scalePred decoder).simulator.seedState.1 p ≠ none)
-    (b : Macro) (w : Tile.Construction.Model.Scale.Pt) (hw : InCube (Tile.Construction.Model.Repr.halfScale code.tiles.length) w)
-    (hpw : p = at_ code.tiles.length (Tile.Construction.Model.ServiceInstallLayout.slice.embed b) w) :
+    (b : Macro) (w : Tile.Construction.Model.Scale.Pt)
+        (hw : InCube (Tile.Construction.Model.Repr.halfScale code.tiles.length) w)
+    (hpw : p = at_ code.tiles.length (Tile.Construction.Model.ServiceInstallLayout.slice.embed b)
+        w) :
     ∃ (k : Fin 4) (q : Position 3) (d0 d1 : ℤ),
-      SeedQ code.tiles.length ((Tile.Construction.Seed.CodeBuilderSeedInput.ofSingleton code hseed).words hcode k) q ∧
+      SeedQ code.tiles.length ((Tile.Construction.Seed.CodeBuilderSeedInput.ofSingleton code
+          hseed).words hcode k) q ∧
       (Tile.Construction.Model.Repr.halfScale code.tiles.length < q 1 →
         (Tile.Construction.Seed.CodeBuilderSeedInput.ofSingleton code hseed).mask hcode k = true) ∧
       d0 = b 0 - Y₀ code hseed 0 ∧ d1 = b 1 - Y₀ code hseed 1 ∧
@@ -423,7 +446,8 @@ theorem seed_hit {p : Cell}
   have e0 := at_neighbour_eq hpq 0
   have e1 := at_neighbour_eq hpq 1
   have e2 := at_neighbour_eq hpq 2
-  simp only [vec, Tile.Construction.Model.ServiceInstallLayout.slice, Tile.Construction.Encoding.GridLayout.slice,
+  simp only [vec, Tile.Construction.Model.ServiceInstallLayout.slice,
+      Tile.Construction.Encoding.GridLayout.slice,
     SliceEmbedding.plane2In3, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
     Matrix.head_cons, Matrix.tail_cons, AddMonoidHom.coe_mk, ZeroHom.coe_mk] at e0 e1 e2
   have hH := half_ge code.tiles.length
@@ -433,11 +457,15 @@ theorem seed_hit {p : Cell}
   obtain ⟨w0, w1, w2⟩ := w
   simp only [InCube] at hw
   simp only at e0 e1 e2 ⊢
-  have hr : ∀ i : Fin 3, -(Tile.Construction.Model.Repr.halfScale code.tiles.length + 200) ≤ rho k q i ∧
+  have hr : ∀ i : Fin 3, -(Tile.Construction.Model.Repr.halfScale code.tiles.length + 200) ≤
+      rho k q i ∧
       rho k q i ≤ Tile.Construction.Model.Repr.halfScale code.tiles.length + 200 := by
     clear e0 e1 e2 hpq hpw
     intro i
-    fin_cases k <;> fin_cases i <;> simp [rho, Tile.Construction.Seed.MacroSeedCensus.pos] <;> constructor <;> omega
+    fin_cases
+        k <;> fin_cases
+                i <;> simp [rho,
+                        Tile.Construction.Seed.MacroSeedCensus.pos] <;> constructor <;> omega
   refine ⟨k, q, _, _, hQ', hm, rfl, rfl, ?_, ?_, by linarith, by linarith, by linarith⟩
   · exact d_cases (by omega) e0 (hr 0).1 (hr 0).2 (by omega) (by omega)
   · exact d_cases (by omega) e1 (hr 1).1 (hr 1).2 (by omega) (by omega)

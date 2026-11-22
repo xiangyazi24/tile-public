@@ -56,19 +56,30 @@ theorem isPath_E : IsPath sys pathE := by
     have hi' : i < 9 := by have : i + 1 < 10 := by simpa [pathE] using hi
                            omega
     interval_cases i
-    · exact interacts_of _ _ west (by funext k; fin_cases k <;> simp [west, Direction.step, AxisSign.coefficient])
-    · exact interacts_of _ _ south (by funext k; fin_cases k <;> simp [south, Direction.step, AxisSign.coefficient])
-    · exact interacts_of _ _ east (by funext k; fin_cases k <;> simp [east, Direction.step, AxisSign.coefficient])
-    · exact interacts_of _ _ east (by funext k; fin_cases k <;> simp [east, Direction.step, AxisSign.coefficient])
-    · exact interacts_of _ _ north (by funext k; fin_cases k <;> simp [north, Direction.step, AxisSign.coefficient])
-    · exact interacts_of _ _ north (by funext k; fin_cases k <;> simp [north, Direction.step, AxisSign.coefficient])
-    · exact interacts_of _ _ north (by funext k; fin_cases k <;> simp [north, Direction.step, AxisSign.coefficient])
-    · exact interacts_of _ _ west (by funext k; fin_cases k <;> simp [west, Direction.step, AxisSign.coefficient])
-    · exact interacts_of _ _ west (by funext k; fin_cases k <;> simp [west, Direction.step, AxisSign.coefficient])
+    · exact interacts_of _ _ west (by funext k; fin_cases
+                                        k <;> simp [west, Direction.step, AxisSign.coefficient])
+    · exact interacts_of _ _ south (by funext k; fin_cases
+                                        k <;> simp [south, Direction.step, AxisSign.coefficient])
+    · exact interacts_of _ _ east (by funext k; fin_cases
+                                        k <;> simp [east, Direction.step, AxisSign.coefficient])
+    · exact interacts_of _ _ east (by funext k; fin_cases
+                                        k <;> simp [east, Direction.step, AxisSign.coefficient])
+    · exact interacts_of _ _ north (by funext k; fin_cases
+                                        k <;> simp [north, Direction.step, AxisSign.coefficient])
+    · exact interacts_of _ _ north (by funext k; fin_cases
+                                        k <;> simp [north, Direction.step, AxisSign.coefficient])
+    · exact interacts_of _ _ north (by funext k; fin_cases
+                                        k <;> simp [north, Direction.step, AxisSign.coefficient])
+    · exact interacts_of _ _ west (by funext k; fin_cases
+                                        k <;> simp [west, Direction.step, AxisSign.coefficient])
+    · exact interacts_of _ _ west (by funext k; fin_cases
+                                        k <;> simp [west, Direction.step, AxisSign.coefficient])
   · intro i j hi hj h
     have hi' : i < 10 := by simpa [pathE] using hi
     have hj' : j < 10 := by simpa [pathE] using hj
-    interval_cases i <;> interval_cases j <;> first | rfl | (exfalso; simp [ps, tl, pathE, funext_iff, Fin.forall_fin_two] at h)
+    interval_cases i <;> interval_cases j <;> first | rfl | (exfalso; simp
+                                                                [ps, tl, pathE, funext_iff,
+                                                                Fin.forall_fin_two] at h)
 
 theorem isPath_W : IsPath sys pathW := by
   refine ⟨?_, ?_⟩
@@ -76,19 +87,30 @@ theorem isPath_W : IsPath sys pathW := by
     have hi' : i < 9 := by have : i + 1 < 10 := by simpa [pathW] using hi
                            omega
     interval_cases i
-    · exact interacts_of _ _ east (by funext k; fin_cases k <;> simp [east, Direction.step, AxisSign.coefficient])
-    · exact interacts_of _ _ south (by funext k; fin_cases k <;> simp [south, Direction.step, AxisSign.coefficient])
-    · exact interacts_of _ _ west (by funext k; fin_cases k <;> simp [west, Direction.step, AxisSign.coefficient])
-    · exact interacts_of _ _ west (by funext k; fin_cases k <;> simp [west, Direction.step, AxisSign.coefficient])
-    · exact interacts_of _ _ north (by funext k; fin_cases k <;> simp [north, Direction.step, AxisSign.coefficient])
-    · exact interacts_of _ _ north (by funext k; fin_cases k <;> simp [north, Direction.step, AxisSign.coefficient])
-    · exact interacts_of _ _ north (by funext k; fin_cases k <;> simp [north, Direction.step, AxisSign.coefficient])
-    · exact interacts_of _ _ east (by funext k; fin_cases k <;> simp [east, Direction.step, AxisSign.coefficient])
-    · exact interacts_of _ _ east (by funext k; fin_cases k <;> simp [east, Direction.step, AxisSign.coefficient])
+    · exact interacts_of _ _ east (by funext k; fin_cases
+                                        k <;> simp [east, Direction.step, AxisSign.coefficient])
+    · exact interacts_of _ _ south (by funext k; fin_cases
+                                        k <;> simp [south, Direction.step, AxisSign.coefficient])
+    · exact interacts_of _ _ west (by funext k; fin_cases
+                                        k <;> simp [west, Direction.step, AxisSign.coefficient])
+    · exact interacts_of _ _ west (by funext k; fin_cases
+                                        k <;> simp [west, Direction.step, AxisSign.coefficient])
+    · exact interacts_of _ _ north (by funext k; fin_cases
+                                        k <;> simp [north, Direction.step, AxisSign.coefficient])
+    · exact interacts_of _ _ north (by funext k; fin_cases
+                                        k <;> simp [north, Direction.step, AxisSign.coefficient])
+    · exact interacts_of _ _ north (by funext k; fin_cases
+                                        k <;> simp [north, Direction.step, AxisSign.coefficient])
+    · exact interacts_of _ _ east (by funext k; fin_cases
+                                        k <;> simp [east, Direction.step, AxisSign.coefficient])
+    · exact interacts_of _ _ east (by funext k; fin_cases
+                                        k <;> simp [east, Direction.step, AxisSign.coefficient])
   · intro i j hi hj h
     have hi' : i < 10 := by simpa [pathW] using hi
     have hj' : j < 10 := by simpa [pathW] using hj
-    interval_cases i <;> interval_cases j <;> first | rfl | (exfalso; simp [ps, tl, pathW, funext_iff, Fin.forall_fin_two] at h)
+    interval_cases i <;> interval_cases j <;> first | rfl | (exfalso; simp
+                                                                [ps, tl, pathW, funext_iff,
+                                                                Fin.forall_fin_two] at h)
 
 theorem growsFrom_E : GrowsFrom sys sys.seedState pathE := by
   refine ⟨isPath_E, by simp [pathE], ?_, ?_, ?_⟩
@@ -99,8 +121,10 @@ theorem growsFrom_E : GrowsFrom sys sys.seedState pathE := by
     rcases ha with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
       simp [funext_iff, Fin.forall_fin_two]
   · refine ⟨![0, -1], tile, ?_, ?_⟩
-    · exact (System.SingletonRoot.raw_root (![0, -1] : Pos) tile : System.SingletonRoot.raw (![0, -1] : Pos) tile (![0, -1] : Pos) = some tile)
-    · exact interacts_of _ _ south (by funext k; fin_cases k <;> simp [south, Direction.step, AxisSign.coefficient])
+    · exact (System.SingletonRoot.raw_root (![0, -1] : Pos) tile :
+        System.SingletonRoot.raw (![0, -1] : Pos) tile (![0, -1] : Pos) = some tile)
+    · exact interacts_of _ _ south (by funext k; fin_cases
+                                        k <;> simp [south, Direction.step, AxisSign.coefficient])
   · intro a ha
     simp only [pathE, List.mem_cons, List.not_mem_nil, or_false] at ha
     rcases ha with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp [sys]
@@ -114,8 +138,10 @@ theorem growsFrom_W : GrowsFrom sys sys.seedState pathW := by
     rcases ha with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
       simp [funext_iff, Fin.forall_fin_two]
   · refine ⟨![0, -1], tile, ?_, ?_⟩
-    · exact (System.SingletonRoot.raw_root (![0, -1] : Pos) tile : System.SingletonRoot.raw (![0, -1] : Pos) tile (![0, -1] : Pos) = some tile)
-    · exact interacts_of _ _ south (by funext k; fin_cases k <;> simp [south, Direction.step, AxisSign.coefficient])
+    · exact (System.SingletonRoot.raw_root (![0, -1] : Pos) tile :
+        System.SingletonRoot.raw (![0, -1] : Pos) tile (![0, -1] : Pos) = some tile)
+    · exact interacts_of _ _ south (by funext k; fin_cases
+                                        k <;> simp [south, Direction.step, AxisSign.coefficient])
   · intro a ha
     simp only [pathW, List.mem_cons, List.not_mem_nil, or_false] at ha
     rcases ha with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp [sys]
@@ -142,7 +168,8 @@ theorem vside_E (i : ℕ) (hi : i = 7 ∨ i = 8) : VSide pathE .plus i := by
       have hj' : j < 9 := by have : j + 1 < 10 := by simpa [HasGlue, pathE] using hj
                              omega
       interval_cases j <;> simp_all [mid2, ps, tl, pathE]
-    · funext k; fin_cases k <;> simp [ps, tl, pathE, Side.dir, east, Direction.step, AxisSign.coefficient]
+    · funext k; fin_cases k <;> simp [ps, tl, pathE, Side.dir, east, Direction.step,
+        AxisSign.coefficient]
 
 theorem vside_W (i : ℕ) (hi : i = 7 ∨ i = 8) : VSide pathW .minus i := by
   rcases hi with rfl | rfl <;>
@@ -152,7 +179,8 @@ theorem vside_W (i : ℕ) (hi : i = 7 ∨ i = 8) : VSide pathW .minus i := by
       have hj' : j < 9 := by have : j + 1 < 10 := by simpa [HasGlue, pathW] using hj
                              omega
       interval_cases j <;> simp_all [mid2, ps, tl, pathW]
-    · funext k; fin_cases k <;> simp [ps, tl, pathW, Side.dir, west, Direction.step, AxisSign.coefficient]
+    · funext k; fin_cases k <;> simp [ps, tl, pathW, Side.dir, west, Direction.step,
+        AxisSign.coefficient]
 
 /-- Glue `0` is in `V^+` of the printed prefix `P_{0..8}`. -/
 theorem prefix_vside_E : VSide (pathE.take 9) .plus 0 := by
@@ -162,7 +190,8 @@ theorem prefix_vside_E : VSide (pathE.take 9) .plus 0 := by
     have hj' : j < 8 := by have : j + 1 < 9 := by simpa [HasGlue, pathE] using hj
                            omega
     interval_cases j <;> simp_all [mid2, ps, tl, pathE]
-  · funext k; fin_cases k <;> simp [ps, tl, pathE, Side.dir, east, Direction.step, AxisSign.coefficient]
+  · funext k; fin_cases k <;> simp [ps, tl, pathE, Side.dir, east, Direction.step,
+      AxisSign.coefficient]
 
 theorem prefix_vside_W : VSide (pathW.take 9) .minus 0 := by
   refine ⟨⟨by simp [HasGlue, pathW], ?_, ?_⟩, by simp [HasGlue, pathW], ?_⟩
@@ -171,7 +200,8 @@ theorem prefix_vside_W : VSide (pathW.take 9) .minus 0 := by
     have hj' : j < 8 := by have : j + 1 < 9 := by simpa [HasGlue, pathW] using hj
                            omega
     interval_cases j <;> simp_all [mid2, ps, tl, pathW]
-  · funext k; fin_cases k <;> simp [ps, tl, pathW, Side.dir, west, Direction.step, AxisSign.coefficient]
+  · funext k; fin_cases k <;> simp [ps, tl, pathW, Side.dir, west, Direction.step,
+      AxisSign.coefficient]
 
 /-- In the whole path (= the pump prefix) bond `8` lies directly below bond `0`. -/
 theorem not_vside_E : ¬ VSide pathE .plus 0 := by

@@ -120,13 +120,15 @@ theorem r5C_le_Lz (n : ℕ) : (r5C n : ℤ) ≤ Tile.Construction.Chain.Retentio
   unfold Tile.Construction.Chain.RetentionHome.Lz; exact_mod_cast r5C_le n
 
 /-- `r5C` is the Lean chain index of `R5Params.ofTargetSize`. -/
-theorem r5C_eq_chainN (n : ℕ) : r5C n = (Tile.Construction.Model.Params.ofTargetSize n).chainN := rfl
+theorem r5C_eq_chainN (n : ℕ) : r5C n = (Tile.Construction.Model.Params.ofTargetSize n).chainN :=
+    rfl
 
 theorem r5M_le_r5C (n : ℕ) : r5M n ≤ r5C n := by
   unfold r5M r5C Tile.Construction.Model.Scale.wordLengthR5 Tile.Construction.Model.Scale.wordLength
   omega
 
-theorem widths_pos (n : ℕ) : 1 ≤ (Tile.Construction.Model.Scale.widths n).1 ∧ 1 ≤ (Tile.Construction.Model.Scale.widths n).2 := by
+theorem widths_pos (n : ℕ) : 1 ≤ (Tile.Construction.Model.Scale.widths n).1 ∧ 1 ≤
+    (Tile.Construction.Model.Scale.widths n).2 := by
   rw [← Tile.Construction.Model.Scale.widths_fixed n]
   exact ⟨le_max_left _ _, le_max_left _ _⟩
 

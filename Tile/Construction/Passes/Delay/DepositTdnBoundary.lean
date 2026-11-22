@@ -17,13 +17,17 @@ TDN's last-pass Q6SER launch and its actual installed frame renderer. -/
 set_option autoImplicit false
 namespace Tile.Construction.Passes.Delay.DepositTdnBoundary
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Passes.Delay.DepositPrefixForeign Tile.Construction.Passes.Delay.DepositCatalogForeign Tile.Construction.Passes.Delay.DepositCatalogSources
+open Tile.Construction.Passes.Delay.DepositPrefixForeign
+open Tile.Construction.Passes.Delay.DepositCatalogForeign
+open Tile.Construction.Passes.Delay.DepositCatalogSources
 open Tile.Construction.Passes.Tdn.Core
 
 theorem tdn_lo_head (j : Tile.Construction.Passes.Tdn.Core.Pass) (p : Bool) (n : Nat) :
     Head (Tile.Construction.Passes.Tdn.Core.lo j p n) := by
-  cases p <;> dsimp only [Tile.Construction.Passes.Tdn.Core.lo,Tile.Construction.Passes.Tdn.Core.northBase,
-    Tile.Construction.Passes.Tdn.Core.parityName,Tile.Construction.Passes.Tdn.Core.stateName,Tile.Construction.Passes.Tdn.Core.passName] <;>
+  cases p <;> dsimp only [Tile.Construction.Passes.Tdn.Core.lo,
+      Tile.Construction.Passes.Tdn.Core.northBase,
+    Tile.Construction.Passes.Tdn.Core.parityName,Tile.Construction.Passes.Tdn.Core.stateName,
+        Tile.Construction.Passes.Tdn.Core.passName] <;>
     q6foreign_head_tac
 
 theorem tdn_guideIn_head (j : Tile.Construction.Passes.Tdn.Core.Pass) (p : Bool) :
@@ -43,12 +47,14 @@ theorem tdn_guideFork_head (j : Tile.Construction.Passes.Tdn.Core.Pass) (p : Boo
 
 theorem tdn_reset_head (j : Tile.Construction.Passes.Tdn.Core.Pass) (p : Bool) :
     Head (Tile.Construction.Passes.Tdn.Core.resetStart j p) := by
-  cases p <;> dsimp only [Tile.Construction.Passes.Tdn.Core.resetStart,Tile.Construction.Passes.Tdn.Core.parityName,
+  cases p <;> dsimp only [Tile.Construction.Passes.Tdn.Core.resetStart,
+      Tile.Construction.Passes.Tdn.Core.parityName,
     Tile.Construction.Passes.Tdn.Core.keyName]
   all_goals split_ifs <;> q6foreign_head_tac
 
 theorem tdn_q6Launch_head (p : Bool) : Head (Tile.Construction.Passes.Tdn.Core.q6serLaunch p) := by
-  cases p <;> dsimp only [Tile.Construction.Passes.Tdn.Core.q6serLaunch,Tile.Construction.Passes.Tdn.Core.northBase,
+  cases p <;> dsimp only [Tile.Construction.Passes.Tdn.Core.q6serLaunch,
+      Tile.Construction.Passes.Tdn.Core.northBase,
     Tile.Construction.Passes.Tdn.Core.parityName] <;> q6foreign_head_tac
 
 theorem tdn_nextLaunch_head (j : Tile.Construction.Passes.Tdn.Core.Pass) (p : Bool) :
@@ -58,7 +64,8 @@ theorem tdn_nextLaunch_head (j : Tile.Construction.Passes.Tdn.Core.Pass) (p : Bo
   · exact tdn_lo_head _ _ _
   · exact tdn_q6Launch_head _
 
-theorem tdn_shear_head (s : String) (n : Nat) : Head (Tile.Construction.Passes.Tdn.Core.shearSpelling s n) := by
+theorem tdn_shear_head (s : String) (n : Nat) : Head
+    (Tile.Construction.Passes.Tdn.Core.shearSpelling s n) := by
   dsimp only [Tile.Construction.Passes.Tdn.Core.shearSpelling]
   q6foreign_head_tac
 
@@ -69,22 +76,26 @@ theorem tdn_baseLab_head (family : String) (fields : List String)
     Head (Tile.Construction.Passes.Tdn.Station.baseLab family fields) := by
   have h := ((hf.append (String.intercalate "," fields)).append "]").append "]]"
   apply Head.of_prefix
-  dsimp only [Tile.Construction.Passes.Tdn.Station.baseLab,Tile.Construction.Passes.Tdn.Core.northBase,
+  dsimp only [Tile.Construction.Passes.Tdn.Station.baseLab,
+      Tile.Construction.Passes.Tdn.Core.northBase,
     Tile.Construction.Passes.Tdn.Station.rawLab]
   simpa only [String.append_assoc] using h
 
 theorem tdn_localLab_head (j : Tile.Construction.Passes.Tdn.Core.Pass) (p : Bool)
     (family : String) (fields : List String)
     (hf : PrefixHead ("c43-r1-north[north17[base," ++ family ++ "[")) :
-    Head (Tile.Construction.Passes.Tdn.Station.localLab j p family fields) := tdn_baseLab_head _ _ hf
+    Head (Tile.Construction.Passes.Tdn.Station.localLab j p family fields) :=
+        tdn_baseLab_head _ _ hf
 
 theorem tdn_transitionLab_head (j : Tile.Construction.Passes.Tdn.Core.Pass) (p b : Bool)
     (family : String) (fields : List String)
     (hf : PrefixHead ("c43-r1-north[north17[base," ++ family ++ "[")) :
-    Head (Tile.Construction.Passes.Tdn.Station.transitionLab j p b family fields) := tdn_baseLab_head _ _ hf
+    Head (Tile.Construction.Passes.Tdn.Station.transitionLab j p b family fields) :=
+        tdn_baseLab_head _ _ hf
 
 theorem tdn_bridgeLab_head (j : Tile.Construction.Passes.Tdn.Core.Pass) (p b : Bool)
-    (n : Fin 2) (outgoing : Bool) : Head (Tile.Construction.Passes.Tdn.Station.bridgeLab j p b n outgoing) := by
+    (n : Fin 2) (outgoing : Bool) : Head (Tile.Construction.Passes.Tdn.Station.bridgeLab j p b n
+        outgoing) := by
   dsimp only [Tile.Construction.Passes.Tdn.Station.bridgeLab]
   q6foreign_head_tac
 
@@ -136,7 +147,8 @@ theorem serialTile_TS (xs : List Tile.Construction.Passes.Tdm.RouteFamily.Pt)
     (edge : Nat → String) (finalPort : Option (Direction 3 × String))
     (i : Fin xs.length) (hin : Head incoming) (hedge : ∀ n, Head (edge n))
     (hfin : ∀ d g, finalPort = some (d, g) → Head g) :
-    TS (Tile.Construction.Passes.Tdm.RouteFamily.serialTile xs producer incoming edge finalPort i) := by
+    TS (Tile.Construction.Passes.Tdm.RouteFamily.serialTile xs producer incoming edge finalPort
+        i) := by
   intro e l h
   simp only [Tile.Construction.Passes.Tdm.RouteFamily.serialTile] at h
   split at h
@@ -161,12 +173,14 @@ theorem routeLabel_head (j : Pass) (family : String) (fields : List String)
   apply Head.of_prefix
   have h := (((hf.append (String.intercalate "," fields)).append "]").append "#").append
     (keyName j)
-  dsimp only [Tile.Construction.Passes.Tdn.Route.routeLabel,Tile.Construction.Passes.Tdn.Route.keyed]
+  dsimp only [Tile.Construction.Passes.Tdn.Route.routeLabel,
+      Tile.Construction.Passes.Tdn.Route.keyed]
   simpa only [String.append_assoc] using h
 
 theorem tailEdge_head (j : Pass) (p : Bool) (i : Nat) :
     Head (Tile.Construction.Passes.Tdn.Route.tailEdge j p i) := by
-  dsimp only [Tile.Construction.Passes.Tdn.Route.tailEdge,Tile.Construction.Passes.Tdn.Route.routeLabel,
+  dsimp only [Tile.Construction.Passes.Tdn.Route.tailEdge,
+      Tile.Construction.Passes.Tdn.Route.routeLabel,
     Tile.Construction.Passes.Tdn.Route.keyed]
   simp only [String.intercalate_cons_cons,String.intercalate_singleton,
     ← String.append_assoc,String.reduceAppend]
@@ -174,7 +188,8 @@ theorem tailEdge_head (j : Pass) (p : Bool) (i : Nat) :
 
 theorem lowerEdge_head (j : Pass) (p : Bool) (first : Bool) (i : Nat) :
     Head (Tile.Construction.Passes.Tdn.Route.lowerEdge j p first i) := by
-  dsimp only [Tile.Construction.Passes.Tdn.Route.lowerEdge,Tile.Construction.Passes.Tdn.Route.routeLabel,
+  dsimp only [Tile.Construction.Passes.Tdn.Route.lowerEdge,
+      Tile.Construction.Passes.Tdn.Route.routeLabel,
     Tile.Construction.Passes.Tdn.Route.keyed]
   simp only [String.intercalate_cons_cons,String.intercalate_singleton,
     ← String.append_assoc,String.reduceAppend]
@@ -182,7 +197,8 @@ theorem lowerEdge_head (j : Pass) (p : Bool) (first : Bool) (i : Nat) :
 
 theorem westEdge_head (j : Pass) (p : Bool) (i : Nat) :
     Head (Tile.Construction.Passes.Tdn.Route.westEdge j p i) := by
-  dsimp only [Tile.Construction.Passes.Tdn.Route.westEdge,Tile.Construction.Passes.Tdn.Route.routeLabel,
+  dsimp only [Tile.Construction.Passes.Tdn.Route.westEdge,
+      Tile.Construction.Passes.Tdn.Route.routeLabel,
     Tile.Construction.Passes.Tdn.Route.keyed]
   simp only [String.intercalate_cons_cons,String.intercalate_singleton,
     ← String.append_assoc,String.reduceAppend]
@@ -190,7 +206,8 @@ theorem westEdge_head (j : Pass) (p : Bool) (i : Nat) :
 
 theorem headEdge_head (j : Pass) (p : Bool) (i : Nat) :
     Head (Tile.Construction.Passes.Tdn.Route.headEdge j p i) := by
-  dsimp only [Tile.Construction.Passes.Tdn.Route.headEdge,Tile.Construction.Passes.Tdn.Route.routeLabel,
+  dsimp only [Tile.Construction.Passes.Tdn.Route.headEdge,
+      Tile.Construction.Passes.Tdn.Route.routeLabel,
     Tile.Construction.Passes.Tdn.Route.keyed]
   simp only [String.intercalate_cons_cons,String.intercalate_singleton,
     ← String.append_assoc,String.reduceAppend]
@@ -198,7 +215,8 @@ theorem headEdge_head (j : Pass) (p : Bool) (i : Nat) :
 
 theorem tailFork_head (j : Pass) (p : Bool) :
     Head (Tile.Construction.Passes.Tdn.Route.tailFork j p) := by
-  cases p <;> dsimp only [Tile.Construction.Passes.Tdn.Route.tailFork,Tile.Construction.Passes.Tdn.Route.routeLabel,
+  cases p <;> dsimp only [Tile.Construction.Passes.Tdn.Route.tailFork,
+      Tile.Construction.Passes.Tdn.Route.routeLabel,
     Tile.Construction.Passes.Tdn.Route.keyed,parityName,keyName]
   all_goals simp only [Bool.false_eq_true,↓reduceIte,String.intercalate_singleton,
     ← String.append_assoc,String.reduceAppend]
@@ -357,7 +375,8 @@ theorem nativeStation_TS (j : Pass) (p : Bool) (b : Bool) :
       | (apply patchLo3_TS; tdn_ts_tac)
 
 open Tile.Construction.Passes.Tdn.Station in
-theorem outerBaseMove_TS (j : Pass) (p : Bool) (b : Bool) (m : Tile.Construction.Passes.Tdm.North.Move)
+theorem outerBaseMove_TS (j : Pass) (p : Bool) (b : Bool)
+    (m : Tile.Construction.Passes.Tdm.North.Move)
     (h : TS m.2) : TS (outerBaseMove j p b m).2 := by
   unfold outerBaseMove
   dsimp only
@@ -378,7 +397,8 @@ theorem stationBridge_TS (i : Tile.Construction.Passes.Tdn.Station.stationBridge
     TS (Tile.Construction.Passes.Tdn.Station.stationBridgeFamily.gen i) := by
   change TS (Tile.Construction.Passes.Tdn.Station.bridgeTile i.1.1.1 i.1.1.2 i.1.2 i.2.1 i.2.2)
   unfold Tile.Construction.Passes.Tdn.Station.bridgeTile
-  split <;> split <;> simp only [Tile.Construction.Passes.Tdn.Station.shearBridgeTile] <;> tdn_ts_tac
+  split <;> split <;> simp only
+                          [Tile.Construction.Passes.Tdn.Station.shearBridgeTile] <;> tdn_ts_tac
 
 /-! ## Guide and fork -/
 
@@ -477,7 +497,8 @@ theorem component_stock_TS :
   rw [Tile.Construction.Family.F0Tdn.component_stock] at ht
   simp only [Finset.mem_union] at ht
   rcases ht with ((hs | hg) | hf) | hr
-  · rw [Tile.Construction.Passes.Tdn.Station.shearedStationFamily, Tile.Construction.Family.Family.stock_union,
+  · rw [Tile.Construction.Passes.Tdn.Station.shearedStationFamily,
+      Tile.Construction.Family.Family.stock_union,
       Finset.mem_union] at hs
     rcases hs with hb | hb
     · exact stock_TS_of_gen stationBase_TS t hb
@@ -493,7 +514,8 @@ theorem component_head : FaceHead Tile.Construction.Family.F0Tdn.componentFamily
 
 /-- The exact installed standard-frame and renderer for the TDN summand. -/
 def tdnComponent (j : Fin 4) : Tile.Construction.Family.Family String :=
-  (Tile.Construction.Family.F0.tdnTagged.frame (Tile.Construction.Family.FrameAction.standard String) j).lift
+  (Tile.Construction.Family.F0.tdnTagged.frame (Tile.Construction.Family.FrameAction.standard
+      String) j).lift
     Tile.Construction.Family.F0TaggedCore.render
 
 theorem tdn_foreign (j : Fin 4) : Foreign (tdnComponent j) := by
@@ -503,7 +525,8 @@ theorem tdn_foreign (j : Fin 4) : Foreign (tdnComponent j) := by
     ((Tile.Construction.Family.FrameAction.standard String).rotateTile j
       (GlueLift.liftTile (Tile.Construction.Family.FrameAction.tag0 String)
         (Tile.Construction.Family.F0Tdn.componentFamily.gen i))) e = some s at h
-  rw [Tile.Construction.Passes.Delay.DepositTravelBoundary.plain_frame_tile,Tile.Construction.Frames.Frozen.tile_apply] at h
+  rw [Tile.Construction.Passes.Delay.DepositTravelBoundary.plain_frame_tile,
+      Tile.Construction.Frames.Frozen.tile_apply] at h
   obtain ⟨a,ha,he⟩ := Option.map_eq_some_iff.mp h
   refine ⟨a,j,head_separated a (component_head i _ a ha),?_⟩
   simpa only [Tile.Construction.Passes.Delay.DepositProbeTailBoundary.frozen_eq_frame] using he

@@ -23,9 +23,10 @@ set_option relaxedAutoImplicit false
 `MW17.thm_6_1`; the `20 (|U| + 1)` production negation of earlier versions follows from
 `MW17.not_equivalentProductions_flippedL`.
 
-Proof (`shapeFacts_false_of_wide_threshold`, on `MW17.ShapeFacts`): get `hbelow` (F5 `SeedBelow`), `hfin` (F9 `pu_finite_instance`) and the records
-(F13 `record_exists`); Theorem C (`Comb.combination`) gives a producible low `α` conflicting with
-every h-successful path; `false_of_equivalentProductions_blocker` (TERM1 + TERM2) closes.
+Proof (`shapeFacts_false_of_wide_threshold`, on `MW17.ShapeFacts`): get `hbelow` (F5 `SeedBelow`),
+`hfin` (F9 `pu_finite_instance`) and the records (F13 `record_exists`); Theorem C
+(`Comb.combination`) gives a producible low `α` conflicting with every h-successful path;
+`false_of_equivalentProductions_blocker` (TERM1 + TERM2) closes.
 -/
 
 namespace MW17.Final
@@ -58,9 +59,9 @@ theorem shapeFacts_false_of_wide_clearance {Label : Type v} [DecidableEq Label]
 
 /-- The core, on `ShapeFacts` only (no representation, no `EquivalentProductions`), at the
 threshold `20 (|U| + 1)`.  A proof target obtained by refactoring the internal proof of Theorem 6.1
-to consume `ShapeFacts`; `MW17.thm_6_1` is stated at `10 |U|` with the clean clauses and is proved from
-`shapeFacts_false_of_printed_threshold`, while this statement takes the strictly weaker hypothesis
-`ShapeFacts`. -/
+to consume `ShapeFacts`; `MW17.thm_6_1` is stated at `10 |U|` with the clean clauses and is proved
+from `shapeFacts_false_of_printed_threshold`, while this statement takes the strictly weaker
+hypothesis `ShapeFacts`. -/
 theorem shapeFacts_false_of_wide_threshold {Label : Type v} [DecidableEq Label]
     (S : Tile.ATAM.System 2 Label) (htemp : S.TemperatureOne)
     (N : ℕ) (hN : 20 * (S.tileSet.card + 1) ≤ N) (m : ℕ+)

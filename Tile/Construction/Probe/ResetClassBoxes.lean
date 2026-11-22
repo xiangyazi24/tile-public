@@ -15,8 +15,8 @@ public import Tile.Construction.Probe.RowChainData
 The five reset classes of a PROBE row (tail, first column, middle column, head, and the next
 row's LU cell `(-1, 18, 1)`) are covered by the corner boxes of their source paths
 (`Tile.Construction.Probe.ResetBoxes`); the eight station geometries are covered by `probeBoxes`
-(`Tile.Construction.Probe.RowReset.pgCells_covers`). This module states the separation and height facts of the
-row/reset history on those boxes:
+(`Tile.Construction.Probe.RowReset.pgCells_covers`). This module states the separation and height
+facts of the row/reset history on those boxes:
 
 * `probe_class_boxes`: a station box misses every box of a reset class one generation up, at the
   column offsets the schedule admits;

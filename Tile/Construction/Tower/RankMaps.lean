@@ -19,16 +19,23 @@ preserves lookups into the limit history (`historyEmb`). The pointed good set
 set_option autoImplicit false
 namespace Tile.Construction.Tower.Sites
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource
 open Classical
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
@@ -66,7 +73,8 @@ theorem val_step {m r : ℕ} {p : Position 3} (h : T.Val m r p) : T.Val (m+1) (T
   obtain ⟨o,rfl,rfl⟩ := h
   exact ⟨(T.emb m).occurrence o,(T.emb m).rank_eq o,T.emb_pos m o⟩
 
-theorem val_unique {m r : ℕ} {p p' : Position 3} (h : T.Val m r p) (h' : T.Val m r p') : p = p' := by
+theorem val_unique {m r : ℕ} {p p' : Position 3} (h : T.Val m r p) (h' : T.Val m r p') : p =
+    p' := by
   obtain ⟨o,ho,rfl⟩ := h
   obtain ⟨o',ho',rfl⟩ := h'
   rw [T.rk_injective (ho.trans ho'.symm)]
@@ -117,7 +125,8 @@ def g (n r : ℕ) : ℕ :=
   if h : ∃ p, T.Ev n r p then T.kr ⟨Classical.choose h,T.ev_present (Classical.choose_spec h)⟩
   else 0
 
-theorem g_of_ev {n r : ℕ} {p : Position 3} (h : T.Ev n r p) : T.g n r = T.kr ⟨p,T.ev_present h⟩ := by
+theorem g_of_ev {n r : ℕ} {p : Position 3} (h : T.Ev n r p) : T.g n r =
+    T.kr ⟨p,T.ev_present h⟩ := by
   unfold g
   rw [dif_pos ⟨p,h⟩]
   exact congrArg T.kr (Subtype.ext (T.ev_unique (Classical.choose_spec ⟨p,h⟩) h))
@@ -209,7 +218,8 @@ theorem good_lookup (N : ℕ) (o : T.Occ N) :
     ∀ m, T.Good N o m → T.LH.lookup (T.g N m) = (T.cs N).history.lookup m := by
   rintro m ⟨⟨z,rfl⟩,-⟩
   have h := SourceHistory.lookup_rank (T.cs N).history z
-  change T.LH.lookup (T.g N ((T.cs N).history.rank z)) = (T.cs N).history.lookup ((T.cs N).history.rank z)
+  change T.LH.lookup (T.g N ((T.cs N).history.rank z)) =
+      (T.cs N).history.lookup ((T.cs N).history.rank z)
   rw [h]
   exact T.lookup_g h
 

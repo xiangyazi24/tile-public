@@ -63,7 +63,8 @@ theorem occupied_zero (p : Parity) (w : Bool) : occupied p w 0 = {parent w} := b
 
 /-- The actual input neighbour is already placed in every source prefix. -/
 theorem input_occupied (p : Parity) (w : Bool) (i : Fin (returnPoints p w).length) :
-    nbr (atPos p w i) (Tile.Construction.Passes.Fan.ReturnInternal.back p w i) ∈ occupied p w i.val := by
+    nbr (atPos p w i) (Tile.Construction.Passes.Fan.ReturnInternal.back p w i) ∈
+        occupied p w i.val := by
   simp only [occupied,Finset.mem_insert,Finset.mem_biUnion,Finset.mem_filter,
     Finset.mem_univ,true_and]
   cases p <;> cases w <;> decide +revert
@@ -94,8 +95,10 @@ theorem bridge_next_fresh (p : Parity) (w : Bool) (i : Fin (returnPoints p w).le
 /-- The crossing-specific source input blocker is in the earlier native prefix. -/
 theorem bridge_input_occupied (p : Parity) (w : Bool) (i : Fin (returnPoints p w).length)
     (hc : crossesDown p w i = true) :
-    nbr (atPos p w i) (Tile.Construction.Passes.Fan.ReturnBridge.crossingBack p w) ∈ occupied p w i.val := by
-  have hb : Tile.Construction.Passes.Fan.ReturnBridge.crossingBack p w = Tile.Construction.Passes.Fan.ReturnInternal.back p w i := by
+    nbr (atPos p w i) (Tile.Construction.Passes.Fan.ReturnBridge.crossingBack p w) ∈
+        occupied p w i.val := by
+  have hb : Tile.Construction.Passes.Fan.ReturnBridge.crossingBack p w =
+      Tile.Construction.Passes.Fan.ReturnInternal.back p w i := by
     cases p <;> cases w <;> decide +revert
   rw [hb]
   exact input_occupied p w i
@@ -155,7 +158,8 @@ theorem occupied_mono (p : Parity) (w : Bool) {j k : Nat} (hjk : j ≤ k) :
 
 /-- Lo0 is fresh even before its final return producer is consumed. -/
 theorem first_lo_fresh (p : Parity) (w : Bool) :
-    pos (if p then 7 else 5) 1 0 ∉ occupied p w (Tile.Construction.Passes.Fan.ReturnLoEntry.lastIndex p w).val := by
+    pos (if p then 7 else 5) 1 0 ∉
+        occupied p w (Tile.Construction.Passes.Fan.ReturnLoEntry.lastIndex p w).val := by
   have h := lo_fresh p w ⟨0,by cases p <;> decide⟩
   simp only [Nat.cast_zero,add_zero] at h
   exact fun hm => h (occupied_mono p w
@@ -168,7 +172,8 @@ theorem last_input_occupied (p : Parity) (w : Bool) :
   have hb : Tile.Construction.Passes.Fan.ReturnInternal.back p w
       (Tile.Construction.Passes.Fan.ReturnLoEntry.lastIndex p w) = xm := by
     cases p <;> cases w <;> decide
-  simpa only [hb] using input_occupied p w (Tile.Construction.Passes.Fan.ReturnLoEntry.lastIndex p w)
+  simpa only [hb] using input_occupied p w (Tile.Construction.Passes.Fan.ReturnLoEntry.lastIndex p
+      w)
 
 /-- Native source expansion retains the translated row before its optional bridge. -/
 def expanded (p : Parity) (s : State) (b : Bool)
@@ -207,7 +212,8 @@ theorem lo_route (S : System 3 Label)
       (occupied p (output s b).1 (returnPoints p (output s b).1).length)
       ((List.range (Tile.Construction.Passes.Fan.ReturnLo.count p)).map
         (Tile.Construction.Passes.Fan.ReturnLo.loMove p (nextState s b))) := by
-  have hr := Tile.Construction.Passes.Fan.RouteComposition.route_addOccupied S (canonicalIndex S.tileSet)
+  have hr := Tile.Construction.Passes.Fan.RouteComposition.route_addOccupied S
+      (canonicalIndex S.tileSet)
     {pos (if p then 6 else 4) 1 0}
     (occupied p (output s b).1 (returnPoints p (output s b).1).length) _
     (Tile.Construction.Passes.Fan.ReturnLoRoute.suffix_route S hstock hpos p s b) (by
@@ -228,7 +234,8 @@ theorem expanded_step (S : System 3 Label)
     (i : Fin (returnPoints p (output s b).1).length)
     (hi : i.val+1 < (returnPoints p (output s b).1).length) :
     RouteOK S (canonicalIndex S.tileSet) (occupied p (output s b).1 i.val)
-      (expanded p s b i ++ [Tile.Construction.Passes.Fan.ReturnInternal.move p s b ⟨i.val+1,hi⟩]) := by
+      (expanded p s b i ++ [Tile.Construction.Passes.Fan.ReturnInternal.move p s b
+          ⟨i.val+1,hi⟩]) := by
   cases hc : crossesDown p (output s b).1 i with
   | false =>
     simp only [expanded,hc,Bool.false_eq_true,↓reduceIte,List.cons_append,List.nil_append]
@@ -236,10 +243,12 @@ theorem expanded_step (S : System 3 Label)
       Tile.Construction.Passes.Fan.ReturnInternal.localStep S hstock hpos p s b i hi hc _
         (next_fresh p (output s b).1 i hi) (input_occupied p (output s b).1 i)⟩,trivial⟩
   | true =>
-    have he := (Tile.Construction.Passes.Fan.ReturnBridgeReceivers.crossesDown_iff p (output s b).1 i).mp hc
+    have he := (Tile.Construction.Passes.Fan.ReturnBridgeReceivers.crossesDown_iff p (output s b).1
+        i).mp hc
     subst i
     simpa only [expanded,hc,↓reduceIte,List.cons_append,List.nil_append,
-      Tile.Construction.Passes.Fan.ReturnBridge.currentMove,Tile.Construction.Passes.Fan.ReturnBridge.nextMove] using
+      Tile.Construction.Passes.Fan.ReturnBridge.currentMove,
+          Tile.Construction.Passes.Fan.ReturnBridge.nextMove] using
       Tile.Construction.Passes.Fan.ReturnBridge.crossing_route S hstock hpos p s b _
         (bridge_fresh p (output s b).1 _ hc)
         (bridge_next_fresh p (output s b).1 _ hi hc)
@@ -267,7 +276,8 @@ theorem tail_head (p : Parity) (s : State) (b : Bool)
 
 /-- Lo0 is the sentinel shared by the final original row and the Lo suffix. -/
 theorem lo_head (p : Parity) (q : State) :
-    (List.range (Tile.Construction.Passes.Fan.ReturnLo.count p)).map (Tile.Construction.Passes.Fan.ReturnLo.loMove p q) =
+    (List.range (Tile.Construction.Passes.Fan.ReturnLo.count p)).map
+        (Tile.Construction.Passes.Fan.ReturnLo.loMove p q) =
       Tile.Construction.Passes.Fan.ReturnLo.loMove p q 0 ::
         (List.range' 1 (Tile.Construction.Passes.Fan.ReturnLo.count p - 1)).map
           (Tile.Construction.Passes.Fan.ReturnLo.loMove p q) := by
@@ -278,7 +288,8 @@ theorem last_route (S : System 3 Label)
     (hstock : S.tileSet = canonicalFanFamily.stock) (hpos : ∀ g, 0 < S.glue.strength g)
     (p : Parity) (s : State) (b : Bool) :
     RouteOK S (canonicalIndex S.tileSet)
-      (occupied p (output s b).1 (Tile.Construction.Passes.Fan.ReturnLoEntry.lastIndex p (output s b).1).val)
+      (occupied p (output s b).1 (Tile.Construction.Passes.Fan.ReturnLoEntry.lastIndex p
+          (output s b).1).val)
       (expanded p s b (Tile.Construction.Passes.Fan.ReturnLoEntry.lastIndex p (output s b).1) ++
         (List.range (Tile.Construction.Passes.Fan.ReturnLo.count p)).map
           (Tile.Construction.Passes.Fan.ReturnLo.loMove p (nextState s b))) := by
@@ -299,7 +310,8 @@ theorem last_route (S : System 3 Label)
     (last_input_occupied p (output s b).1)⟩,?_⟩
   have hr := lo_route S hstock hpos p s b
   rw [← hlen,occupied_succ,hc] at hr
-  simpa only [Bool.false_eq_true,↓reduceIte,lo_head,Tile.Construction.Passes.Fan.ReturnInternal.move,atPos] using hr
+  simpa only [Bool.false_eq_true,↓reduceIte,lo_head,
+      Tile.Construction.Passes.Fan.ReturnInternal.move,atPos] using hr
 
 /-- Source-index induction threads the exact native footprint through the return
 path, including each inserted crossing bridge and the final Lo suffix. -/
@@ -350,7 +362,8 @@ theorem suffix_route (S : System 3 Label)
         dsimp only [rest]
         simpa only [tail_head p s b j,expanded_head,List.cons_append,List.nil_append,
           List.append_assoc] using hr
-      have hs := Tile.Construction.Passes.Fan.RouteComposition.route_splice S (canonicalIndex S.tileSet)
+      have hs := Tile.Construction.Passes.Fan.RouteComposition.route_splice S
+          (canonicalIndex S.tileSet)
         (occupied p (output s b).1 i.val) (expanded p s b i)
         (Tile.Construction.Passes.Fan.ReturnInternal.move p s b j) rest
         (expanded_step S hstock hpos p s b i hi) (by

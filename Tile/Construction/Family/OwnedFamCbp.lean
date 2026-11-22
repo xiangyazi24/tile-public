@@ -9,21 +9,22 @@ import Tile.Construction.Family.CodebookPremisesProved
 /-!
 # Stem grammar of CBP (owned law, group C)
 
-Every installed CBP face is a framed station spelling (`Tile.Construction.Family.SelectSpelling.spell`) or a keyed
-route spelling (`Tile.Construction.Family.SelectKeyedRoute.spell`).
+Every installed CBP face is a framed station spelling
+(`Tile.Construction.Family.SelectSpelling.spell`) or a keyed route spelling
+(`Tile.Construction.Family.SelectKeyedRoute.spell`).
 
 * Station branch: by the proved codebook certificate
-  `Tile.Construction.Family.CodebookPremisesProved.cbpCodebookNamespaced`, a side-zero entry is `c43-r1-BF0:`- or
-  `c43-r1-FUP0:`-prefixed or one of the two LFT handoff literals
+  `Tile.Construction.Family.CodebookPremisesProved.cbpCodebookNamespaced`, a side-zero entry is
+  `c43-r1-BF0:`- or `c43-r1-FUP0:`-prefixed or one of the two LFT handoff literals
   `c43-r1-north[north17[base,lo[<p>,<p>:kLFT1.H,3]]]`; the side rename keeps the stems
   `c43-r1-B` / `c43-r1-F` and fixes the two literals.  The certificate suffices: no further
   codebook fact is used.
 * Route branch: `c43-r1-BF<s>:…`, `c43-r1-FUP<s>:…`, or the `bterm` launch, which is again an
   LFT handoff literal.
 
-This is the stem port of `Tile.Construction.Seed.RootedNative.cbp_foreign`.  The LFT handoff literal has parity
-`o` and name `LFT1`, not `Q6SER`: it separates from the fine odd heads (and only from fine
-ones).  No `sorry`, `axiom` or `native_decide`.
+This is the stem port of `Tile.Construction.Seed.RootedNative.cbp_foreign`.  The LFT handoff literal
+has parity `o` and name `LFT1`, not `Q6SER`: it separates from the fine odd heads (and only from
+fine ones).  No `sorry`, `axiom` or `native_decide`.
 -/
 
 set_option autoImplicit false
@@ -117,7 +118,8 @@ theorem cbp_spell_stem (d : Fin 4) (l : Bool × Tile.Construction.Select.Select.
   | none => exact cbp_invalid_stem d l.2.1
   | some x =>
     exact cbp_sideSpell_stem d x
-      (cbp_native_class Tile.Construction.Family.CodebookPremisesProved.cbpCodebookNamespaced l.1 l.2 x h)
+      (cbp_native_class Tile.Construction.Family.CodebookPremisesProved.cbpCodebookNamespaced l.1
+          l.2 x h)
 
 /-- **Route branch** (`Tile.Construction.Family.SelectKeyedRoute.baseAllows`). -/
 theorem cbp_route_stem (side : Fin 4) (e : Direction 3) (l : String)
@@ -179,7 +181,8 @@ theorem cbp_route_stem (side : Fin 4) (e : Direction 3) (l : String)
       rw [← hl]
       cases p with
       | launch => exact absurd rfl hp
-      | _ => unfold Tile.Construction.Family.SelectKeyedRoute.spell; simp [String.append_assoc, htoString]
+      | _ => unfold Tile.Construction.Family.SelectKeyedRoute.spell; simp
+              [String.append_assoc, htoString]
     rw [hB, String.append_assoc] at hl'
     exact stemIn_head _ hl'
 

@@ -4,8 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiang Huang
 -/
 /-
-an earlier draft: cp42 source-derived actual final Q6 to CHAIN registration and complete Q6 raw-parent family.
-Original source pin: 6a53cdd60e8b488053f62c5d9bd8cbaaa5e970cf.
+an earlier draft: cp42 source-derived actual final Q6 to CHAIN registration and complete Q6
+raw-parent family. Original source pin: 6a53cdd60e8b488053f62c5d9bd8cbaaa5e970cf.
 Verified by the designated CHECK: EXIT0, errors0, sorry0, allowed axioms,
 8.20s. Original statement targets and full source nodes are retained.
 This is a SourceRegistration branch producer; total SourceRegistration remains open.
@@ -53,18 +53,23 @@ theorem headRole_faces :
 head. No Delete6 or old-key inequality is assumed. -/
 theorem framed_head_seam_fixed (frame : Fin 4) :
     Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll
-        (Tile.Construction.Frames.Frozen.tile frame Tile.Construction.Prefix.WorkingReset.headTile) =
-      Tile.Construction.Frames.Frozen.tile frame Tile.Construction.Prefix.WorkingReset.headTile := by
+        (Tile.Construction.Frames.Frozen.tile frame
+            Tile.Construction.Prefix.WorkingReset.headTile) =
+      Tile.Construction.Frames.Frozen.tile frame
+          Tile.Construction.Prefix.WorkingReset.headTile := by
   simpa only [headRole_faces] using
     Tile.Construction.Probe.RepairFamilyIdentity.working_reset_frozen_fixed frame headRole
 
 /-- Exact whole-tile bridge between the installed structural CHAIN
 rendering and the frame used by the terminal Q6 contact theorem. -/
 theorem render_head (side : Fin 4) :
-    Tile.Construction.Prefix.ProbeTailDrivers.renderS side Tile.Construction.Prefix.WorkingReset.headTile =
-      Tile.Construction.Frames.Frozen.tile (side + 2) Tile.Construction.Prefix.WorkingReset.headTile := by
+    Tile.Construction.Prefix.ProbeTailDrivers.renderS side
+        Tile.Construction.Prefix.WorkingReset.headTile =
+      Tile.Construction.Frames.Frozen.tile (side + 2)
+          Tile.Construction.Prefix.WorkingReset.headTile := by
   change Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll
-      (Tile.Construction.Frames.Frozen.tile (side + 2) Tile.Construction.Prefix.WorkingReset.headTile) = _
+      (Tile.Construction.Frames.Frozen.tile (side + 2)
+          Tile.Construction.Prefix.WorkingReset.headTile) = _
   exact framed_head_seam_fixed (side + 2)
 
 end Tile.Construction.Prefix.Q6ChainHeadRepair
@@ -80,20 +85,27 @@ namespace Tile.Construction.Prefix.ChainRegistration
 
 open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
 open Tile.Checker.TreeStock (pos yp zp)
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
-open Tile.Construction.Prefix.StationRoute Tile.Construction.Prefix.StationContact Tile.Construction.Prefix.InteriorGeometry
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Prefix.StationRoute Tile.Construction.Prefix.StationContact
+open Tile.Construction.Prefix.InteriorGeometry
 open Tile.Construction.Prefix.ColumnRegistration Tile.Construction.Prefix.Q6ChainHeadRepair
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Station
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Station
 open Tile.Construction.Prefix.Spelling
 open Tile.Construction.Passes.Out.OutgoingSource (stationOrigin)
 open Tile.Construction.Family.OwnedFrame (turnJ)
 
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
   {hseed : code.seed.length = 1}
@@ -107,8 +119,10 @@ theorem p_roles_cons : Tile.Construction.Passes.Lift.ChainStock.roles .P =
 first structural role. No numeric tile lookup is used. -/
 theorem pmS_head (side : Fin 4) (column : Int) :
     ∃ rest, Tile.Construction.Prefix.ProbeTailDrivers.pmS side (.P, column) =
-      (Tile.Construction.Chain.Chain.cellPos (Tile.Construction.Chain.Chain.addCell (Tile.Construction.Chain.Chain.col column) (-1, 2, 0)),
-       Tile.Construction.Prefix.ProbeTailDrivers.renderS side Tile.Construction.Prefix.WorkingReset.headTile) :: rest := by
+      (Tile.Construction.Chain.Chain.cellPos (Tile.Construction.Chain.Chain.addCell
+          (Tile.Construction.Chain.Chain.col column) (-1, 2, 0)),
+       Tile.Construction.Prefix.ProbeTailDrivers.renderS side
+           Tile.Construction.Prefix.WorkingReset.headTile) :: rest := by
   unfold Tile.Construction.Prefix.ProbeTailDrivers.pmS
   rw [Tile.Construction.Chain.Chain.tmpl_cons .P, p_roles_cons]
   simp only [List.map_cons, List.zipWith_cons_cons]
@@ -120,8 +134,10 @@ by its existing whole-role fixed theorem. -/
 theorem walkMovesS_head (side : Fin 4) (C M : Nat) :
     ∃ rest, Tile.Construction.Prefix.ProbeTailDrivers.walkMovesS side C M =
       (Tile.Construction.Chain.Chain.cellPos
-        (Tile.Construction.Chain.Chain.addCell (Tile.Construction.Chain.Chain.col ((C : Int) + 2)) (-1, 2, 0)),
-       Tile.Construction.Frames.Frozen.tile (side + 2) Tile.Construction.Prefix.WorkingReset.headTile) :: rest := by
+        (Tile.Construction.Chain.Chain.addCell (Tile.Construction.Chain.Chain.col ((C : Int) + 2))
+            (-1, 2, 0)),
+       Tile.Construction.Frames.Frozen.tile (side + 2)
+           Tile.Construction.Prefix.WorkingReset.headTile) :: rest := by
   obtain ⟨tail, first⟩ := pmS_head side ((C : Int) + 2)
   unfold Tile.Construction.Prefix.ProbeTailDrivers.walkMovesS
   rw [Tile.Construction.Prefix.ProbeTailDrivers.routeS, first, List.cons_append, render_head]
@@ -139,13 +155,17 @@ theorem chain_first_node (context : ReceiverContext code)
     (index : Fin context.chainMoves.length) (firstIndex : index.val = 0) :
     context.chainMoves.get index =
       (context.place (Tile.Construction.Chain.Chain.cellPos
-        (Tile.Construction.Chain.Chain.addCell (Tile.Construction.Chain.Chain.col ((context.C : Int) + 2)) (-1, 2, 0))),
-       Tile.Construction.Frames.Frozen.tile context.turn Tile.Construction.Prefix.WorkingReset.headTile) := by
+        (Tile.Construction.Chain.Chain.addCell (Tile.Construction.Chain.Chain.col
+            ((context.C : Int) + 2)) (-1, 2, 0))),
+       Tile.Construction.Frames.Frozen.tile context.turn
+           Tile.Construction.Prefix.WorkingReset.headTile) := by
   obtain ⟨rest, first⟩ := walkMovesS_head context.side context.C context.M
   have mapped : context.chainMoves =
       (context.place (Tile.Construction.Chain.Chain.cellPos
-        (Tile.Construction.Chain.Chain.addCell (Tile.Construction.Chain.Chain.col ((context.C : Int) + 2)) (-1, 2, 0))),
-       Tile.Construction.Frames.Frozen.tile context.turn Tile.Construction.Prefix.WorkingReset.headTile) ::
+        (Tile.Construction.Chain.Chain.addCell (Tile.Construction.Chain.Chain.col
+            ((context.C : Int) + 2)) (-1, 2, 0))),
+       Tile.Construction.Frames.Frozen.tile context.turn
+           Tile.Construction.Prefix.WorkingReset.headTile) ::
         rest.map (fun move => (context.place move.1, move.2)) := by
     unfold ReceiverContext.chainMoves
     rw [first, List.map_cons]
@@ -162,29 +182,38 @@ theorem original_final_cap_mem (context : ReceiverContext code)
     (column : Fin context.original.bits.length)
     (lastColumn : column.val + 1 = context.original.bits.length) :
     Position.translate
-        (stationOrigin Tile.Construction.Prefix.PrefixReader.q6serDriver context.original.bits.length column.val)
+        (stationOrigin Tile.Construction.Prefix.PrefixReader.q6serDriver
+            context.original.bits.length column.val)
         (pos 31 1 1) ∈
-      Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.entryOcc context.C context.M context.fields := by
+      Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.entryOcc context.C context.M
+          context.fields := by
   have finalOffset : (context.fields.word.length : Int) - 1 = (column.val : Int) := by
     rw [← context.word_eq]
     omega
   have samePosition : Position.translate
-      (stationOrigin Tile.Construction.Prefix.PrefixReader.q6serDriver context.original.bits.length column.val)
-      (pos 31 1 1) = Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.finalCap context.C context.M context.fields := by
+      (stationOrigin Tile.Construction.Prefix.PrefixReader.q6serDriver context.original.bits.length
+          column.val)
+      (pos 31 1 1) = Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.finalCap context.C context.M
+          context.fields := by
     rw [q6_origin _ _ column.isLt]
     unfold Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.finalCap
     have columnCap : Position.translate (pos (32 * (column.val : Int)) 0 0)
         (pos 31 1 1) = Tile.Construction.Chain.Chain.cp (column.val : Int)
-          (Tile.Construction.Probe.RowReset.posCell (Tile.Construction.Prefix.PrefixReader.exitGuard true)) := by
+          (Tile.Construction.Probe.RowReset.posCell (Tile.Construction.Prefix.PrefixReader.exitGuard
+              true)) := by
       funext axis
       fin_cases axis <;>
-        simp [Position.translate, Tile.Construction.Prefix.PrefixReader.exitGuard, Tile.Construction.Chain.Chain.cp,
-          Tile.Construction.Chain.Chain.cellPos, Tile.Construction.Chain.Chain.addCell, Tile.Construction.Chain.Chain.col,
+        simp [Position.translate, Tile.Construction.Prefix.PrefixReader.exitGuard,
+            Tile.Construction.Chain.Chain.cp,
+          Tile.Construction.Chain.Chain.cellPos, Tile.Construction.Chain.Chain.addCell,
+              Tile.Construction.Chain.Chain.col,
           Tile.Construction.Probe.RowReset.posCell, pos]
     exact columnCap.trans (congrArg (fun offset : Int => Tile.Construction.Chain.Chain.cp offset
-      (Tile.Construction.Probe.RowReset.posCell (Tile.Construction.Prefix.PrefixReader.exitGuard true))) finalOffset.symm)
+      (Tile.Construction.Probe.RowReset.posCell (Tile.Construction.Prefix.PrefixReader.exitGuard
+          true))) finalOffset.symm)
   rw [samePosition]
-  simp only [Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.entryOcc, Finset.mem_union, Finset.mem_singleton] <;> tauto
+  simp only [Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.entryOcc, Finset.mem_union,
+      Finset.mem_singleton] <;> tauto
 
 theorem q6_terminal_zp_mem_blocked (context : ReceiverContext code)
     (column : Fin context.original.bits.length)
@@ -213,8 +242,11 @@ theorem fork_star_yp (turn : Fin 4) (state : State) (bit : Bool) (k : Nat)
     (contact : tile (turnJ turn yp).opposite =
       frameTile turn (forkTile true state bit) (turnJ turn yp)) :
     (step state bit).2 = .done ∧
-      tile = Tile.Construction.Frames.Frozen.tile turn Tile.Construction.Prefix.WorkingReset.headTile := by
-  rcases (Tile.Construction.Passes.Delay.DepositRepairStock.mem_star_iff tile).mp member with ⟨old, _⟩ | added
+      tile =
+          Tile.Construction.Frames.Frozen.tile turn
+          Tile.Construction.Prefix.WorkingReset.headTile := by
+  rcases (Tile.Construction.Passes.Delay.DepositRepairStock.mem_star_iff tile).mp member with
+      ⟨old, _⟩ | added
   · exact fork_U5_yp turn state bit k bound terminal tile old contact
   · exfalso
     have label : frameTile turn (forkTile true state bit) (turnJ turn yp) =
@@ -234,7 +266,8 @@ theorem q6_fork_chain_node (context : ReceiverContext code)
     (firstIndex : first.val = 0) :
     context.chainMoves.get first =
       (nbr ((context.q6Moves column).get index).1 (turnJ context.turn yp),
-       Tile.Construction.Frames.Frozen.tile context.turn Tile.Construction.Prefix.WorkingReset.headTile) := by
+       Tile.Construction.Frames.Frozen.tile context.turn
+           Tile.Construction.Prefix.WorkingReset.headTile) := by
   rw [chain_first_node context first firstIndex,
     q6_terminal_node context column index terminal]
   dsimp only [Prod.fst]
@@ -253,7 +286,8 @@ theorem q6_fork_chain_node (context : ReceiverContext code)
     exact_mod_cast columnNat
   funext axis
   fin_cases axis <;>
-    simp [Tile.Construction.Chain.Chain.cellPos, Tile.Construction.Chain.Chain.addCell, Tile.Construction.Chain.Chain.col,
+    simp [Tile.Construction.Chain.Chain.cellPos, Tile.Construction.Chain.Chain.addCell,
+        Tile.Construction.Chain.Chain.col,
       Position.translate, pos, columnInt] <;> ring
 
 variable {finish : (Tile.Construction.Tower.History.simulator code hcode hseed).State}
@@ -380,7 +414,8 @@ theorem raw_q6_chain_admitted (raw : RawSkeleton history) {n : Nat}
     obtain ⟨⟨head, headRef, headBefore, headPosition, headTile⟩, _⟩ := oldRoot
     exact ⟨⟨head, headRef, Nat.le_trans headBefore (Nat.le_of_lt earlier),
       headPosition, headTile⟩, True.intro⟩
-  refine Tile.Construction.Select.SeamLifts.admit_birth raw child parent earlier (prevOf T child atRank)
+  refine Tile.Construction.Select.SeamLifts.admit_birth raw child parent earlier
+      (prevOf T child atRank)
     parentRef (.receiver context (.chain first)) node True.intro root True.intro ?_ ?_
   · rw [source]
     exact AuthSourceEdge.receiver context (.q6 column index) (.chain first)
@@ -398,10 +433,12 @@ theorem raw_q6_admitted (raw : RawSkeleton history) {n : Nat}
     (parentRef : (raw.parent child).atom.ref = .birth (history.rank parent))
     (context : ReceiverContext code) (column : Fin context.original.bits.length)
     (index : Fin (context.q6Moves column).length)
-    (source : (prevOf T child atRank parent earlier).source = .receiver context (.q6 column index)) :
+    (source : (prevOf T child atRank parent earlier).source = .receiver context
+        (.q6 column index)) :
     Tile.Construction.Select.SeamLifts.Admitted raw child (prevOf T child atRank) := by
   by_cases nonterminal : index.val + 1 < (context.q6Moves column).length
-  · exact Tile.Construction.Prefix.InteriorRegistration.raw_q6_nonterminal_admitted raw T child atRank
+  · exact Tile.Construction.Prefix.InteriorRegistration.raw_q6_nonterminal_admitted raw T child
+      atRank
       parent earlier parentRef context column index source nonterminal
   · have terminal : index.val + 1 = (context.q6Moves column).length := by
       have bound := index.isLt

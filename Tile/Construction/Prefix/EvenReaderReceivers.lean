@@ -23,10 +23,12 @@ set_option autoImplicit false
 namespace Tile.Construction.Prefix.EvenReaderReceivers
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader
 open Tile.Construction.Prefix.EvenStation (reader spellTile evenSpell)
 open Tile.Construction.Prefix.ReaderSchedule (Edge sourceRole targetRole ordinal out)
-open Tile.Construction.Prefix.EvenRoute Tile.Construction.Prefix.EvenReaderRoute Tile.Construction.Prefix.EvenReaderGeometry
+open Tile.Construction.Prefix.EvenRoute Tile.Construction.Prefix.EvenReaderRoute
+open Tile.Construction.Prefix.EvenReaderGeometry
 open Tile.Construction.Prefix.EvenStoreStart (saKey startPort startPort_key startPort_spell
   branchLow_output family_start_unique store_cell branchLow_cell branchLow_outDir
   branchLow_Support)
@@ -35,7 +37,8 @@ open Tile.Construction.Family.OwnedFrame (turnJ turnJ_opp tile_face)
 open Tile.Construction.Family.ProbeTailOwnStrings (HeadIn Sep not_headIn_of_sep)
 open Tile.Construction.Prefix.EvenStationHeads (EvenNs doneE)
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
   Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
 
 theorem branchLow_spelled_output (s : State) (b : Bool) :
@@ -126,7 +129,8 @@ theorem branchLow_positive_contact (turn : Fin 4) (s : State) (b : Bool)
     have source : Tile.Construction.Frames.Frozen.tile turn (cell s b 7).2 (turnJ turn xm) =
         some (Tile.Construction.Frames.Frozen.label turn (evenSpell (startPort s b))) := by
       rw [tile_face, branchLow_cell]
-      change (spellTile (reader s b .branchLow) xm).map (Tile.Construction.Frames.Frozen.label turn) = _
+      change (spellTile (reader s b .branchLow) xm).map (Tile.Construction.Frames.Frozen.label
+          turn) = _
       exact congrArg (Option.map (Tile.Construction.Frames.Frozen.label turn))
         (branchLow_spelled_output s b)
     have labelEq := Option.some.inj (hs.symm.trans source)
@@ -184,7 +188,8 @@ theorem reader_positive_contact_cases
     (u = Tile.Construction.Frames.Frozen.tile turn (cell s b (segStart s b .reader + i + 1)).2 ∧
       e.opposite = turnJ turn (inDir s b (segStart s b .reader + i + 1))) ∨
     (i = 4 ∧
-      u = Tile.Construction.Frames.Frozen.tile turn (cell s (!b) (segStart s (!b) .reader + i + 1)).2 ∧
+      u = Tile.Construction.Frames.Frozen.tile turn (cell s (!b)
+          (segStart s (!b) .reader + i + 1)).2 ∧
       e.opposite = turnJ turn (inDir s (!b) (segStart s (!b) .reader + i + 1))) := by
   rw [reader_length] at hi
   simp only [reader_start_index, Nat.zero_add] at hp ⊢
@@ -296,7 +301,8 @@ theorem head_ln0_child_is_reader_source (turn : Fin 4) (b : Bool)
     (h : u = Tile.Construction.Head.EvenHeadInstalled.receiver turn ∧
       e.opposite = Tile.Construction.Head.EvenHeadInstalled.receiverPred turn) :
     ∃ i : Nat, i < (seg .head b .reader).length ∧
-      u = Tile.Construction.Frames.Frozen.tile turn (cell .head b (segStart .head b .reader + i)).2 ∧
+      u = Tile.Construction.Frames.Frozen.tile turn (cell .head b
+          (segStart .head b .reader + i)).2 ∧
       e.opposite = turnJ turn (inDir .head b (segStart .head b .reader + i)) := by
   obtain ⟨i, hi, ht, hd, _⟩ := head_ln0_reader_source turn b
   exact ⟨i, hi, h.1.trans ht, h.2.trans hd⟩

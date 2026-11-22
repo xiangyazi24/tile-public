@@ -11,9 +11,10 @@ import Tile.Construction.Orientation.SelectKeyedClassifier
 /-!
 # Orientation cone, keyed returns: every installed keyed-return role
 
-A block of the cone `Src` of `Tile.Construction.Orientation.Cone` (field `orientation`): the installed keyed
-return supplement of the CBP family of every side `k` (`renderKeyed k idx`, every parity, every
-consumer key, every role), with its native input `Tile.Construction.Orientation.SelectKeyedRoles.pred k idx`.
+A block of the cone `Src` of `Tile.Construction.Orientation.Cone` (field `orientation`): the
+installed keyed return supplement of the CBP family of every side `k` (`renderKeyed k idx`, every
+parity, every consumer key, every role), with its native input
+`Tile.Construction.Orientation.SelectKeyedRoles.pred k idx`.
 
 `keyed_case`: every positive bond of a keyed tile with a U* tile is on its input, or the partner
 is a keyed tile of the same side, parity and key on its input, or the bond is the consumer
@@ -21,11 +22,12 @@ launch of the last head cell (`LaunchChild`, the only child outside the block). 
 
 * the bond carries the framed spelling of a source port `p` on the unrotated face `d`
   (`Tile.Construction.Orientation.SelectKeyedContact.rendered_face_some`);
-* `p` not the launch: the whole-U* fibre `Tile.Construction.Return.KeyedFibre.star_fibre` makes the partner the
-  keyed tile of a role `r` carrying `p` on `d.opposite`, and the source orientation
-  `Tile.Construction.Orientation.SelectKeyedOrientation.matched_source_pred` makes that face its input; the
-  other fibre branch (port `tailEdge 0`, the station key head) is excluded because `tailEdge 0` is
-  never an output (`Tile.Construction.Orientation.SelectKeyedContact.outgoing_ne_tail_zero`).
+* `p` not the launch: the whole-U* fibre `Tile.Construction.Return.KeyedFibre.star_fibre` makes the
+  partner the keyed tile of a role `r` carrying `p` on `d.opposite`, and the source orientation
+  `Tile.Construction.Orientation.SelectKeyedOrientation.matched_source_pred` makes that face its
+  input; the other fibre branch (port `tailEdge 0`, the station key head) is excluded because
+  `tailEdge 0` is never an output
+  (`Tile.Construction.Orientation.SelectKeyedContact.outgoing_ne_tail_zero`).
 
 `src_of` names the source of an index: the SELECT extra head's keyed child (false parity, tail
 cell `tailRest 0`, input `zm` turned) is `src_of k ⟨false, key, .tailRest 0⟩`.
@@ -46,9 +48,12 @@ open Tile.Construction.Passes.Out.BtermLiftJ (inDir)
 open Tile.Construction.Passes.Delay.DepositRepairStock (starInventory)
 open Tile.Construction.Passes.Out.OutgoingSource.PaperStatic (nonblankStock)
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
   Tile.Construction.Select.Select.Data.stock Tile.Construction.Select.Select.Data.rows
-  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+      Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 
 /-! ## 1. The sources -/
 
@@ -100,7 +105,8 @@ theorem tile_mem (s : Src) : tileRaw s ∈ nonblankStock := by
   exact ⟨star_mem s, Tile.Construction.Orientation.Projection.nonblank_of_face _ _ _ hl⟩
 
 /-- The certificate tile of a source. -/
-noncomputable def tile (s : Src) : Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Tile := ⟨tileRaw s, tile_mem s⟩
+noncomputable def tile (s : Src) : Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Tile :=
+    ⟨tileRaw s, tile_mem s⟩
 
 theorem tile_val (s : Src) : (tile s).val = tileRaw s := rfl
 

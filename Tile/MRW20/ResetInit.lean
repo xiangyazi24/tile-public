@@ -9,8 +9,8 @@ import Tile.MRW20.Init
 /-!
 # MRW20 Lemma 3.1, row 36j: the completed reset at a later curve
 
-MRW20 PLAN v10 §2 row **36j** (mrw. 2327–2359; F2 §1.5 and §2; the source analysis §1.6 steps 3–9).  The
-completed reset at a partial state `(M, f)` (H1–H3) is Claim 3.15 (`Init.claim315`) with the
+MRW20 PLAN v10 §2 row **36j** (mrw. 2327–2359; F2 §1.5 and §2; the source analysis §1.6 steps 3–9).
+The completed reset at a partial state `(M, f)` (H1–H3) is Claim 3.15 (`Init.claim315`) with the
 cut `g = IsShield.stateCut` of `(M, f)` in place of the initial cut `c^{m₀}`.
 
 Piece 3 (this section): the cut `g` lies in the workspace `C` and a micro point of
@@ -312,9 +312,9 @@ theorem IsShield.onCut_kcol (h : IsShield S P i j k) {y : ℤ} (hy : (glueMid P 
     exact h.onCut_embPt (by have := h.lt_ik; omega) le_rfl
   · exact h.onCut_north hlt
 
-/-- **Row 36j, piece 1** (mrw. 2340–2346; the source analysis §2.1–2.2).  For a partial state `(M, f)` with
-`i + 1 < M`, the route `r` passes through `pos(P_M)`.  The walk along `r` and its terminal half
-segment starts strictly left of `g` (`stateCut_facts`) and ends on the north tail; at the first
+/-- **Row 36j, piece 1** (mrw. 2340–2346; the source analysis §2.1–2.2).  For a partial state `(M,
+f)` with `i + 1 < M`, the route `r` passes through `pos(P_M)`.  The walk along `r` and its terminal
+half segment starts strictly left of `g` (`stateCut_facts`) and ends on the north tail; at the first
 contact it is on `f`, where H2/H3 leave only `f 0 = pos(P_M)` (a translated route point plus
 `P_iP_j` would be a point of `f + P_iP_j` on `c`; the terminal half segment is off the tile
 rows and columns that carry `f`), or on the common arc of `c` and `g` beyond `P_M`, excluded by
@@ -706,8 +706,8 @@ theorem PartialState.fw_strictRight_g {h : IsShield S P i j k} (hps : PartialSta
     rw [show a + (n : ℤ) = z by omega] at hpar
     exact ⟨hoff z hz, by rw [hpar]; exact h0.2⟩
 
-/-- **Row 36j, the reset data at a partial state** (the source analysis §2.3–2.4).  For a partial state
-`(M, f)` with `i + 1 < M` and `j < k`: the route index `b` of `P_M`, the last route contact
+/-- **Row 36j, the reset data at a partial state** (the source analysis §2.3–2.4).  For a partial
+state `(M, f)` with `i + 1 < M` and `j < k`: the route index `b` of `P_M`, the last route contact
 `a < b` with its unique target `v'`, no contact in `(a, b]` (at `b` by H3), and the forward run
 `R_{a..b} = P_{u'..M}` (Claim 3.10). -/
 theorem IsShield.state_contact_data (h : IsShield S P i j k) (hjk : j < k)
@@ -881,10 +881,10 @@ theorem IsShield.caseB_curve_trans (h : IsShield S P i j k) {u m v b t M' : ℕ}
       by_contra hne
       exact hnc (τ / 4) M' (by omega) (by omega) (by have := hext.cand.2.2.2.1; omega) hMk hcont
 
-/-- **Row 36j, Lemma A** (`caseB_direct_or_claimR`, the source analysis, the source analysis §3.1; F2 §1.5 and §2).
-At a Case-B step `(b, t, M)` of an ordinary state, given row 33 and the typed common route: the
-Case-B curve completes to an ordinary state at `M`, or to a special state at `M`, or the step is
-the Claim-R pattern `b = u`, `t = 1`, `M = v` with condition L. -/
+/-- **Row 36j, Lemma A** (`caseB_direct_or_claimR`, the source analysis, the source analysis §3.1;
+F2 §1.5 and §2). At a Case-B step `(b, t, M)` of an ordinary state, given row 33 and the typed
+common route: the Case-B curve completes to an ordinary state at `M`, or to a special state at `M`,
+or the step is the Claim-R pattern `b = u`, `t = 1`, `M = v` with condition L. -/
 theorem IsShield.caseB_direct_or_claimR (h : IsShield S P i j k)
     {parent : Node 2 (GluePort Label)} (hP : SeedAnchored S parent P) (hjk : j < k)
     (hm : IsDominant P i j k m₀) (h33 : TranslatedRouteInD h) (hR : CommonRoute h)

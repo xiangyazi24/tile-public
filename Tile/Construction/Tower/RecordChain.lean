@@ -26,17 +26,26 @@ image of `o` has source `AuthSource.reindex h.rankMap` of the old source
 set_option autoImplicit false
 namespace Tile.Construction.Tower.RecordChain
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource Tile.Construction.Tower.RecordReindex
-open Tile.Construction.Tower.PullbackAncestry Tile.Construction.Tower.PullbackMaterials Tile.Construction.Tower.FrozenBirthContract
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource
+open Tile.Construction.Tower.RecordReindex
+open Tile.Construction.Tower.PullbackAncestry Tile.Construction.Tower.PullbackMaterials
+open Tile.Construction.Tower.FrozenBirthContract
 open Classical
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
@@ -44,7 +53,8 @@ variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.
 def node (pl : (simulator code hcode hseed).Placement) :
     Position 3 × TileType 3 (GluePort String) := (pl.position,pl.tile)
 
-theorem node_injective : Function.Injective (node (code := code) (hcode := hcode) (hseed := hseed)) := by
+theorem node_injective : Function.Injective (node (code := code) (hcode := hcode)
+    (hseed := hseed)) := by
   intro a b h
   simp only [node,Prod.mk.injEq] at h
   exact System.Placement.ext h.1 h.2
@@ -60,7 +70,8 @@ theorem exists_rank_of_le {y : J.NonseedOccurrence} {n : ℕ} (h : n ≤ J.rank 
   · exact Tile.Construction.Tower.HseKeep.exists_rank_of_lt J h
   · exact ⟨y,h.symm⟩
 
-theorem lookup_rank' (z : J.NonseedOccurrence) : J.lookup (J.rank z) = some (node (J.placement z)) :=
+theorem lookup_rank' (z : J.NonseedOccurrence) : J.lookup (J.rank z) =
+    some (node (J.placement z)) :=
   SourceHistory.lookup_rank J z
 
 /-- An occurrence is enabled at its actual finite past. -/
@@ -218,7 +229,8 @@ variable (clean : CleanAndRootOwnership code hcode hseed)
 
 /-- The new birth, by the frozen one-birth export. -/
 def birthStage (s : Stage code hcode hseed) (p : (simulator code hcode hseed).Placement)
-    (en : (simulator code hcode hseed).CanAttach s.X p.position p.tile) : Stage code hcode hseed where
+    (en : (simulator code hcode hseed).CanAttach s.X p.position p.tile) :
+        Stage code hcode hseed where
   L := s.L ++ [p]
   X := (simulator code hcode hseed).attachState s.X p.position p.tile en
   run := System.PlacementRun.snoc (simulator code hcode hseed) s.run (placement := p) en rfl
@@ -236,7 +248,8 @@ theorem birthStage_source (s : Stage code hcode hseed) (p : (simulator code hcod
     (i : ℕ) (hi : i < s.L.length) (hi' : i < (birthStage clean birth s p en).L.length) :
     ((birthStage clean birth s p en).anc.registration ⟨i,hi'⟩).source =
       (s.anc.registration ⟨i,hi⟩).source := by
-  obtain ⟨e,hid,hsrc⟩ := choose_spec (choose_spec (choose_spec (birth (s.cert clean) s.L s.run rfl p en)))
+  obtain ⟨e,hid,hsrc⟩ := choose_spec (choose_spec (choose_spec
+      (birth (s.cert clean) s.L s.run rfl p en)))
   have hocc : e.occurrence ⟨i,hi⟩ = ⟨i,hi'⟩ := by
     apply Fin.ext
     have := e.rank_eq ⟨i,hi⟩
@@ -302,7 +315,8 @@ def CopyOK (s : Stage code hcode hseed) (o : c.history.NonseedOccurrence) : Prop
 /-- The prefix source of a prefix occurrence (identity rank map). -/
 def prevSrc (s : Stage code hcode hseed) (p : (simulator code hcode hseed).Placement)
     (en : (simulator code hcode hseed).CanAttach s.X p.position p.tile)
-    (z : (appendHist s p en).NonseedOccurrence) (hz : (z : Fin (s.L ++ [p]).length).val < s.L.length) :
+    (z : (appendHist s p en).NonseedOccurrence) (hz : (z : Fin (s.L ++ [p]).length).val <
+        s.L.length) :
     Src (appendHist s p en) z where
   st := s.X
   Q := s.cert clean
@@ -605,7 +619,8 @@ theorem source_stable (k : ℕ) (i : ℕ) (hi : i < (chain clean birth T k).L.le
         refine ⟨hi',?_⟩
         rw [← h']
         exact hsrc i hlt hi
-      · have hlen : (chain clean birth T (k+1)).L.length = (chain clean birth T k).L.length + 1 := by
+      · have hlen : (chain clean birth T (k+1)).L.length = (chain clean birth T k).L.length +
+          1 := by
           change (step clean birth T (chain clean birth T k)).L.length = _
           rw [hL,List.length_append]
           rfl
@@ -623,7 +638,8 @@ theorem source_stable (k : ℕ) (i : ℕ) (hi : i < (chain clean birth T k).L.le
             rfl
           exact ⟨hik ▸ hi,key (i+1) hik _⟩
         · exfalso
-          have : (chain clean birth T (k+1)).L.length = (chain clean birth T k).L.length := by rw [hk]
+          have : (chain clean birth T (k+1)).L.length = (chain clean birth T k).L.length := by
+              rw [hk]
           omega
 
 end Copy

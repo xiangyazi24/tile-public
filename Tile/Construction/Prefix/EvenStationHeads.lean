@@ -9,18 +9,18 @@ import Tile.Construction.Prefix.PrefixeTypedEven
 /-!
 # The fine head namespace of the even Q6SER station
 
-`Tile.Construction.Prefix.EvenStation.family` (the direct even bit stations: reader, store, the 28-cell
-double store, return, LO tail, tail marker, the 644-cell BACKWRITE detour, guide, fork) spells
-its labels at parity `e`.  This module fixes one literal head list `heads` for them, and
+`Tile.Construction.Prefix.EvenStation.family` (the direct even bit stations: reader, store, the
+28-cell double store, return, LO tail, tail marker, the 644-cell BACKWRITE detour, guide, fork)
+spells its labels at parity `e`.  This module fixes one literal head list `heads` for them, and
 generates the same list from the even spelling grammar (`headsChars`, `heads_chars`); every
 check below is decided on the generated list:
 
 * `ln0E` (`…ln[e,e:kQ6SER.HEAD,0`, the LN0 port, shared with the even ordinary HEAD output),
 * `doneE` (`c43-r1-reset-start[e,Q6SER-complete]`, the final fork's `yp` port, shared with the
   even working reset of the stitch and the even seal's original-reset port),
-* `restE`: the odd `Tile.Construction.Family.OwnedSplit.Hrest` at parity `e` (state initials `B,D,M,A,P,E`
-  for the `lo`/`ln` ports, `…ln[e,e:kQ6SER.HEAD,1`, the `z9-down` wrappers, guide, dormant
-  reset start, double store, seal marker, and the even BACKWRITE literals).
+* `restE`: the odd `Tile.Construction.Family.OwnedSplit.Hrest` at parity `e` (state initials
+  `B,D,M,A,P,E` for the `lo`/`ln` ports, `…ln[e,e:kQ6SER.HEAD,1`, the `z9-down` wrappers, guide,
+  dormant reset start, double store, seal marker, and the even BACKWRITE literals).
 
 Results:
 
@@ -128,8 +128,8 @@ abbrev EvenNs (ℓ : String) : Prop := HeadIn heads ℓ
 
 The same heads, generated from the even spelling grammar of `Tile.Construction.Prefix.Spelling`
 (`northBase`, `northPortSpell`, `labelSpell`) over character lists.  Every separation and
-membership check of this module and of `Tile.Construction.Prefix.EvenStationForeign` is stated on this
-generated list; `restE_chars` is the one equation identifying it with the literal list. -/
+membership check of this module and of `Tile.Construction.Prefix.EvenStationForeign` is stated on
+this generated list; `restE_chars` is the one equation identifying it with the literal list. -/
 
 /-- The head of an even north port with role `r`: `northBase` opened, the role, the parity
 `e`, the even state prefix `e:k` and the state-name root `Q6SER.`. -/
@@ -343,7 +343,8 @@ theorem wrapped_ns (g : NorthPort) (h : NorthEven g) :
     even_ns_tac hr
 
 theorem backwriteIn_found :
-    (headsChars.any fun c => c.isPrefixOf Tile.Construction.Prefix.EvenStation.backwriteIn.toList) = true := by
+    (headsChars.any fun c => c.isPrefixOf Tile.Construction.Prefix.EvenStation.backwriteIn.toList) =
+        true := by
   decide +kernel
 
 theorem backwriteResume_found :
@@ -366,14 +367,16 @@ theorem backwriteIn_ns : EvenNs Tile.Construction.Prefix.EvenStation.backwriteIn
 theorem backwriteResume_ns : EvenNs Tile.Construction.Prefix.EvenStation.backwriteResume :=
   evenNs_of_chars backwriteResume_found
 
-theorem backwriteEdge_ns (k : Nat) : EvenNs (Tile.Construction.Prefix.EvenStation.backwriteEdge k) := by
+theorem backwriteEdge_ns (k : Nat) : EvenNs (Tile.Construction.Prefix.EvenStation.backwriteEdge
+    k) := by
   dsimp only [Tile.Construction.Prefix.EvenStation.backwriteEdge]
   exact ((evenNs_of_chars backwriteEdge_found).append _).append _
 
 /-- **The even spelling of an even typed label is the launch port or lies under the station
 heads.** -/
 theorem evenSpell_split (l : Label) (h : EvenL l) :
-    (∃ n, l = .north (.lo false .head n)) ∨ EvenNs (Tile.Construction.Prefix.EvenStation.evenSpell l) := by
+    (∃ n, l = .north (.lo false .head n)) ∨ EvenNs (Tile.Construction.Prefix.EvenStation.evenSpell
+        l) := by
   cases l with
   | north g =>
     rcases north_split g h with ⟨n, rfl⟩ | h'

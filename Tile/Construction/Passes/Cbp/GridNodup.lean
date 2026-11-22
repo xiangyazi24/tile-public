@@ -585,8 +585,8 @@ theorem nodup_levels : ∀ (ls : List (ℕ × List Pt)),
 /-! ## 6. The checks in parts
 
 A kernel `decide` of a whole `LevelData.ok` or `pairOK` of a FAN level holds every intermediate
-term of the check at once (31.8 GB for one FAN level, the build host probe 60604288; kernel memory is
-bounded per declaration, lean pattern).  The parts below are the same Boolean checks,
+term of the check at once (31.8 GB for one FAN level, the build host probe 60604288; kernel memory
+is bounded per declaration, lean pattern).  The parts below are the same Boolean checks,
 grouped so that a level or a pair can be decided one part per declaration; `ok_of_parts` and
 `pairOK_of_parts` reassemble the original checks. -/
 

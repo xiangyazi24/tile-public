@@ -15,8 +15,8 @@ public import Tile.Construction.Model.ServiceGate
 /-!
 # SeedRooted: the Q6SER first LU sits on the TDN_12 gate (BOARD P13/P15, I2)
 
-`Tile.Construction.Native.CommitLegal.SeedRooted` (a seed-classified tile at a decoder centre is the seed's own
-tile) is not a stock-level fact.  The SEEDC receiver census
+`Tile.Construction.Native.CommitLegal.SeedRooted` (a seed-classified tile at a decoder centre is the
+seed's own tile) is not a stock-level fact.  The SEEDC receiver census
 (`.tilecc/rebuild/tables/design-round5/macroseed/seedc-census2.json`, claim
 `ROUND5-CENSUS-SEEDC-RECEIVERS`) shows that on the U4-R5-v6 union the seed-residue
 families `SEED ∪ DRP ∪ DRP_F1..3` can be entered from outside at exactly one
@@ -28,8 +28,8 @@ dynamical parts of that statement:
 
 1. **Coordinates, native frame** (`launch_below_eq`): the frame-normalized Q6SER
    launch move `entryMove` (= `qLaunch`, cell `(-1,1,1)`) has `−z` neighbour
-   `Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.initialGate = (-1,1,0)`, the first station's parent;
-   `launch_parent_occupied`: whenever the writer entry cut holds, that cell is occupied
+   `Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.initialGate = (-1,1,0)`, the first station's
+   parent; `launch_parent_occupied`: whenever the writer entry cut holds, that cell is occupied
    (from `entryOcc_eq`), and every enabled move of the scoped window is the LU launch
    (`launch_only`).
 2. **Coordinates, installed R5 frame** (`reader_below_eq_gate`): the receiver's first
@@ -38,8 +38,8 @@ dynamical parts of that statement:
    destination block, `z = 1` and `z = 0`; this is `c0_gate_reader_in_box`'s
    `U = G + (0,0,1)`).
 3. **The gate transaction** (`gate_below_reader_after_gate`): in the state after the
-   gate move of `Tile.Construction.Model.ServiceGate.gate_transaction`, the reader's `−z` neighbour is
-   occupied by the gate tile, and it stays occupied in every larger assembly.
+   gate move of `Tile.Construction.Model.ServiceGate.gate_transaction`, the reader's `−z` neighbour
+   is occupied by the gate tile, and it stays occupied in every larger assembly.
 4. **Persistence** (`below_occupied_of_launch`, generic ATAM): if every enabled
    placement of a tile of class `K` at any cell `p` of a producible state finds
    `p − z` occupied, and the seed satisfies the same, then in *every* producible state

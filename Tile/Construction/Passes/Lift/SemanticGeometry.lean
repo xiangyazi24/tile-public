@@ -12,8 +12,8 @@ import all Tile.Construction.Prefix.ReaderTemplates
 
 
 /-! The seven numeric station geometries `Q6serGen.qgeom` are the source station cells
-(`Tile.Construction.Passes.Lift.StationGeometry`): `qgeom` is built from `positions`, so each of the seven read/write/tail/trigger
-cases is an equation between definitions, with no list evaluated. -/
+(`Tile.Construction.Passes.Lift.StationGeometry`): `qgeom` is built from `positions`, so each of the
+seven read/write/tail/trigger cases is an equation between definitions, with no list evaluated. -/
 set_option autoImplicit false
 namespace Tile.Construction.Passes.Lift.SemanticGeometry
 open Tile.Geometry

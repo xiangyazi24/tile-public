@@ -10,24 +10,24 @@ import Tile.Construction.Tower.KeptHistory
 /-!
 # Lemma M: the blocked cells of an earlier source are occupied
 
-`docs/r5-sender-fibre-proof.md` §2.3 (Lemma M with PriorAnc), review the source analysis §6.2.  On the
-corrected birth tower (`Tile.Construction.Tower.BirthChain.Tower`, unconditional `EdgeData` and prior-relative
-`MaterialPrior`), for every registered occurrence `p` and every later occurrence `c`, every cell
-of `Blk s_p = predCell :: needs ++ prior` is occupied in the finite past of `c`.
+`docs/r5-sender-fibre-proof.md` §2.3 (Lemma M with PriorAnc), review the source analysis §6.2.  On
+the corrected birth tower (`Tile.Construction.Tower.BirthChain.Tower`, unconditional `EdgeData` and
+prior-relative `MaterialPrior`), for every registered occurrence `p` and every later occurrence `c`,
+every cell of `Blk s_p = predCell :: needs ++ prior` is occupied in the finite past of `c`.
 
 * `prior_step`: along every source edge `s₀ → s`, every source-earlier cell of `s` is a
   source-earlier cell of `s₀` or the cell of `s₀` itself (`receiver_prior_step` for the
   receiver lists, the SELECT station/return prefixes, and the dispatch/outgoing piece
   prefixes; every cross-pass edge enters at index `0`, with no earlier cell).
-* `prior_cells_earlier` (item PriorCellsEarlier of the source analysis §6.2): on the tower, every prior cell
-  of a registered `p` is the cell of an occurrence of smaller rank (strong induction on rank
-  through `EdgeData`; an `Initial` source has no prior cell).
+* `prior_cells_earlier` (item PriorCellsEarlier of the source analysis §6.2): on the tower, every
+  prior cell of a registered `p` is the cell of an occurrence of smaller rank (strong induction on
+  rank through `EdgeData`; an `Initial` source has no prior cell).
 * `seed_gate`, `initial_gate` (SeedGate): an `Initial` receiver's predecessor cell is the seed
   gate position of its anchor, occupied in the seed (`SeedQ6Anchor.gate_present`).
 * `recipe_site`: every `Recipe` of a need has a writer sited at the need, or a seed atom there.
-* `blk_occupied` (Lemma M): predecessor cell by PC (`Tile.Construction.Tower.PredSeams.edge_predCell'`) or the
-  seed gate, need cells by the `site` field of every `Recipe` of the prior material, prior cells
-  by `priorCellsEarlier`.
+* `blk_occupied` (Lemma M): predecessor cell by PC
+  (`Tile.Construction.Tower.PredSeams.edge_predCell'`) or the seed gate, need cells by the `site`
+  field of every `Recipe` of the prior material, prior cells by `priorCellsEarlier`.
 -/
 
 set_option autoImplicit false
@@ -35,17 +35,25 @@ set_option autoImplicit false
 namespace Tile.Construction.Tower.BlockedOccupied
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Out.OutgoingSource
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Out.OutgoingSource
 open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.PredCell
 
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
@@ -92,7 +100,8 @@ theorem mem_q6_earlier (context : ReceiverContext code) (c : Fin context.origina
     {q : Position 3}
     (h : q ∈ ((List.finRange context.original.bits.length).filter
       (fun d => decide (d.val < c.val))).flatMap (fun d => (context.q6Moves d).map Prod.fst)) :
-    ∃ d : Fin context.original.bits.length, d.val < c.val ∧ q ∈ (context.q6Moves d).map Prod.fst := by
+    ∃ d : Fin context.original.bits.length, d.val < c.val ∧ q ∈
+        (context.q6Moves d).map Prod.fst := by
   obtain ⟨d, hd, hq⟩ := List.mem_flatMap.mp h
   refine ⟨d, ?_, hq⟩
   have := (List.mem_filter.mp hd).2
@@ -112,7 +121,8 @@ theorem mem_apex_earlier (context : ReceiverContext code) (j : Nat) {q : Positio
   exact ⟨k, by simpa using (List.mem_filter.mp hk).2, rfl⟩
 
 theorem apex_earlier_mem (context : ReceiverContext code) (j : Nat) (k : Fin 55) (hk : k.val < j) :
-    (context.apexMove hcode hseed k).1 ∈ ((List.finRange 55).filter (fun k => decide (k.val < j))).map
+    (context.apexMove hcode hseed k).1 ∈ ((List.finRange 55).filter
+        (fun k => decide (k.val < j))).map
       (fun k => (context.apexMove hcode hseed k).1) :=
   List.mem_map.mpr ⟨k, List.mem_filter.mpr ⟨List.mem_finRange k, by simpa using hk⟩, rfl⟩
 
@@ -226,7 +236,8 @@ theorem selPre_step' (r : SelectStationRole) {side : Fin 4} {odd : Bool} {frame 
 
 /-- The return list's cells depend only on the word length, side, parity and column. -/
 def retCells (side : Fin 4) (odd : Bool) (len col : Nat) (extra : Bool) : List (Position 3) :=
-  if extra then [Position.translate (cbpStationOrigin side odd len col) (Tile.Checker.TreeStock.pos 31 2 0)]
+  if extra then [Position.translate (cbpStationOrigin side odd len col)
+      (Tile.Checker.TreeStock.pos 31 2 0)]
   else (Tile.Construction.Passes.Out.BtermLiftJ.bodyM (len-1)).map Prod.fst
 
 /-- The return prior in parameter form. -/
@@ -477,13 +488,18 @@ position of the same branch. -/
 theorem seed_gate (b : Fin 4) :
     (seedQ6FirstFrame code hseed b).place (Tile.Checker.TreeStock.pos (-1) 1 0) =
       seedQ6GatePosition code hseed b := by
-  unfold seedQ6FirstFrame seedQ6GatePosition Tile.Construction.Seed.MacroSeedDecode.placeR5 Tile.Construction.Seed.Columns.gateCell
+  unfold seedQ6FirstFrame seedQ6GatePosition Tile.Construction.Seed.MacroSeedDecode.placeR5
+      Tile.Construction.Seed.Columns.gateCell
   simp only [NativeFrame.place]
   funext i
   fin_cases b <;> fin_cases i <;>
-    simp [Position.translate, Tile.Construction.Seed.MacroSeedCensus.rho, Tile.Construction.Seed.MacroSeedLane.sideIdx, Tile.Construction.Native.QT.rhoPow, Tile.Construction.Native.QT.rho,
-      Tile.Construction.Native.QT.comp, QuarterTurn.rotatePosition, Tile.Checker.TreeStock.pos, Matrix.vecHead,
-      Matrix.vecTail, Tile.Construction.Seed.Columns.pos, Tile.Construction.Seed.MacroSeedCensus.pos] <;> ring
+    simp [Position.translate, Tile.Construction.Seed.MacroSeedCensus.rho,
+        Tile.Construction.Seed.MacroSeedLane.sideIdx, Tile.Construction.Native.QT.rhoPow,
+        Tile.Construction.Native.QT.rho,
+      Tile.Construction.Native.QT.comp, QuarterTurn.rotatePosition, Tile.Checker.TreeStock.pos,
+          Matrix.vecHead,
+      Matrix.vecTail, Tile.Construction.Seed.Columns.pos,
+          Tile.Construction.Seed.MacroSeedCensus.pos] <;> ring
 
 /-- An `Initial` source has no source-earlier cell. -/
 theorem initial_prior {par self : EntryRef} {s : AuthSource code hcode hseed}
@@ -573,8 +589,8 @@ theorem seed_present {c : history.NonseedOccurrence} (past : history.FinitePast 
   obtain ⟨state, prun⟩ := past
   exact prun.isSubconfiguration (simulator code hcode hseed) x t h
 
-/-- **PriorCellsEarlier** (the source analysis §6.2). On the corrected tower, every source-earlier cell of a
-registered occurrence `p` is the cell of an occurrence of smaller rank. -/
+/-- **PriorCellsEarlier** (the source analysis §6.2). On the corrected tower, every source-earlier
+cell of a registered occurrence `p` is the cell of an occurrence of smaller rank. -/
 theorem prior_cells_earlier {raw : RawSkeleton history} {N : Nat} (T : Tower raw N) :
     ∀ (k : Nat) (p : history.NonseedOccurrence) (hp : history.rank p < N),
       history.rank p = k → ∀ q ∈ (T.1 p hp).source.prior,
@@ -594,8 +610,8 @@ theorem prior_cells_earlier {raw : RawSkeleton history} {N : Nat} (T : Tower raw
         exact ⟨a, lt_trans ha hpp, hpos⟩
       · exact ⟨par, hpp, (node_move _).symm.trans h.symm⟩
 
-/-- **Lemma M** (`docs/r5-sender-fibre-proof.md` §2.3, the source analysis §6.2). On the corrected tower,
-every blocked cell of a registered occurrence `p` is occupied in every finite past of every
+/-- **Lemma M** (`docs/r5-sender-fibre-proof.md` §2.3, the source analysis §6.2). On the corrected
+tower, every blocked cell of a registered occurrence `p` is occupied in every finite past of every
 later occurrence `c`. -/
 theorem blk_occupied {raw : RawSkeleton history} {N : Nat} (T : Tower raw N)
     (p c : history.NonseedOccurrence) (hp : history.rank p < N)

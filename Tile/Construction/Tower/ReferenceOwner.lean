@@ -17,15 +17,23 @@ Proof: strong induction on birth rank along `AuthenticatedAncestry.source_edge`.
 set_option autoImplicit false
 namespace Tile.Construction.Tower.ReferenceOwner
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource Tile.Construction.Progress.OwnerDescent
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource
+open Tile.Construction.Progress.OwnerDescent
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
@@ -134,7 +142,8 @@ theorem edge_choice {childRef : EntryRef} {s t : AuthSource code hcode hseed}
   | dispatch before after edge =>
     change after.choice = some ref at ht
     have owner : (AuthSource.dispatch before : AuthSource code hcode hseed).owner =
-        (AuthSource.dispatch after : AuthSource code hcode hseed).owner := dispatch_successor_owner edge
+        (AuthSource.dispatch after : AuthSource code hcode hseed).owner :=
+            dispatch_successor_owner edge
     have step : ∀ {p c : Dispatch.Occurrence}, Dispatch.ChoiceStep p c → c.choice = some ref →
         ref = c.ref ∨ p.choice = some ref := by
       intro p c hstep hc
@@ -181,7 +190,8 @@ theorem edge_choice {childRef : EntryRef} {s t : AuthSource code hcode hseed}
   | outgoing before after edge =>
     change after.choice = some ref at ht
     have owner : (AuthSource.outgoing before : AuthSource code hcode hseed).owner =
-        (AuthSource.outgoing after : AuthSource code hcode hseed).owner := outgoing_successor_owner edge
+        (AuthSource.outgoing after : AuthSource code hcode hseed).owner :=
+            outgoing_successor_owner edge
     have step : ∀ {p c : Occurrence}, ChoiceStep p c → c.choice = some ref →
         ref = c.ref ∨ p.choice = some ref := by
       intro p c hstep hc

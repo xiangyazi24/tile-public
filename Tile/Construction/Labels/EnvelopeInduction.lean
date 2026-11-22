@@ -31,16 +31,23 @@ residuals are the remaining content of `RegistrationEnvelope`. -/
 set_option autoImplicit false
 namespace Tile.Construction.Labels.EnvelopeInduction
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.DecoderWitness Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0
+open Tile.Construction.Tower.History Tile.Construction.Prefix.DecoderWitness
+open Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0
 open Tile.Construction.Invariant.RootOwnership
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
@@ -89,15 +96,18 @@ structure DispatchOutgoingEnvelope (code : CanonicalTargetCode 2) (hcode : code.
   root content (`Tile.Construction.Dispatch.Anchor.CanonicalRoot`). -/
   C : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence → Prop
   entry : ∀ (ref : Tile.Construction.Passes.Out.OutgoingSource.EntryRef) (before : SelectReturnRole)
-    (choice : Tile.Construction.Passes.Out.OutgoingSource.EntryRef) (after : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence),
+    (choice : Tile.Construction.Passes.Out.OutgoingSource.EntryRef)
+        (after : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence),
     AuthSourceEdge (code := code) (hcode := hcode) (hseed := hseed) ref
       (.selectReturn before choice) (.dispatch after) →
     SelectReturnAnchored code hcode hseed before → C after → D after
   dispatch_step : ∀ before after : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence,
-    Tile.Construction.Passes.Out.OutgoingSource.Dispatch.SourceSuccessor before after → D before → D after
+    Tile.Construction.Passes.Out.OutgoingSource.Dispatch.SourceSuccessor before after → D before →
+        D after
   outgoing_entry : ∀ (before : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence)
     (after : Tile.Construction.Passes.Out.OutgoingSource.Occurrence),
-    Tile.Construction.Passes.Out.OutgoingSource.Dispatch.OutgoingSuccessor before after → D before → O after
+    Tile.Construction.Passes.Out.OutgoingSource.Dispatch.OutgoingSuccessor before after → D before →
+        O after
   outgoing_step : ∀ before after : Tile.Construction.Passes.Out.OutgoingSource.Occurrence,
     Tile.Construction.Passes.Out.OutgoingSource.SourceSuccessor before after → O before → O after
   dispatch_cube : ∀ role : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence, D role →
@@ -108,7 +118,8 @@ structure DispatchOutgoingEnvelope (code : CanonicalTargetCode 2) (hcode : code.
 
 /-- The source invariant carried along authenticated edges. -/
 def AnchoredSource (D : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence → Prop)
-    (O : Tile.Construction.Passes.Out.OutgoingSource.Occurrence → Prop) : AuthSource code hcode hseed → Prop
+    (O : Tile.Construction.Passes.Out.OutgoingSource.Occurrence → Prop) :
+        AuthSource code hcode hseed → Prop
   | .receiver _ _ => True
   | .selectStation role _ => SelectAnchored code hcode hseed role
   | .selectReturn role _ => SelectReturnAnchored code hcode hseed role
@@ -124,7 +135,8 @@ def DispatchCanon (C : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occu
 /-- `C` holds at every registered dispatch occurrence of every authenticated
 ancestry (with materials), in the binders of `RegistrationEnvelope`. -/
 def RegisteredCanon (code : CanonicalTargetCode 2) (hcode : code.Valid)
-    (hseed : code.seed.length = 1) (C : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence → Prop) : Prop :=
+    (hseed : code.seed.length = 1)
+        (C : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence → Prop) : Prop :=
   ∀ (source : (simulator code hcode hseed).State)
     (history : SourceHistory code hcode hseed source)
     (raw : RawSkeleton history) (ancestry : AuthenticatedAncestry raw),
@@ -139,9 +151,11 @@ theorem registration_invariant_with {P Q : AuthSource code hcode hseed → Prop}
     {source : (simulator code hcode hseed).State} {history : SourceHistory code hcode hseed source}
     {raw : RawSkeleton history} (ancestry : AuthenticatedAncestry raw)
     (hQ : ∀ child : history.NonseedOccurrence, Q (ancestry.registration child).source)
-    (init : ∀ (s : AuthSource code hcode hseed) (parent self : Tile.Construction.Passes.Out.OutgoingSource.EntryRef),
+    (init : ∀ (s : AuthSource code hcode hseed) (parent self :
+        Tile.Construction.Passes.Out.OutgoingSource.EntryRef),
       s.Initial parent self → P s)
-    (edge : ∀ (ref : Tile.Construction.Passes.Out.OutgoingSource.EntryRef) (s t : AuthSource code hcode hseed),
+    (edge : ∀ (ref : Tile.Construction.Passes.Out.OutgoingSource.EntryRef)
+        (s t : AuthSource code hcode hseed),
       AuthSourceEdge ref s t → P s → Q t → P t)
     (child : history.NonseedOccurrence) : P (ancestry.registration child).source := by
   suffices h : ∀ k : Nat, ∀ child : history.NonseedOccurrence, history.rank child = k →
@@ -160,7 +174,8 @@ theorem registration_invariant_with {P Q : AuthSource code hcode hseed → Prop}
 
 /-- The only initial source is a receiver Q6 role. -/
 theorem anchored_initial (env : DispatchOutgoingEnvelope code hcode hseed)
-    (s : AuthSource code hcode hseed) (parent self : Tile.Construction.Passes.Out.OutgoingSource.EntryRef)
+    (s : AuthSource code hcode hseed)
+        (parent self : Tile.Construction.Passes.Out.OutgoingSource.EntryRef)
     (h : s.Initial parent self) : AnchoredSource env.D env.O s := by
   cases s with
   | receiver context role => trivial
@@ -209,7 +224,8 @@ theorem anchored_edge (env : DispatchOutgoingEnvelope code hcode hseed)
 dispatch/outgoing envelope invariant. -/
 theorem registrationEnvelope_of (receiver : ReceiverCube code hcode hseed)
     (select : SelectCube code hcode hseed) (selectReturn : SelectReturnCube code hcode hseed)
-    (env : DispatchOutgoingEnvelope code hcode hseed) (canon : RegisteredCanon code hcode hseed env.C) :
+    (env : DispatchOutgoingEnvelope code hcode hseed) (canon :
+        RegisteredCanon code hcode hseed env.C) :
     RegistrationEnvelope code hcode hseed := by
   intro source history raw ancestry materials child
   have hP := registration_invariant_with (P := AnchoredSource env.D env.O)

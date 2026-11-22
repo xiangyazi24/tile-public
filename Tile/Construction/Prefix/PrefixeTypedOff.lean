@@ -14,9 +14,10 @@ public import Tile.Construction.Prefix.NorthStationHeads
 /-!
 # Labels outside the fine odd Q6SER namespace: the predicate `Off`
 
-`oddHeadsC` is the list of the 43 fine odd Q6SER heads (`Tile.Construction.Family.OwnedFrameZero.oddHeads`), written as
-character lists by their grammar (`Tile.Construction.Prefix.NorthStationHeads.oddHeadsL`); the equality with the string
-list is proved where both are in scope (`Tile.Construction.Prefix.PrefixeTypedOwned.oddHeads_eq`).
+`oddHeadsC` is the list of the 43 fine odd Q6SER heads
+(`Tile.Construction.Family.OwnedFrameZero.oddHeads`), written as character lists by their grammar
+(`Tile.Construction.Prefix.NorthStationHeads.oddHeadsL`); the equality with the string list is
+proved where both are in scope (`Tile.Construction.Prefix.PrefixeTypedOwned.oddHeads_eq`).
 
 `Off ℓ`: no head is a prefix of `ℓ` followed by anything.  The "followed by anything" makes the
 predicate stable under every operation of the spelling grammar:
@@ -41,9 +42,9 @@ namespace Tile.Construction.Prefix.PrefixeTypedOff
 
 
 /-- The 43 fine heads of the odd Q6SER station labels (role, parity `o`, name root `Q6SER.`),
-as character lists: the grammar heads `Tile.Construction.Prefix.NorthStationHeads.oddHeadsL` (the fifteen north heads,
-the same fifteen under the tail wrapper, the thirteen other Q6SER heads; same entries, same order,
-as `Tile.Construction.Family.OwnedFrameZero.oddHeads`). -/
+as character lists: the grammar heads `Tile.Construction.Prefix.NorthStationHeads.oddHeadsL` (the
+fifteen north heads, the same fifteen under the tail wrapper, the thirteen other Q6SER heads; same
+entries, same order, as `Tile.Construction.Family.OwnedFrameZero.oddHeads`). -/
 def oddHeadsC : List (List Char) := Tile.Construction.Prefix.NorthStationHeads.oddHeadsL
 
 /-- The double `downlabel` wrapper of a tail station. -/

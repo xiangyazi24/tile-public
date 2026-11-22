@@ -14,13 +14,18 @@ site is classified using the certificate's actual finite or omega history. -/
 set_option autoImplicit false
 namespace Tile.Construction.Intake.ProspectiveReceiverAmbient
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource
 open Tile.Construction.Invariant.RootOwnership Tile.Construction.Seed.Interior
 noncomputable section
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 variable {G : (simulator code hcode hseed).State} {alpha : (code.system hcode).State}
 
@@ -38,11 +43,14 @@ theorem owner_ne_undecoded (cert : LineageCertificate code hcode hseed G alpha)
 outgoing atom, with depth at most 122 from one crossed face. -/
 theorem nonseed_in_undecoded (cert : LineageCertificate code hcode hseed G alpha)
     (y : Position 2) (hy : alpha.1 y=none) (o : cert.history.NonseedOccurrence)
-    (hc : blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length) (cert.history.placement o).position=
+    (hc : blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length)
+        (cert.history.placement o).position=
       Tile.Construction.Encoding.GridLayout.slice.embed y) :
     ∃ x : Occurrence, (cert.ancestry.registration o).source=.outgoing x ∧ x.owner≠y ∧
-      ∃ f : Fin 4, Tile.Construction.Native.RetentionNotch.depthOf (Tile.Construction.Model.Repr.halfScale code.tiles.length) f
-        (Tile.Construction.Model.ServiceModel.centred code.tiles.length (Tile.Construction.Encoding.GridLayout.slice.embed y)
+      ∃ f : Fin 4, Tile.Construction.Native.RetentionNotch.depthOf
+          (Tile.Construction.Model.Repr.halfScale code.tiles.length) f
+        (Tile.Construction.Model.ServiceModel.centred code.tiles.length
+            (Tile.Construction.Encoding.GridLayout.slice.embed y)
           (cert.history.placement o).position)≤122 := by
   have hne := owner_ne_undecoded cert y hy o
   have he := Tile.Construction.Tower.Sites.registrationEnvelope code hcode hseed G cert.history
@@ -64,14 +72,17 @@ theorem nonseed_in_undecoded (cert : LineageCertificate code hcode hseed G alpha
 registered foreign outgoing source. No future HEAD or receiver is introduced. -/
 theorem occupied_census (cert : LineageCertificate code hcode hseed G alpha)
     (y : Position 2) (hy : alpha.1 y=none) (p : Position 3) (t : TileType 3 (GluePort String))
-    (hc : blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length) p=Tile.Construction.Encoding.GridLayout.slice.embed y)
+    (hc : blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length)
+        p=Tile.Construction.Encoding.GridLayout.slice.embed y)
     (hp : G.1 p=some t) :
     (simulator code hcode hseed).seed p=some t ∨
     ∃ (o : cert.history.NonseedOccurrence) (x : Occurrence),
       (cert.ancestry.registration o).source=.outgoing x ∧
       (cert.history.placement o).position=p ∧ (cert.history.placement o).tile=t ∧ x.owner≠y ∧
-      ∃ f : Fin 4, Tile.Construction.Native.RetentionNotch.depthOf (Tile.Construction.Model.Repr.halfScale code.tiles.length) f
-        (Tile.Construction.Model.ServiceModel.centred code.tiles.length (Tile.Construction.Encoding.GridLayout.slice.embed y) p)≤122 := by
+      ∃ f : Fin 4, Tile.Construction.Native.RetentionNotch.depthOf
+          (Tile.Construction.Model.Repr.halfScale code.tiles.length) f
+        (Tile.Construction.Model.ServiceModel.centred code.tiles.length
+            (Tile.Construction.Encoding.GridLayout.slice.embed y) p)≤122 := by
   rcases final_seed_or_occurrence cert.history hp with hs | ⟨o,hpos,htile⟩
   · exact Or.inl hs
   · obtain ⟨x,hx,hne,f,hd⟩ := nonseed_in_undecoded cert y hy o (by rw [hpos]; exact hc)
@@ -82,9 +93,11 @@ theorem occupied_census (cert : LineageCertificate code hcode hseed G alpha)
 including states obtained by omega production. -/
 theorem deep_vacant (cert : LineageCertificate code hcode hseed G alpha)
     (y : Position 2) (hy : alpha.1 y=none) (p : Position 3)
-    (hc : blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length) p=Tile.Construction.Encoding.GridLayout.slice.embed y)
+    (hc : blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length)
+        p=Tile.Construction.Encoding.GridLayout.slice.embed y)
     (hd : Deep code.tiles.length p) : G.1 p=none := by
-  have hyR : (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice G.1 y=none := by
+  have hyR : (representation code hcode hseed).represented
+      Tile.Construction.Encoding.GridLayout.slice G.1 y=none := by
     rw [cert.decode_eq]
     exact hy
   have hnotSeed := ne_origin_of_undecoded cert.history.producible hyR
@@ -104,7 +117,8 @@ theorem ret_vacant (cert : LineageCertificate code hcode hseed G alpha)
     (c : ReceiverContext code) (hy : alpha.1 c.receiver=none)
     (index : Fin (c.retMoves hcode hseed).length) :
     G.1 (ReceiverRole.move (hcode := hcode) (hseed := hseed) (context := c) (.ret index)).1=none :=
-  deep_vacant cert c.receiver hy _ (Tile.Construction.Intake.ReceiverCube.receiverCube c (.ret index))
+  deep_vacant cert c.receiver hy _ (Tile.Construction.Intake.ReceiverCube.receiverCube c
+      (.ret index))
     (Tile.Construction.Progress.PreEntryDeep.ret_deep c index)
 
 /-- Every prospective C'/D' script site is ambient-vacant. -/
@@ -112,18 +126,21 @@ theorem cd_vacant (cert : LineageCertificate code hcode hseed G alpha)
     (c : ReceiverContext code) (hy : alpha.1 c.receiver=none)
     (index : Fin (c.cdMoves hcode hseed).length) :
     G.1 (ReceiverRole.move (hcode := hcode) (hseed := hseed) (context := c) (.cd index)).1=none :=
-  deep_vacant cert c.receiver hy _ (Tile.Construction.Intake.ReceiverCube.receiverCube c (.cd index))
+  deep_vacant cert c.receiver hy _ (Tile.Construction.Intake.ReceiverCube.receiverCube c
+      (.cd index))
     (Tile.Construction.Progress.PreEntryDeep.cd_deep c index)
 
 /-- Every even SELECT station anchored to the prospective context is
 ambient-vacant, including the complete coherent prefix through TAKE. -/
 theorem station_vacant (cert : LineageCertificate code hcode hseed G alpha)
     (c : ReceiverContext code) (hy : alpha.1 c.receiver=none) (r : SelectStationRole)
-    (hr : Tile.Construction.Progress.CaseEntry.ScriptRole hcode hseed c r) : G.1 r.position=none := by
+    (hr : Tile.Construction.Progress.CaseEntry.ScriptRole hcode hseed c r) :
+        G.1 r.position=none := by
   have hc := Tile.Construction.Select.Cube.selectCube r ⟨c,hr⟩
   have hs : r.word.sender=c.receiver := by rw [hr.1]; rfl
   rw [hs] at hc
-  exact deep_vacant cert c.receiver hy r.position hc (Tile.Construction.Select.Clearance.station_deep c r hr)
+  exact deep_vacant cert c.receiver hy r.position hc
+      (Tile.Construction.Select.Clearance.station_deep c r hr)
 
 /-- The initialized seed centre cannot be a registered claim in this
 actual certificate history, whether finite or omega. -/
@@ -132,11 +149,15 @@ theorem claim_receiver_ne_seed (cert : LineageCertificate code hcode hseed G alp
     (hreg : (cert.ancestry.registration o).source=.receiver c .claim) :
     c.receiver≠(nativeSeedInput code hseed).origin := by
   intro heq
-  obtain ⟨tile,hseedTile,-⟩ := Tile.Construction.Transport.SenderPrime.seed_centre (code := code) (hcode := hcode) (hseed := hseed)
+  obtain ⟨tile,hseedTile,-⟩ := Tile.Construction.Transport.SenderPrime.seed_centre (code := code)
+      (hcode := hcode) (hseed := hseed)
   have hcenter : (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).center=
-      Tile.Construction.Model.Repr.centerOff code.tiles.length := by rw [Tile.Construction.Platform.Construction.layout_eq_positional]; rfl
-  have hsite : Tile.Construction.Transport.WitnessTransport.cellPos (nativeSeedInput code hseed).origin
-      (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).center=c.centre hcode hseed := by
+      Tile.Construction.Model.Repr.centerOff code.tiles.length := by
+          rw [Tile.Construction.Platform.Construction.layout_eq_positional]; rfl
+  have hsite : Tile.Construction.Transport.WitnessTransport.cellPos
+      (nativeSeedInput code hseed).origin
+      (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).center=c.centre hcode
+          hseed := by
     rw [hcenter,Tile.Construction.Intake.ReceiverCube.context_centre,heq]
   have hn := (cert.ancestry.registration o).node_eq
   rw [hreg] at hn
@@ -155,9 +176,11 @@ theorem selection_sender_ne_seed (cert : LineageCertificate code hcode hseed G a
     rw [sel.word_eq]
     change sel.context.receiver=sel.root.word.sender
     exact sel.receiver_eq.trans sel.root_sender.symm
-  have hsel : Tile.Construction.Progress.FiniteEnvelope.SelectPresent cert.ancestry sel.root.word.sender :=
+  have hsel : Tile.Construction.Progress.FiniteEnvelope.SelectPresent cert.ancestry
+      sel.root.word.sender :=
     ⟨sel.take,Or.inl ⟨sel.role,sel.choice,sel.take_reg,hs⟩⟩
-  obtain ⟨claim,c,hclaim,hreceiver⟩ := Tile.Construction.Progress.OwnerDescent.selectPresent_claimPresent hsel
+  obtain ⟨claim,c,hclaim,hreceiver⟩ :=
+      Tile.Construction.Progress.OwnerDescent.selectPresent_claimPresent hsel
   intro hroot
   exact claim_receiver_ne_seed cert claim c hclaim (hreceiver.trans hroot)
 
@@ -165,16 +188,20 @@ theorem selection_sender_ne_seed (cert : LineageCertificate code hcode hseed G a
 whose sender is outside the initialized seed block. -/
 theorem seed_intake_vacant (cert : LineageCertificate code hcode hseed G alpha)
     (c : ReceiverContext code) (hy : alpha.1 c.receiver=none)
-    (hsender : (Tile.Construction.Model.ServiceInstallLayout.incoming c.receiver c.side).1≠(nativeSeedInput code hseed).origin)
-    (r : ReceiverRole hcode hseed c) (hr : r ∈ Tile.Construction.Progress.CaseHeadNoClaim.intakeRoles hcode hseed c) :
+    (hsender : (Tile.Construction.Model.ServiceInstallLayout.incoming c.receiver
+        c.side).1≠(nativeSeedInput code hseed).origin)
+    (r : ReceiverRole hcode hseed c)
+        (hr : r ∈ Tile.Construction.Progress.CaseHeadNoClaim.intakeRoles hcode hseed c) :
     (simulator code hcode hseed).seed r.move.1=none := by
-  have hyR : (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice G.1 c.receiver=none := by
+  have hyR : (representation code hcode hseed).represented
+      Tile.Construction.Encoding.GridLayout.slice G.1 c.receiver=none := by
     rw [cert.decode_eq]; exact hy
   have hb := ne_origin_of_undecoded cert.history.producible hyR
   have hi := Tile.Construction.Intake.Bands.isIntake_of_mem c r hr
   cases r with
   | q6 column index =>
-    exact Tile.Construction.Seed.Intake.q6_seed c hb (fun hf => False.elim (hsender hf.1)) column index
+    exact Tile.Construction.Seed.Intake.q6_seed c hb (fun hf => False.elim (hsender hf.1)) column
+        index
   | chain index => exact Tile.Construction.Seed.Intake.chain_seed c hb index
   | probe row index => exact Tile.Construction.Seed.Intake.probe_seed c hb row index
   | reset row index => exact Tile.Construction.Seed.Intake.reset_seed c hb row index
@@ -187,29 +214,37 @@ theorem seed_intake_vacant (cert : LineageCertificate code hcode hseed G alpha)
 incoming edge; no actual registration of the context is used. -/
 theorem desired_seed_vacant (cert : LineageCertificate code hcode hseed G alpha)
     (c : ReceiverContext code) (hy : alpha.1 c.receiver=none)
-    (hsender : (Tile.Construction.Model.ServiceInstallLayout.incoming c.receiver c.side).1≠(nativeSeedInput code hseed).origin)
-    (take : SelectStationRole) (htake : Tile.Construction.Progress.CaseEntry.ScriptRole hcode hseed c take) :
-    ∀ a ∈ Tile.Construction.Intake.DesiredTakeContinuation.desiredList (hcode := hcode) (hseed := hseed) c take,
+    (hsender : (Tile.Construction.Model.ServiceInstallLayout.incoming c.receiver
+        c.side).1≠(nativeSeedInput code hseed).origin)
+    (take : SelectStationRole) (htake : Tile.Construction.Progress.CaseEntry.ScriptRole hcode hseed
+        c take) :
+    ∀ a ∈ Tile.Construction.Intake.DesiredTakeContinuation.desiredList (hcode := hcode)
+        (hseed := hseed) c take,
       (simulator code hcode hseed).seed a.1=none := by
-  have hyR : (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice G.1 c.receiver=none := by
+  have hyR : (representation code hcode hseed).represented
+      Tile.Construction.Encoding.GridLayout.slice G.1 c.receiver=none := by
     rw [cert.decode_eq]; exact hy
   have hb := ne_origin_of_undecoded cert.history.producible hyR
   rw [Tile.Construction.Intake.DesiredTakeContinuation.desiredList_eq]
   intro a ha
   rcases List.mem_append.mp ha with ha | ha
   · obtain ⟨r,hr,rfl⟩ := List.mem_map.mp ha
-    rcases Tile.Construction.Intake.DesiredTakeContinuation.receiverRoles_cases c r hr with hi | hret
+    rcases Tile.Construction.Intake.DesiredTakeContinuation.receiverRoles_cases c r hr with
+        hi | hret
     · exact seed_intake_vacant cert c hy hsender r hi
     · cases r with
       | ret index =>
-          exact seed_vacant_of_deep hb (Tile.Construction.Intake.ReceiverCube.receiverCube c (.ret index))
+          exact seed_vacant_of_deep hb (Tile.Construction.Intake.ReceiverCube.receiverCube c
+              (.ret index))
             (Tile.Construction.Progress.PreEntryDeep.ret_deep c index)
       | cd index =>
-          exact seed_vacant_of_deep hb (Tile.Construction.Intake.ReceiverCube.receiverCube c (.cd index))
+          exact seed_vacant_of_deep hb (Tile.Construction.Intake.ReceiverCube.receiverCube c
+              (.cd index))
             (Tile.Construction.Progress.PreEntryDeep.cd_deep c index)
       | _ => exact hret.elim
   · obtain ⟨r,hr,rfl⟩ := List.mem_map.mp ha
-    have hn := Tile.Construction.Intake.DesiredTakeContinuation.chosen_roles_native c take htake r hr
+    have hn := Tile.Construction.Intake.DesiredTakeContinuation.chosen_roles_native c take htake r
+        hr
     have hc := Tile.Construction.Select.Cube.selectCube r ⟨c,hn⟩
     have hs : r.word.sender=c.receiver := by rw [hn.1]; rfl
     rw [hs] at hc
@@ -220,17 +255,25 @@ arbitrary future references and version. -/
 theorem prospective_seed_vacant (cert : LineageCertificate code hcode hseed G alpha)
     (y : Position 2) (hy : alpha.1 y=none) (e : Direction 2)
     {u : TileType 2 (GluePort code.Label)}
-    (sel : Tile.Construction.Intake.SourceSelection.SourceSelection cert (Position.translate e.step y) u)
-    (bay : Fin 3) (hface : Tile.Construction.Model.ServiceInstallLayout.destination (Tile.Construction.Intake.ProspectiveReceiver.edge sel bay)=y)
+    (sel : Tile.Construction.Intake.SourceSelection.SourceSelection cert
+        (Position.translate e.step y) u)
+    (bay : Fin 3) (hface : Tile.Construction.Model.ServiceInstallLayout.destination
+        (Tile.Construction.Intake.ProspectiveReceiver.edge sel bay)=y)
     (futureGate futureHead : EntryRef) (futureVersion : Nat) (take : SelectStationRole)
     (htake : Tile.Construction.Progress.CaseEntry.ScriptRole hcode hseed
-      (Tile.Construction.Intake.ProspectiveReceiver.context sel bay futureGate futureHead futureVersion) take) :
-    ∀ a ∈ Tile.Construction.Intake.DesiredTakeContinuation.desiredList (hcode := hcode) (hseed := hseed)
-      (Tile.Construction.Intake.ProspectiveReceiver.context sel bay futureGate futureHead futureVersion) take,
+      (Tile.Construction.Intake.ProspectiveReceiver.context sel bay futureGate futureHead
+          futureVersion) take) :
+    ∀ a ∈ Tile.Construction.Intake.DesiredTakeContinuation.desiredList (hcode := hcode)
+        (hseed := hseed)
+      (Tile.Construction.Intake.ProspectiveReceiver.context sel bay futureGate futureHead
+          futureVersion) take,
       (simulator code hcode hseed).seed a.1=none := by
-  apply desired_seed_vacant cert _ (by change alpha.1 (Tile.Construction.Model.ServiceInstallLayout.destination _)=none; rw [hface]; exact hy)
+  apply desired_seed_vacant cert _ (by change alpha.1
+                                          (Tile.Construction.Model.ServiceInstallLayout.destination
+                                          _)=none; rw [hface]; exact hy)
     (take := take) (htake := htake)
-  change (Tile.Construction.Model.ServiceInstallLayout.incoming (Tile.Construction.Model.ServiceInstallLayout.destination _)
+  change (Tile.Construction.Model.ServiceInstallLayout.incoming
+      (Tile.Construction.Model.ServiceInstallLayout.destination _)
     (Tile.Construction.Model.ServiceInstallLayout.receivingSide _)).1≠_
   rw [Tile.Construction.Model.ServiceInstallLayout.incoming_destination]
   exact selection_sender_ne_seed cert sel
@@ -238,8 +281,10 @@ theorem prospective_seed_vacant (cert : LineageCertificate code hcode hseed G al
 /-- The stronger depth-130 predicate gives ambient vacancy directly. -/
 theorem deepIn_vacant (cert : LineageCertificate code hcode hseed G alpha)
     (y : Position 2) (hy : alpha.1 y=none) (p : Position 3)
-    (hc : blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length) p=Tile.Construction.Encoding.GridLayout.slice.embed y)
-    (hd : DeepIn code.tiles.length (Tile.Construction.Encoding.GridLayout.slice.embed y) p) : G.1 p=none := by
+    (hc : blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length)
+        p=Tile.Construction.Encoding.GridLayout.slice.embed y)
+    (hd : DeepIn code.tiles.length (Tile.Construction.Encoding.GridLayout.slice.embed y) p) :
+        G.1 p=none := by
   apply deep_vacant cert y hy p hc
   intro f
   rw [hc]
@@ -251,43 +296,58 @@ seed clearance is static, and every other occupant is a foreign crossing. -/
 theorem chain_vacant (cert : LineageCertificate code hcode hseed G alpha)
     (c : ReceiverContext code) (hy : alpha.1 c.receiver=none)
     (index : Fin c.chainMoves.length) :
-    G.1 (ReceiverRole.move (hcode := hcode) (hseed := hseed) (context := c) (.chain index)).1=none := by
-  have hc := Tile.Construction.Intake.ReceiverCube.receiverCube (hcode := hcode) (hseed := hseed) c (.chain index)
-  have hyR : (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice G.1 c.receiver=none := by
+    G.1 (ReceiverRole.move (hcode := hcode) (hseed := hseed) (context := c)
+        (.chain index)).1=none := by
+  have hc := Tile.Construction.Intake.ReceiverCube.receiverCube (hcode := hcode) (hseed := hseed) c
+      (.chain index)
+  have hyR : (representation code hcode hseed).represented
+      Tile.Construction.Encoding.GridLayout.slice G.1 c.receiver=none := by
     rw [cert.decode_eq]; exact hy
   have hb := ne_origin_of_undecoded cert.history.producible hyR
-  cases hp : G.1 (ReceiverRole.move (hcode := hcode) (hseed := hseed) (context := c) (.chain index)).1 with
+  cases hp : G.1 (ReceiverRole.move (hcode := hcode) (hseed := hseed) (context := c)
+      (.chain index)).1 with
   | none => rfl
   | some tile =>
     rcases occupied_census cert c.receiver hy _ tile hc hp with hs | ⟨o,x,hx,hpos,htile,hne,f,hd⟩
     · rw [Tile.Construction.Seed.Intake.chain_seed c hb index] at hs
       cases hs
-    · obtain ⟨ρ,bay,hO⟩ := Tile.Construction.Labels.ForeignIntakeGeometry.registered_O_at cert.ancestry o x hx
-      exact False.elim (Tile.Construction.Labels.ForeignIntakeDisjoint.foreign_chain_miss cert.ancestry cert.materials
+    · obtain ⟨ρ,bay,hO⟩ := Tile.Construction.Labels.ForeignIntakeGeometry.registered_O_at
+        cert.ancestry o x hx
+      exact False.elim (Tile.Construction.Labels.ForeignIntakeDisjoint.foreign_chain_miss
+          cert.ancestry cert.materials
         o x hx c index hne hpos hO)
 
 /-- Only a Q6 role can remain occupied among all prospective receiver
 roles. All other constructor cases are intrinsically vacant. -/
 theorem receiver_vacant_or_q6 (cert : LineageCertificate code hcode hseed G alpha)
     (c : ReceiverContext code) (hy : alpha.1 c.receiver=none) (r : ReceiverRole hcode hseed c) :
-    (∃ (column : Fin c.original.bits.length) (index : Fin (c.q6Moves column).length), r=.q6 column index) ∨
+    (∃ (column : Fin c.original.bits.length) (index : Fin (c.q6Moves column).length),
+        r=.q6 column index) ∨
       G.1 r.move.1=none := by
   cases r with
   | q6 column index => exact Or.inl ⟨column,index,rfl⟩
   | chain index => exact Or.inr (chain_vacant cert c hy index)
   | probe row index =>
-    exact Or.inr (deepIn_vacant cert c.receiver hy _ (Tile.Construction.Intake.ReceiverCube.receiverCube c (.probe row index))
+    exact Or.inr
+        (deepIn_vacant cert c.receiver hy _ (Tile.Construction.Intake.ReceiverCube.receiverCube c
+        (.probe row index))
       (Tile.Construction.Labels.ForeignIntakeDisjoint.probe_deep c row index))
   | reset row index =>
-    exact Or.inr (deepIn_vacant cert c.receiver hy _ (Tile.Construction.Intake.ReceiverCube.receiverCube c (.reset row index))
+    exact Or.inr
+        (deepIn_vacant cert c.receiver hy _ (Tile.Construction.Intake.ReceiverCube.receiverCube c
+        (.reset row index))
       (Tile.Construction.Labels.ForeignIntakeDisjoint.reset_deep c row index))
   | apex index =>
-    exact Or.inr (deepIn_vacant cert c.receiver hy _ (Tile.Construction.Intake.ReceiverCube.receiverCube c (.apex index))
+    exact Or.inr
+        (deepIn_vacant cert c.receiver hy _ (Tile.Construction.Intake.ReceiverCube.receiverCube c
+        (.apex index))
       (Tile.Construction.Labels.ForeignIntakeDisjoint.apex_deep c index))
   | claim =>
     apply Or.inr
-    apply deepIn_vacant cert c.receiver hy _ (Tile.Construction.Intake.ReceiverCube.receiverCube c .claim)
-    change DeepIn code.tiles.length (Tile.Construction.Encoding.GridLayout.slice.embed c.receiver) (c.centre hcode hseed)
+    apply deepIn_vacant cert c.receiver hy _ (Tile.Construction.Intake.ReceiverCube.receiverCube
+        c .claim)
+    change DeepIn code.tiles.length (Tile.Construction.Encoding.GridLayout.slice.embed c.receiver)
+        (c.centre hcode hseed)
     rw [Tile.Construction.Intake.ReceiverCube.context_centre]
     exact centre_deepIn code.tiles.length _
   | ret index => exact Or.inr (ret_vacant cert c hy index)
@@ -298,9 +358,11 @@ Q6 geometry; this classification makes no assertion that the future
 receiver, HEAD, claim or TAKE is already registered. -/
 theorem desired_occupied_q6 (cert : LineageCertificate code hcode hseed G alpha)
     (c : ReceiverContext code) (hy : alpha.1 c.receiver=none)
-    (take : SelectStationRole) (htake : Tile.Construction.Progress.CaseEntry.ScriptRole hcode hseed c take)
+    (take : SelectStationRole) (htake : Tile.Construction.Progress.CaseEntry.ScriptRole hcode hseed
+        c take)
     (a : Tile.Construction.Intake.DesiredTakeContinuation.Move)
-    (ha : a ∈ Tile.Construction.Intake.DesiredTakeContinuation.desiredList (hcode := hcode) (hseed := hseed) c take)
+    (ha : a ∈ Tile.Construction.Intake.DesiredTakeContinuation.desiredList (hcode := hcode)
+        (hseed := hseed) c take)
     (tile : TileType 3 (GluePort String)) (hp : G.1 a.1=some tile) :
     ∃ (column : Fin c.original.bits.length) (index : Fin (c.q6Moves column).length),
       a=ReceiverRole.move (hcode := hcode) (hseed := hseed) (context := c) (.q6 column index) := by
@@ -312,7 +374,8 @@ theorem desired_occupied_q6 (cert : LineageCertificate code hcode hseed G alpha)
     · rw [hv] at hp
       cases hp
   · obtain ⟨r,hr,rfl⟩ := List.mem_map.mp ha
-    have hn := Tile.Construction.Intake.DesiredTakeContinuation.chosen_roles_native c take htake r hr
+    have hn := Tile.Construction.Intake.DesiredTakeContinuation.chosen_roles_native c take htake r
+        hr
     rw [station_vacant cert c hy r hn] at hp
     cases hp
 
@@ -323,15 +386,21 @@ no registration of a future receiver or future dispatch is used. -/
 theorem prospective_vacant (cert : LineageCertificate code hcode hseed G alpha)
     (y : Position 2) (hy : alpha.1 y=none) (e : Direction 2)
     {u : TileType 2 (GluePort code.Label)}
-    (sel : Tile.Construction.Intake.SourceSelection.SourceSelection cert (Position.translate e.step y) u)
-    (bay : Fin 3) (hface : Tile.Construction.Model.ServiceInstallLayout.destination (Tile.Construction.Intake.ProspectiveReceiver.edge sel bay)=y)
+    (sel : Tile.Construction.Intake.SourceSelection.SourceSelection cert
+        (Position.translate e.step y) u)
+    (bay : Fin 3) (hface : Tile.Construction.Model.ServiceInstallLayout.destination
+        (Tile.Construction.Intake.ProspectiveReceiver.edge sel bay)=y)
     (futureGate futureHead : EntryRef) (futureVersion : Nat) (take : SelectStationRole)
     (htake : Tile.Construction.Progress.CaseEntry.ScriptRole hcode hseed
-      (Tile.Construction.Intake.ProspectiveReceiver.context sel bay futureGate futureHead futureVersion) take) :
-    ∀ a ∈ Tile.Construction.Intake.DesiredTakeContinuation.desiredList (hcode := hcode) (hseed := hseed)
-      (Tile.Construction.Intake.ProspectiveReceiver.context sel bay futureGate futureHead futureVersion) take,
+      (Tile.Construction.Intake.ProspectiveReceiver.context sel bay futureGate futureHead
+          futureVersion) take) :
+    ∀ a ∈ Tile.Construction.Intake.DesiredTakeContinuation.desiredList (hcode := hcode)
+        (hseed := hseed)
+      (Tile.Construction.Intake.ProspectiveReceiver.context sel bay futureGate futureHead
+          futureVersion) take,
       G.1 a.1=none := by
-  let c := Tile.Construction.Intake.ProspectiveReceiver.context sel bay futureGate futureHead futureVersion
+  let c := Tile.Construction.Intake.ProspectiveReceiver.context sel bay futureGate futureHead
+      futureVersion
   have hrecv : c.receiver=y := hface
   have hyc : alpha.1 c.receiver=none := by rw [hrecv]; exact hy
   have hseedV := prospective_seed_vacant cert y hy e sel bay hface
@@ -346,26 +415,37 @@ theorem prospective_vacant (cert : LineageCertificate code hcode hseed G alpha)
     · rw [hseedV a ha] at hs
       cases hs
     · obtain ⟨src,d,bayD,hreg,hanc,hlt,hO⟩ :=
-        Tile.Construction.Labels.ForeignIntakeCoupling.registered_outgoing_dispatch cert.ancestry o x hx
+        Tile.Construction.Labels.ForeignIntakeCoupling.registered_outgoing_dispatch cert.ancestry o
+            x hx
       have hpoint : (cert.history.placement o).position=
-          (ReceiverRole.move (hcode := hcode) (hseed := hseed) (context := c) (.q6 column index)).1 := by
+          (ReceiverRole.move (hcode := hcode) (hseed := hseed) (context := c)
+              (.q6 column index)).1 := by
         rw [hpos,haq]
-      have hedge := Tile.Construction.Labels.ForeignIntakeGeometry.foreign_edge cert.ancestry cert.materials o x hx c
-        (.q6 column index) hne (Tile.Construction.Progress.CaseHeadNoClaim.mem_intakeRoles c _ trivial) hpoint hO
-      have hcEdge : Tile.Construction.Model.ServiceInstallLayout.incoming c.receiver c.side=Tile.Construction.Intake.ProspectiveReceiver.edge sel bay := by
+      have hedge := Tile.Construction.Labels.ForeignIntakeGeometry.foreign_edge cert.ancestry
+          cert.materials o x hx c
+        (.q6 column index) hne (Tile.Construction.Progress.CaseHeadNoClaim.mem_intakeRoles c _
+            trivial) hpoint hO
+      have hcEdge : Tile.Construction.Model.ServiceInstallLayout.incoming c.receiver
+          c.side=Tile.Construction.Intake.ProspectiveReceiver.edge sel bay := by
         exact Tile.Construction.Model.ServiceInstallLayout.incoming_destination _
-      have hw := Tile.Construction.Intake.ProspectiveWordCoupling.registered_prospective_edge_wFin cert sel src d hreg
+      have hw := Tile.Construction.Intake.ProspectiveWordCoupling.registered_prospective_edge_wFin
+          cert sel src d hreg
         bayD bay (hedge.trans hcEdge)
-      have hkind := Tile.Construction.Labels.ForeignIntakeDisjoint.foreign_q6_final cert.ancestry cert.materials
+      have hkind := Tile.Construction.Labels.ForeignIntakeDisjoint.foreign_q6_final cert.ancestry
+          cert.materials
         o x hx c column index hne hpoint hO
-      have hcword : c.original.bits=Tile.Construction.Passes.Out.OutgoingEnvelope.wFin sel.root bay :=
-        Tile.Construction.Intake.ProspectiveReceiver.context_original_bits sel bay futureGate futureHead futureVersion
-      have hword := (Tile.Construction.Labels.ForeignIntakePrefix.tdn_word hO 11 false hkind).trans (hw.trans hcword.symm)
+      have hcword : c.original.bits=Tile.Construction.Passes.Out.OutgoingEnvelope.wFin sel.root
+          bay :=
+        Tile.Construction.Intake.ProspectiveReceiver.context_original_bits sel bay futureGate
+            futureHead futureVersion
+      have hword := (Tile.Construction.Labels.ForeignIntakePrefix.tdn_word hO 11 false hkind).trans
+          (hw.trans hcword.symm)
       have hframe := Tile.Construction.Labels.ForeignIntakePrefix.tdn_final_frame c hO hkind hedge
       have hn := (cert.ancestry.registration o).node_eq
       rw [hx] at hn
       have hxpos : x.position=(cert.history.placement o).position := congrArg Prod.fst hn
-      exact False.elim (Tile.Construction.Labels.ForeignIntakePrefix.same_word_q6_miss c x column index hkind hword hframe
+      exact False.elim (Tile.Construction.Labels.ForeignIntakePrefix.same_word_q6_miss c x column
+          index hkind hword hframe
         (hxpos.trans hpoint))
 
 /-- Ambient compatibility of the exact desired TAKE continuation for a
@@ -373,15 +453,21 @@ prospective receiver, in finite or omega lineage certificates. -/
 theorem compatible (cert : LineageCertificate code hcode hseed G alpha)
     (y : Position 2) (hy : alpha.1 y=none) (e : Direction 2)
     {u : TileType 2 (GluePort code.Label)}
-    (sel : Tile.Construction.Intake.SourceSelection.SourceSelection cert (Position.translate e.step y) u)
-    (bay : Fin 3) (hface : Tile.Construction.Model.ServiceInstallLayout.destination (Tile.Construction.Intake.ProspectiveReceiver.edge sel bay)=y)
+    (sel : Tile.Construction.Intake.SourceSelection.SourceSelection cert
+        (Position.translate e.step y) u)
+    (bay : Fin 3) (hface : Tile.Construction.Model.ServiceInstallLayout.destination
+        (Tile.Construction.Intake.ProspectiveReceiver.edge sel bay)=y)
     (futureGate futureHead : EntryRef) (futureVersion : Nat) (take : SelectStationRole)
     (htake : Tile.Construction.Progress.CaseEntry.ScriptRole hcode hseed
-      (Tile.Construction.Intake.ProspectiveReceiver.context sel bay futureGate futureHead futureVersion) take) :
-    Tile.Construction.Progress.FirstMissing.Compatible G.1 (Tile.Construction.Intake.DesiredTakeContinuation.desiredList (hcode := hcode)
-      (hseed := hseed) (Tile.Construction.Intake.ProspectiveReceiver.context sel bay futureGate futureHead futureVersion) take) := by
+      (Tile.Construction.Intake.ProspectiveReceiver.context sel bay futureGate futureHead
+          futureVersion) take) :
+    Tile.Construction.Progress.FirstMissing.Compatible G.1
+        (Tile.Construction.Intake.DesiredTakeContinuation.desiredList (hcode := hcode)
+      (hseed := hseed) (Tile.Construction.Intake.ProspectiveReceiver.context sel bay futureGate
+          futureHead futureVersion) take) := by
   intro a ha
-  exact Or.inl (prospective_vacant cert y hy e sel bay hface futureGate futureHead futureVersion take htake a ha)
+  exact Or.inl (prospective_vacant cert y hy e sel bay hface futureGate futureHead futureVersion
+      take htake a ha)
 
 end
 end Tile.Construction.Intake.ProspectiveReceiverAmbient

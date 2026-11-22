@@ -12,13 +12,18 @@ for its original Setting and complete physical tiles. -/
 set_option autoImplicit false
 namespace Tile.Construction.Labels.ForeignIntakeSeed
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource
 open Tile.Construction.Progress.CaseHeadNoClaim
 noncomputable section
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
 /-- An actual dispatch cannot be rooted at the initialized native seed
@@ -33,13 +38,16 @@ theorem registered_dispatch_sender_ne_native_seed
   obtain ⟨claim,c,hclaim,howner,-⟩ :=
     Tile.Construction.Labels.ForeignIntakeCoupling.registered_dispatch_claim_side ancestry o d hd
   have hc : c.receiver=(nativeSeedInput code hseed).origin := howner.trans heq
-  obtain ⟨tile,hseedTile,-⟩ := Tile.Construction.Transport.SenderPrime.seed_centre (code := code) (hcode := hcode) (hseed := hseed)
+  obtain ⟨tile,hseedTile,-⟩ := Tile.Construction.Transport.SenderPrime.seed_centre (code := code)
+      (hcode := hcode) (hseed := hseed)
   have hcenter : (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).center=
       Tile.Construction.Model.Repr.centerOff code.tiles.length := by
     rw [Tile.Construction.Platform.Construction.layout_eq_positional]
     rfl
-  have hsite : Tile.Construction.Transport.WitnessTransport.cellPos (nativeSeedInput code hseed).origin
-      (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).center=c.centre hcode hseed := by
+  have hsite : Tile.Construction.Transport.WitnessTransport.cellPos
+      (nativeSeedInput code hseed).origin
+      (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).center=c.centre hcode
+          hseed := by
     rw [hcenter,Tile.Construction.Intake.ReceiverCube.context_centre,hc]
   have hclaimpos : (history.placement claim).position=c.centre hcode hseed := by
     have hn := (ancestry.registration claim).node_eq
@@ -51,8 +59,10 @@ theorem registered_dispatch_sender_ne_native_seed
 
 /-- A genuinely seed-fed context retains the literal initialized sender. -/
 theorem seedAnchored_incoming_sender (c : ReceiverContext code)
-    (hs : Tile.Construction.Invariant.ReceiverInput.SeedAnchored (hcode := hcode) (hseed := hseed) c) :
-    (Tile.Construction.Model.ServiceInstallLayout.incoming c.receiver c.side).1=(nativeSeedInput code hseed).origin := by
+    (hs : Tile.Construction.Invariant.ReceiverInput.SeedAnchored (hcode := hcode) (hseed := hseed)
+        c) :
+    (Tile.Construction.Model.ServiceInstallLayout.incoming c.receiver c.side).1=(nativeSeedInput
+        code hseed).origin := by
   obtain ⟨anchor,hw,-,-⟩ := hs
   have hsender : c.original.sender=(nativeSeedInput code hseed).origin := by rw [hw]; rfl
   exact c.sender_eq.symm.trans hsender
@@ -62,9 +72,11 @@ The actual receiver registration is retained throughout the seed/nonseed split. 
 theorem foreign_q6_miss
     {st : (simulator code hcode hseed).State}
     {placements : List (simulator code hcode hseed).Placement}
-    {run : (simulator code hcode hseed).PlacementRun (simulator code hcode hseed).seedState placements st}
+    {run : (simulator code hcode hseed).PlacementRun (simulator code hcode hseed).seedState
+        placements st}
     {raw : RawSkeleton (SourceHistory.finite placements run)}
-    (ancestry : AuthenticatedAncestry raw) (materials : SourceMaterial.AuthenticatedMaterials ancestry)
+    (ancestry : AuthenticatedAncestry raw) (materials :
+        SourceMaterial.AuthenticatedMaterials ancestry)
     (child : (SourceHistory.finite placements run).NonseedOccurrence)
     (c : ReceiverContext code) (role : ReceiverRole hcode hseed c)
     (hreg : (ancestry.registration child).source=.receiver c role)
@@ -72,8 +84,10 @@ theorem foreign_q6_miss
     (hx : (ancestry.registration o).source=.outgoing x) (hne : x.owner≠c.receiver)
     (column : Fin c.original.bits.length) (index : Fin (c.q6Moves column).length)
     (hp : ((SourceHistory.finite placements run).placement o).position=
-      (ReceiverRole.move (hcode := hcode) (hseed := hseed) (context := c) (.q6 column index)).1) : False := by
-  have hs := Tile.Construction.Labels.ForeignIntakePrefix.foreign_q6_seed_only ancestry materials child c role hreg
+      (ReceiverRole.move (hcode := hcode) (hseed := hseed) (context := c) (.q6 column index)).1) :
+          False := by
+  have hs := Tile.Construction.Labels.ForeignIntakePrefix.foreign_q6_seed_only ancestry materials
+      child c role hreg
     o x hx hne column index hp
   obtain ⟨src,d,bay,hd,hanc,hlt,hO⟩ :=
     Tile.Construction.Labels.ForeignIntakeCoupling.registered_outgoing_dispatch ancestry o x hx
@@ -85,9 +99,11 @@ theorem foreign_q6_miss
 /-- ForeignExportIntake for the complete original intake script. Every
 possible actual foreign coincidence has now been excluded. -/
 theorem foreignExportIntake : ForeignExportIntake code hcode hseed := by
-  intro st placements run raw ancestry materials child c role hreg hclaim hselect hund o x hx hne r hr hp
+  intro st placements run raw ancestry materials child c role hreg hclaim hselect hund o x hx hne r
+      hr hp
   obtain ⟨column,index,rfl,hinterface⟩ :=
-    Tile.Construction.Labels.ForeignIntakeDisjoint.foreign_intake_q6 ancestry materials o x hx c hne r hr hp
+    Tile.Construction.Labels.ForeignIntakeDisjoint.foreign_intake_q6 ancestry materials o x hx c hne
+        r hr hp
   exact False.elim (foreign_q6_miss ancestry materials child c role hreg o x hx hne column index hp)
 
 end

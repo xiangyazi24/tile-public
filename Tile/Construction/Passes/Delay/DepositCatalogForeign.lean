@@ -189,7 +189,8 @@ theorem char_append (s t : String) (n : Nat) (c : Char)
   exact entry_append _ _ n c h
 
 theorem frame_char (s : String) (j : Fin 4) (n : Nat) (c : Char)
-    (h : s.toList[n]? = some c) : (Tile.Construction.Labels.SourceSpell.frame s j).toList[n]? = some c :=
+    (h : s.toList[n]? = some c) : (Tile.Construction.Labels.SourceSpell.frame s j).toList[n]? =
+        some c :=
   char_append s _ n c h
 
 theorem query_namespace (q : Query) :
@@ -217,7 +218,8 @@ theorem query_namespace (q : Query) :
 theorem query_char_four (q : Query) : (querySpell q).toList[4]? = some 'r' := by
   cases q <;>
     dsimp only [querySpell,Tile.Construction.Passes.Delay.NorthSpelling.resetStartSpell,
-      Tile.Construction.Passes.Delay.Spelling.routeSpell,Tile.Construction.Passes.Delay.Spelling.routePortSpell]
+      Tile.Construction.Passes.Delay.Spelling.routeSpell,
+          Tile.Construction.Passes.Delay.Spelling.routePortSpell]
   all_goals repeat (apply char_append)
   all_goals decide
 
@@ -237,7 +239,8 @@ theorem gate_char_four (μ : Mode) (p : Parity) :
 def Separated (s : String) : Prop :=
   (∀ (q : Query) (j k : Fin 4), framedQuery q j ≠ Tile.Construction.Labels.SourceSpell.frame s k) ∧
   (∀ (μ : Mode) (p : Parity) (j k : Fin 4),
-    Tile.Construction.Family.F0DelayTagged.render (Tile.Construction.Family.F0DelayTagged.gateBase μ p,j) ≠
+    Tile.Construction.Family.F0DelayTagged.render (Tile.Construction.Family.F0DelayTagged.gateBase μ
+        p,j) ≠
       Tile.Construction.Labels.SourceSpell.frame s k)
 
 theorem separated_namespace (s : String) (c : Char)
@@ -316,7 +319,8 @@ theorem foreign_zero (F : Tile.Construction.Family.Family String)
     simp [Tile.Construction.Labels.SourceSpell.frame,Tile.Construction.Labels.SourceSpell.suffix]
 
 theorem foreign_framed (F : Tile.Construction.Family.Family String)
-    (hF : F.FaceLabelsIn (fun _ s => ∃ a k, Separated a ∧ Tile.Construction.Labels.SourceSpell.frame a k = s)) :
+    (hF : F.FaceLabelsIn (fun _ s => ∃ a k, Separated a ∧
+        Tile.Construction.Labels.SourceSpell.frame a k = s)) :
     Foreign F := by
   constructor
   · intro q j e
@@ -336,7 +340,8 @@ theorem cdprime_source (a : Tile.Construction.Labels.CDprime.Port) :
   all_goals repeat (apply char_append)
   all_goals decide
 
-theorem cdprime_foreign (k : Fin 4) : Foreign (Tile.Construction.Labels.CDprimeString.family k) := by
+theorem cdprime_foreign (k : Fin 4) : Foreign (Tile.Construction.Labels.CDprimeString.family
+    k) := by
   apply foreign_frozen Tile.Construction.Labels.CDprimeString.base _ k
   intro i e s h
   obtain ⟨a,_,ha⟩ := Tile.Construction.Labels.CDprimeSourceSpell.stringFamily_faceLabelsIn i e s h
@@ -344,11 +349,14 @@ theorem cdprime_foreign (k : Fin 4) : Foreign (Tile.Construction.Labels.CDprimeS
   exact cdprime_source a
 
 theorem fup_source (side : Fin 4) :
-    (Tile.Construction.Passes.Fup.String.sourceFamily side).FaceLabelsIn (fun _ s => Separated s) := by
+    (Tile.Construction.Passes.Fup.String.sourceFamily side).FaceLabelsIn
+        (fun _ s => Separated s) := by
   intro i e s h
-  change (Tile.Construction.Passes.Fup.Restrict.fupFamily.gen i e).map (Tile.Construction.Passes.Fup.String.labelName side) = some s at h
+  change (Tile.Construction.Passes.Fup.Restrict.fupFamily.gen i e).map
+      (Tile.Construction.Passes.Fup.String.labelName side) = some s at h
   obtain ⟨a,_,rfl⟩ := Option.map_eq_some_iff.mp h
-  exact separated_namespace _ 'F' (Tile.Construction.Passes.Delay.FupExclusion.labelName_namespace side a)
+  exact separated_namespace _ 'F' (Tile.Construction.Passes.Delay.FupExclusion.labelName_namespace
+      side a)
     (by decide) (by decide) (by decide)
 
 theorem fup_foreign (side : Fin 4) : Foreign (Tile.Construction.Passes.Fup.String.family side) :=
@@ -392,7 +400,8 @@ theorem leg_foreign (k : Fin 4) :
 theorem gate_ne_namespace (s : String) (c : Char)
     (hs : s.toList[7]? = some c) (hn : c ≠ 'n')
     (μ : Mode) (p : Parity) (j k : Fin 4) :
-    Tile.Construction.Family.F0DelayTagged.render (Tile.Construction.Family.F0DelayTagged.gateBase μ p,j) ≠
+    Tile.Construction.Family.F0DelayTagged.render (Tile.Construction.Family.F0DelayTagged.gateBase μ
+        p,j) ≠
       Tile.Construction.Labels.SourceSpell.frame s k := by
   intro h
   rw [render_eq_frame] at h
@@ -402,16 +411,21 @@ theorem gate_ne_namespace (s : String) (c : Char)
 
 theorem race_launch_side (b : Bool) (side : Fin 4)
     (μ : Mode) (p : Parity) (j k : Fin 4) :
-    Tile.Construction.Family.F0DelayTagged.render (Tile.Construction.Family.F0DelayTagged.gateBase μ p,j) ≠
-      Tile.Construction.Labels.SourceSpell.frame (Tile.Construction.Labels.SourceSpell.side (Tile.Construction.Race.Race55Source.baseSpell (.launchNorth b)) side) k := by
+    Tile.Construction.Family.F0DelayTagged.render (Tile.Construction.Family.F0DelayTagged.gateBase μ
+        p,j) ≠
+      Tile.Construction.Labels.SourceSpell.frame (Tile.Construction.Labels.SourceSpell.side
+          (Tile.Construction.Race.Race55Source.baseSpell (.launchNorth b)) side) k := by
   rw [render_eq_frame]
-  have hb : 35 ≤ (Tile.Construction.Race.Race55Source.baseSpell (.launchNorth b)).toList.length := by
+  have hb : 35 ≤ (Tile.Construction.Race.Race55Source.baseSpell
+      (.launchNorth b)).toList.length := by
     cases b <;> decide
   apply frame_ne_of_take _ _ 35
   · cases μ <;> cases p <;> decide
-  · simp only [Tile.Construction.Labels.SourceSpell.side,Tile.Construction.Labels.SourceSpell.suffix,String.toList_append,List.length_append]
+  · simp only [Tile.Construction.Labels.SourceSpell.side,
+      Tile.Construction.Labels.SourceSpell.suffix,String.toList_append,List.length_append]
     omega
-  · simp only [Tile.Construction.Labels.SourceSpell.side,Tile.Construction.Labels.SourceSpell.suffix,String.toList_append]
+  · simp only [Tile.Construction.Labels.SourceSpell.side,
+      Tile.Construction.Labels.SourceSpell.suffix,String.toList_append]
     rw [List.take_append_of_le_length hb]
     cases μ <;> cases p <;> cases b <;> decide
 
@@ -426,21 +440,25 @@ theorem race_base_namespace (l : Tile.Construction.Race.Race55Source.BaseLabel) 
     exact Or.inr ⟨'r',by decide,by cases b <;> decide⟩
   | apexEdge b n =>
     refine Or.inr ⟨'e',by decide,?_⟩
-    simp [Tile.Construction.Race.Race55Source.baseSpell,Tile.Construction.Labels.SourceSpell.rlab,Tile.Construction.Labels.SourceSpell.lab,String.toList_append]
+    simp [Tile.Construction.Race.Race55Source.baseSpell,Tile.Construction.Labels.SourceSpell.rlab,
+        Tile.Construction.Labels.SourceSpell.lab,String.toList_append]
   | centre => exact Or.inr ⟨'R',by decide,by decide⟩
   | climb => exact Or.inr ⟨'w',by decide,by decide⟩
   | startEdge n =>
     refine Or.inr ⟨'r',by decide,?_⟩
-    simp [Tile.Construction.Race.Race55Source.baseSpell,Tile.Construction.Labels.SourceSpell.chain,Tile.Construction.Labels.SourceSpell.rlab,Tile.Construction.Labels.SourceSpell.lab,
+    simp [Tile.Construction.Race.Race55Source.baseSpell,Tile.Construction.Labels.SourceSpell.chain,
+        Tile.Construction.Labels.SourceSpell.rlab,Tile.Construction.Labels.SourceSpell.lab,
       String.toList_append]
   | aEntry => exact Or.inr ⟨'r',by decide,by decide⟩
   | ainEdge0 => exact Or.inr ⟨'r',by decide,by decide⟩
 
-theorem race_spell (l : Tile.Construction.Race.Race55Source.Label) : Separated (Tile.Construction.Race.Race55Source.spell l) := by
+theorem race_spell (l : Tile.Construction.Race.Race55Source.Label) :
+    Separated (Tile.Construction.Race.Race55Source.spell l) := by
   constructor
   · intro q j k
     obtain ⟨stem,μ,hm⟩ := query_mode q
-    simpa only [framedQuery,hm,Tile.Construction.Race.Race55Source.spell] using mode_ne_side stem μ _ j k l.1
+    simpa only [framedQuery,hm,Tile.Construction.Race.Race55Source.spell] using mode_ne_side stem μ
+        _ j k l.1
   · intro μ p j k
     rcases race_base_namespace l.2 with ⟨b,hb⟩ | ⟨c,hn,hc⟩
     · simpa only [Tile.Construction.Race.Race55Source.spell,hb] using race_launch_side b l.1 μ p j k
@@ -475,7 +493,8 @@ theorem bgate_side_input (side : Fin 4) :
   · intro q j k
     obtain ⟨stem,μ,hm⟩ := query_mode q
     rw [show "c43-r1-ret[D,gate]#side" = "c43-r1-ret[D,gate]" ++ "#side" from rfl]
-    simpa only [framedQuery,hm,Tile.Construction.Labels.SourceSpell.side,Tile.Construction.Labels.SourceSpell.suffix,
+    simpa only [framedQuery,hm,Tile.Construction.Labels.SourceSpell.side,
+        Tile.Construction.Labels.SourceSpell.suffix,
       String.append_assoc] using mode_ne_side stem μ "c43-r1-ret[D,gate]" j k side
   · intro μ p j k
     exact gate_ne_namespace _ 'r'
@@ -494,7 +513,8 @@ theorem bgate_side_foreign (side outer : Fin 4) :
 theorem query_char_zero (q : Query) : (querySpell q).toList[0]? = some 'c' := by
   cases q <;>
     dsimp only [querySpell,Tile.Construction.Passes.Delay.NorthSpelling.resetStartSpell,
-      Tile.Construction.Passes.Delay.Spelling.routeSpell,Tile.Construction.Passes.Delay.Spelling.routePortSpell]
+      Tile.Construction.Passes.Delay.Spelling.routeSpell,
+          Tile.Construction.Passes.Delay.Spelling.routePortSpell]
   all_goals repeat (apply char_append)
   all_goals decide
 
@@ -529,11 +549,13 @@ theorem origin_bulk_foreign (b : Tile.Construction.Passes.Delay.OriginExclusion.
   apply foreign_framed
   intro i e s h
   change (((Tile.Construction.Passes.Delay.OriginExclusion.bulkSource b).gen i _).map
-    Tile.Construction.Family.OriginE.tag).map (Tile.Construction.Family.OriginE.frameLabel k) = some s at h
+    Tile.Construction.Family.OriginE.tag).map (Tile.Construction.Family.OriginE.frameLabel k) =
+        some s at h
   rw [Option.map_map] at h
   obtain ⟨a,_,hs⟩ := Option.map_eq_some_iff.mp h
   refine ⟨Tile.Construction.Family.OriginE.tag a,k,origin_tag a,?_⟩
-  simpa only [Function.comp_apply,Tile.Construction.Passes.Delay.OriginBoundary.origin_frame_label_eq,
+  simpa only
+      [Function.comp_apply,Tile.Construction.Passes.Delay.OriginBoundary.origin_frame_label_eq,
     frozen_eq_frame] using hs
 
 theorem origin_seal_source (e : Direction 3) (s : String)
@@ -548,13 +570,15 @@ theorem origin_seal_foreign (k : Fin 4) :
   change Foreign (Tile.Construction.Family.OriginE.sealFamily k)
   apply foreign_framed
   intro i e s h
-  have hi : i.val = Tile.Construction.Family.OriginE.rotate k Tile.Construction.Family.OriginE.seal0 := by
+  have hi : i.val = Tile.Construction.Family.OriginE.rotate k
+      Tile.Construction.Family.OriginE.seal0 := by
     simpa only [List.mem_toFinset,List.mem_singleton] using i.property
   change i.val e = some s at h
   rw [hi] at h
   obtain ⟨a,ha,hs⟩ := Option.map_eq_some_iff.mp h
   refine ⟨a,k,origin_seal_source _ a ha,?_⟩
-  simpa only [Tile.Construction.Passes.Delay.OriginBoundary.origin_frame_label_eq,frozen_eq_frame] using hs
+  simpa only [Tile.Construction.Passes.Delay.OriginBoundary.origin_frame_label_eq,frozen_eq_frame]
+      using hs
 
 theorem char_zero_of_take (s : String) (c : Char)
     (h : s.toList.take 1 = [c]) : s.toList[0]? = some c := by
@@ -582,7 +606,8 @@ theorem origin_gate_foreign (k : Fin 4) :
   · refine ⟨s,0,separated_first s 'W' (char_zero_of_take s 'W' hw) (by decide),?_⟩
     simp [Tile.Construction.Labels.SourceSpell.frame,Tile.Construction.Labels.SourceSpell.suffix]
   · exact ⟨_,k,origin_gate_head k,
-      by simpa only [Tile.Construction.Passes.Delay.OriginBoundary.origin_frame_label_eq,frozen_eq_frame]
+      by simpa only [Tile.Construction.Passes.Delay.OriginBoundary.origin_frame_label_eq,
+          frozen_eq_frame]
         using hs.symm⟩
 
 /-- The constructor groups proved here use direct prefixes, source semantic
@@ -592,7 +617,8 @@ def ConstructorForeign : Tile.Construction.Labels.Inventory.Fam → Prop
   | .originGate _ | .originProbeRace _ | .originRetCd _ | .originSeal _ => True
   | _ => False
 
-theorem constructor_foreign (f : Tile.Construction.Labels.Inventory.Fam) (hf : ConstructorForeign f) :
+theorem constructor_foreign (f : Tile.Construction.Labels.Inventory.Fam)
+    (hf : ConstructorForeign f) :
     Foreign (Tile.Construction.Labels.Inventory.r5Inventory.family f) := by
   cases f with
   | bgate k => exact bgate_foreign k

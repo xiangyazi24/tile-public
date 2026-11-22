@@ -124,7 +124,8 @@ theorem rawStore_x_bounds (p : Parity) (s : Tile.Construction.Passes.Fan.Core.St
         simp [oddTerminal, pos] at hterminal
         rcases hterminal with h | h | h | h | h | h <;> subst q <;> simp [pos]
 
-private theorem rawStore_low_face (p : Parity) (s : Tile.Construction.Passes.Fan.Core.State) (b : Bool)
+private theorem rawStore_low_face (p : Parity) (s : Tile.Construction.Passes.Fan.Core.State)
+    (b : Bool)
     (q : PhysicalMove 3 Label) (hq : q ∈ rawStorePiece p s b) (hlo : q.1 0 = -1) :
     q.1 2 ≤ 2 ∧ q.1 ≠ pos (-1) 1 0 := by
   unfold rawStorePiece at hq
@@ -214,7 +215,8 @@ private theorem returnPoint_x_bounds :
       3 ≤ (returnPoint p w i).1 ∧ (returnPoint p w i).1 ≤ 6 := by
   decide
 
-theorem nativeReturnPath_x_bounds (p : Parity) (s : Tile.Construction.Passes.Fan.Core.State) (b : Bool)
+theorem nativeReturnPath_x_bounds (p : Parity) (s : Tile.Construction.Passes.Fan.Core.State)
+    (b : Bool)
     (q : PhysicalMove 3 Label) (hq : q ∈ nativeReturnPath p s b) :
     3 ≤ q.1 0 ∧ q.1 0 ≤ 6 := by
   unfold nativeReturnPath at hq
@@ -396,7 +398,8 @@ theorem block_copy (x : Sym) (hx : x ≠ Sym.E) :
 theorem block_E : fanRun bodyState (encF Sym.E) = ((encF Sym.E).map cp, .done) := by
   rfl
 
-theorem run_copy : ∀ l : List Sym, Sym.E ∉ l → fanRun bodyState (bits l) = ((bits l).map cp, bodyState)
+theorem run_copy : ∀ l : List Sym, Sym.E ∉ l → fanRun bodyState (bits l) =
+    ((bits l).map cp, bodyState)
   | [], _ => rfl
   | x :: l, h => by
       have hx : x ≠ Sym.E := by rintro rfl; exact h (by simp)

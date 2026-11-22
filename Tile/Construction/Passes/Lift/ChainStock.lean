@@ -120,7 +120,8 @@ def roles : CKind → List Role
 template occurrence, in the original order. Only eight fixed templates are
 checked; source membership below is obtained from their constructors. -/
 theorem chain_source (k : CKind) (hk : k ≠ .X) :
-    (chainTmpl k).map (fun e => GlueLift.liftTile Tile.Construction.FrameZero.String.labelName (dec e).2) =
+    (chainTmpl k).map (fun e => GlueLift.liftTile Tile.Construction.FrameZero.String.labelName
+        (dec e).2) =
       (roles k).map faces := by
   cases k <;> first | contradiction | decide +kernel
 

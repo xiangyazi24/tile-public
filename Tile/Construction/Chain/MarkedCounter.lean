@@ -23,9 +23,10 @@ model.
 **Design round 4 (2026-09-24).**  `.tilecc/rebuild/R4.md` supersedes ROUND3 修订 4 and keeps its
 word ABI, so `V2` is the model of record for TRAVEL.  Two R4 rulings fix its boundaries:
 the first configuration of a chain (star on stage 0, first mode) is produced by the marking pass
-`LIFT_1`, not by OUT_k (X-5; `Tile.Construction.Passes.Out.CarriedWord.lift1_pass`); and TRAVEL's decrements are not undone by
-DROP — the working digits are reset by PFX's `a := b` on all 15 counters (X-2 withdraws "restore
-is identity"; `Tile.Construction.Passes.Out.CarriedWord.pfx_pass`).  Nothing in this file restores a counter.
+`LIFT_1`, not by OUT_k (X-5; `Tile.Construction.Passes.Out.CarriedWord.lift1_pass`); and TRAVEL's
+decrements are not undone by DROP — the working digits are reset by PFX's `a := b` on all 15
+counters (X-2 withdraws "restore is identity"; `Tile.Construction.Passes.Out.CarriedWord.pfx_pass`).
+Nothing in this file restores a counter.
 
 ROUND3 §10.2 item 2 and §6.12 (TRAVEL).  The word `R` carries, for the output chain, a block of
 stage counters
@@ -174,9 +175,9 @@ of a TERM pass inside the spent counter. -/
 /-! ## A concrete run (non-vacuity)
 
 Chain of two stages, `last = 1`: stage 0 stores `1`, stage 1 stores `0`.  LIFT_1 (R4 X-5) stars
-stage 0 and publishes mode DEC.  Pass 1 (DEC) leaves stage 0 at `0` and emits TERM; pass 2 (TERM) moves the
-star to stage 1, whose counter is `0`, so it emits TERM; pass 3 (TERM, last stage) removes the
-star and emits `TRVtdn`. -/
+stage 0 and publishes mode DEC.  Pass 1 (DEC) leaves stage 0 at `0` and emits TERM; pass 2 (TERM)
+moves the star to stage 1, whose counter is `0`, so it emits TERM; pass 3 (TERM, last stage) removes
+the star and emits `TRVtdn`. -/
 
 end V2
 

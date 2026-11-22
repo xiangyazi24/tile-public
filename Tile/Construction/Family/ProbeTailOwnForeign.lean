@@ -12,12 +12,13 @@ import Tile.Construction.Seed.ClosureZLabels
 /-!
 # The seventeen catalogue families that never present a P5 label (P5T, step 5, part (ii))
 
-Every catalogue family other than the four owners (`Tile.Construction.Probe.TailOwnPlatform.Owner`: Z10B,
-structural Q6E, RACE55, F) is free of the P5 class `HP5` (`Tile.Construction.FrameZero.ProbeTailOwnClass`): its v7g
-generator has a literal stem grammar (`Tile.Construction.Family.OwnedFamGroupA/B/Ret/Cbp`, and here `drp`, `q6d`)
-whose stems are prefix-incomparable with every head of `HP5` (`Sep`, decided on short
-literals), and none of these families contains an old terminal fork, so the seam repair does
-not add a tile (`Tile.Construction.Family.OwnedFamNoFork.free_installed_noFork`).
+Every catalogue family other than the four owners (`Tile.Construction.Probe.TailOwnPlatform.Owner`:
+Z10B, structural Q6E, RACE55, F) is free of the P5 class `HP5`
+(`Tile.Construction.FrameZero.ProbeTailOwnClass`): its v7g generator has a literal stem grammar
+(`Tile.Construction.Family.OwnedFamGroupA/B/Ret/Cbp`, and here `drp`, `q6d`) whose stems are
+prefix-incomparable with every head of `HP5` (`Sep`, decided on short literals), and none of these
+families contains an old terminal fork, so the seam repair does not add a tile
+(`Tile.Construction.Family.OwnedFamNoFork.free_installed_noFork`).
 
 * `drp_grammar`, `q6d_grammar`: the two stem grammars not in the G2 family modules (DRP: the
   namespace `c43-r1-DRP:` and the Q6SER launch literal; Q6D: the four Q6SER `ln`/`lo` keys);
@@ -46,7 +47,8 @@ open Tile.Construction.Family.OwnedFamTail (sep_mono)
 open Tile.Construction.FrameZero.ProbeTailOwnClass (HP5 HProbe HReset P5Cls)
 open Tile.Construction.Probe.TailOwnPlatform (Absent Owner)
 
-/-! ## 1. The string layer of `Tile.Construction.Family.ProbeTailOwnStrings` is that of `Tile.Construction.Family.OwnedCore` -/
+/-! ## 1. The string layer of `Tile.Construction.Family.ProbeTailOwnStrings` is that of
+`Tile.Construction.Family.OwnedCore` -/
 
 theorem headIn_eq : Tile.Construction.Family.ProbeTailOwnStrings.HeadIn = HeadIn := rfl
 
@@ -59,9 +61,10 @@ theorem absent_of_free {k : Inv.Fam} (hF : Free (HeadIn HP5) (InstInv.family k))
 
 `HProbe` lists, for each parity (odd `o` first, then even `e`), the north17 base heads of the
 fourteen port words, the bridge head, the three guide heads and the three reset-start keys, all
-running to the state-name root `PROBE6.` (`Tile.Construction.FrameZero.ProbeTailOwnClass`). `hp5ProbeRule` spells the same list from
-these roles; `hprobe_rule` identifies the two by unfolding both spellings (no evaluation of the
-literal list). The separation checks below are stated on the rule (`hp5Rule`). -/
+running to the state-name root `PROBE6.` (`Tile.Construction.FrameZero.ProbeTailOwnClass`).
+`hp5ProbeRule` spells the same list from these roles; `hprobe_rule` identifies the two by unfolding
+both spellings (no evaluation of the literal list). The separation checks below are stated on the
+rule (`hp5Rule`). -/
 
 /-- The port words of the north17 base heads. -/
 inductive HP5Port where
@@ -224,7 +227,8 @@ theorem lo_even_split :
 theorem q6d_grammar (j : Fin 4) : StemGrammar q6dStems (Inv.family (.q6d j)) := by
   apply stemGrammar_of_gen
   intro i e l hl
-  obtain ⟨s, ⟨p, hp⟩, rfl⟩ := Tile.Construction.Labels.LabelOwnershipR1PrefixDecrement.q6d_installed_sound j i e l hl
+  obtain ⟨s, ⟨p, hp⟩, rfl⟩ :=
+      Tile.Construction.Labels.LabelOwnershipR1PrefixDecrement.q6d_installed_sound j i e l hl
   rcases hp with ⟨-, rfl⟩ | ⟨-, rfl⟩
   · cases p
     · refine stemIn_tail (stemIn_head ("HEAD,0]]]" ++ Tile.Construction.Frames.Frozen.suffix j) ?_)
@@ -238,7 +242,8 @@ theorem q6d_grammar (j : Fin 4) : StemGrammar q6dStems (Inv.family (.q6d j)) := 
         (stemIn_head ("HEAD,3]]]" ++ Tile.Construction.Frames.Frozen.suffix j) ?_)))
       rw [Tile.Construction.Frames.Frozen.label, lo_even_split]
       exact String.append_assoc ..
-    · refine stemIn_tail (stemIn_tail (stemIn_head ("HEAD,3]]]" ++ Tile.Construction.Frames.Frozen.suffix j) ?_))
+    · refine stemIn_tail (stemIn_tail (stemIn_head ("HEAD,3]]]" ++
+        Tile.Construction.Frames.Frozen.suffix j) ?_))
       rw [Tile.Construction.Frames.Frozen.label, lo_odd_split]
       exact String.append_assoc ..
 

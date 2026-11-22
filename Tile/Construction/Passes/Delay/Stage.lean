@@ -75,7 +75,8 @@ theorem route_origin (μ : Mode) (p : Parity) (key : DState) (k : ℕ) :
     (routeDriver μ p key).origin k = ofs (32 * k) 0 := by
   funext i
   rw [Driver.origin_apply]
-  fin_cases i <;> simp [routeDriver, Tile.Construction.Passes.Delay.RouteDriver.routeDriver, pos] <;> ring
+  fin_cases i <;> simp [routeDriver, Tile.Construction.Passes.Delay.RouteDriver.routeDriver,
+                      pos] <;> ring
 
 /-! ## Parities and rows -/
 
@@ -187,7 +188,8 @@ section Keys
 
 open Tile.Construction.Passes.Delay.Word in
 /-- The last pass of the stage: `p_{L-1}`. -/
-def lastPass (w : List Bool) : ℕ := Tile.Construction.Passes.Delay.Transducer.phasePass (w.length - 1)
+def lastPass (w : List Bool) : ℕ := Tile.Construction.Passes.Delay.Transducer.phasePass
+    (w.length - 1)
 
 variable {w : List Bool}
 
@@ -318,7 +320,8 @@ theorem apart_st_st (hlt : g < g') (hA : StCell p0 w g c)
     (hB : StCell p0 w g' c) : False := by
   obtain ⟨kA,hkA,q,hq,hcA⟩ := hA
   obtain ⟨kB,hkB,r,hr,hcB⟩ := hB
-  refine pattern_apart (st_bound (par p0 g) (rowBit w g kA) (rowBit w (g+1) kA)) (st_bound (par p0 g') (rowBit w g' kB) (rowBit w (g'+1) kB))
+  refine pattern_apart (st_bound (par p0 g) (rowBit w g kA) (rowBit w (g+1) kA))
+      (st_bound (par p0 g') (rowBit w g' kB) (rowBit w (g'+1) kB))
     kA g kB g' (fun _ => le_rfl) (fun _ => le_rfl) ?_ q hq r hr (hcA.symm.trans hcB)
   intro m n hmlo hmhi hnlo hnhi hm hn
   have hn0 : n = -1 := by omega
@@ -337,7 +340,8 @@ theorem apart_st_pre (hg' : g' < lastPass w) (hle : g ≤ g') (hA : StCell p0 w 
   obtain ⟨kA,hkA,q,hq,hcA⟩ := hA
   obtain ⟨r,hr,hcB⟩ := hB
   refine pattern_apart (st_bound (par p0 g) (rowBit w g kA) (rowBit w (g+1) kA)) (pre_bound w g')
-    kA g 0 g' (fun _ => le_rfl) (fun h => pre_ylo hw hL hg'.le (by omega)) ?_ q hq r hr (hcA.symm.trans hcB)
+    kA g 0 g' (fun _ => le_rfl) (fun h => pre_ylo hw hL hg'.le (by omega)) ?_ q hq r hr
+        (hcA.symm.trans hcB)
   intro m n hmlo hmhi hnlo hnhi hm hn
   simpa using near_symm (boundary_station_apart _ (prefix_boundary (passKey w g'))
     (par p0 g) (rowBit w g kA) (rowBit w (g+1) kA)
@@ -349,7 +353,8 @@ theorem apart_st_seg (hle : g ≤ g') (hA : StCell p0 w g c)
   obtain ⟨kA,hkA,q,hq,hcA⟩ := hA
   obtain ⟨kB,hkB,r,hr,hcB⟩ := hB
   rw [segment_geom_at] at hr
-  refine pattern_apart (st_bound (par p0 g) (rowBit w g kA) (rowBit w (g+1) kA)) (segment_bound (decide (kB = 0)))
+  refine pattern_apart (st_bound (par p0 g) (rowBit w g kA) (rowBit w (g+1) kA))
+      (segment_bound (decide (kB = 0)))
     kA g kB g' (fun _ => le_rfl) (fun _ => le_rfl) ?_ q hq r hr (hcA.symm.trans hcB)
   intro m n hmlo hmhi hnlo hnhi hm hn
   have hn0 : n = -1 ∨ n = 0 := by omega
@@ -396,7 +401,8 @@ theorem apart_pre_pre (hg' : g' < lastPass w) (hlt : g < g') (hA : PreCell w g c
   obtain ⟨q,hq,hcA⟩ := hA
   obtain ⟨r,hr,hcB⟩ := hB
   refine pattern_apart (pre_bound w g) (pre_bound w g')
-    0 g 0 g' (fun h => by omega) (fun h => pre_ylo hw hL hg'.le (by omega)) ?_ q hq r hr (hcA.symm.trans hcB)
+    0 g 0 g' (fun h => by omega) (fun h => pre_ylo hw hL hg'.le (by omega)) ?_ q hq r hr
+        (hcA.symm.trans hcB)
   intro m n hmlo hmhi hnlo hnhi hm hn
   have hm0 : m = 0 := by omega
   have hn0 : n = -1 := by omega
@@ -430,7 +436,8 @@ theorem apart_pre_hd (hg : g < lastPass w) (hle : g ≤ g') (hA : PreCell w g c)
   intro m n hmlo hmhi hnlo hnhi hm hn
   exact boundary_head_apart _ (prefix_boundary (passKey w g)) m n (by omega)
 
-theorem apart_pre_z (hg : g < lastPass w) (hg' : g' = lastPass w) (hle : g ≤ g') (hA : PreCell w g c)
+theorem apart_pre_z (hg : g < lastPass w) (hg' : g' = lastPass w) (hle : g ≤ g')
+    (hA : PreCell w g c)
     (hB : ZCell w g' c) : False := by
   obtain ⟨q,hq,hcA⟩ := hA
   obtain ⟨r,hr,hcB⟩ := hB
@@ -455,7 +462,8 @@ theorem apart_seg_st (hlt : g < g') (hA : SegCell w g c)
   obtain ⟨kA,hkA,q,hq,hcA⟩ := hA
   rw [segment_geom_at] at hq
   obtain ⟨kB,hkB,r,hr,hcB⟩ := hB
-  refine pattern_apart (segment_bound (decide (kA = 0))) (st_bound (par p0 g') (rowBit w g' kB) (rowBit w (g'+1) kB))
+  refine pattern_apart (segment_bound (decide (kA = 0)))
+      (st_bound (par p0 g') (rowBit w g' kB) (rowBit w (g'+1) kB))
     kA g kB g' (fun _ => le_rfl) (fun _ => le_rfl) ?_ q hq r hr (hcA.symm.trans hcB)
   intro m n hmlo hmhi hnlo hnhi hm hn
   have hn0 : n = -1 := by omega
@@ -472,7 +480,8 @@ theorem apart_seg_pre (hg' : g' < lastPass w) (hlt : g < g') (hA : SegCell w g c
   rw [segment_geom_at] at hq
   obtain ⟨r,hr,hcB⟩ := hB
   refine pattern_apart (segment_bound (decide (kA = 0))) (pre_bound w g')
-    kA g 0 g' (fun _ => le_rfl) (fun h => pre_ylo hw hL hg'.le (by omega)) ?_ q hq r hr (hcA.symm.trans hcB)
+    kA g 0 g' (fun _ => le_rfl) (fun h => pre_ylo hw hL hg'.le (by omega)) ?_ q hq r hr
+        (hcA.symm.trans hcB)
   intro m n hmlo hmhi hnlo hnhi hm hn
   simpa using near_symm (boundary_segment_apart _ (prefix_boundary (passKey w g'))
     (decide (kA = 0)) (-m) (-n) (by omega) (by omega) (by
@@ -539,7 +548,8 @@ theorem apart_hd_pre (hg' : g' < lastPass w) (hlt : g < g') (hA : HeadCell w g c
   obtain ⟨q,hq,hcA⟩ := hA
   obtain ⟨r,hr,hcB⟩ := hB
   refine pattern_apart head_bound (pre_bound w g')
-    (w.length-1) g 0 g' (fun _ => le_rfl) (fun h => pre_ylo hw hL hg'.le (by omega)) ?_ q hq r hr (hcA.symm.trans hcB)
+    (w.length-1) g 0 g' (fun _ => le_rfl) (fun h => pre_ylo hw hL hg'.le (by omega)) ?_ q hq r hr
+        (hcA.symm.trans hcB)
   intro m n hmlo hmhi hnlo hnhi hm hn
   simpa using near_symm (boundary_head_apart _ (prefix_boundary (passKey w g'))
     (-m) (-n) (by omega))
@@ -563,7 +573,8 @@ theorem apart_hd_hd (hlt : g < g') (hA : HeadCell w g c)
   obtain ⟨q,hq,hcA⟩ := hA
   obtain ⟨r,hr,hcB⟩ := hB
   refine pattern_apart head_bound head_bound
-    (w.length-1) g (w.length-1) g' (fun _ => le_rfl) (fun _ => le_rfl) ?_ q hq r hr (hcA.symm.trans hcB)
+    (w.length-1) g (w.length-1) g' (fun _ => le_rfl) (fun _ => le_rfl) ?_ q hq r hr
+        (hcA.symm.trans hcB)
   intro m n hmlo hmhi hnlo hnhi hm hn
   have hm0 : m = 0 := by omega
   have hn0 : n = -1 := by omega

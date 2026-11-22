@@ -45,13 +45,14 @@ import all Init.Data.String.ToSlice
 /-!
 # The FAN source spelling is injective
 
-`Tile.Construction.Passes.Fan.Spelling.spell : Label → String` is injective (`spell_injective`), for every label,
-with every natural-number field arbitrary.  The proof reads a spelling as a right-nested chain of
-literals and fields.  Fields (`paritySpell`, `bitSpell`, decimal numbers, store edges and the two
-tag choices) contain no separator character, and every field is followed by a literal that starts
-with a separator, so equal chains have equal fields (`fld_split`).  Literals are compared by their
-characters (`apart_ne`).  The tactic `peel` performs these steps; it inspects only the two
-spellings of the goal.  Hence `Tile.Construction.Passes.Fan.String.labelName side` is injective too (`labelName_injective`).
+`Tile.Construction.Passes.Fan.Spelling.spell : Label → String` is injective (`spell_injective`), for
+every label, with every natural-number field arbitrary.  The proof reads a spelling as a
+right-nested chain of literals and fields.  Fields (`paritySpell`, `bitSpell`, decimal numbers,
+store edges and the two tag choices) contain no separator character, and every field is followed by
+a literal that starts with a separator, so equal chains have equal fields (`fld_split`).  Literals
+are compared by their characters (`apart_ne`).  The tactic `peel` performs these steps; it inspects
+only the two spellings of the goal.  Hence `Tile.Construction.Passes.Fan.String.labelName side` is
+injective too (`labelName_injective`).
 
 No `sorry`, `axiom` or `native_decide`; no stock or label list is enumerated.
 -/
@@ -212,7 +213,8 @@ meta def strLit (s : String) : Expr := mkStrLit s
 meta partial def fldProof (x : Expr) : MetaM Expr := do
   if x.isAppOf ``Tile.Construction.Passes.Fan.Core.paritySpell then mkAppM ``fld_par #[x.appArg!]
   else if x.isAppOf ``Tile.Construction.Passes.Fan.Core.bitSpell then mkAppM ``fld_bit #[x.appArg!]
-  else if x.isAppOf ``Tile.Construction.Passes.Fan.Spelling.storeEdgeSpell then mkAppM ``fld_edge #[x.appArg!]
+  else if x.isAppOf ``Tile.Construction.Passes.Fan.Spelling.storeEdgeSpell then
+          mkAppM ``fld_edge #[x.appArg!]
   else if x.isAppOfArity ``ToString.toString 3 then mkAppM ``fld_nat #[x.appArg!]
   else if x.isAppOfArity ``ite 5 then
     let args := x.getAppArgs
@@ -253,10 +255,14 @@ meta partial def useEq (g : MVarId) (pf : Expr) : MetaM MVarId := g.withContext 
     return ← Lean.Meta.subst g h
   if a.isAppOfArity ``Fin.val 2 && b.isAppOfArity ``Fin.val 2 then
     return ← useEq g (← mkAppM ``Fin.ext #[pf])
-  if a.isAppOf ``Tile.Construction.Passes.Fan.Core.stateRank && b.isAppOf ``Tile.Construction.Passes.Fan.Core.stateRank then
-    return ← useEq g (mkApp3 (mkConst ``Tile.Construction.Passes.Fan.StructuralStateCode.stateRank_injective) a.appArg!
+  if a.isAppOf ``Tile.Construction.Passes.Fan.Core.stateRank &&
+      b.isAppOf ``Tile.Construction.Passes.Fan.Core.stateRank then
+    return ← useEq g
+        (mkApp3 (mkConst ``Tile.Construction.Passes.Fan.StructuralStateCode.stateRank_injective)
+        a.appArg!
       b.appArg! pf)
-  if a.isAppOf ``Tile.Construction.Passes.Fan.Core.bayName && b.isAppOf ``Tile.Construction.Passes.Fan.Core.bayName then
+  if a.isAppOf ``Tile.Construction.Passes.Fan.Core.bayName &&
+      b.isAppOf ``Tile.Construction.Passes.Fan.Core.bayName then
     return ← useEq g (← mkAppM ``bay_inj #[pf])
   let g ← g.assert `hpeel ty pf
   let (_, g) ← g.intro1P
@@ -264,8 +270,10 @@ meta partial def useEq (g : MVarId) (pf : Expr) : MetaM MVarId := g.withContext 
 
 /-- An equation between two field terms. -/
 meta def fieldEq (g : MVarId) (x pf : Expr) : MetaM MVarId := do
-  if x.isAppOf ``Tile.Construction.Passes.Fan.Core.paritySpell then useEq g (← mkAppM ``par_inj #[pf])
-  else if x.isAppOf ``Tile.Construction.Passes.Fan.Core.bitSpell then useEq g (← mkAppM ``bit_inj #[pf])
+  if x.isAppOf ``Tile.Construction.Passes.Fan.Core.paritySpell then
+      useEq g (← mkAppM ``par_inj #[pf])
+  else if x.isAppOf ``Tile.Construction.Passes.Fan.Core.bitSpell then
+          useEq g (← mkAppM ``bit_inj #[pf])
   else if x.isAppOf ``Tile.Construction.Passes.Fan.Spelling.storeEdgeSpell then
     useEq g (← mkAppM ``edge_inj #[pf])
   else if x.isAppOfArity ``ToString.toString 3 then useEq g (← mkAppM ``nat_inj #[pf])
@@ -403,7 +411,8 @@ theorem inj_store (tr : Transition) (e : StoreEdge) (g' : Label)
   label_cases g' <;> spell_norm <;> peel h <;> rfl
 
 theorem inj_northPath (tr : Transition) (n : Nat) (g' : Label)
-    (h : spell (.north (.northPath tr n)) = spell g') : (.north (.northPath tr n) : Label) = g' := by
+    (h : spell (.north (.northPath tr n)) = spell g') : (.north (.northPath tr n) : Label) =
+        g' := by
   rcases tr with ⟨_, _, _, _, _⟩
   label_cases g' <;> spell_norm <;> peel h <;> rfl
 
@@ -418,12 +427,14 @@ theorem inj_evenDrop (tr : Transition) (e : Fin 2) (g' : Label)
   label_cases g' <;> spell_norm <;> peel h <;> rfl
 
 theorem inj_oddRepair (tr : Transition) (n : Nat) (g' : Label)
-    (h : spell (.north (.oddRepair tr n)) = spell g') : (.north (.oddRepair tr n) : Label) = g' := by
+    (h : spell (.north (.oddRepair tr n)) = spell g') : (.north (.oddRepair tr n) : Label) =
+        g' := by
   rcases tr with ⟨_, _, _, _, _⟩
   label_cases g' <;> spell_norm <;> peel h <;> rfl
 
 theorem inj_returnPath (tr : Transition) (n : Nat) (g' : Label)
-    (h : spell (.north (.returnPath tr n)) = spell g') : (.north (.returnPath tr n) : Label) = g' := by
+    (h : spell (.north (.returnPath tr n)) = spell g') : (.north (.returnPath tr n) : Label) =
+        g' := by
   rcases tr with ⟨_, _, _, _, _⟩
   label_cases g' <;> spell_norm <;> peel h <;> rfl
 
@@ -445,11 +456,13 @@ theorem inj_guideFork (p : Parity) (s : State) (g' : Label)
   label_cases g' <;> spell_norm <;> peel h <;> rfl
 
 theorem inj_excIn (p : Parity) (s : State) (b : Bool) (g' : Label)
-    (h : spell (.excursion p s b .entrance) = spell g') : (.excursion p s b .entrance : Label) = g' := by
+    (h : spell (.excursion p s b .entrance) = spell g') : (.excursion p s b .entrance : Label) =
+        g' := by
   label_cases g' <;> spell_norm <;> peel h <;> rfl
 
 theorem inj_excEdge (p : Parity) (s : State) (b : Bool) (i : Nat) (g' : Label)
-    (h : spell (.excursion p s b (.edge i)) = spell g') : (.excursion p s b (.edge i) : Label) = g' := by
+    (h : spell (.excursion p s b (.edge i)) = spell g') : (.excursion p s b (.edge i) : Label) =
+        g' := by
   label_cases g' <;> spell_norm <;> peel h <;> rfl
 
 theorem inj_excOut (p : Parity) (s : State) (b : Bool) (g' : Label)
@@ -461,7 +474,8 @@ theorem inj_resetLive (p : Parity) (g' : Label)
   label_cases g' <;> spell_norm <;> peel h <;> rfl
 
 theorem inj_resetDormant (p : Parity) (s : State) (g' : Label)
-    (h : spell (.resetStart p (.dormant s)) = spell g') : (.resetStart p (.dormant s) : Label) = g' := by
+    (h : spell (.resetStart p (.dormant s)) = spell g') : (.resetStart p (.dormant s) : Label) =
+        g' := by
   label_cases g' <;> spell_norm <;> peel h <;> rfl
 
 theorem inj_westIn (p : Parity) (g' : Label)
@@ -485,7 +499,8 @@ theorem inj_tailFork (p : Parity) (g' : Label)
   label_cases g' <;> spell_norm <;> peel h <;> rfl
 
 theorem inj_lowerStart (p : Parity) (f : Bool) (g' : Label)
-    (h : spell (.route p (.lowerStart f)) = spell g') : (.route p (.lowerStart f) : Label) = g' := by
+    (h : spell (.route p (.lowerStart f)) = spell g') : (.route p (.lowerStart f) : Label) =
+        g' := by
   label_cases g' <;> spell_norm <;> peel h <;> rfl
 
 theorem inj_upperStart (p : Parity) (g' : Label)
@@ -493,7 +508,8 @@ theorem inj_upperStart (p : Parity) (g' : Label)
   label_cases g' <;> spell_norm <;> peel h <;> rfl
 
 theorem inj_lowerEdge (p : Parity) (f : Bool) (i : Nat) (g' : Label)
-    (h : spell (.route p (.lowerEdge f i)) = spell g') : (.route p (.lowerEdge f i) : Label) = g' := by
+    (h : spell (.route p (.lowerEdge f i)) = spell g') : (.route p (.lowerEdge f i) : Label) =
+        g' := by
   label_cases g' <;> spell_norm <;> peel h <;> rfl
 
 theorem inj_headEdge (p : Parity) (i : Nat) (g' : Label)
@@ -553,7 +569,8 @@ theorem spell_injective : Function.Injective spell := by
   · exact inj_bfReaderStart (h := h)
 
 /-- **The FAN side spelling is injective.** -/
-theorem labelName_injective (side : Fin 4) : Function.Injective (Tile.Construction.Passes.Fan.String.labelName side) :=
+theorem labelName_injective (side : Fin 4) : Function.Injective
+    (Tile.Construction.Passes.Fan.String.labelName side) :=
   fun _ _ h => spell_injective (Tile.Construction.Passes.Fan.SpellWord.labelName_eq_spell side h)
 
 end Tile.Construction.Passes.Fan.SpellInj

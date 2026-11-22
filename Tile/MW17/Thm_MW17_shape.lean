@@ -14,7 +14,8 @@ set_option relaxedAutoImplicit false
 
 
 /-!
-# MW17 Theorem 6.1, shape forms (statements; frozen, the frozen statement list, reading C section 5.1)
+# MW17 Theorem 6.1, shape forms (statements; frozen, the frozen statement list, reading C
+section 5.1)
 -/
 
 namespace MW17

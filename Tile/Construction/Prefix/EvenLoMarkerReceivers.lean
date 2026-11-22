@@ -36,7 +36,8 @@ set_option autoImplicit false
 namespace Tile.Construction.Prefix.EvenLoMarkerReceivers.OutputLabels
 
 open Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Spelling
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.PrefixStructuralReader
+open Tile.Construction.Prefix.Spelling
 open Tile.Construction.Prefix.EvenStation (evenSpell spellTile)
 open Tile.Construction.Prefix.EvenRoute (evenSpell_injective)
 open Tile.Construction.Family.ProbeTailOwnStrings (HeadIn Sep not_headIn_of_sep)
@@ -118,8 +119,10 @@ end Tile.Construction.Prefix.EvenLoMarkerReceivers.OutputLabels
 namespace Tile.Construction.Prefix.EvenLoMarkerReceivers.NativeGeometry
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
-open Tile.Construction.Prefix.NativeReturn Tile.Construction.Prefix.StationShift Tile.Construction.Prefix.Station
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
+open Tile.Construction.Prefix.NativeReturn Tile.Construction.Prefix.StationShift
+open Tile.Construction.Prefix.Station
 open Tile.Construction.Prefix.EvenStation (evenSpell spellTile)
 open Tile.Construction.Prefix.EvenRoute
 
@@ -306,10 +309,12 @@ theorem lo_guideFirst_faces (s : State) (b : Bool)
     Bool.false_eq_true, if_false, ite_self] <;> rfl
 
 theorem lo_marker_prefix (next : State) :
-    ∃ rest,spellMoves (Tile.Construction.Prefix.Tail.markerPiece false next)=lo_markerFirst next::rest := by
+    ∃ rest,spellMoves (Tile.Construction.Prefix.Tail.markerPiece false next)=lo_markerFirst
+        next::rest := by
   unfold spellMoves Tile.Construction.Prefix.Tail.markerPiece
   rw [List.map_map]
-  exact Tile.Construction.Prefix.EvenStoreReceivers.NativeGeometry.finRange_map_prefix 90 (by decide) _
+  exact Tile.Construction.Prefix.EvenStoreReceivers.NativeGeometry.finRange_map_prefix 90
+      (by decide) _
 
 theorem lo_detour_prefix :
     ∃ rest,Tile.Construction.Prefix.EvenStation.detourPiece=lo_detourFirst::rest := by
@@ -320,7 +325,8 @@ theorem lo_guide_prefix (s : State) (b : Bool) :
     ∃ rest,spellMoves (patchedGuidePiece false s b)=lo_guideFirst s b::rest := by
   unfold spellMoves patchedGuidePiece Tile.Construction.Prefix.Guide.guidePiece
   rw [List.map_map,List.map_map]
-  exact Tile.Construction.Prefix.EvenStoreReceivers.NativeGeometry.finRange_map_prefix 63 (by decide) _
+  exact Tile.Construction.Prefix.EvenStoreReceivers.NativeGeometry.finRange_map_prefix 63
+      (by decide) _
 
 theorem lo_after_prefix (s : State) (b : Bool) :
     ∃ rest,after s b .lo=lo_exitMove s b::rest := by
@@ -422,7 +428,8 @@ theorem lo_return_suffix (s : State) (b : Bool) :
   obtain ⟨hp,hc⟩ := lo_return_last_geometry (step s b).1 i hi
   dsimp only [seg, spellMoves, shiftedReturnPiece]
   rw [hpre,List.flatMap_append]
-  simp only [List.flatMap_cons,List.flatMap_nil,List.append_nil,hp,hc,Bool.false_eq_true,if_false,lo_shift,
+  simp only [List.flatMap_cons,List.flatMap_nil,List.append_nil,hp,hc,Bool.false_eq_true,if_false,
+      lo_shift,
     List.map_append,List.map_cons,List.map_nil]
   exact ⟨_,_,rfl⟩
 
@@ -519,7 +526,8 @@ end Tile.Construction.Prefix.EvenLoMarkerReceivers.NativeGeometry
 
 namespace Tile.Construction.Prefix.EvenLoMarkerReceivers.NativeGeometry
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
 open Tile.Construction.Prefix.NativeReturn (Pt toward)
 open Tile.Construction.Prefix.Station Tile.Construction.Prefix.Tail
 open Tile.Construction.Prefix.EvenStation (evenSpell spellTile)
@@ -781,7 +789,8 @@ end Tile.Construction.Prefix.EvenLoMarkerReceivers.NativeGeometry
 
 namespace Tile.Construction.Prefix.EvenLoMarkerReceivers.NativeFibre
 open Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader
 open Tile.Construction.Prefix.Station Tile.Construction.Prefix.StationShift
 open Tile.Construction.Prefix.PrefixeTypedEven (PureE)
 
@@ -950,7 +959,8 @@ end Tile.Construction.Prefix.EvenLoMarkerReceivers.NativeFibre
 
 namespace Tile.Construction.Prefix.EvenLoMarkerReceivers.NativeFibre
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
 open Tile.Construction.Prefix.NativeReturn (Pt toward)
 open Tile.Construction.Prefix.Station Tile.Construction.Prefix.Tail
 open Tile.Construction.Prefix.EvenStation (evenSpell spellTile family)
@@ -972,7 +982,8 @@ theorem post_spells (l : Label) (hl : PostLabel l) :
   rcases hl with ⟨q,rfl⟩ | ⟨q,j,rfl⟩ | ⟨q,rfl⟩ <;> rfl
 
 theorem post_idx (l : Label) (hl : PostLabel l) :
-    Tile.Construction.Family.OwnedSpellInj.labelIdx l=8 ∨ Tile.Construction.Family.OwnedSpellInj.labelIdx l=9 ∨
+    Tile.Construction.Family.OwnedSpellInj.labelIdx l=8 ∨
+        Tile.Construction.Family.OwnedSpellInj.labelIdx l=9 ∨
       Tile.Construction.Family.OwnedSpellInj.labelIdx l=3 := by
   rcases hl with ⟨q,rfl⟩ | ⟨q,j,rfl⟩ | ⟨q,rfl⟩
   · exact Or.inl rfl
@@ -993,7 +1004,8 @@ theorem detour_no_post (l : Label) (hl : PostLabel l)
     rw [Tile.Construction.Family.OwnedSpellInjChars.labelSpell_eq,String.toList_ofList,
       String.toList_ofList] at hc
     have hk := congrArg Tile.Construction.Family.OwnedSpellInj.labelKey hc
-    rw [Tile.Construction.Family.OwnedSpellInj.labelKey_eq,Tile.Construction.Prefix.EvenStoreStart.evenEdge_key] at hk
+    rw [Tile.Construction.Family.OwnedSpellInj.labelKey_eq,
+        Tile.Construction.Prefix.EvenStoreStart.evenEdge_key] at hk
     rcases post_idx l hl with hh | hh | hh <;> omega
 
 inductive PostSource (t : PhysicalTile 3 Label) : Prop where
@@ -1212,8 +1224,10 @@ end Tile.Construction.Prefix.EvenLoMarkerReceivers.NativeFibre
 namespace Tile.Construction.Prefix.EvenLoMarkerReceivers.NativeFibre
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
-open Tile.Construction.Prefix.NativeReturn Tile.Construction.Prefix.StationShift Tile.Construction.Prefix.Station
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
+open Tile.Construction.Prefix.NativeReturn Tile.Construction.Prefix.StationShift
+open Tile.Construction.Prefix.Station
 open Tile.Construction.Prefix.EvenStation (reader native evenSpell spellTile family)
 open Tile.Construction.Prefix.EvenRoute
 open Tile.Construction.Prefix.EvenLoMarkerReceivers.NativeGeometry
@@ -1430,7 +1444,8 @@ private theorem lo_input_shape (s s' : State) (b b' : Bool) (r r' : LoRole)
     hasTail s=hasTail s' ∧ (step s b).2=(step s' b').2 ∧
       lo_ordinal r=lo_ordinal r' := by
   cases ht : hasTail s <;> cases ht' : hasTail s' <;>
-    simp [lo_inputPort,lo_wrapped,Tile.Construction.Prefix.EvenStoreReceivers.NativeGeometry.wrapped,
+    simp
+        [lo_inputPort,lo_wrapped,Tile.Construction.Prefix.EvenStoreReceivers.NativeGeometry.wrapped,
       ht,ht'] at he
   all_goals exact ⟨by simp [ht,ht'],he.1,he.2⟩
 
@@ -1471,7 +1486,8 @@ private theorem lo_port_spells (s next : State) (n : Nat) :
 
 private theorem lo_port_idx (s next : State) (n : Nat) :
     Tile.Construction.Family.OwnedSpellInj.labelIdx (lo_wrapped s (.north (.lo false next n)))=0 ∨
-    Tile.Construction.Family.OwnedSpellInj.labelIdx (lo_wrapped s (.north (.lo false next n)))=1 := by
+    Tile.Construction.Family.OwnedSpellInj.labelIdx (lo_wrapped s
+        (.north (.lo false next n)))=1 := by
   unfold lo_wrapped Tile.Construction.Prefix.EvenStoreReceivers.NativeGeometry.wrapped
   split_ifs <;> simp only [Tile.Construction.Family.OwnedSpellInj.labelIdx] <;> simp
 
@@ -1487,9 +1503,11 @@ private theorem lo_detour_no_port (s next : State) (n : Nat)
     exact labelSpell_ne_backwriteResume _ he
   · rw [lo_port_spells,Tile.Construction.Prefix.EvenStoreStart.evenEdge_spell] at he
     have hc := congrArg String.toList he
-    rw [Tile.Construction.Family.OwnedSpellInjChars.labelSpell_eq,String.toList_ofList,String.toList_ofList] at hc
+    rw [Tile.Construction.Family.OwnedSpellInjChars.labelSpell_eq,String.toList_ofList,
+        String.toList_ofList] at hc
     have hk := congrArg Tile.Construction.Family.OwnedSpellInj.labelKey hc
-    rw [Tile.Construction.Family.OwnedSpellInj.labelKey_eq,Tile.Construction.Prefix.EvenStoreStart.evenEdge_key] at hk
+    rw [Tile.Construction.Family.OwnedSpellInj.labelKey_eq,
+        Tile.Construction.Prefix.EvenStoreStart.evenEdge_key] at hk
     rcases lo_port_idx s next n with h | h <;> omega
 
 private theorem lo_internal_key (s : State) (b : Bool) (r : LoRole) (hr : r≠.last) :
@@ -1525,7 +1543,8 @@ theorem family_lo_internal_unique (s : State) (b : Bool) (r : LoRole)
     | last => exact (hr rfl).elim
 
 private theorem lo_backwriteIn_ne_edge (n : Nat) :
-    Tile.Construction.Prefix.EvenStation.backwriteIn ≠ Tile.Construction.Prefix.EvenStation.backwriteEdge n := by
+    Tile.Construction.Prefix.EvenStation.backwriteIn ≠
+        Tile.Construction.Prefix.EvenStation.backwriteEdge n := by
   intro h
   rw [backwriteIn_ofList,Tile.Construction.Prefix.EvenStoreStart.evenEdge_spell] at h
   have hc := congrArg String.toList h
@@ -1536,7 +1555,8 @@ private theorem lo_backwriteIn_ne_edge (n : Nat) :
   cases hk
 
 private theorem lo_detour_entry_index (i : Fin Tile.Construction.Prefix.EvenStation.detour.length)
-    (hf : Tile.Construction.Prefix.EvenStation.detourTile i zp=some Tile.Construction.Prefix.EvenStation.backwriteIn) :
+    (hf : Tile.Construction.Prefix.EvenStation.detourTile i zp=some
+        Tile.Construction.Prefix.EvenStation.backwriteIn) :
     i=⟨0,lo_detour_pos⟩ := by
   unfold Tile.Construction.Prefix.EvenStation.detourTile at hf
   split_ifs at hf
@@ -1566,7 +1586,8 @@ end Tile.Construction.Prefix.EvenLoMarkerReceivers.NativeFibre
 
 namespace Tile.Construction.Prefix.EvenLoMarkerReceivers.NativeFibre
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
 open Tile.Construction.Prefix.Station Tile.Construction.Prefix.Tail
 open Tile.Construction.Prefix.EvenStation (evenSpell spellTile family)
 open Tile.Construction.Prefix.EvenRoute
@@ -1704,7 +1725,8 @@ end Tile.Construction.Prefix.EvenLoMarkerReceivers.NativeFibre
 namespace Tile.Construction.Prefix.EvenLoMarkerReceivers.NativeFibre
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
 open Tile.Construction.Prefix.EvenStation (evenSpell spellTile family)
 open Tile.Construction.Prefix.EvenRoute
 open Tile.Construction.Prefix.EvenLoMarkerReceivers.NativeGeometry
@@ -1768,7 +1790,8 @@ end Tile.Construction.Prefix.EvenLoMarkerReceivers.NativeFibre
 namespace Tile.Construction.Prefix.EvenLoMarkerReceivers.NativeGeometry
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader
 open Tile.Construction.Prefix.EvenRoute
 
 theorem lo_next_bound (s : State) (b : Bool) (i : Nat)
@@ -1787,13 +1810,16 @@ end Tile.Construction.Prefix.EvenLoMarkerReceivers.NativeGeometry
 namespace Tile.Construction.Prefix.EvenLoMarkerReceivers
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader
 open Tile.Construction.Prefix.EvenStation (spellTile evenSpell)
 open Tile.Construction.Prefix.EvenRoute
 open Tile.Construction.Family.OwnedFrame (turnJ turnJ_opp tile_face)
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
-  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
+  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+      Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
 
 /-- This intermediate fact is produced from the original source constructors. -/
 def OutputGood (s : State) (b : Bool) (k : Nat) : Prop :=
@@ -1874,14 +1900,17 @@ end Tile.Construction.Prefix.EvenLoMarkerReceivers
 namespace Tile.Construction.Prefix.EvenLoMarkerReceivers
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader
 open Tile.Construction.Prefix.EvenStation (spellTile evenSpell)
 open Tile.Construction.Prefix.EvenRoute
 open Tile.Construction.Family.OwnedFrame (turnJ)
 open NativeGeometry
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
-  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
+  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+      Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
 
 private theorem lo_query_good (s : State) (b : Bool) (r : LoRole) :
     OutputLabels.Good (lo_query s b r) := by
@@ -2128,13 +2157,15 @@ end Tile.Construction.Prefix.EvenLoMarkerReceivers
 #print axioms Tile.Construction.Prefix.EvenLoMarkerReceivers.NativeFibre.family_post_source
 #print axioms Tile.Construction.Prefix.EvenLoMarkerReceivers.NativeFibre.marker_entry_unique
 #print axioms Tile.Construction.Prefix.EvenLoMarkerReceivers.NativeFibre.marker_edge_index
-#print axioms Tile.Construction.Prefix.EvenLoMarkerReceivers.NativeFibre.marker_producer_not_receiver
+#print axioms
+    Tile.Construction.Prefix.EvenLoMarkerReceivers.NativeFibre.marker_producer_not_receiver
 #print axioms Tile.Construction.Prefix.EvenLoMarkerReceivers.NativeFibre.marker_internal_unique
 #print axioms Tile.Construction.Prefix.EvenLoMarkerReceivers.NativeFibre.marker_no_guideEntrance
 #print axioms Tile.Construction.Prefix.EvenLoMarkerReceivers.NativeFibre.guide_no_markIn
 #print axioms Tile.Construction.Prefix.EvenLoMarkerReceivers.NativeFibre.guide_no_markEdge
 #print axioms Tile.Construction.Prefix.EvenLoMarkerReceivers.NativeFibre.guide_position_zero
-#print axioms Tile.Construction.Prefix.EvenLoMarkerReceivers.NativeFibre.guide_nonzero_no_guideEntrance
+#print axioms
+    Tile.Construction.Prefix.EvenLoMarkerReceivers.NativeFibre.guide_nonzero_no_guideEntrance
 #print axioms Tile.Construction.Prefix.EvenLoMarkerReceivers.NativeFibre.guide_zero_shape
 #print axioms Tile.Construction.Prefix.EvenLoMarkerReceivers.NativeFibre.guide_entry_unique
 #print axioms Tile.Construction.Prefix.EvenLoMarkerReceivers.NativeFibre.family_lo_internal_unique

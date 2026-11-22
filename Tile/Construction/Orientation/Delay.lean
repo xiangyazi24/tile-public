@@ -37,16 +37,22 @@ noncomputable section
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
 open Tile.Construction.Passes.Delay.Control Tile.Construction.Passes.Delay.Core
-open Tile.Construction.Passes.Delay.StructuralRouteGeometry Tile.Construction.Passes.Delay.StructuralRoutePrefix
-open Tile.Construction.Passes.Delay.StructuralRouteContinuation Tile.Construction.Passes.Delay.StructuralRouteRoles
-open Tile.Construction.Passes.Delay.PrefixReceivers Tile.Construction.Passes.Delay.SegmentGeometry Tile.Construction.Passes.Delay.HeadGeometry
+open Tile.Construction.Passes.Delay.StructuralRouteGeometry
+open Tile.Construction.Passes.Delay.StructuralRoutePrefix
+open Tile.Construction.Passes.Delay.StructuralRouteContinuation
+open Tile.Construction.Passes.Delay.StructuralRouteRoles
+open Tile.Construction.Passes.Delay.PrefixReceivers Tile.Construction.Passes.Delay.SegmentGeometry
+open Tile.Construction.Passes.Delay.HeadGeometry
 open Tile.Construction.Passes.Delay.Stage.J (refDly refDly_tileSet refDly_pos)
 open Tile.Construction.Passes.Delay.DepositFBoundary (dlyRenderedTile dlyRenderedTile_face)
 open Tile.Construction.Passes.Delay.DepositRepairStock (starInventory)
 open Tile.Construction.Passes.Out.OutgoingSource.PaperStatic (nonblankStock)
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
-  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
+  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+      Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 
 
 
@@ -69,7 +75,8 @@ theorem zm_ne_xp : zm ≠ xp := by decide
 theorem zp_ne_zm : zp ≠ zm := by decide
 
 abbrev NativeSrc :=
-  Tile.Construction.Passes.Delay.Station.StationIndex ⊕ Tile.Construction.Passes.Delay.StructuralRouteRoles.RouteIndex
+  Tile.Construction.Passes.Delay.Station.StationIndex ⊕
+      Tile.Construction.Passes.Delay.StructuralRouteRoles.RouteIndex
 
 def nativeTile : NativeSrc → PhysicalTile 3 Label
   | .inl i => Tile.Construction.Passes.Delay.Station.stationTile i
@@ -79,8 +86,10 @@ theorem native_mem (s : NativeSrc) :
     nativeTile s ∈ Tile.Construction.Passes.Delay.Inventory.delayFamily.stock := by
   apply (Tile.Construction.Passes.Delay.Inventory.mem_delayFamily_stock_iff _).mpr
   cases s with
-  | inl i => exact Or.inl (Tile.Construction.Family.Family.gen_mem_stock Tile.Construction.Passes.Delay.Station.stationFamily i)
-  | inr i => exact Or.inr (Tile.Construction.Family.Family.gen_mem_stock Tile.Construction.Passes.Delay.StructuralRouteRoles.routeFamily i)
+  | inl i => exact Or.inl (Tile.Construction.Family.Family.gen_mem_stock
+      Tile.Construction.Passes.Delay.Station.stationFamily i)
+  | inr i => exact Or.inr (Tile.Construction.Family.Family.gen_mem_stock
+      Tile.Construction.Passes.Delay.StructuralRouteRoles.routeFamily i)
 
 abbrev stationList (μ : Mode) (p : Parity) (s : DState) (b : Bool) :=
   Tile.Construction.Passes.Delay.Station.stationPiece μ p s b
@@ -142,7 +151,8 @@ theorem route_step_at {L : Type} [DecidableEq L]
                 omega
               obtain ⟨d, step⟩ := ih (insert a.1 A) (b :: rest) route.2 hbound
               refine ⟨d, ?_⟩
-              simpa only [List.take_succ_cons, Tile.Construction.Passes.Delay.IndexedRoute.occupiedAfter,
+              simpa only
+                  [List.take_succ_cons, Tile.Construction.Passes.Delay.IndexedRoute.occupiedAfter,
                 List.foldl_cons, List.getElem_cons_succ] using step
 
 theorem station_step (μ : Mode) (p : Parity) (s : DState) (b : Bool)
@@ -225,12 +235,14 @@ def routeInput (k : DKey) : Role k → Direction 3
   | .head _ i => headIncoming i
 
 /-- The incoming face of a source serial tile is present, without naming its label. -/
-private theorem serialTile_incoming_isSome (xs : List Tile.Construction.Passes.Delay.SerialClassifier.Pt)
+private theorem serialTile_incoming_isSome (xs : List
+    Tile.Construction.Passes.Delay.SerialClassifier.Pt)
     (producer : Tile.Construction.Passes.Delay.SerialClassifier.Pt) (incoming : Label)
     (edge : Nat → Label) (finalPort : Option (Direction 3 × Label))
     (i : Fin xs.length) :
     (serialTile xs producer incoming edge finalPort i
-      (Tile.Construction.Passes.Fan.StructuralGuide.toward (point xs i) (prior xs producer i))).isSome = true := by
+      (Tile.Construction.Passes.Fan.StructuralGuide.toward (point xs i)
+          (prior xs producer i))).isSome = true := by
   rw [Tile.Construction.Passes.Delay.SerialClassifier.serialTile_incoming_face]
   rfl
 
@@ -252,7 +264,9 @@ theorem route_hin (μ : Mode) (p : Parity) (k : DKey) (r : Role k) :
         (.route μ p k (.lowerStart false)) (fun n => .route μ p k (.lowerEdge false n))
         (some (xm, .west ⟨μ,p,k,.entrance⟩)) i
   | west h i =>
-      simp only [roleTile, routeInput, Tile.Construction.Passes.Delay.StructuralRouteContinuation.westTile,
+      simp only
+          [roleTile, routeInput,
+          Tile.Construction.Passes.Delay.StructuralRouteContinuation.westTile,
         Tile.Construction.Passes.Delay.West.westTile]
       simp
   | middleFork h =>
@@ -276,7 +290,8 @@ theorem native_hin (s : NativeSrc) :
 theorem station_length_ge_eight (μ : Mode) (p : Parity) (s : DState) (b : Bool) :
     8 ≤ (stationList μ p s b).length := by
   simp only [stationList, Tile.Construction.Passes.Delay.Station.stationPiece,
-    Tile.Construction.Passes.Delay.Station.nativeStationPiece, Tile.Construction.Passes.Delay.Reader.readerPiece,
+    Tile.Construction.Passes.Delay.Station.nativeStationPiece,
+        Tile.Construction.Passes.Delay.Reader.readerPiece,
     List.length_append, List.length_map, List.length_cons, List.length_nil]
   omega
 
@@ -376,7 +391,8 @@ theorem station_position_injective (μ : Mode) (p : Parity) (s : DState) (b : Bo
   apply Fin.ext
   have hn : ((stationList μ p s b).map Prod.fst).Nodup := by
     simpa only [Tile.Construction.Passes.Delay.StationRoute.wholeStation_template,
-      Tile.Construction.Passes.Delay.Driver.driver, Tile.Construction.Passes.Delay.Driver.localMoves]
+      Tile.Construction.Passes.Delay.Driver.driver,
+          Tile.Construction.Passes.Delay.Driver.localMoves]
       using Tile.Construction.Passes.Delay.StationRoute.wholeStation_nodup μ p s b
   apply (hn.getElem_inj_iff
     (hi := by simpa only [List.length_map] using i.isLt)
@@ -419,7 +435,8 @@ theorem guide_last_decomposition (μ : Mode) (p : Parity) (s : DState) :
       [Tile.Construction.Passes.Delay.GuideFork.lastGuideMove μ p s] := by
     rw [List.drop_eq_getElem_cons hi]
     have hp : Tile.Construction.Passes.Fan.StructuralGuide.thisPoint 62 = (30,1,0) := by decide
-    simp [Tile.Construction.Passes.Delay.Guide.guidePiece, Tile.Construction.Passes.Delay.GuideFork.lastGuideMove, hp]
+    simp [Tile.Construction.Passes.Delay.Guide.guidePiece,
+        Tile.Construction.Passes.Delay.GuideFork.lastGuideMove, hp]
   have hs := List.take_append_drop 62 (Tile.Construction.Passes.Delay.Guide.guidePiece μ p s)
   rw [hd] at hs
   rw [← hs]
@@ -506,8 +523,10 @@ theorem station_input_at_fork (μ : Mode) (p : Parity) (s : DState) (b : Bool)
 
 namespace StationSupport
 
-open Tile.Construction.Passes.Delay.Reader Tile.Construction.Passes.Delay.Store Tile.Construction.Passes.Delay.Return Tile.Construction.Passes.Delay.Station
-open Tile.Construction.Passes.Delay.Guide Tile.Construction.Passes.Delay.PassRouteRun Tile.Construction.Passes.Delay.StoreRun
+open Tile.Construction.Passes.Delay.Reader Tile.Construction.Passes.Delay.Store
+open Tile.Construction.Passes.Delay.Return Tile.Construction.Passes.Delay.Station
+open Tile.Construction.Passes.Delay.Guide Tile.Construction.Passes.Delay.PassRouteRun
+open Tile.Construction.Passes.Delay.StoreRun
 open Tile.Construction.Passes.Delay.DepositRepairStock (PortCover)
 
 theorem cover_only (t : PhysicalTile 3 Label) (a b : Direction 3)
@@ -645,10 +664,12 @@ theorem changedReturn_cover (mu : Mode) (p : Parity) (s : DState) (b : Bool)
   intro e he
   by_cases hd : crossesDown p (delta s b).1 i = true ∧ e=ym
   · exact Or.inr (hd.2.trans
-      (Tile.Construction.Passes.Delay.ReturnBridge.crossing_down_output_dir p (delta s b).1 i hd.1).symm)
+      (Tile.Construction.Passes.Delay.ReturnBridge.crossing_down_output_dir p (delta s b).1 i
+          hd.1).symm)
   by_cases hi : crossesIn p (delta s b).1 i = true ∧ e=yp
   · exact Or.inl (hi.2.trans
-      (Tile.Construction.Passes.Delay.ReturnBridge.crossing_in_input_dir p (delta s b).1 i hi.1).symm)
+      (Tile.Construction.Passes.Delay.ReturnBridge.crossing_in_input_dir p (delta s b).1 i
+          hi.1).symm)
   by_cases hin : e = Tile.Construction.Passes.Fan.StructuralGuide.toward
       (returnPoint p (delta s b).1 i) (predecessor p (delta s b).1 i)
   · exact Or.inl hin
@@ -749,13 +770,15 @@ private theorem changed_lo_no_exit (mu : Mode) (p : Parity) (s : DState) (b : Bo
   cases p with
   | even =>
     simp only [show (Parity.even==Parity.odd)=false from rfl,Bool.false_eq_true,ite_false,
-      Tile.Construction.Passes.Delay.Return.evenLoTail,List.mem_cons,List.not_mem_nil,or_false] at member
+      Tile.Construction.Passes.Delay.Return.evenLoTail,List.mem_cons,List.not_mem_nil,
+          or_false] at member
     rcases member with rfl | rfl | rfl
     all_goals
       intro e g exit face
       rcases e with ⟨axis,sign⟩
       fin_cases axis <;> cases sign <;>
-        simp [Tile.Construction.Passes.Delay.Station.changedLoTile,Tile.Construction.Passes.Delay.Store.tile2,
+        simp [Tile.Construction.Passes.Delay.Station.changedLoTile,
+            Tile.Construction.Passes.Delay.Store.tile2,
           xm,xp,ym,yp,zm,zp,pos] at face
       all_goals subst g; simp [Tile.Construction.Passes.Delay.ExitReceivers.isExitWire] at exit
   | odd =>
@@ -765,12 +788,14 @@ private theorem changed_lo_no_exit (mu : Mode) (p : Parity) (s : DState) (b : Bo
     intro e g exit face
     rcases e with ⟨axis,sign⟩
     fin_cases axis <;> cases sign <;>
-      simp [Tile.Construction.Passes.Delay.Station.changedLoTile,Tile.Construction.Passes.Delay.Store.tile2,
+      simp [Tile.Construction.Passes.Delay.Station.changedLoTile,
+          Tile.Construction.Passes.Delay.Store.tile2,
         xm,xp,ym,yp,zm,zp,pos] at face
     all_goals subst g; simp [Tile.Construction.Passes.Delay.ExitReceivers.isExitWire] at exit
 
 private theorem return_piece_no_exit (mu : Mode) (p : Parity) (s : DState) (b : Bool)
-    (x : PhysicalMove 3 Label) (member : x∈Tile.Construction.Passes.Delay.Station.nativeReturnPiece mu p s b) :
+    (x : PhysicalMove 3 Label) (member : x∈Tile.Construction.Passes.Delay.Station.nativeReturnPiece
+        mu p s b) :
     Tile.Construction.Passes.Delay.ExitReceivers.NoExitWire x.2 := by
   simp only [Tile.Construction.Passes.Delay.Station.nativeReturnPiece,List.mem_append] at member
   rcases member with path | tail
@@ -784,30 +809,40 @@ private theorem reader_exit_face (mu : Mode) (p : Parity) (s : DState) (b : Bool
     (face : Tile.Construction.Passes.Delay.Reader.readerTile mu p s b role e=some g) :
     role=.lu ∧ e=zm := by
   cases role <;> simp only [Tile.Construction.Passes.Delay.Reader.readerTile] at face
-  all_goals split_ifs at face <;> cases face <;> simp_all [Tile.Construction.Passes.Delay.ExitReceivers.isExitWire]
+  all_goals
+      split_ifs
+          at face <;> cases
+                          face <;> simp_all
+                                      [Tile.Construction.Passes.Delay.ExitReceivers.isExitWire]
 
 private theorem guide_no_exit (mu : Mode) (p : Parity) (s : DState) (i : Fin 63) :
-    Tile.Construction.Passes.Delay.ExitReceivers.NoExitWire (Tile.Construction.Passes.Delay.Guide.guideTile mu p s i) := by
+    Tile.Construction.Passes.Delay.ExitReceivers.NoExitWire
+        (Tile.Construction.Passes.Delay.Guide.guideTile mu p s i) := by
   intro e g exit face
   simp only [Tile.Construction.Passes.Delay.Guide.guideTile] at face
-  split_ifs at face <;> cases face <;> simp_all [Tile.Construction.Passes.Delay.ExitReceivers.isExitWire]
+  split_ifs at face <;> cases face <;> simp_all
+                                          [Tile.Construction.Passes.Delay.ExitReceivers.isExitWire]
 
 theorem station_prefix_exit (mu : Mode) (p : Parity) (s : DState) (b : Bool)
     (m : PhysicalMove 3 Label)
     (member : m∈Tile.Construction.Passes.Delay.Station.nativeStationPiece mu p s b++
       Tile.Construction.Passes.Delay.Guide.guidePiece mu p (delta s b).2)
-    (e : Direction 3) (g : Label) (exit : Tile.Construction.Passes.Delay.ExitReceivers.isExitWire g=true)
+    (e : Direction 3) (g : Label) (exit : Tile.Construction.Passes.Delay.ExitReceivers.isExitWire
+        g=true)
     (face : m.2 e=some g) : m.1=pos (-1) 1 1 ∧ e=zm := by
   simp only [Tile.Construction.Passes.Delay.Station.nativeStationPiece,List.mem_append] at member
   rcases member with ((reader | store) | ret) | guide
   · obtain ⟨role,_,eq⟩:=List.mem_map.mp reader
-    have tile : Tile.Construction.Passes.Delay.Reader.readerTile mu p s b role=m.2:=congrArg Prod.snd eq
+    have tile : Tile.Construction.Passes.Delay.Reader.readerTile mu p s b role=m.2:=congrArg
+        Prod.snd eq
     obtain ⟨rfl,he⟩:=reader_exit_face mu p s b role e g exit ((congrFun tile e).trans face)
     exact ⟨(congrArg Prod.fst eq).symm,he⟩
-  · exact False.elim (Tile.Construction.Passes.Delay.ExitReceivers.noExitWire_nativeStorePiece mu p s b m store e g exit face)
+  · exact False.elim (Tile.Construction.Passes.Delay.ExitReceivers.noExitWire_nativeStorePiece mu p
+      s b m store e g exit face)
   · exact False.elim (return_piece_no_exit mu p s b m ret e g exit face)
   · obtain ⟨i,_,eq⟩:=List.mem_map.mp guide
-    have tile : Tile.Construction.Passes.Delay.Guide.guideTile mu p (delta s b).2 i=m.2:=congrArg Prod.snd eq
+    have tile : Tile.Construction.Passes.Delay.Guide.guideTile mu p (delta s b).2 i=m.2:=congrArg
+        Prod.snd eq
     exact False.elim (guide_no_exit mu p (delta s b).2 i e g exit ((congrFun tile e).trans face))
 
 theorem station_project (μ : Mode) (p : Parity) (s : DState) (b : Bool)
@@ -839,7 +874,8 @@ theorem station_project (μ : Mode) (p : Parity) (s : DState) (b : Bool)
     rfl
 private theorem native_faceRel (j : Fin 4) :
     Tile.Construction.Native.RotatedRef.FaceRel refDly (dlyRenderedTile j)
-      ((Tile.Construction.Family.FrameAction.standard String).rotDir j) Tile.Construction.Passes.Delay.NativeLaw.Dom := by
+      ((Tile.Construction.Family.FrameAction.standard String).rotDir j)
+          Tile.Construction.Passes.Delay.NativeLaw.Dom := by
   have hm : Tile.Construction.Passes.Delay.NativeLaw.dlyN j = dlyRenderedTile j := rfl
   have hd : Tile.Construction.Native.RotatedRef.dirR j.val =
       (Tile.Construction.Family.FrameAction.standard String).rotDir j := by
@@ -866,7 +902,8 @@ theorem native_incoming (parent child : PhysicalTile 3 Label)
     (native_faceRel j parent hd d child hc).mp ⟨matching,present⟩
   apply mem_incomingTiles.mpr
   refine ⟨hc, ?_⟩
-  exact (Tile.Construction.Native.RotatedRef.pos_bond_iff refDly.glue refDly_pos _ _).mpr nativeMatch
+  exact (Tile.Construction.Native.RotatedRef.pos_bond_iff refDly.glue refDly_pos _ _).mpr
+      nativeMatch
 
 theorem step_output_nonempty {B : Finset (Position 3)}
     {a b : PhysicalMove 3 Label} {d : Direction 3}
@@ -912,13 +949,17 @@ private theorem branchStation_input (μ : Mode) (p : Parity) (s : DState) (b : B
 private theorem station_branch_receiver (μ : Mode) (p : Parity) (s : DState)
     (b : Bool) (j : Fin 4) (u : PhysicalTile 3 String)
     (hu : u ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
-    (receive : u ((Tile.Construction.Family.FrameAction.standard String).rotDir j (if b then ym else yp)) =
-      some (Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered (.north μ (.branch p s b)) j)) :
-    ∃ a : NativeSrc, Tile.Construction.Passes.Delay.DepositFBoundary.dlyRenderedTile j (nativeTile a) = u ∧
+    (receive : u ((Tile.Construction.Family.FrameAction.standard String).rotDir j
+        (if b then ym else yp)) =
+      some (Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered
+          (.north μ (.branch p s b)) j)) :
+    ∃ a : NativeSrc, Tile.Construction.Passes.Delay.DepositFBoundary.dlyRenderedTile j
+        (nativeTile a) = u ∧
       nativeInput a = if b then ym else yp := by
   have member : u ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.fibre
       ((Tile.Construction.Family.FrameAction.standard String).rotDir j (if b then ym else yp))
-      (some (Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered (.north μ (.branch p s b)) j)) :=
+      (some (Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered
+          (.north μ (.branch p s b)) j)) :=
     Tile.Construction.Family.Inventory.mem_fibre.mpr ⟨hu, receive⟩
   obtain ⟨v,hv,rendered⟩ :=
     (Tile.Construction.Passes.Delay.StationRegistration.star_station_fibre
@@ -972,7 +1013,8 @@ private theorem station_two_port_contact
     (hu : u ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
     (receive : u ((Tile.Construction.Family.FrameAction.standard String).rotDir j d.opposite) =
       some (Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered g j)) :
-    ∃ a : NativeSrc, Tile.Construction.Passes.Delay.DepositFBoundary.dlyRenderedTile j (nativeTile a) = u ∧
+    ∃ a : NativeSrc, Tile.Construction.Passes.Delay.DepositFBoundary.dlyRenderedTile j
+        (nativeTile a) = u ∧
       nativeInput a = d.opposite := by
   obtain ⟨out, step⟩ := station_step μ p s b i hi
   have distinct := station_forward_distinct μ p s b i hi out step
@@ -1000,7 +1042,8 @@ private theorem station_two_port_contact
     rw [dlyRenderedTile_face]
     simp only [Equiv.symm_apply_apply, face, Option.map_some]
   have matching :
-      dlyRenderedTile j v (((Tile.Construction.Family.FrameAction.standard String).rotDir j out).opposite) =
+      dlyRenderedTile j v (((Tile.Construction.Family.FrameAction.standard String).rotDir j
+          out).opposite) =
       dlyRenderedTile j ((stationList μ p s b)[i]'(by omega)).2
         ((Tile.Construction.Family.FrameAction.standard String).rotDir j out) := by
     rw [rendered, ← Tile.Construction.Passes.Delay.DepositRepairInternal.frame_opposite]
@@ -1029,7 +1072,8 @@ theorem station_contact
     (receive : u ((Tile.Construction.Family.FrameAction.standard String).rotDir j d.opposite) =
       some (Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered g j)) :
     d = stationInput μ p s b i ∨
-      (∃ a : NativeSrc, Tile.Construction.Passes.Delay.DepositFBoundary.dlyRenderedTile j (nativeTile a) = u ∧
+      (∃ a : NativeSrc, Tile.Construction.Passes.Delay.DepositFBoundary.dlyRenderedTile j
+          (nativeTile a) = u ∧
         nativeInput a = d.opposite) ∨
       (((stationList μ p s b)[i.val]'i.isLt).2 =
         Tile.Construction.Passes.Delay.Station.forkTile μ p s b ∧
@@ -1116,12 +1160,16 @@ private theorem lu_receiver (μ : Mode) (p : Parity) (s : DState)
     (j : Fin 4) (u : PhysicalTile 3 String)
     (hu : u ∈ starInventory.stock)
     (hf : u (rot j zp.opposite) =
-      some (Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered (.north μ (.lo p s 3)) j)) :
+      some (Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered
+          (.north μ (.lo p s 3)) j)) :
     NativeReceiver j u zp := by
   have hz : rot j zm = zm := by fin_cases j <;> rfl
   have hm : u ∈ starInventory.fibre zm
-      (some (Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered (.north μ (.lo p s 3)) j)) :=
-    Tile.Construction.Family.Inventory.mem_fibre.mpr ⟨hu,by simpa only [show zp.opposite = zm from rfl,hz] using hf⟩
+      (some (Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered
+          (.north μ (.lo p s 3)) j)) :=
+    Tile.Construction.Family.Inventory.mem_fibre.mpr ⟨hu,by simpa only
+                                                                [show zp.opposite = zm from rfl,hz]
+                                                                using hf⟩
   rw [Tile.Construction.Passes.Delay.TailRegistration.star_lo3_fibre] at hm
   refine ⟨.inl (lu_index μ p s),?_,?_⟩
   · exact (Finset.mem_singleton.mp hm).symm
@@ -1156,7 +1204,8 @@ private theorem lower_contact (μ : Mode) (p : Parity) (s : LiveState)
     (hr : u (rot j d.opposite) =
       some (Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered g j)) :
     d = lowerIncoming first i ∨ NativeReceiver j u d := by
-  rcases Tile.Construction.Passes.Delay.SerialClassifier.serialTile_face_cases _ _ _ _ _ i d g hf with
+  rcases Tile.Construction.Passes.Delay.SerialClassifier.serialTile_face_cases _ _ _ _ _ i d g hf
+      with
     hin | ⟨more,hout,hg⟩ | ⟨last,hfinal⟩
   · exact Or.inl hin.1
   · have hd : d = lowerOutgoing first i := by
@@ -1189,7 +1238,8 @@ private theorem head_contact (μ : Mode) (p : Parity) (s : LiveState)
     (hr : u (rot j d.opposite) =
       some (Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered g j)) :
     d = headIncoming i ∨ NativeReceiver j u d := by
-  rcases Tile.Construction.Passes.Delay.SerialClassifier.serialTile_face_cases _ _ _ _ _ i d g hf with
+  rcases Tile.Construction.Passes.Delay.SerialClassifier.serialTile_face_cases _ _ _ _ _ i d g hf
+      with
     hin | ⟨more,hout,hg⟩ | ⟨last,hfinal⟩
   · exact Or.inl hin.1
   · have hd : d = headOutgoing i := by
@@ -1243,11 +1293,15 @@ private theorem fork_route_contact (μ : Mode) (p : Parity) (s : LiveState)
     subst g
     have ht := retained_receiver (.route μ p (keyOf s.val) (.lowerStart first))
       trivial j zp u
-      (lowerTile μ p (keyOf s.val) first 31 0 (Tile.Construction.Passes.Delay.SegmentStarts.lowerZero first))
-      hu hr (Tile.Construction.Passes.Delay.SegmentStarts.delayFamily_lowerStart_fibre μ p s.val hs first)
+      (lowerTile μ p (keyOf s.val) first 31 0
+                                          (Tile.Construction.Passes.Delay.SegmentStarts.lowerZero
+          first))
+      hu hr (Tile.Construction.Passes.Delay.SegmentStarts.delayFamily_lowerStart_fibre μ p s.val hs
+          first)
     apply Or.inr
     apply route_receiver μ p s
-      (lowerRole (keyOf s.val) hs first (Tile.Construction.Passes.Delay.SegmentStarts.lowerZero first))
+      (lowerRole (keyOf s.val) hs first (Tile.Construction.Passes.Delay.SegmentStarts.lowerZero
+                                          first))
     · simpa only [lowerRole_tile] using ht
     · rw [lowerRole_input]
       cases first <;> rfl
@@ -1272,7 +1326,8 @@ private theorem fork_route_contact (μ : Mode) (p : Parity) (s : LiveState)
       (headTile μ p (keyOf s.val) (nextLaunch μ p (keyOf s.val)) (-1) 0
         Tile.Construction.Passes.Delay.SegmentStarts.headZero) hu hr
       (Tile.Construction.Passes.Delay.SegmentStarts.delayFamily_upperStart_fibre μ p s.val hs)
-    exact Or.inr (route_receiver μ p s (.head hs Tile.Construction.Passes.Delay.SegmentStarts.headZero)
+    exact Or.inr
+        (route_receiver μ p s (.head hs Tile.Construction.Passes.Delay.SegmentStarts.headZero)
       j u zp ht (by rfl))
 
 private theorem west_contact (μ : Mode) (p : Parity) (s : LiveState)
@@ -1296,17 +1351,20 @@ private theorem west_contact (μ : Mode) (p : Parity) (s : LiveState)
   by_cases more : i.val+1 < 30
   · have hw : Tile.Construction.Passes.Delay.West.outgoing i =
         Tile.Construction.Passes.Delay.West.incoming ⟨i.val+1,more⟩ := by
-      simp [Tile.Construction.Passes.Delay.West.outgoing,Tile.Construction.Passes.Delay.West.incoming,more]
+      simp [Tile.Construction.Passes.Delay.West.outgoing,
+          Tile.Construction.Passes.Delay.West.incoming,more]
     rw [hw] at hr
     have ht := retained_receiver (.west (Tile.Construction.Passes.Delay.West.label μ p (keyOf s.val)
       (Tile.Construction.Passes.Delay.West.incoming ⟨i.val+1,more⟩))) trivial j xp u
       (westTile μ p (keyOf s.val) ⟨i.val+1,more⟩) hu hr
-      (Tile.Construction.Passes.Delay.StructuralWestJoint.delayFamily_west_fibre μ p s.val ⟨i.val+1,more⟩ hs)
+      (Tile.Construction.Passes.Delay.StructuralWestJoint.delayFamily_west_fibre μ p s.val
+          ⟨i.val+1,more⟩ hs)
     exact Or.inr (route_receiver μ p s (.west hs ⟨i.val+1,more⟩) j u xm ht rfl)
   · have hw : Tile.Construction.Passes.Delay.West.outgoing i = .arrive := by
       simp only [Tile.Construction.Passes.Delay.West.outgoing,more,↓reduceDIte]
     rw [hw] at hr
-    have ht := retained_receiver (.west (Tile.Construction.Passes.Delay.West.label μ p (keyOf s.val) .arrive))
+    have ht := retained_receiver (.west (Tile.Construction.Passes.Delay.West.label μ p
+        (keyOf s.val) .arrive))
       trivial j xp u (middleForkTile μ p (keyOf s.val)) hu hr
       (Tile.Construction.Passes.Delay.SegmentReceivers.delayFamily_west_arrive_fibre μ p s.val hs)
     exact Or.inr (route_receiver μ p s (.middleFork hs) j u xm ht rfl)
@@ -1340,7 +1398,8 @@ private theorem prefix_contact (μ : Mode) (p : Parity) (s : LiveState)
         rw [hk] at h
         cases h
   obtain ⟨phase,hkey⟩ := hidle
-  rcases Tile.Construction.Passes.Delay.SerialClassifier.serialTile_face_cases _ _ _ _ _ i d g hf with
+  rcases Tile.Construction.Passes.Delay.SerialClassifier.serialTile_face_cases _ _ _ _ _ i d g hf
+      with
     hin | ⟨more,hout,hg⟩ | ⟨last,hfinal⟩
   · exact Or.inl hin.1
   · have hd : d = prefixOutgoing (keyOf s.val) i := by
@@ -1359,7 +1418,8 @@ private theorem prefix_contact (μ : Mode) (p : Parity) (s : LiveState)
         (some (prefixEdge μ p (keyOf s.val) i.val)) := by
       simpa only [prefixEdge,hkey] using hw
     rw [Tile.Construction.Passes.Delay.PrefixReceivers.delayFamily_prefixEdge_fibre μ p s.val
-      s.property i more (Tile.Construction.Passes.Delay.PrefixIndexed.internal_geometry s.val i more).2] at hw'
+      s.property i more (Tile.Construction.Passes.Delay.PrefixIndexed.internal_geometry s.val i
+          more).2] at hw'
     obtain rfl := Finset.mem_singleton.mp hw'
     exact Or.inr (route_receiver μ p s (.prefix ⟨i.val+1,more⟩) j u
       (prefixOutgoing (keyOf s.val) i) he
@@ -1374,11 +1434,14 @@ private theorem prefix_contact (μ : Mode) (p : Parity) (s : LiveState)
       rw [hkey]
       rfl
     have hm : u ∈ starInventory.fibre (rot j xp)
-        (some (Tile.Construction.Passes.Delay.DepositProbeTailBoundary.framedQuery (.tail μ p (keyOf s.val)) j)) :=
+        (some (Tile.Construction.Passes.Delay.DepositProbeTailBoundary.framedQuery
+            (.tail μ p (keyOf s.val)) j)) :=
       Tile.Construction.Family.Inventory.mem_fibre.mpr ⟨hu,by
         simpa only [xm_opp, Tile.Construction.Passes.Delay.DepositBoundaryEncoding.boundary_tail,
-          Tile.Construction.Passes.Delay.DepositProbeTailBoundary.framedQuery, Tile.Construction.Passes.Delay.DepositProbeTailBoundary.querySpell] using hr⟩
-    rw [Tile.Construction.Passes.Delay.DepositRepairFibres.continuing_tail_fibre j μ p s.val hs] at hm
+          Tile.Construction.Passes.Delay.DepositProbeTailBoundary.framedQuery,
+              Tile.Construction.Passes.Delay.DepositProbeTailBoundary.querySpell] using hr⟩
+    rw [Tile.Construction.Passes.Delay.DepositRepairFibres.continuing_tail_fibre j μ p s.val hs]
+        at hm
     exact Or.inr (route_receiver μ p s (.tailFork hs) j u xm
       (Finset.mem_singleton.mp hm).symm rfl)
 
@@ -1424,13 +1487,17 @@ theorem idle_reset_native_child (μ : Mode) (p : Parity) (q : DState)
 
 
 theorem boundary_not_port (j : Fin 4) (g : Label) :
-    ¬ Tile.Construction.Seed.RootedNative.portP (Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered g j) := by
+    ¬ Tile.Construction.Seed.RootedNative.portP
+        (Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered g j) := by
   have hs : Tile.Construction.Family.AlphabetPresenter.NP.Stem
       (Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered g j) := by
-    change Tile.Construction.Family.AlphabetPresenter.NP.Stem (Tile.Construction.Family.F0TaggedCore.render
-      ((Tile.Construction.Family.FrameAction.standard String).rotLabel j (Tile.Construction.Family.F0DelayTagged.taggedSpell g)))
+    change Tile.Construction.Family.AlphabetPresenter.NP.Stem
+        (Tile.Construction.Family.F0TaggedCore.render
+      ((Tile.Construction.Family.FrameAction.standard String).rotLabel j
+          (Tile.Construction.Family.F0DelayTagged.taggedSpell g)))
     apply Tile.Construction.Family.AlphabetPresenter.NP.render_stem
-    simpa only [Tile.Construction.Family.FrameAction.standard_rotLabel, Tile.Construction.Family.FrameAction.tagAdd,
+    simpa only [Tile.Construction.Family.FrameAction.standard_rotLabel,
+        Tile.Construction.Family.FrameAction.tagAdd,
       Equiv.coe_fn_mk] using
       Tile.Construction.Family.AlphabetPresenter.NP.FLCTrv.delay_taggedSpell_stem g
   rintro ⟨k, hk⟩
@@ -1452,7 +1519,9 @@ theorem no_port_face (j : Fin 4) (t : PhysicalTile 3 Label) (e : Direction 3) :
 
 
 namespace DecisionFork
-open Tile.Construction.Passes.Delay.DepositRepairStock Tile.Construction.Passes.Delay.DepositRepairInternal Tile.Construction.Passes.Delay.DepositFBoundary
+open Tile.Construction.Passes.Delay.DepositRepairStock
+open Tile.Construction.Passes.Delay.DepositRepairInternal
+open Tile.Construction.Passes.Delay.DepositFBoundary
 
 private theorem rot_zp (j : Fin 4) : rot j zp = zp := by
   fin_cases j <;> rfl
@@ -1460,10 +1529,12 @@ private theorem rot_zp (j : Fin 4) : rot j zp = zp := by
 theorem lo3_receiver (mu : Mode) (p : Parity) (q : DState) (j : Fin 4)
     (u : PhysicalTile 3 String) (hu : u ∈ starInventory.stock)
     (hf : u zm = some
-      (Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered (.north mu (.lo p q 3)) j)) :
+      (Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered (.north mu (.lo p q 3))
+          j)) :
     u = dlyRenderedTile j (Tile.Construction.Passes.Delay.Driver.luTile mu p q) := by
   have hm : u ∈ starInventory.fibre zm
-      (some (Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered (.north mu (.lo p q 3)) j)) :=
+      (some (Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered
+          (.north mu (.lo p q 3)) j)) :=
     Tile.Construction.Family.Inventory.mem_fibre.mpr ⟨hu, hf⟩
   rw [Tile.Construction.Passes.Delay.TailRegistration.star_lo3_fibre] at hm
   exact Finset.mem_singleton.mp hm
@@ -1519,7 +1590,8 @@ theorem fork_positive_contact (mu : Mode) (p : Parity) (s : DState) (b : Bool)
       some (Tile.Construction.Passes.Delay.DepositProbeTailBoundary.framedQuery
         (.reset mu p (resetToken (delta s b).2)) j) := by
     simpa only [rot_yp_opp, Tile.Construction.Passes.Delay.DepositBoundaryEncoding.boundary_reset,
-      Tile.Construction.Passes.Delay.DepositProbeTailBoundary.framedQuery, Tile.Construction.Passes.Delay.DepositProbeTailBoundary.querySpell] using hY
+      Tile.Construction.Passes.Delay.DepositProbeTailBoundary.framedQuery,
+          Tile.Construction.Passes.Delay.DepositProbeTailBoundary.querySpell] using hY
   have hdir : (rot j yp).opposite = rot j ym :=
     (frame_opposite j yp).symm
   cases hkey : keyOf (delta s b).2 with
@@ -1543,18 +1615,22 @@ theorem fork_positive_contact (mu : Mode) (p : Parity) (s : DState) (b : Bool)
           (some (Tile.Construction.Passes.Delay.DepositProbeTailBoundary.framedQuery
             (.reset mu p (.live (keyOf (delta s b).2))) j)) :=
         Tile.Construction.Family.Inventory.mem_fibre.mpr ⟨hu, hf⟩
-      rw [Tile.Construction.Passes.Delay.DepositRepairFibres.idle_reset_fibre j mu p (delta s b).2 phase hkey] at hm
+      rw [Tile.Construction.Passes.Delay.DepositRepairFibres.idle_reset_fibre j mu p (delta s b).2
+          phase hkey] at hm
       exact Or.inr (Or.inr (Or.inl ⟨phase, hkey, Finset.mem_singleton.mp hm, hdir⟩))
   | deposit phase bit first final =>
       let a : Tile.Construction.Passes.Delay.DepositRepairStock.Params :=
         (mu, p, ⟨(delta s b).2, ⟨phase, bit, first, final, hkey⟩⟩)
       have hf : u (rot j ym) =
           some (Tile.Construction.Passes.Delay.DepositProbeTailBoundary.framedQuery
-            (.reset a.1 a.2.1 (.live (Tile.Construction.Passes.Delay.DepositRepairStock.key a))) j) := by
-        simpa only [a, Tile.Construction.Passes.Delay.DepositRepairStock.key, resetToken, hkey] using hrecv
+            (.reset a.1 a.2.1 (.live (Tile.Construction.Passes.Delay.DepositRepairStock.key a)))
+                j) := by
+        simpa only [a, Tile.Construction.Passes.Delay.DepositRepairStock.key, resetToken, hkey]
+            using hrecv
       have hm : u ∈ starInventory.fibre (rot j ym)
           (some (Tile.Construction.Passes.Delay.DepositProbeTailBoundary.framedQuery
-            (.reset a.1 a.2.1 (.live (Tile.Construction.Passes.Delay.DepositRepairStock.key a))) j)) :=
+            (.reset a.1 a.2.1 (.live (Tile.Construction.Passes.Delay.DepositRepairStock.key a)))
+                j)) :=
         Tile.Construction.Family.Inventory.mem_fibre.mpr ⟨hu, hf⟩
       rw [Tile.Construction.Passes.Delay.DepositRepairFibres.deposit_reset_fibre a j] at hm
       exact Or.inr (Or.inr (Or.inr
@@ -1595,7 +1671,8 @@ theorem travelLU_positive_contact (j : Fin 4) (mu : Mode) (p : Parity)
     e = zm ∨ TRVChild u e := by
   let S := Tile.Construction.Travel.TrvControl.initial (travelMode mu)
   have rsurj : Function.Surjective (Tile.Construction.Travel.TrvStationOrient.rot j) :=
-    (Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow j.val)).surjective
+    (Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow
+        j.val)).surjective
   obtain ⟨d, rfl⟩ := rsurj e
   obtain ⟨L, hX, hY⟩ := Tile.Construction.Orientation.Projection.positive_faces _ _ _ hpos
   have hsupp : d = zm ∨ d = xp := by
@@ -1621,7 +1698,8 @@ theorem travelLU_positive_contact (j : Fin 4) (mu : Mode) (p : Parity)
         renderedLU j mu p (Tile.Construction.Travel.TrvStationOrient.rot j xp) =
           Tile.Construction.Frames.Frozen.tile j (strTile p S false lnEntry)
             (Tile.Construction.Travel.TrvStationOrient.rot j xm) := by
-      rw [lnEntry_tile, renderedLU, Tile.Construction.Frames.Frozen.tile_apply, Tile.Construction.Frames.Frozen.tile_apply]
+      rw [lnEntry_tile, renderedLU, Tile.Construction.Frames.Frozen.tile_apply,
+          Tile.Construction.Frames.Frozen.tile_apply]
       simp only [Tile.Construction.Travel.TrvStationOrient.rot, Equiv.symm_apply_apply]
       exact congrArg (Option.map (Tile.Construction.Frames.Frozen.label j))
         (Tile.Construction.Travel.TrvReader.lu_to_ln p S false)
@@ -1629,9 +1707,11 @@ theorem travelLU_positive_contact (j : Fin 4) (mu : Mode) (p : Parity)
         Tile.Construction.Frames.Frozen.tile j (strTile p S false lnEntry)
           (Tile.Construction.Travel.TrvStationOrient.rot j lnEntry.ind) := by
       change u (Tile.Construction.Travel.TrvStationOrient.rot j xm) =
-        Tile.Construction.Frames.Frozen.tile j (strTile p S false lnEntry) (Tile.Construction.Travel.TrvStationOrient.rot j xm)
+        Tile.Construction.Frames.Frozen.tile j (strTile p S false lnEntry)
+            (Tile.Construction.Travel.TrvStationOrient.rot j xm)
       calc
-        u (Tile.Construction.Travel.TrvStationOrient.rot j xm) = some L := by simpa only [hd] using hY
+        u (Tile.Construction.Travel.TrvStationOrient.rot j xm) = some L := by
+            simpa only [hd] using hY
         _ = renderedLU j mu p (Tile.Construction.Travel.TrvStationOrient.rot j xp) := hX.symm
         _ = Tile.Construction.Frames.Frozen.tile j (strTile p S false lnEntry)
             (Tile.Construction.Travel.TrvStationOrient.rot j xm) := hb
@@ -1691,20 +1771,24 @@ theorem tile_val (s : Src) : (tile s).val = tileRaw s := rfl
 /-- The exact first repaired deposit tile and its original input. -/
 def NChild (u : PhysicalTile 3 String) (e : Direction 3) : Prop :=
   ∃ (a : Tile.Construction.Passes.Delay.DepositRepairStock.Params) (j : Fin 4),
-    Tile.Construction.Passes.Delay.DepositRepairStock.newTile a j (Tile.Construction.Passes.Delay.DepositRepairInternal.firstIndex a) = u ∧
+    Tile.Construction.Passes.Delay.DepositRepairStock.newTile a j
+        (Tile.Construction.Passes.Delay.DepositRepairInternal.firstIndex a) = u ∧
     e.opposite = rot j
-      (Tile.Construction.Passes.Delay.DepositRepairStock.newInputFace a (Tile.Construction.Passes.Delay.DepositRepairInternal.firstIndex a))
+      (Tile.Construction.Passes.Delay.DepositRepairStock.newInputFace a
+          (Tile.Construction.Passes.Delay.DepositRepairInternal.firstIndex a))
 
 /-- An actual entry of the initial-H TRV station, with its original input. -/
 abbrev TRVChild := Travel.TRVChild
 
 /-- The installed TDM station component, as its own committed source carrier. This alternative
-is not emitted by a native DELAY face: `Tile.Construction.Passes.Tdm.RouteRegistration.raw_tdm_terminal_delay_node`
-proves that the cited TDM terminal boundary is *incoming* to DELAY, so no native DELAY branch
-selects it. It is retained because the TDM block already exports a source carrier. -/
+is not emitted by a native DELAY face:
+`Tile.Construction.Passes.Tdm.RouteRegistration.raw_tdm_terminal_delay_node` proves that the cited
+TDM terminal boundary is *incoming* to DELAY, so no native DELAY branch selects it. It is retained
+because the TDM block already exports a source carrier. -/
 def TDMChild (u : PhysicalTile 3 String) (e : Direction 3) : Prop :=
   ∃ s' : Tile.Construction.Orientation.Tdm.Src,
-    Tile.Construction.Orientation.Tdm.tileRaw s' = u ∧ e.opposite = Tile.Construction.Orientation.Tdm.input s'
+    Tile.Construction.Orientation.Tdm.tileRaw s' = u ∧ e.opposite =
+        Tile.Construction.Orientation.Tdm.input s'
 
 /-- **The TDM block's first-DELAY child is a source of this block.**  The exact first repaired
 DELAY tile `dlyRenderedTile f (luTile mu p initial)` is the native LU occurrence of the station
@@ -1715,14 +1799,18 @@ theorem delayChild_src (u : PhysicalTile 3 String) (e : Direction 3)
     ∃ s' : Src, tileRaw s' = u ∧ e.opposite = input s' := by
   obtain ⟨f, mu, p, hu, hd⟩ := h
   have hmem : dlyRenderedTile f
-      (Tile.Construction.Passes.Delay.Driver.luTile mu p Tile.Construction.Passes.Delay.Control.initial)
+      (Tile.Construction.Passes.Delay.Driver.luTile mu p
+          Tile.Construction.Passes.Delay.Control.initial)
       ∈ starInventory.stock :=
     Tile.Construction.Orientation.Tdm.delayChild_mem _ _ ⟨f, mu, p, rfl, hd⟩
-  refine ⟨.native f ⟨.inl (lu_index mu p Tile.Construction.Passes.Delay.Control.initial), ?_⟩, ?_, ?_⟩
+  refine ⟨.native f ⟨.inl (lu_index mu p Tile.Construction.Passes.Delay.Control.initial), ?_⟩, ?_,
+      ?_⟩
   · simpa only [InStar, lu_index_tile, Tile.Construction.Passes.Delay.Driver.luTile] using hmem
-  · show dlyRenderedTile f (nativeTile (.inl (lu_index mu p Tile.Construction.Passes.Delay.Control.initial))) = u
+  · show dlyRenderedTile f (nativeTile (.inl (lu_index mu p
+      Tile.Construction.Passes.Delay.Control.initial))) = u
     rw [hu, lu_index_tile, Tile.Construction.Passes.Delay.Driver.luTile]
-  · show e.opposite = rot f (nativeInput (.inl (lu_index mu p Tile.Construction.Passes.Delay.Control.initial)))
+  · show e.opposite = rot f (nativeInput (.inl (lu_index mu p
+      Tile.Construction.Passes.Delay.Control.initial)))
     rw [lu_index_input, rot_zm]
     exact hd
 
@@ -1772,8 +1860,10 @@ theorem native_case (j : Fin 4) (p : { a : NativeSrc // InStar j a }) :
       rcases station_contact μ p s b i j d g hg u hu receive with back | child | fork
       · exact Or.inl (congrArg (rot j) back)
       · exact Or.inr (Or.inl (native_receiver_child j u d hu child))
-      · have forkPositive : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
-            (dlyRenderedTile j (Tile.Construction.Passes.Delay.Station.forkTile μ p s b)) u (rot j d) := by
+      · have forkPositive : 0 <
+          bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
+            (dlyRenderedTile j (Tile.Construction.Passes.Delay.Station.forkTile μ p s b)) u
+                (rot j d) := by
           change 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
             (dlyRenderedTile j ((stationList μ p s b)[i.val]'i.isLt).2)
             u (rot j d) at hpos

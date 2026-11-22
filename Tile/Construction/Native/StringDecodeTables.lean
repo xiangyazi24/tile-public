@@ -43,10 +43,13 @@ noncomputable def nativeDecodeTables (code : CanonicalTargetCode 2)
     R5DecodeTables (L := String) code hcode where
   seedOf := Tile.Construction.Native.CommonSeedSourceDecoder.sourceSeedOf code hseed
   sideOf := Tile.Construction.Native.CommonDecoder.sideOf
-  IsTake d k τ := Tile.Construction.Native.CommonSelectSourceDecoder.IsTake (Tile.Construction.Seed.MacroSeedLane.sideIdx d) k τ
-  IsPass d k τ := Tile.Construction.Native.CommonSelectSourceDecoder.IsPass (Tile.Construction.Seed.MacroSeedLane.sideIdx d) k τ
+  IsTake d k τ := Tile.Construction.Native.CommonSelectSourceDecoder.IsTake
+      (Tile.Construction.Seed.MacroSeedLane.sideIdx d) k τ
+  IsPass d k τ := Tile.Construction.Native.CommonSelectSourceDecoder.IsPass
+      (Tile.Construction.Seed.MacroSeedLane.sideIdx d) k τ
   take_not_pass d k τ :=
-    Tile.Construction.Native.CommonSelectSourceDecoder.take_not_pass (Tile.Construction.Seed.MacroSeedLane.sideIdx d) k τ
+    Tile.Construction.Native.CommonSelectSourceDecoder.take_not_pass
+        (Tile.Construction.Seed.MacroSeedLane.sideIdx d) k τ
   seed_names := Tile.Construction.Native.CommonSeedSourceDecoder.sourceSeedOf_names code hcode hseed
 
 #print axioms nativeDecodeTables

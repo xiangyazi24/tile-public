@@ -47,14 +47,15 @@ import all Init.Data.String.ToSlice
 /-!
 # `SpellStoreClass`: a SELECT spelling that is a store label has a store class
 
-`Tile.Construction.Take.LastClosed.SpellStoreClass odd` (a `StaticFacts` premise of field 8, `take_last`) says:
-if `Tile.Construction.Family.SelectSpelling.spell d (odd, l)` is a source store label `storeLabel d p bp s t`, then
-`l.1` is one of the two store classes `Tile.Construction.Native.SelectClassifier.storeClass odd bp'`
-(even `112`/`184`, odd `116`/`194`).
+`Tile.Construction.Take.LastClosed.SpellStoreClass odd` (a `StaticFacts` premise of field 8,
+`take_last`) says: if `Tile.Construction.Family.SelectSpelling.spell d (odd, l)` is a source store
+label `storeLabel d p bp s t`, then `l.1` is one of the two store classes
+`Tile.Construction.Native.SelectClassifier.storeClass odd bp'` (even `112`/`184`, odd `116`/`194`).
 
 `spellStoreClassU` proves it for `storeLabelU` / `storeClassU`, which are `storeLabel` /
 `storeClass` with every definition copied verbatim (`bitTextU`, `stateSpellU`, `wrapU`), so the
-Round3 adapter is definitional. The cases, by the descriptor lookup laws of `Tile.Construction.Passes.Cbp.DescriptorFacts`:
+Round3 adapter is definitional. The cases, by the descriptor lookup laws of
+`Tile.Construction.Passes.Cbp.DescriptorFacts`:
 
 * **invalid code** (`~CBP-invalid:…`), **`c43-r1-FUP0…`** and **`c43-r1-n…`** private entries:
   `sideSpell` keeps a prefix (`~`, `c43-r1-F`, `c43-r1-n`) that differs from `c43-r1-B`.
@@ -90,7 +91,8 @@ def stateSpellU (p : Tile.Construction.Labels.SourceSpell.Parity) (s : StateName
 /-- `Tile.Construction.Native.CommonSelectSourceDecoder.wrap`, verbatim. -/
 def wrapU (d : Fin 4) (raw : String) : String :=
   Tile.Construction.Labels.SourceSpell.pfx ("BF" ++ toString d.val)
-    (Tile.Construction.Labels.SourceSpell.rlab "north" [Tile.Construction.Labels.SourceSpell.lab "north17" ["base", raw]])
+    (Tile.Construction.Labels.SourceSpell.rlab "north"
+        [Tile.Construction.Labels.SourceSpell.lab "north17" ["base", raw]])
 
 /-- `Tile.Construction.Native.CommonSelectSourceDecoder.storeLabel`, verbatim. -/
 def storeLabelU (d : Fin 4) (p : Tile.Construction.Labels.SourceSpell.Parity) (bp : Bool)
@@ -110,11 +112,13 @@ def tailText (p : Tile.Construction.Labels.SourceSpell.Parity) : String :=
 theorem wrapU_eq (d : Fin 4) (raw : String) :
     wrapU d raw = "c43-r1-BF" ++ toString d.val ++ ":north[north17[base," ++ raw ++ "]]" := by
   apply String.toList_injective
-  simp [wrapU, Tile.Construction.Labels.SourceSpell.pfx, Tile.Construction.Labels.SourceSpell.rlab, Tile.Construction.Labels.SourceSpell.lab,
+  simp [wrapU, Tile.Construction.Labels.SourceSpell.pfx, Tile.Construction.Labels.SourceSpell.rlab,
+      Tile.Construction.Labels.SourceSpell.lab,
     String.startsWith_string_iff, String.toList_append, List.append_assoc]
 
 /-- The characters of a store label, field by field. -/
-theorem storeLabelU_toList (d : Fin 4) (p : Tile.Construction.Labels.SourceSpell.Parity) (bp : Bool) (s t : StateName) :
+theorem storeLabelU_toList (d : Fin 4) (p : Tile.Construction.Labels.SourceSpell.Parity) (bp : Bool)
+    (s t : StateName) :
     (storeLabelU d p bp s t).toList =
       ['c', '4', '3', '-', 'r', '1', '-', 'B', 'F'] ++ ((toString d.val).toList ++
         (storeChars ++ (p.text.toList ++ (',' :: (p.text.toList ++ (':' :: 'k' ::
@@ -177,7 +181,8 @@ theorem comma_not_mem_toString (n : Nat) : ',' ∉ (toString n).toList := by
     (by omega) (by omega) (by simpa using hm)
   exact absurd hd (by decide)
 
-/-- A station name has no comma (`Tile.Construction.Native.CommonSelectSourceDecoder.StateName.comma_free`). -/
+/-- A station name has no comma
+(`Tile.Construction.Native.CommonSelectSourceDecoder.StateName.comma_free`). -/
 theorem stateText_comma (s : StateName) : ',' ∉ s.text.toList := by
   cases s with
   | q n =>
@@ -315,7 +320,8 @@ theorem side_fup (d : Fin 4) (R : String) :
 /-! ## 5. The non-store cases -/
 
 /-- The first eight characters of a store label. -/
-theorem storeLabelU_head8 (d : Fin 4) (p : Tile.Construction.Labels.SourceSpell.Parity) (bp : Bool) (s t : StateName) :
+theorem storeLabelU_head8 (d : Fin 4) (p : Tile.Construction.Labels.SourceSpell.Parity) (bp : Bool)
+    (s t : StateName) :
     ∃ X, (storeLabelU d p bp s t).toList = ['c', '4', '3', '-', 'r', '1', '-', 'B'] ++ X := by
   rw [storeLabelU_toList]
   exact ⟨_, rfl⟩
@@ -334,19 +340,22 @@ theorem kept_ne (d : Fin 4) (P R : String) (hB : NoStartIn P "BF0") (hF : NoStar
   exact prefix_contra hl h1 h2
 
 /-- The invalid-code fallback is not a store label. -/
-theorem invalid_ne (d : Fin 4) (n : Nat) (p : Tile.Construction.Labels.SourceSpell.Parity) (bp : Bool)
+theorem invalid_ne (d : Fin 4) (n : Nat) (p : Tile.Construction.Labels.SourceSpell.Parity)
+    (bp : Bool)
     (s t : StateName) :
     sideSpell d ("~CBP-invalid:" ++ toString n) ≠ storeLabelU d p bp s t := by
   rw [show ("~CBP-invalid:" : String) = "~" ++ "CBP-invalid:" by decide, String.append_assoc]
   exact kept_ne d "~" _ (by decide +kernel) (by decide +kernel) (by decide) (by decide) p bp s t
 
 /-- A `c43-r1-n…` entry is not a store label. -/
-theorem lft_ne (d : Fin 4) (R : String) (p : Tile.Construction.Labels.SourceSpell.Parity) (bp : Bool)
+theorem lft_ne (d : Fin 4) (R : String) (p : Tile.Construction.Labels.SourceSpell.Parity)
+    (bp : Bool)
     (s t : StateName) : sideSpell d ("c43-r1-n" ++ R) ≠ storeLabelU d p bp s t :=
   kept_ne d "c43-r1-n" R (by decide +kernel) (by decide +kernel) (by decide) (by decide) p bp s t
 
 /-- A `c43-r1-FUP0…` entry is not a store label. -/
-theorem fup_ne (d : Fin 4) (R : String) (p : Tile.Construction.Labels.SourceSpell.Parity) (bp : Bool)
+theorem fup_ne (d : Fin 4) (R : String) (p : Tile.Construction.Labels.SourceSpell.Parity)
+    (bp : Bool)
     (s t : StateName) : sideSpell d ("c43-r1-FUP0" ++ R) ≠ storeLabelU d p bp s t := by
   intro h
   obtain ⟨R', hR'⟩ := side_fup d R
@@ -496,7 +505,8 @@ theorem store_fields (d : Fin 4) (p0 r w tl : List Char) (x y : String)
 
 /-- Parity letter `p`, read field `0` and the tail of `p` occur only at the store classes. -/
 theorem storeShapes_class (odd : Bool) : ∀ sh ∈ storeShapes odd,
-    ∀ p ∈ [Tile.Construction.Labels.SourceSpell.Parity.e, Tile.Construction.Labels.SourceSpell.Parity.o],
+    ∀ p ∈ [Tile.Construction.Labels.SourceSpell.Parity.e,
+        Tile.Construction.Labels.SourceSpell.Parity.o],
       sh.2.1 = p.text.toList → sh.2.2.1 = ['0'] → sh.2.2.2.2 = (tailText p).toList →
         sh.1 = storeClassU odd false ∨ sh.1 = storeClassU odd true := by
   cases odd <;> decide +kernel
@@ -546,7 +556,8 @@ theorem stationNames_text {x : String} (h : x ∈ stationNames) :
 
 /-- **`SpellStoreClass`, grammar form.** If the side-`d` spelling of a SELECT label of parity
 `odd` is a store label, its class code is a store class of parity `odd`. -/
-theorem spellStoreClassU (odd : Bool) (d : Fin 4) (l : Label) (p : Tile.Construction.Labels.SourceSpell.Parity)
+theorem spellStoreClassU (odd : Bool) (d : Fin 4) (l : Label)
+    (p : Tile.Construction.Labels.SourceSpell.Parity)
     (bp : Bool) (s t : StateName) (h : spell d (odd, l) = storeLabelU d p bp s t) :
     ∃ bp', l.1 = storeClassU odd bp' := by
   unfold spell at h

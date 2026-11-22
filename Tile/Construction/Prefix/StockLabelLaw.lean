@@ -12,10 +12,10 @@ public import Tile.Construction.Prefix.StockNumbering
 /-!
 # Law of the pinned label tables
 
-A rule label code found by `Tile.Construction.Prefix.StockNumbering.labOld` has a pinned code `c < 107720` with
-`labNew c` equal to it (`labOld_some`). `labOld` keeps the pinned code its search finds only when
-`labNew` takes it back to the rule code, so the law is read off the definition; no entry of the
-generated tables is checked. The binary search is sound by induction (`searchIn_some`).
+A rule label code found by `Tile.Construction.Prefix.StockNumbering.labOld` has a pinned code `c <
+107720` with `labNew c` equal to it (`labOld_some`). `labOld` keeps the pinned code its search finds
+only when `labNew` takes it back to the rule code, so the law is read off the definition; no entry
+of the generated tables is checked. The binary search is sound by induction (`searchIn_some`).
 -/
 
 set_option autoImplicit false

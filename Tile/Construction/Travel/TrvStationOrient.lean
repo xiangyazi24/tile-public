@@ -9,22 +9,24 @@ import Tile.Construction.Passes.Delay.DepositTravelBoundary
 /-!
 # Orientation of the TRAVEL stations inside the TRAVEL component
 
-The TRAVEL station tiles of the installed frame-zero family `Tile.Construction.Travel.TrvFamily.trvFamily`
-are the entries `en ∈ Tile.Construction.Travel.J.entsT p b (written s b)` of the annotated local station of
-shape `(p, b, written s b)`, spelled in the context `(p, s, b)`:
-`strTile p s b en = relabel (spellT p s b) en.t` (`Tile.Construction.Travel.J.stationPiece_eqT`).  Each entry
-has its designated receiving face `en.ind`.
+The TRAVEL station tiles of the installed frame-zero family
+`Tile.Construction.Travel.TrvFamily.trvFamily` are the entries `en ∈
+Tile.Construction.Travel.J.entsT p b (written s b)` of the annotated local station of shape `(p, b,
+written s b)`, spelled in the context `(p, s, b)`: `strTile p s b en = relabel (spellT p s b) en.t`
+(`Tile.Construction.Travel.J.stationPiece_eqT`).  Each entry has its designated receiving face
+`en.ind`.
 
-* `face_out`: in the global reference system of `Tile.Construction.Travel.J`, every labelled face of an entry
-  other than its receiving face points against the receiving face `dirG γ` of its label
+* `face_out`: in the global reference system of `Tile.Construction.Travel.J`, every labelled face of
+  an entry other than its receiving face points against the receiving face `dirG γ` of its label
   (the per-shape check `allShapesT`, read through `FaceF`).
 * `station_pair`: **within the frame-zero TRAVEL stations every bond is directed**: if a
   station tile produces the String label `L` on a non-input face `e` and another station tile
   carries `L` on `e.opposite`, then `e.opposite` is that tile's receiving face.  The String
-  spelling is injective on canonical labels by `Tile.Construction.Passes.Delay.SpellFaithful2.trv_spellG_inj` with the
-  codebooks proved in `Tile.Construction.Family.FStationCodebook`.
-* `framed_pair`: the same for the frame images `Tile.Construction.Frames.Frozen.tile j` (every TRAVEL station
-  label ends in `]`, so the frame suffix is recovered from the label).
+  spelling is injective on canonical labels by
+  `Tile.Construction.Passes.Delay.SpellFaithful2.trv_spellG_inj` with the codebooks proved in
+  `Tile.Construction.Family.FStationCodebook`.
+* `framed_pair`: the same for the frame images `Tile.Construction.Frames.Frozen.tile j` (every
+  TRAVEL station label ends in `]`, so the frame suffix is recovered from the label).
 * `strTile_mem_component`: every station tile lies in `trvComponent j` (framed).
 * `in_some`: the receiving face carries a label.
 
@@ -94,10 +96,12 @@ theorem in_some (p : Parity) (s : State) (b : Bool) (en : Ent)
 /-- Every face label of a station entry is canonical. -/
 theorem face_canon (p : Parity) (s : State) (b : Bool) (en : Ent)
     (hen : en ∈ entsT p b (written s b)) (e : Direction 3) (γ : GLab)
-    (h : relabel (tag p s b) en.t e = some γ) : Tile.Construction.Passes.Delay.SpellFaithful2.CanonT γ = true := by
+    (h : relabel (tag p s b) en.t e = some γ) : Tile.Construction.Passes.Delay.SpellFaithful2.CanonT
+        γ = true := by
   simp only [relabel] at h
   obtain ⟨l, hl, rfl⟩ := Option.map_eq_some_iff.mp h
-  have h1 := List.all_eq_true.mp (Tile.Construction.Passes.Delay.SpellFaithful2.entsT_okT p b (written s b)) en hen
+  have h1 := List.all_eq_true.mp (Tile.Construction.Passes.Delay.SpellFaithful2.entsT_okT p b
+      (written s b)) en hen
   have h2 := List.all_eq_true.mp h1 e (Tile.Construction.Passes.Out.BtermLiftJ.mem_dirs e)
   rw [hl] at h2
   exact Tile.Construction.Passes.Delay.SpellFaithful2.trv_tag_canon p s b l h2
@@ -148,8 +152,10 @@ def rot (j : Fin 4) : Direction 3 → Direction 3 :=
   Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow j.val)
 
 theorem rot_symm_opposite (j : Fin 4) (e : Direction 3) :
-    (Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow j.val)).symm e.opposite =
-      ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow j.val)).symm e).opposite := by
+    (Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow j.val)).symm
+        e.opposite =
+      ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow
+          j.val)).symm e).opposite := by
   change QuarterTurn.rotateDirection _ e.opposite = (QuarterTurn.rotateDirection _ e).opposite
   exact QuarterTurn.rotateDirection_opposite _ e
 

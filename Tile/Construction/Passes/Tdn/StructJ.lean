@@ -175,7 +175,8 @@ tile map `f`, while the native keys (`Tile.Construction.Native.KeyParams.keySour
 `markerSource`, `frameTile`) are structural `String` tiles.  Identifying the
 generated rows with the structural tiles by comparing tables is excluded.
 This file instead builds the TDN station pass directly over the structural
-spelling, in the pattern of `Tile.Construction.Travel.J` (TRAVEL) and `Tile.Construction.Passes.Lift.Lift1J` (LIFT_1).
+spelling, in the pattern of `Tile.Construction.Travel.J` (TRAVEL) and
+`Tile.Construction.Passes.Lift.Lift1J` (LIFT_1).
 
 ## Source data
 
@@ -195,11 +196,11 @@ positioned TDN station.  No generated stock (`Tile.Construction.Passes.Tdn.TDNPi
 ## Proof architecture (no stock enumeration, no generated-table decide)
 
 1. **Mirror** (§1–2): the station with context-free labels
-   `Tile.Construction.Passes.Lift.Lift1J.LL` (`stationN p b`); `srcStation_eq`: the source station of pass
-   `j`, parity `p`, bit `b` is `stationN p b` spelled by `spellN j p b`.
+   `Tile.Construction.Passes.Lift.Lift1J.LL` (`stationN p b`); `srcStation_eq`: the source station
+   of pass `j`, parity `p`, bit `b` is `stationN p b` spelled by `spellN j p b`.
 2. **Local check** (§3, §9): `entsN p b` annotates the station; `shapeOKN`
-   is the `Tile.Construction.Passes.Lift.Lift1J.stationCk` grammar plus distinct private labels and cells,
-   ends and slab, kernel-checked once for each of the four shapes `(p, b)`.
+   is the `Tile.Construction.Passes.Lift.Lift1J.stationCk` grammar plus distinct private labels and
+   cells, ends and slab, kernel-checked once for each of the four shapes `(p, b)`.
 3. **Reference system and receivers** (§4–5): global labels `GLab` scoped as
    the TDN source spellings (pass/parity-scoped reader, LO, guide and fork
    labels; transition-private store, return, bridge and shear labels).
@@ -233,8 +234,8 @@ positioned TDN station.  No generated stock (`Tile.Construction.Passes.Tdn.TDNPi
   the route (tail, first/middle lower paths with two `-7` crossings each,
   west chains, forks, head with one crossing, ending at the gate) has no
   J-form here.  `Tile.Construction.Passes.Out.BtermLiftJ` certifies the unsheared keyed return and
-  `Tile.Construction.Passes.Lift.Lift1RouteJ` the `+7`-sheared LIFT_1 one; the `-7` TDN route needs its own
-  step grammar and segment induction.  The head marker (head role 33) and the
+  `Tile.Construction.Passes.Lift.Lift1RouteJ` the `+7`-sheared LIFT_1 one; the `-7` TDN route needs
+  its own step grammar and segment induction.  The head marker (head role 33) and the
   gate are cells of that route, so `nativeKeyReceipt_gate0` carries `hmark`
   and needs at least one placement after the station row (`hshape`'s `B ≠ []`).
 * **Sides `1, 2, 3`.**  `TdnLaw` is a same-direction law; the native
@@ -411,7 +412,8 @@ def shearBridgeTileN (crossed : LL) (k : ℕ) (incoming outgoing : Direction 3) 
   tile2L incoming (.shear crossed k) outgoing (.shear crossed (k + 1))
 
 /-- Mirror of `Tile.Construction.Passes.Tdn.Station.bridgeTile`. -/
-def bridgeTileN (p b : Bool) : Tile.Construction.Passes.Tdn.Station.Crossing → Fin 7 → PhysicalTile 3 LL
+def bridgeTileN (p b : Bool) : Tile.Construction.Passes.Tdn.Station.Crossing → Fin 7 →
+    PhysicalTile 3 LL
   | .north, k =>
       if k.val = 0 then shearBridgeTileN (northCrossedN b) 0 ym zm
       else shearBridgeTileN (northCrossedN b) k.val zp zm
@@ -461,7 +463,8 @@ def spellBase (j : Pass) (p b : Bool) : LL → String
   | .q v => localLab j p "q" [Tile.Construction.Passes.Tdn.Core.bitName v]
   | .d v => localLab j p "d" [Tile.Construction.Passes.Tdn.Core.bitName v]
   | .sa v => Tile.Construction.Passes.Tdn.Station.sa j p v
-  | .store e => transitionLab j p b "store" [Tile.Construction.Passes.Lift.Lft1Spelling.storeEdgeSpell e]
+  | .store e =>
+      transitionLab j p b "store" [Tile.Construction.Passes.Lift.Lft1Spelling.storeEdgeSpell e]
   | .northPath k => transitionLab j p b "np" [toString k]
   | .evenJog e => transitionLab j p b "even-jog" [toString e.val]
   | .evenDrop e => transitionLab j p b "even-drop" [toString e.val]
@@ -485,12 +488,14 @@ def spellN (j : Pass) (p b : Bool) : LL → String
 /-- The positioned north bridge chain of the TDN source (TDM order and cells). -/
 def srcNorthBridgeMoves (j : Pass) (p b : Bool) : List Tile.Construction.Passes.Tdm.North.Move :=
   List.ofFn fun k : Fin 7 =>
-    (pos (storeX p) 13 (2 - (k.val : Int)), Tile.Construction.Passes.Tdn.Station.bridgeTile j p b .north k)
+    (pos (storeX p) 13 (2 - (k.val : Int)), Tile.Construction.Passes.Tdn.Station.bridgeTile j p
+        b .north k)
 
 /-- The positioned return bridge chain of the TDN source. -/
 def srcReturnBridgeMoves (j : Pass) (p b : Bool) : List Tile.Construction.Passes.Tdm.North.Move :=
   List.ofFn fun k : Fin 7 =>
-    (pos (returnX p) 12 (-4 + (k.val : Int)), Tile.Construction.Passes.Tdn.Station.bridgeTile j p b .returning k)
+    (pos (returnX p) 12 (-4 + (k.val : Int)), Tile.Construction.Passes.Tdn.Station.bridgeTile j p
+        b .returning k)
 
 /-- **The positioned outer-sheared TDN source station**: `outerBaseMove` of the
 source-native station, each bridge chain before the shifted upper endpoint. -/
@@ -510,11 +515,13 @@ def srcGuide (j : Pass) (p : Bool) : List Tile.Construction.Passes.Tdm.North.Mov
 
 /-- **The positioned TDN source station** of pass `j`, parity `p`, bit `b`. -/
 def srcStation (j : Pass) (p b : Bool) : List Tile.Construction.Passes.Tdm.North.Move :=
-  srcOrderedStation j p b ++ srcGuide j p ++ [(pos 31 1 0, Tile.Construction.Passes.Tdn.GuideFork.forkTile j p)]
+  srcOrderedStation j p b ++ srcGuide j p ++ [(pos 31 1 0,
+      Tile.Construction.Passes.Tdn.GuideFork.forkTile j p)]
 
 theorem relabel_tile2N (g : LL → String) (d₁ : Direction 3) (g₁ : LL) (d₂ : Direction 3)
     (g₂ : LL) :
-    relabel g (tile2L d₁ g₁ d₂ g₂) = Tile.Construction.Passes.Tdm.North.tile2 d₁ (g g₁) d₂ (g g₂) := by
+    relabel g (tile2L d₁ g₁ d₂ g₂) = Tile.Construction.Passes.Tdm.North.tile2 d₁ (g g₁) d₂
+        (g g₂) := by
   funext e
   simp only [relabel, tile2L, Tile.Construction.Passes.Tdm.North.tile2]
   split_ifs <;> rfl
@@ -529,26 +536,32 @@ theorem relabel_tile3N (g : LL → String) (d₁ : Direction 3) (g₁ : LL) (d�
 
 theorem relabel_setFace (g : LL → String) (t : PhysicalTile 3 LL) (d : Direction 3)
     (o : Option LL) :
-    relabel g (setFaceL t d o) = Tile.Construction.Family.F0Tdm.withFace (relabel g t) d (o.map g) := by
+    relabel g (setFaceL t d o) = Tile.Construction.Family.F0Tdm.withFace (relabel g t) d
+        (o.map g) := by
   funext e
   simp only [relabel, setFaceL, Tile.Construction.Family.F0Tdm.withFace]
   split_ifs <;> rfl
 
 theorem reader_eq (j : Pass) (p b : Bool) :
-    Tile.Construction.Passes.Tdn.Station.reader j p b = (readerN b).map (relabelMove (spellN j p b)) := by
+    Tile.Construction.Passes.Tdn.Station.reader j p b =
+        (readerN b).map (relabelMove (spellN j p b)) := by
   cases b <;>
-    simp [Tile.Construction.Passes.Tdn.Station.reader, readerN, relabelMove, relabel_tile2N, relabel_tile3N,
+    simp [Tile.Construction.Passes.Tdn.Station.reader, readerN, relabelMove, relabel_tile2N,
+        relabel_tile3N,
       spellN, spellBase, Tile.Construction.Passes.Tdn.Station.sa] <;> rfl
 
 theorem store_eq (j : Pass) (p b : Bool) :
-    Tile.Construction.Passes.Tdn.Station.store j p b = (storeN p b).map (relabelMove (spellN j p b)) := by
+    Tile.Construction.Passes.Tdn.Station.store j p b =
+        (storeN p b).map (relabelMove (spellN j p b)) := by
   cases p <;>
     simp [Tile.Construction.Passes.Tdn.Station.store, storeN, relabelMove, relabel_tile2N,
-      spellN, spellBase, Tile.Construction.Passes.Tdn.Station.sa, Tile.Construction.Passes.Lift.Lft1Spelling.storeEdgeSpell,
+      spellN, spellBase, Tile.Construction.Passes.Tdn.Station.sa,
+          Tile.Construction.Passes.Lift.Lft1Spelling.storeEdgeSpell,
       Function.comp_def] <;> rfl
 
 theorem returning_eq (j : Pass) (p b : Bool) :
-    Tile.Construction.Passes.Tdn.Station.returning j p b = (returningN p b).map (relabelMove (spellN j p b)) := by
+    Tile.Construction.Passes.Tdn.Station.returning j p b =
+        (returningN p b).map (relabelMove (spellN j p b)) := by
   simp only [Tile.Construction.Passes.Tdn.Station.returning, returningN, List.map_map]
   congr 1
   funext i
@@ -559,8 +572,10 @@ theorem returning_eq (j : Pass) (p b : Bool) :
   rfl
 
 theorem loTail_eq (j : Pass) (p : Bool) :
-    Tile.Construction.Passes.Tdn.Station.loTail j p = (loTailN p).map (relabelMove (spellN j p false)) := by
-  cases p <;> simp [Tile.Construction.Passes.Tdn.Station.loTail, loTailN, relabelMove, relabel_tile2N,
+    Tile.Construction.Passes.Tdn.Station.loTail j p = (loTailN p).map
+        (relabelMove (spellN j p false)) := by
+  cases p <;> simp [Tile.Construction.Passes.Tdn.Station.loTail, loTailN, relabelMove,
+      relabel_tile2N,
     spellN, spellBase] <;> rfl
 
 /-- `lo` labels do not read the bit. -/
@@ -570,7 +585,8 @@ theorem loTail_eq' (j : Pass) (p b : Bool) :
   cases p <;> simp [loTailN, relabelMove, relabel_tile2N, spellN, spellBase]
 
 theorem rawNative_eq (j : Pass) (p b : Bool) :
-    Tile.Construction.Passes.Tdn.Station.rawNative j p b = (rawNativeN p b).map (relabelMove (spellN j p b)) := by
+    Tile.Construction.Passes.Tdn.Station.rawNative j p b =
+        (rawNativeN p b).map (relabelMove (spellN j p b)) := by
   rw [Tile.Construction.Passes.Tdn.Station.rawNative, rawNativeN, reader_eq, store_eq, returning_eq,
     loTail_eq, ← loTail_eq' j p b]
   simp only [List.map_append]
@@ -597,15 +613,18 @@ set_option backward.isDefEq.respectTransparency false in
 theorem nativeStation_eq (j : Pass) (p b : Bool) :
     Tile.Construction.Passes.Tdn.Station.nativeStation j p b =
       (nativeStationN p b).map (relabelMove (spellN j p b)) := by
-  rw [Tile.Construction.Passes.Tdn.Station.nativeStation, rawNative_eq, nativeStationN, List.flatMap_map,
+  rw [Tile.Construction.Passes.Tdn.Station.nativeStation, rawNative_eq, nativeStationN,
+      List.flatMap_map,
     List.map_flatMap]
   congr 1
   funext m
   obtain ⟨q, t⟩ := m
   simp only [Function.comp_apply, relabelMove]
   split_ifs <;>
-    simp [relabelMove, withFace_bridge, patchLo3_relabel, Tile.Construction.Passes.Tdn.Station.bridge0,
-      Tile.Construction.Passes.Tdn.Station.bridge1, bridge0N, bridge1N, relabel_tile2N, spellN, spellBase] <;>
+    simp [relabelMove, withFace_bridge, patchLo3_relabel,
+        Tile.Construction.Passes.Tdn.Station.bridge0,
+      Tile.Construction.Passes.Tdn.Station.bridge1, bridge0N, bridge1N, relabel_tile2N, spellN,
+          spellBase] <;>
     rfl
 
 set_option backward.isDefEq.respectTransparency false in
@@ -617,13 +636,17 @@ theorem outerBaseMove_relabel (j : Pass) (p b : Bool) (m : MoveL) :
   congr 1
   split_ifs <;> simp only [relabel_setFace] <;> rfl
 
-theorem bridgeTile_relabel (j : Pass) (p b : Bool) (c : Tile.Construction.Passes.Tdn.Station.Crossing)
+theorem bridgeTile_relabel (j : Pass) (p b : Bool)
+    (c : Tile.Construction.Passes.Tdn.Station.Crossing)
     (k : Fin 7) :
-    relabel (spellN j p b) (bridgeTileN p b c k) = Tile.Construction.Passes.Tdn.Station.bridgeTile j p b c k := by
+    relabel (spellN j p b) (bridgeTileN p b c k) = Tile.Construction.Passes.Tdn.Station.bridgeTile j
+        p b c k := by
   cases c <;>
-    simp only [bridgeTileN, Tile.Construction.Passes.Tdn.Station.bridgeTile, Tile.Construction.Passes.Tdn.Station.crossed] <;>
+    simp only [bridgeTileN, Tile.Construction.Passes.Tdn.Station.bridgeTile,
+        Tile.Construction.Passes.Tdn.Station.crossed] <;>
     split_ifs <;>
-    simp only [shearBridgeTileN, Tile.Construction.Passes.Tdn.Station.shearBridgeTile, relabel_tile2N] <;> rfl
+    simp only [shearBridgeTileN, Tile.Construction.Passes.Tdn.Station.shearBridgeTile,
+        relabel_tile2N] <;> rfl
 
 theorem orderedStation_eq (j : Pass) (p b : Bool) :
     srcOrderedStation j p b = (orderedStationN p b).map (relabelMove (spellN j p b)) := by
@@ -645,7 +668,8 @@ theorem guide_eq (j : Pass) (p b : Bool) :
   simp only [Function.comp_apply, relabelMove, Prod.mk.injEq]
   refine ⟨rfl, ?_⟩
   funext e
-  simp only [GlueLift.liftTile_apply, Tile.Construction.Passes.Tdm.GuideFamily.baseTile, relabel, guideTileL]
+  simp only [GlueLift.liftTile_apply, Tile.Construction.Passes.Tdm.GuideFamily.baseTile, relabel,
+      guideTileL]
   split_ifs
   · simp only [Option.map_some, Tile.Construction.Passes.Tdm.GuideFamily.inputPort,
       Tile.Construction.Passes.Lift.Lft1Guide.incoming]
@@ -658,7 +682,8 @@ theorem guide_eq (j : Pass) (p b : Bool) :
 theorem fork_eq (j : Pass) (p b : Bool) :
     Tile.Construction.Passes.Tdn.GuideFork.forkTile j p = relabel (spellN j p b) forkTileL := by
   funext e
-  simp only [Tile.Construction.Passes.Tdn.GuideFork.forkTile, Tile.Construction.Passes.Tdm.North.tile3, relabel, forkTileL]
+  simp only [Tile.Construction.Passes.Tdn.GuideFork.forkTile,
+      Tile.Construction.Passes.Tdm.North.tile3, relabel, forkTileL]
   split_ifs <;> rfl
 
 /-- **The positioned source station is the local station spelled**: for every
@@ -674,8 +699,8 @@ end Source
 
 `entsN p b` annotates every move of the sheared local station with its cell
 and receiving face, behind the parent fork cell `(-1,1,0)`.  `shapeOKN` is the
-per-shape check of `Tile.Construction.Passes.Lift.Lift1J` (the grammar `stationCk`, the same guards),
-decided once for each of the four shapes `(p, b)` (§9). -/
+per-shape check of `Tile.Construction.Passes.Lift.Lift1J` (the grammar `stationCk`, the same
+guards), decided once for each of the four shapes `(p, b)` (§9). -/
 
 open Tile.Construction.Passes.Out.BtermLiftJ (dirs mem_dirs mv dv P P_injective nbr_P)
 open Tile.Construction.Passes.Lift.Lift1J (Ent P3 dirTo annotate parentC inLab isPriv isCur isNxt
@@ -698,7 +723,8 @@ def endsOKN (p b : Bool) : Bool :=
     | some en => en.c == (31, 1, 0)
     | none => false)
 
-/-- Slab bounds for the separation of consecutive stations (as `Tile.Construction.Passes.Lift.Lift1J`). -/
+/-- Slab bounds for the separation of consecutive stations (as
+`Tile.Construction.Passes.Lift.Lift1J`). -/
 def slabOKN (p b : Bool) : Bool :=
   (entsN p b).all fun en =>
     decide (-1 ≤ en.c.1 ∧ en.c.1 ≤ 31) &&
@@ -1375,16 +1401,20 @@ def parB (q : Tile.Construction.Travel.J.Parity) : Bool := decide (q = .odd)
 
 /-- **The TRAVEL launch label is the TDN launch label**, every pass. -/
 theorem tdnLaunch_eq_lo (q : Tile.Construction.Travel.J.Parity) (j : Pass) :
-    Tile.Construction.Travel.TrvRoute.tdnLaunch q (j.val + 1) = Tile.Construction.Passes.Tdn.Core.lo j (parB q) 3 := by
+    Tile.Construction.Travel.TrvRoute.tdnLaunch q (j.val + 1) =
+        Tile.Construction.Passes.Tdn.Core.lo j (parB q) 3 := by
   cases q <;> fin_cases j <;> decide
 
 /-- **TRAVEL → TDN, labels**: the three TDN keys of a TRAVEL route launch the
 structural TDN passes 1, 4, 10 (index `0, 3, 9`) at the opposite parity, with
 exactly the spelled `zm` input of the first station's reader LU. -/
 theorem trv_tdn_launch_struct (q : Tile.Construction.Travel.J.Parity) :
-    Tile.Construction.Travel.TrvRoute.nextLaunch q .tdn0 = spellG (.rdr 0 (parB q.flip) (.lo false 3)) ∧
-    Tile.Construction.Travel.TrvRoute.nextLaunch q .tdn1 = spellG (.rdr 3 (parB q.flip) (.lo false 3)) ∧
-    Tile.Construction.Travel.TrvRoute.nextLaunch q .tdn3 = spellG (.rdr 9 (parB q.flip) (.lo false 3)) := by
+    Tile.Construction.Travel.TrvRoute.nextLaunch q .tdn0 =
+        spellG (.rdr 0 (parB q.flip) (.lo false 3)) ∧
+    Tile.Construction.Travel.TrvRoute.nextLaunch q .tdn1 =
+        spellG (.rdr 3 (parB q.flip) (.lo false 3)) ∧
+    Tile.Construction.Travel.TrvRoute.nextLaunch q .tdn3 =
+        spellG (.rdr 9 (parB q.flip) (.lo false 3)) := by
   obtain ⟨h0, h1, h3⟩ := Tile.Construction.Travel.J.route_launch_tdn q
   refine ⟨?_, ?_, ?_⟩
   · rw [h0]; exact tdnLaunch_eq_lo q.flip 0

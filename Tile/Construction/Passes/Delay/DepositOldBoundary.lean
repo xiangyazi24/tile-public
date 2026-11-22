@@ -20,13 +20,18 @@ set_option autoImplicit false
 namespace Tile.Construction.Passes.Delay.DepositOldBoundary
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
 open Tile.Construction.Passes.Delay.Control
-open Tile.Construction.Passes.Delay.DepositProbeTailBoundary Tile.Construction.Passes.Delay.DepositCatalogForeign Tile.Construction.Passes.Delay.DepositCatalogSources
+open Tile.Construction.Passes.Delay.DepositProbeTailBoundary
+open Tile.Construction.Passes.Delay.DepositCatalogForeign
+open Tile.Construction.Passes.Delay.DepositCatalogSources
 open Tile.Construction.Passes.Delay.DepositFBoundary
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
 attribute [local irreducible] Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
 
 def NonF : Tile.Construction.Labels.Inventory.Fam → Prop | .f _ => False | _ => True
 
@@ -43,14 +48,17 @@ theorem nonF_foreign (f : Tile.Construction.Labels.Inventory.Fam) (hf : NonF f) 
   | f j => exact False.elim hf
   | cbp side =>
     apply foreign_head
-    exact Tile.Construction.Passes.Delay.DepositPrefixForeign.framed_head _ (Tile.Construction.Passes.Delay.DepositSelectForeign.native_head side)
+    exact Tile.Construction.Passes.Delay.DepositPrefixForeign.framed_head _
+        (Tile.Construction.Passes.Delay.DepositSelectForeign.native_head side)
       (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
   | q6e j =>
     apply foreign_head
-    exact Tile.Construction.Passes.Delay.DepositPrefixForeign.framed_head _ Tile.Construction.Passes.Delay.DepositPrefixForeign.q6e_base_head j
+    exact Tile.Construction.Passes.Delay.DepositPrefixForeign.framed_head _
+        Tile.Construction.Passes.Delay.DepositPrefixForeign.q6e_base_head j
   | z10b j =>
     apply foreign_head
-    exact Tile.Construction.Passes.Delay.DepositPrefixForeign.framed_head _ Tile.Construction.Passes.Delay.DepositPrefixForeign.base_head j
+    exact Tile.Construction.Passes.Delay.DepositPrefixForeign.framed_head _
+        Tile.Construction.Passes.Delay.DepositPrefixForeign.base_head j
   | _ =>
     first
     | exact constructor_foreign _ trivial
@@ -58,15 +66,19 @@ theorem nonF_foreign (f : Tile.Construction.Labels.Inventory.Fam) (hf : NonF f) 
 
 theorem F_stock (j : Fin 4) :
     (Tile.Construction.Family.F0.family j).stock =
-      (((Tile.Construction.Passes.Delay.DepositTravelBoundary.trvComponent j).stock ∪ (dlyComponent j).stock) ∪
+      (((Tile.Construction.Passes.Delay.DepositTravelBoundary.trvComponent j).stock ∪
+          (dlyComponent j).stock) ∪
         (Tile.Construction.Passes.Delay.DepositLiftBoundary.lftComponent j).stock) ∪
         (Tile.Construction.Passes.Delay.DepositTdmBoundary.tdmComponent j).stock ∪
         (Tile.Construction.Passes.Delay.DepositTdnBoundary.tdnComponent j).stock := by
   simp only [Tile.Construction.Family.F0.family,Tile.Construction.Family.F0.baseFamily,
     Tile.Construction.Family.F0.taggedFamily,Tile.Construction.Family.F0Four.family,
-    Tile.Construction.Passes.Delay.DepositTravelBoundary.trvComponent,dlyComponent,Tile.Construction.Passes.Delay.DepositLiftBoundary.lftComponent,
-    Tile.Construction.Passes.Delay.DepositTdmBoundary.tdmComponent,Tile.Construction.Passes.Delay.DepositTdnBoundary.tdnComponent,
-    Tile.Construction.Family.Family.stock_lift,Tile.Construction.Family.Family.stock_frame,Tile.Construction.Family.Family.stock_union,Finset.image_union]
+    Tile.Construction.Passes.Delay.DepositTravelBoundary.trvComponent,dlyComponent,
+        Tile.Construction.Passes.Delay.DepositLiftBoundary.lftComponent,
+    Tile.Construction.Passes.Delay.DepositTdmBoundary.tdmComponent,
+        Tile.Construction.Passes.Delay.DepositTdnBoundary.tdnComponent,
+    Tile.Construction.Family.Family.stock_lift,Tile.Construction.Family.Family.stock_frame,
+        Tile.Construction.Family.Family.stock_union,Finset.image_union]
 
 theorem F_query_fibre (j r : Fin 4) (q : Query) (e : Direction 3) :
     (Tile.Construction.Family.F0.family j).fibre e (some (framedQuery q r)) =
@@ -74,12 +86,17 @@ theorem F_query_fibre (j r : Fin 4) (q : Query) (e : Direction 3) :
   unfold Tile.Construction.Family.Family.fibre
   rw [F_stock]
   simp only [Finset.filter_union]
-  change (((Tile.Construction.Passes.Delay.DepositTravelBoundary.trvComponent j).fibre e (some (framedQuery q r)) ∪
+  change (((Tile.Construction.Passes.Delay.DepositTravelBoundary.trvComponent j).fibre e
+      (some (framedQuery q r)) ∪
     (dlyComponent j).fibre e (some (framedQuery q r))) ∪
-    (Tile.Construction.Passes.Delay.DepositLiftBoundary.lftComponent j).fibre e (some (framedQuery q r))) ∪
-    (Tile.Construction.Passes.Delay.DepositTdmBoundary.tdmComponent j).fibre e (some (framedQuery q r)) ∪
-    (Tile.Construction.Passes.Delay.DepositTdnBoundary.tdnComponent j).fibre e (some (framedQuery q r)) = _
-  rw [Tile.Construction.Passes.Delay.DepositTravelQueries.trv_query_empty,Tile.Construction.Passes.Delay.DepositLiftBoundary.lft_query_empty,
+    (Tile.Construction.Passes.Delay.DepositLiftBoundary.lftComponent j).fibre e
+        (some (framedQuery q r))) ∪
+    (Tile.Construction.Passes.Delay.DepositTdmBoundary.tdmComponent j).fibre e
+        (some (framedQuery q r)) ∪
+    (Tile.Construction.Passes.Delay.DepositTdnBoundary.tdnComponent j).fibre e
+        (some (framedQuery q r)) = _
+  rw [Tile.Construction.Passes.Delay.DepositTravelQueries.trv_query_empty,
+      Tile.Construction.Passes.Delay.DepositLiftBoundary.lft_query_empty,
     (Tile.Construction.Passes.Delay.DepositTdmBoundary.tdm_foreign j).1 q r e,
     (Tile.Construction.Passes.Delay.DepositTdnBoundary.tdn_foreign j).1 q r e]
   simp
@@ -87,22 +104,29 @@ theorem F_query_fibre (j r : Fin 4) (q : Query) (e : Direction 3) :
 
 theorem F_gate_fibre (j r : Fin 4) (μ : Mode) (p : Parity) :
     (Tile.Construction.Family.F0.family j).fibre zm
-      (some (Tile.Construction.Family.F0DelayTagged.render (Tile.Construction.Family.F0DelayTagged.gateBase μ p,r))) =
+      (some (Tile.Construction.Family.F0DelayTagged.render
+          (Tile.Construction.Family.F0DelayTagged.gateBase μ p,r))) =
     (Tile.Construction.Passes.Delay.DepositTravelBoundary.trvComponent j).fibre zm
-      (some (Tile.Construction.Family.F0DelayTagged.render (Tile.Construction.Family.F0DelayTagged.gateBase μ p,r))) := by
+      (some (Tile.Construction.Family.F0DelayTagged.render
+          (Tile.Construction.Family.F0DelayTagged.gateBase μ p,r))) := by
   unfold Tile.Construction.Family.Family.fibre
   rw [F_stock]
   simp only [Finset.filter_union]
   change (((Tile.Construction.Passes.Delay.DepositTravelBoundary.trvComponent j).fibre zm
-      (some (Tile.Construction.Family.F0DelayTagged.render (Tile.Construction.Family.F0DelayTagged.gateBase μ p,r))) ∪
+      (some (Tile.Construction.Family.F0DelayTagged.render
+          (Tile.Construction.Family.F0DelayTagged.gateBase μ p,r))) ∪
     (dlyComponent j).fibre zm
-      (some (Tile.Construction.Family.F0DelayTagged.render (Tile.Construction.Family.F0DelayTagged.gateBase μ p,r)))) ∪
+      (some (Tile.Construction.Family.F0DelayTagged.render
+          (Tile.Construction.Family.F0DelayTagged.gateBase μ p,r)))) ∪
     (Tile.Construction.Passes.Delay.DepositLiftBoundary.lftComponent j).fibre zm
-      (some (Tile.Construction.Family.F0DelayTagged.render (Tile.Construction.Family.F0DelayTagged.gateBase μ p,r)))) ∪
+      (some (Tile.Construction.Family.F0DelayTagged.render
+          (Tile.Construction.Family.F0DelayTagged.gateBase μ p,r)))) ∪
     (Tile.Construction.Passes.Delay.DepositTdmBoundary.tdmComponent j).fibre zm
-      (some (Tile.Construction.Family.F0DelayTagged.render (Tile.Construction.Family.F0DelayTagged.gateBase μ p,r))) ∪
+      (some (Tile.Construction.Family.F0DelayTagged.render
+          (Tile.Construction.Family.F0DelayTagged.gateBase μ p,r))) ∪
     (Tile.Construction.Passes.Delay.DepositTdnBoundary.tdnComponent j).fibre zm
-      (some (Tile.Construction.Family.F0DelayTagged.render (Tile.Construction.Family.F0DelayTagged.gateBase μ p,r))) = _
+      (some (Tile.Construction.Family.F0DelayTagged.render
+          (Tile.Construction.Family.F0DelayTagged.gateBase μ p,r))) = _
   rw [dly_gate_empty,Tile.Construction.Passes.Delay.DepositLiftBoundary.lft_gate_empty,
     (Tile.Construction.Passes.Delay.DepositTdmBoundary.tdm_foreign j).2 μ p r zm,
     (Tile.Construction.Passes.Delay.DepositTdnBoundary.tdn_foreign j).2 μ p r zm]
@@ -110,7 +134,8 @@ theorem F_gate_fibre (j r : Fin 4) (μ : Mode) (p : Parity) :
   rfl
 
 theorem dly_query_frame (g : Tile.Construction.Passes.Delay.Core.Label) (j r : Fin 4) (q : Query)
-    (h : Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered g j = framedQuery q r) : j = r := by
+    (h : Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered g j =
+        framedQuery q r) : j = r := by
   cases q with
   | reset μ p token => obtain ⟨_,_,_,_,hj⟩ := dly_reset_shape g j r μ p token h; exact hj
   | tail μ p key => exact (dly_tail_preimage g j r μ p key h).2
@@ -133,11 +158,14 @@ theorem U0_query_fibre (q : Query) (r : Fin 4) (e : Direction 3) :
   intro t
   constructor
   · intro ht
-    obtain ⟨hs,hface⟩ := (Tile.Construction.Family.Inventory.mem_fibre (I := Tile.Construction.Labels.Inventory.r5Inventory) (t := t)).mp ht
-    obtain ⟨f,hf⟩ := (Tile.Construction.Family.Inventory.mem_stock (I := Tile.Construction.Labels.Inventory.r5Inventory) (t := t)).mp hs
+    obtain ⟨hs,hface⟩ := (Tile.Construction.Family.Inventory.mem_fibre
+        (I := Tile.Construction.Labels.Inventory.r5Inventory) (t := t)).mp ht
+    obtain ⟨f,hf⟩ := (Tile.Construction.Family.Inventory.mem_stock
+        (I := Tile.Construction.Labels.Inventory.r5Inventory) (t := t)).mp hs
     rcases nonF_or_F f with hn | ⟨j,rfl⟩
     · have hempty := (nonF_foreign f hn).1 q r e
-      have hm : t ∈ (Tile.Construction.Labels.Inventory.r5Inventory.family f).fibre e (some (framedQuery q r)) :=
+      have hm : t ∈ (Tile.Construction.Labels.Inventory.r5Inventory.family f).fibre e
+          (some (framedQuery q r)) :=
         Tile.Construction.Family.Family.mem_fibre.mpr ⟨hf,hface⟩
       rw [hempty] at hm
       exact False.elim (Finset.notMem_empty t hm)
@@ -151,9 +179,12 @@ theorem U0_query_fibre (q : Query) (r : Fin 4) (e : Direction 3) :
     have hm : t ∈ (Tile.Construction.Family.F0.family r).fibre e (some (framedQuery q r)) := by
       rw [F_query_fibre]
       exact ht
-    obtain ⟨hs,hface⟩ := (Tile.Construction.Family.Family.mem_fibre (F := Tile.Construction.Family.F0.family r) (t := t)).mp hm
-    exact (Tile.Construction.Family.Inventory.mem_fibre (I := Tile.Construction.Labels.Inventory.r5Inventory) (t := t)).mpr
-      ⟨(Tile.Construction.Family.Inventory.mem_stock (I := Tile.Construction.Labels.Inventory.r5Inventory) (t := t)).mpr
+    obtain ⟨hs,hface⟩ := (Tile.Construction.Family.Family.mem_fibre
+        (F := Tile.Construction.Family.F0.family r) (t := t)).mp hm
+    exact (Tile.Construction.Family.Inventory.mem_fibre
+        (I := Tile.Construction.Labels.Inventory.r5Inventory) (t := t)).mpr
+      ⟨(Tile.Construction.Family.Inventory.mem_stock (I :=
+          Tile.Construction.Labels.Inventory.r5Inventory) (t := t)).mpr
         ⟨Tile.Construction.Labels.Inventory.Fam.f r,hs⟩,hface⟩
 
 theorem U5_query_fibre (q : Query) (r : Fin 4) (e : Direction 3) :
@@ -163,22 +194,27 @@ theorem U5_query_fibre (q : Query) (r : Fin 4) (e : Direction 3) :
 
 theorem U0_gate_fibre (r : Fin 4) (μ : Mode) (p : Parity) :
     Tile.Construction.Labels.Inventory.r5Inventory.fibre zm
-      (some (Tile.Construction.Family.F0DelayTagged.render (Tile.Construction.Family.F0DelayTagged.gateBase μ p,r))) =
+      (some (Tile.Construction.Family.F0DelayTagged.render
+          (Tile.Construction.Family.F0DelayTagged.gateBase μ p,r))) =
       {Tile.Construction.Passes.Delay.DepositTravelBoundary.renderedLU r μ p} := by
   ext t
   constructor
   · intro ht
-    obtain ⟨hs,hface⟩ := (Tile.Construction.Family.Inventory.mem_fibre (I := Tile.Construction.Labels.Inventory.r5Inventory) (t := t)).mp ht
-    obtain ⟨f,hf⟩ := (Tile.Construction.Family.Inventory.mem_stock (I := Tile.Construction.Labels.Inventory.r5Inventory) (t := t)).mp hs
+    obtain ⟨hs,hface⟩ := (Tile.Construction.Family.Inventory.mem_fibre
+        (I := Tile.Construction.Labels.Inventory.r5Inventory) (t := t)).mp ht
+    obtain ⟨f,hf⟩ := (Tile.Construction.Family.Inventory.mem_stock
+        (I := Tile.Construction.Labels.Inventory.r5Inventory) (t := t)).mp hs
     rcases nonF_or_F f with hn | ⟨j,rfl⟩
     · have hempty := (nonF_foreign f hn).2 μ p r zm
       have hm : t ∈ (Tile.Construction.Labels.Inventory.r5Inventory.family f).fibre zm
-          (some (Tile.Construction.Family.F0DelayTagged.render (Tile.Construction.Family.F0DelayTagged.gateBase μ p,r))) :=
+          (some (Tile.Construction.Family.F0DelayTagged.render
+              (Tile.Construction.Family.F0DelayTagged.gateBase μ p,r))) :=
         Tile.Construction.Family.Family.mem_fibre.mpr ⟨hf,hface⟩
       rw [hempty] at hm
       exact False.elim (Finset.notMem_empty t hm)
     · have hm : t ∈ (Tile.Construction.Family.F0.family j).fibre zm
-          (some (Tile.Construction.Family.F0DelayTagged.render (Tile.Construction.Family.F0DelayTagged.gateBase μ p,r))) :=
+          (some (Tile.Construction.Family.F0DelayTagged.render
+              (Tile.Construction.Family.F0DelayTagged.gateBase μ p,r))) :=
         Tile.Construction.Family.Family.mem_fibre.mpr ⟨hf,hface⟩
       rw [F_gate_fibre,Tile.Construction.Passes.Delay.DepositTravelBoundary.trv_gate_fibre] at hm
       by_cases hj : j = r
@@ -186,25 +222,33 @@ theorem U0_gate_fibre (r : Fin 4) (μ : Mode) (p : Parity) :
       · simp only [hj,ite_false,Finset.notMem_empty] at hm
   · intro ht
     obtain rfl := Finset.mem_singleton.mp ht
-    apply (Tile.Construction.Family.Inventory.mem_fibre (I := Tile.Construction.Labels.Inventory.r5Inventory)
+    apply (Tile.Construction.Family.Inventory.mem_fibre
+        (I := Tile.Construction.Labels.Inventory.r5Inventory)
       (t := Tile.Construction.Passes.Delay.DepositTravelBoundary.renderedLU r μ p)).mpr
-    refine ⟨(Tile.Construction.Family.Inventory.mem_stock (I := Tile.Construction.Labels.Inventory.r5Inventory)
-      (t := Tile.Construction.Passes.Delay.DepositTravelBoundary.renderedLU r μ p)).mpr ⟨Tile.Construction.Labels.Inventory.Fam.f r,?_⟩,
+    refine ⟨(Tile.Construction.Family.Inventory.mem_stock
+        (I := Tile.Construction.Labels.Inventory.r5Inventory)
+      (t := Tile.Construction.Passes.Delay.DepositTravelBoundary.renderedLU r μ p)).mpr
+          ⟨Tile.Construction.Labels.Inventory.Fam.f r,?_⟩,
       Tile.Construction.Passes.Delay.DepositTravelBoundary.renderedLU_face r μ p⟩
-    change Tile.Construction.Passes.Delay.DepositTravelBoundary.renderedLU r μ p ∈ (Tile.Construction.Family.F0.family r).stock
+    change Tile.Construction.Passes.Delay.DepositTravelBoundary.renderedLU r μ p ∈
+        (Tile.Construction.Family.F0.family r).stock
     rw [F_stock]
     simp only [Finset.mem_union]
-    exact Or.inl (Or.inl (Or.inl (Or.inl (Tile.Construction.Passes.Delay.DepositTravelBoundary.renderedLU_mem r μ p))))
+    exact Or.inl
+        (Or.inl (Or.inl (Or.inl (Tile.Construction.Passes.Delay.DepositTravelBoundary.renderedLU_mem
+        r μ p))))
 
 theorem U5_gate_fibre (r : Fin 4) (μ : Mode) (p : Parity) :
     Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.fibre zm
-      (some (Tile.Construction.Family.F0DelayTagged.render (Tile.Construction.Family.F0DelayTagged.gateBase μ p,r))) =
+      (some (Tile.Construction.Family.F0DelayTagged.render
+          (Tile.Construction.Family.F0DelayTagged.gateBase μ p,r))) =
       {Tile.Construction.Passes.Delay.DepositTravelBoundary.renderedLU r μ p} := by
   rw [Tile.Construction.Passes.Delay.DepositProbeTailBoundary.U5_fibre_gate,U0_gate_fibre]
 
 theorem U5_reset_live_fibre (r : Fin 4) (μ : Mode) (p : Parity) (s : DState)
     (hs : (keyOf s).live = true) :
-    Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.fibre ((Tile.Construction.Family.FrameAction.standard String).rotDir r ym)
+    Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.fibre
+        ((Tile.Construction.Family.FrameAction.standard String).rotDir r ym)
       (some (framedQuery (.reset μ p (.live (keyOf s))) r)) =
       {dlyRenderedTile r (Tile.Construction.Passes.Delay.Driver.headTile μ p s)} := by
   rw [U5_query_fibre,dly_reset_live_fibre r r μ p s hs]
@@ -212,31 +256,38 @@ theorem U5_reset_live_fibre (r : Fin 4) (μ : Mode) (p : Parity) (s : DState)
 
 theorem U5_tail_fibre (r : Fin 4) (μ : Mode) (p : Parity) (s : DState)
     (hs : Tile.Construction.Passes.Delay.West.continuing (keyOf s) = true) :
-    Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.fibre ((Tile.Construction.Family.FrameAction.standard String).rotDir r xp)
+    Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.fibre
+        ((Tile.Construction.Family.FrameAction.standard String).rotDir r xp)
       (some (framedQuery (.tail μ p (keyOf s)) r)) =
-      {dlyRenderedTile r (Tile.Construction.Passes.Delay.StructuralRouteContinuation.tailForkTile μ p (keyOf s))} := by
+      {dlyRenderedTile r (Tile.Construction.Passes.Delay.StructuralRouteContinuation.tailForkTile μ
+          p (keyOf s))} := by
   rw [U5_query_fibre,dly_tail_fibre r r μ p s hs]
   simp
 
 theorem U5_dormant_reset_empty (r : Fin 4) (μ : Mode) (p : Parity) (s : DState) :
-    Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.fibre ((Tile.Construction.Family.FrameAction.standard String).rotDir r ym)
+    Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.fibre
+        ((Tile.Construction.Family.FrameAction.standard String).rotDir r ym)
       (some (framedQuery (.reset μ p (.dormant s)) r)) = ∅ := by
   rw [U5_query_fibre,dly_dormant_reset_empty]
 
 theorem deposit_head_deleted (r : Fin 4) (μ : Mode) (p : Parity) (s : DState)
     (ph : Nat) (b f z : Bool) (hk : keyOf s = .deposit ph b f z) :
-    dlyRenderedTile r (Tile.Construction.Passes.Delay.Driver.headTile μ p s) ∈ Tile.Construction.Passes.Delay.DepositRepairStock.E := by
+    dlyRenderedTile r (Tile.Construction.Passes.Delay.Driver.headTile μ p s) ∈
+        Tile.Construction.Passes.Delay.DepositRepairStock.E := by
   have hlive : (keyOf s).live = true := by simp [hk,DKey.live]
   rw [Tile.Construction.Passes.Delay.ExitReceivers.headTile_eq_first μ p s hlive]
   let a : Tile.Construction.Passes.Delay.DepositRepairStock.Params := (μ,p,⟨s,ph,b,f,z,hk⟩)
   apply (Tile.Construction.Passes.Delay.DepositRepairStock.mem_E_iff _).mpr
-  exact ⟨a,r,Tile.Construction.Passes.Delay.StructuralRouteEntry.firstIndex 31 0 (keyOf s) hlive,rfl⟩
+  exact ⟨a,r,Tile.Construction.Passes.Delay.StructuralRouteEntry.firstIndex 31 0 (keyOf s) hlive,
+      rfl⟩
 
 theorem travel_receiver_survives (r : Fin 4) (μ : Mode) (p : Parity) :
-    Tile.Construction.Passes.Delay.DepositTravelBoundary.renderedLU r μ p ∉ Tile.Construction.Passes.Delay.DepositRepairStock.E := by
+    Tile.Construction.Passes.Delay.DepositTravelBoundary.renderedLU r μ p ∉
+        Tile.Construction.Passes.Delay.DepositRepairStock.E := by
   intro ht
   obtain ⟨e,ν,q,ph,b,f,z,n,k,he⟩ := Tile.Construction.Passes.Delay.DepositSignature.E_has_dlyx _ ht
-  exact Tile.Construction.Passes.Delay.DepositTravelBoundary.renderedLU_no_dlyx r μ p e k ν q ph b f z n he
+  exact Tile.Construction.Passes.Delay.DepositTravelBoundary.renderedLU_no_dlyx r μ p e k ν q ph b f
+      z n he
 
 #print axioms NonF
 #print axioms nonF_or_F

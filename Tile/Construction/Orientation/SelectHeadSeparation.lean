@@ -21,9 +21,11 @@ set_option autoImplicit false
 namespace Tile.Construction.Orientation.SelectHeadSeparation
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace
-open Tile.Construction.Select.Select Tile.Construction.Labels.SelExhaustion Tile.Construction.Select.Fibres
+open Tile.Construction.Select.Select Tile.Construction.Labels.SelExhaustion
+open Tile.Construction.Select.Fibres
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock Data.stock Data.rows
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock Data.stock Data.rows
 
 /-- The exact key text in the four arity-zero even templates. -/
 def outputKey (c : Fin 4) : String :=
@@ -36,10 +38,14 @@ def outputKey (c : Fin 4) : String :=
 /-- Exact character fields of entries 0 through 3 of Tile.Construction.Select.SpellInj.injTbl. -/
 private def outputChars (c : Fin 4) : List Char :=
   match c with
-  | 0 => [':', 'e', 'd', 'g', 'e', '[', 't', 'a', 'i', 'l', ',', 'e', ',', '0', ']', '#', 'A', 'L', 'I', 'G', 'N']
-  | 1 => [':', 'e', 'd', 'g', 'e', '[', 't', 'a', 'i', 'l', ',', 'e', ',', '0', ']', '#', 'F', 'U', 'P']
-  | 2 => [':', 'e', 'd', 'g', 'e', '[', 't', 'a', 'i', 'l', ',', 'e', ',', '0', ']', '#', 'P', 'A', 'C', 'E']
-  | 3 => [':', 'e', 'd', 'g', 'e', '[', 't', 'a', 'i', 'l', ',', 'e', ',', '0', ']', '#', 'b', 't', 'e', 'r', 'm']
+  | 0 => [':', 'e', 'd', 'g', 'e', '[', 't', 'a', 'i', 'l', ',', 'e', ',', '0', ']', '#', 'A', 'L',
+      'I', 'G', 'N']
+  | 1 => [':', 'e', 'd', 'g', 'e', '[', 't', 'a', 'i', 'l', ',', 'e', ',', '0', ']', '#', 'F', 'U',
+      'P']
+  | 2 => [':', 'e', 'd', 'g', 'e', '[', 't', 'a', 'i', 'l', ',', 'e', ',', '0', ']', '#', 'P', 'A',
+      'C', 'E']
+  | 3 => [':', 'e', 'd', 'g', 'e', '[', 't', 'a', 'i', 'l', ',', 'e', ',', '0', ']', '#', 'b', 't',
+      'e', 'r', 'm']
 
 /-- Four literal-entry projections, followed by the already certified template
 lookup and the structural side-replacement theorem. -/
@@ -53,7 +59,8 @@ theorem output_spell (k c : Fin 4) :
     fin_cases c <;> rfl
   have hok := Tile.Construction.Select.SpellInj.entries_ok entry (List.mem_of_getElem? hentry)
   have hf := Tile.Construction.Select.SpellInj.tail_facts entry hok "" ""
-    (Tile.Construction.Select.SpellInj.nameP_empty _) (Tile.Construction.Select.SpellInj.nameP_empty _)
+    (Tile.Construction.Select.SpellInj.nameP_empty _) (Tile.Construction.Select.SpellInj.nameP_empty
+        _)
   have htail : Tile.Construction.Select.SpellInj.tailS entry "" "" = tail := by
     change String.ofList (outputChars c) = tail
     apply String.toList_injective
@@ -64,7 +71,8 @@ theorem output_spell (k c : Fin 4) :
     have ht' : Tile.Construction.Family.SelectSpelling.evenTemplates[c.val]? =
         some (entry.ar, entry.km, entry.tmpl) := by
       simpa only [Nat.zero_add, decide_eq_true_eq] using
-        (Tile.Construction.Select.StoreSpelling.allIdx_get _ 0 Tile.Construction.Select.SpellInj.injTbl c.val entry
+        (Tile.Construction.Select.StoreSpelling.allIdx_get _ 0
+            Tile.Construction.Select.SpellInj.injTbl c.val entry
           Tile.Construction.Select.SpellInj.tbl_ok.2.2 hentry)
     change Tile.Construction.Family.SelectSpelling.evenTemplates[c.val]? =
       some (0, false, "c43-r1-BF0" ++ Tile.Construction.Select.SpellInj.tailS entry "" "") at ht'

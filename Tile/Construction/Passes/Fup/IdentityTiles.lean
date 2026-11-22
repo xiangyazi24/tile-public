@@ -13,12 +13,13 @@ import all Tile.Construction.Passes.Fup.TypedFamily
 # The FUP pass-`0` labels at the identity transition
 
 A FUP station is the LIFT_1 station of the copy driver's state `idS`, an identity transition: on
-either read bit it stays in `idS` and writes the bit it read (`Tile.Construction.Passes.Lift.CopyFamily.identity_step`,
-`identity_written`).  The pass-`0` labels `stL`, `rtL` are `Tile.Construction.Passes.Lift.Lift1J.tag` in the context
-`(p, idS, b)`, which looks the successor state up in the LIFT_1 transition table.  Here the
-successor is named by the identity law instead: `stationLab p b` and `routeLab p` are `tag'` with
-successor `idS`, and the tile pieces built from them (`idStationTiles`, `idRouteTiles`) are the
-pieces of `Tile.Construction.Passes.Fup.TypedFamily` read without the transition table.  `stL_eq`, `rtL_eq`,
+either read bit it stays in `idS` and writes the bit it read
+(`Tile.Construction.Passes.Lift.CopyFamily.identity_step`, `identity_written`).  The pass-`0` labels
+`stL`, `rtL` are `Tile.Construction.Passes.Lift.Lift1J.tag` in the context `(p, idS, b)`, which
+looks the successor state up in the LIFT_1 transition table.  Here the successor is named by the
+identity law instead: `stationLab p b` and `routeLab p` are `tag'` with successor `idS`, and the
+tile pieces built from them (`idStationTiles`, `idRouteTiles`) are the pieces of
+`Tile.Construction.Passes.Fup.TypedFamily` read without the transition table.  `stL_eq`, `rtL_eq`,
 `stationTiles_eq` and `routeTiles_eq` identify them with the installed labels and pieces, from the
 identity law alone.
 

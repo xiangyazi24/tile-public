@@ -21,6 +21,7 @@ theorem thm_1_1.{u, v} {SimulatorLabel : Type v} [DecidableEq SimulatorLabel]
         (Tile.Blocks.SliceEmbedding.sameDimension 2)
         (Tile.Simulation.FiniteSeedTemperatureOneATAM.{u} (d := 2)) := by
   exact MW17.Proofs.thm_1_1_of_wide_production_negation
-    (fun S htemp N hN m R => MW17.not_equivalentProductions_flippedL S htemp N (by omega) m R) platform
+    (fun S htemp N hN m R => MW17.not_equivalentProductions_flippedL S htemp N (by omega) m R)
+        platform
 
 end MW17

@@ -64,7 +64,8 @@ private def renderSteps (s : String.Slice) (r : String) (xs : List (SearchStep s
   xs.foldr (fun x acc => renderStep s r x ++ acc) ""
 
 private theorem slice_concat (s : String.Slice) (a b c : s.Pos) (hab : a ≤ b) (hbc : b ≤ c) :
-    (s.slice a b hab).copy ++ (s.slice b c hbc).copy = (s.slice a c (String.Slice.Pos.le_trans hab hbc)).copy := by
+    (s.slice a b hab).copy ++ (s.slice b c hbc).copy =
+        (s.slice a c (String.Slice.Pos.le_trans hab hbc)).copy := by
   apply String.toByteArray_inj.mp
   simp only [String.toByteArray_append, String.Slice.toByteArray_copy_slice]
   symm
@@ -123,7 +124,8 @@ private theorem replace_render (s : Slice) (pat r : String) :
     simp
 
 /-- Transfer the search-model invariant to the actual replacement operation. -/
-private theorem replace_prefix_of_no_match (s : Slice) (pat r : String) (hp : pat ≠ "") (bound : s.Pos)
+private theorem replace_prefix_of_no_match (s : Slice) (pat r : String) (hp : pat ≠ "")
+    (bound : s.Pos)
     (hn : ∀ q, q < bound → ¬ MatchesAt pat q) :
     ∃ tail, s.replace pat r = (s.sliceTo bound).copy ++ tail := by
   obtain ⟨tail, ht⟩ := steps_prefix s pat r s.startPos _

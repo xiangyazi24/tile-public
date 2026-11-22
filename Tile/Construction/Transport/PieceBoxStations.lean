@@ -12,20 +12,22 @@ installed outgoing source pieces
 
 * `lift1` (`Tile.Construction.Passes.Lift.Lft1Shear.shearedPass p key bits`),
 * `copy` (`Tile.Construction.Passes.Lift.CopyFamily.shearedPass p pass mode bits`),
-* `travelStation` (`shiftMoves (columnOrigin L c) (Tile.Construction.Travel.TrvStation.stationPiece …)`),
+* `travelStation` (`shiftMoves (columnOrigin L c) (Tile.Construction.Travel.TrvStation.stationPiece
+  …)`),
 
 every move `m ∈ piece.moves j` has `ptOf m.1` in the R1 pass box `stdBox`
 (`x ∈ [-3, 32L]`, `y ∈ [-1, 25]`, `z ∈ [-8, 18]`).
 
 * The LIFT_1 and TRAVEL source stations are the local station of shape
-  `(p, b, written s b)` (`Tile.Construction.Passes.Lift.Lift1J.stationPiece_eq`, `Tile.Construction.Travel.J.stationPiece_eqT`), so
-  their cells are those of `Tile.Construction.Passes.Lift.Lift1J.stationPieceL p b w`: one coordinate check on
-  each of the eight shapes (`stationL_box`), no state or label enumeration.
+  `(p, b, written s b)` (`Tile.Construction.Passes.Lift.Lift1J.stationPiece_eq`,
+  `Tile.Construction.Travel.J.stationPiece_eqT`), so their cells are those of
+  `Tile.Construction.Passes.Lift.Lift1J.stationPieceL p b w`: one coordinate check on each of the
+  eight shapes (`stationL_box`), no state or label enumeration.
 * The keyed LIFT routes are the DELAY route geometry (`tailPoints`, `lowerPoints`,
   `headPoints`, the west chain and forks), bounded by the corner boxes of
   `Tile.Construction.Passes.Delay.Cube`.
-* The `+7` shear (`Tile.Construction.Passes.Lift.Lft1Shear.shearMoves`) keeps `x, y` and raises `z` by at
-  most `7` (`shearMoves_box`), which takes the unsheared `z ∈ [-1, 11]` to `[-1, 18]`.
+* The `+7` shear (`Tile.Construction.Passes.Lift.Lft1Shear.shearMoves`) keeps `x, y` and raises `z`
+  by at most `7` (`shearMoves_box`), which takes the unsheared `z ∈ [-1, 11]` to `[-1, 18]`.
 
 Scope (review the source analysis §3): inclusions *piece cell → `stdBox`* only, not membership
 in the generated templates. -/
@@ -130,7 +132,8 @@ theorem stationL_box (p : Parity) (b w : Bool) :
       -1 ≤ q 0 ∧ q 0 ≤ 31 ∧ -1 ≤ q 1 ∧ q 1 ≤ 25 ∧ -1 ≤ q 2 ∧ q 2 ≤ 11 := by
   cases p <;> cases b <;> cases w <;> decide +kernel
 
-theorem lift_station_cell (p : Parity) (s : Tile.Construction.Passes.Lift.Lft1Control.State) (b : Bool)
+theorem lift_station_cell (p : Parity) (s : Tile.Construction.Passes.Lift.Lft1Control.State)
+    (b : Bool)
     {m : SMove} (hm : m ∈ Tile.Construction.Passes.Lift.Lft1Station.stationPiece p s b) :
     -1 ≤ m.1 0 ∧ m.1 0 ≤ 31 ∧ -1 ≤ m.1 1 ∧ m.1 1 ≤ 25 ∧ -1 ≤ m.1 2 ∧ m.1 2 ≤ 11 := by
   rw [Tile.Construction.Passes.Lift.Lift1J.stationPiece_eq] at hm
@@ -222,7 +225,8 @@ theorem orderedPass_box (p : Parity) (k : Tile.Construction.Passes.Lift.Lft1Rout
 
 theorem lift1_box (word : Tile.Construction.Passes.Out.OutgoingSource.WordVersion) (p : Parity)
     (key : Tile.Construction.Passes.Lift.Lft1Route.RouteKey)
-    (live : finalRouteKey (Tile.Construction.Passes.Out.OutgoingSource.Engine.finalState .lift1 word.bits) = some key)
+    (live : finalRouteKey (Tile.Construction.Passes.Out.OutgoingSource.Engine.finalState .lift1
+        word.bits) = some key)
     (hL : 1 ≤ word.bits.length)
     (j : Fin 4) {m} (hm : m ∈ (SourcePiece.lift1 word p key live).moves j) :
     StdBox word.bits.length (ptOf m.1) := by
@@ -279,7 +283,8 @@ theorem copy_orderedPass_box (p : Parity) (j : Pass) (mu : Mode) (bits : List Bo
     rw [← he]
     exact routePieceN_box (m := (q', t')) p .D _ hL hy
 
-theorem copy_box (word : Tile.Construction.Passes.Out.OutgoingSource.WordVersion) (p : Parity) (pass : Fin 2) (mode : Bool)
+theorem copy_box (word : Tile.Construction.Passes.Out.OutgoingSource.WordVersion) (p : Parity)
+    (pass : Fin 2) (mode : Bool)
     (hL : 1 ≤ word.bits.length)
     (j : Fin 4) {m} (hm : m ∈ (SourcePiece.copy word p pass mode).moves j) :
     StdBox word.bits.length (ptOf m.1) := by
@@ -293,11 +298,13 @@ end Copy
 
 /-! ## 6. TRAVEL stations -/
 
-theorem travelStation_box (word : Tile.Construction.Passes.Out.OutgoingSource.WordVersion) (p : Parity)
+theorem travelStation_box (word : Tile.Construction.Passes.Out.OutgoingSource.WordVersion)
+    (p : Parity)
     (mode : Tile.Construction.Travel.TrvKey.Mode) (c : Fin word.bits.length)
     (j : Fin 4) {m} (hm : m ∈ (SourcePiece.travelStation word p mode c).moves j) :
     StdBox word.bits.length (ptOf m.1) := by
-  simp only [SourcePiece.moves, Tile.Construction.Passes.Out.OutgoingSource.shiftMoves, List.map_map] at hm
+  simp only [SourcePiece.moves, Tile.Construction.Passes.Out.OutgoingSource.shiftMoves,
+      List.map_map] at hm
   obtain ⟨x, hx, rfl⟩ := List.mem_map.mp hm
   have h := travel_station_cell p _ _ hx
   have hc := c.isLt

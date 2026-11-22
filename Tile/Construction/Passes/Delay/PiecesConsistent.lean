@@ -40,7 +40,8 @@ theorem repairedNew_positions_nodup (run : DelayRun)
         (fun i => Position.translate
           (columnOrigin run.word.bits.length (run.word.bits.length-1))
           (Tile.Construction.Passes.Delay.StageGeometry.pointPosition
-            (Tile.Construction.Passes.Delay.StructuralRoutePrefix.point (newPoints a) i)))).Nodup := by
+            (Tile.Construction.Passes.Delay.StructuralRoutePrefix.point (newPoints a)
+                i)))).Nodup := by
     apply List.Nodup.map _ (List.nodup_finRange _)
     intro i k he
     apply Fin.ext
@@ -72,7 +73,8 @@ theorem repairedNew_placed_positions_nodup (run : DelayRun)
 /-- Only the two slab boundaries can meet. The right fork is the missing
 left parent cell; every other right boundary has z>=6 and left has z<=2. -/
 private theorem native_station_columns_disjoint
-    (mu : Tile.Construction.Passes.Delay.Control.Mode) (p : Tile.Construction.Passes.Delay.Control.Parity)
+    (mu : Tile.Construction.Passes.Delay.Control.Mode)
+        (p : Tile.Construction.Passes.Delay.Control.Parity)
     (s t : Tile.Construction.Passes.Delay.Control.DState) (b c : Bool)
     (a z : PhysicalMove 3 Tile.Construction.Passes.Delay.Core.Label)
     (ha : a ∈ Tile.Construction.Passes.Delay.Station.stationPiece mu p s b)
@@ -143,11 +145,13 @@ theorem stations_positions_nodup (run : DelayRun) (turn : Fin 4) :
 /-- The same complete generation station row in its actual native frame. -/
 theorem stations_placed_positions_nodup (run : DelayRun) (f : NativeFrame) :
     (((List.finRange run.word.bits.length).flatMap fun c =>
-      Tile.Construction.Intake.DeliveryMoves.placed f ((SourcePiece.delayStation run c).moves f.turn)).map
+      Tile.Construction.Intake.DeliveryMoves.placed f ((SourcePiece.delayStation run c).moves
+          f.turn)).map
         Prod.fst).Nodup := by
   have h := Tile.Construction.Passes.Lift.CopyConsistent.placed_positions_nodup f _
     (stations_positions_nodup run f.turn)
-  simpa only [Tile.Construction.Intake.DeliveryMoves.placed,List.map_flatMap,List.map_map,Function.comp_def] using h
+  simpa only [Tile.Construction.Intake.DeliveryMoves.placed,List.map_flatMap,List.map_map,
+      Function.comp_def] using h
 
 end
 end Tile.Construction.Passes.Delay.PiecesConsistent

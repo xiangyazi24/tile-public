@@ -30,12 +30,13 @@ import all Tile.Construction.Prefix.EvenLabelData
 
 /-! # ALIGN/PACE option paths are the deterministic scan (M3 §7.3, "AL/PA singleton transitions")
 
-The dispatch trunk `Tile.Construction.Intake.DeliveryMoves.trunkMoves` uses, at every phase of a dispatch root,
-the canonical column traces `Tile.Construction.Transport.TrunkTraces.phaseTrace` (the deterministic table scan). A
-registered dispatch station occurrence carries an arbitrary installed option path
-(`CbpColumn`). This module shows that on the eight installed BF tables the *active closure*
-(states reachable through key `≥ 4`) of the ALIGN header and of the PACE header is
-deterministic, exactly as `Tile.Construction.Passes.Out.PrefixEffect` does for the OUT header. Hence:
+The dispatch trunk `Tile.Construction.Intake.DeliveryMoves.trunkMoves` uses, at every phase of a
+dispatch root, the canonical column traces `Tile.Construction.Transport.TrunkTraces.phaseTrace` (the
+deterministic table scan). A registered dispatch station occurrence carries an arbitrary installed
+option path (`CbpColumn`). This module shows that on the eight installed BF tables the *active
+closure* (states reachable through key `≥ 4`) of the ALIGN header and of the PACE header is
+deterministic, exactly as `Tile.Construction.Passes.Out.PrefixEffect` does for the OUT header.
+Hence:
 
 * `column_row`: every installed CBP column trace of a phase of a root has the canonical row;
 * `exit_column` / `exit_row`: every installed exit of a phase has the canonical column and row;
@@ -43,11 +44,12 @@ deterministic, exactly as `Tile.Construction.Passes.Out.PrefixEffect` does for t
   have literally the canonical move lists.
 
 The check `alpaCheck` is one linear pass over the literal option/key arrays per header
-(`Tile.Construction.Passes.Out.PrefixEffect.detCheck`), on the mask produced by the generator-only worklist search
-`Tile.Construction.Passes.Out.PrefixEffect.activeMask`, which soundness never inspects (the pattern of
-`Tile.Construction.Passes.Out.PrefixEffectBF`); it is evaluated on the four parity-`e` tables, and a parity-`o` table,
-which has the machine tables and header states of the parity-`e` table of its side, takes
-that check (`alpaCheck_congr`). No word, stock or station shape is decided.
+(`Tile.Construction.Passes.Out.PrefixEffect.detCheck`), on the mask produced by the generator-only
+worklist search `Tile.Construction.Passes.Out.PrefixEffect.activeMask`, which soundness never
+inspects (the pattern of `Tile.Construction.Passes.Out.PrefixEffectBF`); it is evaluated on the four
+parity-`e` tables, and a parity-`o` table, which has the machine tables and header states of the
+parity-`e` table of its side, takes that check (`alpaCheck_congr`). No word, stock or station shape
+is decided.
 -/
 set_option autoImplicit false
 
@@ -151,7 +153,8 @@ theorem column_row (root : Root) (phase : Fin (root.content.n + 1))
     (tr : CbpColumn root.side (root.phaseParity phase.val) (root.phaseStart phase.val)
       (root.phaseWord phase.val).bits c) :
     tr.row = (phaseTrace root phase c).row := by
-  have hM := Tile.Construction.Transport.TrunkTraces.sideTable_machine root.side (root.phaseParity phase.val)
+  have hM := Tile.Construction.Transport.TrunkTraces.sideTable_machine root.side
+      (root.phaseParity phase.val)
   obtain ⟨mask, hdet, hm⟩ := phaseStart_det root phase.val
   have p := hM.outputPath tr.path
   obtain ⟨hscan, hmT⟩ := path_scan hdet p hm
@@ -197,7 +200,8 @@ theorem exit_row (root : Root) (phase : Fin (root.content.n + 1))
     (ex : CbpExit (root.phaseWord phase.val) root.side (root.phaseParity phase.val)
       (root.phaseStart phase.val)) :
     ex.trace.row = (phaseExit root phase).trace.row := by
-  rw [column_row root phase ex.column ex.trace, Tile.Construction.Transport.TrunkTraces.phaseExit_trace,
+  rw [column_row root phase ex.column ex.trace,
+      Tile.Construction.Transport.TrunkTraces.phaseExit_trace,
     exit_column root phase ex]
 
 /-! ## 3. The dispatch CBP pieces are canonical -/

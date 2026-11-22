@@ -38,7 +38,8 @@ theorem resetTile_boundary_source
   change (if d = incomingDir p i then
       some (if i.val = 0 then firstLabel p else edge p (i.val - 1))
     else if hn : i.val + 1 < (points p).length then
-      if d = Tile.Construction.Prefix.NativeReturn.toward ((points p)[i.val]) ((points p)[i.val + 1]'hn)
+      if d = Tile.Construction.Prefix.NativeReturn.toward ((points p)[i.val])
+          ((points p)[i.val + 1]'hn)
         then some (edge p i.val) else none
     else if d = finalDirection p then some (finalLabel p) else none) = _ at h
   by_cases hd : d = incomingDir p i
@@ -71,7 +72,8 @@ theorem resetFork_boundary_source (first : Bool) (d : Direction 3) (b : Boundary
         some (boundaryLabel (if first then .tailFork else .arrive))
       else if d = Tile.Construction.Prefix.Return.zm then
         some (boundaryLabel (if first then .lowerFirst else .lowerMiddle))
-      else if d = Tile.Construction.Prefix.Return.zp then some (boundaryLabel .upper) else none := by
+      else if d = Tile.Construction.Prefix.Return.zp then some (boundaryLabel .upper) else
+                                                              none := by
     cases first <;> rfl
   rw [hf] at h
   by_cases hx : d = Tile.Construction.Prefix.Return.xp

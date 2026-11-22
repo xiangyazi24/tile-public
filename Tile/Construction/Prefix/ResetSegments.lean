@@ -72,7 +72,8 @@ theorem resetPolyline_box {x0 x1 y0 y1 z0 z1 : Int} {ps : List Pt}
 
 /-- A translated box. -/
 theorem ResetBox.resetShift {x0 x1 y0 y1 z0 z1 : Int} {q : Pt} (d : Int)
-    (h : ResetBox x0 x1 y0 y1 z0 z1 q) : ResetBox (x0 + d) (x1 + d) y0 y1 z0 z1 (resetShift d q) := by
+    (h : ResetBox x0 x1 y0 y1 z0 z1 q) : ResetBox (x0 + d) (x1 + d) y0 y1 z0 z1
+        (resetShift d q) := by
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := h
   refine ⟨?_, ?_, h3, h4, h5, h6⟩
   · show x0 + d ≤ q.1 + d
@@ -109,7 +110,8 @@ theorem resetLowerMid_points (p : Parity) :
   cases p <;> rfl
 
 theorem resetWest_points (p : Parity) :
-    (resetWest p).map resetEntryPt = (Tile.Construction.Prefix.Stitch.points .west).map (resetShift 31) := by
+    (resetWest p).map resetEntryPt = (Tile.Construction.Prefix.Stitch.points .west).map
+        (resetShift 31) := by
   cases p <;> rfl
 
 theorem resetMfork_points (p : Parity) : (resetMfork p).map resetEntryPt = [(-1, 8, 5)] := by
@@ -122,21 +124,25 @@ theorem resetHead_points (p : Parity) :
 
 /-! ## Source boxes, from the waypoints -/
 
-theorem tail_points_box : ∀ q ∈ Tile.Construction.Prefix.Stitch.points .tail, ResetBox 0 1 2 8 0 5 q := by
+theorem tail_points_box : ∀ q ∈ Tile.Construction.Prefix.Stitch.points .tail,
+    ResetBox 0 1 2 8 0 5 q := by
   intro q hq
-  simp only [Tile.Construction.Prefix.Stitch.points, Tile.Construction.Prefix.Stitch.tailCorners] at hq
+  simp only [Tile.Construction.Prefix.Stitch.points, Tile.Construction.Prefix.Stitch.tailCorners]
+      at hq
   exact resetPolyline_box (by decide) q (List.mem_of_mem_dropLast hq)
 
 theorem lowerFirst_points_box :
     ∀ q ∈ Tile.Construction.Prefix.Stitch.points .lowerFirst, ResetBox (-1) 1 8 19 (-1) 9 q := by
   intro q hq
-  simp only [Tile.Construction.Prefix.Stitch.points, Tile.Construction.Prefix.Stitch.lowerFirstCorners] at hq
+  simp only [Tile.Construction.Prefix.Stitch.points,
+      Tile.Construction.Prefix.Stitch.lowerFirstCorners] at hq
   exact resetPolyline_box (by decide) q hq
 
 theorem lowerMiddle_points_box :
     ∀ q ∈ Tile.Construction.Prefix.Stitch.points .lowerMiddle, ResetBox (-1) 1 8 19 (-1) 9 q := by
   intro q hq
-  simp only [Tile.Construction.Prefix.Stitch.points, Tile.Construction.Prefix.Stitch.lowerMiddleCorners] at hq
+  simp only [Tile.Construction.Prefix.Stitch.points,
+      Tile.Construction.Prefix.Stitch.lowerMiddleCorners] at hq
   exact resetPolyline_box (by decide) q hq
 
 theorem west_points_box :
@@ -150,7 +156,8 @@ theorem west_points_box :
 theorem head_points_box :
     ∀ q ∈ Tile.Construction.Prefix.ProbeResetLN.points .head, ResetBox (-2) 2 8 25 (-1) 11 q := by
   intro q hq
-  simp only [Tile.Construction.Prefix.ProbeResetLN.points, Tile.Construction.Prefix.Stitch.headCorners] at hq
+  simp only [Tile.Construction.Prefix.ProbeResetLN.points,
+      Tile.Construction.Prefix.Stitch.headCorners] at hq
   exact resetPolyline_box (by decide) q hq
 
 /-! ## Coordinate boxes of the numeric reset pieces -/

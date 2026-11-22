@@ -35,7 +35,8 @@ open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace
 open Tile.Construction.Select.Select Tile.Construction.Passes.Choice
 open Tile.Construction.Native.SelectClassifier Tile.Construction.Labels.SelExhaustion
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock Data.stock Data.rows
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock Data.stock Data.rows
 
 /-- Every actual option is chosen by one of the two driver acts. This is a
 structural consequence of the existing one-or-two-options WF theorem. -/
@@ -157,14 +158,16 @@ theorem owning (o : EvenOccurrence k) :
 /-- The predecessor face is mapped by the installed frame and spelling. -/
 theorem input_face (o : EvenOccurrence k) :
     o.tile o.pred = (o.sourceTile o.sourcePred).map
-      (fun l => Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex k)
+      (fun l =>
+          Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex k)
         (Tile.Construction.Family.SelectSpelling.spell k (false, l))) :=
   render_face k o.sourceTile o.sourcePred
 
 /-- Once the actual source input is established, its installed label is exact. -/
 theorem input_of_source (o : EvenOccurrence k) (l : Label)
     (hl : o.sourceTile o.sourcePred = some l) :
-    o.tile o.pred = some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex k)
+    o.tile o.pred = some (Tile.Construction.Frames.Frozen.label
+        (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex k)
       (Tile.Construction.Family.SelectSpelling.spell k (false, l))) := by
   rw [o.input_face, hl] <;> rfl
 

@@ -10,12 +10,16 @@ public import Tile.Construction.Passes.Delay.DepositFBoundary
 
 
 /-! The actual TRAVEL component excludes all three DELAY query classes.
-The positive TRAVEL gate receiver remains in Tile.Construction.Passes.Delay.DepositTravelBoundary. -/
+The positive TRAVEL gate receiver remains in
+Tile.Construction.Passes.Delay.DepositTravelBoundary. -/
 set_option autoImplicit false
 namespace Tile.Construction.Passes.Delay.DepositTravelQueries
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Passes.Delay.DepositProbeTailBoundary Tile.Construction.Passes.Delay.DepositCatalogForeign Tile.Construction.Passes.Delay.DepositCatalogSources
-open Tile.Construction.Passes.Delay.DepositPrefixForeign Tile.Construction.Passes.Delay.DepositFBoundary
+open Tile.Construction.Passes.Delay.DepositProbeTailBoundary
+open Tile.Construction.Passes.Delay.DepositCatalogForeign
+open Tile.Construction.Passes.Delay.DepositCatalogSources
+open Tile.Construction.Passes.Delay.DepositPrefixForeign
+open Tile.Construction.Passes.Delay.DepositFBoundary
 open Tile.Construction.Travel.TrvRoute
 
 def QueryFree (s : String) : Prop :=
@@ -23,7 +27,8 @@ def QueryFree (s : String) : Prop :=
 
 theorem head_free (s : String) (hs : Head s) : QueryFree s := (head_separated s hs).1
 
-theorem closed_free (s : String) (hs : Tile.Construction.Labels.SourceLabelGrammar.Closed s) : QueryFree s := by
+theorem closed_free (s : String) (hs : Tile.Construction.Labels.SourceLabelGrammar.Closed s) :
+    QueryFree s := by
   intro q r j
   obtain ⟨stem,μ,h⟩ := query_mode q
   unfold framedQuery
@@ -55,30 +60,40 @@ theorem key_prefix (key : Tile.Construction.Travel.TrvKey.Key) :
   | tdn1 => exact ⟨"tdn1",rfl⟩
   | tdn3 => exact ⟨"tdn3",rfl⟩
 
-theorem reset_free (p : Tile.Construction.Passes.Delay.Control.Parity) (key : Tile.Construction.Travel.TrvKey.Key) :
+theorem reset_free (p : Tile.Construction.Passes.Delay.Control.Parity)
+    (key : Tile.Construction.Travel.TrvKey.Key) :
     QueryFree (resetStart p key) := closed_free _ (append_closed _)
 
-theorem tailFork_free (p : Tile.Construction.Passes.Delay.Control.Parity) (key : Tile.Construction.Travel.TrvKey.Key) :
+theorem tailFork_free (p : Tile.Construction.Passes.Delay.Control.Parity)
+    (key : Tile.Construction.Travel.TrvKey.Key) :
     QueryFree (tailFork p key) := by
   obtain ⟨tail,ht⟩ := key_prefix key
   apply head_free
-  cases p <;> dsimp only [tailFork,routeLabel,keyed,Tile.Construction.Travel.TrvSpelling.paritySpell]
+  cases p <;> dsimp only [tailFork,routeLabel,keyed,
+      Tile.Construction.Travel.TrvSpelling.paritySpell]
   all_goals simp only [String.intercalate_singleton,ht]
   all_goals q6foreign_head_tac
 
-theorem nextLaunch_free (p : Tile.Construction.Passes.Delay.Control.Parity) (key : Tile.Construction.Travel.TrvKey.Key) :
+theorem nextLaunch_free (p : Tile.Construction.Passes.Delay.Control.Parity)
+    (key : Tile.Construction.Travel.TrvKey.Key) :
     QueryFree (nextLaunch p key) := by
   apply north_free
   cases key <;> dsimp only [nextLaunch,trvLaunch,delayLaunch,tdmLaunch,tdnLaunch,
-    Tile.Construction.Travel.TrvSpelling.northPortSpell,Tile.Construction.Travel.TrvSpelling.northBase,
-    Tile.Construction.Passes.Delay.NorthSpelling.spell,Tile.Construction.Passes.Delay.NorthSpelling.portSpell,
-    Tile.Construction.Passes.Delay.NorthSpelling.northBase,Tile.Construction.Passes.Tdm.North.lo,Tile.Construction.Passes.Tdm.North.localLab,
-    Tile.Construction.Passes.Tdm.North.baseLab,Tile.Construction.Passes.Tdm.North.rawLab,Tile.Construction.Passes.Tdm.Core.modeSpell]
+    Tile.Construction.Travel.TrvSpelling.northPortSpell,
+        Tile.Construction.Travel.TrvSpelling.northBase,
+    Tile.Construction.Passes.Delay.NorthSpelling.spell,
+        Tile.Construction.Passes.Delay.NorthSpelling.portSpell,
+    Tile.Construction.Passes.Delay.NorthSpelling.northBase,Tile.Construction.Passes.Tdm.North.lo,
+        Tile.Construction.Passes.Tdm.North.localLab,
+    Tile.Construction.Passes.Tdm.North.baseLab,Tile.Construction.Passes.Tdm.North.rawLab,
+        Tile.Construction.Passes.Tdm.Core.modeSpell]
   all_goals repeat (apply char_append)
   all_goals decide
 
 macro "ddtq_route_free" : tactic =>
-  `(tactic| (apply head_free; dsimp only [tailEdge,lowerStart,lowerEdge,westIn,westEdge,westArrive,upperStart,headEdge,routeLabel,keyed]; simp only [String.intercalate_cons_cons,String.intercalate_singleton]; q6foreign_head_tac))
+  `(tactic| (apply head_free; dsimp only [tailEdge,lowerStart,lowerEdge,westIn,westEdge,westArrive,
+      upperStart,headEdge,routeLabel,keyed]; simp only [String.intercalate_cons_cons,
+      String.intercalate_singleton]; q6foreign_head_tac))
 
 abbrev QueryTile (t : PhysicalTile 3 String) : Prop := FaceIn (fun _ => QueryFree) t
 abbrev QueryPiece (xs : List (Position 3 × PhysicalTile 3 String)) : Prop :=
@@ -105,7 +120,8 @@ theorem serialPiece_free (xs : List Pt) (producer : Pt) (incoming : String) (edg
   obtain ⟨i,_,rfl⟩ := List.mem_map.mp hm
   exact serial_free xs producer incoming edge d g i hin hedge hg
 
-theorem tail_piece_free (p : Tile.Construction.Passes.Delay.Control.Parity) (key : Tile.Construction.Travel.TrvKey.Key) (x : Int) :
+theorem tail_piece_free (p : Tile.Construction.Passes.Delay.Control.Parity)
+    (key : Tile.Construction.Travel.TrvKey.Key) (x : Int) :
     QueryPiece (tailPiece p key x) := by
   dsimp only [tailPiece]
   apply serialPiece_free
@@ -113,7 +129,8 @@ theorem tail_piece_free (p : Tile.Construction.Passes.Delay.Control.Parity) (key
   · intro n; ddtq_route_free
   · exact tailFork_free p key
 
-theorem lower_piece_free (p : Tile.Construction.Passes.Delay.Control.Parity) (key : Tile.Construction.Travel.TrvKey.Key)
+theorem lower_piece_free (p : Tile.Construction.Passes.Delay.Control.Parity)
+    (key : Tile.Construction.Travel.TrvKey.Key)
     (first : Bool) (x : Int) : QueryPiece (lowerPiece p key first x) := by
   dsimp only [lowerPiece]
   apply serialPiece_free
@@ -121,7 +138,8 @@ theorem lower_piece_free (p : Tile.Construction.Passes.Delay.Control.Parity) (ke
   · intro n; ddtq_route_free
   · ddtq_route_free
 
-theorem head_piece_free (p : Tile.Construction.Passes.Delay.Control.Parity) (key : Tile.Construction.Travel.TrvKey.Key) :
+theorem head_piece_free (p : Tile.Construction.Passes.Delay.Control.Parity)
+    (key : Tile.Construction.Travel.TrvKey.Key) :
     QueryPiece (headPiece p key) := by
   dsimp only [headPiece]
   apply serialPiece_free
@@ -129,7 +147,8 @@ theorem head_piece_free (p : Tile.Construction.Passes.Delay.Control.Parity) (key
   · intro n; ddtq_route_free
   · exact nextLaunch_free p key
 
-theorem fork_tiles_free (p : Tile.Construction.Passes.Delay.Control.Parity) (key : Tile.Construction.Travel.TrvKey.Key) :
+theorem fork_tiles_free (p : Tile.Construction.Passes.Delay.Control.Parity)
+    (key : Tile.Construction.Travel.TrvKey.Key) :
     QueryTile (tailForkTile p key) ∧ QueryTile (middleForkTile p key) := by
   constructor
   all_goals intro e s h
@@ -141,14 +160,16 @@ theorem fork_tiles_free (p : Tile.Construction.Passes.Delay.Control.Parity) (key
   · simp only [middleForkTile] at h
     split_ifs at h <;> cases h <;> ddtq_route_free
 
-theorem west_piece_free (p : Tile.Construction.Passes.Delay.Control.Parity) (key : Tile.Construction.Travel.TrvKey.Key) (x : Int) :
+theorem west_piece_free (p : Tile.Construction.Passes.Delay.Control.Parity)
+    (key : Tile.Construction.Travel.TrvKey.Key) (x : Int) :
     QueryPiece (westPiece p key x) := by
   intro m hm e s h
   obtain ⟨i,_,rfl⟩ := List.mem_map.mp hm
   dsimp only [westTile] at h
   split_ifs at h <;> cases h <;> ddtq_route_free
 
-theorem route_piece_free (p : Tile.Construction.Passes.Delay.Control.Parity) (key : Tile.Construction.Travel.TrvKey.Key) (n : Fin 5) :
+theorem route_piece_free (p : Tile.Construction.Passes.Delay.Control.Parity)
+    (key : Tile.Construction.Travel.TrvKey.Key) (n : Fin 5) :
     QueryPiece (routePiece p key n) := by
   unfold routePiece
   simp only [queryPiece_append]
@@ -167,19 +188,22 @@ theorem route_piece_free (p : Tile.Construction.Passes.Delay.Control.Parity) (ke
       exact (fork_tiles_free p key).2
     exact hs m hm
 
-theorem source_free (t : PhysicalTile 3 String) (ht : t ∈ Tile.Construction.Travel.TrvFamily.trvFamily.stock) :
+theorem source_free (t : PhysicalTile 3 String) (ht : t ∈
+    Tile.Construction.Travel.TrvFamily.trvFamily.stock) :
     QueryTile t := by
   rcases (Tile.Construction.Travel.TrvFamily.mem_trvFamily_stock_iff t).mp ht with hs | hs
   · obtain ⟨p,s,b,q,hm⟩ := (Tile.Construction.Travel.TrvStation.mem_stationFamily_stock_iff t).mp hs
     intro e l hf
-    obtain ⟨a,rfl⟩ := Tile.Construction.Passes.Delay.TrvStationExclusion.station_face_closed p s b q t hm e l hf
+    obtain ⟨a,rfl⟩ := Tile.Construction.Passes.Delay.TrvStationExclusion.station_face_closed p s b q
+        t hm e l hf
     exact closed_free _ (append_closed _)
   · obtain ⟨i,rfl⟩ := Tile.Construction.Family.Family.mem_stock.mp hs
     exact route_piece_free i.1.1 i.1.2.1 i.1.2.2 _ (List.getElem_mem i.2.isLt)
 
 /-- Complete query exclusion for the actual framed TRAVEL component. -/
 theorem trv_query_empty (j r : Fin 4) (q : Query) (e : Direction 3) :
-    (Tile.Construction.Passes.Delay.DepositTravelBoundary.trvComponent j).fibre e (some (framedQuery q r)) = ∅ := by
+    (Tile.Construction.Passes.Delay.DepositTravelBoundary.trvComponent j).fibre e
+        (some (framedQuery q r)) = ∅ := by
   apply Finset.eq_empty_iff_forall_notMem.mpr
   intro t ht
   obtain ⟨hs,hf⟩ := Tile.Construction.Family.Family.mem_fibre.mp ht

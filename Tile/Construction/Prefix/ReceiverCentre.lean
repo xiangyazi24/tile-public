@@ -9,10 +9,12 @@ import Tile.Construction.Prefix.Source
 # The decoder centre of a receiver context
 
 The decoder centre `ReceiverContext.centre` of a receiver is the prime layout centre of its block:
-the cell at offset `Tile.Construction.Model.Repr.centerOff n` of the block `Tile.Construction.Encoding.GridLayout.slice.embed receiver` at the
-native scale `Tile.Construction.Model.Repr.blockScale n` (`n` the number of tiles of the target code).  The scale and
-centre of the fixed code data are those of `Tile.Construction.Seed.CodeBuilderGeometry.ofCanonicalGeometry`, so the
-identity holds by unfolding the definitions.
+the cell at offset `Tile.Construction.Model.Repr.centerOff n` of the block
+`Tile.Construction.Encoding.GridLayout.slice.embed receiver` at the native scale
+`Tile.Construction.Model.Repr.blockScale n` (`n` the number of tiles of the target code).  The scale
+and centre of the fixed code data are those of
+`Tile.Construction.Seed.CodeBuilderGeometry.ofCanonicalGeometry`, so the identity holds by unfolding
+the definitions.
 -/
 
 set_option autoImplicit false
@@ -28,7 +30,8 @@ variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.
 theorem context_centre (context : ReceiverContext code) :
     context.centre hcode hseed =
       Blocks.cellOf (Tile.Construction.Model.Repr.blockScale code.tiles.length)
-        (Tile.Construction.Encoding.GridLayout.slice.embed context.receiver) (Tile.Construction.Model.Repr.centerOff code.tiles.length) := rfl
+        (Tile.Construction.Encoding.GridLayout.slice.embed context.receiver)
+            (Tile.Construction.Model.Repr.centerOff code.tiles.length) := rfl
 
 end Tile.Construction.Prefix.ReceiverCentre
 

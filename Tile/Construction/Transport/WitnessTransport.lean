@@ -29,10 +29,14 @@ open Tile.Construction.Tower.History Tile.Construction.Prefix.DecoderWitness
 
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
   {block : Position 2} {target : TileType 2 (GluePort code.Label)}
@@ -47,11 +51,14 @@ theorem layout_entry (d : Fin 4) (k : Nat)
 
 /-- The physical cell of a witness cell. -/
 abbrev cellPos (block : Position 2)
-    (cell : Blocks.Offset 3 (Tile.Construction.Model.Repr.blockScale code.tiles.length)) : Position 3 :=
-  Blocks.cellOf (Tile.Construction.Model.Repr.blockScale code.tiles.length) (Tile.Construction.Encoding.GridLayout.slice.embed block) cell
+    (cell : Blocks.Offset 3 (Tile.Construction.Model.Repr.blockScale code.tiles.length)) :
+        Position 3 :=
+  Blocks.cellOf (Tile.Construction.Model.Repr.blockScale code.tiles.length)
+      (Tile.Construction.Encoding.GridLayout.slice.embed block) cell
 
 /-- **WitnessPersist.** A witness moves to every state agreeing with its state on its cells. -/
-def _root_.Tile.Construction.Prefix.DecoderWitness.ExactDecoderWitness.transport {s : (simulator code hcode hseed).State}
+def _root_.Tile.Construction.Prefix.DecoderWitness.ExactDecoderWitness.transport
+    {s : (simulator code hcode hseed).State}
     (w : ExactDecoderWitness code hcode hseed s block target)
     (s' : (simulator code hcode hseed).State)
     (h : ∀ cell ∈ w.cells, s'.1 (cellPos block cell) = s.1 (cellPos block cell)) :
@@ -84,7 +91,8 @@ def _root_.Tile.Construction.Prefix.DecoderWitness.ExactDecoderWitness.transport
           exact entry_eq)
 
 /-- Transport keeps the cells. -/
-theorem _root_.Tile.Construction.Prefix.DecoderWitness.ExactDecoderWitness.cells_transport {s : (simulator code hcode hseed).State}
+theorem _root_.Tile.Construction.Prefix.DecoderWitness.ExactDecoderWitness.cells_transport
+    {s : (simulator code hcode hseed).State}
     (w : ExactDecoderWitness code hcode hseed s block target)
     (s' : (simulator code hcode hseed).State)
     (h : ∀ cell ∈ w.cells, s'.1 (cellPos block cell) = s.1 (cellPos block cell)) :
@@ -92,7 +100,8 @@ theorem _root_.Tile.Construction.Prefix.DecoderWitness.ExactDecoderWitness.cells
   cases w <;> rfl
 
 /-- **A witness of the final assembly moves to every substate in which its cells are occupied.** -/
-def _root_.Tile.Construction.Prefix.DecoderWitness.ExactDecoderWitness.of_present {finish : (simulator code hcode hseed).State}
+def _root_.Tile.Construction.Prefix.DecoderWitness.ExactDecoderWitness.of_present
+    {finish : (simulator code hcode hseed).State}
     (w : ExactDecoderWitness code hcode hseed finish block target)
     (st : (simulator code hcode hseed).State)
     (hsub : Configuration.IsSubconfiguration st.1 finish.1)
@@ -103,7 +112,8 @@ def _root_.Tile.Construction.Prefix.DecoderWitness.ExactDecoderWitness.of_presen
     | none => exact absurd hst (hpres cell hcell)
     | some t => exact (hsub _ _ hst).symm)
 
-theorem _root_.Tile.Construction.Prefix.DecoderWitness.ExactDecoderWitness.cells_of_present {finish : (simulator code hcode hseed).State}
+theorem _root_.Tile.Construction.Prefix.DecoderWitness.ExactDecoderWitness.cells_of_present
+    {finish : (simulator code hcode hseed).State}
     (w : ExactDecoderWitness code hcode hseed finish block target)
     (st : (simulator code hcode hseed).State)
     (hsub : Configuration.IsSubconfiguration st.1 finish.1)
@@ -112,11 +122,14 @@ theorem _root_.Tile.Construction.Prefix.DecoderWitness.ExactDecoderWitness.cells
   w.cells_transport st _
 
 /-- **ReprDecode.** A witness in a state is the exact represented value of its block. -/
-theorem _root_.Tile.Construction.Prefix.DecoderWitness.ExactDecoderWitness.represented_eq {st : (simulator code hcode hseed).State}
+theorem _root_.Tile.Construction.Prefix.DecoderWitness.ExactDecoderWitness.represented_eq
+    {st : (simulator code hcode hseed).State}
     (w : ExactDecoderWitness code hcode hseed st block target) :
-    (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice st.1 block = some target := by
+    (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice st.1
+        block = some target := by
   have hR : representation code hcode hseed =
-      (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).toRepresentation (targetDim := 2) :=
+      (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).toRepresentation
+          (targetDim := 2) :=
     Tile.Construction.Platform.Construction.representation_eq code hcode hseed 0 []
   rw [hR]
   exact w.decode

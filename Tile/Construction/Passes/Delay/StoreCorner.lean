@@ -253,7 +253,8 @@ theorem readerCornerPrefix_route (S : System 3 Label)
     (hpre : RouteOK S (canonicalIndex S.tileSet) A (readerBridgePrefix μ p s b))
     (hvacant : pos (storeX p) (sourceStartY b) 2 ∉ A) :
     RouteOK S (canonicalIndex S.tileSet) A (readerCornerPrefix μ p s b) := by
-  let B := Tile.Construction.Passes.Delay.IndexedRoute.occupiedAfter A (readerBridgePrefix μ p s b).dropLast
+  let B := Tile.Construction.Passes.Delay.IndexedRoute.occupiedAfter A
+      (readerBridgePrefix μ p s b).dropLast
   have hp : pos (storeX p) (sourceStartY b) 0 ∈ B := by
     rw [Tile.Construction.Passes.Delay.IndexedRoute.mem_occupiedAfter]
     right

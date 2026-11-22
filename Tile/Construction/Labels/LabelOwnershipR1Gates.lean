@@ -158,17 +158,20 @@ def allows (j : Fin 4) (_e : Direction 3) (l : String) : Prop :=
 theorem source_sound (j : Fin 4) (e : Direction 3) (l : String)
     (h : Tile.Construction.Frames.FrozenBgate.sourceKey j e = some l) :
     l = "c43-r1-RET:ret[D,gate]" ∨ l = Tile.Construction.Frames.FrozenBgate.bfLaunch j := by
-  unfold Tile.Construction.Frames.FrozenBgate.sourceKey Tile.Construction.Family.FamiliesSmall.mk at h
+  unfold Tile.Construction.Frames.FrozenBgate.sourceKey Tile.Construction.Family.FamiliesSmall.mk
+      at h
   split_ifs at h <;> simp_all
 
 /-- Physical rotation preserves the source grammar while adding its frame suffix. -/
 theorem frameKey_sound (j : Fin 4) (e : Direction 3) (l : String)
     (h : Tile.Construction.Frames.FrozenBgate.frameKey j e = some l) : allows j e l := by
   change (Tile.Construction.Frames.FrozenBgate.sourceKey j
-    ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow j.val)).symm e)).map
+    ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow j.val)).symm
+        e)).map
       (Tile.Construction.Frames.Frozen.label j) = some l at h
   cases hs : Tile.Construction.Frames.FrozenBgate.sourceKey j
-    ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow j.val)).symm e) with
+    ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow j.val)).symm
+        e) with
   | none => simp [hs] at h
   | some s =>
     have hl : Tile.Construction.Frames.Frozen.label j s = l := by simpa [hs] using h
@@ -187,7 +190,8 @@ theorem sound (j : Fin 4) :
   exact frameKey_sound j e l h
 
 /-- The frame-zero catalog branch obeys the same two-production grammar. -/
-theorem zero_sound : Tile.Construction.Family.FamiliesSmall.bgateFamily.FaceLabelsIn (allows 0) := by
+theorem zero_sound : Tile.Construction.Family.FamiliesSmall.bgateFamily.FaceLabelsIn
+    (allows 0) := by
   intro i e l h
   have hi : i.val = Tile.Construction.Family.FamiliesSmall.bgateKey := by
     simpa only [List.mem_toFinset, List.mem_singleton] using i.property
@@ -206,7 +210,8 @@ def sideAllows (side outer : Fin 4) (e : Direction 3) (l : String) : Prop :=
 
 /-- All sixteen side/outer-frame gate instances share one source proof. -/
 theorem side_sound (side outer : Fin 4) :
-    (Tile.Construction.Frames.FrozenBgateSides.family side outer).FaceLabelsIn (sideAllows side outer) := by
+    (Tile.Construction.Frames.FrozenBgateSides.family side outer).FaceLabelsIn
+        (sideAllows side outer) := by
   intro i e l h
   have hi : i.val = Tile.Construction.Frames.FrozenBgateSides.key side outer := by
     simpa only [List.mem_toFinset, List.mem_singleton] using i.property
@@ -238,7 +243,8 @@ theorem installed_sound (j : Fin 4) :
 theorem installed_side_sound (side outer : Fin 4) :
     (Tile.Construction.Labels.Inventory.r5Inventory.family (.bgateSide side outer)).FaceLabelsIn
       (sideAllows side outer) := by
-  change (Tile.Construction.Frames.FrozenBgateSides.family side outer).FaceLabelsIn (sideAllows side outer)
+  change (Tile.Construction.Frames.FrozenBgateSides.family side outer).FaceLabelsIn
+      (sideAllows side outer)
   exact side_sound side outer
 
 #print axioms installed_sound

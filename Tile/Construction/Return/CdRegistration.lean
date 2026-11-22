@@ -11,17 +11,20 @@ import Tile.Construction.Native.CD
 # SourceRegistration: births whose raw parent is a non-terminal CD role
 
 The receiver's C′/D′ list is the installed image of the checked route C′/D′:
-`cdMoves = (routeM k).map (cdPlace, nativeCd side)` (`Tile.Construction.Intake.PreEntryScript.cd_moves_eq`), with
-`cdPlace` the CD placement (direction map `rotD 2 side`, `cd_place_step`) and `nativeCd side` the
-KONN-patched native C′/D′ spelling.  The route is certified in the C′/D′ reference stock
-relative to the C′/D′ blockers (`Tile.Construction.Return.CdNativeJ.routeOK_ref`); every entry before the final gate is
-a C′/D′ source role (`Tile.Construction.Return.CdNativeJ.bodyM_role`).
+`cdMoves = (routeM k).map (cdPlace, nativeCd side)`
+(`Tile.Construction.Intake.PreEntryScript.cd_moves_eq`), with `cdPlace` the CD placement (direction
+map `rotD 2 side`, `cd_place_step`) and `nativeCd side` the KONN-patched native C′/D′ spelling.  The
+route is certified in the C′/D′ reference stock relative to the C′/D′ blockers
+(`Tile.Construction.Return.CdNativeJ.routeOK_ref`); every entry before the final gate is a C′/D′
+source role (`Tile.Construction.Return.CdNativeJ.bodyM_role`).
 
 **Whole-U* receiver transfer** (`cd_star_receiver`).  A spelled C′/D′ port label is in the RET
-namespace, so a U* tile receiving it is in U5 (`Tile.Construction.Tower.StarTransfer.star_fibre_subset_seam`, no
-fresh deposit tile carries an outgoing head); the existing C′/D′ ownership law
-(`Owners.cdOwned`) makes it the spelling of a reference tile, and the spelling relation
-(`Tile.Construction.Return.CdInstalledRepair.cdSpellRel_native`) makes that tile a reference receiver of the same face.
+namespace, so a U* tile receiving it is in U5
+(`Tile.Construction.Tower.StarTransfer.star_fibre_subset_seam`, no fresh deposit tile carries an
+outgoing head); the existing C′/D′ ownership law (`Owners.cdOwned`) makes it the spelling of a
+reference tile, and the spelling relation
+(`Tile.Construction.Return.CdInstalledRepair.cdSpellRel_native`) makes that tile a reference
+receiver of the same face.
 
 **Receiver contact** (`cd_contact`).  At a non-terminal CD index the route step gives the exit
 face with the next route tile as its only reference receiver; every other face looks at a C′/D′
@@ -35,45 +38,61 @@ set_option autoImplicit false
 namespace Tile.Construction.Return.CdRegistration
 
 open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep Tile.Construction.Select.SeamLifts
-open Tile.Construction.Select.InteriorLift Tile.Construction.Tower.PredCell Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Select.SeamLifts
+open Tile.Construction.Select.InteriorLift Tile.Construction.Tower.PredCell
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
 open Tile.Construction.Return.RetNativeJ (rotD)
 open Tile.Construction.Race.Labels (OutHead)
 open Tile.Construction.Return.RetLabels (RetNs)
 
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 /-! ## 1. Whole-U* receivers of a C′/D′ role face -/
 
-theorem cd_spell_rel (s : Fin 4) : Tile.Construction.Native.GateFibre4.CdSpellRel s (Tile.Construction.Native.BoardS.nativeCd s) := by
+theorem cd_spell_rel (s : Fin 4) : Tile.Construction.Native.GateFibre4.CdSpellRel s
+    (Tile.Construction.Native.BoardS.nativeCd s) := by
   rw [Tile.Construction.Native.CD.nativeCd_eq_repaired]
-  exact Tile.Construction.Return.CdInstalledRepair.cdSpellRel_native Tile.Construction.Native.CD.start_shape92 s
+  exact Tile.Construction.Return.CdInstalledRepair.cdSpellRel_native
+      Tile.Construction.Native.CD.start_shape92 s
 
 /-- **Whole-U* receiver transfer.**  A U* tile in positive contact with the installed spelling of
 a C′/D′ role, on the image of face `d`, is the installed spelling of a reference receiver of
 face `d` of that role. -/
 theorem cd_star_receiver (s : Fin 4) (r : Tile.Construction.Labels.CDprime.Role) (d : Direction 3)
-    (x : PhysicalTile 3 String) (hx : x ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
+    (x : PhysicalTile 3 String)
+        (hx : x ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
     (hpos : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
-      (Tile.Construction.Native.BoardS.nativeCd s (Tile.Construction.Labels.CDprime.sourceFaces r)) x (rotD 2 s d)) :
-    ∃ t, t ∈ incomingTiles Tile.Construction.Return.CdNativeJ.refSys (Tile.Construction.Labels.CDprime.sourceFaces r) d ∧
+      (Tile.Construction.Native.BoardS.nativeCd s (Tile.Construction.Labels.CDprime.sourceFaces r))
+          x (rotD 2 s d)) :
+    ∃ t, t ∈ incomingTiles Tile.Construction.Return.CdNativeJ.refSys
+        (Tile.Construction.Labels.CDprime.sourceFaces r) d ∧
       x = Tile.Construction.Native.BoardS.nativeCd s t := by
   obtain ⟨l, hX, hT⟩ := Tile.Construction.Orientation.Projection.positive_faces _ _ _ hpos
-  have hsome : (Tile.Construction.Native.BoardS.nativeCd s (Tile.Construction.Labels.CDprime.sourceFaces r) (rotD 2 s d)).isSome := by
+  have hsome : (Tile.Construction.Native.BoardS.nativeCd s
+      (Tile.Construction.Labels.CDprime.sourceFaces r) (rotD 2 s d)).isSome := by
     rw [hX]
     rfl
   have hface : x (rotD 2 s d).opposite =
-      Tile.Construction.Native.BoardS.nativeCd s (Tile.Construction.Labels.CDprime.sourceFaces r) (rotD 2 s d) := hT.trans hX.symm
+      Tile.Construction.Native.BoardS.nativeCd s (Tile.Construction.Labels.CDprime.sourceFaces r)
+          (rotD 2 s d) := hT.trans hX.symm
   have hX' := hX
-  rw [Tile.Construction.Family.Owners.nativeCd_role, Tile.Construction.Return.CdCoherence.spellCD_face] at hX'
+  rw [Tile.Construction.Family.Owners.nativeCd_role,
+      Tile.Construction.Return.CdCoherence.spellCD_face] at hX'
   obtain ⟨p, -, hl⟩ := Option.map_eq_some_iff.mp hX'
   rw [Tile.Construction.Family.Owners.cdLabel_eq] at hl
-  have hR : RetNs ("c43-r1-ret[" ++ Tile.Construction.Return.CdInstalledRepair.portBody p ++ "]") := by
+  have hR : RetNs ("c43-r1-ret[" ++ Tile.Construction.Return.CdInstalledRepair.portBody p ++
+      "]") := by
     unfold RetNs
     rw [String.toList_append, String.toList_append, List.append_assoc]
     exact List.prefix_append _ _
@@ -81,8 +100,10 @@ theorem cd_star_receiver (s : Fin 4) (r : Tile.Construction.Labels.CDprime.Role)
     rw [← hl]
     exact ((Tile.Construction.Return.RetContact.outHead_of_retNs hR).append _).append _
   have hseam : x ∈ Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock :=
-    (Tile.Construction.Family.Inventory.mem_fibre.mp (Tile.Construction.Tower.StarTransfer.star_fibre_subset_seam _ l
-      (fun u hu he => Tile.Construction.Race.Labels.OutHead.ne hOut (Tile.Construction.Race.Labels.N_foreign u hu _ l he) rfl)
+    (Tile.Construction.Family.Inventory.mem_fibre.mp
+        (Tile.Construction.Tower.StarTransfer.star_fibre_subset_seam _ l
+      (fun u hu he => Tile.Construction.Race.Labels.OutHead.ne hOut
+          (Tile.Construction.Race.Labels.N_foreign u hu _ l he) rfl)
       (Tile.Construction.Family.Inventory.mem_fibre.mpr ⟨hx, hT⟩))).1
   obtain ⟨t, ht, htx⟩ := Tile.Construction.Family.Owners.cdOwned s r d x hseam hface hsome
   refine ⟨t, ?_, htx.symm⟩
@@ -96,12 +117,14 @@ theorem cd_star_receiver (s : Fin 4) (r : Tile.Construction.Labels.CDprime.Role)
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
 /-- The installed transport of a reference C′/D′ move. -/
-def placeMove (r : ReceiverContext code) (a : PhysicalMove 3 Tile.Construction.Labels.CDprime.Port) :
+def placeMove (r : ReceiverContext code) (a : PhysicalMove 3
+    Tile.Construction.Labels.CDprime.Port) :
     Tile.Construction.Passes.Out.OutgoingSource.StringMove :=
   (r.cdPlace hcode hseed a.1, Tile.Construction.Native.BoardS.nativeCd r.side a.2)
 
 theorem route_length (r : ReceiverContext code) :
-    (Tile.Construction.Return.CdNativeJ.routeM r.cdWidth).length = (r.cdMoves hcode hseed).length := by
+    (Tile.Construction.Return.CdNativeJ.routeM r.cdWidth).length =
+        (r.cdMoves hcode hseed).length := by
   rw [Tile.Construction.Intake.PreEntryScript.cd_moves_eq, List.length_map]
 
 theorem moves_get (r : ReceiverContext code) (i : ℕ) (hi : i < (r.cdMoves hcode hseed).length) :
@@ -118,7 +141,8 @@ theorem moves_get (r : ReceiverContext code) (i : ℕ) (hi : i < (r.cdMoves hcod
 
 theorem moves_take (r : ReceiverContext code) (i : ℕ) :
     (r.cdMoves hcode hseed).take i =
-      ((Tile.Construction.Return.CdNativeJ.routeM r.cdWidth).take i).map (placeMove (hcode := hcode) (hseed := hseed) r) := by
+      ((Tile.Construction.Return.CdNativeJ.routeM r.cdWidth).take i).map
+          (placeMove (hcode := hcode) (hseed := hseed) r) := by
   rw [Tile.Construction.Intake.PreEntryScript.cd_moves_eq, ← List.map_take]
   rfl
 
@@ -130,7 +154,8 @@ theorem route_role (r : ReceiverContext code) (i : ℕ)
       Tile.Construction.Labels.CDprime.sourceFaces role := by
   have hb : i < (Tile.Construction.Return.CdNativeJ.bodyM r.cdWidth).length := by
     have h := route_length (hcode := hcode) (hseed := hseed) r
-    rw [Tile.Construction.Return.CdNativeJ.routeM_eq, List.length_append, List.length_singleton] at h
+    rw [Tile.Construction.Return.CdNativeJ.routeM_eq, List.length_append, List.length_singleton]
+        at h
     omega
   have hget : (Tile.Construction.Return.CdNativeJ.routeM r.cdWidth)[i]'(by
       rw [route_length (hcode := hcode) (hseed := hseed)]; omega) =
@@ -142,7 +167,8 @@ theorem route_role (r : ReceiverContext code) (i : ℕ)
 
 theorem place_nbr (r : ReceiverContext code) (p : Position 3) (d : Direction 3) :
     nbr (r.cdPlace hcode hseed p) (rotD 2 r.side d) = r.cdPlace hcode hseed (nbr p d) :=
-  (Tile.Construction.Intake.PreEntryScript.cd_place_step (hcode := hcode) (hseed := hseed) r p d).symm
+  (Tile.Construction.Intake.PreEntryScript.cd_place_step (hcode := hcode) (hseed := hseed) r p
+      d).symm
 
 /-! ## 3. Blocked cells of a CD role -/
 
@@ -158,7 +184,8 @@ theorem blocker_mem_Blk (r : ReceiverContext code) (i : Fin (r.cdMoves hcode hse
   apply List.mem_append_left
   change _ ∈ (needs hcode hseed (.receiver r .cd)).map Need.position
   unfold needs
-  have need : (⟨.cut, r.cdPlace hcode hseed (Tile.Construction.Passes.Out.BtermLiftJ.P pt)⟩ : Need) ∈
+  have need : (⟨.cut, r.cdPlace hcode hseed (Tile.Construction.Passes.Out.BtermLiftJ.P pt)⟩ :
+      Need) ∈
       receiverNeeds hcode hseed r .cd := by
     unfold receiverNeeds
     exact List.mem_map.mpr ⟨pt, hpt, rfl⟩
@@ -200,12 +227,14 @@ theorem cd_contact (r : ReceiverContext code) (i : Fin (r.cdMoves hcode hseed).l
   dsimp only [placeMove] at hpos
   rw [hrole] at hpos
   obtain ⟨t, ht, hxt⟩ := cd_star_receiver r.side role d x hx hpos
-  obtain ⟨occ', out, hstep, hocc⟩ := Tile.Construction.Return.RetRegistration.routeOK_step_occ _ _ i.val hi1
+  obtain ⟨occ', out, hstep, hocc⟩ := Tile.Construction.Return.RetRegistration.routeOK_step_occ _ _
+      i.val hi1
     (Tile.Construction.Return.CdNativeJ.routeOK_ref r.cdWidth)
   have hinc : ∀ dir, indexedIncoming Tile.Construction.Return.CdNativeJ.refSys
       (canonicalIndex Tile.Construction.Return.CdNativeJ.refSys.tileSet)
       ((Tile.Construction.Return.CdNativeJ.routeM r.cdWidth)[i.val]'(by omega)).2 dir =
-      incomingTiles Tile.Construction.Return.CdNativeJ.refSys (Tile.Construction.Labels.CDprime.sourceFaces role) dir := by
+      incomingTiles Tile.Construction.Return.CdNativeJ.refSys
+          (Tile.Construction.Labels.CDprime.sourceFaces role) dir := by
     intro dir
     rw [indexedIncoming_eq_incomingTiles _ _ (canonicalIndex_checkB _), hrole]
   by_cases hd : d = out
@@ -226,7 +255,8 @@ theorem cd_contact (r : ReceiverContext code) (i : Fin (r.cdMoves hcode hseed).l
   · left
     rcases hstep.2.2.2 d hd with hocc' | hempty
     · change nbr (r.cdPlace hcode hseed
-        ((Tile.Construction.Return.CdNativeJ.routeM r.cdWidth)[i.val]'(by omega)).1) (rotD 2 r.side d) ∈ _
+        ((Tile.Construction.Return.CdNativeJ.routeM r.cdWidth)[i.val]'(by omega)).1)
+            (rotD 2 r.side d) ∈ _
       rw [place_nbr]
       rcases hocc _ hocc' with hb | hpr
       · exact blocker_mem_Blk (hcode := hcode) (hseed := hseed) r i _ hb

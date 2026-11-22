@@ -19,7 +19,8 @@ The receiver's encoded, already represented source is `SourceEncoded`.  For a re
 anchored at an exposed seed branch it is proved here (`seed_sourceEncoded`).  For a
 receiver fed by an earlier TRAVEL route it is the sender bridge of lane (A), the single
 residual `hTravel` below.  The site-bit residual `SiteBitsZero` of
-`Tile.Construction.Invariant.FirstDecodeChronology` follows from the same encoding (`siteBitsZero_of_encodes`).
+`Tile.Construction.Invariant.FirstDecodeChronology` follows from the same encoding
+(`siteBitsZero_of_encodes`).
 
 * `encodes_site_zero`: an encoded SELECT row reads `0` at every advertised site bit;
 * `takeAuthAt_of`: `TakeAuthAt` at the event;
@@ -35,7 +36,9 @@ open Tile.ATAM Tile.Geometry Tile.Simulation
 open Tile.Construction.Native.CommitDecoder
 open Tile.Construction.Native.CommitLegal
 open Tile.Construction.Encoding.SideEncoder (bindingSet)
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Invariant.ParentPresent Tile.Construction.Invariant.SourceAncestry Tile.Construction.Invariant.FirstDecodeLocal
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Invariant.ParentPresent Tile.Construction.Invariant.SourceAncestry
+open Tile.Construction.Invariant.FirstDecodeLocal
   Tile.Construction.Invariant.FirstDecodeChronology Tile.Construction.Invariant.ReceiverInput
 open Tile.Construction.Passes.Out.OutgoingSource.PaperStatic
 
@@ -77,14 +80,17 @@ theorem encodes_site_zero {W : Nat} {v : List Bool} {p : Nat} {s : Fin 4}
     (Tile.Construction.Select.CarriedWordSelection.codeContent_wf code hcode dig cb probe) W hF.1 hw
     (Tile.Construction.Passes.Out.CarriedWord.selInMarks (p, s)) (a + 1) ⟨by omega, by
       show a + 1 ≤ code.tiles.length; omega⟩ ⟨b, hb4⟩ j hjn
-  have hcn : (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig cb probe).n = n := rfl
+  have hcn : (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig cb probe).n =
+      n := rfl
   rw [hcn, hkey] at hW
-  simp only [Tile.Construction.Passes.Out.CarriedWord.selInMarks, reduceCtorEq, decide_false, Bool.and_false] at hW
+  simp only [Tile.Construction.Passes.Out.CarriedWord.selInMarks, reduceCtorEq, decide_false,
+      Bool.and_false] at hW
   exact (List.getElem_eq_iff hlt).mpr hW
 
 /-- The encoding of a receiver's input gives `SiteBitsZero` for its normalized word. -/
 theorem siteBitsZero_of_encodes (context : ReceiverContext code) {p : Nat} {s : Fin 4}
-    (hEnc : Tile.Construction.Select.Payload.Encodes code hcode (Tile.Construction.Model.Scale.widths code.tiles.length).1
+    (hEnc : Tile.Construction.Select.Payload.Encodes code hcode
+        (Tile.Construction.Model.Scale.widths code.tiles.length).1
       context.original.bits p s) :
     SiteBitsZero context := by
   intro j hj hlt
@@ -96,10 +102,13 @@ BEFORE state, one `segDir` step from the receiving block. -/
 def SourceEncoded (before : (simulator code hcode hseed).State)
     (context : ReceiverContext code) : Prop :=
   ∃ (p : Nat) (s : Fin 4)
-    (hEnc : Tile.Construction.Select.Payload.Encodes code hcode (Tile.Construction.Model.Scale.widths code.tiles.length).1
+    (hEnc : Tile.Construction.Select.Payload.Encodes code hcode
+        (Tile.Construction.Model.Scale.widths code.tiles.length).1
       context.original.bits p s),
-    (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice before.1
-      (Position.translate (Tile.Construction.Select.CarriedWordSelection.segDir s).step context.receiver) =
+    (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice
+        before.1
+      (Position.translate (Tile.Construction.Select.CarriedWordSelection.segDir s).step
+          context.receiver) =
         some (Tile.Construction.Select.CarriedWordSelection.recTile code p hEnc.1)
 
 /-- **The seed branch supplies its source.** -/
@@ -109,13 +118,16 @@ theorem seed_sourceEncoded (before : (simulator code hcode hseed).State)
     (hanch : SeedAnchored (hcode := hcode) (hseed := hseed) context) :
     SourceEncoded code hcode hseed before context := by
   obtain ⟨anchor, hword, hrecv, -⟩ := hanch
-  have hEnc : Tile.Construction.Select.Payload.Encodes code hcode (Tile.Construction.Model.Scale.widths code.tiles.length).1
+  have hEnc : Tile.Construction.Select.Payload.Encodes code hcode
+      (Tile.Construction.Model.Scale.widths code.tiles.length).1
       context.original.bits ((nativeSeedInput code hseed).tileId + 1)
       (Tile.Construction.Seed.MacroSeedLane.sideIdx anchor.branch) := by
-    rw [hword]; exact Tile.Construction.Seed.Receiver.seed_word_encodes code hcode hseed anchor.branch
+    rw [hword]; exact Tile.Construction.Seed.Receiver.seed_word_encodes code hcode hseed
+        anchor.branch
   refine ⟨_, _, hEnc, ?_⟩
   rw [hrecv, Tile.Construction.Seed.Receiver.seed_recTile code hcode hseed hEnc.1]
-  exact Tile.Construction.Seed.Receiver.seed_source_represented code hcode hseed anchor.branch before hbefore
+  exact Tile.Construction.Seed.Receiver.seed_source_represented code hcode hseed anchor.branch
+      before hbefore
 
 /-- Every registered receiver of an authenticated history has an encoded source, given the
 lane-(A) residual for the receivers fed by an earlier TRAVEL route. -/
@@ -151,24 +163,29 @@ theorem takeAuthAt_of (hclass : TakeClassification code hcode hseed)
       Tile.Construction.Encoding.GridLayout.slice event := by
   intro q d k t howner hbirth hentry
   have hL := Tile.Construction.Platform.Construction.layout_eq_positional code hcode hseed 0 []
-  have hst : (layoutStar code hcode hseed).station = Tile.Construction.Select.Sites.station code.tiles.length := by
+  have hst : (layoutStar code hcode hseed).station =
+      Tile.Construction.Select.Sites.station code.tiles.length := by
     rw [layoutStar, hL]; rfl
   have hcount : (layoutStar code hcode hseed).entryCount d =
       Tile.Construction.Select.Sites.siteCount code.tiles.length := by
     rw [layoutStar, hL]; rfl
   have htk : (layoutStar code hcode hseed).IsTake d k event.tile =
-      Tile.Construction.Take.Prime.TakePrime (Tile.Construction.Seed.MacroSeedLane.sideIdx d) k event.tile := by
+      Tile.Construction.Take.Prime.TakePrime (Tile.Construction.Seed.MacroSeedLane.sideIdx d) k
+          event.tile := by
     rw [layoutStar, hL]; rfl
   have hent : (layoutStar code hcode hseed).entry d k
       (Blocks.extract (Tile.Construction.Model.Repr.blockScale code.tiles.length) before.1
-        (Tile.Construction.Encoding.GridLayout.slice.embed q)) = Tile.Construction.Select.Sites.cand code code.tiles.length d k := by
+        (Tile.Construction.Encoding.GridLayout.slice.embed q)) =
+            Tile.Construction.Select.Sites.cand code code.tiles.length d k := by
     rw [layoutStar, hL]; rfl
-  have hat : Blocks.offset (Tile.Construction.Model.Repr.blockScale code.tiles.length) event.position =
+  have hat : Blocks.offset (Tile.Construction.Model.Repr.blockScale code.tiles.length)
+      event.position =
       Tile.Construction.Select.Sites.station code.tiles.length d k := by
     rw [← hst]; exact hbirth.at_station
   have hk : k < Tile.Construction.Select.Sites.siteCount code.tiles.length := by
     rw [← hcount]; exact hbirth.in_range
-  have htake : Tile.Construction.Take.Prime.TakePrime (Tile.Construction.Seed.MacroSeedLane.sideIdx d) k event.tile := by
+  have htake : Tile.Construction.Take.Prime.TakePrime
+      (Tile.Construction.Seed.MacroSeedLane.sideIdx d) k event.tile := by
     rw [← htk]; exact hbirth.take
   have hcand : Tile.Construction.Select.Sites.cand code code.tiles.length d k = some t := by
     rw [← hent]; exact hentry
@@ -190,14 +207,17 @@ theorem takeAuthAt_of (hclass : TakeClassification code hcode hseed)
   obtain ⟨src, context, index, -, hsrc, hw, hside', hodd', hframe⟩ :=
     Tile.Construction.Select.Input.select_station_input ancestry o role choice hreg
   obtain ⟨p, s, hEnc, hrep⟩ := hsource src context index hsrc
-  have hEnc' : Tile.Construction.Select.Payload.Encodes code hcode (Tile.Construction.Model.Scale.widths code.tiles.length).1
+  have hEnc' : Tile.Construction.Select.Payload.Encodes code hcode
+      (Tile.Construction.Model.Scale.widths code.tiles.length).1
       role.word.bits p s := by
     rw [hw]
     exact Tile.Construction.Prefix.q6Run_head_encodes code hcode _ context.original.bits p s hEnc
   obtain ⟨k', hk', hcol, t', hcand', hmem⟩ :=
-    Tile.Construction.Invariant.StationTake.station_take_candidate code hcode role hodd hIsTake (2 + context.side)
+    Tile.Construction.Invariant.StationTake.station_take_candidate code hcode role hodd hIsTake
+        (2 + context.side)
       (by rw [hside']; rfl) _ p s hEnc' d
-  have hpos := Tile.Construction.Take.Address.take_position hcode hseed context role hodd hframe hIsTake k'
+  have hpos := Tile.Construction.Take.Address.take_position hcode hseed context role hodd hframe
+      hIsTake k'
     hk' hcol
   have hd : d = 2 + context.side := by
     apply sideIdx_injective
@@ -205,26 +225,33 @@ theorem takeAuthAt_of (hclass : TakeClassification code hcode hseed)
   have hnode := (ancestry.registration o).node_eq
   rw [hreg] at hnode
   have hposo : role.position = event.position := (congrArg Prod.fst hnode).trans hopos
-  have hevent : event.position = Blocks.cellOf (Tile.Construction.Model.Repr.blockScale code.tiles.length)
-      (Tile.Construction.Encoding.GridLayout.slice.embed q) (Tile.Construction.Select.Sites.station code.tiles.length d k) := by
+  have hevent : event.position = Blocks.cellOf (Tile.Construction.Model.Repr.blockScale
+      code.tiles.length)
+      (Tile.Construction.Encoding.GridLayout.slice.embed q)
+          (Tile.Construction.Select.Sites.station code.tiles.length d k) := by
     rw [← hat, ← howner]
     exact (Blocks.cellOf_address _ _).symm
   rw [hposo, hevent, ← hd] at hpos
-  have hq : Tile.Construction.Encoding.GridLayout.slice.embed q = Tile.Construction.Encoding.GridLayout.slice.embed context.receiver := by
-    have := congrArg (Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length)) hpos
+  have hq : Tile.Construction.Encoding.GridLayout.slice.embed q =
+      Tile.Construction.Encoding.GridLayout.slice.embed context.receiver := by
+    have := congrArg (Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length))
+        hpos
     simpa using this
-  have hrq : context.receiver = q := (Tile.Construction.Encoding.GridLayout.slice.embed_injective hq).symm
+  have hrq : context.receiver = q := (Tile.Construction.Encoding.GridLayout.slice.embed_injective
+      hq).symm
   rw [hq] at hpos
   have hkk : k' = k := by
     have h2 := (Blocks.cellOf_injective _ _ hpos).symm
     rcases lt_trichotomy k' k with hlt | heq | hgt
     · exact absurd h2 (Tile.Construction.Select.Sites.station_ne_station code.tiles.length d hlt hk)
     · exact heq
-    · exact absurd h2.symm (Tile.Construction.Select.Sites.station_ne_station code.tiles.length d hgt hk')
+    · exact absurd h2.symm (Tile.Construction.Select.Sites.station_ne_station code.tiles.length d
+        hgt hk')
   subst hkk
   rw [hcand] at hcand'
   cases Option.some.inj hcand'
-  refine ⟨Tile.Construction.Select.CarriedWordSelection.segDir s, Tile.Construction.Select.CarriedWordSelection.recTile code p hEnc.1, ?_, hmem⟩
+  refine ⟨Tile.Construction.Select.CarriedWordSelection.segDir s,
+      Tile.Construction.Select.CarriedWordSelection.recTile code p hEnc.1, ?_, hmem⟩
   rw [← hrq]
   have hR : representation code hcode hseed =
       (layoutStar code hcode hseed).toRepresentation (targetDim := 2) :=
@@ -250,12 +277,15 @@ theorem first_decode_of_residuals (htemp : code.temperature = 1)
       TravelOrigin ancestry src context.original.bits →
       SourceEncoded code hcode hseed before context)
     (x : Position 2) (tile : TileType 2 (GluePort code.Label))
-    (h0 : (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice before.1 x = none)
-    (h1 : (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice after.1 x =
+    (h0 : (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice
+        before.1 x = none)
+    (h1 : (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice
+        after.1 x =
       some tile)
     (alpha : (code.system hcode).State)
     (hα : alpha.1 =
-      (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice before.1) :
+      (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice
+          before.1) :
     (code.system hcode).CanAttach alpha x tile := by
   have hsource := sourceEncoded_of code hcode hseed hbefore ancestry hTravel
   refine first_decode_of_take_auth code hcode hseed htemp valid hclass hseedNo hnoSeed event

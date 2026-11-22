@@ -13,21 +13,23 @@ public import Tile.Construction.Passes.Lift.PaintLiftStation
 # G10 paint, LIFT keyed route: the sheared source route forms a bond chain
 
 The keyed return route of a LIFT pass (`Tile.Construction.Passes.Lift.Lft1Route.routePieceN p k n`,
-sheared) is the good route `Tile.Construction.Passes.Lift.Lift1RouteJ.good_routeM` of the route reference
-system `routeSys`, over any number of stations.  Pushed through a spelling
+sheared) is the good route `Tile.Construction.Passes.Lift.Lift1RouteJ.good_routeM` of the route
+reference system `routeSys`, over any number of stations.  Pushed through a spelling
 of the local route labels it is a `BondChain`:
 
 * `route_chain_gen g n`: for **any** spelling `g : LR → String` the spelled
   local route `routeM (relabel g) n` (the sheared blocks at their `32 i`
   shifts, then the LU stand-in) is a chain.  The LIFT_1 route is the case
-  `g = spellR p k` (`routeM_spellR`, from `Tile.Construction.Passes.Lift.Lift1RouteJ.routeM_source`); the
-  copy passes LIFT_2/3 are another spelling of the same local route.
+  `g = spellR p k` (`routeM_spellR`, from
+  `Tile.Construction.Passes.Lift.Lift1RouteJ.routeM_source`); the copy passes LIFT_2/3 are another
+  spelling of the same local route.
 * `route_head`, `route_head_face`: the sheared source route starts at the
   tail's first cell `(32 n - 1, 2, 0)` and receives the reset label on `-y`.
 * `station_route_bond`: the station → route seam.  The final station's exit
-  stand-in (`Tile.Construction.Passes.Lift.PaintLiftStation.stations_chain`) is replaced by the actual
-  route head: same cell, and the reset label agrees because the last
-  successor state is productive with key `k` (`Tile.Construction.Passes.Lift.Lift1J.final_reset_spell`).
+  stand-in (`Tile.Construction.Passes.Lift.PaintLiftStation.stations_chain`) is replaced by the
+  actual route head: same cell, and the reset label agrees because the last
+  successor state is productive with key `k`
+  (`Tile.Construction.Passes.Lift.Lift1J.final_reset_spell`).
 * `route_end_bond`, `lu_spelled`: the route's last move bonds to the next
   pass's LU stand-in, whose only label is the launch `nextLaunch p k` on `-z`.
 -/
@@ -41,9 +43,11 @@ open Tile.Construction.Passes.Lift.Lft1Control (State step initial)
 open Tile.Construction.Passes.Lift.Lft1Shear (shearMoves finalRouteKey)
 open Tile.Construction.Passes.Lift.Lft1Route (RouteKey routePieceN resetStart nextLaunch)
 open Tile.Construction.Passes.Out.BtermLiftJ (P)
-open Tile.Construction.Passes.Lift.Lift1J (Parity relabel relabelMove relabel_relabel tx t0Tile spellG
+open Tile.Construction.Passes.Lift.Lift1J (Parity relabel relabelMove relabel_relabel tx t0Tile
+    spellG
   final_reset_spell)
-open Tile.Construction.Passes.Lift.Lift1RouteJ (LR GR MoveR spellWR baseR spellR spellGR tagR routeSys
+open Tile.Construction.Passes.Lift.Lift1RouteJ (LR GR MoveR spellWR baseR spellR spellGR tagR
+    routeSys
   luTileR luE eT eLo eW eH headE allE routeM routeM_source good_routeM recvR_next recvR_blank
   mvS sh32 segG headM annotateR_mvS routeR txR TR LoR WR HR eT_ne mem_eT_head BR)
 open Tile.Construction.Passes.Lift.PaintChain
@@ -67,7 +71,8 @@ theorem routeM_map {L' : Type} [DecidableEq L'] (M : PhysicalTile 3 LR → Physi
 
 /-- The reference route of context `(p, k)` is a good route of `routeSys`. -/
 theorem good_routeRef (p : Parity) (k : RouteKey) (n : ℕ) (hn : 1 ≤ n) :
-    Tile.Construction.Passes.Out.BtermLiftJ.GoodRoute routeSys (BR n) (P ((31, 1, 0) + sh32 ((n : ℤ) - 1)))
+    Tile.Construction.Passes.Out.BtermLiftJ.GoodRoute routeSys (BR n)
+        (P ((31, 1, 0) + sh32 ((n : ℤ) - 1)))
       (routeM (relabel (tagR p k)) n) :=
   good_routeM routeSys (relabel (tagR p k))
     (fun en _ m hm _ hlab => recvR_next p k en m hm hlab)
@@ -107,7 +112,8 @@ theorem routeM_relabel (g : LR → String) (n : ℕ) :
   have hT : eT.map (mvS (relabel g) (sh32 ((n : ℤ) - 1))) =
       (TR.map (txR (32 * (n : ℤ) - 32))).map (relabelMove g) := by
     rw [show (32 * (n : ℤ) - 32) = 32 * ((n : ℤ) - 1) by ring,
-      show eT = Tile.Construction.Passes.Lift.Lift1RouteJ.annotateR (31, 1, 0) TR from rfl, annotateR_mvS, hrm]
+      show eT = Tile.Construction.Passes.Lift.Lift1RouteJ.annotateR (31, 1, 0) TR from rfl,
+          annotateR_mvS, hrm]
   have hS : segG eLo eW (relabel g) n n =
       ((List.range n).reverse.flatMap fun i =>
         (LoR (decide (i + 1 = n)) ++ WR).map (txR (32 * (i : ℤ)))).map (relabelMove g) := by
@@ -116,14 +122,17 @@ theorem routeM_relabel (g : LR → String) (n : ℕ) :
     congr 1
     funext i
     rw [List.map_append, List.map_append,
-      show eLo (decide (i + 1 = n)) = Tile.Construction.Passes.Lift.Lift1RouteJ.annotateR (31, 8, 5) (LoR (decide (i + 1 = n)))
+      show eLo (decide (i + 1 = n)) = Tile.Construction.Passes.Lift.Lift1RouteJ.annotateR (31, 8, 5)
+          (LoR (decide (i + 1 = n)))
         from rfl,
-      show eW = Tile.Construction.Passes.Lift.Lift1RouteJ.annotateR (30, 8, 5) WR from rfl, annotateR_mvS, annotateR_mvS,
+      show eW = Tile.Construction.Passes.Lift.Lift1RouteJ.annotateR (30, 8, 5) WR from rfl,
+          annotateR_mvS, annotateR_mvS,
       hrm, hrm, List.map_append]
   have hH : headM (relabel g) =
       HR.map (relabelMove g) ++ [(P (-1, 18, 8), relabel g luTileR)] := by
     simp only [headM, List.map_append, List.map_cons, List.map_nil]
-    rw [show eH = Tile.Construction.Passes.Lift.Lift1RouteJ.annotateR (-1, 8, 5) HR from rfl, annotateR_mvS, hrm,
+    rw [show eH = Tile.Construction.Passes.Lift.Lift1RouteJ.annotateR (-1, 8, 5) HR from rfl,
+        annotateR_mvS, hrm,
       List.map_congr_left (fun m _ => txR_zero m), List.map_id']
     rfl
   rw [routeM, hT, hS, hH, routeR, List.map_append, List.map_append]
@@ -186,7 +195,8 @@ theorem route_head_face (p : Parity) (k : RouteKey) :
 `-y` only. -/
 theorem t0_spelled (p : Parity) (q : State) :
     relabel spellG (t0Tile p q) = fun e =>
-      if e = ym then some (Tile.Construction.Passes.Lift.Lft1Spelling.resetStartSpell p q) else none := by
+      if e = ym then some (Tile.Construction.Passes.Lift.Lft1Spelling.resetStartSpell p q) else
+                      none := by
   funext e
   simp only [t0Tile, relabel]
   split_ifs <;> rfl

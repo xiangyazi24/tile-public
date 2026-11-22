@@ -73,7 +73,8 @@ theorem SpecialState.sep1 {h : IsShield S P i j k} (hsp : SpecialState h m₀ u 
   rwa [Nat.cast_one] at this
 
 /-- B5 vacuous (F2 §3): `u < m`. -/
-theorem SpecialState.u_lt_m {h : IsShield S P i j k} (hsp : SpecialState h m₀ u m s a f) : u < m := by
+theorem SpecialState.u_lt_m {h : IsShield S P i j k} (hsp : SpecialState h m₀ u m s a f) : u <
+    m := by
   rcases eq_or_lt_of_le hsp.um with heq | hlt
   · exfalso
     have hk := h.lt_len
@@ -754,7 +755,8 @@ theorem SpecialState.tiles_right {h : IsShield S P i j k} (hsp : SpecialState h 
     rw [e1, e2, (ρ.g1_7.2.2.2.1) ⟨rfl, rfl⟩]
   -- walk along `c` from `l^k(0)` back to `P_b`
   have hstep : ∀ r < h.cut.m - (4 * b - (4 * i + 2)),
-      UnitStep (h.cut.cutPt ((h.cut.m - r : ℕ) : ℤ)) (h.cut.cutPt ((h.cut.m - (r + 1) : ℕ) : ℤ)) := by
+      UnitStep (h.cut.cutPt ((h.cut.m - r : ℕ) : ℤ)) (h.cut.cutPt
+          ((h.cut.m - (r + 1) : ℕ) : ℤ)) := by
     intro r hr
     rw [show ((h.cut.m - r : ℕ) : ℤ) = ((h.cut.m - (r + 1) : ℕ) : ℤ) + 1 by omega]
     exact (h.cut.cutPt_unitStep _).symm

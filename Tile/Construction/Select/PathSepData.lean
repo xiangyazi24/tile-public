@@ -18,9 +18,9 @@ import all Init.Data.Repr
 /-!
 # Internal even path labels are spelled by no odd tile and no keyed port (`pathSep`)
 
-`Tile.Construction.Select.Confine.Facts.pathSep` (field 8, `take_last`): the label of every internal (non-boundary)
-face of an even station slot is spelled by no elbowed odd stock label (`noOdd`) and no keyed port
-(`noKeyed`).
+`Tile.Construction.Select.Confine.Facts.pathSep` (field 8, `take_last`): the label of every internal
+(non-boundary) face of an even station slot is spelled by no elbowed odd stock label (`noOdd`) and
+no keyed port (`noKeyed`).
 
 * The internal faces carry the classes `intClasses` (`intCheck`, per even table; boundary faces as
   `Tile.Construction.Select.ShapeFacts.boundary`, copied as `boundaryU`).
@@ -57,7 +57,8 @@ def headsPE : List (List Char) :=
     nbChars ++ ['n', 'p', '[', 'e'], nbChars ++ ['q', '[', 'e'],
     nbChars ++ ['r', 'e', 't', 'u', 'r', 'n', '[', 'e'], nbChars ++ ['s', 'a', '[', 'e'],
     nbChars ++ ['s', 't', 'o', 'r', 'e', '[', 'e'],
-    [':', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1', '7', '[', 'b', 'r', 'i', 'd', 'g', 'e', ',', 'e']]
+    [':', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1', '7', '[', 'b', 'r', 'i', 'd',
+        'g', 'e', ',', 'e']]
 
 /-- The heads of the odd spellings after `c43-r1-BF0`, separated from `headsPE`. -/
 def headsPO : List (List Char) :=
@@ -71,7 +72,8 @@ def headsPO : List (List Char) :=
     nbChars ++ ['n', 'p', '[', 'o'], nbChars ++ ['o'], nbChars ++ ['q', '[', 'o'],
     nbChars ++ ['r', 'e', 't', 'u', 'r', 'n', '[', 'o'], nbChars ++ ['s', 'a', '[', 'o'],
     nbChars ++ ['s', 't', 'o', 'r', 'e', '[', 'o'],
-    [':', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1', '7', '[', 'b', 'r', 'i', 'd', 'g', 'e', ',', 'o'],
+    [':', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1', '7', '[', 'b', 'r', 'i', 'd',
+        'g', 'e', ',', 'o'],
     [':', 'r']]
 
 /-- The classes on internal faces of the even station shapes: every class in `[4, 288)` except

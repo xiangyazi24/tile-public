@@ -115,7 +115,8 @@ Q6SER LO3 receiver. These arguments inspect label grammar, never stock rows. -/
 set_option autoImplicit false
 namespace Tile.Construction.Prefix.Lo3ForeignFrames
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Spelling
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.PrefixStructuralReader
+open Tile.Construction.Prefix.Spelling
 open Tile.Construction.Labels.Inventory
 
 /-- The receiver spelling under examination, with an arbitrary source state. -/

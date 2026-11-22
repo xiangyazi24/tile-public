@@ -98,7 +98,8 @@ theorem IsShield.caseA_pumps (htemperature : S.TemperatureOne) {parent : Node 2 
         push_cast [Nat.cast_sub (by omega : 1 ≤ t)]
         constructor <;> nlinarith
       have hR := hconf (t - 1) (by omega) (4 * b) le_rfl (by omega)
-      rw [embPt_tile P (by omega), scale4_of_transEq P i j _ _ _ e', ← embPt_tile P (by omega)] at hR
+      rw [embPt_tile P (by omega), scale4_of_transEq P i j _ _ _ e', ← embPt_tile P (by omega)]
+          at hR
       have := (hside.2 (4 * u) (by omega) (by omega)).mp hR
       omega
   subst hbu

@@ -11,10 +11,11 @@ import Tile.Construction.Dispatch.RootPhysicalFields
 /-! # Same-path identity of the outgoing arm (AMB-P item C, M3 §7.3)
 
 Every outgoing occurrence `z` of the source sender `x` that satisfies `O[ρ,bay]` for a
-registered dispatch root `ρ` of `x` (`Tile.Construction.Labels.ForeignIntakeCoupling.registered_outgoing_dispatch`),
-on the chosen bay, is a move of the arm of the source selection, hence of
-`Tile.Construction.Intake.DeliveryPrefixStock.pre sel bay fork`, provided the bay is productive (an OUT exit
-exists; on the bond bay this is `Tile.Construction.Intake.ProductiveOut.outExit_of_bond`).
+registered dispatch root `ρ` of `x`
+(`Tile.Construction.Labels.ForeignIntakeCoupling.registered_outgoing_dispatch`), on the chosen bay,
+is a move of the arm of the source selection, hence of
+`Tile.Construction.Intake.DeliveryPrefixStock.pre sel bay fork`, provided the bay is productive (an
+OUT exit exists; on the bond bay this is `Tile.Construction.Intake.ProductiveOut.outExit_of_bond`).
 
 * `fr_mod`, `at_s`: `At` depends on the side index `s` only modulo `4`;
 * `fr_inj`: the pass index of a leg frame is determined by the frame;
@@ -77,29 +78,35 @@ theorem at_frame_eq {n : ℕ} {ρ : Root} {bay : Fin 3} {s idx i : ℕ}
     obtain ⟨run, hctx, hf, hF, hg, -, -, -⟩ := hcl
     obtain ⟨-, hdz, -⟩ := Tile.Construction.Passes.Out.OutgoingLegs.dly_leg n bay hidx hseg
     have hF0 : run.entryFrame = legFrame n
-        (Tile.Construction.Encoding.GridLayout.slice.embed ρ.word.sender) s (legAt n bay idx) 0 := by
+        (Tile.Construction.Encoding.GridLayout.slice.embed ρ.word.sender) s (legAt n bay idx)
+            0 := by
       rw [hF]; unfold fr; simp
     rw [hf, Tile.Construction.Passes.Out.OutgoingFrames.delay_frame n run hF0 hdz, hg]
     rfl
 
-theorem rot_injective (s : ℕ) : Function.Injective (fun u : Tile.Construction.Model.Scale.Pt => Tile.Construction.Model.Scale.rot u s) := by
+theorem rot_injective (s : ℕ) : Function.Injective
+    (fun u : Tile.Construction.Model.Scale.Pt => Tile.Construction.Model.Scale.rot u s) := by
   intro u v he
   have hv := congrArg Tile.Construction.Chain.RetentionHome.vec he
   simp only at hv
-  rw [Tile.Construction.Passes.Out.OutgoingFrames.vec_rot, Tile.Construction.Passes.Out.OutgoingFrames.vec_rot] at hv
+  rw [Tile.Construction.Passes.Out.OutgoingFrames.vec_rot,
+      Tile.Construction.Passes.Out.OutgoingFrames.vec_rot] at hv
   have hw := QuarterTurn.rotatePosition_injective (Tile.Construction.Native.QT.rhoPow (s % 4)) hv
   have hp := congrArg Tile.Construction.Passes.Out.OutgoingFrames.ptOf hw
   rcases u with ⟨ux, uy, uz⟩
   rcases v with ⟨vx, vy, vz⟩
-  simpa [Tile.Construction.Passes.Out.OutgoingFrames.ptOf, Tile.Construction.Chain.RetentionHome.vec] using hp
+  simpa [Tile.Construction.Passes.Out.OutgoingFrames.ptOf,
+      Tile.Construction.Chain.RetentionHome.vec] using hp
 
 /-- **The frame determines the pass** of a leg. -/
 theorem fr_inj {n : ℕ} {ρ : Root} {bay : Fin 3} {s idx a b : ℕ}
     (he : fr n ρ bay s idx a = fr n ρ bay s idx b) : a = b := by
   have h1 := congrArg NativeFrame.origin he
   simp only [fr, legFrame] at h1
-  have h2 : ∀ k, Tile.Construction.Chain.RetentionHome.vec (Tile.Construction.Model.Scale.rot ((legAt n bay idx).place (a : ℤ) (0, 0, 0)) s) k =
-      Tile.Construction.Chain.RetentionHome.vec (Tile.Construction.Model.Scale.rot ((legAt n bay idx).place (b : ℤ) (0, 0, 0)) s) k := by
+  have h2 : ∀ k, Tile.Construction.Chain.RetentionHome.vec
+      (Tile.Construction.Model.Scale.rot ((legAt n bay idx).place (a : ℤ) (0, 0, 0)) s) k =
+      Tile.Construction.Chain.RetentionHome.vec (Tile.Construction.Model.Scale.rot
+          ((legAt n bay idx).place (b : ℤ) (0, 0, 0)) s) k := by
     intro k
     have := congrFun h1 k
     simp only [Tile.Construction.Chain.RetentionHome.place] at this
@@ -107,11 +114,14 @@ theorem fr_inj {n : ℕ} {ρ : Root} {bay : Fin 3} {s idx a b : ℕ}
   have h3 : Tile.Construction.Model.Scale.rot ((legAt n bay idx).place (a : ℤ) (0, 0, 0)) s =
       Tile.Construction.Model.Scale.rot ((legAt n bay idx).place (b : ℤ) (0, 0, 0)) s := by
     have hp := congrArg Tile.Construction.Passes.Out.OutgoingFrames.ptOf (funext h2)
-    generalize Tile.Construction.Model.Scale.rot ((legAt n bay idx).place (a : ℤ) (0, 0, 0)) s = p at hp
-    generalize Tile.Construction.Model.Scale.rot ((legAt n bay idx).place (b : ℤ) (0, 0, 0)) s = q at hp
+    generalize Tile.Construction.Model.Scale.rot ((legAt n bay idx).place (a : ℤ) (0, 0, 0)) s =
+        p at hp
+    generalize Tile.Construction.Model.Scale.rot ((legAt n bay idx).place (b : ℤ) (0, 0, 0)) s =
+        q at hp
     rcases p with ⟨px, py, pz⟩
     rcases q with ⟨qx, qy, qz⟩
-    simpa [Tile.Construction.Passes.Out.OutgoingFrames.ptOf, Tile.Construction.Chain.RetentionHome.vec] using hp
+    simpa [Tile.Construction.Passes.Out.OutgoingFrames.ptOf,
+        Tile.Construction.Chain.RetentionHome.vec] using hp
   have h4 := rot_injective s h3
   simp only [Tile.Construction.Chain.RetentionHome.Leg.place] at h4
   simp only [Prod.mk.injEq, add_right_inj] at h4
@@ -155,7 +165,8 @@ theorem at_le_hi {idx i : ℕ} {ctx : RunContext} {f : NativeFrame}
     omega
 
 theorem travelReceiver_frame (w : WordVersion) (p : Tile.Construction.Passes.Delay.Control.Parity)
-    (key : Tile.Construction.Travel.TrvKey.Key) (fr0 : NativeFrame) {c : RunContext} {f' : NativeFrame}
+    (key : Tile.Construction.Travel.TrvKey.Key) (fr0 : NativeFrame) {c : RunContext}
+        {f' : NativeFrame}
     (h : travelReceiver w p key fr0 = .outgoing c f') : f' = fr0 := by
   unfold travelReceiver at h
   split at h <;> simp only [HandoffTarget.outgoing.injEq] at h <;> exact h.2.symm
@@ -257,7 +268,8 @@ theorem no_skip {idx i i' : ℕ} {P : SourcePiece} {f f1 f' : NativeFrame} {ctx1
     have hstop : Tile.Construction.Passes.Delay.Generation.Stoppable run.original.bits := by
       rw [hw]; exact stoppable_of_render _ _
     have hlast : Tile.Construction.Passes.Delay.Generation.lastGeneration run'.original.bits =
-        Tile.Construction.Passes.Delay.Generation.lastGeneration run.original.bits := by rw [hw, hw']
+        Tile.Construction.Passes.Delay.Generation.lastGeneration run.original.bits := by
+            rw [hw, hw']
     cases P with
     | delayIdle run0 ph key =>
       simp only [SourcePiece.handoff, Option.some.injEq, HandoffTarget.outgoing.injEq] at h
@@ -277,7 +289,8 @@ theorem no_skip {idx i i' : ℕ} {P : SourcePiece} {f f1 f' : NativeFrame} {ctx1
       next phase b f0 hk =>
         by_contra hlt
         push Not at hlt
-        have hgl : run0.generation < Tile.Construction.Passes.Delay.Generation.lastGeneration run0.original.bits := by
+        have hgl : run0.generation < Tile.Construction.Passes.Delay.Generation.lastGeneration
+            run0.original.bits := by
           rw [hg]; rw [hlast] at hG'; omega
         obtain ⟨ph, hk' | ⟨b', f', hk'⟩⟩ :=
           (Tile.Construction.Passes.Delay.Word.stage_stop _ hstop.1 hstop.2).1 _ hgl
@@ -393,7 +406,8 @@ end Iter
 /-- **OUT rows are determined** by the word and column on an active word (the installed OUT
 tables are deterministic on the active closure, `OutPrefixEffectFact`). -/
 theorem out_row_eq {side : Fin 4} {odd : Bool} {W W' : List Bool} (hW : W = W')
-    (hact : Tile.Construction.Passes.Out.PrefixEffect.ActiveRun (Tile.Construction.Passes.Out.Word.outTable side odd).base.data 1 W)
+    (hact : Tile.Construction.Passes.Out.PrefixEffect.ActiveRun
+        (Tile.Construction.Passes.Out.Word.outTable side odd).base.data 1 W)
     {c : Fin W.length} {c' : Fin W'.length} (hc : c.val = c'.val)
     (t : OutColumn side odd W c) (t' : OutColumn side odd W' c') : t.row = t'.row := by
   subst hW
@@ -417,12 +431,15 @@ theorem out_row_eq {side : Fin 4} {odd : Bool} {W W' : List Bool} (hW : W = W')
   have hb : t'.row.b = t.row.b := t'.read_eq.trans t.read_eq.symm
   rw [hb, ← hst] at hr2
   have hbp := (Prod.mk.inj (hr1.trans hr2.symm)).1
-  exact (Tile.Construction.Select.Select.Data.row_eq_of_opts _ (Tile.Construction.Arm.Parents.cbp_optsFun side odd)
+  exact (Tile.Construction.Select.Select.Data.row_eq_of_opts _
+      (Tile.Construction.Arm.Parents.cbp_optsFun side odd)
     t.row t'.row t.row_mem t'.row_mem (by rw [t.source_eq, t'.source_eq, hst]) hb
     hbp.symm).symm
 
-theorem parity_eq {p q : Tile.Construction.Passes.Delay.Control.Parity} (h : p.toBool = q.toBool) : p = q := by
-  cases p <;> cases q <;> first | rfl | (simp [Tile.Construction.Passes.Delay.Control.Parity.toBool] at h)
+theorem parity_eq {p q : Tile.Construction.Passes.Delay.Control.Parity} (h : p.toBool = q.toBool) :
+    p = q := by
+  cases p <;> cases q <;> first | rfl | (simp [Tile.Construction.Passes.Delay.Control.Parity.toBool]
+                                          at h)
 
 /-- A non-DELAY piece is a piece (with the same moves) of every context with the same kind and
 bits; OUT needs an exit of the target word and an active OUT scan. -/
@@ -430,7 +447,8 @@ theorem std_piece_mem {P : SourcePiece} {w w' : WordVersion} {k : RunKind}
     (hP : P.context = ⟨w, k⟩) (hbw : w.bits = w'.bits) (hk : ∀ run, k ≠ .delay run)
     (hout : ∀ side odd, k = .out side odd →
       Nonempty (OutExit w' side odd) ∧
-        Tile.Construction.Passes.Out.PrefixEffect.ActiveRun (Tile.Construction.Passes.Out.Word.outTable side odd).base.data 1 w.bits)
+        Tile.Construction.Passes.Out.PrefixEffect.ActiveRun
+            (Tile.Construction.Passes.Out.Word.outTable side odd).base.data 1 w.bits)
     (j : Fin 4) : ∀ m ∈ P.moves j, ∃ Q ∈ passPieces ⟨w', k⟩, m ∈ Q.moves j := by
   classical
   obtain ⟨snd, anc, job, ver, bits⟩ := w
@@ -732,7 +750,8 @@ theorem piece_mem_pass {idx i : ℕ} {P : SourcePiece} {ctx' : RunContext} {f : 
       obtain ⟨hs, hside, hodd, hbits⟩ := at_out_kind hA (hk.trans hko)
       refine ⟨hlive hs side odd hko, ?_⟩
       rw [hbits, hside, hodd]
-      exact Tile.Construction.Passes.Out.Word.word_active _ _ (cK ρ bay) ρ.framed _ (by unfold Tile.Construction.Passes.Out.CarriedWord.stage; split <;> rfl)
+      exact Tile.Construction.Passes.Out.Word.word_active _ _ (cK ρ bay) ρ.framed _
+          (by unfold Tile.Construction.Passes.Out.CarriedWord.stage; split <;> rfl)
   · push Not at hd
     obtain ⟨j, hseg⟩ := hd
     obtain ⟨-, -, -, hbit, hcl⟩ := hA
@@ -748,12 +767,14 @@ theorem piece_mem_pass {idx i : ℕ} {P : SourcePiece} {ctx' : RunContext} {f : 
 
 /-- **Every `At` occurrence of the chain is a move of the iteration** started at its OUT entry,
 with enough fuel. -/
-theorem outgoing_mem_armFrom (hcb : ρ.content.cb = Tile.Construction.Seed.MacroSeedWord.seedCB n) {ctx0 : RunContext}
+theorem outgoing_mem_armFrom (hcb : ρ.content.cb = Tile.Construction.Seed.MacroSeedWord.seedCB n)
+    {ctx0 : RunContext}
     {f0 : NativeFrame} (hA0 : At n ρ bay s 0 0 ctx0 f0) (hlive : OutLive ctx0) (k : ℕ)
     (hk : len bay * passBound n ≤ k) (z : Occurrence) {idx i : ℕ}
     (hz : At n ρ bay s idx i z.source.context z.frame) :
     (z.position, z.tile) ∈
-      (armFrom k ctx0 f0).flatMap (fun x => Tile.Construction.Intake.DeliveryMoves.placed x.2 (x.1.moves x.2.turn)) := by
+      (armFrom k ctx0 f0).flatMap (fun x => Tile.Construction.Intake.DeliveryMoves.placed x.2
+          (x.1.moves x.2.turn)) := by
   obtain ⟨ctx'', hB, hlv, hmem⟩ := visit hcb k hA0 (fun _ => hlive) (by simpa using hk) hz
     (by simp)
   obtain ⟨Q, hQ, hm⟩ := piece_mem_pass hz hB hlv z.localMove
@@ -764,7 +785,8 @@ theorem outgoing_mem_armFrom (hcb : ρ.content.cb = Tile.Construction.Seed.Macro
 end Main
 
 section Registered
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
   {G : (simulator code hcode hseed).State} {alpha : (code.system hcode).State}
 
@@ -774,7 +796,8 @@ lies in the prescribed delivery prefix `pre sel bay fork`, if the bay has an OUT
 theorem outgoing_mem_pre (cert : LineageCertificate code hcode hseed G alpha)
     {x : Position 2} {u : TileType 2 (GluePort code.Label)}
     (sel : Tile.Construction.Intake.SourceSelection.SourceSelection cert x u)
-    (src : cert.history.NonseedOccurrence) (d : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence)
+    (src : cert.history.NonseedOccurrence)
+        (d : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence)
     (hsrc : (cert.ancestry.registration src).source = .dispatch d)
     (z : Occurrence) (bay : Fin 3) (hO : O_at code hcode hseed d.source.root bay z)
     (hown : z.owner = x) (fork : EntryRef)
@@ -784,9 +807,12 @@ theorem outgoing_mem_pre (cert : LineageCertificate code hcode hseed G alpha)
   have howner : d.source.root.word.sender = sel.root.word.sender := by
     rw [sel.root_sender, ← hown]
     exact hz.2.1.symm
-  have hPE := Tile.Construction.Dispatch.RootPhysicalFields.registered_prospective_physical_program cert sel src d
+  have hPE := Tile.Construction.Dispatch.RootPhysicalFields.registered_prospective_physical_program
+      cert sel src d
     hsrc howner
-  have hside := (Tile.Construction.Dispatch.OriginalDispatchProgram.registered_prospective_original_program cert sel
+  have hside :=
+      (Tile.Construction.Dispatch.OriginalDispatchProgram.registered_prospective_original_program
+      cert sel
     src d hsrc howner).2.1
   obtain ⟨s, hs, hA0⟩ := out_at ha hc bay fork
   have hz' := at_s (hsz.symm.trans hs) hz
@@ -833,11 +859,13 @@ theorem registered_outgoing_mem_pre (cert : LineageCertificate code hcode hseed 
     (o : cert.history.NonseedOccurrence) (z : Occurrence)
     (hreg : (cert.ancestry.registration o).source = .outgoing z)
     (hown : (cert.ancestry.registration o).source.owner = x)
-    (src : cert.history.NonseedOccurrence) (d : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence)
+    (src : cert.history.NonseedOccurrence)
+        (d : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence)
     (hsrc : (cert.ancestry.registration src).source = .dispatch d)
     (bay : Fin 3) (hO : O_at code hcode hseed d.source.root bay z) (fork : EntryRef)
     (hex : Nonempty (OutExit (sel.root.bayWord bay fork) sel.root.side (!sel.root.fanParity))) :
-    (cert.ancestry.registration o).source.move ∈ Tile.Construction.Intake.DeliveryPrefixStock.pre sel bay fork := by
+    (cert.ancestry.registration o).source.move ∈ Tile.Construction.Intake.DeliveryPrefixStock.pre
+        sel bay fork := by
   rw [hreg] at hown ⊢
   exact outgoing_mem_pre cert sel src d hsrc z bay hO hown fork hex
 

@@ -34,15 +34,18 @@ def wrapperView : Fam → WrapperView
   | .cdprime j => .frozen j Tile.Construction.Labels.CDprimeString.base
   | .drp j => .frozen j Tile.Construction.Labels.DRPString.base
   | .f j => .tagged j
-  | .fan s => .frozen (Tile.Construction.Passes.Fan.String.outerFrame s) (Tile.Construction.Passes.Fan.String.sourceFamily s)
-  | .fup s => .frozen (Tile.Construction.Passes.Fup.String.outerFrame s) (Tile.Construction.Passes.Fup.String.sourceFamily s)
+  | .fan s => .frozen (Tile.Construction.Passes.Fan.String.outerFrame s)
+                  (Tile.Construction.Passes.Fan.String.sourceFamily s)
+  | .fup s => .frozen (Tile.Construction.Passes.Fup.String.outerFrame s)
+                  (Tile.Construction.Passes.Fup.String.sourceFamily s)
   | .leg j => .frozen j (Tile.Construction.Frames.FrozenFamilies.source .leg)
   | .q6d j => .frozen j (Tile.Construction.Frames.FrozenFamilies.source .q6d)
   | .q6eStitch j => .frozen j (Tile.Construction.Frames.FrozenFamilies.source .q6estitch)
   | .q6e j => .frozen j Tile.Construction.Prefix.Lo3PrefixEven.sourceBase
   | .race55 j => .frozen j Tile.Construction.Race.Race55Source.stringFamily
   | .ret j => .frozen j Tile.Construction.Return.SourceDecomposition.base
-  | .retSide s j => .frozen j (Tile.Construction.Return.Side.sideBase (Tile.Construction.Return.Side.sideOfId s))
+  | .retSide s j => .frozen j (Tile.Construction.Return.Side.sideBase
+      (Tile.Construction.Return.Side.sideOfId s))
   | .z10b j => .frozen j Tile.Construction.FrameZero.Z10BStructural.base
   | _ => .residual
 

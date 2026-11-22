@@ -148,21 +148,22 @@ import all Mathlib.Data.Finset.Sigma
 /-!
 # The `+z` label grammar of `seedClosure` (board input 3, presenter obstruction)
 
-`Tile.Construction.Seed.RootedNative.presenter S seedClosure t` asks for a `seedClosure` type whose `+z`
-label equals `t`'s `−z` label.  `Tile.Construction.Seed.RootedNative.x_side` describes the labels of
-`seedClosure` only *off* `+z` (`DTile` leaves `+z` free).  This file closes that gap:
+`Tile.Construction.Seed.RootedNative.presenter S seedClosure t` asks for a `seedClosure` type whose
+`+z` label equals `t`'s `−z` label.  `Tile.Construction.Seed.RootedNative.x_side` describes the
+labels of `seedClosure` only *off* `+z` (`DTile` leaves `+z` free).  This file closes that gap:
 
 * **`up_label`**: every `+z` label of a `seedClosure` type is in `ZLabel`, i.e.
   - a SEED bond `SEED:d` (`seedLabel`; trees and centres),
   - a `c43-r1-DRP:`-prefixed label (`drpLabel`; DRP station and route faces, the
-    `Tile.Construction.Labels.DRPString.contLaunch` continuation launches, and the SEED-root `Tile.Construction.Family.Seed.launch`
-    variants),
-  - a framed TDN₁₂ launch `Tile.Construction.Frames.Frozen.label j Tile.Construction.Family.SeedFrozenRoots.tdnLaunch` (the four v7g
-    roots `tdnRoot`/`oddRoot`), or
-  - a framed Q6SER port `Tile.Construction.Frames.Frozen.label j Tile.Construction.Labels.DRPString.portLabel` (the `+z` face of
+    `Tile.Construction.Labels.DRPString.contLaunch` continuation launches, and the SEED-root
+    `Tile.Construction.Family.Seed.launch` variants),
+  - a framed TDN₁₂ launch `Tile.Construction.Frames.Frozen.label j
+    Tile.Construction.Family.SeedFrozenRoots.tdnLaunch` (the four v7g roots `tdnRoot`/`oddRoot`), or
+  - a framed Q6SER port `Tile.Construction.Frames.Frozen.label j
+    Tile.Construction.Labels.DRPString.portLabel` (the `+z` face of
     `Tile.Construction.Labels.DRPString.repairedHead`, in frame `j`).
-  The two retired B0 launches `Tile.Construction.Labels.DRPString.oldLaunch` do **not** occur: their heads are
-  removed by `keepRaw`, and the head chain's last serial tile (the only other carrier of
+  The two retired B0 launches `Tile.Construction.Labels.DRPString.oldLaunch` do **not** occur: their
+  heads are removed by `keepRaw`, and the head chain's last serial tile (the only other carrier of
   the launch) is cut by `routeBodyTiles = (routeTiles …).dropLast`.
 * **`presenter_zDown_ZLabel`**: a presenter's `−z` label is in `ZLabel`.
 * **`not_presenter_of_zDown_none`, `not_presenter_of_not_ZLabel`,
@@ -173,8 +174,8 @@ label equals `t`'s `−z` label.  `Tile.Construction.Seed.RootedNative.x_side` d
 
 Constructor arguments only: the SEED family is the normalized image of
 `node`/`root`/`centre` plus the four v7g `rootAtLaunch` roots; the DRP family is
-`Tile.Construction.Frames.Frozen.tile j` of station tiles, route-body tiles, continuation heads and the
-repaired head.  Every DRP generator except `repairedHead` carries `drpLabel`s on **all**
+`Tile.Construction.Frames.Frozen.tile j` of station tiles, route-body tiles, continuation heads and
+the repaired head.  Every DRP generator except `repairedHead` carries `drpLabel`s on **all**
 faces (`AllDrp`), proved by the serial-tile and fork constructors and a `dropLast` lemma
 for the route body.  No `decide` over a stock or generated table; the only `decide`s are
 on single literal strings.  No `sorry`, `axiom` or `native_decide`.
@@ -201,7 +202,8 @@ def ZLabel (ℓ : String) : Prop :=
       ℓ = Tile.Construction.Frames.Frozen.label j Tile.Construction.Labels.DRPString.portLabel
 
 /-- `contLaunch` is in the DRP namespace (so it is covered by `drpLabel`). -/
-theorem contLaunch_drp (p : Bool) : drpLabel (Tile.Construction.Labels.DRPString.contLaunch p) := ⟨_, rfl⟩
+theorem contLaunch_drp (p : Bool) : drpLabel (Tile.Construction.Labels.DRPString.contLaunch p) :=
+    ⟨_, rfl⟩
 
 /-! ## SEED side -/
 
@@ -227,9 +229,11 @@ theorem fork_allDrp (t : PhysicalTile 3 String)
 
 theorem station_allDrp (p b : Bool) (t : PhysicalTile 3 String)
     (ht : t ∈ Tile.Construction.Labels.DRPString.stationTiles p b) : AllDrp t := by
-  simp only [Tile.Construction.Labels.DRPString.stationTiles, List.mem_append, List.mem_singleton] at ht
+  simp only [Tile.Construction.Labels.DRPString.stationTiles, List.mem_append, List.mem_singleton]
+      at ht
   rcases ht with (ht | ht) | rfl
-  · simp only [Tile.Construction.Labels.DRPSourceNative.nativeTiles, Tile.Construction.Labels.DRPSourceNative.nativePiece,
+  · simp only [Tile.Construction.Labels.DRPSourceNative.nativeTiles,
+      Tile.Construction.Labels.DRPSourceNative.nativePiece,
       List.mem_map] at ht
     obtain ⟨_, ⟨⟨q,u⟩, _, rfl⟩, rfl⟩ := ht
     exact native_allDrp u
@@ -241,11 +245,13 @@ theorem station_allDrp (p b : Bool) (t : PhysicalTile 3 String)
     split_ifs at ha <;> cases ha <;> exact ⟨_, rfl⟩
 
 /-- A serial tile with DRP incoming/edge labels and a DRP final face is all-DRP. -/
-theorem serial_allDrp (points : List Tile.Construction.Labels.DRPString.Pt) (producer : Tile.Construction.Labels.DRPString.Pt)
+theorem serial_allDrp (points : List Tile.Construction.Labels.DRPString.Pt)
+    (producer : Tile.Construction.Labels.DRPString.Pt)
     (incoming : String) (edge : Nat → String) (finalFace : Direction 3 × String)
     (hin : drpLabel incoming) (hedge : ∀ n, drpLabel (edge n))
     (hfinal : drpLabel finalFace.2) (i : Fin points.length) :
-    AllDrp (Tile.Construction.Labels.DRPString.serialTile points producer incoming edge finalFace i) := by
+    AllDrp (Tile.Construction.Labels.DRPString.serialTile points producer incoming edge finalFace
+        i) := by
   intro d a ha
   by_cases hz : i.val = 0 <;> by_cases hn : i.val + 1 < points.length
   all_goals
@@ -257,11 +263,13 @@ theorem serial_allDrp (points : List Tile.Construction.Labels.DRPString.Pt) (pro
     | exact hfinal
 
 /-- A **non-final** serial tile is all-DRP whatever its final face (it never shows it). -/
-theorem serial_nonlast_allDrp (points : List Tile.Construction.Labels.DRPString.Pt) (producer : Tile.Construction.Labels.DRPString.Pt)
+theorem serial_nonlast_allDrp (points : List Tile.Construction.Labels.DRPString.Pt)
+    (producer : Tile.Construction.Labels.DRPString.Pt)
     (incoming : String) (edge : Nat → String) (finalFace : Direction 3 × String)
     (hin : drpLabel incoming) (hedge : ∀ n, drpLabel (edge n)) (i : Fin points.length)
     (hi : i.val + 1 < points.length) :
-    AllDrp (Tile.Construction.Labels.DRPString.serialTile points producer incoming edge finalFace i) := by
+    AllDrp (Tile.Construction.Labels.DRPString.serialTile points producer incoming edge finalFace
+        i) := by
   intro d a ha
   by_cases hz : i.val = 0
   all_goals
@@ -272,11 +280,13 @@ theorem serial_nonlast_allDrp (points : List Tile.Construction.Labels.DRPString.
     | exact hedge _
     | (exfalso; omega)
 
-theorem serial_list_allDrp (points : List Tile.Construction.Labels.DRPString.Pt) (producer : Tile.Construction.Labels.DRPString.Pt)
+theorem serial_list_allDrp (points : List Tile.Construction.Labels.DRPString.Pt)
+    (producer : Tile.Construction.Labels.DRPString.Pt)
     (incoming : String) (edge : Nat → String) (finalFace : Direction 3 × String)
     (hin : drpLabel incoming) (hedge : ∀ n, drpLabel (edge n))
     (hfinal : drpLabel finalFace.2) (t : PhysicalTile 3 String)
-    (ht : t ∈ Tile.Construction.Labels.DRPString.serialTiles points producer incoming edge finalFace) : AllDrp t := by
+    (ht : t ∈ Tile.Construction.Labels.DRPString.serialTiles points producer incoming edge
+        finalFace) : AllDrp t := by
   obtain ⟨i, _, rfl⟩ := List.mem_map.mp ht
   exact serial_allDrp points producer incoming edge finalFace hin hedge hfinal i
 
@@ -296,7 +306,8 @@ theorem headPoints_ne_nil : Tile.Construction.Labels.DRPString.headPoints ≠ []
 theorem headTiles_ne_nil (p : Bool) (key launch : String) :
     Tile.Construction.Labels.DRPString.headTiles p key launch ≠ [] := by
   apply List.ne_nil_of_length_pos
-  simp only [Tile.Construction.Labels.DRPString.headTiles, Tile.Construction.Labels.DRPString.serialTiles, List.length_map,
+  simp only [Tile.Construction.Labels.DRPString.headTiles,
+      Tile.Construction.Labels.DRPString.serialTiles, List.length_map,
     List.length_finRange]
   exact List.length_pos_of_ne_nil headPoints_ne_nil
 
@@ -305,7 +316,8 @@ shows the launch (`oldLaunch`/`contLaunch`) on `+z` is the head chain's last ser
 which `dropLast` removes. -/
 theorem routeBody_allDrp (p cont : Bool) (n : Fin 5) (t : PhysicalTile 3 String)
     (ht : t ∈ Tile.Construction.Labels.DRPString.routeBodyTiles p cont n) : AllDrp t := by
-  simp only [Tile.Construction.Labels.DRPString.routeBodyTiles, Tile.Construction.Labels.DRPString.routeTiles] at ht
+  simp only [Tile.Construction.Labels.DRPString.routeBodyTiles,
+      Tile.Construction.Labels.DRPString.routeTiles] at ht
   rw [List.dropLast_append_of_ne_nil (headTiles_ne_nil _ _ _)] at ht
   simp only [List.mem_append, List.mem_singleton] at ht
   rcases ht with (((ht | rfl) | ht) | ht)
@@ -329,28 +341,33 @@ theorem routeBody_allDrp (p cont : Bool) (n : Fin 5) (t : PhysicalTile 3 String)
 /-- **Every kept DRP source role is all-DRP.**  Stations and route bodies by constructor;
 the heads with `cont = true` show `contLaunch` (DRP namespace); the heads with
 `cont = false` are the retired B0 heads `oldHead p`, excluded by `keepRaw`. -/
-theorem raw_allDrp (i : Tile.Construction.Labels.DRPString.SourceRole) (hk : Tile.Construction.Labels.DRPString.keepRaw i) :
+theorem raw_allDrp (i : Tile.Construction.Labels.DRPString.SourceRole)
+    (hk : Tile.Construction.Labels.DRPString.keepRaw i) :
     AllDrp (Tile.Construction.Labels.DRPString.rawGen i) := by
   rcases i with (⟨s,k⟩ | ⟨r,k⟩) | ⟨p,cont⟩
   · exact station_allDrp _ _ _ (List.getElem_mem k.isLt)
   · exact routeBody_allDrp _ _ _ _ (List.getElem_mem k.isLt)
   · cases cont
     · exfalso
-      have he : Tile.Construction.Labels.DRPString.rawGen (.inr (p, false)) = Tile.Construction.Labels.DRPString.oldHead p := rfl
+      have he : Tile.Construction.Labels.DRPString.rawGen (.inr (p, false)) =
+          Tile.Construction.Labels.DRPString.oldHead p := rfl
       cases p
       · exact hk.1 he
       · exact hk.2 he
     · intro d a ha
-      simp only [Tile.Construction.Labels.DRPString.rawGen, Tile.Construction.Labels.DRPString.routeHead, Tile.Construction.Labels.DRPString.headTile,
+      simp only [Tile.Construction.Labels.DRPString.rawGen,
+          Tile.Construction.Labels.DRPString.routeHead, Tile.Construction.Labels.DRPString.headTile,
         ↓reduceIte] at ha
       split_ifs at ha
       · cases ha; exact drp_drp _
       · cases ha; exact contLaunch_drp p
 
 /-- The repaired head: DRP on `−z`, the Q6SER port label on `+z`, blank elsewhere. -/
-theorem repaired_face (d : Direction 3) (a : String) (ha : Tile.Construction.Labels.DRPString.repairedHead d = some a) :
+theorem repaired_face (d : Direction 3) (a : String)
+    (ha : Tile.Construction.Labels.DRPString.repairedHead d = some a) :
     drpLabel a ∨ a = Tile.Construction.Labels.DRPString.portLabel := by
-  simp only [Tile.Construction.Labels.DRPString.repairedHead, Tile.Construction.Labels.DRPString.headTile] at ha
+  simp only [Tile.Construction.Labels.DRPString.repairedHead,
+      Tile.Construction.Labels.DRPString.headTile] at ha
   split_ifs at ha
   · cases ha; exact Or.inl (drp_drp _)
   · cases ha; exact Or.inr rfl

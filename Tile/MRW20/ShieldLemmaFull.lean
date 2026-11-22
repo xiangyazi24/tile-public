@@ -14,12 +14,12 @@ temperature one, `P` pumps with vector `P_iP_j`, or there is a workspace conflic
 (`ShieldConflictWitness h`: a seed-anchored continuation `P_{0..i} Q` with `Q` in the workspace
 `C` and a tile of `Q` conflicting with `P_{i+1..k}`).
 
-Architecture (Pro the source analysis §§2, 5, 6): reduce to the prefix `P_{0..k+1}` (row 17); `j = k` is
-Claim 3.11 (pump); for `j < k` run row 34 once.  Its conflict arm gives the witness (F1, then F2
-back to `P`), keeping the `RouteConflict`; its common-route arm runs Claim 3.15 and the shield
+Architecture (Pro the source analysis §§2, 5, 6): reduce to the prefix `P_{0..k+1}` (row 17); `j =
+k` is Claim 3.11 (pump); for `j < k` run row 34 once.  Its conflict arm gives the witness (F1, then
+F2 back to `P`), keeping the `RouteConflict`; its common-route arm runs Claim 3.15 and the shield
 induction (rows 36a–36k with `resetPartsFullStatement`) to a pump.  There is no independent
-`by_cases FragilePath` exit: the source analysis §3 gives a fragile `P` (seed `S@(−1,0)`, `P = A,C,C,C`,
-shield `(0,1,2)`, `B` attachable at `(0,0)`) with a clean row 34 and no workspace witness.
+`by_cases FragilePath` exit: the source analysis §3 gives a fragile `P` (seed `S@(−1,0)`, `P =
+A,C,C,C`, shield `(0,1,2)`, `B` attachable at `(0,0)`) with a clean row 34 and no workspace witness.
 
 * `shieldLemmaFull_of_rows (hD) : ShieldLemmaFullStatement Label` — conditional only on row 33.
 * `shieldLemmaStatement_of_full`, `shieldLemma_of_rows_full`: the old `ShieldLemmaStatement`
@@ -153,7 +153,8 @@ theorem IsShield.pumps_or_conflict_of_route {S : System 2 Label} (htemperature :
   obtain ⟨R, -, hagrees, ⟨Wi, hWi, hWi'⟩, ⟨Wj, hWj, hWj'⟩, hcases⟩ :=
     TwoWay.common_route_or_conflict htemperature hP h h33
   rcases hcases with hpos | ⟨-, hconflict, -⟩
-  · have hfull : TwoWay.cleanPrefix h = Route.cutRoute h := cleanPrefix_eq_of_full_word h hpos hagrees
+  · have hfull : TwoWay.cleanPrefix h = Route.cutRoute h :=
+      cleanPrefix_eq_of_full_word h hpos hagrees
     have hR : CommonRoute h := by
       refine ⟨R, hpos, ?_, ?_, ⟨parent, Wi, hWi, hWi'⟩, ⟨parent, Wj, hWj, hWj'⟩⟩
       · intro n hn r hr1 hr2 hnr

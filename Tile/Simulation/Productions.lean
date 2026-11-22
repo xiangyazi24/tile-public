@@ -134,10 +134,10 @@ structure ProductionCore
   clean : ∀ source : simulator.State, simulator.Producible source →
     R.MapsCleanly slice source.1
 
-/-- Equivalent productions: Definition 2.1 of MPSTWW14 (Meunier et al., long version) under the typed
-page-11 repair.  The three clauses (represented producible assemblies, represented terminal assemblies,
-clean mapping) are also MW17 Appendix A, Definition A.1; MW17's own Definition 2.1 compares terminal
-supports only (`MW17.EquivalentTerminalShapes`). -/
+/-- Equivalent productions: Definition 2.1 of MPSTWW14 (Meunier et al., long version) under the
+typed page-11 repair.  The three clauses (represented producible assemblies, represented terminal
+assemblies, clean mapping) are also MW17 Appendix A, Definition A.1; MW17's own Definition 2.1
+compares terminal supports only (`MW17.EquivalentTerminalShapes`). -/
 structure EquivalentProductions
     (R : Blocks.Representation simulatorDim targetDim scale
       (TileType simulatorDim (GluePort SimulatorLabel))

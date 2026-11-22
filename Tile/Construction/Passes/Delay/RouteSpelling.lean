@@ -124,7 +124,9 @@ theorem routeSpell_inj (μ ν : Mode) (p q : Parity) (k l : DKey) (a b : RoutePo
 
 private theorem north_prefix (μ : Mode) (p : NorthPort) :
     (Tile.Construction.Passes.Delay.NorthSpelling.spell μ p).toList.take 8 = "c43-r1-n".toList := by
-  cases p <;> dsimp only [Tile.Construction.Passes.Delay.NorthSpelling.spell, Tile.Construction.Passes.Delay.NorthSpelling.portSpell, Tile.Construction.Passes.Delay.NorthSpelling.northBase] <;>
+  cases p <;> dsimp only [Tile.Construction.Passes.Delay.NorthSpelling.spell,
+                  Tile.Construction.Passes.Delay.NorthSpelling.portSpell,
+                  Tile.Construction.Passes.Delay.NorthSpelling.northBase] <;>
         simp [String.toList_append, List.take_append]
 
 /-- A route query has a unique typed preimage even when other label
@@ -142,18 +144,22 @@ theorem route_preimage (g : Label) (μ : Mode) (p : Parity) (k : DKey) (a : Rout
         simp [String.toList_append, List.take_append] at h8
   | guide ν q next port =>
       cases port <;> cases a <;>
-        dsimp only [spell, Tile.Construction.Passes.Delay.NorthSpelling.guidePortSpell, routeSpell, routePortSpell] at h14 <;>
+        dsimp only [spell, Tile.Construction.Passes.Delay.NorthSpelling.guidePortSpell, routeSpell,
+            routePortSpell] at h14 <;>
         simp [String.toList_append, List.take_append] at h14
   | excursion ν q l port =>
       cases a <;> dsimp only [spell, routeSpell, routePortSpell] at h8 <;>
         simp [String.toList_append, List.take_append] at h8
   | resetStart ν q token =>
-      cases a <;> dsimp only [spell, Tile.Construction.Passes.Delay.NorthSpelling.resetStartSpell, routeSpell, routePortSpell] at h14 <;>
+      cases a <;> dsimp only [spell, Tile.Construction.Passes.Delay.NorthSpelling.resetStartSpell,
+                      routeSpell, routePortSpell] at h14 <;>
         simp [String.toList_append, List.take_append] at h14
   | west g =>
       rcases g with ⟨ν,q,l,port⟩
       cases port <;> cases a <;>
-        dsimp only [spell, Tile.Construction.Passes.Delay.WestSpelling.spell, Tile.Construction.Passes.Delay.WestSpelling.portSpell, routeSpell, routePortSpell] at h14 <;>
+        dsimp only [spell, Tile.Construction.Passes.Delay.WestSpelling.spell,
+            Tile.Construction.Passes.Delay.WestSpelling.portSpell, routeSpell, routePortSpell]
+            at h14 <;>
         simp [String.toList_append, List.take_append] at h14
   | route ν q l port =>
       obtain ⟨hm,hp,hk,ha⟩ := routeSpell_inj ν μ q p l k port a h

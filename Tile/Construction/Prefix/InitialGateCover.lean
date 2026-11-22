@@ -21,8 +21,10 @@ set_option autoImplicit false
 namespace Tile.Construction.Prefix.InitialGateCover
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
   {hseed : code.seed.length = 1}
@@ -39,14 +41,17 @@ theorem seed_initial_gate_cover {c : history.NonseedOccurrence}
     (parent self : Tile.Construction.Passes.Out.OutgoingSource.EntryRef)
     (hinit : (AuthSource.receiver context (.q6 column index) :
       AuthSource code hcode hseed).Initial parent self)
-    (need : Need) (site : need.position = context.place Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.initialGate) :
+    (need : Need) (site : need.position = context.place
+        Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.initialGate) :
     Nonempty (SourceCover prev (.receiver context .q6) need) := by
   obtain ⟨anchor, word, receiver, side, frame, gate, _, _, _, _⟩ := hinit
   have hposition : need.position = seedQ6GatePosition code hseed anchor.branch := by
     rw [site]
     change context.place (Tile.Checker.TreeStock.pos (-1) 1 0) = _
-    rw [← Tile.Construction.Tower.PredSeams.firstFrame_place, frame, Tile.Construction.Tower.BlockedOccupied.seed_gate]
-  have present : Tile.Construction.Prefix.DecoderWitness.FullAtomAt (simulator code hcode hseed).seed
+    rw [← Tile.Construction.Tower.PredSeams.firstFrame_place, frame,
+        Tile.Construction.Tower.BlockedOccupied.seed_gate]
+  have present : Tile.Construction.Prefix.DecoderWitness.FullAtomAt
+      (simulator code hcode hseed).seed
       need.position anchor.gateTile := by
     unfold Tile.Construction.Prefix.DecoderWitness.FullAtomAt
     rw [hposition]
@@ -72,7 +77,8 @@ theorem initial_gate_cover {raw : RawSkeleton history} {N : Nat}
     (index : Fin (context.q6Moves column).length)
     (hreg : reg.source = .receiver context (.q6 column index))
     (firstColumn : column.val = 0) (first : index.val = 0)
-    (need : Need) (site : need.position = context.place Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.initialGate) :
+    (need : Need) (site : need.position = context.place
+        Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.initialGate) :
     Nonempty (SourceCover (prevOf T c hc) (.receiver context .q6) need) := by
   rcases hedge with ⟨_, hseedC, hbirthC⟩
   cases href : (raw.parent c).atom.ref with

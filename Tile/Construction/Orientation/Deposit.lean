@@ -24,13 +24,18 @@ namespace Tile.Construction.Orientation.Deposit
 
 open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
 open Tile.Checker.TreeStock
-open Tile.Construction.Passes.Delay.Control Tile.Construction.Passes.Delay.DepositRepairStock Tile.Construction.Passes.Delay.DepositRepairInternal
-open Tile.Construction.Passes.Delay.DepositRepairContacts Tile.Construction.Passes.Delay.DepositRepairFibres
-open Tile.Construction.Passes.Delay.DepositFBoundary Tile.Construction.Passes.Delay.DepositProbeTailBoundary
+open Tile.Construction.Passes.Delay.Control Tile.Construction.Passes.Delay.DepositRepairStock
+open Tile.Construction.Passes.Delay.DepositRepairInternal
+open Tile.Construction.Passes.Delay.DepositRepairContacts
+open Tile.Construction.Passes.Delay.DepositRepairFibres
+open Tile.Construction.Passes.Delay.DepositFBoundary
+open Tile.Construction.Passes.Delay.DepositProbeTailBoundary
 open Tile.Construction.Orientation.Projection
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock starInventory E N
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Platform.Construction.simulator
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock starInventory E N
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Platform.Construction.simulator
 
 def input (a : Params) (turn : Fin 4) (i : Fin (newPoints a).length) : Direction 3 :=
   (Tile.Construction.Family.FrameAction.standard String).rotDir turn (newInputFace a i)
@@ -68,7 +73,8 @@ def Exit.tile {a : Params} {turn : Fin 4} {i : Fin (newPoints a).length} :
   | .internal h => newTile a turn ⟨i.val+1,h⟩
   | .tail _ _ _ _ _ => dlyRenderedTile turn
       (Tile.Construction.Passes.Delay.StructuralRouteContinuation.tailForkTile a.1 a.2.1 (key a))
-  | .travel ph _ _ _ _ => Tile.Construction.Passes.Delay.DepositTravelBoundary.renderedLU ((1 : Fin 4)+turn)
+  | .travel ph _ _ _ _ => Tile.Construction.Passes.Delay.DepositTravelBoundary.renderedLU
+                              ((1 : Fin 4)+turn)
       a.1 (uniformLaunch a.2.1 ph)
 
 def Exit.input {a : Params} {turn : Fin 4} {i : Fin (newPoints a).length} :
@@ -85,7 +91,8 @@ theorem tail_fibre (a : Params) (turn : Fin 4)
     starInventory.fibre ((Tile.Construction.Family.FrameAction.standard String).rotDir turn xp)
       (some (framedQuery (.tail a.1 a.2.1 (key a)) turn)) =
       {dlyRenderedTile turn
-        (Tile.Construction.Passes.Delay.StructuralRouteContinuation.tailForkTile a.1 a.2.1 (key a))} := by
+        (Tile.Construction.Passes.Delay.StructuralRouteContinuation.tailForkTile a.1 a.2.1
+            (key a))} := by
   simpa only [key] using
     continuing_tail_fibre turn a.1 a.2.1 a.2.2.val hc
 
@@ -94,7 +101,8 @@ input, or is an actual structural successor with the back-pointing input. -/
 theorem positive_contact (a : Params) (turn : Fin 4) (i : Fin (newPoints a).length)
     (tile : PhysicalTile 3 String) (e : Direction 3)
     (hstock : tile ∈ starInventory.stock)
-    (hpositive : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw (newTile a turn i) tile e) :
+    (hpositive : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
+        (newTile a turn i) tile e) :
     (e = input a turn i ∧ ∃ label : String,
       newTile a turn i (input a turn i) = some label ∧
       tile (input a turn i).opposite = some label) ∨
@@ -107,9 +115,12 @@ theorem positive_contact (a : Params) (turn : Fin 4) (i : Fin (newPoints a).leng
       by simpa only [input,← hprev.2.1] using hother⟩
   · obtain ⟨hi,he,hlabel⟩ := hnext
     have hm : tile ∈ starInventory.fibre
-        (((Tile.Construction.Family.FrameAction.standard String).rotDir turn (internalOut a i hi)).opposite)
-        (some (Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered (fields a i.val) turn)) := by
-      exact Tile.Construction.Family.Inventory.mem_fibre.mpr ⟨hstock,by simpa only [he,hlabel] using hother⟩
+        (((Tile.Construction.Family.FrameAction.standard String).rotDir turn
+            (internalOut a i hi)).opposite)
+        (some (Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered (fields a i.val)
+            turn)) := by
+      exact Tile.Construction.Family.Inventory.mem_fibre.mpr
+          ⟨hstock,by simpa only [he,hlabel] using hother⟩
     rw [star_internal_fibre a turn i hi,Finset.mem_singleton] at hm
     refine Or.inr ⟨.internal hi,hm,?_⟩
     change e.opposite = input a turn ⟨i.val+1,hi⟩
@@ -128,9 +139,11 @@ theorem positive_contact (a : Params) (turn : Fin 4) (i : Fin (newPoints a).leng
       subst l
       have hc : Tile.Construction.Passes.Delay.West.continuing (key a) = true := by
         simp only [hk,Tile.Construction.Passes.Delay.West.continuing]
-      have hdir : e.opposite = (Tile.Construction.Family.FrameAction.standard String).rotDir turn xp := by
+      have hdir : e.opposite = (Tile.Construction.Family.FrameAction.standard String).rotDir turn
+          xp := by
         calc
-          e.opposite = ((Tile.Construction.Family.FrameAction.standard String).rotDir turn xm).opposite :=
+          e.opposite = ((Tile.Construction.Family.FrameAction.standard String).rotDir turn
+              xm).opposite :=
             congrArg Direction.opposite he
           _ = (Tile.Construction.Family.FrameAction.standard String).rotDir turn xm.opposite :=
             (frame_opposite turn xm).symm
@@ -138,9 +151,11 @@ theorem positive_contact (a : Params) (turn : Fin 4) (i : Fin (newPoints a).leng
       have hlabel' : label = framedQuery (.tail a.1 a.2.1 (key a)) turn := by
         simpa only [Tile.Construction.Passes.Delay.DepositBoundaryEncoding.boundary_tail,hk,
           framedQuery,querySpell] using hlabel
-      have hm : tile ∈ starInventory.fibre ((Tile.Construction.Family.FrameAction.standard String).rotDir turn xp)
+      have hm : tile ∈ starInventory.fibre ((Tile.Construction.Family.FrameAction.standard
+          String).rotDir turn xp)
           (some (framedQuery (.tail a.1 a.2.1 (key a)) turn)) := by
-        exact Tile.Construction.Family.Inventory.mem_fibre.mpr ⟨hstock,by simpa only [hdir,hlabel'] using hother⟩
+        exact Tile.Construction.Family.Inventory.mem_fibre.mpr
+            ⟨hstock,by simpa only [hdir,hlabel'] using hother⟩
       rw [tail_fibre a turn hc,Finset.mem_singleton] at hm
       exact Or.inr ⟨.tail ph bit first hk hfinal,hm,hdir⟩
     | true =>
@@ -152,16 +167,20 @@ theorem positive_contact (a : Params) (turn : Fin 4) (i : Fin (newPoints a).leng
       subst l
       have hdir : e.opposite = zm := by
         calc
-          e.opposite = ((Tile.Construction.Family.FrameAction.standard String).rotDir turn zp).opposite :=
+          e.opposite = ((Tile.Construction.Family.FrameAction.standard String).rotDir turn
+              zp).opposite :=
             congrArg Direction.opposite he
           _ = zp.opposite := congrArg Direction.opposite (frame_zp turn)
           _ = zm := rfl
       have hlabel' : label = Tile.Construction.Family.F0DelayTagged.render
-          (Tile.Construction.Family.F0DelayTagged.gateBase a.1 (uniformLaunch a.2.1 ph),(1 : Fin 4)+turn) := by
+          (Tile.Construction.Family.F0DelayTagged.gateBase a.1 (uniformLaunch a.2.1 ph),
+              (1 : Fin 4)+turn) := by
         simpa only [Tile.Construction.Passes.Delay.DepositRepairLabels.boundary_gate] using hlabel
       have hm : tile ∈ starInventory.fibre zm (some (Tile.Construction.Family.F0DelayTagged.render
-          (Tile.Construction.Family.F0DelayTagged.gateBase a.1 (uniformLaunch a.2.1 ph),(1 : Fin 4)+turn))) := by
-        exact Tile.Construction.Family.Inventory.mem_fibre.mpr ⟨hstock,by simpa only [hdir,hlabel'] using hother⟩
+          (Tile.Construction.Family.F0DelayTagged.gateBase a.1 (uniformLaunch a.2.1 ph),
+              (1 : Fin 4)+turn))) := by
+        exact Tile.Construction.Family.Inventory.mem_fibre.mpr
+            ⟨hstock,by simpa only [hdir,hlabel'] using hother⟩
       rw [travel_gate_fibre,Finset.mem_singleton] at hm
       exact Or.inr ⟨.travel ph bit first hk hfinal,hm,hdir⟩
 

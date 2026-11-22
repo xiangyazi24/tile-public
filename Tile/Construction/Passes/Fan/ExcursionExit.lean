@@ -26,10 +26,12 @@ open Tile.Construction.Passes.Fan.StructuralReturn
 open Tile.Construction.Passes.Fan.Station
 
 def NoExit (t : PhysicalTile 3 Label) : Prop :=
-  ∀ (e : Direction 3) (q : Parity) (st : State) (bit : Bool) , t e ≠ some (.excursion q st bit .exit)
+  ∀ (e : Direction 3) (q : Parity) (st : State) (bit : Bool) , t e ≠
+      some (.excursion q st bit .exit)
 
 private theorem noExit_tile2 (d₁ d₂ : Direction 3) (g₁ g₂ : Label)
-    (h₁ : ∀ q st bit, g₁ ≠ .excursion q st bit .exit) (h₂ : ∀ q st bit, g₂ ≠ .excursion q st bit .exit) :
+    (h₁ : ∀ q st bit, g₁ ≠ .excursion q st bit .exit) (h₂ : ∀ q st bit,
+        g₂ ≠ .excursion q st bit .exit) :
     NoExit (tile2 d₁ g₁ d₂ g₂) := by
   intro e q st bit
   simp only [tile2]
@@ -294,7 +296,8 @@ theorem returnPiece_exit_receiver (p q : Parity) (s u : State) (b c : Bool)
 /-- The last excursion edge rises into the native return entry. -/
 theorem last_up (w : Output) (i : Fin (excursionPoints w).length)
     (hlast : i.val + 1 = (excursionPoints w).length) :
-    toward (excursionPoint w i) (Tile.Construction.Passes.Fan.StructuralExcursion.successor w i) = zp := by
+    toward (excursionPoint w i) (Tile.Construction.Passes.Fan.StructuralExcursion.successor w i) =
+        zp := by
   decide +revert
 
 /-- An excursion tile cannot receive an exit on its downward face: only
@@ -425,7 +428,8 @@ theorem outgoing_fibre (p : Parity) (s : State) (b : Bool)
     canonicalFanFamily.fibre
       (toward (excursionPoint (output s b) i)
         (Tile.Construction.Passes.Fan.StructuralExcursion.successor (output s b) i)).opposite
-      (some (.excursion p s b (Tile.Construction.Passes.Fan.StructuralExcursion.outgoing (output s b) i))) =
+      (some (.excursion p s b (Tile.Construction.Passes.Fan.StructuralExcursion.outgoing
+          (output s b) i))) =
       {nextTile p s b i} := by
   by_cases hi : i.val + 1 < (excursionPoints (output s b)).length
   · simpa [nextTile,hi] using Tile.Construction.Passes.Fan.ExcursionJoint.canonical_fibre p s b i hi
@@ -474,9 +478,11 @@ theorem localStep_all (S : System 3 Label)
       (Tile.Construction.Passes.Fan.StructuralExcursion.predecessor (output s b) i)) ∈ occupied) :
     LocalStepOK S (canonicalIndex S.tileSet) occupied
       ⟨(q,excursionTile p s b i),
-        toward (excursionPoint (output s b) i) (Tile.Construction.Passes.Fan.StructuralExcursion.successor (output s b) i),
+        toward (excursionPoint (output s b) i)
+            (Tile.Construction.Passes.Fan.StructuralExcursion.successor (output s b) i),
         (nbr q (toward (excursionPoint (output s b) i)
-          (Tile.Construction.Passes.Fan.StructuralExcursion.successor (output s b) i)),nextTile p s b i)⟩ := by
+          (Tile.Construction.Passes.Fan.StructuralExcursion.successor (output s b) i)),
+              nextTile p s b i)⟩ := by
   refine ⟨rfl,hnext,?_,?_⟩
   · exact indexedIncoming_of_fibre S hstock hpos _ _ _ _
       (outgoing_face p s b i) (outgoing_fibre p s b i)

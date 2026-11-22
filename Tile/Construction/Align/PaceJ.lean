@@ -27,24 +27,27 @@ template of `R5OutStationsJ` / `R5OutRotated`.
 
 ## 1. The pass sequence (§1, pure, proved)
 
-From `Tile.Construction.Passes.Out.CarriedWord.carried_word_protocol` (`Tile.Construction.Passes.Out.CarriedWord.lean:1885`) and
-`Tile.Construction.Passes.Out.CarriedWord.cursor_invariant` (`Tile.Construction.Passes.Out.CarriedWord.lean:800`): SELECT on
-`render c (selInMarks (p, s))` writes `render c (stage (p, s) j n 0)` and exposes `ALIGN`;
-then exactly `n + 1` post-SELECT passes `i = 0, …, n` run, pass `i` reading
-`render c (stage … i)` and exposing `stageKey j n (i + 1)` (`Tile.Construction.Passes.Out.CarriedWord.lean:786`):
+From `Tile.Construction.Passes.Out.CarriedWord.carried_word_protocol`
+(`Tile.Construction.Passes.Out.CarriedWord.lean:1885`) and
+`Tile.Construction.Passes.Out.CarriedWord.cursor_invariant`
+(`Tile.Construction.Passes.Out.CarriedWord.lean:800`): SELECT on `render c (selInMarks (p, s))`
+writes `render c (stage (p, s) j n 0)` and exposes `ALIGN`; then exactly `n + 1` post-SELECT passes
+`i = 0, …, n` run, pass `i` reading `render c (stage … i)` and exposing `stageKey j n (i + 1)`
+(`Tile.Construction.Passes.Out.CarriedWord.lean:786`):
 
 * `i ≤ j − 1`: ALIGN, exposing ALIGN; `i = j`: ALIGN (the FOUND pass), exposing PACE;
 * `j < i < n`: PACE, exposing PACE; `i = n`: PACE, exposing `OUT`, whose physical key on the
-  BF tables is `FUP` (`Tile.Construction.Select.Table.kidOf`, `Tile.Construction.Select.Generated.lean:13`).
+  BF tables is `FUP` (`Tile.Construction.Select.Table.kidOf`,
+  `Tile.Construction.Select.Generated.lean:13`).
 
 So the native word path is **SELECT → ALIGN^(j+1) → PACE^(n−j) → FUP → FAN**, and
 `native_j_lt` shows `j < n` for every native SELECT argument, so PACE always occurs
 (`pace_count_pos`).  Each pass is a row of the BF choice driver of a certified table
-(`Tile.Construction.Select.Table.BFTable`) from `phaseStart j i` (`alignS` for `i ≤ j`, `paceS` after),
-key ids `keyALIGN`, `keyPACE`, `keyFUP` (on the generated tables `0, 2, 1`, `bterm = 3`,
-`Tile.Construction.Select.Generated.lean:38-41`).  Between two passes runs the **keyed return** of the
-exposed key (`Tile.Construction.Family.SelectKeyedRoute`, source `cbp_stock.keyed_route`): its head
-`(31, 2, 0)` is the last station's exit, and its launch face is spelled at the **opposite**
+(`Tile.Construction.Select.Table.BFTable`) from `phaseStart j i` (`alignS` for `i ≤ j`, `paceS`
+after), key ids `keyALIGN`, `keyPACE`, `keyFUP` (on the generated tables `0, 2, 1`, `bterm = 3`,
+`Tile.Construction.Select.Generated.lean:38-41`).  Between two passes runs the **keyed return** of
+the exposed key (`Tile.Construction.Family.SelectKeyedRoute`, source `cbp_stock.keyed_route`): its
+head `(31, 2, 0)` is the last station's exit, and its launch face is spelled at the **opposite**
 parity (`launchSpell side parity key` uses `parityName (!parity)`,
 `Tile.Construction.Family.SelectKeyedRoute.lean:244-252`), so consecutive passes alternate parity:
 pass `i` runs at parity `p₀` flipped `i + 1` times (`passParity`), `p₀` SELECT's parity, and
@@ -89,8 +92,8 @@ the key except through the renaming `fb`).  Proved, for any certified table and 
 * The FUP and FAN J-forms of the dispatch chain (`R5FamNativeDispatch.fupSegJ`,
   `R5FanStructuralJ2.DispDataS`) are stated in **translated** frames only, while the SELECT row
   of side `d` is placed by the quarter turn `rhoSel D b d`.  So the PACE → FUP seam can only be
-  a carried fact (`Tile.Construction.Align.Chain.PaceFupSeam`) on sides `d ≠ 0` until FUP has an affine-frame
-  form.
+  a carried fact (`Tile.Construction.Align.Chain.PaceFupSeam`) on sides `d ≠ 0` until FUP has an
+  affine-frame form.
 * The odd elbowed SELECT tables are pending; nothing here fixes the parity of a table: every
   row takes its table and its certificate as data.
 
@@ -198,7 +201,8 @@ theorem phase_table (c : Content) (hc : Framed c) (hwf : c.WF) (p : ℕ) (hp1 : 
     have hpass : alignPass (render c (stage (p, s) j c.n i)) =
         (render c (stage (p, s) j c.n (i + 1)), passKey j c.n i) := hstep
     simp only [BFTable.phaseStart, hij, if_true]
-    show (T.data.tableScan T.alignStart ((true, false) :: bitsF (render c (stage (p, s) j c.n i)))).2 = _ ∧
+    show (T.data.tableScan T.alignStart ((true, false) ::
+        bitsF (render c (stage (p, s) j c.n i)))).2 = _ ∧
       T.data.keyOf (Data.tableRun T.data T.alignStart
         ((true, false) :: bitsF (render c (stage (p, s) j c.n i)))) = _
     rw [render_eq_rowF c (stage (p, s) j c.n i)] at hpass ⊢
@@ -214,7 +218,8 @@ theorem phase_table (c : Content) (hc : Framed c) (hwf : c.WF) (p : ℕ) (hp1 : 
     have hpass : pacePass (render c (stage (p, s) j c.n i)) =
         (render c (stage (p, s) j c.n (i + 1)), passKey j c.n i) := hstep
     simp only [BFTable.phaseStart, hij, if_false]
-    show (T.data.tableScan T.paceStart ((true, false) :: bitsF (render c (stage (p, s) j c.n i)))).2 = _ ∧
+    show (T.data.tableScan T.paceStart ((true, false) ::
+        bitsF (render c (stage (p, s) j c.n i)))).2 = _ ∧
       T.data.keyOf (Data.tableRun T.data T.paceStart
         ((true, false) :: bitsF (render c (stage (p, s) j c.n i)))) = _
     rw [render_eq_rowF c (stage (p, s) j c.n i)] at hpass ⊢
@@ -238,9 +243,10 @@ section Rows
 open Tile.Construction.Family.FamNativeIntake (AffineFrame)
 open BFTableJ
 
-/-- **The ALIGN/PACE source certificate** (the analogue of `Tile.Construction.Select.CertSel.CertSel` and
-`R5OutStationsJ.OutCert` for a certified BF table): temperature one in `U`, the BF driver's
-obligations in a source system `S`, and the receiver image law off the exception faces `X`. -/
+/-- **The ALIGN/PACE source certificate** (the analogue of
+`Tile.Construction.Select.CertSel.CertSel` and `R5OutStationsJ.OutCert` for a certified BF table):
+temperature one in `U`, the BF driver's obligations in a source system `S`, and the receiver image
+law off the exception faces `X`. -/
 structure CertBF (T : BFTable) (S : System 3 Label) (f : PTile → PhysicalTile 3 String)
     (σ : Direction 3 → Direction 3) (U : System 3 String) (X : PTile → Direction 3 → Prop) :
     Prop where

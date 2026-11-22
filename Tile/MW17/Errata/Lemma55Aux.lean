@@ -8,16 +8,18 @@ set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
 /-!
-# MW17 Lemma 5.5 proof, two auxiliary steps refuted in the kernel (errata MW17-E7, proof auxiliaries)
+# MW17 Lemma 5.5 proof, two auxiliary steps refuted in the kernel (errata MW17-E7, proof
+auxiliaries)
 
-Checked 2026-11-10 (controller, realplane stage). K1 drafted by an earlier analysis; K2 restated by the
-controller on the typed fixture of `Lemma55Typed` (the draft used the positional `pathB` from
+Checked 2026-11-10 (controller, realplane stage). K1 drafted by an earlier analysis; K2 restated by
+the controller on the typed fixture of `Lemma55Typed` (the draft used the positional `pathB` from
 `Tile.MW17.Errata.Lemma55`, which is not on this branch).
 
-* K1 (ext. 1093-1099 proof): "the vector P_iP_j has positive horizontal component" does not follow from the
-  typed Lemma 5.5 hypotheses.
-* K2 (ext. 1135-1138): "l_k is to the left of l_j (by the contrapositive of Lemma 5.3)" fails: glue k = 0 is in
-  V+ of P_{0..8}, P_9 is to the right of every tile of P_{0..8}, yet the glue lines of k = 0 and j = 8 coincide.
+* K1 (ext. 1093-1099 proof): "the vector P_iP_j has positive horizontal component" does not follow
+  from the typed Lemma 5.5 hypotheses.
+* K2 (ext. 1135-1138): "l_k is to the left of l_j (by the contrapositive of Lemma 5.3)" fails: glue
+  k = 0 is in V+ of P_{0..8}, P_9 is to the right of every tile of P_{0..8}, yet the glue lines of
+  k = 0 and j = 8 coincide.
 -/
 
 namespace Tile.MW17.ErrataProofSteps
@@ -182,8 +184,8 @@ theorem eSevenPositiveHorizontalComponentFalse :
 
 open _root_.MW17.Lemma55TypedExample in
 /-- On the typed Lemma 5.5 fixture (`pathE`, pair `7 < 8`): glue `0` is east-pointing and in `V⁺` of
-`P_{0..8}`, not in `V⁺` of `P`, the later tile `P₉` is weakly right of every tile of `P_{0..8}`, and the
-glue line of `0` is not strictly left of the glue line of `8` (they coincide). -/
+`P_{0..8}`, not in `V⁺` of `P`, the later tile `P₉` is weakly right of every tile of `P_{0..8}`, and
+the glue line of `0` is not strictly left of the glue line of `8` (they coincide). -/
 theorem eSevenContrapositiveLineOrderFalse :
     VSide pathE .plus 7 ∧ VSide pathE .plus 8 ∧ SameGlueType pathE 7 8 ∧
     VSide (pathE.take 9) .plus 0 ∧ ¬ VSide pathE .plus 0 ∧

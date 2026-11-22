@@ -12,9 +12,10 @@ import all Tile.Construction.Passes.Fup.PieceGenerated
 
 
 /-! All generated FUP row anchors are different.  The stock is the encoded typed generator
-(`Tile.Construction.Passes.Fup.PieceGenerated.tileRows = Tile.Construction.Passes.Fup.G4Rows.tileRowsG`), and the anchors are distinct by
-`Tile.Construction.Passes.Fup.G4Anchor.generatedG_anchor_nodup` (the census: each anchor-face label sits on one template).
-No anchor table and no bucket certificate. -/
+(`Tile.Construction.Passes.Fup.PieceGenerated.tileRows =
+Tile.Construction.Passes.Fup.G4Rows.tileRowsG`), and the anchors are distinct by
+`Tile.Construction.Passes.Fup.G4Anchor.generatedG_anchor_nodup` (the census: each anchor-face label
+sits on one template). No anchor table and no bucket certificate. -/
 
 set_option autoImplicit false
 

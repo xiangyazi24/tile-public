@@ -413,7 +413,8 @@ theorem coreU (h : UHyp c len p1 k σ Xl Yl Xk Yk M) {X Yg : ℤ} (hXo : X % 2 =
   have hvb1 : w.vertex (nU + (2 * (k - p1) + 1) + nD + t0 + 1) = (X, 2 * M - 1) := by
     rw [hwv _ (by omega), show nU + (2 * (k - p1) + 1) + nD + t0 + 1 =
       nU + (2 * (k - p1) + 1) + nD + (t0 + 1) by omega, gam_f_D, ex1]
-  have hray : ∀ j' ≤ w.length, (w.vertex j').1 = (w.vertex (nU + (2 * (k - p1) + 1) + nD + t0 + 1)).1 →
+  have hray : ∀ j' ≤ w.length, (w.vertex j').1 = (w.vertex
+      (nU + (2 * (k - p1) + 1) + nD + t0 + 1)).1 →
       (w.vertex (nU + (2 * (k - p1) + 1) + nD + t0 + 1)).2 ≤ (w.vertex j').2 := by
     intro j' hj' _
     rw [hvb1]

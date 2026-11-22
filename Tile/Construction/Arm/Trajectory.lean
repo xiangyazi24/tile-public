@@ -11,7 +11,8 @@ full SourcePiece/frame pairs; it supplies actual zero/one/two-hop provenance. -/
 set_option autoImplicit false
 namespace Tile.Construction.Arm.Trajectory
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Passes.Out.OutgoingSource Tile.Construction.Passes.Out.OutgoingEnvelope Tile.Construction.Arm.Passes
+open Tile.Construction.Passes.Out.OutgoingSource Tile.Construction.Passes.Out.OutgoingEnvelope
+open Tile.Construction.Arm.Passes
 open Tile.Construction.Passes.Out.OutgoingSource.Dispatch (Root)
 noncomputable section
 abbrev Pass := RunContext × NativeFrame
@@ -165,7 +166,8 @@ def OrderedPair (n : Nat) (root : Root) (bay : Fin 3) (s : Nat)
 /-- Coherent pair producer: same-pass identity and actual one/two-hop contexts,
 not two independently chosen At witnesses. -/
 theorem armFrom_pair_ordered {n : Nat} {root : Root} {bay : Fin 3} {s : Nat}
-    (hcb : root.content.cb=Tile.Construction.Seed.MacroSeedWord.seedCB n) (k : Nat) {ctx : RunContext} {f : NativeFrame}
+    (hcb : root.content.cb=Tile.Construction.Seed.MacroSeedWord.seedCB n) (k : Nat)
+        {ctx : RunContext} {f : NativeFrame}
     {idx i : Nat} (hA : At n root bay s idx i ctx f)
     {P Q : SourcePiece} {g h : NativeFrame}
     (hP : (P,g) ∈ armFrom k ctx f) (hQ : (Q,h) ∈ armFrom k ctx f) :

@@ -24,13 +24,17 @@ def sourceRow (root : Root) (bay : Fin 3) : List StringMove :=
   ((List.finRange root.fanWord.bits.length).flatMap fun c =>
     (Dispatch.SourcePiece.fanStation root c).moves) ++
   Dispatch.fanReset root.side root.fanParity root.fanWord.bits.length ++
-  (Dispatch.fanHead root.side root.fanParity).take (Tile.Construction.Passes.Fan.HeadBays.bayForkNat bay+1) ++
-  (Dispatch.SourcePiece.fanGate root (Tile.Construction.Transport.BayWord.fanFinalState_done root) bay).moves
+  (Dispatch.fanHead root.side root.fanParity).take (Tile.Construction.Passes.Fan.HeadBays.bayForkNat
+      bay+1) ++
+  (Dispatch.SourcePiece.fanGate root (Tile.Construction.Transport.BayWord.fanFinalState_done root)
+      bay).moves
 
 /-- Actual FAN placement, without a caller-supplied final-state premise. -/
 theorem fanMoves_eq (root : Root) (bay : Fin 3) :
-    Tile.Construction.Intake.DeliveryMoves.fanMoves root bay = placed root.fanFrame (sourceRow root bay) := by
-  simp only [Tile.Construction.Intake.DeliveryMoves.fanMoves,sourceRow,pieceMoves,Dispatch.SourcePiece.frame,
+    Tile.Construction.Intake.DeliveryMoves.fanMoves root bay =
+        placed root.fanFrame (sourceRow root bay) := by
+  simp only [Tile.Construction.Intake.DeliveryMoves.fanMoves,sourceRow,pieceMoves,
+      Dispatch.SourcePiece.frame,
     Dispatch.SourcePiece.moves,placed,List.map_append,List.map_flatMap,List.map_take]
 
 /-- The actual FAN reads the unchanged final FUP word. -/
@@ -56,16 +60,19 @@ theorem fanBeta_dom (root : Root) (bay : Fin 3) :
   · simp [fanBeta,h,fanLevel,fanDom]
 
 private theorem serial_pts (xs : List Pt) (pr : Pt)
-    (incoming : Tile.Construction.Passes.Fan.Core.Label) (edge : Nat → Tile.Construction.Passes.Fan.Core.Label)
+    (incoming : Tile.Construction.Passes.Fan.Core.Label)
+        (edge : Nat → Tile.Construction.Passes.Fan.Core.Label)
     (fp : Option (Direction 3 × Tile.Construction.Passes.Fan.Core.Label)) :
     pts (Tile.Construction.Passes.Fan.Route.serialPiece xs pr incoming edge fp) = xs := by
   apply List.ext_getElem
   · simp [pts,Tile.Construction.Passes.Fan.Route.serialPiece]
   · intro i hi hj
-    simp [pts,Tile.Construction.Passes.Fan.Route.serialPiece,Tile.Construction.Passes.Fan.Route.point,Tile.Construction.Passes.Cbp.Level.toPt,
+    simp [pts,Tile.Construction.Passes.Fan.Route.serialPiece,
+        Tile.Construction.Passes.Fan.Route.point,Tile.Construction.Passes.Cbp.Level.toPt,
       Tile.Checker.TreeStock.pos]
 
-private theorem translate_cells {K : Type} (xs : List (Tile.Checker.FiniteSingletonTrace.PhysicalMove 3 K)) (a : Nat) :
+private theorem translate_cells {K : Type} (xs : List
+    (Tile.Checker.FiniteSingletonTrace.PhysicalMove 3 K)) (a : Nat) :
     cells (xs.map fun m =>
       (Position.translate (Tile.Checker.TreeStock.pos (32*(a:Int)) 0 0) m.1,m.2)) =
       (pts xs).map (· + X a) := by
@@ -73,14 +80,17 @@ private theorem translate_cells {K : Type} (xs : List (Tile.Checker.FiniteSingle
   apply List.map_congr_left
   intro m _
   apply Prod.ext
-  · simp [Tile.Construction.Passes.Lift.Lift1J.P3,Tile.Construction.Passes.Cbp.Level.toPt,Position.translate,Tile.Checker.TreeStock.pos,X,add_comm]
-  · apply Prod.ext <;> simp [Tile.Construction.Passes.Lift.Lift1J.P3,Tile.Construction.Passes.Cbp.Level.toPt,Position.translate,Tile.Checker.TreeStock.pos,X]
+  · simp [Tile.Construction.Passes.Lift.Lift1J.P3,Tile.Construction.Passes.Cbp.Level.toPt,
+      Position.translate,Tile.Checker.TreeStock.pos,X,add_comm]
+  · apply Prod.ext <;> simp [Tile.Construction.Passes.Lift.Lift1J.P3,
+      Tile.Construction.Passes.Cbp.Level.toPt,Position.translate,Tile.Checker.TreeStock.pos,X]
 
 private theorem tail_cells (p : Bool) (a : Nat) :
     pts (Tile.Construction.Passes.Fan.Route.tailPiece p (32*(a:Int)+31)) =
       (pts (Tile.Construction.Passes.Fan.Route.tailPiece p 31)).map (· + X a) := by
   simp only [Tile.Construction.Passes.Fan.Route.tailPiece,serial_pts]
-  rw [show 32*(a:Int)+31 = 31+32*(a:Int) by omega,Tile.Construction.Passes.Fan.StructuralTranslate.tailPoints_shiftX]
+  rw [show 32*(a:Int)+31 = 31+32*(a:Int) by omega,
+      Tile.Construction.Passes.Fan.StructuralTranslate.tailPoints_shiftX]
   apply List.map_congr_left
   intro q _
   rcases q with ⟨x,y,z⟩
@@ -90,7 +100,8 @@ private theorem segment_cells (p : Bool) (first : Bool) (a : Nat) :
     pts (Tile.Construction.Passes.Fan.Route.segmentPiece p first (a+1)) =
       (pts (Tile.Construction.Passes.Fan.Route.segmentPiece p first 1)).map (· + X a) := by
   rw [Tile.Construction.Passes.Fan.SegmentTranslation.segment_piece_shift]
-  have hv : Tile.Checker.TreeStock.pos (Tile.Construction.Passes.Fan.Route.routeColumn (a+1)-31) 0 0 =
+  have hv : Tile.Checker.TreeStock.pos (Tile.Construction.Passes.Fan.Route.routeColumn (a+1)-31) 0
+      0 =
       Tile.Checker.TreeStock.pos (32*(a:Int)) 0 0 := by
     congr 1
     simp [Tile.Construction.Passes.Fan.Route.routeColumn]
@@ -101,13 +112,15 @@ private theorem segment_cells (p : Bool) (first : Bool) (a : Nat) :
 private theorem reset_cells (side : Fin 4) (p : Bool) (L : Nat) (hL : 0 < L) :
     cells (Dispatch.fanReset side p L) =
       (pts (Dispatch.fanReset 0 p 1)).map (· + X (L-1)) ++
-      fam (List.range (L-1)).reverse (fun _ => pts (Tile.Construction.Passes.Fan.Route.segmentPiece p false 1)) := by
+      fam (List.range (L-1)).reverse (fun _ => pts (Tile.Construction.Passes.Fan.Route.segmentPiece
+          p false 1)) := by
   cases L with
   | zero => omega
   | succ m =>
     have hm : (List.range m).reverse.flatMap (fun i =>
         pts (Tile.Construction.Passes.Fan.Route.segmentPiece p (decide (i+1=m+1)) (i+1))) =
-        fam (List.range m).reverse (fun _ => pts (Tile.Construction.Passes.Fan.Route.segmentPiece p false 1)) := by
+        fam (List.range m).reverse (fun _ => pts (Tile.Construction.Passes.Fan.Route.segmentPiece p
+            false 1)) := by
       unfold fam
       apply Tile.Construction.Intake.DeliveryPrefixParents.flatMap_congr_mem
       intro i hi
@@ -159,27 +172,32 @@ theorem sourceRow_cells (root : Root) (bay : Fin 3) :
     have hc := translate_cells (Tile.Construction.Passes.Fan.Station.stationPiece root.fanParity
       (root.fanStateAt c.val) (root.fanWord.bits[c.val]'c.isLt)) c.val
     have hx : cells (Dispatch.SourcePiece.fanStation root c).moves =
-        (pts (Tile.Construction.Passes.Fan.Station.stationPiece root.fanParity (root.fanStateAt c.val)
+        (pts (Tile.Construction.Passes.Fan.Station.stationPiece root.fanParity
+            (root.fanStateAt c.val)
           (root.fanWord.bits[c.val]'c.isLt))).map (· + X c.val) := by
       simpa only [Dispatch.SourcePiece.moves,ho,cells,List.map_map,Function.comp_def] using hc
     rw [hx,stationPts_class]
     simp only [fanLevel,fanBeta,dif_pos c.isLt]
   have hh : cells ((Dispatch.fanHead root.side root.fanParity).take
       (Tile.Construction.Passes.Fan.HeadBays.bayForkNat bay+1)) =
-      pts ((Dispatch.fanHead 0 root.fanParity).take (Tile.Construction.Passes.Fan.HeadBays.bayForkNat bay+1)) := by
+      pts ((Dispatch.fanHead 0 root.fanParity).take
+          (Tile.Construction.Passes.Fan.HeadBays.bayForkNat bay+1)) := by
     simp only [cells,pts,Dispatch.fanHead,List.map_take,List.map_map,Function.comp_def]
     rfl
   simp only [sourceRow,cells,List.map_append,List.map_flatMap]
   change (List.finRange root.fanWord.bits.length).flatMap (fun c =>
       cells (Dispatch.SourcePiece.fanStation root c).moves) ++
     cells (Dispatch.fanReset root.side root.fanParity root.fanWord.bits.length) ++
-    cells ((Dispatch.fanHead root.side root.fanParity).take (Tile.Construction.Passes.Fan.HeadBays.bayForkNat bay+1)) ++
-    cells (Dispatch.SourcePiece.fanGate root (Tile.Construction.Transport.BayWord.fanFinalState_done root) bay).moves = _
+    cells ((Dispatch.fanHead root.side root.fanParity).take
+        (Tile.Construction.Passes.Fan.HeadBays.bayForkNat bay+1)) ++
+    cells (Dispatch.SourcePiece.fanGate root (Tile.Construction.Transport.BayWord.fanFinalState_done
+        root) bay).moves = _
   simp_rw [hs]
   rw [reset_cells root.side root.fanParity _ (fanWord_pos root),hh,
     finRange_flatMap root.fanWord.bits.length
       (fun a => ((fanLevel root.fanParity bay).S (fanBeta root a)).map (· + X a))]
-  simp only [LevelData.cells,fanLevel,fam,Dispatch.SourcePiece.moves,cells,List.map_singleton,List.append_assoc]
+  simp only [LevelData.cells,fanLevel,fam,Dispatch.SourcePiece.moves,cells,List.map_singleton,
+      List.append_assoc]
   rfl
 
 end

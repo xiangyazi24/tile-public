@@ -7,22 +7,24 @@ import Tile.Construction.Select.ExitTake
 import Tile.Construction.Dispatch.Anchor
 import Tile.Construction.Seed.Input
 
-/-! # The actual SELECT exit writes the stage-0 word (`docs/r5-transport-proof.md` §1.7, W5, RootCanon)
+/-! # The actual SELECT exit writes the stage-0 word (`docs/r5-transport-proof.md` §1.7, W5,
+RootCanon)
 
 **W5 (SelectPathSemantic).** Let `exit` be the live exit of the even installed SELECT table on a
 word `rowWord dig cb probe p s` of a framed content `cc` with `p` a real record. Then
 `exit.output = true :: bits (render cc (stage (p,s) j n 0))` for some `j < (cc.tab p s).length`
 (`select_exit_output`).
 
-*Proof.* `select_body_split` is the output-tracking form of `Tile.Construction.Select.ExitTake.body_split`: it
-chains `PrefixEffectFact.reverse` along the body and keeps, for every symbol, the legal semantic
-step `selectStep (fun _ => a) q s = some (s', q')` together with its written bits `encF s'`
-(`step_encoding_length`). The steps form an `ARun`, which records the act used at every LIVE flag
-with its ordinal. On a word with at most one `SEG true` (the SELECT input has exactly one,
-`count_render_seg`) these ordinals are strictly increasing (`arun_pairwise`), so a single schedule
-`acts` reproduces every step (`scanO_of_arun`). Then `Tile.Construction.Passes.Out.CarriedWord.select_pass` identifies the
-output with `render cc (selOutMarks (p,s) x)`, and the live key of the exit (the end check
-`selEndCheckB`, as in `exit_took`) gives `x = some j`; `selOutMarks_some` turns it into `stage`.
+*Proof.* `select_body_split` is the output-tracking form of
+`Tile.Construction.Select.ExitTake.body_split`: it chains `PrefixEffectFact.reverse` along the body
+and keeps, for every symbol, the legal semantic step `selectStep (fun _ => a) q s = some (s', q')`
+together with its written bits `encF s'` (`step_encoding_length`). The steps form an `ARun`, which
+records the act used at every LIVE flag with its ordinal. On a word with at most one `SEG true` (the
+SELECT input has exactly one, `count_render_seg`) these ordinals are strictly increasing
+(`arun_pairwise`), so a single schedule `acts` reproduces every step (`scanO_of_arun`). Then
+`Tile.Construction.Passes.Out.CarriedWord.select_pass` identifies the output with `render cc
+(selOutMarks (p,s) x)`, and the live key of the exit (the end check `selEndCheckB`, as in
+`exit_took`) gives `x = some j`; `selOutMarks_some` turns it into `stage`.
 
 **RootCanon.** A dispatch root whose word is this exit output, on the seed counters and probe,
 renders like `codeContent dig (seedCB n) (seedProbe n)`, has `live = (p,s)` and `chosen = j`
@@ -244,7 +246,8 @@ theorem scanO_of_arun_pairwise {q q' : SState} {w w' : List Sym} {used : List (�
 
 /-! ## 2. The SELECT input has exactly one `SEG true` -/
 
-open Tile.Construction.Passes.Out.CarriedWord (flagSyms segSyms recSyms recsFrom render preSyms postSyms
+open Tile.Construction.Passes.Out.CarriedWord (flagSyms segSyms recSyms recsFrom render preSyms
+    postSyms
   segsOf selInMarks)
 
 theorem count_flagSyms (L : Bool) (em t : Option ℕ) : ∀ (i : ℕ) (ms : List _),
@@ -253,7 +256,8 @@ theorem count_flagSyms (L : Bool) (em t : Option ℕ) : ∀ (i : ℕ) (ms : List
   | i, m :: ms => by
       rw [flagSyms, List.count_cons_of_ne (by simp), count_flagSyms L em t (i + 1) ms]
 
-theorem count_segSyms (c : Tile.Construction.Passes.Out.CarriedWord.Content) (live : Option (ℕ × Fin 4)) (em t : Option ℕ)
+theorem count_segSyms (c : Tile.Construction.Passes.Out.CarriedWord.Content)
+    (live : Option (ℕ × Fin 4)) (em t : Option ℕ)
     (r : ℕ) (s : Fin 4) :
     (segSyms c live em t r s).count (Sym.SEG true) = if live = some (r, s) then 1 else 0 := by
   by_cases h : live = some (r, s)
@@ -261,7 +265,8 @@ theorem count_segSyms (c : Tile.Construction.Passes.Out.CarriedWord.Content) (li
     simp [segSyms, List.count_cons, count_flagSyms]
   · simp [segSyms, List.count_cons, count_flagSyms, h]
 
-theorem count_recSyms (c : Tile.Construction.Passes.Out.CarriedWord.Content) (p : ℕ) (s : Fin 4) (r : ℕ) :
+theorem count_recSyms (c : Tile.Construction.Passes.Out.CarriedWord.Content) (p : ℕ) (s : Fin 4)
+    (r : ℕ) :
     (recSyms c (selInMarks (p, s)) r).count (Sym.SEG true) = if p = r then 1 else 0 := by
   rw [recSyms, List.count_cons_of_ne (by simp), segsOf, List.count_append, List.count_append,
     List.count_append, count_segSyms, count_segSyms, count_segSyms, count_segSyms]
@@ -271,7 +276,8 @@ theorem count_recSyms (c : Tile.Construction.Passes.Out.CarriedWord.Content) (p 
     fin_cases s <;> simp
   · simp [hp]
 
-theorem count_recsFrom (c : Tile.Construction.Passes.Out.CarriedWord.Content) (p : ℕ) (s : Fin 4) : ∀ r k : ℕ,
+theorem count_recsFrom (c : Tile.Construction.Passes.Out.CarriedWord.Content) (p : ℕ)
+    (s : Fin 4) : ∀ r k : ℕ,
     (recsFrom c (selInMarks (p, s)) r k).count (Sym.SEG true) =
       if r ≤ p ∧ p < r + k then 1 else 0
   | r, 0 => by simp [recsFrom]
@@ -285,7 +291,8 @@ theorem count_recsFrom (c : Tile.Construction.Passes.Out.CarriedWord.Content) (p
         · rw [if_neg h1, if_pos h2, if_pos (by omega)]
         · rw [if_neg h1, if_neg h2, if_neg (by omega)]
 
-theorem count_render_seg (c : Tile.Construction.Passes.Out.CarriedWord.Content) (p : ℕ) (s : Fin 4) :
+theorem count_render_seg (c : Tile.Construction.Passes.Out.CarriedWord.Content) (p : ℕ)
+    (s : Fin 4) :
     (render c (selInMarks (p, s))).count (Sym.SEG true) ≤ 1 := by
   have hpre : (preSyms c (selInMarks (p, s))).count (Sym.SEG true) = 0 :=
     List.count_eq_zero.mpr fun h => Tile.Construction.Passes.Out.CarriedWord.plain_preSyms c _ _ h
@@ -348,17 +355,22 @@ variable (code : CanonicalTargetCode 2) (hcode : code.Valid)
 with the exit row's bit, are the stage-0 word of the same content. -/
 theorem path_output (i : Fin 4) (dig : Bool × Bool) (cb : List (List (Bool × Bool)))
     (probe : List Bool) (p : ℕ) (s : Fin 4) (hp : 1 ≤ p ∧ p ≤ code.tiles.length)
-    (hfr : Framed (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig cb probe))
+    (hfr : Framed (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig cb
+        probe))
     (v : List Bool) (hv : v = Tile.Construction.Select.Payload.rowWord code hcode dig cb probe p s)
     (L : Nat) (hL : L + 1 = v.length) (out events : List Bool) (u : Nat)
-    (hpath : EffectPath (Tile.Construction.Family.Select.evenData i) namedTakeB 3 (v.take L) out events u)
-    (r : Row) (hr : r ∈ (Tile.Construction.Family.Select.evenData i).rows) (hs : r.s = u) (hb : v[L]? = some r.b)
+    (hpath : EffectPath (Tile.Construction.Family.Select.evenData i) namedTakeB 3 (v.take L) out
+        events u)
+    (r : Row) (hr : r ∈ (Tile.Construction.Family.Select.evenData i).rows) (hs : r.s = u)
+        (hb : v[L]? = some r.b)
     (hlive : (Tile.Construction.Family.Select.evenData i).keyOf r.t < 4) :
-    ∃ j, j < ((Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig cb probe).tab p s).length ∧
+    ∃ j, j < ((Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig cb
+        probe).tab p s).length ∧
       out ++ [r.bp] = true :: Tile.Construction.Select.SiteIndex.bits (render
         (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig cb probe)
         (Tile.Construction.Passes.Out.CarriedWord.stage (p, s) j code.tiles.length 0)) := by
-  set cc := Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig cb probe with hcc
+  set cc := Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig cb probe with
+      hcc
   set body := rowF cc (selInMarks (p,s))
   have hv' : v = true :: (body ++ [Sym.E]).flatMap encF := by
     rw [hv,Tile.Construction.Select.Payload.rowWord,render_eq_rowF]
@@ -386,9 +398,11 @@ theorem path_output (i : Fin 4) (dig : Bool × Bool) (cb : List (List (Bool × B
     have hhead : EffectPath (Tile.Construction.Family.Select.evenData i) namedTakeB 3 [true] [r0.bp]
         [namedTakeB 3 true r0.bp r0.t] r0.t :=
       .cons 3 true [] [] [] r0.t r0 hr0 hs0 hb0 hk0 (.nil r0.t)
-    obtain ⟨hout0,-,hcode0⟩ := hFact.header_reverse r0.t [r0.bp] [namedTakeB 3 true r0.bp r0.t] hhead
+    obtain ⟨hout0,-,hcode0⟩ := hFact.header_reverse r0.t [r0.bp] [namedTakeB 3 true r0.bp r0.t]
+        hhead
     obtain ⟨body',used,q',u',o₂,e₁,e₂,hrun,ho,-,hcode',hE5⟩ :=
-      select_body_split _ _ _ hFact body ph0 Tile.Construction.Select.Select.Data.q0 r0.t halpha hph hcode0
+      select_body_split _ _ _ hFact body ph0 Tile.Construction.Select.Select.Data.q0 r0.t halpha hph
+          hcode0
         ((encF Sym.E).take 5) out' events' u hrest
     rw [hfin] at hcode'
     have hx := mem_of_lookupCode hcode'
@@ -416,22 +430,27 @@ theorem path_output (i : Fin 4) (dig : Bool × Bool) (cb : List (List (Bool × B
       have hne' : (sig q').2.2.2 = false := by simpa using hne
       simp only [hne',Bool.false_eq_true,
         evenData_liveKeys] at hkey
-      have : (Tile.Construction.Family.Select.evenData i).keyOf r.t = 0 ∨ (Tile.Construction.Family.Select.evenData i).keyOf r.t = 1 ∨
-          (Tile.Construction.Family.Select.evenData i).keyOf r.t = 2 ∨ (Tile.Construction.Family.Select.evenData i).keyOf r.t = 3 := by
+      have : (Tile.Construction.Family.Select.evenData i).keyOf r.t = 0 ∨
+          (Tile.Construction.Family.Select.evenData i).keyOf r.t = 1 ∨
+          (Tile.Construction.Family.Select.evenData i).keyOf r.t = 2 ∨
+              (Tile.Construction.Family.Select.evenData i).keyOf r.t = 3 := by
         omega
       rcases this with h | h | h | h <;> rw [h] at hkey <;> simp at hkey
     have htaken : q'.taken.isSome = true := htk
     -- the semantic run over the whole input, under one schedule
-    have hrunE : ARun Tile.Construction.Select.Select.Data.q0 (body ++ [Sym.E]) (body' ++ [Sym.E]) q'
+    have hrunE : ARun Tile.Construction.Select.Select.Data.q0 (body ++ [Sym.E]) (body' ++ [Sym.E])
+        q'
         (used ++ (liveEntry q' Sym.E Act.skip ++ [])) :=
       hrun.append (.cons q' Sym.E Sym.E q' [] [] q' [] Act.skip rfl (.nil q'))
     have hrender : body ++ [Sym.E] = render cc (selInMarks (p, s)) := (render_eq_rowF _ _).symm
     rw [hrender] at hrunE
     obtain ⟨acts,hscanO⟩ := scanO_of_arun_pairwise hrunE
       (arun_pairwise hrunE (count_render_seg cc p s) rfl)
-    have hpass : Tile.Construction.Passes.Out.CarriedWord.selectPass acts (render cc (selInMarks (p, s))) =
+    have hpass : Tile.Construction.Passes.Out.CarriedWord.selectPass acts
+        (render cc (selInMarks (p, s))) =
         some (body' ++ [Sym.E], Tile.Construction.Passes.Out.CarriedWord.selectKey q') := by
-      rw [Tile.Construction.Passes.Out.CarriedWord.selectPass, show (⟨false, false, false, 0, none⟩ : SState) =
+      rw [Tile.Construction.Passes.Out.CarriedWord.selectPass,
+          show (⟨false, false, false, 0, none⟩ : SState) =
         Tile.Construction.Select.Select.Data.q0 from rfl, hscanO]
       rfl
     rw [Tile.Construction.Passes.Out.CarriedWord.select_pass acts cc p hp.1 hp.2 s] at hpass
@@ -443,16 +462,19 @@ theorem path_output (i : Fin 4) (dig : Bool × Bool) (cb : List (List (Bool × B
       obtain ⟨hw', hk'⟩ := hpass
       have hxs : x.isSome = true := by
         by_contra hn
-        simp only [Tile.Construction.Passes.Out.CarriedWord.selectKey, htaken, ↓reduceIte, hn, Bool.false_eq_true] at hk'
+        simp only [Tile.Construction.Passes.Out.CarriedWord.selectKey, htaken, ↓reduceIte, hn,
+            Bool.false_eq_true] at hk'
         exact absurd hk' (by decide)
       obtain ⟨j, rfl⟩ := Option.isSome_iff_exists.mp hxs
       have hj : j < (cc.tab p s).length := by
-        rcases Tile.Construction.Passes.Out.CarriedWord.selRun_lt acts 0 none (cc.tab p s) j hsr with h | h
+        rcases Tile.Construction.Passes.Out.CarriedWord.selRun_lt acts 0 none (cc.tab p s) j hsr
+            with h | h
         · simp at h
         · omega
       refine ⟨j, hj, ?_⟩
       have hb0 : r0.bp = true := by simpa using hout0
-      rw [hb0, ho, ← Tile.Construction.Passes.Out.CarriedWord.selOutMarks_some (p, s) j code.tiles.length, hw',
+      rw [hb0, ho, ← Tile.Construction.Passes.Out.CarriedWord.selOutMarks_some (p, s) j
+          code.tiles.length, hw',
         Tile.Construction.Select.SiteIndex.bits_append]
       simp only [List.cons_append, List.append_assoc, hout]
       rfl
@@ -460,13 +482,17 @@ theorem path_output (i : Fin 4) (dig : Bool × Bool) (cb : List (List (Bool × B
 /-- **W5 (SelectPathSemantic).** The live exit of the even SELECT table on the SELECT input
 `rowWord dig cb probe p s` of a framed content writes the stage-0 word of that content, with T
 on some ordinal `j` of the LIVE segment. -/
-theorem select_exit_output {word : Tile.Construction.Passes.Out.OutgoingSource.WordVersion} {side : Fin 4} {odd : Bool}
-    (exit : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.CbpExit word side odd 3) (hodd : odd = false)
+theorem select_exit_output {word : Tile.Construction.Passes.Out.OutgoingSource.WordVersion}
+    {side : Fin 4} {odd : Bool}
+    (exit : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.CbpExit word side odd 3)
+        (hodd : odd = false)
     (dig : Bool × Bool) (cb : List (List (Bool × Bool))) (probe : List Bool) (p : ℕ) (s : Fin 4)
     (hp : 1 ≤ p ∧ p ≤ code.tiles.length)
-    (hfr : Framed (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig cb probe))
+    (hfr : Framed (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig cb
+        probe))
     (hw : word.bits = Tile.Construction.Select.Payload.rowWord code hcode dig cb probe p s) :
-    ∃ j, j < ((Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig cb probe).tab p s).length ∧
+    ∃ j, j < ((Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig cb
+        probe).tab p s).length ∧
       exit.output = true :: Tile.Construction.Select.SiteIndex.bits (render
         (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig cb probe)
         (Tile.Construction.Passes.Out.CarriedWord.stage (p, s) j code.tiles.length 0)) := by
@@ -490,20 +516,27 @@ input `rowWord dig (seedCB n) (seedProbe n) p s` renders like `codeContent dig (
 (seedProbe n)`, has LIVE `(p, s)`, and its chosen record is the exit's T ordinal. -/
 theorem rootContent_of_output (ρ : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Root)
     {word : Tile.Construction.Passes.Out.OutgoingSource.WordVersion} {side : Fin 4} {odd : Bool}
-    (exit : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.CbpExit word side odd 3) (hodd : odd = false)
+    (exit : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.CbpExit word side odd 3)
+        (hodd : odd = false)
     (dig : Bool × Bool) (p : ℕ) (s : Fin 4) (hp : 1 ≤ p ∧ p ≤ code.tiles.length)
     (hw : word.bits = Tile.Construction.Select.Payload.rowWord code hcode dig
-      (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length) (Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length) p s)
+      (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length)
+          (Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length) p s)
     (hρ : ρ.word.bits = exit.output) :
-    Tile.Construction.Transport.RenderFields.RenderedEq ρ.content (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig
-        (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length) (Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length)) ∧
+    Tile.Construction.Transport.RenderFields.RenderedEq ρ.content
+        (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig
+        (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length)
+            (Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length)) ∧
       ρ.live = (p, s) ∧
       exit.output = true :: Tile.Construction.Select.SiteIndex.bits (render
         (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig
-          (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length) (Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length))
-        (Tile.Construction.Passes.Out.CarriedWord.stage (p, s) ρ.chosen.val code.tiles.length 0)) := by
+          (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length)
+              (Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length))
+        (Tile.Construction.Passes.Out.CarriedWord.stage (p, s) ρ.chosen.val code.tiles.length
+            0)) := by
   have hfr : Framed (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig
-      (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length) (Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length)) :=
+      (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length)
+          (Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length)) :=
     Tile.Construction.Seed.Input.seed_framed code hcode code.tiles.length
   obtain ⟨j, hj, hout⟩ := select_exit_output code hcode exit hodd dig _ _ p s hp hfr hw
   have h := ρ.word_eq
@@ -517,10 +550,12 @@ theorem rootContent_of_output (ρ : Tile.Construction.Passes.Out.OutgoingSource.
 /-- **RootCanon, consumer form**: such a root is a `CanonicalRoot`. -/
 theorem canonicalRoot_of_output (ρ : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Root)
     {word : Tile.Construction.Passes.Out.OutgoingSource.WordVersion} {side : Fin 4} {odd : Bool}
-    (exit : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.CbpExit word side odd 3) (hodd : odd = false)
+    (exit : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.CbpExit word side odd 3)
+        (hodd : odd = false)
     (dig : Bool × Bool) (p : ℕ) (s : Fin 4) (hp : 1 ≤ p ∧ p ≤ code.tiles.length)
     (hw : word.bits = Tile.Construction.Select.Payload.rowWord code hcode dig
-      (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length) (Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length) p s)
+      (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length)
+          (Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length) p s)
     (hρ : ρ.word.bits = exit.output) :
     Tile.Construction.Dispatch.Anchor.CanonicalRoot code hcode ρ ∧ ρ.live = (p, s) :=
   ⟨⟨dig, (rootContent_of_output code hcode ρ exit hodd dig p s hp hw hρ).1⟩,

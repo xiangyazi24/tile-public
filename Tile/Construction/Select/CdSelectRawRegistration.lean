@@ -24,26 +24,36 @@ namespace Tile.Construction.Select.CdSelectRawRegistration
 
 open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
 open Tile.Checker.TreeStock (pos)
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
 open Tile.Construction.Passes.Out.OutgoingSource (NativeFrame)
 
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 private def launchLabel (s : Fin 4) : String :=
   Tile.Construction.Frames.Frozen.label (Tile.Construction.Frames.FrozenBgateSides.totalFrame s 2)
-    (Tile.Construction.Frames.FrozenBgate.bfLaunch (Tile.Construction.Frames.FrozenBgateSides.totalFrame s 2))
+    (Tile.Construction.Frames.FrozenBgate.bfLaunch
+        (Tile.Construction.Frames.FrozenBgateSides.totalFrame s 2))
 
 /-- The already installed singleton uses exactly the expected whole header. -/
 private theorem table_header_eq (s : Fin 4) :
-    Tile.Construction.Native.SelectClassifier.renderSelect (Tile.Construction.Seed.MacroSeedLane.sideIdx ((2 : Fin 4) + s)) false
-      ((Tile.Construction.Family.FamNativeSelected2.evenTable (Tile.Construction.Seed.MacroSeedLane.sideIdx ((2 : Fin 4) + s))).base.data.luTile
-        (Tile.Construction.Family.FamNativeSelected2.evenTable (Tile.Construction.Seed.MacroSeedLane.sideIdx ((2 : Fin 4) + s))).selS) =
-      Tile.Construction.Select.SeamReification.cbpHeader (Tile.Construction.Seed.MacroSeedLane.sideIdx ((2 : Fin 4) + s)) false 3 := by
+    Tile.Construction.Native.SelectClassifier.renderSelect
+        (Tile.Construction.Seed.MacroSeedLane.sideIdx ((2 : Fin 4) + s)) false
+      ((Tile.Construction.Family.FamNativeSelected2.evenTable
+          (Tile.Construction.Seed.MacroSeedLane.sideIdx ((2 : Fin 4) + s))).base.data.luTile
+        (Tile.Construction.Family.FamNativeSelected2.evenTable
+            (Tile.Construction.Seed.MacroSeedLane.sideIdx ((2 : Fin 4) + s))).selS) =
+      Tile.Construction.Select.SeamReification.cbpHeader
+          (Tile.Construction.Seed.MacroSeedLane.sideIdx ((2 : Fin 4) + s)) false 3 := by
   fin_cases s <;> rfl
 
 /-- U* adds no receiver of this BF launch; the existing full-tile singleton
@@ -62,7 +72,8 @@ theorem star_gate_header (s : Fin 4) (t : TileType 3 (GluePort String))
     Tile.Construction.Family.Inventory.mem_fibre.mpr ⟨stock, face⟩
   have old := Tile.Construction.Tower.StarTransfer.bf_star_fibre_subset_seam
     Tile.Construction.Labels.CDprime.zm (launchLabel s) h0 h7 member
-  have fibre : Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.fibre Tile.Construction.Labels.CDprime.zm
+  have fibre : Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.fibre
+      Tile.Construction.Labels.CDprime.zm
       (some (launchLabel s)) =
       {Tile.Construction.Native.SelectClassifier.renderSelect
         (Tile.Construction.Seed.MacroSeedLane.sideIdx ((2 : Fin 4) + s)) false
@@ -79,7 +90,8 @@ theorem star_gate_header (s : Fin 4) (t : TileType 3 (GluePort String))
 the existing blank-face theorem, not an inventory enumeration. -/
 private theorem gate_faces (s : Fin 4) (e : Direction 3)
     (live : Tile.Construction.Frames.FrozenBgateSides.key s 2 e ≠ none) :
-    e = Tile.Construction.Labels.CDprime.zp ∨ e = Tile.Construction.Return.RetNativeJ.rotD 2 s Tile.Construction.Labels.CDprime.yp := by
+    e = Tile.Construction.Labels.CDprime.zp ∨ e = Tile.Construction.Return.RetNativeJ.rotD 2 s
+        Tile.Construction.Labels.CDprime.yp := by
   obtain ⟨d, rfl⟩ := Tile.Construction.Return.RetContact.rotD_surjective 2 s e
   by_cases hz : d = Tile.Construction.Labels.CDprime.zp
   · subst d
@@ -95,8 +107,10 @@ private theorem frame_gate_input (origin : Position 3) (s : Fin 4) :
   fin_cases s <;> funext axis <;> fin_cases axis <;>
     simp [NativeFrame.place, Tile.Construction.Return.RetNativeJ.rotD, nbr, Position.translate,
       QuarterTurn.rotateDirection, QuarterTurn.rotateAxis, QuarterTurn.rotateSign,
-      QuarterTurn.rotatePosition, Tile.Construction.Native.QT.rhoPow, Tile.Construction.Native.QT.rho, Tile.Construction.Native.QT.comp,
-      Tile.Construction.Labels.CDprime.yp, Direction.step, AxisSign.coefficient, AxisSign.opposite, Pi.single_apply,
+      QuarterTurn.rotatePosition, Tile.Construction.Native.QT.rhoPow,
+          Tile.Construction.Native.QT.rho, Tile.Construction.Native.QT.comp,
+      Tile.Construction.Labels.CDprime.yp, Direction.step, AxisSign.coefficient, AxisSign.opposite,
+          Pi.single_apply,
       pos, Matrix.vecHead, Matrix.vecTail] <;> ring
 
 private theorem frame_gate_launch (origin : Position 3) (s : Fin 4) :
@@ -104,48 +118,68 @@ private theorem frame_gate_launch (origin : Position 3) (s : Fin 4) :
       (NativeFrame.mk origin (2 + s)).place (pos (-1) 1 1) := by
   fin_cases s <;> funext axis <;> fin_cases axis <;>
     simp [NativeFrame.place, nbr, Position.translate,
-      QuarterTurn.rotatePosition, Tile.Construction.Native.QT.rhoPow, Tile.Construction.Native.QT.rho, Tile.Construction.Native.QT.comp,
-      Tile.Construction.Labels.CDprime.zp, Direction.step, AxisSign.coefficient, AxisSign.opposite, Pi.single_apply,
+      QuarterTurn.rotatePosition, Tile.Construction.Native.QT.rhoPow,
+          Tile.Construction.Native.QT.rho, Tile.Construction.Native.QT.comp,
+      Tile.Construction.Labels.CDprime.zp, Direction.step, AxisSign.coefficient, AxisSign.opposite,
+          Pi.single_apply,
       pos, Matrix.vecHead, Matrix.vecTail] <;> ring
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
 private theorem gate_move (r : ReceiverContext code) :
-    Tile.Construction.Return.CdNativeJ.gateJ (Tile.Construction.Native.BoardS.nativeCd r.side) (r.cdPlace hcode hseed) =
+    Tile.Construction.Return.CdNativeJ.gateJ (Tile.Construction.Native.BoardS.nativeCd r.side)
+        (r.cdPlace hcode hseed) =
       ((r.selectFrame hcode hseed).place (pos (-1) 1 0),
         Tile.Construction.Frames.FrozenBgateSides.key r.side 2) := by
   change (r.cdPlace hcode hseed
-      (Tile.Construction.Passes.Out.BtermLiftJ.P (((-1, 1, 0) : Tile.Construction.Passes.Out.BtermLiftJ.Pt) + Tile.Construction.Return.CdNativeJ.sh 0)),
-      Tile.Construction.Native.BoardS.nativeCd r.side Tile.Construction.Return.CdNativeJ.gateTile) = _
-  rw [Tile.Construction.Return.CdNativeJ.add_sh_zero, Tile.Construction.Tower.PredSeams.cdPlace_eq_select]
+      (Tile.Construction.Passes.Out.BtermLiftJ.P (((-1, 1, 0) :
+          Tile.Construction.Passes.Out.BtermLiftJ.Pt) + Tile.Construction.Return.CdNativeJ.sh 0)),
+      Tile.Construction.Native.BoardS.nativeCd r.side Tile.Construction.Return.CdNativeJ.gateTile) =
+          _
+  rw [Tile.Construction.Return.CdNativeJ.add_sh_zero,
+      Tile.Construction.Tower.PredSeams.cdPlace_eq_select]
   apply Prod.ext rfl
   exact Tile.Construction.Family.GateFibre3.fCS_gate r.side
-    (Tile.Construction.Native.BoardS.konnPatch r.side (Tile.Construction.Return.CdCoherence.spellCD 2 r.side))
+    (Tile.Construction.Native.BoardS.konnPatch r.side (Tile.Construction.Return.CdCoherence.spellCD
+        2 r.side))
 
 private theorem stop_move (r : ReceiverContext code) :
-    Tile.Construction.Return.CdNativeJ.mapM (r.cdPlace hcode hseed) (Tile.Construction.Native.BoardS.nativeCd r.side)
+    Tile.Construction.Return.CdNativeJ.mapM (r.cdPlace hcode hseed)
+        (Tile.Construction.Native.BoardS.nativeCd r.side)
       (Tile.Construction.Return.CdNativeJ.toMove (Tile.Construction.Return.CdNativeJ.sh 0)
-        (((-1, 2, 0) : Tile.Construction.Passes.Out.BtermLiftJ.Pt), Tile.Construction.Return.CdNativeJ.RT.role Tile.Construction.Labels.CDprime.Role.stop)) =
+        (((-1, 2, 0) : Tile.Construction.Passes.Out.BtermLiftJ.Pt),
+            Tile.Construction.Return.CdNativeJ.RT.role
+            Tile.Construction.Labels.CDprime.Role.stop)) =
       ((r.selectFrame hcode hseed).place (pos (-1) 2 0),
-        Tile.Construction.Native.BoardS.nativeCd r.side (Tile.Construction.Labels.CDprime.sourceFaces .stop)) := by
+        Tile.Construction.Native.BoardS.nativeCd r.side
+            (Tile.Construction.Labels.CDprime.sourceFaces .stop)) := by
   change (r.cdPlace hcode hseed
-      (Tile.Construction.Passes.Out.BtermLiftJ.P (((-1, 2, 0) : Tile.Construction.Passes.Out.BtermLiftJ.Pt) + Tile.Construction.Return.CdNativeJ.sh 0)),
-      Tile.Construction.Native.BoardS.nativeCd r.side (Tile.Construction.Labels.CDprime.sourceFaces .stop)) = _
-  rw [Tile.Construction.Return.CdNativeJ.add_sh_zero, Tile.Construction.Tower.PredSeams.cdPlace_eq_select] <;> rfl
+      (Tile.Construction.Passes.Out.BtermLiftJ.P (((-1, 2, 0) :
+          Tile.Construction.Passes.Out.BtermLiftJ.Pt) + Tile.Construction.Return.CdNativeJ.sh 0)),
+      Tile.Construction.Native.BoardS.nativeCd r.side
+          (Tile.Construction.Labels.CDprime.sourceFaces .stop)) = _
+  rw [Tile.Construction.Return.CdNativeJ.add_sh_zero,
+      Tile.Construction.Tower.PredSeams.cdPlace_eq_select] <;> rfl
 
 /-- The literal CD list ends in DSTOP, then the full installed side gate. -/
 private theorem cd_tail (r : ReceiverContext code) :
     ∃ earlier : List Tile.Construction.Passes.Out.OutgoingSource.StringMove,
       r.cdMoves hcode hseed = earlier ++
         [((r.selectFrame hcode hseed).place (pos (-1) 2 0),
-          Tile.Construction.Native.BoardS.nativeCd r.side (Tile.Construction.Labels.CDprime.sourceFaces .stop)),
+          Tile.Construction.Native.BoardS.nativeCd r.side
+              (Tile.Construction.Labels.CDprime.sourceFaces .stop)),
          ((r.selectFrame hcode hseed).place (pos (-1) 1 0),
           Tile.Construction.Frames.FrozenBgateSides.key r.side 2)] := by
-  refine ⟨((Tile.Construction.Return.CdNativeJ.headPiece.map (Tile.Construction.Return.CdNativeJ.toMove (Tile.Construction.Return.CdNativeJ.sh r.cdWidth))) ++
+  refine ⟨((Tile.Construction.Return.CdNativeJ.headPiece.map
+      (Tile.Construction.Return.CdNativeJ.toMove (Tile.Construction.Return.CdNativeJ.sh
+      r.cdWidth))) ++
       Tile.Construction.Return.CdNativeJ.persM r.cdWidth).map
-        (Tile.Construction.Return.CdNativeJ.mapM (r.cdPlace hcode hseed) (Tile.Construction.Native.BoardS.nativeCd r.side)), ?_⟩
-  simp only [ReceiverContext.cdMoves, Tile.Construction.Return.CdNativeJ.cdFullJ, Tile.Construction.Return.CdNativeJ.cdSchedJ,
-    Tile.Construction.Return.CdNativeJ.routeJ, Tile.Construction.Return.CdNativeJ.bodyM, Tile.Construction.Return.CdNativeJ.stopPiece,
+        (Tile.Construction.Return.CdNativeJ.mapM (r.cdPlace hcode hseed)
+            (Tile.Construction.Native.BoardS.nativeCd r.side)), ?_⟩
+  simp only [ReceiverContext.cdMoves, Tile.Construction.Return.CdNativeJ.cdFullJ,
+      Tile.Construction.Return.CdNativeJ.cdSchedJ,
+    Tile.Construction.Return.CdNativeJ.routeJ, Tile.Construction.Return.CdNativeJ.bodyM,
+        Tile.Construction.Return.CdNativeJ.stopPiece,
     List.map_append, List.map_map, List.map_cons, List.map_nil, Function.comp_def]
   rw [stop_move r, gate_move r] <;>
     simp only [List.append_assoc, List.cons_append, List.nil_append]
@@ -180,7 +214,8 @@ theorem cd_input_mem_blocked (r : ReceiverContext code)
       (r.selectFrame hcode hseed).place (pos (-1) 2 0) := by
     have stopOption : (r.cdMoves hcode hseed)[earlier.length]? =
         some ((r.selectFrame hcode hseed).place (pos (-1) 2 0),
-          Tile.Construction.Native.BoardS.nativeCd r.side (Tile.Construction.Labels.CDprime.sourceFaces .stop)) := by
+          Tile.Construction.Native.BoardS.nativeCd r.side
+              (Tile.Construction.Labels.CDprime.sourceFaces .stop)) := by
       rw [tail]
       simp
     exact congrArg Prod.fst (Option.some.inj
@@ -219,7 +254,8 @@ theorem raw_cd_select_node (raw : RawSkeleton history) {n : Nat}
     ((history.placement c).tile (raw.parent c).direction.opposite.opposite) at positive
   obtain ⟨label, parentFace, childFace, strength⟩ :=
     (GluePhysics.bond_pos_iff _ _ _).mp positive
-  have live : Tile.Construction.Frames.FrozenBgateSides.key r.side 2 (raw.parent c).direction.opposite ≠ none := by
+  have live : Tile.Construction.Frames.FrozenBgateSides.key r.side 2
+      (raw.parent c).direction.opposite ≠ none := by
     rw [parentFace]
     exact Option.some_ne_none label
   rcases gate_faces r.side (raw.parent c).direction.opposite live with launch | input
@@ -230,7 +266,8 @@ theorem raw_cd_select_node (raw : RawSkeleton history) {n : Nat}
       have labelEq : label = launchLabel r.side :=
         Option.some.inj (parentFace.symm.trans launchFace)
       apply star_gate_header r.side (history.placement c).tile stock
-      change (history.placement c).tile Tile.Construction.Labels.CDprime.zm = some label at childFace
+      change (history.placement c).tile Tile.Construction.Labels.CDprime.zm =
+          some label at childFace
       simpa only [labelEq] using childFace
     have place : (history.placement c).position =
         (r.selectFrame hcode hseed).place (pos (-1) 1 1) := by
@@ -242,7 +279,8 @@ theorem raw_cd_select_node (raw : RawSkeleton history) {n : Nat}
     rw [position, input]
     have inputPosition :
         nbr ((r.selectFrame hcode hseed).place (pos (-1) 1 0))
-            (Tile.Construction.Return.RetNativeJ.rotD 2 r.side Tile.Construction.Labels.CDprime.yp) =
+            (Tile.Construction.Return.RetNativeJ.rotD 2 r.side
+                Tile.Construction.Labels.CDprime.yp) =
           (r.selectFrame hcode hseed).place (pos (-1) 2 0) :=
       frame_gate_input _ r.side
     rw [inputPosition]

@@ -14,33 +14,35 @@ public import Tile.Construction.Seed.MacroSeedLane
 /-!
 # The RET residue: the start seam, the lane frame of the readers, and the residue at the claim
 
-`Tile.Construction.Return.RetNativeJ.retNative_run` carried two things beyond the receiver law: the spelling seam
-`StartSeam` and the residue `RetResidue` (readers occupied, walk and C′ entry vacant, nothing
-but RET_START attachable inside the window).  This file removes the first and reduces the second
-to named world facts.
+`Tile.Construction.Return.RetNativeJ.retNative_run` carried two things beyond the receiver law: the
+spelling seam `StartSeam` and the residue `RetResidue` (readers occupied, walk and C′ entry vacant,
+nothing but RET_START attachable inside the window).  This file removes the first and reduces the
+second to named world facts.
 
 ## 1. The start seam, by construction (`fS`, `startSeamS`)
 
 The installed native stock does **not** contain the repaired RET_START rows: the 92 rows of
-`startT` are absent from `Tile.Construction.Return.RoleData.walk11Continuation`, and the AIN row `199` is removed
-from it (`Tile.Construction.Return.SourceDecomposition.walk11ContinuationNoAin0`).  Those cells are served by the RACE55
-roles `start k` and `ain0` (`Race55Source`).  So the faithful native spelling `fS frame s` of a
-RET tile is: the RACE55 `start k` tile if the tile is the `k`-th RET_START row, the RACE55 `ain0`
-tile for row `199`, and `Tile.Construction.Return.RetNativeJ.fN` (repair name, side image, frozen frame) otherwise.
-With it the seam is definitional: `startSeamS : fS frame s (RET_START head) = startTile frame s`
-(no string computation; `String.replace` is not kernel-reducible, its searcher loop goes through
-`Classical.propDecidable`).  The agreement of the two families' labels at the RACE55/RET
-boundary (`start 91 → AIN`, `ain0 → AIN 1`) is a face equation of the receiver law `RetLaw`,
-which is carried anyway.  `retNativeS_run`: the native RET run with `fS` and no seam premise.
+`startT` are absent from `Tile.Construction.Return.RoleData.walk11Continuation`, and the AIN row
+`199` is removed from it (`Tile.Construction.Return.SourceDecomposition.walk11ContinuationNoAin0`).
+Those cells are served by the RACE55 roles `start k` and `ain0` (`Race55Source`).  So the faithful
+native spelling `fS frame s` of a RET tile is: the RACE55 `start k` tile if the tile is the `k`-th
+RET_START row, the RACE55 `ain0` tile for row `199`, and `Tile.Construction.Return.RetNativeJ.fN`
+(repair name, side image, frozen frame) otherwise. With it the seam is definitional: `startSeamS :
+fS frame s (RET_START head) = startTile frame s` (no string computation; `String.replace` is not
+kernel-reducible, its searcher loop goes through `Classical.propDecidable`).  The agreement of the
+two families' labels at the RACE55/RET boundary (`start 91 → AIN`, `ain0 → AIN 1`) is a face
+equation of the receiver law `RetLaw`, which is carried anyway.  `retNativeS_run`: the native RET
+run with `fS` and no seam premise.
 
 ## 2. The lane frame of the readers (`retLane`, `retLane_claim`, `retLane_eq_retFrame`)
 
 The probe rows are written by the winning intake of side `s` in its chain frame, placed by
-`Tile.Construction.Intake.Lane.laneCell n (incoming b s)` (linear part the quarter turn of the sender side
-`opp s`).  `Tile.Construction.Prefix.ReaderRetFrame.rowOffset_eq_probeRowV` puts every probe row in the RET frame with
-origin `retBase C M` and horizontal parameter `M + 1`; `Tile.Construction.Return.RetCutProducerJoin` identifies the
-cells the probe guides, reset marks and the Q6SER backwrite write with RET's readers.  So the
-RET frame the readers live in is `retLane n b s (retBase C M) : p ↦ laneCell (retBase + p)`.
+`Tile.Construction.Intake.Lane.laneCell n (incoming b s)` (linear part the quarter turn of the
+sender side `opp s`).  `Tile.Construction.Prefix.ReaderRetFrame.rowOffset_eq_probeRowV` puts every
+probe row in the RET frame with origin `retBase C M` and horizontal parameter `M + 1`;
+`Tile.Construction.Return.RetCutProducerJoin` identifies the cells the probe guides, reset marks and
+the Q6SER backwrite write with RET's readers.  So the RET frame the readers live in is `retLane n b
+s (retBase C M) : p ↦ laneCell (retBase + p)`.
 
 * `retLane_claim`: if `C + 2 = Lz n` (true for `C = r5C n`) and `m = hz n` (the terminal probe
   row index is the block height), the lane image of RET's claim cell is the native centre
@@ -128,7 +130,8 @@ theorem findIdx_startHead :
 
 /-- **The start seam holds by construction.** -/
 theorem startSeamS (frame s : Fin 4) :
-    fS frame s (inventoryTileAt startHead.row) = Tile.Construction.Native.RetLaunch.startTile frame s := by
+    fS frame s (inventoryTileAt startHead.row) = Tile.Construction.Native.RetLaunch.startTile frame
+        s := by
   unfold fS
   rw [findIdx_startHead]
   rfl
@@ -171,10 +174,12 @@ def retLane (n : ℕ) (b : Macro) (s : Side) (r : Position 3) : AffineFrame wher
     exact (laneFrame n (incoming b s)).lin v _
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
-  (D : R5CodeData Tile.Construction.Platform.TileNumbering.platform Tile.Construction.Platform.TileNumbering.tileIndex code
+  (D : R5CodeData Tile.Construction.Platform.TileNumbering.platform
+      Tile.Construction.Platform.TileNumbering.tileIndex code
     hcode)
 
-theorem rotSide_vertical (d : Side) : rotSide d ((0, 0, -14) : Tile.Construction.Model.Scale.Pt) = (0, 0, -14) := by
+theorem rotSide_vertical (d : Side) : rotSide d ((0, 0, -14) : Tile.Construction.Model.Scale.Pt) =
+    (0, 0, -14) := by
   fin_cases d <;> rfl
 
 /-- The lane's linear part for side `s` is the tile rotation of frame `2`. -/
@@ -182,7 +187,8 @@ theorem lane_rotP (s : Side) :
     (rhoPow ((opp s : Fin 4) : ℕ)).rotatePosition = rotP 2 s := by
   funext p
   fin_cases s <;> funext i <;> fin_cases i <;>
-    simp [rotP, rhoPow, Tile.Construction.Native.QT.comp, Tile.Construction.Native.QT.rho, QuarterTurn.rotatePosition, opp]
+    simp [rotP, rhoPow, Tile.Construction.Native.QT.comp, Tile.Construction.Native.QT.rho,
+        QuarterTurn.rotatePosition, opp]
 
 end Lane
 

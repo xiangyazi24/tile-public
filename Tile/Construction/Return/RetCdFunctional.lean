@@ -9,8 +9,9 @@ import Tile.Construction.Native.GateFibre4
 /-! # M4 §2.3: the RET and CD lists are position-injective and miss LU
 
 `docs/r5-m4-proof.md` §2.3 lines 131–133, `M4-CLAIMED-PREENTRY.md` §1 ("Source
-route self-separation (`Tile.Construction.Return.WinnerReturnForced.nodup_all`, `Tile.Construction.Return.CdNativeJ.cellsK_nodup`)
-and RET–CD separation make Π position-injective").
+route self-separation (`Tile.Construction.Return.WinnerReturnForced.nodup_all`,
+`Tile.Construction.Return.CdNativeJ.cellsK_nodup`) and RET–CD separation make Π
+position-injective").
 
 * `ret_pos_nodup`: RET sites are pairwise distinct (`nodup_all`, injective frame);
 * `cd_pos_nodup`: CD sites are pairwise distinct (`routeJ_cells`, `cellsK_nodup`);
@@ -23,14 +24,19 @@ Hence `retCdFunctional : RetCdFunctional`. -/
 set_option autoImplicit false
 namespace Tile.Construction.Return.RetCdFunctional
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Progress.CaseClaimNoEntry Tile.Construction.Intake.ReceiverCube Tile.Construction.Intake.OwnIntakeRet
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Progress.CaseClaimNoEntry Tile.Construction.Intake.ReceiverCube
+open Tile.Construction.Intake.OwnIntakeRet
 open Tile.Construction.Chain.RetentionHome (Lz hz)
 open Tile.Construction.Prefix.ReaderRetFrame (retBase)
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
@@ -91,12 +97,15 @@ theorem ret_ne_cd (context : ReceiverContext code)
   have hlow := Tile.Construction.Native.GateFibre4.cellsK_low _ c hc
   have c0 := Tile.Construction.Return.Generated.cellPos_zero en.cell
   have c2 := Tile.Construction.Return.Generated.cellPos_two en.cell
-  have hk : ((Tile.Construction.Model.PayloadScale.r5C code.tiles.length - Tile.Construction.Model.PayloadScale.r5M code.tiles.length : ℕ) : ℤ) +
-      Tile.Construction.Model.PayloadScale.r5M code.tiles.length = Tile.Construction.Model.PayloadScale.r5C code.tiles.length := by
+  have hk : ((Tile.Construction.Model.PayloadScale.r5C code.tiles.length -
+      Tile.Construction.Model.PayloadScale.r5M code.tiles.length : ℕ) : ℤ) +
+      Tile.Construction.Model.PayloadScale.r5M code.tiles.length =
+          Tile.Construction.Model.PayloadScale.r5C code.tiles.length := by
     have := Nat.sub_add_cancel (Tile.Construction.Model.PayloadScale.r5M_le_r5C code.tiles.length)
     exact_mod_cast this
   obtain ⟨x, y, z⟩ := c
-  simp [Position.translate_apply, retBase, Tile.Construction.Return.CdNativeJ.cdOff, Tile.Construction.Passes.Out.BtermLiftJ.P,
+  simp [Position.translate_apply, retBase, Tile.Construction.Return.CdNativeJ.cdOff,
+      Tile.Construction.Passes.Out.BtermLiftJ.P,
     Tile.Checker.TreeStock.pos, c0, c2] at h0 h2 hlow
   omega
 
@@ -130,13 +139,17 @@ theorem cdPlace_injective (context : ReceiverContext code) :
 theorem cd_pos_nodup (context : ReceiverContext code) :
     ((context.cdMoves hcode hseed).map Prod.fst).Nodup := by
   unfold ReceiverContext.cdMoves
-  have h1 : (cdFullJ (Tile.Construction.Native.BoardS.nativeCd context.side) (context.cdPlace hcode hseed)
+  have h1 : (cdFullJ (Tile.Construction.Native.BoardS.nativeCd context.side)
+      (context.cdPlace hcode hseed)
       context.cdWidth).map Prod.fst =
-      routeJ (Tile.Construction.Native.BoardS.nativeCd context.side) (context.cdPlace hcode hseed) context.cdWidth ++
-        [gateJ (Tile.Construction.Native.BoardS.nativeCd context.side) (context.cdPlace hcode hseed)] := by
+      routeJ (Tile.Construction.Native.BoardS.nativeCd context.side) (context.cdPlace hcode hseed)
+          context.cdWidth ++
+        [gateJ (Tile.Construction.Native.BoardS.nativeCd context.side)
+            (context.cdPlace hcode hseed)] := by
     simp [cdFullJ, cdSchedJ, List.map_map, Function.comp_def]
   rw [h1, routeJ_cells]
-  exact (cellsK_nodup _).map ((cdPlace_injective context).comp Tile.Construction.Passes.Out.BtermLiftJ.P_injective)
+  exact (cellsK_nodup _).map ((cdPlace_injective context).comp
+      Tile.Construction.Passes.Out.BtermLiftJ.P_injective)
 
 /-- A CD site is not the LU site. -/
 theorem cd_ne_lu (context : ReceiverContext code) (lu : SelectStationRole)

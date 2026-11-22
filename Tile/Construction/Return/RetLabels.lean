@@ -35,8 +35,8 @@ import all Init.Data.Repr
 
 The native RET spelling of side `s` in frozen frame `2` renames a source label
 `g : Fin 290` to `spellL s g = Tile.Construction.Frames.Frozen.label 2 (sideName s (repairName g))`
-(`Tile.Construction.Return.RetNativeJ.fN_face`).  Everything the G2 table facts need about this map is
-collected here from the `.replace`-free closed form of `stripDriver`
+(`Tile.Construction.Return.RetNativeJ.fN_face`).  Everything the G2 table facts need about this map
+is collected here from the `.replace`-free closed form of `stripDriver`
 (`Tile.Construction.Seed.RootedNative.stripDriver_structural`, one bounded check per index):
 
 * `stripped k` is that closed form; `stripped_injective` follows from the
@@ -269,9 +269,12 @@ theorem spellL_injective (s : Fin 4) : Function.Injective (spellL s) := by
   rw [spellL_eq, spellL_eq] at h
   exact stripped_injective ((String.append_left_inj _).mp ((String.append_left_inj _).mp h))
 
-/-- `fN 2 s` renames faces by `spellL s` (restatement of `Tile.Construction.Return.RetNativeJ.fN_face`). -/
-theorem fN_face (s : Fin 4) (t : Tile.Construction.Return.Generated.PhysicalTile) (e : Direction 3) :
-    Tile.Construction.Return.RetNativeJ.fN 2 s t (Tile.Construction.Return.RetNativeJ.rotD 2 s e) = (t e).map (spellL s) :=
+/-- `fN 2 s` renames faces by `spellL s` (restatement of
+`Tile.Construction.Return.RetNativeJ.fN_face`). -/
+theorem fN_face (s : Fin 4) (t : Tile.Construction.Return.Generated.PhysicalTile)
+    (e : Direction 3) :
+    Tile.Construction.Return.RetNativeJ.fN 2 s t (Tile.Construction.Return.RetNativeJ.rotD 2 s e) =
+        (t e).map (spellL s) :=
   Tile.Construction.Return.RetNativeJ.fN_face 2 s t e
 
 end Tile.Construction.Return.RetLabels

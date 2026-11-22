@@ -40,7 +40,8 @@ theorem reference_last_bond
     (ha : (Tile.Construction.Travel.J.trvRoute p k m).getLast? = some a) :
     Tile.Construction.Passes.Lift.PaintChain.Bonds a
       (Tile.Construction.Passes.Out.BtermLiftJ.P (-1,18,1),
-       relabel (Tile.Construction.Travel.J.portSpell p k) Tile.Construction.Passes.Out.BtermLiftJ.luTile) := by
+       relabel (Tile.Construction.Travel.J.portSpell p k)
+           Tile.Construction.Passes.Out.BtermLiftJ.luTile) := by
   let g : Tile.Construction.Family.SelectKeyedRoute.Port → String :=
     Tile.Construction.Travel.J.portSpell p k
   let F := Tile.Construction.Passes.Lift.PaintChain.MoveMap.relabel
@@ -50,7 +51,8 @@ theorem reference_last_bond
     (Tile.Construction.Passes.Out.BtermLiftJ.P (-1,18,1),
      relabel g Tile.Construction.Passes.Out.BtermLiftJ.luTile)
   have hF : F.apply = Tile.Construction.Passes.Lift.Lift1J.relabelMove g := rfl
-  have hex : F.apply (Tile.Construction.Passes.Out.BtermLiftJ.toMove (Tile.Construction.Passes.Out.BtermLiftJ.sh 0)
+  have hex : F.apply (Tile.Construction.Passes.Out.BtermLiftJ.toMove
+      (Tile.Construction.Passes.Out.BtermLiftJ.sh 0)
       Tile.Construction.Passes.Out.BtermLiftJ.luEntry) = ex := by
     apply Prod.ext
     · change Tile.Construction.Passes.Out.BtermLiftJ.P ((0,18,1) + (32*(0 : Int)-1,0,0)) =
@@ -60,10 +62,12 @@ theorem reference_last_bond
   have hc : Tile.Construction.Passes.Lift.PaintChain.BondChain (body ++ [ex]) := by
     have h := Tile.Construction.Passes.Lift.PaintChain.goodRoute_bondChain
       Tile.Construction.Passes.Out.BtermLiftJ.refSys F
-      (Tile.Construction.Passes.Out.BtermLiftJ.P (Tile.Construction.Passes.Out.BtermLiftJ.headCell m))
+      (Tile.Construction.Passes.Out.BtermLiftJ.P (Tile.Construction.Passes.Out.BtermLiftJ.headCell
+          m))
       (Tile.Construction.Passes.Out.BtermLiftJ.routeM m)
       (Tile.Construction.Passes.Out.BtermLiftJ.good_route m)
-    simpa only [Tile.Construction.Passes.Out.BtermLiftJ.routeM_eq,List.map_append,List.map_singleton,
+    simpa only [Tile.Construction.Passes.Out.BtermLiftJ.routeM_eq,List.map_append,
+        List.map_singleton,
       hex,body] using h
   have hn : Tile.Construction.Passes.Out.BtermLiftJ.bodyM m ≠ [] := by
     have ht : 0 < Tile.Construction.Passes.Out.BtermLiftJ.tailPiece.length := by
@@ -81,10 +85,14 @@ theorem reference_last_bond
   have hlast : body.getLast? = some a := by
     have he :
         Tile.Construction.Travel.J.trvRoute p k m =
-          (Tile.Construction.Passes.Out.BtermLiftJ.P (Tile.Construction.Passes.Out.BtermLiftJ.headCell m),
-           relabel (Tile.Construction.Travel.J.spellRL p k) Tile.Construction.Travel.J.tail0RL) :: body := by
-      simp only [Tile.Construction.Travel.J.trvRoute,Tile.Construction.Travel.J.outRouteRL,List.map_cons,List.map_map,
-        body,hF,relabelMove,Tile.Construction.Passes.Lift.Lift1J.relabel_relabel,g,Tile.Construction.Travel.J.portSpell,
+          (Tile.Construction.Passes.Out.BtermLiftJ.P
+              (Tile.Construction.Passes.Out.BtermLiftJ.headCell m),
+           relabel (Tile.Construction.Travel.J.spellRL p k) Tile.Construction.Travel.J.tail0RL) ::
+               body := by
+      simp only [Tile.Construction.Travel.J.trvRoute,Tile.Construction.Travel.J.outRouteRL,
+          List.map_cons,List.map_map,
+        body,hF,relabelMove,Tile.Construction.Passes.Lift.Lift1J.relabel_relabel,g,
+            Tile.Construction.Travel.J.portSpell,
         Function.comp_def] <;> rfl
     rw [he] at ha
     cases hb : body with
@@ -104,13 +112,15 @@ theorem reference_forces_zp
     a.2 zp = some (Tile.Construction.Travel.TrvRoute.nextLaunch p k) := by
   obtain ⟨e, hp, hb⟩ := reference_last_bond p k m a ha
   change 0 < Tile.Construction.Platform.TileNumbering.glue.bond (a.2 e)
-    ((relabel (Tile.Construction.Travel.J.portSpell p k) Tile.Construction.Passes.Out.BtermLiftJ.luTile) e.opposite) at hb
+    ((relabel (Tile.Construction.Travel.J.portSpell p k)
+        Tile.Construction.Passes.Out.BtermLiftJ.luTile) e.opposite) at hb
   obtain ⟨l, hsrc, hrecv, -⟩ :=
     (GluePhysics.bond_pos_iff Tile.Construction.Platform.TileNumbering.glue _ _).mp hb
   have he : e.opposite = zm := by
     by_contra h
     have hn :
-      (relabel (Tile.Construction.Travel.J.portSpell p k) Tile.Construction.Passes.Out.BtermLiftJ.luTile) e.opposite = none := by
+      (relabel (Tile.Construction.Travel.J.portSpell p k)
+          Tile.Construction.Passes.Out.BtermLiftJ.luTile) e.opposite = none := by
       simp [relabel,Tile.Construction.Passes.Out.BtermLiftJ.luTile,
         show Tile.Construction.Family.SelectKeyedRoute.zm = zm by decide,h]
     rw [hn] at hrecv
@@ -207,7 +217,8 @@ theorem first_trv (w : WordVersion) (p : TParity) (mu : Tile.Construction.Travel
         some (f.place (pos (-1) 1 1),
           plainTile f.turn (Tile.Construction.Travel.TrvReader.readerTile p.flip
             (Tile.Construction.Travel.TrvControl.initial mu) (w.bits[0]'hL) .lu)) := by
-    have hc : Engine.stateAt (.travel mu) w.bits 0 = Tile.Construction.Travel.TrvControl.initial mu := rfl
+    have hc : Engine.stateAt (.travel mu) w.bits 0 = Tile.Construction.Travel.TrvControl.initial
+        mu := rfl
     simpa only [column_origin_first,hc,Position.translate,zero_add] using h0
   simp only [Tile.Construction.Arm.Passes.passPieces,Tile.Construction.Arm.Passes.travelPieces,
     List.flatMap_append,List.flatMap_map,Function.comp_def]
@@ -320,7 +331,8 @@ theorem delay_first_frozen_face
       some (Tile.Construction.Frames.Frozen.label j
         (Tile.Construction.Travel.TrvRoute.delayLaunch p.flip mu)) := by
   change (Tile.Construction.Passes.Delay.DepositFBoundary.dlyRenderedTile j
-    (Tile.Construction.Passes.Delay.Reader.readerTile (Tile.Construction.Travel.TrvRoute.delayMode mu)
+    (Tile.Construction.Passes.Delay.Reader.readerTile (Tile.Construction.Travel.TrvRoute.delayMode
+        mu)
       p.flip Tile.Construction.Passes.Delay.Control.initial b .lu)) zm = _
   rw [Tile.Construction.Passes.Delay.DepositFBoundary.dlyRenderedTile_face]
   have hz : ((Tile.Construction.Family.FrameAction.standard String).rotDir j).symm zm = zm := by
@@ -334,8 +346,10 @@ theorem delay_first_frozen_face
   unfold Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered
   change Tile.Construction.Family.F0DelayTagged.render
       (Tile.Construction.Travel.TrvRoute.delayLaunch p.flip mu,(0 : Fin 4)+j) =
-    Tile.Construction.Frames.Frozen.label j (Tile.Construction.Travel.TrvRoute.delayLaunch p.flip mu)
-  rw [zero_add,Tile.Construction.Passes.Delay.DepositProbeTailBoundary.render_eq_frame,Tile.Construction.Passes.Delay.DepositProbeTailBoundary.frozen_eq_frame]
+    Tile.Construction.Frames.Frozen.label j (Tile.Construction.Travel.TrvRoute.delayLaunch p.flip
+        mu)
+  rw [zero_add,Tile.Construction.Passes.Delay.DepositProbeTailBoundary.render_eq_frame,
+      Tile.Construction.Passes.Delay.DepositProbeTailBoundary.frozen_eq_frame]
 
 /-- The complete genuine head's receiving zm face, for all four families.
 TDN is reduced to the original 0/3/9 keys and the existing structural
@@ -343,7 +357,8 @@ tdn_station_head_input / trv_tdn_launch_struct facts. -/
 theorem actual_first_launch (p : TParity) (k : Key)
     (j : Fin 4) (b : Bool) :
     originalFirst p k b j zm =
-      some (Tile.Construction.Frames.Frozen.label j (Tile.Construction.Travel.TrvRoute.nextLaunch p k)) := by
+      some (Tile.Construction.Frames.Frozen.label j (Tile.Construction.Travel.TrvRoute.nextLaunch p
+          k)) := by
   have frozen {t : Tile.Checker.FiniteSingletonTrace.PhysicalTile 3 String} {l : String}
       (h : t zm = some l) :
       plainTile j t zm = some (Tile.Construction.Frames.Frozen.label j l) := by
@@ -371,21 +386,24 @@ theorem actual_first_launch (p : TParity) (k : Key)
       apply frozen
       rw [Tile.Construction.Passes.Tdm.TdnParents.tdn_station_head_input]
       congr 1
-      have hp : Tile.Construction.Passes.Tdn.StructJ.parB p.flip = p.flip.toBool := by cases p <;> rfl
+      have hp : Tile.Construction.Passes.Tdn.StructJ.parB p.flip = p.flip.toBool := by
+          cases p <;> rfl
       have hz := Tile.Construction.Passes.Tdn.StructJ.tdnLaunch_eq_lo p.flip (0 : Fin 12)
       simpa [Tile.Construction.Travel.TrvRoute.nextLaunch,hp] using hz.symm
   | tdn1 =>
       apply frozen
       rw [Tile.Construction.Passes.Tdm.TdnParents.tdn_station_head_input]
       congr 1
-      have hp : Tile.Construction.Passes.Tdn.StructJ.parB p.flip = p.flip.toBool := by cases p <;> rfl
+      have hp : Tile.Construction.Passes.Tdn.StructJ.parB p.flip = p.flip.toBool := by
+          cases p <;> rfl
       have hz := Tile.Construction.Passes.Tdn.StructJ.tdnLaunch_eq_lo p.flip (3 : Fin 12)
       simpa [Tile.Construction.Travel.TrvRoute.nextLaunch,hp] using hz.symm
   | tdn3 =>
       apply frozen
       rw [Tile.Construction.Passes.Tdm.TdnParents.tdn_station_head_input]
       congr 1
-      have hp : Tile.Construction.Passes.Tdn.StructJ.parB p.flip = p.flip.toBool := by cases p <;> rfl
+      have hp : Tile.Construction.Passes.Tdn.StructJ.parB p.flip = p.flip.toBool := by
+          cases p <;> rfl
       have hz := Tile.Construction.Passes.Tdn.StructJ.tdnLaunch_eq_lo p.flip (9 : Fin 12)
       simpa [Tile.Construction.Travel.TrvRoute.nextLaunch,hp] using hz.symm
 
@@ -431,7 +449,8 @@ theorem reference_to_actual_first
     rfl
   have hrecv := actual_first_launch p key f.turn b
   exact Tile.Construction.Intake.DeliveryLinks.sLink_of_port zm hp
-    (Tile.Construction.Frames.Frozen.label f.turn (Tile.Construction.Travel.TrvRoute.nextLaunch p key))
+    (Tile.Construction.Frames.Frozen.label f.turn (Tile.Construction.Travel.TrvRoute.nextLaunch p
+        key))
     hrecv (by simpa only [show zm.opposite = zp by decide] using hsource)
 
 /-- Endpoint relation on the EXACT next flattened pass.

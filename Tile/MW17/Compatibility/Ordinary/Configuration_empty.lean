@@ -9,8 +9,9 @@ import Tile.MW17.Compatibility.Placement
 set_option autoImplicit false
 
 /-! Literal ordinary-definition comparison input.
-Frozen source: 7b72466be00a4979047e2512c7d0009c2e150126 frozen/Definitions/Def_Tile_Assembly_Configuration.lean.txt:23
-Only self identifiers are fresh; dependencies still require accepted rows. -/
+Frozen source: 7b72466be00a4979047e2512c7d0009c2e150126
+frozen/Definitions/Def_Tile_Assembly_Configuration.lean.txt:23 Only self identifiers are fresh;
+dependencies still require accepted rows. -/
 
 namespace Tile.Configuration
 section
@@ -45,7 +46,8 @@ theorem literal_type_eq :
       (literal_const_type% @Tile.Configuration.mw17Literal_empty.{receipt_u0, receipt_u1}) := rfl
 
 theorem literal_value_eq :
-    @Tile.Configuration.empty.{receipt_u0, receipt_u1} = @Tile.Configuration.mw17Literal_empty.{receipt_u0, receipt_u1} := rfl
+    @Tile.Configuration.empty.{receipt_u0, receipt_u1} =
+        @Tile.Configuration.mw17Literal_empty.{receipt_u0, receipt_u1} := rfl
 
 end MW17.Compatibility.Ordinary.Configuration_empty
 

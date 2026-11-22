@@ -92,7 +92,8 @@ theorem prefix_fork_internal_chain
   have hr := Tile.Construction.Passes.Delay.ContinuingConsumer.continuing_route_ok
     refDly refDly_tileSet refDly_pos μ p s hs
   have hc :
-      BondChain ((Tile.Construction.Passes.Delay.ContinuingIndexed.sourceMoves μ p s).map F.apply) :=
+      BondChain ((Tile.Construction.Passes.Delay.ContinuingIndexed.sourceMoves μ p s).map
+          F.apply) :=
     Tile.Construction.Passes.Delay.StationParents.routeOK_bondChain
       refDly (canonicalIndex refDly.tileSet)
       (canonicalIndex_checkB refDly.tileSet) F _ _ hr
@@ -102,7 +103,8 @@ theorem prefix_fork_internal_chain
           [Tile.Construction.Passes.Delay.ContinuingIndexed.forkMove μ p s]).map F.apply ++
           [F.apply (Tile.Construction.Passes.Delay.ContinuingIndexed.lowerMove μ p s)]) := by
     simpa only [Tile.Construction.Passes.Delay.ContinuingIndexed.sourceMoves,
-      List.map_append, List.map_singleton, List.map_cons, List.map_nil, List.singleton_append, List.append_assoc] using hc
+      List.map_append, List.map_singleton, List.map_cons, List.map_nil, List.singleton_append,
+          List.append_assoc] using hc
   exact BondChain.of_append_left _ _ hh
 
 /-- The *real fork-to-first-lower* positive bond, not an assumption
@@ -143,7 +145,8 @@ theorem fork_lower_bond
     _ _ hc' hlast
 
 open Tile.Checker.TreeStock Tile.Checker.FiniteSingletonTrace
-open Tile.Construction.Passes.Delay.StructuralRouteGeometry Tile.Construction.Passes.Delay.StructuralRouteTranslate
+open Tile.Construction.Passes.Delay.StructuralRouteGeometry
+open Tile.Construction.Passes.Delay.StructuralRouteTranslate
 open Tile.Construction.Passes.Out.OutgoingSource (NativeFrame delayTile)
 open Tile.Construction.Passes.Delay.StationParents (routeOK_bondChain bondChain_serial)
 
@@ -401,7 +404,8 @@ theorem segment_extended_chain (F : MoveMap refDly.glue)
     (L j : Nat) (hj : 0 < j) (hjL : j ≤ L) (final : Bool) :
     BondChain ((seg μ p (keyOf s) L j ++
       [translateMove (off j)
-        (Tile.Construction.Passes.Delay.SegmentIndexed.segmentExitMove μ p s final)]).map F.apply) := by
+        (Tile.Construction.Passes.Delay.SegmentIndexed.segmentExitMove μ p s final)]).map
+            F.apply) := by
   let F' := preShift F (off j)
   have hr := Tile.Construction.Passes.Delay.SegmentConsumer.segment_route_ok
     refDly refDly_tileSet refDly_pos μ p s hs (decide (j=L)) final
@@ -415,7 +419,8 @@ theorem segment_extended_chain (F : MoveMap refDly.glue)
   have hseg := segmentPiece_shift μ p (keyOf s) (decide (j=L)) (xcol j)
   change BondChain
     ((segmentPiece μ p (keyOf s) (decide (j=L)) (xcol j) 0 ++
-      [translateMove (off j) (Tile.Construction.Passes.Delay.SegmentIndexed.segmentExitMove μ p s final)]).map
+      [translateMove (off j) (Tile.Construction.Passes.Delay.SegmentIndexed.segmentExitMove μ p s
+          final)]).map
         F.apply)
   rw [hseg]
   simpa only [Tile.Construction.Passes.Delay.SegmentIndexed.sourceMoves, List.map_append,
@@ -602,7 +607,8 @@ theorem prefix_fork_lower_bond (F : MoveMap refDly.glue)
   have hb := fork_lower_bond μ p s hs (preShift F (off L))
   change Bonds (F.apply (translateMove (off L)
     (Tile.Construction.Passes.Delay.ContinuingIndexed.forkMove μ p s)))
-    (F.apply (translateMove (off L) (Tile.Construction.Passes.Delay.ContinuingIndexed.lowerMove μ p s))) at hb
+    (F.apply (translateMove (off L) (Tile.Construction.Passes.Delay.ContinuingIndexed.lowerMove μ p
+        s))) at hb
   rw [prefix_lower_full μ p s L hL] at hb
   simpa [Tile.Construction.Passes.Delay.ContinuingIndexed.forkMove,off,xcol,fork,
     translateMove,pos,Position.translate] using hb
@@ -621,9 +627,11 @@ theorem fork_head_source_bond (F : MoveMap refDly.glue)
         (-1) 0 Tile.Construction.Passes.Delay.SegmentStarts.headZero) zm = some g := by
     have hin : Tile.Construction.Passes.Fan.StructuralGuide.toward
         (point (headPoints (-1) 0) Tile.Construction.Passes.Delay.SegmentStarts.headZero)
-        (prior (headPoints (-1) 0) (-1,8,5) Tile.Construction.Passes.Delay.SegmentStarts.headZero) = zm := by decide
+        (prior (headPoints (-1) 0) (-1,8,5) Tile.Construction.Passes.Delay.SegmentStarts.headZero) =
+            zm := by decide
     rw [← hin]
-    simpa [headTile, g, Tile.Construction.Passes.Delay.SegmentStarts.headZero] using Tile.Construction.Passes.Delay.SerialClassifier.serialTile_incoming_face
+    simpa [headTile, g, Tile.Construction.Passes.Delay.SegmentStarts.headZero] using
+        Tile.Construction.Passes.Delay.SerialClassifier.serialTile_incoming_face
       (headPoints (-1) 0) (-1,8,5) (.route μ p (keyOf s) .upperStart)
       (fun n => .route μ p (keyOf s) (.headEdge n))
       (some (zp,nextLaunch μ p (keyOf s))) Tile.Construction.Passes.Delay.SegmentStarts.headZero
@@ -689,13 +697,15 @@ theorem delayIdle_serial (run : DelayRun) (phase : Nat)
     run.mode run.parity run.finalState hs run.word.bits.length
   have hlist :
       (continuingPiece run.mode run.parity (keyOf run.finalState) 0 0
-        run.word.bits.length).map (Tile.Construction.Passes.Delay.StationParents.delayFrameMap f 0).apply =
+        run.word.bits.length).map (Tile.Construction.Passes.Delay.StationParents.delayFrameMap f
+            0).apply =
       Tile.Construction.Intake.DeliveryMoves.placed f
         ((SourcePiece.delayIdle run phase key).moves f.turn) := by
     simp only [Tile.Construction.Intake.DeliveryMoves.placed,SourcePiece.moves,List.map_map]
     rw [show keyOf run.finalState = .idle phase from key]
     exact List.map_congr_left (fun m hm => by
-      simpa only [Position.translate,zero_add, Function.comp_apply] using Tile.Construction.Passes.Delay.StationParents.delayFrameMap_apply f 0 m)
+      simpa only [Position.translate,zero_add, Function.comp_apply] using
+          Tile.Construction.Passes.Delay.StationParents.delayFrameMap_apply f 0 m)
   rw [hlist] at hc
   exact bondChain_serial _ hc
 
@@ -727,7 +737,8 @@ theorem delayTail_serial (run : DelayRun)
       List.map_map]
     apply List.map_congr_left
     intro m hm
-    simpa only [Position.translate,zero_add, Function.comp_apply] using Tile.Construction.Passes.Delay.StationParents.delayFrameMap_apply f 0 m
+    simpa only [Position.translate,zero_add, Function.comp_apply] using
+        Tile.Construction.Passes.Delay.StationParents.delayFrameMap_apply f 0 m
   change BondChain (((continuingPiece run.mode run.parity run.key 0 0 L).map
     (Tile.Construction.Passes.Delay.StationParents.delayFrameMap f 0).apply).drop K) at hd
   rw [hmap] at hd
@@ -743,7 +754,8 @@ theorem delayTail_head (run : DelayRun)
       ((SourcePiece.delayTail run deposit continuing).moves f.turn)).head? =
       some (f.place (pos (-1+32*(run.word.bits.length : Int)) 8 5),
         delayTile f.turn (tailForkTile run.mode run.parity run.key)) := by
-  simp only [Tile.Construction.Intake.DeliveryMoves.placed,SourcePiece.moves,Tile.Construction.Passes.Delay.Cube.drop_continuing,
+  simp only [Tile.Construction.Intake.DeliveryMoves.placed,SourcePiece.moves,
+      Tile.Construction.Passes.Delay.Cube.drop_continuing,
     List.map_append,List.map_cons,List.map_nil,List.singleton_append,List.head?_cons,
     zero_sub,zero_add, List.cons_append]
 

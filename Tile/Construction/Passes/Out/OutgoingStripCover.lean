@@ -11,7 +11,8 @@ import Tile.Construction.Passes.Out.OutgoingParentCover
 
 For an actual outgoing stage entry whose raw parent is an ordinary completed handoff gate, every
 strip need other than the parent is covered by `Recipe.outgoing` as soon as some actual
-registration, not later than the gate, of the gate's own run context and frame sits at the need's site.
+registration, not later than the gate, of the gate's own run context and frame sits at the need's
+site.
 
 * `strip_cases`: the literal classification of a strip need (read / exit per column, cap, stop,
   parent);
@@ -29,9 +30,11 @@ namespace Tile.Construction.Passes.Out.OutgoingStripCover
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
 open Tile.Checker.TreeStock (pos)
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
 open Tile.Construction.Passes.Out.OutgoingSource
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
   {hseed : code.seed.length = 1}
@@ -45,7 +48,8 @@ theorem strip_cases (word : WordVersion) (frame : NativeFrame) {need : Need}
           (Tile.Construction.Passes.Delay.Driver.readGuard (word.bits.get column)))⟩ ∨
       need = ⟨.exit column.val (decide (column.val+1 = word.bits.length)),
         frame.place (Position.translate (columnOrigin word.bits.length column.val)
-          (Tile.Construction.Passes.Delay.Driver.exitGuard (decide (column.val+1 = word.bits.length))))⟩) ∨
+          (Tile.Construction.Passes.Delay.Driver.exitGuard (decide
+              (column.val+1 = word.bits.length))))⟩) ∨
     need = ⟨.cap, frame.place (Position.translate
       (columnOrigin word.bits.length (word.bits.length-1)) (pos 31 1 1))⟩ ∨
     need = ⟨.stop, frame.place (pos (-1) 8 4)⟩ ∨
@@ -75,7 +79,8 @@ theorem ordinary_cover {raw : RawSkeleton history} {N : Nat}
     (last : gate.index.val + 1 = (gate.source.moves gate.frame.turn).length)
     (a : history.NonseedOccurrence) (ha : history.rank a < history.rank c) (writer : Occurrence)
     (hw : (prevOf T c hc a ha).source = .outgoing writer)
-    (sameContext : writer.source.context = gate.source.context) (sameFrame : writer.frame = gate.frame)
+    (sameContext : writer.source.context = gate.source.context)
+        (sameFrame : writer.frame = gate.frame)
     (need : Need) (site : writer.position = need.position) :
     Nonempty (SourceCover (prevOf T c hc) (.outgoing context frame) need) := by
   refine ⟨{
@@ -116,7 +121,8 @@ theorem ordinary_entry_cover {raw : RawSkeleton history} {N : Nat}
       ((needs hcode hseed (.outgoing after.source.context after.frame)).get i)) := by
   by_cases parent : ((needs hcode hseed (.outgoing after.source.context after.frame)).get i).kind =
       .parent
-  · exact Tile.Construction.Passes.Out.OutgoingParentCover.outgoing_parent_branch (prevOf T c hc) reg hedge after hreg
+  · exact Tile.Construction.Passes.Out.OutgoingParentCover.outgoing_parent_branch (prevOf T c hc)
+      reg hedge after hreg
       entry i parent
   · have member : (needs hcode hseed (.outgoing after.source.context after.frame)).get i ∈
         strip after.source.context.word after.frame := by

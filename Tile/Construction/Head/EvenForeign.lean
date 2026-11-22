@@ -23,10 +23,13 @@ namespace Tile.Construction.Head.EvenForeign
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace
 open Tile.Checker.TreeStock
 open Tile.Construction.Passes.Out.OutgoingSource.PaperStatic Tile.Construction.Orientation.Heads
-open Tile.Construction.Family.OwnedCore Tile.Construction.Family.OwnedFrame Tile.Construction.Family.OwnedFamHeads
-open Tile.Construction.Family.OwnedFamGroupA Tile.Construction.Family.OwnedFamGroupB Tile.Construction.Family.OwnedFamRet Tile.Construction.Family.OwnedFamCbp
+open Tile.Construction.Family.OwnedCore Tile.Construction.Family.OwnedFrame
+open Tile.Construction.Family.OwnedFamHeads
+open Tile.Construction.Family.OwnedFamGroupA Tile.Construction.Family.OwnedFamGroupB
+open Tile.Construction.Family.OwnedFamRet Tile.Construction.Family.OwnedFamCbp
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
 
 def headLabel : String := outputLabel false
 
@@ -40,11 +43,13 @@ private theorem mismatch_separates {p : String} {n : Nat} {c d : Char}
   subst h
   constructor
   · rintro ⟨tail, ht⟩
-    have hc := Tile.Construction.Passes.Delay.DepositCatalogForeign.entry_append p.toList tail n c hp
+    have hc := Tile.Construction.Passes.Delay.DepositCatalogForeign.entry_append p.toList tail n c
+        hp
     have hc' : headLabel.toList[n]? = some c := by simpa only [ht] using hc
     exact hne (Option.some.inj (hc'.symm.trans hh))
   · rintro ⟨tail, ht⟩
-    have hd := Tile.Construction.Passes.Delay.DepositCatalogForeign.entry_append headLabel.toList tail n d hh
+    have hd := Tile.Construction.Passes.Delay.DepositCatalogForeign.entry_append headLabel.toList
+        tail n d hh
     have hd' : p.toList[n]? = some d := by simpa only [ht] using hd
     exact hne (Option.some.inj (hp.symm.trans hd'))
 
@@ -173,7 +178,8 @@ theorem race_sep : ∀ p ∈ race55Stems, Sep p [headLabel] := by
   rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
     head_stem_sep
 
-theorem drp_sep : ∀ p ∈ Tile.Construction.Family.ProbeTailOwnForeign.drpStems, Sep p [headLabel] := by
+theorem drp_sep : ∀ p ∈ Tile.Construction.Family.ProbeTailOwnForeign.drpStems,
+    Sep p [headLabel] := by
   intro p hp
   simp only [Tile.Construction.Family.ProbeTailOwnForeign.drpStems, List.mem_cons, List.not_mem_nil,
     or_false] at hp
@@ -191,7 +197,8 @@ def ForeignFamily : Tile.Construction.Labels.Inventory.Fam → Prop
 /-- The semantic-constructor census retains arbitrary frame and side fields.
 This is a proved exclusion for seventeen source families, not a stock table. -/
 theorem foreign_free (f : Tile.Construction.Labels.Inventory.Fam) (hf : ForeignFamily f) :
-    Free (HeadIn [headLabel]) (Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.family f) := by
+    Free (HeadIn [headLabel]) (Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.family
+        f) := by
   cases f with
   | bgate j => exact free_installed_of_grammar (bgate_grammar j) gate_sep seam_sep
   | bgateSide s j =>
@@ -199,7 +206,8 @@ theorem foreign_free (f : Tile.Construction.Labels.Inventory.Fam) (hf : ForeignF
   | cbp s => exact free_installed_of_grammar (cbp_grammar s) cbp_sep seam_sep
   | cdprime j => exact free_installed_of_grammar (cdprime_grammar j) cdprime_sep seam_sep
   | drp j =>
-    exact free_installed_of_grammar (Tile.Construction.Family.ProbeTailOwnForeign.drp_grammar j) drp_sep seam_sep
+    exact free_installed_of_grammar (Tile.Construction.Family.ProbeTailOwnForeign.drp_grammar j)
+        drp_sep seam_sep
   | f j => exact False.elim hf
   | fan s => exact free_installed_of_grammar (fan_grammar s) fan_sep seam_sep
   | fup s => exact free_installed_of_grammar (fup_grammar s) fup_sep seam_sep
@@ -231,7 +239,8 @@ theorem head_in (turn : Fin 4) :
 
 theorem foreign_no_receiver (f : Tile.Construction.Labels.Inventory.Fam) (hf : ForeignFamily f)
     (turn : Fin 4) (tile : PhysicalTile 3 String)
-    (ht : tile ∈ (Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.family f).stock) (e : Direction 3) :
+    (ht : tile ∈ (Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.family f).stock)
+        (e : Direction 3) :
     tile e ≠ some (Tile.Construction.Frames.Frozen.label turn headLabel) := by
   intro he
   exact foreign_free f hf tile ht e _ he (head_in turn)
@@ -244,7 +253,8 @@ theorem installed_no_receiver (f : Tile.Construction.Labels.Inventory.Fam) (turn
       tile ∈ (Tile.Construction.Labels.Inventory.r5Inventory.family f).stock → ∀ e,
         tile e ≠ some (Tile.Construction.Frames.Frozen.label turn headLabel))
     (tile : PhysicalTile 3 String)
-    (ht : tile ∈ (Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.family f).stock) (e : Direction 3) :
+    (ht : tile ∈ (Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.family f).stock)
+        (e : Direction 3) :
     tile e ≠ some (Tile.Construction.Frames.Frozen.label turn headLabel) := by
   have hfree : Free (fun l => l = Tile.Construction.Frames.Frozen.label turn headLabel)
       (Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.family f) := by
@@ -262,7 +272,8 @@ theorem installed_no_receiver (f : Tile.Construction.Labels.Inventory.Fam) (turn
 /-- Q6D's even landing is an emitter on xp, not a second LN receiver.
 The opposite-face test and suffix injectivity also exclude cross-frame keys. -/
 theorem q6d_no_receiver (turn frame : Fin 4) (tile : PhysicalTile 3 String)
-    (ht : tile ∈ (Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.family (.q6d frame)).stock) :
+    (ht : tile ∈ (Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.family
+        (.q6d frame)).stock) :
     tile (output turn).opposite ≠ some (Tile.Construction.Frames.Frozen.label turn headLabel) := by
   obtain ⟨i, rfl⟩ := Tile.Construction.Family.Family.mem_stock.mp ht
   obtain ⟨parity, hp⟩ := seam_generator_coverage frame i
@@ -289,11 +300,14 @@ theorem q6d_no_receiver (turn frame : Fin 4) (tile : PhysicalTile 3 String)
       cases bad
     | true =>
       have hc := congrArg (fun s : String => s.toList[29]?) hl
-      have hodd : (Tile.Construction.Frames.Frozen.label frame (outputLabel true)).toList[29]? = some 'o' :=
-        Tile.Construction.Passes.Delay.DepositCatalogForeign.char_append (outputLabel true) (Tile.Construction.Frames.Frozen.suffix frame)
+      have hodd : (Tile.Construction.Frames.Frozen.label frame (outputLabel true)).toList[29]? =
+          some 'o' :=
+        Tile.Construction.Passes.Delay.DepositCatalogForeign.char_append (outputLabel true)
+            (Tile.Construction.Frames.Frozen.suffix frame)
           29 'o' (by rfl)
       have heven : (Tile.Construction.Frames.Frozen.label turn headLabel).toList[29]? = some 'e' :=
-        Tile.Construction.Passes.Delay.DepositCatalogForeign.char_append headLabel (Tile.Construction.Frames.Frozen.suffix turn)
+        Tile.Construction.Passes.Delay.DepositCatalogForeign.char_append headLabel
+            (Tile.Construction.Frames.Frozen.suffix turn)
           29 'e' (by rfl)
       rw [hodd, heven] at hc
       have hn := congrArg Char.toNat (Option.some.inj hc)

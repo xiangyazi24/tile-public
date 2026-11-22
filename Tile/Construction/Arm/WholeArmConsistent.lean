@@ -495,7 +495,8 @@ theorem same_leg_tiles
           hsuc (by simp only [hseg, Tile.Construction.Arm.Consistent.passGap])
         have hB1 : At n root bay s idx (i+1) ctx' g := by
           simpa only [hj] using hB
-        exact False.elim (Tile.Construction.Passes.Tdm.ShearedSameLegConsistent.lift_adjacent_at_positions_ne
+        exact False.elim
+            (Tile.Construction.Passes.Tdm.ShearedSameLegConsistent.lift_adjacent_at_positions_ne
           hseg hA' (by simpa only [hj] using hB') ha hb he)
     | trv stage =>
         have hj : j = i+1 :=
@@ -526,12 +527,14 @@ theorem same_leg_tiles
         have hcl := hB.2.2.2.2
         rw [hseg] at hcl
         obtain ⟨hfr, hj3, p, hk, hw⟩ := hcl
-        exact False.elim (Tile.Construction.Passes.Tdm.ShearedSameLegConsistent.tdm_adjacent_at_positions_ne
+        exact False.elim
+            (Tile.Construction.Passes.Tdm.ShearedSameLegConsistent.tdm_adjacent_at_positions_ne
           hseg hA' (by simpa only [hj] using hB') ha hb he)
     | tdn =>
         have hj : j = i+1 :=
           hsuc (by simp only [hseg, Tile.Construction.Arm.Consistent.passGap])
-        exact False.elim (Tile.Construction.Passes.Tdm.ShearedSameLegConsistent.tdn_adjacent_at_positions_ne
+        exact False.elim
+            (Tile.Construction.Passes.Tdm.ShearedSameLegConsistent.tdn_adjacent_at_positions_ne
           hseg hA' (by simpa only [hj] using hB') ha hb he)
 
 /-- Classification of the original finite leg indices, not a replacement
@@ -617,7 +620,8 @@ theorem adjacent_source_ne
       exact Tile.Construction.Passes.Delay.LegCrossConsistent.tdm_delay_legs_source_ne
         h0 h1 hAP hBQ ha hb
   | delay_travel stage h0 h1 =>
-      exact Tile.Construction.Passes.Delay.TurnConsistent.delay_travel_legs_source_ne h0 h1 hAP hBQ ha hb
+      exact Tile.Construction.Passes.Delay.TurnConsistent.delay_travel_legs_source_ne h0 h1 hAP hBQ
+          ha hb
   | travel_tdn stage h0 h1 =>
       exact Tile.Construction.Arm.AdjacentConsistent.travel_tdn_legs_source_ne
         hcanon h0 h1 hAP hBQ ha hb
@@ -670,7 +674,8 @@ theorem armMoves_siteConsistent
   · exact (ordered_pair_tiles hcanon hba hb ha hsite.symm).symm
 
 open Tile.Blocks
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
   {hseed : code.seed.length = 1}
 variable {G : (simulator code hcode hseed).State}

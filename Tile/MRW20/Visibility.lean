@@ -43,13 +43,15 @@ variable {Label : Type*}
 inventory tiles, and `P_0` is bonded (positive core bond) to an occupied seed node.  This is
 the project's seed anchoring; at temperature one `anchored_placementRun` produces exactly
 `σ ∪ asm(P)` from the seed (`producible_produces`). -/
-def ProduciblePath {d : ℕ} [DecidableEq Label] (S : System d Label) (P : TypedPath d S.glue.interactionLaw) :
+def ProduciblePath {d : ℕ} [DecidableEq Label] (S : System d Label)
+    (P : TypedPath d S.glue.interactionLaw) :
     Prop :=
   ∃ parent : Node d (GluePort Label), SeedAnchored S parent P
 
 /-- At temperature one a producible path is produced: the seed finitely produces a state that
 carries every node of `P` and agrees with the seed off `P` (mrw. 368: `asm(P) ∪ σ ∈ A[T]`). -/
-theorem producible_produces {d : ℕ} [DecidableEq Label] (S : System d Label) (htemperature : S.TemperatureOne)
+theorem producible_produces {d : ℕ} [DecidableEq Label] (S : System d Label)
+    (htemperature : S.TemperatureOne)
     {P : TypedPath d S.glue.interactionLaw} (hP : ProduciblePath S P) :
     ∃ β : S.State, S.FiniteProduces S.seedState β ∧ (∀ n ∈ P.nodes, β.1 n.1 = some n.2) ∧
       ∀ p, p ∉ P.nodes.map Prod.fst → β.1 p = S.seed p := by
@@ -58,7 +60,8 @@ theorem producible_produces {d : ℕ} [DecidableEq Label] (S : System d Label) (
   exact ⟨β, hfin, hon, fun p hp => by rw [hoff p hp]; rfl⟩
 
 /-- A nonempty prefix of a producible path is producible. -/
-theorem ProduciblePath.take {d : ℕ} [DecidableEq Label] {S : System d Label} {P : TypedPath d S.glue.interactionLaw}
+theorem ProduciblePath.take {d : ℕ} [DecidableEq Label] {S : System d Label}
+    {P : TypedPath d S.glue.interactionLaw}
     (hP : ProduciblePath S P) (n : ℕ) (hn : 0 < n) : ProduciblePath S (P.take n hn) := by
   obtain ⟨parent, h⟩ := hP
   exact ⟨parent, h.take n hn⟩
@@ -221,12 +224,14 @@ theorem pathObstacles_subset (P : TypedPath 2 S.glue.interactionLaw) :
   Set.subset_union_left.trans Set.subset_union_left
 
 /-- Repaired visibility implies the literal one. -/
-theorem GlueVisible.literal {S : System 2 Label} {P : TypedPath 2 S.glue.interactionLaw} {a : ℕ} {e : Direction 2}
+theorem GlueVisible.literal {S : System 2 Label} {P : TypedPath 2 S.glue.interactionLaw} {a : ℕ}
+    {e : Direction 2}
     (h : GlueVisible S P a e) : LiteralGlueVisible S P a e :=
   ⟨h.1, visibleFrom_mono (literalObstacles_subset S P) h.2⟩
 
 /-- Repaired visibility implies visibility against the bonds of `P` alone. -/
-theorem GlueVisible.path {S : System 2 Label} {P : TypedPath 2 S.glue.interactionLaw} {a : ℕ} {e : Direction 2}
+theorem GlueVisible.path {S : System 2 Label} {P : TypedPath 2 S.glue.interactionLaw} {a : ℕ}
+    {e : Direction 2}
     (h : GlueVisible S P a e) :
     VisibleFrom (pathObstacles (positionPath P)) e (pathPos P a) (pathPos P (a + 1)) :=
   visibleFrom_mono (pathObstacles_subset S P) h.2
@@ -295,7 +300,8 @@ theorem microWalk_glue (L : LatticePath 2) {c : ℕ} (hc : c + 1 < L.vertices.le
 
 /-- The midpoint of glue `c` is micro point `4c + 2`. -/
 theorem microWalk_mid (L : LatticePath 2) {c : ℕ} (hc : c + 1 < L.vertices.length) :
-    MicroPath.pt (microWalk L) (4 * c + 2) = scale4Midpoint (L.vertexAt c) (L.vertexAt (c + 1)) := by
+    MicroPath.pt (microWalk L) (4 * c + 2) = scale4Midpoint (L.vertexAt c)
+        (L.vertexAt (c + 1)) := by
   rw [microWalk_glue L hc (by norm_num), segPt_two]
 
 /-- Every micro-walk point lies on a bond (the embedding is the union of the bonds). -/
@@ -660,7 +666,8 @@ theorem escape (L : LatticePath 2) {a b : ℕ} (hab : a < b) (hb : b + 1 < L.ver
   have chain2 : κ.pointParity q3 = κ.pointParity p1 :=
     κ.g1_5.2.2 _ _ (by rw [hp1]; unfold UnitStep; dsimp only; omega) offq3 offP1
   have chain3 : κ.pointParity p1 = κ.pointParity (gl.1, gl.2 + 1) :=
-    κ.g1_5.2.2 _ _ (by rw [hp1]; unfold UnitStep; dsimp only; rw [hq3c.1, hq3c.2, hgl1, hgl2]; omega)
+    κ.g1_5.2.2 _ _ (by rw [hp1]; unfold UnitStep; dsimp only; rw
+                        [hq3c.1, hq3c.2, hgl1, hgl2]; omega)
       offP1 (offN 1 le_rfl)
   have chain4 : κ.pointParity (gl.1, gl.2 + R) = κ.pointParity (gl.1, gl.2 + 1) := by
     have := κ.pointParity_walk (fun n => (gl.1, gl.2 + 1 + n)) (R - 1)

@@ -41,8 +41,8 @@ and its genuine seeded fixture:
   `render c (selInMarks (p, s))` of a framed content: when the Figure-13 run
   of segment `(p, s)` selects `j`, the stations write
   `render c (stage (p, s) j n 0)` and the pass hands off exactly the ALIGN head
-  (`Tile.Construction.Passes.Out.CarriedWord.select_pass`), i.e. exactly the word and key the ALIGN/PACE
-  phase theorem `BF.phase_stage_physical` starts from;
+  (`Tile.Construction.Passes.Out.CarriedWord.select_pass`), i.e. exactly the word and key the
+  ALIGN/PACE phase theorem `BF.phase_stage_physical` starts from;
 * `BF.select_fixture` — a genuine seeded system (the `AlignEnd` seed: the table
   state `2573` is also the SELECT code of (final phase, something taken)) in
   which the pass cut holds and the pass hands off the ALIGN head;

@@ -20,8 +20,9 @@ actual registered writer of the same TDN pass and frame, not later than the gate
   `Tile.Construction.Passes.Out.OutgoingStationChain.route_station_writer`;
 * exit `c` and cap: the lower route entries `(31,19,-7)` / `(31,18,-6)` of segment `c`
   (`Tile.Construction.Passes.Tdn.IncomingExitCap.lower_entry_route`);
-* stop: the route head marker `(-1,25,-3)` (`Tile.Construction.Passes.Tdn.RouteWriters.route_marker_mem`);
-  route cells are registered by `Tile.Construction.Passes.Out.OutgoingPassWriters.completed_piece_writer`.
+* stop: the route head marker `(-1,25,-3)`
+  (`Tile.Construction.Passes.Tdn.RouteWriters.route_marker_mem`); route cells are registered by
+  `Tile.Construction.Passes.Out.OutgoingPassWriters.completed_piece_writer`.
 -/
 
 set_option autoImplicit false
@@ -30,10 +31,14 @@ namespace Tile.Construction.Passes.Tdn.StripWriters
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
 open Tile.Checker.TreeStock (pos)
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
 open Tile.Construction.Passes.Out.OutgoingSource
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
-open Tile.Construction.Passes.Out.OutgoingPassWriters Tile.Construction.Passes.Out.OutgoingStationChain Tile.Construction.Passes.Out.OutgoingStripCover
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Passes.Out.OutgoingPassWriters
+open Tile.Construction.Passes.Out.OutgoingStationChain
+open Tile.Construction.Passes.Out.OutgoingStripCover
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
   {hseed : code.seed.length = 1}
@@ -102,13 +107,16 @@ theorem route_guard_mem (word : WordVersion) (pass : Fin 12) (parity : Bool) (tu
       ((SourcePiece.tdnRoute word pass parity).moves turn).map Prod.fst := by
   obtain ⟨entry, member, position⟩ := lower_guard_entry (j + 1 = word.bits.length)
   let M := GlueLift.liftTile (d := 3) (Tile.Construction.Passes.Tdn.RouteJ.spellT pass parity)
-  have hbody := Tile.Construction.Passes.Tdn.IncomingExitCap.lower_entry_route M word.bits.length j bound entry member
+  have hbody := Tile.Construction.Passes.Tdn.IncomingExitCap.lower_entry_route M word.bits.length j
+      bound entry member
   simp only [SourcePiece.moves, List.map_map, Function.comp_def]
   refine List.mem_map.mpr ⟨_, hbody, ?_⟩
-  change Tile.Construction.Passes.Out.BtermLiftJ.P (entry.c + Tile.Construction.Passes.Tdn.RouteJ.sh32 (j : Int)) = _
+  change Tile.Construction.Passes.Out.BtermLiftJ.P (entry.c +
+      Tile.Construction.Passes.Tdn.RouteJ.sh32 (j : Int)) = _
   rw [position]
   cases decide (j + 1 = word.bits.length) <;> funext d <;> fin_cases d <;>
-    simp [Tile.Construction.Passes.Out.BtermLiftJ.P, Tile.Construction.Passes.Tdn.RouteJ.sh32, Tile.Construction.Passes.Delay.Driver.exitGuard,
+    simp [Tile.Construction.Passes.Out.BtermLiftJ.P, Tile.Construction.Passes.Tdn.RouteJ.sh32,
+        Tile.Construction.Passes.Delay.Driver.exitGuard,
       Position.translate, pos] <;> ring
 
 variable {finish : (simulator code hcode hseed).State}
@@ -139,7 +147,8 @@ theorem tdn_strip_writers {raw : RawSkeleton history} {N : Nat} (T : Tower raw N
     have hb : context.word.bits.get column = word.bits.get col :=
       Tile.Construction.Tower.PredCell.get_congr_list hbits column col rfl
     obtain ⟨index, hindex⟩ :=
-      Tile.Construction.Passes.Tdn.IncomingReadGeometry.stationReadMove_index word pass parity col gate.frame.turn
+      Tile.Construction.Passes.Tdn.IncomingReadGeometry.stationReadMove_index word pass parity col
+          gate.frame.turn
     obtain ⟨a, ha, w, hw, ws, wf, wi⟩ :=
       route_station_writer T (tdnFamily (code := code) (hcode := hcode) (hseed := hseed)
         word pass parity) p hp gate registered hnot
@@ -162,7 +171,8 @@ theorem tdn_strip_writers {raw : RawSkeleton history} {N : Nat} (T : Tower raw N
     congr 1
     rw [Tile.Construction.Passes.Fup.Links.columnOrigin_eq col.isLt]
     cases word.bits.get col <;> funext d <;> fin_cases d <;>
-      simp [Tile.Construction.Native.KeyParams.keySourceCell, Tile.Construction.Passes.Delay.Driver.readGuard,
+      simp [Tile.Construction.Native.KeyParams.keySourceCell,
+          Tile.Construction.Passes.Delay.Driver.readGuard,
         Position.translate, pos, col] <;> ring
   · -- exit: the lower route entry of segment `column`
     have hlen : context.word.bits.length = word.bits.length := congrArg List.length hbits
@@ -175,7 +185,8 @@ theorem tdn_strip_writers {raw : RawSkeleton history} {N : Nat} (T : Tower raw N
     refine ⟨a, ha, w, hw, ws, wf, ?_⟩
     rw [wpos, hexit]
     simp only []
-    rw [Tile.Construction.Tower.PredSeams.frame_shift_place, hlen, Tile.Construction.Passes.Fup.Links.columnOrigin_eq hc]
+    rw [Tile.Construction.Tower.PredSeams.frame_shift_place, hlen,
+        Tile.Construction.Passes.Fup.Links.columnOrigin_eq hc]
   · -- cap: the final lower route entry
     have hc : word.bits.length - 1 < word.bits.length := by omega
     have hfinal : decide (word.bits.length - 1 + 1 = word.bits.length) = true := by
@@ -188,12 +199,14 @@ theorem tdn_strip_writers {raw : RawSkeleton history} {N : Nat} (T : Tower raw N
     have hlen : context.word.bits.length = word.bits.length := congrArg List.length hbits
     rw [wpos, hcap]
     simp only []
-    rw [Tile.Construction.Tower.PredSeams.frame_shift_place, hlen, Tile.Construction.Passes.Fup.Links.columnOrigin_eq hc]
+    rw [Tile.Construction.Tower.PredSeams.frame_shift_place, hlen,
+        Tile.Construction.Passes.Fup.Links.columnOrigin_eq hc]
     rfl
   · -- stop: the route head marker
     obtain ⟨a, ha, w, hw, ws, wf, wpos⟩ :=
       route_site_writer T p hp gate registered hnot last _
-        (by rw [piece]; exact Tile.Construction.Passes.Tdn.RouteWriters.route_marker_mem word pass parity gate.frame.turn)
+        (by rw [piece]; exact Tile.Construction.Passes.Tdn.RouteWriters.route_marker_mem word pass
+                parity gate.frame.turn)
     refine ⟨a, ha, w, hw, ws, wf, ?_⟩
     rw [wpos, hstop]
     simp only []

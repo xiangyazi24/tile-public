@@ -143,8 +143,8 @@ import all Init.Data.Nat.Basic
 The intake of edge `e = (b, s)` is placed in the **Lean frame** of the chain-0
 TDN delivery: the gate is `gateCell n b s` and the first Q6SER LU is the reader
 directly above it (`readerCell`, receiver-owned).  In the Q6SER chain frame of
-`Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin` the gate is `initialGate = (-1,1,0)` and the first LU is
-`(-1,1,1)` (`entryMove_eq`).  `laneCell n e q` places a chain-frame cell `q` of
+`Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin` the gate is `initialGate = (-1,1,0)` and the
+first LU is `(-1,1,1)` (`entryMove_eq`).  `laneCell n e q` places a chain-frame cell `q` of
 the intake of `e` at `(gX + q₀ + 1, gY + q₁ − 1, q₂)`, turned by `s`, in the
 receiver's centred frame: `laneCell_gate` and `laneCell_reader` prove the two
 anchors (so `laneCell` is the translation that sends the Lean Q6SER frame onto
@@ -181,8 +181,8 @@ key's child).
   from the codec offered word in direction bits and spent counters; decoding
   agreement alone does not identify the physical Q6SER lane tiles.
 * `seedLanesOpen_of_layout`: `SeedLanesOpen` from the P13 seed layout
-  (`Tile.Construction.Chain.RetentionSeedLayout.SeedLayout`, the eight seed boxes), the `SEEDC` at the
-  seed block's centre, lanes inside the receiver cube (`LaneInCube`), and the
+  (`Tile.Construction.Chain.RetentionSeedLayout.SeedLayout`, the eight seed boxes), the `SEEDC` at
+  the seed block's centre, lanes inside the receiver cube (`LaneInCube`), and the
   four seed neighbours' lanes (`SeedNeighbourLanesOpen`): every other block's
   lanes are vacant in the seed (`seedBox_ok`, `at_injective`), and the seed
   block's own centre is occupied.
@@ -230,7 +230,8 @@ theorem laneCell_reader (n : ℕ) (e : Edge) {q : Position 3} (h0 : q 0 = -1) (h
 /-- A lane cell inside the receiver cube lies in the receiver's block. -/
 theorem laneCell_blockIndex (n : ℕ) (e : Edge) {q : Position 3}
     (h : InCube (Tile.Construction.Model.Repr.halfScale n) (lanePt n e.2 q)) :
-    blockIndex (Tile.Construction.Model.Repr.blockScale n) (laneCell n e q) = slice.embed (destination e) :=
+    blockIndex (Tile.Construction.Model.Repr.blockScale n) (laneCell n e q) =
+        slice.embed (destination e) :=
   Tile.Construction.Chain.RetentionCommit.blockIndex_at n _ h
 
 /-! ## 2. The template -/

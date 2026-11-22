@@ -13,17 +13,20 @@ public import Tile.Construction.Platform.TileNumbering
 /-!
 # The platform receivers of an exposed P5 label (P5T, step 5, the platform assembly)
 
-The native simulator's tile set is the installed inventory `Tile.Construction.Platform.TileNumbering.installedInventory`: the
-21 catalogue families of `Tile.Construction.Labels.Inventory.r5Inventory`, each installed through the P5 seam repair
-(`Tile.Construction.FrameZero.ProbeTailOwnFibre.installed`).  The statements below are made for any system `U` on that stock
-with the temperature-one bond law (`OnPlatform U`); the native simulator `D.simulator` is an
-instance (`R5NextLU.simulator_bond`), taken in `P5TOwnShape`.  For a structural P5 tile
-`seamRepairAll (tile j u)` exposing a closed class label `ℓ` across the frame-zero face `e0`:
+The native simulator's tile set is the installed inventory
+`Tile.Construction.Platform.TileNumbering.installedInventory`: the 21 catalogue families of
+`Tile.Construction.Labels.Inventory.r5Inventory`, each installed through the P5 seam repair
+(`Tile.Construction.FrameZero.ProbeTailOwnFibre.installed`).  The statements below are made for any
+system `U` on that stock with the temperature-one bond law (`OnPlatform U`); the native simulator
+`D.simulator` is an instance (`R5NextLU.simulator_bond`), taken in `P5TOwnShape`.  For a structural
+P5 tile `seamRepairAll (tile j u)` exposing a closed class label `ℓ` across the frame-zero face
+`e0`:
 
 * `mem_incoming_owner`: a receiver lies in an owner family (`Owner`: Z10B, structural Q6E,
   RACE55, F) once every other family is absent from the framed label (`Absent`);
 * `recv_z10b`, `recv_q6e`, `recv_race55`: the installed fibres of the three frozen-frame owners
-  (`Tile.Construction.FrameZero.ProbeTailOwnFibre.recv_frame` with the class-shape facts of `Tile.Construction.FrameZero.ProbeTailOwnBase` and
+  (`Tile.Construction.FrameZero.ProbeTailOwnFibre.recv_frame` with the class-shape facts of
+  `Tile.Construction.FrameZero.ProbeTailOwnBase` and
   `Tile.Construction.FrameZero.ProbeTailOwnFibre`); RACE55 carries no closed label;
 * `platform_fibre`: **the platform receivers are the installation image of the frame-zero
   receivers in the Z10B and structural Q6E sources**, given absence of the other families;
@@ -32,8 +35,8 @@ instance (`R5NextLU.simulator_bond`), taken in `P5TOwnShape`.  For a structural 
   face.
 
 What `platform_p5_open_shape` still needs at each visited face is frame-zero: the fibres of
-`Tile.Construction.FrameZero.Probe.stationFamily` and `resetFamily` at the exposed label are the next tile
-(forward) or empty (lateral), and the absence facts for the non-owner families
+`Tile.Construction.FrameZero.Probe.stationFamily` and `resetFamily` at the exposed label are the
+next tile (forward) or empty (lateral), and the absence facts for the non-owner families
 (`Tile.Construction.Family.ProbeTailOwnForeign`).  No `sorry`, `axiom` or `native_decide`.
 -/
 
@@ -135,19 +138,27 @@ theorem mem_incoming_owner {U : System 3 String} (hU : OnPlatform U) (u : Physic
 /-! ## 3. The three frozen-frame owner families -/
 
 theorem z10b_stock (j' : Fin 4) :
-    (Inv.family (.z10b j')).stock = Tile.Construction.FrameZero.Z10BStructural.base.stock.image (tile j') := by
-  change (Tile.Construction.Frames.Frozen.family j' Tile.Construction.FrameZero.Z10BStructural.base).stock = _
+    (Inv.family (.z10b j')).stock = Tile.Construction.FrameZero.Z10BStructural.base.stock.image
+        (tile j') := by
+  change
+      (Tile.Construction.Frames.Frozen.family j'
+      Tile.Construction.FrameZero.Z10BStructural.base).stock = _
   exact Tile.Construction.Frames.Frozen.stock_family _ _
 
 theorem q6e_stock (j' : Fin 4) :
-    (Inv.family (.q6e j')).stock = Tile.Construction.Prefix.Lo3PrefixEven.sourceBase.stock.image (tile j') := by
-  change (Tile.Construction.Frames.Frozen.family j' Tile.Construction.Prefix.Lo3PrefixEven.sourceBase).stock = _
+    (Inv.family (.q6e j')).stock = Tile.Construction.Prefix.Lo3PrefixEven.sourceBase.stock.image
+        (tile j') := by
+  change
+      (Tile.Construction.Frames.Frozen.family j'
+      Tile.Construction.Prefix.Lo3PrefixEven.sourceBase).stock = _
   exact Tile.Construction.Frames.Frozen.stock_family _ _
 
 theorem race55_stock (j' : Fin 4) :
-    (Inv.family (.race55 j')).stock = Tile.Construction.Race.Race55Source.stringFamily.stock.image (tile j') := by
+    (Inv.family (.race55 j')).stock = Tile.Construction.Race.Race55Source.stringFamily.stock.image
+        (tile j') := by
   change (if j'.val = 0 then Tile.Construction.Race.Race55Source.stringFamily
-    else Tile.Construction.Frames.Frozen.family j' Tile.Construction.Race.Race55Source.stringFamily).stock = _
+    else Tile.Construction.Frames.Frozen.family j'
+            Tile.Construction.Race.Race55Source.stringFamily).stock = _
   by_cases h : j'.val = 0
   · have h0 : j' = 0 := Fin.ext h
     subst h0
@@ -165,14 +176,16 @@ theorem race55_stock (j' : Fin 4) :
 /-- **The installed Z10B fibre** at a framed closed class label. -/
 theorem recv_z10b (j' j : Fin 4) (ℓ : String) (hℓ : Closed ℓ) (hc : P5Cls ℓ) (d0 : Direction 3) :
     Recv (Inv.family (.z10b j')) (turn j d0) (label j ℓ) =
-      if j' = j then (Tile.Construction.FrameZero.Z10BStructural.base.fibre d0 (some ℓ)).image (inst j) else ∅ :=
+      if j' = j then (Tile.Construction.FrameZero.Z10BStructural.base.fibre d0 (some ℓ)).image
+                      (inst j) else ∅ :=
   recv_frame _ _ j' (z10b_stock j') P5Cls p5Cls_append classShaped_base sideZero_headIn
     j ℓ hℓ hc d0
 
 /-- **The installed structural Q6E fibre** at a framed closed class label. -/
 theorem recv_q6e (j' j : Fin 4) (ℓ : String) (hℓ : Closed ℓ) (hc : P5Cls ℓ) (d0 : Direction 3) :
     Recv (Inv.family (.q6e j')) (turn j d0) (label j ℓ) =
-      if j' = j then (Tile.Construction.Prefix.Lo3PrefixEven.sourceBase.fibre d0 (some ℓ)).image (inst j)
+      if j' = j then (Tile.Construction.Prefix.Lo3PrefixEven.sourceBase.fibre d0 (some ℓ)).image
+                      (inst j)
       else ∅ :=
   recv_frame _ _ j' (q6e_stock j') P5Cls p5Cls_append (classShaped_q6e P5Cls) sideZero_headIn
     j ℓ hℓ hc d0
@@ -196,7 +209,8 @@ theorem platform_fibre {U : System 3 String} (hU : OnPlatform U) (j : Fin 4)
     (hf : ∀ j', Absent (.f j') (label j ℓ)) :
     incomingTiles U (inst j u) (turn j e0) =
       (Tile.Construction.FrameZero.Z10BStructural.base.fibre e0.opposite (some ℓ) ∪
-        Tile.Construction.Prefix.Lo3PrefixEven.sourceBase.fibre e0.opposite (some ℓ)).image (inst j) := by
+        Tile.Construction.Prefix.Lo3PrefixEven.sourceBase.fibre e0.opposite (some ℓ)).image
+            (inst j) := by
   ext x
   rw [mem_incoming_owner hU _ _ _ (inst_face j u e0 ℓ hℓ hu) hfree, ← turn_opp]
   constructor

@@ -61,7 +61,8 @@ theorem stationMove_eq_inst (s : Fin 4) (m : PhysicalMove 3 Label) :
       ((mapMove m).1, inst (s + 2) (mapMove m).2) := rfl
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
-  (D : R5CodeData Tile.Construction.Platform.TileNumbering.platform Tile.Construction.Platform.TileNumbering.tileIndex code hcode)
+  (D : R5CodeData Tile.Construction.Platform.TileNumbering.platform
+      Tile.Construction.Platform.TileNumbering.tileIndex code hcode)
 
 end Tile.Construction.Chain.ProbeTailProbeWorldConnector
 

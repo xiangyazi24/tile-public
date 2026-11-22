@@ -26,8 +26,9 @@ launch label `(5, [t])` (`t ≠ 0, 2`) and the even head label `(37, [v])` are s
 (elbowed) stock tile on the receiving face and by no keyed-return port
 (`Tile.Construction.Select.Confine.NoOddKeyed`).
 
-* **Odd stock validity** (`stock_validP`, `stockCheckP true`): as `Tile.Construction.Select.StockSpell` for the
-  elbowed odd stock (`Data.elbow`), against `oddTemplates`.
+* **Odd stock validity** (`stock_validP`, `stockCheckP true`): as
+  `Tile.Construction.Select.StockSpell` for the elbowed odd stock (`Data.elbow`), against
+  `oddTemplates`.
 * **Head lists** (`tmplHeadsOK`, `privHeadsOK`): every odd template begins `c43-r1-BF0` and a
   head of a given list; every odd private entry too, or `c43-r1-FUP0`, `c43-r1-n`, or is one of the
   listed exceptions. One `decide +kernel` check per list.
@@ -53,11 +54,12 @@ def faceOKP (odd : Bool) (c : ℕ) (A : List Sel) : Bool :=
   match (if odd then oddTemplates else evenTemplates)[c]? with
   | some (ar, km, _) =>
       decide (A.length = ar) && decide (ar ≤ 2) &&
-        (if km then A.all (fun a => decide (a = Sel.key)) else A.all (fun a => decide (a ≠ Sel.key)))
+        (if km then A.all (fun a => decide (a = Sel.key)) else A.all
+                                                                (fun a => decide (a ≠ Sel.key)))
   | none => false
 
-/-- **The stock check** of a table of parity `odd`: slot faces fit, extras spell from templates, values are in
-range. -/
+/-- **The stock check** of a table of parity `odd`: slot faces fit, extras spell from templates,
+values are in range. -/
 def stockCheckP (odd : Bool) (D : Data) : Bool :=
   (shapes.all fun bb => (D.slots bb.1 bb.2).all fun x => (directions 3).all fun q =>
     match x.2.1.face q with
@@ -66,13 +68,15 @@ def stockCheckP (odd : Bool) (D : Data) : Bool :=
   (D.extras.all fun v => (directions 3).all fun q =>
     match v q with
     | none => true
-    | some L => ((if odd then oddTemplates else evenTemplates)[L.1]?).isSome && (nativeSpell? odd L).isSome) &&
+    | some L => ((if odd then oddTemplates else evenTemplates)[L.1]?).isSome &&
+                    (nativeSpell? odd L).isSome) &&
   D.keyTable.all (fun k => decide (k < 2912)) &&
   D.optTable.all (fun os => os.all fun o => decide (o.2 < 2904)) &&
   decide (D.n ≤ 2904)
 
 theorem faceOKP_spec {odd : Bool} {c : ℕ} {A : List Sel} (h : faceOKP odd c A = true) :
-    ∃ ar km t, (if odd then oddTemplates else evenTemplates)[c]? = some (ar, km, t) ∧ A.length = ar ∧ ar ≤ 2 ∧
+    ∃ ar km t, (if odd then oddTemplates else evenTemplates)[c]? = some (ar, km, t) ∧ A.length =
+        ar ∧ ar ≤ 2 ∧
       (km = true → ∀ a ∈ A, a = Sel.key) ∧ (km = false → ∀ a ∈ A, a ≠ Sel.key) := by
   unfold faceOKP at h
   split at h
@@ -89,7 +93,8 @@ theorem faceOKP_spec {odd : Bool} {c : ℕ} {A : List Sel} (h : faceOKP odd c A 
 /-- **Every stock label is spelled from a template** (either parity). -/
 theorem stock_validP (odd : Bool) (D : Data) (hc : stockCheckP odd D = true) (l : Label)
     (hl : ∃ s ∈ D.stock, ∃ e, s e = some l) :
-    (∃ e', (if odd then oddTemplates else evenTemplates)[l.1]? = some e') ∧ ∃ v, nativeSpell? odd l = some v := by
+    (∃ e', (if odd then oddTemplates else evenTemplates)[l.1]? = some e') ∧ ∃ v,
+        nativeSpell? odd l = some v := by
   unfold stockCheckP at hc
   simp only [Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at hc
   obtain ⟨⟨⟨⟨hslots, hextras⟩, hkeys⟩, hopts⟩, hn⟩ := hc

@@ -24,7 +24,8 @@ def totalFrame (side outer : Fin 4) : Fin 4 :=
   ⟨(side.val + outer.val) % 4, Nat.mod_lt _ (by decide)⟩
 
 def inputDir (side outer : Fin 4) : Direction 3 :=
-  (Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow (totalFrame side outer).val)) yp
+  (Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow
+      (totalFrame side outer).val)) yp
 
 def inputLabel (side outer : Fin 4) : String :=
   Tile.Construction.Frames.Frozen.label outer
@@ -52,7 +53,8 @@ theorem inputDir_ne_zp (side outer : Fin 4) : inputDir side outer ≠ zp := by
 
 theorem key_launch (side outer : Fin 4) :
     key side outer zp = some (Tile.Construction.Frames.Frozen.label
-      (totalFrame side outer) (Tile.Construction.Frames.FrozenBgate.bfLaunch (totalFrame side outer))) := by
+      (totalFrame side outer) (Tile.Construction.Frames.FrozenBgate.bfLaunch
+          (totalFrame side outer))) := by
   rw [key_other side outer zp (Ne.symm (inputDir_ne_zp side outer))]
   exact Tile.Construction.Frames.FrozenBgate.frameKey_launch (totalFrame side outer)
 

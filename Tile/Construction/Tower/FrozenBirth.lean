@@ -11,9 +11,9 @@ import Tile.Construction.Tower.FrozenBirthContract
 /-!
 # One frozen finite birth: the constructive export of the corrected tower
 
-Review the source analysis §2.2 (`FrozenFiniteBirth`, the export consumed by `relative_extension`) and
-the source analysis §4 (the corrected tower).  Given a source certificate `c` whose history is the finite
-run `ps`, and one actual attachment `p` after it, the appended finite history
+Review the source analysis §2.2 (`FrozenFiniteBirth`, the export consumed by `relative_extension`)
+and the source analysis §4 (the corrected tower).  Given a source certificate `c` whose history is
+the finite run `ps`, and one actual attachment `p` after it, the appended finite history
 `J = ps ++ [p]` carries records `raw, anc, mat` and a `SourceEmbedding c ⟨J, raw, anc, mat, _⟩`
 with rank map `id` that copies every old source literally.
 
@@ -21,13 +21,14 @@ Construction (no re-choice of any old field; the new event's data are chosen onc
 * every old record is copied to `J` literally: the raw parent atom (`atomT`, same reference,
   site, tile), the registration (`regT`: same source; choice and HEAD bindings move because
   `J`'s lookups extend those of `ps`), the represented-parent decoration (`decorationT`, the
-  checked `Tile.Construction.Tower.DecorationReindex.decoration_reindex` at rank map `id`) and the entry
-  material (`entryT`, same entry, recipes, writers and auxiliaries);
+  checked `Tile.Construction.Tower.DecorationReindex.decoration_reindex` at rank map `id`) and the
+  entry material (`entryT`, same entry, recipes, writers and auxiliaries);
 * the copied records form a corrected `Tower` of height `|ps|` on `J` (`oldLD`);
 * the new event `ν` (rank `|ps|`) gets its positive parent from `positiveParentExists` and its
-  registration with `LocalData` from the local step `Tile.Construction.Tower.BirthStep.localStep_of`, i.e. from the
-  three step items `SourceRegistration`, `SenderCommitB`, `MaterialStep` (owner stability and
-  the cross-owner decoration are proved);
+  registration with `LocalData` from the local step
+  `Tile.Construction.Tower.BirthStep.localStep_of`, i.e. from the three step items
+  `SourceRegistration`, `SenderCommitB`, `MaterialStep` (owner stability and the cross-owner
+  decoration are proved);
 * the ancestry and materials of `J` are the copies at old occurrences and the local-step data at
   `ν`; the embedding is field by field the identity relation.
 
@@ -39,17 +40,26 @@ set_option autoImplicit false
 namespace Tile.Construction.Tower.FrozenBirth
 
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Out.OutgoingSource
-open Tile.Construction.Prefix.DecoderWitness Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BindingReindex
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Out.OutgoingSource
+open Tile.Construction.Prefix.DecoderWitness Tile.Construction.Tower.BirthChain
+open Tile.Construction.Tower.BindingReindex
 
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
@@ -221,13 +231,15 @@ include hmono hrank in
 /-- The old parent decoration, at the copy (rank map `id`). -/
 def decorationT {po co : Position 2} (d : ParentDecoration O x po co) :
     ParentDecoration J y po co :=
-  Tile.Construction.Tower.DecorationReindex.decoration_reindex (rk := id) (Good := LookGood O) (hlook hmono) hlt
+  Tile.Construction.Tower.DecorationReindex.decoration_reindex (rk := id) (Good := LookGood O)
+      (hlook hmono) hlt
     (good_rank x) hrank d (fun _ _ _ _ => atom_good _)
 
 include hmono hrank in
 theorem decorationT_rel {po co : Position 2} (d : ParentDecoration O x po co) :
     CertificateTransport.Decoration id d (decorationT hmono hrank d) :=
-  Tile.Construction.Tower.DecorationReindex.decoration_reindex_rel (rk := id) (Good := LookGood O) (hlook hmono) hlt
+  Tile.Construction.Tower.DecorationReindex.decoration_reindex_rel (rk := id) (Good := LookGood O)
+      (hlook hmono) hlt
     (good_rank x) hrank d (fun _ _ _ _ => atom_good _)
 
 end Hist
@@ -293,7 +305,8 @@ def ι (x : (oldH run).NonseedOccurrence) : (newH run p enabled).NonseedOccurren
   (⟨(x : Fin ps.length).val, by simp; omega⟩ : Fin (ps ++ [p]).length)
 
 /-- The old occurrence of a new occurrence of rank `< |ps|`. -/
-def oldOf (y : (newH run p enabled).NonseedOccurrence) (h : (y : Fin (ps ++ [p]).length).val < ps.length) :
+def oldOf (y : (newH run p enabled).NonseedOccurrence)
+    (h : (y : Fin (ps ++ [p]).length).val < ps.length) :
     (oldH run).NonseedOccurrence :=
   (⟨(y : Fin (ps ++ [p]).length).val, h⟩ : Fin ps.length)
 
@@ -345,7 +358,8 @@ def rawJ : RawSkeleton (newH run p enabled) where
     else sourceAliasOf (newH run p enabled) y
   parent y :=
     if h : (y : Fin (ps ++ [p]).length).val < ps.length then oldParent raw0 y h
-    else Classical.choice (Tile.Construction.Tower.PositiveParent.positiveParentExists _ (newH run p enabled) y)
+    else Classical.choice (Tile.Construction.Tower.PositiveParent.positiveParentExists _
+        (newH run p enabled) y)
 
 theorem rawJ_parent_old (y : (newH run p enabled).NonseedOccurrence)
     (h : (y : Fin (ps ++ [p]).length).val < ps.length) :
@@ -442,7 +456,8 @@ theorem oldLD (y : (newH run p enabled).NonseedOccurrence)
     change (raw0.parent (oldOf run p enabled y h)).atom.ref =
       .birth ((oldH run).rank (oldOf run p enabled q (lt_trans hq h))) at href
     exact ⟨decorationT (hmonoP run p enabled) (y := y) rfl
-      (anc0.represented_parent (oldOf run p enabled y h) (oldOf run p enabled q (lt_trans hq h)) href)⟩
+      (anc0.represented_parent (oldOf run p enabled y h) (oldOf run p enabled q (lt_trans hq h))
+          href)⟩
   · -- prior-relative material
     intro target ht
     let m := mat0.material (oldOf run p enabled y h) target ht
@@ -485,8 +500,10 @@ theorem newStep : ∃ reg : AuthRegistration (newH run p enabled) (ν run p enab
     LocalData (rawJ raw0) (ν run p enabled)
       (fun c' h' => (oldTower (p := p) (enabled := enabled) anc0 mat0).1 c'
         (rank_ν run p enabled ▸ h')) reg :=
-  Tile.Construction.Tower.BirthStep.localStep_of hreg Tile.Construction.Tower.OwnerStable.ownerStable
-    (Tile.Construction.Tower.BirthStep.crossOwnerDecoration_of_sender hsender) hmat (newH run p enabled) (rawJ raw0)
+  Tile.Construction.Tower.BirthStep.localStep_of hreg
+      Tile.Construction.Tower.OwnerStable.ownerStable
+    (Tile.Construction.Tower.BirthStep.crossOwnerDecoration_of_sender hsender) hmat
+        (newH run p enabled) (rawJ raw0)
     ps.length (oldTower anc0 mat0) (ν run p enabled) (rank_ν run p enabled)
 
 /-- The registration of the new event. -/
@@ -622,7 +639,8 @@ def matMaterial (y : (newH run p enabled).NonseedOccurrence) (T : Stage code)
   else material_to_total (ancestry := ancJ anc0 mat0 hreg hsender hmat) ⟨fun _ _ => rfl, rfl⟩
     (Classical.choice ((hLD anc0 mat0 hreg hsender hmat y).2.2.2 T hT))
 
-def matJ : AuthenticatedMaterials (ancJ (p := p) (enabled := enabled) anc0 mat0 hreg hsender hmat) where
+def matJ : AuthenticatedMaterials (ancJ (p := p) (enabled := enabled) anc0 mat0 hreg hsender hmat)
+    where
   material := matMaterial anc0 mat0 hreg hsender hmat
 
 /-! ### The embedding -/
@@ -637,10 +655,12 @@ theorem registered_rel {e : (oldH run).NonseedOccurrence} {own own' : Position 2
 omit hreg hsender hmat in
 theorem realized_rel_same {e : (oldH run).NonseedOccurrence}
     {e' : (newH run p enabled).NonseedOccurrence} {own own' : Position 2} {T : Stage code}
-    {need : Need} {r : Recipe code hcode hseed T need} {anc' : AuthenticatedAncestry (rawJ (p := p) (enabled := enabled) raw0)}
+    {need : Need} {r : Recipe code hcode hseed T need}
+        {anc' : AuthenticatedAncestry (rawJ (p := p) (enabled := enabled) raw0)}
     (before : Realized anc0 e own r) (after : Realized anc' e' own' r)
     (hw : ∀ s (hs : r.writer = some s) s' (hs' : r.writer = some s'),
-      CertificateTransport.Registered id (ι run p enabled) (before.writer s hs) (after.writer s' hs'))
+      CertificateTransport.Registered id (ι run p enabled) (before.writer s hs)
+          (after.writer s' hs'))
     (ha : ∀ s (hs : s ∈ r.auxiliary), ∃ (s' : AuthSource code hcode hseed) (hs' : s' ∈ r.auxiliary),
       CertificateTransport.Registered id (ι run p enabled) (before.auxiliary s hs)
         (after.auxiliary s' hs')) :
@@ -673,7 +693,8 @@ variable (roots0 : DecoderRootOwnership (oldH run) anc0.registration)
   (clean : CleanAndRootOwnership code hcode hseed)
 
 /-- **The embedding of the given certificate into the appended one.** -/
-def emb : SourceEmbedding (⟨oldH run, raw0, anc0, mat0, roots0⟩ : SourceCertificate code hcode hseed G)
+def emb : SourceEmbedding (⟨oldH run, raw0, anc0, mat0, roots0⟩ :
+    SourceCertificate code hcode hseed G)
     (Tile.Construction.Tower.FrozenBirthContract.packSource clean (newH run p enabled) (rawJ raw0)
       (ancJ anc0 mat0 hreg hsender hmat) (matJ anc0 mat0 hreg hsender hmat)) where
   history := ⟨id, fun n q t h => hmonoP run p enabled n (q, t) h⟩
@@ -714,10 +735,11 @@ def emb : SourceEmbedding (⟨oldH run, raw0, anc0, mat0, roots0⟩ : SourceCert
 end Prefix
 
 /-- **FrozenFiniteBirth from the corrected tower** (the source analysis §2.2, the exact contract
-`Tile.Construction.Tower.FrozenBirthContract.FrozenFiniteBirth`): from the three step items of the corrected
-tower — `SourceRegistration`, the setting-B sender Commit `SenderCommitB`, and the
+`Tile.Construction.Tower.FrozenBirthContract.FrozenFiniteBirth`): from the three step items of the
+corrected tower — `SourceRegistration`, the setting-B sender Commit `SenderCommitB`, and the
 prior-relative `MaterialStep`. -/
-theorem frozenFiniteBirth_of (hreg : Tile.Construction.Tower.BirthStep.SourceRegistration code hcode hseed)
+theorem frozenFiniteBirth_of (hreg : Tile.Construction.Tower.BirthStep.SourceRegistration code hcode
+    hseed)
     (hsender : Tile.Construction.Tower.BirthStep.SenderCommitB code hcode hseed)
     (hmat : Tile.Construction.Tower.BirthStep.MaterialStep code hcode hseed)
     (clean : CleanAndRootOwnership code hcode hseed) :

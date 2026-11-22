@@ -16,9 +16,12 @@ set_option autoImplicit false
 namespace Tile.Construction.Passes.Delay.TailForkReceivers
 open Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
 open Tile.Construction.Passes.Delay.Control Tile.Construction.Passes.Delay.Core
-open Tile.Construction.Passes.Delay.StructuralRouteGeometry Tile.Construction.Passes.Delay.StructuralRoutePrefix
-open Tile.Construction.Passes.Delay.StructuralRouteContinuation Tile.Construction.Passes.Delay.StructuralRouteRoles
-open Tile.Construction.Passes.Delay.SerialClassifier Tile.Construction.Passes.Delay.StructuralSerialReceivers
+open Tile.Construction.Passes.Delay.StructuralRouteGeometry
+open Tile.Construction.Passes.Delay.StructuralRoutePrefix
+open Tile.Construction.Passes.Delay.StructuralRouteContinuation
+open Tile.Construction.Passes.Delay.StructuralRouteRoles
+open Tile.Construction.Passes.Delay.SerialClassifier
+open Tile.Construction.Passes.Delay.StructuralSerialReceivers
 open Tile.Construction.Passes.Delay.SegmentGeometry Tile.Construction.Passes.Delay.SegmentReceivers
 open Tile.Construction.Passes.Delay.Inventory Tile.Construction.Passes.Delay.StructuralWestExclusion
 

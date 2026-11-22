@@ -20,7 +20,8 @@ end Tile.Model.Dynamics
 
 namespace MW17.Compatibility
 universe u
-run_cmd assertLiteralRecordMetadata ``Tile.Model.Dynamics.MW17FrozenOmegaRun ``Tile.Model.Dynamics.OmegaRun
+run_cmd assertLiteralRecordMetadata ``Tile.Model.Dynamics.MW17FrozenOmegaRun
+            ``Tile.Model.Dynamics.OmegaRun
 
 theorem omegaRun_carrier_type :
     (literal_const_type% @Tile.Model.Dynamics.OmegaRun.{u}) =

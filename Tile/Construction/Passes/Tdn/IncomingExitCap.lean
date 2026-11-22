@@ -4,8 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiang Huang
 -/
 /-
-Verified by the designated CHECK; source-derived scoped result. aggregate. Includes the exact frozen checkpoint-16 source
-(SHA256 f4048ac65a6cae32702d244f2bd96282b6399783f1249cd8d5bf7f4f199369c4)
+Verified by the designated CHECK; source-derived scoped result. aggregate. Includes the exact frozen
+checkpoint-16 source (SHA256 f4048ac65a6cae32702d244f2bd96282b6399783f1249cd8d5bf7f4f199369c4)
 as a checked embedded prerequisite, followed by the new exit/cap branch producers.
 -/
 import Tile.Construction.Invariant.ReceiverInput
@@ -25,10 +25,12 @@ set_option autoImplicit false
 namespace Tile.Construction.Passes.Tdn.RouteWriters
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
 open Tile.Construction.Passes.Out.OutgoingSource
 open Tile.Construction.Tower.BlockedOccupied
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
   {hseed : code.seed.length = 1}
@@ -172,24 +174,29 @@ theorem route_marker_mem (word : WordVersion) (pass : Fin 12) (parity : Bool)
       ((SourcePiece.tdnRoute word pass parity).moves turn).map Prod.fst := by
   obtain ⟨entry, member, position, _⟩ := Tile.Construction.Passes.Tdn.RouteJ.marker_ent
   let mapTile := GlueLift.liftTile (d := 3) (Tile.Construction.Passes.Tdn.RouteJ.spellT pass parity)
-  have hbody : Tile.Construction.Passes.Tdn.RouteJ.mvS mapTile (Tile.Construction.Passes.Tdn.RouteJ.sh32 0) entry ∈
+  have hbody : Tile.Construction.Passes.Tdn.RouteJ.mvS mapTile
+      (Tile.Construction.Passes.Tdn.RouteJ.sh32 0) entry ∈
       Tile.Construction.Passes.Tdn.RouteJ.routeBody mapTile word.bits.length :=
     List.mem_append_right _ (List.mem_append_right _
       (List.mem_map.mpr ⟨entry, member, rfl⟩))
   simp only [SourcePiece.moves, List.map_map, Function.comp_def]
   refine List.mem_map.mpr ⟨_, hbody, ?_⟩
-  simp only [Tile.Construction.Passes.Tdn.RouteJ.mvS, position, Tile.Construction.Passes.Tdn.RouteJ.sh32_zero, add_zero] <;> rfl
+  simp only [Tile.Construction.Passes.Tdn.RouteJ.mvS, position,
+      Tile.Construction.Passes.Tdn.RouteJ.sh32_zero, add_zero] <;> rfl
 
 /-- The actual Q6 handoff frame places the inherited stop at the route's
 literal sheared head marker; no independently assumed seam is required. -/
 theorem incoming_stop_listed (context : ReceiverContext code) (gate : Occurrence)
-    (target : gate.source.handoff gate.frame = some (.q6 context.original true context.firstFrame)) :
+    (target : gate.source.handoff gate.frame = some (.q6 context.original true
+        context.firstFrame)) :
     context.place Tile.Construction.Prefix.ReaderChainMaterial.drpStop ∈
       (gate.source.moves gate.frame.turn).map (fun move => gate.frame.place move.1) := by
-  obtain ⟨word, pass, parity, piece, frame⟩ := Tile.Construction.Tower.PredSeams.handoff_q6_frame target
+  obtain ⟨word, pass, parity, piece, frame⟩ := Tile.Construction.Tower.PredSeams.handoff_q6_frame
+      target
   have position : context.place Tile.Construction.Prefix.ReaderChainMaterial.drpStop =
       gate.frame.place (Tile.Checker.TreeStock.pos (-1) 25 (-3)) := by
-    rw [← Tile.Construction.Tower.PredSeams.firstFrame_place, frame, Tile.Construction.Tower.PredSeams.frame_shift_place]
+    rw [← Tile.Construction.Tower.PredSeams.firstFrame_place, frame,
+        Tile.Construction.Tower.PredSeams.frame_shift_place]
     congr 1
     funext d
     fin_cases d <;> rfl
@@ -212,7 +219,8 @@ theorem incoming_stop_cover {raw : RawSkeleton history} {N : Nat}
     (registered : reg.source = .receiver context (.q6 column index))
     (firstColumn : column.val = 0) (first : index.val = 0)
     (m : Nat) (parent : (raw.parent c).atom.ref = .birth m)
-    (need : Need) (site : need.position = context.place Tile.Construction.Prefix.ReaderChainMaterial.drpStop) :
+    (need : Need) (site : need.position = context.place
+        Tile.Construction.Prefix.ReaderChainMaterial.drpStop) :
     Nonempty (SourceCover (prevOf T c hc) (.receiver context .q6) need) := by
   obtain ⟨p, hp, _, predecessor⟩ := edge.2.2 m parent
   rw [registered] at predecessor
@@ -258,9 +266,11 @@ end Tile.Construction.Passes.Tdn.RouteWriters
 namespace Tile.Construction.Passes.Tdn.IncomingExitCap
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
 open Tile.Construction.Passes.Out.OutgoingSource
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
   {hseed : code.seed.length = 1}
@@ -270,23 +280,28 @@ variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
 /-- The nonfinal exit guard is this actual lower-middle route entry. -/
 theorem lower_exit_entry : ∃ entry ∈ Tile.Construction.Passes.Tdn.RouteJ.eLo false,
     entry.c = (31, 19, -7) := by
-  have slot : ((Tile.Construction.Passes.Tdn.RouteJ.eLo false).map Tile.Construction.Passes.Tdn.RouteJ.EntR.c)[34]? =
+  have slot : ((Tile.Construction.Passes.Tdn.RouteJ.eLo false).map
+      Tile.Construction.Passes.Tdn.RouteJ.EntR.c)[34]? =
       some (31, 19, -7) := by rfl
   exact List.mem_map.mp (List.mem_of_getElem? slot)
 
 /-- The final cap is this actual lower-first route entry. -/
 theorem lower_cap_entry : ∃ entry ∈ Tile.Construction.Passes.Tdn.RouteJ.eLo true,
     entry.c = (31, 18, -6) := by
-  have slot : ((Tile.Construction.Passes.Tdn.RouteJ.eLo true).map Tile.Construction.Passes.Tdn.RouteJ.EntR.c)[32]? =
+  have slot : ((Tile.Construction.Passes.Tdn.RouteJ.eLo true).map
+      Tile.Construction.Passes.Tdn.RouteJ.EntR.c)[32]? =
       some (31, 18, -6) := by rfl
   exact List.mem_map.mp (List.mem_of_getElem? slot)
 
 /-- Preserve the actual local entry through the reverse segment list. -/
 theorem lower_entry_route {L : Type} [DecidableEq L]
-    (M : Tile.Checker.FiniteSingletonTrace.PhysicalTile 3 Tile.Construction.Passes.Lift.Lift1RouteJ.LR → Tile.Checker.FiniteSingletonTrace.PhysicalTile 3 L)
+    (M : Tile.Checker.FiniteSingletonTrace.PhysicalTile 3
+        Tile.Construction.Passes.Lift.Lift1RouteJ.LR →
+        Tile.Checker.FiniteSingletonTrace.PhysicalTile 3 L)
     (n j : Nat) (bound : j < n) (entry : Tile.Construction.Passes.Tdn.RouteJ.EntR)
     (member : entry ∈ Tile.Construction.Passes.Tdn.RouteJ.eLo (decide (j + 1 = n))) :
-    Tile.Construction.Passes.Tdn.RouteJ.mvS M (Tile.Construction.Passes.Tdn.RouteJ.sh32 (j : Int)) entry ∈
+    Tile.Construction.Passes.Tdn.RouteJ.mvS M (Tile.Construction.Passes.Tdn.RouteJ.sh32 (j : Int))
+        entry ∈
       Tile.Construction.Passes.Tdn.RouteJ.routeBody M n := by
   apply List.mem_append_right
   apply List.mem_append_left
@@ -299,9 +314,11 @@ theorem lower_entry_route {L : Type} [DecidableEq L]
 sheared lower-route cell. This checks coordinates, not a matching face. -/
 theorem exit_cell_shift (j : Nat) (final : Bool) :
     Tile.Checker.TreeStock.pos 0 17 (-7) +
-        Tile.Construction.Chain.Chain.cp (j : Int) (Tile.Construction.Probe.RowReset.posCell (Tile.Construction.Prefix.PrefixReader.exitGuard final)) =
+        Tile.Construction.Chain.Chain.cp (j : Int) (Tile.Construction.Probe.RowReset.posCell
+            (Tile.Construction.Prefix.PrefixReader.exitGuard final)) =
       Tile.Construction.Passes.Out.BtermLiftJ.P
-        ((if final then (31, 18, -6) else (31, 19, -7)) + Tile.Construction.Passes.Tdn.RouteJ.sh32 (j : Int)) := by
+        ((if final then (31, 18, -6) else (31, 19, -7)) + Tile.Construction.Passes.Tdn.RouteJ.sh32
+            (j : Int)) := by
   cases final <;> funext d <;> fin_cases d
   · change (0 : Int) + (32 * (j : Int) + 31) = 31 + 32 * (j : Int)
     ring
@@ -333,19 +350,23 @@ theorem route_exit_mem (word : WordVersion) (pass : Fin 12) (parity : Bool)
   have hbody := lower_entry_route M word.bits.length j bound entry member
   simp only [SourcePiece.moves, List.map_map, Function.comp_def]
   refine List.mem_map.mpr ⟨_, hbody, ?_⟩
-  change Tile.Construction.Passes.Out.BtermLiftJ.P (entry.c + Tile.Construction.Passes.Tdn.RouteJ.sh32 (j : Int)) = _
+  change Tile.Construction.Passes.Out.BtermLiftJ.P (entry.c +
+      Tile.Construction.Passes.Tdn.RouteJ.sh32 (j : Int)) = _
   rw [position]
   exact (exit_cell_shift j final).symm
 
 /-- The handoff retains both its exact first frame and its word length. -/
 theorem incoming_route_data (context : ReceiverContext code) (gate : Occurrence)
-    (target : gate.source.handoff gate.frame = some (.q6 context.original true context.firstFrame)) :
+    (target : gate.source.handoff gate.frame = some (.q6 context.original true
+        context.firstFrame)) :
     ∃ (word : WordVersion) (pass : Fin 12) (parity : Bool),
       gate.source = .tdnRoute word pass parity ∧
       context.firstFrame = gate.frame.shift (Tile.Checker.TreeStock.pos 0 17 (-7)) ∧
       context.fields.word.length = word.bits.length := by
-  obtain ⟨word, pass, parity, piece, frame⟩ := Tile.Construction.Tower.PredSeams.handoff_q6_frame target
-  obtain ⟨word', pass', parity', piece', bits⟩ := Tile.Construction.Invariant.ReceiverInput.handoff_q6 target
+  obtain ⟨word, pass, parity, piece, frame⟩ := Tile.Construction.Tower.PredSeams.handoff_q6_frame
+      target
+  obtain ⟨word', pass', parity', piece', bits⟩ :=
+      Tile.Construction.Invariant.ReceiverInput.handoff_q6 target
   have eq : word = word' := (SourcePiece.tdnRoute.inj (piece.symm.trans piece')).1
   refine ⟨word, pass, parity, piece, frame, ?_⟩
   rw [← context.word_eq, bits, ← eq]
@@ -355,7 +376,8 @@ theorem incoming_exit_listed (context : ReceiverContext code) (gate : Occurrence
     (target : gate.source.handoff gate.frame = some (.q6 context.original true context.firstFrame))
     (j : Nat) (bound : j < context.fields.word.length - 1) :
     context.place (Tile.Construction.Chain.Chain.cp (j : Int)
-        (Tile.Construction.Probe.RowReset.posCell (Tile.Construction.Prefix.PrefixReader.exitGuard false))) ∈
+        (Tile.Construction.Probe.RowReset.posCell (Tile.Construction.Prefix.PrefixReader.exitGuard
+            false))) ∈
       (gate.source.moves gate.frame.turn).map (fun move => gate.frame.place move.1) := by
   obtain ⟨word, pass, parity, piece, frame, length⟩ := incoming_route_data context gate target
   have jlt : j < word.bits.length := by omega
@@ -364,13 +386,16 @@ theorem incoming_exit_listed (context : ReceiverContext code) (gate : Occurrence
   have hfinal : decide (j + 1 = word.bits.length) = false := by simp [notLast]
   rw [hfinal] at localMember
   have placed := List.mem_map_of_mem (f := gate.frame.place) localMember
-  rw [← Tile.Construction.Tower.PredSeams.firstFrame_place, frame, Tile.Construction.Tower.PredSeams.frame_shift_place, piece]
+  rw [← Tile.Construction.Tower.PredSeams.firstFrame_place, frame,
+      Tile.Construction.Tower.PredSeams.frame_shift_place, piece]
   simpa only [List.map_map, Function.comp_def] using placed
 
 /-- The actual incoming route includes the final Q6 cap. -/
 theorem incoming_cap_listed (context : ReceiverContext code) (gate : Occurrence)
-    (target : gate.source.handoff gate.frame = some (.q6 context.original true context.firstFrame)) :
-    context.place (Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.finalCap context.C context.M context.fields) ∈
+    (target : gate.source.handoff gate.frame = some (.q6 context.original true
+        context.firstFrame)) :
+    context.place (Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.finalCap context.C context.M
+        context.fields) ∈
       (gate.source.moves gate.frame.turn).map (fun move => gate.frame.place move.1) := by
   obtain ⟨word, pass, parity, piece, frame, length⟩ := incoming_route_data context gate target
   have nonempty : 0 < context.fields.word.length := by
@@ -387,9 +412,11 @@ theorem incoming_cap_listed (context : ReceiverContext code) (gate : Occurrence)
   have castLast : ((context.fields.word.length - 1 : Nat) : Int) =
       (context.fields.word.length : Int) - 1 := by omega
   rw [castLast] at placed
-  rw [← Tile.Construction.Tower.PredSeams.firstFrame_place, frame, Tile.Construction.Tower.PredSeams.frame_shift_place, piece]
+  rw [← Tile.Construction.Tower.PredSeams.firstFrame_place, frame,
+      Tile.Construction.Tower.PredSeams.frame_shift_place, piece]
   set_option backward.isDefEq.respectTransparency false in
-  simpa only [Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.finalCap, List.map_map, Function.comp_def] using placed
+  simpa only [Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.finalCap, List.map_map,
+      Function.comp_def] using placed
 
 #print axioms lower_exit_entry
 #print axioms lower_cap_entry
@@ -414,9 +441,11 @@ theorem incoming_exit_cap_cover {raw : RawSkeleton history} {N : Nat}
     (need : Need)
     (site : (∃ j < context.fields.word.length - 1,
         need.position = context.place (Tile.Construction.Chain.Chain.cp (j : Int)
-          (Tile.Construction.Probe.RowReset.posCell (Tile.Construction.Prefix.PrefixReader.exitGuard false)))) ∨
+          (Tile.Construction.Probe.RowReset.posCell (Tile.Construction.Prefix.PrefixReader.exitGuard
+              false)))) ∨
       need.position = context.place
-        (Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.finalCap context.C context.M context.fields)) :
+        (Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.finalCap context.C context.M
+            context.fields)) :
     Nonempty (SourceCover (prevOf T c hc) (.receiver context .q6) need) := by
   obtain ⟨p, hp, _, predecessor⟩ := edge.2.2 m parent
   rw [registered] at predecessor
@@ -449,7 +478,8 @@ theorem incoming_exit_branch {raw : RawSkeleton history} {N : Nat}
     (j : Nat) (bound : j < context.fields.word.length - 1)
     (site : ((needs hcode hseed (.receiver context .q6)).get i).position =
       context.place (Tile.Construction.Chain.Chain.cp (j : Int)
-        (Tile.Construction.Probe.RowReset.posCell (Tile.Construction.Prefix.PrefixReader.exitGuard false)))) :
+        (Tile.Construction.Probe.RowReset.posCell (Tile.Construction.Prefix.PrefixReader.exitGuard
+            false)))) :
     Nonempty (SourceCover (prevOf T c hc) (.receiver context .q6)
       ((needs hcode hseed (.receiver context .q6)).get i)) :=
   incoming_exit_cap_cover T c hc reg edge context column index registered
@@ -468,7 +498,8 @@ theorem incoming_cap_branch {raw : RawSkeleton history} {N : Nat}
     (m : Nat) (parent : (raw.parent c).atom.ref = .birth m)
     (i : Fin (needs hcode hseed (.receiver context .q6)).length)
     (site : ((needs hcode hseed (.receiver context .q6)).get i).position =
-      context.place (Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.finalCap context.C context.M context.fields)) :
+      context.place (Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.finalCap context.C context.M
+          context.fields)) :
     Nonempty (SourceCover (prevOf T c hc) (.receiver context .q6)
       ((needs hcode hseed (.receiver context .q6)).get i)) :=
   incoming_exit_cap_cover T c hc reg edge context column index registered

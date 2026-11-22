@@ -45,17 +45,22 @@ set_option autoImplicit false
 namespace Tile.Construction.Prefix.StationContact
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Spelling
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Spelling
 open Tile.Construction.Prefix.Station
 open Tile.Construction.Prefix.StationRoute
 open Tile.Construction.Family.OwnedFrame (turnJ turnJ_opp tile_face tile_face_opp)
 open Tile.Construction.Passes.Delay.Control Tile.Construction.Passes.Delay.DepositRepairStock
-open Tile.Construction.Passes.Delay.DepositRepairInternal Tile.Construction.Passes.Delay.DepositPrefixForeign
+open Tile.Construction.Passes.Delay.DepositRepairInternal
+open Tile.Construction.Passes.Delay.DepositPrefixForeign
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
   starInventory E N Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
-  Tile.Construction.Passes.Delay.DepositRepairLabels.M Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+  Tile.Construction.Passes.Delay.DepositRepairLabels.M
+      Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
 
 noncomputable section
 
@@ -64,7 +69,8 @@ def frameTile (turn : Fin 4) (u : PhysicalTile 3 Label) : PhysicalTile 3 String 
   Tile.Construction.Frames.Frozen.tile turn (physicalSpell u)
 
 theorem frameTile_face (turn : Fin 4) (u : PhysicalTile 3 Label) (d : Direction 3) :
-    frameTile turn u (turnJ turn d) = ((u d).map labelSpell).map (Tile.Construction.Frames.Frozen.label turn) :=
+    frameTile turn u (turnJ turn d) = ((u d).map labelSpell).map
+        (Tile.Construction.Frames.Frozen.label turn) :=
   tile_face turn (physicalSpell u) d
 
 /-! ## E and N exclusion for any typed station label -/
@@ -72,13 +78,15 @@ theorem frameTile_face (turn : Fin 4) (u : PhysicalTile 3 Label) (d : Direction 
 theorem typed_label_ne_query (l : Label) (turn : Fin 4)
     (μ : Mode) (p : Tile.Construction.Passes.Delay.Control.Parity) (g : String)
     (hg : ForeignQuery μ p g) (j : Fin 4) :
-    Tile.Construction.Frames.Frozen.label turn (labelSpell l) ≠ Tile.Construction.Family.F0DelayTagged.render (g,j) :=
+    Tile.Construction.Frames.Frozen.label turn (labelSpell l) ≠
+        Tile.Construction.Family.F0DelayTagged.render (g,j) :=
   ((q6_label_head l).frame turn).ne_query (foreign_query_rendered μ p g hg j)
 
 theorem typed_frozen_not_E (t : PhysicalTile 3 Label) (turn : Fin 4) :
     Tile.Construction.Frames.Frozen.tile turn (physicalSpell t) ∉ E := by
   intro ht
-  obtain ⟨e,μ,p,ph,bit,first,final,n,j,hface⟩ := Tile.Construction.Passes.Delay.DepositSignature.E_has_dlyx _ ht
+  obtain ⟨e,μ,p,ph,bit,first,final,n,j,hface⟩ :=
+      Tile.Construction.Passes.Delay.DepositSignature.E_has_dlyx _ ht
   rw [Tile.Construction.Frames.Frozen.tile_apply] at hface
   obtain ⟨g,hg,hspell⟩ := Option.map_eq_some_iff.mp hface
   change (t _).map labelSpell = some g at hg
@@ -88,8 +96,10 @@ theorem typed_frozen_not_E (t : PhysicalTile 3 Label) (turn : Fin 4) :
 
 theorem label_ne_final (l : Label) (turn : Fin 4)
     (a : Params) (j : Fin 4) (d : Direction 3) (lab : Tile.Construction.Passes.Delay.Core.Label)
-    (hf : Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixFinal a.1 a.2.1 (key a) = some (d,lab)) :
-    Tile.Construction.Frames.Frozen.label turn (labelSpell l) ≠ Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered lab j := by
+    (hf : Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixFinal a.1 a.2.1 (key a) =
+        some (d,lab)) :
+    Tile.Construction.Frames.Frozen.label turn (labelSpell l) ≠
+        Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered lab j := by
   obtain ⟨ph,bit,first,final,hkey⟩ := key_deposit a
   rw [hkey] at hf
   cases final with
@@ -126,7 +136,8 @@ theorem N_no_label (l : Label) (turn : Fin 4) (y : PhysicalTile 3 String)
   · have hold : y ∈ Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock := by
       rw [Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock]
       exact Finset.mem_union_right _ hy
-    exact Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered_ne_old_face (fields a n) j
+    exact Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered_ne_old_face (fields a n)
+        j
       y hold dy _ hyl hfresh.symm
   · exact label_ne_final l turn a j d lab hf hspell
 
@@ -138,16 +149,20 @@ theorem srcRoute_eq (s : State) (b final : Bool) :
     Tile.Construction.Family.OwnedAssembly.srcRoute (tri s b) final =
       (route s b).map Tile.Construction.Family.OwnedSource.spellMove ++
         [Tile.Construction.Passes.Lift.TypedDriver.typedDriver.exit s b final] := by
-  rw [Tile.Construction.Family.OwnedAssembly.srcRoute, Tile.Construction.Family.OwnedSource.template_eq]
+  rw [Tile.Construction.Family.OwnedAssembly.srcRoute,
+      Tile.Construction.Family.OwnedSource.template_eq]
 
 theorem srcRoute_len (s : State) (b final : Bool) :
-    (Tile.Construction.Family.OwnedAssembly.srcRoute (tri s b) final).length = (route s b).length + 1 := by
+    (Tile.Construction.Family.OwnedAssembly.srcRoute (tri s b) final).length = (route s b).length +
+        1 := by
   rw [srcRoute_eq]; simp
 
 theorem srcRoute_get (s : State) (b final : Bool) (k : ℕ) (hk : k < (route s b).length) :
-    (Tile.Construction.Family.OwnedAssembly.srcRoute (tri s b) final)[k]'(by rw [srcRoute_len]; omega) =
+    (Tile.Construction.Family.OwnedAssembly.srcRoute (tri s b) final)[k]'(by
+        rw [srcRoute_len]; omega) =
       (((route s b)[k]).1, physicalSpell ((route s b)[k]).2) := by
-  have hk' : k < ((route s b).map Tile.Construction.Family.OwnedSource.spellMove).length := by simpa using hk
+  have hk' : k < ((route s b).map Tile.Construction.Family.OwnedSource.spellMove).length := by
+      simpa using hk
   simp only [srcRoute_eq, List.getElem_append_left hk', List.getElem_map]
   rfl
 
@@ -155,13 +170,17 @@ theorem fst_spellMove : (Prod.fst ∘ Tile.Construction.Family.OwnedSource.spell
     PhysicalMove 3 Label → Position 3) = Prod.fst := rfl
 
 theorem occAt_eq (s : State) (b final : Bool) (k : ℕ) (hk : k ≤ (route s b).length) :
-    Tile.Construction.Family.Owned.occAt (Tile.Construction.Family.OwnedAssembly.srcOcc (tri s b) final)
+    Tile.Construction.Family.Owned.occAt (Tile.Construction.Family.OwnedAssembly.srcOcc (tri s b)
+        final)
       (Tile.Construction.Family.OwnedAssembly.srcRoute (tri s b) final) k =
-      Tile.Construction.Family.OwnedSource.occAtG (Tile.Construction.Prefix.ReaderSchedule.initialOccupied b final)
+      Tile.Construction.Family.OwnedSource.occAtG
+          (Tile.Construction.Prefix.ReaderSchedule.initialOccupied b final)
         (route s b) k := by
   have h1 : Tile.Construction.Family.OwnedAssembly.srcOcc (tri s b) final =
-      Tile.Construction.Prefix.ReaderSchedule.initialOccupied b final := Tile.Construction.Family.OwnedSource.srcOcc_eq _ final
-  have h2 : ((Tile.Construction.Family.OwnedAssembly.srcRoute (tri s b) final).take k).map Prod.fst =
+      Tile.Construction.Prefix.ReaderSchedule.initialOccupied b final :=
+          Tile.Construction.Family.OwnedSource.srcOcc_eq _ final
+  have h2 : ((Tile.Construction.Family.OwnedAssembly.srcRoute (tri s b) final).take k).map
+      Prod.fst =
       ((route s b).take k).map Prod.fst := by
     rw [srcRoute_eq, List.take_append_of_le_length (by simpa using hk), ← List.map_take,
       List.map_map, fst_spellMove]
@@ -169,33 +188,40 @@ theorem occAt_eq (s : State) (b final : Bool) (k : ℕ) (hk : k ≤ (route s b).
   rw [h1, h2]
 
 theorem src_dom (s : State) (b final : Bool) (k : ℕ) (hk : k < (route s b).length) :
-    Tile.Construction.Family.Owned.DomRoute (Tile.Construction.Family.OwnedAssembly.srcRoute (tri s b) final)
+    Tile.Construction.Family.Owned.DomRoute (Tile.Construction.Family.OwnedAssembly.srcRoute
+        (tri s b) final)
       (physicalSpell ((route s b)[k]).2) :=
   ⟨k, by rw [srcRoute_len]; omega, by rw [srcRoute_get s b final k hk]⟩
 
 theorem typed_dom (s : State) (b : Bool) (k : ℕ) (hk : k + 1 < (route s b).length) :
-    Tile.Construction.Family.OwnedSource.DomRouteG (Tile.Construction.Family.OwnedSource.piece (tri s b)) ((route s b)[k]).2 :=
+    Tile.Construction.Family.OwnedSource.DomRouteG (Tile.Construction.Family.OwnedSource.piece
+        (tri s b)) ((route s b)[k]).2 :=
   ⟨k, hk, rfl⟩
 
 theorem out_fresh (s : State) (b : Bool) (k : ℕ) (hk : k + 1 < (route s b).length) :
     nbr ((route s b)[k]).1 (outDir s b k) ∉
-      Tile.Construction.Family.OwnedSource.occAtG (Tile.Construction.Prefix.ReaderSchedule.initialOccupied b false)
+      Tile.Construction.Family.OwnedSource.occAtG
+          (Tile.Construction.Prefix.ReaderSchedule.initialOccupied b false)
         (route s b) k := by
   rw [nbr_out s b k hk]
   exact (outDir_spec s b k hk).2.1
 
 theorem typed_nonexempt (s : State) (b : Bool) (k : ℕ) (hk : k + 1 < (route s b).length) :
-    ¬ Tile.Construction.Family.OwnedSource.XRouteG (Tile.Construction.Family.OwnedSource.pieceOcc (tri s b) false)
+    ¬ Tile.Construction.Family.OwnedSource.XRouteG (Tile.Construction.Family.OwnedSource.pieceOcc
+        (tri s b) false)
       (Tile.Construction.Family.OwnedSource.piece (tri s b)) ((route s b)[k]).2 (outDir s b k) :=
   fun h => out_fresh s b k hk (h k hk rfl)
 
 theorem src_nonexempt (s : State) (b final : Bool) (k : ℕ) (hk : k < (route s b).length)
     (d : Direction 3)
     (hfresh : nbr ((route s b)[k]).1 d ∉
-      Tile.Construction.Family.OwnedSource.occAtG (Tile.Construction.Prefix.ReaderSchedule.initialOccupied b final)
+      Tile.Construction.Family.OwnedSource.occAtG
+          (Tile.Construction.Prefix.ReaderSchedule.initialOccupied b final)
         (route s b) k) :
-    ¬ Tile.Construction.Family.Owned.XRoute (Tile.Construction.Family.OwnedAssembly.srcOcc (tri s b) final)
-      (Tile.Construction.Family.OwnedAssembly.srcRoute (tri s b) final) (physicalSpell ((route s b)[k]).2) d := by
+    ¬ Tile.Construction.Family.Owned.XRoute (Tile.Construction.Family.OwnedAssembly.srcOcc (tri s b)
+        final)
+      (Tile.Construction.Family.OwnedAssembly.srcRoute (tri s b) final)
+          (physicalSpell ((route s b)[k]).2) d := by
   intro h
   have hm := h k (by rw [srcRoute_len]; omega) (by rw [srcRoute_get s b final k hk])
   rw [srcRoute_get s b final k hk, occAt_eq s b final k (Nat.le_of_lt hk)] at hm
@@ -210,11 +236,13 @@ theorem station_mem (s : State) (b : Bool) (k : ℕ) (hk : k < (route s b).lengt
 
 theorem frame_mem_U5 (turn : Fin 4) (s : State) (b : Bool) (k : ℕ)
     (hk : k < (route s b).length) :
-    frameTile turn ((route s b)[k]).2 ∈ Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock := by
+    frameTile turn ((route s b)[k]).2 ∈
+        Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock := by
   have hin := in_face s b k hk
   obtain ⟨l, hl⟩ := Option.ne_none_iff_exists'.mp hin
   exact Tile.Construction.Prefix.RouteOwnership.install_of_odd_face turn _
-    (Tile.Construction.Family.OwnedSource.spell_mem_Sz (station_mem s b k hk)) (inDir s b k) (labelSpell l)
+    (Tile.Construction.Family.OwnedSource.spell_mem_Sz (station_mem s b k hk)) (inDir s b k)
+        (labelSpell l)
     (by simp [physicalSpell, hl])
     (Tile.Construction.Family.OwnedPresent.oddPresents s b _ _ (List.getElem_mem hk) _ l hl)
 
@@ -230,7 +258,8 @@ theorem spell_face_inj {u v : PhysicalTile 3 Label} {d d' : Direction 3}
   Option.map_injective Tile.Construction.Family.OwnedSpellInj.labelSpell_injective h
 
 theorem frame_face_inj (turn : Fin 4) {x y : PhysicalTile 3 String} {d d' : Direction 3}
-    (h : Tile.Construction.Frames.Frozen.tile turn x (turnJ turn d) = Tile.Construction.Frames.Frozen.tile turn y (turnJ turn d')) :
+    (h : Tile.Construction.Frames.Frozen.tile turn x (turnJ turn d) =
+        Tile.Construction.Frames.Frozen.tile turn y (turnJ turn d')) :
     x d = y d' := by
   rw [tile_face, tile_face] at h
   exact Option.map_injective (Tile.Construction.Frames.Frozen.label_injective turn) h
@@ -251,7 +280,8 @@ theorem base_out (s : State) (b : Bool) (k : ℕ) (hk : k + 1 < (route s b).leng
   rw [heq]
 
 theorem U5_out (turn : Fin 4) (s : State) (b : Bool) (k : ℕ) (hk : k + 1 < (route s b).length)
-    (x : PhysicalTile 3 String) (hx : x ∈ Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock)
+    (x : PhysicalTile 3 String)
+        (hx : x ∈ Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock)
     (hf : x (turnJ turn (outDir s b k)).opposite =
       frameTile turn ((route s b)[k]).2 (turnJ turn (outDir s b k))) :
     x = frameTile turn ((route s b)[k + 1]).2 := by
@@ -333,7 +363,8 @@ theorem len_pos (s : State) (b : Bool) : 0 < (route s b).length := by
 theorem last_fresh (s : State) (b final : Bool) (k : ℕ) (p : Position 3)
     (hocc : p ∉ Tile.Construction.Prefix.ReaderSchedule.initialOccupied b final)
     (hroute : ∀ j (hj : j < (route s b).length), ((route s b)[j]).1 ≠ p) :
-    p ∉ Tile.Construction.Family.OwnedSource.occAtG (Tile.Construction.Prefix.ReaderSchedule.initialOccupied b final)
+    p ∉ Tile.Construction.Family.OwnedSource.occAtG
+        (Tile.Construction.Prefix.ReaderSchedule.initialOccupied b final)
       (route s b) k := by
   intro h
   rcases Finset.mem_union.mp h with h | h
@@ -361,7 +392,8 @@ theorem fork_U5_zp (turn : Fin 4) (s : State) (b : Bool) (k : ℕ)
     x = frameTile turn (readerTile true (step s b).2 false .lu) := by
   have hrl := route_last s b k hk hlast
   have hfresh : nbr ((route s b)[k]).1 zp ∉
-      Tile.Construction.Family.OwnedSource.occAtG (Tile.Construction.Prefix.ReaderSchedule.initialOccupied b false)
+      Tile.Construction.Family.OwnedSource.occAtG
+          (Tile.Construction.Prefix.ReaderSchedule.initialOccupied b false)
         (route s b) k := by
     rw [hrl]
     have h1 : nbr (pos 31 1 0) zp = pos 31 1 1 := by funext i; fin_cases i <;> rfl
@@ -380,7 +412,8 @@ theorem fork_U5_zp (turn : Fin 4) (s : State) (b : Bool) (k : ℕ)
   have hf' : y zp.opposite = physicalSpell (forkTile true s b) zp := by
     rw [← turnJ_opp] at hf
     exact frame_face_inj turn hf
-  have hmem : y ∈ incomingTiles Tile.Construction.Family.Owned.Sz (Tile.Construction.Family.OwnedSourceClosed.fkS (tri s b)) zp :=
+  have hmem : y ∈ incomingTiles Tile.Construction.Family.Owned.Sz
+      (Tile.Construction.Family.OwnedSourceClosed.fkS (tri s b)) zp :=
     Tile.Construction.Family.OwnedSourceClosed.mem_inc.mpr ⟨hy, hf', by rfl⟩
   rw [Tile.Construction.Family.OwnedSourceClosed.inc_zp] at hmem
   rw [Finset.mem_singleton.mp hmem]
@@ -406,7 +439,8 @@ theorem base_yp (s : State) (b : Bool) (y : PhysicalTile 3 String)
     (step s b).2 = .done ∧ y = Tile.Construction.Prefix.WorkingReset.headTile := by
   by_cases hdone : (step s b).2 = .done
   · refine ⟨hdone, ?_⟩
-    have hmem : y ∈ incomingTiles Tile.Construction.Family.Owned.Sz (Tile.Construction.Family.OwnedSourceClosed.fkS (tri s b)) yp :=
+    have hmem : y ∈ incomingTiles Tile.Construction.Family.Owned.Sz
+        (Tile.Construction.Family.OwnedSourceClosed.fkS (tri s b)) yp :=
       Tile.Construction.Family.OwnedSourceClosed.mem_inc.mpr ⟨hy, hf, by rfl⟩
     rw [Tile.Construction.Family.OwnedSourceClosed.inc_yp (tri s b) hdone] at hmem
     exact Finset.mem_singleton.mp hmem
@@ -454,7 +488,8 @@ theorem base_yp (s : State) (b : Bool) (y : PhysicalTile 3 String)
         have hmem : (q, a) ∈ Tile.Construction.Family.OwnedSource.piece (s', b', []) := ha
         rw [Tile.Construction.Family.OwnedSource.piece_eq] at hmem
         rcases List.mem_append.mp hmem with hm | hm
-        · exact Tile.Construction.Family.OwnedBaseRecv.xsT_noRes (s', b', []) _ hm ym _ hl true _ rfl
+        · exact Tile.Construction.Family.OwnedBaseRecv.xsT_noRes (s', b', []) _ hm ym _ hl true _
+            rfl
         · rw [List.mem_singleton] at hm
           cases hm
           change forkTile true s' b' ym = some _ at hl
@@ -471,10 +506,12 @@ theorem fork_U5_yp (turn : Fin 4) (s : State) (b : Bool) (k : ℕ)
     (x : PhysicalTile 3 String)
     (hx : x ∈ Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock)
     (hf : x (turnJ turn yp).opposite = frameTile turn (forkTile true s b) (turnJ turn yp)) :
-    (step s b).2 = .done ∧ x = Tile.Construction.Frames.Frozen.tile turn Tile.Construction.Prefix.WorkingReset.headTile := by
+    (step s b).2 = .done ∧ x = Tile.Construction.Frames.Frozen.tile turn
+        Tile.Construction.Prefix.WorkingReset.headTile := by
   have hrl := route_last s b k hk hlast
   have hfresh : nbr ((route s b)[k]).1 yp ∉
-      Tile.Construction.Family.OwnedSource.occAtG (Tile.Construction.Prefix.ReaderSchedule.initialOccupied b true)
+      Tile.Construction.Family.OwnedSource.occAtG
+          (Tile.Construction.Prefix.ReaderSchedule.initialOccupied b true)
         (route s b) k := by
     rw [hrl]
     have h1 : nbr (pos 31 1 0) yp = pos 31 2 0 := by funext i; fin_cases i <;> rfl
@@ -498,7 +535,8 @@ theorem fork_U5_yp (turn : Fin 4) (s : State) (b : Bool) (k : ℕ)
 
 theorem fork_mem_U5 (turn : Fin 4) (s : State) (b : Bool) (k : ℕ)
     (hk : k < (route s b).length) (hlast : k + 1 = (route s b).length) :
-    frameTile turn (forkTile true s b) ∈ Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock := by
+    frameTile turn (forkTile true s b) ∈
+        Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock := by
   have h := frame_mem_U5 turn s b k hk
   rwa [route_last s b k hk hlast] at h
 
@@ -508,7 +546,8 @@ theorem fork_contact (turn : Fin 4) (s : State) (b : Bool) (k : ℕ)
     (hpos : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
       (frameTile turn (forkTile true s b)) x e) :
     e = turnJ turn xm ∨ StationChild turn x e.opposite ∨
-      ((step s b).2 = .done ∧ x = Tile.Construction.Frames.Frozen.tile turn Tile.Construction.Prefix.WorkingReset.headTile ∧
+      ((step s b).2 = .done ∧ x = Tile.Construction.Frames.Frozen.tile turn
+          Tile.Construction.Prefix.WorkingReset.headTile ∧
         e.opposite = turnJ turn ym) := by
   obtain ⟨g, hu, hv⟩ := Tile.Construction.Orientation.Projection.positive_faces _ _ _ hpos
   obtain ⟨d, rfl⟩ : ∃ d, e = turnJ turn d := ⟨(turnJ turn).symm e, by simp⟩
@@ -527,7 +566,8 @@ theorem fork_contact (turn : Fin 4) (s : State) (b : Bool) (k : ℕ)
       · rw [← turnJ_opp]; rfl
     · exfalso
       have hlab : frameTile turn (forkTile true s b) (turnJ turn zp) =
-          some (Tile.Construction.Frames.Frozen.label turn (labelSpell (.north (.lo true (step s b).2 3)))) := by
+          some (Tile.Construction.Frames.Frozen.label turn (labelSpell
+              (.north (.lo true (step s b).2 3)))) := by
         rw [frameTile_face]; rfl
       exact N_no_label _ turn _ (fork_mem_U5 turn s b k hk hlast) _ hlab x hnew _ (hf.trans hlab)
   · right; right
@@ -554,7 +594,8 @@ theorem positive_contact (turn : Fin 4) (s : State) (b : Bool) (k : ℕ)
     (hpos : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
       (frameTile turn ((route s b)[k]).2) x e) :
     e = turnJ turn (inDir s b k) ∨ StationChild turn x e.opposite ∨
-      ((step s b).2 = .done ∧ x = Tile.Construction.Frames.Frozen.tile turn Tile.Construction.Prefix.WorkingReset.headTile ∧
+      ((step s b).2 = .done ∧ x = Tile.Construction.Frames.Frozen.tile turn
+          Tile.Construction.Prefix.WorkingReset.headTile ∧
         e.opposite = turnJ turn ym) := by
   by_cases hlast : k + 1 = (route s b).length
   · have hrl := route_last s b k hk hlast

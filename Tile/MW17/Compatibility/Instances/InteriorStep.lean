@@ -30,7 +30,10 @@ def mw17Literal_instDecidableInteriorStep {d : ℕ} (scale : ℕ+) (p : Geometry
 attribute [instance 1000] instDecidableInteriorStep
 attribute [local instance] mw17Literal_instDecidableInteriorStep
 
-run_cmd _root_.MW17.Compatibility.Instances.assertFinitenessInstance ``Tile.Blocks.instDecidableInteriorStep ``Tile.Blocks.mw17Literal_instDecidableInteriorStep [.implicit, .default, .default, .default]
+run_cmd _root_.MW17.Compatibility.Instances.assertFinitenessInstance
+            ``Tile.Blocks.instDecidableInteriorStep
+            ``Tile.Blocks.mw17Literal_instDecidableInteriorStep
+            [.implicit, .default, .default, .default]
 
 theorem mw17Literal_instDecidableInteriorStep_type :
     (literal_const_type% @Tile.Blocks.instDecidableInteriorStep) =

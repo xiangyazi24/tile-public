@@ -13,12 +13,13 @@ public import Tile.Checker.RouteTransport
 /-!
 # Transporting the choice-driver pass (the transport plan §0b, rows S1–S2)
 
-`Tile.Construction.Passes.Choice.Driver.pass_declared` is proved against one fixed system `S` and index
-`index`.  The SELECT engine needs the same pass at a lattice offset (rows for the choice
+`Tile.Construction.Passes.Choice.Driver.pass_declared` is proved against one fixed system `S` and
+index `index`.  The SELECT engine needs the same pass at a lattice offset (rows for the choice
 stations and the Q6SER return) and, separately, carried into the native joint inventory
 under a tile renaming together with a position map and a direction map that may rotate
 (the `(ρ, σ, f)` generalization `§0b(i)` asks for, verified for one step by the probe
-`an earlier draft-logs/Probe02.lean`).  This module proves both transports for `Tile.Construction.Passes.Choice`.
+`an earlier draft-logs/Probe02.lean`).  This module proves both transports for
+`Tile.Construction.Passes.Choice`.
 
 ## Row S1 — same-system translate
 
@@ -40,9 +41,9 @@ constructs them for a concrete `ρ` (that is row S5's `rotQn_eq_rotatePosition`
 job) — and `mapRot_origin` shows `hL` alone is already enough to carry every
 origin-indexed obligation field (`exit_nonfinal`, `parent_produced`, `separated`,
 `exit_separated`) through the transport, by the same induction that
-`Driver.offset_origin`/`Tile.Construction.Travel.TdnTransport.mapTiles_origin` run for a pure translation or a
-pure renaming.  So **`separated` under rotation is not missing anything here**: once a
-caller exhibits `(L, hL)` for its concrete `(ρ, σ)` (e.g. translation: `ρ := translate v`,
+`Driver.offset_origin`/`Tile.Construction.Travel.TdnTransport.mapTiles_origin` run for a pure
+translation or a pure renaming.  So **`separated` under rotation is not missing anything here**:
+once a caller exhibits `(L, hL)` for its concrete `(ρ, σ)` (e.g. translation: `ρ := translate v`,
 `σ := id`, `L := id`; rotation: `ρ` a quarter turn about a centre, `L` the same turn about
 the origin), `Obligations.mapTilesR` discharges every field, `separated` included.
 

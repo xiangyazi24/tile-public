@@ -21,7 +21,8 @@ parity `o`) are one rule: the cells of a shape are the polyline through its corn
 
 * the reader, through the read-bit choice `b` (`readerCorners`);
 * the store and return run, through the written bit `bp` (`storeCorners`; the parity-`o`
-  stock enters its store at `x = -1`, the elbow is applied later by `Tile.Construction.Passes.Cbp.Elbow.elbow`);
+  stock enters its store at `x = -1`, the elbow is applied later by
+  `Tile.Construction.Passes.Cbp.Elbow.elbow`);
 * the guide shared by all shapes (`guideCorners`);
 
 and the only slot that is not `Mode.plain` is the fork `forkIdx b`, entered as `Mode.choice`.
@@ -35,8 +36,8 @@ and the only slot that is not `Mode.plain` is the fork `forkIdx b`, entered as `
 * `exit_not_mem`: neither exit cell lies on a shape;
 * `slot_mode_choice`: a slot entered as `Mode.choice` is the fork slot.
 
-The corner lists of the parity-`e` stock are those of `Tile.Construction.Passes.Cbp.Level.Boxes` (reader, store,
-guide).
+The corner lists of the parity-`e` stock are those of `Tile.Construction.Passes.Cbp.Level.Boxes`
+(reader, store, guide).
 -/
 
 set_option autoImplicit false

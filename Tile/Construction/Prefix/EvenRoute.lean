@@ -34,14 +34,17 @@ set_option autoImplicit false
 namespace Tile.Construction.Prefix.EvenRoute
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Station
-open Tile.Construction.Prefix.StationShift Tile.Construction.Prefix.Tail Tile.Construction.Prefix.Spelling
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Station
+open Tile.Construction.Prefix.StationShift Tile.Construction.Prefix.Tail
+open Tile.Construction.Prefix.Spelling
 open Tile.Construction.Prefix.EvenStation
 
 /-! ## The route and its cells -/
 
 /-- The even station route of state `s` and read bit `b`. -/
-abbrev route (s : State) (b : Bool) : List (PhysicalMove 3 String) := Tile.Construction.Prefix.EvenStation.stationPiece s b
+abbrev route (s : State) (b : Bool) : List (PhysicalMove 3 String) :=
+    Tile.Construction.Prefix.EvenStation.stationPiece s b
 
 /-- The blank move returned past the end of a route. -/
 def blank : PhysicalMove 3 String := (pos 0 0 0, fun _ => none)
@@ -94,7 +97,8 @@ theorem route_eq (s : State) (b : Bool) :
     route s b = seg s b .reader ++ seg s b .store ++ seg s b .double ++ seg s b .ret ++
       seg s b .lo ++ seg s b .marker ++ seg s b .detour ++ seg s b .guide ++ seg s b .fork := by
   show Tile.Construction.Prefix.EvenStation.stationPiece s b = _
-  simp only [Tile.Construction.Prefix.EvenStation.stationPiece, Tile.Construction.Prefix.EvenStation.native, seg, readerRoles, spellMoves, List.map_append,
+  simp only [Tile.Construction.Prefix.EvenStation.stationPiece,
+      Tile.Construction.Prefix.EvenStation.native, seg, readerRoles, spellMoves, List.map_append,
     List.append_assoc]
   try rfl
 
@@ -206,7 +210,8 @@ theorem mem_family_iff (x : PhysicalTile 3 String) :
     x ∈ family.stock ↔ ∃ (s : State) (b : Bool) (j : ℕ) (hj : j < (route s b).length),
       ((route s b)[j]).2 = x := by
   change x ∈ recipe.family.stock ↔ _
-  rw [Tile.Construction.Prefix.Index.Recipe.family_stock, Tile.Construction.Prefix.Index.Recipe.mem_stock_iff]
+  rw [Tile.Construction.Prefix.Index.Recipe.family_stock,
+      Tile.Construction.Prefix.Index.Recipe.mem_stock_iff]
   constructor
   · rintro ⟨⟨⟨s, b⟩, j⟩, rfl⟩
     exact ⟨s, b, j.val, j.isLt, rfl⟩
@@ -244,13 +249,16 @@ theorem backwriteIn_ofList : backwriteIn = String.ofList backwriteInC := rfl
 theorem backwriteResume_ofList : backwriteResume = String.ofList backwriteResumeC := rfl
 
 private theorem chars_of_spell_eq (l : Label) (cs : List Char)
-    (h : labelSpell l = String.ofList cs) : Tile.Construction.Family.OwnedSpellInjChars.labelChars l = cs := by
+    (h : labelSpell l = String.ofList cs) : Tile.Construction.Family.OwnedSpellInjChars.labelChars
+        l = cs := by
   have h2 := congrArg String.toList h
-  rwa [Tile.Construction.Family.OwnedSpellInjChars.labelSpell_eq, String.toList_ofList, String.toList_ofList] at h2
+  rwa [Tile.Construction.Family.OwnedSpellInjChars.labelSpell_eq, String.toList_ofList,
+      String.toList_ofList] at h2
 
 private theorem idx_of_spell_eq (l : Label) (cs : List Char)
     (h : labelSpell l = String.ofList cs) :
-    Tile.Construction.Family.OwnedSpellInj.labelIdx l = Tile.Construction.Family.OwnedSpellInj.labelKey cs := by
+    Tile.Construction.Family.OwnedSpellInj.labelIdx l =
+        Tile.Construction.Family.OwnedSpellInj.labelKey cs := by
   rw [← Tile.Construction.Family.OwnedSpellInj.labelKey_eq, chars_of_spell_eq l cs h]
 
 /-- No typed station label spells the even-private BACKWRITE entry. -/

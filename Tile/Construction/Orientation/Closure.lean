@@ -41,9 +41,13 @@ open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.Tree
 open Tile.Construction.Passes.Delay.DepositRepairStock (starInventory)
 open Tile.Construction.Passes.Out.OutgoingSource.PaperStatic (nonblankStock ordinaryHead)
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
-  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
-  Tile.Construction.Platform.Construction.simulator Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
+  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+      Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
+  Tile.Construction.Platform.Construction.simulator
+      Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
 
 /-- The extended cone sources. -/
 inductive Src where
@@ -78,10 +82,12 @@ theorem hin : ∀ s : Src, (tileRaw s (input s)).isSome = true
   | .originGate j => Tile.Construction.Orientation.OriginGate.hin j
   | .q6e s => Tile.Construction.Orientation.Prefixe.hin s
 
-theorem originGate_mem (j : Fin 4) : Tile.Construction.Orientation.OriginGate.tile j ∈ nonblankStock :=
+theorem originGate_mem (j : Fin 4) : Tile.Construction.Orientation.OriginGate.tile j ∈
+    nonblankStock :=
   (Tile.Construction.Orientation.Projection.mem_nonblankStock_iff _).mpr
     ⟨Tile.Construction.Orientation.OriginGate.member_star j,
-      Tile.Construction.Orientation.Projection.nonblank_of_face _ (Tile.Construction.Orientation.OriginGate.input j) _
+      Tile.Construction.Orientation.Projection.nonblank_of_face _
+          (Tile.Construction.Orientation.OriginGate.input j) _
         (Tile.Construction.Orientation.OriginGate.input_face j)⟩
 
 theorem tile_mem : ∀ s : Src, tileRaw s ∈ nonblankStock
@@ -100,7 +106,8 @@ theorem hinOK : ∀ s : Src, ¬ Tile.Construction.Orientation.Cone.PortFace (til
   | .originGate j => Tile.Construction.Orientation.OriginGate.hinOK j
   | .q6e s => Tile.Construction.Orientation.Prefixe.hinOK s
 
-noncomputable def tile (s : Src) : Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Tile := ⟨tileRaw s, tile_mem s⟩
+noncomputable def tile (s : Src) : Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Tile :=
+    ⟨tileRaw s, tile_mem s⟩
 
 theorem tile_val (s : Src) : (tile s).val = tileRaw s := by rw [tile]
 
@@ -123,7 +130,8 @@ def SumCase (s : Src) : Prop :=
 def LaunchOpen : Prop :=
   ∀ (s : Tile.Construction.Orientation.Keyed.Src) (u : PhysicalTile 3 String) (e : Direction 3),
     u ∈ starInventory.stock →
-    0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw (Tile.Construction.Orientation.Keyed.tileRaw s) u e →
+    0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
+        (Tile.Construction.Orientation.Keyed.tileRaw s) u e →
     e ≠ Tile.Construction.Orientation.Keyed.input s →
     Tile.Construction.Orientation.KeyedChildren.LaunchChild u e →
       ∃ s' : Src, tileRaw s' = u ∧ e.opposite = input s'
@@ -131,7 +139,8 @@ def LaunchOpen : Prop :=
 /-- The ORIGIN gate's odd H.sel LU child is an odd SELECT source with input `zm`. -/
 def GateChildOpen : Prop :=
   ∀ side : Fin 4, ∃ s : Tile.Construction.Orientation.Oddsel.Src,
-    Tile.Construction.Orientation.Oddsel.tileRaw s = Tile.Construction.Orientation.OriginGate.child side ∧
+    Tile.Construction.Orientation.Oddsel.tileRaw s = Tile.Construction.Orientation.OriginGate.child
+        side ∧
       Tile.Construction.Orientation.Oddsel.input s = zm
 
 /-- The even HEAD reader LN0 cell is a source with its predecessor as input. -/
@@ -168,8 +177,10 @@ theorem delayTrvChild_src (u : PhysicalTile 3 String) (e : Direction 3)
     (hu : u ∈ starInventory.stock) (h : Tile.Construction.Orientation.Delay.TRVChild u e) :
     ∃ s : Src, tileRaw s = u ∧ e.opposite = input s := by
   obtain ⟨j, mu, p, b, en, hen, ht, hd⟩ := h
-  have hmem : Tile.Construction.Frames.Frozen.tile j (Tile.Construction.Travel.TrvStationOrient.strTile p
-      (Tile.Construction.Travel.TrvControl.initial (Tile.Construction.Passes.Delay.DepositTravelBoundary.travelMode mu)) b en) ∈
+  have hmem : Tile.Construction.Frames.Frozen.tile j
+      (Tile.Construction.Travel.TrvStationOrient.strTile p
+      (Tile.Construction.Travel.TrvControl.initial
+          (Tile.Construction.Passes.Delay.DepositTravelBoundary.travelMode mu)) b en) ∈
       starInventory.stock := by
     rw [ht]
     exact hu
@@ -200,7 +211,8 @@ theorem externalChild_src (u : PhysicalTile 3 String) (e : Direction 3)
 
 /-! ## The newly closed constructors -/
 
-theorem delayFull_case (s : Tile.Construction.Orientation.Delay.Src) : SumCase (.base (.delayFull s)) := by
+theorem delayFull_case (s : Tile.Construction.Orientation.Delay.Src) :
+    SumCase (.base (.delayFull s)) := by
   intro u e hu hpos
   rcases Tile.Construction.Orientation.OrientationCertificate.delayFull_contact s u e hu hpos with
     h | ⟨s', ht, hi⟩ | hN | hT
@@ -209,7 +221,8 @@ theorem delayFull_case (s : Tile.Construction.Orientation.Delay.Src) : SumCase (
   · exact Or.inr (nChild_src u e hN)
   · exact Or.inr (delayTrvChild_src u e hu hT)
 
-theorem retained_case (s : Tile.Construction.Orientation.DelayRetained.Src) : SumCase (.base (.delay s)) := by
+theorem retained_case (s : Tile.Construction.Orientation.DelayRetained.Src) :
+    SumCase (.base (.delay s)) := by
   intro u e hu hpos
   have hpos' : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
       (tileRaw (.base (.delayFull (Tile.Construction.Orientation.Delay.ofRetained s)))) u e := by
@@ -265,7 +278,8 @@ theorem trv_case (s : Tile.Construction.Orientation.Trv.Src) : SumCase (.trv s) 
   · exact Or.inr ⟨.base (.tdm s'), ht, hi⟩
   · exact Or.inr ⟨.base (.tdn s'), ht, hi⟩
 
-theorem deposit_case (s : Tile.Construction.Orientation.DepositBlock.Src) : SumCase (.deposit s) := by
+theorem deposit_case (s : Tile.Construction.Orientation.DepositBlock.Src) :
+    SumCase (.deposit s) := by
   intro u e hu hpos
   rcases Tile.Construction.Orientation.DepositBlock.case s u e hu hpos with
     h | ⟨s', ht, hi⟩ | ⟨s', ht, hi⟩
@@ -291,7 +305,8 @@ theorem originGate_case (hG : GateChildOpen) (j : Fin 4) : SumCase (.originGate 
   · obtain ⟨s, hs, hi⟩ := hG (Tile.Construction.Seed.MacroSeedLane.sideIdx j)
     exact Or.inr ⟨.oddsel s, hs.trans ht.symm, hd.trans hi.symm⟩
 
-theorem origin_case (s : Tile.Construction.Orientation.Origin.Src) : SumCase (.base (.origin s)) := by
+theorem origin_case (s : Tile.Construction.Orientation.Origin.Src) :
+    SumCase (.base (.origin s)) := by
   intro u e hu hpos
   rcases Tile.Construction.Orientation.OrientationCertificate.origin_contact s u e hu hpos with
     h | ⟨s', ht, hi⟩ | ⟨j, ht, hi⟩
@@ -312,7 +327,8 @@ theorem keyed_case (hL : LaunchOpen) (s : Tile.Construction.Orientation.Keyed.Sr
 
 /-- The even-keyed carrier inside `.gateSelect` is the corresponding parity-false keyed source. -/
 theorem gateSelectKeyed_case (hL : LaunchOpen) (k : Fin 4)
-    (key : Tile.Construction.Family.SelectKeyedRoute.Key) (r : Tile.Construction.Family.SelectKeyedRoute.Role) :
+    (key : Tile.Construction.Family.SelectKeyedRoute.Key)
+        (r : Tile.Construction.Family.SelectKeyedRoute.Role) :
     SumCase (.base (.gateSelect (.keyed k key r))) := by
   intro u e hu hpos
   exact keyed_case hL (.keyed k ⟨false, key, r⟩) u e hu hpos
@@ -332,29 +348,40 @@ theorem evenHead_case (turn : Fin 4) :
 theorem gateSelect_case (hL : LaunchOpen) :
     ∀ s : Tile.Construction.Orientation.GateSelect.Src, SumCase (.base (.gateSelect s))
   | .gate (.gate turn) => lift (Tile.Construction.Orientation.OrientationCertificate.gate_case turn)
-  | .gate (.side side outer) => lift (Tile.Construction.Orientation.OrientationCertificate.sideGate_case side outer)
-  | .header turn => lift (Tile.Construction.Orientation.OrientationCertificate.selectHeader_case turn)
-  | .station k o => lift (Tile.Construction.Orientation.OrientationCertificate.selectStation_case k o)
-  | .extra k key => lift (Tile.Construction.Orientation.OrientationCertificate.selectExtra_case k key)
+  | .gate (.side side outer) =>
+      lift (Tile.Construction.Orientation.OrientationCertificate.sideGate_case side outer)
+  | .header turn => lift (Tile.Construction.Orientation.OrientationCertificate.selectHeader_case
+      turn)
+  | .station k o => lift (Tile.Construction.Orientation.OrientationCertificate.selectStation_case k
+      o)
+  | .extra k key => lift (Tile.Construction.Orientation.OrientationCertificate.selectExtra_case k
+      key)
   | .keyed k key r => gateSelectKeyed_case hL k key r
 
 theorem odd_case : ∀ s : Tile.Construction.Orientation.OddCore.Src, SumCase (.base (.odd s))
-  | .station turn s b k hk => lift (Tile.Construction.Orientation.OrientationCertificate.station_case turn s b k hk)
+  | .station turn s b k hk =>
+      lift (Tile.Construction.Orientation.OrientationCertificate.station_case turn s b k hk)
   | .reset turn r => lift (Tile.Construction.Orientation.OrientationCertificate.reset_case turn r)
   | .ret turn r => lift (Tile.Construction.Orientation.OrientationCertificate.return_case turn r)
-  | .«seal» turn r => lift (Tile.Construction.Orientation.OrientationCertificate.oddSeal_case turn r)
+  | .«seal» turn r => lift (Tile.Construction.Orientation.OrientationCertificate.oddSeal_case turn
+      r)
 
 theorem raceRet_case : ∀ s : Tile.Construction.Orientation.RaceRet.Src, SumCase (.base (.raceRet s))
-  | .race j s r hr hmem => lift (Tile.Construction.Orientation.OrientationCertificate.race_case j s r hr hmem)
-  | .ret j s i p hp hmem => lift (Tile.Construction.Orientation.OrientationCertificate.ret_case j s i p hp hmem)
+  | .race j s r hr hmem => lift (Tile.Construction.Orientation.OrientationCertificate.race_case j s
+      r hr hmem)
+  | .ret j s i p hp hmem => lift (Tile.Construction.Orientation.OrientationCertificate.ret_case j s
+      i p hp hmem)
 
 theorem even_case : ∀ s : Tile.Construction.Orientation.EvenSplice.Src, SumCase (.base (.even s))
   | .stitch turn r => lift (Tile.Construction.Orientation.OrientationCertificate.stitch_case turn r)
-  | .eseal turn r => lift (Tile.Construction.Orientation.OrientationCertificate.evenSeal_case turn r)
+  | .eseal turn r => lift (Tile.Construction.Orientation.OrientationCertificate.evenSeal_case turn
+      r)
 
 theorem probe_case : ∀ s : Tile.Construction.Orientation.Probe.Src, SumCase (.base (.probe s))
-  | .station j a ha => lift (Tile.Construction.Orientation.OrientationCertificate.probeStation_case j a ha)
-  | .reset j r hk hg => lift (Tile.Construction.Orientation.OrientationCertificate.probeReset_case j r hk hg)
+  | .station j a ha => lift (Tile.Construction.Orientation.OrientationCertificate.probeStation_case
+      j a ha)
+  | .reset j r hk hg => lift (Tile.Construction.Orientation.OrientationCertificate.probeReset_case j
+      r hk hg)
 
 theorem head_case : ∀ s : Tile.Construction.Orientation.Head.Src, SumCase (.base (.head s))
   | (true, turn) => lift (Tile.Construction.Orientation.OrientationCertificate.oddHead_case turn)

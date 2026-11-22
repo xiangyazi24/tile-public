@@ -97,8 +97,10 @@ open Tile.Construction.Passes.Lift.Lft1Route (RouteKey)
 open Tile.Construction.Passes.Fup.G4CensusStation (northTop northShear returnCount returnBridgeHole
   returnShearHole readerLabs storeLabs returnLabs loLabs guideLabs forkLabs stationLabs)
 open Tile.Construction.Passes.Fup.G4CensusShear (stationShearLabs stationAllLabs)
-open Tile.Construction.Passes.Fup.G4CensusRoute (rangeBut tailLabs lowerLabs westLabs headLabs routeLabs)
-open Tile.Construction.Passes.Fup.G4LabCensus (OccF flabsP templates0_census mem_flabsP_A mem_flabsP_B
+open Tile.Construction.Passes.Fup.G4CensusRoute (rangeBut tailLabs lowerLabs westLabs headLabs
+    routeLabs)
+open Tile.Construction.Passes.Fup.G4LabCensus (OccF flabsP templates0_census mem_flabsP_A
+    mem_flabsP_B
   mem_flabsP_C)
 
 /-! ## Ranks in an interval with holes -/

@@ -20,18 +20,19 @@ import all Init.Data.String.Bootstrap
 # The owners of the P5 class inside the frame-zero sources (P5T, step 5, part (iii), first half)
 
 Inside the Z10B source `Z10BStructural.base` and the structural Q6E source
-`Tile.Construction.Prefix.Lo3PrefixEven.sourceBase`, only the PROBE station and PROBE reset components present a
-label of the P5 class `HP5` (`Tile.Construction.FrameZero.ProbeTailOwnClass`), with one designed exception: the seal heads
-(odd seal in Z10B, even seal in Q6E) launch the next PROBE row across `zp` with the PROBE head
-label.  Every other component (seed legs and root, DROP7, the odd Q6SER stations, the working
-reset, the periodic return, the even station, the other seal ports) spells a literal stem
-prefix-incomparable with every head of `HP5` (`sep_tac`: a decided `Sep` on short literals).
+`Tile.Construction.Prefix.Lo3PrefixEven.sourceBase`, only the PROBE station and PROBE reset
+components present a label of the P5 class `HP5` (`Tile.Construction.FrameZero.ProbeTailOwnClass`),
+with one designed exception: the seal heads (odd seal in Z10B, even seal in Q6E) launch the next
+PROBE row across `zp` with the PROBE head label.  Every other component (seed legs and root, DROP7,
+the odd Q6SER stations, the working reset, the periodic return, the even station, the other seal
+ports) spells a literal stem prefix-incomparable with every head of `HP5` (`sep_tac`: a decided
+`Sep` on short literals).
 
 The Q6SER labels, the seed legs and the even seal ports are compared at the character level
 instead (`not_cls_list`, `not_cls_append`): the heads are read through
 `HP5c` (`HP5c_eq : HP5.map String.toList = HP5c`), a typed Q6SER label through its character grammar
-`Tile.Construction.Family.OwnedSpellInjChars.labelChars` with the state name replaced by its root `Q6SER.`, and the
-kernel finds the first differing character.
+`Tile.Construction.Family.OwnedSpellInjChars.labelChars` with the state name replaced by its root
+`Q6SER.`, and the kernel finds the first differing character.
 
 * `q6_label_off`: no Q6SER typed label (either parity) is in the class;
 * `seed_off`, `drop_off`, `odd_off`, `wreset_off`, `return_off`, `seal_face`, `even_off`,
@@ -54,17 +55,20 @@ open Tile.Construction.Family.ProbeTailOwnStrings
 open Tile.Construction.FrameZero.ProbeTailOwnClass
 open Tile.Construction.FrameZero.ProbeTailOwnFibre (ClassShaped)
 
-/-! ## 1. Separation: `p5_sep_tac` of `Tile.Construction.Family.ProbeTailOwnStrings`, and the character-level test -/
+/-! ## 1. Separation: `p5_sep_tac` of `Tile.Construction.Family.ProbeTailOwnStrings`, and the
+character-level test -/
 
 macro "sep_tac" : tactic => `(tactic| p5_sep_tac)
 
 /-- The heads of the class as character lists: the PROBE heads by their grammar
 (`Tile.Construction.Prefix.NorthStationHeads.HProbeL`), then the reset heads. -/
-def HP5c : List (List Char) := Tile.Construction.Prefix.NorthStationHeads.HProbeL ++ HReset.map String.toList
+def HP5c : List (List Char) := Tile.Construction.Prefix.NorthStationHeads.HProbeL ++
+    HReset.map String.toList
 
 /-- The PROBE heads are the grammar heads: the one comparison of the literal list with its
 grammar. -/
-theorem HProbe_toList : HProbe.map String.toList = Tile.Construction.Prefix.NorthStationHeads.HProbeL := by
+theorem HProbe_toList : HProbe.map String.toList =
+    Tile.Construction.Prefix.NorthStationHeads.HProbeL := by
   decide +kernel
 
 /-- The character lists of the class heads are `HP5c`. -/
@@ -119,7 +123,8 @@ open Tile.Construction.Prefix.Spelling
 
 /-- Every Q6SER state name begins with `Q6SER.`, at the character level. -/
 theorem q6_nameChars_stem (s : State) :
-    ∃ r : List Char, Tile.Construction.Family.OwnedSpellInjChars.nameChars s = chars% "Q6SER." ++ r := by
+    ∃ r : List Char, Tile.Construction.Family.OwnedSpellInjChars.nameChars s = chars% "Q6SER." ++
+        r := by
   cases s <;> exact ⟨_, rfl⟩
 
 /-- Pass to the character grammar, unfold it, put the state-name root `hr` in place of the
@@ -127,9 +132,12 @@ state name, and let the kernel find the first character that differs from every 
 macro "q6_tac" hr:ident : tactic =>
   `(tactic| (rewrite [Tile.Construction.Family.OwnedSpellInjChars.labelSpell_eq]
              apply not_cls_ofList
-             dsimp only [Tile.Construction.Family.OwnedSpellInjChars.labelChars, Tile.Construction.Family.OwnedSpellInjChars.northPortChars,
-               Tile.Construction.Family.OwnedSpellInjChars.northBaseChars, Tile.Construction.Family.OwnedSpellInjChars.stateChars,
-               Tile.Construction.Family.OwnedSpellInjChars.transitionChars, Tile.Construction.Family.OwnedSpellInjChars.guidePortChars,
+             dsimp only [Tile.Construction.Family.OwnedSpellInjChars.labelChars,
+                 Tile.Construction.Family.OwnedSpellInjChars.northPortChars,
+               Tile.Construction.Family.OwnedSpellInjChars.northBaseChars,
+                   Tile.Construction.Family.OwnedSpellInjChars.stateChars,
+               Tile.Construction.Family.OwnedSpellInjChars.transitionChars,
+                   Tile.Construction.Family.OwnedSpellInjChars.guidePortChars,
                Tile.Construction.Family.OwnedSpellInjChars.resetKeyChars]
              rewrite [$hr:ident]
              kernel_rfl))
@@ -195,7 +203,8 @@ def Off (F : Tile.Construction.Family.Family String) : Prop :=
 
 /-! ### Seed -/
 
-theorem leg_off (l : Tile.Construction.Labels.LegSource.Label) : ¬ P5Cls (Tile.Construction.Labels.LegSource.spell l) := by
+theorem leg_off (l : Tile.Construction.Labels.LegSource.Label) : ¬ P5Cls
+    (Tile.Construction.Labels.LegSource.spell l) := by
   cases l <;> (try (rename_i b; cases b)) <;> exact not_cls_str (by kernel_rfl)
 
 theorem root_off : ¬ P5Cls Tile.Construction.FrameZero.Seed.privateRootGlue := by
@@ -204,7 +213,8 @@ theorem root_off : ¬ P5Cls Tile.Construction.FrameZero.Seed.privateRootGlue := 
 
 theorem seed_off : Off Tile.Construction.FrameZero.Seed.family := by
   intro τ ht e l hl
-  have hleg (r : Tile.Construction.Labels.LegSource.Role) (h : Tile.Construction.Labels.LegSource.tile r e = some l) :
+  have hleg (r : Tile.Construction.Labels.LegSource.Role)
+      (h : Tile.Construction.Labels.LegSource.tile r e = some l) :
       ¬ P5Cls l := by
     obtain ⟨m, rfl⟩ := Tile.Construction.Labels.LegSource.tile_face r e _ h
     exact leg_off m
@@ -213,7 +223,8 @@ theorem seed_off : Off Tile.Construction.FrameZero.Seed.family := by
   rcases ht with ((hs | hc) | hp) | hr
   · obtain ⟨r, _, _, rfl⟩ := (Tile.Construction.FrameZero.Seed.mem_support_stock τ).mp hs
     exact hleg r hl
-  · rw [Tile.Construction.FrameZero.Seed.controllerFamily, Tile.Construction.Family.Family.stock_ofList] at hc
+  · rw [Tile.Construction.FrameZero.Seed.controllerFamily,
+      Tile.Construction.Family.Family.stock_ofList] at hc
     simp only [List.mem_toFinset, List.mem_map] at hc
     obtain ⟨r, _, rfl⟩ := hc
     exact hleg r hl
@@ -221,13 +232,15 @@ theorem seed_off : Off Tile.Construction.FrameZero.Seed.family := by
     subst τ
     rcases e with ⟨axis, sign⟩
     fin_cases axis <;> cases sign <;>
-      simp [Tile.Construction.FrameZero.Seed.predecessorTile, Tile.Construction.Family.FamiliesSmall.mk, xm, xp, ym, yp, zm] at hl
+      simp [Tile.Construction.FrameZero.Seed.predecessorTile,
+          Tile.Construction.Family.FamiliesSmall.mk, xm, xp, ym, yp, zm] at hl
     all_goals (subst hl; exact leg_off .predecessor)
   · rw [Tile.Construction.FrameZero.Seed.mem_root_stock] at hr
     subst τ
     rcases e with ⟨axis, sign⟩
     fin_cases axis <;> cases sign <;>
-      simp [Tile.Construction.FrameZero.Seed.rootTile, Tile.Construction.Family.FamiliesSmall.mk, xm, xp, ym, yp, zm] at hl
+      simp [Tile.Construction.FrameZero.Seed.rootTile, Tile.Construction.Family.FamiliesSmall.mk,
+          xm, xp, ym, yp, zm] at hl
     all_goals (subst hl; exact root_off)
 
 /-! ### DROP7 -/
@@ -287,7 +300,8 @@ end Drop
 
 theorem odd_off : Off Tile.Construction.Prefix.OddFamily.stringFamily := by
   intro τ hτ e l h
-  obtain ⟨s, b, q, a, -, rfl⟩ := (Tile.Construction.Prefix.OddFamily.mem_stringFamily_stock_iff τ).mp hτ
+  obtain ⟨s, b, q, a, -, rfl⟩ := (Tile.Construction.Prefix.OddFamily.mem_stringFamily_stock_iff
+      τ).mp hτ
   change (a e).map Tile.Construction.Prefix.Spelling.labelSpell = some l at h
   obtain ⟨m, -, rfl⟩ := Option.map_eq_some_iff.mp h
   exact q6_label_off m
@@ -308,7 +322,8 @@ theorem first_off (a : Tile.Construction.Prefix.Stitch.ResetPhase) : ¬ P5Cls (f
 theorem final_off (a : Tile.Construction.Prefix.Stitch.ResetPhase) : ¬ P5Cls (finalLabel a) := by
   cases a <;> dsimp only [finalLabel, namespaceReset, returnEntry] <;> sep_tac
 
-theorem edge_off (a : Tile.Construction.Prefix.Stitch.ResetPhase) (k : Nat) : ¬ P5Cls (edge a k) := by
+theorem edge_off (a : Tile.Construction.Prefix.Stitch.ResetPhase) (k : Nat) : ¬ P5Cls
+    (edge a k) := by
   dsimp only [edge, namespaceReset]
   sep_tac
 
@@ -345,8 +360,10 @@ end WorkingReset
 
 /-! ### The periodic return -/
 
-theorem return_port_off (a : Tile.Construction.Prefix.Return.Port) : ¬ P5Cls (Tile.Construction.Prefix.Return.spell a) := by
-  cases a <;> dsimp only [Tile.Construction.Prefix.Return.spell, Tile.Construction.Prefix.Return.lab] <;> sep_tac
+theorem return_port_off (a : Tile.Construction.Prefix.Return.Port) : ¬ P5Cls
+    (Tile.Construction.Prefix.Return.spell a) := by
+  cases a <;> dsimp only [Tile.Construction.Prefix.Return.spell,
+                  Tile.Construction.Prefix.Return.lab] <;> sep_tac
 
 theorem return_off : Off Tile.Construction.Prefix.Return.family := by
   intro τ hτ e l h
@@ -354,22 +371,26 @@ theorem return_off : Off Tile.Construction.Prefix.Return.family := by
   obtain ⟨r, hr⟩ := Tile.Construction.Prefix.Return.recipe.gen_surjective i
   change Tile.Construction.Prefix.Return.recipe.gen i e = some l at h
   rw [← hr] at h
-  change (Tile.Construction.Prefix.Return.typedFaces r e).map Tile.Construction.Prefix.Return.spell = some l at h
+  change (Tile.Construction.Prefix.Return.typedFaces r e).map
+      Tile.Construction.Prefix.Return.spell = some l at h
   obtain ⟨m, -, rfl⟩ := Option.map_eq_some_iff.mp h
   exact return_port_off m
 
 /-! ### The odd seal: every port but the launch is off; the launch sits on `zp` -/
 
 /-- The PROBE launch label the odd seal head emits (even parity, state `HEAD`). -/
-abbrev oddLaunch : String := Tile.Construction.Prefix.ProbeReader.labelSpell (.north (.lo false .head 3))
+abbrev oddLaunch : String := Tile.Construction.Prefix.ProbeReader.labelSpell
+    (.north (.lo false .head 3))
 
 theorem seal_port_off (p : Tile.Construction.Prefix.SealLN.Port) (hp : p ≠ .launch) :
     ¬ P5Cls (Tile.Construction.Prefix.SealLN.spell p) := by
   cases p
   case launch => exact absurd rfl hp
   all_goals
-    (dsimp only [Tile.Construction.Prefix.SealLN.spell, Tile.Construction.Prefix.SealLN.oddNamespace,
-      Tile.Construction.Prefix.WorkingReset.resetEntry, Tile.Construction.Prefix.WorkingReset.returnExit]
+    (dsimp only [Tile.Construction.Prefix.SealLN.spell,
+        Tile.Construction.Prefix.SealLN.oddNamespace,
+      Tile.Construction.Prefix.WorkingReset.resetEntry,
+          Tile.Construction.Prefix.WorkingReset.returnExit]
      sep_tac)
 
 /-- A typed seal face is the launch only on `zp`. -/
@@ -384,30 +405,35 @@ theorem seal_launch_zp (r : Tile.Construction.Prefix.SealLN.Role) (e : Direction
       | assumption
       | (cases h)
   | west i =>
-    simp only [Tile.Construction.Prefix.SealLN.typedFaces, Tile.Construction.Prefix.SealLN.serialTile] at h
+    simp only [Tile.Construction.Prefix.SealLN.typedFaces,
+        Tile.Construction.Prefix.SealLN.serialTile] at h
     split_ifs at h <;> simp only [Option.some.injEq] at h
     all_goals first
       | assumption
       | (cases h)
   | head i =>
-    simp only [Tile.Construction.Prefix.SealLN.typedFaces, Tile.Construction.Prefix.SealLN.serialTile] at h
+    simp only [Tile.Construction.Prefix.SealLN.typedFaces,
+        Tile.Construction.Prefix.SealLN.serialTile] at h
     split_ifs at h <;> simp only [Option.some.injEq] at h
     all_goals first
       | assumption
       | (cases h)
   | fork =>
-    simp only [Tile.Construction.Prefix.SealLN.typedFaces, Tile.Construction.Prefix.SealLN.forkTile] at h
+    simp only [Tile.Construction.Prefix.SealLN.typedFaces, Tile.Construction.Prefix.SealLN.forkTile]
+        at h
     split_ifs at h <;> cases h
 
 /-- **The odd seal**: a class label on a seal tile is the launch, on `zp`. -/
-theorem seal_face (τ : PhysicalTile 3 String) (hτ : τ ∈ Tile.Construction.Prefix.SealLN.family.stock)
+theorem seal_face (τ : PhysicalTile 3 String) (hτ : τ ∈
+    Tile.Construction.Prefix.SealLN.family.stock)
     (e : Direction 3) (l : String) (h : τ e = some l) (hc : P5Cls l) :
     e = zp ∧ l = oddLaunch := by
   obtain ⟨i, rfl⟩ := Tile.Construction.Family.Family.mem_stock.mp hτ
   obtain ⟨r, hr⟩ := Tile.Construction.Prefix.SealLN.recipe.gen_surjective i
   change Tile.Construction.Prefix.SealLN.recipe.gen i e = some l at h
   rw [← hr] at h
-  change (Tile.Construction.Prefix.SealLN.typedFaces r e).map Tile.Construction.Prefix.SealLN.spell = some l at h
+  change (Tile.Construction.Prefix.SealLN.typedFaces r e).map
+      Tile.Construction.Prefix.SealLN.spell = some l at h
   obtain ⟨m, hm, rfl⟩ := Option.map_eq_some_iff.mp h
   by_cases hl : m = .launch
   · subst hl
@@ -473,13 +499,15 @@ theorem backwriteEdge_off (i : Nat) : ¬ P5Cls (backwriteEdge i) := by
   dsimp only [backwriteEdge]
   sep_tac
 
-theorem evenSpell_off (l : Tile.Construction.Prefix.PrefixStructuralReader.Label) : ¬ P5Cls (evenSpell l) := by
+theorem evenSpell_off (l : Tile.Construction.Prefix.PrefixStructuralReader.Label) : ¬ P5Cls
+    (evenSpell l) := by
   cases l
   case backwriteIn => exact backwriteIn_off
   case backwriteResume => exact backwriteResume_off
   all_goals exact q6_label_off _
 
-theorem spellTile_off (t : PhysicalTile 3 Tile.Construction.Prefix.PrefixStructuralReader.Label) (e : Direction 3)
+theorem spellTile_off (t : PhysicalTile 3 Tile.Construction.Prefix.PrefixStructuralReader.Label)
+    (e : Direction 3)
     (ℓ : String) (h : spellTile t e = some ℓ) : ¬ P5Cls ℓ := by
   obtain ⟨l, -, rfl⟩ := Option.map_eq_some_iff.mp h
   exact evenSpell_off l
@@ -496,7 +524,8 @@ theorem stationPiece_off (s : Tile.Construction.Prefix.State.State) (b : Bool) (
     exact spellTile_off t0 e ℓ h
   · obtain ⟨i, -, he⟩ := List.mem_map.mp (Tile.Construction.Prefix.PrefixeTypedEven.mem_ite_nil hm)
     cases he
-    exact Tile.Construction.Prefix.PrefixeTypedEven.detour_cases (fun ℓ => ¬ P5Cls ℓ) backwriteIn_off
+    exact Tile.Construction.Prefix.PrefixeTypedEven.detour_cases (fun ℓ => ¬ P5Cls ℓ)
+        backwriteIn_off
       backwriteResume_off backwriteEdge_off i e ℓ h
   · obtain ⟨⟨q0, t0⟩, -, he⟩ := List.mem_map.mp hm
     cases he
@@ -506,7 +535,8 @@ theorem stationPiece_off (s : Tile.Construction.Prefix.State.State) (b : Bool) (
 theorem even_off : Off Tile.Construction.Prefix.EvenStation.family := by
   intro t ht e ℓ h
   change t ∈ Tile.Construction.Prefix.EvenStation.recipe.family.stock at ht
-  rw [Tile.Construction.Prefix.Index.Recipe.family_stock, Tile.Construction.Prefix.Index.Recipe.mem_stock_iff] at ht
+  rw [Tile.Construction.Prefix.Index.Recipe.family_stock,
+      Tile.Construction.Prefix.Index.Recipe.mem_stock_iff] at ht
   obtain ⟨i, rfl⟩ := ht
   let cell := (stationPiece i.1.1 i.1.2)[i.2.val]
   have hm : cell ∈ stationPiece i.1.1 i.1.2 := List.getElem_mem i.2.isLt
@@ -515,7 +545,8 @@ theorem even_off : Off Tile.Construction.Prefix.EvenStation.family := by
 end Even
 
 /-- The PROBE launch label the even seal head emits (odd parity, state `HEAD`). -/
-abbrev evenLaunch : String := Tile.Construction.Prefix.ProbeReader.labelSpell (.north (.lo true .head 3))
+abbrev evenLaunch : String := Tile.Construction.Prefix.ProbeReader.labelSpell
+    (.north (.lo true .head 3))
 
 theorem evenSeal_port_off (p : Tile.Construction.Prefix.SealLN.Port) (hp : p ≠ .launch) :
     ¬ P5Cls (Tile.Construction.Prefix.Lo3PrefixEven.sealSpell p) := by
@@ -533,7 +564,8 @@ theorem evenSeal_face (τ : PhysicalTile 3 String)
     (e : Direction 3) (l : String) (h : τ e = some l) (hc : P5Cls l) :
     e = zp ∧ l = evenLaunch := by
   obtain ⟨r, rfl⟩ := Tile.Construction.Family.Family.mem_stock.mp hτ
-  change (Tile.Construction.Prefix.Lo3PrefixEven.sealTypedFaces r e).map Tile.Construction.Prefix.Lo3PrefixEven.sealSpell =
+  change (Tile.Construction.Prefix.Lo3PrefixEven.sealTypedFaces r e).map
+      Tile.Construction.Prefix.Lo3PrefixEven.sealSpell =
     some l at h
   obtain ⟨m, hm, rfl⟩ := Option.map_eq_some_iff.mp h
   by_cases hl : m = .launch
@@ -541,37 +573,43 @@ theorem evenSeal_face (τ : PhysicalTile 3 String)
     refine ⟨?_, rfl⟩
     cases r with
     | cap i =>
-      simp only [Tile.Construction.Prefix.Lo3PrefixEven.sealTypedFaces, Tile.Construction.Prefix.SealLN.serialTile] at hm
+      simp only [Tile.Construction.Prefix.Lo3PrefixEven.sealTypedFaces,
+          Tile.Construction.Prefix.SealLN.serialTile] at hm
       split_ifs at hm <;> simp only [Option.some.injEq] at hm
       all_goals first
         | assumption
         | (cases hm)
     | west i =>
-      simp only [Tile.Construction.Prefix.Lo3PrefixEven.sealTypedFaces, Tile.Construction.Prefix.SealLN.serialTile] at hm
+      simp only [Tile.Construction.Prefix.Lo3PrefixEven.sealTypedFaces,
+          Tile.Construction.Prefix.SealLN.serialTile] at hm
       split_ifs at hm <;> simp only [Option.some.injEq] at hm
       all_goals first
         | assumption
         | (cases hm)
     | head i =>
-      simp only [Tile.Construction.Prefix.Lo3PrefixEven.sealTypedFaces, Tile.Construction.Prefix.SealLN.serialTile] at hm
+      simp only [Tile.Construction.Prefix.Lo3PrefixEven.sealTypedFaces,
+          Tile.Construction.Prefix.SealLN.serialTile] at hm
       split_ifs at hm <;> simp only [Option.some.injEq] at hm
       all_goals first
         | assumption
         | (cases hm)
     | fork =>
-      simp only [Tile.Construction.Prefix.Lo3PrefixEven.sealTypedFaces, Tile.Construction.Prefix.SealLN.forkTile] at hm
+      simp only [Tile.Construction.Prefix.Lo3PrefixEven.sealTypedFaces,
+          Tile.Construction.Prefix.SealLN.forkTile] at hm
       split_ifs at hm <;> cases hm
   · exact absurd hc (evenSeal_port_off m hl)
 
 /-- **A frame-zero receiver of a class label in the structural Q6E source is a PROBE station or
 reset tile, or an even seal tile at the launch label on `zp`.** -/
 theorem q6e_fibre_mem (d : Direction 3) (ℓ : String) (hℓ : P5Cls ℓ)
-    (x : PhysicalTile 3 String) (hx : x ∈ Tile.Construction.Prefix.Lo3PrefixEven.sourceBase.fibre d (some ℓ)) :
+    (x : PhysicalTile 3 String) (hx : x ∈ Tile.Construction.Prefix.Lo3PrefixEven.sourceBase.fibre d
+        (some ℓ)) :
     x ∈ Tile.Construction.FrameZero.Probe.stationFamily.stock ∨
       x ∈ Tile.Construction.FrameZero.Probe.resetFamily.stock ∨
       (x ∈ Tile.Construction.Prefix.Lo3PrefixEven.sealFamily.stock ∧ d = zp ∧ ℓ = evenLaunch) := by
   obtain ⟨hx, hd⟩ := Tile.Construction.Family.Family.mem_fibre.mp hx
-  rcases (Tile.Construction.Prefix.PrefixeTypedFamily.mem_base_stock x).mp hx with he | hs | hps | hpr
+  rcases (Tile.Construction.Prefix.PrefixeTypedFamily.mem_base_stock x).mp hx with
+      he | hs | hps | hpr
   · exact absurd hℓ (even_off x he d ℓ hd)
   · obtain ⟨rfl, rfl⟩ := evenSeal_face x hs d ℓ hd hℓ
     exact Or.inr (Or.inr ⟨hs, rfl, rfl⟩)

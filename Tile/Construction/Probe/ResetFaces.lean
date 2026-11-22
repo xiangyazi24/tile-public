@@ -12,9 +12,9 @@ public import Tile.Construction.Probe.TailRouteReset
 /-!
 # Typed PROBE reset roles: one designated input, every other face the port's send face
 
-The PROBE reset (`Tile.Construction.Prefix.ProbeResetLN`: serial phases tail, lower first/middle, west, head,
-terminal bridge; two forks; the blank guard) is described by typed ports.  This module names
-the designated input face `rIn r` of every role (the serial input `inFace`, `xp` at the forks)
+The PROBE reset (`Tile.Construction.Prefix.ProbeResetLN`: serial phases tail, lower first/middle,
+west, head, terminal bridge; two forks; the blank guard) is described by typed ports.  This module
+names the designated input face `rIn r` of every role (the serial input `inFace`, `xp` at the forks)
 and, for every port, the face `sendFace` on which it is sent (`toward` the next point for a serial
 edge, `finalDirection` for a phase-final port, `zm`/`zp` for the fork outputs, `yp` for the
 station's reset-start handoff), and proves:
@@ -24,8 +24,8 @@ station's reset-start handoff), and proves:
 * `in_ne_launch`: no input face carries the PROBE launch;
 * `typed_contact`: two roles carrying one port on facing faces meet at the input of one of them.
 
-Everything is symbolic in the parity, the phase and the index (`Tile.Construction.Probe.TailRouteReset.serial_eq`);
-the closed checks are per phase.
+Everything is symbolic in the parity, the phase and the index
+(`Tile.Construction.Probe.TailRouteReset.serial_eq`); the closed checks are per phase.
 -/
 
 set_option autoImplicit false

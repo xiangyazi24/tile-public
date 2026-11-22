@@ -22,10 +22,14 @@ Successor equality is used only to identify the patched physical LO tile.
 set_option autoImplicit false
 namespace Tile.Construction.Prefix.ReturnLoReceiver
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
-open Tile.Construction.Prefix.NativeReturn Tile.Construction.Prefix.StationShift Tile.Construction.Prefix.Station Tile.Construction.Prefix.Tail Tile.Construction.Prefix.Guide
-open Tile.Construction.Prefix.ResetReceivers Tile.Construction.Prefix.OddCoverage Tile.Construction.Prefix.StoreRoute Tile.Construction.Prefix.StoreSchedule
-open Tile.Construction.Prefix.ReturnPath Tile.Construction.Prefix.ReturnFaces Tile.Construction.Prefix.ReturnLoTransition
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
+open Tile.Construction.Prefix.NativeReturn Tile.Construction.Prefix.StationShift
+open Tile.Construction.Prefix.Station Tile.Construction.Prefix.Tail Tile.Construction.Prefix.Guide
+open Tile.Construction.Prefix.ResetReceivers Tile.Construction.Prefix.OddCoverage
+open Tile.Construction.Prefix.StoreRoute Tile.Construction.Prefix.StoreSchedule
+open Tile.Construction.Prefix.ReturnPath Tile.Construction.Prefix.ReturnFaces
+open Tile.Construction.Prefix.ReturnLoTransition
 
 private def northLoKey : NorthPort → Option State
   | .lo true s 0 => some s
@@ -79,10 +83,12 @@ private theorem rawStore_noLo (s : State) (b : Bool) (a : StoreAtom (s,b)) :
   cases a with
   | inl a =>
     cases a <;> simp [rawStoreRoleCell,storeInitialCell,startTile,startSecondTile,
-      bridgeStartTile,northCornerTile,tile2,loKey,northLoKey] <;> split_ifs <;> simp_all [loKey,northLoKey]
+      bridgeStartTile,northCornerTile,tile2,loKey,northLoKey] <;> split_ifs <;> simp_all [loKey,
+          northLoKey]
   | inr a =>
     cases a with
-    | inl i => simp [rawStoreRoleCell,northRunTile,tile2,loKey,northLoKey]; split_ifs <;> simp_all [loKey,northLoKey]
+    | inl i => simp [rawStoreRoleCell,northRunTile,tile2,loKey,
+                northLoKey]; split_ifs <;> simp_all [loKey,northLoKey]
     | inr a =>
       cases a <;> simp [rawStoreRoleCell,storeTerminalCell,storeTerminalIndex,
         oddTerminal,tile2,loKey,northLoKey] <;> split_ifs <;> simp_all [loKey,northLoKey]
@@ -126,7 +132,8 @@ private theorem marker_noLo (s : State) (i : Fin 90) : NoLo (markerTile true s i
 private theorem backwrite_noLo (i : Fin 534) :
     NoLo (Tile.Construction.Prefix.Backwrite.backwriteTile i) := by
   intro d
-  unfold Tile.Construction.Prefix.Backwrite.backwriteTile Tile.Construction.Prefix.Backwrite.incoming Tile.Construction.Prefix.Backwrite.outgoing
+  unfold Tile.Construction.Prefix.Backwrite.backwriteTile
+      Tile.Construction.Prefix.Backwrite.incoming Tile.Construction.Prefix.Backwrite.outgoing
   split_ifs <;> rfl
 
 private theorem guide_noLo (s : State) (b : Bool) (q : Position 3) (i : Fin 63) :

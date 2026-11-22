@@ -118,7 +118,8 @@ def framedClaim (frame side : Fin 4) : PhysicalTile 3 String :=
 /-- An outer frame does not change the vertical launch query. This checks only
 four geometric rotations, not any tile stock or numeric label table. -/
 theorem inverse_rot_zp (frame : Fin 4) :
-    (Tile.Construction.Race.Race55Source.rot frame).symm Tile.Construction.Race.Race55Source.zp = Tile.Construction.Race.Race55Source.zp := by
+    (Tile.Construction.Race.Race55Source.rot frame).symm Tile.Construction.Race.Race55Source.zp =
+        Tile.Construction.Race.Race55Source.zp := by
   fin_cases frame <;> rfl
 
 /-- The native source claim's launch face carries the inner side's climb label. -/
@@ -131,35 +132,44 @@ theorem claim_launch (side : Fin 4) :
 /-- Outer framing adds its suffix once and preserves the source launch face. -/
 theorem framedClaim_launch (frame side : Fin 4) :
     framedClaim frame side Tile.Construction.Race.Race55Source.zp =
-      some (Tile.Construction.Frames.Frozen.label frame (Tile.Construction.Race.Race55Source.spell (side, .climb))) := by
+      some (Tile.Construction.Frames.Frozen.label frame (Tile.Construction.Race.Race55Source.spell
+          (side, .climb))) := by
   change (Tile.Construction.Race.Race55Source.claimTile side
-    ((Tile.Construction.Race.Race55Source.rot frame).symm Tile.Construction.Race.Race55Source.zp)).map (Tile.Construction.Frames.Frozen.label frame) = _
+    ((Tile.Construction.Race.Race55Source.rot frame).symm
+        Tile.Construction.Race.Race55Source.zp)).map (Tile.Construction.Frames.Frozen.label frame) =
+        _
   rw [inverse_rot_zp, claim_launch]
   rfl
 
 /-- Constructor spelling agrees with the parser's independently defined lexical
 launch grammar. This is a String constructor equation, not a stock bridge. -/
 theorem launch_spelling (side : Fin 4) :
-    Tile.Construction.Race.Race55Source.spell (side, .climb) = RaceClaimSource.spell side .launch := by
-  simp [Tile.Construction.Race.Race55Source.spell, Tile.Construction.Race.Race55Source.baseSpell, RaceClaimSource.spell,
+    Tile.Construction.Race.Race55Source.spell (side, .climb) =
+        RaceClaimSource.spell side .launch := by
+  simp [Tile.Construction.Race.Race55Source.spell, Tile.Construction.Race.Race55Source.baseSpell,
+      RaceClaimSource.spell,
     RaceClaimSource.stem, RaceClaimSource.sideTag, Tile.Construction.Labels.SourceSpell.side,
-    Tile.Construction.Labels.SourceSpell.suffix, Tile.Construction.Labels.SourceSpell.rlab, Tile.Construction.Labels.SourceSpell.lab]
+    Tile.Construction.Labels.SourceSpell.suffix, Tile.Construction.Labels.SourceSpell.rlab,
+        Tile.Construction.Labels.SourceSpell.lab]
 
 /-- The grammar parser recovers the physical gate `frame + side` of either claim port at every
 installed frame (bounded normalization of 4 frames × 4 side tags × 2 ports). -/
 theorem parse_claim_gate (frame side : Fin 4) (port : RaceClaimSource.Port) :
     RaceClaimSyntax.gateOfLabel
-      (Tile.Construction.Frames.Frozen.label frame (RaceClaimSource.spell side port)) = some (frame + side) := by
+      (Tile.Construction.Frames.Frozen.label frame (RaceClaimSource.spell side port)) =
+          some (frame + side) := by
   fin_cases frame <;> fin_cases side <;> cases port <;>
     decide
 
 /-- **The common decoder reads the physical gate `frame + side` of every framed source claim.** -/
 theorem sideOf_framedClaim (frame side : Fin 4) :
     sideOf (framedClaim frame side) = some (frame + side) := by
-  change (framedClaim frame side Tile.Construction.Race.Race55Source.zp).bind RaceClaimSyntax.gateOfLabel = _
+  change (framedClaim frame side Tile.Construction.Race.Race55Source.zp).bind
+      RaceClaimSyntax.gateOfLabel = _
   rw [framedClaim_launch]
   change RaceClaimSyntax.gateOfLabel
-    (Tile.Construction.Frames.Frozen.label frame (Tile.Construction.Race.Race55Source.spell (side, .climb))) = _
+    (Tile.Construction.Frames.Frozen.label frame (Tile.Construction.Race.Race55Source.spell
+        (side, .climb))) = _
   rw [launch_spelling]
   exact parse_claim_gate frame side .launch
 

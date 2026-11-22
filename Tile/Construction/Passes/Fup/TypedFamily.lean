@@ -16,25 +16,28 @@ its tiles are closures: every face read re-runs the replacements, and its row or
 the whole 14k-tile walk by list membership.  Here the same construction is typed:
 
 * **Templates.** A FUP pass is the LIFT_1 station of the identity state at every station of the
-  word and the LIFT_1 keyed route, sheared (`Tile.Construction.Passes.Lift.Lift1J.stationL`, `Tile.Construction.Passes.Lift.Lift1RouteJ` blocks; the shear of
-  the whole pass is the concatenation of these shears, `Tile.Construction.Passes.Lift.Lift1J.shearedPass_source`).  Its labels
-  are the pass-`0` typed labels `Tile.Construction.Passes.Fup.TemplateTables.FLab` (`stL`, `rtL`); nothing depends on the
-  pass index except the route's last launch.  So the distinct tiles of pass `0` are computed once
-  (`templates0`), and pass `j` is `templates0` relabelled by `passLab j` (`fupRows`): no list walk
-  over the stock, no per-pass deduplication.  The distinct tiles of the two canonical passes (`n = 3`,
-  bits `0,1,0`) are named piece by piece, without comparing tiles: station `2` and the third route
-  segment repeat station `0` and the second segment, the second segment's west chain repeats the
-  first's, and station `1` adds exactly its tiles carrying a bit-dependent label (`bitDep`: a
-  transition-private label, or the reader's `q`/`d`/`sa`); its other tiles are station `0`'s.  This is
-  the first-occurrence order of the serial pass (`firstOcc` over `passT`, kept as the reference).
+  word and the LIFT_1 keyed route, sheared (`Tile.Construction.Passes.Lift.Lift1J.stationL`,
+  `Tile.Construction.Passes.Lift.Lift1RouteJ` blocks; the shear of the whole pass is the
+  concatenation of these shears, `Tile.Construction.Passes.Lift.Lift1J.shearedPass_source`).  Its
+  labels are the pass-`0` typed labels `Tile.Construction.Passes.Fup.TemplateTables.FLab` (`stL`,
+  `rtL`); nothing depends on the pass index except the route's last launch.  So the distinct tiles
+  of pass `0` are computed once (`templates0`), and pass `j` is `templates0` relabelled by `passLab
+  j` (`fupRows`): no list walk over the stock, no per-pass deduplication.  The distinct tiles of the
+  two canonical passes (`n = 3`, bits `0,1,0`) are named piece by piece, without comparing tiles:
+  station `2` and the third route segment repeat station `0` and the second segment, the second
+  segment's west chain repeats the first's, and station `1` adds exactly its tiles carrying a
+  bit-dependent label (`bitDep`: a transition-private label, or the reader's `q`/`d`/`sa`); its
+  other tiles are station `0`'s.  This is the first-occurrence order of the serial pass (`firstOcc`
+  over `passT`, kept as the reference).
 * **Labels.** `FupLab`: label `l` of pass `j` (`FUP.(j+1)`), or FAN{side}'s launch.  The route's
   launch of pass `j` *is* pass `j+1`'s LU input at the other parity (`nextLab`), so the handoff
   label has one typed name.
 * **Spelling** from typed parts (`bodyL`, `bodyR`, `rawSpell`, `fupSpell`): the LIFT_1 spellings
   (`Tile.Construction.Passes.Lift.Lft1Spelling.northPortSpell`, `guidePortSpell`, `resetStartSpell`,
-  `Tile.Construction.Passes.Lift.Lft1Route.routeLabel`, `Tile.Construction.Passes.Lift.Lft1Shear.shearLabel`) with the state name `FUP.(j+1)`, the
-  key and reset token `FUP(j+1)`, the shear tag `fup` and the `FUP{side}`/`FAN{side}` namespace put
-  in place, not substituted.  Labels are spelled once each, never per face read.
+  `Tile.Construction.Passes.Lift.Lft1Route.routeLabel`,
+  `Tile.Construction.Passes.Lift.Lft1Shear.shearLabel`) with the state name `FUP.(j+1)`, the key and
+  reset token `FUP(j+1)`, the shear tag `fup` and the `FUP{side}`/`FAN{side}` namespace put in
+  place, not substituted.  Labels are spelled once each, never per face read.
 
 The row order is the generator's (`gen_round5_fup_lean.py`): pass outer, parity `e, o` inner,
 first occurrence along the serial pass (its pieces stationB0, stationB1, first, segEast, segWest,
@@ -54,10 +57,11 @@ open Tile.Construction.Passes.Fup.TemplateTables (FLab stL rtL idS)
 
 /-! ## Typed labels -/
 
-/-- A label of the FUP stock: label `l` of pass `j` (`FUP.(j+1)`), FAN's launch at parity `p`, or FAN's
-`ln 0` at parity `p` (`fanLn`, G4-b).  The last two are the labels of FAN's launch tile (`fanRowT`), the
-receiver of `FUP.9`'s handoff: `fan p` is its `zm` (what `FUP.9`'s head exposes), `fanLn p` its `xp`, a label
-no FUP tile carries (the two FAN-only codes of the literal stock, rows `7884`/`7885`). -/
+/-- A label of the FUP stock: label `l` of pass `j` (`FUP.(j+1)`), FAN's launch at parity `p`, or
+FAN's `ln 0` at parity `p` (`fanLn`, G4-b).  The last two are the labels of FAN's launch tile
+(`fanRowT`), the receiver of `FUP.9`'s handoff: `fan p` is its `zm` (what `FUP.9`'s head exposes),
+`fanLn p` its `xp`, a label no FUP tile carries (the two FAN-only codes of the literal stock, rows
+`7884`/`7885`). -/
 inductive FupLab
   | pass (j : Fin 9) (l : FLab)
   | fan (p : Parity)
@@ -78,7 +82,8 @@ def passLab (j : Fin 9) : FLab → FupLab
 /-! ## Typed templates -/
 
 /-- The six faces of a typed tile, in `TileRow` order. -/
-def faces {α : Type} (t : PhysicalTile 3 α) : List (Option α) := [t xm, t xp, t ym, t yp, t zm, t zp]
+def faces {α : Type} (t : PhysicalTile 3 α) : List (Option α) :=
+    [t xm, t xp, t ym, t yp, t zm, t zp]
 
 /-- A label that depends on the station's bit: transition-private, or the reader's branch-taken
 `q`, `d`, `sa`. -/
@@ -96,7 +101,8 @@ def tileBitDep (t : PhysicalTile 3 FLab) : Bool := (faces t).any fun o => o.any 
 def stationTiles (p : Parity) (b : Bool) : List (PhysicalTile 3 FLab) :=
   (stationL p b b).map fun m => relabel (stL p b) m.2
 
-/-- The distinct route tiles of parity `p`: tail, eastmost segment, next segment's lower path, head. -/
+/-- The distinct route tiles of parity `p`: tail, eastmost segment, next segment's lower path,
+head. -/
 def routeTiles (p : Parity) : List (PhysicalTile 3 FLab) :=
   (TR ++ LoR true ++ WR ++ LoR false ++ HR).map fun m => relabel (rtL p) m.2
 
@@ -111,23 +117,25 @@ def templates0 : List (List (Option FLab)) := templatesP .even ++ templatesP .od
 def fupRows : List (List (Option FupLab)) :=
   (List.finRange 9).flatMap fun j => templates0.map fun r => r.map (Option.map (passLab j))
 
-/-- **FAN's launch tile at parity `p`** (G4-b; the literal rows `7884`/`7885`, `fanLaunchE`/`fanLaunchO`,
-`⟨0, 4537, 0, 0, 4575, 0⟩` and `⟨0, 4556, 0, 0, 4612, 0⟩`): FAN's launch `fan p` on `zm`, FAN's `ln 0`
-(`fanLn p`) on `xp`, in `TileRow` face order. -/
-def fanRowT (p : Parity) : List (Option FupLab) := [none, some (.fanLn p), none, none, some (.fan p), none]
+/-- **FAN's launch tile at parity `p`** (G4-b; the literal rows `7884`/`7885`,
+`fanLaunchE`/`fanLaunchO`, `⟨0, 4537, 0, 0, 4575, 0⟩` and `⟨0, 4556, 0, 0, 4612, 0⟩`): FAN's launch
+`fan p` on `zm`, FAN's `ln 0` (`fanLn p`) on `xp`, in `TileRow` face order. -/
+def fanRowT (p : Parity) : List (Option FupLab) :=
+    [none, some (.fanLn p), none, none, some (.fan p), none]
 
 /-! ## Spelling from typed parts -/
 
 def stTok (p : Parity) (st : String) : String := paritySpell p ++ ":k" ++ st
 
 def tup (p : Parity) (st : String) (b : Bool) : String :=
-  paritySpell p ++ "," ++ stTok p st ++ "," ++ bitSpell b ++ "," ++ bitSpell (written idS b) ++ "," ++
+  paritySpell p ++ "," ++ stTok p st ++ "," ++ bitSpell b ++ "," ++ bitSpell (written idS b) ++
+      "," ++
     stTok p st
 
 def nb (raw : String) : String := "north[north17[base," ++ raw ++ "]]"
 
-/-- The text after the `c43-r1-` root of a non-shear station label (`Tile.Construction.Passes.Lift.Lft1Spelling`), state
-name `st`, reset token `key`. -/
+/-- The text after the `c43-r1-` root of a non-shear station label
+(`Tile.Construction.Passes.Lift.Lft1Spelling`), state name `st`, reset token `key`. -/
 def bodyL (st key : String) (p : Parity) (b : Bool) : LL → String
   | .lo _ n => nb ("lo[" ++ paritySpell p ++ "," ++ stTok p st ++ "," ++ toString n ++ "]")
   | .ln e => nb ("ln[" ++ paritySpell p ++ "," ++ stTok p st ++ "," ++ toString e.val ++ "]")
@@ -158,7 +166,8 @@ def rl (key fam : String) (fields : List String) : String :=
 
 def fm (first : Bool) : String := if first then "first" else "middle"
 
-/-- The text after the root of a non-shear route label (`Tile.Construction.Passes.Lift.Lft1Route`), key `key`. -/
+/-- The text after the root of a non-shear route label (`Tile.Construction.Passes.Lift.Lft1Route`),
+key `key`. -/
 def bodyR (key : String) (p : Parity) : LR → String
   | .resetStart => "reset-start[" ++ paritySpell p ++ "," ++ key ++ "]"
   | .tailEdge i => rl key "edge" ["tail", paritySpell p, toString i]
@@ -181,9 +190,9 @@ def keyName (j : Fin 9) : String := "FUP" ++ toString (j.val + 1)
 def fanBody (side : Fin 4) (p : Parity) : String :=
   nb ("lo[" ++ paritySpell p ++ "," ++ paritySpell p ++ ":kFAN" ++ toString side.val ++ ".14,3]")
 
-/-- FAN's `ln 0` at parity `p`, after the root.  The pinned source tail (`FupSpellingData`, names `4536`
-and `4555`) spells the FAN state `kFAN0.14` for every side; only the outer namespace is the side's
-(`Tile.Construction.Passes.Fup.String.labelName side i = fupPrefix side ++ tailName i`). -/
+/-- FAN's `ln 0` at parity `p`, after the root.  The pinned source tail (`FupSpellingData`, names
+`4536` and `4555`) spells the FAN state `kFAN0.14` for every side; only the outer namespace is the
+side's (`Tile.Construction.Passes.Fup.String.labelName side i = fupPrefix side ++ tailName i`). -/
 def fanLnBody (p : Parity) : String :=
   nb ("ln[" ++ paritySpell p ++ "," ++ paritySpell p ++ ":kFAN0.14,0]")
 

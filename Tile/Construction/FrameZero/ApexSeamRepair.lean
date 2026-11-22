@@ -126,15 +126,15 @@ The installed Z10B family in frame `j` contains the side-zero repaired terminal 
 `oldFork j p`. It serves the lane of side `j + 2` (`opp s = s + 2`), but its output carries
 `…terminal]#side0@Fj`, while that lane's RACE55 apex head expects `…terminal]#side{j+2}@F2`.
 
-* `seamFork j p = newFork j (j + 2) p` is the earlier draft's replacement in frame `j`. It changes only the
-  physical output face.
+* `seamFork j p = newFork j (j + 2) p` is the earlier draft's replacement in frame `j`. It changes
+  only the physical output face.
 * `seamRepair j` swaps exactly the two old forks of frame `j` for the two seam forks. In frame 2 it
   is the identity, because `seamFork 2 = oldFork 2`.
 * `repairedZ10B j` is the planned catalog family (slice S2). Its stock is the framed base with the
   two old forks of frame `j` replaced by the two seam forks.
 * `seamFork_bonds_apexHead`: the seam fork's output label equals the apex head's input label on the
-  opposite face. This is the face equality that `R5P5Vacuity.native_nonbonding_faces` refutes for the
-  unrepaired native fork.
+  opposite face. This is the face equality that `R5P5Vacuity.native_nonbonding_faces` refutes for
+  the unrepaired native fork.
 -/
 
 set_option autoImplicit false
@@ -185,7 +185,8 @@ theorem seamRepair_of_ne (j : Fin 4) (t : PhysicalTile 3 String)
 /-- The first tile of the RACE55 apex route of side `s`, in the installed frame 2.
 This is `Tile.Construction.Intake.TailConcrete.apexTile s par 0` by definition. -/
 def apexHead (s : Fin 4) (par : Bool) : PhysicalTile 3 String :=
-  Tile.Construction.Frames.Frozen.tile 2 (Tile.Construction.Race.Race55Source.stringFamily.gen (s, .apex par 0))
+  Tile.Construction.Frames.Frozen.tile 2 (Tile.Construction.Race.Race55Source.stringFamily.gen
+      (s, .apex par 0))
 
 /-- The seam fork of the lane of side `s` (installed in frame `s + 2`) sends `seamLabel s p`
 across its output face, and the apex head of the same side and parity carries exactly that

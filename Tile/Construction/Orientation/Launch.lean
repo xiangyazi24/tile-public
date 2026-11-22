@@ -24,9 +24,12 @@ open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.Tree
 open Tile.Construction.Passes.Delay.DepositRepairStock (starInventory)
 open Tile.Construction.Orientation.Closure (Src tileRaw input SumCase)
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
-  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory Tile.Construction.Passes.Delay.DepositRepairStock.E
-  Tile.Construction.Passes.Delay.DepositRepairStock.N Tile.Construction.Platform.Construction.simulator
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
+  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+      Tile.Construction.Passes.Delay.DepositRepairStock.E
+  Tile.Construction.Passes.Delay.DepositRepairStock.N
+      Tile.Construction.Platform.Construction.simulator
   Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
 
 /-- Lift the already committed nonterminal keyed contact law. -/
@@ -61,7 +64,8 @@ noncomputable def oddHeaderOccurrence (k : Fin 4) (q : Nat)
     exact (Tile.Construction.Passes.Cbp.StationLinks.odd_wf k).rowOf_mem q hq false false
   index := 0
   slot := (Tile.Construction.Select.Select.pos (-1) 1 1,
-    (Tile.Construction.Family.Select.oddData k).elbow.luKind, Tile.Construction.Select.Select.Mode.plain)
+    (Tile.Construction.Family.Select.oddData k).elbow.luKind,
+        Tile.Construction.Select.Select.Mode.plain)
   slot_at := by
     rw [← List.head?_eq_getElem?]
     exact Tile.Construction.Odd.CbpRegistration.Elbow.head k _ _
@@ -71,7 +75,8 @@ theorem oddHeaderOccurrence_tile (k : Fin 4) (q : Nat)
     (oddHeaderOccurrence k q hq).tile =
       Tile.Construction.Select.SeamReification.cbpHeader k true q := by
   change Tile.Construction.Native.SelectClassifier.renderSelect k true
-    ((Tile.Construction.Family.Select.oddData k).elbow.tile (Tile.Construction.Family.Select.oddData k).elbow.luKind
+    ((Tile.Construction.Family.Select.oddData k).elbow.tile
+        (Tile.Construction.Family.Select.oddData k).elbow.luKind
       ((Tile.Construction.Family.Select.oddData k).rowOf q false false)) = _
   rw [Tile.Construction.Odd.CbpRegistration.Elbow.tile_lu]
   rfl
@@ -94,35 +99,45 @@ theorem oddHeader_src (k : Fin 4) (q : Nat)
 
 /-- An original LIFT1 entry keeps its designated input in the full LIFT/COPY block. -/
 theorem lftStation_src
-    (f : Fin 4) (p : Tile.Construction.Passes.Lift.Lift1J.Parity) (q : Tile.Construction.Passes.Lift.Lft1Control.State) (b : Bool)
+    (f : Fin 4) (p : Tile.Construction.Passes.Lift.Lift1J.Parity)
+        (q : Tile.Construction.Passes.Lift.Lft1Control.State) (b : Bool)
     (en : Tile.Construction.Passes.Lift.Lift1J.Ent)
-    (hen : en ∈ Tile.Construction.Passes.Lift.Lift1J.ents p b (Tile.Construction.Passes.Lift.Lft1Control.written q b)) :
+    (hen : en ∈ Tile.Construction.Passes.Lift.Lift1J.ents p b
+        (Tile.Construction.Passes.Lift.Lft1Control.written q b)) :
     ∃ s' : Tile.Construction.Orientation.Lft.Src,
       Tile.Construction.Orientation.Lft.tileRaw s' =
-        Tile.Construction.Frames.Frozen.tile f (Tile.Construction.Passes.Lift.Lft1StationOrient.strTile p q b en) ∧
-      Tile.Construction.Orientation.Lft.input s' = Tile.Construction.Travel.TrvStationOrient.rot f en.ind := by
+        Tile.Construction.Frames.Frozen.tile f
+            (Tile.Construction.Passes.Lift.Lft1StationOrient.strTile p q b en) ∧
+      Tile.Construction.Orientation.Lft.input s' = Tile.Construction.Travel.TrvStationOrient.rot f
+          en.ind := by
   have hmem : Tile.Construction.Passes.Lift.Lft1StationOrient.strTile p q b en ∈
       Tile.Construction.Passes.Lift.CopyFamily.lftFamily.stock := by
-    rw [Tile.Construction.Passes.Lift.CopyFamily.lftFamily, Tile.Construction.Family.Family.stock_union]
+    rw [Tile.Construction.Passes.Lift.CopyFamily.lftFamily,
+        Tile.Construction.Family.Family.stock_union]
     apply Finset.mem_union_left
-    rw [Tile.Construction.Passes.Lift.Lft1Shear.lift1Family, Tile.Construction.Family.Family.stock_union]
+    rw [Tile.Construction.Passes.Lift.Lft1Shear.lift1Family,
+        Tile.Construction.Family.Family.stock_union]
     exact Finset.mem_union_left _
       (Tile.Construction.Passes.Lift.Lft1StationOrient.strTile_mem_station p q b en hen)
   let s' : Tile.Construction.Orientation.Lft.Src :=
     ⟨f, ⟨Tile.Construction.Passes.Lift.Lft1StationOrient.strTile p q b en, hmem⟩⟩
   have hface : en.t en.ind = some (Tile.Construction.Passes.Lift.Lift1J.inLab en) :=
     Tile.Construction.Passes.Lift.Lift1J.inFace_some
-      ((Tile.Construction.Passes.Lift.Lift1J.allShapes p b (Tile.Construction.Passes.Lift.Lft1Control.written q b)).ent en hen).1
+      ((Tile.Construction.Passes.Lift.Lift1J.allShapes p b
+          (Tile.Construction.Passes.Lift.Lft1Control.written q b)).ent en hen).1
   have hin : Tile.Construction.Passes.Lift.Lft1StationOrient.strTile p q b en en.ind =
-      some (Tile.Construction.Passes.Lift.Lift1J.spellG (Tile.Construction.Passes.Lift.Lift1J.tag p q b (Tile.Construction.Passes.Lift.Lift1J.inLab en))) := by
+      some (Tile.Construction.Passes.Lift.Lift1J.spellG (Tile.Construction.Passes.Lift.Lift1J.tag p
+          q b (Tile.Construction.Passes.Lift.Lift1J.inLab en))) := by
     rw [Tile.Construction.Passes.Lift.Lft1StationOrient.strTile_eq]
     simp only [Tile.Construction.Passes.Lift.Lift1J.relabel, hface, Option.map_some]
   have hrecv : Tile.Construction.Passes.Lift.LftCopyGrammar.RecvLft
-      (Tile.Construction.Passes.Lift.Lift1J.spellG (Tile.Construction.Passes.Lift.Lift1J.tag p q b (Tile.Construction.Passes.Lift.Lift1J.inLab en))) en.ind := by
+      (Tile.Construction.Passes.Lift.Lift1J.spellG (Tile.Construction.Passes.Lift.Lift1J.tag p q b
+          (Tile.Construction.Passes.Lift.Lift1J.inLab en))) en.ind := by
     refine Or.inl (Or.inl ⟨_, ⟨p, q, b, en, hen, en.ind, ?_⟩, rfl, ?_⟩)
     · simp only [Tile.Construction.Passes.Lift.Lift1J.relabel, hface, Option.map_some]
     · exact (Tile.Construction.Passes.Lift.Lift1J.recv_in p q b
-        (Tile.Construction.Passes.Lift.Lift1J.allShapes p b (Tile.Construction.Passes.Lift.Lft1Control.written q b)) en hen).2
+        (Tile.Construction.Passes.Lift.Lift1J.allShapes p b
+            (Tile.Construction.Passes.Lift.Lft1Control.written q b)) en hen).2
   have hind : Tile.Construction.Orientation.Lft.input0 s' = en.ind := by
     classical
     by_contra hne
@@ -131,7 +146,8 @@ theorem lftStation_src
     have bad := Tile.Construction.Passes.Lift.LftCopyGrammar.recvLft_functional _ _ _ hback hrecv
     exact Direction.opposite_ne_self en.ind bad
   refine ⟨s', rfl, ?_⟩
-  change Tile.Construction.Travel.TrvStationOrient.rot f (Tile.Construction.Orientation.Lft.input0 s') =
+  change Tile.Construction.Travel.TrvStationOrient.rot f
+      (Tile.Construction.Orientation.Lft.input0 s') =
     Tile.Construction.Travel.TrvStationOrient.rot f en.ind
   rw [hind]
 
@@ -140,33 +156,44 @@ theorem lftInitial_src (f : Fin 4) (p : Tile.Construction.Passes.Lift.Lift1J.Par
     ∃ s' : Tile.Construction.Orientation.Lft.Src,
       Tile.Construction.Orientation.Lft.tileRaw s' =
         Tile.Construction.Frames.Frozen.tile f
-          (Tile.Construction.Passes.Lift.Lft1Reader.readerTile p Tile.Construction.Passes.Lift.Lft1Control.initial false .lu) ∧
+          (Tile.Construction.Passes.Lift.Lft1Reader.readerTile p
+              Tile.Construction.Passes.Lift.Lft1Control.initial false .lu) ∧
       Tile.Construction.Orientation.Lft.input s' = zm := by
   obtain ⟨en, hh, hc, ht⟩ :=
     (Tile.Construction.Passes.Lift.Lift1J.allShapes p false
-      (Tile.Construction.Passes.Lift.Lft1Control.written Tile.Construction.Passes.Lift.Lft1Control.initial false)).head
+      (Tile.Construction.Passes.Lift.Lft1Control.written
+          Tile.Construction.Passes.Lift.Lft1Control.initial false)).head
   have hen : en ∈ Tile.Construction.Passes.Lift.Lift1J.ents p false
-      (Tile.Construction.Passes.Lift.Lft1Control.written Tile.Construction.Passes.Lift.Lft1Control.initial false) :=
+      (Tile.Construction.Passes.Lift.Lft1Control.written
+          Tile.Construction.Passes.Lift.Lft1Control.initial false) :=
     List.mem_of_mem_head? hh
   have hind : en.ind = zm := by
-    have annotated : en.ind = Tile.Construction.Passes.Lift.Lift1J.dirTo en.c Tile.Construction.Passes.Lift.Lift1J.parentC := by
-      change (Tile.Construction.Passes.Lift.Lift1J.annotate Tile.Construction.Passes.Lift.Lift1J.parentC
+    have annotated : en.ind = Tile.Construction.Passes.Lift.Lift1J.dirTo en.c
+        Tile.Construction.Passes.Lift.Lift1J.parentC := by
+      change (Tile.Construction.Passes.Lift.Lift1J.annotate
+          Tile.Construction.Passes.Lift.Lift1J.parentC
         (Tile.Construction.Passes.Lift.Lift1J.stationL p false
-          (Tile.Construction.Passes.Lift.Lft1Control.written Tile.Construction.Passes.Lift.Lft1Control.initial false))).head? =
+          (Tile.Construction.Passes.Lift.Lft1Control.written
+              Tile.Construction.Passes.Lift.Lft1Control.initial false))).head? =
             some en at hh
       cases moves : Tile.Construction.Passes.Lift.Lift1J.stationL p false
-          (Tile.Construction.Passes.Lift.Lft1Control.written Tile.Construction.Passes.Lift.Lft1Control.initial false) with
+          (Tile.Construction.Passes.Lift.Lft1Control.written
+              Tile.Construction.Passes.Lift.Lft1Control.initial false) with
       | nil => rw [moves] at hh; cases hh
       | cons m rest =>
           rw [moves] at hh
-          simp only [Tile.Construction.Passes.Lift.Lift1J.annotate, List.head?_cons, Option.some.injEq] at hh
+          simp only [Tile.Construction.Passes.Lift.Lift1J.annotate, List.head?_cons,
+              Option.some.injEq] at hh
           subst en
           rfl
     rw [hc] at annotated
     exact annotated.trans (by rfl)
-  have full : Tile.Construction.Passes.Lift.Lft1StationOrient.strTile p Tile.Construction.Passes.Lift.Lft1Control.initial false en =
-      Tile.Construction.Passes.Lift.Lft1Reader.readerTile p Tile.Construction.Passes.Lift.Lft1Control.initial false .lu := by
-    rw [Tile.Construction.Passes.Lift.Lft1StationOrient.strTile, ht, Tile.Construction.Passes.Lift.Lift1J.readerTile_eq]
+  have full : Tile.Construction.Passes.Lift.Lft1StationOrient.strTile p
+      Tile.Construction.Passes.Lift.Lft1Control.initial false en =
+      Tile.Construction.Passes.Lift.Lft1Reader.readerTile p
+          Tile.Construction.Passes.Lift.Lft1Control.initial false .lu := by
+    rw [Tile.Construction.Passes.Lift.Lft1StationOrient.strTile, ht,
+        Tile.Construction.Passes.Lift.Lift1J.readerTile_eq]
   obtain ⟨s', htile, hinput⟩ :=
     lftStation_src f p Tile.Construction.Passes.Lift.Lft1Control.initial false en hen
   refine ⟨s', htile.trans (congrArg (Tile.Construction.Frames.Frozen.tile f) full), ?_⟩

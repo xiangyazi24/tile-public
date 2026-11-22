@@ -38,7 +38,8 @@ set_option autoImplicit false
 namespace Tile.Construction.Return.CdInstalledRepair
 
 -- keep the generated inventory opaque; membership goes through the Inventory API.
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
 
 open Tile.ATAM Tile.Geometry
 open Tile.Checker.FiniteSingletonTrace
@@ -115,7 +116,8 @@ theorem cprime_ne_ain0 :
       inventoryTileAt Tile.Construction.Return.RoleData.ain0.val := by
   intro h
   have hshape := congrArg (fun t : RawTile => (t xm).isSome) h
-  have hain : (inventoryTileAt Tile.Construction.Return.RoleData.ain0.val xm).isSome = true := by decide +kernel
+  have hain : (inventoryTileAt Tile.Construction.Return.RoleData.ain0.val xm).isSome = true := by
+      decide +kernel
   simp only [cprime_xm, hain] at hshape
   cases hshape
 
@@ -602,7 +604,8 @@ theorem rotD_surjective (frame s : Fin 4) :
 def spellWire (frame s : Fin 4) (t : PhysicalTile 3 Wire) :
     PhysicalTile 3 String :=
   Tile.Construction.Frames.Frozen.tile frame (fun d =>
-    (t ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow s.val)).symm d)).map (wireName s))
+    (t ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow
+        s.val)).symm d)).map (wireName s))
 
 theorem spellWire_face (frame s : Fin 4) (t : PhysicalTile 3 Wire)
     (e : Direction 3) :
@@ -664,7 +667,8 @@ def konnSource : PhysicalTile 3 Wire := fun d =>
 /-- Each role is registered by six explicit projections of its named row.
     No decision procedure is applied to a table or stock. -/
 theorem row_source_role (r : Role) :
-    GlueLift.liftTile Tile.Construction.Return.SourceDecomposition.sourceName (inventoryTileAt (roleRow r).val) =
+    GlueLift.liftTile Tile.Construction.Return.SourceDecomposition.sourceName
+        (inventoryTileAt (roleRow r).val) =
       GlueLift.liftTile rawName (roleWire r) := by
   cases r with
   | c i =>
@@ -683,7 +687,8 @@ theorem row_source_role (r : Role) :
       fin_cases a <;> cases sign <;> decide +kernel
 
 theorem row_source_konn :
-    GlueLift.liftTile Tile.Construction.Return.SourceDecomposition.sourceName (inventoryTileAt row299.val) =
+    GlueLift.liftTile Tile.Construction.Return.SourceDecomposition.sourceName
+        (inventoryTileAt row299.val) =
       GlueLift.liftTile rawName konnSource := by
   funext d
   rcases d with ⟨a, sign⟩
@@ -713,17 +718,21 @@ theorem sourceTile?_some (i : Fin 305) :
 
 theorem repairTile?_some (i : Fin 305) :
     Tile.Construction.Return.SourceDecomposition.repairTile? i =
-      some (GlueLift.liftTile Tile.Construction.Return.SourceDecomposition.repairName (inventoryTileAt i.val)) := by
+      some (GlueLift.liftTile Tile.Construction.Return.SourceDecomposition.repairName
+          (inventoryTileAt i.val)) := by
   rw [Tile.Construction.Return.SourceDecomposition.repairTile?, sourceTile?_some, Option.map_some]
 
 private theorem repaired_mem_list (xs : List (Fin 305)) (i : Fin 305) (hi : i ∈ xs) :
-    GlueLift.liftTile Tile.Construction.Return.SourceDecomposition.repairName (inventoryTileAt i.val) ∈
-      (Tile.Construction.Family.Family.ofList (xs.filterMap Tile.Construction.Return.SourceDecomposition.repairTile?)).stock := by
+    GlueLift.liftTile Tile.Construction.Return.SourceDecomposition.repairName
+        (inventoryTileAt i.val) ∈
+      (Tile.Construction.Family.Family.ofList (xs.filterMap
+          Tile.Construction.Return.SourceDecomposition.repairTile?)).stock := by
   rw [Tile.Construction.Family.Family.stock_ofList, List.mem_toFinset, List.mem_filterMap]
   exact ⟨i, hi, repairTile?_some i⟩
 
 theorem roleRow_registered (r : Role) :
-    roleRow r ∈ Tile.Construction.Return.RoleData.realC ∨ roleRow r ∈ Tile.Construction.Return.RoleData.realD := by
+    roleRow r ∈ Tile.Construction.Return.RoleData.realC ∨ roleRow r ∈
+        Tile.Construction.Return.RoleData.realD := by
   cases r with
   | cont i =>
       right
@@ -740,7 +749,8 @@ theorem roleRow_registered (r : Role) :
       exact Or.inr hs
 
 theorem repaired_role_mem (r : Role) :
-    GlueLift.liftTile Tile.Construction.Return.SourceDecomposition.repairName (inventoryTileAt (roleRow r).val) ∈
+    GlueLift.liftTile Tile.Construction.Return.SourceDecomposition.repairName
+        (inventoryTileAt (roleRow r).val) ∈
       Tile.Construction.Return.SourceDecomposition.repair194.stock := by
   apply (Tile.Construction.Return.SourceDecomposition.repair_mem_iff _).mpr
   rcases roleRow_registered r with hC | hD
@@ -748,14 +758,18 @@ theorem repaired_role_mem (r : Role) :
   · exact Or.inr (Or.inr (repaired_mem_list _ _ hD))
 
 theorem repaired_konn_mem :
-    GlueLift.liftTile Tile.Construction.Return.SourceDecomposition.repairName (inventoryTileAt row299.val) ∈
+    GlueLift.liftTile Tile.Construction.Return.SourceDecomposition.repairName
+        (inventoryTileAt row299.val) ∈
       Tile.Construction.Return.SourceDecomposition.repair194.stock := by
   have hr : row299 ∈ Tile.Construction.Return.RoleData.walk11Continuation := by
-    simp [row299, Tile.Construction.Return.RoleData.walk11Continuation, Tile.Construction.Return.RoleData.emitRepair,
-      Tile.Construction.Return.RoleData.walkSpans, Tile.Construction.Return.RoleData.RepairSpan.rows]
+    simp [row299, Tile.Construction.Return.RoleData.walk11Continuation,
+        Tile.Construction.Return.RoleData.emitRepair,
+      Tile.Construction.Return.RoleData.walkSpans,
+          Tile.Construction.Return.RoleData.RepairSpan.rows]
   have hm := repaired_mem_list _ _ hr
   have hn :
-      some (GlueLift.liftTile Tile.Construction.Return.SourceDecomposition.repairName (inventoryTileAt row299.val)) ≠
+      some (GlueLift.liftTile Tile.Construction.Return.SourceDecomposition.repairName
+          (inventoryTileAt row299.val)) ≠
         Tile.Construction.Return.SourceDecomposition.retAin0? := by
     rw [Tile.Construction.Return.SourceDecomposition.retAin0?, repairTile?_some]
     intro h
@@ -763,10 +777,12 @@ theorem repaired_konn_mem :
       (Option.some.inj h)
     -- The two `zm` faces are closed facts checked by the kernel (the original `change true =
     -- false at he` made the elaborator evaluate both tiles).
-    have h1 : ((GlueLift.liftTile Tile.Construction.Return.SourceDecomposition.repairName (inventoryTileAt row299.val))
+    have h1 : ((GlueLift.liftTile Tile.Construction.Return.SourceDecomposition.repairName
+        (inventoryTileAt row299.val))
         zm).isSome = true := by decide +kernel
     have h2 : ((GlueLift.liftTile Tile.Construction.Return.SourceDecomposition.repairName
-        (inventoryTileAt Tile.Construction.Return.RoleData.ain0.val)) zm).isSome = false := by decide +kernel
+        (inventoryTileAt Tile.Construction.Return.RoleData.ain0.val)) zm).isSome = false := by
+            decide +kernel
     simp only [h1, h2] at he
     cases he
   exact (Tile.Construction.Return.SourceDecomposition.repair_mem_iff _).mpr (Or.inl ⟨hm, hn⟩)
@@ -805,13 +821,15 @@ theorem fCS'_gate (s : Fin 4)
     fCS' s g gateTile = Tile.Construction.Frames.FrozenBgateSides.key s 2 := by
   classical
   rw [fCS'_off s g _ gate_ne_konn]
-  simp only [Tile.Construction.Family.GateFibre3.fCS, if_neg (Ne.symm (role_ne_gate (.c 0))), if_true]
+  simp only [Tile.Construction.Family.GateFibre3.fCS, if_neg (Ne.symm (role_ne_gate (.c 0))),
+      if_true]
 
 /-- The fifty typed C′/D′ roles cannot be any of the six removed P5
 terminal-fork keys. This finite check reads only their literal physical faces,
 not the installed catalog. -/
 private theorem spellCD_role_not_delete6 (s : Fin 4) (r : Role) :
-    ¬ Tile.Construction.Prefix.ProbeTailForkReplacementDesign.Delete6 (spellCD 2 s (sourceFaces r)) := by
+    ¬ Tile.Construction.Prefix.ProbeTailForkReplacementDesign.Delete6
+        (spellCD 2 s (sourceFaces r)) := by
   fin_cases s <;> revert r <;> decide +kernel
 
 /-- The repaired RET row used for KONN survives the P5 key replacement. -/
@@ -832,13 +850,15 @@ private theorem konnCarrier_not_delete6 (s : Fin 4) :
 
 /-- The side gate's concrete faces distinguish it from the removed forks. -/
 private theorem sideGate_not_delete6 (s : Fin 4) :
-    ¬ Tile.Construction.Prefix.ProbeTailForkReplacementDesign.Delete6 (Tile.Construction.Frames.FrozenBgateSides.key s 2) := by
+    ¬ Tile.Construction.Prefix.ProbeTailForkReplacementDesign.Delete6
+        (Tile.Construction.Frames.FrozenBgateSides.key s 2) := by
   fin_cases s <;> decide +kernel
 
 /-- The same reference-tile split as native_rt_installed supplies physical
 key preservation without a new premise on the public installation theorem. -/
 theorem native_rt_not_delete6 (hstart : StartShape) (s : Fin 4) (a : RT) :
-    ¬ Tile.Construction.Prefix.ProbeTailForkReplacementDesign.Delete6 (fCS' s (spellCD 2 s) (tileOf a)) := by
+    ¬ Tile.Construction.Prefix.ProbeTailForkReplacementDesign.Delete6
+        (fCS' s (spellCD 2 s) (tileOf a)) := by
   cases a with
   | role r =>
       rw [show tileOf (.role r) = sourceFaces r from rfl, fCS'_role hstart]
@@ -894,7 +914,8 @@ private theorem map_hit {A B : Type} (f : A → B) (hf : Function.Injective f)
 
 def gateLaunch (s : Fin 4) : String :=
   Tile.Construction.Frames.Frozen.label (Tile.Construction.Frames.FrozenBgateSides.totalFrame s 2)
-    (Tile.Construction.Frames.FrozenBgate.bfLaunch (Tile.Construction.Frames.FrozenBgateSides.totalFrame s 2))
+    (Tile.Construction.Frames.FrozenBgate.bfLaunch
+        (Tile.Construction.Frames.FrozenBgateSides.totalFrame s 2))
 
 /-- The source-shaped gate has exactly its RET input and its BF output. -/
 theorem gate_face (s : Fin 4) (e : Direction 3) :

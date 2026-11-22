@@ -13,16 +13,16 @@ public import Tile.Construction.Select.Table
 # The physical SELECT pass on any certified BF table (P9/P11/I2)
 
 SELECT makes the take/skip choice at each LIVE flag (R1_SA of the flag's `p4`
-bit station).  Its automaton (`Tile.Construction.Passes.Out.CarriedWord.selectStep`/`SState`, keyed by the
-grammar phase and the SELECT-state signature `sig`) reads no side parameter
+bit station).  Its automaton (`Tile.Construction.Passes.Out.CarriedWord.selectStep`/`SState`, keyed
+by the grammar phase and the SELECT-state signature `sig`) reads no side parameter
 `d`: only the table state numbers differ across the eight `(side, parity)`
 tables (`gen_round5_bf_side_lean.py`'s `selCode`), the same way `alignCode` /
 `paceCode` do for ALIGN/PACE.  This module packages the SELECT symbol, end and
 header checks as a structure `BFSelectTable`, layered on top of `BFTable`
 (P11's ALIGN/PACE record), and proves the whole physical SELECT pass once, for
 every inhabitant of `BFSelectTable` — the table-generic form of the pass
-theorem `Tile.Construction.Select.PhysicalCarriedWord.BF` proves directly on the side-`0`, parity-`e`
-table.
+theorem `Tile.Construction.Select.PhysicalCarriedWord.BF` proves directly on the side-`0`,
+parity-`e` table.
 
 ## Main results
 
@@ -219,7 +219,8 @@ theorem selFromCode {ct : SelCode} {kAlign : ℕ} (h1 : D.selStepCheckB ct = tru
         rw [actBitsF_append acts body q outb qb hbody]
         simp [actBitsF, selectStep]
       have hend := List.all_eq_true.mp h2 _ (mem_of_lookupCode hcf)
-      have hend' := List.all_eq_true.mp hend (isTake (acts qb.ord)) (by cases isTake (acts qb.ord) <;> simp)
+      have hend' := List.all_eq_true.mp hend (isTake (acts qb.ord))
+          (by cases isTake (acts qb.ord) <;> simp)
       simp only [Bool.and_eq_true, beq_iff_eq] at hend'
       obtain ⟨hEw, hEk⟩ := hend'
       rw [← D.tableScan_fst, hbits, D.tableScan_append, hscan]
@@ -251,7 +252,8 @@ theorem flagSyms_sel (L : Bool) : ∀ (i : ℕ) (ms : List Mark),
 
 /-- Every symbol of the carried word SELECT reads (only `LIVE` marked) is in
 the SELECT alphabet. -/
-theorem rowF_sel (c : Content) (lv : ℕ × Fin 4) : ∀ x ∈ rowF c (selInMarks lv), x ∈ selAlphabetF := by
+theorem rowF_sel (c : Content) (lv : ℕ × Fin 4) : ∀ x ∈ rowF c (selInMarks lv), x ∈
+    selAlphabetF := by
   have hseg : ∀ r, ∀ x ∈ segsOf c (some lv) none none r, x ∈ selAlphabetF := by
     intro r x hx
     simp only [segsOf, segSyms, List.mem_append, List.mem_cons] at hx
@@ -259,7 +261,8 @@ theorem rowF_sel (c : Content) (lv : ℕ × Fin 4) : ∀ x ∈ rowF c (selInMark
     all_goals first
       | (subst h; cases decide (some lv = some (r, _)) <;> simp [selAlphabetF, alphabet])
       | exact flagSyms_sel _ 0 _ x h
-  have hcb : ∀ (i : ℕ) (cs : List (List (Bool × Bool))), ∀ x ∈ cbSyms none i cs, x ∈ selAlphabetF := by
+  have hcb : ∀ (i : ℕ) (cs : List (List (Bool × Bool))), ∀ x ∈ cbSyms none i cs, x ∈
+      selAlphabetF := by
     intro i cs
     induction cs generalizing i with
     | nil => simp [cbSyms]
@@ -302,8 +305,8 @@ open Tile.Construction.Select.TraceTable (Rec recTree TreeOK keyT keyT_eq)
 /-! ## The SELECT checks with logarithmic lookups
 
 The SELECT symbol and end checks with the table read from the record tree and the codes found by
-binary search (`Tile.Construction.Select.Fast`): a reduced certificate, sound by `Data.selStepCheckB_of_fast`
-and `Data.selEndCheckB_eq_tree`. -/
+binary search (`Tile.Construction.Select.Fast`): a reduced certificate, sound by
+`Data.selStepCheckB_of_fast` and `Data.selEndCheckB_eq_tree`. -/
 
 /-- `Data.selRowB` with the table read from the record tree and the code found by binary
 search. -/

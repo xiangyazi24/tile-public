@@ -18,9 +18,11 @@ namespace Tile.Construction.Passes.Lift.SemanticSchedule
 noncomputable section
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace
 open Tile.Checker.TreeStock Tile.Gadgets.Competition
-open Tile.Construction.Passes.Driver Tile.Construction.Prefix.PrefixReader Tile.Construction.Prefix.Q6serGen
+open Tile.Construction.Passes.Driver Tile.Construction.Prefix.PrefixReader
+open Tile.Construction.Prefix.Q6serGen
 open Tile.Construction.Prefix.Station Tile.Construction.Prefix.StationHandoffTransition
-open Tile.Construction.Passes.Lift.SemanticWord Tile.Construction.Passes.Lift.SemanticDeliveredGeometry
+open Tile.Construction.Passes.Lift.SemanticWord
+open Tile.Construction.Passes.Lift.SemanticDeliveredGeometry
 open Tile.Construction.Native.ProbeTailLawU (refP5 refP5_glue)
 
 attribute [local irreducible] Tile.Construction.Platform.TileNumbering.platform
@@ -80,7 +82,8 @@ theorem pass_positions (T : System 3 String) (S : System 3 Tile.Construction.Pre
               System.Placement.position =
             ((q6serDriver.stationSchedule S q b w.length).map
               System.Placement.position).map (Position.translate v) := by
-        simpa only [station, Tile.Construction.Passes.Driver.Driver.stationSchedule, Tile.Construction.Passes.Driver.Driver.placed, List.map_map,
+        simpa only [station, Tile.Construction.Passes.Driver.Driver.stationSchedule,
+            Tile.Construction.Passes.Driver.Driver.placed, List.map_map,
           Function.comp_def, Move.toPlacement_position, translateMove, q6serDriver,
           Position.translate_translate] using hmap
       rw [pass, Tile.Construction.Passes.Driver.Driver.passSchedule_cons q6serDriver S q b w]
@@ -101,7 +104,8 @@ theorem follow_pass_nodup {d : Nat} {A : Type*} [DecidableEq A]
   induction w generalizing s with
   | nil => exact List.nodup_nil
   | cons b w ih =>
-      rw [Tile.Construction.Passes.Driver.Driver.passSchedule_cons, List.map_append, List.nodup_append]
+      rw [Tile.Construction.Passes.Driver.Driver.passSchedule_cons, List.map_append,
+          List.nodup_append]
       have ht : ((D.template s b).map Prod.fst).Nodup := by
         have h := O.nodup s b false (by intro h; cases h)
         rw [List.map_append, List.nodup_append] at h
@@ -109,13 +113,15 @@ theorem follow_pass_nodup {d : Nat} {A : Type*} [DecidableEq A]
       have hstation : ((D.stationSchedule S s b w.length).map
           System.Placement.position).Nodup := by
         have h := ht.map (Position.translate_injective (D.origin w.length))
-        simpa only [Tile.Construction.Passes.Driver.Driver.stationSchedule, Tile.Construction.Passes.Driver.Driver.placed, List.map_map,
+        simpa only [Tile.Construction.Passes.Driver.Driver.stationSchedule,
+            Tile.Construction.Passes.Driver.Driver.placed, List.map_map,
           Function.comp_def, Move.toPlacement_position, translateMove] using h
       refine ⟨hstation, ih (D.step s b), ?_⟩
       intro p hp q hq heq
       obtain ⟨pl, hpl, rfl⟩ := List.mem_map.mp hp
       obtain ⟨pl', hpl', rfl⟩ := List.mem_map.mp hq
-      simp only [Tile.Construction.Passes.Driver.Driver.stationSchedule, Tile.Construction.Passes.Driver.Driver.placed, List.mem_map] at hpl
+      simp only [Tile.Construction.Passes.Driver.Driver.stationSchedule,
+          Tile.Construction.Passes.Driver.Driver.placed, List.mem_map] at hpl
       obtain ⟨_, ⟨a, ha, rfl⟩, rfl⟩ := hpl
       obtain ⟨t, ht, a', ha', rfl⟩ := (D.mem_passSchedule S (D.step s b) w pl').mp hpl'
       have hlt := D.stations_length_lt (D.step s b) w t ht

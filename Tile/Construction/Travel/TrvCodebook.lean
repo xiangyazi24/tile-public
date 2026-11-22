@@ -268,7 +268,8 @@ theorem term_symbol (index : Nat) (position : Bool) (symbol : Sym)
       cases hp : prog index with
       | none => simp [hp] at good
       | some program =>
-        cases program <;> simp only [PK.isTdn,exitKey,phi,scanRow,postRow,termRow,↓reduceIte] <;> rfl
+        cases program <;> simp only [PK.isTdn,exitKey,phi,scanRow,postRow,termRow,
+                            ↓reduceIte] <;> rfl
 
 /-- Only n/dly/tdm are actual scan programs. Each valid input is a
 canonical BIT or separator, with all source flag values retained. -/

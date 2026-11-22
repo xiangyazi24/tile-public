@@ -29,35 +29,44 @@ open Tile.Construction.Passes.Fan.StructuralGuide (Pt polyline axisSegment)
 
 /-- Bay 0: the north-shifted end of the store terminal. -/
 theorem store_zero_mem (p : Bool) (s : Tile.Construction.Passes.Fan.Core.State) (b : Bool) :
-    pos 2 (Tile.Construction.Passes.Fan.StructuralExcursion.storedY (Tile.Construction.Passes.Fan.StructuralMachine.output s b).1) 0 ∈
+    pos 2 (Tile.Construction.Passes.Fan.StructuralExcursion.storedY
+        (Tile.Construction.Passes.Fan.StructuralMachine.output s b).1) 0 ∈
       (Tile.Construction.Passes.Fan.Station.nativeStorePiece p s b).map Prod.fst := by
-  have hraw : pos 2 (Tile.Construction.Passes.Fan.StructuralStore.sourceStoreY (Tile.Construction.Passes.Fan.StructuralMachine.output s b).1) 0 ∈
+  have hraw : pos 2 (Tile.Construction.Passes.Fan.StructuralStore.sourceStoreY
+      (Tile.Construction.Passes.Fan.StructuralMachine.output s b).1) 0 ∈
       (Tile.Construction.Passes.Fan.StructuralStore.rawStorePiece p s b).map Prod.fst := by
     unfold Tile.Construction.Passes.Fan.StructuralStore.rawStorePiece
     simp only [List.map_append, List.mem_append]
     right
-    cases p <;> simp [Tile.Construction.Passes.Fan.StructuralStore.evenTerminal, Tile.Construction.Passes.Fan.StructuralStore.oddTerminal]
+    cases p <;> simp [Tile.Construction.Passes.Fan.StructuralStore.evenTerminal,
+        Tile.Construction.Passes.Fan.StructuralStore.oddTerminal]
   obtain ⟨⟨q, t⟩, hmem, hq⟩ := List.mem_map.mp hraw
   simp only at hq
   subst hq
   rw [List.mem_map]
   refine ⟨(Tile.Construction.Passes.Fan.Station.northShift
-      (Tile.Construction.Passes.Fan.StructuralStore.sourceStoreY (Tile.Construction.Passes.Fan.StructuralMachine.output s b).1)
-      (pos 2 (Tile.Construction.Passes.Fan.StructuralStore.sourceStoreY (Tile.Construction.Passes.Fan.StructuralMachine.output s b).1) 0),
+      (Tile.Construction.Passes.Fan.StructuralStore.sourceStoreY
+          (Tile.Construction.Passes.Fan.StructuralMachine.output s b).1)
+      (pos 2 (Tile.Construction.Passes.Fan.StructuralStore.sourceStoreY
+          (Tile.Construction.Passes.Fan.StructuralMachine.output s b).1) 0),
     Tile.Construction.Passes.Fan.Station.changedStoreTile p s b
-      (pos 2 (Tile.Construction.Passes.Fan.StructuralStore.sourceStoreY (Tile.Construction.Passes.Fan.StructuralMachine.output s b).1) 0) t), ?_, ?_⟩
+      (pos 2 (Tile.Construction.Passes.Fan.StructuralStore.sourceStoreY
+          (Tile.Construction.Passes.Fan.StructuralMachine.output s b).1) 0) t), ?_, ?_⟩
   · unfold Tile.Construction.Passes.Fan.Station.nativeStorePiece
     refine List.mem_flatMap.mpr ⟨_, hmem, ?_⟩
     dsimp only
     split_ifs <;> simp
   · cases (Tile.Construction.Passes.Fan.StructuralMachine.output s b).1 <;> funext d <;> fin_cases d <;>
-      simp [Tile.Construction.Passes.Fan.Station.northShift, Tile.Construction.Passes.Fan.StructuralStore.sourceStoreY,
+      simp [Tile.Construction.Passes.Fan.Station.northShift,
+          Tile.Construction.Passes.Fan.StructuralStore.sourceStoreY,
         Tile.Construction.Passes.Fan.StructuralExcursion.storedY, pos]
 
 theorem excursion_mem (w : Tile.Construction.Passes.Fan.StructuralMachine.Output) (q : Pt)
-    (h : q ∈ Tile.Construction.Passes.Fan.StructuralExcursion.excursionPoints w) (p : Bool) (s : Tile.Construction.Passes.Fan.Core.State)
+    (h : q ∈ Tile.Construction.Passes.Fan.StructuralExcursion.excursionPoints w) (p : Bool)
+        (s : Tile.Construction.Passes.Fan.Core.State)
     (b : Bool) (hw : Tile.Construction.Passes.Fan.StructuralMachine.output s b = w) :
-    pos q.1 q.2.1 q.2.2 ∈ (Tile.Construction.Passes.Fan.StructuralExcursion.excursionPiece p s b).map Prod.fst := by
+    pos q.1 q.2.1 q.2.2 ∈ (Tile.Construction.Passes.Fan.StructuralExcursion.excursionPiece p s
+        b).map Prod.fst := by
   subst hw
   obtain ⟨i, hi⟩ := List.mem_iff_get.mp h
   unfold Tile.Construction.Passes.Fan.StructuralExcursion.excursionPiece
@@ -72,42 +81,59 @@ theorem store_one_mem (w : Tile.Construction.Passes.Fan.StructuralMachine.Output
     ((2 : Int), Tile.Construction.Passes.Fan.StructuralExcursion.storedY w.2.1, (-21 : Int)) ∈
       Tile.Construction.Passes.Fan.StructuralExcursion.excursionPoints w := by
   unfold Tile.Construction.Passes.Fan.StructuralExcursion.excursionPoints
-  exact Tile.Construction.Passes.Delay.FinalCells.seg_mem _ 3 (2, Tile.Construction.Passes.Fan.StructuralExcursion.approachY w.2.1, -21)
+  exact Tile.Construction.Passes.Delay.FinalCells.seg_mem _ 3
+      (2, Tile.Construction.Passes.Fan.StructuralExcursion.approachY w.2.1, -21)
     (2, Tile.Construction.Passes.Fan.StructuralExcursion.storedY w.2.1, -21) rfl rfl _
     (Tile.Construction.Passes.Delay.FinalCells.y_mem _ _ _ _ _ (by
-      cases w.2.1 <;> simp [Tile.Construction.Passes.Fan.StructuralExcursion.approachY, Tile.Construction.Passes.Fan.StructuralExcursion.storedY]))
+      cases w.2.1 <;> simp [Tile.Construction.Passes.Fan.StructuralExcursion.approachY,
+          Tile.Construction.Passes.Fan.StructuralExcursion.storedY]))
 
 theorem store_two_mem (w : Tile.Construction.Passes.Fan.StructuralMachine.Output) :
     ((2 : Int), Tile.Construction.Passes.Fan.StructuralExcursion.storedY w.2.2, (-42 : Int)) ∈
       Tile.Construction.Passes.Fan.StructuralExcursion.excursionPoints w := by
   unfold Tile.Construction.Passes.Fan.StructuralExcursion.excursionPoints
-  exact Tile.Construction.Passes.Delay.FinalCells.seg_mem _ 7 (2, Tile.Construction.Passes.Fan.StructuralExcursion.approachY w.2.2, -42)
+  exact Tile.Construction.Passes.Delay.FinalCells.seg_mem _ 7
+      (2, Tile.Construction.Passes.Fan.StructuralExcursion.approachY w.2.2, -42)
     (2, Tile.Construction.Passes.Fan.StructuralExcursion.storedY w.2.2, -42) rfl rfl _
     (Tile.Construction.Passes.Delay.FinalCells.y_mem _ _ _ _ _ (by
-      cases w.2.2 <;> simp [Tile.Construction.Passes.Fan.StructuralExcursion.approachY, Tile.Construction.Passes.Fan.StructuralExcursion.storedY]))
+      cases w.2.2 <;> simp [Tile.Construction.Passes.Fan.StructuralExcursion.approachY,
+          Tile.Construction.Passes.Fan.StructuralExcursion.storedY]))
 
 /-- **FAN station store cells.** Every bay's output bit is stored by the station. -/
-theorem store_bay_mem (p : Bool) (s : Tile.Construction.Passes.Fan.Core.State) (b : Bool) (k : Fin 3) :
+theorem store_bay_mem (p : Bool) (s : Tile.Construction.Passes.Fan.Core.State) (b : Bool)
+    (k : Fin 3) :
     pos 2 (Tile.Construction.Passes.Fan.StructuralExcursion.storedY
-        (Tile.Construction.Passes.Fan.StructuralWord.bayBit k (Tile.Construction.Passes.Fan.StructuralMachine.output s b))) (Tile.Construction.Passes.Fan.Core.bayZ k) ∈
+        (Tile.Construction.Passes.Fan.StructuralWord.bayBit k
+            (Tile.Construction.Passes.Fan.StructuralMachine.output s b)))
+            (Tile.Construction.Passes.Fan.Core.bayZ k) ∈
       (Tile.Construction.Passes.Fan.Station.stationPiece p s b).map Prod.fst := by
-  unfold Tile.Construction.Passes.Fan.Station.stationPiece Tile.Construction.Passes.Fan.Station.nativeStationPiece
+  unfold Tile.Construction.Passes.Fan.Station.stationPiece
+      Tile.Construction.Passes.Fan.Station.nativeStationPiece
   simp only [List.map_append, List.mem_append]
   left; left
   fin_cases k
   · left; left; right
-    simpa [Tile.Construction.Passes.Fan.StructuralWord.bayBit, Tile.Construction.Passes.Fan.Core.bayZ] using store_zero_mem p s b
+    simpa [Tile.Construction.Passes.Fan.StructuralWord.bayBit,
+        Tile.Construction.Passes.Fan.Core.bayZ] using store_zero_mem p s b
   · left; right
-    have h := excursion_mem _ _ (store_one_mem (Tile.Construction.Passes.Fan.StructuralMachine.output s b)) p s b rfl
-    simpa [Tile.Construction.Passes.Fan.StructuralWord.bayBit, Tile.Construction.Passes.Fan.Core.bayZ] using h
+    have h :=
+        excursion_mem _ _ (store_one_mem (Tile.Construction.Passes.Fan.StructuralMachine.output s
+        b)) p s b rfl
+    simpa [Tile.Construction.Passes.Fan.StructuralWord.bayBit,
+        Tile.Construction.Passes.Fan.Core.bayZ] using h
   · left; right
-    have h := excursion_mem _ _ (store_two_mem (Tile.Construction.Passes.Fan.StructuralMachine.output s b)) p s b rfl
-    simpa [Tile.Construction.Passes.Fan.StructuralWord.bayBit, Tile.Construction.Passes.Fan.Core.bayZ] using h
+    have h :=
+        excursion_mem _ _ (store_two_mem (Tile.Construction.Passes.Fan.StructuralMachine.output s
+        b)) p s b rfl
+    simpa [Tile.Construction.Passes.Fan.StructuralWord.bayBit,
+        Tile.Construction.Passes.Fan.Core.bayZ] using h
 
 /-- The FAN output at a column is the transition output at that column's state. -/
-theorem fanRun_getElem (s : Tile.Construction.Passes.Fan.Core.State) (w : List Bool) (c : Nat) (hc : c < w.length) :
+theorem fanRun_getElem (s : Tile.Construction.Passes.Fan.Core.State) (w : List Bool) (c : Nat)
+    (hc : c < w.length) :
     (Tile.Construction.Passes.Fan.StructuralWord.fanRun s w).1[c]? =
-      some (Tile.Construction.Passes.Fan.StructuralMachine.output (Tile.Construction.Passes.Fan.StructuralWord.fanRun s (w.take c)).2 (w[c]'hc)) := by
+      some (Tile.Construction.Passes.Fan.StructuralMachine.output
+          (Tile.Construction.Passes.Fan.StructuralWord.fanRun s (w.take c)).2 (w[c]'hc)) := by
   have e : w = w.take c ++ (w[c]'hc) :: w.drop (c + 1) := by
     conv_lhs => rw [← List.take_append_drop c w]
     rw [List.drop_eq_getElem_cons hc]
@@ -124,7 +150,8 @@ def stopIndex (k : Fin 3) : Nat := if k.val = 0 then 33 else if k.val = 1 then 7
 theorem stop_before_fork :
     ∀ (i : Fin (Tile.Construction.Passes.Fan.Route.headPoints (-1)).length) (k : Fin 3),
       Tile.Construction.Passes.Fan.Route.forkBay (-1)
-        (Tile.Construction.Passes.Fan.Route.point (Tile.Construction.Passes.Fan.Route.headPoints (-1)) i) = some k →
+        (Tile.Construction.Passes.Fan.Route.point (Tile.Construction.Passes.Fan.Route.headPoints
+            (-1)) i) = some k →
       stopIndex k < i.val := by
   decide +kernel
 
@@ -135,10 +162,13 @@ theorem stop_point :
 
 section Actual
 
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
 open Tile.Construction.Passes.Out.OutgoingSource
-open Tile.Construction.Passes.Fan.OutgoingExitCapCover Tile.Construction.Passes.Fan.OutgoingCoordinates
+open Tile.Construction.Passes.Fan.OutgoingExitCapCover
+open Tile.Construction.Passes.Fan.OutgoingCoordinates
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
   {hseed : code.seed.length = 1}
@@ -253,7 +283,8 @@ theorem fanReset_last_station {raw : RawSkeleton history} {N : Nat}
       generalize hparent : (T.1 parent hpN).source = parentSource at edge
       cases edge with
       | selectDispatch old choice after oldRoot oldPhase oldColumn oldTrace oldPiece
-          body last word sender job version anchor side parity frame zero columnZero first pending =>
+          body last word sender job version anchor side parity frame zero columnZero first
+              pending =>
         rw [hpiece] at oldPiece
         cases oldPiece
       | dispatch before after successor =>
@@ -297,7 +328,8 @@ theorem fanStation_earlier_column {raw : RawSkeleton history} {N : Nat}
       generalize hparent : (T.1 parent hpN).source = parentSource at edge
       cases edge with
       | selectDispatch old choice after oldRoot oldPhase oldColumn oldTrace oldPiece
-          body last word sender job version anchor side parity frame zero columnZero first pending =>
+          body last word sender job version anchor side parity frame zero columnZero first
+              pending =>
         rw [hpiece] at oldPiece
         cases oldPiece
       | dispatch before after successor =>
@@ -407,15 +439,22 @@ theorem fan_nonparent_cover {raw : RawSkeleton history} {N : Nat}
     obtain ⟨s, hs, station, stationBefore, stationReg, stationSource, stationLast⟩ :=
       fanReset_completed_station T r hr reset resetReg root live resetSource ⟨cv, hc'⟩
     have hbit : (root.bayWord bay gate.parent).bits.get column =
-        Tile.Construction.Passes.Fan.StructuralWord.bayBit bay (Tile.Construction.Passes.Fan.StructuralMachine.output (root.fanStateAt cv)
+        Tile.Construction.Passes.Fan.StructuralWord.bayBit bay
+            (Tile.Construction.Passes.Fan.StructuralMachine.output (root.fanStateAt cv)
           (root.fanWord.bits[cv]'hc')) := by
-      have e := fanRun_getElem Tile.Construction.Passes.Fan.StructuralWord.fanInit root.fanWord.bits cv hc'
-      have e2 : ((Tile.Construction.Passes.Fan.StructuralWord.fanRun Tile.Construction.Passes.Fan.StructuralWord.fanInit
-          root.fanWord.bits).1)[column.val]? = some (Tile.Construction.Passes.Fan.StructuralMachine.output (root.fanStateAt cv)
+      have e := fanRun_getElem Tile.Construction.Passes.Fan.StructuralWord.fanInit root.fanWord.bits
+          cv hc'
+      have e2 : ((Tile.Construction.Passes.Fan.StructuralWord.fanRun
+          Tile.Construction.Passes.Fan.StructuralWord.fanInit
+          root.fanWord.bits).1)[column.val]? =
+              some (Tile.Construction.Passes.Fan.StructuralMachine.output (root.fanStateAt cv)
           (root.fanWord.bits[cv]'hc')) := by rw [hcv]; exact e
-      have e3 : ((Tile.Construction.Passes.Fan.StructuralWord.fanRun Tile.Construction.Passes.Fan.StructuralWord.fanInit
-          root.fanWord.bits).1.map (Tile.Construction.Passes.Fan.StructuralWord.bayBit bay))[column.val]? =
-          some (Tile.Construction.Passes.Fan.StructuralWord.bayBit bay (Tile.Construction.Passes.Fan.StructuralMachine.output (root.fanStateAt cv)
+      have e3 : ((Tile.Construction.Passes.Fan.StructuralWord.fanRun
+          Tile.Construction.Passes.Fan.StructuralWord.fanInit
+          root.fanWord.bits).1.map (Tile.Construction.Passes.Fan.StructuralWord.bayBit
+              bay))[column.val]? =
+          some (Tile.Construction.Passes.Fan.StructuralWord.bayBit bay
+              (Tile.Construction.Passes.Fan.StructuralMachine.output (root.fanStateAt cv)
             (root.fanWord.bits[cv]'hc'))) := by
         rw [List.getElem?_map, e2]; rfl
       simp only [List.get_eq_getElem, Dispatch.Root.bayWord, WordVersion.write]
@@ -426,15 +465,18 @@ theorem fan_nonparent_cover {raw : RawSkeleton history} {N : Nat}
       change need.position ∈ station.source.moves.map (fun m => station.source.frame.place m.1)
       rw [stationSource]
       refine List.mem_map.mpr ⟨(Position.translate (stationOrigin
-        (Tile.Construction.Passes.Fan.Driver.fanDriver root.fanParity) root.fanWord.bits.length cv) m0.1,
+        (Tile.Construction.Passes.Fan.Driver.fanDriver root.fanParity) root.fanWord.bits.length cv)
+            m0.1,
         Dispatch.fanTile root.side m0.2), ?_, ?_⟩
       · exact List.mem_map.mpr ⟨m0, hm0, rfl⟩
       · rw [hneed]
-        change root.fanFrame.place _ = (root.fanFrame.shift (pos 0 17 (Tile.Construction.Passes.Fan.Core.bayZ bay))).place _
+        change root.fanFrame.place _ = (root.fanFrame.shift
+            (pos 0 17 (Tile.Construction.Passes.Fan.Core.bayZ bay))).place _
         rw [Tile.Construction.Tower.PredCell.shift_place, hbit, hm0eq, hcv, bayWord_length,
           Tile.Construction.Passes.Fup.Links.stationOrigin_pos rfl hc', columnOrigin_eq _ _ hc']
         congr 1
-        cases (Tile.Construction.Passes.Fan.StructuralWord.bayBit bay (Tile.Construction.Passes.Fan.StructuralMachine.output (root.fanStateAt cv)
+        cases (Tile.Construction.Passes.Fan.StructuralWord.bayBit bay
+            (Tile.Construction.Passes.Fan.StructuralMachine.output (root.fanStateAt cv)
           (root.fanWord.bits[cv]'hc'))) <;> funext axis <;> fin_cases axis <;>
           simp [Position.translate, pos, Tile.Construction.Passes.Fan.StructuralExcursion.storedY,
             Tile.Construction.Passes.Delay.Driver.readGuard] <;> omega
@@ -442,12 +484,14 @@ theorem fan_nonparent_cover {raw : RawSkeleton history} {N : Nat}
     obtain ⟨a, haN, writer, noLater, writerReg, writerSource, writerSite⟩ :=
       completed_fan_writer T s hs station stationReg root allowed stationLast need.position listed
     have ha : history.rank a < history.rank c :=
-      lt_of_le_of_lt noLater (lt_trans stationBefore (lt_trans resetBefore (lt_trans headBefore hg)))
+      lt_of_le_of_lt noLater (lt_trans stationBefore (lt_trans resetBefore
+          (lt_trans headBefore hg)))
     exact cover a ha writer writerReg (writerSource ▸ allowed) writerSite
   · -- exit: the completed reset
     have kind : match need.kind with | .exit _ _ | .cap => True | _ => False := by
       rw [hneed]; trivial
-    have resetMember := Tile.Construction.Passes.Fan.OutgoingExitCapGeometry.bay_exit_cap_reset_member root live bay
+    have resetMember :=
+        Tile.Construction.Passes.Fan.OutgoingExitCapGeometry.bay_exit_cap_reset_member root live bay
       gate.parent need inStrip kind
     have listed : need.position ∈ reset.source.moves.map (fun m => reset.frame.place m.1) := by
       change need.position ∈ reset.source.moves.map (fun m => reset.source.frame.place m.1)
@@ -462,7 +506,8 @@ theorem fan_nonparent_cover {raw : RawSkeleton history} {N : Nat}
   · -- cap: the completed reset
     have kind : match need.kind with | .exit _ _ | .cap => True | _ => False := by
       rw [hneed]; trivial
-    have resetMember := Tile.Construction.Passes.Fan.OutgoingExitCapGeometry.bay_exit_cap_reset_member root live bay
+    have resetMember :=
+        Tile.Construction.Passes.Fan.OutgoingExitCapGeometry.bay_exit_cap_reset_member root live bay
       gate.parent need inStrip kind
     have listed : need.position ∈ reset.source.moves.map (fun m => reset.frame.place m.1) := by
       change need.position ∈ reset.source.moves.map (fun m => reset.source.frame.place m.1)

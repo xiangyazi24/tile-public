@@ -13,26 +13,28 @@ public import Tile.Construction.Travel.Word
 /-!
 # The LIFT₁ word of an outgoing chain (W3 of `docs/r5-transport-proof.md` §1.3)
 
-The installed LIFT₁ table (`Tile.Construction.Passes.Lift.Lft1Control`, read by `Engine.lift1`) on the word OUT hands it,
-`true :: bits (render c mk)`, with no `S*` (`mk.sstar = none`) and turn digits other than
-`(true, false)` (`digVal c.dig ∈ {0, 1, 3}`):
+The installed LIFT₁ table (`Tile.Construction.Passes.Lift.Lft1Control`, read by `Engine.lift1`) on
+the word OUT hands it, `true :: bits (render c mk)`, with no `S*` (`mk.sstar = none`) and turn
+digits other than `(true, false)` (`digVal c.dig ∈ {0, 1, 3}`):
 
-* **W3** `lift1_word`: the engine writes `true :: bits (render c {mk with sstar := some (sTarget k)})`
-  (`k = digVal c.dig`) and ends at a final row of key `D` if the working digits of counter
+* **W3** `lift1_word`: the engine writes `true :: bits (render c {mk with sstar := some (sTarget
+  k)})` (`k = digVal c.dig`) and ends at a final row of key `D` if the working digits of counter
   `sTarget k` are not all zero, `T` otherwise; `lift1_routeKey` is the same key through
   `Tile.Construction.Passes.Lift.Lft1Shear.finalRouteKey` (the `live` field of a `lift1` piece).
 * **FirstModeD** `seedCB_target_any`: on the canonical block `seedCB N` the target counter of every
   chain has a nonzero working digit, so the key is `D`; `lift1_canonical` combines both and
-  identifies the output with the first TRAVEL word `Tile.Construction.Travel.Word.stageWord c mk N k 0 0`.
+  identifies the output with the first TRAVEL word `Tile.Construction.Travel.Word.stageWord c mk N k
+  0 0`.
 * `copy_output`: the two COPY passes between LIFT₁ and TRAVEL write their input unchanged.
 
 Change against the paper (§1.3): the paper's **LiftDomain** (the structural `sourceStep` run on the
-word never reaches `.bad`, then transfer through `Tile.Construction.Passes.Lift.LftCodebook.Codebook`) is replaced by a
-direct run of the installed rows, symbol by symbol, using the visited-row lemmas proved in
-`Tile.Construction.Passes.Lift.LftCodebook` (`d00_digit`, `pre_sep_nonhit`, `pre_sep_hit`, `scan_bit`, `post_*`, ...).
-This proves the same W3 conclusion with no codebook-applicability step.  The hypotheses
-`Framed c`, `c.cb.length = 15`, nonempty counters and probe of the paper are not needed; only
-`sTarget k < c.cb.length` is.
+word never reaches `.bad`, then transfer through
+`Tile.Construction.Passes.Lift.LftCodebook.Codebook`) is replaced by a direct run of the installed
+rows, symbol by symbol, using the visited-row lemmas proved in
+`Tile.Construction.Passes.Lift.LftCodebook` (`d00_digit`, `pre_sep_nonhit`, `pre_sep_hit`,
+`scan_bit`, `post_*`, ...). This proves the same W3 conclusion with no codebook-applicability step.
+The hypotheses `Framed c`, `c.cb.length = 15`, nonempty counters and probe of the paper are not
+needed; only `sTarget k < c.cb.length` is.
 
 No `sorry`, `axiom`, `native_decide`; no decision over the table.
 -/
@@ -42,7 +44,8 @@ set_option autoImplicit false
 namespace Tile.Construction.Passes.Lift.Word
 
 open Tile.Construction.Encoding.SideEncoder (Mark)
-open Tile.Construction.Passes.Out.CarriedWord (Content Marks render recsFrom postSyms sTarget digVal)
+open Tile.Construction.Passes.Out.CarriedWord (Content Marks render recsFrom postSyms sTarget
+    digVal)
 open Tile.Construction.Select.SiteIndex (bits)
 open Tile.Construction.Select.Select (encF enc)
 open Tile.Construction.Passes.Lift.LftCodebook (tableRun phi preRow)
@@ -94,24 +97,33 @@ theorem Runs.state {s s₁ s₂ : State} {l o : List Bool} (h : Runs s l o s₁)
 
 /-! ## 3. Symbols as source six-bit words -/
 
-theorem encF_S (b : Bool) : encF (.S b) = Tile.Construction.Passes.Lift.SourceBits.bits (Tile.Construction.Passes.Lift.SourceBits.separator b) := by
+theorem encF_S (b : Bool) : encF (.S b) = Tile.Construction.Passes.Lift.SourceBits.bits
+    (Tile.Construction.Passes.Lift.SourceBits.separator b) := by
   cases b <;> rfl
-theorem encF_D (b : Bool) : encF (.D b) = Tile.Construction.Passes.Lift.SourceBits.bits (Tile.Construction.Passes.Lift.SourceBits.digit b) := by
+theorem encF_D (b : Bool) : encF (.D b) = Tile.Construction.Passes.Lift.SourceBits.bits
+    (Tile.Construction.Passes.Lift.SourceBits.digit b) := by
   cases b <;> rfl
-theorem encF_P (b : Bool) : encF (.P b) = Tile.Construction.Passes.Lift.SourceBits.bits (Tile.Construction.Passes.Lift.SourceBits.bit b) := by
+theorem encF_P (b : Bool) : encF (.P b) = Tile.Construction.Passes.Lift.SourceBits.bits
+    (Tile.Construction.Passes.Lift.SourceBits.bit b) := by
   cases b <;> rfl
 theorem encF_cnt (b a : Bool) :
-    encF (.cnt b a) = Tile.Construction.Passes.Lift.SourceBits.bits (Tile.Construction.Passes.Lift.SourceBits.bit b) ++
-      Tile.Construction.Passes.Lift.SourceBits.bits (Tile.Construction.Passes.Lift.SourceBits.bit a) := by
+    encF (.cnt b a) = Tile.Construction.Passes.Lift.SourceBits.bits
+        (Tile.Construction.Passes.Lift.SourceBits.bit b) ++
+      Tile.Construction.Passes.Lift.SourceBits.bits (Tile.Construction.Passes.Lift.SourceBits.bit
+          a) := by
   cases b <;> cases a <;> rfl
-theorem encF_B (s d : Bool) : encF (.B s d) = Tile.Construction.Passes.Lift.SourceBits.bits (Tile.Construction.Passes.Lift.SourceBits.record s d) := by
+theorem encF_B (s d : Bool) : encF (.B s d) = Tile.Construction.Passes.Lift.SourceBits.bits
+    (Tile.Construction.Passes.Lift.SourceBits.record s d) := by
   cases s <;> cases d <;> rfl
-theorem encF_SEG (l : Bool) : encF (.SEG l) = Tile.Construction.Passes.Lift.SourceBits.bits (Tile.Construction.Passes.Lift.SourceBits.segment l) := by
+theorem encF_SEG (l : Bool) : encF (.SEG l) = Tile.Construction.Passes.Lift.SourceBits.bits
+    (Tile.Construction.Passes.Lift.SourceBits.segment l) := by
   cases l <;> rfl
-theorem encF_E : encF .E = Tile.Construction.Passes.Lift.SourceBits.bits Tile.Construction.Passes.Lift.SourceBits.endSymbol := rfl
+theorem encF_E : encF .E = Tile.Construction.Passes.Lift.SourceBits.bits
+    Tile.Construction.Passes.Lift.SourceBits.endSymbol := rfl
 theorem encF_flag (m : Mark) (em t : Bool) :
     encF (.flag m em t) = Tile.Construction.Passes.Lift.SourceBits.bits
-      (Tile.Construction.Passes.Lift.SourceBits.make true (decide (m ≠ Mark.n)) (decide (m = Mark.f)) em t false) := by
+      (Tile.Construction.Passes.Lift.SourceBits.make true (decide (m ≠ Mark.n))
+          (decide (m = Mark.f)) em t false) := by
   cases m <;> cases em <;> cases t <;> rfl
 
 /-! ## 4. The phases -/
@@ -120,17 +132,22 @@ theorem encF_flag (m : Mark) (em t : Bool) :
 theorem digits_run (d₁ d₂ : Bool) (hk : (d₁, d₂) ≠ (true, false)) :
     Runs (phi .d00) (bits [.D d₁, .D d₂]) (bits [.D d₁, .D d₂])
       (preRow ⟨sTarget (digVal (d₁, d₂)), by cases d₁ <;> cases d₂ <;> decide⟩) := by
-  have e : bits [Tile.Construction.Passes.Out.CarriedWord.Sym.D d₁, .D d₂] = encF (.D d₁) ++ encF (.D d₂) := by
+  have e : bits [Tile.Construction.Passes.Out.CarriedWord.Sym.D d₁, .D d₂] = encF (.D d₁) ++
+      encF (.D d₂) := by
     simp [bits]
   rw [e, encF_D, encF_D]
   cases d₁ <;> cases d₂
-  · exact Runs.append (Tile.Construction.Passes.Lift.LftCodebook.d00_digit false) (Tile.Construction.Passes.Lift.LftCodebook.d10_digit false)
-  · exact Runs.append (Tile.Construction.Passes.Lift.LftCodebook.d00_digit false) (Tile.Construction.Passes.Lift.LftCodebook.d10_digit true)
+  · exact Runs.append (Tile.Construction.Passes.Lift.LftCodebook.d00_digit false)
+      (Tile.Construction.Passes.Lift.LftCodebook.d10_digit false)
+  · exact Runs.append (Tile.Construction.Passes.Lift.LftCodebook.d00_digit false)
+      (Tile.Construction.Passes.Lift.LftCodebook.d10_digit true)
   · exact absurd rfl hk
-  · exact Runs.append (Tile.Construction.Passes.Lift.LftCodebook.d00_digit true) Tile.Construction.Passes.Lift.LftCodebook.d12_digit
+  · exact Runs.append (Tile.Construction.Passes.Lift.LftCodebook.d00_digit true)
+      Tile.Construction.Passes.Lift.LftCodebook.d12_digit
 
 theorem pre_cnts (dist : Fin 11) : ∀ (c : List (Bool × Bool)),
-    Runs (preRow dist) (bits (c.map fun x => Tile.Construction.Passes.Out.CarriedWord.Sym.cnt x.1 x.2))
+    Runs (preRow dist) (bits (c.map fun x => Tile.Construction.Passes.Out.CarriedWord.Sym.cnt x.1
+        x.2))
       (bits (c.map fun x => Tile.Construction.Passes.Out.CarriedWord.Sym.cnt x.1 x.2)) (preRow dist)
   | [] => Runs.nil _
   | (b, a) :: c => by
@@ -142,7 +159,8 @@ theorem pre_cnts (dist : Fin 11) : ∀ (c : List (Bool × Bool)),
 theorem pre_cbs : ∀ (cs : List (List (Bool × Bool))) (i d : ℕ) (hd : d < 11)
     (hlen : cs.length ≤ d),
     Runs (preRow ⟨d, hd⟩) (bits (Tile.Construction.Passes.Out.CarriedWord.cbSyms none i cs))
-      (bits (Tile.Construction.Passes.Out.CarriedWord.cbSyms none i cs)) (preRow ⟨d - cs.length, by omega⟩)
+      (bits (Tile.Construction.Passes.Out.CarriedWord.cbSyms none i cs))
+          (preRow ⟨d - cs.length, by omega⟩)
   | [], _, d, hd, _ => by
       simp only [Tile.Construction.Passes.Out.CarriedWord.cbSyms, List.length_nil, Nat.sub_zero]
       exact Runs.nil _
@@ -151,9 +169,11 @@ theorem pre_cbs : ∀ (cs : List (List (Bool × Bool))) (i d : ℕ) (hd : d < 11
       have hS := Tile.Construction.Passes.Lift.LftCodebook.pre_sep_nonhit ⟨d, hd⟩ (by simp; omega)
       have ih := pre_cbs cs (i + 1) (d - 1) (by omega) (by omega)
       have hcb : Tile.Construction.Passes.Out.CarriedWord.cbSyms none i (c :: cs) = .S false ::
-          ((c.map fun x => Tile.Construction.Passes.Out.CarriedWord.Sym.cnt x.1 x.2) ++ Tile.Construction.Passes.Out.CarriedWord.cbSyms none (i + 1) cs) := by
+          ((c.map fun x => Tile.Construction.Passes.Out.CarriedWord.Sym.cnt x.1 x.2) ++
+              Tile.Construction.Passes.Out.CarriedWord.cbSyms none (i + 1) cs) := by
         simp [Tile.Construction.Passes.Out.CarriedWord.cbSyms]
-      rw [hcb, Tile.Construction.Select.SiteIndex.bits_cons, Tile.Construction.Select.SiteIndex.bits_append, encF_S]
+      rw [hcb, Tile.Construction.Select.SiteIndex.bits_cons,
+          Tile.Construction.Select.SiteIndex.bits_append, encF_S]
       refine Runs.state (Runs.append hS (Runs.append (pre_cnts _ c) ih)) ?_
       congr 1
       ext
@@ -162,7 +182,8 @@ theorem pre_cbs : ∀ (cs : List (List (Bool × Bool))) (i d : ℕ) (hd : d < 11
 
 /-- `scan` reads the target counter and records a nonzero working digit. -/
 theorem scan_cnts : ∀ (c : List (Bool × Bool)) (nz : Bool),
-    Runs (phi (.scan false nz)) (bits (c.map fun x => Tile.Construction.Passes.Out.CarriedWord.Sym.cnt x.1 x.2))
+    Runs (phi (.scan false nz))
+        (bits (c.map fun x => Tile.Construction.Passes.Out.CarriedWord.Sym.cnt x.1 x.2))
       (bits (c.map fun x => Tile.Construction.Passes.Out.CarriedWord.Sym.cnt x.1 x.2))
       (phi (.scan false (nz || c.any Prod.snd)))
   | [], nz => by simpa using Runs.nil (phi (.scan false nz))
@@ -183,7 +204,8 @@ theorem post_sym (m : Bool) (s : Tile.Construction.Passes.Out.CarriedWord.Sym) (
   cases s with
   | cnt b a =>
       rw [encF_cnt]
-      exact Runs.append (Tile.Construction.Passes.Lift.LftCodebook.post_bit m b) (Tile.Construction.Passes.Lift.LftCodebook.post_bit m a)
+      exact Runs.append (Tile.Construction.Passes.Lift.LftCodebook.post_bit m b)
+          (Tile.Construction.Passes.Lift.LftCodebook.post_bit m a)
   | S st =>
       cases st
       · rw [encF_S]; exact Tile.Construction.Passes.Lift.LftCodebook.post_separator m
@@ -193,21 +215,25 @@ theorem post_sym (m : Bool) (s : Tile.Construction.Passes.Out.CarriedWord.Sym) (
   | E => exact absurd rfl h.1
   | B st dg => rw [encF_B]; exact Tile.Construction.Passes.Lift.LftCodebook.post_record m st dg
   | SEG l => rw [encF_SEG]; exact Tile.Construction.Passes.Lift.LftCodebook.post_segment m l
-  | flag f em t => rw [encF_flag]; exact Tile.Construction.Passes.Lift.LftCodebook.post_flag m _ _ _ _ _
+  | flag f em t => rw [encF_flag]; exact Tile.Construction.Passes.Lift.LftCodebook.post_flag m _ _ _
+                      _ _
 
-theorem post_list (m : Bool) : ∀ (l : List Tile.Construction.Passes.Out.CarriedWord.Sym), (∀ s ∈ l, Safe s) →
+theorem post_list (m : Bool) : ∀ (l : List Tile.Construction.Passes.Out.CarriedWord.Sym),
+    (∀ s ∈ l, Safe s) →
     Runs (phi (.post m)) (bits l) (bits l) (phi (.post m))
   | [], _ => Runs.nil _
   | s :: l, h => by
       rw [Tile.Construction.Select.SiteIndex.bits_cons]
-      exact Runs.append (post_sym m s (h s (by simp))) (post_list m l fun x hx => h x (by simp [hx]))
+      exact Runs.append (post_sym m s (h s (by simp))) (post_list m l fun x hx =>
+          h x (by simp [hx]))
 
 theorem safe_cbSyms : ∀ (i : ℕ) (cs : List (List (Bool × Bool))),
     ∀ s ∈ Tile.Construction.Passes.Out.CarriedWord.cbSyms none i cs, Safe s
   | _, [] => by simp [Tile.Construction.Passes.Out.CarriedWord.cbSyms]
   | i, c :: cs => by
       intro s hs
-      simp only [Tile.Construction.Passes.Out.CarriedWord.cbSyms, List.mem_cons, List.mem_append, List.mem_map] at hs
+      simp only [Tile.Construction.Passes.Out.CarriedWord.cbSyms, List.mem_cons, List.mem_append,
+          List.mem_map] at hs
       rcases hs with rfl | ⟨x, _, rfl⟩ | hs
       · exact ⟨by simp, by simp⟩
       · exact ⟨by simp, by simp⟩
@@ -221,13 +247,16 @@ theorem safe_recsFrom (c : Content) (mk : Marks) (k r : ℕ) :
 
 /-- After the target counter: a separator, then copied symbols, then `E`. -/
 theorem rest_shape (c : Content) (mk : Marks) (i : ℕ) (cs : List (List (Bool × Bool))) :
-    ∃ m, Tile.Construction.Passes.Out.CarriedWord.cbSyms none i cs ++ Tile.Construction.Chain.Word.tailSyms c mk =
+    ∃ m, Tile.Construction.Passes.Out.CarriedWord.cbSyms none i cs ++
+        Tile.Construction.Chain.Word.tailSyms c mk =
       .S false :: (m ++ [.E]) ∧ ∀ s ∈ m, Safe s := by
   have htail : Tile.Construction.Chain.Word.tailSyms c mk = .S false ::
-      ((Tile.Construction.Passes.Out.CarriedWord.Sym.B (decide (mk.bstar = some 0)) (decide (mk.bdag = some 0)) ::
+      ((Tile.Construction.Passes.Out.CarriedWord.Sym.B (decide (mk.bstar = some 0))
+          (decide (mk.bdag = some 0)) ::
         recsFrom c mk 1 c.n) ++ .S false :: (c.probe.map .P ++ [.S false])) ++ [.E] := by
     simp [Tile.Construction.Chain.Word.tailSyms, postSyms]
-  have hsafe : ∀ s ∈ (Tile.Construction.Passes.Out.CarriedWord.Sym.B (decide (mk.bstar = some 0)) (decide (mk.bdag = some 0)) ::
+  have hsafe : ∀ s ∈ (Tile.Construction.Passes.Out.CarriedWord.Sym.B (decide (mk.bstar = some 0))
+      (decide (mk.bdag = some 0)) ::
         recsFrom c mk 1 c.n) ++ .S false :: (c.probe.map .P ++ [.S false]), Safe s := by
     intro s hs
     simp only [List.mem_append, List.mem_cons, List.mem_map, List.not_mem_nil, or_false] at hs
@@ -241,7 +270,8 @@ theorem rest_shape (c : Content) (mk : Marks) (i : ℕ) (cs : List (List (Bool �
   cases cs with
   | nil => exact ⟨_, rfl, hsafe⟩
   | cons x cs =>
-      refine ⟨(x.map fun y => Tile.Construction.Passes.Out.CarriedWord.Sym.cnt y.1 y.2) ++ Tile.Construction.Passes.Out.CarriedWord.cbSyms none (i + 1) cs ++
+      refine ⟨(x.map fun y => Tile.Construction.Passes.Out.CarriedWord.Sym.cnt y.1 y.2) ++
+          Tile.Construction.Passes.Out.CarriedWord.cbSyms none (i + 1) cs ++
         (.S false :: ((Tile.Construction.Passes.Out.CarriedWord.Sym.B (decide (mk.bstar = some 0))
           (decide (mk.bdag = some 0)) :: recsFrom c mk 1 c.n) ++
             .S false :: (c.probe.map .P ++ [.S false]))), ?_, ?_⟩
@@ -258,7 +288,8 @@ theorem rest_shape (c : Content) (mk : Marks) (i : ℕ) (cs : List (List (Bool �
 
 theorem cbSyms_congr (ss ss' : Option ℕ) : ∀ (i : ℕ) (cs : List (List (Bool × Bool))),
     (∀ j, i ≤ j → j < i + cs.length → (ss = some j ↔ ss' = some j)) →
-    Tile.Construction.Passes.Out.CarriedWord.cbSyms ss i cs = Tile.Construction.Passes.Out.CarriedWord.cbSyms ss' i cs
+    Tile.Construction.Passes.Out.CarriedWord.cbSyms ss i cs =
+        Tile.Construction.Passes.Out.CarriedWord.cbSyms ss' i cs
   | _, [], _ => rfl
   | i, c :: cs, h => by
       have h0 := h i le_rfl (by simp)
@@ -289,48 +320,63 @@ theorem lift1_word (c : Content) (mk : Marks) (hs : mk.sstar = none)
       List.take_append_drop]
   have hpl : (c.cb.take T).length = T := by simp; omega
   obtain ⟨m, hm, hms⟩ := rest_shape c mk (T + 1) (c.cb.drop (T + 1))
-  have hin : render c mk = [.D c.dig.1, .D c.dig.2] ++ Tile.Construction.Passes.Out.CarriedWord.cbSyms none 0 (c.cb.take T) ++
-      (.S false :: ((ctr.map fun x => Tile.Construction.Passes.Out.CarriedWord.Sym.cnt x.1 x.2) ++ (.S false :: (m ++ [.E])))) := by
+  have hin : render c mk = [.D c.dig.1, .D c.dig.2] ++
+      Tile.Construction.Passes.Out.CarriedWord.cbSyms none 0 (c.cb.take T) ++
+      (.S false :: ((ctr.map fun x => Tile.Construction.Passes.Out.CarriedWord.Sym.cnt x.1 x.2) ++
+          (.S false :: (m ++ [.E])))) := by
     rw [Tile.Construction.Chain.Word.render_eq, hs]
     conv_lhs => rw [hsplit]
     rw [Tile.Construction.Travel.Word.cw_cbSyms_append, hpl, ← hm]
     simp [Tile.Construction.Passes.Out.CarriedWord.cbSyms, List.append_assoc]
   have hout : render c { mk with sstar := some T } =
-      [.D c.dig.1, .D c.dig.2] ++ Tile.Construction.Passes.Out.CarriedWord.cbSyms none 0 (c.cb.take T) ++
-      (.S true :: ((ctr.map fun x => Tile.Construction.Passes.Out.CarriedWord.Sym.cnt x.1 x.2) ++ (.S false :: (m ++ [.E])))) := by
-    have hts : Tile.Construction.Chain.Word.tailSyms c { mk with sstar := some T } = Tile.Construction.Chain.Word.tailSyms c mk := by
+      [.D c.dig.1, .D c.dig.2] ++ Tile.Construction.Passes.Out.CarriedWord.cbSyms none 0
+          (c.cb.take T) ++
+      (.S true :: ((ctr.map fun x => Tile.Construction.Passes.Out.CarriedWord.Sym.cnt x.1 x.2) ++
+          (.S false :: (m ++ [.E])))) := by
+    have hts : Tile.Construction.Chain.Word.tailSyms c { mk with sstar := some T } =
+        Tile.Construction.Chain.Word.tailSyms c mk := by
       simp only [Tile.Construction.Chain.Word.tailSyms, Tile.Construction.Chain.Word.recsFrom_sstar]
     rw [Tile.Construction.Chain.Word.render_eq, hts]
-    change [Tile.Construction.Passes.Out.CarriedWord.Sym.D c.dig.1, .D c.dig.2] ++ Tile.Construction.Passes.Out.CarriedWord.cbSyms (some T) 0 c.cb ++
+    change [Tile.Construction.Passes.Out.CarriedWord.Sym.D c.dig.1, .D c.dig.2] ++
+        Tile.Construction.Passes.Out.CarriedWord.cbSyms (some T) 0 c.cb ++
       Tile.Construction.Chain.Word.tailSyms c mk = _
     conv_lhs => rw [hsplit]
     rw [Tile.Construction.Travel.Word.cw_cbSyms_append, hpl,
       cbSyms_congr (some T) none 0 (c.cb.take T) (fun j _ h2 => by simp; omega)]
     have hpost := cbSyms_congr (some T) none (T + 1) (c.cb.drop (T + 1))
       (fun j h1 _ => by simp; omega)
-    simp only [Tile.Construction.Passes.Out.CarriedWord.cbSyms, decide_true, Nat.zero_add, List.append_assoc,
+    simp only [Tile.Construction.Passes.Out.CarriedWord.cbSyms, decide_true, Nat.zero_add,
+        List.append_assoc,
       List.cons_append]
     rw [hpost, hm]
-  have hpre : Runs (preRow ⟨T, hT11⟩) (bits (Tile.Construction.Passes.Out.CarriedWord.cbSyms none 0 (c.cb.take T)))
+  have hpre : Runs (preRow ⟨T, hT11⟩) (bits (Tile.Construction.Passes.Out.CarriedWord.cbSyms none 0
+      (c.cb.take T)))
       (bits (Tile.Construction.Passes.Out.CarriedWord.cbSyms none 0 (c.cb.take T))) (preRow 0) :=
     Runs.state (pre_cbs (c.cb.take T) 0 T hT11 (by omega)) (by congr 1; ext; simp [hpl])
   have hrun := Runs.append (digits_run c.dig.1 c.dig.2 hk)
     (Runs.append hpre (Runs.append Tile.Construction.Passes.Lift.LftCodebook.pre_sep_hit
-      (Runs.append (scan_cnts ctr false) (Runs.append (Tile.Construction.Passes.Lift.LftCodebook.scan_separator (ctr.any Prod.snd))
-        (Runs.append (post_list (ctr.any Prod.snd) m hms) (Tile.Construction.Passes.Lift.LftCodebook.post_end _))))))
+      (Runs.append (scan_cnts ctr false)
+          (Runs.append (Tile.Construction.Passes.Lift.LftCodebook.scan_separator (ctr.any Prod.snd))
+        (Runs.append (post_list (ctr.any Prod.snd) m hms)
+            (Tile.Construction.Passes.Lift.LftCodebook.post_end _))))))
   have hrun' : Runs (phi .d00) (bits (render c mk)) (bits (render c { mk with sstar := some T }))
       (phi (.final (ctr.any Prod.snd))) := by
     convert hrun using 1
     · rw [hin]
-      simp only [Tile.Construction.Select.SiteIndex.bits_append, Tile.Construction.Select.SiteIndex.bits_cons,
-        Tile.Construction.Select.SiteIndex.bits_nil, encF_S, encF_E, List.append_assoc, List.append_nil]
+      simp only [Tile.Construction.Select.SiteIndex.bits_append,
+          Tile.Construction.Select.SiteIndex.bits_cons,
+        Tile.Construction.Select.SiteIndex.bits_nil, encF_S, encF_E, List.append_assoc,
+            List.append_nil]
     · rw [hout]
-      simp only [Tile.Construction.Select.SiteIndex.bits_append, Tile.Construction.Select.SiteIndex.bits_cons,
-        Tile.Construction.Select.SiteIndex.bits_nil, encF_S, encF_E, List.append_assoc, List.append_nil]
+      simp only [Tile.Construction.Select.SiteIndex.bits_append,
+          Tile.Construction.Select.SiteIndex.bits_cons,
+        Tile.Construction.Select.SiteIndex.bits_nil, encF_S, encF_E, List.append_assoc,
+            List.append_nil]
   have hfull : Runs initial (true :: bits (render c mk))
       (true :: bits (render c { mk with sstar := some T })) (phi (.final (ctr.any Prod.snd))) := by
     unfold Runs at hrun' ⊢
-    simp only [tableRun, Tile.Construction.Passes.Lift.LftCodebook.header_facts.1, Tile.Construction.Passes.Lift.LftCodebook.header_facts.2.1,
+    simp only [tableRun, Tile.Construction.Passes.Lift.LftCodebook.header_facts.1,
+        Tile.Construction.Passes.Lift.LftCodebook.header_facts.2.1,
       hrun']
   obtain ⟨eo, ef⟩ := engine_lift1_eq (true :: bits (render c mk))
   unfold Runs at hfull

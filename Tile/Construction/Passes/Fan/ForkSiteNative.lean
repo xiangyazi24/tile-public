@@ -14,9 +14,11 @@ import Tile.Construction.Select.TraceProved
 
 The producer's FAN fork of bay `k`, at the SELECT turn `d = 2 + s`, is the FAN head cell
 `headPosition (bayForkIndex k)` of the dispatch's FAN frame turned by `d`.  In the reference FAN
-frame `Tile.Construction.Seed.AwayOut.fanPt` it is directly below the OUT gate `Tile.Construction.Passes.Out.WindowGate.gatePt`:
+frame `Tile.Construction.Seed.AwayOut.fanPt` it is directly below the OUT gate
+`Tile.Construction.Passes.Out.WindowGate.gatePt`:
 
-  `forkPt n k = (px L - 1, yF - 16, 62 - 21k)`,   `forkCell n b d k = place n (embed b) d (forkPt n k)`
+  `forkPt n k = (px L - 1, yF - 16, 62 - 21k)`,   `forkCell n b d k = place n (embed b) d (forkPt n
+  k)`
 
 (`fanPt_fork`).  This file proves, for any fork map whose cells are these cells, that only the
 block's dispatch job can place a fork tile (`ForkServed`), and derives
@@ -35,8 +37,8 @@ produced world is the block's dispatch.  The derivation (`forkAfterSelect_of_ser
 
 Every serving job is located by its frontier, never by ownership:
 
-* **seed**: seed cells have centred `z ≤ 18` (`Tile.Construction.Seed.AwayOut.nativeSeedCover`); fork cells have
-  `z = 62 - 21k ≥ 20`;
+* **seed**: seed cells have centred `z ≤ 18` (`Tile.Construction.Seed.AwayOut.nativeSeedCover`);
+  fork cells have `z = 62 - 21k ≥ 20`;
 * **centre** (any block): the centre advertises only at its centre cell, centred `z = -14`;
 * **intake** (any block, any lane): Q6SER cells have `z ≤ 7`, bridge cells `z = -14`; a P5 tail
   cell equal to a fork cell is in the same block and the same quadrant turn, with key
@@ -48,7 +50,8 @@ Every serving job is located by its frontier, never by ownership:
   cell in `b`'s, so `c = b`;
 * **OUT** of block `c ≠ b`: its window is in `footT n (embed c)` (`c.outWindow`), the fork cell is
   in `footT n (embed b)` (`fork_mem_footT`, the first OUT leg's flat box at local `(-1, 1, -1)`),
-  and footprints of different blocks are apart (`Tile.Construction.Passes.Out.FootCross.footT_cross`);
+  and footprints of different blocks are apart
+  (`Tile.Construction.Passes.Out.FootCross.footT_cross`);
 * **OUT** of block `b` itself: **carried** (`OutAvoidsFork`): no placement of `b`'s OUT chains is
   a fork move of `b`.  The fork cell lies in the first OUT leg's tight box, and the OUT body is the
   open contract `c.out` (its gate render and frame are certificate data), so no static argument
@@ -73,7 +76,8 @@ open Tile.Construction.Chain.Footprint (yF params)
 
 /-! ## 1. The native fork point and cell -/
 
-/-! `forkPt`, `forkCell`, `forkAtN` are defined in `R5ForkGeom` (imported by `Tile.Construction.Native.BoardS`). -/
+/-! `forkPt`, `forkCell`, `forkAtN` are defined in `R5ForkGeom` (imported by
+`Tile.Construction.Native.BoardS`). -/
 
 /-! ## 2. The P5 schedule has no cell at a fork key -/
 
@@ -115,7 +119,8 @@ variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
 
 /-- `ofsAt u l = u + l·V`. -/
 theorem ofsAt_coords : ∀ (u : Position 3) (l : ℕ),
-    Tile.Construction.Passes.Fup.Stage.ofsAt u l = fun i => u i + (l : ℤ) * Tile.Construction.Passes.Fup.Seam.V i
+    Tile.Construction.Passes.Fup.Stage.ofsAt u l = fun i => u i + (l : ℤ) *
+        Tile.Construction.Passes.Fup.Seam.V i
   | u, 0 => by funext i; simp [Tile.Construction.Passes.Fup.Stage.ofsAt]
   | u, l + 1 => by
       funext i

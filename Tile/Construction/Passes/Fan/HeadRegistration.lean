@@ -15,16 +15,24 @@ namespace Tile.Construction.Passes.Fan.HeadRegistration
 
 open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
 open Tile.Checker.TreeStock (pos xm xp ym yp zm zp)
-open Tile.Construction.Passes.Fan.Core Tile.Construction.Passes.Fan.Route Tile.Construction.Passes.Fan.StructuralRouteRoles
-open Tile.Construction.Passes.Fan.HeadSegments Tile.Construction.Passes.Fan.HeadBays Tile.Construction.Passes.Fan.HeadLocal
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep Tile.Construction.Select.SeamLifts
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep Tile.Construction.Passes.Out.OutgoingSource
+open Tile.Construction.Passes.Fan.Core Tile.Construction.Passes.Fan.Route
+open Tile.Construction.Passes.Fan.StructuralRouteRoles
+open Tile.Construction.Passes.Fan.HeadSegments Tile.Construction.Passes.Fan.HeadBays
+open Tile.Construction.Passes.Fan.HeadLocal
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Select.SeamLifts
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep Tile.Construction.Passes.Out.OutgoingSource
 
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 
 private theorem head_owned (p : Bool) (i : Fin (headPoints (-1)).length) :
     headTile p (-1) i ∈ Tile.Construction.Passes.Fan.String.ownFamily.stock := by
@@ -75,7 +83,8 @@ private theorem head_output (p : Bool) (i : Fin (headPoints (-1)).length)
     cases serial
 
 private theorem head_receiver (p : Bool) (i : Fin (headPoints (-1)).length)
-    (child : PhysicalTile 3 Label) (owned : child ∈ Tile.Construction.Passes.Fan.String.ownFamily.stock)
+    (child : PhysicalTile 3 Label)
+        (owned : child ∈ Tile.Construction.Passes.Fan.String.ownFamily.stock)
     (d : Direction 3) (g : Label)
     (notInput : d ≠ Tile.Construction.Passes.Fan.Orientation.input (headTile p (-1) i))
     (face : headTile p (-1) i d = some g) (receives : child d.opposite = some g) :
@@ -83,7 +92,8 @@ private theorem head_receiver (p : Bool) (i : Fin (headPoints (-1)).length)
       d = headDirection i h ∧ child = headTile p (-1) (headNext i h)) ∨
     (∃ bay : Bay, forkBay (-1) (point (headPoints (-1)) i) = some bay ∧
       d = zp ∧ child = gateTile p bay) := by
-  have canonical : child ∈ Tile.Construction.Passes.Fan.StructuralCanonicalInventory.canonicalFanFamily.stock := by
+  have canonical : child ∈
+      Tile.Construction.Passes.Fan.StructuralCanonicalInventory.canonicalFanFamily.stock := by
     rw [Tile.Construction.Passes.Fan.String.own_stock_union_launchers]
     exact Finset.mem_union_left _ owned
   rcases head_output p i d g notInput face with ⟨more,direction,rfl⟩ | ⟨bay,fork,direction,rfl⟩
@@ -115,14 +125,16 @@ private theorem fork_index (i : Fin (headPoints (-1)).length) (bay : Bay)
     · have hb : bay = 2 := (Option.some.inj fork).symm
       subst bay
       exact h2.trans (bay_source_point 2).1.symm
-  exact headPosition_injective i _ (congrArg (fun q : Tile.Construction.Passes.Fan.StructuralGuide.Pt => pos q.1 q.2.1 q.2.2) equal)
+  exact headPosition_injective i _ (congrArg (fun q :
+      Tile.Construction.Passes.Fan.StructuralGuide.Pt => pos q.1 q.2.1 q.2.2) equal)
 
 private theorem head_length (root : Dispatch.Root) (live : root.fanFinalState = .done) :
     (Dispatch.SourcePiece.fanHead root live).moves.length = (headPoints (-1)).length := by
   simp only [Dispatch.SourcePiece.moves,Dispatch.fanHead,List.length_map,List.length_finRange]
 
 private def headIndex (root : Dispatch.Root) (live : root.fanFinalState = .done)
-    (r : Dispatch.Occurrence) (source : r.source = .fanHead root live) : Fin (headPoints (-1)).length :=
+    (r : Dispatch.Occurrence) (source : r.source = .fanHead root live) :
+        Fin (headPoints (-1)).length :=
   ⟨r.index.val,by
     have length := congrArg (fun s : Dispatch.SourcePiece => s.moves.length) source
     rw [head_length] at length
@@ -131,9 +143,11 @@ private def headIndex (root : Dispatch.Root) (live : root.fanFinalState = .done)
 private theorem head_move (root : Dispatch.Root) (live : root.fanFinalState = .done)
     (r : Dispatch.Occurrence) (source : r.source = .fanHead root live) :
     r.localMove = (headPosition (headIndex root live r source),
-      Dispatch.fanTile root.side (headTile root.fanParity (-1) (headIndex root live r source))) := by
+      Dispatch.fanTile root.side (headTile root.fanParity (-1)
+          (headIndex root live r source))) := by
   unfold Dispatch.Occurrence.localMove
-  simp only [source,Dispatch.SourcePiece.moves,Dispatch.fanHead,List.getElem_map,List.getElem_finRange]
+  simp only [source,Dispatch.SourcePiece.moves,Dispatch.fanHead,List.getElem_map,
+      List.getElem_finRange]
   rfl
 
 /-- The source projection is proved before packing its dependent occurrence
@@ -164,7 +178,8 @@ private theorem head_frame (root : Dispatch.Root) (live : root.fanFinalState = .
 
 private theorem head_direction (root : Dispatch.Root) (live : root.fanFinalState = .done)
     (r : Dispatch.Occurrence) (source : r.source = .fanHead root live) (d : Direction 3) :
-    r.frame.direction d = Tile.Construction.Family.OwnedFrame.turnJ (Tile.Construction.Passes.Fan.String.outerFrame root.side) d := by
+    r.frame.direction d = Tile.Construction.Family.OwnedFrame.turnJ
+        (Tile.Construction.Passes.Fan.String.outerFrame root.side) d := by
   rw [head_frame root live r source]
   change Tile.Construction.Family.OwnedFrame.turnJ root.fanFrame.turn d = _
   rw [Tile.Construction.Passes.Fan.Links.fanFrame_turn root]
@@ -177,7 +192,8 @@ private theorem serial_target (root : Dispatch.Root) (live : root.fanFinalState 
       after.ref = ref ∧ after.parent = r.ref ∧ after.choice = none ∧ after.frame = r.frame ∧
       after.predecessorLocal = r.localMove.1 ∧
       after.localMove = (headPosition (headNext (headIndex root live r source) more),
-        Dispatch.fanTile root.side (headTile root.fanParity (-1) (headNext (headIndex root live r source) more))) := by
+        Dispatch.fanTile root.side (headTile root.fanParity (-1)
+            (headNext (headIndex root live r source) more))) := by
   have bound : r.index.val+1 < r.source.moves.length := by
     have length := congrArg (fun s : Dispatch.SourcePiece => s.moves.length) source
     rw [head_length] at length
@@ -217,7 +233,8 @@ private theorem gate_target (root : Dispatch.Root) (live : root.fanFinalState = 
       after.predecessorLocal = r.localMove.1 ∧
       after.localMove = (nbr (headPosition (headIndex root live r source)) zp,
         Dispatch.fanTile root.side (gateTile root.fanParity bay)) := by
-  let after : Dispatch.Occurrence := ⟨ref,r.ref,.fanGate root live bay,⟨0,by simp [Dispatch.SourcePiece.moves]⟩,none,rfl⟩
+  let after : Dispatch.Occurrence := ⟨ref,r.ref,.fanGate root live bay,
+      ⟨0,by simp [Dispatch.SourcePiece.moves]⟩,none,rfl⟩
   have index := fork_index (headIndex root live r source) bay fork
   have pointEq := (bay_source_point bay).1
   have gatePos : nbr (headPosition (headIndex root live r source)) zp = pos (-1) 18 (bayZ bay) := by
@@ -255,8 +272,10 @@ theorem raw_fan_head_node (T : Tower raw N) (c : history.NonseedOccurrence)
     (source : r.source = .fanHead root live) :
     ∃ after : Dispatch.Occurrence, Dispatch.SourceSuccessor r after ∧
       after.ref = .birth (history.rank c) ∧ after.parent = r.ref ∧ after.choice = none ∧
-      ((history.placement c).position,(history.placement c).tile) = (after.position,after.tile) := by
-  obtain ⟨position,stock,positive,fresh⟩ := Tile.Construction.Select.InteriorLift.birth_contact T c hc a ha parent
+      ((history.placement c).position,(history.placement c).tile) =
+          (after.position,after.tile) := by
+  obtain ⟨position,stock,positive,fresh⟩ := Tile.Construction.Select.InteriorLift.birth_contact T c
+      hc a ha parent
   rw [registered] at position positive fresh
   have haN : history.rank a < N := hc ▸ ha
   have reg : (T.1 a haN).source = .dispatch r := registered
@@ -264,13 +283,17 @@ theorem raw_fan_head_node (T : Tower raw N) (c : history.NonseedOccurrence)
   let current := headTile root.fanParity (-1) i
   have move := head_move root live r source
   have tile : r.tile = Dispatch.fanTile root.side current := congrArg Prod.snd move
-  have owned : current ∈ Tile.Construction.Passes.Fan.String.ownFamily.stock := head_owned root.fanParity i
+  have owned : current ∈ Tile.Construction.Passes.Fan.String.ownFamily.stock :=
+      head_owned root.fanParity i
   let e := (raw.parent c).direction.opposite
-  let d := (Tile.Construction.Family.OwnedFrame.turnJ (Tile.Construction.Passes.Fan.String.outerFrame root.side)).symm e
-  have de : Tile.Construction.Family.OwnedFrame.turnJ (Tile.Construction.Passes.Fan.String.outerFrame root.side) d = e := Equiv.apply_symm_apply _ _
+  let d := (Tile.Construction.Family.OwnedFrame.turnJ
+      (Tile.Construction.Passes.Fan.String.outerFrame root.side)).symm e
+  have de : Tile.Construction.Family.OwnedFrame.turnJ
+      (Tile.Construction.Passes.Fan.String.outerFrame root.side) d = e := Equiv.apply_symm_apply _ _
   have direction : r.frame.direction d = e := (head_direction root live r source d).trans de
   change (history.placement c).position = nbr r.position e at position
-  change 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw r.tile (history.placement c).tile e at positive
+  change 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw r.tile
+      (history.placement c).tile e at positive
   have placed : (history.placement c).position = r.frame.place (nbr (headPosition i) d) := by
     rw [position]
     change nbr (r.frame.place r.localMove.1) e = _
@@ -284,8 +307,10 @@ theorem raw_fan_head_node (T : Tower raw N) (c : history.NonseedOccurrence)
       exact head_prior_neighbor i
     rw [placed,localInput]
     rw [← head_predecessor root live r source]
-    exact Tile.Construction.Tower.PredCell.predCell_mem_Blk (AuthSource.dispatch r : AuthSource code hcode hseed)
-  have currentStock : Dispatch.fanTile root.side current ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock := by
+    exact Tile.Construction.Tower.PredCell.predCell_mem_Blk
+        (AuthSource.dispatch r : AuthSource code hcode hseed)
+  have currentStock : Dispatch.fanTile root.side current ∈
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock := by
     have member := history.placement_mem a
     have node := congrArg Prod.snd (T.1 a haN).node_eq
     rw [reg] at node
@@ -294,8 +319,10 @@ theorem raw_fan_head_node (T : Tower raw N) (c : history.NonseedOccurrence)
     exact member
   have nativePositive := positive
   rw [tile,← de] at nativePositive
-  obtain ⟨child,childOwned,childTile,g,face,receives⟩ := Tile.Construction.Passes.Fan.Registration.native_partner
-    root.side current owned (Tile.Construction.Passes.Fan.StructuralLaunchRoute.noLaunch_headTile root.fanParity (-1) i)
+  obtain ⟨child,childOwned,childTile,g,face,receives⟩ :=
+      Tile.Construction.Passes.Fan.Registration.native_partner
+    root.side current owned (Tile.Construction.Passes.Fan.StructuralLaunchRoute.noLaunch_headTile
+        root.fanParity (-1) i)
     currentStock (history.placement c).tile d stock nativePositive notInput
   have classified := head_receiver root.fanParity i child childOwned d g notInput face receives
   have target : ∃ after : Dispatch.Occurrence, Dispatch.SourceGraph r after ∧
@@ -319,7 +346,8 @@ theorem raw_fan_head_node (T : Tower raw N) (c : history.NonseedOccurrence)
     childTile.trans (congrArg Prod.snd afterMove).symm
   have incoming : after.inputFace = e.opposite := by
     have reverse : nbr (nbr (headPosition i) d) d.opposite = headPosition i := nbr_nbr_opposite _ _
-    change after.frame.direction (Tile.Construction.Select.Select.routeDirection after.localMove.1 after.predecessorLocal) = _
+    change after.frame.direction (Tile.Construction.Select.Select.routeDirection after.localMove.1
+        after.predecessorLocal) = _
     rw [frame,afterMove,predecessor,move,
       Tile.Construction.Orientation.SelectInput.routeDirection_eq_of_nbr _ _ _ reverse]
     rw [head_direction root live r source,Tile.Construction.Family.OwnedFrame.turnJ_opp,de]
@@ -328,7 +356,8 @@ theorem raw_fan_head_node (T : Tower raw N) (c : history.NonseedOccurrence)
     · change r.frame.place r.localMove.1 = after.frame.place after.predecessorLocal
       rw [frame,predecessor]
     · rw [incoming,← childPosition,position,nbr_nbr_opposite]
-    · obtain ⟨label,parentFace,childFace⟩ := Tile.Construction.Orientation.Projection.positive_faces _ _ _ positive
+    · obtain ⟨label,parentFace,childFace⟩ := Tile.Construction.Orientation.Projection.positive_faces
+        _ _ _ positive
       refine ⟨label,?_,?_⟩
       · rw [incoming,← childTile']; exact childFace
       · rw [incoming,Direction.opposite_opposite]; exact parentFace

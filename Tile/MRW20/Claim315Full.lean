@@ -8,9 +8,9 @@ import Tile.MRW20.Init
 /-!
 # MRW20 Claim 3.15: Conclusion 3 and the printed tile intersection
 
-Compiled by the controller (mw17-sync-check int-v, 6 theorems, standard axioms); draft Pro the source analysis, one fix (seam tile component).
-Source pin: 35c0947add10c3be5d181537957c5c069ba51f1e.
-Mathlib pin: db584cd6d46c92f209a44c0f1c829460d327499d.
+Compiled by the controller (mw17-sync-check int-v, 6 theorems, standard axioms); draft Pro the
+source analysis, one fix (seam tile component). Source pin:
+35c0947add10c3be5d181537957c5c069ba51f1e. Mathlib pin: db584cd6d46c92f209a44c0f1c829460d327499d.
 
 The existing claim315 witnesses are retained, including their entire
 ordinary/special micro-contact alternative. The full theorem adds

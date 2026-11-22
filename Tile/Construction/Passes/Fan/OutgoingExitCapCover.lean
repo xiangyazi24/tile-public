@@ -30,8 +30,10 @@ namespace Tile.Construction.Passes.Fan.OutgoingExitCapCover
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
 open Tile.Checker.TreeStock (pos)
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
 open Tile.Construction.Passes.Out.OutgoingSource Tile.Construction.Tower.BlockedOccupied
 
 noncomputable section
@@ -81,7 +83,8 @@ theorem fanGate_predecessor {before gate : Dispatch.Occurrence}
       ∃ i : Fin (Tile.Construction.Passes.Fan.Route.headPoints (-1)).length,
         before.index.val = i.val ∧
         Tile.Construction.Passes.Fan.Route.forkBay (-1)
-          (Tile.Construction.Passes.Fan.Route.point (Tile.Construction.Passes.Fan.Route.headPoints (-1)) i) = some bay := by
+          (Tile.Construction.Passes.Fan.Route.point (Tile.Construction.Passes.Fan.Route.headPoints
+              (-1)) i) = some bay := by
   have first := fanGate_index_zero gate root live bay piece
   rcases edge.graph with ⟨source, index, choice⟩ | ⟨index, refinement, choice⟩ |
     ⟨join, last, first', choice⟩ | ⟨branch⟩
@@ -184,7 +187,8 @@ theorem actual_fanGate_head {raw : RawSkeleton history} {N : Nat}
       ∃ i : Fin (Tile.Construction.Passes.Fan.Route.headPoints (-1)).length,
         head.index.val = i.val ∧
         Tile.Construction.Passes.Fan.Route.forkBay (-1)
-          (Tile.Construction.Passes.Fan.Route.point (Tile.Construction.Passes.Fan.Route.headPoints (-1)) i) = some bay := by
+          (Tile.Construction.Passes.Fan.Route.point (Tile.Construction.Passes.Fan.Route.headPoints
+              (-1)) i) = some bay := by
   obtain ⟨-, ⟨-, hseedC, hbirthC⟩, -, -⟩ := T.2 terminal ht
   cases href : (raw.parent terminal).atom.ref with
   | seed p =>
@@ -241,7 +245,8 @@ theorem actual_fanHead_completed_reset {raw : RawSkeleton history} {N : Nat}
       generalize hparent : (T.1 parent hpN).source = parentSource at edge
       cases edge with
       | selectDispatch old choice after oldRoot oldPhase oldColumn oldTrace oldPiece
-          body last word sender job version anchor side parity frame zero columnZero first pending =>
+          body last word sender job version anchor side parity frame zero columnZero first
+              pending =>
         rw [piece] at oldPiece
         cases oldPiece
       | dispatch before after successor =>
@@ -309,7 +314,8 @@ theorem fan_prior_writer {raw : RawSkeleton history} {N : Nat} (T : Tower raw N)
       generalize hparent : (T.1 parent hpN).source = parentSource at edge
       cases edge with
       | selectDispatch old choice after oldRoot oldPhase oldColumn oldTrace oldPiece
-          body last word sender job version anchor side parity frame zero columnZero first pending =>
+          body last word sender job version anchor side parity frame zero columnZero first
+              pending =>
         rw [oldPiece] at allowed
         exact (allowed : False).elim
       | dispatch before after successor =>
@@ -402,7 +408,8 @@ open Tile.Checker.FiniteSingletonTrace
 open Tile.Checker.TreeStock (pos xm)
 open Tile.Construction.Passes.Out.OutgoingSource Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
 open Tile.Construction.Passes.Fan.OutgoingCoordinates
-open Tile.Construction.Passes.Fan.Core Tile.Construction.Passes.Fan.StructuralGuide Tile.Construction.Passes.Fan.Route
+open Tile.Construction.Passes.Fan.Core Tile.Construction.Passes.Fan.StructuralGuide
+open Tile.Construction.Passes.Fan.Route
 
 private theorem mem_of_drop_one {α : Type} {q : α} (xs : List α)
     (member : q ∈ xs.drop 1) : q ∈ xs := by

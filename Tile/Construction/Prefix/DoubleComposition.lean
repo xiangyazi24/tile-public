@@ -20,9 +20,12 @@ set_option autoImplicit false
 namespace Tile.Construction.Prefix.DoubleComposition
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
-open Tile.Construction.Prefix.ResetReceivers Tile.Construction.Prefix.StoreRoute Tile.Construction.Prefix.StoreSchedule
-open Tile.Construction.Prefix.StoreComposition Tile.Construction.Prefix.StoreExit Tile.Construction.Prefix.DoubleRoute Tile.Construction.Prefix.DoubleSchedule
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
+open Tile.Construction.Prefix.ResetReceivers Tile.Construction.Prefix.StoreRoute
+open Tile.Construction.Prefix.StoreSchedule
+open Tile.Construction.Prefix.StoreComposition Tile.Construction.Prefix.StoreExit
+open Tile.Construction.Prefix.DoubleRoute Tile.Construction.Prefix.DoubleSchedule
 
 /-- Exact store source prefix before its native returnPort endpoint. -/
 def storePrefix (s : State) (b : Bool) : List (Position 3 × PhysicalTile 3 Label) :=

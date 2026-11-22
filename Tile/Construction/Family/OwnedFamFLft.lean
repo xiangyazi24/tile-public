@@ -11,8 +11,8 @@ import Tile.Construction.Family.OwnedFamFTrv
 Every face label of the R5 LFT String family (`lftFamily`: the sheared LIFT_1 stations and
 keyed routes, and the LFT.2/3 copy passes) is `Tile.Construction.Family.OwnedFamF.Stem`.
 
-The tile and list layers are those of `Tile.Construction.Family.AlphabetPresenter.NP.FLCLft`.  The label layer is
-finer.  A LIFT_1 label is `LStem`:
+The tile and list layers are those of `Tile.Construction.Family.AlphabetPresenter.NP.FLCLft`.  The
+label layer is finer.  A LIFT_1 label is `LStem`:
 
 * it begins with a literal `p` that has a separated stem and inside which neither renaming
   pattern of the copy passes (`LFT1.END.LFT1D`, `LFT1D`) can start (`LftGood`), or
@@ -165,18 +165,21 @@ theorem lft_state_lstem (h : String) (hh : LHead h) (s : State) :
   | final key =>
     cases key with
     | D =>
-      dsimp only [Tile.Construction.Passes.Lift.Lft1Control.renderStateName, Tile.Construction.Passes.Lift.Lft1Control.renderFinalKey]
+      dsimp only [Tile.Construction.Passes.Lift.Lft1Control.renderStateName,
+          Tile.Construction.Passes.Lift.Lft1Control.renderFinalKey]
       exact Or.inr (Or.inl ⟨h, "", ⟨hp, h1, h2⟩, by
         rw [show ("LFT1.END." ++ "LFT1D" : String) = "LFT1.END.LFT1D" ++ "" by decide]⟩)
     | T =>
       have e : ("LFT1.END." ++ "LFT1T" : String) = "L" ++ "FT1.END.LFT1T" ++ "" := by decide
-      dsimp only [Tile.Construction.Passes.Lift.Lft1Control.renderStateName, Tile.Construction.Passes.Lift.Lft1Control.renderFinalKey]
+      dsimp only [Tile.Construction.Passes.Lift.Lft1Control.renderStateName,
+          Tile.Construction.Passes.Lift.Lft1Control.renderFinalKey]
       rw [e]
       exact good _ _ (by decide) (by decide)
     | dormantBad =>
       have e : ("LFT1.END." ++ "dormant-bad" : String) =
           "L" ++ "FT1.END.dormant-bad" ++ "" := by decide
-      dsimp only [Tile.Construction.Passes.Lift.Lft1Control.renderStateName, Tile.Construction.Passes.Lift.Lft1Control.renderFinalKey]
+      dsimp only [Tile.Construction.Passes.Lift.Lft1Control.renderStateName,
+          Tile.Construction.Passes.Lift.Lft1Control.renderFinalKey]
       rw [e]
       exact good _ _ (by decide) (by decide)
 
@@ -229,26 +232,33 @@ macro "lft_fold" : tactic =>
 /-- **Copy spelling keeps the stem.**  The two LFT1 renamings cannot touch a good literal or
 an odd head, they write `LFT.<n>` / `LFT<n>` after an odd head, and the mode suffix only
 appends. -/
-theorem copySpell_stem (j : Tile.Construction.Passes.Lift.CopyFamily.Pass) (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode)
-    {ℓ : String} (h : LStem ℓ) : Stem (Tile.Construction.Passes.Lift.CopyFamily.copySpell j mu ℓ) := by
+theorem copySpell_stem (j : Tile.Construction.Passes.Lift.CopyFamily.Pass)
+    (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode)
+    {ℓ : String} (h : LStem ℓ) : Stem (Tile.Construction.Passes.Lift.CopyFamily.copySpell j mu
+        ℓ) := by
   have hname : ∀ j : Tile.Construction.Passes.Lift.CopyFamily.Pass,
-      ∃ r, Tile.Construction.Passes.Lift.CopyFamily.passName j = "L" ++ r ∧ NoStartIn ("L" ++ r) "LFT1D" := by
+      ∃ r, Tile.Construction.Passes.Lift.CopyFamily.passName j = "L" ++ r ∧
+          NoStartIn ("L" ++ r) "LFT1D" := by
     intro j
     refine ⟨"FT." ++ toString (Tile.Construction.Passes.Lift.CopyFamily.passNumber j), ?_, ?_⟩
     · unfold Tile.Construction.Passes.Lift.CopyFamily.passName
       rw [← String.append_assoc, show ("L" ++ "FT." : String) = "LFT." by decide]
     · revert j; decide
-  have hkey : ∀ j : Tile.Construction.Passes.Lift.CopyFamily.Pass, ∃ r, Tile.Construction.Passes.Lift.CopyFamily.passKey j = "L" ++ r := by
+  have hkey : ∀ j : Tile.Construction.Passes.Lift.CopyFamily.Pass, ∃ r,
+      Tile.Construction.Passes.Lift.CopyFamily.passKey j = "L" ++ r := by
     intro j
     refine ⟨"FT" ++ toString (Tile.Construction.Passes.Lift.CopyFamily.passNumber j), ?_⟩
     unfold Tile.Construction.Passes.Lift.CopyFamily.passKey
     rw [← String.append_assoc, show ("L" ++ "FT" : String) = "LFT" by decide]
-  unfold Tile.Construction.Passes.Lift.CopyFamily.copySpell Tile.Construction.Passes.Lift.CopyFamily.modeSpell Tile.Construction.Passes.Lift.CopyFamily.copyBaseSpell
+  unfold Tile.Construction.Passes.Lift.CopyFamily.copySpell
+      Tile.Construction.Passes.Lift.CopyFamily.modeSpell
+      Tile.Construction.Passes.Lift.CopyFamily.copyBaseSpell
   rcases h with ⟨p, rest, ⟨hs, h1, h2⟩, rfl⟩ | ⟨h, rest, ⟨hp, h1, h2⟩, rfl⟩ |
     ⟨h, rest, ⟨hp, h1, h2⟩, rfl⟩
   · obtain ⟨t1, ht1⟩ := replace_keep p rest "LFT1.END.LFT1D"
       (Tile.Construction.Passes.Lift.CopyFamily.passName j) (by decide) h1
-    obtain ⟨t2, ht2⟩ := replace_keep p t1 "LFT1D" (Tile.Construction.Passes.Lift.CopyFamily.passKey j) (by decide) h2
+    obtain ⟨t2, ht2⟩ := replace_keep p t1 "LFT1D" (Tile.Construction.Passes.Lift.CopyFamily.passKey
+        j) (by decide) h2
     rw [ht1, ht2]
     exact (((Stem.lit hs).append _).append _).append _
   · obtain ⟨r, hr, hn⟩ := hname j
@@ -266,7 +276,8 @@ theorem copySpell_stem (j : Tile.Construction.Passes.Lift.CopyFamily.Pass) (mu :
     obtain ⟨t1, ht1⟩ := replace_keep (h ++ "LFT1D") rest "LFT1.END.LFT1D"
       (Tile.Construction.Passes.Lift.CopyFamily.passName j) (by decide) hk
     rw [← String.append_assoc, ht1, @String.append_assoc h "LFT1D" t1]
-    obtain ⟨t2, ht2⟩ := replace_hit h t1 "LFT1D" (Tile.Construction.Passes.Lift.CopyFamily.passKey j) (by decide) h2
+    obtain ⟨t2, ht2⟩ := replace_hit h t1 "LFT1D" (Tile.Construction.Passes.Lift.CopyFamily.passKey
+        j) (by decide) h2
     obtain ⟨r, hr⟩ := hkey j
     rw [ht2, hr]
     have hst : Stem (h ++ ("L" ++ r ++ t2)) := stem_L hp _ _
@@ -279,7 +290,9 @@ theorem northPort_lstem (g : NorthPort) : LStem (northPortSpell g) := by
   cases g with
   | lo p s n | ln p s n | bi p s | cp p s | branch p s b | q p s b | d p s b | sa p s b =>
     cases p <;>
-      (dsimp only [northPortSpell, northBase, Tile.Construction.Passes.Lift.Lft1Spelling.sourceStateName, paritySpell]
+      (dsimp only
+          [northPortSpell, northBase, Tile.Construction.Passes.Lift.Lft1Spelling.sourceStateName,
+          paritySpell]
        lft_fold)
   | store tr e | northPath tr e | evenJog tr e | evenDrop tr e | oddRepair tr e
     | returnPath tr e | bridge tr e o =>
@@ -654,7 +667,8 @@ theorem allIn_stationPiece (p : Parity) (s : State) (b : Bool) :
 
 /-- A serial route tile carries only its incoming label, an edge label, or
 its final port label. -/
-theorem tileIn_serialTile {P : String → Prop} (xs : List Tile.Construction.Passes.Fan.StructuralGuide.Pt)
+theorem tileIn_serialTile {P : String → Prop} (xs :
+    List Tile.Construction.Passes.Fan.StructuralGuide.Pt)
     (producer : Tile.Construction.Passes.Fan.StructuralGuide.Pt)
     (incoming : String) (edge : Nat → String) (finalPort : Option (Direction 3 × String))
     (i : Fin xs.length) (hin : P incoming) (hedge : ∀ n, P (edge n))
@@ -677,7 +691,8 @@ theorem tileIn_serialTile {P : String → Prop} (xs : List Tile.Construction.Pas
       · cases h
     · cases h
 
-theorem allIn_serialPiece {P : String → Prop} (xs : List Tile.Construction.Passes.Fan.StructuralGuide.Pt)
+theorem allIn_serialPiece {P : String → Prop} (xs :
+    List Tile.Construction.Passes.Fan.StructuralGuide.Pt)
     (producer : Tile.Construction.Passes.Fan.StructuralGuide.Pt)
     (incoming : String) (edge : Nat → String) (finalPort : Option (Direction 3 × String))
     (hin : P incoming) (hedge : ∀ n, P (edge n))
@@ -741,7 +756,8 @@ theorem allIn_routePieceN (p : Parity) (k : RouteKey) (n : Nat) :
 
 /-! ## LFT.2/3 copy passes -/
 
-theorem tileIn_copyTile (j : Tile.Construction.Passes.Lift.CopyFamily.Pass) (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode)
+theorem tileIn_copyTile (j : Tile.Construction.Passes.Lift.CopyFamily.Pass)
+    (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode)
     (t : PhysicalTile 3 String) (ht : TileIn LStem t) :
     TileIn Stem (Tile.Construction.Passes.Lift.CopyFamily.copyTile j mu t) := by
   intro e l h
@@ -749,9 +765,11 @@ theorem tileIn_copyTile (j : Tile.Construction.Passes.Lift.CopyFamily.Pass) (mu 
   obtain ⟨a, ha, rfl⟩ := h
   exact copySpell_stem j mu (ht e a ha)
 
-theorem allIn_copyMap (j : Tile.Construction.Passes.Lift.CopyFamily.Pass) (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode)
+theorem allIn_copyMap (j : Tile.Construction.Passes.Lift.CopyFamily.Pass)
+    (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode)
     (xs : List Move) (hxs : AllIn LStem xs) :
-    AllIn Stem (xs.map fun (q, t) => (q, Tile.Construction.Passes.Lift.CopyFamily.copyTile j mu t)) := by
+    AllIn Stem (xs.map fun (q, t) => (q, Tile.Construction.Passes.Lift.CopyFamily.copyTile j mu
+                                        t)) := by
   rw [allIn_map]
   rintro ⟨q, t⟩ hmem
   exact tileIn_copyTile j mu t (hxs _ hmem)
@@ -772,11 +790,13 @@ theorem allIn_setLastLaunch {P : String → Prop} (xs : List Move) (launch : Str
       exact allIn_cons.mpr ⟨hxs.1, ih hxs.2⟩
 
 theorem copy_nextLaunch_stem (p : Parity) (j : Tile.Construction.Passes.Lift.CopyFamily.Pass)
-    (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode) : Stem (Tile.Construction.Passes.Lift.CopyFamily.nextLaunch p j mu) := by
+    (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode) :
+        Stem (Tile.Construction.Passes.Lift.CopyFamily.nextLaunch p j mu) := by
   unfold Tile.Construction.Passes.Lift.CopyFamily.nextLaunch
   split
   · generalize p.flip = q
-    cases q <;> (dsimp only [Tile.Construction.Passes.Lift.CopyFamily.modeSpell, paritySpell]; fold_stem)
+    cases q <;> (dsimp only [Tile.Construction.Passes.Lift.CopyFamily.modeSpell,
+                    paritySpell]; fold_stem)
   · simp only [Tile.Construction.Travel.TrvRoute.trvLaunch]
     exact FTrv.trv_lo_stem _ _ _
 
@@ -807,15 +827,18 @@ shear adds only `c43-r1-shear[` bridge labels. -/
 theorem lft_stem :
     Tile.Construction.Passes.Lift.CopyFamily.lftFamily.FaceLabelsIn (fun _ ℓ => Stem ℓ) := by
   rintro ((⟨⟨p, s, b⟩, i⟩ | ⟨⟨p, k, n0⟩, i⟩) | ⟨⟨p, j, mu, n0, u, v⟩, i⟩) e l h
-  · simp only [Tile.Construction.Passes.Lift.CopyFamily.lftFamily, lift1Family, Tile.Construction.Family.Family.union, Sum.elim_inl,
+  · simp only [Tile.Construction.Passes.Lift.CopyFamily.lftFamily, lift1Family,
+      Tile.Construction.Family.Family.union, Sum.elim_inl,
       shearedStationFamily] at h
     exact (allIn_shearMoves shearLabel_lstem _ (allIn_stationPiece p s b) _
       (List.getElem_mem i.isLt) e l h).stem
-  · simp only [Tile.Construction.Passes.Lift.CopyFamily.lftFamily, lift1Family, Tile.Construction.Family.Family.union, Sum.elim_inl,
+  · simp only [Tile.Construction.Passes.Lift.CopyFamily.lftFamily, lift1Family,
+      Tile.Construction.Family.Family.union, Sum.elim_inl,
       Sum.elim_inr, shearedRouteFamily] at h
     exact (allIn_shearMoves shearLabel_lstem _ (allIn_routePieceN p k _) _
       (List.getElem_mem i.isLt) e l h).stem
-  · simp only [Tile.Construction.Passes.Lift.CopyFamily.lftFamily, Tile.Construction.Family.Family.union, Sum.elim_inr,
+  · simp only [Tile.Construction.Passes.Lift.CopyFamily.lftFamily,
+      Tile.Construction.Family.Family.union, Sum.elim_inr,
       Tile.Construction.Passes.Lift.CopyFamily.copyFamily] at h
     rw [List.getD_eq_getElem _ _ i.isLt] at h
     exact allIn_shearMoves (fun g k => (shearLabel_lstem g k).stem) _

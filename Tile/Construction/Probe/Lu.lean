@@ -253,7 +253,8 @@ theorem framed_sourceLu_mem_old_stock (frame : Fin 4) (p : Bool)
   rw [Tile.Construction.Family.Inventory.mem_stock]
   refine ⟨Tile.Construction.Labels.Inventory.Fam.z10b frame, ?_⟩
   change Tile.Construction.Frames.Frozen.tile frame (sourceLu p s b) ∈
-    (Tile.Construction.Frames.Frozen.family frame Tile.Construction.FrameZero.Z10BStructural.base).stock
+    (Tile.Construction.Frames.Frozen.family frame
+        Tile.Construction.FrameZero.Z10BStructural.base).stock
   exact Tile.Construction.Frames.Frozen.mem_stock_image (sourceLu_mem_base p s b)
 
 /-- The installed six-key deletion cannot remove an LU with nonblank zm. -/

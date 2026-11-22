@@ -16,7 +16,10 @@ set_option autoImplicit false
 namespace Tile.Construction.Passes.Delay.DepositTdmBoundary
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
 open Tile.Construction.Passes.Tdm.Core
-open Tile.Construction.Passes.Delay.DepositPrefixForeign Tile.Construction.Passes.Delay.DepositProbeTailBoundary Tile.Construction.Passes.Delay.DepositCatalogForeign Tile.Construction.Passes.Delay.DepositCatalogSources
+open Tile.Construction.Passes.Delay.DepositPrefixForeign
+open Tile.Construction.Passes.Delay.DepositProbeTailBoundary
+open Tile.Construction.Passes.Delay.DepositCatalogForeign
+open Tile.Construction.Passes.Delay.DepositCatalogSources
 
 theorem modeSpell_stem {a : String} (h : PrefixHead a) (μ : Mode) : PrefixHead (modeSpell μ a) :=
   h.append _
@@ -26,7 +29,8 @@ theorem baseLab_stem (μ : Mode) (family : String) (fields : List String)
     PrefixHead (Tile.Construction.Passes.Tdm.North.baseLab μ family fields) := by
   have h := ((((hf.append (String.intercalate "," fields)).append "]").append "]]").append
     (if μ then "~T" else "~D"))
-  simpa only [Tile.Construction.Passes.Tdm.North.baseLab,Tile.Construction.Passes.Tdm.North.rawLab,modeSpell,
+  simpa only [Tile.Construction.Passes.Tdm.North.baseLab,Tile.Construction.Passes.Tdm.North.rawLab,
+      modeSpell,
     String.append_assoc] using h
 
 theorem localLab_stem (j : Pass) (μ : Mode) (p : Parity) (family : String)
@@ -43,8 +47,10 @@ theorem transitionLab_stem (j : Pass) (μ : Mode) (p : Parity) (b : Bool)
 
 theorem lo_stem (j : Pass) (μ : Mode) (p : Parity) (k : Nat) :
     PrefixHead (Tile.Construction.Passes.Tdm.North.lo j μ p k) := by
-  cases p <;> dsimp only [Tile.Construction.Passes.Tdm.North.lo,Tile.Construction.Passes.Tdm.North.localLab,
-    Tile.Construction.Passes.Tdm.North.baseLab,Tile.Construction.Passes.Tdm.North.rawLab,Tile.Construction.Passes.Tdm.North.stateName,
+  cases p <;> dsimp only [Tile.Construction.Passes.Tdm.North.lo,
+      Tile.Construction.Passes.Tdm.North.localLab,
+    Tile.Construction.Passes.Tdm.North.baseLab,Tile.Construction.Passes.Tdm.North.rawLab,
+        Tile.Construction.Passes.Tdm.North.stateName,
     parityName,passName,modeSpell]
   all_goals simp only [String.intercalate_cons_cons,String.intercalate_singleton]
   all_goals q6foreign_prefix_tac
@@ -55,7 +61,8 @@ theorem sa_stem (j : Pass) (μ : Mode) (p : Parity) (b : Bool) :
   q6foreign_prefix_tac
 
 theorem bridgeLab_stem (j : Pass) (μ : Mode) (p : Parity) (b : Bool)
-    (n : Fin 2) (o : Bool) : PrefixHead (Tile.Construction.Passes.Tdm.North.bridgeLab j μ p b n o) := by
+    (n : Fin 2) (o : Bool) : PrefixHead (Tile.Construction.Passes.Tdm.North.bridgeLab j μ p b n
+        o) := by
   unfold Tile.Construction.Passes.Tdm.North.bridgeLab
   apply modeSpell_stem
   q6foreign_prefix_tac
@@ -76,14 +83,19 @@ theorem resetStart_stem (j : Pass) (μ : Mode) (p : Parity) :
   all_goals apply modeSpell_stem
   all_goals q6foreign_prefix_tac
 
-theorem delay_lo_stem (μ : Tile.Construction.Passes.Delay.Control.Mode) (p : Tile.Construction.Passes.Delay.Control.Parity)
+theorem delay_lo_stem (μ : Tile.Construction.Passes.Delay.Control.Mode)
+    (p : Tile.Construction.Passes.Delay.Control.Parity)
     (s : Tile.Construction.Passes.Delay.Control.DState) (n : Nat) :
     PrefixHead (Tile.Construction.Passes.Delay.NorthSpelling.spell μ (.lo p s n)) := by
-  have he : (Tile.Construction.Passes.Delay.Control.Parity.even == Tile.Construction.Passes.Delay.Control.Parity.even) = true := rfl
-  have ho : (Tile.Construction.Passes.Delay.Control.Parity.odd == Tile.Construction.Passes.Delay.Control.Parity.even) = false := rfl
+  have he : (Tile.Construction.Passes.Delay.Control.Parity.even ==
+      Tile.Construction.Passes.Delay.Control.Parity.even) = true := rfl
+  have ho : (Tile.Construction.Passes.Delay.Control.Parity.odd ==
+      Tile.Construction.Passes.Delay.Control.Parity.even) = false := rfl
   cases p <;> cases hv : s.val <;>
-    dsimp only [Tile.Construction.Passes.Delay.NorthSpelling.spell,Tile.Construction.Passes.Delay.NorthSpelling.portSpell,
-      Tile.Construction.Passes.Delay.NorthSpelling.northBase,Tile.Construction.Passes.Delay.Control.sourceStateName,
+    dsimp only [Tile.Construction.Passes.Delay.NorthSpelling.spell,
+        Tile.Construction.Passes.Delay.NorthSpelling.portSpell,
+      Tile.Construction.Passes.Delay.NorthSpelling.northBase,
+          Tile.Construction.Passes.Delay.Control.sourceStateName,
       Tile.Construction.Passes.Delay.WestSpelling.paritySpell]
   all_goals simp only [he,ho,↓reduceIte,Tile.Construction.Passes.Delay.Control.stateName,hv]
   all_goals q6foreign_prefix_tac
@@ -97,8 +109,10 @@ theorem nextLaunch_stem (j : Pass) (μ : Mode) (p : Parity) :
 
 theorem tailFork_stem (j : Pass) (μ : Mode) (p : Parity) :
     PrefixHead (Tile.Construction.Passes.Tdm.RouteFamily.tailFork j μ p) := by
-  cases p <;> dsimp only [Tile.Construction.Passes.Tdm.RouteFamily.tailFork,Tile.Construction.Passes.Tdm.RouteFamily.routeLabel,
-    Tile.Construction.Passes.Tdm.RouteFamily.keyed,Tile.Construction.Passes.Tdm.RouteFamily.routeKey,parityName]
+  cases p <;> dsimp only [Tile.Construction.Passes.Tdm.RouteFamily.tailFork,
+      Tile.Construction.Passes.Tdm.RouteFamily.routeLabel,
+    Tile.Construction.Passes.Tdm.RouteFamily.keyed,
+        Tile.Construction.Passes.Tdm.RouteFamily.routeKey,parityName]
   all_goals simp only [String.intercalate_singleton]
   all_goals apply modeSpell_stem
   all_goals q6foreign_prefix_tac
@@ -109,7 +123,8 @@ theorem tailFork_stem (j : Pass) (μ : Mode) (p : Parity) :
 def TileStem (t : PhysicalTile 3 String) : Prop :=
   ∀ e l, t e = some l → PrefixHead l
 
-theorem tile2_stem {d₁ d₂ : Direction 3} {g₁ g₂ : String} (h₁ : PrefixHead g₁) (h₂ : PrefixHead g₂) :
+theorem tile2_stem {d₁ d₂ : Direction 3} {g₁ g₂ : String} (h₁ : PrefixHead g₁)
+    (h₂ : PrefixHead g₂) :
     TileStem (Tile.Construction.Passes.Tdm.North.tile2 d₁ g₁ d₂ g₂) := by
   intro e l h
   simp only [Tile.Construction.Passes.Tdm.North.tile2] at h
@@ -160,7 +175,8 @@ theorem liftTile_stem {α : Type} (f : α → String) (hf : ∀ a, PrefixHead (f
       exact hf a
 
 theorem serialTile_stem (xs : List Tile.Construction.Passes.Tdm.RouteFamily.Pt)
-    (producer : Tile.Construction.Passes.Tdm.RouteFamily.Pt) (incoming : String) (edge : Nat → String)
+    (producer : Tile.Construction.Passes.Tdm.RouteFamily.Pt) (incoming : String)
+        (edge : Nat → String)
     (d : Direction 3) (g : String) (i : Fin xs.length)
     (hin : PrefixHead incoming) (hedge : ∀ n, PrefixHead (edge n)) (hg : PrefixHead g) :
     TileStem (Tile.Construction.Passes.Tdm.RouteFamily.serialTile xs producer incoming edge
@@ -179,7 +195,8 @@ def MovesStem (L : List Tile.Construction.Passes.Tdm.North.Move) : Prop := ∀ m
 
 theorem MovesStem.nil : MovesStem [] := by intro m hm; simp at hm
 
-theorem MovesStem.cons {m : Tile.Construction.Passes.Tdm.North.Move} {L : List Tile.Construction.Passes.Tdm.North.Move}
+theorem MovesStem.cons {m : Tile.Construction.Passes.Tdm.North.Move}
+    {L : List Tile.Construction.Passes.Tdm.North.Move}
     (hm : TileStem m.2) (hL : MovesStem L) : MovesStem (m :: L) := by
   intro x hx
   rcases List.mem_cons.mp hx with rfl | hx
@@ -199,7 +216,8 @@ theorem MovesStem.map {α : Type} (L : List α) (f : α → Tile.Construction.Pa
   obtain ⟨a, ha, rfl⟩ := List.mem_map.mp hx
   exact h a ha
 
-theorem MovesStem.flatMap {α : Type} (L : List α) (f : α → List Tile.Construction.Passes.Tdm.North.Move)
+theorem MovesStem.flatMap {α : Type} (L : List α) (f : α →
+    List Tile.Construction.Passes.Tdm.North.Move)
     (h : ∀ a ∈ L, MovesStem (f a)) : MovesStem (L.flatMap f) := by
   intro x hx
   obtain ⟨a, ha, hx⟩ := List.mem_flatMap.mp hx
@@ -311,8 +329,10 @@ theorem outerBaseMoves_stem (j : Pass) (μ : Mode) (p : Parity) (b : Bool) :
   ddtm_tile_tac
 
 theorem station_stem (t : PhysicalTile 3 String)
-    (ht : t ∈ Tile.Construction.Passes.Tdm.StationShear.shearedStationFamily.stock) : TileStem t := by
-  rw [Tile.Construction.Passes.Tdm.StationShear.shearedStationFamily, Tile.Construction.Family.Family.stock_union,
+    (ht : t ∈ Tile.Construction.Passes.Tdm.StationShear.shearedStationFamily.stock) :
+        TileStem t := by
+  rw [Tile.Construction.Passes.Tdm.StationShear.shearedStationFamily,
+      Tile.Construction.Family.Family.stock_union,
     Finset.mem_union] at ht
   rcases ht with hb | hb
   · obtain ⟨i, rfl⟩ := Tile.Construction.Family.Family.mem_stock.mp hb
@@ -342,7 +362,8 @@ theorem fork_stem (t : PhysicalTile 3 String)
   apply tile3_stem
   · exact modeSpell_stem (guidePortSpell_stem _ _ _) _
   · exact lo_stem _ _ _ _
-  · change PrefixHead (Tile.Construction.Passes.Tdm.ForkFamily.resetStartForkSpelling i.1 i.2.1 i.2.2)
+  · change PrefixHead (Tile.Construction.Passes.Tdm.ForkFamily.resetStartForkSpelling i.1 i.2.1
+      i.2.2)
     cases hp : i.2.2 <;> dsimp only [Tile.Construction.Passes.Tdm.ForkFamily.resetStartForkSpelling]
     all_goals simp only [hp,parityName]
     all_goals apply modeSpell_stem
@@ -357,20 +378,29 @@ macro "ddtm_route_lab" : tactic =>
     | with_reducible exact tailFork_stem _ _ _
     | with_reducible exact nextLaunch_stem _ _ _
     | with_reducible exact shearSpelling_stem _ _
-    | (simp only [Tile.Construction.Passes.Tdm.RouteFamily.tailEdge, Tile.Construction.Passes.Tdm.RouteFamily.tailFork,
-        Tile.Construction.Passes.Tdm.RouteFamily.lowerStart, Tile.Construction.Passes.Tdm.RouteFamily.lowerEdge,
-        Tile.Construction.Passes.Tdm.RouteFamily.westIn, Tile.Construction.Passes.Tdm.RouteFamily.westEdge,
-        Tile.Construction.Passes.Tdm.RouteFamily.westArrive, Tile.Construction.Passes.Tdm.RouteFamily.upperStart,
-        Tile.Construction.Passes.Tdm.RouteFamily.headEdge, Tile.Construction.Passes.Tdm.RouteFamily.routeLabel,
-        Tile.Construction.Passes.Tdm.RouteFamily.keyed,Tile.Construction.Passes.Tdm.RouteFamily.routeKey,parityName, String.reduceAppend, String.intercalate_cons_cons, String.intercalate_singleton, ← String.append_assoc]
+    | (simp only [Tile.Construction.Passes.Tdm.RouteFamily.tailEdge,
+        Tile.Construction.Passes.Tdm.RouteFamily.tailFork,
+        Tile.Construction.Passes.Tdm.RouteFamily.lowerStart,
+            Tile.Construction.Passes.Tdm.RouteFamily.lowerEdge,
+        Tile.Construction.Passes.Tdm.RouteFamily.westIn,
+            Tile.Construction.Passes.Tdm.RouteFamily.westEdge,
+        Tile.Construction.Passes.Tdm.RouteFamily.westArrive,
+            Tile.Construction.Passes.Tdm.RouteFamily.upperStart,
+        Tile.Construction.Passes.Tdm.RouteFamily.headEdge,
+            Tile.Construction.Passes.Tdm.RouteFamily.routeLabel,
+        Tile.Construction.Passes.Tdm.RouteFamily.keyed,
+            Tile.Construction.Passes.Tdm.RouteFamily.routeKey,parityName, String.reduceAppend,
+            String.intercalate_cons_cons, String.intercalate_singleton, ← String.append_assoc]
        apply modeSpell_stem
        q6foreign_prefix_tac))
 
-theorem role_stem (j : Pass) (μ : Mode) (p : Parity) (r : Tile.Construction.Passes.Tdm.RouteFamily.Role) :
+theorem role_stem (j : Pass) (μ : Mode) (p : Parity)
+    (r : Tile.Construction.Passes.Tdm.RouteFamily.Role) :
     TileStem (Tile.Construction.Passes.Tdm.RouteFamily.roleTile j μ p r) := by
   cases r with
   | tail i =>
-      simp only [Tile.Construction.Passes.Tdm.RouteFamily.roleTile, Tile.Construction.Passes.Tdm.RouteFamily.tailTile]
+      simp only [Tile.Construction.Passes.Tdm.RouteFamily.roleTile,
+          Tile.Construction.Passes.Tdm.RouteFamily.tailTile]
       with_reducible apply serialTile_stem
       all_goals first | intro; ddtm_route_lab | ddtm_route_lab
   | tailFork =>
@@ -379,11 +409,13 @@ theorem role_stem (j : Pass) (μ : Mode) (p : Parity) (r : Tile.Construction.Pas
         Tile.Construction.Passes.Tdm.RouteFamily.tailForkTile] at h
       split_ifs at h <;> cases h <;> ddtm_route_lab
   | lowerFirst i =>
-      simp only [Tile.Construction.Passes.Tdm.RouteFamily.roleTile, Tile.Construction.Passes.Tdm.RouteFamily.lowerTile]
+      simp only [Tile.Construction.Passes.Tdm.RouteFamily.roleTile,
+          Tile.Construction.Passes.Tdm.RouteFamily.lowerTile]
       with_reducible apply serialTile_stem
       all_goals first | intro; ddtm_route_lab | ddtm_route_lab
   | lowerMiddle i =>
-      simp only [Tile.Construction.Passes.Tdm.RouteFamily.roleTile, Tile.Construction.Passes.Tdm.RouteFamily.lowerTile]
+      simp only [Tile.Construction.Passes.Tdm.RouteFamily.roleTile,
+          Tile.Construction.Passes.Tdm.RouteFamily.lowerTile]
       with_reducible apply serialTile_stem
       all_goals first | intro; ddtm_route_lab | ddtm_route_lab
   | west i =>
@@ -397,7 +429,8 @@ theorem role_stem (j : Pass) (μ : Mode) (p : Parity) (r : Tile.Construction.Pas
         Tile.Construction.Passes.Tdm.RouteFamily.middleForkTile] at h
       split_ifs at h <;> cases h <;> ddtm_route_lab
   | head i =>
-      simp only [Tile.Construction.Passes.Tdm.RouteFamily.roleTile, Tile.Construction.Passes.Tdm.RouteFamily.headTile]
+      simp only [Tile.Construction.Passes.Tdm.RouteFamily.roleTile,
+          Tile.Construction.Passes.Tdm.RouteFamily.headTile]
       with_reducible apply serialTile_stem
       all_goals first | intro; ddtm_route_lab | ddtm_route_lab
 
@@ -412,7 +445,8 @@ theorem routeBase_stem (j : Pass) (μ : Mode) (p : Parity)
   have hH : ∀ i, TileStem (Tile.Construction.Passes.Tdm.RouteFamily.headTile j μ p i) :=
     fun i => hr (.head i)
   cases r <;> simp only [Tile.Construction.Passes.Tdm.RouteShear.baseTile,
-    Tile.Construction.Passes.Tdm.RouteShear.clearAndSet, Tile.Construction.Passes.Tdm.RouteShear.shearLabel] <;>
+    Tile.Construction.Passes.Tdm.RouteShear.clearAndSet,
+        Tile.Construction.Passes.Tdm.RouteShear.shearLabel] <;>
     repeat (with_reducible first
       | exact hLF _
       | exact hLM _
@@ -426,7 +460,8 @@ theorem routeBase_stem (j : Pass) (μ : Mode) (p : Parity)
 theorem route_stem (t : PhysicalTile 3 String)
     (ht : t ∈ Tile.Construction.Passes.Tdm.RouteShear.shearedRouteFamily.stock) : TileStem t := by
   obtain ⟨i, rfl⟩ := Tile.Construction.Family.Family.mem_stock.mp ht
-  change TileStem (Tile.Construction.Passes.Tdm.RouteShear.shearedRoleTile i.1.1 i.1.2.1 i.1.2.2 i.2)
+  change TileStem (Tile.Construction.Passes.Tdm.RouteShear.shearedRoleTile i.1.1 i.1.2.1 i.1.2.2
+      i.2)
   cases i.2 with
   | base r => exact routeBase_stem _ _ _ r
   | bridge c k =>
@@ -439,7 +474,8 @@ literal prefix incomparable with every DELAY boundary query. -/
 theorem component_head : FaceHead Tile.Construction.Passes.Tdm.PassFamily.componentFamily := by
   intro i e l h
   apply Head.of_prefix
-  have hs := Tile.Construction.Family.Family.gen_mem_stock Tile.Construction.Passes.Tdm.PassFamily.componentFamily i
+  have hs := Tile.Construction.Family.Family.gen_mem_stock
+      Tile.Construction.Passes.Tdm.PassFamily.componentFamily i
   rw [Tile.Construction.Passes.Tdm.PassFamily.component_stock] at hs
   simp only [Finset.mem_union] at hs
   rcases hs with ((hs | hg) | hf) | hr
@@ -449,7 +485,8 @@ theorem component_head : FaceHead Tile.Construction.Passes.Tdm.PassFamily.compon
   · exact route_stem _ hr e l h
 
 def tdmComponent (j : Fin 4) : Tile.Construction.Family.Family String :=
-  (Tile.Construction.Family.F0Four.tdmTagged.frame (Tile.Construction.Family.FrameAction.standard String) j).lift
+  (Tile.Construction.Family.F0Four.tdmTagged.frame (Tile.Construction.Family.FrameAction.standard
+      String) j).lift
     Tile.Construction.Family.F0TaggedCore.render
 
 theorem tdm_foreign (j : Fin 4) : Foreign (tdmComponent j) := by
@@ -459,7 +496,8 @@ theorem tdm_foreign (j : Fin 4) : Foreign (tdmComponent j) := by
     ((Tile.Construction.Family.FrameAction.standard String).rotateTile j
       (GlueLift.liftTile (Tile.Construction.Family.FrameAction.tag0 String)
         (Tile.Construction.Passes.Tdm.PassFamily.componentFamily.gen i))) e = some s at h
-  rw [Tile.Construction.Passes.Delay.DepositTravelBoundary.plain_frame_tile,Tile.Construction.Frames.Frozen.tile_apply] at h
+  rw [Tile.Construction.Passes.Delay.DepositTravelBoundary.plain_frame_tile,
+      Tile.Construction.Frames.Frozen.tile_apply] at h
   obtain ⟨a,ha,he⟩ := Option.map_eq_some_iff.mp h
   refine ⟨a,j,head_separated a (component_head i _ a ha),?_⟩
   simpa only [frozen_eq_frame] using he

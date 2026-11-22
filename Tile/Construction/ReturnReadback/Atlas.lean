@@ -221,7 +221,8 @@ structure GeometricallyValid (atlas : Atlas) : Prop where
         atlas.overCrossPosition
   side_to_return :
     atlas.returnPosition atlas.returnFirst =
-      Geometry.Position.translate Tile.Construction.Orientation.Side4.layerDown.step atlas.overSidePosition
+      Geometry.Position.translate Tile.Construction.Orientation.Side4.layerDown.step
+          atlas.overSidePosition
   return_step : ∀ (index : ℕ), (hnext : index + 1 < atlas.returnLength) →
     atlas.returnPosition ⟨index + 1, hnext⟩ =
       Geometry.Position.translate atlas.side.towardBase.step
@@ -317,7 +318,8 @@ theorem center_to_overLift {atlas : Atlas} (valid : GeometricallyValid atlas) :
     Slot.ProtocolSuccessor
       ⟨atlas.center, .centerClaim atlas.side⟩
       ⟨atlas.overLiftPosition, .rr atlas.side .overLift⟩ := by
-  exact ⟨Tile.Construction.Orientation.Side4.layerUp, valid.center_to_lift.symm, .center_over atlas.side⟩
+  exact ⟨Tile.Construction.Orientation.Side4.layerUp,
+      valid.center_to_lift.symm, .center_over atlas.side⟩
 
 /-- The first two overpass slots are consecutive in both coordinates and the
 protocol ledger. -/

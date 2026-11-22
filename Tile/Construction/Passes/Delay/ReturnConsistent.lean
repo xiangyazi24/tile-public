@@ -15,7 +15,8 @@ import Tile.Construction.Passes.Delay.HeadGeometry
 /-! Position uniqueness of the complete original DELAY idle and tail return
 pieces. The tail keeps the exact emitted suffix; the idle keeps its full
 source prefix. No whole-generation station/deposit separation is claimed.
-the source analysis/the source analysis supply the source-derived schedule and prefix separation route.
+the source analysis/the source analysis supply the source-derived schedule and prefix separation
+route.
 -/
 
 set_option autoImplicit false

@@ -24,8 +24,8 @@ that block is one `segDir (sideIdx branch)` step from the receiving block.
   receiver takes, at the column `siteBit n W k`, a positional candidate in the binding set
   of that represented seed tile across that direction.
 
-These use the native seed equality `Tile.Construction.Platform.Construction.seed_represented`, persistence of
-the seed under production, and the station theorem `registered_take_candidate`.
+These use the native seed equality `Tile.Construction.Platform.Construction.seed_represented`,
+persistence of the seed under production, and the station theorem `registered_take_candidate`.
 -/
 
 set_option autoImplicit false
@@ -34,25 +34,35 @@ namespace Tile.Construction.Seed.Receiver
 
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
 open Tile.Construction.Encoding.SideEncoder (bindingSet)
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Invariant.ReceiverInput
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Invariant.ReceiverInput
 
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 /-- The sender of an edge is one `segDir` step from its destination. -/
 theorem parent_of_destination (e : R5Service.Edge) :
     Position.translate (Tile.Construction.Select.CarriedWordSelection.segDir e.2).step
       (Tile.Construction.Model.ServiceInstallLayout.destination e) = e.1 := by
   obtain ⟨b, s⟩ := e
-  simp only [Tile.Construction.Model.ServiceInstallLayout.destination, Tile.Construction.Select.CarriedWordSelection.segDir_eq,
-    Direction.step_opposite, Tile.Construction.Select.PubSound.sideStep_eq_side4, Position.translate]
-  change -(Tile.Construction.Select.CarriedWordSelection.side4 s).dir.step + ((Tile.Construction.Select.CarriedWordSelection.side4 s).dir.step + b) = b
+  simp only [Tile.Construction.Model.ServiceInstallLayout.destination,
+      Tile.Construction.Select.CarriedWordSelection.segDir_eq,
+    Direction.step_opposite, Tile.Construction.Select.PubSound.sideStep_eq_side4,
+        Position.translate]
+  change -(Tile.Construction.Select.CarriedWordSelection.side4 s).dir.step +
+      ((Tile.Construction.Select.CarriedWordSelection.side4 s).dir.step + b) = b
   abel
 
 variable (code : CanonicalTargetCode 2) (hcode : code.Valid) (hseed : code.seed.length = 1)
@@ -64,19 +74,23 @@ theorem seed_tileId_lt : (nativeSeedInput code hseed).tileId < code.tiles.length
 
 /-- **The anchored seed word encodes the seed record's SELECT row.** -/
 theorem seed_word_encodes (branch : Fin 4) :
-    Tile.Construction.Select.Payload.Encodes code hcode (Tile.Construction.Model.Scale.widths code.tiles.length).1
+    Tile.Construction.Select.Payload.Encodes code hcode
+        (Tile.Construction.Model.Scale.widths code.tiles.length).1
       (seedQ6Word code hcode hseed branch).bits
-      ((nativeSeedInput code hseed).tileId + 1) (Tile.Construction.Seed.MacroSeedLane.sideIdx branch) :=
+      ((nativeSeedInput code hseed).tileId + 1) (Tile.Construction.Seed.MacroSeedLane.sideIdx
+          branch) :=
   Tile.Construction.Seed.Input.seedWord_encodes code hcode code.tiles.length _ _
     ⟨by omega, by have := seed_tileId_lt code hcode hseed; omega⟩
 
 /-- The record of the seed tile identifier is the decoded seed tile. -/
 theorem seed_recTile (h : 1 ≤ (nativeSeedInput code hseed).tileId + 1 ∧
       (nativeSeedInput code hseed).tileId + 1 ≤ code.tiles.length) :
-    Tile.Construction.Select.CarriedWordSelection.recTile code ((nativeSeedInput code hseed).tileId + 1) h =
+    Tile.Construction.Select.CarriedWordSelection.recTile code
+        ((nativeSeedInput code hseed).tileId + 1) h =
       code.tileOfId (nativeSeedInput code hseed).tileId := by
   have hlt := seed_tileId_lt code hcode hseed
-  unfold Tile.Construction.Select.CarriedWordSelection.recTile Tile.Construction.Encoding.SideEncoder.tileAt
+  unfold Tile.Construction.Select.CarriedWordSelection.recTile
+      Tile.Construction.Encoding.SideEncoder.tileAt
     CanonicalTargetCode.tileOfId
   simp only [Nat.add_sub_cancel]
   rw [List.getD_eq_getElem _ _ hlt]
@@ -88,19 +102,23 @@ theorem target_seed_origin :
   rw [CanonicalTargetCode.system_seed]
   unfold CanonicalTargetCode.decodeSeed
   rw [(nativeSeedInput code hseed).seed_eq]
-  simp [Tile.Construction.Seed.CodeBuilderSeedInput.Input.origin, Tile.Construction.Seed.CodeBuilderSeedInput.Input.tileId]
+  simp [Tile.Construction.Seed.CodeBuilderSeedInput.Input.origin,
+      Tile.Construction.Seed.CodeBuilderSeedInput.Input.tileId]
 
 /-- **The seed source is represented in every producible state**, one
 `segDir (sideIdx branch)` step from the branch's receiving block. -/
 theorem seed_source_represented (branch : Fin 4) (before : (simulator code hcode hseed).State)
     (hbefore : (simulator code hcode hseed).Producible before) :
-    (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice before.1
-        (Position.translate (Tile.Construction.Select.CarriedWordSelection.segDir (Tile.Construction.Seed.MacroSeedLane.sideIdx branch)).step
+    (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice
+        before.1
+        (Position.translate (Tile.Construction.Select.CarriedWordSelection.segDir
+            (Tile.Construction.Seed.MacroSeedLane.sideIdx branch)).step
           (seedQ6Receiver code hseed branch)) =
       some (code.tileOfId (nativeSeedInput code hseed).tileId) := by
   have hpos := parent_of_destination
     ((nativeSeedInput code hseed).origin, Tile.Construction.Seed.MacroSeedLane.sideIdx branch)
-  change Position.translate (Tile.Construction.Select.CarriedWordSelection.segDir (Tile.Construction.Seed.MacroSeedLane.sideIdx branch)).step
+  change Position.translate (Tile.Construction.Select.CarriedWordSelection.segDir
+      (Tile.Construction.Seed.MacroSeedLane.sideIdx branch)).step
       (seedQ6Receiver code hseed branch) = (nativeSeedInput code hseed).origin at hpos
   rw [hpos]
   have hsub := System.Produces.isSubconfiguration (simulator code hcode hseed) hbefore

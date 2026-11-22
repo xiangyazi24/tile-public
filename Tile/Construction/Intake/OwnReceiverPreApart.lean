@@ -26,7 +26,9 @@ winning context `c₀` with `ScriptRole c₀ sel.role` (`select_station_ancestor
 set_option autoImplicit false
 namespace Tile.Construction.Intake.OwnReceiverPreApart
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Progress.CaseEntry Tile.Construction.Progress.CaseHeadNoClaim
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Progress.CaseEntry
+open Tile.Construction.Progress.CaseHeadNoClaim
 open Tile.Construction.Progress.CaseClaimNoEntry (IsRetCd retCd_own_claim)
 open Tile.Construction.Passes.Out.OutgoingSource (EntryRef)
 
@@ -37,8 +39,10 @@ variable {G : (simulator code hcode hseed).State} {alpha : (code.system hcode).S
 block sits on a site of the delivery prefix `pre sel bay fork`. -/
 theorem receiver_pre_apart (cert : LineageCertificate code hcode hseed G alpha)
     {x : Position 2} {u : TileType 2 (GluePort code.Label)}
-    (sel : Tile.Construction.Intake.SourceSelection.SourceSelection cert x u) (bay : Fin 3) (fork : EntryRef) :
-    ∀ a ∈ Tile.Construction.Intake.DeliveryPrefixStock.pre sel bay fork, ∀ o : cert.history.NonseedOccurrence,
+    (sel : Tile.Construction.Intake.SourceSelection.SourceSelection cert x u) (bay : Fin 3)
+        (fork : EntryRef) :
+    ∀ a ∈ Tile.Construction.Intake.DeliveryPrefixStock.pre sel bay fork, ∀ o :
+        cert.history.NonseedOccurrence,
       ∀ (c : ReceiverContext code) (r : ReceiverRole hcode hseed c),
       (cert.ancestry.registration o).source = .receiver c r →
       (cert.ancestry.registration o).source.owner = sel.root.word.sender →
@@ -53,7 +57,8 @@ theorem receiver_pre_apart (cert : LineageCertificate code hcode hseed G alpha)
     simp only [AuthSource.move] at h1
     rw [h1, hpos]
   obtain ⟨src, c0, idx, -, hcd, hw, hs, ho, hf⟩ :=
-    Tile.Construction.Invariant.SourceAncestry.select_station_ancestor cert.ancestry sel.take sel.role sel.choice
+    Tile.Construction.Invariant.SourceAncestry.select_station_ancestor cert.ancestry sel.take
+        sel.role sel.choice
       sel.take_reg
   have hsr : ScriptRole hcode hseed c0 sel.role := ⟨hw, hs, ho, hf⟩
   have h0 : c0.receiver = sel.root.word.sender := by
@@ -64,24 +69,30 @@ theorem receiver_pre_apart (cert : LineageCertificate code hcode hseed G alpha)
       congrArg Tile.Construction.Passes.Out.OutgoingSource.WordVersion.sender sel.word_eq
     exact h1.symm.trans h2
   obtain ⟨q0, -, hq0⟩ :=
-    Tile.Construction.Invariant.SourceAncestry.claim_ancestor cert.ancestry src c0 (.cd idx) hcd trivial
+    Tile.Construction.Invariant.SourceAncestry.claim_ancestor cert.ancestry src c0 (.cd idx) hcd
+        trivial
   have hrec : c.receiver = c0.receiver := hown.trans h0.symm
   unfold Tile.Construction.Intake.DeliveryPrefixStock.pre at ha
   rcases List.mem_append.mp ha with hd | harm
   · by_cases hside : c.side = c0.side
-    · have hc := Tile.Construction.Progress.ContextUnique.context_unique_any cert.ancestry hreg hq0 hrec hside
+    · have hc := Tile.Construction.Progress.ContextUnique.context_unique_any cert.ancestry hreg hq0
+        hrec hside
       subst hc
-      exact Tile.Construction.Intake.DeliveryOwnReceiverApart.delivery_ne_own sel bay c hsr r a hd hp
+      exact Tile.Construction.Intake.DeliveryOwnReceiverApart.delivery_ne_own sel bay c hsr r a hd
+          hp
     · by_cases hrc : IsRetCd r ∨ IsClaim r
       · obtain ⟨q, hq⟩ := retCd_own_claim cert.ancestry hreg hrc
         exact hside (congrArg ReceiverContext.side
-          (Tile.Construction.Intake.ProspectiveWordCoupling.claim_context_unique_any cert.ancestry hq hq0 hrec))
+          (Tile.Construction.Intake.ProspectiveWordCoupling.claim_context_unique_any cert.ancestry
+              hq hq0 hrec))
       · have hi : IsIntake r := by
           cases r <;> simp_all [IsRetCd, IsIntake, IsClaim]
         have hnc : ¬IsClaim r := fun h => hrc (Or.inr h)
-        exact Tile.Construction.Intake.DeliveryOwnReceiverApart.delivery_ne_losing sel bay c0 c hsr r hrec hside hi
+        exact Tile.Construction.Intake.DeliveryOwnReceiverApart.delivery_ne_losing sel bay c0 c hsr
+            r hrec hside hi
           hnc a hd hp
-  · exact Tile.Construction.Arm.OwnReceiverApart.arm_ne_role sel.anchored sel.canonical bay fork c hown r a
+  · exact Tile.Construction.Arm.OwnReceiverApart.arm_ne_role sel.anchored sel.canonical bay fork c
+      hown r a
       harm hp
 
 end Tile.Construction.Intake.OwnReceiverPreApart

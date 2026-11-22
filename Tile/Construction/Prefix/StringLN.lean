@@ -19,7 +19,8 @@ of the two LN port spellings determines the physical String LN tile. -/
 set_option autoImplicit false
 namespace Tile.Construction.Prefix.StringLN
 open Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Spelling Tile.Construction.Prefix.StationRouteReceivers
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.PrefixStructuralReader
+open Tile.Construction.Prefix.Spelling Tile.Construction.Prefix.StationRouteReceivers
 
 /-- Reading a fixed prefix never evaluates the symbolic suffix. -/
 private theorem prefix_char (k : Nat) (pre tail : String) (hk : k < pre.toList.length) :
@@ -86,16 +87,22 @@ private theorem spelling_prefix (l : Label) :
   | north port =>
       cases port with
       | lo p s n =>
-          refine ⟨"c43-r1-north[north17[base,lo[", (paritySpell p ++ "," ++ stateSpell p s ++ "," ++ toString n ++ "]]]"), ?_, by decide, (by change "c43-r1-north[north17[base,lo[".toList[0]? = some 'c'; decide), ?_⟩
-          · change ("c43-r1-north[north17[base," ++ ("lo[" ++ paritySpell p ++ "," ++ stateSpell p s ++ "," ++ toString n ++ "]") ++ "]]") = _
+          refine ⟨"c43-r1-north[north17[base,lo[", (paritySpell p ++ "," ++ stateSpell p s ++ "," ++
+              toString n ++ "]]]"), ?_, by decide,
+              (by change "c43-r1-north[north17[base,lo[".toList[0]? = some 'c'; decide), ?_⟩
+          · change ("c43-r1-north[north17[base," ++ ("lo[" ++ paritySpell p ++ "," ++
+              stateSpell p s ++ "," ++ toString n ++ "]") ++ "]]") = _
             rw [show "c43-r1-north[north17[base,lo[" =
               "c43-r1-north[north17[base," ++ "lo[" from by decide]
             simp only [String.append_assoc, closing_brackets]
           · intro _
             exact ⟨27, by decide, by decide, by decide⟩
       | ln p s n =>
-          refine ⟨"c43-r1-north[north17[base,ln[", (paritySpell p ++ "," ++ stateSpell p s ++ "," ++ toString n.val ++ "]]]"), ?_, by decide, (by change "c43-r1-north[north17[base,ln[".toList[0]? = some 'c'; decide), ?_⟩
-          · change ("c43-r1-north[north17[base," ++ ("ln[" ++ paritySpell p ++ "," ++ stateSpell p s ++ "," ++ toString n.val ++ "]") ++ "]]") = _
+          refine ⟨"c43-r1-north[north17[base,ln[", (paritySpell p ++ "," ++ stateSpell p s ++ "," ++
+              toString n.val ++ "]]]"), ?_, by decide,
+              (by change "c43-r1-north[north17[base,ln[".toList[0]? = some 'c'; decide), ?_⟩
+          · change ("c43-r1-north[north17[base," ++ ("ln[" ++ paritySpell p ++ "," ++
+              stateSpell p s ++ "," ++ toString n.val ++ "]") ++ "]]") = _
             rw [show "c43-r1-north[north17[base,ln[" =
               "c43-r1-north[north17[base," ++ "ln[" from by decide]
             simp only [String.append_assoc, closing_brackets]
@@ -103,189 +110,253 @@ private theorem spelling_prefix (l : Label) :
             change (some _ : Option (Parity × State × Fin 2)) = none at h
             cases h
       | bi p s =>
-          refine ⟨"c43-r1-north[north17[base,bi[", (paritySpell p ++ "," ++ stateSpell p s ++ "]]]"), ?_, by decide, (by change "c43-r1-north[north17[base,bi[".toList[0]? = some 'c'; decide), ?_⟩
-          · change ("c43-r1-north[north17[base," ++ ("bi[" ++ paritySpell p ++ "," ++ stateSpell p s ++ "]") ++ "]]") = _
+          refine ⟨"c43-r1-north[north17[base,bi[", (paritySpell p ++ "," ++ stateSpell p s ++
+              "]]]"), ?_, by decide, (by change "c43-r1-north[north17[base,bi[".toList[0]? =
+                                          some 'c'; decide), ?_⟩
+          · change ("c43-r1-north[north17[base," ++ ("bi[" ++ paritySpell p ++ "," ++
+              stateSpell p s ++ "]") ++ "]]") = _
             rw [show "c43-r1-north[north17[base,bi[" =
               "c43-r1-north[north17[base," ++ "bi[" from by decide]
             simp only [String.append_assoc, closing_brackets]
           · intro _
             exact ⟨26, by decide, by decide, by decide⟩
       | cp p s =>
-          refine ⟨"c43-r1-north[north17[base,cp[", (paritySpell p ++ "," ++ stateSpell p s ++ "]]]"), ?_, by decide, (by change "c43-r1-north[north17[base,cp[".toList[0]? = some 'c'; decide), ?_⟩
-          · change ("c43-r1-north[north17[base," ++ ("cp[" ++ paritySpell p ++ "," ++ stateSpell p s ++ "]") ++ "]]") = _
+          refine ⟨"c43-r1-north[north17[base,cp[", (paritySpell p ++ "," ++ stateSpell p s ++
+              "]]]"), ?_, by decide, (by change "c43-r1-north[north17[base,cp[".toList[0]? =
+                                          some 'c'; decide), ?_⟩
+          · change ("c43-r1-north[north17[base," ++ ("cp[" ++ paritySpell p ++ "," ++
+              stateSpell p s ++ "]") ++ "]]") = _
             rw [show "c43-r1-north[north17[base,cp[" =
               "c43-r1-north[north17[base," ++ "cp[" from by decide]
             simp only [String.append_assoc, closing_brackets]
           · intro _
             exact ⟨26, by decide, by decide, by decide⟩
       | branch p s b =>
-          refine ⟨"c43-r1-north[north17[base,branch[", (paritySpell p ++ "," ++ stateSpell p s ++ "," ++ bitSpell b ++ "]]]"), ?_, by decide, (by change "c43-r1-north[north17[base,branch[".toList[0]? = some 'c'; decide), ?_⟩
-          · change ("c43-r1-north[north17[base," ++ ("branch[" ++ paritySpell p ++ "," ++ stateSpell p s ++ "," ++ bitSpell b ++ "]") ++ "]]") = _
+          refine ⟨"c43-r1-north[north17[base,branch[", (paritySpell p ++ "," ++ stateSpell p s ++
+              "," ++ bitSpell b ++ "]]]"), ?_, by decide,
+              (by change "c43-r1-north[north17[base,branch[".toList[0]? = some 'c'; decide), ?_⟩
+          · change ("c43-r1-north[north17[base," ++ ("branch[" ++ paritySpell p ++ "," ++
+              stateSpell p s ++ "," ++ bitSpell b ++ "]") ++ "]]") = _
             rw [show "c43-r1-north[north17[base,branch[" =
               "c43-r1-north[north17[base," ++ "branch[" from by decide]
             simp only [String.append_assoc, closing_brackets]
           · intro _
             exact ⟨26, by decide, by decide, by decide⟩
       | q p s b =>
-          refine ⟨"c43-r1-north[north17[base,q[", (paritySpell p ++ "," ++ stateSpell p s ++ "," ++ bitSpell b ++ "]]]"), ?_, by decide, (by change "c43-r1-north[north17[base,q[".toList[0]? = some 'c'; decide), ?_⟩
-          · change ("c43-r1-north[north17[base," ++ ("q[" ++ paritySpell p ++ "," ++ stateSpell p s ++ "," ++ bitSpell b ++ "]") ++ "]]") = _
+          refine ⟨"c43-r1-north[north17[base,q[", (paritySpell p ++ "," ++ stateSpell p s ++ "," ++
+              bitSpell b ++ "]]]"), ?_, by decide,
+              (by change "c43-r1-north[north17[base,q[".toList[0]? = some 'c'; decide), ?_⟩
+          · change ("c43-r1-north[north17[base," ++ ("q[" ++ paritySpell p ++ "," ++
+              stateSpell p s ++ "," ++ bitSpell b ++ "]") ++ "]]") = _
             rw [show "c43-r1-north[north17[base,q[" =
               "c43-r1-north[north17[base," ++ "q[" from by decide]
             simp only [String.append_assoc, closing_brackets]
           · intro _
             exact ⟨26, by decide, by decide, by decide⟩
       | d p s b =>
-          refine ⟨"c43-r1-north[north17[base,d[", (paritySpell p ++ "," ++ stateSpell p s ++ "," ++ bitSpell b ++ "]]]"), ?_, by decide, (by change "c43-r1-north[north17[base,d[".toList[0]? = some 'c'; decide), ?_⟩
-          · change ("c43-r1-north[north17[base," ++ ("d[" ++ paritySpell p ++ "," ++ stateSpell p s ++ "," ++ bitSpell b ++ "]") ++ "]]") = _
+          refine ⟨"c43-r1-north[north17[base,d[", (paritySpell p ++ "," ++ stateSpell p s ++ "," ++
+              bitSpell b ++ "]]]"), ?_, by decide,
+              (by change "c43-r1-north[north17[base,d[".toList[0]? = some 'c'; decide), ?_⟩
+          · change ("c43-r1-north[north17[base," ++ ("d[" ++ paritySpell p ++ "," ++
+              stateSpell p s ++ "," ++ bitSpell b ++ "]") ++ "]]") = _
             rw [show "c43-r1-north[north17[base,d[" =
               "c43-r1-north[north17[base," ++ "d[" from by decide]
             simp only [String.append_assoc, closing_brackets]
           · intro _
             exact ⟨26, by decide, by decide, by decide⟩
       | sa p s b =>
-          refine ⟨"c43-r1-north[north17[base,sa[", (paritySpell p ++ "," ++ stateSpell p s ++ "," ++ bitSpell b ++ "]]]"), ?_, by decide, (by change "c43-r1-north[north17[base,sa[".toList[0]? = some 'c'; decide), ?_⟩
-          · change ("c43-r1-north[north17[base," ++ ("sa[" ++ paritySpell p ++ "," ++ stateSpell p s ++ "," ++ bitSpell b ++ "]") ++ "]]") = _
+          refine ⟨"c43-r1-north[north17[base,sa[", (paritySpell p ++ "," ++ stateSpell p s ++ "," ++
+              bitSpell b ++ "]]]"), ?_, by decide,
+              (by change "c43-r1-north[north17[base,sa[".toList[0]? = some 'c'; decide), ?_⟩
+          · change ("c43-r1-north[north17[base," ++ ("sa[" ++ paritySpell p ++ "," ++
+              stateSpell p s ++ "," ++ bitSpell b ++ "]") ++ "]]") = _
             rw [show "c43-r1-north[north17[base,sa[" =
               "c43-r1-north[north17[base," ++ "sa[" from by decide]
             simp only [String.append_assoc, closing_brackets]
           · intro _
             exact ⟨26, by decide, by decide, by decide⟩
       | store tr edge =>
-          refine ⟨"c43-r1-north[north17[base,store[", (transitionSpell tr ++ "," ++ storeEdgeSpell edge ++ "]]]"), ?_, by decide, (by change "c43-r1-north[north17[base,store[".toList[0]? = some 'c'; decide), ?_⟩
-          · change ("c43-r1-north[north17[base," ++ ("store[" ++ transitionSpell tr ++ "," ++ storeEdgeSpell edge ++ "]") ++ "]]") = _
+          refine ⟨"c43-r1-north[north17[base,store[", (transitionSpell tr ++ "," ++
+              storeEdgeSpell edge ++ "]]]"), ?_, by decide,
+              (by change "c43-r1-north[north17[base,store[".toList[0]? = some 'c'; decide), ?_⟩
+          · change ("c43-r1-north[north17[base," ++ ("store[" ++ transitionSpell tr ++ "," ++
+              storeEdgeSpell edge ++ "]") ++ "]]") = _
             rw [show "c43-r1-north[north17[base,store[" =
               "c43-r1-north[north17[base," ++ "store[" from by decide]
             simp only [String.append_assoc, closing_brackets]
           · intro _
             exact ⟨26, by decide, by decide, by decide⟩
       | northPath tr edge =>
-          refine ⟨"c43-r1-north[north17[base,np[", (transitionSpell tr ++ "," ++ toString edge ++ "]]]"), ?_, by decide, (by change "c43-r1-north[north17[base,np[".toList[0]? = some 'c'; decide), ?_⟩
-          · change ("c43-r1-north[north17[base," ++ ("np[" ++ transitionSpell tr ++ "," ++ toString edge ++ "]") ++ "]]") = _
+          refine ⟨"c43-r1-north[north17[base,np[", (transitionSpell tr ++ "," ++ toString edge ++
+              "]]]"), ?_, by decide, (by change "c43-r1-north[north17[base,np[".toList[0]? =
+                                          some 'c'; decide), ?_⟩
+          · change ("c43-r1-north[north17[base," ++ ("np[" ++ transitionSpell tr ++ "," ++
+              toString edge ++ "]") ++ "]]") = _
             rw [show "c43-r1-north[north17[base,np[" =
               "c43-r1-north[north17[base," ++ "np[" from by decide]
             simp only [String.append_assoc, closing_brackets]
           · intro _
             exact ⟨26, by decide, by decide, by decide⟩
       | evenJog tr edge =>
-          refine ⟨"c43-r1-north[north17[base,even-jog[", (transitionSpell tr ++ "," ++ toString edge.val ++ "]]]"), ?_, by decide, (by change "c43-r1-north[north17[base,even-jog[".toList[0]? = some 'c'; decide), ?_⟩
-          · change ("c43-r1-north[north17[base," ++ ("even-jog[" ++ transitionSpell tr ++ "," ++ toString edge.val ++ "]") ++ "]]") = _
+          refine ⟨"c43-r1-north[north17[base,even-jog[", (transitionSpell tr ++ "," ++
+              toString edge.val ++ "]]]"), ?_, by decide,
+              (by change "c43-r1-north[north17[base,even-jog[".toList[0]? = some 'c'; decide), ?_⟩
+          · change ("c43-r1-north[north17[base," ++ ("even-jog[" ++ transitionSpell tr ++ "," ++
+              toString edge.val ++ "]") ++ "]]") = _
             rw [show "c43-r1-north[north17[base,even-jog[" =
               "c43-r1-north[north17[base," ++ "even-jog[" from by decide]
             simp only [String.append_assoc, closing_brackets]
           · intro _
             exact ⟨26, by decide, by decide, by decide⟩
       | evenDrop tr edge =>
-          refine ⟨"c43-r1-north[north17[base,even-drop[", (transitionSpell tr ++ "," ++ toString edge.val ++ "]]]"), ?_, by decide, (by change "c43-r1-north[north17[base,even-drop[".toList[0]? = some 'c'; decide), ?_⟩
-          · change ("c43-r1-north[north17[base," ++ ("even-drop[" ++ transitionSpell tr ++ "," ++ toString edge.val ++ "]") ++ "]]") = _
+          refine ⟨"c43-r1-north[north17[base,even-drop[", (transitionSpell tr ++ "," ++
+              toString edge.val ++ "]]]"), ?_, by decide,
+              (by change "c43-r1-north[north17[base,even-drop[".toList[0]? = some 'c'; decide), ?_⟩
+          · change ("c43-r1-north[north17[base," ++ ("even-drop[" ++ transitionSpell tr ++ "," ++
+              toString edge.val ++ "]") ++ "]]") = _
             rw [show "c43-r1-north[north17[base,even-drop[" =
               "c43-r1-north[north17[base," ++ "even-drop[" from by decide]
             simp only [String.append_assoc, closing_brackets]
           · intro _
             exact ⟨26, by decide, by decide, by decide⟩
       | oddRepair tr edge =>
-          refine ⟨"c43-r1-north[north17[base,odd-repair[", (transitionSpell tr ++ "," ++ toString edge ++ "]]]"), ?_, by decide, (by change "c43-r1-north[north17[base,odd-repair[".toList[0]? = some 'c'; decide), ?_⟩
-          · change ("c43-r1-north[north17[base," ++ ("odd-repair[" ++ transitionSpell tr ++ "," ++ toString edge ++ "]") ++ "]]") = _
+          refine ⟨"c43-r1-north[north17[base,odd-repair[", (transitionSpell tr ++ "," ++
+              toString edge ++ "]]]"), ?_, by decide,
+              (by change "c43-r1-north[north17[base,odd-repair[".toList[0]? = some 'c'; decide), ?_⟩
+          · change ("c43-r1-north[north17[base," ++ ("odd-repair[" ++ transitionSpell tr ++ "," ++
+              toString edge ++ "]") ++ "]]") = _
             rw [show "c43-r1-north[north17[base,odd-repair[" =
               "c43-r1-north[north17[base," ++ "odd-repair[" from by decide]
             simp only [String.append_assoc, closing_brackets]
           · intro _
             exact ⟨26, by decide, by decide, by decide⟩
       | returnPath tr edge =>
-          refine ⟨"c43-r1-north[north17[base,return[", (transitionSpell tr ++ "," ++ toString edge ++ "]]]"), ?_, by decide, (by change "c43-r1-north[north17[base,return[".toList[0]? = some 'c'; decide), ?_⟩
-          · change ("c43-r1-north[north17[base," ++ ("return[" ++ transitionSpell tr ++ "," ++ toString edge ++ "]") ++ "]]") = _
+          refine ⟨"c43-r1-north[north17[base,return[", (transitionSpell tr ++ "," ++
+              toString edge ++ "]]]"), ?_, by decide,
+              (by change "c43-r1-north[north17[base,return[".toList[0]? = some 'c'; decide), ?_⟩
+          · change ("c43-r1-north[north17[base," ++ ("return[" ++ transitionSpell tr ++ "," ++
+              toString edge ++ "]") ++ "]]") = _
             rw [show "c43-r1-north[north17[base,return[" =
               "c43-r1-north[north17[base," ++ "return[" from by decide]
             simp only [String.append_assoc, closing_brackets]
           · intro _
             exact ⟨26, by decide, by decide, by decide⟩
       | bridge tr number outgoing =>
-          refine ⟨"c43-r1-north[north17[bridge,", (transitionSpell tr ++ "," ++ toString number.val ++ "," ++ (if outgoing then "out" else "in") ++ "]]"), ?_, by decide, (by change "c43-r1-north[north17[bridge,".toList[0]? = some 'c'; decide), ?_⟩
-          · change ("c43-r1-north[north17[bridge," ++ transitionSpell tr ++ "," ++ toString number.val ++ "," ++ (if outgoing then "out" else "in") ++ "]]") = _
+          refine ⟨"c43-r1-north[north17[bridge,", (transitionSpell tr ++ "," ++
+              toString number.val ++ "," ++ (if outgoing then "out" else "in") ++ "]]"),
+              ?_, by decide, (by change "c43-r1-north[north17[bridge,".toList[0]? =
+                                  some 'c'; decide), ?_⟩
+          · change ("c43-r1-north[north17[bridge," ++ transitionSpell tr ++ "," ++
+              toString number.val ++ "," ++ (if outgoing then "out" else "in") ++ "]]") = _
             simp only [String.append_assoc]
           · intro _
             exact ⟨22, by decide, by decide, by decide⟩
   | guide p s port =>
       cases port with
       | entrance =>
-          refine ⟨"c43-r1-guide-in[", (paritySpell p ++ "," ++ sourceName s ++ "]"), ?_, by decide, (by change "c43-r1-guide-in[".toList[0]? = some 'c'; decide), ?_⟩
+          refine ⟨"c43-r1-guide-in[", (paritySpell p ++ "," ++ sourceName s ++ "]"), ?_, by decide,
+              (by change "c43-r1-guide-in[".toList[0]? = some 'c'; decide), ?_⟩
           · change ("c43-r1-guide-in[" ++ paritySpell p ++ "," ++ sourceName s ++ "]") = _
             simp only [String.append_assoc]
           · intro _
             exact ⟨7, by decide, by decide, by decide⟩
       | edge i =>
-          refine ⟨"c43-r1-edge[guide,", (paritySpell p ++ "," ++ sourceName s ++ "," ++ toString i.val ++ "]"), ?_, by decide, (by change "c43-r1-edge[guide,".toList[0]? = some 'c'; decide), ?_⟩
-          · change ("c43-r1-edge[guide," ++ paritySpell p ++ "," ++ sourceName s ++ "," ++ toString i.val ++ "]") = _
+          refine ⟨"c43-r1-edge[guide,", (paritySpell p ++ "," ++ sourceName s ++ "," ++
+              toString i.val ++ "]"), ?_, by decide, (by change "c43-r1-edge[guide,".toList[0]? =
+                                                          some 'c'; decide), ?_⟩
+          · change ("c43-r1-edge[guide," ++ paritySpell p ++ "," ++ sourceName s ++ "," ++
+              toString i.val ++ "]") = _
             simp only [String.append_assoc]
           · intro _
             exact ⟨7, by decide, by decide, by decide⟩
       | fork =>
-          refine ⟨"c43-r1-guide-fork[", (paritySpell p ++ "," ++ sourceName s ++ "]"), ?_, by decide, (by change "c43-r1-guide-fork[".toList[0]? = some 'c'; decide), ?_⟩
+          refine ⟨"c43-r1-guide-fork[", (paritySpell p ++ "," ++ sourceName s ++ "]"),
+              ?_, by decide, (by change "c43-r1-guide-fork[".toList[0]? = some 'c'; decide), ?_⟩
           · change ("c43-r1-guide-fork[" ++ paritySpell p ++ "," ++ sourceName s ++ "]") = _
             simp only [String.append_assoc]
           · intro _
             exact ⟨7, by decide, by decide, by decide⟩
   | downDown a =>
-      refine ⟨"z9-down[z9-down[", (labelSpell a ++ "]]"), ?_, by decide, (by change "z9-down[z9-down[".toList[0]? = some 'z'; decide), ?_⟩
+      refine ⟨"z9-down[z9-down[", (labelSpell a ++ "]]"), ?_, by decide,
+          (by change "z9-down[z9-down[".toList[0]? = some 'z'; decide), ?_⟩
       · change ("z9-down[z9-down[" ++ labelSpell a ++ "]]") = _
         simp only [String.append_assoc]
       · intro _
         exact ⟨0, by decide, by decide, by decide⟩
   | entryRoute =>
-      refine ⟨"c43-r1-Q6SER[entry-route]", (""), ?_, by decide, (by change "c43-r1-Q6SER[entry-route]".toList[0]? = some 'c'; decide), ?_⟩
+      refine ⟨"c43-r1-Q6SER[entry-route]", (""), ?_, by decide,
+          (by change "c43-r1-Q6SER[entry-route]".toList[0]? = some 'c'; decide), ?_⟩
       · change ("c43-r1-Q6SER[entry-route]" ++ "") = _
         simp only [String.append_assoc]
       · intro _
         exact ⟨7, by decide, by decide, by decide⟩
   | resetStart p key =>
-      refine ⟨"c43-r1-reset-start[", (paritySpell p ++ "," ++ resetKeySpell key ++ "]"), ?_, by decide, (by change "c43-r1-reset-start[".toList[0]? = some 'c'; decide), ?_⟩
+      refine ⟨"c43-r1-reset-start[", (paritySpell p ++ "," ++ resetKeySpell key ++ "]"),
+          ?_, by decide, (by change "c43-r1-reset-start[".toList[0]? = some 'c'; decide), ?_⟩
       · change ("c43-r1-reset-start[" ++ paritySpell p ++ "," ++ resetKeySpell key ++ "]") = _
         simp only [String.append_assoc]
       · intro _
         exact ⟨7, by decide, by decide, by decide⟩
   | doubleIn p s b =>
-      refine ⟨"c43-r1-Q6SER-double-in[", (paritySpell p ++ "," ++ sourceName s ++ "," ++ bitSpell b ++ "]"), ?_, by decide, (by change "c43-r1-Q6SER-double-in[".toList[0]? = some 'c'; decide), ?_⟩
-      · change ("c43-r1-Q6SER-double-in[" ++ paritySpell p ++ "," ++ sourceName s ++ "," ++ bitSpell b ++ "]") = _
+      refine ⟨"c43-r1-Q6SER-double-in[", (paritySpell p ++ "," ++ sourceName s ++ "," ++
+          bitSpell b ++ "]"), ?_, by decide, (by change "c43-r1-Q6SER-double-in[".toList[0]? =
+                                                  some 'c'; decide), ?_⟩
+      · change ("c43-r1-Q6SER-double-in[" ++ paritySpell p ++ "," ++ sourceName s ++ "," ++
+          bitSpell b ++ "]") = _
         simp only [String.append_assoc]
       · intro _
         exact ⟨7, by decide, by decide, by decide⟩
   | doubleOut p s b =>
-      refine ⟨"c43-r1-Q6SER-double-out[", (paritySpell p ++ "," ++ sourceName s ++ "," ++ bitSpell b ++ "]"), ?_, by decide, (by change "c43-r1-Q6SER-double-out[".toList[0]? = some 'c'; decide), ?_⟩
-      · change ("c43-r1-Q6SER-double-out[" ++ paritySpell p ++ "," ++ sourceName s ++ "," ++ bitSpell b ++ "]") = _
+      refine ⟨"c43-r1-Q6SER-double-out[", (paritySpell p ++ "," ++ sourceName s ++ "," ++
+          bitSpell b ++ "]"), ?_, by decide, (by change "c43-r1-Q6SER-double-out[".toList[0]? =
+                                                  some 'c'; decide), ?_⟩
+      · change ("c43-r1-Q6SER-double-out[" ++ paritySpell p ++ "," ++ sourceName s ++ "," ++
+          bitSpell b ++ "]") = _
         simp only [String.append_assoc]
       · intro _
         exact ⟨7, by decide, by decide, by decide⟩
   | doubleEdge p s b i =>
-      refine ⟨"c43-r1-edge[Q6SER,double-store,", (paritySpell p ++ "," ++ sourceName s ++ "," ++ bitSpell b ++ "," ++ toString i.val ++ "]"), ?_, by decide, (by change "c43-r1-edge[Q6SER,double-store,".toList[0]? = some 'c'; decide), ?_⟩
-      · change ("c43-r1-edge[Q6SER,double-store," ++ paritySpell p ++ "," ++ sourceName s ++ "," ++ bitSpell b ++ "," ++ toString i.val ++ "]") = _
+      refine ⟨"c43-r1-edge[Q6SER,double-store,", (paritySpell p ++ "," ++ sourceName s ++ "," ++
+          bitSpell b ++ "," ++ toString i.val ++ "]"), ?_, by decide,
+          (by change "c43-r1-edge[Q6SER,double-store,".toList[0]? = some 'c'; decide), ?_⟩
+      · change ("c43-r1-edge[Q6SER,double-store," ++ paritySpell p ++ "," ++ sourceName s ++ "," ++
+          bitSpell b ++ "," ++ toString i.val ++ "]") = _
         simp only [String.append_assoc]
       · intro _
         exact ⟨7, by decide, by decide, by decide⟩
   | markIn p s =>
-      refine ⟨"c43-r1-Q6SEAL-mark[", (guidePortSpell p s .entrance ++ "]"), ?_, by decide, (by change "c43-r1-Q6SEAL-mark[".toList[0]? = some 'c'; decide), ?_⟩
+      refine ⟨"c43-r1-Q6SEAL-mark[", (guidePortSpell p s .entrance ++ "]"), ?_, by decide,
+          (by change "c43-r1-Q6SEAL-mark[".toList[0]? = some 'c'; decide), ?_⟩
       · change ("c43-r1-Q6SEAL-mark[" ++ guidePortSpell p s .entrance ++ "]") = _
         simp only [String.append_assoc]
       · intro _
         exact ⟨7, by decide, by decide, by decide⟩
   | markEdge p s i =>
-      refine ⟨"c43-r1-edge[Q6SEAL,mark,", (guidePortSpell p s .entrance ++ "," ++ toString i ++ "]"), ?_, by decide, (by change "c43-r1-edge[Q6SEAL,mark,".toList[0]? = some 'c'; decide), ?_⟩
-      · change ("c43-r1-edge[Q6SEAL,mark," ++ guidePortSpell p s .entrance ++ "," ++ toString i ++ "]") = _
+      refine ⟨"c43-r1-edge[Q6SEAL,mark,", (guidePortSpell p s .entrance ++ "," ++ toString i ++
+          "]"), ?_, by decide, (by change "c43-r1-edge[Q6SEAL,mark,".toList[0]? = some 'c'; decide),
+          ?_⟩
+      · change ("c43-r1-edge[Q6SEAL,mark," ++ guidePortSpell p s .entrance ++ "," ++ toString i ++
+          "]") = _
         simp only [String.append_assoc]
       · intro _
         exact ⟨7, by decide, by decide, by decide⟩
   | backwriteIn =>
-      refine ⟨"c43-r1-Q6SER[backwrite,o,in]", (""), ?_, by decide, (by change "c43-r1-Q6SER[backwrite,o,in]".toList[0]? = some 'c'; decide), ?_⟩
+      refine ⟨"c43-r1-Q6SER[backwrite,o,in]", (""), ?_, by decide,
+          (by change "c43-r1-Q6SER[backwrite,o,in]".toList[0]? = some 'c'; decide), ?_⟩
       · change ("c43-r1-Q6SER[backwrite,o,in]" ++ "") = _
         simp only [String.append_assoc]
       · intro _
         exact ⟨7, by decide, by decide, by decide⟩
   | backwriteEdge i =>
-      refine ⟨"c43-r1-edge[Q6SER,backwrite,o,", (toString i.val ++ "]"), ?_, by decide, (by change "c43-r1-edge[Q6SER,backwrite,o,".toList[0]? = some 'c'; decide), ?_⟩
+      refine ⟨"c43-r1-edge[Q6SER,backwrite,o,", (toString i.val ++ "]"), ?_, by decide,
+          (by change "c43-r1-edge[Q6SER,backwrite,o,".toList[0]? = some 'c'; decide), ?_⟩
       · change ("c43-r1-edge[Q6SER,backwrite,o," ++ toString i.val ++ "]") = _
         simp only [String.append_assoc]
       · intro _
         exact ⟨7, by decide, by decide, by decide⟩
   | backwriteResume =>
-      refine ⟨"c43-r1-Q6SER[backwrite,o,resume]", (""), ?_, by decide, (by change "c43-r1-Q6SER[backwrite,o,resume]".toList[0]? = some 'c'; decide), ?_⟩
+      refine ⟨"c43-r1-Q6SER[backwrite,o,resume]", (""), ?_, by decide,
+          (by change "c43-r1-Q6SER[backwrite,o,resume]".toList[0]? = some 'c'; decide), ?_⟩
       · change ("c43-r1-Q6SER[backwrite,o,resume]" ++ "") = _
         simp only [String.append_assoc]
       · intro _
@@ -421,7 +492,8 @@ theorem string_ln_receiver_unique (s : State) (b : Bool)
     (t : PhysicalTile 3 String) (ht : t ∈ Tile.Construction.Prefix.OddFamily.stringFamily.stock)
     (hf : t xm = some (labelSpell (lnPort s))) :
     t = physicalSpell (readerTile true s b .ln) := by
-  obtain ⟨s',b',q,a,hm,he⟩ := (Tile.Construction.Prefix.OddFamily.mem_stringFamily_stock_iff t).mp ht
+  obtain ⟨s',b',q,a,hm,he⟩ := (Tile.Construction.Prefix.OddFamily.mem_stringFamily_stock_iff t).mp
+      ht
   subst t
   obtain ⟨r,he⟩ := station_ln_spelling_reader s s' b' q a hm hf
   cases he
@@ -445,7 +517,8 @@ theorem string_ln_fibre (s : State) (b : Bool) :
     constructor
     · apply (Tile.Construction.Prefix.OddFamily.mem_stringFamily_stock_iff _).mpr
       refine ⟨s,b,readerPos b .ln,readerTile true s b .ln,?_,rfl⟩
-      simp [Tile.Construction.Prefix.Station.stationPiece, Tile.Construction.Prefix.Station.nativePiece, readerPiece]
+      simp [Tile.Construction.Prefix.Station.stationPiece,
+          Tile.Construction.Prefix.Station.nativePiece, readerPiece]
     · unfold physicalSpell readerTile rawTile lnPort
       split_ifs <;> simp_all [xm, xp, zm]
 
@@ -499,7 +572,8 @@ private theorem reset_role_no_ln (r : Tile.Construction.Prefix.WorkingReset.Rese
   cases r with
   | inl pi =>
     obtain ⟨p,i⟩ := pi
-    simp only [Tile.Construction.Prefix.WorkingReset.faces, Tile.Construction.Prefix.WorkingReset.resetTile] at h
+    simp only [Tile.Construction.Prefix.WorkingReset.faces,
+        Tile.Construction.Prefix.WorkingReset.resetTile] at h
     split_ifs at h <;> simp only [Option.some.injEq, reduceCtorEq] at h
     all_goals first
       | exact reset_first_ne_ln _ s h
@@ -507,7 +581,8 @@ private theorem reset_role_no_ln (r : Tile.Construction.Prefix.WorkingReset.Rese
       | exact reset_namespace_ne_ln _ s h
   | inr b =>
     cases b <;>
-      simp only [Tile.Construction.Prefix.WorkingReset.faces, Tile.Construction.Prefix.WorkingReset.resetFork,
+      simp only [Tile.Construction.Prefix.WorkingReset.faces,
+          Tile.Construction.Prefix.WorkingReset.resetFork,
         Bool.false_eq_true, ↓reduceIte] at h <;>
       split_ifs at h <;> simp only [Option.some.injEq, reduceCtorEq] at h
     all_goals first
@@ -552,9 +627,11 @@ theorem return_ln_no_receiver (s : State) (e : Direction 3)
     t e ≠ some (labelSpell (lnPort s)) := by
   intro hf
   change t ∈ Tile.Construction.Prefix.Return.recipe.family.stock at ht
-  rw [Tile.Construction.Prefix.Index.Recipe.family_stock, Tile.Construction.Prefix.Index.Recipe.mem_stock_iff] at ht
+  rw [Tile.Construction.Prefix.Index.Recipe.family_stock,
+      Tile.Construction.Prefix.Index.Recipe.mem_stock_iff] at ht
   obtain ⟨r,rfl⟩ := ht
-  change (Tile.Construction.Prefix.Return.typedFaces r e).map Tile.Construction.Prefix.Return.spell =
+  change (Tile.Construction.Prefix.Return.typedFaces r e).map
+      Tile.Construction.Prefix.Return.spell =
     some (labelSpell (lnPort s)) at hf
   cases he : Tile.Construction.Prefix.Return.typedFaces r e with
   | none => simp [he] at hf

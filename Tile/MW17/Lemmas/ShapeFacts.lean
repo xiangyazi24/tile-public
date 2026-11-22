@@ -11,9 +11,10 @@ set_option relaxedAutoImplicit false
 /-!
 # `MW17.ShapeFacts`: access lemma
 
-`MW17.ShapeFacts S N m` (frozen, `Definitions/Def_MW17_shape.lean`; the interface renamed from `ShapeFacts` of
-the frozen statement list) packages exactly the three consequences of the simulation hypothesis that the Theorem 6.1 chain
-consumes (zone Z, seed cage, terminal block T); see `notes/SHAPEHYP-613.md` for the consumer of each field.
+`MW17.ShapeFacts S N m` (frozen, `Definitions/Def_MW17_shape.lean`; the interface renamed from
+`ShapeFacts` of the frozen statement list) packages exactly the three consequences of the simulation
+hypothesis that the Theorem 6.1 chain consumes (zone Z, seed cage, terminal block T); see
+`notes/SHAPEHYP-613.md` for the consumer of each field.
 -/
 
 namespace MW17

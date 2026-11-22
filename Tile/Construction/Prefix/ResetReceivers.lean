@@ -86,7 +86,8 @@ North labels, wrapping, and the three patch-label classes are separated below.
 station patch, with no replacement of the source conditionals. -/
 def oddLoRoleTile (sb : Tile.Construction.Prefix.State.State × Bool) : PhysicalTile 3 Label :=
   let next := (Tile.Construction.Prefix.Transition.step sb.1 sb.2).2
-  let y := Tile.Construction.Prefix.Store.sourceStoreY (Tile.Construction.Prefix.Transition.step sb.1 sb.2).1
+  let y := Tile.Construction.Prefix.Store.sourceStoreY
+      (Tile.Construction.Prefix.Transition.step sb.1 sb.2).1
   Tile.Construction.Prefix.Station.nativeLoTile true sb.1 sb.2
     (Tile.Construction.Prefix.StationShift.northShift y (Tile.Checker.TreeStock.pos 7 1 0))
     (Tile.Construction.Prefix.Store.tile2 Tile.Checker.TreeStock.xm (.north (.lo true next 0))
@@ -117,7 +118,8 @@ def shiftedReturnRoleCell : ShiftedReturnRole → Position 3 × PhysicalTile 3 L
   | .inl r =>
       let w := (Tile.Construction.Prefix.Transition.step r.1.1 r.1.2).1
       let q := Tile.Construction.Prefix.NativeReturn.returnPoint true w r.2
-      (Tile.Construction.Prefix.StationShift.northShift (Tile.Construction.Prefix.Store.sourceStoreY w)
+      (Tile.Construction.Prefix.StationShift.northShift (Tile.Construction.Prefix.Store.sourceStoreY
+          w)
         (Tile.Checker.TreeStock.pos q.1 q.2.1 q.2.2),
        Tile.Construction.Prefix.StationShift.shiftedReturnTile true r.1.1 r.1.2 r.2)
   | .inr r => Tile.Construction.Prefix.StationShift.returnBridge true r.val.1.1 r.val.1.2
@@ -176,12 +178,15 @@ def storeInitialCell (sb : Tile.Construction.Prefix.State.State × Bool) :
     StoreInitialRole → Position 3 × PhysicalTile 3 Label
   | .start => (Tile.Checker.TreeStock.pos 0 (Tile.Construction.Prefix.Store.sourceStartY sb.2) 0,
       Tile.Construction.Prefix.Store.startTile true sb.1 sb.2)
-  | .second => (Tile.Checker.TreeStock.pos (-1) (Tile.Construction.Prefix.Store.sourceStartY sb.2) 0,
+  | .second => (Tile.Checker.TreeStock.pos (-1) (Tile.Construction.Prefix.Store.sourceStartY sb.2)
+                  0,
       Tile.Construction.Prefix.Store.startSecondTile true sb.1 sb.2)
   | .bridgeStart => (Tile.Checker.TreeStock.pos (Tile.Construction.Prefix.Store.storeX true)
-      (Tile.Construction.Prefix.Store.sourceStartY sb.2) 1, Tile.Construction.Prefix.Store.bridgeStartTile true sb.1 sb.2)
+      (Tile.Construction.Prefix.Store.sourceStartY sb.2) 1,
+          Tile.Construction.Prefix.Store.bridgeStartTile true sb.1 sb.2)
   | .northCorner => (Tile.Checker.TreeStock.pos (Tile.Construction.Prefix.Store.storeX true)
-      (Tile.Construction.Prefix.Store.sourceStartY sb.2) 2, Tile.Construction.Prefix.Store.northCornerTile true sb.1 sb.2)
+      (Tile.Construction.Prefix.Store.sourceStartY sb.2) 2,
+          Tile.Construction.Prefix.Store.northCornerTile true sb.1 sb.2)
 
 /-- A terminal role selects one of the six source terminal constructors. -/
 def storeTerminalCell (sb : Tile.Construction.Prefix.State.State × Bool) (r : StoreTerminalRole) :
@@ -205,7 +210,8 @@ theorem rawStoreRole_mem (r : StorePathRole) :
   obtain ⟨sb,a⟩ := r
   cases a with
   | inl a =>
-      cases a <;> simp [Tile.Construction.Prefix.Store.rawStorePiece, rawStoreRoleCell, storeInitialCell]
+      cases a <;> simp [Tile.Construction.Prefix.Store.rawStorePiece, rawStoreRoleCell,
+          storeInitialCell]
   | inr a =>
       cases a with
       | inl i =>
@@ -220,7 +226,8 @@ theorem rawStoreRole_mem (r : StorePathRole) :
 
 abbrev StoreBridgeRole := { r : StorePathRole //
   (rawStoreRoleCell r).1 = Tile.Checker.TreeStock.pos (Tile.Construction.Prefix.Store.storeX true)
-    (Tile.Construction.Prefix.Store.sourceStoreY (Tile.Construction.Prefix.Transition.step r.1.1 r.1.2).1) 2 }
+    (Tile.Construction.Prefix.Store.sourceStoreY (Tile.Construction.Prefix.Transition.step r.1.1
+        r.1.2).1) 2 }
 abbrev ShiftedStoreRole := StorePathRole ⊕ StoreBridgeRole
 
 def storeRoleInput : ShiftedStoreRole → Tile.Construction.Prefix.State.State × Bool
@@ -230,7 +237,8 @@ def storeRoleInput : ShiftedStoreRole → Tile.Construction.Prefix.State.State �
 /-- The exact shifted cell or source-enabled store bridge. -/
 def shiftedStoreRoleCell : ShiftedStoreRole → Position 3 × PhysicalTile 3 Label
   | .inl r =>
-      let y := Tile.Construction.Prefix.Store.sourceStoreY (Tile.Construction.Prefix.Transition.step r.1.1 r.1.2).1
+      let y := Tile.Construction.Prefix.Store.sourceStoreY
+          (Tile.Construction.Prefix.Transition.step r.1.1 r.1.2).1
       (Tile.Construction.Prefix.StationShift.northShift y (rawStoreRoleCell r).1,
        Tile.Construction.Prefix.StationShift.shiftedStoreTile true r.1.1 r.1.2
          (rawStoreRoleCell r).1 (rawStoreRoleCell r).2)

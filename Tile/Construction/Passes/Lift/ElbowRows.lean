@@ -48,7 +48,8 @@ theorem sourceString_mem (side : Fin 4) (odd : Bool) (t : PTile)
       (Tile.Construction.Family.Select.stationStringFamily side).stock := by
   have hp : GlueLift.liftTile (fun l => (odd, l)) t ∈
       (Tile.Construction.Passes.Cbp.Elbow.cbp side).stock := by
-    rw [Tile.Construction.Family.Select.cbp_data, Tile.Construction.Passes.Cbp.Elbow.stock_cbpFamily]
+    rw [Tile.Construction.Family.Select.cbp_data,
+        Tile.Construction.Passes.Cbp.Elbow.stock_cbpFamily]
     cases odd with
     | false =>
         exact Finset.mem_union.mpr
@@ -56,7 +57,8 @@ theorem sourceString_mem (side : Fin 4) (odd : Bool) (t : PTile)
     | true =>
         exact Finset.mem_union.mpr
           (Or.inr (Finset.mem_image.mpr ⟨t, ht, rfl⟩))
-  rw [Tile.Construction.Family.Select.stationStringFamily, Tile.Construction.Family.Family.stock_lift]
+  rw [Tile.Construction.Family.Select.stationStringFamily,
+      Tile.Construction.Family.Family.stock_lift]
   exact Finset.mem_image.mpr ⟨_, hp, rfl⟩
 
 end

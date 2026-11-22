@@ -10,18 +10,20 @@ import Tile.MRW20.Route.Candidate
 /-!
 # MRW20 Lemma 3.1, row 36j: the Case-B reset from its two geometric parts
 
-MRW20 PLAN v10 §2 row **36j** (mrw. 2246–2360), architecture of reading the source analysis §1.5–§1.7.
+MRW20 PLAN v10 §2 row **36j** (mrw. 2246–2360), architecture of reading the source analysis
+§1.5–§1.7.
 
-* `CommonRoute h` (piece 3, the source analysis §1.5): a typed word over the route `r̂ = Route.cutRoute h`
-  agreeing in tile type with both copies `P_{i+1..k}` and `P_{j+1..k} − w`, whose two lifts
-  after `P_{0..i}` and after `P_{0..j}` are seed-anchored.  This is the no-conflict branch of
-  row 34 (`TwoWay.common_route_or_conflict` on lean/mrw20-route3, `pos(R) = r̂`), stated in the
+* `CommonRoute h` (piece 3, the source analysis §1.5): a typed word over the route `r̂ =
+  Route.cutRoute h` agreeing in tile type with both copies `P_{i+1..k}` and `P_{j+1..k} − w`, whose
+  two lifts after `P_{0..i}` and after `P_{0..j}` are seed-anchored.  This is the no-conflict branch
+  of row 34 (`TwoWay.common_route_or_conflict` on lean/mrw20-route3, `pos(R) = r̂`), stated in the
   vocabulary of this branch; `CommonRouteStatement` asks it for every non-fragile `P`.
-* `ResetDichotomy h m₀` (the source analysis §4 `caseB_direct_or_claimR`, Lemma A): a Case-B step resets
-  directly to an ordinary or special state at `m'`, or is the Claim-R pattern
+* `ResetDichotomy h m₀` (the source analysis §4 `caseB_direct_or_claimR`, Lemma A): a Case-B step
+  resets directly to an ordinary or special state at `m'`, or is the Claim-R pattern
   `b = u, t = 1, m' = v`, `m < v`, with condition L.
-* `ClaimRContinue h m₀` (the source analysis §1.6): in the Claim-R pattern with `¬Ẽ1`, the second contact and
-  the second reset give a pump, an ordinary state with middle index `> v`, or a special state.
+* `ClaimRContinue h m₀` (the source analysis §1.6): in the Claim-R pattern with `¬Ẽ1`, the second
+  contact and the second reset give a pump, an ordinary state with middle index `> v`, or a special
+  state.
 
 `IsShield.caseBReset_of` assembles `CaseBReset h m₀` from them, with branch R3
 (`claimR_pump`, Ẽ1) and the special exit (`special_pumps` is applied by the macro step).
@@ -38,7 +40,8 @@ section Defs
 
 variable {S : System 2 Label} {P : TypedPath 2 S.glue.interactionLaw} {i j k : ℕ}
 
-/-- **Row 36j, piece 3 — the typed common route** (the source analysis §1.5; row 34, no-conflict branch). -/
+/-- **Row 36j, piece 3 — the typed common route** (the source analysis §1.5; row 34, no-conflict
+branch). -/
 def CommonRoute (h : IsShield S P i j k) : Prop :=
   ∃ R : TypedWord 2 (GluePort Label), TypedWord.positions R = Route.cutRoute h ∧
     (∀ n ∈ R, ∀ r, i + 1 ≤ r → r ≤ k → n.1 = pathPos P r → n.2 = (pathNode P r).2) ∧
@@ -50,7 +53,8 @@ def CommonRoute (h : IsShield S P i j k) : Prop :=
       SeedAnchored S parent W ∧
         W.nodes = P.nodes.take (j + 1) ++ TypedWord.translate (pathPos P j - pathPos P i) R
 
-/-- **Row 36j, Lemma A dichotomy** (the source analysis §4 `caseB_direct_or_claimR`, §1.7 steps 1–5). -/
+/-- **Row 36j, Lemma A dichotomy** (the source analysis §4 `caseB_direct_or_claimR`, §1.7 steps
+1–5). -/
 def ResetDichotomy (h : IsShield S P i j k) (m₀ : ℕ) : Prop :=
   ∀ u m v s : ℕ, ∀ a : ℤ, ∀ f : ℤ → Point, ∀ b t m' : ℕ,
     OrdinaryState h m₀ u m v s a f → ExtremalContact P i j k u m b t m' → m < m' →
@@ -60,7 +64,8 @@ def ResetDichotomy (h : IsShield S P i j k) (m₀ : ℕ) : Prop :=
         (∃ u', SpecialState h m₀ u' m' (s + t) (caseBCutoff b m a) (caseBCurve P i j b m t f)) ∨
         (b = u ∧ t = 1 ∧ m' = v ∧ m < v ∧ NoIntermediateContact P i j k m v)
 
-/-- **Row 36j, Claim R continued** (the source analysis §1.4, §1.6: R4–R9).  Claim-R pattern with `¬Ẽ1`. -/
+/-- **Row 36j, Claim R continued** (the source analysis §1.4, §1.6: R4–R9).  Claim-R pattern with
+`¬Ẽ1`. -/
 def ClaimRContinue (h : IsShield S P i j k) (m₀ : ℕ) : Prop :=
   ∀ u m v s : ℕ, ∀ a : ℤ, ∀ f : ℤ → Point,
     OrdinaryState h m₀ u m v s a f → ExtremalContact P i j k u m u 1 v → m < v →

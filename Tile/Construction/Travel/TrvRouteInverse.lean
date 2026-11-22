@@ -11,8 +11,8 @@ ROUTE-FOLLOWUP items (numbered as in the brief):
    decision procedure over keys.  Three generic list facts (`hash_split`,
    `parity_of_prefix`, `key_of_base`), one definitional spelling clause per
    source `Port` constructor, one `#`-freeness fact per argument part, and the
-   checked fixed-context `Tile.Construction.Passes.Delay.SpellFaithful2.portSpell_injective` for the port
-   index.  It is *applied*: `travel_role_inverse` is unconditional.
+   checked fixed-context `Tile.Construction.Passes.Delay.SpellFaithful2.portSpell_injective` for the
+   port index.  It is *applied*: `travel_role_inverse` is unconditional.
 2. `resetStart_inj` cancels the literal prefix, reads the single parity
    character (two parity cases), cancels the common `,`/`]` tail and uses the
    existing `keyName_injective`; no `k × k'` product.
@@ -83,7 +83,8 @@ theorem paritySpell_toList_odd :
 theorem hash_not_mem_toString (i : Nat) : '#' ∉ (toString i).toList := by
   have h : (toString i).toList = Nat.toDigits 10 i := by simp
   rw [h]
-  exact fun hmem => absurd (Tile.Construction.Passes.Lift.SpellFaithful.digits_isDigit i '#' hmem) (by decide)
+  exact fun hmem => absurd (Tile.Construction.Passes.Lift.SpellFaithful.digits_isDigit i '#' hmem)
+      (by decide)
 
 theorem hash_free_first : '#' ∉ "first".toList := by decide
 theorem hash_free_middle : '#' ∉ "middle".toList := by decide
@@ -175,7 +176,8 @@ theorem base_tailEdge (p : Parity) (k : Key) (i : Fin 12) :
       "c43-r1-edge[tail,".toList ++ (paritySpell p).toList ++
         ((',' :: (toString i.val).toList) ++ ']' :: '#' :: (keyName k).toList) := by
   simp [portSpell, Function.comp, portRL, spellRL, Tile.Construction.Travel.TrvRoute.tailEdge,
-    Tile.Construction.Travel.TrvRoute.routeLabel, Tile.Construction.Travel.TrvRoute.keyed, Tile.Construction.Passes.Lift.SpellFaithful.intercalate3,
+    Tile.Construction.Travel.TrvRoute.routeLabel, Tile.Construction.Travel.TrvRoute.keyed,
+        Tile.Construction.Passes.Lift.SpellFaithful.intercalate3,
     String.toList_append, List.append_assoc]
 
 theorem base_tailFork (p : Parity) (k : Key) :
@@ -183,7 +185,8 @@ theorem base_tailFork (p : Parity) (k : Key) :
       "c43-r1-reset-tail-fork[".toList ++ (paritySpell p).toList ++
         ([] ++ ']' :: '#' :: (keyName k).toList) := by
   simp [portSpell, Function.comp, portRL, spellRL, Tile.Construction.Travel.TrvRoute.tailFork,
-    Tile.Construction.Travel.TrvRoute.routeLabel, Tile.Construction.Travel.TrvRoute.keyed, Tile.Construction.Passes.Lift.SpellFaithful.intercalate1,
+    Tile.Construction.Travel.TrvRoute.routeLabel, Tile.Construction.Travel.TrvRoute.keyed,
+        Tile.Construction.Passes.Lift.SpellFaithful.intercalate1,
     String.toList_append, List.append_assoc]
 
 theorem base_resetLower (p : Parity) (k : Key) (ph : Phase) :
@@ -193,7 +196,8 @@ theorem base_resetLower (p : Parity) (k : Key) (ph : Phase) :
           ']' :: '#' :: (keyName k).toList) := by
   cases ph <;>
     simp [portSpell, Function.comp, portRL, spellRL, Tile.Construction.Travel.TrvRoute.lowerStart,
-      Tile.Construction.Travel.TrvRoute.routeLabel, Tile.Construction.Travel.TrvRoute.keyed, Tile.Construction.Passes.Lift.SpellFaithful.intercalate2,
+      Tile.Construction.Travel.TrvRoute.routeLabel, Tile.Construction.Travel.TrvRoute.keyed,
+          Tile.Construction.Passes.Lift.SpellFaithful.intercalate2,
       String.toList_append, List.append_assoc]
 
 theorem base_lowerEdge (p : Parity) (k : Key) (ph : Phase) (i : Fin 46) :
@@ -203,7 +207,8 @@ theorem base_lowerEdge (p : Parity) (k : Key) (ph : Phase) (i : Fin 46) :
             ',' :: (toString i.val).toList)) ++ ']' :: '#' :: (keyName k).toList) := by
   cases ph <;>
     simp [portSpell, Function.comp, portRL, spellRL, Tile.Construction.Travel.TrvRoute.lowerEdge,
-      Tile.Construction.Travel.TrvRoute.routeLabel, Tile.Construction.Travel.TrvRoute.keyed, Tile.Construction.Passes.Lift.SpellFaithful.intercalate4,
+      Tile.Construction.Travel.TrvRoute.routeLabel, Tile.Construction.Travel.TrvRoute.keyed,
+          Tile.Construction.Passes.Lift.SpellFaithful.intercalate4,
       String.toList_append, List.append_assoc]
 
 theorem base_resetWestIn (p : Parity) (k : Key) :
@@ -211,7 +216,8 @@ theorem base_resetWestIn (p : Parity) (k : Key) :
       "c43-r1-reset-west-in[".toList ++ (paritySpell p).toList ++
         ([] ++ ']' :: '#' :: (keyName k).toList) := by
   simp [portSpell, Function.comp, portRL, spellRL, Tile.Construction.Travel.TrvRoute.westIn,
-    Tile.Construction.Travel.TrvRoute.routeLabel, Tile.Construction.Travel.TrvRoute.keyed, Tile.Construction.Passes.Lift.SpellFaithful.intercalate1,
+    Tile.Construction.Travel.TrvRoute.routeLabel, Tile.Construction.Travel.TrvRoute.keyed,
+        Tile.Construction.Passes.Lift.SpellFaithful.intercalate1,
     String.toList_append, List.append_assoc]
 
 theorem base_westEdge (p : Parity) (k : Key) (i : Fin 29) :
@@ -219,7 +225,8 @@ theorem base_westEdge (p : Parity) (k : Key) (i : Fin 29) :
       "c43-r1-edge[west,".toList ++ (paritySpell p).toList ++
         ((',' :: (toString i.val).toList) ++ ']' :: '#' :: (keyName k).toList) := by
   simp [portSpell, Function.comp, portRL, spellRL, Tile.Construction.Travel.TrvRoute.westEdge,
-    Tile.Construction.Travel.TrvRoute.routeLabel, Tile.Construction.Travel.TrvRoute.keyed, Tile.Construction.Passes.Lift.SpellFaithful.intercalate3,
+    Tile.Construction.Travel.TrvRoute.routeLabel, Tile.Construction.Travel.TrvRoute.keyed,
+        Tile.Construction.Passes.Lift.SpellFaithful.intercalate3,
     String.toList_append, List.append_assoc]
 
 theorem base_resetArrive (p : Parity) (k : Key) :
@@ -227,7 +234,8 @@ theorem base_resetArrive (p : Parity) (k : Key) :
       "c43-r1-reset-arrive[".toList ++ (paritySpell p).toList ++
         ([] ++ ']' :: '#' :: (keyName k).toList) := by
   simp [portSpell, Function.comp, portRL, spellRL, Tile.Construction.Travel.TrvRoute.westArrive,
-    Tile.Construction.Travel.TrvRoute.routeLabel, Tile.Construction.Travel.TrvRoute.keyed, Tile.Construction.Passes.Lift.SpellFaithful.intercalate1,
+    Tile.Construction.Travel.TrvRoute.routeLabel, Tile.Construction.Travel.TrvRoute.keyed,
+        Tile.Construction.Passes.Lift.SpellFaithful.intercalate1,
     String.toList_append, List.append_assoc]
 
 theorem base_resetUpper (p : Parity) (k : Key) :
@@ -235,7 +243,8 @@ theorem base_resetUpper (p : Parity) (k : Key) :
       "c43-r1-reset-upper[".toList ++ (paritySpell p).toList ++
         ([] ++ ']' :: '#' :: (keyName k).toList) := by
   simp [portSpell, Function.comp, portRL, spellRL, Tile.Construction.Travel.TrvRoute.upperStart,
-    Tile.Construction.Travel.TrvRoute.routeLabel, Tile.Construction.Travel.TrvRoute.keyed, Tile.Construction.Passes.Lift.SpellFaithful.intercalate1,
+    Tile.Construction.Travel.TrvRoute.routeLabel, Tile.Construction.Travel.TrvRoute.keyed,
+        Tile.Construction.Passes.Lift.SpellFaithful.intercalate1,
     String.toList_append, List.append_assoc]
 
 theorem base_headEdge (p : Parity) (k : Key) (i : Fin 50) :
@@ -243,7 +252,8 @@ theorem base_headEdge (p : Parity) (k : Key) (i : Fin 50) :
       "c43-r1-edge[head,".toList ++ (paritySpell p).toList ++
         ((',' :: (toString i.val).toList) ++ ']' :: '#' :: (keyName k).toList) := by
   simp [portSpell, Function.comp, portRL, spellRL, Tile.Construction.Travel.TrvRoute.headEdge,
-    Tile.Construction.Travel.TrvRoute.routeLabel, Tile.Construction.Travel.TrvRoute.keyed, Tile.Construction.Passes.Lift.SpellFaithful.intercalate3,
+    Tile.Construction.Travel.TrvRoute.routeLabel, Tile.Construction.Travel.TrvRoute.keyed,
+        Tile.Construction.Passes.Lift.SpellFaithful.intercalate3,
     String.toList_append, List.append_assoc]
 
 /-! ### Cross-context recovery, the nine non-launch constructors
@@ -438,7 +448,8 @@ constructor's helper gives parity and key, and `portSpell_injective` finishes. -
 theorem portSpell_inj_full {p p' : Parity} {k k' : Key} {a b : Port}
     (ha : a ≠ Port.launch) (hb : b ≠ Port.launch)
     (h : portSpell p k a = portSpell p' k' b) : p = p' ∧ k = k' ∧ a = b := by
-  have hc : Tile.Construction.Passes.Delay.SpellFaithful2.codeP a = Tile.Construction.Passes.Delay.SpellFaithful2.codeP b :=
+  have hc : Tile.Construction.Passes.Delay.SpellFaithful2.codeP a =
+      Tile.Construction.Passes.Delay.SpellFaithful2.codeP b :=
     Tile.Construction.Travel.TrvLabelDir.codeP_eq' (congrArg String.toList h)
   -- constructor-directed: `a` selects the branch, `b` is compared inside it, mismatched
   -- `codeP` heads are rejected first, and only the matching recovery is ever applied
@@ -504,7 +515,8 @@ theorem travel_role_inverse (p : Parity) (k : Key) (r : Role) (t : PhysicalTile 
     (ht : t ∈ Tile.Construction.Travel.TrvFamily.trvFamily.stock) (f g : Fin 4)
     (face : Tile.Construction.Frames.Frozen.tile g t (rot f (inR r)) =
       some (Tile.Construction.Frames.Frozen.label f (portSpell p k (inPort r)))) :
-    Tile.Construction.Frames.Frozen.tile g t = Tile.Construction.Frames.Frozen.tile f (roleTile p k r) := by
+    Tile.Construction.Frames.Frozen.tile g t = Tile.Construction.Frames.Frozen.tile f
+        (roleTile p k r) := by
   have hRecv : RecvDir (portSpell p k (inPort r)) (inR r) :=
     Or.inr (Or.inl ⟨p, k, inPort r, rfl, rfl⟩)
   obtain ⟨i, hOrt, -⟩ := trv_oriented t ht
@@ -531,7 +543,8 @@ theorem travel_role_inverse (p : Parity) (k : Key) (r : Role) (t : PhysicalTile 
         some (spellG (tag p' s' b' (inLab en'))) := by
       rw [strTile_eq]
       simp only [relabel, hlab', Option.map_some]
-    have hcanon' : Tile.Construction.Passes.Delay.SpellFaithful2.CanonT (tag p' s' b' (inLab en')) = true :=
+    have hcanon' : Tile.Construction.Passes.Delay.SpellFaithful2.CanonT (tag p' s' b' (inLab en')) =
+        true :=
       face_canon p' s' b' en' hen' en'.ind (tag p' s' b' (inLab en'))
         (by simp only [relabel, hlab', Option.map_some])
     have heq : spellG (tag p' s' b' (inLab en')) = portSpell p k (inPort r) := by

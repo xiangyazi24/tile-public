@@ -13,11 +13,12 @@ public import Tile.Construction.Passes.Lift.PolylineShear
 /-!
 # The LIFT_1 station cells, piece by piece
 
-The annotated LIFT_1 station `Tile.Construction.Passes.Lift.Lift1J.ents p b w` is the `+7` shear (`Tile.Construction.Passes.Lift.Lift1J.shearMovesL`)
-of the unsheared local station `Tile.Construction.Passes.Lift.Lift1J.stationPieceL p b w`: reader, store column lifted by
-one row at the store row with its bridge cell (`nativeStorePieceL`), return path lifted the same
-way with its bridge cell (`nativeReturnPathL`), LO tail, the 63-cell guide and the fork.  This
-module reads the cells of the shear off the pieces, with no station list computed:
+The annotated LIFT_1 station `Tile.Construction.Passes.Lift.Lift1J.ents p b w` is the `+7` shear
+(`Tile.Construction.Passes.Lift.Lift1J.shearMovesL`) of the unsheared local station
+`Tile.Construction.Passes.Lift.Lift1J.stationPieceL p b w`: reader, store column lifted by one row
+at the store row with its bridge cell (`nativeStorePieceL`), return path lifted the same way with
+its bridge cell (`nativeReturnPathL`), LO tail, the 63-cell guide and the fork.  This module reads
+the cells of the shear off the pieces, with no station list computed:
 
 * `ents_shear`: the station cells are `Shear.shear` of the unsheared cells (the shear commutes
   with taking cells, `shearMovesL_cells`);
@@ -33,8 +34,8 @@ module reads the cells of the shear off the pieces, with no station list compute
   `ents_guide`: the guide cell `(31, 8, 6)` is a station cell (`Shear.mem_shear`).
 
 The same pieces (reader, lifted store with bridge, lifted return with bridge, guide, fork) make
-the FAN station (`Tile.Construction.Intake.DispEnvTail.station_fst`); the lemmas of `Tile.Geometry.Shear` used here are
-stated for any piece of that form.
+the FAN station (`Tile.Construction.Intake.DispEnvTail.station_fst`); the lemmas of
+`Tile.Geometry.Shear` used here are stated for any piece of that form.
 -/
 
 set_option autoImplicit false
@@ -95,7 +96,8 @@ theorem shearMovesL_cells (L : List MoveL) : (shearMovesL L).map cellL = shear (
 /-- **The station cells are the shear of the unsheared station cells.** -/
 theorem ents_shear (p : Parity) (b w : Bool) :
     (ents p b w).map Ent.c = shear ((stationPieceL p b w).map cellL) := by
-  rw [Tile.Construction.Passes.Lift.Lift1J.ents, annotate_cells, Tile.Construction.Passes.Lift.Lift1J.stationL, shearMovesL_cells]
+  rw [Tile.Construction.Passes.Lift.Lift1J.ents, annotate_cells,
+      Tile.Construction.Passes.Lift.Lift1J.stationL, shearMovesL_cells]
 
 /-! ## 2. The unsheared cells, piece by piece -/
 

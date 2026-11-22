@@ -91,21 +91,24 @@ theorem head_receiver (p : Parity)
         rcases forkBay_point_of_some _ k hb with hpoint | hpoint | hpoint
         · have heq : headNext i hi = Tile.Construction.Passes.Fan.HeadBays.bayForkIndex 0 := by
             apply headPosition_injective
-            simp [headPosition, hpoint, (Tile.Construction.Passes.Fan.HeadBays.bay_source_point 0).1]
+            simp [headPosition, hpoint, (Tile.Construction.Passes.Fan.HeadBays.bay_source_point
+                0).1]
           have hv := congrArg Fin.val heq
           simp [headNext, Tile.Construction.Passes.Fan.HeadBays.bayForkIndex,
             Tile.Construction.Passes.Fan.HeadBays.bayForkNat] at hv
           omega
         · have heq : headNext i hi = Tile.Construction.Passes.Fan.HeadBays.bayForkIndex 1 := by
             apply headPosition_injective
-            simp [headPosition, hpoint, (Tile.Construction.Passes.Fan.HeadBays.bay_source_point 1).1]
+            simp [headPosition, hpoint, (Tile.Construction.Passes.Fan.HeadBays.bay_source_point
+                1).1]
           have hv := congrArg Fin.val heq
           simp [headNext, Tile.Construction.Passes.Fan.HeadBays.bayForkIndex,
             Tile.Construction.Passes.Fan.HeadBays.bayForkNat] at hv
           omega
         · have heq : headNext i hi = Tile.Construction.Passes.Fan.HeadBays.bayForkIndex 2 := by
             apply headPosition_injective
-            simp [headPosition, hpoint, (Tile.Construction.Passes.Fan.HeadBays.bay_source_point 2).1]
+            simp [headPosition, hpoint, (Tile.Construction.Passes.Fan.HeadBays.bay_source_point
+                2).1]
           have hv := congrArg Fin.val heq
           simp [headNext, Tile.Construction.Passes.Fan.HeadBays.bayForkIndex,
             Tile.Construction.Passes.Fan.HeadBays.bayForkNat] at hv
@@ -195,7 +198,8 @@ theorem canonical_headEdge_fibre (p : Parity)
     · intro ht
       simp only [Finset.mem_singleton] at ht
       subst t
-      exact ⟨Tile.Construction.Family.Family.gen_mem_stock routeRoleFamily (p,.head (headNext i hi)),
+      exact ⟨Tile.Construction.Family.Family.gen_mem_stock routeRoleFamily
+          (p,.head (headNext i hi)),
         head_receiver p i hi⟩
   simp only [canonicalFanFamily, Tile.Construction.Family.Family.fibre_union]
   have hs : stationFamily.fibre (headDirection i hi).opposite
@@ -204,13 +208,15 @@ theorem canonical_headEdge_fibre (p : Parity)
     simp only [Finset.notMem_empty, iff_false]
     intro ht
     exact stationFamily_noRoute _ p (.headEdge i.val) t
-      (Tile.Construction.Family.Family.mem_fibre.mp ht).1 (Tile.Construction.Family.Family.mem_fibre.mp ht).2
+      (Tile.Construction.Family.Family.mem_fibre.mp ht).1
+          (Tile.Construction.Family.Family.mem_fibre.mp ht).2
   have hb : bfLauncherFamily.fibre (headDirection i hi).opposite
       (some (.route p (.headEdge i.val))) = ∅ := by
     ext t
     simp only [Finset.notMem_empty, iff_false]
     intro ht
-    obtain ⟨q,rfl⟩ := Tile.Construction.Family.Family.mem_stock.mp (Tile.Construction.Family.Family.mem_fibre.mp ht).1
+    obtain ⟨q,rfl⟩ := Tile.Construction.Family.Family.mem_stock.mp
+        (Tile.Construction.Family.Family.mem_fibre.mp ht).1
     have hface := (Tile.Construction.Family.Family.mem_fibre.mp ht).2
     change bfLauncherTile q (headDirection i hi).opposite = _ at hface
     simp only [bfLauncherTile] at hface

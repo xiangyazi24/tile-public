@@ -13,12 +13,13 @@ public import Tile.Construction.Probe.TailRouteProbeDecoder
 # The receiving row of a PROBE6 label
 
 Every PROBE6 label `l` that some station tile receives is received on the face `rface l` of the
-decoder `Tile.Construction.Probe.TailRouteProbeDecoder`, by the tile `rcv l`. This module names the stock row of that tile,
-`recvRow l`, and proves the row form of the decoder's uniqueness:
+decoder `Tile.Construction.Probe.TailRouteProbeDecoder`, by the tile `rcv l`. This module names the
+stock row of that tile, `recvRow l`, and proves the row form of the decoder's uniqueness:
 
-* `receives`: for every row `r` of `Tile.Construction.Prefix.StockProbe.Row` (all parities, states, read bits and
-  indices, including rows past the end of a piece, whose tile is blank), if the tile of `r` carries
-  `l` on `rface l`, then `recvRow l` is a row with the block and local offset of `r` (`keyOf`);
+* `receives`: for every row `r` of `Tile.Construction.Prefix.StockProbe.Row` (all parities, states,
+  read bits and indices, including rows past the end of a piece, whose tile is blank), if the tile
+  of `r` carries `l` on `rface l`, then `recvRow l` is a row with the block and local offset of `r`
+  (`keyOf`);
 * `rowSpec`: moreover at most two faces of the tile are labelled, except for the reader's entry
   tile `pre p s 4` and the decision fork (`Two`, `Wide`);
 * `owner_key`, `owner_prIdx`: two rows carrying one label on its receiving face have the same key,
@@ -53,8 +54,10 @@ open Tile.Construction.Prefix.StockProbe (Row tile)
 /-- The number of start tiles of a store: four at odd parity, three at even parity. -/
 def startLen (p : Bool) : Nat := if p then 4 else 3
 
-/-- The stock block and the offset in it of a row; `Tile.Construction.Prefix.Stock.prIdx` reads only these. -/
-def keyOf (r : Row) : (Nat × Nat) × Nat := (Tile.Construction.Prefix.Stock.prBlock r, Tile.Construction.Prefix.Stock.prLocal r)
+/-- The stock block and the offset in it of a row; `Tile.Construction.Prefix.Stock.prIdx` reads only
+these. -/
+def keyOf (r : Row) : (Nat × Nat) × Nat := (Tile.Construction.Prefix.Stock.prBlock r,
+    Tile.Construction.Prefix.Stock.prLocal r)
 
 /-! ## Tiles with two or three labelled faces -/
 
@@ -97,8 +100,10 @@ theorem rawStore_split :
 macro "key_eq" : tactic =>
   `(tactic| first
     | rfl
-    | (simp only [keyOf, Tile.Construction.Prefix.Stock.prBlock, Tile.Construction.Prefix.Stock.prLocal, Prod.mk.injEq]; omega)
-    | (simp [keyOf, Tile.Construction.Prefix.Stock.prBlock, Tile.Construction.Prefix.Stock.prLocal, startLen]))
+    | (simp only [keyOf, Tile.Construction.Prefix.Stock.prBlock,
+        Tile.Construction.Prefix.Stock.prLocal, Prod.mk.injEq]; omega)
+    | (simp [keyOf, Tile.Construction.Prefix.Stock.prBlock, Tile.Construction.Prefix.Stock.prLocal,
+        startLen]))
 
 end Store
 

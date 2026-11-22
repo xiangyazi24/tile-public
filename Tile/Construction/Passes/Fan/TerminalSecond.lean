@@ -18,7 +18,8 @@ namespace Tile.Construction.Passes.Fan.TerminalSecond
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
 open Tile.Construction.Passes.Fan.Core Tile.Construction.Passes.Fan.StructuralMachine
 open Tile.Construction.Passes.Fan.StructuralReader Tile.Construction.Passes.Fan.Station
-open Tile.Construction.Passes.Fan.TerminalSecondReceivers Tile.Construction.Passes.Fan.TerminalSecondExclusion
+open Tile.Construction.Passes.Fan.TerminalSecondReceivers
+open Tile.Construction.Passes.Fan.TerminalSecondExclusion
 open Tile.Construction.Passes.Fan.StructuralStore
 open Tile.Construction.Passes.Fan.StructuralRouteRoles
 open Tile.Construction.Passes.Fan.StructuralCanonicalInventory
@@ -69,7 +70,8 @@ theorem station_fibre (p : Parity) (s : State) (b : Bool) :
   · intro ht
     have he := Finset.mem_singleton.mp ht
     subst t
-    exact ⟨next_mem_station p s b,by cases p <;> simp [nextMove,rawNextMove,receiveDir,port,tile2,xp,xm,zp]⟩
+    exact ⟨next_mem_station p s b,by cases p <;> simp [nextMove,rawNextMove,receiveDir,port,tile2,
+        xp,xm,zp]⟩
 
 /-- Shared launchers and release routes cannot receive the second terminal interior port. -/
 private theorem canonical_fibre (p : Parity) (s : State) (b : Bool) :
@@ -126,10 +128,13 @@ private theorem second_localStep (S : System 3 Label)
   refine ⟨?_,hfresh,?_,?_⟩
   · funext a
     cases p <;> fin_cases a <;>
-      simp [currentMove,Tile.Construction.Passes.Fan.TerminalFirstReceivers.nextMove,nextMove,storeX,out,nbr,Position.translate,Direction.step,AxisSign.coefficient,xp,zm,pos] <;> omega
+      simp [currentMove,Tile.Construction.Passes.Fan.TerminalFirstReceivers.nextMove,nextMove,
+          storeX,out,nbr,Position.translate,Direction.step,AxisSign.coefficient,xp,zm,pos] <;> omega
   · apply Tile.Construction.Passes.Fan.ExcursionExit.indexedIncoming_of_fibre S hstock hpos
       _ _ (out p) (.north (port p s b))
-    · cases p <;> simp [currentMove,Tile.Construction.Passes.Fan.TerminalFirstReceivers.nextMove,Tile.Construction.Passes.Fan.TerminalFirstReceivers.rawNextMove,out,port,tile2,ym,xp,xm,zp,zm]
+    · cases p <;> simp [currentMove,Tile.Construction.Passes.Fan.TerminalFirstReceivers.nextMove,
+        Tile.Construction.Passes.Fan.TerminalFirstReceivers.rawNextMove,out,port,tile2,ym,xp,xm,zp,
+        zm]
     · cases p
       · exact canonical_fibre false s b
       · exact canonical_fibre true s b
@@ -140,12 +145,16 @@ private theorem second_localStep (S : System 3 Label)
       have hprev : nbr (currentMove p s b).1 (back p) = (terminalMove p s b).1 := by
         funext a
         cases p <;> fin_cases a <;>
-          simp [currentMove,Tile.Construction.Passes.Fan.TerminalFirstReceivers.nextMove,back,terminalMove,storeX,zp,xm,nbr,Position.translate,Direction.step,AxisSign.coefficient,ym,pos] <;> omega
+          simp [currentMove,Tile.Construction.Passes.Fan.TerminalFirstReceivers.nextMove,back,
+              terminalMove,storeX,zp,xm,nbr,Position.translate,Direction.step,AxisSign.coefficient,
+              ym,pos] <;> omega
       exact hprev.symm ▸ hback
     · right
       rw [indexedIncoming_eq_incomingTiles S _ (canonicalIndex_checkB _)]
       apply incomingTiles_of_blank
-      cases p <;> simp_all [currentMove,Tile.Construction.Passes.Fan.TerminalFirstReceivers.nextMove,Tile.Construction.Passes.Fan.TerminalFirstReceivers.rawNextMove,tile2,out,back]
+      cases p <;> simp_all
+                      [currentMove,Tile.Construction.Passes.Fan.TerminalFirstReceivers.nextMove,
+          Tile.Construction.Passes.Fan.TerminalFirstReceivers.rawNextMove,tile2,out,back]
 
 /-- Even second terminal row moves east to the evenJog-1 receiver. -/
 theorem localStep_even (S : System 3 Label)

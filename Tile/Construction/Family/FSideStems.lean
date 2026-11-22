@@ -10,12 +10,12 @@ import Tile.Construction.Family.ProbeTailFSourceLeaves
 /-!
 # Family `f` against the combined heads, side-tag aware: stems, leaves and the leaf tactic
 
-A copy of `Tile.Construction.Family.FProbeStems` with a finer leaf predicate.  `Tile.Construction.Family.FProbe.OK` (=
-`Tile.Construction.Family.ProbeTailFSourceExclusion.SourceOK heads`) puts the keyed and mode-tagged F route labels on its
-"unframed and not closed" branch, which does not separate them from a side-tagged RACE55 label
-such as the terminal seam key `Race55Source.spell (s, .resetTerminal p)` (unframed, not
-closed).  Here `OK` keeps, on that branch, that the label is **not side-tagged** (`NotSide`: it
-is not `a ++ "#side" ++ k` for any side `k`):
+A copy of `Tile.Construction.Family.FProbeStems` with a finer leaf predicate.
+`Tile.Construction.Family.FProbe.OK` (= `Tile.Construction.Family.ProbeTailFSourceExclusion.SourceOK
+heads`) puts the keyed and mode-tagged F route labels on its "unframed and not closed" branch, which
+does not separate them from a side-tagged RACE55 label such as the terminal seam key
+`Race55Source.spell (s, .resetTerminal p)` (unframed, not closed).  Here `OK` keeps, on that branch,
+that the label is **not side-tagged** (`NotSide`: it is not `a ++ "#side" ++ k` for any side `k`):
 
 * `suffix_okS`: a suffix of length at least two whose penultimate character is neither `F` (a
   frame tag) nor `e` (the `e` of `#side`) gives the branch, whatever precedes it (the F route
@@ -24,8 +24,9 @@ is not `a ++ "#side" ++ k` for any side `k`):
   digit);
 * `Stem.ok`: a separated literal prefix, as before.
 
-The component walks (`Tile.Construction.Family.FSideTrv`, `…Tdm`, `…Tdn`, `…Dly`, `…Lft`) are those of
-`Tile.Construction.Family.FProbe*` / `Tile.Construction.Family.ProbeTailOwnLftSource` with this predicate.
+The component walks (`Tile.Construction.Family.FSideTrv`, `…Tdm`, `…Tdn`, `…Dly`, `…Lft`) are those
+of `Tile.Construction.Family.FProbe*` / `Tile.Construction.Family.ProbeTailOwnLftSource` with this
+predicate.
 
 No `sorry`, `axiom` or `native_decide`; no stock or generated table is inspected.
 -/
@@ -65,7 +66,8 @@ def NotSide (ℓ : String) : Prop := ∀ (a : String) (k : Fin 4), ℓ ≠ a ++ 
 
 /-- The side-tag aware F source predicate for the combined heads. -/
 abbrev OK (ℓ : String) : Prop :=
-  Tile.Construction.Family.ProbeTailFSourceTransport.SepStem H ℓ ∨ (Tile.Construction.Family.ProbeTailOwnStrings.Unframed ℓ ∧ NotSide ℓ)
+  Tile.Construction.Family.ProbeTailFSourceTransport.SepStem H ℓ ∨
+      (Tile.Construction.Family.ProbeTailOwnStrings.Unframed ℓ ∧ NotSide ℓ)
 
 theorem Stem.ok {ℓ : String} (h : Stem ℓ) : OK ℓ := Or.inl h
 
@@ -77,16 +79,19 @@ theorem suffix_okS (a b : String) (hlen : 2 ≤ b.toList.length)
   constructor
   · intro j hj l hl
     have hh := congrArg Tile.Construction.Family.ProbeTailOwnStrings.penult hl
-    rw [Tile.Construction.Family.ProbeTailOwnStrings.penult_append a hlen, Tile.Construction.Family.ProbeTailOwnStrings.penult_label hj] at hh
+    rw [Tile.Construction.Family.ProbeTailOwnStrings.penult_append a hlen,
+        Tile.Construction.Family.ProbeTailOwnStrings.penult_label hj] at hh
     exact hp hh
   · intro c k hc
     have hh := congrArg Tile.Construction.Family.ProbeTailOwnStrings.penult hc
-    rw [Tile.Construction.Family.ProbeTailOwnStrings.penult_append a hlen, Tile.Construction.Family.ProbeTailOwnStrings.penult_side] at hh
+    rw [Tile.Construction.Family.ProbeTailOwnStrings.penult_append a hlen,
+        Tile.Construction.Family.ProbeTailOwnStrings.penult_side] at hh
     exact he hh
 
 /-- A label ending in a mode letter gives the second branch. -/
 theorem mode_okS (s : String)
-    (hm : Tile.Construction.Family.ProbeTailOwnStrings.lastChar s = some 'D' ∨ Tile.Construction.Family.ProbeTailOwnStrings.lastChar s = some 'T') :
+    (hm : Tile.Construction.Family.ProbeTailOwnStrings.lastChar s = some 'D' ∨
+        Tile.Construction.Family.ProbeTailOwnStrings.lastChar s = some 'T') :
     OK s := by
   right
   constructor
@@ -97,7 +102,8 @@ theorem mode_okS (s : String)
       fin_cases j <;> simp [Tile.Construction.Family.ProbeTailOwnStrings.digit] at hh hj
   · intro c k hc
     have hh := congrArg Tile.Construction.Family.ProbeTailOwnStrings.lastChar hc
-    rw [Tile.Construction.Family.ProbeTailOwnStrings.lastChar_append _ (by fin_cases k <;> decide)] at hh
+    rw [Tile.Construction.Family.ProbeTailOwnStrings.lastChar_append _ (by fin_cases k <;> decide)]
+        at hh
     rcases hm with hm | hm <;> rw [hm] at hh <;> revert hh <;> fin_cases k <;> decide
 
 open Lean Elab Tactic Meta in

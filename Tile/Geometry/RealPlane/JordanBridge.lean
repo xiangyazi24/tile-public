@@ -12,8 +12,9 @@ import Mathlib.Topology.Homeomorph.Lemmas
 /-!
 # Jordan bridge for the product real plane
 
-Compiled by the controller (lean/mrw20-real, 35 theorems, standard axioms); draft Pro the source analysis,
-fixes: namespace alias, Homeomorph.image_symm, ContinuousLinearMap.lipschitz, two bounded-image rewrites.
+Compiled by the controller (lean/mrw20-real, 35 theorems, standard axioms); draft Pro the source
+analysis, fixes: namespace alias, Homeomorph.image_symm, ContinuousLinearMap.lipschitz, two
+bounded-image rewrites.
 
 The project's geometric real plane is `Plane = ℝ × ℝ`, with the product/sup norm.  The
 vendored Schoenflies development uses

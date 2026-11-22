@@ -10,7 +10,8 @@ public import Tile.Construction.Passes.Fan.StoreTerminalEntry
 
 
 /-! The remaining terminal suffix receivers required by nativeStorePiece_route,
-which feeds the structural fanDriver route obligation. The final target retains its excursion patch. -/
+which feeds the structural fanDriver route obligation. The final target retains its excursion
+patch. -/
 set_option autoImplicit false
 namespace Tile.Construction.Passes.Fan.TerminalTailReceivers
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
@@ -23,7 +24,8 @@ def count (p : Parity) : Nat := if p then 3 else 2
 
 /-- Remaining raw terminal input port. -/
 def port (p : Parity) (s : State) (b : Bool) (k : Nat) : NorthPort :=
-  if p then .oddRepair (transition p s b) (k + 2) else .evenDrop (transition p s b) ⟨k % 2, Nat.mod_lt _ (by decide)⟩
+  if p then .oddRepair (transition p s b) (k + 2) else .evenDrop (transition p s b)
+                                                          ⟨k % 2, Nat.mod_lt _ (by decide)⟩
 
 /-- Odd horizontal suffix edges receive west; all final drops receive above. -/
 def receiveDir (p : Parity) (k : Nat) : Direction 3 :=
@@ -35,7 +37,8 @@ def rawNextMove (p : Parity) (s : State) (b : Bool) (k : Nat) : PhysicalMove 3 L
   let y := sourceStoreY (output s b).1
   if p then
     if k = 0 then (pos 1 y 1, tile2 xm (.north (.oddRepair tr 2)) xp (.north (.oddRepair tr 3)))
-    else if k = 1 then (pos 2 y 1, tile2 xm (.north (.oddRepair tr 3)) zm (.north (.oddRepair tr 4)))
+    else if k = 1 then (pos 2 y 1, tile2 xm (.north (.oddRepair tr 3)) zm
+                        (.north (.oddRepair tr 4)))
     else (pos 2 y 0, tile2 zp (.north (.oddRepair tr 4)) xp (.north (.returnPath tr 0)))
   else if k = 0 then (pos 2 y 1, tile2 zp (.north (.evenDrop tr 0)) zm (.north (.evenDrop tr 1)))
   else (pos 2 y 0, tile2 zp (.north (.evenDrop tr 1)) xp (.north (.returnPath tr 0)))
@@ -109,8 +112,10 @@ private theorem odd_receiver (p : Parity) (s u : State) (b c : Bool)
 
 /-- The receiving face recovers exactly the source suffix move and its parameters. -/
 theorem raw_receiver (p q : Parity) (s u : State) (b c : Bool)
-    (k : Nat) (hk : k < count p) (x : Position 3 × PhysicalTile 3 Label) (hx : x ∈ rawStorePiece q u c)
-    (hf : x.2 (receiveDir p k) = some (.north (port p s b k))) : q = p ∧ u = s ∧ c = b ∧ x = rawNextMove p s b k := by
+    (k : Nat) (hk : k < count p) (x : Position 3 × PhysicalTile 3 Label)
+        (hx : x ∈ rawStorePiece q u c)
+    (hf : x.2 (receiveDir p k) = some (.north (port p s b k))) : q = p ∧ u = s ∧ c = b ∧ x =
+        rawNextMove p s b k := by
   cases q
   · simp only [rawStorePiece,Bool.false_eq_true,↓reduceIte,List.append_nil,
       List.mem_append,List.mem_cons,List.not_mem_nil,or_false] at hx

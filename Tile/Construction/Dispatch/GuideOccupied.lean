@@ -8,9 +8,9 @@ import Tile.Construction.Select.GuideOccupied
 /-!
 # The station guides and the extra behind a registered dispatch CBP return are earlier cells
 
-The dispatch analogue of `Tile.Construction.Select.GuideOccupied`.  A dispatch CBP phase of root `root` runs
-its stations (`cbpStation root phase column trace`), the extra (`cbpExtra`) and the keyed return
-(`cbpReturn`).  From the corrected tower alone:
+The dispatch analogue of `Tile.Construction.Select.GuideOccupied`.  A dispatch CBP phase of root
+`root` runs its stations (`cbpStation root phase column trace`), the extra (`cbpExtra`) and the
+keyed return (`cbpReturn`).  From the corrected tower alone:
 
 * `station_anc`: below a registered dispatch station of column `c` every column `j < c` of the
   same root and phase has a registered last-slot station (parents: `SourceGraph.serial`,
@@ -27,8 +27,11 @@ set_option autoImplicit false
 namespace Tile.Construction.Dispatch.GuideOccupied
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep Tile.Construction.Tower.EntryAncestry
-open Tile.Construction.Passes.Out.OutgoingSource (NativeFrame WordVersion cbpData cbpStationOrigin EntryRef CbpColumn)
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Tower.EntryAncestry
+open Tile.Construction.Passes.Out.OutgoingSource (NativeFrame WordVersion cbpData cbpStationOrigin
+    EntryRef CbpColumn)
 open Tile.Construction.Passes.Out.OutgoingSource.Dispatch (Occurrence SourcePiece Root CbpExit)
 
 noncomputable section
@@ -173,7 +176,8 @@ theorem guide_mem_prior (d : Occurrence) (root : Root) (ph : Fin (root.content.n
         (cbpStationOrigin root.side (root.phaseParity ph.val) (root.phaseWord ph.val).bits.length
           col.val) (Tile.Construction.Select.Select.pos 31 8 6)) ∈
       (AuthSource.dispatch d : AuthSource code hcode hseed).prior := by
-  obtain ⟨x, hx, hx1⟩ := Tile.Construction.Select.GuideOccupied.guide_slot root.side (root.phaseParity ph.val)
+  obtain ⟨x, hx, hx1⟩ := Tile.Construction.Select.GuideOccupied.guide_slot root.side
+      (root.phaseParity ph.val)
     tr.row.b tr.row.bp
   change _ ∈ (d.source.moves.take d.index.val).map fun m => d.frame.place m.1
   have hframe : d.frame = root.phaseFrame ph.val := by

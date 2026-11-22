@@ -14,8 +14,8 @@ public import Tile.Construction.Family.Inventory
 # Source-role family of PROBE6 station tiles
 
 An index is a parity, semantic countdown state, input bit, and
-position in the source-rendered station. Its image identifies repeated physical types without generated
-stock row numbers. The String image is the boundary consumed
+position in the source-rendered station. Its image identifies repeated physical types without
+generated stock row numbers. The String image is the boundary consumed
 by the common U4 inventory; its full frozen-stock equality and receiver
 classification are separate obligations.
 -/

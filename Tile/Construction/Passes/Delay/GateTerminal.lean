@@ -19,9 +19,12 @@ set_option autoImplicit false
 namespace Tile.Construction.Passes.Delay.GateTerminal
 open Tile.ATAM Tile.Geometry Tile.Checker.TreeStock Tile.Checker.FiniteSingletonTrace
 open Tile.Construction.Passes.Delay.Control Tile.Construction.Passes.Delay.Core
-open Tile.Construction.Passes.Delay.StructuralRouteGeometry Tile.Construction.Passes.Delay.StructuralRoutePrefix
-open Tile.Construction.Passes.Delay.StructuralRouteContinuation Tile.Construction.Passes.Delay.StructuralRouteRoles
-open Tile.Construction.Passes.Delay.SerialClassifier Tile.Construction.Passes.Delay.StructuralSerialReceivers
+open Tile.Construction.Passes.Delay.StructuralRouteGeometry
+open Tile.Construction.Passes.Delay.StructuralRoutePrefix
+open Tile.Construction.Passes.Delay.StructuralRouteContinuation
+open Tile.Construction.Passes.Delay.StructuralRouteRoles
+open Tile.Construction.Passes.Delay.SerialClassifier
+open Tile.Construction.Passes.Delay.StructuralSerialReceivers
 open Tile.Construction.Passes.Delay.Inventory
 
 /-- A prefix's gate label occurs only on its declared positive-z output. -/
@@ -58,13 +61,15 @@ theorem role_no_gate_zm (μ ν : Mode) (launch p : Parity) (k : DKey) (r : Role 
   | lowerFirst h i =>
     apply serialTile_ne_face (lowerPoints 31 0 true) (31,8,5)
       (.route ν p k (.lowerStart true)) (fun n => .route ν p k (.lowerEdge true n))
-      (some (xm,.west (Tile.Construction.Passes.Delay.West.label ν p k .entrance))) i (.gate μ launch) zm
+      (some (xm,.west (Tile.Construction.Passes.Delay.West.label ν p k .entrance))) i
+          (.gate μ launch) zm
       (by simp) (by intro n; simp) ?_ hf
     intro d l hfinal hd; cases hfinal; simp
   | lowerMiddle h i =>
     apply serialTile_ne_face (lowerPoints 31 0 false) (31,8,5)
       (.route ν p k (.lowerStart false)) (fun n => .route ν p k (.lowerEdge false n))
-      (some (xm,.west (Tile.Construction.Passes.Delay.West.label ν p k .entrance))) i (.gate μ launch) zm
+      (some (xm,.west (Tile.Construction.Passes.Delay.West.label ν p k .entrance))) i
+          (.gate μ launch) zm
       (by simp) (by intro n; simp) ?_ hf
     intro d l hfinal hd; cases hfinal; simp
   | tailFork h => simp only [roleTile,tailForkTile] at hf; split_ifs at hf <;> simp_all
@@ -81,7 +86,8 @@ theorem delayFamily_gate_fibre_empty (μ : Mode) (launch : Parity) :
   intro t ht
   obtain ⟨hstock,hface⟩ := Tile.Construction.Family.Family.mem_fibre.mp ht
   rcases (mem_delayFamily_stock_iff t).mp hstock with hs | hr
-  · exact Tile.Construction.Passes.Delay.StationExclusion.stationFamily_noForbidden zm (.gate μ launch) t hs hface
+  · exact Tile.Construction.Passes.Delay.StationExclusion.stationFamily_noForbidden zm
+      (.gate μ launch) t hs hface
   · obtain ⟨⟨⟨ν,p,s⟩,r⟩,heq⟩ := Tile.Construction.Family.Family.mem_stock.mp hr
     change roleTile ν p (keyOf s.val) r = t at heq
     rw [← heq] at hface

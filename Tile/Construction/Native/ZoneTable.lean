@@ -47,9 +47,10 @@ turned by a side; none depends on free schedule data.
   `centreIsRace_nD`).  It holds the centre, the four tips and the two vertical cells
   (`centre_mem_centreZone`, `tip_mem_centreZone`, `vcell_mem_centreZone`).
 * `outZone`: the in-block own-chain cells `chainCells` (OUT, LIFT, TRAVEL, DELAY, TDM, TDN legs
-  of chains 0, 1, 3, all four sides, `Tile.Construction.Chain.Footprint.chainLegs`), any `ChainTemplates`.
-* `selZone n b d`: `SelBox0` turned by `d`, the unwound `Tile.Construction.Select.Fits.fits_cell` box
-  (`x ∈ [-32L-77, 11]`, `y ∈ [-a-42, -a+138]`, `z ∈ [-60, 60]`, `a = 17h + 57`);
+  of chains 0, 1, 3, all four sides, `Tile.Construction.Chain.Footprint.chainLegs`), any
+  `ChainTemplates`.
+* `selZone n b d`: `SelBox0` turned by `d`, the unwound `Tile.Construction.Select.Fits.fits_cell`
+  box (`x ∈ [-32L-77, 11]`, `y ∈ [-a-42, -a+138]`, `z ∈ [-60, 60]`, `a = 17h + 57`);
   `selZoneD`: the same with `y ≥ -a + 17`.
 * `q6Zone n b k`: `Q6Box0` turned by `k`, the Q6SER band of a lane turned by `k`
   (`x ∈ [-32L-115, -18]`, `y ∈ [-17h-57, -17h-31]`, `z ∈ [-18, 7]`).
@@ -66,14 +67,14 @@ turned by a side; none depends on free schedule data.
 ## Z1 (one block) — proved
 
 `centre_sel_disjoint`, `centre_q6_disjoint`, `centre_out_disjoint` (chains stay at `z ≥ -1`),
-`out_sel_disjoint`, `out_q6_disjoint` (per leg: `chainLegs_zone`, `omega` on the `Tile.Construction.Model.Scale`
-closed forms, every `n`, all 16 side/turn pairs), `sel_sel_disjoint`, `q6_q6_disjoint`,
-`sel_q6_disjoint` (`d ≠ k`).  **The one box contact**: `sel_q6_meet`, the SELECT box of side `d`
-meets the Q6SER band turned by `d` (the SELECT row is the pass 17 rows above the Q6SER row of
-that lane, columns aligned).  It is not on the designated list of §2; it is the contact of the
-selected job with its own backing lane, which has retired before the claim.  At template level
-the two rows share the chain-frame cells `cp i (-1, 16..19, 2)`, `cp i (2, 17, 0)`,
-`cp i (2, 19, 0)`, `cp i (5, 18..20, 3)` of a column `i` (off-line union over the 8 SELECT
+`out_sel_disjoint`, `out_q6_disjoint` (per leg: `chainLegs_zone`, `omega` on the
+`Tile.Construction.Model.Scale` closed forms, every `n`, all 16 side/turn pairs),
+`sel_sel_disjoint`, `q6_q6_disjoint`, `sel_q6_disjoint` (`d ≠ k`).  **The one box contact**:
+`sel_q6_meet`, the SELECT box of side `d` meets the Q6SER band turned by `d` (the SELECT row is the
+pass 17 rows above the Q6SER row of that lane, columns aligned).  It is not on the designated list
+of §2; it is the contact of the selected job with its own backing lane, which has retired before the
+claim.  At template level the two rows share the chain-frame cells `cp i (-1, 16..19, 2)`, `cp i (2,
+17, 0)`, `cp i (2, 19, 0)`, `cp i (5, 18..20, 3)` of a column `i` (off-line union over the 8 SELECT
 tables and the 7 odd Q6SER geometries); whether a pair is realised depends on the bits.
 
 ## Z2 (across blocks) — proved for the concrete zones
@@ -92,8 +93,9 @@ tables and the 7 odd Q6SER geometries); whether a pair is realised depends on th
 
 * `centre_not_mem_V2`: **the centre is not in `V2 = cells (retNativeS ++ cdFullJ) ∪ VJ`**
   (under `CentreIsRace` only): RET's frame hits the centre only at the claim position, a
-  blocker distinct from every walk cell (`Tile.Construction.Return.WinnerReturnForced.nodup_all`); every C′/D′ cell has
-  RET-frame `x ≤ -1 < 32n + 49` (`cellsK_x`); the SELECT row and its exit lie in `selZone`.
+  blocker distinct from every walk cell (`Tile.Construction.Return.WinnerReturnForced.nodup_all`);
+  every C′/D′ cell has RET-frame `x ≤ -1 < 32n + 49` (`cellsK_x`); the SELECT row and its exit lie
+  in `selZone`.
 * `retWalk_q6_contact`: the only template-level coincidence of a RET walk with any concrete
   zone other than `vcell b zp` (off-line census against the centre's seven cells, all Q6SER and
   SELECT template cells of all four turns and all own-chain boxes): the route-B cell
@@ -111,9 +113,9 @@ tables and the 7 odd Q6SER geometries); whether a pair is realised depends on th
   `(apexOff k, -14)` turned by `opp s`); `tip_local` (`tip D 2 b s` is `(0, -1, -14)` turned by
   `opp s`); `tailZone_seven`: of the centre, the four tips and the two vertical cells only the
   own tip is in the tail zone.  Carried: `P5InTail` (the `x`-half follows from
-  `Tile.Construction.Probe.ScheduleIdx.schedCell_bounds`; no Lean `y`-bound of the complete P5 schedule exists).
-  The tail zone is **not** separated from the own chains (`z` is free in it; the P5 chain pieces
-  have no `z`-bound) — that row stays in `TailContacts.own_chain`.
+  `Tile.Construction.Probe.ScheduleIdx.schedCell_bounds`; no Lean `y`-bound of the complete P5
+  schedule exists). The tail zone is **not** separated from the own chains (`z` is free in it; the
+  P5 chain pieces have no `z`-bound) — that row stays in `TailContacts.own_chain`.
 * `dispZone n b Z` (`Z` carried, `DispatchZoned`/`DispatchContacts`): `disp_chain_own` (no
   foreign chain reaches it), `disp_centre_disjoint`.
 
@@ -125,11 +127,14 @@ tables and the 7 odd Q6SER geometries); whether a pair is realised depends on th
 writes a RET-walk cell; needed by `RetIdle`).
 
 No `sorry`, `axiom` or `native_decide`; no `decide` over a stock or generated table (the
-`decide`s inherited from `Tile.Construction.Select.Fits.slotBox_all`, `Tile.Construction.Native.RegionShallow.qGeoBoxOK_true`,
-`Tile.Construction.Return.CdNativeJ.head_geom`/`per_geom`/`tail_geom`, `Tile.Construction.Return.WinnerReturnForced.nodup_all` are upstream).
+`decide`s inherited from `Tile.Construction.Select.Fits.slotBox_all`,
+`Tile.Construction.Native.RegionShallow.qGeoBoxOK_true`,
+`Tile.Construction.Return.CdNativeJ.head_geom`/`per_geom`/`tail_geom`,
+`Tile.Construction.Return.WinnerReturnForced.nodup_all` are upstream).
 -/
 
-open Tile.Construction.Return.CdNativeJ (cdFullJ cellsK cdOff cdFull_cell mem_persC head_geom per_geom tail_geom sh)
+open Tile.Construction.Return.CdNativeJ (cdFullJ cellsK cdOff cdFull_cell mem_persC head_geom
+    per_geom tail_geom sh)
 set_option autoImplicit false
 
 namespace Tile.Construction.Native.ZoneTable
@@ -149,12 +154,15 @@ open Tile.Construction.Race (Race55Source.zp Race55Source.zm)
 section Centre
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
-  (D : Tile.Construction.Model.Witness.R5CodeData Tile.Construction.Platform.TileNumbering.platform Tile.Construction.Platform.TileNumbering.tileIndex code hcode)
+  (D : Tile.Construction.Model.Witness.R5CodeData Tile.Construction.Platform.TileNumbering.platform
+      Tile.Construction.Platform.TileNumbering.tileIndex code hcode)
 
-/-- The static fact that `D`'s decoder centre is R5's race centre `Tile.Construction.Model.Repr.centerOff`
-(true by `rfl` for the native all-code data, `Tile.Construction.Native.SeedFields`). -/
+/-- The static fact that `D`'s decoder centre is R5's race centre
+`Tile.Construction.Model.Repr.centerOff` (true by `rfl` for the native all-code data,
+`Tile.Construction.Native.SeedFields`). -/
 def CentreIsRace : Prop :=
-  ∀ i, ((D.center i : Fin D.scale) : ℕ) = ((Tile.Construction.Model.Repr.centerOff D.n i : Fin _) : ℕ)
+  ∀ i, ((D.center i : Fin D.scale) : ℕ) = ((Tile.Construction.Model.Repr.centerOff D.n i : Fin _) :
+      ℕ)
 
 end Centre
 
@@ -164,9 +172,9 @@ end Centre
 def C7Box (w : Pt) : Prop :=
   -1 ≤ w.1 ∧ w.1 ≤ 1 ∧ -1 ≤ w.2.1 ∧ w.2.1 ≤ 1 ∧ -15 ≤ w.2.2 ∧ w.2.2 ≤ -13
 
-/-- **The SELECT row box** of side `0` (`Tile.Construction.Select.Fits.fits_cell` unwound): the selected
-row's origin `(-(32L + 17) + 32(len - 1), -a + 18, 0)` plus a station offset `(-32m, 0, 0)`,
-`m < len ≤ L`, plus a slot cell of `Tile.Construction.Select.Fits.InBox`; `a = 17h + 57`. -/
+/-- **The SELECT row box** of side `0` (`Tile.Construction.Select.Fits.fits_cell` unwound): the
+selected row's origin `(-(32L + 17) + 32(len - 1), -a + 18, 0)` plus a station offset `(-32m,
+0, 0)`, `m < len ≤ L`, plus a slot cell of `Tile.Construction.Select.Fits.InBox`; `a = 17h + 57`. -/
 def SelBox0 (n : ℕ) (v : Pt) : Prop :=
   -32 * Lz n - 77 ≤ v.1 ∧ v.1 ≤ 11 ∧ -(17 * hz n + 57) - 42 ≤ v.2.1 ∧
     v.2.1 ≤ -(17 * hz n + 57) + 138 ∧ -60 ≤ v.2.2 ∧ v.2.2 ≤ 60
@@ -194,19 +202,22 @@ macro "zone_ok " n:term : tactic => `(tactic| (
   simp only [kindBox, stdBox, dlyBox] at hu
   refine ⟨?_, ?_, ?_⟩
   · fin_cases side <;>
-      simp [Leg.place, rot, rot1, T1, T31, T32, T33, yF, Tile.Construction.Model.Scale.px] at hlo hhi ⊢ <;> omega
+      simp [Leg.place, rot, rot1, T1, T31, T32, T33, yF, Tile.Construction.Model.Scale.px]
+          at hlo hhi ⊢ <;> omega
   · intro d v hv
     obtain ⟨v1, v2, v3⟩ := v
     simp only [SelBox0] at hv
     intro heq
     fin_cases side <;> fin_cases d <;>
-      simp [Leg.place, rot, rot1, T1, T31, T32, T33, yF, Tile.Construction.Model.Scale.px] at hlo hhi heq <;> omega
+      simp [Leg.place, rot, rot1, T1, T31, T32, T33, yF, Tile.Construction.Model.Scale.px]
+          at hlo hhi heq <;> omega
   · intro d v hv
     obtain ⟨v1, v2, v3⟩ := v
     simp only [Q6Box0] at hv
     intro heq
     fin_cases side <;> fin_cases d <;>
-      simp [Leg.place, rot, rot1, T1, T31, T32, T33, yF, Tile.Construction.Model.Scale.px] at hlo hhi heq <;> omega))
+      simp [Leg.place, rot, rot1, T1, T31, T32, T33, yF, Tile.Construction.Model.Scale.px]
+          at hlo hhi heq <;> omega))
 
 open Tile.Construction.Model.ServiceInstallLayout (embed_injective)
 
@@ -230,10 +241,14 @@ macro "strip_ok " n:term : tactic => `(tactic| (
     simp [Leg.place, rot, rot1, InCube, T1, T31, T32, T33, yF,
       Tile.Construction.Model.Scale.px] at hlo hhi hout <;>
     first
-    | exact ⟨0, by rw [hH, hc]; simp [InStrip, recv, dirOf, Leg.place, rot, rot1, T1, T31, T32, T33, yF, Tile.Construction.Model.Scale.px]; omega⟩
-    | exact ⟨1, by rw [hH, hc]; simp [InStrip, recv, dirOf, Leg.place, rot, rot1, T1, T31, T32, T33, yF, Tile.Construction.Model.Scale.px]; omega⟩
-    | exact ⟨2, by rw [hH, hc]; simp [InStrip, recv, dirOf, Leg.place, rot, rot1, T1, T31, T32, T33, yF, Tile.Construction.Model.Scale.px]; omega⟩
-    | exact ⟨3, by rw [hH, hc]; simp [InStrip, recv, dirOf, Leg.place, rot, rot1, T1, T31, T32, T33, yF, Tile.Construction.Model.Scale.px]; omega⟩))
+    | exact ⟨0, by rw [hH, hc]; simp [InStrip, recv, dirOf, Leg.place, rot, rot1, T1, T31, T32, T33,
+                    yF, Tile.Construction.Model.Scale.px]; omega⟩
+    | exact ⟨1, by rw [hH, hc]; simp [InStrip, recv, dirOf, Leg.place, rot, rot1, T1, T31, T32, T33,
+                    yF, Tile.Construction.Model.Scale.px]; omega⟩
+    | exact ⟨2, by rw [hH, hc]; simp [InStrip, recv, dirOf, Leg.place, rot, rot1, T1, T31, T32, T33,
+                    yF, Tile.Construction.Model.Scale.px]; omega⟩
+    | exact ⟨3, by rw [hH, hc]; simp [InStrip, recv, dirOf, Leg.place, rot, rot1, T1, T31, T32, T33,
+                    yF, Tile.Construction.Model.Scale.px]; omega⟩))
 
 open Tile.Construction.Model.ServiceInstallLayout (incoming destination destination_incoming
   embed_destination)
@@ -248,7 +263,8 @@ open Tile.Construction.Passes.Out.BtermLiftJ (P)
 open Tile.Checker.FiniteSingletonTrace (PhysicalTile)
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
-  (D : Tile.Construction.Model.Witness.R5CodeData Tile.Construction.Platform.TileNumbering.platform Tile.Construction.Platform.TileNumbering.tileIndex code hcode)
+  (D : Tile.Construction.Model.Witness.R5CodeData Tile.Construction.Platform.TileNumbering.platform
+      Tile.Construction.Platform.TileNumbering.tileIndex code hcode)
 
 /-- The C′/D′ cells of entry station `k` have `x ≤ 32k - 1`. -/
 theorem cellsK_x (k : ℕ) : ∀ c ∈ cellsK k, c.1 ≤ 32 * (k : ℤ) - 1 := by
@@ -332,7 +348,8 @@ open Tile.Construction.Intake.TailConcrete (apexOff apexCell)
 open Tile.Construction.Model.ServiceInstallLayout (incoming opp)
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
-  (D : Tile.Construction.Model.Witness.R5CodeData Tile.Construction.Platform.TileNumbering.platform Tile.Construction.Platform.TileNumbering.tileIndex code hcode)
+  (D : Tile.Construction.Model.Witness.R5CodeData Tile.Construction.Platform.TileNumbering.platform
+      Tile.Construction.Platform.TileNumbering.tileIndex code hcode)
 
 /-- `apexOff` stays in `x ∈ [-18, 0]`, `y ∈ [-37, -1]`. -/
 theorem apexOff_bounds (k : Fin 55) :

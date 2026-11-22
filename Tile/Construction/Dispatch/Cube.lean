@@ -40,9 +40,12 @@ open Tile.Construction.Passes.Out.CarriedWord (Content Marks render recsFrom rec
   flagSyms cbSyms preSyms postSyms Sym)
 open Tile.Construction.Select.SiteIndex (bits bits_cons bits_append)
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
 
 /-! ## 1. Frames -/
@@ -139,7 +142,8 @@ theorem anchored_length {root : Root} (h : AnchoredRoot code hcode hseed root) :
   unfold Tile.Construction.Passes.Out.OutgoingSource.Dispatch.CbpExit.output
   rw [List.length_append, before.exit.trace.path.length, List.length_take, List.length_singleton]
   have hf := before.exit.final
-  have hlen : before.word.bits.length = Tile.Construction.Model.PayloadScale.r5C code.tiles.length + 2 := by
+  have hlen : before.word.bits.length = Tile.Construction.Model.PayloadScale.r5C code.tiles.length +
+      2 := by
     rw [hw]; exact Tile.Construction.Select.Cube.selectWord_length context
   omega
 
@@ -157,10 +161,13 @@ theorem content_n_le {root : Root} (h : AnchoredRoot code hcode hseed root) :
 /-- **A local point of an anchored root's frame in the SELECT/dispatch box is in the
 owner's cube.** -/
 theorem root_point_cube {root : Root} (h : AnchoredRoot code hcode hseed root) (u : Position 3)
-    (h0 : -60 ≤ u 0 ∧ u 0 ≤ 32 * (Tile.Construction.Model.PayloadScale.r5C code.tiles.length : ℤ) + 92)
-    (h1 : -100 ≤ u 1 ∧ u 1 ≤ 34 * (Tile.Construction.Model.Scale.heightR5 code.tiles.length : ℤ) + 180)
+    (h0 : -60 ≤ u 0 ∧ u 0 ≤ 32 * (Tile.Construction.Model.PayloadScale.r5C code.tiles.length : ℤ) +
+        92)
+    (h1 : -100 ≤ u 1 ∧ u 1 ≤ 34 * (Tile.Construction.Model.Scale.heightR5 code.tiles.length : ℤ) +
+        180)
     (h2 : -110 ≤ u 2 ∧ u 2 ≤ 80) :
-    Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length) (root.frame.place u) =
+    Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length)
+        (root.frame.place u) =
       Tile.Construction.Encoding.GridLayout.slice.embed root.word.sender := by
   obtain ⟨context, before, hw, -, -, hf, -, hsender, -, -, hframe⟩ := h
   rw [hframe, hf, hsender, hw]
@@ -168,7 +175,8 @@ theorem root_point_cube {root : Root} (h : AnchoredRoot code hcode hseed root) (
 
 /-- The scale facts used by every piece: `32 L + 501 ≤ 17 h`. -/
 theorem scale_bound (n : ℕ) :
-    32 * ((Tile.Construction.Model.PayloadScale.r5C n : ℕ) : ℤ) + 565 ≤ 17 * (Tile.Construction.Model.Scale.heightR5 n : ℤ) := by
+    32 * ((Tile.Construction.Model.PayloadScale.r5C n : ℕ) : ℤ) + 565 ≤ 17 *
+        (Tile.Construction.Model.Scale.heightR5 n : ℤ) := by
   obtain ⟨-, hsc, -, -⟩ := Tile.Construction.Chain.RegionOwned.scale_facts n
   have hC2 := Tile.Construction.Model.PayloadScale.r5C_add_two n
   unfold Tile.Construction.Chain.RetentionHome.Lz Tile.Construction.Chain.RetentionHome.hz at hsc
@@ -178,8 +186,10 @@ theorem scale_bound (n : ℕ) :
 
 /-! ## 4. CBP slots -/
 
-theorem mem_elbowSlots : ∀ (l : List Tile.Construction.Select.Select.Slot) (x : Tile.Construction.Select.Select.Slot),
-    x ∈ Tile.Construction.Passes.Cbp.Elbow.elbowSlots l → ∃ y ∈ l, x.1 = y.1 ∨ x.1 = y.1 + Tile.Construction.Select.Select.pos 0 0 1
+theorem mem_elbowSlots : ∀ (l : List Tile.Construction.Select.Select.Slot)
+    (x : Tile.Construction.Select.Select.Slot),
+    x ∈ Tile.Construction.Passes.Cbp.Elbow.elbowSlots l → ∃ y ∈ l, x.1 = y.1 ∨ x.1 = y.1 +
+        Tile.Construction.Select.Select.pos 0 0 1
   | a :: b :: c :: rest, x, hx => by
     unfold Tile.Construction.Passes.Cbp.Elbow.elbowSlots at hx
     split_ifs at hx with h
@@ -202,31 +212,38 @@ theorem cbp_slot_box (side : Fin 4) (odd b bp : Bool) {x : Tile.Construction.Sel
     (hx : x ∈ (cbpData side odd).slots b bp) :
     -1 ≤ x.1 0 ∧ x.1 0 ≤ 31 ∧ -1 ≤ x.1 1 ∧ x.1 1 ≤ 20 ∧ 0 ≤ x.1 2 ∧ x.1 2 ≤ 8 := by
   cases odd
-  · obtain ⟨h0, h1, h2, h3, h4, h5⟩ := Tile.Construction.Select.Cube.even_slot_box side false rfl b bp hx
+  · obtain ⟨h0, h1, h2, h3, h4, h5⟩ := Tile.Construction.Select.Cube.even_slot_box side false rfl b
+      bp hx
     exact ⟨h0, h1, h2, h3, h4, by omega⟩
-  · have hx' : x ∈ Tile.Construction.Passes.Cbp.Elbow.elbowSlots ((Tile.Construction.Family.Select.oddData side).slots b bp) := hx
+  · have hx' : x ∈ Tile.Construction.Passes.Cbp.Elbow.elbowSlots
+      ((Tile.Construction.Family.Select.oddData side).slots b bp) := hx
     obtain ⟨y, hy, he⟩ := mem_elbowSlots _ x hx'
-    have hD : Tile.Construction.Family.Select.oddData side ∈ Tile.Construction.Chain.LiftOutBox.bfData := by
-      fin_cases side <;> simp [Tile.Construction.Family.Select.oddData, Tile.Construction.Chain.LiftOutBox.bfData]
+    have hD : Tile.Construction.Family.Select.oddData side ∈
+        Tile.Construction.Chain.LiftOutBox.bfData := by
+      fin_cases side <;> simp [Tile.Construction.Family.Select.oddData,
+          Tile.Construction.Chain.LiftOutBox.bfData]
     have hB := List.all_eq_true.mp Tile.Construction.Chain.LiftOutBox.bfData_slots _ hD
     simp only [Bool.and_eq_true] at hB
     obtain ⟨y0, y1, y2, y3, y4, y5⟩ := Tile.Construction.Chain.LiftOutBox.slotsBox_mem hB.1 b bp hy
     rcases he with he | he
     · rw [he]; exact ⟨y0, y1, y2, y3, y4, by omega⟩
     · rw [he]
-      simp only [Pi.add_apply, Tile.Construction.Select.Select.pos, Matrix.cons_val_zero, Matrix.cons_val_one,
+      simp only [Pi.add_apply, Tile.Construction.Select.Select.pos, Matrix.cons_val_zero,
+          Matrix.cons_val_one,
         Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
       omega
 
 /-! ## 5. Pieces -/
 
 theorem phaseWord_length {root : Root} (h : AnchoredRoot code hcode hseed root) (k : ℕ) :
-    (root.phaseWord k).bits.length = Tile.Construction.Model.PayloadScale.r5C code.tiles.length + 2 := by
+    (root.phaseWord k).bits.length = Tile.Construction.Model.PayloadScale.r5C code.tiles.length +
+        2 := by
   show (root.rawPhaseWord k).length = _
   rw [rawPhaseWord_length, anchored_length h]
 
 theorem fupWord_length {root : Root} (h : AnchoredRoot code hcode hseed root) (pass : Fin 9) :
-    (root.fupWord pass).bits.length = Tile.Construction.Model.PayloadScale.r5C code.tiles.length + 2 := by
+    (root.fupWord pass).bits.length = Tile.Construction.Model.PayloadScale.r5C code.tiles.length +
+        2 := by
   show (root.rawPhaseWord (root.content.n + 1)).length = _
   rw [rawPhaseWord_length, anchored_length h]
 
@@ -236,7 +253,8 @@ theorem fanWord_length {root : Root} (h : AnchoredRoot code hcode hseed root) :
   rw [rawPhaseWord_length, anchored_length h]
 
 /-- The station origin of a westward-pitch driver is `32 c` east of the first station. -/
-theorem stationOrigin_coords {Lb : Type} [DecidableEq Lb] (D : Tile.Construction.Passes.Driver.Driver 3 Lb) (h0 : D.shift 0 = -32)
+theorem stationOrigin_coords {Lb : Type} [DecidableEq Lb]
+    (D : Tile.Construction.Passes.Driver.Driver 3 Lb) (h0 : D.shift 0 = -32)
     (h1 : D.shift 1 = 0) (h2 : D.shift 2 = 0) (len c : ℕ) (hc : c < len) :
     Tile.Construction.Passes.Out.OutgoingSource.stationOrigin D len c 0 = 32 * (c : ℤ) ∧
       Tile.Construction.Passes.Out.OutgoingSource.stationOrigin D len c 1 = 0 ∧
@@ -248,7 +266,8 @@ theorem stationOrigin_coords {Lb : Type} [DecidableEq Lb] (D : Tile.Construction
   rw [e1, e2]
   refine ⟨?_,?_,?_⟩ <;>
     simp only [Position.translate_apply, Pi.neg_apply] <;>
-    rw [Tile.Construction.Passes.Driver.Driver.origin_apply, Tile.Construction.Passes.Driver.Driver.origin_apply] <;>
+    rw [Tile.Construction.Passes.Driver.Driver.origin_apply,
+        Tile.Construction.Passes.Driver.Driver.origin_apply] <;>
     simp only [h0, h1, h2] <;> push_cast <;> ring
 
 theorem columnOrigin_coords (len c : ℕ) (hc : c < len) :
@@ -262,7 +281,8 @@ variable {root : Root} (h : AnchoredRoot code hcode hseed root)
 include h
 
 theorem cbpStation_cube (c : Fin (root.phaseWord phase.val).bits.length)
-    (trace : Tile.Construction.Passes.Out.OutgoingSource.CbpColumn root.side (root.phaseParity phase.val)
+    (trace : Tile.Construction.Passes.Out.OutgoingSource.CbpColumn root.side
+        (root.phaseParity phase.val)
       (root.phaseStart phase.val) (root.phaseWord phase.val).bits c)
     {m : Tile.Construction.Passes.Out.OutgoingSource.StringMove}
     (hm : m ∈ (SourcePiece.cbpStation root phase c trace).moves) :
@@ -282,16 +302,19 @@ theorem cbpStation_cube (c : Fin (root.phaseWord phase.val).bits.length)
   apply root_point_cube h <;> simp [Tile.Checker.TreeStock.pos] <;> omega
 
 theorem cbpExtra_cube
-    (exit : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.CbpExit (root.phaseWord phase.val) root.side
+    (exit : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.CbpExit (root.phaseWord phase.val)
+        root.side
       (root.phaseParity phase.val) (root.phaseStart phase.val))
-    (key : exit.key = root.phaseKey phase.val) {m : Tile.Construction.Passes.Out.OutgoingSource.StringMove}
+    (key : exit.key = root.phaseKey phase.val)
+        {m : Tile.Construction.Passes.Out.OutgoingSource.StringMove}
     (hm : m ∈ (SourcePiece.cbpExtra root phase exit key).moves) :
     Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length)
         ((root.phaseFrame phase.val).place m.1) =
       Tile.Construction.Encoding.GridLayout.slice.embed root.word.sender := by
   have hc : exit.column.val < Tile.Construction.Model.PayloadScale.r5C code.tiles.length + 2 :=
     lt_of_lt_of_eq exit.column.isLt (phaseWord_length h phase.val)
-  simp only [SourcePiece.moves, Tile.Construction.Passes.Out.OutgoingSource.Dispatch.CbpExit.extraMoves,
+  simp only
+      [SourcePiece.moves, Tile.Construction.Passes.Out.OutgoingSource.Dispatch.CbpExit.extraMoves,
     List.mem_singleton] at hm
   subst hm
   have hn := content_n_le h
@@ -302,15 +325,19 @@ theorem cbpExtra_cube
   apply root_point_cube h <;> simp [Tile.Checker.TreeStock.pos] <;> omega
 
 theorem cbpReturn_cube
-    (exit : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.CbpExit (root.phaseWord phase.val) root.side
+    (exit : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.CbpExit (root.phaseWord phase.val)
+        root.side
       (root.phaseParity phase.val) (root.phaseStart phase.val))
-    (key : exit.key = root.phaseKey phase.val) {m : Tile.Construction.Passes.Out.OutgoingSource.StringMove}
+    (key : exit.key = root.phaseKey phase.val)
+        {m : Tile.Construction.Passes.Out.OutgoingSource.StringMove}
     (hm : m ∈ (SourcePiece.cbpReturn root phase exit key).moves) :
     Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length)
         ((root.phaseFrame phase.val).place m.1) =
       Tile.Construction.Encoding.GridLayout.slice.embed root.word.sender := by
   have hlen := phaseWord_length h phase.val
-  simp only [SourcePiece.moves, Tile.Construction.Passes.Out.OutgoingSource.Dispatch.CbpExit.returnMoves] at hm
+  simp only
+      [SourcePiece.moves, Tile.Construction.Passes.Out.OutgoingSource.Dispatch.CbpExit.returnMoves]
+      at hm
   obtain ⟨mv, hmv, rfl⟩ := List.mem_map.mp hm
   have hroute : mv.1 ∈ (Tile.Construction.Passes.Out.BtermLiftJ.routeM
       ((root.phaseWord phase.val).bits.length - 1)).map Prod.fst := by
@@ -318,8 +345,10 @@ theorem cbpReturn_cube
     exact List.mem_map_of_mem (List.mem_append_left _ hmv)
   rw [Tile.Construction.Passes.Out.BtermLiftJ.routeM_fst] at hroute
   obtain ⟨c, hc, hpc⟩ := List.mem_map.mp hroute
-  have hc' : c ∈ Tile.Construction.Passes.Out.BtermLiftJ.cellsM ((root.phaseWord phase.val).bits.length - 1) ++
-      [Tile.Construction.Passes.Out.BtermLiftJ.headCell ((root.phaseWord phase.val).bits.length - 1)] :=
+  have hc' : c ∈ Tile.Construction.Passes.Out.BtermLiftJ.cellsM
+      ((root.phaseWord phase.val).bits.length - 1) ++
+      [Tile.Construction.Passes.Out.BtermLiftJ.headCell ((root.phaseWord phase.val).bits.length -
+          1)] :=
     List.mem_append_left _ hc
   obtain ⟨cx0, cx1, cz0, cz1⟩ := Tile.Construction.Align.ApBox.ret_xz _ c hc'
   obtain ⟨cy0, cy1⟩ := Tile.Construction.Return.RetSep.ret_y _ c hc'
@@ -336,13 +365,15 @@ theorem cbpReturn_cube
   rw [← hpc]
   obtain ⟨a, b, z⟩ := c
   apply root_point_cube h <;>
-    simp [Tile.Construction.Passes.Out.BtermLiftJ.P, Tile.Checker.TreeStock.pos] at cx0 cx1 cy0 cy1 cz0 cz1 ⊢ <;> omega
+    simp [Tile.Construction.Passes.Out.BtermLiftJ.P, Tile.Checker.TreeStock.pos]
+        at cx0 cx1 cy0 cy1 cz0 cz1 ⊢ <;> omega
 
 end CBP
 
 /-- Every FUP table entry has `x ∈ [-3,32]`, `y ∈ [-1,25]`, `z ∈ [-1,18]`. -/
 theorem fup_entry_box (j : Fin 9) (p : Bool) (a : Tile.Construction.Passes.Fup.SeamTables.PieceId)
-    {e : Tile.Construction.Passes.Fup.PieceGenerated.Entry} (he : e ∈ Tile.Construction.Passes.Fup.SeamTables.pieceOf j p a) :
+    {e : Tile.Construction.Passes.Fup.PieceGenerated.Entry}
+        (he : e ∈ Tile.Construction.Passes.Fup.SeamTables.pieceOf j p a) :
     -3 ≤ e.1 ∧ e.1 ≤ 32 ∧ -1 ≤ e.2.1 ∧ e.2.1 ≤ 25 ∧ -1 ≤ e.2.2.1 ∧ e.2.2.1 ≤ 18 := by
   obtain ⟨x0, x1⟩ := Tile.Construction.Passes.Fup.SeamTables.pieceOf_x j p a e he
   obtain ⟨y0, y1, z0, z1⟩ := Tile.Construction.Intake.DispEnvTail.fup_yz j p a e he
@@ -369,7 +400,8 @@ include h
 
 /-- The common FUP finish: an entry `e` at an offset `o` of the FUP pass frame. -/
 theorem fup_point_cube (o : Position 3) {e : Tile.Construction.Passes.Fup.PieceGenerated.Entry}
-    (ho0 : 0 ≤ o 0 ∧ o 0 ≤ 32 * ((Tile.Construction.Model.PayloadScale.r5C code.tiles.length : ℕ) : ℤ) + 32)
+    (ho0 : 0 ≤ o 0 ∧ o 0 ≤ 32 * ((Tile.Construction.Model.PayloadScale.r5C code.tiles.length : ℕ) :
+        ℤ) + 32)
     (ho1 : o 1 = 0) (ho2 : o 2 = 0)
     (he : -3 ≤ e.1 ∧ e.1 ≤ 32 ∧ -1 ≤ e.2.1 ∧ e.2.1 ≤ 25 ∧ -1 ≤ e.2.2.1 ∧ e.2.2.1 ≤ 18) :
     Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length)
@@ -384,15 +416,18 @@ theorem fup_point_cube (o : Position 3) {e : Tile.Construction.Passes.Fup.PieceG
   rw [fupFrame_place]
   apply root_point_cube h <;>
     simp only [Pi.add_apply, Position.translate_apply, f0, f1, f2, ho1, ho2,
-      Tile.Construction.Passes.Fup.PieceGenerated.decodeEntry, Tile.Construction.Passes.Fup.PieceGenerated.cellPos_zero,
-      Tile.Construction.Passes.Fup.PieceGenerated.cellPos_one, Tile.Construction.Passes.Fup.PieceGenerated.cellPos_two,
+      Tile.Construction.Passes.Fup.PieceGenerated.decodeEntry,
+          Tile.Construction.Passes.Fup.PieceGenerated.cellPos_zero,
+      Tile.Construction.Passes.Fup.PieceGenerated.cellPos_one,
+          Tile.Construction.Passes.Fup.PieceGenerated.cellPos_two,
       Tile.Construction.Passes.Fup.PieceGenerated.Entry.cell] <;>
     simp [Tile.Checker.TreeStock.pos] <;> omega
 
 theorem fupStation_cube (c : Fin (root.fupWord pass).bits.length)
     {m : Tile.Construction.Passes.Out.OutgoingSource.StringMove}
     (hm : m ∈ (SourcePiece.fupStation root pass c).moves) :
-    Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length) ((root.fupFrame pass).place m.1) =
+    Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length)
+        ((root.fupFrame pass).place m.1) =
       Tile.Construction.Encoding.GridLayout.slice.embed root.word.sender := by
   have hc : c.val < Tile.Construction.Model.PayloadScale.r5C code.tiles.length + 2 :=
     lt_of_lt_of_eq c.isLt (fupWord_length h pass)
@@ -401,18 +436,21 @@ theorem fupStation_cube (c : Fin (root.fupWord pass).bits.length)
   have he' : e ∈ Tile.Construction.Passes.Fup.SeamTables.pieceOf pass (root.fupParity pass)
       (if (root.fupWord pass).bits[c.val]'c.isLt then .st1 else .st0) := by
     cases hb : (root.fupWord pass).bits[c.val]'c.isLt <;> rw [hb] at he <;> exact he
-  obtain ⟨o0, o1, o2⟩ := stationOrigin_coords (Tile.Construction.Passes.Fup.All.fupDriver (root.fupParity pass))
+  obtain ⟨o0, o1, o2⟩ := stationOrigin_coords (Tile.Construction.Passes.Fup.All.fupDriver
+      (root.fupParity pass))
     rfl rfl rfl _ _ c.isLt
   exact fup_point_cube h pass _ ⟨by omega, by omega⟩ o1 o2 (fup_entry_box _ _ _ he')
 
 theorem fupPrefix_cube {m : Tile.Construction.Passes.Out.OutgoingSource.StringMove}
     (hm : m ∈ (SourcePiece.fupPrefix root pass).moves) :
-    Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length) ((root.fupFrame pass).place m.1) =
+    Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length)
+        ((root.fupFrame pass).place m.1) =
       Tile.Construction.Encoding.GridLayout.slice.embed root.word.sender := by
   have hlen := fupWord_length h pass
   simp only [SourcePiece.moves, Tile.Construction.Passes.Out.OutgoingSource.Dispatch.fupMoves] at hm
   obtain ⟨e, he, rfl⟩ := List.mem_map.mp hm
-  have he' : e ∈ Tile.Construction.Passes.Fup.SeamTables.pieceOf pass (root.fupParity pass) .pre := he
+  have he' : e ∈ Tile.Construction.Passes.Fup.SeamTables.pieceOf pass (root.fupParity pass) .pre :=
+      he
   rw [columnOrigin_coords _ _ (by omega)]
   refine fup_point_cube h pass _ ⟨?_, ?_⟩ rfl rfl (fup_entry_box _ _ _ he') <;>
     simp [hlen] <;> omega
@@ -420,7 +458,8 @@ theorem fupPrefix_cube {m : Tile.Construction.Passes.Out.OutgoingSource.StringMo
 theorem fupSegment_cube (segment : Fin (root.fupWord pass).bits.length)
     {m : Tile.Construction.Passes.Out.OutgoingSource.StringMove}
     (hm : m ∈ (SourcePiece.fupSegment root pass segment).moves) :
-    Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length) ((root.fupFrame pass).place m.1) =
+    Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length)
+        ((root.fupFrame pass).place m.1) =
       Tile.Construction.Encoding.GridLayout.slice.embed root.word.sender := by
   have hlen := fupWord_length h pass
   have hs := segment.isLt
@@ -430,22 +469,28 @@ theorem fupSegment_cube (segment : Fin (root.fupWord pass).bits.length)
       (if decide (segment.val = 0) then .segE else .segW) := by
     cases hb : decide (segment.val = 0) <;> rw [hb] at he <;> exact he
   set k := (root.fupWord pass).bits.length - 1 - segment.val with hkv
-  have hk : (k : ℤ) + segment.val + 1 = (Tile.Construction.Model.PayloadScale.r5C code.tiles.length : ℤ) + 2 := by
+  have hk : (k : ℤ) + segment.val + 1 = (Tile.Construction.Model.PayloadScale.r5C
+      code.tiles.length : ℤ) + 2 := by
     have : k + segment.val + 1 = (root.fupWord pass).bits.length := by omega
     exact_mod_cast this.trans hlen
-  have hor : ∀ i, (Tile.Construction.Passes.Fup.Route.routeDriver pass (root.fupParity pass)).origin k i =
-      (k : ℤ) * (Tile.Construction.Passes.Fup.Route.routeDriver pass (root.fupParity pass)).shift i :=
+  have hor : ∀ i, (Tile.Construction.Passes.Fup.Route.routeDriver pass (root.fupParity pass)).origin
+      k i =
+      (k : ℤ) * (Tile.Construction.Passes.Fup.Route.routeDriver pass (root.fupParity pass)).shift
+          i :=
     fun i => Tile.Construction.Passes.Driver.Driver.origin_apply _ _ i
   refine fup_point_cube h pass _ ⟨?_, ?_⟩ ?_ ?_ (fup_entry_box _ _ _ he') <;>
-    rw [hor] <;> simp [Tile.Construction.Passes.Fup.Route.routeDriver, Tile.Construction.Passes.Fup.PieceGenerated.pos] <;> omega
+    rw [hor] <;> simp [Tile.Construction.Passes.Fup.Route.routeDriver,
+                    Tile.Construction.Passes.Fup.PieceGenerated.pos] <;> omega
 
 theorem fupHead_cube {m : Tile.Construction.Passes.Out.OutgoingSource.StringMove}
     (hm : m ∈ (SourcePiece.fupHead root pass).moves) :
-    Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length) ((root.fupFrame pass).place m.1) =
+    Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length)
+        ((root.fupFrame pass).place m.1) =
       Tile.Construction.Encoding.GridLayout.slice.embed root.word.sender := by
   simp only [SourcePiece.moves, Tile.Construction.Passes.Out.OutgoingSource.Dispatch.fupMoves] at hm
   obtain ⟨e, he, rfl⟩ := List.mem_map.mp hm
-  have he' : e ∈ Tile.Construction.Passes.Fup.SeamTables.pieceOf pass (root.fupParity pass) .head := he
+  have he' : e ∈ Tile.Construction.Passes.Fup.SeamTables.pieceOf pass (root.fupParity pass) .head :=
+      he
   refine fup_point_cube h pass _ ⟨?_, ?_⟩ rfl rfl (fup_entry_box _ _ _ he') <;> simp <;> omega
 
 end FUP
@@ -503,9 +548,11 @@ include h
 
 /-- The common FAN finish: a local point `q` of the FAN frame. -/
 theorem fan_point_cube (q : Position 3)
-    (h0 : -3 ≤ q 0 ∧ q 0 ≤ 32 * ((Tile.Construction.Model.PayloadScale.r5C code.tiles.length : ℕ) : ℤ) + 64)
+    (h0 : -3 ≤ q 0 ∧ q 0 ≤ 32 * ((Tile.Construction.Model.PayloadScale.r5C code.tiles.length : ℕ) :
+        ℤ) + 64)
     (h1 : -1 ≤ q 1 ∧ q 1 ≤ 25) (h2 : -44 ≤ q 2 ∧ q 2 ≤ 11) :
-    Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length) (root.fanFrame.place q) =
+    Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length)
+        (root.fanFrame.place q) =
       Tile.Construction.Encoding.GridLayout.slice.embed root.word.sender := by
   obtain ⟨f0, f1, f2⟩ := Tile.Construction.Intake.DispEnvTail.ofsAt_c 0 9
   have hn := content_n_le h
@@ -514,25 +561,31 @@ theorem fan_point_cube (q : Position 3)
   apply root_point_cube h <;>
     simp only [Pi.add_apply, f0, f1, f2] <;> simp [Tile.Checker.TreeStock.pos] <;> omega
 
-theorem fanStation_cube (c : Fin root.fanWord.bits.length) {m : Tile.Construction.Passes.Out.OutgoingSource.StringMove}
+theorem fanStation_cube (c : Fin root.fanWord.bits.length)
+    {m : Tile.Construction.Passes.Out.OutgoingSource.StringMove}
     (hm : m ∈ (SourcePiece.fanStation root c).moves) :
-    Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length) (root.fanFrame.place m.1) =
+    Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length)
+        (root.fanFrame.place m.1) =
       Tile.Construction.Encoding.GridLayout.slice.embed root.word.sender := by
   have hc : c.val < Tile.Construction.Model.PayloadScale.r5C code.tiles.length + 2 :=
     lt_of_lt_of_eq c.isLt (fanWord_length h)
   simp only [SourcePiece.moves] at hm
   obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hm
-  have hq' : q ∈ (Tile.Construction.Passes.Fan.Driver.fanDriver root.fanParity).template (root.fanStateAt c.val)
+  have hq' : q ∈ (Tile.Construction.Passes.Fan.Driver.fanDriver root.fanParity).template
+      (root.fanStateAt c.val)
       (root.fanWord.bits[c.val]'c.isLt) := hq
   obtain ⟨g0, g1, -, -⟩ := Tile.Construction.Passes.Fan.Driver.template_geometry _ _ _ q hq'
   obtain ⟨⟨y1, y2, z1, z2⟩, -⟩ := Tile.Construction.Intake.DispEnvTail.station_box _ _ _ q hq'
-  obtain ⟨o0, o1, o2⟩ := stationOrigin_coords (Tile.Construction.Passes.Fan.Driver.fanDriver root.fanParity)
+  obtain ⟨o0, o1, o2⟩ := stationOrigin_coords (Tile.Construction.Passes.Fan.Driver.fanDriver
+      root.fanParity)
     rfl rfl rfl _ _ c.isLt
   apply fan_point_cube h <;> simp only [Position.translate_apply, o0, o1, o2] <;> omega
 
-theorem fanReset_cube (live : root.fanFinalState = .done) {m : Tile.Construction.Passes.Out.OutgoingSource.StringMove}
+theorem fanReset_cube (live : root.fanFinalState = .done)
+    {m : Tile.Construction.Passes.Out.OutgoingSource.StringMove}
     (hm : m ∈ (SourcePiece.fanReset root live).moves) :
-    Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length) (root.fanFrame.place m.1) =
+    Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length)
+        (root.fanFrame.place m.1) =
       Tile.Construction.Encoding.GridLayout.slice.embed root.word.sender := by
   have hlen := fanWord_length h
   have hx : ((root.fanWord.bits.length - 1 : ℕ) : ℤ) =
@@ -552,15 +605,18 @@ theorem fanReset_cube (live : root.fanFinalState = .done) {m : Tile.Construction
     have hi' : i < root.fanWord.bits.length := List.mem_range.mp (List.mem_reverse.mp hi)
     obtain ⟨x0, x1⟩ := Tile.Construction.Passes.Fan.SegmentSeparation.segment_x_bounds _ _ _ r hrs
     obtain ⟨y0, y1, z0, z1⟩ := segment_yz_any _ _ _ r hrs
-    have hi2 : (i : ℤ) + 1 ≤ (Tile.Construction.Model.PayloadScale.r5C code.tiles.length : ℤ) + 2 := by
+    have hi2 : (i : ℤ) + 1 ≤ (Tile.Construction.Model.PayloadScale.r5C code.tiles.length : ℤ) +
+        2 := by
       have : i + 1 ≤ Tile.Construction.Model.PayloadScale.r5C code.tiles.length + 2 := by omega
       exact_mod_cast this
     simp only [routeColumn] at x0 x1
     apply fan_point_cube h <;> dsimp only <;> split_ifs at x1 <;> push_cast at x0 x1 <;> omega
 
-theorem fanHead_cube (live : root.fanFinalState = .done) {m : Tile.Construction.Passes.Out.OutgoingSource.StringMove}
+theorem fanHead_cube (live : root.fanFinalState = .done)
+    {m : Tile.Construction.Passes.Out.OutgoingSource.StringMove}
     (hm : m ∈ (SourcePiece.fanHead root live).moves) :
-    Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length) (root.fanFrame.place m.1) =
+    Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length)
+        (root.fanFrame.place m.1) =
       Tile.Construction.Encoding.GridLayout.slice.embed root.word.sender := by
   simp only [SourcePiece.moves, Tile.Construction.Passes.Out.OutgoingSource.Dispatch.fanHead] at hm
   obtain ⟨i, -, rfl⟩ := List.mem_map.mp hm
@@ -578,11 +634,13 @@ theorem fanHead_cube (live : root.fanFinalState = .done) {m : Tile.Construction.
 theorem fanGate_cube (live : root.fanFinalState = .done) (bay : Fin 3)
     {m : Tile.Construction.Passes.Out.OutgoingSource.StringMove}
     (hm : m ∈ (SourcePiece.fanGate root live bay).moves) :
-    Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length) (root.fanFrame.place m.1) =
+    Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length)
+        (root.fanFrame.place m.1) =
       Tile.Construction.Encoding.GridLayout.slice.embed root.word.sender := by
   simp only [SourcePiece.moves, List.mem_singleton] at hm
   subst hm
-  have hz : -42 ≤ Tile.Construction.Passes.Fan.Core.bayZ bay ∧ Tile.Construction.Passes.Fan.Core.bayZ bay ≤ 0 := by
+  have hz : -42 ≤ Tile.Construction.Passes.Fan.Core.bayZ bay ∧
+      Tile.Construction.Passes.Fan.Core.bayZ bay ≤ 0 := by
     unfold Tile.Construction.Passes.Fan.Core.bayZ; split_ifs <;> omega
   apply fan_point_cube h <;> simp [Tile.Checker.TreeStock.pos] <;> omega
 
@@ -624,11 +682,13 @@ proved. -/
 def CleanRootResiduals : Prop :=
   ∀ (certificate : Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Certificate),
     Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Valid certificate →
-    Tile.Construction.Passes.Cbp.RawCbp.SourcePrefixCorrect → Tile.Construction.Passes.Cbp.InstalledContracts.InstalledHeaderFacts →
+    Tile.Construction.Passes.Cbp.RawCbp.SourcePrefixCorrect →
+        Tile.Construction.Passes.Cbp.InstalledContracts.InstalledHeaderFacts →
     Tile.Construction.Platform.StaticContracts.InstalledCbp.LiveKeyTables →
     Tile.Construction.Platform.StaticContracts.InstalledCbp.HeaderClosures →
     Tile.Construction.Platform.StaticContracts.InstalledCbp.ResidueAbsorption →
-    Tile.Construction.Passes.Lift.LftCodebook.Codebook → Tile.Construction.Travel.RouteOK.TrvCodebook →
+    Tile.Construction.Passes.Lift.LftCodebook.Codebook →
+        Tile.Construction.Travel.RouteOK.TrvCodebook →
     ∀ (code : CanonicalTargetCode 2) (hcode : code.Valid)
       (_h1 : code.temperature = 1) (hseed : code.seed.length = 1),
     Tile.Construction.Passes.Cbp.Adm0.BirthAuthentication code hcode hseed →

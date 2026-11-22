@@ -5,10 +5,10 @@ Authors: Xiang Huang
 -/
 import Tile.Construction.Prefix.EvenFStem
 
-/-! TRAVEL/DELAY walks of the earlier draft's `Tile.Construction.Head.EvenFTrvDelay` (themselves adapted from
-`Tile.Construction.Family.OwnedFamFTrv`, retaining the T/D state roots), with the leaf predicate of
-`Tile.Construction.Prefix.EvenFStem`: every label begins with a literal separated from the even station
-heads. -/
+/-! TRAVEL/DELAY walks of the earlier draft's `Tile.Construction.Head.EvenFTrvDelay` (themselves
+adapted from `Tile.Construction.Family.OwnedFamFTrv`, retaining the T/D state roots), with the leaf
+predicate of `Tile.Construction.Prefix.EvenFStem`: every label begins with a literal separated from
+the even station heads. -/
 
 set_option autoImplicit false
 set_option linter.unusedSimpArgs false
@@ -54,9 +54,11 @@ theorem dly_ssn (s : Tile.Construction.Passes.Delay.Control.DState) :
     simp only [← String.append_assoc, String.reduceAppend]
   | output phase first held seen =>
     refine ⟨"O" ++ toString phase.val ++ (if first then "F" else "") ++ "p" ++
-      Tile.Construction.Passes.Delay.Control.bitName held ++ "s" ++ Tile.Construction.Passes.Delay.Control.bitName seen, ?_⟩
+      Tile.Construction.Passes.Delay.Control.bitName held ++ "s" ++
+          Tile.Construction.Passes.Delay.Control.bitName seen, ?_⟩
     show "DLY.O" ++ toString phase.val ++ (if first then "F" else "") ++ "p" ++
-      Tile.Construction.Passes.Delay.Control.bitName held ++ "s" ++ Tile.Construction.Passes.Delay.Control.bitName seen = _
+      Tile.Construction.Passes.Delay.Control.bitName held ++ "s" ++
+          Tile.Construction.Passes.Delay.Control.bitName seen = _
     simp only [← String.append_assoc, String.reduceAppend]
 
 end SourceRoots
@@ -121,8 +123,10 @@ theorem dly_north_stem (μ : Tile.Construction.Passes.Delay.Control.Mode)
   | lo p s n | ln p s n | bi p s | cp p s | branch p s b | q p s b | d p s b | sa p s b =>
     obtain ⟨r, hr⟩ := SourceRoots.dly_ssn s
     cases p <;>
-      (dsimp only [Tile.Construction.Passes.Delay.NorthSpelling.spell, Tile.Construction.Passes.Delay.NorthSpelling.portSpell,
-        Tile.Construction.Passes.Delay.NorthSpelling.northBase, Tile.Construction.Passes.Delay.Control.sourceStateName,
+      (dsimp only [Tile.Construction.Passes.Delay.NorthSpelling.spell,
+          Tile.Construction.Passes.Delay.NorthSpelling.portSpell,
+        Tile.Construction.Passes.Delay.NorthSpelling.northBase,
+            Tile.Construction.Passes.Delay.Control.sourceStateName,
         Tile.Construction.Passes.Delay.WestSpelling.paritySpell]
        qe_dly_fold hr)
   | store tr e | northPath tr e | evenJog tr e | evenDrop tr e | oddRepair tr e
@@ -130,9 +134,12 @@ theorem dly_north_stem (μ : Tile.Construction.Passes.Delay.Control.Mode)
     obtain ⟨p, c, rb, wb, nx⟩ := tr
     obtain ⟨r, hr⟩ := SourceRoots.dly_ssn c
     cases p <;>
-      (dsimp only [Tile.Construction.Passes.Delay.NorthSpelling.spell, Tile.Construction.Passes.Delay.NorthSpelling.portSpell,
-        Tile.Construction.Passes.Delay.NorthSpelling.northBase, Tile.Construction.Passes.Delay.NorthSpelling.transitionTuple,
-        Tile.Construction.Passes.Delay.Control.sourceStateName, Tile.Construction.Passes.Delay.WestSpelling.paritySpell]
+      (dsimp only [Tile.Construction.Passes.Delay.NorthSpelling.spell,
+          Tile.Construction.Passes.Delay.NorthSpelling.portSpell,
+        Tile.Construction.Passes.Delay.NorthSpelling.northBase,
+            Tile.Construction.Passes.Delay.NorthSpelling.transitionTuple,
+        Tile.Construction.Passes.Delay.Control.sourceStateName,
+            Tile.Construction.Passes.Delay.WestSpelling.paritySpell]
        qe_dly_fold hr)
 
 theorem dly_lo_stem (μ p s) (n : Nat) :
@@ -142,48 +149,60 @@ theorem tdm_passName_root (j : Tile.Construction.Passes.Tdm.Core.Pass) :
     ∃ r, Tile.Construction.Passes.Tdm.Core.passName j = "T" ++ r :=
   ⟨"DM." ++ toString (j.val + 1), by
     unfold Tile.Construction.Passes.Tdm.Core.passName
-    rw [← String.append_assoc, show ("T" ++ "DM." : String) = "TDM." by simp only [String.reduceAppend]]⟩
+    rw [← String.append_assoc, show ("T" ++ "DM." : String) =
+        "TDM." by simp only [String.reduceAppend]]⟩
 
 /-- A TDM station label: `north17[base,<family>[<parity>,<parity>:kTDM.…`. -/
 theorem tdm_baseLab_stem (μ : Tile.Construction.Passes.Tdm.Core.Mode) (family : String)
-    (j : Tile.Construction.Passes.Tdm.Core.Pass) (p : Tile.Construction.Passes.Tdm.Core.Parity) (fields : List String)
+    (j : Tile.Construction.Passes.Tdm.Core.Pass) (p : Tile.Construction.Passes.Tdm.Core.Parity)
+        (fields : List String)
     (he : Pre ("c43-r1-north[north17[base," ++ family ++ "[e,e:kT"))
     (ho : Pre ("c43-r1-north[north17[base," ++ family ++ "[o,o:kT")) :
     Stem (Tile.Construction.Passes.Tdm.North.baseLab μ family
-      (Tile.Construction.Passes.Tdm.Core.parityName p :: Tile.Construction.Passes.Tdm.North.stateName j p :: fields)) := by
+      (Tile.Construction.Passes.Tdm.Core.parityName p ::
+          Tile.Construction.Passes.Tdm.North.stateName j p :: fields)) := by
   obtain ⟨r, hr⟩ := intercalate_head2 (Tile.Construction.Passes.Tdm.Core.parityName p)
     (Tile.Construction.Passes.Tdm.North.stateName j p) fields
   obtain ⟨t, ht⟩ := tdm_passName_root j
-  unfold Tile.Construction.Passes.Tdm.North.baseLab Tile.Construction.Passes.Tdm.North.rawLab Tile.Construction.Passes.Tdm.Core.modeSpell
+  unfold Tile.Construction.Passes.Tdm.North.baseLab Tile.Construction.Passes.Tdm.North.rawLab
+      Tile.Construction.Passes.Tdm.Core.modeSpell
   rw [hr]
   apply Stem.append
   cases p
   · have h := (Stem.lit he).append (t ++ r ++ "]" ++ "]]")
     have e : ("[e,e:kT" : String) = "[" ++ ("e" ++ ("," ++ ("e" ++ (":k" ++ "T")))) := by
       simp only [String.reduceAppend]
-    simpa only [Tile.Construction.Passes.Tdm.Core.parityName, Tile.Construction.Passes.Tdm.North.stateName, ht,
+    simpa only [Tile.Construction.Passes.Tdm.Core.parityName,
+        Tile.Construction.Passes.Tdm.North.stateName, ht,
       Bool.false_eq_true, ↓reduceIte, e, String.append_assoc] using h
   · have h := (Stem.lit ho).append (t ++ r ++ "]" ++ "]]")
-    have e : ("[o,o:kT" : String) = "[" ++ ("o" ++ ("," ++ ("o" ++ (":k" ++ "T")))) := by simp only [String.reduceAppend]
-    simpa only [Tile.Construction.Passes.Tdm.Core.parityName, Tile.Construction.Passes.Tdm.North.stateName, ht, ↓reduceIte, e,
+    have e : ("[o,o:kT" : String) = "[" ++ ("o" ++ ("," ++ ("o" ++ (":k" ++ "T")))) := by
+        simp only [String.reduceAppend]
+    simpa only [Tile.Construction.Passes.Tdm.Core.parityName,
+        Tile.Construction.Passes.Tdm.North.stateName, ht, ↓reduceIte, e,
       String.append_assoc] using h
 
-theorem tdm_localLab_stem (j : Tile.Construction.Passes.Tdm.Core.Pass) (μ : Tile.Construction.Passes.Tdm.Core.Mode)
+theorem tdm_localLab_stem (j : Tile.Construction.Passes.Tdm.Core.Pass)
+    (μ : Tile.Construction.Passes.Tdm.Core.Mode)
     (p : Tile.Construction.Passes.Tdm.Core.Parity) (family : String) (fields : List String)
     (he : Pre ("c43-r1-north[north17[base," ++ family ++ "[e,e:kT"))
     (ho : Pre ("c43-r1-north[north17[base," ++ family ++ "[o,o:kT")) :
     Stem (Tile.Construction.Passes.Tdm.North.localLab j μ p family fields) :=
   tdm_baseLab_stem μ family j p fields he ho
 
-theorem tdm_transitionLab_stem (j : Tile.Construction.Passes.Tdm.Core.Pass) (μ : Tile.Construction.Passes.Tdm.Core.Mode)
-    (p : Tile.Construction.Passes.Tdm.Core.Parity) (b : Bool) (family : String) (fields : List String)
+theorem tdm_transitionLab_stem (j : Tile.Construction.Passes.Tdm.Core.Pass)
+    (μ : Tile.Construction.Passes.Tdm.Core.Mode)
+    (p : Tile.Construction.Passes.Tdm.Core.Parity) (b : Bool) (family : String)
+        (fields : List String)
     (he : Pre ("c43-r1-north[north17[base," ++ family ++ "[e,e:kT"))
     (ho : Pre ("c43-r1-north[north17[base," ++ family ++ "[o,o:kT")) :
     Stem (Tile.Construction.Passes.Tdm.North.transitionLab j μ p b family fields) :=
   tdm_baseLab_stem μ family j p _ he ho
 
-theorem tdm_lo_stem (j : Tile.Construction.Passes.Tdm.Core.Pass) (μ : Tile.Construction.Passes.Tdm.Core.Mode)
-    (p : Tile.Construction.Passes.Tdm.Core.Parity) (k : Nat) : Stem (Tile.Construction.Passes.Tdm.North.lo j μ p k) :=
+theorem tdm_lo_stem (j : Tile.Construction.Passes.Tdm.Core.Pass)
+    (μ : Tile.Construction.Passes.Tdm.Core.Mode)
+    (p : Tile.Construction.Passes.Tdm.Core.Parity) (k : Nat) :
+        Stem (Tile.Construction.Passes.Tdm.North.lo j μ p k) :=
   tdm_localLab_stem j μ p "lo" _ (by qe_pre_tac) (by qe_pre_tac)
 
 end Shared
@@ -205,7 +224,8 @@ theorem trv_northPort_stem (g : NorthPort) : Stem (northPortSpell g) := by
   | lo p s n | ln p s n | bi p s | cp p s | branch p s b | q p s b | d p s b | sa p s b =>
     obtain ⟨r, hr⟩ := SourceRoots.trv_ssn s
     cases p <;>
-      (dsimp only [northPortSpell, northBase, Tile.Construction.Travel.TrvSpelling.sourceStateName, paritySpell]
+      (dsimp only [northPortSpell, northBase, Tile.Construction.Travel.TrvSpelling.sourceStateName,
+          paritySpell]
        qe_trv_fold hr)
   | store tr e | northPath tr e | evenJog tr e | evenDrop tr e | oddRepair tr e
     | returnPath tr e | bridge tr e o =>
@@ -281,7 +301,8 @@ theorem trv_tailFork_stem (p : Parity) (k : Tile.Construction.Travel.TrvKey.Key)
     Stem (tailFork p k) := trv_routeLabel_stem _ _ _ (by qe_pre_tac)
 theorem trv_lowerStart_stem (p : Parity) (k : Tile.Construction.Travel.TrvKey.Key) (b : Bool) :
     Stem (lowerStart p k b) := trv_routeLabel_stem _ _ _ (by qe_pre_tac)
-theorem trv_lowerEdge_stem (p : Parity) (k : Tile.Construction.Travel.TrvKey.Key) (b : Bool) (i : Nat) :
+theorem trv_lowerEdge_stem (p : Parity) (k : Tile.Construction.Travel.TrvKey.Key) (b : Bool)
+    (i : Nat) :
     Stem (lowerEdge p k b i) := trv_routeLabel_stem1 _ _ _ _ (by qe_pre_tac)
 theorem trv_westIn_stem (p : Parity) (k : Tile.Construction.Travel.TrvKey.Key) :
     Stem (westIn p k) := trv_routeLabel_stem _ _ _ (by qe_pre_tac)
@@ -314,8 +335,10 @@ end TRV
 
 section TRVStation
 
-open Tile.Construction.Travel.TrvSpelling Tile.Construction.Travel.TrvControl Tile.Construction.Travel.TrvReader Tile.Construction.Travel.TrvStore
-  Tile.Construction.Travel.TrvReturn Tile.Construction.Travel.TrvGuide Tile.Construction.Travel.TrvStation
+open Tile.Construction.Travel.TrvSpelling Tile.Construction.Travel.TrvControl
+open Tile.Construction.Travel.TrvReader Tile.Construction.Travel.TrvStore
+  Tile.Construction.Travel.TrvReturn Tile.Construction.Travel.TrvGuide
+      Tile.Construction.Travel.TrvStation
 
 theorem trv_tile2_stem (d₁ : Direction 3) (g₁ : String) (d₂ : Direction 3) (g₂ : String)
     (h₁ : Stem g₁) (h₂ : Stem g₂) : TileStem (tile2 d₁ g₁ d₂ g₂) := by
@@ -565,10 +588,12 @@ theorem trv_stem :
     Tile.Construction.Travel.TrvFamily.trvFamily.FaceLabelsIn (fun _ ℓ => Stem ℓ) := by
   intro i e l h
   have ht : Tile.Construction.Travel.TrvFamily.trvFamily.gen i ∈
-      Tile.Construction.Travel.TrvFamily.trvFamily.stock := Tile.Construction.Family.Family.mem_stock.mpr ⟨i, rfl⟩
+      Tile.Construction.Travel.TrvFamily.trvFamily.stock :=
+          Tile.Construction.Family.Family.mem_stock.mpr ⟨i, rfl⟩
   generalize Tile.Construction.Travel.TrvFamily.trvFamily.gen i = t at ht h
   rcases (Tile.Construction.Travel.TrvFamily.mem_trvFamily_stock_iff t).mp ht with hs | hr
-  · obtain ⟨p, u, b, q, hm⟩ := (Tile.Construction.Travel.TrvStation.mem_stationFamily_stock_iff t).mp hs
+  · obtain ⟨p, u, b, q, hm⟩ := (Tile.Construction.Travel.TrvStation.mem_stationFamily_stock_iff
+      t).mp hs
     exact trv_stationPiece_stem p u b (q, t) hm e l h
   · obtain ⟨i, rfl⟩ := Tile.Construction.Family.Family.mem_stock.mp hr
     exact trv_routePiece_stem i.1.1 i.1.2.1 i.1.2.2 _ (List.getElem_mem i.2.isLt) e l h
@@ -587,17 +612,21 @@ theorem delay_taggedSpell_stem (a : Tile.Construction.Passes.Delay.Core.Label) :
     Stem (Tile.Construction.Family.F0DelayTagged.taggedSpell a).1 := by
   cases a with
   | north μ port =>
-    dsimp only [Tile.Construction.Family.F0DelayTagged.taggedSpell, Tile.Construction.Passes.Delay.Spelling.spell]
+    dsimp only [Tile.Construction.Family.F0DelayTagged.taggedSpell,
+        Tile.Construction.Passes.Delay.Spelling.spell]
     exact dly_north_stem _ _
   | guide μ p next port =>
     obtain ⟨r, hr⟩ := SourceRoots.dly_ssn next
     cases port <;> cases p <;>
-      (dsimp only [Tile.Construction.Family.F0DelayTagged.taggedSpell, Tile.Construction.Passes.Delay.Spelling.spell,
-        Tile.Construction.Passes.Delay.NorthSpelling.guidePortSpell, Tile.Construction.Passes.Delay.WestSpelling.paritySpell,
+      (dsimp only [Tile.Construction.Family.F0DelayTagged.taggedSpell,
+          Tile.Construction.Passes.Delay.Spelling.spell,
+        Tile.Construction.Passes.Delay.NorthSpelling.guidePortSpell,
+            Tile.Construction.Passes.Delay.WestSpelling.paritySpell,
         Tile.Construction.Passes.Delay.StateView.stateName]
        qe_dly_fold hr)
   | excursion μ p k port =>
-    dsimp only [Tile.Construction.Family.F0DelayTagged.taggedSpell, Tile.Construction.Passes.Delay.Spelling.spell]
+    dsimp only [Tile.Construction.Family.F0DelayTagged.taggedSpell,
+        Tile.Construction.Passes.Delay.Spelling.spell]
     exact Stem.lit (by qe_stem_lit)
   | resetStart μ p token =>
     cases p
@@ -605,13 +634,16 @@ theorem delay_taggedSpell_stem (a : Tile.Construction.Passes.Delay.Core.Label) :
       cases token with
       | live key =>
         cases key <;>
-          (dsimp only [Tile.Construction.Family.F0DelayTagged.taggedSpell, Tile.Construction.Passes.Delay.Spelling.spell,
+          (dsimp only [Tile.Construction.Family.F0DelayTagged.taggedSpell,
+              Tile.Construction.Passes.Delay.Spelling.spell,
             Tile.Construction.Passes.Delay.NorthSpelling.resetStartSpell,
             Tile.Construction.Passes.Delay.WestSpelling.paritySpell,
-            Tile.Construction.Passes.Delay.NorthSpelling.resetTokenSpell, Tile.Construction.Passes.Delay.WestSpelling.keySpell]
+            Tile.Construction.Passes.Delay.NorthSpelling.resetTokenSpell,
+                Tile.Construction.Passes.Delay.WestSpelling.keySpell]
            qe_fold_stem)
       | dormant state =>
-        dsimp only [Tile.Construction.Family.F0DelayTagged.taggedSpell, Tile.Construction.Passes.Delay.Spelling.spell,
+        dsimp only [Tile.Construction.Family.F0DelayTagged.taggedSpell,
+            Tile.Construction.Passes.Delay.Spelling.spell,
           Tile.Construction.Passes.Delay.NorthSpelling.resetStartSpell,
           Tile.Construction.Passes.Delay.WestSpelling.paritySpell,
           Tile.Construction.Passes.Delay.NorthSpelling.resetTokenSpell]
@@ -621,17 +653,22 @@ theorem delay_taggedSpell_stem (a : Tile.Construction.Passes.Delay.Core.Label) :
   | west g =>
     obtain ⟨μ, p, k, port⟩ := g
     cases port <;>
-      (dsimp only [Tile.Construction.Family.F0DelayTagged.taggedSpell, Tile.Construction.Passes.Delay.Spelling.spell,
-        Tile.Construction.Passes.Delay.WestSpelling.spell, Tile.Construction.Passes.Delay.WestSpelling.portSpell]
+      (dsimp only [Tile.Construction.Family.F0DelayTagged.taggedSpell,
+          Tile.Construction.Passes.Delay.Spelling.spell,
+        Tile.Construction.Passes.Delay.WestSpelling.spell,
+            Tile.Construction.Passes.Delay.WestSpelling.portSpell]
        qe_fold_stem)
   | route μ p k port =>
     cases port <;>
-      (dsimp only [Tile.Construction.Family.F0DelayTagged.taggedSpell, Tile.Construction.Passes.Delay.Spelling.spell,
-        Tile.Construction.Passes.Delay.Spelling.routeSpell, Tile.Construction.Passes.Delay.Spelling.routePortSpell]
+      (dsimp only [Tile.Construction.Family.F0DelayTagged.taggedSpell,
+          Tile.Construction.Passes.Delay.Spelling.spell,
+        Tile.Construction.Passes.Delay.Spelling.routeSpell,
+            Tile.Construction.Passes.Delay.Spelling.routePortSpell]
        qe_fold_stem)
   | gate μ p =>
     cases p <;>
-      (dsimp only [Tile.Construction.Family.F0DelayTagged.taggedSpell, Tile.Construction.Family.F0DelayTagged.gateBase,
+      (dsimp only [Tile.Construction.Family.F0DelayTagged.taggedSpell,
+          Tile.Construction.Family.F0DelayTagged.gateBase,
         Tile.Construction.Passes.Delay.WestSpelling.paritySpell]
        qe_fold_stem)
 

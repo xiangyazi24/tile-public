@@ -12,10 +12,11 @@ public import Tile.Construction.Probe.TailRouteProbeDecoder
 /-!
 # Typed PROBE station roles: one designated input, every other face an output
 
-For every tile `x` of the typed PROBE station stock (`Tile.Construction.Prefix.ProbeFamily.stationFamily`,
-all parities, all 47 countdown states, both read bits) this module names the designated input
-face `inF x` (the unique face on which the PROBE station decoder
-`Tile.Construction.Probe.TailRouteProbeDecoder.D` reads `x` off its label) and proves:
+For every tile `x` of the typed PROBE station stock
+(`Tile.Construction.Prefix.ProbeFamily.stationFamily`, all parities, all 47 countdown states, both
+read bits) this module names the designated input face `inF x` (the unique face on which the PROBE
+station decoder `Tile.Construction.Probe.TailRouteProbeDecoder.D` reads `x` off its label) and
+proves:
 
 * `in_face`: `x` carries a label on `inF x`, and the decoder returns `x` there;
 * `face_cases`: every other labelled face `f` of `x` is an **output**: its label `l` is
@@ -25,11 +26,11 @@ face `inF x` (the unique face on which the PROBE station decoder
 * `typed_contact`: if two station tiles carry one label on facing faces `e` and `e.opposite`,
   then `e` is the input of the first or `e.opposite` is the input of the second.
 
-This strengthens `Tile.Construction.Probe.TailRouteProbeDecoder.D_ok` (which only says that a face is decoded to
-the tile or not at all) by the output direction of every non-input face, following the same
-normal forms (`run_eq`, `ret_eq`, `term_first_eq`, the LO tail, the guide, the fork).  Everything
-is symbolic in the parity, the state, the bit and the indices; the only closed checks are the
-source polyline facts of `Tile.Construction.Prefix.ProbeTailRouteProbeGeom`.
+This strengthens `Tile.Construction.Probe.TailRouteProbeDecoder.D_ok` (which only says that a face
+is decoded to the tile or not at all) by the output direction of every non-input face, following the
+same normal forms (`run_eq`, `ret_eq`, `term_first_eq`, the LO tail, the guide, the fork).
+Everything is symbolic in the parity, the state, the bit and the indices; the only closed checks are
+the source polyline facts of `Tile.Construction.Prefix.ProbeTailRouteProbeGeom`.
 -/
 
 set_option autoImplicit false
@@ -504,7 +505,8 @@ end Station
 abbrev TS : Finset T3 := Tile.Construction.Prefix.ProbeFamily.stationFamily.stock
 
 theorem spec2 (x : T3) (hx : x ∈ TS) : Spec2 x := by
-  obtain ⟨p, s, b, q, hm⟩ := (Tile.Construction.Prefix.ProbeFamily.mem_stationFamily_stock_iff x).mp hx
+  obtain ⟨p, s, b, q, hm⟩ := (Tile.Construction.Prefix.ProbeFamily.mem_stationFamily_stock_iff x).mp
+      hx
   exact spec2_station p s b q x hm
 
 /-! ## 7. The designated input and the face classification -/

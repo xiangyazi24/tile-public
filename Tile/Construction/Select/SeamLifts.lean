@@ -12,11 +12,12 @@ import Tile.Construction.Intake.DeliveryGeometry
 /-!
 # Seam lifts for `SourceRegistration`: the binding assembly at the four seams and the seed
 
-Review the source analysis §§3, 5.1, 7.1, 8 (checked here), §5.2 (closed by `Tile.Construction.Tower.Outputs`).
-`Tile.Construction.Tower.BirthStep.SourceRegistration` asks, at an occurrence `c` on top of a corrected tower, for a
-registration `reg` with `EdgeData prev reg` and the prior SELECT root binding at a dispatch
-(`Admitted raw c prev`, the exact body).  This module proves the **assembly** of that registration
-from explicit source-reification data, separately for each birth family seam:
+Review the source analysis §§3, 5.1, 7.1, 8 (checked here), §5.2 (closed by
+`Tile.Construction.Tower.Outputs`). `Tile.Construction.Tower.BirthStep.SourceRegistration` asks, at
+an occurrence `c` on top of a corrected tower, for a registration `reg` with `EdgeData prev reg` and
+the prior SELECT root binding at a dispatch (`Admitted raw c prev`, the exact body).  This module
+proves the **assembly** of that registration from explicit source-reification data, separately for
+each birth family seam:
 
 * `admit_birth`: a birth-parent source value with its node equality, choice/HEAD bindings,
   declared parent, source edge from the parent's tower registration, and (at a dispatch) the prior
@@ -28,15 +29,15 @@ from explicit source-reification data, separately for each birth family seam:
   the actual exit output (W5 `select_exit_output`), canonical and with every metadata equation of
   the `selectDispatch` edge;
 * **`s2_root_binding`**: on a corrected tower, at a parent terminal SELECT return, the root AND its
-  `SelectedRootBindingPrior` (via `Tile.Construction.Tower.Outputs.selectReturnPriorB`): S2's source side is
-  closed; only the physical first-dispatch reification (the attaching tile is the first CBP header
-  at `(root.phaseFrame 0).place (-1,1,1)`) remains for `s2_lift`;
+  `SelectedRootBindingPrior` (via `Tile.Construction.Tower.Outputs.selectReturnPriorB`): S2's source
+  side is closed; only the physical first-dispatch reification (the attaching tile is the first CBP
+  header at `(root.phaseFrame 0).place (-1,1,1)`) remains for `s2_lift`;
 * `contextOnWord`: the receiver context of a delivered word keeping the handed `WordVersion`
   (anchor, job, version) with its first-frame and target equations (S4);
 * `seedInput_shape`: the R5 shape of the seed input (seed parent).
 
-What is NOT here (physical reification, the source analysis §9): the classifications of the attaching tile at
-each seam and the per-family interior lifts; those are the remaining content of
+What is NOT here (physical reification, the source analysis §9): the classifications of the
+attaching tile at each seam and the per-family interior lifts; those are the remaining content of
 `SourceRegistration`.
 -/
 
@@ -45,7 +46,8 @@ set_option autoImplicit false
 namespace Tile.Construction.Select.SeamLifts
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain
 open Tile.Construction.Passes.Out.OutgoingSource (EntryRef WordVersion NativeFrame)
 
 abbrev OutOccurrence := Tile.Construction.Passes.Out.OutgoingSource.Occurrence
@@ -54,10 +56,14 @@ abbrev Root := Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Root
 
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 /-! ## 1. The binding assembly (the source analysis §3) -/
 
@@ -114,7 +120,8 @@ theorem dispatch_none_bound (d : DispatchOccurrence)
     (AuthSource.dispatch d : AuthSource code hcode hseed).ChoiceBound history c := by
   refine ⟨href, ?_, ?_⟩
   · cases hs : d.source <;>
-      simp [Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence.ChoiceBinding, hs, hnone]
+      simp [Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence.ChoiceBinding, hs,
+          hnone]
   · intro ref h
     rw [hnone] at h
     cases h
@@ -165,7 +172,8 @@ theorem s2_lift (raw : RawSkeleton history)
     (root : Root) (a : DispatchOccurrence)
     (phase : Fin (root.content.n + 1))
     (column : Fin (root.phaseWord phase.val).bits.length)
-    (trace : Tile.Construction.Passes.Out.OutgoingSource.CbpColumn root.side (root.phaseParity phase.val)
+    (trace : Tile.Construction.Passes.Out.OutgoingSource.CbpColumn root.side
+        (root.phaseParity phase.val)
       (root.phaseStart phase.val) (root.phaseWord phase.val).bits column)
     (piece : a.source = .cbpStation root phase column trace)
     (body : before.extra = false) (last : before.index.val + 1 = before.moves.length)
@@ -271,7 +279,8 @@ theorem seed_lift (raw : RawSkeleton history) (c : history.NonseedOccurrence)
     (column : Fin r.original.bits.length) (index : Fin (r.q6Moves column).length)
     (word : r.original = seedQ6Word code hcode hseed anchor.branch)
     (receiver : r.receiver = seedQ6Receiver code hseed anchor.branch)
-    (side : r.side = Tile.Construction.Model.ServiceInstallLayout.opp (Tile.Construction.Seed.MacroSeedLane.sideIdx anchor.branch))
+    (side : r.side = Tile.Construction.Model.ServiceInstallLayout.opp
+        (Tile.Construction.Seed.MacroSeedLane.sideIdx anchor.branch))
     (frame : r.firstFrame = seedQ6FirstFrame code hseed anchor.branch)
     (gate : r.gate = .seed (seedQ6GatePosition code hseed anchor.branch))
     (parent : (raw.parent c).atom.ref = r.gate)
@@ -325,7 +334,8 @@ theorem root_of_terminal_output
     (Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length)
   have hfr : Tile.Construction.Select.Select.Framed cc :=
     Tile.Construction.Seed.Input.seed_framed code hcode code.tiles.length
-  have hwf : cc.WF := Tile.Construction.Select.CarriedWordSelection.codeContent_wf code hcode dig _ _
+  have hwf : cc.WF := Tile.Construction.Select.CarriedWordSelection.codeContent_wf code hcode dig _
+      _
   obtain ⟨j, hj, hout⟩ := Tile.Construction.Select.Output.select_exit_output code hcode
     final.exit even dig (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length)
       (Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length) p s hp hfr input
@@ -367,12 +377,14 @@ variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.
 /-- **S2, source side, closed**: at an occurrence `c` of rank `n` whose parent `p` is registered
 in the tower as a terminal SELECT return `final` (body, last index), there is a dispatch root with
 the `selectDispatch` metadata equations, canonical, **and** `SelectedRootBindingPrior` against the
-tower (TAKE with self-choice from `Tile.Construction.Tower.Outputs.selectReturnPriorB`).  With `s2_lift`, the
-dispatch registration of `c` then needs only the physical first-dispatch reification. -/
+tower (TAKE with self-choice from `Tile.Construction.Tower.Outputs.selectReturnPriorB`).  With
+`s2_lift`, the dispatch registration of `c` then needs only the physical first-dispatch
+reification. -/
 theorem s2_root_binding (c : history.NonseedOccurrence) (hc : history.rank c = n)
     (p : history.NonseedOccurrence) (hp : history.rank p < history.rank c)
     (final : SelectReturnRole) (lastChoice : EntryRef)
-    (hprev : (Tile.Construction.Tower.BirthStep.prevOf T c hc p hp).source = .selectReturn final lastChoice)
+    (hprev : (Tile.Construction.Tower.BirthStep.prevOf T c hc p hp).source = .selectReturn final
+        lastChoice)
     (body : final.extra = false) (last : final.index.val + 1 = final.moves.length) :
     ∃ root : Root,
       root.word.bits = final.exit.output ∧ root.word.sender = final.word.sender ∧
@@ -397,7 +409,8 @@ theorem s2_root_binding (c : history.NonseedOccurrence) (hc : history.rank c = n
 
 end S2
 
-/-! ## 4. The receiver context of a delivered word, keeping the handed version (the source analysis §7.1) -/
+/-! ## 4. The receiver context of a delivered word, keeping the handed version (the source analysis
+§7.1) -/
 
 section Context
 variable {code : CanonicalTargetCode 2} (hcode : code.Valid)
@@ -408,7 +421,8 @@ def contextOnWord (b : Position 2) (exit : Fin 4)
     (winner : Fin 4) (dig : Bool × Bool) (u : TileType 2 (GluePort code.Label))
     (sender : word.sender = b)
     (bits : word.bits =
-      Tile.Construction.Intake.DeliverySource.completedWord code hcode code.tiles.length winner dig u) :
+      Tile.Construction.Intake.DeliverySource.completedWord code hcode code.tiles.length winner dig
+          u) :
     ReceiverContext code :=
   { receiver := Tile.Construction.Model.ServiceInstallLayout.destination (b, exit)
     side := Tile.Construction.Model.ServiceInstallLayout.opp exit
@@ -419,11 +433,13 @@ def contextOnWord (b : Position 2) (exit : Fin 4)
     word_eq := bits.trans
       (Tile.Construction.Intake.DeliveredContext.deliveredInput_word hcode winner dig u).symm
     sender_eq := by
-      have h : Tile.Construction.Model.ServiceInstallLayout.incoming (Tile.Construction.Model.ServiceInstallLayout.destination (b, exit))
+      have h : Tile.Construction.Model.ServiceInstallLayout.incoming
+          (Tile.Construction.Model.ServiceInstallLayout.destination (b, exit))
           (Tile.Construction.Model.ServiceInstallLayout.opp exit) = (b, exit) :=
         Tile.Construction.Model.ServiceInstallLayout.incoming_destination (b, exit)
       change word.sender = (Tile.Construction.Model.ServiceInstallLayout.incoming
-        (Tile.Construction.Model.ServiceInstallLayout.destination (b, exit)) (Tile.Construction.Model.ServiceInstallLayout.opp exit)).1
+        (Tile.Construction.Model.ServiceInstallLayout.destination (b, exit))
+            (Tile.Construction.Model.ServiceInstallLayout.opp exit)).1
       rw [h]
       exact sender
     shape := Tile.Construction.Intake.DeliveredContext.deliveredInput_shape hcode winner dig u
@@ -434,7 +450,8 @@ theorem contextOnWord_original (b : Position 2) (exit : Fin 4)
     (winner : Fin 4) (dig : Bool × Bool) (u : TileType 2 (GluePort code.Label))
     (sender : word.sender = b)
     (bits : word.bits =
-      Tile.Construction.Intake.DeliverySource.completedWord code hcode code.tiles.length winner dig u) :
+      Tile.Construction.Intake.DeliverySource.completedWord code hcode code.tiles.length winner dig
+          u) :
     (contextOnWord hcode b exit word gate head winner dig u sender bits).original = word := rfl
 
 theorem contextOnWord_frame (b : Position 2) (exit : Fin 4)
@@ -442,7 +459,8 @@ theorem contextOnWord_frame (b : Position 2) (exit : Fin 4)
     (winner : Fin 4) (dig : Bool × Bool) (u : TileType 2 (GluePort code.Label))
     (sender : word.sender = b)
     (bits : word.bits =
-      Tile.Construction.Intake.DeliverySource.completedWord code hcode code.tiles.length winner dig u) :
+      Tile.Construction.Intake.DeliverySource.completedWord code hcode code.tiles.length winner dig
+          u) :
     (contextOnWord hcode b exit word gate head winner dig u sender bits).firstFrame =
       ⟨Tile.Construction.Intake.Lane.laneCell code.tiles.length (b, exit) 0, exit⟩ :=
   Tile.Construction.Intake.DeliveryGeometry.firstFrame_of_edge _ b exit rfl rfl
@@ -456,15 +474,18 @@ theorem contextOnWord_target {hseed : code.seed.length = 1}
     (winner : Fin 4) (dig : Bool × Bool) (u : TileType 2 (GluePort code.Label))
     (sender : word.sender = root.word.sender)
     (bits : word.bits =
-      Tile.Construction.Intake.DeliverySource.completedWord code hcode code.tiles.length winner dig u) :
-    let exit := Tile.Construction.Model.ServiceInstallLayout.exitSide (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex root.side) bay
+      Tile.Construction.Intake.DeliverySource.completedWord code hcode code.tiles.length winner dig
+          u) :
+    let exit := Tile.Construction.Model.ServiceInstallLayout.exitSide
+        (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex root.side) bay
     let r := contextOnWord hcode root.word.sender exit word before.ref head winner dig u sender
       bits
     before.source.handoff before.frame = some (.q6 r.original true r.firstFrame) := by
   dsimp only
   have hf := Tile.Construction.Intake.DeliveryGeometry.q6_frame hO target
   have hr := contextOnWord_frame hcode root.word.sender
-    (Tile.Construction.Model.ServiceInstallLayout.exitSide (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex root.side) bay)
+    (Tile.Construction.Model.ServiceInstallLayout.exitSide
+        (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex root.side) bay)
     word before.ref head winner dig u sender bits
   rw [contextOnWord_original, hr, ← hf]
   exact target
@@ -497,12 +518,14 @@ theorem seedInput_shape (n r : Nat) (d : Fin 4) (hn : code.tiles.length = n) :
     exact Tile.Construction.Passes.Cbp.RawOffered.seedCB_width n (List.mem_of_mem_tail hx)
   have hds : I.ds.length = (Tile.Construction.Model.Scale.widths n).2 := by
     change (seedProbe n).length = _
-    rw [Tile.Construction.Seed.MacroSeedWord.seedProbe, Tile.Construction.Model.Params.paddedBitsLE_length]
+    rw [Tile.Construction.Seed.MacroSeedWord.seedProbe,
+        Tile.Construction.Model.Params.paddedBitsLE_length]
   have hfc := I.fields_length
   have hfull := I.full_length
   rw [Tile.Construction.Model.PayloadScale.deliveredWord_length _ _ _ _ _ _ _ _ hfw,
     hc0, hfc, hds, Tile.Construction.Model.PayloadScale.r5C_add_two] at hfull
-  unfold Tile.Construction.Model.Scale.wordLengthR5 Tile.Construction.Model.Scale.wordLength at hfull
+  unfold Tile.Construction.Model.Scale.wordLengthR5 Tile.Construction.Model.Scale.wordLength
+      at hfull
   change Tile.Construction.Model.PayloadScale.R5Shape n I.counter0 I.fields I.body I.ds
   refine ⟨hc0, hfc, hfw, ?_, hds⟩
   omega

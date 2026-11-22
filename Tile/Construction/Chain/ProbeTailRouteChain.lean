@@ -264,7 +264,8 @@ theorem head_rel (k : CKind) (c : ℤ) :
         simpa [headNode, nodeTile, liftN, exitTileT,
           Tile.Construction.Probe.Lu.sourceParity, Tile.Construction.Chain.Chain.dec,
           Tile.Checker.TreeStock.Stock.decode,
-          Tile.Construction.Chain.Chain.ent, Tile.Construction.Probe.Probe.luTile, Tile.Construction.Prefix.PrefixReader.tileOf] using
+          Tile.Construction.Chain.Chain.ent, Tile.Construction.Probe.Probe.luTile,
+              Tile.Construction.Prefix.PrefixReader.tileOf] using
           Tile.Construction.Probe.Lu.initial_lu_spell .even false
     | P =>
         have h := congrArg List.head?
@@ -320,7 +321,8 @@ private theorem code_ne_zero_of_face
     (h : (Tile.Construction.Chain.Chain.dec e).2 d = some g) :
     (Tile.Construction.Prefix.Q6serGen.stock.rowAt e.2.2.2).code d ≠ 0 := by
   intro hz
-  change Tile.Construction.Prefix.Q6serGen.stock.tileAt (N := Tile.Construction.Prefix.Q6serGen.labelCount)
+  change Tile.Construction.Prefix.Q6serGen.stock.tileAt
+      (N := Tile.Construction.Prefix.Q6serGen.labelCount)
       e.2.2.2 d = some g at h
   unfold Tile.Checker.TreeStock.Stock.tileAt
     Tile.Checker.TreeStock.TileRow.toPhysical at h
@@ -332,7 +334,8 @@ if its indexed fibre is empty, a CHAIN source occurrence has no label there. -/
 theorem numeric_face_none_of_empty
     {u : NumMove} {a : Ann} {d : Direction 3}
     (hrel : WalkRel u a)
-    (hempty : indexedIncoming Tile.Construction.Native.ProbeTailLawU.refP5 Tile.Construction.Chain.Chain.idx u.2 d = ∅) :
+    (hempty : indexedIncoming Tile.Construction.Native.ProbeTailLawU.refP5
+        Tile.Construction.Chain.Chain.idx u.2 d = ∅) :
     u.2 d = none := by
   cases hu : u.2 d with
   | none => rfl
@@ -358,7 +361,8 @@ theorem numeric_face_none_of_empty
           Tile.Checker.TreeStock.Stock.decode] using ht
       have hempty' : incomingTiles Tile.Construction.Native.ProbeTailLawU.refP5 u.2 d = ∅ := by
         rw [← indexedIncoming_eq_incomingTiles
-          Tile.Construction.Native.ProbeTailLawU.refP5 Tile.Construction.Chain.Chain.idx Tile.Construction.Native.ProbeTailLawU.idx_checkRef]
+          Tile.Construction.Native.ProbeTailLawU.refP5 Tile.Construction.Chain.Chain.idx
+              Tile.Construction.Native.ProbeTailLawU.idx_checkRef]
         exact hempty
       rw [hempty'] at ht'
       simp at ht'
@@ -378,7 +382,8 @@ theorem lift_local
     (hcur : WalkRel curN curA)
     (hnext : NodeRel nextN nextA)
     (hinput : nbr curA.pos (nodeInF curA.node) ∈ occ)
-    (hN : LocalStepOK Tile.Construction.Native.ProbeTailLawU.refP5 Tile.Construction.Chain.Chain.idx occ
+    (hN : LocalStepOK Tile.Construction.Native.ProbeTailLawU.refP5 Tile.Construction.Chain.Chain.idx
+        occ
       ⟨curN, out, nextN⟩) :
     LocalStepOK S (canonicalIndex S.tileSet) occ
       ⟨curA.move, out, nextA.move⟩ ∧
@@ -396,7 +401,8 @@ theorem lift_local
     exact Finset.mem_singleton_self _
   have hmem : nextN.2 ∈ incomingTiles Tile.Construction.Native.ProbeTailLawU.refP5 curN.2 out := by
     rw [← indexedIncoming_eq_incomingTiles
-      Tile.Construction.Native.ProbeTailLawU.refP5 Tile.Construction.Chain.Chain.idx Tile.Construction.Native.ProbeTailLawU.idx_checkRef]
+      Tile.Construction.Native.ProbeTailLawU.refP5 Tile.Construction.Chain.Chain.idx
+          Tile.Construction.Native.ProbeTailLawU.idx_checkRef]
     exact hmemI
   obtain ⟨-, hb⟩ := mem_incomingTiles.mp hmem
   obtain ⟨g, hnextG, hcurG, -⟩ :=
@@ -460,7 +466,8 @@ theorem lift_local
         change indexedIncoming S (canonicalIndex S.tileSet)
           (nodeTile curA.node) d = ∅
         rw [hcurNode]
-        exact Tile.Construction.Chain.ProbeTailRouteCore.indexed_eq_empty S (canonicalIndex S.tileSet)
+        exact Tile.Construction.Chain.ProbeTailRouteCore.indexed_eq_empty S
+            (canonicalIndex S.tileSet)
           (Tile.Construction.Passes.Lift.ChainStock.faces r) d hnoneS
   · rw [hnodeNext]
     exact hface
@@ -483,7 +490,8 @@ theorem lift_route
     ∀ (nums : List NumMove) (anns : List Ann)
       (occ : Finset (Position 3)),
       List.Forall₂ WalkRel nums anns →
-      RouteOK Tile.Construction.Native.ProbeTailLawU.refP5 Tile.Construction.Chain.Chain.idx occ (nums ++ [exitN]) →
+      RouteOK Tile.Construction.Native.ProbeTailLawU.refP5 Tile.Construction.Chain.Chain.idx occ
+          (nums ++ [exitN]) →
       EntryBlocked occ anns →
       RouteOK S (canonicalIndex S.tileSet) occ
         (anns.map Ann.move ++ [exitA.move])
@@ -550,7 +558,8 @@ theorem walk_entry_blocked (n m : ℕ) :
     funext axis
     fin_cases axis <;>
       simp [Tile.Construction.Chain.Chain.cp, Tile.Construction.Chain.Chain.cellPos,
-        Tile.Construction.Chain.Chain.addCell, Tile.Construction.Chain.Chain.col, Tile.Checker.TreeStock.pos, nbr,
+        Tile.Construction.Chain.Chain.addCell, Tile.Construction.Chain.Chain.col,
+            Tile.Checker.TreeStock.pos, nbr,
         ym, Direction.step, AxisSign.coefficient,
         Position.translate_apply, Pi.single_apply] <;> omega
   rw [hpos]
@@ -565,7 +574,8 @@ theorem chain_routeOK_source_with_exit
     RouteOK S (canonicalIndex S.tileSet) (chainBlockers n m)
       (walkMovesT n m ++ [exitT n m]) := by
   have hnum := Tile.Construction.Chain.Chain.chain_routeOK
-    Tile.Construction.Native.ProbeTailLawU.refP5 Tile.Construction.Native.ProbeTailLawU.refP5_glue n m
+    Tile.Construction.Native.ProbeTailLawU.refP5 Tile.Construction.Native.ProbeTailLawU.refP5_glue n
+        m
   rw [Tile.Construction.Chain.Chain.route_full] at hnum
   exact lift_route S hstock hstrength
     (Tile.Construction.Chain.Chain.exitMove n m) (exitA n m) (exit_rel n m)

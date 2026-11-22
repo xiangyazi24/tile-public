@@ -128,7 +128,8 @@ theorem odd_first_store_sources (k : Fin 4) (read write : Bool) :
 
 /-- Same-direction source provenance specialized to the actual odd slots. -/
 theorem odd_elbow_face_source (k : Fin 4) (read write : Bool) (x : Slot)
-    (hx : x ∈ Tile.Construction.Passes.Cbp.Elbow.elbowSlots ((Tile.Construction.Family.Select.oddData k).slots read write))
+    (hx : x ∈ Tile.Construction.Passes.Cbp.Elbow.elbowSlots
+        ((Tile.Construction.Family.Select.oddData k).slots read write))
     (e : Direction 3) (f : Nat × List Sel) (hf : x.2.1.face e = some f) :
     (∃ y ∈ (Tile.Construction.Family.Select.oddData k).slots read write, y.2.1.face e = some f) ∨
       f = ((firstStoreRole read write).classIndex, [Sel.s, Sel.t]) ∨

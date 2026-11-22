@@ -28,12 +28,13 @@ import all Init.GetElem
 /-!
 # The FUP stock read through the generator encoding
 
-Since the stage-1 swap the stock is `Tile.Construction.Passes.Fup.G4Rows.tileRowsG`, the generator's typed rows encoded face by
-face.  So the code of row `s` on direction `d` is `codeG s (idx d)` (`fcode_eq_codeG`), and the receivers
-of a face are the generator buckets (`stockR_toList`: `stockR s d` lists `recvG s (idx d)`).  The row
-condition of the pass shift (`RowShiftDir`) is G4's `RowShiftG` (`rowShiftDir_of_G`), and the census of
-every pass-`0` face is `Tile.Construction.Passes.Fup.G4Faces.rowShiftG_census` in the consumers' form (`rowShift_censusG`): no row
-of the stock is read.
+Since the stage-1 swap the stock is `Tile.Construction.Passes.Fup.G4Rows.tileRowsG`, the generator's
+typed rows encoded face by face.  So the code of row `s` on direction `d` is `codeG s (idx d)`
+(`fcode_eq_codeG`), and the receivers of a face are the generator buckets (`stockR_toList`: `stockR
+s d` lists `recvG s (idx d)`).  The row condition of the pass shift (`RowShiftDir`) is G4's
+`RowShiftG` (`rowShiftDir_of_G`), and the census of every pass-`0` face is
+`Tile.Construction.Passes.Fup.G4Faces.rowShiftG_census` in the consumers' form (`rowShift_censusG`):
+no row of the stock is read.
 -/
 
 set_option autoImplicit false
@@ -44,7 +45,8 @@ open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace
 open Tile.Construction.Passes.Fup.PieceGenerated
 open Tile.Construction.Passes.Fup.RouteShift
 open Tile.Construction.Passes.Fup.Check (idx)
-open Tile.Construction.Passes.Fup.G4Rows (codeG labG faceAt portCode codeG_lt stockRowsT_out tileRowsG
+open Tile.Construction.Passes.Fup.G4Rows (codeG labG faceAt portCode codeG_lt stockRowsT_out
+    tileRowsG
   tileRowsG_get? tileRowsG_length bucketG mem_bucketG bucketG_sorted)
 open Tile.Construction.Passes.Fup.G4Faces (oppI recvG RowShiftG rowShiftG_census)
 
@@ -91,15 +93,16 @@ theorem stockR_toList (s : ℕ) (d : Direction 3) : (stockR s d).toList = recvG 
     rw [mem_bucket, mem_bucketG, fcode_eq_codeG, oppI_idx]
 
 /-- `RowShiftG` on the face index is the stock's `RowShiftDir`. -/
-theorem rowShiftDir_of_G (n r : ℕ) (d : Direction 3) (h : RowShiftG n r (idx d)) : RowShiftDir n r d := by
+theorem rowShiftDir_of_G (n r : ℕ) (d : Direction 3) (h : RowShiftG n r (idx d)) :
+    RowShiftDir n r d := by
   unfold RowShiftDir
   apply Array.toList_inj.mp
   rw [Array.toList_map, stockR_toList, stockR_toList]
   exact h
 
-/-- **The row condition of every pass-`0` face**, from the generator (`rowShiftG_census`): the launch
-tile's `zm` face is the designed exception; the head's last `zp` face keeps its receivers before the last
-pass. -/
+/-- **The row condition of every pass-`0` face**, from the generator (`rowShiftG_census`): the
+launch tile's `zm` face is the designed exception; the head's last `zp` face keeps its receivers
+before the last pass. -/
 theorem rowShift_censusG (j r : ℕ) (hr : r < 876) (hj : j ≤ 7 ∨ (j ≤ 8 ∧ r ≠ 432 ∧ r ≠ 875))
     (d : Direction 3) : launchZmB r d = true ∨ RowShiftDir (876 * j) r d := by
   rcases rowShiftG_census j r hr hj (idx d) with ⟨h4, hr0⟩ | h

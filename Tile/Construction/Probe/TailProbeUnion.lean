@@ -45,7 +45,8 @@ theorem decoded_lo3_zp_false (p : Bool) (s : Tile.Construction.Prefix.ProbeState
   simp [D, rface, zp, zm] at h
 
 /-- A reset launch is exposed only on `zp`, including arbitrary serial indices. -/
-theorem reset_launch_zp (r : Tile.Construction.Prefix.ProbeResetLN.Role) (e : Direction 3) (p : Bool)
+theorem reset_launch_zp (r : Tile.Construction.Prefix.ProbeResetLN.Role) (e : Direction 3)
+    (p : Bool)
     (h : Tile.Construction.Prefix.ProbeResetLN.typedFaces r e = some (.launch p)) : e = zp := by
   cases r with
   | serial q ph i =>
@@ -54,7 +55,8 @@ theorem reset_launch_zp (r : Tile.Construction.Prefix.ProbeResetLN.Role) (e : Di
       change (if e = Tile.Construction.Probe.TailRouteReset.outFace ph i then
         some (Tile.Construction.Probe.TailRouteReset.outPort q ph i)
         else if e = Tile.Construction.Probe.TailRouteReset.inFace ph i then
-          some (Tile.Construction.Probe.TailRouteReset.inPort q ph i) else none) = some (.launch p) at h
+          some (Tile.Construction.Probe.TailRouteReset.inPort q ph i) else none) =
+              some (.launch p) at h
       by_cases ho : e = Tile.Construction.Probe.TailRouteReset.outFace ph i
       · rw [if_pos ho] at h
         have hp := Option.some.inj h
@@ -79,13 +81,15 @@ theorem reset_launch_zp (r : Tile.Construction.Prefix.ProbeResetLN.Role) (e : Di
             else Tile.Construction.Prefix.ProbeResetLN.Port.edge q ph (i.val - 1)) = .launch p at hp
           by_cases hz : i.val = 0
           · rw [if_pos hz] at hp
-            cases ph <;> simp only [Tile.Construction.Prefix.ProbeResetLN.firstPort] at hp <;> cases hp
+            cases ph <;> simp only [Tile.Construction.Prefix.ProbeResetLN.firstPort]
+                            at hp <;> cases hp
           · rw [if_neg hz] at hp
             cases hp
         · rw [if_neg hi] at h
           cases h
   | fork q first =>
-      simp only [Tile.Construction.Prefix.ProbeResetLN.typedFaces, Tile.Construction.Prefix.ProbeResetLN.forkTile] at h
+      simp only [Tile.Construction.Prefix.ProbeResetLN.typedFaces,
+          Tile.Construction.Prefix.ProbeResetLN.forkTile] at h
       split_ifs at h <;> cases h
   | guard => cases h
 
@@ -98,7 +102,8 @@ theorem reset_no_decoded_face (d : Direction 3) (l : Label) (v : PhysicalTile 3 
     (hface : x d = some (labelSpell l)) : False := by
   obtain ⟨r, hr⟩ := (Tile.Construction.Prefix.ProbeResetLN.mem_stock_iff x).mp hx
   subst hr
-  change (Tile.Construction.Prefix.ProbeResetLN.typedFaces r d).map Tile.Construction.Prefix.ProbeResetLN.spell =
+  change (Tile.Construction.Prefix.ProbeResetLN.typedFaces r d).map
+      Tile.Construction.Prefix.ProbeResetLN.spell =
     some (labelSpell l) at hface
   obtain ⟨g, hg, hspell⟩ := Option.map_eq_some_iff.mp hface
   rcases spell_eq_probe_cases g l hspell with
@@ -121,7 +126,8 @@ theorem base_fibre_eq_station (d : Direction 3) (l : Label) (v : PhysicalTile 3 
   · intro hx
     have hface := (Tile.Construction.Family.Family.mem_fibre.mp hx).2
     rcases Tile.Construction.FrameZero.ProbeTailOwnBase.base_fibre_mem d (labelSpell l)
-        (Tile.Construction.FrameZero.ProbeTailOwnClass.probe_headIn l) x hx with hs | hr | ⟨_, hd, hl⟩
+        (Tile.Construction.FrameZero.ProbeTailOwnClass.probe_headIn l) x hx with
+            hs | hr | ⟨_, hd, hl⟩
     · exact Tile.Construction.Family.Family.mem_fibre.mpr ⟨hs, hface⟩
     · exact False.elim (reset_no_decoded_face d l v hdec x
         (Tile.Construction.FrameZero.Probe.reset_stock_subset hr) hface)
@@ -149,7 +155,8 @@ theorem q6e_fibre_eq_station (d : Direction 3) (l : Label) (v : PhysicalTile 3 L
   · intro hx
     have hface := (Tile.Construction.Family.Family.mem_fibre.mp hx).2
     rcases Tile.Construction.FrameZero.ProbeTailOwnBase.q6e_fibre_mem d (labelSpell l)
-        (Tile.Construction.FrameZero.ProbeTailOwnClass.probe_headIn l) x hx with hs | hr | ⟨_, hd, hl⟩
+        (Tile.Construction.FrameZero.ProbeTailOwnClass.probe_headIn l) x hx with
+            hs | hr | ⟨_, hd, hl⟩
     · exact Tile.Construction.Family.Family.mem_fibre.mpr ⟨hs, hface⟩
     · exact False.elim (reset_no_decoded_face d l v hdec x
         (Tile.Construction.FrameZero.Probe.reset_stock_subset hr) hface)
@@ -161,7 +168,8 @@ theorem q6e_fibre_eq_station (d : Direction 3) (l : Label) (v : PhysicalTile 3 L
   · intro hx
     obtain ⟨hs, hface⟩ := Tile.Construction.Family.Family.mem_fibre.mp hx
     refine Tile.Construction.Family.Family.mem_fibre.mpr ⟨?_, hface⟩
-    exact (Tile.Construction.Prefix.PrefixeTypedFamily.mem_base_stock x).mpr (Or.inr (Or.inr (Or.inl hs)))
+    exact (Tile.Construction.Prefix.PrefixeTypedFamily.mem_base_stock x).mpr
+        (Or.inr (Or.inr (Or.inl hs)))
 
 end Tile.Construction.Probe.TailProbeUnion
 #print axioms Tile.Construction.Probe.TailProbeUnion.base_fibre_eq_station

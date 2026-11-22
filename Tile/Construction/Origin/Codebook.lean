@@ -79,14 +79,14 @@ import all Tile.Construction.Family.OriginELabelCert
 /-!
 # The extended ORIGIN codebook: probe/race labels and the RET/CD′-only labels
 
-The RET/CD′ product `Tile.Construction.Family.OriginERetCDData.nativeKeys` is spelled by literal strings; only four
-of its 393 labels are in the probe/race codebook.  `yLabels` lists the other 194 distinct ones
-(the gate input `c43-r1-RET:ret[D,gate]` among them), sorted.  The extended code `E c` is the
-codebook label `c` for `c < 17931` and `yLabels[c - 17931]` above.
+The RET/CD′ product `Tile.Construction.Family.OriginERetCDData.nativeKeys` is spelled by literal
+strings; only four of its 393 labels are in the probe/race codebook.  `yLabels` lists the other 194
+distinct ones (the gate input `c43-r1-RET:ret[D,gate]` among them), sorted.  The extended code `E c`
+is the codebook label `c` for `c < 17931` and `yLabels[c - 17931]` above.
 
 * `E_injective`: `E` is injective on `c < 18125`.  The codebook is strictly sorted
-  (`Tile.Construction.Family.OriginELabelCert.strict`); `yLabels` is strictly sorted, and every `y` lies strictly
-  between two neighbouring codebook labels (`ygaps`), checked on character lists
+  (`Tile.Construction.Family.OriginELabelCert.strict`); `yLabels` is strictly sorted, and every `y`
+  lies strictly between two neighbouring codebook labels (`ygaps`), checked on character lists
   (`yChars`, `Tile.Construction.Origin.LabelChars.labelAt_chars`), never by decoding a string.
 * `E_lastC`: every extended label ends in `]`.
 * `rc_rows`: the RET/CD′ keys are the decoded rows `rcRows` over `E` (kernel defeq,
@@ -506,7 +506,13 @@ def yChars : List (List Char) := [
 kernel_rfl y_chars : yLabels = yChars.map String.ofList
 
 /-- The insertion position of each `yLabels` entry in the codebook. -/
-def ygaps : List Nat := [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 94, 94, 94, 94, 94, 94, 94, 94, 94, 94, 94, 94]
+def ygaps : List Nat := [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 94, 94,
+    94, 94, 94, 94, 94, 94, 94, 94, 94, 94]
 
 /-- The extended codebook. -/
 def E (c : Nat) : String := if c < 17931 then labelAt c else yLabels.getD (c - 17931) ""
@@ -597,7 +603,8 @@ theorem y_ne_label (m : Nat) (hm : m < 194) (c : Nat) (hc : c < 17931) :
 theorem E_injective (c d : Nat) (hc : c < 18125) (hd : d < 18125) (h : E c = E d) : c = d := by
   unfold E at h
   by_cases hc' : c < 17931 <;> by_cases hd' : d < 17931 <;> simp only [hc', hd', ↓reduceIte] at h
-  · have := Tile.Construction.Family.OriginELabelCert.label_injective (a₁ := ⟨c, hc'⟩) (a₂ := ⟨d, hd'⟩) h
+  · have := Tile.Construction.Family.OriginELabelCert.label_injective (a₁ := ⟨c, hc'⟩)
+      (a₂ := ⟨d, hd'⟩) h
     exact congrArg Fin.val this
   · exact absurd h (y_ne_label _ (by omega) c hc')
   · exact absurd h.symm (y_ne_label _ (by omega) d hd')
@@ -625,7 +632,8 @@ def dp : Nat → Option String
 
 /-- The RET/CD′ key of a coded row. -/
 def rcDecode (r : TileRow) : PhysicalTile 3 String :=
-  Tile.Construction.Family.OriginERetCDData.mk (dp r.xmCode) (dp r.xpCode) (dp r.ymCode) (dp r.ypCode)
+  Tile.Construction.Family.OriginERetCDData.mk (dp r.xmCode) (dp r.xpCode) (dp r.ymCode)
+      (dp r.ypCode)
     (dp r.zmCode) (dp r.zpCode)
 
 /-- The RET/CD′ keys as rows of extended codes. -/

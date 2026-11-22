@@ -21,7 +21,9 @@ set_option autoImplicit false
 namespace Tile.Construction.Passes.Delay.DepositCatalogSources
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace
 open Tile.Construction.Passes.Delay.Control
-open Tile.Construction.Passes.Delay.DepositProbeTailBoundary Tile.Construction.Passes.Delay.DepositCatalogForeign Tile.Construction.Passes.Delay.DepositPrefixForeign
+open Tile.Construction.Passes.Delay.DepositProbeTailBoundary
+open Tile.Construction.Passes.Delay.DepositCatalogForeign
+open Tile.Construction.Passes.Delay.DepositPrefixForeign
 
 attribute [local irreducible] Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
 
@@ -44,7 +46,8 @@ theorem query_rendered_stem (q : Query) (j : Fin 4) : QueryStem (framedQuery q j
   · exact (h.append "@F").append _
 
 theorem gate_rendered_stem (μ : Mode) (p : Parity) (j : Fin 4) :
-    QueryStem (Tile.Construction.Family.F0DelayTagged.render (Tile.Construction.Family.F0DelayTagged.gateBase μ p,j)) := by
+    QueryStem (Tile.Construction.Family.F0DelayTagged.render
+        (Tile.Construction.Family.F0DelayTagged.gateBase μ p,j)) := by
   have h := gate_query μ p
   unfold Tile.Construction.Family.F0DelayTagged.render
   split_ifs
@@ -65,7 +68,8 @@ theorem q6d_foreign (k : Fin 4) :
     Foreign (Tile.Construction.Labels.Inventory.r5Inventory.family (.q6d k)) := by
   apply foreign_framed
   intro i e s h
-  obtain ⟨a,ha,hs⟩ := Tile.Construction.Labels.LabelOwnershipR1PrefixDecrement.q6d_installed_sound k i e s h
+  obtain ⟨a,ha,hs⟩ := Tile.Construction.Labels.LabelOwnershipR1PrefixDecrement.q6d_installed_sound k
+      i e s h
   obtain ⟨p,hp⟩ := ha
   rcases hp with ⟨_,rfl⟩ | ⟨_,rfl⟩
   · exact ⟨_,k,head_separated _ (q6_label_head _),hs.symm⟩
@@ -79,19 +83,22 @@ theorem stitch_namespace_head (s : String) :
 theorem stitch_first_head (p : Tile.Construction.Prefix.Stitch.ResetPhase) :
     Head (Tile.Construction.Prefix.Stitch.firstLabel p) := by
   cases p <;> dsimp only [Tile.Construction.Prefix.Stitch.firstLabel,
-    Tile.Construction.Prefix.Stitch.resetEntry,Tile.Construction.Prefix.Stitch.namespaceReset] <;> q6foreign_head_tac
+    Tile.Construction.Prefix.Stitch.resetEntry,
+        Tile.Construction.Prefix.Stitch.namespaceReset] <;> q6foreign_head_tac
 
 theorem stitch_final_head (p : Tile.Construction.Prefix.Stitch.ResetPhase) :
     Head (Tile.Construction.Prefix.Stitch.finalLabel p) := by
   cases p <;> dsimp only [Tile.Construction.Prefix.Stitch.finalLabel,
-    Tile.Construction.Prefix.Stitch.returnEntry,Tile.Construction.Prefix.Stitch.namespaceReset] <;> q6foreign_head_tac
+    Tile.Construction.Prefix.Stitch.returnEntry,
+        Tile.Construction.Prefix.Stitch.namespaceReset] <;> q6foreign_head_tac
 
 theorem stitch_edge_head (p : Tile.Construction.Prefix.Stitch.ResetPhase) (n : Nat) :
     Head (Tile.Construction.Prefix.Stitch.edge p n) := by
   dsimp only [Tile.Construction.Prefix.Stitch.edge,Tile.Construction.Prefix.Stitch.namespaceReset]
   q6foreign_head_tac
 
-theorem return_even_head (p : Tile.Construction.Prefix.Return.Port) : Head (Tile.Construction.Prefix.Return.spellEven p) := by
+theorem return_even_head (p : Tile.Construction.Prefix.Return.Port) :
+    Head (Tile.Construction.Prefix.Return.spellEven p) := by
   cases p <;> dsimp only [Tile.Construction.Prefix.Return.spellEven] <;> q6foreign_head_tac
 
 theorem stitch_role_head (r : Tile.Construction.Prefix.Stitch.StitchRole) (e : Direction 3)
@@ -106,7 +113,8 @@ theorem stitch_role_head (r : Tile.Construction.Prefix.Stitch.StitchRole) (e : D
       | with_reducible exact stitch_final_head _
       | with_reducible exact stitch_edge_head _ _
   | resetFork b =>
-    cases b <;> simp only [Tile.Construction.Prefix.Stitch.faces,Tile.Construction.Prefix.Stitch.resetFork,
+    cases b <;> simp only [Tile.Construction.Prefix.Stitch.faces,
+        Tile.Construction.Prefix.Stitch.resetFork,
       Bool.false_eq_true,↓reduceIte] at h <;>
       split_ifs at h <;> simp only [Option.some.injEq] at h
     all_goals subst h
@@ -117,7 +125,8 @@ theorem stitch_role_head (r : Tile.Construction.Prefix.Stitch.StitchRole) (e : D
     obtain ⟨p,_,rfl⟩ := Option.map_eq_some_iff.mp h
     exact return_even_head p
   | capReentry =>
-    simp only [Tile.Construction.Prefix.Stitch.faces,Tile.Construction.Prefix.Stitch.capReentry] at h
+    simp only [Tile.Construction.Prefix.Stitch.faces,Tile.Construction.Prefix.Stitch.capReentry]
+        at h
     split_ifs at h <;> cases h
     · dsimp only [Tile.Construction.Prefix.Stitch.returnExit]
       q6foreign_head_tac
@@ -138,14 +147,16 @@ theorem stitch_foreign (k : Fin 4) :
   · exact foreign_head _ stitch_source_head
   · exact foreign_frozen _ (fun i e s h => head_separated s (stitch_source_head i e s h)) k
 
-theorem seed_bond_head (n : Nat) : Head ("SEED:" ++ Tile.Construction.Family.Seed.directionName n) := by
+theorem seed_bond_head (n : Nat) : Head ("SEED:" ++
+    Tile.Construction.Family.Seed.directionName n) := by
   q6foreign_head_tac
 
 theorem seed_launch_head (tail : String) : Head (Tile.Construction.Family.Seed.launch ++ tail) := by
   dsimp only [Tile.Construction.Family.Seed.launch]
   q6foreign_head_tac
 
-theorem seed_normalize_head (s : String) (h : Head s) : Head (Tile.Construction.Family.Seed.normalize s) := by
+theorem seed_normalize_head (s : String) (h : Head s) :
+    Head (Tile.Construction.Family.Seed.normalize s) := by
   unfold Tile.Construction.Family.Seed.normalize
   split_ifs
   · simpa only [String.append_empty] using seed_launch_head ""
@@ -167,7 +178,8 @@ theorem seed_node_head (p : Fin 6) (m : Fin 32) (e : Direction 3) (s : String)
   all_goals exact seed_bond_head _
 
 theorem seed_root_head (p : Fin 5) (m : Fin 16) (tag : Fin 5)
-    (e : Direction 3) (s : String) (h : Tile.Construction.Family.Seed.root p m tag e = some s) : Head s := by
+    (e : Direction 3) (s : String) (h : Tile.Construction.Family.Seed.root p m tag e = some s) :
+        Head s := by
   obtain ⟨k,hk⟩ := seed_tile_face e s h
   split_ifs at hk <;> simp only [Tile.Construction.Family.Seed.bond,Option.some.injEq] at hk
   all_goals subst hk
@@ -180,7 +192,8 @@ theorem seed_centre_head (m : Fin 63) (e : Direction 3) (s : String)
   all_goals subst hk
   all_goals exact seed_bond_head _
 
-theorem seed_tdn_launch_head (tail : String) : Head (Tile.Construction.Family.SeedFrozenRoots.tdnLaunch ++ tail) := by
+theorem seed_tdn_launch_head (tail : String) : Head
+    (Tile.Construction.Family.SeedFrozenRoots.tdnLaunch ++ tail) := by
   dsimp only [Tile.Construction.Family.SeedFrozenRoots.tdnLaunch]
   q6foreign_head_tac
 
@@ -205,7 +218,8 @@ theorem seed_odd_head (i : Fin 2) (e : Direction 3) (s : String)
   unfold Tile.Construction.Family.SeedFrozenRoots.oddRoot at h
   split_ifs at h <;> exact seed_rootAtLaunch_head _ _ _ (seed_tdn_launch_head _) e s h
 
-theorem seed_source_head : FaceHead (Tile.Construction.Labels.Inventory.r5Inventory.family .seed) := by
+theorem seed_source_head :
+    FaceHead (Tile.Construction.Labels.Inventory.r5Inventory.family .seed) := by
   intro i e s h
   rcases Tile.Construction.Labels.LabelOwnershipR1Seed.installed_sound i e s h with
     ⟨p,m,h⟩ | ⟨p,m,t,h⟩ | ⟨m,h⟩ | ⟨k,h⟩ | ⟨k,h⟩
@@ -221,7 +235,8 @@ theorem seed_source_head : FaceHead (Tile.Construction.Labels.Inventory.r5Invent
 theorem seed_foreign : Foreign (Tile.Construction.Labels.Inventory.r5Inventory.family .seed) :=
   foreign_head _ seed_source_head
 
-theorem return_native_spell_head (l : Tile.Construction.Return.Source.SourceLabel) : Head l.spell := by
+theorem return_native_spell_head (l : Tile.Construction.Return.Source.SourceLabel) :
+    Head l.spell := by
   cases l <;> dsimp only [Tile.Construction.Return.Source.SourceLabel.spell] <;> q6foreign_head_tac
 
 /-- Strip the source driver once, retaining a fixed prefix that the later
@@ -254,7 +269,8 @@ theorem return_stripped_prefix (l : Tile.Construction.Return.Source.SourceLabel)
     refine ⟨"c43-r1-ret[",tail,?_,?_,by decide⟩
     · unfold Tile.Construction.Return.SourceDecomposition.stripDriver
       rw [if_neg hne]
-      simpa only [Tile.Construction.Return.Source.SourceLabel.spell,← String.append_assoc,String.reduceAppend] using ht
+      simpa only [Tile.Construction.Return.Source.SourceLabel.spell,← String.append_assoc,
+          String.reduceAppend] using ht
     · q6foreign_prefix_tac
   | seedLink =>
     obtain ⟨tail,ht⟩ := Tile.Construction.Select.StoreSpelling.replace_hit_keep
@@ -280,16 +296,21 @@ theorem return_stripped_prefix (l : Tile.Construction.Return.Source.SourceLabel)
 theorem return_repair_name_head (g : Tile.Construction.Return.Generated.Label) :
     Head (Tile.Construction.Return.SourceDecomposition.repairName g) := by
   obtain ⟨head,tail,ht,hh,_⟩ := return_stripped_prefix (Tile.Construction.Return.RoleData.decode g)
-  unfold Tile.Construction.Return.SourceDecomposition.repairName Tile.Construction.Return.SourceDecomposition.sourceName Tile.Construction.Return.RoleData.labelName
+  unfold Tile.Construction.Return.SourceDecomposition.repairName
+      Tile.Construction.Return.SourceDecomposition.sourceName
+      Tile.Construction.Return.RoleData.labelName
   rw [ht]
   exact Head.of_prefix ((hh.append tail).append "#side0")
 
 theorem return_side_name_head (side : Fin 4)
     (g : Tile.Construction.Return.Generated.Label) :
-    Head (Tile.Construction.Return.Side.sideLabel side (Tile.Construction.Return.SourceDecomposition.repairName g)) := by
+    Head (Tile.Construction.Return.Side.sideLabel side
+        (Tile.Construction.Return.SourceDecomposition.repairName g)) := by
   obtain ⟨head,tail,ht,hh,hn⟩ := return_stripped_prefix (Tile.Construction.Return.RoleData.decode g)
-  unfold Tile.Construction.Return.Side.sideLabel Tile.Construction.Return.SourceDecomposition.repairName
-    Tile.Construction.Return.SourceDecomposition.sourceName Tile.Construction.Return.RoleData.labelName
+  unfold Tile.Construction.Return.Side.sideLabel
+      Tile.Construction.Return.SourceDecomposition.repairName
+    Tile.Construction.Return.SourceDecomposition.sourceName
+        Tile.Construction.Return.RoleData.labelName
   rw [ht,String.append_assoc]
   obtain ⟨tail',hr⟩ := Tile.Construction.Select.StoreSpelling.replace_keep head (tail ++ "#side0")
     "#side0" ("#side" ++ toString side.val) (by decide) hn
@@ -299,11 +320,13 @@ theorem return_side_name_head (side : Fin 4)
 /-- A source-row list contributes only mapped source label names. The list
 and optional source-tile lookup are arbitrary and never evaluated. -/
 theorem return_repair_list_labels (rows : List (Fin 305)) :
-    (Tile.Construction.Family.Family.ofList (rows.filterMap Tile.Construction.Return.SourceDecomposition.repairTile?)).FaceLabelsIn
+    (Tile.Construction.Family.Family.ofList (rows.filterMap
+        Tile.Construction.Return.SourceDecomposition.repairTile?)).FaceLabelsIn
       (fun _ s => ∃ g, Tile.Construction.Return.SourceDecomposition.repairName g = s) := by
   intro i e s h
   have hi := i.property
-  change i.val ∈ (rows.filterMap Tile.Construction.Return.SourceDecomposition.repairTile?).toFinset at hi
+  change i.val ∈ (rows.filterMap Tile.Construction.Return.SourceDecomposition.repairTile?).toFinset
+      at hi
   obtain ⟨r,_,hr⟩ := List.mem_filterMap.mp (List.mem_toFinset.mp hi)
   unfold Tile.Construction.Return.SourceDecomposition.repairTile? at hr
   obtain ⟨a,_,ha⟩ := Option.map_eq_some_iff.mp hr
@@ -337,7 +360,8 @@ theorem return_foreign (k : Fin 4) :
     Foreign (Tile.Construction.Labels.Inventory.r5Inventory.family (.ret k)) :=
   foreign_frozen _ (fun i e s h => head_separated s (return_base_head i e s h)) k
 
-theorem return_side_head (side : Fin 4) : FaceHead (Tile.Construction.Return.Side.sideBase side) := by
+theorem return_side_head (side : Fin 4) : FaceHead
+    (Tile.Construction.Return.Side.sideBase side) := by
   intro i e s h
   obtain ⟨a,ha,rfl⟩ := Option.map_eq_some_iff.mp h
   obtain ⟨g,rfl⟩ := return_repair_labels i _ a ha
@@ -393,28 +417,34 @@ theorem drp_lower_port_head (p : Bool) (key : String) (first : Bool) :
 theorem drp_old_launch_head (p : Bool) : Head (Tile.Construction.Labels.DRPString.oldLaunch p) := by
   cases p <;> dsimp only [Tile.Construction.Labels.DRPString.oldLaunch] <;> q6foreign_head_tac
 
-theorem drp_cont_launch_head (p : Bool) : Head (Tile.Construction.Labels.DRPString.contLaunch p) := drp_label_head _
+theorem drp_cont_launch_head (p : Bool) : Head (Tile.Construction.Labels.DRPString.contLaunch p) :=
+    drp_label_head _
 
 theorem drp_launch_head (p cont : Bool) :
-    Head (if cont then Tile.Construction.Labels.DRPString.contLaunch p else Tile.Construction.Labels.DRPString.oldLaunch p) := by
+    Head (if cont then Tile.Construction.Labels.DRPString.contLaunch p else
+                        Tile.Construction.Labels.DRPString.oldLaunch p) := by
   split_ifs
   · exact drp_cont_launch_head p
   · exact drp_old_launch_head p
 
-theorem drp_serial_head (points : List Tile.Construction.Labels.DRPString.Pt) (producer : Tile.Construction.Labels.DRPString.Pt)
+theorem drp_serial_head (points : List Tile.Construction.Labels.DRPString.Pt)
+    (producer : Tile.Construction.Labels.DRPString.Pt)
     (incoming : String) (edge : Nat → String) (finalFace : Direction 3 × String)
     (hin : Head incoming) (hedge : ∀ n, Head (edge n)) (hfinal : Head finalFace.2)
     (i : Fin points.length) (e : Direction 3) (s : String)
-    (h : Tile.Construction.Labels.DRPString.serialTile points producer incoming edge finalFace i e = some s) : Head s := by
+    (h : Tile.Construction.Labels.DRPString.serialTile points producer incoming edge finalFace i e =
+        some s) : Head s := by
   unfold Tile.Construction.Labels.DRPString.serialTile at h
   split_ifs at h <;> simp only [Option.some.injEq] at h
   all_goals subst h
   all_goals first | exact hin | exact hedge _ | exact hfinal
 
-theorem drp_serials_head (points : List Tile.Construction.Labels.DRPString.Pt) (producer : Tile.Construction.Labels.DRPString.Pt)
+theorem drp_serials_head (points : List Tile.Construction.Labels.DRPString.Pt)
+    (producer : Tile.Construction.Labels.DRPString.Pt)
     (incoming : String) (edge : Nat → String) (finalFace : Direction 3 × String)
     (hin : Head incoming) (hedge : ∀ n, Head (edge n)) (hfinal : Head finalFace.2) :
-    ListHead (Tile.Construction.Labels.DRPString.serialTiles points producer incoming edge finalFace) := by
+    ListHead (Tile.Construction.Labels.DRPString.serialTiles points producer incoming edge
+        finalFace) := by
   intro t ht e s h
   obtain ⟨i,_,rfl⟩ := List.mem_map.mp ht
   exact drp_serial_head points producer incoming edge finalFace hin hedge hfinal i e s h
@@ -472,7 +502,8 @@ theorem drp_route_body_head (p cont : Bool) (n : Fin 5) :
   exact drp_route_tiles_head p cont n t (List.mem_of_mem_dropLast ht) e s h
 
 theorem drp_head_tile_head (p : Bool) (key launch : String) (hl : Head launch)
-    (e : Direction 3) (s : String) (h : Tile.Construction.Labels.DRPString.headTile p key launch e = some s) : Head s := by
+    (e : Direction 3) (s : String) (h : Tile.Construction.Labels.DRPString.headTile p key launch e =
+        some s) : Head s := by
   unfold Tile.Construction.Labels.DRPString.headTile at h
   split_ifs at h <;> simp only [Option.some.injEq] at h
   all_goals subst h
@@ -543,7 +574,8 @@ theorem fan_spell_prefix (g : Tile.Construction.Passes.Fan.Core.Label) :
     source_prefix_tac
 
 theorem fan_side_F (side : Fin 4) (tail : String) :
-    ∃ rest, Tile.Construction.Passes.Fan.String.sideSpell side ("c43-r1-FAN0:" ++ tail) = "c43-r1-F" ++ rest := by
+    ∃ rest, Tile.Construction.Passes.Fan.String.sideSpell side ("c43-r1-FAN0:" ++ tail) =
+        "c43-r1-F" ++ rest := by
   obtain ⟨r,hr⟩ := Tile.Construction.Select.StoreSpelling.replace_hit_keep
     "c43-r1-" "FAN0" "" (":" ++ tail) ("FAN" ++ toString side.val)
     (by decide) (by decide) (by decide)
@@ -556,7 +588,8 @@ theorem fan_side_F (side : Fin 4) (tail : String) :
   exact ⟨rest,by simpa only [Tile.Construction.Passes.Fan.String.sideSpell,hfirst] using hrest⟩
 
 theorem fan_side_B (side : Fin 4) (tail : String) :
-    ∃ rest, Tile.Construction.Passes.Fan.String.sideSpell side ("c43-r1-BF0:" ++ tail) = "c43-r1-B" ++ rest := by
+    ∃ rest, Tile.Construction.Passes.Fan.String.sideSpell side ("c43-r1-BF0:" ++ tail) =
+        "c43-r1-B" ++ rest := by
   obtain ⟨r,hr⟩ := Tile.Construction.Select.StoreSpelling.replace_keep "c43-r1-BF0"
     (":" ++ tail) "FAN0" ("FAN" ++ toString side.val) (by decide) (by decide)
   obtain ⟨rest,hrest⟩ := Tile.Construction.Select.StoreSpelling.replace_hit_keep
@@ -575,13 +608,15 @@ theorem fan_label_separated (side : Fin 4) (g : Tile.Construction.Passes.Fan.Cor
   rcases fan_spell_prefix g with h | h
   · obtain ⟨tail,ht⟩ := sourcePrefix_factor _ _ h
     obtain ⟨rest,hr⟩ := fan_side_F side tail
-    change Separated (Tile.Construction.Passes.Fan.String.sideSpell side (Tile.Construction.Passes.Fan.Spelling.spell g))
+    change Separated (Tile.Construction.Passes.Fan.String.sideSpell side
+        (Tile.Construction.Passes.Fan.Spelling.spell g))
     rw [ht,hr]
     exact separated_namespace _ 'F' (char_append _ _ 7 'F' (by decide))
       (by decide) (by decide) (by decide)
   · obtain ⟨tail,ht⟩ := sourcePrefix_factor _ _ h
     obtain ⟨rest,hr⟩ := fan_side_B side tail
-    change Separated (Tile.Construction.Passes.Fan.String.sideSpell side (Tile.Construction.Passes.Fan.Spelling.spell g))
+    change Separated (Tile.Construction.Passes.Fan.String.sideSpell side
+        (Tile.Construction.Passes.Fan.Spelling.spell g))
     rw [ht,hr]
     exact separated_namespace _ 'B' (char_append _ _ 7 'B' (by decide))
       (by decide) (by decide) (by decide)
@@ -598,7 +633,8 @@ theorem drp_probe_prefix (g : Tile.Construction.Prefix.ProbeReader.Label) :
   cases g with
   | north port =>
     cases port <;> dsimp only [Tile.Construction.Prefix.ProbeReader.labelSpell,
-      Tile.Construction.Prefix.ProbeReader.northPortSpell,Tile.Construction.Prefix.ProbeReader.northBase] <;> source_prefix_tac
+      Tile.Construction.Prefix.ProbeReader.northPortSpell,
+          Tile.Construction.Prefix.ProbeReader.northBase] <;> source_prefix_tac
   | guide p s port =>
     cases port <;> dsimp only [Tile.Construction.Prefix.ProbeReader.labelSpell,
       Tile.Construction.Prefix.ProbeReader.guidePortSpell] <;> source_prefix_tac
@@ -619,7 +655,8 @@ theorem drp_native_label_head (g : Tile.Construction.Prefix.ProbeReader.Label) :
   rw [hr']
   q6foreign_head_tac
 
-theorem drp_native_tiles_head (p b : Bool) : ListHead (Tile.Construction.Labels.DRPSourceNative.nativeTiles p b) := by
+theorem drp_native_tiles_head (p b : Bool) : ListHead
+    (Tile.Construction.Labels.DRPSourceNative.nativeTiles p b) := by
   intro t ht e s h
   obtain ⟨q,hq,rfl⟩ := List.mem_map.mp ht
   obtain ⟨u,_,rfl⟩ := List.mem_map.mp hq
@@ -641,11 +678,13 @@ theorem drp_station_fork_head (p : Bool) (e : Direction 3) (s : String)
   all_goals subst h
   all_goals exact drp_label_head _
 
-theorem drp_station_tiles_head (p b : Bool) : ListHead (Tile.Construction.Labels.DRPString.stationTiles p b) :=
+theorem drp_station_tiles_head (p b : Bool) : ListHead
+    (Tile.Construction.Labels.DRPString.stationTiles p b) :=
   listHead_append (listHead_append (drp_native_tiles_head p b) (drp_guide_head p))
     (listHead_singleton _ (drp_station_fork_head p))
 
-theorem drp_raw_head (r : Tile.Construction.Labels.DRPString.SourceRole) (e : Direction 3) (s : String)
+theorem drp_raw_head (r : Tile.Construction.Labels.DRPString.SourceRole) (e : Direction 3)
+    (s : String)
     (h : Tile.Construction.Labels.DRPString.rawGen r e = some s) : Head s := by
   rcases r with (⟨p,i⟩ | ⟨p,i⟩) | ⟨p,cont⟩
   · exact drp_station_tiles_head p.1 p.2 _ (List.getElem_mem i.isLt) e s h

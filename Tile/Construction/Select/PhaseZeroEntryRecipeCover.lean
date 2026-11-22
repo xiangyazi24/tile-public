@@ -10,8 +10,10 @@ import Tile.Construction.Select.EntryRecipeCover
 set_option autoImplicit false
 namespace Tile.Construction.Select.PhaseZeroEntryRecipeCover
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
 open Tile.Construction.Passes.Out.OutgoingSource
 noncomputable section
 
@@ -32,16 +34,20 @@ theorem phaseZero_entry_cover {raw : RawSkeleton history} {N : Nat}
       ((needs hcode hseed (.dispatch root (.cbp phase))).get i)) := by
   cases kind : ((needs hcode hseed (.dispatch root (.cbp phase))).get i).kind with
   | read column bit =>
-    exact Tile.Construction.Select.PhaseZeroReadCover.phaseZero_read_branch T c hc root phase zero binding i
+    exact Tile.Construction.Select.PhaseZeroReadCover.phaseZero_read_branch T c hc root phase zero
+        binding i
       (by rw [kind]; trivial)
   | exit column final =>
-    exact Tile.Construction.Select.PhaseZeroReturnCover.phaseZero_return_branch T c hc root phase zero binding i
+    exact Tile.Construction.Select.PhaseZeroReturnCover.phaseZero_return_branch T c hc root phase
+        zero binding i
       (by rw [kind]; trivial)
   | cap =>
-    exact Tile.Construction.Select.PhaseZeroReturnCover.phaseZero_return_branch T c hc root phase zero binding i
+    exact Tile.Construction.Select.PhaseZeroReturnCover.phaseZero_return_branch T c hc root phase
+        zero binding i
       (by rw [kind]; trivial)
   | stop =>
-    exact Tile.Construction.Select.PhaseZeroReturnCover.phaseZero_return_branch T c hc root phase zero binding i
+    exact Tile.Construction.Select.PhaseZeroReturnCover.phaseZero_return_branch T c hc root phase
+        zero binding i
       (by rw [kind]; trivial)
   | parent =>
     exact Tile.Construction.Select.PhaseZeroParentCover.phaseZero_parent_branch (prevOf T c hc)

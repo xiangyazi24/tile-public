@@ -18,11 +18,13 @@ public import Tile.Construction.Select.StaticProved
 `evenData_stockCheck` are copied verbatim; `h1` compiles unchanged on them.
 
 `h1 k`: two labels of the even stock of side `k` have templates and successful spellings
-(`Tile.Construction.Select.StoreSpelling.stock_valid` with `Tile.Construction.Select.StaticProved.evenData_stockCheck`).
-`Tile.Construction.Select.SpellInj.spellInjU` then gives the same values and the same class under `canonU`, which
-is a verbatim copy of `Tile.Construction.Select.Fibres.canon`.
+(`Tile.Construction.Select.StoreSpelling.stock_valid` with
+`Tile.Construction.Select.StaticProved.evenData_stockCheck`).
+`Tile.Construction.Select.SpellInj.spellInjU` then gives the same values and the same class under
+`canonU`, which is a verbatim copy of `Tile.Construction.Select.Fibres.canon`.
 
-With `Tile.Construction.Select.StaticProved`, this completes the static part of `Tile.Construction.Select.Confine.Facts`.
+With `Tile.Construction.Select.StaticProved`, this completes the static part of
+`Tile.Construction.Select.Confine.Facts`.
 
 No `sorry`, `axiom` or `native_decide`.
 -/
@@ -36,9 +38,11 @@ namespace Tile.Construction.Select.SpellInjProved
 theorem h1 (k : Fin 4) : Tile.Construction.Select.Fibres.SpellInjCanon k := by
   intro l l' hl hl' h
   obtain ⟨hT, hv⟩ :=
-    Tile.Construction.Select.StoreSpelling.stock_valid _ (Tile.Construction.Select.StaticProved.evenData_stockCheck k) l hl
+    Tile.Construction.Select.StoreSpelling.stock_valid _
+        (Tile.Construction.Select.StaticProved.evenData_stockCheck k) l hl
   obtain ⟨hT', hv'⟩ :=
-    Tile.Construction.Select.StoreSpelling.stock_valid _ (Tile.Construction.Select.StaticProved.evenData_stockCheck k) l' hl'
+    Tile.Construction.Select.StoreSpelling.stock_valid _
+        (Tile.Construction.Select.StaticProved.evenData_stockCheck k) l' hl'
   exact Tile.Construction.Select.SpellInj.spellInjU k l l' hT hv hT' hv' h
 
 end Tile.Construction.Select.SpellInjProved

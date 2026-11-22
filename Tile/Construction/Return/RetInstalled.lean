@@ -16,12 +16,12 @@ public import Tile.Construction.Native.BoardS
 `Tile.Construction.Native.GateFibre4.RetInstalled s (Ret.Xe s)`: off the (empty) exception mask, the
 native spelling `fS 2 s t` of every source receiver `t` of every RET template face is in
 the installed stock.  A source receiver is a stock row bonding a template face; by the row
-classes of `Tile.Construction.Return.RetRows` it is a RET_START row, the AIN row, a repaired walk/C/D row or
-the claim row `72` (the 17 seed-link rows carry only the centre and seed-link labels,
-which no template face carries), and each of those is installed: the first two and the
+classes of `Tile.Construction.Return.RetRows` it is a RET_START row, the AIN row, a repaired
+walk/C/D row or the claim row `72` (the 17 seed-link rows carry only the centre and seed-link
+labels, which no template face carries), and each of those is installed: the first two and the
 claim as framed RACE55 tiles (`race55` frame 2), the repaired rows through
-`Tile.Construction.Return.CdInstalledRepair.installed_repaired`.  Survival of the six-key fork repair is the
-frame-2 suffix of the spelled bond face (`not_delete6_of_frame2`).
+`Tile.Construction.Return.CdInstalledRepair.installed_repaired`.  Survival of the six-key fork
+repair is the frame-2 suffix of the spelled bond face (`not_delete6_of_frame2`).
 -/
 
 set_option autoImplicit false

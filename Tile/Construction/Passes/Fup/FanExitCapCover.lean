@@ -3,8 +3,9 @@ Copyright (c) 2026 Xiang Huang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiang Huang
 -/
-/- Verified by the designated CHECK. Source-derived delta from an earlier draft: result c90cd63230abb3df7e849e5f428a060e980a39b9.
-Reuses accepted canonical prerequisite; original embedded copy is archived, not duplicated. -/
+/- Verified by the designated CHECK. Source-derived delta from an earlier draft: result
+c90cd63230abb3df7e849e5f428a060e980a39b9. Reuses accepted canonical prerequisite; original embedded
+copy is archived, not duplicated. -/
 import Tile.Construction.Passes.Fup.FanStopCover
 
 set_option autoImplicit false
@@ -17,12 +18,12 @@ The only table-membership fact consumed is the existing pinned theorem
 Tile.Construction.Passes.Fup.SeamTables.exitGuard_placed. No generated table, finite
 decision, inventory census, or source-control model is evaluated here.
 
-Canonical prerequisite: imports the accepted checkpoint-21 module instead of duplicating the aggregate
-FupFanStopCover.lean (SHA256 10822847939ec972735ee96204d7c2708d98e756c7dc0fa041fe0d367b352621).
-The frame transports reference its Tile.Construction.Passes.Fup.HeadStopGeometry declarations.
-This file has no dependency on an assumed producer or a completion certificate.
-The origin arithmetic follows the actual source Driver.origin_apply definition;
-the reverse index is derived explicitly.
+Canonical prerequisite: imports the accepted checkpoint-21 module instead of duplicating the
+aggregate FupFanStopCover.lean (SHA256
+10822847939ec972735ee96204d7c2708d98e756c7dc0fa041fe0d367b352621). The frame transports reference
+its Tile.Construction.Passes.Fup.HeadStopGeometry declarations. This file has no dependency on an
+assumed producer or a completion certificate. The origin arithmetic follows the actual source
+Driver.origin_apply definition; the reverse index is derived explicitly.
 The designated CHECK verified the public types and standard axiom lists.
 -/
 
@@ -91,8 +92,10 @@ theorem route_origin_eq_columnOrigin (pass : Fin 9) (parity : Bool)
   funext axis
   fin_cases axis <;>
     simp [columnOrigin, stationOrigin, Position.translate,
-      Tile.Construction.Passes.Driver.Driver.origin_apply, Tile.Construction.Passes.Fup.Route.routeDriver,
-      Tile.Construction.Passes.Delay.Driver.driver, Tile.Construction.Passes.Fup.PieceGenerated.pos, pos, Matrix.vecHead, Matrix.vecTail] <;> omega
+      Tile.Construction.Passes.Driver.Driver.origin_apply,
+          Tile.Construction.Passes.Fup.Route.routeDriver,
+      Tile.Construction.Passes.Delay.Driver.driver, Tile.Construction.Passes.Fup.PieceGenerated.pos,
+          pos, Matrix.vecHead, Matrix.vecTail] <;> omega
 
 /-- The existing seam theorem's integer triple is the literal next strip guard. -/
 theorem exitGuard_shift (final : Bool) :
@@ -101,9 +104,11 @@ theorem exitGuard_shift (final : Bool) :
           (Tile.Construction.Passes.Fup.Fup.exitGuardCell final)) =
       Position.translate (pos 0 17 7) (Tile.Construction.Passes.Delay.Driver.exitGuard final) := by
   cases final <;> funext axis <;> fin_cases axis <;>
-    simp [Tile.Construction.Passes.Fup.PieceGenerated.cellPos, Tile.Construction.Passes.Fup.PieceGenerated.pos,
+    simp [Tile.Construction.Passes.Fup.PieceGenerated.cellPos,
+        Tile.Construction.Passes.Fup.PieceGenerated.pos,
       Tile.Construction.Passes.Fup.SeamTables.shiftV,
-      Tile.Construction.Passes.Fup.Fup.exitGuardCell, Tile.Construction.Passes.Delay.Driver.exitGuard,
+      Tile.Construction.Passes.Fup.Fup.exitGuardCell,
+          Tile.Construction.Passes.Delay.Driver.exitGuard,
       Position.translate, pos, Matrix.vecHead, Matrix.vecTail]
 
 private theorem translate_comm (a b p : Position 3) :
@@ -167,7 +172,8 @@ theorem fup_exit_segment_mem (root : Dispatch.Root)
             (decide (column.val + 1 = (root.fupWord current).bits.length)))) ∈
       (Dispatch.SourcePiece.fupSegment root previous (reverseColumn column)).moves.map
         (fun move => (root.fupFrame previous).place move.1) := by
-  rw [Tile.Construction.Passes.Fup.HeadStopGeometry.fup_place_from_previous root previous current step]
+  rw [Tile.Construction.Passes.Fup.HeadStopGeometry.fup_place_from_previous root previous current
+      step]
   have member := fupSegment_exit_local_mem root previous column
   have placed := List.mem_map_of_mem (f := (root.fupFrame previous).place) member
   set_option backward.isDefEq.respectTransparency false in
@@ -305,8 +311,10 @@ set_option autoImplicit false
 namespace Tile.Construction.Passes.Fup.FanExitCapCover
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
 open Tile.Construction.Passes.Out.OutgoingSource
 
 noncomputable section
@@ -427,7 +435,8 @@ theorem fupHead_last_segment {raw : RawSkeleton history} {N : Nat}
       generalize hparent : (T.1 parent hpN).source = parentSource at edge
       cases edge with
       | selectDispatch old choice after oldRoot oldPhase oldColumn oldTrace oldPiece
-          body last word sender job version anchor side parity frame zero columnZero first pending =>
+          body last word sender job version anchor side parity frame zero columnZero first
+              pending =>
         rw [hpiece] at oldPiece
         cases oldPiece
       | dispatch before after successor =>
@@ -474,7 +483,8 @@ theorem fupSegment_earlier_segment {raw : RawSkeleton history} {N : Nat}
       generalize hparent : (T.1 parent hpN).source = parentSource at edge
       cases edge with
       | selectDispatch old choice after oldRoot oldPhase oldColumn oldTrace oldPiece
-          body last word sender job version anchor side parity frame zero columnZero first pending =>
+          body last word sender job version anchor side parity frame zero columnZero first
+              pending =>
         rw [hpiece] at oldPiece
         cases oldPiece
       | dispatch before after successor =>
@@ -531,8 +541,8 @@ end Tile.Construction.Passes.Fup.FanExitCapCover
 Verified by the designated CHECK
 Literal same-FUP-segment writers. The physical-prefix descent follows the
 accepted cp06 completed-return proof pattern, via the frozen cp21 head
-proof, specialized here to each exact actual fupSegment source constructor. No CBP writer proof is claimed anew.
-Original pin: 6a53cdd60e8b488053f62c5d9bd8cbaaa5e970cf.
+proof, specialized here to each exact actual fupSegment source constructor. No CBP writer proof is
+claimed anew. Original pin: 6a53cdd60e8b488053f62c5d9bd8cbaaa5e970cf.
 No builds, Lean, or axiom-output collection.
 -/
 
@@ -540,8 +550,10 @@ set_option autoImplicit false
 namespace Tile.Construction.Passes.Fup.FanExitCapCover
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
 open Tile.Construction.Passes.Out.OutgoingSource Tile.Construction.Tower.BlockedOccupied
 
 noncomputable section
@@ -612,7 +624,8 @@ theorem fupSegment_prior_writer {raw : RawSkeleton history} {N : Nat}
       generalize hparent : (T.1 parent hpN).source = parentSource at edge
       cases edge with
       | selectDispatch old choice after oldRoot oldPhase oldColumn oldTrace oldPiece
-          body last word sender job version anchor side parity frame zero columnZero first pending =>
+          body last word sender job version anchor side parity frame zero columnZero first
+              pending =>
         rw [hpiece] at oldPiece
         cases oldPiece
       | dispatch before after successor =>
@@ -665,8 +678,10 @@ set_option autoImplicit false
 namespace Tile.Construction.Passes.Fup.FanExitCapCover
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
 open Tile.Construction.Passes.Out.OutgoingSource
 
 noncomputable section

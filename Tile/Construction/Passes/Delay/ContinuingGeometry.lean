@@ -37,7 +37,8 @@ theorem excursion_avoids (v : Int) (bit first : Bool) (z : Int) :
          simp only [InSegment,Prod.ext_iff] at hc <;> norm_num at * <;> omega)
 
 /-- Neither fork, lower start, nor cap belongs to the source serial prefix. -/
-theorem prefix_avoids (s : DState) (hs : Tile.Construction.Passes.Delay.West.continuing (keyOf s) = true)
+theorem prefix_avoids (s : DState) (hs : Tile.Construction.Passes.Delay.West.continuing (keyOf s) =
+    true)
     (z : Int) : (31,8,z) ∉ prefixPoints 31 0 (keyOf s) := by
   cases hk : keyOf s with
   | dormant => simp [prefixPoints]
@@ -45,22 +46,26 @@ theorem prefix_avoids (s : DState) (hs : Tile.Construction.Passes.Delay.West.con
     simp only [prefixPoints]
     simp [tailPoints,polyline,axisSegment,List.range_succ_eq_map]
   | deposit ph bit first final =>
-    have hf : final = false := by cases final <;> simp_all [Tile.Construction.Passes.Delay.West.continuing]
+    have hf : final = false := by
+        cases final <;> simp_all [Tile.Construction.Passes.Delay.West.continuing]
     subst final
     simp only [prefixPoints,Bool.false_eq_true,↓reduceIte,List.mem_append,not_or]
     constructor
-    · simpa [excursionPoints,polyline_cleanCorners] using excursion_avoids (depositOffset ph) bit first z
+    · simpa [excursionPoints,polyline_cleanCorners] using excursion_avoids (depositOffset ph) bit
+        first z
     · simp [tailPoints,polyline,axisSegment,List.range_succ_eq_map]
 
 /-- Every continuing prefix ends at the east neighbor of the reset fork. -/
-theorem prefix_last (s : DState) (hs : Tile.Construction.Passes.Delay.West.continuing (keyOf s) = true) :
+theorem prefix_last (s : DState) (hs : Tile.Construction.Passes.Delay.West.continuing (keyOf s) =
+    true) :
     (prefixPoints 31 0 (keyOf s)).getLast? = some (32,8,5) := by
   have ht : ((tailPoints 31 0 true).drop 1).getLast? = some (32,8,5) := by decide
   cases hk : keyOf s with
   | dormant => simp [hk,Tile.Construction.Passes.Delay.West.continuing,DKey.live] at hs
   | idle ph => simp [prefixPoints,tailPoints,polyline,axisSegment,List.range_succ_eq_map]
   | deposit ph bit first final =>
-    have hf : final = false := by cases final <;> simp_all [Tile.Construction.Passes.Delay.West.continuing]
+    have hf : final = false := by
+        cases final <;> simp_all [Tile.Construction.Passes.Delay.West.continuing]
     subst final
     simp only [prefixPoints,Bool.false_eq_true,↓reduceIte,List.getLast?_append]
     rw [ht]

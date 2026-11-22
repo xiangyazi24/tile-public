@@ -32,7 +32,8 @@ set_option autoImplicit false
 namespace Tile.Construction.Prefix.StationRoute
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Station
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Station
 open Tile.Construction.Prefix.StationSupport
 open Tile.Construction.Family.OwnedSource (SL SL_tileSet SL_strength occAtG)
 
@@ -97,7 +98,8 @@ theorem pos_inj_index (s : State) (b : Bool) {i j : ℕ} (hi : i < (route s b).l
   exact this
 
 theorem step_exists (s : State) (b : Bool) (k : ℕ) (hk : k + 1 < (route s b).length) :
-    ∃ out, LocalStepOK SL idx (occAtG (Tile.Construction.Prefix.ReaderSchedule.initialOccupied b false)
+    ∃ out, LocalStepOK SL idx (occAtG (Tile.Construction.Prefix.ReaderSchedule.initialOccupied b
+        false)
       (route s b) k) ⟨(route s b)[k], out, (route s b)[k + 1]⟩ :=
   routeOK_at SL idx _ _ (routeOK_SL s b false) k hk
 
@@ -124,7 +126,8 @@ theorem SL_bond (a c : GluePort Label) :
 
 theorem mem_idx_iff (u x : PhysicalTile 3 Label) (d : Direction 3) :
     x ∈ indexedIncoming SL idx u d ↔
-      x ∈ Tile.Construction.Prefix.OddFamily.stationFamily.stock ∧ x d.opposite = u d ∧ (u d).isSome := by
+      x ∈ Tile.Construction.Prefix.OddFamily.stationFamily.stock ∧ x d.opposite = u d ∧
+          (u d).isSome := by
   rw [indexedIncoming_eq_incomingTiles SL idx (canonicalIndex_checkB _), mem_incomingTiles,
     SL_bond, SL_tileSet]
 
@@ -135,7 +138,8 @@ theorem out_fibre (s : State) (b : Bool) (k : ℕ) (hk : k + 1 < (route s b).len
       x (outDir s b k).opposite = ((route s b)[k]).2 (outDir s b k)) ↔
       x = ((route s b)[k + 1]).2 := by
   have h3 := (outDir_spec s b k hk).2.2.1
-  have hmem : ((route s b)[k + 1]).2 ∈ indexedIncoming SL idx ((route s b)[k]).2 (outDir s b k) := by
+  have hmem : ((route s b)[k + 1]).2 ∈ indexedIncoming SL idx ((route s b)[k]).2
+      (outDir s b k) := by
     rw [h3]; exact Finset.mem_singleton_self _
   have hsome := ((mem_idx_iff _ _ _).mp hmem).2.2
   constructor
@@ -150,7 +154,8 @@ theorem out_fibre (s : State) (b : Bool) (k : ℕ) (hk : k + 1 < (route s b).len
 theorem out_face (s : State) (b : Bool) (k : ℕ) (hk : k + 1 < (route s b).length) :
     ((route s b)[k]).2 (outDir s b k) ≠ none := by
   have h3 := (outDir_spec s b k hk).2.2.1
-  have hmem : ((route s b)[k + 1]).2 ∈ indexedIncoming SL idx ((route s b)[k]).2 (outDir s b k) := by
+  have hmem : ((route s b)[k + 1]).2 ∈ indexedIncoming SL idx ((route s b)[k]).2
+      (outDir s b k) := by
     rw [h3]; exact Finset.mem_singleton_self _
   have hsome := ((mem_idx_iff _ _ _).mp hmem).2.2
   intro h; rw [h] at hsome; cases hsome
@@ -257,12 +262,14 @@ theorem en_faces (s : State) (b : Bool) (d : Direction 3)
 /-! ## The fork -/
 
 theorem route_split (s : State) (b : Bool) :
-    route s b = Tile.Construction.Family.OwnedSource.xsT (s, b, []) ++ [(pos 31 1 0, forkTile true s b)] := rfl
+    route s b = Tile.Construction.Family.OwnedSource.xsT (s, b, []) ++
+        [(pos 31 1 0, forkTile true s b)] := rfl
 
 theorem route_last (s : State) (b : Bool) (k : ℕ) (hk : k < (route s b).length)
     (hlast : k + 1 = (route s b).length) :
     (route s b)[k] = (pos 31 1 0, forkTile true s b) := by
-  have hlen : (route s b).length = (Tile.Construction.Family.OwnedSource.xsT (s, b, [])).length + 1 := by
+  have hlen : (route s b).length = (Tile.Construction.Family.OwnedSource.xsT (s, b, [])).length +
+      1 := by
     rw [route_split]; simp
   have hkx : k = (Tile.Construction.Family.OwnedSource.xsT (s, b, [])).length := by omega
   subst hkx
@@ -271,9 +278,11 @@ theorem route_last (s : State) (b : Bool) (k : ℕ) (hk : k < (route s b).length
 
 theorem fork_index (s : State) (b : Bool) (k : ℕ) (hk : k < (route s b).length)
     (h : ((route s b)[k]).1 = pos 31 1 0) : k + 1 = (route s b).length := by
-  have hlen : (route s b).length = (Tile.Construction.Family.OwnedSource.xsT (s, b, [])).length + 1 := by
+  have hlen : (route s b).length = (Tile.Construction.Family.OwnedSource.xsT (s, b, [])).length +
+      1 := by
     rw [route_split]; simp
-  have hl : (Tile.Construction.Family.OwnedSource.xsT (s, b, [])).length < (route s b).length := by omega
+  have hl : (Tile.Construction.Family.OwnedSource.xsT (s, b, [])).length < (route s b).length := by
+      omega
   have hget := congrArg Prod.fst (route_last s b _ hl (by omega))
   have := pos_inj_index s b hk hl (h.trans hget.symm)
   omega

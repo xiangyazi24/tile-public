@@ -63,8 +63,8 @@ job keeps its mode literally (`setJob_ne`) and stays good by locality
 ## Named open certificates (fields of `GateSeam`)
 
 Each is a physical fact about the installed R5 stock that is not yet in Lean
-because the platform label type is still a parameter (`Tile.Construction.Model.Witness`, "The platform
-is a parameter").  None restates a conclusion above.
+because the platform label type is still a parameter (`Tile.Construction.Model.Witness`, "The
+platform is a parameter").  None restates a conclusion above.
 
 *Model wiring (`rfl` once `r5Model` is defined with these fields):*
 `destination_eq`, `receivingSide_eq` (the layout's `destination`/`receivingSide`),
@@ -88,8 +88,8 @@ publication" would be false.
 *Sender certificates.*
 * `word_functional`: two keyed word receipts at one producible state name the
   same payload. Discharge: the word bits sit at fixed cells with bit-dependent
-  tiles (`Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.inputReadCells`: `readGuard (bitAt I j)`), lengths are
-  fixed (`Payload.length_eq`).
+  tiles (`Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.inputReadCells`: `readGuard (bitAt I
+  j)`), lengths are fixed (`Payload.length_eq`).
 * `destination_word_before_gate`: at the sender's final (gate) control, the keyed
   word receipt of the delivered word is present.  This is a phase fact of the
   final TDN control, not argument backing: an outgoing job's arguments are backed
@@ -110,9 +110,9 @@ publication" would be false.
 * `in_backed`: the intake arguments are backed by the complete receipt (word
   plus gate). Discharge: `IntakeArgs` = side and delivered word.
 * `in_entry`, `in_init`: after the gate, the intake's first entry cut and initial
-  ledger hold. Discharge: `Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.writer_entry_of_tdn12_run` (the
-  `writerEntryCut` of the real Q6SER regional cut), transported along the
-  installed label map.
+  ledger hold. Discharge:
+  `Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.writer_entry_of_tdn12_run` (the
+  `writerEntryCut` of the real Q6SER regional cut), transported along the installed label map.
 * `in_start`, `in_reserve`, `in_pre`: the start phase is active, the reserve
   outside the first footprint is in the initial vacant ledger, and the intake is
   pre-commit (the source analysis §1.3: `post := False`). Discharge: finite checks on the
@@ -123,8 +123,8 @@ publication" would be false.
 *Frame certificates.*
 * `view`, `view_local`: every other family's waiting predicate, argument backing
   and cursor classifier read only a fixed finite view. Discharge: regionalized
-  passes with halo views (the source analysis §1.5(b), §2.6 locality); global `Tile.Construction.Passes.Driver`
-  adapters do not satisfy it.
+  passes with halo views (the source analysis §1.5(b), §2.6 locality); global
+  `Tile.Construction.Passes.Driver` adapters do not satisfy it.
 * `gate_unobserved`: no other job's view contains the gate cell. Discharge: the
   finite observer census at the gate (the gate is a sender-owned port cell,
   `portOwn_disjoint`; its readers are the sender and the receiver intake only).

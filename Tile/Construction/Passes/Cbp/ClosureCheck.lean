@@ -109,7 +109,8 @@ theorem path_marked {side : Fin 4} {odd : Bool} (mask : Nat)
     mask.testBit start = true → mask.testBit finish = true := by
   induction path with
   | nil => exact id
-  | cons edge tail ih => exact fun marked => ih (edge_marked (cbpData side odd) mask check edge marked)
+  | cons edge tail ih => exact fun marked => ih (edge_marked (cbpData side odd) mask check edge
+      marked)
 
 /-! ## Closure of a state/residue mask (bit `6 * state + residue`) -/
 
@@ -166,7 +167,8 @@ theorem path_marked6 {side : Fin 4} {odd : Bool} (mask : Nat)
     ∀ k, k < 6 → mask.testBit (6 * start + k) = true →
       mask.testBit (6 * finish + (k + input.length) % 6) = true := by
   induction path with
-  | nil => intro k hk marked; simpa only [List.length_nil,Nat.add_zero,Nat.mod_eq_of_lt hk] using marked
+  | nil => intro k hk marked; simpa only [List.length_nil,Nat.add_zero,Nat.mod_eq_of_lt hk] using
+              marked
   | @cons state next finish read written input output edge tail ih =>
     intro k hk marked
     have step := edge_marked6 (cbpData side odd) mask check edge k hk marked
@@ -180,7 +182,8 @@ theorem path_marked6 {side : Fin 4} {odd : Bool} (mask : Nat)
 
 /-- Targets of a state on both read bits, through the balanced view. -/
 def targets (D : Data) (state : Nat) : List Nat :=
-  let record := Tile.Construction.Select.TraceTable.recAt (Tile.Construction.Select.TraceTable.recTree D) state
+  let record := Tile.Construction.Select.TraceTable.recAt
+      (Tile.Construction.Select.TraceTable.recTree D) state
   record.2.1.map Prod.snd ++ record.2.2.map Prod.snd
 
 /-- Worklist search from marked seeds; `next` lists the successors of a bit. -/
@@ -219,7 +222,8 @@ theorem takeFree_al_3o : takeFreeCheck (cbpData 3 true) 0 = true := by decide +k
 
 theorem takeFree_al (side : Fin 4) (odd : Bool) : takeFreeCheck (cbpData side odd) 0 = true :=
   by fin_cases side <;> cases odd
-     exacts [takeFree_al_0e, takeFree_al_0o, takeFree_al_1e, takeFree_al_1o, takeFree_al_2e, takeFree_al_2o, takeFree_al_3e, takeFree_al_3o]
+     exacts [takeFree_al_0e, takeFree_al_0o, takeFree_al_1e, takeFree_al_1o, takeFree_al_2e,
+         takeFree_al_2o, takeFree_al_3e, takeFree_al_3o]
 
 theorem takeFree_out_0e : takeFreeCheck (cbpData 0 false) 1 = true := by decide +kernel
 theorem takeFree_out_0o : takeFreeCheck (cbpData 0 true) 1 = true := by decide +kernel
@@ -232,7 +236,8 @@ theorem takeFree_out_3o : takeFreeCheck (cbpData 3 true) 1 = true := by decide +
 
 theorem takeFree_out (side : Fin 4) (odd : Bool) : takeFreeCheck (cbpData side odd) 1 = true :=
   by fin_cases side <;> cases odd
-     exacts [takeFree_out_0e, takeFree_out_0o, takeFree_out_1e, takeFree_out_1o, takeFree_out_2e, takeFree_out_2o, takeFree_out_3e, takeFree_out_3o]
+     exacts [takeFree_out_0e, takeFree_out_0o, takeFree_out_1e, takeFree_out_1o, takeFree_out_2e,
+         takeFree_out_2o, takeFree_out_3e, takeFree_out_3o]
 
 theorem takeFree_pa_0e : takeFreeCheck (cbpData 0 false) 2 = true := by decide +kernel
 theorem takeFree_pa_0o : takeFreeCheck (cbpData 0 true) 2 = true := by decide +kernel
@@ -245,7 +250,8 @@ theorem takeFree_pa_3o : takeFreeCheck (cbpData 3 true) 2 = true := by decide +k
 
 theorem takeFree_pa (side : Fin 4) (odd : Bool) : takeFreeCheck (cbpData side odd) 2 = true :=
   by fin_cases side <;> cases odd
-     exacts [takeFree_pa_0e, takeFree_pa_0o, takeFree_pa_1e, takeFree_pa_1o, takeFree_pa_2e, takeFree_pa_2o, takeFree_pa_3e, takeFree_pa_3o]
+     exacts [takeFree_pa_0e, takeFree_pa_0o, takeFree_pa_1e, takeFree_pa_1o, takeFree_pa_2e,
+         takeFree_pa_2o, takeFree_pa_3e, takeFree_pa_3o]
 
 /-- A named TAKE edge starts at one of the four fixed source indices. -/
 theorem named_source {state next : Nat} {read written : Bool}
@@ -262,12 +268,16 @@ theorem named_source {state next : Nat} {read written : Bool}
       have hsem := (Tile.Construction.Select.PrefixEffect.semTakeB_spec a z).mp named.2
       have hname : InstalledCbp.name state = some a := hs
       rcases hsem with ⟨rfl,_⟩ | ⟨rfl,_⟩ | ⟨rfl,_⟩ | ⟨rfl,_⟩
-      · exact Or.inl (Tile.Construction.Passes.Cbp.Residue.name_index_injective hname Tile.Construction.Passes.Cbp.Headers.name_q0)
-      · exact Or.inr (Or.inl (Tile.Construction.Passes.Cbp.Residue.name_index_injective hname Tile.Construction.Passes.Cbp.Headers.name_q1))
+      · exact Or.inl (Tile.Construction.Passes.Cbp.Residue.name_index_injective hname
+          Tile.Construction.Passes.Cbp.Headers.name_q0)
+      · exact Or.inr (Or.inl (Tile.Construction.Passes.Cbp.Residue.name_index_injective hname
+          Tile.Construction.Passes.Cbp.Headers.name_q1))
       · exact Or.inr (Or.inr (Or.inl
-          (Tile.Construction.Passes.Cbp.Residue.name_index_injective hname Tile.Construction.Passes.Cbp.Headers.name_q1666)))
+          (Tile.Construction.Passes.Cbp.Residue.name_index_injective hname
+              Tile.Construction.Passes.Cbp.Headers.name_q1666)))
       · exact Or.inr (Or.inr (Or.inr
-          (Tile.Construction.Passes.Cbp.Residue.name_index_injective hname Tile.Construction.Passes.Cbp.Headers.name_q2357)))
+          (Tile.Construction.Passes.Cbp.Residue.name_index_injective hname
+              Tile.Construction.Passes.Cbp.Headers.name_q2357)))
 
 theorem takeFree_sound {side : Fin 4} {odd : Bool} {start : Nat}
     (check : takeFreeCheck (cbpData side odd) start = true) {state : Nat}
@@ -377,7 +387,8 @@ theorem path_layer {side : Fin 4} {odd : Bool} (mask : Nat)
 /-- Successor bits of an E-layer bit: the options on E's bit `j` lead to layer `j + 1`. -/
 def layerNext (D : Data) (bit : Nat) : List Nat :=
   if bit % 7 < 6 then
-    let record := Tile.Construction.Select.TraceTable.recAt (Tile.Construction.Select.TraceTable.recTree D) (bit / 7)
+    let record := Tile.Construction.Select.TraceTable.recAt
+        (Tile.Construction.Select.TraceTable.recTree D) (bit / 7)
     ((if InstalledCbp.endBits.getD (bit % 7) false then record.2.2 else record.2.1).map
       fun option => 7 * option.2 + (bit % 7 + 1))
   else []
@@ -404,7 +415,8 @@ def absorbedCheck (D : Data) : Bool :=
 /-- The residue and E-layer closure check reads only the machine tables. -/
 theorem absorbedCheck_tables {D E : Data} (hk : D.keyTable = E.keyTable)
     (ho : D.optTable = E.optTable) : absorbedCheck D = absorbedCheck E := by
-  have ht : Tile.Construction.Select.TraceTable.recTree D = Tile.Construction.Select.TraceTable.recTree E := by
+  have ht : Tile.Construction.Select.TraceTable.recTree D =
+      Tile.Construction.Select.TraceTable.recTree E := by
     unfold Tile.Construction.Select.TraceTable.recTree
     rw [hk, ho]
   unfold absorbedCheck residueMask layerMask residueNext layerNext targets
@@ -497,28 +509,33 @@ theorem search_mem (next : Nat → List Nat) (P : Nat → Prop)
       · exact hclosed bit hb j (List.mem_of_mem_filter hj)
 
 theorem targets_agree {R : List Nat} {D E : Data} (h : Data.TablesAgree R D E)
-    (hD : Tile.Construction.Select.TraceTable.TreeOK D) (hE : Tile.Construction.Select.TraceTable.TreeOK E) (s : Nat)
+    (hD : Tile.Construction.Select.TraceTable.TreeOK D)
+        (hE : Tile.Construction.Select.TraceTable.TreeOK E) (s : Nat)
     (hs : R.contains s = false) : targets D s = targets E s := by
-  simp only [targets, Tile.Construction.Select.TraceTable.recAt_eq D hD, Tile.Construction.Select.TraceTable.recAt_eq E hE,
+  simp only [targets, Tile.Construction.Select.TraceTable.recAt_eq D hD,
+      Tile.Construction.Select.TraceTable.recAt_eq E hE,
     h.opts s hs]
 
 theorem targets_out {R : List Nat} {D E : Data} (h : Data.TablesAgree R D E)
     (hD : Tile.Construction.Select.TraceTable.TreeOK D) (s : Nat) (hs : R.contains s = false) :
     ∀ t ∈ targets D s, R.contains t = false := by
   intro t ht
-  simp only [targets, Tile.Construction.Select.TraceTable.recAt_eq D hD, List.mem_append, List.mem_map] at ht
+  simp only [targets, Tile.Construction.Select.TraceTable.recAt_eq D hD, List.mem_append,
+      List.mem_map] at ht
   rcases ht with ⟨o, ho, rfl⟩ | ⟨o, ho, rfl⟩
   · exact h.targets s hs false o ho
   · exact h.targets s hs true o ho
 
 theorem residueNext_agree {R : List Nat} {D E : Data} (h : Data.TablesAgree R D E)
-    (hD : Tile.Construction.Select.TraceTable.TreeOK D) (hE : Tile.Construction.Select.TraceTable.TreeOK E) (bit : Nat)
+    (hD : Tile.Construction.Select.TraceTable.TreeOK D)
+        (hE : Tile.Construction.Select.TraceTable.TreeOK E) (bit : Nat)
     (hb : R.contains (bit / 6) = false) : residueNext D bit = residueNext E bit := by
   unfold residueNext
   rw [targets_agree h hD hE _ hb]
 
 theorem residueNext_out {R : List Nat} {D E : Data} (h : Data.TablesAgree R D E)
-    (hD : Tile.Construction.Select.TraceTable.TreeOK D) (bit : Nat) (hb : R.contains (bit / 6) = false) :
+    (hD : Tile.Construction.Select.TraceTable.TreeOK D) (bit : Nat)
+        (hb : R.contains (bit / 6) = false) :
     ∀ c ∈ residueNext D bit, R.contains (c / 6) = false := by
   intro c hc
   unfold residueNext at hc
@@ -528,14 +545,17 @@ theorem residueNext_out {R : List Nat} {D E : Data} (h : Data.TablesAgree R D E)
   exact targets_out h hD _ hb t ht
 
 theorem layerNext_agree {R : List Nat} {D E : Data} (h : Data.TablesAgree R D E)
-    (hD : Tile.Construction.Select.TraceTable.TreeOK D) (hE : Tile.Construction.Select.TraceTable.TreeOK E) (bit : Nat)
+    (hD : Tile.Construction.Select.TraceTable.TreeOK D)
+        (hE : Tile.Construction.Select.TraceTable.TreeOK E) (bit : Nat)
     (hb : R.contains (bit / 7) = false) : layerNext D bit = layerNext E bit := by
   unfold layerNext
-  simp only [Tile.Construction.Select.TraceTable.recAt_eq D hD, Tile.Construction.Select.TraceTable.recAt_eq E hE,
+  simp only [Tile.Construction.Select.TraceTable.recAt_eq D hD,
+      Tile.Construction.Select.TraceTable.recAt_eq E hE,
     h.opts (bit / 7) hb]
 
 theorem layerNext_out {R : List Nat} {D E : Data} (h : Data.TablesAgree R D E)
-    (hD : Tile.Construction.Select.TraceTable.TreeOK D) (bit : Nat) (hb : R.contains (bit / 7) = false) :
+    (hD : Tile.Construction.Select.TraceTable.TreeOK D) (bit : Nat)
+        (hb : R.contains (bit / 7) = false) :
     ∀ c ∈ layerNext D bit, R.contains (c / 7) = false := by
   intro c hc
   unfold layerNext at hc
@@ -568,7 +588,8 @@ theorem seed_three {R : List Nat} (h3 : R.contains 3 = false) :
   exact h3
 
 theorem residueMask_agree {R : List Nat} {D E : Data} (h : Data.TablesAgree R D E)
-    (hD : Tile.Construction.Select.TraceTable.TreeOK D) (hE : Tile.Construction.Select.TraceTable.TreeOK E)
+    (hD : Tile.Construction.Select.TraceTable.TreeOK D)
+        (hE : Tile.Construction.Select.TraceTable.TreeOK E)
     (h3 : R.contains 3 = false) : residueMask D = residueMask E :=
   search_congr (residueNext D) (residueNext E) (fun bit => R.contains (bit / 6) = false)
     (fun bit hb => residueNext_agree h hD hE bit hb) (fun bit hb => residueNext_out h hD bit hb)
@@ -587,7 +608,8 @@ theorem residueMask_out {R : List Nat} {D E : Data} (h : Data.TablesAgree R D E)
       exact h3)
 
 theorem layerMask_agree {R : List Nat} {D E : Data} (h : Data.TablesAgree R D E)
-    (hD : Tile.Construction.Select.TraceTable.TreeOK D) (hE : Tile.Construction.Select.TraceTable.TreeOK E) (residue : Nat)
+    (hD : Tile.Construction.Select.TraceTable.TreeOK D)
+        (hE : Tile.Construction.Select.TraceTable.TreeOK E) (residue : Nat)
     (hres : ∀ k, residue.testBit k = true → R.contains (k / 6) = false) :
     layerMask D residue = layerMask E residue :=
   search_congr (layerNext D) (layerNext E) (fun bit => R.contains (bit / 7) = false)
@@ -691,7 +713,8 @@ theorem unmarked_of_out {R : List Nat} {mask m : Nat}
 /-- **The residue check transfers along a table agreement**: for tables with the same number
 of rows that agree outside `R`, both fitting their record trees, with `H.sel` outside `R`. -/
 theorem absorbedCheck_transfer {R : List Nat} {D E : Data} (h : Data.TablesAgree R D E)
-    (hD : Tile.Construction.Select.TraceTable.TreeOK D) (hE : Tile.Construction.Select.TraceTable.TreeOK E)
+    (hD : Tile.Construction.Select.TraceTable.TreeOK D)
+        (hE : Tile.Construction.Select.TraceTable.TreeOK E)
     (h3 : R.contains 3 = false) (hl : D.optTable.length = E.optTable.length) :
     absorbedCheck D = absorbedCheck E := by
   have hres := residueMask_out h hD h3
@@ -740,7 +763,8 @@ theorem absorbed_1e : absorbedCheck (cbpData 1 false) = true :=
   (absorbedCheck_transfer
     (show Data.TablesAgree BF1e.diffStates (cbpData 0 false) (cbpData 1 false) from
       BF1e.tables_agree)
-    (Tile.Construction.Passes.Cbp.Residue.even_treeOK 0) (Tile.Construction.Passes.Cbp.Residue.even_treeOK 1) (by decide)
+    (Tile.Construction.Passes.Cbp.Residue.even_treeOK 0)
+        (Tile.Construction.Passes.Cbp.Residue.even_treeOK 1) (by decide)
     (side_optTable_length 1)).symm.trans absorbed_0e
 theorem absorbed_1o : absorbedCheck (cbpData 1 true) = true :=
   (absorbedCheck_tables (odd_keyTable 1) (odd_optTable 1)).trans absorbed_1e
@@ -748,7 +772,8 @@ theorem absorbed_2e : absorbedCheck (cbpData 2 false) = true :=
   (absorbedCheck_transfer
     (show Data.TablesAgree BF2e.diffStates (cbpData 0 false) (cbpData 2 false) from
       BF2e.tables_agree)
-    (Tile.Construction.Passes.Cbp.Residue.even_treeOK 0) (Tile.Construction.Passes.Cbp.Residue.even_treeOK 2) (by decide)
+    (Tile.Construction.Passes.Cbp.Residue.even_treeOK 0)
+        (Tile.Construction.Passes.Cbp.Residue.even_treeOK 2) (by decide)
     (side_optTable_length 2)).symm.trans absorbed_0e
 theorem absorbed_2o : absorbedCheck (cbpData 2 true) = true :=
   (absorbedCheck_tables (odd_keyTable 2) (odd_optTable 2)).trans absorbed_2e
@@ -756,14 +781,16 @@ theorem absorbed_3e : absorbedCheck (cbpData 3 false) = true :=
   (absorbedCheck_transfer
     (show Data.TablesAgree BF3e.diffStates (cbpData 0 false) (cbpData 3 false) from
       BF3e.tables_agree)
-    (Tile.Construction.Passes.Cbp.Residue.even_treeOK 0) (Tile.Construction.Passes.Cbp.Residue.even_treeOK 3) (by decide)
+    (Tile.Construction.Passes.Cbp.Residue.even_treeOK 0)
+        (Tile.Construction.Passes.Cbp.Residue.even_treeOK 3) (by decide)
     (side_optTable_length 3)).symm.trans absorbed_0e
 theorem absorbed_3o : absorbedCheck (cbpData 3 true) = true :=
   (absorbedCheck_tables (odd_keyTable 3) (odd_optTable 3)).trans absorbed_3e
 
 theorem absorbed (side : Fin 4) (odd : Bool) : absorbedCheck (cbpData side odd) = true :=
   by fin_cases side <;> cases odd
-     exacts [absorbed_0e, absorbed_0o, absorbed_1e, absorbed_1o, absorbed_2e, absorbed_2o, absorbed_3e, absorbed_3o]
+     exacts [absorbed_0e, absorbed_0o, absorbed_1e, absorbed_1o, absorbed_2e, absorbed_2o,
+         absorbed_3e, absorbed_3o]
 
 /-- **F2**: every E post of the residue-one set of H.sel is a named E state. -/
 theorem residuePostAbsorbed : ResiduePostAbsorbed := by
@@ -796,7 +823,8 @@ theorem residuePostAbsorbed : ResiduePostAbsorbed := by
   have hend := List.all_eq_true.mp post finish (List.mem_range.mpr hfinish)
   simp only [Bool.and_eq_true,hlayer,Bool.not_true,Bool.false_or,Bool.or_eq_true,
     beq_iff_eq] at hend
-  apply (Tile.Construction.Passes.Cbp.Residue.eState_iff Tile.Construction.Passes.Cbp.Keys.liveKeyTables finish).mpr
+  apply (Tile.Construction.Passes.Cbp.Residue.eState_iff
+      Tile.Construction.Passes.Cbp.Keys.liveKeyTables finish).mpr
   rcases hend.2 with (h | h) | h
   · exact Or.inl h
   · exact Or.inr (Or.inl h)

@@ -29,8 +29,9 @@ service model at every target size `n`, built only from general-`n` geometry
   `e` (`destination e = c`):
   - `deepLane`: every lane-box cell (`Tile.Construction.Chain.RegionOwned.InLaneBox n (r5C n) h`) at
     chain height `≥ 9` (receiver depth `≥ 123`).  This contains the deep part
-    of the Q6SER row, RET, the race head halo and the chain (`Tile.Construction.Native.RegionShallow`
-    `q6_near_inBox`, `retCells_inBox`, `Tile.Construction.Chain.RegionOwned.racePos_halo_deep`).
+    of the Q6SER row, RET, the race head halo and the chain
+    (`Tile.Construction.Native.RegionShallow` `q6_near_inBox`, `retCells_inBox`,
+    `Tile.Construction.Chain.RegionOwned.racePos_halo_deep`).
   - `chainLane`: every cell of the receiver's chain schedule
     `chainIdx (r5C n) (r5M n)`, shallow ones included.
 * `core c := chainCore n (chainTemplates n) c` (in-block own-chain cells).
@@ -48,7 +49,8 @@ service model at every target size `n`, built only from general-`n` geometry
 * `recv_home` (`Tile.Construction.Chain.RegionOwned.deep_home`), `core_home`, `core_not_strip`
   (`Tile.Construction.Chain.TemplatesAll`);
 * `cross_recv_hand`: no crossing cell is a receiver-family cell at all
-  (`Tile.Construction.Chain.RegionOwned.deep_not_cross`, `Tile.Construction.Chain.CrossDisjoint.chain_not_cross`);
+  (`Tile.Construction.Chain.RegionOwned.deep_not_cross`,
+  `Tile.Construction.Chain.CrossDisjoint.chain_not_cross`);
 * `hand_disjoint`, `hand_not_port`: every guard and every gate/reader offset
   lies in the receiving strip of its edge's face (`guard_strip`, `port_strip`,
   affine in `n`), so equal cells force equal destination, side and offset
@@ -107,30 +109,39 @@ def handOwn (n : ℕ) (e : Edge) : Set Cell :=
 (receiver depth `≥ 123`) placed at the receiving end of an incoming edge. -/
 def deepLane (n : ℕ) (c : Macro) : Set Cell :=
   {p | ∃ e : Edge, destination e = c ∧ ∃ q : Position 3,
-    Tile.Construction.Chain.RegionOwned.InLaneBox n (Tile.Construction.Model.PayloadScale.r5C n) (Tile.Construction.Model.Scale.heightR5 n) q ∧ 9 ≤ q 1 ∧
+    Tile.Construction.Chain.RegionOwned.InLaneBox n (Tile.Construction.Model.PayloadScale.r5C n)
+        (Tile.Construction.Model.Scale.heightR5 n) q ∧ 9 ≤ q 1 ∧
       p = laneCell n e q}
 
 /-- **The chain lane cells of `c`**: every cell of the receiver's chain schedule
 `chainIdx (r5C n) (r5M n)` placed at the receiving end of an incoming edge. -/
 def chainLane (n : ℕ) (c : Macro) : Set Cell :=
   {p | ∃ e : Edge, destination e = c ∧
-    ∃ x ∈ chainIdx (Tile.Construction.Model.PayloadScale.r5C n) (Tile.Construction.Model.PayloadScale.r5M n), p = laneCell n e (keyPos x.1)}
+    ∃ x ∈ chainIdx (Tile.Construction.Model.PayloadScale.r5C n)
+        (Tile.Construction.Model.PayloadScale.r5M n), p = laneCell n e (keyPos x.1)}
 
 /-- Every chain-schedule cell is in the lane box, at chain height `≥ 2`. -/
 theorem chain_inBox {n : ℕ} {x : IdxEntry}
-    (hx : x ∈ chainIdx (Tile.Construction.Model.PayloadScale.r5C n) (Tile.Construction.Model.PayloadScale.r5M n)) :
-    Tile.Construction.Chain.RegionOwned.InLaneBox n (Tile.Construction.Model.PayloadScale.r5C n) 0 (keyPos x.1) ∧ 2 ≤ keyPos x.1 1 := by
+    (hx : x ∈ chainIdx (Tile.Construction.Model.PayloadScale.r5C n)
+        (Tile.Construction.Model.PayloadScale.r5M n)) :
+    Tile.Construction.Chain.RegionOwned.InLaneBox n (Tile.Construction.Model.PayloadScale.r5C n) 0
+        (keyPos x.1) ∧ 2 ≤ keyPos x.1 1 := by
   have hM := Tile.Construction.Model.PayloadScale.r5M_le_r5C n
   have hbound := Tile.Construction.Probe.ScheduleIdx.chainIdx_bound
-    (Tile.Construction.Model.PayloadScale.r5C n) (Tile.Construction.Model.PayloadScale.r5M n) hM x hx
+    (Tile.Construction.Model.PayloadScale.r5C n) (Tile.Construction.Model.PayloadScale.r5M n) hM x
+        hx
   have hxroute : x ∈ chainRouteIdx
-      (Tile.Construction.Chain.ProbeTailScheduleEntryPieces.chainParts (Tile.Construction.Model.PayloadScale.r5C n) (Tile.Construction.Model.PayloadScale.r5M n)) := by
-    simpa [Tile.Construction.Probe.ScheduleIdx.chainIdx, Tile.Construction.Chain.ProbeTailScheduleEntryPieces.chainParts] using hx
+      (Tile.Construction.Chain.ProbeTailScheduleEntryPieces.chainParts
+          (Tile.Construction.Model.PayloadScale.r5C n) (Tile.Construction.Model.PayloadScale.r5M
+          n)) := by
+    simpa [Tile.Construction.Probe.ScheduleIdx.chainIdx,
+        Tile.Construction.Chain.ProbeTailScheduleEntryPieces.chainParts] using hx
   have hyz := Tile.Construction.Intake.LaneExtra.chainRouteIdx_box _ x hxroute
   have hscale := Tile.Construction.Chain.RegionOwned.scale_facts n
   refine ⟨⟨Tile.Construction.Model.PayloadScale.r5C_le_Lz n, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_⟩
   · omega
-  all_goals (simp only [Tile.Construction.Intake.LaneExtra.keyPos_0, Tile.Construction.Intake.LaneExtra.keyPos_1,
+  all_goals (simp only [Tile.Construction.Intake.LaneExtra.keyPos_0,
+      Tile.Construction.Intake.LaneExtra.keyPos_1,
     Tile.Construction.Intake.LaneExtra.keyPos_2]; omega)
 
 /-- The receiver-family cells of `c`. -/
@@ -139,7 +150,8 @@ def recvOwn (n : ℕ) (c : Macro) : Set Cell := deepLane n c ∪ chainLane n c
 /-- **The seam field, unconditionally**: no crossing cell of any sender is a
 receiver-family cell (so `cross_recv_hand` holds vacuously). -/
 theorem cross_not_recv (n : ℕ) (b c : Macro) (p : Cell)
-    (hp : p ∈ crossCells n (Tile.Construction.Chain.CrossSplit.passTemplates n) b) (hr : p ∈ recvOwn n c) :
+    (hp : p ∈ crossCells n (Tile.Construction.Chain.CrossSplit.passTemplates n) b)
+        (hr : p ∈ recvOwn n c) :
     False := by
   rcases hr with ⟨e, -, q, hb, hy, rfl⟩ | ⟨e, -, x, hx, rfl⟩
   · exact Tile.Construction.Chain.RegionOwned.deep_not_cross hb hy e _ b hp

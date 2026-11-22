@@ -219,7 +219,8 @@ theorem tmpl_cell_mem {K : CKind} {t : ℤ × ℤ × ℤ × ℕ} (ht : t ∈ cha
 /-- The chain templates are polylines through their turning points, so their box is read off
 the corners. -/
 theorem chainTmpl_box (K : CKind) : (chainTmpl K).all (yzBox 2) = true := by
-  have hc : ∀ c ∈ Tile.Construction.Chain.Chain.chainTurns K, Segments.InReg (-100) 100 2 30 (-20) 20 c := by
+  have hc : ∀ c ∈ Tile.Construction.Chain.Chain.chainTurns K,
+      Segments.InReg (-100) 100 2 30 (-20) 20 c := by
     cases K <;> simp [Tile.Construction.Chain.Chain.chainTurns, Segments.InReg]
   refine List.all_eq_true.mpr fun e he => ?_
   have hr := SegmentCorners.polyline_inReg hc _ (tmpl_cell_mem he)
@@ -227,12 +228,14 @@ theorem chainTmpl_box (K : CKind) : (chainTmpl K).all (yzBox 2) = true := by
   obtain ⟨-, -, h3, h4, h5, h6⟩ := hr
   exact decide_eq_true ⟨h3, h4, h5, h6⟩
 
-theorem resetTail_box (p : Tile.Construction.Prefix.Q6serGen.Parity) : (Tile.Construction.Prefix.Q6serGen.resetTail p).all (yzBox 2) = true :=
+theorem resetTail_box (p : Tile.Construction.Prefix.Q6serGen.Parity) :
+    (Tile.Construction.Prefix.Q6serGen.resetTail p).all (yzBox 2) = true :=
   List.all_eq_true.mpr fun e he => by
     obtain ⟨-, -, h3, h4, h5, h6⟩ := Tile.Construction.Prefix.Q6serGen.resetTail_cells he
     exact decide_eq_true ⟨h3, by omega, by omega, by omega⟩
 
-theorem resetHead_box (p : Tile.Construction.Prefix.Q6serGen.Parity) : (Tile.Construction.Prefix.Q6serGen.resetHead p).all (yzBox 2) = true :=
+theorem resetHead_box (p : Tile.Construction.Prefix.Q6serGen.Parity) :
+    (Tile.Construction.Prefix.Q6serGen.resetHead p).all (yzBox 2) = true :=
   List.all_eq_true.mpr fun e he => by
     obtain ⟨-, -, h3, h4, h5, h6⟩ := Tile.Construction.Prefix.Q6serGen.resetHead_cells he
     exact decide_eq_true ⟨by omega, by omega, by omega, by omega⟩
@@ -262,27 +265,32 @@ theorem chainRouteIdx_box : ∀ (L : List (CKind × ℤ)) (e : IdxEntry), e ∈ 
       rcases h with ⟨t, ht, rfl⟩ | h
       · have hb := List.all_eq_true.mp (chainTmpl_box part.1) t ht
         simp only [yzBox, decide_eq_true_eq] at hb
-        simp only [addKey, Tile.Construction.Chain.Chain.Entry.cell, Tile.Construction.Chain.Chain.col]
+        simp only [addKey, Tile.Construction.Chain.Chain.Entry.cell,
+            Tile.Construction.Chain.Chain.col]
         omega
       · exact chainRouteIdx_box L e h
 
-theorem probePassIdx_yz (p : Tile.Construction.Prefix.Q6serGen.Parity) (v : Key) (s0 : Tile.Construction.Prefix.Q6serGen.PState)
+theorem probePassIdx_yz (p : Tile.Construction.Prefix.Q6serGen.Parity) (v : Key)
+    (s0 : Tile.Construction.Prefix.Q6serGen.PState)
     (word : List Bool) (e : IdxEntry) (he : e ∈ probePassIdx p v s0 word) :
     v.2.1 - 1 ≤ e.1.2.1 ∧ e.1.2.1 ≤ v.2.1 + 30 ∧ v.2.2 - 20 ≤ e.1.2.2 ∧
       e.1.2.2 ≤ v.2.2 + 20 := by
   have he' : e ∈ passKeys (fun s b => (Tile.Construction.Prefix.Q6serGen.pdelta s b).2)
-      (fun s b => shiftEntries v ((pgeomK (Tile.Construction.Prefix.Q6serGen.pgeoOf p s b)).zip (Tile.Construction.Prefix.Q6serGen.pidx p s b)))
+      (fun s b => shiftEntries v ((pgeomK (Tile.Construction.Prefix.Q6serGen.pgeoOf p s b)).zip
+          (Tile.Construction.Prefix.Q6serGen.pidx p s b)))
       (fun k => ((-32 * (k:ℤ), 0, 0) : Key)) s0 word := he
   obtain ⟨j, hj, s', b', t, ht, rfl⟩ := mem_passKeys _ _ _ s0 word e he'
   simp only [shiftEntries, List.mem_map] at ht
   obtain ⟨u, hu, rfl⟩ := ht
   have hg := fst_mem_zip _ _ u hu
-  have hb := List.all_eq_true.mp (pgeomK_box (Tile.Construction.Prefix.Q6serGen.pgeoOf p s' b')) u.1 hg
+  have hb := List.all_eq_true.mp (pgeomK_box (Tile.Construction.Prefix.Q6serGen.pgeoOf p s' b')) u.1
+      hg
   simp only [decide_eq_true_eq] at hb
   simp only [addKey]
   omega
 
-theorem resetIdx_yz (p : Tile.Construction.Prefix.Q6serGen.Parity) (n : ℕ) (e : IdxEntry) (he : e ∈ resetIdx p n) :
+theorem resetIdx_yz (p : Tile.Construction.Prefix.Q6serGen.Parity) (n : ℕ) (e : IdxEntry)
+    (he : e ∈ resetIdx p n) :
     2 ≤ e.1.2.1 ∧ e.1.2.1 ≤ 30 ∧ -20 ≤ e.1.2.2 ∧ e.1.2.2 ≤ 20 := by
   simp only [resetIdx, List.mem_append] at he
   rcases he with (hTail | hCols) | hHead
@@ -302,13 +310,15 @@ theorem resetIdx_yz (p : Tile.Construction.Prefix.Q6serGen.Parity) (n : ℕ) (e 
     obtain ⟨w, hw, rfl⟩ := ht
     have hb := List.all_eq_true.mp (colT_box p s') w hw
     simp only [yzBox, decide_eq_true_eq] at hb
-    simp only [addKey, Tile.Construction.Chain.Chain.col, entryIdx, Tile.Construction.Chain.Chain.Entry.cell]
+    simp only [addKey, Tile.Construction.Chain.Chain.col, entryIdx,
+        Tile.Construction.Chain.Chain.Entry.cell]
     omega
   · simp only [shiftEntries, List.map_map, Function.comp, List.mem_map] at hHead
     obtain ⟨w, hw, rfl⟩ := hHead
     have hb := List.all_eq_true.mp (resetHead_box p) w hw
     simp only [yzBox, decide_eq_true_eq] at hb
-    simp only [addKey, Tile.Construction.Chain.Chain.col, entryIdx, Tile.Construction.Chain.Chain.Entry.cell]
+    simp only [addKey, Tile.Construction.Chain.Chain.col, entryIdx,
+        Tile.Construction.Chain.Chain.Entry.cell]
     omega
 
 theorem roundIdx_yz (C M : ℕ) (ds : List Bool) (k : ℕ) (e : IdxEntry)
@@ -438,7 +448,8 @@ theorem allRes_quiet {t : ℤ × ℤ × ℤ × ℕ}
     exact not_yzHit (by omega)
 
 theorem tmpl_regions {K : CKind} {rs : List SegmentCorners.Bounds}
-    (hK : SegmentCorners.PairsIn rs (Tile.Construction.Chain.Chain.chainTurns K)) {t : ℤ × ℤ × ℤ × ℕ}
+    (hK : SegmentCorners.PairsIn rs (Tile.Construction.Chain.Chain.chainTurns K))
+        {t : ℤ × ℤ × ℤ × ℕ}
     (ht : t ∈ chainTmpl K) : ∃ r ∈ rs, SegmentCorners.InBounds r (t.1, t.2.1, t.2.2.1) :=
   SegmentCorners.polyline_pairsIn _ hK _ (tmpl_cell_mem ht)
 

@@ -15,26 +15,29 @@ The receiver CHAIN list is the lane image of the intrinsic annotated CHAIN walk
 `Tile.Construction.Chain.ProbeTailRouteChain.walkA C M` (`chain_moves_walk`): every move is
 `(context.place a.pos, renderS side (nodeTile a.node))` for an annotated occurrence `a` whose
 node is a CHAIN role `r` (`routeA_role`), and the seam repair fixes the framed role tile
-(`Tile.Construction.Chain.Render.role_fixed`), so the installed tile is `Tile.Construction.Frames.Frozen.tile turn (faces r)`.
+(`Tile.Construction.Chain.Render.role_fixed`), so the installed tile is
+`Tile.Construction.Frames.Frozen.tile turn (faces r)`.
 
 The frame-zero walk with its PROBE exit is route-certified in a unit-strength system over the
 CHAIN stock relative to the real CHAIN blockers
-(`Tile.Construction.Chain.ProbeTailRouteChain.chain_routeOK_source_with_exit`).  Its step at index `i` gives the exit
-face, whose only stock receiver is the next walk tile, and puts every other face either at a
-CHAIN blocker or an earlier walk cell, or at a face without any stock receiver
+(`Tile.Construction.Chain.ProbeTailRouteChain.chain_routeOK_source_with_exit`).  Its step at index
+`i` gives the exit face, whose only stock receiver is the next walk tile, and puts every other face
+either at a CHAIN blocker or an earlier walk cell, or at a face without any stock receiver
 (`zero_step`).  The input face of every walk occurrence looks at a CHAIN blocker or an earlier
-walk cell (`walk_entry`, the same induction as `Tile.Construction.Chain.ProbeTailRouteChain.lift_route`).
+walk cell (`walk_entry`, the same induction as
+`Tile.Construction.Chain.ProbeTailRouteChain.lift_route`).
 
 **Receiver contact** (`chain_contact`).  A positive whole-U* contact of the installed role on
 the image of face `d` is
 
 * on the input face: the neighbour is a CHAIN need or a source-earlier CHAIN move;
 * on an output face `(d, w)`: the typed receiver `q` of `w` is the only stock receiver of that
-  face (`Tile.Construction.Prefix.ProbeTailRouteChainReceiver.indexedIncoming_eq_node`); the route step makes the face
-  blocked, or the exit face whose receiver is the next walk tile.  In the latter case the
-  whole-U* receiver is the framed `q` (`Tile.Construction.Chain.ReceiverRefinement.private_output_receiver`;
-  the reset entry is never an output and the PROBE launch would make the next walk tile the
-  exit tile, impossible for a CHAIN role).
+  face (`Tile.Construction.Prefix.ProbeTailRouteChainReceiver.indexedIncoming_eq_node`); the route
+  step makes the face blocked, or the exit face whose receiver is the next walk tile.  In the latter
+  case the whole-U* receiver is the framed `q`
+  (`Tile.Construction.Chain.ReceiverRefinement.private_output_receiver`; the reset entry is never an
+  output and the PROBE launch would make the next walk tile the exit tile, impossible for a CHAIN
+  role).
 
 Hence every positive contact of a non-terminal CHAIN role is a CHAIN need, a source-earlier
 CHAIN move, or the next CHAIN move with its full tile.  The fork geometry (losing fork branches
@@ -48,20 +51,29 @@ namespace Tile.Construction.Chain.Registration
 
 open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
 open Tile.Gadgets.Competition Tile.Gadgets.CertifiedRouteFromRouteOK
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep Tile.Construction.Select.SeamLifts
-open Tile.Construction.Select.InteriorLift Tile.Construction.Tower.PredCell Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
-open Tile.Construction.Chain.ProbeTailRouteChain (Ann walkA walkMovesT exitT exitA WalkRel NodeRel EntryBlocked
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Select.SeamLifts
+open Tile.Construction.Select.InteriorLift Tile.Construction.Tower.PredCell
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Chain.ProbeTailRouteChain (Ann walkA walkMovesT exitT exitA WalkRel NodeRel
+    EntryBlocked
   chainBlockers lift_local routeA pmA)
-open Tile.Construction.Prefix.ProbeTailRouteChainReceiver (Node nodeTile nodeInF nodeInW recv chainExitStock exitTileT)
+open Tile.Construction.Prefix.ProbeTailRouteChainReceiver
+    (Node nodeTile nodeInF nodeInW recv chainExitStock exitTileT)
 open Tile.Construction.Prefix.ProbeTailRouteChainWire (W spellW)
 open Tile.Construction.Family.OwnedFrame (turnJ)
 
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 /-! ## 1. The frame-zero source system and the route step -/
 
@@ -109,11 +121,13 @@ theorem walk_role (n m : ℕ) (k : ℕ) (hk : k < (walkA n m).length) :
 annotated occurrence looks at a CHAIN blocker or at an earlier walk cell. -/
 theorem entry_prefix (S : System 3 String) (hstock : S.tileSet = chainExitStock)
     (hstrength : ∀ l, 0 < S.glue.strength l)
-    (exitN : PhysicalMove 3 Tile.Construction.Prefix.Q6serGen.Label) (exitA' : Ann) (hexit : NodeRel exitN exitA') :
+    (exitN : PhysicalMove 3 Tile.Construction.Prefix.Q6serGen.Label) (exitA' : Ann)
+        (hexit : NodeRel exitN exitA') :
     ∀ (nums : List (PhysicalMove 3 Tile.Construction.Prefix.Q6serGen.Label)) (anns : List Ann)
       (occ : Finset (Position 3)),
       List.Forall₂ WalkRel nums anns →
-      RouteOK Tile.Construction.Native.ProbeTailLawU.refP5 Tile.Construction.Chain.Chain.idx occ (nums ++ [exitN]) →
+      RouteOK Tile.Construction.Native.ProbeTailLawU.refP5 Tile.Construction.Chain.Chain.idx occ
+          (nums ++ [exitN]) →
       EntryBlocked occ anns →
       ∀ (k : ℕ) (hk : k < anns.length),
         nbr (anns[k]).pos (nodeInF (anns[k]).node) ∈ occ ∨
@@ -166,10 +180,14 @@ theorem walk_entry (n m : ℕ) (k : ℕ) (hk : k < (walkA n m).length) :
     nbr ((walkA n m)[k]).pos (nodeInF ((walkA n m)[k]).node) ∈ chainBlockers n m ∨
       nbr ((walkA n m)[k]).pos (nodeInF ((walkA n m)[k]).node) ∈
         ((walkA n m).take k).map Ann.pos := by
-  have hnum := Tile.Construction.Chain.Chain.chain_routeOK Tile.Construction.Native.ProbeTailLawU.refP5 Tile.Construction.Native.ProbeTailLawU.refP5_glue n m
+  have hnum := Tile.Construction.Chain.Chain.chain_routeOK
+      Tile.Construction.Native.ProbeTailLawU.refP5 Tile.Construction.Native.ProbeTailLawU.refP5_glue
+      n m
   rw [Tile.Construction.Chain.Chain.route_full] at hnum
-  exact entry_prefix zeroSystem rfl zero_strength (Tile.Construction.Chain.Chain.exitMove n m) (exitA n m)
-    (Tile.Construction.Chain.ProbeTailRouteChain.exit_rel n m) (Tile.Construction.Chain.Chain.walkMoves n m) (walkA n m)
+  exact entry_prefix zeroSystem rfl zero_strength (Tile.Construction.Chain.Chain.exitMove n m)
+      (exitA n m)
+    (Tile.Construction.Chain.ProbeTailRouteChain.exit_rel n m)
+        (Tile.Construction.Chain.Chain.walkMoves n m) (walkA n m)
     (chainBlockers n m) (Tile.Construction.Chain.ProbeTailRouteChain.walk_alignment n m) hnum
     (Tile.Construction.Chain.ProbeTailRouteChain.walk_entry_blocked n m) k hk
 
@@ -179,14 +197,16 @@ theorem zero_step (n m i : ℕ) (hi : i + 1 < (walkA n m).length) :
       LocalStepOK zeroSystem (canonicalIndex zeroSystem.tileSet) occ
         ⟨((walkA n m)[i]'(by omega)).move, out, ((walkA n m)[i + 1]'hi).move⟩ ∧
       ∀ p ∈ occ, p ∈ chainBlockers n m ∨ p ∈ ((walkA n m).take i).map Ann.pos := by
-  have hroute := Tile.Construction.Chain.ProbeTailRouteChain.chain_routeOK_source_with_exit zeroSystem rfl
+  have hroute := Tile.Construction.Chain.ProbeTailRouteChain.chain_routeOK_source_with_exit
+      zeroSystem rfl
     zero_strength n m
   have hlen : (walkMovesT n m).length = (walkA n m).length := List.length_map _
   have hL : i + 1 < (walkMovesT n m ++ [exitT n m]).length := by
     rw [List.length_append, hlen]
     simp only [List.length_singleton]
     omega
-  obtain ⟨occ, out, hstep, hocc⟩ := Tile.Construction.Return.RetRegistration.routeOK_step_occ _ _ i hL hroute
+  obtain ⟨occ, out, hstep, hocc⟩ := Tile.Construction.Return.RetRegistration.routeOK_step_occ _ _ i
+      hL hroute
   have h1 : (walkMovesT n m ++ [exitT n m])[i]'(by omega) =
       ((walkA n m)[i]'(by omega)).move := by
     rw [List.getElem_append_left (by omega)]
@@ -211,18 +231,22 @@ theorem zero_step (n m i : ℕ) (hi : i + 1 < (walkA n m).length) :
 /-- **Frame-zero contact of a non-terminal walk role on an output face.** The output face is
 blocked, or it is the step's exit face: the next walk cell, whose tile is the typed receiver. -/
 theorem zero_contact (n m i : ℕ) (hi : i + 1 < (walkA n m).length)
-    (r : Tile.Construction.Passes.Lift.ChainStock.Role) (hr : ((walkA n m)[i]'(by omega)).node = .role r)
-    (d : Direction 3) (w : W) (hprod : Tile.Construction.Passes.Lift.ChainStock.faces r d = some (spellW w))
+    (r : Tile.Construction.Passes.Lift.ChainStock.Role)
+        (hr : ((walkA n m)[i]'(by omega)).node = .role r)
+    (d : Direction 3) (w : W) (hprod : Tile.Construction.Passes.Lift.ChainStock.faces r d =
+        some (spellW w))
     (q : Node) (hq : recv w = some q) (hqw : nodeInW q = w) (hqf : nodeInF q = d.opposite) :
     (nbr ((walkA n m)[i]'(by omega)).pos d ∈ chainBlockers n m ∨
       nbr ((walkA n m)[i]'(by omega)).pos d ∈ ((walkA n m).take i).map Ann.pos) ∨
     (nbr ((walkA n m)[i]'(by omega)).pos d = ((walkA n m)[i + 1]'hi).pos ∧
       nodeTile q = nodeTile ((walkA n m)[i + 1]'hi).node) := by
   obtain ⟨occ, out, hstep, hocc⟩ := zero_step n m i hi
-  have hinc := Tile.Construction.Prefix.ProbeTailRouteChainReceiver.indexedIncoming_eq_node zeroSystem rfl
+  have hinc := Tile.Construction.Prefix.ProbeTailRouteChainReceiver.indexedIncoming_eq_node
+      zeroSystem rfl
     zero_strength hprod hq hqw hqf
   obtain ⟨hadj, -, hfwd, hlat⟩ := hstep
-  have htile : (((walkA n m)[i]'(by omega)).move).2 = Tile.Construction.Passes.Lift.ChainStock.faces r := by
+  have htile : (((walkA n m)[i]'(by omega)).move).2 =
+      Tile.Construction.Passes.Lift.ChainStock.faces r := by
     change nodeTile ((walkA n m)[i]'(by omega)).node = _
     rw [hr]
     rfl
@@ -245,7 +269,8 @@ variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.
 
 theorem chain_moves_walk (context : ReceiverContext code) :
     context.chainMoves = (walkA context.C context.M).map
-      (fun a => (context.place a.pos, Tile.Construction.Prefix.ProbeTailDrivers.renderS context.side (nodeTile a.node))) := by
+      (fun a => (context.place a.pos, Tile.Construction.Prefix.ProbeTailDrivers.renderS context.side
+                  (nodeTile a.node))) := by
   rw [Tile.Construction.Chain.Render.chainMoves_eq]
   unfold walkMovesT
   rw [List.map_map]
@@ -267,9 +292,11 @@ theorem chain_get (context : ReceiverContext code) (k : ℕ)
   exact Option.some.inj h
 
 /-- The installed tile of a CHAIN role is its framed role tile. -/
-theorem render_role (context : ReceiverContext code) (r : Tile.Construction.Passes.Lift.ChainStock.Role) :
+theorem render_role (context : ReceiverContext code)
+    (r : Tile.Construction.Passes.Lift.ChainStock.Role) :
     Tile.Construction.Prefix.ProbeTailDrivers.renderS context.side (nodeTile (.role r)) =
-      Tile.Construction.Frames.Frozen.tile context.turn (Tile.Construction.Passes.Lift.ChainStock.faces r) :=
+      Tile.Construction.Frames.Frozen.tile context.turn
+          (Tile.Construction.Passes.Lift.ChainStock.faces r) :=
   Tile.Construction.Chain.Render.role_fixed (context.side + 2) r
 
 theorem place_nbr (context : ReceiverContext code) (p : Position 3) (d : Direction 3) :
@@ -331,7 +358,8 @@ theorem chain_contact (context : ReceiverContext code) (i : Fin context.chainMov
   obtain ⟨r', hr'⟩ := walk_role context.C context.M (i.val + 1) hwi
   have hparent : (ReceiverRole.chain i : ReceiverRole hcode hseed context).move =
       (context.place ((walkA context.C context.M)[i.val]'(by omega)).pos,
-        Tile.Construction.Frames.Frozen.tile context.turn (Tile.Construction.Passes.Lift.ChainStock.faces r)) := by
+        Tile.Construction.Frames.Frozen.tile context.turn
+            (Tile.Construction.Passes.Lift.ChainStock.faces r)) := by
     change context.chainMoves.get i = _
     rw [List.get_eq_getElem, chain_get context i.val i.isLt, hr, render_role]
   rw [hparent] at hpos ⊢
@@ -339,14 +367,16 @@ theorem chain_contact (context : ReceiverContext code) (i : Fin context.chainMov
   obtain ⟨d, rfl⟩ : ∃ d : Direction 3, e = turnJ context.turn d :=
     ⟨(turnJ context.turn).symm e, by simp⟩
   rw [place_nbr]
-  obtain ⟨label, parentFace, _⟩ := Tile.Construction.Orientation.Projection.positive_faces _ _ _ hpos
+  obtain ⟨label, parentFace, _⟩ := Tile.Construction.Orientation.Projection.positive_faces _ _ _
+      hpos
   rw [Tile.Construction.Family.OwnedFrame.tile_face] at parentFace
   obtain ⟨l0, hl0, -⟩ := Option.map_eq_some_iff.mp parentFace
   have hl0' := hl0
   rw [Tile.Construction.Prefix.ProbeTailRouteChainTyped.faces_eq] at hl0'
   change ((Tile.Construction.Prefix.ProbeTailRouteChainTyped.TW r) d).map spellW = some l0 at hl0'
   obtain ⟨w, hw, rfl⟩ := Option.map_eq_some_iff.mp hl0'
-  rcases Tile.Construction.Prefix.ProbeTailRouteChainTyped.ioT_cases _ _ _ _ _ hw with ⟨hin, -⟩ | hout
+  rcases Tile.Construction.Prefix.ProbeTailRouteChainTyped.ioT_cases _ _ _ _ _ hw with
+      ⟨hin, -⟩ | hout
   · -- the input face
     left
     have hentry := walk_entry context.C context.M i.val (by omega)
@@ -355,7 +385,8 @@ theorem chain_contact (context : ReceiverContext code) (i : Fin context.chainMov
       nbr _ (Tile.Construction.Prefix.ProbeTailRouteChainTyped.inF r) ∈ _ at hentry
     rw [← hin] at hentry
     exact frame_blocked_mem_Blk context i _ hentry
-  · obtain ⟨q, hq, hqw, hqf⟩ := Tile.Construction.Prefix.ProbeTailRouteChainReceiver.output_target hout
+  · obtain ⟨q, hq, hqw, hqf⟩ := Tile.Construction.Prefix.ProbeTailRouteChainReceiver.output_target
+      hout
     rcases zero_contact context.C context.M i.val hwi r hr d w hl0 q hq hqw hqf with
       hblk | ⟨hposEq, htileEq⟩
     · left
@@ -363,7 +394,8 @@ theorem chain_contact (context : ReceiverContext code) (i : Fin context.chainMov
     · rcases Tile.Construction.Prefix.ProbeTailChainPrivateWire.wire_classification w with priv | reset | launch
       · right
         obtain ⟨target, htarget, -, -, hxt⟩ :=
-          Tile.Construction.Chain.ReceiverRefinement.private_output_receiver context.turn r d w priv hl0
+          Tile.Construction.Chain.ReceiverRefinement.private_output_receiver context.turn r d w priv
+              hl0
             hout x hx hpos
         have hqt : q = target := Option.some.inj (hq.symm.trans htarget)
         refine ⟨.chain ⟨i.val + 1, hnext⟩, ReceiverEdge.chain i ⟨i.val + 1, hnext⟩ rfl, ?_⟩

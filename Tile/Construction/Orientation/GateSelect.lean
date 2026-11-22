@@ -38,9 +38,11 @@ open Tile.Construction.Passes.Out.OutgoingSource.PaperStatic (nonblankStock)
 
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
   Tile.Construction.Select.Select.Data.stock Tile.Construction.Select.Select.Data.rows
-  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory Tile.Construction.Passes.Delay.DepositRepairStock.E
+  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+      Tile.Construction.Passes.Delay.DepositRepairStock.E
   Tile.Construction.Passes.Delay.DepositRepairStock.N
 
 /-! A. The actual header child occurrence: rowOf, index 1, original LN slot. -/
@@ -90,7 +92,8 @@ theorem nextOccurrence_pred (k : Fin 4) :
 
 private theorem sigma_inv (k : Fin 4) (d : Direction 3) :
     (Tile.Construction.Return.KeyedFibre.σ k).symm (σk k d) = d := by
-  change (Tile.Construction.Return.KeyedFibre.σ k).symm ((Tile.Construction.Return.KeyedFibre.σ k) d) = d
+  change (Tile.Construction.Return.KeyedFibre.σ k).symm
+      ((Tile.Construction.Return.KeyedFibre.σ k) d) = d
   exact Equiv.symm_apply_apply _ _
 
 theorem extra_receiver (k : Fin 4) (key : Key)
@@ -163,13 +166,15 @@ theorem keyed_nonlaunch_receiver
         (Direction.opposite_ne_self (Tile.Construction.Passes.Out.BtermLiftJ.inDir p)
           (hout.symm.trans hdopp))
   · exact False.elim
-      (Tile.Construction.Orientation.SelectKeyedContact.outgoing_ne_tail_zero idx.role d p hf hne hp0)
+      (Tile.Construction.Orientation.SelectKeyedContact.outgoing_ne_tail_zero idx.role d p hf hne
+          hp0)
 
 /-! D. Carrier base: every actual even occurrence is a nonblank U* tile. -/
 
 private theorem even_label_BF (k : Fin 4) (t : Tile.Construction.Select.Select.PTile)
     (ht : t ∈ (tab k).base.data.stock) (d : Direction 3) (l : Label)
-    (hl : t d = some l) : Tile.Construction.Labels.SelExhaustion.DigitBF k (Tile.Construction.Select.Fibres.rlab k l) := by
+    (hl : t d = some l) : Tile.Construction.Labels.SelExhaustion.DigitBF k
+        (Tile.Construction.Select.Fibres.rlab k l) := by
   have hs : Tile.Construction.Select.Fibres.StockLabel k l := by
     refine ⟨t, ?_, d, hl⟩
     rw [← Tile.Construction.Orientation.CertSelNativeProved.tab_data k]
@@ -182,7 +187,8 @@ private theorem even_label_BF (k : Fin 4) (t : Tile.Construction.Select.Select.P
 theorem occurrence_member_star {k : Fin 4} (o : EvenOccurrence k) :
     o.tile ∈ starInventory.stock := by
   obtain ⟨l, hl⟩ := Tile.Construction.Orientation.SelectInput.source_input_exists o
-  have hf : o.tile o.pred = some (Tile.Construction.Select.Fibres.rlab k l) := o.input_of_source l hl
+  have hf : o.tile o.pred = some (Tile.Construction.Select.Fibres.rlab k l) :=
+      o.input_of_source l hl
   have hbf := even_label_BF k o.sourceTile o.source_mem o.sourcePred l hl
   have hU0 : o.tile ∈ Tile.Construction.Labels.Inventory.r5Inventory.stock :=
     Tile.Construction.Family.Inventory.mem_stock.mpr ⟨.cbp k, o.owning⟩
@@ -190,12 +196,14 @@ theorem occurrence_member_star {k : Fin 4} (o : EvenOccurrence k) :
     intro hdel
     obtain ⟨j, parity, _, he⟩ := (Tile.Construction.FrameZero.ApexSeamRepair.delete6_iff _).mp hdel
     rw [he] at hf
-    have hb : Tile.Construction.FrameZero.ApexSeamRepair.bfChars <+: (Tile.Construction.Select.Fibres.rlab k l).toList := by
+    have hb : Tile.Construction.FrameZero.ApexSeamRepair.bfChars <+:
+        (Tile.Construction.Select.Fibres.rlab k l).toList := by
       change Tile.Construction.Labels.SelExhaustion.BFNs (Tile.Construction.Select.Fibres.rlab k l)
       exact hbf.BFNs
     exact Tile.Construction.FrameZero.ApexSeamRepair.oldFork_face_not_BF j parity _ _ hf hb
   have hU5 : o.tile ∈ Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock :=
-    (Tile.Construction.FrameZero.ApexSeamRepair.mem_r5InventorySeam_stock_iff _).mpr (Or.inl ⟨hU0, hkeep⟩)
+    (Tile.Construction.FrameZero.ApexSeamRepair.mem_r5InventorySeam_stock_iff _).mpr
+        (Or.inl ⟨hU0, hkeep⟩)
   exact Tile.Construction.Passes.Delay.DepositRepairStock.old_mem_star _ hU5
     (Tile.Construction.Orientation.SelectHeader.cbp_not_E k o.tile o.owning)
 
@@ -237,7 +245,8 @@ theorem input_exists : ∀ s : Src, ∃ l, tileRaw s (input s) = some l
   | .header turn => ⟨_, Tile.Construction.Orientation.GateContacts.header_input turn⟩
   | .station _ o => Tile.Construction.Orientation.SelectInput.input_exists o
   | .extra k key => ⟨_, Tile.Construction.Orientation.SelectExtras.input_face k key⟩
-  | .keyed k key r => ⟨_, Tile.Construction.Orientation.SelectKeyedRoles.input_face k ⟨false, key, r⟩⟩
+  | .keyed k key r => ⟨_, Tile.Construction.Orientation.SelectKeyedRoles.input_face k
+      ⟨false, key, r⟩⟩
 
 theorem hin (s : Src) : (tileRaw s (input s)).isSome = true := by
   obtain ⟨l, hl⟩ := input_exists s
@@ -295,10 +304,12 @@ theorem gate_case (turn : Fin 4) : Case (.gate (.gate turn)) := by
 
 theorem side_case (side outer : Fin 4) : Case (.gate (.side side outer)) := by
   intro u e hu hp
-  rcases Tile.Construction.Orientation.GateContacts.bgate_side_positive_contact side outer u e hu hp with
+  rcases Tile.Construction.Orientation.GateContacts.bgate_side_positive_contact side outer u e hu hp
+      with
     h | ⟨ht, hd⟩
   · exact Or.inl h.1
-  · exact Or.inr ⟨.header (Tile.Construction.Frames.FrozenBgateSides.totalFrame side outer), ht.symm, hd⟩
+  · exact Or.inr ⟨.header (Tile.Construction.Frames.FrozenBgateSides.totalFrame side outer),
+      ht.symm, hd⟩
 
 theorem header_case (turn : Fin 4) : Case (.header turn) := by
   intro u e hu hp

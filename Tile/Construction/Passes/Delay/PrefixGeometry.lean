@@ -116,7 +116,8 @@ theorem tail_nodup (x y z : Int) (hz : 0 ≤ z ∧ z ≤ 1) :
 /-- The final excursion is simple for every permitted deposit height.
 The final-key invariant has already fixed its bit and first-pass flags. -/
 theorem final_excursion_nodup (v : Int) (hv : 1 ≤ v ∧ v ≤ 17) :
-    (polyline (Tile.Construction.Passes.Delay.StructuralRouteGeometry.excursionCorners 31 0 v true false true)).Nodup := by
+    (polyline (Tile.Construction.Passes.Delay.StructuralRouteGeometry.excursionCorners 31 0 v true
+        false true)).Nodup := by
   dsimp [Tile.Construction.Passes.Delay.StructuralRouteGeometry.excursionCorners]
   simp only [polyline, List.cons_append, List.drop_succ_cons, List.drop_zero, List.append_nil]
   simp only [List.nodup_cons, List.nodup_append', axisSegment_nodup,
@@ -127,7 +128,8 @@ theorem final_excursion_nodup (v : Int) (hv : 1 ≤ v ∧ v ≤ 17) :
      have hb := axisSegment_mem _ _ _ hm
      clear hm
      norm_num at hb <;>
-     (try split_ifs at hb) <;> simp only [InSegment, Prod.ext_iff] at hb <;> norm_num at * <;> omega)
+     (try split_ifs at hb) <;> simp only [InSegment, Prod.ext_iff]
+                                 at hb <;> norm_num at * <;> omega)
   | (apply List.disjoint_left.mpr
      intro q hq hr
      have hb := axisSegment_mem _ _ _ hq
@@ -141,11 +143,14 @@ theorem final_excursion_nodup (v : Int) (hv : 1 ≤ v ∧ v ≤ 17) :
 the common tail is simple. The bit enters only through a bounded integer
 coordinate; no bit-specific path is expanded. -/
 theorem continuing_plain_nodup (v : Int) (bit : Bool) (hv : 1 ≤ v ∧ v ≤ 17) :
-    (polyline (Tile.Construction.Passes.Delay.StructuralRouteGeometry.excursionCorners 31 0 v bit false false) ++
-      (Tile.Construction.Passes.Delay.StructuralRouteGeometry.tailPoints 31 0 true).drop 1).Nodup := by
+    (polyline (Tile.Construction.Passes.Delay.StructuralRouteGeometry.excursionCorners 31 0 v bit
+        false false) ++
+      (Tile.Construction.Passes.Delay.StructuralRouteGeometry.tailPoints 31 0 true).drop
+          1).Nodup := by
   have hb : 0 ≤ (if bit then (0 : Int) else 1) ∧
       (if bit then (0 : Int) else 1) ≤ 1 := by split_ifs <;> norm_num
-  dsimp [Tile.Construction.Passes.Delay.StructuralRouteGeometry.excursionCorners, Tile.Construction.Passes.Delay.StructuralRouteGeometry.tailPoints]
+  dsimp [Tile.Construction.Passes.Delay.StructuralRouteGeometry.excursionCorners,
+      Tile.Construction.Passes.Delay.StructuralRouteGeometry.tailPoints]
   generalize he : (if bit then (0 : Int) else 1) = b at hb ⊢
   simp only [polyline, List.cons_append, List.drop_succ_cons, List.drop_zero, List.append_nil]
   simp only [List.nodup_cons, List.nodup_append', axisSegment_nodup,
@@ -170,11 +175,14 @@ theorem continuing_plain_nodup (v : Int) (bit : Bool) (hv : 1 ≤ v ∧ v ≤ 17
 /-- The first-pass detour is simple at its controller-mandated height 17.
 Its held bit is still represented by one bounded integer coordinate. -/
 theorem continuing_first_nodup (bit : Bool) :
-    (polyline (Tile.Construction.Passes.Delay.StructuralRouteGeometry.excursionCorners 31 0 17 bit true false) ++
-      (Tile.Construction.Passes.Delay.StructuralRouteGeometry.tailPoints 31 0 true).drop 1).Nodup := by
+    (polyline (Tile.Construction.Passes.Delay.StructuralRouteGeometry.excursionCorners 31 0 17 bit
+        true false) ++
+      (Tile.Construction.Passes.Delay.StructuralRouteGeometry.tailPoints 31 0 true).drop
+          1).Nodup := by
   have hb : 0 ≤ (if bit then (0 : Int) else 1) ∧
       (if bit then (0 : Int) else 1) ≤ 1 := by split_ifs <;> norm_num
-  dsimp [Tile.Construction.Passes.Delay.StructuralRouteGeometry.excursionCorners, Tile.Construction.Passes.Delay.StructuralRouteGeometry.tailPoints]
+  dsimp [Tile.Construction.Passes.Delay.StructuralRouteGeometry.excursionCorners,
+      Tile.Construction.Passes.Delay.StructuralRouteGeometry.tailPoints]
   generalize he : (if bit then (0 : Int) else 1) = b at hb ⊢
   simp only [polyline, List.cons_append, List.drop_succ_cons, List.drop_zero, List.append_nil]
   simp only [List.nodup_cons, List.nodup_append', axisSegment_nodup,
@@ -197,19 +205,22 @@ theorem continuing_first_nodup (bit : Bool) :
        omega)
 
 open Tile.Construction.Passes.Delay.Control
-open Tile.Construction.Passes.Delay.StructuralRouteGeometry (prefixPoints tailPoints excursionPoints depositOffset)
+open Tile.Construction.Passes.Delay.StructuralRouteGeometry
+    (prefixPoints tailPoints excursionPoints depositOffset)
 
 /-- Every controller-produced prefix is simple. The proof follows the
 source's idle, continuing and final constructors; phase offsets remain
 symbolic and the held bit is never enumerated. -/
 theorem prefixPoints_nodup (s : Tile.Construction.Passes.Delay.Control.DState) :
-    (Tile.Construction.Passes.Delay.StructuralRouteGeometry.prefixPoints 31 0 (Tile.Construction.Passes.Delay.Control.keyOf s)).Nodup := by
+    (Tile.Construction.Passes.Delay.StructuralRouteGeometry.prefixPoints 31 0
+        (Tile.Construction.Passes.Delay.Control.keyOf s)).Nodup := by
   cases hk : keyOf s with
   | dormant => simp [prefixPoints]
   | idle ph =>
     simpa [prefixPoints, tailPoints] using tail_nodup 31 0 0 (by omega)
   | deposit ph bit first final =>
-    have hc := Tile.Construction.Passes.Delay.StageGeometry.keyOf_deposit_conditions s ph bit first final hk
+    have hc := Tile.Construction.Passes.Delay.StageGeometry.keyOf_deposit_conditions s ph bit first
+        final hk
     by_cases hf : final = true
     · obtain ⟨hb,hfirst⟩ := hc.2.2.2 hf
       subst final; subst bit; subst first

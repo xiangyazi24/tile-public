@@ -25,19 +25,26 @@ namespace Tile.Construction.Odd.CbpRegistration
 
 open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
 open Tile.Construction.Select.Select Tile.Construction.Passes.Choice
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
 open Tile.Construction.Select.SeamLifts (Admitted admit_birth dispatch_none_bound)
 open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
-open Tile.Construction.Passes.Out.OutgoingSource (NativeFrame cbpData cbpStationOrigin EntryRef CbpColumn)
-open Tile.Construction.Passes.Out.OutgoingSource.Dispatch (Occurrence SourcePiece Root CbpExit SourceSuccessor)
+open Tile.Construction.Passes.Out.OutgoingSource (NativeFrame cbpData cbpStationOrigin EntryRef
+    CbpColumn)
+open Tile.Construction.Passes.Out.OutgoingSource.Dispatch
+    (Occurrence SourcePiece Root CbpExit SourceSuccessor)
 open Tile.Construction.Native.SelectClassifier (renderSelect)
 open Tile.Construction.Select.Select.Data (occList)
 open Tile.Construction.Dispatch.ReturnRegistration (prior_mem_Blk reg_cell)
 
 noncomputable section
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock Data.stock Data.rows
-  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock Data.stock Data.rows
+  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+      Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 /-- The actual source views in both parities are the same placed slot
 construction. In particular, the odd view already contains the elbow. -/
@@ -47,7 +54,8 @@ theorem station_view (d : Occurrence) (root : Root) (ph : Fin (root.content.n+1)
       (root.phaseWord ph.val).bits col)
     (piece : d.source = .cbpStation root ph col tr) :
     (d.source.moves.map fun m => (d.frame.place m.1,m.2)) =
-      Tile.Construction.Passes.Cbp.StationLinks.stationMoves root.side (root.phaseParity ph.val) d.frame
+      Tile.Construction.Passes.Cbp.StationLinks.stationMoves root.side (root.phaseParity ph.val)
+          d.frame
         (root.phaseWord ph.val).bits.length col.val tr.row := by
   rw [piece]
   exact Tile.Construction.Passes.Cbp.StationLinks.station_dispatch root ph col tr d.frame
@@ -126,7 +134,8 @@ theorem slots_of_skips {n : Nat} {slots : List Slot}
     (hmatch : Tile.Construction.Passes.Cbp.Elbow.storeMatch a b c = true)
     (hdrop : slots.drop n = a :: b :: c :: rest) :
     Tile.Construction.Passes.Cbp.Elbow.elbowSlots slots = slots.take n ++
-      (Tile.Construction.Select.OddElbowSource.saSlot a :: Tile.Construction.Select.OddElbowSource.elbowSlot a b ::
+      (Tile.Construction.Select.OddElbowSource.saSlot a ::
+          Tile.Construction.Select.OddElbowSource.elbowSlot a b ::
         Tile.Construction.Select.OddElbowSource.sbSlot b c :: rest) := by
   induction hskip with
   | zero slots =>
@@ -145,11 +154,13 @@ theorem slots_of_skips {n : Nat} {slots : List Slot}
 without imposing any property of the remaining source suffix. -/
 theorem actual_slots (side : Fin 4) (read write : Bool) :
     ∃ a b c : Slot, ∃ rest : List Slot,
-      ((Tile.Construction.Family.Select.oddData side).slots read write).drop 8 = a :: b :: c :: rest ∧
+      ((Tile.Construction.Family.Select.oddData side).slots read write).drop 8 = a :: b :: c ::
+          rest ∧
       Tile.Construction.Passes.Cbp.Elbow.storeMatch a b c = true ∧
       (Tile.Construction.Family.Select.oddData side).elbow.slots read write =
         ((Tile.Construction.Family.Select.oddData side).slots read write).take 8 ++
-          (Tile.Construction.Select.OddElbowSource.saSlot a :: Tile.Construction.Select.OddElbowSource.elbowSlot a b ::
+          (Tile.Construction.Select.OddElbowSource.saSlot a ::
+              Tile.Construction.Select.OddElbowSource.elbowSlot a b ::
             Tile.Construction.Select.OddElbowSource.sbSlot b c :: rest) := by
   obtain ⟨a,b,c,rest,hd,hm,_⟩ :=
     Tile.Construction.Select.OddElbowSemantic.odd_first_store_source side read write
@@ -197,7 +208,8 @@ theorem removed_neighbours (side : Fin 4) (read write : Bool)
     (hit : nbr p e = anchor read + pos (-1) 0 0) :
     (p = anchor read ∧ e = xm) ∨
       (p = anchor read + pos (-1) 0 1 ∧ e = zm) := by
-  have hs := List.take_append_drop 11 ((Tile.Construction.Family.Select.oddData side).slots read write)
+  have hs := List.take_append_drop 11 ((Tile.Construction.Family.Select.oddData side).slots read
+      write)
   rw [← hs,List.map_append,List.mem_append] at hp
   rcases hp with hp | hp
   · rw [source_slots] at hp
@@ -207,7 +219,8 @@ theorem removed_neighbours (side : Fin 4) (read write : Bool)
     cases read <;> cases write <;> fin_cases axis <;> cases sign
     all_goals simp [BF0o.slots,BF0o.slots00,BF0o.slots01,BF0o.slots10,BF0o.slots11,
       anchor,nbr,Position.translate,Direction.step,Direction.opposite,
-      AxisSign.opposite,AxisSign.coefficient,Pi.single_apply,Matrix.vecHead,Matrix.vecTail,Fin.ext_iff,pos,funext_iff,
+      AxisSign.opposite,AxisSign.coefficient,Pi.single_apply,Matrix.vecHead,Matrix.vecTail,
+          Fin.ext_iff,pos,funext_iff,
       Fin.forall_fin_succ,xm,zm] at hp ⊢
   · obtain ⟨x,hx,rfl⟩ := List.mem_map.mp hp
     have slab := tail_slab side read write x hx
@@ -230,7 +243,8 @@ theorem moved_kind_at_store (side : Fin 4) (read write : Bool) (x : Slot)
     ∃ j : Nat, j < 3 ∧
       (((Tile.Construction.Family.Select.oddData side).slots read write)[8+j]?).map
         (fun z => z.2.1) = some x.2.1 := by
-  have hC := Data.complete_of_completeB _ (Tile.Construction.Passes.Cbp.StationLinks.odd_wf side).complete
+  have hC := Data.complete_of_completeB _ (Tile.Construction.Passes.Cbp.StationLinks.odd_wf
+      side).complete
   have hclass : x.2.1.classAt e = some c := by
     simp only [Kind.classAt,hf,Option.map_some]
   have hs := (hC.slots read write x hx e c hclass).2
@@ -363,13 +377,17 @@ arbitrary row states. The matched source constructors are projected before
 evaluating their symbolic faces. -/
 theorem actual_store_transport (side : Fin 4) (read write : Bool) (r : Row)
     (a b c : Slot) (rest : List Slot)
-    (hd : ((Tile.Construction.Family.Select.oddData side).slots read write).drop 8 = a :: b :: c :: rest) :
+    (hd : ((Tile.Construction.Family.Select.oddData side).slots read write).drop 8 = a :: b :: c ::
+        rest) :
     TileTransport ((Tile.Construction.Family.Select.oddData side).tile a.2.1 r)
-      ((Tile.Construction.Family.Select.oddData side).tile (Tile.Construction.Passes.Cbp.Elbow.saKind a.2.1) r) ∧
+      ((Tile.Construction.Family.Select.oddData side).tile
+          (Tile.Construction.Passes.Cbp.Elbow.saKind a.2.1) r) ∧
     TileTransport ((Tile.Construction.Family.Select.oddData side).tile b.2.1 r)
-      ((Tile.Construction.Family.Select.oddData side).tile (Tile.Construction.Passes.Cbp.Elbow.elbowKind a.2.1 b.2.1) r) ∧
+      ((Tile.Construction.Family.Select.oddData side).tile
+          (Tile.Construction.Passes.Cbp.Elbow.elbowKind a.2.1 b.2.1) r) ∧
     TileTransport ((Tile.Construction.Family.Select.oddData side).tile c.2.1 r)
-      ((Tile.Construction.Family.Select.oddData side).tile (Tile.Construction.Passes.Cbp.Elbow.sbKind b.2.1 c.2.1) r) := by
+      ((Tile.Construction.Family.Select.oddData side).tile
+          (Tile.Construction.Passes.Cbp.Elbow.sbKind b.2.1 c.2.1) r) := by
   rw [source_slots] at hd
   cases read <;> cases write
   all_goals change _ :: _ :: _ :: _ = a :: b :: c :: rest at hd
@@ -377,7 +395,8 @@ theorem actual_store_transport (side : Fin 4) (read write : Bool) (r : Row)
   all_goals obtain ⟨hb,ht⟩ := List.cons.inj ht
   all_goals obtain ⟨hc,_⟩ := List.cons.inj ht
   all_goals subst a; subst b; subst c
-  all_goals simp only [tile_eq_mk,Tile.Construction.Passes.Cbp.Elbow.saKind,Tile.Construction.Passes.Cbp.Elbow.elbowKind,Tile.Construction.Passes.Cbp.Elbow.sbKind,
+  all_goals simp only [tile_eq_mk,Tile.Construction.Passes.Cbp.Elbow.saKind,
+      Tile.Construction.Passes.Cbp.Elbow.elbowKind,Tile.Construction.Passes.Cbp.Elbow.sbKind,
     BF0o.k8,BF0o.k9,BF0o.k10,BF0o.k11,BF0o.k133,BF0o.k134,
     BF0o.k195,BF0o.k196,BF0o.k197,BF0o.k252,BF0o.k253,BF0o.k254,
     Option.map_none,Option.map_some,List.map_cons,List.map_nil,evalSel]
@@ -422,11 +441,13 @@ private theorem slot_preimage (side : Fin 4) (r : Row) (x : Slot)
     · exact ⟨a,ha,ht.1⟩
     · exact ⟨b,hb,ht.2.1⟩
     · exact ⟨c,hc,ht.2.2⟩
-    · have htail : x ∈ ((Tile.Construction.Family.Select.oddData side).slots r.b r.bp).drop 11 := hr.symm ▸ hp
+    · have htail : x ∈ ((Tile.Construction.Family.Select.oddData side).slots r.b r.bp).drop 11 :=
+        hr.symm ▸ hp
       refine ⟨x,List.mem_of_mem_drop htail,?_⟩
       apply untouched_tile
       intro e cls selectors hf
-      exact untouched_no_moved side r.b r.bp x (List.mem_append.mpr (Or.inr htail)) e cls selectors hf
+      exact untouched_no_moved side r.b r.bp x (List.mem_append.mpr (Or.inr htail)) e cls selectors
+          hf
 
 theorem extras_transport (side : Fin 4) (v : PTile)
     (hv : v ∈ (Tile.Construction.Family.Select.oddData side).extras) : TileTransport v v := by
@@ -513,8 +534,10 @@ private theorem slot_image (side : Fin 4) (r : Row) (y : Slot)
         ((Tile.Construction.Family.Select.oddData side).tile x.2.1 r) := by
   obtain ⟨a,b,c,rest,hd,_,hn⟩ := actual_slots side r.b r.bp
   have ho : (Tile.Construction.Family.Select.oddData side).slots r.b r.bp =
-      ((Tile.Construction.Family.Select.oddData side).slots r.b r.bp).take 8 ++ a :: b :: c :: rest := by
-    conv_lhs => rw [← List.take_append_drop 8 ((Tile.Construction.Family.Select.oddData side).slots r.b r.bp)]
+      ((Tile.Construction.Family.Select.oddData side).slots r.b r.bp).take 8 ++ a :: b :: c ::
+          rest := by
+    conv_lhs => rw [← List.take_append_drop 8 ((Tile.Construction.Family.Select.oddData side).slots
+        r.b r.bp)]
     rw [hd]
   have hr : ((Tile.Construction.Family.Select.oddData side).slots r.b r.bp).drop 11 = rest := by
     have h := congrArg (List.drop 3) hd
@@ -539,14 +562,16 @@ private theorem slot_image (side : Fin 4) (r : Row) (y : Slot)
     · refine ⟨Tile.Construction.Select.OddElbowSource.sbSlot b y,?_,ht.2.2⟩
       rw [hn]
       simp
-    · have htail : y ∈ ((Tile.Construction.Family.Select.oddData side).slots r.b r.bp).drop 11 := hr.symm ▸ hp
+    · have htail : y ∈ ((Tile.Construction.Family.Select.oddData side).slots r.b r.bp).drop 11 :=
+        hr.symm ▸ hp
       refine ⟨y,?_,?_⟩
       · rw [hn]
         simp only [List.mem_append,List.mem_cons]
         exact Or.inr (Or.inr (Or.inr (Or.inr hp)))
       · apply untouched_tile
         intro e cls selectors hf
-        exact untouched_no_moved side r.b r.bp y (List.mem_append.mpr (Or.inr htail)) e cls selectors hf
+        exact untouched_no_moved side r.b r.bp y (List.mem_append.mpr (Or.inr htail)) e cls
+            selectors hf
 
 /-- Every old numeric tile also has an actual elbowed-stock image. -/
 theorem stock_image (side : Fin 4) (u : PTile)
@@ -564,7 +589,8 @@ theorem stock_image (side : Fin 4) (u : PTile)
       extras_transport side u hextra⟩
 
 private theorem data_table (side : Fin 4) :
-    Tile.Construction.Family.Select.oddData side = (Tile.Construction.Align.Chain.oddTable side).base.data := by
+    Tile.Construction.Family.Select.oddData side = (Tile.Construction.Align.Chain.oddTable
+        side).base.data := by
   fin_cases side <;> rfl
 
 private theorem lu_transport (side : Fin 4) (state : Nat) :
@@ -583,20 +609,26 @@ private theorem lu_transport (side : Fin 4) (state : Nat) :
 
 private theorem lu_mem (side : Fin 4) (state : Nat)
     (hs : state < (Tile.Construction.Family.Select.oddData side).n) :
-    (Tile.Construction.Family.Select.oddData side).luTile state ∈ (Tile.Construction.Family.Select.oddData side).elbow.stock := by
-  have old : (Tile.Construction.Family.Select.oddData side).luTile state ∈ (Tile.Construction.Family.Select.oddData side).stock := by
+    (Tile.Construction.Family.Select.oddData side).luTile state ∈
+        (Tile.Construction.Family.Select.oddData side).elbow.stock := by
+  have old : (Tile.Construction.Family.Select.oddData side).luTile state ∈
+      (Tile.Construction.Family.Select.oddData side).stock := by
     rw [data_table] at hs ⊢
     exact (Tile.Construction.Align.Chain.oddTable side).base.wf.luTile_mem state hs
   obtain ⟨v,hv,ht⟩ := stock_image side _ old
-  have he : v = (Tile.Construction.Family.Select.oddData side).luTile state := ht.unique (lu_transport side state)
+  have he : v = (Tile.Construction.Family.Select.oddData side).luTile state :=
+      ht.unique (lu_transport side state)
   exact he ▸ hv
 
 /-- The auxiliary numeric system has exactly the installed post-elbow
 stock and the original start LU seed. No source generator is replaced. -/
 def numeric_system (side : Fin 4) : System 3 Label :=
-  Tile.Construction.Travel.TdnJ.oneTileSystem physics (Tile.Construction.Family.Select.oddData side).elbow.stock
-    ((Tile.Construction.Family.Select.oddData side).luTile (Tile.Construction.Align.Chain.oddTable side).selS.val)
-    (lu_mem side _ (by rw [data_table]; exact (Tile.Construction.Align.Chain.oddTable side).selS.isLt))
+  Tile.Construction.Travel.TdnJ.oneTileSystem physics
+      (Tile.Construction.Family.Select.oddData side).elbow.stock
+    ((Tile.Construction.Family.Select.oddData side).luTile
+        (Tile.Construction.Align.Chain.oddTable side).selS.val)
+    (lu_mem side _ (by rw [data_table]; exact (Tile.Construction.Align.Chain.oddTable
+        side).selS.isLt))
 
 /-- The original pre-elbow driver theorem is used at its actual singleton
 option. All rows and the complete final/nonfinal route remain symbolic. -/
@@ -606,21 +638,26 @@ private theorem old_numeric_route (side : Fin 4) (r : Row)
     (final : Bool)
     (live : final = true → (Tile.Construction.Family.Select.oddData side).keyOf r.t ∈
       (Tile.Construction.Family.Select.oddData side).liveKeys) :
-    RouteOKC (Tile.Construction.Labels.SelExhaustion.srcSys (Tile.Construction.Align.Chain.oddTable side))
-      (selIndex (Tile.Construction.Labels.SelExhaustion.srcSys (Tile.Construction.Align.Chain.oddTable side)))
+    RouteOKC (Tile.Construction.Labels.SelExhaustion.srcSys
+        (Tile.Construction.Align.Chain.oddTable side))
+      (selIndex (Tile.Construction.Labels.SelExhaustion.srcSys
+          (Tile.Construction.Align.Chain.oddTable side)))
       (occList r.b final).toFinset
-      ((Tile.Construction.Head.EvenCbpRegistration.route (Tile.Construction.Family.Select.oddData side) r final).map fun m => (m,none)) := by
+      ((Tile.Construction.Head.EvenCbpRegistration.route
+          (Tile.Construction.Family.Select.oddData side) r final).map fun m => (m,none)) := by
   rw [data_table] at hr ho live ⊢
   let T := Tile.Construction.Align.Chain.oddTable side
   have hs : r.s < T.base.data.n := ((T.base.data.mem_rows r).mp hr).1
-  have hp : T.base.data.pick r.s r.b false = (r.bp,r.t) := Tile.Construction.Passes.Out.PrefixEffect.pick_of_single ho
+  have hp : T.base.data.pick r.s r.b false = (r.bp,r.t) :=
+      Tile.Construction.Passes.Out.PrefixEffect.pick_of_single ho
   have row : T.base.data.rowOf r.s r.b false = r := by
     cases r
     simp only [Data.rowOf,hp]
   have alt : T.base.data.altOf r.s r.b false = none := by
     have opt : T.base.data.opts r.s r.b = [(r.bp,r.t)] := ho
     simp [Data.altOf,opt]
-  have h := (Tile.Construction.Labels.SelExhaustion.srcSys_obligations T).route ⟨r.s,hs⟩ (r.b,false) final (by
+  have h := (Tile.Construction.Labels.SelExhaustion.srcSys_obligations T).route ⟨r.s,hs⟩ (r.b,false)
+      final (by
     intro hf
     simpa only [Data.driver,hp,decide_eq_true_eq] using live hf)
   simp only [Data.driver,hp,row,alt,Data.carried_union_parent] at h
@@ -630,7 +667,8 @@ private theorem old_numeric_route (side : Fin 4) (r : Row)
     dsimp only [Data.slotEntry]
     simp only [ite_self]
   rw [entry] at h
-  simpa only [Tile.Construction.Head.EvenCbpRegistration.route,Tile.Construction.Head.EvenCbpRegistration.station,
+  simpa only [Tile.Construction.Head.EvenCbpRegistration.route,
+      Tile.Construction.Head.EvenCbpRegistration.station,
     List.map_append,List.map_singleton,List.map_map,Function.comp_def] using h
 
 /-- The spatial surgery is a replacement on the source carrier, not a
@@ -674,9 +712,11 @@ private theorem untouched_positions (side : Fin 4) (read write : Bool) (p : Posi
 
 /-- No original source tile occupies the replacement cell. -/
 theorem replacement_absent (side : Fin 4) (read write : Bool) :
-    anchor read + pos 0 0 1 ∉ ((Tile.Construction.Family.Select.oddData side).slots read write).map Prod.fst := by
+    anchor read + pos 0 0 1 ∉ ((Tile.Construction.Family.Select.oddData side).slots read write).map
+        Prod.fst := by
   intro hp
-  have hs := List.take_append_drop 11 ((Tile.Construction.Family.Select.oddData side).slots read write)
+  have hs := List.take_append_drop 11 ((Tile.Construction.Family.Select.oddData side).slots read
+      write)
   rw [← hs,List.map_append,List.mem_append] at hp
   rcases hp with hp | hp
   · rw [source_slots] at hp
@@ -720,7 +760,8 @@ private theorem untouched_neighbour (side : Fin 4) (read write : Bool)
 
 private theorem store_neighbour (side : Fin 4) (read write : Bool) (r : Row)
     (a b c : Slot) (rest : List Slot)
-    (hd : ((Tile.Construction.Family.Select.oddData side).slots read write).drop 8 = a :: b :: c :: rest)
+    (hd : ((Tile.Construction.Family.Select.oddData side).slots read write).drop 8 = a :: b :: c ::
+        rest)
     (x : Slot) (hx : x ∈ [a,b,c]) (e : Direction 3) (l : Label)
     (hf : (Tile.Construction.Family.Select.oddData side).tile x.2.1 r e = some l) :
     cellMap read (nbr x.1 e) = nbr (cellMap read x.1) (faceFor l e) := by
@@ -754,8 +795,10 @@ theorem neighbour_transport (side : Fin 4) (read write : Bool) (r : Row)
     cellMap read (nbr x.1 e) = nbr (cellMap read x.1) (faceFor l e) := by
   obtain ⟨a,b,c,rest,hd,_,_⟩ := actual_slots side read write
   have ho : (Tile.Construction.Family.Select.oddData side).slots read write =
-      ((Tile.Construction.Family.Select.oddData side).slots read write).take 8 ++ a :: b :: c :: rest := by
-    conv_lhs => rw [← List.take_append_drop 8 ((Tile.Construction.Family.Select.oddData side).slots read write)]
+      ((Tile.Construction.Family.Select.oddData side).slots read write).take 8 ++ a :: b :: c ::
+          rest := by
+    conv_lhs => rw [← List.take_append_drop 8 ((Tile.Construction.Family.Select.oddData side).slots
+        read write)]
     rw [hd]
   have hr : ((Tile.Construction.Family.Select.oddData side).slots read write).drop 11 = rest := by
     have h := congrArg (List.drop 3) hd
@@ -772,7 +815,8 @@ theorem neighbour_transport (side : Fin 4) (read write : Bool) (r : Row)
         (List.mem_append.mpr (Or.inr (hr.symm ▸ ht))) e l hf
 
 private theorem head_extra (side : Fin 4) (key : Nat) :
-    (Tile.Construction.Family.Select.oddData side).head key ∈ (Tile.Construction.Family.Select.oddData side).extras := by
+    (Tile.Construction.Family.Select.oddData side).head key ∈
+        (Tile.Construction.Family.Select.oddData side).extras := by
   have hh : (Tile.Construction.Family.Select.oddData side).head key = BF0o.head key := by
     fin_cases side <;> rfl
   have he : (Tile.Construction.Family.Select.oddData side).extras = BF0o.extras := by
@@ -791,7 +835,8 @@ private theorem exit_transport (side : Fin 4) (r : Row) (final : Bool) :
 private theorem route_stock (side : Fin 4) (r : Row)
     (hr : r ∈ (Tile.Construction.Family.Select.oddData side).rows) (final : Bool)
     (m : PhysicalMove 3 Label)
-    (hm : m ∈ Tile.Construction.Head.EvenCbpRegistration.route (Tile.Construction.Family.Select.oddData side) r final) :
+    (hm : m ∈ Tile.Construction.Head.EvenCbpRegistration.route
+        (Tile.Construction.Family.Select.oddData side) r final) :
     m.2 ∈ (Tile.Construction.Family.Select.oddData side).stock := by
   rw [Tile.Construction.Head.EvenCbpRegistration.route,List.mem_append] at hm
   rcases hm with hm | hm
@@ -801,14 +846,17 @@ private theorem route_stock (side : Fin 4) (r : Row)
     subst m
     cases final
     · obtain ⟨hs,ho⟩ := ((Tile.Construction.Family.Select.oddData side).mem_rows r).mp hr
-      have ht := ((Tile.Construction.Passes.Cbp.StationLinks.odd_wf side).opts_prop r.s hs r.b).2.2 _ ho
+      have ht := ((Tile.Construction.Passes.Cbp.StationLinks.odd_wf side).opts_prop r.s hs r.b).2.2
+          _ ho
       exact (Tile.Construction.Passes.Cbp.StationLinks.odd_wf side).luTile_mem r.t ht
-    · exact ((Tile.Construction.Family.Select.oddData side).mem_stock _).mpr (Or.inr (head_extra side _))
+    · exact ((Tile.Construction.Family.Select.oddData side).mem_stock _).mpr
+        (Or.inr (head_extra side _))
 
 /-- The full-tile image is chosen only from the proved image theorem.
 The membership branch is logical; no inventory is computed. -/
 private def tileMap (side : Fin 4) (u : PTile) : PTile :=
-  if h : u ∈ (Tile.Construction.Family.Select.oddData side).stock then Classical.choose (stock_image side u h) else u
+  if h : u ∈ (Tile.Construction.Family.Select.oddData side).stock then
+      Classical.choose (stock_image side u h) else u
 
 private theorem tileMap_spec (side : Fin 4) (u : PTile)
     (hu : u ∈ (Tile.Construction.Family.Select.oddData side).stock) :
@@ -840,7 +888,8 @@ private theorem exit_position (side : Fin 4) (r : Row) (read final : Bool) :
 
 private theorem replacement_absent_route (side : Fin 4) (r : Row) (final : Bool)
     (m : PhysicalMove 3 Label)
-    (hm : m ∈ Tile.Construction.Head.EvenCbpRegistration.route (Tile.Construction.Family.Select.oddData side) r final) :
+    (hm : m ∈ Tile.Construction.Head.EvenCbpRegistration.route
+        (Tile.Construction.Family.Select.oddData side) r final) :
     m.1 ≠ anchor r.b + pos 0 0 1 := by
   rw [Tile.Construction.Head.EvenCbpRegistration.route,List.mem_append] at hm
   rcases hm with hm | hm
@@ -854,10 +903,12 @@ private theorem replacement_absent_route (side : Fin 4) (r : Row) (final : Bool)
     have hh := congrArg (fun p : Position 3 => p 0) h
     cases final <;> cases hb : r.b
     all_goals norm_num [Data.exitMove,anchor,nbr,Position.translate,Direction.step,
-      AxisSign.coefficient,Pi.single_apply,Matrix.vecHead,Matrix.vecTail,pos,Fin.ext_iff,yp,zp,hb] at hh
+      AxisSign.coefficient,Pi.single_apply,Matrix.vecHead,Matrix.vecTail,pos,Fin.ext_iff,yp,zp,
+          hb] at hh
 
 private theorem old_tileSet (side : Fin 4) :
-    (Tile.Construction.Labels.SelExhaustion.srcSys (Tile.Construction.Align.Chain.oddTable side)).tileSet =
+    (Tile.Construction.Labels.SelExhaustion.srcSys (Tile.Construction.Align.Chain.oddTable
+        side)).tileSet =
       (Tile.Construction.Family.Select.oddData side).stock := by
   rw [data_table]
   rfl
@@ -879,11 +930,15 @@ private theorem step_transport (side : Fin 4) (read : Bool)
     (nextAbsent : next.1 ≠ anchor read + pos 0 0 1)
     (natural : ∀ e l, m.2 e = some l →
       cellMap read (nbr m.1 e) = nbr (cellMap read m.1) (faceFor l e))
-    (step : LocalStepC (Tile.Construction.Labels.SelExhaustion.srcSys (Tile.Construction.Align.Chain.oddTable side))
-      (selIndex (Tile.Construction.Labels.SelExhaustion.srcSys (Tile.Construction.Align.Chain.oddTable side))) occ m out (next,none)) :
+    (step : LocalStepC (Tile.Construction.Labels.SelExhaustion.srcSys
+        (Tile.Construction.Align.Chain.oddTable side))
+      (selIndex (Tile.Construction.Labels.SelExhaustion.srcSys
+          (Tile.Construction.Align.Chain.oddTable side))) occ m out (next,none)) :
     ∃ newOut, LocalStepC (numeric_system side) (selIndex (numeric_system side))
-      (Finset.image (cellMap read) occ) (mapMove side read m) newOut (mapMove side read next,none) := by
-  let oldS := Tile.Construction.Labels.SelExhaustion.srcSys (Tile.Construction.Align.Chain.oddTable side)
+      (Finset.image (cellMap read) occ) (mapMove side read m) newOut
+          (mapMove side read next,none) := by
+  let oldS := Tile.Construction.Labels.SelExhaustion.srcSys
+      (Tile.Construction.Align.Chain.oddTable side)
   have hmem : next.2 ∈ indexedIncoming oldS (selIndex oldS) m.2 out := by
     rw [step.receivers,Entry.tiles]
     exact Finset.mem_singleton_self _
@@ -961,8 +1016,10 @@ private theorem route_transport (side : Fin 4) (read : Bool)
     (cutAbsent : ∀ p ∈ occ, p ≠ anchor read + pos 0 0 1)
     (natural : ∀ m ∈ l, ∀ e label, m.2 e = some label →
       cellMap read (nbr m.1 e) = nbr (cellMap read m.1) (faceFor label e))
-    (checked : RouteOKC (Tile.Construction.Labels.SelExhaustion.srcSys (Tile.Construction.Align.Chain.oddTable side))
-      (selIndex (Tile.Construction.Labels.SelExhaustion.srcSys (Tile.Construction.Align.Chain.oddTable side))) occ
+    (checked : RouteOKC (Tile.Construction.Labels.SelExhaustion.srcSys
+        (Tile.Construction.Align.Chain.oddTable side))
+      (selIndex (Tile.Construction.Labels.SelExhaustion.srcSys
+          (Tile.Construction.Align.Chain.oddTable side))) occ
       (l.map fun m => (m,none))) :
     RouteOKC (numeric_system side) (selIndex (numeric_system side))
       (Finset.image (cellMap read) occ)
@@ -1014,23 +1071,28 @@ private theorem map_untouched (side : Fin 4) (r : Row)
     apply untouched_tile
     intro e cls selectors hf
     exact untouched_no_moved side r.b r.bp x hx e cls selectors hf
-  have hm := tileMap_eq side _ _ ((Tile.Construction.Family.Select.oddData side).tile_mem_stock r hr x hall) ht
+  have hm := tileMap_eq side _ _ ((Tile.Construction.Family.Select.oddData side).tile_mem_stock r hr
+      x hall) ht
   simp only [mapMove,cellMap,if_neg hp.2.1,hm]
 
 /-- The three moved slots use their original row and exact new positions. -/
 private theorem map_store (side : Fin 4) (r : Row)
     (hr : r ∈ (Tile.Construction.Family.Select.oddData side).rows)
     (a b c : Slot) (rest : List Slot)
-    (hd : ((Tile.Construction.Family.Select.oddData side).slots r.b r.bp).drop 8 = a :: b :: c :: rest) :
+    (hd : ((Tile.Construction.Family.Select.oddData side).slots r.b r.bp).drop 8 = a :: b :: c ::
+        rest) :
     mapMove side r.b (a.1,(Tile.Construction.Family.Select.oddData side).tile a.2.1 r) =
       ((Tile.Construction.Select.OddElbowSource.saSlot a).1,
-        (Tile.Construction.Family.Select.oddData side).tile (Tile.Construction.Select.OddElbowSource.saSlot a).2.1 r) ∧
+        (Tile.Construction.Family.Select.oddData side).tile
+            (Tile.Construction.Select.OddElbowSource.saSlot a).2.1 r) ∧
     mapMove side r.b (b.1,(Tile.Construction.Family.Select.oddData side).tile b.2.1 r) =
       ((Tile.Construction.Select.OddElbowSource.elbowSlot a b).1,
-        (Tile.Construction.Family.Select.oddData side).tile (Tile.Construction.Select.OddElbowSource.elbowSlot a b).2.1 r) ∧
+        (Tile.Construction.Family.Select.oddData side).tile
+            (Tile.Construction.Select.OddElbowSource.elbowSlot a b).2.1 r) ∧
     mapMove side r.b (c.1,(Tile.Construction.Family.Select.oddData side).tile c.2.1 r) =
       ((Tile.Construction.Select.OddElbowSource.sbSlot b c).1,
-        (Tile.Construction.Family.Select.oddData side).tile (Tile.Construction.Select.OddElbowSource.sbSlot b c).2.1 r) := by
+        (Tile.Construction.Family.Select.oddData side).tile
+            (Tile.Construction.Select.OddElbowSource.sbSlot b c).2.1 r) := by
   have ha : a ∈ (Tile.Construction.Family.Select.oddData side).slots r.b r.bp := by
     apply List.mem_of_mem_drop (i := 8); rw [hd]; simp
   have hb : b ∈ (Tile.Construction.Family.Select.oddData side).slots r.b r.bp := by
@@ -1038,10 +1100,14 @@ private theorem map_store (side : Fin 4) (r : Row)
   have hc : c ∈ (Tile.Construction.Family.Select.oddData side).slots r.b r.bp := by
     apply List.mem_of_mem_drop (i := 8); rw [hd]; simp
   have ht := actual_store_transport side r.b r.bp r a b c rest hd
-  have ta := tileMap_eq side _ _ ((Tile.Construction.Family.Select.oddData side).tile_mem_stock r hr a ha) ht.1
-  have tb := tileMap_eq side _ _ ((Tile.Construction.Family.Select.oddData side).tile_mem_stock r hr b hb) ht.2.1
-  have tc := tileMap_eq side _ _ ((Tile.Construction.Family.Select.oddData side).tile_mem_stock r hr c hc) ht.2.2
-  simp only [mapMove,Tile.Construction.Select.OddElbowSource.saSlot,Tile.Construction.Select.OddElbowSource.elbowSlot,
+  have ta := tileMap_eq side _ _ ((Tile.Construction.Family.Select.oddData side).tile_mem_stock r hr
+      a ha) ht.1
+  have tb := tileMap_eq side _ _ ((Tile.Construction.Family.Select.oddData side).tile_mem_stock r hr
+      b hb) ht.2.1
+  have tc := tileMap_eq side _ _ ((Tile.Construction.Family.Select.oddData side).tile_mem_stock r hr
+      c hc) ht.2.2
+  simp only [mapMove,Tile.Construction.Select.OddElbowSource.saSlot,
+      Tile.Construction.Select.OddElbowSource.elbowSlot,
     Tile.Construction.Select.OddElbowSource.sbSlot,ta,tb,tc,Prod.mk.injEq,and_true]
   rw [source_slots] at hd
   cases hread : r.b <;> cases hwrite : r.bp
@@ -1057,12 +1123,16 @@ private theorem map_store (side : Fin 4) (r : Row)
 station, preserving its original ordering and arbitrary row states. -/
 theorem map_station (side : Fin 4) (r : Row)
     (hr : r ∈ (Tile.Construction.Family.Select.oddData side).rows) :
-    (Tile.Construction.Head.EvenCbpRegistration.station (Tile.Construction.Family.Select.oddData side) r).map (mapMove side r.b) =
-      Tile.Construction.Head.EvenCbpRegistration.station (Tile.Construction.Family.Select.oddData side).elbow r := by
+    (Tile.Construction.Head.EvenCbpRegistration.station
+        (Tile.Construction.Family.Select.oddData side) r).map (mapMove side r.b) =
+      Tile.Construction.Head.EvenCbpRegistration.station
+          (Tile.Construction.Family.Select.oddData side).elbow r := by
   obtain ⟨a,b,c,rest,hd,_,hn⟩ := actual_slots side r.b r.bp
   have ho : (Tile.Construction.Family.Select.oddData side).slots r.b r.bp =
-      ((Tile.Construction.Family.Select.oddData side).slots r.b r.bp).take 8 ++ a :: b :: c :: rest := by
-    conv_lhs => rw [← List.take_append_drop 8 ((Tile.Construction.Family.Select.oddData side).slots r.b r.bp)]
+      ((Tile.Construction.Family.Select.oddData side).slots r.b r.bp).take 8 ++ a :: b :: c ::
+          rest := by
+    conv_lhs => rw [← List.take_append_drop 8 ((Tile.Construction.Family.Select.oddData side).slots
+        r.b r.bp)]
     rw [hd]
   have hs : ((Tile.Construction.Family.Select.oddData side).slots r.b r.bp).drop 11 = rest := by
     have h := congrArg (List.drop 3) hd
@@ -1081,18 +1151,21 @@ theorem map_station (side : Fin 4) (r : Row)
   unfold Tile.Construction.Head.EvenCbpRegistration.station
   rw [hn]
   conv_lhs => rw [ho]
-  simp only [List.map_append,List.map_cons,List.map_map,Tile.Construction.Passes.Cbp.Elbow.tile_elbow,
+  simp only [List.map_append,List.map_cons,List.map_map,
+      Tile.Construction.Passes.Cbp.Elbow.tile_elbow,
     Function.comp_def]
   rw [List.map_congr_left hp,List.map_congr_left htail,hstore.1,hstore.2.1,hstore.2.2]
 
 
 private theorem exit_unmoved (side : Fin 4) (r : Row) (final : Bool)
     (e : Direction 3) (l : Label)
-    (hf : ((Tile.Construction.Family.Select.oddData side).exitMove final (pos 31 1 0) r).2 e = some l) :
+    (hf : ((Tile.Construction.Family.Select.oddData side).exitMove final (pos 31 1 0) r).2 e =
+        some l) :
     ¬ movedClass l.1 := by
   cases final
   · change (Tile.Construction.Family.Select.oddData side).luTile r.t e = some l at hf
-    have hk : (Tile.Construction.Family.Select.oddData side).luKind = BF0o.k0 := by fin_cases side <;> rfl
+    have hk : (Tile.Construction.Family.Select.oddData side).luKind = BF0o.k0 := by
+        fin_cases side <;> rfl
     unfold Data.luTile at hf
     obtain ⟨⟨cls,selectors⟩,hc,hl⟩ := Option.map_eq_some_iff.mp hf
     rw [hk] at hc
@@ -1102,8 +1175,10 @@ private theorem exit_unmoved (side : Fin 4) (r : Row) (final : Bool)
     all_goals obtain ⟨rfl,rfl⟩ := hc
     all_goals subst l
     all_goals simp [movedClass]
-  · change (Tile.Construction.Family.Select.oddData side).head ((Tile.Construction.Family.Select.oddData side).keyOf r.t) e = some l at hf
-    have hh : (Tile.Construction.Family.Select.oddData side).head = BF0o.head := by fin_cases side <;> rfl
+  · change (Tile.Construction.Family.Select.oddData side).head
+      ((Tile.Construction.Family.Select.oddData side).keyOf r.t) e = some l at hf
+    have hh : (Tile.Construction.Family.Select.oddData side).head = BF0o.head := by
+        fin_cases side <;> rfl
     rw [hh] at hf
     unfold BF0o.head at hf
     split_ifs at hf
@@ -1118,9 +1193,12 @@ private theorem exit_unmoved (side : Fin 4) (r : Row) (final : Bool)
 This establishes the queried-neighbour case beyond the source-slot carrier. -/
 private theorem exit_neighbour (side : Fin 4) (r : Row) (final : Bool)
     (e : Direction 3) (l : Label)
-    (hf : ((Tile.Construction.Family.Select.oddData side).exitMove final (pos 31 1 0) r).2 e = some l) :
-    cellMap r.b (nbr ((Tile.Construction.Family.Select.oddData side).exitMove final (pos 31 1 0) r).1 e) =
-      nbr (cellMap r.b ((Tile.Construction.Family.Select.oddData side).exitMove final (pos 31 1 0) r).1) (faceFor l e) := by
+    (hf : ((Tile.Construction.Family.Select.oddData side).exitMove final (pos 31 1 0) r).2 e =
+        some l) :
+    cellMap r.b (nbr ((Tile.Construction.Family.Select.oddData side).exitMove final (pos 31 1 0)
+        r).1 e) =
+      nbr (cellMap r.b ((Tile.Construction.Family.Select.oddData side).exitMove final (pos 31 1 0)
+          r).1) (faceFor l e) := by
   have hu := exit_unmoved side r final e l hf
   rw [exit_position,faceFor,if_neg hu]
   apply if_neg
@@ -1129,16 +1207,20 @@ private theorem exit_neighbour (side : Fin 4) (r : Row) (final : Bool)
   obtain ⟨axis,sign⟩ := e
   cases final <;> cases hb : r.b <;> fin_cases axis <;> cases sign
   all_goals norm_num [Data.exitMove,anchor,nbr,Position.translate,Direction.step,
-    AxisSign.coefficient,Pi.single_apply,Matrix.vecHead,Matrix.vecTail,pos,Fin.ext_iff,yp,zp,hb] at hh
+    AxisSign.coefficient,Pi.single_apply,Matrix.vecHead,Matrix.vecTail,pos,Fin.ext_iff,yp,zp,
+        hb] at hh
 
 private theorem map_route (side : Fin 4) (r : Row)
     (hr : r ∈ (Tile.Construction.Family.Select.oddData side).rows) (final : Bool) :
-    (Tile.Construction.Head.EvenCbpRegistration.route (Tile.Construction.Family.Select.oddData side) r final).map (mapMove side r.b) =
-      Tile.Construction.Head.EvenCbpRegistration.route (Tile.Construction.Family.Select.oddData side).elbow r final := by
+    (Tile.Construction.Head.EvenCbpRegistration.route (Tile.Construction.Family.Select.oddData side)
+        r final).map (mapMove side r.b) =
+      Tile.Construction.Head.EvenCbpRegistration.route (Tile.Construction.Family.Select.oddData
+          side).elbow r final := by
   have ht := tileMap_eq side _ _
     (route_stock side r hr final _ (List.mem_append_right _ (List.mem_singleton_self _)))
     (exit_transport side r final)
-  simp only [Tile.Construction.Head.EvenCbpRegistration.route,List.map_append,List.map_singleton,map_station side r hr]
+  simp only [Tile.Construction.Head.EvenCbpRegistration.route,List.map_append,List.map_singleton,
+      map_station side r hr]
   congr 1
   apply congrArg List.singleton
   apply Prod.ext
@@ -1156,10 +1238,12 @@ theorem numeric_route (side : Fin 4) (r : Row)
       (Tile.Construction.Family.Select.oddData side).liveKeys) :
     RouteOKC (numeric_system side) (selIndex (numeric_system side))
       (occList r.b final).toFinset
-      ((Tile.Construction.Head.EvenCbpRegistration.route (Tile.Construction.Family.Select.oddData side).elbow r final).map fun m => (m,none)) := by
+      ((Tile.Construction.Head.EvenCbpRegistration.route
+          (Tile.Construction.Family.Select.oddData side).elbow r final).map fun m => (m,none)) := by
   have old := old_numeric_route side r hr ho final live
   have mapped := route_transport side r.b
-    (Tile.Construction.Head.EvenCbpRegistration.route (Tile.Construction.Family.Select.oddData side) r final)
+    (Tile.Construction.Head.EvenCbpRegistration.route (Tile.Construction.Family.Select.oddData side)
+        r final)
     (occList r.b final).toFinset
     (route_stock side r hr final)
     (replacement_absent_route side r final)
@@ -1185,39 +1269,49 @@ theorem actual_numeric_route (root : Root) (ph : Fin (root.content.n+1))
     (odd : root.phaseParity ph.val = true) :
     RouteOKC (numeric_system root.side) (selIndex (numeric_system root.side))
       (occList tr.row.b (decide (col.val+1 = (root.phaseWord ph.val).bits.length))).toFinset
-      ((Tile.Construction.Head.EvenCbpRegistration.route (Tile.Construction.Family.Select.oddData root.side).elbow tr.row
+      ((Tile.Construction.Head.EvenCbpRegistration.route
+          (Tile.Construction.Family.Select.oddData root.side).elbow tr.row
         (decide (col.val+1 = (root.phaseWord ph.val).bits.length))).map fun m => (m,none)) := by
   have hr : tr.row ∈ (Tile.Construction.Family.Select.oddData root.side).rows := by
     have h := tr.row_mem
-    simpa only [odd,Tile.Construction.Passes.Out.OutgoingSource.cbpData,if_true,Tile.Construction.Passes.Cbp.Elbow.rows_elbow] using h
-  have ho : (Tile.Construction.Family.Select.oddData root.side).opts tr.row.s tr.row.b = [(tr.row.bp,tr.row.t)] := by
+    simpa only [odd,Tile.Construction.Passes.Out.OutgoingSource.cbpData,if_true,
+        Tile.Construction.Passes.Cbp.Elbow.rows_elbow] using h
+  have ho : (Tile.Construction.Family.Select.oddData root.side).opts tr.row.s tr.row.b =
+      [(tr.row.bp,tr.row.t)] := by
     have h := Tile.Construction.Head.EvenCbpRegistration.trace_opts root ph col tr
-    simpa only [odd,Tile.Construction.Passes.Out.OutgoingSource.cbpData,if_true,Data.opts,Data.keyOf,Data.elbow] using h
+    simpa only [odd,Tile.Construction.Passes.Out.OutgoingSource.cbpData,if_true,Data.opts,
+        Data.keyOf,Data.elbow] using h
   apply numeric_route root.side tr.row hr ho
   intro hf
   have last : col.val+1 = (root.phaseWord ph.val).bits.length := of_decide_eq_true hf
   have key : (Tile.Construction.Family.Select.oddData root.side).keyOf tr.row.t =
       Tile.Construction.Passes.Out.OutgoingSource.Dispatch.keyId (root.phaseKey ph.val) := by
-    simpa only [odd,Tile.Construction.Passes.Out.OutgoingSource.cbpData,if_true,Data.opts,Data.keyOf,Data.elbow] using
+    simpa only [odd,Tile.Construction.Passes.Out.OutgoingSource.cbpData,if_true,Data.opts,
+        Data.keyOf,Data.elbow] using
       Tile.Construction.Head.EvenCbpRegistration.last_live root ph col tr last
   rw [key]
   have keys : (Tile.Construction.Family.Select.oddData root.side).liveKeys = [0,1,2,3] := by
-    simpa only [Tile.Construction.Passes.Out.OutgoingSource.cbpData,if_true,Data.elbow] using Tile.Construction.Passes.Cbp.Keys.installed_liveKeys root.side true
+    simpa only [Tile.Construction.Passes.Out.OutgoingSource.cbpData,if_true,Data.elbow] using
+        Tile.Construction.Passes.Cbp.Keys.installed_liveKeys root.side true
   rw [keys]
   have phase : root.phaseKey ph.val = .align ∨ root.phaseKey ph.val = .pace ∨
       root.phaseKey ph.val = .fup := by
     unfold Root.phaseKey
     split_ifs <;> simp
-  rcases phase with h | h | h <;> rw [h] <;> simp [Tile.Construction.Passes.Out.OutgoingSource.Dispatch.keyId]
+  rcases phase with
+      h | h | h <;> rw [h] <;> simp [Tile.Construction.Passes.Out.OutgoingSource.Dispatch.keyId]
 
 
-theorem odd_data (side : Fin 4) : cbpData side true = (Tile.Construction.Family.Select.oddData side).elbow := by
+theorem odd_data (side : Fin 4) : cbpData side true =
+    (Tile.Construction.Family.Select.oddData side).elbow := by
   simp only [cbpData,if_true]
 
 theorem head (side : Fin 4) (read write : Bool) :
     ((Tile.Construction.Family.Select.oddData side).elbow.slots read write).head? =
-      some (pos (-1) 1 1,(Tile.Construction.Family.Select.oddData side).elbow.luKind,Mode.plain) := by
-  rw [show (Tile.Construction.Family.Select.oddData side).elbow.luKind = (Tile.Construction.Family.Select.oddData side).luKind from rfl]
+      some (pos (-1) 1 1,(Tile.Construction.Family.Select.oddData side).elbow.luKind,
+          Mode.plain) := by
+  rw [show (Tile.Construction.Family.Select.oddData side).elbow.luKind =
+      (Tile.Construction.Family.Select.oddData side).luKind from rfl]
   obtain ⟨a,b,c,rest,hd,_,hn⟩ := actual_slots side read write
   rw [hn]
   have hh := (Tile.Construction.Passes.Cbp.StationLinks.odd_wf side).head read write
@@ -1226,7 +1320,8 @@ theorem head (side : Fin 4) (read write : Bool) :
   rfl
 
 theorem tile_lu (side : Fin 4) (r : Row) :
-    (Tile.Construction.Family.Select.oddData side).elbow.tile (Tile.Construction.Family.Select.oddData side).elbow.luKind r =
+    (Tile.Construction.Family.Select.oddData side).elbow.tile
+        (Tile.Construction.Family.Select.oddData side).elbow.luKind r =
       (Tile.Construction.Family.Select.oddData side).elbow.luTile r.s := by
   exact (Tile.Construction.Passes.Cbp.StationLinks.odd_wf side).tile_lu r
 
@@ -1241,12 +1336,16 @@ theorem contact_numeric (side : Fin 4) (r : Row)
     (other : PhysicalTile 3 String) (e : Direction 3)
     (stock : other ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
     (bond : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
-      (renderSelect side true ((Tile.Construction.Family.Select.oddData side).elbow.tile x.2.1 r)) other e) :
+      (renderSelect side true ((Tile.Construction.Family.Select.oddData side).elbow.tile x.2.1 r))
+          other e) :
     ∃ d : Direction 3, e = Tile.Construction.Labels.SelExhaustion.σk side d ∧
       ((j = 0 ∧ d = zm) ∨ ∃ v,
-        v ∈ incomingTiles (Elbow.numeric_system side) ((Tile.Construction.Family.Select.oddData side).elbow.tile x.2.1 r) d ∧
+        v ∈ incomingTiles (Elbow.numeric_system side) ((Tile.Construction.Family.Select.oddData
+            side).elbow.tile x.2.1 r) d ∧
         other = renderSelect side true v) := by
-  let perm := Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side).val)
+  let perm := Tile.Construction.Family.FrameAction.dirPerm
+      (Tile.Construction.Native.QT.rhoPow (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+      side).val)
   let d := perm.symm e
   have he : Tile.Construction.Labels.SelExhaustion.σk side d = e := Equiv.apply_symm_apply perm e
   refine ⟨d,he.symm,?_⟩
@@ -1256,12 +1355,15 @@ theorem contact_numeric (side : Fin 4) (r : Row)
   obtain ⟨label,hface,hother⟩ := Tile.Construction.Orientation.Projection.positive_faces _ _ _ bond
   rw [← he] at hface
   unfold renderSelect at hface
-  rw [Tile.Construction.Frames.Frozen.tile_apply,Tile.Construction.Labels.SelExhaustion.σk_symm] at hface
+  rw [Tile.Construction.Frames.Frozen.tile_apply,Tile.Construction.Labels.SelExhaustion.σk_symm]
+      at hface
   simp only [GlueLift.liftTile_apply,Option.map_map,Function.comp_def] at hface
   obtain ⟨l,hl,hlabel⟩ := Option.map_eq_some_iff.mp hface
   have fibre := Tile.Construction.Odd.SlotReceiver.slot_star_fibre side r hr j x hx d l hl entry
-  have mem : other ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.fibre (Tile.Construction.Labels.SelExhaustion.σk side d).opposite
-      (some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side) (Tile.Construction.Family.SelectSpelling.spell side (true,l)))) := by
+  have mem : other ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.fibre
+      (Tile.Construction.Labels.SelExhaustion.σk side d).opposite
+      (some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+          side) (Tile.Construction.Family.SelectSpelling.spell side (true,l)))) := by
     apply Tile.Construction.Family.Inventory.mem_fibre.mpr
     refine ⟨stock,?_⟩
     simpa only [he,← hlabel] using hother
@@ -1271,7 +1373,8 @@ theorem contact_numeric (side : Fin 4) (r : Row)
   refine ⟨v,?_,hvEq.symm⟩
   apply mem_incomingTiles.mpr
   refine ⟨hv,?_⟩
-  change 0 < physics.bond (v d.opposite) (((Tile.Construction.Family.Select.oddData side).elbow.tile x.2.1 r) d)
+  change 0 < physics.bond (v d.opposite) (((Tile.Construction.Family.Select.oddData side).elbow.tile
+      x.2.1 r) d)
   rw [hrecv,hl]
   simp [GluePhysics.bond,physics]
 
@@ -1293,21 +1396,26 @@ theorem occupied_excluded (T : Tower raw n) (c : history.NonseedOccurrence)
     (free : (history.placement c).position ∉
       (AuthSource.dispatch d : AuthSource code hcode hseed).Blk)
     (q : Position 3)
-    (occupied : q ∈ (occList tr.row.b (decide (col.val+1 = (root.phaseWord ph.val).bits.length))).toFinset ∪
+    (occupied : q ∈ (occList tr.row.b (decide (col.val+1 =
+        (root.phaseWord ph.val).bits.length))).toFinset ∪
       (((Tile.Construction.Head.EvenCbpRegistration.station
-        (cbpData root.side (root.phaseParity ph.val)) tr.row).take d.index.val).map Prod.fst).toFinset)
+        (cbpData root.side (root.phaseParity ph.val)) tr.row).take d.index.val).map
+            Prod.fst).toFinset)
     (atCell : (history.placement c).position = (root.phaseFrame ph.val).place
       (Position.translate (cbpStationOrigin root.side (root.phaseParity ph.val)
         (root.phaseWord ph.val).bits.length col.val) q)) : False := by
   rcases Finset.mem_union.mp occupied with hcut | hprior
   · simp only [occList,List.mem_toFinset,List.mem_cons,List.not_mem_nil,or_false] at hcut
     rcases hcut with rfl | rfl | rfl
-    · exact Tile.Construction.Head.EvenCbpRegistration.producer_occupied T c hc p hp d registered root ph col tr piece free atCell
+    · exact Tile.Construction.Head.EvenCbpRegistration.producer_occupied T c hc p hp d registered
+        root ph col tr piece free atCell
     · apply free
       have mem : (⟨.read col.val ((root.phaseWord ph.val).bits.get col),
           (root.phaseFrame ph.val).place (Position.translate
-            (Tile.Construction.Passes.Out.OutgoingSource.columnOrigin (root.phaseWord ph.val).bits.length col.val)
-            (Tile.Construction.Passes.Delay.Driver.readGuard ((root.phaseWord ph.val).bits.get col)))⟩ : Need) ∈
+            (Tile.Construction.Passes.Out.OutgoingSource.columnOrigin
+                (root.phaseWord ph.val).bits.length col.val)
+            (Tile.Construction.Passes.Delay.Driver.readGuard ((root.phaseWord ph.val).bits.get
+                col)))⟩ : Need) ∈
           strip (root.phaseWord ph.val) (root.phaseFrame ph.val) := by
         apply List.mem_append_left
         apply List.mem_flatMap.mpr
@@ -1321,7 +1429,8 @@ theorem occupied_excluded (T : Tower raw n) (c : history.NonseedOccurrence)
     · apply free
       have mem : (⟨.exit col.val (decide (col.val+1 = (root.phaseWord ph.val).bits.length)),
           (root.phaseFrame ph.val).place (Position.translate
-            (Tile.Construction.Passes.Out.OutgoingSource.columnOrigin (root.phaseWord ph.val).bits.length col.val)
+            (Tile.Construction.Passes.Out.OutgoingSource.columnOrigin
+                (root.phaseWord ph.val).bits.length col.val)
             (Tile.Construction.Passes.Delay.Driver.exitGuard
               (decide (col.val+1 = (root.phaseWord ph.val).bits.length))))⟩ : Need) ∈
           strip (root.phaseWord ph.val) (root.phaseFrame ph.val) := by
@@ -1340,14 +1449,16 @@ theorem occupied_excluded (T : Tower raw n) (c : history.NonseedOccurrence)
     obtain ⟨m,hm,hq⟩ := List.mem_map.mp (List.mem_toFinset.mp hprior)
     have view := station_view d root ph col tr piece
     have taken := congrArg (fun l => (l.take d.index.val).map Prod.fst) view
-    simp only [Tile.Construction.Passes.Cbp.StationLinks.stationMoves, ← List.map_take,List.map_map] at taken
+    simp only [Tile.Construction.Passes.Cbp.StationLinks.stationMoves, ← List.map_take,List.map_map]
+        at taken
     change _ ∈ ((d.source.moves.take d.index.val).map
       (Prod.fst ∘ fun m => (d.frame.place m.1,m.2)))
     have frame : d.frame = root.phaseFrame ph.val := by
       simp only [Occurrence.frame,piece,SourcePiece.frame]
     rw [taken,frame]
     obtain ⟨slot,hs,he⟩ := List.mem_map.mp
-      (show m ∈ (((cbpData root.side (root.phaseParity ph.val)).slots tr.row.b tr.row.bp).take d.index.val).map
+      (show m ∈ (((cbpData root.side (root.phaseParity ph.val)).slots tr.row.b tr.row.bp).take
+          d.index.val).map
         (fun x => (x.1,(cbpData root.side (root.phaseParity ph.val)).tile x.2.1 tr.row)) from by
           simpa only [Tile.Construction.Head.EvenCbpRegistration.station,List.map_take] using hm)
     refine List.mem_map.mpr ⟨slot,hs,?_⟩
@@ -1360,7 +1471,8 @@ private def physicalMove (side : Fin 4) (f : NativeFrame) (offset : Position 3)
     (m : PhysicalMove 3 Label) : PhysicalMove 3 String :=
   (f.place (Position.translate offset m.1),renderSelect side true m.2)
 
-open Tile.Construction.Head.EvenCbpRegistration (station route successor_of_node take_choice_mono serial_child
+open Tile.Construction.Head.EvenCbpRegistration (station route successor_of_node take_choice_mono
+    serial_child
   serial_bound inherited_bound station_last_position last_live)
 open Tile.Construction.Dispatch.ReturnRegistration (phase_prefix)
 
@@ -1373,7 +1485,8 @@ private theorem view_at (d : Occurrence) (root : Root) (ph : Fin (root.content.n
       (cbpStationOrigin root.side true (root.phaseWord ph.val).bits.length col.val)
       ((station (Tile.Construction.Family.Select.oddData root.side).elbow tr.row)[d.index.val]'(by
         have h := d.index.isLt
-        simpa only [piece,SourcePiece.moves,List.length_map,odd,Elbow.odd_data,station,List.length_map] using h)) := by
+        simpa only [piece,SourcePiece.moves,List.length_map,odd,Elbow.odd_data,station,
+            List.length_map] using h)) := by
   have view := station_view d root ph col tr piece
   have fr : d.frame = root.phaseFrame ph.val := by
     simp only [Occurrence.frame,piece,SourcePiece.frame]
@@ -1386,9 +1499,11 @@ private theorem view_at (d : Occurrence) (root : Root) (ph : Fin (root.content.n
     simpa only [station,List.map_map,Function.comp_def,physicalMove,renderSelect] using view
   have h := congrArg (fun l => l[d.index.val]?) placed
   simp only [List.getElem?_map,List.getElem?_eq_getElem d.index.isLt,Option.map_some] at h
-  have bound : d.index.val < (station (Tile.Construction.Family.Select.oddData root.side).elbow tr.row).length := by
+  have bound : d.index.val < (station (Tile.Construction.Family.Select.oddData root.side).elbow
+      tr.row).length := by
     have hi := d.index.isLt
-    simpa only [piece,SourcePiece.moves,List.length_map,odd,Elbow.odd_data,station,List.length_map] using hi
+    simpa only [piece,SourcePiece.moves,List.length_map,odd,Elbow.odd_data,station,List.length_map]
+        using hi
   rw [List.getElem?_eq_getElem bound,Option.map_some] at h
   simpa only [Occurrence.position,Occurrence.tile,Occurrence.localMove,fr] using Option.some.inj h
 
@@ -1407,10 +1522,12 @@ private theorem actual_next (T : Tower raw n) (c : history.NonseedOccurrence)
       let i := d.index.val
       let next := (route D tr.row final)[i+1]'(by
         have len : d.source.moves.length =
-            ((Tile.Construction.Family.Select.oddData root.side).elbow.slots tr.row.b tr.row.bp).length := by
+            ((Tile.Construction.Family.Select.oddData root.side).elbow.slots tr.row.b
+                tr.row.bp).length := by
           rw [piece]
           simp only [SourcePiece.moves,List.length_map,odd,Elbow.odd_data]
-        have hi : d.index.val < ((Tile.Construction.Family.Select.oddData root.side).elbow.slots tr.row.b tr.row.bp).length :=
+        have hi : d.index.val < ((Tile.Construction.Family.Select.oddData root.side).elbow.slots
+            tr.row.b tr.row.bp).length :=
           lt_of_lt_of_eq d.index.isLt len
         simpa only [D,i,route,station,List.length_append,List.length_map,List.length_singleton]
           using Nat.add_lt_add_right hi 1)
@@ -1438,17 +1555,21 @@ private theorem actual_next (T : Tower raw n) (c : history.NonseedOccurrence)
   have hlocal : d.localMove.1 = Position.translate O x.1 := by
     simp only [Occurrence.localMove,piece,SourcePiece.moves,odd,Elbow.odd_data,List.getElem_map]
     rfl
-  obtain ⟨position,stock,bond,free⟩ := Tile.Construction.Select.InteriorLift.birth_contact T c hc p hp hpar
+  obtain ⟨position,stock,bond,free⟩ := Tile.Construction.Select.InteriorLift.birth_contact T c hc p
+      hp hpar
   rw [registered] at position bond free
   change (history.placement c).position = nbr d.position _ at position
-  change 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw d.tile _ _ at bond
-  have tileCurrent : d.tile = renderSelect root.side true (D.tile x.2.1 tr.row) := congrArg Prod.snd current
+  change 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw d.tile _ _
+      at bond
+  have tileCurrent : d.tile = renderSelect root.side true (D.tile x.2.1 tr.row) :=
+      congrArg Prod.snd current
   rw [tileCurrent] at bond
   have hr : tr.row ∈ D.rows := by simpa only [odd,Elbow.odd_data] using tr.row_mem
   obtain ⟨e,he,hrecv⟩ := contact_numeric root.side tr.row hr d.index.val x hx
     (history.placement c).tile (raw.parent c).direction.opposite stock bond
   have dir : d.frame.direction e = (raw.parent c).direction.opposite := by
-    rw [fr,Tile.Construction.Head.EvenCbpRegistration.frame_direction root.side F (Tile.Construction.Dispatch.ReturnRegistration.phaseFrame_turn root ph.val)]
+    rw [fr,Tile.Construction.Head.EvenCbpRegistration.frame_direction root.side F
+        (Tile.Construction.Dispatch.ReturnRegistration.phaseFrame_turn root ph.val)]
     exact he.symm
   have native : (history.placement c).position = F.place (Position.translate O (nbr x.1 e)) := by
     have posCurrent : d.position = F.place (Position.translate O x.1) := congrArg Prod.fst current
@@ -1465,14 +1586,16 @@ private theorem actual_next (T : Tower raw n) (c : history.NonseedOccurrence)
       rw [xhead]
       change nbr (pos (-1) 1 1) zm = pos (-1) 1 0
       decide
-    exact (Tile.Construction.Head.EvenCbpRegistration.producer_occupied T c hc p hp d registered root ph col tr piece free
+    exact (Tile.Construction.Head.EvenCbpRegistration.producer_occupied T c hc p hp d registered
+        root ph col tr piece free
       (by simpa only [prod,odd] using native)).elim
   · have cert := Elbow.actual_numeric_route root ph col tr odd
     have hi : d.index.val+1 < (route D tr.row final).length := by
       change d.index.val < (D.slots tr.row.b tr.row.bp).length at bound
       simp only [route,station,List.length_append,List.length_map,List.length_singleton]
       omega
-    obtain ⟨out,step⟩ := Tile.Construction.Head.EvenCbpRegistration.route_at (route D tr.row final) _ cert d.index.val hi
+    obtain ⟨out,step⟩ := Tile.Construction.Head.EvenCbpRegistration.route_at (route D tr.row final)
+        _ cert d.index.val hi
     have cur : (route D tr.row final)[d.index.val]'(by omega) = (x.1,D.tile x.2.1 tr.row) := by
       have opt : (route D tr.row final)[d.index.val]? = some (x.1,D.tile x.2.1 tr.row) := by
         unfold route
@@ -1494,8 +1617,10 @@ private theorem actual_next (T : Tower raw n) (c : history.NonseedOccurrence)
       · apply occupied_excluded T c hc p hp d registered root ph col tr piece free
           (nbr x.1 e) ?_ (by simpa only [odd] using native)
         change _ ∈ (occList tr.row.b final).toFinset ∪
-          (((station D tr.row ++ [D.exitMove final (pos 31 1 0) tr.row]).take d.index.val).map Prod.fst).toFinset at occupied
-        rw [List.take_append_of_le_length (by simpa only [station,List.length_map] using Nat.le_of_lt bound)] at occupied
+          (((station D tr.row ++ [D.exitMove final (pos 31 1 0) tr.row]).take d.index.val).map
+              Prod.fst).toFinset at occupied
+        rw [List.take_append_of_le_length (by simpa only [station,List.length_map] using
+                                                Nat.le_of_lt bound)] at occupied
         simpa only [odd,Elbow.odd_data] using occupied
       · rw [empty] at incoming
         exact Finset.notMem_empty _ incoming
@@ -1528,10 +1653,12 @@ private theorem node_of_next (T : Tower raw n) (c : history.NonseedOccurrence)
       let i := d.index.val
       let next := (route D tr.row final)[i+1]'(by
         have len : d.source.moves.length =
-            ((Tile.Construction.Family.Select.oddData root.side).elbow.slots tr.row.b tr.row.bp).length := by
+            ((Tile.Construction.Family.Select.oddData root.side).elbow.slots tr.row.b
+                tr.row.bp).length := by
           rw [piece]
           simp only [SourcePiece.moves,List.length_map,odd,Elbow.odd_data]
-        have hi : d.index.val < ((Tile.Construction.Family.Select.oddData root.side).elbow.slots tr.row.b tr.row.bp).length :=
+        have hi : d.index.val < ((Tile.Construction.Family.Select.oddData root.side).elbow.slots
+            tr.row.b tr.row.bp).length :=
           lt_of_lt_of_eq d.index.isLt len
         simpa only [D,i,route,station,List.length_append,List.length_map,List.length_singleton]
           using Nat.add_lt_add_right hi 1)
@@ -1542,7 +1669,8 @@ private theorem node_of_next (T : Tower raw n) (c : history.NonseedOccurrence)
         (cbpStationOrigin root.side true (root.phaseWord ph.val).bits.length col.val) next.1 ∧
       (raw.parent c).direction.opposite = d.frame.direction out) :
     ∃ a : Occurrence, SourceSuccessor d a ∧ a.ref = .birth (history.rank c) ∧
-      a.parent = d.ref ∧ (AuthSource.dispatch a : AuthSource code hcode hseed).ChoiceBound history c ∧
+      a.parent = d.ref ∧ (AuthSource.dispatch a : AuthSource code hcode hseed).ChoiceBound history
+          c ∧
       (a.position,a.tile) = ((history.placement c).position,(history.placement c).tile) := by
   let D := (Tile.Construction.Family.Select.oddData root.side).elbow
   let F := root.phaseFrame ph.val
@@ -1552,13 +1680,16 @@ private theorem node_of_next (T : Tower raw n) (c : history.NonseedOccurrence)
   have before : (AuthSource.dispatch d : AuthSource code hcode hseed).ChoiceBound history p := by
     simpa only [hs] using (prevOf T c hc p hp).choice_bound
   obtain ⟨out,hpos,htile,hadj,hdir⟩ := nextStep
-  obtain ⟨_,_,originalBond,_⟩ := Tile.Construction.Select.InteriorLift.birth_contact T c hc p hp hpar
+  obtain ⟨_,_,originalBond,_⟩ := Tile.Construction.Select.InteriorLift.birth_contact T c hc p hp
+      hpar
   rw [hs] at originalBond
-  change 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw d.tile _ _ at originalBond
+  change 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw d.tile _ _
+      at originalBond
   rw [hdir] at originalBond
   have bound : d.index.val < (station D tr.row).length := by
     have h := d.index.isLt
-    simpa only [piece,SourcePiece.moves,List.length_map,odd,Elbow.odd_data,station,List.length_map] using h
+    simpa only [piece,SourcePiece.moves,List.length_map,odd,Elbow.odd_data,station,List.length_map]
+        using h
   by_cases next : d.index.val+1 < d.source.moves.length
   · obtain ⟨a,href,hparent,same,index,chstep⟩ := serial_child d (.birth (history.rank c)) next (by
       intro hit
@@ -1570,15 +1701,19 @@ private theorem node_of_next (T : Tower raw n) (c : history.NonseedOccurrence)
       exact take_choice_mono _ _ _ (by omega) hit)
     have aview := view_at a root ph col tr (same.trans piece) odd
     have hnext : d.index.val+1 < (station D tr.row).length := by
-      simpa only [piece,SourcePiece.moves,List.length_map,odd,Elbow.odd_data,station,List.length_map] using next
-    have eqNext : (route D tr.row final)[d.index.val+1]'(by simp only [route,List.length_append,List.length_singleton]; omega) =
+      simpa only [piece,SourcePiece.moves,List.length_map,odd,Elbow.odd_data,station,
+          List.length_map] using next
+    have eqNext : (route D tr.row final)[d.index.val+1]'(by simp only
+                                                                [route,List.length_append,
+                                                                List.length_singleton]; omega) =
         (station D tr.row)[d.index.val+1]'hnext := List.getElem_append_left hnext
     rw [eqNext] at hpos htile hadj
     have av : (a.position,a.tile) = physicalMove root.side F O
         ((station D tr.row)[d.index.val+1]'hnext) := by simpa only [index] using aview
     have node : (a.position,a.tile) = ((history.placement c).position,(history.placement c).tile) :=
       av.trans (Prod.ext hpos.symm htile.symm)
-    have localA : a.localMove.1 = Position.translate O ((station D tr.row)[d.index.val+1]'hnext).1 := by
+    have localA : a.localMove.1 = Position.translate O
+        ((station D tr.row)[d.index.val+1]'hnext).1 := by
       simp only [Occurrence.localMove,same,piece,SourcePiece.moves,odd,Elbow.odd_data,index,
         station,List.getElem_map]
       rfl
@@ -1596,10 +1731,14 @@ private theorem node_of_next (T : Tower raw n) (c : history.NonseedOccurrence)
       href before node,node⟩
   · have last : d.index.val+1 = d.source.moves.length := by have := d.index.isLt; omega
     have lastS : d.index.val+1 = (station D tr.row).length := by
-      simpa only [piece,SourcePiece.moves,List.length_map,odd,Elbow.odd_data,station,List.length_map] using last
-    have exitNext : (route D tr.row final)[d.index.val+1]'(by simp only [route,List.length_append,List.length_singleton]; omega) =
+      simpa only [piece,SourcePiece.moves,List.length_map,odd,Elbow.odd_data,station,
+          List.length_map] using last
+    have exitNext : (route D tr.row final)[d.index.val+1]'(by simp only
+                                                                [route,List.length_append,
+                                                                List.length_singleton]; omega) =
         D.exitMove final (pos 31 1 0) tr.row := by
-      simp only [route,lastS,List.getElem_append_right (Nat.le_refl _),Nat.sub_self,List.getElem_cons_zero]
+      simp only [route,lastS,List.getElem_append_right (Nat.le_refl _),Nat.sub_self,
+          List.getElem_cons_zero]
     rw [exitNext] at hpos htile hadj
     have fork := station_last_position d root ph col tr piece last
     rw [odd] at fork
@@ -1609,19 +1748,22 @@ private theorem node_of_next (T : Tower raw n) (c : history.NonseedOccurrence)
       let ex : CbpExit (root.phaseWord ph.val) root.side (root.phaseParity ph.val)
           (root.phaseStart ph.val) :=
         ⟨col,colLast,tr,root.phaseKey ph.val,last_live root ph col tr colLast⟩
-      have choice : d.choice.isSome = true := Tile.Construction.Tower.ChoiceCut.dispatch_last_choice d root ph col tr piece last
+      have choice : d.choice.isSome = true := Tile.Construction.Tower.ChoiceCut.dispatch_last_choice
+          d root ph col tr piece last
       let a : Occurrence := ⟨.birth (history.rank c),d.ref,.cbpExtra root ph ex rfl,
         ⟨0,by simp only [SourcePiece.moves,CbpExit.extraMoves,List.length_singleton]; omega⟩,
         d.choice,choice⟩
       have aframe : a.frame = F := rfl
       have alocal : a.localMove = (Position.translate O (D.exitMove true (pos 31 1 0) tr.row).1,
           renderSelect root.side true (D.exitMove true (pos 31 1 0) tr.row).2) := by
-        simp only [a,Occurrence.localMove,SourcePiece.moves,CbpExit.extraMoves,List.getElem_cons_zero,
+        simp only [a,Occurrence.localMove,SourcePiece.moves,CbpExit.extraMoves,
+            List.getElem_cons_zero,
           ex,odd,Elbow.odd_data,Data.exitMove,ite_true]
         have cell : nbr (pos 31 1 0) yp = Tile.Checker.TreeStock.pos 31 2 0 := by decide
         rw [cell]
         rfl
-      have node : (a.position,a.tile) = ((history.placement c).position,(history.placement c).tile) := by
+      have node : (a.position,a.tile) = ((history.placement c).position,
+          (history.placement c).tile) := by
         apply Prod.ext
         · change a.frame.place a.localMove.1 = _
           rw [aframe,alocal]
@@ -1649,19 +1791,25 @@ private theorem node_of_next (T : Tower raw n) (c : history.NonseedOccurrence)
         rw [Tile.Construction.Align.PaceDeterminism.column_row root ph col tr]
         exact (Tile.Construction.Transport.TrunkTraces.phaseTrace_succ root ph col col' rfl).1
       have written : tr'.writtenPrefix = tr.writtenPrefix ++ [tr.row.bp] := by
-        rw [phase_prefix root ph col tr,Tile.Construction.Align.PaceDeterminism.column_row root ph col tr]
+        rw [phase_prefix root ph col tr,Tile.Construction.Align.PaceDeterminism.column_row root ph
+            col tr]
         exact (Tile.Construction.Transport.TrunkTraces.phaseTrace_succ root ph col col' rfl).2
       let a : Occurrence := ⟨.birth (history.rank c),d.ref,.cbpStation root ph col' tr',
         ⟨0,by
-          have hh := (Tile.Construction.Passes.Cbp.StationLinks.cbp_good root.side (root.phaseParity ph.val)).head tr'.row.b tr'.row.bp
+          have hh := (Tile.Construction.Passes.Cbp.StationLinks.cbp_good root.side
+              (root.phaseParity ph.val)).head tr'.row.b tr'.row.bp
           obtain ⟨x,hx,_,_⟩ := hh
-          have : 0 < ((cbpData root.side (root.phaseParity ph.val)).slots tr'.row.b tr'.row.bp).length :=
+          have : 0 < ((cbpData root.side (root.phaseParity ph.val)).slots tr'.row.b
+              tr'.row.bp).length :=
             List.length_pos_of_mem (List.mem_of_mem_head? hx)
           simpa only [SourcePiece.moves,List.length_map] using this⟩,
         none,by
-          change false = (((cbpData root.side (root.phaseParity ph.val)).slots tr'.row.b tr'.row.bp).take 1).any _
-          have hh : ((cbpData root.side (root.phaseParity ph.val)).slots tr'.row.b tr'.row.bp).head? =
-              some (pos (-1) 1 1,(cbpData root.side (root.phaseParity ph.val)).luKind,Mode.plain) := by
+          change false = (((cbpData root.side (root.phaseParity ph.val)).slots tr'.row.b
+              tr'.row.bp).take 1).any _
+          have hh : ((cbpData root.side (root.phaseParity ph.val)).slots tr'.row.b
+              tr'.row.bp).head? =
+              some (pos (-1) 1 1,(cbpData root.side (root.phaseParity ph.val)).luKind,
+                  Mode.plain) := by
             simpa only [odd,Elbow.odd_data] using (Elbow.head root.side tr'.row.b tr'.row.bp)
           cases hx : (cbpData root.side (root.phaseParity ph.val)).slots tr'.row.b tr'.row.bp with
           | nil => simp [hx] at hh
@@ -1675,7 +1823,8 @@ private theorem node_of_next (T : Tower raw n) (c : history.NonseedOccurrence)
       have headAt := Elbow.head root.side tr'.row.b tr'.row.bp
       rw [List.head?_eq_getElem?] at headAt
       have alocal : a.localMove = (Position.translate
-          (cbpStationOrigin root.side true (root.phaseWord ph.val).bits.length col'.val) (pos (-1) 1 1),
+          (cbpStationOrigin root.side true (root.phaseWord ph.val).bits.length col'.val)
+              (pos (-1) 1 1),
           renderSelect root.side true (D.luTile tr.row.t)) := by
         have tstate : tr'.row.s = tr.row.t := tr'.source_eq.trans control
         simp only [a,Occurrence.localMove,SourcePiece.moves,odd,Elbow.odd_data,List.getElem_map]
@@ -1688,20 +1837,24 @@ private theorem node_of_next (T : Tower raw n) (c : history.NonseedOccurrence)
         rw [Elbow.tile_lu root.side tr'.row,tstate]
         rfl
       have launchPos : Position.translate
-          (cbpStationOrigin root.side true (root.phaseWord ph.val).bits.length col'.val) (pos (-1) 1 1) =
+          (cbpStationOrigin root.side true (root.phaseWord ph.val).bits.length col'.val)
+              (pos (-1) 1 1) =
           Position.translate O (D.exitMove false (pos 31 1 0) tr.row).1 := by
         have cell : (D.exitMove false (pos 31 1 0) tr.row).1 = pos 31 1 1 := by
           change nbr (pos 31 1 0) zp = pos 31 1 1
           decide
         rw [cell]
         dsimp only [O]
-        rw [Tile.Construction.Tower.PredCell.cbpStationOrigin_val root.side true _ col'.val col'.isLt,
+        rw [Tile.Construction.Tower.PredCell.cbpStationOrigin_val root.side true _ col'.val
+            col'.isLt,
           Tile.Construction.Tower.PredCell.cbpStationOrigin_val root.side true _ col.val col.isLt]
         funext axis
         fin_cases axis <;> simp [col',Position.translate,pos,Tile.Checker.TreeStock.pos] <;> omega
-      have localPos : a.localMove.1 = Position.translate O (D.exitMove false (pos 31 1 0) tr.row).1 := by
+      have localPos : a.localMove.1 = Position.translate O
+          (D.exitMove false (pos 31 1 0) tr.row).1 := by
         rw [alocal,launchPos]
-      have node : (a.position,a.tile) = ((history.placement c).position,(history.placement c).tile) := by
+      have node : (a.position,a.tile) = ((history.placement c).position,
+          (history.placement c).tile) := by
         apply Prod.ext
         · change a.frame.place a.localMove.1 = _
           rw [aframe,localPos]
@@ -1712,9 +1865,12 @@ private theorem node_of_next (T : Tower raw n) (c : history.NonseedOccurrence)
       have pred : a.predecessorLocal = d.localMove.1 := by
         rw [fork]
         simp only [a,Occurrence.predecessorLocal,dif_pos rfl,SourcePiece.producer,odd]
-        exact (Tile.Construction.Tower.PredCell.cbp_next_column_cell root.side true _ col.val nextCol).symm
+        exact (Tile.Construction.Tower.PredCell.cbp_next_column_cell root.side true _ col.val
+            nextCol).symm
       have graph : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.SourceGraph d a :=
-        .join d a (by rw [piece]; exact .cbpNext root ph col col' tr tr' rfl control written) last rfl (by simp only [Tile.Construction.Passes.Out.OutgoingSource.Dispatch.JoinChoice,piece,a])
+        .join d a (by rw [piece]; exact .cbpNext root ph col col' tr tr' rfl control written) last
+            rfl (by simp only [Tile.Construction.Passes.Out.OutgoingSource.Dispatch.JoinChoice,
+            piece,a])
       have succ := successor_of_node d a graph rfl (aframe.trans fr.symm) pred out
         (localPos ▸ hadj) (by
         have tileNode : a.tile = (history.placement c).tile := congrArg Prod.snd node
@@ -1735,7 +1891,8 @@ theorem odd_cbp_station_node (T : Tower raw n) (c : history.NonseedOccurrence)
       (root.phaseWord ph.val).bits col)
     (piece : d.source = .cbpStation root ph col tr) (odd : root.phaseParity ph.val = true) :
     ∃ a : Occurrence, SourceSuccessor d a ∧ a.ref = .birth (history.rank c) ∧
-      a.parent = d.ref ∧ (AuthSource.dispatch a : AuthSource code hcode hseed).ChoiceBound history c ∧
+      a.parent = d.ref ∧ (AuthSource.dispatch a : AuthSource code hcode hseed).ChoiceBound history
+          c ∧
       (a.position,a.tile) = ((history.placement c).position,(history.placement c).tile) := by
   exact node_of_next T c hc p hp hpar d hs root ph col tr piece odd
     (actual_next T c hc p hp hpar d hs root ph col tr piece odd)
@@ -1778,7 +1935,8 @@ theorem raw_cbp_station_admitted (raw : RawSkeleton history) {n : Nat} (T : Towe
     (piece : d.source = .cbpStation root ph col tr) :
     Admitted raw c (prevOf T c hc) := by
   cases parity : root.phaseParity ph.val with
-  | false => exact Tile.Construction.Head.EvenCbpRegistration.raw_even_cbp_station_admitted raw T c hc p hp hpar d hs root ph col tr piece parity
+  | false => exact Tile.Construction.Head.EvenCbpRegistration.raw_even_cbp_station_admitted raw T c
+              hc p hp hpar d hs root ph col tr piece parity
   | true => exact raw_odd_cbp_station_admitted raw T c hc p hp hpar d hs root ph col tr piece parity
 
 end

@@ -156,7 +156,8 @@ theorem query_spell_mode_suffix
   | north μ port =>
       refine ⟨Tile.Construction.Passes.Delay.NorthSpelling.portSpell port ++ "~",
         μ, ?_⟩
-      simp [Tile.Construction.Passes.Delay.Spelling.spell, Tile.Construction.Passes.Delay.NorthSpelling.spell,
+      simp [Tile.Construction.Passes.Delay.Spelling.spell,
+          Tile.Construction.Passes.Delay.NorthSpelling.spell,
         String.append_assoc]
   | guide μ p s port =>
       obtain ⟨stem, hs⟩ := guidePortSpell_mode_suffix μ p s port
@@ -171,7 +172,8 @@ theorem query_spell_mode_suffix
       refine ⟨Tile.Construction.Passes.Delay.WestSpelling.portSpell p port ++
         "#" ++ Tile.Construction.Passes.Delay.WestSpelling.keySpell k ++ "~",
         μ, ?_⟩
-      simp [Tile.Construction.Passes.Delay.Spelling.spell, Tile.Construction.Passes.Delay.WestSpelling.spell,
+      simp [Tile.Construction.Passes.Delay.Spelling.spell,
+          Tile.Construction.Passes.Delay.WestSpelling.spell,
         String.append_assoc]
   | route μ p k port =>
       refine ⟨routePortSpell p port ++ "#" ++

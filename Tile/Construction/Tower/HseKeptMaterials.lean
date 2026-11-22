@@ -19,18 +19,28 @@ and any occurrence map that agrees with `K.occ` on kept occurrences. -/
 set_option autoImplicit false
 namespace Tile.Construction.Tower.HseKeptMaterials
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource Tile.Construction.Prefix.DecoderWitness
-open Tile.Construction.Tower.KeptHistory Tile.Construction.Tower.BindingReindex Tile.Construction.Tower.DecorationReindex Tile.Construction.Tower.RecordReindex
-open Tile.Construction.Tower.RecipeReindex Tile.Construction.Tower.HseKeep Tile.Construction.Tower.HseKeptAncestry SourceMaterial
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource
+open Tile.Construction.Prefix.DecoderWitness
+open Tile.Construction.Tower.KeptHistory Tile.Construction.Tower.BindingReindex
+open Tile.Construction.Tower.DecorationReindex Tile.Construction.Tower.RecordReindex
+open Tile.Construction.Tower.RecipeReindex Tile.Construction.Tower.HseKeep
+open Tile.Construction.Tower.HseKeptAncestry SourceMaterial
 open Classical
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
@@ -146,7 +156,8 @@ theorem registered_heq {entry : old.NonseedOccurrence} {own : Position 2}
     (b : RegisteredEarlier ancA entry own s) (b' : RegisteredEarlier ancA entry own s')
     (heq : HEq b b') {entry' : new.NonseedOccurrence} {own' : Position 2}
     {src' : AuthSource code hcode hseed} (a : RegisteredEarlier ancB entry' own' src')
-    (h : CertificateTransport.Registered f occ b a) : CertificateTransport.Registered f occ b' a := by
+    (h : CertificateTransport.Registered f occ b a) : CertificateTransport.Registered f occ b'
+        a := by
   subst e
   obtain rfl := eq_of_heq heq
   exact h
@@ -210,7 +221,8 @@ def entryMaterialH (y : K.hist.NonseedOccurrence) {T : Stage code}
     rw [K.occ_rank,rank_src cX K y]
     exact Nat.count_monotone _ m.at_or_before
   recipe i := castNeed (get_cast_eq' (needs_reindex (rk cX) T) i)
-    (Recipe.reindex (rk cX) (m.recipe (Fin.cast (congrArg List.length (needs_reindex (rk cX) T)) i)))
+    (Recipe.reindex (rk cX) (m.recipe (Fin.cast (congrArg List.length (needs_reindex (rk cX) T))
+        i)))
   realized i := castRealized (get_cast_eq' (needs_reindex (rk cX) T) i)
     (realizedH cX K (m.realized (Fin.cast (congrArg List.length (needs_reindex (rk cX) T)) i))
       (entry_keep cX m hst (K.src_keep y)) (K.src_keep y) (owner_reindex _ _).symm)
@@ -281,7 +293,8 @@ theorem realizedH_rel {entry : cX.history.NonseedOccurrence} {own own' : Positio
     exact registered_heq e _ _ (writer_heq rr _ _ e) _
       (registeredH_rel cX K occT hocc _ hentry hown (writer_get_eq newWriter) ho)
   · intro oldSource oldMember
-    have newMember : AuthSource.reindex (rk cX) oldSource ∈ (Recipe.reindex (rk cX) r).auxiliary := by
+    have newMember : AuthSource.reindex (rk cX) oldSource ∈
+        (Recipe.reindex (rk cX) r).auxiliary := by
       rw [Recipe.auxiliary_reindex]
       exact List.mem_map_of_mem oldMember
     refine ⟨AuthSource.reindex (rk cX) oldSource,newMember,?_⟩

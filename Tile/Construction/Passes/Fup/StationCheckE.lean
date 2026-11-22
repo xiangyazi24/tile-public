@@ -66,11 +66,12 @@ every FUP station template at parity `e`: all nine states `FUP.(j+1)`, both
 read bits, both finalities, with blockers the read guard
 `readGuardCell b`, the exit guard `exitGuardCell final` and the launch
 parent `(-1,1,0)` (the source analysis geometry, verified against the `fup_replay.py`
-trace).  Pass `0` is proved from the generator (`Tile.Construction.Passes.Fup.TemplateTables.station_route0`: the
-typed station of `Tile.Construction.Passes.Lift.Lift1J`, its face law, and the pinned numbering; no receiver bucket is
-read; the walk is evaluated at the identity transition,
-`Tile.Construction.Passes.Fup.IdentityWalk.stationWalkB_eq`, without the transition table); every other
-pass is pass `0` with its rows shifted and follows by
+trace).  Pass `0` is proved from the generator
+(`Tile.Construction.Passes.Fup.TemplateTables.station_route0`: the typed station of
+`Tile.Construction.Passes.Lift.Lift1J`, its face law, and the pinned numbering; no receiver bucket
+is read; the walk is evaluated at the identity transition,
+`Tile.Construction.Passes.Fup.IdentityWalk.stationWalkB_eq`, without the transition table); every
+other pass is pass `0` with its rows shifted and follows by
 `Tile.Construction.Passes.Fup.RouteShift.rawRouteCheck_shift_append`.
 -/
 
@@ -84,35 +85,44 @@ open Tile.Construction.Passes.Fup.Fup
 open Tile.Construction.Passes.Fup.Tables
 open Tile.Construction.Passes.Fup.RouteShift
 
-private theorem idWalk_e_ff : Tile.Construction.Passes.Fup.IdentityWalk.idStationWalk false false false = true := by
+private theorem idWalk_e_ff : Tile.Construction.Passes.Fup.IdentityWalk.idStationWalk false false
+    false = true := by
   decide +kernel
 
-private theorem walk_e_ff : Tile.Construction.Passes.Fup.TemplateTables.stationWalkB false false false = true := by
+private theorem walk_e_ff : Tile.Construction.Passes.Fup.TemplateTables.stationWalkB false false
+    false = true := by
   rw [Tile.Construction.Passes.Fup.IdentityWalk.stationWalkB_eq]
   exact idWalk_e_ff
 
-private theorem idWalk_e_ft : Tile.Construction.Passes.Fup.IdentityWalk.idStationWalk false false true = true := by
+private theorem idWalk_e_ft : Tile.Construction.Passes.Fup.IdentityWalk.idStationWalk false false
+    true = true := by
   decide +kernel
 
-private theorem walk_e_ft : Tile.Construction.Passes.Fup.TemplateTables.stationWalkB false false true = true := by
+private theorem walk_e_ft : Tile.Construction.Passes.Fup.TemplateTables.stationWalkB false false
+    true = true := by
   rw [Tile.Construction.Passes.Fup.IdentityWalk.stationWalkB_eq]
   exact idWalk_e_ft
 
-private theorem idWalk_e_tf : Tile.Construction.Passes.Fup.IdentityWalk.idStationWalk false true false = true := by
+private theorem idWalk_e_tf : Tile.Construction.Passes.Fup.IdentityWalk.idStationWalk false true
+    false = true := by
   decide +kernel
 
-private theorem walk_e_tf : Tile.Construction.Passes.Fup.TemplateTables.stationWalkB false true false = true := by
+private theorem walk_e_tf : Tile.Construction.Passes.Fup.TemplateTables.stationWalkB false true
+    false = true := by
   rw [Tile.Construction.Passes.Fup.IdentityWalk.stationWalkB_eq]
   exact idWalk_e_tf
 
-private theorem idWalk_e_tt : Tile.Construction.Passes.Fup.IdentityWalk.idStationWalk false true true = true := by
+private theorem idWalk_e_tt : Tile.Construction.Passes.Fup.IdentityWalk.idStationWalk false true
+    true = true := by
   decide +kernel
 
-private theorem walk_e_tt : Tile.Construction.Passes.Fup.TemplateTables.stationWalkB false true true = true := by
+private theorem walk_e_tt : Tile.Construction.Passes.Fup.TemplateTables.stationWalkB false true
+    true = true := by
   rw [Tile.Construction.Passes.Fup.IdentityWalk.stationWalkB_eq]
   exact idWalk_e_tt
 
-private theorem walk_e (b final : Bool) : Tile.Construction.Passes.Fup.TemplateTables.stationWalkB false b final = true := by
+private theorem walk_e (b final : Bool) : Tile.Construction.Passes.Fup.TemplateTables.stationWalkB
+    false b final = true := by
   cases b <;> cases final
   exacts [walk_e_ff, walk_e_ft, walk_e_tf, walk_e_tt]
 

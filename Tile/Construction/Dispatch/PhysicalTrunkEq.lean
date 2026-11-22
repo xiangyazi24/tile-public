@@ -66,7 +66,8 @@ private theorem phaseMoves_congr (a b : Root)
 private theorem fupMoves_congr (a b : Root)
     (h : PhysicalProgramEq a b) (hs : a.side = b.side)
     (pass : Fin 9) :
-    Tile.Construction.Intake.DeliveryMoves.fupMoves a pass = Tile.Construction.Intake.DeliveryMoves.fupMoves b pass := by
+    Tile.Construction.Intake.DeliveryMoves.fupMoves a pass =
+        Tile.Construction.Intake.DeliveryMoves.fupMoves b pass := by
   simp only [
     Tile.Construction.Intake.DeliveryMoves.fupMoves, pieceMoves, placed,
     SourcePiece.frame, SourcePiece.moves,

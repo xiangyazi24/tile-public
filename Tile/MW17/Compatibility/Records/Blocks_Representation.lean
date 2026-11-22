@@ -26,7 +26,8 @@ structure mw17Literal_Representation (simulatorDim targetDim : ℕ) (scale : ℕ
 
 def mw17Literal_Representation_equiv (simulatorDim targetDim : ℕ) (scale : ℕ+)
     (simulatorTile targetTile : Type*) :
-    Tile.Blocks.mw17Literal_Representation simulatorDim targetDim scale simulatorTile targetTile ≃ Tile.Blocks.Representation simulatorDim targetDim scale simulatorTile targetTile where
+    Tile.Blocks.mw17Literal_Representation simulatorDim targetDim scale simulatorTile targetTile ≃
+        Tile.Blocks.Representation simulatorDim targetDim scale simulatorTile targetTile where
   toFun x := ⟨x.decode, x.valid⟩
   invFun x := ⟨x.decode, x.valid⟩
   left_inv x := by cases x; rfl
@@ -38,7 +39,8 @@ end Tile.Blocks
 namespace MW17.Compatibility.Records.Blocks_Representation
 open MW17.Compatibility
 universe receipt_u0 receipt_u1
-run_cmd assertLiteralRecordMetadata ``Tile.Blocks.mw17Literal_Representation ``Tile.Blocks.Representation
+run_cmd assertLiteralRecordMetadata ``Tile.Blocks.mw17Literal_Representation
+            ``Tile.Blocks.Representation
 
 theorem literal_carrier_type :
     (literal_const_type% @Tile.Blocks.Representation.{receipt_u0, receipt_u1}) =

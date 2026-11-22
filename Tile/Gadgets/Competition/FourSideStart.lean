@@ -27,11 +27,13 @@ open Tile.Gadgets.CounterProbe
 open CounterTransport CounterBandTransport NorthPhysicalPlan
 
 /-- The position plan for one side, about the common centre. -/
-def sidePlan (c : Position 3) (L : Layout.Data) (side : Tile.Construction.Orientation.Side4) : List (Position 3) :=
+def sidePlan (c : Position 3) (L : Layout.Data) (side : Tile.Construction.Orientation.Side4) :
+    List (Position 3) :=
   (physicalPlan L).map (frameMap c L side)
 
 /-- The support of one transported canonical seed. -/
-def sideSeed (c : Position 3) (L : Layout.Data) (side : Tile.Construction.Orientation.Side4) : Set (Position 3) :=
+def sideSeed (c : Position 3) (L : Layout.Data) (side : Tile.Construction.Orientation.Side4) :
+    Set (Position 3) :=
   frameMap c L side '' (Seed.rawSeed L).support
 
 /-- The compass adapter identifies no two sides. -/
@@ -40,7 +42,8 @@ theorem sideIndex_injective : Function.Injective sideIndex := by
   cases s <;> cases t <;> simp_all [sideIndex]
 
 /-- Inverse adapter, retaining the actual rotation convention. -/
-def sideOfIndex (s : Fin 4) : Tile.Construction.Orientation.Side4 := ![.north, .west, .south, .east] s
+def sideOfIndex (s : Fin 4) : Tile.Construction.Orientation.Side4 :=
+    ![.north, .west, .south, .east] s
 
 @[simp] theorem sideOfIndex_sideIndex (side : Tile.Construction.Orientation.Side4) :
     sideOfIndex (sideIndex side) = side := by cases side <;> rfl
@@ -54,7 +57,8 @@ theorem sidePlan_nodup (c : Position 3) (L : Layout.Data) (h1 : 1 ≤ L.initial)
   nodup_map_frameMap c L side (physicalPlan_nodup L h1)
 
 /-- The entire side plan fits the all-row envelope. -/
-theorem sidePlan_subset_preClaim (c : Position 3) (L : Layout.Data) (side : Tile.Construction.Orientation.Side4) :
+theorem sidePlan_subset_preClaim (c : Position 3) (L : Layout.Data)
+    (side : Tile.Construction.Orientation.Side4) :
     ∀ p ∈ sidePlan c L side, p ∈ Pinwheel.PreClaim c (sideIndex side) (-2)
       ((L.span : ℤ) - 2 * (L.initial : ℤ))
       (4 * (L.width : ℤ) + 6) ((L.span : ℤ) + 2) := by
@@ -64,7 +68,8 @@ theorem sidePlan_subset_preClaim (c : Position 3) (L : Layout.Data) (side : Tile
     (physicalPlan_subset_preClaim L q hq)
 
 /-- The seed itself already fits the tighter row-zero band. -/
-theorem sideSeed_subset_band (c : Position 3) (L : Layout.Data) (side : Tile.Construction.Orientation.Side4) :
+theorem sideSeed_subset_band (c : Position 3) (L : Layout.Data)
+    (side : Tile.Construction.Orientation.Side4) :
     sideSeed c L side ⊆ Pinwheel.Band c (sideIndex side) (-2)
       ((L.span : ℤ) - 2) (4 * (L.width : ℤ) + 6) ((L.span : ℤ) + 2) := by
   rintro p ⟨q, hq, rfl⟩
@@ -81,7 +86,8 @@ theorem sideSeed_subset_preClaim (c : Position 3) (L : Layout.Data)
   exact Or.inl ⟨a, b, by omega, hah, hb, hbw, hx, hy⟩
 
 /-- Seed and whole plan are a useful common footprint for cross-side queries. -/
-def sideFootprint (c : Position 3) (L : Layout.Data) (side : Tile.Construction.Orientation.Side4) : Set (Position 3) :=
+def sideFootprint (c : Position 3) (L : Layout.Data) (side : Tile.Construction.Orientation.Side4) :
+    Set (Position 3) :=
   sideSeed c L side ∪ {p | p ∈ sidePlan c L side}
 
 /-- The combined footprint stays in its side's envelope. -/
@@ -108,7 +114,8 @@ theorem sideFootprint_disjoint (c : Position 3) (L : Layout.Data)
     (sideFootprint_subset_preClaim c L h1 t hq)
 
 /-- One side's plan avoids its own seed, without a geometric separation premise. -/
-theorem sidePlan_avoids_seed (c : Position 3) (L : Layout.Data) (side : Tile.Construction.Orientation.Side4)
+theorem sidePlan_avoids_seed (c : Position 3) (L : Layout.Data)
+    (side : Tile.Construction.Orientation.Side4)
     {p : Position 3} (hp : p ∈ sidePlan c L side) : p ∉ sideSeed c L side := by
   obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hp
   rintro ⟨a, ha, he⟩
@@ -117,7 +124,8 @@ theorem sidePlan_avoids_seed (c : Position 3) (L : Layout.Data) (side : Tile.Con
   exact ha (plan_seed_vacant L hq)
 
 /-- Actual raw seed transport, rotating tile faces as well as positions. -/
-noncomputable def sideSeedConfig (c : Position 3) (L : Layout.Data) (side : Tile.Construction.Orientation.Side4) :
+noncomputable def sideSeedConfig (c : Position 3) (L : Layout.Data)
+    (side : Tile.Construction.Orientation.Side4) :
     RawAssembly 3 (GluePort Inventory.Glue) :=
   Configuration.translate c
     (rotateRawAssembly side.turn (Configuration.translate (-L.center) (Seed.rawSeed L)))
@@ -135,9 +143,11 @@ theorem translate_support_image {α : Type*} (v : Position 3)
     simpa using hq
 
 /-- The rotated raw seed realizes precisely the requested support image. -/
-theorem sideSeedConfig_support (c : Position 3) (L : Layout.Data) (side : Tile.Construction.Orientation.Side4) :
+theorem sideSeedConfig_support (c : Position 3) (L : Layout.Data)
+    (side : Tile.Construction.Orientation.Side4) :
     (sideSeedConfig c L side).support = sideSeed c L side := by
-  rw [sideSeedConfig, translate_support_image, QuarterTurnDynamics.support_rotate, translate_support_image,
+  rw [sideSeedConfig, translate_support_image, QuarterTurnDynamics.support_rotate,
+      translate_support_image,
     Set.image_image, Set.image_image]
   congr 1
   funext p
@@ -178,13 +188,15 @@ theorem seedUnion_support (c : Position 3) (L : Layout.Data) (p : Position 3) :
 /-- Under separation, the overlay preserves each seed's actual tile values. -/
 theorem seedUnion_preserves (c : Position 3) (L : Layout.Data)
     (h1 : 1 ≤ L.initial) (hpad : 4 * L.width + 2 ≤ L.spatialPadding)
-    (side : Tile.Construction.Orientation.Side4) {p : Position 3} {tile : TileType 3 (GluePort Inventory.Glue)}
+    (side : Tile.Construction.Orientation.Side4) {p : Position 3}
+        {tile : TileType 3 (GluePort Inventory.Glue)}
     (htile : sideSeedConfig c L side p = some tile) :
     seedUnion c L p = some tile := by
   have hp : p ∈ sideSeed c L side := by
     rw [← sideSeedConfig_support, Configuration.mem_support, htile]
     exact Option.some_ne_none _
-  have hn : ∀ t : Tile.Construction.Orientation.Side4, t ≠ side → sideSeedConfig c L t p = none := by
+  have hn : ∀ t : Tile.Construction.Orientation.Side4, t ≠ side → sideSeedConfig c L t p =
+      none := by
     intro t ht
     by_contra hne
     have hp' : p ∈ sideSeed c L t := by
@@ -201,13 +213,15 @@ def sides : List Tile.Construction.Orientation.Side4 := [.north, .east, .south, 
   cases side <;> simp [sides]
 
 /-- All four independently chosen prefixes, in fixed side order. -/
-def prefixPositions (c : Position 3) (L : Layout.Data) (n : Tile.Construction.Orientation.Side4 → ℕ) :
+def prefixPositions (c : Position 3) (L : Layout.Data)
+    (n : Tile.Construction.Orientation.Side4 → ℕ) :
     List (Position 3) :=
   sides.flatMap (fun side => (sidePlan c L side).take (n side))
 
 /-- The raw four-side state begins with the actual seed union. -/
 noncomputable def fourState (c : Position 3) (L : Layout.Data)
-    (tileAt : Position 3 → TileType 3 (GluePort Inventory.Glue)) (n : Tile.Construction.Orientation.Side4 → ℕ) :
+    (tileAt : Position 3 → TileType 3 (GluePort Inventory.Glue))
+        (n : Tile.Construction.Orientation.Side4 → ℕ) :
     RawAssembly 3 (GluePort Inventory.Glue) := by
   classical
   exact (seedUnion c L).runPlacements
@@ -221,7 +235,8 @@ def placed4 (c : Position 3) (L : Layout.Data) (n : Tile.Construction.Orientatio
 
 /-- Exact support, before converting the side witness to a compass index. -/
 theorem fourState_support_iff (c : Position 3) (L : Layout.Data)
-    (tileAt : Position 3 → TileType 3 (GluePort Inventory.Glue)) (n : Tile.Construction.Orientation.Side4 → ℕ)
+    (tileAt : Position 3 → TileType 3 (GluePort Inventory.Glue))
+        (n : Tile.Construction.Orientation.Side4 → ℕ)
     (p : Position 3) :
     p ∈ (fourState c L tileAt n).support ↔
       ∃ side, p ∈ sideSeed c L side ∨
@@ -232,13 +247,15 @@ theorem fourState_support_iff (c : Position 3) (L : Layout.Data)
 
 /-- The state contains exactly the four owned sets, with no additional family. -/
 theorem fourState_support (c : Position 3) (L : Layout.Data)
-    (tileAt : Position 3 → TileType 3 (GluePort Inventory.Glue)) (n : Tile.Construction.Orientation.Side4 → ℕ) :
+    (tileAt : Position 3 → TileType 3 (GluePort Inventory.Glue))
+        (n : Tile.Construction.Orientation.Side4 → ℕ) :
     (fourState c L tileAt n).support = ⋃ s, placed4 c L n s := by
   ext p
   rw [fourState_support_iff, Set.mem_iUnion]
   constructor
   · rintro ⟨side, hp⟩
-    exact ⟨sideIndex side, by simpa only [placed4, sideOfIndex_sideIndex, Set.mem_union, Set.mem_setOf_eq] using hp⟩
+    exact ⟨sideIndex side, by simpa only [placed4, sideOfIndex_sideIndex, Set.mem_union,
+                                Set.mem_setOf_eq] using hp⟩
   · rintro ⟨s, hp⟩
     exact ⟨sideOfIndex s, hp⟩
 
@@ -258,7 +275,8 @@ theorem placed4_inside (c : Position 3) (L : Layout.Data) (h1 : 1 ≤ L.initial)
 
 /-- The exact support provides a concrete cover of the contested region. -/
 theorem start_cover (c : Position 3) (L : Layout.Data)
-    (tileAt : Position 3 → TileType 3 (GluePort Inventory.Glue)) (n : Tile.Construction.Orientation.Side4 → ℕ) :
+    (tileAt : Position 3 → TileType 3 (GluePort Inventory.Glue))
+        (n : Tile.Construction.Orientation.Side4 → ℕ) :
     ∀ p ∈ Pinwheel.contestedRegion c (-2)
       ((L.span : ℤ) - 2 * (L.initial : ℤ))
       (4 * (L.width : ℤ) + 6) ((L.span : ℤ) + 2),
@@ -269,7 +287,8 @@ theorem start_cover (c : Position 3) (L : Layout.Data)
 
 /-- Every side's remaining route avoids its own seed and prefix. -/
 theorem remaining_avoids_own (c : Position 3) (L : Layout.Data)
-    (h1 : 1 ≤ L.initial) (n : Tile.Construction.Orientation.Side4 → ℕ) (side : Tile.Construction.Orientation.Side4) :
+    (h1 : 1 ≤ L.initial) (n : Tile.Construction.Orientation.Side4 → ℕ)
+        (side : Tile.Construction.Orientation.Side4) :
     ∀ p ∈ (sidePlan c L side).drop (n side), p ∉ placed4 c L n (sideIndex side) := by
   intro p hp hown
   simp only [placed4, sideOfIndex_sideIndex] at hown
@@ -285,7 +304,8 @@ is vacant in the shared raw configuration. The proof consumes pinwheel's
 foreign-free theorem with the concrete four-side cover and own-vacancy. -/
 theorem remaining_route_vacant_all_sides (c : Position 3) (L : Layout.Data)
     (h1 : 1 ≤ L.initial) (hpad : 4 * L.width + 2 ≤ L.spatialPadding)
-    (tileAt : Position 3 → TileType 3 (GluePort Inventory.Glue)) (n : Tile.Construction.Orientation.Side4 → ℕ) :
+    (tileAt : Position 3 → TileType 3 (GluePort Inventory.Glue))
+        (n : Tile.Construction.Orientation.Side4 → ℕ) :
     ∀ side, ∀ p ∈ (sidePlan c L side).drop (n side), fourState c L tileAt n p = none := by
   intro side p hp
   apply Pinwheel.foreign_free_of_pinwheel c ((separation_iff L).mpr hpad).1

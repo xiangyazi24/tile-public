@@ -42,8 +42,10 @@ namespace Tile.Construction.Passes.Delay.CrossConsistent
 
 open Tile.ATAM Tile.Geometry Tile.Checker.TreeStock
 open Tile.Checker.FiniteSingletonTrace
-open Tile.Construction.Passes.Delay.Control Tile.Construction.Passes.Delay.Core Tile.Construction.Passes.Delay.Station
-open Tile.Construction.Passes.Delay.StructuralRouteContinuation Tile.Construction.Passes.Delay.SegmentGeometry
+open Tile.Construction.Passes.Delay.Control Tile.Construction.Passes.Delay.Core
+open Tile.Construction.Passes.Delay.Station
+open Tile.Construction.Passes.Delay.StructuralRouteContinuation
+open Tile.Construction.Passes.Delay.SegmentGeometry
 
 private theorem guide_right_slices :
     ∀ i : Fin 63,
@@ -174,7 +176,8 @@ theorem station_tail_source_ne (mu : Mode) (p : Parity) (s : DState)
     (q r : PhysicalMove 3 Tile.Construction.Passes.Delay.Core.Label)
     (hq : q ∈ stationPiece mu p s b)
     (hr : r ∈ (continuingPiece mu p k 0 0 L).drop
-      (Tile.Construction.Passes.Delay.StructuralRouteGeometry.prefixPoints (32*(L:Int)-1) 0 k).length) :
+      (Tile.Construction.Passes.Delay.StructuralRouteGeometry.prefixPoints (32*(L:Int)-1) 0
+          k).length) :
     Position.translate (pos (32*(c:Int)) 0 0) q.1 ≠ r.1 := by
   rw [Tile.Construction.Passes.Delay.Cube.drop_continuing] at hr
   simp only [zero_sub,zero_add,List.mem_append,List.mem_singleton] at hr
@@ -184,11 +187,13 @@ theorem station_tail_source_ne (mu : Mode) (p : Parity) (s : DState)
       station_tail_fork_ne mu p s b L c hc q hq
   · obtain ⟨j,hj,hrj⟩ := List.mem_flatMap.mp hs
     exact station_segment_moves_ne mu p s b k (decide (j+1=L)) c j q r hq hrj
-  · have hqp : q.1 ∈ Tile.Construction.Passes.Delay.Positions.stationPositions p b (delta s b).1 := by
+  · have hqp : q.1 ∈ Tile.Construction.Passes.Delay.Positions.stationPositions p b
+      (delta s b).1 := by
       rw [← Tile.Construction.Passes.Delay.Positions.localMoves_positions mu p s b]
       exact List.mem_map_of_mem hq
     have hrp : r.1 ∈ Tile.Construction.Passes.Delay.StageGeometry.headGeom := by
-      rw [← Tile.Construction.Passes.Delay.StageGeometry.headPiece_positions mu p k (nextLaunch mu p k)]
+      rw [← Tile.Construction.Passes.Delay.StageGeometry.headPiece_positions mu p k
+          (nextLaunch mu p k)]
       exact List.mem_map_of_mem hh
     exact station_head_positions_ne p b (delta s b).1 c q.1 r.1 hqp hrp
 
@@ -216,7 +221,8 @@ private theorem station_prefix_source_ne (mu : Mode) (p : Parity) (s : DState)
     (b : Bool) (k : DKey) (L c : Nat) (hc : c < L)
     (q r : PhysicalMove 3 Tile.Construction.Passes.Delay.Core.Label)
     (hq : q ∈ stationPiece mu p s b)
-    (hr : r ∈ Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixPiece mu p k (-1+32*(L:Int)) 0) :
+    (hr : r ∈ Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixPiece mu p k
+        (-1+32*(L:Int)) 0) :
     Position.translate (pos (32*(c:Int)) 0 0) q.1 ≠ r.1 := by
   rw [Tile.Construction.Passes.Delay.ReturnParents.prefixPiece_shift] at hr
   obtain ⟨v,hv,he⟩ := List.mem_map.mp hr
@@ -253,7 +259,8 @@ theorem station_continuing_source_ne (mu : Mode) (p : Parity) (s : DState)
   have hsplit : continuingPiece mu p k 0 0 L =
       Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixPiece mu p k (-1+32*(L:Int)) 0 ++
       (continuingPiece mu p k 0 0 L).drop
-        (Tile.Construction.Passes.Delay.StructuralRouteGeometry.prefixPoints (32*(L:Int)-1) 0 k).length := by
+        (Tile.Construction.Passes.Delay.StructuralRouteGeometry.prefixPoints (32*(L:Int)-1) 0
+            k).length := by
     rw [Tile.Construction.Passes.Delay.Cube.drop_continuing]
     simp only [continuingPiece,zero_sub,zero_add,List.append_assoc]
   rw [hsplit] at hr
@@ -341,15 +348,18 @@ theorem idle_placed_positions_nodup (run : DelayRun) (phase : Nat)
     List.flatMap_singleton,List.map_append]
   refine List.nodup_append.mpr ⟨
     Tile.Construction.Passes.Delay.PiecesConsistent.stations_placed_positions_nodup run f,
-    Tile.Construction.Passes.Delay.ReturnConsistent.delayIdle_placed_positions_nodup run phase hk f,?_⟩
+    Tile.Construction.Passes.Delay.ReturnConsistent.delayIdle_placed_positions_nodup run phase hk f,
+        ?_⟩
   have hs := placed_positions_disjoint f _ _
     (stations_idle_positions_disjoint run phase hk f.turn)
   have hd : List.Disjoint
       (((List.finRange run.word.bits.length).flatMap fun c =>
-        Tile.Construction.Intake.DeliveryMoves.placed f ((SourcePiece.delayStation run c).moves f.turn)).map Prod.fst)
+        Tile.Construction.Intake.DeliveryMoves.placed f ((SourcePiece.delayStation run c).moves
+            f.turn)).map Prod.fst)
       ((Tile.Construction.Intake.DeliveryMoves.placed f
         ((SourcePiece.delayIdle run phase hk).moves f.turn)).map Prod.fst) := by
-    simpa only [Tile.Construction.Intake.DeliveryMoves.placed,List.map_flatMap,List.map_map,Function.comp_def] using hs
+    simpa only [Tile.Construction.Intake.DeliveryMoves.placed,List.map_flatMap,List.map_map,
+        Function.comp_def] using hs
   intro a ha b hb hab
   subst b
   exact hd ha hb
@@ -455,7 +465,8 @@ private theorem axis_left_good (a b q : Tile.Construction.Passes.Fan.StructuralG
           have hyB := hb32 hB32
           omega
 
-/-- A source polyline preserves LeftGood when the Tile.Construction.Passes.Delay.DepositRepairGeometry.corners are aligned.
+/-- A source polyline preserves LeftGood when the
+Tile.Construction.Passes.Delay.DepositRepairGeometry.corners are aligned.
     No evaluation of the interpolated path. -/
 private theorem polyline_left_good :
     ∀ xs : List Tile.Construction.Passes.Fan.StructuralGuide.Pt, List.IsChain Aligned xs →
@@ -478,7 +489,8 @@ private theorem polyline_left_good :
           (fun r hr => hc r (List.mem_cons_of_mem a hr))
           q (List.mem_of_mem_drop ht)
 
-/-- Symbolic source excursion: the only original x=31 Tile.Construction.Passes.Delay.DepositRepairGeometry.corners
+/-- Symbolic source excursion: the only original x=31
+Tile.Construction.Passes.Delay.DepositRepairGeometry.corners
     are at y=2. This uses the literal corner constructors and only
     the three Boolean flags, never any phase, state, or generated path. -/
 private theorem old_corner_left (v : Int) (bit first final : Bool) :
@@ -488,9 +500,11 @@ private theorem old_corner_left (v : Int) (bit first final : Bool) :
     simp [excursionCorners] <;> omega
 
 /-- The original excursion is translated by (+1,+3,0).
-    Thus it has no x=31 Tile.Construction.Passes.Delay.DepositRepairGeometry.corners and its x=32 Tile.Construction.Passes.Delay.DepositRepairGeometry.corners have y=5. -/
+    Thus it has no x=31 Tile.Construction.Passes.Delay.DepositRepairGeometry.corners and its x=32
+    Tile.Construction.Passes.Delay.DepositRepairGeometry.corners have y=5. -/
 private theorem translated_old_good (v : Int) (bit first final : Bool) :
-    ∀ r ∈ (excursionCorners 31 0 v bit first final).map Tile.Construction.Passes.Delay.DepositRepairGeometry.translate,
+    ∀ r ∈ (excursionCorners 31 0 v bit first final).map
+        Tile.Construction.Passes.Delay.DepositRepairGeometry.translate,
       LeftGood r := by
   intro r hr
   obtain ⟨s, hs, rfl⟩ := List.mem_map.mp hr
@@ -504,17 +518,21 @@ private theorem translated_old_good (v : Int) (bit first final : Bool) :
     have hy := h.2 hs31
     omega
 
-/-- All original repaired Tile.Construction.Passes.Delay.DepositRepairGeometry.corners satisfy the slice constraints.
+/-- All original repaired Tile.Construction.Passes.Delay.DepositRepairGeometry.corners satisfy the
+slice constraints.
     The cut is handled by subset membership of take/drop: no
     evaluation or reordering of the detour insertion. -/
 private theorem repaired_corners_good (v : Int) (bit first final : Bool) :
-    ∀ q ∈ Tile.Construction.Passes.Delay.DepositRepairGeometry.corners v bit first final, LeftGood q := by
+    ∀ q ∈ Tile.Construction.Passes.Delay.DepositRepairGeometry.corners v bit first final,
+        LeftGood q := by
   have hold :
-      ∀ r ∈ (excursionCorners 31 0 v bit first final).map Tile.Construction.Passes.Delay.DepositRepairGeometry.translate,
+      ∀ r ∈ (excursionCorners 31 0 v bit first final).map
+          Tile.Construction.Passes.Delay.DepositRepairGeometry.translate,
         LeftGood r :=
     translated_old_good v bit first final
   have hhead :
-      ∀ r ∈ ([(31,2,0),(32,2,0)] : List Tile.Construction.Passes.Fan.StructuralGuide.Pt), LeftGood r := by
+      ∀ r ∈ ([(31,2,0),(32,2,0)] : List Tile.Construction.Passes.Fan.StructuralGuide.Pt),
+          LeftGood r := by
     simp [LeftGood]
   have hdet :
       ∀ r ∈
@@ -530,7 +548,9 @@ private theorem repaired_corners_good (v : Int) (bit first final : Bool) :
           List Tile.Construction.Passes.Fan.StructuralGuide.Pt), LeftGood r := by
     cases final <;> simp [LeftGood]
   intro q hq
-  simp only [Tile.Construction.Passes.Delay.DepositRepairGeometry.corners, Tile.Construction.Passes.Delay.DepositRepairGeometry.repairedExcursionCorners, List.mem_append] at hq
+  simp only [Tile.Construction.Passes.Delay.DepositRepairGeometry.corners,
+      Tile.Construction.Passes.Delay.DepositRepairGeometry.repairedExcursionCorners,
+      List.mem_append] at hq
   rcases hq with (h0 | hmiddle) | hlast
   · exact hhead q h0
   · rcases hmiddle with (ht | hd) | hdr
@@ -539,25 +559,31 @@ private theorem repaired_corners_good (v : Int) (bit first final : Bool) :
     · exact hold q (List.mem_of_mem_drop hdr)
   · exact htl q hlast
 
-/-- Main requested theorem: every actual repaired Tile.Construction.Passes.Delay.DepositRepairStock.newPoints member,
+/-- Main requested theorem: every actual repaired
+Tile.Construction.Passes.Delay.DepositRepairStock.newPoints member,
     for every parameter from a valid deposit source, has the
     stated left-edge and adjacent-column bounds. -/
-theorem repaired_left_slices (a : Tile.Construction.Passes.Delay.DepositRepairStock.Params) (q : Tile.Construction.Passes.Fan.StructuralGuide.Pt)
+theorem repaired_left_slices (a : Tile.Construction.Passes.Delay.DepositRepairStock.Params)
+    (q : Tile.Construction.Passes.Fan.StructuralGuide.Pt)
     (hq : q ∈ Tile.Construction.Passes.Delay.DepositRepairStock.newPoints a) :
     31 ≤ q.1 ∧
     (q.1 = 31 → 2 ≤ q.2.1 ∧ q.2.1 ≤ 5) ∧
     (q.1 = 32 → 2 ≤ q.2.1 ∧ q.2.1 ≤ 8) := by
-  obtain ⟨ph, bit, first, final, hk⟩ := Tile.Construction.Passes.Delay.DepositRepairStock.key_deposit a
+  obtain ⟨ph, bit, first, final, hk⟩ :=
+      Tile.Construction.Passes.Delay.DepositRepairStock.key_deposit a
   have hs : keyOf a.2.2.val = .deposit ph bit first final := hk
   have hf : final = true → bit = true ∧ first = false :=
     (Tile.Construction.Passes.Delay.StageGeometry.keyOf_deposit_conditions
       a.2.2.val ph bit first final hs).2.2.2
   have hq' : q ∈ Tile.Construction.Passes.Delay.DepositRepairGeometry.points ph bit first final := by
     simpa only [Tile.Construction.Passes.Delay.DepositRepairStock.newPoints, hk] using hq
-  rw [Tile.Construction.Passes.Delay.DepositRepairGeometry.points, Tile.Construction.Passes.Delay.PrefixGeometry.polyline_cleanCorners] at hq'
+  rw [Tile.Construction.Passes.Delay.DepositRepairGeometry.points,
+      Tile.Construction.Passes.Delay.PrefixGeometry.polyline_cleanCorners] at hq'
   exact polyline_left_good
-    (Tile.Construction.Passes.Delay.DepositRepairGeometry.corners (depositOffset ph) bit first final)
-    (Tile.Construction.Passes.Delay.DepositRepairGeometry.corners_aligned (depositOffset ph) bit first final hf)
+    (Tile.Construction.Passes.Delay.DepositRepairGeometry.corners (depositOffset ph) bit first
+        final)
+    (Tile.Construction.Passes.Delay.DepositRepairGeometry.corners_aligned (depositOffset ph) bit
+        first final hf)
     (repaired_corners_good (depositOffset ph) bit first final)
     q hq'
 
@@ -580,7 +606,8 @@ theorem repaired_new_slices (run : DelayRun)
       (Tile.Construction.Passes.Delay.DepositRepairStock.newPoints (depositParams run deposit)) i)
     (List.getElem_mem i.isLt)
   rw [Tile.Construction.Dispatch.Cube.columnOrigin_coords _ _ (by omega)]
-  simp [Tile.Construction.Passes.Delay.StructuralRoutePrefix.point,Position.translate_apply,pos] at hs ⊢
+  simp [Tile.Construction.Passes.Delay.StructuralRoutePrefix.point,Position.translate_apply,pos]
+      at hs ⊢
   refine ⟨by omega,?_,?_⟩ <;> intro h <;> constructor <;> omega
 
 /-- The actual repaired path is east of the station row. At the last
@@ -595,7 +622,8 @@ theorem station_new_positions_disjoint (run : DelayRun)
   simp only [SourcePiece.moves,List.map_map,Function.comp_def] at hx
   obtain ⟨q,hq,hqx⟩ := List.mem_map.mp hx
   obtain ⟨r,hr,hrx⟩ := List.mem_map.mp hy
-  have hs := repaired_new_slices run deposit turn (Nat.lt_of_le_of_lt (Nat.zero_le c.val) c.isLt) r hr
+  have hs := repaired_new_slices run deposit turn (Nat.lt_of_le_of_lt (Nat.zero_le c.val) c.isLt) r
+      hr
   have hg := Tile.Construction.Passes.Delay.Driver.localMoves_geometry run.mode run.parity _ _ q hq
   have he := hqx.trans hrx.symm
   rw [Tile.Construction.Dispatch.Cube.columnOrigin_coords _ _ c.isLt] at he
@@ -643,7 +671,8 @@ private theorem new_segment_positions_ne (run : DelayRun)
     rw [← segmentPiece_positions run.mode run.parity run.key]
     exact List.mem_map_of_mem hv
   have hb := Tile.Construction.Passes.Delay.StageBoxes.segment_rect _ v.1 hvp
-  simp only [Tile.Construction.Passes.Delay.StageBoxes.InRect,Tile.Construction.Passes.Delay.StageBoxes.segmentRect] at hb
+  simp only [Tile.Construction.Passes.Delay.StageBoxes.InRect,
+      Tile.Construction.Passes.Delay.StageBoxes.segmentRect] at hb
   intro he
   have hx := congrFun he (0 : Fin 3)
   have hy := congrFun he (1 : Fin 3)
@@ -688,11 +717,13 @@ theorem new_tail_positions_disjoint (run : DelayRun)
     have hiL : i < run.word.bits.length := List.mem_range.mp (List.mem_reverse.mp hi)
     exact new_segment_positions_ne run deposit turn hL r hr i hiL q hqi he
   · have hqp : q.1 ∈ Tile.Construction.Passes.Delay.StageGeometry.headGeom := by
-      rw [← Tile.Construction.Passes.Delay.StageGeometry.headPiece_positions run.mode run.parity run.key
+      rw [← Tile.Construction.Passes.Delay.StageGeometry.headPiece_positions run.mode run.parity
+          run.key
         (nextLaunch run.mode run.parity run.key)]
       exact List.mem_map_of_mem hhead
     have hb := Tile.Construction.Passes.Delay.StageBoxes.head_rect q.1 hqp
-    simp only [Tile.Construction.Passes.Delay.StageBoxes.InRect,Tile.Construction.Passes.Delay.StageBoxes.headRect] at hb
+    simp only [Tile.Construction.Passes.Delay.StageBoxes.InRect,
+        Tile.Construction.Passes.Delay.StageBoxes.headRect] at hb
     have hx := congrFun he (0 : Fin 3)
     omega
 
@@ -729,7 +760,8 @@ theorem deposit_placed_positions_nodup (run : DelayRun)
       cases hcase.symm.trans hk
   let row := (List.finRange run.word.bits.length).flatMap fun c =>
     Tile.Construction.Intake.DeliveryMoves.placed f ((SourcePiece.delayStation run c).moves f.turn)
-  let fresh := Tile.Construction.Intake.DeliveryMoves.placed f ((SourcePiece.delayNew run deposit).moves f.turn)
+  let fresh := Tile.Construction.Intake.DeliveryMoves.placed f
+      ((SourcePiece.delayNew run deposit).moves f.turn)
   have hrow : (row.map Prod.fst).Nodup :=
     Tile.Construction.Passes.Delay.PiecesConsistent.stations_placed_positions_nodup run f
   have hfresh : (fresh.map Prod.fst).Nodup :=
@@ -737,7 +769,8 @@ theorem deposit_placed_positions_nodup (run : DelayRun)
   have hrf : List.Disjoint (row.map Prod.fst) (fresh.map Prod.fst) := by
     have h := placed_positions_disjoint f _ _
       (stations_new_positions_disjoint run deposit f.turn)
-    simpa only [row,fresh,Tile.Construction.Intake.DeliveryMoves.placed,List.map_flatMap,List.map_map,
+    simpa only [row,fresh,Tile.Construction.Intake.DeliveryMoves.placed,List.map_flatMap,
+        List.map_map,
       Function.comp_def] using h
   have hrfN := append_positions_nodup row fresh hrow hfresh hrf
   simp only [Tile.Construction.Arm.Passes.delayPieces,he,List.flatMap_append,List.flatMap_map,
@@ -747,11 +780,13 @@ theorem deposit_placed_positions_nodup (run : DelayRun)
     let tail := Tile.Construction.Intake.DeliveryMoves.placed f
       ((SourcePiece.delayTail run deposit hc).moves f.turn)
     have htail : (tail.map Prod.fst).Nodup :=
-      Tile.Construction.Passes.Delay.ReturnConsistent.delayTail_placed_positions_nodup run deposit hc f
+      Tile.Construction.Passes.Delay.ReturnConsistent.delayTail_placed_positions_nodup run deposit
+          hc f
     have hrt : List.Disjoint (row.map Prod.fst) (tail.map Prod.fst) := by
       have h := placed_positions_disjoint f _ _
         (stations_tail_positions_disjoint run deposit hc f.turn)
-      simpa only [row,tail,Tile.Construction.Intake.DeliveryMoves.placed,List.map_flatMap,List.map_map,
+      simpa only [row,tail,Tile.Construction.Intake.DeliveryMoves.placed,List.map_flatMap,
+          List.map_map,
         Function.comp_def] using h
     have hft : List.Disjoint (fresh.map Prod.fst) (tail.map Prod.fst) :=
       placed_positions_disjoint f _ _ (new_tail_positions_disjoint run deposit hc f.turn hL)
@@ -773,7 +808,8 @@ theorem delay_at_positions_nodup
     {n : Nat} {root : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Root}
     {bay : Fin 3} {s idx i : Nat}
     (run : DelayRun) (f : NativeFrame)
-    (hA : Tile.Construction.Passes.Out.OutgoingEnvelope.At n root bay s idx i ⟨run.word,.delay run⟩ f) :
+    (hA : Tile.Construction.Passes.Out.OutgoingEnvelope.At n root bay s idx i ⟨run.word,.delay run⟩
+        f) :
     (((Tile.Construction.Arm.Passes.passPieces ⟨run.word,.delay run⟩).flatMap fun P =>
       Tile.Construction.Intake.DeliveryMoves.placed f (P.moves f.turn)).map Prod.fst).Nodup := by
   have hL : 0 < run.word.bits.length := List.length_pos_of_ne_nil

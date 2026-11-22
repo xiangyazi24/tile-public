@@ -13,8 +13,8 @@ import Tile.Construction.Passes.Delay.Cube
 the outgoing invariant `O` of `Tile.Construction.Passes.Out.OutgoingEnvelope` consumes.
 
 FAN bay `bay` launches chain `k = chainId bay ∈ {0, 1, 3}`; its legs are
-`Tile.Construction.Chain.Footprint.chain0/chain1/chain3` (`chainOf n bay`), and `segs bay` names, leg by leg,
-the source pieces that run on that leg:
+`Tile.Construction.Chain.Footprint.chain0/chain1/chain3` (`chainOf n bay`), and `segs bay` names,
+leg by leg, the source pieces that run on that leg:
 
 | bay | `segs bay` |
 |---|---|
@@ -28,7 +28,8 @@ the final TDN passes (pass index = `pass − off_k`).
 
 * `legAt_lo`, `out_leg`, `lift_leg`, `trv_leg`, `dly_leg`, `tdm_leg`, `tdn_leg`: the pass range
   `[0, hi]` and the step `dz` of each kind; TRAVEL `hi` is the stage value
-  `Tile.Construction.Travel.Word.stageVal n k j` (`V_j`), DELAY `hi` is `dlyLast n`, TDN `hi = 11 − off_k`.
+  `Tile.Construction.Travel.Word.stageVal n k j` (`V_j`), DELAY `hi` is `dlyLast n`, TDN `hi = 11 −
+  off_k`.
 * `seam`: every non-DELAY leg's pass `hi + 1` is the next leg's pass `0`
   (`(legFrame ℓ hi).shift (0, 17, ℓ.dz) = legFrame ℓ' 0`: the source handoff shift is always
   `(0, 17, dz)`); `dly_turn`: a DELAY leg turns into the next leg (`delay_turn`).
@@ -37,8 +38,8 @@ the final TDN passes (pass index = `pass − off_k`).
 * **`crossFace`** (§2.3 CrossFace): a crossing site whose leg is a leg of chain `chainId bay`
   crosses the face `faceIdx (slotSite bay)`.
 
-All facts are about the literal leg lists; the proofs are `ring`/`omega` on the `Tile.Construction.Model.Scale`
-closed forms, no enumeration of states, stock or labels. -/
+All facts are about the literal leg lists; the proofs are `ring`/`omega` on the
+`Tile.Construction.Model.Scale` closed forms, no enumeration of states, stock or labels. -/
 set_option autoImplicit false
 
 namespace Tile.Construction.Passes.Out.OutgoingLegs
@@ -104,17 +105,20 @@ theorem chainLegAt_mem (n : ℕ) (bay : Fin 3) {idx : ℕ} (h : idx < len bay) :
 
 /-- A tactic block: split on the bay and the index, and evaluate the literal lists. -/
 macro "legcases" bay:ident idx:ident h:ident : tactic =>
-  `(tactic| (fin_cases $bay:ident <;> simp only [len, segs, List.length_cons, List.length_nil] at $h:ident <;>
+  `(tactic| (fin_cases $bay:ident <;> simp only [len, segs, List.length_cons, List.length_nil]
+                                          at $h:ident <;>
     interval_cases $idx:ident <;>
     simp only [segAt, legAt, chainLegAt, chainOf, segs, chain0, chain1, chain3, List.getD_cons_succ,
       List.getD_cons_zero, reduceCtorEq, Seg.trv.injEq, Seg.dly.injEq, Seg.tdm.injEq] at *))
 
 /-! ## 2. Pass ranges and steps -/
 
-theorem legAt_lo (n : ℕ) (bay : Fin 3) {idx : ℕ} (h : idx < len bay) : (legAt n bay idx).lo = 0 := by
+theorem legAt_lo (n : ℕ) (bay : Fin 3) {idx : ℕ} (h : idx < len bay) : (legAt n bay idx).lo =
+    0 := by
   legcases bay idx h
 
-theorem kind_std (n : ℕ) (bay : Fin 3) {idx : ℕ} (h : idx < len bay) (hd : ∀ j, segAt bay idx ≠ .dly j) :
+theorem kind_std (n : ℕ) (bay : Fin 3) {idx : ℕ} (h : idx < len bay)
+    (hd : ∀ j, segAt bay idx ≠ .dly j) :
     (chainLegAt n bay idx).kind = .std := by
   legcases bay idx h <;> first | rfl | exact absurd rfl (hd _)
 
@@ -138,14 +142,16 @@ theorem tdm_leg (n : ℕ) (bay : Fin 3) {idx : ℕ} (h : idx < len bay) {j : ℕ
   legcases bay idx h <;> simp_all
 
 theorem tdn_leg (n : ℕ) (bay : Fin 3) {idx : ℕ} (h : idx < len bay) (hs : segAt bay idx = .tdn) :
-    idx + 1 = len bay ∧ (legAt n bay idx).hi = 11 - (tdnOff bay : ℤ) ∧ (legAt n bay idx).dz = -7 := by
+    idx + 1 = len bay ∧ (legAt n bay idx).hi = 11 - (tdnOff bay : ℤ) ∧ (legAt n bay idx).dz =
+        -7 := by
   legcases bay idx h <;> simp_all [tdnOff, len, segs]
 
 local notation "chainK" => Tile.Construction.Passes.Fan.StructuralWord.chainId
 
 /-- A tactic block like `legcases` that leaves the hypotheses alone. -/
 macro "legcases'" bay:ident idx:ident h:ident : tactic =>
-  `(tactic| (fin_cases $bay:ident <;> simp only [len, segs, List.length_cons, List.length_nil] at $h:ident <;>
+  `(tactic| (fin_cases $bay:ident <;> simp only [len, segs, List.length_cons, List.length_nil]
+                                          at $h:ident <;>
     interval_cases $idx:ident))
 
 /-- TRAVEL legs: pass range `[0, V_j]` (`V_j = stageVal n k j`), no `z` step. -/
@@ -153,18 +159,23 @@ theorem trv_leg (n : ℕ) (bay : Fin 3) {idx : ℕ} (h : idx < len bay) {j : ℕ
     (hs : segAt bay idx = .trv j) :
     j < (chainVals n (chainK bay)).length ∧
       (legAt n bay idx).hi = (stageVal n (chainK bay) j : ℤ) ∧ (legAt n bay idx).dz = 0 := by
-  have hR := Tile.Construction.Model.Scale.passRows_add_le_height n (Tile.Construction.Model.Scale.widths n).1 (Tile.Construction.Model.Scale.widths n).2
+  have hR := Tile.Construction.Model.Scale.passRows_add_le_height n
+      (Tile.Construction.Model.Scale.widths n).1 (Tile.Construction.Model.Scale.widths n).2
   legcases' bay idx h
   all_goals first
     | (exfalso; simp [segAt, segs] at hs; done)
     | (simp only [segAt, segs, List.getD_cons_succ, List.getD_cons_zero, Seg.trv.injEq] at hs
        subst hs
        refine ⟨?_, ?_, rfl⟩
-       · simp [chainVals, Tile.Construction.Model.Scale.counters, Tile.Construction.Passes.Fan.StructuralWord.chainId]
+       · simp [chainVals, Tile.Construction.Model.Scale.counters,
+           Tile.Construction.Passes.Fan.StructuralWord.chainId]
        · rw [Tile.Construction.Travel.Word.stageVal_eq_chain n _ _
-           (by simp [chainVals, Tile.Construction.Model.Scale.counters, Tile.Construction.Passes.Fan.StructuralWord.chainId])]
-         simp [legAt, chainLegAt, chainOf, chain0, chain1, chain3, chainVals, Tile.Construction.Model.Scale.counters,
-           Tile.Construction.Passes.Fan.StructuralWord.chainId, Rz, hz, Tile.Construction.Model.Scale.heightR5]
+           (by simp [chainVals, Tile.Construction.Model.Scale.counters,
+               Tile.Construction.Passes.Fan.StructuralWord.chainId])]
+         simp [legAt, chainLegAt, chainOf, chain0, chain1, chain3, chainVals,
+             Tile.Construction.Model.Scale.counters,
+           Tile.Construction.Passes.Fan.StructuralWord.chainId, Rz, hz,
+               Tile.Construction.Model.Scale.heightR5]
          all_goals omega)
 
 /-! ## 3. Seams -/
@@ -184,12 +195,13 @@ theorem seam (n : ℕ) (bay : Fin 3) {idx : ℕ} (h : idx + 1 < len bay)
         simp [legAt, chainLegAt, chainOf, chain0, chain1, chain3, Tile.Checker.TreeStock.pos,
           yF, Rz, hz] <;> ring)
 
-/-- **DELAY turn**: a DELAY leg turns into the next leg (`Tile.Construction.Passes.Out.OutgoingFrames.delay_turn`'s
-two premises). -/
+/-- **DELAY turn**: a DELAY leg turns into the next leg
+(`Tile.Construction.Passes.Out.OutgoingFrames.delay_turn`'s two premises). -/
 theorem dly_turn (n : ℕ) (bay : Fin 3) {idx : ℕ} (h : idx < len bay) {j : ℕ}
     (hs : segAt bay idx = .dly j) :
     idx + 1 < len bay ∧ (legAt n bay (idx + 1)).j = (legAt n bay idx).j + 1 ∧
-      (legAt n bay idx).place 0 (ptOf (turnPoint n)) = (legAt n bay (idx + 1)).place 0 (0, 0, 0) := by
+      (legAt n bay idx).place 0 (ptOf (turnPoint n)) = (legAt n bay (idx + 1)).place 0
+          (0, 0, 0) := by
   legcases' bay idx h
   all_goals first
     | (exfalso; simp [segAt, segs] at hs; done)
@@ -198,7 +210,8 @@ theorem dly_turn (n : ℕ) (bay : Fin 3) {idx : ℕ} (h : idx < len bay) {j : �
        simp only [legAt, chainLegAt, chainOf, chain1, chain3, List.getD_cons_succ,
           List.getD_cons_zero]
        refine Prod.ext ?_ (Prod.ext ?_ ?_) <;>
-         simp [Leg.place, ptOf, turnPoint, Tile.Checker.TreeStock.pos, Tile.Construction.Model.Scale.rot, Tile.Construction.Model.Scale.rot1,
+         simp [Leg.place, ptOf, turnPoint, Tile.Checker.TreeStock.pos,
+             Tile.Construction.Model.Scale.rot, Tile.Construction.Model.Scale.rot1,
            Tile.Construction.Model.Scale.px, T1, T31, T32, T33] <;> ring)
 
 /-! ## 4. The order of the segments -/
@@ -238,7 +251,8 @@ theorem next_trv (n : ℕ) (bay : Fin 3) {idx : ℕ} (h : idx < len bay) {j : �
        (j + 1 = (chainVals n (chainK bay)).length ∧ segAt bay (idx + 1) = .tdn ∧
           ∃ pk, prog (slot (chainK bay) j + 1) = some pk ∧ pk.isTdn = true ∧
             ∃ hoff : tdnOff bay < 12,
-              Tile.Construction.Travel.TrvKey.receiver (Tile.Construction.Travel.RouteOK.exitKey pk false) =
+              Tile.Construction.Travel.TrvKey.receiver (Tile.Construction.Travel.RouteOK.exitKey pk
+                  false) =
                 .tdn ⟨tdnOff bay, hoff⟩)) := by
   legcases' bay idx h
   all_goals first
@@ -254,7 +268,8 @@ theorem next_trv (n : ℕ) (bay : Fin 3) {idx : ℕ} (h : idx < len bay) {j : �
               | (right; left; exact ⟨rfl, rfl⟩)
               | (right; right; exact ⟨rfl, rfl⟩))
          | (right; exact ⟨by simp [chainVals, Tile.Construction.Model.Scale.counters,
-              Tile.Construction.Passes.Fan.StructuralWord.chainId], rfl, _, rfl, rfl, by decide, rfl⟩))
+              Tile.Construction.Passes.Fan.StructuralWord.chainId], rfl, _, rfl, rfl, by
+                  decide, rfl⟩))
 
 /-! ## 5. CrossFace -/
 
@@ -262,17 +277,22 @@ theorem next_trv (n : ℕ) (bay : Fin 3) {idx : ℕ} (h : idx < len bay) {j : �
 crosses the face of that chain (`faceIdx (slotSite bay)`: `0, 1, 3`). -/
 theorem crossFace (n : ℕ) (bay : Fin 3) {l : ChainLeg} (hl : l ∈ chainOf n bay) {s' : Site}
     (hs : Tile.Construction.Chain.CrossSplit.siteLeg n s' = l) :
-    Tile.Construction.Chain.RetentionCommit.faceIdx s' = Tile.Construction.Chain.RetentionCommit.faceIdx (Tile.Construction.Model.ServiceInstallLayout.slotSite bay) := by
+    Tile.Construction.Chain.RetentionCommit.faceIdx s' =
+        Tile.Construction.Chain.RetentionCommit.faceIdx
+        (Tile.Construction.Model.ServiceInstallLayout.slotSite bay) := by
   subst hs
   fin_cases bay <;> cases s' <;>
-    simp [chainOf, chain0, chain1, chain3, Tile.Construction.Chain.CrossSplit.siteLeg] at hl ⊢ <;> rfl
+    simp [chainOf, chain0, chain1, chain3, Tile.Construction.Chain.CrossSplit.siteLeg]
+        at hl ⊢ <;> rfl
 
-/-- CrossFace in the form of `Tile.Construction.Chain.RetentionCommit.face`: the face of the crossing is the exit
-side of the bay. -/
+/-- CrossFace in the form of `Tile.Construction.Chain.RetentionCommit.face`: the face of the
+crossing is the exit side of the bay. -/
 theorem crossFace_exit (n : ℕ) (bay : Fin 3) {l : ChainLeg} (hl : l ∈ chainOf n bay) {s' : Site}
     (hs : Tile.Construction.Chain.CrossSplit.siteLeg n s' = l) (side : Fin 4) :
-    Tile.Construction.Chain.RetentionCommit.face side s' = Tile.Construction.Model.ServiceInstallLayout.exitSide side bay := by
-  simp only [Tile.Construction.Chain.RetentionCommit.face, Tile.Construction.Model.ServiceInstallLayout.exitSide, crossFace n bay hl hs]
+    Tile.Construction.Chain.RetentionCommit.face side s' =
+        Tile.Construction.Model.ServiceInstallLayout.exitSide side bay := by
+  simp only [Tile.Construction.Chain.RetentionCommit.face,
+      Tile.Construction.Model.ServiceInstallLayout.exitSide, crossFace n bay hl hs]
 
 theorem chainLegAt_mem_chainOf (n : ℕ) (bay : Fin 3) {idx : ℕ} (h : idx < len bay) :
     chainLegAt n bay idx ∈ chainOf n bay := by

@@ -15,9 +15,9 @@ public import Tile.Construction.FrameZero.ApexSeamRepair
 Design: `docs/P5-production-repair.md`, slice S2. This module is additive.
 
 The old terminal fork `oldFork j p` is installed by more than one family. `z10b j` installs it
-(`oldFork_mem_framed_base`), and so does the numeric `q6e j` through `forkReplacement`. A Z10B-only switch would
-therefore leave the old receiver installed. This module instead replaces the six old keys
-(frames `0, 1, 3`) as physical tiles in every family of an inventory:
+(`oldFork_mem_framed_base`), and so does the numeric `q6e j` through `forkReplacement`. A Z10B-only
+switch would therefore leave the old receiver installed. This module instead replaces the six old
+keys (frames `0, 1, 3`) as physical tiles in every family of an inventory:
 
 * `seamRepairAll`: the tile map. It sends `oldFork j p` to `seamFork j p` for every `j`;
   frame 2 is fixed (`seamFork 2 = oldFork 2`). Every tile that is not one of the six old keys
@@ -30,7 +30,8 @@ therefore leave the old receiver installed. This module instead replaces the six
 * `seamFibre_guide`: the guide-fork fibre of the repaired inventory, from the old fibre.
 
 Everything here is generic in the inventory. The production instance is `r5Inventory`; its
-closure does not fit the cloud, so `Tile.Construction.FrameZero.ApexSeamCatalogProduction` (source-only) instantiates it.
+closure does not fit the cloud, so `Tile.Construction.FrameZero.ApexSeamCatalogProduction`
+(source-only) instantiates it.
 -/
 
 set_option autoImplicit false
@@ -116,13 +117,15 @@ theorem delete6_iff (t : PhysicalTile 3 String) :
 /-! ## Inventories -/
 
 /-- Apply one tile map to every family of an inventory, keeping the family names. -/
-def mapInventory (φ : PhysicalTile 3 String → PhysicalTile 3 String) (I : Tile.Construction.Family.Inventory String) :
+def mapInventory (φ : PhysicalTile 3 String → PhysicalTile 3 String)
+    (I : Tile.Construction.Family.Inventory String) :
     Tile.Construction.Family.Inventory String where
   Fam := I.Fam
   family f := (I.family f).map φ
 
 theorem stock_mapInventory (φ : PhysicalTile 3 String → PhysicalTile 3 String)
-    (I : Tile.Construction.Family.Inventory String) : (mapInventory φ I).stock = I.stock.image φ := by
+    (I : Tile.Construction.Family.Inventory String) : (mapInventory φ I).stock =
+        I.stock.image φ := by
   ext t
   rw [Tile.Construction.Family.Inventory.mem_stock, Finset.mem_image]
   constructor
@@ -162,7 +165,8 @@ theorem mem_seamFibre_iff (I : Tile.Construction.Family.Inventory String)
     (t : PhysicalTile 3 String) :
     t ∈ (mapInventory seamRepairAll I).fibre e g ↔
       (t ∈ I.fibre e g ∧ ¬ Delete6 t) ∨ ∃ j p, j ≠ 2 ∧ t = seamFork j p ∧ seamFork j p e = g := by
-  rw [Tile.Construction.Family.Inventory.mem_fibre, mem_seamStock_iff I hold, Tile.Construction.Family.Inventory.mem_fibre]
+  rw [Tile.Construction.Family.Inventory.mem_fibre, mem_seamStock_iff I hold,
+      Tile.Construction.Family.Inventory.mem_fibre]
   constructor
   · rintro ⟨(⟨ht, hd⟩ | ⟨j, p, hj, rfl⟩), he⟩
     · exact Or.inl ⟨⟨ht, he⟩, hd⟩

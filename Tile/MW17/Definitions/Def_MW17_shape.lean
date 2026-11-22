@@ -12,9 +12,9 @@ set_option relaxedAutoImplicit false
 /-!
 # MW17 Theorem 1.2: shape interface, bounded Turing machines, Section 7 reduction (definitions only)
 
-Frozen (the frozen statement list) from reading C (the source analysis) section 5; statements of the theorems are in
-`Thm_MW17_shape.lean` and `Thm_MW17_thm12.lean`.  Deviations from reading C are listed in
-`notes/THM12-FREEZE-613.md`.
+Frozen (the frozen statement list) from reading C (the source analysis) section 5; statements of the
+theorems are in `Thm_MW17_shape.lean` and `Thm_MW17_thm12.lean`.  Deviations from reading C are
+listed in `notes/THM12-FREEZE-613.md`.
 -/
 
 namespace MW17
@@ -74,7 +74,8 @@ def NonemptyDecodes
   ∀ c, c.support.Nonempty → ∃ t, R.decode c = some t
 
 /-- The exact three facts consumed by the Theorem 6.1 proof after refactoring away from
-`EquivalentProductions` (this is the structure `MW17.ShapeHyp` of the frozen statement list, renamed).
+`EquivalentProductions` (this is the structure `MW17.ShapeHyp` of the frozen statement list,
+renamed).
 
 Z: every producible source tile is in the simulation zone.
 Seed: every seed tile lies in the cage `[-m, 2m) × [-m, 2m)`.  (FREEZE NOTE: Reading C stated only

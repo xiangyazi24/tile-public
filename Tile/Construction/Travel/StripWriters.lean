@@ -16,7 +16,8 @@ are actual registrations of the gate's pass (`route_station_writer` for the stat
   (`Tile.Construction.Travel.AdjacentConsistent.travel_output_get`);
 * exit `c` / cap: the lower marker `(0,19,0)` / `(0,18,1)` of route segment `c` at `x = 32c+31`
   (`Tile.Construction.Passes.Out.BtermLiftJ.lowerPiece` entries 27 / 25);
-* stop: the head stop `(0,25,4)` at `sh 0` (`Tile.Construction.Passes.Out.BtermLiftJ.headPiece` entry 33).
+* stop: the head stop `(0,25,4)` at `sh 0` (`Tile.Construction.Passes.Out.BtermLiftJ.headPiece`
+  entry 33).
 
 `strip_writers_of_cells` is the shared reduction of `StripWriters` to writers at four families
 of literal gate-frame cells.
@@ -28,10 +29,14 @@ namespace Tile.Construction.Travel.StripWriters
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
 open Tile.Checker.TreeStock (pos)
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
 open Tile.Construction.Passes.Out.OutgoingSource
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
-open Tile.Construction.Passes.Out.OutgoingPassWriters Tile.Construction.Passes.Out.OutgoingStationChain Tile.Construction.Passes.Out.OutgoingStripCover
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Passes.Out.OutgoingPassWriters
+open Tile.Construction.Passes.Out.OutgoingStationChain
+open Tile.Construction.Passes.Out.OutgoingStripCover
 open Tile.Construction.Passes.Tdn.StripWriters
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
@@ -53,20 +58,24 @@ theorem strip_writers_of_cells {raw : RawSkeleton history} {N : Nat} (T : Tower 
         (Tile.Construction.Passes.Delay.Driver.readGuard (context.word.bits.get c))))
     (hexit : ∀ c : Fin context.word.bits.length,
       W (v + Position.translate (columnOrigin context.word.bits.length c.val)
-        (Tile.Construction.Passes.Delay.Driver.exitGuard (decide (c.val + 1 = context.word.bits.length)))))
+        (Tile.Construction.Passes.Delay.Driver.exitGuard (decide
+            (c.val + 1 = context.word.bits.length)))))
     (hcap : W (v + Position.translate
         (columnOrigin context.word.bits.length (context.word.bits.length - 1)) (pos 31 1 1)))
     (hstop : W (v + pos (-1) 8 4)) :
     StripWriters T p hp gate context (gate.frame.shift v) := by
   intro need member notParent
   have site : ∀ local_, W (v + local_) → need.position = (gate.frame.shift v).place local_ →
-      ∃ (a : history.NonseedOccurrence) (ha : history.rank a ≤ history.rank p) (writer : Occurrence),
+      ∃ (a : history.NonseedOccurrence) (ha : history.rank a ≤ history.rank p)
+          (writer : Occurrence),
         (T.1 a (lt_of_le_of_lt ha hp)).source = .outgoing writer ∧
         writer.source.context = gate.source.context ∧ writer.frame = gate.frame ∧
         writer.position = need.position := by
     intro local_ hq hneed
     obtain ⟨a, ha, w, hw, ws, wf, wpos⟩ := hW _ hq
-    exact ⟨a, ha, w, hw, ws, wf, by rw [wpos, hneed, Tile.Construction.Tower.PredSeams.frame_shift_place]⟩
+    exact
+        ⟨a, ha, w, hw, ws,
+        wf, by rw [wpos, hneed, Tile.Construction.Tower.PredSeams.frame_shift_place]⟩
   rcases strip_cases context.word _ member with ⟨column, hr | he⟩ | hc | hs | hpar
   · exact site _ (hread column) (by rw [hr])
   · exact site _ (hexit column) (by rw [he])
@@ -78,17 +87,22 @@ theorem strip_writers_of_cells {raw : RawSkeleton history} {N : Nat} (T : Tower 
 /-! ### TRAVEL station and route cells -/
 
 /-- Every TRAVEL station places its north-shifted store cell. -/
-theorem store_cell_mem (p : Tile.Construction.Passes.Delay.Control.Parity) (s : Tile.Construction.Travel.TrvControl.State)
+theorem store_cell_mem (p : Tile.Construction.Passes.Delay.Control.Parity)
+    (s : Tile.Construction.Travel.TrvControl.State)
     (b : Bool) :
-    pos 2 (Tile.Construction.Passes.Delay.Store.sourceStoreY (Tile.Construction.Travel.TrvControl.written s b) + 1) 0 ∈
+    pos 2 (Tile.Construction.Passes.Delay.Store.sourceStoreY
+        (Tile.Construction.Travel.TrvControl.written s b) + 1) 0 ∈
       (Tile.Construction.Travel.TrvStation.stationPiece p s b).map Prod.fst := by
-  have raw : pos 2 (Tile.Construction.Passes.Delay.Store.sourceStoreY (Tile.Construction.Travel.TrvControl.written s b)) 0 ∈
+  have raw : pos 2 (Tile.Construction.Passes.Delay.Store.sourceStoreY
+      (Tile.Construction.Travel.TrvControl.written s b)) 0 ∈
       (Tile.Construction.Travel.TrvStore.rawStorePiece p s b).map Prod.fst := by
-    cases p <;> simp [Tile.Construction.Travel.TrvStore.rawStorePiece, Tile.Construction.Travel.TrvStore.evenTerminal,
+    cases p <;> simp [Tile.Construction.Travel.TrvStore.rawStorePiece,
+        Tile.Construction.Travel.TrvStore.evenTerminal,
       Tile.Construction.Travel.TrvStore.oddTerminal]
   obtain ⟨⟨q, t⟩, hm, hq⟩ := List.mem_map.mp raw
   have native : Tile.Construction.Travel.TrvStation.northShift
-      (Tile.Construction.Passes.Delay.Store.sourceStoreY (Tile.Construction.Travel.TrvControl.written s b)) q ∈
+      (Tile.Construction.Passes.Delay.Store.sourceStoreY
+          (Tile.Construction.Travel.TrvControl.written s b)) q ∈
       (Tile.Construction.Travel.TrvStation.nativeStorePiece p s b).map Prod.fst := by
     unfold Tile.Construction.Travel.TrvStation.nativeStorePiece
     rw [List.map_flatMap]
@@ -96,36 +110,46 @@ theorem store_cell_mem (p : Tile.Construction.Passes.Delay.Control.Parity) (s : 
     dsimp only
     split_ifs <;> simp
   have e : Tile.Construction.Travel.TrvStation.northShift
-      (Tile.Construction.Passes.Delay.Store.sourceStoreY (Tile.Construction.Travel.TrvControl.written s b)) q =
-      pos 2 (Tile.Construction.Passes.Delay.Store.sourceStoreY (Tile.Construction.Travel.TrvControl.written s b) + 1) 0 := by
+      (Tile.Construction.Passes.Delay.Store.sourceStoreY
+          (Tile.Construction.Travel.TrvControl.written s b)) q =
+      pos 2 (Tile.Construction.Passes.Delay.Store.sourceStoreY
+          (Tile.Construction.Travel.TrvControl.written s b) + 1) 0 := by
     dsimp only at hq
     subst hq
     funext d
     fin_cases d <;> simp [Tile.Construction.Travel.TrvStation.northShift, pos]
   rw [e] at native
-  unfold Tile.Construction.Travel.TrvStation.stationPiece Tile.Construction.Travel.TrvStation.nativeStationPiece
+  unfold Tile.Construction.Travel.TrvStation.stationPiece
+      Tile.Construction.Travel.TrvStation.nativeStationPiece
   simp only [List.map_append, List.mem_append]
   left; left; left; right
   exact native
 
 theorem lower_middle_marker :
-    ((0, 19, 0) : Tile.Construction.Passes.Out.BtermLiftJ.Pt) ∈ (Tile.Construction.Passes.Out.BtermLiftJ.lowerPiece .middle).map Prod.fst := by
-  have h : ((Tile.Construction.Passes.Out.BtermLiftJ.lowerPiece .middle).map Prod.fst)[27]? = some (0, 19, 0) := by rfl
+    ((0, 19, 0) : Tile.Construction.Passes.Out.BtermLiftJ.Pt) ∈
+        (Tile.Construction.Passes.Out.BtermLiftJ.lowerPiece .middle).map Prod.fst := by
+  have h : ((Tile.Construction.Passes.Out.BtermLiftJ.lowerPiece .middle).map Prod.fst)[27]? =
+      some (0, 19, 0) := by rfl
   exact List.mem_of_getElem? h
 
 theorem lower_first_marker :
-    ((0, 18, 1) : Tile.Construction.Passes.Out.BtermLiftJ.Pt) ∈ (Tile.Construction.Passes.Out.BtermLiftJ.lowerPiece .first).map Prod.fst := by
-  have h : ((Tile.Construction.Passes.Out.BtermLiftJ.lowerPiece .first).map Prod.fst)[25]? = some (0, 18, 1) := by rfl
+    ((0, 18, 1) : Tile.Construction.Passes.Out.BtermLiftJ.Pt) ∈
+        (Tile.Construction.Passes.Out.BtermLiftJ.lowerPiece .first).map Prod.fst := by
+  have h : ((Tile.Construction.Passes.Out.BtermLiftJ.lowerPiece .first).map Prod.fst)[25]? =
+      some (0, 18, 1) := by rfl
   exact List.mem_of_getElem? h
 
 theorem head_stop :
-    ((0, 25, 4) : Tile.Construction.Passes.Out.BtermLiftJ.Pt) ∈ Tile.Construction.Passes.Out.BtermLiftJ.headPiece.map Prod.fst := by
-  have h : (Tile.Construction.Passes.Out.BtermLiftJ.headPiece.map Prod.fst)[33]? = some (0, 25, 4) := by rfl
+    ((0, 25, 4) : Tile.Construction.Passes.Out.BtermLiftJ.Pt) ∈
+        Tile.Construction.Passes.Out.BtermLiftJ.headPiece.map Prod.fst := by
+  have h : (Tile.Construction.Passes.Out.BtermLiftJ.headPiece.map Prod.fst)[33]? =
+      some (0, 25, 4) := by rfl
   exact List.mem_of_getElem? h
 
 theorem segsM_mem : ∀ (m k : Nat), 1 ≤ k → k ≤ m →
     ∀ x ∈ Tile.Construction.Passes.Out.BtermLiftJ.segPiece .middle,
-      Tile.Construction.Passes.Out.BtermLiftJ.toMove (Tile.Construction.Passes.Out.BtermLiftJ.sh k) x ∈ Tile.Construction.Passes.Out.BtermLiftJ.segsM m
+      Tile.Construction.Passes.Out.BtermLiftJ.toMove (Tile.Construction.Passes.Out.BtermLiftJ.sh k)
+          x ∈ Tile.Construction.Passes.Out.BtermLiftJ.segsM m
   | 0, k, h1, h2, _, _ => absurd h2 (by omega)
   | m + 1, k, h1, h2, x, hx => by
     simp only [Tile.Construction.Passes.Out.BtermLiftJ.segsM]
@@ -140,7 +164,9 @@ theorem bodyM_cells (m : Nat) :
       Tile.Construction.Passes.Out.BtermLiftJ.P ((if decide (c + 1 = m + 1) then ((0, 18, 1) : Tile.Construction.Passes.Out.BtermLiftJ.Pt)
         else (0, 19, 0)) + Tile.Construction.Passes.Out.BtermLiftJ.sh (c + 1)) ∈
         (Tile.Construction.Passes.Out.BtermLiftJ.bodyM m).map Prod.fst) ∧
-    Tile.Construction.Passes.Out.BtermLiftJ.P ((0, 25, 4) + Tile.Construction.Passes.Out.BtermLiftJ.sh 0) ∈ (Tile.Construction.Passes.Out.BtermLiftJ.bodyM m).map Prod.fst := by
+    Tile.Construction.Passes.Out.BtermLiftJ.P ((0, 25, 4) +
+        Tile.Construction.Passes.Out.BtermLiftJ.sh 0) ∈
+        (Tile.Construction.Passes.Out.BtermLiftJ.bodyM m).map Prod.fst := by
   refine ⟨?_, ?_⟩
   · intro c hc
     by_cases final : c + 1 = m + 1
@@ -173,30 +199,37 @@ theorem bodyM_cells (m : Nat) :
 /-- The TRAVEL route positions contain the keyed return body positions. -/
 theorem travel_route_mem (word : WordVersion) (p : Tile.Construction.Passes.Delay.Control.Parity)
     (mode : Tile.Construction.Travel.TrvKey.Mode) (key : Tile.Construction.Travel.TrvKey.Key)
-    (live : Tile.Construction.Travel.TrvControl.finalKey (Engine.finalState (.travel mode) word.bits) = some (.live key))
+    (live : Tile.Construction.Travel.TrvControl.finalKey
+        (Engine.finalState (.travel mode) word.bits) = some (.live key))
     (turn : Fin 4) (q : Position 3)
     (hq : q ∈ (Tile.Construction.Passes.Out.BtermLiftJ.bodyM (word.bits.length - 1)).map Prod.fst) :
     q ∈ ((SourcePiece.travelRoute word p mode key live).moves turn).map Prod.fst := by
   obtain ⟨m, hm, rfl⟩ := List.mem_map.mp hq
-  simp only [SourcePiece.moves, Tile.Construction.Travel.J.trvRoute, Tile.Construction.Travel.J.outRouteRL, List.map_map,
+  simp only [SourcePiece.moves, Tile.Construction.Travel.J.trvRoute,
+      Tile.Construction.Travel.J.outRouteRL, List.map_map,
     List.map_cons, Function.comp_def]
   refine List.mem_cons_of_mem _ (List.mem_map.mpr ⟨m, hm, ?_⟩)
   rfl
 
 /-- A `(0,17,0)` read guard is the north-shifted store cell of its written bit. -/
 theorem read_cell_eq (L c : Nat) (hc : c < L) (w : Bool) :
-    Position.translate (columnOrigin L c) (pos 2 (Tile.Construction.Passes.Delay.Store.sourceStoreY w + 1) 0) =
-      pos 0 17 0 + Position.translate (columnOrigin L c) (Tile.Construction.Passes.Delay.Driver.readGuard w) := by
+    Position.translate (columnOrigin L c) (pos 2 (Tile.Construction.Passes.Delay.Store.sourceStoreY
+        w + 1) 0) =
+      pos 0 17 0 + Position.translate (columnOrigin L c)
+          (Tile.Construction.Passes.Delay.Driver.readGuard w) := by
   rw [Tile.Construction.Passes.Fup.Links.columnOrigin_eq hc]
   cases w <;> funext d <;> fin_cases d <;>
-    simp [Tile.Construction.Passes.Delay.Driver.readGuard, Tile.Construction.Passes.Delay.Store.sourceStoreY,
+    simp [Tile.Construction.Passes.Delay.Driver.readGuard,
+        Tile.Construction.Passes.Delay.Store.sourceStoreY,
       Position.translate, pos] <;> ring
 
 /-! ### TRAVEL targets -/
 
-theorem travel_target (gate : Occurrence) (word : WordVersion) (p : Tile.Construction.Passes.Delay.Control.Parity)
+theorem travel_target (gate : Occurrence) (word : WordVersion)
+    (p : Tile.Construction.Passes.Delay.Control.Parity)
     (mode : Tile.Construction.Travel.TrvKey.Mode) (key : Tile.Construction.Travel.TrvKey.Key)
-    (live : Tile.Construction.Travel.TrvControl.finalKey (Engine.finalState (.travel mode) word.bits) = some (.live key))
+    (live : Tile.Construction.Travel.TrvControl.finalKey
+        (Engine.finalState (.travel mode) word.bits) = some (.live key))
     (piece : gate.source = .travelRoute word p mode key live)
     (context : RunContext) (frame : NativeFrame)
     (target : gate.source.handoff gate.frame = some (.outgoing context frame)) :
@@ -212,7 +245,8 @@ theorem travel_target (gate : Occurrence) (word : WordVersion) (p : Tile.Constru
 
 /-- The TRAVEL station family of one word, parity and mode. -/
 def travelFamily (word : WordVersion) (parity : Tile.Construction.Passes.Delay.Control.Parity)
-    (mode : Tile.Construction.Travel.TrvKey.Mode) : StationFamily code hcode hseed word.bits.length where
+    (mode : Tile.Construction.Travel.TrvKey.Mode) : StationFamily code hcode hseed word.bits.length
+        where
   st c := .travelStation word parity mode c
   notOut _ := trivial
   join c b h _ := by
@@ -229,7 +263,8 @@ theorem travel_strip_writers {raw : RawSkeleton history} {N : Nat} (T : Tower ra
     (gate : Occurrence) (registered : (T.1 p hp).source = .outgoing gate)
     (word : WordVersion) (parity : Tile.Construction.Passes.Delay.Control.Parity)
     (mode : Tile.Construction.Travel.TrvKey.Mode) (key : Tile.Construction.Travel.TrvKey.Key)
-    (live : Tile.Construction.Travel.TrvControl.finalKey (Engine.finalState (.travel mode) word.bits) = some (.live key))
+    (live : Tile.Construction.Travel.TrvControl.finalKey
+        (Engine.finalState (.travel mode) word.bits) = some (.live key))
     (piece : gate.source = .travelRoute word parity mode key live)
     (last : gate.index.val + 1 = (gate.source.moves gate.frame.turn).length)
     (context : RunContext) (frame : NativeFrame)
@@ -273,7 +308,8 @@ theorem travel_strip_writers {raw : RawSkeleton history} {N : Nat} (T : Tower ra
         gate.frame.turn).get index).1 = _
       rw [hindex]
   obtain ⟨hmarker, hstopCell⟩ := bodyM_cells (word.bits.length - 1)
-  have hroute : ∀ q, q ∈ (Tile.Construction.Passes.Out.BtermLiftJ.bodyM (word.bits.length - 1)).map Prod.fst → W q := by
+  have hroute : ∀ q, q ∈ (Tile.Construction.Passes.Out.BtermLiftJ.bodyM (word.bits.length - 1)).map
+      Prod.fst → W q := by
     intro q hq
     left
     rw [piece]
@@ -282,13 +318,15 @@ theorem travel_strip_writers {raw : RawSkeleton history} {N : Nat} (T : Tower ra
       pos 0 17 0 + Position.translate (columnOrigin word.bits.length c)
         (Tile.Construction.Passes.Delay.Driver.exitGuard (decide (c + 1 = word.bits.length))) =
       Tile.Construction.Passes.Out.BtermLiftJ.P ((if decide (c + 1 = word.bits.length - 1 + 1) then
-        ((0, 18, 1) : Tile.Construction.Passes.Out.BtermLiftJ.Pt) else (0, 19, 0)) + Tile.Construction.Passes.Out.BtermLiftJ.sh (c + 1)) := by
+        ((0, 18, 1) : Tile.Construction.Passes.Out.BtermLiftJ.Pt) else (0, 19, 0)) +
+            Tile.Construction.Passes.Out.BtermLiftJ.sh (c + 1)) := by
     intro c hc
     have hd : decide (c + 1 = word.bits.length - 1 + 1) = decide (c + 1 = word.bits.length) := by
       congr 1; apply propext; omega
     rw [hd, Tile.Construction.Passes.Fup.Links.columnOrigin_eq hc]
     cases decide (c + 1 = word.bits.length) <;> funext d <;> fin_cases d <;>
-      simp [Tile.Construction.Passes.Delay.Driver.exitGuard, Position.translate, pos, Tile.Construction.Passes.Out.BtermLiftJ.P,
+      simp [Tile.Construction.Passes.Delay.Driver.exitGuard, Position.translate, pos,
+          Tile.Construction.Passes.Out.BtermLiftJ.P,
         Tile.Construction.Passes.Out.BtermLiftJ.sh] <;> ring
   refine strip_writers_of_cells T p hp gate context (pos 0 17 0) W hW ?_ ?_ ?_ ?_
   · -- read: the station store cell
@@ -326,15 +364,18 @@ theorem travel_strip_writers {raw : RawSkeleton history} {N : Nat} (T : Tower ra
     have e : pos 0 17 0 + Position.translate (columnOrigin word.bits.length (word.bits.length - 1))
         (pos 31 1 1) = pos 0 17 0 + Position.translate
           (columnOrigin word.bits.length (word.bits.length - 1))
-          (Tile.Construction.Passes.Delay.Driver.exitGuard (decide (word.bits.length - 1 + 1 = word.bits.length))) := by
+          (Tile.Construction.Passes.Delay.Driver.exitGuard (decide
+              (word.bits.length - 1 + 1 = word.bits.length))) := by
       have hd : decide (word.bits.length - 1 + 1 = word.bits.length) = true := by
         simp only [decide_eq_true_eq]; omega
       rw [hd]; rfl
     rw [e, exitCell _ hc]
     exact hroute _ (hmarker _ (le_refl _))
-  · have e : pos 0 17 0 + pos (-1) 8 4 = Tile.Construction.Passes.Out.BtermLiftJ.P ((0, 25, 4) + Tile.Construction.Passes.Out.BtermLiftJ.sh 0) := by
+  · have e : pos 0 17 0 + pos (-1) 8 4 = Tile.Construction.Passes.Out.BtermLiftJ.P
+      ((0, 25, 4) + Tile.Construction.Passes.Out.BtermLiftJ.sh 0) := by
       funext d
-      fin_cases d <;> simp [pos, Tile.Construction.Passes.Out.BtermLiftJ.P, Tile.Construction.Passes.Out.BtermLiftJ.sh]
+      fin_cases d <;> simp [pos, Tile.Construction.Passes.Out.BtermLiftJ.P,
+          Tile.Construction.Passes.Out.BtermLiftJ.sh]
     rw [e]
     exact hroute _ hstopCell
 

@@ -111,12 +111,14 @@ theorem deadGlueCode_valid : deadGlueCode.Valid := by
 
 /-- The printed criterion holds on the north side: that face carries a glue of
 positive strength. -/
-theorem hasGlue_deadGlueCode_N : Tile.Construction.Seed.CompilerC7.hasGlue deadGlueCode Side4.N = true := by
+theorem hasGlue_deadGlueCode_N : Tile.Construction.Seed.CompilerC7.hasGlue deadGlueCode Side4.N =
+    true := by
   decide
 
 /-- The compiler's criterion fails on the same side: no inventory tile binds
 across it, so the seed writes nothing there. -/
-theorem writesSide_deadGlueCode_N : Tile.Construction.Seed.CompilerC7.writesSide deadGlueCode Side4.N = false := by
+theorem writesSide_deadGlueCode_N : Tile.Construction.Seed.CompilerC7.writesSide deadGlueCode
+    Side4.N = false := by
   decide
 
 /-- **The compiler's seed-output-side criterion is strictly stronger than the
@@ -131,9 +133,11 @@ phrased over `writesSide` is strictly weaker than the printed clause rather
 than an equivalent rephrasing of it. -/
 theorem compiler_sideCriterion_strictly_stronger :
     (∀ (code : CanonicalTargetCode 2), code.Valid → ∀ s : Side4,
-      Tile.Construction.Seed.CompilerC7.writesSide code s = true → Tile.Construction.Seed.CompilerC7.hasGlue code s = true) ∧
+      Tile.Construction.Seed.CompilerC7.writesSide code s = true →
+          Tile.Construction.Seed.CompilerC7.hasGlue code s = true) ∧
     (∃ code : CanonicalTargetCode 2, ∃ _ : code.Valid, ∃ s : Side4,
-      Tile.Construction.Seed.CompilerC7.hasGlue code s = true ∧ Tile.Construction.Seed.CompilerC7.writesSide code s = false) :=
+      Tile.Construction.Seed.CompilerC7.hasGlue code s = true ∧
+          Tile.Construction.Seed.CompilerC7.writesSide code s = false) :=
   ⟨fun code hcode s h => Tile.Construction.Seed.CompilerC7.hasGlue_of_writesSide code hcode s h,
    ⟨deadGlueCode, deadGlueCode_valid, Side4.N,
      hasGlue_deadGlueCode_N, writesSide_deadGlueCode_N⟩⟩

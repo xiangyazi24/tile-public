@@ -80,8 +80,8 @@ check per template (`facesOK`):
 A face that is neither is dead (no receiver), so it cannot carry an offer.
 The ports are the joints where consecutive schedule pieces meet, the chain's
 external blockers, the read arms of a probe station, and the terminal fork.
-The companion file `Tile.Construction.Passes.Lift.ProbeTailScheduleEntryContacts` shows that every port of every
-placed piece opens onto another schedule cell or onto one of the explicit
+The companion file `Tile.Construction.Passes.Lift.ProbeTailScheduleEntryContacts` shows that every
+port of every placed piece opens onto another schedule cell or onto one of the explicit
 seed contact cells (the chain blockers of `RegionalChainCut`, the row-0 read
 guards and the row-0 reset-head guard of `initial_probe_ledger_holds`), except
 the terminal fork's `+y` face, which is excluded from the pre-final assembly.

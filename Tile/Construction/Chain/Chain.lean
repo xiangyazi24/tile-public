@@ -329,7 +329,8 @@ theorem steps_ok (S : System 3 Label) (hphysics : S.glue = physics labelCount) :
       trivial
   | x :: y :: rest, occ, hF, hs => by
       obtain ⟨hd, hc, hb, hs⟩ := steps_cons2.mp hs
-      have hloc := local_at S hphysics (col x.2) (blkOf x.1 y.1) (chainTmpl x.1 ++ [nxRel x.1 y.1]) hc
+      have hloc := local_at S hphysics (col x.2) (blkOf x.1 y.1) (chainTmpl x.1 ++ [nxRel x.1 y.1])
+          hc
       have e : mv (atL (col x.2) (chainTmpl x.1 ++ [nxRel x.1 y.1])) =
           pm x ++ [dec (atE (col y.2) (headE y.1))] := by
         simp only [mv, atL, List.map_append, List.map_cons, List.map_nil, pm, nxRel, atE_atE,
@@ -428,7 +429,8 @@ theorem guides_mem : ∀ (k j : ℕ), 1 ≤ j → j ≤ k → addCell (col (j : 
       · obtain rfl : j = k + 1 := by omega
         exact List.mem_cons_self
 
-theorem marks_mem (top : ℤ) : ∀ (k j : ℕ), j < k → addCell (col (top - j)) (bCell .mark) ∈ marks top k
+theorem marks_mem (top : ℤ) : ∀ (k j : ℕ), j < k → addCell (col (top - j)) (bCell .mark) ∈
+    marks top k
   | 0, _, h => absurd h (by omega)
   | k + 1, j, h => by
       rcases Nat.lt_or_ge j k with h' | h'
@@ -499,9 +501,11 @@ theorem stepsW (xc : ℤ) : ∀ (k : ℕ) (c : ℤ) (occ : Finset (Position 3)),
     Steps occ (wtail c k ++ [(.X, xc)])
   | 0, c, occ, hx, hprev, _, hbw => by
       show Steps occ ((.W, c) :: (.HS, c) :: [(.X, xc)])
-      refine steps_cons2.mpr ⟨by simp only [dOf_WHS] <;> omega, chk_WHS, two_blk (u₁ := (-2, 18, -15)) ?_ hprev, ?_⟩
+      refine steps_cons2.mpr ⟨by simp only [dOf_WHS] <;> omega, chk_WHS,
+          two_blk (u₁ := (-2, 18, -15)) ?_ hprev, ?_⟩
       · simpa [bCell] using hbw
-      refine steps_cons2.mpr ⟨by simp only [dOf_HSX] <;> omega, chk_HSX, one_blk (u := (-2, 18, -16)) ?_, steps_X⟩
+      refine steps_cons2.mpr ⟨by simp only [dOf_HSX] <;> omega, chk_HSX,
+          one_blk (u := (-2, 18, -16)) ?_, steps_X⟩
       exact Finset.mem_union_right _ (mem_pm .W c mem_seal.2)
   | k + 1, c, occ, hx, hprev, hmark, hbw => by
       obtain ⟨r, hr⟩ := wtail_cons (c - 1) k
@@ -597,7 +601,8 @@ theorem stepsM (n m : ℕ) : ∀ (i : ℕ) (occ : Finset (Position 3)), i ≤ n 
         exact Finset.mem_union_right _ (mem_pm .HE 1 mem_Q_prev.1)
       · intro j hj
         rw [show (2 : ℤ) + j = ((j + 1 : ℕ) : ℤ) + 1 by omega]
-        exact Finset.mem_union_left _ (Finset.mem_union_left _ (hlong (j + 1) (by omega) (by omega)))
+        exact Finset.mem_union_left _ (Finset.mem_union_left _
+            (hlong (j + 1) (by omega) (by omega)))
       · rw [show (2 : ℤ) + n = (n : ℤ) + 2 by ring]
         exact Finset.mem_union_left _ (Finset.mem_union_left _ hFr)
       · intro j hj

@@ -15,11 +15,12 @@ public import Tile.Construction.Passes.Fan.DriverRoute
 /-!
 # The structural FAN in a joint system (J-form)
 
-The native world installs the **structural** FAN (`Tile.Construction.Labels.PartialCatalog.lean:101`), but the only
-joint-system FAN run so far is over the generated alphabet (`Tile.Construction.Passes.Fan.JointCheckedPieces.fan_pass_mainJ`),
+The native world installs the **structural** FAN
+(`Tile.Construction.Labels.PartialCatalog.lean:101`), but the only joint-system FAN run so far is
+over the generated alphabet (`Tile.Construction.Passes.Fan.JointCheckedPieces.fan_pass_mainJ`),
 which is what forced the alphabet map `g`.  This file ports the structural FAN pass
-(`FanStructuralSourceEntryConsumer.source_fan_pass_main`) to the J-form, piece by piece, along
-the leaf mechanisms of its proof: driver obligations, `RouteOK` certificates, local fork steps.
+(`FanStructuralSourceEntryConsumer.source_fan_pass_main`) to the J-form, piece by piece, along the
+leaf mechanisms of its proof: driver obligations, `RouteOK` certificates, local fork steps.
 
 ## Done (proved)
 
@@ -43,8 +44,8 @@ the leaf mechanisms of its proof: driver obligations, `RouteOK` certificates, lo
 * §5 the port target `FanPassJS` (`source_fan_pass_main` in J-form, with `SourceFanEntryCutJ`),
   the dispatch FAN piece over the structural alphabet `fanSegJS` (run = the target), and its final
   quiet `fanS_quiet`: the new form of `DispData`'s FAN fields is
-  `(fA : PhysicalTile 3 Tile.Construction.Passes.Fan.Core.Label → …, lawA : FanLawS fA U XA, p, s, b, w, u,
-  fanPass : FanPassJS fA U p s b w u V Vg)`, with `fanSegJS` in place of `fanSegJ`.
+  `(fA : PhysicalTile 3 Tile.Construction.Passes.Fan.Core.Label → …, lawA : FanLawS fA U XA, p, s,
+  b, w, u, fanPass : FanPassJS fA U p s b w u V Vg)`, with `fanSegJS` in place of `fanSegJ`.
 
 ## Remaining to discharge `FanPassJS` (each a J-form of a reference-system lemma, same leaves)
 
@@ -56,9 +57,10 @@ the leaf mechanisms of its proof: driver obligations, `RouteOK` certificates, lo
    vacancy bookkeeping re-derived in `U` (pure position lemmas such as
    `translated_segment_positions_disjoint` exist and take any system);
 3. `translated_final_segment_to_head` (`…FinalHeadEntry.lean:65`);
-4. the head (`translated_head_pass_main` over `head_pass_main`, `Tile.Construction.Passes.Fan.HeadConsumer.lean:368`):
-   `routeS_pendingJ` with pending gates for `headA/B/C_route`, and the three forks — two-output
-   steps (head continuation and gate), the structural analogue of `Tile.Construction.Passes.Fan.JointCheckedPieces.fork_stepJ`;
+4. the head (`translated_head_pass_main` over `head_pass_main`,
+   `Tile.Construction.Passes.Fan.HeadConsumer.lean:368`): `routeS_pendingJ` with pending gates for
+   `headA/B/C_route`, and the three forks — two-output steps (head continuation and gate), the
+   structural analogue of `Tile.Construction.Passes.Fan.JointCheckedPieces.fork_stepJ`;
 5. the composition into `FanPassJS`, then `DispData` rebuilt on `fanSegJS`.
 
 The X-safety facts (exception faces read only blockers) are hypotheses of each piece, as for the
@@ -93,8 +95,9 @@ theorem refTile_mem : refTile ∈ canonicalFanFamily.stock :=
   Tile.Construction.Family.Family.mem_stock.2 ⟨Sum.inr false, rfl⟩
 
 /-- **The structural FAN reference system**: the structural FAN stock (`canonicalFanFamily`,
-the family the native inventory installs spelled, `Tile.Construction.Labels.PartialCatalog.lean:101`), every glue of
-strength one, temperature one, one-tile seed (only receivers are used). -/
+the family the native inventory installs spelled,
+`Tile.Construction.Labels.PartialCatalog.lean:101`), every glue of strength one, temperature one,
+one-tile seed (only receivers are used). -/
 def refFanS : System 3 Label :=
   oneTileSystem unitGlueS canonicalFanFamily.stock refTile refTile_mem
 

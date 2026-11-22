@@ -28,7 +28,8 @@ structure mw17Literal_SliceEmbedding (targetDim simulatorDim : ℕ) where
   project_embed : Function.LeftInverse project embed
 
 def mw17Literal_SliceEmbedding_equiv (targetDim simulatorDim : ℕ) :
-    Tile.Blocks.mw17Literal_SliceEmbedding targetDim simulatorDim ≃ Tile.Blocks.SliceEmbedding targetDim simulatorDim where
+    Tile.Blocks.mw17Literal_SliceEmbedding targetDim simulatorDim ≃
+        Tile.Blocks.SliceEmbedding targetDim simulatorDim where
   toFun x := ⟨x.embed, x.project, x.project_embed⟩
   invFun x := ⟨x.embed, x.project, x.project_embed⟩
   left_inv x := by cases x; rfl
@@ -39,7 +40,8 @@ end Tile.Blocks
 
 namespace MW17.Compatibility.Records.Blocks_SliceEmbedding
 open MW17.Compatibility
-run_cmd assertLiteralRecordMetadata ``Tile.Blocks.mw17Literal_SliceEmbedding ``Tile.Blocks.SliceEmbedding
+run_cmd assertLiteralRecordMetadata ``Tile.Blocks.mw17Literal_SliceEmbedding
+            ``Tile.Blocks.SliceEmbedding
 
 theorem literal_carrier_type :
     (literal_const_type% @Tile.Blocks.SliceEmbedding) =

@@ -41,7 +41,9 @@ set_option autoImplicit false
 namespace Tile.Construction.Travel.SourceRegistrationTotal
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep Tile.Construction.Select.SeamLifts
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Select.SeamLifts
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
   {finish : (simulator code hcode hseed).State}
@@ -64,10 +66,12 @@ abbrev TrvRouteGroup (code : CanonicalTargetCode 2) (hcode : code.Valid)
     (r : Tile.Construction.Passes.Out.OutgoingSource.Occurrence)
     (registered : (prevOf T c hc a ha).source = .outgoing r)
     (word : Tile.Construction.Passes.Out.OutgoingSource.WordVersion)
-    (p : Tile.Construction.Passes.Delay.Control.Parity) (mode : Tile.Construction.Travel.TrvKey.Mode)
+    (p : Tile.Construction.Passes.Delay.Control.Parity)
+        (mode : Tile.Construction.Travel.TrvKey.Mode)
     (k : Tile.Construction.Travel.TrvKey.Key)
     (live : Tile.Construction.Travel.TrvControl.finalKey
-      (Tile.Construction.Passes.Out.OutgoingSource.Engine.finalState (.travel mode) word.bits) = some (.live k))
+      (Tile.Construction.Passes.Out.OutgoingSource.Engine.finalState (.travel mode) word.bits) =
+          some (.live k))
     (source : r.source = .travelRoute word p mode k live),
     Admitted raw c (prevOf T c hc)
 
@@ -115,7 +119,8 @@ theorem admitted_of_trv (h : TrvRouteGroup code hcode hseed)
     Admitted raw c (prevOf T c hc) := by
   cases href : (raw.parent c).atom.ref with
   | seed a =>
-      exact Tile.Construction.Seed.ActualSeedAdmission.raw_seed_admitted raw c (prevOf T c hc) a href
+      exact Tile.Construction.Seed.ActualSeedAdmission.raw_seed_admitted raw c (prevOf T c hc) a
+          href
   | birth m =>
       obtain ⟨a, hrank, hlt⟩ := parent_birth_occurrence raw c m href
       have hpar : (raw.parent c).atom.ref = .birth (history.rank a) := by
@@ -130,7 +135,8 @@ theorem admitted_of_trv (h : TrvRouteGroup code hcode hseed)
             raw T c hc a hlt hpar role choice hsrc
       | selectReturn role choice =>
           by_cases terminal : role.extra = false ∧ role.index.val + 1 = role.moves.length
-          · exact Tile.Construction.Select.ReturnDispatchRegistration.select_return_dispatch_admitted
+          · exact
+              Tile.Construction.Select.ReturnDispatchRegistration.select_return_dispatch_admitted
               raw n T c hc a hlt hpar role choice hsrc terminal.1 terminal.2
           · exact Tile.Construction.Return.RelativeExtension.raw_select_return_admitted
               raw T c hc a hlt hpar role choice hsrc
@@ -202,10 +208,12 @@ theorem trvRouteGroup_of_raw
       (r : Tile.Construction.Passes.Out.OutgoingSource.Occurrence)
       (registered : (prevOf T c hc a ha).source = .outgoing r)
       (word : Tile.Construction.Passes.Out.OutgoingSource.WordVersion)
-      (p : Tile.Construction.Passes.Delay.Control.Parity) (mode : Tile.Construction.Travel.TrvKey.Mode)
+      (p : Tile.Construction.Passes.Delay.Control.Parity)
+          (mode : Tile.Construction.Travel.TrvKey.Mode)
       (k : Tile.Construction.Travel.TrvKey.Key)
       (live : Tile.Construction.Travel.TrvControl.finalKey
-        (Tile.Construction.Passes.Out.OutgoingSource.Engine.finalState (.travel mode) word.bits) = some (.live k))
+        (Tile.Construction.Passes.Out.OutgoingSource.Engine.finalState (.travel mode) word.bits) =
+            some (.live k))
       (source : r.source = .travelRoute word p mode k live),
       Admitted raw c (prevOf T c hc)) :
     TrvRouteGroup code hcode hseed :=

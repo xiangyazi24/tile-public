@@ -57,15 +57,18 @@ private theorem prefix_mem_iff (p : Parity) (s : State) (b : Bool) (q : Position
       q ∈ readerInitial b ∨ q ∈ Tile.Construction.Passes.Fan.Positions.readerPositions b ∨
         q ∈ Tile.Construction.Passes.Fan.Positions.nativeStorePositions p b (output s b).1 ∨
           q ∈ Tile.Construction.Passes.Fan.Positions.excursionPositions (output s b) ∨
-            q ∈ (Tile.Construction.Passes.Fan.Positions.nativeReturnPositions p (output s b).1).dropLast := by
+            q ∈ (Tile.Construction.Passes.Fan.Positions.nativeReturnPositions p
+                (output s b).1).dropLast := by
   simp only [prefixOccupied,mem_occupiedAfter_iff,List.map_append,List.mem_append]
-  have hr : (readerPiece p s b).map Prod.fst = Tile.Construction.Passes.Fan.Positions.readerPositions b := rfl
+  have hr : (readerPiece p s b).map Prod.fst =
+      Tile.Construction.Passes.Fan.Positions.readerPositions b := rfl
   rw [hr,Tile.Construction.Passes.Fan.Positions.nativeStore_positions,
     Tile.Construction.Passes.Fan.Positions.excursion_positions,List.map_dropLast,
     Tile.Construction.Passes.Fan.Positions.nativeReturn_positions]
   tauto
 
-private theorem guide0_in_positions : guidePos 0 ∈ Tile.Construction.Passes.Fan.Positions.guidePositions := by
+private theorem guide0_in_positions : guidePos 0 ∈
+    Tile.Construction.Passes.Fan.Positions.guidePositions := by
   decide
 
 private theorem prev_in_prefix (p : Parity) (s : State) (b : Bool) :
@@ -159,9 +162,11 @@ private theorem full_mem_iff (p : Parity) (s : State) (b : Bool) (q : Position 3
             q ∈ Tile.Construction.Passes.Fan.Positions.nativeReturnPositions p (output s b).1 := by
   simp only [fullOccupied,nativeStationPiece,mem_occupiedAfter_iff,
     List.map_append,List.mem_append]
-  have hr : (readerPiece p s b).map Prod.fst = Tile.Construction.Passes.Fan.Positions.readerPositions b := rfl
+  have hr : (readerPiece p s b).map Prod.fst =
+      Tile.Construction.Passes.Fan.Positions.readerPositions b := rfl
   rw [hr,Tile.Construction.Passes.Fan.Positions.nativeStore_positions,
-    Tile.Construction.Passes.Fan.Positions.excursion_positions,Tile.Construction.Passes.Fan.Positions.nativeReturn_positions]
+    Tile.Construction.Passes.Fan.Positions.excursion_positions,
+        Tile.Construction.Passes.Fan.Positions.nativeReturn_positions]
   tauto
 
 private theorem initial_guide_disjoint (b : Bool) :
@@ -189,7 +194,8 @@ private theorem guideFork_fresh_native (p : Parity) (s : State) (b : Bool) :
   rcases hp with hi | h
   · exact initial_guide_disjoint b m.1 hg hi
   · rcases h with hr | h
-    · exact (List.disjoint_left.mp (Tile.Construction.Passes.Fan.Positions.readerGuideDisjoint b)) hr hg
+    · exact (List.disjoint_left.mp (Tile.Construction.Passes.Fan.Positions.readerGuideDisjoint b))
+        hr hg
     · rcases h with hs | h
       · exact (List.disjoint_left.mp
           (Tile.Construction.Passes.Fan.Positions.storeGuideDisjoint p b (output s b))) hs hg

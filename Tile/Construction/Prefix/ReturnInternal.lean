@@ -22,9 +22,12 @@ set_option autoImplicit false
 namespace Tile.Construction.Prefix.ReturnInternal
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
-open Tile.Construction.Prefix.NativeReturn Tile.Construction.Prefix.StationShift Tile.Construction.Prefix.Station Tile.Construction.Prefix.Tail Tile.Construction.Prefix.Guide
-open Tile.Construction.Prefix.ResetReceivers Tile.Construction.Prefix.OddCoverage Tile.Construction.Prefix.StoreRoute Tile.Construction.Prefix.StoreSchedule
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
+open Tile.Construction.Prefix.NativeReturn Tile.Construction.Prefix.StationShift
+open Tile.Construction.Prefix.Station Tile.Construction.Prefix.Tail Tile.Construction.Prefix.Guide
+open Tile.Construction.Prefix.ResetReceivers Tile.Construction.Prefix.OddCoverage
+open Tile.Construction.Prefix.StoreRoute Tile.Construction.Prefix.StoreSchedule
 
 open Tile.Construction.Prefix.StoreExit
 
@@ -100,10 +103,12 @@ private theorem rawStore_noInternal (s : State) (b : Bool) (a : StoreAtom (s,b))
   cases a with
   | inl a =>
     cases a <;> simp [rawStoreRoleCell,storeInitialCell,startTile,startSecondTile,
-      bridgeStartTile,northCornerTile,tile2,internalKey,northKey] <;> split_ifs <;> simp_all [internalKey,northKey]
+      bridgeStartTile,northCornerTile,tile2,internalKey,
+          northKey] <;> split_ifs <;> simp_all [internalKey,northKey]
   | inr a =>
     cases a with
-    | inl i => simp [rawStoreRoleCell,northRunTile,tile2,internalKey,northKey]; split_ifs <;> simp_all [internalKey,northKey]
+    | inl i => simp [rawStoreRoleCell,northRunTile,tile2,internalKey,
+                northKey]; split_ifs <;> simp_all [internalKey,northKey]
     | inr a =>
       cases a <;> simp [rawStoreRoleCell,storeTerminalCell,storeTerminalIndex,
         oddTerminal,tile2,internalKey,northKey] <;> split_ifs <;> simp_all [internalKey,northKey]
@@ -164,7 +169,8 @@ private theorem marker_noInternal (s : State) (i : Fin 90) : NoInternal (markerT
 private theorem backwrite_noInternal (i : Fin 534) :
     NoInternal (Tile.Construction.Prefix.Backwrite.backwriteTile i) := by
   intro d
-  unfold Tile.Construction.Prefix.Backwrite.backwriteTile Tile.Construction.Prefix.Backwrite.incoming Tile.Construction.Prefix.Backwrite.outgoing
+  unfold Tile.Construction.Prefix.Backwrite.backwriteTile
+      Tile.Construction.Prefix.Backwrite.incoming Tile.Construction.Prefix.Backwrite.outgoing
   split_ifs <;> rfl
 
 private theorem guide_noInternal (s : State) (b : Bool) (q : Position 3) (i : Fin 63) :

@@ -18,20 +18,23 @@ namespace Tile.Construction.Passes.Out.LiftSeam
 open Tile.ATAM Tile.Geometry
 open Tile.Checker.TreeStock (pos zm)
 open Tile.Checker.FiniteSingletonTrace (PhysicalTile)
-open Tile.Construction.Passes.Out.OutgoingSource (NativeFrame SourcePiece WordVersion OutExit plainTile)
+open Tile.Construction.Passes.Out.OutgoingSource (NativeFrame SourcePiece WordVersion OutExit
+    plainTile)
 open Tile.Construction.Intake.DeliveryMoves (placed)
 open Tile.Construction.Intake.DeliveryLinks (Move SLink)
 open Tile.Construction.Passes.Fup.Links (Seam)
 noncomputable section
 
-private theorem keyed_placed_eq (f : NativeFrame) (ms : List Tile.Construction.Passes.Out.OutgoingSource.StringMove) :
+private theorem keyed_placed_eq (f : NativeFrame) (ms :
+    List Tile.Construction.Passes.Out.OutgoingSource.StringMove) :
     Tile.Construction.Return.KeyedReturnLinks.placed f ms=placed f ms := rfl
 
 private theorem bterm_ne_nil (w : WordVersion) (side : Fin 4) (odd : Bool)
     (ex : OutExit w side odd) (f : NativeFrame) :
     placed f ((SourcePiece.bterm w side odd ex).moves f.turn) ≠ [] := by
   rw [Tile.Construction.Arm.Parents.bterm_source]
-  change Tile.Construction.Return.KeyedReturnLinks.placed f (Tile.Construction.Arm.Passes.toCbp ex).returnMoves ≠ []
+  change Tile.Construction.Return.KeyedReturnLinks.placed f
+      (Tile.Construction.Arm.Passes.toCbp ex).returnMoves ≠ []
   rw [Tile.Construction.Return.KeyedReturnLinks.placed_returnMoves]
   obtain ⟨rest,hr⟩ := Tile.Construction.Return.KeyedReturnLinks.bodyM_cons (w.bits.length-1)
   simp [hr]
@@ -47,30 +50,36 @@ private theorem bterm_lift_pass_seam (w : WordVersion) (side : Fin 4) (odd : Boo
     let p := Tile.Construction.Passes.Delay.Control.Parity.ofBool (!odd)
     let f' := f.shift (pos 0 17 0)
     Seam (placed f ((SourcePiece.bterm w side odd ex).moves f.turn))
-      ((Tile.Construction.Arm.Passes.passPieces ⟨v,.lift1 p⟩).flatMap fun P => placed f' (P.moves f'.turn)) := by
+      ((Tile.Construction.Arm.Passes.passPieces ⟨v,.lift1 p⟩).flatMap fun P =>
+          placed f' (P.moves f'.turn)) := by
   classical
   dsimp only
   let p := Tile.Construction.Passes.Delay.Control.Parity.ofBool (!odd)
   let f' := f.shift (pos 0 17 0)
   let key := hex.choose
-  have hp : Tile.Construction.Arm.Passes.liftPieces v p=[SourcePiece.lift1 v p key hex.choose_spec] := by
+  have hp : Tile.Construction.Arm.Passes.liftPieces v
+      p=[SourcePiece.lift1 v p key hex.choose_spec] := by
     simp only [Tile.Construction.Arm.Passes.liftPieces,dif_pos hex] <;> rfl
   cases hbits : v.bits with
   | nil => exact False.elim (hw hbits)
   | cons bit rest =>
     have hhead := Tile.Construction.Passes.Lift.PaintLiftPass.lift1_pass_head p key bit rest
     have hh :
-        ((Tile.Construction.Arm.Passes.passPieces ⟨v,.lift1 p⟩).flatMap fun P => placed f' (P.moves f'.turn)).head?=
+        ((Tile.Construction.Arm.Passes.passPieces ⟨v,.lift1 p⟩).flatMap fun P =>
+            placed f' (P.moves f'.turn)).head?=
         some (f'.place (Tile.Construction.Passes.Out.BtermLiftJ.P (-1,1,1)),plainTile f'.turn
-          (Tile.Construction.Passes.Lift.Lft1Reader.readerTile p Tile.Construction.Passes.Lift.Lft1Control.initial bit .lu)) := by
-      simp only [Tile.Construction.Arm.Passes.passPieces,hp,List.flatMap_singleton,SourcePiece.moves,
+          (Tile.Construction.Passes.Lift.Lft1Reader.readerTile p
+              Tile.Construction.Passes.Lift.Lft1Control.initial bit .lu)) := by
+      simp only [Tile.Construction.Arm.Passes.passPieces,hp,List.flatMap_singleton,
+          SourcePiece.moves,
         placed,List.map_map,List.head?_map,hbits,hhead,Option.map_some]
       rfl
     intro a b ha hb
     rw [hh] at hb
     cases hb
     rw [Tile.Construction.Arm.Parents.bterm_source,←keyed_placed_eq] at ha
-    let xs := Tile.Construction.Return.KeyedReturnLinks.placed f (Tile.Construction.Arm.Passes.toCbp ex).returnMoves
+    let xs := Tile.Construction.Return.KeyedReturnLinks.placed f
+        (Tile.Construction.Arm.Passes.toCbp ex).returnMoves
     have hn : 0 < xs.length := by
       have he := bterm_ne_nil w side odd ex f
       rw [Tile.Construction.Arm.Parents.bterm_source,←keyed_placed_eq] at he
@@ -80,17 +89,22 @@ private theorem bterm_lift_pass_seam (w : WordVersion) (side : Fin 4) (odd : Boo
     have hilast : i+1=xs.length := by dsimp [i];omega
     have hx := Tile.Construction.Tower.PredSeams.getElem_of_getLast? xs i hi hilast ha
     have hface :
-        (Tile.Construction.Passes.Lift.Lft1Reader.readerTile p Tile.Construction.Passes.Lift.Lft1Control.initial bit .lu)
+        (Tile.Construction.Passes.Lift.Lft1Reader.readerTile p
+            Tile.Construction.Passes.Lift.Lft1Control.initial bit .lu)
           Tile.Construction.Family.SelectKeyedRoute.zm=
-        some (Tile.Construction.Family.SelectKeyedRoute.launchSpell side odd (Tile.Construction.Arm.Passes.toCbp ex).key) := by
+        some (Tile.Construction.Family.SelectKeyedRoute.launchSpell side odd
+            (Tile.Construction.Arm.Passes.toCbp ex).key) := by
       have hpar : p=Tile.Construction.Passes.Out.BtermLiftJ.liftParity odd := by cases odd <;> rfl
       rw [hpar]
       exact Tile.Construction.Passes.Out.BtermLiftJ.bterm_launch_eq_lift1_lu side odd bit
-    have hc := Tile.Construction.Return.KeyedReturnLinks.return_launch (Tile.Construction.Arm.Passes.toCbp ex) f hf
-      (Tile.Construction.Passes.Lift.Lft1Reader.readerTile p Tile.Construction.Passes.Lift.Lft1Control.initial bit .lu) hface i hilast
+    have hc := Tile.Construction.Return.KeyedReturnLinks.return_launch
+        (Tile.Construction.Arm.Passes.toCbp ex) f hf
+      (Tile.Construction.Passes.Lift.Lft1Reader.readerTile p
+          Tile.Construction.Passes.Lift.Lft1Control.initial bit .lu) hface i hilast
     rw [hx] at hc
     have hpos : f'.place (Tile.Construction.Passes.Out.BtermLiftJ.P (-1,1,1))=
-        f.place (Tile.Construction.Passes.Out.BtermLiftJ.P ((0,18,1)+Tile.Construction.Passes.Out.BtermLiftJ.sh 0)) := by
+        f.place (Tile.Construction.Passes.Out.BtermLiftJ.P
+            ((0,18,1)+Tile.Construction.Passes.Out.BtermLiftJ.sh 0)) := by
       rw [Tile.Construction.Tower.PredSeams.frame_shift_place]
       congr 1
       funext d
@@ -102,9 +116,11 @@ private theorem bterm_lift_pass_seam (w : WordVersion) (side : Fin 4) (odd : Boo
 /-- The actual whole OUT list ends in its chosen BTERM's emitted return. -/
 private theorem out_last (w : WordVersion) (side : Fin 4) (odd : Bool)
     (he : Nonempty (OutExit w side odd)) (f : NativeFrame) :
-    ((Tile.Construction.Arm.Passes.passPieces ⟨w,.out side odd⟩).flatMap fun P => placed f (P.moves f.turn)).getLast?=
+    ((Tile.Construction.Arm.Passes.passPieces ⟨w,.out side odd⟩).flatMap fun P =>
+        placed f (P.moves f.turn)).getLast?=
       (placed f ((SourcePiece.bterm w side odd (Classical.choice he)).moves f.turn)).getLast? := by
-  simp only [Tile.Construction.Arm.Passes.passPieces,Tile.Construction.Arm.Passes.outPieces,dif_pos he,
+  simp only [Tile.Construction.Arm.Passes.passPieces,Tile.Construction.Arm.Passes.outPieces,
+      dif_pos he,
     List.flatMap_append,List.flatMap_map,List.flatMap_cons,List.flatMap_nil,List.append_nil]
   rw [←List.append_assoc,List.getLast?_append_of_ne_nil _
     (bterm_ne_nil w side odd (Classical.choice he) f)]
@@ -119,22 +135,28 @@ theorem out_lift_at {n : Nat} {root : Tile.Construction.Passes.Out.OutgoingSourc
     (hA : Tile.Construction.Passes.Out.OutgoingEnvelope.At n root bay s idx i ⟨w,.out side odd⟩ f)
     (ctx' : Tile.Construction.Passes.Out.OutgoingSource.RunContext) (f' : NativeFrame)
     (hnext : Tile.Construction.Arm.Passes.passNext ⟨w,.out side odd⟩ f=some (.outgoing ctx' f')) :
-    Seam ((Tile.Construction.Arm.Passes.passPieces ⟨w,.out side odd⟩).flatMap fun P => placed f (P.moves f.turn))
-      ((Tile.Construction.Arm.Passes.passPieces ctx').flatMap fun P => placed f' (P.moves f'.turn)) := by
+    Seam ((Tile.Construction.Arm.Passes.passPieces ⟨w,.out side odd⟩).flatMap fun P =>
+        placed f (P.moves f.turn))
+      ((Tile.Construction.Arm.Passes.passPieces ctx').flatMap fun P =>
+          placed f' (P.moves f'.turn)) := by
   classical
   by_cases he : Nonempty (OutExit w side odd)
   · let ex := Classical.choice he
     have hl : (Tile.Construction.Arm.Passes.passPieces ⟨w,.out side odd⟩).getLast?=
         some (SourcePiece.bterm w side odd ex) := by
-      simp only [Tile.Construction.Arm.Passes.passPieces,Tile.Construction.Arm.Passes.outPieces,dif_pos he,
+      simp only [Tile.Construction.Arm.Passes.passPieces,Tile.Construction.Arm.Passes.outPieces,
+          dif_pos he,
         List.getLast?_append,List.getLast?_cons_cons,List.getLast?_singleton,Option.some_or] <;> rfl
     have hhand : (SourcePiece.bterm w side odd ex).handoff f=some (.outgoing ctx' f') := by
       simpa only [Tile.Construction.Arm.Passes.passNext,hl,Option.bind_some] using hnext
     obtain ⟨idx',i',-,hA'⟩ := Tile.Construction.Arm.Passes.adv_at hcb hA hhand
-    have hf := Tile.Construction.Arm.Geometry.at_frameCompatible (P := SourcePiece.bterm w side odd ex) hs hA
+    have hf := Tile.Construction.Arm.Geometry.at_frameCompatible
+        (P := SourcePiece.bterm w side odd ex) hs hA
     have hshape : ctx'=⟨w.write (SourcePiece.bterm w side odd ex).output,
-        .lift1 (Tile.Construction.Passes.Delay.Control.Parity.ofBool (!odd))⟩ ∧ f'=f.shift (pos 0 17 0) := by
-      simpa only [SourcePiece.handoff,Option.some.injEq,Tile.Construction.Passes.Out.OutgoingSource.HandoffTarget.outgoing.injEq]
+        .lift1 (Tile.Construction.Passes.Delay.Control.Parity.ofBool (!odd))⟩ ∧
+            f'=f.shift (pos 0 17 0) := by
+      simpa only [SourcePiece.handoff,Option.some.injEq,
+          Tile.Construction.Passes.Out.OutgoingSource.HandoffTarget.outgoing.injEq]
         using hhand.symm
     obtain ⟨rfl,rfl⟩ := hshape
     have hw := Tile.Construction.Arm.Parents.at_bits_nonempty hA'
@@ -143,7 +165,8 @@ theorem out_lift_at {n : Nat} {root : Tile.Construction.Passes.Out.OutgoingSourc
     rw [out_last w side odd he f] at ha
     exact bterm_lift_pass_seam w side odd ex f hf _ hw hk a b ha hb
   · have hz : Tile.Construction.Arm.Passes.passNext ⟨w,.out side odd⟩ f=none := by
-      simp only [Tile.Construction.Arm.Passes.passNext,Tile.Construction.Arm.Passes.passPieces,Tile.Construction.Arm.Passes.outPieces,
+      simp only [Tile.Construction.Arm.Passes.passNext,Tile.Construction.Arm.Passes.passPieces,
+          Tile.Construction.Arm.Passes.outPieces,
         dif_neg he,List.getLast?_nil,Option.bind_none]
     rw [hz] at hnext
     cases hnext

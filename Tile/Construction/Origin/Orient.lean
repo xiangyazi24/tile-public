@@ -14,9 +14,9 @@ public import Tile.Construction.Origin.Codebook
 
 The ORIGIN cone is the static downstream closure of the seal port: the seal sends its port label
 (`cS`) on `zp`; every row receiving a label sends on all its other nonblank faces.  This module
-**computes** that closure from the installed coded rows (`Tile.Construction.Family.OriginEProbeData.nativeRowsTree`,
-the 17,842 probe/race rows, then the 195 RET/CD′ rows `Tile.Construction.Origin.Codebook.rcRows`), with no
-supplied orientation data:
+**computes** that closure from the installed coded rows
+(`Tile.Construction.Family.OriginEProbeData.nativeRowsTree`, the 17,842 probe/race rows, then the
+195 RET/CD′ rows `Tile.Construction.Origin.Codebook.rcRows`), with no supplied orientation data:
 
 * `index`: for every extended code, the incidences `(face, row)` carrying it (a binary trie
   keyed by the code);
@@ -26,8 +26,8 @@ supplied orientation data:
   `d + 1` at bit `3 c` of one natural number.
 
 `outAt c` reads that field.  Nothing about the walk is proved: the contact checker of
-`Tile.Construction.Origin.Contact` validates the computed sender faces, and its soundness holds for any
-function `outAt`.
+`Tile.Construction.Origin.Contact` validates the computed sender faces, and its soundness holds for
+any function `outAt`.
 
 No `sorry`, `axiom` or `native_decide`.
 -/

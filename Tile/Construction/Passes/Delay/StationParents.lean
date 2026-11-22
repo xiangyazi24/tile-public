@@ -27,7 +27,8 @@ open Tile.Checker.FiniteSingletonTrace
 open Tile.Construction.Passes.Delay.Control
 open Tile.Construction.Passes.Delay.Core
 open Tile.Construction.Passes.Delay.Stage.J
-open Tile.Construction.Passes.Out.OutgoingSource (DelayRun NativeFrame SourcePiece Engine columnOrigin delayTile)
+open Tile.Construction.Passes.Out.OutgoingSource (DelayRun NativeFrame SourcePiece Engine
+    columnOrigin delayTile)
 open Tile.Construction.Intake.DeliveryLinks (Move SLink Serial)
 open Tile.Construction.Intake.DeliveryMoves (placed)
 
@@ -103,7 +104,8 @@ exact outer quarter turn, exact native frame origin. -/
 def delayFrameMap (f : NativeFrame) (v : Position 3) :
     Tile.Construction.Passes.Lift.PaintChain.MoveMap refDly.glue :=
   ((Tile.Construction.Passes.Lift.PaintChain.MoveMap.translate f.origin).comp
-    (Tile.Construction.Passes.Lift.PaintChain.MoveMap.rotate (Tile.Construction.Native.QT.rhoPow f.turn.val))).comp
+    (Tile.Construction.Passes.Lift.PaintChain.MoveMap.rotate
+        (Tile.Construction.Native.QT.rhoPow f.turn.val))).comp
     ((Tile.Construction.Passes.Lift.PaintChain.MoveMap.translate v).comp
       (Tile.Construction.Passes.Lift.PaintChain.MoveMap.relabel (G := refDly.glue)
         (fun g : Tile.Construction.Passes.Delay.Core.Label =>
@@ -162,7 +164,8 @@ theorem delayStation_serial (run : DelayRun)
     have h := Tile.Construction.Passes.Delay.StationRoute.wholeStation_route
       refDly refDly_tileSet refDly_pos
       run.mode run.parity s b false
-    rw [Tile.Construction.Passes.Delay.StationRoute.wholeStation_template run.mode run.parity s b] at h
+    rw [Tile.Construction.Passes.Delay.StationRoute.wholeStation_template run.mode run.parity s b]
+        at h
     change RouteOK refDly (canonicalIndex refDly.tileSet)
       (Tile.Construction.Passes.Delay.StationRoute.stationInitial
         run.mode run.parity s b false) station at h

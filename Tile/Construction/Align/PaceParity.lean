@@ -11,8 +11,8 @@ public import Mathlib.Data.List.Basic
 /-!
 # The parity of a post-SELECT pass
 
-`passParity`, moved out of `Tile.Construction.Align.PaceJ` (same namespace, same full name) so that the outgoing-source
-dispatch vocabulary need not import `Tile.Construction.Align.PaceJ`.
+`passParity`, moved out of `Tile.Construction.Align.PaceJ` (same namespace, same full name) so that
+the outgoing-source dispatch vocabulary need not import `Tile.Construction.Align.PaceJ`.
 -/
 
 set_option autoImplicit false

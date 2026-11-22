@@ -25,8 +25,8 @@ fixture (`instBits = [1, 0, 1]`, the first bits of the 565-bit word whose 565
 stations `fixture_match` of the generator checks against the fixture trace).
 
 **The system** (`instSystem`): the Q6SER stock (the pinned overlay plus the 15
-seed types of `Tile.Construction.Prefix.ReaderSeed`, appended after the pinned rows, with one private
-seed-link label appended after the pinned labels), all strengths one,
+seed types of `Tile.Construction.Prefix.ReaderSeed`, appended after the pinned rows, with one
+private seed-link label appended after the pinned labels), all strengths one,
 temperature one, seeded with `seedCells`: a gate at the LU parent of the first
 station whose `+z` face carries the launch label of `qInitial`, blank blockers
 on the read guard and the nonfinal exit guard of each of the three stations,

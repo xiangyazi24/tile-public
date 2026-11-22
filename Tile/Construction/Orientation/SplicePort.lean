@@ -14,14 +14,15 @@ The `hinOK` clause of `Tile.Construction.Orientation.Cone.valid` for the blocks
 `Tile.Construction.Orientation.EvenSplice` (Q6ESTITCH roles, retained even seal) and
 `Tile.Construction.Orientation.DelayRetained` (idle-prefix terminals, tail forks, TRAVEL reader).
 
-A port label has byte `7` = `n` (`Tile.Construction.Seed.RootedNative.port_char`); a framed label keeps the byte `7`
-of its base (`Tile.Construction.Orientation.RaceRet.not_port_of_byte7`).
+A port label has byte `7` = `n` (`Tile.Construction.Seed.RootedNative.port_char`); a framed label
+keeps the byte `7` of its base (`Tile.Construction.Orientation.RaceRet.not_port_of_byte7`).
 
 * Q6ESTITCH: the cap re-entry's input is `xp` (never `zp`); every other role is a respelled CHAIN
   role whose input carries `spellE (inW c)`, never the launch wire, so a `c43-r1-Q…` label
-  (`Tile.Construction.Prefix.EvenStitchRoles.q_of_spellE`) or the literal reset entry `c43-r1-reset-start[…`.
-* retained even seal: the input port is an interior seal port (`Tile.Construction.Prefix.EvenSealContact.input_port`),
-  spelled `c43-r1-Q6SEAL-even[…`.
+  (`Tile.Construction.Prefix.EvenStitchRoles.q_of_spellE`) or the literal reset entry
+  `c43-r1-reset-start[…`.
+* retained even seal: the input port is an interior seal port
+  (`Tile.Construction.Prefix.EvenSealContact.input_port`), spelled `c43-r1-Q6SEAL-even[…`.
 * DELAY idle terminal: the input carries the reset start `c43-r1-reset-start[…` or a prefix edge
   `c43-r1-edge[…`, rendered with a frame suffix; the tail fork's input is a turned `xp`, the TRAVEL
   reader's is `zm`.
@@ -39,9 +40,13 @@ open Tile.Construction.Prefix.ProbeTailRouteChainWire (W)
 open Tile.Construction.Orientation.RaceRet (byte7OK not_port_of_byte7)
 open Tile.Construction.Orientation.Cone (PortFace)
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
-  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
-  Tile.Construction.Platform.Construction.simulator Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
+  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+      Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
+  Tile.Construction.Platform.Construction.simulator
+      Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
 
 /-- A literal prefix fixes byte `7`. -/
 theorem byte7_append (a b : String) (ha : 7 < a.toList.length) :
@@ -90,7 +95,8 @@ theorem hinOK_stitch (turn : Fin 4) (r : Tile.Construction.Prefix.Stitch.StitchR
       (Tile.Construction.Orientation.EvenSplice.input (.stitch turn r)) := by
   rintro ⟨hz, l, hl, hport⟩
   rw [Tile.Construction.Orientation.EvenSplice.input_stitch] at hz
-  rw [← hz, Tile.Construction.Orientation.EvenSplice.tileRaw_stitch, Tile.Construction.Prefix.EvenStitchRoles.frameRole,
+  rw [← hz, Tile.Construction.Orientation.EvenSplice.tileRaw_stitch,
+      Tile.Construction.Prefix.EvenStitchRoles.frameRole,
     tile_face] at hl
   cases hc : Tile.Construction.Prefix.EvenWire.toChain r with
   | none =>
@@ -99,21 +105,29 @@ theorem hinOK_stitch (turn : Fin 4) (r : Tile.Construction.Prefix.Stitch.StitchR
     rw [hin] at hz
     exact turnJ_ne_zp_of turn xp (by decide) hz
   | some c =>
-    have hin : Tile.Construction.Prefix.EvenStitchContact.roleIn r = Tile.Construction.Prefix.ProbeTailRouteChainTyped.inF c := by
+    have hin : Tile.Construction.Prefix.EvenStitchContact.roleIn r =
+        Tile.Construction.Prefix.ProbeTailRouteChainTyped.inF c := by
       simp only [Tile.Construction.Prefix.EvenStitchContact.roleIn, hc]
     rw [hin, Tile.Construction.Prefix.EvenWire.faces_eq r c hc] at hl
-    change ((Tile.Construction.Prefix.ProbeTailRouteChainTyped.TW c (Tile.Construction.Prefix.ProbeTailRouteChainTyped.inF c)).map
-      Tile.Construction.Prefix.EvenWire.spellE).map (Tile.Construction.Frames.Frozen.label turn) = some l at hl
-    rw [show Tile.Construction.Prefix.ProbeTailRouteChainTyped.TW c (Tile.Construction.Prefix.ProbeTailRouteChainTyped.inF c) =
-      some (Tile.Construction.Prefix.ProbeTailRouteChainTyped.inW c) from Tile.Construction.Prefix.ProbeTailRouteChainTyped.ioT_in _ _ _] at hl
+    change ((Tile.Construction.Prefix.ProbeTailRouteChainTyped.TW c
+        (Tile.Construction.Prefix.ProbeTailRouteChainTyped.inF c)).map
+      Tile.Construction.Prefix.EvenWire.spellE).map (Tile.Construction.Frames.Frozen.label turn) =
+          some l at hl
+    rw [show Tile.Construction.Prefix.ProbeTailRouteChainTyped.TW c
+        (Tile.Construction.Prefix.ProbeTailRouteChainTyped.inF c) =
+      some (Tile.Construction.Prefix.ProbeTailRouteChainTyped.inW c) from
+          Tile.Construction.Prefix.ProbeTailRouteChainTyped.ioT_in _ _ _] at hl
     simp only [Option.map_some, Option.some.injEq] at hl
     subst hl
-    exact not_port_framed turn _ (spellE_byte7 _ (Tile.Construction.Orientation.ChainAlias.inW_ne_launch c))
+    exact not_port_framed turn _
+        (spellE_byte7 _ (Tile.Construction.Orientation.ChainAlias.inW_ne_launch c))
       hport
 
-theorem sealSpell_byte7 (p : Tile.Construction.Prefix.SealLN.Port) (hp : Tile.Construction.Prefix.EvenSealContact.SealPort p) :
+theorem sealSpell_byte7 (p : Tile.Construction.Prefix.SealLN.Port)
+    (hp : Tile.Construction.Prefix.EvenSealContact.SealPort p) :
     byte7OK (Tile.Construction.Prefix.Lo3PrefixEven.sealSpell p) = true := by
-  rcases Tile.Construction.Prefix.EvenSealContact.sealPort_cases hp with ⟨ph, i, rfl⟩ | rfl | rfl | rfl
+  rcases Tile.Construction.Prefix.EvenSealContact.sealPort_cases hp with
+      ⟨ph, i, rfl⟩ | rfl | rfl | rfl
   · exact b7 _ _ (b7 _ _ (b7 _ _ (b7 _ _
       (by decide +kernel : byte7OK "c43-r1-Q6SEAL-even[c43-r1-edge[Q6SEAL," = true))))
   · decide +kernel
@@ -125,7 +139,8 @@ theorem hinOK_eseal (turn : Fin 4) (r : Tile.Construction.Prefix.Lo3PrefixEven.S
       (Tile.Construction.Orientation.EvenSplice.input (.eseal turn r)) := by
   rintro ⟨hz, l, hl, hport⟩
   rw [Tile.Construction.Orientation.EvenSplice.input_eseal] at hz
-  rw [← hz, Tile.Construction.Orientation.EvenSplice.tileRaw_eseal, Tile.Construction.Prefix.EvenSealContact.frameSeal,
+  rw [← hz, Tile.Construction.Orientation.EvenSplice.tileRaw_eseal,
+      Tile.Construction.Prefix.EvenSealContact.frameSeal,
     tile_face, Tile.Construction.Prefix.EvenSealContact.sealTile_apply] at hl
   obtain ⟨p, hp, hs⟩ := Tile.Construction.Prefix.EvenSealContact.input_port r
   rw [hp] at hl
@@ -136,55 +151,70 @@ theorem hinOK_eseal (turn : Fin 4) (r : Tile.Construction.Prefix.Lo3PrefixEven.S
 /-! ## 2. The retained DELAY sources -/
 
 theorem boundary_eq (g : Tile.Construction.Passes.Delay.Core.Label) (j : Fin 4)
-    (hg : Tile.Construction.Family.F0DelayTagged.taggedSpell g = (Tile.Construction.Passes.Delay.Spelling.spell g, 0)) :
+    (hg : Tile.Construction.Family.F0DelayTagged.taggedSpell g =
+        (Tile.Construction.Passes.Delay.Spelling.spell g, 0)) :
     Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered g j =
-      Tile.Construction.Frames.Frozen.label j (Tile.Construction.Passes.Delay.Spelling.spell g) := by
+      Tile.Construction.Frames.Frozen.label j (Tile.Construction.Passes.Delay.Spelling.spell
+          g) := by
   unfold Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered
   rw [hg]
   change (if ((0 : Fin 4) + j).val = 0 then Tile.Construction.Passes.Delay.Spelling.spell g
-      else Tile.Construction.Passes.Delay.Spelling.spell g ++ "@F" ++ toString ((0 : Fin 4) + j).val) =
+      else Tile.Construction.Passes.Delay.Spelling.spell g ++ "@F" ++
+              toString ((0 : Fin 4) + j).val) =
     Tile.Construction.Passes.Delay.Spelling.spell g ++
       (if j.val = 0 then "" else "@F" ++ toString j.val)
   rw [zero_add]
   by_cases h : j.val = 0 <;> simp only [h, ↓reduceIte, String.append_empty, String.append_assoc]
 
-theorem resetStart_b7 (μ : Tile.Construction.Passes.Delay.Control.Mode) (p : Tile.Construction.Passes.Delay.Control.Parity)
+theorem resetStart_b7 (μ : Tile.Construction.Passes.Delay.Control.Mode)
+    (p : Tile.Construction.Passes.Delay.Control.Parity)
     (t : Tile.Construction.Passes.Delay.Core.ResetToken) :
     byte7OK (Tile.Construction.Passes.Delay.Spelling.spell (.resetStart μ p t)) = true :=
   b7 _ _ (b7 _ _ (b7 _ _ (b7 _ _ (b7 _ _
     (by decide +kernel : byte7OK "c43-r1-reset-start[" = true)))))
 
-theorem tailEdge_b7 (μ : Tile.Construction.Passes.Delay.Control.Mode) (p : Tile.Construction.Passes.Delay.Control.Parity)
+theorem tailEdge_b7 (μ : Tile.Construction.Passes.Delay.Control.Mode)
+    (p : Tile.Construction.Passes.Delay.Control.Parity)
     (k : Tile.Construction.Passes.Delay.Control.DKey) (i : ℕ) :
     byte7OK (Tile.Construction.Passes.Delay.Spelling.spell (.route μ p k (.tailEdge i))) = true :=
   b7 _ _ (b7 _ _ (b7 _ _ (b7 _ _ (b7 _ _ (b7 _ _ (b7 _ _ (b7 _ _
     (by decide +kernel : byte7OK "c43-r1-edge[tail," = true))))))))
 
-theorem excursionEdge_b7 (μ : Tile.Construction.Passes.Delay.Control.Mode) (p : Tile.Construction.Passes.Delay.Control.Parity)
+theorem excursionEdge_b7 (μ : Tile.Construction.Passes.Delay.Control.Mode)
+    (p : Tile.Construction.Passes.Delay.Control.Parity)
     (k : Tile.Construction.Passes.Delay.Control.DKey) (i : ℕ) :
-    byte7OK (Tile.Construction.Passes.Delay.Spelling.spell (.route μ p k (.excursionEdge i))) = true :=
+    byte7OK (Tile.Construction.Passes.Delay.Spelling.spell (.route μ p k (.excursionEdge i))) =
+        true :=
   b7 _ _ (b7 _ _ (b7 _ _ (b7 _ _ (b7 _ _ (b7 _ _ (b7 _ _ (b7 _ _
     (by decide +kernel : byte7OK "c43-r1-edge[dlyx," = true))))))))
 
-theorem boundary_resetStart (μ : Tile.Construction.Passes.Delay.Control.Mode) (p : Tile.Construction.Passes.Delay.Control.Parity)
+theorem boundary_resetStart (μ : Tile.Construction.Passes.Delay.Control.Mode)
+    (p : Tile.Construction.Passes.Delay.Control.Parity)
     (t : Tile.Construction.Passes.Delay.Core.ResetToken) (j : Fin 4) :
     Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered (.resetStart μ p t) j =
-      Tile.Construction.Frames.Frozen.label j (Tile.Construction.Passes.Delay.Spelling.spell (.resetStart μ p t)) :=
+      Tile.Construction.Frames.Frozen.label j (Tile.Construction.Passes.Delay.Spelling.spell
+          (.resetStart μ p t)) :=
   boundary_eq _ _ rfl
 
-theorem boundary_route (μ : Tile.Construction.Passes.Delay.Control.Mode) (p : Tile.Construction.Passes.Delay.Control.Parity)
-    (k : Tile.Construction.Passes.Delay.Control.DKey) (port : Tile.Construction.Passes.Delay.Core.RoutePort) (j : Fin 4) :
+theorem boundary_route (μ : Tile.Construction.Passes.Delay.Control.Mode)
+    (p : Tile.Construction.Passes.Delay.Control.Parity)
+    (k : Tile.Construction.Passes.Delay.Control.DKey) (port :
+        Tile.Construction.Passes.Delay.Core.RoutePort) (j : Fin 4) :
     Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered (.route μ p k port) j =
-      Tile.Construction.Frames.Frozen.label j (Tile.Construction.Passes.Delay.Spelling.spell (.route μ p k port)) :=
+      Tile.Construction.Frames.Frozen.label j (Tile.Construction.Passes.Delay.Spelling.spell
+          (.route μ p k port)) :=
   boundary_eq _ _ rfl
 
-theorem hinOK_idle (μ : Tile.Construction.Passes.Delay.Control.Mode) (p : Tile.Construction.Passes.Delay.Control.Parity)
+theorem hinOK_idle (μ : Tile.Construction.Passes.Delay.Control.Mode)
+    (p : Tile.Construction.Passes.Delay.Control.Parity)
     (a : Tile.Construction.Orientation.DelayIdleTerminal.IdleState) (j : Fin 4) :
     ¬ PortFace (Tile.Construction.Orientation.DelayRetained.tileRaw (.idle μ p a j))
       (Tile.Construction.Orientation.DelayRetained.input (.idle μ p a j)) := by
   rintro ⟨hz, l, hl, hport⟩
-  rw [← hz, Tile.Construction.Orientation.DelayRetained.tileRaw_idle, Tile.Construction.Orientation.DelayRetained.input_idle,
-    Tile.Construction.Orientation.DelayIdleTerminal.source, Tile.Construction.Orientation.DelayIdleTerminal.pred,
+  rw [← hz, Tile.Construction.Orientation.DelayRetained.tileRaw_idle,
+      Tile.Construction.Orientation.DelayRetained.input_idle,
+    Tile.Construction.Orientation.DelayIdleTerminal.source,
+        Tile.Construction.Orientation.DelayIdleTerminal.pred,
     Tile.Construction.Passes.Delay.DepositFBoundary.dlyRenderedTile_face, Equiv.symm_apply_apply,
     Tile.Construction.Orientation.DelayIdleTerminal.raw_input] at hl
   simp only [Option.map_some, Option.some.injEq] at hl
@@ -201,9 +231,11 @@ theorem hinOK_idle (μ : Tile.Construction.Passes.Delay.Control.Mode) (p : Tile.
     · rw [boundary_route] at hport
       exact not_port_framed j _ (tailEdge_b7 _ _ _ _) hport
 
-theorem hinOK_tailFork (μ : Tile.Construction.Passes.Delay.Control.Mode) (p : Tile.Construction.Passes.Delay.Control.Parity)
+theorem hinOK_tailFork (μ : Tile.Construction.Passes.Delay.Control.Mode)
+    (p : Tile.Construction.Passes.Delay.Control.Parity)
     (s : Tile.Construction.Passes.Delay.Control.DState)
-    (hs : Tile.Construction.Passes.Delay.West.continuing (Tile.Construction.Passes.Delay.Control.keyOf s) = true) (j : Fin 4) :
+    (hs : Tile.Construction.Passes.Delay.West.continuing
+        (Tile.Construction.Passes.Delay.Control.keyOf s) = true) (j : Fin 4) :
     ¬ PortFace (Tile.Construction.Orientation.DelayRetained.tileRaw (.tailFork μ p s hs j))
       (Tile.Construction.Orientation.DelayRetained.input (.tailFork μ p s hs j)) := by
   rintro ⟨hz, -⟩

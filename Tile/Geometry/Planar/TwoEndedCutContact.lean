@@ -58,7 +58,8 @@ theorem g1_13 (β : ℕ → Point) (n : ℕ) (hn : 1 ≤ n) (hstep : ∀ i < n, 
   classical
   have hex : ∃ t, 1 ≤ t ∧ t ≤ n ∧ κ.OnCut (β t) := by
     by_contra hno
-    have hoff : ∀ i, i ≤ n - 1 → ¬κ.OnCut (β (1 + i)) := fun i hi hc => hno ⟨1 + i, by omega, by omega, hc⟩
+    have hoff : ∀ i, i ≤ n - 1 → ¬κ.OnCut (β (1 + i)) := fun i hi hc =>
+        hno ⟨1 + i, by omega, by omega, hc⟩
     have hw := κ.pointParity_walk (fun i => β (1 + i)) (n - 1) (fun i hi => by
       have := hstep (1 + i) (by omega)
       simpa [Nat.add_assoc, Nat.add_comm] using this) hoff (n - 1) le_rfl
@@ -362,7 +363,8 @@ theorem zmod2_iff_right (x a y b : ZMod 2) (h : x + a = y + b) : (x = a + 1 ↔ 
 namespace TwoEndedCut
 variable (κ : TwoEndedCut)
 
-theorem IsCutStep.unitStep {κ : TwoEndedCut} {p q : Point} (h : κ.IsCutStep p q) : UnitStep p q := by
+theorem IsCutStep.unitStep {κ : TwoEndedCut} {p q : Point} (h : κ.IsCutStep p q) :
+    UnitStep p q := by
   obtain ⟨k, rfl, rfl⟩ := h
   exact κ.cutPt_unitStep k
 
@@ -406,8 +408,10 @@ theorem g1_12 (σ : TwoEndedCut) {u p v : Point} (h1 : κ.IsCutStep u p) (h2 : �
     (∀ q, UnitStep p q → ¬κ.OnCut q → ¬σ.OnCut q →
       (κ.StrictLeft q ↔ σ.StrictLeft q) ∧ (κ.StrictRight q ↔ σ.StrictRight q)) ∧
     (∀ e : UnitEdge, (e.base = p ∨ e.tip = p) → ¬κ.isCutEdge e → ¬σ.isCutEdge e →
-      ((κ.LeftCell e.flankLo ↔ σ.LeftCell e.flankLo) ∧ (κ.RightCell e.flankLo ↔ σ.RightCell e.flankLo)) ∧
-      ((κ.LeftCell e.flankHi ↔ σ.LeftCell e.flankHi) ∧ (κ.RightCell e.flankHi ↔ σ.RightCell e.flankHi))) := by
+      ((κ.LeftCell e.flankLo ↔ σ.LeftCell e.flankLo) ∧ (κ.RightCell e.flankLo ↔
+          σ.RightCell e.flankLo)) ∧
+      ((κ.LeftCell e.flankHi ↔ σ.LeftCell e.flankHi) ∧ (κ.RightCell e.flankHi ↔
+          σ.RightCell e.flankHi))) := by
   have hcell : ∀ c, CellIncident p c →
       (κ.LeftCell c ↔ σ.LeftCell c) ∧ (κ.RightCell c ↔ σ.RightCell c) := fun c hc =>
     ⟨zmod2_iff_left _ _ _ _ (κ.common_arc σ h1 h2 h3 h4 c hc),

@@ -13,10 +13,11 @@ import all Tile.Construction.Passes.Fup.PieceGenerated
 /-!
 # FUP: the contact checker holds
 
-`fupCheck_true`: `Tile.Construction.Passes.Fup.Check.fupCheck` is `Tile.Construction.Passes.Fup.G4Contact.fupCheckG` (the same checker; the rows,
-masks and input faces are the generator's by definition), which holds by
-`Tile.Construction.Passes.Fup.G4Contact.fupCheckG_true` (every row from its template's face law, every mask a single bit).
-Its soundness is `Tile.Construction.Passes.Fup.Check.child_input`.
+`fupCheck_true`: `Tile.Construction.Passes.Fup.Check.fupCheck` is
+`Tile.Construction.Passes.Fup.G4Contact.fupCheckG` (the same checker; the rows, masks and input
+faces are the generator's by definition), which holds by
+`Tile.Construction.Passes.Fup.G4Contact.fupCheckG_true` (every row from its template's face law,
+every mask a single bit). Its soundness is `Tile.Construction.Passes.Fup.Check.child_input`.
 -/
 
 set_option autoImplicit false
@@ -26,7 +27,8 @@ namespace Tile.Construction.Passes.Fup.CheckRun
 open Tile.Construction.Passes.Fup.Check
 
 /-- The row pass of the checker is the generator's (`faceOK` reads `maskOf = maskOfG`). -/
-theorem rowsOK_eq : ∀ (m : Nat) (rs : List Tile.Construction.Passes.Fup.PieceGenerated.TileRow) (n : Nat),
+theorem rowsOK_eq : ∀ (m : Nat) (rs : List Tile.Construction.Passes.Fup.PieceGenerated.TileRow)
+    (n : Nat),
     rowsOK m rs n = Tile.Construction.Passes.Fup.G4Contact.rowsOKG m rs n
   | 0, _, _ => rfl
   | m + 1, r :: rs, n => by

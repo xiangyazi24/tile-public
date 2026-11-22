@@ -29,8 +29,8 @@ is pumpable or fragile.  Everything else of the paper's proof is proved here:
   (`seed_near_head`; seed connectivity from `IsAssembly`, the parent bond, and
   `Geometry.Planar.coord_span_le`).
 * Constants (P8-2 Step 1): with `K = theorem46Bound t s` and `M = K + s`,
-  `2M ≤ (8t)^(4t+1)(5s+6)` for `t ≥ 1` (`two_mul_radius_le_theorem11Bound`); `t ≥ 1` because `P₀` is an
-  inventory tile.
+  `2M ≤ (8t)^(4t+1)(5s+6)` for `t ≥ 1` (`two_mul_radius_le_theorem11Bound`); `t ≥ 1` because `P₀` is
+  an inventory tile.
 * First exit, rotate, translate (Steps 3–6): `Transport.exists_eastCanonical` through
   `pumpableOrFragile_of_eastCanonical`; in normal form `M − s = K` is the eastward margin.
 * Row 37a (mrw. 2457–2459): on the finite canonical prefix the last glue points east and
@@ -265,7 +265,8 @@ least `(8|T|)^(4|T|+1)(5|σ|+6) - 1` in a temperature-one system is pumpable or 
 theorem theorem_1_1_finite_of_theorem46 (thm46 : Theorem46 Label) (S : System 2 Label)
     (htemperature : S.TemperatureOne) (P : TypedPath 2 S.glue.interactionLaw)
     (hP : ProduciblePath S P)
-    (hlarge : ExtentAtLeast P.nodes 0 ((theorem11Bound S.tileSet.card S.seed.support.ncard : ℤ) - 1) ∨
+    (hlarge : ExtentAtLeast P.nodes 0 ((theorem11Bound S.tileSet.card S.seed.support.ncard : ℤ) -
+        1) ∨
       ExtentAtLeast P.nodes 1 ((theorem11Bound S.tileSet.card S.seed.support.ncard : ℤ) - 1)) :
     Pumpable S P ∨ FragilePath S P := by
   have ht := one_le_card_of_producible S hP
@@ -394,14 +395,17 @@ theorem eastRay_extent : RayExtentAtLeast eastRay 0
 
 /-- The hypotheses of the ω form hold on the PLAN §5.11.7 instance; with Theorem 4.6 the
 east ray is pumpable or fragile. -/
-example (thm46 : Theorem46 Unit) : RayPumpable planeSystem eastRay ∨ FragileRay planeSystem eastRay :=
-  theorem_1_1_omega_of_theorem46 thm46 planeSystem rfl eastRay ⟨_, eastRay_anchored⟩ (Or.inl (eastRay_extent.mono (by omega)))
+example (thm46 : Theorem46 Unit) : RayPumpable planeSystem eastRay ∨
+    FragileRay planeSystem eastRay :=
+  theorem_1_1_omega_of_theorem46 thm46 planeSystem rfl eastRay ⟨_, eastRay_anchored⟩
+      (Or.inl (eastRay_extent.mono (by omega)))
 
 /-- The finite form on `P_0 … P_H` (`H + 1` tiles), width `H` witnessed by `P_0` and `P_H`. -/
 example (thm46 : Theorem46 Unit) :
     Pumpable planeSystem (eastRay.prefixPath 360448) ∨
       FragilePath planeSystem (eastRay.prefixPath 360448) := by
-  refine theorem_1_1_finite_of_theorem46 thm46 planeSystem rfl _ ⟨_, rayAnchored_prefixPath eastRay_anchored _⟩
+  refine theorem_1_1_finite_of_theorem46 thm46 planeSystem rfl _
+      ⟨_, rayAnchored_prefixPath eastRay_anchored _⟩
     (Or.inl ?_)
   refine ExtentAtLeast.mono
     (B := (theorem11Bound planeSystem.tileSet.card planeSystem.seed.support.ncard : ℤ))

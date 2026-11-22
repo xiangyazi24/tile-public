@@ -12,8 +12,9 @@ import Mathlib.Tactic
 /-!
 # Printed MW17 Theorem 1.2 is false
 
-Checked 2026-11-11 (controller, realplane stage): 44 theorems, standard axioms. Draft Pro the source analysis; controller fixes:
-explicit machine state type in `acceptedCfg`, a `default` simp lemma, a hand-written `Fintype Role`.
+Checked 2026-11-11 (controller, realplane stage): 44 theorems, standard axioms. Draft Pro the source
+analysis; controller fixes: explicit machine state type in `acceptedCfg`, a `default` simp lemma, a
+hand-written `Fintype Role`.
 
 The printed theorem universally quantifies over every total bounded machine.
 The witness below halts and accepts every input after one transition.  Its

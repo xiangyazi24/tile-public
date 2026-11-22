@@ -228,9 +228,12 @@ open Tile.Checker.TreeStock
 open Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Spelling
 open Tile.Construction.Passes.Out.OutgoingSource.PaperStatic Tile.Construction.Orientation.Heads
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
-  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory Tile.Construction.Passes.Delay.DepositRepairStock.E
-  Tile.Construction.Passes.Delay.DepositRepairStock.N Tile.Construction.Platform.Construction.simulator
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
+  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+      Tile.Construction.Passes.Delay.DepositRepairStock.E
+  Tile.Construction.Passes.Delay.DepositRepairStock.N
+      Tile.Construction.Platform.Construction.simulator
 
 abbrev receiverBase : PhysicalTile 3 String := Tile.Construction.Head.EvenHeadStation.receiver
 
@@ -260,7 +263,8 @@ theorem receiverBase_support (e : Direction 3) (h : receiverBase e ≠ none) :
     Tile.Construction.Prefix.Transition.hasTail, hi, ho]
 
 theorem receiverBase_closed (e : Direction 3) (label : String)
-    (h : receiverBase e = some label) : Tile.Construction.Labels.SourceLabelGrammar.Closed label := by
+    (h : receiverBase e = some label) : Tile.Construction.Labels.SourceLabelGrammar.Closed
+        label := by
   have hn : receiverBase e ≠ none := by
     rw [h]
     exact Option.some_ne_none label
@@ -274,12 +278,15 @@ theorem receiverBase_closed (e : Direction 3) (label : String)
       Option.some.inj (h.symm.trans receiverBase_output)
     rw [hl] <;> rfl
 
-theorem headLabel_closed : Tile.Construction.Prefix.EvenSourceLabels.Closed (outputLabel false) := (rfl)
+theorem headLabel_closed : Tile.Construction.Prefix.EvenSourceLabels.Closed (outputLabel false) :=
+    (rfl)
 
 theorem receiver_support (turn : Fin 4) (e : Direction 3)
     (h : receiver turn e ≠ none) : e = receiverPred turn ∨ e = output turn := by
-  have hb : receiverBase ((Tile.Construction.FrameZero.ProbeTailOwnFibre.turn turn).symm e) ≠ none :=
-    (Tile.Construction.Passes.Delay.DepositRepairStock.map_ne_none (Tile.Construction.Frames.Frozen.label turn) _).mp h
+  have hb : receiverBase ((Tile.Construction.FrameZero.ProbeTailOwnFibre.turn turn).symm e) ≠
+      none :=
+    (Tile.Construction.Passes.Delay.DepositRepairStock.map_ne_none
+        (Tile.Construction.Frames.Frozen.label turn) _).mp h
   rcases receiverBase_support _ hb with hi | ho
   · left
     have he := congrArg (Tile.Construction.FrameZero.ProbeTailOwnFibre.turn turn) hi
@@ -304,7 +311,8 @@ theorem receiver_not_delete6 (turn : Fin 4) :
 
 theorem receiver_seam_identity (turn : Fin 4) :
     Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll (receiver turn) = receiver turn :=
-  Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll_of_not_delete6 _ (receiver_not_delete6 turn)
+  Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll_of_not_delete6 _
+      (receiver_not_delete6 turn)
 
 /-- The generic frame theorem is instantiated with True, never with an
 unproved P5 label-class membership assertion. -/
@@ -316,15 +324,18 @@ theorem q6e_installed_fibre (turn frame : Fin 4) :
       (some (outputLabel false)) = {receiverBase} :=
     Tile.Construction.Head.EvenHeadPrefixEven.sourceBase_fibre
   have h := Tile.Construction.FrameZero.ProbeTailOwnFibre.recv_frame
-    Tile.Construction.Prefix.Lo3PrefixEven.sourceBase (Tile.Construction.Labels.Inventory.r5Inventory.family (.q6e frame))
+    Tile.Construction.Prefix.Lo3PrefixEven.sourceBase
+        (Tile.Construction.Labels.Inventory.r5Inventory.family (.q6e frame))
     frame (Tile.Construction.Probe.TailOwnPlatform.q6e_stock frame)
     (fun _ => True) (fun _ _ _ => True.intro)
-    (Tile.Construction.FrameZero.ProbeTailOwnFibre.classShaped_q6e (fun _ => True)) (fun _ => True.intro)
+    (Tile.Construction.FrameZero.ProbeTailOwnFibre.classShaped_q6e (fun _ => True))
+        (fun _ => True.intro)
     turn (outputLabel false) headLabel_closed True.intro xm
   rw [hbase, Finset.image_singleton] at h
   change (Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.family (.q6e frame)).fibre
     (receiverPred turn) (some (Tile.Construction.Frames.Frozen.label turn (outputLabel false))) =
-      (if frame = turn then {Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll (receiver turn)} else ∅) at h
+      (if frame = turn then {Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll
+                              (receiver turn)} else ∅) at h
   simpa only [receiver_seam_identity] using h
 
 theorem q6e_same_frame_fibre (turn : Fin 4) :
@@ -334,13 +345,16 @@ theorem q6e_same_frame_fibre (turn : Fin 4) :
   rw [q6e_installed_fibre, if_pos rfl]
 
 theorem q6e_receiver_frame (turn frame : Fin 4) (tile : PhysicalTile 3 String)
-    (ht : tile ∈ (Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.family (.q6e frame)).stock)
+    (ht : tile ∈ (Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.family
+        (.q6e frame)).stock)
     (hf : tile (output turn).opposite =
       some (Tile.Construction.Frames.Frozen.label turn (outputLabel false))) :
     frame = turn ∧ tile = receiver turn := by
-  have hm : tile ∈ (Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.family (.q6e frame)).fibre
+  have hm : tile ∈ (Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.family
+      (.q6e frame)).fibre
       (receiverPred turn) (some (Tile.Construction.Frames.Frozen.label turn (outputLabel false))) :=
-    Tile.Construction.Family.Family.mem_fibre.mpr ⟨ht, by simpa only [receiverPred_eq_opposite] using hf⟩
+    Tile.Construction.Family.Family.mem_fibre.mpr ⟨ht, by simpa only [receiverPred_eq_opposite]
+                                                            using hf⟩
   rw [q6e_installed_fibre] at hm
   by_cases hframe : frame = turn
   · rw [if_pos hframe] at hm
@@ -350,15 +364,20 @@ theorem q6e_receiver_frame (turn frame : Fin 4) (tile : PhysicalTile 3 String)
 
 /-- Actual U5 row membership and the real opposite HEAD face suffice. -/
 theorem q6e_receiver_unique (turn frame : Fin 4) (tile : PhysicalTile 3 String)
-    (ht : tile ∈ (Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.family (.q6e frame)).stock)
+    (ht : tile ∈ (Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.family
+        (.q6e frame)).stock)
     (hf : tile (output turn).opposite =
-      some (Tile.Construction.Frames.Frozen.label turn (outputLabel false))) : tile = receiver turn :=
+      some (Tile.Construction.Frames.Frozen.label turn (outputLabel false))) : tile =
+          receiver turn :=
   (q6e_receiver_frame turn frame tile ht hf).2
 
 theorem receiver_member_q6e_U5 (turn : Fin 4) :
-    receiver turn ∈ (Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.family (.q6e turn)).stock := by
-  have hm : receiver turn ∈ (Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.family (.q6e turn)).fibre
-      (receiverPred turn) (some (Tile.Construction.Frames.Frozen.label turn (outputLabel false))) := by
+    receiver turn ∈ (Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.family
+        (.q6e turn)).stock := by
+  have hm : receiver turn ∈ (Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.family
+      (.q6e turn)).fibre
+      (receiverPred turn) (some (Tile.Construction.Frames.Frozen.label turn
+          (outputLabel false))) := by
     rw [q6e_same_frame_fibre]
     exact Finset.mem_singleton_self _
   exact (Tile.Construction.Family.Family.mem_fibre.mp hm).1
@@ -367,12 +386,14 @@ theorem receiver_member_U5 (turn : Fin 4) :
     receiver turn ∈ Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock :=
   Tile.Construction.Family.Inventory.mem_stock.mpr ⟨.q6e turn, receiver_member_q6e_U5 turn⟩
 
-theorem receiver_not_E (turn : Fin 4) : receiver turn ∉ Tile.Construction.Passes.Delay.DepositRepairStock.E :=
+theorem receiver_not_E (turn : Fin 4) : receiver turn ∉
+    Tile.Construction.Passes.Delay.DepositRepairStock.E :=
   Tile.Construction.Orientation.Retention.frozen_closed_not_E receiverBase receiverBase_closed turn
 
 theorem receiver_member_star (turn : Fin 4) :
     receiver turn ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock :=
-  Tile.Construction.Passes.Delay.DepositRepairStock.old_mem_star _ (receiver_member_U5 turn) (receiver_not_E turn)
+  Tile.Construction.Passes.Delay.DepositRepairStock.old_mem_star _ (receiver_member_U5 turn)
+      (receiver_not_E turn)
 
 end Tile.Construction.Head.EvenHeadInstalled
 

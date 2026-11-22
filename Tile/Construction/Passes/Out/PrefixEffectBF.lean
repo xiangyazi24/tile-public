@@ -37,9 +37,10 @@ import all Tile.Construction.Prefix.EvenLabelData
 
 /-! # The OUT prefix-effect fact on the eight installed OUT tables
 
-One kernel evaluation of the linear `Tile.Construction.Passes.Out.PrefixEffect.outCheck` per certified OUT table
-(4 sides × 2 parities), and the record-tree fit of the four odd tables (the even ones are
-`Tile.Construction.Select.TraceTable.treeOK_*`). Soundness is `Tile.Construction.Passes.Out.PrefixEffect.outPrefixEffect_sound`. -/
+One kernel evaluation of the linear `Tile.Construction.Passes.Out.PrefixEffect.outCheck` per
+certified OUT table (4 sides × 2 parities), and the record-tree fit of the four odd tables (the even
+ones are `Tile.Construction.Select.TraceTable.treeOK_*`). Soundness is
+`Tile.Construction.Passes.Out.PrefixEffect.outPrefixEffect_sound`. -/
 set_option autoImplicit false
 
 namespace Tile.Construction.Passes.Out.PrefixEffectBF

@@ -42,7 +42,8 @@ theorem tripleKey_injective : Function.Injective tripleKey := by
   · exact h1
   · exact h2
 
-theorem tripleKey_eq_iff (p q : Position 3) : tripleKey p = tripleKey q ↔ p = q := tripleKey_injective.eq_iff
+theorem tripleKey_eq_iff (p q : Position 3) : tripleKey p = tripleKey q ↔ p = q :=
+    tripleKey_injective.eq_iff
 
 theorem mem_map_tripleKey (p : Position 3) (l : List (Position 3)) :
     tripleKey p ∈ l.map tripleKey ↔ p ∈ l := List.mem_map_of_injective tripleKey_injective
@@ -87,7 +88,8 @@ theorem fastRouteCheck_eq :
   | current :: next :: rest, occupied => by
       have ih := fastRouteCheck_eq (next :: rest) (current.1 :: occupied)
       simp only [List.map_cons] at ih
-      simp only [fastRouteCheck, rawRouteCheck, fastRouteDirection_eq, tripleKey_eq_iff, mem_map_tripleKey,
+      simp only [fastRouteCheck, rawRouteCheck, fastRouteDirection_eq, tripleKey_eq_iff,
+          mem_map_tripleKey,
         ih]
 
 /-! ## Splitting a route check into segments
@@ -161,7 +163,8 @@ theorem fastRouteCheck_chain (occupied : List (ℤ × ℤ × ℤ)) (route : List
 rest of the route from entry `k'`. -/
 theorem fastRouteCheck_step (occupied : List (ℤ × ℤ × ℤ)) (route : List (Position 3 × Nat))
     (k d k' : Nat) (hk' : k + d = k')
-    (hseg : s.fastRouteCheck (occAfter occupied (route.take k)) ((route.drop k).take (d + 1)) = true)
+    (hseg : s.fastRouteCheck (occAfter occupied (route.take k)) ((route.drop k).take (d + 1)) =
+        true)
     (hrest : s.fastRouteCheck (occAfter occupied (route.take k')) (route.drop k') = true)
     (hlen : k' < route.length) :
     s.fastRouteCheck (occAfter occupied (route.take k)) (route.drop k) = true := by
@@ -175,7 +178,8 @@ theorem fastRouteCheck_of_rest_zero (occupied : List (ℤ × ℤ × ℤ))
   simpa [occAfter] using h
 
 /-- A neighbour is never the cell itself. -/
-theorem tripleKey_nbr_ne (p : Position 3) (d : Direction 3) : tripleKey (nbr p d) ≠ tripleKey p := by
+theorem tripleKey_nbr_ne (p : Position 3) (d : Direction 3) : tripleKey (nbr p d) ≠
+    tripleKey p := by
   rw [Ne, tripleKey_eq_iff]
   intro h
   apply d.step_ne_zero

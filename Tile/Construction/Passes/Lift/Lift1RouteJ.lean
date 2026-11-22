@@ -88,11 +88,11 @@ import all Init.Data.Nat.Basic
 /-!
 # The LIFT_1 keyed return route, and one whole LIFT_1 run, in a joint system
 
-`Tile.Construction.Passes.Lift.Lift1J` proves the LIFT_1 station pass and stops at its declared handoff,
-the stand-in `t0Tile` of the keyed route's first tile.  This file supplies the
-keyed return route of LIFT_1 (`Tile.Construction.Passes.Lift.Lft1Route.routePieceN p k n`, sheared by
-`Tile.Construction.Passes.Lift.Lft1Shear.shearMoves`) and composes it with the station pass into one
-LIFT_1 run ending at LIFT_2's first LU.
+`Tile.Construction.Passes.Lift.Lift1J` proves the LIFT_1 station pass and stops at its declared
+handoff, the stand-in `t0Tile` of the keyed route's first tile.  This file supplies the
+keyed return route of LIFT_1 (`Tile.Construction.Passes.Lift.Lft1Route.routePieceN p k n`, sheared
+by `Tile.Construction.Passes.Lift.Lft1Shear.shearMoves`) and composes it with the station pass into
+one LIFT_1 run ending at LIFT_2's first LU.
 
 ## Source data
 
@@ -131,8 +131,8 @@ block starts and ends below the cut, `Tile.Construction.Passes.Lift.Lift1J.shear
 6. **One LIFT_1 run** (§14): `station_route_disjoint` (no station cell is a
    route cell; the station and the route blocks lie in sheared corner boxes, apart
    by their segment boxes) and
-   **`lift1_runJ`**: the station pass (`Tile.Construction.Passes.Lift.Lift1J.lift1_pass_forced`) then the
-   keyed route, both forced, ending with **LIFT_2's renamed LU** the only
+   **`lift1_runJ`**: the station pass (`Tile.Construction.Passes.Lift.Lift1J.lift1_pass_forced`)
+   then the keyed route, both forced, ending with **LIFT_2's renamed LU** the only
    enabled move.  The station stand-in `t0Tile` is replaced by the route's
    first tile through the hypothesis `hseam` on the renamings.
 
@@ -148,7 +148,8 @@ open Tile.Construction.Passes.Lift.Lft1Control
 open Tile.Construction.Passes.Lift.Lft1Route (RouteKey)
 open Tile.Construction.Passes.Lift.Lift1J (Parity Pt SMove relabel relabelMove tx lastOf)
 
-/-! Sections 1–3, 7, 8 and the blocks of 6 are in `Tile.Construction.Passes.Lift.Lift1RouteJBase`. -/
+/-! Sections 1–3, 7, 8 and the blocks of 6 are in
+`Tile.Construction.Passes.Lift.Lift1RouteJBase`. -/
 
 /-! ## 4. Translation along `x` of the source route pieces -/
 
@@ -199,7 +200,8 @@ theorem serialPiece_sx (d : ℤ) (xs : List Pt) (pr : Pt) (inc : String) (edge :
     · simp [sx]
     · funext e
       simp only [Tile.Construction.Passes.Lift.Lft1Route.serialTile,
-        Tile.Construction.Passes.Lift.Lft1Route.point, Tile.Construction.Passes.Lift.Lft1Route.prior,
+        Tile.Construction.Passes.Lift.Lft1Route.point,
+            Tile.Construction.Passes.Lift.Lft1Route.prior,
         List.getElem_map, List.length_map]
       have hp : ∀ (h : i - 1 < xs.length), (if i = 0 then sx d pr else sx d xs[i - 1]) =
           sx d (if i = 0 then pr else xs[i - 1]) := by intro h; split_ifs <;> rfl
@@ -236,7 +238,8 @@ theorem segmentPiece_tx (p : Parity) (k : RouteKey) (first : Bool) (j : ℕ) :
     Tile.Construction.Passes.Lift.Lft1Route.segmentPiece p k first j =
       (Tile.Construction.Passes.Lift.Lft1Route.segmentPiece p k first 1).map
         (tx (32 * (j : ℤ) - 32)) := by
-  simp only [Tile.Construction.Passes.Lift.Lft1Route.segmentPiece, List.map_append, lowerPiece_tx p k first
+  simp only [Tile.Construction.Passes.Lift.Lft1Route.segmentPiece, List.map_append,
+      lowerPiece_tx p k first
     (32 * (j : ℤ) - 1), Tile.Construction.Passes.Lift.Lft1Route.westPiece, List.map_map]
   rw [lowerPiece_tx p k first (32 * ((1 : ℕ) : ℤ) - 1), List.map_map]
   congr 1
@@ -348,7 +351,8 @@ def TB : List SMove :=
     [(pos 31 8 5, Tile.Construction.Passes.Lift.Lft1Route.tailForkTile p k)]
 
 /-- The lower reset path of the segment of frame `x = 31`. -/
-def LoB (first : Bool) : List SMove := Tile.Construction.Passes.Lift.Lft1Route.lowerPiece p k first 31
+def LoB (first : Bool) : List SMove := Tile.Construction.Passes.Lift.Lft1Route.lowerPiece p k first
+    31
 
 /-- The west chain and the middle fork of the segment of frame `x = 31`. -/
 def WB : List SMove :=
@@ -392,7 +396,8 @@ open Tile.Construction.Passes.Lift.Lft1Shear (shearMoves)
 open Tile.Construction.Passes.Lift.Lift1J (shearMoves_tx)
 
 theorem shear_spellR (p : Parity) (k : RouteKey) (L : List MoveR) :
-    shearMoves (L.map (relabelMove (spellR p k))) = (shearMovesR L).map (relabelMove (spellR p k)) :=
+    shearMoves (L.map (relabelMove (spellR p k))) = (shearMovesR L).map
+        (relabelMove (spellR p k)) :=
   shearMoves_relabelR (baseR p k) L
 
 /-- Translation along `x` of a local move. -/
@@ -402,7 +407,8 @@ def txR (d : ℤ) (m : MoveR) : MoveR := (pos (m.1 0 + d) (m.1 1) (m.1 2), m.2)
 /-- **The sheared LIFT_1 keyed route with local labels**, over `n` stations. -/
 def routeR (n : ℕ) : List MoveR :=
   TR.map (txR (32 * (n : ℤ) - 32)) ++
-    (List.range n).reverse.flatMap (fun i => (LoR (decide (i + 1 = n)) ++ WR).map (txR (32 * (i : ℤ)))) ++
+    (List.range n).reverse.flatMap (fun i => (LoR (decide (i + 1 = n)) ++ WR).map
+        (txR (32 * (i : ℤ)))) ++
     HR
 
 theorem getLast?_lastOf (a : SMove) : ∀ A : List SMove, (a :: A).getLast? = some (lastOf a A)
@@ -460,10 +466,12 @@ theorem shearedRoute_eq (p : Parity) (k : RouteKey) (n : ℕ) (hn : 1 ≤ n) :
     simp [TB, tailPiece_eq, tailForkTile_eq, relabelMove]
   have hLo : ∀ f, LoB p k f = (lowerPieceR f 31).map (relabelMove (spellR p k)) := by
     intro f
-    simp only [LoB, Tile.Construction.Passes.Lift.Lft1Route.lowerPiece, lowerPieceR, ← serialPiece_eq]
+    simp only [LoB, Tile.Construction.Passes.Lift.Lft1Route.lowerPiece,
+        lowerPieceR, ← serialPiece_eq]
     rfl
   have hW : WB p k = WR.map (relabelMove (spellR p k)) := by
-    simp only [WB, WR, List.map_append, Tile.Construction.Passes.Lift.Lft1Route.westPiece, westPieceR,
+    simp only [WB, WR, List.map_append, Tile.Construction.Passes.Lift.Lft1Route.westPiece,
+        westPieceR,
       List.map_map]
     congr 1
     · congr 1
@@ -516,7 +524,8 @@ end LocalRoute
 
 section BlockGood
 
-open Tile.Construction.Passes.Out.BtermLiftJ (dirs mem_dirs mv P nbr_P mv_add blk GoodRoute GoodStep)
+open Tile.Construction.Passes.Out.BtermLiftJ (dirs mem_dirs mv P nbr_P mv_add blk GoodRoute
+    GoodStep)
 
 variable {L' : Type} [DecidableEq L']
 
@@ -592,7 +601,8 @@ section Assemble
 
 attribute [local irreducible] eT eLo eW eH luE TR LoR WR HR
 
-open Tile.Construction.Passes.Out.BtermLiftJ (P blk GoodRoute GoodRoute.mono GoodRoute.append blk_sub)
+open Tile.Construction.Passes.Out.BtermLiftJ (P blk GoodRoute GoodRoute.mono GoodRoute.append
+    blk_sub)
 
 variable {L' : Type} [DecidableEq L']
 
@@ -690,8 +700,10 @@ variable (S : System 3 L') (M : PhysicalTile 3 LR → PhysicalTile 3 L')
     ((lo f).map (mvS M s) ++ [mvS M s (headE w)]))
   (hWc : ∀ m : ℕ, 1 ≤ m → m < n → GoodRoute S (BR n) (P ((30, 8, 5) + sh32 (m : ℤ)))
     (w.map (mvS M (sh32 (m : ℤ))) ++ [mvS M (sh32 ((m : ℤ) - 1)) (headE (lo false))]))
-  (hWl : GoodRoute S (BR n) (P ((30, 8, 5) + sh32 0)) (w.map (mvS M (sh32 0)) ++ [mvS M (sh32 0) (headE h)]))
-  (hH : GoodRoute S (BR n) (P ((-1, 8, 5) + sh32 0)) (h.map (mvS M (sh32 0)) ++ [mvS M (sh32 0) lu]))
+  (hWl : GoodRoute S (BR n) (P ((30, 8, 5) + sh32 0))
+      (w.map (mvS M (sh32 0)) ++ [mvS M (sh32 0) (headE h)]))
+  (hH : GoodRoute S (BR n) (P ((-1, 8, 5) + sh32 0))
+      (h.map (mvS M (sh32 0)) ++ [mvS M (sh32 0) lu]))
   (eLo : ∀ f, (lo f).getLast?.map EntR.c = some (30, 8, 5))
   (eWl : w.getLast?.map EntR.c = some (-1, 8, 5))
   (nW : w ≠ []) (nH : h ≠ []) (nLo : ∀ f, lo f ≠ [])
@@ -811,7 +823,8 @@ theorem good_routeM (S : System 3 L') (M : PhysicalTile 3 LR → PhysicalTile 3 
       refine GoodRoute.mono (blk_sub ?_) _ _ h
       intro c hc; simp only [List.mem_singleton] at hc; subst hc
       rw [guide_shift m hm1]
-      exact mem_BR (List.mem_append_left _ (List.mem_map.mpr ⟨m - 1, List.mem_range.mpr (by omega), rfl⟩)))
+      exact mem_BR (List.mem_append_left _ (List.mem_map.mpr
+          ⟨m - 1, List.mem_range.mpr (by omega), rfl⟩)))
     (GoodRoute.mono (blk_sub (by
       intro c hc; simp only [List.mem_singleton] at hc; subst hc
       rw [sh32_zero, add_zero]
@@ -824,7 +837,8 @@ theorem good_routeM (S : System 3 L') (M : PhysicalTile 3 LR → PhysicalTile 3 
   have hTg := GoodRoute.mono (blk_sub (B := BR n) (by
     intro c hc; simp only [List.mem_singleton] at hc; subst hc
     rw [guide_shift' n hn]
-    exact mem_BR (List.mem_append_left _ (List.mem_map.mpr ⟨n - 1, List.mem_range.mpr (by omega), rfl⟩)))) _ _
+    exact mem_BR (List.mem_append_left _ (List.mem_map.mpr
+        ⟨n - 1, List.mem_range.mpr (by omega), rfl⟩)))) _ _
     (bg [(31, 8, 6)] (headE (eLo true)) (sh32 ((n : ℤ) - 1)) ⟨_, headE_mem sLt, rfl, rfl⟩
       (31, 1, 0) eT sT hT)
   obtain ⟨n', rfl⟩ : ∃ n', n = n' + 1 := ⟨n - 1, by omega⟩
@@ -858,7 +872,8 @@ section Geometry
 
 open Tile.Construction.Passes.Out.BtermLiftJ (P P_injective)
 
--- The block cells `cT`, `cS`, `cH` and their bounded facts `geo` are in `Tile.Construction.Passes.Lift.Lift1RouteShear`.
+-- The block cells `cT`, `cS`, `cH` and their bounded facts `geo` are in
+-- `Tile.Construction.Passes.Lift.Lift1RouteShear`.
 
 /-- All cells of the route over `n` stations (source frame). -/
 def cellsR (n : ℕ) : List Pt :=
@@ -866,7 +881,8 @@ def cellsR (n : ℕ) : List Pt :=
     ((List.range n).reverse.flatMap (fun i => (cS (decide (i + 1 = n))).map (· + sh32 (i : ℤ))) ++
       cH.map (· + sh32 0))
 
-theorem routeM_fst {L' : Type} [DecidableEq L'] (M : PhysicalTile 3 LR → PhysicalTile 3 L') (n : ℕ) :
+theorem routeM_fst {L' : Type} [DecidableEq L'] (M : PhysicalTile 3 LR → PhysicalTile 3 L')
+    (n : ℕ) :
     (routeM M n).map Prod.fst = (cellsR n).map P := by
   simp [routeM, cellsR, segG, headM, cT, cS, cH, mvS, List.map_map, Function.comp_def,
     List.map_flatMap]
@@ -881,7 +897,8 @@ theorem shift_eq (a b : Pt) (i j : ℤ) (h : a + sh32 i = b + sh32 j) :
   exact ⟨h.1, h.2.1, h.2.2⟩
 
 theorem mem_segC {n m : ℕ} {c : Pt}
-    (h : c ∈ (List.range m).reverse.flatMap (fun i => (cS (decide (i + 1 = n))).map (· + sh32 (i : ℤ)))) :
+    (h : c ∈ (List.range m).reverse.flatMap (fun i => (cS (decide (i + 1 = n))).map
+        (· + sh32 (i : ℤ)))) :
     ∃ i, i < m ∧ ∃ c0 ∈ cS (decide (i + 1 = n)), c = c0 + sh32 (i : ℤ) := by
   simp only [List.mem_flatMap, List.mem_reverse, List.mem_range, List.mem_map] at h
   obtain ⟨i, hi, c0, hc0, rfl⟩ := h
@@ -1025,8 +1042,8 @@ end Source
 
 /-! ## 14. One LIFT_1 run: the station pass, then the keyed route to LIFT_2's LU
 
-The station pass (`Tile.Construction.Passes.Lift.Lift1J.lift1_pass_forced`) ends with the keyed route's
-first tile the only enabled move (its stand-in `t0Tile` renamed by `F`, here
+The station pass (`Tile.Construction.Passes.Lift.Lift1J.lift1_pass_forced`) ends with the keyed
+route's first tile the only enabled move (its stand-in `t0Tile` renamed by `F`, here
 required to be the route's renamed first tile: `hseam`).  From there the
 keyed route is forced as well: its blockers are the stations' guide cells and
 the last fork (placed by the pass) and the head guard (occupied from the
@@ -1049,9 +1066,10 @@ The route blocks are sheared serial pieces of the source corner polylines (reset
 generic lemmas `annotateR_cells`, `shearMovesR_cells`, `serialPieceR_cells`), so they lie in the
 sheared segment boxes of the corners (`Shear.covers_shear`), with no cell computed.  The station
 of shape `(p, b, w)` is the shear of its unsheared pieces, so it lies in the sheared boxes of
-those pieces (`Tile.Construction.Passes.Lift.Lift1StationShear.ents_cover`, piece by piece, no station cell computed).
-That no station cell is a route cell is then read off the boxes (`Segments.apart_of_clip`).
-The route block covers (`coverT`, `coverLo`, `coverH`, `coverW`) are in `Tile.Construction.Passes.Lift.Lift1RouteShear`. -/
+those pieces (`Tile.Construction.Passes.Lift.Lift1StationShear.ents_cover`, piece by piece, no
+station cell computed). That no station cell is a route cell is then read off the boxes
+(`Segments.apart_of_clip`). The route block covers (`coverT`, `coverLo`, `coverH`, `coverW`) are in
+`Tile.Construction.Passes.Lift.Lift1RouteShear`. -/
 
 open Tile.Geometry.Segments (pieceBoxes Covers covers_single ClipApart apart_of_clip InBox)
 open Tile.Geometry.Shear (shear shearBoxes covers_shear)
@@ -1081,20 +1099,24 @@ theorem cover1 : Covers ((eLo true ++ eLo false ++ eW).map EntR.c) box1 := by
 (corners only, one check per shape): the station boxes are the sheared boxes of the unsheared
 station pieces (`Tile.Construction.Passes.Lift.Lift1StationShear.stBoxes`). -/
 theorem clip0 (p : Parity) (b w : Bool) :
-    ClipApart (shearBoxes (Tile.Construction.Passes.Lift.Lift1StationShear.stBoxes p b w)) box0 0 0 0 := by
+    ClipApart (shearBoxes (Tile.Construction.Passes.Lift.Lift1StationShear.stBoxes p b w)) box0 0 0
+        0 := by
   cases p <;> cases b <;> cases w <;> decide +kernel
 
 theorem clipW (p : Parity) (b w : Bool) :
-    ClipApart (shearBoxes (Tile.Construction.Passes.Lift.Lift1StationShear.stBoxes p b w)) box1 (-32) 0 0 := by
+    ClipApart (shearBoxes (Tile.Construction.Passes.Lift.Lift1StationShear.stBoxes p b w)) box1
+        (-32) 0 0 := by
   cases p <;> cases b <;> cases w <;> decide +kernel
 
 theorem clipE (p : Parity) (b w : Bool) :
-    ClipApart (shearBoxes (Tile.Construction.Passes.Lift.Lift1StationShear.stBoxes p b w)) box1 32 0 0 := by
+    ClipApart (shearBoxes (Tile.Construction.Passes.Lift.Lift1StationShear.stBoxes p b w)) box1 32 0
+        0 := by
   cases p <;> cases b <;> cases w <;> decide +kernel
 
 theorem off_facts (p : Parity) (b w : Bool) :
     (∀ en ∈ ents p b w, en.c ∉ cRoute) ∧ ∃ en ∈ ents p b w, en.c = (31, 8, 6) := by
-  have hst : Covers ((ents p b w).map Ent.c) (shearBoxes (Tile.Construction.Passes.Lift.Lift1StationShear.stBoxes p b w)) :=
+  have hst : Covers ((ents p b w).map Ent.c) (shearBoxes
+      (Tile.Construction.Passes.Lift.Lift1StationShear.stBoxes p b w)) :=
     Tile.Construction.Passes.Lift.Lift1StationShear.ents_cover p b w
   refine ⟨fun en hen hr => ?_, ?_⟩
   · have hc : en.c ∈ (ents p b w).map Ent.c := List.mem_map_of_mem hen

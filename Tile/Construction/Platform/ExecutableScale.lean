@@ -241,11 +241,13 @@ theorem widths_primrec : Primrec Tile.Construction.Model.Scale.widths := by
 #print axioms widths_primrec
 
 /- Later proofs use the certified iteration through its interface. -/
-attribute [local irreducible] Tile.Construction.Model.Scale.widths Tile.Construction.Model.Scale.pitch
+attribute [local irreducible] Tile.Construction.Model.Scale.widths
+    Tile.Construction.Model.Scale.pitch
 
 theorem scaleR5_primrec : Primrec Tile.Construction.Model.Scale.scaleR5 := by
   change Primrec (fun n : ℕ =>
-    Tile.Construction.Model.Scale.pitch n (Tile.Construction.Model.Scale.widths n).1 (Tile.Construction.Model.Scale.widths n).2)
+    Tile.Construction.Model.Scale.pitch n (Tile.Construction.Model.Scale.widths n).1
+        (Tile.Construction.Model.Scale.widths n).2)
   have hpair : Primrec (fun n : ℕ => (n, Tile.Construction.Model.Scale.widths n)) :=
     Primrec.id.pair widths_primrec
   have hcomp := pitch_primrec.comp hpair

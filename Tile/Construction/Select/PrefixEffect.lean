@@ -45,7 +45,8 @@ theorem OutputPath.append {D : Data} {s u t : Nat} {i₁ i₂ o₁ o₂ : List B
   | cons s b bs out u r hr hs hb hk h ih =>
     exact .cons s b (bs ++ i₂) (out ++ o₂) t r hr hs hb hk (ih h₂)
 
--- `semTakeB`, `semTakeB_spec`, `namedTakeB`, `namedTakeB_spec` are in `Tile.Construction.Passes.Cbp.RawBase`.
+-- `semTakeB`, `semTakeB_spec`, `namedTakeB`, `namedTakeB_spec` are in
+-- `Tile.Construction.Passes.Cbp.RawBase`.
 
 /-- The expected event is computed from the semantic source, mark and action,
 independently of both the written bit and the installed state names. -/
@@ -68,7 +69,8 @@ theorem final_flag_requires_take (q : SState) (a : Act) (s' : Sym) (q' : SState)
   cases a with
   | skip => simp [selectStep,hl,ht,selMark] at h
   | take =>
-    simp only [selectStep,hl,ht,selMark,↓reduceIte,Option.map_some,Option.some.injEq,Prod.mk.injEq] at h
+    simp only [selectStep,hl,ht,selMark,↓reduceIte,Option.map_some,Option.some.injEq,Prod.mk.injEq]
+        at h
     obtain ⟨hs,hq⟩ := h
     exact ⟨rfl,hs.symm,congrArg SState.taken hq.symm⟩
 

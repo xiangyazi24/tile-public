@@ -54,10 +54,11 @@ def resetColumns (k : CKind) (r : ℕ) (d : ℤ) : Bool :=
 
 /-! ## The chain pieces as polylines
 
-Each chain template is the polyline of the source corners `Tile.Construction.Chain.Chain.chainTurns`; the
-boxes of its corner segments cover it.  The station geometries and reset pieces have covers from
-their source corners (`Tile.Construction.Probe.RowReset`); `frameCell 0` moves them by `(0, 17, -14)`.  Each
-separation below is then one `sepAllB` check on boxes (`Tile.Construction.Chain.SepXBoxes.sepX_of_covers`). -/
+Each chain template is the polyline of the source corners
+`Tile.Construction.Chain.Chain.chainTurns`; the boxes of its corner segments cover it.  The station
+geometries and reset pieces have covers from their source corners
+(`Tile.Construction.Probe.RowReset`); `frameCell 0` moves them by `(0, 17, -14)`.  Each separation
+below is then one `sepAllB` check on boxes (`Tile.Construction.Chain.SepXBoxes.sepX_of_covers`). -/
 
 theorem cover_of_polyline {L xs : List Cell} (h : L = Tile.Construction.Prefix.Guide.polyline xs) :
     Cover L (cornerBoxes xs) := by
@@ -238,7 +239,8 @@ theorem row_translate_cp (n m : ℕ) (ds : List Bool)
       cp ((n : ℤ) + 1 + a) (frameCell k c) := by
   rw [rowOffset_of_coupling n m ds hlen k]
   funext i
-  fin_cases i <;> simp [Position.translate_apply, cp, cellPos, col, addCell, frameCell, pos] <;> ring
+  fin_cases i <;> simp [Position.translate_apply, cp, cellPos, col, addCell, frameCell,
+                      pos] <;> ring
 
 /-- Each placed row move has a finite probe geometry at its suffix column. -/
 theorem row_placed_geometry (n m : ℕ) (ds : List Bool) (k : ℕ)
@@ -476,7 +478,8 @@ theorem row0_parent_written (n m : ℕ) (ds : List Bool) :
       (Position.translate ((probeDriver .even).origin (probeTail ds 0).length) (pos (-1) 1 0)) =
       cp ((n : ℤ) - m) (-1, 18, -14) := by
     funext i
-    fin_cases i <;> simp [rowOffset, Tile.Construction.Passes.Driver.Driver.origin_apply, probeDriver,
+    fin_cases i <;> simp [rowOffset, Tile.Construction.Passes.Driver.Driver.origin_apply,
+        probeDriver,
       Position.translate_apply, cp, cellPos, col, addCell, pos] <;> ring
   rw [he]
   exact chain_parent_written n m
@@ -539,7 +542,8 @@ theorem first_occupied_initial_or_written (n m : ℕ) (ds : List Bool)
             (exitGuard t.2.2.isEmpty)) ∈ (chainEffect n m).mustWrite := by
         cases hw : t.2.2 with
         | nil =>
-          simpa [hw, exitGuard, Tile.Construction.Passes.Driver.Driver.origin_zero, translate_zero] using row0_cap_written n m ds hlen
+          simpa [hw, exitGuard, Tile.Construction.Passes.Driver.Driver.origin_zero, translate_zero]
+              using row0_cap_written n m ds hlen
         | cons b w =>
           have hbound : w.length + 1 ≤ (probeTail ds 0).length := by simpa [hw] using hj
           simpa [hw, exitGuard] using

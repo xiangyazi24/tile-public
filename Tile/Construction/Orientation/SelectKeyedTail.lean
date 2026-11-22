@@ -34,9 +34,11 @@ theorem tail_zero_role (r : KR.Role)
     (h : Tile.Construction.Family.SelectKeyedRoute.sourceFaces r
       Tile.Construction.Select.Select.zm = some (.tailEdge 0)) :
     r = .tailRest 0 := by
-  have hs := Tile.Construction.Passes.Out.BtermLiftJ.face_spec (.role r) Tile.Construction.Select.Select.zm (.tailEdge 0) h
+  have hs := Tile.Construction.Passes.Out.BtermLiftJ.face_spec (.role r)
+      Tile.Construction.Select.Select.zm (.tailEdge 0) h
   rcases hs with ⟨hr, _⟩ | he
-  · change Tile.Construction.Passes.Out.BtermLiftJ.RT.role r = Tile.Construction.Passes.Out.BtermLiftJ.RT.role (.tailRest 0) at hr
+  · change Tile.Construction.Passes.Out.BtermLiftJ.RT.role r =
+      Tile.Construction.Passes.Out.BtermLiftJ.RT.role (.tailRest 0) at hr
     exact Tile.Construction.Passes.Out.BtermLiftJ.RT.role.inj hr
   · change Tile.Construction.Select.Select.zm = Tile.Construction.Select.Select.zp at he
     have hsign := congrArg Direction.sign he

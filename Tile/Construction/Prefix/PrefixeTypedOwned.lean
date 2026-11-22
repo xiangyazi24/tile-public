@@ -9,16 +9,19 @@ import Tile.Construction.Family.OwnedPresent
 /-!
 # The owned law of the catalogue family `.q6e` once it is the typed family
 
-* `oddHeads_eq`: the character head list of `Tile.Construction.Prefix.PrefixeTypedOff` is the earlier draft's `oddHeads` (both
-  are the grammar heads `Tile.Construction.Prefix.NorthStationHeads.oddHeadsL`).
+* `oddHeads_eq`: the character head list of `Tile.Construction.Prefix.PrefixeTypedOff` is the
+  earlier draft's `oddHeads` (both are the grammar heads
+  `Tile.Construction.Prefix.NorthStationHeads.oddHeadsL`).
 * `q6eTyped_free`: `Free (HeadIn oddHeads) (q6eTyped j)`, every frame.  The head list is the
-  43-head `Tile.Construction.Family.OwnedFrameZero.oddHeads`.  Against the 29-head `Tile.Construction.Family.OwnedFamHeads.HOdd` the
-  statement is FALSE: `HOdd` has the coarse head `z9-down[z9-down[`, and the even tail
-  stations spell their wrapped north ports under it (kernel witness:
-  `Q6eTypedHOddWitness`).  Every finer list (`Tile.Construction.Family.OwnedSplit.Hrest` with `loH`,
-  `ln0H`) is covered by `oddHeads` (`Tile.Construction.Family.OwnedPresent.headIn_odd_of_rest`).
+  43-head `Tile.Construction.Family.OwnedFrameZero.oddHeads`.  Against the 29-head
+  `Tile.Construction.Family.OwnedFamHeads.HOdd` the statement is FALSE: `HOdd` has the coarse head
+  `z9-down[z9-down[`, and the even tail stations spell their wrapped north ports under it (kernel
+  witness: `Q6eTypedHOddWitness`).  Every finer list (`Tile.Construction.Family.OwnedSplit.Hrest`
+  with `loH`, `ln0H`) is covered by `oddHeads`
+  (`Tile.Construction.Family.OwnedPresent.headIn_odd_of_rest`).
 * `Repoint j`: the catalogue equation `Inv.family (.q6e j) = q6eTyped j`; `repoint_holds`
-  proves it by `rfl` since `Tile.Construction.Labels.PartialCatalog` installs the structural `sourceFamily` at `.q6e`.
+  proves it by `rfl` since `Tile.Construction.Labels.PartialCatalog` installs the structural
+  `sourceFamily` at `.q6e`.
 * `q6e_installed_free`, `famOwned_q6e`, `g2Fam_q6e`: under `Repoint`, the installed (P5
   seam-repaired) family `.q6e j` is free of the fine odd namespace, hence owns nothing of any
   source presenting only that namespace; in particular `G2Fam D (.q6e j)`.
@@ -44,10 +47,13 @@ open Tile.Construction.Prefix.State (State)
 /-! ## 1. One head list -/
 
 /-- **The character head list is the earlier draft's `oddHeads`**: both are the grammar heads
-`Tile.Construction.Prefix.NorthStationHeads.oddHeadsL` (`Tile.Construction.Family.OwnedFrameZero.oddHeads_toList`). -/
+`Tile.Construction.Prefix.NorthStationHeads.oddHeadsL`
+(`Tile.Construction.Family.OwnedFrameZero.oddHeads_toList`). -/
 theorem oddHeads_eq : oddHeads = oddHeadsC.map String.ofList :=
-  Tile.Construction.Prefix.NorthStationHeads.eq_of_map_toList Tile.Construction.Family.OwnedFrameZero.oddHeads_toList
-    (Tile.Construction.Prefix.NorthStationHeads.map_toList_ofList Tile.Construction.Prefix.NorthStationHeads.oddHeadsL)
+  Tile.Construction.Prefix.NorthStationHeads.eq_of_map_toList
+      Tile.Construction.Family.OwnedFrameZero.oddHeads_toList
+    (Tile.Construction.Prefix.NorthStationHeads.map_toList_ofList
+        Tile.Construction.Prefix.NorthStationHeads.oddHeadsL)
 
 /-- A label with no head of `oddHeadsC` is outside `HeadIn oddHeads`. -/
 theorem not_headIn_of_clear {ℓ : String} (h : ∀ c ∈ oddHeadsC, ¬ c <+: ℓ.toList) :
@@ -65,13 +71,15 @@ theorem q6eTyped_free (j : Fin 4) : Free (HeadIn oddHeads) (q6eTyped j) :=
   fun x hx d ℓ h => not_headIn_of_clear (q6eTyped_clear j x hx d ℓ h)
 
 /-- The seam stems against the fine odd heads, by their grammar. -/
-theorem seam_charSep_odd : ∀ p ∈ seamStems, ∀ c ∈ Tile.Construction.Prefix.NorthStationHeads.oddHeadsL,
+theorem seam_charSep_odd : ∀ p ∈ seamStems, ∀ c ∈
+    Tile.Construction.Prefix.NorthStationHeads.oddHeadsL,
     ¬ p.toList <+: c ∧ ¬ c <+: p.toList := by
   decide +kernel
 
 /-- The seam stems separate from the fine odd heads. -/
 theorem seam_sep_oddHeads : ∀ p ∈ seamStems, Sep p oddHeads := fun p hp =>
-  Tile.Construction.Prefix.NorthStationHeads.sep_of_charSep Tile.Construction.Family.OwnedFrameZero.oddHeads_toList (seam_charSep_odd p hp)
+  Tile.Construction.Prefix.NorthStationHeads.sep_of_charSep
+      Tile.Construction.Family.OwnedFrameZero.oddHeads_toList (seam_charSep_odd p hp)
 
 /-- The P5 seam label is outside the fine odd namespace. -/
 theorem seam_off_odd (s : Fin 4) (p : Bool) :
@@ -83,11 +91,11 @@ theorem seam_off_odd (s : Fin 4) (p : Bool) :
 /-- **The catalogue repoint of frame `j`**: the v7g family `.q6e j` is the typed family. -/
 def Repoint (j : Fin 4) : Prop := Inv.family (.q6e j) = q6eTyped j
 
-/-- **The repoint holds**: `Tile.Construction.Labels.PartialCatalog` installs `Tile.Construction.Prefix.Lo3PrefixEven.sourceFamily j`
-at `.q6e j`, which is `q6eTyped j` by definition (`q6eTyped_eq_source`).  The structural
-family spells the same 101,568 frame-zero tiles as the former literal family
-`Q6EvenString.family` (external Python census, an earlier draft 2026-10-14, script SHA-256 f4309a30…);
-the Lean development does not use that equality. -/
+/-- **The repoint holds**: `Tile.Construction.Labels.PartialCatalog` installs
+`Tile.Construction.Prefix.Lo3PrefixEven.sourceFamily j` at `.q6e j`, which is `q6eTyped j` by
+definition (`q6eTyped_eq_source`).  The structural family spells the same 101,568 frame-zero tiles
+as the former literal family `Q6EvenString.family` (external Python census, an earlier draft
+2026-10-14, script SHA-256 f4309a30…); the Lean development does not use that equality. -/
 theorem repoint_holds (j : Fin 4) : Repoint j := rfl
 
 /-- **The installed family `.q6e j` is free of the fine odd namespace** once the catalogue

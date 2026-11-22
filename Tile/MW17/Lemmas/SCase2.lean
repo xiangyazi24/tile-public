@@ -421,7 +421,8 @@ theorem line_case2 {S : System 2 Label} {m : ℕ+}
           mid2 Y (b + (q - v)) 0 =
               mid2 (DSplice.splice F' Y v b) q 0 := (congrFun hm 0).symm
           _ = ell2 S m := hq.2.1
-      have hltY := SPrep.lowest_lt hc.live.1.1.1 hp1Y hYlen (by rw [Profile.lam2_one]; exact hlineY) (by omega)
+      have hltY := SPrep.lowest_lt hc.live.1.1.1 hp1Y hYlen (by rw [Profile.lam2_one]; exact hlineY)
+          (by omega)
       have hmidp1 := common_mid2 hc hp1k
       have hltQ : mid2 P p1 1 < mid2 (DSplice.splice F' Y v b) q 1 := by
         calc

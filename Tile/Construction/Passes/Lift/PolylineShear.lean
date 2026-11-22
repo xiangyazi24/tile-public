@@ -12,12 +12,12 @@ public import Tile.Construction.Passes.Delay.PrefixAdjacency
 /-!
 # Source polylines: segment boxes and the shear
 
-The source polylines (`Tile.Construction.Passes.Fan.StructuralGuide.polyline`, used by the DELAY/LIFT/FAN route and guide
-geometry) are the polylines of `Tile.Geometry.Segments`, so they are covered by the segment
-boxes of their corners (`covers_polyline`).  Through aligned corners they are unit walks
-(`Tile.Construction.Passes.Delay.PrefixAdjacency.polyline_chain`), so every crossing of the shear cut is a unit
-`y`-step (`step_chain`, `step_chain_append`) and `Tile.Geometry.Shear.covers_shear` applies to
-them.
+The source polylines (`Tile.Construction.Passes.Fan.StructuralGuide.polyline`, used by the
+DELAY/LIFT/FAN route and guide geometry) are the polylines of `Tile.Geometry.Segments`, so they are
+covered by the segment boxes of their corners (`covers_polyline`).  Through aligned corners they are
+unit walks (`Tile.Construction.Passes.Delay.PrefixAdjacency.polyline_chain`), so every crossing of
+the shear cut is a unit `y`-step (`step_chain`, `step_chain_append`) and
+`Tile.Geometry.Shear.covers_shear` applies to them.
 -/
 
 set_option autoImplicit false

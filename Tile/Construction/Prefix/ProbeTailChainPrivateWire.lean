@@ -32,7 +32,8 @@ private theorem private_head (w : W) (hr : w ≠ .resetEntry) (hl : w ≠ .launc
       Tile.Construction.Prefix.WorkingReset.namespaceReset]
     p5_head_tac
   | sEdge ph n =>
-    dsimp only [spellW, Tile.Construction.Prefix.SealLN.spell, Tile.Construction.Prefix.SealLN.oddNamespace]
+    dsimp only [spellW, Tile.Construction.Prefix.SealLN.spell,
+        Tile.Construction.Prefix.SealLN.oddNamespace]
     p5_head_tac
   | retE n | retM n | retT n =>
     dsimp only [spellW, Tile.Construction.Prefix.Return.spell, Tile.Construction.Prefix.Return.lab]

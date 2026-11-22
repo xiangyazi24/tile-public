@@ -33,13 +33,15 @@ open Tile.Construction.Chain.RetentionCommit (at_ InCube)
 open Tile.Construction.Model.Scale (Pt rot rot1)
 
 /-- Every chain template cell has height at most `11`: the template lies in the box of its
-turning points (`Tile.Construction.Chain.TemplateBoxes.chainTmpl_box`), whose top height is at most `11`. -/
+turning points (`Tile.Construction.Chain.TemplateBoxes.chainTmpl_box`), whose top height is at most
+`11`. -/
 theorem chainTmpl_z_le (kind : CKind) :
     (chainTmpl kind).all (fun e => decide (e.2.2.1 ≤ (11 : ℤ))) = true :=
   List.all_eq_true.mpr fun e he => by
     have h := Tile.Construction.Chain.TemplateBoxes.chainTmpl_box kind e he
     cases kind <;>
-      simp only [Tile.Construction.Chain.TemplateBoxes.InChainBox, Tile.Construction.Chain.TemplateBoxes.chainLo,
+      simp only [Tile.Construction.Chain.TemplateBoxes.InChainBox,
+          Tile.Construction.Chain.TemplateBoxes.chainLo,
         Tile.Construction.Chain.TemplateBoxes.chainHi, Entry.cell] at h <;>
       exact decide_eq_true (by omega)
 

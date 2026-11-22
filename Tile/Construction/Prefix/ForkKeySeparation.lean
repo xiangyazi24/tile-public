@@ -108,8 +108,10 @@ def oldKey (s : Fin 4) (p : Bool) : PhysicalTile 3 String := oldFork (s + 2) p
 def newKey (s : Fin 4) (p : Bool) : PhysicalTile 3 String := newFork (s + 2) s p
 
 def faceSignature (t : PhysicalTile 3 String) :=
-  (t Tile.Construction.Race.Race55Source.xm, t Tile.Construction.Race.Race55Source.xp, t Tile.Construction.Race.Race55Source.ym,
-    t Tile.Construction.Race.Race55Source.yp, t Tile.Construction.Race.Race55Source.zm, t Tile.Construction.Race.Race55Source.zp)
+  (t Tile.Construction.Race.Race55Source.xm, t Tile.Construction.Race.Race55Source.xp,
+      t Tile.Construction.Race.Race55Source.ym,
+    t Tile.Construction.Race.Race55Source.yp, t Tile.Construction.Race.Race55Source.zm,
+        t Tile.Construction.Race.Race55Source.zp)
 
 theorem side_zero_unchanged (p : Bool) : newKey 0 p = oldKey 0 p := by
   funext d

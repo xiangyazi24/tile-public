@@ -33,9 +33,13 @@ def outgoing (i : Fin 63) : GuidePort :=
 
 def guideTile (μ : Mode) (p : Parity) (next : DState) (i : Fin 63) :
     PhysicalTile 3 Tile.Construction.Passes.Delay.Core.Label := fun e =>
-  if e = Tile.Construction.Passes.Fan.StructuralGuide.toward (Tile.Construction.Passes.Fan.StructuralGuide.thisPoint i) (Tile.Construction.Passes.Fan.StructuralGuide.prevPoint i) then
+  if e = Tile.Construction.Passes.Fan.StructuralGuide.toward
+      (Tile.Construction.Passes.Fan.StructuralGuide.thisPoint i)
+      (Tile.Construction.Passes.Fan.StructuralGuide.prevPoint i) then
     some (.guide μ p next (incoming i))
-  else if e = Tile.Construction.Passes.Fan.StructuralGuide.toward (Tile.Construction.Passes.Fan.StructuralGuide.thisPoint i) (Tile.Construction.Passes.Fan.StructuralGuide.nextPoint i) then
+  else if e = Tile.Construction.Passes.Fan.StructuralGuide.toward
+          (Tile.Construction.Passes.Fan.StructuralGuide.thisPoint i)
+          (Tile.Construction.Passes.Fan.StructuralGuide.nextPoint i) then
     some (.guide μ p next (outgoing i))
   else none
 
@@ -53,34 +57,48 @@ theorem guide_port_match (μ : Mode) (p : Parity) (next : DState)
 
 theorem guide_outgoing_face (μ : Mode) (p : Parity) (next : DState)
     (i : Fin 63) :
-    guideTile μ p next i (Tile.Construction.Passes.Fan.StructuralGuide.toward (Tile.Construction.Passes.Fan.StructuralGuide.thisPoint i) (Tile.Construction.Passes.Fan.StructuralGuide.nextPoint i)) =
+    guideTile μ p next i (Tile.Construction.Passes.Fan.StructuralGuide.toward
+                        (Tile.Construction.Passes.Fan.StructuralGuide.thisPoint i)
+                        (Tile.Construction.Passes.Fan.StructuralGuide.nextPoint i)) =
       some (.guide μ p next (outgoing i)) := by
   simp [guideTile, (Tile.Construction.Passes.Fan.StructuralGuide.guide_no_reverse i).symm]
 
 theorem guide_incoming_face (μ : Mode) (p : Parity) (next : DState)
     (i : Fin 63) :
-    guideTile μ p next i (Tile.Construction.Passes.Fan.StructuralGuide.toward (Tile.Construction.Passes.Fan.StructuralGuide.thisPoint i) (Tile.Construction.Passes.Fan.StructuralGuide.prevPoint i)) =
+    guideTile μ p next i (Tile.Construction.Passes.Fan.StructuralGuide.toward
+                        (Tile.Construction.Passes.Fan.StructuralGuide.thisPoint i)
+                        (Tile.Construction.Passes.Fan.StructuralGuide.prevPoint i)) =
       some (.guide μ p next (incoming i)) := by
   simp [guideTile]
 
 theorem guide_successor_face (μ : Mode) (p : Parity) (next : DState)
     (i : Fin 63) (hi : i.val + 1 < 63) :
     guideTile μ p next ⟨i.val + 1, hi⟩
-        ((Tile.Construction.Passes.Fan.StructuralGuide.toward (Tile.Construction.Passes.Fan.StructuralGuide.thisPoint i) (Tile.Construction.Passes.Fan.StructuralGuide.nextPoint i)).opposite) =
-      guideTile μ p next i (Tile.Construction.Passes.Fan.StructuralGuide.toward (Tile.Construction.Passes.Fan.StructuralGuide.thisPoint i) (Tile.Construction.Passes.Fan.StructuralGuide.nextPoint i)) := by
+        ((Tile.Construction.Passes.Fan.StructuralGuide.toward
+            (Tile.Construction.Passes.Fan.StructuralGuide.thisPoint i)
+            (Tile.Construction.Passes.Fan.StructuralGuide.nextPoint i)).opposite) =
+      guideTile μ p next i (Tile.Construction.Passes.Fan.StructuralGuide.toward
+                          (Tile.Construction.Passes.Fan.StructuralGuide.thisPoint i)
+                          (Tile.Construction.Passes.Fan.StructuralGuide.nextPoint i)) := by
   obtain ⟨hnext, hprev⟩ := Tile.Construction.Passes.Fan.StructuralGuide.guide_next_is_successor i hi
   calc
     guideTile μ p next ⟨i.val + 1, hi⟩
-        ((Tile.Construction.Passes.Fan.StructuralGuide.toward (Tile.Construction.Passes.Fan.StructuralGuide.thisPoint i) (Tile.Construction.Passes.Fan.StructuralGuide.nextPoint i)).opposite)
+        ((Tile.Construction.Passes.Fan.StructuralGuide.toward
+            (Tile.Construction.Passes.Fan.StructuralGuide.thisPoint i)
+            (Tile.Construction.Passes.Fan.StructuralGuide.nextPoint i)).opposite)
         = guideTile μ p next ⟨i.val + 1, hi⟩
-            (Tile.Construction.Passes.Fan.StructuralGuide.toward (Tile.Construction.Passes.Fan.StructuralGuide.thisPoint ⟨i.val + 1, hi⟩)
+            (Tile.Construction.Passes.Fan.StructuralGuide.toward
+                (Tile.Construction.Passes.Fan.StructuralGuide.thisPoint ⟨i.val + 1, hi⟩)
               (Tile.Construction.Passes.Fan.StructuralGuide.prevPoint ⟨i.val + 1, hi⟩)) := by
-                rw [Tile.Construction.Passes.Fan.StructuralGuide.guide_adjacent_opposite i hi, hnext, hprev]
+                rw [Tile.Construction.Passes.Fan.StructuralGuide.guide_adjacent_opposite i hi,
+                    hnext, hprev]
     _ = some (.guide μ p next (incoming ⟨i.val + 1, hi⟩)) :=
       guide_incoming_face μ p next ⟨i.val + 1, hi⟩
     _ = some (.guide μ p next (outgoing i)) := by
       exact congrArg some (guide_port_match μ p next i hi).symm
-    _ = guideTile μ p next i (Tile.Construction.Passes.Fan.StructuralGuide.toward (Tile.Construction.Passes.Fan.StructuralGuide.thisPoint i) (Tile.Construction.Passes.Fan.StructuralGuide.nextPoint i)) :=
+    _ = guideTile μ p next i (Tile.Construction.Passes.Fan.StructuralGuide.toward
+                            (Tile.Construction.Passes.Fan.StructuralGuide.thisPoint i)
+                            (Tile.Construction.Passes.Fan.StructuralGuide.nextPoint i)) :=
       (guide_outgoing_face μ p next i).symm
 
 end Tile.Construction.Passes.Delay.Guide

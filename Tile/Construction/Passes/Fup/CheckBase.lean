@@ -12,8 +12,9 @@ public import Tile.Construction.Passes.Fup.RowType
 # FUP contact checker: the parts that do not read the stock
 
 Bits, direction indices, face codes of a row, the pair-free test and list lookup, cut out of
-`Tile.Construction.Passes.Fup.Check` (same namespace, so the names are unchanged) so that the G4 checker (`Tile.Construction.Passes.Fup.G4Contact`) can use
-them without importing the literal masks. Definitions only. No `sorry`, `axiom` or `native_decide`.
+`Tile.Construction.Passes.Fup.Check` (same namespace, so the names are unchanged) so that the G4
+checker (`Tile.Construction.Passes.Fup.G4Contact`) can use them without importing the literal masks.
+Definitions only. No `sorry`, `axiom` or `native_decide`.
 -/
 
 set_option autoImplicit false

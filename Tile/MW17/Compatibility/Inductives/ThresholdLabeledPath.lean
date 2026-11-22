@@ -28,27 +28,32 @@ end Tile.ATAM
 namespace MW17.Compatibility.Inductives.ThresholdLabeledPath
 universe receipt_u0
 open MW17.Compatibility
-run_cmd assertLiteralInductiveMetadata ``Tile.ATAM.mw17Literal_ThresholdLabeledPath ``Tile.ATAM.ThresholdLabeledPath [`nil, `cons]
+run_cmd assertLiteralInductiveMetadata ``Tile.ATAM.mw17Literal_ThresholdLabeledPath
+            ``Tile.ATAM.ThresholdLabeledPath [`nil, `cons]
 
 theorem literal_carrier_type :
     (literal_const_type% @Tile.ATAM.ThresholdLabeledPath.{receipt_u0}) =
       (literal_inductive_type% @Tile.ATAM.mw17Literal_ThresholdLabeledPath.{receipt_u0}
-        replacing Tile.ATAM.mw17Literal_ThresholdLabeledPath with Tile.ATAM.ThresholdLabeledPath) := rfl
+        replacing Tile.ATAM.mw17Literal_ThresholdLabeledPath with Tile.ATAM.ThresholdLabeledPath) :=
+            rfl
 
 theorem literal_nil_type :
     (literal_const_type% @Tile.ATAM.ThresholdLabeledPath.nil.{receipt_u0}) =
       (literal_inductive_type% @Tile.ATAM.mw17Literal_ThresholdLabeledPath.nil.{receipt_u0}
-        replacing Tile.ATAM.mw17Literal_ThresholdLabeledPath with Tile.ATAM.ThresholdLabeledPath) := rfl
+        replacing Tile.ATAM.mw17Literal_ThresholdLabeledPath with Tile.ATAM.ThresholdLabeledPath) :=
+            rfl
 
 theorem literal_cons_type :
     (literal_const_type% @Tile.ATAM.ThresholdLabeledPath.cons.{receipt_u0}) =
       (literal_inductive_type% @Tile.ATAM.mw17Literal_ThresholdLabeledPath.cons.{receipt_u0}
-        replacing Tile.ATAM.mw17Literal_ThresholdLabeledPath with Tile.ATAM.ThresholdLabeledPath) := rfl
+        replacing Tile.ATAM.mw17Literal_ThresholdLabeledPath with Tile.ATAM.ThresholdLabeledPath) :=
+            rfl
 
 theorem literal_recursor_type :
     (literal_const_type% @Tile.ATAM.ThresholdLabeledPath.rec.{receipt_u0}) =
       (literal_inductive_type% @Tile.ATAM.mw17Literal_ThresholdLabeledPath.rec.{receipt_u0}
-        replacing Tile.ATAM.mw17Literal_ThresholdLabeledPath with Tile.ATAM.ThresholdLabeledPath) := rfl
+        replacing Tile.ATAM.mw17Literal_ThresholdLabeledPath with Tile.ATAM.ThresholdLabeledPath) :=
+            rfl
 
 theorem literal_iff {d : ℕ} {PortState : Type receipt_u0}
     (temperature : ℕ) (law : Tile.Model.InteractionLaw PortState)

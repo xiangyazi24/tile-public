@@ -36,19 +36,20 @@ import all Init.GetElem
 /-!
 # G4 census of the pass-`0` templates, on typed labels `FLab`
 
-The station census (`Tile.Construction.Passes.Fup.G4CensusShear.census_all`, every label of `stationL p b b`) and the route census
-(`Tile.Construction.Passes.Fup.G4CensusRoute.route_census`) are lifted along the taggings `stL p b` and `rtL p` to the pass-`0`
-templates of `Tile.Construction.Passes.Fup.TypedFamily`:
+The station census (`Tile.Construction.Passes.Fup.G4CensusShear.census_all`, every label of
+`stationL p b b`) and the route census (`Tile.Construction.Passes.Fup.G4CensusRoute.route_census`)
+are lifted along the taggings `stL p b` and `rtL p` to the pass-`0` templates of
+`Tile.Construction.Passes.Fup.TypedFamily`:
 
   `OccF x (templatesP p) ↔ x ∈ flabsP p`,
 
-where `flabsP p` is written from the two censuses: station `0`'s labels tagged with bit `0`, station `1`'s
-bit-dependent labels tagged with bit `1` (`templatesP` keeps only station `1`'s tiles with a bit-dependent
-label, `tileBitDep`), and the route's labels.  Station `1`'s other labels are already station `0`'s
-(`nonDep_sub`, from the label grammar and the identity state).
+where `flabsP p` is written from the two censuses: station `0`'s labels tagged with bit `0`, station
+`1`'s bit-dependent labels tagged with bit `1` (`templatesP` keeps only station `1`'s tiles with a
+bit-dependent label, `tileBitDep`), and the route's labels.  Station `1`'s other labels are already
+station `0`'s (`nonDep_sub`, from the label grammar and the identity state).
 
-No template is evaluated: the proof unfolds `templatesP`, `stationTiles`, `routeTiles` (maps and a filter)
-symbolically.  The only evaluations are the station and route censuses (their own pieces).
+No template is evaluated: the proof unfolds `templatesP`, `stationTiles`, `routeTiles` (maps and a
+filter) symbolically.  The only evaluations are the station and route censuses (their own pieces).
 Plain file, not imported by `Tile`.
 -/
 
@@ -60,7 +61,8 @@ open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.Tree
 open Tile.Construction.Passes.Lift.Lift1J (Parity LL MoveL stationL)
 open Tile.Construction.Passes.Lift.Lift1RouteJ (LR MoveR)
 open Tile.Construction.Passes.Fup.TemplateTables (FLab stL rtL)
-open Tile.Construction.Passes.Fup.TypedFamily (templatesP templates0 stationTiles routeTiles faces bitDep
+open Tile.Construction.Passes.Fup.TypedFamily (templatesP templates0 stationTiles routeTiles faces
+    bitDep
   tileBitDep)
 open Tile.Construction.Passes.Fup.G4CensusReturn (Occ)
 open Tile.Construction.Passes.Fup.G4CensusShear (stationAllLabs census_all)
@@ -75,7 +77,8 @@ theorem faces_mem {α : Type} (t : PhysicalTile 3 α) (e : Direction 3) : t e �
   Stock.dir_cases (fun e => t e ∈ faces t) (by simp [faces]) (by simp [faces]) (by simp [faces])
     (by simp [faces]) (by simp [faces]) (by simp [faces]) e
 
-theorem mem_faces {α : Type} (t : PhysicalTile 3 α) (x : α) : some x ∈ faces t ↔ ∃ e, t e = some x := by
+theorem mem_faces {α : Type} (t : PhysicalTile 3 α) (x : α) : some x ∈ faces t ↔ ∃ e, t e =
+    some x := by
   constructor
   · intro h
     simp only [faces, List.mem_cons, List.mem_nil_iff, or_false] at h
@@ -148,16 +151,21 @@ theorem tileBitDep_of (t : PhysicalTile 3 FLab) (e : Direction 3) (x : FLab) (he
 /-! ## Station `1`'s labels that do not depend on the bit are station `0`'s
 
 A station label of shape `b` is tagged `tag' p idS b (step idS b)`, and the copy driver's
-identity state is fixed by `step` on both bits (`Tile.Construction.Passes.Fup.IdentityTiles.step_idS`).  So a label whose
-tag carries no bit (a reader, LO, guide or fork label) is tagged alike in both shapes
-(`stL_nonDep`), and the label grammar `Tile.Construction.Passes.Fup.G4CensusStation.stationLabs` lists the same such labels
-for both shapes (`mem_false_of_nonDep`): the reader, LO, guide and fork parts do not depend on the
+identity state is fixed by `step` on both bits
+(`Tile.Construction.Passes.Fup.IdentityTiles.step_idS`).  So a label whose tag carries no bit (a
+reader, LO, guide or fork label) is tagged alike in both shapes (`stL_nonDep`), and the label
+grammar `Tile.Construction.Passes.Fup.G4CensusStation.stationLabs` lists the same such labels for
+both shapes (`mem_false_of_nonDep`): the reader, LO, guide and fork parts do not depend on the
 shape, and every other part is bit-dependent. -/
 
 theorem stL_eq_tag (p : Parity) (b : Bool) (l : LL) :
-    stL p b l = .inl (Tile.Construction.Passes.Lift.Lift1J.tag' p Tile.Construction.Passes.Fup.TemplateTables.idS b Tile.Construction.Passes.Fup.TemplateTables.idS l) := by
-  change Sum.inl (Tile.Construction.Passes.Lift.Lift1J.tag' p Tile.Construction.Passes.Fup.TemplateTables.idS b
-    (Tile.Construction.Passes.Lift.Lft1Control.step Tile.Construction.Passes.Fup.TemplateTables.idS b) l) = _
+    stL p b l = .inl (Tile.Construction.Passes.Lift.Lift1J.tag' p
+        Tile.Construction.Passes.Fup.TemplateTables.idS b
+        Tile.Construction.Passes.Fup.TemplateTables.idS l) := by
+  change Sum.inl (Tile.Construction.Passes.Lift.Lift1J.tag' p
+      Tile.Construction.Passes.Fup.TemplateTables.idS b
+    (Tile.Construction.Passes.Lift.Lft1Control.step Tile.Construction.Passes.Fup.TemplateTables.idS
+        b) l) = _
   rw [Tile.Construction.Passes.Fup.IdentityTiles.step_idS]
 
 /-- A label whose shape-`1` tag is not bit-dependent has the same tag in shape `0`. -/
@@ -176,26 +184,41 @@ theorem mem_false_of_nonDep (p : Parity) (l : LL) (hl : l ∈ stationAllLabs p t
   cases l
   case lo nxt n =>
     cases p <;>
-      simpa [stationAllLabs, Tile.Construction.Passes.Fup.G4CensusStation.stationLabs, Tile.Construction.Passes.Fup.G4CensusStation.readerLabs,
-        Tile.Construction.Passes.Fup.G4CensusStation.storeLabs, Tile.Construction.Passes.Fup.G4CensusStation.returnLabs, Tile.Construction.Passes.Fup.G4CensusStation.loLabs,
-        Tile.Construction.Passes.Fup.G4CensusStation.guideLabs, Tile.Construction.Passes.Fup.G4CensusStation.forkLabs,
-        Tile.Construction.Passes.Fup.G4CensusShear.stationShearLabs, Tile.Construction.Passes.Fup.G4CensusShear.shearOf] using hl
+      simpa [stationAllLabs, Tile.Construction.Passes.Fup.G4CensusStation.stationLabs,
+          Tile.Construction.Passes.Fup.G4CensusStation.readerLabs,
+        Tile.Construction.Passes.Fup.G4CensusStation.storeLabs,
+            Tile.Construction.Passes.Fup.G4CensusStation.returnLabs,
+            Tile.Construction.Passes.Fup.G4CensusStation.loLabs,
+        Tile.Construction.Passes.Fup.G4CensusStation.guideLabs,
+            Tile.Construction.Passes.Fup.G4CensusStation.forkLabs,
+        Tile.Construction.Passes.Fup.G4CensusShear.stationShearLabs,
+            Tile.Construction.Passes.Fup.G4CensusShear.shearOf] using hl
   case ln e =>
     cases p <;>
-      simpa [stationAllLabs, Tile.Construction.Passes.Fup.G4CensusStation.stationLabs, Tile.Construction.Passes.Fup.G4CensusStation.readerLabs,
-        Tile.Construction.Passes.Fup.G4CensusStation.storeLabs, Tile.Construction.Passes.Fup.G4CensusStation.returnLabs, Tile.Construction.Passes.Fup.G4CensusStation.loLabs,
-        Tile.Construction.Passes.Fup.G4CensusStation.guideLabs, Tile.Construction.Passes.Fup.G4CensusStation.forkLabs,
-        Tile.Construction.Passes.Fup.G4CensusShear.stationShearLabs, Tile.Construction.Passes.Fup.G4CensusShear.shearOf] using hl
+      simpa [stationAllLabs, Tile.Construction.Passes.Fup.G4CensusStation.stationLabs,
+          Tile.Construction.Passes.Fup.G4CensusStation.readerLabs,
+        Tile.Construction.Passes.Fup.G4CensusStation.storeLabs,
+            Tile.Construction.Passes.Fup.G4CensusStation.returnLabs,
+            Tile.Construction.Passes.Fup.G4CensusStation.loLabs,
+        Tile.Construction.Passes.Fup.G4CensusStation.guideLabs,
+            Tile.Construction.Passes.Fup.G4CensusStation.forkLabs,
+        Tile.Construction.Passes.Fup.G4CensusShear.stationShearLabs,
+            Tile.Construction.Passes.Fup.G4CensusShear.shearOf] using hl
   case bi =>
-    simp [stationAllLabs, Tile.Construction.Passes.Fup.G4CensusStation.stationLabs, Tile.Construction.Passes.Fup.G4CensusStation.readerLabs]
+    simp [stationAllLabs, Tile.Construction.Passes.Fup.G4CensusStation.stationLabs,
+        Tile.Construction.Passes.Fup.G4CensusStation.readerLabs]
   case cp =>
-    simp [stationAllLabs, Tile.Construction.Passes.Fup.G4CensusStation.stationLabs, Tile.Construction.Passes.Fup.G4CensusStation.readerLabs]
+    simp [stationAllLabs, Tile.Construction.Passes.Fup.G4CensusStation.stationLabs,
+        Tile.Construction.Passes.Fup.G4CensusStation.readerLabs]
   case branch c =>
-    cases c <;> simp [stationAllLabs, Tile.Construction.Passes.Fup.G4CensusStation.stationLabs, Tile.Construction.Passes.Fup.G4CensusStation.readerLabs]
+    cases c <;> simp [stationAllLabs, Tile.Construction.Passes.Fup.G4CensusStation.stationLabs,
+        Tile.Construction.Passes.Fup.G4CensusStation.readerLabs]
   case guide g =>
-    cases g <;> simp [stationAllLabs, Tile.Construction.Passes.Fup.G4CensusStation.stationLabs, Tile.Construction.Passes.Fup.G4CensusStation.guideLabs]
+    cases g <;> simp [stationAllLabs, Tile.Construction.Passes.Fup.G4CensusStation.stationLabs,
+        Tile.Construction.Passes.Fup.G4CensusStation.guideLabs]
   case reset =>
-    simp [stationAllLabs, Tile.Construction.Passes.Fup.G4CensusStation.stationLabs, Tile.Construction.Passes.Fup.G4CensusStation.forkLabs]
+    simp [stationAllLabs, Tile.Construction.Passes.Fup.G4CensusStation.stationLabs,
+        Tile.Construction.Passes.Fup.G4CensusStation.forkLabs]
   all_goals exact absurd hb (by simp [Tile.Construction.Passes.Lift.Lift1J.tag', bitDep])
 
 theorem nonDep_sub (p : Parity) (l : LL) (hl : l ∈ stationAllLabs p true)

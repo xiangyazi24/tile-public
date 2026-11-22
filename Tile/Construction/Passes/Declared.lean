@@ -17,8 +17,8 @@ Adapters from the two Round-3 pass engines to `Tile.ATAM.DeclaredPass`.
 
 ## Materialized cuts
 
-`Tile.Construction.Passes.Driver.PassCut` and `Tile.Construction.Passes.Choice.PassCut` state their occupancy
-requirements with quantifiers over the remaining stations.  The composition
+`Tile.Construction.Passes.Driver.PassCut` and `Tile.Construction.Passes.Choice.PassCut` state their
+occupancy requirements with quantifiers over the remaining stations.  The composition
 layer needs them as finite sets, so that the ledger gate `Ledger.Covers` is a
 subset check.  `Driver.cutOccupied` (carried blockers of every remaining
 station, parent blockers of the current one) and `Driver.cutVacant` (every

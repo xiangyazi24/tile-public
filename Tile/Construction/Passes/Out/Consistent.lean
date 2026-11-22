@@ -51,7 +51,8 @@ private theorem outGrid_eq (side : Fin 4) (odd : Bool) :
   unfold outGrid Tile.Construction.Passes.Cbp.Level.cbpLevel
   rw [hS]
   simp only [eastLocal,middleLocal,westLocal,Tile.Construction.Passes.Cbp.Level.cbpDom,
-    Tile.Construction.Passes.Cbp.Level.cbpLst,Tile.Construction.Passes.Cbp.Level.cbpNL,Tile.Construction.Passes.Cbp.Level.cbpFst,
+    Tile.Construction.Passes.Cbp.Level.cbpLst,Tile.Construction.Passes.Cbp.Level.cbpNL,
+        Tile.Construction.Passes.Cbp.Level.cbpFst,
     Tile.Construction.Passes.Cbp.Level.retShift,List.map_append]
 
 /-- Reuse the checked original-source geometry, with no new finite check. -/
@@ -77,7 +78,8 @@ private theorem beta_in_dom {w : WordVersion} {side : Fin 4} {odd : Bool}
 private def outMoves (w : WordVersion) (side : Fin 4) (odd : Bool)
     (ex : OutExit w side odd) (turn : Fin 4) : List StringMove :=
   ((List.finRange w.bits.length).flatMap fun c =>
-    (SourcePiece.outStation w side odd c (Tile.Construction.Arm.Passes.outTrace ex c)).moves turn) ++
+    (SourcePiece.outStation w side odd c (Tile.Construction.Arm.Passes.outTrace ex c)).moves
+        turn) ++
   (SourcePiece.outExtra w side odd ex).moves turn ++
   (SourcePiece.bterm w side odd ex).moves turn
 
@@ -96,7 +98,8 @@ private theorem origin_cell (side : Fin 4) (odd : Bool)
 
 private theorem station_cells (w : WordVersion) (side : Fin 4) (odd : Bool)
     (ex : OutExit w side odd) (c : Fin w.bits.length) (turn : Fin 4) :
-    cells ((SourcePiece.outStation w side odd c (Tile.Construction.Arm.Passes.outTrace ex c)).moves turn) =
+    cells ((SourcePiece.outStation w side odd c (Tile.Construction.Arm.Passes.outTrace ex c)).moves
+        turn) =
       ((outGrid side odd).S (beta ex c.val)).map (· + X c.val) := by
   have hb : beta ex c.val =
       ((Tile.Construction.Arm.Passes.outTrace ex c).row.b,
@@ -143,7 +146,8 @@ private theorem middle_cells : ∀ m : Nat,
 private theorem body_cells (m : Nat) :
     cells (bodyM m) = eastLocal.map (· + X m) ++
       (fam (List.range m).reverse (fun _ => middleLocal) ++ westLocal) := by
-  rw [show cells (bodyM m) = Tile.Construction.Passes.Out.LiftConsistent.BtermStations.bodyCells m from
+  rw [show cells (bodyM m) = Tile.Construction.Passes.Out.LiftConsistent.BtermStations.bodyCells m
+      from
     Tile.Construction.Passes.Out.LiftConsistent.BtermStations.bodyM_positions m]
   simp only [Tile.Construction.Passes.Out.LiftConsistent.BtermStations.bodyCells,middle_cells,
     eastLocal,westLocal,List.map_append,List.map_map,Function.comp_def]
@@ -161,11 +165,13 @@ private theorem finRange_flatMap {K : Type} : ∀ (L : Nat) (F : Nat → List K)
 private theorem station_family_cells (w : WordVersion) (side : Fin 4) (odd : Bool)
     (ex : OutExit w side odd) (turn : Fin 4) :
     cells ((List.finRange w.bits.length).flatMap fun c =>
-      (SourcePiece.outStation w side odd c (Tile.Construction.Arm.Passes.outTrace ex c)).moves turn) =
+      (SourcePiece.outStation w side odd c (Tile.Construction.Arm.Passes.outTrace ex c)).moves
+          turn) =
       fam (List.range w.bits.length) (fun a => (outGrid side odd).S (beta ex a)) := by
   simp only [cells,List.map_flatMap]
   change (List.finRange w.bits.length).flatMap (fun c =>
-    cells ((SourcePiece.outStation w side odd c (Tile.Construction.Arm.Passes.outTrace ex c)).moves turn)) = _
+    cells ((SourcePiece.outStation w side odd c (Tile.Construction.Arm.Passes.outTrace ex c)).moves
+        turn)) = _
   simp_rw [station_cells]
   exact finRange_flatMap w.bits.length
     (fun a => ((outGrid side odd).S (beta ex a)).map (· + X a))
@@ -189,7 +195,8 @@ theorem outMoves_cells (w : WordVersion) (side : Fin 4) (odd : Bool)
     cells (outMoves w side odd ex turn) =
       (outGrid side odd).cells (beta ex) w.bits.length := by
   rw [outMoves,cells_append,cells_append,station_family_cells,extra_cells,bterm_cells]
-  simp only [LevelData.cells,outGrid,List.map_cons,List.append_assoc,List.singleton_append,List.cons_append,List.nil_append]
+  simp only [LevelData.cells,outGrid,List.map_cons,List.append_assoc,List.singleton_append,
+      List.cons_append,List.nil_append]
 
 /-- Uniqueness for the actual full OUT list using its single chosen exit.
 The arbitrary-length induction is the existing checked grid theorem. -/
@@ -207,11 +214,13 @@ theorem actual_out_positions_nodup (w : WordVersion) (side : Fin 4) (odd : Bool)
 parts or is empty. No independently chosen row sequence is introduced. -/
 theorem original_out_pass_positions_nodup (w : WordVersion) (side : Fin 4)
     (odd : Bool) (turn : Fin 4) :
-    (((Tile.Construction.Arm.Passes.outPieces w side odd).flatMap fun P => P.moves turn).map Prod.fst).Nodup := by
+    (((Tile.Construction.Arm.Passes.outPieces w side odd).flatMap fun P => P.moves turn).map
+        Prod.fst).Nodup := by
   classical
   by_cases h : Nonempty (OutExit w side odd)
   · have hh := actual_out_positions_nodup w side odd (Classical.choice h) turn
-    simpa only [Tile.Construction.Arm.Passes.outPieces,dif_pos h,List.flatMap_append,List.flatMap_map,
+    simpa only [Tile.Construction.Arm.Passes.outPieces,dif_pos h,List.flatMap_append,
+        List.flatMap_map,
       List.flatMap_cons,List.flatMap_nil,List.append_nil,outMoves,List.append_assoc] using hh
   · simp [Tile.Construction.Arm.Passes.outPieces,h]
 

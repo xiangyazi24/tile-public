@@ -29,7 +29,8 @@ def SemTake (s t : StateName) : Prop :=
 store face. The station index is geometric and does not enter the label. -/
 def TakePrime (i : Fin 4) (_k : Nat) (τ : TileType 3 (GluePort String)) : Prop :=
   ∃ s t : StateName, SemTake s t ∧
-    τ zp = some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex i)
+    τ zp = some (Tile.Construction.Frames.Frozen.label
+        (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex i)
       (storeLabel i .e true s t))
 
 /-- Every narrowed TAKE still satisfies the old broad written-one test. -/

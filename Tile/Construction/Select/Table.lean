@@ -12,8 +12,8 @@ public import Tile.Construction.Passes.Pace
 /-!
 # The ALIGN/PACE phase theorem for any certified BF table (P11/I2)
 
-`Tile.Construction.Select.Align` / `Tile.Construction.Passes.Pace` prove the physical ALIGN/PACE phase on
-one concrete table, `BF.data` (side `d = 0`, parity `e`).  Their proofs use of
+`Tile.Construction.Select.Align` / `Tile.Construction.Passes.Pace` prove the physical ALIGN/PACE
+phase on one concrete table, `BF.data` (side `d = 0`, parity `e`).  Their proofs use of
 that table only: `Data.WF`, the ALIGN and PACE code tables with their three
 kernel checks (symbol, end, header), the start states, and the three live
 reset-key ids.  This module packages exactly these facts as a structure

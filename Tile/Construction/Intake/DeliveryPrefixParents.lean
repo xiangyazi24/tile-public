@@ -14,17 +14,22 @@ The list geometry and native full tiles are preserved. -/
 set_option autoImplicit false
 namespace Tile.Construction.Intake.DeliveryPrefixParents
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Intake.DeliveryMoves
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Intake.DeliveryMoves
 open Tile.Construction.Passes.Out.OutgoingSource (NativeFrame StringMove cbpData cbpStationOrigin)
 open Tile.Construction.Passes.Out.OutgoingSource.Dispatch (Root CbpExit SourcePiece)
 open Tile.Construction.Intake.DeliveryLinks (Move Serial SLink Linked)
 open Tile.Construction.Passes.Fup.Links (Seam serial_append_of_seam seam_congr serial_flatMap_succ)
 open Tile.Construction.Passes.Cbp.StationLinks (stationMoves)
 noncomputable section
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 /-- A serial list remains serial after dropping an arbitrary prefix. -/
 theorem serial_drop {l : List Move} (hs : Serial l) (k : Nat) : Serial (l.drop k) := by
@@ -56,9 +61,11 @@ theorem seam_of_indices (l m : List Move)
   exact h hl hm
 
 /-- Every installed CBP station has at least its LU slot. -/
-theorem station_pos (side : Fin 4) (odd : Bool) (f : NativeFrame) (L c : Nat) (r : Tile.Construction.Select.Select.Row) :
+theorem station_pos (side : Fin 4) (odd : Bool) (f : NativeFrame) (L c : Nat)
+    (r : Tile.Construction.Select.Select.Row) :
     0 < (stationMoves side odd f L c r).length := by
-  obtain ⟨slot,hhead,-,-⟩ := (Tile.Construction.Passes.Cbp.StationLinks.cbp_good side odd).head r.b r.bp
+  obtain ⟨slot,hhead,-,-⟩ := (Tile.Construction.Passes.Cbp.StationLinks.cbp_good side odd).head r.b
+      r.bp
   obtain ⟨tail,htail⟩ := List.head?_eq_some_iff.mp hhead
   simp only [stationMoves,htail,List.length_map,List.length_cons]
   omega
@@ -85,7 +92,8 @@ theorem stations_serial (side : Fin 4) (odd : Bool) (f : NativeFrame)
     (fun c => Tile.Construction.Passes.Cbp.StationLinks.station_serial side odd f hf _ _ _)
     (fun c => List.ne_nil_of_length_pos (station_pos side odd f _ _ _))
     (fun c => seam_of_indices _ _ (fun hl hm =>
-      Tile.Construction.Passes.Cbp.StationLinks.column_seam side odd f hf (n+1) c.val (by have := c.isLt; omega)
+      Tile.Construction.Passes.Cbp.StationLinks.column_seam side odd f hf (n+1) c.val
+          (by have := c.isLt; omega)
         (rows c.castSucc) (rows c.succ) (hnext _ _ rfl) hl hm))
   have he : (Fin.last n : Fin (n+1))=⟨n+1-1,by omega⟩ := Fin.ext (by simp)
   rw [he] at hs
@@ -101,7 +109,8 @@ theorem key_mem (side : Fin 4) (odd : Bool) (key : Tile.Construction.Family.Sele
 
 /-- A coherent whole CBP word, its live extra, and its complete keyed return
 form one serial list. The installed exit supplies the final row and key. -/
-theorem cbpWord_serial {word : Tile.Construction.Passes.Out.OutgoingSource.WordVersion} {side : Fin 4}
+theorem cbpWord_serial {word : Tile.Construction.Passes.Out.OutgoingSource.WordVersion}
+    {side : Fin 4}
     {odd : Bool} {start : Nat} (exit : CbpExit word side odd start)
     (f : NativeFrame) (hf : f.turn=Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
     (rows : Fin word.bits.length→Tile.Construction.Select.Select.Row)
@@ -126,15 +135,19 @@ theorem cbpWord_serial {word : Tile.Construction.Passes.Out.OutgoingSource.WordV
   have hlive : (cbpData side odd).keyOf exit.trace.row.t∈(cbpData side odd).liveKeys := by
     rw [exit.live]
     exact key_mem side odd exit.key
-  let extra := Tile.Construction.Passes.Cbp.StationLinks.headMove side odd f word.bits.length exit.column.val
+  let extra := Tile.Construction.Passes.Cbp.StationLinks.headMove side odd f word.bits.length
+      exit.column.val
     ((cbpData side odd).keyOf exit.trace.row.t)
-  have he : placed f exit.extraMoves=[extra] := Tile.Construction.Passes.Cbp.StationLinks.exit_extra exit f
+  have he : placed f exit.extraMoves=[extra] := Tile.Construction.Passes.Cbp.StationLinks.exit_extra
+      exit f
   have hm : placed f (exit.extraMoves++exit.returnMoves)=
       placed f exit.extraMoves++placed f exit.returnMoves := by exact List.map_append
-  have hss : Seam (stationMoves side odd f word.bits.length exit.column.val exit.trace.row) [extra] := by
+  have hss : Seam (stationMoves side odd f word.bits.length exit.column.val exit.trace.row)
+      [extra] := by
     apply seam_of_indices
     intro hlen hsingle
-    exact Tile.Construction.Passes.Cbp.StationLinks.exit_seam side odd f hf word.bits.length exit.column.val
+    exact Tile.Construction.Passes.Cbp.StationLinks.exit_seam side odd f hf word.bits.length
+        exit.column.val
       exit.trace.row hlive hlen
   have hseam : Seam
       ((List.finRange word.bits.length).flatMap fun c =>
@@ -143,26 +156,34 @@ theorem cbpWord_serial {word : Tile.Construction.Passes.Out.OutgoingSource.WordV
     seam_congr hss (hs.2.trans hlast) (by rw [hm,he]; rfl)
   have hserial := serial_append_of_seam hs.1
     (Tile.Construction.Return.KeyedReturnLinks.extra_return_serial exit f hf) hseam
-  simpa only [Tile.Construction.Return.KeyedReturnLinks.placed,placed,List.map_append,List.append_assoc] using hserial
+  simpa only [Tile.Construction.Return.KeyedReturnLinks.placed,placed,List.map_append,
+      List.append_assoc] using hserial
 
 /-- The native phase spelling, with its original stations, extra and return. -/
 theorem phaseMoves_eq (root : Root) (phase : Fin (root.content.n+1)) :
     phaseMoves root phase=
       ((List.finRange (root.phaseWord phase.val).bits.length).flatMap fun c =>
         stationMoves root.side (root.phaseParity phase.val) (root.phaseFrame phase.val)
-          (root.phaseWord phase.val).bits.length c.val (Tile.Construction.Transport.TrunkTraces.phaseTrace root phase c).row) ++
-      placed (root.phaseFrame phase.val) (Tile.Construction.Transport.TrunkTraces.phaseExit root phase).extraMoves ++
-      placed (root.phaseFrame phase.val) (Tile.Construction.Transport.TrunkTraces.phaseExit root phase).returnMoves := by
+          (root.phaseWord phase.val).bits.length c.val
+              (Tile.Construction.Transport.TrunkTraces.phaseTrace root phase c).row) ++
+      placed (root.phaseFrame phase.val) (Tile.Construction.Transport.TrunkTraces.phaseExit root
+          phase).extraMoves ++
+      placed (root.phaseFrame phase.val) (Tile.Construction.Transport.TrunkTraces.phaseExit root
+          phase).returnMoves := by
   unfold phaseMoves
   change ((List.finRange (root.phaseWord phase.val).bits.length).flatMap fun c =>
     placed (root.phaseFrame phase.val)
-      (SourcePiece.cbpStation root phase c (Tile.Construction.Transport.TrunkTraces.phaseTrace root phase c)).moves) ++
-    placed (root.phaseFrame phase.val) (Tile.Construction.Transport.TrunkTraces.phaseExit root phase).extraMoves ++
-    placed (root.phaseFrame phase.val) (Tile.Construction.Transport.TrunkTraces.phaseExit root phase).returnMoves = _
+      (SourcePiece.cbpStation root phase c (Tile.Construction.Transport.TrunkTraces.phaseTrace root
+          phase c)).moves) ++
+    placed (root.phaseFrame phase.val) (Tile.Construction.Transport.TrunkTraces.phaseExit root
+        phase).extraMoves ++
+    placed (root.phaseFrame phase.val) (Tile.Construction.Transport.TrunkTraces.phaseExit root
+        phase).returnMoves = _
   simp only [stationRaw_eq_moves,placed_stationRaw]
 
 /-- Every installed keyed-return body contains its first tail cell. -/
-theorem return_ne_nil {word : Tile.Construction.Passes.Out.OutgoingSource.WordVersion} {side : Fin 4}
+theorem return_ne_nil {word : Tile.Construction.Passes.Out.OutgoingSource.WordVersion}
+    {side : Fin 4}
     {odd : Bool} {start : Nat} (exit : CbpExit word side odd start) (f : NativeFrame) :
     placed f exit.returnMoves ≠ [] := by
   change Tile.Construction.Return.KeyedReturnLinks.placed f exit.returnMoves ≠ []
@@ -199,7 +220,8 @@ theorem head_flatMap_nonempty {L : Nat} (hL : 0 < L) (g : Fin L → List Move)
 /-- The phase ends at the actual keyed-return endpoint. -/
 theorem phaseMoves_last (root : Root) (phase : Fin (root.content.n+1)) :
     (phaseMoves root phase).getLast?=
-      (placed (root.phaseFrame phase.val) (Tile.Construction.Transport.TrunkTraces.phaseExit root phase).returnMoves).getLast? := by
+      (placed (root.phaseFrame phase.val) (Tile.Construction.Transport.TrunkTraces.phaseExit root
+          phase).returnMoves).getLast? := by
   rw [phaseMoves_eq]
   exact last_append_nonempty _ _ (return_ne_nil _ _)
 
@@ -208,20 +230,23 @@ theorem phaseMoves_ne_nil (root : Root) (phase : Fin (root.content.n+1)) :
     phaseMoves root phase ≠ [] := by
   rw [phaseMoves_eq]
   intro he
-  exact return_ne_nil (Tile.Construction.Transport.TrunkTraces.phaseExit root phase) _ (List.append_eq_nil_iff.mp he).2
+  exact return_ne_nil (Tile.Construction.Transport.TrunkTraces.phaseExit root phase) _
+      (List.append_eq_nil_iff.mp he).2
 
 /-- The phase begins at column zero of its exact installed trace. -/
 theorem phaseMoves_head (root : Root) (phase : Fin (root.content.n+1))
     (c : Fin (root.phaseWord phase.val).bits.length) (hc : c.val=0) :
     (phaseMoves root phase).head?=
-      (pieceMoves (.cbpStation root phase c (Tile.Construction.Transport.TrunkTraces.phaseTrace root phase c))).head? := by
+      (pieceMoves (.cbpStation root phase c (Tile.Construction.Transport.TrunkTraces.phaseTrace root
+          phase c))).head? := by
   have hL := Tile.Construction.Transport.TrunkTraces.phaseWord_pos root phase.val
   have hi : c=⟨0,hL⟩ := Fin.ext hc
   subst c
   rw [phaseMoves_eq]
   let g := fun c : Fin (root.phaseWord phase.val).bits.length =>
     stationMoves root.side (root.phaseParity phase.val) (root.phaseFrame phase.val)
-      (root.phaseWord phase.val).bits.length c.val (Tile.Construction.Transport.TrunkTraces.phaseTrace root phase c).row
+      (root.phaseWord phase.val).bits.length c.val
+          (Tile.Construction.Transport.TrunkTraces.phaseTrace root phase c).row
   have hn : g ⟨0,hL⟩ ≠ [] := List.ne_nil_of_length_pos (station_pos _ _ _ _ _ _)
   have hh := head_flatMap_nonempty hL g hn
   have hnall : (List.finRange (root.phaseWord phase.val).bits.length).flatMap g ≠ [] := by
@@ -234,7 +259,8 @@ theorem phaseMoves_head (root : Root) (phase : Fin (root.content.n+1))
   rw [head_append_nonempty _ _ (by intro he; exact hnall (List.append_eq_nil_iff.mp he).1),
     head_append_nonempty _ _ hnall]
   change _=(placed (root.phaseFrame phase.val)
-    (SourcePiece.cbpStation root phase ⟨0,hL⟩ (Tile.Construction.Transport.TrunkTraces.phaseTrace root phase ⟨0,hL⟩)).moves).head?
+    (SourcePiece.cbpStation root phase ⟨0,hL⟩ (Tile.Construction.Transport.TrunkTraces.phaseTrace
+        root phase ⟨0,hL⟩)).moves).head?
   rw [stationRaw_eq_moves,placed_stationRaw]
   exact hh
 
@@ -258,15 +284,19 @@ theorem phaseMoves_seam (root : Root) (phase next : Fin (root.content.n+1))
   have hL := Tile.Construction.Transport.TrunkTraces.phaseWord_pos root next.val
   let c : Fin (root.phaseWord next.val).bits.length := ⟨0,hL⟩
   have hs : Seam
-      (placed (root.phaseFrame phase.val) (Tile.Construction.Transport.TrunkTraces.phaseExit root phase).returnMoves)
-      (pieceMoves (.cbpStation root next c (Tile.Construction.Transport.TrunkTraces.phaseTrace root next c))) := by
+      (placed (root.phaseFrame phase.val) (Tile.Construction.Transport.TrunkTraces.phaseExit root
+          phase).returnMoves)
+      (pieceMoves (.cbpStation root next c (Tile.Construction.Transport.TrunkTraces.phaseTrace root
+          next c))) := by
     apply seam_of_indices
     intro hl hm
     have hi : (placed (root.phaseFrame phase.val)
         (Tile.Construction.Transport.TrunkTraces.phaseExit root phase).returnMoves).length-1+1=
-      (placed (root.phaseFrame phase.val) (Tile.Construction.Transport.TrunkTraces.phaseExit root phase).returnMoves).length := by omega
+      (placed (root.phaseFrame phase.val) (Tile.Construction.Transport.TrunkTraces.phaseExit root
+          phase).returnMoves).length := by omega
     exact Tile.Construction.Return.KeyedReturnLinks.phase_seam root phase next hstep c rfl _
-      (by simpa only [Tile.Construction.Return.KeyedReturnLinks.placed,placed,SourcePiece.moves] using hi) hm
+      (by simpa only [Tile.Construction.Return.KeyedReturnLinks.placed,placed,SourcePiece.moves]
+              using hi) hm
   exact seam_congr hs (phaseMoves_last root phase) (phaseMoves_head root next c rfl)
 
 /-- The complete phase trunk is serial and retains its actual final phase endpoint. -/
@@ -279,8 +309,10 @@ theorem phases_serial (root : Root) :
 
 /-- The exact truncated FAN head and gate use the established FAN list. -/
 theorem fanMoves_eq (root : Root) (bay : Fin 3) :
-    fanMoves root bay=Tile.Construction.Passes.Fan.Links.fanTrunk root (Tile.Construction.Transport.BayWord.fanFinalState_done root) bay := by
-  simp only [Tile.Construction.Intake.DeliveryMoves.fanMoves, Tile.Construction.Passes.Fan.Links.fanTrunk, Tile.Construction.Passes.Fan.Links.fanStations,
+    fanMoves root bay=Tile.Construction.Passes.Fan.Links.fanTrunk root
+        (Tile.Construction.Transport.BayWord.fanFinalState_done root) bay := by
+  simp only [Tile.Construction.Intake.DeliveryMoves.fanMoves,
+      Tile.Construction.Passes.Fan.Links.fanTrunk, Tile.Construction.Passes.Fan.Links.fanStations,
     Tile.Construction.Intake.DeliveryMoves.pieceMoves,
     Tile.Construction.Intake.DeliveryMoves.placed, Tile.Construction.Passes.Fup.Links.placed]
 
@@ -289,7 +321,8 @@ theorem fupFan_serial (root : Root) (bay : Fin 3) :
     Serial ((List.finRange 9).flatMap (fupMoves root)++fanMoves root bay) := by
   have he : fupMoves root=Tile.Construction.Passes.Fup.Links.fupPass root := funext (fun _ => rfl)
   simpa only [he,fanMoves_eq] using
-    Tile.Construction.Passes.Fan.Links.fupFan_serial root (Tile.Construction.Transport.BayWord.fanFinalState_done root) bay
+    Tile.Construction.Passes.Fan.Links.fupFan_serial root
+        (Tile.Construction.Transport.BayWord.fanFinalState_done root) bay
 
 /-- The first FUP station is also the first move of the entire FUP/FAN suffix. -/
 theorem fupFan_head (root : Root) (bay : Fin 3)
@@ -299,7 +332,8 @@ theorem fupFan_head (root : Root) (bay : Fin 3)
   have he : fupMoves root=Tile.Construction.Passes.Fup.Links.fupPass root := funext (fun _ => rfl)
   rw [he]
   have hh := Tile.Construction.Passes.Fup.Links.head?_flatMap (by decide : 0<9)
-    (Tile.Construction.Passes.Fup.Links.fupPass root) (Tile.Construction.Passes.Fup.Links.fupPass_head root 0)
+    (Tile.Construction.Passes.Fup.Links.fupPass root)
+        (Tile.Construction.Passes.Fup.Links.fupPass_head root 0)
   have hwhole := Tile.Construction.Passes.Fup.Links.head?_append_of (m := fanMoves root bay) hh
   exact hwhole.trans ((Tile.Construction.Passes.Fup.Links.station0_head root 0 c hc).trans
     (Tile.Construction.Passes.Fup.Links.fupPass_head root 0)).symm
@@ -312,15 +346,18 @@ theorem phases_fupFan_seam (root : Root) (bay : Fin 3) :
   have hL := Tile.Construction.Passes.Fup.Links.fupWord_length_pos root 0
   let c : Fin (root.fupWord 0).bits.length := ⟨0,hL⟩
   have hs : Seam
-      (placed (root.phaseFrame phase.val) (Tile.Construction.Transport.TrunkTraces.phaseExit root phase).returnMoves)
+      (placed (root.phaseFrame phase.val) (Tile.Construction.Transport.TrunkTraces.phaseExit root
+          phase).returnMoves)
       (pieceMoves (.fupStation root 0 c)) := by
     apply seam_of_indices
     intro hl hm
     have hi : (placed (root.phaseFrame phase.val)
         (Tile.Construction.Transport.TrunkTraces.phaseExit root phase).returnMoves).length-1+1=
-      (placed (root.phaseFrame phase.val) (Tile.Construction.Transport.TrunkTraces.phaseExit root phase).returnMoves).length := by omega
+      (placed (root.phaseFrame phase.val) (Tile.Construction.Transport.TrunkTraces.phaseExit root
+          phase).returnMoves).length := by omega
     exact Tile.Construction.Return.KeyedReturnLinks.fup_seam root phase rfl c rfl _
-      (by simpa only [Tile.Construction.Return.KeyedReturnLinks.placed,placed,SourcePiece.moves] using hi) hm
+      (by simpa only [Tile.Construction.Return.KeyedReturnLinks.placed,placed,SourcePiece.moves]
+              using hi) hm
   exact seam_congr hs ((phases_serial root).2.trans (phaseMoves_last root phase))
     (fupFan_head root bay c rfl)
 
@@ -369,7 +406,8 @@ theorem serial_suffix : ∀ (L : Nat) (g : Fin L → List Move) (c : Fin L),
         clear ih hstep hne hserial c0 hc
         rw [List.finRange_succ_last,List.filter_append,List.filter_map,List.flatMap_append,
           List.flatMap_map]
-        simp only [Function.comp_def,Fin.last,Fin.castSucc,Fin.castAdd,Fin.castLE,Fin.lt_def,Fin.val_mk,
+        simp only [Function.comp_def,Fin.last,Fin.castSucc,Fin.castAdd,Fin.castLE,Fin.lt_def,
+            Fin.val_mk,
           List.filter_cons,List.filter_nil,List.flatMap_cons,List.flatMap_nil,List.append_nil,
           hcn,decide_true,ite_true]
       rw [hfilter,←List.append_assoc]
@@ -456,7 +494,8 @@ theorem selectChunk_serial (sel : SourceSelection cert x u) (d : Fin sel.role.wo
     Serial (selectChunk sel d) := by
   unfold selectChunk
   split_ifs with hd
-  · exact serial_drop (Tile.Construction.Passes.Cbp.StationLinks.station_serial _ _ _ sel.role.frame_eq _ _ _) _
+  · exact serial_drop (Tile.Construction.Passes.Cbp.StationLinks.station_serial _ _ _
+      sel.role.frame_eq _ _ _) _
   · exact Tile.Construction.Passes.Cbp.StationLinks.station_serial _ _ _ sel.role.frame_eq _ _ _
 
 /-- The TAKE block includes its actual indexed TAKE; all other stations have an LU. -/
@@ -487,7 +526,8 @@ theorem selectChunk_seam (sel : SourceSelection cert x u)
   have hj : j.val ≠ sel.role.column.val := by omega
   by_cases hi : i.val=sel.role.column.val
   · have hji : j.val=sel.role.column.val+1 := by omega
-    have hrow : (Tile.Construction.Select.Tail.colTrace sel.exit j.val j.isLt).row.s=sel.role.trace.row.t := by
+    have hrow : (Tile.Construction.Select.Tail.colTrace sel.exit j.val
+        j.isLt).row.s=sel.role.trace.row.t := by
       rw [(Tile.Construction.Select.Tail.colTrace sel.exit j.val j.isLt).source_eq]
       have hbound : sel.role.column.val+1 < sel.role.word.bits.length := by have := j.isLt;omega
       have he : j=⟨sel.role.column.val+1,hbound⟩ := Fin.ext hji
@@ -496,7 +536,8 @@ theorem selectChunk_seam (sel : SourceSelection cert x u)
       exact hh.trans (Tile.Construction.Select.Tail.take_next sel hbound).1
     have hs := station_seam sel.role.side sel.role.odd sel.role.frame sel.role.frame_eq
       sel.role.word.bits.length sel.role.column.val j.val sel.role.trace.row
-      (Tile.Construction.Select.Tail.colTrace sel.exit j.val j.isLt).row hji (by have := j.isLt;omega) hrow
+      (Tile.Construction.Select.Tail.colTrace sel.exit j.val j.isLt).row hji
+          (by have := j.isLt;omega) hrow
     simp only [selectChunk,if_pos hi,if_neg hj]
     apply seam_congr hs
     · apply drop_last
@@ -509,12 +550,14 @@ theorem selectChunk_seam (sel : SourceSelection cert x u)
       have he : j=⟨i.val+1,hbound⟩ := Fin.ext hnext
       have hh := congrArg (fun d : Fin sel.role.word.bits.length =>
         (Tile.Construction.Select.Tail.colTrace sel.exit d.val d.isLt).state) he
-      exact hh.trans (Tile.Construction.Select.Tail.colTrace_succ (Tile.Construction.Select.Tail.sel_wf sel)
+      exact hh.trans (Tile.Construction.Select.Tail.colTrace_succ
+          (Tile.Construction.Select.Tail.sel_wf sel)
         sel.exit i.val hbound).1
     have hs := station_seam sel.role.side sel.role.odd sel.role.frame sel.role.frame_eq
       sel.role.word.bits.length i.val j.val
       (Tile.Construction.Select.Tail.colTrace sel.exit i.val i.isLt).row
-      (Tile.Construction.Select.Tail.colTrace sel.exit j.val j.isLt).row hnext (by have := j.isLt;omega) hrow
+      (Tile.Construction.Select.Tail.colTrace sel.exit j.val j.isLt).row hnext
+          (by have := j.isLt;omega) hrow
     simpa only [selectChunk,if_neg hi,if_neg hj] using hs
 
 /-- The exact filtered later-station list is unchanged by the block presentation. -/
@@ -531,10 +574,12 @@ theorem laterStations_chunks (sel : SourceSelection cert x u) :
 theorem select_stations_serial (sel : SourceSelection cert x u) :
     Serial ((sel.role.position,sel.role.tile)::(takeRest sel++laterStations sel)) ∧
     ((sel.role.position,sel.role.tile)::(takeRest sel++laterStations sel)).getLast?=
-      (selectChunk sel ⟨sel.role.word.bits.length-1,by have := sel.role.column.isLt;omega⟩).getLast? := by
+      (selectChunk sel ⟨sel.role.word.bits.length-1,by
+          have := sel.role.column.isLt;omega⟩).getLast? := by
   have hs := serial_suffix sel.role.word.bits.length (selectChunk sel) sel.role.column
     (selectChunk_serial sel) (selectChunk_ne_nil sel) (selectChunk_seam sel)
-  have hfirst : selectChunk sel sel.role.column=(sel.role.position,sel.role.tile)::takeRest sel := by
+  have hfirst : selectChunk sel sel.role.column=(sel.role.position,sel.role.tile)::takeRest
+      sel := by
     simp only [selectChunk,if_pos rfl]
     exact take_drop_cons sel
   simpa only [hfirst,←laterStations_chunks,List.cons_append] using hs
@@ -551,7 +596,8 @@ theorem selectChunk_last (sel : SourceSelection cert x u) (d : Fin sel.role.word
   · rw [drop_last _ _ (by simpa only [stationMoves,List.length_map] using sel.role.slot.isLt)]
     have hr := Tile.Construction.Select.Tail.take_last_row sel (by omega)
     rw [hr,←hd,hc]
-  · rw [Tile.Construction.Select.Tail.colTrace_last_row (Tile.Construction.Select.Tail.sel_wf sel) sel.exit d.val hlast,hc]
+  · rw [Tile.Construction.Select.Tail.colTrace_last_row (Tile.Construction.Select.Tail.sel_wf sel)
+      sel.exit d.val hlast,hc]
 
 /-- The exact SELECT continuation links positively from its existing TAKE through
 all later stations, the live ALIGN extra, and the complete keyed return. -/
@@ -565,8 +611,10 @@ theorem selectContinuation_take_serial (sel : SourceSelection cert x u) :
       (cbpData sel.role.side sel.role.odd).liveKeys := by
     rw [sel.exit.live]
     exact key_mem _ _ _
-  let extra := Tile.Construction.Passes.Cbp.StationLinks.headMove sel.role.side sel.role.odd sel.role.frame
-    sel.role.word.bits.length sel.exit.column.val ((cbpData sel.role.side sel.role.odd).keyOf sel.exit.trace.row.t)
+  let extra := Tile.Construction.Passes.Cbp.StationLinks.headMove sel.role.side sel.role.odd
+      sel.role.frame
+    sel.role.word.bits.length sel.exit.column.val ((cbpData sel.role.side sel.role.odd).keyOf
+        sel.exit.trace.row.t)
   have he : placed sel.role.frame sel.exit.extraMoves=[extra] :=
     Tile.Construction.Passes.Cbp.StationLinks.exit_extra sel.exit sel.role.frame
   have hm : placed sel.role.frame (sel.exit.extraMoves++sel.exit.returnMoves)=
@@ -582,8 +630,10 @@ theorem selectContinuation_take_serial (sel : SourceSelection cert x u) :
       (placed sel.role.frame (sel.exit.extraMoves++sel.exit.returnMoves)) :=
     seam_congr hse hlast (by rw [hm,he];rfl)
   have hserial := serial_append_of_seam hs.1
-    (Tile.Construction.Return.KeyedReturnLinks.extra_return_serial sel.exit sel.role.frame sel.role.frame_eq) hseam
-  simpa only [Tile.Construction.Return.KeyedReturnLinks.placed,placed,List.map_append,selectContinuation,
+    (Tile.Construction.Return.KeyedReturnLinks.extra_return_serial sel.exit sel.role.frame
+        sel.role.frame_eq) hseam
+  simpa only [Tile.Construction.Return.KeyedReturnLinks.placed,placed,List.map_append,
+      selectContinuation,
     List.cons_append,List.append_assoc] using hserial
 
 /-- The SELECT continuation retains its full keyed-return endpoint. -/
@@ -618,18 +668,26 @@ phase zero; the source selection supplies all frame, side and parity identities.
 theorem select_phase0_index_link (sel : SourceSelection cert x u)
     (c : Fin (sel.root.phaseWord 0).bits.length) (hc : c.val=0) (i : Nat)
     (hi : i+1=(placed sel.role.frame sel.exit.returnMoves).length)
-    (h0 : 0 < (pieceMoves (.cbpStation sel.root 0 c (Tile.Construction.Transport.TrunkTraces.phaseTrace sel.root 0 c))).length) :
+    (h0 : 0 <
+        (pieceMoves (.cbpStation sel.root 0 c (Tile.Construction.Transport.TrunkTraces.phaseTrace
+        sel.root 0 c))).length) :
     SLink ((placed sel.role.frame sel.exit.returnMoves)[i]'(by omega))
-      ((pieceMoves (.cbpStation sel.root 0 c (Tile.Construction.Transport.TrunkTraces.phaseTrace sel.root 0 c)))[0]'h0) := by
-  obtain ⟨rest,hslots⟩ := List.head?_eq_some_iff.mp (Tile.Construction.Return.KeyedReturnLinks.slots_head sel.root.side
+      ((pieceMoves (.cbpStation sel.root 0 c (Tile.Construction.Transport.TrunkTraces.phaseTrace
+          sel.root 0 c)))[0]'h0) := by
+  obtain ⟨rest,hslots⟩ :=
+      List.head?_eq_some_iff.mp (Tile.Construction.Return.KeyedReturnLinks.slots_head sel.root.side
     (sel.root.phaseParity 0) (Tile.Construction.Transport.TrunkTraces.phaseTrace sel.root 0 c).row.b
       (Tile.Construction.Transport.TrunkTraces.phaseTrace sel.root 0 c).row.bp)
-  obtain ⟨tl,hl⟩ : ∃ tl,pieceMoves (.cbpStation sel.root 0 c (Tile.Construction.Transport.TrunkTraces.phaseTrace sel.root 0 c))=
+  obtain ⟨tl,hl⟩ : ∃ tl,pieceMoves (.cbpStation sel.root 0 c
+      (Tile.Construction.Transport.TrunkTraces.phaseTrace sel.root 0 c))=
       ((sel.root.phaseFrame 0).place (Position.translate
-          (cbpStationOrigin sel.root.side (sel.root.phaseParity 0) (sel.root.phaseWord 0).bits.length c.val)
+          (cbpStationOrigin sel.root.side (sel.root.phaseParity 0)
+              (sel.root.phaseWord 0).bits.length c.val)
           (Tile.Construction.Select.Select.pos (-1) 1 1)),
-        Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex sel.root.side)
-          (GlueLift.liftTile (fun l => Tile.Construction.Family.SelectSpelling.spell sel.root.side (sel.root.phaseParity 0,l))
+        Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+            sel.root.side)
+          (GlueLift.liftTile (fun l => Tile.Construction.Family.SelectSpelling.spell sel.root.side
+              (sel.root.phaseParity 0,l))
             ((cbpData sel.root.side (sel.root.phaseParity 0)).tile
               (cbpData sel.root.side (sel.root.phaseParity 0)).luKind
                 (Tile.Construction.Transport.TrunkTraces.phaseTrace sel.root 0 c).row)))::tl := by
@@ -641,36 +699,45 @@ theorem select_phase0_index_link (sel : SourceSelection cert x u)
     rfl
   rw [Tile.Construction.Return.KeyedReturnLinks.getElem_zero_of_eq hl]
   have hpos : (sel.root.phaseFrame 0).place (Position.translate
-      (cbpStationOrigin sel.root.side (sel.root.phaseParity 0) (sel.root.phaseWord 0).bits.length c.val)
+      (cbpStationOrigin sel.root.side (sel.root.phaseParity 0) (sel.root.phaseWord 0).bits.length
+          c.val)
       (Tile.Construction.Select.Select.pos (-1) 1 1))=
-      sel.role.frame.place (Tile.Construction.Passes.Out.BtermLiftJ.P ((0,18,1)+Tile.Construction.Passes.Out.BtermLiftJ.sh 0)) := by
+      sel.role.frame.place (Tile.Construction.Passes.Out.BtermLiftJ.P
+          ((0,18,1)+Tile.Construction.Passes.Out.BtermLiftJ.sh 0)) := by
     rw [hc,Tile.Construction.Return.KeyedReturnLinks.origin_zero]
     simp only [Root.phaseFrame,Tile.Construction.Return.KeyedReturnLinks.shift_place,sel.root_frame]
     apply congrArg (fun q : Position 3 => sel.role.frame.place q)
     funext axis
-    fin_cases axis <;> simp [Tile.Construction.Passes.Out.BtermLiftJ.P,Tile.Construction.Passes.Out.BtermLiftJ.sh,Position.translate,
+    fin_cases axis <;> simp [Tile.Construction.Passes.Out.BtermLiftJ.P,
+        Tile.Construction.Passes.Out.BtermLiftJ.sh,Position.translate,
       Tile.Checker.TreeStock.pos,Tile.Construction.Select.Select.pos]
   rw [hpos]
   generalize hrow : (Tile.Construction.Transport.TrunkTraces.phaseTrace sel.root 0 c).row=row
   rw [sel.root_side]
-  refine Tile.Construction.Return.KeyedReturnLinks.return_launch sel.exit sel.role.frame sel.role.frame_eq _ ?_ i hi
+  refine Tile.Construction.Return.KeyedReturnLinks.return_launch sel.exit sel.role.frame
+      sel.role.frame_eq _ ?_ i hi
   have hs : row.s=sel.root.phaseStart 0 := by
     rw [←hrow,(Tile.Construction.Transport.TrunkTraces.phaseTrace sel.root 0 c).source_eq]
-    simp only [Tile.Construction.Transport.TrunkTraces.phaseTrace,Tile.Construction.Transport.TrunkTraces.scanColumn,hc,List.take_zero,Fin.val_zero]
+    simp only [Tile.Construction.Transport.TrunkTraces.phaseTrace,
+        Tile.Construction.Transport.TrunkTraces.scanColumn,hc,List.take_zero,Fin.val_zero]
     rfl
   have hstart : sel.root.phaseStart 0=
-      (Tile.Construction.Align.Chain.sideTable sel.root.side (sel.root.phaseParity 0)).alignStart := by
-    simp only [Root.phaseStart,Tile.Construction.Align.Chain.phaseT,Tile.Construction.Select.Select.BFTable.phaseStart,
+      (Tile.Construction.Align.Chain.sideTable sel.root.side
+          (sel.root.phaseParity 0)).alignStart := by
+    simp only [Root.phaseStart,Tile.Construction.Align.Chain.phaseT,
+        Tile.Construction.Select.Select.BFTable.phaseStart,
       Nat.zero_le,ite_true,Tile.Construction.Select.Select.BFTable.alignS]
     rfl
   have hpar : sel.root.phaseParity 0= !sel.role.odd := by
     change (!sel.root.parity) = (!sel.role.odd)
     rw [sel.root_parity]
-  rw [GlueLift.liftTile_apply,Tile.Construction.Select.Select.Data.tile_apply,Tile.Construction.Return.KeyedReturnLinks.lu_face]
+  rw [GlueLift.liftTile_apply,Tile.Construction.Select.Select.Data.tile_apply,
+      Tile.Construction.Return.KeyedReturnLinks.lu_face]
   show some (Tile.Construction.Family.SelectSpelling.spell sel.role.side (sel.root.phaseParity 0,
     ((cbpData sel.role.side (sel.root.phaseParity 0)).launchClass,
       [row.s])))=_
-  rw [hs,hstart,hpar,sel.root_side,sel.exit_key,Tile.Construction.Return.KeyedReturnLinks.launch_align]
+  rw [hs,hstart,hpar,sel.root_side,sel.exit_key,
+      Tile.Construction.Return.KeyedReturnLinks.launch_align]
 
 /-- The exact SELECT continuation hands off to the full dispatch trunk. -/
 theorem select_trunk_seam (sel : SourceSelection cert x u) (bay : Fin 3) :
@@ -678,7 +745,8 @@ theorem select_trunk_seam (sel : SourceSelection cert x u) (bay : Fin 3) :
   have hL := Tile.Construction.Transport.TrunkTraces.phaseWord_pos sel.root 0
   let c : Fin (sel.root.phaseWord 0).bits.length := ⟨0,hL⟩
   have hs : Seam (placed sel.role.frame sel.exit.returnMoves)
-      (pieceMoves (.cbpStation sel.root 0 c (Tile.Construction.Transport.TrunkTraces.phaseTrace sel.root 0 c))) := by
+      (pieceMoves (.cbpStation sel.root 0 c (Tile.Construction.Transport.TrunkTraces.phaseTrace
+          sel.root 0 c))) := by
     apply seam_of_indices
     intro hl hm
     exact select_phase0_index_link sel c rfl _ (by omega) hm
@@ -689,7 +757,8 @@ theorem select_trunk_seam (sel : SourceSelection cert x u) (bay : Fin 3) :
 theorem delivery_take_serial (sel : SourceSelection cert x u) (bay : Fin 3) :
     Serial ((sel.role.position,sel.role.tile)::delivery sel bay) := by
   have hs := selectContinuation_take_serial sel
-  have hseam : Seam ((sel.role.position,sel.role.tile)::selectContinuation sel) (trunkMoves sel.root bay) := by
+  have hseam : Seam ((sel.role.position,sel.role.tile)::selectContinuation sel)
+      (trunkMoves sel.root bay) := by
     apply seam_congr (select_trunk_seam sel bay)
     · have hr := return_ne_nil sel.exit sel.role.frame
       have hn : selectContinuation sel ≠ [] := by

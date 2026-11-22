@@ -41,7 +41,8 @@ theorem prefix_char (a b : String) (n : Nat) (hn : n < a.toList.length) :
 theorem framed_prefix_ne (a b x y : String) (j k : Fin 4) (n : Nat)
     (ha : n < a.toList.length) (hb : n < b.toList.length)
     (hne : a.toList[n]? ≠ b.toList[n]?) :
-    Tile.Construction.Frames.Frozen.label j (a ++ x) ≠ Tile.Construction.Frames.Frozen.label k (b ++ y) := by
+    Tile.Construction.Frames.Frozen.label j (a ++ x) ≠
+        Tile.Construction.Frames.Frozen.label k (b ++ y) := by
   intro h
   have he := congrArg (fun s : String => s.toList[n]?) h
   change ((a ++ x) ++ Tile.Construction.Frames.Frozen.suffix j).toList[n]? =

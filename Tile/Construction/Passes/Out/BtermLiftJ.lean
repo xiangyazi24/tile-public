@@ -225,8 +225,8 @@ in this family: it is the head `t0` of `out_bterm_lift1J`.
 ## Not covered (stopped; see the report)
 
 LIFT_1, LIFT_2, LIFT_3 have ordered tile-valued source passes
-(`Tile.Construction.Passes.Lift.Lft1Shear.shearedPass`, `Tile.Construction.Passes.Lift.CopyFamily`) but no receiver
-(fibre) theory and no route/station check: no `incomingTiles` statement for
+(`Tile.Construction.Passes.Lift.Lft1Shear.shearedPass`, `Tile.Construction.Passes.Lift.CopyFamily`)
+but no receiver (fibre) theory and no route/station check: no `incomingTiles` statement for
 any LFT tile exists, and the LFT stock is `PassDriverLFTGenerated*`.  A LIFT
 J-form needs that first; this file ends at LIFT_1's launch.
 
@@ -1092,8 +1092,8 @@ theorem routeOK_ref (m : ℕ) :
 
 Decision D (`the transport plan` §0a): the return runs directly in
 a joint system `U` (in the campaign, `D.simulator`) under a receiver law
-relative to the reference stock, exactly as `Tile.Construction.Passes.Fan.JointCheckedPieces.FanLaw` /
-`Tile.Construction.Travel.TdnJ.Cert` do for FAN and TDN. -/
+relative to the reference stock, exactly as `Tile.Construction.Passes.Fan.JointCheckedPieces.FanLaw`
+/ `Tile.Construction.Travel.TdnJ.Cert` do for FAN and TDN. -/
 
 section Joint
 

@@ -18,8 +18,8 @@ continues (`anchoredRoot_entry`). Every dispatch source edge keeps the root
 (`root_of_successor`: serial, pending refinement, every `PieceJoin` constructor
 and the FAN branch all name the same root).
 
-So the dispatch invariant of `Tile.Construction.Labels.EnvelopeInduction.DispatchOutgoingEnvelope` is
-`AnchoredRoot`, and the structure reduces (`dispatchOutgoingEnvelope_of`) to
+So the dispatch invariant of `Tile.Construction.Labels.EnvelopeInduction.DispatchOutgoingEnvelope`
+is `AnchoredRoot`, and the structure reduces (`dispatchOutgoingEnvelope_of`) to
 
 * `DispatchCube`: OPEN, static: every piece of an anchored root lies in the
   receiver cube (paper: RECEIVER-ENVELOPE §7, the dispatch box
@@ -40,8 +40,9 @@ a separate history residual, owned by the sender induction.
 
 **Rendered equality (2026-10-17, `docs/r5-transport-proof.md` §0.1 item 5, §1.7).** `Content.tab` is
 total and `render` reads it only on records `1..n`, so no source record constrains `root.content`
-literally; `CanonicalRoot` asks for `Tile.Construction.Transport.RenderFields.RenderedEq` with `codeContent` (same record
-count, digits, counters, probe and tables on `1..n`), which by `render_congr` gives the same words. -/
+literally; `CanonicalRoot` asks for `Tile.Construction.Transport.RenderFields.RenderedEq` with
+`codeContent` (same record count, digits, counters, probe and tables on `1..n`), which by
+`render_congr` gives the same words. -/
 set_option autoImplicit false
 noncomputable section
 
@@ -49,9 +50,12 @@ namespace Tile.Construction.Dispatch.Anchor
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
 open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
 
 open Tile.Construction.Passes.Out.OutgoingSource.Dispatch (Root SourcePiece PieceJoin)
@@ -69,8 +73,10 @@ def AnchoredRoot (code : CanonicalTargetCode 2) (hcode : code.Valid)
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
 /-- The SELECT→dispatch edge creates an anchored root. -/
-theorem anchoredRoot_entry {ref : Tile.Construction.Passes.Out.OutgoingSource.EntryRef} {before : SelectReturnRole}
-    {choice : Tile.Construction.Passes.Out.OutgoingSource.EntryRef} {after : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence}
+theorem anchoredRoot_entry {ref : Tile.Construction.Passes.Out.OutgoingSource.EntryRef}
+    {before : SelectReturnRole}
+    {choice : Tile.Construction.Passes.Out.OutgoingSource.EntryRef}
+        {after : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence}
     (hedge : AuthSourceEdge (code := code) (hcode := hcode) (hseed := hseed) ref
       (.selectReturn before choice) (.dispatch after))
     (hb : Tile.Construction.Labels.EnvelopeInduction.SelectReturnAnchored code hcode hseed before) :
@@ -86,7 +92,8 @@ theorem anchoredRoot_entry {ref : Tile.Construction.Passes.Out.OutgoingSource.En
 theorem join_root {a b : SourcePiece} (h : PieceJoin a b) : a.root = b.root := by
   cases h <;> rfl
 
-theorem pending_root {parent child : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence}
+theorem pending_root
+    {parent child : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence}
     (h : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.PendingRefinement parent child) :
     parent.source.root = child.source.root := by
   unfold Tile.Construction.Passes.Out.OutgoingSource.Dispatch.PendingRefinement at h
@@ -107,7 +114,8 @@ theorem branch_root {parent child : Tile.Construction.Passes.Out.OutgoingSource.
   next => exact h.elim
 
 /-- Every dispatch source edge keeps the root. -/
-theorem root_of_successor {before after : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence}
+theorem root_of_successor
+    {before after : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence}
     (h : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.SourceSuccessor before after) :
     before.source.root = after.source.root := by
   obtain g := h.graph
@@ -126,18 +134,20 @@ theorem owner_eq (r : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occur
 /-- OPEN, static: every piece of an anchored dispatch root is in the owner's cube. -/
 def DispatchCube (code : CanonicalTargetCode 2) (hcode : code.Valid)
     (hseed : code.seed.length = 1) : Prop :=
-  ∀ role : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence, AnchoredRoot code hcode hseed role.source.root →
+  ∀ role : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence,
+      AnchoredRoot code hcode hseed role.source.root →
     Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length) role.position =
       Tile.Construction.Encoding.GridLayout.slice.embed role.owner
 
 /-- **Canonical root content**: the root content renders as `codeContent` with the seed's
-counters and probe (`Tile.Construction.Seed.MacroSeedWord.seedCB`, `seedProbe`); the digits are free (FAN writes them).
-Rendered equality (`Tile.Construction.Transport.RenderFields.RenderedEq`), not literal equality: `render` never reads
-`tab` outside the records `1..n`. -/
+counters and probe (`Tile.Construction.Seed.MacroSeedWord.seedCB`, `seedProbe`); the digits are free
+(FAN writes them). Rendered equality (`Tile.Construction.Transport.RenderFields.RenderedEq`), not
+literal equality: `render` never reads `tab` outside the records `1..n`. -/
 def CanonicalRoot (code : CanonicalTargetCode 2) (hcode : code.Valid) (root : Root) : Prop :=
   ∃ dig : Bool × Bool, Tile.Construction.Transport.RenderFields.RenderedEq root.content
     (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig
-      (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length) (Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length))
+      (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length)
+          (Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length))
 
 /-- OPEN (history; owner: the sender induction, `docs/r5-sender-fibre-proof.md`
 SenderWord with `cb := seedCB n`, `probe := seedProbe n`): every registered
@@ -159,7 +169,8 @@ structure OutgoingFromDispatch (code : CanonicalTargetCode 2) (hcode : code.Vali
   outgoing_step : ∀ before after : Tile.Construction.Passes.Out.OutgoingSource.Occurrence,
     Tile.Construction.Passes.Out.OutgoingSource.SourceSuccessor before after → O before → O after
   outgoing_envelope : ∀ role : Tile.Construction.Passes.Out.OutgoingSource.Occurrence, O role →
-    Tile.Construction.Invariant.RootOwnership.EnvelopeAt code.tiles.length role.owner True role.position
+    Tile.Construction.Invariant.RootOwnership.EnvelopeAt code.tiles.length role.owner True
+        role.position
 
 /-- **`DispatchOutgoingEnvelope` from the dispatch cube and the outgoing half.** -/
 def dispatchOutgoingEnvelope_of (cube : DispatchCube code hcode hseed)
@@ -179,7 +190,8 @@ def dispatchOutgoingEnvelope_of (cube : DispatchCube code hcode hseed)
 theorem registrationEnvelope_of_static (cube : DispatchCube code hcode hseed)
     (out : OutgoingFromDispatch code hcode hseed) (roots : RootsCanonical code hcode hseed) :
     Tile.Construction.Invariant.RootOwnership.RegistrationEnvelope code hcode hseed :=
-  Tile.Construction.Select.Cube.registrationEnvelope_of_dispatch (dispatchOutgoingEnvelope_of cube out) roots
+  Tile.Construction.Select.Cube.registrationEnvelope_of_dispatch
+      (dispatchOutgoingEnvelope_of cube out) roots
 
 end Tile.Construction.Dispatch.Anchor
 

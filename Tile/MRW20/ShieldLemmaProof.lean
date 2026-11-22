@@ -29,8 +29,8 @@ Named hypotheses (not proved here):
   initial ordinary contact `(u₀, m₀, v₀)` for `f₀`, or a special initial state (row 35, partial on
   lean/mrw20-route3 as `claim315_partial`; `m₀ ≤ v₀` and the cut/boundary conditions open there).
 * `CaseBResetStatement` — row 36j, the reset after Case B (direct reset and Claim R with its
-  continuation, the source analysis §1.2–§1.7).  Open: the route-crossing argument for a curve that is not the
-  initial one.
+  continuation, the source analysis §1.2–§1.7).  Open: the route-crossing argument for a curve that
+  is not the initial one.
 -/
 
 namespace Tile
@@ -44,8 +44,8 @@ section Step
 
 variable {S : System 2 Label} {P : TypedPath 2 S.glue.interactionLaw} {i j k m₀ : ℕ}
 
-/-- **Row 36b** (mrw. 1977–1993; the source analysis §3.4: the initial state may be special).  Given the
-row-35 initial contact for `f₀ = L_{m₀}^←` (ordinary H4 at `(u₀, m₀, v₀)`, or a special state),
+/-- **Row 36b** (mrw. 1977–1993; the source analysis §3.4: the initial state may be special).  Given
+the row-35 initial contact for `f₀ = L_{m₀}^←` (ordinary H4 at `(u₀, m₀, v₀)`, or a special state),
 `P` pumps with vector `P_iP_j` (row 36c) or `(u₀, m₀, v₀, f₀)` is an ordinary state. -/
 theorem IsShield.initial_state (htemperature : S.TemperatureOne)
     {parent : Node 2 (GluePort Label)} (hP : SeedAnchored S parent P) (h : IsShield S P i j k)
@@ -57,10 +57,10 @@ theorem IsShield.initial_state (htemperature : S.TemperatureOne)
   · exact Or.inr ⟨u₀, v₀, ⟨h.initial_partialState hm, hc⟩⟩
   · exact Or.inl (h.special_pumps htemperature hP hm hsp)
 
-/-- **Row 36j, the reset after Case B** (mrw. 2246–2360; the source analysis §1.2–§1.7, the source analysis §3).  For an
-ordinary state whose extremal contact `(b, t, m')` has `m < m'` (Case B; by row 36i the
-translated curve is then H1–H3 at `m'`, `IsShield.caseB_partialState`), and `P` not fragile:
-`P` pumps with vector `P_iP_j`, or there is an ordinary state with middle index `> m`, or a
+/-- **Row 36j, the reset after Case B** (mrw. 2246–2360; the source analysis §1.2–§1.7, the source
+analysis §3).  For an ordinary state whose extremal contact `(b, t, m')` has `m < m'` (Case B; by
+row 36i the translated curve is then H1–H3 at `m'`, `IsShield.caseB_partialState`), and `P` not
+fragile: `P` pumps with vector `P_iP_j`, or there is an ordinary state with middle index `> m`, or a
 special state.  This is the open part of row 36j; `IsShield.claimR_pump` (ClaimR.lean) is its
 branch R3. -/
 def CaseBReset (h : IsShield S P i j k) (m₀ : ℕ) : Prop :=
@@ -106,10 +106,10 @@ end Step
 /-! ## The assembly of `ShieldLemmaStatement` -/
 
 variable (Label) in
-/-- **Rows 33–35 with the fragility exit 36a, as one named hypothesis** (the source analysis §2, §7).  For a
-seed-anchored `P` in prefix normal form (`|P| = k + 2`) with shield `(i, j, k)`, `j < k`: some
-dominant index `m₀` has `P` fragile (row 34, conflict branch), or the initial ordinary contact
-`(u₀, m₀, v₀)` for `f₀`, or a special initial state (row 35). -/
+/-- **Rows 33–35 with the fragility exit 36a, as one named hypothesis** (the source analysis §2,
+§7).  For a seed-anchored `P` in prefix normal form (`|P| = k + 2`) with shield `(i, j, k)`, `j <
+k`: some dominant index `m₀` has `P` fragile (row 34, conflict branch), or the initial ordinary
+contact `(u₀, m₀, v₀)` for `f₀`, or a special initial state (row 35). -/
 def InitStatement : Prop :=
   ∀ (S : System 2 Label), S.TemperatureOne → ∀ (parent : Node 2 (GluePort Label))
     (P : TypedPath 2 S.glue.interactionLaw), SeedAnchored S parent P →
@@ -156,7 +156,8 @@ theorem shieldLemma_of_init_reset (hinit : InitStatement Label)
   rcases eq_or_lt_of_le h.le_jk with hjk | hjk
   · obtain ⟨hij, hj, hpump⟩ := hQ.claim311 htemperature hQa hjk
     exact Or.inl (hlift ⟨i, j, hij, hj, hpump, rfl⟩)
-  · obtain ⟨m₀, hm, hfr | hinit'⟩ := hinit S htemperature parent (P.take (k + 2) (by omega)) hQa i j k hQ hlen hjk
+  · obtain ⟨m₀, hm, hfr | hinit'⟩ := hinit S htemperature parent (P.take (k + 2) (by omega)) hQa i j
+      k hQ hlen hjk
     · exact Or.inr (hQfrag hfr)
     · by_cases hnf : FragilePath S (P.take (k + 2) (by omega))
       · exact Or.inr (hQfrag hnf)

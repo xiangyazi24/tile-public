@@ -12,13 +12,15 @@ import Tile.Construction.Prefix.GuideFork
 **`G2Source D Sz`** (every visited typed station route, template then exit, is `RouteOK` in the
 Z10B source `Sz` against its entry blockers) is assembled from
 
-* the typed-label certificate `Tile.Construction.Prefix.GuideFork.stationPiece_routeOK` (the whole odd
-  station through its fork, in the typed odd station system `SL`: labels
-  `Tile.Construction.Prefix.PrefixStructuralReader.Label`, stock `Tile.Construction.Prefix.OddFamily.stationFamily.stock`);
+* the typed-label certificate `Tile.Construction.Prefix.GuideFork.stationPiece_routeOK` (the whole
+  odd station through its fork, in the typed odd station system `SL`: labels
+  `Tile.Construction.Prefix.PrefixStructuralReader.Label`, stock
+  `Tile.Construction.Prefix.OddFamily.stationFamily.stock`);
 * its transport along `physicalSpell` into the String source `Sz`
-  (`Tile.Construction.Family.OwnedAssembly.routeOK_mapTiles_prog`, positions and directions fixed), which needs the
-  base-internal owned law `BaseOwned` (every Z10B source tile receiving a station label on a
-  not-yet-occupied face is a spelled station tile) and the spelling faithfulness `OddFaithful`;
+  (`Tile.Construction.Family.OwnedAssembly.routeOK_mapTiles_prog`, positions and directions fixed),
+  which needs the base-internal owned law `BaseOwned` (every Z10B source tile receiving a station
+  label on a not-yet-occupied face is a spelled station tile) and the spelling faithfulness
+  `OddFaithful`;
 * the exit step `ExitStep`: the local step from the fork to the exit (the next LU, or the
   working-reset head at the final station) in `Sz`.
 
@@ -34,7 +36,8 @@ set_option autoImplicit false
 
 namespace Tile.Construction.Family.OwnedSource
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
 
 open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
 open Tile.ATAM.R5Service (Macro Side)
@@ -168,23 +171,28 @@ theorem spell_mem_Sz {x : PhysicalTile 3 Label} (hx : x ∈ stationFamily.stock)
   exact h2
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
-  (D : Tile.Construction.Model.Witness.R5CodeData Tile.Construction.Platform.TileNumbering.platform Tile.Construction.Platform.TileNumbering.tileIndex code hcode)
+  (D : Tile.Construction.Model.Witness.R5CodeData Tile.Construction.Platform.TileNumbering.platform
+      Tile.Construction.Platform.TileNumbering.tileIndex code hcode)
 
 /-! ## 4. `G2Inst`: the receivers are installed -/
 
 /-- The faces of the side-zero PROBE terminal fork carry no odd-Q6SER-headed label and no `@`
 (two parities, six faces, kernel-decided from the generator). -/
 theorem fork_facesL : ∀ (p : Bool) (d : Direction 3),
-    ∀ l ∈ (Tile.Construction.Prefix.InventoryRepair.sideZeroFork (Tile.Construction.Prefix.ProbeTailForkReplacementDesign.sourceFork p) d).toList,
-      ¬ Tile.Construction.Prefix.NorthStationHeads.HeadInL Tile.Construction.Prefix.NorthStationHeads.oddHeadsL l ∧ '@' ∉ l.toList := by
+    ∀ l ∈ (Tile.Construction.Prefix.InventoryRepair.sideZeroFork
+        (Tile.Construction.Prefix.ProbeTailForkReplacementDesign.sourceFork p) d).toList,
+      ¬ Tile.Construction.Prefix.NorthStationHeads.HeadInL
+          Tile.Construction.Prefix.NorthStationHeads.oddHeadsL l ∧ '@' ∉ l.toList := by
   decide +kernel
 
 theorem fork_faces : ∀ (p : Bool) (d : Direction 3),
-    ∀ l ∈ (Tile.Construction.Prefix.InventoryRepair.sideZeroFork (Tile.Construction.Prefix.ProbeTailForkReplacementDesign.sourceFork p) d).toList,
+    ∀ l ∈ (Tile.Construction.Prefix.InventoryRepair.sideZeroFork
+        (Tile.Construction.Prefix.ProbeTailForkReplacementDesign.sourceFork p) d).toList,
       ¬ HeadIn oddHeads l ∧ '@' ∉ l.toList :=
   fun p d l hl =>
     ⟨fun h => (fork_facesL p d l hl).1
-        (Tile.Construction.Prefix.NorthStationHeads.headInL_of_mem Tile.Construction.Family.OwnedFrameZero.oddHeads_toList h),
+        (Tile.Construction.Prefix.NorthStationHeads.headInL_of_mem
+            Tile.Construction.Family.OwnedFrameZero.oddHeads_toList h),
       (fork_facesL p d l hl).2⟩
 
 end

@@ -30,9 +30,11 @@ open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
 open Tile.Construction.Labels.LabelHead
 
 /-- A literal head separating from both namespaces is foreign. -/
-theorem fg_lit {p : String} (h1 : Tile.Construction.Labels.BFNamespaceCensus.Sep p) (h2 : Tile.Construction.Seed.RootedNative.Sep p) :
+theorem fg_lit {p : String} (h1 : Tile.Construction.Labels.BFNamespaceCensus.Sep p)
+    (h2 : Tile.Construction.Seed.RootedNative.Sep p) :
     Fg p :=
-  Fg.of_stems (Tile.Construction.Labels.BFNamespaceCensus.Stem.lit h1) (Tile.Construction.Seed.RootedNative.Stem.lit h2)
+  Fg.of_stems (Tile.Construction.Labels.BFNamespaceCensus.Stem.lit h1)
+      (Tile.Construction.Seed.RootedNative.Stem.lit h2)
 
 /-- Peel a left-associated spelling down to a foreign head literal. -/
 macro "fg_tac" : tactic =>
@@ -45,7 +47,8 @@ theorem q6_labelSpell_fg (l : Tile.Construction.Prefix.PrefixStructuralReader.La
   cases l with
   | north g =>
     cases g <;>
-      (dsimp only [Tile.Construction.Prefix.Spelling.labelSpell, Tile.Construction.Prefix.Spelling.northPortSpell,
+      (dsimp only [Tile.Construction.Prefix.Spelling.labelSpell,
+          Tile.Construction.Prefix.Spelling.northPortSpell,
         Tile.Construction.Prefix.Spelling.northBase]) <;> fg_tac
   | guide a b port =>
     cases port <;> (dsimp only [Tile.Construction.Prefix.Spelling.labelSpell,
@@ -56,7 +59,8 @@ theorem q6_labelSpell_fg (l : Tile.Construction.Prefix.PrefixStructuralReader.La
     dsimp only [Tile.Construction.Prefix.Spelling.labelSpell]; fg_tac
   | _ => (dsimp only [Tile.Construction.Prefix.Spelling.labelSpell]) <;> fg_tac
 
-theorem physicalSpell_fg (t : PhysicalTile 3 Tile.Construction.Prefix.PrefixStructuralReader.Label) :
+theorem physicalSpell_fg
+    (t : PhysicalTile 3 Tile.Construction.Prefix.PrefixStructuralReader.Label) :
     FgTile (Tile.Construction.Prefix.Spelling.physicalSpell t) := by
   intro e l h
   obtain ⟨a, _, rfl⟩ := Option.map_eq_some_iff.mp h
@@ -78,16 +82,22 @@ theorem q6Moves_fg (column : Fin context.original.bits.length) :
 
 /-! ## Race55 spellings, the P5 seam forks, apex and claim -/
 
-theorem race55_baseSpell_fg (b : Tile.Construction.Race.Race55Source.BaseLabel) : Fg (Tile.Construction.Race.Race55Source.baseSpell b) := by
+theorem race55_baseSpell_fg (b : Tile.Construction.Race.Race55Source.BaseLabel) :
+    Fg (Tile.Construction.Race.Race55Source.baseSpell b) := by
   cases b <;>
-    (dsimp only [Tile.Construction.Race.Race55Source.baseSpell, Tile.Construction.Labels.SourceSpell.rlab, Tile.Construction.Labels.SourceSpell.lab, Tile.Construction.Labels.SourceSpell.chain]) <;>
+    (dsimp only [Tile.Construction.Race.Race55Source.baseSpell,
+        Tile.Construction.Labels.SourceSpell.rlab, Tile.Construction.Labels.SourceSpell.lab,
+        Tile.Construction.Labels.SourceSpell.chain]) <;>
     fg_tac
 
-theorem race55_spell_fg (g : Tile.Construction.Race.Race55Source.Label) : Fg (Tile.Construction.Race.Race55Source.spell g) := by
-  unfold Tile.Construction.Race.Race55Source.spell Tile.Construction.Labels.SourceSpell.side Tile.Construction.Labels.SourceSpell.suffix
+theorem race55_spell_fg (g : Tile.Construction.Race.Race55Source.Label) :
+    Fg (Tile.Construction.Race.Race55Source.spell g) := by
+  unfold Tile.Construction.Race.Race55Source.spell Tile.Construction.Labels.SourceSpell.side
+      Tile.Construction.Labels.SourceSpell.suffix
   exact (race55_baseSpell_fg g.2).append _
 
-theorem race55_gen_fg (i : Tile.Construction.Race.Race55Source.Index) : FgTile (Tile.Construction.Race.Race55Source.stringFamily.gen i) :=
+theorem race55_gen_fg (i : Tile.Construction.Race.Race55Source.Index) :
+    FgTile (Tile.Construction.Race.Race55Source.stringFamily.gen i) :=
   FgTile.lift Tile.Construction.Race.Race55Source.spell race55_spell_fg _
 
 theorem claimTile_fg : FgTile context.claimTile :=
@@ -105,13 +115,17 @@ theorem sideZeroFork_fg {t : PhysicalTile 3 String} (h : FgTile t) :
     exact (h _ a ha).append _
   · exact h e l hl
 
-theorem oldFork_fg (j : Fin 4) (p : Bool) : FgTile (Tile.Construction.Prefix.ProbeTailForkReplacementDesign.oldFork j p) := by
-  unfold Tile.Construction.Prefix.ProbeTailForkReplacementDesign.oldFork Tile.Construction.Prefix.ProbeTailForkReplacementDesign.sourceFork
+theorem oldFork_fg (j : Fin 4) (p : Bool) : FgTile
+    (Tile.Construction.Prefix.ProbeTailForkReplacementDesign.oldFork j p) := by
+  unfold Tile.Construction.Prefix.ProbeTailForkReplacementDesign.oldFork
+      Tile.Construction.Prefix.ProbeTailForkReplacementDesign.sourceFork
   exact (sideZeroFork_fg (FgTile.lift _ race55_baseSpell_fg _)).frame j
 
-theorem seamFork_fg (j : Fin 4) (p : Bool) : FgTile (Tile.Construction.FrameZero.ApexSeamRepair.seamFork j p) := by
+theorem seamFork_fg (j : Fin 4) (p : Bool) : FgTile
+    (Tile.Construction.FrameZero.ApexSeamRepair.seamFork j p) := by
   intro e l hl
-  unfold Tile.Construction.FrameZero.ApexSeamRepair.seamFork Tile.Construction.Prefix.ProbeTailForkReplacementDesign.newFork at hl
+  unfold Tile.Construction.FrameZero.ApexSeamRepair.seamFork
+      Tile.Construction.Prefix.ProbeTailForkReplacementDesign.newFork at hl
   split_ifs at hl
   · cases hl
     exact (race55_spell_fg _).label 2
@@ -142,7 +156,8 @@ theorem reset_resetTile_fg (p : Tile.Construction.Prefix.Stitch.ResetPhase)
       Tile.Construction.Prefix.WorkingReset.namespaceReset]) <;> fg_tac
   have hedge : ∀ k, Fg (Tile.Construction.Prefix.WorkingReset.edge p k) := by
     intro k
-    dsimp only [Tile.Construction.Prefix.WorkingReset.edge, Tile.Construction.Prefix.WorkingReset.namespaceReset]
+    dsimp only [Tile.Construction.Prefix.WorkingReset.edge,
+        Tile.Construction.Prefix.WorkingReset.namespaceReset]
     fg_tac
   intro e l h
   simp only [Tile.Construction.Prefix.WorkingReset.resetTile] at h
@@ -157,7 +172,8 @@ theorem reset_resetFork_fg (first : Bool) :
     ↓reduceIte] at h <;> split_ifs at h <;> simp only [Option.some.injEq] at h
   all_goals subst h
   all_goals (dsimp only [Tile.Construction.Prefix.WorkingReset.firstLabel,
-    Tile.Construction.Prefix.WorkingReset.namespaceReset, Tile.Construction.Prefix.WorkingReset.resetEntry]; fg_tac)
+    Tile.Construction.Prefix.WorkingReset.namespaceReset,
+        Tile.Construction.Prefix.WorkingReset.resetEntry]; fg_tac)
 
 theorem reset_faces_fg (r : Tile.Construction.Prefix.WorkingReset.ResetRole) :
     FgTile (Tile.Construction.Prefix.WorkingReset.faces r) := by
@@ -165,14 +181,20 @@ theorem reset_faces_fg (r : Tile.Construction.Prefix.WorkingReset.ResetRole) :
   · exact reset_resetTile_fg p i
   · exact reset_resetFork_fg first
 
-theorem return_spell_fg (a : Tile.Construction.Prefix.Return.Port) : Fg (Tile.Construction.Prefix.Return.spell a) := by
-  cases a <;> (dsimp only [Tile.Construction.Prefix.Return.spell, Tile.Construction.Prefix.Return.lab]) <;> fg_tac
+theorem return_spell_fg (a : Tile.Construction.Prefix.Return.Port) :
+    Fg (Tile.Construction.Prefix.Return.spell a) := by
+  cases a <;> (dsimp only [Tile.Construction.Prefix.Return.spell,
+                  Tile.Construction.Prefix.Return.lab]) <;> fg_tac
 
-theorem seal_spell_fg (a : Tile.Construction.Prefix.SealLN.Port) : Fg (Tile.Construction.Prefix.SealLN.spell a) := by
-  cases a <;> (dsimp only [Tile.Construction.Prefix.SealLN.spell, Tile.Construction.Prefix.SealLN.oddNamespace,
-    Tile.Construction.Prefix.WorkingReset.resetEntry, Tile.Construction.Prefix.WorkingReset.returnExit]) <;> fg_tac
+theorem seal_spell_fg (a : Tile.Construction.Prefix.SealLN.Port) :
+    Fg (Tile.Construction.Prefix.SealLN.spell a) := by
+  cases a <;> (dsimp only [Tile.Construction.Prefix.SealLN.spell,
+      Tile.Construction.Prefix.SealLN.oddNamespace,
+    Tile.Construction.Prefix.WorkingReset.resetEntry,
+        Tile.Construction.Prefix.WorkingReset.returnExit]) <;> fg_tac
 
-theorem chain_faces_fg (r : Tile.Construction.Passes.Lift.ChainStock.Role) : FgTile (Tile.Construction.Passes.Lift.ChainStock.faces r) := by
+theorem chain_faces_fg (r : Tile.Construction.Passes.Lift.ChainStock.Role) :
+    FgTile (Tile.Construction.Passes.Lift.ChainStock.faces r) := by
   rcases r with r | r | r
   · exact reset_faces_fg r
   · intro e l h
@@ -206,7 +228,8 @@ theorem pmS_fg (s : Fin 4) (x : Q6serGen.CKind × ℤ) :
   exact renderS_fg s (chain_faces_fg r)
 
 theorem routeS_fg (s : Fin 4) :
-    ∀ (xs : List (Q6serGen.CKind × ℤ)), ∀ m ∈ Tile.Construction.Prefix.ProbeTailDrivers.routeS s xs, FgTile m.2
+    ∀ (xs : List (Q6serGen.CKind × ℤ)), ∀ m ∈ Tile.Construction.Prefix.ProbeTailDrivers.routeS s xs,
+        FgTile m.2
   | [], m, hm => by simp [Tile.Construction.Prefix.ProbeTailDrivers.routeS] at hm
   | x :: xs, m, hm => by
       rw [Tile.Construction.Prefix.ProbeTailDrivers.routeS, List.mem_append] at hm

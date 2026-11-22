@@ -54,16 +54,24 @@ theorem guide_receiver_label (μ ν : Mode) (p q : Parity) (s t : DState)
 
 theorem guide_receiver_index (μ : Mode) (p : Parity) (s : DState)
     (i j : Fin 63) (hi : i.val + 1 < 63)
-    (hf : guideTile μ p s j (Tile.Construction.Passes.Fan.StructuralGuide.toward (Tile.Construction.Passes.Fan.StructuralGuide.thisPoint i) (Tile.Construction.Passes.Fan.StructuralGuide.nextPoint i)).opposite =
+    (hf : guideTile μ p s j (Tile.Construction.Passes.Fan.StructuralGuide.toward
+        (Tile.Construction.Passes.Fan.StructuralGuide.thisPoint i)
+        (Tile.Construction.Passes.Fan.StructuralGuide.nextPoint i)).opposite =
       some (.guide μ p s (outgoing i))) : j.val = i.val + 1 := by
-  let d := Tile.Construction.Passes.Fan.StructuralGuide.toward (Tile.Construction.Passes.Fan.StructuralGuide.thisPoint i) (Tile.Construction.Passes.Fan.StructuralGuide.nextPoint i)
+  let d := Tile.Construction.Passes.Fan.StructuralGuide.toward
+      (Tile.Construction.Passes.Fan.StructuralGuide.thisPoint i)
+      (Tile.Construction.Passes.Fan.StructuralGuide.nextPoint i)
   change guideTile μ p s j d.opposite = _ at hf
-  by_cases hin : d.opposite = Tile.Construction.Passes.Fan.StructuralGuide.toward (Tile.Construction.Passes.Fan.StructuralGuide.thisPoint j) (Tile.Construction.Passes.Fan.StructuralGuide.prevPoint j)
+  by_cases hin : d.opposite = Tile.Construction.Passes.Fan.StructuralGuide.toward
+      (Tile.Construction.Passes.Fan.StructuralGuide.thisPoint j)
+      (Tile.Construction.Passes.Fan.StructuralGuide.prevPoint j)
   · rw [hin, guide_incoming_face] at hf
     have h := (Label.guide.inj (Option.some.inj hf)).2.2.2
     have hc := congrArg portCode h
     simpa only [portCode_incoming, portCode_outgoing] using hc
-  · by_cases hout : d.opposite = Tile.Construction.Passes.Fan.StructuralGuide.toward (Tile.Construction.Passes.Fan.StructuralGuide.thisPoint j) (Tile.Construction.Passes.Fan.StructuralGuide.nextPoint j)
+  · by_cases hout : d.opposite = Tile.Construction.Passes.Fan.StructuralGuide.toward
+      (Tile.Construction.Passes.Fan.StructuralGuide.thisPoint j)
+      (Tile.Construction.Passes.Fan.StructuralGuide.nextPoint j)
     · rw [hout, guide_outgoing_face] at hf
       have h := (Label.guide.inj (Option.some.inj hf)).2.2.2
       have hc := congrArg portCode h
@@ -116,7 +124,8 @@ private theorem guideEdgeLabel_false {l g : Tile.Construction.Passes.Delay.Core.
     (hg : isGuideEdge g = true) : False :=
   guideEdgeLabel_ne l g hl hg (Option.some.inj he)
 
-private theorem noGuideEdge_tile2 (d₁ d₂ : Direction 3) (g₁ g₂ : Tile.Construction.Passes.Delay.Core.Label)
+private theorem noGuideEdge_tile2 (d₁ d₂ : Direction 3)
+    (g₁ g₂ : Tile.Construction.Passes.Delay.Core.Label)
     (h₁ : isGuideEdge g₁ = false) (h₂ : isGuideEdge g₂ = false) :
     NoGuideEdge (tile2 d₁ g₁ d₂ g₂) := by
   intro e g hg he
@@ -295,7 +304,8 @@ theorem noGuideEdge_forkTile (μ : Mode) (p : Parity) (s : DState) (b : Bool) :
 
 
 theorem noGuideEdge_roleTile (μ : Mode) (p : Parity) (k : DKey)
-    (r : Tile.Construction.Passes.Delay.StructuralRouteRoles.Role k) : NoGuideEdge (roleTile μ p k r) := by
+    (r : Tile.Construction.Passes.Delay.StructuralRouteRoles.Role k) :
+        NoGuideEdge (roleTile μ p k r) := by
   intro e g hg
   have exclude : ∀ l, isGuideEdge l = false → l ≠ g := by
     intro l hl he
@@ -384,12 +394,14 @@ theorem station_guide_receiver (μ : Mode) (p : Parity) (s : DState)
     have he : guideTile ν q (delta u b).2 j = t := congrArg Prod.snd htile
     rw [← he] at hf ⊢
     obtain ⟨hν, hq, hu⟩ :=
-      Tile.Construction.Passes.Delay.StructuralGuideReceivers.guide_receiver_label ν μ q p (delta u b).2 s
+      Tile.Construction.Passes.Delay.StructuralGuideReceivers.guide_receiver_label ν μ q p
+          (delta u b).2 s
         j e _ (by simpa [e] using hf)
     subst ν
     subst q
     rw [hu] at hf ⊢
-    have hj := Tile.Construction.Passes.Delay.StructuralGuideReceivers.guide_receiver_index μ p s i j hi hf
+    have hj := Tile.Construction.Passes.Delay.StructuralGuideReceivers.guide_receiver_index μ p s i
+        j hi hf
     have hjeq : j = ⟨i.val + 1, hi⟩ := Fin.ext hj
     subst j
     rfl

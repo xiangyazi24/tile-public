@@ -23,7 +23,8 @@ set_option autoImplicit false
 namespace Tile.Construction.Seed.AllFrameStockTransport
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace
 open Tile.Construction.Seed.MacroSeedValid Tile.Construction.Seed.MacroSeedGlue
-open Tile.Construction.Seed.Inventory Tile.Construction.Labels.Inventory Tile.Construction.Family.F0TaggedCore
+open Tile.Construction.Seed.Inventory Tile.Construction.Labels.Inventory
+open Tile.Construction.Family.F0TaggedCore
 open Tile.Construction.Family.SeedTdn12Runtime (SourceRole sourceTile)
 open Tile.Construction.Seed.OddRuntimeTransport (sourceImage)
 
@@ -33,7 +34,8 @@ attribute [local irreducible] Tile.Construction.Family.Inventory.stock
 /-- The catalog/importer compatibility equation: branch `k`'s source image is the
 standard frame image of the side `sideIdx k` it serves. -/
 theorem seedRuntimeImage_eq_sourceImage (k : Fin 4) (u : PhysicalTile 3 String) :
-    Tile.Construction.Family.F0.seedRuntimeImage (Tile.Construction.Seed.MacroSeedLane.sideIdx k) u = sourceImage k u := by
+    Tile.Construction.Family.F0.seedRuntimeImage (Tile.Construction.Seed.MacroSeedLane.sideIdx k)
+        u = sourceImage k u := by
   fin_cases k <;> rfl
 
 /-- Runtime-only numeric labels acquire tag k without entering the private
@@ -148,7 +150,8 @@ theorem productiveSideKey_stock_iff_generator (mask : Fin 4 → Bool) :
     exact sideKey_generator k t ht
   · intro h k hk t ht
     exact Tile.Construction.Platform.TileNumbering.mem_platform_of_mem_old_stock _
-      (Tile.Construction.Family.Inventory.mem_stock_iff_gen.mpr (h k hk t ht)) (sideKey_not_delete6 k t ht)
+      (Tile.Construction.Family.Inventory.mem_stock_iff_gen.mpr (h k hk t ht))
+          (sideKey_not_delete6 k t ht)
 
 #print axioms sideKey_generator
 #print axioms productiveSideKey_generator

@@ -163,8 +163,8 @@ import all Mathlib.Data.Finset.Sigma
 /-!
 # The reader fibre census: the odd Q6SER HEAD launch on `−z`
 
-Target (`Tile.Construction.Prefix.NativeSpell.ReaderFibreCensus`): in every frame `j`, the only installed tile whose
-`−z` face carries the frame-`j` odd Q6SER HEAD launch `label j portLabel`
+Target (`Tile.Construction.Prefix.NativeSpell.ReaderFibreCensus`): in every frame `j`, the only
+installed tile whose `−z` face carries the frame-`j` odd Q6SER HEAD launch `label j portLabel`
 (`portLabel = "c43-r1-north[north17[base,lo[o,o:kQ6SER.HEAD,3]]]"`) is the frame-`j` image of the
 literal Q6D reader `Tile.Construction.Seed.FirstAttach.firstReaderTile`.
 
@@ -172,15 +172,15 @@ literal Q6D reader `Tile.Construction.Seed.FirstAttach.firstReaderTile`.
 
 The census is per family (`Owns j F`), by three arguments.
 
-* **Stems** (`NP.Stem`, `Tile.Construction.Family.AlphabetPresenter`): a label beginning with a literal stem
-  prefix-incomparable with `portLabel` is never a framed `portLabel`.  Every face label of
-  CDPRIME (`c43-r1-RET:`), LEG (`c43-word-`), the ORIGIN_E probe-race and RET-C/D writers
+* **Stems** (`NP.Stem`, `Tile.Construction.Family.AlphabetPresenter`): a label beginning with a
+  literal stem prefix-incomparable with `portLabel` is never a framed `portLabel`.  Every face label
+  of CDPRIME (`c43-r1-RET:`), LEG (`c43-word-`), the ORIGIN_E probe-race and RET-C/D writers
   (`WRITER_ORIGIN_E:`), RACE55 on `−z` (every base port but the fork's `+z` launch), RET and
   RET_SIDE (through the four-way source grammar `ReturnSource.SourceLabel`, the `stripDriver`
   rename and the side rename), and every `−z` label of F (`NP.f_zDown_stem`) is a stem.
-* **ZLabel** (`Tile.Construction.Seed.ClosureZLabels`): the target is a `ZLabel`; FUP, FAN, Q6ESTITCH, CBP and
-  Q6E carry no `ZLabel` on any face (`*_noZFace`, CBP and Q6E under their codebook facts).
-  SEED and DRP (`seedClosure`) carry no north-namespace label on `−z`
+* **ZLabel** (`Tile.Construction.Seed.ClosureZLabels`): the target is a `ZLabel`; FUP, FAN,
+  Q6ESTITCH, CBP and Q6E carry no `ZLabel` on any face (`*_noZFace`, CBP and Q6E under their
+  codebook facts). SEED and DRP (`seedClosure`) carry no north-namespace label on `−z`
   (`not_seedClosure_of_zDown`).  The gates and the ORIGIN_E gate and seal have a blank `−z`.
 * **Owners**: Q6D (two literal keys) and Z10B.  Frames turn about the `z` axis
   (`rot_zm`).  A frame-`k` label `label k a` with `a` ending in `]` equals `label j portLabel`
@@ -192,9 +192,11 @@ The census is per family (`Owns j F`), by three arguments.
 
 ## Carried (one field per generated table, `ReaderTables`)
 
-* `cbp`: `Tile.Construction.Seed.RootedNative.CBPCodebookNamespaced` (the four generated SELECT codebooks);
+* `cbp`: `Tile.Construction.Seed.RootedNative.CBPCodebookNamespaced` (the four generated SELECT
+  codebooks);
 * `q6e`: `Tile.Construction.Family.AlphabetPresenter.Q6ECodebookZStem` (the generated Q6E codebook);
-* `leg`: the 74-key literal LEG table `Tile.Construction.Family.FamiliesSmall.legKeys` spells every face in `c43-word-`.
+* `leg`: the 74-key literal LEG table `Tile.Construction.Family.FamiliesSmall.legKeys` spells every
+  face in `c43-word-`.
 
 No `sorry`, `axiom` or `native_decide`; `decide` only on literal strings, one literal key, and
 the fixed frame digits.
@@ -205,7 +207,8 @@ set_option autoImplicit false
 namespace Tile.Construction.Prefix.ReaderCensus
 
 -- keep the generated inventory opaque; membership goes through the Inventory API.
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace
 open Tile.Checker.TreeStock (xm xp ym yp zm zp)
@@ -216,7 +219,8 @@ open Tile.Construction.Family.AlphabetPresenter.NP (Stem Sep)
 /-! ## 1. The target and the frame calculus -/
 
 /-- The target label of frame `j`: the framed odd Q6SER HEAD launch. -/
-def tgt (j : Fin 4) : String := Tile.Construction.Frames.Frozen.label j Tile.Construction.Labels.DRPString.portLabel
+def tgt (j : Fin 4) : String := Tile.Construction.Frames.Frozen.label j
+    Tile.Construction.Labels.DRPString.portLabel
 
 /-- The reader of frame `j`: the frame image of the literal Q6D odd HEAD LU. -/
 def readerT (j : Fin 4) : PhysicalTile 3 String :=
@@ -230,7 +234,8 @@ def Owns (j : Fin 4) (F : Tile.Construction.Family.Family String) : Prop :=
 def ZmFree (j : Fin 4) (F : Tile.Construction.Family.Family String) : Prop :=
   ∀ (i : F.Index) (l : String), F.gen i zm = some l → l ≠ tgt j
 
-theorem owns_of_free {j : Fin 4} {F : Tile.Construction.Family.Family String} (h : ZmFree j F) : Owns j F := by
+theorem owns_of_free {j : Fin 4} {F : Tile.Construction.Family.Family String} (h : ZmFree j F) :
+    Owns j F := by
   intro t ht he
   obtain ⟨i, rfl⟩ := Tile.Construction.Family.Family.mem_stock.mp ht
   exact absurd rfl (h i _ he)
@@ -241,12 +246,14 @@ theorem free_of_stem {j : Fin 4} {F : Tile.Construction.Family.Family String}
   fun i l hl => (h i l hl).not_port j
 
 /-- A family with no `ZLabel` on any face is free: the target is a `ZLabel`. -/
-theorem free_of_noZFace {j : Fin 4} {F : Tile.Construction.Family.Family String} (h : NoZFace F) : ZmFree j F := by
+theorem free_of_noZFace {j : Fin 4} {F : Tile.Construction.Family.Family String} (h : NoZFace F) :
+    ZmFree j F := by
   intro i l hl he
   exact h i zm l hl (he ▸ Or.inr ⟨j, Or.inr rfl⟩)
 
 /-- Frames turn about the `z` axis. -/
-theorem rot_zm (j : Fin 4) : (Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow j.val)).symm zm = zm := by
+theorem rot_zm (j : Fin 4) : (Tile.Construction.Family.FrameAction.dirPerm
+    (Tile.Construction.Native.QT.rhoPow j.val)).symm zm = zm := by
   fin_cases j <;> rfl
 
 /-- `ℓ` ends with a closing bracket. -/
@@ -273,7 +280,8 @@ theorem label_last (k : Fin 4) (a : String) :
 /-- **Frame separation.**  Two framed labels whose sources end in `]` agree only in one frame
 and with one source: the last character of a framed label is the frame digit or `]`. -/
 theorem cross {k j : Fin 4} {a b : String} (ha : EndsBr a) (hb : EndsBr b)
-    (h : Tile.Construction.Frames.Frozen.label k a = Tile.Construction.Frames.Frozen.label j b) : k = j ∧ a = b := by
+    (h : Tile.Construction.Frames.Frozen.label k a = Tile.Construction.Frames.Frozen.label j b) :
+        k = j ∧ a = b := by
   by_cases hkj : k = j
   · subst hkj
     exact ⟨rfl, Tile.Construction.Frames.Frozen.label_injective k h⟩
@@ -296,7 +304,8 @@ theorem port_spell : Tile.Construction.Labels.DRPString.portLabel =
 
 /-! ## 2. Blank `−z`: BGATE, BGATE_SIDE, ORIGIN_E gate and seal -/
 
-theorem owns_of_blank {j : Fin 4} {F : Tile.Construction.Family.Family String} (h : ∀ t ∈ F.stock, t zm = none) :
+theorem owns_of_blank {j : Fin 4} {F : Tile.Construction.Family.Family String}
+    (h : ∀ t ∈ F.stock, t zm = none) :
     Owns j F := by
   intro t ht he
   rw [h t ht] at he
@@ -309,7 +318,8 @@ theorem bgate_owns (j k : Fin 4) : Owns j (r5Inventory.family (.bgate k)) := by
   · have hk' : k = 0 := Fin.ext hk
     subst k
     change t ∈ Tile.Construction.Family.FamiliesSmall.bgateFamily.stock at ht
-    simp only [Tile.Construction.Family.FamiliesSmall.bgateFamily, Tile.Construction.Family.Family.stock_ofList, List.mem_toFinset,
+    simp only [Tile.Construction.Family.FamiliesSmall.bgateFamily,
+        Tile.Construction.Family.Family.stock_ofList, List.mem_toFinset,
       List.mem_cons, List.not_mem_nil, or_false] at ht
     subst t
     rfl
@@ -331,7 +341,8 @@ theorem originGate_owns (j k : Fin 4) : Owns j (r5Inventory.family (.originGate 
   apply owns_of_blank
   intro t ht
   change t ∈ (Tile.Construction.Family.OriginE.gate k).stock at ht
-  simp only [Tile.Construction.Family.OriginE.gate, Tile.Construction.Family.Family.stock_ofList, List.mem_toFinset,
+  simp only [Tile.Construction.Family.OriginE.gate, Tile.Construction.Family.Family.stock_ofList,
+      List.mem_toFinset,
     List.mem_cons, List.not_mem_nil, or_false] at ht
   subst t
   exact Tile.Construction.Prefix.Lo3ForeignBoundary.originGate_blank k
@@ -340,7 +351,8 @@ theorem originSeal_owns (j k : Fin 4) : Owns j (r5Inventory.family (.originSeal 
   apply owns_of_blank
   intro t ht
   change t ∈ (Tile.Construction.Family.OriginE.sealFamily k).stock at ht
-  simp only [Tile.Construction.Family.OriginE.sealFamily, Tile.Construction.Family.Family.stock_ofList, List.mem_toFinset,
+  simp only [Tile.Construction.Family.OriginE.sealFamily,
+      Tile.Construction.Family.Family.stock_ofList, List.mem_toFinset,
     List.mem_cons, List.not_mem_nil, or_false] at ht
   subst t
   exact Tile.Construction.Prefix.Lo3ForeignBoundary.originSeal_blank k
@@ -349,7 +361,8 @@ theorem originSeal_owns (j k : Fin 4) : Owns j (r5Inventory.family (.originSeal 
 
 theorem seed_owns (j : Fin 4) : Owns j (r5Inventory.family .seed) := by
   intro t ht he
-  exact (Tile.Construction.Seed.RootedNative.not_seedClosure_of_zDown t _ he (tgt_char7 j) (Or.inl ht)).elim
+  exact (Tile.Construction.Seed.RootedNative.not_seedClosure_of_zDown t _ he (tgt_char7 j)
+      (Or.inl ht)).elim
 
 theorem drp_owns (j k : Fin 4) : Owns j (r5Inventory.family (.drp k)) := by
   intro t ht he
@@ -367,7 +380,8 @@ theorem fan_owns (j side : Fin 4) : Owns j (r5Inventory.family (.fan side)) :=
 theorem q6eStitch_owns (j k : Fin 4) : Owns j (r5Inventory.family (.q6eStitch k)) :=
   owns_of_free (free_of_noZFace (Tile.Construction.Family.AlphabetPresenter.q6eStitch_noZFace k))
 
-theorem cbp_owns (hcb : Tile.Construction.Seed.RootedNative.CBPCodebookNamespaced) (j side : Fin 4) :
+theorem cbp_owns (hcb : Tile.Construction.Seed.RootedNative.CBPCodebookNamespaced)
+    (j side : Fin 4) :
     Owns j (r5Inventory.family (.cbp side)) :=
   owns_of_free (free_of_noZFace (Tile.Construction.Family.AlphabetPresenter.cbp_noZFace hcb side))
 
@@ -376,11 +390,14 @@ theorem q6e_owns (hq : Tile.Construction.Family.AlphabetPresenter.Q6ECodebookZSt
   owns_of_free (free_of_noZFace (Tile.Construction.Family.AlphabetPresenter.q6e_noZFace hq k))
 
 theorem f_owns (j k : Fin 4) : Owns j (r5Inventory.family (.f k)) :=
-  owns_of_free (free_of_stem fun i l hl => Tile.Construction.Family.AlphabetPresenter.NP.f_zDown_stem k i l hl)
+  owns_of_free
+      (free_of_stem fun i l hl => Tile.Construction.Family.AlphabetPresenter.NP.f_zDown_stem k i l
+      hl)
 
 /-! ## 5. Stems: CDPRIME, LEG, ORIGIN_E writers -/
 
-theorem stem_lit {p : String} (h : Tile.Construction.Family.AlphabetPresenter.NP.Sep p) (rest : String) :
+theorem stem_lit {p : String} (h : Tile.Construction.Family.AlphabetPresenter.NP.Sep p)
+    (rest : String) :
     Stem (p ++ rest) :=
   (Tile.Construction.Family.AlphabetPresenter.NP.Stem.lit h).append rest
 
@@ -388,28 +405,33 @@ theorem cdprime_owns (j k : Fin 4) : Owns j (r5Inventory.family (.cdprime k)) :=
   apply owns_of_free
   apply free_of_stem
   intro i l h
-  change Tile.Construction.Frames.Frozen.tile k (Tile.Construction.Labels.CDprimeString.base.gen i) zm = some l at h
+  change Tile.Construction.Frames.Frozen.tile k (Tile.Construction.Labels.CDprimeString.base.gen i)
+      zm = some l at h
   rw [Tile.Construction.Frames.Frozen.tile_apply] at h
   obtain ⟨x, hs, hl⟩ := Option.map_eq_some_iff.mp h
   change Tile.Construction.Labels.CDprimeSourceSpell.stringFamily.gen i _ = some x at hs
-  obtain ⟨p, _, hp⟩ := Tile.Construction.Labels.CDprimeSourceSpell.stringFamily_faceLabelsIn i _ x hs
+  obtain ⟨p, _, hp⟩ := Tile.Construction.Labels.CDprimeSourceSpell.stringFamily_faceLabelsIn i _ x
+      hs
   obtain ⟨rest, hrest⟩ := Tile.Construction.Seed.RootedNative.cdprime_base_prefix p
   have hl' : l = "c43-r1-RET:" ++ (rest ++ Tile.Construction.Frames.Frozen.suffix k) := by
     rw [← hl, Tile.Construction.Frames.Frozen.label, ← hp, hrest, String.append_assoc]
   rw [hl']
   exact stem_lit (by decide) _
 
-/-- **The LEG table fact** (generated data, `Tile.Construction.Family.FamiliesSmall.legKeys`, 74 literal keys): every
-face of every key is spelled in the `c43-word-` namespace. -/
+/-- **The LEG table fact** (generated data, `Tile.Construction.Family.FamiliesSmall.legKeys`, 74
+literal keys): every face of every key is spelled in the `c43-word-` namespace. -/
 def LegKeysWord : Prop :=
   ∀ t ∈ Tile.Construction.Family.FamiliesSmall.legKeys, ∀ (e : Direction 3) (l : String),
     t e = some l → l.toList.take 9 = ("c43-word-" : String).toList
 
-theorem leg_prefix (hleg : LegKeysWord) (i : Tile.Construction.Family.FamiliesSmall.legFamily.Index) (e : Direction 3)
+theorem leg_prefix (hleg : LegKeysWord) (i : Tile.Construction.Family.FamiliesSmall.legFamily.Index)
+    (e : Direction 3)
     (l : String) (h : Tile.Construction.Family.FamiliesSmall.legFamily.gen i e = some l) :
     ∃ rest, l = "c43-word-" ++ rest := by
-  have hmem : Tile.Construction.Family.FamiliesSmall.legFamily.gen i ∈ Tile.Construction.Family.FamiliesSmall.legKeys := by
-    have hm := Tile.Construction.Family.Family.gen_mem_stock Tile.Construction.Family.FamiliesSmall.legFamily i
+  have hmem : Tile.Construction.Family.FamiliesSmall.legFamily.gen i ∈
+      Tile.Construction.Family.FamiliesSmall.legKeys := by
+    have hm := Tile.Construction.Family.Family.gen_mem_stock
+        Tile.Construction.Family.FamiliesSmall.legFamily i
     unfold Tile.Construction.Family.FamiliesSmall.legFamily at hm
     rwa [Tile.Construction.Family.Family.stock_ofList, List.mem_toFinset] at hm
   have htake := hleg _ hmem e l h
@@ -435,7 +457,8 @@ theorem leg_owns (hleg : LegKeysWord) (j k : Fin 4) : Owns j (r5Inventory.family
     apply owns_of_free
     apply free_of_stem
     intro i l h
-    change Tile.Construction.Frames.Frozen.tile k (Tile.Construction.Family.FamiliesSmall.legFamily.gen i) zm = some l at h
+    change Tile.Construction.Frames.Frozen.tile k
+        (Tile.Construction.Family.FamiliesSmall.legFamily.gen i) zm = some l at h
     rw [Tile.Construction.Frames.Frozen.tile_apply] at h
     obtain ⟨x, hs, hl⟩ := Option.map_eq_some_iff.mp h
     obtain ⟨rest, hrest⟩ := leg_prefix hleg i _ x hs
@@ -453,7 +476,8 @@ theorem originProbeRace_owns (j k : Fin 4) : Owns j (r5Inventory.family (.origin
   unfold Tile.Construction.Family.OriginE.rotate at h
   simp only [Option.map_eq_some_iff] at h
   obtain ⟨x, hx, hl⟩ := h
-  simp only [Tile.Construction.Family.OriginE.taggedFamily, Tile.Construction.Family.Family.map, Function.comp_apply,
+  simp only [Tile.Construction.Family.OriginE.taggedFamily, Tile.Construction.Family.Family.map,
+      Function.comp_apply,
     GlueLift.liftTile_apply, Option.map_eq_some_iff] at hx
   obtain ⟨s0, _, hs0⟩ := hx
   have hl' : l = "WRITER_ORIGIN_E:" ++
@@ -509,9 +533,11 @@ theorem race_base_stem (b : BaseLabel) (hb : ∀ p, b ≠ .launchNorth p) :
       Tile.Construction.Labels.SourceSpell.rlab fam args =
         "c43-r1-" ++ fam ++ "[" ++ (String.intercalate "," args ++ "]") := by
     intro fam args
-    simp [Tile.Construction.Labels.SourceSpell.rlab, Tile.Construction.Labels.SourceSpell.lab, String.append_assoc]
+    simp [Tile.Construction.Labels.SourceSpell.rlab, Tile.Construction.Labels.SourceSpell.lab,
+        String.append_assoc]
   have hch : ∀ (c : Tile.Construction.Labels.SourceSpell.ChainFamily) (k : Nat),
-      Tile.Construction.Labels.SourceSpell.chain c k = "c43-r1-ret[" ++ (c.tupleText ++ "," ++ toString k ++ "]") := by
+      Tile.Construction.Labels.SourceSpell.chain c k = "c43-r1-ret[" ++
+          (c.tupleText ++ "," ++ toString k ++ "]") := by
     intro c k
     unfold Tile.Construction.Labels.SourceSpell.chain
     rw [hrlab]
@@ -552,12 +578,15 @@ theorem race55_owns (j k : Fin 4) : Owns j (r5Inventory.family (.race55 k)) := b
   apply owns_of_free
   apply free_of_stem
   intro i l h
-  obtain ⟨g, ⟨r, hr⟩, hl⟩ := Tile.Construction.Labels.LabelOwnershipRace55.installed_sound k i zm l h
-  have hz : (Tile.Construction.Race.Race55Source.rot g.1).symm ((Tile.Construction.Race.Race55Source.rot k).symm zm) = zm := by
+  obtain ⟨g, ⟨r, hr⟩, hl⟩ := Tile.Construction.Labels.LabelOwnershipRace55.installed_sound k i zm l
+      h
+  have hz : (Tile.Construction.Race.Race55Source.rot g.1).symm
+      ((Tile.Construction.Race.Race55Source.rot k).symm zm) = zm := by
     rw [rot_zm, rot_zm]
   rw [hz] at hr
   have hs : Stem (Tile.Construction.Race.Race55Source.spell g) := by
-    unfold Tile.Construction.Race.Race55Source.spell Tile.Construction.Labels.SourceSpell.side Tile.Construction.Labels.SourceSpell.suffix
+    unfold Tile.Construction.Race.Race55Source.spell Tile.Construction.Labels.SourceSpell.side
+        Tile.Construction.Labels.SourceSpell.suffix
     exact (race_base_stem g.2 (port_not_launch hr rfl)).append _
   rw [← hl]
   exact hs.append _
@@ -595,11 +624,13 @@ theorem HStem.append {s : String} (h : HStem s) (x : String) : HStem (s ++ x) :=
 theorem strip_ret (c tail : String) (hc : c.toByteArray.size = 1)
     (h0 : c.toByteArray[0]? ≠ ("c43-r1-RET:" : String).toByteArray[0]?)
     (hne : "c43-r1-RET:" ++ (c ++ tail) ≠ "c43-r1-PRB:win-climb[in]") :
-    ∃ rest, Tile.Construction.Return.SourceDecomposition.stripDriver ("c43-r1-RET:" ++ (c ++ tail)) =
+    ∃ rest, Tile.Construction.Return.SourceDecomposition.stripDriver
+        ("c43-r1-RET:" ++ (c ++ tail)) =
       ("c43-r1-" ++ c) ++ rest := by
   unfold Tile.Construction.Return.SourceDecomposition.stripDriver
   rw [if_neg hne]
-  obtain ⟨rest, hr⟩ := Tile.Construction.Return.RetReplacePrefix.replace_hit_keep "c43-r1-RET:" c tail "c43-r1-"
+  obtain ⟨rest, hr⟩ := Tile.Construction.Return.RetReplacePrefix.replace_hit_keep "c43-r1-RET:" c
+      tail "c43-r1-"
     (by decide) (noStart1 c hc h0)
   exact ⟨rest, by rw [hr, String.append_assoc]⟩
 
@@ -611,14 +642,16 @@ theorem ret_ne_prb (x : String) : "c43-r1-RET:" ++ x ≠ "c43-r1-PRB:win-climb[i
   exact absurd hc (by decide)
 
 /-- **Every stripped RET source label is an `HStem`.** -/
-theorem strip_hstem (a : SourceLabel) : HStem (Tile.Construction.Return.SourceDecomposition.stripDriver a.spell) := by
+theorem strip_hstem (a : SourceLabel) :
+    HStem (Tile.Construction.Return.SourceDecomposition.stripDriver a.spell) := by
   cases a with
   | prbClimb =>
     refine ⟨"c43-r1-w", "in-climb[in]", by decide, by decide, ?_⟩
     simp only [SourceLabel.spell, Tile.Construction.Return.SourceDecomposition.stripDriver, if_pos]
     decide
   | retWire body =>
-    have he : SourceLabel.spell (.retWire body) = "c43-r1-RET:" ++ ("r" ++ ("et[" ++ (body ++ "]"))) := by
+    have he : SourceLabel.spell (.retWire body) = "c43-r1-RET:" ++
+        ("r" ++ ("et[" ++ (body ++ "]"))) := by
       simp only [SourceLabel.spell, ← String.append_assoc]
       rfl
     rw [he]
@@ -647,10 +680,12 @@ theorem spell_stem (a : SourceLabel) : Stem a.spell := by
   | seedLink => exact Tile.Construction.Family.AlphabetPresenter.NP.Stem.lit (by decide)
   | centre => exact Tile.Construction.Family.AlphabetPresenter.NP.Stem.lit (by decide)
 
-theorem sourceName_stem (k : Fin 290) : Stem (Tile.Construction.Return.SourceDecomposition.sourceName k) :=
+theorem sourceName_stem (k : Fin 290) :
+    Stem (Tile.Construction.Return.SourceDecomposition.sourceName k) :=
   spell_stem (Tile.Construction.Return.RoleData.decode k)
 
-theorem repairName_hstem (k : Fin 290) : HStem (Tile.Construction.Return.SourceDecomposition.repairName k) :=
+theorem repairName_hstem (k : Fin 290) :
+    HStem (Tile.Construction.Return.SourceDecomposition.repairName k) :=
   (strip_hstem (Tile.Construction.Return.RoleData.decode k)).append "#side0"
 
 set_option backward.isDefEq.respectTransparency false in
@@ -658,8 +693,11 @@ theorem ret_owns (j k : Fin 4) : Owns j (r5Inventory.family (.ret k)) := by
   apply owns_of_free
   apply free_of_stem
   intro i l h
-  change (Tile.Construction.Frames.Frozen.family k Tile.Construction.Return.SourceDecomposition.base).gen i zm = some l at h
-  simp only [Tile.Construction.Frames.Frozen.family, Tile.Construction.Family.Family.map, Function.comp_apply, Tile.Construction.Frames.Frozen.tile_apply,
+  change
+      (Tile.Construction.Frames.Frozen.family k
+      Tile.Construction.Return.SourceDecomposition.base).gen i zm = some l at h
+  simp only [Tile.Construction.Frames.Frozen.family, Tile.Construction.Family.Family.map,
+      Function.comp_apply, Tile.Construction.Frames.Frozen.tile_apply,
     Option.map_eq_some_iff] at h
   obtain ⟨x, hx, hl⟩ := h
   rw [← hl, Tile.Construction.Frames.Frozen.label]
@@ -667,7 +705,8 @@ theorem ret_owns (j k : Fin 4) : Owns j (r5Inventory.family (.ret k)) := by
   cases i with
   | inl i =>
     change Tile.Construction.Return.SourceDecomposition.native255.gen i _ = some x at hx
-    simp only [Tile.Construction.Return.SourceDecomposition.native255, Tile.Construction.Family.Family.map, Function.comp_apply,
+    simp only [Tile.Construction.Return.SourceDecomposition.native255,
+        Tile.Construction.Family.Family.map, Function.comp_apply,
       GlueLift.liftTile_apply, Option.map_eq_some_iff] at hx
     obtain ⟨m, _, hm⟩ := hx
     rw [← hm]
@@ -679,12 +718,17 @@ theorem ret_owns (j k : Fin 4) : Owns j (r5Inventory.family (.ret k)) := by
     exact (repairName_hstem m).stem
 
 theorem sideLabel_stem (s : Fin 4) (k : Fin 290) :
-    Stem (Tile.Construction.Return.Side.sideLabel s (Tile.Construction.Return.SourceDecomposition.repairName k)) := by
+    Stem
+        (Tile.Construction.Return.Side.sideLabel s
+        (Tile.Construction.Return.SourceDecomposition.repairName k)) := by
   obtain ⟨p, rest, hp, hh, he⟩ := strip_hstem (Tile.Construction.Return.RoleData.decode k)
-  have hsplit : Tile.Construction.Return.SourceDecomposition.repairName k = p ++ (rest ++ "#side0") := by
-    change Tile.Construction.Return.SourceDecomposition.stripDriver (Tile.Construction.Return.RoleData.decode k).spell ++ "#side0" = _
+  have hsplit : Tile.Construction.Return.SourceDecomposition.repairName k = p ++
+      (rest ++ "#side0") := by
+    change Tile.Construction.Return.SourceDecomposition.stripDriver
+        (Tile.Construction.Return.RoleData.decode k).spell ++ "#side0" = _
     rw [he, String.append_assoc]
-  obtain ⟨tail', ht⟩ := Tile.Construction.Labels.ProbeTailStringReplacePrefix.replace_prefix_of_first_byte p
+  obtain ⟨tail', ht⟩ :=
+      Tile.Construction.Labels.ProbeTailStringReplacePrefix.replace_prefix_of_first_byte p
     (rest ++ "#side0") "#side0" ("#side" ++ toString s.val) (by decide) hh
   unfold Tile.Construction.Return.Side.sideLabel
   rw [hsplit, ht]
@@ -697,13 +741,16 @@ theorem retSide_owns (j : Fin 4) (s : Fin 3) (k : Fin 4) :
   apply free_of_stem
   intro i l h
   change (Tile.Construction.Frames.Frozen.family k
-      (Tile.Construction.Return.Side.sideBase (Tile.Construction.Return.Side.sideOfId s))).gen i zm = some l at h
-  simp only [Tile.Construction.Frames.Frozen.family, Tile.Construction.Family.Family.map, Function.comp_apply, Tile.Construction.Frames.Frozen.tile_apply,
+      (Tile.Construction.Return.Side.sideBase (Tile.Construction.Return.Side.sideOfId s))).gen i
+          zm = some l at h
+  simp only [Tile.Construction.Frames.Frozen.family, Tile.Construction.Family.Family.map,
+      Function.comp_apply, Tile.Construction.Frames.Frozen.tile_apply,
     Option.map_eq_some_iff] at h
   obtain ⟨x, hx, hl⟩ := h
   rw [← hl, Tile.Construction.Frames.Frozen.label]
   apply Stem.append
-  simp only [Tile.Construction.Return.Side.sideBase, Tile.Construction.Family.Family.map, Function.comp_apply,
+  simp only [Tile.Construction.Return.Side.sideBase, Tile.Construction.Family.Family.map,
+      Function.comp_apply,
     Tile.Construction.Return.Side.sideTile, Option.map_eq_some_iff] at hx
   obtain ⟨y, hy, hxy⟩ := hx
   obtain ⟨m, hm⟩ := Tile.Construction.Seed.RootedNative.repair194_exists_k i _ y hy
@@ -716,7 +763,8 @@ end Ret
 
 theorem q6d_stock (k : Fin 4) (t : PhysicalTile 3 String)
     (ht : t ∈ (r5Inventory.family (.q6d k)).stock) :
-    ∃ u ∈ Tile.Construction.Family.FamiliesSmall.q6dFamily.stock, t = Tile.Construction.Frames.Frozen.tile k u := by
+    ∃ u ∈ Tile.Construction.Family.FamiliesSmall.q6dFamily.stock, t =
+        Tile.Construction.Frames.Frozen.tile k u := by
   change t ∈ (if k.val = 0 then Tile.Construction.Family.FamiliesSmall.q6dFamily
     else Tile.Construction.Frames.FrozenFamilies.frame .q6d k).stock at ht
   by_cases hk : k.val = 0
@@ -728,7 +776,8 @@ theorem q6d_stock (k : Fin 4) (t : PhysicalTile 3 String)
     obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp ht
     exact ⟨u, hu, rfl⟩
 
-theorem mk_zm (a b c d e f : Option String) : Tile.Construction.Family.FamiliesSmall.mk a b c d e f zm = e := by
+theorem mk_zm (a b c d e f : Option String) : Tile.Construction.Family.FamiliesSmall.mk a b c d e f
+    zm = e := by
   simp [Tile.Construction.Family.FamiliesSmall.mk, xm, xp, ym, yp, zm]
 
 /-- **Q6D**: the even key's `−z` label is the even launch (not the target in any frame); the odd
@@ -738,16 +787,19 @@ theorem q6d_owns (j k : Fin 4) : Owns j (r5Inventory.family (.q6d k)) := by
   obtain ⟨u, hu, rfl⟩ := q6d_stock k t ht
   rw [Tile.Construction.Frames.Frozen.tile_apply, rot_zm] at he
   obtain ⟨a, ha, hla⟩ := Option.map_eq_some_iff.mp he
-  simp only [Tile.Construction.Family.FamiliesSmall.q6dFamily, Tile.Construction.Family.Family.stock_ofList, List.mem_toFinset,
+  simp only [Tile.Construction.Family.FamiliesSmall.q6dFamily,
+      Tile.Construction.Family.Family.stock_ofList, List.mem_toFinset,
     Tile.Construction.Family.FamiliesSmall.q6dKeys, List.mem_cons, List.not_mem_nil, or_false] at hu
   rcases hu with rfl | rfl
   · rw [mk_zm] at ha
     cases ha
-    obtain ⟨_, h2⟩ := cross (b := Tile.Construction.Labels.DRPString.portLabel) (by decide) portLabel_endsBr hla
+    obtain ⟨_, h2⟩ := cross (b := Tile.Construction.Labels.DRPString.portLabel) (by decide)
+        portLabel_endsBr hla
     exact absurd h2 (by decide)
   · rw [mk_zm] at ha
     cases ha
-    obtain ⟨rfl, -⟩ := cross (b := Tile.Construction.Labels.DRPString.portLabel) (by decide) portLabel_endsBr hla
+    obtain ⟨rfl, -⟩ := cross (b := Tile.Construction.Labels.DRPString.portLabel) (by decide)
+        portLabel_endsBr hla
     rfl
 
 /-! ## 9. The owner Z10B: every source `−z` label is a stem or ends in `]` -/
@@ -756,23 +808,29 @@ theorem q6d_owns (j k : Fin 4) : Owns j (r5Inventory.family (.q6d k)) := by
 def Good (l : String) : Prop := Stem l ∨ EndsBr l
 
 macro "stem_tac" : tactic =>
-  `(tactic| repeat (first | exact Tile.Construction.Family.AlphabetPresenter.NP.Stem.lit (by decide) |
+  `(tactic| repeat (first | exact Tile.Construction.Family.AlphabetPresenter.NP.Stem.lit
+                              (by decide) |
     apply Tile.Construction.Family.AlphabetPresenter.NP.Stem.append))
 
 section Z10B
 
 
-theorem leg_stem (l : Tile.Construction.Labels.LegSource.Label) : Stem (Tile.Construction.Labels.LegSource.spell l) := by
-  cases l <;> (try (rename_i b; cases b)) <;> simp only [Tile.Construction.Labels.LegSource.spell] <;> stem_tac
+theorem leg_stem (l : Tile.Construction.Labels.LegSource.Label) :
+    Stem (Tile.Construction.Labels.LegSource.spell l) := by
+  cases
+      l <;> (try (rename_i b; cases
+              b)) <;> simp only [Tile.Construction.Labels.LegSource.spell] <;> stem_tac
 
 theorem root_stem : Stem Tile.Construction.FrameZero.Seed.privateRootGlue := by
   (dsimp only [Tile.Construction.FrameZero.Seed.privateRootGlue]; try simp only [])
   stem_tac
 
 /-- The seed block: LEG word ports and the private DROP7 root glue, on every face. -/
-theorem seed_stem (τ : PhysicalTile 3 String) (ht : τ ∈ Tile.Construction.FrameZero.Seed.family.stock)
+theorem seed_stem (τ : PhysicalTile 3 String) (ht : τ ∈
+    Tile.Construction.FrameZero.Seed.family.stock)
     (e : Direction 3) (l : String) (hl : τ e = some l) : Stem l := by
-  have hleg (r : Tile.Construction.Labels.LegSource.Role) (h : Tile.Construction.Labels.LegSource.tile r e = some l) :
+  have hleg (r : Tile.Construction.Labels.LegSource.Role)
+      (h : Tile.Construction.Labels.LegSource.tile r e = some l) :
       Stem l := by
     obtain ⟨m, rfl⟩ := Tile.Construction.Labels.LegSource.tile_face r e _ h
     exact leg_stem m
@@ -781,7 +839,8 @@ theorem seed_stem (τ : PhysicalTile 3 String) (ht : τ ∈ Tile.Construction.Fr
   rcases ht with ((hs | hc) | hp) | hr
   · obtain ⟨r, _, _, rfl⟩ := (Tile.Construction.FrameZero.Seed.mem_support_stock τ).mp hs
     exact hleg r hl
-  · rw [Tile.Construction.FrameZero.Seed.controllerFamily, Tile.Construction.Family.Family.stock_ofList] at hc
+  · rw [Tile.Construction.FrameZero.Seed.controllerFamily,
+      Tile.Construction.Family.Family.stock_ofList] at hc
     simp only [List.mem_toFinset, List.mem_map] at hc
     obtain ⟨r, _, rfl⟩ := hc
     exact hleg r hl
@@ -789,47 +848,69 @@ theorem seed_stem (τ : PhysicalTile 3 String) (ht : τ ∈ Tile.Construction.Fr
     subst τ
     rcases e with ⟨axis, sign⟩
     fin_cases axis <;> cases sign <;>
-      simp [Tile.Construction.FrameZero.Seed.predecessorTile, Tile.Construction.Family.FamiliesSmall.mk, xm, xp, ym, yp, zm] at hl
+      simp [Tile.Construction.FrameZero.Seed.predecessorTile,
+          Tile.Construction.Family.FamiliesSmall.mk, xm, xp, ym, yp, zm] at hl
     all_goals (subst hl; exact leg_stem .predecessor)
   · rw [Tile.Construction.FrameZero.Seed.mem_root_stock] at hr
     subst τ
     rcases e with ⟨axis, sign⟩
     fin_cases axis <;> cases sign <;>
-      simp [Tile.Construction.FrameZero.Seed.rootTile, Tile.Construction.Family.FamiliesSmall.mk, xm, xp, ym, yp, zm] at hl
+      simp [Tile.Construction.FrameZero.Seed.rootTile, Tile.Construction.Family.FamiliesSmall.mk,
+          xm, xp, ym, yp, zm] at hl
     all_goals (subst hl; exact root_stem)
 
-theorem q6_label_e (l : Tile.Construction.Prefix.PrefixStructuralReader.Label) : EndsBr (Tile.Construction.Prefix.Spelling.labelSpell l) := by
+theorem q6_label_e (l : Tile.Construction.Prefix.PrefixStructuralReader.Label) :
+    EndsBr (Tile.Construction.Prefix.Spelling.labelSpell l) := by
   cases l with
   | north g =>
-    cases g <;> (dsimp only [Tile.Construction.Prefix.Spelling.labelSpell, Tile.Construction.Prefix.Spelling.northPortSpell, Tile.Construction.Prefix.Spelling.northBase]; try simp only []) <;> endsbr_tac
+    cases g <;> (dsimp only [Tile.Construction.Prefix.Spelling.labelSpell,
+                    Tile.Construction.Prefix.Spelling.northPortSpell,
+                    Tile.Construction.Prefix.Spelling.northBase]; try simp only []) <;> endsbr_tac
   | guide a b port =>
-    cases port <;> (dsimp only [Tile.Construction.Prefix.Spelling.labelSpell, Tile.Construction.Prefix.Spelling.guidePortSpell]; try simp only []) <;> endsbr_tac
-  | _ => (dsimp only [Tile.Construction.Prefix.Spelling.labelSpell]; try simp only []) <;> endsbr_tac
+    cases port <;> (dsimp only [Tile.Construction.Prefix.Spelling.labelSpell,
+                    Tile.Construction.Prefix.Spelling.guidePortSpell]; try
+                    simp only []) <;> endsbr_tac
+  | _ => (dsimp only [Tile.Construction.Prefix.Spelling.labelSpell]; try
+          simp only []) <;> endsbr_tac
 
 theorem probe_label_e (l : Tile.Construction.Prefix.ProbeReader.Label) :
     EndsBr (Tile.Construction.Prefix.ProbeReader.labelSpell l) := by
   cases l with
   | north g =>
-    cases g <;> (dsimp only [Tile.Construction.Prefix.ProbeReader.labelSpell, Tile.Construction.Prefix.ProbeReader.northPortSpell, Tile.Construction.Prefix.ProbeReader.northBase]; try simp only []) <;> endsbr_tac
+    cases g <;> (dsimp only [Tile.Construction.Prefix.ProbeReader.labelSpell,
+                    Tile.Construction.Prefix.ProbeReader.northPortSpell,
+                    Tile.Construction.Prefix.ProbeReader.northBase]; try
+                    simp only []) <;> endsbr_tac
   | guide a b port =>
-    cases port <;> (dsimp only [Tile.Construction.Prefix.ProbeReader.labelSpell, Tile.Construction.Prefix.ProbeReader.guidePortSpell]; try simp only []) <;> endsbr_tac
-  | _ => (dsimp only [Tile.Construction.Prefix.ProbeReader.labelSpell]; try simp only []) <;> endsbr_tac
+    cases port <;> (dsimp only [Tile.Construction.Prefix.ProbeReader.labelSpell,
+                    Tile.Construction.Prefix.ProbeReader.guidePortSpell]; try
+                    simp only []) <;> endsbr_tac
+  | _ => (dsimp only [Tile.Construction.Prefix.ProbeReader.labelSpell]; try
+          simp only []) <;> endsbr_tac
 
-theorem reset_namespace_e (l : String) : EndsBr (Tile.Construction.Prefix.WorkingReset.namespaceReset l) := by
+theorem reset_namespace_e (l : String) :
+    EndsBr (Tile.Construction.Prefix.WorkingReset.namespaceReset l) := by
   (dsimp only [Tile.Construction.Prefix.WorkingReset.namespaceReset]; try simp only [])
   endsbr_tac
 
 theorem reset_first_e (a : Tile.Construction.Prefix.Stitch.ResetPhase) :
     EndsBr (Tile.Construction.Prefix.WorkingReset.firstLabel a) := by
-  cases a <;> (dsimp only [Tile.Construction.Prefix.WorkingReset.firstLabel, Tile.Construction.Prefix.WorkingReset.resetEntry, Tile.Construction.Prefix.WorkingReset.namespaceReset]; try simp only []) <;> endsbr_tac
+  cases a <;> (dsimp only [Tile.Construction.Prefix.WorkingReset.firstLabel,
+                  Tile.Construction.Prefix.WorkingReset.resetEntry,
+                  Tile.Construction.Prefix.WorkingReset.namespaceReset]; try
+                  simp only []) <;> endsbr_tac
 
 theorem reset_final_e (a : Tile.Construction.Prefix.Stitch.ResetPhase) :
     EndsBr (Tile.Construction.Prefix.WorkingReset.finalLabel a) := by
-  cases a <;> (dsimp only [Tile.Construction.Prefix.WorkingReset.finalLabel, Tile.Construction.Prefix.WorkingReset.returnEntry, Tile.Construction.Prefix.WorkingReset.namespaceReset]; try simp only []) <;> endsbr_tac
+  cases a <;> (dsimp only [Tile.Construction.Prefix.WorkingReset.finalLabel,
+                  Tile.Construction.Prefix.WorkingReset.returnEntry,
+                  Tile.Construction.Prefix.WorkingReset.namespaceReset]; try
+                  simp only []) <;> endsbr_tac
 
 theorem reset_edge_e (a : Tile.Construction.Prefix.Stitch.ResetPhase) (k : Nat) :
     EndsBr (Tile.Construction.Prefix.WorkingReset.edge a k) := by
-  (dsimp only [Tile.Construction.Prefix.WorkingReset.edge, Tile.Construction.Prefix.WorkingReset.namespaceReset]; try simp only [])
+  (dsimp only [Tile.Construction.Prefix.WorkingReset.edge,
+      Tile.Construction.Prefix.WorkingReset.namespaceReset]; try simp only [])
   endsbr_tac
 
 theorem reset_role_e (r : Tile.Construction.Prefix.WorkingReset.ResetRole) (e : Direction 3)
@@ -837,7 +918,8 @@ theorem reset_role_e (r : Tile.Construction.Prefix.WorkingReset.ResetRole) (e : 
   cases r with
   | inl pi =>
     obtain ⟨a, i⟩ := pi
-    simp only [Tile.Construction.Prefix.WorkingReset.faces, Tile.Construction.Prefix.WorkingReset.resetTile] at h
+    simp only [Tile.Construction.Prefix.WorkingReset.faces,
+        Tile.Construction.Prefix.WorkingReset.resetTile] at h
     split_ifs at h <;> simp only [Option.some.injEq] at h
     all_goals subst h
     all_goals first
@@ -846,7 +928,8 @@ theorem reset_role_e (r : Tile.Construction.Prefix.WorkingReset.ResetRole) (e : 
       | with_reducible exact reset_edge_e _ _
   | inr b =>
     cases b <;>
-      simp only [Tile.Construction.Prefix.WorkingReset.faces, Tile.Construction.Prefix.WorkingReset.resetFork,
+      simp only [Tile.Construction.Prefix.WorkingReset.faces,
+          Tile.Construction.Prefix.WorkingReset.resetFork,
         Bool.false_eq_true, ↓reduceIte] at h <;>
       split_ifs at h <;> simp only [Option.some.injEq] at h
     all_goals subst h
@@ -854,8 +937,10 @@ theorem reset_role_e (r : Tile.Construction.Prefix.WorkingReset.ResetRole) (e : 
       | with_reducible exact reset_first_e _
       | with_reducible exact reset_namespace_e _
 
-theorem return_port_e (a : Tile.Construction.Prefix.Return.Port) : EndsBr (Tile.Construction.Prefix.Return.spell a) := by
-  cases a <;> (dsimp only [Tile.Construction.Prefix.Return.spell, Tile.Construction.Prefix.Return.lab]; try simp only []) <;> endsbr_tac
+theorem return_port_e (a : Tile.Construction.Prefix.Return.Port) :
+    EndsBr (Tile.Construction.Prefix.Return.spell a) := by
+  cases a <;> (dsimp only [Tile.Construction.Prefix.Return.spell,
+                  Tile.Construction.Prefix.Return.lab]; try simp only []) <;> endsbr_tac
 
 theorem probe_reset_port_e (a : Tile.Construction.Prefix.ProbeResetLN.Port) :
     EndsBr (Tile.Construction.Prefix.ProbeResetLN.spell a) := by
@@ -863,10 +948,14 @@ theorem probe_reset_port_e (a : Tile.Construction.Prefix.ProbeResetLN.Port) :
   | launch b => exact probe_label_e (.north (.lo (!b) .head 3))
   | _ => (dsimp only [Tile.Construction.Prefix.ProbeResetLN.spell]; try simp only []); endsbr_tac
 
-theorem seal_port_e (a : Tile.Construction.Prefix.SealLN.Port) : EndsBr (Tile.Construction.Prefix.SealLN.spell a) := by
+theorem seal_port_e (a : Tile.Construction.Prefix.SealLN.Port) :
+    EndsBr (Tile.Construction.Prefix.SealLN.spell a) := by
   cases a with
   | launch => exact probe_label_e (.north (.lo false .head 3))
-  | _ => (dsimp only [Tile.Construction.Prefix.SealLN.spell, Tile.Construction.Prefix.SealLN.oddNamespace, Tile.Construction.Prefix.WorkingReset.resetEntry, Tile.Construction.Prefix.WorkingReset.returnExit]; try simp only []); endsbr_tac
+  | _ => (dsimp only [Tile.Construction.Prefix.SealLN.spell,
+          Tile.Construction.Prefix.SealLN.oddNamespace,
+          Tile.Construction.Prefix.WorkingReset.resetEntry,
+          Tile.Construction.Prefix.WorkingReset.returnExit]; try simp only []); endsbr_tac
 
 /-- The six core components: every `−z` label ends in `]`.  The PROBE side-zero repair keeps
 `−z`. -/
@@ -884,13 +973,15 @@ theorem core_e (i : Tile.Construction.FrameZero.Core.coreFamily.Index) (l : Stri
   · obtain ⟨r, hr⟩ := Tile.Construction.Prefix.Return.recipe.gen_surjective i
     change Tile.Construction.Prefix.Return.recipe.gen i zm = some l at h
     rw [← hr] at h
-    change (Tile.Construction.Prefix.Return.typedFaces r zm).map Tile.Construction.Prefix.Return.spell = some l at h
+    change (Tile.Construction.Prefix.Return.typedFaces r zm).map
+        Tile.Construction.Prefix.Return.spell = some l at h
     obtain ⟨m, _, rfl⟩ := Option.map_eq_some_iff.mp h
     exact return_port_e m
   · obtain ⟨r, hr⟩ := Tile.Construction.Prefix.SealLN.recipe.gen_surjective i
     change Tile.Construction.Prefix.SealLN.recipe.gen i zm = some l at h
     rw [← hr] at h
-    change (Tile.Construction.Prefix.SealLN.typedFaces r zm).map Tile.Construction.Prefix.SealLN.spell = some l at h
+    change (Tile.Construction.Prefix.SealLN.typedFaces r zm).map
+        Tile.Construction.Prefix.SealLN.spell = some l at h
     obtain ⟨m, _, rfl⟩ := Option.map_eq_some_iff.mp h
     exact seal_port_e m
   · have he : (Tile.Construction.FrameZero.Probe.stationFamily.gen i) zm =
@@ -908,7 +999,8 @@ theorem core_e (i : Tile.Construction.FrameZero.Core.coreFamily.Index) (l : Stri
     exact probe_reset_port_e m
 
 /-- **Every `−z` label of the Z10B source base is a stem or ends in `]`.** -/
-theorem base_good (u : PhysicalTile 3 String) (hu : u ∈ Tile.Construction.FrameZero.Z10BStructural.base.stock)
+theorem base_good (u : PhysicalTile 3 String) (hu : u ∈
+    Tile.Construction.FrameZero.Z10BStructural.base.stock)
     (a : String) (ha : u zm = some a) : Good a := by
   rcases (Tile.Construction.FrameZero.Z10BStructural.mem_base_stock u).mp hu with hs | hd | hc
   · exact Or.inl (seed_stem u hs zm a ha)
@@ -922,14 +1014,16 @@ end Z10B
 `portLabel` on `−z` in the same frame (`cross`), and that source fibre is the odd HEAD LU. -/
 theorem z10b_owns (j k : Fin 4) : Owns j (r5Inventory.family (.z10b k)) := by
   intro t ht he
-  change t ∈ (Tile.Construction.Frames.Frozen.family k Tile.Construction.FrameZero.Z10BStructural.base).stock at ht
+  change t ∈ (Tile.Construction.Frames.Frozen.family k
+      Tile.Construction.FrameZero.Z10BStructural.base).stock at ht
   rw [Tile.Construction.Frames.Frozen.stock_family] at ht
   obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp ht
   rw [Tile.Construction.Frames.Frozen.tile_apply, rot_zm] at he
   obtain ⟨a, ha, hla⟩ := Option.map_eq_some_iff.mp he
   rcases base_good u hu a ha with hs | hb
   · exact absurd hla ((hs.append (Tile.Construction.Frames.Frozen.suffix k)).not_port j)
-  · obtain ⟨rfl, rfl⟩ := cross (b := Tile.Construction.Labels.DRPString.portLabel) hb portLabel_endsBr hla
+  · obtain ⟨rfl, rfl⟩ := cross (b := Tile.Construction.Labels.DRPString.portLabel) hb
+      portLabel_endsBr hla
     have hm : u ∈ Tile.Construction.FrameZero.Z10BStructural.base.fibre zm
         (some (Tile.Construction.Prefix.Spelling.labelSpell (.north (.lo true .head 3)))) :=
       Tile.Construction.Family.Family.mem_fibre.mpr ⟨hu, by rw [ha, port_spell]⟩
@@ -941,11 +1035,13 @@ theorem z10b_owns (j k : Fin 4) : Owns j (r5Inventory.family (.z10b k)) := by
 
 /-- **The carried generated-table facts**, one field per table. -/
 structure ReaderTables : Prop where
-  /-- The four generated SELECT codebooks (`Tile.Construction.Family.SelectSpelling.{even,odd}{Templates,Private}`)
-  are namespaced (`Tile.Construction.Seed.RootedNative.CBPCodebookNamespaced`). -/
+  /-- The four generated SELECT codebooks
+  (`Tile.Construction.Family.SelectSpelling.{even,odd}{Templates,Private}`) are namespaced
+  (`Tile.Construction.Seed.RootedNative.CBPCodebookNamespaced`). -/
   cbp : Tile.Construction.Seed.RootedNative.CBPCodebookNamespaced
-  /-- The generated Q6E codebook `Tile.Construction.Prefix.EvenLabelData.labelAt` has a `ZLabel`-separating stem on
-  every entry (`Tile.Construction.Family.AlphabetPresenter.Q6ECodebookZStem`). -/
+  /-- The generated Q6E codebook `Tile.Construction.Prefix.EvenLabelData.labelAt` has a
+  `ZLabel`-separating stem on every entry
+  (`Tile.Construction.Family.AlphabetPresenter.Q6ECodebookZStem`). -/
   q6e : Tile.Construction.Family.AlphabetPresenter.Q6ECodebookZStem
   /-- The 74-key literal LEG table spells every face in `c43-word-` (`LegKeysWord`). -/
   leg : LegKeysWord
@@ -983,16 +1079,20 @@ theorem census (h : ReaderTables) (j : Fin 4) (t : PhysicalTile 3 String)
 
 /-- The frame-`j` launch spelled by `Tile.Construction.Family.F0TaggedCore.render` is the target. -/
 theorem render_tgt (j : Fin 4) :
-    Tile.Construction.Family.F0TaggedCore.render ("c43-r1-north[north17[base,lo[o,o:kQ6SER.HEAD,3]]]", j) = tgt j := by
+    Tile.Construction.Family.F0TaggedCore.render
+        ("c43-r1-north[north17[base,lo[o,o:kQ6SER.HEAD,3]]]", j) = tgt j := by
   fin_cases j <;> decide
 
-/-- **`Tile.Construction.Prefix.NativeSpell.ReaderFibreCensus`, unfolded** (its `loHead` literal, its `readerTile j =
-Tile.Construction.Frames.Frozen.tile j Tile.Construction.Seed.FirstAttach.firstReaderTile`), from the three table facts. -/
+/-- **`Tile.Construction.Prefix.NativeSpell.ReaderFibreCensus`, unfolded** (its `loHead` literal,
+its `readerTile j = Tile.Construction.Frames.Frozen.tile j
+Tile.Construction.Seed.FirstAttach.firstReaderTile`), from the three table facts. -/
 theorem readerFibreCensus_unfolded (h : ReaderTables) :
-    ∀ (j : Fin 4) (t : PhysicalTile 3 String), t ∈ Tile.Construction.Labels.Inventory.r5Inventory.stock →
+    ∀ (j : Fin 4) (t : PhysicalTile 3 String), t ∈
+        Tile.Construction.Labels.Inventory.r5Inventory.stock →
       t Tile.Checker.TreeStock.zm = some (Tile.Construction.Family.F0TaggedCore.render
         ("c43-r1-north[north17[base,lo[o,o:kQ6SER.HEAD,3]]]", j)) →
-      t = Tile.Construction.Frames.Frozen.tile j Tile.Construction.Seed.FirstAttach.firstReaderTile := by
+      t = Tile.Construction.Frames.Frozen.tile j
+          Tile.Construction.Seed.FirstAttach.firstReaderTile := by
   intro j t ht he
   rw [render_tgt] at he
   exact census h j t ht he

@@ -17,7 +17,8 @@ namespace Tile.Construction.Passes.Delay.RouteDriver
 open Tile.ATAM Tile.Geometry Tile.Checker.TreeStock Tile.Checker.FiniteSingletonTrace
 open Tile.Construction.Passes.Driver
 open Tile.Construction.Passes.Delay.Control Tile.Construction.Passes.Delay.Core
-open Tile.Construction.Passes.Delay.StructuralRouteGeometry Tile.Construction.Passes.Delay.StructuralRoutePrefix
+open Tile.Construction.Passes.Delay.StructuralRouteGeometry
+open Tile.Construction.Passes.Delay.StructuralRoutePrefix
 open Tile.Construction.Passes.Delay.StructuralRouteContinuation
 open Tile.Construction.Passes.Delay.SegmentGeometry Tile.Construction.Passes.Delay.SegmentRoute
 open Tile.Construction.Passes.Delay.SegmentStarts Tile.Construction.Passes.Delay.SegmentIndexed

@@ -15,8 +15,8 @@ public import Tile.Construction.Family.SeedFrozenRoots
 
 The eventual static bundle for the native S1 decoder is classifier-in-X,
 `Tile.Construction.Seed.Closure.XEntryOnlyUp`, `Tile.Construction.Seed.Closure.SeedPortsClosed`, and
-`Tile.Construction.Seed.Rooted.SeedOnGate`. The final closure X must contain the source SEED family and be established
-independently of the decoder's answer. This first component identifies
+`Tile.Construction.Seed.Rooted.SeedOnGate`. The final closure X must contain the source SEED family
+and be established independently of the decoder's answer. This first component identifies
 the native emitted centre with one source constructor and derives its family
 membership. The target code may have any number of tile types; only its seed
 is required to contain the one tile expected by `seedOfSeedC`.
@@ -37,7 +37,8 @@ open Tile.Construction.Seed.CodeBuilderSeedDecoder
 /-- Only the two vertical private bonds occur on a normalized source
 SEED constructor's downward face. Masks and source roles remain symbolic. -/
 private theorem source_zm_label (i : Tile.Construction.Family.Seed.rawFamily.Index) (ℓ : String)
-    (hℓ : GlueLift.liftTile Tile.Construction.Family.Seed.normalize (Tile.Construction.Family.Seed.rawFamily.gen i)
+    (hℓ : GlueLift.liftTile Tile.Construction.Family.Seed.normalize
+        (Tile.Construction.Family.Seed.rawFamily.gen i)
       Tile.Checker.TreeStock.zm = some ℓ) :
     ℓ = "SEED:zm" ∨ ℓ = "SEED:zp" := by
   /- Reduce the physical `zm` face once, before unfolding any constructor. -/
@@ -136,13 +137,16 @@ theorem seedFamily_zm_label (τ : TileType 3 (GluePort String))
     (hτ : τ ∈ Tile.Construction.Family.SeedFrozenRoots.seedFamily.stock) (ℓ : String)
     (hℓ : τ Tile.Checker.TreeStock.zm = some ℓ) :
     ℓ = "SEED:zm" ∨ ℓ = "SEED:zp" := by
-  rw [Tile.Construction.Family.SeedFrozenRoots.seedFamily, Tile.Construction.Family.Family.stock_union] at hτ
+  rw [Tile.Construction.Family.SeedFrozenRoots.seedFamily,
+      Tile.Construction.Family.Family.stock_union] at hτ
   rcases Finset.mem_union.mp hτ with hτ | hτ
   · rw [Tile.Construction.Family.Seed.seedFamily_eq] at hτ
     rcases Tile.Construction.Family.Family.mem_stock.mp hτ with ⟨i, rfl⟩
     exact source_zm_label i ℓ hℓ
-  · change τ ∈ ([Tile.Construction.Family.SeedFrozenRoots.tdnRoot 0, Tile.Construction.Family.SeedFrozenRoots.tdnRoot 1,
-      Tile.Construction.Family.SeedFrozenRoots.oddRoot 0, Tile.Construction.Family.SeedFrozenRoots.oddRoot 1].toFinset) at hτ
+  · change τ ∈ ([Tile.Construction.Family.SeedFrozenRoots.tdnRoot 0,
+      Tile.Construction.Family.SeedFrozenRoots.tdnRoot 1,
+      Tile.Construction.Family.SeedFrozenRoots.oddRoot 0,
+          Tile.Construction.Family.SeedFrozenRoots.oddRoot 1].toFinset) at hτ
     simp only [List.mem_toFinset, List.mem_cons, List.not_mem_nil, or_false] at hτ
     rcases hτ with rfl | rfl | rfl | rfl
     all_goals

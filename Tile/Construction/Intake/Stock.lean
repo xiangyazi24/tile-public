@@ -17,9 +17,10 @@ import Tile.Construction.Intake.TailLaws
 script `I(c)` of a receiver context is a tile of the actual repaired stock
 U* = `Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock`, family by family:
 
-* Q6: the framed spelled odd station roles (`Tile.Construction.Prefix.StationContact.frame_mem_star`);
-* CHAIN, PROBE stations and reset: `Tile.Construction.Prefix.ProbeTailDrivers.renderS s u` with `u` a
-  structural source tile of a non-F family of the pre-repair inventory. The
+* Q6: the framed spelled odd station roles
+  (`Tile.Construction.Prefix.StationContact.frame_mem_star`);
+* CHAIN, PROBE stations and reset: `Tile.Construction.Prefix.ProbeTailDrivers.renderS s u` with `u`
+  a structural source tile of a non-F family of the pre-repair inventory. The
   generic step (`seam_mem_star`) is: `seamRepairAll T` lies in the seam
   inventory (image of `seamRepairAll`), and it is not a deleted DELAY tile:
   either `T` is no old fork and is fixed (then `T` is in a foreign family), or
@@ -32,19 +33,28 @@ No stock, catalogue or state enumeration. -/
 set_option autoImplicit false
 namespace Tile.Construction.Intake.Stock
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Progress.CaseHeadNoClaim
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Progress.CaseHeadNoClaim
 open Tile.Checker.FiniteSingletonTrace (PhysicalMove PhysicalTile)
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 theorem seam_eq : Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam =
-    Tile.Construction.FrameZero.ApexSeamRepair.mapInventory Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll Tile.Construction.Labels.Inventory.r5Inventory := by
+    Tile.Construction.FrameZero.ApexSeamRepair.mapInventory
+        Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll
+        Tile.Construction.Labels.Inventory.r5Inventory := by
   unfold Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
   rfl
 
@@ -55,35 +65,47 @@ variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.
 /-- The seam repair of a pre-repair tile lies in the seam inventory. -/
 theorem seam_mem_U5 {f : Tile.Construction.Labels.Inventory.Fam} {T : PhysicalTile 3 String}
     (hT : T ∈ (Tile.Construction.Labels.Inventory.r5Inventory.family f).stock) :
-    Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll T ∈ Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock := by
+    Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll T ∈
+        Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock := by
   rw [seam_eq,Tile.Construction.FrameZero.ApexSeamRepair.stock_mapInventory]
   exact Finset.mem_image_of_mem _ (Tile.Construction.Family.Inventory.mem_stock.mpr ⟨f,hT⟩)
 
 /-- The seam repair of a tile of a non-F family is not a deleted DELAY tile. -/
-theorem seam_not_E {f : Tile.Construction.Labels.Inventory.Fam} (hf : Tile.Construction.Passes.Delay.DepositOldBoundary.NonF f)
-    {T : PhysicalTile 3 String} (hT : T ∈ (Tile.Construction.Labels.Inventory.r5Inventory.family f).stock) :
-    Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll T ∉ Tile.Construction.Passes.Delay.DepositRepairStock.E := by
-  by_cases h : ∃ (k : Fin 4) (p : Bool), T = Tile.Construction.Prefix.ProbeTailForkReplacementDesign.oldFork k p
+theorem seam_not_E {f : Tile.Construction.Labels.Inventory.Fam}
+    (hf : Tile.Construction.Passes.Delay.DepositOldBoundary.NonF f)
+    {T : PhysicalTile 3 String} (hT : T ∈ (Tile.Construction.Labels.Inventory.r5Inventory.family
+        f).stock) :
+    Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll T ∉
+        Tile.Construction.Passes.Delay.DepositRepairStock.E := by
+  by_cases h : ∃ (k : Fin 4) (p : Bool), T =
+      Tile.Construction.Prefix.ProbeTailForkReplacementDesign.oldFork k p
   · obtain ⟨k,p,rfl⟩ := h
     rw [Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll_oldFork]
     intro hE
-    obtain ⟨e,μ,q,ph,b,f',z,n,j,he⟩ := Tile.Construction.Passes.Delay.DepositSignature.E_has_dlyx _ hE
+    obtain ⟨e,μ,q,ph,b,f',z,n,j,he⟩ := Tile.Construction.Passes.Delay.DepositSignature.E_has_dlyx _
+        hE
     exact Tile.Construction.Passes.Delay.DepositProbeTailBoundary.query_ne_seamFork _ j k p e he
   · push Not at h
     rw [Tile.Construction.Probe.SeamRepairTransport.seamRepairAll_fixed_of_ne T h]
-    exact Tile.Construction.Seed.Seed.foreign_not_E _ (Tile.Construction.Passes.Delay.DepositOldBoundary.nonF_foreign f hf) T hT
+    exact Tile.Construction.Seed.Seed.foreign_not_E _
+        (Tile.Construction.Passes.Delay.DepositOldBoundary.nonF_foreign f hf) T hT
 
 /-- **The seam step**: the seam repair of a tile of a non-F family is a U* tile. -/
-theorem seam_mem_star {f : Tile.Construction.Labels.Inventory.Fam} (hf : Tile.Construction.Passes.Delay.DepositOldBoundary.NonF f)
-    {T : PhysicalTile 3 String} (hT : T ∈ (Tile.Construction.Labels.Inventory.r5Inventory.family f).stock) :
-    Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll T ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock :=
-  Tile.Construction.Passes.Delay.DepositRepairStock.old_mem_star _ (seam_mem_U5 hT) (seam_not_E hf hT)
+theorem seam_mem_star {f : Tile.Construction.Labels.Inventory.Fam}
+    (hf : Tile.Construction.Passes.Delay.DepositOldBoundary.NonF f)
+    {T : PhysicalTile 3 String} (hT : T ∈ (Tile.Construction.Labels.Inventory.r5Inventory.family
+        f).stock) :
+    Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll T ∈
+        Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock :=
+  Tile.Construction.Passes.Delay.DepositRepairStock.old_mem_star _ (seam_mem_U5 hT)
+      (seam_not_E hf hT)
 
 /-! ## 2. Q6 -/
 
 theorem q6_mem_star (c : ReceiverContext code) (column : Fin c.original.bits.length)
     (i : Fin (c.q6Moves column).length) :
-    ((c.q6Moves column).get i).2 ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock := by
+    ((c.q6Moves column).get i).2 ∈
+        Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock := by
   have hm : (c.q6Moves column).get i ∈ c.q6Moves column := List.get_mem _ _
   generalize (c.q6Moves column).get i = m at hm ⊢
   unfold ReceiverContext.q6Moves at hm
@@ -97,8 +119,10 @@ theorem q6_mem_star (c : ReceiverContext code) (column : Fin c.original.bits.len
 A serial RACE55 role has at most two ports, an old fork three, so the role is
 no old fork and the seam repair fixes it. -/
 
-theorem serial_cover (di do_ : Direction 3) (li lo : Tile.Construction.Race.Race55Source.BaseLabel) :
-    Tile.Construction.Passes.Delay.DepositRepairStock.PortCover (Tile.Construction.Race.Race55Source.serial di do_ li lo) := by
+theorem serial_cover (di do_ : Direction 3) (li lo :
+    Tile.Construction.Race.Race55Source.BaseLabel) :
+    Tile.Construction.Passes.Delay.DepositRepairStock.PortCover
+        (Tile.Construction.Race.Race55Source.serial di do_ li lo) := by
   refine ⟨di,do_,fun e he => ?_⟩
   unfold Tile.Construction.Race.Race55Source.serial at he
   by_cases h1 : e = di
@@ -108,7 +132,8 @@ theorem serial_cover (di do_ : Direction 3) (li lo : Tile.Construction.Race.Race
     · simp [h1,h2] at he
 
 theorem native_cover (r : Tile.Construction.Race.Race55Source.Role) (hr : ∀ p, r ≠ .fork p) :
-    Tile.Construction.Passes.Delay.DepositRepairStock.PortCover (Tile.Construction.Race.Race55Source.nativeTile r) := by
+    Tile.Construction.Passes.Delay.DepositRepairStock.PortCover
+        (Tile.Construction.Race.Race55Source.nativeTile r) := by
   cases r with
   | fork p => exact absurd rfl (hr p)
   | apex p k => exact serial_cover _ _ _ _
@@ -118,20 +143,30 @@ theorem native_cover (r : Tile.Construction.Race.Race55Source.Role) (hr : ∀ p,
 
 theorem race_face (s : Fin 4) (r : Tile.Construction.Race.Race55Source.Role) (d : Direction 3) :
     Tile.Construction.Race.Race55Source.stringFamily.gen (s,r) d =
-      (Tile.Construction.Race.Race55Source.nativeTile r ((Tile.Construction.Race.Race55Source.rot s).symm d)).map
+      (Tile.Construction.Race.Race55Source.nativeTile r ((Tile.Construction.Race.Race55Source.rot
+          s).symm d)).map
         (fun g => Tile.Construction.Race.Race55Source.spell (s,g)) := by
-  simp [Tile.Construction.Race.Race55Source.stringFamily, Tile.Construction.Family.Family.lift, Tile.Construction.Family.Family.map, GlueLift.liftTile_apply,
-    Tile.Construction.Race.Race55Source.typedFamily, Tile.Construction.Race.Race55Source.typedTile, Option.map_map, Function.comp_def]
+  simp [Tile.Construction.Race.Race55Source.stringFamily, Tile.Construction.Family.Family.lift,
+      Tile.Construction.Family.Family.map, GlueLift.liftTile_apply,
+    Tile.Construction.Race.Race55Source.typedFamily, Tile.Construction.Race.Race55Source.typedTile,
+        Option.map_map, Function.comp_def]
 
-theorem race_cover (s : Fin 4) (r : Tile.Construction.Race.Race55Source.Role) (hr : ∀ p, r ≠ .fork p) :
+theorem race_cover (s : Fin 4) (r : Tile.Construction.Race.Race55Source.Role)
+    (hr : ∀ p, r ≠ .fork p) :
     Tile.Construction.Passes.Delay.DepositRepairStock.PortCover
-      (Tile.Construction.Frames.Frozen.tile 2 (Tile.Construction.Race.Race55Source.stringFamily.gen (s,r))) := by
+      (Tile.Construction.Frames.Frozen.tile 2 (Tile.Construction.Race.Race55Source.stringFamily.gen
+          (s,r))) := by
   obtain ⟨a,b,h⟩ := native_cover r hr
-  refine ⟨Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow (2 : Fin 4).val) (Tile.Construction.Race.Race55Source.rot s a),
-    Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow (2 : Fin 4).val) (Tile.Construction.Race.Race55Source.rot s b),fun e he => ?_⟩
+  refine ⟨Tile.Construction.Family.FrameAction.dirPerm
+      (Tile.Construction.Native.QT.rhoPow (2 : Fin 4).val)
+      (Tile.Construction.Race.Race55Source.rot s a),
+    Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow
+        (2 : Fin 4).val) (Tile.Construction.Race.Race55Source.rot s b),fun e he => ?_⟩
   rw [Tile.Construction.Frames.Frozen.tile_apply,race_face] at he
-  have he' : Tile.Construction.Race.Race55Source.nativeTile r ((Tile.Construction.Race.Race55Source.rot s).symm
-      ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow (2 : Fin 4).val)).symm e)) ≠ none := by
+  have he' : Tile.Construction.Race.Race55Source.nativeTile r
+      ((Tile.Construction.Race.Race55Source.rot s).symm
+      ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow
+          (2 : Fin 4).val)).symm e)) ≠ none := by
     intro hn
     rw [hn] at he
     exact he rfl
@@ -144,28 +179,38 @@ theorem race_cover (s : Fin 4) (r : Tile.Construction.Race.Race55Source.Role) (h
     exact h'
 
 theorem race_mem (s : Fin 4) (r : Tile.Construction.Race.Race55Source.Role) :
-    Tile.Construction.Frames.Frozen.tile 2 (Tile.Construction.Race.Race55Source.stringFamily.gen (s,r)) ∈
+    Tile.Construction.Frames.Frozen.tile 2 (Tile.Construction.Race.Race55Source.stringFamily.gen
+        (s,r)) ∈
       (Tile.Construction.Labels.Inventory.r5Inventory.family (.race55 2)).stock := by
-  have hs := Tile.Construction.Family.Family.gen_mem_stock Tile.Construction.Race.Race55Source.stringFamily (s,r)
+  have hs := Tile.Construction.Family.Family.gen_mem_stock
+      Tile.Construction.Race.Race55Source.stringFamily (s,r)
   have hf := Tile.Construction.Frames.Frozen.mem_stock_image (j := (2 : Fin 4)) hs
   change _ ∈ (if (2 : Fin 4).val = 0 then Tile.Construction.Race.Race55Source.stringFamily
-    else Tile.Construction.Frames.Frozen.family 2 Tile.Construction.Race.Race55Source.stringFamily).stock
+    else Tile.Construction.Frames.Frozen.family 2
+            Tile.Construction.Race.Race55Source.stringFamily).stock
   simpa using hf
 
 /-- **A serial RACE55 role of frame 2 is a U* tile.** -/
-theorem race_mem_star (s : Fin 4) (r : Tile.Construction.Race.Race55Source.Role) (hr : ∀ p, r ≠ .fork p) :
-    Tile.Construction.Frames.Frozen.tile 2 (Tile.Construction.Race.Race55Source.stringFamily.gen (s,r)) ∈
+theorem race_mem_star (s : Fin 4) (r : Tile.Construction.Race.Race55Source.Role)
+    (hr : ∀ p, r ≠ .fork p) :
+    Tile.Construction.Frames.Frozen.tile 2 (Tile.Construction.Race.Race55Source.stringFamily.gen
+        (s,r)) ∈
       Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock := by
-  have hfix : Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll (Tile.Construction.Frames.Frozen.tile 2 (Tile.Construction.Race.Race55Source.stringFamily.gen (s,r))) =
-      Tile.Construction.Frames.Frozen.tile 2 (Tile.Construction.Race.Race55Source.stringFamily.gen (s,r)) :=
+  have hfix : Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll
+      (Tile.Construction.Frames.Frozen.tile 2 (Tile.Construction.Race.Race55Source.stringFamily.gen
+      (s,r))) =
+      Tile.Construction.Frames.Frozen.tile 2 (Tile.Construction.Race.Race55Source.stringFamily.gen
+          (s,r)) :=
     Tile.Construction.Probe.SeamRepairTransport.seamRepairAll_fixed_of_ne _ fun k p he =>
-      Tile.Construction.Passes.Delay.DepositRepairStock.not_cover_of_three _ (Tile.Construction.Passes.Delay.DepositRepairStock.oldFork_three k p)
+      Tile.Construction.Passes.Delay.DepositRepairStock.not_cover_of_three _
+          (Tile.Construction.Passes.Delay.DepositRepairStock.oldFork_three k p)
         (he ▸ race_cover s r hr)
   rw [← hfix]
   exact seam_mem_star (f := .race55 2) trivial (race_mem s r)
 
 theorem apex_mem_star (c : ReceiverContext code) (k : Fin 55) :
-    (c.apexMove hcode hseed k).2 ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock :=
+    (c.apexMove hcode hseed k).2 ∈
+        Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock :=
   race_mem_star _ _ (fun _ h => by cases h)
 
 theorem claim_mem_star (c : ReceiverContext code) :
@@ -177,13 +222,16 @@ theorem claim_mem_star (c : ReceiverContext code) :
 /-- A structural Z10B source tile, rendered in the lane frame of side `s`, is a U* tile. -/
 theorem renderS_mem_star (s : Fin 4) {u : PhysicalTile 3 String}
     (hu : u ∈ Tile.Construction.FrameZero.Z10BStructural.base.stock) :
-    Tile.Construction.Prefix.ProbeTailDrivers.renderS s u ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock := by
+    Tile.Construction.Prefix.ProbeTailDrivers.renderS s u ∈
+        Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock := by
   unfold Tile.Construction.Prefix.ProbeTailDrivers.renderS
   refine seam_mem_star (f := .z10b (s+2)) trivial ?_
-  change _ ∈ (Tile.Construction.Frames.Frozen.family (s+2) Tile.Construction.FrameZero.Z10BStructural.base).stock
+  change _ ∈ (Tile.Construction.Frames.Frozen.family (s+2)
+      Tile.Construction.FrameZero.Z10BStructural.base).stock
   exact Tile.Construction.Frames.Frozen.mem_stock_image hu
 
-theorem core_mem_base {u : PhysicalTile 3 String} (hu : u ∈ Tile.Construction.FrameZero.Core.coreFamily.stock) :
+theorem core_mem_base {u : PhysicalTile 3 String} (hu : u ∈
+    Tile.Construction.FrameZero.Core.coreFamily.stock) :
     u ∈ Tile.Construction.FrameZero.Z10BStructural.base.stock :=
   (Tile.Construction.FrameZero.Z10BStructural.mem_base_stock u).mpr (Or.inr (Or.inr hu))
 
@@ -191,7 +239,8 @@ theorem core_mem_base {u : PhysicalTile 3 String} (hu : u ∈ Tile.Construction.
 theorem station_mem_base {p : Bool} {q : Tile.Construction.Prefix.ProbeState.State} {b : Bool}
     {m : PhysicalMove 3 Tile.Construction.Prefix.ProbeReader.Label}
     (hm : m ∈ Tile.Construction.Prefix.ProbeStation.stationPiece p q b) :
-    Tile.Construction.FrameZero.Probe.repair (Tile.Construction.Prefix.ProbeReader.physicalSpell m.2) ∈
+    Tile.Construction.FrameZero.Probe.repair (Tile.Construction.Prefix.ProbeReader.physicalSpell
+        m.2) ∈
       Tile.Construction.FrameZero.Z10BStructural.base.stock := by
   apply core_mem_base
   apply (Tile.Construction.FrameZero.Core.mem_core_stock _).mpr
@@ -199,12 +248,14 @@ theorem station_mem_base {p : Bool} {q : Tile.Construction.Prefix.ProbeState.Sta
   unfold Tile.Construction.FrameZero.Probe.stationFamily
   rw [Tile.Construction.Family.Family.stock_map]
   apply Finset.mem_image_of_mem
-  exact (Tile.Construction.Prefix.ProbeFamily.mem_stringFamily_stock_iff _).mpr ⟨p,q,b,m.1,m.2,hm,rfl⟩
+  exact (Tile.Construction.Prefix.ProbeFamily.mem_stringFamily_stock_iff _).mpr
+      ⟨p,q,b,m.1,m.2,hm,rfl⟩
 
 /-- A retained reset role is a Z10B source tile. -/
 theorem reset_mem_base (r : Tile.Construction.Prefix.ProbeResetLN.Role)
     (hr : Tile.Construction.FrameZero.Probe.keepReset r = true) :
-    Tile.Construction.Prefix.ProbeResetLN.faces r ∈ Tile.Construction.FrameZero.Z10BStructural.base.stock := by
+    Tile.Construction.Prefix.ProbeResetLN.faces r ∈
+        Tile.Construction.FrameZero.Z10BStructural.base.stock := by
   apply core_mem_base
   apply (Tile.Construction.FrameZero.Core.mem_core_stock _).mpr
   right; right; right; right; right
@@ -223,7 +274,8 @@ theorem mem_zipWith' {α β γ : Type} (f : α → β → γ) :
       exact ⟨a',b',List.mem_cons_of_mem _ hb,rfl⟩
 
 theorem routeS_mem_star (s : Fin 4) :
-    ∀ (xs : List (Tile.Construction.Prefix.Q6serGen.CKind × ℤ)), ∀ m ∈ Tile.Construction.Prefix.ProbeTailDrivers.routeS s xs,
+    ∀ (xs : List (Tile.Construction.Prefix.Q6serGen.CKind × ℤ)), ∀ m ∈
+        Tile.Construction.Prefix.ProbeTailDrivers.routeS s xs,
       m.2 ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock
   | [], m, h => by simp [Tile.Construction.Prefix.ProbeTailDrivers.routeS] at h
   | x :: xs, m, h => by
@@ -235,7 +287,8 @@ theorem routeS_mem_star (s : Fin 4) :
     · exact routeS_mem_star s xs m h
 
 theorem chain_mem_star (c : ReceiverContext code) (i : Fin c.chainMoves.length) :
-    (c.chainMoves.get i).2 ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock := by
+    (c.chainMoves.get i).2 ∈
+        Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock := by
   have hm : c.chainMoves.get i ∈ c.chainMoves := List.get_mem _ _
   generalize c.chainMoves.get i = m at hm ⊢
   unfold ReceiverContext.chainMoves at hm
@@ -244,7 +297,8 @@ theorem chain_mem_star (c : ReceiverContext code) (i : Fin c.chainMoves.length) 
 
 theorem probe_mem_star (c : ReceiverContext code) (row : Fin (c.height+1))
     (i : Fin (c.probeMoves hcode hseed row).length) :
-    ((c.probeMoves hcode hseed row).get i).2 ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock := by
+    ((c.probeMoves hcode hseed row).get i).2 ∈
+        Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock := by
   have hm : (c.probeMoves hcode hseed row).get i ∈ c.probeMoves hcode hseed row := List.get_mem _ _
   generalize (c.probeMoves hcode hseed row).get i = m at hm ⊢
   unfold ReceiverContext.probeMoves at hm
@@ -252,7 +306,8 @@ theorem probe_mem_star (c : ReceiverContext code) (row : Fin (c.height+1))
   refine Tile.Construction.Probe.RetForeign.passSchedule_tiles (S := simulator code hcode hseed) _
     (· ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock) ?_ _ _ pl hpl
   intro q b x hx
-  unfold Tile.Construction.Prefix.ProbeTailDrivers.rowDriverS Tile.Construction.Passes.Driver.Driver.offset at hx
+  unfold Tile.Construction.Prefix.ProbeTailDrivers.rowDriverS
+      Tile.Construction.Passes.Driver.Driver.offset at hx
   simp only [List.mem_map] at hx
   obtain ⟨x0,hx0,rfl⟩ := hx
   unfold Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS at hx0
@@ -262,7 +317,8 @@ theorem probe_mem_star (c : ReceiverContext code) (row : Fin (c.height+1))
 
 theorem reset_mem_star (c : ReceiverContext code) (row : Fin c.height)
     (i : Fin (c.resetMoves hcode hseed row).length) :
-    ((c.resetMoves hcode hseed row).get i).2 ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock := by
+    ((c.resetMoves hcode hseed row).get i).2 ∈
+        Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock := by
   have hm : (c.resetMoves hcode hseed row).get i ∈ c.resetMoves hcode hseed row := List.get_mem _ _
   generalize (c.resetMoves hcode hseed row).get i = m at hm ⊢
   unfold ReceiverContext.resetMoves Tile.Construction.Prefix.ProbeTailDrivers.resetScheduleAtS
@@ -280,10 +336,12 @@ theorem reset_mem_star (c : ReceiverContext code) (row : Fin c.height)
   · refine Tile.Construction.Probe.RetForeign.passSchedule_tiles (S := simulator code hcode hseed) _
       (· ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock) ?_ _ _ pl hpl
     intro q b x hx
-    unfold Tile.Construction.Prefix.ProbeTailDrivers.resetDriverS Tile.Construction.Passes.Driver.Driver.offset at hx
+    unfold Tile.Construction.Prefix.ProbeTailDrivers.resetDriverS
+        Tile.Construction.Passes.Driver.Driver.offset at hx
     simp only [List.mem_map] at hx
     obtain ⟨x0,hx0,rfl⟩ := hx
-    unfold Tile.Construction.Prefix.ProbeTailDrivers.returnDriverS Tile.Construction.Prefix.ProbeTailDrivers.colS at hx0
+    unfold Tile.Construction.Prefix.ProbeTailDrivers.returnDriverS
+        Tile.Construction.Prefix.ProbeTailDrivers.colS at hx0
     obtain ⟨y,hy,rfl⟩ := List.mem_map.mp hx0
     apply renderS_mem_star
     simp only [List.mem_append, List.mem_singleton] at hy
@@ -300,7 +358,8 @@ theorem reset_mem_star (c : ReceiverContext code) (row : Fin c.height)
 
 /-- Every intake role's tile is a U* tile. -/
 theorem role_mem_star (c : ReceiverContext code) (r : ReceiverRole hcode hseed c)
-    (hr : IsIntake r) : r.move.2 ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock := by
+    (hr : IsIntake r) : r.move.2 ∈
+        Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock := by
   cases r with
   | q6 column i => exact q6_mem_star c column i
   | chain i => exact chain_mem_star c i

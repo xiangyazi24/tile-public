@@ -58,7 +58,8 @@ private theorem guideForkLabel_false {l g : Tile.Construction.Passes.Delay.Core.
     (hg : isGuideFork g = true) : False :=
   guideForkLabel_ne l g hl hg (Option.some.inj he)
 
-private theorem noGuideFork_tile2 (d₁ d₂ : Direction 3) (g₁ g₂ : Tile.Construction.Passes.Delay.Core.Label)
+private theorem noGuideFork_tile2 (d₁ d₂ : Direction 3)
+    (g₁ g₂ : Tile.Construction.Passes.Delay.Core.Label)
     (h₁ : isGuideFork g₁ = false) (h₂ : isGuideFork g₂ = false) :
     NoGuideFork (tile2 d₁ g₁ d₂ g₂) := by
   intro e g hg he
@@ -226,7 +227,8 @@ theorem noGuideFork_nativeReturnPiece_xm (μ : Mode) (p : Parity)
     exact noGuideFork_changedLoTile_xm μ p s b q t ht g hg
 
 theorem noGuideFork_roleTile (μ : Mode) (p : Parity) (k : DKey)
-    (r : Tile.Construction.Passes.Delay.StructuralRouteRoles.Role k) : NoGuideFork (roleTile μ p k r) := by
+    (r : Tile.Construction.Passes.Delay.StructuralRouteRoles.Role k) :
+        NoGuideFork (roleTile μ p k r) := by
   intro e g hg
   have exclude : ∀ l, isGuideFork l = false → l ≠ g := by
     intro l hl he
@@ -437,7 +439,8 @@ theorem route_union_occupied (S : System 3 Label) (index : PortIndex 3 Label)
           · exact Or.inl (Finset.mem_union_left _ hb)
           · exact Or.inr hz
       · have h := ih (insert current.1 B) htail
-          (by intro m hm; exact hfresh m (by simp only [List.tail_cons]; exact List.mem_cons_of_mem _ hm))
+          (by intro m hm; exact hfresh m (by simp only [List.tail_cons]; exact List.mem_cons_of_mem
+                                              _ hm))
         simpa only [Finset.insert_union] using h
 
 private theorem guidePiece_first (μ : Mode) (p : Parity) (next : DState) :
@@ -467,7 +470,8 @@ private theorem route_splice (S : System 3 Label)
     (pre : List (PhysicalMove 3 Label)) (sentinel : PhysicalMove 3 Label)
     (post : List (PhysicalMove 3 Label))
     (hpre : RouteOK S index A (pre ++ [sentinel]))
-    (hpost : RouteOK S index (Tile.Construction.Passes.Delay.LoRoute.occupiedAfter A pre) (sentinel :: post)) :
+    (hpost : RouteOK S index (Tile.Construction.Passes.Delay.LoRoute.occupiedAfter A pre)
+        (sentinel :: post)) :
     RouteOK S index A (pre ++ sentinel :: post) := by
   induction pre generalizing A with
   | nil => exact hpost
@@ -499,8 +503,10 @@ theorem fullGuidePrefix_route (S : System 3 Label)
       Tile.Construction.Passes.Delay.LoRoute.occupiedAfter A (preLO.dropLast) =
       Tile.Construction.Passes.Delay.LoRoute.occupiedAfter A (preLO) := by
     calc
-      _ = Tile.Construction.Passes.Delay.LoRoute.occupiedAfter A (preLO.dropLast ++ [lastLoMove μ p (delta s b).2]) := by
-        cases p <;> simp [Tile.Construction.Passes.Delay.LoRoute.occupiedAfter,List.foldl_append,lastLoMove,loMove,loCount]
+      _ = Tile.Construction.Passes.Delay.LoRoute.occupiedAfter A
+          (preLO.dropLast ++ [lastLoMove μ p (delta s b).2]) := by
+        cases p <;> simp [Tile.Construction.Passes.Delay.LoRoute.occupiedAfter,List.foldl_append,
+            lastLoMove,loMove,loCount]
       _ = _ := congrArg (Tile.Construction.Passes.Delay.LoRoute.occupiedAfter A) hsplit.symm
   rw [hocc] at hext
   have hhead := guidePiece_first μ p (delta s b).2
@@ -528,11 +534,13 @@ private theorem fullGuidePrefix_last (μ : Mode) (p : Parity) (s : DState) (b : 
 
 private theorem mem_occupiedAfter (A : Finset (Position 3))
     (xs : List (PhysicalMove 3 Label)) (q : Position 3) :
-    q ∈ Tile.Construction.Passes.Delay.LoRoute.occupiedAfter A xs ↔ q ∈ A ∨ q ∈ xs.map Prod.fst := by
+    q ∈ Tile.Construction.Passes.Delay.LoRoute.occupiedAfter A xs ↔ q ∈ A ∨ q ∈
+        xs.map Prod.fst := by
   induction xs generalizing A with
   | nil => simp [Tile.Construction.Passes.Delay.LoRoute.occupiedAfter]
   | cons x xs ih =>
-    simpa [Tile.Construction.Passes.Delay.LoRoute.occupiedAfter,ih,Finset.mem_insert,or_assoc,or_left_comm,or_comm]
+    simpa [Tile.Construction.Passes.Delay.LoRoute.occupiedAfter,ih,Finset.mem_insert,or_assoc,
+        or_left_comm,or_comm]
       using ih (insert x.1 A)
 
 /-- The previous guide cell at `(29,1,0)` is already in the actual prefix
@@ -540,7 +548,8 @@ before the final guide step; it is not an additional environment premise. -/
 theorem guide_penultimate_occupied_parity (μ : Mode) (p : Parity) (s : DState) (b : Bool)
     (preLO : List (PhysicalMove 3 Label))
     (A : Finset (Position 3)) :
-    pos 29 1 0 ∈ Tile.Construction.Passes.Delay.LoRoute.occupiedAfter A ((preLO ++ guidePiece μ p (delta s b).2)).dropLast := by
+    pos 29 1 0 ∈ Tile.Construction.Passes.Delay.LoRoute.occupiedAfter A
+        ((preLO ++ guidePiece μ p (delta s b).2)).dropLast := by
   have hlen : 61 < ((guidePiece μ p (delta s b).2).dropLast).length := by
     simp [guidePiece]
   have hm := List.getElem_mem hlen
@@ -573,7 +582,8 @@ theorem fullForkPrefix_route (S : System 3 Label)
   have hs := fullGuidePrefix_last μ p s b preLO
   rw [←hs] at hguide
   have hlocal := guide_fork_localStep S hstock hpositive μ p s b
-    (Tile.Construction.Passes.Delay.LoRoute.occupiedAfter A (preLO ++ guidePiece μ p (delta s b).2).dropLast)
+    (Tile.Construction.Passes.Delay.LoRoute.occupiedAfter A
+        (preLO ++ guidePiece μ p (delta s b).2).dropLast)
     (guide_penultimate_occupied_parity μ p s b preLO A) hvacant
   have h := route_splice S (canonicalIndex S.tileSet) A
     (preLO ++ guidePiece μ p (delta s b).2).dropLast

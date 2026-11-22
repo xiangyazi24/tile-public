@@ -21,8 +21,9 @@ ancestors are present (`Tile.Construction.Transport.WitnessTransport`).
 * `Backed raw o w`: every cell of `w` is a seed cell or is placed by a raw ancestor of `o`;
 * `take_commit`: the witness at a registered TAKE station, target the positional candidate of its
   site `k` (`cand`), backed by ancestors of the TAKE;
-* `return_station_anc`, `return_take_anc`: `Tile.Construction.Return.Take.return_station`/`return_take` with the
-  ancestor relation and the whole word kept (the proofs already walk raw ancestors);
+* `return_station_anc`, `return_take_anc`:
+  `Tile.Construction.Return.Take.return_station`/`return_take` with the ancestor relation and the
+  whole word kept (the proofs already walk raw ancestors);
 * `cand_eq_recTile`: the positional candidate of site `k` is the record `k % n + 1`.
 
 The finite-history versions without provenance are `Tile.Construction.Take.Decode.centre_present`,
@@ -35,18 +36,26 @@ namespace Tile.Construction.Transport.SenderCommit
 
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
 open Tile.Construction.Encoding.SideEncoder (bindingSet)
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Invariant.ParentPresent Tile.Construction.Invariant.SourceAncestry Tile.Construction.Prefix.DecoderWitness
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Invariant.ParentPresent Tile.Construction.Invariant.SourceAncestry
+open Tile.Construction.Prefix.DecoderWitness
   Tile.Construction.Transport.WitnessTransport
 open Tile.Construction.Select.PrefixEffect (EffectPath OutputPath namedTakeB)
 
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
   {finish : (simulator code hcode hseed).State}
@@ -90,7 +99,8 @@ theorem cand_eq_recTile {n : Nat} (hn : n = code.tiles.length) (d : Fin 4) {k : 
   rw [if_pos hk, List.getElem?_eq_getElem hmod] at h
   simp only [Option.map_some, Option.some.injEq] at h
   rw [← h]
-  unfold Tile.Construction.Select.CarriedWordSelection.recTile Tile.Construction.Encoding.SideEncoder.tileAt
+  unfold Tile.Construction.Select.CarriedWordSelection.recTile
+      Tile.Construction.Encoding.SideEncoder.tileAt
   simp only [Nat.add_sub_cancel]
 
 /-! ## 3. The Commit at a registered TAKE station -/
@@ -99,10 +109,12 @@ theorem cand_eq_recTile {n : Nat} (hn : n = code.tiles.length) (d : Fin 4) {k : 
 gives an exact prime witness in the final assembly at its receiver's block, with target the
 positional candidate of the TAKE's site `k`, every cell placed by a raw ancestor of the TAKE. -/
 theorem take_commit (ancestry : AuthenticatedAncestry raw) {take : history.NonseedOccurrence}
-    {role : SelectStationRole} {choice : Option Tile.Construction.Passes.Out.OutgoingSource.EntryRef}
+    {role : SelectStationRole}
+        {choice : Option Tile.Construction.Passes.Out.OutgoingSource.EntryRef}
     (hreg : (ancestry.registration take).source = .selectStation role choice) (htake : role.IsTake)
     (hodd : role.odd = false) {p : Nat} {s : Fin 4}
-    (hEnc : Tile.Construction.Select.Payload.Encodes code hcode (Tile.Construction.Model.Scale.widths code.tiles.length).1
+    (hEnc : Tile.Construction.Select.Payload.Encodes code hcode
+        (Tile.Construction.Model.Scale.widths code.tiles.length).1
       role.word.bits p s) :
     ∃ context : ReceiverContext code,
       role.word = context.selectWord ∧ role.side = context.selectSide ∧
@@ -110,17 +122,22 @@ theorem take_commit (ancestry : AuthenticatedAncestry raw) {take : history.Nonse
       ∃ (k : Nat) (_hk : k < Tile.Construction.Select.Sites.siteCount code.tiles.length)
         (t : TileType 2 (GluePort code.Label)),
         role.column.val =
-          Tile.Construction.Select.Sites.siteBit code.tiles.length (Tile.Construction.Model.Scale.widths code.tiles.length).1 k ∧
+          Tile.Construction.Select.Sites.siteBit code.tiles.length
+              (Tile.Construction.Model.Scale.widths code.tiles.length).1 k ∧
         Tile.Construction.Select.Sites.cand code code.tiles.length (2 + context.side) k = some t ∧
-        t ∈ bindingSet code hcode (Tile.Construction.Select.CarriedWordSelection.recTile code p hEnc.1)
+        t ∈ bindingSet code hcode (Tile.Construction.Select.CarriedWordSelection.recTile code p
+            hEnc.1)
           (Tile.Construction.Select.CarriedWordSelection.segDir s) ∧
-        ∃ w : ExactDecoderWitness code hcode hseed finish context.receiver t, Backed raw take w := by
+        ∃ w : ExactDecoderWitness code hcode hseed finish context.receiver t,
+            Backed raw take w := by
   classical
   obtain ⟨src, context, index, hancs, hsrc, hw, hs, -, hframe⟩ :=
     select_station_ancestor ancestry take role choice hreg
-  have hsideIdx : role.side = Tile.Construction.Seed.MacroSeedLane.sideIdx (2 + context.side) := by rw [hs]; rfl
+  have hsideIdx : role.side = Tile.Construction.Seed.MacroSeedLane.sideIdx (2 + context.side) := by
+      rw [hs]; rfl
   obtain ⟨k, hk, hcol, t, hcand, hmem⟩ :=
-    Tile.Construction.Invariant.StationTake.station_take_candidate code hcode role hodd htake (2 + context.side) hsideIdx
+    Tile.Construction.Invariant.StationTake.station_take_candidate code hcode role hodd htake
+        (2 + context.side) hsideIdx
       _ p s hEnc (2 + context.side)
   refine ⟨context, hw, hs, hframe, k, hk, t, hcol, hcand, hmem, ?_⟩
   -- the SELECT word reads `0` at every advertised site bit
@@ -129,7 +146,8 @@ theorem take_commit (ancestry : AuthenticatedAncestry raw) {take : history.Nonse
     rw [hw] at hE
     intro j hj hlt
     exact Tile.Construction.Take.Auth.encodes_site_zero code hcode hE j hj hlt
-  have hlenw : role.word.bits.length = Tile.Construction.Model.Scale.wordLengthR5 code.tiles.length := by
+  have hlenw : role.word.bits.length = Tile.Construction.Model.Scale.wordLengthR5
+      code.tiles.length := by
     rw [hw]; exact Tile.Construction.Invariant.FirstDecodeChronology.selectWord_length context
   have hm : role.column.val < Tile.Construction.Model.Scale.wordLengthR5 code.tiles.length := by
     rw [← hlenw]; exact role.column.isLt
@@ -142,31 +160,40 @@ theorem take_commit (ancestry : AuthenticatedAncestry raw) {take : history.Nonse
   have hctile : context.claimTile = (history.placement canc).tile := congrArg Prod.snd hnc
   have hcentre : Blocks.extract (Tile.Construction.Model.Repr.blockScale code.tiles.length) finish.1
       (Tile.Construction.Encoding.GridLayout.slice.embed context.receiver)
-      (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).center = some context.claimTile := by
+      (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).center =
+          some context.claimTile := by
     rw [Blocks.extract_apply, Tile.Construction.Invariant.RootOwnership.layout_center,
-      ← Tile.Construction.Intake.ReceiverCube.context_centre (hcode := hcode) (hseed := hseed) context, hcpos, hctile]
+      ← Tile.Construction.Intake.ReceiverCube.context_centre (hcode := hcode) (hseed := hseed)
+          context, hcpos, hctile]
     exact history.nodeAtFinal canc
-  have hnonseed : (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).seedOf context.claimTile =
+  have hnonseed : (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).seedOf
+      context.claimTile =
       none := by
     rw [Tile.Construction.Take.Decode.layout_seedOf, hctile]
     exact Tile.Construction.Take.Classification.noSeedCentreBirth code hcode hseed ancestry canc
   -- the TAKE at the positional station of site `k`
-  have hbound : k < (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).entryCount
+  have hbound : k < (Tile.Construction.Platform.Construction.layout code hcode hseed 0
+      []).entryCount
       (2 + context.side) := by
     rw [Tile.Construction.Invariant.RootOwnership.layout_entryCount]; exact hk
-  have htakePos := Tile.Construction.Take.Address.take_position hcode hseed context role hodd hframe htake k hk
+  have htakePos := Tile.Construction.Take.Address.take_position hcode hseed context role hodd hframe
+      htake k hk
     hcol
   have hnode := (ancestry.registration take).node_eq
   rw [hreg] at hnode
   have htpos : role.position = (history.placement take).position := congrArg Prod.fst hnode
   have httile : role.tile = (history.placement take).tile := congrArg Prod.snd hnode
-  have htakePresent : Blocks.extract (Tile.Construction.Model.Repr.blockScale code.tiles.length) finish.1
+  have htakePresent : Blocks.extract (Tile.Construction.Model.Repr.blockScale code.tiles.length)
+      finish.1
       (Tile.Construction.Encoding.GridLayout.slice.embed context.receiver)
-      ((Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).station (2 + context.side) k) =
+      ((Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).station
+          (2 + context.side) k) =
         some role.tile := by
-    rw [Blocks.extract_apply, Tile.Construction.Invariant.RootOwnership.layout_station, ← htakePos, htpos, httile]
+    rw [Blocks.extract_apply, Tile.Construction.Invariant.RootOwnership.layout_station, ← htakePos,
+        htpos, httile]
     exact history.nodeAtFinal take
-  have htakeClass : (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).IsTake (2 + context.side) k
+  have htakeClass : (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).IsTake
+      (2 + context.side) k
       role.tile := by
     rw [Tile.Construction.Platform.Construction.take_iff, ← hsideIdx]
     exact Tile.Construction.Take.Decode.take_tile_prime role hodd htake k
@@ -174,11 +201,14 @@ theorem take_commit (ancestry : AuthenticatedAncestry raw) {take : history.Nonse
   have hpass : ∀ j : Fin k, ∃ (τ : TileType 3 (GluePort String)) (a : history.NonseedOccurrence),
       Blocks.extract (Tile.Construction.Model.Repr.blockScale code.tiles.length) finish.1
           (Tile.Construction.Encoding.GridLayout.slice.embed context.receiver)
-          ((Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).station (2 + context.side) j.val) =
+          ((Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).station
+              (2 + context.side) j.val) =
             some τ ∧
-        (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).IsPass (2 + context.side) j.val τ ∧
+        (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).IsPass
+            (2 + context.side) j.val τ ∧
         (history.placement a).position = cellPos context.receiver
-          ((Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).station (2 + context.side) j.val) ∧
+          ((Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).station
+              (2 + context.side) j.val) ∧
         Anc raw a take := by
     intro j
     have hjk := Tile.Construction.Select.Sites.siteBit_strictMono code.tiles.length
@@ -189,16 +219,20 @@ theorem take_commit (ancestry : AuthenticatedAncestry raw) {take : history.Nonse
     have hzj := hz j.val (lt_trans j.isLt hk)
       (by rw [Tile.Construction.Invariant.FirstDecodeChronology.selectWord_length]; omega)
     have hb1 : r1.trace.row.b = false := by
-      have := Tile.Construction.Invariant.FirstDecodeChronology.station_read (role := r1) (w := context.selectWord.bits) _
+      have := Tile.Construction.Invariant.FirstDecodeChronology.station_read (role := r1)
+          (w := context.selectWord.bits) _
         (congrArg Tile.Construction.Passes.Out.OutgoingSource.WordVersion.bits (hw1.trans hw)) hcol1
-      rw [List.getElem?_eq_getElem (by rw [Tile.Construction.Invariant.FirstDecodeChronology.selectWord_length]; omega),
+      rw [List.getElem?_eq_getElem
+          (by rw [Tile.Construction.Invariant.FirstDecodeChronology.selectWord_length]; omega),
         hzj] at this
       exact (Option.some.inj this).symm
     have hodd1 : r1.odd = false := ho1.trans hodd
-    have hlen8 : 8 < ((Tile.Construction.Passes.Out.OutgoingSource.cbpData r1.side r1.odd).slots r1.trace.row.b
+    have hlen8 : 8 < ((Tile.Construction.Passes.Out.OutgoingSource.cbpData r1.side r1.odd).slots
+        r1.trace.row.b
         r1.trace.row.bp).length := by
       have key : ∀ (o b : Bool), o = false → b = false →
-          8 < ((Tile.Construction.Passes.Out.OutgoingSource.cbpData r1.side o).slots b r1.trace.row.bp).length := by
+          8 < ((Tile.Construction.Passes.Out.OutgoingSource.cbpData r1.side o).slots b
+              r1.trace.row.bp).length := by
         intro o b ho hb
         subst ho; subst hb
         exact (List.getElem?_eq_some_iff.mp
@@ -207,10 +241,13 @@ theorem take_commit (ancestry : AuthenticatedAncestry raw) {take : history.Nonse
     obtain ⟨a2, r2, c2, hanc2, hreg2, hcol2, hslot2, hw2, hs2, ho2, hf2, -, hrow2⟩ :=
       Tile.Construction.Select.Trace.slot_ancestor_trace ancestry a1 r1 c1 hreg1 8 (by omega)
     have hb2 : r2.trace.row.b = false := by
-      have := Tile.Construction.Invariant.FirstDecodeChronology.station_read (role := r2) (w := context.selectWord.bits) _
-        (congrArg Tile.Construction.Passes.Out.OutgoingSource.WordVersion.bits (hw2.trans (hw1.trans hw)))
+      have := Tile.Construction.Invariant.FirstDecodeChronology.station_read (role := r2)
+          (w := context.selectWord.bits) _
+        (congrArg Tile.Construction.Passes.Out.OutgoingSource.WordVersion.bits
+            (hw2.trans (hw1.trans hw)))
         (hcol2.trans hcol1)
-      rw [List.getElem?_eq_getElem (by rw [Tile.Construction.Invariant.FirstDecodeChronology.selectWord_length]; omega),
+      rw [List.getElem?_eq_getElem
+          (by rw [Tile.Construction.Invariant.FirstDecodeChronology.selectWord_length]; omega),
         hzj] at this
       exact (Option.some.inj this).symm
     have hodd2 : r2.odd = false := ho2.trans hodd1
@@ -219,7 +256,8 @@ theorem take_commit (ancestry : AuthenticatedAncestry raw) {take : history.Nonse
       rw [hcol2, hcol1]; omega
     have hbp2 : r2.trace.row.bp = false := by
       have hwr := Tile.Construction.Select.Trace.written_of_column_ancestor hpre1
-      rw [hcol1, Tile.Construction.Take.Sites.takeSitesPassed code hcode role hodd htake p s hEnc j.val
+      rw [hcol1, Tile.Construction.Take.Sites.takeSitesPassed code hcode role hodd htake p s hEnc
+          j.val
         (by rw [hcol]; exact hjk)] at hwr
       rw [hrow2 hodd1 hb1 (le_refl 8)]
       exact (Option.some.inj hwr).symm
@@ -237,7 +275,8 @@ theorem take_commit (ancestry : AuthenticatedAncestry raw) {take : history.Nonse
         (Tile.Construction.Model.Repr.blockOff code.tiles.length
           (Tile.Construction.Select.Sites.rotQn (2 + context.side : Fin 4)
             (Tile.Construction.Invariant.StationCell.commitCell code.tiles.length
-              (Tile.Construction.Select.Sites.siteBit code.tiles.length (Tile.Construction.Model.Scale.widths code.tiles.length).1
+              (Tile.Construction.Select.Sites.siteBit code.tiles.length
+                  (Tile.Construction.Model.Scale.widths code.tiles.length).1
                 j.val))))) = _
       rw [← hpos2, hp2, ht2]
       exact history.nodeAtFinal a2
@@ -247,15 +286,18 @@ theorem take_commit (ancestry : AuthenticatedAncestry raw) {take : history.Nonse
       rw [← hs2']
       exact Tile.Construction.Take.Decode.pass_tile r2 hodd2 hb2 hslot2 hbp2
     · rw [Tile.Construction.Invariant.RootOwnership.layout_station]
-      change (history.placement a2).position = Blocks.cellOf (Tile.Construction.Model.Repr.blockScale code.tiles.length)
+      change (history.placement a2).position = Blocks.cellOf
+          (Tile.Construction.Model.Repr.blockScale code.tiles.length)
         (Tile.Construction.Encoding.GridLayout.slice.embed context.receiver)
         (Tile.Construction.Model.Repr.blockOff code.tiles.length
           (Tile.Construction.Select.Sites.rotQn (2 + context.side : Fin 4)
             (Tile.Construction.Invariant.StationCell.commitCell code.tiles.length
-              (Tile.Construction.Select.Sites.siteBit code.tiles.length (Tile.Construction.Model.Scale.widths code.tiles.length).1
+              (Tile.Construction.Select.Sites.siteBit code.tiles.length
+                  (Tile.Construction.Model.Scale.widths code.tiles.length).1
                 j.val))))
       rw [← hpos2, hp2]
-  have hentry : (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).entry (2 + context.side) k
+  have hentry : (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).entry
+      (2 + context.side) k
       (Blocks.extract (Tile.Construction.Model.Repr.blockScale code.tiles.length) finish.1
         (Tile.Construction.Encoding.GridLayout.slice.embed context.receiver)) = some t := by
     rw [Tile.Construction.Take.Decode.layout_entry]; exact hcand
@@ -271,7 +313,8 @@ theorem take_commit (ancestry : AuthenticatedAncestry raw) {take : history.Nonse
   rcases hcell with rfl | ⟨j, hj, rfl⟩
   · refine ⟨canc, ?_, hcanc.trans hancs⟩
     rw [← hcpos, Tile.Construction.Invariant.RootOwnership.layout_center]
-    exact Tile.Construction.Intake.ReceiverCube.context_centre (hcode := hcode) (hseed := hseed) context
+    exact Tile.Construction.Intake.ReceiverCube.context_centre (hcode := hcode) (hseed := hseed)
+        context
   · rcases Nat.lt_or_ge j k with hjk | hjk
     · exact ⟨Classical.choose (Classical.choose_spec (hpass ⟨j, hjk⟩)),
         (Classical.choose_spec (Classical.choose_spec (hpass ⟨j, hjk⟩))).2.2.1,
@@ -333,13 +376,15 @@ theorem return_take_anc (ancestry : AuthenticatedAncestry raw)
         sr.word = role.word ∧ sr.odd = false ∧
         role.exit.output[sr.column.val]? = some true := by
   set D := Tile.Construction.Passes.Out.OutgoingSource.cbpData role.side role.odd with hDdef
-  have hD : D = Tile.Construction.Family.Select.evenData role.side := Tile.Construction.Return.Take.cbpData_even hodd
+  have hD : D = Tile.Construction.Family.Select.evenData role.side :=
+      Tile.Construction.Return.Take.cbpData_even hodd
   have hW : D.WF := by rw [hD]; exact Tile.Construction.Select.ExitTake.evenData_wf role.side
   set v := role.word.bits
   set L := role.exit.column.val
   set ex := role.exit.trace
   -- the exit's own option path and its named TAKE column
-  obtain ⟨events, hev⟩ := Tile.Construction.Select.PrefixEffect.effectPath_of_outputPath namedTakeB ex.path
+  obtain ⟨events, hev⟩ := Tile.Construction.Select.PrefixEffect.effectPath_of_outputPath namedTakeB
+      ex.path
   have hL : L + 1 = v.length := role.exit.final
   have hbL : v[L]? = some ex.row.b := by
     rw [ex.read_eq]; exact List.getElem?_eq_getElem role.exit.column.isLt
@@ -352,7 +397,8 @@ theorem return_take_anc (ancestry : AuthenticatedAncestry raw)
     have hlive := role.exit.live
     change D.keyOf ex.row.t = _ at hlive
     rw [hD] at hlive
-    refine Tile.Construction.Select.ExitTake.exit_took code hcode role.side W v p s hEnc L hL _ events
+    refine Tile.Construction.Select.ExitTake.exit_took code hcode role.side W v p s hEnc L hL _
+        events
       ex.state hev' ex.row hr ex.source_eq hbL ?_
     rw [hlive]
     cases role.exit.key <;> decide
@@ -383,7 +429,8 @@ theorem return_take_anc (ancestry : AuthenticatedAncestry raw)
   obtain ⟨fin, rf, cf, hancf, hfin, hwf, hsf, hof, hcolf, hwpf⟩ :=
     return_station_anc ancestry child role choice hsrc
   obtain ⟨anc, r', c', hanc', hreg', hcol', hlast', hw', hs', ho', -, hpre⟩ :=
-    Tile.Construction.Select.Trace.column_ancestor_trace ancestry fin rf cf hfin c (by rw [hcolf]; exact hclen)
+    Tile.Construction.Select.Trace.column_ancestor_trace ancestry fin rf cf hfin c
+        (by rw [hcolf]; exact hclen)
   have hw : r'.word = role.word := hw'.trans hwf
   have hsd : r'.side = role.side := hs'.trans hsf
   have hod : r'.odd = role.odd := ho'.trans hof
@@ -410,18 +457,21 @@ theorem return_take_anc (ancestry : AuthenticatedAncestry raw)
   have hp' : OutputPath D 3 (v.take c) r'.trace.writtenPrefix r'.trace.state := by
     have h0 := r'.trace.path
     have hI : r'.word.bits.take r'.column.val = v.take c := by rw [hcol', hw]
-    have hDD : Tile.Construction.Passes.Out.OutgoingSource.cbpData r'.side r'.odd = D := by rw [hsd, hod]
+    have hDD : Tile.Construction.Passes.Out.OutgoingSource.cbpData r'.side r'.odd = D := by
+        rw [hsd, hod]
     rw [hI, hDD] at h0
     exact h0
   have hu1 : u1 = r'.trace.state :=
     Tile.Construction.Return.Take.outputPath_unique hW h₁.output hp' hwpo.symm
   have hr'mem : r'.trace.row ∈ D.rows := by
     have h0 := r'.trace.row_mem
-    have hDD : Tile.Construction.Passes.Out.OutgoingSource.cbpData r'.side r'.odd = D := by rw [hsd, hod]
+    have hDD : Tile.Construction.Passes.Out.OutgoingSource.cbpData r'.side r'.odd = D := by
+        rw [hsd, hod]
     rw [hDD] at h0
     exact h0
   have hbit : v[c]? = some r'.trace.row.b :=
-    Tile.Construction.Select.Trace.read_at (r := r') (congrArg Tile.Construction.Passes.Out.OutgoingSource.WordVersion.bits hw) hcol'
+    Tile.Construction.Select.Trace.read_at (r := r') (congrArg
+        Tile.Construction.Passes.Out.OutgoingSource.WordVersion.bits hw) hcol'
   have hbit' : r1.b = r'.trace.row.b := by
     rw [hb1]
     rw [List.getElem?_eq_getElem hcv] at hbit
@@ -432,10 +482,12 @@ theorem return_take_anc (ancestry : AuthenticatedAncestry raw)
   have htake : namedTakeB r'.trace.row.s r'.trace.row.b r'.trace.row.bp r'.trace.row.t = true := by
     have h1 : namedTakeB r1.s r1.b r1.bp r1.t = true := by rw [hs1, hb1]; exact hnamed
     rw [← hrow]; exact h1
-  obtain ⟨-, -, -, -, hb0, hbp0, -⟩ := Tile.Construction.Take.PrimeRecognition.namedTake_names _ _ _ _ htake
+  obtain ⟨-, -, -, -, hb0, hbp0, -⟩ := Tile.Construction.Take.PrimeRecognition.namedTake_names _ _ _
+      _ htake
   have hodd' : r'.odd = false := hod.trans hodd
   -- its slot-8 ancestor is the TAKE station
-  have h8len : 8 < ((Tile.Construction.Passes.Out.OutgoingSource.cbpData r'.side r'.odd).slots r'.trace.row.b
+  have h8len : 8 < ((Tile.Construction.Passes.Out.OutgoingSource.cbpData r'.side r'.odd).slots
+      r'.trace.row.b
       r'.trace.row.bp).length :=
     (List.getElem?_eq_some_iff.mp (Tile.Construction.Return.Take.slot_eight _ _ _ _ hodd' hb0)).1
   obtain ⟨a8, r'', c'', hanc8, hreg8, hcol8, hslot8, hw8, -, ho8, -, -, hrow8⟩ :=
@@ -447,7 +499,8 @@ theorem return_take_anc (ancestry : AuthenticatedAncestry raw)
     ?_⟩
   rotate_left 2
   · rw [hcol8, hcol', houtc, hbp0]
-  · have h := Tile.Construction.Return.Take.slot_eight r''.side r''.odd r''.trace.row.b r''.trace.row.bp ho'' hb''
+  · have h := Tile.Construction.Return.Take.slot_eight r''.side r''.odd r''.trace.row.b
+      r''.trace.row.bp ho'' hb''
     rw [← hslot8] at h
     rw [List.get_eq_getElem, (List.getElem_eq_iff r''.slot.isLt).mpr h]
   · rw [hrow'']; exact htake

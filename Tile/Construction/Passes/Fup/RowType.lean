@@ -11,9 +11,10 @@ public import Tile.Checker.FiniteSeedCertificate
 /-!
 # FUP stock rows: the row type
 
-The label type, the six directions, `TileRow` and its decoding to a physical tile, cut out of the generated
-`Tile.Construction.Passes.Fup.PieceGenerated` (same namespace, so the names are unchanged) so that the G4 generator
-(`Tile.Construction.Passes.Fup.G4Rows`) can build rows without importing the literal stock. No `sorry`, `axiom` or `native_decide`.
+The label type, the six directions, `TileRow` and its decoding to a physical tile, cut out of the
+generated `Tile.Construction.Passes.Fup.PieceGenerated` (same namespace, so the names are unchanged)
+so that the G4 generator (`Tile.Construction.Passes.Fup.G4Rows`) can build rows without importing
+the literal stock. No `sorry`, `axiom` or `native_decide`.
 -/
 
 set_option autoImplicit false

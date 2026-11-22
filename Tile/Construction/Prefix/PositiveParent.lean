@@ -21,7 +21,8 @@ set_option autoImplicit false
 namespace Tile.Construction.Prefix.PositiveParent
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace
 open Tile.Gadgets.Competition Tile.Gadgets.CertifiedRouteFromRouteOK
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Station
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.PrefixStructuralReader
+open Tile.Construction.Prefix.Station
 
 /-- The preceding source occurrence is adjacent and shares a nonblank label
 with its child. The direction points from child to parent. -/

@@ -21,7 +21,8 @@ open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace
 open Tile.Construction.Prefix.EvenStation
 open Tile.Construction.Odd.StationPrivateExclusion (QueryHead)
 
-private theorem spellTile_ne_private (t : PhysicalTile 3 Tile.Construction.Prefix.PrefixStructuralReader.Label)
+private theorem spellTile_ne_private (t : PhysicalTile 3
+    Tile.Construction.Prefix.PrefixStructuralReader.Label)
     (d : Direction 3) (j k : Fin 4) (q : QueryHead) (tail : String) :
     (spellTile t d).map (Tile.Construction.Frames.Frozen.label j) ≠
       some (Tile.Construction.Frames.Frozen.label k (q.text ++ tail)) := by

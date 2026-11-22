@@ -124,9 +124,12 @@ private theorem nativeSpell_store_eq (odd bp : Bool) (s t : Nat) :
           "c43-r1-BF0:north[north17[base,store[o,o:k{0},0,1,o:k{1},sa-sa2]]]")
       exact odd_template_194
   exact sourceRenderer_store
-    (if odd then Tile.Construction.Family.SelectSpelling.oddTemplates else Tile.Construction.Family.SelectSpelling.evenTemplates)
-    (if odd then Tile.Construction.Family.SelectSpelling.oddPrivate else Tile.Construction.Family.SelectSpelling.evenPrivate)
-    Tile.Construction.Family.SelectSpelling.keyNames Tile.Construction.Family.SelectSpelling.stationNames
+    (if odd then Tile.Construction.Family.SelectSpelling.oddTemplates else
+                    Tile.Construction.Family.SelectSpelling.evenTemplates)
+    (if odd then Tile.Construction.Family.SelectSpelling.oddPrivate else
+                    Tile.Construction.Family.SelectSpelling.evenPrivate)
+    Tile.Construction.Family.SelectSpelling.keyNames
+        Tile.Construction.Family.SelectSpelling.stationNames
     (storeClass odd bp) s t (storeTemplate odd bp) ht
 
 /-- Structural successful store spelling: two source-name witnesses and

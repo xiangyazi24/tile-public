@@ -19,7 +19,8 @@ set_option linter.unnecessarySimpa false
 set_option linter.unusedSimpArgs false
 namespace Tile.Construction.FrameZero.ReaderDrop
 open Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.DropSource Tile.Construction.Prefix.State Tile.Construction.Prefix.Spelling Tile.Construction.Prefix.ReaderRoute
+open Tile.Construction.Prefix.DropSource Tile.Construction.Prefix.State
+open Tile.Construction.Prefix.Spelling Tile.Construction.Prefix.ReaderRoute
 
 private def clean (query : String) (e : Direction 3) (t : TileAt) : Prop :=
   t.2 e ≠ some query

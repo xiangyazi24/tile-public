@@ -4,8 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiang Huang
 -/
 /-
-Verified by the designated CHECK; source-derived scoped result.. Actual requested-index SELECT stop cover.
-Source pin: xiangyazi24/tile@6a53cdd60e8b488053f62c5d9bd8cbaaa5e970cf.
+Verified by the designated CHECK; source-derived scoped result.. Actual requested-index SELECT stop
+cover. Source pin: xiangyazi24/tile@6a53cdd60e8b488053f62c5d9bd8cbaaa5e970cf.
 Embeds exact frozen cp19 chronology candidate SHA256
 40a65c72a4e159d7388b108bb895073e01256cdd547adef18310f54b74c693c2.
 The embedded prerequisite is source-reviewed and designated-CHECK accepted.
@@ -29,8 +29,10 @@ set_option autoImplicit false
 namespace Tile.Construction.Select.ChainSourceWriters
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
   {hseed : code.seed.length = 1}
@@ -154,7 +156,8 @@ theorem chain_writer_before_cd {raw : RawSkeleton history} {N : Nat}
     (target : Fin context.chainMoves.length) :
     ∃ (a : history.NonseedOccurrence) (ha : history.rank a < history.rank p),
       (T.1 a (lt_trans ha hp)).source = .receiver context (.chain target) :=
-  chain_writer_before_receiver T p hp context (.cd index) hsource (by change (2 : Nat) ≤ 7; decide) target
+  chain_writer_before_receiver T p hp context (.cd index) hsource (by change (2 : Nat) ≤ 7; decide)
+      target
 
 #check chain_writer_before_cd
 #print axioms receiver_after_chain_step
@@ -166,8 +169,8 @@ theorem chain_writer_before_cd {raw : RawSkeleton history} {N : Nat}
 end Tile.Construction.Select.ChainSourceWriters
 
 /-
-Verified by the designated CHECK; source-derived scoped result.. Source-only exact CHAIN component bookkeeping and SELECT
-frame transport at xiangyazi24/tile@6a53cdd60e8b488053f62c5d9bd8cbaaa5e970cf.
+Verified by the designated CHECK; source-derived scoped result.. Source-only exact CHAIN component
+bookkeeping and SELECT frame transport at xiangyazi24/tile@6a53cdd60e8b488053f62c5d9bd8cbaaa5e970cf.
 No Lean invocation, new census, stock scan, decision table or resource option.
 -/
 
@@ -177,7 +180,8 @@ namespace Tile.Construction.Select.ChainGeometry
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
 open Tile.Checker.TreeStock (pos)
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
 open Tile.Construction.Passes.Out.OutgoingSource
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
@@ -193,31 +197,38 @@ theorem select_frame_place (context : ReceiverContext code) (point : Position 3)
   unfold ReceiverContext.cdPlace ReceiverContext.retFrame
   simp only [ReceiverContext.retWidth, ReceiverContext.M, ReceiverContext.height,
     ReceiverContext.cdWidth, ReceiverContext.C, Tile.Construction.Intake.ReceiverCube.receiverC_eq,
-    Tile.Construction.Intake.ReceiverCube.receiverM_eq, Tile.Construction.Intake.ReceiverCube.receiverHeight_eq]
+    Tile.Construction.Intake.ReceiverCube.receiverM_eq,
+        Tile.Construction.Intake.ReceiverCube.receiverHeight_eq]
   rw [Tile.Construction.Intake.ReceiverCube.context_centre_at,
     ← Tile.Construction.Intake.ReceiverCube.retLane_eq_retFrame_at code.tiles.length
       (Tile.Construction.Intake.ReceiverCube.hC_r5 code.tiles.length) rfl]
   change context.place (Position.translate
-      (Tile.Construction.Prefix.ReaderRetFrame.retBase (Tile.Construction.Model.PayloadScale.r5C code.tiles.length)
+      (Tile.Construction.Prefix.ReaderRetFrame.retBase (Tile.Construction.Model.PayloadScale.r5C
+          code.tiles.length)
         (Tile.Construction.Model.PayloadScale.r5M code.tiles.length))
       (Position.translate
-        (Tile.Construction.Return.CdNativeJ.cdOff (Tile.Construction.Model.PayloadScale.r5C code.tiles.length -
+        (Tile.Construction.Return.CdNativeJ.cdOff (Tile.Construction.Model.PayloadScale.r5C
+            code.tiles.length -
           Tile.Construction.Model.PayloadScale.r5M code.tiles.length)) point)) = _
   congr 1
   have widths := Tile.Construction.Model.PayloadScale.r5M_le_r5C code.tiles.length
   funext axis
   fin_cases axis <;>
-    simp [Tile.Construction.Prefix.ReaderRetFrame.retBase, Tile.Construction.Return.CdNativeJ.cdOff, Position.translate,
+    simp [Tile.Construction.Prefix.ReaderRetFrame.retBase, Tile.Construction.Return.CdNativeJ.cdOff,
+        Position.translate,
       pos, Nat.cast_sub widths, Matrix.vecHead, Matrix.vecTail] <;> ring
 
 /-- Exact source concatenation, without assuming any placement occurred. -/
-theorem route_append (side : Fin 4) (before after : List (Tile.Construction.Prefix.Q6serGen.CKind × Int)) :
+theorem route_append (side : Fin 4) (before after :
+    List (Tile.Construction.Prefix.Q6serGen.CKind × Int)) :
     Tile.Construction.Prefix.ProbeTailDrivers.routeS side (before ++ after) =
-      Tile.Construction.Prefix.ProbeTailDrivers.routeS side before ++ Tile.Construction.Prefix.ProbeTailDrivers.routeS side after := by
+      Tile.Construction.Prefix.ProbeTailDrivers.routeS side before ++
+          Tile.Construction.Prefix.ProbeTailDrivers.routeS side after := by
   induction before with
   | nil => rfl
   | cons piece before ih =>
-    simp only [List.cons_append, Tile.Construction.Prefix.ProbeTailDrivers.routeS, ih, List.append_assoc]
+    simp only [List.cons_append, Tile.Construction.Prefix.ProbeTailDrivers.routeS, ih,
+        List.append_assoc]
 
 /-- A literal component split and local ordinal determine an actual index
 in the unchanged receiver CHAIN source list, retaining the entire move. -/
@@ -226,17 +237,21 @@ theorem chain_component_index (context : ReceiverContext code)
     (before after : List (Tile.Construction.Prefix.Q6serGen.CKind × Int))
     (pieces : receiverChainPieces context = before ++ (kind, column) :: after)
     (move : StringMove)
-    (slot : (Tile.Construction.Prefix.ProbeTailDrivers.pmS context.side (kind, column))[ordinal]? = some move) :
+    (slot : (Tile.Construction.Prefix.ProbeTailDrivers.pmS context.side (kind, column))[ordinal]? =
+        some move) :
     ∃ index : Fin context.chainMoves.length,
       chainPieceWriter context kind column ordinal index ∧
         context.chainMoves.get index = (context.place move.1, move.2) := by
   have bound := (List.getElem?_eq_some_iff.mp slot).1
-  have atIndex : context.chainMoves[(Tile.Construction.Prefix.ProbeTailDrivers.routeS context.side before).length +
+  have atIndex : context.chainMoves[(Tile.Construction.Prefix.ProbeTailDrivers.routeS context.side
+      before).length +
       ordinal]? = some (context.place move.1, move.2) := by
     unfold ReceiverContext.chainMoves Tile.Construction.Prefix.ProbeTailDrivers.walkMovesS
-    change ((Tile.Construction.Prefix.ProbeTailDrivers.routeS context.side (receiverChainPieces context)).map
+    change ((Tile.Construction.Prefix.ProbeTailDrivers.routeS context.side
+        (receiverChainPieces context)).map
       (fun m => (context.place m.1, m.2)))[
-        (Tile.Construction.Prefix.ProbeTailDrivers.routeS context.side before).length + ordinal]? = _
+        (Tile.Construction.Prefix.ProbeTailDrivers.routeS context.side before).length + ordinal]? =
+            _
     rw [pieces, route_append]
     simp only [Tile.Construction.Prefix.ProbeTailDrivers.routeS, List.getElem?_map]
     rw [List.getElem?_append_right (by omega), Nat.add_sub_cancel_left,
@@ -244,7 +259,8 @@ theorem chain_component_index (context : ReceiverContext code)
     rfl
   have fullBound := (List.getElem?_eq_some_iff.mp atIndex).1
   let index : Fin context.chainMoves.length :=
-    ⟨(Tile.Construction.Prefix.ProbeTailDrivers.routeS context.side before).length + ordinal, fullBound⟩
+    ⟨(Tile.Construction.Prefix.ProbeTailDrivers.routeS context.side before).length + ordinal,
+        fullBound⟩
   have moveEq : context.chainMoves.get index = (context.place move.1, move.2) := by
     rw [List.get_eq_getElem, List.getElem_eq_iff]
     exact atIndex
@@ -279,7 +295,8 @@ theorem select_stop_component (context : ReceiverContext code) :
   obtain ⟨pre, hpre⟩ := mtail_head context.C
   let before : List (Tile.Construction.Prefix.Q6serGen.CKind × Int) :=
     [(.P, (context.C : Int) + 2), (.F, (context.C : Int) + 1)] ++ pre
-  let after := Tile.Construction.Chain.Chain.qtail 2 context.C ++ Tile.Construction.Chain.Chain.wtail context.C context.M
+  let after := Tile.Construction.Chain.Chain.qtail 2 context.C ++
+      Tile.Construction.Chain.Chain.wtail context.C context.M
   have pieces : receiverChainPieces context = before ++ (.HE, 1) :: after := by
     dsimp only [receiverChainPieces, before, after]
     rw [hpre]
@@ -309,14 +326,16 @@ theorem select_stop_component (context : ReceiverContext code) :
 
 end Tile.Construction.Select.ChainGeometry
 
-/- Verified by the designated CHECK; source-derived scoped result.. Actual SELECT stop assembly from the retained receiver CD
-and its exact earlier HE33 source registration. -/
+/- Verified by the designated CHECK; source-derived scoped result.. Actual SELECT stop assembly from
+the retained receiver CD and its exact earlier HE33 source registration. -/
 namespace Tile.Construction.Select.StopCover
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
 open Tile.Checker.TreeStock (pos)
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
 open Tile.Construction.Passes.Out.OutgoingSource
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
@@ -373,7 +392,8 @@ theorem select_stop_cover {raw : RawSkeleton history} {N : Nat}
         change source ∈ [] at member
         simp only [List.not_mem_nil] at member
     | selectStation before _ oldChoice newChoice edge choiceStep =>
-      obtain ⟨_, _, _, _, advance⟩ := Tile.Construction.Invariant.SourceAncestry.stationEdge_facts edge
+      obtain ⟨_, _, _, _, advance⟩ := Tile.Construction.Invariant.SourceAncestry.stationEdge_facts
+          edge
       rcases advance with ⟨slot, _⟩ | ⟨_, nextColumn, _⟩ <;> omega
 
 private theorem strip_stop_eq (word : WordVersion) (frame : NativeFrame)
@@ -401,7 +421,8 @@ theorem select_stop_branch {raw : RawSkeleton history} {N : Nat}
     (i : Fin (needs hcode hseed
       (.select ⟨after.word, after.side, after.odd, after.frame, after.frame_eq⟩)).length)
     (kind : ((needs hcode hseed
-      (.select ⟨after.word, after.side, after.odd, after.frame, after.frame_eq⟩)).get i).kind = .stop) :
+      (.select ⟨after.word, after.side, after.odd, after.frame, after.frame_eq⟩)).get
+          i).kind = .stop) :
     Nonempty (SourceCover (prevOf T c hc)
       (.select ⟨after.word, after.side, after.odd, after.frame, after.frame_eq⟩)
       ((needs hcode hseed

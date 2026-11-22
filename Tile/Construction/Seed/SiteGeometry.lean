@@ -48,12 +48,15 @@ variable (n : Nat) (present : Side4 → Bool)
 
 /-- Exactly the existing seed geometry, without referring to old tile identities. -/
 def a60_sites : Finset (Position 3) :=
-  ((Tile.Construction.Seed.Supertile.cellList n present).map (Tile.Construction.Seed.Supertile.seedPos n)).toFinset
+  ((Tile.Construction.Seed.Supertile.cellList n present).map
+      (Tile.Construction.Seed.Supertile.seedPos n)).toFinset
 
 theorem a60_mem_sites (p : Position 3) : p ∈ a60_sites n present ↔
-    ∃ c : Tile.Construction.Seed.Supertile.SeedCell n, Tile.Construction.Seed.Supertile.sidePresent n present c = true ∧
+    ∃ c : Tile.Construction.Seed.Supertile.SeedCell n,
+        Tile.Construction.Seed.Supertile.sidePresent n present c = true ∧
       Tile.Construction.Seed.Supertile.seedPos n c = p := by
-  simp only [a60_sites, List.mem_toFinset, List.mem_map, Tile.Construction.Seed.Supertile.mem_cellList_iff]
+  simp only [a60_sites, List.mem_toFinset, List.mem_map,
+      Tile.Construction.Seed.Supertile.mem_cellList_iff]
 
 theorem a60_sites_height (p : Position 3) (hp : p ∈ a60_sites n present) : p 2 ≤ 4 := by
   obtain ⟨c, _, rfl⟩ := (a60_mem_sites n present p).mp hp

@@ -10,13 +10,14 @@ import Tile.Construction.Invariant.ParentPresent
 /-!
 # Interior source lifts of `SourceRegistration`: the birth contact and the receiver family
 
-Review the source analysis §§2.1, 4, 5.1.  At an occurrence `c` on top of a corrected tower whose raw parent
-is a birth `p` with registered source `s`, the actual child is physically
+Review the source analysis §§2.1, 4, 5.1.  At an occurrence `c` on top of a corrected tower whose
+raw parent is a birth `p` with registered source `s`, the actual child is physically
 
 * at `q = nbr s.move.1 e` with `e = (raw.parent c).direction.opposite`,
-* a U* stock tile `t` with `0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw s.move.2 t e`,
-* at a cell outside `s.Blk` (Lemma M, `Tile.Construction.Tower.BlockedOccupied.blk_occupied`, and the vacancy of
-  the child's own cell in its finite past)
+* a U* stock tile `t` with `0 < bondStrength
+  Tile.Construction.Platform.TileNumbering.glue.interactionLaw s.move.2 t e`,
+* at a cell outside `s.Blk` (Lemma M, `Tile.Construction.Tower.BlockedOccupied.blk_occupied`, and
+  the vacancy of the child's own cell in its finite past)
 
 (`birth_contact`).  Hence any physical contact classification of `s` of the form
 "blocked, or a source successor at that neighbour with that tile" registers `c`.
@@ -32,22 +33,30 @@ set_option autoImplicit false
 namespace Tile.Construction.Select.InteriorLift
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep Tile.Construction.Select.SeamLifts
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Select.SeamLifts
 open Tile.Construction.Passes.Out.OutgoingSource (EntryRef)
 
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 /-- Positive R5 contact is symmetric across the shared face. -/
 theorem bond_flip (u v : TileType 3 (GluePort String)) (e : Direction 3)
     (h : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw u v e) :
-    0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw v u e.opposite := by
+    0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw v u
+        e.opposite := by
   change 0 < Tile.Construction.Platform.TileNumbering.glue.bond (u e) (v e.opposite) at h
-  change 0 < Tile.Construction.Platform.TileNumbering.glue.bond (v e.opposite) (u e.opposite.opposite)
+  change 0 < Tile.Construction.Platform.TileNumbering.glue.bond (v e.opposite)
+      (u e.opposite.opposite)
   rw [Direction.opposite_opposite]
   obtain ⟨l, hu, hv, hs⟩ := (GluePhysics.bond_pos_iff _ _ _).mp h
   exact (GluePhysics.bond_pos_iff _ _ _).mpr ⟨l, hv, hu, hs⟩
@@ -71,8 +80,10 @@ a cell outside the parent's blocked cells. -/
 theorem birth_contact :
     (history.placement c).position =
         nbr (prevOf T c hc p hp).source.move.1 (raw.parent c).direction.opposite ∧
-      (history.placement c).tile ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock ∧
-      0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw (prevOf T c hc p hp).source.move.2
+      (history.placement c).tile ∈
+          Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock ∧
+      0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
+          (prevOf T c hc p hp).source.move.2
         (history.placement c).tile (raw.parent c).direction.opposite ∧
       (history.placement c).position ∉ (prevOf T c hc p hp).source.Blk := by
   have hnode := (prevOf T c hc p hp).node_eq
@@ -90,7 +101,8 @@ theorem birth_contact :
     rw [Tile.Construction.Platform.Construction.simulator_stock] at h
     exact h
   · rw [hnode]
-    change 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw (history.placement p).tile
+    change 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
+        (history.placement p).tile
       (history.placement c).tile (raw.parent c).direction.opposite
     have h := (raw.parent c).positive
     rw [Tile.Construction.Platform.Construction.simulator_glue, htile] at h
@@ -155,7 +167,8 @@ def ReceiverContact (context : ReceiverContext code) (before : ReceiverRole hcod
     Prop :=
   ∀ (e : Direction 3) (t : TileType 3 (GluePort String)),
     t ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock →
-    0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw before.move.2 t e →
+    0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw before.move.2 t
+        e →
     nbr before.move.1 e ∈ (AuthSource.receiver context before : AuthSource code hcode hseed).Blk ∨
       ∃ after : ReceiverRole hcode hseed context,
         ReceiverEdge before after ∧ after.move = (nbr before.move.1 e, t)
@@ -171,7 +184,8 @@ theorem receiver_interior (context : ReceiverContext code)
   obtain ⟨hq, hstock, hbond, hfree⟩ := birth_contact T c hc p hp hpar
   rw [hs] at hq hbond hfree
   change (history.placement c).position = nbr before.move.1 _ at hq
-  change 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw before.move.2 _ _ at hbond
+  change 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw before.move.2
+      _ _ at hbond
   rcases contact _ _ hstock hbond with hblk | ⟨after, edge, hmove⟩
   · rw [← hq] at hblk
     exact absurd hblk hfree

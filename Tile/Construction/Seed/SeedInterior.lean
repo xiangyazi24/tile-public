@@ -41,7 +41,8 @@ theorem interior_seed_vacant
     (hx : -H₀ + 123 ≤ w.1 ∧ w.1 ≤ H₀ - 123)
     (hy : -H₀ + 123 ≤ w.2.1 ∧ w.2.1 ≤ H₀ - 123) :
     (U₀).seedState.1
-      (at_ code.tiles.length (Tile.Construction.Model.ServiceInstallLayout.slice.embed b) w) = none := by
+      (at_ code.tiles.length (Tile.Construction.Model.ServiceInstallLayout.slice.embed b) w) =
+          none := by
   by_contra hne
   have hH := half_ge code.tiles.length
   have hL := Lz_nonneg code.tiles.length

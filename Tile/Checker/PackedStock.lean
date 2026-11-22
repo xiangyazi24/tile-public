@@ -149,7 +149,8 @@ def tileSet : Finset (TileType 3 (GluePort (Fin L))) :=
 def incCode (j : ℕ) : ℕ := S.code (S.incRow j) (S.incDir j)
 
 /-- The sort key of incidence `j`: code, then direction, then row. -/
-def incKey (j : ℕ) : ℕ := Nat.add (Nat.mul (Nat.add (Nat.mul (S.incCode j) 8) (S.incDir j)) S.N) (S.incRow j)
+def incKey (j : ℕ) : ℕ := Nat.add (Nat.mul (Nat.add (Nat.mul (S.incCode j) 8) (S.incDir j)) S.N)
+    (S.incRow j)
 
 /-- `1` for a nonblank code, `0` for blank. -/
 def nb (c : ℕ) : ℕ := cond (Nat.beq c 0) 0 1
@@ -408,7 +409,8 @@ labelled face has the fibre of its code in the opposite direction. -/
 theorem Checks.indexedIncoming_eq (h : S.Checks) {Sys : System 3 (Fin L)}
     (hstr : ∀ l, 0 < Sys.glue.strength l) (i : ℕ) (hi : i < S.N) (k : ℕ) (hk : k < 6) :
     indexedIncoming Sys S.portIndex (S.tile i) (dirOfIdx k) =
-      (((if S.code i k = 0 then [] else S.fibreRows (opIdx k) (S.code i k)).map S.tile).toFinset) := by
+      (((if S.code i k = 0 then [] else S.fibreRows (opIdx k) (S.code i k)).map
+          S.tile).toFinset) := by
   have hcode : S.tile i (dirOfIdx k) = decodePort L (S.code i k) := by
     rw [tile_apply, dirIdx_dirOfIdx k hk]
   have hle := h.code_le i k hi hk

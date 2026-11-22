@@ -27,8 +27,8 @@ target`: whenever one simulator attachment turns the owner block's decode from `
 to `some t`, the target can attach `t` at the projected position.  This file reduces it,
 for any §7 `CommitLayout` on block offsets, to physical hypotheses that mention neither
 target attachment nor target legality except through the binding set of the SELECT row.
-`Tile.Construction.Select.Sites` instantiates it with the positional R5 layout, and `Tile.Construction.Model.Witness` uses that
-instance.
+`Tile.Construction.Select.Sites` instantiates it with the positional R5 layout, and
+`Tile.Construction.Model.Witness` uses that instance.
 
 ## 1. The first-decode classifier (proved, not assumed)
 
@@ -58,20 +58,22 @@ instance.
 * `TakeLast S L` (**P9/P15, I2**, C3–C5): a take at station `k` implies an occupied
   centre and, if that centre gates `d`, occupied earlier stations and a ready entry
   (kills the claim-centre, late-pass and late-entry kinds);
-* `TakeAuthenticated S L slice` (**P9, I2**, the source analysis §3.2–3.3): at a SELECT take with its
-  SelectBirth evidence, a represented parent `u` at `q + e.step` has the entry in
-  `Tile.Construction.Encoding.SideEncoder.bindingSet code hcode u e` (orientation of `Tile.Construction.Encoding.SideEncoder.Binds`: new tile at
-  `q`, parent at `q + e.step`); `takeAuthenticated_of_chain` splits it into `input_sound`
-  (I2 world) and `select_sound` (P9, `takeable_iff_mem_bindingSet`);
+* `TakeAuthenticated S L slice` (**P9, I2**, the source analysis §3.2–3.3): at a SELECT take with
+  its SelectBirth evidence, a represented parent `u` at `q + e.step` has the entry in
+  `Tile.Construction.Encoding.SideEncoder.bindingSet code hcode u e` (orientation of
+  `Tile.Construction.Encoding.SideEncoder.Binds`: new tile at `q`, parent at `q + e.step`);
+  `takeAuthenticated_of_chain` splits it into `input_sound` (I2 world) and `select_sound` (P9,
+  `takeable_iff_mem_bindingSet`);
 * `code.temperature = 1`.
 
-The positive target bond comes from `Tile.Construction.Encoding.SideEncoder.bindingSet_spec`, vacancy from the old
-`none` decode, and one supporting neighbour suffices (`canAttach_of_neighbour`).
+The positive target bond comes from `Tile.Construction.Encoding.SideEncoder.bindingSet_spec`,
+vacancy from the old `none` decode, and one supporting neighbour suffices
+(`canAttach_of_neighbour`).
 
 ## 3. Positional layouts (`commitLegal_positional`)
 
-The physical SELECT row carries no tile-id bits (`Tile.Construction.Select.Sites`), so the entry reader is
-a fixed table and `EntryStableAtStation` and the entry clause of `TakeLast` hold
+The physical SELECT row carries no tile-id bits (`Tile.Construction.Select.Sites`), so the entry
+reader is a fixed table and `EntryStableAtStation` and the entry clause of `TakeLast` hold
 trivially; only `Separated`, `SeedRooted`, `TakeLastPositional` and `TakeAuthenticated`
 remain.
 -/
@@ -213,7 +215,8 @@ structure TakeAuthChain (slice : Blocks.SliceEmbedding 2 3)
       SelectBirth L (Blocks.extract scale before.1 (slice.embed q))
         (Blocks.offset scale event.position) event.tile d k →
       L.entry d k (Blocks.extract scale before.1 (slice.embed q)) = some t →
-        ∃ e u, InputAt before q d e u ∧ t ∈ Tile.Construction.Encoding.SideEncoder.bindingSet code hcode u e
+        ∃ e u, InputAt before q d e u ∧ t ∈ Tile.Construction.Encoding.SideEncoder.bindingSet code
+            hcode u e
 
 end Generic
 
@@ -221,10 +224,11 @@ end Generic
 
 The physical SELECT row carries no tile-id bits: a flag is six bits
 `[1, eligible, final, EM, T, 0]`, and the candidate tile is the flag's ordinal inside its
-segment (`Tile.Construction.Passes.Out.CarriedWord.flagSyms`, `Tile.Construction.Select.CarriedWordSelection.codeTab`).  The entry reader that
-matches the machine is therefore a fixed table `cand d k`, independent of the block
-content; entry readiness and stability at the station are then trivial, and the late-entry
-kind of the classifier cannot occur. -/
+segment (`Tile.Construction.Passes.Out.CarriedWord.flagSyms`,
+`Tile.Construction.Select.CarriedWordSelection.codeTab`).  The entry reader that matches the machine
+is therefore a fixed table `cand d k`, independent of the block content; entry readiness and
+stability at the station are then trivial, and the late-entry kind of the classifier cannot
+occur. -/
 
 section Positional
 

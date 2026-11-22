@@ -25,11 +25,13 @@ theorem trv_route_noninitial
       bodyMove.2 = Tile.Construction.Family.SelectKeyedRoute.sourceFaces r ∧
       move = (bodyMove.1, Tile.Construction.Travel.TrvComponentOrient.roleTile p k r) := by
   obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hi)
-  simp only [Tile.Construction.Travel.J.trvRoute, Tile.Construction.Travel.J.outRouteRL, List.map_cons, List.map_map,
+  simp only [Tile.Construction.Travel.J.trvRoute, Tile.Construction.Travel.J.outRouteRL,
+      List.map_cons, List.map_map,
     Function.comp_def, List.getElem?_cons_succ] at current
   rw [List.getElem?_map] at current
   obtain ⟨bodyMove, hbody, hmove⟩ := Option.map_eq_some_iff.mp current
-  have hmem : bodyMove ∈ Tile.Construction.Passes.Out.BtermLiftJ.bodyM m := List.mem_of_getElem? hbody
+  have hmem : bodyMove ∈ Tile.Construction.Passes.Out.BtermLiftJ.bodyM m :=
+      List.mem_of_getElem? hbody
   obtain ⟨r, hr⟩ := Tile.Construction.Travel.TrvComponentOrient.bodyM_role m bodyMove hmem
   refine ⟨bodyMove, r, ?_, hr, ?_⟩
   · simpa using hbody

@@ -16,9 +16,9 @@ public import Tile.Construction.Probe.WindowRunEffect
 /-!
 # The Q6SER exit / CHAIN entry seam, and its composition into RET readers
 
-an earlier analysis (`/tmp/an earlier draft/tile/the source analysis.md`, draft at `/tmp/an earlier draft/tile/the source analysis.lean`)
-locates the exact material join between the Q6SER stage's own schedule and
-the CHAIN/PROBE regional machinery that
+an earlier analysis (`/tmp/an earlier draft/tile/the source analysis.md`, draft at `/tmp/an earlier
+draft/tile/the source analysis.lean`) locates the exact material join between the Q6SER stage's own
+schedule and the CHAIN/PROBE regional machinery that
 `RetReadersProduced.ret_readers_of_probe_complete` already builds RET's
 reader occupancy from. Its central finding (§1) is that *no new seam driver
 is needed*: the move equality `Tile.Construction.Chain.Chain.firstMove C = translateMove
@@ -29,23 +29,25 @@ adapter** (§6) producing the two existing entry certificates
 occupancy from an actual Q6SER `WindowRun` and its schedule facts, and (§6.1)
 a headline discharging those schedule facts from an actual `DeliveredInput`.
 
-`Tile.Construction.Prefix.ReaderChainMaterial` (Gate 2) and `Tile.Construction.Prefix.ReaderChainVacancy` (Gate 3) now supply the
-finite geometry/copying-language theorems that discharge `hcover`, `hsep`,
-and `hcbHit` for every `DeliveredInput`, and also supply the canonical
-`qDriver`/`qSchedule`/`qCells`/`drpStop`/`cbPos` this file used to duplicate;
-this file imports and reuses those declarations instead of restating them.
+`Tile.Construction.Prefix.ReaderChainMaterial` (Gate 2) and
+`Tile.Construction.Prefix.ReaderChainVacancy` (Gate 3) now supply the finite
+geometry/copying-language theorems that discharge `hcover`, `hsep`, and `hcbHit` for every
+`DeliveredInput`, and also supply the canonical `qDriver`/`qSchedule`/`qCells`/`drpStop`/`cbPos`
+this file used to duplicate; this file imports and reuses those declarations instead of restating
+them.
 
 This file:
 
 1. **Gate 1** (§1): `q6ser_exit_eq_chain_first`, a thin restatement of
-   `Tile.Construction.Prefix.ReaderRetFrame.qFrame_handoff` in the direction the regional theorem below
-   needs (the q6ser offset final exit *is* `firstMove C`, same position and
+   `Tile.Construction.Prefix.ReaderRetFrame.qFrame_handoff` in the direction the regional theorem
+   below needs (the q6ser offset final exit *is* `firstMove C`, same position and
    same physical tile). No new placement is claimed.
 2. **§2 notation**: `DeliveredInput` (the finite delivered-word data with its
    two length couplings) and `writerEntryCut` (the material an incoming
    writer must supply, phrased as a `Cut`). `qDriver`, `qSchedule`, `qCells`,
    `drpStop`, `cbPos`, `qFrame`, `retBase` are *not* redefined here; they are
-   `Tile.Construction.Prefix.ReaderChainMaterial`'s / `Tile.Construction.Prefix.ReaderRetFrame`'s own declarations, reused as is.
+   `Tile.Construction.Prefix.ReaderChainMaterial`'s / `Tile.Construction.Prefix.ReaderRetFrame`'s
+   own declarations, reused as is.
 3. **Gate 4** (§6): the adapter `chain_entry_of_q6ser_run`. It keeps
    `hcover`/`hsep` as explicit hypotheses about the actual Q6SER `WindowRun`,
    and produces exactly the three facts `ret_readers_of_probe_complete`
@@ -56,14 +58,14 @@ This file:
    `initialLedger_holds` producers.
 4. **§6.1 headline** `delivered_q6ser_to_chain`: discharges `hcover`, `hsep`,
    and `hcbHit` from a real `DeliveredInput` using `Tile.Construction.Prefix.ReaderChainMaterial.
-   delivered_occ_covered`, `Tile.Construction.Prefix.ReaderChainVacancy.delivered_misses_initialVacNeed`,
-   and `Tile.Construction.Prefix.ReaderChainMaterial.delivered_cb_hit`, and constructs the actual
+   delivered_occ_covered`,
+   `Tile.Construction.Prefix.ReaderChainVacancy.delivered_misses_initialVacNeed`, and
+   `Tile.Construction.Prefix.ReaderChainMaterial.delivered_cb_hit`, and constructs the actual
    `WindowRun` itself from `writerEntryCut.Holds` and `hwrite` via
-   `PassDriverRegionalFollow.q6ser_offset_regional_follow` (liveness supplied
-   by `Tile.Construction.Prefix.ReaderTriggerWord.deliveredWord_done`). Its only hypotheses besides the
-   stock/physics/temperature pins are `hentry : (writerEntryCut ...).Holds
-   st` and `hwrite`; `hcover`, `hsep`, `hstop`, `hreserve`, `hfrontQ`,
-   `hcbHit` are all derived internally.
+   `PassDriverRegionalFollow.q6ser_offset_regional_follow` (liveness supplied by
+   `Tile.Construction.Prefix.ReaderTriggerWord.deliveredWord_done`). Its only hypotheses besides the
+   stock/physics/temperature pins are `hentry : (writerEntryCut ...).Holds st` and `hwrite`;
+   `hcover`, `hsep`, `hstop`, `hreserve`, `hfrontQ`, `hcbHit` are all derived internally.
 5. **Composition** `ret_readers_of_delivered`: feeding `delivered_q6ser_to_
    chain`'s conclusion straight into
    `RetReadersProduced.ret_readers_of_probe_complete`. None of `hcover`,
@@ -135,7 +137,8 @@ structure DeliveredInput (C M : ℕ) where
   /-- The row-zero probe word has length `M + 2`: fixes the lower-store
   interval the probe coupling needs. -/
   probe_length :
-    (Tile.Construction.Probe.Word.probeWord (Tile.Construction.Probe.Word.rowWord ds 0)).length = M + 2
+    (Tile.Construction.Probe.Word.probeWord (Tile.Construction.Probe.Word.rowWord ds 0)).length =
+        M + 2
 
 /-- The complete delivered Q6SER input word, including its leading bit. -/
 def DeliveredInput.word {C M : ℕ}

@@ -52,16 +52,16 @@ Two groups of facts about labels, with no tile, stock or platform in sight:
 
 * **Literal head namespaces.** `HeadIn H ℓ` (ℓ begins with a head of `H`), `Sep p H` (the stem
   `p` is prefix-incomparable with every head of `H`, decided) and `not_headIn_of_sep`.  These are
-  the definitions of `Tile.Construction.Family.OwnedCore` restated verbatim (that module sits on the installed
-  catalogue; the ownership proof needs the string layer alone).  `p5_head_tac` peels a
+  the definitions of `Tile.Construction.Family.OwnedCore` restated verbatim (that module sits on the
+  installed catalogue; the ownership proof needs the string layer alone).  `p5_head_tac` peels a
   left-associated spelling to a closed literal and decides its membership.
 * **Frames by the last character.** A frozen frame appends `@F1`, `@F2` or `@F3` (nothing in
   frame `0`), so a framed label ends in its frame digit; a closed source label (`]`-terminated,
-  `Tile.Construction.Prefix.EvenSourceLabels.Closed`) or the side-zero tag (`0`-terminated) is `Shaped`, and a shaped label
-  is never the nonzero-frame image of anything (`Unframed`).  `label_eq_of_closed`,
-  `label_ne_of_closed`, `label_ne_of_closed_zero` compare framed labels without any `@`-freeness
-  of the source alphabets; `unframed_side` handles the RACE55 side tags by the second-to-last
-  character.
+  `Tile.Construction.Prefix.EvenSourceLabels.Closed`) or the side-zero tag (`0`-terminated) is
+  `Shaped`, and a shaped label is never the nonzero-frame image of anything (`Unframed`).
+  `label_eq_of_closed`, `label_ne_of_closed`, `label_ne_of_closed_zero` compare framed labels
+  without any `@`-freeness of the source alphabets; `unframed_side` handles the RACE55 side tags by
+  the second-to-last character.
 
 No `sorry`, `axiom` or `native_decide`.
 -/

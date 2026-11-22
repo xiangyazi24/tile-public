@@ -19,11 +19,13 @@ namespace Tile.Construction.Passes.Delay.DepositRepairLabels
 open Tile.Geometry Tile.Checker.FiniteSingletonTrace
 open Tile.Construction.Passes.Delay.Control Tile.Construction.Passes.Delay.SpellingFields
 
-attribute [local irreducible] Tile.Construction.Labels.Inventory.r5Inventory Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+attribute [local irreducible] Tile.Construction.Labels.Inventory.r5Inventory
+    Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
 
 /-- Both catalogs, with all installed outer frames already rendered. -/
 def oldStock : Finset (PhysicalTile 3 String) :=
-  Tile.Construction.Labels.Inventory.r5Inventory.stock ∪ Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock
+  Tile.Construction.Labels.Inventory.r5Inventory.stock ∪
+      Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock
 
 /-- Blank ports contribute the empty String, hence only length zero. -/
 def oldStrings : Finset String :=
@@ -160,11 +162,13 @@ theorem freshRendered_ne_old_face (a : Fields) (j : Fin 4)
 tuple fields are parsed. This proof permits arbitrary decimal edge indices. -/
 theorem render_no_at_injective (a b : String) (j k : Fin 4)
     (ha : '@' ∉ a.toList) (hb : '@' ∉ b.toList)
-    (h : Tile.Construction.Family.F0DelayTagged.render (a,j) = Tile.Construction.Family.F0DelayTagged.render (b,k)) :
+    (h : Tile.Construction.Family.F0DelayTagged.render (a,j) =
+        Tile.Construction.Family.F0DelayTagged.render (b,k)) :
     a = b ∧ j = k := by
   by_cases hj : j.val = 0
   · by_cases hk : k.val = 0
-    · refine ⟨by simpa [Tile.Construction.Family.F0DelayTagged.render,hj,hk] using h,Fin.ext (by omega)⟩
+    · refine ⟨by simpa [Tile.Construction.Family.F0DelayTagged.render,hj,hk] using h,
+        Fin.ext (by omega)⟩
     · have he : a = b ++ "@F" ++ toString k.val := by
         simpa [Tile.Construction.Family.F0DelayTagged.render,hj,hk] using h
       exfalso
@@ -200,11 +204,13 @@ theorem freshRendered_injective (a b : Fields) (j k : Fin 4)
 particular a source gate's tag is one before outer-frame addition. -/
 def boundaryRendered (g : Tile.Construction.Passes.Delay.Core.Label) (j : Fin 4) : String :=
   Tile.Construction.Family.F0DelayTagged.render
-    ((Tile.Construction.Family.FrameAction.standard String).rotLabel j (Tile.Construction.Family.F0DelayTagged.taggedSpell g))
+    ((Tile.Construction.Family.FrameAction.standard String).rotLabel j
+        (Tile.Construction.Family.F0DelayTagged.taggedSpell g))
 
 theorem boundary_gate (μ : Mode) (p : Parity) (j : Fin 4) :
     boundaryRendered (.gate μ p) j =
-      Tile.Construction.Family.F0DelayTagged.render (Tile.Construction.Family.F0DelayTagged.gateBase μ p, (1 : Fin 4)+j) := rfl
+      Tile.Construction.Family.F0DelayTagged.render (Tile.Construction.Family.F0DelayTagged.gateBase
+          μ p, (1 : Fin 4)+j) := rfl
 
 #check @freshRendered_ne_old_face
 #check @freshRendered_injective

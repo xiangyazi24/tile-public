@@ -621,8 +621,8 @@ theorem length_flatMap_encodeEntry (tileCount : ℕ) (entries : List Entry)
       omega
 
 /-- Exact length of the normalized per-entry stream, including its two outer
-frame tokens.  `Tile.Construction.Encoding.SourceLayout.length_encode` states the distinct exact length
-of the grouped Figure-13 syntax. -/
+frame tokens.  `Tile.Construction.Encoding.SourceLayout.length_encode` states the distinct exact
+length of the grouped Figure-13 syntax. -/
 theorem length_encode (code : CanonicalTargetCode 2) :
     (encode code).length =
       2 + (code.tiles.length * 4 * code.tiles.length) *

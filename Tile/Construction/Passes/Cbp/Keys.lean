@@ -88,8 +88,10 @@ theorem installed_liveKeys (side : Fin 4) (odd : Bool) :
 The reverse direction below uses structural injectivity, not a state scan. -/
 theorem base_key_point (key : InstalledCbp.LiveKey) :
     Tile.Construction.Select.Select.BF.data.keyOf key.index = key.id := by
-  have tree : Tile.Construction.Select.TraceTable.TreeOK Tile.Construction.Select.Select.BF.data := by
-    simpa [cbpData,Tile.Construction.Family.Select.evenData] using Tile.Construction.Passes.Cbp.Residue.even_treeOK 0
+  have tree : Tile.Construction.Select.TraceTable.TreeOK
+      Tile.Construction.Select.Select.BF.data := by
+    simpa [cbpData,Tile.Construction.Family.Select.evenData] using
+        Tile.Construction.Passes.Cbp.Residue.even_treeOK 0
   rw [← Tile.Construction.Select.TraceTable.keyT_eq Tile.Construction.Select.Select.BF.data tree]
   cases key <;> decide +kernel
 
@@ -129,13 +131,17 @@ theorem live_name_point (key : InstalledCbp.LiveKey) :
   cases key
   all_goals rw [InstalledCbp.name,← Tile.Construction.Select.PrefixNames.fastName_eq]
   · exact Tile.Construction.Passes.Cbp.Residue.nameFromPositive_some
-      Tile.Construction.Family.SelectSpelling.stationPositiveQOrder 2852 951 (by decide) (by decide +kernel)
+      Tile.Construction.Family.SelectSpelling.stationPositiveQOrder 2852 951 (by decide)
+          (by decide +kernel)
   · exact Tile.Construction.Passes.Cbp.Residue.nameFromPositive_some
-      Tile.Construction.Family.SelectSpelling.stationPositiveQOrder 2827 92 (by decide) (by decide +kernel)
+      Tile.Construction.Family.SelectSpelling.stationPositiveQOrder 2827 92 (by decide)
+          (by decide +kernel)
   · exact Tile.Construction.Passes.Cbp.Residue.nameFromPositive_some
-      Tile.Construction.Family.SelectSpelling.stationPositiveQOrder 141 1119 (by decide) (by decide +kernel)
+      Tile.Construction.Family.SelectSpelling.stationPositiveQOrder 141 1119 (by decide)
+          (by decide +kernel)
   · exact Tile.Construction.Passes.Cbp.Residue.nameFromPositive_some
-      Tile.Construction.Family.SelectSpelling.stationPositiveQOrder 503 1447 (by decide) (by decide +kernel)
+      Tile.Construction.Family.SelectSpelling.stationPositiveQOrder 503 1447 (by decide)
+          (by decide +kernel)
 
 /-- Existing source-name injectivity supplies every reverse name lookup. -/
 theorem live_name_inverse (key : InstalledCbp.LiveKey) (state : Nat)

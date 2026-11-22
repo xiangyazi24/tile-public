@@ -9,11 +9,11 @@ import Tile.Construction.Orientation.RaceRet
 /-!
 # Orientation cone, ORIGIN
 
-A block of the cone `Src` of `Tile.Construction.Orientation.Cone` (field `orientation`): the ORIGIN family
-of every frame `j` (`Tile.Construction.Family.OriginE`): the 17,842 probe/race rows and the 195 RET/CD′ rows
-(row numbers `n < 18037`, `Tile.Construction.Origin.Orient.rowAt`), with the input face computed from the
-installed rows (`Tile.Construction.Origin.Contact.inp`, turned by the frame), and the seal
-`rotate j seal0`, input the turned `ym` (its Q6SEAL face).
+A block of the cone `Src` of `Tile.Construction.Orientation.Cone` (field `orientation`): the ORIGIN
+family of every frame `j` (`Tile.Construction.Family.OriginE`): the 17,842 probe/race rows and the
+195 RET/CD′ rows (row numbers `n < 18037`, `Tile.Construction.Origin.Orient.rowAt`), with the input
+face computed from the installed rows (`Tile.Construction.Origin.Contact.inp`, turned by the frame),
+and the seal `rotate j seal0`, input the turned `ym` (its Q6SEAL face).
 
 A source carries the U* membership of its tile (children get it from the law's hypothesis).
 
@@ -24,9 +24,10 @@ SELECT output) belongs to the odd SELECT family.
 * `row_case`: a positive U* bond of a row is its input, or a row of the same frame on that
   row's input, or the gate on its input.  The partner presents an ORIGIN-tagged label, so it is
   an ORIGIN tile (`Tile.Construction.Origin.Ns.origin_owner`); frames and native labels agree
-  (`Tile.Construction.Origin.LabelChars.frame_sep`), codes agree (`Tile.Construction.Origin.Codebook.E_injective`), and the
-  checked rows give the partner's input (`Tile.Construction.Origin.Contact.core`).  The seal sends its port
-  code `cS` only towards a row input (`cS_input`), so it is never a partner on a row output.
+  (`Tile.Construction.Origin.LabelChars.frame_sep`), codes agree
+  (`Tile.Construction.Origin.Codebook.E_injective`), and the checked rows give the partner's input
+  (`Tile.Construction.Origin.Contact.core`).  The seal sends its port code `cS` only towards a row
+  input (`cS_input`), so it is never a partner on a row output.
 * `seal_case`: the seal's port face reaches only row inputs (or the gate).
 * `hin`, `hinOK`: inputs are nonblank; every ORIGIN-tagged label has byte `7` = `O`, while a
   port label has `n` there, and the seal input is not `zp`.
@@ -51,13 +52,15 @@ open Tile.Construction.Passes.Delay.DepositRepairStock (starInventory)
 open Tile.Construction.Passes.Out.OutgoingSource.PaperStatic (nonblankStock nonblank)
 
 attribute [local irreducible] Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
-attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N starInventory
+attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairStock.E
+    Tile.Construction.Passes.Delay.DepositRepairStock.N starInventory
 attribute [local irreducible] Tile.Construction.Family.OriginERetCDData.nativeKeys
 
 /-! ## 1. Frames -/
 
 /-- The face permutation of frame `j`: native face `q` appears at `σ j q`. -/
-abbrev σ (j : Fin 4) : Equiv.Perm (Direction 3) := Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow j.val)
+abbrev σ (j : Fin 4) : Equiv.Perm (Direction 3) :=
+    Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow j.val)
 
 theorem symm_opposite (j : Fin 4) :
     ∀ e : Direction 3, (σ j).symm e.opposite = ((σ j).symm e).opposite := by
@@ -111,7 +114,8 @@ theorem not_wns_frame (j : Fin 4) (s : String) (c : Char) (h : s.toList[0]? = so
   exact hc (Option.some.inj h0)
 
 /-- No ORIGIN-tagged label is a port label. -/
-theorem not_port_of_wns {l : String} (h : WNs l) : ¬ Tile.Construction.Seed.RootedNative.portP l := by
+theorem not_port_of_wns {l : String} (h : WNs l) : ¬ Tile.Construction.Seed.RootedNative.portP
+    l := by
   rintro ⟨k, rfl⟩
   have h7 := (wns_chars h).2
   rw [Tile.Construction.Seed.RootedNative.port_char k] at h7
@@ -137,29 +141,36 @@ theorem nt_some {n : Nat} {q : Direction 3} {x : String} (h : nt n q = some x) :
     rw [hc] at h
     exact ⟨c, rfl, (Option.some.inj h).symm⟩
 
-theorem codesLe_code {m : Nat} {r : TileRow} (h : Tile.Construction.Origin.Contact.codesLe m r = true) :
+theorem codesLe_code {m : Nat} {r : TileRow} (h : Tile.Construction.Origin.Contact.codesLe m r =
+    true) :
     ∀ q : Direction 3, r.code q ≤ m := by
   simp only [Tile.Construction.Origin.Contact.codesLe, Bool.and_eq_true, decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨⟨h0, h1⟩, h2⟩, h3⟩, h4⟩, h5⟩ := h
   apply dir_cases <;>
-    simp only [Tile.Construction.Origin.Contact.c_xm, Tile.Construction.Origin.Contact.c_xp, Tile.Construction.Origin.Contact.c_ym,
-      Tile.Construction.Origin.Contact.c_yp, Tile.Construction.Origin.Contact.c_zm, Tile.Construction.Origin.Contact.c_zp] <;>
+    simp only [Tile.Construction.Origin.Contact.c_xm, Tile.Construction.Origin.Contact.c_xp,
+        Tile.Construction.Origin.Contact.c_ym,
+      Tile.Construction.Origin.Contact.c_yp, Tile.Construction.Origin.Contact.c_zm,
+          Tile.Construction.Origin.Contact.c_zp] <;>
     assumption
 
 theorem originCheck : Tile.Construction.Origin.Contact.originCheck = true :=
   Tile.Construction.Origin.ContactRun.originCheck_true
 
 /-- The installed probe/race tile `i` is row `i`. -/
-theorem nativeTile_eq (i : Fin 17842) : Tile.Construction.Family.OriginE.nativeTile i = nt i.val := by
+theorem nativeTile_eq (i : Fin 17842) : Tile.Construction.Family.OriginE.nativeTile i =
+    nt i.val := by
   funext q
   have hle := codesLe_code (Tile.Construction.Origin.Contact.row_le originCheck i.val i.isLt) q
-  have hrow : (Tile.Checker.IndexTree.T.get? Tile.Construction.Family.OriginEProbeData.nativeRowsTree i.val).getD
+  have hrow :
+      (Tile.Checker.IndexTree.T.get? Tile.Construction.Family.OriginEProbeData.nativeRowsTree
+      i.val).getD
       blankRow = rowAt i.val := by
     rw [Tile.Construction.Origin.Contact.rowAt_native originCheck i.val i.isLt, Option.getD_some]
   unfold Tile.Construction.Family.OriginE.nativeTile nt
   rw [GlueLift.liftTile_apply]
   change (Tile.Checker.TreeStock.decodePort Tile.Construction.Family.OriginEProbeData.labelCount
-    (((Tile.Checker.IndexTree.T.get? Tile.Construction.Family.OriginEProbeData.nativeRowsTree i.val).getD
+    (((Tile.Checker.IndexTree.T.get? Tile.Construction.Family.OriginEProbeData.nativeRowsTree
+        i.val).getD
       blankRow).code q)).map Tile.Construction.Family.OriginE.nativeLabel = _
   rw [hrow]
   cases hc : (rowAt i.val).code q with
@@ -167,14 +178,18 @@ theorem nativeTile_eq (i : Fin 17842) : Tile.Construction.Family.OriginE.nativeT
   | succ c =>
     rw [hc] at hle
     have hlt : c < 17931 := by omega
-    simp only [Tile.Checker.TreeStock.decodePort, Tile.Construction.Family.OriginEProbeData.labelCount, hlt,
+    simp only
+        [Tile.Checker.TreeStock.decodePort, Tile.Construction.Family.OriginEProbeData.labelCount,
+        hlt,
       ↓reduceDIte, Option.map_some, dp, E, ↓reduceIte]
     rfl
 
 /-- A probe/race tile of frame `j` is a row of frame `j`. -/
 theorem probe_mem {j : Fin 4} {u : PhysicalTile 3 String}
-    (hu : u ∈ (Tile.Construction.Family.OriginE.probeRace j).stock) : ∃ n, n < 17842 ∧ u = rowTile j n := by
-  rw [Tile.Construction.Family.OriginE.probeRace_eq, Tile.Construction.Family.Family.stock_map, Finset.mem_image] at hu
+    (hu : u ∈ (Tile.Construction.Family.OriginE.probeRace j).stock) : ∃ n, n < 17842 ∧ u =
+        rowTile j n := by
+  rw [Tile.Construction.Family.OriginE.probeRace_eq, Tile.Construction.Family.Family.stock_map,
+      Finset.mem_image] at hu
   obtain ⟨t, ht, rfl⟩ := hu
   unfold Tile.Construction.Family.OriginE.taggedFamily at ht
   rw [Tile.Construction.Family.Family.stock_map, Finset.mem_image] at ht
@@ -189,7 +204,8 @@ theorem probe_mem {j : Fin 4} {u : PhysicalTile 3 String}
 theorem rcDecode_eq (k : Nat) (hk : k < 195) : rcDecode (rcRows[k]'(by
     rw [Tile.Construction.Origin.Contact.rcRows_length]; exact hk)) = nt (17842 + k) := by
   funext q
-  have hrow : rowAt (17842 + k) = rcRows[k]'(by rw [Tile.Construction.Origin.Contact.rcRows_length]; exact hk) := by
+  have hrow : rowAt (17842 + k) =
+      rcRows[k]'(by rw [Tile.Construction.Origin.Contact.rcRows_length]; exact hk) := by
     simp only [rowAt, show ¬ 17842 + k < 17842 by omega, ↓reduceIte,
       show 17842 + k - 17842 = k by omega]
     exact List.getD_eq_getElem _ _ _
@@ -200,13 +216,16 @@ theorem rcDecode_eq (k : Nat) (hk : k < 195) : rcDecode (rcRows[k]'(by
 
 /-- A RET/CD′ tile of frame `j` is a row `17842 + k` of frame `j`. -/
 theorem rc_mem {j : Fin 4} {u : PhysicalTile 3 String}
-    (hu : u ∈ (Tile.Construction.Family.OriginE.retCd j).stock) : ∃ k, k < 195 ∧ u = rowTile j (17842 + k) := by
-  rw [Tile.Construction.Family.OriginE.retCd_eq, Tile.Construction.Family.Family.stock_map, Finset.mem_image] at hu
+    (hu : u ∈ (Tile.Construction.Family.OriginE.retCd j).stock) : ∃ k, k < 195 ∧ u =
+        rowTile j (17842 + k) := by
+  rw [Tile.Construction.Family.OriginE.retCd_eq, Tile.Construction.Family.Family.stock_map,
+      Finset.mem_image] at hu
   obtain ⟨t, ht, rfl⟩ := hu
   rw [Tile.Construction.Family.Family.stock_map, Finset.mem_image] at ht
   obtain ⟨t0, ht0, rfl⟩ := ht
   unfold Tile.Construction.Family.OriginERetCDData.nativeFamily at ht0
-  rw [Tile.Construction.Family.Family.stock_ofList, List.mem_toFinset, Tile.Construction.Origin.Codebook.rc_rows, List.mem_map] at ht0
+  rw [Tile.Construction.Family.Family.stock_ofList, List.mem_toFinset,
+      Tile.Construction.Origin.Codebook.rc_rows, List.mem_map] at ht0
   obtain ⟨r, hr, rfl⟩ := ht0
   obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hr
   rw [Tile.Construction.Origin.Contact.rcRows_length] at hk
@@ -300,7 +319,8 @@ theorem rotate_apply (j : Fin 4) (t : PhysicalTile 3 String) (e : Direction 3) :
 theorem hin : ∀ s : Src, (tileRaw s (input s)).isSome = true
   | .row j n hn _ => by
       rw [tileRaw_row, input_row, rowTile_apply, Equiv.symm_apply_apply]
-      have hi := Tile.Construction.Origin.Contact.inp_in (Tile.Construction.Origin.Contact.row_ok originCheck n hn)
+      have hi := Tile.Construction.Origin.Contact.inp_in
+          (Tile.Construction.Origin.Contact.row_ok originCheck n hn)
       unfold nt
       cases hc : (rowAt n).code (inp (rowAt n)) with
       | zero => rw [hc] at hi; cases hi
@@ -333,7 +353,8 @@ theorem tile_mem (s : Src) : tileRaw s ∈ nonblankStock := by
   exact ⟨star_mem s, Tile.Construction.Orientation.Projection.nonblank_of_face _ _ _ hl⟩
 
 /-- The certificate tile of a source. -/
-def tile (s : Src) : Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Tile := ⟨tileRaw s, tile_mem s⟩
+def tile (s : Src) : Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Tile :=
+    ⟨tileRaw s, tile_mem s⟩
 
 theorem tile_val (s : Src) : (tile s).val = tileRaw s := rfl
 
@@ -358,8 +379,10 @@ theorem row_partner {j j' : Fin 4} {n' c : Nat} (hn' : n' < rowCount) (hcl : c <
   obtain ⟨y, hy, hyl⟩ := Option.map_eq_some_iff.mp hT
   obtain ⟨x, hx, rfl⟩ := Option.map_eq_some_iff.mp hy
   obtain ⟨c', hc', rfl⟩ := nt_some hx
-  have hcl' := Tile.Construction.Origin.Contact.code_lt (Tile.Construction.Origin.Contact.row_ok originCheck n' hn') _ c' hc'
-  obtain ⟨hj, hE⟩ := Tile.Construction.Origin.LabelChars.frame_sep (Tile.Construction.Origin.Codebook.E_lastC c' hcl')
+  have hcl' := Tile.Construction.Origin.Contact.code_lt
+      (Tile.Construction.Origin.Contact.row_ok originCheck n' hn') _ c' hc'
+  obtain ⟨hj, hE⟩ := Tile.Construction.Origin.LabelChars.frame_sep
+      (Tile.Construction.Origin.Codebook.E_lastC c' hcl')
     (Tile.Construction.Origin.Codebook.E_lastC c hcl) hyl
   have hcc := Tile.Construction.Origin.Codebook.E_injective c' c hcl' hcl hE
   subst hj hcc
@@ -414,7 +437,8 @@ theorem row_case (j : Fin 4) (n : Nat) (hn : n < rowCount)
     rcases seal_face hz with ⟨-, rfl⟩ | ⟨hzp, rfl⟩
     · exact not_wns_frame j' sealIn 'c' sealIn_char0 (by decide) (hzl ▸ wns_frame j (E c))
     · obtain ⟨hj, hE⟩ := Tile.Construction.Origin.LabelChars.frame_sep
-        (Tile.Construction.Origin.Codebook.E_lastC cS (by decide)) (Tile.Construction.Origin.Codebook.E_lastC c hcl) hzl
+        (Tile.Construction.Origin.Codebook.E_lastC cS (by decide))
+            (Tile.Construction.Origin.Codebook.E_lastC c hcl) hzl
       have hcc := Tile.Construction.Origin.Codebook.E_injective cS c (by decide) hcl hE
       subst hj hcc
       rw [symm_opposite] at hzp
@@ -458,7 +482,8 @@ theorem seal_case (j : Fin 4) (hmem : rotate j seal0 ∈ starInventory.stock) :
     rcases seal_face hz' with ⟨-, rfl⟩ | ⟨hzp', rfl⟩
     · exact not_wns_frame j' sealIn 'c' sealIn_char0 (by decide) (hzl ▸ wns_frame j (E cS))
     · obtain ⟨hj, -⟩ := Tile.Construction.Origin.LabelChars.frame_sep
-        (Tile.Construction.Origin.Codebook.E_lastC cS hcS) (Tile.Construction.Origin.Codebook.E_lastC cS hcS) hzl
+        (Tile.Construction.Origin.Codebook.E_lastC cS hcS)
+            (Tile.Construction.Origin.Codebook.E_lastC cS hcS) hzl
       subst hj
       rw [symm_opposite, hzp] at hzp'
       exact absurd hzp' (by decide)

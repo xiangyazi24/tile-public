@@ -26,9 +26,9 @@ DELAY.  In the generator (`lift.lift_pass('tdm', j, mu, ..)`) a TDM pass is the
 `gen_round5_tdm_lean.py` checks, tile for tile and in order (shear bridges
 included), that every TDM pass (`j = 1..3`, both modes, both parities, every
 word of `1..4` stations) places exactly the cells of `tdmSched` below, built
-on the cell templates of `Tile.Construction.Passes.Tdn.TDNKCellsGenerated` (`Tile.Construction.Passes.Tdn.KTables`'s
-`stationCells`, `prefixCells`, `segCells`, `headCells`).  No TDM stock is in
-Lean, so `tdmSched` is the position schedule of the pass (the cells it
+on the cell templates of `Tile.Construction.Passes.Tdn.TDNKCellsGenerated`
+(`Tile.Construction.Passes.Tdn.KTables`'s `stationCells`, `prefixCells`, `segCells`, `headCells`).
+No TDM stock is in Lean, so `tdmSched` is the position schedule of the pass (the cells it
 places), not a list of placements.
 
 ## The schedule and the frame

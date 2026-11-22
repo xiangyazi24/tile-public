@@ -33,7 +33,8 @@ theorem native_gate_odd_reader_port (j : Fin 4) :
         (Tile.Construction.Prefix.Spelling.physicalSpell
           (Tile.Construction.Prefix.PrefixStructuralReader.readerTile true .head true .lu)))
         Tile.Checker.TreeStock.zm = some g := by
-  refine ⟨Tile.Construction.Family.F0TaggedCore.render (Tile.Construction.Prefix.NativeSpell.loHead, j),
+  refine ⟨Tile.Construction.Family.F0TaggedCore.render
+      (Tile.Construction.Prefix.NativeSpell.loHead, j),
     Tile.Construction.Prefix.NativeSpell.tdnGate_zp_false j, ?_⟩
   rw [odd_head_lu_spelling]
   simpa only [Tile.Construction.Prefix.NativeSpell.readerTile] using
@@ -68,7 +69,8 @@ theorem active_gate_present
           (Tile.Construction.Seed.MacroSeedLane.sideIdx branch) false) := by
   have hm :
       (nativeSeedInput code hseed).mask hcode
-        (Tile.Construction.Seed.MacroSeedLane.sideIdx (Tile.Construction.Seed.MacroSeedLane.sideIdx branch)) =
+        (Tile.Construction.Seed.MacroSeedLane.sideIdx (Tile.Construction.Seed.MacroSeedLane.sideIdx
+            branch)) =
           true := by
     simpa only [Tile.Construction.Seed.Input.sideIdx_sideIdx] using hactive
   have hw : ∀ k : Fin 4,
@@ -117,7 +119,8 @@ noncomputable def seed_anchor_of_active
   }
   change ∃ g : String,
     Tile.Construction.Native.KeyData.tdnGate
-      (Tile.Construction.Seed.MacroSeedLane.sideIdx branch) false Tile.Checker.TreeStock.zp = some g ∧
+      (Tile.Construction.Seed.MacroSeedLane.sideIdx branch) false Tile.Checker.TreeStock.zp =
+          some g ∧
     (Tile.Construction.Frames.Frozen.tile (Tile.Construction.Seed.MacroSeedLane.sideIdx branch)
       (Tile.Construction.Prefix.Spelling.physicalSpell
         (Tile.Construction.Prefix.PrefixStructuralReader.readerTile true .head true .lu)))

@@ -96,5 +96,6 @@ theorem incoming_ne_outgoing (p : ResetPhase) (i : Fin (points p).length) :
     simpa only [incomingDir, outgoingDir, dif_neg hi] using hc
 
 end Tile.Construction.Prefix.ProbeTailWorkingResetGeometryDirections
-#print axioms Tile.Construction.Prefix.ProbeTailWorkingResetGeometryDirections.internal_toward_opposite
+#print axioms
+    Tile.Construction.Prefix.ProbeTailWorkingResetGeometryDirections.internal_toward_opposite
 #print axioms Tile.Construction.Prefix.ProbeTailWorkingResetGeometryDirections.incoming_ne_outgoing

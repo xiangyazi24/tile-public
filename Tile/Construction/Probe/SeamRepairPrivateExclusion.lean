@@ -20,7 +20,8 @@ set_option autoImplicit false
 namespace Tile.Construction.Probe.SeamRepairPrivateExclusion
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace
-open Tile.Construction.Prefix.ProbeTailForkReplacementDesign Tile.Construction.FrameZero.ApexSeamRepair Tile.Construction.Race.Race55PrivateExclusion
+open Tile.Construction.Prefix.ProbeTailForkReplacementDesign
+open Tile.Construction.FrameZero.ApexSeamRepair Tile.Construction.Race.Race55PrivateExclusion
 
 /-- A source fork label remains outside Q after an arbitrary extra suffix. -/
 theorem sourceFork_framed_suffix_ne_q (p : Bool) (d : Direction 3)
@@ -29,7 +30,8 @@ theorem sourceFork_framed_suffix_ne_q (p : Bool) (d : Direction 3)
       some (Tile.Construction.Frames.Frozen.label k ("c43-r1-Q" ++ tail)) := by
   intro h
   obtain ⟨a, ha, he⟩ := Option.map_eq_some_iff.mp h
-  change (Tile.Construction.Race.Race55Source.nativeTile (.fork p) d).map Tile.Construction.Race.Race55Source.baseSpell = some a at ha
+  change (Tile.Construction.Race.Race55Source.nativeTile (.fork p) d).map
+      Tile.Construction.Race.Race55Source.baseSpell = some a at ha
   obtain ⟨b, _, hb⟩ := Option.map_eq_some_iff.mp ha
   subst a
   exact baseSpell_append_ne_q b extra j k tail he
@@ -101,7 +103,8 @@ theorem repaired_q_fibre_eq (F : Tile.Construction.Family.Family String) (k : Fi
       (some (Tile.Construction.Frames.Frozen.label k ("c43-r1-Q" ++ tail))) =
     F.fibre d (some (Tile.Construction.Frames.Frozen.label k ("c43-r1-Q" ++ tail))) := by
   ext t
-  simp only [Tile.Construction.Family.Family.mem_fibre, Tile.Construction.Family.Family.stock_map, Finset.mem_image]
+  simp only [Tile.Construction.Family.Family.mem_fibre, Tile.Construction.Family.Family.stock_map,
+      Finset.mem_image]
   constructor
   · rintro ⟨⟨u, hu, rfl⟩, he⟩
     have huq := (seamRepairAll_q_iff u k d tail).mp he

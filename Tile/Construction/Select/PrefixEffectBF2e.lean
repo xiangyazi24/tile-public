@@ -45,12 +45,14 @@ open Tile.Construction.Select.PrefixLocal
 /-- All actual option prefixes and every legal semantic action preserve
 output, named events and complete endpoints, including header and terminal E. -/
 theorem check : prefixLocalCheck Tile.Construction.Select.Select.BF2e.data
-    Tile.Construction.Select.Select.BF2e.selCodeS Tile.Construction.Select.Select.BF2e.selStart = true :=
+    Tile.Construction.Select.Select.BF2e.selCodeS Tile.Construction.Select.Select.BF2e.selStart =
+        true :=
   (prefixLocalCheck_transfer Tile.Construction.Select.Select.BF2e.tables_agree
     ((show Tile.Construction.Select.Select.BF.data.n = 2904 from rfl).trans
       (show Tile.Construction.Select.Select.BF2e.data.n = 2904 from rfl).symm)
     Tile.Construction.Select.TraceTable.treeOK_BF Tile.Construction.Select.TraceTable.treeOK_BF2e
-    (start := Tile.Construction.Select.Select.BF2e.selStart) Tile.Construction.Select.Select.BF2e.sel_out
+    (start := Tile.Construction.Select.Select.BF2e.selStart)
+        Tile.Construction.Select.Select.BF2e.sel_out
     (by decide)).symm.trans Tile.Construction.Select.PrefixEffectBF.check
 
 /-- The exact accepted six-field contract at the installed BF2e table. -/

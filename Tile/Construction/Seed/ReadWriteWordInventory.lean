@@ -59,11 +59,13 @@ is blank. -/
 def wordTile : WordRole → TileType 3 (GluePort Glue)
   | .out0 => fun direction =>
       if direction = Tile.Construction.Seed.ReadWriteBit.xp then some .run0
-      else if direction = Tile.Construction.Seed.ReadWriteBit.yp then some Tile.Construction.Seed.ReadWriteBit.Glue.d0
+      else if direction = Tile.Construction.Seed.ReadWriteBit.yp then
+              some Tile.Construction.Seed.ReadWriteBit.Glue.d0
       else none
   | .out1 => fun direction =>
       if direction = Tile.Construction.Seed.ReadWriteBit.xp then some .run1
-      else if direction = Tile.Construction.Seed.ReadWriteBit.ym then some Tile.Construction.Seed.ReadWriteBit.Glue.u1
+      else if direction = Tile.Construction.Seed.ReadWriteBit.ym then
+              some Tile.Construction.Seed.ReadWriteBit.Glue.u1
       else none
   | .wire0 => fun direction =>
       if direction = Tile.Construction.Seed.ReadWriteBit.xm then some .run0
@@ -113,7 +115,8 @@ def wordTile : WordRole → TileType 3 (GluePort Glue)
       else none
   | .start0 => fun direction =>
       if direction = Tile.Construction.Seed.ReadWriteBit.xm then some .start0In
-      else if direction = Tile.Construction.Seed.ReadWriteBit.zp then some Tile.Construction.Seed.ReadWriteBit.Glue.w0a
+      else if direction = Tile.Construction.Seed.ReadWriteBit.zp then
+              some Tile.Construction.Seed.ReadWriteBit.Glue.w0a
       else none
   | .southStep => fun direction =>
       if direction = Tile.Construction.Seed.ReadWriteBit.ym then some .sTurn
@@ -129,7 +132,8 @@ def wordTile : WordRole → TileType 3 (GluePort Glue)
       else none
   | .start1 => fun direction =>
       if direction = Tile.Construction.Seed.ReadWriteBit.xm then some .start1In
-      else if direction = Tile.Construction.Seed.ReadWriteBit.zp then some Tile.Construction.Seed.ReadWriteBit.Glue.w1a
+      else if direction = Tile.Construction.Seed.ReadWriteBit.zp then
+              some Tile.Construction.Seed.ReadWriteBit.Glue.w1a
       else none
   | .wordEnd => fun direction =>
       if direction = Tile.Construction.Seed.ReadWriteBit.xp then some .done

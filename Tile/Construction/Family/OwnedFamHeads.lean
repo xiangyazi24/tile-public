@@ -9,9 +9,9 @@ import Tile.Construction.Family.OwnedCore
 # Head sets of the three consumers and the stem tooling of the family modules
 
 * `HOdd`: the FINE head set of the odd typed Q6SER station labels
-  (`Tile.Construction.Prefix.Spelling.labelSpell` at parity `o`): role, parity `o`, and the state-name root
-  `Q6SER.` wherever the constructor spells a state name.  Coarse role heads (for instance
-  `c43-r1-north[north17[base,lo[`) do not separate the catalogue families; these do.
+  (`Tile.Construction.Prefix.Spelling.labelSpell` at parity `o`): role, parity `o`, and the
+  state-name root `Q6SER.` wherever the constructor spells a state name.  Coarse role heads (for
+  instance `c43-r1-north[north17[base,lo[`) do not separate the catalogue families; these do.
 * `seamStems`: the two literal stems of the P5 seam label
   (`c43-r1-reset-start[<parity>,terminal]`), and `seam_grammar`.
 * `free_installed_of_grammar` / `famOwned_of_grammar`: a v7g family with a stem grammar whose
@@ -88,7 +88,8 @@ theorem seam_grammar (s : Fin 4) (p : Bool) :
   have h : Tile.Construction.Prefix.ProbeTailForkReplacementDesign.seamLabel s p =
       Tile.Construction.Race.Race55Source.baseSpell (.resetTerminal p) ++
         ("#side" ++ toString s.val ++ Tile.Construction.Frames.Frozen.suffix 2) := by
-    unfold Tile.Construction.Prefix.ProbeTailForkReplacementDesign.seamLabel Tile.Construction.Frames.Frozen.label Tile.Construction.Race.Race55Source.spell
+    unfold Tile.Construction.Prefix.ProbeTailForkReplacementDesign.seamLabel
+        Tile.Construction.Frames.Frozen.label Tile.Construction.Race.Race55Source.spell
       Tile.Construction.Labels.SourceSpell.side Tile.Construction.Labels.SourceSpell.suffix
     exact String.append_assoc ..
   rw [resetTerminal_spell] at h

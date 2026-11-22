@@ -13,12 +13,13 @@ import Tile.ATAM.SingletonRoot
 
 `docs/r5-m4-proof.md` §2.2 (CP3 §§3–7). The receiver CHAIN script
 `ReceiverContext.chainMoves` is the structural CHAIN walk `walkMovesS side C M`
-in the lane, whose tiles are `renderS side u = seamRepairAll (Tile.Construction.Frames.Frozen.tile (side+2) u)`
-of the frame-zero CHAIN role tiles `u = Tile.Construction.Passes.Lift.ChainStock.faces r`.
+in the lane, whose tiles are `renderS side u = seamRepairAll (Tile.Construction.Frames.Frozen.tile
+(side+2) u)` of the frame-zero CHAIN role tiles `u = Tile.Construction.Passes.Lift.ChainStock.faces
+r`.
 
 * Frame zero: the intrinsic CHAIN route `walkMovesT ++ [exitT]` is route-certified
-  (`Tile.Construction.Chain.ProbeTailRouteChain.chain_routeOK_source_with_exit`) in a unit-strength source
-  system over its stock, so consecutive moves share a label on facing faces
+  (`Tile.Construction.Chain.ProbeTailRouteChain.chain_routeOK_source_with_exit`) in a unit-strength
+  source system over its stock, so consecutive moves share a label on facing faces
   (`chain_parent_chain`, via `routeOK_positiveChain`).
 * `walkMovesS side = (walkMovesT).map (renderMove side)` (`walkMovesS_eq`).
 * The seam repair fixes every framed CHAIN role (`role_fixed`): an old fork has no
@@ -47,9 +48,11 @@ def SParent (parent child : PhysicalMove 3 String) : Prop :=
   ∃ e : Direction 3, Position.translate e.step child.1 = parent.1 ∧
     ∃ l : String, child.2 e = some l ∧ parent.2 e.opposite = some l
 
-private def rootTile : PhysicalTile 3 String := Tile.Construction.Prefix.ProbeTailRouteChainReceiver.exitTileT
+private def rootTile : PhysicalTile 3 String :=
+    Tile.Construction.Prefix.ProbeTailRouteChainReceiver.exitTileT
 
-private theorem root_mem : rootTile ∈ Tile.Construction.Prefix.ProbeTailRouteChainReceiver.chainExitStock :=
+private theorem root_mem : rootTile ∈
+    Tile.Construction.Prefix.ProbeTailRouteChainReceiver.chainExitStock :=
   Finset.mem_insert_self _ _
 
 /-- Unit-strength source system over the CHAIN stock, used only to read the
@@ -76,7 +79,8 @@ private noncomputable def sourceSystem : System 3 String where
 /-- **The frame-zero CHAIN route with its exit shares labels move by move.** -/
 theorem chain_parent_chain (n m : ℕ) :
     List.IsChain SParent (walkMovesT n m ++ [exitT n m]) := by
-  have hr := Tile.Construction.Chain.ProbeTailRouteChain.chain_routeOK_source_with_exit sourceSystem rfl
+  have hr := Tile.Construction.Chain.ProbeTailRouteChain.chain_routeOK_source_with_exit sourceSystem
+      rfl
     (fun _ => Nat.one_pos) n m
   have hc := routeOK_positiveChain sourceSystem (canonicalIndex sourceSystem.tileSet)
     (canonicalIndex_checkB _) _ _ hr
@@ -90,7 +94,8 @@ theorem chain_parent_chain (n m : ℕ) :
 /-! ## 2. The structural walk is the rendered frame-zero walk -/
 
 theorem pmS_eq (s : Fin 4) (x : Tile.Construction.Prefix.Q6serGen.CKind × ℤ) :
-    Tile.Construction.Prefix.ProbeTailDrivers.pmS s x = (pmA x).map (fun a => Tile.Construction.Prefix.ProbeTailDrivers.renderMove s a.move) := by
+    Tile.Construction.Prefix.ProbeTailDrivers.pmS s x =
+        (pmA x).map (fun a => Tile.Construction.Prefix.ProbeTailDrivers.renderMove s a.move) := by
   unfold Tile.Construction.Prefix.ProbeTailDrivers.pmS pmA
   rw [List.map_zipWith]
   rfl
@@ -100,10 +105,12 @@ theorem routeS_eq (s : Fin 4) :
       (routeA xs).map (fun a => Tile.Construction.Prefix.ProbeTailDrivers.renderMove s a.move)
   | [] => rfl
   | x :: xs => by
-    rw [Tile.Construction.Prefix.ProbeTailDrivers.routeS, routeA, List.map_append, pmS_eq, routeS_eq s xs]
+    rw [Tile.Construction.Prefix.ProbeTailDrivers.routeS, routeA, List.map_append, pmS_eq,
+        routeS_eq s xs]
 
 theorem walkMovesS_eq (s : Fin 4) (n m : ℕ) :
-    Tile.Construction.Prefix.ProbeTailDrivers.walkMovesS s n m = (walkMovesT n m).map (Tile.Construction.Prefix.ProbeTailDrivers.renderMove s) := by
+    Tile.Construction.Prefix.ProbeTailDrivers.walkMovesS s n m =
+        (walkMovesT n m).map (Tile.Construction.Prefix.ProbeTailDrivers.renderMove s) := by
   unfold Tile.Construction.Prefix.ProbeTailDrivers.walkMovesS walkMovesT walkA chainPieces
   rw [routeS_eq, List.map_map]
   rfl
@@ -120,31 +127,42 @@ theorem turnJ_zp (j : Fin 4) : Tile.Construction.Family.OwnedFrame.turnJ j zpD =
   fin_cases j <;> rfl
 
 theorem frame_zm (j : Fin 4) (u : PhysicalTile 3 String) :
-    Tile.Construction.Frames.Frozen.tile j u zmD = (u zmD).map (Tile.Construction.Frames.Frozen.label j) := by
+    Tile.Construction.Frames.Frozen.tile j u zmD = (u zmD).map
+        (Tile.Construction.Frames.Frozen.label j) := by
   conv_lhs => rw [← turnJ_zm j]
   exact Tile.Construction.Family.OwnedFrame.tile_face j u zmD
 
 theorem frame_zp (j : Fin 4) (u : PhysicalTile 3 String) :
-    Tile.Construction.Frames.Frozen.tile j u zpD = (u zpD).map (Tile.Construction.Frames.Frozen.label j) := by
+    Tile.Construction.Frames.Frozen.tile j u zpD = (u zpD).map
+        (Tile.Construction.Frames.Frozen.label j) := by
   conv_lhs => rw [← turnJ_zp j]
   exact Tile.Construction.Family.OwnedFrame.tile_face j u zpD
 
-theorem oldFork_zm (j : Fin 4) (p : Bool) : Tile.Construction.Prefix.ProbeTailForkReplacementDesign.oldFork j p zmD = none := by
+theorem oldFork_zm (j : Fin 4) (p : Bool) :
+    Tile.Construction.Prefix.ProbeTailForkReplacementDesign.oldFork j p zmD = none := by
   unfold Tile.Construction.Prefix.ProbeTailForkReplacementDesign.oldFork
   rw [frame_zm]
-  simp [Tile.Construction.Prefix.InventoryRepair.sideZeroFork, Tile.Construction.Prefix.ProbeTailForkReplacementDesign.sourceFork, GlueLift.liftTile,
-    Tile.Construction.Race.Race55Source.nativeTile, zmD, Tile.Checker.TreeStock.yp, Tile.Checker.TreeStock.xm,
-    Tile.Checker.TreeStock.zp, Tile.Construction.Race.Race55Source.xm, Tile.Construction.Race.Race55Source.yp, Tile.Construction.Race.Race55Source.zp]
+  simp [Tile.Construction.Prefix.InventoryRepair.sideZeroFork,
+      Tile.Construction.Prefix.ProbeTailForkReplacementDesign.sourceFork, GlueLift.liftTile,
+    Tile.Construction.Race.Race55Source.nativeTile, zmD, Tile.Checker.TreeStock.yp,
+        Tile.Checker.TreeStock.xm,
+    Tile.Checker.TreeStock.zp, Tile.Construction.Race.Race55Source.xm,
+        Tile.Construction.Race.Race55Source.yp, Tile.Construction.Race.Race55Source.zp]
 
-theorem oldFork_zp (j : Fin 4) (p : Bool) : Tile.Construction.Prefix.ProbeTailForkReplacementDesign.oldFork j p zpD ≠ none := by
+theorem oldFork_zp (j : Fin 4) (p : Bool) :
+    Tile.Construction.Prefix.ProbeTailForkReplacementDesign.oldFork j p zpD ≠ none := by
   unfold Tile.Construction.Prefix.ProbeTailForkReplacementDesign.oldFork
   rw [frame_zp]
-  simp [Tile.Construction.Prefix.InventoryRepair.sideZeroFork, Tile.Construction.Prefix.ProbeTailForkReplacementDesign.sourceFork, GlueLift.liftTile,
-    Tile.Construction.Race.Race55Source.nativeTile, zpD, Tile.Checker.TreeStock.yp, Tile.Checker.TreeStock.xm,
-    Tile.Checker.TreeStock.zp, Tile.Construction.Race.Race55Source.xm, Tile.Construction.Race.Race55Source.yp, Tile.Construction.Race.Race55Source.zp]
+  simp [Tile.Construction.Prefix.InventoryRepair.sideZeroFork,
+      Tile.Construction.Prefix.ProbeTailForkReplacementDesign.sourceFork, GlueLift.liftTile,
+    Tile.Construction.Race.Race55Source.nativeTile, zpD, Tile.Checker.TreeStock.yp,
+        Tile.Checker.TreeStock.xm,
+    Tile.Checker.TreeStock.zp, Tile.Construction.Race.Race55Source.xm,
+        Tile.Construction.Race.Race55Source.yp, Tile.Construction.Race.Race55Source.zp]
 
 theorem fixed_of_zm (j : Fin 4) (u : PhysicalTile 3 String) (h : u zmD ≠ none) :
-    Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll (Tile.Construction.Frames.Frozen.tile j u) = Tile.Construction.Frames.Frozen.tile j u := by
+    Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll
+        (Tile.Construction.Frames.Frozen.tile j u) = Tile.Construction.Frames.Frozen.tile j u := by
   apply Tile.Construction.Probe.SeamRepairTransport.seamRepairAll_fixed_of_ne
   intro k p he
   have hz := congrFun he zmD
@@ -152,7 +170,8 @@ theorem fixed_of_zm (j : Fin 4) (u : PhysicalTile 3 String) (h : u zmD ≠ none)
   exact h (Option.map_eq_none_iff.mp hz)
 
 theorem fixed_of_zp (j : Fin 4) (u : PhysicalTile 3 String) (h : u zpD = none) :
-    Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll (Tile.Construction.Frames.Frozen.tile j u) = Tile.Construction.Frames.Frozen.tile j u := by
+    Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll
+        (Tile.Construction.Frames.Frozen.tile j u) = Tile.Construction.Frames.Frozen.tile j u := by
   apply Tile.Construction.Probe.SeamRepairTransport.seamRepairAll_fixed_of_ne
   intro k p he
   have hz := congrFun he zpD
@@ -161,46 +180,58 @@ theorem fixed_of_zp (j : Fin 4) (u : PhysicalTile 3 String) (h : u zpD = none) :
 
 theorem frame_cover (j : Fin 4) (u : PhysicalTile 3 String)
     (h : Tile.Construction.Passes.Delay.DepositRepairStock.PortCover u) :
-    Tile.Construction.Passes.Delay.DepositRepairStock.PortCover (Tile.Construction.Frames.Frozen.tile j u) :=
-  Tile.Construction.Passes.Delay.DepositRepairStock.cover_image (Tile.Construction.Frames.Frozen.label j)
+    Tile.Construction.Passes.Delay.DepositRepairStock.PortCover
+        (Tile.Construction.Frames.Frozen.tile j u) :=
+  Tile.Construction.Passes.Delay.DepositRepairStock.cover_image
+      (Tile.Construction.Frames.Frozen.label j)
     (Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow j.val)) u h
 
 theorem fixed_of_cover (j : Fin 4) (u : PhysicalTile 3 String)
     (h : Tile.Construction.Passes.Delay.DepositRepairStock.PortCover u) :
-    Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll (Tile.Construction.Frames.Frozen.tile j u) = Tile.Construction.Frames.Frozen.tile j u := by
+    Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll
+        (Tile.Construction.Frames.Frozen.tile j u) = Tile.Construction.Frames.Frozen.tile j u := by
   apply Tile.Construction.Probe.SeamRepairTransport.seamRepairAll_fixed_of_ne
   intro k p he
-  exact Tile.Construction.Passes.Delay.DepositRepairStock.not_cover_of_three _ (Tile.Construction.Passes.Delay.DepositRepairStock.oldFork_three k p)
+  exact Tile.Construction.Passes.Delay.DepositRepairStock.not_cover_of_three _
+      (Tile.Construction.Passes.Delay.DepositRepairStock.oldFork_three k p)
     (he ▸ frame_cover j u h)
 
 theorem cover_map {α β : Type} (f : α → β) (u : PhysicalTile 3 α)
     (h : Tile.Construction.Passes.Delay.DepositRepairStock.PortCover u) :
     Tile.Construction.Passes.Delay.DepositRepairStock.PortCover (fun e => (u e).map f) := by
   obtain ⟨a, b, h⟩ := h
-  exact ⟨a, b, fun e he => h e ((Tile.Construction.Passes.Delay.DepositRepairStock.map_ne_none f _).mp he)⟩
+  exact ⟨a, b, fun e he => h e ((Tile.Construction.Passes.Delay.DepositRepairStock.map_ne_none f
+      _).mp he)⟩
 
 theorem cover_two {α : Type} (a b : Direction 3) (u : PhysicalTile 3 α)
-    (h : ∀ e, e ≠ a → e ≠ b → u e = none) : Tile.Construction.Passes.Delay.DepositRepairStock.PortCover u :=
+    (h : ∀ e, e ≠ a → e ≠ b → u e = none) :
+        Tile.Construction.Passes.Delay.DepositRepairStock.PortCover u :=
   ⟨a, b, fun e he => by
     by_contra hc
     push Not at hc
     exact he (h e hc.1 hc.2)⟩
 
 theorem tile2_cover (a b : Direction 3) (ga gb : Tile.Construction.Prefix.Return.Port) :
-    Tile.Construction.Passes.Delay.DepositRepairStock.PortCover (Tile.Construction.Prefix.Return.tile2 a ga b gb) :=
+    Tile.Construction.Passes.Delay.DepositRepairStock.PortCover
+        (Tile.Construction.Prefix.Return.tile2 a ga b gb) :=
   cover_two a b _ fun e h1 h2 => by simp [Tile.Construction.Prefix.Return.tile2, h1, h2]
 
-theorem reset_cover (p : Tile.Construction.Prefix.Stitch.ResetPhase) (i : Fin (Tile.Construction.Prefix.Stitch.points p).length) :
-    Tile.Construction.Passes.Delay.DepositRepairStock.PortCover (Tile.Construction.Prefix.WorkingReset.resetTile p i) := by
+theorem reset_cover (p : Tile.Construction.Prefix.Stitch.ResetPhase)
+    (i : Fin (Tile.Construction.Prefix.Stitch.points p).length) :
+    Tile.Construction.Passes.Delay.DepositRepairStock.PortCover
+        (Tile.Construction.Prefix.WorkingReset.resetTile p i) := by
   by_cases h : i.val + 1 < (Tile.Construction.Prefix.Stitch.points p).length
-  · refine cover_two (Tile.Construction.Prefix.NativeReturn.toward (Tile.Construction.Prefix.Stitch.points p)[i.val]
+  · refine cover_two (Tile.Construction.Prefix.NativeReturn.toward
+      (Tile.Construction.Prefix.Stitch.points p)[i.val]
         (if h0 : i.val = 0 then Tile.Construction.Prefix.WorkingReset.producer p
           else (Tile.Construction.Prefix.Stitch.points p)[i.val - 1]'(by omega)))
-      (Tile.Construction.Prefix.NativeReturn.toward (Tile.Construction.Prefix.Stitch.points p)[i.val]
+      (Tile.Construction.Prefix.NativeReturn.toward (Tile.Construction.Prefix.Stitch.points
+          p)[i.val]
         ((Tile.Construction.Prefix.Stitch.points p)[i.val + 1]'h)) _ fun e h1 h2 => ?_
     simp only [Tile.Construction.Prefix.WorkingReset.resetTile]
     rw [if_neg h1, dif_pos h, if_neg h2]
-  · refine cover_two (Tile.Construction.Prefix.NativeReturn.toward (Tile.Construction.Prefix.Stitch.points p)[i.val]
+  · refine cover_two (Tile.Construction.Prefix.NativeReturn.toward
+      (Tile.Construction.Prefix.Stitch.points p)[i.val]
         (if h0 : i.val = 0 then Tile.Construction.Prefix.WorkingReset.producer p
           else (Tile.Construction.Prefix.Stitch.points p)[i.val - 1]'(by omega)))
       (Tile.Construction.Prefix.WorkingReset.finalDirection p) _ fun e h1 h2 => ?_
@@ -209,61 +240,78 @@ theorem reset_cover (p : Tile.Construction.Prefix.Stitch.ResetPhase) (i : Fin (T
 
 theorem seal_serial_cover (p : Tile.Construction.Prefix.SealLN.Phase)
     (i : Fin (Tile.Construction.Prefix.SealLN.points p).length) :
-    Tile.Construction.Passes.Delay.DepositRepairStock.PortCover (Tile.Construction.Prefix.SealLN.serialTile p i) := by
+    Tile.Construction.Passes.Delay.DepositRepairStock.PortCover
+        (Tile.Construction.Prefix.SealLN.serialTile p i) := by
   by_cases h : i.val + 1 < (Tile.Construction.Prefix.SealLN.points p).length
-  · refine cover_two (Tile.Construction.Prefix.NativeReturn.toward (Tile.Construction.Prefix.SealLN.points p)[i.val]
+  · refine cover_two (Tile.Construction.Prefix.NativeReturn.toward
+      (Tile.Construction.Prefix.SealLN.points p)[i.val]
         ((Tile.Construction.Prefix.SealLN.points p)[i.val + 1]'h))
-      (Tile.Construction.Prefix.NativeReturn.toward (Tile.Construction.Prefix.SealLN.points p)[i.val]
+      (Tile.Construction.Prefix.NativeReturn.toward (Tile.Construction.Prefix.SealLN.points
+          p)[i.val]
         (if h0 : i.val = 0 then Tile.Construction.Prefix.SealLN.producer p
-          else (Tile.Construction.Prefix.SealLN.points p)[i.val - 1]'(by omega))) _ fun e h1 h2 => ?_
+          else (Tile.Construction.Prefix.SealLN.points p)[i.val - 1]'(by omega))) _ fun e h1 h2 =>
+              ?_
     simp only [Tile.Construction.Prefix.SealLN.serialTile]
     rw [dif_pos h, if_neg h1, if_neg h2]
   · refine cover_two Tile.Checker.TreeStock.zp
-      (Tile.Construction.Prefix.NativeReturn.toward (Tile.Construction.Prefix.SealLN.points p)[i.val]
+      (Tile.Construction.Prefix.NativeReturn.toward (Tile.Construction.Prefix.SealLN.points
+          p)[i.val]
         (if h0 : i.val = 0 then Tile.Construction.Prefix.SealLN.producer p
-          else (Tile.Construction.Prefix.SealLN.points p)[i.val - 1]'(by omega))) _ fun e h1 h2 => ?_
+          else (Tile.Construction.Prefix.SealLN.points p)[i.val - 1]'(by omega))) _ fun e h1 h2 =>
+              ?_
     simp only [Tile.Construction.Prefix.SealLN.serialTile]
     rw [dif_neg h, if_neg h1, if_neg h2]
 
 /-- **The seam repair fixes every framed CHAIN role.** -/
 theorem role_fixed (j : Fin 4) (r : Tile.Construction.Passes.Lift.ChainStock.Role) :
-    Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll (Tile.Construction.Frames.Frozen.tile j (Tile.Construction.Passes.Lift.ChainStock.faces r)) =
-      Tile.Construction.Frames.Frozen.tile j (Tile.Construction.Passes.Lift.ChainStock.faces r) := by
+    Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll
+        (Tile.Construction.Frames.Frozen.tile j (Tile.Construction.Passes.Lift.ChainStock.faces
+        r)) =
+      Tile.Construction.Frames.Frozen.tile j (Tile.Construction.Passes.Lift.ChainStock.faces
+          r) := by
   rcases r with (⟨p, i⟩ | first) | (r | r)
   · exact fixed_of_cover j _ (reset_cover p i)
   · apply fixed_of_zm
-    cases first <;> simp [Tile.Construction.Passes.Lift.ChainStock.faces, Tile.Construction.Prefix.WorkingReset.faces,
-      Tile.Construction.Prefix.WorkingReset.resetFork, zmD, Tile.Construction.Prefix.Return.xp, Tile.Construction.Prefix.Return.zm]
+    cases first <;> simp [Tile.Construction.Passes.Lift.ChainStock.faces,
+        Tile.Construction.Prefix.WorkingReset.faces,
+      Tile.Construction.Prefix.WorkingReset.resetFork, zmD, Tile.Construction.Prefix.Return.xp,
+          Tile.Construction.Prefix.Return.zm]
   · cases r with
     | fork =>
       apply fixed_of_zm
-      simp [Tile.Construction.Passes.Lift.ChainStock.faces, Tile.Construction.Prefix.Return.faces, Tile.Construction.Prefix.Return.facesWith,
-        Tile.Construction.Prefix.Return.typedFaces, Tile.Construction.Prefix.Return.forkTile, zmD, Tile.Construction.Prefix.Return.zm]
+      simp [Tile.Construction.Passes.Lift.ChainStock.faces, Tile.Construction.Prefix.Return.faces,
+          Tile.Construction.Prefix.Return.facesWith,
+        Tile.Construction.Prefix.Return.typedFaces, Tile.Construction.Prefix.Return.forkTile, zmD,
+            Tile.Construction.Prefix.Return.zm]
     | entrance i =>
       apply fixed_of_cover
       show Tile.Construction.Passes.Delay.DepositRepairStock.PortCover
-        (fun e => (Tile.Construction.Prefix.Return.entranceTile i e).map Tile.Construction.Prefix.Return.spell)
+        (fun e => (Tile.Construction.Prefix.Return.entranceTile i e).map
+            Tile.Construction.Prefix.Return.spell)
       apply cover_map
       unfold Tile.Construction.Prefix.Return.entranceTile
       split_ifs <;> exact tile2_cover _ _ _ _
     | middle i =>
       apply fixed_of_cover
       show Tile.Construction.Passes.Delay.DepositRepairStock.PortCover
-        (fun e => (Tile.Construction.Prefix.Return.middleTile i e).map Tile.Construction.Prefix.Return.spell)
+        (fun e => (Tile.Construction.Prefix.Return.middleTile i e).map
+            Tile.Construction.Prefix.Return.spell)
       apply cover_map
       unfold Tile.Construction.Prefix.Return.middleTile
       split_ifs <;> exact tile2_cover _ _ _ _
     | terminal i =>
       apply fixed_of_cover
       show Tile.Construction.Passes.Delay.DepositRepairStock.PortCover
-        (fun e => (Tile.Construction.Prefix.Return.terminalTile i e).map Tile.Construction.Prefix.Return.spell)
+        (fun e => (Tile.Construction.Prefix.Return.terminalTile i e).map
+            Tile.Construction.Prefix.Return.spell)
       apply cover_map
       unfold Tile.Construction.Prefix.Return.terminalTile
       split_ifs <;> exact tile2_cover _ _ _ _
   · cases r with
     | fork =>
       apply fixed_of_zm
-      simp [Tile.Construction.Passes.Lift.ChainStock.faces, Tile.Construction.Prefix.SealLN.faces, Tile.Construction.Prefix.SealLN.typedFaces,
+      simp [Tile.Construction.Passes.Lift.ChainStock.faces, Tile.Construction.Prefix.SealLN.faces,
+          Tile.Construction.Prefix.SealLN.typedFaces,
         Tile.Construction.Prefix.SealLN.forkTile, zmD, Tile.Checker.TreeStock.zm]
     | west i =>
       apply fixed_of_cover
@@ -274,14 +322,17 @@ theorem role_fixed (j : Fin 4) (r : Tile.Construction.Passes.Lift.ChainStock.Rol
     | cap i =>
       by_cases h0 : i.val = 0
       · apply fixed_of_zp
-        show (Tile.Construction.Prefix.SealLN.capTile i zpD).map Tile.Construction.Prefix.SealLN.spell = none
+        show (Tile.Construction.Prefix.SealLN.capTile i zpD).map
+            Tile.Construction.Prefix.SealLN.spell = none
         simp [Tile.Construction.Prefix.SealLN.capTile, h0, zpD, Tile.Checker.TreeStock.zp]
       · apply fixed_of_cover
         show Tile.Construction.Passes.Delay.DepositRepairStock.PortCover
-          (fun e => (Tile.Construction.Prefix.SealLN.capTile i e).map Tile.Construction.Prefix.SealLN.spell)
+          (fun e => (Tile.Construction.Prefix.SealLN.capTile i e).map
+              Tile.Construction.Prefix.SealLN.spell)
         apply cover_map
         have : Tile.Construction.Prefix.SealLN.capTile i =
-            Tile.Construction.Prefix.SealLN.serialTile .cap (Tile.Construction.Prefix.SealLN.capIndex i) := by
+            Tile.Construction.Prefix.SealLN.serialTile .cap
+                (Tile.Construction.Prefix.SealLN.capIndex i) := by
           funext e
           simp [Tile.Construction.Prefix.SealLN.capTile, h0]
         rw [this]
@@ -293,9 +344,11 @@ theorem role_fixed (j : Fin 4) (r : Tile.Construction.Passes.Lift.ChainStock.Rol
 their lane images.** -/
 theorem render_link (c : ReceiverContext code) {a b : PhysicalMove 3 String}
     (h : SParent a b)
-    (ha : Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll (Tile.Construction.Frames.Frozen.tile (c.side + 2) a.2) =
+    (ha : Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll
+        (Tile.Construction.Frames.Frozen.tile (c.side + 2) a.2) =
       Tile.Construction.Frames.Frozen.tile (c.side + 2) a.2)
-    (hb : Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll (Tile.Construction.Frames.Frozen.tile (c.side + 2) b.2) =
+    (hb : Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll
+        (Tile.Construction.Frames.Frozen.tile (c.side + 2) b.2) =
       Tile.Construction.Frames.Frozen.tile (c.side + 2) b.2) :
     Link hcode hseed (c.place a.1, Tile.Construction.Prefix.ProbeTailDrivers.renderS c.side a.2)
       (c.place b.1, Tile.Construction.Prefix.ProbeTailDrivers.renderS c.side b.2) := by
@@ -307,10 +360,12 @@ theorem render_link (c : ReceiverContext code) {a b : PhysicalMove 3 String}
     rw [← place_step, hp]
   · apply (GluePhysics.bond_pos_iff _ _ _).mpr
     refine ⟨Tile.Construction.Frames.Frozen.label c.turn l, ?_, ?_, strength_pos _⟩
-    · change Tile.Construction.Frames.Frozen.tile c.turn b.2 (Tile.Construction.Family.OwnedFrame.turnJ c.turn e) = _
+    · change Tile.Construction.Frames.Frozen.tile c.turn b.2
+        (Tile.Construction.Family.OwnedFrame.turnJ c.turn e) = _
       rw [Tile.Construction.Family.OwnedFrame.tile_face, hl]
       rfl
-    · change Tile.Construction.Frames.Frozen.tile c.turn a.2 (Tile.Construction.Family.OwnedFrame.turnJ c.turn e).opposite = _
+    · change Tile.Construction.Frames.Frozen.tile c.turn a.2
+        (Tile.Construction.Family.OwnedFrame.turnJ c.turn e).opposite = _
       rw [Tile.Construction.Family.OwnedFrame.tile_face_opp, hr]
       rfl
 
@@ -326,11 +381,13 @@ theorem mem_zipWith_ex {α β γ : Type} (f : α → β → γ) :
 
 /-- The frame-zero CHAIN tiles are CHAIN role tiles. -/
 theorem walkMovesT_role (n m : ℕ) :
-    ∀ a ∈ walkMovesT n m, ∃ r : Tile.Construction.Passes.Lift.ChainStock.Role, a.2 = Tile.Construction.Passes.Lift.ChainStock.faces r := by
+    ∀ a ∈ walkMovesT n m, ∃ r : Tile.Construction.Passes.Lift.ChainStock.Role, a.2 =
+        Tile.Construction.Passes.Lift.ChainStock.faces r := by
   intro a ha
   unfold walkMovesT at ha
   obtain ⟨x, hx, rfl⟩ := List.mem_map.mp ha
-  suffices h : ∀ xs, ∀ x ∈ routeA xs, ∃ r, x.node = Tile.Construction.Prefix.ProbeTailRouteChainReceiver.Node.role r by
+  suffices h : ∀ xs, ∀ x ∈ routeA xs, ∃ r, x.node =
+      Tile.Construction.Prefix.ProbeTailRouteChainReceiver.Node.role r by
     obtain ⟨r, hr⟩ := h _ x hx
     exact ⟨r, by simp [Ann.move, hr, Tile.Construction.Prefix.ProbeTailRouteChainReceiver.nodeTile]⟩
   intro xs
@@ -357,7 +414,9 @@ theorem isChain_mem {α : Type} {R : α → α → Prop} {P : α → Prop} :
 
 /-- The seam repair fixes the frame-`(s+2)` image of `u`. -/
 def Fixed (s : Fin 4) (u : PhysicalTile 3 String) : Prop :=
-  Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll (Tile.Construction.Frames.Frozen.tile (s + 2) u) = Tile.Construction.Frames.Frozen.tile (s + 2) u
+  Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll
+      (Tile.Construction.Frames.Frozen.tile (s + 2) u) =
+      Tile.Construction.Frames.Frozen.tile (s + 2) u
 
 theorem chainMoves_eq (c : ReceiverContext code) :
     c.chainMoves = (walkMovesT c.C c.M).map

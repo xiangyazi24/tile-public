@@ -111,7 +111,8 @@ theorem storeShapes_fields (odd : Bool) : ∀ sh ∈ storeShapes odd,
       NoByte 70 (String.ofList sh.2.2.2.2)) := by
   cases odd <;> decide +kernel
 
-/-! ## Route-private heads and prefix extraction (shared by the odd-spell and gate-kind consumers) -/
+/-! ## Route-private heads and prefix extraction (shared by the odd-spell and gate-kind
+consumers) -/
 
 /-- `c43-r1-FUP0`. -/
 def fupChars : List Char := ['c', '4', '3', '-', 'r', '1', '-', 'F', 'U', 'P', '0']

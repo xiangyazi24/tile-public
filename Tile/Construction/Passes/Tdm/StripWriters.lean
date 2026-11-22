@@ -21,10 +21,14 @@ namespace Tile.Construction.Passes.Tdm.StripWriters
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
 open Tile.Checker.TreeStock (pos)
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
 open Tile.Construction.Passes.Out.OutgoingSource
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
-open Tile.Construction.Passes.Out.OutgoingPassWriters Tile.Construction.Passes.Out.OutgoingStationChain Tile.Construction.Passes.Out.OutgoingStripCover
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Passes.Out.OutgoingPassWriters
+open Tile.Construction.Passes.Out.OutgoingStationChain
+open Tile.Construction.Passes.Out.OutgoingStripCover
 open Tile.Construction.Passes.Tdn.StripWriters
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
@@ -58,7 +62,8 @@ theorem tdm_target (gate : Occurrence) (word : WordVersion) (pass : Fin 3) (mode
       Tile.Construction.Passes.Delay.Generation.tdm_output], rfl⟩
   · simp only [Option.some.injEq, HandoffTarget.outgoing.injEq] at target
     obtain ⟨rfl, rfl⟩ := target
-    exact ⟨by simp only [DelayRun.word, Tile.Construction.Passes.Delay.Word.stageRow, WordVersion.write,
+    exact ⟨by simp only [DelayRun.word, Tile.Construction.Passes.Delay.Word.stageRow,
+        WordVersion.write,
       SourcePiece.output, Tile.Construction.Passes.Delay.Generation.tdm_output], rfl⟩
 
 /-- The exit/cap guard of segment `j` lies on the TDM route body. -/
@@ -69,13 +74,16 @@ theorem route_guard_mem (word : WordVersion) (pass : Fin 3) (mode parity : Bool)
       ((SourcePiece.tdmRoute word pass mode parity).moves turn).map Prod.fst := by
   obtain ⟨entry, member, position⟩ := lower_guard_entry (j + 1 = word.bits.length)
   let M := GlueLift.liftTile (d := 3) (tdmRouteSpell pass mode parity)
-  have hbody := Tile.Construction.Passes.Tdn.IncomingExitCap.lower_entry_route M word.bits.length j bound entry member
+  have hbody := Tile.Construction.Passes.Tdn.IncomingExitCap.lower_entry_route M word.bits.length j
+      bound entry member
   simp only [SourcePiece.moves, List.map_map, Function.comp_def]
   refine List.mem_map.mpr ⟨_, hbody, ?_⟩
-  change Tile.Construction.Passes.Out.BtermLiftJ.P (entry.c + Tile.Construction.Passes.Tdn.RouteJ.sh32 (j : Int)) = _
+  change Tile.Construction.Passes.Out.BtermLiftJ.P (entry.c +
+      Tile.Construction.Passes.Tdn.RouteJ.sh32 (j : Int)) = _
   rw [position]
   cases decide (j + 1 = word.bits.length) <;> funext d <;> fin_cases d <;>
-    simp [Tile.Construction.Passes.Out.BtermLiftJ.P, Tile.Construction.Passes.Tdn.RouteJ.sh32, Tile.Construction.Passes.Delay.Driver.exitGuard,
+    simp [Tile.Construction.Passes.Out.BtermLiftJ.P, Tile.Construction.Passes.Tdn.RouteJ.sh32,
+        Tile.Construction.Passes.Delay.Driver.exitGuard,
       Position.translate, pos] <;> ring
 
 /-- The inherited head marker lies on every TDM route body. -/
@@ -84,13 +92,15 @@ theorem route_marker_mem (word : WordVersion) (pass : Fin 3) (mode parity : Bool
     pos (-1) 25 (-3) ∈ ((SourcePiece.tdmRoute word pass mode parity).moves turn).map Prod.fst := by
   obtain ⟨entry, member, position, _⟩ := Tile.Construction.Passes.Tdn.RouteJ.marker_ent
   let mapTile := GlueLift.liftTile (d := 3) (tdmRouteSpell pass mode parity)
-  have hbody : Tile.Construction.Passes.Tdn.RouteJ.mvS mapTile (Tile.Construction.Passes.Tdn.RouteJ.sh32 0) entry ∈
+  have hbody : Tile.Construction.Passes.Tdn.RouteJ.mvS mapTile
+      (Tile.Construction.Passes.Tdn.RouteJ.sh32 0) entry ∈
       Tile.Construction.Passes.Tdn.RouteJ.routeBody mapTile word.bits.length :=
     List.mem_append_right _ (List.mem_append_right _
       (List.mem_map.mpr ⟨entry, member, rfl⟩))
   simp only [SourcePiece.moves, List.map_map, Function.comp_def]
   refine List.mem_map.mpr ⟨_, hbody, ?_⟩
-  simp only [Tile.Construction.Passes.Tdn.RouteJ.mvS, position, Tile.Construction.Passes.Tdn.RouteJ.sh32_zero, add_zero] <;> rfl
+  simp only [Tile.Construction.Passes.Tdn.RouteJ.mvS, position,
+      Tile.Construction.Passes.Tdn.RouteJ.sh32_zero, add_zero] <;> rfl
 
 /-- The raw TDM store cell `(2, sourceStoreY b, 0)`. -/
 theorem store_cell_mem (j : Tile.Construction.Passes.Tdm.Core.Pass) (mode p b : Bool) :
@@ -100,9 +110,11 @@ theorem store_cell_mem (j : Tile.Construction.Passes.Tdm.Core.Pass) (mode p b : 
     simp [Tile.Construction.Passes.Tdm.North.rawNative, Tile.Construction.Passes.Tdm.North.store]
 
 /-- The native north17 patch keeps every raw cell, north-shifted. -/
-theorem native_cell_mem (j : Tile.Construction.Passes.Tdm.Core.Pass) (mode p b : Bool) (q : Position 3)
+theorem native_cell_mem (j : Tile.Construction.Passes.Tdm.Core.Pass) (mode p b : Bool)
+    (q : Position 3)
     (h : q ∈ (Tile.Construction.Passes.Tdm.North.rawNative j mode p b).map Prod.fst) :
-    Tile.Construction.Passes.Tdm.North.northShift (Tile.Construction.Passes.Tdm.North.sourceStoreY b) q ∈
+    Tile.Construction.Passes.Tdm.North.northShift (Tile.Construction.Passes.Tdm.North.sourceStoreY
+        b) q ∈
       (Tile.Construction.Passes.Tdm.North.nativeStation j mode p b).map Prod.fst := by
   obtain ⟨⟨q', t⟩, hm, rfl⟩ := List.mem_map.mp h
   unfold Tile.Construction.Passes.Tdm.North.nativeStation
@@ -112,7 +124,8 @@ theorem native_cell_mem (j : Tile.Construction.Passes.Tdm.Core.Pass) (mode p b :
   split_ifs <;> simp
 
 /-- The outer shear keeps every native cell, outer-shifted. -/
-theorem station_cell_mem (j : Tile.Construction.Passes.Tdm.Core.Pass) (mode p b : Bool) (q : Position 3)
+theorem station_cell_mem (j : Tile.Construction.Passes.Tdm.Core.Pass) (mode p b : Bool)
+    (q : Position 3)
     (h : q ∈ (Tile.Construction.Passes.Tdm.North.nativeStation j mode p b).map Prod.fst) :
     Tile.Construction.Passes.Tdm.StationShear.outerShift q ∈
       (Tile.Construction.Passes.Out.OutgoingSource.tdmStation j mode p b).map Prod.fst := by
@@ -128,12 +141,16 @@ theorem key_cell_mem (j : Tile.Construction.Passes.Tdm.Core.Pass) (mode p b : Bo
     Tile.Construction.Native.KeyParams.keySourceCell b ∈
       (Tile.Construction.Passes.Out.OutgoingSource.tdmStation j mode p b).map Prod.fst := by
   have h := station_cell_mem j mode p b _ (native_cell_mem j mode p b _ (store_cell_mem j mode p b))
-  have e : Tile.Construction.Passes.Tdm.StationShear.outerShift (Tile.Construction.Passes.Tdm.North.northShift
-      (Tile.Construction.Passes.Tdm.North.sourceStoreY b) (pos 2 (Tile.Construction.Passes.Tdm.North.sourceStoreY b) 0)) =
+  have e : Tile.Construction.Passes.Tdm.StationShear.outerShift
+      (Tile.Construction.Passes.Tdm.North.northShift
+      (Tile.Construction.Passes.Tdm.North.sourceStoreY b)
+          (pos 2 (Tile.Construction.Passes.Tdm.North.sourceStoreY b) 0)) =
       Tile.Construction.Native.KeyParams.keySourceCell b := by
     cases b <;> funext d <;> fin_cases d <;>
-      simp [Tile.Construction.Passes.Tdm.StationShear.outerShift, Tile.Construction.Passes.Tdm.North.northShift,
-        Tile.Construction.Passes.Tdm.North.sourceStoreY, Tile.Construction.Native.KeyParams.keySourceCell, pos]
+      simp [Tile.Construction.Passes.Tdm.StationShear.outerShift,
+          Tile.Construction.Passes.Tdm.North.northShift,
+        Tile.Construction.Passes.Tdm.North.sourceStoreY,
+            Tile.Construction.Native.KeyParams.keySourceCell, pos]
   rwa [e] at h
 
 /-- The read key move of a TDM column station, as a literal source index. -/
@@ -204,7 +221,8 @@ theorem tdm_strip_writers {raw : RawSkeleton history} {N : Nat} (T : Tower raw N
     congr 1
     rw [Tile.Construction.Passes.Fup.Links.columnOrigin_eq col.isLt]
     cases word.bits.get col <;> funext d <;> fin_cases d <;>
-      simp [Tile.Construction.Native.KeyParams.keySourceCell, Tile.Construction.Passes.Delay.Driver.readGuard,
+      simp [Tile.Construction.Native.KeyParams.keySourceCell,
+          Tile.Construction.Passes.Delay.Driver.readGuard,
         Position.translate, pos, col] <;> ring
   · -- exit: the lower route entry of segment `column`
     obtain ⟨cv, hcv⟩ : ∃ cv, column.val = cv := ⟨_, rfl⟩
@@ -216,7 +234,8 @@ theorem tdm_strip_writers {raw : RawSkeleton history} {N : Nat} (T : Tower raw N
     refine ⟨a, ha, w, hw, ws, wf, ?_⟩
     rw [wpos, hexit]
     simp only []
-    rw [Tile.Construction.Tower.PredSeams.frame_shift_place, hlen, Tile.Construction.Passes.Fup.Links.columnOrigin_eq hc]
+    rw [Tile.Construction.Tower.PredSeams.frame_shift_place, hlen,
+        Tile.Construction.Passes.Fup.Links.columnOrigin_eq hc]
   · -- cap: the final lower route entry
     have hc : word.bits.length - 1 < word.bits.length := by omega
     have hfinal : decide (word.bits.length - 1 + 1 = word.bits.length) = true := by
@@ -228,7 +247,8 @@ theorem tdm_strip_writers {raw : RawSkeleton history} {N : Nat} (T : Tower raw N
     refine ⟨a, ha, w, hw, ws, wf, ?_⟩
     rw [wpos, hcap]
     simp only []
-    rw [Tile.Construction.Tower.PredSeams.frame_shift_place, hlen, Tile.Construction.Passes.Fup.Links.columnOrigin_eq hc]
+    rw [Tile.Construction.Tower.PredSeams.frame_shift_place, hlen,
+        Tile.Construction.Passes.Fup.Links.columnOrigin_eq hc]
     rfl
   · -- stop: the route head marker
     obtain ⟨a, ha, w, hw, ws, wf, wpos⟩ :=

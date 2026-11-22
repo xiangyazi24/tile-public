@@ -37,11 +37,12 @@ import all Init.GetElem
 /-!
 # Row numerals of the typed pass-`0` tables, by offset
 
-`Tile.Construction.Passes.Fup.TypedTables.rowOf t` is the first index of `faces t` in `templates0`.  The templates are
-duplicate-free (`templates0_nodup`, from the anchor keys of `Tile.Construction.Passes.Fup.G4Anchor.allT_nodup`), so a tile whose
-faces are those of template tile `allT[k]` sits at row `k` (`rowOf_eq`).  The template tiles are the
-pieces in order (`Tile.Construction.Passes.Fup.G4Faces.tilesP`: station `0`, station `1`'s bit-dependent tiles, the route; parity
-`e` then `o`), so the rows a consumer names are piece positions:
+`Tile.Construction.Passes.Fup.TypedTables.rowOf t` is the first index of `faces t` in `templates0`.
+The templates are duplicate-free (`templates0_nodup`, from the anchor keys of
+`Tile.Construction.Passes.Fup.G4Anchor.allT_nodup`), so a tile whose faces are those of template
+tile `allT[k]` sits at row `k` (`rowOf_eq`).  The template tiles are the pieces in order
+(`Tile.Construction.Passes.Fup.G4Faces.tilesP`: station `0`, station `1`'s bit-dependent tiles, the
+route; parity `e` then `o`), so the rows a consumer names are piece positions:
 
 * the launch tile `(-1,1,1)`, the head of every station: row `0` (`e`), `433` (`o`);
 * the decision fork `(31,1,0)`, the last tile of every station: row `141` (`e`), `578` (`o`);
@@ -58,13 +59,17 @@ open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.Tree
 open Tile.Construction.Passes.Lift.Lift1J (Parity relabel stationL MoveL)
 open Tile.Construction.Passes.Lift.Lift1RouteJ (TR LoR WR HR MoveR LR)
 open Tile.Construction.Passes.Fup.TemplateTables (FLab stL rtL)
-open Tile.Construction.Passes.Fup.TypedFamily (templates0 stationTiles routeTiles tileBitDep faces passLab)
+open Tile.Construction.Passes.Fup.TypedFamily (templates0 stationTiles routeTiles tileBitDep faces
+    passLab)
 open Tile.Construction.Passes.Fup.G4Rows (portCode luLab)
 open Tile.Construction.Passes.Fup.G4Codec (isLaunch)
-open Tile.Construction.Passes.Fup.G4Length (stationBitDep_length_even stationBitDep_length_odd templates0_length)
-open Tile.Construction.Passes.Fup.G4Faces (tilesP allT templates0_eq len_s0e len_s0o tilesP_length_even)
+open Tile.Construction.Passes.Fup.G4Length (stationBitDep_length_even stationBitDep_length_odd
+    templates0_length)
+open Tile.Construction.Passes.Fup.G4Faces (tilesP allT templates0_eq len_s0e len_s0o
+    tilesP_length_even)
 open Tile.Construction.Passes.Fup.G4Anchor (keyT rk afdC allT_nodup)
-open Tile.Construction.Passes.Fup.TypedTables (rowOf rowOf_lt rowOf_link entOf stationT firstT segT headT
+open Tile.Construction.Passes.Fup.TypedTables (rowOf rowOf_lt rowOf_link entOf stationT firstT segT
+    headT
   stationT_link firstT_link segT_link headT_link stationT_mem route_mem)
 
 /-! ## The templates are duplicate-free -/
@@ -80,7 +85,8 @@ theorem templates0_nodup : templates0.Nodup := by
   exact List.Nodup.of_map keyF (by rw [List.map_map]; exact allT_nodup)
 
 /-- **The offset rule**: a tile with the faces of template tile `k` sits at row `k`. -/
-theorem rowOf_eq {t u : PhysicalTile 3 FLab} (k : ℕ) (hu : allT[k]? = some u) (hf : faces u = faces t) :
+theorem rowOf_eq {t u : PhysicalTile 3 FLab} (k : ℕ) (hu : allT[k]? = some u)
+    (hf : faces u = faces t) :
     rowOf t = k := by
   have hget : templates0[k]? = some (faces t) := by
     rw [templates0_eq, List.getElem?_map, hu, ← hf]
@@ -107,7 +113,8 @@ theorem rowOf_eq {t u : PhysicalTile 3 FLab} (k : ℕ) (hu : allT[k]? = some u) 
 /-- The entry of move `o` (if any) is at cell `(x,y,z)`, and its tile has the faces of `u`. -/
 def entCk {α : Type} (g : α → FLab) (dx x y z : ℤ) :
     Option (Position 3 × PhysicalTile 3 α) → Option (PhysicalTile 3 FLab) → Bool
-  | some m, some u => decide (m.1 0 + dx = x ∧ m.1 1 = y ∧ m.1 2 = z) && decide (faces (relabel g m.2) = faces u)
+  | some m, some u => decide (m.1 0 + dx = x ∧ m.1 1 = y ∧ m.1 2 = z) &&
+                          decide (faces (relabel g m.2) = faces u)
   | _, _ => false
 
 theorem entCk_spec {α : Type} (g : α → FLab) (dx x y z : ℤ) (k : ℕ)
@@ -162,10 +169,12 @@ theorem tilesP_station0 (p : Parity) (i : ℕ)
     (tilesP p)[i]? = (stationTiles p false ++ (stationTiles p true).filter tileBitDep)[i]? :=
   List.getElem?_append_left h
 
-theorem len_e01 : (stationTiles .even false ++ (stationTiles .even true).filter tileBitDep).length = 208 := by
+theorem len_e01 : (stationTiles .even false ++ (stationTiles .even true).filter tileBitDep).length =
+    208 := by
   rw [List.length_append, len_s0e, stationBitDep_length_even]
 
-theorem len_o01 : (stationTiles .odd false ++ (stationTiles .odd true).filter tileBitDep).length = 218 := by
+theorem len_o01 : (stationTiles .odd false ++ (stationTiles .odd true).filter tileBitDep).length =
+    218 := by
   rw [List.length_append, len_s0o, stationBitDep_length_odd]
 
 theorem tilesP_route (p : Parity) :
@@ -264,7 +273,8 @@ theorem rowOf_ne_of {t u : PhysicalTile 3 FLab} {k i : ℕ} (hmem : faces t ∈ 
     (hu : allT[k]? = some u) (hne : (faces t).getD i none ≠ (faces u).getD i none) : rowOf t ≠ k :=
   fun h => hne (by rw [rowOf_faces hmem h hu])
 
-theorem allT_route (p : Parity) (i : ℕ) (hi : i < 225) : allT[resetIdx p + i]? = (routeTiles p)[i]? := by
+theorem allT_route (p : Parity) (i : ℕ) (hi : i < 225) : allT[resetIdx p + i]? =
+    (routeTiles p)[i]? := by
   cases p
   · show allT[208 + i]? = _
     rw [allT_even (208 + i) (by omega)]
@@ -284,7 +294,8 @@ def faceB (i : ℕ) (f : FLab → Bool) : Option (PhysicalTile 3 FLab) → Bool
     | none => false
   | none => false
 
-theorem faceB_spec {i : ℕ} {f : FLab → Bool} {o : Option (PhysicalTile 3 FLab)} (h : faceB i f o = true) :
+theorem faceB_spec {i : ℕ} {f : FLab → Bool} {o : Option (PhysicalTile 3 FLab)}
+    (h : faceB i f o = true) :
     ∃ u, o = some u ∧ ∃ x, (faces u).getD i none = some x ∧ f x = true := by
   match o, h with
   | some u, h =>
@@ -363,7 +374,8 @@ theorem rowOf_ne_launch {t : PhysicalTile 3 FLab} (p : Parity) (hmem : faces t �
   rw [ht x h] at hl
   cases hl
 
-theorem st_noLaunch (p : Parity) (b : Bool) (t' : PhysicalTile 3 Tile.Construction.Passes.Lift.Lift1J.LL) :
+theorem st_noLaunch (p : Parity) (b : Bool) (t' : PhysicalTile 3
+    Tile.Construction.Passes.Lift.Lift1J.LL) :
     ∀ y, (faces (relabel (stL p b) t')).getD 5 none = some y → isLaunch y = false := by
   intro y hy
   change (t' zp).map (stL p b) = some y at hy
@@ -402,7 +414,8 @@ theorem stationT_row_ne (p : Parity) (b : Bool) :
   obtain ⟨m, hm, rfl, _⟩ := stationT_link p b e he
   exact rowOf_ne_lasts (stationT_mem p b m hm) (st_noLaunch p b m.2)
 
-theorem route_mem_TR (p : Parity) {m : MoveR} (hm : m ∈ TR) : faces (relabel (rtL p) m.2) ∈ templates0 :=
+theorem route_mem_TR (p : Parity) {m : MoveR} (hm : m ∈ TR) : faces (relabel (rtL p) m.2) ∈
+    templates0 :=
   route_mem p m (by simp only [List.mem_append]; exact Or.inl (Or.inl (Or.inl (Or.inl hm))))
 
 theorem route_mem_seg (p : Parity) (east : Bool) {m : MoveR} (hm : m ∈ LoR east ++ WR) :
@@ -411,7 +424,8 @@ theorem route_mem_seg (p : Parity) (east : Bool) {m : MoveR} (hm : m ∈ LoR eas
     simp only [List.mem_append] at hm ⊢
     cases east <;> rcases hm with hm | hm <;> simp [hm])
 
-theorem route_mem_HR (p : Parity) {m : MoveR} (hm : m ∈ HR) : faces (relabel (rtL p) m.2) ∈ templates0 :=
+theorem route_mem_HR (p : Parity) {m : MoveR} (hm : m ∈ HR) : faces (relabel (rtL p) m.2) ∈
+    templates0 :=
   route_mem p m (by simp only [List.mem_append]; exact Or.inr hm)
 
 theorem firstT_row_ne (p : Parity) : ∀ e ∈ firstT p, e.2.2.2 ≠ 432 ∧ e.2.2.2 ≠ 875 := by
@@ -419,7 +433,8 @@ theorem firstT_row_ne (p : Parity) : ∀ e ∈ firstT p, e.2.2.2 ≠ 432 ∧ e.2
   obtain ⟨m, hm, rfl⟩ := List.mem_map.mp he
   exact rowOf_ne_lasts (route_mem_TR p hm) (rt_noLaunch p m (noLaunch_of noLaunch_TR hm))
 
-theorem segT_row_ne (p : Parity) (east : Bool) : ∀ e ∈ segT p east, e.2.2.2 ≠ 432 ∧ e.2.2.2 ≠ 875 := by
+theorem segT_row_ne (p : Parity) (east : Bool) : ∀ e ∈ segT p east, e.2.2.2 ≠ 432 ∧ e.2.2.2 ≠
+    875 := by
   intro e he
   obtain ⟨m, hm, rfl⟩ := List.mem_map.mp he
   have hn : m.2 zp ≠ some LR.launch := by
@@ -465,7 +480,8 @@ theorem firstT_row_ne_lu (p : Parity) : ∀ e ∈ firstT p, e.2.2.2 ≠ 0 ∧ e.
   obtain ⟨m, hm, rfl⟩ := List.mem_map.mp he
   exact route_row_ne_lu p m (route_mem_TR p hm)
 
-theorem segT_row_ne_lu (p : Parity) (east : Bool) : ∀ e ∈ segT p east, e.2.2.2 ≠ 0 ∧ e.2.2.2 ≠ 433 := by
+theorem segT_row_ne_lu (p : Parity) (east : Bool) : ∀ e ∈ segT p east, e.2.2.2 ≠ 0 ∧ e.2.2.2 ≠
+    433 := by
   intro e he
   obtain ⟨m, hm, rfl⟩ := List.mem_map.mp he
   exact route_row_ne_lu p m (route_mem_seg p east hm)

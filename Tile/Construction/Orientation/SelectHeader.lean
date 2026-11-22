@@ -32,13 +32,18 @@ namespace Tile.Construction.Orientation.SelectHeader
 
 open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
 open Tile.Construction.Select.Select Tile.Construction.Passes.Choice
-open Tile.Construction.Native.SelectClassifier Tile.Construction.Labels.SelExhaustion Tile.Construction.Select.CertNative
+open Tile.Construction.Native.SelectClassifier Tile.Construction.Labels.SelExhaustion
+open Tile.Construction.Select.CertNative
 open Tile.Construction.Orientation.Projection
-open Tile.Construction.Passes.Delay.Control Tile.Construction.Passes.Delay.DepositRepairStock Tile.Construction.Passes.Delay.DepositRepairInternal
+open Tile.Construction.Passes.Delay.Control Tile.Construction.Passes.Delay.DepositRepairStock
+open Tile.Construction.Passes.Delay.DepositRepairInternal
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock Data.stock Data.rows
-  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory Tile.Construction.Passes.Delay.DepositRepairStock.E
-  Tile.Construction.Passes.Delay.DepositRepairStock.N Tile.Construction.Platform.Construction.simulator
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock Data.stock Data.rows
+  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+      Tile.Construction.Passes.Delay.DepositRepairStock.E
+  Tile.Construction.Passes.Delay.DepositRepairStock.N
+      Tile.Construction.Platform.Construction.simulator
 
 /-- The second symbolic slot in every installed even SELECT source recipe. -/
 def lnKind : Kind :=
@@ -165,7 +170,8 @@ theorem source_receivers (k : Fin 4) :
   exact (source_first_step k).receivers
 
 theorem header_eq (turn : Fin 4) :
-    Tile.Construction.Orientation.GateContacts.header turn = renderHeader (Tile.Construction.Seed.MacroSeedLane.sideIdx turn) := by
+    Tile.Construction.Orientation.GateContacts.header turn =
+        renderHeader (Tile.Construction.Seed.MacroSeedLane.sideIdx turn) := by
   rfl
 
 theorem output_face (k : Fin 4) : renderHeader k (output k) = some (edgeLabel k) := by
@@ -198,13 +204,16 @@ theorem header_support (k : Fin 4) (e : Direction 3)
 
 /-- The stock is exactly U5; this seed is irrelevant to incomingTiles. -/
 private def reference : System 3 String :=
-  Tile.Construction.Travel.TdnJ.oneTileSystem Tile.Construction.Platform.TileNumbering.glue Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock
-    (Tile.Construction.Orientation.GateContacts.header 0) (Tile.Construction.Orientation.GateContacts.header_member_U5 0)
+  Tile.Construction.Travel.TdnJ.oneTileSystem Tile.Construction.Platform.TileNumbering.glue
+      Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock
+    (Tile.Construction.Orientation.GateContacts.header 0)
+        (Tile.Construction.Orientation.GateContacts.header_member_U5 0)
 
 /-- Unconditional installed receiver fibre, with no checked-domain premise
 left to its caller. -/
 theorem U5_fibre (k : Fin 4) :
-    Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.fibre (nextPred k) (some (edgeLabel k)) =
+    Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.fibre (nextPred k)
+        (some (edgeLabel k)) =
       {nextTile k} := by
   have hc := Tile.Construction.Orientation.CertSelNativeProved.certSel_installed k reference rfl rfl
     (fun _ => Nat.one_pos)
@@ -223,7 +232,8 @@ theorem next_owning (k : Fin 4) :
   exact hm
 
 theorem next_input (k : Fin 4) : nextTile k (nextPred k) = some (edgeLabel k) := by
-  have hm : nextTile k ∈ Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.fibre (nextPred k)
+  have hm : nextTile k ∈ Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.fibre
+      (nextPred k)
       (some (edgeLabel k)) := by
     rw [U5_fibre]
     exact Finset.mem_singleton_self _
@@ -231,7 +241,8 @@ theorem next_input (k : Fin 4) : nextTile k (nextPred k) = some (edgeLabel k) :=
 
 theorem next_member_U5 (k : Fin 4) :
     nextTile k ∈ Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock := by
-  have hm : nextTile k ∈ Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.fibre (nextPred k)
+  have hm : nextTile k ∈ Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.fibre
+      (nextPred k)
       (some (edgeLabel k)) := by
     rw [U5_fibre]
     exact Finset.mem_singleton_self _
@@ -241,12 +252,14 @@ theorem next_member_U5 (k : Fin 4) :
 theorem cbp_query_ne (k : Fin 4) (tile : PhysicalTile 3 String)
     (ht : tile ∈ (Tile.Construction.Family.Select.physicalFamily k).stock) (e : Direction 3)
     (q : Tile.Construction.Passes.Delay.DepositProbeTailBoundary.Query) (frame : Fin 4) :
-    tile e ≠ some (Tile.Construction.Passes.Delay.DepositProbeTailBoundary.framedQuery q frame) := by
+    tile e ≠ some (Tile.Construction.Passes.Delay.DepositProbeTailBoundary.framedQuery q
+        frame) := by
   intro hface
   have hm : tile ∈ (Tile.Construction.Labels.Inventory.r5Inventory.family (.cbp k)).fibre e
       (some (Tile.Construction.Passes.Delay.DepositProbeTailBoundary.framedQuery q frame)) :=
     Tile.Construction.Family.Family.mem_fibre.mpr ⟨ht, hface⟩
-  rw [(Tile.Construction.Passes.Delay.DepositOldBoundary.nonF_foreign (.cbp k) trivial).1 q frame e] at hm
+  rw [(Tile.Construction.Passes.Delay.DepositOldBoundary.nonF_foreign (.cbp k) trivial).1 q frame e]
+      at hm
   exact Finset.notMem_empty _ hm
 
 theorem cbp_gate_ne (k : Fin 4) (tile : PhysicalTile 3 String)
@@ -299,14 +312,16 @@ theorem new_fibre_empty_of_cbp_face (k : Fin 4) (witness : PhysicalTile 3 String
       simp only [Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixFinal] at hfinal
       have hlabel := congrArg Prod.snd (Option.some.inj hfinal)
       dsimp only [Prod.snd] at hlabel
-      rw [hboundary, ← hlabel, Tile.Construction.Passes.Delay.DepositBoundaryEncoding.boundary_tail] at hface
+      rw [hboundary, ← hlabel, Tile.Construction.Passes.Delay.DepositBoundaryEncoding.boundary_tail]
+          at hface
       exact cbp_query_ne k witness hown face
         (.tail a.1 a.2.1 (.deposit phase bit first false)) frame hface
     | true =>
       simp only [Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixFinal] at hfinal
       have hlabel := congrArg Prod.snd (Option.some.inj hfinal)
       dsimp only [Prod.snd] at hlabel
-      rw [hboundary, ← hlabel, Tile.Construction.Passes.Delay.DepositRepairLabels.boundary_gate] at hface
+      rw [hboundary, ← hlabel, Tile.Construction.Passes.Delay.DepositRepairLabels.boundary_gate]
+          at hface
       exact cbp_gate_ne k witness hown face a.1
         (uniformLaunch a.2.1 phase) ((1 : Fin 4) + frame) hface
 
@@ -324,7 +339,8 @@ theorem next_nonblank (k : Fin 4) :
     Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.nonblank (nextTile k) = true :=
   nonblank_of_face _ _ _ (next_input k)
 
-noncomputable def nextRole (k : Fin 4) : Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Tile :=
+noncomputable def nextRole (k : Fin 4) :
+    Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Tile :=
   ⟨nextTile k, (mem_nonblankStock_iff _).mpr
     ⟨next_member_star k, next_nonblank k⟩⟩
 
@@ -335,7 +351,8 @@ theorem header_positive_contact (turn : Fin 4) (tile : PhysicalTile 3 String)
     (hpositive : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
       (Tile.Construction.Orientation.GateContacts.childRole turn).val tile e) :
     (e = Tile.Construction.Orientation.GateContacts.childPred turn ∧ ∃ label : String,
-      (Tile.Construction.Orientation.GateContacts.childRole turn).val (Tile.Construction.Orientation.GateContacts.childPred turn) = some label ∧
+      (Tile.Construction.Orientation.GateContacts.childRole turn).val
+          (Tile.Construction.Orientation.GateContacts.childPred turn) = some label ∧
         tile (Tile.Construction.Orientation.GateContacts.childPred turn).opposite = some label) ∨
     (tile = (nextRole (Tile.Construction.Seed.MacroSeedLane.sideIdx turn)).val ∧
       e.opposite = nextPred (Tile.Construction.Seed.MacroSeedLane.sideIdx turn)) := by
@@ -360,9 +377,11 @@ theorem header_positive_contact (turn : Fin 4) (tile : PhysicalTile 3 String)
   · subst e
     have hlabel : label = edgeLabel (Tile.Construction.Seed.MacroSeedLane.sideIdx turn) :=
       Option.some.inj (hsource.symm.trans (output_face _))
-    have hm : tile ∈ starInventory.fibre (nextPred (Tile.Construction.Seed.MacroSeedLane.sideIdx turn))
+    have hm : tile ∈ starInventory.fibre (nextPred (Tile.Construction.Seed.MacroSeedLane.sideIdx
+        turn))
         (some (edgeLabel (Tile.Construction.Seed.MacroSeedLane.sideIdx turn))) :=
-      Tile.Construction.Family.Inventory.mem_fibre.mpr ⟨hstock, by simpa only [nextPred, hlabel] using hother⟩
+      Tile.Construction.Family.Inventory.mem_fibre.mpr ⟨hstock, by
+          simpa only [nextPred, hlabel] using hother⟩
     rw [star_fibre] at hm
     exact Or.inr ⟨Finset.mem_singleton.mp hm, rfl⟩
 

@@ -19,8 +19,8 @@ real obligation is `SealDiscipline`, which quantifies over EVERY legal candidate
 tile, not over a named intended tile.
 
 These statements were first proved for the §4 seed repair
-(`archive/pre-prune-20261102:Tile/Construction/Seed/ContainedGrowth.lean`, task 062) and live here so that a
-forwarding receiver, a payload-carrying carrier, or any later region argument
+(`archive/pre-prune-20261102:Tile/Construction/Seed/ContainedGrowth.lean`, task 062) and live here
+so that a forwarding receiver, a payload-carrying carrier, or any later region argument
 can reuse them instead of reproving the induction. -/
 
 set_option autoImplicit false

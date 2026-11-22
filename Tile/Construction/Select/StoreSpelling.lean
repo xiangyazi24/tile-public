@@ -61,11 +61,11 @@ import all Init.Data.String.ToSlice
 # The SELECT store spelling, part 1: replacement over symbolic pieces
 
 Field 8 (`take_last`) carries `Tile.Construction.Take.LastClosed.SpellStoreClass odd`: if
-`Tile.Construction.Family.SelectSpelling.spell d (odd, l)` is a source store label `storeLabel d p bp s t`, then
-`l.1` is a store class (even `112`/`184`, odd `116`/`194`). Its proof
-(`Tile.Construction.Select.StoreSpellingClass.spellStoreClassU`) reasons about `String.replace` with unknown
-station names in the string. This module gives the replacement lemmas it uses, each through a
-search certificate (`Tile.Construction.Labels.StringReplaceCertificate.replace_of_certificate`):
+`Tile.Construction.Family.SelectSpelling.spell d (odd, l)` is a source store label `storeLabel d p
+bp s t`, then `l.1` is a store class (even `112`/`184`, odd `116`/`194`). Its proof
+(`Tile.Construction.Select.StoreSpellingClass.spellStoreClassU`) reasons about `String.replace` with
+unknown station names in the string. This module gives the replacement lemmas it uses, each through
+a search certificate (`Tile.Construction.Labels.StringReplaceCertificate.replace_of_certificate`):
 
 * `replace_one`: exactly one occurrence between two pieces admitting no start of the pattern;
 * `replace_none`: no occurrence;
@@ -261,7 +261,8 @@ theorem replace_none (s pat r : String) (hpat : pat ≠ "") (hs0 : 0 < s.utf8Byt
   rw [← Slice.slice_eq_slice! (h := Std.le_of_lt hlt)]
   simp
 
-/-- Kept prefix of a search (the kept-prefix part of the `Tile.Construction.Return.RetReplacePrefix` argument). -/
+/-- Kept prefix of a search (the kept-prefix part of the `Tile.Construction.Return.RetReplacePrefix`
+argument). -/
 private theorem keep_from (pat r : String) (hp : pat ≠ "")
     (s : Slice) (pos bound : s.Pos) (xs : List (SearchStep s))
     (hv : IsValidSearchFrom pat pos xs) (hb : pos ≤ bound)

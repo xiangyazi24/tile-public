@@ -16,8 +16,10 @@ uses actual station source summands, including all tail and BACKWRITE patches.
 set_option autoImplicit false
 namespace Tile.Construction.Prefix.ReaderRoute
 open Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader
-open Tile.Construction.Prefix.Store Tile.Construction.Prefix.NativeReturn Tile.Construction.Prefix.StationShift
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader
+open Tile.Construction.Prefix.Store Tile.Construction.Prefix.NativeReturn
+open Tile.Construction.Prefix.StationShift
 open Tile.Construction.Prefix.Station Tile.Construction.Prefix.Tail Tile.Construction.Prefix.Guide
 open Tile.Construction.Prefix.ResetReceivers Tile.Construction.Prefix.OddCoverage
 
@@ -172,7 +174,8 @@ private theorem marker_noInput (s : State) (i : Fin 90) :
 private theorem backwrite_noInput (i : Fin 534) :
     NoInput (Tile.Construction.Prefix.Backwrite.backwriteTile i) := by
   intro e
-  unfold Tile.Construction.Prefix.Backwrite.backwriteTile Tile.Construction.Prefix.Backwrite.incoming
+  unfold Tile.Construction.Prefix.Backwrite.backwriteTile
+      Tile.Construction.Prefix.Backwrite.incoming
     Tile.Construction.Prefix.Backwrite.outgoing
   split_ifs <;> rfl
 

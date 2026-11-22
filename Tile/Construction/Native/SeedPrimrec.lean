@@ -28,7 +28,8 @@ open Tile.Construction.Seed.MacroSeedValid
 open Tile.Construction.Native.SeedRaw
 open Tile.Construction.Seed.WordsPrimrec
 
-attribute [local irreducible] Tile.Construction.Model.Scale.widths Tile.Construction.Model.Scale.pitch Tile.Construction.Platform.Platform.tileIndex
+attribute [local irreducible] Tile.Construction.Model.Scale.widths
+    Tile.Construction.Model.Scale.pitch Tile.Construction.Platform.Platform.tileIndex
 
 /-! ## 1. Entries as data -/
 
@@ -69,7 +70,8 @@ theorem laneX_primrec : Primrec laneX :=
       (natCast_primrec.comp Tile.Construction.Native.ExecutableDecoder.wordLengthR5_primrec))
     (Primrec.const 58))).of_eq fun _ => rfl
 
-attribute [local irreducible] laneY laneX northT westT Tile.Construction.Model.Scale.scaleR5 Tile.Construction.Model.Scale.wordLengthR5
+attribute [local irreducible] laneY laneX northT westT Tile.Construction.Model.Scale.scaleR5
+    Tile.Construction.Model.Scale.wordLengthR5
   Tile.Construction.Model.Scale.radiusR5 Tile.Construction.Model.Scale.heightR5
 
 theorem northT_primrec : Primrec (fun p : ℕ × ℕ => northT p.1 p.2) := by
@@ -118,10 +120,12 @@ theorem resOriginT_primrec : Primrec resOriginT := by
   unfold resOriginT
   refine Primrec.pair (neg_primrec.comp (add_primrec.comp
     (mul_primrec.comp (Primrec.const 32)
-      (natCast_primrec.comp Tile.Construction.Native.ExecutableDecoder.wordLengthR5_primrec)) (Primrec.const 17)))
+      (natCast_primrec.comp Tile.Construction.Native.ExecutableDecoder.wordLengthR5_primrec))
+          (Primrec.const 17)))
     (Primrec.pair ?_ (Primrec.const 0))
   exact add_primrec.comp
-    ((natCast_primrec.comp (Primrec.nat_div.comp Tile.Construction.Platform.ExecutableScale.scaleR5_primrec
+    ((natCast_primrec.comp
+        (Primrec.nat_div.comp Tile.Construction.Platform.ExecutableScale.scaleR5_primrec
       (Primrec.const 2))).of_eq fun _ => rfl) (Primrec.const 97)
 
 theorem branchTemplates_primrec :
@@ -215,11 +219,14 @@ theorem rhoT_primrec : Primrec₂ rhoT := by
 
 theorem placeT_primrec :
     Primrec (fun x : (ℕ × ℤ × ℤ) × (ℤ × ℤ × ℤ) => placeT x.1.1 x.1.2.1 x.1.2.2 x.2) := by
-  have hc : Primrec (fun x : (ℕ × ℤ × ℤ) × (ℤ × ℤ × ℤ) => (Tile.Construction.Model.Scale.scaleR5 x.1.1 : ℤ)) :=
+  have hc : Primrec (fun x : (ℕ × ℤ × ℤ) × (ℤ × ℤ × ℤ) =>
+      (Tile.Construction.Model.Scale.scaleR5 x.1.1 : ℤ)) :=
     natCast_primrec.comp (Tile.Construction.Platform.ExecutableScale.scaleR5_primrec.comp
       (Primrec.fst.comp Primrec.fst))
-  have hh : Primrec (fun x : (ℕ × ℤ × ℤ) × (ℤ × ℤ × ℤ) => Tile.Construction.Model.Repr.halfScale x.1.1) :=
-    (natCast_primrec.comp (Primrec.nat_div.comp (Tile.Construction.Platform.ExecutableScale.scaleR5_primrec.comp
+  have hh : Primrec (fun x : (ℕ × ℤ × ℤ) × (ℤ × ℤ × ℤ) =>
+      Tile.Construction.Model.Repr.halfScale x.1.1) :=
+    (natCast_primrec.comp
+        (Primrec.nat_div.comp (Tile.Construction.Platform.ExecutableScale.scaleR5_primrec.comp
       (Primrec.fst.comp Primrec.fst)) (Primrec.const 2))).of_eq fun _ => rfl
   unfold placeT
   refine Primrec.pair ?_ (Primrec.pair ?_ ?_)
@@ -289,7 +296,9 @@ theorem wordsFun_primrec : Primrec (fun code : CanonicalTargetCode 2 => wordsRaw
 
 theorem keyedCode_primrec : Primrec (fun code : CanonicalTargetCode 2 =>
     keyedRel code.tiles.length (maskRaw code) (wordsRaw code)) := by
-  have h := keyedRel_primrec.comp (Primrec.pair Tile.Construction.Platform.ExecutableScale.tilesLength_primrec
+  have h :=
+      keyedRel_primrec.comp
+      (Primrec.pair Tile.Construction.Platform.ExecutableScale.tilesLength_primrec
     (Primrec.pair maskFun_primrec wordsFun_primrec))
   exact h.of_eq fun _ => rfl
 

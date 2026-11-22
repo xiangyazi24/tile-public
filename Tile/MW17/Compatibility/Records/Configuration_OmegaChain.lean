@@ -21,7 +21,8 @@ structure mw17Literal_OmegaChain (location payload : Type*) where
   mono_succ : ∀ n, IsSubconfiguration (state n) (state (n + 1))
 
 def mw17Literal_OmegaChain_equiv (location payload : Type*) :
-    Tile.Configuration.mw17Literal_OmegaChain location payload ≃ Tile.Configuration.OmegaChain location payload where
+    Tile.Configuration.mw17Literal_OmegaChain location payload ≃
+        Tile.Configuration.OmegaChain location payload where
   toFun x := ⟨x.state, x.mono_succ⟩
   invFun x := ⟨x.state, x.mono_succ⟩
   left_inv x := by cases x; rfl
@@ -33,27 +34,34 @@ end Tile.Configuration
 namespace MW17.Compatibility.Records.Configuration_OmegaChain
 open MW17.Compatibility
 universe receipt_u0 receipt_u1
-run_cmd assertLiteralRecordMetadata ``Tile.Configuration.mw17Literal_OmegaChain ``Tile.Configuration.OmegaChain
+run_cmd assertLiteralRecordMetadata ``Tile.Configuration.mw17Literal_OmegaChain
+            ``Tile.Configuration.OmegaChain
 
 theorem literal_carrier_type :
     (literal_const_type% @Tile.Configuration.OmegaChain.{receipt_u0, receipt_u1}) =
       (literal_record_type% @Tile.Configuration.mw17Literal_OmegaChain.{receipt_u0, receipt_u1}
-        replacing Tile.Configuration.mw17Literal_OmegaChain with Tile.Configuration.OmegaChain) := rfl
+        replacing Tile.Configuration.mw17Literal_OmegaChain with Tile.Configuration.OmegaChain) :=
+            rfl
 
 theorem literal_constructor_type :
     (literal_const_type% @Tile.Configuration.OmegaChain.mk.{receipt_u0, receipt_u1}) =
       (literal_record_type% @Tile.Configuration.mw17Literal_OmegaChain.mk.{receipt_u0, receipt_u1}
-        replacing Tile.Configuration.mw17Literal_OmegaChain with Tile.Configuration.OmegaChain) := rfl
+        replacing Tile.Configuration.mw17Literal_OmegaChain with Tile.Configuration.OmegaChain) :=
+            rfl
 
 theorem literal_field_state_type :
     (literal_const_type% @Tile.Configuration.OmegaChain.state.{receipt_u0, receipt_u1}) =
-      (literal_record_type% @Tile.Configuration.mw17Literal_OmegaChain.state.{receipt_u0, receipt_u1}
-        replacing Tile.Configuration.mw17Literal_OmegaChain with Tile.Configuration.OmegaChain) := rfl
+      (literal_record_type% @Tile.Configuration.mw17Literal_OmegaChain.state.{receipt_u0,
+                              receipt_u1}
+        replacing Tile.Configuration.mw17Literal_OmegaChain with Tile.Configuration.OmegaChain) :=
+            rfl
 
 theorem literal_field_mono_succ_type :
     (literal_const_type% @Tile.Configuration.OmegaChain.mono_succ.{receipt_u0, receipt_u1}) =
-      (literal_record_type% @Tile.Configuration.mw17Literal_OmegaChain.mono_succ.{receipt_u0, receipt_u1}
-        replacing Tile.Configuration.mw17Literal_OmegaChain with Tile.Configuration.OmegaChain) := rfl
+      (literal_record_type% @Tile.Configuration.mw17Literal_OmegaChain.mono_succ.{receipt_u0,
+                              receipt_u1}
+        replacing Tile.Configuration.mw17Literal_OmegaChain with Tile.Configuration.OmegaChain) :=
+            rfl
 
 end MW17.Compatibility.Records.Configuration_OmegaChain
 

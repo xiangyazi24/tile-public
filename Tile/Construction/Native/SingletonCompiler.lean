@@ -33,9 +33,13 @@ open Tile.Construction.Native.ProgramSerialization
 open Tile.Construction.Native.SeedRaw (nativeSeedRaw program_seed_eq_raw)
 open Tile.Construction.Native.SeedPrimrec (nativeSeedRaw_primrec)
 
-attribute [local irreducible] Tile.Construction.Model.Scale.widths Tile.Construction.Model.Scale.pitch Tile.Construction.Platform.Platform.tileIndex
-  Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
-  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Model.Scale.widths
+    Tile.Construction.Model.Scale.pitch Tile.Construction.Platform.Platform.tileIndex
+  Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
+      Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+      Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 
 /-- The emitted program of a target code. -/
 noncomputable def compileSingleton (code : CanonicalTargetCode 2) : ProgramData :=

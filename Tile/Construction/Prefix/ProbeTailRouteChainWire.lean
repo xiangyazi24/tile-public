@@ -97,9 +97,10 @@ import all Mathlib.Data.FunLike.Basic
 # Typed wires of the CHAIN families (P5T, step 4, chain part)
 
 The CHAIN stock is the union of three String-labelled source families: the odd working reset
-(`Tile.Construction.Prefix.WorkingReset`), the periodic return (`Tile.Construction.Prefix.Return`) and the retained seal
-(`Tile.Construction.Prefix.SealLN`).  Their labels are concrete strings, and some strings are shared on
-purpose (the seams: reset entry, direct return from the head, direct return to `q0`).
+(`Tile.Construction.Prefix.WorkingReset`), the periodic return (`Tile.Construction.Prefix.Return`)
+and the retained seal (`Tile.Construction.Prefix.SealLN`).  Their labels are concrete strings, and
+some strings are shared on purpose (the seams: reset entry, direct return from the head, direct
+return to `q0`).
 
 This module types every label of the union by one wire type `W`, one constructor per distinct
 spelling, and proves that the spelling `spellW` is **injective**:
@@ -237,9 +238,11 @@ def restW : W → String
 theorem spellW_eq (w : W) : spellW w = preT (tag w) ++ restW w := by
   cases w with
   | rEdge p k =>
-      show Tile.Construction.Prefix.WorkingReset.edge p k = ("c43-r1-Q6SER-working-reset[" ++ "c43-r1-edge[" ++
+      show Tile.Construction.Prefix.WorkingReset.edge p k =
+          ("c43-r1-Q6SER-working-reset[" ++ "c43-r1-edge[" ++
         Tile.Construction.Prefix.WorkingReset.edgeStem p ++ ",") ++ (toString k ++ "]" ++ "]")
-      unfold Tile.Construction.Prefix.WorkingReset.edge Tile.Construction.Prefix.WorkingReset.namespaceReset
+      unfold Tile.Construction.Prefix.WorkingReset.edge
+          Tile.Construction.Prefix.WorkingReset.namespaceReset
       simp only [String.append_assoc]
   | retE i =>
       show Tile.Construction.Prefix.Return.lab "entrance" i =
@@ -257,7 +260,8 @@ theorem spellW_eq (w : W) : spellW w = preT (tag w) ++ restW w := by
       unfold Tile.Construction.Prefix.Return.lab
       simp only [String.append_assoc]
   | sEdge p i =>
-      show Tile.Construction.Prefix.SealLN.oddNamespace _ = ("c43-r1-Q6SEAL-odd[" ++ "c43-r1-edge[Q6SEAL," ++
+      show Tile.Construction.Prefix.SealLN.oddNamespace _ =
+          ("c43-r1-Q6SEAL-odd[" ++ "c43-r1-edge[Q6SEAL," ++
         Tile.Construction.Prefix.SealLN.phaseName p ++ ",") ++ (toString i ++ "]" ++ "]")
       unfold Tile.Construction.Prefix.SealLN.oddNamespace
       simp only [String.append_assoc]
@@ -273,7 +277,8 @@ instance (a b : List Char) : Decidable (Incomparable a b) := by
   unfold Incomparable; infer_instance
 
 /-- **The closed prefixes of distinct tags are incomparable** (closed check over tag pairs). -/
-theorem pre_incomparable : ∀ t t' : Tag, t ≠ t' → Incomparable (preT t).toList (preT t').toList := by
+theorem pre_incomparable : ∀ t t' : Tag, t ≠ t' → Incomparable (preT t).toList
+    (preT t').toList := by
   decide +kernel
 
 /-- Comparable prefixes of one list. -/

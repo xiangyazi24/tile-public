@@ -13,14 +13,15 @@ import Tile.Construction.Tower.PositiveParent
 `docs/r5-sender-fibre-proof.md` §2.2 (B8, Lemma OwnerStable with HandoffSender).  Every
 `AuthSourceEdge` keeps the source owner, except the cross-owner `outgoingReceiver` handoff
 from a TDN.12 gate to the next receiver's HEAD.  The per-edge facts are the owner lemmas of
-`Tile.Construction.Progress.OwnerDescent` (dispatch roots, the FAN→OUT launcher, outgoing handoffs including
-`handoff_sender`); this module assembles them into `Tile.Construction.Tower.BirthStep.OwnerStable`.
+`Tile.Construction.Progress.OwnerDescent` (dispatch roots, the FAN→OUT launcher, outgoing handoffs
+including `handoff_sender`); this module assembles them into
+`Tile.Construction.Tower.BirthStep.OwnerStable`.
 
 `birthAuthentication_of_open` is the resulting reduction of `BirthAuthentication` to the
 remaining step items (`SourceRegistration`, `MaterialStep`; `docs/r5-transport-proof.md` §4.4:
 `SelectRootStep` is absorbed into `SourceRegistration`) and the setting-B sender Commit
-`SenderCommitB` of the joint sender induction (review the source analysis §3): positive parents, owner
-stability and the cross-owner decoration (`crossOwnerDecoration_of_sender`, AdvanceCommit)
+`SenderCommitB` of the joint sender induction (review the source analysis §3): positive parents,
+owner stability and the cross-owner decoration (`crossOwnerDecoration_of_sender`, AdvanceCommit)
 are discharged.
 -/
 
@@ -29,7 +30,8 @@ set_option autoImplicit false
 namespace Tile.Construction.Tower.OwnerStable
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Progress.OwnerDescent
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Progress.OwnerDescent
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
@@ -80,7 +82,8 @@ theorem birthAuthentication_of_open
     (hsender : Tile.Construction.Tower.BirthStep.SenderCommitB code hcode hseed)
     (hmat : Tile.Construction.Tower.BirthStep.MaterialStep code hcode hseed) :
     Tile.Construction.Passes.Cbp.Adm0.BirthAuthentication code hcode hseed :=
-  Tile.Construction.Tower.BirthStep.birthAuthentication_of_items Tile.Construction.Tower.PositiveParent.positiveParentExists
+  Tile.Construction.Tower.BirthStep.birthAuthentication_of_items
+      Tile.Construction.Tower.PositiveParent.positiveParentExists
     hreg ownerStable (Tile.Construction.Tower.BirthStep.crossOwnerDecoration_of_sender hsender) hmat
 
 #print axioms ownerStable

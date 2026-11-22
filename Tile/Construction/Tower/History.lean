@@ -22,22 +22,31 @@ noncomputable section
 
 /-- The fixed repaired data of M1/M2 §0.1, `docs/r5-m1m2-proof.md:11–39`. -/
 abbrev data (code : CanonicalTargetCode 2) (hcode : code.Valid)
-    (hseed : code.seed.length = 1) := Tile.Construction.Platform.Construction.codeData code hcode hseed 0 []
+    (hseed : code.seed.length = 1) := Tile.Construction.Platform.Construction.codeData code hcode
+        hseed 0 []
 
 /-- The paper simulator S*, with its exact new stock and unchanged native seed. -/
 abbrev simulator (code : CanonicalTargetCode 2) (hcode : code.Valid)
-    (hseed : code.seed.length = 1) := Tile.Construction.Platform.Construction.simulator code hcode hseed 0 []
+    (hseed : code.seed.length = 1) := Tile.Construction.Platform.Construction.simulator code hcode
+        hseed 0 []
 
 /-- The paper prime representation R' on the fixed native scale. -/
 abbrev representation (code : CanonicalTargetCode 2) (hcode : code.Valid)
-    (hseed : code.seed.length = 1) := Tile.Construction.Platform.Construction.representation code hcode hseed 0 []
+    (hseed : code.seed.length = 1) := Tile.Construction.Platform.Construction.representation code
+        hcode hseed 0 []
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 /-- The physical alias substrate of CP30 `GLOBAL-ORIENTATION-PROOF.md`,
 “Actual joined carrier and dependency ledger”. These are complete-function
@@ -57,7 +66,8 @@ theorem aliasTile_mem (a : PhysicalAlias) :
 /-- Every installed complete function retains an actual source generator alias.
 No quotient or choice of a predecessor direction is made here. -/
 theorem mem_stock_iff_alias (t : TileType 3 (GluePort String)) :
-    t ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock ↔ ∃ a : PhysicalAlias, aliasTile a = t := by
+    t ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock ↔ ∃ a : PhysicalAlias,
+        aliasTile a = t := by
   constructor
   · intro h
     obtain ⟨f,i,hi⟩ := Tile.Construction.Family.Inventory.mem_stock_iff_gen.mp h
@@ -135,7 +145,8 @@ theorem nonempty_of_producible
 /-- Every actual nonseed placement uses the exact repaired stock. -/
 theorem placement_mem (history : SourceHistory code hcode hseed finish)
     (o : history.NonseedOccurrence) :
-    (history.placement o).tile ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock := by
+    (history.placement o).tile ∈
+        Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock := by
   rw [← Tile.Construction.Platform.Construction.simulator_stock code hcode hseed 0 []]
   cases history with
   | finite placements run => exact run.tile_mem _ (List.get_mem placements o)
@@ -230,7 +241,8 @@ def Binds (history : SourceHistory code hcode hseed finish)
 name a strictly smaller rank of this same history. Extension certificates
 transport ranks by their occurrence embedding, rather than freezing them. -/
 def Earlier (history : SourceHistory code hcode hseed finish)
-    (ref : Tile.Construction.Passes.Out.OutgoingSource.EntryRef) (child : history.NonseedOccurrence) : Prop :=
+    (ref : Tile.Construction.Passes.Out.OutgoingSource.EntryRef)
+        (child : history.NonseedOccurrence) : Prop :=
   match ref with
   | .seed _ => True
   | .birth rank => rank < history.rank child

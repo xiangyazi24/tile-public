@@ -83,7 +83,8 @@ def cbpLst : List Pt :=
 def cbpNL : List Pt := (Tile.Construction.Passes.Out.BtermLiftJ.segC .middle).map (· + retShift)
 
 /-- The first-column component: the head path (`sh 0 = (-1,0,0)`). -/
-def cbpFst : List Pt := (Tile.Construction.Passes.Out.BtermLiftJ.headPiece.map Prod.fst).map (· + (-1, 0, 0))
+def cbpFst : List Pt := (Tile.Construction.Passes.Out.BtermLiftJ.headPiece.map Prod.fst).map
+    (· + (-1, 0, 0))
 
 /-- The bits of a CBP column: read bit, written bit. -/
 def cbpDom : List Bits :=
@@ -1849,10 +1850,11 @@ open Tile.ATAM Tile.Geometry
 open Tile.Construction.Passes.Cbp.GridNodup
 open Tile.Construction.Passes.Out.OutgoingSource (cbpData)
 
-/-- **A CBP row as corner geometry.** Each component of `cbpLevel` written as the polyline of its corners
-(`Boxes.stationCorners`, `Boxes.lastCorners`, `Boxes.middleCorners`, `Boxes.headCorners`). The level and pair
-checks are stated on this level, which reads no generated station table; `cbpGeom_eq` identifies it with the
-installed level through `Boxes.slotPts_polyline` and the three return polylines. -/
+/-- **A CBP row as corner geometry.** Each component of `cbpLevel` written as the polyline of its
+corners (`Boxes.stationCorners`, `Boxes.lastCorners`, `Boxes.middleCorners`, `Boxes.headCorners`).
+The level and pair checks are stated on this level, which reads no generated station table;
+`cbpGeom_eq` identifies it with the installed level through `Boxes.slotPts_polyline` and the three
+return polylines. -/
 def cbpGeom (odd : Bool) : LevelData where
   dom := cbpDom
   S := fun d => Tile.Checker.SegmentBoxes.polyline (Boxes.stationCorners odd d.1 d.2.1)
@@ -2108,12 +2110,14 @@ macro "cbp_box_cover" : tactic => `(tactic| first
   | with_reducible exact Boxes.cover_Lst _)
 
 /-- Close one part of a CBP level or pair check by straight-run boxes (`Tile.Checker.SegmentBoxes`).
-Each conjunct is matched by shape at reducible transparency (a `disjB` goal never unifies with another
-check by unfolding both), then compared on corner boxes; component nodup and bounds use the structural
-polyline lemmas. No cell list is decided by this tactic. -/
+Each conjunct is matched by shape at reducible transparency (a `disjB` goal never unifies with
+another check by unfolding both), then compared on corner boxes; component nodup and bounds use the
+structural polyline lemmas. No cell list is decided by this tactic. -/
 macro "cbp_close" : tactic => `(tactic| (
-  simp only [LevelData.okBase, LevelData.okOwn, LevelData.okCross, pairSameAt, pairSameRest, pairRight,
-    pairLeft, cbpGeom_eq, Bool.and_eq_true, List.all_cons, List.all_nil, Bool.and_true, Bool.or_eq_true,
+  simp only [LevelData.okBase, LevelData.okOwn, LevelData.okCross, pairSameAt, pairSameRest,
+      pairRight,
+    pairLeft, cbpGeom_eq, Bool.and_eq_true, List.all_cons, List.all_nil, Bool.and_true,
+        Bool.or_eq_true,
     decide_eq_true_eq, cbpLevel_dom, cbpDom]
   repeat' apply And.intro
   all_goals first
@@ -2159,16 +2163,20 @@ theorem cbpLevel_ok (odd : Bool) : (cbpLevel odd).OK := by
 /-- The column coupling of two consecutive CBP rows: written bit below = read bit above. -/
 def writeRead (d d' : Bits) : Bool := d.2.1 == d'.1
 
-/-! The pair checks in parts, one declaration each (a whole pair in one declaration exceeded the default
-heartbeats, uis2-62). -/
+/-! The pair checks in parts, one declaration each (a whole pair in one declaration exceeded the
+default heartbeats, uis2-62). -/
 
-theorem cbp_same_false_0 : pairSameAt (cbpGeom false) (cbpGeom true) 0 writeRead (false, false, 0) = true := by cbp_close
+theorem cbp_same_false_0 : pairSameAt (cbpGeom false) (cbpGeom true) 0 writeRead (false, false, 0) =
+    true := by cbp_close
 
-theorem cbp_same_false_1 : pairSameAt (cbpGeom false) (cbpGeom true) 0 writeRead (false, true, 0) = true := by cbp_close
+theorem cbp_same_false_1 : pairSameAt (cbpGeom false) (cbpGeom true) 0 writeRead (false, true, 0) =
+    true := by cbp_close
 
-theorem cbp_same_false_2 : pairSameAt (cbpGeom false) (cbpGeom true) 0 writeRead (true, false, 0) = true := by cbp_close
+theorem cbp_same_false_2 : pairSameAt (cbpGeom false) (cbpGeom true) 0 writeRead (true, false, 0) =
+    true := by cbp_close
 
-theorem cbp_same_false_3 : pairSameAt (cbpGeom false) (cbpGeom true) 0 writeRead (true, true, 0) = true := by cbp_close
+theorem cbp_same_false_3 : pairSameAt (cbpGeom false) (cbpGeom true) 0 writeRead (true, true, 0) =
+    true := by cbp_close
 
 theorem cbp_rest_false : pairSameRest (cbpGeom false) (cbpGeom true) 0 = true := by cbp_close
 
@@ -2185,13 +2193,17 @@ theorem cbp_geom_ok_false : pairOK (cbpGeom false) (cbpGeom true) 0 writeRead = 
   · exact cbp_same_false_2
   · exact cbp_same_false_3
 
-theorem cbp_same_true_0 : pairSameAt (cbpGeom true) (cbpGeom false) 0 writeRead (false, false, 0) = true := by cbp_close
+theorem cbp_same_true_0 : pairSameAt (cbpGeom true) (cbpGeom false) 0 writeRead (false, false, 0) =
+    true := by cbp_close
 
-theorem cbp_same_true_1 : pairSameAt (cbpGeom true) (cbpGeom false) 0 writeRead (false, true, 0) = true := by cbp_close
+theorem cbp_same_true_1 : pairSameAt (cbpGeom true) (cbpGeom false) 0 writeRead (false, true, 0) =
+    true := by cbp_close
 
-theorem cbp_same_true_2 : pairSameAt (cbpGeom true) (cbpGeom false) 0 writeRead (true, false, 0) = true := by cbp_close
+theorem cbp_same_true_2 : pairSameAt (cbpGeom true) (cbpGeom false) 0 writeRead (true, false, 0) =
+    true := by cbp_close
 
-theorem cbp_same_true_3 : pairSameAt (cbpGeom true) (cbpGeom false) 0 writeRead (true, true, 0) = true := by cbp_close
+theorem cbp_same_true_3 : pairSameAt (cbpGeom true) (cbpGeom false) 0 writeRead (true, true, 0) =
+    true := by cbp_close
 
 theorem cbp_rest_true : pairSameRest (cbpGeom true) (cbpGeom false) 0 = true := by cbp_close
 

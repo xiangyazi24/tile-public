@@ -18,8 +18,10 @@ set_option autoImplicit false
 namespace Tile.Construction.Prefix.OddContinuation
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PostLoRoute
-open Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Station Tile.Construction.Prefix.Tail
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PostLoRoute
+open Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Station
+open Tile.Construction.Prefix.Tail
 open Tile.Construction.Prefix.ReturnPath Tile.Construction.Prefix.ResetReceivers
 open Tile.Construction.Prefix.NativeReturn (Pt toward)
 
@@ -78,7 +80,8 @@ private theorem native_noEdge (s : State) (b : Bool) (q : Position 3)
     cases he
     exact noDetour_noEdge _ (return_source_noDetour s b q0 t0 hm) d
   · have he : t=(loCell s b).2 := by
-      simpa [Tile.Construction.Prefix.StationShift.shiftedLoTail,Tile.Construction.Prefix.NativeReturn.oddLoTail,
+      simpa [Tile.Construction.Prefix.StationShift.shiftedLoTail,
+          Tile.Construction.Prefix.NativeReturn.oddLoTail,
         loCell,oddLoRoleTile] using congrArg Prod.snd
           (List.mem_singleton.mp (show (q,t) ∈ [loCell s b] from h))
     rw [he]
@@ -420,7 +423,8 @@ theorem backwrite_successor_input (j : Fin 533) :
     (toward (Tile.Construction.Prefix.Backwrite.backwritePoint ⟨j.val,by omega⟩)
       (Tile.Construction.Prefix.Backwrite.successor ⟨j.val,by omega⟩)).opposite = _
   rw [hinput]
-  simp [Tile.Construction.Prefix.Backwrite.backwriteTile,Tile.Construction.Prefix.Backwrite.incoming]
+  simp [Tile.Construction.Prefix.Backwrite.backwriteTile,
+      Tile.Construction.Prefix.Backwrite.incoming]
 
 /-- Exact full-stock marker interior receiver at every source index. -/
 theorem marker_edge_fibre (s : State) (b : Bool)
@@ -445,13 +449,15 @@ theorem backwrite_edge_fibre (s : State) (b : Bool)
     (backwrite_successor_input j)
 
 def prefixOccupied {n : Nat} (base : Finset (Position 3))
-    (move : Fin n → Position 3 × PhysicalTile 3 Tile.Construction.Prefix.PrefixStructuralReader.Label)
+    (move : Fin n → Position 3 ×
+        PhysicalTile 3 Tile.Construction.Prefix.PrefixStructuralReader.Label)
     (j : Nat) : Finset (Position 3) :=
   base ∪ ((Finset.univ.filter (fun i : Fin n => i.val < j)).image (fun i => (move i).1))
 
 /-- Advancing an indexed source route inserts precisely its current cell. -/
 theorem prefixOccupied_succ {n : Nat} (base : Finset (Position 3))
-    (move : Fin n → Position 3 × PhysicalTile 3 Tile.Construction.Prefix.PrefixStructuralReader.Label)
+    (move : Fin n → Position 3 ×
+        PhysicalTile 3 Tile.Construction.Prefix.PrefixStructuralReader.Label)
     (j : Nat) (hj : j < n) :
     prefixOccupied base move (j + 1) =
       insert (move ⟨j, hj⟩).1 (prefixOccupied base move j) := by
@@ -475,7 +481,8 @@ theorem prefixOccupied_succ {n : Nat} (base : Finset (Position 3))
       exact ⟨i, by omega, he⟩
 
 theorem prefixOccupied_zero {n : Nat} (base : Finset (Position 3))
-    (move : Fin n → Position 3 × PhysicalTile 3 Tile.Construction.Prefix.PrefixStructuralReader.Label) :
+    (move : Fin n → Position 3 ×
+        PhysicalTile 3 Tile.Construction.Prefix.PrefixStructuralReader.Label) :
     prefixOccupied base move 0 = base := by
   simp [prefixOccupied]
 
@@ -667,16 +674,21 @@ theorem marker_predecessor_occupied (s : State) (b final : Bool)
 /-- Every BACKWRITE input points to the occupied LO parent or an earlier source role. -/
 theorem backwrite_predecessor_occupied (b final w : Bool)
     (j : Fin 534) :
-    nbr (backwriteCell j).1 (toward (Tile.Construction.Prefix.Backwrite.backwritePoint j) (Tile.Construction.Prefix.Backwrite.predecessor j)) ∈
+    nbr (backwriteCell j).1 (toward (Tile.Construction.Prefix.Backwrite.backwritePoint j)
+        (Tile.Construction.Prefix.Backwrite.predecessor j)) ∈
       prefixOccupied (insert (pos 7 1 0)
         (postLoOccupied b final w false)) (backwriteCell) j.val := by
   by_cases hz : j.val = 0
   · have he : j = 0 := Fin.ext hz
     subst j
     have hp : nbr (backwriteCell 0).1
-        (toward (Tile.Construction.Prefix.Backwrite.backwritePoint 0) (Tile.Construction.Prefix.Backwrite.predecessor 0)) = pos 7 1 0 := by
-      change nbr (pos (Tile.Construction.Prefix.Backwrite.backwritePoint 0).1 (Tile.Construction.Prefix.Backwrite.backwritePoint 0).2.1
-        (Tile.Construction.Prefix.Backwrite.backwritePoint 0).2.2) (toward (Tile.Construction.Prefix.Backwrite.backwritePoint 0) (Tile.Construction.Prefix.Backwrite.predecessor 0)) = _
+        (toward (Tile.Construction.Prefix.Backwrite.backwritePoint 0)
+            (Tile.Construction.Prefix.Backwrite.predecessor 0)) = pos 7 1 0 := by
+      change nbr (pos (Tile.Construction.Prefix.Backwrite.backwritePoint 0).1
+          (Tile.Construction.Prefix.Backwrite.backwritePoint 0).2.1
+        (Tile.Construction.Prefix.Backwrite.backwritePoint 0).2.2)
+            (toward (Tile.Construction.Prefix.Backwrite.backwritePoint 0)
+            (Tile.Construction.Prefix.Backwrite.predecessor 0)) = _
       decide
     rw [hp]
     change pos 7 1 0 ∈ insert (pos 7 1 0)
@@ -685,11 +697,13 @@ theorem backwrite_predecessor_occupied (b final w : Bool)
   · have hj : j.val - 1 + 1 < 534 := by have := j.isLt; omega
     have hg := Tile.Construction.Prefix.PolylineAdjacency.backwrite_indexed_geometry
       (j.val-1) hj
-    have hprev : Tile.Construction.Prefix.Backwrite.predecessor j = Tile.Construction.Prefix.Backwrite.backwritePoint ⟨j.val-1,by omega⟩ := by
+    have hprev : Tile.Construction.Prefix.Backwrite.predecessor j =
+        Tile.Construction.Prefix.Backwrite.backwritePoint ⟨j.val-1,by omega⟩ := by
       simp [Tile.Construction.Prefix.Backwrite.predecessor,hz]
     have he : j.val - 1 + 1 = j.val := by omega
     have hrev : nbr (backwriteCell j).1
-        (toward (Tile.Construction.Prefix.Backwrite.backwritePoint j) (Tile.Construction.Prefix.Backwrite.predecessor j)) =
+        (toward (Tile.Construction.Prefix.Backwrite.backwritePoint j)
+            (Tile.Construction.Prefix.Backwrite.predecessor j)) =
         (backwriteCell ⟨j.val-1,by omega⟩).1 := by
       rw [hprev]
       have hpos := hg.1
@@ -698,12 +712,16 @@ theorem backwrite_predecessor_occupied (b final w : Bool)
       change nbr (pos (Tile.Construction.Prefix.Backwrite.backwritePoint ⟨j.val-1,by omega⟩).1
         (Tile.Construction.Prefix.Backwrite.backwritePoint ⟨j.val-1,by omega⟩).2.1
         (Tile.Construction.Prefix.Backwrite.backwritePoint ⟨j.val-1,by omega⟩).2.2)
-        (toward (Tile.Construction.Prefix.Backwrite.backwritePoint ⟨j.val-1,by omega⟩) (Tile.Construction.Prefix.Backwrite.backwritePoint j)) =
-        pos (Tile.Construction.Prefix.Backwrite.backwritePoint j).1 (Tile.Construction.Prefix.Backwrite.backwritePoint j).2.1
+        (toward (Tile.Construction.Prefix.Backwrite.backwritePoint ⟨j.val-1,by omega⟩)
+            (Tile.Construction.Prefix.Backwrite.backwritePoint j)) =
+        pos (Tile.Construction.Prefix.Backwrite.backwritePoint j).1
+            (Tile.Construction.Prefix.Backwrite.backwritePoint j).2.1
           (Tile.Construction.Prefix.Backwrite.backwritePoint j).2.2 at hpos
-      change nbr (pos (Tile.Construction.Prefix.Backwrite.backwritePoint j).1 (Tile.Construction.Prefix.Backwrite.backwritePoint j).2.1
+      change nbr (pos (Tile.Construction.Prefix.Backwrite.backwritePoint j).1
+          (Tile.Construction.Prefix.Backwrite.backwritePoint j).2.1
         (Tile.Construction.Prefix.Backwrite.backwritePoint j).2.2)
-        (toward (Tile.Construction.Prefix.Backwrite.backwritePoint j) (Tile.Construction.Prefix.Backwrite.backwritePoint ⟨j.val-1,by omega⟩)) = _
+        (toward (Tile.Construction.Prefix.Backwrite.backwritePoint j)
+            (Tile.Construction.Prefix.Backwrite.backwritePoint ⟨j.val-1,by omega⟩)) = _
       rw [hdir,← hpos]
       exact nbr_nbr_opposite _ _
     rw [hrev]
@@ -876,7 +894,8 @@ first-role input patch. -/
 theorem guide_position_injective (s : State) (b : Bool) :
     Function.Injective (fun i : Fin 63 => (guideCell s b i).1) := by
   intro i j he
-  have hp : Tile.Construction.Prefix.Guide.thisPoint i = Tile.Construction.Prefix.Guide.thisPoint j :=
+  have hp : Tile.Construction.Prefix.Guide.thisPoint i =
+      Tile.Construction.Prefix.Guide.thisPoint j :=
     pt_of_pos_eq he
   have hnodup := Tile.Construction.Prefix.PathGeometry.guidePoints_drop_one_nodup
   have hi : i.val < (Tile.Construction.Prefix.Guide.guidePoints.drop 1).length := by

@@ -1359,13 +1359,15 @@ theorem scale4Midpoint_pos (g : LatticeSymmetry 2) (p q : Position 2) :
     simp only [scale4Midpoint, pos_apply] <;> ring
 
 theorem stepVector_dir_fst (g : LatticeSymmetry 2) (e : Direction 2) :
-    (stepVector (g.dir e)).1 = (g.sign 0).coefficient * pointVec (stepVector e) (g.perm.symm 0) := by
+    (stepVector (g.dir e)).1 = (g.sign 0).coefficient *
+        pointVec (stepVector e) (g.perm.symm 0) := by
   show (g.dir e).step 0 = _
   rw [g.dir_step e, show pointVec (stepVector e) = e.step from pointVec_ofPosition e.step]
   rfl
 
 theorem stepVector_dir_snd (g : LatticeSymmetry 2) (e : Direction 2) :
-    (stepVector (g.dir e)).2 = (g.sign 1).coefficient * pointVec (stepVector e) (g.perm.symm 1) := by
+    (stepVector (g.dir e)).2 = (g.sign 1).coefficient *
+        pointVec (stepVector e) (g.perm.symm 1) := by
   show (g.dir e).step 1 = _
   rw [g.dir_step e, show pointVec (stepVector e) = e.step from pointVec_ofPosition e.step]
   rfl

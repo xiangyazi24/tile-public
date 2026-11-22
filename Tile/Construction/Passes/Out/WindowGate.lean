@@ -17,18 +17,19 @@ import Tile.Construction.Select.SlotGeometry
 /-!
 # The OUT gate cell is no own-chain template cell: `outWindow` (OutZoneH form) is unsatisfiable
 
-`Tile.Construction.Native.BoardS.NativeContracts.outWindow` asks every OUT window `c.out.V b j a` to lie in the
-own-chain template cells `chainCells n (chainTemplates n) (embed b)` (`R5FamilyLocal.OutZoneH`).
-This file shows that no certified OUT chain at the intended frame satisfies it.
+`Tile.Construction.Native.BoardS.NativeContracts.outWindow` asks every OUT window `c.out.V b j a` to
+lie in the own-chain template cells `chainCells n (chainTemplates n) (embed b)`
+(`R5FamilyLocal.OutZoneH`). This file shows that no certified OUT chain at the intended frame
+satisfies it.
 
 1. **The gate is written by the OUT chain** (`gate_mem_window`): for every
    `OutCertificate Q` (the `out` input of `OpenInputs9`), the schedule `Q.P` starts with the
    gate schedule `gateScheduleU = [gate move]` (`OutCertificate.schedule`), and the schedule lies
    in the window (`OutChainJ.inV`). So the gate cell `v + gatePosition k` is in `Q.V`.
-2. **At the intended frame the gate is `gatePt`**: `Tile.Construction.Seed.AwayOut.fanPt` puts the FAN frame so
-   that the launcher `luMoveS` is the OUT leg's first LU `launcherPt = firstLeg.place 0 (-1,1,1)`
-   (`Tile.Construction.Seed.AwayOut.fanPt_launcher`); the gate is the cell below it, the leg-local cell
-   `(-1, 1, 0)` of the first OUT leg, `gatePt n k = (px L - 1, yF - 16, 63 - 21k)`
+2. **At the intended frame the gate is `gatePt`**: `Tile.Construction.Seed.AwayOut.fanPt` puts the
+   FAN frame so that the launcher `luMoveS` is the OUT leg's first LU `launcherPt = firstLeg.place 0
+   (-1,1,1)` (`Tile.Construction.Seed.AwayOut.fanPt_launcher`); the gate is the cell below it, the
+   leg-local cell `(-1, 1, 0)` of the first OUT leg, `gatePt n k = (px L - 1, yF - 16, 63 - 21k)`
    (`fanPt_gate`, `gate_of_launcher`).
 3. **`gatePt` is in no own-chain template cell, on any side** (`gate_not_chainCells`):
    * box level, every one of the 24 legs, every relative turn: the only leg whose template box
@@ -48,8 +49,8 @@ The gate cell **is** in the bay's tight footprint `R5OutFoot.footT` (`gate_mem_f
 defect.
 
 No `sorry`, `axiom` or `native_decide`. The BF slot lists are read off the station corners
-(`bfData_noGateSlot`, as `Tile.Construction.Chain.LiftOutBox.bfData_slots`); one `decide +kernel` checks two cells
-against the segment boxes of the odd station corners (`odd_gate_off`).
+(`bfData_noGateSlot`, as `Tile.Construction.Chain.LiftOutBox.bfData_slots`); one `decide +kernel`
+checks two cells against the segment boxes of the odd station corners (`odd_gate_off`).
 -/
 
 set_option autoImplicit false
@@ -66,7 +67,8 @@ open Tile.Construction.Chain.Templates (GenKind chainRoles kinds0 kinds1 kinds3 
 
 /-- **The gate cell of bay `k`** in the block's centred frame before the side turn: the
 leg-local cell `(-1, 1, 0)` of the first OUT leg of bay `k`, directly below its first LU. -/
-def gatePt (n k : ℕ) : Pt := (Tile.Construction.Model.Scale.px (Lz n) - 1, yF n - 16, 63 - 21 * (k : ℤ))
+def gatePt (n k : ℕ) : Pt := (Tile.Construction.Model.Scale.px (Lz n) - 1, yF n - 16, 63 - 21 *
+    (k : ℤ))
 
 /-! ## 2. The gate is written by every certified OUT chain -/
 
@@ -97,7 +99,8 @@ macro "gate_hit " n:term : tactic => `(tactic| (
   obtain ⟨x, y, z⟩ := u
   simp only [kindBox, stdBox, dlyBox] at hu
   fin_cases r <;>
-    simp [Leg.place, rot, rot1, T1, T31, T32, T33, yF, Tile.Construction.Model.Scale.px, gatePt] at hlo hhi heq ⊢ <;>
+    simp [Leg.place, rot, rot1, T1, T31, T32, T33, yF, Tile.Construction.Model.Scale.px, gatePt]
+        at hlo hhi heq ⊢ <;>
     omega))
 
 /-! ## 5. Template level: `(-1, 1, 0)` is no OUT pass cell -/

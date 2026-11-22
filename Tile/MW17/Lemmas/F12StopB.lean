@@ -10,9 +10,9 @@ set_option relaxedAutoImplicit false
 
 
 /-!
-Steps P1-P3 of the proof of MW17 Lemma 5.10 (pumping a Lemma 5.8 window pair): `pump_chain` shows that the
-pumped path is a chain, `pump_stop` gives the stop of the pumping.  The file is complete: no `sorry`,
-no `admit`, no `native_decide`, no new axiom.
+Steps P1-P3 of the proof of MW17 Lemma 5.10 (pumping a Lemma 5.8 window pair): `pump_chain` shows
+that the pumped path is a chain, `pump_stop` gives the stop of the pumping.  The file is complete:
+no `sorry`, no `admit`, no `native_decide`, no new axiom.
 
 This module deliberately imports the three compiled support theorems from
 `Lemmas.F12Stop` and does not restate them.

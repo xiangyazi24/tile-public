@@ -26,13 +26,13 @@ the cheap one.
 
 `anchorGapIsLive_of_allDecoded` is the vacuous route in one line.  The rest of
 the file supplies what a sealed or nearly-sealed platform needs to feed it: the
-compiled seed is anchor-decoded (`Tile.Construction.Seed.CompilerC7.seed_anchorDecoded`, repackaged at
-the simulator's own seed state), and anchor-decodedness survives any placement
+compiled seed is anchor-decoded (`Tile.Construction.Seed.CompilerC7.seed_anchorDecoded`, repackaged
+at the simulator's own seed state), and anchor-decodedness survives any placement
 the compiled reader cannot hear.
 
 That second lemma is the one with content.  The anchor cell of block `q` *is*
-the first disjunct of `Tile.Construction.Seed.C7TraceSilence.TraceSample`, so a placement that no block
-samples is simultaneously invisible to the represented image and invisible to
+the first disjunct of `Tile.Construction.Seed.C7TraceSilence.TraceSample`, so a placement that no
+block samples is simultaneously invisible to the represented image and invisible to
 every anchor cell.  Both halves of `AnchorDecoded` therefore transfer unchanged.
 -/
 
@@ -74,11 +74,12 @@ end Generic
 variable (P : Tile.Construction.Platform.Spec) (code : CanonicalTargetCode 2)
 
 /-- **The compiled seed is a normal form**, restated at
-`Tile.Construction.Seed.CompiledCommitSoundness.simulator`.  `ProgramData.system_seed` is `rfl`, so this is
-`Tile.Construction.Seed.CompilerC7.seed_anchorDecoded` with the packaging removed. -/
+`Tile.Construction.Seed.CompiledCommitSoundness.simulator`.  `ProgramData.system_seed` is `rfl`, so
+this is `Tile.Construction.Seed.CompilerC7.seed_anchorDecoded` with the packaging removed. -/
 theorem seedState_anchorDecoded
     (hadm : Tile.Construction.Seed.CompilerC7.Admissible code) (hcode : code.Valid) :
-    (Tile.Construction.Seed.CompiledCommitSoundness.representation P code).AnchorDecoded Tile.Construction.Encoding.GridLayout.slice
+    (Tile.Construction.Seed.CompiledCommitSoundness.representation P code).AnchorDecoded
+        Tile.Construction.Encoding.GridLayout.slice
       (Tile.Construction.Seed.CompilerC7.c7Anchor P code)
       (Tile.Construction.Seed.CompiledCommitSoundness.simulator P code).seedState.1 :=
   Tile.Construction.Seed.CompilerC7.seed_anchorDecoded P code hadm hcode
@@ -95,13 +96,17 @@ theorem anchorDecoded_place_of_not_sample
     (p : Position 3) (tile : Tile.Construction.Platform.Spec.Tile' P)
     (havoid : ∀ q : Position 2, ¬ Tile.Construction.Seed.C7TraceSilence.TraceSample code q p)
     (h : (Tile.Construction.Seed.CompiledCommitSoundness.representation P code).AnchorDecoded
-      Tile.Construction.Encoding.GridLayout.slice (Tile.Construction.Seed.CompilerC7.c7Anchor P code) raw) :
-    (Tile.Construction.Seed.CompiledCommitSoundness.representation P code).AnchorDecoded Tile.Construction.Encoding.GridLayout.slice
+      Tile.Construction.Encoding.GridLayout.slice (Tile.Construction.Seed.CompilerC7.c7Anchor P
+          code) raw) :
+    (Tile.Construction.Seed.CompiledCommitSoundness.representation P code).AnchorDecoded
+        Tile.Construction.Encoding.GridLayout.slice
       (Tile.Construction.Seed.CompilerC7.c7Anchor P code) (raw.place p tile) := by
   intro y hy
-  rw [Tile.Construction.Seed.C7TraceSilence.represented_place_eq_of_not_sample P code raw p tile havoid]
+  rw [Tile.Construction.Seed.C7TraceSilence.represented_place_eq_of_not_sample P code raw p tile
+      havoid]
   refine h y ?_
-  have hne : p ≠ absCell (Tile.Construction.Seed.CompilerC7.nT code) y (centerCell (Tile.Construction.Seed.CompilerC7.nT code)) := by
+  have hne : p ≠ absCell (Tile.Construction.Seed.CompilerC7.nT code) y
+      (centerCell (Tile.Construction.Seed.CompilerC7.nT code)) := by
     intro hEq
     exact havoid y (Or.inl hEq)
   rw [Tile.Construction.Seed.CompilerC7.seed_anchor_cell P code raw y]

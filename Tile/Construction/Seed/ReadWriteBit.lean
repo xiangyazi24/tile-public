@@ -75,11 +75,12 @@ statement still open is: the specific source drawings, if completed to an aTAM
 tile table, refine this certified two-mode contract tile-for-tile.
 
 **DISCHARGED (2026-09-19) -- arbitrary word composition.**  File 4 exists: the
-41-module `Tile.Construction.Seed.ReadWriteWord*` family, with `ReadWriteWordGate.paperReadWriteWord`
-as its gate.  Its inventory is `Tile.Construction.Seed.ReadWriteWordFixture.scopedWordStock`, 44 values
-with no word parameter.  One wording boundary remains recorded rather than
-repaired: the composition realized there is an east-going serial chain at stride
-eight, not the back-and-forth zig-zag this comment originally promised.
+41-module `Tile.Construction.Seed.ReadWriteWord*` family, with
+`ReadWriteWordGate.paperReadWriteWord` as its gate.  Its inventory is
+`Tile.Construction.Seed.ReadWriteWordFixture.scopedWordStock`, 44 values with no word parameter.
+One wording boundary remains recorded rather than repaired: the composition realized there is an
+east-going serial chain at stride eight, not the back-and-forth zig-zag this comment originally
+promised.
 
 **DISCHARGED (2026-09-19) -- contextual restart and passive future copies.**
 `ReadWriteWordFrontier.preparedSeed_future_passive` and

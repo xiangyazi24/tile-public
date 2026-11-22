@@ -15,8 +15,8 @@ public import Tile.ATAM.TranslationDynamics
 
 Every tile-level gadget in this development is built once, in its own local
 frame, and then has to appear somewhere else: at the block the compiler assigns
-it, at the side that owns it, at the offset `Tile.Construction.Encoding.GridLayout` names.  `Configuration`
-translation is already exact at every level the dynamics uses -- one side's
+it, at the side that owns it, at the offset `Tile.Construction.Encoding.GridLayout` names.
+`Configuration` translation is already exact at every level the dynamics uses -- one side's
 contribution (`contribution_translate`), the finite threshold sum
 (`attachmentStrength_translate`), the local test (`enabledAt_translate_iff`),
 legality (`isLegalAssembly_translate_iff`), and the whole system

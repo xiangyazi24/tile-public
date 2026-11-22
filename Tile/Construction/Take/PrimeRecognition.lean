@@ -62,7 +62,8 @@ theorem namedTake_names (s t : Nat) (b bp : Bool) (h : namedTakeB s b bp t = tru
 theorem stationNames_of_semantic {n : Nat} {s : StateName}
     (h : Tile.Construction.Family.SelectSpelling.stationStateNames[n]? = some s) :
     Tile.Construction.Family.SelectSpelling.stationNames[n]? = some s.text := by
-  simp only [Tile.Construction.Family.SelectSpelling.stationNames,Array.getElem?_map,h,Option.map_some]
+  simp only [Tile.Construction.Family.SelectSpelling.stationNames,Array.getElem?_map,h,
+      Option.map_some]
 
 /-- Text equality reflects equality of the existing semantic name entry. -/
 theorem stationSemantic_of_text {n : Nat} {s : StateName}
@@ -91,7 +92,8 @@ theorem takePrime_of_named_row (i : Fin 4) (k : Nat) (r : Row)
 /-- The fixed even state field contains no comma. -/
 theorem even_state_comma_free (s : StateName) :
     ',' ∉ (stateSpell .e s).toList := by
-  simp [stateSpell,Tile.Construction.Labels.SourceSpell.Parity.text,String.toList_append,s.comma_free]
+  simp [stateSpell,Tile.Construction.Labels.SourceSpell.Parity.text,String.toList_append,
+      s.comma_free]
 
 /-- The fixed-even true store spelling retains both semantic state names. -/
 theorem storeLabel_even_true_pair_inj (i : Fin 4) (s t s' t' : StateName)
@@ -100,7 +102,8 @@ theorem storeLabel_even_true_pair_inj (i : Fin 4) (s t s' t' : StateName)
   simp only [storeLabel,wrap_eq,Tile.Construction.Labels.SourceSpell.lab] at h
   simp only [String.intercalate_cons_cons,String.intercalate_singleton,
     String.append_assoc,String.append_right_inj] at h
-  obtain ⟨hs,hrest⟩ := Tile.Construction.Passes.Delay.SpellingFields.string_separator_inj ',' _ _ _ _
+  obtain ⟨hs,hrest⟩ := Tile.Construction.Passes.Delay.SpellingFields.string_separator_inj ',' _ _ _
+      _
     (even_state_comma_free s) (even_state_comma_free s')
     (by simpa only [show String.singleton ',' = "," from rfl,String.append_assoc] using h)
   simp only [String.append_assoc,String.append_right_inj] at hrest
@@ -111,11 +114,13 @@ theorem storeLabel_even_true_pair_inj (i : Fin 4) (s t s' t' : StateName)
     simpa only [stateSpell,String.append_assoc,String.append_right_inj] using hs
   have htText : t.text = t'.text := by
     simpa only [stateSpell,String.append_assoc,String.append_right_inj] using ht
-  exact ⟨Tile.Construction.Select.SpellInj.text_inj s s' hsText,Tile.Construction.Select.SpellInj.text_inj t t' htText⟩
+  exact ⟨Tile.Construction.Select.SpellInj.text_inj s s' hsText,
+      Tile.Construction.Select.SpellInj.text_inj t t' htText⟩
 
 /-- The semantic TAKE guard is a live, still untaken y/f flag and the
 TAKE action. The installed written bit does not define this guard. -/
-theorem semanticTake_spec (g : Bool × Bool × Bool × Bool) (s : Tile.Construction.Passes.Out.CarriedWord.Sym)
+theorem semanticTake_spec (g : Bool × Bool × Bool × Bool)
+    (s : Tile.Construction.Passes.Out.CarriedWord.Sym)
     (a : Tile.Construction.Encoding.SelectionAutomaton.Act) :
     semanticTake g s a = true ↔ g.2.1 = true ∧ g.2.2.2 = false ∧ a = .take ∧
       ∃ m em t, s = .flag m em t ∧ (m = .y ∨ m = .f) := by
@@ -124,7 +129,8 @@ theorem semanticTake_spec (g : Bool × Bool × Bool × Bool) (s : Tile.Construct
   | _ => cases a <;> simp [semanticTake,isTake]
 
 /-- The fifth observed event is precisely the independent semantic guard. -/
-theorem expectedEvents_fifth (g : Bool × Bool × Bool × Bool) (s : Tile.Construction.Passes.Out.CarriedWord.Sym)
+theorem expectedEvents_fifth (g : Bool × Bool × Bool × Bool)
+    (s : Tile.Construction.Passes.Out.CarriedWord.Sym)
     (a : Tile.Construction.Encoding.SelectionAutomaton.Act) :
     (expectedEvents g s a 5)[4]? = some (semanticTake g s a) := by
   rfl
@@ -152,11 +158,15 @@ theorem effectPath_split {D : Data} {edge : Nat → Bool → Bool → Nat → Bo
 
 /-- The representative-state check lifts back to the actual semantic state,
 retaining its ordinal and its successor signature. -/
-theorem step_of_canon (q : Tile.Construction.Passes.Out.CarriedWord.SState) (s : Tile.Construction.Passes.Out.CarriedWord.Sym)
-    (a : Tile.Construction.Encoding.SelectionAutomaton.Act) (s' : Tile.Construction.Passes.Out.CarriedWord.Sym)
+theorem step_of_canon (q : Tile.Construction.Passes.Out.CarriedWord.SState)
+    (s : Tile.Construction.Passes.Out.CarriedWord.Sym)
+    (a : Tile.Construction.Encoding.SelectionAutomaton.Act)
+        (s' : Tile.Construction.Passes.Out.CarriedWord.Sym)
     (q' : Tile.Construction.Passes.Out.CarriedWord.SState)
-    (h : Tile.Construction.Passes.Out.CarriedWord.selectStep (fun _ => a) (canon (sig q)) s = some (s',q')) :
-    ∃ r, Tile.Construction.Passes.Out.CarriedWord.selectStep (fun _ => a) q s = some (s',r) ∧ sig r = sig q' := by
+    (h : Tile.Construction.Passes.Out.CarriedWord.selectStep (fun _ => a) (canon (sig q)) s =
+        some (s',q')) :
+    ∃ r, Tile.Construction.Passes.Out.CarriedWord.selectStep (fun _ => a) q s = some (s',r) ∧
+        sig r = sig q' := by
   have hh := sig_step (fun _ => a) q s
   rw [h] at hh
   simp only [Option.map_some] at hh
@@ -167,8 +177,10 @@ theorem step_of_canon (q : Tile.Construction.Passes.Out.CarriedWord.SState) (s :
 
 /-- SELECT changes marks inside a symbol and preserves its physical width.
 The counter-pair constructor keeps its actual twelve-bit encoding. -/
-theorem step_encoding_length (q : Tile.Construction.Passes.Out.CarriedWord.SState) (s s' : Tile.Construction.Passes.Out.CarriedWord.Sym)
-    (a : Tile.Construction.Encoding.SelectionAutomaton.Act) (q' : Tile.Construction.Passes.Out.CarriedWord.SState)
+theorem step_encoding_length (q : Tile.Construction.Passes.Out.CarriedWord.SState)
+    (s s' : Tile.Construction.Passes.Out.CarriedWord.Sym)
+    (a : Tile.Construction.Encoding.SelectionAutomaton.Act)
+        (q' : Tile.Construction.Passes.Out.CarriedWord.SState)
     (h : Tile.Construction.Passes.Out.CarriedWord.selectStep (fun _ => a) q s = some (s',q')) :
     (encF s').length = (encF s).length := by
   cases s with
@@ -181,48 +193,61 @@ theorem step_encoding_length (q : Tile.Construction.Passes.Out.CarriedWord.SStat
       rw [← hs]
       rfl
     · have hf : q.live = false := Bool.eq_false_iff.mpr hl
-      simp only [Tile.Construction.Passes.Out.CarriedWord.selectStep,hf,Bool.false_eq_true,↓reduceIte,
+      simp only [Tile.Construction.Passes.Out.CarriedWord.selectStep,hf,Bool.false_eq_true,
+          ↓reduceIte,
         Option.some.injEq,Prod.mk.injEq] at h
       obtain ⟨rfl,_⟩ := h
       rfl
   | _ =>
-    simp only [Tile.Construction.Passes.Out.CarriedWord.selectStep,Option.some.injEq,Prod.mk.injEq] at h
+    simp only [Tile.Construction.Passes.Out.CarriedWord.selectStep,Option.some.injEq,Prod.mk.injEq]
+        at h
     obtain ⟨rfl,_⟩ := h
     rfl
 
 /-- A semantic prefix is a sequence of actual SELECT symbol steps with an
 inferred action at each symbol. A last cut retains the complete observed
 output and event histories. No global action schedule is postulated. -/
-inductive SemanticPrefix : Tile.Construction.Passes.Out.CarriedWord.SState → List Tile.Construction.Passes.Out.CarriedWord.Sym →
+inductive SemanticPrefix : Tile.Construction.Passes.Out.CarriedWord.SState →
+    List Tile.Construction.Passes.Out.CarriedWord.Sym →
     List Bool → List Bool → List Bool → Prop
-  | cut (q : Tile.Construction.Passes.Out.CarriedWord.SState) (s : Tile.Construction.Passes.Out.CarriedWord.Sym) (rest : List Tile.Construction.Passes.Out.CarriedWord.Sym)
-      (a : Tile.Construction.Encoding.SelectionAutomaton.Act) (s' : Tile.Construction.Passes.Out.CarriedWord.Sym)
+  | cut (q : Tile.Construction.Passes.Out.CarriedWord.SState)
+      (s : Tile.Construction.Passes.Out.CarriedWord.Sym)
+      (rest : List Tile.Construction.Passes.Out.CarriedWord.Sym)
+      (a : Tile.Construction.Encoding.SelectionAutomaton.Act)
+          (s' : Tile.Construction.Passes.Out.CarriedWord.Sym)
       (q' : Tile.Construction.Passes.Out.CarriedWord.SState) (k : Nat) (hk : k ≤ (encF s).length)
       (step : Tile.Construction.Passes.Out.CarriedWord.selectStep (fun _ => a) q s = some (s',q')) :
       SemanticPrefix q (s :: rest) ((encF s).take k) ((encF s').take k)
         (expectedEvents (sig q) s a k)
-  | next (q : Tile.Construction.Passes.Out.CarriedWord.SState) (s : Tile.Construction.Passes.Out.CarriedWord.Sym) (rest : List Tile.Construction.Passes.Out.CarriedWord.Sym)
-      (a : Tile.Construction.Encoding.SelectionAutomaton.Act) (s' : Tile.Construction.Passes.Out.CarriedWord.Sym)
+  | next (q : Tile.Construction.Passes.Out.CarriedWord.SState)
+          (s : Tile.Construction.Passes.Out.CarriedWord.Sym)
+          (rest : List Tile.Construction.Passes.Out.CarriedWord.Sym)
+      (a : Tile.Construction.Encoding.SelectionAutomaton.Act)
+          (s' : Tile.Construction.Passes.Out.CarriedWord.Sym)
       (q' : Tile.Construction.Passes.Out.CarriedWord.SState) (input out events : List Bool)
       (step : Tile.Construction.Passes.Out.CarriedWord.selectStep (fun _ => a) q s = some (s',q'))
       (tail : SemanticPrefix q' rest input out events) :
       SemanticPrefix q (s :: rest) (encF s ++ input) (encF s' ++ out)
         (expectedEvents (sig q) s a (encF s).length ++ events)
-  | terminal (q : Tile.Construction.Passes.Out.CarriedWord.SState) (k : Nat) (hk : k ≤ (encF Tile.Construction.Passes.Out.CarriedWord.Sym.E).length) :
-      SemanticPrefix q [Tile.Construction.Passes.Out.CarriedWord.Sym.E] ((encF Tile.Construction.Passes.Out.CarriedWord.Sym.E).take k)
+  | terminal (q : Tile.Construction.Passes.Out.CarriedWord.SState) (k : Nat)
+      (hk : k ≤ (encF Tile.Construction.Passes.Out.CarriedWord.Sym.E).length) :
+      SemanticPrefix q [Tile.Construction.Passes.Out.CarriedWord.Sym.E]
+          ((encF Tile.Construction.Passes.Out.CarriedWord.Sym.E).take k)
         ((encF Tile.Construction.Passes.Out.CarriedWord.Sym.E).take k) (List.replicate k false)
 
 /-- An arbitrary actual body/E prefix determines a legal sequence of
 semantic symbol steps and a final cut, retaining both complete histories. -/
 theorem body_prefix_effect (D : Data) (ct : SelCode) (start : Nat)
     (hFact : PrefixEffectFact D ct start) :
-    ∀ (body : List Tile.Construction.Passes.Out.CarriedWord.Sym) (p : Ph) (q : Tile.Construction.Passes.Out.CarriedWord.SState) (c : Nat),
+    ∀ (body : List Tile.Construction.Passes.Out.CarriedWord.Sym) (p : Ph)
+        (q : Tile.Construction.Passes.Out.CarriedWord.SState) (c : Nat),
       (∀ s ∈ body, s ∈ selAlphabetF) → PhRun p body →
       body.foldl phStep p = phFin → lookupCode ct (p,sig q) = some c →
       ∀ (input out events : List Bool) (t : Nat),
         input <+: (body ++ [Tile.Construction.Passes.Out.CarriedWord.Sym.E]).flatMap encF →
         EffectPath D namedTakeB c input out events t →
-        SemanticPrefix q (body ++ [Tile.Construction.Passes.Out.CarriedWord.Sym.E]) input out events := by
+        SemanticPrefix q (body ++ [Tile.Construction.Passes.Out.CarriedWord.Sym.E]) input out
+            events := by
   intro body
   induction body with
   | nil =>
@@ -233,7 +258,9 @@ theorem body_prefix_effect (D : Data) (ct : SelCode) (start : Nat)
       List.flatMap_cons,List.flatMap_nil,List.append_nil] using hpre
     have hi := List.prefix_iff_eq_take.mp hpre'
     have hk := hpre'.length_le
-    have hpath' : EffectPath D namedTakeB c ((encF Tile.Construction.Passes.Out.CarriedWord.Sym.E).take input.length)
+    have hpath' :
+        EffectPath D namedTakeB c ((encF Tile.Construction.Passes.Out.CarriedWord.Sym.E).take
+        input.length)
         out events t := by rw [← hi]; exact hpath
     obtain ⟨ho,he⟩ := hFact.terminal_reverse ((phFin,sig q),c)
       (mem_of_lookupCode hc) rfl input.length hk t out events hpath'
@@ -242,15 +269,18 @@ theorem body_prefix_effect (D : Data) (ct : SelCode) (start : Nat)
   | cons s body ih =>
     intro p q c halpha hph hfin hc input out events t hpre hpath
     have hs : s ∈ selAlphabetF := halpha s List.mem_cons_self
-    have hpre' : input <+: encF s ++ (body ++ [Tile.Construction.Passes.Out.CarriedWord.Sym.E]).flatMap encF := by
+    have hpre' : input <+: encF s ++
+        (body ++ [Tile.Construction.Passes.Out.CarriedWord.Sym.E]).flatMap encF := by
       simpa only [List.cons_append,List.flatMap_cons] using hpre
-    rcases Tile.Construction.Select.WordTrace.prefix_append_cases hpre' with ⟨k,hk,hi⟩ | ⟨rest,hi,hrest⟩
+    rcases Tile.Construction.Select.WordTrace.prefix_append_cases hpre' with
+        ⟨k,hk,hi⟩ | ⟨rest,hi,hrest⟩
     · subst input
       obtain ⟨a,s',q',hstep,ho,he,_⟩ := hFact.reverse ((p,sig q),c)
         (mem_of_lookupCode hc) s hs hph.1 k hk t out events hpath
       obtain ⟨qnext,hactual,_⟩ := step_of_canon q s a s' q' hstep
       rw [ho,he]
-      exact .cut q s (body ++ [Tile.Construction.Passes.Out.CarriedWord.Sym.E]) a s' qnext k hk hactual
+      exact .cut q s (body ++ [Tile.Construction.Passes.Out.CarriedWord.Sym.E]) a s' qnext k hk
+          hactual
     · subst input
       obtain ⟨u,o₁,o₂,e₁,e₂,ho,he,h₁,h₂⟩ :=
         effectPath_split (encF s) rest c t out events hpath
@@ -268,7 +298,8 @@ theorem body_prefix_effect (D : Data) (ct : SelCode) (start : Nat)
         (fun z hz => halpha z (List.mem_cons_of_mem s hz)) hph.2 hfin hnext
         rest o₂ e₂ t hrest h₂
       rw [ho,he,hout,he₁]
-      exact .next q s (body ++ [Tile.Construction.Passes.Out.CarriedWord.Sym.E]) a s' qnext rest o₂ e₂ hactual htail
+      exact .next q s (body ++ [Tile.Construction.Passes.Out.CarriedWord.Sym.E]) a s' qnext rest o₂
+          e₂ hactual htail
 
 /-- An H.sel prefix either has not consumed its header, or has consumed the
 actual unchanged header and a legal semantic body prefix. -/
@@ -276,7 +307,8 @@ inductive HselSemanticPrefix (body : List Tile.Construction.Passes.Out.CarriedWo
     List Bool → List Bool → List Bool → Prop
   | empty : HselSemanticPrefix body [] [] []
   | header (input out events : List Bool)
-      (tail : SemanticPrefix Data.q0 (body ++ [Tile.Construction.Passes.Out.CarriedWord.Sym.E]) input out events) :
+      (tail : SemanticPrefix Data.q0 (body ++ [Tile.Construction.Passes.Out.CarriedWord.Sym.E])
+          input out events) :
       HselSemanticPrefix body (true :: input) (true :: out) (false :: events)
 
 /-- Header authenticity and the local body correspondence apply to every
@@ -285,7 +317,8 @@ theorem hsel_prefix_effect (D : Data) (ct : SelCode) (start : Nat)
     (hFact : PrefixEffectFact D ct start) (body : List Tile.Construction.Passes.Out.CarriedWord.Sym)
     (halpha : ∀ s ∈ body, s ∈ selAlphabetF) (hph : PhRun ph0 body)
     (hfin : body.foldl phStep ph0 = phFin) (input out events : List Bool) (t : Nat)
-    (hpre : input <+: true :: (body ++ [Tile.Construction.Passes.Out.CarriedWord.Sym.E]).flatMap encF)
+    (hpre : input <+: true :: (body ++ [Tile.Construction.Passes.Out.CarriedWord.Sym.E]).flatMap
+        encF)
     (hpath : EffectPath D namedTakeB start input out events t) :
     HselSemanticPrefix body input out events := by
   cases input with
@@ -293,7 +326,8 @@ theorem hsel_prefix_effect (D : Data) (ct : SelCode) (start : Nat)
   | cons b input =>
     obtain ⟨suffix,hfull⟩ := hpre
     have hb : b = true := (List.cons.inj hfull).1
-    have hinput : input <+: (body ++ [Tile.Construction.Passes.Out.CarriedWord.Sym.E]).flatMap encF :=
+    have hinput : input <+: (body ++ [Tile.Construction.Passes.Out.CarriedWord.Sym.E]).flatMap
+        encF :=
       ⟨suffix,(List.cons.inj hfull).2⟩
     subst b
     cases hpath with
@@ -312,28 +346,37 @@ theorem hsel_prefix_effect (D : Data) (ct : SelCode) (start : Nat)
 
 /-- A semantic current TAKE is a legal step at its fifth bit. Earlier
 symbols retain their own legal action and full output/event vector. -/
-inductive SemanticTakePrefix : Tile.Construction.Passes.Out.CarriedWord.SState → List Tile.Construction.Passes.Out.CarriedWord.Sym →
+inductive SemanticTakePrefix : Tile.Construction.Passes.Out.CarriedWord.SState →
+    List Tile.Construction.Passes.Out.CarriedWord.Sym →
     List Bool → List Bool → List Bool → Prop
-  | here (q : Tile.Construction.Passes.Out.CarriedWord.SState) (s : Tile.Construction.Passes.Out.CarriedWord.Sym) (rest : List Tile.Construction.Passes.Out.CarriedWord.Sym)
-      (a : Tile.Construction.Encoding.SelectionAutomaton.Act) (s' : Tile.Construction.Passes.Out.CarriedWord.Sym)
+  | here (q : Tile.Construction.Passes.Out.CarriedWord.SState)
+      (s : Tile.Construction.Passes.Out.CarriedWord.Sym)
+      (rest : List Tile.Construction.Passes.Out.CarriedWord.Sym)
+      (a : Tile.Construction.Encoding.SelectionAutomaton.Act)
+          (s' : Tile.Construction.Passes.Out.CarriedWord.Sym)
       (q' : Tile.Construction.Passes.Out.CarriedWord.SState) (hk : 5 ≤ (encF s).length)
       (step : Tile.Construction.Passes.Out.CarriedWord.selectStep (fun _ => a) q s = some (s',q'))
       (take : semanticTake (sig q) s a = true) :
       SemanticTakePrefix q (s :: rest) ((encF s).take 5) ((encF s').take 5)
         (expectedEvents (sig q) s a 5)
-  | next (q : Tile.Construction.Passes.Out.CarriedWord.SState) (s : Tile.Construction.Passes.Out.CarriedWord.Sym) (rest : List Tile.Construction.Passes.Out.CarriedWord.Sym)
-      (a : Tile.Construction.Encoding.SelectionAutomaton.Act) (s' : Tile.Construction.Passes.Out.CarriedWord.Sym)
+  | next (q : Tile.Construction.Passes.Out.CarriedWord.SState)
+          (s : Tile.Construction.Passes.Out.CarriedWord.Sym)
+          (rest : List Tile.Construction.Passes.Out.CarriedWord.Sym)
+      (a : Tile.Construction.Encoding.SelectionAutomaton.Act)
+          (s' : Tile.Construction.Passes.Out.CarriedWord.Sym)
       (q' : Tile.Construction.Passes.Out.CarriedWord.SState) (input out events : List Bool)
       (step : Tile.Construction.Passes.Out.CarriedWord.selectStep (fun _ => a) q s = some (s',q'))
       (tail : SemanticTakePrefix q' rest input out events) :
       SemanticTakePrefix q (s :: rest) (encF s ++ input) (encF s' ++ out)
         (expectedEvents (sig q) s a (encF s).length ++ events)
 
-theorem encF_length_ne_five (s : Tile.Construction.Passes.Out.CarriedWord.Sym) : (encF s).length ≠ 5 := by
+theorem encF_length_ne_five (s : Tile.Construction.Passes.Out.CarriedWord.Sym) : (encF s).length ≠
+    5 := by
   cases s <;> simp [encF,enc]
 
 /-- This uses the semantic guard, independently of installed source names. -/
-theorem expectedEvents_last_true (g : Bool × Bool × Bool × Bool) (s : Tile.Construction.Passes.Out.CarriedWord.Sym)
+theorem expectedEvents_last_true (g : Bool × Bool × Bool × Bool)
+    (s : Tile.Construction.Passes.Out.CarriedWord.Sym)
     (a : Tile.Construction.Encoding.SelectionAutomaton.Act) (k : Nat) :
     (expectedEvents g s a k).getLast? = some true ↔ k = 5 ∧ semanticTake g s a = true := by
   by_cases hk : k = 0
@@ -347,7 +390,8 @@ theorem expectedEvents_last_true (g : Bool × Bool × Bool × Bool) (s : Tile.Co
     · rintro ⟨h,ht⟩
       exact ⟨by omega,ht⟩
 
-theorem SemanticTakePrefix.last {q : Tile.Construction.Passes.Out.CarriedWord.SState} {word : List Tile.Construction.Passes.Out.CarriedWord.Sym}
+theorem SemanticTakePrefix.last {q : Tile.Construction.Passes.Out.CarriedWord.SState}
+    {word : List Tile.Construction.Passes.Out.CarriedWord.Sym}
     {input out events : List Bool} (h : SemanticTakePrefix q word input out events) :
     events.getLast? = some true := by
   induction h with
@@ -358,7 +402,8 @@ theorem SemanticTakePrefix.last {q : Tile.Construction.Passes.Out.CarriedWord.SS
 
 /-- A true last event localizes the legal semantic derivation to one fifth
 flag-bit cut. A full six/twelve-bit symbol or E cannot be that last cut. -/
-theorem semantic_take_of_last {q : Tile.Construction.Passes.Out.CarriedWord.SState} {word : List Tile.Construction.Passes.Out.CarriedWord.Sym}
+theorem semantic_take_of_last {q : Tile.Construction.Passes.Out.CarriedWord.SState}
+    {word : List Tile.Construction.Passes.Out.CarriedWord.Sym}
     {input out events : List Bool} (h : SemanticPrefix q word input out events) :
     events.getLast? = some true → SemanticTakePrefix q word input out events := by
   induction h with
@@ -375,35 +420,41 @@ theorem semantic_take_of_last {q : Tile.Construction.Passes.Out.CarriedWord.SSta
       simp only [List.append_nil] at hl
       exact False.elim (encF_length_ne_five s ((expectedEvents_last_true _ _ _ _).mp hl).1)
     | some b =>
-      have hb : b = true := by simpa only [List.getLast?_append,he,Option.some_or,Option.some.injEq] using hl
+      have hb : b = true := by
+          simpa only [List.getLast?_append,he,Option.some_or,Option.some.injEq] using hl
       subst b
       exact .next q s rest a s' q' input out events step (ih he)
   | terminal q k hk =>
     intro hl
-    by_cases hz : k = 0 <;> simp only [List.getLast?_replicate,hz,if_true,if_false] at hl <;> cases hl
+    by_cases hz : k = 0 <;> simp only [List.getLast?_replicate,hz,if_true,if_false]
+                                at hl <;> cases hl
 
 /-- The header carries no TAKE effect; the current semantic TAKE lies in
 its actual body prefix. -/
 inductive HselTakePrefix (body : List Tile.Construction.Passes.Out.CarriedWord.Sym) :
     List Bool → List Bool → List Bool → Prop
   | header (input out events : List Bool)
-      (tail : SemanticTakePrefix Data.q0 (body ++ [Tile.Construction.Passes.Out.CarriedWord.Sym.E]) input out events) :
+      (tail : SemanticTakePrefix Data.q0 (body ++ [Tile.Construction.Passes.Out.CarriedWord.Sym.E])
+          input out events) :
       HselTakePrefix body (true :: input) (true :: out) (false :: events)
 
 theorem last_false_cons_iff (events : List Bool) :
     (false :: events).getLast? = some true ↔ events.getLast? = some true := by
   cases he : events.getLast? with
   | none =>
-    simp only [List.getLast?_cons,he,Option.getD_none,Option.some.injEq,Bool.false_eq_true,iff_false]
+    simp only [List.getLast?_cons,he,Option.getD_none,Option.some.injEq,Bool.false_eq_true,
+        iff_false]
     constructor <;> intro h <;> cases h
   | some b => cases b <;> simp only [List.getLast?_cons,he,Option.getD_some,Option.some.injEq]
 
-theorem HselTakePrefix.last {body : List Tile.Construction.Passes.Out.CarriedWord.Sym} {input out events : List Bool}
+theorem HselTakePrefix.last {body : List Tile.Construction.Passes.Out.CarriedWord.Sym}
+    {input out events : List Bool}
     (h : HselTakePrefix body input out events) : events.getLast? = some true := by
   cases h with
   | header input out events tail => exact (last_false_cons_iff events).mpr tail.last
 
-theorem hsel_take_of_last {body : List Tile.Construction.Passes.Out.CarriedWord.Sym} {input out events : List Bool}
+theorem hsel_take_of_last {body : List Tile.Construction.Passes.Out.CarriedWord.Sym}
+    {input out events : List Bool}
     (h : HselSemanticPrefix body input out events) (hl : events.getLast? = some true) :
     HselTakePrefix body input out events := by
   cases h with
@@ -429,24 +480,31 @@ theorem encodes_prefix_effect (code : CanonicalTargetCode 2) (hcode : code.Valid
     (d : Fin 4) (W : Nat) (v : List Bool) (p : Nat) (s : Fin 4)
     (hEnc : Tile.Construction.Select.Payload.Encodes code hcode W v p s)
     (input out events : List Bool) (t : Nat) (hpre : input <+: v)
-    (hpath : EffectPath (Tile.Construction.Family.Select.evenData (Tile.Construction.Seed.MacroSeedLane.sideIdx d)) namedTakeB
+    (hpath : EffectPath (Tile.Construction.Family.Select.evenData
+        (Tile.Construction.Seed.MacroSeedLane.sideIdx d)) namedTakeB
       3 input out events t) :
     ∃ dig cb probe,
       Framed (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig cb probe) ∧
-      (∀ x ∈ cb, x.length = W) ∧ v = Tile.Construction.Select.Payload.rowWord code hcode dig cb probe p s ∧
+      (∀ x ∈ cb, x.length = W) ∧ v = Tile.Construction.Select.Payload.rowWord code hcode dig cb
+          probe p s ∧
       HselSemanticPrefix
-        (rowF (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig cb probe) (Tile.Construction.Passes.Out.CarriedWord.selInMarks (p,s)))
+        (rowF (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig cb probe)
+            (Tile.Construction.Passes.Out.CarriedWord.selInMarks (p,s)))
         input out events := by
   obtain ⟨_,dig,cb,probe,hfr,hw,hv⟩ := hEnc
   let c := Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig cb probe
-  have hv' : v = true :: (rowF c (Tile.Construction.Passes.Out.CarriedWord.selInMarks (p,s)) ++ [Tile.Construction.Passes.Out.CarriedWord.Sym.E]).flatMap encF := by
+  have hv' : v = true :: (rowF c (Tile.Construction.Passes.Out.CarriedWord.selInMarks (p,s)) ++
+      [Tile.Construction.Passes.Out.CarriedWord.Sym.E]).flatMap encF := by
     rw [hv,Tile.Construction.Select.Payload.rowWord,render_eq_rowF]
     rfl
-  obtain ⟨hph,hfin⟩ := render_phRun c hfr (Tile.Construction.Passes.Out.CarriedWord.selInMarks (p,s)) rfl
+  obtain ⟨hph,hfin⟩ := render_phRun c hfr (Tile.Construction.Passes.Out.CarriedWord.selInMarks
+      (p,s)) rfl
   refine ⟨dig,cb,probe,hfr,hw,hv,?_⟩
-  apply hsel_prefix_effect (Tile.Construction.Family.Select.evenData (Tile.Construction.Seed.MacroSeedLane.sideIdx d))
+  apply hsel_prefix_effect (Tile.Construction.Family.Select.evenData
+      (Tile.Construction.Seed.MacroSeedLane.sideIdx d))
     (evenCode (Tile.Construction.Seed.MacroSeedLane.sideIdx d)) 3 (prefixEffectFact_even _)
-    (rowF c (Tile.Construction.Passes.Out.CarriedWord.selInMarks (p,s))) (rowF_sel c (p,s)) hph hfin input out events t
+    (rowF c (Tile.Construction.Passes.Out.CarriedWord.selInMarks (p,s))) (rowF_sel c (p,s)) hph hfin
+        input out events t
   · rw [← hv']
     exact hpre
   · exact hpath
@@ -458,14 +516,17 @@ def CanonicalTakePrefix (code : CanonicalTargetCode 2) (hcode : code.Valid)
     (input out events : List Bool) : Prop :=
   ∃ dig cb probe,
     Framed (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig cb probe) ∧
-    (∀ x ∈ cb, x.length = W) ∧ v = Tile.Construction.Select.Payload.rowWord code hcode dig cb probe p s ∧
+    (∀ x ∈ cb, x.length = W) ∧ v = Tile.Construction.Select.Payload.rowWord code hcode dig cb probe
+        p s ∧
     HselTakePrefix
-      (rowF (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig cb probe) (Tile.Construction.Passes.Out.CarriedWord.selInMarks (p,s)))
+      (rowF (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig cb probe)
+          (Tile.Construction.Passes.Out.CarriedWord.selInMarks (p,s)))
       input out events
 
 theorem CanonicalTakePrefix.last {code : CanonicalTargetCode 2} {hcode : code.Valid}
     {W : Nat} {v : List Bool} {p : Nat} {s : Fin 4} {input out events : List Bool}
-    (h : CanonicalTakePrefix code hcode W v p s input out events) : events.getLast? = some true := by
+    (h : CanonicalTakePrefix code hcode W v p s input out events) : events.getLast? =
+        some true := by
   obtain ⟨dig,cb,probe,_,_,_,ht⟩ := h
   exact ht.last
 
@@ -474,20 +535,25 @@ extraction. Both bit fields, endpoint and complete histories are preserved. -/
 theorem canonical_current_iff_named (code : CanonicalTargetCode 2) (hcode : code.Valid)
     (d : Fin 4) (W : Nat) (v : List Bool) (p : Nat) (s : Fin 4)
     (hEnc : Tile.Construction.Select.Payload.Encodes code hcode W v p s) (st : Nat) (r : Row)
-    (hr : r ∈ (Tile.Construction.Family.Select.evenData (Tile.Construction.Seed.MacroSeedLane.sideIdx d)).rows)
+    (hr : r ∈ (Tile.Construction.Family.Select.evenData
+        (Tile.Construction.Seed.MacroSeedLane.sideIdx d)).rows)
     (hbit : v[st]? = some r.b)
-    (hk : 4 ≤ (Tile.Construction.Family.Select.evenData (Tile.Construction.Seed.MacroSeedLane.sideIdx d)).keyOf r.s)
+    (hk : 4 ≤ (Tile.Construction.Family.Select.evenData
+        (Tile.Construction.Seed.MacroSeedLane.sideIdx d)).keyOf r.s)
     (out events : List Bool)
-    (hpath : EffectPath (Tile.Construction.Family.Select.evenData (Tile.Construction.Seed.MacroSeedLane.sideIdx d)) namedTakeB
+    (hpath : EffectPath (Tile.Construction.Family.Select.evenData
+        (Tile.Construction.Seed.MacroSeedLane.sideIdx d)) namedTakeB
       3 (v.take st) out events r.s) :
     CanonicalTakePrefix code hcode W v p s (v.take st ++ [r.b]) (out ++ [r.bp])
       (events ++ [namedTakeB r.s r.b r.bp r.t]) ↔ namedTakeB r.s r.b r.bp r.t = true := by
   constructor
   · intro ht
     have hl := ht.last
-    simpa only [List.getLast?_append,List.getLast?_singleton,Option.some_or,Option.some.injEq] using hl
+    simpa only [List.getLast?_append,List.getLast?_singleton,Option.some_or,Option.some.injEq] using
+        hl
   · intro hn
-    have hrow : EffectPath (Tile.Construction.Family.Select.evenData (Tile.Construction.Seed.MacroSeedLane.sideIdx d)) namedTakeB
+    have hrow : EffectPath (Tile.Construction.Family.Select.evenData
+        (Tile.Construction.Seed.MacroSeedLane.sideIdx d)) namedTakeB
         r.s [r.b] [r.bp] [namedTakeB r.s r.b r.bp r.t] r.t :=
       .cons r.s r.b [] [] [] r.t r hr rfl rfl hk (.nil r.t)
     have hfull := hpath.append hrow

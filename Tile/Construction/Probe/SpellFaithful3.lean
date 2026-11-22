@@ -8,9 +8,9 @@ import Tile.Construction.Passes.Delay.SpellFaithful2
 /-!
 # Faithful spellings, part 3: the TDN station, its patch, and the route patches
 
-* §1 **TDN station spelling** `Tile.Construction.Passes.Tdn.StructJ.spellG`, faithful **outright**: the TDN state
-  name is `parityName p ++ ":k" ++ passName j` (no generated table), so the pass `j` is
-  separated by its numeral and `keyName_toList_inj`.  `spellN_inj`, `stockN_canon`,
+* §1 **TDN station spelling** `Tile.Construction.Passes.Tdn.StructJ.spellG`, faithful **outright**:
+  the TDN state name is `parityName p ++ ":k" ++ passName j` (no generated table), so the pass `j`
+  is separated by its numeral and `keyName_toList_inj`.  `spellN_inj`, `stockN_canon`,
   `spellFaithful_tdnGlobSys`, **`tdnLawR_native`**.
 * §2 **`FaceRel` at the patched TDN station map** `R5TdnSeam.fnD`: the stand-in `t0Tile j p` is
   sent to the route's first tile, whose `ym` face carries the route `resetStart j p`, the very
@@ -156,13 +156,15 @@ theorem codeG_lt (a : GLab) : codeG a < tagsN.length := by
 the shear and `missing` spellings included). -/
 theorem spellN_head (j : Pass) (p b : Bool) (l : LL) :
     ∃ r, (spellN j p b l).toList = tagsN[codeL l]'(codeL_lt l) ++ r := by
-  rcases l with _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | (_ | _ | _) | _ | _ | _ <;>
+  rcases l with
+      _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | (_ | _ | _) | _ | _ | _ <;>
   (dsimp only [spellN, spellBase, tagsN, codeL,
      Tile.Construction.Passes.Tdn.Core.lo, Tile.Construction.Passes.Tdn.Core.northBase,
      Tile.Construction.Passes.Tdn.Core.guideIn, Tile.Construction.Passes.Tdn.Core.guideEdge,
      Tile.Construction.Passes.Tdn.Core.guideFork, Tile.Construction.Passes.Tdn.Core.resetStart,
      Tile.Construction.Passes.Tdn.Core.shearSpelling,
-     Tile.Construction.Passes.Tdn.Station.localLab, Tile.Construction.Passes.Tdn.Station.transitionLab,
+     Tile.Construction.Passes.Tdn.Station.localLab,
+         Tile.Construction.Passes.Tdn.Station.transitionLab,
      Tile.Construction.Passes.Tdn.Station.bridgeLab, Tile.Construction.Passes.Tdn.Station.sa,
      Tile.Construction.Passes.Tdn.Station.baseLab, Tile.Construction.Passes.Tdn.Station.rawLab]
    simp) <;> exact ⟨_, rfl⟩
@@ -182,13 +184,16 @@ theorem codeG_eq {a a' : GLab} (h : (spellG a).toList = (spellG a').toList) :
 theorem storeEdge_toList_inj (e e' : Tile.Construction.Passes.Lift.Lft1Spelling.StoreEdge) :
     (Tile.Construction.Passes.Lift.Lft1Spelling.storeEdgeSpell e).toList =
       (Tile.Construction.Passes.Lift.Lft1Spelling.storeEdgeSpell e').toList ↔ e = e' := by
-  cases e <;> cases e' <;> dsimp only [Tile.Construction.Passes.Lift.Lft1Spelling.storeEdgeSpell] <;> simp
+  cases e <;> cases e' <;> dsimp only
+                              [Tile.Construction.Passes.Lift.Lft1Spelling.storeEdgeSpell] <;> simp
 
 theorem storeEdge_toList_append_inj (e e' : Tile.Construction.Passes.Lift.Lft1Spelling.StoreEdge)
     (r r' : List Char) :
     (Tile.Construction.Passes.Lift.Lft1Spelling.storeEdgeSpell e).toList ++ r =
-      (Tile.Construction.Passes.Lift.Lft1Spelling.storeEdgeSpell e').toList ++ r' ↔ e = e' ∧ r = r' := by
-  cases e <;> cases e' <;> dsimp only [Tile.Construction.Passes.Lift.Lft1Spelling.storeEdgeSpell] <;> simp
+      (Tile.Construction.Passes.Lift.Lft1Spelling.storeEdgeSpell e').toList ++ r' ↔ e = e' ∧ r =
+          r' := by
+  cases e <;> cases e' <;> dsimp only
+                              [Tile.Construction.Passes.Lift.Lft1Spelling.storeEdgeSpell] <;> simp
 
 /-- The bridge direction separates. -/
 theorem inout_toList_inj (o o' : Bool) :
@@ -296,7 +301,8 @@ theorem shearN_toList (j : Pass) (p b : Bool) (l : LL) (k : ℕ) :
 private shear is excluded by `NSN`). -/
 theorem code_ne_shear (a : GLab) (ha : CanonN a = true) (hs : NSN a = true) : codeG a ≠ 19 := by
   rcases a with ⟨j, p, l⟩ | ⟨j, p, b, l⟩ <;>
-  rcases l with _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | (_ | _ | _) | _ | _ | _ <;>
+  rcases l with
+      _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | (_ | _ | _) | _ | _ | _ <;>
   first
   | exact absurd ha (Bool.eq_false_iff.mp rfl)
   | exact absurd hs (Bool.eq_false_iff.mp rfl)
@@ -386,7 +392,8 @@ end TdnStation
 
 section PatchTdn
 
-open Tile.Construction.Passes.Tdn.StructJ (GLab spellG stockG t0Tile globSys mem_stockG_ctx entsN tag)
+open Tile.Construction.Passes.Tdn.StructJ (GLab spellG stockG t0Tile globSys mem_stockG_ctx entsN
+    tag)
 open Tile.Construction.Passes.Tdn.RouteJ (spellT headE eT)
 open Tile.Construction.Passes.Lift.Lift1J (relabel)
 open Tile.Construction.Passes.Lift.Lift1RouteJ (LR)
@@ -407,8 +414,8 @@ theorem ne_of_all_incomp {tags : List (List Char)} {X : List Char}
   · exact hm.2 h3
 
 /-- The literal heads of the TDN route spellings of **every** label, indexed by `codeT`
-(`Tile.Construction.Passes.Delay.SpellFaithful2.codeT`): the launch head is refined to the `lo` station head
-`"c43-r1-north[north17[base,lo["`, the shear head to `"c43-r1-shear[tdn,"`, and the
+(`Tile.Construction.Passes.Delay.SpellFaithful2.codeT`): the launch head is refined to the `lo`
+station head `"c43-r1-north[north17[base,lo["`, the shear head to `"c43-r1-shear[tdn,"`, and the
 placeholder `"<missing-crossing>"` is the thirteenth. -/
 def tagsR : List (List Char) :=
   ["c43-r1-reset-start[".toList, "c43-r1-edge[tail,".toList, "c43-r1-reset-tail-fork[".toList,
@@ -449,9 +456,9 @@ face. -/
 
 The exit stand-in `luTileR` of `(j, p)` (single face `zm`, label `launch`) is sent to the next
 pass's first reader LU, station-spelled.  (N1) is the spelled launch seam
-`Tile.Construction.Passes.Tdn.Core.nextLaunch j p = lo jn pn 3` (a hypothesis of the pass pairing: `jn = j + 1`,
-`pn = !p` below pass 12); (N2) the LU's other face `xp` carries a station `ln` label, spelled
-like no TDN route label (`routeN_ne_ln`); (N3) the LU has no two opposite faces. -/
+`Tile.Construction.Passes.Tdn.Core.nextLaunch j p = lo jn pn 3` (a hypothesis of the pass pairing:
+`jn = j + 1`, `pn = !p` below pass 12); (N2) the LU's other face `xp` carries a station `ln` label,
+spelled like no TDN route label (`routeN_ne_ln`); (N3) the LU has no two opposite faces. -/
 
 /-! ## 5. The TRAVEL route patch `Tile.Construction.Native.RotatedRef.fTR`
 
@@ -491,7 +498,8 @@ variable {La Lb : Type} [DecidableEq La] [DecidableEq Lb]
 
 /-- **Family locality in a world system `U`**: every `U` tile that bonds to `f u` across `σ e`
 is an image tile, and every image tile is a `U` tile; `U` bonds are unit-strength equalities. -/
-structure FamilyLocal (U : System 3 Lb) (S : System 3 La) (f : PhysicalTile 3 La → PhysicalTile 3 Lb)
+structure FamilyLocal (U : System 3 Lb) (S : System 3 La)
+    (f : PhysicalTile 3 La → PhysicalTile 3 Lb)
     (σ : Direction 3 → Direction 3) (Dom : PhysicalTile 3 La → Prop) : Prop where
   bond : ∀ a b, 0 < U.glue.interactionLaw.strength a b ↔ a = b ∧ b.isSome
   sub : S.tileSet.image f ⊆ U.tileSet

@@ -27,12 +27,18 @@ open Tile.Construction.Prefix.DecoderWitness
 universe u
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 
 /-- SELECT has the actual H.sel initial index 3. Unlike an OUT column,
@@ -52,7 +58,8 @@ structure SelectStationRole where
   odd : Bool
   column : Fin word.bits.length
   trace : SelectColumn side odd word.bits column
-  slot : Fin ((Tile.Construction.Passes.Out.OutgoingSource.cbpData side odd).slots trace.row.b trace.row.bp).length
+  slot : Fin ((Tile.Construction.Passes.Out.OutgoingSource.cbpData side odd).slots trace.row.b
+      trace.row.bp).length
   frame : Tile.Construction.Passes.Out.OutgoingSource.NativeFrame
   frame_eq : frame.turn = Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side
 
@@ -65,7 +72,8 @@ def station (r : SelectStationRole) : Tile.Construction.Passes.Out.OutgoingSourc
 
 def localPosition (r : SelectStationRole) : Position 3 :=
   Position.translate
-    (Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin r.side r.odd r.word.bits.length r.column.val)
+    (Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin r.side r.odd r.word.bits.length
+        r.column.val)
     r.station.localPosition
 
 def position (r : SelectStationRole) : Position 3 := r.frame.place r.localPosition
@@ -74,14 +82,17 @@ def tile (r : SelectStationRole) : TileType 3 (GluePort String) := r.station.ful
 
 def predecessorPosition (r : SelectStationRole) : Position 3 :=
   r.frame.place (Position.translate
-    (Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin r.side r.odd r.word.bits.length r.column.val)
+    (Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin r.side r.odd r.word.bits.length
+        r.column.val)
     r.station.predecessorPosition)
 
 /-- The cut is computed from the actual read/write shape. In particular
 the read-one choice index is not replaced by the read-zero index 8. -/
 def choiceReached (r : SelectStationRole) : Bool :=
-  (((Tile.Construction.Passes.Out.OutgoingSource.cbpData r.side r.odd).slots r.trace.row.b r.trace.row.bp).take
-    (r.slot.val+1)).any (fun slot => decide (slot.2.2 = Tile.Construction.Select.Select.Mode.choice))
+  (((Tile.Construction.Passes.Out.OutgoingSource.cbpData r.side r.odd).slots r.trace.row.b
+      r.trace.row.bp).take
+    (r.slot.val+1)).any (fun slot => decide (slot.2.2 =
+        Tile.Construction.Select.Select.Mode.choice))
 
 /-- The whole physical prefix includes coordinates and complete six-face
 functions. This is the immutable object used when a pending alias refines. -/
@@ -90,7 +101,8 @@ def sourcePrefix (r : SelectStationRole) :
   let D := Tile.Construction.Passes.Out.OutgoingSource.cbpData r.side r.odd
   ((D.slots r.trace.row.b r.trace.row.bp).take (r.slot.val+1)).map fun slot =>
     (r.frame.place (Position.translate
-      (Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin r.side r.odd r.word.bits.length r.column.val)
+      (Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin r.side r.odd r.word.bits.length
+          r.column.val)
       slot.1),
       Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex r.side)
         (GlueLift.liftTile (fun l => Tile.Construction.Family.SelectSpelling.spell r.side (r.odd,l))
@@ -101,7 +113,8 @@ column. Prefix readers carry no prospective choice reference. -/
 def ChoiceBinding {code : CanonicalTargetCode 2} {hcode : code.Valid}
     {hseed : code.seed.length = 1} {finish : (simulator code hcode hseed).State}
     (r : SelectStationRole) (history : SourceHistory code hcode hseed finish)
-    (child : history.NonseedOccurrence) (choice : Option Tile.Construction.Passes.Out.OutgoingSource.EntryRef) : Prop :=
+    (child : history.NonseedOccurrence) (choice : Option
+        Tile.Construction.Passes.Out.OutgoingSource.EntryRef) : Prop :=
   match choice with
   | none => r.choiceReached = false
   | some ref =>
@@ -110,11 +123,13 @@ def ChoiceBinding {code : CanonicalTargetCode 2} {hcode : code.Valid}
       i.val ≤ r.slot.val ∧
       let role : Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole :=
         ⟨r.side,r.odd,r.trace.row,r.trace.row_mem,i⟩
-      (((Tile.Construction.Passes.Out.OutgoingSource.cbpData r.side r.odd).slots r.trace.row.b r.trace.row.bp).get i).2.2 =
+      (((Tile.Construction.Passes.Out.OutgoingSource.cbpData r.side r.odd).slots r.trace.row.b
+          r.trace.row.bp).get i).2.2 =
           Tile.Construction.Select.Select.Mode.choice ∧
       history.Binds ref
         (r.frame.place (Position.translate
-          (Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin r.side r.odd r.word.bits.length r.column.val)
+          (Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin r.side r.odd
+              r.word.bits.length r.column.val)
           role.localPosition)) role.fullTile ∧
       (history.Earlier ref child ∨ ref = .birth (history.rank child))
 
@@ -159,7 +174,8 @@ namespace SelectReturnRole
 def moves (r : SelectReturnRole) : List Tile.Construction.Passes.Out.OutgoingSource.StringMove :=
   if r.extra then r.exit.extraMoves else r.exit.returnMoves
 
-def localMove (r : SelectReturnRole) : Tile.Construction.Passes.Out.OutgoingSource.StringMove := r.moves.get r.index
+def localMove (r : SelectReturnRole) : Tile.Construction.Passes.Out.OutgoingSource.StringMove :=
+    r.moves.get r.index
 
 def position (r : SelectReturnRole) : Position 3 := r.frame.place r.localMove.1
 
@@ -212,7 +228,8 @@ inductive SelectStationEdge : SelectStationRole → SelectStationRole → Prop
   | nextColumn (before after : SelectStationRole)
       (word : before.word = after.word) (side : before.side = after.side)
       (odd : before.odd = after.odd) (frame : before.frame = after.frame)
-      (last : before.slot.val+1 = ((Tile.Construction.Passes.Out.OutgoingSource.cbpData before.side before.odd).slots
+      (last : before.slot.val+1 = ((Tile.Construction.Passes.Out.OutgoingSource.cbpData before.side
+          before.odd).slots
         before.trace.row.b before.trace.row.bp).length)
       (first : after.slot.val = 0) (column : after.column.val = before.column.val+1)
       (control : after.trace.state = before.trace.row.t)
@@ -227,7 +244,8 @@ def SelectStationToReturn (before : SelectStationRole) (after : SelectReturnRole
   before.trace.row = after.exit.trace.row ∧
   before.trace.state = after.exit.trace.state ∧
   before.trace.writtenPrefix = after.exit.trace.writtenPrefix ∧
-  before.slot.val+1 = ((Tile.Construction.Passes.Out.OutgoingSource.cbpData before.side before.odd).slots
+  before.slot.val+1 = ((Tile.Construction.Passes.Out.OutgoingSource.cbpData before.side
+      before.odd).slots
     before.trace.row.b before.trace.row.bp).length ∧ after.extra = true ∧ after.index.val = 0
 
 /-- Return steps retain the exact final source row/key and full frame.
@@ -245,7 +263,8 @@ def SelectReturnEdge (before after : SelectReturnRole) : Prop :=
 /-- An already bound choice never changes on an internal source edge.
 The only new reference is the currently observed choice birth itself;
 entering the next column instead resets the pending choice to `none`. -/
-def SelectChoiceStep (oldChoice newChoice : Option Tile.Construction.Passes.Out.OutgoingSource.EntryRef)
+def SelectChoiceStep (oldChoice newChoice : Option
+    Tile.Construction.Passes.Out.OutgoingSource.EntryRef)
     (newBirth : Tile.Construction.Passes.Out.OutgoingSource.EntryRef) (nextColumn : Bool) : Prop :=
   if nextColumn then newChoice = none
   else match oldChoice with
@@ -261,23 +280,28 @@ abbrev nativeSeedInput (code : CanonicalTargetCode 2) (hseed : code.seed.length 
 residue gate is not an invented noninitial TDN production. -/
 def seedQ6GatePosition (code : CanonicalTargetCode 2) (hseed : code.seed.length = 1)
     (branch : Fin 4) : Position 3 :=
-  Tile.Construction.Seed.MacroSeedDecode.placeR5 code.tiles.length (nativeSeedInput code hseed).origin
+  Tile.Construction.Seed.MacroSeedDecode.placeR5 code.tiles.length
+      (nativeSeedInput code hseed).origin
     (Tile.Construction.Seed.MacroSeedCensus.rho branch
-      (Tile.Construction.Seed.Columns.gateCell (Tile.Construction.Seed.MacroSeedLane.resOrigin code.tiles.length)))
+      (Tile.Construction.Seed.Columns.gateCell (Tile.Construction.Seed.MacroSeedLane.resOrigin
+          code.tiles.length)))
 
 /-- Entry frames are based at the first Q6 station. Source station origins
 in the Q6 driver remain suffix-indexed and are rebased explicitly below. -/
 def seedQ6FirstFrame (code : CanonicalTargetCode 2) (hseed : code.seed.length = 1)
     (branch : Fin 4) : Tile.Construction.Passes.Out.OutgoingSource.NativeFrame :=
-  ⟨Tile.Construction.Seed.MacroSeedDecode.placeR5 code.tiles.length (nativeSeedInput code hseed).origin
+  ⟨Tile.Construction.Seed.MacroSeedDecode.placeR5 code.tiles.length
+      (nativeSeedInput code hseed).origin
       (Tile.Construction.Seed.MacroSeedCensus.rho branch (Position.translate
-        (Tile.Construction.Seed.MacroSeedLane.resOrigin code.tiles.length) (Tile.Checker.TreeStock.pos 0 17 0))),
+        (Tile.Construction.Seed.MacroSeedLane.resOrigin code.tiles.length)
+            (Tile.Checker.TreeStock.pos 0 17 0))),
     Tile.Construction.Seed.MacroSeedLane.sideIdx branch⟩
 
 /-- This version is rooted in the actual initialized gate and carries the
 corresponding emitted branch word. Its sender is the actual seed block. -/
 def seedQ6Word (code : CanonicalTargetCode 2) (hcode : code.Valid)
-    (hseed : code.seed.length = 1) (branch : Fin 4) : Tile.Construction.Passes.Out.OutgoingSource.WordVersion :=
+    (hseed : code.seed.length = 1) (branch : Fin 4) :
+        Tile.Construction.Passes.Out.OutgoingSource.WordVersion :=
   ⟨(nativeSeedInput code hseed).origin,.seed (seedQ6GatePosition code hseed branch),0,0,
     (nativeSeedInput code hseed).words hcode branch⟩
 
@@ -313,7 +337,8 @@ structure SeedQ6Anchor (code : CanonicalTargetCode 2) (hcode : code.Valid)
 /-- The structural Q6 controller run on one retained input version.
 Both output and control are computed from the actual input prefix, as required
 by CP6 `native-station-invariant.md` I2 and the kind ledger §2. -/
-def q6Run : Tile.Construction.Prefix.State.State → List Bool → List Bool × Tile.Construction.Prefix.State.State
+def q6Run : Tile.Construction.Prefix.State.State → List Bool → List Bool ×
+    Tile.Construction.Prefix.State.State
   | state, [] => ([],state)
   | state, bit :: rest =>
       let result := Tile.Construction.Prefix.Transition.step state bit
@@ -334,11 +359,13 @@ theorem q6Run_append (state : Tile.Construction.Prefix.State.State) (first rest 
 using the checked one-step bridge and list induction, without enumerating words. -/
 theorem q6Run_sourceState (state : Q6serGen.QState) (word : List Bool) :
     q6Run (Q6serGen.sourceState state) word =
-      ((Tile.Construction.Prefix.ReaderWord.qrun state word).1,Q6serGen.sourceState (Tile.Construction.Prefix.ReaderWord.qrun state word).2) := by
+      ((Tile.Construction.Prefix.ReaderWord.qrun state word).1,
+          Q6serGen.sourceState (Tile.Construction.Prefix.ReaderWord.qrun state word).2) := by
   induction word generalizing state with
   | nil => rfl
   | cons bit rest ih =>
-    simp only [q6Run,Tile.Construction.Prefix.ReaderWord.qrun,Tile.Construction.Prefix.StationHandoffTransition.sourceState_step,ih]
+    simp only [q6Run,Tile.Construction.Prefix.ReaderWord.qrun,
+        Tile.Construction.Prefix.StationHandoffTransition.sourceState_step,ih]
 
 /-- The exact installed parity-specific bit piece before the outer frame.
 The even BACKWRITE is its own repaired source; the odd piece uses its original
@@ -394,7 +421,8 @@ inductive Q6ResetNext {n : Nat} : Q6ResetRole n → Q6ResetRole n → Prop
       (last : i.val+1=(Tile.Construction.Prefix.Stitch.points .tail).length) :
       Q6ResetNext (.tail i) .tailFork
   | firstLower (column : Fin n) (first : column.val=0)
-      (i : Fin (Tile.Construction.Prefix.Stitch.points (q6LowerPhase column.val)).length) (zero : i.val=0) :
+      (i : Fin (Tile.Construction.Prefix.Stitch.points (q6LowerPhase column.val)).length)
+          (zero : i.val=0) :
       Q6ResetNext .tailFork (.lower column i)
   | lower (column : Fin n)
       (i j : Fin (Tile.Construction.Prefix.Stitch.points (q6LowerPhase column.val)).length)
@@ -410,7 +438,8 @@ inductive Q6ResetNext {n : Nat} : Q6ResetRole n → Q6ResetRole n → Prop
       (last : i.val+1=(Tile.Construction.Prefix.Stitch.points .west).length) :
       Q6ResetNext (.west column i) (.middleFork column)
   | nextLower (column nextColumn : Fin n) (next : nextColumn.val=column.val+1)
-      (i : Fin (Tile.Construction.Prefix.Stitch.points (q6LowerPhase nextColumn.val)).length) (zero : i.val=0) :
+      (i : Fin (Tile.Construction.Prefix.Stitch.points (q6LowerPhase nextColumn.val)).length)
+          (zero : i.val=0) :
       Q6ResetNext (.middleFork column) (.lower nextColumn i)
   | firstHead (column : Fin n) (last : column.val+1=n)
       (i : Fin (Tile.Construction.Prefix.Stitch.points .head).length) (zero : i.val=0) :
@@ -466,7 +495,8 @@ These are the installed scale functions, not independently supplied values. -/
 @[irreducible] def receiverC (n : Nat) : Nat := Tile.Construction.Model.PayloadScale.r5C n
 @[irreducible] def receiverM (n : Nat) : Nat := Tile.Construction.Model.PayloadScale.r5M n
 @[irreducible] def receiverHeight (n : Nat) : Nat := Tile.Construction.Model.Scale.heightR5 n
-@[irreducible] def receiverProbe (n : Nat) : List Bool := (Tile.Construction.Model.Params.ofTargetSize n).probeDs
+@[irreducible] def receiverProbe (n : Nat) : List Bool :=
+    (Tile.Construction.Model.Params.ofTargetSize n).probeDs
 
 /-- Conditional receiver source data, anchored at one original HEAD.
 All widths, counter bounds and subsequent probe words come from the fixed
@@ -482,8 +512,10 @@ structure ReceiverContext (code : CanonicalTargetCode 2) where
   fields : Tile.Construction.Prefix.ReaderChainJoin.DeliveredInput (receiverC code.tiles.length)
     (receiverM code.tiles.length)
   word_eq : original.bits = fields.word
-  sender_eq : original.sender = (Tile.Construction.Model.ServiceInstallLayout.incoming receiver side).1
-  shape : Tile.Construction.Model.PayloadScale.R5Shape code.tiles.length fields.counter0 fields.fields fields.body fields.ds
+  sender_eq : original.sender = (Tile.Construction.Model.ServiceInstallLayout.incoming receiver
+      side).1
+  shape : Tile.Construction.Model.PayloadScale.R5Shape code.tiles.length fields.counter0
+      fields.fields fields.body fields.ds
   probe_eq : fields.ds = receiverProbe code.tiles.length
 
 namespace ReceiverContext
@@ -498,11 +530,13 @@ def cdWidth (r : ReceiverContext code) : Nat := r.C-r.M
 /-- The lane placement is the actual incoming edge's affine frame. It is
 not recovered from an arbitrary occupied tile's macroblock. -/
 def place (r : ReceiverContext code) (p : Position 3) : Position 3 :=
-  Tile.Construction.Intake.Lane.laneCell code.tiles.length (Tile.Construction.Model.ServiceInstallLayout.incoming r.receiver r.side) p
+  Tile.Construction.Intake.Lane.laneCell code.tiles.length
+      (Tile.Construction.Model.ServiceInstallLayout.incoming r.receiver r.side) p
 
 def turn (r : ReceiverContext code) : Fin 4 := r.side+2
 
-def firstFrame (r : ReceiverContext code) : Tile.Construction.Passes.Out.OutgoingSource.NativeFrame :=
+def firstFrame (r : ReceiverContext code) :
+    Tile.Construction.Passes.Out.OutgoingSource.NativeFrame :=
   ⟨r.place 0,r.turn⟩
 
 def gatePosition (r : ReceiverContext code) : Position 3 :=
@@ -517,7 +551,8 @@ def workingWord (r : ReceiverContext code) : List Bool := (q6Run .head r.origina
 
 /-- Receiver-owned normalization establishes a new retained word version
 rooted at this actual HEAD; the incoming sender remains in `original`. -/
-def selectWord (r : ReceiverContext code) : Tile.Construction.Passes.Out.OutgoingSource.WordVersion :=
+def selectWord (r : ReceiverContext code) :
+    Tile.Construction.Passes.Out.OutgoingSource.WordVersion :=
   ⟨r.receiver,r.head,r.original.job,r.original.version+1,r.workingWord⟩
 
 /-- The initial native Q6 row is odd. Its first-station rebase calls the
@@ -525,31 +560,39 @@ actual suffix-indexed driver origin, rather than assuming a forward pitch. -/
 @[irreducible] def q6Moves (r : ReceiverContext code) (column : Fin r.original.bits.length) :
     List Tile.Construction.Passes.Out.OutgoingSource.StringMove :=
   let state := q6StateBefore r.original.bits column.val
-  let offset := Tile.Construction.Passes.Out.OutgoingSource.stationOrigin Tile.Construction.Prefix.PrefixReader.q6serDriver
+  let offset := Tile.Construction.Passes.Out.OutgoingSource.stationOrigin
+      Tile.Construction.Prefix.PrefixReader.q6serDriver
     r.original.bits.length column.val
   (q6SourcePiece true state (r.original.bits.get column)).map fun move =>
     (r.place (Position.translate offset move.1),Tile.Construction.Frames.Frozen.tile r.turn move.2)
 
 /-- One canonical full CHAIN script owns working reset, periodic return
 and seal. Its unplaced X exit belongs to PROBE, so it is excluded here. -/
-@[irreducible] def chainMoves (r : ReceiverContext code) : List Tile.Construction.Passes.Out.OutgoingSource.StringMove :=
-  (Tile.Construction.Prefix.ProbeTailDrivers.walkMovesS r.side r.C r.M).map fun move => (r.place move.1,move.2)
+@[irreducible] def chainMoves (r : ReceiverContext code) :
+    List Tile.Construction.Passes.Out.OutgoingSource.StringMove :=
+  (Tile.Construction.Prefix.ProbeTailDrivers.walkMovesS r.side r.C r.M).map fun move =>
+      (r.place move.1,move.2)
 
 def probeWord (r : ReceiverContext code) (row : Nat) : List Bool :=
   Tile.Construction.Probe.Word.probeWord (Tile.Construction.Probe.Word.rowWord r.fields.ds row)
 
 @[irreducible] def probeMoves (hcode : code.Valid) (hseed : code.seed.length = 1)
-    (r : ReceiverContext code) (row : Fin (r.height+1)) : List Tile.Construction.Passes.Out.OutgoingSource.StringMove :=
-  ((Tile.Construction.Prefix.ProbeTailDrivers.rowDriverS r.side r.C r.M r.fields.ds row.val).passSchedule
-    (simulator code hcode hseed) Tile.Construction.Prefix.ProbeState.State.head (r.probeWord row.val)).map
+    (r : ReceiverContext code) (row : Fin (r.height+1)) :
+        List Tile.Construction.Passes.Out.OutgoingSource.StringMove :=
+  ((Tile.Construction.Prefix.ProbeTailDrivers.rowDriverS r.side r.C r.M r.fields.ds
+      row.val).passSchedule
+    (simulator code hcode hseed) Tile.Construction.Prefix.ProbeState.State.head
+        (r.probeWord row.val)).map
       fun placement => (r.place placement.position,placement.tile)
 
 /-- Only rows strictly below the original countdown height have a reset.
 The final reset exit remains the next PROBE row's first placement. -/
 @[irreducible] def resetMoves (hcode : code.Valid) (hseed : code.seed.length = 1)
-    (r : ReceiverContext code) (row : Fin r.height) : List Tile.Construction.Passes.Out.OutgoingSource.StringMove :=
+    (r : ReceiverContext code) (row : Fin r.height) : List
+        Tile.Construction.Passes.Out.OutgoingSource.StringMove :=
   (Tile.Construction.Prefix.ProbeTailDrivers.resetScheduleAtS (simulator code hcode hseed)
-    (Tile.Construction.Probe.RowFrame.rowOffset r.C r.M r.fields.ds row.val) r.side (Tile.Construction.Probe.RowFrame.rowParity row.val)
+    (Tile.Construction.Probe.RowFrame.rowOffset r.C r.M r.fields.ds row.val) r.side
+        (Tile.Construction.Probe.RowFrame.rowParity row.val)
     (Tile.Construction.Probe.RowFrame.probeTail r.fields.ds row.val).length).map
       fun placement => (r.place placement.position,placement.tile)
 
@@ -557,7 +600,8 @@ The final reset exit remains the next PROBE row's first placement. -/
 geometry. No old-platform code-data wrapper is used. -/
 def centre (hcode : code.Valid) (hseed : code.seed.length = 1)
     (r : ReceiverContext code) : Position 3 :=
-  Tile.Construction.Seed.MacroSeedDecode.centreCell (data code hcode hseed) Tile.Construction.Encoding.GridLayout.slice r.receiver
+  Tile.Construction.Seed.MacroSeedDecode.centreCell (data code hcode hseed)
+      Tile.Construction.Encoding.GridLayout.slice r.receiver
 
 /-- RET's pure affine constructor works with the new centre and the
 source-derived ruler dimensions; the old typed `frameN D` is unnecessary. -/
@@ -566,32 +610,40 @@ def retFrame (hcode : code.Valid) (hseed : code.seed.length = 1)
   Tile.Construction.Return.RetNativeJ.retFrame (r.centre hcode hseed) 2 r.side r.retWidth r.height
 
 def apexMove (hcode : code.Valid) (hseed : code.seed.length = 1)
-    (r : ReceiverContext code) (index : Fin 55) : Tile.Construction.Passes.Out.OutgoingSource.StringMove :=
+    (r : ReceiverContext code) (index : Fin 55) :
+        Tile.Construction.Passes.Out.OutgoingSource.StringMove :=
   (Position.translate (r.centre hcode hseed)
-    (Tile.Construction.Return.RetNativeJ.rotP 2 r.side (Tile.Construction.Intake.TailConcrete.apexOff index)),
+    (Tile.Construction.Return.RetNativeJ.rotP 2 r.side
+        (Tile.Construction.Intake.TailConcrete.apexOff index)),
     Tile.Construction.Intake.TailConcrete.apexTile r.side
-      (Tile.Construction.Prefix.ProbeTailDrivers.bitOf (Tile.Construction.Probe.RowFrame.rowParity r.height)) index)
+      (Tile.Construction.Prefix.ProbeTailDrivers.bitOf (Tile.Construction.Probe.RowFrame.rowParity
+          r.height)) index)
 
 def claimTile (r : ReceiverContext code) : TileType 3 (GluePort String) :=
-  Tile.Construction.Frames.Frozen.tile 2 (Tile.Construction.Race.Race55Source.stringFamily.gen (r.side,.claim))
+  Tile.Construction.Frames.Frozen.tile 2 (Tile.Construction.Race.Race55Source.stringFamily.gen
+      (r.side,.claim))
 
 @[irreducible] def retMoves (hcode : code.Valid) (hseed : code.seed.length = 1)
     (r : ReceiverContext code) : List Tile.Construction.Passes.Out.OutgoingSource.StringMove :=
-  Tile.Construction.Return.RetNativeJ.schedR (r.retFrame hcode hseed) (Tile.Construction.Return.RetResidue.fS 2 r.side) r.retWidth r.height
+  Tile.Construction.Return.RetNativeJ.schedR (r.retFrame hcode hseed)
+      (Tile.Construction.Return.RetResidue.fS 2 r.side) r.retWidth r.height
 
 /-- The actual C'/D' frame is RET composed with the literal source offset
 (-32k,0,14), preserving the KONN/full-tile seam. -/
 def cdPlace (hcode : code.Valid) (hseed : code.seed.length = 1)
     (r : ReceiverContext code) (p : Position 3) : Position 3 :=
-  (r.retFrame hcode hseed).ρ (Position.translate (Tile.Construction.Return.CdNativeJ.cdOff r.cdWidth) p)
+  (r.retFrame hcode hseed).ρ (Position.translate (Tile.Construction.Return.CdNativeJ.cdOff
+      r.cdWidth) p)
 
 /-- The gate is owned by this CD list. Its SELECT LU exit is not included. -/
 @[irreducible] def cdMoves (hcode : code.Valid) (hseed : code.seed.length = 1)
     (r : ReceiverContext code) : List Tile.Construction.Passes.Out.OutgoingSource.StringMove :=
-  (Tile.Construction.Return.CdNativeJ.cdFullJ (Tile.Construction.Native.BoardS.nativeCd r.side) (r.cdPlace hcode hseed) r.cdWidth).map
+  (Tile.Construction.Return.CdNativeJ.cdFullJ (Tile.Construction.Native.BoardS.nativeCd r.side)
+      (r.cdPlace hcode hseed) r.cdWidth).map
     Prod.fst
 
-def selectSide (r : ReceiverContext code) : Fin 4 := Tile.Construction.Seed.MacroSeedLane.sideIdx (2+r.side)
+def selectSide (r : ReceiverContext code) : Fin 4 :=
+    Tile.Construction.Seed.MacroSeedLane.sideIdx (2+r.side)
 
 def selectFrame (hcode : code.Valid) (hseed : code.seed.length = 1)
     (r : ReceiverContext code) : Tile.Construction.Passes.Out.OutgoingSource.NativeFrame :=
@@ -687,8 +739,10 @@ complete control/read/key domains. -/
 inductive AuthSource (code : CanonicalTargetCode 2) (hcode : code.Valid)
     (hseed : code.seed.length = 1) where
   | receiver (context : ReceiverContext code) (role : ReceiverRole hcode hseed context)
-  | selectStation (role : SelectStationRole) (choice : Option Tile.Construction.Passes.Out.OutgoingSource.EntryRef)
-  | selectReturn (role : SelectReturnRole) (choice : Tile.Construction.Passes.Out.OutgoingSource.EntryRef)
+  | selectStation (role : SelectStationRole) (choice :
+      Option Tile.Construction.Passes.Out.OutgoingSource.EntryRef)
+  | selectReturn (role : SelectReturnRole) (choice :
+      Tile.Construction.Passes.Out.OutgoingSource.EntryRef)
   | dispatch (role : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence)
   | outgoing (role : Tile.Construction.Passes.Out.OutgoingSource.Occurrence)
 
@@ -754,7 +808,8 @@ def RootBound {finish : (simulator code hcode hseed).State}
 /-- The source's declared parent reference is immutable where its source
 record contains one. Receiver/SELECT local edges determine their parents
 through the separate exact source graph below. -/
-def DeclaredParent (parent : Tile.Construction.Passes.Out.OutgoingSource.EntryRef) : AuthSource code hcode hseed → Prop
+def DeclaredParent (parent : Tile.Construction.Passes.Out.OutgoingSource.EntryRef) :
+    AuthSource code hcode hseed → Prop
   | .dispatch role => role.parent = parent
   | .outgoing role => role.parent = parent
   | _ => True
@@ -762,12 +817,14 @@ def DeclaredParent (parent : Tile.Construction.Passes.Out.OutgoingSource.EntryRe
 /-- The only initial native source entry is an actual exposed seed gate
 and its odd Q6 HEAD. This preserves the literal word, side and full affine
 frame. No diagnostic DRP or arbitrary source root is relabelled initial. -/
-def Initial (parent self : Tile.Construction.Passes.Out.OutgoingSource.EntryRef) : AuthSource code hcode hseed → Prop
+def Initial (parent self : Tile.Construction.Passes.Out.OutgoingSource.EntryRef) :
+    AuthSource code hcode hseed → Prop
   | .receiver context (.q6 column index) =>
       ∃ anchor : SeedQ6Anchor code hcode hseed,
         context.original = seedQ6Word code hcode hseed anchor.branch ∧
         context.receiver = seedQ6Receiver code hseed anchor.branch ∧
-        context.side = Tile.Construction.Model.ServiceInstallLayout.opp (Tile.Construction.Seed.MacroSeedLane.sideIdx anchor.branch) ∧
+        context.side = Tile.Construction.Model.ServiceInstallLayout.opp
+            (Tile.Construction.Seed.MacroSeedLane.sideIdx anchor.branch) ∧
         context.firstFrame = seedQ6FirstFrame code hseed anchor.branch ∧
         context.gate = .seed (seedQ6GatePosition code hseed anchor.branch) ∧
         parent = context.gate ∧ context.head = self ∧ column.val = 0 ∧ index.val = 0
@@ -779,7 +836,8 @@ end AuthSource
 edge or handoff between already specified source pieces. It supplies no
 birth, completion, compatibility or progress theorem. -/
 inductive AuthSourceEdge {code : CanonicalTargetCode 2} {hcode : code.Valid}
-    {hseed : code.seed.length = 1} (childRef : Tile.Construction.Passes.Out.OutgoingSource.EntryRef) :
+    {hseed : code.seed.length = 1}
+        (childRef : Tile.Construction.Passes.Out.OutgoingSource.EntryRef) :
     AuthSource code hcode hseed → AuthSource code hcode hseed → Prop
   | receiver (context : ReceiverContext code) (before after : ReceiverRole hcode hseed context)
       (edge : ReceiverEdge before after) :
@@ -798,16 +856,20 @@ inductive AuthSourceEdge {code : CanonicalTargetCode 2} {hcode : code.Valid}
         (decide (before.column.val ≠ after.column.val))) :
       AuthSourceEdge childRef (.selectStation before oldChoice) (.selectStation after newChoice)
   | selectReset (before : SelectStationRole) (after : SelectReturnRole)
-      (choice : Tile.Construction.Passes.Out.OutgoingSource.EntryRef) (edge : SelectStationToReturn before after) :
+      (choice : Tile.Construction.Passes.Out.OutgoingSource.EntryRef)
+          (edge : SelectStationToReturn before after) :
       AuthSourceEdge childRef (.selectStation before (some choice)) (.selectReturn after choice)
-  | selectReturn (before after : SelectReturnRole) (choice : Tile.Construction.Passes.Out.OutgoingSource.EntryRef)
+  | selectReturn (before after : SelectReturnRole) (choice :
+      Tile.Construction.Passes.Out.OutgoingSource.EntryRef)
       (edge : SelectReturnEdge before after) :
       AuthSourceEdge childRef (.selectReturn before choice) (.selectReturn after choice)
-  | selectDispatch (before : SelectReturnRole) (choice : Tile.Construction.Passes.Out.OutgoingSource.EntryRef)
+  | selectDispatch (before : SelectReturnRole) (choice :
+      Tile.Construction.Passes.Out.OutgoingSource.EntryRef)
       (after : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence)
       (root : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Root)
       (phase : Fin (root.content.n+1)) (column : Fin (root.phaseWord phase.val).bits.length)
-      (trace : Tile.Construction.Passes.Out.OutgoingSource.CbpColumn root.side (root.phaseParity phase.val)
+      (trace : Tile.Construction.Passes.Out.OutgoingSource.CbpColumn root.side
+          (root.phaseParity phase.val)
         (root.phaseStart phase.val) (root.phaseWord phase.val).bits column)
       (piece : after.source = .cbpStation root phase column trace)
       (body : before.extra = false) (last : before.index.val+1 = before.moves.length)
@@ -828,7 +890,8 @@ inductive AuthSourceEdge {code : CanonicalTargetCode 2} {hcode : code.Valid}
   | outgoing (before after : Tile.Construction.Passes.Out.OutgoingSource.Occurrence)
       (edge : Tile.Construction.Passes.Out.OutgoingSource.SourceSuccessor before after) :
       AuthSourceEdge childRef (.outgoing before) (.outgoing after)
-  | outgoingReceiver (before : Tile.Construction.Passes.Out.OutgoingSource.Occurrence) (context : ReceiverContext code)
+  | outgoingReceiver (before : Tile.Construction.Passes.Out.OutgoingSource.Occurrence)
+      (context : ReceiverContext code)
       (column : Fin context.original.bits.length) (index : Fin (context.q6Moves column).length)
       (target : before.source.handoff before.frame =
         some (.q6 context.original true context.firstFrame))
@@ -875,7 +938,8 @@ def SelectedRootBinding {code : CanonicalTargetCode 2} {hcode : code.Valid}
     {hseed : code.seed.length = 1} {finish : (simulator code hcode hseed).State}
     {history : SourceHistory code hcode hseed finish}
     (registration : ∀ child : history.NonseedOccurrence, AuthRegistration history child)
-    (child : history.NonseedOccurrence) (root : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Root) : Prop :=
+    (child : history.NonseedOccurrence)
+        (root : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Root) : Prop :=
   ∃ (selected terminal : history.NonseedOccurrence) (role : SelectStationRole)
     (final : SelectReturnRole) (lastChoice : Tile.Construction.Passes.Out.OutgoingSource.EntryRef),
     root.selected = .birth (history.rank selected) ∧ history.Earlier root.selected child ∧

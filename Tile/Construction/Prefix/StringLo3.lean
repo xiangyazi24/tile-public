@@ -28,10 +28,13 @@ set_option autoImplicit false
 namespace Tile.Construction.Prefix.StringLo3
 
 open Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader
-open Tile.Construction.Prefix.Store Tile.Construction.Prefix.NativeReturn Tile.Construction.Prefix.StationShift
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader
+open Tile.Construction.Prefix.Store Tile.Construction.Prefix.NativeReturn
+open Tile.Construction.Prefix.StationShift
 open Tile.Construction.Prefix.Station Tile.Construction.Prefix.Tail Tile.Construction.Prefix.Guide
-open Tile.Construction.Prefix.Spelling Tile.Construction.Prefix.OddCoverage Tile.Construction.Prefix.ResetReceivers
+open Tile.Construction.Prefix.Spelling Tile.Construction.Prefix.OddCoverage
+open Tile.Construction.Prefix.ResetReceivers
 
 private def Lo3Safe : Label → Prop
   | .north (.lo true _ n) => n < 3
@@ -180,7 +183,8 @@ private theorem marker_noLo3Zm (s : State) (i : Fin 90) :
 private theorem backwrite_noLo3Zm (i : Fin 534) :
     NoLo3Zm (Tile.Construction.Prefix.Backwrite.backwriteTile i) := by
   intro l hl
-  unfold Tile.Construction.Prefix.Backwrite.backwriteTile Tile.Construction.Prefix.Backwrite.incoming
+  unfold Tile.Construction.Prefix.Backwrite.backwriteTile
+      Tile.Construction.Prefix.Backwrite.incoming
     Tile.Construction.Prefix.Backwrite.outgoing at hl
   split_ifs at hl <;> cases hl <;> simp [Lo3Safe]
 

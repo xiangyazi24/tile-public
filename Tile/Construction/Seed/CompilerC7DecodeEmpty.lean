@@ -15,10 +15,10 @@ decoder is the paper's centre-anchored trace read, its first act is to look at
 the block's centre cell, and an empty block has nothing there.
 
 The chain is `ProgramData.representation_decode` to `decodeBlock`,
-`Tile.Construction.Seed.CompilerC7.decodeBlock_eq` to `Tile.Construction.Seed.TraceDecoder.traceDecode`, and then the centre
-reader, which is `readCell` at the centre followed by `ownerOfTile`.  On the
-empty content `readCell` is `none`, so the bind is `none` and the whole read is
-`none`.
+`Tile.Construction.Seed.CompilerC7.decodeBlock_eq` to
+`Tile.Construction.Seed.TraceDecoder.traceDecode`, and then the centre reader, which is `readCell`
+at the centre followed by `ownerOfTile`.  On the empty content `readCell` is `none`, so the bind is
+`none` and the whole read is `none`.
 
 This is the first field of the certificate discharged for the final tuple
 rather than for a fixture.

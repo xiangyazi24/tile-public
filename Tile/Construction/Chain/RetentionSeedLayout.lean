@@ -17,9 +17,9 @@ import all Init.Core
 
 For every occupied seed cell one wants a block offset `K` from the seed block and a
 centred offset `w` that meets only the receiving strip facing the seed block.  This file
-proves the box facts behind it, uniformly in `n`, for the **layout** in which every occupied seed cell is `at_ n p₀ r` for a signed
-seed-centred offset `r` in one of eight boxes whose corners are affine in
-`H = c/2` and `L`.  `at_ n p₀ r` is the the source analysis placement
+proves the box facts behind it, uniformly in `n`, for the **layout** in which every occupied seed
+cell is `at_ n p₀ r` for a signed seed-centred offset `r` in one of eight boxes whose corners are
+affine in `H = c/2` and `L`.  `at_ n p₀ r` is the the source analysis placement
 `origin(c, p₀) + (c/2, c/2, c/2) + r` (`at_eq_origin_add`, which is
 `Tile.Construction.Seed.MacroSeedDecode.placeR5` in `Position` form).
 
@@ -46,13 +46,13 @@ boxes explicitly, each split at the block boundary.
 
 * `seedBox_ok`: every `r` in a listed box satisfies `InCube H (r - c·K)` and
   `InStrip H f (r - c·K) → dirOf f = K`, for every `n`.  The proof is `omega` on the
-  affine corners, with `H ≥ 32L + 671` from `Tile.Construction.Model.Scale.scaleR5_closed_form`, the same
-  route as `strip_of_outside`.
+  affine corners, with `H ≥ 32L + 671` from `Tile.Construction.Model.Scale.scaleR5_closed_form`, the
+  same route as `strip_of_outside`.
 
 ## The Lean macroseed
 
-`Tile.Construction.Seed.MacroSeedProgram.seedLayout_r5` (P13, 23f4e4ae) proves `SeedLayout` for the emitted
-program `r5SeedList` from the column templates, for every `n` and every word family of
+`Tile.Construction.Seed.MacroSeedProgram.seedLayout_r5` (P13, 23f4e4ae) proves `SeedLayout` for the
+emitted program `r5SeedList` from the column templates, for every `n` and every word family of
 length `L`.  `seed_layout_check.py` cross-checks the Python `macroseed.build` with the
 TDN_12 residue against the same eight boxes: 14 small cases and the real n = 1, 2, 3
 seeds (3745223 / 3881691 / 4082699 cells), 0 outside, 0 in a wrong block; the residue
@@ -99,7 +99,8 @@ def seedBoxes (n : ℕ) : List SeedBox :=
 
 /-- The offset of `r` inside block `K`: `r - c·K`. -/
 def local_ (n : ℕ) (K r : Pt) : Pt :=
-  (r.1 - Tile.Construction.Model.Scale.scaleR5 n * K.1, r.2.1 - Tile.Construction.Model.Scale.scaleR5 n * K.2.1,
+  (r.1 - Tile.Construction.Model.Scale.scaleR5 n * K.1, r.2.1 -
+      Tile.Construction.Model.Scale.scaleR5 n * K.2.1,
     r.2.2 - Tile.Construction.Model.Scale.scaleR5 n * K.2.2)
 
 /-- `H ≥ 32L + 671`, from `c ≥ 64L + 1342` (`scaleR5_closed_form`). -/
@@ -113,7 +114,8 @@ theorem half_ge_width (n : ℕ) : 32 * Lz n + 671 ≤ Tile.Construction.Model.Re
 block**, for every `n`. -/
 theorem seedBox_ok (n : ℕ) {B : SeedBox} (hB : B ∈ seedBoxes n) {r : Pt} (hr : InBox B r) :
     InCube (Tile.Construction.Model.Repr.halfScale n) (local_ n B.K r) ∧
-      ∀ f : Fin 4, InStrip (Tile.Construction.Model.Repr.halfScale n) f (local_ n B.K r) → dirOf f = B.K := by
+      ∀ f : Fin 4, InStrip (Tile.Construction.Model.Repr.halfScale n) f (local_ n B.K r) → dirOf f =
+          B.K := by
   have hw := half_ge_width n
   have hc := scale_eq_two_half n
   have hL : (0 : ℤ) ≤ Lz n := by unfold Lz; positivity
@@ -138,7 +140,8 @@ theorem at_eq_origin_add (n : ℕ) (q : Position 3) (r : Pt) :
     at_ n q r = Position.translate (Blocks.origin (Tile.Construction.Model.Repr.blockScale n) q)
       (Position.translate (Tile.Construction.Model.Repr.frameShift n) (vec r)) := by
   funext k
-  simp only [at_, Position.translate, Blocks.origin, Tile.Construction.Model.Repr.frameShift, Pi.add_apply]
+  simp only [at_, Position.translate, Blocks.origin, Tile.Construction.Model.Repr.frameShift,
+      Pi.add_apply]
   fin_cases k <;> simp [Tile.Construction.Race.Generated.pos, vec] <;> ring
 
 variable {SL : Type} [DecidableEq SL]

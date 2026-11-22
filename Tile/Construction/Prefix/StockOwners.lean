@@ -12,14 +12,15 @@ public import Tile.Construction.Prefix.StockStation
 /-!
 # Owners of a Q6SER station label, from the label's parameters
 
-`cand l` lists the rows that can carry the label `l`, read off the label constructor: a path label names its
-path and edge index, a reader label its state, a transition label its transition, a guide label its
-successor. The bucket of a label is `cand l` filtered by the face itself, and `tile_cand` is the owner law:
-every row carrying `l` on some face is in `cand l`. It is proved per row constructor by unfolding the source
-renderer at variable parameters; no row table is evaluated.
+`cand l` lists the rows that can carry the label `l`, read off the label constructor: a path label
+names its path and edge index, a reader label its state, a transition label its transition, a guide
+label its successor. The bucket of a label is `cand l` filtered by the face itself, and `tile_cand`
+is the owner law: every row carrying `l` on some face is in `cand l`. It is proved per row
+constructor by unfolding the source renderer at variable parameters; no row table is evaluated.
 
-The many-owner case is the merge into a shared successor piece: `lo t 0` is emitted by the last return tile
-of every transition into `t`, listed by `preds t` (a filter of the 894 driver transitions).
+The many-owner case is the merge into a shared successor piece: `lo t 0` is emitted by the last
+return tile of every transition into `t`, listed by `preds t` (a filter of the 894 driver
+transitions).
 -/
 
 set_option autoImplicit false
@@ -27,8 +28,10 @@ set_option autoImplicit false
 namespace Tile.Construction.Prefix.StockStation
 
 open Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader
-open Tile.Construction.Prefix.Store Tile.Construction.Prefix.StationShift Tile.Construction.Prefix.Tail Tile.Construction.Prefix.Station
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader
+open Tile.Construction.Prefix.Store Tile.Construction.Prefix.StationShift
+open Tile.Construction.Prefix.Tail Tile.Construction.Prefix.Station
 open Tile.Construction.Prefix.StockStates
 
 def storeLen (s : State) (b : Bool) : Nat := (rawStorePiece true s b).length
@@ -45,8 +48,8 @@ def storeRows (s : State) (b : Bool) : List Row :=
 def retRows (s : State) (b : Bool) : List Row :=
   .retBridge s b :: (List.range (retLen s b)).map (.ret s b)
 
-/-- The rows carrying the store bridge labels: the bridge tile and the store tiles at the two cells around
-the cut (`shiftedStoreTile`). -/
+/-- The rows carrying the store bridge labels: the bridge tile and the store tiles at the two cells
+around the cut (`shiftedStoreTile`). -/
 def storeBridgeRows (s : State) (b : Bool) : List Row :=
   .storeBridge s b :: (List.range (storeLen s b)).filterMap fun i =>
     match (rawStorePiece true s b)[i]? with
@@ -55,12 +58,13 @@ def storeBridgeRows (s : State) (b : Bool) : List Row :=
           q = pos (storeX true) (sourceStoreY (step s b).1) 2 then some (.store s b i) else none
     | none => none
 
-/-- The rows carrying the return bridge labels: the bridge tile and the return tiles that cross the cut
-(`shiftedReturnTile`). -/
+/-- The rows carrying the return bridge labels: the bridge tile and the return tiles that cross the
+cut (`shiftedReturnTile`). -/
 def retBridgeRows (s : State) (b : Bool) : List Row :=
   .retBridge s b :: (List.range (retLen s b)).filterMap fun i =>
     if h : i < (Tile.Construction.Prefix.NativeReturn.returnPoints true (step s b).1).length then
-      if crossesDown true (step s b).1 ⟨i, h⟩ || crossesIn true (step s b).1 ⟨i, h⟩ then some (.ret s b i)
+      if crossesDown true (step s b).1 ⟨i, h⟩ || crossesIn true (step s b).1 ⟨i, h⟩ then
+          some (.ret s b i)
       else none
     else none
 
@@ -76,7 +80,8 @@ theorem mem_storeBridgeRows {s : State} {b : Bool} {i : Nat} {q : Position 3}
 
 theorem mem_retBridgeRows {s : State} {b : Bool} {i : Nat}
     (hi : i < (Tile.Construction.Prefix.NativeReturn.returnPoints true (step s b).1).length)
-    (hc : crossesDown true (step s b).1 ⟨i, hi⟩ = true ∨ crossesIn true (step s b).1 ⟨i, hi⟩ = true) :
+    (hc : crossesDown true (step s b).1 ⟨i, hi⟩ = true ∨ crossesIn true (step s b).1 ⟨i, hi⟩ =
+        true) :
     Row.ret s b i ∈ retBridgeRows s b := by
   refine List.mem_cons_of_mem _ (List.mem_filterMap.mpr ⟨i, List.mem_range.mpr hi, ?_⟩)
   rw [dif_pos hi, if_pos (by rcases hc with hc | hc <;> simp [hc])]
@@ -102,7 +107,8 @@ def candNorth : NorthPort → List Row
       [.store tr.current tr.readBit (storeLen tr.current tr.readBit - 1),
        .ret tr.current tr.readBit n, .ret tr.current tr.readBit (n - 1)]
   | .bridge tr k _ =>
-      if k.val = 0 then storeBridgeRows tr.current tr.readBit else retBridgeRows tr.current tr.readBit
+      if k.val = 0 then storeBridgeRows tr.current tr.readBit else
+                          retBridgeRows tr.current tr.readBit
 
 def candGuide (t : State) : GuidePort → List Row
   | .entrance => [.lo t false, .guide0 t false, .guide0 t true, .guide0Trig, .marker t 89]
@@ -239,7 +245,8 @@ theorem guide0_cand_of (t : State) (c : Fin 3) (row : Row) {e : Direction 3} {l 
     (hent : row ∈ cand (.guide true t .entrance))
     (hedge : row ∈ cand (.guide true t (.edge 0)))
     (hres : c.val = 2 → row ∈ cand .backwriteResume) : row ∈ cand l := by
-  simp only [guide0Tile, Tile.Construction.Prefix.Guide.guideTile, Tile.Construction.Prefix.Guide.incoming,
+  simp only [guide0Tile, Tile.Construction.Prefix.Guide.guideTile,
+      Tile.Construction.Prefix.Guide.incoming,
     Tile.Construction.Prefix.Guide.outgoing] at h
   split_ifs at h <;> cases h <;>
     first | exact hent | exact hedge | exact hres (by omega) | (exfalso; omega)
@@ -362,7 +369,8 @@ theorem rawStore_cand (s : State) (b : Bool) (i : Nat) (q : Position 3) (t : Phy
       subst ha
       simp only [northRunTile, tile2] at h
       split_ifs at h <;> cases h <;> cand_mem
-    · obtain ⟨m, rfl⟩ : ∃ m, j = northRunCount b (step s b).1 + m := ⟨_, (Nat.add_sub_cancel' (by omega)).symm⟩
+    · obtain ⟨m, rfl⟩ : ∃ m, j = northRunCount b (step s b).1 + m :=
+        ⟨_, (Nat.add_sub_cancel' (by omega)).symm⟩
       rw [List.getElem?_append_right (by simp)] at hi
       simp [oddTerminal] at hi
       match m, hi with
@@ -474,9 +482,9 @@ theorem tile_cand (r : Row) (e : Direction 3) (l : Label) (h : tile r e = some l
 
 /-! ## Candidates by face
 
-The predecessor return rows of `cand (lo t k)` (one per transition into `t`) carry their `lo` label only on
-face `xp`, the step from the last return point to the LO tail. Splitting them off (`predsPart`) lets the
-stock look them up only for that face. -/
+The predecessor return rows of `cand (lo t k)` (one per transition into `t`) carry their `lo` label
+only on face `xp`, the step from the last return point to the LO tail. Splitting them off
+(`predsPart`) lets the stock look them up only for that face. -/
 
 def candNorthCore : NorthPort → List Row
   | .lo _ t _ => (List.finRange 5).map (.pre t) ++ [.fork t, .lo t false, .lo t true, .loTrig]
@@ -515,9 +523,11 @@ theorem predsPart_ret {l : Label} {r : Row} (h : r ∈ predsPart l) :
   | _ => simp [predsPart] at h
 
 /-- The last return tile meets the LO tail on face `xp`. -/
-theorem lastFace (w : Bool) (i : Fin (Tile.Construction.Prefix.NativeReturn.returnPoints true w).length)
+theorem lastFace (w : Bool) (i : Fin (Tile.Construction.Prefix.NativeReturn.returnPoints true
+    w).length)
     (h : ¬ i.val + 1 < (Tile.Construction.Prefix.NativeReturn.returnPoints true w).length) :
-    Tile.Construction.Prefix.NativeReturn.toward (Tile.Construction.Prefix.NativeReturn.returnPoint true w i)
+    Tile.Construction.Prefix.NativeReturn.toward (Tile.Construction.Prefix.NativeReturn.returnPoint
+        true w i)
       (Tile.Construction.Prefix.NativeReturn.successor true w i) = xp := by
   revert i h
   cases w <;> decide
@@ -553,8 +563,8 @@ theorem ret_face_xp (s : State) (b : Bool) (i : Nat) (e : Direction 3) (l : Labe
         · subst h6; exact lastFace _ _ h7
   · simp [blank] at h
 
-/-- **The owner law by face**: a row carrying `l` on face `e` is a core candidate of `l`, or one of its
-predecessor return rows and then `e = xp`. -/
+/-- **The owner law by face**: a row carrying `l` on face `e` is a core candidate of `l`, or one of
+its predecessor return rows and then `e = xp`. -/
 theorem tile_cand_face (r : Row) (e : Direction 3) (l : Label) (h : tile r e = some l) :
     r ∈ candCore l ∨ (e = xp ∧ r ∈ predsPart l) := by
   have hc := tile_cand r e l h

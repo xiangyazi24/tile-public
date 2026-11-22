@@ -14,9 +14,9 @@ import Tile.Construction.Family.OwnedFamFTdn
 TDN, and at odd frames the TDN.12/e runtime image) lies in the namespace of the heads
 `ln0H :: Hrest` of the odd typed Q6SER station labels.
 
-Every face label is reduced by `Tile.Construction.Labels.LabelOwnershipR1F.installed_sound` to a rendered tagged label
-of one of the five component generators, or to a face of the runtime image of a TDN component
-tile; each component label has a literal stem prefix-incomparable with every head
+Every face label is reduced by `Tile.Construction.Labels.LabelOwnershipR1F.installed_sound` to a
+rendered tagged label of one of the five component generators, or to a face of the runtime image of
+a TDN component tile; each component label has a literal stem prefix-incomparable with every head
 (`FTrv.trv_stem`, `FTrv.delay_stem`, `FLft.lft_stem`, `FTdm.tdm_stem`, `FTdn.tdn_stem`), and
 rendering only appends a frame tag.
 
@@ -48,7 +48,8 @@ set_option backward.isDefEq.respectTransparency false in
 /-- **Every face label of `.f j` has a literal stem separated from `ln0H :: Hrest`.** -/
 theorem f_label_stem (j : Fin 4) (i : (r5Inventory.family (.f j)).Index) (e : Direction 3)
     (l : String) (hl : (r5Inventory.family (.f j)).gen i e = some l) : Stem l := by
-  rcases Tile.Construction.Labels.LabelOwnershipR1F.installed_sound j i e l hl with ⟨g, hsrc, rfl⟩ | ⟨_, r, hr⟩
+  rcases Tile.Construction.Labels.LabelOwnershipR1F.installed_sound j i e l hl with
+      ⟨g, hsrc, rfl⟩ | ⟨_, r, hr⟩
   · apply render_stem
     change Stem g.1
     rcases hsrc with ((((⟨k, s, hs, rfl⟩ | ⟨k, a, ha, rfl⟩) | ⟨k, s, hs, rfl⟩) |
@@ -61,12 +62,14 @@ theorem f_label_stem (j : Fin 4) (i : (r5Inventory.family (.f j)).Index) (e : Di
   · simp only [Tile.Construction.Family.F0.seedRuntimeImage, Tile.ATAM.GlueLift.liftTile_apply,
       Tile.ATAM.rotateTile] at hr
     obtain ⟨a, ha, rfl⟩ := Option.map_eq_some_iff.mp hr
-    obtain ⟨i', hi'⟩ := Tile.Construction.Family.Family.mem_stock.mp (Tile.Construction.Family.SeedTdn12Runtime.sourceTile_mem_component r)
+    obtain ⟨i', hi'⟩ := Tile.Construction.Family.Family.mem_stock.mp
+        (Tile.Construction.Family.SeedTdn12Runtime.sourceTile_mem_component r)
     exact render_stem (g := (a, j)) (FTdn.tdn_stem i' _ a (by rw [hi']; exact ha))
 
 /-- **The v7g family `.f j` is free of the odd Q6SER heads `ln0H :: Hrest`.** -/
 theorem f_free (j : Fin 4) :
-    Tile.Construction.Family.OwnedCore.Free (Tile.Construction.Family.OwnedCore.HeadIn (Tile.Construction.Family.OwnedSplit.ln0H :: Tile.Construction.Family.OwnedSplit.Hrest))
+    Tile.Construction.Family.OwnedCore.Free (Tile.Construction.Family.OwnedCore.HeadIn
+        (Tile.Construction.Family.OwnedSplit.ln0H :: Tile.Construction.Family.OwnedSplit.Hrest))
       (Tile.Construction.Family.OwnedCore.Inv.family (.f j)) := by
   intro x hx d ℓ hℓ
   obtain ⟨i, rfl⟩ := Tile.Construction.Family.Family.mem_stock.mp hx

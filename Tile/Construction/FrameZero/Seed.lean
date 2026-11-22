@@ -69,7 +69,8 @@ def keepSupport : Tile.Construction.Labels.LegSource.Role → Bool
 
 /-- The Z10B support family is a restriction of LEG's structural role list. -/
 def legSupportFamily : Tile.Construction.Family.Family String :=
-  Tile.Construction.Family.Family.ofList ((Tile.Construction.Labels.LegSource.roles.filter keepSupport).map
+  Tile.Construction.Family.Family.ofList ((Tile.Construction.Labels.LegSource.roles.filter
+      keepSupport).map
     Tile.Construction.Labels.LegSource.tile)
 
 /-- Exact source-role membership for Z10B support. -/
@@ -92,15 +93,18 @@ def controllerRoles : List Tile.Construction.Labels.LegSource.Role :=
 
 /-- Exact structural controller family, with no unrestricted support masks. -/
 def controllerFamily : Tile.Construction.Family.Family String :=
-  Tile.Construction.Family.Family.ofList (controllerRoles.map Tile.Construction.Labels.LegSource.tile)
+  Tile.Construction.Family.Family.ofList (controllerRoles.map
+      Tile.Construction.Labels.LegSource.tile)
 
 /-- After `b_seed` removes its future gate bond, GATE_PREDECESSOR retains
 only the word predecessor port on `xm`. -/
 def predecessorTile : PhysicalTile 3 String :=
-  Tile.Construction.Family.FamiliesSmall.mk (some (Tile.Construction.Labels.LegSource.spell .predecessor))
+  Tile.Construction.Family.FamiliesSmall.mk
+      (some (Tile.Construction.Labels.LegSource.spell .predecessor))
     none none none none none
 
-def predecessorFamily : Tile.Construction.Family.Family String := Tile.Construction.Family.Family.ofList [predecessorTile]
+def predecessorFamily : Tile.Construction.Family.Family String :=
+    Tile.Construction.Family.Family.ofList [predecessorTile]
 
 /-- The private replay's root glue is DRP7-relabelled and then private-rekeyed
 from the source's even DRP.c north port at level three. -/
@@ -115,7 +119,8 @@ def privateRootGlue : String :=
 def rootTile : PhysicalTile 3 String :=
   Tile.Construction.Family.FamiliesSmall.mk none none none none none (some privateRootGlue)
 
-def rootFamily : Tile.Construction.Family.Family String := Tile.Construction.Family.Family.ofList [rootTile]
+def rootFamily : Tile.Construction.Family.Family String :=
+    Tile.Construction.Family.Family.ofList [rootTile]
 
 /-- The complete source seed block: support, word control, gate predecessor,
 and private DROP7 root. -/

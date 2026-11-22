@@ -13,25 +13,25 @@ public import Tile.Construction.Model.ServiceModel
 /-!
 # The cross/core split of an R5 block's own chains
 
-Every own-chain cell of block `b` (`Tile.Construction.Chain.Footprint.chainCells`, all 24 legs of chains
-0, 1, 3 on all four sides) either lies in `b`'s home block, or is a pass of one of the five
+Every own-chain cell of block `b` (`Tile.Construction.Chain.Footprint.chainCells`, all 24 legs of
+chains 0, 1, 3 on all four sides) either lies in `b`'s home block, or is a pass of one of the five
 crossing sites of `Tile.Construction.Chain.RetentionHome.leg`, inside that site's pass range.
 
 * `siteLeg n s`: the `chainLegs` leg that carries site `s` (its full pass range).
 * **`passTemplates n : PassTemplates n`**: the crossing templates induced by
-  `Tile.Construction.Chain.TemplatesAll.chainTemplates n`: site `s`, pass `i` has the template cells of
-  `siteLeg n s`, pass `i`.  Its `box` is the chain leg's `stdBox`.
+  `Tile.Construction.Chain.TemplatesAll.chainTemplates n`: site `s`, pass `i` has the template cells
+  of `siteLeg n s`, pass `i`.  Its `box` is the chain leg's `stdBox`.
 * **`chain_split`**: for every `n`, side, chain leg, pass and template cell in the leg's
   box, the placed cell is in the home cube `[-H, H)³` or the leg is `siteLeg n s` and the
-  pass is in `(leg n s).lo … (leg n s).hi`.  `omega` on the `Tile.Construction.Model.Scale` closed forms
-  (`Tile.Construction.Chain.Footprint.params`), side by side (the cube is half-open, so the four sides are
-  checked separately).  The pass ranges are exactly the census's: chain 0 TDN passes
+  pass is in `(leg n s).lo … (leg n s).hi`.  `omega` on the `Tile.Construction.Model.Scale` closed
+  forms (`Tile.Construction.Chain.Footprint.params`), side by side (the cube is half-open, so the
+  four sides are checked separately).  The pass ranges are exactly the census's: chain 0 TDN passes
   `4 … 11`, chain 1 TDN `1 … 8`, chain 3 stage 4 `h+14, h+15`, stage 5 and TDN all.
 * **`chainCell_out_transit`**: an own-chain cell of `b` outside `b`'s block is an
   `r5Transit n (passTemplates n) b` cell.
 * **`chainCells_split`**: every own-chain cell of macro `b` is in
-  `chainCore n (chainTemplates n) b`, in `Tile.Construction.Model.ServiceModel.crossCells n (passTemplates n) b`,
-  or in some `portOwn n c`.
+  `chainCore n (chainTemplates n) b`, in `Tile.Construction.Model.ServiceModel.crossCells n
+  (passTemplates n) b`, or in some `portOwn n c`.
 -/
 
 set_option autoImplicit false
@@ -51,7 +51,8 @@ open Tile.Construction.Model.Scale (Pt rot rot1)
 
 /-- The `chainLegs` leg carrying site `s`, with its full pass range. -/
 def siteLeg (n : ℕ) : Site → ChainLeg
-  | .c0tdn => ⟨⟨Tile.Construction.Model.Scale.px (Lz n), 17 * hz n + 80, 84, 0, (0, 0, 0), -7, 0, 11⟩, .std⟩
+  | .c0tdn => ⟨⟨Tile.Construction.Model.Scale.px (Lz n), 17 * hz n + 80, 84, 0, (0, 0, 0), -7, 0,
+      11⟩, .std⟩
   | .c1tdn => ⟨⟨0, 17 * hz n + 136, 63, 1, T1 n, -7, 0, 8⟩, .std⟩
   | .c3stage4 => ⟨⟨0, 0, 21, 3, T33 n, 0, 0, hz n + 15⟩, .std⟩
   | .c3stage5 => ⟨⟨0, 17 * hz n + 272, 21, 3, T33 n, 0, 0, 2⟩, .std⟩
@@ -92,7 +93,8 @@ macro "split_home " n:term : tactic => `(tactic| (
   left
   rw [hH]
   fin_cases side <;>
-    simp [Leg.place, rot, rot1, InCube, T1, T31, T32, T33, yF, Tile.Construction.Model.Scale.px] at hlo hhi ⊢ <;>
+    simp [Leg.place, rot, rot1, InCube, T1, T31, T32, T33, yF, Tile.Construction.Model.Scale.px]
+        at hlo hhi ⊢ <;>
     omega))
 
 /-- A crossing leg: passes from `b` on are the site's, earlier passes stay home. -/
@@ -108,7 +110,8 @@ macro "split_cross " n:term ", " s:term ", " b:term : tactic => `(tactic| (
     left
     rw [hH]
     fin_cases side <;>
-      simp [Leg.place, rot, rot1, InCube, T1, T31, T32, T33, yF, Tile.Construction.Model.Scale.px] at hlo hhi ⊢ <;>
+      simp [Leg.place, rot, rot1, InCube, T1, T31, T32, T33, yF, Tile.Construction.Model.Scale.px]
+          at hlo hhi ⊢ <;>
       omega))
 
 theorem chain0_split (n : ℕ) : ∀ l ∈ chain0 n, LegSplit n l := by

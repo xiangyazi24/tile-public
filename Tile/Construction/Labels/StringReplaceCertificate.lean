@@ -61,7 +61,8 @@ private theorem intercalate_split {s : Slice} {pattern : String} {p : s.Pos}
       slice_concat first p q hle (Std.le_of_lt hpq)]
 
 private theorem fold_chunks {s : Slice} (replacement acc : String) (steps : List (SearchStep s)) :
-    steps.foldl (fun a step => a ++ chunk replacement step) acc = acc ++ output replacement steps := by
+    steps.foldl (fun a step => a ++ chunk replacement step) acc = acc ++
+        output replacement steps := by
   induction steps generalizing acc with
   | nil => simp [output]
   | cons step steps ih => simp [List.foldl_cons, ih, output, String.append_assoc]

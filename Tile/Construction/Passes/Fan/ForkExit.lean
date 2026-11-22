@@ -252,7 +252,8 @@ private theorem station_lo3_fibre (p : Parity) (s : State) :
     apply (mem_stationFamily_stock_iff _).mpr
     exact ⟨p,s,false,readerPos false .lu,by simp [stationPiece,nativeStationPiece,readerPiece]⟩
 
-private theorem noLo3Zm_roleTile (p : Parity) (r : Tile.Construction.Passes.Fan.StructuralRouteRoles.Role) :
+private theorem noLo3Zm_roleTile (p : Parity) (r :
+    Tile.Construction.Passes.Fan.StructuralRouteRoles.Role) :
     NoLo3Zm (roleTile p r) := by
   intro q st
   cases r with
@@ -601,7 +602,8 @@ theorem canonical_resetHead_fibre (p : Parity) :
     · intro ht
       have he := Finset.mem_singleton.mp ht
       subst t
-      refine ⟨Tile.Construction.Family.Family.gen_mem_stock routeRoleFamily (p,.tail ⟨0,by decide⟩),?_⟩
+      refine ⟨Tile.Construction.Family.Family.gen_mem_stock routeRoleFamily (p,.tail ⟨0,by decide⟩),
+          ?_⟩
       exact resetHead_face p
   have hb : bfLauncherFamily.fibre ym (some (.resetStart p .live)) = ∅ := by
     ext t
@@ -705,7 +707,8 @@ theorem dormantReset_incoming_empty (S : System 3 Label)
       t ym = t yp.opposite := rfl
       _ = some g := hg
       _ = some (.resetStart p (.dormant (nextState s b))) := he.symm
-  have hm := Tile.Construction.Family.Family.mem_fibre.mpr ⟨by simpa only [hstock] using hstockt,hrecv⟩
+  have hm := Tile.Construction.Family.Family.mem_fibre.mpr
+      ⟨by simpa only [hstock] using hstockt,hrecv⟩
   rw [canonical_dormantReset_fibre] at hm
   exact Finset.notMem_empty t hm
 

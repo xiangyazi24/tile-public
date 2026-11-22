@@ -45,7 +45,8 @@ theorem mw17Literal_ProductionCore_iff
     (slice : Blocks.SliceEmbedding targetDim simulatorDim)
     (simulator : System simulatorDim SimulatorLabel)
     (target : System targetDim TargetLabel) :
-    Tile.Simulation.mw17Literal_ProductionCore R slice simulator target ↔ Tile.Simulation.ProductionCore R slice simulator target := by
+    Tile.Simulation.mw17Literal_ProductionCore R slice simulator target ↔
+        Tile.Simulation.ProductionCore R slice simulator target := by
   constructor
   · intro x
     exact ⟨x.sound, x.complete, x.clean⟩
@@ -58,32 +59,41 @@ end Tile.Simulation
 namespace MW17.Compatibility.Records.Simulation_ProductionCore
 open MW17.Compatibility
 universe receipt_u0 receipt_u1
-run_cmd assertLiteralRecordMetadata ``Tile.Simulation.mw17Literal_ProductionCore ``Tile.Simulation.ProductionCore
+run_cmd assertLiteralRecordMetadata ``Tile.Simulation.mw17Literal_ProductionCore
+            ``Tile.Simulation.ProductionCore
 
 theorem literal_carrier_type :
     (literal_const_type% @Tile.Simulation.ProductionCore.{receipt_u0, receipt_u1}) =
       (literal_record_type% @Tile.Simulation.mw17Literal_ProductionCore.{receipt_u0, receipt_u1}
-        replacing Tile.Simulation.mw17Literal_ProductionCore with Tile.Simulation.ProductionCore) := rfl
+        replacing Tile.Simulation.mw17Literal_ProductionCore with Tile.Simulation.ProductionCore) :=
+            rfl
 
 theorem literal_constructor_type :
     (literal_const_type% @Tile.Simulation.ProductionCore.mk.{receipt_u0, receipt_u1}) =
       (literal_record_type% @Tile.Simulation.mw17Literal_ProductionCore.mk.{receipt_u0, receipt_u1}
-        replacing Tile.Simulation.mw17Literal_ProductionCore with Tile.Simulation.ProductionCore) := rfl
+        replacing Tile.Simulation.mw17Literal_ProductionCore with Tile.Simulation.ProductionCore) :=
+            rfl
 
 theorem literal_field_sound_type :
     (literal_const_type% @Tile.Simulation.ProductionCore.sound.{receipt_u0, receipt_u1}) =
-      (literal_record_type% @Tile.Simulation.mw17Literal_ProductionCore.sound.{receipt_u0, receipt_u1}
-        replacing Tile.Simulation.mw17Literal_ProductionCore with Tile.Simulation.ProductionCore) := rfl
+      (literal_record_type% @Tile.Simulation.mw17Literal_ProductionCore.sound.{receipt_u0,
+                              receipt_u1}
+        replacing Tile.Simulation.mw17Literal_ProductionCore with Tile.Simulation.ProductionCore) :=
+            rfl
 
 theorem literal_field_complete_type :
     (literal_const_type% @Tile.Simulation.ProductionCore.complete.{receipt_u0, receipt_u1}) =
-      (literal_record_type% @Tile.Simulation.mw17Literal_ProductionCore.complete.{receipt_u0, receipt_u1}
-        replacing Tile.Simulation.mw17Literal_ProductionCore with Tile.Simulation.ProductionCore) := rfl
+      (literal_record_type% @Tile.Simulation.mw17Literal_ProductionCore.complete.{receipt_u0,
+                              receipt_u1}
+        replacing Tile.Simulation.mw17Literal_ProductionCore with Tile.Simulation.ProductionCore) :=
+            rfl
 
 theorem literal_field_clean_type :
     (literal_const_type% @Tile.Simulation.ProductionCore.clean.{receipt_u0, receipt_u1}) =
-      (literal_record_type% @Tile.Simulation.mw17Literal_ProductionCore.clean.{receipt_u0, receipt_u1}
-        replacing Tile.Simulation.mw17Literal_ProductionCore with Tile.Simulation.ProductionCore) := rfl
+      (literal_record_type% @Tile.Simulation.mw17Literal_ProductionCore.clean.{receipt_u0,
+                              receipt_u1}
+        replacing Tile.Simulation.mw17Literal_ProductionCore with Tile.Simulation.ProductionCore) :=
+            rfl
 
 end MW17.Compatibility.Records.Simulation_ProductionCore
 

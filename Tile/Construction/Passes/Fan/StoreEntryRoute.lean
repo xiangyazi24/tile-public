@@ -15,7 +15,8 @@ namespace Tile.Construction.Passes.Fan.StoreEntryRoute
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
 open Tile.Construction.Passes.Fan.Core Tile.Construction.Passes.Fan.StructuralMachine
 open Tile.Construction.Passes.Fan.StructuralReader Tile.Construction.Passes.Fan.Station
-open Tile.Construction.Passes.Fan.StructuralStore Tile.Construction.Passes.Fan.StructuralCanonicalInventory
+open Tile.Construction.Passes.Fan.StructuralStore
+open Tile.Construction.Passes.Fan.StructuralCanonicalInventory
 open Tile.Construction.Passes.Fan.ReaderRoute Tile.Construction.Passes.Fan.ReaderJoint
 
 /-- The reader's final SA output faces the native-store start. Its only
@@ -53,7 +54,8 @@ theorem reader_store_route (S : System 3 Label)
     (hstock : S.tileSet = canonicalFanFamily.stock)
     (hpos : ∀ g, 0 < S.glue.strength g)
     (p : Parity) (s : State) (b : Bool) :
-    RouteOK S (canonicalIndex S.tileSet) (readerInitial b) (readerPiece p s b ++ [(pos 0 (sourceStartY b) 0,startTile p s b)]) := by
+    RouteOK S (canonicalIndex S.tileSet) (readerInitial b)
+        (readerPiece p s b ++ [(pos 0 (sourceStartY b) 0,startTile p s b)]) := by
   simp only [readerPiece,List.map_cons,List.map_nil,List.cons_append,List.nil_append,RouteOK]
   refine ⟨⟨out b .ln0, ?_⟩, ?_⟩
   · apply localStep S hstock hpos p s b .ln0

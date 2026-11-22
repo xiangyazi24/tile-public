@@ -14,15 +14,18 @@ public import Tile.Blocks.RepresentedPlace
 /-!
 # `home_interfaces` (A6) and `r5_blockNearRepresented_step` (A4) for the native all-code data
 
-Two fields of `Tile.Construction.Model.Witness.R5Residuals` are worked here top-down for the concrete native data
+Two fields of `Tile.Construction.Model.Witness.R5Residuals` are worked here top-down for the
+concrete native data
 
-  `ND code hcode hseed scalePred decoder = Tile.Construction.Native.SeedFieldsAllCode.nativeSeedData …`
+  `ND code hcode hseed scalePred decoder = Tile.Construction.Native.SeedFieldsAllCode.nativeSeedData
+  …`
 
 (every valid singleton-seed code, every scale predecessor and decoder list; the model is the
-finished field-6 analogue `Tile.Construction.Take.LastNative`).  Throughout `n = code.tiles.length = ND.n`,
-`home = Tile.Construction.Chain.RetentionHome.r5Home n (Tile.Construction.Chain.CrossSplit.passTemplates n)`, and
-`origin = (Tile.Construction.Seed.CodeBuilderSeedInput.ofSingleton code hseed).entry.1.decode 2` is the target seed
-position (the seed block is `slice.embed origin`).
+finished field-6 analogue `Tile.Construction.Take.LastNative`).  Throughout `n = code.tiles.length =
+ND.n`, `home = Tile.Construction.Chain.RetentionHome.r5Home n
+(Tile.Construction.Chain.CrossSplit.passTemplates n)`, and `origin =
+(Tile.Construction.Seed.CodeBuilderSeedInput.ofSingleton code hseed).entry.1.decode 2` is the target
+seed position (the seed block is `slice.embed origin`).
 
 ## A6: the chain
 
@@ -56,7 +59,8 @@ r5_blockNearRepresented_step for ND  (= BlockNearStep)
 
 so (`blockNearStep_native_iff`) the field is exactly `BlockOpeningNearOff` for `ND`.  The
 existing sufficient condition `R5BlockNear.WriterAttributed` (POST-home / PRE-home /
-POST-transit attribution) implies it through `R5BlockNear.r5_blockNearRepresented_step_of_attributed`.
+POST-transit attribution) implies it through
+`R5BlockNear.r5_blockNearRepresented_step_of_attributed`.
 
 ## What is proved here (unconditional, every `n`, every valid singleton code)
 
@@ -78,7 +82,8 @@ POST-transit attribution) implies it through `R5BlockNear.r5_blockNearRepresente
   `origin` (from A2 `seed_decodes` and the singleton seed list).
 * `blockNearStep_native`, `blockNearStep_native_iff`: the A4 headline for `ND`.
 * `collision_home`, `collision_sender_decoded`: the parity collision of
-  `Tile.Construction.Native.WritersFull.passTemplates_q6_collision`, as it bears on `HomeInterfaces`.
+  `Tile.Construction.Native.WritersFull.passTemplates_q6_collision`, as it bears on
+  `HomeInterfaces`.
 
 ## The parity collision and `HomeInterfaces` (literal cell)
 
@@ -96,8 +101,8 @@ odd Q6SER intake in `destination e`.  Consequences, exactly:
 1. `transit_authorized` at `x` (`collision_sender_decoded`): whenever `x` is occupied in a
    producible state, `b` decodes there.  This is not refuted: the odd Q6SER intake at
    `destination e` consumes the `TDN_12` input published by `b`, and `b` publishes only
-   after its commit (case B of `Tile.Construction.Chain.RetentionCommit.TransitServedAfterCommit`, the receiver
-   whose input edge from the sender carries a publication).  It is one instance of
+   after its commit (case B of `Tile.Construction.Chain.RetentionCommit.TransitServedAfterCommit`,
+   the receiver whose input edge from the sender carries a publication).  It is one instance of
    `TransitPlacementFinite` below.
 2. `parent_safe` (and the stronger `BirthParentsFinite`) at `x`: the receiver's tile at `x`
    needs a positive-strength neighbour present in `before` whose home is `b`, or a seed
@@ -107,27 +112,29 @@ odd Q6SER intake in `destination e`.  Consequences, exactly:
    cell that is itself an R5 transit cell of `b` (a `passTemplates n` crossing cell of `b`)
    or a seed cell.  Whether this holds is a fact about the odd Q6SER row's bonding order
    against the odd `TDN_12` station table (generated stock); it is not decided here.  If it
-   fails, the repair is the template choice of `Tile.Construction.Native.WritersFull` (`evenTemplates n`,
-   which drops the odd final-pass cells and makes `x` a non-transit cell of
+   fails, the repair is the template choice of `Tile.Construction.Native.WritersFull`
+   (`evenTemplates n`, which drops the odd final-pass cells and makes `x` a non-transit cell of
    `destination e`) — but the field `home_interfaces` is fixed to `passTemplates n`, so
    that repair changes the `R5Residuals` field type.
 3. `anchor_agree`, `TransitSeed` and the A4 step are unaffected (`x` is not an anchor; the
    proof of `native_transitSeed` covers every transit cell; for A4 `x` lies in
    `destination e`, a face neighbour of the sender, and in `outCells` of the sender).
 
-## Open premises (exact statements; 1 and 3 range over finitely produced states of `ND`, 2 over producible checkpoints and continuations)
+## Open premises (exact statements; 1 and 3 range over finitely produced states of `ND`, 2 over
+producible checkpoints and continuations)
 
 1. **`TransitPlacementFinite ND.simulator ND.representation slice home`** (A6, P12 commit
    before transit).  Every legal attachment at a cell `p` with `home p ≠ blockIndex p`
    (i.e. `p` is an R5 transit cell of its unique sender `home p`,
-   `Tile.Construction.Chain.RetentionCommit.r5Home_eq_of_transit`) from a finitely produced state happens when
-   `home p` already decodes.  Why true: crossing legs (chain 0/1 TDN, chain 3 TRAVEL/TDN)
-   run post-commit, and the receiver writes inside a transit envelope only after the
+   `Tile.Construction.Chain.RetentionCommit.r5Home_eq_of_transit`) from a finitely produced state
+   happens when `home p` already decodes.  Why true: crossing legs (chain 0/1 TDN, chain 3
+   TRAVEL/TDN) run post-commit, and the receiver writes inside a transit envelope only after the
    sender's publication.  Owner: native program transport (I2 chronology,
-   `Tile.Construction.Chain.RetentionCommit.TransitServedAfterCommit` → `r5CommitBeforeTransit_of_service`).
+   `Tile.Construction.Chain.RetentionCommit.TransitServedAfterCommit` →
+   `r5CommitBeforeTransit_of_service`).
 2. **`ParentSafe ND.simulator ND.representation slice home ND.anchor`** (A6; quantifies general
-   producible checkpoints `s` and continuations, not only finite states — an earlier analysis §4), sufficient:
-   `R5OmegaAdapters.BirthParentsFinite` (every legal attachment from a finitely produced
+   producible checkpoints `s` and continuations, not only finite states — an earlier analysis §4),
+   sufficient: `R5OmegaAdapters.BirthParentsFinite` (every legal attachment from a finitely produced
    state has a good parent for `home`).  Owner: P4 finite bundle
    (`R5FiniteSafety.At.birthParents`; from `ServedParents` + `DispatchExact`).  Literal risk:
    the collision cell `x` above.
@@ -152,7 +159,8 @@ open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
 open Tile.Construction.Native.CommitDecoder
 
 -- Transport through installed witnesses without enumerating the inventory.
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
 
 /-- The seed state's configuration is the seed (stated for a variable system, so that
 rewriting never asks the unifier to evaluate a concrete seed). -/

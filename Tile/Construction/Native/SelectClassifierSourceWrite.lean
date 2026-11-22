@@ -26,7 +26,8 @@ def stateSpell (p : Tile.Construction.Labels.SourceSpell.Parity) (s : StateName)
 
 def wrap (d : Fin 4) (raw : String) : String :=
   Tile.Construction.Labels.SourceSpell.pfx ("BF" ++ toString d.val)
-    (Tile.Construction.Labels.SourceSpell.rlab "north" [Tile.Construction.Labels.SourceSpell.lab "north17" ["base", raw]])
+    (Tile.Construction.Labels.SourceSpell.rlab "north"
+        [Tile.Construction.Labels.SourceSpell.lab "north17" ["base", raw]])
 
 def storeLabel (d : Fin 4) (p : Tile.Construction.Labels.SourceSpell.Parity) (bp : Bool)
     (s t : StateName) : String :=
@@ -42,18 +43,21 @@ theorem StateName.comma_free (s : StateName) : ',' ∉ s.text.toList := by
       nat_separator_absent n ',' (by decide)
   | sel | al | pa | out => decide
 
-private theorem parity_comma_free (p : Tile.Construction.Labels.SourceSpell.Parity) : ',' ∉ p.text.toList := by
+private theorem parity_comma_free (p : Tile.Construction.Labels.SourceSpell.Parity) : ',' ∉
+    p.text.toList := by
   cases p <;> decide
 
 private theorem state_comma_free (p : Tile.Construction.Labels.SourceSpell.Parity) (s : StateName) :
     ',' ∉ (stateSpell p s).toList := by
-  cases p <;> simp [stateSpell, Tile.Construction.Labels.SourceSpell.Parity.text, String.toList_append, s.comma_free]
+  cases p <;> simp [stateSpell, Tile.Construction.Labels.SourceSpell.Parity.text,
+      String.toList_append, s.comma_free]
 
 /-- The source wrappers contribute only their fixed punctuation and side. -/
 theorem wrap_eq (d : Fin 4) (raw : String) :
     wrap d raw = "c43-r1-BF" ++ toString d.val ++ ":north[north17[base," ++ raw ++ "]]" := by
   apply String.toList_injective
-  simp [wrap, Tile.Construction.Labels.SourceSpell.pfx, Tile.Construction.Labels.SourceSpell.rlab, Tile.Construction.Labels.SourceSpell.lab,
+  simp [wrap, Tile.Construction.Labels.SourceSpell.pfx, Tile.Construction.Labels.SourceSpell.rlab,
+      Tile.Construction.Labels.SourceSpell.lab,
     String.startsWith_string_iff, String.toList_append, List.append_assoc]
 
 /-- Recover the written field without identifying either state or parity. -/
@@ -71,13 +75,15 @@ theorem storeLabel_bit_unique (d : Fin 4) (p p' : Tile.Construction.Labels.Sourc
     (by simpa only [show String.singleton ',' = "," from rfl, String.append_assoc] using hs)
   have hn (b : Bool) : ',' ∉ (bitText b).toList := by cases b <;> decide
   obtain ⟨hw, _⟩ := string_separator_inj ',' _ _ _ _ (hn bp) (hn bp')
-    (by simpa only [show String.singleton ',' = "," from rfl, String.append_assoc, String.append_right_inj] using hb)
+    (by simpa only [show String.singleton ',' = "," from rfl, String.append_assoc,
+            String.append_right_inj] using hb)
   cases bp <;> cases bp' <;> simp_all [bitText]
 
 /-- The actual source store label is present on the physical upward face. -/
 def SourceWrite (d : Fin 4) (bp : Bool) (τ : TileType 3 (GluePort String)) : Prop :=
   ∃ (p : Tile.Construction.Labels.SourceSpell.Parity) (s t : StateName),
-    τ zp = some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex d) (storeLabel d p bp s t))
+    τ zp = some (Tile.Construction.Frames.Frozen.label
+        (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex d) (storeLabel d p bp s t))
 
 /-- Take and pass are distinct source write columns at every station index. -/
 def IsTake (d : Fin 4) (_k : Nat) (τ : TileType 3 (GluePort String)) : Prop :=
@@ -90,7 +96,8 @@ def IsPass (d : Fin 4) (_k : Nat) (τ : TileType 3 (GluePort String)) : Prop :=
 theorem sourceWrite_not_both (d : Fin 4) (τ : TileType 3 (GluePort String)) :
     SourceWrite d true τ → ¬ SourceWrite d false τ := by
   rintro ⟨p,s,t,ht⟩ ⟨p',s',t',hp⟩
-  have h := Tile.Construction.Frames.Frozen.label_injective (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex d)
+  have h := Tile.Construction.Frames.Frozen.label_injective
+      (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex d)
     (Option.some.inj (ht.symm.trans hp))
   exact Bool.false_ne_true (storeLabel_bit_unique d p p' true false s t s' t' h).symm
 

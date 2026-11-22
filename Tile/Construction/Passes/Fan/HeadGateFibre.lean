@@ -86,19 +86,22 @@ theorem canonical_gateWire_fibre (p : Parity) (k : Bay) :
     · intro ht
       simp only [Finset.mem_singleton] at ht
       subst t
-      exact ⟨by simpa [routeRoleFamily,roleTile] using Tile.Construction.Family.Family.gen_mem_stock routeRoleFamily (p,.gate k),
+      exact ⟨by simpa [routeRoleFamily,roleTile] using Tile.Construction.Family.Family.gen_mem_stock
+                  routeRoleFamily (p,.gate k),
         by simp [roleTile,gateTile,zm,zp]⟩
   have hs : stationFamily.fibre zm (some (.gateWire p k)) = ∅ := by
     ext t
     simp only [Finset.notMem_empty,iff_false]
     intro ht
     exact stationFamily_noGateWire zm p k t
-      (Tile.Construction.Family.Family.mem_fibre.mp ht).1 (Tile.Construction.Family.Family.mem_fibre.mp ht).2
+      (Tile.Construction.Family.Family.mem_fibre.mp ht).1
+          (Tile.Construction.Family.Family.mem_fibre.mp ht).2
   have hb : bfLauncherFamily.fibre zm (some (.gateWire p k)) = ∅ := by
     ext t
     simp only [Finset.notMem_empty,iff_false]
     intro ht
-    obtain ⟨q,rfl⟩ := Tile.Construction.Family.Family.mem_stock.mp (Tile.Construction.Family.Family.mem_fibre.mp ht).1
+    obtain ⟨q,rfl⟩ := Tile.Construction.Family.Family.mem_stock.mp
+        (Tile.Construction.Family.Family.mem_fibre.mp ht).1
     have hface := (Tile.Construction.Family.Family.mem_fibre.mp ht).2
     change bfLauncherTile q zm = _ at hface
     simp [bfLauncherTile,zm] at hface

@@ -15,8 +15,9 @@ public import Tile.Construction.Family.SelectKeyedRoute
 # Integer cells of the keyed-return and LIFT_1 checks
 
 The integer cells `Pt`, unit steps `dv`/`mv`, their lattice positions `P` and the six
-directions `dirs`, split out of `Tile.Construction.Passes.Out.BtermLiftJ` (same namespace and names) so that the
-typed LIFT_1 generators (`Tile.Construction.Passes.Lift.Lift1JBase`, `Tile.Construction.Passes.Lift.Lift1RouteJBase`) sit below the FUP checks.
+directions `dirs`, split out of `Tile.Construction.Passes.Out.BtermLiftJ` (same namespace and names)
+so that the typed LIFT_1 generators (`Tile.Construction.Passes.Lift.Lift1JBase`,
+`Tile.Construction.Passes.Lift.Lift1RouteJBase`) sit below the FUP checks.
 -/
 
 set_option autoImplicit false

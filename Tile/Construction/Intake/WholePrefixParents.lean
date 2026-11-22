@@ -62,11 +62,15 @@ private theorem delivery_ne_nil {x : Position 2} {u : TileType 2 (GluePort code.
     (sel : SourceSelection cert x u) (bay : Fin 3) : delivery sel bay ≠ [] := by
   intro he
   have hg : (Tile.Construction.Intake.DeliveryMoves.pieceMoves
-      (.fanGate sel.root (Tile.Construction.Transport.BayWord.fanFinalState_done sel.root) bay)).length=1 := by
-    simp only [Tile.Construction.Intake.DeliveryMoves.pieceMoves, Tile.Construction.Intake.DeliveryMoves.placed,
-      Tile.Construction.Passes.Out.OutgoingSource.Dispatch.SourcePiece.moves, List.length_map, List.length_singleton]
+      (.fanGate sel.root (Tile.Construction.Transport.BayWord.fanFinalState_done sel.root)
+          bay)).length=1 := by
+    simp only [Tile.Construction.Intake.DeliveryMoves.pieceMoves,
+        Tile.Construction.Intake.DeliveryMoves.placed,
+      Tile.Construction.Passes.Out.OutgoingSource.Dispatch.SourcePiece.moves, List.length_map,
+          List.length_singleton]
   have hlen := congrArg List.length he
-  simp only [delivery,Tile.Construction.Intake.DeliveryMoves.trunkMoves,Tile.Construction.Intake.DeliveryMoves.fanMoves,
+  simp only [delivery,Tile.Construction.Intake.DeliveryMoves.trunkMoves,
+      Tile.Construction.Intake.DeliveryMoves.fanMoves,
     List.length_append,List.length_nil] at hlen
   rw [hg] at hlen
   omega
@@ -93,7 +97,8 @@ theorem pre_linked_of_bond (y : Position 2) (e : Direction 2)
     {u : TileType 2 (GluePort code.Label)}
     (sel : SourceSelection cert (Position.translate e.step y) u)
     (bay : Fin 3)
-    (hface : Tile.Construction.Model.ServiceInstallLayout.destination (Tile.Construction.Intake.ProspectiveReceiver.edge sel bay)=y)
+    (hface : Tile.Construction.Model.ServiceInstallLayout.destination
+        (Tile.Construction.Intake.ProspectiveReceiver.edge sel bay)=y)
     (fork : EntryRef) (t : TileType 2 (GluePort code.Label))
     (ht : t∈(code.system hcode).tileSet)
     (hbond : 0<bondStrength (code.system hcode).glue.interactionLaw t u e) :
@@ -102,7 +107,8 @@ theorem pre_linked_of_bond (y : Position 2) (e : Direction 2)
     (Tile.Construction.Intake.DeliveryPrefixParents.delivery_linked sel bay)
     (Tile.Construction.Arm.Serial.armMoves_serial sel.anchored sel.canonical bay fork)
     (delivery_ne_nil sel bay)
-    (Tile.Construction.Passes.Fan.TrunkArmSeam.delivery_arm_seam_of_bond y e sel bay hface fork t ht hbond)
+    (Tile.Construction.Passes.Fan.TrunkArmSeam.delivery_arm_seam_of_bond y e sel bay hface fork t ht
+        hbond)
 
 /-- The same exact prefix followed by the prospective HEAD has positive
 parents in the original finite or omega state. No future birth is assumed. -/
@@ -110,23 +116,30 @@ theorem pre_head_linked_of_bond (y : Position 2) (e : Direction 2)
     {u : TileType 2 (GluePort code.Label)}
     (sel : SourceSelection cert (Position.translate e.step y) u)
     (bay : Fin 3)
-    (hface : Tile.Construction.Model.ServiceInstallLayout.destination (Tile.Construction.Intake.ProspectiveReceiver.edge sel bay)=y)
+    (hface : Tile.Construction.Model.ServiceInstallLayout.destination
+        (Tile.Construction.Intake.ProspectiveReceiver.edge sel bay)=y)
     (fork : EntryRef) (t : TileType 2 (GluePort code.Label))
     (ht : t∈(code.system hcode).tileSet)
     (hbond : 0<bondStrength (code.system hcode).glue.interactionLaw t u e) :
     Linked (fun a => G.1 a.1=some a.2)
       (pre sel bay fork ++ [Tile.Construction.Intake.DeliveryScript.headEntry code.tiles.length y
-        (Tile.Construction.Model.ServiceInstallLayout.receivingSide (Tile.Construction.Intake.ProspectiveReceiver.edge sel bay))]) := by
-  have hex := Tile.Construction.Intake.ProductiveOut.outExit_of_bond y e sel bay hface fork t ht hbond
+        (Tile.Construction.Model.ServiceInstallLayout.receivingSide
+            (Tile.Construction.Intake.ProspectiveReceiver.edge sel bay))]) := by
+  have hex := Tile.Construction.Intake.ProductiveOut.outExit_of_bond y e sel bay hface fork t ht
+      hbond
   have harm := productive_arm_ne_nil sel bay fork hex
   have hedge : Tile.Construction.Intake.ProspectiveReceiver.edge sel bay =
-      Tile.Construction.Model.ServiceInstallLayout.incoming y (Tile.Construction.Model.ServiceInstallLayout.receivingSide (Tile.Construction.Intake.ProspectiveReceiver.edge sel bay)) := by
+      Tile.Construction.Model.ServiceInstallLayout.incoming y
+          (Tile.Construction.Model.ServiceInstallLayout.receivingSide
+          (Tile.Construction.Intake.ProspectiveReceiver.edge sel bay)) := by
     exact (Tile.Construction.Model.ServiceInstallLayout.incoming_destination
       (Tile.Construction.Intake.ProspectiveReceiver.edge sel bay)).symm.trans
         (congrArg (fun z => Tile.Construction.Model.ServiceInstallLayout.incoming z
-          (Tile.Construction.Model.ServiceInstallLayout.receivingSide (Tile.Construction.Intake.ProspectiveReceiver.edge sel bay))) hface)
+          (Tile.Construction.Model.ServiceInstallLayout.receivingSide
+              (Tile.Construction.Intake.ProspectiveReceiver.edge sel bay))) hface)
   have hseam := Tile.Construction.Arm.HeadSeam.productive_arm_head_seam sel bay fork hex y
-    (Tile.Construction.Model.ServiceInstallLayout.receivingSide (Tile.Construction.Intake.ProspectiveReceiver.edge sel bay)) hedge
+    (Tile.Construction.Model.ServiceInstallLayout.receivingSide
+        (Tile.Construction.Intake.ProspectiveReceiver.edge sel bay)) hedge
   apply linked_append_serial (pre_linked_of_bond y e sel bay hface fork t ht hbond)
     (Tile.Construction.Intake.DeliveryLinks.serial_singleton _) ?_ ?_
   · intro he
@@ -140,15 +153,19 @@ theorem pre_head_parentAt_of_bond (y : Position 2) (e : Direction 2)
     {u : TileType 2 (GluePort code.Label)}
     (sel : SourceSelection cert (Position.translate e.step y) u)
     (bay : Fin 3)
-    (hface : Tile.Construction.Model.ServiceInstallLayout.destination (Tile.Construction.Intake.ProspectiveReceiver.edge sel bay)=y)
+    (hface : Tile.Construction.Model.ServiceInstallLayout.destination
+        (Tile.Construction.Intake.ProspectiveReceiver.edge sel bay)=y)
     (fork : EntryRef) (t : TileType 2 (GluePort code.Label))
     (ht : t∈(code.system hcode).tileSet)
     (hbond : 0<bondStrength (code.system hcode).glue.interactionLaw t u e)
-    (i : Fin (pre sel bay fork ++ [Tile.Construction.Intake.DeliveryScript.headEntry code.tiles.length y
-      (Tile.Construction.Model.ServiceInstallLayout.receivingSide (Tile.Construction.Intake.ProspectiveReceiver.edge sel bay))]).length) :
+    (i : Fin (pre sel bay fork ++ [Tile.Construction.Intake.DeliveryScript.headEntry
+        code.tiles.length y
+      (Tile.Construction.Model.ServiceInstallLayout.receivingSide
+          (Tile.Construction.Intake.ProspectiveReceiver.edge sel bay))]).length) :
     Tile.Construction.Progress.FirstMissing.ParentAt (simulator code hcode hseed) G.1
       (pre sel bay fork ++ [Tile.Construction.Intake.DeliveryScript.headEntry code.tiles.length y
-        (Tile.Construction.Model.ServiceInstallLayout.receivingSide (Tile.Construction.Intake.ProspectiveReceiver.edge sel bay))]) i :=
+        (Tile.Construction.Model.ServiceInstallLayout.receivingSide
+            (Tile.Construction.Intake.ProspectiveReceiver.edge sel bay))]) i :=
   Tile.Construction.Intake.DeliveryLinks.parentAt_of_linked code hcode hseed G.1 _
     (pre_head_linked_of_bond y e sel bay hface fork t ht hbond) i
 

@@ -41,10 +41,12 @@ def z10bFamily (j : Fin 4) : Tile.Construction.Family.Family String :=
 
 /-- The installed family exposes its structural source in every frame. -/
 @[simp] theorem z10bFamily_eq_structural (j : Fin 4) :
-    z10bFamily j = Tile.Construction.Frames.Frozen.family j Tile.Construction.FrameZero.Z10BStructural.base := rfl
+    z10bFamily j = Tile.Construction.Frames.Frozen.family j
+        Tile.Construction.FrameZero.Z10BStructural.base := rfl
 
 @[simp] theorem z10bFamily_zero :
-    z10bFamily (0 : Fin 4) = Tile.Construction.Frames.Frozen.family 0 Tile.Construction.FrameZero.Z10BStructural.base := by
+    z10bFamily (0 : Fin 4) = Tile.Construction.Frames.Frozen.family 0
+        Tile.Construction.FrameZero.Z10BStructural.base := by
   simp [z10bFamily]
 
 @[simp] theorem z10bFamily_zero_stock :
@@ -118,9 +120,11 @@ def partialCatalog : PartialCatalog where
     | .q6eStitch j => some (if j.val = 0 then Tile.Construction.Prefix.Stitch.family
                              else Tile.Construction.Frames.FrozenFamilies.frame .q6estitch j)
     | .race55 j => some (if j.val = 0 then Tile.Construction.Race.Race55Source.stringFamily
-                           else Tile.Construction.Frames.Frozen.family j Tile.Construction.Race.Race55Source.stringFamily)
+                           else Tile.Construction.Frames.Frozen.family j
+                                   Tile.Construction.Race.Race55Source.stringFamily)
     | .ret j => some (Tile.Construction.Return.Side.retFamily j)
-    | .retSide s j => some (Tile.Construction.Return.Side.sideFamily (Tile.Construction.Return.Side.sideOfId s) j)
+    | .retSide s j => some (Tile.Construction.Return.Side.sideFamily
+        (Tile.Construction.Return.Side.sideOfId s) j)
     | .seed => some Tile.Construction.Family.SeedFrozenRoots.seedFamily
     | .z10b j => some (z10bFamily j)
 

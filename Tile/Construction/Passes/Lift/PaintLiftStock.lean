@@ -104,13 +104,15 @@ theorem route_block_mem (g : LR → String) (n : ℕ) (m : SMove)
 
 /-- The two-station sheared route is the installed route generator of length index `1`. -/
 theorem shearedRoutePiece_two (p : Parity) (k : RouteKey) :
-    shearedRoutePiece p k ⟨1, by decide⟩ = (routeR 2).map (relabelMove (Tile.Construction.Passes.Lift.Lift1RouteJ.spellR p k)) :=
+    shearedRoutePiece p k ⟨1, by decide⟩ = (routeR 2).map
+        (relabelMove (Tile.Construction.Passes.Lift.Lift1RouteJ.spellR p k)) :=
   shearedRoute_eq p k 2 (by decide)
 
 theorem lift1_route_mem (p : Parity) (k : RouteKey) (n : ℕ) (hn : 1 ≤ n) (m : SMove)
     (hm : m ∈ shearMoves (routePieceN p k n)) : Gen m.2 := by
   rw [shearedRoute_eq p k n hn] at hm
-  obtain ⟨m', hm', hmm⟩ := route_block_mem (Tile.Construction.Passes.Lift.Lift1RouteJ.spellR p k) n m hm
+  obtain ⟨m', hm', hmm⟩ := route_block_mem (Tile.Construction.Passes.Lift.Lift1RouteJ.spellR p k) n
+      m hm
   rw [← shearedRoutePiece_two] at hm'
   obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hm'
   exact ⟨Sum.inl (Sum.inr ⟨(p, k, ⟨1, by decide⟩), ⟨i, hi⟩⟩), hmm⟩
@@ -127,7 +129,8 @@ theorem lift1_pass_mem (p : Parity) (k : RouteKey) (bits : List Bool) (hb : bits
 
 /-- The installed two-station copy pass, over the word `[true, false]`. -/
 def copyRef (p : Parity) (j : Pass) (mu : Mode) : List SMove :=
-  Tile.Construction.Passes.Lift.CopyFamily.shearedPass p j mu (sourceBits ⟨1, by decide⟩ false false)
+  Tile.Construction.Passes.Lift.CopyFamily.shearedPass p j mu
+      (sourceBits ⟨1, by decide⟩ false false)
 
 theorem sourceBits_one : sourceBits ⟨1, by decide⟩ false false = [true, false] := rfl
 
@@ -163,7 +166,8 @@ theorem copyStationsAt_ref (p : Parity) (j : Pass) (mu : Mode) :
 
 /-- **Every move of a source copy pass is painted by a generator of the LIFT family.** -/
 theorem copy_pass_mem (p : Parity) (j : Pass) (mu : Mode) (bits : List Bool) (hb : bits ≠ [])
-    (m : SMove) (hm : m ∈ Tile.Construction.Passes.Lift.CopyFamily.shearedPass p j mu bits) : Gen m.2 := by
+    (m : SMove) (hm : m ∈ Tile.Construction.Passes.Lift.CopyFamily.shearedPass p j mu bits) :
+        Gen m.2 := by
   rw [copy_pass_eq p j mu bits hb, List.mem_append] at hm
   rcases hm with hm | hm
   · obtain ⟨m', hm', hmm⟩ := copyStationsAt_ref p j mu bits 0 m hm

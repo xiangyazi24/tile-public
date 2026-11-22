@@ -14,18 +14,21 @@ import Tile.Construction.Labels.LabelOwnershipR1Gates
 
 `docs/r5-m1m2-proof.md` §0.1: every tile of the receiver source lists
 `ReceiverContext.probeMoves`, `resetMoves`, `retMoves` and `cdMoves` carries only foreign
-labels (`Tile.Construction.Labels.LabelHead.Fg`): no SELECT store face and no SEED centre bond.  Each proof
-follows the actual label constructor of the list:
+labels (`Tile.Construction.Labels.LabelHead.Fg`): no SELECT store face and no SEED centre bond.
+Each proof follows the actual label constructor of the list:
 
-* PROBE stations: `Tile.Construction.Prefix.ProbeReader.labelSpell`, the terminal-fork repair, the lane
-  frame and the P5 seam repair (`Tile.Construction.Prefix.ProbeTailDrivers.stationTileS`), through the generic
-  `passSchedule_tiles` (a pass places only template tiles);
-* reset: `Tile.Construction.Prefix.ProbeResetLN.spell` under `Tile.Construction.Prefix.ProbeTailDrivers.renderS`;
-* RET: `Tile.Construction.Return.RetResidue.fS` (RACE55 `start`/`ain0` roles, else the repaired RET name with its
-  side image), using the RET descriptor separation `Tile.Construction.Return.DescriptorFacts.retCodebookBF`
-  and the retained prefix facts of `Tile.Construction.Seed.ForeignLabelCensus`;
+* PROBE stations: `Tile.Construction.Prefix.ProbeReader.labelSpell`, the terminal-fork repair, the
+  lane frame and the P5 seam repair (`Tile.Construction.Prefix.ProbeTailDrivers.stationTileS`),
+  through the generic `passSchedule_tiles` (a pass places only template tiles);
+* reset: `Tile.Construction.Prefix.ProbeResetLN.spell` under
+  `Tile.Construction.Prefix.ProbeTailDrivers.renderS`;
+* RET: `Tile.Construction.Return.RetResidue.fS` (RACE55 `start`/`ain0` roles, else the repaired RET
+  name with its side image), using the RET descriptor separation
+  `Tile.Construction.Return.DescriptorFacts.retCodebookBF` and the retained prefix facts of
+  `Tile.Construction.Seed.ForeignLabelCensus`;
 * C′/D′: `Tile.Construction.Native.BoardS.nativeCd` (C′ input and KONN as RET, the side gate
-  `Tile.Construction.Frames.FrozenBgateSides.key`, every other tile `Tile.Construction.Return.CdCoherence.spellCD`).
+  `Tile.Construction.Frames.FrozenBgateSides.key`, every other tile
+  `Tile.Construction.Return.CdCoherence.spellCD`).
 
 Only literal heads are decided; no stock, codebook or table is enumerated.
 -/
@@ -41,7 +44,8 @@ open Tile.Construction.Labels.LabelHead
 /-! ## Literal heads -/
 
 /-- A literal separating from the BF namespace and from the SEED/DRP labels. -/
-def Lit (p : String) : Prop := Tile.Construction.Labels.SelExhaustion.BSep p ∧ Tile.Construction.Seed.RootedNative.Sep p
+def Lit (p : String) : Prop := Tile.Construction.Labels.SelExhaustion.BSep p ∧
+    Tile.Construction.Seed.RootedNative.Sep p
 
 instance (p : String) : Decidable (Lit p) := by unfold Lit; infer_instance
 
@@ -89,12 +93,15 @@ theorem seedStem_of_safe {k : String} (hpos : 1 ≤ k.toList.length)
 
 /-! ## RACE55 spellings -/
 
-theorem fg_baseSpell (b : Tile.Construction.Race.Race55Source.BaseLabel) : Fg (Tile.Construction.Race.Race55Source.baseSpell b) := by
+theorem fg_baseSpell (b : Tile.Construction.Race.Race55Source.BaseLabel) :
+    Fg (Tile.Construction.Race.Race55Source.baseSpell b) := by
   rcases Tile.Construction.Seed.RootedNative.race55_base_prefix b with ⟨r, h⟩ | ⟨r, h⟩ | ⟨r, h⟩ | ⟨r, h⟩ |
       ⟨r, h⟩ | ⟨r, h⟩ | ⟨r, h⟩ <;> (rw [h]; exact (fg_lit (by decide)).append r)
 
-theorem fg_race55Spell (g : Tile.Construction.Race.Race55Source.Label) : Fg (Tile.Construction.Race.Race55Source.spell g) := by
-  unfold Tile.Construction.Race.Race55Source.spell Tile.Construction.Labels.SourceSpell.side Tile.Construction.Labels.SourceSpell.suffix
+theorem fg_race55Spell (g : Tile.Construction.Race.Race55Source.Label) :
+    Fg (Tile.Construction.Race.Race55Source.spell g) := by
+  unfold Tile.Construction.Race.Race55Source.spell Tile.Construction.Labels.SourceSpell.side
+      Tile.Construction.Labels.SourceSpell.suffix
   exact (fg_baseSpell _).append _
 
 theorem fgTile_race55 (i : Tile.Construction.Race.Race55Source.stringFamily.Index) :
@@ -104,22 +111,30 @@ theorem fgTile_race55 (i : Tile.Construction.Race.Race55Source.stringFamily.Inde
 /-! ## RET -/
 
 theorem fg_strip (k : Fin 290) :
-    Fg (Tile.Construction.Return.SourceDecomposition.stripDriver (Tile.Construction.Return.RoleData.labelName k)) := by
-  refine ⟨Or.inr (Or.inl ⟨_, "", (Tile.Construction.Return.DescriptorFacts.retCodebookBF k).2, by simp⟩), ?_⟩
+    Fg (Tile.Construction.Return.SourceDecomposition.stripDriver
+        (Tile.Construction.Return.RoleData.labelName k)) := by
+  refine ⟨Or.inr (Or.inl ⟨_, "", (Tile.Construction.Return.DescriptorFacts.retCodebookBF k).2, by
+      simp⟩), ?_⟩
   obtain ⟨hpos, hS, hn1, hD⟩ := Tile.Construction.Seed.RootedNative.stripDriver_prefix_safe k
   exact seedStem_of_safe hpos hS hn1 hD
 
-theorem fg_repairName (k : Fin 290) : Fg (Tile.Construction.Return.SourceDecomposition.repairName k) :=
+theorem fg_repairName (k : Fin 290) : Fg (Tile.Construction.Return.SourceDecomposition.repairName
+    k) :=
   (fg_strip k).append "#side0"
 
 theorem fg_sideLabel_repair (s : Fin 4) (k : Fin 290) :
-    Fg (Tile.Construction.Return.Side.sideLabel s (Tile.Construction.Return.SourceDecomposition.repairName k)) := by
-  obtain ⟨tail', htail'⟩ := Tile.Construction.Labels.ProbeTailStringReplacePrefix.replace_prefix_of_first_byte
-      (Tile.Construction.Return.SourceDecomposition.stripDriver (Tile.Construction.Return.RoleData.labelName k)) "#side0" "#side0"
-      ("#side" ++ toString s.val) (by decide) (Tile.Construction.Seed.RootedNative.stripDriver_no_hash k)
+    Fg (Tile.Construction.Return.Side.sideLabel s
+        (Tile.Construction.Return.SourceDecomposition.repairName k)) := by
+  obtain ⟨tail', htail'⟩ :=
+      Tile.Construction.Labels.ProbeTailStringReplacePrefix.replace_prefix_of_first_byte
+      (Tile.Construction.Return.SourceDecomposition.stripDriver
+          (Tile.Construction.Return.RoleData.labelName k)) "#side0" "#side0"
+      ("#side" ++ toString s.val) (by decide)
+          (Tile.Construction.Seed.RootedNative.stripDriver_no_hash k)
   unfold Tile.Construction.Return.Side.sideLabel
   rw [show Tile.Construction.Return.SourceDecomposition.repairName k =
-      Tile.Construction.Return.SourceDecomposition.stripDriver (Tile.Construction.Return.RoleData.labelName k) ++ "#side0" from rfl, htail']
+      Tile.Construction.Return.SourceDecomposition.stripDriver
+          (Tile.Construction.Return.RoleData.labelName k) ++ "#side0" from rfl, htail']
   exact (fg_strip k).append _
 
 theorem fgTile_fN (frame s : Fin 4) (t : Tile.Construction.Return.Generated.PhysicalTile) :
@@ -151,7 +166,8 @@ variable {code : CanonicalTargetCode 2} (hcode : code.Valid) (hseed : code.seed.
   (context : Tile.Construction.Prefix.Source.ReceiverContext code)
 
 theorem retMoves_fg : FgMoves (context.retMoves hcode hseed) := by
-  unfold Tile.Construction.Prefix.Source.ReceiverContext.retMoves Tile.Construction.Return.RetNativeJ.schedR
+  unfold Tile.Construction.Prefix.Source.ReceiverContext.retMoves
+      Tile.Construction.Return.RetNativeJ.schedR
   intro m hm
   obtain ⟨x, _, rfl⟩ := List.mem_map.mp hm
   dsimp only [Tile.Construction.Passes.Choice.mapMoveR]
@@ -167,7 +183,8 @@ theorem fg_portName (s : Fin 4) (p : Tile.Construction.Labels.CDprime.Port) :
   | cEdge i | contEdge i =>
       exact (((fg_lit (by decide)).append _).append _).append _
 
-theorem fgTile_spellCD (frame s : Fin 4) (t : PhysicalTile 3 Tile.Construction.Labels.CDprime.Port) :
+theorem fgTile_spellCD (frame s : Fin 4) (t : PhysicalTile 3
+    Tile.Construction.Labels.CDprime.Port) :
     FgTile (Tile.Construction.Return.CdCoherence.spellCD frame s t) := by
   unfold Tile.Construction.Return.CdCoherence.spellCD
   apply FgTile.frame
@@ -185,7 +202,8 @@ theorem storeSep_bfLow (d : Nat) (hd : d < 4) :
 theorem fg_bfLaunch (j : Fin 4) : Fg (Tile.Construction.Frames.FrozenBgate.bfLaunch j) := by
   have hd : Tile.Construction.Frames.FrozenBgate.bfIndex j < 4 := Nat.mod_lt _ (by decide)
   have he : Tile.Construction.Frames.FrozenBgate.bfLaunch j =
-      ("c43-r1-BF" ++ toString (Tile.Construction.Frames.FrozenBgate.bfIndex j) ++ ":north[north17[base,l") ++
+      ("c43-r1-BF" ++ toString (Tile.Construction.Frames.FrozenBgate.bfIndex j) ++
+          ":north[north17[base,l") ++
         "o[e,e:kH.sel,3]]]" := by
     unfold Tile.Construction.Frames.FrozenBgate.bfLaunch
     simp only [String.append_assoc]
@@ -195,7 +213,8 @@ theorem fg_bfLaunch (j : Fin 4) : Fg (Tile.Construction.Frames.FrozenBgate.bfLau
   simp only [String.append_assoc]
   exact ⟨"c43-r1-BF", _, by decide, rfl⟩
 
-theorem fgTile_gateKey (s outer : Fin 4) : FgTile (Tile.Construction.Frames.FrozenBgateSides.key s outer) := by
+theorem fgTile_gateKey (s outer : Fin 4) : FgTile (Tile.Construction.Frames.FrozenBgateSides.key s
+    outer) := by
   intro e l h
   unfold Tile.Construction.Frames.FrozenBgateSides.key at h
   split_ifs at h with he
@@ -210,7 +229,8 @@ theorem fgTile_gateKey (s outer : Fin 4) : FgTile (Tile.Construction.Frames.Froz
 
 theorem fgTile_nativeCd (s : Fin 4) (t : PhysicalTile 3 Tile.Construction.Labels.CDprime.Port) :
     FgTile (Tile.Construction.Native.BoardS.nativeCd s t) := by
-  unfold Tile.Construction.Native.BoardS.nativeCd Tile.Construction.Native.BoardS.fCS' Tile.Construction.Family.GateFibre3.fCS
+  unfold Tile.Construction.Native.BoardS.nativeCd Tile.Construction.Native.BoardS.fCS'
+      Tile.Construction.Family.GateFibre3.fCS
   split_ifs
   · exact fgTile_fS 2 s _
   · exact fgTile_gateKey s 2
@@ -220,7 +240,8 @@ theorem fgTile_nativeCd (s : Fin 4) (t : PhysicalTile 3 Tile.Construction.Labels
     · exact fgTile_spellCD 2 s t
 
 theorem cdMoves_fg : FgMoves (context.cdMoves hcode hseed) := by
-  unfold Tile.Construction.Prefix.Source.ReceiverContext.cdMoves Tile.Construction.Return.CdNativeJ.cdFullJ Tile.Construction.Return.CdNativeJ.cdSchedJ
+  unfold Tile.Construction.Prefix.Source.ReceiverContext.cdMoves
+      Tile.Construction.Return.CdNativeJ.cdFullJ Tile.Construction.Return.CdNativeJ.cdSchedJ
     Tile.Construction.Return.CdNativeJ.routeJ Tile.Construction.Return.CdNativeJ.gateJ
   intro m hm
   simp only [List.map_append, List.map_map, List.mem_append, List.mem_map,
@@ -241,12 +262,15 @@ theorem fgTile_sideZeroFork {t : PhysicalTile 3 String} (h : FgTile t) :
     exact (h _ a ha).append _
   · exact h e l hl
 
-theorem fgTile_oldFork (j : Fin 4) (p : Bool) : FgTile (Tile.Construction.Prefix.ProbeTailForkReplacementDesign.oldFork j p) :=
+theorem fgTile_oldFork (j : Fin 4) (p : Bool) : FgTile
+    (Tile.Construction.Prefix.ProbeTailForkReplacementDesign.oldFork j p) :=
   (fgTile_sideZeroFork (FgTile.lift _ fg_baseSpell _)).frame j
 
-theorem fgTile_seamFork (j : Fin 4) (p : Bool) : FgTile (Tile.Construction.FrameZero.ApexSeamRepair.seamFork j p) := by
+theorem fgTile_seamFork (j : Fin 4) (p : Bool) : FgTile
+    (Tile.Construction.FrameZero.ApexSeamRepair.seamFork j p) := by
   intro e l hl
-  unfold Tile.Construction.FrameZero.ApexSeamRepair.seamFork Tile.Construction.Prefix.ProbeTailForkReplacementDesign.newFork at hl
+  unfold Tile.Construction.FrameZero.ApexSeamRepair.seamFork
+      Tile.Construction.Prefix.ProbeTailForkReplacementDesign.newFork at hl
   split_ifs at hl
   · have := (Option.some.inj hl).symm
     subst this
@@ -263,7 +287,8 @@ theorem fgTile_seamRepair (j : Fin 4) {t : PhysicalTile 3 String} (h : FgTile t)
 
 theorem fgTile_renderS (s : Fin 4) {t : PhysicalTile 3 String} (h : FgTile t) :
     FgTile (Tile.Construction.Prefix.ProbeTailDrivers.renderS s t) := by
-  unfold Tile.Construction.Prefix.ProbeTailDrivers.renderS Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll
+  unfold Tile.Construction.Prefix.ProbeTailDrivers.renderS
+      Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll
   exact fgTile_seamRepair 0 (fgTile_seamRepair 1 (fgTile_seamRepair 3 (h.frame _)))
 
 /-! ## PROBE stations -/
@@ -273,16 +298,19 @@ theorem fg_probeLabel (l : Tile.Construction.Prefix.ProbeReader.Label) :
   cases l with
   | north port =>
       cases port <;>
-        (dsimp only [Tile.Construction.Prefix.ProbeReader.labelSpell, Tile.Construction.Prefix.ProbeReader.northPortSpell,
+        (dsimp only [Tile.Construction.Prefix.ProbeReader.labelSpell,
+            Tile.Construction.Prefix.ProbeReader.northPortSpell,
           Tile.Construction.Prefix.ProbeReader.northBase]; fg_tac)
   | guide p s port =>
       cases port <;>
-        (dsimp only [Tile.Construction.Prefix.ProbeReader.labelSpell, Tile.Construction.Prefix.ProbeReader.guidePortSpell];
+        (dsimp only [Tile.Construction.Prefix.ProbeReader.labelSpell,
+            Tile.Construction.Prefix.ProbeReader.guidePortSpell];
           fg_tac)
   | resetStart p key =>
       dsimp only [Tile.Construction.Prefix.ProbeReader.labelSpell]; fg_tac
 
-theorem fgTile_stationTileS (s : Fin 4) (t : PhysicalTile 3 Tile.Construction.Prefix.ProbeReader.Label) :
+theorem fgTile_stationTileS (s : Fin 4) (t : PhysicalTile 3
+    Tile.Construction.Prefix.ProbeReader.Label) :
     FgTile (Tile.Construction.Prefix.ProbeTailDrivers.stationTileS s t) := by
   unfold Tile.Construction.Prefix.ProbeTailDrivers.stationTileS
   apply fgTile_renderS
@@ -307,7 +335,8 @@ theorem passSchedule_tiles {S : System 3 String}
       intro pl hpl
       rw [Tile.Construction.Passes.Driver.Driver.passSchedule_cons, List.mem_append] at hpl
       rcases hpl with hpl | hpl
-      · unfold Tile.Construction.Passes.Driver.Driver.stationSchedule Tile.Construction.Passes.Driver.Driver.placed at hpl
+      · unfold Tile.Construction.Passes.Driver.Driver.stationSchedule
+          Tile.Construction.Passes.Driver.Driver.placed at hpl
         simp only [List.map_map, List.mem_map, Function.comp_apply] at hpl
         obtain ⟨m, hm, rfl⟩ := hpl
         exact h q b m hm
@@ -318,9 +347,11 @@ theorem probeMoves_fg (row : Fin (context.height+1)) :
   unfold Tile.Construction.Prefix.Source.ReceiverContext.probeMoves
   intro m hm
   obtain ⟨pl, hpl, rfl⟩ := List.mem_map.mp hm
-  refine passSchedule_tiles (S := Tile.Construction.Tower.History.simulator code hcode hseed) _ FgTile ?_ _ _ pl hpl
+  refine passSchedule_tiles (S := Tile.Construction.Tower.History.simulator code hcode hseed) _
+      FgTile ?_ _ _ pl hpl
   intro s b m hm
-  unfold Tile.Construction.Prefix.ProbeTailDrivers.rowDriverS Tile.Construction.Passes.Driver.Driver.offset at hm
+  unfold Tile.Construction.Prefix.ProbeTailDrivers.rowDriverS
+      Tile.Construction.Passes.Driver.Driver.offset at hm
   simp only [List.mem_map] at hm
   obtain ⟨m0, hm0, rfl⟩ := hm
   unfold Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS at hm0
@@ -336,7 +367,8 @@ theorem fg_resetSpell (p : Tile.Construction.Prefix.ProbeResetLN.Port) :
   | launch p => exact fg_probeLabel (.north (.lo (!p) .head 3))
   | edge p ph i =>
       cases ph <;>
-        (dsimp only [Tile.Construction.Prefix.ProbeResetLN.spell, Tile.Construction.Prefix.ProbeResetLN.phaseStem]; fg_tac)
+        (dsimp only [Tile.Construction.Prefix.ProbeResetLN.spell,
+            Tile.Construction.Prefix.ProbeResetLN.phaseStem]; fg_tac)
   | _ => dsimp only [Tile.Construction.Prefix.ProbeResetLN.spell]; fg_tac
 
 theorem fgTile_resetFaces (r : Tile.Construction.Prefix.ProbeResetLN.Role) :
@@ -347,7 +379,8 @@ theorem fgTile_resetFaces (r : Tile.Construction.Prefix.ProbeResetLN.Role) :
 
 theorem resetMoves_fg (row : Fin context.height) :
     FgMoves (context.resetMoves hcode hseed row) := by
-  unfold Tile.Construction.Prefix.Source.ReceiverContext.resetMoves Tile.Construction.Prefix.ProbeTailDrivers.resetScheduleAtS
+  unfold Tile.Construction.Prefix.Source.ReceiverContext.resetMoves
+      Tile.Construction.Prefix.ProbeTailDrivers.resetScheduleAtS
     Tile.Construction.Prefix.ProbeTailDrivers.resetScheduleS
   intro m hm
   simp only [List.map_map, List.mem_map, Function.comp_apply] at hm
@@ -360,13 +393,16 @@ theorem resetMoves_fg (row : Fin context.height) :
     rcases hpl with ⟨i, _, rfl⟩ | ⟨_, rfl, rfl⟩
     · exact fgTile_renderS _ (fgTile_resetFaces _)
     · exact fgTile_renderS _ (fgTile_resetFaces _)
-  · refine passSchedule_tiles (S := Tile.Construction.Tower.History.simulator code hcode hseed) _ FgTile ?_ _ _ pl
+  · refine passSchedule_tiles (S := Tile.Construction.Tower.History.simulator code hcode hseed) _
+      FgTile ?_ _ _ pl
       hpl
     intro q b x hx
-    unfold Tile.Construction.Prefix.ProbeTailDrivers.resetDriverS Tile.Construction.Passes.Driver.Driver.offset at hx
+    unfold Tile.Construction.Prefix.ProbeTailDrivers.resetDriverS
+        Tile.Construction.Passes.Driver.Driver.offset at hx
     simp only [List.mem_map] at hx
     obtain ⟨x0, hx0, rfl⟩ := hx
-    unfold Tile.Construction.Prefix.ProbeTailDrivers.returnDriverS Tile.Construction.Prefix.ProbeTailDrivers.colS at hx0
+    unfold Tile.Construction.Prefix.ProbeTailDrivers.returnDriverS
+        Tile.Construction.Prefix.ProbeTailDrivers.colS at hx0
     obtain ⟨y, hy, rfl⟩ := List.mem_map.mp hx0
     apply fgTile_renderS
     simp only [List.mem_append, List.mem_singleton] at hy

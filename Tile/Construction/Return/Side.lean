@@ -26,7 +26,8 @@ def sideLabel (s : Fin 4) (g : String) : String :=
   g.replace "#side0" ("#side" ++ toString s.val)
 
 def sideTile (s : Fin 4) (t : PhysicalTile 3 String) : PhysicalTile 3 String :=
-  fun d => (t ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow s.val)).symm d)).map (sideLabel s)
+  fun d => (t ((Tile.Construction.Family.FrameAction.dirPerm
+      (Tile.Construction.Native.QT.rhoPow s.val)).symm d)).map (sideLabel s)
 
 def sideBase (s : Fin 4) : Tile.Construction.Family.Family String :=
   Tile.Construction.Return.SourceDecomposition.repair194.map (sideTile s)
@@ -40,12 +41,15 @@ def sideFamily (s j : Fin 4) : Tile.Construction.Family.Family String :=
 def sideOfId (s : Fin 3) : Fin 4 := ⟨s.val + 1, by omega⟩
 
 private theorem sideBase_stock (s : Fin 4) :
-    (sideBase s).stock = Tile.Construction.Return.SourceDecomposition.repair194.stock.image (sideTile s) := by
+    (sideBase s).stock = Tile.Construction.Return.SourceDecomposition.repair194.stock.image
+        (sideTile s) := by
   exact Tile.Construction.Family.Family.stock_map _ _
 
 private theorem retFamily_stock (j : Fin 4) :
-    (retFamily j).stock = Tile.Construction.Return.SourceDecomposition.base.stock.image (Tile.Construction.Frames.Frozen.tile j) := by
-  exact Tile.Construction.Frames.Frozen.stock_family j Tile.Construction.Return.SourceDecomposition.base
+    (retFamily j).stock = Tile.Construction.Return.SourceDecomposition.base.stock.image
+        (Tile.Construction.Frames.Frozen.tile j) := by
+  exact Tile.Construction.Frames.Frozen.stock_family j
+      Tile.Construction.Return.SourceDecomposition.base
 
 private theorem sideFamily_stock (s j : Fin 4) :
     (sideFamily s j).stock =
@@ -70,12 +74,15 @@ stocks. The public certificate has a small headline while its fields retain
 the exact family equalities. -/
 structure FrameStockCert : Prop where
   sideBase : ∀ s : Fin 4,
-    (sideBase s).stock = Tile.Construction.Return.SourceDecomposition.repair194.stock.image (sideTile s)
+    (sideBase s).stock = Tile.Construction.Return.SourceDecomposition.repair194.stock.image
+        (sideTile s)
   ret : ∀ j : Fin 4,
-    (retFamily j).stock = Tile.Construction.Return.SourceDecomposition.base.stock.image (Tile.Construction.Frames.Frozen.tile j)
+    (retFamily j).stock = Tile.Construction.Return.SourceDecomposition.base.stock.image
+        (Tile.Construction.Frames.Frozen.tile j)
   side : ∀ s j : Fin 4,
     (sideFamily s j).stock =
-      (Tile.Construction.Return.SourceDecomposition.repair194.stock.image (sideTile s)).image (Tile.Construction.Frames.Frozen.tile j)
+      (Tile.Construction.Return.SourceDecomposition.repair194.stock.image (sideTile s)).image
+          (Tile.Construction.Frames.Frozen.tile j)
 
 theorem frameStockCert : FrameStockCert :=
   ⟨sideBase_stock, retFamily_stock, sideFamily_stock⟩

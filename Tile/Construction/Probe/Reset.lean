@@ -26,8 +26,8 @@ generation (`+17` along `y`) up, at the flipped parity:
 The PROBE6 frame of `Tile.Construction.Probe.Probe`: the row has `n + 1` stations, the last at
 the origin, station `m` (with `m` symbols after it) at `-32 m` (`cp (-m)`, the
 column frame of `Tile.Construction.Chain.Chain`).  The generated pieces
-(`Tile.Construction.Prefix.ReaderProbeReset`, checked in `Tile.Construction.Probe.ResetData`) are, at each
-parity `p`:
+(`Tile.Construction.Prefix.ReaderProbeReset`, checked in `Tile.Construction.Probe.ResetData`) are,
+at each parity `p`:
 
 * the **tail** `resetTail p` (14 tiles) at the last station, from `(31, 2, 0)`
   to the reset fork `(31, 8, 5)`;
@@ -121,7 +121,8 @@ theorem exists_station_len (D : Driver 3 Label) :
       intro s j hj
       rcases Nat.lt_or_ge j w.length with hlt | hge
       · obtain ⟨t, ht, hl⟩ := ih (D.step s b) j hlt
-        exact ⟨t, by rw [Tile.Construction.Passes.Driver.Driver.stations_cons]; exact List.mem_cons_of_mem _ ht, hl⟩
+        exact ⟨t, by rw [Tile.Construction.Passes.Driver.Driver.stations_cons]; exact
+                        List.mem_cons_of_mem _ ht, hl⟩
       · have : j = w.length := by simp at hj; omega
         exact ⟨(s, b, w), by simp, this.symm⟩
 
@@ -256,7 +257,8 @@ theorem reset_obligations (S : System 3 Label) (hphysics : S.glue = physics labe
 theorem station_pos (p : Parity) (n k : ℕ) (u : Cell) :
     Position.translate ((resetDriver p n).origin k)
       (Position.translate (cellPos (col (-(n : ℤ)))) (cellPos u)) = cp ((k : ℤ) - n) u := by
-  rw [resetDriver, Tile.Construction.Passes.Driver.Driver.offset_origin, return_origin, translate_col_cellPos,
+  rw [resetDriver, Tile.Construction.Passes.Driver.Driver.offset_origin, return_origin,
+      translate_col_cellPos,
     translate_col_cp]
   exact cp_congr (by ring) u
 
@@ -279,7 +281,8 @@ theorem reset_stations (p : Parity) (n : ℕ) :
     ∀ t ∈ (resetDriver p n).stations true (resetWord n),
       (t.1 = true ∧ t.2.2.length = n) ∨ (t.1 = false ∧ t.2.2.length < n) := by
   intro t ht
-  rw [resetWord, List.replicate_succ, Tile.Construction.Passes.Driver.Driver.stations_cons, List.mem_cons] at ht
+  rw [resetWord, List.replicate_succ, Tile.Construction.Passes.Driver.Driver.stations_cons,
+      List.mem_cons] at ht
   rcases ht with rfl | ht
   · left
     exact ⟨rfl, by simp⟩

@@ -10,8 +10,9 @@ import Tile.Construction.FrameZero.ProbeTailOwnClass
 import Tile.Construction.Family.OwnedCore
 import Tile.Construction.Family.FSideHeadsL
 
-/-! Copy of `Tile.Construction.Family.ProbeTailOwnLftSource` with the side-tag aware leaf predicate `Tile.Construction.Family.FSide.OK`
-(`Tile.Construction.Family.FSideStems`): keyed suffixes use `suffix_okS`, mode suffixes `mode_okS`. -/
+/-! Copy of `Tile.Construction.Family.ProbeTailOwnLftSource` with the side-tag aware leaf predicate
+`Tile.Construction.Family.FSide.OK` (`Tile.Construction.Family.FSideStems`): keyed suffixes use
+`suffix_okS`, mode suffixes `mode_okS`. -/
 
 set_option autoImplicit false
 set_option linter.unusedSimpArgs false
@@ -80,7 +81,8 @@ theorem lft_stateName_head (s : Tile.Construction.Passes.Lift.Lft1Control.State)
   | final k =>
       exact ⟨"END." ++ Tile.Construction.Passes.Lift.Lft1Control.renderFinalKey k, by
         rw [← String.append_assoc]
-        exact congrArg (· ++ Tile.Construction.Passes.Lift.Lft1Control.renderFinalKey k) (by decide)⟩
+        exact congrArg (· ++ Tile.Construction.Passes.Lift.Lft1Control.renderFinalKey k)
+            (by decide)⟩
 
 /-! ## LIFT_1 source spellings -/
 
@@ -426,7 +428,8 @@ private theorem allIn_stationPiece (p : Parity) (s : State) (b : Bool) :
 /-! ## LIFT_1 keyed-route traversal -/
 
 private theorem tileIn_serialTile {P : String → Prop}
-    (xs : List Tile.Construction.Passes.Fan.StructuralGuide.Pt) (producer : Tile.Construction.Passes.Fan.StructuralGuide.Pt)
+    (xs : List Tile.Construction.Passes.Fan.StructuralGuide.Pt)
+        (producer : Tile.Construction.Passes.Fan.StructuralGuide.Pt)
     (incoming : String) (edge : Nat → String)
     (finalPort : Option (Direction 3 × String)) (i : Fin xs.length)
     (hin : P incoming) (hedge : ∀ n, P (edge n))
@@ -450,7 +453,8 @@ private theorem tileIn_serialTile {P : String → Prop}
     · cases h
 
 private theorem allIn_serialPiece {P : String → Prop}
-    (xs : List Tile.Construction.Passes.Fan.StructuralGuide.Pt) (producer : Tile.Construction.Passes.Fan.StructuralGuide.Pt)
+    (xs : List Tile.Construction.Passes.Fan.StructuralGuide.Pt)
+        (producer : Tile.Construction.Passes.Fan.StructuralGuide.Pt)
     (incoming : String) (edge : Nat → String)
     (finalPort : Option (Direction 3 × String))
     (hin : P incoming) (hedge : ∀ n, P (edge n))
@@ -515,9 +519,11 @@ private theorem allIn_routePieceN (p : Parity) (k : RouteKey) (n : Nat) :
 /-! ## Copy passes: use only the whole-word mode suffix, except the restored launch -/
 
 private theorem mode_last (x : String) (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode) :
-    Tile.Construction.Family.ProbeTailOwnStrings.lastChar (Tile.Construction.Passes.Lift.CopyFamily.modeSpell mu x) =
+    Tile.Construction.Family.ProbeTailOwnStrings.lastChar
+        (Tile.Construction.Passes.Lift.CopyFamily.modeSpell mu x) =
       some (if mu then 'T' else 'D') := by
-  unfold Tile.Construction.Passes.Lift.CopyFamily.modeSpell Tile.Construction.Passes.Lift.CopyFamily.modeName
+  unfold Tile.Construction.Passes.Lift.CopyFamily.modeSpell
+      Tile.Construction.Passes.Lift.CopyFamily.modeName
   rw [Tile.Construction.Family.ProbeTailOwnStrings.lastChar_append _ (by cases mu <;> decide)]
   cases mu <;> decide
 
@@ -544,7 +550,8 @@ private theorem tileIn_copyTile (j : Tile.Construction.Passes.Lift.CopyFamily.Pa
 
 private theorem allIn_copyMap (j : Tile.Construction.Passes.Lift.CopyFamily.Pass)
     (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode) (xs : List Move) :
-    AllIn Mixed (xs.map fun (q, t) => (q, Tile.Construction.Passes.Lift.CopyFamily.copyTile j mu t)) := by
+    AllIn Mixed (xs.map fun (q, t) => (q, Tile.Construction.Passes.Lift.CopyFamily.copyTile j mu
+                                        t)) := by
   rw [allIn_map]
   rintro ⟨q, t⟩ _
   exact tileIn_copyTile j mu t
@@ -575,19 +582,24 @@ private theorem trvLaunch_stem (p : Parity)
       (Tile.Construction.Travel.TrvControl.initial mu)
   cases p <;>
     (dsimp only [Tile.Construction.Travel.TrvRoute.trvLaunch,
-      Tile.Construction.Travel.TrvSpelling.northPortSpell, Tile.Construction.Travel.TrvSpelling.northBase,
-      Tile.Construction.Travel.TrvSpelling.sourceStateName, Tile.Construction.Travel.TrvSpelling.paritySpell]
+      Tile.Construction.Travel.TrvSpelling.northPortSpell,
+          Tile.Construction.Travel.TrvSpelling.northBase,
+      Tile.Construction.Travel.TrvSpelling.sourceStateName,
+          Tile.Construction.Travel.TrvSpelling.paritySpell]
      simp only [hr, ← String.append_assoc, String.reduceAppend]
      lfs_stem_tac)
 
-private theorem copy_nextLaunch_mixed (p : Parity) (j : Tile.Construction.Passes.Lift.CopyFamily.Pass)
-    (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode) : Mixed (Tile.Construction.Passes.Lift.CopyFamily.nextLaunch p j mu) := by
+private theorem copy_nextLaunch_mixed (p : Parity)
+    (j : Tile.Construction.Passes.Lift.CopyFamily.Pass)
+    (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode) :
+        Mixed (Tile.Construction.Passes.Lift.CopyFamily.nextLaunch p j mu) := by
   unfold Tile.Construction.Passes.Lift.CopyFamily.nextLaunch
   split
   · exact mode_mixed _ mu
   · exact Or.inl (trvLaunch_stem p.flip (if mu then .T else .D))
 
-private theorem allIn_copyOrderedPass (p : Parity) (j : Tile.Construction.Passes.Lift.CopyFamily.Pass)
+private theorem allIn_copyOrderedPass (p : Parity)
+    (j : Tile.Construction.Passes.Lift.CopyFamily.Pass)
     (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode) (bits : List Bool) :
     AllIn Mixed (Tile.Construction.Passes.Lift.CopyFamily.orderedPass p j mu bits) := by
   simp only [Tile.Construction.Passes.Lift.CopyFamily.orderedPass, allIn_append, allIn_flatMap]
@@ -612,16 +624,19 @@ theorem lft_source_exclusion :
       (fun _ s => Tile.Construction.Family.FSide.OK s) := by
   rintro ((⟨⟨p, s, b⟩, i⟩ | ⟨⟨p, k, n0⟩, i⟩) |
       ⟨⟨p, j, mu, n0, u, v⟩, i⟩) e l h
-  · simp only [Tile.Construction.Passes.Lift.CopyFamily.lftFamily, lift1Family, Tile.Construction.Family.Family.union, Sum.elim_inl,
+  · simp only [Tile.Construction.Passes.Lift.CopyFamily.lftFamily, lift1Family,
+      Tile.Construction.Family.Family.union, Sum.elim_inl,
       shearedStationFamily] at h
     exact Or.inl (allIn_shearMoves shearLabel_stem _ (allIn_stationPiece p s b) _
       (List.getElem_mem i.isLt) e l h)
-  · simp only [Tile.Construction.Passes.Lift.CopyFamily.lftFamily, lift1Family, Tile.Construction.Family.Family.union, Sum.elim_inl,
+  · simp only [Tile.Construction.Passes.Lift.CopyFamily.lftFamily, lift1Family,
+      Tile.Construction.Family.Family.union, Sum.elim_inl,
       Sum.elim_inr, shearedRouteFamily] at h
     exact allIn_shearMoves
       (fun g k => stem_mixed (shearLabel_stem g k)) _ (allIn_routePieceN p k _) _
       (List.getElem_mem i.isLt) e l h
-  · simp only [Tile.Construction.Passes.Lift.CopyFamily.lftFamily, Tile.Construction.Family.Family.union, Sum.elim_inr,
+  · simp only [Tile.Construction.Passes.Lift.CopyFamily.lftFamily,
+      Tile.Construction.Family.Family.union, Sum.elim_inr,
       Tile.Construction.Passes.Lift.CopyFamily.copyFamily] at h
     rw [List.getD_eq_getElem _ _ i.isLt] at h
     exact allIn_shearMoves

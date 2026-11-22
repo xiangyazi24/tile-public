@@ -14,20 +14,22 @@ public import Tile.Construction.Prefix.StockStates
 # The Q6SER station rows of the stock, by rule
 
 The 88,251 Q6SER station rows of the Q6SER / PROBE6 stock are the distinct tiles of
-`Tile.Construction.Prefix.Station.stationPiece true s b` over the 894 transitions `(s, b)`. A tile shared by several
-stations is one row, indexed by exactly the parameters its labels mention:
+`Tile.Construction.Prefix.Station.stationPiece true s b` over the 894 transitions `(s, b)`. A tile
+shared by several stations is one row, indexed by exactly the parameters its labels mention:
 
 - `pre s r`: the reader roles LU LN PB BL EN of state `s` (shared by both read bits);
-- `branch`, `store`, `storeBridge`, `double`, `ret`, `retBridge` of the transition `(s, b)`: the native
-  part of one station, in source order;
-- `lo t tail`, `guide0 t tail`: the LO3 tile and the first guide tile of the successor `t`, patched by
-  the station class (ordinary or tail); `loTrig`, `guide0Trig`: the same at the one backwrite trigger;
-- `marker t i`, `guide t i`, `fork t`: the Q6SEAL marker, guide tiles `1 .. 62` and the decision fork of
-  the successor `t`;
+- `branch`, `store`, `storeBridge`, `double`, `ret`, `retBridge` of the transition `(s, b)`: the
+  native part of one station, in source order;
+- `lo t tail`, `guide0 t tail`: the LO3 tile and the first guide tile of the successor `t`, patched
+  by the station class (ordinary or tail); `loTrig`, `guide0Trig`: the same at the one backwrite
+  trigger;
+- `marker t i`, `guide t i`, `fork t`: the Q6SEAL marker, guide tiles `1 .. 62` and the decision
+  fork of the successor `t`;
 - `backwrite i`: the BACKWRITE detour (one station).
 
-Each row's tile is the renderer's tile with the renderer's patches (`nativeStoreTile`, `nativeReturnTile`,
-`nativeLoTile`, `firstGuideTile`), so the stock stays the image of the source construction.
+Each row's tile is the renderer's tile with the renderer's patches (`nativeStoreTile`,
+`nativeReturnTile`, `nativeLoTile`, `firstGuideTile`), so the stock stays the image of the source
+construction.
 -/
 
 set_option autoImplicit false
@@ -35,8 +37,10 @@ set_option autoImplicit false
 namespace Tile.Construction.Prefix.StockStation
 
 open Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader
-open Tile.Construction.Prefix.Store Tile.Construction.Prefix.StationShift Tile.Construction.Prefix.Tail Tile.Construction.Prefix.Station
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader
+open Tile.Construction.Prefix.Store Tile.Construction.Prefix.StationShift
+open Tile.Construction.Prefix.Tail Tile.Construction.Prefix.Station
 open Tile.Construction.Prefix.StockStates
 
 /-- A Q6SER station row: a source tile named by the parameters its labels mention. -/
@@ -79,7 +83,8 @@ def storeY (s : State) (b : Bool) : Int := sourceStoreY (step s b).1
 
 def storeTile (s : State) (b : Bool) (i : Nat) : PhysicalTile 3 Label :=
   match (rawStorePiece true s b)[i]? with
-  | some (q, t) => nativeStoreTile true s b (northShift (storeY s b) q) (shiftedStoreTile true s b q t)
+  | some (q, t) => nativeStoreTile true s b (northShift (storeY s b) q)
+                      (shiftedStoreTile true s b q t)
   | none => blank
 
 def retTile (s : State) (b : Bool) (i : Nat) : PhysicalTile 3 Label :=
@@ -148,7 +153,8 @@ def nativeRows (s : State) (b : Bool) : List Row :=
   (List.finRange 3).map (.branch s b) ++
   (List.range (rawStorePiece true s b).length).map (.store s b) ++ [.storeBridge s b] ++
   (if hasTail s then (List.finRange 30).map (.double s b) else []) ++
-  (List.range (Tile.Construction.Prefix.NativeReturn.returnPoints true (step s b).1).length).map (.ret s b) ++
+  (List.range (Tile.Construction.Prefix.NativeReturn.returnPoints true (step s b).1).length).map
+      (.ret s b) ++
   [.retBridge s b]
 
 /-- The 894 transitions. -/

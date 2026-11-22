@@ -32,26 +32,27 @@ import all Tile.Construction.Prefix.EvenLabelData
 /-!
 # The SELECT word of a block: site bits and the live trace (for `Tile.Construction.Select.Confine`)
 
-`Tile.Construction.Select.Confine.Facts` carries the word `W b` of each block (one bit per station) and two word
-facts about it, `siteBitsZero` and `traceLiveAtEnd`.  This file ties `W` to the native SELECT
-input word and proves both.
+`Tile.Construction.Select.Confine.Facts` carries the word `W b` of each block (one bit per station)
+and two word facts about it, `siteBitsZero` and `traceLiveAtEnd`.  This file ties `W` to the native
+SELECT input word and proves both.
 
 ## The word
 
 A **word assignment** `wd : Position 3 → List Bool` gives each block's SELECT row word; the
 station bit is `wordBit wd b st = (wd b).getD st false`.  The world fact `WordEncodes` says the
 word of an even block is the row of a framed code content with its LIVE mark
-(`Tile.Construction.Select.Payload.Encodes` at the counter width `(widths n).1`: `wd b = rowWord … = true :: bits
-(render (codeContent …) (selInMarks (p, s)))`, the PFX-restored SELECT input, the source analysis §1–2), of
-length `L`.
+(`Tile.Construction.Select.Payload.Encodes` at the counter width `(widths n).1`: `wd b = rowWord … =
+true :: bits (render (codeContent …) (selInMarks (p, s)))`, the PFX-restored SELECT input, the
+source analysis §1–2), of length `L`.
 
-* `siteBitsZero_of_encodes`: every site bit is `0` (`Tile.Construction.Select.TakeSites.site_read0`).
+* `siteBitsZero_of_encodes`: every site bit is `0`
+  (`Tile.Construction.Select.TakeSites.site_read0`).
 
 ## The live trace
 
-`PathReach D w m t` (the run of `Tile.Construction.Select.Confine`) visits a live state only at the end of the
-word: `traceLiveAtEnd_of`.  The proof follows the word symbol by symbol (`rowF ++ [E]`, the
-grammar run `render_phRun`) through the SELECT code table of the even table, using one table
+`PathReach D w m t` (the run of `Tile.Construction.Select.Confine`) visits a live state only at the
+end of the word: `traceLiveAtEnd_of`.  The proof follows the word symbol by symbol (`rowF ++ [E]`,
+the grammar run `render_phRun`) through the SELECT code table of the even table, using one table
 fact per table, `SelTraceFact T`, which is the **nondeterministic** form of the committed
 certificates `selStepCheckB`/`selEndCheckB`/`selHeaderCheckB`: the committed checks scan each
 symbol with one act for all its bits, while `PathReach` may take any option at any bit.
@@ -198,7 +199,8 @@ variable (code : CanonicalTargetCode 2) (hcode : code.Valid) (d : Fin 4)
 
 /-- The even table of side `d`. -/
 theorem tab_data (i : Fin 4) :
-    (Tile.Construction.Labels.SelExhaustion.tab i).base.data = Tile.Construction.Family.Select.evenData i := by
+    (Tile.Construction.Labels.SelExhaustion.tab i).base.data =
+        Tile.Construction.Family.Select.evenData i := by
   fin_cases i <;> rfl
 
 theorem tab_start (i : Fin 4) : (Tile.Construction.Labels.SelExhaustion.tab i).selStart = 3 := by

@@ -85,10 +85,10 @@ theorem T.get?_eq : ∀ (t : T α), t.wfB = true → ∀ i, t.get? i = t.toList[
 
 /-! ## A balanced tree built from a list
 
-`T.build k l` lists a prefix of `l` (at most `2 ^ k - 1` entries) and returns the rest; the left subtree
-of every node is complete, so the depth is logarithmic in the length however large `k` is. `T.ofList`
-builds with `k = l.length`, which takes all of `l`. `wfB` and `toList` are proved once here, so a
-generated table needs no literal tree and no per-table kernel check. -/
+`T.build k l` lists a prefix of `l` (at most `2 ^ k - 1` entries) and returns the rest; the left
+subtree of every node is complete, so the depth is logarithmic in the length however large `k` is.
+`T.ofList` builds with `k = l.length`, which takes all of `l`. `wfB` and `toList` are proved once
+here, so a generated table needs no literal tree and no per-table kernel check. -/
 
 /-- A tree listing a prefix of at most `2 ^ k - 1` entries of `l`, and the rest of `l`. -/
 def T.build : Nat → List α → T α × List α
@@ -182,10 +182,12 @@ theorem T.ofList_toList (l : List α) : (T.ofList l).toList = l := by
   exact h
 
 /-- The trees of a list of parts list the parts' concatenation. -/
-theorem T.flatMap_ofList (ls : List (List α)) : (ls.map T.ofList).flatMap T.toList = ls.flatten := by
+theorem T.flatMap_ofList (ls : List (List α)) : (ls.map T.ofList).flatMap T.toList =
+    ls.flatten := by
   induction ls with
   | nil => rfl
-  | cons l ls ih => simp only [List.map_cons, List.flatMap_cons, T.ofList_toList, ih, List.flatten_cons]
+  | cons l ls ih => simp only [List.map_cons, List.flatMap_cons, T.ofList_toList, ih,
+      List.flatten_cons]
 
 theorem T.ofList_mem_wf (ls : List (List α)) : ∀ t ∈ ls.map T.ofList, t.wfB = true := by
   intro t ht

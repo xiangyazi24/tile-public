@@ -17,16 +17,16 @@ head launches the first dispatch CBP: `selectDispatch`, proved separately).
 `raw_select_return_admitted`: the child is the next return role of the same exit, frame and
 choice, and is admitted along `AuthSourceEdge.selectReturn`.
 
-* **Body cell** (`R.extra = false`): `Tile.Construction.Return.KeyedReturnContact.body_contact` gives the next
-  body cell, or a reference blocker, or an earlier body cell.  The head cell is the extra
-  (source-earlier, in `prior`), the stop `(-1,8,4)` is a SELECT strip need, an earlier body cell
-  is in `prior`: all three are in `Blk`, excluded by `birth_contact`.  A station guide is the
-  cell of an earlier occurrence (`Tile.Construction.Select.GuideOccupied.guide_earlier`), excluded by the
-  vacancy of the birth cell in its finite past.
+* **Body cell** (`R.extra = false`): `Tile.Construction.Return.KeyedReturnContact.body_contact`
+  gives the next body cell, or a reference blocker, or an earlier body cell.  The head cell is the
+  extra (source-earlier, in `prior`), the stop `(-1,8,4)` is a SELECT strip need, an earlier body
+  cell is in `prior`: all three are in `Blk`, excluded by `birth_contact`.  A station guide is the
+  cell of an earlier occurrence (`Tile.Construction.Select.GuideOccupied.guide_earlier`), excluded
+  by the vacancy of the birth cell in its finite past.
 * **Extra** (`R.extra = true`): the key head has two faces.  `-y` looks at its predecessor (the
   final station fork, `predCell`); `+z` carries the keyed `tailEdge 0`, and the whole-U* keyed
-  fibre (`Tile.Construction.Return.KeyedFibre.star_fibre`) makes the child the first tail cell `tailRest 0`, the
-  first body move.
+  fibre (`Tile.Construction.Return.KeyedFibre.star_fibre`) makes the child the first tail cell
+  `tailRest 0`, the first body move.
 -/
 
 set_option autoImplicit false
@@ -34,9 +34,12 @@ set_option autoImplicit false
 namespace Tile.Construction.Select.ReturnRegistration
 
 open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep Tile.Construction.Select.SeamLifts
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Select.SeamLifts
 open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
-open Tile.Construction.Passes.Out.OutgoingSource (NativeFrame cbpData cbpStationOrigin columnOrigin EntryRef)
+open Tile.Construction.Passes.Out.OutgoingSource (NativeFrame cbpData cbpStationOrigin columnOrigin
+    EntryRef)
 open Tile.Construction.Passes.Out.OutgoingSource.Dispatch (CbpExit keyId)
 open Tile.Construction.Family.SelectKeyedRoute (Port Key Role sourceFaces spell)
 open Tile.Construction.Passes.Out.BtermLiftJ (bodyM blockers blockersL P sh headCell)
@@ -45,16 +48,21 @@ open Tile.Construction.Return.KeyedReturnContact (placeMove place_nbr)
 
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 /-! ## 1. Literal cells -/
 
 theorem cell_head (side : Fin 4) (odd : Bool) (L : Nat) (hL : 0 < L) :
     P (headCell (L - 1)) =
-      Position.translate (cbpStationOrigin side odd L (L - 1)) (Tile.Checker.TreeStock.pos 31 2 0) := by
+      Position.translate (cbpStationOrigin side odd L (L - 1))
+          (Tile.Checker.TreeStock.pos 31 2 0) := by
   rw [Tile.Construction.Return.KeyedReturnLinks.origin_val side odd L (L - 1) (by omega)]
   funext axis
   fin_cases axis <;>
@@ -66,14 +74,17 @@ theorem cell_stop : P ((0, 8, 4) + sh 0) = Tile.Checker.TreeStock.pos (-1) 8 4 :
 
 theorem cell_guide (side : Fin 4) (odd : Bool) (L j : Nat) (hj : j < L) :
     P ((0, 8, 6) + sh (j + 1)) =
-      Position.translate (cbpStationOrigin side odd L j) (Tile.Construction.Select.Select.pos 31 8 6) := by
+      Position.translate (cbpStationOrigin side odd L j)
+          (Tile.Construction.Select.Select.pos 31 8 6) := by
   rw [Tile.Construction.Return.KeyedReturnLinks.origin_val side odd L j hj]
   funext axis
   fin_cases axis <;>
-    simp [P, sh, Position.translate, Tile.Checker.TreeStock.pos, Tile.Construction.Select.Select.pos] <;> omega
+    simp [P, sh, Position.translate, Tile.Checker.TreeStock.pos,
+        Tile.Construction.Select.Select.pos] <;> omega
 
 theorem cell_tail0 (side : Fin 4) (odd : Bool) (L : Nat) (hL : 0 < L) :
-    nbr (Position.translate (cbpStationOrigin side odd L (L - 1)) (Tile.Checker.TreeStock.pos 31 2 0))
+    nbr (Position.translate (cbpStationOrigin side odd L (L - 1))
+        (Tile.Checker.TreeStock.pos 31 2 0))
         Tile.Construction.Family.SelectKeyedRoute.zp = P ((0, 2, 1) + sh (L - 1 + 1)) := by
   rw [Tile.Construction.Return.KeyedReturnLinks.origin_val side odd L (L - 1) (by omega)]
   funext axis
@@ -82,7 +93,8 @@ theorem cell_tail0 (side : Fin 4) (odd : Bool) (L : Nat) (hL : 0 < L) :
       AxisSign.coefficient] <;> omega
 
 theorem cell_pred (side : Fin 4) (odd : Bool) (L : Nat) (hL : 0 < L) :
-    nbr (Position.translate (cbpStationOrigin side odd L (L - 1)) (Tile.Checker.TreeStock.pos 31 2 0))
+    nbr (Position.translate (cbpStationOrigin side odd L (L - 1))
+        (Tile.Checker.TreeStock.pos 31 2 0))
         Tile.Construction.Family.SelectKeyedRoute.ym =
       Position.translate (columnOrigin L (L - 1)) (Tile.Checker.TreeStock.pos 31 1 0) := by
   rw [← Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin_eq side odd,
@@ -98,7 +110,8 @@ theorem head_blank_check (side : Fin 4) (odd : Bool) (key : Key) :
       decide (q = Tile.Construction.Family.SelectKeyedRoute.zp) ||
       ((cbpData side odd).head (keyId key) q).isNone) = true := by
   -- The head of a live key is an extra (`wf_head_mem`), and the extras check
-  -- (`Tile.Construction.Return.KeyedFibre.even_extras_ok`, `odd_extras_ok`) leaves only its `-y` and `+z` faces.
+  -- (`Tile.Construction.Return.KeyedFibre.even_extras_ok`, `odd_extras_ok`) leaves only its `-y`
+  -- and `+z` faces.
   have hkey : keyId key ∈ ([0, 1, 2, 3] : List ℕ) := by cases key <;> decide
   have hlive : keyId key ∈ (cbpData side odd).liveKeys := by
     rw [Tile.Construction.Passes.Cbp.Keys.installed_liveKeys side odd]
@@ -110,10 +123,12 @@ theorem head_blank_check (side : Fin 4) (odd : Bool) (key : Key) :
     cases odd with
     | false =>
         exact ⟨37, Tile.Construction.Return.KeyedFibre.even_extras_ok side _
-          (Tile.Construction.Passes.Cbp.Stock.wf_head_mem (Tile.Construction.Passes.Cbp.StationLinks.even_wf side) _ hlive) q⟩
+          (Tile.Construction.Passes.Cbp.Stock.wf_head_mem
+              (Tile.Construction.Passes.Cbp.StationLinks.even_wf side) _ hlive) q⟩
     | true =>
         exact ⟨42, Tile.Construction.Return.KeyedFibre.odd_extras_ok side _
-          (Tile.Construction.Passes.Cbp.Stock.wf_head_mem (Tile.Construction.Passes.Cbp.StationLinks.odd_wf side) _ hlive) q⟩
+          (Tile.Construction.Passes.Cbp.Stock.wf_head_mem
+              (Tile.Construction.Passes.Cbp.StationLinks.odd_wf side) _ hlive) q⟩
   obtain ⟨R, hR⟩ := hface
   generalize (cbpData side odd).head (keyId key) q = o at hR ⊢
   cases o with
@@ -125,7 +140,8 @@ theorem head_blank_check (side : Fin 4) (odd : Bool) (key : Key) :
       rcases hR with ⟨⟨hq, -⟩, -⟩ | ⟨⟨hq, -⟩, -⟩ <;> simp [hq]
 
 theorem head_blank (side : Fin 4) (odd : Bool) (key : Key) (q : Direction 3)
-    (h1 : q ≠ Tile.Construction.Family.SelectKeyedRoute.ym) (h2 : q ≠ Tile.Construction.Family.SelectKeyedRoute.zp) :
+    (h1 : q ≠ Tile.Construction.Family.SelectKeyedRoute.ym)
+        (h2 : q ≠ Tile.Construction.Family.SelectKeyedRoute.zp) :
     (cbpData side odd).head (keyId key) q = none := by
   have h := List.all_eq_true.mp (head_blank_check side odd key) q (mem_directions q)
   simp only [Bool.or_eq_true, decide_eq_true_eq, Option.isNone_iff_eq_none] at h
@@ -146,7 +162,8 @@ theorem body_len (R : SelectReturnRole) (hx : R.extra = false) :
 theorem body_move (R : SelectReturnRole) (hx : R.extra = false)
     (hi : R.index.val < (bodyM (R.word.bits.length - 1)).length) :
     (R.position, R.tile) =
-      placeMove R.side R.odd R.exit.key R.frame ((bodyM (R.word.bits.length - 1))[R.index.val]'hi) := by
+      placeMove R.side R.odd R.exit.key R.frame ((bodyM (R.word.bits.length -
+          1))[R.index.val]'hi) := by
   obtain ⟨word, side, odd, frame, frame_eq, exit, extra, index⟩ := R
   subst hx
   simp only [SelectReturnRole.position, SelectReturnRole.tile, SelectReturnRole.localMove,
@@ -157,8 +174,11 @@ theorem extra_move (R : SelectReturnRole) (hx : R.extra = true) :
     R.position = R.frame.place (Position.translate
         (cbpStationOrigin R.side R.odd R.word.bits.length R.exit.column.val)
         (Tile.Checker.TreeStock.pos 31 2 0)) ∧
-      R.tile = Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex R.side)
-        (GlueLift.liftTile (fun l => Tile.Construction.Family.SelectSpelling.spell R.side (R.odd, l))
+      R.tile =
+          Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+          R.side)
+        (GlueLift.liftTile (fun l => Tile.Construction.Family.SelectSpelling.spell R.side
+            (R.odd, l))
           ((cbpData R.side R.odd).head (keyId R.exit.key))) ∧
       R.predecessorPosition = R.frame.place (Position.translate
         (columnOrigin R.word.bits.length (R.word.bits.length - 1))
@@ -184,7 +204,8 @@ theorem extra_index (R : SelectReturnRole) (hx : R.extra = true) :
   obtain ⟨word, side, odd, frame, frame_eq, exit, extra, index⟩ := R
   subst hx
   have := index.isLt
-  simp only [SelectReturnRole.moves, ↓reduceIte, CbpExit.extraMoves, List.length_singleton] at this ⊢
+  simp only [SelectReturnRole.moves, ↓reduceIte, CbpExit.extraMoves, List.length_singleton]
+      at this ⊢
   omega
 
 /-- The next role of the same exit in the same list. -/
@@ -237,7 +258,8 @@ theorem body_mem_prior (R : SelectReturnRole) (ch : EntryRef) (hx : R.extra = fa
     (hq : q ∈ ((bodyM (R.word.bits.length - 1)).take R.index.val).map Prod.fst) :
     R.frame.place q ∈ (AuthSource.selectReturn R ch : AuthSource code hcode hseed).prior := by
   rw [Tile.Construction.Tower.BlockedOccupied.return_prior]
-  simp only [Tile.Construction.Tower.BlockedOccupied.retPrior, Tile.Construction.Tower.BlockedOccupied.retCells, hx,
+  simp only [Tile.Construction.Tower.BlockedOccupied.retPrior,
+      Tile.Construction.Tower.BlockedOccupied.retCells, hx,
     Bool.false_eq_true, ↓reduceIte]
   apply List.mem_append_right
   apply List.mem_map_of_mem
@@ -277,11 +299,13 @@ theorem return_node (T : Tower raw n) (c : history.NonseedOccurrence) (hc : hist
         after.exit.choiceBinding after.frame ref (simulator code hcode hseed).seed history.lookup) ∧
       ((history.placement c).position, (history.placement c).tile) =
         (after.position, after.tile) := by
-  obtain ⟨position, stock, positive, fresh⟩ := Tile.Construction.Select.InteriorLift.birth_contact T c hc p hp hpar
+  obtain ⟨position, stock, positive, fresh⟩ := Tile.Construction.Select.InteriorLift.birth_contact T
+      c hc p hp hpar
   rw [hs] at position positive fresh
   change (history.placement c).position = nbr R.position (raw.parent c).direction.opposite
     at position
-  change 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw R.tile (history.placement c).tile
+  change 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw R.tile
+      (history.placement c).tile
     (raw.parent c).direction.opposite at positive
   have hL := word_pos R
   cases hx : R.extra with
@@ -303,7 +327,8 @@ theorem return_node (T : Tower raw n) (c : history.NonseedOccurrence) (hc : hist
       exact this
     rw [htile] at positive
     rw [hpos] at position
-    rcases Tile.Construction.Return.KeyedReturnContact.body_contact R.side R.odd R.exit.key R.frame R.frame_eq
+    rcases Tile.Construction.Return.KeyedReturnContact.body_contact R.side R.odd R.exit.key R.frame
+        R.frame_eq
         (R.word.bits.length - 1) R.index.val hi (history.placement c).tile stock _ positive with
       ⟨hnb, hxt⟩ | ⟨q, hq, hnb⟩ | ⟨q, hq, hnb⟩
     · refine ⟨nextRole R hi1, ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl,
@@ -321,7 +346,8 @@ theorem return_node (T : Tower raw n) (c : history.NonseedOccurrence) (hc : hist
       · apply fresh
         rw [position, hnb, cell_stop]
         exact stop_mem_Blk R ch
-      · obtain ⟨g, hg, hgpos⟩ := Tile.Construction.Select.GuideOccupied.guide_earlier T p (hc ▸ hp) R ch hs j
+      · obtain ⟨g, hg, hgpos⟩ := Tile.Construction.Select.GuideOccupied.guide_earlier T p (hc ▸ hp)
+          R ch hs j
           (by rw [exit_column R]; omega)
         apply not_earlier_cell c g (by omega)
         rw [hgpos, position, hnb, cell_guide R.side R.odd R.word.bits.length j (by omega)]
@@ -332,12 +358,14 @@ theorem return_node (T : Tower raw n) (c : history.NonseedOccurrence) (hc : hist
   | true =>
     obtain ⟨hpos, htile, hpred⟩ := extra_move R hx
     rw [htile] at positive
-    obtain ⟨e, he⟩ : ∃ e, turnJ (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex R.side) e = (raw.parent c).direction.opposite :=
+    obtain ⟨e, he⟩ : ∃ e, turnJ (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex R.side) e =
+        (raw.parent c).direction.opposite :=
       ⟨_, Equiv.apply_symm_apply _ _⟩
     rw [← he] at positive position
     obtain ⟨l, hX, hT⟩ := Tile.Construction.Orientation.Projection.positive_faces _ _ _ positive
     rw [Tile.Construction.Family.OwnedFrame.tile_face, GlueLift.liftTile_apply] at hX
-    have hnb : ∀ q, nbr R.position (turnJ (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex R.side) q) =
+    have hnb : ∀ q, nbr R.position (turnJ (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex R.side)
+        q) =
         R.frame.place (nbr (Position.translate
           (cbpStationOrigin R.side R.odd R.word.bits.length R.exit.column.val)
           (Tile.Checker.TreeStock.pos 31 2 0)) q) := by
@@ -353,28 +381,35 @@ theorem return_node (T : Tower raw n) (c : history.NonseedOccurrence) (hc : hist
     by_cases hzp : e = Tile.Construction.Family.SelectKeyedRoute.zp
     · subst hzp
       rw [Tile.Construction.Return.KeyedReturnLinks.head_zp, Option.map_some] at hX
-      have hopp : (turnJ (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex R.side) Tile.Construction.Family.SelectKeyedRoute.zp).opposite =
-          turnJ (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex R.side) Tile.Construction.Family.SelectKeyedRoute.zm :=
-        (Tile.Construction.Family.OwnedFrame.turnJ_opp _ Tile.Construction.Family.SelectKeyedRoute.zp).symm
+      have hopp : (turnJ (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex R.side)
+          Tile.Construction.Family.SelectKeyedRoute.zp).opposite =
+          turnJ (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex R.side)
+              Tile.Construction.Family.SelectKeyedRoute.zm :=
+        (Tile.Construction.Family.OwnedFrame.turnJ_opp _
+            Tile.Construction.Family.SelectKeyedRoute.zp).symm
       rw [hopp, ← Option.some.inj hX] at hT
-      have hc := Tile.Construction.Return.KeyedFibre.star_fibre R.side R.odd R.exit.key (.tailEdge 0) (by decide) _
+      have hc := Tile.Construction.Return.KeyedFibre.star_fibre R.side R.odd R.exit.key
+          (.tailEdge 0) (by decide) _
         stock _ hT
       have hs' : (Tile.Construction.Return.KeyedFibre.σ R.side).symm
-          (turnJ (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex R.side) Tile.Construction.Family.SelectKeyedRoute.zm) =
+          (turnJ (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex R.side)
+              Tile.Construction.Family.SelectKeyedRoute.zm) =
           Tile.Construction.Family.SelectKeyedRoute.zm := Equiv.symm_apply_apply _ _
       rw [Tile.Construction.Return.KeyedFibre.Concl, hs'] at hc
       have hxt : (history.placement c).tile =
           Tile.Construction.Return.KeyedFibre.keyedTile R.side R.odd R.exit.key (.tailRest 0) := by
         rcases hc with ⟨r', hr', hxr⟩ | ⟨-, hz⟩
         · rcases Tile.Construction.Passes.Out.BtermLiftJ.face_spec (.role r') _ _ hr' with ⟨h1, -⟩ | h2
-          · simp only [Tile.Construction.Passes.Out.BtermLiftJ.recvR, Tile.Construction.Passes.Out.BtermLiftJ.RT.role.injEq] at h1
+          · simp only [Tile.Construction.Passes.Out.BtermLiftJ.recvR,
+              Tile.Construction.Passes.Out.BtermLiftJ.RT.role.injEq] at h1
             subst h1
             exact hxr
           · exact absurd h2 (by decide)
         · exact absurd hz (by decide)
       refine ⟨bodyRole R (returnMoves_pos R), ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl,
         Or.inr ⟨hx, rfl, extra_index R hx, rfl⟩⟩, fun _ h => h, ?_⟩
-      obtain ⟨C, hC⟩ := Tile.Construction.Return.KeyedReturnLinks.bodyM_cons (R.word.bits.length - 1)
+      obtain ⟨C, hC⟩ := Tile.Construction.Return.KeyedReturnLinks.bodyM_cons
+          (R.word.bits.length - 1)
       have hb0 : 0 < (bodyM (R.word.bits.length - 1)).length := by rw [hC]; simp
       rw [body_move (bodyRole R (returnMoves_pos R)) rfl hb0]
       dsimp only [bodyRole]

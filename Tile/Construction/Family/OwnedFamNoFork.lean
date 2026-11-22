@@ -15,8 +15,8 @@ namespace containing the PROBE reset-terminal labels (the tail consumer).  It is
 a family that contains no old terminal fork: such a family is unchanged by the seam repair.
 
 Every old fork `oldFork j p` carries the guide label `c43-r1-guide-fork[<p>,PROBE6.…` on its
-guide face (`Tile.Construction.Family.ApexSeamF0GuideFree.oldFork_guide`).  So a v7g family with a stem grammar whose stems
-separate from the two guide heads `forkHeads` contains no old fork
+guide face (`Tile.Construction.Family.ApexSeamF0GuideFree.oldFork_guide`).  So a v7g family with a
+stem grammar whose stems separate from the two guide heads `forkHeads` contains no old fork
 (`oldFork_not_mem_of_grammar`), its installed stock is contained in its v7g stock
 (`installed_sub_old`), and freeness transfers with no seam hypothesis
 (`free_installed_noFork`, `famOwned_noFork`).
@@ -46,7 +46,8 @@ theorem guideFork_headIn (p : Bool) :
 /-- Every old fork presents a label of `forkHeads`. -/
 theorem oldFork_guide_headIn (j : Fin 4) (p : Bool) :
     ∃ d ℓ, oldFork j p d = some ℓ ∧ HeadIn forkHeads ℓ :=
-  ⟨_, _, Tile.Construction.Family.ApexSeamF0GuideFree.oldFork_guide j p, (guideFork_headIn p).append _⟩
+  ⟨_, _, Tile.Construction.Family.ApexSeamF0GuideFree.oldFork_guide j p,
+      (guideFork_headIn p).append _⟩
 
 /-- **A family whose stems separate from the fork guide heads contains no old fork.** -/
 theorem oldFork_not_mem_of_grammar {P : List String} {F : Family String}

@@ -23,7 +23,8 @@ Serial outgoing/final faces take priority over the incoming face, matching
 set_option autoImplicit false
 namespace Tile.Construction.Prefix.SealLN
 open Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Spelling Tile.Construction.Prefix.StationRouteReceivers
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.PrefixStructuralReader
+open Tile.Construction.Prefix.Spelling Tile.Construction.Prefix.StationRouteReceivers
 open Tile.Construction.Prefix.NativeReturn (Pt toward)
 open Tile.Construction.Prefix.Guide (polyline)
 
@@ -127,7 +128,8 @@ def family : Tile.Construction.Family.Family String := recipe.family
 theorem mem_stock_iff (t : PhysicalTile 3 String) :
     t ∈ family.stock ↔ ∃ r : Role, faces r = t := by
   change t ∈ recipe.family.stock ↔ _
-  rw [Tile.Construction.Prefix.Index.Recipe.family_stock, Tile.Construction.Prefix.Index.Recipe.mem_stock_iff]
+  rw [Tile.Construction.Prefix.Index.Recipe.family_stock,
+      Tile.Construction.Prefix.Index.Recipe.mem_stock_iff]
   rfl
 
 private theorem prefix_char (k : Nat) (pre tail : String)

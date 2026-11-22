@@ -9,11 +9,11 @@ import Lean.Elab.Tactic
 /-!
 # Separation of literal stems from literal heads, from the first differing character
 
-`Tile.Construction.Family.OwnedCore.Sep p H` says that the stem `p` is prefix-incomparable with every head of `H`.
-For character lists this is the same as `Clash`: the two lists differ at a position below both
-lengths. A clash is inherited by all extensions of both sides (`clash_ext`), so a stem with a
-literal tag `t` (`p = t ++ r`) separates from `H` as soon as `t` clashes with every head
-(`sep_of_tag`), and the rest `r` is never spelled.
+`Tile.Construction.Family.OwnedCore.Sep p H` says that the stem `p` is prefix-incomparable with
+every head of `H`. For character lists this is the same as `Clash`: the two lists differ at a
+position below both lengths. A clash is inherited by all extensions of both sides (`clash_ext`), so
+a stem with a literal tag `t` (`p = t ++ r`) separates from `H` as soon as `t` clashes with every
+head (`sep_of_tag`), and the rest `r` is never spelled.
 
 `sep_all_of_lists` takes the stems and heads decoded once to character lists; the remaining
 check compares character literals only, up to the first difference. The tactic `stem_sep`

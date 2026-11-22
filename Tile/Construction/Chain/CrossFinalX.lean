@@ -40,12 +40,16 @@ theorem final_local_x (n : ℕ) (side : Fin 4) (s : Site) (i : ℤ)
     q 0 = u.1 := by
   rcases hs with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
     fin_cases side <;>
-    simp [Tile.Construction.Chain.RetentionCommit.face, Tile.Construction.Chain.RetentionCommit.faceIdx,
+    simp [Tile.Construction.Chain.RetentionCommit.face,
+        Tile.Construction.Chain.RetentionCommit.faceIdx,
       Tile.Construction.Chain.RetentionCommit.recv, Tile.Construction.Chain.RetentionCommit.dirOf,
       Tile.Construction.Chain.RetentionHome.leg, Tile.Construction.Chain.RetentionHome.Leg.place,
-      Tile.Construction.Model.Scale.rot, Tile.Construction.Model.Scale.rot1, Tile.Construction.Intake.Lane.lanePt,
-      Tile.Construction.Model.ServiceInstallLayout.rotSide, Tile.Construction.Model.ServiceInstallLayout.gX,
-      Tile.Construction.Model.ServiceInstallLayout.gY, Tile.Construction.Model.Scale.px] at hcoord <;>
+      Tile.Construction.Model.Scale.rot, Tile.Construction.Model.Scale.rot1,
+          Tile.Construction.Intake.Lane.lanePt,
+      Tile.Construction.Model.ServiceInstallLayout.rotSide,
+          Tile.Construction.Model.ServiceInstallLayout.gX,
+      Tile.Construction.Model.ServiceInstallLayout.gY, Tile.Construction.Model.Scale.px]
+          at hcoord <;>
     omega
 
 end Tile.Construction.Chain.CrossFinalX

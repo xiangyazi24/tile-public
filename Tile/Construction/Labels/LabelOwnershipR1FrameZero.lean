@@ -42,7 +42,8 @@ def sourceAllows (e : Direction 3) (l : String) : Prop :=
       Emits Tile.Construction.FrameZero.Core.coreFamily e l
 
 /-- Each source generator satisfies its own face-indexed emission grammar. -/
-private theorem emits_sound (F : Tile.Construction.Family.Family String) : F.FaceLabelsIn (Emits F) := by
+private theorem emits_sound (F : Tile.Construction.Family.Family String) :
+    F.FaceLabelsIn (Emits F) := by
   intro i e l h
   exact ⟨i, h⟩
 
@@ -66,7 +67,8 @@ theorem base_sound : Tile.Construction.FrameZero.Z10BStructural.base.FaceLabelsI
 suffix exactly one source label. It preserves face-sensitive source roles. -/
 def allows (j : Fin 4) (e : Direction 3) (l : String) : Prop :=
   ∃ a : String,
-    sourceAllows ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow j.val)).symm e) a ∧
+    sourceAllows ((Tile.Construction.Family.FrameAction.dirPerm
+        (Tile.Construction.Native.QT.rhoPow j.val)).symm e) a ∧
       Tile.Construction.Frames.Frozen.label j a = l
 
 /-- Every installed frame obeys the transported source grammar. The proof
@@ -75,7 +77,8 @@ theorem installed_sound (j : Fin 4) :
     (Tile.Construction.Labels.Inventory.r5Inventory.family (.z10b j)).FaceLabelsIn (allows j) := by
   intro i e l h
   change (Tile.Construction.FrameZero.Z10BStructural.base.gen i
-    ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow j.val)).symm e)).map
+    ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow j.val)).symm
+        e)).map
       (Tile.Construction.Frames.Frozen.label j) = some l at h
   obtain ⟨a, ha, hl⟩ := Option.map_eq_some_iff.mp h
   exact ⟨a, base_sound i _ a ha, hl⟩

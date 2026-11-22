@@ -21,15 +21,18 @@ open Tile.Checker.FiniteSingletonTrace
 open Tile.Construction.Prefix.Guide
 open Tile.Construction.Prefix.NativeReturn (Pt toward)
 open Tile.Construction.Prefix.PolylineAdjacency Tile.Construction.Prefix.PathGeometry
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PostLoRoute
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PostLoRoute
 open Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Station
-open Tile.Construction.Prefix.Store Tile.Construction.Prefix.NativeReturn Tile.Construction.Prefix.StationShift
+open Tile.Construction.Prefix.Store Tile.Construction.Prefix.NativeReturn
+open Tile.Construction.Prefix.StationShift
 open Tile.Construction.Prefix.Tail Tile.Construction.Prefix.OddCoverage
 open Tile.Construction.Prefix.StoreRoute Tile.Construction.Prefix.ReturnPath
 open Tile.Construction.Prefix.ResetReceivers
 open Tile.Construction.Prefix.OddContinuation
 open Tile.Construction.Prefix.ReaderSchedule Tile.Construction.Prefix.StoreSchedule
-open Tile.Construction.Prefix.StoreExit Tile.Construction.Prefix.DoubleSchedule Tile.Construction.Prefix.ReturnOrder
+open Tile.Construction.Prefix.StoreExit Tile.Construction.Prefix.DoubleSchedule
+open Tile.Construction.Prefix.ReturnOrder
 
 private theorem guide_goodSegments :
     GoodSegments (guideCorners.zip guideCorners.tail) := by decide
@@ -280,7 +283,8 @@ private theorem marker_noGuideEdge (next : State) (i : Fin 90) :
 private theorem backwrite_noGuideEdge (i : Fin 534) :
     NoGuideEdge (Tile.Construction.Prefix.Backwrite.backwriteTile i) := by
   intro d
-  unfold Tile.Construction.Prefix.Backwrite.backwriteTile Tile.Construction.Prefix.Backwrite.incoming
+  unfold Tile.Construction.Prefix.Backwrite.backwriteTile
+      Tile.Construction.Prefix.Backwrite.incoming
     Tile.Construction.Prefix.Backwrite.outgoing
   split_ifs <;> rfl
 
@@ -888,12 +892,17 @@ set_option backward.isDefEq.respectTransparency false in
 private theorem backwrite_last_position :
     (backwriteCell 533).1 = pos 8 1 (-1) := by
   have hp : Tile.Construction.Prefix.Backwrite.backwritePoint 533 = (8,1,-1) := by
-    unfold Tile.Construction.Prefix.Backwrite.backwritePoint Tile.Construction.Prefix.Backwrite.backwritePoints
+    unfold Tile.Construction.Prefix.Backwrite.backwritePoint
+        Tile.Construction.Prefix.Backwrite.backwritePoints
     simp only [List.getElem_append,List.length_append,
-      Tile.Construction.Prefix.Backwrite.part0_length,Tile.Construction.Prefix.Backwrite.part1_length,
-      Tile.Construction.Prefix.Backwrite.part2_length,Tile.Construction.Prefix.Backwrite.part3_length,
-      Tile.Construction.Prefix.Backwrite.part4_length,Tile.Construction.Prefix.Backwrite.part5_length,
-      Tile.Construction.Prefix.Backwrite.part6_length,Tile.Construction.Prefix.Backwrite.part7_length]
+      Tile.Construction.Prefix.Backwrite.part0_length,
+          Tile.Construction.Prefix.Backwrite.part1_length,
+      Tile.Construction.Prefix.Backwrite.part2_length,
+          Tile.Construction.Prefix.Backwrite.part3_length,
+      Tile.Construction.Prefix.Backwrite.part4_length,
+          Tile.Construction.Prefix.Backwrite.part5_length,
+      Tile.Construction.Prefix.Backwrite.part6_length,
+          Tile.Construction.Prefix.Backwrite.part7_length]
     decide
   simp [backwriteCell,hp]
 

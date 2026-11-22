@@ -58,7 +58,8 @@ private theorem nonfirst_corners_y_lower (v : Int) (bit final : Bool)
     simp only [Tile.Construction.Passes.Delay.DepositRepairGeometry.translate]
     omega
   have hhead :
-      ∀ q ∈ ([(31,2,0),(32,2,0)] : List Tile.Construction.Passes.Fan.StructuralGuide.Pt), 2 ≤ q.2.1 := by
+      ∀ q ∈ ([(31,2,0),(32,2,0)] : List Tile.Construction.Passes.Fan.StructuralGuide.Pt), 2 ≤
+          q.2.1 := by
     decide
   have hdet :
       ∀ q ∈
@@ -100,7 +101,8 @@ theorem repaired_points_nonfirst_y_lower
       ∀ r ∈ corners v bit false final, 2 ≤ r.2.1 :=
     nonfirst_corners_y_lower v bit final hv0
   have hp :
-      ∀ r ∈ Tile.Construction.Passes.Fan.StructuralGuide.polyline (cleanCorners (corners v bit false final)),
+      ∀ r ∈ Tile.Construction.Passes.Fan.StructuralGuide.polyline
+          (cleanCorners (corners v bit false final)),
         31 ≤ r.1 ∧ r.1 ≤ 52 ∧ 2 ≤ r.2.1 ∧ r.2.1 ≤ 24 := by
     apply Tile.Construction.Passes.Delay.StageGeometry.polyline_xy_bounds
     intro r hr
@@ -132,11 +134,13 @@ private theorem early_corners_y_upper (v : Int) (bit : Bool) (hv : v ≤ 2) :
     simp only [Tile.Construction.Passes.Delay.DepositRepairGeometry.translate]
     omega
   have hhead :
-      ∀ q ∈ ([(31,2,0),(32,2,0)] : List Tile.Construction.Passes.Fan.StructuralGuide.Pt), q.2.1 ≤ 8 := by
+      ∀ q ∈ ([(31,2,0),(32,2,0)] : List Tile.Construction.Passes.Fan.StructuralGuide.Pt), q.2.1 ≤
+          8 := by
     decide
   have hdet :
       ∀ q ∈
-        ([(46,v+4+1,3),(46,v+4+1,1),(46,v+4,1)] : List Tile.Construction.Passes.Fan.StructuralGuide.Pt),
+        ([(46,v+4+1,3),(46,v+4+1,1),(46,v+4,1)] :
+            List Tile.Construction.Passes.Fan.StructuralGuide.Pt),
           q.2.1 ≤ 8 := by
     simp
     omega
@@ -180,7 +184,8 @@ theorem repaired_points_early_y_upper
       ∀ r ∈ corners v bit false false, r.2.1 ≤ 8 :=
     early_corners_y_upper v bit hv
   have hp :
-      ∀ r ∈ Tile.Construction.Passes.Fan.StructuralGuide.polyline (cleanCorners (corners v bit false false)),
+      ∀ r ∈ Tile.Construction.Passes.Fan.StructuralGuide.polyline
+          (cleanCorners (corners v bit false false)),
         31 ≤ r.1 ∧ r.1 ≤ 52 ∧ -12 ≤ r.2.1 ∧ r.2.1 ≤ 8 := by
     apply Tile.Construction.Passes.Delay.StageGeometry.polyline_xy_bounds
     intro r hr
@@ -338,7 +343,8 @@ theorem at_delay_source_data
           Tile.Construction.Passes.Out.OutgoingSource.RunKind.delay.injEq] using hk.symm
       subst r
       have hlen := hA.2.2.1
-      change (Tile.Construction.Passes.Delay.Word.stageRow run.original.bits run.generation).length = _ at hlen
+      change (Tile.Construction.Passes.Delay.Word.stageRow run.original.bits
+          run.generation).length = _ at hlen
       rw [Tile.Construction.Passes.Delay.Word.stageRow_length] at hlen
       refine ⟨hframe,hg,hlen,?_,hG⟩
       rw [hw]
@@ -530,7 +536,8 @@ private theorem station_coordinate (run : DelayRun)
     atlasSite run (Position.translate
        (columnOrigin run.word.bits.length c.val) q) =
       Position.translate
-        (Tile.Construction.Passes.Delay.Stage.ofs (-32 * ((run.original.bits.length - 1 - c.val : Nat) : Int))
+        (Tile.Construction.Passes.Delay.Stage.ofs (-32 * ((run.original.bits.length - 1 - c.val :
+            Nat) : Int))
           (17 * (run.generation : Int))) q := by
   rw [origin_coords]
   have hl := source_length run
@@ -559,7 +566,8 @@ private theorem bitRun_at {State : Type}
       | succ c =>
           have hc' : c < bs.length := by simpa only [List.length_cons,Nat.succ_lt_succ_iff] using hc
           have hh := ih (δ s b).2 c hc'
-          simpa [bitRun, Tile.Construction.Passes.Out.OutgoingSource.controlAt, List.take_succ_cons] using hh
+          simpa [bitRun, Tile.Construction.Passes.Out.OutgoingSource.controlAt, List.take_succ_cons]
+              using hh
 
 /-- The next-stage row, at *this actual column*, is precisely the
     installed transition's written bit. No free output agreement. -/
@@ -626,10 +634,12 @@ theorem station_to_StCell
   have hpos : u.1 ∈
       Tile.Construction.Passes.Delay.Positions.stationPositions run.parity b (delta s b).1 := by
     have hmem : u.1 ∈
-        ((Tile.Construction.Passes.Delay.Station.stationPiece run.mode run.parity s b).map Prod.fst) :=
+        ((Tile.Construction.Passes.Delay.Station.stationPiece run.mode run.parity s b).map
+            Prod.fst) :=
       List.mem_map_of_mem hu
     have he := Tile.Construction.Passes.Delay.Positions.localMoves_positions run.mode run.parity s b
-    change (Tile.Construction.Passes.Delay.Station.stationPiece run.mode run.parity s b).map Prod.fst = _ at he
+    change (Tile.Construction.Passes.Delay.Station.stationPiece run.mode run.parity s b).map
+        Prod.fst = _ at he
     rw [he] at hmem
     exact hmem
   obtain ⟨br,bw⟩ := station_read_write run c
@@ -639,8 +649,10 @@ theorem station_to_StCell
     u.1, ?_, ?_⟩
   · change u.1 ∈ Tile.Construction.Passes.Delay.Positions.stationPositions
       (Tile.Construction.Passes.Delay.Stage.par run.entryParity run.generation)
-      (Tile.Construction.Passes.Delay.Stage.rowBit run.original.bits run.generation (run.original.bits.length-1-c.val))
-      (Tile.Construction.Passes.Delay.Stage.rowBit run.original.bits (run.generation+1) (run.original.bits.length-1-c.val))
+      (Tile.Construction.Passes.Delay.Stage.rowBit run.original.bits run.generation
+          (run.original.bits.length-1-c.val))
+      (Tile.Construction.Passes.Delay.Stage.rowBit run.original.bits (run.generation+1)
+          (run.original.bits.length-1-c.val))
     rw [← source_parity run,br,bw]
     exact hpos
   · exact station_coordinate run c u.1
@@ -677,7 +689,8 @@ private theorem old_prefix_atlas (run : DelayRun)
     (m : LMove)
     (hm : m ∈ prefixPiece run.mode run.parity run.key
       (32*(run.word.bits.length : Int)-1) 0) :
-    Tile.Construction.Passes.Delay.Stage.PreCell run.original.bits run.generation (atlasSite run m.1) := by
+    Tile.Construction.Passes.Delay.Stage.PreCell run.original.bits run.generation
+        (atlasSite run m.1) := by
   have hh := Tile.Construction.Passes.Delay.ReturnParents.prefixPiece_shift
     run.mode run.parity run.key
     (32*(run.word.bits.length : Int)-1)
@@ -714,7 +727,8 @@ private theorem old_fork_atlas (run : DelayRun)
       omega
     rw [hx]
     funext d
-    fin_cases d <;> simp [atlasSite,Tile.Construction.Passes.Delay.Stage.ofs,Position.translate_apply,pos] <;> omega
+    fin_cases d <;> simp [atlasSite,Tile.Construction.Passes.Delay.Stage.ofs,
+                        Position.translate_apply,pos] <;> omega
 
 /-- Source segment at j=i+1, in the old retained reversed index sequence.
     Its old first flag is exactly the atlas i=0 flag. -/
@@ -779,9 +793,12 @@ private theorem old_rest_atlas (run : DelayRun)
           (32*((i+1 : Nat) : Int)-1) 0) ++
       headPiece run.mode run.parity run.key
         (nextLaunch run.mode run.parity run.key) (-1) 0)) :
-    Tile.Construction.Passes.Delay.Stage.PreCell run.original.bits run.generation (atlasSite run m.1) ∨
-    Tile.Construction.Passes.Delay.Stage.SegCell run.original.bits run.generation (atlasSite run m.1) ∨
-    Tile.Construction.Passes.Delay.Stage.HeadCell run.original.bits run.generation (atlasSite run m.1) := by
+    Tile.Construction.Passes.Delay.Stage.PreCell run.original.bits run.generation
+        (atlasSite run m.1) ∨
+    Tile.Construction.Passes.Delay.Stage.SegCell run.original.bits run.generation
+        (atlasSite run m.1) ∨
+    Tile.Construction.Passes.Delay.Stage.HeadCell run.original.bits run.generation
+        (atlasSite run m.1) := by
   simp only [List.mem_append,List.mem_singleton] at hm
   rcases hm with (rfl | hm) | hm
   · exact Or.inl (old_fork_atlas run hL hcont)
@@ -799,14 +816,18 @@ private theorem continue_atlas (run : DelayRun)
     (m : LMove)
     (hm : m ∈ continuingPiece run.mode run.parity run.key
       0 0 run.word.bits.length) :
-    Tile.Construction.Passes.Delay.Stage.PreCell run.original.bits run.generation (atlasSite run m.1) ∨
-    Tile.Construction.Passes.Delay.Stage.SegCell run.original.bits run.generation (atlasSite run m.1) ∨
-    Tile.Construction.Passes.Delay.Stage.HeadCell run.original.bits run.generation (atlasSite run m.1) := by
+    Tile.Construction.Passes.Delay.Stage.PreCell run.original.bits run.generation
+        (atlasSite run m.1) ∨
+    Tile.Construction.Passes.Delay.Stage.SegCell run.original.bits run.generation
+        (atlasSite run m.1) ∨
+    Tile.Construction.Passes.Delay.Stage.HeadCell run.original.bits run.generation
+        (atlasSite run m.1) := by
   rcases Tile.Construction.Passes.Delay.Cube.mem_continuing run.mode run.parity
       run.key run.word.bits.length hm with hp | hr
   · exact Or.inl (old_prefix_atlas run hL hcont m (by
       simpa [sub_eq_add_neg,add_comm,add_left_comm,add_assoc] using hp))
-  · exact old_rest_atlas run hL hcont m (by simpa [sub_eq_add_neg,add_comm,add_left_comm,add_assoc] using hr)
+  · exact old_rest_atlas run hL hcont m (by simpa [sub_eq_add_neg,add_comm,add_left_comm,add_assoc]
+                                              using hr)
 
 /-- The *entire actual idle route* is included in the old atlas.
     This is not a claim about any repaired deposit prefix. -/
@@ -852,7 +873,9 @@ theorem delayTail_to_RoundCell
   obtain ⟨u,hu,rfl⟩ := List.mem_map.mp hm
   rw [Tile.Construction.Passes.Delay.Cube.drop_continuing] at hu
   have hL : 0 < run.word.bits.length := by rw [source_length]; have := hw.2; omega
-  have hh := old_rest_atlas run hL continuing u (by simpa [sub_eq_add_neg,add_comm,add_left_comm,add_assoc] using hu)
+  have hh := old_rest_atlas run hL continuing u (by simpa
+                                                      [sub_eq_add_neg,add_comm,add_left_comm,
+                                                      add_assoc] using hu)
   right; left
   exact ⟨hlt,hh⟩
 
@@ -915,7 +938,8 @@ private theorem next_atlas_eq (run : DelayRun) (m t : SMove)
     atlasSite run m.1 = atlasSite run.next t.1 := by
   change (run.entryFrame.shift (pos 0 (17*(run.generation:Int)) 0)).place m.1 =
     (run.entryFrame.shift (pos 0 (17*((run.generation+1:Nat):Int)) 0)).place t.1 at he
-  rw [Tile.Construction.Tower.PredSeams.frame_shift_place,Tile.Construction.Tower.PredSeams.frame_shift_place] at he
+  rw [Tile.Construction.Tower.PredSeams.frame_shift_place,
+      Tile.Construction.Tower.PredSeams.frame_shift_place] at he
   have hp := place_inj run.entryFrame he
   have hlen : run.next.word.bits.length = run.word.bits.length := by
     rw [source_length,source_length]
@@ -925,7 +949,8 @@ private theorem next_atlas_eq (run : DelayRun) (m t : SMove)
   funext d
   have hd := congrFun hp d
   fin_cases d <;>
-    simp [Tile.Construction.Passes.Delay.Stage.ofs,pos,Position.translate_apply,DelayRun.next] at * <;> omega
+    simp [Tile.Construction.Passes.Delay.Stage.ofs,pos,Position.translate_apply,DelayRun.next]
+        at * <;> omega
 
 /-- Retained old components of two actual consecutive DELAY passes are
 position-disjoint. The original edge, At and exact emitted memberships supply
@@ -947,7 +972,8 @@ theorem adjacent_old_positions_ne
   subst f
   subst f'
   have hlt := Tile.Construction.Passes.Delay.Generation.lt_of_continuing run hw hg hc
-  have hg' : run.next.generation ≤ Tile.Construction.Passes.Delay.Stage.lastPass run.original.bits := by
+  have hg' : run.next.generation ≤ Tile.Construction.Passes.Delay.Stage.lastPass
+      run.original.bits := by
     change run.generation+1 ≤ _
     exact hlt
   have hw' : Tile.Construction.Passes.Delay.Generation.Stoppable run.next.original.bits := hw
@@ -956,7 +982,8 @@ theorem adjacent_old_positions_ne
   intro he
   have he' := next_atlas_eq run m t (by simpa only [next_frame] using he)
   rw [← he'] at hb
-  exact Tile.Construction.Passes.Delay.Stage.round_apart hw.1 hw.2 (by change run.generation < run.generation+1; omega)
+  exact Tile.Construction.Passes.Delay.Stage.round_apart hw.1 hw.2
+      (by change run.generation < run.generation+1; omega)
     hg' ha hb
 
 #check adjacent_old_positions_ne
@@ -971,14 +998,16 @@ private theorem round_y_lower (run : DelayRun)
     (hw : Tile.Construction.Passes.Delay.Generation.Stoppable run.original.bits)
     (hg : run.generation ≤ Tile.Construction.Passes.Delay.Stage.lastPass run.original.bits)
     (hpos : 0 < run.generation) (c : Position 3)
-    (hc : Tile.Construction.Passes.Delay.Stage.RoundCell run.entryParity run.original.bits run.generation c) :
+    (hc : Tile.Construction.Passes.Delay.Stage.RoundCell run.entryParity run.original.bits
+        run.generation c) :
     17*(run.generation:Int)-1 ≤ c 1 := by
   have tr (k : Nat) (q : Position 3)
       (he : c = Position.translate (Tile.Construction.Passes.Delay.Stage.ofs (-32*(k:Int))
         (17*(run.generation:Int))) q) (hy : -1 ≤ q 1) :
       17*(run.generation:Int)-1 ≤ c 1 := by
     have hh := congrFun he (1 : Fin 3)
-    simp [Tile.Construction.Passes.Delay.Stage.ofs,Tile.Checker.TreeStock.pos,Position.translate_apply] at hh
+    simp [Tile.Construction.Passes.Delay.Stage.ofs,Tile.Checker.TreeStock.pos,
+        Position.translate_apply] at hh
     omega
   rcases hc with hs | hr
   · obtain ⟨k,hk,q,hq,he⟩ := hs
@@ -989,7 +1018,8 @@ private theorem round_y_lower (run : DelayRun)
         (Tile.Construction.Passes.Delay.Stage.passState run.original.bits run.generation) q hq
       have hy := Tile.Construction.Passes.Delay.Stage.pre_ylo hw.1 hw.2 hg (by omega)
       have hqlo := hb.2.2.1
-      change (if (Tile.Construction.Passes.Delay.Word.passKey run.original.bits run.generation).first
+      change (if (Tile.Construction.Passes.Delay.Word.passKey run.original.bits
+          run.generation).first
         then (-15:Int) else -1) ≤ q 1 at hqlo
       exact tr 0 q he (hy.trans hqlo)
     · obtain ⟨k,hk,q,hq,he⟩ := hseg
@@ -1027,7 +1057,8 @@ private theorem new_move_nonfirst_y_lower (run : DelayRun)
     unfold Tile.Construction.Passes.Delay.DepositRepairStock.newPoints
     rw [hk']
   let q := Tile.Construction.Passes.Delay.StructuralRoutePrefix.point
-    (Tile.Construction.Passes.Delay.DepositRepairStock.newPoints (depositParams run ⟨ph,bit,false,final,hkey⟩)) i
+    (Tile.Construction.Passes.Delay.DepositRepairStock.newPoints
+        (depositParams run ⟨ph,bit,false,final,hkey⟩)) i
   have hq0 : q ∈ Tile.Construction.Passes.Delay.DepositRepairStock.newPoints
       (depositParams run ⟨ph,bit,false,final,hkey⟩) := List.getElem_mem i.isLt
   have hq : q ∈ Tile.Construction.Passes.Delay.DepositRepairGeometry.points ph bit false final :=
@@ -1077,7 +1108,8 @@ old components are included, with their complete source tiles unchanged. -/
 theorem gap_two_piece_positions_ne
     {n : Nat} {root : Dispatch.Root} {bay : Fin 3} {s idx i : Nat}
     (run : DelayRun) (f : NativeFrame)
-    (hA : Tile.Construction.Passes.Out.OutgoingEnvelope.At n root bay s idx i ⟨run.word,.delay run⟩ f)
+    (hA : Tile.Construction.Passes.Out.OutgoingEnvelope.At n root bay s idx i ⟨run.word,.delay run⟩
+        f)
     (hn : Tile.Construction.Arm.Passes.passNext ⟨run.word,.delay run⟩ f =
       some (.outgoing ⟨run.next.word,.delay run.next⟩ run.next.frame))
     (hn' : Tile.Construction.Arm.Passes.passNext ⟨run.next.word,.delay run.next⟩ run.next.frame =
@@ -1091,9 +1123,11 @@ theorem gap_two_piece_positions_ne
   have hc := continuing_of_delay_next run run.next f run.next.frame hn
   have hc' := continuing_of_delay_next run.next run.next.next run.next.frame run.next.next.frame hn'
   have hlt := Tile.Construction.Passes.Delay.Generation.lt_of_continuing run hw hg hc
-  have hg' : run.next.generation ≤ Tile.Construction.Passes.Delay.Stage.lastPass run.original.bits := hlt
+  have hg' : run.next.generation ≤ Tile.Construction.Passes.Delay.Stage.lastPass
+      run.original.bits := hlt
   have hlt' := Tile.Construction.Passes.Delay.Generation.lt_of_continuing run.next hw hg' hc'
-  have hg'' : run.next.next.generation ≤ Tile.Construction.Passes.Delay.Stage.lastPass run.original.bits := hlt'
+  have hg'' : run.next.next.generation ≤ Tile.Construction.Passes.Delay.Stage.lastPass
+      run.original.bits := hlt'
   have hly := later_piece_y_lower run.next.next hw hg''
     (by change 0 < run.generation+1+1; omega) Q hQ _ t ht
   have hL : 1 ≤ run.word.bits.length := by
@@ -1102,13 +1136,17 @@ theorem gap_two_piece_positions_ne
     omega
   have hctx := Tile.Construction.Arm.Passes.pass_context ⟨run.word,.delay run⟩
     (by intro r hr; cases RunKind.delay.inj hr; rfl) P hP
-  have hb := Tile.Construction.Passes.Delay.Cube.delay_moves_box P run (congrArg RunContext.kind hctx) hL _ hm
+  have hb := Tile.Construction.Passes.Delay.Cube.delay_moves_box P run
+      (congrArg RunContext.kind hctx) hL _ hm
   have huy : m.1 1 ≤ 25 := hb.2.2.2.1
   intro he
   rw [hf] at he
-  change (run.entryFrame.shift (Tile.Checker.TreeStock.pos 0 (17*(run.generation:Int)) 0)).place m.1 =
-    (run.entryFrame.shift (Tile.Checker.TreeStock.pos 0 (17*((run.generation+1+1:Nat):Int)) 0)).place t.1 at he
-  rw [Tile.Construction.Tower.PredSeams.frame_shift_place,Tile.Construction.Tower.PredSeams.frame_shift_place] at he
+  change (run.entryFrame.shift (Tile.Checker.TreeStock.pos 0 (17*(run.generation:Int)) 0)).place
+      m.1 =
+    (run.entryFrame.shift (Tile.Checker.TreeStock.pos 0 (17*((run.generation+1+1:Nat):Int))
+        0)).place t.1 at he
+  rw [Tile.Construction.Tower.PredSeams.frame_shift_place,
+      Tile.Construction.Tower.PredSeams.frame_shift_place] at he
   have hp := LegacyAtlas.place_inj run.entryFrame he
   have hy := congrFun hp (1 : Fin 3)
   simp [Tile.Checker.TreeStock.pos] at hy
@@ -1123,7 +1161,8 @@ have disjoint positions, including both repaired N and retained S/B pieces. -/
 theorem gap_two_positions_disjoint
     {n : Nat} {root : Dispatch.Root} {bay : Fin 3} {s idx i : Nat}
     (run : DelayRun) (f : NativeFrame)
-    (hA : Tile.Construction.Passes.Out.OutgoingEnvelope.At n root bay s idx i ⟨run.word,.delay run⟩ f)
+    (hA : Tile.Construction.Passes.Out.OutgoingEnvelope.At n root bay s idx i ⟨run.word,.delay run⟩
+        f)
     (hn : Tile.Construction.Arm.Passes.passNext ⟨run.word,.delay run⟩ f =
       some (.outgoing ⟨run.next.word,.delay run.next⟩ run.next.frame))
     (hn' : Tile.Construction.Arm.Passes.passNext ⟨run.next.word,.delay run.next⟩ run.next.frame =
@@ -1131,7 +1170,8 @@ theorem gap_two_positions_disjoint
     List.Disjoint
       (((Tile.Construction.Arm.Passes.passPieces ⟨run.word,.delay run⟩).flatMap fun P =>
         Tile.Construction.Intake.DeliveryMoves.placed f (P.moves f.turn)).map Prod.fst)
-      (((Tile.Construction.Arm.Passes.passPieces ⟨run.next.next.word,.delay run.next.next⟩).flatMap fun Q =>
+      (((Tile.Construction.Arm.Passes.passPieces ⟨run.next.next.word,.delay run.next.next⟩).flatMap
+          fun Q =>
         Tile.Construction.Intake.DeliveryMoves.placed run.next.next.frame
           (Q.moves run.next.next.frame.turn)).map Prod.fst) := by
   intro x hx hx'
@@ -1161,7 +1201,8 @@ private theorem station_east_y (p : Parity) (b w : Bool) :
   have hg : ∀ q ∈ Tile.Construction.Passes.Delay.Positions.guidePositions, 1 ≤ q 1 ∧ q 1 ≤ 9 := by
     decide
   intro q hq hx
-  simp only [Tile.Construction.Passes.Delay.Positions.stationPositions,List.mem_append,List.mem_singleton,
+  simp only [Tile.Construction.Passes.Delay.Positions.stationPositions,List.mem_append,
+      List.mem_singleton,
     or_assoc] at hq
   rcases hq with hq | hq | hq | hq | hq
   · have := hr q hq; omega
@@ -1186,21 +1227,25 @@ generation lie below y=19. The old final gate is excluded by the actual bound. -
 private theorem round_right_y_upper (run : DelayRun)
     (hg : run.generation < Tile.Construction.Passes.Delay.Stage.lastPass run.original.bits)
     (c : Position 3)
-    (hc : Tile.Construction.Passes.Delay.Stage.RoundCell run.entryParity run.original.bits run.generation c)
+    (hc : Tile.Construction.Passes.Delay.Stage.RoundCell run.entryParity run.original.bits
+        run.generation c)
     (hx : 31 ≤ c 0) : c 1 ≤ 17*(run.generation:Int)+18 := by
   have tr (k : Nat) (q : Position 3)
       (he : c = Position.translate (Tile.Construction.Passes.Delay.Stage.ofs (-32*(k:Int))
         (17*(run.generation:Int))) q) (hy : q 1 ≤ 18) :
       c 1 ≤ 17*(run.generation:Int)+18 := by
     have hh := congrFun he (1 : Fin 3)
-    simp [Tile.Construction.Passes.Delay.Stage.ofs,Tile.Checker.TreeStock.pos,Position.translate_apply] at hh
+    simp [Tile.Construction.Passes.Delay.Stage.ofs,Tile.Checker.TreeStock.pos,
+        Position.translate_apply] at hh
     omega
   rcases hc with hs | hr
   · obtain ⟨k,hk,q,hq,he⟩ := hs
     have hb := Tile.Construction.Passes.Delay.StageBoxes.station_rect _ _ _ q hq
-    simp only [Tile.Construction.Passes.Delay.StageBoxes.InRect,Tile.Construction.Passes.Delay.StageBoxes.stationRect] at hb
+    simp only [Tile.Construction.Passes.Delay.StageBoxes.InRect,
+        Tile.Construction.Passes.Delay.StageBoxes.stationRect] at hb
     have hcx := congrFun he (0 : Fin 3)
-    simp [Tile.Construction.Passes.Delay.Stage.ofs,Tile.Checker.TreeStock.pos,Position.translate_apply] at hcx
+    simp [Tile.Construction.Passes.Delay.Stage.ofs,Tile.Checker.TreeStock.pos,
+        Position.translate_apply] at hcx
     have heast : q 0 = 31 := by omega
     have hy := station_east_y _ _ _ q hq heast
     exact tr k q he (by omega)
@@ -1212,18 +1257,23 @@ private theorem round_right_y_upper (run : DelayRun)
     · obtain ⟨k,hk,q,hq,he⟩ := hseg
       have hb := Tile.Construction.Passes.Delay.StageBoxes.segment_rect (decide (k=0)) q
         (by by_cases hk0 : k=0 <;> simpa [hk0,segGeomF,segGeomM] using hq)
-      simp only [Tile.Construction.Passes.Delay.StageBoxes.InRect,Tile.Construction.Passes.Delay.StageBoxes.segmentRect] at hb
+      simp only [Tile.Construction.Passes.Delay.StageBoxes.InRect,
+          Tile.Construction.Passes.Delay.StageBoxes.segmentRect] at hb
       have hcx := congrFun he (0 : Fin 3)
-      simp [Tile.Construction.Passes.Delay.Stage.ofs,Tile.Checker.TreeStock.pos,Position.translate_apply] at hcx
+      simp [Tile.Construction.Passes.Delay.Stage.ofs,Tile.Checker.TreeStock.pos,
+          Position.translate_apply] at hcx
       have hk0 : k=0 := by omega
       subst k
-      have hq' : q ∈ Tile.Construction.Passes.Delay.SegmentGeometry.segmentPositions true := by simpa using hq
+      have hq' : q ∈ Tile.Construction.Passes.Delay.SegmentGeometry.segmentPositions true := by
+          simpa using hq
       exact tr 0 q he (first_segment_y_upper q hq')
     · obtain ⟨q,hq,he⟩ := hhead
       have hb := Tile.Construction.Passes.Delay.StageBoxes.head_rect q hq
-      simp only [Tile.Construction.Passes.Delay.StageBoxes.InRect,Tile.Construction.Passes.Delay.StageBoxes.headRect] at hb
+      simp only [Tile.Construction.Passes.Delay.StageBoxes.InRect,
+          Tile.Construction.Passes.Delay.StageBoxes.headRect] at hb
       have hcx := congrFun he (0 : Fin 3)
-      simp [Tile.Construction.Passes.Delay.Stage.ofs,Tile.Checker.TreeStock.pos,Position.translate_apply] at hcx
+      simp [Tile.Construction.Passes.Delay.Stage.ofs,Tile.Checker.TreeStock.pos,
+          Position.translate_apply] at hcx
       omega
     · omega
 
@@ -1237,7 +1287,8 @@ private theorem new_move_y_transfer (run : DelayRun)
     (dep : ∃ ph bit first final, run.key = .deposit ph bit first final)
     (hL : 0 < run.word.bits.length) (j : Fin 4) (m : StringMove)
     (hm : m ∈ (SourcePiece.delayNew run dep).moves j) (P : Int → Prop)
-    (h : ∀ q ∈ Tile.Construction.Passes.Delay.DepositRepairStock.newPoints (depositParams run dep), P q.2.1) :
+    (h : ∀ q ∈ Tile.Construction.Passes.Delay.DepositRepairStock.newPoints (depositParams run dep),
+        P q.2.1) :
     P (m.1 1) := by
   simp only [SourcePiece.moves] at hm
   obtain ⟨i,hi,rfl⟩ := List.mem_map.mp hm
@@ -1295,7 +1346,8 @@ private theorem old_next_new_ne (run : DelayRun)
     (hw : Tile.Construction.Passes.Delay.Generation.Stoppable run.original.bits)
     (hg : run.generation < Tile.Construction.Passes.Delay.Stage.lastPass run.original.bits)
     (m : StringMove)
-    (ha : Tile.Construction.Passes.Delay.Stage.RoundCell run.entryParity run.original.bits run.generation
+    (ha : Tile.Construction.Passes.Delay.Stage.RoundCell run.entryParity run.original.bits
+        run.generation
       (LegacyAtlas.atlasSite run m.1))
     (dep : ∃ ph bit first final, run.next.key = .deposit ph bit first final)
     (t : StringMove) (ht : t ∈ (SourcePiece.delayNew run.next dep).moves run.next.frame.turn) :
@@ -1308,7 +1360,8 @@ private theorem old_next_new_ne (run : DelayRun)
     have := hw.2
     omega
   have hL' : 0 < run.next.word.bits.length := by omega
-  have hs := Tile.Construction.Passes.Delay.CrossConsistent.repaired_new_slices run.next dep _ hL' t ht
+  have hs := Tile.Construction.Passes.Delay.CrossConsistent.repaired_new_slices run.next dep _ hL' t
+      ht
   have hyN := new_move_nonfirst_y_lower run.next dep
     (by change 0 < run.generation+1; omega) hL' _ t ht
   intro he
@@ -1337,7 +1390,8 @@ private theorem new_next_idle_old_ne (run : DelayRun)
     (dep : ∃ ph bit first final, run.key = .deposit ph bit first final)
     (m : StringMove) (hm : m ∈ (SourcePiece.delayNew run dep).moves run.frame.turn)
     (t : StringMove)
-    (hb : Tile.Construction.Passes.Delay.Stage.RoundCell run.entryParity run.original.bits run.next.generation
+    (hb : Tile.Construction.Passes.Delay.Stage.RoundCell run.entryParity run.original.bits
+        run.next.generation
       (LegacyAtlas.atlasSite run.next t.1)) :
     run.frame.place m.1 ≠ run.next.frame.place t.1 := by
   have hL : 0 < run.word.bits.length := by
@@ -1352,7 +1406,8 @@ private theorem new_next_idle_old_ne (run : DelayRun)
   rcases hb with hst | hr
   · obtain ⟨k,hk,q,hq,hpos⟩ := hst
     have hqbox := Tile.Construction.Passes.Delay.StageBoxes.station_rect _ _ _ q hq
-    simp only [Tile.Construction.Passes.Delay.StageBoxes.InRect,Tile.Construction.Passes.Delay.StageBoxes.stationRect] at hqbox
+    simp only [Tile.Construction.Passes.Delay.StageBoxes.InRect,
+        Tile.Construction.Passes.Delay.StageBoxes.stationRect] at hqbox
     have hqx := congrFun (he'.trans hpos) (0 : Fin 3)
     have hqy := congrFun (he'.trans hpos) (1 : Fin 3)
     simp [LegacyAtlas.atlasSite,Tile.Construction.Passes.Delay.Stage.ofs,Tile.Checker.TreeStock.pos,
@@ -1365,14 +1420,16 @@ private theorem new_next_idle_old_ne (run : DelayRun)
   · rcases hr with ⟨hlt,hpre | hseg | hhead⟩ | ⟨hlast,hz⟩
     · obtain ⟨q,hq,hpos⟩ := hpre
       have hq' : q ∈ prefixGeom (.idle ph') := by
-        have hekey : Tile.Construction.Passes.Delay.Word.passKey run.original.bits run.next.generation = .idle ph' :=
+        have hekey : Tile.Construction.Passes.Delay.Word.passKey run.original.bits
+            run.next.generation = .idle ph' :=
           (LegacyAtlas.source_key run.next).symm.trans hk'
         rw [hekey] at hq
         exact hq
       have hqb := idle_prefix_bounds ph' q hq'
       have hqx := congrFun (he'.trans hpos) (0 : Fin 3)
       have hqy := congrFun (he'.trans hpos) (1 : Fin 3)
-      simp [LegacyAtlas.atlasSite,Tile.Construction.Passes.Delay.Stage.ofs,Tile.Checker.TreeStock.pos,
+      simp [LegacyAtlas.atlasSite,Tile.Construction.Passes.Delay.Stage.ofs,
+          Tile.Checker.TreeStock.pos,
         Position.translate_apply,DelayRun.next] at hqx hqy
       have hxe : m.1 0 = 32*(run.word.bits.length:Int)-1 ∨
           m.1 0 = 32*(run.word.bits.length:Int) := by omega
@@ -1380,19 +1437,24 @@ private theorem new_next_idle_old_ne (run : DelayRun)
       · have hyN := (hs.2.1 hx).2; omega
       · have hyN := (hs.2.2 hx).2; omega
     · obtain ⟨k,hk,q,hq,hpos⟩ := hseg
-      have hq' : q ∈ Tile.Construction.Passes.Delay.SegmentGeometry.segmentPositions (decide (k=0)) := by
+      have hq' : q ∈ Tile.Construction.Passes.Delay.SegmentGeometry.segmentPositions
+          (decide (k=0)) := by
         by_cases hk0 : k=0 <;> simpa [hk0,segGeomF,segGeomM] using hq
       have hqbox := Tile.Construction.Passes.Delay.StageBoxes.segment_rect _ q hq'
-      simp only [Tile.Construction.Passes.Delay.StageBoxes.InRect,Tile.Construction.Passes.Delay.StageBoxes.segmentRect] at hqbox
+      simp only [Tile.Construction.Passes.Delay.StageBoxes.InRect,
+          Tile.Construction.Passes.Delay.StageBoxes.segmentRect] at hqbox
       have hqy := congrFun (he'.trans hpos) (1 : Fin 3)
-      simp [LegacyAtlas.atlasSite,Tile.Construction.Passes.Delay.Stage.ofs,Tile.Checker.TreeStock.pos,
+      simp [LegacyAtlas.atlasSite,Tile.Construction.Passes.Delay.Stage.ofs,
+          Tile.Checker.TreeStock.pos,
         Position.translate_apply,DelayRun.next] at hqy
       omega
     · obtain ⟨q,hq,hpos⟩ := hhead
       have hqbox := Tile.Construction.Passes.Delay.StageBoxes.head_rect q hq
-      simp only [Tile.Construction.Passes.Delay.StageBoxes.InRect,Tile.Construction.Passes.Delay.StageBoxes.headRect] at hqbox
+      simp only [Tile.Construction.Passes.Delay.StageBoxes.InRect,
+          Tile.Construction.Passes.Delay.StageBoxes.headRect] at hqbox
       have hqy := congrFun (he'.trans hpos) (1 : Fin 3)
-      simp [LegacyAtlas.atlasSite,Tile.Construction.Passes.Delay.Stage.ofs,Tile.Checker.TreeStock.pos,
+      simp [LegacyAtlas.atlasSite,Tile.Construction.Passes.Delay.Stage.ofs,
+          Tile.Checker.TreeStock.pos,
         Position.translate_apply,DelayRun.next] at hqy
       omega
     · exact (Nat.ne_of_lt (show run.next.generation <
@@ -1407,7 +1469,8 @@ private theorem new_next_old_ne (run : DelayRun)
     (hc : Tile.Construction.Passes.Delay.West.continuing run.key = true)
     (m : StringMove) (hm : m ∈ (SourcePiece.delayNew run dep).moves run.frame.turn)
     (t : StringMove)
-    (hb : Tile.Construction.Passes.Delay.Stage.RoundCell run.entryParity run.original.bits run.next.generation
+    (hb : Tile.Construction.Passes.Delay.Stage.RoundCell run.entryParity run.original.bits
+        run.next.generation
       (LegacyAtlas.atlasSite run.next t.1)) :
     run.frame.place m.1 ≠ run.next.frame.place t.1 := by
   obtain hidle | ⟨k,hk,hgen,hout,hkey⟩ := Tile.Construction.Passes.Delay.Stage.passKey_cases
@@ -1502,7 +1565,8 @@ of the two generations, including all four retained/repaired component pairs. -/
 theorem adjacent_piece_positions_ne
     {n : Nat} {root : Dispatch.Root} {bay : Fin 3} {s idx i : Nat}
     (run : DelayRun) (f : NativeFrame)
-    (hA : Tile.Construction.Passes.Out.OutgoingEnvelope.At n root bay s idx i ⟨run.word,.delay run⟩ f)
+    (hA : Tile.Construction.Passes.Out.OutgoingEnvelope.At n root bay s idx i ⟨run.word,.delay run⟩
+        f)
     (hn : Tile.Construction.Arm.Passes.passNext ⟨run.word,.delay run⟩ f =
       some (.outgoing ⟨run.next.word,.delay run.next⟩ run.next.frame))
     (P Q : SourcePiece) (hP : P ∈ Tile.Construction.Arm.Passes.delayPieces run)
@@ -1513,7 +1577,8 @@ theorem adjacent_piece_positions_ne
   obtain ⟨hf,_,_,hw,hg⟩ := at_delay_source_data run f hA
   have hc := continuing_of_delay_next run run.next f run.next.frame hn
   have hlt := Tile.Construction.Passes.Delay.Generation.lt_of_continuing run hw hg hc
-  have hg' : run.next.generation ≤ Tile.Construction.Passes.Delay.Stage.lastPass run.original.bits := hlt
+  have hg' : run.next.generation ≤ Tile.Construction.Passes.Delay.Stage.lastPass
+      run.original.bits := hlt
   subst f
   by_cases hoP : LegacyAtlas.OldConstructor P
   · by_cases hoQ : LegacyAtlas.OldConstructor Q
@@ -1534,14 +1599,16 @@ handoff. No output-word, liveness, first-flag or shared-frame premise is added. 
 theorem adjacent_positions_disjoint
     {n : Nat} {root : Dispatch.Root} {bay : Fin 3} {s idx i : Nat}
     (run : DelayRun) (f : NativeFrame)
-    (hA : Tile.Construction.Passes.Out.OutgoingEnvelope.At n root bay s idx i ⟨run.word,.delay run⟩ f)
+    (hA : Tile.Construction.Passes.Out.OutgoingEnvelope.At n root bay s idx i ⟨run.word,.delay run⟩
+        f)
     (hn : Tile.Construction.Arm.Passes.passNext ⟨run.word,.delay run⟩ f =
       some (.outgoing ⟨run.next.word,.delay run.next⟩ run.next.frame)) :
     List.Disjoint
       (((Tile.Construction.Arm.Passes.passPieces ⟨run.word,.delay run⟩).flatMap fun P =>
         Tile.Construction.Intake.DeliveryMoves.placed f (P.moves f.turn)).map Prod.fst)
       (((Tile.Construction.Arm.Passes.passPieces ⟨run.next.word,.delay run.next⟩).flatMap fun Q =>
-        Tile.Construction.Intake.DeliveryMoves.placed run.next.frame (Q.moves run.next.frame.turn)).map Prod.fst) := by
+        Tile.Construction.Intake.DeliveryMoves.placed run.next.frame
+            (Q.moves run.next.frame.turn)).map Prod.fst) := by
   intro x hx hx'
   simp only [List.map_flatMap,Tile.Construction.Intake.DeliveryMoves.placed,List.map_map,
     Function.comp_def,List.mem_flatMap,List.mem_map] at hx hx'

@@ -19,9 +19,12 @@ by the opposite-face requirement. LO needs its separate successor-state proof.
 set_option autoImplicit false
 namespace Tile.Construction.Prefix.ReturnReceiver
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
-open Tile.Construction.Prefix.NativeReturn Tile.Construction.Prefix.StationShift Tile.Construction.Prefix.Station
-open Tile.Construction.Prefix.ReturnInternal Tile.Construction.Prefix.ResetReceivers Tile.Construction.Prefix.ReturnPath
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
+open Tile.Construction.Prefix.NativeReturn Tile.Construction.Prefix.StationShift
+open Tile.Construction.Prefix.Station
+open Tile.Construction.Prefix.ReturnInternal Tile.Construction.Prefix.ResetReceivers
+open Tile.Construction.Prefix.ReturnPath
 open Tile.Construction.Prefix.ReturnFaces Tile.Construction.Prefix.StoreExit
 
 private theorem raw_of_native (s : State) (b : Bool) (q : Position 3)

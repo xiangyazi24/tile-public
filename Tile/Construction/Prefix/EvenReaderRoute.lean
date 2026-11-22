@@ -21,8 +21,10 @@ namespace Tile.Construction.Prefix.EvenReaderRoute
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace
 open Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader
-open Tile.Construction.Prefix.Store Tile.Construction.Prefix.NativeReturn Tile.Construction.Prefix.StationShift
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader
+open Tile.Construction.Prefix.Store Tile.Construction.Prefix.NativeReturn
+open Tile.Construction.Prefix.StationShift
 open Tile.Construction.Prefix.Station Tile.Construction.Prefix.Guide
 open Tile.Construction.Prefix.EvenStation (reader spellTile evenSpell)
 open Tile.Construction.Prefix.ReaderSchedule (Edge sourceRole targetRole out)
@@ -393,7 +395,8 @@ theorem readerQuery_prefix (s : State) (b : Bool) (k : Edge) :
     simp only [String.append_assoc]
   · cases k <;>
       dsimp only [readerPort, Tile.Construction.Prefix.Spelling.labelSpell,
-        Tile.Construction.Prefix.Spelling.northPortSpell, Tile.Construction.Prefix.Spelling.northBase]
+        Tile.Construction.Prefix.Spelling.northPortSpell,
+            Tile.Construction.Prefix.Spelling.northBase]
     all_goals
       left
       simp only [String.append_assoc]
@@ -491,7 +494,8 @@ private theorem nonreader_seg_rejects (s : State) (b : Bool)
     · simp at hm
   | detour =>
     intro m hm
-    change m ∈ (if isTrigger s b then Tile.Construction.Prefix.EvenStation.detourPiece else []) at hm
+    change m ∈ (if isTrigger s b then Tile.Construction.Prefix.EvenStation.detourPiece else [])
+        at hm
     split_ifs at hm
     · unfold Tile.Construction.Prefix.EvenStation.detourPiece at hm
       obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hm

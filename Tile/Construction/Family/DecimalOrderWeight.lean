@@ -11,11 +11,11 @@ module
 # Weighted counts over the decimal-spelling order
 
 `F N fuel n` is the decimal-spelling order below `N` started at `n`, given by the recursion of
-`Tile.Construction.Family.SelectSpelling.decimalOrderFrom`: nothing when `fuel = 0`; otherwise `n` itself (when
-`n ≤ N`) followed by the orders started at `10 n, …, 10 n + 9` with one unit of fuel less.  It
-lists the numbers `m ≤ N` of the intervals `[n 10^k, (n + 1) 10^k)`, `k < fuel`, so a weighted
-count over it telescopes into prefix sums of the weight (`wcount_from`).  Over the nine leading
-digits with four units of fuel this is every number `1, …, N` once, for `N < 10000`
+`Tile.Construction.Family.SelectSpelling.decimalOrderFrom`: nothing when `fuel = 0`; otherwise `n`
+itself (when `n ≤ N`) followed by the orders started at `10 n, …, 10 n + 9` with one unit of fuel
+less.  It lists the numbers `m ≤ N` of the intervals `[n 10^k, (n + 1) 10^k)`, `k < fuel`, so a
+weighted count over it telescopes into prefix sums of the weight (`wcount_from`).  Over the nine
+leading digits with four units of fuel this is every number `1, …, N` once, for `N < 10000`
 (`wcount_order`).  Removing four given numbers `0 < u₁ < u₂ < u₃ < u₄ ≤ N` therefore leaves
 `N - 4` numbers (`filter_length`).
 -/

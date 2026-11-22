@@ -20,8 +20,8 @@ histories:
   (the SELECT TAKE station and the SELECT return) taken from `prev`.  `selectedRootBinding_of_prior`
   turns it into `SelectedRootBinding R c root` for every total `R` agreeing with `prev`;
   `selectedRootBindingPrior_mono` moves it up to a later occurrence.
-* `MaterialPrior prev reg target` (review the source analysis §4): all fields of `EntryMaterial`, with the
-  entry at or before `c` read by `atLE` and every writer/auxiliary named in `prev` together
+* `MaterialPrior prev reg target` (review the source analysis §4): all fields of `EntryMaterial`,
+  with the entry at or before `c` read by `atLE` and every writer/auxiliary named in `prev` together
   with its decoration (`EarlierPrior`, `RealizedPrior`).  `material_to_total` turns it into
   the `EntryMaterial` of every agreeing ancestry.
 * `LocalData raw c prev reg` (a proposition; materials and decorations under `Nonempty`) is
@@ -45,19 +45,24 @@ only on ranks `≤ rank c`.
 set_option autoImplicit false
 
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.E
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.E
   Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
   Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
 attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
   Tile.Construction.Platform.Construction.codeData
 
 namespace Tile.Construction.Tower.BirthChain
 
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.DecoderWitness Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Tower.History Tile.Construction.Prefix.DecoderWitness
+open Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0
+open Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
   {finish : (simulator code hcode hseed).State}

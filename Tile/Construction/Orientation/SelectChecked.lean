@@ -22,9 +22,11 @@ namespace Tile.Construction.Orientation.SelectChecked
 
 open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
 open Tile.Construction.Select.Select Tile.Construction.Passes.Choice
-open Tile.Construction.Native.SelectClassifier Tile.Construction.Labels.SelExhaustion Tile.Construction.Select.CertNative
+open Tile.Construction.Native.SelectClassifier Tile.Construction.Labels.SelExhaustion
+open Tile.Construction.Select.CertNative
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock Data.stock Data.rows
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock Data.stock Data.rows
 
 section Route
 

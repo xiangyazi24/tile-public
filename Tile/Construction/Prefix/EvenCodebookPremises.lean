@@ -13,9 +13,9 @@ public import Tile.Construction.Prefix.EvenCodebookAscii
 # The Q6E codebook, part 3: the eight carried premises from the entry shape
 
 Eight Round3 census modules carry one statement each about the generated Q6E codebook
-`Tile.Construction.Prefix.EvenLabelData.labelAt`. This module restates each one verbatim (its predicate and the
-literal head it separates from are copied, with the defining module named) and derives it from
-`CodebookShape`: every entry is `""` or has `Shape`. `Q6ECodebook.Facts` proves
+`Tile.Construction.Prefix.EvenLabelData.labelAt`. This module restates each one verbatim (its
+predicate and the literal head it separates from are copied, with the defining module named) and
+derives it from `CodebookShape`: every entry is `""` or has `Shape`. `Q6ECodebook.Facts` proves
 `CodebookShape` by the kernel check, so each premise there becomes a theorem.
 
 | premise | defining module | what it reads |
@@ -39,7 +39,8 @@ namespace Tile.Construction.Prefix.Q6ECodebook
 
 /-- The statement `Q6ECodebook.Facts` proves by the kernel check. -/
 def CodebookShape : Prop :=
-  ∀ k : Nat, Tile.Construction.Prefix.EvenLabelData.labelAt k = "" ∨ Shape (Tile.Construction.Prefix.EvenLabelData.labelAt k)
+  ∀ k : Nat, Tile.Construction.Prefix.EvenLabelData.labelAt k = "" ∨
+      Shape (Tile.Construction.Prefix.EvenLabelData.labelAt k)
 
 /-! ## Generic consequences of `Shape` -/
 
@@ -90,7 +91,8 @@ theorem gate3_toList : ("c43-r1-win-climb[in]#side" : String).toList =
     ['c', '4', '3', '-', 'r', '1', '-', 'w', 'i', 'n', '-', 'c', 'l', 'i', 'm', 'b', '[', 'i',
       'n', ']', '#', 's', 'i', 'd', 'e'] := by decide +kernel
 
-theorem bf_toList : ("c43-r1-BF" : String).toList = ['c', '4', '3', '-', 'r', '1', '-', 'B', 'F'] := by
+theorem bf_toList : ("c43-r1-BF" : String).toList =
+    ['c', '4', '3', '-', 'r', '1', '-', 'B', 'F'] := by
   decide +kernel
 
 theorem centre_toList : ("c43-r1-R5-centre-port[" : String).toList =
@@ -144,7 +146,8 @@ def Sep (p : String) : Prop :=
 def Stem (ℓ : String) : Prop := ∃ p rest, Sep p ∧ ℓ = p ++ rest
 
 def Q6ECodebookBF : Prop :=
-  ∀ k : Nat, Stem (Tile.Construction.Prefix.EvenLabelData.labelAt k) ∨ Tile.Construction.Prefix.EvenLabelData.labelAt k = ""
+  ∀ k : Nat, Stem (Tile.Construction.Prefix.EvenLabelData.labelAt k) ∨
+      Tile.Construction.Prefix.EvenLabelData.labelAt k = ""
 
 theorem q6eCodebookBF (H : CodebookShape) : Q6ECodebookBF := by
   intro k
@@ -155,7 +158,8 @@ theorem q6eCodebookBF (H : CodebookShape) : Q6ECodebookBF := by
 
 end BF
 
-/-! ## 3. `Tile.Construction.Family.GateFibre2.Q6ECodebookGate` and `Tile.Construction.Family.GateFibre3.Q6ECodebookGate` -/
+/-! ## 3. `Tile.Construction.Family.GateFibre2.Q6ECodebookGate` and
+`Tile.Construction.Family.GateFibre3.Q6ECodebookGate` -/
 
 namespace Gate
 
@@ -171,7 +175,8 @@ def Sep (G : String) (p : String) : Prop :=
 def Stem (G : String) (ℓ : String) : Prop := ∃ p rest, Sep G p ∧ ℓ = p ++ rest
 
 def Q6ECodebookGate (G : String) : Prop :=
-  ∀ k : Nat, Stem G (Tile.Construction.Prefix.EvenLabelData.labelAt k) ∨ Tile.Construction.Prefix.EvenLabelData.labelAt k = ""
+  ∀ k : Nat, Stem G (Tile.Construction.Prefix.EvenLabelData.labelAt k) ∨
+      Tile.Construction.Prefix.EvenLabelData.labelAt k = ""
 
 theorem q6eCodebookGate_of (G : String) (hG : G = G2 ∨ G = G3) (H : CodebookShape) :
     Q6ECodebookGate G := by
@@ -195,7 +200,8 @@ end Gate
 
 namespace Z
 
-/-- `[ "SEED:", "c43-r1-DRP:", Tile.Construction.Family.SeedFrozenRoots.tdnLaunch, Tile.Construction.Labels.DRPString.portLabel ]`, unfolded. -/
+/-- `[ "SEED:", "c43-r1-DRP:", Tile.Construction.Family.SeedFrozenRoots.tdnLaunch,
+Tile.Construction.Labels.DRPString.portLabel ]`, unfolded. -/
 def zStems : List String :=
   ["SEED:", "c43-r1-DRP:", "c43-r1-north[north17[base,lo[e,e:kTDN.12,3]]]",
     "c43-r1-north[north17[base,lo[o,o:kQ6SER.HEAD,3]]]"]
@@ -206,7 +212,8 @@ def ZSep (p : String) : Prop :=
 def ZStem (ℓ : String) : Prop := ∃ p rest, ZSep p ∧ ℓ = p ++ rest
 
 def Q6ECodebookZStem : Prop :=
-  ∀ k : Nat, ZStem (Tile.Construction.Prefix.EvenLabelData.labelAt k) ∨ Tile.Construction.Prefix.EvenLabelData.labelAt k = ""
+  ∀ k : Nat, ZStem (Tile.Construction.Prefix.EvenLabelData.labelAt k) ∨
+      Tile.Construction.Prefix.EvenLabelData.labelAt k = ""
 
 theorem q6eCodebookZStem (H : CodebookShape) : Q6ECodebookZStem := by
   intro k
@@ -259,7 +266,8 @@ def Head (ℓ : String) : Prop :=
     some c ≠ edgeStem.toList[k]?
 
 def Q6ECodebookEdgeFree : Prop :=
-  ∀ k : Nat, Head (Tile.Construction.Prefix.EvenLabelData.labelAt k) ∨ Tile.Construction.Prefix.EvenLabelData.labelAt k = ""
+  ∀ k : Nat, Head (Tile.Construction.Prefix.EvenLabelData.labelAt k) ∨
+      Tile.Construction.Prefix.EvenLabelData.labelAt k = ""
 
 abbrev edgeChars : List Char :=
   ['c', '4', '3', '-', 'r', '1', '-', 'e', 'd', 'g', 'e', '[', 'R', '5', '-', 'a', 'p', 'e',

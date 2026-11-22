@@ -27,8 +27,8 @@ list (Figure 13, printed p. 28), so no continuation ever reads `t` at `y`.
 The schema is real about the paper's dynamics.  It is not a counterexample to
 anything this development asks, and the reason is one word in the clause's
 hypotheses: `AnchorDecoded`.  The C7 anchor cell of a block *is* its centre cell
-(`Tile.Construction.Seed.CompilerC7.seed_anchor_cell`), so an anchor-decoded configuration is exactly
-one in which no block has a claimed centre and no reading.  The schema's state
+(`Tile.Construction.Seed.CompilerC7.seed_anchor_cell`), so an anchor-decoded configuration is
+exactly one in which no block has a claimed centre and no reading.  The schema's state
 is the negation of that, and every build clause in this development asks for its
 source and its launched state to be anchor-decoded.
 
@@ -57,11 +57,13 @@ reads every block whose centre is claimed. -/
 theorem decoded_of_centre_occupied
     (st : (Tile.Construction.Seed.CompiledCommitSoundness.simulator P code).State)
     (hQ : (Tile.Construction.Seed.CompiledCommitSoundness.representation P code).AnchorDecoded
-      Tile.Construction.Encoding.GridLayout.slice (Tile.Construction.Seed.CompilerC7.c7Anchor P code) st.1)
+      Tile.Construction.Encoding.GridLayout.slice (Tile.Construction.Seed.CompilerC7.c7Anchor P
+          code) st.1)
     (y : Position 2)
     (hocc : st.1 (absCell (Tile.Construction.Seed.CompilerC7.nT code) y
       (centerCell (Tile.Construction.Seed.CompilerC7.nT code))) ≠ none) :
-    (Tile.Construction.Seed.CompiledCommitSoundness.representation P code).represented Tile.Construction.Encoding.GridLayout.slice
+    (Tile.Construction.Seed.CompiledCommitSoundness.representation P code).represented
+        Tile.Construction.Encoding.GridLayout.slice
       st.1 y ≠ none := by
   refine hQ y ?_
   rwa [Tile.Construction.Seed.CompilerC7.seed_anchor_cell P code st.1 y]
@@ -76,7 +78,8 @@ theorem not_anchorDecoded_of_claimed_undecoded
     (hundec : (Tile.Construction.Seed.CompiledCommitSoundness.representation P code).represented
       Tile.Construction.Encoding.GridLayout.slice st.1 y = none) :
     ¬ (Tile.Construction.Seed.CompiledCommitSoundness.representation P code).AnchorDecoded
-      Tile.Construction.Encoding.GridLayout.slice (Tile.Construction.Seed.CompilerC7.c7Anchor P code) st.1 := fun hQ =>
+      Tile.Construction.Encoding.GridLayout.slice (Tile.Construction.Seed.CompilerC7.c7Anchor P
+          code) st.1 := fun hQ =>
   decoded_of_centre_occupied P code st hQ y hocc hundec
 
 /-- **The centre of an undecoded block is vacant at a checkpoint.**  This is the
@@ -85,7 +88,8 @@ block that reads empty has not yet raced. -/
 theorem centre_vacant_of_undecoded
     (st : (Tile.Construction.Seed.CompiledCommitSoundness.simulator P code).State)
     (hQ : (Tile.Construction.Seed.CompiledCommitSoundness.representation P code).AnchorDecoded
-      Tile.Construction.Encoding.GridLayout.slice (Tile.Construction.Seed.CompilerC7.c7Anchor P code) st.1)
+      Tile.Construction.Encoding.GridLayout.slice (Tile.Construction.Seed.CompilerC7.c7Anchor P
+          code) st.1)
     (y : Position 2)
     (hundec : (Tile.Construction.Seed.CompiledCommitSoundness.representation P code).represented
       Tile.Construction.Encoding.GridLayout.slice st.1 y = none) :

@@ -19,8 +19,8 @@ import all Init.Data.String.Bootstrap
 /-!
 # Character-level form of the Q6SER station spelling
 
-`labelChars` is the source spelling grammar `Tile.Construction.Prefix.Spelling.labelSpell` written over
-`List Char`: the same constructors, the same punctuation, list append in place of string
+`labelChars` is the source spelling grammar `Tile.Construction.Prefix.Spelling.labelSpell` written
+over `List Char`: the same constructors, the same punctuation, list append in place of string
 append. `labelSpell_eq` proves, symbolically for every typed label, that
 
   `labelSpell l = String.ofList (labelChars l)`.
@@ -29,8 +29,8 @@ Purpose. In Lean 4.33 a `String` is a UTF-8 byte array, so nothing can be proved
 spelling by projecting it. After this module every statement about `labelSpell` (injectivity,
 absence of a character) is a statement about the list grammar `labelChars`.
 
-The sister module `Tile.Construction.Passes.Lift.SpellChars` does the same for the PROBE label type; the tactic
-`kernel_rfl` and the term elaborator `chars%` are taken from there.
+The sister module `Tile.Construction.Passes.Lift.SpellChars` does the same for the PROBE label type;
+the tactic `kernel_rfl` and the term elaborator `chars%` are taken from there.
 -/
 
 set_option autoImplicit false

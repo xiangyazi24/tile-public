@@ -8,10 +8,10 @@ import Tile.MRW20.ResetInit
 /-!
 # MRW20 Lemma 3.1, row 36j: Claim R continued (`ClaimRContinue`)
 
-MRW20 PLAN v10 §2 row **36j** (the source analysis §1.6; the source analysis §3.3–3.6).  At a `t = 1` Case-B step with
-extremal contact `(u, 1, v)`, `m < v`, condition L and `¬Ẽ1`, choose the lexicographically
-largest contact `(a₂, t₂, b₂)` over the sources `[u, v]`.  Then `m < a₂ < v`, `t₂ ≥ 2`, and every
-source after `a₂` up to `v` has no contact at all (`BlockNoContact`).
+MRW20 PLAN v10 §2 row **36j** (the source analysis §1.6; the source analysis §3.3–3.6).  At a `t =
+1` Case-B step with extremal contact `(u, 1, v)`, `m < v`, condition L and `¬Ẽ1`, choose the
+lexicographically largest contact `(a₂, t₂, b₂)` over the sources `[u, v]`.  Then `m < a₂ < v`, `t₂
+≥ 2`, and every source after `a₂` up to `v` has no contact at all (`BlockNoContact`).
 
 All the geometry is done in the region `H_n` of the **original** ordinary state (its side cut
 `h_n`), as in Claim R's branch R3 (`IsShield.claimR_confined`); no transient H4 is used
@@ -20,8 +20,8 @@ All the geometry is done in the region `H_n` of the **original** ordinary state 
 * `IsShield.claimR2_confined`: `E[P_{a₂..v}] + q·w ⊆ H_n` for all `q ≥ 1` (strong induction; the
   exit geometry is excluded by L for `q = 1` and by the no-exit argument of row 36f for `q ≥ 2`).
 * `IsShield.claimR2_data`: `m < a₂ < v`, `t₂ ≥ 2`, `BlockNoContact`, `v < b₂`.
-* `IsShield.claimR2_partialState`: `f₂ = caseBCurve P i j a₂ v t₂ f₁`, `f₁ = caseBCurve P i j u m 1 f`,
-  satisfies H1–H3 at `b₂` (`PartialState.caseB_shape'` for H1).
+* `IsShield.claimR2_partialState`: `f₂ = caseBCurve P i j a₂ v t₂ f₁`, `f₁ = caseBCurve P i j u m 1
+  f`, satisfies H1–H3 at `b₂` (`PartialState.caseB_shape'` for H1).
 * `IsShield.reset_of_curve`: the direct branch of Lemma A for any partial state whose curve meets
   every translated run only at its start; `IsShield.claimR2_curve_trans` supplies that for `f₂`.
 * `IsShield.claimRContinue_of_route`, `resetPartsFullStatement` (no `¬FragilePath` premise),
@@ -295,9 +295,9 @@ theorem OrdinaryState.claimR2_off {h : IsShield S P i j k} (hm : IsDominant P i 
       exact hL34.1 hEc
     · exact not_closedRight_of_strictLeft _ hL34 (hside.1 _ (hprevpt.1 hq2))
 
-/-- **Confinement of the second block** (the source analysis §3.4, on `H_n`): with `(u, 1, v)` extremal, L,
-`m < c < v` and no contact from `(c, v]`, every translate `E[P_{c..v}] + q·w`, `q ≥ 1`, lies in
-`H_n`. -/
+/-- **Confinement of the second block** (the source analysis §3.4, on `H_n`): with `(u, 1, v)`
+extremal, L, `m < c < v` and no contact from `(c, v]`, every translate `E[P_{c..v}] + q·w`, `q ≥ 1`,
+lies in `H_n`. -/
 theorem IsShield.claimR2_confined (h : IsShield S P i j k) (hm : IsDominant P i j k m₀)
     (hst : OrdinaryState h m₀ u m v s a f) (hext : ExtremalContact P i j k u m u 1 v)
     (hL : NoIntermediateContact P i j k m v) {c : ℕ} (hmc : m < c) (hcv : c < v)
@@ -404,7 +404,8 @@ theorem IsShield.claimR2_startOff (h : IsShield S P i j k) (hm : IsDominant P i 
     have ec : embPt P t' = scale4Position (pathPos P (t' / 4)) := by
       rw [← embPt_tile P (by omega)]; congr 1; omega
     rw [ec] at et
-    exact hext₂.no_higher (q := q) (c := t' / 4) hq (by have := hst.contact.lo; have := hst.contact.um; omega) (by omega)
+    exact hext₂.no_higher (q := q) (c := t' / 4) hq (by have := hst.contact.lo; have :=
+                                                            hst.contact.um; omega) (by omega)
       (transEq_of_scale4 P i j _ _ _ et)
   · have hx := congrArg Prod.fst er
     rw [h.cut.cutPt_ray1' r, h.cut_X1, embPt_tile P (by omega)] at hx
@@ -412,9 +413,9 @@ theorem IsShield.claimR2_startOff (h : IsShield S P i j k) (hm : IsDominant P i 
     simp only [scale4Position, shiftPt, Prod.fst_add, glueMid, scale4Midpoint] at hx
     omega
 
-/-- **The second extremal contact** (the source analysis §3.3–3.4).  If `(a₂, t₂, b₂)` is the largest contact
-over the sources `[u, v]` and some `b ∈ (m, v]` has a contact of exponent `≥ 2` (`¬Ẽ1`), then
-`m < a₂ < v`, `t₂ ≥ 2`, no source of `(a₂, v]` has a contact, and `v < b₂`. -/
+/-- **The second extremal contact** (the source analysis §3.3–3.4).  If `(a₂, t₂, b₂)` is the
+largest contact over the sources `[u, v]` and some `b ∈ (m, v]` has a contact of exponent `≥ 2`
+(`¬Ẽ1`), then `m < a₂ < v`, `t₂ ≥ 2`, no source of `(a₂, v]` has a contact, and `v < b₂`. -/
 theorem IsShield.claimR2_data (h : IsShield S P i j k) (hm : IsDominant P i j k m₀)
     (hst : OrdinaryState h m₀ u m v s a f) (hext : ExtremalContact P i j k u m u 1 v)
     (hL : NoIntermediateContact P i j k m v) {b' q' d : ℕ} (hb1 : m < b') (hb2 : b' ≤ v)
@@ -580,8 +581,8 @@ theorem PartialState.caseB_shape' {h : IsShield S P i j k} {M : ℕ}
         rw [zero_sub, caseBCurve_last P i j b M t f hbm hf0 hn]
         simp
 
-/-- **The second partial state** (the source analysis §3.5, on `H_n`): with `f₁ = caseBCurve P i j u m 1 f`
-(the first Claim-R curve), `f₂ = caseBCurve P i j a₂ v t₂ f₁` satisfies H1–H3 at `b₂`. -/
+/-- **The second partial state** (the source analysis §3.5, on `H_n`): with `f₁ = caseBCurve P i j u
+m 1 f` (the first Claim-R curve), `f₂ = caseBCurve P i j a₂ v t₂ f₁` satisfies H1–H3 at `b₂`. -/
 theorem IsShield.claimR2_partialState (h : IsShield S P i j k) (hm : IsDominant P i j k m₀)
     (hst : OrdinaryState h m₀ u m v s a f) (hext : ExtremalContact P i j k u m u 1 v)
     (hmv : m < v) (hL : NoIntermediateContact P i j k m v) {a₂ t₂ b₂ : ℕ}
@@ -639,7 +640,8 @@ theorem IsShield.claimR2_partialState (h : IsShield S P i j k) (hm : IsDominant 
   refine ⟨pf₁.caseB_shape' (by omega) hav.le hb₂1 hb₂2 eb, ?_, ?_⟩
   · -- H2
     intro z hz
-    rcases caseBCurve_cases P i j a₂ v t₂ (caseBCurve P i j u m 1 f) hav.le hz with ⟨h1, e⟩ | ⟨n, hn, rfl, e⟩
+    rcases caseBCurve_cases P i j a₂ v t₂ (caseBCurve P i j u m 1 f) hav.le hz with
+        ⟨h1, e⟩ | ⟨n, hn, rfl, e⟩
     · rw [e]
       refine ⟨?_, iff_of_false ((pf₁.sep t₂ (by omega)).2 _ (by omega)) (by omega)⟩
       rcases caseBCurve_cases P i j u m 1 f hst.contact.um (z := z + 4 * ((v : ℤ) - a₂))
@@ -662,7 +664,8 @@ theorem IsShield.claimR2_partialState (h : IsShield S P i j k) (hm : IsDominant 
     refine ⟨?_, ?_⟩
     · intro z z' hz hz' e
       rcases caseBCurve_cases P i j a₂ v t₂ (caseBCurve P i j u m 1 f) hav.le hz with ⟨h1, e1⟩ | ⟨n, hn, rfl, e1⟩ <;>
-        rcases caseBCurve_cases P i j a₂ v t₂ (caseBCurve P i j u m 1 f) hav.le hz' with ⟨h1', e1'⟩ |
+        rcases caseBCurve_cases P i j a₂ v t₂ (caseBCurve P i j u m 1 f) hav.le hz' with
+            ⟨h1', e1'⟩ |
           ⟨n', hn', rfl, e1'⟩ <;>
         rw [e1, e1', add_right_comm] at e <;> have e' := add_right_cancel e
       · exact (pf₁.sep q hq).1 _ _ (by omega) (by omega) e'
@@ -674,7 +677,8 @@ theorem IsShield.claimR2_partialState (h : IsShield S P i j k) (hm : IsDominant 
         have := (hside.2 (4 * a₂ + n') (by omega) (by omega)).mp hR
         omega
     · intro z hz
-      rcases caseBCurve_cases P i j a₂ v t₂ (caseBCurve P i j u m 1 f) hav.le hz with ⟨h1, e1⟩ | ⟨n, hn, rfl, e1⟩
+      rcases caseBCurve_cases P i j a₂ v t₂ (caseBCurve P i j u m 1 f) hav.le hz with
+          ⟨h1, e1⟩ | ⟨n, hn, rfl, e1⟩
       · rw [e1, hadd]
         exact (pf₁.sep (t₂ + q) (by omega)).2 _ (by omega)
       · rw [e1, hadd]
@@ -692,9 +696,9 @@ open Tile.MRW20.Route Tile.MRW20.TwoWay Tile.MRW20.Init
 variable {S : System 2 Label} {P : TypedPath 2 S.glue.interactionLaw} {i j k m₀ : ℕ}
 
 /-- **The completed reset at a partial state** (the direct branch of
-`IsShield.caseB_direct_or_claimR`, the source analysis §2 and §3.6).  If, for every forward run `P_{u'..M}`
-with no later contact, `E[P_{u'..M}] + P_iP_j` meets `f` only at its start, then the partial
-state `(M, f)` completes to an ordinary state or to a special state at `M`. -/
+`IsShield.caseB_direct_or_claimR`, the source analysis §2 and §3.6).  If, for every forward run
+`P_{u'..M}` with no later contact, `E[P_{u'..M}] + P_iP_j` meets `f` only at its start, then the
+partial state `(M, f)` completes to an ordinary state or to a special state at `M`. -/
 theorem IsShield.reset_of_curve (h : IsShield S P i j k)
     {parent : Node 2 (GluePort Label)} (hP : SeedAnchored S parent P) (hjk : j < k)
     (h33 : TranslatedRouteInD h) (hR : CommonRoute h) {M s : ℕ} {a : ℤ} {f : ℤ → Point}
@@ -845,8 +849,8 @@ theorem IsShield.reset_of_curve (h : IsShield S P i j k)
       · exact e
       · exact absurd ⟨h1', h2'⟩ hsp
 
-/-- **Piece 2 for the second curve** (the source analysis §3.6): with `t ≥ 2` and no contact from `(c, M]`,
-a micro point of `E[P_{u'..b₂}] + P_iP_j` (a run with no later contact) on
+/-- **Piece 2 for the second curve** (the source analysis §3.6): with `t ≥ 2` and no contact from
+`(c, M]`, a micro point of `E[P_{u'..b₂}] + P_iP_j` (a run with no later contact) on
 `caseBCurve P i j c M t f₁` is its start. -/
 theorem IsShield.claimR2_curve_trans (h : IsShield S P i j k) {M s₁ : ℕ} {a₁ : ℤ}
     {f₁ : ℤ → Point} (hps : PartialState h m₀ M s₁ a₁ f₁) {c t b₂ : ℕ} (hcM : c ≤ M)
@@ -884,10 +888,10 @@ theorem IsShield.claimR2_curve_trans (h : IsShield S P i j k) {M s₁ : ℕ} {a�
     by_contra hne
     exact hnc (τ / 4) b₂ (by omega) (by omega) (by omega) hb₂ hcont
 
-/-- **Row 36j, `ClaimRContinue`** (the source analysis §1.6; the source analysis §3.3–3.6) from row 33 and the typed common
-route.  The second extremal contact `(a₂, t₂, b₂)` over `[u, v]` gives the partial state
-`f₂ = caseBCurve P i j a₂ v t₂ f₁` at `b₂ > v` (`claimR2_partialState`), whose completed reset
-(`reset_of_curve`, piece 2 by `claimR2_curve_trans`) is ordinary or special. -/
+/-- **Row 36j, `ClaimRContinue`** (the source analysis §1.6; the source analysis §3.3–3.6) from row
+33 and the typed common route.  The second extremal contact `(a₂, t₂, b₂)` over `[u, v]` gives the
+partial state `f₂ = caseBCurve P i j a₂ v t₂ f₁` at `b₂ > v` (`claimR2_partialState`), whose
+completed reset (`reset_of_curve`, piece 2 by `claimR2_curve_trans`) is ordinary or special. -/
 theorem IsShield.claimRContinue_of_route (h : IsShield S P i j k)
     {parent : Node 2 (GluePort Label)} (hP : SeedAnchored S parent P) (hjk : j < k)
     (hm : IsDominant P i j k m₀) (h33 : TranslatedRouteInD h) (hR : CommonRoute h) :
@@ -918,9 +922,9 @@ theorem IsShield.claimRContinue_of_route (h : IsShield S P i j k)
 end Reset2
 
 variable (Label) in
-/-- **Row 36j, the two geometric parts in route-explicit form** (the source analysis §1, §3, §7-F3): for every
-seed-anchored `P` in prefix normal form with `j < k`, row 33 (`TranslatedRouteInD h`) and the
-typed common route give `ResetDichotomy` and `ClaimRContinue` for every dominant index.  No
+/-- **Row 36j, the two geometric parts in route-explicit form** (the source analysis §1, §3, §7-F3):
+for every seed-anchored `P` in prefix normal form with `j < k`, row 33 (`TranslatedRouteInD h`) and
+the typed common route give `ResetDichotomy` and `ClaimRContinue` for every dominant index.  No
 `¬FragilePath` premise. -/
 def ResetPartsFullStatement : Prop :=
   ∀ (S : System 2 Label), S.TemperatureOne → ∀ (parent : Node 2 (GluePort Label))

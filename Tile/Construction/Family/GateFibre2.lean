@@ -18,17 +18,19 @@ import all Init.Data.Repr
 /-!
 # GateFibre, part 2: the structural families `.f`, `.drp`, `.seed`, `.z10b`; the codebook facts
 
-`Tile.Construction.Family.GateFibre` reduced `GateFibre` to 8 family exclusions (`GateFreeRest`).  This file closes the
-structural ones and splits the rest to one hypothesis per generated table.
+`Tile.Construction.Family.GateFibre` reduced `GateFibre` to 8 family exclusions (`GateFreeRest`).
+This file closes the structural ones and splits the rest to one hypothesis per generated table.
 
 ## Proved free of the gate label (every frame and side)
 
 * `.f` (`f_free`): the five frame-zero components TRV, DELAY, LFT, TDM, TDN and the TDN.12
-  runtime image — the census walk of `Tile.Construction.Seed.ForeignLabelCensusHard` (§FLCTrv…FLCTdn) ported verbatim
-  with the separator `Sep`/`Stem` re-targeted to the gate head `c43-r1-ret[D,gate]#side`
-  (prefix-incomparable stems); every literal stem check is re-run against the new target.
-* `.z10b` (`z10b_free`): the `Head` machinery of `Tile.Construction.Seed.ForeignLabelCensusFrameZero`, re-targeted (one
-  character, at some position `< 23`, differs from the gate head).
+  runtime image — the census walk of `Tile.Construction.Seed.ForeignLabelCensusHard`
+  (§FLCTrv…FLCTdn) ported verbatim with the separator `Sep`/`Stem` re-targeted to the gate head
+  `c43-r1-ret[D,gate]#side` (prefix-incomparable stems); every literal stem check is re-run against
+  the new target.
+* `.z10b` (`z10b_free`): the `Head` machinery of
+  `Tile.Construction.Seed.ForeignLabelCensusFrameZero`, re-targeted (one character, at some position
+  `< 23`, differs from the gate head).
 * `.seed` (`seed_free`): `SEED:` bonds, the DRP launch `c43-r1-DRP:…` and the TDN launch
   `c43-r1-north[…`, through the source normalization (new; the census excluded `.seed`).
 * `.drp` (`drp_free`): the PROBE spellings relabelled `c43-r1- ↦ c43-r1-DRP:` (`replace_keep`,
@@ -37,20 +39,21 @@ structural ones and splits the rest to one hypothesis per generated table.
 
 ## Generated tables (one named hypothesis each; `GateTables`, `gateFibre_of_tables`)
 
-* RET label table `Tile.Construction.Return.RoleData.labelName`: `RetLabelsSep`, `RetStrippedNoHash`,
-  `RetSideRename`, `RetGateIndex kG`;
+* RET label table `Tile.Construction.Return.RoleData.labelName`: `RetLabelsSep`,
+  `RetStrippedNoHash`, `RetSideRename`, `RetGateIndex kG`;
 * RET row table `Tile.Construction.Return.Generated.tileRows`: `RetRowsNoGateInput kG`;
-* SELECT codebooks `Tile.Construction.Family.SelectSpelling.evenTemplates`, `oddTemplates`, `evenPrivate`,
-  `oddPrivate`: `CbpEvenTemplates`, `CbpOddTemplates`, `CbpEvenPrivate`, `CbpOddPrivate`;
+* SELECT codebooks `Tile.Construction.Family.SelectSpelling.evenTemplates`, `oddTemplates`,
+  `evenPrivate`, `oddPrivate`: `CbpEvenTemplates`, `CbpOddTemplates`, `CbpEvenPrivate`,
+  `CbpOddPrivate`;
 * Q6E codebook `Tile.Construction.Prefix.EvenLabelData.labelAt`: `Q6ECodebookGate`.
 
-**Correction to `Tile.Construction.Family.GateFibre.GateFreeRest`.**  Its fields `ret`/`retSide` asked the RET family to
-carry the gate label on *no* face.  That is false for the owner's side and frame: DSTOP carries
-exactly `c43-r1-ret[D,gate]#side<s>@F<frame>` on its producing face (`RET-BGATE-SEAM.md`: each
-tagged gate label has one producer, `RET_DSTOP`).  The fibre only needs the gate's input face;
-here the RET exclusion is face-aware (`GateFreeAt`, `ret_freeAt`, `retSide_freeAt`): a tagged
-RET label equal to the target forces its side, frame and gate index (`tag_parse`), and then its
-source face is `+y`, excluded by the row table.
+**Correction to `Tile.Construction.Family.GateFibre.GateFreeRest`.**  Its fields `ret`/`retSide`
+asked the RET family to carry the gate label on *no* face.  That is false for the owner's side and
+frame: DSTOP carries exactly `c43-r1-ret[D,gate]#side<s>@F<frame>` on its producing face
+(`RET-BGATE-SEAM.md`: each tagged gate label has one producer, `RET_DSTOP`).  The fibre only needs
+the gate's input face; here the RET exclusion is face-aware (`GateFreeAt`, `ret_freeAt`,
+`retSide_freeAt`): a tagged RET label equal to the target forces its side, frame and gate index
+(`tag_parse`), and then its source face is `+y`, excluded by the row table.
 
 ## LaunchFibre and the pin of `a.f`
 
@@ -71,7 +74,8 @@ set_option autoImplicit false
 namespace Tile.Construction.Family.GateFibre2
 
 -- keep the generated inventory opaque; membership goes through the Inventory API.
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
 
 open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
 open Tile.Construction.Labels.Inventory
@@ -80,9 +84,9 @@ open Tile.Construction.Family.GateFibre (G inputLabel_eq GateFree)
 
 /-! ## 0. Separating stems for the gate target
 
-The census machinery of `Tile.Construction.Seed.ForeignLabelCensusHard` (`Sep`, `Stem`, the stem tactics) with the
-target namespace `c43-r1-ret[D,gate]#side` in place of `SEED:`/`c43-r1-DRP:`: a stem separates
-when it is nonempty and prefix-incomparable with `G`. -/
+The census machinery of `Tile.Construction.Seed.ForeignLabelCensusHard` (`Sep`, `Stem`, the stem
+tactics) with the target namespace `c43-r1-ret[D,gate]#side` in place of `SEED:`/`c43-r1-DRP:`: a
+stem separates when it is nonempty and prefix-incomparable with `G`. -/
 
 /-- The target head as a character list. -/
 def gStem : List Char := G.toList
@@ -101,9 +105,11 @@ theorem ne_of_sep {p rest : String} (hp : Sep p) (s frame : Fin 4) :
   rw [inputLabel_eq] at hout
   have h := congrArg String.toList hout
   rw [String.toList_append, String.toList_append] at h
-  have hp1 : p.toList <+: gStem ++ (toString s.val ++ Tile.Construction.Frames.Frozen.suffix frame).toList :=
+  have hp1 : p.toList <+: gStem ++ (toString s.val ++
+      Tile.Construction.Frames.Frozen.suffix frame).toList :=
     ⟨rest.toList, h⟩
-  have hp2 : gStem <+: gStem ++ (toString s.val ++ Tile.Construction.Frames.Frozen.suffix frame).toList :=
+  have hp2 : gStem <+: gStem ++ (toString s.val ++ Tile.Construction.Frames.Frozen.suffix
+      frame).toList :=
     List.prefix_append _ _
   rcases List.prefix_or_prefix_of_prefix hp1 hp2 with h' | h'
   · exact hD1 h'
@@ -313,7 +319,8 @@ theorem baseLab_stem (μ : Mode) (family : String) (fields : List String) :
   gstem_tac
 
 theorem localLab_stem (j : Pass) (μ : Mode) (p : Parity) (family : String)
-    (fields : List String) : Stem (Tile.Construction.Passes.Tdm.North.localLab j μ p family fields) :=
+    (fields : List String) : Stem (Tile.Construction.Passes.Tdm.North.localLab j μ p family
+        fields) :=
   baseLab_stem _ _ _
 
 theorem transitionLab_stem (j : Pass) (μ : Mode) (p : Parity) (b : Bool)
@@ -353,7 +360,9 @@ theorem nextLaunch_stem (j : Pass) (μ : Mode) (p : Parity) :
   unfold Tile.Construction.Passes.Tdm.RouteFamily.nextLaunch
   split
   · exact lo_stem _ _ _ _
-  · (dsimp only [Tile.Construction.Passes.Delay.NorthSpelling.spell, Tile.Construction.Passes.Delay.NorthSpelling.portSpell, Tile.Construction.Passes.Delay.NorthSpelling.northBase]; try simp only [])
+  · (dsimp only [Tile.Construction.Passes.Delay.NorthSpelling.spell,
+      Tile.Construction.Passes.Delay.NorthSpelling.portSpell,
+      Tile.Construction.Passes.Delay.NorthSpelling.northBase]; try simp only [])
     gstem_tac
 
 /-! ## Tiles whose every face carries a stem -/
@@ -402,7 +411,8 @@ def MovesStem (L : List Tile.Construction.Passes.Tdm.North.Move) : Prop := ∀ m
 
 theorem MovesStem.nil : MovesStem [] := by intro m hm; simp at hm
 
-theorem MovesStem.cons {m : Tile.Construction.Passes.Tdm.North.Move} {L : List Tile.Construction.Passes.Tdm.North.Move}
+theorem MovesStem.cons {m : Tile.Construction.Passes.Tdm.North.Move}
+    {L : List Tile.Construction.Passes.Tdm.North.Move}
     (hm : TileStem m.2) (hL : MovesStem L) : MovesStem (m :: L) := by
   intro x hx
   rcases List.mem_cons.mp hx with rfl | hx
@@ -464,11 +474,16 @@ macro "groute_lab" : tactic =>
     | with_reducible exact resetStart_stem _ _ _
     | with_reducible exact nextLaunch_stem _ _ _
     | with_reducible exact shearSpelling_stem _ _
-    | (simp only [Tile.Construction.Passes.Tdm.RouteFamily.tailEdge, Tile.Construction.Passes.Tdm.RouteFamily.tailFork,
-        Tile.Construction.Passes.Tdm.RouteFamily.lowerStart, Tile.Construction.Passes.Tdm.RouteFamily.lowerEdge,
-        Tile.Construction.Passes.Tdm.RouteFamily.westIn, Tile.Construction.Passes.Tdm.RouteFamily.westEdge,
-        Tile.Construction.Passes.Tdm.RouteFamily.westArrive, Tile.Construction.Passes.Tdm.RouteFamily.upperStart,
-        Tile.Construction.Passes.Tdm.RouteFamily.headEdge, Tile.Construction.Passes.Tdm.RouteFamily.routeLabel,
+    | (simp only [Tile.Construction.Passes.Tdm.RouteFamily.tailEdge,
+        Tile.Construction.Passes.Tdm.RouteFamily.tailFork,
+        Tile.Construction.Passes.Tdm.RouteFamily.lowerStart,
+            Tile.Construction.Passes.Tdm.RouteFamily.lowerEdge,
+        Tile.Construction.Passes.Tdm.RouteFamily.westIn,
+            Tile.Construction.Passes.Tdm.RouteFamily.westEdge,
+        Tile.Construction.Passes.Tdm.RouteFamily.westArrive,
+            Tile.Construction.Passes.Tdm.RouteFamily.upperStart,
+        Tile.Construction.Passes.Tdm.RouteFamily.headEdge,
+            Tile.Construction.Passes.Tdm.RouteFamily.routeLabel,
         Tile.Construction.Passes.Tdm.RouteFamily.keyed, String.reduceAppend]
        apply modeSpell_stem
        gstem_tac))
@@ -691,8 +706,8 @@ end FLCTdn
 
 /-! ## 2. `.z10b`: one separating character
 
-The `Head` machinery of `Tile.Construction.Seed.ForeignLabelCensusFrameZero` with the gate target: a label has a
-character, at some position `k < 23`, different from `c43-r1-ret[D,gate]#side`'s. -/
+The `Head` machinery of `Tile.Construction.Seed.ForeignLabelCensusFrameZero` with the gate target: a
+label has a character, at some position `k < 23`, different from `c43-r1-ret[D,gate]#side`'s. -/
 
 namespace FLCZ10B
 
@@ -756,13 +771,15 @@ open Tile.Construction.Family.SelectSpelling
 open Tile.Construction.Seed.RootedNative (CBPNative cbpLft CBPCodebookNamespaced
   cbp_native_class Pre)
 
-/-- Codebook `Tile.Construction.Family.SelectSpelling.evenTemplates`: every class template is `c43-r1-BF0:`-rooted. -/
+/-- Codebook `Tile.Construction.Family.SelectSpelling.evenTemplates`: every class template is
+`c43-r1-BF0:`-rooted. -/
 def CbpEvenTemplates : Prop :=
   ∀ (i : Nat) (t : Nat × Bool × String), evenTemplates[i]? = some t → Pre "c43-r1-BF0:" t.2.2
 /-- Codebook `Tile.Construction.Family.SelectSpelling.oddTemplates`. -/
 def CbpOddTemplates : Prop :=
   ∀ (i : Nat) (t : Nat × Bool × String), oddTemplates[i]? = some t → Pre "c43-r1-BF0:" t.2.2
-/-- Codebook `Tile.Construction.Family.SelectSpelling.evenPrivate`: every route-private entry is CBP-native. -/
+/-- Codebook `Tile.Construction.Family.SelectSpelling.evenPrivate`: every route-private entry is
+CBP-native. -/
 def CbpEvenPrivate : Prop := ∀ (i : Nat) (x : String), evenPrivate[i]? = some x → CBPNative x
 /-- Codebook `Tile.Construction.Family.SelectSpelling.oddPrivate`. -/
 def CbpOddPrivate : Prop := ∀ (i : Nat) (x : String), oddPrivate[i]? = some x → CBPNative x
@@ -773,10 +790,11 @@ end CBP
 
 section Q6E
 
-/-- Codebook `Tile.Construction.Prefix.EvenLabelData.labelAt`: every entry has a gate-separated stem or is the lookup
-default `""`. -/
+/-- Codebook `Tile.Construction.Prefix.EvenLabelData.labelAt`: every entry has a gate-separated stem
+or is the lookup default `""`. -/
 def Q6ECodebookGate : Prop :=
-  ∀ k : Nat, Stem (Tile.Construction.Prefix.EvenLabelData.labelAt k) ∨ Tile.Construction.Prefix.EvenLabelData.labelAt k = ""
+  ∀ k : Nat, Stem (Tile.Construction.Prefix.EvenLabelData.labelAt k) ∨
+      Tile.Construction.Prefix.EvenLabelData.labelAt k = ""
 
 end Q6E
 
@@ -785,8 +803,9 @@ end Q6E
 The RET stock spells exactly the gate namespace: DSTOP (a `realD` row) carries
 `c43-r1-ret[D,gate]#side<s>@F<frame>` on its producing face (`RET-BGATE-SEAM.md`: each tagged
 gate label has one producer, `RET_DSTOP`).  So the direction-blind `GateFree` is **false** for
-the RET family of the owner's side and frame (this was `Tile.Construction.Family.GateFibre.GateFreeRest.ret/retSide`);
-the fibre only needs the gate's *input* face `rotD frame s yp`, which is `GateFreeAt`. -/
+the RET family of the owner's side and frame (this was
+`Tile.Construction.Family.GateFibre.GateFreeRest.ret/retSide`); the fibre only needs the
+gate's *input* face `rotD frame s yp`, which is `GateFreeAt`. -/
 
 section Ret
 
@@ -800,19 +819,21 @@ abbrev ypC : Direction 3 := Tile.Construction.Labels.CDprime.yp
 /-- A family carries the target label on no face that is the gate's input face. -/
 def GateFreeAt (s frame : Fin 4) (f : Fam) : Prop :=
   (r5Inventory.family f).FaceLabelsIn
-    (fun e l => e = rotD frame s ypC → l ≠ Tile.Construction.Frames.FrozenBgateSides.inputLabel s frame)
+    (fun e l => e = rotD frame s ypC → l ≠ Tile.Construction.Frames.FrozenBgateSides.inputLabel s
+        frame)
 
 theorem GateFree.at {s frame : Fin 4} {f : Fam} (h : GateFree s frame f) : GateFreeAt s frame f :=
   fun i e l hl _ => h i e l hl
 
-/-- Table `Tile.Construction.Return.RoleData.labelName`: every RET source label begins with a gate-separated stem
-(they are `c43-r1-RET:…` or the PRB literal). -/
+/-- Table `Tile.Construction.Return.RoleData.labelName`: every RET source label begins with a
+gate-separated stem (they are `c43-r1-RET:…` or the PRB literal). -/
 def RetLabelsSep : Prop := ∀ k : Label, Stem (Tile.Construction.Return.RoleData.labelName k)
 
 /-- Table `Tile.Construction.Return.RoleData.labelName`: no stripped label contains `#`. -/
 def RetStrippedNoHash : Prop := ∀ k : Label, '#' ∉ (stripDriver (sourceName k)).toList
 
-/-- Table `Tile.Construction.Return.RoleData.labelName`: the side rename rewrites exactly the trailing `#side0`. -/
+/-- Table `Tile.Construction.Return.RoleData.labelName`: the side rename rewrites exactly the
+trailing `#side0`. -/
 def RetSideRename : Prop :=
   ∀ (k : Label) (s : Fin 4), s ≠ 0 →
     Tile.Construction.Return.Side.sideLabel s (repairName k) =
@@ -822,7 +843,8 @@ def RetSideRename : Prop :=
 def RetGateIndex (kG : Label) : Prop :=
   ∀ k : Label, stripDriver (sourceName k) = "c43-r1-ret[D,gate]" → k = kG
 
-/-- Table `Tile.Construction.Return.Generated.tileRows`: no RET row carries the gate label on `+y`. -/
+/-- Table `Tile.Construction.Return.Generated.tileRows`: no RET row carries the gate label on
+`+y`. -/
 def RetRowsNoGateInput (kG : Label) : Prop :=
   ∀ (i : Fin 305) (t : PhysicalTile 3 Label), sourceTile? i = some t → t ypC ≠ some kG
 
@@ -843,7 +865,8 @@ theorem split_hash : ∀ {a1 a2 b1 b2 : List Char}, '#' ∉ a1 → '#' ∉ a2 �
     exact ⟨by rw [e1], e2⟩
 
 theorem tag_digit (s' j s frame : Fin 4)
-    (h : toString s'.val ++ Tile.Construction.Frames.Frozen.suffix j = toString s.val ++ Tile.Construction.Frames.Frozen.suffix frame) :
+    (h : toString s'.val ++ Tile.Construction.Frames.Frozen.suffix j = toString s.val ++
+        Tile.Construction.Frames.Frozen.suffix frame) :
     s' = s ∧ j = frame := by
   revert h
   fin_cases s' <;> fin_cases j <;> fin_cases s <;> fin_cases frame <;> decide
@@ -867,7 +890,8 @@ open Tile.Construction.Return.Generated (Label)
 /-- **The generated-table facts `GateFibre` needs**, one field per generated table:
 the RET label table `Tile.Construction.Return.RoleData.labelName` (four facts), the RET row table
 `Tile.Construction.Return.Generated.tileRows` (one), the four SELECT codebooks
-`Tile.Construction.Family.SelectSpelling.{even,odd}{Templates,Private}`, the Q6E codebook `Tile.Construction.Prefix.EvenLabelData.labelAt`. -/
+`Tile.Construction.Family.SelectSpelling.{even,odd}{Templates,Private}`, the Q6E codebook
+`Tile.Construction.Prefix.EvenLabelData.labelAt`. -/
 structure GateTables (kG : Label) : Prop where
   retLabelsSep : RetLabelsSep
   retNoHash : RetStrippedNoHash

@@ -13,8 +13,9 @@ public import Tile.Construction.Select.BondGraph
 # Receiver fibres of the even SELECT labels (chunk (b) of SELECT confinement)
 
 For side `k`, the installed even SELECT leaf renders a source tile `s` of the even data
-`Tile.Construction.Family.Select.evenData k` as `renderSelect k false s`; its face `σk k e` (the frame-`k` turn of
-source face `e`) carries `rlab k l` (frame label of `spell k (false, l)`) when `s e = some l`.  A
+`Tile.Construction.Family.Select.evenData k` as `renderSelect k false s`; its face `σk k e` (the
+frame-`k` turn of source face `e`) carries `rlab k l` (frame label of `spell k (false, l)`) when `s
+e = some l`.  A
 **receiver** of that face is an installed tile `u` whose opposite face carries the same glue.
 
 ## The fibre (`receiver_fibre`, proved from codebook facts)
@@ -27,7 +28,8 @@ Every receiver of an even stock label `l` on source face `e` is one of
 * (`odd`) a rendered elbowed odd stock tile of side `k` whose opposite face spells the same;
 * (`keyed`) a framed keyed-return tile of side `k` whose port spells the same;
 * (`foreign`) a tile of a non-CBP family, and then the label is a foreign BF port
-  (`Tile.Construction.Labels.BFNamespaceCensus.ForeignBF`, `H.sel` or `H.out`) on the receiving face.
+  (`Tile.Construction.Labels.BFNamespaceCensus.ForeignBF`, `H.sel` or `H.out`) on the receiving
+  face.
 
 Other CBP sides never receive (side digit, `Tile.Construction.Labels.SelExhaustion.cbp_face_class`).
 
@@ -74,7 +76,8 @@ def StockLabel (k : Fin 4) (l : Label) : Prop :=
 
 /-- The installed glue of an even source label. -/
 def rlab (k : Fin 4) (l : Label) : String :=
-  Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex k) (spell k (false, l))
+  Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex k)
+      (spell k (false, l))
 
 /-- **Carried codebook fact H0** (generated SELECT codebook, side `k`, even tables): every even
 stock label spells into the side-`k` BF namespace. -/
@@ -95,7 +98,8 @@ structure CensusFacts : Prop where
 
 theorem render_face_opp (k : Fin 4) (odd : Bool) (s : PTile) (e : Direction 3) :
     renderSelect k odd s (σk k e).opposite =
-      (s e.opposite).map (fun l => Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex k)
+      (s e.opposite).map (fun l => Tile.Construction.Frames.Frozen.label
+          (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex k)
         (spell k (odd, l))) := by
   rw [σk_opp]
   unfold renderSelect
@@ -105,7 +109,8 @@ theorem render_face_opp (k : Fin 4) (odd : Bool) (s : PTile) (e : Direction 3) :
 /-- **Carried per-label facts H2–H4**, for use on path-internal faces: no elbowed odd stock
 label, no keyed-return port and no foreign BF port on the receiving face spells like `l`. -/
 structure InternalLabel (k : Fin 4) (e : Direction 3) (l : Label) : Prop where
-  noOdd : ∀ s' ∈ (Tile.Construction.Family.Select.oddData k).elbow.stock, ∀ l', s' e.opposite = some l' →
+  noOdd : ∀ s' ∈ (Tile.Construction.Family.Select.oddData k).elbow.stock, ∀ l', s' e.opposite =
+      some l' →
     spell k (true, l') ≠ spell k (false, l)
   noKeyed : ∀ parity key p, Tile.Construction.Family.SelectKeyedRoute.spell k parity key p ≠
     spell k (false, l)

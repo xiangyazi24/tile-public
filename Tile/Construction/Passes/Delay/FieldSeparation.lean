@@ -156,8 +156,8 @@ def fieldSpell : InternalField → String
   | .inr (.inl k) => keySpell k
   | .inr (.inr token) => Tile.Construction.Passes.Delay.NorthSpelling.resetTokenSpell token
 
-/-- Character-level helper for the public source-field lemma. A source DELAY state/key/reset field cannot agree with a
-foreign field beginning outside D/I, after arbitrary equal-width prefixes
+/-- Character-level helper for the public source-field lemma. A source DELAY state/key/reset field
+cannot agree with a foreign field beginning outside D/I, after arbitrary equal-width prefixes
 and before arbitrary suffixes. The I alternative preserves the actual raw
 dormant-token fallback; no StockLabel assumption is hidden here. -/
 theorem structuralField_ne (field : InternalField)
@@ -330,7 +330,8 @@ theorem lft1_reset_head (s : Tile.Construction.Passes.Lift.Lft1Control.State) :
       simpa only [Tile.Construction.Passes.Lift.Lft1Spelling.resetTokenSpell, hf,
         Tile.Construction.Passes.Lift.Lft1Route.routeKeyName] using lft1_key_head .T
     | dormantBad =>
-      simpa only [Tile.Construction.Passes.Lift.Lft1Spelling.resetTokenSpell, hf] using dormant_bad_head
+      simpa only [Tile.Construction.Passes.Lift.Lft1Spelling.resetTokenSpell, hf] using
+          dormant_bad_head
 
 theorem q6_reset_head (k : Tile.Construction.Prefix.PrefixStructuralReader.ResetKey) :
     ForeignHead (Tile.Construction.Prefix.Spelling.resetKeySpell k) := by
@@ -431,7 +432,8 @@ theorem north_lo_ne_tdm_lo
     ("," ++ toString n ++ "]" ++ "]]" ++ "~" ++ modeSpell mu)
     ("," ++ toString m ++ "]" ++ "]]" ++ (if nu then "~T" else "~D"))
   dsimp only [Tile.Construction.Passes.Delay.NorthSpelling.spell,
-    Tile.Construction.Passes.Delay.NorthSpelling.portSpell, Tile.Construction.Passes.Delay.NorthSpelling.northBase,
+    Tile.Construction.Passes.Delay.NorthSpelling.portSpell,
+        Tile.Construction.Passes.Delay.NorthSpelling.northBase,
     Tile.Construction.Passes.Tdm.North.lo, Tile.Construction.Passes.Tdm.North.localLab,
     Tile.Construction.Passes.Tdm.North.baseLab, Tile.Construction.Passes.Tdm.North.rawLab,
     Tile.Construction.Passes.Tdm.North.stateName, Tile.Construction.Passes.Tdm.Core.modeSpell]
@@ -453,7 +455,8 @@ theorem resetStart_ne_tdm
   have h := structuralField_ne_foreign (.inr (.inr token)) (.tdmKey j)
     a b hlen ("]~" ++ modeSpell mu) ("]" ++ (if nu then "~T" else "~D"))
   dsimp only [Tile.Construction.Passes.Delay.NorthSpelling.resetStartSpell,
-    Tile.Construction.Passes.Tdm.RouteFamily.resetStart, Tile.Construction.Passes.Tdm.Core.modeSpell]
+    Tile.Construction.Passes.Tdm.RouteFamily.resetStart,
+        Tile.Construction.Passes.Tdm.Core.modeSpell]
   simpa only [a, b, fieldSpell, foreignSpell, String.append_assoc] using h
 
 
@@ -598,7 +601,8 @@ theorem lo_index_of_spell_eq
     cases mu <;> cases nu <;> decide
   have hmode :
       (Tile.Construction.Passes.Delay.NorthSpelling.portSpell (.lo p s n) ++ "~") ++ modeSpell mu =
-      (Tile.Construction.Passes.Delay.NorthSpelling.portSpell (.lo q t m) ++ "~") ++ modeSpell nu := by
+      (Tile.Construction.Passes.Delay.NorthSpelling.portSpell (.lo q t m) ++ "~") ++
+          modeSpell nu := by
     dsimp only [Tile.Construction.Passes.Delay.NorthSpelling.spell] at h
     simpa only [String.append_assoc] using h
   obtain ⟨hbody, _⟩ := Tile.Construction.Passes.Delay.SpellingFields.string_fixed_suffix_inj
@@ -649,7 +653,8 @@ theorem internal_ne_tdm_lo {e : Direction 3} {g : Label}
     (hq : InternalReceiverQuery e g)
     (j : Tile.Construction.Passes.Tdm.Core.Pass) (nu : Tile.Construction.Passes.Tdm.Core.Mode)
     (q : Tile.Construction.Passes.Tdm.Core.Parity) (m : Nat) :
-    Tile.Construction.Passes.Delay.Spelling.spell g ≠ Tile.Construction.Passes.Tdm.North.lo j nu q m := by
+    Tile.Construction.Passes.Delay.Spelling.spell g ≠ Tile.Construction.Passes.Tdm.North.lo j nu q
+        m := by
   intro h
   obtain ⟨tail, ht⟩ := tdm_lo_head j nu q m
   obtain ⟨mu, p, s, n, rfl⟩ := internal_eq_loHead hq tail (h.trans ht)
@@ -671,33 +676,40 @@ theorem internal_eq_dly_lo3 {e : Direction 3} {g : Label}
 theorem trv_tdmLaunch_ne {e : Direction 3} {g : Label}
     (hq : InternalReceiverQuery e g)
     (p : Parity) (mu : Tile.Construction.Travel.TrvKey.Mode) :
-    Tile.Construction.Passes.Delay.Spelling.spell g ≠ Tile.Construction.Travel.TrvRoute.tdmLaunch p mu := by
+    Tile.Construction.Passes.Delay.Spelling.spell g ≠ Tile.Construction.Travel.TrvRoute.tdmLaunch p
+        mu := by
   exact internal_ne_tdm_lo hq ⟨0, by decide⟩
-    (Tile.Construction.Travel.TrvRoute.tdmMode mu) (Tile.Construction.Travel.TrvRoute.boolParity p) 3
+    (Tile.Construction.Travel.TrvRoute.tdmMode mu) (Tile.Construction.Travel.TrvRoute.boolParity p)
+        3
 
 /-- All eleven source launch branches remain. Only the two real DELAY branches
 can match; their LO index is reflected without SpellFacts.north_pre. -/
 theorem trv_launch_lo3_source {e : Direction 3} {g : Label}
     (hq : InternalReceiverQuery e g) (q : Parity) (k : Tile.Construction.Travel.TrvKey.Key)
-    (h : Tile.Construction.Passes.Delay.Spelling.spell g = Tile.Construction.Travel.TrvRoute.nextLaunch q k) :
+    (h : Tile.Construction.Passes.Delay.Spelling.spell g =
+        Tile.Construction.Travel.TrvRoute.nextLaunch q k) :
     Tile.Construction.Passes.Delay.Census0.IsLo3 g := by
   have hcl : ∀ s : String, Tile.Construction.Passes.Delay.Spelling.spell g ≠ s ++ "]" :=
     fun s => Tile.Construction.Passes.Delay.OriginBoundary.query_ne_closed_port hq s
   have htrv : ∀ q' mu,
-      Tile.Construction.Passes.Delay.Spelling.spell g ≠ Tile.Construction.Travel.TrvRoute.trvLaunch q' mu := by
+      Tile.Construction.Passes.Delay.Spelling.spell g ≠ Tile.Construction.Travel.TrvRoute.trvLaunch
+          q' mu := by
     intro q' mu h'
     exact hcl _ (h'.trans (by
-      dsimp only [Tile.Construction.Travel.TrvRoute.trvLaunch, Tile.Construction.Travel.TrvSpelling.northPortSpell]
+      dsimp only [Tile.Construction.Travel.TrvRoute.trvLaunch,
+          Tile.Construction.Travel.TrvSpelling.northPortSpell]
       exact Tile.Construction.Passes.Delay.Census0.northBase_closed _))
   have htdn : ∀ q' n,
-      Tile.Construction.Passes.Delay.Spelling.spell g ≠ Tile.Construction.Travel.TrvRoute.tdnLaunch q' n := by
+      Tile.Construction.Passes.Delay.Spelling.spell g ≠ Tile.Construction.Travel.TrvRoute.tdnLaunch
+          q' n := by
     intro q' n h'
     exact hcl _ (h'.trans (by
       dsimp only [Tile.Construction.Travel.TrvRoute.tdnLaunch]
       rw [show (",3]]]" : String) = ",3]]" ++ "]" from rfl,
         ← String.append_assoc]))
   have hdly : ∀ q' mu,
-      Tile.Construction.Passes.Delay.Spelling.spell g = Tile.Construction.Travel.TrvRoute.delayLaunch q' mu →
+      Tile.Construction.Passes.Delay.Spelling.spell g =
+          Tile.Construction.Travel.TrvRoute.delayLaunch q' mu →
         Tile.Construction.Passes.Delay.Census0.IsLo3 g := by
     intro q' mu h'
     exact internal_eq_dly_lo3 hq (Tile.Construction.Travel.TrvRoute.delayMode mu) q'

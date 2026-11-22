@@ -42,7 +42,8 @@ theorem fupZero_column_place (root : Dispatch.Root)
     (root.fupFrame 0).place (Position.translate o p) =
       (root.phaseFrame phase.val).place
         (Position.translate o (Position.translate (pos 0 17 0) p)) := by
-  rw [Tile.Construction.Passes.Fup.ZeroStopGeometry.fupZero_place_from_last_cbp root phase lastPhase]
+  rw [Tile.Construction.Passes.Fup.ZeroStopGeometry.fupZero_place_from_last_cbp root phase
+      lastPhase]
   congr 1
   funext axis
   simp [Position.translate]
@@ -52,7 +53,8 @@ private theorem shift_read (written : Bool) :
     Position.translate (pos 0 17 0) (Tile.Construction.Passes.Delay.Driver.readGuard written) =
       pos 2 (if written then 17 else 19) 0 := by
   cases written <;> funext axis <;>
-    fin_cases axis <;> simp [Position.translate, pos, Tile.Construction.Passes.Delay.Driver.readGuard,
+    fin_cases axis <;> simp
+                        [Position.translate, pos, Tile.Construction.Passes.Delay.Driver.readGuard,
       Matrix.vecHead, Matrix.vecTail]
 
 /-- The actual completed source prefix determines the requested FUP.0 bit. -/
@@ -129,8 +131,10 @@ set_option autoImplicit false
 namespace Tile.Construction.Passes.Fup.ZeroReadCover
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
 open Tile.Construction.Passes.Out.OutgoingSource
 
 noncomputable section
@@ -155,19 +159,23 @@ theorem fupZero_read_covers {raw : RawSkeleton history} {N : Nat}
         ⟨.read column.val ((root.fupWord 0).bits.get column),
           (root.fupFrame 0).place
             (Position.translate (columnOrigin (root.fupWord 0).bits.length column.val)
-              (Tile.Construction.Passes.Delay.Driver.readGuard ((root.fupWord 0).bits.get column)))⟩) := by
+              (Tile.Construction.Passes.Delay.Driver.readGuard ((root.fupWord 0).bits.get
+                  column)))⟩) := by
   obtain ⟨terminal, ht, final, phase, exit, key,
       hregistered, hpiece, hlast, hphase, houtput⟩ :=
-    Tile.Construction.Passes.Fup.ZeroStopCover.fupZero_completed_predecessor (prevOf T c hc) reg edgeData after registered
+    Tile.Construction.Passes.Fup.ZeroStopCover.fupZero_completed_predecessor (prevOf T c hc) reg
+        edgeData after registered
       root entryColumn piece firstColumn firstIndex
-  have lengthEq := Tile.Construction.Passes.Fup.ZeroReadGeometry.fupZero_length root phase exit houtput
+  have lengthEq := Tile.Construction.Passes.Fup.ZeroReadGeometry.fupZero_length root phase exit
+      houtput
   intro column
   have bound : column.val < (root.phaseWord phase.val).bits.length := by
     rw [← lengthEq]
     exact column.isLt
   obtain ⟨completed, hpN, station, oldColumn, trace, beforeTerminal, stationSource,
       stationPiece, sameColumn, lastSlot, outputPrefix⟩ :=
-    Tile.Construction.Passes.Cbp.NonzeroCbpReadCover.cbp_completed_column T terminal (hc ▸ ht) final hregistered
+    Tile.Construction.Passes.Cbp.NonzeroCbpReadCover.cbp_completed_column T terminal (hc ▸ ht) final
+        hregistered
       root phase exit key hpiece column.val bound
   have bitLookup := Tile.Construction.Passes.Fup.ZeroReadGeometry.fupZero_read_bit
     root phase exit houtput oldColumn trace outputPrefix
@@ -199,7 +207,8 @@ theorem fupZero_read_covers {raw : RawSkeleton history} {N : Nat}
     exact site ▸ atStore
   obtain ⟨a, haN, writer, writerColumn, writerTrace, noLater,
       writerSource, writerPiece, writerSite⟩ :=
-    Tile.Construction.Passes.Cbp.NonzeroCbpReadCover.completed_cbp_station_writer T completed hpN station stationSource
+    Tile.Construction.Passes.Cbp.NonzeroCbpReadCover.completed_cbp_station_writer T completed hpN
+        station stationSource
       root phase oldColumn trace stationPiece lastSlot need.position listed
   have ha : history.rank a < history.rank c :=
     lt_of_le_of_lt noLater (lt_trans beforeTerminal ht)

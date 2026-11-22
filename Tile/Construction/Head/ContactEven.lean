@@ -30,14 +30,17 @@ open Tile.Checker.TreeStock
 open Tile.Construction.Passes.Out.OutgoingSource.PaperStatic Tile.Construction.Orientation.Heads
 open Tile.Construction.Head.EvenHeadInstalled
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
-  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory Tile.Construction.Passes.Delay.DepositRepairStock.E
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
+  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+      Tile.Construction.Passes.Delay.DepositRepairStock.E
   Tile.Construction.Passes.Delay.DepositRepairStock.N
 
 /-- Complete installed F exclusion, including the actual runtime image and
 any P5-replaced face. Source and query frames are independent. -/
 theorem F_no_receiver (frame turn : Fin 4) (tile : PhysicalTile 3 String)
-    (ht : tile ∈ (Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.family (.f frame)).stock)
+    (ht : tile ∈ (Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.family
+        (.f frame)).stock)
     (e : Direction 3) :
     tile e ≠ some (Tile.Construction.Frames.Frozen.label turn (outputLabel false)) :=
   Tile.Construction.Head.EvenForeign.installed_no_receiver (.f frame) turn
@@ -47,7 +50,8 @@ theorem F_no_receiver (frame turn : Fin 4) (tile : PhysicalTile 3 String)
 /-- Complete installed Z10B exclusion follows all seed, DROP and core source
 summands before the seam transfer. No odd-parity restriction is postulated. -/
 theorem Z10B_no_receiver (frame turn : Fin 4) (tile : PhysicalTile 3 String)
-    (ht : tile ∈ (Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.family (.z10b frame)).stock)
+    (ht : tile ∈ (Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.family
+        (.z10b frame)).stock)
     (e : Direction 3) :
     tile e ≠ some (Tile.Construction.Frames.Frozen.label turn (outputLabel false)) :=
   Tile.Construction.Head.EvenForeign.installed_no_receiver (.z10b frame) turn
@@ -69,7 +73,8 @@ theorem U5_receiver_unique (turn : Fin 4) (tile : PhysicalTile 3 String)
     case f frame =>
       exact False.elim (F_no_receiver frame turn tile hfamily (output turn).opposite hf)
     case q6d frame =>
-      exact False.elim (Tile.Construction.Head.EvenForeign.q6d_no_receiver turn frame tile hfamily hf)
+      exact False.elim (Tile.Construction.Head.EvenForeign.q6d_no_receiver turn frame tile hfamily
+          hf)
     case q6e frame =>
       exact q6e_receiver_unique turn frame tile hfamily hf
     case z10b frame =>
@@ -81,18 +86,21 @@ theorem star_receiver_unique (turn : Fin 4) (tile : PhysicalTile 3 String)
     (hf : tile (output turn).opposite =
       some (Tile.Construction.Frames.Frozen.label turn (outputLabel false))) :
     tile = receiver turn := by
-  rcases (Tile.Construction.Passes.Delay.DepositRepairStock.mem_star_iff tile).mp ht with ⟨hold, _⟩ | hnew
+  rcases (Tile.Construction.Passes.Delay.DepositRepairStock.mem_star_iff tile).mp ht with
+      ⟨hold, _⟩ | hnew
   · exact U5_receiver_unique turn tile hold hf
   · exact False.elim (Tile.Construction.Head.NewExclusion.N_no_head false turn tile hnew
       (output turn).opposite hf)
 
 /-- Every actual physical receiver of an even HEAD is retained. -/
 theorem positive_contact (turn : Fin 4) (tile : PhysicalTile 3 String)
-    (e : Direction 3) (ht : tile ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
+    (e : Direction 3)
+        (ht : tile ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
     (hpos : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
       (ordinaryHead false turn) tile e) :
     e = zm ∨ (tile = receiver turn ∧ receiverPred turn = e.opposite) := by
-  obtain ⟨label, hsource, hother⟩ := Tile.Construction.Orientation.Projection.positive_faces _ _ _ hpos
+  obtain ⟨label, hsource, hother⟩ := Tile.Construction.Orientation.Projection.positive_faces _ _ _
+      hpos
   have hn : ordinaryHead false turn e ≠ none := by
     rw [hsource]
     exact Option.some_ne_none label

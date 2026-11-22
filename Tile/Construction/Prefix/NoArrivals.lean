@@ -37,7 +37,8 @@ version in new files (no committed file is edited):
 * `nativeR5ParamsSoundSeedNA`, `nativeParamsSoundSeedNA`, `nativeModelSoundSeedNA`: the bundle
   **without `harr`** (a genuine `R5Params`; `paired_arrivals` is proved).
 * `nativeNA_regions_static`: every region is `SoundStatic`, from temperature one and the two
-  face censuses (the old `Tile.Construction.Native.WritersSound` censuses; the seed component is closed).
+  face censuses (the old `Tile.Construction.Native.WritersSound` censuses; the seed component is
+  closed).
 * `regionNA_jointInv`, `nativeNA_currentSpatial_producible`, `nativeNA_spatialAttach`:
   **the joint invariant and `CurrentSpatial` at every produced state, and `SpatialAttach`**, for
   the new model, from `htemp`, `C`, `H`.  `spatial_attach_produced` is the drop-in for

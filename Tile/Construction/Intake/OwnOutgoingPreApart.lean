@@ -16,8 +16,8 @@ the receiver half is `Tile.Construction.Intake.OwnReceiverPreApart.receiver_pre_
 
 Let `o` be an old occurrence registered as an outgoing occurrence `z` of owner
 `x = sel.root.word.sender`, carried by a registered dispatch `d` on bay `b ≠ bay`
-(`Tile.Construction.Labels.ForeignIntakeCoupling.registered_outgoing_dispatch` supplies `src, d, b`). The registered
-root `d.source.root` has the bits, side, parity and frame of `sel.root`
+(`Tile.Construction.Labels.ForeignIntakeCoupling.registered_outgoing_dispatch` supplies `src, d,
+b`). The registered root `d.source.root` has the bits, side, parity and frame of `sel.root`
 (`registered_prospective_original_program`), hence its physical FAN program
 (`registered_prospective_physical_program`).
 
@@ -32,8 +32,10 @@ root `d.source.root` has the bits, side, parity and frame of `sel.root`
 set_option autoImplicit false
 namespace Tile.Construction.Intake.OwnOutgoingPreApart
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0
-open Tile.Construction.Passes.Out.OutgoingSource (EntryRef Occurrence NativeFrame SourcePiece StringMove)
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0
+open Tile.Construction.Passes.Out.OutgoingSource (EntryRef Occurrence NativeFrame SourcePiece
+    StringMove)
 open Tile.Construction.Passes.Out.OutgoingSource.Dispatch (Root)
 open Tile.Construction.Passes.Out.OutgoingLegs (segAt)
 open Tile.Construction.Passes.Out.OutgoingEnvelope (At O_at)
@@ -44,7 +46,8 @@ variable {G : (simulator code hcode hseed).State} {alpha : (code.system hcode).S
 
 /-- Equal FAN programs have equal FAN column bits. -/
 theorem fanBeta_eq {ρ σ : Root} (hpe : PhysicalProgramEq ρ σ) :
-    Tile.Construction.Passes.Fan.Consistent.fanBeta ρ = Tile.Construction.Passes.Fan.Consistent.fanBeta σ := by
+    Tile.Construction.Passes.Fan.Consistent.fanBeta ρ =
+        Tile.Construction.Passes.Fan.Consistent.fanBeta σ := by
   funext a
   unfold Tile.Construction.Passes.Fan.Consistent.fanBeta
   by_cases h : a < ρ.fanWord.bits.length
@@ -56,7 +59,8 @@ theorem fanBeta_eq {ρ σ : Root} (hpe : PhysicalProgramEq ρ σ) :
 /-- **The FAN row of a root `σ` with the FAN program of `ρ` misses every OUT pass of `ρ`.** -/
 theorem fan_apart_transfer {ρ σ : Root} (hpe : PhysicalProgramEq ρ σ)
     (hanch : Tile.Construction.Dispatch.Anchor.AnchoredRoot code hcode hseed ρ)
-    (hcan : Tile.Construction.Dispatch.Anchor.CanonicalRoot code hcode ρ) (bay b : Fin 3) {s idx i : ℕ}
+    (hcan : Tile.Construction.Dispatch.Anchor.CanonicalRoot code hcode ρ) (bay b : Fin 3)
+        {s idx i : ℕ}
     {P : SourcePiece} {f : NativeFrame} {a : StringMove}
     (hs : ρ.frame.turn.val = s % 4)
     (hA : At code.tiles.length ρ b s idx i P.context f) (hout : segAt b idx = .out)
@@ -73,11 +77,14 @@ occurrence of the source block on a bay `b ≠ bay` sits on a site of the delive
 `pre sel bay fork`. -/
 theorem outgoing_pre_apart (cert : LineageCertificate code hcode hseed G alpha)
     {x : Position 2} {u : TileType 2 (GluePort code.Label)}
-    (sel : Tile.Construction.Intake.SourceSelection.SourceSelection cert x u) (bay : Fin 3) (fork : EntryRef) :
-    ∀ a ∈ Tile.Construction.Intake.DeliveryPrefixStock.pre sel bay fork, ∀ o : cert.history.NonseedOccurrence,
+    (sel : Tile.Construction.Intake.SourceSelection.SourceSelection cert x u) (bay : Fin 3)
+        (fork : EntryRef) :
+    ∀ a ∈ Tile.Construction.Intake.DeliveryPrefixStock.pre sel bay fork, ∀ o :
+        cert.history.NonseedOccurrence,
       ∀ z : Occurrence, (cert.ancestry.registration o).source = .outgoing z →
       (cert.ancestry.registration o).source.owner = sel.root.word.sender →
-      ∀ (src : cert.history.NonseedOccurrence) (d : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence)
+      ∀ (src : cert.history.NonseedOccurrence)
+          (d : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence)
         (b : Fin 3), (cert.ancestry.registration src).source = .dispatch d →
       O_at code hcode hseed d.source.root b z → b ≠ bay →
       (cert.history.placement o).position = a.1 → False := by
@@ -93,9 +100,12 @@ theorem outgoing_pre_apart (cert : LineageCertificate code hcode hseed G alpha)
   have hO' := hO
   obtain ⟨hanch', hcan', s, hs, idx, i, hA⟩ := hO
   have howner : d.source.root.word.sender = sel.root.word.sender := hA.2.1.symm.trans hown
-  have hPE := Tile.Construction.Dispatch.RootPhysicalFields.registered_prospective_physical_program cert sel src d
+  have hPE := Tile.Construction.Dispatch.RootPhysicalFields.registered_prospective_physical_program
+      cert sel src d
     hsrc howner
-  have hfr := (Tile.Construction.Dispatch.OriginalDispatchProgram.registered_prospective_original_program cert sel
+  have hfr :=
+      (Tile.Construction.Dispatch.OriginalDispatchProgram.registered_prospective_original_program
+      cert sel
     src d hsrc howner).2.2.2
   have hturn : sel.root.frame.turn.val = s % 4 := by rw [← hfr]; exact hs
   have hm : z.localMove ∈ z.source.moves z.frame.turn := List.getElem_mem _
@@ -105,7 +115,8 @@ theorem outgoing_pre_apart (cert : LineageCertificate code hcode hseed G alpha)
   rcases List.mem_append.mp ha with hd | harm
   · rcases Tile.Construction.Intake.DeliveryRootBox.delivery_rpt sel bay a hd with hr | hf
     · rw [hn] at hr
-      exact Tile.Construction.Arm.RootApart.at_rpt_apart sel.anchored hA hm howner hturn (Or.inl le_rfl) hr
+      exact Tile.Construction.Arm.RootApart.at_rpt_apart sel.anchored hA hm howner hturn
+          (Or.inl le_rfl) hr
         hsite
     · by_cases hout : segAt b idx = .out
       · exact fan_apart_transfer hPE hanch' hcan' bay b hs hA hout hm a hf hsite

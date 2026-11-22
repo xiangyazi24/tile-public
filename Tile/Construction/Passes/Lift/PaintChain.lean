@@ -14,17 +14,17 @@ public import Tile.Construction.Platform.TileNumbering
 # G10 paint: generic bond-chain transport
 
 The G10 slot runs need, for each nonempty OUT slot, that every placement after
-the first bonds with positive native (`Tile.Construction.Platform.TileNumbering.glue`) strength to the
-placement just before it (`BondChain`, the shape of
+the first bonds with positive native (`Tile.Construction.Platform.TileNumbering.glue`) strength to
+the placement just before it (`BondChain`, the shape of
 `ReturnBonds.BondChain`), and that the first placement bonds to the end
 of the previous slot.
 
 The per-location paints are source generator tiles proved to form `GoodRoute`s
 in reference systems with symbolic labels (`Tile.Construction.Passes.Lift.Lift1J.globSys`,
-`Tile.Construction.Passes.Lift.Lift1RouteJ.routeSys`, `Tile.Construction.Passes.Out.BtermLiftJ.refSys`).  This module factors the
-transport used by `ReturnBonds.keyed_chain_of_good` into a reusable
-`MoveMap`: a cell map, a direction map and a tile map that preserve lattice
-adjacency and positive bonds.  Relabelling (any label map into `String`),
+`Tile.Construction.Passes.Lift.Lift1RouteJ.routeSys`,
+`Tile.Construction.Passes.Out.BtermLiftJ.refSys`).  This module factors the transport used by
+`ReturnBonds.keyed_chain_of_good` into a reusable `MoveMap`: a cell map, a direction map and a tile
+map that preserve lattice adjacency and positive bonds.  Relabelling (any label map into `String`),
 quarter turns and translations are move maps, and move maps compose, so the
 installed frame of a chain leg (`Tile.Construction.Chain.Templates.legFrame`: a quarter turn
 `ρ^f` and a base translation, tiles rendered by `fTile`) is a move map.
@@ -128,7 +128,8 @@ structure MoveMap {L : Type} [DecidableEq L] (G : GluePhysics L) where
   nbr_eq : ∀ (q : Position 3) (e : Direction 3), pos (nbr q e) = nbr (pos q) (dir e)
   bond_pos : ∀ (a b : PhysicalTile 3 L) (e : Direction 3),
     0 < bondStrength G.interactionLaw a b e →
-      0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw (tile a) (tile b) (dir e)
+      0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw (tile a)
+          (tile b) (dir e)
 
 end Tile.Construction.Passes.Lift.PaintChain
 namespace Tile.Construction.Passes.Lift.PaintChain.MoveMap
@@ -150,7 +151,8 @@ theorem bonds (F : MoveMap G) (a b : PhysicalMove 3 L) (e : Direction 3)
   ⟨F.dir e, by rw [apply_fst, apply_fst, ← F.nbr_eq, hpos], F.bond_pos a.2 b.2 e hb⟩
 
 /-- Move maps compose: a native-to-native map after a source map. -/
-def comp (F : MoveMap Tile.Construction.Platform.TileNumbering.glue) (H : MoveMap G) : MoveMap G where
+def comp (F : MoveMap Tile.Construction.Platform.TileNumbering.glue) (H : MoveMap G) :
+    MoveMap G where
   pos := F.pos ∘ H.pos
   dir := F.dir ∘ H.dir
   tile := F.tile ∘ H.tile
@@ -159,7 +161,8 @@ def comp (F : MoveMap Tile.Construction.Platform.TileNumbering.glue) (H : MoveMa
     rw [H.nbr_eq, F.nbr_eq]
   bond_pos := fun a b e h => F.bond_pos _ _ _ (H.bond_pos a b e h)
 
-@[simp] theorem comp_apply (F : MoveMap Tile.Construction.Platform.TileNumbering.glue) (H : MoveMap G) (m : PhysicalMove 3 L) :
+@[simp] theorem comp_apply (F : MoveMap Tile.Construction.Platform.TileNumbering.glue)
+    (H : MoveMap G) (m : PhysicalMove 3 L) :
     (F.comp H).apply m = F.apply (H.apply m) := rfl
 
 /-- **Relabelling** by any label map into `String` (cells and directions fixed):
@@ -171,7 +174,8 @@ def relabel (g : L → String) : MoveMap G where
   nbr_eq := fun _ _ => rfl
   bond_pos := fun a b e h => by
     change 0 < G.bond (a e) (b e.opposite) at h
-    change 0 < Tile.Construction.Platform.TileNumbering.glue.bond ((a e).map g) ((b e.opposite).map g)
+    change 0 < Tile.Construction.Platform.TileNumbering.glue.bond ((a e).map g)
+        ((b e.opposite).map g)
     obtain ⟨l, ha, hb, -⟩ := (GluePhysics.bond_pos_iff G _ _).mp h
     rw [ha, hb]
     simp [GluePhysics.bond, Tile.Construction.Platform.TileNumbering.glue]
@@ -189,7 +193,8 @@ def rotate (q : QuarterTurn) : MoveMap Tile.Construction.Platform.TileNumbering.
       Position.translate (q.rotateDirection e).step (q.rotatePosition p)
     exact q.rotate_step p e
   bond_pos := fun a b e h => by
-    change 0 < Tile.Construction.Platform.TileNumbering.glue.bond (Tile.ATAM.rotateTile q a (q.rotateDirection e))
+    change 0 < Tile.Construction.Platform.TileNumbering.glue.bond
+        (Tile.ATAM.rotateTile q a (q.rotateDirection e))
       (Tile.ATAM.rotateTile q b (q.rotateDirection e).opposite)
     rw [← q.rotateDirection_opposite e, rotateTile_apply_rotate, rotateTile_apply_rotate]
     exact h
@@ -215,7 +220,8 @@ open Tile.Construction.Passes.Out.BtermLiftJ (GoodStep GoodRoute)
 
 
 /-- A native move map carries bonds. -/
-theorem MoveMap.bonds_native (F : MoveMap Tile.Construction.Platform.TileNumbering.glue) {a b : SMove} (h : Bonds a b) :
+theorem MoveMap.bonds_native (F : MoveMap Tile.Construction.Platform.TileNumbering.glue)
+    {a b : SMove} (h : Bonds a b) :
     Bonds (F.apply a) (F.apply b) := by
   obtain ⟨e, he, hb⟩ := h
   exact F.bonds a b e he hb

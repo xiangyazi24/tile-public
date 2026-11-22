@@ -68,7 +68,8 @@ def lowerFirstRole (p : Tile.Construction.Prefix.Q6serGen.Parity) (i : Fin 47) :
 /-- Original numeric decode, followed by the actual Z10B String dictionary. -/
 noncomputable def renderEntry (e : Tile.Construction.Chain.Chain.Entry) : PhysicalMove 3 String :=
   ((Tile.Construction.Chain.Chain.dec e).1,
-    GlueLift.liftTile Tile.Construction.FrameZero.String.labelName (Tile.Construction.Chain.Chain.dec e).2)
+    GlueLift.liftTile Tile.Construction.FrameZero.String.labelName
+        (Tile.Construction.Chain.Chain.dec e).2)
 
 noncomputable abbrev rawLowerFirst (p : Tile.Construction.Prefix.Q6serGen.Parity) (i : Fin 47) :
     PhysicalTile 3 String :=

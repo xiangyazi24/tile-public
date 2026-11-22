@@ -27,7 +27,8 @@ open Tile.Construction.Passes.Fan.StructuralReturn
 open Tile.Construction.Passes.Fan.Station
 
 def NoBridgeOne (t : PhysicalTile 3 Label) : Prop :=
-  ∀ (e : Direction 3) (q : Parity) (st : State) (bit : Bool) (k : Bool), t e ≠ some (.north (.bridge (transition q st bit) 1 k))
+  ∀ (e : Direction 3) (q : Parity) (st : State) (bit : Bool) (k : Bool), t e ≠
+      some (.north (.bridge (transition q st bit) 1 k))
 
 theorem noBridgeOne_readerTile (p : Parity) (s : State) (b : Bool)
     (r : Role) : NoBridgeOne (readerTile p s b r) := by
@@ -159,7 +160,8 @@ theorem noBridgeOne_forkTile (p : Parity) (s : State) (b : Bool) :
 open Tile.Construction.Passes.Fan.Route Tile.Construction.Passes.Fan.StructuralRouteRoles
 open Tile.Construction.Passes.Fan.StructuralSerialReceivers
 
-theorem roleTile_noBridgeOne (p : Parity) (r : Tile.Construction.Passes.Fan.StructuralRouteRoles.Role) :
+theorem roleTile_noBridgeOne (p : Parity)
+    (r : Tile.Construction.Passes.Fan.StructuralRouteRoles.Role) :
     NoBridgeOne (roleTile p r) := by
   intro e q st bit k
   cases r with

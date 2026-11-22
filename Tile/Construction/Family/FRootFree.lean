@@ -10,15 +10,16 @@ import Tile.Construction.Family.FRootTdn
 /-!
 # Family `f`, rooted labels: the whole v7g family `.f j` (`f_label_stem`, `f_free_of`)
 
-Every face label here is `Tile.Construction.Family.FRoot.Stem`: it begins with one of the six coarse F roots
-(`Tile.Construction.Family.FRootStems.fRoots`).  The structural walk is that of `Tile.Construction.Family.FChain*` (itself the walk of
-`Tile.Construction.Family.OwnedFamF*`); only the leaf predicate changes, from "separated from the CHAIN heads" to
-"begins with a root", which no longer names a target namespace.
+Every face label here is `Tile.Construction.Family.FRoot.Stem`: it begins with one of the six coarse
+F roots (`Tile.Construction.Family.FRootStems.fRoots`).  The structural walk is that of
+`Tile.Construction.Family.FChain*` (itself the walk of `Tile.Construction.Family.OwnedFamF*`); only
+the leaf predicate changes, from "separated from the CHAIN heads" to "begins with a root", which no
+longer names a target namespace.
 
 `f_label_stem`: every face label of `.f j` (TRV, DELAY, LFT, TDM, TDN, and at odd frames the
-TDN.12/e runtime image), reduced by `Tile.Construction.Labels.LabelOwnershipR1F.installed_sound` to a rendered tagged
-component label, is `Stem`; rendering only appends a frame tag.  `f_free_of`: hence `.f j` is
-free of `HeadIn H` for any head list `H` separated from the six roots.
+TDN.12/e runtime image), reduced by `Tile.Construction.Labels.LabelOwnershipR1F.installed_sound` to
+a rendered tagged component label, is `Stem`; rendering only appends a frame tag.  `f_free_of`:
+hence `.f j` is free of `HeadIn H` for any head list `H` separated from the six roots.
 
 No `sorry`, `axiom` or `native_decide`; no stock or generated table is inspected.
 -/
@@ -43,7 +44,8 @@ set_option backward.isDefEq.respectTransparency false in
 /-- **Every face label of `.f j` begins with an F root.** -/
 theorem f_label_stem (j : Fin 4) (i : (r5Inventory.family (.f j)).Index) (e : Direction 3)
     (l : String) (hl : (r5Inventory.family (.f j)).gen i e = some l) : Stem l := by
-  rcases Tile.Construction.Labels.LabelOwnershipR1F.installed_sound j i e l hl with ⟨g, hsrc, rfl⟩ | ⟨_, r, hr⟩
+  rcases Tile.Construction.Labels.LabelOwnershipR1F.installed_sound j i e l hl with
+      ⟨g, hsrc, rfl⟩ | ⟨_, r, hr⟩
   · apply render_stem
     change Stem g.1
     rcases hsrc with ((((⟨k, s, hs, rfl⟩ | ⟨k, a, ha, rfl⟩) | ⟨k, s, hs, rfl⟩) |
@@ -56,7 +58,8 @@ theorem f_label_stem (j : Fin 4) (i : (r5Inventory.family (.f j)).Index) (e : Di
   · simp only [Tile.Construction.Family.F0.seedRuntimeImage, Tile.ATAM.GlueLift.liftTile_apply,
       Tile.ATAM.rotateTile] at hr
     obtain ⟨a, ha, rfl⟩ := Option.map_eq_some_iff.mp hr
-    obtain ⟨i', hi'⟩ := Tile.Construction.Family.Family.mem_stock.mp (Tile.Construction.Family.SeedTdn12Runtime.sourceTile_mem_component r)
+    obtain ⟨i', hi'⟩ := Tile.Construction.Family.Family.mem_stock.mp
+        (Tile.Construction.Family.SeedTdn12Runtime.sourceTile_mem_component r)
     exact render_stem (g := (a, j)) (FTdn.tdn_stem i' _ a (by rw [hi']; exact ha))
 
 /-- **The v7g family `.f j` is free of every namespace whose heads separate from the six F

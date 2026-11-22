@@ -12,14 +12,21 @@ They cancel a common transport only towards its canonical reindex. -/
 set_option autoImplicit false
 namespace Tile.Construction.Tower.Sites
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource Tile.Construction.Prefix.DecoderWitness
-open Tile.Construction.Tower.RecordReindex Tile.Construction.Tower.RecipeReindex Tile.Construction.Tower.HseKeptMaterials
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource
+open Tile.Construction.Prefix.DecoderWitness
+open Tile.Construction.Tower.RecordReindex Tile.Construction.Tower.RecipeReindex
+open Tile.Construction.Tower.HseKeptMaterials
 open Tile.Construction.Tower.LineageTransport SourceMaterial Classical
 noncomputable section
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
 section Factor
@@ -301,7 +308,8 @@ theorem parent_cocone (n : Nat) (o : T.Occ n) :
       change T.pos _ (T.snapOcc (T.lsite (T.occL n o)).2) = _
       rw [T.snapOcc_pos,T.lsite_occL]
       rfl)
-  exact Tile.Construction.Tower.PointedReindex.atom_reindex_rel (T.lookY _) (T.ltY _) (T.rank_snap _)
+  exact Tile.Construction.Tower.PointedReindex.atom_reindex_rel (T.lookY _) (T.ltY _)
+      (T.rank_snap _)
     ((T.cs (T.NY (T.occL n o))).raw.parent (T.XY (T.occL n o))).atom
     (T.parent_good (T.lsite (T.occL n o)).2)
 
@@ -367,7 +375,8 @@ theorem decoration_transport {n s : Nat} (o p : T.Occ n) (q r : T.Occ s)
     (snapParent : ((T.cs s).raw.parent q).atom.ref = .birth (T.rk s r))
     {finish : (simulator code hcode hseed).State}
     {H : SourceHistory code hcode hseed finish} {child : H.NonseedOccurrence}
-    {parentOwner childOwner : Position 2} (decoration : ParentDecoration H child parentOwner childOwner)
+    {parentOwner childOwner : Position 2} (decoration :
+        ParentDecoration H child parentOwner childOwner)
     (canonical : CertificateTransport.Decoration (T.g s)
       ((T.cs s).ancestry.represented_parent q r snapParent) decoration) :
     CertificateTransport.Decoration (T.g n)
@@ -401,7 +410,8 @@ theorem decoration_snapshot (y p : T.LH.NonseedOccurrence)
         (T.parentOfL_spec y p hp).1)
       (T.ancL.represented_parent y p hp) := by
   exact Tile.Construction.Tower.HseKeptAncestry.decoration_cast_rel _ _ _ _
-    (Tile.Construction.Tower.PointedReindex.decoration_reindex_rel (T.lookY y) (T.ltY y) (T.rank_snap y)
+    (Tile.Construction.Tower.PointedReindex.decoration_reindex_rel (T.lookY y) (T.ltY y)
+        (T.rank_snap y)
       _ (T.decoration_good (T.lsite y).2 _))
 
 theorem decoration_cocone (n : Nat) (o p : T.Occ n)
@@ -426,13 +436,15 @@ theorem entryMaterialL_rel (y : T.LH.NonseedOccurrence) {target : Stage code}
       ((T.cs (T.NY y)).materials.material (T.XY y) target ht) (T.entryMaterialL y ht) := by
   refine ⟨rfl,needs_reindex _ _,?_⟩
   intro oldIndex newIndex heq
-  have e : Fin.cast (congrArg List.length (needs_reindex (T.g (T.NY y)) target)) newIndex = oldIndex :=
+  have e : Fin.cast (congrArg List.length (needs_reindex (T.g (T.NY y)) target)) newIndex =
+      oldIndex :=
     Fin.ext heq
   subst e
   apply (realized_castNeed _ _ _).mpr
   let m := (T.cs (T.NY y)).materials.material (T.XY y) target ht
   let r := m.recipe (Fin.cast (congrArg List.length (needs_reindex (T.g (T.NY y)) target)) newIndex)
-  let rr := m.realized (Fin.cast (congrArg List.length (needs_reindex (T.g (T.NY y)) target)) newIndex)
+  let rr := m.realized (Fin.cast (congrArg List.length (needs_reindex (T.g (T.NY y)) target))
+      newIndex)
   unfold CertificateTransport.Realized
   refine ⟨?_,?_,?_,?_⟩
   · change (match r.writer,(Recipe.reindex (T.g (T.NY y)) r).writer with
@@ -523,7 +535,8 @@ theorem entryMaterialL_writer (y : T.LH.NonseedOccurrence) {target : Stage code}
     ((T.entryMaterialL y ht).recipe j).writer =
       (((T.cs (T.NY y)).materials.material (T.XY y) target ht).recipe i).writer.map
         (AuthSource.reindex (T.g (T.NY y))) := by
-  have he : Fin.cast (congrArg List.length (needs_reindex (T.g (T.NY y)) target)) j = i := Fin.ext hij
+  have he : Fin.cast (congrArg List.length (needs_reindex (T.g (T.NY y)) target)) j = i :=
+      Fin.ext hij
   cases he
   change (castNeed _ (Recipe.reindex _ _)).writer = _
   rw [writer_castNeed,Recipe.writer_reindex]
@@ -536,7 +549,8 @@ theorem entryMaterialL_auxiliary (y : T.LH.NonseedOccurrence) {target : Stage co
     ((T.entryMaterialL y ht).recipe j).auxiliary =
       (((T.cs (T.NY y)).materials.material (T.XY y) target ht).recipe i).auxiliary.map
         (AuthSource.reindex (T.g (T.NY y))) := by
-  have he : Fin.cast (congrArg List.length (needs_reindex (T.g (T.NY y)) target)) j = i := Fin.ext hij
+  have he : Fin.cast (congrArg List.length (needs_reindex (T.g (T.NY y)) target)) j = i :=
+      Fin.ext hij
   cases he
   change (castNeed _ (Recipe.reindex _ _)).auxiliary = _
   rw [auxiliary_castNeed,Recipe.auxiliary_reindex]
@@ -583,7 +597,8 @@ theorem material_cocone (n : Nat) (o : T.Occ n) (target : Stage code)
   let y := T.occL n o
   let snapshot := (stage (T.reg (T.NY y) (T.XY y))).get (T.snapshot_stage_isSome n o ht)
   have hs : stage (T.reg (T.NY y) (T.XY y)) = some snapshot := (Option.some_get _).symm
-  have hl : stage (T.ancL.registration y).source = some (Stage.reindex (T.g (T.NY y)) snapshot) := by
+  have hl : stage (T.ancL.registration y).source = some
+      (Stage.reindex (T.g (T.NY y)) snapshot) := by
     change stage (AuthSource.reindex (T.g (T.NY y)) (T.reg _ (T.XY y))) = _
     rw [stage_reindex,hs]
     rfl
@@ -617,7 +632,8 @@ def embeddingL (clean : CleanAndRootOwnership code hcode hseed) (n : Nat) :
 end TowerData
 /-- The existing clean/root producer suffices for coherent certified tower closure. -/
 theorem coherent_tower (clean : CleanAndRootOwnership code hcode hseed) :
-    Tile.Construction.Platform.Semantics.CertifiedSteps.Tower (LineageCertificate code hcode hseed) (@LineageEmb code hcode hseed) := by
+    Tile.Construction.Platform.Semantics.CertifiedSteps.Tower (LineageCertificate code hcode hseed)
+        (@LineageEmb code hcode hseed) := by
   intro alpha run source chain certificates embeddings finish hfinish
   let T : TowerData code hcode hseed :=
     ⟨alpha,run,source,chain,certificates,embeddings,finish,hfinish⟩

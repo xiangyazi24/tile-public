@@ -18,7 +18,8 @@ set_option autoImplicit false
 namespace Tile.Construction.Passes.Delay.SegmentReceivers
 open Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
 open Tile.Construction.Passes.Delay.Control Tile.Construction.Passes.Delay.Core
-open Tile.Construction.Passes.Delay.StructuralRouteGeometry Tile.Construction.Passes.Delay.StructuralRoutePrefix
+open Tile.Construction.Passes.Delay.StructuralRouteGeometry
+open Tile.Construction.Passes.Delay.StructuralRoutePrefix
 open Tile.Construction.Passes.Delay.StructuralRouteContinuation
 open Tile.Construction.Passes.Delay.SerialClassifier
 open Tile.Construction.Passes.Delay.SegmentGeometry
@@ -165,14 +166,18 @@ theorem delayFamily_lowerEdge_fibre (μ : Mode) (p : Parity) (s : DState)
   · have hlive : (keyOf s).live = true := by
       cases hk : keyOf s <;> simp_all [Tile.Construction.Passes.Delay.West.continuing,DKey.live]
     cases first
-    · exact Tile.Construction.Family.Family.gen_mem_stock routeFamily ⟨(μ,p,⟨s,hlive⟩),.lowerMiddle hs ⟨i.val+1,hi⟩⟩
-    · exact Tile.Construction.Family.Family.gen_mem_stock routeFamily ⟨(μ,p,⟨s,hlive⟩),.lowerFirst hs ⟨i.val+1,hi⟩⟩
+    · exact Tile.Construction.Family.Family.gen_mem_stock routeFamily
+        ⟨(μ,p,⟨s,hlive⟩),.lowerMiddle hs ⟨i.val+1,hi⟩⟩
+    · exact Tile.Construction.Family.Family.gen_mem_stock routeFamily
+        ⟨(μ,p,⟨s,hlive⟩),.lowerFirst hs ⟨i.val+1,hi⟩⟩
   · rw [← (lower_internal_geometry first i hi).2]
-    simpa [lowerTile,lowerIncoming,Tile.Construction.Passes.Delay.West.label] using serialTile_incoming_face
+    simpa [lowerTile,lowerIncoming,Tile.Construction.Passes.Delay.West.label] using
+        serialTile_incoming_face
       (lowerPoints 31 0 first) (31,8,5)
       (.route μ p (keyOf s) (.lowerStart first))
       (fun n => .route μ p (keyOf s) (.lowerEdge first n))
-      (some (xm,.west (Tile.Construction.Passes.Delay.West.label μ p (keyOf s) .entrance))) ⟨i.val+1,hi⟩
+      (some (xm,.west (Tile.Construction.Passes.Delay.West.label μ p (keyOf s) .entrance)))
+          ⟨i.val+1,hi⟩
 
 /-- The last west tile is received by the keyed middle fork. The generic
 west classifier simultaneously excludes every serial source role. -/
@@ -185,9 +190,11 @@ theorem delayFamily_west_arrive_fibre (μ : Mode) (p : Parity) (s : DState)
   · exact fun t ht => stationFamily_noWest xp _ t ht
   · intro μ' p' k' r hf
     obtain ⟨h,j,hr⟩ | ⟨h,hr⟩ :=
-      Tile.Construction.Passes.Delay.StructuralWestJoint.role_receiver_west_or_middle μ μ' p p' (keyOf s) k' .arrive r hf
+      Tile.Construction.Passes.Delay.StructuralWestJoint.role_receiver_west_or_middle μ μ' p p'
+          (keyOf s) k' .arrive r hf
     · subst r
-      have hw : Tile.Construction.Passes.Delay.West.label μ' p' k' (Tile.Construction.Passes.Delay.West.incoming j) =
+      have hw : Tile.Construction.Passes.Delay.West.label μ' p' k'
+          (Tile.Construction.Passes.Delay.West.incoming j) =
           Tile.Construction.Passes.Delay.West.label μ p (keyOf s) .arrive := by
         simpa only [roleTile,westTile,(Tile.Construction.Passes.Delay.West.west_faces μ' p' k' j).1,
           Option.map_some,Option.some.injEq,Label.west.injEq] using hf
@@ -196,7 +203,8 @@ theorem delayFamily_west_arrive_fibre (μ : Mode) (p : Parity) (s : DState)
     · subst r
       have hw : Tile.Construction.Passes.Delay.West.label μ' p' k' .arrive =
           Tile.Construction.Passes.Delay.West.label μ p (keyOf s) .arrive := by
-        simpa [roleTile,middleForkTile,xp,xm,zm,zp,Tile.Construction.Passes.Delay.West.label] using hf
+        simpa [roleTile,middleForkTile,xp,xm,zm,zp,Tile.Construction.Passes.Delay.West.label] using
+            hf
       have hμ : μ' = μ := congrArg Tile.Construction.Passes.Delay.West.WestLabel.mode hw
       have hp : p' = p := congrArg Tile.Construction.Passes.Delay.West.WestLabel.parity hw
       have hk : k' = keyOf s := congrArg Tile.Construction.Passes.Delay.West.WestLabel.key hw

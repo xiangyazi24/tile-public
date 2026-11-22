@@ -17,7 +17,8 @@ public import Tile.Construction.Select.BF3oSelect
 /-!
 # The BF tables of the post-SELECT passes
 
-`oddTable`, `sideTable`, `phaseT`, moved out of `Tile.Construction.Align.Chain` (same namespace, same full names).
+`oddTable`, `sideTable`, `phaseT`, moved out of `Tile.Construction.Align.Chain` (same namespace,
+same full names).
 -/
 
 set_option autoImplicit false
@@ -36,7 +37,8 @@ def oddTable : Fin 4 → BFSelectTable
 
 /-- The certified BF table of side `side` at parity `odd`. -/
 def sideTable (side : Fin 4) (odd : Bool) : BFTable :=
-  if odd then (oddTable side).base else (Tile.Construction.Family.FamNativeSelected2.evenTable side).base
+  if odd then (oddTable side).base else (Tile.Construction.Family.FamNativeSelected2.evenTable
+                                          side).base
 
 /-- **The table of post-SELECT pass `i`**: side `side`, parity `passParity p₀ i` (`p₀` SELECT's
 parity), so consecutive passes have opposite parity by construction, as the keyed returns spell

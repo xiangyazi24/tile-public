@@ -10,12 +10,12 @@ import Tile.Construction.Return.RetReplacePrefix
 /-!
 # Stem grammars of RET and RET_SIDE (owned law, group A)
 
-Every RET label is the spelling of a `ReturnSource.SourceLabel` (`Tile.Construction.Return.RoleData.decode`): the
-PRB climb literal, a `c43-r1-RET:ret[…]` wire, the seed link or the centre port; the repaired
-half strips the driver tag (`Tile.Construction.Return.SourceDecomposition.stripDriver`) and appends `#side0`, and RET_SIDE
-renames that tag.  The stems are read off the four semantic constructors
-(`source_stem`); the 290-entry decoder is never enumerated.  This is the stem port of
-`P5CensusRet.source_good`.
+Every RET label is the spelling of a `ReturnSource.SourceLabel`
+(`Tile.Construction.Return.RoleData.decode`): the PRB climb literal, a `c43-r1-RET:ret[…]` wire, the
+seed link or the centre port; the repaired half strips the driver tag
+(`Tile.Construction.Return.SourceDecomposition.stripDriver`) and appends `#side0`, and RET_SIDE
+renames that tag.  The stems are read off the four semantic constructors (`source_stem`); the
+290-entry decoder is never enumerated.  This is the stem port of `P5CensusRet.source_good`.
 
 No `sorry`, `axiom` or `native_decide`.
 -/
@@ -59,7 +59,8 @@ theorem ret_ne_prb (tail : String) :
 
 theorem strip_keep (head tail : String)
     (hn : Tile.Construction.Return.RetReplacePrefix.NoStartIn head "c43-r1-RET:") :
-    ∃ rest, Tile.Construction.Return.SourceDecomposition.stripDriver ("c43-r1-RET:" ++ (head ++ tail)) =
+    ∃ rest, Tile.Construction.Return.SourceDecomposition.stripDriver
+        ("c43-r1-RET:" ++ (head ++ tail)) =
       ("c43-r1-" ++ head) ++ rest := by
   unfold Tile.Construction.Return.SourceDecomposition.stripDriver
   rw [if_neg (ret_ne_prb _)]
@@ -73,7 +74,8 @@ theorem noStart_ret : Tile.Construction.Return.RetReplacePrefix.NoStartIn "ret["
   have hq' : q < 4 := by rw [← hsize]; exact hq
   interval_cases q <;> exact ⟨0, by decide, by decide, by decide⟩
 
-theorem noStart_seed : Tile.Construction.Return.RetReplacePrefix.NoStartIn "seed-link" "c43-r1-RET:" := by
+theorem noStart_seed : Tile.Construction.Return.RetReplacePrefix.NoStartIn "seed-link"
+    "c43-r1-RET:" := by
   intro q hq
   have hsize : "seed-link".utf8ByteSize = 9 := by decide +kernel
   have hq' : q < 9 := by rw [← hsize]; exact hq
@@ -91,12 +93,15 @@ theorem noStart_centre :
 /-- **The RET source grammar**: the raw spelling and its stripped form, by semantic
 constructor. -/
 theorem source_stem (a : Tile.Construction.Return.Source.SourceLabel) :
-    StemIn retStems a.spell ∧ StemIn strippedStems (Tile.Construction.Return.SourceDecomposition.stripDriver a.spell) := by
+    StemIn retStems a.spell ∧
+        StemIn strippedStems (Tile.Construction.Return.SourceDecomposition.stripDriver
+        a.spell) := by
   cases a with
   | prbClimb =>
     constructor
     · exact stemIn_head "" (String.append_empty).symm
-    · change StemIn _ (Tile.Construction.Return.SourceDecomposition.stripDriver "c43-r1-PRB:win-climb[in]")
+    · change StemIn _ (Tile.Construction.Return.SourceDecomposition.stripDriver
+        "c43-r1-PRB:win-climb[in]")
       simp only [Tile.Construction.Return.SourceDecomposition.stripDriver, if_true]
       exact stemIn_head "" (String.append_empty).symm
   | retWire body =>
@@ -128,20 +133,24 @@ theorem source_stem (a : Tile.Construction.Return.Source.SourceLabel) :
 
 theorem label_stem (k : Fin 290) :
     StemIn retStems (Tile.Construction.Return.RoleData.labelName k) ∧
-    StemIn strippedStems (Tile.Construction.Return.SourceDecomposition.stripDriver (Tile.Construction.Return.RoleData.labelName k)) :=
+    StemIn strippedStems (Tile.Construction.Return.SourceDecomposition.stripDriver
+        (Tile.Construction.Return.RoleData.labelName k)) :=
   source_stem (Tile.Construction.Return.RoleData.decode k)
 
-theorem repair_stem (i : Tile.Construction.Return.SourceDecomposition.repair194.Index) (e : Direction 3)
+theorem repair_stem (i : Tile.Construction.Return.SourceDecomposition.repair194.Index)
+    (e : Direction 3)
     (l : String) (h : Tile.Construction.Return.SourceDecomposition.repair194.gen i e = some l) :
     StemIn strippedStems l := by
   obtain ⟨k, rfl⟩ := repair194_exists_k i e l h
   exact StemIn.append (label_stem k).2 "#side0"
 
 theorem base_stem (i : Tile.Construction.Return.SourceDecomposition.base.Index) (e : Direction 3)
-    (l : String) (h : Tile.Construction.Return.SourceDecomposition.base.gen i e = some l) : StemIn retStems l := by
+    (l : String) (h : Tile.Construction.Return.SourceDecomposition.base.gen i e = some l) :
+        StemIn retStems l := by
   cases i with
   | inl i =>
-    change (Tile.Construction.Return.SourceDecomposition.nativeTyped.gen i e).map Tile.Construction.Return.SourceDecomposition.sourceName = some l at h
+    change (Tile.Construction.Return.SourceDecomposition.nativeTyped.gen i e).map
+        Tile.Construction.Return.SourceDecomposition.sourceName = some l at h
     obtain ⟨k, _, rfl⟩ := Option.map_eq_some_iff.mp h
     exact (label_stem k).1
   | inr i => exact (repair_stem i e l h).mono stripped_sub
@@ -150,7 +159,8 @@ theorem side_stem (side : Fin 4) (i : (Tile.Construction.Return.Side.sideBase si
     (e : Direction 3) (l : String)
     (h : (Tile.Construction.Return.Side.sideBase side).gen i e = some l) :
     StemIn strippedStems l := by
-  change (Tile.Construction.Return.SourceDecomposition.repair194.gen i _).map (Tile.Construction.Return.Side.sideLabel side) =
+  change (Tile.Construction.Return.SourceDecomposition.repair194.gen i _).map
+      (Tile.Construction.Return.Side.sideLabel side) =
     some l at h
   obtain ⟨raw, hraw, rfl⟩ := Option.map_eq_some_iff.mp h
   exact stemIn_side (repair_stem i _ raw hraw) side
@@ -159,8 +169,10 @@ theorem side_stem (side : Fin 4) (i : (Tile.Construction.Return.Side.sideBase si
 theorem ret_grammar (j : Fin 4) : StemGrammar retStems (Inv.family (.ret j)) := by
   apply stemGrammar_of_gen
   intro i e l h
-  change Tile.Construction.Frames.Frozen.tile j (Tile.Construction.Return.SourceDecomposition.base.gen i) e = some l at h
-  exact stemGrammar_frozen (F := Tile.Construction.Return.SourceDecomposition.base) j base_stem i e l h
+  change Tile.Construction.Frames.Frozen.tile j
+      (Tile.Construction.Return.SourceDecomposition.base.gen i) e = some l at h
+  exact stemGrammar_frozen (F := Tile.Construction.Return.SourceDecomposition.base) j base_stem i e
+      l h
 
 /-- **RET_SIDE**: every face label has a stripped stem. -/
 theorem retSide_grammar (s : Fin 3) (j : Fin 4) :
@@ -168,8 +180,10 @@ theorem retSide_grammar (s : Fin 3) (j : Fin 4) :
   apply stemGrammar_of_gen
   intro i e l h
   change Tile.Construction.Frames.Frozen.tile j
-    ((Tile.Construction.Return.Side.sideBase (Tile.Construction.Return.Side.sideOfId s)).gen i) e = some l at h
-  exact stemGrammar_frozen (F := Tile.Construction.Return.Side.sideBase (Tile.Construction.Return.Side.sideOfId s))
+    ((Tile.Construction.Return.Side.sideBase (Tile.Construction.Return.Side.sideOfId s)).gen i) e =
+        some l at h
+  exact stemGrammar_frozen (F := Tile.Construction.Return.Side.sideBase
+      (Tile.Construction.Return.Side.sideOfId s))
     j (side_stem _) i e l h
 
 theorem ret_sep_odd : ∀ p ∈ retStems, Sep p HOdd := by decide

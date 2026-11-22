@@ -20,8 +20,9 @@ set_option relaxedAutoImplicit false
 
 For the proof of MW17 Theorem 6.1: every h-successful path has a `Record`.
 `record_exists_of_short_clearance` is the main statement (the short geometric clearance suffices);
-`record_exists_of_clearance` is the same under the original wider clearance and `record_exists` is the form
-at the threshold `20 (|U| + 1)`.  The file is complete: no `sorry`, no `admit`, no `native_decide`, no new axiom.
+`record_exists_of_clearance` is the same under the original wider clearance and `record_exists` is
+the form at the threshold `20 (|U| + 1)`.  The file is complete: no `sorry`, no `admit`, no
+`native_decide`, no new axiom.
 
 The proof first produces a visible horizontal glue on `ell`, applies the
 windowed Lemma 5.8 and the repaired Lemma 5.10 search, eliminates the OUTSIDE

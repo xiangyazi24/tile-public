@@ -24,7 +24,8 @@ set_option linter.unnecessarySimpa false
 set_option linter.unusedSimpArgs false
 namespace Tile.Construction.Prefix.Lo3PrefixEven
 open Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Spelling
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.PrefixStructuralReader
+open Tile.Construction.Prefix.Spelling
 
 /-- Even seal namespace, preserving the two external source seams. -/
 def sealSpell : Tile.Construction.Prefix.SealLN.Port → String
@@ -64,12 +65,16 @@ def sealFamily : Tile.Construction.Family.Family String where
 side-zero fork repair and exclude the obsolete terminal bridge. -/
 def sourceBase : Tile.Construction.Family.Family String :=
   Tile.Construction.Prefix.EvenStation.family.union (sealFamily.union
-    (Tile.Construction.FrameZero.Probe.stationFamily.union Tile.Construction.FrameZero.Probe.resetFamily))
+    (Tile.Construction.FrameZero.Probe.stationFamily.union
+        Tile.Construction.FrameZero.Probe.resetFamily))
 
 /-- Source-primary Q6E under the ordinary frame action. -/
-def sourceFamily (j : Fin 4) : Tile.Construction.Family.Family String := Tile.Construction.Frames.Frozen.family j sourceBase
+def sourceFamily (j : Fin 4) : Tile.Construction.Family.Family String :=
+    Tile.Construction.Frames.Frozen.family j sourceBase
 
-open Tile.Construction.Prefix.Transition Tile.Construction.Prefix.Store Tile.Construction.Prefix.NativeReturn
-open Tile.Construction.Prefix.StationShift Tile.Construction.Prefix.Station Tile.Construction.Prefix.Tail Tile.Construction.Prefix.Guide
+open Tile.Construction.Prefix.Transition Tile.Construction.Prefix.Store
+open Tile.Construction.Prefix.NativeReturn
+open Tile.Construction.Prefix.StationShift Tile.Construction.Prefix.Station
+open Tile.Construction.Prefix.Tail Tile.Construction.Prefix.Guide
 
 end Tile.Construction.Prefix.Lo3PrefixEven

@@ -45,16 +45,20 @@ theorem delivered_q6_ne_ret_cell
   have h0 := congrArg (fun q : Position 3 => q 0) heq
   have h1 := congrArg (fun q : Position 3 => q 1) heq
   have h2 := congrArg (fun q : Position 3 => q 2) heq
-  simp only [Tile.Construction.Chain.Chain.cp, Tile.Construction.Chain.Chain.cellPos_zero, Tile.Construction.Chain.Chain.cellPos_one,
-    Tile.Construction.Chain.Chain.cellPos_two, Tile.Construction.Chain.Chain.addCell, Tile.Construction.Chain.Chain.col,
-    Position.translate_apply, Tile.Construction.Prefix.ReaderRetFrame.retBase, cellPos_zero, cellPos_one, cellPos_two,
+  simp only [Tile.Construction.Chain.Chain.cp, Tile.Construction.Chain.Chain.cellPos_zero,
+      Tile.Construction.Chain.Chain.cellPos_one,
+    Tile.Construction.Chain.Chain.cellPos_two, Tile.Construction.Chain.Chain.addCell,
+        Tile.Construction.Chain.Chain.col,
+    Position.translate_apply, Tile.Construction.Prefix.ReaderRetFrame.retBase, cellPos_zero,
+        cellPos_one, cellPos_two,
     Tile.Checker.TreeStock.pos]
     at h0 h1 h2
   try simp at h0
   try simp at h1
   try simp at h2
   have huy : u.2.1 ≤ 25 := by
-    have := List.all_eq_true.mp (Tile.Construction.Prefix.ReaderChainVacancy.q_y_checked ⟨_, hg7⟩) u hu
+    have := List.all_eq_true.mp (Tile.Construction.Prefix.ReaderChainVacancy.q_y_checked ⟨_, hg7⟩) u
+        hu
     simpa using this
   rcases ret_high_or_low hm hc with hhigh | hlow
   · omega
@@ -87,7 +91,8 @@ theorem delivered_q6_ne_ret_entry
     (en : Tile.Construction.Return.Generated.Entry)
     (hen : en ∈ walk (M + 1) m ++ [cprimeIn]) :
     pl.position ≠
-      Position.translate (Tile.Construction.Prefix.ReaderRetFrame.retBase C M) (cellPos en.cell) := by
+      Position.translate (Tile.Construction.Prefix.ReaderRetFrame.retBase C M)
+          (cellPos en.cell) := by
   apply delivered_q6_ne_ret_cell S C M m I hm pl hpl en.cell
   rw [← walk_cells]
   exact List.mem_map_of_mem hen

@@ -38,7 +38,8 @@ theorem mw17Literal_Simulates_iff
     (slice : Blocks.SliceEmbedding targetDim simulatorDim)
     (simulator : System simulatorDim SimulatorLabel)
     (target : System targetDim TargetLabel) :
-    Tile.Simulation.mw17Literal_Simulates R slice simulator target ↔ Tile.Simulation.Simulates R slice simulator target := by
+    Tile.Simulation.mw17Literal_Simulates R slice simulator target ↔
+        Tile.Simulation.Simulates R slice simulator target := by
   constructor
   · intro x
     exact ⟨x.equivalentProductions, x.follows, x.models⟩
@@ -51,7 +52,8 @@ end Tile.Simulation
 namespace MW17.Compatibility.Records.Simulation_Simulates
 open MW17.Compatibility
 universe receipt_u0 receipt_u1
-run_cmd assertLiteralRecordMetadata ``Tile.Simulation.mw17Literal_Simulates ``Tile.Simulation.Simulates
+run_cmd assertLiteralRecordMetadata ``Tile.Simulation.mw17Literal_Simulates
+            ``Tile.Simulation.Simulates
 
 theorem literal_carrier_type :
     (literal_const_type% @Tile.Simulation.Simulates.{receipt_u0, receipt_u1}) =
@@ -64,8 +66,10 @@ theorem literal_constructor_type :
         replacing Tile.Simulation.mw17Literal_Simulates with Tile.Simulation.Simulates) := rfl
 
 theorem literal_field_equivalentProductions_type :
-    (literal_const_type% @Tile.Simulation.Simulates.equivalentProductions.{receipt_u0, receipt_u1}) =
-      (literal_record_type% @Tile.Simulation.mw17Literal_Simulates.equivalentProductions.{receipt_u0, receipt_u1}
+    (literal_const_type% @Tile.Simulation.Simulates.equivalentProductions.{receipt_u0,
+                            receipt_u1}) =
+      (literal_record_type%
+          @Tile.Simulation.mw17Literal_Simulates.equivalentProductions.{receipt_u0, receipt_u1}
         replacing Tile.Simulation.mw17Literal_Simulates with Tile.Simulation.Simulates) := rfl
 
 theorem literal_field_follows_type :
@@ -82,7 +86,8 @@ end MW17.Compatibility.Records.Simulation_Simulates
 
 #print axioms MW17.Compatibility.Records.Simulation_Simulates.literal_carrier_type
 #print axioms MW17.Compatibility.Records.Simulation_Simulates.literal_constructor_type
-#print axioms MW17.Compatibility.Records.Simulation_Simulates.literal_field_equivalentProductions_type
+#print axioms
+    MW17.Compatibility.Records.Simulation_Simulates.literal_field_equivalentProductions_type
 #print axioms MW17.Compatibility.Records.Simulation_Simulates.literal_field_follows_type
 #print axioms MW17.Compatibility.Records.Simulation_Simulates.literal_field_models_type
 #print axioms Tile.Simulation.mw17Literal_Simulates_iff

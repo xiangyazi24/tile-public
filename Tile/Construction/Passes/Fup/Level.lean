@@ -33,16 +33,16 @@ import all Tile.Construction.Prefix.EvenLabelData
 FUP pass `j` at parity `p` of a word of length `L` is, in its own frame, the level
 `fupLevel j p` of `Tile.Construction.Passes.Cbp.GridNodup`:
 
-* station of column `a`: the cells of `Tile.Construction.Passes.Fup.Tables.stationTable j p b` (read bit `b`;
-  `stationOrigin` of the FUP driver puts column `a` at `(32 a, 0, 0)`);
+* station of column `a`: the cells of `Tile.Construction.Passes.Fup.Tables.stationTable j p b` (read
+  bit `b`; `stationOrigin` of the FUP driver puts column `a` at `(32 a, 0, 0)`);
 * last column: the return prefix `prefixTable j p` and the east segment `segTable j p true`;
 * not-last columns: the west segment `segTable j p false`;
 * first column: the head `headTable j p`.
 
 `fupLevel_ok`: all checks of one pass.  `fup_fup_ok`: pass `j` and pass `j + 1` (opposite
 parity, offset `(0,17,7)`, same read word) pass the pair checks (the template comparison of
-`Tile.Construction.Passes.Fup.Seam.seam_apart`, here for the source tables).  `cbp_fup_ok`: the last CBP phase
-and the first FUP pass (offset `(0,17,0)`) under written-bit = read-bit coupling (the §5.3
+`Tile.Construction.Passes.Fup.Seam.seam_apart`, here for the source tables).  `cbp_fup_ok`: the last
+CBP phase and the first FUP pass (offset `(0,17,0)`) under written-bit = read-bit coupling (the §5.3
 boundary slice).
 -/
 
@@ -87,7 +87,8 @@ theorem entryPts_shiftEntries (n : ℕ) (t : List Tile.Construction.Passes.Fup.P
   rfl
 
 /-- Nor does it after a column shift. -/
-theorem entryPts_shiftX_shiftEntries (dx : ℤ) (n : ℕ) (t : List Tile.Construction.Passes.Fup.PieceGenerated.Entry) :
+theorem entryPts_shiftX_shiftEntries (dx : ℤ) (n : ℕ)
+    (t : List Tile.Construction.Passes.Fup.PieceGenerated.Entry) :
     entryPts ((Tile.Construction.Passes.Fup.PieceGenerated.shiftEntries n t).map
       (Tile.Construction.Passes.Fup.RouteTables.shiftX dx)) =
       entryPts (t.map (Tile.Construction.Passes.Fup.RouteTables.shiftX dx)) := by
@@ -95,16 +96,20 @@ theorem entryPts_shiftX_shiftEntries (dx : ℤ) (n : ℕ) (t : List Tile.Constru
   rfl
 
 /-- The cells of the pass-`0` station table (the representative for every pass). -/
-def stationPts0 (p b : Bool) : List Pt := entryPts (Tile.Construction.Passes.Fup.Tables.stationTable 0 p b)
+def stationPts0 (p b : Bool) : List Pt := entryPts
+    (Tile.Construction.Passes.Fup.Tables.stationTable 0 p b)
 
 /-- The cells of the pass-`0` return prefix. -/
-def prefixPts0 (p : Bool) : List Pt := entryPts (Tile.Construction.Passes.Fup.RouteTables.prefixTable 0 p)
+def prefixPts0 (p : Bool) : List Pt :=
+    entryPts (Tile.Construction.Passes.Fup.RouteTables.prefixTable 0 p)
 
 /-- The cells of the pass-`0` segments. -/
-def segPts0 (p east : Bool) : List Pt := entryPts (Tile.Construction.Passes.Fup.RouteTables.segTable 0 p east)
+def segPts0 (p east : Bool) : List Pt := entryPts (Tile.Construction.Passes.Fup.RouteTables.segTable
+    0 p east)
 
 /-- The cells of the pass-`0` head. -/
-def headPts0 (p : Bool) : List Pt := entryPts (Tile.Construction.Passes.Fup.RouteTables.headTable 0 p)
+def headPts0 (p : Bool) : List Pt := entryPts (Tile.Construction.Passes.Fup.RouteTables.headTable 0
+    p)
 
 theorem stationPts_eq (j : Fin 9) (p b : Bool) :
     entryPts (Tile.Construction.Passes.Fup.Tables.stationTable j p b) = stationPts0 p b := by
@@ -138,10 +143,11 @@ theorem fupLevel_eq (j : Fin 9) (p : Bool) : fupLevel j p = fupLevel 0 p := by
 
 The cells of the pass-`0` tables are the cells of the six pieces (`stationTable_cells0`,
 `prefixTable_cells0`, `segTable_cells0`, `headTable_cells0`), and every piece is covered by its
-boxes (`Tile.Construction.Passes.Fup.Cells.coverSt`, `coverTR`, `coverSeg`, `coverHR`).  A windowed check
-`disjB A B v` then follows from the boxes of `A` and of `B` shifted by `v` being apart, a check on
-the boxes only; the box condition is read off the slabs, and the nodup facts are the pieces'
-own (`Tile.Construction.Passes.Lift.Lift1RouteJ.geo`, `Tile.Construction.Passes.Lift.Lift1J.allShapes`). -/
+boxes (`Tile.Construction.Passes.Fup.Cells.coverSt`, `coverTR`, `coverSeg`, `coverHR`).  A windowed
+check `disjB A B v` then follows from the boxes of `A` and of `B` shifted by `v` being apart, a
+check on the boxes only; the box condition is read off the slabs, and the nodup facts are the
+pieces' own (`Tile.Construction.Passes.Lift.Lift1RouteJ.geo`,
+`Tile.Construction.Passes.Lift.Lift1J.allShapes`). -/
 
 section Covers
 
@@ -180,25 +186,40 @@ theorem boxB_of_reg {A : List Pt} {x0 x1 y0 y1 z0 z1 : ℤ} (h : ∀ q ∈ A, In
 /-- The pass-`0` level in piece cells. -/
 theorem fupLevel_zero (p : Bool) : fupLevel 0 p =
     { dom := fupDom
-      S := fun d => (Tile.Construction.Passes.Lift.Lift1J.stationL (if p then .odd else .even) d.1 d.1).map
+      S := fun d => (Tile.Construction.Passes.Lift.Lift1J.stationL (if p then .odd else .even) d.1
+                      d.1).map
         Tile.Construction.Passes.Lift.Lift1StationShear.cellL
-      Lst := Tile.Construction.Passes.Lift.Lift1RouteJ.TR.map Tile.Construction.Passes.Lift.Lift1RouteJ.cellR ++
-        (Tile.Construction.Passes.Lift.Lift1RouteJ.LoR true ++ Tile.Construction.Passes.Lift.Lift1RouteJ.WR).map Tile.Construction.Passes.Lift.Lift1RouteJ.cellR
-      NL := (Tile.Construction.Passes.Lift.Lift1RouteJ.LoR false ++ Tile.Construction.Passes.Lift.Lift1RouteJ.WR).map Tile.Construction.Passes.Lift.Lift1RouteJ.cellR
-      Fst := Tile.Construction.Passes.Lift.Lift1RouteJ.HR.map Tile.Construction.Passes.Lift.Lift1RouteJ.cellR } := by
+      Lst := Tile.Construction.Passes.Lift.Lift1RouteJ.TR.map
+          Tile.Construction.Passes.Lift.Lift1RouteJ.cellR ++
+        (Tile.Construction.Passes.Lift.Lift1RouteJ.LoR true ++
+            Tile.Construction.Passes.Lift.Lift1RouteJ.WR).map
+            Tile.Construction.Passes.Lift.Lift1RouteJ.cellR
+      NL := (Tile.Construction.Passes.Lift.Lift1RouteJ.LoR false ++
+          Tile.Construction.Passes.Lift.Lift1RouteJ.WR).map
+          Tile.Construction.Passes.Lift.Lift1RouteJ.cellR
+      Fst := Tile.Construction.Passes.Lift.Lift1RouteJ.HR.map
+          Tile.Construction.Passes.Lift.Lift1RouteJ.cellR } := by
   simp only [fupLevel, entryPts_eq, Tile.Construction.Passes.Fup.Tables.stationTable_cells0,
-    Tile.Construction.Passes.Fup.RouteTables.prefixTable_cells0, Tile.Construction.Passes.Fup.RouteTables.segTable_cells0,
+    Tile.Construction.Passes.Fup.RouteTables.prefixTable_cells0,
+        Tile.Construction.Passes.Fup.RouteTables.segTable_cells0,
     Tile.Construction.Passes.Fup.RouteTables.headTable_cells0]
 
 /-- FUP level built directly from the station and route rules. -/
 def fupGeom (p : Bool) : LevelData :=
     { dom := fupDom
-      S := fun d => (Tile.Construction.Passes.Lift.Lift1J.stationL (if p then .odd else .even) d.1 d.1).map
+      S := fun d => (Tile.Construction.Passes.Lift.Lift1J.stationL (if p then .odd else .even) d.1
+                      d.1).map
         Tile.Construction.Passes.Lift.Lift1StationShear.cellL
-      Lst := Tile.Construction.Passes.Lift.Lift1RouteJ.TR.map Tile.Construction.Passes.Lift.Lift1RouteJ.cellR ++
-        (Tile.Construction.Passes.Lift.Lift1RouteJ.LoR true ++ Tile.Construction.Passes.Lift.Lift1RouteJ.WR).map Tile.Construction.Passes.Lift.Lift1RouteJ.cellR
-      NL := (Tile.Construction.Passes.Lift.Lift1RouteJ.LoR false ++ Tile.Construction.Passes.Lift.Lift1RouteJ.WR).map Tile.Construction.Passes.Lift.Lift1RouteJ.cellR
-      Fst := Tile.Construction.Passes.Lift.Lift1RouteJ.HR.map Tile.Construction.Passes.Lift.Lift1RouteJ.cellR }
+      Lst := Tile.Construction.Passes.Lift.Lift1RouteJ.TR.map
+          Tile.Construction.Passes.Lift.Lift1RouteJ.cellR ++
+        (Tile.Construction.Passes.Lift.Lift1RouteJ.LoR true ++
+            Tile.Construction.Passes.Lift.Lift1RouteJ.WR).map
+            Tile.Construction.Passes.Lift.Lift1RouteJ.cellR
+      NL := (Tile.Construction.Passes.Lift.Lift1RouteJ.LoR false ++
+          Tile.Construction.Passes.Lift.Lift1RouteJ.WR).map
+          Tile.Construction.Passes.Lift.Lift1RouteJ.cellR
+      Fst := Tile.Construction.Passes.Lift.Lift1RouteJ.HR.map
+          Tile.Construction.Passes.Lift.Lift1RouteJ.cellR }
 
 /-- Every installed pass has the same rule-origin geometry. -/
 theorem fupGeom_eq (j : Fin 9) (p : Bool) : fupGeom p = fupLevel j p := by
@@ -206,45 +227,69 @@ theorem fupGeom_eq (j : Fin 9) (p : Bool) : fupGeom p = fupLevel j p := by
 
 theorem fupGeom_dom (p : Bool) : (fupGeom p).dom = fupDom := rfl
 
-theorem covLst : Covers (Tile.Construction.Passes.Lift.Lift1RouteJ.TR.map Tile.Construction.Passes.Lift.Lift1RouteJ.cellR ++
-    (Tile.Construction.Passes.Lift.Lift1RouteJ.LoR true ++ Tile.Construction.Passes.Lift.Lift1RouteJ.WR).map Tile.Construction.Passes.Lift.Lift1RouteJ.cellR)
-    (Tile.Construction.Passes.Lift.Lift1RouteJ.boxT ++ (Tile.Construction.Passes.Lift.Lift1RouteJ.boxLo true ++ Tile.Construction.Passes.Lift.Lift1RouteJ.boxW)) :=
-  Tile.Construction.Passes.Fup.Cells.coverTR.append (Tile.Construction.Passes.Fup.Cells.coverSeg true)
+theorem covLst : Covers (Tile.Construction.Passes.Lift.Lift1RouteJ.TR.map
+    Tile.Construction.Passes.Lift.Lift1RouteJ.cellR ++
+    (Tile.Construction.Passes.Lift.Lift1RouteJ.LoR true ++
+        Tile.Construction.Passes.Lift.Lift1RouteJ.WR).map
+        Tile.Construction.Passes.Lift.Lift1RouteJ.cellR)
+    (Tile.Construction.Passes.Lift.Lift1RouteJ.boxT ++
+        (Tile.Construction.Passes.Lift.Lift1RouteJ.boxLo true ++
+        Tile.Construction.Passes.Lift.Lift1RouteJ.boxW)) :=
+  Tile.Construction.Passes.Fup.Cells.coverTR.append (Tile.Construction.Passes.Fup.Cells.coverSeg
+      true)
 
-theorem nodupLst : (Tile.Construction.Passes.Lift.Lift1RouteJ.TR.map Tile.Construction.Passes.Lift.Lift1RouteJ.cellR ++
-    (Tile.Construction.Passes.Lift.Lift1RouteJ.LoR true ++ Tile.Construction.Passes.Lift.Lift1RouteJ.WR).map Tile.Construction.Passes.Lift.Lift1RouteJ.cellR).Nodup := by
-  refine List.nodup_append.mpr ⟨(List.nodup_append.mp Tile.Construction.Passes.Fup.Cells.TR_exit_nodup).1, ?_, ?_⟩
+theorem nodupLst : (Tile.Construction.Passes.Lift.Lift1RouteJ.TR.map
+    Tile.Construction.Passes.Lift.Lift1RouteJ.cellR ++
+    (Tile.Construction.Passes.Lift.Lift1RouteJ.LoR true ++
+        Tile.Construction.Passes.Lift.Lift1RouteJ.WR).map
+        Tile.Construction.Passes.Lift.Lift1RouteJ.cellR).Nodup := by
+  refine List.nodup_append.mpr ⟨(List.nodup_append.mp
+      Tile.Construction.Passes.Fup.Cells.TR_exit_nodup).1, ?_, ?_⟩
   · rw [← Tile.Construction.Passes.Fup.Cells.cS_eq]
     exact Tile.Construction.Passes.Lift.Lift1RouteJ.geo.nS true
   · intro a ha b hb hab
     exact Tile.Construction.Passes.Fup.Cells.seg_TR_apart true b hb a ha hab.symm
 
 theorem nodupNL :
-    ((Tile.Construction.Passes.Lift.Lift1RouteJ.LoR false ++ Tile.Construction.Passes.Lift.Lift1RouteJ.WR).map Tile.Construction.Passes.Lift.Lift1RouteJ.cellR).Nodup := by
+    ((Tile.Construction.Passes.Lift.Lift1RouteJ.LoR false ++
+        Tile.Construction.Passes.Lift.Lift1RouteJ.WR).map
+        Tile.Construction.Passes.Lift.Lift1RouteJ.cellR).Nodup := by
   rw [← Tile.Construction.Passes.Fup.Cells.cS_eq]
   exact Tile.Construction.Passes.Lift.Lift1RouteJ.geo.nS false
 
 theorem nodupS (q : Tile.Construction.Passes.Lift.Lift1J.Parity) (b : Bool) :
-    ((Tile.Construction.Passes.Lift.Lift1J.stationL q b b).map Tile.Construction.Passes.Lift.Lift1StationShear.cellL).Nodup :=
-  (List.nodup_append.mp (Tile.Construction.Passes.Fup.Cells.station_exit_nodup q b b (c := (31, 1, 1))
+    ((Tile.Construction.Passes.Lift.Lift1J.stationL q b b).map
+        Tile.Construction.Passes.Lift.Lift1StationShear.cellL).Nodup :=
+  (List.nodup_append.mp (Tile.Construction.Passes.Fup.Cells.station_exit_nodup q b b
+      (c := (31, 1, 1))
     (Or.inl rfl))).1
 
-theorem boxLst : boxB (Tile.Construction.Passes.Lift.Lift1RouteJ.TR.map Tile.Construction.Passes.Lift.Lift1RouteJ.cellR ++
-    (Tile.Construction.Passes.Lift.Lift1RouteJ.LoR true ++ Tile.Construction.Passes.Lift.Lift1RouteJ.WR).map Tile.Construction.Passes.Lift.Lift1RouteJ.cellR) = true := by
+theorem boxLst : boxB (Tile.Construction.Passes.Lift.Lift1RouteJ.TR.map
+    Tile.Construction.Passes.Lift.Lift1RouteJ.cellR ++
+    (Tile.Construction.Passes.Lift.Lift1RouteJ.LoR true ++
+        Tile.Construction.Passes.Lift.Lift1RouteJ.WR).map
+        Tile.Construction.Passes.Lift.Lift1RouteJ.cellR) = true := by
   rw [boxB, List.all_append, Bool.and_eq_true]
   exact ⟨boxB_of_reg Tile.Construction.Passes.Fup.Cells.TR_slab (by decide) (by decide) (by decide),
-    boxB_of_reg (Tile.Construction.Passes.Fup.Cells.seg_slab true) (by decide) (by decide) (by decide)⟩
+    boxB_of_reg (Tile.Construction.Passes.Fup.Cells.seg_slab true) (by decide) (by decide)
+        (by decide)⟩
 
 theorem boxNL :
-    boxB ((Tile.Construction.Passes.Lift.Lift1RouteJ.LoR false ++ Tile.Construction.Passes.Lift.Lift1RouteJ.WR).map Tile.Construction.Passes.Lift.Lift1RouteJ.cellR) = true :=
-  boxB_of_reg (Tile.Construction.Passes.Fup.Cells.seg_slab false) (by decide) (by decide) (by decide)
+    boxB ((Tile.Construction.Passes.Lift.Lift1RouteJ.LoR false ++
+        Tile.Construction.Passes.Lift.Lift1RouteJ.WR).map
+        Tile.Construction.Passes.Lift.Lift1RouteJ.cellR) = true :=
+  boxB_of_reg (Tile.Construction.Passes.Fup.Cells.seg_slab false) (by decide) (by decide)
+      (by decide)
 
-theorem boxF : boxB (Tile.Construction.Passes.Lift.Lift1RouteJ.HR.map Tile.Construction.Passes.Lift.Lift1RouteJ.cellR) = true :=
+theorem boxF : boxB (Tile.Construction.Passes.Lift.Lift1RouteJ.HR.map
+    Tile.Construction.Passes.Lift.Lift1RouteJ.cellR) = true :=
   boxB_of_reg Tile.Construction.Passes.Fup.Cells.HR_slab (by decide) (by decide) (by decide)
 
 theorem boxS (q : Tile.Construction.Passes.Lift.Lift1J.Parity) (b : Bool) :
-    boxB ((Tile.Construction.Passes.Lift.Lift1J.stationL q b b).map Tile.Construction.Passes.Lift.Lift1StationShear.cellL) = true :=
-  boxB_of_reg (Tile.Construction.Passes.Fup.Cells.station_slab q b b) (by decide) (by decide) (by decide)
+    boxB ((Tile.Construction.Passes.Lift.Lift1J.stationL q b b).map
+        Tile.Construction.Passes.Lift.Lift1StationShear.cellL) = true :=
+  boxB_of_reg (Tile.Construction.Passes.Fup.Cells.station_slab q b b) (by decide) (by decide)
+      (by decide)
 
 /-- A box with its corners ordered coordinatewise. -/
 def normBox (bx : Pt × Pt) : Pt × Pt :=
@@ -296,7 +341,8 @@ macro "fup_close" : tactic => `(tactic| first
   | with_reducible exact boxLst | with_reducible exact boxNL | with_reducible exact boxF
   | with_reducible exact boxS _ _
   | with_reducible exact nodupLst | with_reducible exact nodupNL
-  | with_reducible exact Tile.Construction.Passes.Fup.Cells.HR_nodup | with_reducible exact nodupS _ _
+  | with_reducible exact
+                      Tile.Construction.Passes.Fup.Cells.HR_nodup | with_reducible exact nodupS _ _
   | fup_disj
   | (left; decide)
   | (right; fup_disj)

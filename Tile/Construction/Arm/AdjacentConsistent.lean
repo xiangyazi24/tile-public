@@ -14,7 +14,8 @@ set_option autoImplicit false
 namespace Tile.Construction.Arm.AdjacentConsistent
 open Tile.ATAM Tile.Geometry
 open Tile.Checker.TreeStock (pos)
-open Tile.Construction.Passes.Out.OutgoingSource (SourcePiece StringMove WordVersion RunContext RunKind NativeFrame Engine)
+open Tile.Construction.Passes.Out.OutgoingSource (SourcePiece StringMove WordVersion RunContext
+    RunKind NativeFrame Engine)
 open Tile.Construction.Passes.Out.OutgoingSource.Dispatch (Root)
 open Tile.Construction.Passes.Out.OutgoingEnvelope (At fr cK mk0 wTrv)
 open Tile.Construction.Passes.Out.OutgoingLegs (segAt legAt len)
@@ -58,7 +59,8 @@ private theorem travel_frames
   have h1 := Tile.Construction.Passes.Out.OutgoingEnvelope.seam' n root bay s hB.1
     (Tile.Construction.Passes.Out.OutgoingEnvelope.not_dly_trv hseg) hhi hdz
   have h2 := fr_shift_to n root bay s (idx+1) 0 j hdz'
-  rw [Tile.Construction.Arm.Consistent.at_frame_eq hA,Tile.Construction.Arm.Consistent.at_frame_eq hB]
+  rw [Tile.Construction.Arm.Consistent.at_frame_eq hA,
+      Tile.Construction.Arm.Consistent.at_frame_eq hB]
   calc
     fr n root bay s (idx+1) j =
         (fr n root bay s (idx+1) 0).shift (pos 0 (17*(j:Int)) 0) := by
@@ -76,7 +78,8 @@ private theorem travel_frames
       fin_cases d <;> simp [pos] <;> ring
 
 private theorem travel_source_mem (P : SourcePiece) (w : WordVersion)
-    (p : Tile.Construction.Passes.Delay.Control.Parity) (mode : Tile.Construction.Travel.TrvKey.Mode)
+    (p : Tile.Construction.Passes.Delay.Control.Parity)
+        (mode : Tile.Construction.Travel.TrvKey.Mode)
     (hc : P.context = ⟨w,.travel p mode⟩) (turn : Fin 4)
     (a : StringMove) (ha : a ∈ P.moves turn) :
     a ∈ (Tile.Construction.Arm.Passes.travelPieces w p mode).flatMap fun P => P.moves turn := by
@@ -91,13 +94,16 @@ private theorem travel_source_mem (P : SourcePiece) (w : WordVersion)
   case travelRoute w0 p0 mode0 key live =>
     simp only [SourcePiece.context,RunContext.mk.injEq,RunKind.travel.injEq] at hc
     obtain ⟨rfl,rfl,rfl⟩ := hc
-    have hex : ∃ key, Tile.Construction.Travel.TrvControl.finalKey (Engine.finalState (.travel mode0) w0.bits) =
+    have hex : ∃ key, Tile.Construction.Travel.TrvControl.finalKey
+        (Engine.finalState (.travel mode0) w0.bits) =
         some (.live key) := ⟨key,live⟩
     have hchoice : hex.choose = key :=
-      Tile.Construction.Travel.TrvControl.FinalKey.live.inj (Option.some.inj (hex.choose_spec.symm.trans live))
+      Tile.Construction.Travel.TrvControl.FinalKey.live.inj
+          (Option.some.inj (hex.choose_spec.symm.trans live))
     apply List.mem_flatMap.mpr
     refine ⟨.travelRoute w0 p0 mode0 key live,?_,ha⟩
-    simp only [Tile.Construction.Arm.Passes.travelPieces,dif_pos hex,List.mem_append,List.mem_singleton,hchoice]
+    simp only [Tile.Construction.Arm.Passes.travelPieces,dif_pos hex,List.mem_append,
+        List.mem_singleton,hchoice]
     exact Or.inr trivial
   all_goals simp [SourcePiece.context] at hc
 
@@ -127,8 +133,10 @@ theorem adjacent_travel_legs_source_ne
   have boxB := (Tile.Construction.Arm.Consistent.at_source_local_box hB hb).2
   rw [hseg] at boxA
   rw [hnextseg] at boxB
-  change Tile.Construction.Chain.Footprint.stdBox n (Tile.Construction.Passes.Out.OutgoingFrames.ptOf a.1) at boxA
-  change Tile.Construction.Chain.Footprint.stdBox n (Tile.Construction.Passes.Out.OutgoingFrames.ptOf b.1) at boxB
+  change Tile.Construction.Chain.Footprint.stdBox n
+      (Tile.Construction.Passes.Out.OutgoingFrames.ptOf a.1) at boxA
+  change Tile.Construction.Chain.Footprint.stdBox n
+      (Tile.Construction.Passes.Out.OutgoingFrames.ptOf b.1) at boxB
   have hy := congrFun hp (1 : Fin 3)
   simp [pos] at hy
   have hfinal : i = stageVal n (chainId bay) stage ∧ j=0 := by
@@ -214,7 +222,8 @@ private theorem travel_successor_frames
   have h1 := Tile.Construction.Passes.Out.OutgoingEnvelope.seam' n root bay s hB.1
     (Tile.Construction.Passes.Out.OutgoingEnvelope.not_dly_trv hseg) hhi hdz
   have h2 := fr_shift_any n root bay s (idx+1) 0 j
-  rw [Tile.Construction.Arm.Consistent.at_frame_eq hA,Tile.Construction.Arm.Consistent.at_frame_eq hB]
+  rw [Tile.Construction.Arm.Consistent.at_frame_eq hA,
+      Tile.Construction.Arm.Consistent.at_frame_eq hB]
   calc
     fr n root bay s (idx+1) j = (fr n root bay s (idx+1) 0).shift
         (pos 0 (17*(j:Int)) ((legAt n bay (idx+1)).dz*j)) := by
@@ -249,7 +258,8 @@ private theorem travel_successor_narrow
   have hi := hc.2.1
   have box := (Tile.Construction.Arm.Consistent.at_source_local_box hA ha).2
   rw [hseg] at box
-  change Tile.Construction.Chain.Footprint.stdBox n (Tile.Construction.Passes.Out.OutgoingFrames.ptOf a.1) at box
+  change Tile.Construction.Chain.Footprint.stdBox n
+      (Tile.Construction.Passes.Out.OutgoingFrames.ptOf a.1) at box
   have ha0 := box.2.2.1
   have ha1 := box.2.2.2.1
   change -1 ≤ a.1 1 at ha0
@@ -277,7 +287,8 @@ private theorem tdn_source_mem (P : SourcePiece) (w : WordVersion)
 private theorem tdm_source_mem (P : SourcePiece) (w : WordVersion)
     (j : Tile.Construction.Passes.Tdm.Core.Pass) (mu p : Bool) (hc : P.context=⟨w,.tdm j mu p⟩)
     (turn : Fin 4) (a : StringMove) (ha : a ∈ P.moves turn) :
-    a ∈ (Tile.Construction.Arm.Passes.passPieces ⟨w,.tdm j mu p⟩).flatMap (fun P => P.moves turn) := by
+    a ∈ (Tile.Construction.Arm.Passes.passPieces ⟨w,.tdm j mu p⟩).flatMap
+        (fun P => P.moves turn) := by
   cases P
   case tdmStation w0 j0 mu0 p0 c =>
     simp only [SourcePiece.context,RunContext.mk.injEq,RunKind.tdm.injEq] at hc
@@ -325,14 +336,17 @@ theorem travel_tdn_legs_source_ne
     exact hparB.trans (Tile.Construction.Passes.Out.OutgoingEnvelope.bit_flip hparA).symm
   rw [hpar] at hkind'
   have hlast : stage+1=(chainVals code.tiles.length (chainId bay)).length ∧
-      ∃ pk, Tile.Construction.Travel.RouteOK.prog (slot (chainId bay) stage+1)=some pk ∧ pk.isTdn=true := by
-    obtain ⟨_,hn⟩ := Tile.Construction.Passes.Out.OutgoingLegs.next_trv code.tiles.length bay hA.1 hseg
+      ∃ pk, Tile.Construction.Travel.RouteOK.prog (slot (chainId bay) stage+1)=some pk ∧
+          pk.isTdn=true := by
+    obtain ⟨_,hn⟩ := Tile.Construction.Passes.Out.OutgoingLegs.next_trv code.tiles.length bay hA.1
+        hseg
     rcases hn with ⟨_,hn⟩ | ⟨hlen,_,pk,hpk,ht,_⟩
     · rcases hn with ⟨_,hs⟩ | ⟨_,hs⟩ | ⟨_,hs⟩ <;> rw [hnextseg] at hs <;> cases hs
     · exact ⟨hlen,pk,hpk,ht⟩
   obtain ⟨pk,hpk,ht⟩ := hlast.2
   have hout := (Tile.Construction.Travel.Word.travel_last (cK root bay) (mk0 root bay)
-    code.tiles.length (chainId bay) stage (Tile.Construction.Passes.Out.OutgoingEnvelope.canonical_cb hc)
+    code.tiles.length (chainId bay) stage
+        (Tile.Construction.Passes.Out.OutgoingEnvelope.canonical_cb hc)
     hlast.1 pk hpk ht).1
   have hcouple : Q.context.word.bits=Engine.output
       (.travel (modeAt (stageVal code.tiles.length (chainId bay) stage)
@@ -346,8 +360,10 @@ theorem travel_tdn_legs_source_ne
   have hturn : g.turn=f.turn := by rw [hframe]; rfl
   have ha' := travel_source_mem P P.context.word p _ hctxA f.turn a ha
   have hb' := tdn_source_mem Q Q.context.word _ _ hctxB f.turn b (by simpa only [hturn] using hb)
-  apply Tile.Construction.Passes.Tdm.ShearBoundaryConsistent.travel_tdn_bits_local_ne P.context.word Q.context.word p _ _
-    f.turn (by rw [hA.2.2.1]; exact Tile.Construction.Passes.Out.OutgoingEnvelope.two_le_L _) hcouple a b ha' hb'
+  apply Tile.Construction.Passes.Tdm.ShearBoundaryConsistent.travel_tdn_bits_local_ne P.context.word
+      Q.context.word p _ _
+    f.turn (by rw [hA.2.2.1]; exact Tile.Construction.Passes.Out.OutgoingEnvelope.two_le_L _)
+        hcouple a b ha' hb'
   rw [hframe,Tile.Construction.Tower.PredSeams.frame_shift_place] at he
   exact place_inj f he
 
@@ -385,7 +401,8 @@ theorem travel_tdm_legs_source_ne
     exact hparB.trans (Tile.Construction.Passes.Out.OutgoingEnvelope.bit_flip hparA).symm
   rw [hpar] at hkind'
   have hout := (Tile.Construction.Travel.Word.travel_exit (cK root 2) (mk0 root 2) n
-    (chainId 2) 1 (by simp [chainVals,chainId,Tile.Construction.Model.Scale.counters]) .tdm rfl rfl).1
+    (chainId 2) 1 (by simp [chainVals,chainId,Tile.Construction.Model.Scale.counters]) .tdm rfl
+        rfl).1
   have hcouple : Q.context.word.bits=Engine.output
       (.travel (modeAt (stageVal n (chainId 2) 1) (stageVal n (chainId 2) 1)))
       P.context.word.bits := by
@@ -398,8 +415,10 @@ theorem travel_tdm_legs_source_ne
   have hturn : g.turn=f.turn := by rw [hframe]; rfl
   have ha' := travel_source_mem P P.context.word p _ hctxA f.turn a ha
   have hb' := tdm_source_mem Q Q.context.word _ _ _ hctxB f.turn b (by simpa only [hturn] using hb)
-  apply Tile.Construction.Passes.Tdm.ShearBoundaryConsistent.travel_tdm_bits_local_ne P.context.word Q.context.word p _ _ _
-    f.turn (by rw [hA.2.2.1]; exact Tile.Construction.Passes.Out.OutgoingEnvelope.two_le_L _) hcouple a b ha' hb'
+  apply Tile.Construction.Passes.Tdm.ShearBoundaryConsistent.travel_tdm_bits_local_ne P.context.word
+      Q.context.word p _ _ _
+    f.turn (by rw [hA.2.2.1]; exact Tile.Construction.Passes.Out.OutgoingEnvelope.two_le_L _)
+        hcouple a b ha' hb'
   rw [hframe,Tile.Construction.Tower.PredSeams.frame_shift_place] at he
   exact place_inj f he
 
@@ -418,7 +437,8 @@ private theorem lift_travel_frames
   have h1 := Tile.Construction.Passes.Out.OutgoingEnvelope.seam' n root bay s hB.1
     (Tile.Construction.Passes.Out.OutgoingEnvelope.not_dly_lift hseg) hhi hdz
   have h2 := fr_shift_to n root bay s 2 0 j hdz'
-  rw [Tile.Construction.Arm.Consistent.at_frame_eq hA,Tile.Construction.Arm.Consistent.at_frame_eq hB]
+  rw [Tile.Construction.Arm.Consistent.at_frame_eq hA,
+      Tile.Construction.Arm.Consistent.at_frame_eq hB]
   calc
     fr n root bay s 2 j = (fr n root bay s 2 0).shift (pos 0 (17*(j:Int)) 0) := by
       simpa only [Nat.cast_zero,sub_zero] using h2.symm
@@ -433,7 +453,8 @@ private theorem lift_travel_frames
       funext d
       fin_cases d <;> simp [pos] <;> ring
 
-private theorem copy_source_move (P : SourcePiece) (p : Tile.Construction.Passes.Delay.Control.Parity)
+private theorem copy_source_move (P : SourcePiece)
+    (p : Tile.Construction.Passes.Delay.Control.Parity)
     (hk : P.context.kind=.copy p 1 false) (turn : Fin 4) (a : StringMove)
     (ha : a ∈ P.moves turn) : a ∈ (SourcePiece.copy P.context.word p 1 false).moves turn := by
   cases P
@@ -497,7 +518,8 @@ theorem lift_travel_legs_source_ne
   rw [hkind'] at hparB
   change p.toBool=_ at hparA
   change p'.toBool=_ at hparB
-  norm_num only [Tile.Construction.Passes.Out.OutgoingEnvelope.phi_one,Tile.Construction.Passes.Out.OutgoingEnvelope.phi_two] at hparA hparB
+  norm_num only [Tile.Construction.Passes.Out.OutgoingEnvelope.phi_one,
+      Tile.Construction.Passes.Out.OutgoingEnvelope.phi_two] at hparA hparB
   have hpar : p'=p.flip := by
     have ht : p'.toBool=p.flip.toBool := by
       rw [Tile.Construction.Passes.Out.OutgoingEnvelope.toBool_flip']
@@ -507,15 +529,18 @@ theorem lift_travel_legs_source_ne
   have hcouple : Q.context.word.bits=P.context.word.bits := by
     rw [hbits,hbits']
     exact Tile.Construction.Travel.Word.stageWord_first (cK root bay) (mk0 root bay)
-      code.tiles.length (chainId bay) (Tile.Construction.Passes.Out.OutgoingEnvelope.canonical_cb hc)
+      code.tiles.length (chainId bay) (Tile.Construction.Passes.Out.OutgoingEnvelope.canonical_cb
+          hc)
   have hctxB : Q.context=⟨Q.context.word,.travel p.flip _⟩ :=
     congrArg (fun k => RunContext.mk Q.context.word k) hkind'
   have hturn : g.turn=f.turn := by rw [hframe]; rfl
   have ha' := copy_source_move P p hkind f.turn a ha
   have hb' := travel_source_mem Q Q.context.word p.flip _ hctxB f.turn b
     (by simpa only [hturn] using hb)
-  apply Tile.Construction.Passes.Tdm.ShearBoundaryConsistent.copy1_travel_bits_local_ne P.context.word Q.context.word p _
-    f.turn (by rw [hA.2.2.1]; exact Tile.Construction.Passes.Out.OutgoingEnvelope.two_le_L _) hcouple a b ha' hb'
+  apply Tile.Construction.Passes.Tdm.ShearBoundaryConsistent.copy1_travel_bits_local_ne
+      P.context.word Q.context.word p _
+    f.turn (by rw [hA.2.2.1]; exact Tile.Construction.Passes.Out.OutgoingEnvelope.two_le_L _)
+        hcouple a b ha' hb'
   simpa using hp
 
 #check lift_travel_legs_source_ne

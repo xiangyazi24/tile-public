@@ -12,10 +12,10 @@ import Tile.Construction.Passes.Out.Slots
 
 The keyed return of SELECT forks at every column; the unused upper branch of the tail fork and
 of every middle fork but the last looks at the station guide `(31,8,6)` of a column
-(`Tile.Construction.Passes.Out.BtermLiftJ.blockersL`).  That cell is not in the return's `Blk`; it is a cell of the
-SELECT station of that column.  This module proves, from the corrected tower alone, that it is
-the cell of an occurrence of smaller rank (the source analysis, "original-history occupancy of the unused
-fork guides").
+(`Tile.Construction.Passes.Out.BtermLiftJ.blockersL`).  That cell is not in the return's `Blk`; it
+is a cell of the SELECT station of that column.  This module proves, from the corrected tower alone,
+that it is the cell of an occurrence of smaller rank (the source analysis, "original-history
+occupancy of the unused fork guides").
 
 * `station_anc`: below a registered SELECT station of column `c`, every column `j < c` has a
   registered *last-slot* station of the same word, side, parity and frame.  The parent of a
@@ -34,8 +34,11 @@ set_option autoImplicit false
 namespace Tile.Construction.Select.GuideOccupied
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep Tile.Construction.Tower.EntryAncestry
-open Tile.Construction.Passes.Out.OutgoingSource (NativeFrame WordVersion cbpData cbpStationOrigin EntryRef)
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Tower.EntryAncestry
+open Tile.Construction.Passes.Out.OutgoingSource (NativeFrame WordVersion cbpData cbpStationOrigin
+    EntryRef)
 
 noncomputable section
 
@@ -70,10 +73,12 @@ theorem guide_slot_check (side : Fin 4) (odd b bp : Bool) :
   rw [← Tile.Construction.Passes.Cbp.Level.Boxes.slotPts_polyline] at h
   obtain ⟨x, hx, hxe⟩ := exists_dropLast_of_map _ _ h
   refine List.any_eq_true.mpr ⟨x, hx, decide_eq_true ?_⟩
-  exact Tile.Construction.Select.SlotGeometry.toPt_inj (hxe.trans (Tile.Construction.Select.SlotGeometry.toPt_pos 31 8 6).symm)
+  exact Tile.Construction.Select.SlotGeometry.toPt_inj
+      (hxe.trans (Tile.Construction.Select.SlotGeometry.toPt_pos 31 8 6).symm)
 
 theorem guide_slot (side : Fin 4) (odd b bp : Bool) :
-    ∃ x ∈ ((cbpData side odd).slots b bp).dropLast, x.1 = Tile.Construction.Select.Select.pos 31 8 6 := by
+    ∃ x ∈ ((cbpData side odd).slots b bp).dropLast, x.1 =
+        Tile.Construction.Select.Select.pos 31 8 6 := by
   obtain ⟨x, hx, h⟩ := List.any_eq_true.mp (guide_slot_check side odd b bp)
   exact ⟨x, hx, of_decide_eq_true h⟩
 
@@ -182,14 +187,16 @@ theorem guide_earlier (T : Tower raw n) (a : history.NonseedOccurrence) (ha : hi
     (j : Nat) (hj : j ≤ R.exit.column.val) :
     ∃ g : history.NonseedOccurrence, history.rank g < n ∧
       (history.placement g).position = R.frame.place (Position.translate
-        (cbpStationOrigin R.side R.odd R.word.bits.length j) (Tile.Construction.Select.Select.pos 31 8 6)) := by
+        (cbpStationOrigin R.side R.odd R.word.bits.length j)
+            (Tile.Construction.Select.Select.pos 31 8 6)) := by
   obtain ⟨S, ch', ⟨b, hb, hsb⟩, hW, hside, hodd, hF, hc, hlast⟩ :=
     return_anc T _ a ha rfl R ch hs j hj
   have hq := guide_mem_prior (code := code) (hcode := hcode) (hseed := hseed) S ch' hlast
   rw [hc] at hq
   rw [hW, hside, hodd, hF] at hq
   rw [← hsb] at hq
-  obtain ⟨g, hg, hpos⟩ := Tile.Construction.Tower.BlockedOccupied.prior_cells_earlier T _ b hb rfl _ hq
+  obtain ⟨g, hg, hpos⟩ := Tile.Construction.Tower.BlockedOccupied.prior_cells_earlier T _ b hb rfl _
+      hq
   exact ⟨g, lt_trans hg hb, hpos⟩
 
 end

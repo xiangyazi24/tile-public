@@ -9,9 +9,10 @@ import Tile.Construction.Passes.Tdn.StationOrient
 # Orientation of the TDN keyed routes
 
 The tiles of `Tile.Construction.Passes.Tdn.Route.shearedRouteFamily` are the role tiles
-`shearedRoleTile j p r = relabel (spellT j p) (roleTileL r)` (`Tile.Construction.Passes.Tdn.RouteJ.roleTileL_spell`), and
-every role tile is the tile of an entry of the fixed route blocks (`Tile.Construction.Passes.Tdn.RouteJ.blocks_roles`,
-every role occurring in the two-station order `Tile.Construction.Passes.Tdm.RouteOrder.shearedRole_mem_two`):
+`shearedRoleTile j p r = relabel (spellT j p) (roleTileL r)`
+(`Tile.Construction.Passes.Tdn.RouteJ.roleTileL_spell`), and every role tile is the tile of an entry
+of the fixed route blocks (`Tile.Construction.Passes.Tdn.RouteJ.blocks_roles`, every role occurring
+in the two-station order `Tile.Construction.Passes.Tdm.RouteOrder.shearedRole_mem_two`):
 `mem_route_cases`, with `rTile j p en = relabel (spellT j p) en.t`.
 
 * `RecvTR L d`: `L` is the TDN spelling, in some context `(j, p)`, of the receiving label of a
@@ -44,8 +45,10 @@ def rTile (j : Pass) (p : Bool) (en : EntR) : PhysicalTile 3 String := relabel (
 def RecvTR (L : String) (d : Direction 3) : Prop :=
   ∃ (j : Pass) (p : Bool) (en : EntR), en ∈ allE ∧ spellT j p (inLabR en) = L ∧ en.ind = d
 
-theorem inLab_shallow (en : EntR) (hen : en ∈ allE) : Tile.Construction.Passes.Lift.SpellFaithful.Shallow (inLabR en) :=
-  Tile.Construction.Passes.Delay.SpellFaithful2.allE_shallow en hen en.ind _ (inFaceR en (faces_all en hen).1)
+theorem inLab_shallow (en : EntR) (hen : en ∈ allE) :
+    Tile.Construction.Passes.Lift.SpellFaithful.Shallow (inLabR en) :=
+  Tile.Construction.Passes.Delay.SpellFaithful2.allE_shallow en hen en.ind _
+      (inFaceR en (faces_all en hen).1)
 
 theorem inLabR_inj {en en' : EntR} (hen : en ∈ allE) (hen' : en' ∈ allE)
     (h : inLabR en = inLabR en') : en = en' :=
@@ -53,7 +56,8 @@ theorem inLabR_inj {en en' : EntR} (hen : en ∈ allE) (hen' : en' ∈ allE)
 
 theorem recvTR_functional : Functional RecvTR := by
   rintro L d d' ⟨j, p, en, hen, rfl, rfl⟩ ⟨j', p', en', hen', he, rfl⟩
-  obtain ⟨-, -, hl⟩ := Tile.Construction.Passes.Delay.SpellFaithful2.spellT_inj j j' p p' _ _ (inLab_shallow en hen)
+  obtain ⟨-, -, hl⟩ := Tile.Construction.Passes.Delay.SpellFaithful2.spellT_inj j j' p p' _ _
+      (inLab_shallow en hen)
     (inLab_shallow en' hen') he.symm
   rw [inLabR_inj hen hen' hl]
 

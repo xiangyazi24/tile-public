@@ -33,25 +33,29 @@ import all Init.GetElem
 /-!
 # G4 step 2: the FUP contact checker on the encoded stock (ContactGen restated)
 
-`Tile.Construction.Passes.Fup.Check.fupCheck` reads every row once with an input face (`predNat`, base 8) and a mask per label
-(`maskOf`): (C1) every non-input face of a row sets its own bit in the mask of its label; (C2) no mask has two
-opposite bits.  On the generator both data are functions of the construction:
+`Tile.Construction.Passes.Fup.Check.fupCheck` reads every row once with an input face (`predNat`,
+base 8) and a mask per label (`maskOf`): (C1) every non-input face of a row sets its own bit in the
+mask of its label; (C2) no mask has two opposite bits.  On the generator both data are functions of
+the construction:
 
-* **masks** (`maskL`, `maskG`, `maskOfG`): a label is produced against its receiving direction (`dirFL`), so its
-  mask is the one bit `(dirFL x).opposite`; FAN's launch `zp`, FAN's `ln 0` `xp`.  The mask of a pass-`j` label is
-  that of its pass-`0` label (`maskG_passLab`: a launch is pass `j + 1`'s LU input, received on `zm` like the
-  launch itself).  One bit each, so (C2) holds by construction (`pairFree_maskOfG`).
+* **masks** (`maskL`, `maskG`, `maskOfG`): a label is produced against its receiving direction
+  (`dirFL`), so its mask is the one bit `(dirFL x).opposite`; FAN's launch `zp`, FAN's `ln 0` `xp`.
+  The mask of a pass-`j` label is that of its pass-`0` label (`maskG_passLab`: a launch is pass `j +
+  1`'s LU input, received on `zm` like the launch itself).  One bit each, so (C2) holds by
+  construction (`pairFree_maskOfG`).
 * **inputs** (`predT`, `predG`, `predNatG`): the face whose label is received there.
 * **(C1) from the face law** (`template_law`, structural): every template tile is a station entry
-  (`Tile.Construction.Passes.Lift.Lift1J.ents`, through `stL`) or a route entry (`Tile.Construction.Passes.Lift.Lift1RouteJ.allE`, through `rtL`), whose face grammar
-  (`ShapeFacts`, `faces_all`) gives `FaceLaw`: a label on the receiving face is received from there, on any other
-  face it points against its receiving direction (`faceLaw_st`, `faceLaw_rt`, as in `Tile.Construction.Passes.Fup.TemplateTables`, which
-  reads the literal stock).  The pass shift keeps labels up to `passLab` and masks (`rowOKG_row`).
+  (`Tile.Construction.Passes.Lift.Lift1J.ents`, through `stL`) or a route entry
+  (`Tile.Construction.Passes.Lift.Lift1RouteJ.allE`, through `rtL`), whose face grammar
+  (`ShapeFacts`, `faces_all`) gives `FaceLaw`: a label on the receiving face is received from there,
+  on any other face it points against its receiving direction (`faceLaw_st`, `faceLaw_rt`, as in
+  `Tile.Construction.Passes.Fup.TemplateTables`, which reads the literal stock).  The pass shift
+  keeps labels up to `passLab` and masks (`rowOKG_row`).
 
-`fupCheckG_true` is `PassDriverFupContactGen.fupCheck_true'` with `tileRowsG`, `predNatG`, `maskOfG` (at the swap,
-`Tile.Construction.Passes.Fup.Check.predNat`/`maskOf` become these definitions).  The walks `rows0` (876 rows), `pred_periodic`
-(7884 digits), `maskPsi_check` and `pairFree_check` (7888 masks) are not needed.  Plain file, not imported by
-`Tile`.
+`fupCheckG_true` is `PassDriverFupContactGen.fupCheck_true'` with `tileRowsG`, `predNatG`, `maskOfG`
+(at the swap, `Tile.Construction.Passes.Fup.Check.predNat`/`maskOf` become these definitions).  The
+walks `rows0` (876 rows), `pred_periodic` (7884 digits), `maskPsi_check` and `pairFree_check` (7888
+masks) are not needed.  Plain file, not imported by `Tile`.
 -/
 
 set_option autoImplicit false
@@ -61,29 +65,34 @@ namespace Tile.Construction.Passes.Fup.G4Contact
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
 open Tile.Construction.Passes.Lift.Lft1Control (written)
 open Tile.Construction.Passes.Lift.Lft1Route (RouteKey)
-open Tile.Construction.Passes.Lift.Lift1J (Parity LL tag dirG Ent ents annotate parentC relabel inLab allShapes
+open Tile.Construction.Passes.Lift.Lift1J (Parity LL tag dirG Ent ents annotate parentC relabel
+    inLab allShapes
   recv_in inFace_some dirG_tag_nonpriv stationL)
-open Tile.Construction.Passes.Lift.Lift1RouteJ (LR tagR dirR EntR annotateR eT eLo eW eH allE luE inLabR recvR_in
+open Tile.Construction.Passes.Lift.Lift1RouteJ (LR tagR dirR EntR annotateR eT eLo eW eH allE luE
+    inLabR recvR_in
   inFaceR faces_all sub_allE TR LoR WR HR)
 open Tile.Construction.Passes.Fup.TemplateTables (FLab idS stL rtL dirFL)
-open Tile.Construction.Passes.Fup.TypedFamily (FupLab templates0 stationTiles routeTiles tileBitDep faces passLab
+open Tile.Construction.Passes.Fup.TypedFamily (FupLab templates0 stationTiles routeTiles tileBitDep
+    faces passLab
   nextLab)
 open Tile.Construction.Passes.Fup.G4LabCensus (OccF)
-open Tile.Construction.Passes.Fup.G4Codec (enc enc0 dec dec0 isLaunch passLab_of enc_pass_lt dec_enc_pass
+open Tile.Construction.Passes.Fup.G4Codec (enc enc0 dec dec0 isLaunch passLab_of enc_pass_lt
+    dec_enc_pass
   dec_enc_fan enc_fan_lt dec0_spec)
-open Tile.Construction.Passes.Fup.G4Rows (tileRowsG tileRowsG_length codeG labG_pass tlab tlab_occ luLab enc0_lu_lt
+open Tile.Construction.Passes.Fup.G4Rows (tileRowsG tileRowsG_length codeG labG_pass tlab tlab_occ
+    luLab enc0_lu_lt
   dec0_lu portCode)
 open Tile.Construction.Passes.Fup.G4Faces (tilesP allT allT_length tlab_eq)
 open Tile.Construction.Passes.Fup.G4Anchor (tileRowsG_getElem)
 
 /-! ## The face law of the template tiles -/
 
-/-- The direction index is below `6` (local copy of `Tile.Construction.Passes.Fup.Check.idx_lt`, which stays in the
-checker module). -/
+/-- The direction index is below `6` (local copy of `Tile.Construction.Passes.Fup.Check.idx_lt`,
+which stays in the checker module). -/
 theorem idx_lt6 : ∀ d : Direction 3, Tile.Construction.Passes.Fup.Check.idx d < 6 := by decide
 
-/-- A label on the receiving face is received from there; on any other face it points against its receiving
-direction (`Tile.Construction.Passes.Fup.TemplateTables.FaceLaw`). -/
+/-- A label on the receiving face is received from there; on any other face it points against its
+receiving direction (`Tile.Construction.Passes.Fup.TemplateTables.FaceLaw`). -/
 def FaceLaw (t : PhysicalTile 3 FLab) (ind : Direction 3) : Prop :=
   ∀ e γ, t e = some γ → (e = ind → dirFL γ = e) ∧ (e ≠ ind → dirFL γ = e.opposite)
 
@@ -92,7 +101,8 @@ theorem written_idS (b : Bool) : written idS b = b :=
 
 theorem faceLaw_st (p : Parity) (b : Bool) (g : Ent) (hg : g ∈ ents p b (written idS b)) :
     FaceLaw (relabel (stL p b) g.t) g.ind := by
-  have hF : Tile.Construction.Passes.Lift.Lift1J.ShapeFacts p b (written idS b) := allShapes p b (written idS b)
+  have hF : Tile.Construction.Passes.Lift.Lift1J.ShapeFacts p b (written idS b) :=
+      allShapes p b (written idS b)
   obtain ⟨hin, hface⟩ := hF.ent g hg
   intro e γ h
   simp only [relabel] at h
@@ -163,14 +173,16 @@ theorem faceLaw_rt (p : Parity) (g : EntR) (hg : g ∈ allE) :
         subst hll
         rw [(recvR_in p .D n hn).2, he, Direction.opposite_opposite]
 
-theorem annotate_t : ∀ (pr : Tile.Construction.Passes.Lift.Lift1J.Pt) (L : List Tile.Construction.Passes.Lift.Lift1J.MoveL),
+theorem annotate_t : ∀ (pr : Tile.Construction.Passes.Lift.Lift1J.Pt)
+    (L : List Tile.Construction.Passes.Lift.Lift1J.MoveL),
     (annotate pr L).map Ent.t = L.map Prod.snd
   | _, [] => rfl
   | pr, m :: rest => by
       simp only [annotate, List.map_cons]
       rw [annotate_t _ rest]
 
-theorem annotateR_t : ∀ (pr : Tile.Construction.Passes.Lift.Lift1J.Pt) (L : List Tile.Construction.Passes.Lift.Lift1RouteJ.MoveR),
+theorem annotateR_t : ∀ (pr : Tile.Construction.Passes.Lift.Lift1J.Pt)
+    (L : List Tile.Construction.Passes.Lift.Lift1RouteJ.MoveR),
     (annotateR pr L).map EntR.t = L.map Prod.snd
   | _, [] => rfl
   | pr, m :: rest => by
@@ -186,7 +198,8 @@ theorem law_station (p : Parity) (b : Bool) :
     rw [written_idS, ents, annotate_t]
     exact List.mem_map_of_mem hm
   obtain ⟨g, hg, hgt⟩ := List.mem_map.mp hm2
-  have hF : Tile.Construction.Passes.Lift.Lift1J.ShapeFacts p b (written idS b) := allShapes p b (written idS b)
+  have hF : Tile.Construction.Passes.Lift.Lift1J.ShapeFacts p b (written idS b) :=
+      allShapes p b (written idS b)
   have hin := (hF.ent g hg).1
   have h1 := faceLaw_st p b g hg
   have h2 : (relabel (stL p b) g.t g.ind).isSome = true := by
@@ -215,7 +228,8 @@ theorem route_entry (m : Tile.Construction.Passes.Lift.Lift1RouteJ.MoveR)
       (show m.2 ∈ eH.map EntR.t by rw [eH, annotateR_t]; exact List.mem_map_of_mem h)
     exact ⟨g, sH g hg, e⟩
 
-theorem law_route (p : Parity) : ∀ t ∈ routeTiles p, ∃ ind, FaceLaw t ind ∧ (t ind).isSome = true := by
+theorem law_route (p : Parity) : ∀ t ∈ routeTiles p, ∃ ind, FaceLaw t ind ∧ (t ind).isSome =
+    true := by
   intro t ht
   unfold routeTiles at ht
   obtain ⟨m, hm, rfl⟩ := List.mem_map.mp ht
@@ -254,7 +268,8 @@ def maskG : FupLab → ℕ
   | .fan _ => 32
   | .fanLn _ => 2
 
-/-- **The mask of label number `c`** (`Tile.Construction.Passes.Fup.Check.maskOf` on the generator). -/
+/-- **The mask of label number `c`** (`Tile.Construction.Passes.Fup.Check.maskOf` on the
+generator). -/
 def maskOfG (c : ℕ) : ℕ := if c < 7888 then maskG (dec c) else 0
 
 theorem maskL_lu (q : Parity) : maskL (luLab q) = 32 := by
@@ -331,7 +346,8 @@ theorem enc_row_lt (j : Fin 9) (x : FLab) (hx : OccF x templates0) : enc (passLa
       split
       next h =>
         have h1 : enc (.pass ⟨j.val + 1, h⟩ (luLab p.flip)) < 7884 :=
-          enc_pass_lt ⟨j.val + 1, h⟩ (luLab p.flip) (lu_occ p.flip) (rfl : isLaunch (luLab p.flip) = false)
+          enc_pass_lt ⟨j.val + 1, h⟩ (luLab p.flip) (lu_occ p.flip)
+              (rfl : isLaunch (luLab p.flip) = false)
         exact Nat.lt_of_lt_of_le h1 (by decide)
       next =>
         have := (enc_fan_lt p.flip).2.1
@@ -358,7 +374,8 @@ theorem maskG_pow (y : FupLab) : ∃ e, e < 6 ∧ maskG y = 2 ^ e := by
   | fanLn p => exact ⟨1, by decide, rfl⟩
 
 /-- **(C2)**: every mask is one bit, so no two opposite bits. -/
-theorem pairFree_maskOfG (c : ℕ) : Tile.Construction.Passes.Fup.Check.pairFree (maskOfG c) = true := by
+theorem pairFree_maskOfG (c : ℕ) : Tile.Construction.Passes.Fup.Check.pairFree (maskOfG c) =
+    true := by
   unfold maskOfG
   split_ifs
   · obtain ⟨e, he, h⟩ := maskG_pow (dec c)
@@ -381,7 +398,8 @@ def recvAt (t : PhysicalTile 3 FLab) (d : Direction 3) : Bool :=
 
 /-- The input face index of a template tile. -/
 def predT (t : PhysicalTile 3 FLab) : ℕ :=
-  if recvAt t xm then 0 else if recvAt t xp then 1 else if recvAt t ym then 2 else if recvAt t yp then 3
+  if recvAt t xm then 0 else if recvAt t xp then 1 else if recvAt t ym then
+                                                          2 else if recvAt t yp then 3
   else if recvAt t zm then 4 else 5
 
 theorem opp_ne : ∀ d : Direction 3, d.opposite ≠ d := by decide
@@ -413,7 +431,8 @@ theorem recvAt_iff (t : PhysicalTile 3 FLab) (ind : Direction 3) (hF : FaceLaw t
 theorem predT_of : ∀ ind : Direction 3,
     (if decide (xm = ind) = true then 0 else if decide (xp = ind) = true then 1
       else if decide (ym = ind) = true then 2 else if decide (yp = ind) = true then 3
-      else if decide (zm = ind) = true then 4 else 5) = Tile.Construction.Passes.Fup.Check.idx ind := by
+      else if decide (zm = ind) = true then 4 else 5) = Tile.Construction.Passes.Fup.Check.idx
+          ind := by
   decide
 
 theorem predT_eq (t : PhysicalTile 3 FLab) (ind : Direction 3) (hF : FaceLaw t ind)
@@ -449,7 +468,8 @@ theorem digitsNat_digit : ∀ (ds : List ℕ) (k : ℕ), (∀ d ∈ ds, d < 8) �
       omega
   | d :: ds, k + 1, h, hk => by
       have hd := h d (List.mem_cons_self ..)
-      have ih := digitsNat_digit ds k (fun x hx => h x (List.mem_cons_of_mem _ hx)) (by simpa using hk)
+      have ih := digitsNat_digit ds k (fun x hx => h x (List.mem_cons_of_mem _ hx))
+          (by simpa using hk)
       rw [List.getD_cons_succ, ← ih]
       simp only [digitsNat]
       have e8 : 8 ^ (k + 1) = 8 * 8 ^ k := by rw [Nat.pow_succ, Nat.mul_comm]
@@ -469,7 +489,8 @@ theorem predNatG_digit (k : ℕ) (hk : k < 7884) : predNatG / 8 ^ k % 8 = predG 
     rw [List.length_map, List.length_range]
     exact hk
   rw [digitsNat_digit _ k (fun d hd => ?_) hl]
-  · rw [Tile.Construction.Passes.Fup.G4Rows.getD_of_lt _ 0 k hl, List.getElem_map, List.getElem_range]
+  · rw [Tile.Construction.Passes.Fup.G4Rows.getD_of_lt _ 0 k hl, List.getElem_map,
+      List.getElem_range]
   · obtain ⟨k', -, rfl⟩ := List.mem_map.mp hd
     have := predG_le k'
     omega
@@ -477,11 +498,15 @@ theorem predNatG_digit (k : ℕ) (hk : k < 7884) : predNatG / 8 ^ k % 8 = predG 
 /-! ## The checker on the generator -/
 
 /-- `Tile.Construction.Passes.Fup.Check.faceOK` with the generated masks. -/
-def faceOKG (r : Tile.Construction.Passes.Fup.PieceGenerated.TileRow) (p : ℕ) (d : Direction 3) : Bool :=
-  Tile.Construction.Passes.Fup.Check.code r d == 0 || Tile.Construction.Passes.Fup.Check.idx d == p ||
-    Tile.Construction.Passes.Fup.Check.bit (maskOfG (Tile.Construction.Passes.Fup.Check.code r d - 1)) (Tile.Construction.Passes.Fup.Check.idx d)
+def faceOKG (r : Tile.Construction.Passes.Fup.PieceGenerated.TileRow) (p : ℕ) (d : Direction 3) :
+    Bool :=
+  Tile.Construction.Passes.Fup.Check.code r d == 0 || Tile.Construction.Passes.Fup.Check.idx d ==
+      p ||
+    Tile.Construction.Passes.Fup.Check.bit (maskOfG (Tile.Construction.Passes.Fup.Check.code r d -
+        1)) (Tile.Construction.Passes.Fup.Check.idx d)
 
-def rowOKG (r : Tile.Construction.Passes.Fup.PieceGenerated.TileRow) (p : ℕ) : Bool := decide (p < 6) && Tile.Construction.Passes.Fup.Check.dirs.all (faceOKG r p)
+def rowOKG (r : Tile.Construction.Passes.Fup.PieceGenerated.TileRow) (p : ℕ) : Bool :=
+    decide (p < 6) && Tile.Construction.Passes.Fup.Check.dirs.all (faceOKG r p)
 
 def rowsOKG : ℕ → List Tile.Construction.Passes.Fup.PieceGenerated.TileRow → ℕ → Bool
   | 0, _, _ => true
@@ -490,7 +515,8 @@ def rowsOKG : ℕ → List Tile.Construction.Passes.Fup.PieceGenerated.TileRow �
 
 /-- **`Tile.Construction.Passes.Fup.Check.fupCheck` on the generator.** -/
 def fupCheckG : Bool :=
-  rowsOKG 7884 tileRowsG predNatG && (List.range 7888).all fun c => Tile.Construction.Passes.Fup.Check.pairFree (maskOfG c)
+  rowsOKG 7884 tileRowsG predNatG && (List.range 7888).all fun c =>
+      Tile.Construction.Passes.Fup.Check.pairFree (maskOfG c)
 
 theorem nth_eq {α : Type} : ∀ (l : List α) (k : ℕ) (hk : k < l.length) (a : α),
     Tile.Construction.Passes.Fup.Check.nth l k a = l[k]
@@ -500,31 +526,38 @@ theorem nth_eq {α : Type} : ∀ (l : List α) (k : ℕ) (hk : k < l.length) (a 
       simp only [Tile.Construction.Passes.Fup.Check.nth, List.getElem_cons_succ]
       exact nth_eq xs k (by simpa using hk) a
 
-theorem rowsOKG_of_nth : ∀ (m : ℕ) (rs : List Tile.Construction.Passes.Fup.PieceGenerated.TileRow) (n : ℕ), m ≤ rs.length →
-    (∀ k, k < m → rowOKG (Tile.Construction.Passes.Fup.Check.nth rs k Tile.Construction.Passes.Fup.Check.blank) (n / 8 ^ k % 8) = true) →
+theorem rowsOKG_of_nth : ∀ (m : ℕ) (rs : List Tile.Construction.Passes.Fup.PieceGenerated.TileRow)
+    (n : ℕ), m ≤ rs.length →
+    (∀ k, k < m → rowOKG (Tile.Construction.Passes.Fup.Check.nth rs k
+        Tile.Construction.Passes.Fup.Check.blank) (n / 8 ^ k % 8) = true) →
     rowsOKG m rs n = true
   | 0, _, _, _, _ => rfl
   | _ + 1, [], _, hm, _ => absurd hm (by simp)
   | m + 1, r :: rs, n, hm, h => by
       simp only [rowsOKG, Bool.and_eq_true]
-      refine ⟨by simpa [Tile.Construction.Passes.Fup.Check.nth] using h 0 (by omega), rowsOKG_of_nth m rs (n / 8) (by simpa using hm) ?_⟩
+      refine ⟨by simpa [Tile.Construction.Passes.Fup.Check.nth] using h 0 (by omega),
+          rowsOKG_of_nth m rs (n / 8) (by simpa using hm) ?_⟩
       intro k hk
       have := h (k + 1) (by omega)
       rw [Nat.div_div_eq_div_mul, ← Nat.pow_succ']
       simpa [Tile.Construction.Passes.Fup.Check.nth] using this
 
 theorem code_mk (c : ℕ → ℕ) (d : Direction 3) :
-    Tile.Construction.Passes.Fup.Check.code ⟨c 0, c 1, c 2, c 3, c 4, c 5⟩ d = c (Tile.Construction.Passes.Fup.Check.idx d) :=
-  Stock.dir_cases (fun d => Tile.Construction.Passes.Fup.Check.code ⟨c 0, c 1, c 2, c 3, c 4, c 5⟩ d = c (Tile.Construction.Passes.Fup.Check.idx d))
+    Tile.Construction.Passes.Fup.Check.code ⟨c 0, c 1, c 2, c 3, c 4, c 5⟩ d =
+        c (Tile.Construction.Passes.Fup.Check.idx d) :=
+  Stock.dir_cases (fun d => Tile.Construction.Passes.Fup.Check.code ⟨c 0, c 1, c 2, c 3, c 4, c 5⟩
+      d = c (Tile.Construction.Passes.Fup.Check.idx d))
     rfl rfl rfl rfl rfl rfl d
 
 theorem faces_idx (t : PhysicalTile 3 FLab) (d : Direction 3) :
     (faces t).getD (Tile.Construction.Passes.Fup.Check.idx d) none = t d :=
-  Stock.dir_cases (fun d => (faces t).getD (Tile.Construction.Passes.Fup.Check.idx d) none = t d) rfl rfl rfl rfl rfl rfl d
+  Stock.dir_cases (fun d => (faces t).getD (Tile.Construction.Passes.Fup.Check.idx d) none = t d)
+      rfl rfl rfl rfl rfl rfl d
 
 /-- **(C1) at a stock row**, from its template's face law. -/
 theorem rowOKG_row (k : ℕ) (hk : k < 7884) :
-    rowOKG (Tile.Construction.Passes.Fup.Check.nth tileRowsG k Tile.Construction.Passes.Fup.Check.blank) (predG k) = true := by
+    rowOKG (Tile.Construction.Passes.Fup.Check.nth tileRowsG k
+        Tile.Construction.Passes.Fup.Check.blank) (predG k) = true := by
   have hr : k % 876 < 876 := Nat.mod_lt _ (by decide)
   have hj : k / 876 < 9 := by omega
   have hk' : 876 * (k / 876) + k % 876 = k := Nat.div_add_mod k 876
@@ -552,16 +585,20 @@ theorem rowOKG_row (k : ℕ) (hk : k < 7884) :
   | none => simp [portCode]
   | some γ =>
     have hocc : OccF γ templates0 :=
-      tlab_occ (k % 876) (Tile.Construction.Passes.Fup.Check.idx d) hr γ (by rw [tlab_eq _ _ hl, faces_idx]; exact hγ)
+      tlab_occ (k % 876) (Tile.Construction.Passes.Fup.Check.idx d) hr γ
+          (by rw [tlab_eq _ _ hl, faces_idx]; exact hγ)
     have hm : maskOfG (enc (passLab ⟨k / 876, hj⟩ γ)) = maskL γ := maskOfG_enc _ γ hocc
-    show (enc (passLab ⟨k / 876, hj⟩ γ) + 1 == 0 || Tile.Construction.Passes.Fup.Check.idx d == Tile.Construction.Passes.Fup.Check.idx ind ||
-      Tile.Construction.Passes.Fup.Check.bit (maskOfG (enc (passLab ⟨k / 876, hj⟩ γ) + 1 - 1)) (Tile.Construction.Passes.Fup.Check.idx d)) = true
+    show (enc (passLab ⟨k / 876, hj⟩ γ) + 1 == 0 || Tile.Construction.Passes.Fup.Check.idx d ==
+        Tile.Construction.Passes.Fup.Check.idx ind ||
+      Tile.Construction.Passes.Fup.Check.bit (maskOfG (enc (passLab ⟨k / 876, hj⟩ γ) + 1 - 1))
+          (Tile.Construction.Passes.Fup.Check.idx d)) = true
     rw [Nat.add_sub_cancel, hm]
     by_cases hdi : d = ind
     · subst hdi
       simp
     · have hdir := (hF d γ hγ).2 hdi
-      have hb : Tile.Construction.Passes.Fup.Check.bit (maskL γ) (Tile.Construction.Passes.Fup.Check.idx d) = true := by
+      have hb : Tile.Construction.Passes.Fup.Check.bit (maskL γ)
+          (Tile.Construction.Passes.Fup.Check.idx d) = true := by
         unfold maskL
         rw [hdir, Direction.opposite_opposite]
         exact bit_pow _

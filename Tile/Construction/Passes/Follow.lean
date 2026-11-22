@@ -28,8 +28,9 @@ restricted to *ordered* pairs: `follows s b t` is a relation, closed under the
 driver (`follows_step`, `follows_closed`), that holds whenever a station
 entered in `t` can come after the station entered in `s` reading `b`.
 Separation is required only for such pairs.  Every other obligation, the pass
-cut (`Tile.Construction.Passes.Driver.Driver.PassCut`) and the conclusion are those of `Tile.Construction.Passes.Driver`:
-`pass_forced_follow` has literally the statement of `pass_forced`.
+cut (`Tile.Construction.Passes.Driver.Driver.PassCut`) and the conclusion are those of
+`Tile.Construction.Passes.Driver`: `pass_forced_follow` has literally the statement of
+`pass_forced`.
 -/
 
 set_option autoImplicit false

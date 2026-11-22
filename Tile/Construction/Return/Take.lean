@@ -28,16 +28,23 @@ name a PASS slot of the last column). -/
 set_option autoImplicit false
 namespace Tile.Construction.Return.Take
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Invariant.ParentPresent Tile.Construction.Invariant.SourceAncestry
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Invariant.ParentPresent Tile.Construction.Invariant.SourceAncestry
 open Tile.Construction.Select.PrefixEffect (EffectPath OutputPath namedTakeB)
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 /-! ## 1. Option paths are determined by input and output -/
 
@@ -101,7 +108,8 @@ theorem return_station (ancestry : AuthenticatedAncestry raw) :
 /-! ## 3. The TAKE station -/
 
 theorem cbpData_even {side : Fin 4} {odd : Bool} (h : odd = false) :
-    Tile.Construction.Passes.Out.OutgoingSource.cbpData side odd = Tile.Construction.Family.Select.evenData side := by
+    Tile.Construction.Passes.Out.OutgoingSource.cbpData side odd =
+        Tile.Construction.Family.Select.evenData side := by
   rw [h]; rfl
 
 /-- The choice slot 8 of an even read-zero row. -/
@@ -132,7 +140,8 @@ theorem return_take (ancestry : AuthenticatedAncestry raw)
   set L := role.exit.column.val
   set ex := role.exit.trace
   -- the exit's own option path and its named TAKE column
-  obtain ⟨events, hev⟩ := Tile.Construction.Select.PrefixEffect.effectPath_of_outputPath namedTakeB ex.path
+  obtain ⟨events, hev⟩ := Tile.Construction.Select.PrefixEffect.effectPath_of_outputPath namedTakeB
+      ex.path
   have hL : L + 1 = v.length := role.exit.final
   have hbL : v[L]? = some ex.row.b := by
     rw [ex.read_eq]; exact List.getElem?_eq_getElem role.exit.column.isLt
@@ -145,7 +154,8 @@ theorem return_take (ancestry : AuthenticatedAncestry raw)
     have hlive := role.exit.live
     change D.keyOf ex.row.t = _ at hlive
     rw [hD] at hlive
-    refine Tile.Construction.Select.ExitTake.exit_took code hcode role.side W v p s hEnc L hL _ events
+    refine Tile.Construction.Select.ExitTake.exit_took code hcode role.side W v p s hEnc L hL _
+        events
       ex.state hev' ex.row hr ex.source_eq hbL ?_
     rw [hlive]
     cases role.exit.key <;> decide
@@ -176,7 +186,8 @@ theorem return_take (ancestry : AuthenticatedAncestry raw)
   obtain ⟨fin, rf, cf, hfin, hwf, hsf, hof, hcolf, hwpf⟩ :=
     return_station ancestry child role choice hsrc
   obtain ⟨anc, r', c', -, hreg', hcol', hlast', hw', hs', ho', -, hpre⟩ :=
-    Tile.Construction.Select.Trace.column_ancestor_trace ancestry fin rf cf hfin c (by rw [hcolf]; exact hclen)
+    Tile.Construction.Select.Trace.column_ancestor_trace ancestry fin rf cf hfin c
+        (by rw [hcolf]; exact hclen)
   have hw : r'.word = role.word := hw'.trans hwf
   have hsd : r'.side = role.side := hs'.trans hsf
   have hod : r'.odd = role.odd := ho'.trans hof
@@ -194,18 +205,21 @@ theorem return_take (ancestry : AuthenticatedAncestry raw)
   have hp' : OutputPath D 3 (v.take c) r'.trace.writtenPrefix r'.trace.state := by
     have h0 := r'.trace.path
     have hI : r'.word.bits.take r'.column.val = v.take c := by rw [hcol', hw]
-    have hDD : Tile.Construction.Passes.Out.OutgoingSource.cbpData r'.side r'.odd = D := by rw [hsd, hod]
+    have hDD : Tile.Construction.Passes.Out.OutgoingSource.cbpData r'.side r'.odd = D := by
+        rw [hsd, hod]
     rw [hI, hDD] at h0
     exact h0
   have hu1 : u1 = r'.trace.state :=
     outputPath_unique hW h₁.output hp' hwpo.symm
   have hr'mem : r'.trace.row ∈ D.rows := by
     have h0 := r'.trace.row_mem
-    have hDD : Tile.Construction.Passes.Out.OutgoingSource.cbpData r'.side r'.odd = D := by rw [hsd, hod]
+    have hDD : Tile.Construction.Passes.Out.OutgoingSource.cbpData r'.side r'.odd = D := by
+        rw [hsd, hod]
     rw [hDD] at h0
     exact h0
   have hbit : v[c]? = some r'.trace.row.b :=
-    Tile.Construction.Select.Trace.read_at (r := r') (congrArg Tile.Construction.Passes.Out.OutgoingSource.WordVersion.bits hw) hcol'
+    Tile.Construction.Select.Trace.read_at (r := r') (congrArg
+        Tile.Construction.Passes.Out.OutgoingSource.WordVersion.bits hw) hcol'
   have hbit' : r1.b = r'.trace.row.b := by
     rw [hb1]
     rw [List.getElem?_eq_getElem hcv] at hbit
@@ -216,10 +230,12 @@ theorem return_take (ancestry : AuthenticatedAncestry raw)
   have htake : namedTakeB r'.trace.row.s r'.trace.row.b r'.trace.row.bp r'.trace.row.t = true := by
     have h1 : namedTakeB r1.s r1.b r1.bp r1.t = true := by rw [hs1, hb1]; exact hnamed
     rw [← hrow]; exact h1
-  obtain ⟨-, -, -, -, hb0, -, -⟩ := Tile.Construction.Take.PrimeRecognition.namedTake_names _ _ _ _ htake
+  obtain ⟨-, -, -, -, hb0, -, -⟩ := Tile.Construction.Take.PrimeRecognition.namedTake_names _ _ _ _
+      htake
   have hodd' : r'.odd = false := hod.trans hodd
   -- its slot-8 ancestor is the TAKE station
-  have h8len : 8 < ((Tile.Construction.Passes.Out.OutgoingSource.cbpData r'.side r'.odd).slots r'.trace.row.b
+  have h8len : 8 < ((Tile.Construction.Passes.Out.OutgoingSource.cbpData r'.side r'.odd).slots
+      r'.trace.row.b
       r'.trace.row.bp).length :=
     (List.getElem?_eq_some_iff.mp (slot_eight _ _ _ _ hodd' hb0)).1
   obtain ⟨a8, r'', c'', -, hreg8, -, hslot8, hw8, -, ho8, -, -, hrow8⟩ :=
@@ -236,7 +252,8 @@ theorem return_take (ancestry : AuthenticatedAncestry raw)
 /-! ## 4. `ReturnHasTake` -/
 
 /-- **`ReturnHasTake`** from lane (A)'s input encoding. -/
-theorem returnHasTake_of_encoded (enc : Tile.Construction.Take.Decode.CdInputEncoded code hcode hseed) :
+theorem returnHasTake_of_encoded (enc : Tile.Construction.Take.Decode.CdInputEncoded code hcode
+    hseed) :
     Tile.Construction.Progress.PostDecode.ReturnHasTake code hcode hseed := by
   intro st placements run raw ancestry materials o role choice hreg
   obtain ⟨fin, rf, cf, hfin, hwf, -, hof, -, -⟩ := return_station ancestry o role choice hreg

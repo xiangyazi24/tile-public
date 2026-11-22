@@ -28,8 +28,9 @@ trace).  This module holds the finite facts of the seam between them:
   `headGuard_placed`);
 * `seamOK j p`: no cell of this pass's pieces meets a cell of the next pass's
   pieces at pitch offset `d ∈ {-1,0,1}`, except for the piece/offset pairs in
-  `exList`, which cannot occur in a real row (`Tile.Construction.Passes.Fup.Seam.role_not_excluded`).
-  Checked on keys (`nkey`), like `Tile.Construction.Passes.Fup.PassTables.disjB`.
+  `exList`, which cannot occur in a real row
+  (`Tile.Construction.Passes.Fup.Seam.role_not_excluded`). Checked on keys (`nkey`), like
+  `Tile.Construction.Passes.Fup.PassTables.disjB`.
 -/
 
 set_option autoImplicit false

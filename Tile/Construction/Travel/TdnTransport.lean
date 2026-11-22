@@ -13,8 +13,8 @@ public import Tile.Checker.RouteTransport
 /-!
 # Pass drivers carried to a joint inventory (TRAVEL/TDN families, U4)
 
-A pass driver (`Tile.Construction.Passes.Driver.Driver`) proved on a family stock `S` (its own labels)
-runs in the joint system `U` of the inventory (joint labels) after renaming its
+A pass driver (`Tile.Construction.Passes.Driver.Driver`) proved on a family stock `S` (its own
+labels) runs in the joint system `U` of the inventory (joint labels) after renaming its
 tiles by the family's lift `f` (`GlueLift.liftTile ι`).  The positional
 obligations do not see tiles; the route obligation reads the stock only through
 receiver sets, so it transports along `routeOK_transport` whenever the receivers

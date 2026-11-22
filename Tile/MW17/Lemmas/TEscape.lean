@@ -21,9 +21,9 @@ set_option relaxedAutoImplicit false
 /-!
 # Lemma T: planar escape/contact wrapper
 
-The planar half of Lemma T (an internal lemma of the Section 6 argument for MW17 Theorem 6.1; the algebraic
-half is `LemmaT`).  `lemmaT_escape_contact` is the single wrapper that `LemmaT` consumes.  The file is
-complete: no `sorry`, no `admit`, no `native_decide`, no new axiom.
+The planar half of Lemma T (an internal lemma of the Section 6 argument for MW17 Theorem 6.1; the
+algebraic half is `LemmaT`).  `lemmaT_escape_contact` is the single wrapper that `LemmaT` consumes.
+The file is complete: no `sorry`, no `admit`, no `native_decide`, no new axiom.
 
 The type-1 cases use `StopGeo.stop_geo` and `Escape.polygon_escape`.
 The type-2 case constructs the three-piece doubled-lattice walk and invokes
@@ -480,7 +480,8 @@ private theorem type1_stop_contact {S : System 2 Label} {m : ℕ+}
       ∃ a, a ≤ R.k ∧ ps P a = ps (TRef R) j at hV
     rcases hV with hseed | hpref
     · have hvac := hEgrows.2.2.1 (tl (Epre R) j) (SP.tl_mem hjE)
-      have hnone : S.seed (ps (Epre R) j) = none := by simpa [ps, Tile.ATAM.System.seedState] using hvac
+      have hnone : S.seed (ps (Epre R) j) = none := by
+          simpa [ps, Tile.ATAM.System.seedState] using hvac
       rw [hmap] at hseed
       exact (hseed hnone).elim
     · rcases hpref with ⟨a, ha, hpos⟩

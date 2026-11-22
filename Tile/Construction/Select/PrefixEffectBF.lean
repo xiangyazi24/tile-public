@@ -42,7 +42,8 @@ open Tile.Construction.Select.PrefixLocal
 /-- All actual option prefixes and every legal semantic action preserve
 output, named events and complete endpoints, including header and terminal E. -/
 theorem check : prefixLocalCheck Tile.Construction.Select.Select.BF.data
-    Tile.Construction.Select.Select.BF.selCodeS Tile.Construction.Select.Select.BF.selStart = true := by
+    Tile.Construction.Select.Select.BF.selCodeS Tile.Construction.Select.Select.BF.selStart =
+        true := by
   have he : namedTakeB = Tile.Construction.Select.PrefixNames.fastNamedTakeB := by
     funext s b bp t
     exact (Tile.Construction.Select.PrefixNames.fastNamedTakeB_eq s b bp t).symm

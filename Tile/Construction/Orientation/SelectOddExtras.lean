@@ -30,7 +30,8 @@ open Tile.Construction.Orientation.SelectExtras (keyCode)
 open Tile.Construction.Orientation.SelectKeyedRoles (inputPort)
 open Tile.Construction.Passes.Out.BtermLiftJ (inDir)
 
-attribute [local irreducible] Tile.Construction.Select.Select.Data.stock Tile.Construction.Select.Select.Data.rows
+attribute [local irreducible] Tile.Construction.Select.Select.Data.stock
+    Tile.Construction.Select.Select.Data.rows
 
 /-- The actual odd heads use reset class 42, with the same semantic key
 numbering as the installed even heads. -/
@@ -82,7 +83,8 @@ theorem source_coverage (k : Fin 4) (v : PTile)
 private theorem output_template (key : Key) :
     Tile.Construction.Family.SelectSpelling.oddTemplates[keyCode key]? =
       some (0, false, "c43-r1-BF0" ++ (":edge[tail,o,0]#" ++ keyName key)) := by
-  change (Tile.Construction.Family.SelectSpelling.oddTemplatesDescTree.render Template.render).toList.toArray[keyCode key]? = _
+  change (Tile.Construction.Family.SelectSpelling.oddTemplatesDescTree.render
+      Template.render).toList.toArray[keyCode key]? = _
   rw [Tile.Checker.LocatedTree.array_lookup_eq]
   cases key <;> rfl
 
@@ -109,7 +111,8 @@ private theorem output_prefix_noB : NoB ":edge[tail,o,0]#" :=
 
 /-- A terminal FUP key is shorter than FUP0; the other three key constructors
 contain no F. This only distinguishes the four semantic key strings. -/
-private theorem key_noOcc (key : Key) : Tile.Construction.Select.SpellInj.NoOcc (keyName key) "FUP0" := by
+private theorem key_noOcc (key : Key) : Tile.Construction.Select.SpellInj.NoOcc (keyName key)
+    "FUP0" := by
   cases key with
   | fup =>
       intro q _ hlen

@@ -17,15 +17,22 @@ set_option autoImplicit false
 namespace Tile.Construction.Passes.Delay.DepositRepairInternal
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
 open Tile.Construction.Passes.Delay.Control
-open Tile.Construction.Passes.Delay.DepositProbeTailBoundary Tile.Construction.Passes.Delay.DepositCatalogForeign Tile.Construction.Passes.Delay.DepositRepairStock
+open Tile.Construction.Passes.Delay.DepositProbeTailBoundary
+open Tile.Construction.Passes.Delay.DepositCatalogForeign
+open Tile.Construction.Passes.Delay.DepositRepairStock
 
-attribute [local irreducible] Tile.Construction.Labels.Inventory.r5Inventory Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+attribute [local irreducible] Tile.Construction.Labels.Inventory.r5Inventory
+    Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
 attribute [local irreducible] E N starInventory
 
-theorem bangs_first : Tile.Construction.Passes.Delay.DepositRepairLabels.bangs.toList[0]? = some '!' := by
-  simp only [Tile.Construction.Passes.Delay.DepositRepairLabels.bangs,String.toList_ofList,List.replicate_succ,
+theorem bangs_first : Tile.Construction.Passes.Delay.DepositRepairLabels.bangs.toList[0]? =
+    some '!' := by
+  simp only [Tile.Construction.Passes.Delay.DepositRepairLabels.bangs,String.toList_ofList,
+      List.replicate_succ,
     List.getElem?_cons_zero]
 
 theorem freshBase_first (a : Tile.Construction.Passes.Delay.DepositRepairLabels.Fields) :
@@ -35,9 +42,12 @@ theorem freshBase_first (a : Tile.Construction.Passes.Delay.DepositRepairLabels.
   apply char_append
   exact bangs_first
 
-theorem freshRendered_first (a : Tile.Construction.Passes.Delay.DepositRepairLabels.Fields) (j : Fin 4) :
-    (Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered a j).toList[0]? = some '!' := by
-  unfold Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered Tile.Construction.Family.F0DelayTagged.render
+theorem freshRendered_first (a : Tile.Construction.Passes.Delay.DepositRepairLabels.Fields)
+    (j : Fin 4) :
+    (Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered a j).toList[0]? =
+        some '!' := by
+  unfold Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered
+      Tile.Construction.Family.F0DelayTagged.render
   split_ifs
   · exact freshBase_first a
   · apply char_append
@@ -46,7 +56,8 @@ theorem freshRendered_first (a : Tile.Construction.Passes.Delay.DepositRepairLab
 
 /-- This does not assume that the queried old spelling occurs in stock.
 It therefore also covers the empty dormant and final boundary queries. -/
-theorem fresh_ne_query (a : Tile.Construction.Passes.Delay.DepositRepairLabels.Fields) (j r : Fin 4) (q : Query) :
+theorem fresh_ne_query (a : Tile.Construction.Passes.Delay.DepositRepairLabels.Fields) (j r : Fin 4)
+    (q : Query) :
     Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered a j ≠ framedQuery q r := by
   intro h
   have hh := freshRendered_first a j
@@ -57,11 +68,13 @@ theorem fresh_ne_query (a : Tile.Construction.Passes.Delay.DepositRepairLabels.F
 theorem fresh_ne_gate (a : Tile.Construction.Passes.Delay.DepositRepairLabels.Fields) (j r : Fin 4)
     (μ : Mode) (p : Parity) :
     Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered a j ≠
-      Tile.Construction.Family.F0DelayTagged.render (Tile.Construction.Family.F0DelayTagged.gateBase μ p,r) := by
+      Tile.Construction.Family.F0DelayTagged.render (Tile.Construction.Family.F0DelayTagged.gateBase
+          μ p,r) := by
   intro h
   have hh := freshRendered_first a j
   rw [render_eq_frame] at h
-  rw [h,frame_char (Tile.Construction.Family.F0DelayTagged.gateBase μ p) r 0 'c' (gate_char_zero μ p)] at hh
+  rw [h,frame_char (Tile.Construction.Family.F0DelayTagged.gateBase μ p) r 0 'c'
+      (gate_char_zero μ p)] at hh
   contradiction
 
 noncomputable def newFibre (e : Direction 3) (g : GluePort String) :
@@ -77,13 +90,15 @@ theorem newPoints_congr (a b : Params) (hk : key a = key b) :
 
 theorem point_congr (xs ys : List Tile.Construction.Passes.Fan.StructuralGuide.Pt) (hs : xs = ys)
     (i : Fin xs.length) (j : Fin ys.length) (hi : i.val = j.val) :
-    Tile.Construction.Passes.Delay.StructuralRoutePrefix.point xs i = Tile.Construction.Passes.Delay.StructuralRoutePrefix.point ys j := by
+    Tile.Construction.Passes.Delay.StructuralRoutePrefix.point xs i =
+        Tile.Construction.Passes.Delay.StructuralRoutePrefix.point ys j := by
   subst ys
   obtain rfl := Fin.ext hi
   rfl
 
 theorem prior_congr (xs ys : List Tile.Construction.Passes.Fan.StructuralGuide.Pt) (hs : xs = ys)
-    (producer : Tile.Construction.Passes.Fan.StructuralGuide.Pt) (i : Fin xs.length) (j : Fin ys.length)
+    (producer : Tile.Construction.Passes.Fan.StructuralGuide.Pt) (i : Fin xs.length)
+        (j : Fin ys.length)
     (hi : i.val = j.val) :
     Tile.Construction.Passes.Delay.StructuralRoutePrefix.prior xs producer i =
       Tile.Construction.Passes.Delay.StructuralRoutePrefix.prior ys producer j := by
@@ -111,7 +126,8 @@ theorem newTaggedTile_congr (a b : Params)
     rw [hμ,hp,hk]
   have ht (m n : Nat) (hmn : m = n) : freshTag a m = freshTag b n := by
     subst n
-    exact congrArg (fun f => (Tile.Construction.Passes.Delay.DepositRepairLabels.freshBase f,(0 : Fin 4))) (hf m)
+    exact congrArg (fun f => (Tile.Construction.Passes.Delay.DepositRepairLabels.freshBase f,
+                                (0 : Fin 4))) (hf m)
   have hin : newInput a ia = newInput b ib := by
     unfold newInput
     rw [hi]
@@ -149,7 +165,8 @@ theorem fields_reflect (a b : Params) (m n : Nat)
   obtain ⟨ph',bit',first',final',hkb⟩ := key_deposit b
   have hh : a.1 = b.1 ∧ a.2.1 = b.2.1 ∧ ph = ph' ∧ bit = bit' ∧
       first = first' ∧ final = final' ∧ m = n := by
-    simpa only [fields,hka,hkb,Tile.Construction.Passes.Delay.DepositRepairLabels.Fields.mk.injEq] using h
+    simpa only [fields,hka,hkb,Tile.Construction.Passes.Delay.DepositRepairLabels.Fields.mk.injEq]
+        using h
   obtain ⟨hμ,hp,rfl,rfl,rfl,rfl,hn⟩ := hh
   exact ⟨hμ,hp,hka.trans hkb.symm,hn⟩
 
@@ -157,7 +174,8 @@ theorem fresh_label_reflect (a b : Params) (m n : Nat) (j r : Fin 4)
     (h : Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered (fields a m) j =
       Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered (fields b n) r) :
     a.1 = b.1 ∧ a.2.1 = b.2.1 ∧ key a = key b ∧ m = n ∧ j = r := by
-  obtain ⟨hf,hj⟩ := Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered_injective _ _ j r h
+  obtain ⟨hf,hj⟩ := Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered_injective _ _ j
+      r h
   obtain ⟨hμ,hp,hk,hn⟩ := fields_reflect a b m n hf
   exact ⟨hμ,hp,hk,hn,hj⟩
 
@@ -167,19 +185,26 @@ def firstIndex (a : Params) : Fin (newPoints a).length :=
 theorem newInputFace_first (a : Params) : newInputFace a (firstIndex a) = ym := by
   obtain ⟨rest,hr⟩ := newPoints_start a
   simp [newInputFace,firstIndex,Tile.Construction.Passes.Delay.StructuralRoutePrefix.point,
-    Tile.Construction.Passes.Delay.StructuralRoutePrefix.prior,hr,Tile.Construction.Passes.Delay.DepositRepairGeometry.producer,
+    Tile.Construction.Passes.Delay.StructuralRoutePrefix.prior,hr,
+        Tile.Construction.Passes.Delay.DepositRepairGeometry.producer,
     Tile.Construction.Passes.Fan.StructuralGuide.toward,ym]
 
 theorem renderTile_face (j : Fin 4) (t : PhysicalTile 3 (String × Fin 4)) (e : Direction 3) :
-    renderTile j t e = (t (((Tile.Construction.Family.FrameAction.standard String).rotDir j).symm e)).map
-      (fun g => Tile.Construction.Family.F0DelayTagged.render ((Tile.Construction.Family.FrameAction.standard String).rotLabel j g)) := by
-  simp only [renderTile,GlueLift.liftTile_apply,Tile.Construction.Family.FrameAction.rotateTile_apply,Option.map_map]
+    renderTile j t e = (t (((Tile.Construction.Family.FrameAction.standard String).rotDir j).symm
+        e)).map
+      (fun g => Tile.Construction.Family.F0DelayTagged.render
+          ((Tile.Construction.Family.FrameAction.standard String).rotLabel j g)) := by
+  simp only
+      [renderTile,GlueLift.liftTile_apply,Tile.Construction.Family.FrameAction.rotateTile_apply,
+      Option.map_map]
   rfl
 
 theorem render_freshTag (a : Params) (n : Nat) (j : Fin 4) :
-    Tile.Construction.Family.F0DelayTagged.render ((Tile.Construction.Family.FrameAction.standard String).rotLabel j (freshTag a n)) =
+    Tile.Construction.Family.F0DelayTagged.render ((Tile.Construction.Family.FrameAction.standard
+        String).rotLabel j (freshTag a n)) =
       Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered (fields a n) j := by
-  simp only [freshTag,Tile.Construction.Family.FrameAction.standard_rotLabel,Tile.Construction.Family.FrameAction.tagAdd,
+  simp only [freshTag,Tile.Construction.Family.FrameAction.standard_rotLabel,
+      Tile.Construction.Family.FrameAction.tagAdd,
     Equiv.coe_fn_mk,zero_add,Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered]
 
 theorem serialPort_source {α : Type} (din : Direction 3) (input : α)
@@ -203,18 +228,21 @@ theorem serialPort_input {α : Type} (din : Direction 3) (input : α)
   simp only [serialPort,ite_true]
 
 theorem newTile_first_input (a : Params) (j : Fin 4) :
-    newTile a j (firstIndex a) ((Tile.Construction.Family.FrameAction.standard String).rotDir j ym) =
+    newTile a j (firstIndex a) ((Tile.Construction.Family.FrameAction.standard String).rotDir j
+        ym) =
       some (framedQuery (.reset a.1 a.2.1 (.live (key a))) j) := by
   rw [newTile,renderTile_face]
   simp only [Equiv.symm_apply_apply]
   rw [← newInputFace_first a]
   simp only [newTaggedTile,serialPort_input,newInput,firstIndex,ite_true]
-  exact congrArg some (Tile.Construction.Passes.Delay.DepositBoundaryEncoding.boundary_reset a.1 a.2.1 (.live (key a)) j)
+  exact congrArg some (Tile.Construction.Passes.Delay.DepositBoundaryEncoding.boundary_reset a.1
+      a.2.1 (.live (key a)) j)
 
 /-- The forward face of a proper internal edge of the actual source walk. -/
 def internalOut (a : Params) (i : Fin (newPoints a).length)
     (hi : i.val+1 < (newPoints a).length) : Direction 3 :=
-  Tile.Construction.Passes.Fan.StructuralGuide.toward (Tile.Construction.Passes.Delay.StructuralRoutePrefix.point (newPoints a) i)
+  Tile.Construction.Passes.Fan.StructuralGuide.toward
+      (Tile.Construction.Passes.Delay.StructuralRoutePrefix.point (newPoints a) i)
     (Tile.Construction.Passes.Delay.StructuralRoutePrefix.point (newPoints a) ⟨i.val+1,hi⟩)
 
 theorem frame_face_eq (j : Fin 4) (e d : Direction 3)
@@ -238,7 +266,8 @@ theorem producer_newPoints_nodup (a : Params) :
     (Tile.Construction.Passes.Delay.DepositRepairGeometry.producer :: newPoints a).Nodup := by
   obtain ⟨ph,bit,first,final,hk⟩ := key_deposit a
   rw [newPoints,hk]
-  exact Tile.Construction.Passes.Delay.DepositRepairGeometry.producer_points_nodup a.2.2.val ph bit first final hk
+  exact Tile.Construction.Passes.Delay.DepositRepairGeometry.producer_points_nodup a.2.2.val ph bit
+      first final hk
 
 theorem producer_newPoints_chain (a : Params) :
     List.IsChain Tile.Construction.Passes.Delay.PrefixAdjacency.Adjacent
@@ -246,40 +275,51 @@ theorem producer_newPoints_chain (a : Params) :
   obtain ⟨ph,bit,first,final,hk⟩ := key_deposit a
   rw [newPoints,hk]
   apply Tile.Construction.Passes.Delay.DepositRepairGeometry.producer_points_chain
-  exact (Tile.Construction.Passes.Delay.StageGeometry.keyOf_deposit_conditions a.2.2.val ph bit first final hk).2.2.2
+  exact (Tile.Construction.Passes.Delay.StageGeometry.keyOf_deposit_conditions a.2.2.val ph bit
+      first final hk).2.2.2
 
 theorem newPoints_chain (a : Params) :
     List.IsChain Tile.Construction.Passes.Delay.PrefixAdjacency.Adjacent (newPoints a) := by
   obtain ⟨ph,bit,first,final,hk⟩ := key_deposit a
   rw [newPoints,hk]
   apply Tile.Construction.Passes.Delay.DepositRepairGeometry.points_chain
-  exact (Tile.Construction.Passes.Delay.StageGeometry.keyOf_deposit_conditions a.2.2.val ph bit first final hk).2.2.2
+  exact (Tile.Construction.Passes.Delay.StageGeometry.keyOf_deposit_conditions a.2.2.val ph bit
+      first final hk).2.2.2
 
 /-- The source prior is exactly the preceding point in the producer-extended
 list, including the zero-index incoming edge. -/
-theorem prior_eq_extended (xs : List Tile.Construction.Passes.Fan.StructuralGuide.Pt) (producer : Tile.Construction.Passes.Fan.StructuralGuide.Pt)
+theorem prior_eq_extended (xs : List Tile.Construction.Passes.Fan.StructuralGuide.Pt)
+    (producer : Tile.Construction.Passes.Fan.StructuralGuide.Pt)
     (i : Fin xs.length) : Tile.Construction.Passes.Delay.StructuralRoutePrefix.prior xs producer i =
       (producer :: xs)[i.val]'(by simp only [List.length_cons]; omega) := by
   rcases i with ⟨n,hn⟩
   cases n with
-  | zero => simp only [Tile.Construction.Passes.Delay.StructuralRoutePrefix.prior,Fin.val_mk,ite_true,List.getElem_cons_zero]
-  | succ n => simp only [Tile.Construction.Passes.Delay.StructuralRoutePrefix.prior,Fin.val_mk,Nat.succ_ne_zero,if_false,
-      Nat.succ_sub_one,Tile.Construction.Passes.Delay.StructuralRoutePrefix.point,List.getElem_cons_succ]
+  | zero => simp only [Tile.Construction.Passes.Delay.StructuralRoutePrefix.prior,Fin.val_mk,
+      ite_true,List.getElem_cons_zero]
+  | succ n => simp only [Tile.Construction.Passes.Delay.StructuralRoutePrefix.prior,Fin.val_mk,
+      Nat.succ_ne_zero,if_false,
+      Nat.succ_sub_one,Tile.Construction.Passes.Delay.StructuralRoutePrefix.point,
+          List.getElem_cons_succ]
 
 theorem newInputFace_ne_internal (a : Params) (i : Fin (newPoints a).length)
     (hi : i.val+1 < (newPoints a).length) : newInputFace a i ≠ internalOut a i hi := by
   have h := Tile.Construction.Passes.Delay.DepositRepairGeometry.indexed_faces_distinct
-    (Tile.Construction.Passes.Delay.DepositRepairGeometry.producer :: newPoints a) (producer_newPoints_nodup a)
+    (Tile.Construction.Passes.Delay.DepositRepairGeometry.producer :: newPoints a)
+        (producer_newPoints_nodup a)
     (producer_newPoints_chain a) i.val (by simp only [List.length_cons]; omega)
   have hin : newInputFace a i = Tile.Construction.Passes.Fan.StructuralGuide.toward
-      ((Tile.Construction.Passes.Delay.DepositRepairGeometry.producer :: newPoints a)[i.val+1]'(by simp only [List.length_cons]; omega))
-      ((Tile.Construction.Passes.Delay.DepositRepairGeometry.producer :: newPoints a)[i.val]'(by simp only [List.length_cons]; omega)) := by
+      ((Tile.Construction.Passes.Delay.DepositRepairGeometry.producer ::
+          newPoints a)[i.val+1]'(by simp only [List.length_cons]; omega))
+      ((Tile.Construction.Passes.Delay.DepositRepairGeometry.producer ::
+          newPoints a)[i.val]'(by simp only [List.length_cons]; omega)) := by
     unfold newInputFace
     rw [prior_eq_extended]
     rfl
   have hout : internalOut a i hi = Tile.Construction.Passes.Fan.StructuralGuide.toward
-      ((Tile.Construction.Passes.Delay.DepositRepairGeometry.producer :: newPoints a)[i.val+1]'(by simp only [List.length_cons]; omega))
-      ((Tile.Construction.Passes.Delay.DepositRepairGeometry.producer :: newPoints a)[i.val+2]'(by simp only [List.length_cons]; omega)) := by
+      ((Tile.Construction.Passes.Delay.DepositRepairGeometry.producer ::
+          newPoints a)[i.val+1]'(by simp only [List.length_cons]; omega))
+      ((Tile.Construction.Passes.Delay.DepositRepairGeometry.producer ::
+          newPoints a)[i.val+2]'(by simp only [List.length_cons]; omega)) := by
     rfl
   rw [hin,hout]
   exact h
@@ -297,7 +337,8 @@ theorem successor_input (a : Params) (i : Fin (newPoints a).length)
 /-- The same symbolic unit edge is a physical neighbor step. -/
 theorem internal_neighbor (a : Params) (i : Fin (newPoints a).length)
     (hi : i.val+1 < (newPoints a).length) :
-    nbr (Tile.Construction.Passes.Delay.StageGeometry.pointPosition (Tile.Construction.Passes.Delay.StructuralRoutePrefix.point (newPoints a) i))
+    nbr (Tile.Construction.Passes.Delay.StageGeometry.pointPosition
+        (Tile.Construction.Passes.Delay.StructuralRoutePrefix.point (newPoints a) i))
       (internalOut a i hi) =
       Tile.Construction.Passes.Delay.StageGeometry.pointPosition
         (Tile.Construction.Passes.Delay.StructuralRoutePrefix.point (newPoints a) ⟨i.val+1,hi⟩) :=
@@ -311,8 +352,10 @@ theorem frame_opposite (j : Fin 4) (e : Direction 3) :
 
 theorem newTile_internal_out (a : Params) (j : Fin 4) (i : Fin (newPoints a).length)
     (hi : i.val+1 < (newPoints a).length) :
-    newTile a j i ((Tile.Construction.Family.FrameAction.standard String).rotDir j (internalOut a i hi)) =
-      some (Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered (fields a i.val) j) := by
+    newTile a j i ((Tile.Construction.Family.FrameAction.standard String).rotDir j
+        (internalOut a i hi)) =
+      some (Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered (fields a i.val)
+          j) := by
   rw [newTile,renderTile_face]
   simp only [Equiv.symm_apply_apply]
   have hn := (newInputFace_ne_internal a i hi).symm
@@ -323,8 +366,10 @@ theorem newTile_internal_out (a : Params) (j : Fin 4) (i : Fin (newPoints a).len
 
 theorem newTile_fresh_input (a : Params) (j : Fin 4) (i : Fin (newPoints a).length)
     (hi : 0 < i.val) :
-    newTile a j i ((Tile.Construction.Family.FrameAction.standard String).rotDir j (newInputFace a i)) =
-      some (Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered (fields a (i.val-1)) j) := by
+    newTile a j i ((Tile.Construction.Family.FrameAction.standard String).rotDir j
+        (newInputFace a i)) =
+      some (Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered (fields a (i.val-1))
+          j) := by
   rw [newTile,renderTile_face]
   simp only [Equiv.symm_apply_apply,newTaggedTile,serialPort,ite_true,newInput,
     show ¬ i.val = 0 from by omega,if_false,Option.map_some,render_freshTag]
@@ -332,8 +377,10 @@ theorem newTile_fresh_input (a : Params) (j : Fin 4) (i : Fin (newPoints a).leng
 theorem newTile_successor_input (a : Params) (j : Fin 4) (i : Fin (newPoints a).length)
     (hi : i.val+1 < (newPoints a).length) :
     newTile a j ⟨i.val+1,hi⟩
-      (((Tile.Construction.Family.FrameAction.standard String).rotDir j (internalOut a i hi)).opposite) =
-      some (Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered (fields a i.val) j) := by
+      (((Tile.Construction.Family.FrameAction.standard String).rotDir j
+          (internalOut a i hi)).opposite) =
+      some (Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered (fields a i.val)
+          j) := by
   have h := newTile_fresh_input a j ⟨i.val+1,hi⟩ (by dsimp; omega)
   rw [successor_input,frame_opposite] at h
   simpa only [Fin.val_mk,Nat.add_sub_cancel] using h
@@ -342,15 +389,19 @@ theorem newTile_successor_input (a : Params) (j : Fin 4) (i : Fin (newPoints a).
 preceding fresh edge, current fresh output, or declared old final handoff. -/
 theorem newTile_face_source (a : Params) (j : Fin 4) (i : Fin (newPoints a).length)
     (e : Direction 3) (g : String) (h : newTile a j i e = some g) :
-    (i.val = 0 ∧ e = (Tile.Construction.Family.FrameAction.standard String).rotDir j (newInputFace a i) ∧
-      g = Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered (.resetStart a.1 a.2.1 (.live (key a))) j) ∨
-    (0 < i.val ∧ e = (Tile.Construction.Family.FrameAction.standard String).rotDir j (newInputFace a i) ∧
+    (i.val = 0 ∧ e = (Tile.Construction.Family.FrameAction.standard String).rotDir j
+        (newInputFace a i) ∧
+      g = Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered
+          (.resetStart a.1 a.2.1 (.live (key a))) j) ∨
+    (0 < i.val ∧ e = (Tile.Construction.Family.FrameAction.standard String).rotDir j
+        (newInputFace a i) ∧
       g = Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered (fields a (i.val-1)) j) ∨
     (∃ hi : i.val+1 < (newPoints a).length,
       e = (Tile.Construction.Family.FrameAction.standard String).rotDir j (internalOut a i hi) ∧
       g = Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered (fields a i.val) j) ∨
     (∃ d l, ¬ i.val+1 < (newPoints a).length ∧
-      Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixFinal a.1 a.2.1 (key a) = some (d,l) ∧
+      Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixFinal a.1 a.2.1 (key a) =
+          some (d,l) ∧
       e = (Tile.Construction.Family.FrameAction.standard String).rotDir j d ∧
       g = Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered l j) := by
   rw [newTile,renderTile_face] at h
@@ -381,7 +432,8 @@ theorem newTile_face_source (a : Params) (j : Fin 4) (i : Fin (newPoints a).leng
       right; right; left
       refine ⟨hi,frame_face_eq j e (internalOut a i hi) (hd.trans hdir.symm),?_⟩
       have hs : Tile.Construction.Family.F0DelayTagged.render
-          ((Tile.Construction.Family.FrameAction.standard String).rotLabel j (freshTag a i.val)) = g := by
+          ((Tile.Construction.Family.FrameAction.standard String).rotLabel j (freshTag a i.val)) =
+              g := by
         rw [hlabel]
         exact hspell
       exact hs.symm.trans (render_freshTag a i.val j)
@@ -392,9 +444,11 @@ theorem newTile_face_source (a : Params) (j : Fin 4) (i : Fin (newPoints a).leng
       dsimp only [Prod.snd] at hlabel
       right; right; right
       refine ⟨pair.1,pair.2,hi,hfinal,frame_face_eq j e pair.1 (hd.trans hdir.symm),?_⟩
-      have hs : Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered pair.2 j = g := by
+      have hs : Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered pair.2 j =
+          g := by
         change Tile.Construction.Family.F0DelayTagged.render
-          ((Tile.Construction.Family.FrameAction.standard String).rotLabel j (Tile.Construction.Family.F0DelayTagged.taggedSpell pair.2)) = g
+          ((Tile.Construction.Family.FrameAction.standard String).rotLabel j
+              (Tile.Construction.Family.F0DelayTagged.taggedSpell pair.2)) = g
         rw [hlabel]
         exact hspell
       exact hs.symm
@@ -403,10 +457,13 @@ theorem newTile_face_source (a : Params) (j : Fin 4) (i : Fin (newPoints a).leng
 internal label; both indexed fresh cases above retain their source frame. -/
 theorem newTile_boundary_or_fresh (a : Params) (j : Fin 4) (i : Fin (newPoints a).length)
     (e : Direction 3) (g : String) (h : newTile a j i e = some g) :
-    (i.val = 0 ∧ e = (Tile.Construction.Family.FrameAction.standard String).rotDir j (newInputFace a i) ∧
-      g = Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered (.resetStart a.1 a.2.1 (.live (key a))) j) ∨
+    (i.val = 0 ∧ e = (Tile.Construction.Family.FrameAction.standard String).rotDir j
+        (newInputFace a i) ∧
+      g = Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered
+          (.resetStart a.1 a.2.1 (.live (key a))) j) ∨
     (∃ n, g = Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered (fields a n) j) ∨
-    (∃ d l, Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixFinal a.1 a.2.1 (key a) = some (d,l) ∧
+    (∃ d l, Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixFinal a.1 a.2.1 (key a) =
+        some (d,l) ∧
       e = (Tile.Construction.Family.FrameAction.standard String).rotDir j d ∧
       g = Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered l j) := by
   rcases newTile_face_source a j i e g h with hreset | hprev | hnext | hfinal
@@ -419,7 +476,8 @@ theorem newTile_boundary_or_fresh (a : Params) (j : Fin 4) (i : Fin (newPoints a
 
 theorem reset_boundary_ne_fresh (μ : Mode) (p : Parity) (k : DKey) (j r : Fin 4)
     (f : Tile.Construction.Passes.Delay.DepositRepairLabels.Fields) :
-    Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered (.resetStart μ p (.live k)) j ≠
+    Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered (.resetStart μ p (.live k))
+        j ≠
       Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered f r := by
   rw [Tile.Construction.Passes.Delay.DepositBoundaryEncoding.boundary_reset]
   exact (fresh_ne_query f r j (.reset μ p (.live k))).symm
@@ -428,9 +486,11 @@ theorem reset_boundary_ne_fresh (μ : Mode) (p : Parity) (k : DKey) (j r : Fin 4
 with its embedded frame-one tag. Neither can be a fresh internal label. -/
 theorem final_boundary_ne_fresh (a : Params) (j r : Fin 4) (d : Direction 3)
     (l : Tile.Construction.Passes.Delay.Core.Label)
-    (hf : Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixFinal a.1 a.2.1 (key a) = some (d,l))
+    (hf : Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixFinal a.1 a.2.1 (key a) =
+        some (d,l))
     (f : Tile.Construction.Passes.Delay.DepositRepairLabels.Fields) :
-    Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered l j ≠ Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered f r := by
+    Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered l j ≠
+        Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered f r := by
   obtain ⟨ph,bit,first,final,hk⟩ := key_deposit a
   rw [hk] at hf
   cases final with
@@ -451,11 +511,14 @@ theorem final_boundary_ne_fresh (a : Params) (j r : Fin 4) (d : Direction 3)
 frame, followed by either the preceding input or the current internal output. -/
 theorem fresh_face_source (a b : Params) (n : Nat) (j r : Fin 4)
     (i : Fin (newPoints b).length) (e : Direction 3)
-    (h : newTile b j i e = some (Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered (fields a n) r)) :
+    (h : newTile b j i e = some (Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered
+        (fields a n) r)) :
     b.1 = a.1 ∧ b.2.1 = a.2.1 ∧ key b = key a ∧ j = r ∧
-      ((0 < i.val ∧ i.val-1 = n ∧ e = (Tile.Construction.Family.FrameAction.standard String).rotDir j (newInputFace b i)) ∨
+      ((0 < i.val ∧ i.val-1 = n ∧ e = (Tile.Construction.Family.FrameAction.standard String).rotDir
+          j (newInputFace b i)) ∨
        (∃ hi : i.val+1 < (newPoints b).length,
-         i.val = n ∧ e = (Tile.Construction.Family.FrameAction.standard String).rotDir j (internalOut b i hi))) := by
+         i.val = n ∧ e = (Tile.Construction.Family.FrameAction.standard String).rotDir j
+             (internalOut b i hi))) := by
   rcases newTile_face_source b j i e _ h with hreset | hprev | hnext | hfinal
   · exact False.elim ((reset_boundary_ne_fresh b.1 b.2.1 (key b) j r (fields a n)) hreset.2.2.symm)
   · obtain ⟨hμ,hp,hk,hn,hj⟩ := fresh_label_reflect b a (i.val-1) n j r hprev.2.2.symm
@@ -471,7 +534,8 @@ impossible. The remaining source witness yields the same physical successor. -/
 theorem fresh_receiver_eq (a b : Params) (j r : Fin 4)
     (i : Fin (newPoints a).length) (hi : i.val+1 < (newPoints a).length)
     (k : Fin (newPoints b).length)
-    (h : newTile b j k (((Tile.Construction.Family.FrameAction.standard String).rotDir r (internalOut a i hi)).opposite) =
+    (h : newTile b j k (((Tile.Construction.Family.FrameAction.standard String).rotDir r
+        (internalOut a i hi)).opposite) =
       some (Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered (fields a i.val) r)) :
     newTile b j k = newTile a r ⟨i.val+1,hi⟩ := by
   obtain ⟨hμ,hp,hk,hj,hprev | hnext⟩ := fresh_face_source a b i.val j r k _ h
@@ -489,7 +553,8 @@ theorem fresh_receiver_eq (a b : Params) (j r : Fin 4)
 an emitted internal fresh edge, for every normalized source frame. -/
 theorem newFibre_internal (a : Params) (r : Fin 4) (i : Fin (newPoints a).length)
     (hi : i.val+1 < (newPoints a).length) :
-    newFibre (((Tile.Construction.Family.FrameAction.standard String).rotDir r (internalOut a i hi)).opposite)
+    newFibre (((Tile.Construction.Family.FrameAction.standard String).rotDir r
+        (internalOut a i hi)).opposite)
       (some (Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered (fields a i.val) r)) =
       {newTile a r ⟨i.val+1,hi⟩} := by
   ext t
@@ -504,8 +569,10 @@ theorem newFibre_internal (a : Params) (r : Fin 4) (i : Fin (newPoints a).length
 
 /-- The maximum-length namespace rule excludes every retained old type,
 so fresh receiver fibres in the repaired inventory are exactly those of N. -/
-theorem star_fresh_eq_new (f : Tile.Construction.Passes.Delay.DepositRepairLabels.Fields) (r : Fin 4) (e : Direction 3) :
-    starInventory.fibre e (some (Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered f r)) =
+theorem star_fresh_eq_new (f : Tile.Construction.Passes.Delay.DepositRepairLabels.Fields)
+    (r : Fin 4) (e : Direction 3) :
+    starInventory.fibre e (some (Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered f
+        r)) =
       newFibre e (some (Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered f r)) := by
   ext t
   rw [Tile.Construction.Family.Inventory.mem_fibre,mem_star_iff,mem_newFibre]
@@ -514,7 +581,9 @@ theorem star_fresh_eq_new (f : Tile.Construction.Passes.Delay.DepositRepairLabel
     · have ht : t ∈ Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock := by
         rw [Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock]
         exact Finset.mem_union_right _ hold.1
-      exact False.elim ((Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered_ne_old_face f r t ht e _ hface) rfl)
+      exact False.elim
+          ((Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered_ne_old_face f r t ht e
+          _ hface) rfl)
     · exact ⟨hnew,hface⟩
   · rintro ⟨hnew,hface⟩
     exact ⟨Or.inr hnew,hface⟩
@@ -522,7 +591,8 @@ theorem star_fresh_eq_new (f : Tile.Construction.Passes.Delay.DepositRepairLabel
 /-- The installed repaired inventory has the same exact fresh successor. -/
 theorem star_internal_fibre (a : Params) (r : Fin 4) (i : Fin (newPoints a).length)
     (hi : i.val+1 < (newPoints a).length) :
-    starInventory.fibre (((Tile.Construction.Family.FrameAction.standard String).rotDir r (internalOut a i hi)).opposite)
+    starInventory.fibre (((Tile.Construction.Family.FrameAction.standard String).rotDir r
+        (internalOut a i hi)).opposite)
       (some (Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered (fields a i.val) r)) =
       {newTile a r ⟨i.val+1,hi⟩} := by
   rw [star_fresh_eq_new,newFibre_internal]

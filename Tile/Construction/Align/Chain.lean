@@ -18,10 +18,10 @@ public import Tile.Construction.Align.ChainTables
 # The dispatch chain from SELECT's exit: `chainA = ALIGN/PACE ++ FUP ++ FAN`
 
 `R5DispatchTransaction2.chainS` starts at FUP, while the selected SELECT ends at an ALIGN head
-(the source analysis §2).  This file closes the gap at the level of the chain data: it prefixes `chainS`
-with the ALIGN/PACE phase of `Tile.Construction.Align.PaceJ` — SELECT's ALIGN keyed return, then for each
-post-SELECT pass `i = 0 … n` its row and its keyed return — and shows that the dispatch-side
-lemmas carry over.
+(the source analysis §2).  This file closes the gap at the level of the chain data: it prefixes
+`chainS` with the ALIGN/PACE phase of `Tile.Construction.Align.PaceJ` — SELECT's ALIGN keyed return,
+then for each post-SELECT pass `i = 0 … n` its row and its keyed return — and shows that the
+dispatch-side lemmas carry over.
 
 ## Generic (§1–3, proved)
 
@@ -42,7 +42,8 @@ lemmas carry over.
   instantiated at `chainA` (they are stated for any `OutChainJ`).
 * **`chainA_entry`**: `chainA.entry.Holds x ↔ retS.pre x`; so what the selected completion must
   establish for `(chain b d).head.pre` is the entry of SELECT's ALIGN return, which
-  `Tile.Construction.Align.PaceJ.seam_select_ret` proves from SELECT's exit and the named facts listed there.
+  `Tile.Construction.Align.PaceJ.seam_select_ret` proves from SELECT's exit and the named facts
+  listed there.
 
 No `sorry`, `axiom` or `native_decide`; no `decide` at all.
 -/
@@ -65,8 +66,8 @@ open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace
 /-! ## 4. The native phase of a selected argument
 
 For the native SELECT argument `a` in block `b` (`R5FamNativeSelect.ArgsD`), the phase has
-`n + 1` passes, `n = a.content.n`, `j = a.j < n` (`Tile.Construction.Align.PaceJ.native_j_lt`).  The frames are
-forced by the keyed returns: row `0` sits 17 rows above SELECT's return leg
+`n + 1` passes, `n = a.content.n`, `j = a.j < n` (`Tile.Construction.Align.PaceJ.native_j_lt`).  The
+frames are forced by the keyed returns: row `0` sits 17 rows above SELECT's return leg
 (`nextFrame (selLeg D b a) …`), row `i + 1` above row `i`'s return leg (`rowFrame`), each row at
 offset `0` of its frame.  `NativePhase` collects, per pass, exactly the facts that are not
 proved here (each named field below); `nativePhaseChain` builds the `PhaseChain` from them,

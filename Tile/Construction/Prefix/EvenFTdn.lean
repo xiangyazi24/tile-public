@@ -60,11 +60,13 @@ theorem ite_TS {c : Prop} [Decidable c] {a b : PhysicalTile 3 String}
 
 /-- The generic serial route tile: faces are the incoming label, an edge label,
 or the final port label. -/
-theorem serialTile_TS (xs : List Tile.Construction.Passes.Tdm.RouteFamily.Pt) (producer : Tile.Construction.Passes.Tdm.RouteFamily.Pt) (incoming : String)
+theorem serialTile_TS (xs : List Tile.Construction.Passes.Tdm.RouteFamily.Pt)
+    (producer : Tile.Construction.Passes.Tdm.RouteFamily.Pt) (incoming : String)
     (edge : Nat → String) (finalPort : Option (Direction 3 × String))
     (i : Fin xs.length) (hin : Stem incoming) (hedge : ∀ n, Stem (edge n))
     (hfin : ∀ d g, finalPort = some (d, g) → Stem g) :
-    TS (Tile.Construction.Passes.Tdm.RouteFamily.serialTile xs producer incoming edge finalPort i) := by
+    TS (Tile.Construction.Passes.Tdm.RouteFamily.serialTile xs producer incoming edge finalPort
+        i) := by
   intro e l h
   simp only [Tile.Construction.Passes.Tdm.RouteFamily.serialTile] at h
   split at h
@@ -87,7 +89,8 @@ theorem serialTile_TS (xs : List Tile.Construction.Passes.Tdm.RouteFamily.Pt) (p
 theorem passName_root (j : Pass) : ∃ r, passName j = "T" ++ r :=
   ⟨"DN." ++ toString (j.val + 1), by
     unfold passName
-    rw [← String.append_assoc, show ("T" ++ "DN." : String) = "TDN." by simp only [String.reduceAppend]]⟩
+    rw [← String.append_assoc, show ("T" ++ "DN." : String) =
+        "TDN." by simp only [String.reduceAppend]]⟩
 
 /-- Unfolded TDN spelling with a decided parity: substitute the pass-name root, fold, peel. -/
 macro "qe_tdn_fold" ht:ident : tactic =>
@@ -97,7 +100,8 @@ macro "qe_tdn_fold" ht:ident : tactic =>
 
 theorem lo_stem (j : Pass) (p : Parity) (k : Nat) : Stem (lo j p k) := by
   obtain ⟨t, ht⟩ := passName_root j
-  cases p <;> (dsimp only [Tile.Construction.Passes.Tdn.Core.lo, northBase, stateName]; qe_tdn_fold ht)
+  cases p <;> (dsimp only [Tile.Construction.Passes.Tdn.Core.lo, northBase, stateName]; qe_tdn_fold
+                  ht)
 
 theorem shear_stem (crossed : String) (k : Nat) : Stem (shearSpelling crossed k) := by
   unfold shearSpelling; qe_np_stem_tac
@@ -139,20 +143,25 @@ theorem nextLaunch_stem (j : Pass) (p : Parity) : Stem (nextLaunch j p) := by
 theorem baseLab_stem (family : String) (j : Pass) (p : Parity) (fields : List String)
     (he : Pre ("c43-r1-north[north17[base," ++ family ++ "[e,e:kT"))
     (ho : Pre ("c43-r1-north[north17[base," ++ family ++ "[o,o:kT")) :
-    Stem (Tile.Construction.Passes.Tdn.Station.baseLab family (parityName p :: stateName j p :: fields)) := by
+    Stem (Tile.Construction.Passes.Tdn.Station.baseLab family
+        (parityName p :: stateName j p :: fields)) := by
   obtain ⟨r, hr⟩ := intercalate_head2 (parityName p) (stateName j p) fields
   obtain ⟨t, ht⟩ := passName_root j
-  unfold Tile.Construction.Passes.Tdn.Station.baseLab northBase Tile.Construction.Passes.Tdn.Station.rawLab
+  unfold Tile.Construction.Passes.Tdn.Station.baseLab northBase
+      Tile.Construction.Passes.Tdn.Station.rawLab
   rw [hr]
   cases p
   · have h := (Stem.lit he).append (t ++ r ++ "]" ++ "]]")
     have e : ("[e,e:kT" : String) = "[" ++ ("e" ++ ("," ++ ("e" ++ (":k" ++ "T")))) := by
       simp only [String.reduceAppend]
-    simpa only [Tile.Construction.Passes.Tdn.Core.parityName, Tile.Construction.Passes.Tdn.Core.stateName, ht,
+    simpa only [Tile.Construction.Passes.Tdn.Core.parityName,
+        Tile.Construction.Passes.Tdn.Core.stateName, ht,
       Bool.false_eq_true, ↓reduceIte, e, String.append_assoc] using h
   · have h := (Stem.lit ho).append (t ++ r ++ "]" ++ "]]")
-    have e : ("[o,o:kT" : String) = "[" ++ ("o" ++ ("," ++ ("o" ++ (":k" ++ "T")))) := by simp only [String.reduceAppend]
-    simpa only [Tile.Construction.Passes.Tdn.Core.parityName, Tile.Construction.Passes.Tdn.Core.stateName, ht, ↓reduceIte, e,
+    have e : ("[o,o:kT" : String) = "[" ++ ("o" ++ ("," ++ ("o" ++ (":k" ++ "T")))) := by
+        simp only [String.reduceAppend]
+    simpa only [Tile.Construction.Passes.Tdn.Core.parityName,
+        Tile.Construction.Passes.Tdn.Core.stateName, ht, ↓reduceIte, e,
       String.append_assoc] using h
 
 theorem localLab_stem (j : Pass) (p : Parity) (family : String) (fields : List String)
@@ -545,7 +554,8 @@ theorem nativeStation_TS (j : Pass) (p : Parity) (b : Bool) :
       | (apply patchLo3_TS; qe_np_ts_tac)
 
 open Tile.Construction.Passes.Tdn.Station in
-theorem outerBaseMove_TS (j : Pass) (p : Parity) (b : Bool) (m : Tile.Construction.Passes.Tdm.North.Move)
+theorem outerBaseMove_TS (j : Pass) (p : Parity) (b : Bool)
+    (m : Tile.Construction.Passes.Tdm.North.Move)
     (h : TS m.2) : TS (outerBaseMove j p b m).2 := by
   unfold outerBaseMove
   dsimp only
@@ -566,7 +576,8 @@ theorem stationBridge_TS (i : Tile.Construction.Passes.Tdn.Station.stationBridge
     TS (Tile.Construction.Passes.Tdn.Station.stationBridgeFamily.gen i) := by
   change TS (Tile.Construction.Passes.Tdn.Station.bridgeTile i.1.1.1 i.1.1.2 i.1.2 i.2.1 i.2.2)
   unfold Tile.Construction.Passes.Tdn.Station.bridgeTile
-  split <;> split <;> simp only [Tile.Construction.Passes.Tdn.Station.shearBridgeTile] <;> qe_np_ts_tac
+  split <;> split <;> simp only
+                          [Tile.Construction.Passes.Tdn.Station.shearBridgeTile] <;> qe_np_ts_tac
 
 /-! ## Guide and fork -/
 
@@ -663,7 +674,8 @@ theorem component_stock_TS :
   rw [Tile.Construction.Family.F0Tdn.component_stock] at ht
   simp only [Finset.mem_union] at ht
   rcases ht with ((hs | hg) | hf) | hr
-  · rw [Tile.Construction.Passes.Tdn.Station.shearedStationFamily, Tile.Construction.Family.Family.stock_union,
+  · rw [Tile.Construction.Passes.Tdn.Station.shearedStationFamily,
+      Tile.Construction.Family.Family.stock_union,
       Finset.mem_union] at hs
     rcases hs with hb | hb
     · exact stock_TS_of_gen stationBase_TS t hb

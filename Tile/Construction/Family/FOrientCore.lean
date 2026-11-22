@@ -10,7 +10,8 @@ import Tile.Construction.Travel.TrvComponentOrient
 
 `OrientedBy R T i`: the input face `i` of `T` carries a label `R`-received on `i`, and every other
 labelled face `e` carries a label `R`-received on `e.opposite`.  For the TRAVEL relation
-`Tile.Construction.Travel.TrvLabelDir.RecvDir` this is `Tile.Construction.Travel.TrvComponentOrient.Oriented` (`of_trv`).
+`Tile.Construction.Travel.TrvLabelDir.RecvDir` this is
+`Tile.Construction.Travel.TrvComponentOrient.Oriented` (`of_trv`).
 
 * `mono`: orientation is monotone in the relation (the per-component relations embed into the
   field-level one).
@@ -80,7 +81,8 @@ input face, and the frames agree.** -/
 theorem framed {R : String → Direction 3 → Prop} (hR : Functional R) (hS : Safe R)
     {T U : PhysicalTile 3 String} {i i' : Direction 3}
     (hT : OrientedBy R T i) (hU : OrientedBy R U i') (j j' : Fin 4) (e : Direction 3) (L : String)
-    (h1 : Tile.Construction.Frames.Frozen.tile j T e = some L) (h2 : Tile.Construction.Frames.Frozen.tile j' U e.opposite = some L)
+    (h1 : Tile.Construction.Frames.Frozen.tile j T e = some L)
+        (h2 : Tile.Construction.Frames.Frozen.tile j' U e.opposite = some L)
     (he : e ≠ rot j i) : j = j' ∧ e.opposite = rot j' i' := by
   rw [Tile.Construction.Frames.Frozen.tile_apply] at h1 h2
   obtain ⟨a, ha, haL⟩ := Option.map_eq_some_iff.mp h1

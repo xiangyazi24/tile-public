@@ -103,13 +103,15 @@ private theorem prefix_mem_iff (p : Parity) (s : State) (b : Bool) (q : Position
         q ∈ Tile.Construction.Passes.Fan.Positions.nativeStorePositions p b (output s b).1 ∨
           q ∈ Tile.Construction.Passes.Fan.Positions.excursionPositions (output s b) := by
   simp only [prefixOccupied,mem_occupiedAfter_iff,List.map_append,List.mem_append]
-  have hr : (readerPiece p s b).map Prod.fst = Tile.Construction.Passes.Fan.Positions.readerPositions b := rfl
+  have hr : (readerPiece p s b).map Prod.fst =
+      Tile.Construction.Passes.Fan.Positions.readerPositions b := rfl
   rw [hr,Tile.Construction.Passes.Fan.Positions.nativeStore_positions,
     Tile.Construction.Passes.Fan.Positions.excursion_positions]
   tauto
 
 private theorem parent_in_excursion (w : Output) :
-    Tile.Construction.Passes.Fan.ReturnRoute.parent w.1 ∈ Tile.Construction.Passes.Fan.Positions.excursionPositions w := by
+    Tile.Construction.Passes.Fan.ReturnRoute.parent w.1 ∈
+        Tile.Construction.Passes.Fan.Positions.excursionPositions w := by
   rcases w with ⟨a,b,c⟩
   cases a <;> cases b <;> cases c <;> decide
 
@@ -130,17 +132,21 @@ private theorem initial_return_disjoint (p : Parity) (b w : Bool) :
 private theorem return_fresh_prefix (p : Parity) (s : State) (b : Bool) :
     ∀ m ∈ nativeReturnPiece p s b, m.1 ∉ prefixOccupied p s b := by
   intro m hm hp
-  have hpos : m.1 ∈ Tile.Construction.Passes.Fan.Positions.nativeReturnPositions p (output s b).1 := by
+  have hpos : m.1 ∈ Tile.Construction.Passes.Fan.Positions.nativeReturnPositions p
+      (output s b).1 := by
     rw [← Tile.Construction.Passes.Fan.Positions.nativeReturn_positions]
     exact List.mem_map_of_mem hm
   rw [prefix_mem_iff] at hp
   rcases hp with hi | hp
   · exact initial_return_disjoint p b (output s b).1 m.1 hpos hi
   · rcases hp with hr | hp
-    · exact (List.disjoint_left.mp (Tile.Construction.Passes.Fan.Positions.readerReturnDisjoint p b (output s b))) hr hpos
+    · exact (List.disjoint_left.mp (Tile.Construction.Passes.Fan.Positions.readerReturnDisjoint p b
+        (output s b))) hr hpos
     · rcases hp with hs | he
-      · exact (List.disjoint_left.mp (Tile.Construction.Passes.Fan.Positions.storeReturnDisjoint p b (output s b))) hs hpos
-      · exact (List.disjoint_left.mp (Tile.Construction.Passes.Fan.Positions.excursionReturnDisjoint p (output s b))) he hpos
+      · exact (List.disjoint_left.mp (Tile.Construction.Passes.Fan.Positions.storeReturnDisjoint p b
+          (output s b))) hs hpos
+      · exact (List.disjoint_left.mp (Tile.Construction.Passes.Fan.Positions.excursionReturnDisjoint
+          p (output s b))) he hpos
 
 /-- The source reader, store, excursion, and native return form one route. -/
 theorem reader_store_excursion_return_route (S : System 3 Label)
@@ -157,7 +163,8 @@ theorem reader_store_excursion_return_route (S : System 3 Label)
   have hext := route_addOccupied S (canonicalIndex S.tileSet)
     {Tile.Construction.Passes.Fan.ReturnRoute.parent (output s b).1} (prefixOccupied p s b)
     (nativeReturnPiece p s b) hbase (return_fresh_prefix p s b)
-  have hsub : {Tile.Construction.Passes.Fan.ReturnRoute.parent (output s b).1} ⊆ prefixOccupied p s b := by
+  have hsub : {Tile.Construction.Passes.Fan.ReturnRoute.parent (output s b).1} ⊆
+      prefixOccupied p s b := by
     exact Finset.singleton_subset_iff.mpr (parent_in_prefix p s b)
   rw [Finset.union_eq_right.mpr hsub] at hext
   rw [nativeReturn_head] at hext

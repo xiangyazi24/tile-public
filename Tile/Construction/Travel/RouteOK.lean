@@ -663,7 +663,8 @@ def tRun : State → List Bool → List Bool × State
   | s, b :: l => (written s b :: (tRun (step s b) l).1, (tRun (step s b) l).2)
 
 theorem tRun_append (s : State) (l₁ l₂ : List Bool) :
-    tRun s (l₁ ++ l₂) = ((tRun s l₁).1 ++ (tRun (tRun s l₁).2 l₂).1, (tRun (tRun s l₁).2 l₂).2) := by
+    tRun s (l₁ ++ l₂) = ((tRun s l₁).1 ++ (tRun (tRun s l₁).2 l₂).1,
+        (tRun (tRun s l₁).2 l₂).2) := by
   induction l₁ generalizing s with
   | nil => rfl
   | cons b l ih => simp [tRun, ih]

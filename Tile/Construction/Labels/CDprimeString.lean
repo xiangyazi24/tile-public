@@ -21,7 +21,8 @@ open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace
 
 /-- The installed frame-zero family uses C-chain, fork, continuation, and stop
 roles. Its definition contains no generated stock indices or codebook. -/
-def base : Tile.Construction.Family.Family String := Tile.Construction.Labels.CDprimeSourceSpell.stringFamily
+def base : Tile.Construction.Family.Family String :=
+    Tile.Construction.Labels.CDprimeSourceSpell.stringFamily
 
 /-- Every frame is constructed directly from the String frame-zero source. -/
 def family (j : Fin 4) : Tile.Construction.Family.Family String :=

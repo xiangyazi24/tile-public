@@ -130,7 +130,8 @@ frame directions.  Each disequality is a fixed finite leaf: the four sides
 `Direction 3` values are compared by `decide`.
 -/
 
-private theorem layerUp_ne_layerDown : Tile.Construction.Orientation.Side4.layerUp ≠ Tile.Construction.Orientation.Side4.layerDown := by
+private theorem layerUp_ne_layerDown : Tile.Construction.Orientation.Side4.layerUp ≠
+    Tile.Construction.Orientation.Side4.layerDown := by
   decide
 
 private theorem layerUp_ne_towardBase (s : Tile.Construction.Orientation.Side4) :
@@ -173,13 +174,15 @@ private theorem readDirection_ne_towardBase (s : Tile.Construction.Orientation.S
 private theorem readDirection_ne_clockwise (s : Tile.Construction.Orientation.Side4) (b : Bool) :
     readDirection b ≠ s.clockwise := by cases b <;> cases s <;> decide
 
-private theorem readDirection_ne_counterclockwise (s : Tile.Construction.Orientation.Side4) (b : Bool) :
+private theorem readDirection_ne_counterclockwise (s : Tile.Construction.Orientation.Side4)
+    (b : Bool) :
     readDirection b ≠ s.counterclockwise := by cases b <;> cases s <;> decide
 
 private theorem blockedDirection_ne_clockwise (s : Tile.Construction.Orientation.Side4) (b : Bool) :
     blockedDirection b ≠ s.clockwise := by cases b <;> cases s <;> decide
 
-private theorem blockedDirection_ne_counterclockwise (s : Tile.Construction.Orientation.Side4) (b : Bool) :
+private theorem blockedDirection_ne_counterclockwise (s : Tile.Construction.Orientation.Side4)
+    (b : Bool) :
     blockedDirection b ≠ s.counterclockwise := by
   cases b <;> cases s <;> decide
 
@@ -198,7 +201,8 @@ private theorem counterclockwise_opposite (s : Tile.Construction.Orientation.Sid
     s.counterclockwise.opposite = s.clockwise := by simp
 
 private theorem layerDown_opposite :
-    Tile.Construction.Orientation.Side4.layerDown.opposite = Tile.Construction.Orientation.Side4.layerUp := rfl
+    Tile.Construction.Orientation.Side4.layerDown.opposite =
+        Tile.Construction.Orientation.Side4.layerUp := rfl
 
 private theorem blockedDirection_opposite (b : Bool) :
     (blockedDirection b).opposite = readDirection b := by cases b <;> rfl
@@ -1034,7 +1038,8 @@ theorem protocolTile_injective : Function.Injective protocolTile := by
   intro a b hab
   cases a with
   | centerClaim s =>
-      have hval : protocolTile b Tile.Construction.Orientation.Side4.layerUp = some ⟨s, .centerLift⟩ := by
+      have hval : protocolTile b Tile.Construction.Orientation.Side4.layerUp =
+          some ⟨s, .centerLift⟩ := by
         rw [← hab]
         exact protocolTile_of_faceTable
           (faceTable_of_outPort (by simp [outPort]))
@@ -1258,7 +1263,8 @@ theorem protocolTile_injective : Function.Injective protocolTile := by
           · have hspec := outPort_eq_some hout
             rw [← hside] at hspec
             obtain ⟨-, hd⟩ := hspec
-            exact absurd hd.symm (Tile.Construction.Orientation.Side4.clockwise_ne_counterclockwise s)
+            exact absurd hd.symm (Tile.Construction.Orientation.Side4.clockwise_ne_counterclockwise
+                s)
       | payloadRead bit =>
           have hval : protocolTile b (blockedDirection bit) =
               some ⟨s, .readBit bit⟩ := by
@@ -1296,7 +1302,8 @@ theorem protocolTile_injective : Function.Injective protocolTile := by
           · have hspec := outPort_eq_some hout
             rw [← hside] at hspec
             obtain ⟨-, hd⟩ := hspec
-            exact absurd hd.symm (Tile.Construction.Orientation.Side4.clockwise_ne_counterclockwise s)
+            exact absurd hd.symm (Tile.Construction.Orientation.Side4.clockwise_ne_counterclockwise
+                s)
       | payloadCopy bit =>
           have hval : protocolTile b (readDirection bit) =
               some ⟨s, .copyBit bit⟩ := by
@@ -1353,7 +1360,8 @@ theorem protocolTile_injective : Function.Injective protocolTile := by
           · have hspec := outPort_eq_some hout
             rw [← hside] at hspec
             obtain ⟨-, hd⟩ := hspec
-            exact absurd hd.symm (Tile.Construction.Orientation.Side4.clockwise_ne_counterclockwise s)
+            exact absurd hd.symm (Tile.Construction.Orientation.Side4.clockwise_ne_counterclockwise
+                s)
 
 /-- The exact finite inventory realized by this fragment: the image of the
 total tile function over all endpoints. -/
@@ -1449,7 +1457,8 @@ faces above, the bond strength is literally zero, because the oriented tags
 theorem regression_crossSide_no_bond :
     bondStrength physics.interactionLaw
       (protocolTile (.rr .north .returnHub))
-      (protocolTile (.rr .south .returnHub)) (Tile.Construction.Orientation.Side4.north.towardBase) = 0 := by
+      (protocolTile (.rr .south .returnHub))
+          (Tile.Construction.Orientation.Side4.north.towardBase) = 0 := by
   show physics.bond
     (protocolTile (.rr .north .returnHub) (Tile.Construction.Orientation.Side4.north.towardBase))
     (protocolTile (.rr .south .returnHub)
@@ -1487,12 +1496,14 @@ contact positive. -/
 theorem regression_payloadBlock_no_vertical_bond (side : Tile.Construction.Orientation.Side4) :
     bondStrength physics.interactionLaw
       (protocolTile (.rr side (.payloadBlock true)))
-      (protocolTile (.rr side (.payloadBlock false))) Tile.Construction.Orientation.Side4.layerUp = 0 := by
+      (protocolTile (.rr side (.payloadBlock false))) Tile.Construction.Orientation.Side4.layerUp =
+          0 := by
   show physics.bond
     (protocolTile (.rr side (.payloadBlock true)) Tile.Construction.Orientation.Side4.layerUp)
     (protocolTile (.rr side (.payloadBlock false))
       Tile.Construction.Orientation.Side4.layerUp.opposite) = 0
-  rw [show Tile.Construction.Orientation.Side4.layerUp.opposite = Tile.Construction.Orientation.Side4.layerDown from rfl,
+  rw [show Tile.Construction.Orientation.Side4.layerUp.opposite =
+      Tile.Construction.Orientation.Side4.layerDown from rfl,
     (regression_payloadBlock_faces side).1,
     (regression_payloadBlock_faces side).2]
   exact GluePhysics.bond_mismatch physics (by simp)

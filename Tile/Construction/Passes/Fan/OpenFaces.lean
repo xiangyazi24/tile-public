@@ -71,13 +71,25 @@ theorem reader_shared_only_header_lu
         cases b <;> simpa [fanDriver, readerTile] using hface
       have h := first_lu_shared_only_back p s b e g hfirst hshared
       exact ⟨rfl,h.1,h.2⟩
-  | ln => simp [readerTile] at hface; split_ifs at hface <;> simp at hface <;> try subst g <;> simp_all [SharedStationLabel]
-  | pb => simp [readerTile] at hface; split_ifs at hface <;> simp at hface <;> try subst g <;> simp_all [SharedStationLabel]
-  | bl => simp [readerTile] at hface; split_ifs at hface <;> simp at hface <;> try subst g <;> simp_all [SharedStationLabel]
-  | en => simp [readerTile] at hface; split_ifs at hface <;> simp at hface <;> try subst g <;> simp_all [SharedStationLabel]
-  | branch => simp [readerTile] at hface; split_ifs at hface <;> simp at hface <;> try subst g <;> simp_all [SharedStationLabel]
-  | branchBack => simp [readerTile] at hface; split_ifs at hface <;> simp at hface <;> try subst g <;> simp_all [SharedStationLabel]
-  | branchLow => simp [readerTile] at hface; split_ifs at hface <;> simp at hface <;> try subst g <;> simp_all [SharedStationLabel]
+  | ln =>
+      simp [readerTile] at hface; split_ifs
+          at hface <;> simp at hface <;> try subst g <;> simp_all [SharedStationLabel]
+  | pb =>
+      simp [readerTile] at hface; split_ifs
+          at hface <;> simp at hface <;> try subst g <;> simp_all [SharedStationLabel]
+  | bl =>
+      simp [readerTile] at hface; split_ifs
+          at hface <;> simp at hface <;> try subst g <;> simp_all [SharedStationLabel]
+  | en =>
+      simp [readerTile] at hface; split_ifs
+          at hface <;> simp at hface <;> try subst g <;> simp_all [SharedStationLabel]
+  | branch =>
+      simp [readerTile] at hface; split_ifs
+          at hface <;> simp at hface <;> try subst g <;> simp_all [SharedStationLabel]
+  | branchBack => simp [readerTile] at hface; split_ifs
+                      at hface <;> simp at hface <;> try subst g <;> simp_all [SharedStationLabel]
+  | branchLow => simp [readerTile] at hface; split_ifs
+                  at hface <;> simp at hface <;> try subst g <;> simp_all [SharedStationLabel]
 
 /-- The reader prefix has a unique shared-label occurrence: its first LU
 move in the header state, queried from the back. -/

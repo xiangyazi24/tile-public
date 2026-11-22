@@ -8,7 +8,8 @@ errata MRW20-S28/S30/S32/S33/S34 (`theoremBThreeCorrected`): the complement of t
 (two closed vertical rays joined by the lattice core) is the disjoint union of the strict left and
 right shores, each open, path-connected, nonempty, exactly one connected component, and the set of
 points joined to a west (east) off-carrier reference point. Built on Join.lean. Drafts Pro
-the source analysis, the source analysis; controller fixes: two subtype-membership `simpa` steps replaced by `exact`.
+the source analysis, the source analysis; controller fixes: two subtype-membership `simpa` steps
+replaced by `exact`.
 -/
 
 import Tile.Geometry.Planar.TwoEndedCutContact

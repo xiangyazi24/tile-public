@@ -178,7 +178,8 @@ theorem stock_cbpFamily (De Do : Data) :
     (cbpFamily De Do).stock =
       De.stock.image (GlueLift.liftTile fun l => (false, l)) ∪
         Do.elbow.stock.image (GlueLift.liftTile fun l => (true, l)) := by
-  simp only [cbpFamily, Tile.Construction.Family.Family.stock_union, Tile.Construction.Family.Family.stock_lift, Tile.Construction.Family.Family.stock_ofFinset]
+  simp only [cbpFamily, Tile.Construction.Family.Family.stock_union,
+      Tile.Construction.Family.Family.stock_lift, Tile.Construction.Family.Family.stock_ofFinset]
 
 /-! ## The four odd sides match the store pattern exactly once per shape -/
 

@@ -10,10 +10,11 @@ public import Tile.Construction.Prefix.Transition
 @[expose] public section
 
 
-/-! The generated driver tables at a typed source state: the station class `qcls` and the written bit
-`(qdelta q b).1` are the source `stationClass` and `(step (sourceState q) b).1`. These are facts about the
-two driver tables, checked entry by entry; they sit below `Tile.Construction.Prefix.ReaderTemplates` so that the template facts
-proved at a variable station (`Tile.Construction.Prefix.ReaderStationSides`) can use them. -/
+/-! The generated driver tables at a typed source state: the station class `qcls` and the written
+bit `(qdelta q b).1` are the source `stationClass` and `(step (sourceState q) b).1`. These are facts
+about the two driver tables, checked entry by entry; they sit below
+`Tile.Construction.Prefix.ReaderTemplates` so that the template facts proved at a variable station
+(`Tile.Construction.Prefix.ReaderStationSides`) can use them. -/
 set_option autoImplicit false
 
 namespace Tile.Construction.Prefix.StationTemplateAgreement

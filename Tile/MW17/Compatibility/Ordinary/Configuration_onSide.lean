@@ -10,8 +10,9 @@ import Tile.MW17.Compatibility.OrdinaryGuard
 set_option autoImplicit false
 
 /-! Literal ordinary-definition comparison input.
-Frozen source: 7b72466be00a4979047e2512c7d0009c2e150126 frozen/Definitions/Def_Tile_Assembly_GridConfiguration_r3.lean.txt:23
-Only self identifiers are fresh; dependencies still require accepted rows. -/
+Frozen source: 7b72466be00a4979047e2512c7d0009c2e150126
+frozen/Definitions/Def_Tile_Assembly_GridConfiguration_r3.lean.txt:23 Only self identifiers are
+fresh; dependencies still require accepted rows. -/
 
 namespace Tile.Configuration
 section
@@ -37,11 +38,14 @@ run_cmd do
   let rec binders : Expr → List String
     | .forallE _ _ body bi => reprStr bi :: binders body
     | _ => []
-  unless binders native.type == ["Lean.BinderInfo.implicit", "Lean.BinderInfo.implicit", "Lean.BinderInfo.default", "Lean.BinderInfo.default", "Lean.BinderInfo.default"] &&
-      binders fresh.type == ["Lean.BinderInfo.implicit", "Lean.BinderInfo.implicit", "Lean.BinderInfo.default", "Lean.BinderInfo.default", "Lean.BinderInfo.default"] do
+  unless binders native.type == ["Lean.BinderInfo.implicit", "Lean.BinderInfo.implicit",
+      "Lean.BinderInfo.default", "Lean.BinderInfo.default", "Lean.BinderInfo.default"] &&
+      binders fresh.type == ["Lean.BinderInfo.implicit", "Lean.BinderInfo.implicit",
+          "Lean.BinderInfo.default", "Lean.BinderInfo.default", "Lean.BinderInfo.default"] do
     throwError "ordinary binder inventory differs"
 
-run_cmd _root_.MW17.Compatibility.assertLiteralOrdinaryNoNativeSelf ``Tile.Configuration.onSide ``Tile.Configuration.mw17Literal_onSide
+run_cmd _root_.MW17.Compatibility.assertLiteralOrdinaryNoNativeSelf ``Tile.Configuration.onSide
+            ``Tile.Configuration.mw17Literal_onSide
 
 namespace MW17.Compatibility.Ordinary.Configuration_onSide
 universe receipt_u0
@@ -51,7 +55,8 @@ theorem literal_type_eq :
       (literal_const_type% @Tile.Configuration.mw17Literal_onSide.{receipt_u0}) := rfl
 
 theorem literal_value_eq :
-    @Tile.Configuration.onSide.{receipt_u0} = @Tile.Configuration.mw17Literal_onSide.{receipt_u0} := rfl
+    @Tile.Configuration.onSide.{receipt_u0} = @Tile.Configuration.mw17Literal_onSide.{receipt_u0} :=
+        rfl
 
 end MW17.Compatibility.Ordinary.Configuration_onSide
 

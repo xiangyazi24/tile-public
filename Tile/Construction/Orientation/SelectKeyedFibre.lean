@@ -27,9 +27,11 @@ open Tile.Construction.Family.SelectSpelling (spell)
 open Tile.Construction.Select.Select (Label PTile)
 open Tile.Construction.Native.SelectClassifier (renderSelect)
 open Tile.Construction.Select.Fibres
-open Tile.Construction.Labels.SelExhaustion (σk σk_symm σk_opp render_eq liftTile_comp DigitBF cbp_face_class)
+open Tile.Construction.Labels.SelExhaustion (σk σk_symm σk_opp render_eq liftTile_comp DigitBF
+    cbp_face_class)
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
   Tile.Construction.Select.Select.Data.stock Tile.Construction.Select.Select.Data.rows
 
 /-- The actual keyed supplement renderer, with the installed CBP frame. -/

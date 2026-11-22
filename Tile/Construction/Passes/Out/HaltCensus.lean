@@ -14,26 +14,26 @@ import all Init.Data.Repr
 # OUT's `HALT` key has no receiver in the native stock
 
 A BF pass ends at its last station's handoff face: source face `+y` of slot `(31,1,0)`,
-class `reset-start` with the pass's end key (`Tile.Construction.Family.SelectSpelling.evenTemplates`:
-`c43-r1-BF0:reset-start[e,{0}]`, key names from `keyNames`, whose last entry is `halt`).  A live
-key (`ALIGN`, `PACE`, `FUP`, `bterm`) has a head tile reading it on source face `-y`; `halt`
-(OUT's all-`n` result) has none.  The installed label of side `k`, parity `p` is
-`haltLabel k p = Tile.Construction.Frames.Frozen.label (cbpFrameIndex k) "c43-r1-BF<k>:reset-start[<p>,halt]"`, and
-a receiver would carry it on the installed face `recvFace k` (source face `-y` under the CBP
-frame).
+class `reset-start` with the pass's end key
+(`Tile.Construction.Family.SelectSpelling.evenTemplates`: `c43-r1-BF0:reset-start[e,{0}]`, key names
+from `keyNames`, whose last entry is `halt`).  A live key (`ALIGN`, `PACE`, `FUP`, `bterm`) has a
+head tile reading it on source face `-y`; `halt` (OUT's all-`n` result) has none.  The installed
+label of side `k`, parity `p` is `haltLabel k p = Tile.Construction.Frames.Frozen.label
+(cbpFrameIndex k) "c43-r1-BF<k>:reset-start[<p>,halt]"`, and a receiver would carry it on the
+installed face `recvFace k` (source face `-y` under the CBP frame).
 
 `halt_no_receiver`: `r5Inventory.fibre (recvFace k) (some (haltLabel k p)) = ∅`.
 
 * every family other than the CBP families: proved, from the BF census
-  `Tile.Construction.Labels.BFNamespaceCensus.bf_census` (its two codebook facts `Q6ECodebookBF`, `RetCodebookBF`): a BF
-  label there is a foreign north17 port (`ForeignBF`, character `11` is `n`), while the halt label
-  has `r` there (`reset-start`);
+  `Tile.Construction.Labels.BFNamespaceCensus.bf_census` (its two codebook facts `Q6ECodebookBF`,
+  `RetCodebookBF`): a BF label there is a foreign north17 port (`ForeignBF`, character `11` is `n`),
+  while the halt label has `r` there (`reset-start`);
 * the CBP family of another side `s ≠ k`: proved, from `cbp_face_class` (`CBPCodebookNamespaced`)
   and `DigitBF.inj`;
-* the CBP family of side `k`: the frame is fixed, `Tile.Construction.Frames.Frozen.label_injective` recovers the
-  source string, and the **finest named fact** is `CbpHaltFree k p`: no source CBP tile (station,
-  elbow or keyed route) of side `k` carries `"c43-r1-BF<k>:reset-start[<p>,halt]"` on source face
-  `-y`.  (Its station half is a fact about the generated SELECT/BF tables: the only `-y`
+* the CBP family of side `k`: the frame is fixed, `Tile.Construction.Frames.Frozen.label_injective`
+  recovers the source string, and the **finest named fact** is `CbpHaltFree k p`: no source CBP tile
+  (station, elbow or keyed route) of side `k` carries `"c43-r1-BF<k>:reset-start[<p>,halt]"` on
+  source face `-y`.  (Its station half is a fact about the generated SELECT/BF tables: the only `-y`
   `reset-start` faces are the four live-key heads; its route half is structural, the keyed-route
   stems have no `reset-start`.)
 
@@ -46,7 +46,8 @@ set_option linter.constructorNameAsVariable false
 namespace Tile.Construction.Passes.Out.HaltCensus
 
 -- keep the generated inventory opaque; membership goes through the Inventory API.
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace
 open Tile.Construction.Labels.BFNamespaceCensus (ForeignBF bfTails Q6ECodebookBF RetCodebookBF

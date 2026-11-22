@@ -9,13 +9,14 @@ import Tile.Construction.Labels.WorldAtActCensusFrameZero
 /-!
 # The fixed F-family pieces of the OUT body are SELECT-inert, except the LFT launch reader
 
-`Tile.Construction.Labels.WorldAtActCensus.LabelInert ℓ`: `ℓ` is prefix-incomparable with `c43-r1-BF` (so no side-digit
-BF label) and is none of the sixteen framed `FUP`/`LFT` launch labels `Tile.Construction.Select.StoreSpelling.launchSet`.
-This is the label half of `InertMove` for OUT placements (`Tile.Construction.Labels.WorldAtActCensus.outgoing_inertMove`
-already proves every cell condition statically).
+`Tile.Construction.Labels.WorldAtActCensus.LabelInert ℓ`: `ℓ` is prefix-incomparable with
+`c43-r1-BF` (so no side-digit BF label) and is none of the sixteen framed `FUP`/`LFT` launch labels
+`Tile.Construction.Select.StoreSpelling.launchSet`. This is the label half of `InertMove` for OUT
+placements (`Tile.Construction.Labels.WorldAtActCensus.outgoing_inertMove` already proves every cell
+condition statically).
 
-**Results** (statements about the fixed component families of `Tile.Construction.Family.F0`, not about the
-open OUT contract):
+**Results** (statements about the fixed component families of `Tile.Construction.Family.F0`, not
+about the open OUT contract):
 
 * `trv_inert`, `delay_inert`, `tdm_inert`, `tdn_inert`: every face label of the TRV, DELAY, TDM
   and TDN (legs, stations, routes) components is inert, in every frame (`render` appends the
@@ -27,13 +28,14 @@ open OUT contract):
   source tile (`Tile.Construction.Passes.Lift.Lft1Reader.readerTile .even initial b .lu`) carries
   `northPortSpell (.lo .even initial 3) = c43-r1-north[north17[base,lo[e,e:kLFT1.H,3]]]` on its
   `−z` face, which is the side-0 `LFT` launch of `launchSet 0` (stated at the source-tile level;
-  its membership in the installed sheared LFT stock is not re-derived here).  It is the receiver of the SELECT `bterm` launch, so an LFT head is placed by a
-  `DoneMove` (sender block complete), never as an `InertMove`.
+  its membership in the installed sheared LFT stock is not re-derived here).  It is the receiver of
+  the SELECT `bterm` launch, so an LFT head is placed by a `DoneMove` (sender block complete), never
+  as an `InertMove`.
 
 **Method**: the five structural traversals of `Tile.Construction.Family.FEdgeFree` (themselves from
-`Tile.Construction.Seed.ForeignLabelCensusHard`) with the leaf predicate replaced by `CentreSep` = BF-incomparable and a
-prefix of no launch label. A source launch-family cover reduces separation to fixed
-FUP/LFT head clashes, uniformly in the side and frame suffix. The LFT traversal is not
+`Tile.Construction.Seed.ForeignLabelCensusHard`) with the leaf predicate replaced by `CentreSep` =
+BF-incomparable and a prefix of no launch label. A source launch-family cover reduces separation to
+fixed FUP/LFT head clashes, uniformly in the side and frame suffix. The LFT traversal is not
 re-run (its header port is a launch label).
 
 Checked on the 4.33 overlay: 0 errors, axioms standard.
@@ -55,7 +57,8 @@ namespace FLaunchStructuralProof
 /-- A head that separates from `c43-r1-BF` (prefix-incomparable) and begins none of the sixteen
 framed `FUP`/`LFT` launch labels (`Z10BInert.launchChars`). -/
 private def CentreSep (p : String) : Prop :=
-  Tile.Construction.Prefix.Q6ECodebook.incomparable Tile.Construction.FrameZero.Z10BInert.bfLit p.toList = true ∧
+  Tile.Construction.Prefix.Q6ECodebook.incomparable Tile.Construction.FrameZero.Z10BInert.bfLit
+      p.toList = true ∧
     ∀ L ∈ Tile.Construction.FrameZero.Z10BInert.launchChars, ¬ p.toList <+: L
 
 private instance (p : String) : Decidable (CentreSep p) := by
@@ -139,9 +142,11 @@ private theorem launchChars_prefix_cover (L : List Char)
 
 /-- Incomparable prefixes cannot both extend to the same word. -/
 private theorem launch_prefix_excluded {p q L : List Char}
-    (h : Tile.Construction.Prefix.Q6ECodebook.incomparable p q = true) (hq : q <+: L) : ¬ p <+: L := by
+    (h : Tile.Construction.Prefix.Q6ECodebook.incomparable p q = true) (hq : q <+: L) : ¬ p <+:
+        L := by
   intro hp
-  simp only [Tile.Construction.Prefix.Q6ECodebook.incomparable, Bool.and_eq_true, Bool.not_eq_true'] at h
+  simp only [Tile.Construction.Prefix.Q6ECodebook.incomparable, Bool.and_eq_true, Bool.not_eq_true']
+      at h
   rcases List.prefix_or_prefix_of_prefix hp hq with h' | h'
   · rw [List.isPrefixOf_iff_prefix.mpr h'] at h
     cases h.1
@@ -150,10 +155,13 @@ private theorem launch_prefix_excluded {p q L : List Char}
 
 /-- Fixed source heads exclude every side and every appended frame label. -/
 private theorem CentreSep.of_clashes {p : String}
-    (hbf : Tile.Construction.Prefix.Q6ECodebook.incomparable Tile.Construction.FrameZero.Z10BInert.bfLit p.toList = true)
-    (hfup : Tile.Construction.Prefix.Q6ECodebook.incomparable p.toList fupLaunchPrefix.toList = true)
+    (hbf : Tile.Construction.Prefix.Q6ECodebook.incomparable
+        Tile.Construction.FrameZero.Z10BInert.bfLit p.toList = true)
+    (hfup : Tile.Construction.Prefix.Q6ECodebook.incomparable p.toList fupLaunchPrefix.toList =
+        true)
     (hlft : ∀ par : Bool,
-      Tile.Construction.Prefix.Q6ECodebook.incomparable p.toList (lftLaunchRule par).toList = true) :
+      Tile.Construction.Prefix.Q6ECodebook.incomparable p.toList (lftLaunchRule par).toList =
+          true) :
     CentreSep p := by
   refine ⟨hbf, ?_⟩
   intro L hL
@@ -262,7 +270,8 @@ private theorem trv_name (s : Tile.Construction.Travel.TrvControl.State) :
   apply eq_append_of_prefix
   unfold Tile.Construction.Travel.TrvControl.sourceStateName
   cases Tile.Construction.Travel.TrvControl.stateName s with
-  | q c => exact prefix_lit_append _ (by decide : ("TRV.":String).toList <+: ("TRV.q":String).toList)
+  | q c => exact prefix_lit_append _ (by decide : ("TRV.":String).toList <+:
+                                          ("TRV.q":String).toList)
   | header m => cases m <;> decide
   | final key =>
     exact prefix_lit_append _ (by decide : ("TRV.":String).toList <+: ("TRV.END.":String).toList)
@@ -303,7 +312,8 @@ private theorem trv_guidePort_stem (p : Parity) (next : Tile.Construction.Travel
             (by intro par; cases par <;> decide))
       | apply CentreStem.append))
 
-private theorem trv_resetStartSpell_stem (p : Parity) (s : Tile.Construction.Travel.TrvControl.State) :
+private theorem trv_resetStartSpell_stem (p : Parity)
+    (s : Tile.Construction.Travel.TrvControl.State) :
     CentreStem (resetStartSpell p s) := by
   ((try simp only [← String.append_assoc]) <;>
     r5fl_unfold [resetStartSpell] <;>
@@ -329,7 +339,10 @@ private theorem trv_resetStart_stem (p : Parity) (k : Tile.Construction.Travel.T
 private theorem trv_routeLabel_stem (k : Tile.Construction.Travel.TrvKey.Key) (family : String)
     (fields : List String) (h : CentreSep ("c43-r1-" ++ family)) :
     CentreStem (routeLabel k family fields) := by
-  ((try simp only [← String.append_assoc]) <;> r5fl_unfold [routeLabel, keyed] <;> (try dsimp only) <;> (try simp only [← String.append_assoc]))
+  ((try simp only [← String.append_assoc]) <;> r5fl_unfold
+                                                  [routeLabel,
+                                                  keyed] <;> (try dsimp only) <;> (try simp only [←
+      String.append_assoc]))
   repeat (first | exact CentreStem.lit h | apply CentreStem.append)
 
 private theorem trv_tailEdge_stem (p : Parity) (k : Tile.Construction.Travel.TrvKey.Key) (i : Nat) :
@@ -348,11 +361,13 @@ private theorem trv_tailFork_stem (p : Parity) (k : Tile.Construction.Travel.Trv
     CentreStem (tailFork p k) := trv_routeLabel_stem _ _ _ (by
         exact CentreSep.of_clashes (by decide) (by decide)
           (by intro par; cases par <;> decide))
-private theorem trv_lowerStart_stem (p : Parity) (k : Tile.Construction.Travel.TrvKey.Key) (b : Bool) :
+private theorem trv_lowerStart_stem (p : Parity) (k : Tile.Construction.Travel.TrvKey.Key)
+    (b : Bool) :
     CentreStem (lowerStart p k b) := trv_routeLabel_stem _ _ _ (by
         exact CentreSep.of_clashes (by decide) (by decide)
           (by intro par; cases par <;> decide))
-private theorem trv_lowerEdge_stem (p : Parity) (k : Tile.Construction.Travel.TrvKey.Key) (b : Bool) (i : Nat) :
+private theorem trv_lowerEdge_stem (p : Parity) (k : Tile.Construction.Travel.TrvKey.Key) (b : Bool)
+    (i : Nat) :
     CentreStem (lowerEdge p k b i) := by
   ((try simp only [String.intercalate_cons_cons,
       String.intercalate_singleton, ← String.append_assoc]) <;>
@@ -414,8 +429,10 @@ end TRV
 
 section TRVStation
 
-open Tile.Construction.Travel.TrvSpelling Tile.Construction.Travel.TrvControl Tile.Construction.Travel.TrvReader Tile.Construction.Travel.TrvStore
-  Tile.Construction.Travel.TrvReturn Tile.Construction.Travel.TrvGuide Tile.Construction.Travel.TrvStation
+open Tile.Construction.Travel.TrvSpelling Tile.Construction.Travel.TrvControl
+open Tile.Construction.Travel.TrvReader Tile.Construction.Travel.TrvStore
+  Tile.Construction.Travel.TrvReturn Tile.Construction.Travel.TrvGuide
+      Tile.Construction.Travel.TrvStation
 
 private theorem trv_tile2_stem (d₁ : Direction 3) (g₁ : String) (d₂ : Direction 3) (g₂ : String)
     (h₁ : CentreStem g₁) (h₂ : CentreStem g₂) : TileStem (tile2 d₁ g₁ d₂ g₂) := by
@@ -607,7 +624,8 @@ private theorem trv_twoTile_stem (a b : String) (ha : CentreStem a) (hb : Centre
   simp only at h
   split_ifs at h <;> cases h <;> assumption
 
-private theorem trv_westTile_stem (p : Parity) (k : Tile.Construction.Travel.TrvKey.Key) (i : Fin 30) :
+private theorem trv_westTile_stem (p : Parity) (k : Tile.Construction.Travel.TrvKey.Key)
+    (i : Fin 30) :
     TileStem (westTile p k i) := by
   unfold westTile
   apply trv_twoTile_stem
@@ -618,7 +636,8 @@ private theorem trv_westTile_stem (p : Parity) (k : Tile.Construction.Travel.Trv
     · exact trv_westEdge_stem _ _ _
     · exact trv_westArrive_stem _ _
 
-private theorem trv_threeTile_stem (a b c : String) (ha : CentreStem a) (hb : CentreStem b) (hc : CentreStem c) :
+private theorem trv_threeTile_stem (a b c : String) (ha : CentreStem a) (hb : CentreStem b)
+    (hc : CentreStem c) :
     TileStem (fun e : Direction 3 =>
       if e = xp then some a else if e = zm then some b
       else if e = zp then some c else none) := by
@@ -627,7 +646,8 @@ private theorem trv_threeTile_stem (a b c : String) (ha : CentreStem a) (hb : Ce
   split_ifs at h <;> cases h <;> assumption
 
 /-- Every placed tile of a TRAVEL keyed return route has only stemmed labels. -/
-private theorem trv_routePiece_stem (p : Parity) (k : Tile.Construction.Travel.TrvKey.Key) (n0 : Fin 5) :
+private theorem trv_routePiece_stem (p : Parity) (k : Tile.Construction.Travel.TrvKey.Key)
+    (n0 : Fin 5) :
     AllStem (routePiece p k n0) := by
   unfold routePiece
   dsimp only
@@ -665,10 +685,12 @@ private theorem trv_stem :
     Tile.Construction.Travel.TrvFamily.trvFamily.FaceLabelsIn (fun _ ℓ => CentreStem ℓ) := by
   intro i e l h
   have ht : Tile.Construction.Travel.TrvFamily.trvFamily.gen i ∈
-      Tile.Construction.Travel.TrvFamily.trvFamily.stock := Tile.Construction.Family.Family.mem_stock.mpr ⟨i, rfl⟩
+      Tile.Construction.Travel.TrvFamily.trvFamily.stock :=
+          Tile.Construction.Family.Family.mem_stock.mpr ⟨i, rfl⟩
   generalize Tile.Construction.Travel.TrvFamily.trvFamily.gen i = t at ht h
   rcases (Tile.Construction.Travel.TrvFamily.mem_trvFamily_stock_iff t).mp ht with hs | hr
-  · obtain ⟨p, u, b, q, hm⟩ := (Tile.Construction.Travel.TrvStation.mem_stationFamily_stock_iff t).mp hs
+  · obtain ⟨p, u, b, q, hm⟩ := (Tile.Construction.Travel.TrvStation.mem_stationFamily_stock_iff
+      t).mp hs
     exact trv_stationPiece_stem p u b (q, t) hm e l h
   · obtain ⟨i, rfl⟩ := Tile.Construction.Family.Family.mem_stock.mp hr
     exact trv_routePiece_stem i.1.1 i.1.2.1 i.1.2.2 _ (List.getElem_mem i.2.isLt) e l h
@@ -699,9 +721,12 @@ private theorem delay_taggedSpell_stem (a : Tile.Construction.Passes.Delay.Core.
     cases port
     case lo p s n =>
       obtain ⟨r, hr⟩ := dly_name s
-      r5fl_unfold [Tile.Construction.Family.F0DelayTagged.taggedSpell, Tile.Construction.Passes.Delay.Spelling.spell,
-        Tile.Construction.Passes.Delay.NorthSpelling.spell, Tile.Construction.Passes.Delay.NorthSpelling.portSpell,
-        Tile.Construction.Passes.Delay.NorthSpelling.northBase, Tile.Construction.Passes.Delay.Control.sourceStateName]
+      r5fl_unfold [Tile.Construction.Family.F0DelayTagged.taggedSpell,
+          Tile.Construction.Passes.Delay.Spelling.spell,
+        Tile.Construction.Passes.Delay.NorthSpelling.spell,
+            Tile.Construction.Passes.Delay.NorthSpelling.portSpell,
+        Tile.Construction.Passes.Delay.NorthSpelling.northBase,
+            Tile.Construction.Passes.Delay.Control.sourceStateName]
       (try dsimp only)
       rw [hr]
       cases p <;> (simp only [← String.append_assoc]; (repeat (first
@@ -710,7 +735,11 @@ private theorem delay_taggedSpell_stem (a : Tile.Construction.Passes.Delay.Core.
                 (by intro par; cases par <;> decide))
           | apply CentreStem.append)))
     all_goals
-      (r5fl_unfold [Tile.Construction.Family.F0DelayTagged.taggedSpell, Tile.Construction.Passes.Delay.Spelling.spell, Tile.Construction.Passes.Delay.NorthSpelling.spell, Tile.Construction.Passes.Delay.NorthSpelling.portSpell, Tile.Construction.Passes.Delay.NorthSpelling.northBase] <;>
+      (r5fl_unfold [Tile.Construction.Family.F0DelayTagged.taggedSpell,
+          Tile.Construction.Passes.Delay.Spelling.spell,
+          Tile.Construction.Passes.Delay.NorthSpelling.spell,
+          Tile.Construction.Passes.Delay.NorthSpelling.portSpell,
+          Tile.Construction.Passes.Delay.NorthSpelling.northBase] <;>
         (try dsimp only) <;> (try simp only [← String.append_assoc])) <;> (repeat (first
             | exact CentreStem.lit (by
                 exact CentreSep.of_clashes (by decide) (by decide)
@@ -718,20 +747,25 @@ private theorem delay_taggedSpell_stem (a : Tile.Construction.Passes.Delay.Core.
             | apply CentreStem.append))
   | guide μ p next port =>
     cases port <;>
-      (r5fl_unfold [Tile.Construction.Family.F0DelayTagged.taggedSpell, Tile.Construction.Passes.Delay.Spelling.spell, Tile.Construction.Passes.Delay.NorthSpelling.guidePortSpell] <;>
+      (r5fl_unfold [Tile.Construction.Family.F0DelayTagged.taggedSpell,
+          Tile.Construction.Passes.Delay.Spelling.spell,
+          Tile.Construction.Passes.Delay.NorthSpelling.guidePortSpell] <;>
         (try dsimp only) <;> (try simp only [← String.append_assoc])) <;> (repeat (first
             | exact CentreStem.lit (by
                 exact CentreSep.of_clashes (by decide) (by decide)
                   (by intro par; cases par <;> decide))
             | apply CentreStem.append))
   | excursion μ p k port =>
-    r5fl_unfold [Tile.Construction.Family.F0DelayTagged.taggedSpell, Tile.Construction.Passes.Delay.Spelling.spell]
+    r5fl_unfold [Tile.Construction.Family.F0DelayTagged.taggedSpell,
+        Tile.Construction.Passes.Delay.Spelling.spell]
     (try dsimp only)
     exact CentreStem.lit (by
         exact CentreSep.of_clashes (by decide) (by decide)
           (by intro par; cases par <;> decide))
   | resetStart μ p token =>
-    (r5fl_unfold [Tile.Construction.Family.F0DelayTagged.taggedSpell, Tile.Construction.Passes.Delay.Spelling.spell, Tile.Construction.Passes.Delay.NorthSpelling.resetStartSpell] <;>
+    (r5fl_unfold [Tile.Construction.Family.F0DelayTagged.taggedSpell,
+        Tile.Construction.Passes.Delay.Spelling.spell,
+        Tile.Construction.Passes.Delay.NorthSpelling.resetStartSpell] <;>
         (try dsimp only) <;> (try simp only [← String.append_assoc]))
     (repeat (first
         | exact CentreStem.lit (by
@@ -741,7 +775,10 @@ private theorem delay_taggedSpell_stem (a : Tile.Construction.Passes.Delay.Core.
   | west g =>
     obtain ⟨μ, p, k, port⟩ := g
     cases port <;>
-      (r5fl_unfold [Tile.Construction.Family.F0DelayTagged.taggedSpell, Tile.Construction.Passes.Delay.Spelling.spell, Tile.Construction.Passes.Delay.WestSpelling.spell, Tile.Construction.Passes.Delay.WestSpelling.portSpell] <;>
+      (r5fl_unfold [Tile.Construction.Family.F0DelayTagged.taggedSpell,
+          Tile.Construction.Passes.Delay.Spelling.spell,
+          Tile.Construction.Passes.Delay.WestSpelling.spell,
+          Tile.Construction.Passes.Delay.WestSpelling.portSpell] <;>
         (try dsimp only) <;> (try simp only [← String.append_assoc])) <;> (repeat (first
             | exact CentreStem.lit (by
                 exact CentreSep.of_clashes (by decide) (by decide)
@@ -749,7 +786,10 @@ private theorem delay_taggedSpell_stem (a : Tile.Construction.Passes.Delay.Core.
             | apply CentreStem.append))
   | route μ p k port =>
     cases port <;>
-      (r5fl_unfold [Tile.Construction.Family.F0DelayTagged.taggedSpell, Tile.Construction.Passes.Delay.Spelling.spell, Tile.Construction.Passes.Delay.Spelling.routeSpell, Tile.Construction.Passes.Delay.Spelling.routePortSpell] <;>
+      (r5fl_unfold [Tile.Construction.Family.F0DelayTagged.taggedSpell,
+          Tile.Construction.Passes.Delay.Spelling.spell,
+          Tile.Construction.Passes.Delay.Spelling.routeSpell,
+          Tile.Construction.Passes.Delay.Spelling.routePortSpell] <;>
         (try dsimp only) <;> (try simp only [← String.append_assoc])) <;> (repeat (first
             | exact CentreStem.lit (by
                 exact CentreSep.of_clashes (by decide) (by decide)
@@ -804,7 +844,8 @@ namespace TdmHard
 
 /-! ## Label constructors -/
 
-private theorem modeSpell_stem {a : String} (h : CentreStem a) (μ : Mode) : CentreStem (modeSpell μ a) :=
+private theorem modeSpell_stem {a : String} (h : CentreStem a) (μ : Mode) :
+    CentreStem (modeSpell μ a) :=
   h.append _
 
 /-- A north17 label of a family other than `lo` separates by its family head. -/
@@ -823,7 +864,8 @@ private theorem localLab_stem (j : Pass) (μ : Mode) (p : Parity) (family : Stri
     CentreStem (Tile.Construction.Passes.Tdm.North.localLab j μ p family fields) := by
   rcases hf with rfl | hf
   · obtain ⟨r, hr⟩ := intercalate_head "," (Tile.Construction.Passes.Tdm.North.stateName j p) fields
-    unfold Tile.Construction.Passes.Tdm.North.localLab Tile.Construction.Passes.Tdm.North.baseLab Tile.Construction.Passes.Tdm.North.rawLab
+    unfold Tile.Construction.Passes.Tdm.North.localLab Tile.Construction.Passes.Tdm.North.baseLab
+        Tile.Construction.Passes.Tdm.North.rawLab
     apply modeSpell_stem
     rw [String.intercalate_cons_cons, hr]
     unfold Tile.Construction.Passes.Tdm.North.stateName passName
@@ -841,15 +883,18 @@ private theorem transitionLab_stem (j : Pass) (μ : Mode) (p : Parity) (b : Bool
   baseLab_stem _ _ _ hf
 
 private theorem lo_stem (j : Pass) (μ : Mode) (p : Parity) (k : Nat) :
-    CentreStem (Tile.Construction.Passes.Tdm.North.lo j μ p k) := localLab_stem _ _ _ _ _ (Or.inl rfl)
+    CentreStem (Tile.Construction.Passes.Tdm.North.lo j μ p k) :=
+        localLab_stem _ _ _ _ _ (Or.inl rfl)
 
 private theorem sa_stem (j : Pass) (μ : Mode) (p : Parity) (b : Bool) :
-    CentreStem (Tile.Construction.Passes.Tdm.North.sa j μ p b) := localLab_stem _ _ _ _ _ (Or.inr (by
+    CentreStem (Tile.Construction.Passes.Tdm.North.sa j μ p b) :=
+        localLab_stem _ _ _ _ _ (Or.inr (by
         exact CentreSep.of_clashes (by decide) (by decide)
           (by intro par; cases par <;> decide)))
 
 private theorem bridgeLab_stem (j : Pass) (μ : Mode) (p : Parity) (b : Bool)
-    (n : Fin 2) (o : Bool) : CentreStem (Tile.Construction.Passes.Tdm.North.bridgeLab j μ p b n o) := by
+    (n : Fin 2) (o : Bool) : CentreStem (Tile.Construction.Passes.Tdm.North.bridgeLab j μ p b n
+        o) := by
   unfold Tile.Construction.Passes.Tdm.North.bridgeLab
   apply modeSpell_stem
   (repeat (first
@@ -900,7 +945,8 @@ private theorem nextLaunch_stem (j : Pass) (μ : Mode) (p : Parity) :
 private def TileStem (t : PhysicalTile 3 String) : Prop :=
   ∀ e l, t e = some l → CentreStem l
 
-private theorem tile2_stem {d₁ d₂ : Direction 3} {g₁ g₂ : String} (h₁ : CentreStem g₁) (h₂ : CentreStem g₂) :
+private theorem tile2_stem {d₁ d₂ : Direction 3} {g₁ g₂ : String} (h₁ : CentreStem g₁)
+    (h₂ : CentreStem g₂) :
     TileStem (Tile.Construction.Passes.Tdm.North.tile2 d₁ g₁ d₂ g₂) := by
   intro e l h
   simp only [Tile.Construction.Passes.Tdm.North.tile2] at h
@@ -951,7 +997,8 @@ private theorem liftTile_stem {α : Type} (f : α → String) (hf : ∀ a, Centr
       exact hf a
 
 private theorem serialTile_stem (xs : List Tile.Construction.Passes.Tdm.RouteFamily.Pt)
-    (producer : Tile.Construction.Passes.Tdm.RouteFamily.Pt) (incoming : String) (edge : Nat → String)
+    (producer : Tile.Construction.Passes.Tdm.RouteFamily.Pt) (incoming : String)
+        (edge : Nat → String)
     (d : Direction 3) (g : String) (i : Fin xs.length)
     (hin : CentreStem incoming) (hedge : ∀ n, CentreStem (edge n)) (hg : CentreStem g) :
     TileStem (Tile.Construction.Passes.Tdm.RouteFamily.serialTile xs producer incoming edge
@@ -966,11 +1013,13 @@ private theorem serialTile_stem (xs : List Tile.Construction.Passes.Tdm.RouteFam
 /-! ## Lists of placed tiles -/
 
 /-- Every placed tile of `L` has stems on all its faces. -/
-private def MovesStem (L : List Tile.Construction.Passes.Tdm.North.Move) : Prop := ∀ m ∈ L, TileStem m.2
+private def MovesStem (L : List Tile.Construction.Passes.Tdm.North.Move) : Prop := ∀ m ∈ L,
+    TileStem m.2
 
 private theorem MovesStem.nil : MovesStem [] := by intro m hm; simp at hm
 
-private theorem MovesStem.cons {m : Tile.Construction.Passes.Tdm.North.Move} {L : List Tile.Construction.Passes.Tdm.North.Move}
+private theorem MovesStem.cons {m : Tile.Construction.Passes.Tdm.North.Move}
+    {L : List Tile.Construction.Passes.Tdm.North.Move}
     (hm : TileStem m.2) (hL : MovesStem L) : MovesStem (m :: L) := by
   intro x hx
   rcases List.mem_cons.mp hx with rfl | hx
@@ -984,13 +1033,15 @@ private theorem MovesStem.append {L M : List Tile.Construction.Passes.Tdm.North.
   · exact hL x hx
   · exact hM x hx
 
-private theorem MovesStem.map {α : Type} (L : List α) (f : α → Tile.Construction.Passes.Tdm.North.Move)
+private theorem MovesStem.map {α : Type} (L : List α)
+    (f : α → Tile.Construction.Passes.Tdm.North.Move)
     (h : ∀ a ∈ L, TileStem (f a).2) : MovesStem (L.map f) := by
   intro x hx
   obtain ⟨a, ha, rfl⟩ := List.mem_map.mp hx
   exact h a ha
 
-private theorem MovesStem.flatMap {α : Type} (L : List α) (f : α → List Tile.Construction.Passes.Tdm.North.Move)
+private theorem MovesStem.flatMap {α : Type} (L : List α)
+    (f : α → List Tile.Construction.Passes.Tdm.North.Move)
     (h : ∀ a ∈ L, MovesStem (f a)) : MovesStem (L.flatMap f) := by
   intro x hx
   obtain ⟨a, ha, hx⟩ := List.mem_flatMap.mp hx
@@ -1276,8 +1327,10 @@ private theorem outerBaseMoves_stem (j : Pass) (μ : Mode) (p : Parity) (b : Boo
     | exact modeSpell_stem (guidePortSpell_stem _ _ _) _)))
 
 private theorem station_stem (t : PhysicalTile 3 String)
-    (ht : t ∈ Tile.Construction.Passes.Tdm.StationShear.shearedStationFamily.stock) : TileStem t := by
-  rw [Tile.Construction.Passes.Tdm.StationShear.shearedStationFamily, Tile.Construction.Family.Family.stock_union,
+    (ht : t ∈ Tile.Construction.Passes.Tdm.StationShear.shearedStationFamily.stock) :
+        TileStem t := by
+  rw [Tile.Construction.Passes.Tdm.StationShear.shearedStationFamily,
+      Tile.Construction.Family.Family.stock_union,
     Finset.mem_union] at ht
   rcases ht with hb | hb
   · obtain ⟨i, rfl⟩ := Tile.Construction.Family.Family.mem_stock.mp hb
@@ -1323,32 +1376,46 @@ macro "r5fl_route_lab" : tactic =>
     | with_reducible exact resetStart_stem _ _ _
     | with_reducible exact nextLaunch_stem _ _ _
     | with_reducible exact shearSpelling_stem _ _
-    | (simp only [Tile.Construction.Passes.Tdm.RouteFamily.tailEdge, Tile.Construction.Passes.Tdm.RouteFamily.tailFork,
-        Tile.Construction.Passes.Tdm.RouteFamily.lowerStart, Tile.Construction.Passes.Tdm.RouteFamily.lowerEdge,
-        Tile.Construction.Passes.Tdm.RouteFamily.westIn, Tile.Construction.Passes.Tdm.RouteFamily.westEdge,
-        Tile.Construction.Passes.Tdm.RouteFamily.westArrive, Tile.Construction.Passes.Tdm.RouteFamily.upperStart,
-        Tile.Construction.Passes.Tdm.RouteFamily.headEdge, Tile.Construction.Passes.Tdm.RouteFamily.routeLabel,
-        Tile.Construction.Passes.Tdm.RouteFamily.keyed, String.reduceAppend, String.intercalate_cons_cons, String.intercalate_singleton, ← String.append_assoc]
+    | (simp only [Tile.Construction.Passes.Tdm.RouteFamily.tailEdge,
+        Tile.Construction.Passes.Tdm.RouteFamily.tailFork,
+        Tile.Construction.Passes.Tdm.RouteFamily.lowerStart,
+            Tile.Construction.Passes.Tdm.RouteFamily.lowerEdge,
+        Tile.Construction.Passes.Tdm.RouteFamily.westIn,
+            Tile.Construction.Passes.Tdm.RouteFamily.westEdge,
+        Tile.Construction.Passes.Tdm.RouteFamily.westArrive,
+            Tile.Construction.Passes.Tdm.RouteFamily.upperStart,
+        Tile.Construction.Passes.Tdm.RouteFamily.headEdge,
+            Tile.Construction.Passes.Tdm.RouteFamily.routeLabel,
+        Tile.Construction.Passes.Tdm.RouteFamily.keyed, String.reduceAppend,
+            String.intercalate_cons_cons, String.intercalate_singleton, ← String.append_assoc]
        apply modeSpell_stem
        r5fl_stem_tac))
 
-private theorem role_stem (j : Pass) (μ : Mode) (p : Parity) (r : Tile.Construction.Passes.Tdm.RouteFamily.Role) :
+private theorem role_stem (j : Pass) (μ : Mode) (p : Parity)
+    (r : Tile.Construction.Passes.Tdm.RouteFamily.Role) :
     TileStem (Tile.Construction.Passes.Tdm.RouteFamily.roleTile j μ p r) := by
   cases r with
   | tail i =>
-      simp only [Tile.Construction.Passes.Tdm.RouteFamily.roleTile, Tile.Construction.Passes.Tdm.RouteFamily.tailTile]
+      simp only [Tile.Construction.Passes.Tdm.RouteFamily.roleTile,
+          Tile.Construction.Passes.Tdm.RouteFamily.tailTile]
       with_reducible apply serialTile_stem
       all_goals (first
         | (intro; (first
             | with_reducible exact resetStart_stem _ _ _
             | with_reducible exact nextLaunch_stem _ _ _
             | with_reducible exact shearSpelling_stem _ _
-            | (simp only [Tile.Construction.Passes.Tdm.RouteFamily.tailEdge, Tile.Construction.Passes.Tdm.RouteFamily.tailFork,
-                Tile.Construction.Passes.Tdm.RouteFamily.lowerStart, Tile.Construction.Passes.Tdm.RouteFamily.lowerEdge,
-                Tile.Construction.Passes.Tdm.RouteFamily.westIn, Tile.Construction.Passes.Tdm.RouteFamily.westEdge,
-                Tile.Construction.Passes.Tdm.RouteFamily.westArrive, Tile.Construction.Passes.Tdm.RouteFamily.upperStart,
-                Tile.Construction.Passes.Tdm.RouteFamily.headEdge, Tile.Construction.Passes.Tdm.RouteFamily.routeLabel,
-                Tile.Construction.Passes.Tdm.RouteFamily.keyed, String.reduceAppend, String.intercalate_cons_cons,
+            | (simp only [Tile.Construction.Passes.Tdm.RouteFamily.tailEdge,
+                Tile.Construction.Passes.Tdm.RouteFamily.tailFork,
+                Tile.Construction.Passes.Tdm.RouteFamily.lowerStart,
+                    Tile.Construction.Passes.Tdm.RouteFamily.lowerEdge,
+                Tile.Construction.Passes.Tdm.RouteFamily.westIn,
+                    Tile.Construction.Passes.Tdm.RouteFamily.westEdge,
+                Tile.Construction.Passes.Tdm.RouteFamily.westArrive,
+                    Tile.Construction.Passes.Tdm.RouteFamily.upperStart,
+                Tile.Construction.Passes.Tdm.RouteFamily.headEdge,
+                    Tile.Construction.Passes.Tdm.RouteFamily.routeLabel,
+                Tile.Construction.Passes.Tdm.RouteFamily.keyed, String.reduceAppend,
+                    String.intercalate_cons_cons,
                     String.intercalate_singleton, ← String.append_assoc]
                apply modeSpell_stem
                (repeat (first
@@ -1360,12 +1427,18 @@ private theorem role_stem (j : Pass) (μ : Mode) (p : Parity) (r : Tile.Construc
             | with_reducible exact resetStart_stem _ _ _
             | with_reducible exact nextLaunch_stem _ _ _
             | with_reducible exact shearSpelling_stem _ _
-            | (simp only [Tile.Construction.Passes.Tdm.RouteFamily.tailEdge, Tile.Construction.Passes.Tdm.RouteFamily.tailFork,
-                Tile.Construction.Passes.Tdm.RouteFamily.lowerStart, Tile.Construction.Passes.Tdm.RouteFamily.lowerEdge,
-                Tile.Construction.Passes.Tdm.RouteFamily.westIn, Tile.Construction.Passes.Tdm.RouteFamily.westEdge,
-                Tile.Construction.Passes.Tdm.RouteFamily.westArrive, Tile.Construction.Passes.Tdm.RouteFamily.upperStart,
-                Tile.Construction.Passes.Tdm.RouteFamily.headEdge, Tile.Construction.Passes.Tdm.RouteFamily.routeLabel,
-                Tile.Construction.Passes.Tdm.RouteFamily.keyed, String.reduceAppend, String.intercalate_cons_cons,
+            | (simp only [Tile.Construction.Passes.Tdm.RouteFamily.tailEdge,
+                Tile.Construction.Passes.Tdm.RouteFamily.tailFork,
+                Tile.Construction.Passes.Tdm.RouteFamily.lowerStart,
+                    Tile.Construction.Passes.Tdm.RouteFamily.lowerEdge,
+                Tile.Construction.Passes.Tdm.RouteFamily.westIn,
+                    Tile.Construction.Passes.Tdm.RouteFamily.westEdge,
+                Tile.Construction.Passes.Tdm.RouteFamily.westArrive,
+                    Tile.Construction.Passes.Tdm.RouteFamily.upperStart,
+                Tile.Construction.Passes.Tdm.RouteFamily.headEdge,
+                    Tile.Construction.Passes.Tdm.RouteFamily.routeLabel,
+                Tile.Construction.Passes.Tdm.RouteFamily.keyed, String.reduceAppend,
+                    String.intercalate_cons_cons,
                     String.intercalate_singleton, ← String.append_assoc]
                apply modeSpell_stem
                (repeat (first
@@ -1381,12 +1454,18 @@ private theorem role_stem (j : Pass) (μ : Mode) (p : Parity) (r : Tile.Construc
     | with_reducible exact resetStart_stem _ _ _
     | with_reducible exact nextLaunch_stem _ _ _
     | with_reducible exact shearSpelling_stem _ _
-    | (simp only [Tile.Construction.Passes.Tdm.RouteFamily.tailEdge, Tile.Construction.Passes.Tdm.RouteFamily.tailFork,
-        Tile.Construction.Passes.Tdm.RouteFamily.lowerStart, Tile.Construction.Passes.Tdm.RouteFamily.lowerEdge,
-        Tile.Construction.Passes.Tdm.RouteFamily.westIn, Tile.Construction.Passes.Tdm.RouteFamily.westEdge,
-        Tile.Construction.Passes.Tdm.RouteFamily.westArrive, Tile.Construction.Passes.Tdm.RouteFamily.upperStart,
-        Tile.Construction.Passes.Tdm.RouteFamily.headEdge, Tile.Construction.Passes.Tdm.RouteFamily.routeLabel,
-        Tile.Construction.Passes.Tdm.RouteFamily.keyed, String.reduceAppend, String.intercalate_cons_cons,
+    | (simp only [Tile.Construction.Passes.Tdm.RouteFamily.tailEdge,
+        Tile.Construction.Passes.Tdm.RouteFamily.tailFork,
+        Tile.Construction.Passes.Tdm.RouteFamily.lowerStart,
+            Tile.Construction.Passes.Tdm.RouteFamily.lowerEdge,
+        Tile.Construction.Passes.Tdm.RouteFamily.westIn,
+            Tile.Construction.Passes.Tdm.RouteFamily.westEdge,
+        Tile.Construction.Passes.Tdm.RouteFamily.westArrive,
+            Tile.Construction.Passes.Tdm.RouteFamily.upperStart,
+        Tile.Construction.Passes.Tdm.RouteFamily.headEdge,
+            Tile.Construction.Passes.Tdm.RouteFamily.routeLabel,
+        Tile.Construction.Passes.Tdm.RouteFamily.keyed, String.reduceAppend,
+            String.intercalate_cons_cons,
             String.intercalate_singleton, ← String.append_assoc]
        apply modeSpell_stem
        (repeat (first
@@ -1395,19 +1474,26 @@ private theorem role_stem (j : Pass) (μ : Mode) (p : Parity) (r : Tile.Construc
                  (by intro par; cases par <;> decide))
            | apply CentreStem.append))))
   | lowerFirst i =>
-      simp only [Tile.Construction.Passes.Tdm.RouteFamily.roleTile, Tile.Construction.Passes.Tdm.RouteFamily.lowerTile]
+      simp only [Tile.Construction.Passes.Tdm.RouteFamily.roleTile,
+          Tile.Construction.Passes.Tdm.RouteFamily.lowerTile]
       with_reducible apply serialTile_stem
       all_goals (first
         | (intro; (first
             | with_reducible exact resetStart_stem _ _ _
             | with_reducible exact nextLaunch_stem _ _ _
             | with_reducible exact shearSpelling_stem _ _
-            | (simp only [Tile.Construction.Passes.Tdm.RouteFamily.tailEdge, Tile.Construction.Passes.Tdm.RouteFamily.tailFork,
-                Tile.Construction.Passes.Tdm.RouteFamily.lowerStart, Tile.Construction.Passes.Tdm.RouteFamily.lowerEdge,
-                Tile.Construction.Passes.Tdm.RouteFamily.westIn, Tile.Construction.Passes.Tdm.RouteFamily.westEdge,
-                Tile.Construction.Passes.Tdm.RouteFamily.westArrive, Tile.Construction.Passes.Tdm.RouteFamily.upperStart,
-                Tile.Construction.Passes.Tdm.RouteFamily.headEdge, Tile.Construction.Passes.Tdm.RouteFamily.routeLabel,
-                Tile.Construction.Passes.Tdm.RouteFamily.keyed, String.reduceAppend, String.intercalate_cons_cons,
+            | (simp only [Tile.Construction.Passes.Tdm.RouteFamily.tailEdge,
+                Tile.Construction.Passes.Tdm.RouteFamily.tailFork,
+                Tile.Construction.Passes.Tdm.RouteFamily.lowerStart,
+                    Tile.Construction.Passes.Tdm.RouteFamily.lowerEdge,
+                Tile.Construction.Passes.Tdm.RouteFamily.westIn,
+                    Tile.Construction.Passes.Tdm.RouteFamily.westEdge,
+                Tile.Construction.Passes.Tdm.RouteFamily.westArrive,
+                    Tile.Construction.Passes.Tdm.RouteFamily.upperStart,
+                Tile.Construction.Passes.Tdm.RouteFamily.headEdge,
+                    Tile.Construction.Passes.Tdm.RouteFamily.routeLabel,
+                Tile.Construction.Passes.Tdm.RouteFamily.keyed, String.reduceAppend,
+                    String.intercalate_cons_cons,
                     String.intercalate_singleton, ← String.append_assoc]
                apply modeSpell_stem
                (repeat (first
@@ -1419,12 +1505,18 @@ private theorem role_stem (j : Pass) (μ : Mode) (p : Parity) (r : Tile.Construc
             | with_reducible exact resetStart_stem _ _ _
             | with_reducible exact nextLaunch_stem _ _ _
             | with_reducible exact shearSpelling_stem _ _
-            | (simp only [Tile.Construction.Passes.Tdm.RouteFamily.tailEdge, Tile.Construction.Passes.Tdm.RouteFamily.tailFork,
-                Tile.Construction.Passes.Tdm.RouteFamily.lowerStart, Tile.Construction.Passes.Tdm.RouteFamily.lowerEdge,
-                Tile.Construction.Passes.Tdm.RouteFamily.westIn, Tile.Construction.Passes.Tdm.RouteFamily.westEdge,
-                Tile.Construction.Passes.Tdm.RouteFamily.westArrive, Tile.Construction.Passes.Tdm.RouteFamily.upperStart,
-                Tile.Construction.Passes.Tdm.RouteFamily.headEdge, Tile.Construction.Passes.Tdm.RouteFamily.routeLabel,
-                Tile.Construction.Passes.Tdm.RouteFamily.keyed, String.reduceAppend, String.intercalate_cons_cons,
+            | (simp only [Tile.Construction.Passes.Tdm.RouteFamily.tailEdge,
+                Tile.Construction.Passes.Tdm.RouteFamily.tailFork,
+                Tile.Construction.Passes.Tdm.RouteFamily.lowerStart,
+                    Tile.Construction.Passes.Tdm.RouteFamily.lowerEdge,
+                Tile.Construction.Passes.Tdm.RouteFamily.westIn,
+                    Tile.Construction.Passes.Tdm.RouteFamily.westEdge,
+                Tile.Construction.Passes.Tdm.RouteFamily.westArrive,
+                    Tile.Construction.Passes.Tdm.RouteFamily.upperStart,
+                Tile.Construction.Passes.Tdm.RouteFamily.headEdge,
+                    Tile.Construction.Passes.Tdm.RouteFamily.routeLabel,
+                Tile.Construction.Passes.Tdm.RouteFamily.keyed, String.reduceAppend,
+                    String.intercalate_cons_cons,
                     String.intercalate_singleton, ← String.append_assoc]
                apply modeSpell_stem
                (repeat (first
@@ -1433,19 +1525,26 @@ private theorem role_stem (j : Pass) (μ : Mode) (p : Parity) (r : Tile.Construc
                          (by intro par; cases par <;> decide))
                    | apply CentreStem.append)))))
   | lowerMiddle i =>
-      simp only [Tile.Construction.Passes.Tdm.RouteFamily.roleTile, Tile.Construction.Passes.Tdm.RouteFamily.lowerTile]
+      simp only [Tile.Construction.Passes.Tdm.RouteFamily.roleTile,
+          Tile.Construction.Passes.Tdm.RouteFamily.lowerTile]
       with_reducible apply serialTile_stem
       all_goals (first
         | (intro; (first
             | with_reducible exact resetStart_stem _ _ _
             | with_reducible exact nextLaunch_stem _ _ _
             | with_reducible exact shearSpelling_stem _ _
-            | (simp only [Tile.Construction.Passes.Tdm.RouteFamily.tailEdge, Tile.Construction.Passes.Tdm.RouteFamily.tailFork,
-                Tile.Construction.Passes.Tdm.RouteFamily.lowerStart, Tile.Construction.Passes.Tdm.RouteFamily.lowerEdge,
-                Tile.Construction.Passes.Tdm.RouteFamily.westIn, Tile.Construction.Passes.Tdm.RouteFamily.westEdge,
-                Tile.Construction.Passes.Tdm.RouteFamily.westArrive, Tile.Construction.Passes.Tdm.RouteFamily.upperStart,
-                Tile.Construction.Passes.Tdm.RouteFamily.headEdge, Tile.Construction.Passes.Tdm.RouteFamily.routeLabel,
-                Tile.Construction.Passes.Tdm.RouteFamily.keyed, String.reduceAppend, String.intercalate_cons_cons,
+            | (simp only [Tile.Construction.Passes.Tdm.RouteFamily.tailEdge,
+                Tile.Construction.Passes.Tdm.RouteFamily.tailFork,
+                Tile.Construction.Passes.Tdm.RouteFamily.lowerStart,
+                    Tile.Construction.Passes.Tdm.RouteFamily.lowerEdge,
+                Tile.Construction.Passes.Tdm.RouteFamily.westIn,
+                    Tile.Construction.Passes.Tdm.RouteFamily.westEdge,
+                Tile.Construction.Passes.Tdm.RouteFamily.westArrive,
+                    Tile.Construction.Passes.Tdm.RouteFamily.upperStart,
+                Tile.Construction.Passes.Tdm.RouteFamily.headEdge,
+                    Tile.Construction.Passes.Tdm.RouteFamily.routeLabel,
+                Tile.Construction.Passes.Tdm.RouteFamily.keyed, String.reduceAppend,
+                    String.intercalate_cons_cons,
                     String.intercalate_singleton, ← String.append_assoc]
                apply modeSpell_stem
                (repeat (first
@@ -1457,12 +1556,18 @@ private theorem role_stem (j : Pass) (μ : Mode) (p : Parity) (r : Tile.Construc
             | with_reducible exact resetStart_stem _ _ _
             | with_reducible exact nextLaunch_stem _ _ _
             | with_reducible exact shearSpelling_stem _ _
-            | (simp only [Tile.Construction.Passes.Tdm.RouteFamily.tailEdge, Tile.Construction.Passes.Tdm.RouteFamily.tailFork,
-                Tile.Construction.Passes.Tdm.RouteFamily.lowerStart, Tile.Construction.Passes.Tdm.RouteFamily.lowerEdge,
-                Tile.Construction.Passes.Tdm.RouteFamily.westIn, Tile.Construction.Passes.Tdm.RouteFamily.westEdge,
-                Tile.Construction.Passes.Tdm.RouteFamily.westArrive, Tile.Construction.Passes.Tdm.RouteFamily.upperStart,
-                Tile.Construction.Passes.Tdm.RouteFamily.headEdge, Tile.Construction.Passes.Tdm.RouteFamily.routeLabel,
-                Tile.Construction.Passes.Tdm.RouteFamily.keyed, String.reduceAppend, String.intercalate_cons_cons,
+            | (simp only [Tile.Construction.Passes.Tdm.RouteFamily.tailEdge,
+                Tile.Construction.Passes.Tdm.RouteFamily.tailFork,
+                Tile.Construction.Passes.Tdm.RouteFamily.lowerStart,
+                    Tile.Construction.Passes.Tdm.RouteFamily.lowerEdge,
+                Tile.Construction.Passes.Tdm.RouteFamily.westIn,
+                    Tile.Construction.Passes.Tdm.RouteFamily.westEdge,
+                Tile.Construction.Passes.Tdm.RouteFamily.westArrive,
+                    Tile.Construction.Passes.Tdm.RouteFamily.upperStart,
+                Tile.Construction.Passes.Tdm.RouteFamily.headEdge,
+                    Tile.Construction.Passes.Tdm.RouteFamily.routeLabel,
+                Tile.Construction.Passes.Tdm.RouteFamily.keyed, String.reduceAppend,
+                    String.intercalate_cons_cons,
                     String.intercalate_singleton, ← String.append_assoc]
                apply modeSpell_stem
                (repeat (first
@@ -1478,12 +1583,18 @@ private theorem role_stem (j : Pass) (μ : Mode) (p : Parity) (r : Tile.Construc
     | with_reducible exact resetStart_stem _ _ _
     | with_reducible exact nextLaunch_stem _ _ _
     | with_reducible exact shearSpelling_stem _ _
-    | (simp only [Tile.Construction.Passes.Tdm.RouteFamily.tailEdge, Tile.Construction.Passes.Tdm.RouteFamily.tailFork,
-        Tile.Construction.Passes.Tdm.RouteFamily.lowerStart, Tile.Construction.Passes.Tdm.RouteFamily.lowerEdge,
-        Tile.Construction.Passes.Tdm.RouteFamily.westIn, Tile.Construction.Passes.Tdm.RouteFamily.westEdge,
-        Tile.Construction.Passes.Tdm.RouteFamily.westArrive, Tile.Construction.Passes.Tdm.RouteFamily.upperStart,
-        Tile.Construction.Passes.Tdm.RouteFamily.headEdge, Tile.Construction.Passes.Tdm.RouteFamily.routeLabel,
-        Tile.Construction.Passes.Tdm.RouteFamily.keyed, String.reduceAppend, String.intercalate_cons_cons,
+    | (simp only [Tile.Construction.Passes.Tdm.RouteFamily.tailEdge,
+        Tile.Construction.Passes.Tdm.RouteFamily.tailFork,
+        Tile.Construction.Passes.Tdm.RouteFamily.lowerStart,
+            Tile.Construction.Passes.Tdm.RouteFamily.lowerEdge,
+        Tile.Construction.Passes.Tdm.RouteFamily.westIn,
+            Tile.Construction.Passes.Tdm.RouteFamily.westEdge,
+        Tile.Construction.Passes.Tdm.RouteFamily.westArrive,
+            Tile.Construction.Passes.Tdm.RouteFamily.upperStart,
+        Tile.Construction.Passes.Tdm.RouteFamily.headEdge,
+            Tile.Construction.Passes.Tdm.RouteFamily.routeLabel,
+        Tile.Construction.Passes.Tdm.RouteFamily.keyed, String.reduceAppend,
+            String.intercalate_cons_cons,
             String.intercalate_singleton, ← String.append_assoc]
        apply modeSpell_stem
        (repeat (first
@@ -1499,12 +1610,18 @@ private theorem role_stem (j : Pass) (μ : Mode) (p : Parity) (r : Tile.Construc
     | with_reducible exact resetStart_stem _ _ _
     | with_reducible exact nextLaunch_stem _ _ _
     | with_reducible exact shearSpelling_stem _ _
-    | (simp only [Tile.Construction.Passes.Tdm.RouteFamily.tailEdge, Tile.Construction.Passes.Tdm.RouteFamily.tailFork,
-        Tile.Construction.Passes.Tdm.RouteFamily.lowerStart, Tile.Construction.Passes.Tdm.RouteFamily.lowerEdge,
-        Tile.Construction.Passes.Tdm.RouteFamily.westIn, Tile.Construction.Passes.Tdm.RouteFamily.westEdge,
-        Tile.Construction.Passes.Tdm.RouteFamily.westArrive, Tile.Construction.Passes.Tdm.RouteFamily.upperStart,
-        Tile.Construction.Passes.Tdm.RouteFamily.headEdge, Tile.Construction.Passes.Tdm.RouteFamily.routeLabel,
-        Tile.Construction.Passes.Tdm.RouteFamily.keyed, String.reduceAppend, String.intercalate_cons_cons,
+    | (simp only [Tile.Construction.Passes.Tdm.RouteFamily.tailEdge,
+        Tile.Construction.Passes.Tdm.RouteFamily.tailFork,
+        Tile.Construction.Passes.Tdm.RouteFamily.lowerStart,
+            Tile.Construction.Passes.Tdm.RouteFamily.lowerEdge,
+        Tile.Construction.Passes.Tdm.RouteFamily.westIn,
+            Tile.Construction.Passes.Tdm.RouteFamily.westEdge,
+        Tile.Construction.Passes.Tdm.RouteFamily.westArrive,
+            Tile.Construction.Passes.Tdm.RouteFamily.upperStart,
+        Tile.Construction.Passes.Tdm.RouteFamily.headEdge,
+            Tile.Construction.Passes.Tdm.RouteFamily.routeLabel,
+        Tile.Construction.Passes.Tdm.RouteFamily.keyed, String.reduceAppend,
+            String.intercalate_cons_cons,
             String.intercalate_singleton, ← String.append_assoc]
        apply modeSpell_stem
        (repeat (first
@@ -1513,19 +1630,26 @@ private theorem role_stem (j : Pass) (μ : Mode) (p : Parity) (r : Tile.Construc
                  (by intro par; cases par <;> decide))
            | apply CentreStem.append))))
   | head i =>
-      simp only [Tile.Construction.Passes.Tdm.RouteFamily.roleTile, Tile.Construction.Passes.Tdm.RouteFamily.headTile]
+      simp only [Tile.Construction.Passes.Tdm.RouteFamily.roleTile,
+          Tile.Construction.Passes.Tdm.RouteFamily.headTile]
       with_reducible apply serialTile_stem
       all_goals (first
         | (intro; (first
             | with_reducible exact resetStart_stem _ _ _
             | with_reducible exact nextLaunch_stem _ _ _
             | with_reducible exact shearSpelling_stem _ _
-            | (simp only [Tile.Construction.Passes.Tdm.RouteFamily.tailEdge, Tile.Construction.Passes.Tdm.RouteFamily.tailFork,
-                Tile.Construction.Passes.Tdm.RouteFamily.lowerStart, Tile.Construction.Passes.Tdm.RouteFamily.lowerEdge,
-                Tile.Construction.Passes.Tdm.RouteFamily.westIn, Tile.Construction.Passes.Tdm.RouteFamily.westEdge,
-                Tile.Construction.Passes.Tdm.RouteFamily.westArrive, Tile.Construction.Passes.Tdm.RouteFamily.upperStart,
-                Tile.Construction.Passes.Tdm.RouteFamily.headEdge, Tile.Construction.Passes.Tdm.RouteFamily.routeLabel,
-                Tile.Construction.Passes.Tdm.RouteFamily.keyed, String.reduceAppend, String.intercalate_cons_cons,
+            | (simp only [Tile.Construction.Passes.Tdm.RouteFamily.tailEdge,
+                Tile.Construction.Passes.Tdm.RouteFamily.tailFork,
+                Tile.Construction.Passes.Tdm.RouteFamily.lowerStart,
+                    Tile.Construction.Passes.Tdm.RouteFamily.lowerEdge,
+                Tile.Construction.Passes.Tdm.RouteFamily.westIn,
+                    Tile.Construction.Passes.Tdm.RouteFamily.westEdge,
+                Tile.Construction.Passes.Tdm.RouteFamily.westArrive,
+                    Tile.Construction.Passes.Tdm.RouteFamily.upperStart,
+                Tile.Construction.Passes.Tdm.RouteFamily.headEdge,
+                    Tile.Construction.Passes.Tdm.RouteFamily.routeLabel,
+                Tile.Construction.Passes.Tdm.RouteFamily.keyed, String.reduceAppend,
+                    String.intercalate_cons_cons,
                     String.intercalate_singleton, ← String.append_assoc]
                apply modeSpell_stem
                (repeat (first
@@ -1537,12 +1661,18 @@ private theorem role_stem (j : Pass) (μ : Mode) (p : Parity) (r : Tile.Construc
             | with_reducible exact resetStart_stem _ _ _
             | with_reducible exact nextLaunch_stem _ _ _
             | with_reducible exact shearSpelling_stem _ _
-            | (simp only [Tile.Construction.Passes.Tdm.RouteFamily.tailEdge, Tile.Construction.Passes.Tdm.RouteFamily.tailFork,
-                Tile.Construction.Passes.Tdm.RouteFamily.lowerStart, Tile.Construction.Passes.Tdm.RouteFamily.lowerEdge,
-                Tile.Construction.Passes.Tdm.RouteFamily.westIn, Tile.Construction.Passes.Tdm.RouteFamily.westEdge,
-                Tile.Construction.Passes.Tdm.RouteFamily.westArrive, Tile.Construction.Passes.Tdm.RouteFamily.upperStart,
-                Tile.Construction.Passes.Tdm.RouteFamily.headEdge, Tile.Construction.Passes.Tdm.RouteFamily.routeLabel,
-                Tile.Construction.Passes.Tdm.RouteFamily.keyed, String.reduceAppend, String.intercalate_cons_cons,
+            | (simp only [Tile.Construction.Passes.Tdm.RouteFamily.tailEdge,
+                Tile.Construction.Passes.Tdm.RouteFamily.tailFork,
+                Tile.Construction.Passes.Tdm.RouteFamily.lowerStart,
+                    Tile.Construction.Passes.Tdm.RouteFamily.lowerEdge,
+                Tile.Construction.Passes.Tdm.RouteFamily.westIn,
+                    Tile.Construction.Passes.Tdm.RouteFamily.westEdge,
+                Tile.Construction.Passes.Tdm.RouteFamily.westArrive,
+                    Tile.Construction.Passes.Tdm.RouteFamily.upperStart,
+                Tile.Construction.Passes.Tdm.RouteFamily.headEdge,
+                    Tile.Construction.Passes.Tdm.RouteFamily.routeLabel,
+                Tile.Construction.Passes.Tdm.RouteFamily.keyed, String.reduceAppend,
+                    String.intercalate_cons_cons,
                     String.intercalate_singleton, ← String.append_assoc]
                apply modeSpell_stem
                (repeat (first
@@ -1562,7 +1692,8 @@ private theorem routeBase_stem (j : Pass) (μ : Mode) (p : Parity)
   have hH : ∀ i, TileStem (Tile.Construction.Passes.Tdm.RouteFamily.headTile j μ p i) :=
     fun i => hr (.head i)
   cases r <;> simp only [Tile.Construction.Passes.Tdm.RouteShear.baseTile,
-    Tile.Construction.Passes.Tdm.RouteShear.clearAndSet, Tile.Construction.Passes.Tdm.RouteShear.shearLabel] <;>
+    Tile.Construction.Passes.Tdm.RouteShear.clearAndSet,
+        Tile.Construction.Passes.Tdm.RouteShear.shearLabel] <;>
     repeat (with_reducible first
       | exact hLF _
       | exact hLM _
@@ -1576,7 +1707,8 @@ private theorem routeBase_stem (j : Pass) (μ : Mode) (p : Parity)
 private theorem route_stem (t : PhysicalTile 3 String)
     (ht : t ∈ Tile.Construction.Passes.Tdm.RouteShear.shearedRouteFamily.stock) : TileStem t := by
   obtain ⟨i, rfl⟩ := Tile.Construction.Family.Family.mem_stock.mp ht
-  change TileStem (Tile.Construction.Passes.Tdm.RouteShear.shearedRoleTile i.1.1 i.1.2.1 i.1.2.2 i.2)
+  change TileStem (Tile.Construction.Passes.Tdm.RouteShear.shearedRoleTile i.1.1 i.1.2.1 i.1.2.2
+      i.2)
   cases i.2 with
   | base r => exact routeBase_stem _ _ _ r
   | bridge c k =>
@@ -1599,7 +1731,8 @@ private theorem tdm_stem :
       (fun _ ℓ => CentreStem ℓ) := by
   intro i e l h
   have hs : Tile.Construction.Passes.Tdm.PassFamily.componentFamily.gen i ∈
-      Tile.Construction.Passes.Tdm.PassFamily.componentFamily.stock := Tile.Construction.Family.Family.mem_stock.mpr ⟨i, rfl⟩
+      Tile.Construction.Passes.Tdm.PassFamily.componentFamily.stock :=
+          Tile.Construction.Family.Family.mem_stock.mpr ⟨i, rfl⟩
   rw [Tile.Construction.Passes.Tdm.PassFamily.component_stock] at hs
   simp only [Finset.mem_union] at hs
   rcases hs with ((hs | hg) | hf) | hr
@@ -1657,7 +1790,8 @@ private theorem OS_none : OS none := fun _ h => by cases h
 private theorem OS_some {g : String} (h : CentreStem g) : OS (some g) := fun _ hl => by
   cases hl; exact h
 
-private theorem tile2_TS {d₁ d₂ : Direction 3} {g₁ g₂ : String} (h₁ : CentreStem g₁) (h₂ : CentreStem g₂) :
+private theorem tile2_TS {d₁ d₂ : Direction 3} {g₁ g₂ : String} (h₁ : CentreStem g₁)
+    (h₂ : CentreStem g₂) :
     TS (Tile.Construction.Passes.Tdm.North.tile2 d₁ g₁ d₂ g₂) := by
   intro e l h
   simp only [Tile.Construction.Passes.Tdm.North.tile2] at h
@@ -1684,11 +1818,13 @@ private theorem ite_TS {c : Prop} [Decidable c] {a b : PhysicalTile 3 String}
 
 /-- The generic serial route tile: faces are the incoming label, an edge label,
 or the final port label. -/
-private theorem serialTile_TS (xs : List Tile.Construction.Passes.Tdm.RouteFamily.Pt) (producer : Tile.Construction.Passes.Tdm.RouteFamily.Pt) (incoming : String)
+private theorem serialTile_TS (xs : List Tile.Construction.Passes.Tdm.RouteFamily.Pt)
+    (producer : Tile.Construction.Passes.Tdm.RouteFamily.Pt) (incoming : String)
     (edge : Nat → String) (finalPort : Option (Direction 3 × String))
     (i : Fin xs.length) (hin : CentreStem incoming) (hedge : ∀ n, CentreStem (edge n))
     (hfin : ∀ d g, finalPort = some (d, g) → CentreStem g) :
-    TS (Tile.Construction.Passes.Tdm.RouteFamily.serialTile xs producer incoming edge finalPort i) := by
+    TS (Tile.Construction.Passes.Tdm.RouteFamily.serialTile xs producer incoming edge finalPort
+        i) := by
   intro e l h
   simp only [Tile.Construction.Passes.Tdm.RouteFamily.serialTile] at h
   split at h
@@ -1709,7 +1845,8 @@ private theorem serialTile_TS (xs : List Tile.Construction.Passes.Tdm.RouteFamil
 /-! ## Label stems -/
 
 private theorem lo_stem (j : Pass) (p : Parity) (k : Nat) : CentreStem (lo j p k) := by
-  unfold Tile.Construction.Passes.Tdn.Core.lo northBase Tile.Construction.Passes.Tdn.Core.stateName Tile.Construction.Passes.Tdn.Core.passName
+  unfold Tile.Construction.Passes.Tdn.Core.lo northBase Tile.Construction.Passes.Tdn.Core.stateName
+      Tile.Construction.Passes.Tdn.Core.passName
   cases p <;> (simp only [← String.append_assoc]; (repeat (first
       | exact CentreStem.lit (by
           exact CentreSep.of_clashes (by decide) (by decide)
@@ -1740,7 +1877,8 @@ private theorem guideIn_stem (j : Pass) (p : Parity) : CentreStem (guideIn j p) 
             (by intro par; cases par <;> decide))
       | apply CentreStem.append))
 
-private theorem guideEdge_stem (j : Pass) (p : Parity) (k : Fin 62) : CentreStem (guideEdge j p k) := by
+private theorem guideEdge_stem (j : Pass) (p : Parity) (k : Fin 62) :
+    CentreStem (guideEdge j p k) := by
   unfold guideEdge; (repeat (first
       | exact CentreStem.lit (by
           exact CentreSep.of_clashes (by decide) (by decide)
@@ -1764,7 +1902,8 @@ private theorem resetStart_stem (j : Pass) (p : Parity) : CentreStem (resetStart
 private theorem baseLab_stem (family : String) (fields : List String)
     (hf : CentreSep ("c43-r1-north[north17[base," ++ family ++ "[")) :
     CentreStem (Tile.Construction.Passes.Tdn.Station.baseLab family fields) := by
-  unfold Tile.Construction.Passes.Tdn.Station.baseLab Tile.Construction.Passes.Tdn.Station.rawLab northBase
+  unfold Tile.Construction.Passes.Tdn.Station.baseLab Tile.Construction.Passes.Tdn.Station.rawLab
+      northBase
   simp only [← String.append_assoc]
   repeat (first | exact CentreStem.lit hf | apply CentreStem.append)
 
@@ -1773,7 +1912,8 @@ private theorem localLab_stem (j : Pass) (p : Parity) (family : String) (fields 
     CentreStem (Tile.Construction.Passes.Tdn.Station.localLab j p family fields) := by
   rcases hf with rfl | hf
   · obtain ⟨r, hr⟩ := intercalate_head "," (Tile.Construction.Passes.Tdn.Core.stateName j p) fields
-    unfold Tile.Construction.Passes.Tdn.Station.localLab Tile.Construction.Passes.Tdn.Station.baseLab Tile.Construction.Passes.Tdn.Station.rawLab
+    unfold Tile.Construction.Passes.Tdn.Station.localLab
+        Tile.Construction.Passes.Tdn.Station.baseLab Tile.Construction.Passes.Tdn.Station.rawLab
       northBase
     rw [String.intercalate_cons_cons, hr]
     unfold Tile.Construction.Passes.Tdn.Core.stateName Tile.Construction.Passes.Tdn.Core.passName
@@ -1815,7 +1955,8 @@ private theorem tailEdge_stem (j : Pass) (p : Parity) (i : Nat) :
     CentreStem (Tile.Construction.Passes.Tdn.Route.tailEdge j p i) := by
   ((try simp only [String.intercalate_cons_cons,
       String.intercalate_singleton, ← String.append_assoc]) <;>
-    r5fl_unfold [Tile.Construction.Passes.Tdn.Route.tailEdge, Tile.Construction.Passes.Tdn.Route.routeLabel,
+    r5fl_unfold [Tile.Construction.Passes.Tdn.Route.tailEdge,
+        Tile.Construction.Passes.Tdn.Route.routeLabel,
         Tile.Construction.Passes.Tdn.Route.keyed] <;>
     (try dsimp only) <;>
     (try simp only [String.intercalate_cons_cons,
@@ -1841,7 +1982,8 @@ private theorem lowerEdge_stem (j : Pass) (p : Parity) (f : Bool) (i : Nat) :
     CentreStem (Tile.Construction.Passes.Tdn.Route.lowerEdge j p f i) := by
   ((try simp only [String.intercalate_cons_cons,
       String.intercalate_singleton, ← String.append_assoc]) <;>
-    r5fl_unfold [Tile.Construction.Passes.Tdn.Route.lowerEdge, Tile.Construction.Passes.Tdn.Route.routeLabel,
+    r5fl_unfold [Tile.Construction.Passes.Tdn.Route.lowerEdge,
+        Tile.Construction.Passes.Tdn.Route.routeLabel,
         Tile.Construction.Passes.Tdn.Route.keyed] <;>
     (try dsimp only) <;>
     (try simp only [String.intercalate_cons_cons,
@@ -1861,7 +2003,8 @@ private theorem westEdge_stem (j : Pass) (p : Parity) (i : Nat) :
     CentreStem (Tile.Construction.Passes.Tdn.Route.westEdge j p i) := by
   ((try simp only [String.intercalate_cons_cons,
       String.intercalate_singleton, ← String.append_assoc]) <;>
-    r5fl_unfold [Tile.Construction.Passes.Tdn.Route.westEdge, Tile.Construction.Passes.Tdn.Route.routeLabel,
+    r5fl_unfold [Tile.Construction.Passes.Tdn.Route.westEdge,
+        Tile.Construction.Passes.Tdn.Route.routeLabel,
         Tile.Construction.Passes.Tdn.Route.keyed] <;>
     (try dsimp only) <;>
     (try simp only [String.intercalate_cons_cons,
@@ -1887,7 +2030,8 @@ private theorem headEdge_stem (j : Pass) (p : Parity) (i : Nat) :
     CentreStem (Tile.Construction.Passes.Tdn.Route.headEdge j p i) := by
   ((try simp only [String.intercalate_cons_cons,
       String.intercalate_singleton, ← String.append_assoc]) <;>
-    r5fl_unfold [Tile.Construction.Passes.Tdn.Route.headEdge, Tile.Construction.Passes.Tdn.Route.routeLabel,
+    r5fl_unfold [Tile.Construction.Passes.Tdn.Route.headEdge,
+        Tile.Construction.Passes.Tdn.Route.routeLabel,
         Tile.Construction.Passes.Tdn.Route.keyed] <;>
     (try dsimp only) <;>
     (try simp only [String.intercalate_cons_cons,
@@ -2384,7 +2528,8 @@ private theorem nativeStation_TS (j : Pass) (p : Parity) (b : Bool) :
       | assumption)))
 
 open Tile.Construction.Passes.Tdn.Station in
-private theorem outerBaseMove_TS (j : Pass) (p : Parity) (b : Bool) (m : Tile.Construction.Passes.Tdm.North.Move)
+private theorem outerBaseMove_TS (j : Pass) (p : Parity) (b : Bool)
+    (m : Tile.Construction.Passes.Tdm.North.Move)
     (h : TS m.2) : TS (outerBaseMove j p b m).2 := by
   unfold outerBaseMove
   dsimp only
@@ -2427,7 +2572,8 @@ private theorem stationBase_TS (i : Tile.Construction.Passes.Tdn.Station.station
   rw [← he]
   exact outerBaseMove_TS _ _ _ a (nativeStation_TS _ _ _ a ha)
 
-private theorem stationBridge_TS (i : Tile.Construction.Passes.Tdn.Station.stationBridgeFamily.Index) :
+private theorem stationBridge_TS
+    (i : Tile.Construction.Passes.Tdn.Station.stationBridgeFamily.Index) :
     TS (Tile.Construction.Passes.Tdn.Station.stationBridgeFamily.gen i) := by
   change TS (Tile.Construction.Passes.Tdn.Station.bridgeTile i.1.1.1 i.1.1.2 i.1.2 i.2.1 i.2.2)
   unfold Tile.Construction.Passes.Tdn.Station.bridgeTile
@@ -2651,7 +2797,11 @@ private theorem routeBase_TS (j : Pass) (p : Parity) (r : Role) : TS (baseTile j
     · exact roleTile_TS j p (.lowerMiddle i)
     · exact roleTile_TS j p (.lowerFirst i)
   have hh : ∀ i, TS (headTile j p i) := fun i => roleTile_TS j p (.head i)
-  cases r <;> ((try simp only [baseTile, clearAndSet]) <;> r5fl_unfold [shearLabel] <;> (try dsimp only) <;> (try simp only [baseTile, clearAndSet])) <;>
+  cases r <;> ((try simp only [baseTile,
+                  clearAndSet]) <;> r5fl_unfold
+                                      [shearLabel] <;> (try
+                                                          dsimp only) <;> (try simp only [baseTile,
+                  clearAndSet])) <;>
     first
       | exact roleTile_TS j p _
       | (repeat (with_reducible first
@@ -2671,7 +2821,8 @@ private theorem route_TS (i : shearedRouteFamily.Index) : TS (shearedRouteFamily
   | bridge c k =>
       simp only [shearedRoleTile, bridgeTile]
       cases c <;> dsimp only <;> split <;>
-        simp only [Tile.Construction.Passes.Tdn.Station.shearBridgeTile] <;> (repeat (with_reducible first
+        simp only [Tile.Construction.Passes.Tdn.Station.shearBridgeTile] <;> (repeat (with_reducible
+            first
       | apply tile2_TS
       | apply tile3_TS
       | apply ite_TS
@@ -2712,7 +2863,8 @@ private theorem component_stock_TS :
   rw [Tile.Construction.Family.F0Tdn.component_stock] at ht
   simp only [Finset.mem_union] at ht
   rcases ht with ((hs | hg) | hf) | hr
-  · rw [Tile.Construction.Passes.Tdn.Station.shearedStationFamily, Tile.Construction.Family.Family.stock_union,
+  · rw [Tile.Construction.Passes.Tdn.Station.shearedStationFamily,
+      Tile.Construction.Family.Family.stock_union,
       Finset.mem_union] at hs
     rcases hs with hb | hb
     · exact stock_TS_of_gen stationBase_TS t hb
@@ -2749,10 +2901,12 @@ private theorem render_stem {g : FGlue} (h : CentreStem g.1) :
   · exact (h.append _).append _
 
 /-- A label with a separating head is inert. -/
-theorem CentreStem.inert {ℓ : String} (h : CentreStem ℓ) : Tile.Construction.Labels.WorldAtActCensus.LabelInert ℓ := by
+theorem CentreStem.inert {ℓ : String} (h : CentreStem ℓ) :
+    Tile.Construction.Labels.WorldAtActCensus.LabelInert ℓ := by
   obtain ⟨p, rest, ⟨h1, h2⟩, rfl⟩ := h
   have hp : p.toList <+: (p ++ rest).toList := ⟨rest.toList, String.toList_append.symm⟩
-  simp only [Tile.Construction.Prefix.Q6ECodebook.incomparable, Bool.and_eq_true, Bool.not_eq_true'] at h1
+  simp only [Tile.Construction.Prefix.Q6ECodebook.incomparable, Bool.and_eq_true, Bool.not_eq_true']
+      at h1
   refine ⟨fun hb => ?_, fun i hl => ?_⟩
   · rw [Tile.Construction.Labels.WorldAtActCensusFrameZero.bfLit_eq] at hb
     rcases List.prefix_or_prefix_of_prefix hb hp with h' | h'
@@ -2764,30 +2918,40 @@ theorem CentreStem.inert {ℓ : String} (h : CentreStem ℓ) : Tile.Construction
     exact h2 _ hc hp
 
 /-- **TRV is inert** (every frame). -/
-theorem trv_inert (j : Fin 4) (k : Tile.Construction.Travel.TrvFamily.trvFamily.Index) (d : Direction 3) (s : String)
+theorem trv_inert (j : Fin 4) (k : Tile.Construction.Travel.TrvFamily.trvFamily.Index)
+    (d : Direction 3) (s : String)
     (hs : Tile.Construction.Travel.TrvFamily.trvFamily.gen k d = some s) :
-    Tile.Construction.Labels.WorldAtActCensus.LabelInert (render ((FrameAction.standard String).rotLabel j
+    Tile.Construction.Labels.WorldAtActCensus.LabelInert
+        (render ((FrameAction.standard String).rotLabel j
       (FrameAction.tag0 String s))) :=
   (render_stem (FLCTrv.trv_stem k _ s hs)).inert
 
 /-- **DELAY is inert** (every frame). -/
-theorem delay_inert (j : Fin 4) (k : Tile.Construction.Passes.Delay.Inventory.delayFamily.Index) (d : Direction 3)
-    (a : Tile.Construction.Passes.Delay.Core.Label) (ha : Tile.Construction.Passes.Delay.Inventory.delayFamily.gen k d = some a) :
-    Tile.Construction.Labels.WorldAtActCensus.LabelInert (render ((FrameAction.standard String).rotLabel j
+theorem delay_inert (j : Fin 4) (k : Tile.Construction.Passes.Delay.Inventory.delayFamily.Index)
+    (d : Direction 3)
+    (a : Tile.Construction.Passes.Delay.Core.Label) (ha :
+        Tile.Construction.Passes.Delay.Inventory.delayFamily.gen k d = some a) :
+    Tile.Construction.Labels.WorldAtActCensus.LabelInert
+        (render ((FrameAction.standard String).rotLabel j
       (Tile.Construction.Family.F0DelayTagged.taggedSpell a))) :=
-  (render_stem (g := (FrameAction.standard String).rotLabel j (Tile.Construction.Family.F0DelayTagged.taggedSpell a)) (FLCTrv.delay_stem k _ a ha)).inert
+  (render_stem (g := (FrameAction.standard String).rotLabel j
+      (Tile.Construction.Family.F0DelayTagged.taggedSpell a)) (FLCTrv.delay_stem k _ a ha)).inert
 
 /-- **TDM is inert** (every frame). -/
-theorem tdm_inert (j : Fin 4) (k : Tile.Construction.Passes.Tdm.PassFamily.componentFamily.Index) (d : Direction 3)
+theorem tdm_inert (j : Fin 4) (k : Tile.Construction.Passes.Tdm.PassFamily.componentFamily.Index)
+    (d : Direction 3)
     (s : String) (hs : Tile.Construction.Passes.Tdm.PassFamily.componentFamily.gen k d = some s) :
-    Tile.Construction.Labels.WorldAtActCensus.LabelInert (render ((FrameAction.standard String).rotLabel j
+    Tile.Construction.Labels.WorldAtActCensus.LabelInert
+        (render ((FrameAction.standard String).rotLabel j
       (FrameAction.tag0 String s))) :=
   (render_stem (FLCTdm.tdm_stem k _ s hs)).inert
 
 /-- **TDN (legs, stations, routes) is inert** (every frame). -/
-theorem tdn_inert (j : Fin 4) (k : Tile.Construction.Family.F0Tdn.componentFamily.Index) (d : Direction 3)
+theorem tdn_inert (j : Fin 4) (k : Tile.Construction.Family.F0Tdn.componentFamily.Index)
+    (d : Direction 3)
     (s : String) (hs : Tile.Construction.Family.F0Tdn.componentFamily.gen k d = some s) :
-    Tile.Construction.Labels.WorldAtActCensus.LabelInert (render ((FrameAction.standard String).rotLabel j
+    Tile.Construction.Labels.WorldAtActCensus.LabelInert
+        (render ((FrameAction.standard String).rotLabel j
       (FrameAction.tag0 String s))) :=
   (render_stem (FLCTdn.tdn_stem k _ s hs)).inert
 

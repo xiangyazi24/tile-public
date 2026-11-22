@@ -148,7 +148,8 @@ set_option autoImplicit false
 namespace Tile.Construction.Passes.Fan.OutGateString
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Passes.Fan.Core Tile.Construction.Passes.Fan.StructuralRouteRoles Tile.Construction.Passes.Fan.Station Tile.Construction.Passes.Fan.String
+open Tile.Construction.Passes.Fan.Core Tile.Construction.Passes.Fan.StructuralRouteRoles
+open Tile.Construction.Passes.Fan.Station Tile.Construction.Passes.Fan.String
 
 def installedGate (side : Fin 4) (p : Parity) (k : Bay) : PhysicalTile 3 String :=
   Tile.Construction.Frames.Frozen.tile (outerFrame side)
@@ -163,9 +164,11 @@ vertical gate-to-LU bond, for every side, parity and bay. -/
 theorem gate_launcher_string_bond (side : Fin 4) (p : Parity) (k : Bay) :
     installedGate side p k zp = sourceLauncher side (!p) zm := by
   simp only [installedGate, sourceLauncher, Tile.Construction.Frames.Frozen.tile_apply]
-  have hp : (Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow (outerFrame side).val)).symm zp = zp := by
+  have hp : (Tile.Construction.Family.FrameAction.dirPerm
+      (Tile.Construction.Native.QT.rhoPow (outerFrame side).val)).symm zp = zp := by
     fin_cases side <;> rfl
-  have hm : (Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow (outerFrame side).val)).symm zm = zm := by
+  have hm : (Tile.Construction.Family.FrameAction.dirPerm
+      (Tile.Construction.Native.QT.rhoPow (outerFrame side).val)).symm zm = zm := by
     fin_cases side <;> rfl
   rw [hp, hm]
   exact congrArg (Option.map (Tile.Construction.Frames.Frozen.label (outerFrame side)))
@@ -219,7 +222,8 @@ theorem launcher_zm_iff_renderer (side : Fin 4) (q : Bool) :
 exactly the same incoming String glue, with no spelling premise. -/
 theorem sourceLauncher_zm (side : Fin 4) (q : Bool) :
     sourceLauncher side q zm = installedOutLU side q zm :=
-  (launcher_zm_iff_renderer side q).2 (Tile.Construction.Passes.Fan.OutLauncherSpelling.labelName_launch side q)
+  (launcher_zm_iff_renderer side q).2
+      (Tile.Construction.Passes.Fan.OutLauncherSpelling.labelName_launch side q)
 
 /-- The installed FAN gate bonds directly to the installed OUT first LU.
 This closes the String spelling seam for every side, parity, and bay. -/

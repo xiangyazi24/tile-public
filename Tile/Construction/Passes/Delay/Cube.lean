@@ -12,9 +12,9 @@ import Tile.Construction.Passes.Out.OutgoingFrames
 **The `dlyBox` mismatch.** `Tile.Construction.Chain.Footprint.dlyBox` bounds a DELAY pass by
 `x ≤ 32L + 19` (the measured extent of the *unrepaired* gate route,
 `Tile.Construction.Chain.DelayBox.last_reaches`). The installed source uses the repaired deposit
-(`Tile.Construction.Passes.Delay.DepositRepairGeometry.points`, the excursion corners translated by `+1` in `x`),
-whose driver reaches `x = 52` at the last column, i.e. `32(L-1) + 52 = 32L + 20` in the
-pass frame (CP37 §6.2: "the old +19 envelope is not used"). So DELAY pieces are **not**
+(`Tile.Construction.Passes.Delay.DepositRepairGeometry.points`, the excursion corners translated by
+`+1` in `x`), whose driver reaches `x = 52` at the last column, i.e. `32(L-1) + 52 = 32L + 20` in
+the pass frame (CP37 §6.2: "the old +19 envelope is not used"). So DELAY pieces are **not**
 routed through `kindBox .dly` / `chain_split`. Instead the repaired box
 
   `dlyBoxR n u : -3 ≤ u.x ≤ 32L + 20, -15 ≤ u.y ≤ 25, -8 ≤ u.z ≤ 18`
@@ -38,10 +38,14 @@ def dlyBoxR (n : ℕ) (u : Pt) : Prop :=
 
 /-- The four DELAY legs of `Tile.Construction.Chain.Footprint.chain1/chain3`. -/
 def delayLegs (n : ℕ) : List Leg :=
-  [⟨Tile.Construction.Model.Scale.px (Lz n), 29, 63, 0, (0, 0, 0), 0, 0, Tile.Construction.Chain.Footprint.dlyLast n⟩,
-   ⟨Tile.Construction.Model.Scale.px (Lz n), 63, 42, 0, (0, 0, 0), 0, 0, Tile.Construction.Chain.Footprint.dlyLast n⟩,
-   ⟨0, 119, 21, 1, Tile.Construction.Chain.Footprint.T31 n, 0, 0, Tile.Construction.Chain.Footprint.dlyLast n⟩,
-   ⟨0, 68, 21, 2, Tile.Construction.Chain.Footprint.T32 n, 0, 0, Tile.Construction.Chain.Footprint.dlyLast n⟩]
+  [⟨Tile.Construction.Model.Scale.px (Lz n), 29, 63, 0, (0, 0, 0), 0, 0,
+      Tile.Construction.Chain.Footprint.dlyLast n⟩,
+   ⟨Tile.Construction.Model.Scale.px (Lz n), 63, 42, 0, (0, 0, 0), 0, 0,
+       Tile.Construction.Chain.Footprint.dlyLast n⟩,
+   ⟨0, 119, 21, 1, Tile.Construction.Chain.Footprint.T31 n, 0, 0,
+       Tile.Construction.Chain.Footprint.dlyLast n⟩,
+   ⟨0, 68, 21, 2, Tile.Construction.Chain.Footprint.T32 n, 0, 0,
+       Tile.Construction.Chain.Footprint.dlyLast n⟩]
 
 /-- A quarter turn keeps a centred point with `|x|, |y| < H` and `-H < z < H` in the cube. -/
 theorem inCube_rot (H : ℤ) (w : Pt) (s : ℕ) (hx : -H < w.1 ∧ w.1 < H)
@@ -50,7 +54,8 @@ theorem inCube_rot (H : ℤ) (w : Pt) (s : ℕ) (hx : -H < w.1 ∧ w.1 < H)
   have h : s % 4 = 0 ∨ s % 4 = 1 ∨ s % 4 = 2 ∨ s % 4 = 3 := by omega
   obtain ⟨x, y, z⟩ := w
   unfold Tile.Construction.Model.Scale.rot InCube
-  rcases h with h | h | h | h <;> rw [h] <;> simp [Tile.Construction.Model.Scale.rot1] at hx hy hz ⊢ <;> omega
+  rcases h with h | h | h | h <;> rw [h] <;> simp [Tile.Construction.Model.Scale.rot1]
+                                              at hx hy hz ⊢ <;> omega
 
 /-- **DelayCube, the placement half**: every point of the repaired box at an admissible
 generation of a DELAY leg lies in the sender cube. -/
@@ -66,7 +71,8 @@ theorem delay_leg_cube (n : ℕ) (b : Position 3) (s : ℕ) {ℓ : Leg} (hℓ : 
   simp only [delayLegs, List.mem_cons, List.not_mem_nil, or_false] at hℓ
   apply inCube_rot <;> rw [hH] <;>
     rcases hℓ with rfl | rfl | rfl | rfl <;>
-    simp [Leg.place, Tile.Construction.Model.Scale.rot, Tile.Construction.Model.Scale.rot1, Tile.Construction.Model.Scale.px, Tile.Construction.Chain.Footprint.T31,
+    simp [Leg.place, Tile.Construction.Model.Scale.rot, Tile.Construction.Model.Scale.rot1,
+        Tile.Construction.Model.Scale.px, Tile.Construction.Chain.Footprint.T31,
       Tile.Construction.Chain.Footprint.T32] <;> omega
 
 /-! ## 2. Boxes of source polylines -/
@@ -100,13 +106,15 @@ theorem axisSegment_box {xlo xhi ylo yhi zlo zhi : ℤ} (a b q : Pt)
 /-- A source polyline stays in every box containing its corners. -/
 theorem polyline_box {xlo xhi ylo yhi zlo zhi : ℤ} :
     ∀ xs : List Pt, (∀ q ∈ xs, InBox xlo xhi ylo yhi zlo zhi q) →
-      ∀ q ∈ Tile.Construction.Passes.Fan.StructuralGuide.polyline xs, InBox xlo xhi ylo yhi zlo zhi q
+      ∀ q ∈ Tile.Construction.Passes.Fan.StructuralGuide.polyline xs,
+          InBox xlo xhi ylo yhi zlo zhi q
   | [], _, q, hq => by simp [Tile.Construction.Passes.Fan.StructuralGuide.polyline] at hq
   | [a], h, q, hq => by
       simp only [Tile.Construction.Passes.Fan.StructuralGuide.polyline, List.mem_singleton] at hq
       subst q; exact h a (by simp)
   | a :: b :: rest, h, q, hq => by
-      simp only [Tile.Construction.Passes.Fan.StructuralGuide.polyline, List.mem_cons, List.mem_append,
+      simp only [Tile.Construction.Passes.Fan.StructuralGuide.polyline, List.mem_cons,
+          List.mem_append,
         or_assoc] at hq
       rcases hq with rfl | hs | ht
       · exact h q (by simp)
@@ -115,7 +123,8 @@ theorem polyline_box {xlo xhi ylo yhi zlo zhi : ℤ} :
           (List.mem_of_mem_drop ht)
 
 theorem mem_cleanAfter (previous : Pt) (xs : List Tile.Construction.Model.Scale.Pt) {q : Pt}
-    (hq : q ∈ Tile.Construction.Passes.Delay.StructuralRouteGeometry.cleanAfter previous xs) : q ∈ xs := by
+    (hq : q ∈ Tile.Construction.Passes.Delay.StructuralRouteGeometry.cleanAfter previous xs) : q ∈
+        xs := by
   induction xs generalizing previous with
   | nil => simp [Tile.Construction.Passes.Delay.StructuralRouteGeometry.cleanAfter] at hq
   | cons a rest ih =>
@@ -143,16 +152,21 @@ open Tile.Construction.Passes.Out.OutgoingFrames (ptOf)
 
 theorem tail_box (x : ℤ) (z1 : Bool) : ∀ q ∈ tailPoints x 0 z1, InBox x (x + 1) 2 8 0 5 q := by
   apply polyline_box
-  cases z1 <;> simp only [List.cons_append, List.nil_append, List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true, and_true, InBox, ite_true, ite_false, Bool.false_eq_true] <;> omega
+  cases z1 <;> simp only [List.cons_append, List.nil_append, List.forall_mem_cons, List.not_mem_nil,
+                  false_implies, implies_true, and_true, InBox, ite_true, ite_false,
+                  Bool.false_eq_true] <;> omega
 
 theorem lower_box (x : ℤ) (first : Bool) :
     ∀ q ∈ lowerPoints x 0 first, InBox (x - 1) (x + 1) 8 19 (-1) 9 q := by
   apply polyline_box
-  cases first <;> simp only [lowerCorners, List.cons_append, List.nil_append, List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true, and_true, InBox, ite_true, ite_false, Bool.false_eq_true] <;> omega
+  cases first <;> simp only [lowerCorners, List.cons_append, List.nil_append, List.forall_mem_cons,
+                      List.not_mem_nil, false_implies, implies_true, and_true, InBox, ite_true,
+                      ite_false, Bool.false_eq_true] <;> omega
 
 theorem head_box (x : ℤ) : ∀ q ∈ headPoints x 0, InBox (x - 2) (x + 2) 8 25 (-1) 11 q := by
   apply polyline_box
-  simp only [headCorners, List.cons_append, List.nil_append, List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true, and_true, InBox] <;> omega
+  simp only [headCorners, List.cons_append, List.nil_append, List.forall_mem_cons, List.not_mem_nil,
+      false_implies, implies_true, and_true, InBox] <;> omega
 
 /-- The excursion corners at the last column, for an actual deposit offset. -/
 theorem excursion_box (v : ℤ) (bit first final : Bool) (hv : 1 ≤ v ∧ v ≤ 17)
@@ -161,29 +175,42 @@ theorem excursion_box (v : ℤ) (bit first final : Bool) (hv : 1 ≤ v ∧ v ≤
   cases bit <;> cases first <;> cases final <;>
     simp [excursionCorners, InBox] at hf ⊢ <;> omega
 
-/-- The repaired deposit corners (`Tile.Construction.Passes.Delay.DepositRepairGeometry.corners`). -/
+/-- The repaired deposit corners
+(`Tile.Construction.Passes.Delay.DepositRepairGeometry.corners`). -/
 theorem repaired_box (v : ℤ) (bit first final : Bool) (hv : 1 ≤ v ∧ v ≤ 17)
     (hf : first = true → v = 17) :
-    ∀ q ∈ Tile.Construction.Passes.Delay.DepositRepairGeometry.corners v bit first final, InBox 31 52 (-12) 24 (-3) 5 q := by
-  have hold : ∀ r ∈ (excursionCorners 31 0 v bit first final).map Tile.Construction.Passes.Delay.DepositRepairGeometry.translate,
+    ∀ q ∈ Tile.Construction.Passes.Delay.DepositRepairGeometry.corners v bit first final,
+        InBox 31 52 (-12) 24 (-3) 5 q := by
+  have hold : ∀ r ∈ (excursionCorners 31 0 v bit first final).map
+      Tile.Construction.Passes.Delay.DepositRepairGeometry.translate,
       InBox 31 52 (-12) 24 (-3) 5 r := by
     intro r hr
     obtain ⟨r0, hr0, rfl⟩ := List.mem_map.mp hr
     have := excursion_box v bit first final hv hf r0 hr0
     simp only [InBox, Tile.Construction.Passes.Delay.DepositRepairGeometry.translate] at this ⊢
     omega
-  have hhead : ∀ r ∈ ([(31, 2, 0), (32, 2, 0)] : List Tile.Construction.Model.Scale.Pt), InBox 31 52 (-12) 24 (-3) 5 r := by
-    simp only [List.cons_append, List.nil_append, List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true, and_true, InBox]; omega
-  have hdet : ∀ r ∈ (if final then [((51 : ℤ), v + 4, (3 : ℤ)), (51, v + 4 + 1, 3), (51, v + 4 + 1, 1),
-      (51, v + 4, 1)] else [((46 : ℤ), v + 4 + 1, (3 : ℤ)), (46, v + 4 + 1, 1), (46, v + 4, 1)] : List Tile.Construction.Model.Scale.Pt),
+  have hhead : ∀ r ∈ ([(31, 2, 0), (32, 2, 0)] : List Tile.Construction.Model.Scale.Pt),
       InBox 31 52 (-12) 24 (-3) 5 r := by
-    cases final <;> simp only [List.cons_append, List.nil_append, List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true, and_true, InBox, ite_true, ite_false, Bool.false_eq_true] <;> omega
+    simp only [List.cons_append, List.nil_append, List.forall_mem_cons, List.not_mem_nil,
+        false_implies, implies_true, and_true, InBox]; omega
+  have hdet : ∀ r ∈ (if final then [((51 : ℤ), v + 4, (3 : ℤ)), (51, v + 4 + 1, 3),
+      (51, v + 4 + 1, 1),
+      (51, v + 4, 1)] else [((46 : ℤ), v + 4 + 1, (3 : ℤ)), (46, v + 4 + 1, 1), (46, v + 4, 1)] :
+                              List Tile.Construction.Model.Scale.Pt),
+      InBox 31 52 (-12) 24 (-3) 5 r := by
+    cases final <;> simp only [List.cons_append, List.nil_append, List.forall_mem_cons,
+                        List.not_mem_nil, false_implies, implies_true, and_true, InBox, ite_true,
+                        ite_false, Bool.false_eq_true] <;> omega
   have htl : ∀ r ∈ (if final then [] else [((31 : ℤ), (5 : ℤ), (1 : ℤ)), (31, 2, 1), (31, 2, 5),
-      (32, 2, 5), (32, 8, 5)] : List Tile.Construction.Model.Scale.Pt), InBox 31 52 (-12) 24 (-3) 5 r := by
-    cases final <;> simp only [List.cons_append, List.nil_append, List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true, and_true, InBox, ite_true, ite_false, Bool.false_eq_true,
+      (32, 2, 5), (32, 8, 5)] : List Tile.Construction.Model.Scale.Pt),
+          InBox 31 52 (-12) 24 (-3) 5 r := by
+    cases final <;> simp only [List.cons_append, List.nil_append, List.forall_mem_cons,
+        List.not_mem_nil, false_implies, implies_true, and_true, InBox, ite_true, ite_false,
+        Bool.false_eq_true,
       List.forall_mem_nil] <;> omega
   intro q hq
-  simp only [Tile.Construction.Passes.Delay.DepositRepairGeometry.corners, Tile.Construction.Passes.Delay.DepositRepairGeometry.repairedExcursionCorners,
+  simp only [Tile.Construction.Passes.Delay.DepositRepairGeometry.corners,
+      Tile.Construction.Passes.Delay.DepositRepairGeometry.repairedExcursionCorners,
     List.mem_append] at hq
   rcases hq with ((h0 | (ht | hd) | hdr) | htl')
   · exact hhead q h0
@@ -241,11 +268,13 @@ theorem station_box (p : Parity) (b w : Bool) :
 
 /-- The continuing route after its prefix: fork, segments and head. -/
 theorem rest_box (μ : Mode) (p : Parity) (k : DKey) (L : ℕ) (hL : 1 ≤ L)
-    {m : Position 3 × Tile.Checker.FiniteSingletonTrace.PhysicalTile 3 Tile.Construction.Passes.Delay.Core.Label}
+    {m : Position 3 × Tile.Checker.FiniteSingletonTrace.PhysicalTile 3
+        Tile.Construction.Passes.Delay.Core.Label}
     (hm : m ∈ [(Tile.Checker.TreeStock.pos (0 - 1 + 32 * (L : ℤ)) (0 + 8) 5,
         Tile.Construction.Passes.Delay.StructuralRouteContinuation.tailForkTile μ p k)] ++
       ((List.range L).reverse.flatMap fun i =>
-        Tile.Construction.Passes.Delay.StructuralRouteContinuation.segmentPiece μ p k (decide (i + 1 = L))
+        Tile.Construction.Passes.Delay.StructuralRouteContinuation.segmentPiece μ p k
+            (decide (i + 1 = L))
           (0 - 1 + 32 * ((i + 1 : ℕ) : ℤ)) 0) ++
       Tile.Construction.Passes.Delay.StructuralRouteContinuation.headPiece μ p k
         (Tile.Construction.Passes.Delay.StructuralRouteContinuation.nextLaunch μ p k) (0 - 1) 0) :
@@ -254,7 +283,8 @@ theorem rest_box (μ : Mode) (p : Parity) (k : DKey) (L : ℕ) (hL : 1 ≤ L)
     List.mem_range] at hm
   rcases hm with (rfl | ⟨i, hi, hseg⟩) | hhead
   · rw [ptOf_pos]; simp only [InBox]; omega
-  · simp only [Tile.Construction.Passes.Delay.StructuralRouteContinuation.segmentPiece, List.mem_append,
+  · simp only [Tile.Construction.Passes.Delay.StructuralRouteContinuation.segmentPiece,
+      List.mem_append,
       List.mem_singleton] at hseg
     rcases hseg with (hlow | hwest) | rfl
     · unfold Tile.Construction.Passes.Delay.StructuralRouteContinuation.lowerPiece at hlow
@@ -274,16 +304,21 @@ theorem rest_box (μ : Mode) (p : Parity) (k : DKey) (L : ℕ) (hL : 1 ≤ L)
 
 /-- A continuing route splits into its prefix and the rest. -/
 theorem mem_continuing (μ : Mode) (p : Parity) (k : DKey) (L : ℕ)
-    {m : Position 3 × Tile.Checker.FiniteSingletonTrace.PhysicalTile 3 Tile.Construction.Passes.Delay.Core.Label}
-    (hm : m ∈ Tile.Construction.Passes.Delay.StructuralRouteContinuation.continuingPiece μ p k 0 0 L) :
-    m ∈ Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixPiece μ p k (0 - 1 + 32 * (L : ℤ)) 0 ∨
+    {m : Position 3 × Tile.Checker.FiniteSingletonTrace.PhysicalTile 3
+        Tile.Construction.Passes.Delay.Core.Label}
+    (hm : m ∈ Tile.Construction.Passes.Delay.StructuralRouteContinuation.continuingPiece μ p k 0 0
+        L) :
+    m ∈ Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixPiece μ p k
+        (0 - 1 + 32 * (L : ℤ)) 0 ∨
       m ∈ [(Tile.Checker.TreeStock.pos (0 - 1 + 32 * (L : ℤ)) (0 + 8) 5,
         Tile.Construction.Passes.Delay.StructuralRouteContinuation.tailForkTile μ p k)] ++
       ((List.range L).reverse.flatMap fun i =>
-        Tile.Construction.Passes.Delay.StructuralRouteContinuation.segmentPiece μ p k (decide (i + 1 = L))
+        Tile.Construction.Passes.Delay.StructuralRouteContinuation.segmentPiece μ p k
+            (decide (i + 1 = L))
           (0 - 1 + 32 * ((i + 1 : ℕ) : ℤ)) 0) ++
       Tile.Construction.Passes.Delay.StructuralRouteContinuation.headPiece μ p k
-        (Tile.Construction.Passes.Delay.StructuralRouteContinuation.nextLaunch μ p k) (0 - 1) 0 := by
+        (Tile.Construction.Passes.Delay.StructuralRouteContinuation.nextLaunch μ p k) (0 - 1)
+            0 := by
   unfold Tile.Construction.Passes.Delay.StructuralRouteContinuation.continuingPiece at hm
   simp only [List.mem_append] at hm ⊢
   tauto
@@ -291,14 +326,17 @@ theorem mem_continuing (μ : Mode) (p : Parity) (k : DKey) (L : ℕ)
 /-- The continuing route without its prefix (`delayTail`'s moves). -/
 theorem drop_continuing (μ : Mode) (p : Parity) (k : DKey) (L : ℕ) :
     (Tile.Construction.Passes.Delay.StructuralRouteContinuation.continuingPiece μ p k 0 0 L).drop
-        (Tile.Construction.Passes.Delay.StructuralRouteGeometry.prefixPoints (32 * (L : ℤ) - 1) 0 k).length =
+        (Tile.Construction.Passes.Delay.StructuralRouteGeometry.prefixPoints (32 * (L : ℤ) - 1) 0
+            k).length =
       [(Tile.Checker.TreeStock.pos (0 - 1 + 32 * (L : ℤ)) (0 + 8) 5,
         Tile.Construction.Passes.Delay.StructuralRouteContinuation.tailForkTile μ p k)] ++
       ((List.range L).reverse.flatMap fun i =>
-        Tile.Construction.Passes.Delay.StructuralRouteContinuation.segmentPiece μ p k (decide (i + 1 = L))
+        Tile.Construction.Passes.Delay.StructuralRouteContinuation.segmentPiece μ p k
+            (decide (i + 1 = L))
           (0 - 1 + 32 * ((i + 1 : ℕ) : ℤ)) 0) ++
       Tile.Construction.Passes.Delay.StructuralRouteContinuation.headPiece μ p k
-        (Tile.Construction.Passes.Delay.StructuralRouteContinuation.nextLaunch μ p k) (0 - 1) 0 := by
+        (Tile.Construction.Passes.Delay.StructuralRouteContinuation.nextLaunch μ p k) (0 - 1)
+            0 := by
   have hx : (32 * (L : ℤ) - 1) = 0 - 1 + 32 * (L : ℤ) := by ring
   unfold Tile.Construction.Passes.Delay.StructuralRouteContinuation.continuingPiece
   rw [hx, List.append_assoc, List.append_assoc, List.append_assoc]
@@ -313,12 +351,15 @@ theorem delay_moves_box (piece : SourcePiece) (run : DelayRun)
     InBox (-3) (32 * (run.word.bits.length : ℤ) + 20) (-15) 25 (-8) 18 (ptOf m.1) := by
   cases piece with
   | delayStation run' c =>
-    simp only [SourcePiece.context, Tile.Construction.Passes.Out.OutgoingSource.RunKind.delay.injEq] at hk
+    simp only [SourcePiece.context, Tile.Construction.Passes.Out.OutgoingSource.RunKind.delay.injEq]
+        at hk
     subst hk
     simp only [SourcePiece.moves] at hm
     obtain ⟨m0, hm0, rfl⟩ := List.mem_map.mp hm
-    have hpos := (congrArg (m0.1 ∈ ·) (Tile.Construction.Passes.Delay.Positions.localMoves_positions run'.mode
-      run'.parity (Tile.Construction.Passes.Out.OutgoingSource.Engine.stateAt (.delay run'.initial) run'.word.bits c.val)
+    have hpos := (congrArg (m0.1 ∈ ·) (Tile.Construction.Passes.Delay.Positions.localMoves_positions
+        run'.mode
+      run'.parity (Tile.Construction.Passes.Out.OutgoingSource.Engine.stateAt (.delay run'.initial)
+          run'.word.bits c.val)
       (run'.word.bits[c.val]'c.isLt))).mp (List.mem_map.mpr ⟨m0, hm0, rfl⟩)
     have hb := station_box _ _ _ _ hpos
     have hc := c.isLt
@@ -328,7 +369,8 @@ theorem delay_moves_box (piece : SourcePiece) (run : DelayRun)
       Matrix.cons_val_two, Matrix.tail_cons]
     omega
   | delayIdle run' phase key =>
-    simp only [SourcePiece.context, Tile.Construction.Passes.Out.OutgoingSource.RunKind.delay.injEq] at hk
+    simp only [SourcePiece.context, Tile.Construction.Passes.Out.OutgoingSource.RunKind.delay.injEq]
+        at hk
     subst hk
     simp only [SourcePiece.moves] at hm
     obtain ⟨m0, hm0, rfl⟩ := List.mem_map.mp hm
@@ -340,23 +382,28 @@ theorem delay_moves_box (piece : SourcePiece) (run : DelayRun)
     · have := rest_box _ _ _ _ hL hrest
       simp only [InBox] at this ⊢; omega
   | delayNew run' h =>
-    simp only [SourcePiece.context, Tile.Construction.Passes.Out.OutgoingSource.RunKind.delay.injEq] at hk
+    simp only [SourcePiece.context, Tile.Construction.Passes.Out.OutgoingSource.RunKind.delay.injEq]
+        at hk
     subst hk
     simp only [SourcePiece.moves] at hm
     obtain ⟨i, -, rfl⟩ := List.mem_map.mp hm
     obtain ⟨ph, bit, first, final, hkey⟩ := h
-    obtain ⟨hv1, hv2, hf, -⟩ := Tile.Construction.Passes.Delay.StageGeometry.keyOf_deposit_conditions
+    obtain ⟨hv1, hv2, hf, -⟩ :=
+        Tile.Construction.Passes.Delay.StageGeometry.keyOf_deposit_conditions
       run'.finalState ph bit first final hkey
     have hpts : Tile.Construction.Passes.Delay.DepositRepairStock.newPoints
-        (Tile.Construction.Passes.Out.OutgoingSource.depositParams run' ⟨ph, bit, first, final, hkey⟩) =
+        (Tile.Construction.Passes.Out.OutgoingSource.depositParams run'
+            ⟨ph, bit, first, final, hkey⟩) =
         Tile.Construction.Passes.Delay.DepositRepairGeometry.points ph bit first final := by
       have hk' : Tile.Construction.Passes.Delay.DepositRepairStock.key
-          (Tile.Construction.Passes.Out.OutgoingSource.depositParams run' ⟨ph, bit, first, final, hkey⟩) =
+          (Tile.Construction.Passes.Out.OutgoingSource.depositParams run'
+              ⟨ph, bit, first, final, hkey⟩) =
           .deposit ph bit first final := hkey
       unfold Tile.Construction.Passes.Delay.DepositRepairStock.newPoints
       rw [hk']
     have hbox : ∀ q ∈ Tile.Construction.Passes.Delay.DepositRepairStock.newPoints
-        (Tile.Construction.Passes.Out.OutgoingSource.depositParams run' ⟨ph, bit, first, final, hkey⟩),
+        (Tile.Construction.Passes.Out.OutgoingSource.depositParams run'
+            ⟨ph, bit, first, final, hkey⟩),
         InBox 31 52 (-12) 24 (-3) 5 q := by
       rw [hpts]
       exact polyline_box _ (fun q hq => repaired_box _ bit first final ⟨hv1, hv2⟩ hf q
@@ -364,12 +411,14 @@ theorem delay_moves_box (piece : SourcePiece) (run : DelayRun)
     have hq := hbox _ (List.getElem_mem i.isLt)
     show InBox _ _ _ _ _ _ (ptOf (Position.translate _ _))
     rw [ptOf_translate, Tile.Construction.Dispatch.Cube.columnOrigin_coords _ _ (by omega)]
-    simp only [InBox, Tile.Construction.Passes.Delay.StructuralRoutePrefix.point, Tile.Checker.TreeStock.pos] at hq ⊢
+    simp only [InBox, Tile.Construction.Passes.Delay.StructuralRoutePrefix.point,
+        Tile.Checker.TreeStock.pos] at hq ⊢
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
       Matrix.cons_val_two, Matrix.tail_cons]
     omega
   | delayTail run' deposit continuing =>
-    simp only [SourcePiece.context, Tile.Construction.Passes.Out.OutgoingSource.RunKind.delay.injEq] at hk
+    simp only [SourcePiece.context, Tile.Construction.Passes.Out.OutgoingSource.RunKind.delay.injEq]
+        at hk
     subst hk
     simp only [SourcePiece.moves] at hm
     obtain ⟨m0, hm0, rfl⟩ := List.mem_map.mp hm

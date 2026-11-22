@@ -18,16 +18,17 @@ import Tile.Construction.Family.ProbeTailOwnStrings
 The proof is on the label type alone (`tagged_ok`), so no tile constructor is walked:
 
 * every north17, guide, reset-start, west and route spelling ends with the mode suffix
-  `~D`/`~T` (`Tile.Construction.Passes.Delay.WestSpelling.modeSpell`), hence is unframed and not closed
-  (`Tile.Construction.Family.ProbeTailFSourceLeaves.mode_sourceOK`);
+  `~D`/`~T` (`Tile.Construction.Passes.Delay.WestSpelling.modeSpell`), hence is unframed and not
+  closed (`Tile.Construction.Family.ProbeTailFSourceLeaves.mode_sourceOK`);
 * the gate base `c43-r1-north[north17[base,lo[<p>,<p>:kTRV.H…` and the unused excursion literal
   begin with literals separated from every head.
 
 No `sorry`, `axiom` or `native_decide`; no stock or generated table is inspected.
 -/
 
-/-! Copy of `Tile.Construction.Family.FProbeDly` with the side-tag aware leaf predicate `Tile.Construction.Family.FSide.OK`
-(`Tile.Construction.Family.FSideStems`): keyed suffixes use `suffix_okS`, mode suffixes `mode_okS`. -/
+/-! Copy of `Tile.Construction.Family.FProbeDly` with the side-tag aware leaf predicate
+`Tile.Construction.Family.FSide.OK` (`Tile.Construction.Family.FSideStems`): keyed suffixes use
+`suffix_okS`, mode suffixes `mode_okS`. -/
 
 set_option autoImplicit false
 
@@ -48,7 +49,8 @@ theorem mode_ok (x : String) (μ : Mode) :
   · exact Or.inr (by
       rw [Tile.Construction.Family.ProbeTailOwnStrings.lastChar_append _ (by decide)]; decide)
 
-theorem gateBase_stem (μ : Mode) (p : Parity) : Stem (Tile.Construction.Family.F0DelayTagged.gateBase μ p) := by
+theorem gateBase_stem (μ : Mode) (p : Parity) : Stem
+    (Tile.Construction.Family.F0DelayTagged.gateBase μ p) := by
   cases p <;>
     (unfold Tile.Construction.Family.F0DelayTagged.gateBase
      simp only [Tile.Construction.Passes.Delay.WestSpelling.paritySpell, ← String.append_assoc,

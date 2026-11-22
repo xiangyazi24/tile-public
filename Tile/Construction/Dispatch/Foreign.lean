@@ -16,11 +16,12 @@ import all Init.Data.Repr
 # FUP and FAN dispatch tiles carry only foreign labels
 
 `docs/r5-m1m2-proof.md` §0.2 (C1, C8): the dispatch FUP and FAN pieces of
-`Tile.Construction.Passes.Out.OutgoingSource.Dispatch.SourcePiece` render every source label through the uniform
-side maps `Tile.Construction.Passes.Fup.String.labelName` and `Tile.Construction.Passes.Fan.String.labelName`.  Every FUP label begins
-`c43-r1-F`; every FAN label begins `c43-r1-F` or is one of the four `H.out` BF handoffs
-`c43-r1-BF<side>:north[north17[base,lo[…` / `…ln[…`, which separate from the store head at
-`store[`.  Hence no such tile is a prime TAKE tile or the SEED centre.
+`Tile.Construction.Passes.Out.OutgoingSource.Dispatch.SourcePiece` render every source label through
+the uniform side maps `Tile.Construction.Passes.Fup.String.labelName` and
+`Tile.Construction.Passes.Fan.String.labelName`.  Every FUP label begins `c43-r1-F`; every FAN label
+begins `c43-r1-F` or is one of the four `H.out` BF handoffs
+`c43-r1-BF<side>:north[north17[base,lo[…` / `…ln[…`, which separate from the store head at `store[`.
+Hence no such tile is a prime TAKE tile or the SEED centre.
 -/
 
 set_option autoImplicit false
@@ -31,7 +32,8 @@ open Tile.ATAM Tile.Geometry
 open Tile.Construction.Passes.Out.OutgoingSource
 open Tile.Construction.Labels.LabelHead
 
-theorem fup_label_fg (side : Fin 4) (k : Fin 7888) : Fg (Tile.Construction.Passes.Fup.String.labelName side k) := by
+theorem fup_label_fg (side : Fin 4) (k : Fin 7888) :
+    Fg (Tile.Construction.Passes.Fup.String.labelName side k) := by
   obtain ⟨rest, h⟩ := Tile.Construction.Seed.RootedNative.fup_labelName_prefix side k
   rw [h]
   exact ⟨Or.inl ⟨"c43-r1-F", rest, by decide, rfl⟩, ⟨"c43-r1-F", rest, by decide, rfl⟩⟩
@@ -39,7 +41,8 @@ theorem fup_label_fg (side : Fin 4) (k : Fin 7888) : Fg (Tile.Construction.Passe
 theorem bf_out_storeSep (side : Fin 4) (T : String)
     (hT : T ∈ Tile.Construction.Labels.BFNamespaceCensus.outTails) :
     StoreSep ("c43-r1-BF" ++ toString side.val ++ T) := by
-  simp only [Tile.Construction.Labels.BFNamespaceCensus.outTails, List.mem_cons, List.not_mem_nil, or_false] at hT
+  simp only [Tile.Construction.Labels.BFNamespaceCensus.outTails, List.mem_cons, List.not_mem_nil,
+      or_false] at hT
   intro i
   rcases hT with rfl | rfl | rfl | rfl <;> fin_cases i <;> fin_cases side <;> decide
 
@@ -57,7 +60,8 @@ theorem fupTile_fg (side : Fin 4) (t : Tile.Construction.Passes.Fup.PieceGenerat
     FgTile (Dispatch.fupTile side t) :=
   (FgTile.lift _ (fup_label_fg side) t).frame _
 
-theorem fanTile_fg (side : Fin 4) (t : TileType 3 (GluePort Tile.Construction.Passes.Fan.Core.Label)) :
+theorem fanTile_fg (side : Fin 4) (t : TileType 3 (GluePort
+    Tile.Construction.Passes.Fan.Core.Label)) :
     FgTile (Dispatch.fanTile side t) :=
   (FgTile.lift _ (fan_label_fg side) t).frame _
 
@@ -90,9 +94,11 @@ theorem dispatch_fg (piece : Dispatch.SourcePiece)
   | fupSegment root pass segment => exact fupMoves_fg _ _ _
   | fupHead root pass => exact fupMoves_fg _ _ _
   | fanStation root c =>
-      show FgMoves ((Tile.Construction.Passes.Fan.Station.stationPiece root.fanParity (root.fanStateAt c.val)
+      show FgMoves ((Tile.Construction.Passes.Fan.Station.stationPiece root.fanParity
+          (root.fanStateAt c.val)
         (root.fanWord.bits[c.val]'c.isLt)).map fun m =>
-          (Position.translate (stationOrigin (Tile.Construction.Passes.Fan.Driver.fanDriver root.fanParity)
+          (Position.translate (stationOrigin (Tile.Construction.Passes.Fan.Driver.fanDriver
+              root.fanParity)
             root.fanWord.bits.length c.val) m.1, Dispatch.fanTile root.side m.2))
       exact map_fan_fg _ _ _ _
   | fanReset root live =>

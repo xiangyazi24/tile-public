@@ -13,8 +13,8 @@ public import Tile.Geometry.QuarterTurn
 /-!
 # The turn of a frozen frame
 
-`turnJ`, `turnJ_opp`, `tile_face`, `tile_face_opp`, moved out of `Tile.Construction.Family.OwnedFrame` (same namespace, same
-full names).
+`turnJ`, `turnJ_opp`, `tile_face`, `tile_face_opp`, moved out of
+`Tile.Construction.Family.OwnedFrame` (same namespace, same full names).
 -/
 
 set_option autoImplicit false

@@ -68,7 +68,8 @@ theorem consecutive_prefix_apart (s t : DState)
   have hy := congrFun heq 1
   simp [Position.translate_apply,pos] at hy
   cases ht : keyOf t with
-  | dormant => simp [ht,prefixGeom,zGeom,DKey.final,Tile.Construction.Passes.Delay.West.continuing] at hr
+  | dormant => simp [ht,prefixGeom,zGeom,DKey.final,Tile.Construction.Passes.Delay.West.continuing]
+                  at hr
   | idle ph =>
     have hr' : r ∈ prefixGeom (.idle ph) := by
       simpa [ht,zGeom,DKey.final] using hr

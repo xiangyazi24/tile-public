@@ -11,8 +11,8 @@ import Mathlib.Data.List.Nodup
 # Appendix B closure for integral Definition 12 witnesses
 
 Compiled 2026-11-10 (stage realplane, mw17-sync-check): 52 theorems, axioms
-propext, Classical.choice, Quot.sound. The converse uses the existing pointToReal coordinate scale. The finite-path
-consistency theorems recover the reference cut, the oriented common steps,
+propext, Classical.choice, Quot.sound. The converse uses the existing pointToReal coordinate scale.
+The finite-path consistency theorems recover the reference cut, the oriented common steps,
 and the departing affine piece from their stated curve and path inputs.
 Printed.E is used with its actual normalized clock. Printed.EUnit supplies
 the unit-per-edge clock used in MRW20 Section 2.5.2.

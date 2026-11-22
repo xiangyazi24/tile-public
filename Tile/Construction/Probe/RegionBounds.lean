@@ -225,46 +225,57 @@ theorem inBox_of_poly {xl xh yl yh zl zh : ℤ} {xs : List Segments.Pt}
 
 theorem box_h : boxB (-2) 49 8 39 1 12 hCells = true := by
   refine List.all_eq_true.mpr fun c hc => ?_
-  simp only [hCells, List.map_append, List.mem_append, Tile.Construction.Return.TemplateTurns.startT_poly,
+  simp only [hCells, List.map_append, List.mem_append,
+      Tile.Construction.Return.TemplateTurns.startT_poly,
     Tile.Construction.Return.TemplateTurns.ainFork_poly] at hc
   rcases hc with hc | hc <;>
     exact inBox_of_poly (by
-      simp [Tile.Construction.Return.TemplateTurns.startTurns, Tile.Construction.Return.TemplateTurns.ainForkTurns, Segments.InReg]) hc
+      simp [Tile.Construction.Return.TemplateTurns.startTurns,
+          Tile.Construction.Return.TemplateTurns.ainForkTurns, Segments.InReg]) hc
 
 theorem box_aP : boxB (-2) 31 8 8 4 12 aPCells = true := by
   refine List.all_eq_true.mpr fun c hc => ?_
-  simp only [aPCells, aPeriod, List.map_append, List.mem_append, Tile.Construction.Return.TemplateTurns.acontT_poly,
+  simp only [aPCells, aPeriod, List.map_append, List.mem_append,
+      Tile.Construction.Return.TemplateTurns.acontT_poly,
     Tile.Construction.Return.TemplateTurns.ainFork_poly] at hc
   rcases hc with hc | hc <;>
     exact inBox_of_poly (by
-      simp [Tile.Construction.Return.TemplateTurns.acontTurns, Tile.Construction.Return.TemplateTurns.ainForkTurns, Segments.InReg]) hc
+      simp [Tile.Construction.Return.TemplateTurns.acontTurns,
+          Tile.Construction.Return.TemplateTurns.ainForkTurns, Segments.InReg]) hc
 
 theorem box_astop : boxB (-2) (-1) 3 8 6 12 astopCells = true := by
   refine List.all_eq_true.mpr fun c hc => ?_
   simp only [astopCells, Tile.Construction.Return.TemplateTurns.astopT_poly] at hc
-  exact inBox_of_poly (by simp [Tile.Construction.Return.TemplateTurns.astopTurns, Segments.InReg]) hc
+  exact inBox_of_poly (by simp [Tile.Construction.Return.TemplateTurns.astopTurns, Segments.InReg])
+      hc
 
 theorem box_bin : boxB (-2) 1 2 4 (-1) 12 binCells = true := by
   refine List.all_eq_true.mpr fun c hc => ?_
   simp only [binCells, Tile.Construction.Return.TemplateTurns.binFork_poly] at hc
-  exact inBox_of_poly (by simp [Tile.Construction.Return.TemplateTurns.binForkTurns, Segments.InReg]) hc
+  exact inBox_of_poly (by simp [Tile.Construction.Return.TemplateTurns.binForkTurns,
+      Segments.InReg]) hc
 
 theorem box_bP : boxB (-2) 1 2 20 (-1) 12 bPCells = true := by
   refine List.all_eq_true.mpr fun c hc => ?_
-  simp only [bPCells, bPeriod, List.map_append, List.mem_append, Tile.Construction.Return.TemplateTurns.bcontT_poly,
+  simp only [bPCells, bPeriod, List.map_append, List.mem_append,
+      Tile.Construction.Return.TemplateTurns.bcontT_poly,
     Tile.Construction.Return.TemplateTurns.binFork_poly] at hc
   rcases hc with hc | hc <;>
     exact inBox_of_poly (by
-      simp [Tile.Construction.Return.TemplateTurns.bcontTurns, Tile.Construction.Return.TemplateTurns.binForkTurns, Segments.InReg]) hc
+      simp [Tile.Construction.Return.TemplateTurns.bcontTurns,
+          Tile.Construction.Return.TemplateTurns.binForkTurns, Segments.InReg]) hc
 
 theorem box_bstop : boxB (-2) 1 (-4) 5 (-1) 12 bstopCells = true := by
   refine List.all_eq_true.mpr fun c hc => ?_
   simp only [bstopCells, Tile.Construction.Return.TemplateTurns.bstopT_poly] at hc
-  exact inBox_of_poly (by simp [Tile.Construction.Return.TemplateTurns.bstopTurns, Segments.InReg]) hc
+  exact inBox_of_poly (by simp [Tile.Construction.Return.TemplateTurns.bstopTurns, Segments.InReg])
+      hc
 
-theorem box_cprime : boxB (-3) (-3) (-4) (-4) 12 12 [Tile.Construction.Return.Generated.cprimeIn.cell] =
+theorem box_cprime : boxB (-3) (-3) (-4) (-4) 12 12
+    [Tile.Construction.Return.Generated.cprimeIn.cell] =
     true := by
-  simp [boxB, Tile.Construction.Return.Generated.cprimeIn, Tile.Construction.Return.Generated.Entry.cell]
+  simp [boxB, Tile.Construction.Return.Generated.cprimeIn,
+      Tile.Construction.Return.Generated.Entry.cell]
 
 /-- Every RET template cell (walk and `C'` entry), with horizontal parameter
 `n` and vertical parameter `m`, lies in `[-3, 32n+49] × [-4, 17m+39] × [-1, 12]`. -/

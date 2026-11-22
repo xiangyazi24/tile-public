@@ -22,7 +22,8 @@ set_option autoImplicit false
 namespace Tile.Construction.Prefix.StockProbeTemplate
 
 open Tile.Geometry Tile.Checker.TreeStock Tile.Checker.FiniteSingletonTrace
-open Tile.Construction.Prefix.ProbeState Tile.Construction.Prefix.ProbeReader Tile.Construction.Prefix.ProbeStore
+open Tile.Construction.Prefix.ProbeState Tile.Construction.Prefix.ProbeReader
+open Tile.Construction.Prefix.ProbeStore
 open Tile.Construction.Prefix.ProbeStationShift Tile.Construction.Prefix.StockProbe
 
 /-- Store rows in path order, with the northward bridge before the cut cell. -/
@@ -34,7 +35,8 @@ def storePathRows (p : Bool) (s : PState) (b : Bool) : List Row :=
 
 /-- Return rows in path order, with the bridge after the downward crossing. -/
 def returnPathRows (p : Bool) (s : PState) (b : Bool) : List Row :=
-  (List.finRange (Tile.Construction.Prefix.ProbeNativeReturn.returnPoints p (step s b).1).length).flatMap
+  (List.finRange (Tile.Construction.Prefix.ProbeNativeReturn.returnPoints p
+      (step s b).1).length).flatMap
     fun i =>
     if crossesDown p (step s b).1 i then [.ret p s b i.val, .retBridge p s b]
     else [.ret p s b i.val]

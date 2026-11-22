@@ -27,8 +27,10 @@ open Tile.Construction.Orientation.SelectKeyedFibre
 open Tile.Construction.Passes.Out.BtermLiftJ (RT recvR inDir tileOf recv_face)
 open Tile.Construction.Labels.SelExhaustion (σk σk_symm DigitBF bfStem)
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
-  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory Tile.Construction.Passes.Delay.DepositRepairStock.E
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
+  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+      Tile.Construction.Passes.Delay.DepositRepairStock.E
   Tile.Construction.Platform.Construction.simulator
 
 /-- The actual incoming port of each source role. The serial cases reuse
@@ -109,7 +111,8 @@ theorem input_face (k : Fin 4) (idx : Index) :
   rw [renderKeyed, pred, Tile.Construction.Frames.Frozen.tile_apply, σk_symm]
   change ((sourceFaces idx.role (inDir (inputPort idx.role))).map
     (spell k idx.parity idx.key)).map
-    (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex k)) = some (inputLabel k idx)
+    (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex k)) =
+        some (inputLabel k idx)
   rw [source_input] <;> rfl
 
 /-- Direct constructor spelling, without H0 or a station-label certificate. -/

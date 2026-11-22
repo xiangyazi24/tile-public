@@ -11,18 +11,19 @@ import Tile.Construction.Passes.Lift.Word
 # The chain facts of the sender induction from the outgoing envelope `O`
 
 `Tile.Construction.Transport.SenderPrime.ChainFacts` is instantiated by the root-indexed invariant
-`Tile.Construction.Passes.Out.OutgoingEnvelope.O_at` (transport proof §2.3): its entry (`o_entry`), its step (`o_step`,
-with the LIFT₁ word facts W3 supplied by `Tile.Construction.Passes.Lift.Word`), its owner clause and its envelope
-(`o_envelope`), and at the TDN.12 → Q6 handoff the delivered word (`wFin`, §1.6) rewritten to the
-spent `outMarks` word of the pristine content with the bay's chain digits (`render_congr` across the
-`RenderedEq` of `CanonicalRoot`).
+`Tile.Construction.Passes.Out.OutgoingEnvelope.O_at` (transport proof §2.3): its entry (`o_entry`),
+its step (`o_step`, with the LIFT₁ word facts W3 supplied by `Tile.Construction.Passes.Lift.Word`),
+its owner clause and its envelope (`o_envelope`), and at the TDN.12 → Q6 handoff the delivered word
+(`wFin`, §1.6) rewritten to the spent `outMarks` word of the pristine content with the bay's chain
+digits (`render_congr` across the `RenderedEq` of `CanonicalRoot`).
 
 The one remaining geometric fact of the handoff — the receiver block handed by TDN.12 is the face
 neighbour of the sender block across the chain's exit side (TdnFrameLanding/LanePlace, §2.4 and
 §4.3 "[OL, 4 cases]") — is the named premise `ReceiverGeometry`, owned by the envelope lane.
 
 With it, `travelSourceEncoded` discharges the residual of `first_decode_legality`
-(`Tile.Construction.Invariant.FirstDecodeReduced.first_decode_legality_of`): `first_decode_legality`.
+(`Tile.Construction.Invariant.FirstDecodeReduced.first_decode_legality_of`):
+`first_decode_legality`.
 -/
 
 set_option autoImplicit false
@@ -30,9 +31,11 @@ set_option autoImplicit false
 namespace Tile.Construction.Chain.FactsOfEnvelope
 
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Passes.Out.CarriedWord (Content Marks render stage selInMarks outMarks outSide digVal sTarget)
+open Tile.Construction.Passes.Out.CarriedWord (Content Marks render stage selInMarks outMarks
+    outSide digVal sTarget)
 open Tile.Construction.Select.SiteIndex (bits)
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Transport.SenderPrime Tile.Construction.Passes.Out.OutgoingEnvelope
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Transport.SenderPrime Tile.Construction.Passes.Out.OutgoingEnvelope
 open Tile.Construction.Passes.Out.OutgoingSource (Occurrence RunContext SourcePiece)
 open Tile.Construction.Passes.Out.OutgoingSource.Dispatch (Root)
 open Tile.Construction.Passes.Fan.StructuralWord (chainDigits chainId)
@@ -40,12 +43,18 @@ open Tile.Construction.Passes.Out.OutgoingSource.PaperStatic (Certificate Valid)
 
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
@@ -78,8 +87,11 @@ theorem lift1Key : Lift1Key := by
 /-! ## 2. The delivered word -/
 
 /-- Spending respects rendered equality. -/
-theorem renderedEq_spent {c c' : Content} (h : Tile.Construction.Transport.RenderFields.RenderedEq c c') (k : ℕ) :
-    Tile.Construction.Transport.RenderFields.RenderedEq (Tile.Construction.Chain.Word.spentContent k c) (Tile.Construction.Chain.Word.spentContent k c') := by
+theorem renderedEq_spent {c c' : Content} (h : Tile.Construction.Transport.RenderFields.RenderedEq c
+    c') (k : ℕ) :
+    Tile.Construction.Transport.RenderFields.RenderedEq
+        (Tile.Construction.Chain.Word.spentContent k c) (Tile.Construction.Chain.Word.spentContent k
+        c') := by
   obtain ⟨h1, h2, h3, h4, h5⟩ := h
   exact ⟨h1, h2, by simp [Tile.Construction.Chain.Word.spentContent, h3], h4, h5⟩
 
@@ -89,7 +101,8 @@ theorem renderedEq_cK {ρ : Root} (hC : Tile.Construction.Dispatch.Anchor.Canoni
     (bay : Fin 3) :
     Tile.Construction.Transport.RenderFields.RenderedEq (cK ρ bay)
       (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode (chainDigits bay)
-        (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length) (Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length)) := by
+        (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length)
+            (Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length)) := by
   obtain ⟨dig, h1, -, h3, h4, h5⟩ := hC
   exact ⟨h1, rfl, h3, h4, h5⟩
 
@@ -100,9 +113,12 @@ theorem original_of_handoff {ρ : Root} {bay : Fin 3} {x : Occurrence} {r : Rece
     (target : x.source.handoff x.frame = some (.q6 r.original true r.firstFrame)) :
     r.original.bits = true :: bits (render (Tile.Construction.Chain.Word.spentContent (chainId bay)
       (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode (chainDigits bay)
-        (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length) (Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length)))
-      (outMarks ρ.side (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode (chainDigits bay)
-        (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length) (Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length))
+        (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length)
+            (Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length)))
+      (outMarks ρ.side (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode
+          (chainDigits bay)
+        (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length)
+            (Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length))
         (ρ.chosen.val + 1))) := by
   obtain ⟨-, hC, s, -, idx, i, -, -, -, -, hcl⟩ := hO
   obtain ⟨w, pass, p, hsrc, hbits⟩ := Tile.Construction.Invariant.ReceiverInput.handoff_q6 target
@@ -123,7 +139,8 @@ theorem original_of_handoff {ρ : Root} {bay : Fin 3} {x : Occurrence} {r : Rece
       exact hw
   rw [hbits, hw]
   unfold wFin
-  rw [Tile.Construction.Transport.RenderFields.render_congr (renderedEq_spent (renderedEq_cK hC bay) (chainId bay))]
+  rw [Tile.Construction.Transport.RenderFields.render_congr
+      (renderedEq_spent (renderedEq_cK hC bay) (chainId bay))]
   rfl
 
 /-! ## 2b. The OUT exit along the chain (for `ActualHeadHasBinder`, transport proof §4.4) -/
@@ -136,8 +153,10 @@ def OutExited (ρ : Root) (bay : Fin 3) (x : Occurrence) : Prop :=
     Nonempty (Tile.Construction.Passes.Out.OutgoingSource.OutExit w ρ.side (!ρ.fanParity))
 
 /-- At the FAN gate the chain enters OUT. -/
-theorem outExited_entry {φ : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence} {x : Occurrence}
-    (h : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.OutgoingSuccessor φ x) (ρ : Root) (bay : Fin 3) :
+theorem outExited_entry {φ : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence}
+    {x : Occurrence}
+    (h : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.OutgoingSuccessor φ x) (ρ : Root)
+        (bay : Fin 3) :
     OutExited ρ bay x := by
   left
   have hg := h.graph
@@ -149,10 +168,12 @@ theorem outExited_entry {φ : Tile.Construction.Passes.Out.OutgoingSource.Dispat
 
 /-- Every outgoing source edge keeps `OutExited`: the run context is kept, or the edge is a handoff;
 the only handoff out of the OUT family is `bterm`'s, which carries its `OutExit` on the bay word. -/
-theorem outExited_step {x y : Occurrence} (e : Tile.Construction.Passes.Out.OutgoingSource.SourceSuccessor x y)
+theorem outExited_step {x y : Occurrence}
+    (e : Tile.Construction.Passes.Out.OutgoingSource.SourceSuccessor x y)
     {ρ : Root} {bay : Fin 3} (hO : O_at code hcode hseed ρ bay x) (hx : OutExited ρ bay x) :
     OutExited ρ bay y := by
-  rcases Tile.Construction.Passes.Out.OutgoingParity.sourceGraph_local_or_handoff e.graph with hctx | hhand
+  rcases Tile.Construction.Passes.Out.OutgoingParity.sourceGraph_local_or_handoff e.graph with
+      hctx | hhand
   · rcases hx with ⟨side, odd, hk⟩ | hr
     · exact Or.inl ⟨side, odd, by rw [← hctx]; exact hk⟩
     · exact Or.inr hr
@@ -201,7 +222,8 @@ def ReceiverGeometry (code : CanonicalTargetCode 2) (hcode : code.Valid)
   ∀ (ρ : Root) (bay : Fin 3) (x : Occurrence) (r : ReceiverContext code),
     O_at code hcode hseed ρ bay x →
     x.source.handoff x.frame = some (.q6 r.original true r.firstFrame) →
-    Position.translate (Tile.Construction.Select.CarriedWordSelection.segDir (outSide ρ.side (chainId bay))).step r.receiver =
+    Position.translate (Tile.Construction.Select.CarriedWordSelection.segDir
+        (outSide ρ.side (chainId bay))).step r.receiver =
       ρ.word.sender
 
 /-! ## 4. The chain facts -/
@@ -228,14 +250,16 @@ def chainFacts (hgeo : ReceiverGeometry code hcode hseed) : ChainFacts code hcod
     exact hgeo ρ b x r hO target
 
 /-- The chain facts carry `O_at` and `OutExited`. -/
-theorem O_of_chainFacts (hgeo : ReceiverGeometry code hcode hseed) {ρ : Root} {bay : ℕ} {x : Occurrence}
+theorem O_of_chainFacts (hgeo : ReceiverGeometry code hcode hseed) {ρ : Root} {bay : ℕ}
+    {x : Occurrence}
     (h : (chainFacts hgeo).O ρ bay x) :
     ∃ b : Fin 3, b.val = bay ∧ O_at code hcode hseed ρ b x ∧ OutExited ρ b x := h
 
 /-! ## 5. The field -/
 
 /-- **`TravelSourceEncoded`** from the envelope and the receiver geometry. -/
-theorem travelSourceEncoded (hgeo : ReceiverGeometry code hcode hseed) (htemp : code.temperature = 1)
+theorem travelSourceEncoded (hgeo : ReceiverGeometry code hcode hseed)
+    (htemp : code.temperature = 1)
     {certificate : Certificate} (valid : Valid certificate) :
     Tile.Construction.Invariant.FirstDecodeReduced.TravelSourceEncoded code hcode hseed :=
   Tile.Construction.Transport.SenderPrime.travelSourceEncoded (chainFacts hgeo) htemp valid
@@ -246,11 +270,13 @@ theorem first_decode_legality
     (hgeo : ∀ (code : CanonicalTargetCode 2) (hcode : code.Valid) (hseed : code.seed.length = 1),
       ReceiverGeometry code hcode hseed) :
     ∀ (certificate : Certificate), Valid certificate →
-      Tile.Construction.Passes.Cbp.RawCbp.SourcePrefixCorrect → Tile.Construction.Passes.Cbp.InstalledContracts.InstalledHeaderFacts →
+      Tile.Construction.Passes.Cbp.RawCbp.SourcePrefixCorrect →
+          Tile.Construction.Passes.Cbp.InstalledContracts.InstalledHeaderFacts →
       Tile.Construction.Platform.StaticContracts.InstalledCbp.LiveKeyTables →
       Tile.Construction.Platform.StaticContracts.InstalledCbp.HeaderClosures →
       Tile.Construction.Platform.StaticContracts.InstalledCbp.ResidueAbsorption →
-      Tile.Construction.Passes.Lift.LftCodebook.Codebook → Tile.Construction.Travel.RouteOK.TrvCodebook →
+      Tile.Construction.Passes.Lift.LftCodebook.Codebook →
+          Tile.Construction.Travel.RouteOK.TrvCodebook →
       ∀ (code : CanonicalTargetCode 2) (hcode : code.Valid)
         (_h1 : code.temperature = 1) (hseed : code.seed.length = 1),
       ∀ {before after : (simulator code hcode hseed).State},
@@ -260,11 +286,14 @@ theorem first_decode_legality
           (raw : RawSkeleton history) (ancestry : AuthenticatedAncestry raw),
           Tile.Construction.Passes.Cbp.Adm0.SourceMaterial.AuthenticatedMaterials ancestry →
           ∀ (x : Position 2) (tile : TileType 2 (GluePort code.Label)),
-            (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice before.1 x = none →
-            (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice after.1 x =
+            (representation code hcode hseed).represented
+                Tile.Construction.Encoding.GridLayout.slice before.1 x = none →
+            (representation code hcode hseed).represented
+                Tile.Construction.Encoding.GridLayout.slice after.1 x =
               some tile →
             ∀ alpha : (code.system hcode).State, (code.system hcode).Producible alpha →
-              alpha.1 = (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice before.1 →
+              alpha.1 = (representation code hcode hseed).represented
+                  Tile.Construction.Encoding.GridLayout.slice before.1 →
               (code.system hcode).CanAttach alpha x tile :=
   Tile.Construction.Invariant.FirstDecodeReduced.first_decode_legality_of
     (fun _certificate valid _ _ _ _ _ _ _ code hcode h1 hseed =>

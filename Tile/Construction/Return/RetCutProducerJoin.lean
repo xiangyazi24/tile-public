@@ -114,8 +114,8 @@ import all Mathlib.Data.FunLike.Basic
 /-!
 # Reader occupancy and producer frames for the RET cut
 
-The ambient reader predicate follows `Tile.Construction.Return.WinnerReturnForced.blockers` literally:
-`saNext` at the A anchors, `caCell` at the last A anchor, `sbNext` at the B
+The ambient reader predicate follows `Tile.Construction.Return.WinnerReturnForced.blockers`
+literally: `saNext` at the A anchors, `caCell` at the last A anchor, `sbNext` at the B
 anchors, and `cbCell` at the last B anchor. Adding the independently supplied
 claim occupancy establishes the translated blocker condition.
 
@@ -147,14 +147,16 @@ structure RetReadersAt {L : Type*} [DecidableEq L]
   /-- Probe guide occupancy at the anchors used by `blockersA`. -/
   saNext : ∀ i : ℕ, i < n →
     ¬ Configuration.Vacant X.1
-      (Position.translate v (cellPos (addCell (aAnchor m i) Tile.Construction.Return.WinnerReturnForced.saNext)))
+      (Position.translate v (cellPos (addCell (aAnchor m i)
+          Tile.Construction.Return.WinnerReturnForced.saNext)))
   /-- The A corner reader at `a_0`. -/
   ca : ¬ Configuration.Vacant X.1
     (Position.translate v (cellPos (addCell (aAnchor m 0) caCell)))
   /-- Reset mark occupancy at the anchors used by `blockersB`. -/
   sbNext : ∀ g : ℕ, g < m →
     ¬ Configuration.Vacant X.1
-      (Position.translate v (cellPos (addCell (bAnchor g) Tile.Construction.Return.WinnerReturnForced.sbNext)))
+      (Position.translate v (cellPos (addCell (bAnchor g)
+          Tile.Construction.Return.WinnerReturnForced.sbNext)))
   /-- The B corner reader at `b_0 = 0`. -/
   cb : ¬ Configuration.Vacant X.1 (Position.translate v (cellPos cbCell))
 
@@ -171,7 +173,8 @@ provided the trigger station lands at RET offset `(96, -17, 14)`. This
 explicit cross-stage premise must come from the actual trigger placement. -/
 theorem q6_backwrite_eq_ret_cb
     (vRet vQ : Position 3) (r : List Bool)
-    (horigin : Position.translate vQ (Tile.Construction.Prefix.PrefixReader.q6serDriver.origin r.length) =
+    (horigin : Position.translate vQ (Tile.Construction.Prefix.PrefixReader.q6serDriver.origin
+        r.length) =
       Position.translate vRet (pos 96 (-17) 14)) :
     Position.translate vQ
         (Position.translate (Tile.Construction.Prefix.PrefixReader.q6serDriver.origin r.length)
@@ -189,7 +192,9 @@ theorem q6_backwrite_eq_ret_cb
     _ = _ := by
       funext a
       fin_cases a <;>
-        simp [Position.translate_apply, Tile.Construction.Prefix.ReaderBackwriteProducer.backwriteCell,
+        simp
+            [Position.translate_apply,
+            Tile.Construction.Prefix.ReaderBackwriteProducer.backwriteCell,
           Tile.Checker.TreeStock.pos, cellPos, cbCell, pos] <;> ring
 
 /-! ## Reading the endpoint inclusion returned by gadget landing -/

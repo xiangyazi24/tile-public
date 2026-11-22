@@ -13,9 +13,9 @@ import Tile.Construction.Prefix.EvenStationForeign
 
 Every present label of the actual `.f j` grammar (TRV, DELAY, LIFT, TDM, TDN sources and the
 TDN runtime images) has a leading literal separated from every head of
-`Tile.Construction.Prefix.EvenStationHeads.heads` (`f_label_stem`, the assembly of the earlier draft's
-`Tile.Construction.Head.EvenFExclusion.f_label_stem` with the finer leaf predicate). Hence no installed F tile
-carries an `EvenNs` label on any face (`f_free`).
+`Tile.Construction.Prefix.EvenStationHeads.heads` (`f_label_stem`, the assembly of the earlier
+draft's `Tile.Construction.Head.EvenFExclusion.f_label_stem` with the finer leaf predicate). Hence
+no installed F tile carries an `EvenNs` label on any face (`f_free`).
 -/
 
 set_option autoImplicit false
@@ -25,7 +25,8 @@ namespace Tile.Construction.Prefix.Q6EvenFExclusion
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace
 open Tile.Construction.Labels.Inventory
 open Tile.Construction.Family.F0TaggedCore
-open Tile.Construction.Family.OwnedCore (Free free_installed_of_old not_headIn_of_stemIn Inv InstInv)
+open Tile.Construction.Family.OwnedCore (Free free_installed_of_old not_headIn_of_stemIn Inv
+    InstInv)
 open Tile.Construction.Prefix.EvenStationHeads (EvenNs)
 
 set_option backward.isDefEq.respectTransparency false in

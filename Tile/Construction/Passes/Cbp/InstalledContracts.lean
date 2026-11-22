@@ -31,18 +31,21 @@ def InstalledHeaderFacts : Prop :=
       input = [] ∧ output = [] ∧ finish = header.index)
 
 theorem installedHeaderFacts : InstalledHeaderFacts :=
-  ⟨fun side odd _ _ _ _ edge => Tile.Construction.Passes.Cbp.HeaderTargets.edge_target side odd edge,
+  ⟨fun side odd _ _ _ _ edge => Tile.Construction.Passes.Cbp.HeaderTargets.edge_target side odd
+      edge,
     fun side odd header _ _ _ path low =>
       Tile.Construction.Passes.Cbp.HeaderTargets.header_protected side odd header path low⟩
 
 /-- **C5** on all sides and parities, without the raw quotient. -/
 theorem headerClosures : InstalledCbp.HeaderClosures :=
-  Tile.Construction.Passes.Cbp.InstalledClosure.headerClosures_of Tile.Construction.Passes.Cbp.ClosureCheck.nonSelectTakeFree
+  Tile.Construction.Passes.Cbp.InstalledClosure.headerClosures_of
+      Tile.Construction.Passes.Cbp.ClosureCheck.nonSelectTakeFree
     Tile.Construction.Passes.Cbp.SelectTakes.selectTakesReachable
 
 /-- **C6** on all sides and parities, without the raw quotient. -/
 theorem residueAbsorption : InstalledCbp.ResidueAbsorption :=
-  Tile.Construction.Passes.Cbp.InstalledClosure.residueAbsorption_of Tile.Construction.Passes.Cbp.ClosureCheck.residuePostAbsorbed
+  Tile.Construction.Passes.Cbp.InstalledClosure.residueAbsorption_of
+      Tile.Construction.Passes.Cbp.ClosureCheck.residuePostAbsorbed
     Tile.Construction.Passes.Cbp.Keys.liveKeyTables
 
 end Tile.Construction.Passes.Cbp.InstalledContracts

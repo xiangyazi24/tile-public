@@ -13,9 +13,9 @@ Every registered SELECT station of the sender `x` of a source selection `sel` (a
 any slot, before or after the actual TAKE) is a move of the original full SELECT row
 `fullRow (selectedRows sel) sel.exit`, hence of an earlier draft lane A's position-distinct original
 row chain of SELECT, CBP, FUP and FAN toward `bay`. Since every move of `delivery sel bay`
-belongs to that chain (`Tile.Construction.Select.TrunkConsistent.delivery_subset`) and the chain's positions are
-distinct (`delivery_full_positions_nodup`), an old station at a site of `delivery sel bay`
-IS the delivery move at that site (`station_delivery_site`).
+belongs to that chain (`Tile.Construction.Select.TrunkConsistent.delivery_subset`) and the chain's
+positions are distinct (`delivery_full_positions_nodup`), an old station at a site of `delivery sel
+bay` IS the delivery move at that site (`station_delivery_site`).
 
 Before the TAKE (M3 §7.3: "before the recorded TAKE, semantic choices must be skips"):
 * `canonical_prefix`: the actual TAKE path is event-free (`take_trace_events_false`);
@@ -31,18 +31,27 @@ Before the TAKE (M3 §7.3: "before the recorded TAKE, semantic choices must be s
 set_option autoImplicit false
 namespace Tile.Construction.Select.StationSite
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Invariant.ParentPresent Tile.Construction.Invariant.SourceAncestry
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Invariant.ParentPresent
+open Tile.Construction.Invariant.SourceAncestry
 open Tile.Construction.Passes.Out.OutgoingSource (WordVersion EntryRef cbpData CbpColumn)
-open Tile.Construction.Select.PrefixEffect (EffectPath OutputPath namedTakeB effectPath_of_outputPath)
+open Tile.Construction.Select.PrefixEffect (EffectPath OutputPath namedTakeB
+    effectPath_of_outputPath)
 open Tile.Construction.Select.StationSamePath
 open Tile.Construction.Select.ContinuationConsistent (fullRow selectedRows)
 noncomputable section
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 variable {G : (simulator code hcode hseed).State} {alpha : (code.system hcode).State}
 
@@ -53,28 +62,34 @@ variable {cert : LineageCertificate code hcode hseed G alpha}
   {x : Position 2} {u : TileType 2 (GluePort code.Label)}
 
 theorem sel_encodes (sel : Tile.Construction.Intake.SourceSelection.SourceSelection cert x u) :
-    Tile.Construction.Select.Payload.Encodes code hcode (Tile.Construction.Model.Scale.widths code.tiles.length).1
+    Tile.Construction.Select.Payload.Encodes code hcode
+        (Tile.Construction.Model.Scale.widths code.tiles.length).1
       sel.role.word.bits sel.p sel.s :=
   ⟨sel.hp, sel.dig, Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length,
     Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length,
-    Tile.Construction.Transport.SenderPrime.framed_seed sel.dig, Tile.Construction.Transport.SenderPrime.seedCB_widths code.tiles.length,
+    Tile.Construction.Transport.SenderPrime.framed_seed sel.dig,
+        Tile.Construction.Transport.SenderPrime.seedCB_widths code.tiles.length,
     sel.input⟩
 
 theorem take_wp_eq (sel : Tile.Construction.Intake.SourceSelection.SourceSelection cert x u) :
     sel.role.trace.writtenPrefix = sel.exit.output.take sel.role.column.val := by
-  have hp := congrArg (List.take sel.role.column.val) (Tile.Construction.Select.Tail.take_prefix sel)
+  have hp := congrArg (List.take sel.role.column.val)
+      (Tile.Construction.Select.Tail.take_prefix sel)
   have hlen := Tile.Construction.Select.Trace.writtenPrefix_length sel.role
   rw [List.take_append_of_le_length (by omega), List.take_of_length_le (by omega),
     List.take_take, Nat.min_eq_left (by omega)] at hp
   exact hp
 
-theorem take_events_false (sel : Tile.Construction.Intake.SourceSelection.SourceSelection cert x u) :
+theorem take_events_false (sel : Tile.Construction.Intake.SourceSelection.SourceSelection cert x
+    u) :
     ∃ E, EffectPath (cbpData sel.role.side sel.role.odd) namedTakeB 3
       (sel.role.word.bits.take sel.role.column.val) sel.role.trace.writtenPrefix E
       sel.role.trace.state ∧ ∀ e ∈ E, e = false := by
   obtain ⟨d, hd⟩ : ∃ d : Fin 4, Tile.Construction.Seed.MacroSeedLane.sideIdx d = sel.role.side :=
-    (Finite.surjective_of_injective Tile.Construction.Invariant.FirstDecodeChronology.sideIdx_injective) sel.role.side
-  exact Tile.Construction.Select.NoTakeOutput.take_trace_events_false sel.role sel.even sel.is_take d hd.symm
+    (Finite.surjective_of_injective
+        Tile.Construction.Invariant.FirstDecodeChronology.sideIdx_injective) sel.role.side
+  exact Tile.Construction.Select.NoTakeOutput.take_trace_events_false sel.role sel.even sel.is_take
+      d hd.symm
     _ sel.p sel.s (sel_encodes sel)
 
 /-- **The canonical path before the TAKE column is event-free.** Its prefix up to a column
@@ -118,7 +133,8 @@ theorem canonical_prefix (sel : Tile.Construction.Intake.SourceSelection.SourceS
 /-- **A plain row before the TAKE column is the selected row.** -/
 theorem eventfree_row (sel : Tile.Construction.Intake.SourceSelection.SourceSelection cert x u)
     (col : Fin sel.role.word.bits.length) (hj : col.val < sel.role.column.val)
-    (tr : Tile.Construction.Prefix.Source.SelectColumn sel.role.side sel.role.odd sel.role.word.bits col)
+    (tr : Tile.Construction.Prefix.Source.SelectColumn sel.role.side sel.role.odd sel.role.word.bits
+        col)
     (hwp : tr.writtenPrefix = sel.exit.output.take col.val)
     (hev : namedTakeB tr.row.s tr.row.b tr.row.bp tr.row.t = false) :
     tr.row = (Tile.Construction.Select.Tail.colTrace sel.exit col.val col.isLt).row := by
@@ -127,7 +143,8 @@ theorem eventfree_row (sel : Tile.Construction.Intake.SourceSelection.SourceSele
   obtain ⟨e₀, t, ρ, Q₁, hz, hρ, hs, hb, hkey, hbp, hρev⟩ := canonical_prefix sel col.val hj
   obtain ⟨e, h₁⟩ := effectPath_of_outputPath namedTakeB tr.path
   rw [hwp] at h₁
-  obtain ⟨he, hst⟩ := Tile.Construction.Select.NoTakeOutput.effectPath_unique hW namedTakeB h₁ Q₁ rfl
+  obtain ⟨he, hst⟩ := Tile.Construction.Select.NoTakeOutput.effectPath_unique hW namedTakeB h₁ Q₁
+      rfl
   have hbv : ρ.b = sel.role.word.bits[col.val]'col.isLt := by
     rw [List.getElem?_eq_getElem col.isLt] at hb
     exact (Option.some.inj hb).symm
@@ -160,20 +177,25 @@ theorem eventfree_row (sel : Tile.Construction.Intake.SourceSelection.SourceSele
     rcases List.mem_append.mp hy with hy | hy
     · exact hz y hy
     · rw [List.mem_singleton.mp hy]; exact hev₂
-  obtain ⟨hout, -⟩ := Tile.Construction.Select.NoTakeOutput.even_eventfree_output_unique hcode sel.role.side _
+  obtain ⟨hout, -⟩ := Tile.Construction.Select.NoTakeOutput.even_eventfree_output_unique hcode
+      sel.role.side _
     _ sel.p sel.s (sel_encodes sel) (List.take_prefix _ _) g₁ g₂ z₁ z₂
   have hbpe : tr.row.bp = ρ.bp := List.singleton_inj.mp (List.append_cancel_left hout)
   have hct_st : (Tile.Construction.Select.Tail.colTrace sel.exit col.val col.isLt).state = t :=
-    Tile.Construction.Return.Take.outputPath_unique hW (Tile.Construction.Select.Tail.colTrace sel.exit col.val col.isLt).path
+    Tile.Construction.Return.Take.outputPath_unique hW
+        (Tile.Construction.Select.Tail.colTrace sel.exit col.val col.isLt).path
       Q₁.output (Tile.Construction.Select.Tail.colTrace_prefix sel.exit col.val col.isLt)
-  have hct_bp : (Tile.Construction.Select.Tail.colTrace sel.exit col.val col.isLt).row.bp = ρ.bp := by
+  have hct_bp : (Tile.Construction.Select.Tail.colTrace sel.exit col.val col.isLt).row.bp =
+      ρ.bp := by
     have h := Tile.Construction.Select.Tail.colTrace_bp sel.exit col.val col.isLt
-    rw [List.getElem?_eq_getElem (by rw [Tile.Construction.Select.Tail.output_length]; exact col.isLt)] at hbp
+    rw [List.getElem?_eq_getElem (by rw [Tile.Construction.Select.Tail.output_length]; exact
+                                        col.isLt)] at hbp
     rw [h]; exact Option.some.inj hbp
   exact Tile.Construction.Select.Select.Data.row_eq_of_opts _ hW.optsFun_prop
     (Tile.Construction.Select.Tail.colTrace sel.exit col.val col.isLt).row tr.row
     (Tile.Construction.Select.Tail.colTrace sel.exit col.val col.isLt).row_mem tr.row_mem
-    (by rw [tr.source_eq, (Tile.Construction.Select.Tail.colTrace sel.exit col.val col.isLt).source_eq,
+    (by rw [tr.source_eq, (Tile.Construction.Select.Tail.colTrace sel.exit col.val
+        col.isLt).source_eq,
       hct_st, hst])
     (by rw [tr.read_eq, (Tile.Construction.Select.Tail.colTrace sel.exit col.val col.isLt).read_eq])
     (hbpe.trans hct_bp.symm)
@@ -208,7 +230,8 @@ theorem take_row_column (cert : LineageCertificate code hcode hseed G alpha)
     (ht : namedTakeB r.trace.row.s r.trace.row.b r.trace.row.bp r.trace.row.t = true) :
     r.column.val = sel.role.column.val := by
   obtain ⟨hw, hs, hodd, hf⟩ := station_script cert sel hreg hsender
-  obtain ⟨-, -, -, -, hb, -, -⟩ := Tile.Construction.Take.PrimeRecognition.namedTake_names _ _ _ _ ht
+  obtain ⟨-, -, -, -, hb, -, -⟩ := Tile.Construction.Take.PrimeRecognition.namedTake_names _ _ _ _
+      ht
   obtain ⟨a8, r'', c'', -, hreg8, hcol8, hslot8, hw8, -, ho8, -, -, hrow8⟩ :=
     Tile.Construction.Select.Trace.slot_ancestor_trace cert.ancestry o r c hreg 8 h8
   have hrow'' : r''.trace.row = r.trace.row := hrow8 hodd hb le_rfl
@@ -216,13 +239,15 @@ theorem take_row_column (cert : LineageCertificate code hcode hseed G alpha)
   have hb'' : r''.trace.row.b = false := by rw [hrow'']; exact hb
   have htake : r''.IsTake := by
     refine ⟨?_, ?_⟩
-    · have h := Tile.Construction.Return.Take.slot_eight r''.side r''.odd r''.trace.row.b r''.trace.row.bp
+    · have h := Tile.Construction.Return.Take.slot_eight r''.side r''.odd r''.trace.row.b
+        r''.trace.row.bp
         ho'' hb''
       rw [← hslot8] at h
       rw [List.get_eq_getElem, (List.getElem_eq_iff r''.slot.isLt).mpr h]
     · rw [hrow'']; exact ht
   have hsender'' : r''.word.sender = x := by rw [hw8]; exact hsender
-  obtain ⟨hr, -⟩ := Tile.Construction.Select.TakeUnique.take_role_eq cert sel hreg8 htake ho'' hsender''
+  obtain ⟨hr, -⟩ := Tile.Construction.Select.TakeUnique.take_role_eq cert sel hreg8 htake ho''
+      hsender''
   subst hr
   exact hcol8.symm
 
@@ -260,9 +285,11 @@ theorem pre_wp (cert : LineageCertificate code hcode hseed G alpha)
       | false => rfl
       | true =>
         exfalso
-        obtain ⟨-, -, -, -, hb, -, -⟩ := Tile.Construction.Take.PrimeRecognition.namedTake_names _ _ _ _ ht
+        obtain ⟨-, -, -, -, hb, -, -⟩ := Tile.Construction.Take.PrimeRecognition.namedTake_names _ _
+            _ _ ht
         have h8 : 8 ≤ r'.slot.val := by
-          have hget := Tile.Construction.Return.Take.slot_eight r'.side r'.odd r'.trace.row.b r'.trace.row.bp
+          have hget := Tile.Construction.Return.Take.slot_eight r'.side r'.odd r'.trace.row.b
+              r'.trace.row.bp
             (ho'.trans hodd) hb
           have := (List.getElem?_eq_some_iff.mp hget).1
           omega
@@ -281,40 +308,50 @@ theorem pre_wp (cert : LineageCertificate code hcode hseed G alpha)
 
 /-- An alias row before the choice slot of a read-zero row: same position and full tile as the
 entry of the same slot in any row of the same source state. -/
-theorem alias_mem (r : SelectStationRole) (hodd : r.odd = false) (R : Tile.Construction.Select.Select.Row)
+theorem alias_mem (r : SelectStationRole) (hodd : r.odd = false)
+    (R : Tile.Construction.Select.Select.Row)
     (hb : R.b = r.trace.row.b) (hs : r.trace.row.s = R.s)
     (hb0 : r.trace.row.b = false) (h8 : r.slot.val < 8) :
     (r.position, r.tile) ∈ Tile.Construction.Intake.DeliveryMoves.placed r.frame
-      (Tile.Construction.Intake.DeliveryMoves.stationRaw r.side r.odd r.word.bits.length r.column.val R) := by
+      (Tile.Construction.Intake.DeliveryMoves.stationRaw r.side r.odd r.word.bits.length
+          r.column.val R) := by
   have hD : cbpData r.side r.odd = Tile.Construction.Family.Select.evenData r.side :=
     Tile.Construction.Return.Take.cbpData_even hodd
   have hRb : R.b = false := hb.trans hb0
   have hlen : 8 < ((cbpData r.side r.odd).slots R.b R.bp).length :=
-    (List.getElem?_eq_some_iff.mp (Tile.Construction.Return.Take.slot_eight r.side r.odd R.b R.bp hodd hRb)).1
-  have hx : ((Tile.Construction.Family.Select.evenData r.side).slots false r.trace.row.bp)[r.slot.val]? =
+    (List.getElem?_eq_some_iff.mp (Tile.Construction.Return.Take.slot_eight r.side r.odd R.b R.bp
+        hodd hRb)).1
+  have hx : ((Tile.Construction.Family.Select.evenData r.side).slots false
+      r.trace.row.bp)[r.slot.val]? =
       some r.station.sourceSlot := by
     have h : ((cbpData r.side r.odd).slots r.trace.row.b r.trace.row.bp)[r.slot.val]? =
         some r.station.sourceSlot := List.getElem?_eq_getElem r.slot.isLt
     simpa only [hD, hb0] using h
   have hlen' : 8 < ((Tile.Construction.Family.Select.evenData r.side).slots false R.bp).length := by
     simpa only [hD, hRb] using hlen
-  obtain ⟨x', hx'⟩ : ∃ x', ((Tile.Construction.Family.Select.evenData r.side).slots false R.bp)[r.slot.val]? = some x' :=
+  obtain ⟨x', hx'⟩ : ∃ x', ((Tile.Construction.Family.Select.evenData r.side).slots false
+      R.bp)[r.slot.val]? = some x' :=
     ⟨_, List.getElem?_eq_getElem (by omega)⟩
-  obtain ⟨hxx, htile⟩ := Tile.Construction.Select.PrefixGeometry.preSA_symbolic r.side r.trace.row R hs
+  obtain ⟨hxx, htile⟩ := Tile.Construction.Select.PrefixGeometry.preSA_symbolic r.side r.trace.row R
+      hs
     r.slot.val h8 _ _ hx hx'
   have hmem : x' ∈ (cbpData r.side r.odd).slots R.b R.bp := by
     rw [hD, hRb]; exact List.mem_of_getElem? hx'
-  unfold Tile.Construction.Intake.DeliveryMoves.placed Tile.Construction.Intake.DeliveryMoves.stationRaw
+  unfold Tile.Construction.Intake.DeliveryMoves.placed
+      Tile.Construction.Intake.DeliveryMoves.stationRaw
   refine List.mem_map.mpr ⟨_, List.mem_map.mpr ⟨x', hmem, rfl⟩, ?_⟩
   apply Prod.ext
   · show r.frame.place (Position.translate
-        (Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin r.side r.odd r.word.bits.length r.column.val)
+        (Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin r.side r.odd
+            r.word.bits.length r.column.val)
         x'.1) =
       r.frame.place (Position.translate
-        (Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin r.side r.odd r.word.bits.length r.column.val)
+        (Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin r.side r.odd
+            r.word.bits.length r.column.val)
         r.station.sourceSlot.1)
     rw [hxx]
-  · show Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex r.side)
+  · show Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+      r.side)
         (GlueLift.liftTile (fun l => Tile.Construction.Family.SelectSpelling.spell r.side (r.odd,l))
           ((cbpData r.side r.odd).tile
             x'.2.1 R)) =
@@ -393,7 +430,8 @@ theorem pre_take_station_mem (cert : LineageCertificate code hcode hseed G alpha
           cases ht : namedTakeB r.trace.row.s r.trace.row.b r.trace.row.bp r.trace.row.t with
           | false => rfl
           | true =>
-            obtain ⟨-, -, -, -, hb', -, -⟩ := Tile.Construction.Take.PrimeRecognition.namedTake_names _ _ _ _ ht
+            obtain ⟨-, -, -, -, hb', -, -⟩ :=
+                Tile.Construction.Take.PrimeRecognition.namedTake_names _ _ _ _ ht
             exact absurd hb' hb
         by_cases hk : r.column.val = sel.role.column.val
         · exfalso
@@ -402,12 +440,16 @@ theorem pre_take_station_mem (cert : LineageCertificate code hcode hseed G alpha
           simp only [selectedRows, C, if_neg hk]
           exact eventfree_station sel r hw hs hodd hlt hwp hev hcl
   have hst : (r.position, r.tile) ∈ Tile.Construction.Intake.DeliveryMoves.placed sel.role.frame
-      (Tile.Construction.Intake.DeliveryMoves.stationRaw sel.role.side sel.role.odd sel.role.word.bits.length
+      (Tile.Construction.Intake.DeliveryMoves.stationRaw sel.role.side sel.role.odd
+          sel.role.word.bits.length
         r.column.val (selectedRows sel C)) := by
-    have e : Tile.Construction.Intake.DeliveryMoves.stationRaw sel.role.side sel.role.odd r.word.bits.length
-        r.column.val (selectedRows sel C) = Tile.Construction.Intake.DeliveryMoves.stationRaw sel.role.side
+    have e : Tile.Construction.Intake.DeliveryMoves.stationRaw sel.role.side sel.role.odd
+        r.word.bits.length
+        r.column.val (selectedRows sel C) = Tile.Construction.Intake.DeliveryMoves.stationRaw
+            sel.role.side
         sel.role.odd sel.role.word.bits.length r.column.val (selectedRows sel C) :=
-      congrArg (fun L => Tile.Construction.Intake.DeliveryMoves.stationRaw sel.role.side sel.role.odd L
+      congrArg (fun L => Tile.Construction.Intake.DeliveryMoves.stationRaw sel.role.side
+          sel.role.odd L
         r.column.val (selectedRows sel C)) hlenw
     rcases hcases with h | ⟨hb0, h8⟩
     · have hm := mem_placed_station r 0 (Nat.zero_le _)
@@ -427,14 +469,16 @@ def chain {cert : LineageCertificate code hcode hseed G alpha} {x : Position 2}
     {u : TileType 2 (GluePort code.Label)}
     (sel : Tile.Construction.Intake.SourceSelection.SourceSelection cert x u) (bay : Fin 3) :
     List Tile.Construction.Intake.DeliveryLinks.Move :=
-  Tile.Construction.Intake.DeliveryMoves.placed sel.role.frame ((List.finRange (sel.root.content.n+12)).flatMap
+  Tile.Construction.Intake.DeliveryMoves.placed sel.role.frame
+      ((List.finRange (sel.root.content.n+12)).flatMap
     (Tile.Construction.Select.TrunkConsistent.deliveryLevelMoves sel bay))
 
 theorem fullRow_mem_chain {cert : LineageCertificate code hcode hseed G alpha} {x : Position 2}
     {u : TileType 2 (GluePort code.Label)}
     (sel : Tile.Construction.Intake.SourceSelection.SourceSelection cert x u) (bay : Fin 3)
     {m : Tile.Construction.Intake.DeliveryLinks.Move}
-    (hm : m ∈ Tile.Construction.Intake.DeliveryMoves.placed sel.role.frame (fullRow (selectedRows sel) sel.exit)) :
+    (hm : m ∈ Tile.Construction.Intake.DeliveryMoves.placed sel.role.frame
+        (fullRow (selectedRows sel) sel.exit)) :
     m ∈ chain sel bay := by
   obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hm
   have h0 : (0 : Nat) < sel.root.content.n + 11 := by omega
@@ -443,7 +487,8 @@ theorem fullRow_mem_chain {cert : LineageCertificate code hcode hseed G alpha} {
         (7 * (((0 : Nat) - (sel.root.content.n + 2) : Nat) : Int))) q.1, q.2) ∈
       Tile.Construction.Select.TrunkConsistent.deliveryLevelMoves sel bay ⟨0, by omega⟩ := by
     simp only [Tile.Construction.Select.TrunkConsistent.deliveryLevelMoves, dif_pos h0,
-      Tile.Construction.Select.TrunkConsistent.allLevelMoves, Tile.Construction.Select.TrunkConsistent.allRows, dif_pos h0',
+      Tile.Construction.Select.TrunkConsistent.allLevelMoves,
+          Tile.Construction.Select.TrunkConsistent.allRows, dif_pos h0',
       Tile.Construction.Select.TrunkConsistent.rowMoves]
     exact List.mem_map.mpr ⟨q, hq, rfl⟩
   have ht : Position.translate (Tile.Construction.Select.Select.pos 0 (17 * ((0 : Nat) : Int))
@@ -478,16 +523,20 @@ theorem station_delivery_site (cert : LineageCertificate code hcode hseed G alph
     {o : cert.history.NonseedOccurrence} {r : SelectStationRole} {c : Option EntryRef}
     (hreg : (cert.ancestry.registration o).source = .selectStation r c)
     (hsender : r.word.sender = x) :
-    ∀ a ∈ Tile.Construction.Intake.DeliveryMoves.delivery sel bay, r.position = a.1 → (r.position, r.tile) = a := by
+    ∀ a ∈ Tile.Construction.Intake.DeliveryMoves.delivery sel bay, r.position = a.1 →
+        (r.position, r.tile) = a := by
   intro a ha hpos
-  exact List.inj_on_of_nodup_map (Tile.Construction.Select.TrunkConsistent.delivery_full_positions_nodup sel bay)
-    (station_chain_mem cert sel bay hreg hsender) (Tile.Construction.Select.TrunkConsistent.delivery_subset sel bay a ha)
+  exact List.inj_on_of_nodup_map
+      (Tile.Construction.Select.TrunkConsistent.delivery_full_positions_nodup sel bay)
+    (station_chain_mem cert sel bay hreg hsender)
+        (Tile.Construction.Select.TrunkConsistent.delivery_subset sel bay a ha)
     hpos
 
 /-- The same in membership form for the delivery prefix. -/
 theorem station_mem_pre_of_delivery (cert : LineageCertificate code hcode hseed G alpha)
     {x : Position 2} {u : TileType 2 (GluePort code.Label)}
-    (sel : Tile.Construction.Intake.SourceSelection.SourceSelection cert x u) (bay : Fin 3) (fork : EntryRef)
+    (sel : Tile.Construction.Intake.SourceSelection.SourceSelection cert x u) (bay : Fin 3)
+        (fork : EntryRef)
     {o : cert.history.NonseedOccurrence} {r : SelectStationRole} {c : Option EntryRef}
     (hreg : (cert.ancestry.registration o).source = .selectStation r c)
     (hsender : r.word.sender = x) (a : Tile.Construction.Intake.DeliveryLinks.Move)

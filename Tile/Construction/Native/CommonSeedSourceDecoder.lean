@@ -27,7 +27,8 @@ open Tile.Construction.Seed.CodeBuilderSeedDecoder
 
 /-- The semantic source SEED centre emitted by the macroseed centre column. -/
 def sourceCentre : TileType 3 (GluePort String) :=
-  GlueLift.liftTile Tile.Construction.Family.Seed.normalize (Tile.Construction.Family.Seed.centre 15)
+  GlueLift.liftTile Tile.Construction.Family.Seed.normalize
+      (Tile.Construction.Family.Seed.centre 15)
 
 /-- Decode exactly the semantic source SEED centre as the target seed tile. -/
 noncomputable def sourceSeedOf (code : CanonicalTargetCode 2)

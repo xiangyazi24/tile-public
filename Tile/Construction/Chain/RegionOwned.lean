@@ -17,7 +17,8 @@ public import Tile.Construction.Model.ServiceSeam
 
 P7 reads `p7Region S W' C M I` (chain frame = consumer frame, Q6SER first `LU`
 at `(-1,1,1)`).  The intake of edge `e` places chain cell `q` at
-`laneCell n e q` (= `Tile.Construction.Model.ServiceSeam.recvCell n e q`), in the destination's cube.
+`laneCell n e q` (= `Tile.Construction.Model.ServiceSeam.recvCell n e q`), in the destination's
+cube.
 
 **Negative: `p7Region` is not inside the intake writer's owned cells.**
 The gate `(-1,1,0)` is the `-z` neighbour of the reader, so it is in the halo of
@@ -82,7 +83,8 @@ structure InLaneBox (n C K : ℕ) (q : Position 3) : Prop where
 
 /-- The scale facts: `H = 17h + 170` and `17h ≥ 32L + 501`. -/
 theorem scale_facts (n : ℕ) :
-    Tile.Construction.Model.Repr.halfScale n = 17 * hz n + 170 ∧ 32 * Lz n + 501 ≤ 17 * hz n ∧ 0 ≤ Lz n ∧
+    Tile.Construction.Model.Repr.halfScale n = 17 * hz n + 170 ∧ 32 * Lz n + 501 ≤ 17 * hz n ∧ 0 ≤
+        Lz n ∧
       0 ≤ hz n := by
   have hH := Tile.Construction.Chain.RetentionHome.halfScale_eq n
   have hW := Tile.Construction.Chain.RetentionSeedLayout.half_ge_width n
@@ -99,15 +101,18 @@ theorem box_inCube {n C K : ℕ} {q : Position 3} (hb : InLaneBox n C K q) (s : 
 
 /-- **`recv_home`**: a lane-box cell lies in the destination's block. -/
 theorem deep_home {n C K : ℕ} {q : Position 3} (hb : InLaneBox n C K q) (e : Edge) :
-    blockIndex (Tile.Construction.Model.Repr.blockScale n) (laneCell n e q) = slice.embed (destination e) :=
+    blockIndex (Tile.Construction.Model.Repr.blockScale n) (laneCell n e q) =
+        slice.embed (destination e) :=
   laneCell_blockIndex n e (box_inCube hb e.2)
 
 /-- Two cube offsets agree only for the same block and the same offset. -/
 theorem at_eq_of_inCube {n : ℕ} {D D' : Position 3} {w w' : Pt}
-    (hw : InCube (Tile.Construction.Model.Repr.halfScale n) w) (hw' : InCube (Tile.Construction.Model.Repr.halfScale n) w')
+    (hw : InCube (Tile.Construction.Model.Repr.halfScale n) w)
+        (hw' : InCube (Tile.Construction.Model.Repr.halfScale n) w')
     (h : at_ n D w = at_ n D' w') : D = D' ∧ w = w' := by
   have hD : D = D' := by
-    rw [← Tile.Construction.Chain.RetentionCommit.blockIndex_at n D hw, h, Tile.Construction.Chain.RetentionCommit.blockIndex_at n D' hw']
+    rw [← Tile.Construction.Chain.RetentionCommit.blockIndex_at n D hw, h,
+        Tile.Construction.Chain.RetentionCommit.blockIndex_at n D' hw']
   subst hD
   refine ⟨rfl, ?_⟩
   rw [← centred_at n D w, h, centred_at]
@@ -116,7 +121,8 @@ theorem at_eq_of_inCube {n : ℕ} {D D' : Position 3} {w w' : Pt}
 
 /-- **Depth of a deep lane cell**: at least `123` from every face. -/
 theorem deep_depth {n C K : ℕ} {q : Position 3} (hb : InLaneBox n C K q) (hy : 9 ≤ q 1)
-    (s : Side) (f : Fin 4) : 123 ≤ depthOf (Tile.Construction.Model.Repr.halfScale n) f (lanePt n s q) := by
+    (s : Side) (f : Fin 4) : 123 ≤ depthOf (Tile.Construction.Model.Repr.halfScale n) f
+        (lanePt n s q) := by
   obtain ⟨hH, hhL, hL, hh⟩ := scale_facts n
   have := hb.hC; have := hb.hK; have := hb.x_lo; have := hb.x_hi
   have := hb.y_hi

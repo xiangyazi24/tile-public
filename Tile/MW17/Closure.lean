@@ -111,8 +111,8 @@ set_option relaxedAutoImplicit false
 /-!
 # MW17Closure: root of the MW17 thm_6_1 closure
 
-Imports the statement `CapA_Thm61` (`MW17.thm_6_1`, the repaired shape form at `10 |U|`) and every node module of the
-formalization (drafts/, port/, port-f/), so that `lake build` compiles all of them.
-Generated sources live under `src/` (see scripts/materialize.sh); this file is
+Imports the statement `CapA_Thm61` (`MW17.thm_6_1`, the repaired shape form at `10 |U|`) and every
+node module of the formalization (drafts/, port/, port-f/), so that `lake build` compiles all of
+them. Generated sources live under `src/` (see scripts/materialize.sh); this file is
 `MW17Closure.lean.txt` in the repository.
 -/

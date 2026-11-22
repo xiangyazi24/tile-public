@@ -11,8 +11,8 @@ import Tile.Construction.Intake.OwnIntakeRet
 # The geometry of the delivery prefix
 
 `docs/r5-transport-proof.md` §2.4 (Step E, LanePlace, TdnFrameLanding, `head_cube`), review
-the source analysis §8.2–8.3. All facts are about the installed layout maps (`laneCell`, `place`, the chain
-legs); no state, stock or label enumeration.
+the source analysis §8.2–8.3. All facts are about the installed layout maps (`laneCell`, `place`,
+the chain legs); no state, stock or label enumeration.
 
 * **LanePlace** `firstFrame_place`: a receiver context's first native frame places every local
   point at its lane cell, `c.firstFrame.place v = c.place v`.
@@ -37,8 +37,10 @@ set_option autoImplicit false
 namespace Tile.Construction.Intake.DeliveryGeometry
 
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Prefix.Source Tile.Construction.Passes.Out.OutgoingEnvelope Tile.Construction.Passes.Out.OutgoingLegs
-open Tile.Construction.Passes.Out.OutgoingSource (Occurrence RunContext SourcePiece NativeFrame HandoffTarget)
+open Tile.Construction.Prefix.Source Tile.Construction.Passes.Out.OutgoingEnvelope
+open Tile.Construction.Passes.Out.OutgoingLegs
+open Tile.Construction.Passes.Out.OutgoingSource (Occurrence RunContext SourcePiece NativeFrame
+    HandoffTarget)
 open Tile.Construction.Passes.Out.OutgoingSource.Dispatch (Root)
 open Tile.Construction.Passes.Fan.StructuralWord (chainId)
 open Tile.Construction.Chain.RetentionHome (Leg Lz hz)
@@ -63,9 +65,12 @@ theorem firstFrame_place (c : ReceiverContext code) (v : Position 3) :
 
 /-- **`head_cube`**: the HEAD reader site of side `side` of `y` is in the cube of `y`. -/
 theorem head_cube (y : Position 2) (side : Fin 4) :
-    Tile.Construction.Progress.FiniteEnvelope.InCube code y (Tile.Construction.Progress.CaseNoHead.headSite code.tiles.length y side) := by
-  unfold Tile.Construction.Progress.FiniteEnvelope.InCube Tile.Construction.Progress.CaseNoHead.headSite
-  rw [Tile.Construction.Intake.Lane.laneCell_reader _ _ rfl rfl rfl, Tile.Construction.Model.ServiceInstallLayout.readerCell_blockIndex]
+    Tile.Construction.Progress.FiniteEnvelope.InCube code y
+        (Tile.Construction.Progress.CaseNoHead.headSite code.tiles.length y side) := by
+  unfold Tile.Construction.Progress.FiniteEnvelope.InCube
+      Tile.Construction.Progress.CaseNoHead.headSite
+  rw [Tile.Construction.Intake.Lane.laneCell_reader _ _ rfl rfl rfl,
+      Tile.Construction.Model.ServiceInstallLayout.readerCell_blockIndex]
   rw [show ((incoming y side).1, (incoming y side).2) = incoming y side from rfl,
     (Tile.Construction.Model.ServiceInstallLayout.destination_incoming y side).1]
 
@@ -102,7 +107,8 @@ membership of `t` in the binding set of `u` across `segDir e'`, `e'` the side of
 theorem bondSide (hcode : code.Valid) (t u : TileType 2 (GluePort code.Label)) (e : Direction 2)
     (e' : Fin 4) (he : sideStep e' = -e.step) (ht : t ∈ (code.system hcode).tileSet)
     (hb : 0 < bondStrength (code.system hcode).glue.interactionLaw t u e) :
-    t ∈ Tile.Construction.Encoding.SideEncoder.bindingSet code hcode u (Tile.Construction.Select.CarriedWordSelection.segDir e') := by
+    t ∈ Tile.Construction.Encoding.SideEncoder.bindingSet code hcode u
+        (Tile.Construction.Select.CarriedWordSelection.segDir e') := by
   rw [segDir_of_sideStep e e' he]
   exact (Tile.Construction.Encoding.SideEncoder.mem_bindingSet_iff code hcode u e t).2 ⟨ht, hb⟩
 
@@ -125,39 +131,51 @@ theorem exitSide_injective (w : Fin 4) : Function.Injective (exitSide w) := by
 
 /-- **The landing of the last TDN pass**: one pass `(0, 17, -7)` past the last TDN pass of the
 chain `k = chainId bay` is the point `rot (-32L-17, 17h+284, 0) k`. -/
-theorem tdn_landing (n : ℕ) (bay : Fin 3) {idx : ℕ} (h : idx < len bay) (hs : segAt bay idx = .tdn) :
+theorem tdn_landing (n : ℕ) (bay : Fin 3) {idx : ℕ} (h : idx < len bay)
+    (hs : segAt bay idx = .tdn) :
     (legAt n bay idx).place (legAt n bay idx).hi (0, 17, -7) =
       Tile.Construction.Model.Scale.rot (-32 * Lz n - 17, 17 * hz n + 284, 0) (chainId bay) := by
   legcases bay idx h <;>
-    simp only [Leg.place, Tile.Construction.Model.Scale.rot, Tile.Construction.Model.Scale.px, chainId,
+    simp only [Leg.place, Tile.Construction.Model.Scale.rot, Tile.Construction.Model.Scale.px,
+        chainId,
       Tile.Construction.Chain.Footprint.T1, Tile.Construction.Chain.Footprint.T33] <;>
     refine Prod.ext ?_ (Prod.ext ?_ ?_) <;> simp [Tile.Construction.Model.Scale.rot1] <;> ring
 
 /-- The lane cell of edge `(b, e')` at the origin, as a block placement of `b` on side `e'`. -/
 theorem laneCell_zero (n : ℕ) (b : Position 2) (e' : Fin 4) :
     Tile.Construction.Intake.Lane.laneCell n (b, e') 0 =
-      Tile.Construction.Chain.RetentionHome.place n (Tile.Construction.Encoding.GridLayout.slice.embed b) e'.val
+      Tile.Construction.Chain.RetentionHome.place n
+          (Tile.Construction.Encoding.GridLayout.slice.embed b) e'.val
         (-32 * Lz n - 17, 17 * hz n + 284, 0) := by
-  have h := Tile.Construction.Family.FamNativeIntake.laneCell_translate n (b, e') (Tile.Construction.Chain.RetentionHome.vec (1, -1, 0))
+  have h := Tile.Construction.Family.FamNativeIntake.laneCell_translate n (b, e')
+      (Tile.Construction.Chain.RetentionHome.vec (1, -1, 0))
     (Tile.Checker.TreeStock.pos (-1) 1 0)
   have h0 : Position.translate (Tile.Construction.Chain.RetentionHome.vec (1, -1, 0))
       (Tile.Checker.TreeStock.pos (-1) 1 0) = 0 := by
     funext k; fin_cases k <;> simp [Position.translate, Tile.Construction.Chain.RetentionHome.vec,
       Tile.Checker.TreeStock.pos]
-  rw [h0, Tile.Construction.Intake.Lane.laneCell_gate (q := Tile.Checker.TreeStock.pos (-1) 1 0) _ _ rfl rfl rfl] at h
+  rw [h0, Tile.Construction.Intake.Lane.laneCell_gate (q := Tile.Checker.TreeStock.pos (-1) 1 0) _ _
+      rfl rfl rfl] at h
   rw [h]
-  have hp : Tile.Construction.Chain.RetentionHome.place n (Tile.Construction.Encoding.GridLayout.slice.embed b) e'.val
+  have hp : Tile.Construction.Chain.RetentionHome.place n
+      (Tile.Construction.Encoding.GridLayout.slice.embed b) e'.val
         (-32 * Lz n - 17, 17 * hz n + 284, 0) =
-      Position.translate (Tile.Construction.Chain.RetentionHome.place n (Tile.Construction.Encoding.GridLayout.slice.embed b) e'.val
+      Position.translate (Tile.Construction.Chain.RetentionHome.place n
+          (Tile.Construction.Encoding.GridLayout.slice.embed b) e'.val
         (-32 * Lz n - 18, 17 * hz n + 285, 0))
-        (Tile.Construction.Chain.RetentionHome.vec (Tile.Construction.Model.Scale.rot (1, -1, 0) e'.val)) := by
+        (Tile.Construction.Chain.RetentionHome.vec (Tile.Construction.Model.Scale.rot (1, -1, 0)
+            e'.val)) := by
     have he : ((-32 * Lz n - 17, 17 * hz n + 284, 0) : Tile.Construction.Model.Scale.Pt) =
-        (((-32 * Lz n - 18, 17 * hz n + 285, 0) : Tile.Construction.Model.Scale.Pt).1 + ((1, -1, 0) : Tile.Construction.Model.Scale.Pt).1,
-          ((-32 * Lz n - 18, 17 * hz n + 285, 0) : Tile.Construction.Model.Scale.Pt).2.1 + ((1, -1, 0) : Tile.Construction.Model.Scale.Pt).2.1,
-          ((-32 * Lz n - 18, 17 * hz n + 285, 0) : Tile.Construction.Model.Scale.Pt).2.2 + ((1, -1, 0) : Tile.Construction.Model.Scale.Pt).2.2) := by
+        (((-32 * Lz n - 18, 17 * hz n + 285, 0) : Tile.Construction.Model.Scale.Pt).1 +
+            ((1, -1, 0) : Tile.Construction.Model.Scale.Pt).1,
+          ((-32 * Lz n - 18, 17 * hz n + 285, 0) : Tile.Construction.Model.Scale.Pt).2.1 +
+              ((1, -1, 0) : Tile.Construction.Model.Scale.Pt).2.1,
+          ((-32 * Lz n - 18, 17 * hz n + 285, 0) : Tile.Construction.Model.Scale.Pt).2.2 +
+              ((1, -1, 0) : Tile.Construction.Model.Scale.Pt).2.2) := by
       refine Prod.ext ?_ (Prod.ext ?_ ?_) <;> simp only <;> ring
     rw [he, Tile.Construction.Passes.Out.OutgoingFrames.place_add]
-  rw [hp, Tile.Construction.Model.ServiceInstallLayout.gateCell, Tile.Construction.Model.ServiceInstallLayout.landing12_eq,
+  rw [hp, Tile.Construction.Model.ServiceInstallLayout.gateCell,
+      Tile.Construction.Model.ServiceInstallLayout.landing12_eq,
     Tile.Construction.Passes.Out.OutgoingFrames.vec_rot, Nat.mod_eq_of_lt e'.isLt]
   show _ + _ = _ + _
   rw [add_comm]
@@ -168,19 +186,22 @@ block `b`, side `s`, is the lane frame of the edge `(b, e')`, `e' = (chainId bay
 theorem tdnFrameLanding (n : ℕ) (b : Position 2) (s : ℕ) (bay : Fin 3) {idx : ℕ}
     (h : idx < len bay) (hs : segAt bay idx = .tdn) (e' : Fin 4)
     (he : e'.val = (chainId bay + s) % 4) :
-    (Tile.Construction.Passes.Out.OutgoingFrames.legFrame n (Tile.Construction.Encoding.GridLayout.slice.embed b) s (legAt n bay idx)
+    (Tile.Construction.Passes.Out.OutgoingFrames.legFrame n
+        (Tile.Construction.Encoding.GridLayout.slice.embed b) s (legAt n bay idx)
         (legAt n bay idx).hi).shift (Tile.Checker.TreeStock.pos 0 17 (-7)) =
       ⟨Tile.Construction.Intake.Lane.laneCell n (b, e') 0, e'⟩ := by
   have hj := Tile.Construction.Transport.ReceiverGeometry.tdn_leg_j n bay h hs
   refine Tile.Construction.Passes.Out.OutgoingFrames.frame_ext ?_ ?_
   · show (Tile.Construction.Passes.Out.OutgoingFrames.legFrame _ _ _ _ _).place _ = _
     rw [Tile.Construction.Passes.Out.OutgoingFrames.legFrame_place, laneCell_zero]
-    have hpt : Tile.Construction.Passes.Out.OutgoingFrames.ptOf (Tile.Checker.TreeStock.pos 0 17 (-7)) = (0, 17, -7) := rfl
+    have hpt : Tile.Construction.Passes.Out.OutgoingFrames.ptOf
+        (Tile.Checker.TreeStock.pos 0 17 (-7)) = (0, 17, -7) := rfl
     rw [hpt, tdn_landing n bay h hs]
     unfold Tile.Construction.Chain.RetentionHome.place
     funext k
     congr 2
-    rw [Tile.Construction.Passes.Out.OutgoingFrames.rot_rot, Tile.Construction.Passes.Out.OutgoingFrames.rot_mod _ (chainId bay + s),
+    rw [Tile.Construction.Passes.Out.OutgoingFrames.rot_rot,
+        Tile.Construction.Passes.Out.OutgoingFrames.rot_mod _ (chainId bay + s),
       Tile.Construction.Passes.Out.OutgoingFrames.rot_mod _ e'.val, he, Nat.mod_mod]
   · apply Fin.ext
     show ((legAt n bay idx).j + s) % 4 = e'.val

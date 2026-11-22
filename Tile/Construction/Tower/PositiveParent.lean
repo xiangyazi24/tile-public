@@ -10,11 +10,11 @@ import Tile.Construction.Invariant.ParentPresent
 # Positive parents exist (Lemma PP)
 
 `docs/r5-sender-fibre-proof.md` §2.2 (E1).  Every nonseed occurrence of every history has a
-`PositiveParent`: its finite past enables it (`Tile.Construction.Invariant.ParentPresent.past_canAttach`), so some
-neighbour bonds positively (`System.exists_supporting_neighbour`, any positive temperature).
-That neighbour is a seed atom or an earlier placement of the past run
-(`PlacementRun.start_value_or_exists_placement`), which `lookup_of_mem_before` names by an
-earlier rank of the same history.
+`PositiveParent`: its finite past enables it
+(`Tile.Construction.Invariant.ParentPresent.past_canAttach`), so some neighbour bonds positively
+(`System.exists_supporting_neighbour`, any positive temperature). That neighbour is a seed atom or
+an earlier placement of the past run (`PlacementRun.start_value_or_exists_placement`), which
+`lookup_of_mem_before` names by an earlier rank of the same history.
 
 This discharges the hypothesis `Tile.Construction.Tower.BirthChain.PositiveParentExists`.
 -/
@@ -24,10 +24,13 @@ set_option autoImplicit false
 namespace Tile.Construction.Tower.PositiveParent
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Invariant.ParentPresent
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Invariant.ParentPresent
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
   {finish : (simulator code hcode hseed).State}
@@ -76,7 +79,8 @@ theorem positiveParent_nonempty (history : SourceHistory code hcode hseed finish
       neighbour, hlook, hm⟩, direction, rfl, hpos⟩⟩
 
 /-- `Tile.Construction.Tower.BirthChain.PositiveParentExists` holds. -/
-theorem positiveParentExists : Tile.Construction.Tower.BirthChain.PositiveParentExists code hcode hseed :=
+theorem positiveParentExists : Tile.Construction.Tower.BirthChain.PositiveParentExists code hcode
+    hseed :=
   fun _ history c => positiveParent_nonempty history c
 
 #print axioms lookup_of_mem_before

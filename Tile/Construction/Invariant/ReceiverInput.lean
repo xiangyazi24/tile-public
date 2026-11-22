@@ -37,23 +37,31 @@ namespace Tile.Construction.Invariant.ReceiverInput
 
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
 open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
-open Tile.Construction.Passes.Out.OutgoingSource (Occurrence SourcePiece RunContext RunKind WordVersion NativeFrame
+open Tile.Construction.Passes.Out.OutgoingSource (Occurrence SourcePiece RunContext RunKind
+    WordVersion NativeFrame
   Engine HandoffTarget)
 
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 /-! ## 1. TDN passes copy their word -/
 
 private theorem tdn_bitRun (j : Tile.Construction.Passes.Tdn.Core.Pass) :
     ∀ w : List Bool,
-      Tile.Construction.Passes.Out.OutgoingSource.bitRun (Engine.delta (.tdn j)) (Engine.initial (.tdn j)) w =
+      Tile.Construction.Passes.Out.OutgoingSource.bitRun (Engine.delta (.tdn j))
+          (Engine.initial (.tdn j)) w =
         (w, Engine.initial (.tdn j))
   | [] => rfl
   | b :: w => by
@@ -85,7 +93,8 @@ theorem handoff_q6 {piece : SourcePiece} {frame : NativeFrame} {word : WordVersi
         rw [← h.1]
         simp only [WordVersion.write, SourcePiece.output, tdn_output]
   | travelRoute w p mode key live =>
-      simp only [SourcePiece.handoff, Tile.Construction.Passes.Out.OutgoingSource.travelReceiver] at h
+      simp only [SourcePiece.handoff, Tile.Construction.Passes.Out.OutgoingSource.travelReceiver]
+          at h
       split at h <;> simp at h
   | delayNew run deposit =>
       simp only [SourcePiece.handoff] at h
@@ -105,7 +114,8 @@ theorem handoff_tdn {piece : SourcePiece} {frame : NativeFrame} {ctx : RunContex
     {j : Fin 12} {p : Bool} (hk : ctx.kind = .tdn j p) :
     (∃ (w : WordVersion) (pass : Fin 12) (q : Bool),
         piece = .tdnRoute w pass q ∧ ctx.word.bits = w.bits) ∨
-    (∃ (w : WordVersion) (par : Tile.Construction.Passes.Delay.Control.Parity) (mode : Tile.Construction.Travel.TrvKey.Mode)
+    (∃ (w : WordVersion) (par : Tile.Construction.Passes.Delay.Control.Parity)
+        (mode : Tile.Construction.Travel.TrvKey.Mode)
         (key : Tile.Construction.Travel.TrvKey.Key)
         (live : Tile.Construction.Travel.TrvControl.finalKey
           (Engine.finalState (.travel mode) w.bits) = some (.live key)),
@@ -125,7 +135,8 @@ theorem handoff_tdn {piece : SourcePiece} {frame : NativeFrame} {ctx : RunContex
   | travelRoute w par mode key live =>
       right
       refine ⟨w, par, mode, key, live, rfl, ?_⟩
-      simp only [SourcePiece.handoff, Tile.Construction.Passes.Out.OutgoingSource.travelReceiver] at h
+      simp only [SourcePiece.handoff, Tile.Construction.Passes.Out.OutgoingSource.travelReceiver]
+          at h
       split at h
       · simp only [Option.some.injEq, HandoffTarget.outgoing.injEq] at h
         rw [← h.1] at hk
@@ -208,7 +219,8 @@ private theorem not_pending_tdn {parent child : Occurrence} {j : Fin 12} {p : Bo
       cases hb : parent.source <;> simp only [hb] at hpend
 
 /-- A FAN-to-OUT join enters an OUT station, never a TDN pass. -/
-private theorem not_dispatch_tdn {parent : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence}
+private theorem not_dispatch_tdn
+    {parent : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence}
     {child : Occurrence} {j : Fin 12} {p : Bool}
     (hk : child.source.context.kind = .tdn j p) :
     ¬ Tile.Construction.Passes.Out.OutgoingSource.Dispatch.OutgoingJoin parent child := by
@@ -219,7 +231,8 @@ private theorem not_dispatch_tdn {parent : Tile.Construction.Passes.Out.Outgoing
   · exact hjoin
 
 /-- Within a TDN pass, every nonserial join keeps the same word and pass. -/
-private theorem pieceJoin_tdn {before after : SourcePiece} (hjoin : Tile.Construction.Passes.Out.OutgoingSource.PieceJoin before after)
+private theorem pieceJoin_tdn {before after : SourcePiece}
+    (hjoin : Tile.Construction.Passes.Out.OutgoingSource.PieceJoin before after)
     {j : Fin 12} {p : Bool} (hk : after.context.kind = .tdn j p) :
     before.context.kind = .tdn j p ∧ before.context.word = after.context.word := by
   cases hjoin <;> simp_all [SourcePiece.context]
@@ -243,7 +256,8 @@ route occurrence, handing off to TDN, wrote exactly these bits. -/
 def TravelOrigin (ancestry : AuthenticatedAncestry raw) (child : history.NonseedOccurrence)
     (bits : List Bool) : Prop :=
   ∃ (origin : history.NonseedOccurrence) (tr : Occurrence) (w : WordVersion)
-    (par : Tile.Construction.Passes.Delay.Control.Parity) (mode : Tile.Construction.Travel.TrvKey.Mode)
+    (par : Tile.Construction.Passes.Delay.Control.Parity)
+        (mode : Tile.Construction.Travel.TrvKey.Mode)
     (key : Tile.Construction.Travel.TrvKey.Key)
     (live : Tile.Construction.Travel.TrvControl.finalKey
       (Engine.finalState (.travel mode) w.bits) = some (.live key)),
@@ -313,7 +327,8 @@ def SeedAnchored (context : ReceiverContext code) : Prop :=
   ∃ anchor : SeedQ6Anchor code hcode hseed,
     context.original = seedQ6Word code hcode hseed anchor.branch ∧
     context.receiver = seedQ6Receiver code hseed anchor.branch ∧
-    context.side = Tile.Construction.Model.ServiceInstallLayout.opp (Tile.Construction.Seed.MacroSeedLane.sideIdx anchor.branch)
+    context.side = Tile.Construction.Model.ServiceInstallLayout.opp
+        (Tile.Construction.Seed.MacroSeedLane.sideIdx anchor.branch)
 
 /-- **The actual input of a registered receiver.**  Its original word is the literal
 word of an exposed native seed anchor, or the output of an actual strictly earlier

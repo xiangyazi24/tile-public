@@ -24,10 +24,10 @@ import Tile.Construction.Family.OwnedFrame
 # Whole-U* outgoing contacts of every odd working-reset role
 
 The final fork of a completed odd Q6SER station hands to the working-reset head
-(`Tile.Construction.Prefix.StationContact.positive_contact`, third alternative).  This module proves the
-outgoing law of the whole working reset (`Tile.Construction.Prefix.WorkingReset.family`: the five serial
-phases tail, lowerFirst, lowerMiddle, west, head and the two reset forks), in every installed
-frame `turn`:
+(`Tile.Construction.Prefix.StationContact.positive_contact`, third alternative).  This module proves
+the outgoing law of the whole working reset (`Tile.Construction.Prefix.WorkingReset.family`: the
+five serial phases tail, lowerFirst, lowerMiddle, west, head and the two reset forks), in every
+installed frame `turn`:
 
 * `positive_contact`: **every positive contact of the framed role `tile turn (faces r)` with
   ANY tile of the actual repaired stock U* is on the role's designated input face
@@ -35,14 +35,15 @@ frame `turn`:
   opposite face (`ResetChild`), or (last head tile only, on its `zm` output) with the framed
   periodic-return entrance on its `zp` input.**
 
-The U5 step is `Tile.Construction.Chain.Platform.platform_core` (every installed receiver of a CHAIN label
-is a Z10B core tile), then the exact core fibres: the private working-reset namespace
+The U5 step is `Tile.Construction.Chain.Platform.platform_core` (every installed receiver of a CHAIN
+label is a Z10B core tile), then the exact core fibres: the private working-reset namespace
 (`CoreWorkingReset.actual_core_reset_fibre_eq`) and the direct-return head seam (odd
 stations, seal and PROBE excluded here, Return entrance from
 `WorkingResetFibres.reset_return_head_fibre`).  Frames are separated by closed labels
 (`Tile.Construction.Labels.SourceLabelGrammar.frame_eq_of_unframed`).  N is excluded by the new-tile
-boundary/fresh trichotomy with the DELAY query separation (`Tile.Construction.Passes.Delay.DepositPrefixForeign.Head`).
-Each output fibre is one of the earlier draft's source fibres (`edge_family_fibre`, the boundary fibres).
+boundary/fresh trichotomy with the DELAY query separation
+(`Tile.Construction.Passes.Delay.DepositPrefixForeign.Head`). Each output fibre is one of the
+earlier draft's source fibres (`edge_family_fibre`, the boundary fibres).
 
 The roles are also in U5 and U* (`frame_mem_U5`, `frame_mem_star`).
 
@@ -59,16 +60,20 @@ open Tile.Construction.Prefix.WorkingReset
 open Tile.Construction.Prefix.Stitch (ResetPhase points)
 open Tile.Construction.Family.OwnedFrame (turnJ turnJ_opp tile_face tile_face_opp)
 open Tile.Construction.Passes.Delay.Control Tile.Construction.Passes.Delay.DepositRepairStock
-open Tile.Construction.Passes.Delay.DepositRepairInternal Tile.Construction.Passes.Delay.DepositPrefixForeign
+open Tile.Construction.Passes.Delay.DepositRepairInternal
+open Tile.Construction.Passes.Delay.DepositPrefixForeign
 open Tile.Construction.Labels.SourceLabelGrammar (Closed)
 open Tile.Construction.Family.ProbeTailChainPrivateClass (ChainCls)
 
 open Tile.Construction.Prefix.Return (xm xp ym yp zm zp)
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
   starInventory E N Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
-  Tile.Construction.Passes.Delay.DepositRepairLabels.M Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+  Tile.Construction.Passes.Delay.DepositRepairLabels.M
+      Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
 
 /-! ## 0. The framed roles and their installation -/
 
@@ -76,14 +81,16 @@ attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Cons
 def frameRole (turn : Fin 4) (r : ResetRole) : PhysicalTile 3 String :=
   Tile.Construction.Frames.Frozen.tile turn (faces r)
 
-theorem faces_mem_base (r : ResetRole) : faces r ∈ Tile.Construction.FrameZero.Z10BStructural.base.stock := by
+theorem faces_mem_base (r : ResetRole) : faces r ∈
+    Tile.Construction.FrameZero.Z10BStructural.base.stock := by
   rw [Tile.Construction.FrameZero.Z10BStructural.mem_base_stock]
   right; right
   rw [Tile.Construction.FrameZero.Core.coreFamily]
   simp only [Tile.Construction.Family.Family.stock_union, Finset.mem_union]
   right; left
   have h : faces r ∈ recipe.family.stock := by
-    rw [Tile.Construction.Prefix.Index.Recipe.family_stock, Tile.Construction.Prefix.Index.Recipe.mem_stock_iff]
+    rw [Tile.Construction.Prefix.Index.Recipe.family_stock,
+        Tile.Construction.Prefix.Index.Recipe.mem_stock_iff]
     exact ⟨r, rfl⟩
   exact h
 
@@ -96,7 +103,8 @@ private theorem mem_of_family (I : Tile.Construction.Family.Inventory String) (f
 the P5 seam repair). -/
 theorem frame_mem_U5 (turn : Fin 4) (r : ResetRole) :
     frameRole turn r ∈ Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock := by
-  have h : frameRole turn r ∈ ((Tile.Construction.Frames.Frozen.family turn Tile.Construction.FrameZero.Z10BStructural.base).map
+  have h : frameRole turn r ∈ ((Tile.Construction.Frames.Frozen.family turn
+      Tile.Construction.FrameZero.Z10BStructural.base).map
       Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll).stock := by
     rw [Tile.Construction.Family.Family.stock_map]
     refine Finset.mem_image.mpr ⟨Tile.Construction.Frames.Frozen.tile turn (faces r), ?_,
@@ -104,8 +112,10 @@ theorem frame_mem_U5 (turn : Fin 4) (r : ResetRole) :
     rw [Tile.Construction.Frames.Frozen.stock_family]
     exact Finset.mem_image_of_mem _ (faces_mem_base r)
   unfold Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
-  exact mem_of_family (Tile.Construction.FrameZero.ApexSeamRepair.mapInventory Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll
-    Tile.Construction.Labels.Inventory.r5Inventory) (Tile.Construction.Labels.Inventory.Fam.z10b turn) _ h
+  exact mem_of_family (Tile.Construction.FrameZero.ApexSeamRepair.mapInventory
+      Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll
+    Tile.Construction.Labels.Inventory.r5Inventory) (Tile.Construction.Labels.Inventory.Fam.z10b
+        turn) _ h
 
 
 /-! ## 1. E and N exclusion for a label with a DELAY-separating head -/
@@ -113,14 +123,16 @@ theorem frame_mem_U5 (turn : Fin 4) (r : ResetRole) :
 theorem head_ne_query {L : String} (hH : Head L) (turn : Fin 4)
     (μ : Mode) (p : Tile.Construction.Passes.Delay.Control.Parity) (g : String)
     (hg : ForeignQuery μ p g) (j : Fin 4) :
-    Tile.Construction.Frames.Frozen.label turn L ≠ Tile.Construction.Family.F0DelayTagged.render (g,j) :=
+    Tile.Construction.Frames.Frozen.label turn L ≠ Tile.Construction.Family.F0DelayTagged.render
+        (g,j) :=
   (hH.frame turn).ne_query (foreign_query_rendered μ p g hg j)
 
 /-- A frozen tile all of whose faces have a separating head is not a DELAY excursion tile. -/
 theorem frozen_not_E (t : PhysicalTile 3 String) (ht : ∀ d l, t d = some l → Head l)
     (turn : Fin 4) : Tile.Construction.Frames.Frozen.tile turn t ∉ E := by
   intro hE
-  obtain ⟨e,μ,p,ph,bit,first,final,n,j,hface⟩ := Tile.Construction.Passes.Delay.DepositSignature.E_has_dlyx _ hE
+  obtain ⟨e,μ,p,ph,bit,first,final,n,j,hface⟩ :=
+      Tile.Construction.Passes.Delay.DepositSignature.E_has_dlyx _ hE
   rw [Tile.Construction.Frames.Frozen.tile_apply] at hface
   obtain ⟨g,hg,hspell⟩ := Option.map_eq_some_iff.mp hface
   exact head_ne_query (ht _ g hg) turn μ p _
@@ -128,8 +140,10 @@ theorem frozen_not_E (t : PhysicalTile 3 String) (ht : ∀ d l, t d = some l →
 
 theorem head_ne_final {L : String} (hH : Head L) (turn : Fin 4)
     (a : Params) (j : Fin 4) (d : Direction 3) (lab : Tile.Construction.Passes.Delay.Core.Label)
-    (hf : Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixFinal a.1 a.2.1 (key a) = some (d,lab)) :
-    Tile.Construction.Frames.Frozen.label turn L ≠ Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered lab j := by
+    (hf : Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixFinal a.1 a.2.1 (key a) =
+        some (d,lab)) :
+    Tile.Construction.Frames.Frozen.label turn L ≠
+        Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered lab j := by
   obtain ⟨ph,bit,first,final,hkey⟩ := key_deposit a
   rw [hkey] at hf
   cases final with
@@ -165,16 +179,19 @@ theorem N_no_head {L : String} (hH : Head L) (turn : Fin 4) (y : PhysicalTile 3 
   · have hold : y ∈ Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock := by
       rw [Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock]
       exact Finset.mem_union_right _ hy
-    exact Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered_ne_old_face (fields a n) j
+    exact Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered_ne_old_face (fields a n)
+        j
       y hold dy _ hyl hfresh.symm
   · exact head_ne_final hH turn a j d lab hf hspell
 
 /-! ## 2. Closed labels and frame separation -/
 
-theorem closed_lit {s : String} (h : Tile.Construction.Labels.SourceLabelGrammar.lastChar s = some ']') : Closed s := h
+theorem closed_lit {s : String} (h : Tile.Construction.Labels.SourceLabelGrammar.lastChar s =
+    some ']') : Closed s := h
 
 theorem namespaceReset_closed (l : String) : Closed (namespaceReset l) :=
-  Tile.Construction.Labels.SourceLabelGrammar.lastChar_append ("c43-r1-Q6SER-working-reset[" ++ l) (b := "]")
+  Tile.Construction.Labels.SourceLabelGrammar.lastChar_append ("c43-r1-Q6SER-working-reset[" ++ l)
+      (b := "]")
     (by decide)
 
 theorem resetEntry_closed : Closed resetEntry := closed_lit (by decide)
@@ -280,15 +297,18 @@ theorem faces_closed (r : ResetRole) (e : Direction 3) (l : String)
 
 theorem family_closed (u : PhysicalTile 3 String) (hu : u ∈ family.stock) (e : Direction 3)
     (l : String) (h : u e = some l) : Closed l := by
-  obtain ⟨r, rfl, _⟩ := (mem_fibre_iff e l u).mp (Tile.Construction.Family.Family.mem_fibre.mpr ⟨hu, h⟩)
+  obtain ⟨r, rfl, _⟩ := (mem_fibre_iff e l u).mp (Tile.Construction.Family.Family.mem_fibre.mpr
+      ⟨hu, h⟩)
   exact faces_closed r e l h
 
-theorem return_closed (u : PhysicalTile 3 String) (hu : u ∈ Tile.Construction.Prefix.Return.family.stock)
+theorem return_closed (u : PhysicalTile 3 String) (hu : u ∈
+    Tile.Construction.Prefix.Return.family.stock)
     (e : Direction 3) (l : String) (h : u e = some l) : Closed l := by
   change u ∈ Tile.Construction.Prefix.Return.recipe.family.stock at hu
   rw [Tile.Construction.Prefix.Index.Recipe.family_stock] at hu
   obtain ⟨r, rfl⟩ := (Tile.Construction.Prefix.Return.mem_stock_iff u).mp hu
-  change (Tile.Construction.Prefix.Return.typedFaces r e).map Tile.Construction.Prefix.Return.spell = some l at h
+  change (Tile.Construction.Prefix.Return.typedFaces r e).map
+      Tile.Construction.Prefix.Return.spell = some l at h
   obtain ⟨p, _, rfl⟩ := Option.map_eq_some_iff.mp h
   exact Tile.Construction.Return.PeriodicReturnFibres.spell_closed p
 
@@ -299,8 +319,10 @@ theorem frozen_closed_fibre {F : Tile.Construction.Family.Family String}
     (hF : ∀ u ∈ F.stock, ∀ e l, u e = some l → Closed l)
     {j k : Fin 4} {D : Direction 3} {L : String} (hL : Closed L)
     {x : PhysicalTile 3 String}
-    (hx : x ∈ (Tile.Construction.Frames.Frozen.family j F).fibre D (some (Tile.Construction.Frames.Frozen.label k L))) :
-    j = k ∧ ∃ u ∈ F.fibre ((turnJ k).symm D) (some L), x = Tile.Construction.Frames.Frozen.tile k u := by
+    (hx : x ∈ (Tile.Construction.Frames.Frozen.family j F).fibre D
+        (some (Tile.Construction.Frames.Frozen.label k L))) :
+    j = k ∧ ∃ u ∈ F.fibre ((turnJ k).symm D) (some L), x =
+        Tile.Construction.Frames.Frozen.tile k u := by
   obtain ⟨hs, hd⟩ := Tile.Construction.Family.Family.mem_fibre.mp hx
   rw [Tile.Construction.Frames.Frozen.stock_family] at hs
   obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hs
@@ -326,12 +348,14 @@ private theorem frozen_union_fibre (F G : Tile.Construction.Family.Family String
     (Tile.Construction.Frames.Frozen.family j (F.union G)).fibre d port =
       (Tile.Construction.Frames.Frozen.family j F).fibre d port ∪
         (Tile.Construction.Frames.Frozen.family j G).fibre d port := by
-  simp only [Tile.Construction.Family.Family.fibre, Tile.Construction.Frames.Frozen.stock_family, Tile.Construction.Family.Family.stock_union,
+  simp only [Tile.Construction.Family.Family.fibre, Tile.Construction.Frames.Frozen.stock_family,
+      Tile.Construction.Family.Family.stock_union,
     Finset.image_union, Finset.filter_union]
 
 /-- The working-reset namespace inside a frozen frame of the Z10B core. -/
 theorem core_reset_recv {j k : Fin 4} {D : Direction 3} {l : String} {x : PhysicalTile 3 String}
-    (hx : x ∈ (Tile.Construction.Frames.Frozen.family j Tile.Construction.FrameZero.Core.coreFamily).fibre D
+    (hx : x ∈ (Tile.Construction.Frames.Frozen.family j
+        Tile.Construction.FrameZero.Core.coreFamily).fibre D
       (some (Tile.Construction.Frames.Frozen.label k (namespaceReset l)))) :
     ∃ u ∈ family.fibre ((turnJ k).symm D) (some (namespaceReset l)),
       x = Tile.Construction.Frames.Frozen.tile k u := by
@@ -340,11 +364,13 @@ theorem core_reset_recv {j k : Fin 4} {D : Direction 3} {l : String} {x : Physic
 
 /-- The framed seal never presents the framed direct-return head seam. -/
 theorem seal_ne_entry (p : Tile.Construction.Prefix.SealLN.Port) (j k : Fin 4) :
-    Tile.Construction.Frames.Frozen.label j (Tile.Construction.Prefix.SealLN.spell p) ≠ Tile.Construction.Frames.Frozen.label k returnEntry := by
+    Tile.Construction.Frames.Frozen.label j (Tile.Construction.Prefix.SealLN.spell p) ≠
+        Tile.Construction.Frames.Frozen.label k returnEntry := by
   have hr : returnEntry = "c43-r1-Q6SER-direct-return[from-head]" ++ "" := rfl
   cases p with
   | edge ph i | forkIn | continuePort | stopPort =>
-      have hs : ∀ a, Tile.Construction.Prefix.SealLN.oddNamespace a = "c43-r1-Q6SEAL-odd[" ++ (a ++ "]") :=
+      have hs : ∀ a, Tile.Construction.Prefix.SealLN.oddNamespace a = "c43-r1-Q6SEAL-odd[" ++
+          (a ++ "]") :=
         fun _ => String.append_assoc
       first
         | (rw [show Tile.Construction.Prefix.SealLN.spell (.edge ph i) = _ from hs _, hr])
@@ -357,13 +383,15 @@ theorem seal_ne_entry (p : Tile.Construction.Prefix.SealLN.Port) (j k : Fin 4) :
       rw [hr]
       simpa only [String.append_empty] using
         Tile.Construction.Odd.StationPrivateExclusion.framed_prefix_ne
-          (Tile.Construction.Prefix.SealLN.spell .originalReset) "c43-r1-Q6SER-direct-return[from-head]"
+          (Tile.Construction.Prefix.SealLN.spell .originalReset)
+              "c43-r1-Q6SER-direct-return[from-head]"
           "" "" j k 7 (by decide) (by decide) (by decide)
   | directReturn =>
       rw [hr]
       simpa only [String.append_empty] using
         Tile.Construction.Odd.StationPrivateExclusion.framed_prefix_ne
-          (Tile.Construction.Prefix.SealLN.spell .directReturn) "c43-r1-Q6SER-direct-return[from-head]"
+          (Tile.Construction.Prefix.SealLN.spell .directReturn)
+              "c43-r1-Q6SER-direct-return[from-head]"
           "" "" j k 27 (by decide) (by decide) (by decide)
   | launch =>
       change Tile.Construction.Frames.Frozen.label j
@@ -381,7 +409,8 @@ theorem seal_entry_fibre_empty (j k : Fin 4) (d : Direction 3) :
   rw [Tile.Construction.Frames.Frozen.stock_family] at ht
   obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp ht
   obtain ⟨r, rfl⟩ := (Tile.Construction.Prefix.SealLN.mem_stock_iff u).mp hu
-  change ((Tile.Construction.Prefix.SealLN.typedFaces r _).map Tile.Construction.Prefix.SealLN.spell).map
+  change ((Tile.Construction.Prefix.SealLN.typedFaces r _).map
+      Tile.Construction.Prefix.SealLN.spell).map
     (Tile.Construction.Frames.Frozen.label j) = _ at he
   obtain ⟨a, ha, he⟩ := Option.map_eq_some_iff.mp he
   obtain ⟨p, _, hp⟩ := Option.map_eq_some_iff.mp ha
@@ -391,12 +420,14 @@ theorem seal_entry_fibre_empty (j k : Fin 4) (d : Direction 3) :
 /-- The direct-return head seam inside a frozen frame of the Z10B core: only the working
 reset and the periodic return can present it. -/
 theorem core_entry_recv {j k : Fin 4} {D : Direction 3} {x : PhysicalTile 3 String}
-    (hx : x ∈ (Tile.Construction.Frames.Frozen.family j Tile.Construction.FrameZero.Core.coreFamily).fibre D
+    (hx : x ∈ (Tile.Construction.Frames.Frozen.family j
+        Tile.Construction.FrameZero.Core.coreFamily).fibre D
       (some (Tile.Construction.Frames.Frozen.label k returnEntry))) :
     ∃ u ∈ (family.union Tile.Construction.Prefix.Return.family).fibre ((turnJ k).symm D)
       (some returnEntry), x = Tile.Construction.Frames.Frozen.tile k u := by
   have hq : returnEntry =
-      Tile.Construction.Odd.StationPrivateExclusion.QueryHead.directReturn.text ++ "from-head]" := rfl
+      Tile.Construction.Odd.StationPrivateExclusion.QueryHead.directReturn.text ++ "from-head]" :=
+          rfl
   have hQ : returnEntry = "c43-r1-Q" ++ "6SER-direct-return[from-head]" := rfl
   unfold Tile.Construction.FrameZero.Core.coreFamily at hx
   simp only [frozen_union_fibre, Finset.mem_union] at hx
@@ -404,9 +435,11 @@ theorem core_entry_recv {j k : Fin 4} {D : Direction 3} {x : PhysicalTile 3 Stri
   · rw [hq, Tile.Construction.Odd.StationPrivateExclusion.oddStation_fibre_empty] at hx
     exact absurd hx (Finset.notMem_empty _)
   · obtain ⟨_, u, hu, rfl⟩ := frozen_closed_fibre family_closed returnEntry_closed hx
-    exact ⟨u, by rw [Tile.Construction.Family.Family.fibre_union]; exact Finset.mem_union_left _ hu, rfl⟩
+    exact ⟨u, by rw [Tile.Construction.Family.Family.fibre_union]; exact Finset.mem_union_left _ hu,
+        rfl⟩
   · obtain ⟨_, u, hu, rfl⟩ := frozen_closed_fibre return_closed returnEntry_closed hx
-    exact ⟨u, by rw [Tile.Construction.Family.Family.fibre_union]; exact Finset.mem_union_right _ hu, rfl⟩
+    exact ⟨u, by rw [Tile.Construction.Family.Family.fibre_union]; exact Finset.mem_union_right _
+                    hu, rfl⟩
   · rw [seal_entry_fibre_empty] at hx
     exact absurd hx (Finset.notMem_empty _)
   · rw [hQ, Tile.Construction.Probe.PrivateExclusion.probeStation_fibre_empty] at hx
@@ -421,10 +454,13 @@ working-reset source receiver on the opposite face. -/
 theorem star_reset_recv (turn : Fin 4) (r : ResetRole) (d : Direction 3) (l : String)
     (hface : faces r d = some (namespaceReset l)) (x : PhysicalTile 3 String)
     (hx : x ∈ starInventory.stock)
-    (hf : x (turnJ turn d).opposite = some (Tile.Construction.Frames.Frozen.label turn (namespaceReset l))) :
-    ∃ u ∈ family.fibre d.opposite (some (namespaceReset l)), x = Tile.Construction.Frames.Frozen.tile turn u := by
+    (hf : x (turnJ turn d).opposite = some (Tile.Construction.Frames.Frozen.label turn
+        (namespaceReset l))) :
+    ∃ u ∈ family.fibre d.opposite (some (namespaceReset l)), x =
+        Tile.Construction.Frames.Frozen.tile turn u := by
   rcases (mem_star_iff x).mp hx with ⟨hold, _⟩ | hnew
-  · obtain ⟨j, hj⟩ := Tile.Construction.Chain.Platform.platform_core turn _ (namespaceReset_chain l) _ x
+  · obtain ⟨j, hj⟩ := Tile.Construction.Chain.Platform.platform_core turn _ (namespaceReset_chain l)
+      _ x
       hold hf
     obtain ⟨u, hu, rfl⟩ := core_reset_recv hj
     refine ⟨u, ?_, rfl⟩
@@ -436,7 +472,8 @@ theorem star_reset_recv (turn : Fin 4) (r : ResetRole) (d : Direction 3) (l : St
     exact N_no_head (reset_namespace_head l) turn _ (frame_mem_U5 turn r) _ hsrc x hnew _ hf
 
 /-- The last head tile of the working reset. -/
-abbrev headLast : ResetRole := .inl ⟨.head, Tile.Construction.Reset.WorkingResetFibres.lastIndex .head⟩
+abbrev headLast :
+    ResetRole := .inl ⟨.head, Tile.Construction.Reset.WorkingResetFibres.lastIndex .head⟩
 
 theorem headLast_face : faces headLast zm = some returnEntry :=
   Tile.Construction.Reset.WorkingResetFibres.last_exposes .head
@@ -449,13 +486,16 @@ abbrev entranceTile : PhysicalTile 3 String :=
 entrance. -/
 theorem star_entry_recv (turn : Fin 4) (x : PhysicalTile 3 String)
     (hx : x ∈ starInventory.stock)
-    (hf : x (turnJ turn zm).opposite = some (Tile.Construction.Frames.Frozen.label turn returnEntry)) :
+    (hf : x (turnJ turn zm).opposite = some (Tile.Construction.Frames.Frozen.label turn
+        returnEntry)) :
     x = Tile.Construction.Frames.Frozen.tile turn entranceTile := by
   rcases (mem_star_iff x).mp hx with ⟨hold, _⟩ | hnew
-  · obtain ⟨j, hj⟩ := Tile.Construction.Chain.Platform.platform_core turn _ returnEntry_chain _ x hold hf
+  · obtain ⟨j, hj⟩ := Tile.Construction.Chain.Platform.platform_core turn _ returnEntry_chain _ x
+      hold hf
     obtain ⟨u, hu, rfl⟩ := core_entry_recv hj
     rw [← turnJ_opp, Equiv.symm_apply_apply,
-      show zm.opposite = zp from rfl, Tile.Construction.Reset.WorkingResetFibres.reset_return_head_fibre,
+      show zm.opposite = zp from rfl,
+          Tile.Construction.Reset.WorkingResetFibres.reset_return_head_fibre,
       Finset.mem_singleton] at hu
     rw [hu]
   · exfalso
@@ -477,16 +517,19 @@ def ResetChild (turn : Fin 4) (x : PhysicalTile 3 String) (d : Direction 3) : Pr
   ∃ r : ResetRole, x = frameRole turn r ∧ turnJ turn (roleIn r) = d
 
 theorem first_input (p : ResetPhase) :
-    roleIn (.inl ⟨p, Tile.Construction.Reset.WorkingResetFibres.firstIndex p⟩) = Tile.Construction.Reset.WorkingResetFibres.firstDirection p :=
+    roleIn (.inl ⟨p, Tile.Construction.Reset.WorkingResetFibres.firstIndex p⟩) =
+        Tile.Construction.Reset.WorkingResetFibres.firstDirection p :=
   Tile.Construction.Reset.WorkingResetFibres.incoming_first p
 
 /-! ## 7. The family law -/
 
 theorem child_first (turn : Fin 4) (p : ResetPhase) (x : PhysicalTile 3 String) (d : Direction 3)
-    (hx : x = Tile.Construction.Frames.Frozen.tile turn (resetTile p (Tile.Construction.Reset.WorkingResetFibres.firstIndex p)))
+    (hx : x = Tile.Construction.Frames.Frozen.tile turn
+        (resetTile p (Tile.Construction.Reset.WorkingResetFibres.firstIndex p)))
     (hd : Tile.Construction.Reset.WorkingResetFibres.firstDirection p = d.opposite) :
     ResetChild turn x (turnJ turn d).opposite :=
-  ⟨.inl ⟨p, Tile.Construction.Reset.WorkingResetFibres.firstIndex p⟩, hx, by rw [first_input, hd, turnJ_opp]⟩
+  ⟨.inl ⟨p, Tile.Construction.Reset.WorkingResetFibres.firstIndex p⟩,
+      hx, by rw [first_input, hd, turnJ_opp]⟩
 
 theorem child_fork (turn : Fin 4) (b : Bool) (x : PhysicalTile 3 String)
     (hx : x = Tile.Construction.Frames.Frozen.tile turn (resetFork b)) :
@@ -506,10 +549,12 @@ theorem last_contact (turn : Fin 4) (p : ResetPhase) (x : PhysicalTile 3 String)
   | tail =>
     left
     obtain ⟨u, hu, rfl⟩ := star_reset_recv turn
-      (.inl ⟨.tail, Tile.Construction.Reset.WorkingResetFibres.lastIndex .tail⟩) xm "c43-r1-reset-tail-fork[o]"
+      (.inl ⟨.tail, Tile.Construction.Reset.WorkingResetFibres.lastIndex .tail⟩) xm
+          "c43-r1-reset-tail-fork[o]"
       hl x hx hf
     have hu' : u ∈ family.fibre xp (some (finalLabel .tail)) := hu
-    rw [Tile.Construction.Reset.WorkingResetFibres.tailFork_family_fibre, Finset.mem_singleton] at hu'
+    rw [Tile.Construction.Reset.WorkingResetFibres.tailFork_family_fibre, Finset.mem_singleton]
+        at hu'
     exact child_fork turn true _ (by rw [hu'])
   | lowerFirst =>
     left
@@ -530,7 +575,8 @@ theorem last_contact (turn : Fin 4) (p : ResetPhase) (x : PhysicalTile 3 String)
   | west =>
     left
     obtain ⟨u, hu, rfl⟩ := star_reset_recv turn
-      (.inl ⟨.west, Tile.Construction.Reset.WorkingResetFibres.lastIndex .west⟩) xm "c43-r1-reset-arrive[o]"
+      (.inl ⟨.west, Tile.Construction.Reset.WorkingResetFibres.lastIndex .west⟩) xm
+          "c43-r1-reset-arrive[o]"
       hl x hx hf
     have hu' : u ∈ family.fibre xp (some (finalLabel .west)) := hu
     rw [Tile.Construction.Reset.WorkingResetFibres.arrive_family_fibre, Finset.mem_singleton] at hu'
@@ -545,9 +591,11 @@ or with a framed working-reset role whose designated input is the opposite face,
 head tile, `zm` output) with the framed periodic-return entrance on its `zp` input. -/
 theorem positive_contact (turn : Fin 4) (r : ResetRole) (x : PhysicalTile 3 String)
     (e : Direction 3) (hx : x ∈ starInventory.stock)
-    (hpos : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw (frameRole turn r) x e) :
+    (hpos : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
+        (frameRole turn r) x e) :
     e = turnJ turn (roleIn r) ∨ ResetChild turn x e.opposite ∨
-      (x = Tile.Construction.Frames.Frozen.tile turn entranceTile ∧ e.opposite = turnJ turn zp) := by
+      (x = Tile.Construction.Frames.Frozen.tile turn entranceTile ∧ e.opposite =
+          turnJ turn zp) := by
   obtain ⟨g, hu, hv⟩ := Tile.Construction.Orientation.Projection.positive_faces _ _ _ hpos
   obtain ⟨d, rfl⟩ : ∃ d, e = turnJ turn d := ⟨(turnJ turn).symm e, by simp⟩
   rw [frameRole, tile_face] at hu
@@ -562,15 +610,18 @@ theorem positive_contact (turn : Fin 4) (r : ResetRole) (x : PhysicalTile 3 Stri
       have hlab := Tile.Construction.Reset.WorkingResetGeometry.resetTile_internal_outgoing p i hi
       obtain ⟨u, hu', rfl⟩ := star_reset_recv turn (.inl ⟨p, i⟩) _ _ hlab x hx hf
       have hout : Tile.Construction.Reset.WorkingResetGeometry.outgoingDir p i =
-          Tile.Construction.Prefix.NativeReturn.toward ((points p)[i.val]) ((points p)[i.val + 1]'hi) :=
+          Tile.Construction.Prefix.NativeReturn.toward ((points p)[i.val])
+              ((points p)[i.val + 1]'hi) :=
         dif_pos hi
       have hu2 : u ∈ family.fibre (Tile.Construction.Prefix.NativeReturn.toward ((points p)[i.val])
           ((points p)[i.val + 1]'hi)).opposite (some (edge p i.val)) := by
         rw [← hout]; exact hu'
-      rw [Tile.Construction.Reset.WorkingResetFibres.edge_family_fibre p i hi, Finset.mem_singleton] at hu2
+      rw [Tile.Construction.Reset.WorkingResetFibres.edge_family_fibre p i hi, Finset.mem_singleton]
+          at hu2
       have hu' := hu2
       refine ⟨.inl ⟨p, ⟨i.val + 1, hi⟩⟩, by rw [hu']; rfl, ?_⟩
-      show turnJ turn (Tile.Construction.Reset.WorkingResetGeometry.incomingDir p ⟨i.val + 1, hi⟩) = _
+      show turnJ turn (Tile.Construction.Reset.WorkingResetGeometry.incomingDir p ⟨i.val + 1, hi⟩) =
+          _
       rw [Tile.Construction.Reset.WorkingResetGeometry.next_incomingDir p i hi, turnJ_opp]
     · have hlast : i = Tile.Construction.Reset.WorkingResetFibres.lastIndex p :=
         Fin.ext (by unfold Tile.Construction.Reset.WorkingResetFibres.lastIndex; dsimp only; omega)
@@ -589,14 +640,16 @@ theorem positive_contact (turn : Fin 4) (r : ResetRole) (x : PhysicalTile 3 Stri
             some (namespaceReset "c43-r1-reset-lower[o,first]") := rfl
         obtain ⟨u, hu', rfl⟩ := star_reset_recv turn (.inr true) zm _ hz x hx hf
         have hu : u ∈ family.fibre zp (some (firstLabel .lowerFirst)) := hu'
-        rw [Tile.Construction.Reset.WorkingResetFibres.lowerFirst_family_fibre, Finset.mem_singleton] at hu
+        rw [Tile.Construction.Reset.WorkingResetFibres.lowerFirst_family_fibre,
+            Finset.mem_singleton] at hu
         exact child_first turn .lowerFirst _ zm (by rw [hu]) rfl
       | false =>
         have hz : faces (.inr false) zm =
             some (namespaceReset "c43-r1-reset-lower[o,middle]") := rfl
         obtain ⟨u, hu', rfl⟩ := star_reset_recv turn (.inr false) zm _ hz x hx hf
         have hu : u ∈ family.fibre zp (some (firstLabel .lowerMiddle)) := hu'
-        rw [Tile.Construction.Reset.WorkingResetFibres.lowerMiddle_family_fibre, Finset.mem_singleton] at hu
+        rw [Tile.Construction.Reset.WorkingResetFibres.lowerMiddle_family_fibre,
+            Finset.mem_singleton] at hu
         exact child_first turn .lowerMiddle _ zm (by rw [hu]) rfl
     · right; left
       have hz : faces (.inr b) zp = some (namespaceReset "c43-r1-reset-upper[o]") := by

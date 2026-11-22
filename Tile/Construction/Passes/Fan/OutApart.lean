@@ -14,15 +14,16 @@ import Tile.Construction.Intake.DeliveryRootBox
 `docs/r5-m3-proof.md` §7.2 (P9, OUT of bay `b'` against the FAN toward `bay`). The OUT pass of
 bay `b'` of a root `ρ` lies one level above the FAN row of `ρ`: a FAN cell `q` and an OUT cell `v`
 at one site satisfy `q = v + (0, 17, bayZ b')` (`fan_out_site`). The FAN cells form the checked
-FAN level (`Tile.Construction.Passes.Fan.Consistent.sourceRow_cells`), the OUT cells the CBP level of the OUT parity
-(`out_cell_mem`), and the OUT read bit of each column is the FAN output toward `b'` of that column
-(`out_bit`: `bayWord` is the FAN run, `bay_output`). The coupled level check
+FAN level (`Tile.Construction.Passes.Fan.Consistent.sourceRow_cells`), the OUT cells the CBP level
+of the OUT parity (`out_cell_mem`), and the OUT read bit of each column is the FAN output toward
+`b'` of that column (`out_bit`: `bayWord` is the FAN run, `bay_output`). The coupled level check
 `Tile.Construction.Passes.Fan.OutLevel.fan_out_ok` and `pair_disjoint` separate the two rows.
 -/
 set_option autoImplicit false
 namespace Tile.Construction.Passes.Fan.OutApart
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Passes.Out.OutgoingSource (NativeFrame SourcePiece StringMove RunContext OutColumn OutExit
+open Tile.Construction.Passes.Out.OutgoingSource (NativeFrame SourcePiece StringMove RunContext
+    OutColumn OutExit
   WordVersion cbpData)
 open Tile.Construction.Passes.Out.OutgoingSource.Dispatch (Root)
 open Tile.Construction.Passes.Out.OutgoingLegs (Seg segAt legAt)
@@ -38,7 +39,8 @@ noncomputable section
 
 /-- The FAN output toward bay `b` depends on the state through its class only. -/
 theorem bay_output : ∀ (b : Fin 3) (s : Tile.Construction.Passes.Fan.Core.State) (bit : Bool),
-    Tile.Construction.Passes.Fan.StructuralWord.bayBit b (Tile.Construction.Passes.Fan.StructuralMachine.output s bit) =
+    Tile.Construction.Passes.Fan.StructuralWord.bayBit b
+        (Tile.Construction.Passes.Fan.StructuralMachine.output s bit) =
       fanBay b bit (stateClass s) := by
   decide +kernel
 
@@ -47,24 +49,29 @@ theorem fanRun_length (s : Tile.Construction.Passes.Fan.Core.State) :
   | [] => rfl
   | b :: w => by simp [Tile.Construction.Passes.Fan.StructuralWord.fanRun, fanRun_length _ w]
 
-theorem fanRun_get : ∀ (s : Tile.Construction.Passes.Fan.Core.State) (w : List Bool) (c : ℕ) (h : c < w.length)
+theorem fanRun_get : ∀ (s : Tile.Construction.Passes.Fan.Core.State) (w : List Bool) (c : ℕ)
+    (h : c < w.length)
     (h' : c < (Tile.Construction.Passes.Fan.StructuralWord.fanRun s w).1.length),
     (Tile.Construction.Passes.Fan.StructuralWord.fanRun s w).1[c]'h' =
-      Tile.Construction.Passes.Fan.StructuralMachine.output (Tile.Construction.Passes.Fan.StructuralWord.fanRun s (w.take c)).2 (w[c]'h)
+      Tile.Construction.Passes.Fan.StructuralMachine.output
+          (Tile.Construction.Passes.Fan.StructuralWord.fanRun s (w.take c)).2 (w[c]'h)
   | s, [], c, h, _ => absurd h (by simp)
   | s, b :: w, 0, _, _ => by simp [Tile.Construction.Passes.Fan.StructuralWord.fanRun]
   | s, b :: w, c + 1, h, h' => by
-    simp only [Tile.Construction.Passes.Fan.StructuralWord.fanRun, List.getElem_cons_succ, List.take_succ_cons]
+    simp only [Tile.Construction.Passes.Fan.StructuralWord.fanRun, List.getElem_cons_succ,
+        List.take_succ_cons]
     exact fanRun_get _ w c (by simpa using h) _
 
 /-- **The OUT word read bit of column `c` is the FAN output toward `b`.** -/
 theorem out_bit (ρ : Root) (b : Fin 3) (c : ℕ) (hc : c < (wOut ρ b).length)
     (hf : c < ρ.fanWord.bits.length) :
     (wOut ρ b)[c]'hc = fanBay b (ρ.fanWord.bits[c]'hf) (stateClass (ρ.fanStateAt c)) := by
-  have hw : wOut ρ b = (Tile.Construction.Passes.Fan.StructuralWord.fanRun Tile.Construction.Passes.Fan.StructuralWord.fanInit ρ.fanWord.bits).1.map
+  have hw : wOut ρ b = (Tile.Construction.Passes.Fan.StructuralWord.fanRun
+      Tile.Construction.Passes.Fan.StructuralWord.fanInit ρ.fanWord.bits).1.map
       (Tile.Construction.Passes.Fan.StructuralWord.bayBit b) :=
     (Tile.Construction.Transport.BayWord.bayWord_bits ρ b ρ.word.anchor).symm
-  have hc' : c < (Tile.Construction.Passes.Fan.StructuralWord.fanRun Tile.Construction.Passes.Fan.StructuralWord.fanInit ρ.fanWord.bits).1.length := by
+  have hc' : c < (Tile.Construction.Passes.Fan.StructuralWord.fanRun
+      Tile.Construction.Passes.Fan.StructuralWord.fanInit ρ.fanWord.bits).1.length := by
     rw [fanRun_length]; exact hf
   simp only [hw, List.getElem_map]
   rw [fanRun_get _ _ c hf hc', bay_output]
@@ -73,9 +80,11 @@ theorem out_bit (ρ : Root) (b : Fin 3) (c : ℕ) (hc : c < (wOut ρ b).length)
 /-! ## 2. OUT cells in the CBP level -/
 
 theorem ptOf_station (L c : ℕ) (hc : c < L) (side : Fin 4) (odd : Bool) (q : Position 3) :
-    ptOf (Position.translate (Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin side odd L c) q) =
+    ptOf (Position.translate (Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin side odd
+        L c) q) =
       ptOf q + X c := by
-  rw [Tile.Construction.Passes.Delay.Cube.ptOf_translate, Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin_eq,
+  rw [Tile.Construction.Passes.Delay.Cube.ptOf_translate,
+      Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin_eq,
     Tile.Construction.Dispatch.Cube.columnOrigin_coords L c hc]
   simp only [ptOf, X, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
     Matrix.cons_val_two, Matrix.tail_cons, Prod.mk_add_mk]
@@ -91,29 +100,38 @@ theorem sh_last (q : Tile.Construction.Passes.Cbp.GridNodup.Pt) (m : ℕ) :
   refine Prod.ext ?_ (Prod.ext ?_ ?_) <;> simp only <;> push_cast <;> ring
 
 /-- A BTERM body cell of an `L`-column OUT row is a cell of the CBP level. -/
-theorem body_mem (odd : Bool) (β : ℕ → Bits) (L : ℕ) (hL : 1 ≤ L) {q : Tile.Construction.Passes.Cbp.GridNodup.Pt}
+theorem body_mem (odd : Bool) (β : ℕ → Bits) (L : ℕ) (hL : 1 ≤ L)
+    {q : Tile.Construction.Passes.Cbp.GridNodup.Pt}
     (hq : q ∈ Tile.Construction.Passes.Out.LiftConsistent.BtermStations.bodyCells (L - 1)) :
     q ∈ (cbpLevel odd).cells β L := by
   have hl : L - 1 + 1 = L := by omega
-  simp only [Tile.Construction.Passes.Out.LiftConsistent.BtermStations.bodyCells, List.mem_append, List.mem_map] at hq
+  simp only [Tile.Construction.Passes.Out.LiftConsistent.BtermStations.bodyCells, List.mem_append,
+      List.mem_map] at hq
   apply LevelData.mem_cells.mpr
   rcases hq with ⟨c, hc, rfl⟩ | ⟨c, hc, rfl⟩ | hq | ⟨c, hc, rfl⟩
-  · refine ⟨.lst, L - 1, rfl, c + ((31, 0, 0) : Tile.Construction.Passes.Cbp.GridNodup.Pt), ?_, sh_last c (L - 1)⟩
-    simp only [LevelData.part, cbpLevel, Tile.Construction.Passes.Cbp.Level.cbpLst, Tile.Construction.Passes.Cbp.Level.retShift,
+  · refine ⟨.lst, L - 1, rfl, c + ((31, 0, 0) : Tile.Construction.Passes.Cbp.GridNodup.Pt), ?_,
+      sh_last c (L - 1)⟩
+    simp only [LevelData.part, cbpLevel, Tile.Construction.Passes.Cbp.Level.cbpLst,
+        Tile.Construction.Passes.Cbp.Level.retShift,
       List.mem_cons, List.mem_append, List.mem_map]
     exact Or.inr (Or.inl ⟨c, hc, rfl⟩)
-  · refine ⟨.lst, L - 1, rfl, c + ((31, 0, 0) : Tile.Construction.Passes.Cbp.GridNodup.Pt), ?_, sh_last c (L - 1)⟩
-    simp only [LevelData.part, cbpLevel, Tile.Construction.Passes.Cbp.Level.cbpLst, Tile.Construction.Passes.Cbp.Level.retShift,
+  · refine ⟨.lst, L - 1, rfl, c + ((31, 0, 0) : Tile.Construction.Passes.Cbp.GridNodup.Pt), ?_,
+      sh_last c (L - 1)⟩
+    simp only [LevelData.part, cbpLevel, Tile.Construction.Passes.Cbp.Level.cbpLst,
+        Tile.Construction.Passes.Cbp.Level.retShift,
       List.mem_cons, List.mem_append, List.mem_map]
     exact Or.inr (Or.inr ⟨c, hc, rfl⟩)
   · obtain ⟨j, hj1, hj2, c0, hc0, rfl⟩ := Tile.Construction.Passes.Out.BtermLiftJ.mem_segsC hq
     obtain ⟨k, rfl⟩ : ∃ k, j = k + 1 := ⟨j - 1, by omega⟩
-    refine ⟨.nl, k, (show k + 1 < L by omega), c0 + ((31, 0, 0) : Tile.Construction.Passes.Cbp.GridNodup.Pt), ?_,
+    refine ⟨.nl, k, (show k + 1 < L by omega), c0 + ((31, 0, 0) :
+        Tile.Construction.Passes.Cbp.GridNodup.Pt), ?_,
       sh_last c0 k⟩
-    simp only [LevelData.part, cbpLevel, Tile.Construction.Passes.Cbp.Level.cbpNL, Tile.Construction.Passes.Cbp.Level.retShift,
+    simp only [LevelData.part, cbpLevel, Tile.Construction.Passes.Cbp.Level.cbpNL,
+        Tile.Construction.Passes.Cbp.Level.retShift,
       List.mem_map]
     exact ⟨c0, hc0, rfl⟩
-  · refine ⟨.fst, 0, rfl, c + sh 0, ?_, by rw [Tile.Construction.Passes.Cbp.GridNodup.X_zero, add_zero]⟩
+  · refine ⟨.fst, 0, rfl, c + sh 0, ?_, by rw [Tile.Construction.Passes.Cbp.GridNodup.X_zero,
+      add_zero]⟩
     simp only [LevelData.part, cbpLevel, Tile.Construction.Passes.Cbp.Level.cbpFst, List.mem_map]
     exact ⟨c, hc, rfl⟩
 
@@ -147,12 +165,14 @@ theorem out_cell_mem (ρ : Root) (b : Fin 3) (L : ℕ) (hL : 1 ≤ L)
       (∀ a, couple b (Tile.Construction.Passes.Fan.Consistent.fanBeta ρ a) (β a) = true) ∧
       ptOf m.1 ∈ (cbpLevel (!ρ.fanParity)).cells β L := by
   have hcpl0 : ∀ (c : ℕ) (d : Bits) (a : ℕ), a ≠ c →
-      couple b (Tile.Construction.Passes.Fan.Consistent.fanBeta ρ a) (outBeta ρ b c d a) = true := by
+      couple b (Tile.Construction.Passes.Fan.Consistent.fanBeta ρ a) (outBeta ρ b c d a) =
+          true := by
     intro c d a ha
     simp [couple, outBeta, ha]
   cases P with
   | outStation word side odd c trace =>
-    simp only [SourcePiece.context, Tile.Construction.Passes.Out.OutgoingSource.RunKind.out.injEq] at hk
+    simp only [SourcePiece.context, Tile.Construction.Passes.Out.OutgoingSource.RunKind.out.injEq]
+        at hk
     obtain ⟨rfl, rfl⟩ := hk
     change word.bits = wOut ρ b at hw
     have hcL : c.val < L := by rw [← hlen, ← hw]; exact c.isLt
@@ -180,7 +200,8 @@ theorem out_cell_mem (ρ : Root) (b : Fin 3) (L : ℕ) (hL : 1 ≤ L)
         exact List.mem_map_of_mem hsl
       · exact ptOf_station _ _ c.isLt _ _ _
   | outExtra word side odd exit =>
-    simp only [SourcePiece.context, Tile.Construction.Passes.Out.OutgoingSource.RunKind.out.injEq] at hk
+    simp only [SourcePiece.context, Tile.Construction.Passes.Out.OutgoingSource.RunKind.out.injEq]
+        at hk
     obtain ⟨rfl, rfl⟩ := hk
     change word.bits = wOut ρ b at hw
     refine ⟨outBeta ρ b L (false, false, 0), outBeta_dom ρ b L _ rfl _, ?_, ?_⟩
@@ -196,13 +217,16 @@ theorem out_cell_mem (ρ : Root) (b : Fin 3) (L : ℕ) (hL : 1 ≤ L)
       have hlast : word.bits.length - 1 < word.bits.length := by omega
       apply LevelData.mem_cells.mpr
       refine ⟨.lst, L - 1, rfl, (31, 2, 0), ?_, ?_⟩
-      · simp only [LevelData.part, cbpLevel, Tile.Construction.Passes.Cbp.Level.cbpLst, List.mem_cons, true_or]
-      · rw [Tile.Construction.Passes.Delay.Cube.ptOf_translate, Tile.Construction.Dispatch.Cube.columnOrigin_coords _ _ hlast]
+      · simp only [LevelData.part, cbpLevel, Tile.Construction.Passes.Cbp.Level.cbpLst,
+          List.mem_cons, true_or]
+      · rw [Tile.Construction.Passes.Delay.Cube.ptOf_translate,
+          Tile.Construction.Dispatch.Cube.columnOrigin_coords _ _ hlast]
         simp only [ptOf, X, Tile.Checker.TreeStock.pos, Matrix.cons_val_zero, Matrix.cons_val_one,
           Matrix.head_cons, Matrix.cons_val_two, Matrix.tail_cons, Prod.mk_add_mk, hwl]
         refine Prod.ext ?_ (Prod.ext ?_ ?_) <;> simp only <;> omega
   | bterm word side odd exit =>
-    simp only [SourcePiece.context, Tile.Construction.Passes.Out.OutgoingSource.RunKind.out.injEq] at hk
+    simp only [SourcePiece.context, Tile.Construction.Passes.Out.OutgoingSource.RunKind.out.injEq]
+        at hk
     obtain ⟨rfl, rfl⟩ := hk
     change word.bits = wOut ρ b at hw
     refine ⟨outBeta ρ b L (false, false, 0), outBeta_dom ρ b L _ rfl _, ?_, ?_⟩
@@ -227,18 +251,23 @@ variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.
 /-- The OUT leg of every chain: pass `0` sits at `(px L, yF - 17, 63 + bayZ b)`, unrotated. -/
 theorem out_leg_place (N : ℕ) (b : Fin 3) (v : Tile.Construction.Model.Scale.Pt) :
     (legAt N b 0).place ((0 : ℕ) : ℤ) v =
-      (Tile.Construction.Model.Scale.px (Tile.Construction.Chain.RetentionHome.Lz N) + v.1, Tile.Construction.Chain.Footprint.yF N - 17 + v.2.1,
+      (Tile.Construction.Model.Scale.px (Tile.Construction.Chain.RetentionHome.Lz N) + v.1,
+          Tile.Construction.Chain.Footprint.yF N - 17 + v.2.1,
         (63 + Tile.Construction.Passes.Fan.Core.bayZ b) + v.2.2) := by
   obtain ⟨v0, v1, v2⟩ := v
   fin_cases b <;>
-    simp only [legAt, Tile.Construction.Passes.Out.OutgoingLegs.chainLegAt, Tile.Construction.Passes.Out.OutgoingLegs.chainOf,
-      Tile.Construction.Chain.Footprint.chain0, Tile.Construction.Chain.Footprint.chain1, Tile.Construction.Chain.Footprint.chain3,
-      List.getD_cons_zero, Tile.Construction.Chain.RetentionHome.Leg.place, Tile.Construction.Model.Scale.rot, Tile.Construction.Passes.Fan.Core.bayZ,
+    simp only [legAt, Tile.Construction.Passes.Out.OutgoingLegs.chainLegAt,
+        Tile.Construction.Passes.Out.OutgoingLegs.chainOf,
+      Tile.Construction.Chain.Footprint.chain0, Tile.Construction.Chain.Footprint.chain1,
+          Tile.Construction.Chain.Footprint.chain3,
+      List.getD_cons_zero, Tile.Construction.Chain.RetentionHome.Leg.place,
+          Tile.Construction.Model.Scale.rot, Tile.Construction.Passes.Fan.Core.bayZ,
       Fin.isValue, Nat.zero_mod, Function.iterate_zero, id_eq] <;>
     refine Prod.ext ?_ (Prod.ext ?_ ?_) <;> simp only <;> push_cast <;> ring
 
 /-- **A FAN cell and an OUT cell at one site differ by the level step `(0, 17, bayZ b)`.** -/
-theorem fan_out_site {ρ : Root} (hanch : Tile.Construction.Dispatch.Anchor.AnchoredRoot code hcode hseed ρ)
+theorem fan_out_site {ρ : Root} (hanch : Tile.Construction.Dispatch.Anchor.AnchoredRoot code hcode
+    hseed ρ)
     (hcan : Tile.Construction.Dispatch.Anchor.CanonicalRoot code hcode ρ) (b : Fin 3) (s : ℕ)
     (hs : ρ.frame.turn.val = s % 4) (q p : Position 3)
     (he : ρ.fanFrame.place q = (fr code.tiles.length ρ b s 0 0).place p) :
@@ -251,8 +280,10 @@ theorem fan_out_site {ρ : Root} (hanch : Tile.Construction.Dispatch.Anchor.Anch
   rw [Tile.Construction.Passes.Out.OutgoingFrames.legFrame_place] at he
   have hr := Tile.Construction.Passes.Out.WindowGate.place_inj he
   have h4 : s % 4 = s0 % 4 := hs.symm.trans hs0
-  have hrot : Tile.Construction.Model.Scale.rot ((legAt code.tiles.length b 0).place ((0 : ℕ) : ℤ) (ptOf p)) s =
-      Tile.Construction.Model.Scale.rot ((legAt code.tiles.length b 0).place ((0 : ℕ) : ℤ) (ptOf p)) s0 := by
+  have hrot : Tile.Construction.Model.Scale.rot ((legAt code.tiles.length b 0).place ((0 : ℕ) : ℤ)
+      (ptOf p)) s =
+      Tile.Construction.Model.Scale.rot ((legAt code.tiles.length b 0).place ((0 : ℕ) : ℤ) (ptOf p))
+          s0 := by
     unfold Tile.Construction.Model.Scale.rot; rw [h4]
   rw [hrot] at hr
   have hl := Tile.Construction.Arm.Consistent.rot_injective s0 hr
@@ -274,10 +305,13 @@ theorem fan_out_site {ρ : Root} (hanch : Tile.Construction.Dispatch.Anchor.Anch
     push_cast
     ring
   have hx : -(32 * (Tile.Construction.Model.PayloadScale.r5C code.tiles.length : ℤ)) - 81 + u 0 =
-      Tile.Construction.Model.Scale.px (Tile.Construction.Chain.RetentionHome.Lz code.tiles.length) + p 0 := congrArg Prod.fst hl
+      Tile.Construction.Model.Scale.px (Tile.Construction.Chain.RetentionHome.Lz
+          code.tiles.length) + p 0 := congrArg Prod.fst hl
   have hy : -(17 * (Tile.Construction.Model.Scale.heightR5 code.tiles.length : ℤ)) - 39 + u 1 =
-      Tile.Construction.Chain.Footprint.yF code.tiles.length - 17 + p 1 := congrArg (fun v => v.2.1) hl
-  have hz : u 2 = (63 + Tile.Construction.Passes.Fan.Core.bayZ b) + p 2 := congrArg (fun v => v.2.2) hl
+      Tile.Construction.Chain.Footprint.yF code.tiles.length - 17 + p 1 :=
+          congrArg (fun v => v.2.1) hl
+  have hz : u 2 = (63 + Tile.Construction.Passes.Fan.Core.bayZ b) + p 2 :=
+      congrArg (fun v => v.2.2) hl
   have hC : (Tile.Construction.Model.PayloadScale.r5C code.tiles.length : ℤ) =
       Tile.Construction.Chain.RetentionHome.Lz code.tiles.length - 2 := by
     have := Tile.Construction.Passes.Out.OutgoingEnvelope.two_le_L code.tiles.length
@@ -286,8 +320,10 @@ theorem fan_out_site {ρ : Root} (hanch : Tile.Construction.Dispatch.Anchor.Anch
   have hY : Tile.Construction.Chain.Footprint.yF code.tiles.length =
       -(17 * (Tile.Construction.Model.Scale.heightR5 code.tiles.length : ℤ) + 57) + 1 +
         17 * ((code.tiles.length : ℤ) + 14) := by
-    simp [Tile.Construction.Chain.Footprint.yF, Tile.Construction.Chain.Footprint.Rz, Tile.Construction.Chain.RetentionHome.hz, Tile.Construction.Model.Scale.passRows]
-  have hP : Tile.Construction.Model.Scale.px (Tile.Construction.Chain.RetentionHome.Lz code.tiles.length) =
+    simp [Tile.Construction.Chain.Footprint.yF, Tile.Construction.Chain.Footprint.Rz,
+        Tile.Construction.Chain.RetentionHome.hz, Tile.Construction.Model.Scale.passRows]
+  have hP : Tile.Construction.Model.Scale.px (Tile.Construction.Chain.RetentionHome.Lz
+      code.tiles.length) =
       -32 * Tile.Construction.Chain.RetentionHome.Lz code.tiles.length - 17 := rfl
   rw [hu0] at hx
   rw [hu1, hn] at hy
@@ -298,13 +334,16 @@ theorem fan_out_site {ρ : Root} (hanch : Tile.Construction.Dispatch.Anchor.Anch
 /-! ## 4. The FAN misses every OUT pass -/
 
 /-- **A FAN cell of `ρ` toward `bay` and an OUT pass of `ρ` on any bay `b` share no site.** -/
-theorem fan_cell_apart {ρ : Root} (hanch : Tile.Construction.Dispatch.Anchor.AnchoredRoot code hcode hseed ρ)
-    (hcan : Tile.Construction.Dispatch.Anchor.CanonicalRoot code hcode ρ) (bay b : Fin 3) {s idx i : ℕ}
+theorem fan_cell_apart {ρ : Root} (hanch : Tile.Construction.Dispatch.Anchor.AnchoredRoot code hcode
+    hseed ρ)
+    (hcan : Tile.Construction.Dispatch.Anchor.CanonicalRoot code hcode ρ) (bay b : Fin 3)
+        {s idx i : ℕ}
     {P : SourcePiece} {f : NativeFrame} {a : StringMove}
     (hs : ρ.frame.turn.val = s % 4)
     (hA : At code.tiles.length ρ b s idx i P.context f) (hout : segAt b idx = .out)
     (ha : a ∈ P.moves f.turn) (q : Position 3)
-    (hq : ptOf q ∈ (fanLevel ρ.fanParity bay).cells (Tile.Construction.Passes.Fan.Consistent.fanBeta ρ)
+    (hq : ptOf q ∈ (fanLevel ρ.fanParity bay).cells (Tile.Construction.Passes.Fan.Consistent.fanBeta
+        ρ)
       ρ.fanWord.bits.length) :
     ρ.fanFrame.place q ≠ f.place a.1 := by
   intro he
@@ -314,23 +353,28 @@ theorem fan_cell_apart {ρ : Root} (hanch : Tile.Construction.Dispatch.Anchor.An
   have hidx0 : idx = 0 := by
     revert hout hidx
     fin_cases b <;> intro hout hidx <;>
-      simp only [Tile.Construction.Passes.Out.OutgoingLegs.len, Tile.Construction.Passes.Out.OutgoingLegs.segs, List.length_cons,
+      simp only [Tile.Construction.Passes.Out.OutgoingLegs.len,
+          Tile.Construction.Passes.Out.OutgoingLegs.segs, List.length_cons,
         List.length_nil] at hidx <;>
       interval_cases idx <;> simp_all [segAt, Tile.Construction.Passes.Out.OutgoingLegs.segs]
   subst hidx0 hi0
   have hL := Tile.Construction.Passes.Out.OutgoingEnvelope.two_le_L code.tiles.length
-  have hfan : ρ.fanWord.bits.length = Tile.Construction.Model.Scale.wordLengthR5 code.tiles.length := by
+  have hfan : ρ.fanWord.bits.length = Tile.Construction.Model.Scale.wordLengthR5
+      code.tiles.length := by
     rw [Tile.Construction.Dispatch.Cube.fanWord_length hanch]
     simp only [Tile.Construction.Model.PayloadScale.r5C]
     omega
-  have hwl : (wOut ρ b).length = Tile.Construction.Model.Scale.wordLengthR5 code.tiles.length := by rw [← hw, hlen]
+  have hwl : (wOut ρ b).length = Tile.Construction.Model.Scale.wordLengthR5 code.tiles.length := by
+      rw [← hw, hlen]
   obtain ⟨β', hβ', hcpl, hmem⟩ :=
     out_cell_mem ρ b _ (by omega) hwl hfan P hk hw f.turn ha
   rw [hfan] at hq
   rw [hf] at he
   have hsite := fan_out_site hanch hcan b s hs q a.1 he
-  have hdis := pair_disjoint (fan_out_ok ρ.fanParity bay b) (Tile.Construction.Passes.Fan.Level.fanLevel_ok _ _)
-    (Tile.Construction.Passes.Cbp.Level.cbpLevel_ok _) (Tile.Construction.Passes.Fan.Consistent.fanBeta_dom ρ bay) hβ' hcpl
+  have hdis := pair_disjoint (fan_out_ok ρ.fanParity bay b)
+      (Tile.Construction.Passes.Fan.Level.fanLevel_ok _ _)
+    (Tile.Construction.Passes.Cbp.Level.cbpLevel_ok _)
+        (Tile.Construction.Passes.Fan.Consistent.fanBeta_dom ρ bay) hβ' hcpl
     (Tile.Construction.Model.Scale.wordLengthR5 code.tiles.length)
   exact hdis hq (List.mem_map.mpr ⟨_, hmem, hsite.symm⟩)
 
@@ -347,8 +391,10 @@ theorem fan_move_cell (ρ : Root) (bay : Fin 3) {m}
   exact List.mem_map_of_mem (f := fun m => Tile.Construction.Passes.Lift.Lift1J.P3 m.1) hq
 
 /-- **The FAN row of `ρ` toward `bay` and an OUT pass of `ρ` on any bay `b` share no site.** -/
-theorem fan_out_apart {ρ : Root} (hanch : Tile.Construction.Dispatch.Anchor.AnchoredRoot code hcode hseed ρ)
-    (hcan : Tile.Construction.Dispatch.Anchor.CanonicalRoot code hcode ρ) (bay b : Fin 3) {s idx i : ℕ}
+theorem fan_out_apart {ρ : Root} (hanch : Tile.Construction.Dispatch.Anchor.AnchoredRoot code hcode
+    hseed ρ)
+    (hcan : Tile.Construction.Dispatch.Anchor.CanonicalRoot code hcode ρ) (bay b : Fin 3)
+        {s idx i : ℕ}
     {P : SourcePiece} {f : NativeFrame} {a : StringMove}
     (hs : ρ.frame.turn.val = s % 4)
     (hA : At code.tiles.length ρ b s idx i P.context f) (hout : segAt b idx = .out)

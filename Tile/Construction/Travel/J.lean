@@ -39,9 +39,10 @@ public import Tile.Construction.Passes.Lift.CopyFamily
 The outgoing chains run `LIFT_3 → TRAVEL[1] → … → TDN`.  The old numeric
 `Tile.Construction.Travel.Travel` certificate is for the seven-key v2 controller; the R5
 structural TRAVEL family (`U4.TravelTrvR5*`) has the 649-state controller
-`Tile.Construction.Travel.TrvControl` and eleven route keys (`Tile.Construction.Travel.TrvKey.Key`).  This file
-certifies that structural family directly, in the pattern of `Tile.Construction.Passes.Lift.Lift1J`
-(stations) and `Tile.Construction.Passes.Out.BtermLiftJ` (keyed return).
+`Tile.Construction.Travel.TrvControl` and eleven route keys (`Tile.Construction.Travel.TrvKey.Key`).
+This file certifies that structural family directly, in the pattern of
+`Tile.Construction.Passes.Lift.Lift1J` (stations) and `Tile.Construction.Passes.Out.BtermLiftJ`
+(keyed return).
 
 ## Source data
 
@@ -54,11 +55,12 @@ Tiles come from the structural family only: the stations
 
 1. **Stations = unsheared LIFT_1 local stations** (§1–2).  A TRAVEL station has
    exactly the geometry of the unsheared LIFT_1 station; only the spelling
-   differs.  `stationPiece_eqT`: the source station is `Tile.Construction.Passes.Lift.Lift1J.stationPieceL`
-   of shape `(p, b, written s b)` spelled by `spellT p s b`.
+   differs.  `stationPiece_eqT`: the source station is
+   `Tile.Construction.Passes.Lift.Lift1J.stationPieceL` of shape `(p, b, written s b)` spelled by
+   `spellT p s b`.
 2. **Local check** (§3, §13): `entsT p b w` annotates the unsheared local
-   station; `shapeOKT` (the `Tile.Construction.Passes.Lift.Lift1J.stationCk` grammar, distinct private
-   labels and cells, ends, slab) is kernel-checked once per shape `(p, b, w)`.
+   station; `shapeOKT` (the `Tile.Construction.Passes.Lift.Lift1J.stationCk` grammar, distinct
+   private labels and cells, ends, slab) is kernel-checked once per shape `(p, b, w)`.
 3. **Reference system and receivers** (§4–5): global labels `GLab` scoped as the
    TRAVEL source spellings; `recv_in`, `face_spec`, `recv_out` by cases on the
    label.  The keyed route enters as the stand-in `t0Tile p x` on states `x`
@@ -73,8 +75,8 @@ Tiles come from the structural family only: the stations
    `routePiece p k n0` is mirrored with context-free route labels
    (`routePiece_eqRL`); the mirror is, move for move, the reset-tail head
    followed by the source-primary keyed return of
-   `Tile.Construction.Family.SelectKeyedRoute` (the `Tile.Construction.Passes.Out.BtermLiftJ` reference
-   route), a local check on the five source lengths (`routeRL_eq_out`).  The
+   `Tile.Construction.Family.SelectKeyedRoute` (the `Tile.Construction.Passes.Out.BtermLiftJ`
+   reference route), a local check on the five source lengths (`routeRL_eq_out`).  The
    source defines routes only for 1–5 stations; `trvRoute p k m` is the same
    route for every `m + 1` (`routePiece_eq_trvRoute` on the source range), and
    **`trv_routeJ`** runs it in a joint system for every `m`, by
@@ -185,8 +187,8 @@ private theorem spellT_lo_next_zero (p : Parity) (s : State) (b : Bool) :
 /-! ## 2. The source station is the unsheared LIFT_1 local station
 
 Each source definition of `Tile.Construction.Travel.TrvReader/Store/Return/Station/Guide` is
-the `Tile.Construction.Passes.Lift.Lift1J` local mirror (the LIFT_1 geometry) relabelled by `spellT`.  The
-geometric helpers of the two families (`storeX`, `returnPoints`, `northShift`,
+the `Tile.Construction.Passes.Lift.Lift1J` local mirror (the LIFT_1 geometry) relabelled by
+`spellT`.  The geometric helpers of the two families (`storeX`, `returnPoints`, `northShift`,
 `crossesDown`, …) have identical definitions; they are unfolded on both
 sides. -/
 
@@ -436,8 +438,9 @@ theorem nativeReturnPiece_eqT (p : Parity) (s : State) (b : Bool) :
   simp only [Function.comp_apply, relabelMove, changedLoTile_eqT]
 
 /-- **The source TRAVEL station is the unsheared LIFT_1 local station**:
-`Tile.Construction.Travel.TrvStation.stationPiece p s b` is `Tile.Construction.Passes.Lift.Lift1J.stationPieceL` of shape
-`(p, b, written s b)` spelled in the TRAVEL context `(p, s, b)`. -/
+`Tile.Construction.Travel.TrvStation.stationPiece p s b` is
+`Tile.Construction.Passes.Lift.Lift1J.stationPieceL` of shape `(p, b, written s b)` spelled in the
+TRAVEL context `(p, s, b)`. -/
 theorem stationPiece_eqT (p : Parity) (s : State) (b : Bool) :
     Tile.Construction.Travel.TrvStation.stationPiece p s b =
       (stationPieceL p b (written s b)).map (relabelMove (spellT p s b)) := by
@@ -454,7 +457,8 @@ theorem stationPiece_eqT (p : Parity) (s : State) (b : Bool) :
     simp only [relabel, guideTileL, Tile.Construction.Travel.TrvGuide.guideTile]
     split_ifs <;> simp_all [spellT, spellW, baseT, baseT.guidePortT,
       Tile.Construction.Travel.TrvGuide.incoming, Tile.Construction.Travel.TrvGuide.outgoing,
-      Tile.Construction.Passes.Lift.Lft1Guide.incoming, Tile.Construction.Passes.Lift.Lft1Guide.outgoing] <;>
+      Tile.Construction.Passes.Lift.Lft1Guide.incoming,
+          Tile.Construction.Passes.Lift.Lft1Guide.outgoing] <;>
       split_ifs <;> rfl
   · simp only [List.map_cons, List.map_nil, relabelMove, List.cons.injEq, Prod.mk.injEq,
       true_and, and_true]
@@ -490,9 +494,9 @@ def endsOKT (p : Parity) (b w : Bool) : Bool :=
     | some en => en.c == (31, 1, 0)
     | none => false)
 
-/-- Slab bounds for the separation of consecutive stations (as `Tile.Construction.Passes.Lift.Lift1J`):
-every cell has `-1 ≤ x ≤ 31`; cells at `x = -1` are low (`y ≥ 10` or `z ≤ 2`,
-not the parent cell); cells at `x = 31` are high (the fork cell, or `z ≥ 6`
+/-- Slab bounds for the separation of consecutive stations (as
+`Tile.Construction.Passes.Lift.Lift1J`): every cell has `-1 ≤ x ≤ 31`; cells at `x = -1` are low (`y
+≥ 10` or `z ≤ 2`, not the parent cell); cells at `x = 31` are high (the fork cell, or `z ≥ 6`
 with `y ≤ 9`). -/
 def slabOKT (p : Parity) (b w : Bool) : Bool :=
   (entsT p b w).all fun en =>
@@ -669,11 +673,11 @@ attribute [local irreducible] stockG
 `Finset.mem_union_left`, `Finset.mem_biUnion.mpr`) against it makes the unifier unfold the concrete
 `Fintype` instance and evaluate `Finset.univ`, beyond the default recursion depth (probe
 `R5Probe/p8/liftsteps2.lean`: `(p, s, b) ∈ (Finset.univ : Finset (Parity × State × Bool)) :=
-Finset.mem_univ _` itself fails at depth 512, `by simp` passes); the constructor-name linter does the
-same with `whnf` on any local hypothesis that is a membership in the unfolded stock. So `stockG` is
-irreducible right after its definition, the membership lemmas rewrite with the `Finset` simp lemmas
-(which match instances without unfolding them), and no local hypothesis ever has the unfolded stock in
-its type. -/
+Finset.mem_univ _` itself fails at depth 512, `by simp` passes); the constructor-name linter does
+the same with `whnf` on any local hypothesis that is a membership in the unfolded stock. So `stockG`
+is irreducible right after its definition, the membership lemmas rewrite with the `Finset` simp
+lemmas (which match instances without unfolding them), and no local hypothesis ever has the unfolded
+stock in its type. -/
 
 theorem mem_stockG_ctx (p : Parity) (s : State) (b : Bool) (en : Ent)
     (h : en ∈ entsT p b (written s b)) : relabel (tag p s b) en.t ∈ stockG := by
@@ -859,7 +863,8 @@ theorem recv_in (p : Parity) (s : State) (b : Bool) (hF : ShapeFacts p b (writte
     | reset => simp at hcond
     | _ => simp [recvF] at hr
 
-theorem shapeOKT_sound {p : Parity} {b w : Bool} (h : shapeOKT p b w = true) : ShapeFacts p b w := by
+theorem shapeOKT_sound {p : Parity} {b w : Bool} (h : shapeOKT p b w = true) :
+    ShapeFacts p b w := by
   simp only [shapeOKT, Bool.and_eq_true, decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨⟨hf, ht⟩, hnd⟩, hcells⟩, hends⟩, hslab⟩ := h
   simp only [cellsOKT, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, bne_iff_ne,
@@ -1290,7 +1295,8 @@ def serialTileRL (xs : List Pt) (producer : Pt) (incoming : RL) (edge : ℕ → 
   let inLabel := if i.val = 0 then incoming else edge (i.val - 1)
   let outFace :=
     if h : i.val + 1 < xs.length then
-      some (Tile.Construction.Passes.Fan.StructuralGuide.toward here (point xs ⟨i.val + 1, h⟩), edge i.val)
+      some (Tile.Construction.Passes.Fan.StructuralGuide.toward here (point xs ⟨i.val + 1, h⟩),
+          edge i.val)
     else finalPort
   fun e =>
     if e = Tile.Construction.Passes.Fan.StructuralGuide.toward here prev then some inLabel
@@ -1509,10 +1515,11 @@ end Route
 
 The route of key `k` at parity `p` runs in a joint system `U` under the
 receiver law `Tile.Construction.Passes.Out.BtermLiftJ.BtLaw f U` of the renaming
-`f = F ∘ relabel (portSpell p k)` (non-vacuity: `Tile.Construction.Passes.Out.BtermLiftJ.btLaw_ref`).
+`f = F ∘ relabel (portSpell p k)` (non-vacuity:
+`Tile.Construction.Passes.Out.BtermLiftJ.btLaw_ref`).
 `Tile.Construction.Passes.Out.BtermLiftJ.out_bterm_lift1J` proves the run by induction over the
-segments; `trvRoute_moves` identifies its moves with the spelled TRAVEL
-route, and its exit tile carries the key's launch `nextLaunch p k`. -/
+segments; `trvRoute_moves` identifies its moves with the spelled TRAVEL route, and its exit tile
+carries the key's launch `nextLaunch p k`. -/
 
 section RouteJ
 
@@ -1526,7 +1533,8 @@ variable {L' : Type} [DecidableEq L']
 
 /-- The exit of the route carries the key's launch on `zm`. -/
 theorem exit_launch (p : Parity) (k : Tile.Construction.Travel.TrvKey.Key) :
-    relabel (portSpell p k) luTile Tile.Construction.Family.SelectKeyedRoute.zm = some (Tile.Construction.Travel.TrvRoute.nextLaunch p k) := by
+    relabel (portSpell p k) luTile Tile.Construction.Family.SelectKeyedRoute.zm =
+        some (Tile.Construction.Travel.TrvRoute.nextLaunch p k) := by
   simp [relabel, luTile, portSpell, portRL, spellRL]
 
 end RouteJ

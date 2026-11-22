@@ -17,11 +17,11 @@ set_option relaxedAutoImplicit false
 /-!
 # Lemma N: normalization at the replayed cutoff
 
-Lemma N is an internal lemma of the Section 6 argument for MW17 Theorem 6.1 (not printed in MW17): `Xnorm R X q` is the
-normalization of a live path `X` of the replayed class at the cut `q`, and `lemma_N` shows that for such `X` there is a
-cut `q` at which `X` leaves the reference `P[0..k]` through the first tile of `R.D` and its normalization is again live,
-agrees with `P` up to `k` and steps to `R.D 0`.
-Intended environment: Lean 4.30.0,
+Lemma N is an internal lemma of the Section 6 argument for MW17 Theorem 6.1 (not printed in MW17):
+`Xnorm R X q` is the normalization of a live path `X` of the replayed class at the cut `q`, and
+`lemma_N` shows that for such `X` there is a cut `q` at which `X` leaves the reference `P[0..k]`
+through the first tile of `R.D` and its normalization is again live, agrees with `P` up to `k` and
+steps to `R.D 0`. Intended environment: Lean 4.30.0,
 Mathlib c5ea00351c28e24afc9f0f84379aa41082b1188f.
 -/
 

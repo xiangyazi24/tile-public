@@ -57,4 +57,5 @@ theorem resetTile_next_receives_toward (p : ResetPhase)
 
 end Tile.Construction.Reset.ProbeTailWorkingResetGeometryPorts
 #print axioms Tile.Construction.Reset.ProbeTailWorkingResetGeometryPorts.resetTile_internal_outgoing
-#print axioms Tile.Construction.Reset.ProbeTailWorkingResetGeometryPorts.resetTile_next_receives_toward
+#print axioms
+    Tile.Construction.Reset.ProbeTailWorkingResetGeometryPorts.resetTile_next_receives_toward

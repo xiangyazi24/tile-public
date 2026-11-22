@@ -19,22 +19,27 @@ import Tile.Construction.Intake.TailConcrete
 /-!
 # The structural P5 drivers (P5T, step 2)
 
-Route D of the source analysis: the P5 tail actually executed in the installed system is defined from the
-structural constructors, not from the numeric PROBE table.  Every tile of this module is the
-installed image of a structural source tile:
+Route D of the source analysis: the P5 tail actually executed in the installed system is defined
+from the structural constructors, not from the numeric PROBE table.  Every tile of this module is
+the installed image of a structural source tile:
 
-* `renderS s u = seamRepairAll (Tile.Construction.Frames.Frozen.tile (s + 2) u)` is the installation map of the
-  Z10B component in the lane frame `s + 2` of side `s` (`Tile.Construction.Labels.Inventory.z10bFamily` framed by
-  `Tile.Construction.Frames.Frozen.family`, then `Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam`);
+* `renderS s u = seamRepairAll (Tile.Construction.Frames.Frozen.tile (s + 2) u)` is the installation
+  map of the Z10B component in the lane frame `s + 2` of side `s`
+  (`Tile.Construction.Labels.Inventory.z10bFamily` framed by
+  `Tile.Construction.Frames.Frozen.family`, then
+  `Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam`);
 * PROBE stations: `Tile.Construction.Prefix.ProbeStation.stationPiece`, spelled by
   `Tile.Construction.Prefix.ProbeReader.physicalSpell`, terminal forks repaired by
-  `Tile.Construction.FrameZero.Probe.repair` (the stock of `Tile.Construction.FrameZero.Probe.stationFamily`);
-* PROBE reset: the retained roles `Tile.Construction.Prefix.ProbeResetLN.faces` at the source polyline
-  points (`Tile.Construction.Reset.TailHead.tailSourceMove`/`headSourceMove`/`forkSourceMove`,
+  `Tile.Construction.FrameZero.Probe.repair` (the stock of
+  `Tile.Construction.FrameZero.Probe.stationFamily`);
+* PROBE reset: the retained roles `Tile.Construction.Prefix.ProbeResetLN.faces` at the source
+  polyline points
+  (`Tile.Construction.Reset.TailHead.tailSourceMove`/`headSourceMove`/`forkSourceMove`,
   `Tile.Construction.Reset.LowerFirst.sourceMove`, `Tile.Construction.Reset.LowerMiddle.sourceMove`,
   `Tile.Construction.Reset.West.sourceMove`);
-* CHAIN: the working-reset, periodic-return and seal roles `Tile.Construction.Passes.Lift.ChainStock.roles`,
-  spelled by `Tile.Construction.Passes.Lift.ChainStock.faces`;
+* CHAIN: the working-reset, periodic-return and seal roles
+  `Tile.Construction.Passes.Lift.ChainStock.roles`, spelled by
+  `Tile.Construction.Passes.Lift.ChainStock.faces`;
 * the terminal handoff of the last row is the actual first apex tile
   `Tile.Construction.Intake.TailConcrete.apexTile s p 0` (no `oldHead` placeholder).
 
@@ -60,7 +65,8 @@ noncomputable section
 
 /-- The installed image, in the lane frame of side `s`, of a frame-zero source tile. -/
 def renderS (s : Fin 4) (u : PhysicalTile 3 String) : PhysicalTile 3 String :=
-  Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll (Tile.Construction.Frames.Frozen.tile (s + 2) u)
+  Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll
+      (Tile.Construction.Frames.Frozen.tile (s + 2) u)
 
 /-- The same on a move (position unchanged). -/
 def renderMove (s : Fin 4) (m : PhysicalMove 3 String) : PhysicalMove 3 String :=
@@ -76,7 +82,8 @@ def bitOf : Q6serGen.Parity → Bool
 /-- An installed PROBE station tile: spelled, terminal fork repaired, framed. -/
 def stationTileS (s : Fin 4) (t : PhysicalTile 3 Tile.Construction.Prefix.ProbeReader.Label) :
     PhysicalTile 3 String :=
-  renderS s (Tile.Construction.FrameZero.Probe.repair (Tile.Construction.Prefix.ProbeReader.physicalSpell t))
+  renderS s (Tile.Construction.FrameZero.Probe.repair
+      (Tile.Construction.Prefix.ProbeReader.physicalSpell t))
 
 /-- The LU reader tile of the station entered in `q`. -/
 def luS (s : Fin 4) (p : Q6serGen.Parity) (q : State) : PhysicalTile 3 String :=
@@ -107,13 +114,15 @@ def probeDriverS (s : Fin 4) (p : Q6serGen.Parity) : Driver 3 String where
   exit q b final :=
     if final then (pos 31 2 0, handoffS s p (Tile.Construction.Prefix.ProbeState.step q b).2)
     else (pos 31 1 1, luS s p (Tile.Construction.Prefix.ProbeState.step q b).2)
-  carried _ b final := {Tile.Construction.Passes.Lift.TypedDriver.readGuard b, Tile.Construction.Passes.Lift.TypedDriver.exitGuard final}
+  carried _ b final := {Tile.Construction.Passes.Lift.TypedDriver.readGuard b,
+                          Tile.Construction.Passes.Lift.TypedDriver.exitGuard final}
   parent _ _ _ := {pos (-1) 1 0}
   live q b := isDone (Tile.Construction.Prefix.ProbeState.step q b).2
 
 /-- The structural row driver of generation `k` in the frame of the chain. -/
 def rowDriverS (s : Fin 4) (n m : ℕ) (ds : List Bool) (k : ℕ) : Driver 3 String :=
-  (probeDriverS s (Tile.Construction.Probe.RowFrame.rowParity k)).offset (Tile.Construction.Probe.RowFrame.rowOffset n m ds k)
+  (probeDriverS s (Tile.Construction.Probe.RowFrame.rowParity k)).offset
+      (Tile.Construction.Probe.RowFrame.rowOffset n m ds k)
 
 /-! ## 3. The PROBE reset -/
 
@@ -189,10 +198,12 @@ def routeS (s : Fin 4) : List (Q6serGen.CKind × ℤ) → List (PhysicalMove 3 S
   | [] => []
   | x :: r => pmS s x ++ routeS s r
 
-/-- **The structural chain** (exit excluded), with the piece list of `Tile.Construction.Chain.Chain`. -/
+/-- **The structural chain** (exit excluded), with the piece list of
+`Tile.Construction.Chain.Chain`. -/
 def walkMovesS (s : Fin 4) (n m : ℕ) : List (PhysicalMove 3 String) :=
   routeS s ((.P, (n : ℤ) + 2) :: (.F, (n : ℤ) + 1) ::
-    (Tile.Construction.Chain.Chain.mtail n ++ (Tile.Construction.Chain.Chain.qtail 2 n ++ Tile.Construction.Chain.Chain.wtail n m)))
+    (Tile.Construction.Chain.Chain.mtail n ++ (Tile.Construction.Chain.Chain.qtail 2 n ++
+        Tile.Construction.Chain.Chain.wtail n m)))
 
 end
 

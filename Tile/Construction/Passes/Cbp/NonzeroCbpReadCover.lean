@@ -45,8 +45,8 @@ theorem even_store_get (side : Fin 4) (read written : Bool) :
   fin_cases side <;> cases read <;> cases written <;> rfl
 
 /-- One coordinate projection in the installed odd source shape, after the
-actual Tile.Construction.Passes.Cbp.Elbow.elbowSlots transformation. The desired site is retained after
-the earlier elbow triple; its ordinal is two later than the even site's. -/
+actual Tile.Construction.Passes.Cbp.Elbow.elbowSlots transformation. The desired site is retained
+after the earlier elbow triple; its ordinal is two later than the even site's. -/
 theorem odd_store_get (side : Fin 4) (read written : Bool) :
     (((Tile.Construction.Family.Select.oddData side).elbow.slots read written)[36 -
       (if read then 4 else 0) - (if written then 2 else 0)]?).map Prod.fst =
@@ -118,7 +118,8 @@ private theorem shift_read (written : Bool) :
     Position.translate (pos 0 17 0) (Tile.Construction.Passes.Delay.Driver.readGuard written) =
       pos 2 (if written then 17 else 19) 0 := by
   cases written <;> funext axis <;>
-    fin_cases axis <;> simp [Position.translate, pos, Tile.Construction.Passes.Delay.Driver.readGuard]
+    fin_cases axis <;> simp
+                        [Position.translate, pos, Tile.Construction.Passes.Delay.Driver.readGuard]
 
 /-- The inherited CBP output prefix has exactly the current column length. -/
 theorem cbpColumn_prefix_length {side : Fin 4} {odd : Bool} {start : Nat}
@@ -229,8 +230,10 @@ set_option autoImplicit false
 namespace Tile.Construction.Passes.Cbp.NonzeroCbpReadCover
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
 open Tile.Construction.Tower.BlockedOccupied Tile.Construction.Passes.Out.OutgoingSource
 
 noncomputable section
@@ -377,7 +380,8 @@ theorem cbp_extra_last_station {raw : RawSkeleton history} {N : Nat}
       generalize hparent : (T.1 parent hpN).source = parentSource at edge
       cases edge with
       | selectDispatch old choice after oldRoot oldPhase oldColumn oldTrace oldPiece
-          body last word sender job version anchor side parity frame zero columnZero first pending =>
+          body last word sender job version anchor side parity frame zero columnZero first
+              pending =>
         rw [hpiece] at oldPiece
         cases oldPiece
       | dispatch before after successor =>
@@ -425,7 +429,8 @@ theorem cbp_return_last_station {raw : RawSkeleton history} {N : Nat}
       generalize hparent : (T.1 parent hpN).source = parentSource at edge
       cases edge with
       | selectDispatch old choice after oldRoot oldPhase oldColumn oldTrace oldPiece
-          body last word sender job version anchor side parity frame zero columnZero first pending =>
+          body last word sender job version anchor side parity frame zero columnZero first
+              pending =>
         rw [hpiece] at oldPiece
         cases oldPiece
       | dispatch before after successor =>
@@ -530,7 +535,8 @@ theorem cbp_column_ancestor {raw : RawSkeleton history} {N : Nat}
       generalize hparent : (T.1 parent hpN).source = parentSource at edge
       cases edge with
       | selectDispatch old choice after oldRoot oldPhase oldColumn oldTrace oldPiece
-          body last word sender job version anchor side parity frame zero columnZero first pending =>
+          body last word sender job version anchor side parity frame zero columnZero first
+              pending =>
         have sameColumn := congrArg (fun s : Dispatch.SourcePiece => match s with
           | .cbpStation _ _ c _ => c.val
           | _ => 0) (oldPiece.symm.trans hpiece)
@@ -613,8 +619,10 @@ set_option autoImplicit false
 namespace Tile.Construction.Passes.Cbp.NonzeroCbpReadCover
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
 open Tile.Construction.Tower.BlockedOccupied Tile.Construction.Passes.Out.OutgoingSource
 
 noncomputable section
@@ -705,7 +713,8 @@ theorem cbp_station_prior_writer {raw : RawSkeleton history} {N : Nat}
       generalize hparent : (T.1 parent hpN).source = parentSource at edge
       cases edge with
       | selectDispatch old choice after oldRoot oldPhase oldColumn oldTrace oldPiece
-          body last word sender job version anchor side parity frame zero columnZero first pending =>
+          body last word sender job version anchor side parity frame zero columnZero first
+              pending =>
         change q ∈ (final.source.moves.take final.index.val).map
           (fun m => final.frame.place m.1) at hq
         rw [first] at hq
@@ -763,8 +772,10 @@ set_option autoImplicit false
 namespace Tile.Construction.Passes.Cbp.NonzeroCbpReadCover
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
 open Tile.Construction.Passes.Out.OutgoingSource
 
 noncomputable section
@@ -793,12 +804,14 @@ theorem nonzero_cbp_read_covers {raw : RawSkeleton history} {N : Nat}
         ⟨.read column.val ((root.phaseWord current.val).bits.get column),
           (root.phaseFrame current.val).place
             (Position.translate (columnOrigin (root.phaseWord current.val).bits.length column.val)
-              (Tile.Construction.Passes.Delay.Driver.readGuard ((root.phaseWord current.val).bits.get column)))⟩) := by
+              (Tile.Construction.Passes.Delay.Driver.readGuard ((root.phaseWord
+                  current.val).bits.get column)))⟩) := by
   obtain ⟨terminal, ht, final, previous, exit, key,
       hregistered, hpiece, hlast, hstep, houtput⟩ :=
     nonzero_cbp_completed_predecessor (prevOf T c hc) reg edgeData after registered
       root current entryColumn entryTrace piece nonzero firstColumn firstIndex
-  have lengthEq := Tile.Construction.Passes.Cbp.NonzeroCbpReturnGeometry.cbpPhase_length root previous current exit houtput
+  have lengthEq := Tile.Construction.Passes.Cbp.NonzeroCbpReturnGeometry.cbpPhase_length root
+      previous current exit houtput
   intro column
   have bound : column.val < (root.phaseWord previous.val).bits.length := by
     rw [← lengthEq]
@@ -816,7 +829,8 @@ theorem nonzero_cbp_read_covers {raw : RawSkeleton history} {N : Nat}
     ⟨.read column.val ((root.phaseWord current.val).bits.get column),
       (root.phaseFrame current.val).place
         (Position.translate (columnOrigin (root.phaseWord current.val).bits.length column.val)
-          (Tile.Construction.Passes.Delay.Driver.readGuard ((root.phaseWord current.val).bits.get column)))⟩
+          (Tile.Construction.Passes.Delay.Driver.readGuard ((root.phaseWord current.val).bits.get
+              column)))⟩
   have site : (root.phaseFrame current.val).place
       (Position.translate (columnOrigin (root.phaseWord current.val).bits.length oldColumn.val)
         (Tile.Construction.Passes.Delay.Driver.readGuard trace.row.bp)) = need.position := by
@@ -825,7 +839,8 @@ theorem nonzero_cbp_read_covers {raw : RawSkeleton history} {N : Nat}
           (Tile.Construction.Passes.Delay.Driver.readGuard trace.row.bp)) =
       (root.phaseFrame current.val).place
         (Position.translate (columnOrigin (root.phaseWord current.val).bits.length column.val)
-          (Tile.Construction.Passes.Delay.Driver.readGuard ((root.phaseWord current.val).bits.get column)))
+          (Tile.Construction.Passes.Delay.Driver.readGuard ((root.phaseWord current.val).bits.get
+              column)))
     rw [sameColumn, bit]
   have atStore := Tile.Construction.Passes.Cbp.NonzeroCbpReadGeometry.cbpPhase_read_site_mem
     root previous current exit hstep houtput oldColumn trace

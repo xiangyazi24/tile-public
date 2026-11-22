@@ -9,10 +9,12 @@ import Tile.Simulation.Zone
 /-!
 # MW17 Theorem 6.1: printed shape form versus `EquivalentProductions`
 
-Checked 2026-11-11 (controller, realplane stage). * `EquivalentProductions` implies the printed seed-domain and terminal-domain equalities, so refuting the
+Checked 2026-11-11 (controller, realplane stage). * `EquivalentProductions` implies the printed
+seed-domain and terminal-domain equalities, so refuting the
   printed shape data is the stronger negative statement.
-* `printed_theorem_six_one_repaired`: the printed shape statement holds under the E3 fixed-witness order,
-  one global clean-mapping premise on producible source assemblies, and the threshold `20 (|U| + 1)`.
+* `printed_theorem_six_one_repaired`: the printed shape statement holds under the E3 fixed-witness
+  order, one global clean-mapping premise on producible source assemblies, and the threshold `20
+  (|U| + 1)`.
 -/
 
 namespace Tile.MW17.ErrataProofSteps
@@ -93,8 +95,8 @@ Repairs made explicit:
 * E3: `N` is fixed before the target-dependent scale and representation;
 * E3's omitted clean-map clause is supplied globally on producible sources;
 * MW17-SEED: the threshold is the proved `20 (|U|+1)`, not printed `10|U|`
-  (`MW17.thm_6_1` now proves the printed `10|U|` with the same clean clauses; this wrapper keeps the wider
-  form, so at the printed threshold it is `MW17.not_printedShapeData_of_globalClean`).
+  (`MW17.thm_6_1` now proves the printed `10|U|` with the same clean clauses; this wrapper keeps the
+  wider form, so at the printed threshold it is `MW17.not_printedShapeData_of_globalClean`).
 -/
 theorem printed_theorem_six_one_repaired
     (htemp : S.TemperatureOne)

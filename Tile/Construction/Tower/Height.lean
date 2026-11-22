@@ -27,16 +27,24 @@ import Tile.Construction.Intake.ReceiverCube
 set_option autoImplicit false
 namespace Tile.Construction.Tower.Sites
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource Tile.Construction.Prefix.DecoderWitness
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource
+open Tile.Construction.Prefix.DecoderWitness
 open Classical
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
@@ -85,18 +93,24 @@ theorem witness_cells_eq {st : (simulator code hcode hseed).State} {b : Position
       have key : ∀ (j j' : ℕ) (tkj : TileType 3 (GluePort String))
           (tpj : Blocks.extract (Tile.Construction.Model.Repr.blockScale code.tiles.length) st.1
             (Tile.Construction.Encoding.GridLayout.slice.embed b)
-            ((Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).station side j) = some tkj)
-          (tcj : (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).IsTake side j tkj)
+            ((Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).station side
+                j) = some tkj)
+          (tcj : (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).IsTake side
+              j tkj)
           (ptj : Fin j' → TileType 3 (GluePort String))
-          (ppj : ∀ k : Fin j', Blocks.extract (Tile.Construction.Model.Repr.blockScale code.tiles.length) st.1
+          (ppj : ∀ k : Fin j', Blocks.extract (Tile.Construction.Model.Repr.blockScale
+              code.tiles.length) st.1
             (Tile.Construction.Encoding.GridLayout.slice.embed b)
-            ((Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).station side k.val) = some (ptj k))
-          (pcj : ∀ k : Fin j', (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).IsPass side k.val
+            ((Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).station side
+                k.val) = some (ptj k))
+          (pcj : ∀ k : Fin j', (Tile.Construction.Platform.Construction.layout code hcode hseed 0
+              []).IsPass side k.val
             (ptj k)), ¬ j < j' := by
         intro j j' tkj tpj tcj ptj ppj pcj hlt
         have e := (ppj ⟨j,hlt⟩).symm.trans tpj
         cases e
-        exact (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).take_not_pass side j _ tcj
+        exact (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).take_not_pass
+            side j _ tcj
           (pcj ⟨j,hlt⟩)
       have hi : i = i' := by
         rcases lt_trichotomy i i' with h | h | h
@@ -159,7 +173,8 @@ def decCells {n : ℕ} {x : T.Occ n} {po co : Position 2}
   match d with
   | .same _ => ∅
   | .represented dc => dc.commit.witness.cells.image
-      (Blocks.cellOf (Tile.Construction.Model.Repr.blockScale code.tiles.length) (Tile.Construction.Encoding.GridLayout.slice.embed po))
+      (Blocks.cellOf (Tile.Construction.Model.Repr.blockScale code.tiles.length)
+          (Tile.Construction.Encoding.GridLayout.slice.embed po))
 
 /-- The sites of the Commit decorating the raw birth parent. -/
 def atomPreds (n : ℕ) (o : T.Occ n) : Finset (Position 3) :=
@@ -311,7 +326,8 @@ theorem one_le_d {p : Position 3} (hp : T.Present p) : 1 ≤ T.d p := by
 /-! ## Decoder cells in the limit -/
 
 /-- The cell set of a decoder witness of `b` in the limit, or empty. -/
-def cellsOf (b : Position 2) : Finset (Blocks.Offset 3 (Tile.Construction.Model.Repr.blockScale code.tiles.length)) :=
+def cellsOf (b : Position 2) : Finset (Blocks.Offset 3
+    (Tile.Construction.Model.Repr.blockScale code.tiles.length)) :=
   if h : ∃ t, Nonempty (ExactDecoderWitness code hcode hseed T.finish b t) then
     (Classical.choice (Classical.choose_spec h)).cells
   else ∅
@@ -332,7 +348,8 @@ theorem cellsOf_sub {A : (simulator code hcode hseed).State} {b : Position 2}
 theorem decoration_cells {n : ℕ} {x : T.Occ n} {po : Position 2}
     (dc : DecoratedCommit (T.cs n).history x po) : dc.commit.witness.cells = T.cellsOf po :=
   T.cellsOf_sub dc.commit.witness
-    (fun q v h => T.boundary_le_finish n q v (Tile.Construction.Invariant.ParentPresent.past_sub x dc.commit.past q v h))
+    (fun q v h => T.boundary_le_finish n q v (Tile.Construction.Invariant.ParentPresent.past_sub x
+        dc.commit.past q v h))
 
 theorem center_mem_cells {st : (simulator code hcode hseed).State} {b : Position 2}
     {t : TileType 2 (GluePort code.Label)} (w : ExactDecoderWitness code hcode hseed st b t) :
@@ -342,9 +359,11 @@ theorem center_mem_cells {st : (simulator code hcode hseed).State} {b : Position
   · exact Finset.mem_insert_self _ _
 
 /-- The decoded owner of every stage record decodes in the limit. -/
-theorem dec_owner (n : ℕ) (o : T.Occ n) : Tile.Construction.Tower.HseKeep.Dec T.finish (T.reg n o).owner := by
+theorem dec_owner (n : ℕ) (o : T.Occ n) : Tile.Construction.Tower.HseKeep.Dec T.finish
+    (T.reg n o).owner := by
   obtain ⟨tile,ht⟩ := (T.cs n).owner_decoded o
-  have hrep : (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice
+  have hrep : (representation code hcode hseed).represented
+      Tile.Construction.Encoding.GridLayout.slice
       (T.chain.boundary n).1 (T.reg n o).owner = some tile := by
     rw [(T.cs n).decode_eq]; exact ht
   rw [Tile.Construction.Tower.HseKeep.represented_eq_decode] at hrep
@@ -352,7 +371,8 @@ theorem dec_owner (n : ℕ) (o : T.Occ n) : Tile.Construction.Tower.HseKeep.Dec 
   exact Tile.Construction.Tower.HseKeep.dec_of_witness w (T.boundary_le_finish n)
 
 theorem center_mem_cellsOf {b : Position 2} (h : Tile.Construction.Tower.HseKeep.Dec T.finish b) :
-    (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).center ∈ T.cellsOf b := by
+    (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).center ∈
+        T.cellsOf b := by
   obtain ⟨t,ht⟩ := h
   rw [Tile.Construction.Tower.HseKeep.represented_eq_decode] at ht
   obtain ⟨w⟩ := ExactDecoderWitness.nonempty_of_decode ht
@@ -363,22 +383,28 @@ theorem center_mem_cellsOf {b : Position 2} (h : Tile.Construction.Tower.HseKeep
 
 /-- One more than the height of the limit decoder cells of `b`. -/
 def hgt (b : Position 2) : ℕ :=
-  1 + (T.cellsOf b).sup (fun c => T.d (Blocks.cellOf (Tile.Construction.Model.Repr.blockScale code.tiles.length)
+  1 + (T.cellsOf b).sup (fun c => T.d (Blocks.cellOf
+      (Tile.Construction.Model.Repr.blockScale code.tiles.length)
     (Tile.Construction.Encoding.GridLayout.slice.embed b) c))
 
-theorem d_lt_hgt {b : Position 2} {c : Blocks.Offset 3 (Tile.Construction.Model.Repr.blockScale code.tiles.length)}
+theorem d_lt_hgt {b : Position 2} {c : Blocks.Offset 3
+                                    (Tile.Construction.Model.Repr.blockScale code.tiles.length)}
     (hc : c ∈ T.cellsOf b) :
-    T.d (Blocks.cellOf (Tile.Construction.Model.Repr.blockScale code.tiles.length) (Tile.Construction.Encoding.GridLayout.slice.embed b) c) <
+    T.d (Blocks.cellOf (Tile.Construction.Model.Repr.blockScale code.tiles.length)
+        (Tile.Construction.Encoding.GridLayout.slice.embed b) c) <
       T.hgt b := by
-  have := Finset.le_sup (f := fun c => T.d (Blocks.cellOf (Tile.Construction.Model.Repr.blockScale code.tiles.length)
+  have := Finset.le_sup (f := fun c => T.d (Blocks.cellOf
+      (Tile.Construction.Model.Repr.blockScale code.tiles.length)
     (Tile.Construction.Encoding.GridLayout.slice.embed b) c)) hc
   unfold hgt; omega
 
 theorem hgt_le_of_cells {b : Position 2} {k : ℕ} (hk : 1 ≤ k)
-    (h : ∀ c ∈ T.cellsOf b, T.d (Blocks.cellOf (Tile.Construction.Model.Repr.blockScale code.tiles.length)
+    (h : ∀ c ∈ T.cellsOf b, T.d (Blocks.cellOf (Tile.Construction.Model.Repr.blockScale
+        code.tiles.length)
       (Tile.Construction.Encoding.GridLayout.slice.embed b) c) < k) : T.hgt b ≤ k := by
   unfold hgt
-  have : (T.cellsOf b).sup (fun c => T.d (Blocks.cellOf (Tile.Construction.Model.Repr.blockScale code.tiles.length)
+  have : (T.cellsOf b).sup (fun c => T.d (Blocks.cellOf
+      (Tile.Construction.Model.Repr.blockScale code.tiles.length)
       (Tile.Construction.Encoding.GridLayout.slice.embed b) c)) < k :=
     (Finset.sup_lt_iff (show (⊥ : ℕ) < k by rw [Nat.bot_eq_zero]; omega)).mpr h
   omega
@@ -475,7 +501,8 @@ theorem lvl_of_pos {n m : ℕ} (o : T.Occ n) (o' : T.Occ m) (hp : T.pos m o' = T
     exact (T.lvl_source hf).symm
 
 /-- The stage-independent level of a site. -/
-def M (p : Position 3) : ℕ := if h : T.Present p then T.lvl (T.reg (T.birth p) (T.birthOcc h)) else 0
+def M (p : Position 3) : ℕ := if h : T.Present p then T.lvl (T.reg (T.birth p) (T.birthOcc h)) else
+                                                        0
 
 theorem M_pos (n : ℕ) (o : T.Occ n) : T.M (T.pos n o) = T.lvl (T.reg n o) := by
   have hp := T.present_pos n o
@@ -498,7 +525,8 @@ theorem sender_ne_receiver (c : ReceiverContext code) : c.original.sender ≠ c.
   rw [c.sender_eq]
   intro h
   apply Tile.Construction.Model.ServiceInstallLayout.sideStep_ne_zero c.side
-  have h' : Tile.Construction.Model.ServiceInstallLayout.sideStep c.side + c.receiver = 0 + c.receiver := by
+  have h' : Tile.Construction.Model.ServiceInstallLayout.sideStep c.side + c.receiver = 0 +
+      c.receiver := by
     rw [zero_add]; exact h
   exact add_right_cancel h'
 
@@ -547,7 +575,8 @@ theorem sender_le_head_birth {p : Position 3} (hp : T.Present p) {c : ReceiverCo
         apply T.hgt_le_of_cells (T.one_le_d hp)
         intro cell hcell
         have hmem : Blocks.cellOf (Tile.Construction.Model.Repr.blockScale code.tiles.length)
-            (Tile.Construction.Encoding.GridLayout.slice.embed c.original.sender) cell ∈ T.preds p := by
+            (Tile.Construction.Encoding.GridLayout.slice.embed c.original.sender) cell ∈
+                T.preds p := by
           unfold preds
           rw [dif_pos hp]
           apply Finset.mem_union_right
@@ -556,7 +585,8 @@ theorem sender_le_head_birth {p : Position 3} (hp : T.Present p) {c : ReceiverCo
           simp only [decCells,Finset.mem_image]
           refine ⟨cell,?_,?_⟩
           swap
-          · change Blocks.cellOf _ (Tile.Construction.Encoding.GridLayout.slice.embed (T.reg n q).owner) cell = _
+          · change Blocks.cellOf _ (Tile.Construction.Encoding.GridLayout.slice.embed
+              (T.reg n q).owner) cell = _
             rw [hown]
           rw [hcs]
           exact hcell
@@ -608,7 +638,8 @@ theorem d_head_le {n : ℕ} {z zh : T.Occ n} {c : ReceiverContext code}
   rw [if_neg (by rw [T.birthOcc_pos hp,hhp,← hzh]; exact he),Finset.mem_singleton,hhp,hzh]
 
 theorem lvl_le_of_cell {n : ℕ} (z : T.Occ n) {b : Position 2}
-    {cell : Blocks.Offset 3 (Tile.Construction.Model.Repr.blockScale code.tiles.length)} (hc : cell ∈ T.cellsOf b)
+    {cell : Blocks.Offset 3 (Tile.Construction.Model.Repr.blockScale code.tiles.length)}
+        (hc : cell ∈ T.cellsOf b)
     (hpos : T.pos n z = Blocks.cellOf (Tile.Construction.Model.Repr.blockScale code.tiles.length)
       (Tile.Construction.Encoding.GridLayout.slice.embed b) cell)
     (hown : (T.reg n z).owner = b) : T.lvl (T.reg n z) ≤ T.hgt b := by
@@ -636,7 +667,8 @@ theorem sender_le_of_afterClaim {n : ℕ} (z : T.Occ n) {c : ReceiverContext cod
     {role : ReceiverRole hcode hseed c} (hreg : T.reg n z = .receiver c role)
     (hrole : Tile.Construction.Invariant.SourceAncestry.AfterClaim role) :
     T.lvl (.receiver c role) = T.hgt c.receiver := by
-  obtain ⟨y,-,hy⟩ := Tile.Construction.Invariant.SourceAncestry.claim_ancestor (T.cs n).ancestry z c role hreg hrole
+  obtain ⟨y,-,hy⟩ := Tile.Construction.Invariant.SourceAncestry.claim_ancestor (T.cs n).ancestry z c
+      role hreg hrole
   have hyc : T.reg n y = .receiver c .claim := hy
   have hcen := T.center_mem_cellsOf (T.dec_owner n y)
   rw [hyc] at hcen
@@ -666,11 +698,14 @@ theorem sender_le_of_afterClaim {n : ℕ} (z : T.Occ n) {c : ReceiverContext cod
 
 theorem hgt_blocks_finite (m : ℕ) :
     Set.Finite {b : Position 2 | Tile.Construction.Tower.HseKeep.Dec T.finish b ∧ T.hgt b ≤ m} := by
-  let g : Position 2 → Position 3 := fun b => Blocks.cellOf (Tile.Construction.Model.Repr.blockScale code.tiles.length)
-    (Tile.Construction.Encoding.GridLayout.slice.embed b) (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).center
+  let g : Position 2 → Position 3 := fun b => Blocks.cellOf
+      (Tile.Construction.Model.Repr.blockScale code.tiles.length)
+    (Tile.Construction.Encoding.GridLayout.slice.embed b)
+        (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).center
   have hinj : Function.Injective g := by
     intro b b' h
-    have := congrArg (Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length)) h
+    have := congrArg (Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length))
+        h
     simp only [g,Blocks.blockIndex_cellOf] at this
     exact Tile.Construction.Encoding.GridLayout.slice.project_embed.injective this
   apply ((norm3_ball_finite m).preimage hinj.injOn).subset
@@ -684,7 +719,8 @@ theorem hgt_blocks_finite (m : ℕ) :
 /-- The sites of level at most `m`. -/
 def F (m : ℕ) : Set (Position 3) := {p | T.Present p ∧ T.M p ≤ m}
 
-theorem F_finite (env : Tile.Construction.Invariant.RootOwnership.RegistrationEnvelope code hcode hseed) (m : ℕ) :
+theorem F_finite (env : Tile.Construction.Invariant.RootOwnership.RegistrationEnvelope code hcode
+    hseed) (m : ℕ) :
     (T.F m).Finite := by
   apply ((T.hgt_blocks_finite m).biUnion (fun b _ => T.owner_finite env b)).subset
   rintro p ⟨⟨n,o,rfl⟩,hM⟩

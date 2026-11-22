@@ -215,23 +215,24 @@ import all Init.Core
 /-!
 # P13: seed inputs of the native model (board input 15)
 
-Native objects throughout: `nD = Tile.Construction.Native.KeysClaims.nD …` (the all-code native seed),
-`nativeModel = r5Model (nativeParams …)` with keys `nativeWordKeys n (nativeKeyData (nativeKP n))`,
-`nativeDW = liveDelivery`, seed block `y₀ = (ofSingleton code hseed).origin`.  A seed input of
+Native objects throughout: `nD = Tile.Construction.Native.KeysClaims.nD …` (the all-code native
+seed), `nativeModel = r5Model (nativeParams …)` with keys `nativeWordKeys n (nativeKeyData (nativeKP
+n))`, `nativeDW = liveDelivery`, seed block `y₀ = (ofSingleton code hseed).origin`.  A seed input of
 `(b, s)` is the native publication receipt of `incoming b s` at parity `e` in the seed state
 (`nativeRecords.seedReceipt`), and the seed state is the emitted manifest `fullM runtimeLabel …`
-(`Tile.Construction.Seed.RootedNative.native_seed_eq`).  Everything below is read off the emitted cells; no
-template, stock or table is evaluated.
+(`Tile.Construction.Seed.RootedNative.native_seed_eq`).  Everything below is read off the emitted
+cells; no template, stock or table is evaluated.
 
 ## Frame tags (after the seed odd-branch repair, option a1)
 
 Branch `k` of the macroseed is turned by `qt k = rhoPow (sideIdx k)` and serves the edge
-`(y₀, sideIdx k)`, `sideIdx k = -k` (`Tile.Construction.Native.SeedCerts.port_eq_readerCell`); its runtime labels
-are tagged by that served side, `@F(sideIdx k)` (`Tile.Construction.Seed.MacroSeedValid.sideLabel k`).  The native
-gate of side `s` is `tdnGate s p`, tagged `@Fs`.  So on every side the seed's residue gate and
-the native gate carry the same frame tag.  (Before the repair, branch `k` was tagged `@Fk`, and
-on the odd sides no native receipt existed in the seed; that finding is the reason for the
-repair, `.tilecc/plans/SEED-ODD-BRANCH-REPAIR.md`.)
+`(y₀, sideIdx k)`, `sideIdx k = -k` (`Tile.Construction.Native.SeedCerts.port_eq_readerCell`); its
+runtime labels are tagged by that served side, `@F(sideIdx k)`
+(`Tile.Construction.Seed.MacroSeedValid.sideLabel k`).  The native gate of side `s` is `tdnGate s
+p`, tagged `@Fs`.  So on every side the seed's residue gate and the native gate carry the same frame
+tag.  (Before the repair, branch `k` was tagged `@Fk`, and on the odd sides no native receipt
+existed in the seed; that finding is the reason for the repair,
+`.tilecc/plans/SEED-ODD-BRANCH-REPAIR.md`.)
 
 * `gate_zp` (geometry, every mask and words): a seed tile at the gate cell of `(y₀, sideIdx k)`
   with a `zp` label is the residue gate of an emitted branch `k`, and the label is
@@ -277,13 +278,18 @@ theorem gate_move (n : ℕ) (y₀ : Position 2) (k : Fin 4) :
     move (qt k) (vOff n y₀) (Tile.Construction.Seed.Columns.gateCell (resOrigin n)) =
       Tile.Construction.Model.ServiceInstallLayout.gateCell n y₀ (sideIdx k) := by
   have hH := Tile.Construction.Chain.RetentionHome.halfScale_eq n
-  unfold Tile.Construction.Model.ServiceInstallLayout.gateCell Tile.Construction.Chain.RetentionHome.place
-  rw [Tile.Construction.Model.ServiceInstallLayout.rot_eq_rotSide, Tile.Construction.Model.ServiceInstallLayout.landing12_eq]
+  unfold Tile.Construction.Model.ServiceInstallLayout.gateCell
+      Tile.Construction.Chain.RetentionHome.place
+  rw [Tile.Construction.Model.ServiceInstallLayout.rot_eq_rotSide,
+      Tile.Construction.Model.ServiceInstallLayout.landing12_eq]
   funext i
   fin_cases k <;> fin_cases i <;>
-    simp [Tile.Construction.Seed.MacroSeedGlue.move, vOff, Tile.Construction.Seed.MacroSeedDecode.placeR5, Tile.Construction.Model.Repr.frameShift,
-      Blocks.origin, Tile.Construction.Seed.Columns.gateCell, resOrigin, Tile.Construction.Seed.MacroSeedCensus.pos, Tile.Construction.Seed.Columns.pos, qt,
-      QuarterTurn.rotatePosition, Tile.Construction.Seed.MacroSeedLane.sideIdx, Tile.Construction.Model.ServiceInstallLayout.rotSide,
+    simp [Tile.Construction.Seed.MacroSeedGlue.move, vOff,
+        Tile.Construction.Seed.MacroSeedDecode.placeR5, Tile.Construction.Model.Repr.frameShift,
+      Blocks.origin, Tile.Construction.Seed.Columns.gateCell, resOrigin,
+          Tile.Construction.Seed.MacroSeedCensus.pos, Tile.Construction.Seed.Columns.pos, qt,
+      QuarterTurn.rotatePosition, Tile.Construction.Seed.MacroSeedLane.sideIdx,
+          Tile.Construction.Model.ServiceInstallLayout.rotSide,
       Tile.Construction.Chain.RetentionHome.vec, Position.translate,
       Tile.Construction.Race.Generated.pos, Tile.Construction.Model.ServiceInstallLayout.slice,
       Matrix.vecHead, Matrix.vecTail] <;>

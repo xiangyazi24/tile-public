@@ -33,7 +33,8 @@ theorem originGate_blank (j : Fin 4) : Tile.Construction.Family.OriginE.gateTile
   fin_cases j <;> decide +kernel
 
 /-- The origin seal has only a horizontal input and an upward output. -/
-theorem originSeal_blank (j : Fin 4) : Tile.Construction.Family.OriginE.rotate j Tile.Construction.Family.OriginE.seal0 zm = none := by
+theorem originSeal_blank (j : Fin 4) : Tile.Construction.Family.OriginE.rotate j
+    Tile.Construction.Family.OriginE.seal0 zm = none := by
   fin_cases j <;> decide +kernel
 
 end Tile.Construction.Prefix.Lo3ForeignBoundary

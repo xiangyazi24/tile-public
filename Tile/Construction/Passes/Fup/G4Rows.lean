@@ -36,25 +36,27 @@ import all Init.GetElem
 # G4 step 2: the encoded stock rows, their face codes, buckets and the pass shift
 
 `tileRowsG := (fupRows ++ [fanRowT .even, fanRowT .odd]).map encodeRow`: the typed FUP rows
-(`Tile.Construction.Passes.Fup.TypedFamily.fupRows`, pass `j` of every template) and FAN's two launch tiles (G4-b), encoded face by face
-with the arithmetic codec (`Tile.Construction.Passes.Fup.G4Codec.enc`; code `0` blank, `enc x + 1` for label `x`, as
-`Tile.Construction.Passes.Fup.PieceGenerated.decodePort` reads it).  Nothing here evaluates `templates0`, `fupRows` or
-`tileRowsG`: a row is reached by index arithmetic (`fupRows_get`, a `flatMap` over passes of constant length
-`876`), and a face code by the codec.
+(`Tile.Construction.Passes.Fup.TypedFamily.fupRows`, pass `j` of every template) and FAN's two
+launch tiles (G4-b), encoded face by face with the arithmetic codec
+(`Tile.Construction.Passes.Fup.G4Codec.enc`; code `0` blank, `enc x + 1` for label `x`, as
+`Tile.Construction.Passes.Fup.PieceGenerated.decodePort` reads it).  Nothing here evaluates
+`templates0`, `fupRows` or `tileRowsG`: a row is reached by index arithmetic (`fupRows_get`, a
+`flatMap` over passes of constant length `876`), and a face code by the codec.
 
-* **Codes of a pass row** (`codeG_shift`): row `876 j + r` carries on face `i` the code `c0 r i + 876 j`, where
-  `c0 r i` is the pass-`0` code of template `r` (`0` if blank); the one exception is a launch face in the
-  last pass (`j = 8`), which carries FAN's launch code `7885 + p` (`codeG_last_launch`).  Pass-`0` codes are at
-  most `1752`; above `876` exactly on a launch face (a launch hands over to pass `j + 1`'s LU input,
-  `c0_cases`).
-* **Buckets** (`bucketG e u`, the rows with code `u` on face `e`): a definition over `List.range 7886`, never
-  evaluated; `mem_bucketG` and `bucketG_sorted` are what the literal bucket certificates gave
-  (`PassDriverFupBucketGen.mem_bucketGen`, `bucketGen_sorted`).
-* **The pass shift of a bucket** (`bucketG_shift`, the content of `PassDriverFupRowShift.rowShift_struct`):
-  `bucketG e (c + 876 j) = (bucketG e c).map (· + 876 j)` for a pass-`0` code `c = c0 r i`, unless a pass-`0`
-  launch face `e` carries `c + 876` (pass `j - 1`'s launch hands `c` over).  The proof is arithmetic on the
-  decomposition of a row index (`codeG_decomp`), with the generic `bucket_shift` of `PassDriverFupRowShift`
-  (restated here; that module reads the literal stock).
+* **Codes of a pass row** (`codeG_shift`): row `876 j + r` carries on face `i` the code `c0 r i +
+  876 j`, where `c0 r i` is the pass-`0` code of template `r` (`0` if blank); the one exception is a
+  launch face in the last pass (`j = 8`), which carries FAN's launch code `7885 + p`
+  (`codeG_last_launch`).  Pass-`0` codes are at most `1752`; above `876` exactly on a launch face (a
+  launch hands over to pass `j + 1`'s LU input, `c0_cases`).
+* **Buckets** (`bucketG e u`, the rows with code `u` on face `e`): a definition over `List.range
+  7886`, never evaluated; `mem_bucketG` and `bucketG_sorted` are what the literal bucket
+  certificates gave (`PassDriverFupBucketGen.mem_bucketGen`, `bucketGen_sorted`).
+* **The pass shift of a bucket** (`bucketG_shift`, the content of
+  `PassDriverFupRowShift.rowShift_struct`): `bucketG e (c + 876 j) = (bucketG e c).map (· + 876 j)`
+  for a pass-`0` code `c = c0 r i`, unless a pass-`0` launch face `e` carries `c + 876` (pass `j -
+  1`'s launch hands `c` over).  The proof is arithmetic on the decomposition of a row index
+  (`codeG_decomp`), with the generic `bucket_shift` of `PassDriverFupRowShift` (restated here; that
+  module reads the literal stock).
 
 Plain file, not imported by `Tile`.
 -/
@@ -77,7 +79,8 @@ open Tile.Construction.Passes.Lift.Lft1Route (RouteKey)
 theorem getD_eq' {α : Type} (L : List α) (s : ℕ) (d : α) : L.getD s d = (L[s]?).getD d := by
   rw [List.getD_eq_getElem?_getD]
 
-theorem getD_of_lt {α : Type} (L : List α) (d : α) (s : ℕ) (h : s < L.length) : L.getD s d = L[s] := by
+theorem getD_of_lt {α : Type} (L : List α) (d : α) (s : ℕ) (h : s < L.length) : L.getD s d =
+    L[s] := by
   rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h, Option.getD_some]
 
 theorem getD_map_opt {α β : Type} (f : α → β) (L : List (Option α)) (i : ℕ) :
@@ -87,7 +90,8 @@ theorem getD_map_opt {α β : Type} (f : α → β) (L : List (Option α)) (i : 
   | none => rfl
   | some a => rfl
 
-theorem mem_of_getD_some {α : Type} (L : List (Option α)) (i : ℕ) (x : α) (h : L.getD i none = some x) :
+theorem mem_of_getD_some {α : Type} (L : List (Option α)) (i : ℕ) (x : α)
+    (h : L.getD i none = some x) :
     some x ∈ L := by
   rw [getD_eq'] at h
   cases hL : L[i]? with
@@ -104,7 +108,8 @@ theorem length_flatMap_const {α β : Type} (n : ℕ) (f : α → List β) (hf :
     ∀ L : List α, (L.flatMap f).length = n * L.length
   | [] => by simp
   | a :: L => by
-      rw [List.flatMap_cons, List.length_append, hf, length_flatMap_const n f hf L, List.length_cons,
+      rw [List.flatMap_cons, List.length_append, hf, length_flatMap_const n f hf L,
+          List.length_cons,
         Nat.left_distrib, Nat.mul_one]
       omega
 
@@ -113,7 +118,8 @@ theorem getElem?_flatMap_const {α β : Type} (n : ℕ) (f : α → List β) (hf
     ∀ (L : List α) (i r : ℕ), r < n → (L.flatMap f)[n * i + r]? = L[i]?.bind fun a => (f a)[r]?
   | [], _, _, _ => by simp
   | a :: L, 0, r, hr => by
-      rw [List.flatMap_cons, List.getElem?_append_left (by rw [hf, Nat.mul_zero, Nat.zero_add]; exact hr)]
+      rw [List.flatMap_cons, List.getElem?_append_left (by
+          rw [hf, Nat.mul_zero, Nat.zero_add]; exact hr)]
       simp
   | a :: L, i + 1, r, hr => by
       rw [List.flatMap_cons, List.getElem?_append_right (by rw [hf, Nat.left_distrib]; omega), hf,
@@ -142,8 +148,8 @@ def portCode : Option FupLab → ℕ
   | none => 0
   | some x => enc x + 1
 
-/-- The typed stock rows: the FUP rows (`876 j + r` is template `r` in pass `j`), then FAN's two launch tiles
-(rows `7884`, `7885`). -/
+/-- The typed stock rows: the FUP rows (`876 j + r` is template `r` in pass `j`), then FAN's two
+launch tiles (rows `7884`, `7885`). -/
 def stockRowsT : List (List (Option FupLab)) := fupRows ++ [fanRowT .even, fanRowT .odd]
 
 theorem stockRowsT_def : stockRowsT = fupRows ++ [fanRowT .even, fanRowT .odd] := by
@@ -173,7 +179,8 @@ def tlab (r i : ℕ) : Option FLab := (templates0.getD r []).getD i none
 def c0 (r i : ℕ) : ℕ := portCode ((tlab r i).map (passLab 0))
 
 /-- Pass `j`'s block of the FUP rows: the templates relabelled by `passLab j`. -/
-def passBlock (j : Fin 9) : List (List (Option FupLab)) := templates0.map fun r => r.map (Option.map (passLab j))
+def passBlock (j : Fin 9) : List (List (Option FupLab)) := templates0.map fun r =>
+    r.map (Option.map (passLab j))
 
 /-- `fupRows` as a `flatMap` of the named blocks (by unfolding; nothing is evaluated). -/
 theorem fupRows_eq : fupRows = (List.finRange 9).flatMap passBlock := by
@@ -185,7 +192,8 @@ theorem passBlock_length (j : Fin 9) : (passBlock j).length = 876 := by
   rw [List.length_map, templates0_length]
 
 theorem fupRows_length : fupRows.length = 7884 := by
-  rw [fupRows_eq, length_flatMap_const 876 passBlock passBlock_length (List.finRange 9), List.length_finRange]
+  rw [fupRows_eq, length_flatMap_const 876 passBlock passBlock_length (List.finRange 9),
+      List.length_finRange]
 
 theorem stockRowsT_length : stockRowsT.length = 7886 := by
   rw [stockRowsT_def, List.length_append, fupRows_length] <;> rfl
@@ -210,7 +218,8 @@ theorem fupRows_get (j : ℕ) (hj : j < 9) (r : ℕ) (hr : r < 876) :
   rw [List.getElem?_map]
 
 theorem stockRowsT_pass (j : ℕ) (hj : j < 9) (r : ℕ) (hr : r < 876) :
-    stockRowsT.getD (876 * j + r) [] = (templates0.getD r []).map (Option.map (passLab ⟨j, hj⟩)) := by
+    stockRowsT.getD (876 * j + r) [] = (templates0.getD r []).map
+        (Option.map (passLab ⟨j, hj⟩)) := by
   have hlt : 876 * j + r < fupRows.length := by rw [fupRows_length]; omega
   have hr' : r < templates0.length := by rw [templates0_length]; exact hr
   rw [getD_eq' stockRowsT, getD_eq' templates0, stockRowsT_def, List.getElem?_append_left hlt,
@@ -231,7 +240,8 @@ theorem labG_pass (j : ℕ) (hj : j < 9) (r i : ℕ) (hr : r < 876) :
   unfold labG faceAt tlab
   rw [stockRowsT_pass j hj r hr, getD_map_opt]
 
-theorem tlab_occ (r i : ℕ) (hr : r < 876) (x : FLab) (h : tlab r i = some x) : OccF x templates0 := by
+theorem tlab_occ (r i : ℕ) (hr : r < 876) (x : FLab) (h : tlab r i = some x) :
+    OccF x templates0 := by
   have hr' : r < templates0.length := by rw [templates0_length]; exact hr
   show ∃ row ∈ templates0, some x ∈ row
   refine ⟨templates0.getD r [], ?_, mem_of_getD_some _ i x h⟩
@@ -284,8 +294,8 @@ theorem K_launch (p : Parity) (k : RouteKey) :
   show 876 * 1 + enc0 (luLab p.flip) = 876 + enc0 (luLab p.flip)
   omega
 
-/-- **The pass-`0` code of a face**: blank, a non-launch label (`enc0 x + 1 ≤ 876`), or a launch, which carries
-pass `1`'s LU code (`877 + enc0 (luLab p.flip)`). -/
+/-- **The pass-`0` code of a face**: blank, a non-launch label (`enc0 x + 1 ≤ 876`), or a launch,
+which carries pass `1`'s LU code (`877 + enc0 (luLab p.flip)`). -/
 theorem c0_cases (r i : ℕ) (hr : r < 876) :
     (tlab r i = none ∧ c0 r i = 0) ∨
     (∃ x, tlab r i = some x ∧ isLaunch x = false ∧ c0 r i = enc0 x + 1 ∧ enc0 x < 876) ∨
@@ -330,7 +340,8 @@ theorem c0_le (r i : ℕ) (hr : r < 876) : c0 r i ≤ 1752 := by
 
 /-! ## Face codes of the stock rows -/
 
-/-- **A pass row carries the pass-`0` code shifted by `876` per pass** (except a launch face in the last pass). -/
+/-- **A pass row carries the pass-`0` code shifted by `876` per pass** (except a launch face in the
+last pass). -/
 theorem codeG_shift (j : ℕ) (hj : j < 9) (r i : ℕ) (hr : r < 876) (h : j < 8 ∨ c0 r i ≤ 876) :
     codeG (876 * j + r) i = if c0 r i = 0 then 0 else c0 r i + 876 * j := by
   have hL : codeG (876 * j + r) i = portCode ((tlab r i).map (passLab ⟨j, hj⟩)) := by
@@ -445,8 +456,8 @@ theorem codeG_lt (s i : ℕ) : codeG s i < 7889 := by
 
 /-! ## Buckets -/
 
-/-- **The bucket of code `u` on face `e`**: the stock rows carrying `u` there, in increasing order (a definition;
-never evaluated). -/
+/-- **The bucket of code `u` on face `e`**: the stock rows carrying `u` there, in increasing order
+(a definition; never evaluated). -/
 def bucketG (e u : ℕ) : List ℕ := (List.range 7886).filter fun s => decide (codeG s e = u)
 
 theorem mem_bucketG (e u s : ℕ) : s ∈ bucketG e u ↔ s < 7886 ∧ codeG s e = u := by
@@ -505,8 +516,9 @@ theorem bucket_shift {N n v w : ℕ} {code : ℕ → ℕ} {B : ℕ → List ℕ}
 
 /-! ## The pass shift of a bucket -/
 
-/-- **The bucket of a pass-`0` code `c` shifted `j` passes is the bucket of `c` shifted by `876 j`**, unless a
-pass-`0` launch face `e` carries `c + 876` (then pass `j - 1`'s launch also carries `c + 876 j`). -/
+/-- **The bucket of a pass-`0` code `c` shifted `j` passes is the bucket of `c` shifted by `876
+j`**, unless a pass-`0` launch face `e` carries `c + 876` (then pass `j - 1`'s launch also carries
+`c + 876 j`). -/
 theorem bucketG_shift (j r i e : ℕ) (hj : j < 9) (hr : r < 876) (hu : c0 r i ≠ 0)
     (hju : j < 8 ∨ c0 r i ≤ 876) (hexc : ∀ r', r' < 876 → c0 r' e ≠ c0 r i + 876) :
     bucketG e (c0 r i + 876 * j) = (bucketG e (c0 r i)).map (· + 876 * j) := by

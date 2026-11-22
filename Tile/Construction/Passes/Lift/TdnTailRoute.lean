@@ -96,20 +96,23 @@ namespace Tile.Construction.Passes.Lift.TdnTailRoute
 
 /-- The legacy prefix includes precisely the typed tail and its fork. -/
 theorem prefix_cells (p : Bool) :
-    Tile.Construction.Passes.Tdn.RouteJ.TR.map (fun m => Tile.Construction.Passes.Lift.Lift1J.P3 m.1) =
+    Tile.Construction.Passes.Tdn.RouteJ.TR.map (fun m =>
+        Tile.Construction.Passes.Lift.Lift1J.P3 m.1) =
       Tile.Construction.Passes.Tdn.KTables.prefixCells p := by
   cases p <;> decide
 
 /-- A legacy return segment is the typed lower path followed by the west
 chain and fork, in the same order. -/
 theorem segment_cells (p first : Bool) :
-    (Tile.Construction.Passes.Tdn.RouteJ.LoR first ++ Tile.Construction.Passes.Tdn.RouteJ.WR).map (fun m => Tile.Construction.Passes.Lift.Lift1J.P3 m.1) =
+    (Tile.Construction.Passes.Tdn.RouteJ.LoR first ++ Tile.Construction.Passes.Tdn.RouteJ.WR).map
+        (fun m => Tile.Construction.Passes.Lift.Lift1J.P3 m.1) =
       Tile.Construction.Passes.Tdn.KTables.segCells p first := by
   cases p <;> cases first <;> decide
 
 /-- Both head lists include the final gate but exclude the next LU. -/
 theorem head_cells (p : Bool) :
-    Tile.Construction.Passes.Tdn.RouteJ.HR.map (fun m => Tile.Construction.Passes.Lift.Lift1J.P3 m.1) =
+    Tile.Construction.Passes.Tdn.RouteJ.HR.map (fun m =>
+        Tile.Construction.Passes.Lift.Lift1J.P3 m.1) =
       Tile.Construction.Passes.Tdn.KTables.headCells p := by
   cases p <;> decide
 

@@ -127,8 +127,8 @@ import all Mathlib.Data.Finset.Sigma
 /-!
 # Native seed keys survive the P5 physical-key deletion
 
-The SEED family here is `Tile.Construction.Family.SeedFrozenRoots.seedFamily`, including its four native
-TDN roots. It is not the unrelated Z10B source seed family. Runtime keys are
+The SEED family here is `Tile.Construction.Family.SeedFrozenRoots.seedFamily`, including its four
+native TDN roots. It is not the unrelated Z10B source seed family. Runtime keys are
 the fixed TDN.12/e source roles under the actual macroseed `sourceImage`.
 
 A deleted fork has a terminal PROBE guide input. We compare that one physical
@@ -139,7 +139,8 @@ Frames remain universal, including the odd macroseed rotations.
 
 SOURCE CANDIDATE: no compilation is claimed by this file's preparation.
 This module is downstream of Tile.Construction.Seed.Inventory through the runtime transport;
-it must not be imported back into Tile.Construction.Seed.Inventory or Tile.Construction.Platform.TileNumbering.
+it must not be imported back into Tile.Construction.Seed.Inventory or
+Tile.Construction.Platform.TileNumbering.
 -/
 
 set_option autoImplicit false
@@ -157,7 +158,8 @@ def guideFace (j : Fin 4) : Direction 3 :=
 closed statement once over the 655 raw indices, the four frames and both parities. -/
 private theorem rawSeed_guide_ne (i : Tile.Construction.Family.Seed.rawFamily.Index)
     (j : Fin 4) (p : Bool) :
-    GlueLift.liftTile Tile.Construction.Family.Seed.normalize (Tile.Construction.Family.Seed.rawFamily.gen i) (guideFace j) ≠
+    GlueLift.liftTile Tile.Construction.Family.Seed.normalize
+        (Tile.Construction.Family.Seed.rawFamily.gen i) (guideFace j) ≠
       oldFork j p (guideFace j) := by
   revert i j p
   decide +kernel
@@ -166,7 +168,8 @@ private theorem rawSeed_guide_ne (i : Tile.Construction.Family.Seed.rawFamily.In
 input. This checks the actual root constructors, including both odd roots. -/
 private theorem nativeRoot_guide_ne (i : Tile.Construction.Family.SeedFrozenRoots.tdnRoots.Index)
     (j : Fin 4) (p : Bool) :
-    Tile.Construction.Family.SeedFrozenRoots.tdnRoots.gen i (guideFace j) ≠ oldFork j p (guideFace j) := by
+    Tile.Construction.Family.SeedFrozenRoots.tdnRoots.gen i (guideFace j) ≠
+        oldFork j p (guideFace j) := by
   fin_cases j <;> cases p <;> revert i <;> decide +kernel
 
 /-- Every tile of the actual native SEED family differs from every terminal
@@ -175,9 +178,11 @@ source constructors; the full physical inventory is not evaluated. -/
 theorem seed_guide_ne (t : PhysicalTile 3 String)
     (ht : t ∈ Tile.Construction.Family.SeedFrozenRoots.seedFamily.stock) (j : Fin 4) (p : Bool) :
     t (guideFace j) ≠ oldFork j p (guideFace j) := by
-  rw [Tile.Construction.Family.SeedFrozenRoots.seedFamily, Tile.Construction.Family.Family.stock_union] at ht
+  rw [Tile.Construction.Family.SeedFrozenRoots.seedFamily,
+      Tile.Construction.Family.Family.stock_union] at ht
   rcases Finset.mem_union.mp ht with hbase | hroot
-  · rw [Tile.Construction.Family.Seed.seedFamily_eq, Tile.Construction.Family.Family.stock_map] at hbase
+  · rw [Tile.Construction.Family.Seed.seedFamily_eq, Tile.Construction.Family.Family.stock_map]
+      at hbase
     obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hbase
     obtain ⟨i, rfl⟩ := Tile.Construction.Family.Family.mem_stock.mp hu
     exact rawSeed_guide_ne i j p
@@ -196,14 +201,16 @@ any macroseed frame. The finite check uses the source role datatype, not the
 installed family or a generated inventory table. -/
 theorem sourceImage_guide_ne (k : Fin 4) (r : Tile.Construction.Family.SeedTdn12Runtime.SourceRole)
     (j : Fin 4) (p : Bool) :
-    Tile.Construction.Seed.OddRuntimeTransport.sourceImage k (Tile.Construction.Family.SeedTdn12Runtime.sourceTile r)
+    Tile.Construction.Seed.OddRuntimeTransport.sourceImage k
+        (Tile.Construction.Family.SeedTdn12Runtime.sourceTile r)
         (guideFace j) ≠ oldFork j p (guideFace j) := by
   revert k r j p
   decide +kernel
 
 /-- Every native runtime role in every macroseed frame survives Delete6.
 The quantifier includes station, bridge, guide, fork and sheared-route roles. -/
-theorem sourceImage_not_delete6 (k : Fin 4) (r : Tile.Construction.Family.SeedTdn12Runtime.SourceRole) :
+theorem sourceImage_not_delete6 (k : Fin 4)
+    (r : Tile.Construction.Family.SeedTdn12Runtime.SourceRole) :
     ¬ Delete6 (Tile.Construction.Seed.OddRuntimeTransport.sourceImage k
       (Tile.Construction.Family.SeedTdn12Runtime.sourceTile r)) := by
   rintro ⟨s, p, _, he⟩

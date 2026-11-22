@@ -480,7 +480,8 @@ theorem splice_spec (X X' : ℤ) :
               have hd' := S5 d hd hdin
               rw [hs] at hd'
               rcases List.mem_cons.mp hd' with rfl | hd'
-              · exact List.mem_append_left _ (List.mem_map.mpr ⟨_, List.mem_cons.mpr (Or.inl rfl), rfl⟩)
+              · exact List.mem_append_left _ (List.mem_map.mpr ⟨_, List.mem_cons.mpr (Or.inl rfl),
+                  rfl⟩)
               · rw [← R6] at hd'
                 rcases List.mem_append.mp hd' with hd' | hd'
                 · exact List.mem_append_left _

@@ -89,7 +89,8 @@ theorem stock_baseFamily (j : Fin 4) :
       (taggedFamily.stock.image
           ((FrameAction.standard String).rotateTile j)).image
         (Tile.ATAM.GlueLift.liftTile render) := by
-  rw [baseFamily, Tile.Construction.Family.Family.stock_lift, Tile.Construction.Family.Family.stock_frame]
+  rw [baseFamily, Tile.Construction.Family.Family.stock_lift,
+      Tile.Construction.Family.Family.stock_frame]
 
 /-- Membership in an unextended source frame is exactly its generator image. -/
 theorem mem_stock_baseFamily_iff (j : Fin 4) (t : PhysicalTile 3 String) :
@@ -107,8 +108,10 @@ theorem mem_stock_baseFamily_iff (j : Fin 4) (t : PhysicalTile 3 String) :
     exact ⟨_, ⟨s, hs, rfl⟩, hst⟩
 
 /-- Every source role's runtime image is a standard frame-`j` generator. -/
-theorem seedRuntimeImage_mem_base (j : Fin 4) (r : Tile.Construction.Family.SeedTdn12Runtime.SourceRole) :
-    seedRuntimeImage j (Tile.Construction.Family.SeedTdn12Runtime.sourceTile r) ∈ (baseFamily j).stock := by
+theorem seedRuntimeImage_mem_base (j : Fin 4) (r :
+    Tile.Construction.Family.SeedTdn12Runtime.SourceRole) :
+    seedRuntimeImage j (Tile.Construction.Family.SeedTdn12Runtime.sourceTile r) ∈
+        (baseFamily j).stock := by
   rw [mem_stock_baseFamily_iff, seedRuntimeImage_eq_frame]
   refine ⟨_, ?_, rfl⟩
   rw [tagged_stock]

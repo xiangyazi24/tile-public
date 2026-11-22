@@ -11,14 +11,15 @@ import all Tile.Construction.Select.Generated
 
 
 /-!
-# The physical PACE pass computes `Tile.Construction.Passes.Out.CarriedWord.pacePass` on the whole carried word (P10)
+# The physical PACE pass computes `Tile.Construction.Passes.Out.CarriedWord.pacePass` on the whole
+carried word (P10)
 
 PACE, like ALIGN, runs on the BF stock (`cbp_driver_table.json`, side `d = 0`):
 it is the BF driver started at the PACE header state `BF.paceStart`, reading
 the header bit and the physical encoding `encF` of the whole carried word.
 This module instantiates `Data.wrapped_pass` of `Tile.Construction.Select.Scan` with the
-PACE scan `Tile.Construction.Passes.Out.CarriedWord.paceStep` (state `(ds, wk)`, code table `BF.paceCode`
-by (grammar phase, state)), and then assembles the whole ALIGN/PACE phase
+PACE scan `Tile.Construction.Passes.Out.CarriedWord.paceStep` (state `(ds, wk)`, code table
+`BF.paceCode` by (grammar phase, state)), and then assembles the whole ALIGN/PACE phase
 along `Tile.Construction.Passes.Out.CarriedWord.cursor_invariant`.
 
 **Admissible** here is the complement of the one error sink of `b2.py` `pace`
@@ -121,7 +122,8 @@ def paceCodeS : List ((Ph × PState) × ℕ) :=
 theorem pace_codes : codesOK paceKeyCode (paceCodeS) = true := by decide +kernel
 
 theorem pace_scan0 : (((paceCodeS).drop (0 * 64)).take 64).all
-    (rowCheckF (gstep paceStep) (admG paceAdm) paceAlphabet (Tile.Construction.Select.TraceTable.recTree data)
+    (rowCheckF (gstep paceStep) (admG paceAdm) paceAlphabet
+        (Tile.Construction.Select.TraceTable.recTree data)
       paceKeyCode (codeTree (paceCodeS))) = true := by
   decide +kernel
 theorem pace_codeLen : (paceCodeS).length ≤ 1 * 64 := by decide +kernel
@@ -129,7 +131,8 @@ theorem pace_codeLen : (paceCodeS).length ≤ 1 * 64 := by decide +kernel
 /-- **The PACE symbol check** (1 fast kernel chunks of 64 codes). -/
 theorem pace_scanCheck :
     data.scanCheckB (gstep paceStep) (admG paceAdm) paceAlphabet (paceCodeS) = true :=
-  Data.scanCheckB_of_fast (gstep paceStep) (admG paceAdm) paceAlphabet data treeOK paceKeyCode pace_codes
+  Data.scanCheckB_of_fast (gstep paceStep) (admG paceAdm) paceAlphabet data treeOK paceKeyCode
+      pace_codes
     (all_of_chunks _ 64 1 _ pace_codeLen fun i hi => by
       match i, hi with
       | 0, _ => exact pace_scan0

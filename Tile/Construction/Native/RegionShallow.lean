@@ -181,10 +181,12 @@ def tdnMatch (t : ℤ × ℤ × ℤ × ℕ) (c : Tile.Construction.Passes.Tdn.TD
   decide (t.2.1 = c.2.1 - 17 ∧ t.2.2.1 = c.2.2 + 7 ∧ (t.1 - c.1) % 32 = 0)
 
 /-- `tdnMatch` on a chain cell (the stock row of the entry is not read). -/
-def tdnMatchCell (u : Tile.Construction.Chain.Chain.Cell) (c : Tile.Construction.Passes.Tdn.TDNPieceGenerated.Cell) : Bool :=
+def tdnMatchCell (u : Tile.Construction.Chain.Chain.Cell)
+    (c : Tile.Construction.Passes.Tdn.TDNPieceGenerated.Cell) : Bool :=
   decide (u.2.1 = c.2.1 - 17 ∧ u.2.2 = c.2.2 + 7 ∧ (u.1 - c.1) % 32 = 0)
 
-theorem tdnMatch_cell (t : ℤ × ℤ × ℤ × ℕ) (c : Tile.Construction.Passes.Tdn.TDNPieceGenerated.Cell) :
+theorem tdnMatch_cell (t : ℤ × ℤ × ℤ × ℕ)
+    (c : Tile.Construction.Passes.Tdn.TDNPieceGenerated.Cell) :
     tdnMatch t c = tdnMatchCell (Tile.Construction.Chain.Chain.Entry.cell t) c := rfl
 
 /-! ## 2. Q6SER cells against the TDN landing -/

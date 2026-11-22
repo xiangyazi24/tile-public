@@ -13,13 +13,18 @@ An arbitrary chain invariant is never substituted for an actual dispatch. -/
 set_option autoImplicit false
 namespace Tile.Construction.Labels.ForeignIntakePrefix
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource
 open Tile.Construction.Passes.Out.OutgoingEnvelope Tile.Construction.Passes.Out.OutgoingLegs
 noncomputable section
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
 section History
@@ -59,7 +64,8 @@ theorem handoff_word_edge {ρ : Dispatch.Root} {bay : Fin 3} {x : Occurrence}
     (c : ReceiverContext code) (hO : O_at code hcode hseed ρ bay x)
     (target : x.source.handoff x.frame=some (.q6 c.original true c.firstFrame)) :
     c.original.bits=wFin ρ bay ∧
-      (ρ.word.sender,Tile.Construction.Model.ServiceInstallLayout.exitSide (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex ρ.side) bay)=
+      (ρ.word.sender,Tile.Construction.Model.ServiceInstallLayout.exitSide
+          (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex ρ.side) bay)=
         Tile.Construction.Model.ServiceInstallLayout.incoming c.receiver c.side := by
   obtain ⟨w,pass,p,hsrc,hbits⟩ := Tile.Construction.Invariant.ReceiverInput.handoff_q6 target
   have hctx : x.source.context=⟨w,.tdn pass p⟩ := by rw [hsrc]; rfl
@@ -71,7 +77,8 @@ theorem handoff_word_edge {ρ : Dispatch.Root} {bay : Fin 3} {x : Occurrence}
   obtain ⟨-,hpass,q,hkind,hword⟩ := hcl
   refine ⟨hbits.trans hword,?_⟩
   have hface := congrArg NativeFrame.turn hframe
-  change c.side+2=Tile.Construction.Model.ServiceInstallLayout.exitSide (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex ρ.side) bay at hface
+  change c.side+2=Tile.Construction.Model.ServiceInstallLayout.exitSide
+      (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex ρ.side) bay at hface
   have hsender : c.original.sender=w.sender := by
     rw [hsrc] at target
     simp only [SourcePiece.handoff] at target
@@ -104,7 +111,8 @@ including station atoms that do not themselves carry a handoff. -/
 theorem tdn_final_frame {ρ : Dispatch.Root} {bay : Fin 3} {x : Occurrence}
     (c : ReceiverContext code) (hO : O_at code hcode hseed ρ bay x)
     (hkind : x.source.context.kind=.tdn 11 false)
-    (hedge : (ρ.word.sender,Tile.Construction.Model.ServiceInstallLayout.exitSide (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex ρ.side) bay)=
+    (hedge : (ρ.word.sender,Tile.Construction.Model.ServiceInstallLayout.exitSide
+        (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex ρ.side) bay)=
       Tile.Construction.Model.ServiceInstallLayout.incoming c.receiver c.side) :
     x.frame.shift (Tile.Checker.TreeStock.pos 0 17 (-7))=c.firstFrame := by
   have hctx : x.source.context=⟨x.source.context.word,.tdn 11 false⟩ := by
@@ -120,15 +128,20 @@ theorem tdn_final_frame {ρ : Dispatch.Root} {bay : Fin 3} {x : Occurrence}
     have hv := congrArg Fin.val (RunKind.tdn.inj hkind).1
     simp only [Fin.val_natCast] at hv
     omega
-  have he : (Tile.Construction.Model.ServiceInstallLayout.exitSide (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex ρ.side) bay).val =
+  have he : (Tile.Construction.Model.ServiceInstallLayout.exitSide
+      (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex ρ.side) bay).val =
       (Tile.Construction.Passes.Fan.StructuralWord.chainId bay+s)%4 := by
-    rw [Tile.Construction.Intake.DeliveryGeometry.exitSide_eq,← ρ.frame_eq,hs,Nat.add_comm,Nat.add_mod_mod]
+    rw [Tile.Construction.Intake.DeliveryGeometry.exitSide_eq,← ρ.frame_eq,hs,Nat.add_comm,
+        Nat.add_mod_mod]
   rw [hfr]
   unfold fr
-  rw [hi,Tile.Construction.Intake.DeliveryGeometry.tdnFrameLanding code.tiles.length ρ.word.sender s bay hidx hseg _ he]
+  rw [hi,Tile.Construction.Intake.DeliveryGeometry.tdnFrameLanding code.tiles.length ρ.word.sender s
+      bay hidx hseg _ he]
   change ⟨Tile.Construction.Intake.Lane.laneCell code.tiles.length
-    (ρ.word.sender,Tile.Construction.Model.ServiceInstallLayout.exitSide (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex ρ.side) bay) 0,
-    (ρ.word.sender,Tile.Construction.Model.ServiceInstallLayout.exitSide (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex ρ.side) bay).2⟩=c.firstFrame
+    (ρ.word.sender,Tile.Construction.Model.ServiceInstallLayout.exitSide
+        (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex ρ.side) bay) 0,
+    (ρ.word.sender,Tile.Construction.Model.ServiceInstallLayout.exitSide
+        (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex ρ.side) bay).2⟩=c.firstFrame
   rw [hedge]
   rfl
 
@@ -138,9 +151,11 @@ atom in the legacy consumer frame: a position of the TDN position schedule
 theorem tdn_native_consumer_cells (x : Occurrence) (hkind : x.source.context.kind=.tdn 11 false) :
     ∃ (b : Bool) (w : List Bool) (q : Position 3),
       x.source.context.word.bits=b::w ∧
-      q ∈ Tile.Construction.Passes.Tdn.KPass.fullCells false b w (Tile.Construction.Passes.Tdn.KPass.consumerBase w.length) ∧
+      q ∈ Tile.Construction.Passes.Tdn.KPass.fullCells false b w
+          (Tile.Construction.Passes.Tdn.KPass.consumerBase w.length) ∧
       x.localMove.1=Tile.Checker.TreeStock.pos 0 17 (-7)+q := by
-  obtain ⟨b,w,hw,hcells⟩ := Tile.Construction.Labels.ForeignIntakeDisjoint.tdn_piece_cells x.source x.frame.turn
+  obtain ⟨b,w,hw,hcells⟩ := Tile.Construction.Labels.ForeignIntakeDisjoint.tdn_piece_cells x.source
+      x.frame.turn
     x.localMove (List.getElem_mem _) 11 false hkind x.nonemptyWord
   rw [← Tile.Construction.Passes.Lift.TdnTailTraceGeometry.fullCells_local false b w
     (Tile.Construction.Passes.Tdn.KPass.consumerBase w.length)] at hcells
@@ -149,8 +164,11 @@ theorem tdn_native_consumer_cells (x : Occurrence) (hkind : x.source.context.kin
   have h0 := congrArg Prod.fst heq
   have h1 := congrArg (fun p : Tile.Construction.Model.Scale.Pt => p.2.1) heq
   have h2 := congrArg (fun p : Tile.Construction.Model.Scale.Pt => p.2.2) heq
-  simp only [Tile.Construction.Chain.TdnBox.legLocal,Tile.Construction.Passes.Tdn.KPass.consumerBase,Tile.Construction.Passes.Out.OutgoingFrames.ptOf,
-    Tile.Construction.Passes.Tdn.TDNPieceGenerated.pos,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,
+  simp only [Tile.Construction.Chain.TdnBox.legLocal,
+      Tile.Construction.Passes.Tdn.KPass.consumerBase,
+      Tile.Construction.Passes.Out.OutgoingFrames.ptOf,
+    Tile.Construction.Passes.Tdn.TDNPieceGenerated.pos,Matrix.cons_val_zero,Matrix.cons_val_one,
+        Matrix.cons_val_two,
     Matrix.head_cons,Matrix.tail_cons] at h0 h1 h2
   apply Tile.Construction.Passes.Tdn.KPass.pos_ext <;>
     simp only [Pi.add_apply,Tile.Checker.TreeStock.pos,Matrix.cons_val_zero,Matrix.cons_val_one,
@@ -166,10 +184,12 @@ theorem same_word_q6_miss (c : ReceiverContext code) (x : Occurrence)
     (hpoint : x.position=(ReceiverRole.move (hcode := hcode) (hseed := hseed)
       (context := c) (.q6 column index)).1) : False := by
   obtain ⟨b,w,q0,hw,hq0,hlocal⟩ := tdn_native_consumer_cells x hkind
-  obtain ⟨g,hg,q,hq,hread,hrole⟩ := Tile.Construction.Labels.ForeignIntakeDisjoint.q6_native_geometry c column index
+  obtain ⟨g,hg,q,hq,hread,hrole⟩ :=
+      Tile.Construction.Labels.ForeignIntakeDisjoint.q6_native_geometry c column index
   have hplace : x.position=c.place q0 := by
     change x.frame.place x.localMove.1=_
-    rw [hlocal,← Tile.Construction.Dispatch.Cube.shift_place,hframe,Tile.Construction.Intake.DeliveryGeometry.firstFrame_place]
+    rw [hlocal,← Tile.Construction.Dispatch.Cube.shift_place,hframe,
+        Tile.Construction.Intake.DeliveryGeometry.firstFrame_place]
   have hcoordinates : q0=Tile.Construction.Chain.Chain.cp (column.val : Int) q :=
     Tile.Construction.Intake.OwnIntakeRet.place_inj c (hplace.symm.trans (hpoint.trans hrole))
   obtain ⟨κ,k,cell,hcell,⟨hk,hcopy⟩,hpos⟩ := Tile.Construction.Passes.Tdn.Chain.fullCells_kind hq0
@@ -213,7 +233,8 @@ theorem receiver_delivery (child : history.NonseedOccurrence)
   rcases receiver_seed_or_handoff ancestry child c role hreg with hseed | ⟨parent,x,hx,target⟩
   · exact Or.inl hseed
   · obtain ⟨src,dispatch,bay,hdispatch,hanc,hlt,hO⟩ :=
-      Tile.Construction.Labels.ForeignIntakeCoupling.registered_outgoing_dispatch ancestry parent x hx
+      Tile.Construction.Labels.ForeignIntakeCoupling.registered_outgoing_dispatch ancestry parent x
+          hx
     obtain ⟨hword,hedge⟩ := handoff_word_edge c hO target
     exact Or.inr ⟨parent,x,src,dispatch,bay,hx,target,hdispatch,hO,hword,hedge⟩
 
@@ -223,9 +244,11 @@ the receiver's exact original word. The seed branch remains explicit. -/
 theorem foreign_q6_word
     {st : (simulator code hcode hseed).State}
     {placements : List (simulator code hcode hseed).Placement}
-    {run : (simulator code hcode hseed).PlacementRun (simulator code hcode hseed).seedState placements st}
+    {run : (simulator code hcode hseed).PlacementRun (simulator code hcode hseed).seedState
+        placements st}
     {raw : RawSkeleton (SourceHistory.finite placements run)}
-    (ancestry : AuthenticatedAncestry raw) (materials : SourceMaterial.AuthenticatedMaterials ancestry)
+    (ancestry : AuthenticatedAncestry raw) (materials :
+        SourceMaterial.AuthenticatedMaterials ancestry)
     (child : (SourceHistory.finite placements run).NonseedOccurrence)
     (c : ReceiverContext code) (role : ReceiverRole hcode hseed c)
     (hreg : (ancestry.registration child).source=.receiver c role)
@@ -241,11 +264,15 @@ theorem foreign_q6_word
   · exact Or.inl hseed
   · obtain ⟨src₁,d₁,bay₁,h₁,hanc₁,hlt₁,hO₁⟩ :=
       Tile.Construction.Labels.ForeignIntakeCoupling.registered_outgoing_dispatch ancestry o x hx
-    have hedge₁ := Tile.Construction.Labels.ForeignIntakeGeometry.foreign_edge ancestry materials o x hx c
-      (.q6 column index) hne (Tile.Construction.Progress.CaseHeadNoClaim.mem_intakeRoles c _ trivial) hp hO₁
-    have hw := Tile.Construction.Labels.ForeignIntakeCoupling.registered_dispatch_edge_wFin_unique ancestry
+    have hedge₁ := Tile.Construction.Labels.ForeignIntakeGeometry.foreign_edge ancestry materials o
+        x hx c
+      (.q6 column index) hne (Tile.Construction.Progress.CaseHeadNoClaim.mem_intakeRoles c _
+          trivial) hp hO₁
+    have hw := Tile.Construction.Labels.ForeignIntakeCoupling.registered_dispatch_edge_wFin_unique
+        ancestry
       src₁ src₂ d₁ d₂ bay₁ bay₂ h₁ h₂ (hedge₁.trans hedge₂.symm)
-    have hkind := Tile.Construction.Labels.ForeignIntakeDisjoint.foreign_q6_final ancestry materials o x hx c
+    have hkind := Tile.Construction.Labels.ForeignIntakeDisjoint.foreign_q6_final ancestry materials
+        o x hx c
       column index hne hp hO₁
     exact Or.inr ((tdn_word hO₁ 11 false hkind).trans (hw.trans hword₂.symm))
 
@@ -254,9 +281,11 @@ The entire nonseed-handoff branch, including guards and ports, is excluded. -/
 theorem foreign_q6_seed_only
     {st : (simulator code hcode hseed).State}
     {placements : List (simulator code hcode hseed).Placement}
-    {run : (simulator code hcode hseed).PlacementRun (simulator code hcode hseed).seedState placements st}
+    {run : (simulator code hcode hseed).PlacementRun (simulator code hcode hseed).seedState
+        placements st}
     {raw : RawSkeleton (SourceHistory.finite placements run)}
-    (ancestry : AuthenticatedAncestry raw) (materials : SourceMaterial.AuthenticatedMaterials ancestry)
+    (ancestry : AuthenticatedAncestry raw) (materials :
+        SourceMaterial.AuthenticatedMaterials ancestry)
     (child : (SourceHistory.finite placements run).NonseedOccurrence)
     (c : ReceiverContext code) (role : ReceiverRole hcode hseed c)
     (hreg : (ancestry.registration child).source=.receiver c role)
@@ -266,14 +295,18 @@ theorem foreign_q6_seed_only
     (hp : ((SourceHistory.finite placements run).placement o).position=
       (ReceiverRole.move (hcode := hcode) (hseed := hseed) (context := c) (.q6 column index)).1) :
     Tile.Construction.Invariant.ReceiverInput.SeedAnchored (hcode := hcode) (hseed := hseed) c := by
-  rcases foreign_q6_word ancestry materials child c role hreg o x hx hne column index hp with hs | hw
+  rcases foreign_q6_word ancestry materials child c role hreg o x hx hne column index hp with
+      hs | hw
   · exact hs
   · obtain ⟨src,dispatch,bay,hdispatch,hanc,hlt,hO⟩ :=
       Tile.Construction.Labels.ForeignIntakeCoupling.registered_outgoing_dispatch ancestry o x hx
-    have hkind := Tile.Construction.Labels.ForeignIntakeDisjoint.foreign_q6_final ancestry materials o x hx c
+    have hkind := Tile.Construction.Labels.ForeignIntakeDisjoint.foreign_q6_final ancestry materials
+        o x hx c
       column index hne hp hO
-    have hedge := Tile.Construction.Labels.ForeignIntakeGeometry.foreign_edge ancestry materials o x hx c
-      (.q6 column index) hne (Tile.Construction.Progress.CaseHeadNoClaim.mem_intakeRoles c _ trivial) hp hO
+    have hedge := Tile.Construction.Labels.ForeignIntakeGeometry.foreign_edge ancestry materials o x
+        hx c
+      (.q6 column index) hne (Tile.Construction.Progress.CaseHeadNoClaim.mem_intakeRoles c _
+          trivial) hp hO
     have hf := tdn_final_frame c hO hkind hedge
     have hn := (ancestry.registration o).node_eq
     rw [hx] at hn

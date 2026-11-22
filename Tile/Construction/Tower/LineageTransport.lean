@@ -12,14 +12,20 @@ there is no direct-limit or tower assumption here. -/
 set_option autoImplicit false
 namespace Tile.Construction.Tower.LineageTransport
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource Tile.Construction.Prefix.DecoderWitness
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource
+open Tile.Construction.Prefix.DecoderWitness
 universe u
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
   {hseed : code.seed.length = 1}
@@ -250,7 +256,8 @@ theorem dispatchRoot_comp (f g : Nat → Nat) (root : Dispatch.Root) :
     dispatchRoot (g ∘ f) root = dispatchRoot g (dispatchRoot f root) := by
   cases root <;> cases_type* WordVersion <;> cases_type* EntryRef <;> rfl
 
-theorem outgoingPiece_comp (f g : Nat → Nat) (piece : Tile.Construction.Passes.Out.OutgoingSource.SourcePiece) :
+theorem outgoingPiece_comp (f g : Nat → Nat) (piece :
+    Tile.Construction.Passes.Out.OutgoingSource.SourcePiece) :
     outgoingPiece (g ∘ f) piece = outgoingPiece g (outgoingPiece f piece) := by
   cases piece <;> (try cases_type* DelayRun) <;> cases_type* WordVersion <;>
     cases_type* EntryRef <;> rfl
@@ -324,7 +331,8 @@ theorem pendingDisp_iff (f : Nat → Nat)
     simp [PendingDispatch, dispView, dispViewReindex,
       Prod.mk.injEq, eq_comm, and_assoc, and_left_comm, and_comm]
 
-theorem outView_piece (f : Nat → Nat) (p : Tile.Construction.Passes.Out.OutgoingSource.SourcePiece) :
+theorem outView_piece (f : Nat → Nat)
+    (p : Tile.Construction.Passes.Out.OutgoingSource.SourcePiece) :
     outView (outgoingPiece f p) =
       (outView p).map (outViewReindex f) := by
   cases p <;> rfl
@@ -379,7 +387,8 @@ theorem out_step_view (f : Nat → Nat) {a b : Tile.Construction.Passes.Out.Outg
       ⟨⟨v, ha, hb⟩, _, _, _⟩
     simp [ha, hb]
 
-theorem out_step_choice (f : Nat → Nat) {a b : Tile.Construction.Passes.Out.OutgoingSource.Occurrence}
+theorem out_step_choice (f : Nat → Nat)
+    {a b : Tile.Construction.Passes.Out.OutgoingSource.Occurrence}
     (h : Outgoing f a b) :
     b.choice = a.choice.map (EntryRef.reindex f) := by
   rcases h with ⟨_, _, _, _, hs | hp⟩
@@ -491,7 +500,8 @@ theorem disp_pending_close (f g : Nat → Nat)
       exact (pendingDisp_iff (g ∘ f) a c).2
         ⟨⟨v, ha, hcView⟩, haNone, hcNone, hseenAC⟩
 
-theorem outgoing_comp (f g : Nat → Nat) (a b c : Tile.Construction.Passes.Out.OutgoingSource.Occurrence)
+theorem outgoing_comp (f g : Nat → Nat)
+    (a b c : Tile.Construction.Passes.Out.OutgoingSource.Occurrence)
     (hab : Outgoing f a b) (hbc : Outgoing g b c) :
     Outgoing (g ∘ f) a c := by
   have hvAB := out_step_view f hab
@@ -830,7 +840,8 @@ def sourceEmbeddingComposition {first middle last : (simulator code hcode hseed)
     {before : SourceCertificate code hcode hseed first}
     {intermediate : SourceCertificate code hcode hseed middle}
     {after : SourceCertificate code hcode hseed last}
-    (leading : SourceEmbedding before intermediate) (trailing : SourceEmbedding intermediate after) :
+    (leading : SourceEmbedding before intermediate) (trailing :
+        SourceEmbedding intermediate after) :
     SourceEmbedding before after where
   history := historyComposition leading.history trailing.history
   occurrence := trailing.occurrence ∘ leading.occurrence

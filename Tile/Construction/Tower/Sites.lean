@@ -20,16 +20,24 @@ finitely many sites. -/
 set_option autoImplicit false
 namespace Tile.Construction.Tower.Sites
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource Tile.Construction.Tower.LineageTransport
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource
+open Tile.Construction.Tower.LineageTransport
 open Classical
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
@@ -146,7 +154,8 @@ theorem iter_occ_of_pos (n k : ℕ) {o : T.Occ n} {o' : T.Occ (n+k)}
   T.occ_eq ((T.iter_pos n k o).trans h.symm)
 
 /-- A site occupied at a stage is occupied at every later stage, by the image. -/
-theorem exists_later (n m : ℕ) (h : n ≤ m) (o : T.Occ n) : ∃ o' : T.Occ m, T.pos m o' = T.pos n o := by
+theorem exists_later (n m : ℕ) (h : n ≤ m) (o : T.Occ n) : ∃ o' : T.Occ m, T.pos m o' =
+    T.pos n o := by
   obtain ⟨k,rfl⟩ := Nat.exists_eq_add_of_le h
   exact ⟨(T.iter n k).occurrence o,T.iter_pos n k o⟩
 
@@ -230,21 +239,26 @@ theorem owner_pos (n : ℕ) (o : T.Occ n) : T.owner (T.pos n o) = (T.reg n o).ow
 def envelopeBlocks (b : Position 2) : Finset (Position 3) :=
   insert (Tile.Construction.Encoding.GridLayout.slice.embed b)
     (Finset.univ.image fun f : Fin 4 =>
-      Tile.Construction.Encoding.GridLayout.slice.embed b + Tile.Construction.Chain.RetentionHome.vec (Tile.Construction.Chain.RetentionCommit.dirOf f))
+      Tile.Construction.Encoding.GridLayout.slice.embed b +
+          Tile.Construction.Chain.RetentionHome.vec (Tile.Construction.Chain.RetentionCommit.dirOf
+          f))
 
 theorem envelope_mem {b : Position 2} {out : Prop} {p : Position 3}
     (h : Tile.Construction.Invariant.RootOwnership.EnvelopeAt code.tiles.length b out p) :
-    Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length) p ∈ envelopeBlocks b := by
+    Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length) p ∈
+        envelopeBlocks b := by
   rcases h with h | ⟨-,f,hf,-⟩
   · rw [h]; exact Finset.mem_insert_self _ _
   · rw [hf]
     exact Finset.mem_insert_of_mem (Finset.mem_image.mpr ⟨f,Finset.mem_univ _,rfl⟩)
 
 /-- Under the envelope every owner has finitely many sites. -/
-theorem owner_finite (env : Tile.Construction.Invariant.RootOwnership.RegistrationEnvelope code hcode hseed)
+theorem owner_finite (env : Tile.Construction.Invariant.RootOwnership.RegistrationEnvelope code
+    hcode hseed)
     (b : Position 2) : Set.Finite {p : Position 3 | T.Present p ∧ T.owner p = b} := by
   apply Set.Finite.subset ((envelopeBlocks b).finite_toSet.biUnion
-    (fun v _ => (Blocks.cells (Tile.Construction.Model.Repr.blockScale code.tiles.length) v).finite_toSet))
+    (fun v _ => (Blocks.cells (Tile.Construction.Model.Repr.blockScale code.tiles.length)
+                    v).finite_toSet))
   rintro p ⟨⟨n,o,rfl⟩,hown⟩
   have he := env _ (T.cs n).history (T.cs n).raw (T.cs n).ancestry (T.cs n).materials o
   change Tile.Construction.Invariant.RootOwnership.EnvelopeAt code.tiles.length (T.reg n o).owner

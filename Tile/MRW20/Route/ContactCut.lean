@@ -905,14 +905,16 @@ def auxCut : TwoEndedCut where
   nondegenerate := fun _ => by decide
 
 theorem auxCut_m : (auxCut hW hI).m = auxM2 i e b W + 2 :=
-  ofPoints_len (auxF P i k e b W) (auxM2 i e b W + 2) (fun _ hu => auxF_step hW hI hu) (fun _ _ hu hu' hc => auxF_inj hW hI hu hu' hc)
+  ofPoints_len (auxF P i k e b W) (auxM2 i e b W + 2) (fun _ hu => auxF_step hW hI hu)
+      (fun _ _ hu hu' hc => auxF_inj hW hI hu hu' hc)
 
 theorem auxCut_d0_coeff : (auxCut hW hI).d0.coefficient = -1 := rfl
 theorem auxCut_d1_coeff : (auxCut hW hI).d1.coefficient = 1 := rfl
 
 theorem auxCut_pt {u : ℕ} (hu : u ≤ auxM2 i e b W + 2) :
     (auxCut hW hI).core.pt u = auxF P i k e b W u :=
-  ofPoints_pt (auxF P i k e b W) (auxM2 i e b W + 2) (fun _ hu => auxF_step hW hI hu) (fun _ _ hu hu' hc => auxF_inj hW hI hu hu' hc) hu
+  ofPoints_pt (auxF P i k e b W) (auxM2 i e b W + 2) (fun _ hu => auxF_step hW hI hu)
+      (fun _ _ hu hu' hc => auxF_inj hW hI hu hu' hc) hu
 
 theorem auxCut_cutPt_nat {u : ℕ} (hu : u ≤ auxM2 i e b W + 2) :
     (auxCut hW hI).cutPt (u : ℤ) = auxF P i k e b W u := by

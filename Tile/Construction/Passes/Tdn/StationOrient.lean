@@ -10,12 +10,12 @@ import Tile.Construction.Family.F0Tdn
 /-!
 # Orientation of the TDN stations, guides and forks
 
-The TDN station tiles (`Tile.Construction.Passes.Tdn.Station.shearedStationFamily`: outer-sheared station
-moves and both seven-tile bridge chains), the guide tiles (`Tile.Construction.Passes.Tdn.GuideFork.guideFamily`)
-and the fork tiles (`forkFamily`) are the entries `en ∈ Tile.Construction.Passes.Tdn.StructJ.entsN p b` of the local
-station of shape `(p, b)`, spelled in the context `(j, p, b)`:
-`strTile j p b en = relabel (spellN j p b) en.t` (`mem_station_cases`, from
-`Tile.Construction.Passes.Tdn.StructJ.srcStation_eq` and its pieces).
+The TDN station tiles (`Tile.Construction.Passes.Tdn.Station.shearedStationFamily`: outer-sheared
+station moves and both seven-tile bridge chains), the guide tiles
+(`Tile.Construction.Passes.Tdn.GuideFork.guideFamily`) and the fork tiles (`forkFamily`) are the
+entries `en ∈ Tile.Construction.Passes.Tdn.StructJ.entsN p b` of the local station of shape `(p,
+b)`, spelled in the context `(j, p, b)`: `strTile j p b en = relabel (spellN j p b) en.t`
+(`mem_station_cases`, from `Tile.Construction.Passes.Tdn.StructJ.srcStation_eq` and its pieces).
 
 * `face_out`: every labelled face of an entry other than its receiving face points against the
   receiving face `dirG γ` of its label.
@@ -37,7 +37,8 @@ open Tile.Construction.Passes.Tdn.Station (northAfter returnAfter)
 open Tile.Construction.Passes.Tdn.StructJ (GLab spellG spellN tag entsN dirG recv_in allShapesN
   dirG_tag_nonpriv mem_stockG_ctx stationN orderedStationN nativeStationN outerBaseMoveN
   bridgeTileN northBridgeMovesN returnBridgeMovesN entsN_map spellG_comp_tag)
-open Tile.Construction.Passes.Lift.Lift1J (Ent relabel relabelMove relabel_relabel inLab inFace_some LL
+open Tile.Construction.Passes.Lift.Lift1J (Ent relabel relabelMove relabel_relabel inLab inFace_some
+    LL
   guidePieceL forkTileL MoveL)
 open Tile.Construction.Family.FOrientCore (OrientedBy Functional)
 
@@ -77,7 +78,8 @@ theorem face_out (j : Pass) (p b : Bool) (en : Ent) (hen : en ∈ entsN p b) (e 
         exact he'
 
 theorem face_canon (j : Pass) (p b : Bool) (en : Ent) (hen : en ∈ entsN p b) (e : Direction 3)
-    (γ : GLab) (h : relabel (tag j p b) en.t e = some γ) : Tile.Construction.Probe.SpellFaithful3.CanonN γ = true :=
+    (γ : GLab) (h : relabel (tag j p b) en.t e = some γ) :
+        Tile.Construction.Probe.SpellFaithful3.CanonN γ = true :=
   Tile.Construction.Probe.SpellFaithful3.stockN_canon (mem_stockG_ctx j p b en hen) h
 
 theorem in_some (j : Pass) (p b : Bool) (en : Ent) (hen : en ∈ entsN p b) :
@@ -146,7 +148,8 @@ theorem bridge_mem (p b : Bool) (c : Tile.Construction.Passes.Tdn.Station.Crossi
   cases c with
   | north =>
     obtain ⟨m, hm, hpos⟩ := north_at p b
-    refine ⟨(pos (Tile.Construction.Passes.Tdm.North.storeX p) 13 (2 - (k.val : Int)), bridgeTileN p b .north k),
+    refine ⟨(pos (Tile.Construction.Passes.Tdm.North.storeX p) 13 (2 - (k.val : Int)),
+        bridgeTileN p b .north k),
       ordered_sub p b _ ?_, rfl⟩
     unfold orderedStationN
     refine List.mem_flatMap.mpr ⟨m, hm, ?_⟩
@@ -195,9 +198,11 @@ theorem guide_cases (t : PhysicalTile 3 String)
   obtain ⟨⟨j, p⟩, -, ht⟩ := Finset.mem_biUnion.mp ht
   obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp ht
   obtain ⟨i, rfl⟩ := Tile.Construction.Family.Family.mem_stock.mp hu
-  have hg : (Tile.Construction.Passes.Tdm.North.point (Tile.Construction.Passes.Fan.StructuralGuide.thisPoint i),
+  have hg : (Tile.Construction.Passes.Tdm.North.point
+      (Tile.Construction.Passes.Fan.StructuralGuide.thisPoint i),
       GlueLift.liftTile (Tile.Construction.Passes.Tdn.GuideFork.guideRelabel (j, p))
-        (Tile.Construction.Passes.Tdm.GuideFamily.baseTile i)) ∈ Tile.Construction.Passes.Tdn.StructJ.srcGuide j p :=
+        (Tile.Construction.Passes.Tdm.GuideFamily.baseTile i)) ∈
+            Tile.Construction.Passes.Tdn.StructJ.srcGuide j p :=
     List.mem_map.mpr ⟨i, List.mem_finRange i, rfl⟩
   rw [Tile.Construction.Passes.Tdn.StructJ.guide_eq j p false] at hg
   obtain ⟨m0, hm0, he⟩ := List.mem_map.mp hg
@@ -228,7 +233,8 @@ theorem mem_station_cases (t : PhysicalTile 3 String)
       t ∈ Tile.Construction.Passes.Tdn.GuideFork.forkFamily.stock) :
     ∃ j p b en, en ∈ entsN p b ∧ t = strTile j p b en := by
   rcases ht with ht | ht | ht
-  · rw [Tile.Construction.Passes.Tdn.Station.shearedStationFamily, Tile.Construction.Family.Family.stock_union, Finset.mem_union] at ht
+  · rw [Tile.Construction.Passes.Tdn.Station.shearedStationFamily,
+      Tile.Construction.Family.Family.stock_union, Finset.mem_union] at ht
     rcases ht with ht | ht
     · exact base_cases t ht
     · exact bridge_cases t ht

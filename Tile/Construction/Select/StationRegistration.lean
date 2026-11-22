@@ -18,8 +18,10 @@ set_option autoImplicit false
 namespace Tile.Construction.Select.StationRegistration
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Select.Select Tile.Construction.Passes.Out.CarriedWord Tile.Construction.Select.WordTrace Tile.Construction.Select.PrefixEffect
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Out.OutgoingSource
+open Tile.Construction.Select.Select Tile.Construction.Passes.Out.CarriedWord
+open Tile.Construction.Select.WordTrace Tile.Construction.Select.PrefixEffect
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Out.OutgoingSource
 open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.Ancestry
 
 /-- Every proper prefix of an encoded SELECT word ends in an active
@@ -165,15 +167,20 @@ open Tile.Construction.Passes.Choice
 open Tile.Construction.Select.Select.Data (occList readGuard exitGuard)
 open Tile.Construction.Labels.SelExhaustion (tab srcSys srcSys_obligations σk render_face)
 open Tile.Construction.Native.SelectClassifier (renderSelect)
-open Tile.Construction.Head.EvenCbpRegistration (even_data station frame_nbr frame_direction contact_numeric)
+open Tile.Construction.Head.EvenCbpRegistration (even_data station frame_nbr frame_direction
+    contact_numeric)
 open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
 open Tile.Construction.Tower.BirthStep
 open Tile.Construction.Select.SeamLifts (Admitted admit_birth)
 
 noncomputable section
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock Data.stock Data.rows
-  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock Data.stock Data.rows
+  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+      Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 /-- This is the first choice ordinal, not a property of all plain slots. -/
 private def cut (b : Bool) : Nat := if b then 5 else 8
@@ -194,7 +201,8 @@ private theorem choice_at (side : Fin 4) (b bp : Bool) :
   fin_cases side <;> cases b <;> cases bp <;> rfl
 
 private theorem choice_cut (side : Fin 4) (b bp : Bool) (i : Nat) :
-    ((((tab side).base.data.slots b bp).take (i+1)).any Tile.Construction.Tower.ChoiceCut.isChoice = true) ↔
+    ((((tab side).base.data.slots b bp).take (i+1)).any Tile.Construction.Tower.ChoiceCut.isChoice =
+        true) ↔
       cut b ≤ i := by
   constructor
   · intro hit
@@ -328,17 +336,21 @@ private theorem station_last (r : SelectStationRole)
     (last : r.slot.val+1 = ((cbpData r.side r.odd).slots r.trace.row.b r.trace.row.bp).length) :
     r.localPosition = Position.translate
       (cbpStationOrigin r.side r.odd r.word.bits.length r.column.val) (pos 31 1 0) := by
-  have hl := Tile.Construction.Tower.PredCell.cbp_last_slot r.side r.odd r.trace.row.b r.trace.row.bp
+  have hl := Tile.Construction.Tower.PredCell.cbp_last_slot r.side r.odd r.trace.row.b
+      r.trace.row.bp
   have hx := Tile.Construction.Tower.PredCell.cell_of_last hl r.slot.val last
   simp only [SelectStationRole.localPosition,SelectStationRole.station,
-    Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.localPosition,Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.sourceSlot,List.get_eq_getElem,hx]
+    Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.localPosition,
+        Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.sourceSlot,List.get_eq_getElem,
+        hx]
   rfl
 
 private theorem producer_occupied (T : Tower raw n) (c : history.NonseedOccurrence)
     (hc : history.rank c = n) (p : history.NonseedOccurrence)
     (hp : history.rank p < history.rank c) (r : SelectStationRole) (ch : Option EntryRef)
     (registered : (prevOf T c hc p hp).source = .selectStation r ch)
-    (free : (history.placement c).position ∉ (AuthSource.selectStation r ch : AuthSource code hcode hseed).Blk)
+    (free : (history.placement c).position ∉ (AuthSource.selectStation r ch :
+        AuthSource code hcode hseed).Blk)
     (atCell : (history.placement c).position = r.frame.place (Position.translate
       (cbpStationOrigin r.side r.odd r.word.bits.length r.column.val) (pos (-1) 1 0))) : False := by
   by_cases first : r.column.val = 0
@@ -355,14 +367,16 @@ private theorem producer_occupied (T : Tower raw n) (c : history.NonseedOccurren
     have node := (T.1 g hg).node_eq
     rw [hsrc] at node
     have lastpos : last.position = last.frame.place (Position.translate
-        (cbpStationOrigin last.side last.odd last.word.bits.length last.column.val) (pos 31 1 0)) := by
+        (cbpStationOrigin last.side last.odd last.word.bits.length last.column.val)
+            (pos 31 1 0)) := by
       change last.frame.place last.localPosition = _
       rw [station_last last hlast]
     apply Tile.Construction.Select.ReturnRegistration.not_earlier_cell c g (by omega)
     have hpos : (history.placement g).position=last.position := (congrArg Prod.fst node).symm
     rw [lastpos] at hpos
     simp only [word,side,odd,frame,column,atCell] at hpos
-    have step := Tile.Construction.Tower.PredCell.cbp_next_column_cell r.side r.odd r.word.bits.length
+    have step := Tile.Construction.Tower.PredCell.cbp_next_column_cell r.side r.odd
+        r.word.bits.length
       (r.column.val-1) (by have := r.column.isLt; omega)
     have geometry : r.frame.place (Position.translate
         (cbpStationOrigin r.side r.odd r.word.bits.length (r.column.val-1)) (pos 31 1 0)) =
@@ -379,8 +393,10 @@ private theorem read_occupied (r : SelectStationRole) (ch : Option EntryRef) :
       (cbpStationOrigin r.side r.odd r.word.bits.length r.column.val) (readGuard r.trace.row.b)) ∈
       (AuthSource.selectStation r ch : AuthSource code hcode hseed).Blk := by
   have mem : (⟨.read r.column.val (r.word.bits.get r.column),r.frame.place
-      (Position.translate (Tile.Construction.Passes.Out.OutgoingSource.columnOrigin r.word.bits.length r.column.val)
-        (Tile.Construction.Passes.Delay.Driver.readGuard (r.word.bits.get r.column)))⟩ : Need) ∈ strip r.word r.frame := by
+      (Position.translate (Tile.Construction.Passes.Out.OutgoingSource.columnOrigin
+          r.word.bits.length r.column.val)
+        (Tile.Construction.Passes.Delay.Driver.readGuard (r.word.bits.get r.column)))⟩ : Need) ∈
+            strip r.word r.frame := by
     apply List.mem_append_left
     apply List.mem_flatMap.mpr
     exact ⟨r.column,List.mem_finRange r.column,by simp⟩
@@ -395,8 +411,10 @@ private theorem exit_occupied (r : SelectStationRole) (ch : Option EntryRef) :
       (exitGuard (decide (r.column.val+1=r.word.bits.length)))) ∈
       (AuthSource.selectStation r ch : AuthSource code hcode hseed).Blk := by
   have mem : (⟨.exit r.column.val (decide (r.column.val+1=r.word.bits.length)),r.frame.place
-      (Position.translate (Tile.Construction.Passes.Out.OutgoingSource.columnOrigin r.word.bits.length r.column.val)
-        (Tile.Construction.Passes.Delay.Driver.exitGuard (decide (r.column.val+1=r.word.bits.length))))⟩ : Need) ∈ strip r.word r.frame := by
+      (Position.translate (Tile.Construction.Passes.Out.OutgoingSource.columnOrigin
+          r.word.bits.length r.column.val)
+        (Tile.Construction.Passes.Delay.Driver.exitGuard (decide
+            (r.column.val+1=r.word.bits.length))))⟩ : Need) ∈ strip r.word r.frame := by
     apply List.mem_append_left
     apply List.mem_flatMap.mpr
     exact ⟨r.column,List.mem_finRange r.column,by simp⟩
@@ -409,14 +427,17 @@ private theorem occupied_excluded (T : Tower raw n) (c : history.NonseedOccurren
     (hc : history.rank c = n) (p : history.NonseedOccurrence) (hp : history.rank p < history.rank c)
     (r : SelectStationRole) (ch : Option EntryRef)
     (registered : (prevOf T c hc p hp).source = .selectStation r ch) (even : r.odd = false)
-    (free : (history.placement c).position ∉ (AuthSource.selectStation r ch : AuthSource code hcode hseed).Blk)
+    (free : (history.placement c).position ∉ (AuthSource.selectStation r ch :
+        AuthSource code hcode hseed).Blk)
     (q : Position 3) (notReset : q ≠ pos 31 2 0)
     (occupied : q ∈ (occList r.trace.row.b false).toFinset ∪
       (((station (tab r.side).base.data r.trace.row).take r.slot.val).map Prod.fst).toFinset)
     (atCell : (history.placement c).position = r.frame.place
-      (Position.translate (cbpStationOrigin r.side false r.word.bits.length r.column.val) q)) : False := by
+      (Position.translate (cbpStationOrigin r.side false r.word.bits.length r.column.val) q)) :
+          False := by
   rcases Finset.mem_union.mp occupied with hcut | hprior
-  · simp only [occList,exitGuard,ite_false,List.mem_toFinset,List.mem_cons,List.not_mem_nil,or_false] at hcut
+  · simp only [occList,exitGuard,ite_false,List.mem_toFinset,List.mem_cons,List.not_mem_nil,
+      or_false] at hcut
     rcases hcut with rfl | rfl | eq
     · exact producer_occupied T c hc p hp r ch registered free (by simpa only [even] using atCell)
     · apply free
@@ -433,8 +454,10 @@ private theorem occupied_excluded (T : Tower raw n) (c : history.NonseedOccurren
     simpa only [Tile.Construction.Tower.BlockedOccupied.selPre,station,← List.map_take,List.map_map,
       even,even_data,Function.comp_def] using
       List.mem_map.mpr (show ∃ m ∈ (station (tab r.side).base.data r.trace.row).take r.slot.val,
-        r.frame.place (Position.translate (cbpStationOrigin r.side false r.word.bits.length r.column.val) m.1) =
-          r.frame.place (Position.translate (cbpStationOrigin r.side false r.word.bits.length r.column.val) q) from
+        r.frame.place (Position.translate (cbpStationOrigin r.side false r.word.bits.length
+            r.column.val) m.1) =
+          r.frame.place (Position.translate (cbpStationOrigin r.side false r.word.bits.length
+              r.column.val) q) from
         let ⟨m,hm,hq⟩ := List.mem_map.mp (List.mem_toFinset.mp hprior)
         ⟨m,hm,by rw [hq]⟩)
 
@@ -456,11 +479,13 @@ private theorem actual_next (T : Tower raw n) (c : history.NonseedOccurrence)
     (∃ key : Tile.Construction.Family.SelectKeyedRoute.Key,
       r.column.val+1=r.word.bits.length ∧
       r.slot.val+1=((cbpData r.side r.odd).slots r.trace.row.b r.trace.row.bp).length ∧
-      (cbpData r.side r.odd).keyOf r.trace.row.t=Tile.Construction.Passes.Out.OutgoingSource.Dispatch.keyId key ∧
+      (cbpData r.side r.odd).keyOf
+          r.trace.row.t=Tile.Construction.Passes.Out.OutgoingSource.Dispatch.keyId key ∧
       (history.placement c).position=r.frame.place (Position.translate
         (cbpStationOrigin r.side r.odd r.word.bits.length r.column.val) (pos 31 2 0)) ∧
       (history.placement c).tile=renderSelect r.side r.odd
-        ((cbpData r.side r.odd).head (Tile.Construction.Passes.Out.OutgoingSource.Dispatch.keyId key))) ∨
+        ((cbpData r.side r.odd).head (Tile.Construction.Passes.Out.OutgoingSource.Dispatch.keyId
+            key))) ∨
     (∃ a : Bool, (tab r.side).base.data.rowOf r.trace.row.s r.trace.row.b a=r.trace.row ∧
       ∃ (out : Direction 3) (v : PTile), v ∈ (nextEntry r even a).tiles ∧
       (history.placement c).position=(placed r (nextEntry r even a).1).1 ∧
@@ -473,13 +498,20 @@ private theorem actual_next (T : Tower raw n) (c : history.NonseedOccurrence)
   have hx : xs[r.slot.val]?=some x := List.getElem?_eq_getElem bound
   have current : (r.position,r.tile) = placed r (x.1,D.tile x.2.1 r.trace.row) := by
     simp only [SelectStationRole.position,SelectStationRole.localPosition,SelectStationRole.tile,
-      SelectStationRole.station,Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.localPosition,Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.fullTile,Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.sourceTile,Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.rawTile,
-      Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.sourceSlot,List.get_eq_getElem,placed,even,even_data]
+      SelectStationRole.station,
+          Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.localPosition,
+          Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.fullTile,
+          Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.sourceTile,
+          Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.rawTile,
+      Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.sourceSlot,List.get_eq_getElem,
+          placed,even,even_data]
     rfl
-  obtain ⟨position,stock,bond,free⟩ := Tile.Construction.Select.InteriorLift.birth_contact T c hc p hp hpar
+  obtain ⟨position,stock,bond,free⟩ := Tile.Construction.Select.InteriorLift.birth_contact T c hc p
+      hp hpar
   rw [registered] at position bond free
   change (history.placement c).position = nbr r.position _ at position
-  change 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw r.tile _ _ at bond
+  change 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw r.tile _ _
+      at bond
   have hr : r.trace.row ∈ D.rows := by simpa only [even,even_data] using r.trace.row_mem
   rw [show r.tile=renderSelect r.side false (D.tile x.2.1 r.trace.row) from
     (congrArg Prod.snd current).trans (by simp only [placed,even])] at bond
@@ -488,7 +520,8 @@ private theorem actual_next (T : Tower raw n) (c : history.NonseedOccurrence)
   have dir : r.frame.direction e=(raw.parent c).direction.opposite := by
     rw [frame_direction r.side r.frame r.frame_eq]
     exact he.symm
-  have native : (history.placement c).position=r.frame.place (Position.translate O (nbr x.1 e)) := by
+  have native : (history.placement c).position=r.frame.place
+      (Position.translate O (nbr x.1 e)) := by
     have cp : r.position=r.frame.place (Position.translate O x.1) :=
       (congrArg Prod.fst current).trans (by simp only [placed,even]; rfl)
     rw [position,cp,← dir,frame_nbr]
@@ -515,10 +548,13 @@ private theorem actual_next (T : Tower raw n) (c : history.NonseedOccurrence)
         by_contra hn
         apply free
         have block := exit_occupied (code := code) (hcode := hcode) (hseed := hseed) r ch
-        simpa only [even,native,reset,O,exitGuard,hn,decide_false,Bool.false_eq_true,ite_false] using block
+        simpa only [even,native,reset,O,exitGuard,hn,decide_false,Bool.false_eq_true,ite_false]
+            using block
       refine ⟨key,colLast,?_,?_,?_,?_⟩
       · simpa only [even,even_data] using last
-      · cases key <;> simpa only [even,even_data,Tile.Construction.Passes.Out.OutgoingSource.Dispatch.keyId,
+      · cases key <;> simpa only
+                          [even,even_data,
+          Tile.Construction.Passes.Out.OutgoingSource.Dispatch.keyId,
           Tile.Construction.Orientation.SelectExtras.keyCode] using keyEq
       · simpa only [even,O,reset] using native
       · rw [other,whole,even,even_data]
@@ -530,10 +566,13 @@ private theorem actual_next (T : Tower raw n) (c : history.NonseedOccurrence)
           fin_cases side <;> cases k <;> rfl
         exact hh r.side key
     · right
-      obtain ⟨a,ha⟩ := Tile.Construction.Orientation.SelectOccurrence.rowOf_exists D (tab r.side).base.wf r.trace.row hr
+      obtain ⟨a,ha⟩ := Tile.Construction.Orientation.SelectOccurrence.rowOf_exists D
+          (tab r.side).base.wf r.trace.row hr
       have cert := entries_route r.side r.trace.row hr a ha
-      obtain ⟨out,step⟩ := entries_at (entries r.side r.trace.row a) _ cert r.slot.val (next_bound r even a)
-      have cur : ((entries r.side r.trace.row a)[r.slot.val]'(by have := next_bound r even a; omega)).1 =
+      obtain ⟨out,step⟩ := entries_at (entries r.side r.trace.row a) _ cert r.slot.val
+          (next_bound r even a)
+      have cur : ((entries r.side r.trace.row a)[r.slot.val]'(by
+          have := next_bound r even a; omega)).1 =
           (x.1,D.tile x.2.1 r.trace.row) := by
         have opt := entries_get r.side r.trace.row a r.slot.val x hx
         have boundE : r.slot.val<(entries r.side r.trace.row a).length := by
@@ -553,7 +592,8 @@ private theorem actual_next (T : Tower raw n) (c : history.NonseedOccurrence)
           have eq : ((entries r.side r.trace.row a).take r.slot.val).map (fun x => x.1.1) =
               ((station D r.trace.row).take r.slot.val).map Prod.fst := by
             unfold entries
-            rw [List.take_append_of_le_length (by simpa only [List.length_map] using Nat.le_of_lt bound)]
+            rw [List.take_append_of_le_length (by simpa only [List.length_map] using Nat.le_of_lt
+                                                    bound)]
             simp only [station,← List.map_take,List.map_map]
             dsimp only [Data.slotEntry,Function.comp_def]
           simpa only [eq] using occupied
@@ -590,10 +630,12 @@ private theorem roleAt_seen (r : SelectStationRole) (even : r.odd=false) (row : 
     (hr : row ∈ (cbpData r.side r.odd).rows) (hs : row.s=r.trace.row.s) (hb : row.b=r.trace.row.b)
     (hj : r.slot.val+1<((cbpData r.side r.odd).slots row.b row.bp).length)
     (observed : r.trace.row=row ∨ r.slot.val+1≤cut r.trace.row.b) :
-    r.sourcePrefix = (roleAt r row hr hs hb (r.slot.val+1) hj).sourcePrefix.take (r.slot.val+1) := by
+    r.sourcePrefix = (roleAt r row hr hs hb (r.slot.val+1) hj).sourcePrefix.take
+        (r.slot.val+1) := by
   rcases observed with eq | short
   · exact Tile.Construction.Select.EdgeRebase.serial_sourcePrefix r _ rfl rfl rfl rfl rfl eq rfl
-  · have h := congrArg (List.map (placed r)) (prefix_tiles r.side r.trace.row row hb.symm hs.symm _ short)
+  · have h := congrArg (List.map (placed r)) (prefix_tiles r.side r.trace.row row hb.symm hs.symm _
+      short)
     simpa only [station,← List.map_take,List.map_map,placed,roleAt,
       SelectStationRole.sourcePrefix,List.take_take,Nat.min_eq_left (Nat.le_succ _),even,even_data,
       Function.comp_def,renderSelect] using h
@@ -629,7 +671,8 @@ private theorem station_choice (r : SelectStationRole) (even : r.odd=false) (ch 
       rcases fixed with eq | ⟨hn,_⟩
       · exact eq
       · simp [old] at hn
-    obtain ⟨i,hi,mode,bind,past⟩ := (by simpa only [old,SelectStationRole.ChoiceBinding] using before)
+    obtain ⟨i,hi,mode,bind,past⟩ := (by simpa only [old,SelectStationRole.ChoiceBinding] using
+                                            before)
     refine ⟨some ref,?_,?_,edge⟩
     · change ∃ i : Fin ((cbpData r.side r.odd).slots row.b row.bp).length, i.val ≤ r.slot.val+1 ∧ _
       subst row
@@ -641,7 +684,8 @@ private theorem station_choice (r : SelectStationRole) (even : r.odd=false) (ch 
         exact hp
     · simp [SelectChoiceStep,old]
   | none =>
-    have miss : r.choiceReached=false := by simpa only [old,SelectStationRole.ChoiceBinding] using before
+    have miss : r.choiceReached=false := by
+        simpa only [old,SelectStationRole.ChoiceBinding] using before
     by_cases hit : after.choiceReached=true
     · have cutBefore : r.slot.val < cut r.trace.row.b := by
         have not : ¬cut r.trace.row.b≤r.slot.val := by
@@ -659,9 +703,11 @@ private theorem station_choice (r : SelectStationRole) (even : r.odd=false) (ch 
         apply (choice_cut r.side row.b row.bp (r.slot.val+1)).mp
         change (((tab r.side).base.data.slots row.b row.bp).take (r.slot.val+1+1)).any
           (fun slot : Slot => decide (slot.2.2=Mode.choice))=true
-        simpa only [after,roleAt,SelectStationRole.choiceReached,even,even_data,Tile.Construction.Tower.ChoiceCut.isChoice] using hit
+        simpa only [after,roleAt,SelectStationRole.choiceReached,even,even_data,
+            Tile.Construction.Tower.ChoiceCut.isChoice] using hit
       have index : r.slot.val+1=cut row.b := by rw [hb] at cutAfter ⊢; omega
-      have mode : (((cbpData r.side r.odd).slots row.b row.bp).get ⟨r.slot.val+1,hj⟩).2.2=Mode.choice := by
+      have mode : (((cbpData r.side r.odd).slots row.b row.bp).get
+          ⟨r.slot.val+1,hj⟩).2.2=Mode.choice := by
         have h := choice_at r.side row.b row.bp
         have hj' : r.slot.val+1<((tab r.side).base.data.slots row.b row.bp).length := by
           simpa only [even,even_data] using hj
@@ -696,8 +742,10 @@ private theorem next_station (T : Tower raw n) (c : history.NonseedOccurrence)
   have next' : r.slot.val+1<(D.slots r.trace.row.b r.trace.row.bp).length := by
     simpa only [even,even_data] using next
   let x := (D.slots r.trace.row.b r.trace.row.bp)[r.slot.val+1]'next'
-  have hx : (D.slots r.trace.row.b r.trace.row.bp)[r.slot.val+1]?=some x := List.getElem?_eq_getElem next'
-  have entry : nextEntry r even a=D.slotEntry r.trace.row (D.altOf r.trace.row.s r.trace.row.b a) x := by
+  have hx : (D.slots r.trace.row.b r.trace.row.bp)[r.slot.val+1]?=some x :=
+      List.getElem?_eq_getElem next'
+  have entry : nextEntry r even a=D.slotEntry r.trace.row (D.altOf r.trace.row.s r.trace.row.b a)
+      x := by
     have opt := entries_get r.side r.trace.row a (r.slot.val+1) x hx
     exact Option.some.inj ((List.getElem?_eq_getElem (next_bound r even a)).symm.trans opt)
   rw [entry] at position member
@@ -715,21 +763,30 @@ private theorem next_station (T : Tower raw n) (c : history.NonseedOccurrence)
     · exact Or.inl (Finset.mem_singleton.mp member)
   rcases choices with eqv | ⟨mode,alt,altEq,eqv⟩
   · let after := roleAt r r.trace.row r.trace.row_mem rfl rfl (r.slot.val+1) next
-    have node : (after.position,after.tile)=((history.placement c).position,(history.placement c).tile) := by
+    have node : (after.position,after.tile)=((history.placement c).position,
+        (history.placement c).tile) := by
       apply Prod.ext
       · simpa only [after,roleAt,SelectStationRole.position,SelectStationRole.localPosition,
-          SelectStationRole.station,Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.localPosition,Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.sourceSlot,
+          SelectStationRole.station,
+              Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.localPosition,
+              Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.sourceSlot,
           List.get_eq_getElem,even,even_data,placed,Data.slotEntry] using position.symm
       · rw [tile,eqv]
         simp only [after,roleAt,SelectStationRole.tile,SelectStationRole.station,
-          Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.fullTile,Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.sourceTile,Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.rawTile,Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.sourceSlot,List.get_eq_getElem,even,even_data]
+          Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.fullTile,
+              Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.sourceTile,
+              Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.rawTile,
+              Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.sourceSlot,
+              List.get_eq_getElem,even,even_data]
         rfl
-    obtain ⟨ch',bound,step,edge⟩ := station_choice r even ch c p hp before r.trace.row r.trace.row_mem
+    obtain ⟨ch',bound,step,edge⟩ := station_choice r even ch c p hp before r.trace.row
+        r.trace.row_mem
       rfl rfl next (Or.inl rfl) node
     exact ⟨after,ch',edge,step,bound,node⟩
   · let row := D.rowOf r.trace.row.s r.trace.row.b (!a)
     have rowMem : row ∈ D.rows := (tab r.side).base.wf.rowOf_mem r.trace.row.s
-      ((D.mem_rows r.trace.row).mp (by simpa only [even,even_data] using r.trace.row_mem)).1 r.trace.row.b (!a)
+      ((D.mem_rows r.trace.row).mp (by simpa only [even,even_data] using r.trace.row_mem)).1
+          r.trace.row.b (!a)
     have altTile : alt=D.tile (D.choiceKind r.trace.row.b row.bp) row := by
       dsimp only [Data.altOf] at altEq
       split_ifs at altEq with len
@@ -745,7 +802,8 @@ private theorem next_station (T : Tower raw n) (c : history.NonseedOccurrence)
       | some y => exact (List.getElem?_eq_some_iff.mp eq).1
     have nb : r.slot.val+1<((cbpData r.side r.odd).slots row.b row.bp).length := by
       simpa only [even,even_data,idx,Data.rowOf,row] using rowIndex
-    let after := roleAt r row (by simpa only [even,even_data] using rowMem) rfl rfl (r.slot.val+1) nb
+    let after := roleAt r row (by simpa only [even,even_data] using rowMem) rfl rfl (r.slot.val+1)
+        nb
     have firstChoice : ch=none := by
       cases old : ch with
       | none => rfl
@@ -756,7 +814,8 @@ private theorem next_station (T : Tower raw n) (c : history.NonseedOccurrence)
           (((cbpData r.side r.odd).slots r.trace.row.b r.trace.row.bp).get i)
           (by simpa only [even,even_data,List.get_eq_getElem] using hxi) hm
         omega
-    have node : (after.position,after.tile)=((history.placement c).position,(history.placement c).tile) := by
+    have node : (after.position,after.tile)=((history.placement c).position,
+        (history.placement c).tile) := by
       have yhead := (tab r.side).base.wf.choice row.b row.bp
       let y := (D.slots row.b row.bp)[r.slot.val+1]'(by simpa only [even,even_data] using nb)
       have hy : (D.slots row.b row.bp)[r.slot.val+1]?=some y :=
@@ -764,7 +823,8 @@ private theorem next_station (T : Tower raw n) (c : history.NonseedOccurrence)
       have yMode : y.2.2=Mode.choice := by
         have h := choice_at r.side row.b row.bp
         have eqcut : cut row.b=r.slot.val+1 := idx.symm
-        change Option.map (fun x : Slot => x.2.2) ((D.slots row.b row.bp)[cut row.b]?)=some Mode.choice at h
+        change Option.map (fun x : Slot => x.2.2) ((D.slots row.b row.bp)[cut row.b]?)=some
+            Mode.choice at h
         rw [eqcut,hy,Option.map_some] at h
         exact Option.some.inj h
       have yKind : y.2.1=D.choiceKind row.b row.bp := by
@@ -783,11 +843,17 @@ private theorem next_station (T : Tower raw n) (c : history.NonseedOccurrence)
         exact Option.some.inj eq
       apply Prod.ext
       · simpa only [after,roleAt,SelectStationRole.position,SelectStationRole.localPosition,
-          SelectStationRole.station,Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.localPosition,Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.sourceSlot,
+          SelectStationRole.station,
+              Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.localPosition,
+              Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.sourceSlot,
           List.get_eq_getElem,even,even_data,placed,Data.slotEntry,xy] using position.symm
       · rw [tile,eqv,altTile]
         simp only [after,roleAt,SelectStationRole.tile,SelectStationRole.station,
-          Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.fullTile,Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.sourceTile,Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.rawTile,Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.sourceSlot,List.get_eq_getElem,even,even_data]
+          Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.fullTile,
+              Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.sourceTile,
+              Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.rawTile,
+              Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.sourceSlot,
+              List.get_eq_getElem,even,even_data]
         rw [show (D.slots row.b row.bp)[r.slot.val+1]'_=y from rfl,yKind]
         rfl
     obtain ⟨ch',bound,step,edge⟩ := station_choice r even ch c p hp before row
@@ -804,29 +870,38 @@ theorem select_station_node (T : Tower raw n) (c : history.NonseedOccurrence)
     (registered : (prevOf T c hc p hp).source=.selectStation r ch) :
     ∃ s : AuthSource code hcode hseed,
       s.move=((history.placement c).position,(history.placement c).tile) ∧
-      s.ChoiceBound history c ∧ AuthSourceEdge (.birth (history.rank c)) (.selectStation r ch) s := by
-  obtain ⟨even,active,extended,nextActive⟩ := raw_select_station_prefix_active raw n T c hc p hp r ch registered
+      s.ChoiceBound history c ∧ AuthSourceEdge (.birth (history.rank c)) (.selectStation r ch)
+          s := by
+  obtain ⟨even,active,extended,nextActive⟩ := raw_select_station_prefix_active raw n T c hc p hp r
+      ch registered
   have before : r.ChoiceBinding history p ch := by
     simpa only [registered,AuthSource.ChoiceBound] using (prevOf T c hc p hp).choice_bound
-  obtain reset | ⟨a,ha,out,v,member,position,tile⟩ := actual_next T c hc p hp hpar r ch registered even
+  obtain reset | ⟨a,ha,out,v,member,position,tile⟩ :=
+                  actual_next T c hc p hp hpar r ch registered even
   · obtain ⟨key,colLast,last,keyEq,position,tile⟩ := reset
     let ex : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.CbpExit r.word r.side r.odd 3 :=
       ⟨r.column,colLast,r.trace,key,keyEq⟩
     let after : SelectReturnRole := ⟨r.word,r.side,r.odd,r.frame,r.frame_eq,ex,true,
-      ⟨0,by simp only [if_true,Tile.Construction.Passes.Out.OutgoingSource.Dispatch.CbpExit.extraMoves,List.length_singleton]; omega⟩⟩
-    obtain ⟨ref,choiceEq⟩ := Tile.Construction.Tower.ChoiceCut.select_last_choice_some r history p ch last before
+      ⟨0,by simp only
+              [if_true,Tile.Construction.Passes.Out.OutgoingSource.Dispatch.CbpExit.extraMoves,
+              List.length_singleton]; omega⟩⟩
+    obtain ⟨ref,choiceEq⟩ := Tile.Construction.Tower.ChoiceCut.select_last_choice_some r history p
+        ch last before
     have boundOld : r.ChoiceBinding history p (some ref) := choiceEq ▸ before
     obtain ⟨i,hi,mode,bind,past⟩ := boundOld
-    have boundNew : (AuthSource.selectReturn after ref : AuthSource code hcode hseed).ChoiceBound history c := by
+    have boundNew : (AuthSource.selectReturn after ref : AuthSource code hcode hseed).ChoiceBound
+        history c := by
       constructor
       · change ex.choiceBinding r.frame ref (simulator code hcode hseed).seed history.lookup
-        refine ⟨i,by change i.val≤((cbpData r.side r.odd).slots r.trace.row.b r.trace.row.bp).length; have := r.slot.isLt; omega,mode,?_⟩
+        refine ⟨i,by change i.val≤((cbpData r.side r.odd).slots r.trace.row.b
+                        r.trace.row.bp).length; have := r.slot.isLt; omega,mode,?_⟩
         exact bind
       · rcases past with h | eq
         · cases ref <;> first | trivial | exact lt_trans h hp
         · rw [eq]
           exact hp
-    have node : (after.position,after.tile)=((history.placement c).position,(history.placement c).tile) := by
+    have node : (after.position,after.tile)=((history.placement c).position,
+        (history.placement c).tile) := by
       apply Prod.ext
       · change r.frame.place (Position.translate
           (cbpStationOrigin r.side r.odd r.word.bits.length r.column.val)
@@ -852,14 +927,16 @@ theorem select_station_node (T : Tower raw n) (c : history.NonseedOccurrence)
         | nextColumn _ _ _ _ _ _ col _ _ => omega
       simpa only [column,ne_eq,not_true_eq_false,decide_false] using step
     · let D := (tab r.side).base.data
-      have last : r.slot.val+1=((cbpData r.side r.odd).slots r.trace.row.b r.trace.row.bp).length := by
+      have last : r.slot.val+1=((cbpData r.side r.odd).slots r.trace.row.b
+          r.trace.row.bp).length := by
         have := r.slot.isLt
         omega
       have lastD : r.slot.val+1=(D.slots r.trace.row.b r.trace.row.bp).length := by
         simpa only [even,even_data] using last
       have entry : nextEntry r even a=(D.exitMove false (pos 31 1 0) r.trace.row,none) := by
         have opt := entries_end r.side r.trace.row a
-        change (entries r.side r.trace.row a)[(D.slots r.trace.row.b r.trace.row.bp).length]?=_ at opt
+        change (entries r.side r.trace.row a)[(D.slots r.trace.row.b r.trace.row.bp).length]?=_
+            at opt
         rw [← lastD] at opt
         exact Option.some.inj ((List.getElem?_eq_getElem (next_bound r even a)).symm.trans opt)
       have receiver : v=D.luTile r.trace.row.t := by
@@ -883,7 +960,8 @@ theorem select_station_node (T : Tower raw n) (c : history.NonseedOccurrence)
       let col : Fin r.word.bits.length := ⟨r.column.val+1,notLast⟩
       let bit := r.word.bits[col.val]'col.isLt
       have targetBound : r.trace.row.t<D.n := by
-        have mem := (D.mem_rows r.trace.row).mp (by simpa only [even,even_data] using r.trace.row_mem)
+        have mem := (D.mem_rows r.trace.row).mp (by simpa only [even,even_data] using
+                                                        r.trace.row_mem)
         exact ((tab r.side).base.wf.opts_prop r.trace.row.s mem.1 r.trace.row.b).2.2 _ mem.2
       let row := D.rowOf r.trace.row.t bit false
       have rowMem : row ∈ (cbpData r.side r.odd).rows := by
@@ -903,13 +981,18 @@ theorem select_station_node (T : Tower raw n) (c : history.NonseedOccurrence)
       have hlocal : after.localPosition=Position.translate
           (cbpStationOrigin r.side r.odd r.word.bits.length col.val) (pos (-1) 1 1) := by
         simp only [after,SelectStationRole.localPosition,SelectStationRole.station,
-          Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.localPosition,Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.sourceSlot,List.get_eq_getElem]
+          Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.localPosition,
+              Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.sourceSlot,
+              List.get_eq_getElem]
         rw [show ((cbpData r.side r.odd).slots row.b row.bp)[0]'_=
           (pos (-1) 1 1,(cbpData r.side r.odd).luKind,Mode.plain) from
             Option.some.inj ((List.getElem?_eq_getElem firstPos).symm.trans headAt)]
       have tiles : after.tile=renderSelect r.side r.odd (D.luTile r.trace.row.t) := by
         have htile := (tab r.side).base.wf.tile_lu row
-        simp only [after,SelectStationRole.tile,SelectStationRole.station,Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.fullTile,Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.sourceTile,Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.rawTile,
+        simp only [after,SelectStationRole.tile,SelectStationRole.station,
+            Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.fullTile,
+            Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.sourceTile,
+            Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.rawTile,
           Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.sourceSlot,List.get_eq_getElem]
         rw [show ((cbpData r.side r.odd).slots row.b row.bp)[0]'_=
           (pos (-1) 1 1,(cbpData r.side r.odd).luKind,Mode.plain) from
@@ -918,13 +1001,17 @@ theorem select_station_node (T : Tower raw n) (c : history.NonseedOccurrence)
           (cbpData r.side r.odd).luKind row)=_
         simp only [even,even_data,htile]
         rfl
-      have point : Position.translate (cbpStationOrigin r.side r.odd r.word.bits.length col.val) (pos (-1) 1 1)=
-          Position.translate (cbpStationOrigin r.side r.odd r.word.bits.length r.column.val) (pos 31 1 1) := by
+      have point : Position.translate (cbpStationOrigin r.side r.odd r.word.bits.length col.val)
+          (pos (-1) 1 1)=
+          Position.translate (cbpStationOrigin r.side r.odd r.word.bits.length r.column.val)
+              (pos 31 1 1) := by
         rw [Tile.Construction.Tower.PredCell.cbpStationOrigin_val r.side r.odd _ col.val col.isLt,
-          Tile.Construction.Tower.PredCell.cbpStationOrigin_val r.side r.odd _ r.column.val r.column.isLt]
+          Tile.Construction.Tower.PredCell.cbpStationOrigin_val r.side r.odd _ r.column.val
+              r.column.isLt]
         funext axis
         fin_cases axis <;> simp [col,Position.translate,pos,Tile.Checker.TreeStock.pos] <;> omega
-      have node : (after.position,after.tile)=((history.placement c).position,(history.placement c).tile) := by
+      have node : (after.position,after.tile)=((history.placement c).position,
+          (history.placement c).tile) := by
         apply Prod.ext
         · change r.frame.place after.localPosition = _
           rw [hlocal,point,launchPos]
@@ -941,7 +1028,8 @@ theorem select_station_node (T : Tower raw n) (c : history.NonseedOccurrence)
       refine ⟨.selectStation after none,node,bound,?_⟩
       apply AuthSourceEdge.selectStation r after ch none
       · exact .nextColumn r after rfl rfl rfl rfl last rfl rfl rfl rfl
-      · have neq : r.column.val≠after.column.val := by change r.column.val≠col.val; dsimp [col]; omega
+      · have neq : r.column.val≠after.column.val := by change r.column.val≠col.val; dsimp
+                                                          [col]; omega
         unfold SelectChoiceStep
         rw [if_pos (decide_eq_true_eq.mpr neq)]
 

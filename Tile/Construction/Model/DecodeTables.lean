@@ -45,7 +45,8 @@ def R5DecodeTables.toCodeData {platform : TilePlatform 3 L}
     (D : R5DecodeTables (L := L) code hcode)
     (program : ProgramData) (seedValid : program.SeedValid index 1) :
     R5CodeData platform index code hcode :=
-  Tile.Construction.Seed.CodeBuilderGeometry.ofCanonicalGeometry platform index code hcode program seedValid
+  Tile.Construction.Seed.CodeBuilderGeometry.ofCanonicalGeometry platform index code hcode program
+      seedValid
     D.seedOf D.sideOf D.IsTake D.IsPass D.take_not_pass D.seed_names
 
 #print axioms R5DecodeTables.toCodeData

@@ -77,7 +77,8 @@ theorem foreign_installed_free (k : Inv.Fam) (hk : ¬ Residual k) :
   | fup s => exact installed_free_of_grammar (fup_grammar s) fupStems_sep
   | leg j => exact installed_free_of_grammar (leg_grammar j) legStems_sep
   | originGate j => exact installed_free_of_grammar (originGate_grammar j) originGateStems_sep
-  | originProbeRace j => exact installed_free_of_grammar (originProbeRace_grammar j) originTagStems_sep
+  | originProbeRace j => exact installed_free_of_grammar (originProbeRace_grammar j)
+                          originTagStems_sep
   | originRetCd j => exact installed_free_of_grammar (originRetCd_grammar j) originTagStems_sep
   | originSeal j => exact installed_free_of_grammar (originSeal_grammar j) originSealStems_sep
   | q6d j => exact installed_free_of_grammar (q6d_grammar j) q6dStems_sep

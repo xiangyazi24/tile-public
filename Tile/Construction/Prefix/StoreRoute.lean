@@ -14,8 +14,10 @@ actual odd station schedule before composing the store route. -/
 set_option autoImplicit false
 namespace Tile.Construction.Prefix.StoreRoute
 open Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader
-open Tile.Construction.Prefix.Store Tile.Construction.Prefix.NativeReturn Tile.Construction.Prefix.StationShift
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader
+open Tile.Construction.Prefix.Store Tile.Construction.Prefix.NativeReturn
+open Tile.Construction.Prefix.StationShift
 open Tile.Construction.Prefix.Station Tile.Construction.Prefix.Tail Tile.Construction.Prefix.Guide
 open Tile.Construction.Prefix.ResetReceivers Tile.Construction.Prefix.OddCoverage
 
@@ -115,7 +117,8 @@ private theorem marker_noStoreInput (s : State) (i : Fin 90) :
 private theorem backwrite_noStoreInput (i : Fin 534) :
     NoStoreInput (Tile.Construction.Prefix.Backwrite.backwriteTile i) := by
   intro e
-  unfold Tile.Construction.Prefix.Backwrite.backwriteTile Tile.Construction.Prefix.Backwrite.incoming
+  unfold Tile.Construction.Prefix.Backwrite.backwriteTile
+      Tile.Construction.Prefix.Backwrite.incoming
     Tile.Construction.Prefix.Backwrite.outgoing
   split_ifs <;> rfl
 
@@ -319,7 +322,8 @@ private theorem startCell_mem (s : State) (b : Bool) :
     (startCell s b).2 ∈ Tile.Construction.Prefix.OddFamily.stationFamily.stock := by
   apply (Tile.Construction.Prefix.OddFamily.mem_stationFamily_stock_iff _).mpr
   refine ⟨s,b,(startCell s b).1,?_⟩
-  have hrole := shiftedStoreRole_mem (Sum.inl (⟨(s,b),Sum.inl StoreInitialRole.start⟩ : StorePathRole))
+  have hrole := shiftedStoreRole_mem (Sum.inl (⟨(s,b),Sum.inl StoreInitialRole.start⟩ :
+      StorePathRole))
   have hmap : ((startCell s b).1,(startCell s b).2) ∈
       (shiftedStorePiece true s b).map (fun qt => (qt.1,nativeStoreTile true s b qt.1 qt.2)) := by
     refine List.mem_map.mpr ⟨_,hrole,?_⟩
@@ -537,7 +541,8 @@ private theorem initialCell_mem (s : State) (b : Bool) (k : StoreInitialRole) :
 
 /-- Canonical full-station receiving fibres for all four store initial roles. -/
 theorem station_initial_fibre (s : State) (b : Bool) (k : StoreInitialRole) :
-    Tile.Construction.Prefix.OddFamily.stationFamily.fibre (initialFace k) (some (initialPort s b k)) =
+    Tile.Construction.Prefix.OddFamily.stationFamily.fibre (initialFace k)
+        (some (initialPort s b k)) =
       {(initialCell s b k).2} := by
   ext t
   simp only [Tile.Construction.Family.Family.mem_fibre,Finset.mem_singleton]
@@ -1116,7 +1121,8 @@ theorem station_terminal_receiver_unique (s : State) (b : Bool) (k : TerminalBod
     have hk := congrArg (fun v : Option Label => v.bind storeKey) hf
     simp only [Option.bind_some,terminalBodyPort_key] at hk
     cases k <;> cases r <;> cases b' <;> by_cases htail : hasTail s'=true <;>
-      simp [readerTile,rawTile,storeKey,terminalBodyFace,terminalBodyIndex,htail,xm,xp,ym,yp,zm,zp] at hk
+      simp [readerTile,rawTile,storeKey,terminalBodyFace,terminalBodyIndex,htail,xm,xp,ym,yp,zm,zp]
+          at hk
   · exact store_terminal_unique s s' b b' k q t hs hf
   · have h := hn (terminalBodyFace k)
     rw [hf] at h

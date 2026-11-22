@@ -25,17 +25,19 @@ The three dictionary providers derive their original predicates from descriptor
 constructors and actual generated lookup definitions. No historical codebook
 certificate module is imported. Kernel acceptance is recorded separately.
 
-Each premise below is stated in its census module as a property of `Tile.Construction.Prefix.EvenLabelData.labelAt`.
-`Tile.Construction.Prefix.EvenCodebookPremises` restates it with the same body (predicates and literal heads copied, with
-the defining module named), so every proof here is the U4 theorem, accepted up to unfolding of
-definitions.
+Each premise below is stated in its census module as a property of
+`Tile.Construction.Prefix.EvenLabelData.labelAt`. `Tile.Construction.Prefix.EvenCodebookPremises`
+restates it with the same body (predicates and literal heads copied, with the defining module
+named), so every proof here is the U4 theorem, accepted up to unfolding of definitions.
 
 Consumers:
 * field 7 (`seed_rooted`): `Tile.Construction.Seed.RootedNative.CBPCodebookNamespaced` and
   `Tile.Construction.Seed.RootedNative.Q6ECodebookStem`, the `hcbp`/`hq6e` inputs of
-  `Tile.Construction.Seed.RootedNative.foreignLabelCensus_native` and `R5ResidualsAssembly5.t1u1_of_asm5Inputs`;
+  `Tile.Construction.Seed.RootedNative.foreignLabelCensus_native` and
+  `R5ResidualsAssembly5.t1u1_of_asm5Inputs`;
 * field 8 (`take_last`, `StaticFacts`): `Tile.Construction.Labels.BFNamespaceCensus.Q6ECodebookBF`,
-  `Tile.Construction.Labels.BFNamespaceCensus.RetCodebookBF` and `Tile.Construction.Seed.RootedNative.CBPCodebookNamespaced`.
+  `Tile.Construction.Labels.BFNamespaceCensus.RetCodebookBF` and
+  `Tile.Construction.Seed.RootedNative.CBPCodebookNamespaced`.
 -/
 
 set_option autoImplicit false

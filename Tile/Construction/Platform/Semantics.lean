@@ -12,7 +12,8 @@ public import Tile.Simulation.CanonicalEndgame
 @[expose] public section
 
 
-/-! Generic certified-step/CFF and world-free fixed-envelope adapters at the repaired construction. -/
+/-! Generic certified-step/CFF and world-free fixed-envelope adapters at the repaired
+construction. -/
 set_option autoImplicit false
 namespace Tile.Construction.Platform.Semantics
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
@@ -20,12 +21,18 @@ open Tile.Construction.Tower.History
 universe u
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 
 namespace CertifiedSteps
@@ -71,7 +78,8 @@ def HSE : Prop :=
     (code.system hcode).Producible alpha → (certificate : C source alpha) →
     (code.system hcode).Produces alpha beta →
     (simulator code hcode hseed).Produces source realization →
-    (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice realization.1 = beta.1 →
+    (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice
+        realization.1 = beta.1 →
     Nonempty (Core C Emb (beta := beta) certificate realization)
 
 /-- Only a tower carrying its actual adjacent old-record-preserving
@@ -166,14 +174,18 @@ noncomputable def canonical_of_certified_steps
     (seedCertificate : C (simulator code hcode hseed).seedState (code.system hcode).seedState)
     (typed : ∀ {source alpha}, C source alpha →
       (simulator code hcode hseed).Producible source ∧
-        (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice source.1 = alpha.1)
+        (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice
+            source.1 = alpha.1)
     (hstep : CertifiedSteps.Step C Emb) (hhse : CertifiedSteps.HSE C Emb)
     (htower : CertifiedSteps.Tower C Emb) :
-    Σ' fibers : CanonicalFiberFamily (representation code hcode hseed) Tile.Construction.Encoding.GridLayout.slice
+    Σ' fibers : CanonicalFiberFamily (representation code hcode hseed)
+        Tile.Construction.Encoding.GridLayout.slice
         (simulator code hcode hseed) (code.system hcode),
-      CanonicalReseedInvariant (representation code hcode hseed) Tile.Construction.Encoding.GridLayout.slice
+      CanonicalReseedInvariant (representation code hcode hseed)
+          Tile.Construction.Encoding.GridLayout.slice
         (simulator code hcode hseed) (code.system hcode) fibers := by
-  let fibers : CanonicalFiberFamily (representation code hcode hseed) Tile.Construction.Encoding.GridLayout.slice
+  let fibers : CanonicalFiberFamily (representation code hcode hseed)
+      Tile.Construction.Encoding.GridLayout.slice
       (simulator code hcode hseed) (code.system hcode) := {
     reps := fun alpha => {source | Nonempty (C source alpha)}
     inhabited := by
@@ -210,17 +222,20 @@ def FiniteEnvelopeMoves (code : CanonicalTargetCode 2) (hcode : code.Valid)
   ∀ st : (simulator code hcode hseed).State,
     (simulator code hcode hseed).FiniteProduces (simulator code hcode hseed).seedState st →
     ∀ (y : Position 2) (t : TileType 2 (GluePort code.Label)),
-      Tile.Construction.Model.Witness.RawDemand (representation code hcode hseed) Tile.Construction.Encoding.GridLayout.slice
+      Tile.Construction.Model.Witness.RawDemand (representation code hcode hseed)
+          Tile.Construction.Encoding.GridLayout.slice
         (code.system hcode) st.1 y t →
       ∃ (p : Position 3) (tile : TileType 3 (GluePort String)),
-        p ∈ Tile.Construction.Model.Witness.demandCells (Tile.Construction.Model.Repr.blockScale code.tiles.length) Tile.Construction.Encoding.GridLayout.slice y ∧
+        p ∈ Tile.Construction.Model.Witness.demandCells (Tile.Construction.Model.Repr.blockScale
+            code.tiles.length) Tile.Construction.Encoding.GridLayout.slice y ∧
           (simulator code hcode hseed).CanAttach st p tile
 
 /-- The proved physical seed supplies M0's decoded-seed witness. -/
 theorem decodedSeed (code : CanonicalTargetCode 2) (hcode : code.Valid)
     (hseed : code.seed.length = 1) :
     ConstructiveImageSound.DecodedSeedWitness (representation code hcode hseed)
-      Tile.Construction.Encoding.GridLayout.slice (simulator code hcode hseed) (code.system hcode) :=
+      Tile.Construction.Encoding.GridLayout.slice (simulator code hcode hseed)
+          (code.system hcode) :=
   ⟨(code.system hcode).seedState,System.seed_producible _,
     (Tile.Construction.Platform.Construction.seed_represented code hcode hseed 0 []).symm⟩
 
@@ -230,13 +245,16 @@ theorem clean_of_finite (code : CanonicalTargetCode 2) (hcode : code.Valid)
     (hseed : code.seed.length = 1)
     (hfinite : ∀ st : (simulator code hcode hseed).State,
       (simulator code hcode hseed).FiniteProduces (simulator code hcode hseed).seedState st →
-      (representation code hcode hseed).MapsCleanly Tile.Construction.Encoding.GridLayout.slice st.1)
+      (representation code hcode hseed).MapsCleanly Tile.Construction.Encoding.GridLayout.slice
+          st.1)
     (st : (simulator code hcode hseed).State)
     (hst : (simulator code hcode hseed).Producible st) :
-    (representation code hcode hseed).MapsCleanly Tile.Construction.Encoding.GridLayout.slice st.1 := by
+    (representation code hcode hseed).MapsCleanly Tile.Construction.Encoding.GridLayout.slice
+        st.1 := by
   rcases hst with hfin | ⟨run,rfl⟩
   · exact hfinite st hfin
-  · exact (representation code hcode hseed).mapsCleanly_limit Tile.Construction.Encoding.GridLayout.slice
+  · exact (representation code hcode hseed).mapsCleanly_limit
+      Tile.Construction.Encoding.GridLayout.slice
       (run.toOmegaChain (simulator code hcode hseed))
       (fun n => hfinite (run.state n) (run.finiteProduces_state n))
 
@@ -247,7 +265,8 @@ theorem openFrontier_of_finiteEnvelope (code : CanonicalTargetCode 2) (hcode : c
     OpenFrontierIsLive (representation code hcode hseed) Tile.Construction.Encoding.GridLayout.slice
       (simulator code hcode hseed) (code.system hcode) := by
   intro source hsource alpha _halpha himage y t hcan
-  have hdemand : Tile.Construction.Model.Witness.RawDemand (representation code hcode hseed) Tile.Construction.Encoding.GridLayout.slice
+  have hdemand : Tile.Construction.Model.Witness.RawDemand (representation code hcode hseed)
+      Tile.Construction.Encoding.GridLayout.slice
       (code.system hcode) source.1 y t := by
     unfold Tile.Construction.Model.Witness.RawDemand
     rw [← himage]
@@ -255,9 +274,11 @@ theorem openFrontier_of_finiteEnvelope (code : CanonicalTargetCode 2) (hcode : c
   rcases hsource with hfin | ⟨run,rfl⟩
   · obtain ⟨p,tile,_,hmove⟩ := hfinite source hfin y t hdemand
     exact ⟨p,tile,hmove⟩
-  · exact Tile.Construction.Model.Witness.omega_move_of_finiteDemandMoves (representation code hcode hseed)
+  · exact Tile.Construction.Model.Witness.omega_move_of_finiteDemandMoves
+      (representation code hcode hseed)
       Tile.Construction.Encoding.GridLayout.slice (code.system hcode)
-      (Tile.Construction.Model.Witness.demandCells (Tile.Construction.Model.Repr.blockScale code.tiles.length) Tile.Construction.Encoding.GridLayout.slice)
+      (Tile.Construction.Model.Witness.demandCells (Tile.Construction.Model.Repr.blockScale
+          code.tiles.length) Tile.Construction.Encoding.GridLayout.slice)
       hfinite run y t hdemand
 
 /-- The source-independent final chain of LEAN-MAP §1: physical first-decode
@@ -269,27 +290,35 @@ def canonical_of_semantics (code : CanonicalTargetCode 2) (hcode : code.Valid)
       Tile.Construction.Encoding.GridLayout.slice (simulator code hcode hseed) (code.system hcode))
     (hclean : ∀ st : (simulator code hcode hseed).State,
       (simulator code hcode hseed).FiniteProduces (simulator code hcode hseed).seedState st →
-      (representation code hcode hseed).MapsCleanly Tile.Construction.Encoding.GridLayout.slice st.1)
-    (fibers : CanonicalFiberFamily (representation code hcode hseed) Tile.Construction.Encoding.GridLayout.slice
+      (representation code hcode hseed).MapsCleanly Tile.Construction.Encoding.GridLayout.slice
+          st.1)
+    (fibers : CanonicalFiberFamily (representation code hcode hseed)
+        Tile.Construction.Encoding.GridLayout.slice
       (simulator code hcode hseed) (code.system hcode))
-    (hHSE : CanonicalReseedInvariant (representation code hcode hseed) Tile.Construction.Encoding.GridLayout.slice
+    (hHSE : CanonicalReseedInvariant (representation code hcode hseed)
+        Tile.Construction.Encoding.GridLayout.slice
       (simulator code hcode hseed) (code.system hcode) fibers)
     (hfinite : FiniteEnvelopeMoves code hcode hseed) :
-    CanonicalPointwiseSimulation Tile.Construction.Platform.Platform.platform 1 Tile.Construction.Encoding.GridLayout.slice (code.packed hcode) := by
+    CanonicalPointwiseSimulation Tile.Construction.Platform.Platform.platform 1
+        Tile.Construction.Encoding.GridLayout.slice (code.packed hcode) := by
   have hM1 := RepresentationCommitSound.paperOneStepCommitSound_of_commitAttachable
-    (representation code hcode hseed) Tile.Construction.Encoding.GridLayout.slice (simulator code hcode hseed)
+    (representation code hcode hseed) Tile.Construction.Encoding.GridLayout.slice
+        (simulator code hcode hseed)
     (code.system hcode) hcommit
   have hsound := Tile.Simulation.Simulation.representedImageSound_of_paperOneStepCommitSound
     (decodedSeed code hcode hseed) hM1
-  let cert : CanonicalSimulationCertificate (representation code hcode hseed) Tile.Construction.Encoding.GridLayout.slice
+  let cert : CanonicalSimulationCertificate (representation code hcode hseed)
+      Tile.Construction.Encoding.GridLayout.slice
       (simulator code hcode hseed) (code.system hcode) := {
     image_sound := hsound
     terminal_sound := terminal_sound_of_openFrontier hsound
       (openFrontier_of_finiteEnvelope code hcode hseed hfinite)
     clean := clean_of_finite code hcode hseed hclean
-    follows := Tile.Simulation.Simulation.follows_of_paperOneStepCommitSound (decodedSeed code hcode hseed) hM1
+    follows := Tile.Simulation.Simulation.follows_of_paperOneStepCommitSound
+        (decodedSeed code hcode hseed) hM1
     fibers := fibers }
-  have hprogrammed : Tile.Construction.Platform.Platform.platform.ProgramsAt 1 (simulator code hcode hseed) := by
+  have hprogrammed : Tile.Construction.Platform.Platform.platform.ProgramsAt 1
+      (simulator code hcode hseed) := by
     unfold simulator Tile.Construction.Platform.Construction.simulator
     exact (data code hcode hseed).programmed
   exact CanonicalPointwiseSimulation.ofCertificate
@@ -299,8 +328,10 @@ def canonical_of_semantics (code : CanonicalTargetCode 2) (hcode : code.Valid)
 /-- The canonical endgame preserves arbitrary finite stable target seeds and
 all target-label universes; this conclusion has the unchanged I2 strength. -/
 theorem pointwise_of_certified
-    (h : CanonicalCodeCertified Tile.Construction.Platform.Platform.platform Tile.Construction.Encoding.GridLayout.slice) :
-    PointwiseUniversalAt Tile.Construction.Platform.Platform.platform 1 Tile.Construction.Encoding.GridLayout.slice
+    (h : CanonicalCodeCertified Tile.Construction.Platform.Platform.platform
+        Tile.Construction.Encoding.GridLayout.slice) :
+    PointwiseUniversalAt Tile.Construction.Platform.Platform.platform 1
+        Tile.Construction.Encoding.GridLayout.slice
       FiniteSeedTemperatureOneATAM.{u} :=
   pointwiseUniversalAt_finiteSeed_of_certified _ _ h
 

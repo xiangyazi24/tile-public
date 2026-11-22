@@ -19,7 +19,8 @@ open Tile.Construction.Passes.Fan.Core Tile.Construction.Passes.Fan.StructuralMa
 open Tile.Construction.Passes.Fan.StructuralStore Tile.Construction.Passes.Fan.Station
 open Tile.Construction.Passes.Fan.StructuralReturn
 open Tile.Construction.Passes.Fan.ReturnLo Tile.Construction.Passes.Fan.ReturnLoExclusion
-open Tile.Construction.Passes.Fan.StructuralCanonicalInventory Tile.Construction.Passes.Fan.StructuralRouteRoles
+open Tile.Construction.Passes.Fan.StructuralCanonicalInventory
+open Tile.Construction.Passes.Fan.StructuralRouteRoles
 
 /-- The shifted return path and its inserted bridge have no Lo input on xm. -/
 theorem path_no_lo (p : Parity) (s : State) (b : Bool)
@@ -120,7 +121,8 @@ theorem canonical_fibre (p : Parity) (s : State) (b : Bool) (k : Nat) (hk : k < 
     change bfLauncherTile q = t at he
     rw [← he] at hf
     simp [bfLauncherTile,xm,zp,zm,xp] at hf
-  simp only [canonicalFanFamily,Tile.Construction.Family.Family.fibre_union,hs,hr,hb,Finset.union_empty]
+  simp only [canonicalFanFamily,Tile.Construction.Family.Family.fibre_union,hs,hr,hb,
+      Finset.union_empty]
 
 /-- A horizontal internal Lo edge retains its canonical private receiver. -/
 theorem localStep (S : System 3 Label)
@@ -132,7 +134,8 @@ theorem localStep (S : System 3 Label)
       ⟨loMove p (nextState s b) k,xp,loMove p (nextState s b) (k+1)⟩ := by
   refine ⟨?_,hfresh,?_,?_⟩
   · funext a
-    fin_cases a <;> simp [loMove,nbr,Position.translate,Direction.step,AxisSign.coefficient,xp,pos] <;> omega
+    fin_cases a <;> simp [loMove,nbr,Position.translate,Direction.step,AxisSign.coefficient,xp,
+                        pos] <;> omega
   · apply Tile.Construction.Passes.Fan.ExcursionExit.indexedIncoming_of_fibre S hstock hpos
       _ _ xp (.north (.lo p (nextState s b) (k+1)))
     · simp [loMove,loTile,tile2,hk,xp,xm]

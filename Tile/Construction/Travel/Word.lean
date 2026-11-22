@@ -14,8 +14,8 @@ public import Tile.Construction.Chain.Word
 /-!
 # TRAVEL words along an outgoing chain (W4 of `docs/r5-transport-proof.md` §1.4)
 
-The installed TRAVEL table (`Tile.Construction.Travel.TrvControl`, read by `Engine.travel`) on the words of an
-outgoing chain whose counter block is the canonical `seedCB N`.
+The installed TRAVEL table (`Tile.Construction.Travel.TrvControl`, read by `Engine.travel`) on the
+words of an outgoing chain whose counter block is the canonical `seedCB N`.
 
 * **TravelSymBridge-1** `engine_travel_eq_tRun`: `Engine.output/finalState (.travel μ)` is the
   run `tRun (initial μ)` of `Tile.Construction.Travel.RouteOK` (same recursion).
@@ -94,7 +94,8 @@ def toT : Tile.Construction.Passes.Out.CarriedWord.Sym → List Tile.Constructio
   | .SEG l => [⟨false, true, false, false, l, false⟩]
   | .flag m em t => [⟨true, decide (m ≠ Mark.n), decide (m = Mark.f), em, t, false⟩]
 
-theorem symBits_toT_sym (s : Tile.Construction.Passes.Out.CarriedWord.Sym) : symBits (toT s) = encF s := by
+theorem symBits_toT_sym (s : Tile.Construction.Passes.Out.CarriedWord.Sym) : symBits (toT s) =
+    encF s := by
   cases s <;> rfl
 
 theorem symBits_append (l₁ l₂ : List Tile.Construction.Travel.RouteOK.Sym) :
@@ -102,25 +103,30 @@ theorem symBits_append (l₁ l₂ : List Tile.Construction.Travel.RouteOK.Sym) :
   simp [symBits]
 
 /-- **TravelSymBridge-2.** -/
-theorem symBits_toT (l : List Tile.Construction.Passes.Out.CarriedWord.Sym) : symBits (l.flatMap toT) = bits l := by
+theorem symBits_toT (l : List Tile.Construction.Passes.Out.CarriedWord.Sym) :
+    symBits (l.flatMap toT) = bits l := by
   induction l with
   | nil => rfl
   | cons s l ih =>
-      rw [List.flatMap_cons, symBits_append, ih, symBits_toT_sym, Tile.Construction.Select.SiteIndex.bits_cons]
+      rw [List.flatMap_cons, symBits_append, ih, symBits_toT_sym,
+          Tile.Construction.Select.SiteIndex.bits_cons]
 
 /-! ## 3. Rendered words as TRAVEL words -/
 
 theorem cw_cbSyms_append (ss : Option ℕ) : ∀ (i : ℕ) (a b : List (List (Bool × Bool))),
     Tile.Construction.Passes.Out.CarriedWord.cbSyms ss i (a ++ b) =
-      Tile.Construction.Passes.Out.CarriedWord.cbSyms ss i a ++ Tile.Construction.Passes.Out.CarriedWord.cbSyms ss (i + a.length) b
+      Tile.Construction.Passes.Out.CarriedWord.cbSyms ss i a ++
+          Tile.Construction.Passes.Out.CarriedWord.cbSyms ss (i + a.length) b
   | i, [], b => by simp [Tile.Construction.Passes.Out.CarriedWord.cbSyms]
   | i, c :: a, b => by
-      simp only [List.cons_append, Tile.Construction.Passes.Out.CarriedWord.cbSyms, cw_cbSyms_append ss (i + 1) a b,
+      simp only [List.cons_append, Tile.Construction.Passes.Out.CarriedWord.cbSyms,
+          cw_cbSyms_append ss (i + 1) a b,
         List.length_cons, List.append_assoc]
       rw [show i + 1 + a.length = i + (a.length + 1) by omega]
 
 theorem toT_cnts (c : List (Bool × Bool)) :
-    (c.map fun x => Tile.Construction.Passes.Out.CarriedWord.Sym.cnt x.1 x.2).flatMap toT = ctrSyms c := by
+    (c.map fun x => Tile.Construction.Passes.Out.CarriedWord.Sym.cnt x.1 x.2).flatMap toT =
+        ctrSyms c := by
   induction c with
   | nil => rfl
   | cons x c ih =>
@@ -130,24 +136,28 @@ theorem toT_cnts (c : List (Bool × Bool)) :
 
 theorem toT_cbSyms_unstarred (ss : Option ℕ) : ∀ (i : ℕ) (cs : List (List (Bool × Bool))),
     (∀ j, i ≤ j → j < i + cs.length → ss ≠ some j) →
-    (Tile.Construction.Passes.Out.CarriedWord.cbSyms ss i cs).flatMap toT = Tile.Construction.Travel.RouteOK.cbSyms cs
+    (Tile.Construction.Passes.Out.CarriedWord.cbSyms ss i cs).flatMap toT =
+        Tile.Construction.Travel.RouteOK.cbSyms cs
   | _, [], _ => rfl
   | i, c :: cs, h => by
       have hi : decide (ss = some i) = false := by
         simpa using h i le_rfl (by simp)
       have ih := toT_cbSyms_unstarred ss (i + 1) cs
         (fun j h1 h2 => h j (by omega) (by simp; omega))
-      simp only [Tile.Construction.Passes.Out.CarriedWord.cbSyms, hi, List.flatMap_cons, List.flatMap_append, toT_cnts, ih]
+      simp only [Tile.Construction.Passes.Out.CarriedWord.cbSyms, hi, List.flatMap_cons,
+          List.flatMap_append, toT_cnts, ih]
       rfl
 
 /-- The TRAVEL tail of a rendered word: `B0 · records · S · P · S · E`. -/
 def trvTail (c : Content) (mk : Marks) : List Tile.Construction.Travel.RouteOK.Sym :=
-  ((Tile.Construction.Passes.Out.CarriedWord.Sym.B (decide (mk.bstar = some 0)) (decide (mk.bdag = some 0)) ::
+  ((Tile.Construction.Passes.Out.CarriedWord.Sym.B (decide (mk.bstar = some 0))
+      (decide (mk.bdag = some 0)) ::
     recsFrom c mk 1 c.n) ++ postSyms c).flatMap toT
 
 theorem trvTail_eq (c : Content) (mk : Marks) (x : List (List (Bool × Bool))) (y : Option ℕ) :
     trvTail { c with cb := x } { mk with sstar := y } = trvTail c mk := by
-  simp only [trvTail, Tile.Construction.Chain.Word.recsFrom_cb, Tile.Construction.Chain.Word.recsFrom_sstar]
+  simp only [trvTail, Tile.Construction.Chain.Word.recsFrom_cb,
+      Tile.Construction.Chain.Word.recsFrom_sstar]
   rfl
 
 /-- A rendered word with the star on the counter `ctr` is `trvWord`. -/
@@ -158,8 +168,10 @@ theorem render_toT_star (c : Content) (mk : Marks) (pre : List Ctr) (ctr : Ctr)
   have h2 := toT_cbSyms_unstarred (some pre.length) (pre.length + 1) post
     (fun j h1 _ => by simp; omega)
   rw [Tile.Construction.Chain.Word.render_eq, hcb, cw_cbSyms_append, hs, Nat.zero_add]
-  simp only [Tile.Construction.Passes.Out.CarriedWord.cbSyms, List.flatMap_append, List.flatMap_cons, h1, h2, toT_cnts,
-    decide_true, Tile.Construction.Chain.Word.tailSyms, trvWord, trvTail, List.cons_append, List.append_assoc]
+  simp only [Tile.Construction.Passes.Out.CarriedWord.cbSyms, List.flatMap_append,
+      List.flatMap_cons, h1, h2, toT_cnts,
+    decide_true, Tile.Construction.Chain.Word.tailSyms, trvWord, trvTail, List.cons_append,
+        List.append_assoc]
   rfl
 
 /-- A rendered word with no star whose counter block is `pre ++ ctr :: post` is `trvWord0`. -/
@@ -169,7 +181,8 @@ theorem render_toT_none (c : Content) (mk : Marks) (pre : List Ctr) (ctr : Ctr)
   have h1 := toT_cbSyms_unstarred none 0 pre (fun j _ _ => by simp)
   have h2 := toT_cbSyms_unstarred none (pre.length + 1) post (fun j _ _ => by simp)
   rw [Tile.Construction.Chain.Word.render_eq, hcb, cw_cbSyms_append, hs, Nat.zero_add]
-  simp only [Tile.Construction.Passes.Out.CarriedWord.cbSyms, List.flatMap_append, List.flatMap_cons, h1, h2, toT_cnts,
+  simp only [Tile.Construction.Passes.Out.CarriedWord.cbSyms, List.flatMap_append,
+      List.flatMap_cons, h1, h2, toT_cnts,
     Tile.Construction.Chain.Word.tailSyms, trvWord0, trvTail, List.cons_append, List.append_assoc]
   rfl
 
@@ -211,7 +224,8 @@ theorem recSym_recsFrom (c : Content) (mk : Marks) : ∀ (k r : ℕ),
       · rcases hs with ((hs | hs) | hs) | hs <;> exact recSym_segSyms _ _ _ _ _ _ s hs
       · exact recSym_recsFrom c mk k (r + 1) s hs
 
-theorem postSafe_toT (s : Tile.Construction.Passes.Out.CarriedWord.Sym) (h1 : s ≠ .E) (h2 : s ≠ .S true) :
+theorem postSafe_toT (s : Tile.Construction.Passes.Out.CarriedWord.Sym) (h1 : s ≠ .E)
+    (h2 : s ≠ .S true) :
     PostSafe (toT s) := by
   intro x hx
   cases s with
@@ -240,7 +254,8 @@ theorem postSafe_toT (s : Tile.Construction.Passes.Out.CarriedWord.Sym) (h1 : s 
       simp only [toT, List.mem_cons, List.not_mem_nil, or_false] at hx
       subst hx; cases m <;> cases em <;> cases t <;> decide
 
-theorem postSafe_flatMap (l : List Tile.Construction.Passes.Out.CarriedWord.Sym) (h : ∀ s ∈ l, s ≠ .E ∧ s ≠ .S true) :
+theorem postSafe_flatMap (l : List Tile.Construction.Passes.Out.CarriedWord.Sym)
+    (h : ∀ s ∈ l, s ≠ .E ∧ s ≠ .S true) :
     PostSafe (l.flatMap toT) := by
   intro x hx
   obtain ⟨s, hs, hx⟩ := List.mem_flatMap.mp hx
@@ -248,9 +263,11 @@ theorem postSafe_flatMap (l : List Tile.Construction.Passes.Out.CarriedWord.Sym)
 
 /-- **The tail is accepted by the `post` phase** (the `tail` field of `StageOK`). -/
 theorem tailOK_trvTail (c : Content) (mk : Marks) : TailOK (trvTail c mk) := by
-  refine ⟨((Tile.Construction.Passes.Out.CarriedWord.Sym.B (decide (mk.bstar = some 0)) (decide (mk.bdag = some 0)) ::
+  refine ⟨((Tile.Construction.Passes.Out.CarriedWord.Sym.B (decide (mk.bstar = some 0))
+      (decide (mk.bdag = some 0)) ::
       recsFrom c mk 1 c.n) ++ Tile.Construction.Passes.Out.CarriedWord.Sym.S false ::
-        (c.probe.map Tile.Construction.Passes.Out.CarriedWord.Sym.P ++ [Tile.Construction.Passes.Out.CarriedWord.Sym.S false])).flatMap toT, [], ?_, ?_⟩
+        (c.probe.map Tile.Construction.Passes.Out.CarriedWord.Sym.P ++
+            [Tile.Construction.Passes.Out.CarriedWord.Sym.S false])).flatMap toT, [], ?_, ?_⟩
   · simp only [trvTail, postSyms, List.flatMap_append, List.flatMap_cons, List.flatMap_nil,
       List.append_assoc, List.cons_append, List.nil_append]
     rfl
@@ -267,9 +284,11 @@ theorem tailOK_trvTail (c : Content) (mk : Marks) : TailOK (trvTail c mk) := by
 
 /-! ## 4. The canonical stages of chain `k` -/
 
-/-- The counter values of chain `k` (`Tile.Construction.Model.Scale.counters` at the fixed widths). -/
+/-- The counter values of chain `k` (`Tile.Construction.Model.Scale.counters` at the fixed
+widths). -/
 def chainVals (N k : ℕ) : List ℕ :=
-  Tile.Construction.Model.Scale.counters N (Tile.Construction.Model.Scale.widths N).1 (Tile.Construction.Model.Scale.widths N).2 k
+  Tile.Construction.Model.Scale.counters N (Tile.Construction.Model.Scale.widths N).1
+      (Tile.Construction.Model.Scale.widths N).2 k
 
 /-- The zero-based slot of stage `j` of chain `k`. -/
 def slot (k j : ℕ) : ℕ := sTarget k + j
@@ -308,7 +327,8 @@ def stageWord (c : Content) (mk : Marks) (N k j q : ℕ) : List Bool :=
 theorem chain_shape (N k : ℕ) :
     (sTarget k = 0 ∧ (chainVals N k).length = 2 ∧ Tile.Construction.Chain.Word.chainLast k = 1) ∨
     (sTarget k = 5 ∧ (chainVals N k).length = 3 ∧ Tile.Construction.Chain.Word.chainLast k = 7) ∨
-    (sTarget k = 10 ∧ (chainVals N k).length = 5 ∧ Tile.Construction.Chain.Word.chainLast k = 14) := by
+    (sTarget k = 10 ∧ (chainVals N k).length = 5 ∧ Tile.Construction.Chain.Word.chainLast k =
+        14) := by
   rcases k with _ | _ | k
   · exact Or.inl ⟨rfl, rfl, rfl⟩
   · exact Or.inr (Or.inl ⟨rfl, rfl, rfl⟩)
@@ -340,7 +360,8 @@ theorem stageVal_eq_chain (N k j : ℕ) (hj : j < (chainVals N k).length) :
 
 theorem stageVal_pos (N k j : ℕ) (hj : j < (chainVals N k).length) : 0 < stageVal N k j := by
   rw [stageVal_eq_chain N k j hj]
-  have hh := Tile.Construction.Model.Scale.passRows_add_le_height N (Tile.Construction.Model.Scale.widths N).1 (Tile.Construction.Model.Scale.widths N).2
+  have hh := Tile.Construction.Model.Scale.passRows_add_le_height N
+      (Tile.Construction.Model.Scale.widths N).1 (Tile.Construction.Model.Scale.widths N).2
   rcases k with _ | _ | k
   · have : j < 2 := hj
     interval_cases j <;> simp [chainVals, Tile.Construction.Model.Scale.counters] <;> omega
@@ -355,23 +376,34 @@ theorem mem_pad5 {l : List ℕ} {v : ℕ} (h : v ∈ pad5 l) : v ∈ l ∨ v = 0
   · exact Or.inr (List.mem_replicate.mp h).2
 
 theorem counters_le (N v k : ℕ)
-    (h : v ∈ Tile.Construction.Model.Scale.counters N (Tile.Construction.Model.Scale.widths N).1 (Tile.Construction.Model.Scale.widths N).2 k) :
-    v ≤ 2 * Tile.Construction.Model.Scale.height N (Tile.Construction.Model.Scale.widths N).1 (Tile.Construction.Model.Scale.widths N).2 + 1 - Tile.Construction.Model.Scale.passRows N := by
-  have hh := Tile.Construction.Model.Scale.passRows_add_le_height N (Tile.Construction.Model.Scale.widths N).1 (Tile.Construction.Model.Scale.widths N).2
+    (h : v ∈ Tile.Construction.Model.Scale.counters N (Tile.Construction.Model.Scale.widths N).1
+        (Tile.Construction.Model.Scale.widths N).2 k) :
+    v ≤ 2 * Tile.Construction.Model.Scale.height N (Tile.Construction.Model.Scale.widths N).1
+        (Tile.Construction.Model.Scale.widths N).2 + 1 - Tile.Construction.Model.Scale.passRows
+        N := by
+  have hh := Tile.Construction.Model.Scale.passRows_add_le_height N
+      (Tile.Construction.Model.Scale.widths N).1 (Tile.Construction.Model.Scale.widths N).2
   rcases k with _ | _ | k
-  · simp only [Tile.Construction.Model.Scale.counters, List.mem_cons, List.not_mem_nil, or_false] at h
+  · simp only [Tile.Construction.Model.Scale.counters, List.mem_cons, List.not_mem_nil, or_false]
+      at h
     rcases h with rfl | rfl <;> omega
-  · simp only [Tile.Construction.Model.Scale.counters, List.mem_cons, List.not_mem_nil, or_false] at h
+  · simp only [Tile.Construction.Model.Scale.counters, List.mem_cons, List.not_mem_nil, or_false]
+      at h
     rcases h with rfl | rfl | rfl <;> omega
-  · simp only [Tile.Construction.Model.Scale.counters, List.mem_cons, List.not_mem_nil, or_false] at h
+  · simp only [Tile.Construction.Model.Scale.counters, List.mem_cons, List.not_mem_nil, or_false]
+      at h
     rcases h with rfl | rfl | rfl | rfl | rfl <;> omega
 
 theorem seedCounters_le (N v : ℕ) (hv : v ∈ seedCounters N) :
-    v ≤ Tile.Construction.Model.Scale.maxCounter N (Tile.Construction.Model.Scale.widths N).1 (Tile.Construction.Model.Scale.widths N).2 := by
+    v ≤ Tile.Construction.Model.Scale.maxCounter N (Tile.Construction.Model.Scale.widths N).1
+        (Tile.Construction.Model.Scale.widths N).2 := by
   rw [Tile.Construction.Model.Scale.maxCounter_eq]
-  have hv' : v ∈ pad5 (Tile.Construction.Model.Scale.counters N (Tile.Construction.Model.Scale.widths N).1 (Tile.Construction.Model.Scale.widths N).2 0) ++
-      pad5 (Tile.Construction.Model.Scale.counters N (Tile.Construction.Model.Scale.widths N).1 (Tile.Construction.Model.Scale.widths N).2 1) ++
-      pad5 (Tile.Construction.Model.Scale.counters N (Tile.Construction.Model.Scale.widths N).1 (Tile.Construction.Model.Scale.widths N).2 3) := hv
+  have hv' : v ∈ pad5 (Tile.Construction.Model.Scale.counters N
+      (Tile.Construction.Model.Scale.widths N).1 (Tile.Construction.Model.Scale.widths N).2 0) ++
+      pad5 (Tile.Construction.Model.Scale.counters N (Tile.Construction.Model.Scale.widths N).1
+          (Tile.Construction.Model.Scale.widths N).2 1) ++
+      pad5 (Tile.Construction.Model.Scale.counters N (Tile.Construction.Model.Scale.widths N).1
+          (Tile.Construction.Model.Scale.widths N).2 3) := hv
   rcases List.mem_append.mp hv' with h | h
   · rcases List.mem_append.mp h with h | h
     · rcases mem_pad5 h with h | rfl
@@ -388,13 +420,15 @@ theorem seedCounters_lt (N i : ℕ) :
     (seedCounters N).getD i 0 < 2 ^ (Tile.Construction.Model.Scale.widths N).1 := by
   have hW := (Tile.Construction.Model.Scale.widths_spec N).1
   have hle : (seedCounters N).getD i 0 ≤
-      Tile.Construction.Model.Scale.maxCounter N (Tile.Construction.Model.Scale.widths N).1 (Tile.Construction.Model.Scale.widths N).2 := by
+      Tile.Construction.Model.Scale.maxCounter N (Tile.Construction.Model.Scale.widths N).1
+          (Tile.Construction.Model.Scale.widths N).2 := by
     rw [List.getD_eq_getElem?_getD]
     cases h : (seedCounters N)[i]? with
     | none => simp
     | some v => exact seedCounters_le N v (List.mem_of_getElem? h)
   calc (seedCounters N).getD i 0
-      < 2 ^ Nat.size (Tile.Construction.Model.Scale.maxCounter N (Tile.Construction.Model.Scale.widths N).1 (Tile.Construction.Model.Scale.widths N).2) :=
+      < 2 ^ Nat.size (Tile.Construction.Model.Scale.maxCounter N
+          (Tile.Construction.Model.Scale.widths N).1 (Tile.Construction.Model.Scale.widths N).2) :=
         lt_of_le_of_lt hle (Nat.lt_size_self _)
     _ ≤ 2 ^ (Tile.Construction.Model.Scale.widths N).1 := by
         apply Nat.pow_le_pow_right (by norm_num)
@@ -403,10 +437,12 @@ theorem seedCounters_lt (N i : ℕ) :
 /-! ### The canonical counters -/
 
 theorem ctrOf_padded : ∀ (w v : ℕ),
-    ctrOf (Tile.Construction.Model.Params.paddedBitsLE w v) v = (Tile.Construction.Model.Params.paddedBitsLE w v).map fun b => (b, b)
+    ctrOf (Tile.Construction.Model.Params.paddedBitsLE w v) v =
+        (Tile.Construction.Model.Params.paddedBitsLE w v).map fun b => (b, b)
   | 0, _ => rfl
   | w + 1, v => by
-      simp only [Tile.Construction.Model.Params.paddedBitsLE, ctrOf, List.map_cons, ctrOf_padded w (v / 2)]
+      simp only [Tile.Construction.Model.Params.paddedBitsLE, ctrOf, List.map_cons,
+          ctrOf_padded w (v / 2)]
 
 theorem ctrOf_zero : ∀ (pb : List Bool), ctrOf pb 0 = pb.map fun b => (b, false)
   | [] => rfl
@@ -414,14 +450,17 @@ theorem ctrOf_zero : ∀ (pb : List Bool), ctrOf pb 0 = pb.map fun b => (b, fals
 
 theorem seedCB_getD (N i : ℕ) (hi : i < 15) :
     (seedCB N).getD i [] =
-      (Tile.Construction.Model.Params.paddedBitsLE (Tile.Construction.Model.Scale.widths N).1 ((seedCounters N).getD i 0)).map
+      (Tile.Construction.Model.Params.paddedBitsLE (Tile.Construction.Model.Scale.widths N).1
+          ((seedCounters N).getD i 0)).map
         fun b => (b, b) := by
-  have hl : i < (seedCounters N).length := by rw [Tile.Construction.Seed.MacroSeedWord.seedCounters_length]; exact hi
+  have hl : i < (seedCounters N).length := by
+      rw [Tile.Construction.Seed.MacroSeedWord.seedCounters_length]; exact hi
   simp only [seedCB, List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_eq_getElem hl,
     Option.map_some, Option.getD_some]
 
 theorem pbOf_eq (N k j : ℕ) (hs : slot k j < 15) :
-    pbOf N k j = Tile.Construction.Model.Params.paddedBitsLE (Tile.Construction.Model.Scale.widths N).1 (stageVal N k j) := by
+    pbOf N k j = Tile.Construction.Model.Params.paddedBitsLE
+        (Tile.Construction.Model.Scale.widths N).1 (stageVal N k j) := by
   simp only [pbOf, seedCB_getD N _ hs, List.map_map, stageVal]
   conv_rhs => rw [← List.map_id (Tile.Construction.Model.Params.paddedBitsLE _ _)]
   rfl
@@ -515,7 +554,8 @@ theorem spend_split (l : List Ctr) (lo hi : ℕ) (hlh : lo ≤ hi) (hhi : hi < l
 /-- The final block of the last stage is `spend (sTarget k) (chainLast k) (seedCB N)`. -/
 theorem stageCB_last (N k j : ℕ) (hj : j + 1 = (chainVals N k).length) :
     preCB N k j ++ ctrOf (pbOf N k j) 0 :: postCB N k j =
-      Tile.Construction.Chain.Word.spend (sTarget k) (Tile.Construction.Chain.Word.chainLast k) (seedCB N) := by
+      Tile.Construction.Chain.Word.spend (sTarget k) (Tile.Construction.Chain.Word.chainLast k)
+          (seedCB N) := by
   have hs : slot k j < 15 := slot_lt N k j (by omega)
   have hlast := slot_last N k j hj
   have hl := seedCB_length N
@@ -572,7 +612,8 @@ theorem travel_step (c : Content) (mk : Marks) (N k j q : ℕ) (hj : j < (chainV
   set S := stageOf c mk N k j
   set V := stageVal N k j
   have hS : StageOK S V := stageOK_canonical c mk N k j hj
-  obtain ⟨hkey, hout⟩ := Tile.Construction.Travel.RouteOK.leg_keys_table Tile.Construction.Travel.TrvCodebook.codebook S V hS q hq
+  obtain ⟨hkey, hout⟩ := Tile.Construction.Travel.RouteOK.leg_keys_table
+      Tile.Construction.Travel.TrvCodebook.codebook S V hS q hq
   have h0 := Tile.Construction.Travel.RouteOK.leg_run S V hS q hq.le
   have h1 := Tile.Construction.Travel.RouteOK.leg_run S V hS (q + 1) hq
   rw [h0, h1] at hout
@@ -600,7 +641,8 @@ theorem travel_exit (c : Content) (mk : Marks) (N k j : ℕ) (hj : j + 1 < (chai
   have hpre : S.pre.length = slot k j := preCB_length N k j hs
   have hpost : S.post = ctrOf (pbOf N k (j + 1)) (stageVal N k (j + 1)) :: postCB N k (j + 1) :=
     postCB_succ N k j hs1
-  obtain ⟨hkey, hout⟩ := Tile.Construction.Travel.RouteOK.leg_exit_move_table Tile.Construction.Travel.TrvCodebook.codebook S V hS
+  obtain ⟨hkey, hout⟩ := Tile.Construction.Travel.RouteOK.leg_exit_move_table
+      Tile.Construction.Travel.TrvCodebook.codebook S V hS
     pk _ _ hpost (by rw [hpre]; exact hpk) htdn
   have h0 := Tile.Construction.Travel.RouteOK.leg_run S V hS V le_rfl
   rw [h0] at hout
@@ -628,7 +670,8 @@ theorem travel_last (c : Content) (mk : Marks) (N k j : ℕ) (hcb : c.cb = seedC
     (pk : PK) (hpk : prog (slot k j + 1) = some pk) (htdn : pk.isTdn = true) :
     Engine.output (.travel (modeAt (stageVal N k j) (stageVal N k j)))
         (stageWord c mk N k j (stageVal N k j)) =
-        true :: bits (render (Tile.Construction.Chain.Word.spentContent k c) { mk with sstar := none }) ∧
+        true :: bits (render (Tile.Construction.Chain.Word.spentContent k c)
+            { mk with sstar := none }) ∧
       finalKey (Engine.finalState (.travel (modeAt (stageVal N k j) (stageVal N k j)))
           (stageWord c mk N k j (stageVal N k j))) = some (.live (exitKey pk false)) := by
   have hj' : j < (chainVals N k).length := by omega
@@ -637,21 +680,26 @@ theorem travel_last (c : Content) (mk : Marks) (N k j : ℕ) (hcb : c.cb = seedC
   set V := stageVal N k j
   have hS : StageOK S V := stageOK_canonical c mk N k j hj'
   have hpre : S.pre.length = slot k j := preCB_length N k j hs
-  have hrun := Tile.Construction.Travel.RouteOK.term_pass_tdn S.x S.y S.pre (ctrOf S.pb 0) S.post S.tl pk
-    hS.pre_lt (Tile.Construction.Travel.RouteOK.anyW_ctrOf_zero _) (by rw [hpre]; exact hpk) htdn hS.tail
+  have hrun := Tile.Construction.Travel.RouteOK.term_pass_tdn S.x S.y S.pre (ctrOf S.pb 0) S.post
+      S.tl pk
+    hS.pre_lt (Tile.Construction.Travel.RouteOK.anyW_ctrOf_zero _) (by rw [hpre]; exact hpk) htdn
+        hS.tail
   have hmT : modeAt V V = .T := by simp [modeAt]
-  obtain ⟨hout, hkey⟩ := Tile.Construction.Travel.RouteOK.table_pass Tile.Construction.Travel.TrvCodebook.codebook .T
+  obtain ⟨hout, hkey⟩ := Tile.Construction.Travel.RouteOK.table_pass
+      Tile.Construction.Travel.TrvCodebook.codebook .T
     (S.word 0) (exitKey pk false) (by rw [Tile.Construction.Travel.RouteOK.Stage.word, hrun])
   obtain ⟨eo, ef⟩ := engine_travel_eq_tRun (modeAt V V) (stageWord c mk N k j V)
   rw [eo, ef, stageWord_eq c mk N k j V hj', Nat.sub_self, hmT]
   refine ⟨?_, hkey⟩
-  have hcb' : (Tile.Construction.Chain.Word.spentContent k c).cb = S.pre ++ ctrOf S.pb 0 :: S.post := by
+  have hcb' : (Tile.Construction.Chain.Word.spentContent k c).cb = S.pre ++ ctrOf S.pb 0 ::
+      S.post := by
     simp only [Tile.Construction.Chain.Word.spentContent, hcb]
     exact (stageCB_last N k j hj).symm
   rw [hout, Tile.Construction.Travel.RouteOK.Stage.word, hrun]
   show true :: symBits (trvWord0 S.x S.y S.pre (ctrOf S.pb 0) S.post S.tl) = _
   rw [← symBits_toT, render_toT_none _ _ S.pre (ctrOf S.pb 0) S.post hcb' rfl]
-  have ht : trvTail (Tile.Construction.Chain.Word.spentContent k c) { mk with sstar := none } = trvTail c mk :=
+  have ht : trvTail (Tile.Construction.Chain.Word.spentContent k c) { mk with sstar := none } =
+      trvTail c mk :=
     trvTail_eq c mk _ _
   rw [ht]
   rfl

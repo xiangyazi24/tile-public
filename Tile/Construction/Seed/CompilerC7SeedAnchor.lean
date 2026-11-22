@@ -14,8 +14,8 @@ import Tile.Simulation.AnchorMacrostep
 occupied decodes.  The compiled seed satisfies it, and the reason is already in
 the tree.
 
-`Tile.Construction.Seed.CompilerC7.seedPos_ne_other_centre` says no seed cell is the centre of a block
-other than the origin, so every other block's anchor is vacant and the
+`Tile.Construction.Seed.CompilerC7.seedPos_ne_other_centre` says no seed cell is the centre of a
+block other than the origin, so every other block's anchor is vacant and the
 obligation is empty there.  `Tile.Construction.Seed.CompilerC7.seed_decodes` says the origin block
 decodes to the target's seed tile, which discharges the one block that is left.
 
@@ -61,7 +61,8 @@ theorem seed_anchor_vacant {q : Position 2} (hq : q ≠ 0) :
 certificate, at the final tuple. -/
 theorem seed_anchorDecoded (hadm : Admissible code) (hcode : code.Valid) :
     ((compile P code).representation P.index code
-        (decoderValid P code)).AnchorDecoded Tile.Construction.Encoding.GridLayout.slice (c7Anchor P code)
+        (decoderValid P code)).AnchorDecoded Tile.Construction.Encoding.GridLayout.slice
+            (c7Anchor P code)
       ((compile P code).decodeSeed P.index) := by
   refine Blocks.Representation.anchorDecoded_of_single_anchor _ _ _ _
     (0 : Position 2) (fun q hq => seed_anchor_vacant P code hq) ?_

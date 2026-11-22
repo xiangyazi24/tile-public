@@ -36,7 +36,8 @@ theorem laneCell_z (n : ℕ) (e : Tile.ATAM.R5Service.Edge)
     laneCell n e q 2 = Tile.Construction.Model.Repr.halfScale n + q 2 := by
   obtain ⟨b, s⟩ := e
   fin_cases s <;>
-    simp [laneCell, Tile.Construction.Intake.Lane.lanePt, Tile.Construction.Chain.RetentionCommit.at_,
+    simp [laneCell, Tile.Construction.Intake.Lane.lanePt,
+        Tile.Construction.Chain.RetentionCommit.at_,
       Tile.Construction.Model.ServiceInstallLayout.rotSide, slice,
       Tile.Construction.Encoding.GridLayout.slice,
       Tile.Blocks.SliceEmbedding.plane2In3, Tile.Construction.Chain.RetentionHome.vec]

@@ -92,8 +92,10 @@ end At
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
 /-- **Every arm move is the move of an `O[ρ,bay]` occurrence.** -/
-theorem armMoves_O {ρ : Root} (ha : Tile.Construction.Dispatch.Anchor.AnchoredRoot code hcode hseed ρ)
-    (hc : Tile.Construction.Dispatch.Anchor.CanonicalRoot code hcode ρ) (bay : Fin 3) (fork : EntryRef)
+theorem armMoves_O {ρ : Root} (ha : Tile.Construction.Dispatch.Anchor.AnchoredRoot code hcode hseed
+    ρ)
+    (hc : Tile.Construction.Dispatch.Anchor.CanonicalRoot code hcode ρ) (bay : Fin 3)
+        (fork : EntryRef)
     {m : Tile.Construction.Intake.DeliveryLinks.Move} (hm : m ∈ armMoves ρ bay fork) :
     ∃ x : Occurrence, O_at code hcode hseed ρ bay x ∧ x.position = m.1 ∧ x.tile = m.2 := by
   obtain ⟨s, hs, hat⟩ := arm_at ha hc bay fork
@@ -112,12 +114,15 @@ theorem armMoves_O {ρ : Root} (ha : Tile.Construction.Dispatch.Anchor.AnchoredR
 
 /-- **`pre_cube` on the arm**: every arm move is in the cube of the sender block or of the block
 across the chain's exit side. -/
-theorem armMoves_cube {ρ : Root} (ha : Tile.Construction.Dispatch.Anchor.AnchoredRoot code hcode hseed ρ)
-    (hc : Tile.Construction.Dispatch.Anchor.CanonicalRoot code hcode ρ) (bay : Fin 3) (fork : EntryRef) :
+theorem armMoves_cube {ρ : Root} (ha : Tile.Construction.Dispatch.Anchor.AnchoredRoot code hcode
+    hseed ρ)
+    (hc : Tile.Construction.Dispatch.Anchor.CanonicalRoot code hcode ρ) (bay : Fin 3)
+        (fork : EntryRef) :
     ∀ m ∈ armMoves ρ bay fork,
       Tile.Construction.Progress.FiniteEnvelope.InCube code ρ.word.sender m.1 ∨
         Tile.Construction.Progress.FiniteEnvelope.InCube code
-          (destination (ρ.word.sender, exitSide (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex ρ.side) bay)) m.1 := by
+          (destination (ρ.word.sender, exitSide (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+              ρ.side) bay)) m.1 := by
   intro m hm
   obtain ⟨x, hO, hpos, -⟩ := armMoves_O ha hc bay fork hm
   rw [← hpos]

@@ -25,18 +25,27 @@ rank map) and to glue an infinite chain of finite prefix certificates
 set_option autoImplicit false
 namespace Tile.Construction.Tower.PullbackAncestry
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource Tile.Construction.Prefix.DecoderWitness
-open Tile.Construction.Tower.BindingReindex Tile.Construction.Tower.DecorationReindex Tile.Construction.Tower.RecordReindex
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource
+open Tile.Construction.Prefix.DecoderWitness
+open Tile.Construction.Tower.BindingReindex Tile.Construction.Tower.DecorationReindex
+open Tile.Construction.Tower.RecordReindex
 open Tile.Construction.Tower.AuthEdgeReindex
 open Classical
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
@@ -81,11 +90,13 @@ theorem outgoingOccurrence_ext {r s : Occurrence} (h1 : r.ref = s.ref)
 
 theorem dispatchReindex_id (r : Dispatch.Occurrence) : dispatchReindex id r = r :=
   dispatchOccurrence_ext (EntryRef.reindex_id r.ref) (EntryRef.reindex_id r.parent)
-    (Tile.Construction.Tower.LineageTransport.dispatchPiece_id r.source) rfl (option_map_reindex_id r.choice)
+    (Tile.Construction.Tower.LineageTransport.dispatchPiece_id r.source) rfl
+        (option_map_reindex_id r.choice)
 
 theorem outgoingReindex_id (r : Occurrence) : outgoingReindex id r = r :=
   outgoingOccurrence_ext (EntryRef.reindex_id r.ref) (EntryRef.reindex_id r.parent)
-    (Tile.Construction.Tower.LineageTransport.outgoingPiece_id r.source) rfl rfl (option_map_reindex_id r.choice)
+    (Tile.Construction.Tower.LineageTransport.outgoingPiece_id r.source) rfl rfl
+        (option_map_reindex_id r.choice)
 
 theorem receiver_reindex_id (context : ReceiverContext code)
     (role : ReceiverRole hcode hseed context) :
@@ -376,7 +387,8 @@ def ancG : AuthenticatedAncestry (rawG src) where
   registration := regG src
   selected_root := selectedRootG src coh
   declared_parent y := by
-    change (AuthSource.reindex (src y).rk ((src y).Q.ancestry.registration (src y).x).source).DeclaredParent
+    change (AuthSource.reindex (src y).rk ((src y).Q.ancestry.registration
+        (src y).x).source).DeclaredParent
       (((src y).Q.raw.parent (src y).x).atom.ref.reindex (src y).rk)
     exact declaredParent_reindex _ ((src y).Q.ancestry.declared_parent (src y).x)
   source_edge y := by
@@ -396,7 +408,8 @@ def ancG : AuthenticatedAncestry (rawG src) where
       · rw [regG_source,regG_source,srcB_toB src coh y hpg,(src y).hrank]
         exact authSourceEdge_reindex (src y).rk he
   represented_parent y q hq :=
-    Tile.Construction.Tower.HseKeptAncestry.castDecoration (owner_srcB_q src coh y q hq) (owner_reindex _ _).symm
+    Tile.Construction.Tower.HseKeptAncestry.castDecoration (owner_srcB_q src coh y q hq)
+        (owner_reindex _ _).symm
       (decoration_reindex (src y).hlook (src y).hlt (src y).good_x (src y).hrank
         ((src y).Q.ancestry.represented_parent (src y).x (parentOf src y q hq)
           (parentOf_spec src y q hq).1)
@@ -430,7 +443,8 @@ theorem parentDecoration_rel (y q : B.NonseedOccurrence) (p : (src y).Q.history.
     rw [hp] at h
     exact (Tile.Construction.Tower.KeptHistory.rank_injective' _ (EntryRef.birth.inj h)).symm
   subst e
-  show CertificateTransport.Decoration _ _ (Tile.Construction.Tower.HseKeptAncestry.castDecoration _ _ _)
+  show CertificateTransport.Decoration _ _ (Tile.Construction.Tower.HseKeptAncestry.castDecoration _
+      _ _)
   exact Tile.Construction.Tower.HseKeptAncestry.decoration_cast_rel _ _ _ _
     (decoration_reindex_rel (src y).hlook (src y).hlt (src y).good_x (src y).hrank _ _)
 

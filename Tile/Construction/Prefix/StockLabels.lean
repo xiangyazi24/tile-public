@@ -13,18 +13,19 @@ public import Tile.Construction.Prefix.StockStates
 /-!
 # Q6SER station labels as numbers
 
-`enc` packs a typed label (`Tile.Construction.Prefix.PrefixStructuralReader.Label`) into a number: a constructor tag below 64 and a
-mixed-radix payload of its fields (states by `encS`, natural-number edge indices modulo `natRadix`).
-`dec` unpacks it. The stock uses a label code only when `dec (enc l) = some l` (checked when the face is
-computed), so no inverse law is needed in the kernel; the out-of-kernel audit checks that no face of the
-stock is dropped by this test.
+`enc` packs a typed label (`Tile.Construction.Prefix.PrefixStructuralReader.Label`) into a number: a
+constructor tag below 64 and a mixed-radix payload of its fields (states by `encS`, natural-number
+edge indices modulo `natRadix`). `dec` unpacks it. The stock uses a label code only when `dec (enc
+l) = some l` (checked when the face is computed), so no inverse law is needed in the kernel; the
+out-of-kernel audit checks that no face of the stock is dropped by this test.
 -/
 
 set_option autoImplicit false
 
 namespace Tile.Construction.Prefix.StockLabels
 
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.StockStates
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.PrefixStructuralReader
+open Tile.Construction.Prefix.StockStates
 
 /-- Radix of a state field (`encS s < stateRadix`). -/
 abbrev stateRadix : Nat := 54 * 63
@@ -151,8 +152,9 @@ def dec (c : Nat) : Option Label := decF 2 c
 
 /-! ## The codec law
 
-`dec` inverts `enc` on the labels whose edge indices fit their radix and that carry at most two `downDown`
-layers (`small`). The stock's face function checks `small` (a few comparisons) instead of decoding. -/
+`dec` inverts `enc` on the labels whose edge indices fit their radix and that carry at most two
+`downDown` layers (`small`). The stock's face function checks `small` (a few comparisons) instead of
+decoding. -/
 
 /-- `omega` after unfolding the radices. -/
 macro "q6arith" : tactic => `(tactic| ((try simp only [stateRadix, natRadix] at *) <;> omega))
@@ -206,7 +208,8 @@ theorem decTr_encTr (tr : Transition) : decTr (encTr tr) = some tr := by
   have hp := encPS_lt p s
   have hr := b2n_le r
   have hw := b2n_le w
-  have h4 : encTr ⟨p, s, r, w, t⟩ / stateRadix / 4 = encPS p s := by unfold encTr; dsimp only; q6arith
+  have h4 : encTr ⟨p, s, r, w, t⟩ / stateRadix / 4 = encPS p s := by
+      unfold encTr; dsimp only; q6arith
   have hm : encTr ⟨p, s, r, w, t⟩ % stateRadix = encS t := by unfold encTr; dsimp only; q6arith
   have h2 : encTr ⟨p, s, r, w, t⟩ / stateRadix / 2 = encPS p s * 2 + b2n r := by
     unfold encTr; dsimp only; q6arith
@@ -255,8 +258,10 @@ theorem decNorth_encNorth (p : NorthPort) (h : smallN p = true) :
     simp only [smallN, decide_eq_true_eq] at h
     simp only [encNorth, decNorth, Nat.mod_eq_of_lt h, decTr_div tr natRadix n h, Option.map_some]
     congr 2; q6arith
-  | evenJog tr e => simp only [encNorth, decNorth, decTr_div tr 2 e.val e.isLt, Option.map_some, fin2_mul2]
-  | evenDrop tr e => simp only [encNorth, decNorth, decTr_div tr 2 e.val e.isLt, Option.map_some, fin2_mul2]
+  | evenJog tr e => simp only [encNorth, decNorth, decTr_div tr 2 e.val e.isLt, Option.map_some,
+      fin2_mul2]
+  | evenDrop tr e => simp only [encNorth, decNorth, decTr_div tr 2 e.val e.isLt, Option.map_some,
+      fin2_mul2]
   | oddRepair tr n =>
     simp only [smallN, decide_eq_true_eq] at h
     simp only [encNorth, decNorth, Nat.mod_eq_of_lt h, decTr_div tr natRadix n h, Option.map_some]
@@ -319,7 +324,8 @@ theorem decF_enc : ∀ (l : Label) (f : Nat), smallF f l = true → decF f (enc 
       | edge i => have := i.isLt; simp only [encPort]; q6arith
       | fork => decide
     have h1 : (17 + 32 * (encPS p t * 64 + encPort port)) % 32 = 17 := by q6arith
-    have h2 : (17 + 32 * (encPS p t * 64 + encPort port)) / 32 = encPS p t * 64 + encPort port := by q6arith
+    have h2 : (17 + 32 * (encPS p t * 64 + encPort port)) / 32 = encPS p t * 64 + encPort port := by
+        q6arith
     have h3 : (encPS p t * 64 + encPort port) % 64 = encPort port := by q6arith
     unfold decF
     simp only [enc, h1, h2]
@@ -372,7 +378,8 @@ theorem decF_enc : ∀ (l : Label) (f : Nat), smallF f l = true → decF f (enc 
     intro f h
     have hi : i < natRadix := by cases f <;> simpa [smallF] using h
     have h1 : (23 + 32 * (encPS p t * natRadix + i % natRadix)) % 32 = 23 := by q6arith
-    have h2 : (23 + 32 * (encPS p t * natRadix + i % natRadix)) / 32 = encPS p t * natRadix + i := by
+    have h2 : (23 + 32 * (encPS p t * natRadix + i % natRadix)) / 32 = encPS p t * natRadix +
+        i := by
       rw [Nat.mod_eq_of_lt hi]; q6arith
     have h3 : (encPS p t * natRadix + i) % natRadix = i := by q6arith
     unfold decF

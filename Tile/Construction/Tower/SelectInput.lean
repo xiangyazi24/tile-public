@@ -12,7 +12,8 @@ no ancestry on the full history or additional tower field is assumed. -/
 set_option autoImplicit false
 namespace Tile.Construction.Tower.SelectInput
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource
 open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.Ancestry
 noncomputable section
 
@@ -36,7 +37,8 @@ theorem select_station_encodes (raw : RawSkeleton history) (n : Nat) (T : Tower 
   obtain ⟨src,context,index,-,hsrc,htransfer⟩ :=
     Tile.Construction.Select.Input.select_station_encodes (ancT raw n T) hreg
   obtain ⟨dig,cb,probe,a,s,ha,hbits,hfr,hwidth,-,-⟩ :=
-    Tile.Construction.Labels.SenderOutputs.srcEnc_of_receiver (Tile.Construction.Invariant.CleanRoot.chainFacts code hcode hseed)
+    Tile.Construction.Labels.SenderOutputs.srcEnc_of_receiver
+        (Tile.Construction.Invariant.CleanRoot.chainFacts code hcode hseed)
       (ancT raw n T) src context (.cd index) hsrc
   refine ⟨a,s,htransfer _ a s ?_⟩
   exact ⟨ha,dig,cb,probe,hfr,hwidth,hbits⟩

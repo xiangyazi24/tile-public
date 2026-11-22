@@ -308,7 +308,8 @@ theorem rcF_zero : rcF P i k W 0 = h.cut.core.pt 0 := by
 /-- A point of `E[W]` is a micro point `σ ≤ 4` of some bond of `W`, or `4·W_0` when `W` has a
 single vertex. -/
 theorem rc_W_point {u : ℕ} (hu : u ≤ 4 * (W.vertices.length - 1)) :
-    (∃ g σ, g + 1 < W.vertices.length ∧ σ ≤ 4 ∧ Wpt W u = segPt (W.vertexAt g) (W.vertexAt (g + 1)) σ) ∨
+    (∃ g σ, g + 1 < W.vertices.length ∧ σ ≤ 4 ∧ Wpt W u =
+        segPt (W.vertexAt g) (W.vertexAt (g + 1)) σ) ∨
       (W.vertices.length = 1 ∧ Wpt W u = scale4Position (pathPos P (i + 1))) := by
   by_cases h2 : 2 ≤ W.vertices.length
   · obtain ⟨g, σ, hg, hσ, -, eg⟩ := mw_bond W h2 (t := u) hu

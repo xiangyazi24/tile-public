@@ -12,11 +12,11 @@ public import Tile.Construction.Select.Transfer
 /-!
 # The code tables stay outside a closed set of states
 
-`reachCodes` (`Tile.Construction.Select.Reach`) lists the pairs reachable from its first layer: every pair it
-returns is a pair of the first layer or a successor of a returned pair (`reachCodes_all`, from the
-membership facts of the merges, `newByCode_sub`, `mergeByCode_sub`, `unionByCode_sub`,
-`sortByCode_sub`). The successors of a wrapped scan or of SELECT read the table from the pair's
-state (`scanSucc`, `selSucc`).
+`reachCodes` (`Tile.Construction.Select.Reach`) lists the pairs reachable from its first layer:
+every pair it returns is a pair of the first layer or a successor of a returned pair
+(`reachCodes_all`, from the membership facts of the merges, `newByCode_sub`, `mergeByCode_sub`,
+`unionByCode_sub`, `sortByCode_sub`). The successors of a wrapped scan or of SELECT read the table
+from the pair's state (`scanSucc`, `selSucc`).
 
 So when a list `R` of states is closed under the table's steps from outside
 (`Data.TablesAgree R D E`, field `targets`) and the scan starts outside `R`, every code of the

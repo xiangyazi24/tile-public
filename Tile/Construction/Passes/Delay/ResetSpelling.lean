@@ -64,14 +64,16 @@ theorem dormant_spelling_injective (s t : DState)
   · rcases dormant_state_cases t ht with ⟨q,g,hq⟩ | hq
     · have hn : toString p.val ++ (if f then "F" else "") =
           toString q.val ++ (if g then "F" else "") := by
-        simpa [resetTokenSpell,Tile.Construction.Passes.Delay.StateView.view,hp,hq,String.append_assoc,
+        simpa [resetTokenSpell,Tile.Construction.Passes.Delay.StateView.view,hp,hq,
+            String.append_assoc,
           show "DLYdormantFZ" = "DLYdormant" ++ "FZ" from by decide] using h
       obtain ⟨hn,hf⟩ := numeric_flag_inj p.val q.val f g hn
       apply Subtype.ext
       rw [hp,hq,Fin.ext hn,hf]
     · have hn : toString p.val ++ (if f then "F" else "") = "FZ" := by
         have hh : "DLYdormant" ++ (toString p.val ++ (if f then "F" else "")) = "DLYdormantFZ" := by
-          simpa [resetTokenSpell,Tile.Construction.Passes.Delay.StateView.view,hp,hq,String.append_assoc] using h
+          simpa [resetTokenSpell,Tile.Construction.Passes.Delay.StateView.view,hp,hq,
+              String.append_assoc] using h
         rw [show "DLYdormantFZ" = "DLYdormant" ++ "FZ" from by decide] at hh
         exact (String.append_right_inj _).mp hh
       exact False.elim (nat_start_ne p.val _ "Z" 'F' (by decide)
@@ -79,7 +81,8 @@ theorem dormant_spelling_injective (s t : DState)
   · rcases dormant_state_cases t ht with ⟨q,g,hq⟩ | hq
     · have hn : toString q.val ++ (if g then "F" else "") = "FZ" := by
         have hh : "DLYdormant" ++ (toString q.val ++ (if g then "F" else "")) = "DLYdormantFZ" := by
-          simpa [resetTokenSpell,Tile.Construction.Passes.Delay.StateView.view,hp,hq,String.append_assoc] using h.symm
+          simpa [resetTokenSpell,Tile.Construction.Passes.Delay.StateView.view,hp,hq,
+              String.append_assoc] using h.symm
         rw [show "DLYdormantFZ" = "DLYdormant" ++ "FZ" from by decide] at hh
         exact (String.append_right_inj _).mp hh
       exact False.elim (nat_start_ne q.val _ "Z" 'F' (by decide)
@@ -115,7 +118,8 @@ private theorem live_key_ne_dormant (k : DKey) (hk : k.live = true) (suffix : St
   | dormant => simp [DKey.live] at hk
 
 private theorem tokenSpell_of_live (s : DState) (hs : (keyOf s).live = true) :
-    resetTokenSpell (resetToken s) = Tile.Construction.Passes.Delay.WestSpelling.keySpell (keyOf s) := by
+    resetTokenSpell (resetToken s) = Tile.Construction.Passes.Delay.WestSpelling.keySpell
+        (keyOf s) := by
   cases hk : keyOf s <;> simp_all [resetToken,resetTokenSpell,DKey.live]
 
 private theorem tokenSpell_of_dormant (s : DState) (hs : keyOf s = .dormant) :
@@ -149,7 +153,8 @@ theorem reset_state_spelling_injective :
       exact False.elim (live_key_ne_dormant (keyOf s) hl suffix (h.trans he))
     · have hl' := live_of_ne_dormant t ht
       rw [tokenSpell_of_live t hl'] at h
-      exact keyOf_injective_on_live s t hl (Tile.Construction.Passes.Delay.KeySpelling.keySpell_injective h)
+      exact keyOf_injective_on_live s t hl
+          (Tile.Construction.Passes.Delay.KeySpelling.keySpell_injective h)
 
 /-- A reset-start wire separates mode, parity and token spelling; no
 injectivity of arbitrary token constructors is assumed. -/
@@ -185,23 +190,33 @@ theorem resetStart_preimage (g : Label) (μ : Mode) (p : Parity) (k : ResetToken
       obtain ⟨rfl,rfl,ht⟩ := resetStart_fields ν μ q p token k h
       exact ⟨token,rfl,ht⟩
   | north ν a =>
-      cases a <;> dsimp only [Tile.Construction.Passes.Delay.Spelling.spell, Tile.Construction.Passes.Delay.NorthSpelling.spell, portSpell, northBase, resetStartSpell] at hp <;>
+      cases a <;> dsimp only [Tile.Construction.Passes.Delay.Spelling.spell,
+                      Tile.Construction.Passes.Delay.NorthSpelling.spell, portSpell, northBase,
+                      resetStartSpell] at hp <;>
         simp [String.toList_append] at hp
   | guide ν q t a =>
-      cases a <;> dsimp only [Tile.Construction.Passes.Delay.Spelling.spell, guidePortSpell, resetStartSpell] at hp <;>
+      cases a <;> dsimp only [Tile.Construction.Passes.Delay.Spelling.spell, guidePortSpell,
+                      resetStartSpell] at hp <;>
         simp [String.toList_append] at hp
   | excursion ν q l a =>
       dsimp only [Tile.Construction.Passes.Delay.Spelling.spell, resetStartSpell] at hp <;>
         simp [String.toList_append] at hp
   | west w =>
       rcases w with ⟨ν,q,l,a⟩
-      cases a <;> dsimp only [Tile.Construction.Passes.Delay.Spelling.spell, Tile.Construction.Passes.Delay.WestSpelling.spell, Tile.Construction.Passes.Delay.WestSpelling.portSpell, resetStartSpell] at hp <;>
+      cases a <;> dsimp only [Tile.Construction.Passes.Delay.Spelling.spell,
+                      Tile.Construction.Passes.Delay.WestSpelling.spell,
+                      Tile.Construction.Passes.Delay.WestSpelling.portSpell, resetStartSpell]
+                      at hp <;>
         simp [String.toList_append] at hp
   | route ν q l a =>
-      cases a <;> dsimp only [Tile.Construction.Passes.Delay.Spelling.spell, Tile.Construction.Passes.Delay.Spelling.routeSpell, Tile.Construction.Passes.Delay.Spelling.routePortSpell, resetStartSpell] at hp <;>
+      cases a <;> dsimp only [Tile.Construction.Passes.Delay.Spelling.spell,
+                      Tile.Construction.Passes.Delay.Spelling.routeSpell,
+                      Tile.Construction.Passes.Delay.Spelling.routePortSpell, resetStartSpell]
+                      at hp <;>
         simp [String.toList_append] at hp
   | gate ν =>
-      dsimp only [Tile.Construction.Passes.Delay.Spelling.spell, Tile.Construction.Passes.Delay.Spelling.gateSpell, resetStartSpell] at hp <;>
+      dsimp only [Tile.Construction.Passes.Delay.Spelling.spell,
+          Tile.Construction.Passes.Delay.Spelling.gateSpell, resetStartSpell] at hp <;>
         simp [String.toList_append] at hp
 
 #print axioms resetStart_preimage

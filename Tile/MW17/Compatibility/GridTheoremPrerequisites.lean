@@ -8,5 +8,6 @@ import Tile.MW17.Compatibility.Theorems.Geometry_Grid
 
 set_option autoImplicit false
 
-#literal_signature_receipt Tile.Geometry.Adjacent.ne Tile.Geometry.Adjacent.mw17Signature_ne as MW17.Compatibility.TheoremPrerequisites.adjacent_ne_type
+#literal_signature_receipt Tile.Geometry.Adjacent.ne Tile.Geometry.Adjacent.mw17Signature_ne as
+    MW17.Compatibility.TheoremPrerequisites.adjacent_ne_type
 #print axioms MW17.Compatibility.TheoremPrerequisites.adjacent_ne_type

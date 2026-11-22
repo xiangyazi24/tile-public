@@ -101,9 +101,10 @@ def Hrest : List String :=
    "c43-r1-Q6SER[backwrite,o,",
    "c43-r1-edge[Q6SER,backwrite,o,"]
 
-/-- `Hrest` is the grammar list `Tile.Construction.Prefix.NorthStationHeads.HrestL`: the one comparison of the literal
-list with its grammar. -/
-theorem Hrest_toList : Hrest.map String.toList = Tile.Construction.Prefix.NorthStationHeads.HrestL := by
+/-- `Hrest` is the grammar list `Tile.Construction.Prefix.NorthStationHeads.HrestL`: the one
+comparison of the literal list with its grammar. -/
+theorem Hrest_toList : Hrest.map String.toList =
+    Tile.Construction.Prefix.NorthStationHeads.HrestL := by
   decide +kernel
 
 theorem loH_charSep : ∀ c ∈ ln0H.toList :: Tile.Construction.Prefix.NorthStationHeads.HrestL,
@@ -115,11 +116,13 @@ theorem ln0H_charSep : ∀ c ∈ loH.toList :: Tile.Construction.Prefix.NorthSta
   decide +kernel
 
 theorem loH_sep : Sep loH (ln0H :: Hrest) :=
-  Tile.Construction.Prefix.NorthStationHeads.sep_of_charSep (Tile.Construction.Prefix.NorthStationHeads.map_cons_toList Hrest_toList ln0H)
+  Tile.Construction.Prefix.NorthStationHeads.sep_of_charSep
+      (Tile.Construction.Prefix.NorthStationHeads.map_cons_toList Hrest_toList ln0H)
     loH_charSep
 
 theorem ln0H_sep : Sep ln0H (loH :: Hrest) :=
-  Tile.Construction.Prefix.NorthStationHeads.sep_of_charSep (Tile.Construction.Prefix.NorthStationHeads.map_cons_toList Hrest_toList loH)
+  Tile.Construction.Prefix.NorthStationHeads.sep_of_charSep
+      (Tile.Construction.Prefix.NorthStationHeads.map_cons_toList Hrest_toList loH)
     ln0H_charSep
 
 theorem toString_zero : toString (0 : Nat) = "0" := rfl

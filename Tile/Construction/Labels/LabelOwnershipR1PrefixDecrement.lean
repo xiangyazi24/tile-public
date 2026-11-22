@@ -24,13 +24,15 @@ private theorem framed_sound (F : Tile.Construction.Family.Family String)
     (hF : F.FaceLabelsIn P) (j : Fin 4) :
     (Tile.Construction.Frames.Frozen.family j F).FaceLabelsIn
       (fun e l => ∃ s,
-        P ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow j.val)).symm e) s ∧
+        P ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow
+            j.val)).symm e) s ∧
         l = Tile.Construction.Frames.Frozen.label j s) := by
   intro i e l h
   change Tile.Construction.Frames.Frozen.tile j (F.gen i) e = some l at h
   rw [Tile.Construction.Frames.Frozen.tile_apply] at h
   cases hs : F.gen i
-      ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow j.val)).symm e) with
+      ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow
+          j.val)).symm e) with
   | none => simp [hs] at h
   | some s =>
     have hl : Tile.Construction.Frames.Frozen.label j s = l := by simpa [hs] using h
@@ -49,14 +51,16 @@ def q6dSourceAllows (e : Direction 3) (l : String) : Prop :=
 
 /-- The installed landing pair inherits its grammar by reindexing the two
 literal keys to the native odd and restored direct-even HEAD readers. -/
-theorem q6dSource_sound : Tile.Construction.Family.FamiliesSmall.q6dFamily.FaceLabelsIn q6dSourceAllows := by
+theorem q6dSource_sound : Tile.Construction.Family.FamiliesSmall.q6dFamily.FaceLabelsIn
+    q6dSourceAllows := by
   exact Tile.Construction.Prefix.Decrement.installed_sound
 
 /-- The physical Q6D grammar rotates the two occupied source directions and
 adds the frame suffix to their parity-specific north17 labels. -/
 def q6dAllows (j : Fin 4) (e : Direction 3) (l : String) : Prop :=
   ∃ s, q6dSourceAllows
-      ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow j.val)).symm e) s ∧
+      ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow
+          j.val)).symm e) s ∧
     l = Tile.Construction.Frames.Frozen.label j s
 
 /-- One proof covers the Q6D source and all of its physical frame images. -/
@@ -72,14 +76,18 @@ theorem q6d_sound (j : Fin 4) :
     apply h0 i e l
     simpa [Tile.Construction.Frames.Frozen.family_gen_zero] using h
   · simp only [hj, if_false]
-    change (Tile.Construction.Frames.Frozen.family j Tile.Construction.Family.FamiliesSmall.q6dFamily).FaceLabelsIn (q6dAllows j)
+    change
+        (Tile.Construction.Frames.Frozen.family j
+        Tile.Construction.Family.FamiliesSmall.q6dFamily).FaceLabelsIn (q6dAllows j)
     intro i e l h
-    exact framed_sound Tile.Construction.Family.FamiliesSmall.q6dFamily q6dSourceAllows q6dSource_sound j i e l h
+    exact framed_sound Tile.Construction.Family.FamiliesSmall.q6dFamily q6dSourceAllows
+        q6dSource_sound j i e l h
 
 /-- Exact registry target: every installed Q6D frame has the semantic
 even/odd HEAD landing labels on the rotated source faces. -/
 theorem q6d_installed_sound (j : Fin 4) :
-    (Tile.Construction.Labels.Inventory.r5Inventory.family (.q6d j)).FaceLabelsIn (q6dAllows j) := by
+    (Tile.Construction.Labels.Inventory.r5Inventory.family (.q6d j)).FaceLabelsIn
+        (q6dAllows j) := by
   change (if j.val = 0 then Tile.Construction.Family.FamiliesSmall.q6dFamily
     else Tile.Construction.Frames.FrozenFamilies.frame .q6d j).FaceLabelsIn (q6dAllows j)
   exact q6d_sound j

@@ -136,7 +136,8 @@ theorem e1 (P : LatticePath 2) :
     (∀ n, n < P.vertices.length - 1 → ∀ k, k ≤ 4 →
       MicroPath.pt (microWalk P) (4 * n + k) = segPt (P.vertexAt n) (P.vertexAt (n + 1)) k) ∧
     (∀ n, n < P.vertices.length - 1 → ∀ k, k < 4 →
-      ∀ (hm : Adjacent ((microWalk P).vertexAt (4 * n + k)) ((microWalk P).vertexAt (4 * n + k + 1)))
+      ∀ (hm : Adjacent ((microWalk P).vertexAt (4 * n + k))
+          ((microWalk P).vertexAt (4 * n + k + 1)))
         (ht : Adjacent (P.vertexAt n) (P.vertexAt (n + 1))),
         incomingHeading hm = incomingHeading ht) := by
   have hlen : 0 < P.vertices.length := List.length_pos_iff.mpr P.ne_nil

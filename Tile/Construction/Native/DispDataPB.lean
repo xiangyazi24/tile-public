@@ -233,8 +233,10 @@ def unturnRender {L : Type} (q : QuarterTurn)
 
 /-- The FUP schedule still needs source membership and shared-tile exclusion. -/
 theorem fup_owned_of_ref {t : FTile} (ht : t ∈ refFup.tileSet)
-    (hn : t ∉ Tile.Construction.Passes.Fup.Restrict.excludedTiles) : t ∈ Tile.Construction.Passes.Fup.Restrict.fupFamily.stock := by
-  rw [Tile.Construction.Passes.Fup.Restrict.fupFamily_eq, Tile.Construction.Family.Family.stock_ofFinset]
+    (hn : t ∉ Tile.Construction.Passes.Fup.Restrict.excludedTiles) : t ∈
+        Tile.Construction.Passes.Fup.Restrict.fupFamily.stock := by
+  rw [Tile.Construction.Passes.Fup.Restrict.fupFamily_eq,
+      Tile.Construction.Family.Family.stock_ofFinset]
   exact Finset.mem_sdiff.mpr ⟨ht, hn⟩
 
 /-! Exact residual installation and whole-platform census premises. -/

@@ -15,7 +15,8 @@ def renameLiteralRecord (names : List (Name × Name)) : Expr → Expr
   | .const n ls => .const (names.lookup n |>.getD n) ls
   | .app f a => .app (renameLiteralRecord names f) (renameLiteralRecord names a)
   | .lam n ty body bi => .lam n (renameLiteralRecord names ty) (renameLiteralRecord names body) bi
-  | .forallE n ty body bi => .forallE n (renameLiteralRecord names ty) (renameLiteralRecord names body) bi
+  | .forallE n ty body bi => .forallE n (renameLiteralRecord names ty)
+                              (renameLiteralRecord names body) bi
   | .letE n ty val body nd => .letE n (renameLiteralRecord names ty)
       (renameLiteralRecord names val) (renameLiteralRecord names body) nd
   | .mdata d body => .mdata d (renameLiteralRecord names body)

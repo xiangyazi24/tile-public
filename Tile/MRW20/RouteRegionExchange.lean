@@ -150,15 +150,19 @@ theorem rho_step_out (h : IsShield S P i j k) {g : ℕ} (hg : g + 1 < (rW h).ver
 
 /-- `ρ` leaves `4·r̂_last` along the terminal half segment. -/
 theorem rho_step_last (h : IsShield S P i j k) :
-    (rho h).IsCutStep (scale4Position (lastV (rW h))) (segPt (lastV (rW h)) (tstar P k (rW h)) 1) := by
+    (rho h).IsCutStep (scale4Position (lastV (rW h))) (segPt (lastV (rW h)) (tstar P k (rW h))
+        1) := by
   have hW := qStar_contact h
   simp only [rW] at *
   refine ⟨((rcM (routePath (qStar_admissible h)) : ℕ) : ℤ), ?_, ?_⟩
   · show (rcCut hW).cutPt _ = _
     rw [rcCut_cutPt_nat hW (by omega), rcF_T hW le_rfl, Nat.sub_self, segPt_zero]
   · show (rcCut hW).cutPt _ = _
-    rw [show ((rcM (routePath (qStar_admissible h)) : ℕ) : ℤ) + 1 = ((rcM (routePath (qStar_admissible h)) + 1 : ℕ) : ℤ) by push_cast; ring,
-      rcCut_cutPt_nat hW (by omega), rcF_T hW (by omega), show rcM (routePath (qStar_admissible h)) + 1 - rcM (routePath (qStar_admissible h)) = 1 by omega]
+    rw [show ((rcM (routePath (qStar_admissible h)) : ℕ) : ℤ) + 1 =
+        ((rcM (routePath (qStar_admissible h)) + 1 : ℕ) : ℤ) by push_cast; ring,
+      rcCut_cutPt_nat hW (by omega), rcF_T hW (by omega),
+          show rcM (routePath (qStar_admissible h)) + 1 - rcM (routePath (qStar_admissible h)) =
+          1 by omega]
 
 end Rho
 

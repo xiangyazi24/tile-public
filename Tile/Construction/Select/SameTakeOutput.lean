@@ -96,7 +96,8 @@ theorem same_take_exit_output_unique
   -- In stage zero, live = some (p,s) and T = some j, for ANY j.
   have hOneHot (j : Nat) :
       (true :: bits (render cc
-        (stage (p,s) j code.tiles.length 0)))[Tile.Construction.Select.Sites.siteBit code.tiles.length W k]? =
+        (stage (p,s) j code.tiles.length 0)))[Tile.Construction.Select.Sites.siteBit
+            code.tiles.length W k]? =
       some (decide ((p,s) = (r,s0)) && decide (j = j0)) := by
     have h := Tile.Construction.Select.SiteIndex.written_site
       cc hWF W hfr.1 hw
@@ -110,13 +111,15 @@ theorem same_take_exit_output_unique
   -- Observe the *same* true output bit in each complete W5 word.
   have hbit₁ :
       (true :: bits (render cc
-        (stage (p,s) j₁ code.tiles.length 0)))[Tile.Construction.Select.Sites.siteBit code.tiles.length W k]? =
+        (stage (p,s) j₁ code.tiles.length 0)))[Tile.Construction.Select.Sites.siteBit
+            code.tiles.length W k]? =
       some true := by
     rw [← ho₁, ← hcol]
     exact hObserved ex₁ hpre₁
   have hbit₂ :
       (true :: bits (render cc
-        (stage (p,s) j₂ code.tiles.length 0)))[Tile.Construction.Select.Sites.siteBit code.tiles.length W k]? =
+        (stage (p,s) j₂ code.tiles.length 0)))[Tile.Construction.Select.Sites.siteBit
+            code.tiles.length W k]? =
       some true := by
     rw [← ho₂, ← hcol]
     exact hObserved ex₂ hpre₂

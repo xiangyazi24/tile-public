@@ -12,7 +12,8 @@ import Mathlib.Tactic
 # Two-handed (2HAM) assembly at temperature one: the frozen definitions
 
 Definitions for MRW20 (Meunier, Regnault, Woods, STOC 2020) Corollary 1.2, as signed in the
-statement list of 2026-11-10 (readings the source analysis and an earlier draft COR12, cold review the source analysis, adjudication the source analysis).
+statement list of 2026-11-10 (readings the source analysis and an earlier draft COR12, cold review
+the source analysis, adjudication the source analysis).
 
 * A legal assembly uses only inventory tiles, is a connected assembly and is stable at
   temperature one; a supertile is its translation class (`Supertile`, a quotient).

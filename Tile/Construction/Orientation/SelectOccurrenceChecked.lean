@@ -18,7 +18,8 @@ set_option autoImplicit false
 namespace Tile.Construction.Orientation.SelectOccurrenceChecked
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace
-open Tile.Construction.Select.Select Tile.Construction.Labels.SelExhaustion Tile.Construction.Select.CertNative
+open Tile.Construction.Select.Select Tile.Construction.Labels.SelExhaustion
+open Tile.Construction.Select.CertNative
 open Tile.Construction.Orientation.SelectOccurrence
 
 /-- Every outward nonblank face of an actual even source occurrence is in

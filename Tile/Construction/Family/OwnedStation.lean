@@ -29,8 +29,8 @@ Consequences used by the G2 instance of the owned law:
   the `xm` face of the LN cell `(0,1,1)` of the `head` station.
 
 The walk follows the generator (`nativePiece`, marker, backwrite, guide, fork); the only
-transition fact used is `Tile.Construction.Family.OwnedFrame.step_ne_head`.  No station is enumerated.
-No `sorry`, `axiom` or `native_decide`.
+transition fact used is `Tile.Construction.Family.OwnedFrame.step_ne_head`.  No station is
+enumerated. No `sorry`, `axiom` or `native_decide`.
 -/
 
 set_option autoImplicit false
@@ -315,7 +315,8 @@ theorem backwrite_tame : ∀ m ∈ backwritePiece, AllTame m.2 := by
   intro m hm e l h
   obtain ⟨i, -, rfl⟩ := List.mem_map.mp hm
   replace h : backwriteTile i e = some l := h
-  simp only [backwriteTile, Tile.Construction.Prefix.Backwrite.incoming, Tile.Construction.Prefix.Backwrite.outgoing] at h
+  simp only [backwriteTile, Tile.Construction.Prefix.Backwrite.incoming,
+      Tile.Construction.Prefix.Backwrite.outgoing] at h
   split_ifs at h <;> lab_close h
 
 theorem guide_tame (next : State) : ∀ m ∈ guidePiece true next, AllTame m.2 := by

@@ -36,7 +36,9 @@ noncomputable section
 namespace Tile.Construction.Platform.TileNumbering
 
 -- keep the generated inventory opaque; membership goes through the Inventory API.
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock Tile.Construction.Labels.Inventory.r5Inventory Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock Tile.Construction.Labels.Inventory.r5Inventory
+    Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
 open Tile.Construction.Labels.Inventory
@@ -94,8 +96,10 @@ local instance : Std.Total tileLE :=
   ⟨fun left right => le_total (faceKey left) (faceKey right)⟩
 
 /-- The installed R5 inventory: the v7g catalog with the six old terminal-fork keys replaced by the
-seam keys in every family (P5 repair S2, `U4/Tile.Construction.FrameZero.ApexSeamCatalogProduction`). -/
-abbrev installedInventory : Tile.Construction.Family.Inventory String := Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+seam keys in every family (P5 repair S2,
+`U4/Tile.Construction.FrameZero.ApexSeamCatalogProduction`). -/
+abbrev installedInventory : Tile.Construction.Family.Inventory String :=
+    Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
 
 /-- The complete R5 stock, sorted by its six-face key. -/
 def tileList : List R5Tile :=
@@ -115,7 +119,8 @@ def platform : TilePlatform 3 String :=
 /-- Membership in the installed platform records the physical six-key replacement. -/
 theorem mem_platform_iff (tile : R5Tile) :
     tile ∈ platform.tileSet ↔
-      (tile ∈ r5Inventory.stock ∧ ¬ Tile.Construction.Prefix.ProbeTailForkReplacementDesign.Delete6 tile) ∨
+      (tile ∈ r5Inventory.stock ∧ ¬ Tile.Construction.Prefix.ProbeTailForkReplacementDesign.Delete6
+          tile) ∨
         ∃ j p, j ≠ 2 ∧ tile = Tile.Construction.FrameZero.ApexSeamRepair.seamFork j p := by
   change tile ∈ installedInventory.stock ↔ _
   exact Tile.Construction.FrameZero.ApexSeamRepair.mem_r5InventorySeam_stock_iff tile

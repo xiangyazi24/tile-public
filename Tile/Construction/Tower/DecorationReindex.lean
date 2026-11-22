@@ -20,16 +20,24 @@ related to its source by the `CertificateTransport` relation with map `rk`. -/
 set_option autoImplicit false
 namespace Tile.Construction.Tower.DecorationReindex
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource Tile.Construction.Prefix.DecoderWitness
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource
+open Tile.Construction.Prefix.DecoderWitness
 open Tile.Construction.Tower.BindingReindex
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
@@ -39,7 +47,8 @@ theorem commitAtom_spec {X : (simulator code hcode hseed).State}
     {owner : Position 2} (c : DecoratedCommit old x owner)
     (cell : Blocks.Offset 3 (Tile.Construction.Model.Repr.blockScale code.tiles.length))
     (m : c.commit.witness.ContainsCell cell) :
-    (commitAtom c cell m).position = Blocks.cellOf (Tile.Construction.Model.Repr.blockScale code.tiles.length)
+    (commitAtom c cell m).position = Blocks.cellOf (Tile.Construction.Model.Repr.blockScale
+        code.tiles.length)
       (Tile.Construction.Encoding.GridLayout.slice.embed owner) cell ∧
     FullAtomAt c.commit.raw (commitAtom c cell m).position (commitAtom c cell m).tile := by
   with_unfolding_all exact ⟨c.dependencies.position_eq cell m,c.dependencies.tile_eq cell m⟩
@@ -102,7 +111,8 @@ def commit_reindex {owner : Position 2} (c : DecoratedCommit old x owner)
     DecoratedCommit new y owner := by
   let past := Classical.choice (new.finitePast_nonempty y)
   have keep : ∀ cell ∈ c.commit.witness.cells, ∀ τ,
-      Blocks.extract (Tile.Construction.Model.Repr.blockScale code.tiles.length) c.commit.past.state.1
+      Blocks.extract (Tile.Construction.Model.Repr.blockScale code.tiles.length)
+          c.commit.past.state.1
           (Tile.Construction.Encoding.GridLayout.slice.embed owner) cell = some τ →
         Blocks.extract (Tile.Construction.Model.Repr.blockScale code.tiles.length) past.state.1
           (Tile.Construction.Encoding.GridLayout.slice.embed owner) cell = some τ := by
@@ -120,7 +130,8 @@ def commit_reindex {owner : Position 2} (c : DecoratedCommit old x owner)
     rw [hpos] at hp
     exact hp
   let w := Tile.Construction.Tower.WitnessTransfer.transfer c.commit.witness keep
-  have hcells : w.cells = c.commit.witness.cells := Tile.Construction.Tower.WitnessTransfer.transfer_cells _ keep
+  have hcells : w.cells = c.commit.witness.cells :=
+      Tile.Construction.Tower.WitnessTransfer.transfer_cells _ keep
   have mem : ∀ cell, w.ContainsCell cell → c.commit.witness.ContainsCell cell := by
     intro cell m
     unfold ExactDecoderWitness.ContainsCell at m ⊢

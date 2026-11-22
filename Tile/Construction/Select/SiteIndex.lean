@@ -13,8 +13,8 @@ public import Tile.Construction.Select.Scan
 /-!
 # The site formula: station `siteBit` is the `p4` bit of flag site `k`
 
-`Tile.Construction.Select.Sites.siteBit n w k = 131 + 180 w + 6k + 6⌊k/n⌋ + 6⌊k/4n⌋` was checked there
-against the physical CB/P replay.  This file proves it on the word:
+`Tile.Construction.Select.Sites.siteBit n w k = 131 + 180 w + 6k + 6⌊k/n⌋ + 6⌊k/4n⌋` was checked
+there against the physical CB/P replay.  This file proves it on the word:
 
 `written_site`: for every content with fifteen counters of width `w` and full segments
 (`Content.WF`), every marks `mk`, record `1 ≤ r ≤ n`, segment `s` and ordinal `j < n`,
@@ -54,7 +54,8 @@ theorem len_flagSyms (L : Bool) (em t : Option ℕ) :
 
 theorem flagSyms_get (L : Bool) (em t : Option ℕ) :
     ∀ (i : ℕ) (ms : List Mark) (j : ℕ), (flagSyms L em t i ms)[j]? =
-      ms[j]?.map fun m => Sym.flag m (L && decide (em = some (i + j))) (L && decide (t = some (i + j)))
+      ms[j]?.map fun m => Sym.flag m (L && decide (em = some (i + j)))
+          (L && decide (t = some (i + j)))
   | _, [], _ => by simp [flagSyms]
   | i, m :: ms, 0 => by simp [flagSyms]
   | i, m :: ms, j + 1 => by
@@ -148,7 +149,8 @@ theorem segsOf_split (c : Content) (hwf : c.WF) (live : Option (ℕ × Fin 4)) (
 /-- The word around the flags of segment `s` of record `r`. -/
 theorem render_split (c : Content) (hwf : c.WF) (w : ℕ) (hcb : c.cb.length = 15)
     (hw : ∀ x ∈ c.cb, x.length = w) (mk : Marks) (r : ℕ) (hr : 1 ≤ r ∧ r ≤ c.n) (s : Fin 4) :
-    ∃ A R, render c mk = A ++ flagSyms (decide (mk.live = some (r, s))) mk.em mk.t 0 (c.tab r s) ++ R ∧
+    ∃ A R, render c mk = A ++ flagSyms (decide (mk.live = some (r, s))) mk.em mk.t 0 (c.tab r s) ++
+        R ∧
       (bits A).length = 126 + 180 * w + (r - 1) * (30 + 24 * c.n) + s.val * (6 + 6 * c.n) := by
   obtain ⟨X, Y, hXY, hX⟩ := segsOf_split c hwf mk.live mk.em mk.t r hr s
   have hsplit : recsFrom c mk 1 c.n =
@@ -173,7 +175,8 @@ of flag site `k = 4n(r-1) + ns + j`. -/
 theorem written_site (c : Content) (hwf : c.WF) (w : ℕ) (hcb : c.cb.length = 15)
     (hw : ∀ x ∈ c.cb, x.length = w) (mk : Marks) (r : ℕ) (hr : 1 ≤ r ∧ r ≤ c.n) (s : Fin 4)
     (j : ℕ) (hj : j < c.n) :
-    (true :: bits (render c mk))[Tile.Construction.Select.Sites.siteBit c.n w (4 * c.n * (r - 1) + c.n * s.val + j)]? =
+    (true :: bits (render c mk))[Tile.Construction.Select.Sites.siteBit c.n w
+        (4 * c.n * (r - 1) + c.n * s.val + j)]? =
       some (decide (mk.live = some (r, s)) && decide (mk.t = some j)) := by
   obtain ⟨A, R, hAR, hA⟩ := render_split c hwf w hcb hw mk r hr s
   have hn : 0 < c.n := by omega

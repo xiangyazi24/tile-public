@@ -37,7 +37,8 @@ theorem actual_final_tdn_source
     (e : Tile.ATAM.R5Service.Edge)
     (b : Tile.ATAM.R5Service.Macro)
     (hc : laneCell n e (keyPos x.1) ∈
-      Tile.Construction.Model.ServiceModel.crossCells n (Tile.Construction.Chain.CrossSplit.passTemplates n) b) :
+      Tile.Construction.Model.ServiceModel.crossCells n
+          (Tile.Construction.Chain.CrossSplit.passTemplates n) b) :
     ∃ (side : Fin 4) (s : Site) (i : ℤ) (u : Tile.Construction.Model.Scale.Pt),
       (leg n s).lo ≤ i ∧ i ≤ (leg n s).hi ∧
       u ∈ (Tile.Construction.Chain.CrossSplit.passTemplates n).cells s i ∧

@@ -15,10 +15,10 @@ public import Tile.Simulation.IntrinsicUniversality
 # The U4 inventory layer: families, generators, transforms, face fibres
 
 The fixed R5 platform (BOARD I2) is a union of some hundred tile families, seven
-million six-face types.  The Lean platform is defined *intensionally*: each family is the finite image of an explicit generator on a
-finite index type, the union is the finite union of these images, and the recipe
-transformations (frame rotation, origin products, label lifts, exclusions, literal
-replacement keys) are Lean functions on families.  Nothing here enumerates the
+million six-face types.  The Lean platform is defined *intensionally*: each family is the finite
+image of an explicit generator on a finite index type, the union is the finite union of these
+images, and the recipe transformations (frame rotation, origin products, label lifts, exclusions,
+literal replacement keys) are Lean functions on families.  Nothing here enumerates the
 union: a stock fact is proved per family, and a face fibre of the union is the
 union of the face fibres of the families.
 
@@ -224,12 +224,14 @@ theorem mem_stock {I : Tile.Construction.Family.Inventory Label} {t : PhysicalTi
     t ∈ I.stock ↔ ∃ f, t ∈ (I.family f).stock := by
   simp [stock]
 
-theorem mem_stock_iff_gen {I : Tile.Construction.Family.Inventory Label} {t : PhysicalTile 3 Label} :
+theorem mem_stock_iff_gen {I : Tile.Construction.Family.Inventory Label}
+    {t : PhysicalTile 3 Label} :
     t ∈ I.stock ↔ ∃ f, ∃ i : (I.family f).Index, (I.family f).gen i = t := by
   simp [stock, Tile.Construction.Family.Family.mem_stock]
 
 /-- The tile platform of an inventory under a glue physics. -/
-def platform (I : Tile.Construction.Family.Inventory Label) (glue : GluePhysics Label) : TilePlatform 3 Label where
+def platform (I : Tile.Construction.Family.Inventory Label) (glue : GluePhysics Label) :
+    TilePlatform 3 Label where
   glue := glue
   tileSet := I.stock
 
@@ -238,7 +240,8 @@ def fibre (I : Tile.Construction.Family.Inventory Label) (e : Direction 3) (p : 
     Finset (PhysicalTile 3 Label) :=
   I.stock.filter fun t => t e = p
 
-theorem mem_fibre {I : Tile.Construction.Family.Inventory Label} {e : Direction 3} {p : GluePort Label}
+theorem mem_fibre {I : Tile.Construction.Family.Inventory Label} {e : Direction 3}
+    {p : GluePort Label}
     {t : PhysicalTile 3 Label} :
     t ∈ I.fibre e p ↔ t ∈ I.stock ∧ t e = p :=
   Finset.mem_filter

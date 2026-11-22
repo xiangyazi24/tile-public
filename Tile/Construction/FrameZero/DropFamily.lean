@@ -38,16 +38,19 @@ theorem writer_output_eq (bits : List Bool) (ox y : Int) (launch : String) :
 
 /-- The old/public source occurrence list. -/
 def oldTiles : List TileAt := writerOutput Tile.Construction.FrameZero.Words.oldWord
-  (sourceOrigin Tile.Construction.FrameZero.Words.oldWord) 0 (Tile.Construction.Labels.DRPString.oldLaunch false)
+  (sourceOrigin Tile.Construction.FrameZero.Words.oldWord) 0
+      (Tile.Construction.Labels.DRPString.oldLaunch false)
 
 /-- Exact old source call equation; no caller-supplied success assumption. -/
 theorem old_writer_eq : writer Tile.Construction.FrameZero.Words.oldWord
-    (sourceOrigin Tile.Construction.FrameZero.Words.oldWord) 0 (Tile.Construction.Labels.DRPString.oldLaunch false) = some oldTiles :=
+    (sourceOrigin Tile.Construction.FrameZero.Words.oldWord) 0
+        (Tile.Construction.Labels.DRPString.oldLaunch false) = some oldTiles :=
   writer_output_eq _ _ _ _
 
 /-- The private source call before its outer namespace map. -/
 def privateRawTiles : List TileAt := writerOutput Tile.Construction.FrameZero.Words.privateWord
-  (sourceOrigin Tile.Construction.FrameZero.Words.privateWord) 0 Tile.Construction.Labels.DRPString.portLabel
+  (sourceOrigin Tile.Construction.FrameZero.Words.privateWord) 0
+      Tile.Construction.Labels.DRPString.portLabel
 
 /-- Total private occurrence list, preserving only its designated public launch. -/
 def privateTiles : List TileAt :=

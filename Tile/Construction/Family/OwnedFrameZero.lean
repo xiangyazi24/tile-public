@@ -14,9 +14,10 @@ Its own catalogue family `.z10b j` (the installed frame-`j` image of the source,
 PROBE terminal forks replaced by seam forks) owns trivially: a surviving tile *is* an image tile.
 The other frames and the seam forks must not receive an odd-station label:
 
-* another frame `j' ≠ j`: the frame suffixes separate (`Tile.Construction.Family.OwnedFrame.label_frame_inj`,
-  `labelSpell_no_at`); the one direction that compares a frame-`j` label with an unframed source
-  label needs `BaseNoAt` (no Z10B source label contains `@`);
+* another frame `j' ≠ j`: the frame suffixes separate
+  (`Tile.Construction.Family.OwnedFrame.label_frame_inj`, `labelSpell_no_at`); the one direction
+  that compares a frame-`j` label with an unframed source label needs `BaseNoAt` (no Z10B source
+  label contains `@`);
 * a seam fork: its output face carries `seamLabel` (a RACE55 reset-terminal label), its other
   faces the PROBE terminal fork's labels; neither has an odd-Q6SER head (`seamFork_off_odd`,
   decided by the kernel from the generator).
@@ -33,7 +34,8 @@ set_option autoImplicit false
 
 namespace Tile.Construction.Family.OwnedFrameZero
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
 
 open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
 open Tile.ATAM.R5Service (Macro Side)
@@ -100,9 +102,10 @@ def oddHeads : List String :=
    "c43-r1-Q6SER[backwrite,o,",
    "c43-r1-edge[Q6SER,backwrite,o,"]
 
-/-- The fine heads are the grammar heads `Tile.Construction.Prefix.NorthStationHeads.oddHeadsL`: the one comparison of the
-literal list with its grammar. -/
-theorem oddHeads_toList : oddHeads.map String.toList = Tile.Construction.Prefix.NorthStationHeads.oddHeadsL := by
+/-- The fine heads are the grammar heads `Tile.Construction.Prefix.NorthStationHeads.oddHeadsL`: the
+one comparison of the literal list with its grammar. -/
+theorem oddHeads_toList : oddHeads.map String.toList =
+    Tile.Construction.Prefix.NorthStationHeads.oddHeadsL := by
   decide +kernel
 
 /-- **The namespace fact of the odd stations**: every label of every odd station tile begins
@@ -112,8 +115,8 @@ def OddPresents : Prop :=
     (q, a) ∈ stationPiece true s b → ∀ (e : Direction 3) (l : Label), a e = some l →
       HeadIn oddHeads (labelSpell l)
 
-/-- No typed Q6SER label spelling contains the frame delimiter `@` (Z2, `the source analysis`; its candidate
-proof projects string literals and times out in 4.33). -/
+/-- No typed Q6SER label spelling contains the frame delimiter `@` (Z2, `the source analysis`; its
+candidate proof projects string literals and times out in 4.33). -/
 def OddNoAt : Prop := ∀ l : Label, '@' ∉ (labelSpell l).toList
 
 instance (H : List String) (ℓ : String) : Decidable (HeadIn H ℓ) := by
@@ -124,13 +127,15 @@ six faces, decided by the kernel from the generator: the output face is the RACE
 reset-terminal seam label, the others the PROBE terminal fork's labels). -/
 theorem seamFork_off_oddL : ∀ (j : Fin 4) (p : Bool) (d : Direction 3),
     ∀ l ∈ (Tile.Construction.FrameZero.ApexSeamRepair.seamFork j p d).toList,
-      ¬ Tile.Construction.Prefix.NorthStationHeads.HeadInL Tile.Construction.Prefix.NorthStationHeads.oddHeadsL l := by
+      ¬ Tile.Construction.Prefix.NorthStationHeads.HeadInL
+          Tile.Construction.Prefix.NorthStationHeads.oddHeadsL l := by
   decide +kernel
 
 theorem seamFork_off_odd : ∀ (j : Fin 4) (p : Bool) (d : Direction 3),
     ∀ l ∈ (Tile.Construction.FrameZero.ApexSeamRepair.seamFork j p d).toList, ¬ HeadIn oddHeads l :=
   fun j p d l hl h =>
-    seamFork_off_oddL j p d l hl (Tile.Construction.Prefix.NorthStationHeads.headInL_of_mem oddHeads_toList h)
+    seamFork_off_oddL j p d l hl (Tile.Construction.Prefix.NorthStationHeads.headInL_of_mem
+        oddHeads_toList h)
 
 /-! ## 2. Domain tiles are spelled odd station tiles -/
 
@@ -167,13 +172,15 @@ private theorem suffix_length (j : Fin 4) (hj : j ≠ 0) :
   · exact absurd rfl hj
   all_goals decide
 
-private theorem suffix_inj (j j' : Fin 4) (h : Tile.Construction.Frames.Frozen.suffix j = Tile.Construction.Frames.Frozen.suffix j') :
+private theorem suffix_inj (j j' : Fin 4) (h : Tile.Construction.Frames.Frozen.suffix j =
+    Tile.Construction.Frames.Frozen.suffix j') :
     j = j' := by
   fin_cases j <;> fin_cases j' <;> first | rfl | exact absurd h (by decide)
 
 /-- Two nonzero frames with the same framed label are the same frame. -/
 theorem frame_eq_of_label {j j' : Fin 4} (hj : j ≠ 0) (hj' : j' ≠ 0) {a b : String}
-    (h : Tile.Construction.Frames.Frozen.label j a = Tile.Construction.Frames.Frozen.label j' b) : j = j' := by
+    (h : Tile.Construction.Frames.Frozen.label j a = Tile.Construction.Frames.Frozen.label j' b) :
+        j = j' := by
   apply suffix_inj
   apply String.toList_injective
   have h' := congrArg String.toList h
@@ -192,12 +199,14 @@ theorem at_mem_suffix (j : Fin 4) (hj : j ≠ 0) (a : String) :
 /-! ## 4. The owner family -/
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
-  (D : Tile.Construction.Model.Witness.R5CodeData Tile.Construction.Platform.TileNumbering.platform Tile.Construction.Platform.TileNumbering.tileIndex code hcode)
+  (D : Tile.Construction.Model.Witness.R5CodeData Tile.Construction.Platform.TileNumbering.platform
+      Tile.Construction.Platform.TileNumbering.tileIndex code hcode)
 
 theorem z10b_stock (j' : Fin 4) (x : PhysicalTile 3 String) :
     x ∈ (Inv.family (.z10b j')).stock ↔ ∃ y ∈ Tile.Construction.FrameZero.Z10BStructural.base.stock,
       Tile.Construction.Frames.Frozen.tile j' y = x := by
-  change x ∈ (Tile.Construction.Frames.Frozen.family j' Tile.Construction.FrameZero.Z10BStructural.base).stock ↔ _
+  change x ∈ (Tile.Construction.Frames.Frozen.family j'
+      Tile.Construction.FrameZero.Z10BStructural.base).stock ↔ _
   rw [Tile.Construction.Frames.Frozen.stock_family, Finset.mem_image]
 
 end

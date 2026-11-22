@@ -27,7 +27,8 @@ does not require any correctness assumption about the terminalFork detector. -/
 theorem sideZeroFork_faces (t : PhysicalTile 3 String)
     (ht : ∀ (d : Direction 3) (s : String), t d = some s →
       ∃ (g : Label) (extra : String), labelSpell g ++ extra = s)
-    (d : Direction 3) (s : String) (h : Tile.Construction.Prefix.InventoryRepair.sideZeroFork t d = some s) :
+    (d : Direction 3) (s : String) (h : Tile.Construction.Prefix.InventoryRepair.sideZeroFork t d =
+        some s) :
     ∃ (g : Label) (extra : String), labelSpell g ++ extra = s := by
   unfold Tile.Construction.Prefix.InventoryRepair.sideZeroFork at h
   split_ifs at h

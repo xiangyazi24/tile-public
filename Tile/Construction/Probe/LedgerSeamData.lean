@@ -20,8 +20,8 @@ The terminal chain piece writes the last probe station's cap when the probe
 word length is `m + 2`. Without that coupling, the same chain cell can lie on
 a probe station's route. The finite membership and coordinate facts below
 record the `n = m = 1`, `ds = [true]` example; the negative control built on them
-(`Tile.Construction.Probe.LedgerChainSeparation.missing_coupling_not_disjoint`) refutes disjointness of the
-actual chain write set and first-cut vacancy set. It does not construct an initial assembly.
+(`Tile.Construction.Probe.LedgerChainSeparation.missing_coupling_not_disjoint`) refutes disjointness
+of the actual chain write set and first-cut vacancy set. It does not construct an initial assembly.
 Here `n` is a chain index, not the final R5 target parameter. The 565-bit diagnostic fixture is also
 distinct from the formal R5 target-one instance (`L=2785`, `h=5273`,
 `wh=13`, hence value-field length 13 and seal parameter 95).

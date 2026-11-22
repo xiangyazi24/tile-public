@@ -18,8 +18,10 @@ set_option autoImplicit false
 namespace Tile.Construction.Select.PhaseZeroParentCover
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
 open Tile.Construction.Passes.Out.OutgoingSource (EntryRef)
 
 noncomputable section
@@ -40,8 +42,10 @@ theorem selectReturn_last_position (final : SelectReturnRole)
   have hlast : (final.exit.returnMoves.getLast?).map Prod.fst =
       some (Tile.Checker.TreeStock.pos (-1) 18 0) := by
     unfold Tile.Construction.Passes.Out.OutgoingSource.Dispatch.CbpExit.returnMoves
-    rw [List.getLast?_map, ← Tile.Construction.Tower.PredCell.bodyM_last (final.word.bits.length - 1)]
-    cases (Tile.Construction.Passes.Out.BtermLiftJ.bodyM (final.word.bits.length - 1)).getLast? <;> rfl
+    rw [List.getLast?_map, ← Tile.Construction.Tower.PredCell.bodyM_last
+        (final.word.bits.length - 1)]
+    cases (Tile.Construction.Passes.Out.BtermLiftJ.bodyM
+        (final.word.bits.length - 1)).getLast? <;> rfl
   have last' := last.trans (congrArg List.length hm)
   rw [Tile.Construction.Tower.PredCell.return_position]
   have e := Tile.Construction.Tower.PredCell.getElem_congr_list hm

@@ -21,8 +21,10 @@ import Tile.Construction.Progress.CaseNoHead
 `DeliveryScript` asks for one at every Adm₀ certificate, undecoded `y` and binding
 neighbour. Both consumers are projections:
 
-* `coloredScript_of_delivery : DeliveryScript → Tile.Construction.Progress.ColoredOneStep.ColoredScript`;
-* `deliveryScriptLocal_of : DeliveryScript → Tile.Construction.Progress.CaseNoHead.DeliveryScriptLocal`.
+* `coloredScript_of_delivery : DeliveryScript →
+  Tile.Construction.Progress.ColoredOneStep.ColoredScript`;
+* `deliveryScriptLocal_of : DeliveryScript →
+  Tile.Construction.Progress.CaseNoHead.DeliveryScriptLocal`.
 
 Hence `colored_one_step_of_delivery` gives the ledger field from `DeliveryScript`.
 The finer split into a delivery half and a receiver half (paper §§3.1–3.2) needs
@@ -30,16 +32,23 @@ the CP2 role list `deliveryMoves` as a Lean definition; it is not assumed here. 
 set_option autoImplicit false
 namespace Tile.Construction.Intake.DeliveryScript
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Progress.FiniteEnvelope Tile.Construction.Platform.Semantics
+open Tile.Construction.Tower.History Tile.Construction.Passes.Cbp.Adm0
+open Tile.Construction.Progress.FiniteEnvelope Tile.Construction.Platform.Semantics
 open Tile.Construction.Progress.ColoredOneStep Tile.Construction.Progress.CaseNoHead
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 /-! ## 1. Prefix restriction of parent witnesses -/
 
@@ -100,7 +109,8 @@ structure DeliveryWitness (G : (simulator code hcode hseed).State) (y : Position
   pre : List (Position 3 × TileType 3 (GluePort String))
   side : Fin 4
   rest : List (Position 3 × TileType 3 (GluePort String))
-  edge : (Tile.Construction.Model.ServiceInstallLayout.incoming y side).1 = Position.translate e.step y
+  edge : (Tile.Construction.Model.ServiceInstallLayout.incoming y side).1 =
+      Position.translate e.step y
   head_vacant : G.1 (headSite code.tiles.length y side) = none
   head_cube : InCube code y (headSite code.tiles.length y side)
   stock : ∀ a ∈ (pre ++ [headEntry code.tiles.length y side]) ++ rest,
@@ -115,7 +125,8 @@ structure DeliveryWitness (G : (simulator code hcode hseed).State) (y : Position
   rest_cube : ∀ a ∈ rest, InCube code y a.1
   decodes : ∀ X : RawAssembly 3 (GluePort String), Configuration.IsSubconfiguration G.1 X →
     (∀ a ∈ (pre ++ [headEntry code.tiles.length y side]) ++ rest, X a.1 = some a.2) →
-    (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice X y = some t
+    (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice X y =
+        some t
 
 /-- OPEN, shared by `colored_one_step` (M3 §6) and M4 CaseNoHead (§2.1): at every
 Adm₀ certificate, every undecoded `y` and every decoded face neighbour `y + e`
@@ -149,23 +160,28 @@ theorem coloredScript_of_delivery (h : DeliveryScript code hcode hseed) :
 
 /-- The ledger field `colored_one_step` from the shared `DeliveryScript`. -/
 theorem colored_one_step_of_delivery
-    (hdelivery : ∀ (certificate : Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Certificate),
+    (hdelivery : ∀ (certificate :
+        Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Certificate),
       Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Valid certificate →
-      Tile.Construction.Passes.Cbp.RawCbp.SourcePrefixCorrect → Tile.Construction.Passes.Cbp.InstalledContracts.InstalledHeaderFacts →
+      Tile.Construction.Passes.Cbp.RawCbp.SourcePrefixCorrect →
+          Tile.Construction.Passes.Cbp.InstalledContracts.InstalledHeaderFacts →
       Tile.Construction.Platform.StaticContracts.InstalledCbp.LiveKeyTables →
       Tile.Construction.Platform.StaticContracts.InstalledCbp.HeaderClosures →
       Tile.Construction.Platform.StaticContracts.InstalledCbp.ResidueAbsorption →
-      Tile.Construction.Passes.Lift.LftCodebook.Codebook → Tile.Construction.Travel.RouteOK.TrvCodebook →
+      Tile.Construction.Passes.Lift.LftCodebook.Codebook →
+          Tile.Construction.Travel.RouteOK.TrvCodebook →
       ∀ (code : CanonicalTargetCode 2) (hcode : code.Valid)
         (_h1 : code.temperature = 1) (hseed : code.seed.length = 1),
       DeliveryScript code hcode hseed) :
     ∀ (certificate : Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Certificate),
       Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Valid certificate →
-      Tile.Construction.Passes.Cbp.RawCbp.SourcePrefixCorrect → Tile.Construction.Passes.Cbp.InstalledContracts.InstalledHeaderFacts →
+      Tile.Construction.Passes.Cbp.RawCbp.SourcePrefixCorrect →
+          Tile.Construction.Passes.Cbp.InstalledContracts.InstalledHeaderFacts →
       Tile.Construction.Platform.StaticContracts.InstalledCbp.LiveKeyTables →
       Tile.Construction.Platform.StaticContracts.InstalledCbp.HeaderClosures →
       Tile.Construction.Platform.StaticContracts.InstalledCbp.ResidueAbsorption →
-      Tile.Construction.Passes.Lift.LftCodebook.Codebook → Tile.Construction.Travel.RouteOK.TrvCodebook →
+      Tile.Construction.Passes.Lift.LftCodebook.Codebook →
+          Tile.Construction.Travel.RouteOK.TrvCodebook →
       ∀ (code : CanonicalTargetCode 2) (hcode : code.Valid)
         (_h1 : code.temperature = 1) (hseed : code.seed.length = 1),
       RelativeExtension code hcode hseed →

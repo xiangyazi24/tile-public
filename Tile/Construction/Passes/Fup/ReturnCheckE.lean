@@ -62,15 +62,15 @@ import all Init.Core
 # FUP return-route checks, parity `e` (BOARD P11)
 
 The whole-inventory route check `rawRouteCheck` of every return piece at
-parity `e`, all nine states (`Tile.Construction.Passes.Fup.RouteTables`, the source analysis geometry):
-the prefix with blockers `(31,1,0)`, `(31,8,6)`; every segment (east and
+parity `e`, all nine states (`Tile.Construction.Passes.Fup.RouteTables`, the source analysis
+geometry): the prefix with blockers `(31,1,0)`, `(31,8,6)`; every segment (east and
 west) with parent `(31,8,5)` and blocker `(-1,8,4)` (final) or `(-1,8,6)`
 (nonfinal); the head with parent `(-1,8,5)`, up to and including its last
-tile.  Pass `0` is proved from the generator (`Tile.Construction.Passes.Fup.TemplateTables`: the typed
-route blocks of `Tile.Construction.Passes.Lift.Lift1RouteJ`, their face law, and the pinned numbering; no receiver
-bucket is read; the walks are evaluated at the identity transition,
-`Tile.Construction.Passes.Fup.IdentityWalk`, without the transition table); every other pass is pass `0`
-with its rows shifted
+tile.  Pass `0` is proved from the generator (`Tile.Construction.Passes.Fup.TemplateTables`: the
+typed route blocks of `Tile.Construction.Passes.Lift.Lift1RouteJ`, their face law, and the pinned
+numbering; no receiver bucket is read; the walks are evaluated at the identity transition,
+`Tile.Construction.Passes.Fup.IdentityWalk`, without the transition table); every other pass is pass
+`0` with its rows shifted
 (`Tile.Construction.Passes.Fup.RouteShift`).
 -/
 
@@ -84,49 +84,62 @@ open Tile.Construction.Passes.Fup.Tables
 open Tile.Construction.Passes.Fup.RouteTables
 open Tile.Construction.Passes.Fup.RouteShift
 
-private theorem idSegWalk_e_ff : Tile.Construction.Passes.Fup.IdentityWalk.idSegWalk false false false = true := by
+private theorem idSegWalk_e_ff : Tile.Construction.Passes.Fup.IdentityWalk.idSegWalk false false
+    false = true := by
   decide +kernel
 
-private theorem segWalk_e_ff : Tile.Construction.Passes.Fup.TemplateTables.segWalkB false false false = true := by
+private theorem segWalk_e_ff : Tile.Construction.Passes.Fup.TemplateTables.segWalkB false false
+    false = true := by
   rw [Tile.Construction.Passes.Fup.IdentityWalk.segWalkB_eq]
   exact idSegWalk_e_ff
 
-private theorem idSegWalk_e_ft : Tile.Construction.Passes.Fup.IdentityWalk.idSegWalk false false true = true := by
+private theorem idSegWalk_e_ft : Tile.Construction.Passes.Fup.IdentityWalk.idSegWalk false false
+    true = true := by
   decide +kernel
 
-private theorem segWalk_e_ft : Tile.Construction.Passes.Fup.TemplateTables.segWalkB false false true = true := by
+private theorem segWalk_e_ft : Tile.Construction.Passes.Fup.TemplateTables.segWalkB false false
+    true = true := by
   rw [Tile.Construction.Passes.Fup.IdentityWalk.segWalkB_eq]
   exact idSegWalk_e_ft
 
-private theorem idSegWalk_e_tf : Tile.Construction.Passes.Fup.IdentityWalk.idSegWalk false true false = true := by
+private theorem idSegWalk_e_tf : Tile.Construction.Passes.Fup.IdentityWalk.idSegWalk false true
+    false = true := by
   decide +kernel
 
-private theorem segWalk_e_tf : Tile.Construction.Passes.Fup.TemplateTables.segWalkB false true false = true := by
+private theorem segWalk_e_tf : Tile.Construction.Passes.Fup.TemplateTables.segWalkB false true
+    false = true := by
   rw [Tile.Construction.Passes.Fup.IdentityWalk.segWalkB_eq]
   exact idSegWalk_e_tf
 
-private theorem idSegWalk_e_tt : Tile.Construction.Passes.Fup.IdentityWalk.idSegWalk false true true = true := by
+private theorem idSegWalk_e_tt : Tile.Construction.Passes.Fup.IdentityWalk.idSegWalk false true
+    true = true := by
   decide +kernel
 
-private theorem segWalk_e_tt : Tile.Construction.Passes.Fup.TemplateTables.segWalkB false true true = true := by
+private theorem segWalk_e_tt : Tile.Construction.Passes.Fup.TemplateTables.segWalkB false true
+    true = true := by
   rw [Tile.Construction.Passes.Fup.IdentityWalk.segWalkB_eq]
   exact idSegWalk_e_tt
 
-private theorem segWalk_e (east final : Bool) : Tile.Construction.Passes.Fup.TemplateTables.segWalkB false east final = true := by
+private theorem segWalk_e (east final : Bool) : Tile.Construction.Passes.Fup.TemplateTables.segWalkB
+    false east final = true := by
   cases east <;> cases final
   exacts [segWalk_e_ff, segWalk_e_ft, segWalk_e_tf, segWalk_e_tt]
 
-private theorem idPrefixWalk_e : Tile.Construction.Passes.Fup.IdentityWalk.idPrefixWalk false = true := by
+private theorem idPrefixWalk_e : Tile.Construction.Passes.Fup.IdentityWalk.idPrefixWalk false =
+    true := by
   decide +kernel
 
-private theorem prefixWalk_e : Tile.Construction.Passes.Fup.TemplateTables.prefixWalkB false = true := by
+private theorem prefixWalk_e : Tile.Construction.Passes.Fup.TemplateTables.prefixWalkB false =
+    true := by
   rw [Tile.Construction.Passes.Fup.IdentityWalk.prefixWalkB_eq]
   exact idPrefixWalk_e
 
-private theorem idHeadWalk_e : Tile.Construction.Passes.Fup.IdentityWalk.idHeadWalk false = true := by
+private theorem idHeadWalk_e : Tile.Construction.Passes.Fup.IdentityWalk.idHeadWalk false =
+    true := by
   decide +kernel
 
-private theorem headWalk_e : Tile.Construction.Passes.Fup.TemplateTables.headWalkB false = true := by
+private theorem headWalk_e : Tile.Construction.Passes.Fup.TemplateTables.headWalkB false =
+    true := by
   rw [Tile.Construction.Passes.Fup.IdentityWalk.headWalkB_eq]
   exact idHeadWalk_e
 

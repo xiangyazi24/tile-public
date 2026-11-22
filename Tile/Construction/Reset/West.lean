@@ -182,7 +182,8 @@ def westRole (p : Tile.Construction.Prefix.Q6serGen.Parity) (i : Fin 30) :
 /-- Decode and spell using the original numeric renderer. -/
 noncomputable def renderEntry (e : Tile.Construction.Chain.Chain.Entry) : PhysicalMove 3 String :=
   ((Tile.Construction.Chain.Chain.dec e).1,
-    GlueLift.liftTile Tile.Construction.FrameZero.String.labelName (Tile.Construction.Chain.Chain.dec e).2)
+    GlueLift.liftTile Tile.Construction.FrameZero.String.labelName
+        (Tile.Construction.Chain.Chain.dec e).2)
 
 noncomputable abbrev rawWest (p : Tile.Construction.Prefix.Q6serGen.Parity) (i : Fin 30) :
     PhysicalTile 3 String :=

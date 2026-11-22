@@ -394,7 +394,8 @@ theorem chain_of_mem {α : Type*} {R R' : α → α → Prop} {l : List α} (hc 
 theorem cleanPrefix_nodup (h : IsShield S P i j k) : (cleanPrefix h).Nodup :=
   (cutRoute_facts h).1.sublist (cleanPrefix_prefix h).sublist
 
-theorem cleanPrefix_chain (h : IsShield S P i j k) : (cleanPrefix h).IsChain (GraphEdge P i j k) := by
+theorem cleanPrefix_chain (h : IsShield S P i j k) :
+    (cleanPrefix h).IsChain (GraphEdge P i j k) := by
   obtain ⟨t, ht⟩ := cleanPrefix_prefix h
   have := (cutRoute_facts h).2.1
   rw [← ht] at this
@@ -484,7 +485,8 @@ theorem RouteConflict.fragile (htemperature : S.TemperatureOne) {h : IsShield S 
     {parent : Node 2 (GluePort Label)} {R : TypedWord 2 (GluePort Label)}
     (hc : RouteConflict h parent R) : FragilePath S P := by
   have hk := h.lt_len
-  rcases hc with ⟨z, W, hW, hWn, -, -, a, -, ha, hpos, hne⟩ | ⟨z, W, hW, hWn, -, -, b, -, hb, hpos, hne⟩
+  rcases hc with ⟨z, W, hW, hWn, -, -, a, -, ha, hpos, hne⟩ | ⟨z, W, hW, hWn, -, -, b, -, hb, hpos,
+      hne⟩
   · exact lastNode_fragile htemperature hW (by rw [hWn]; simp) (by omega) hpos hne
   · exact lastNode_fragile htemperature hW (by rw [hWn]; simp) (by omega) hpos hne
 

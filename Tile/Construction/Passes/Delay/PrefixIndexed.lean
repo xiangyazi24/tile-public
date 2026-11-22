@@ -18,7 +18,8 @@ set_option autoImplicit false
 namespace Tile.Construction.Passes.Delay.PrefixIndexed
 open Tile.ATAM Tile.Geometry Tile.Checker.TreeStock Tile.Checker.FiniteSingletonTrace
 open Tile.Construction.Passes.Delay.Control Tile.Construction.Passes.Delay.Core
-open Tile.Construction.Passes.Delay.StructuralRouteGeometry Tile.Construction.Passes.Delay.StructuralRoutePrefix
+open Tile.Construction.Passes.Delay.StructuralRouteGeometry
+open Tile.Construction.Passes.Delay.StructuralRoutePrefix
 open Tile.Construction.Passes.Delay.StageGeometry Tile.Construction.Passes.Fan.StructuralGuide
 open Tile.Construction.Passes.Delay.PrefixGeometry Tile.Construction.Passes.Delay.PrefixAdjacency
 open Tile.Construction.Passes.Delay.PrefixReceivers Tile.Construction.Passes.Delay.IndexedRoute
@@ -104,20 +105,24 @@ theorem predecessor_occupied (μ : Mode) (p : Parity) (s : DState)
     nbr (pointPosition (point (prefixPoints 31 0 (keyOf s)) i))
       (prefixIncoming (keyOf s) i) ∈ prefixOccupied μ p s i.val := by
   by_cases hz : i.val = 0
-  · have hh := Tile.Construction.Passes.Delay.StructuralRouteEntry.prefixPoints_head 31 0 (keyOf s) hlive
+  · have hh := Tile.Construction.Passes.Delay.StructuralRouteEntry.prefixPoints_head 31 0 (keyOf s)
+      hlive
     have hpoint : point (prefixPoints 31 0 (keyOf s)) i = (31,2,0) := by
-      have hzero : 0 < (prefixPoints 31 0 (keyOf s)).length := by change 0 < count s; have := i.isLt; omega
+      have hzero : 0 < (prefixPoints 31 0 (keyOf s)).length := by
+          change 0 < count s; have := i.isLt; omega
       rw [List.head?_eq_getElem?,List.getElem?_eq_getElem hzero] at hh
       simpa [point,hz] using hh
     have hp : nbr (pointPosition (point (prefixPoints 31 0 (keyOf s)) i))
         (prefixIncoming (keyOf s) i) = pos 31 1 0 := by
       simp only [prefixIncoming,prior,hz,if_pos rfl,hpoint]
       funext j
-      fin_cases j <;> simp [pointPosition,toward,nbr,Position.translate_apply,Direction.step,pos,ym,Tile.Geometry.AxisSign.coefficient]
+      fin_cases j <;> simp [pointPosition,toward,nbr,Position.translate_apply,Direction.step,pos,ym,
+          Tile.Geometry.AxisSign.coefficient]
     rw [hp]
     exact Finset.mem_union_left _ (Finset.mem_singleton_self _)
   · have hj : i.val-1+1 = i.val := by omega
-    have hg := internal_geometry s ⟨i.val-1,by omega⟩ (by change i.val-1+1 < count s; have := i.isLt; omega)
+    have hg := internal_geometry s ⟨i.val-1,by omega⟩ (by change i.val-1+1 < count s; have :=
+                                                            i.isLt; omega)
     have he : (⟨i.val-1+1,by omega⟩ : Fin (count s)) = i := Fin.ext hj
     rw [he] at hg
     rw [hg.2,←hg.1,nbr_nbr_opposite]

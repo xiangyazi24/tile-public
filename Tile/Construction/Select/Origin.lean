@@ -81,8 +81,8 @@ simulator world, and identifies the result with the already-proved station cell
   length and radius).
 * `gSel D b d len p`: the world cell of a driver-frame SELECT position `p`, placed on
   side `d` of block `b` of `D`'s R5 code.
-* `rotQn_eq_rotatePosition`: `Tile.Construction.Select.Sites.rotQn` (built by iterating the same quarter
-  turn `rotQ = QT.rho` that generates `QT.rhoPow`) agrees with `QT.rhoPow` exactly, for
+* `rotQn_eq_rotatePosition`: `Tile.Construction.Select.Sites.rotQn` (built by iterating the same
+  quarter turn `rotQ = QT.rho` that generates `QT.rhoPow`) agrees with `QT.rhoPow` exactly, for
   every side `d : Fin 4` — **no `4 - d` correction is needed**. (See the correction note
   below; the `4 - d` worry in the task plan concerns a different, directly-indexed
   `qt : Fin 4 → QuarterTurn`, not `rotQn`.)
@@ -93,15 +93,15 @@ simulator world, and identifies the result with the already-proved station cell
 ## Correction to the §0b plan
 
 §0b worried that "odd frames may need `rhoPow (4 - d)`", citing
-`Tile.Construction.Seed.Inventory.qt_eq_rhoPow` covering only frames 0 and 2.  That citation is about an
-unrelated map: `Tile.Construction.Seed.MacroSeedValid.qt : Fin 4 → QuarterTurn` sends `d` to the *literal*
-constructor of index `d` (`0 ↦ .zero, 1 ↦ .one, 2 ↦ .two, 3 ↦ .three`), which disagrees
-with `QT.rhoPow d` at the odd indices (`R5AllCodeSeedStockOddRoots.odd_geometry` :
+`Tile.Construction.Seed.Inventory.qt_eq_rhoPow` covering only frames 0 and 2.  That citation is
+about an unrelated map: `Tile.Construction.Seed.MacroSeedValid.qt : Fin 4 → QuarterTurn` sends `d`
+to the *literal* constructor of index `d` (`0 ↦ .zero, 1 ↦ .one, 2 ↦ .two, 3 ↦ .three`), which
+disagrees with `QT.rhoPow d` at the odd indices (`R5AllCodeSeedStockOddRoots.odd_geometry` :
 `qt 1 = rhoPow 3`, `qt 3 = rhoPow 1`), because `rhoPow` is built by *iterating* `QT.rho`
 (`rhoPow 0 = .zero, 1 = .three, 2 = .two, 3 = .one`) rather than indexing directly.
 
-`Tile.Construction.Select.Sites.rotQn d p := rotQ^[d % 4] p` is also built by *iterating* `rotQ`, and
-`rotQ = (QuarterTurn.rotatePosition .three ·)` is exactly `QT.rho.rotatePosition`
+`Tile.Construction.Select.Sites.rotQn d p := rotQ^[d % 4] p` is also built by *iterating* `rotQ`,
+and `rotQ = (QuarterTurn.rotatePosition .three ·)` is exactly `QT.rho.rotatePosition`
 (`QT.rho := .three`; `rotQ p = (p 1, -(p 0), p 2) = QuarterTurn.rotatePosition .three p`).
 So `rotQn` and `rhoPow` are built from the *same* generator by the *same* iteration, and
 `rotQn d p = (rhoPow d).rotatePosition p` holds on the nose, with no reindexing, for

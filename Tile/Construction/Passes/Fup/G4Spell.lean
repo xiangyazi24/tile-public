@@ -65,17 +65,22 @@ The FUP{side} name of code `i` is the construction's spelling of the label the c
 
   `labelNameG side i := Tile.Construction.Passes.Fup.TypedFamily.fupSpell side (dec i)`.
 
-`FupSpellingData` (the 254 blocks of pinned names and their order certificates) and `tailName` are not read.
+`FupSpellingData` (the 254 blocks of pinned names and their order certificates) and `tailName` are
+not read.
 
-* **Shape** (`labelNameG_eq`): FAN's two launch codes `7884`/`7885` (`enc (.fan p)`) keep the FAN namespace
-  (`fanEvenG`/`fanOddG`, as `Tile.Construction.Passes.Fup.String.fanEven`/`fanOdd`); every other code is `fupPrefixG side ++ tailG i`,
-  `tailG i := tailT (dec i)`.  This is `Tile.Construction.Passes.Fup.String.labelName`'s shape with `tailName` replaced by `tailG` and the
-  numerals `4574`/`4611` by `7884`/`7885`, so the consumers that unfold `labelName` keep their proofs.
-* **Every decoded code is a family member** (`dec_fam`): `dec c = toLab f` for some `f : Fam`, block by block from
-  the decoders (`rdrOf`, `fixOf`, `prvOf`, `termOf`, `routeOf` by its branch lemmas), no label list read.
-* **Injectivity** (`labelNameG_injective`): the namespaces separate FAN from FUP (`apart_ne`), and on the FUP
-  codes `tailG a = tailG b` gives the same family member (`Tile.Construction.Passes.Fup.G4SpellInj.spellFam_injective`, the grammar lemma
-  G4-d), hence `dec a = dec b`, hence `a = b` (`enc_dec`).
+* **Shape** (`labelNameG_eq`): FAN's two launch codes `7884`/`7885` (`enc (.fan p)`) keep the FAN
+  namespace (`fanEvenG`/`fanOddG`, as `Tile.Construction.Passes.Fup.String.fanEven`/`fanOdd`); every
+  other code is `fupPrefixG side ++ tailG i`, `tailG i := tailT (dec i)`.  This is
+  `Tile.Construction.Passes.Fup.String.labelName`'s shape with `tailName` replaced by `tailG` and
+  the numerals `4574`/`4611` by `7884`/`7885`, so the consumers that unfold `labelName` keep their
+  proofs.
+* **Every decoded code is a family member** (`dec_fam`): `dec c = toLab f` for some `f : Fam`, block
+  by block from the decoders (`rdrOf`, `fixOf`, `prvOf`, `termOf`, `routeOf` by its branch lemmas),
+  no label list read.
+* **Injectivity** (`labelNameG_injective`): the namespaces separate FAN from FUP (`apart_ne`), and
+  on the FUP codes `tailG a = tailG b` gives the same family member
+  (`Tile.Construction.Passes.Fup.G4SpellInj.spellFam_injective`, the grammar lemma G4-d), hence `dec
+  a = dec b`, hence `a = b` (`enc_dec`).
 
 Plain file, not imported by `Tile` (the consumers move in step 4).
 -/

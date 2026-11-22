@@ -7,7 +7,8 @@ Authors: Xiang Huang
 Checked 2026-11-11 (controller, realplane stage): 105 theorems, standard axioms.
 
 File: Tile/MW17/Errata/LatentRail.lean
-the source analysis repair of the source analysis; source dependencies at xiangyazi24/tile, 972752c66.
+the source analysis repair of the source analysis; source dependencies at xiangyazi24/tile,
+972752c66.
 
 A fixed six-type, temperature-one family refutes the repaired-order,
 shape-only version of MW17 Theorem 6.1 (ext. 1765-1768).

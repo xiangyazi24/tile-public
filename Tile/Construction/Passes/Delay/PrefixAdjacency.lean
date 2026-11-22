@@ -184,24 +184,30 @@ theorem polyline_last (xs : List Pt) (h : List.IsChain Aligned xs) :
 /-- A nonfinal excursion's symbolic corners are aligned, including the
 optional first-pass detour. No held-bit cases are needed. -/
 theorem continuing_aligned (v : Int) (bit first : Bool) :
-    List.IsChain Aligned (Tile.Construction.Passes.Delay.StructuralRouteGeometry.excursionCorners 31 0 v bit first false) := by
+    List.IsChain Aligned (Tile.Construction.Passes.Delay.StructuralRouteGeometry.excursionCorners 31
+        0 v bit first false) := by
   by_cases hf : first = true
-  · simp [Tile.Construction.Passes.Delay.StructuralRouteGeometry.excursionCorners, hf, List.isChain_cons_cons, Aligned]
-  · simp [Tile.Construction.Passes.Delay.StructuralRouteGeometry.excursionCorners, hf, List.isChain_cons_cons, Aligned]
+  · simp [Tile.Construction.Passes.Delay.StructuralRouteGeometry.excursionCorners, hf,
+      List.isChain_cons_cons, Aligned]
+  · simp [Tile.Construction.Passes.Delay.StructuralRouteGeometry.excursionCorners, hf,
+      List.isChain_cons_cons, Aligned]
 
 /-- The nonfinal excursion joins the common reset tail at its height-one
 endpoint; dropping the shared endpoint preserves unit adjacency. -/
 theorem continuing_chain (v : Int) (bit first : Bool) :
     List.IsChain Adjacent
-      (polyline (Tile.Construction.Passes.Delay.StructuralRouteGeometry.excursionCorners 31 0 v bit first false) ++
+      (polyline (Tile.Construction.Passes.Delay.StructuralRouteGeometry.excursionCorners 31 0 v bit
+          first false) ++
        (Tile.Construction.Passes.Delay.StructuralRouteGeometry.tailPoints 31 0 true).drop 1) := by
   have he := polyline_chain _ (continuing_aligned v bit first)
-  have ht : List.IsChain Adjacent (Tile.Construction.Passes.Delay.StructuralRouteGeometry.tailPoints 31 0 true) := by
+  have ht : List.IsChain Adjacent (Tile.Construction.Passes.Delay.StructuralRouteGeometry.tailPoints
+      31 0 true) := by
     apply polyline_chain
     simp [List.isChain_cons_cons, Aligned]
   apply he.append (ht.drop 1)
   have hl := polyline_last _ (continuing_aligned v bit first)
-  have hc : (Tile.Construction.Passes.Delay.StructuralRouteGeometry.excursionCorners 31 0 v bit first false).getLast? =
+  have hc : (Tile.Construction.Passes.Delay.StructuralRouteGeometry.excursionCorners 31 0 v bit
+      first false).getLast? =
       some (31,2,1) := by
     by_cases hf : first = true <;>
       simp [Tile.Construction.Passes.Delay.StructuralRouteGeometry.excursionCorners, hf]
@@ -210,7 +216,8 @@ theorem continuing_chain (v : Int) (bit first : Bool) :
   intro x hx y hy
   have hx' : (31,2,1) = x := by simpa using hx
   have hy' : (31,2,2) = y := by
-    simpa [Tile.Construction.Passes.Delay.StructuralRouteGeometry.tailPoints, polyline, axisSegment, List.range_succ_eq_map] using hy
+    simpa [Tile.Construction.Passes.Delay.StructuralRouteGeometry.tailPoints, polyline, axisSegment,
+        List.range_succ_eq_map] using hy
   subst x; subst y
   norm_num [Adjacent]
 
@@ -218,9 +225,11 @@ theorem continuing_chain (v : Int) (bit first : Bool) :
 deposit height. No phase or height is specialized. -/
 theorem final_excursion_chain (v : Int) :
     List.IsChain Adjacent
-      (polyline (Tile.Construction.Passes.Delay.StructuralRouteGeometry.excursionCorners 31 0 v true false true)) := by
+      (polyline (Tile.Construction.Passes.Delay.StructuralRouteGeometry.excursionCorners 31 0 v true
+          false true)) := by
   apply polyline_chain
-  simp [Tile.Construction.Passes.Delay.StructuralRouteGeometry.excursionCorners, List.isChain_cons_cons, Aligned]
+  simp [Tile.Construction.Passes.Delay.StructuralRouteGeometry.excursionCorners,
+      List.isChain_cons_cons, Aligned]
 
 /-- A unit coordinate edge has the expected physical neighbor and the
 opposite receiving face. This connects symbolic walks to route checking. -/
@@ -256,25 +265,32 @@ theorem adjacent_geometry (a b : Pt) (h : Adjacent a b) :
 invariant removes the only potentially diagonal source corner pair. -/
 theorem prefixPoints_chain (s : Tile.Construction.Passes.Delay.Control.DState) :
     List.IsChain Adjacent
-      (Tile.Construction.Passes.Delay.StructuralRouteGeometry.prefixPoints 31 0 (Tile.Construction.Passes.Delay.Control.keyOf s)) := by
+      (Tile.Construction.Passes.Delay.StructuralRouteGeometry.prefixPoints 31 0
+          (Tile.Construction.Passes.Delay.Control.keyOf s)) := by
   cases hk : Tile.Construction.Passes.Delay.Control.keyOf s with
   | dormant => exact .nil
   | idle ph =>
     apply polyline_chain
     simp [List.isChain_cons_cons, Aligned]
   | deposit ph bit first final =>
-    have hc := Tile.Construction.Passes.Delay.StageGeometry.keyOf_deposit_conditions s ph bit first final hk
+    have hc := Tile.Construction.Passes.Delay.StageGeometry.keyOf_deposit_conditions s ph bit first
+        final hk
     by_cases hf : final = true
     · obtain ⟨hb,hfirst⟩ := hc.2.2.2 hf
       subst final; subst bit; subst first
       simpa only [Tile.Construction.Passes.Delay.StructuralRouteGeometry.prefixPoints, ↓reduceIte,
-        Tile.Construction.Passes.Delay.StructuralRouteGeometry.excursionPoints, polyline_cleanCorners] using
-          final_excursion_chain (Tile.Construction.Passes.Delay.StructuralRouteGeometry.depositOffset ph)
+        Tile.Construction.Passes.Delay.StructuralRouteGeometry.excursionPoints,
+            polyline_cleanCorners] using
+          final_excursion_chain
+              (Tile.Construction.Passes.Delay.StructuralRouteGeometry.depositOffset ph)
     · have hf' : final = false := Bool.eq_false_iff.mpr hf
       subst final
-      simpa only [Tile.Construction.Passes.Delay.StructuralRouteGeometry.prefixPoints, Bool.false_eq_true, ↓reduceIte,
-        Tile.Construction.Passes.Delay.StructuralRouteGeometry.excursionPoints, polyline_cleanCorners] using
-          continuing_chain (Tile.Construction.Passes.Delay.StructuralRouteGeometry.depositOffset ph) bit first
+      simpa only [Tile.Construction.Passes.Delay.StructuralRouteGeometry.prefixPoints,
+          Bool.false_eq_true, ↓reduceIte,
+        Tile.Construction.Passes.Delay.StructuralRouteGeometry.excursionPoints,
+            polyline_cleanCorners] using
+          continuing_chain (Tile.Construction.Passes.Delay.StructuralRouteGeometry.depositOffset ph)
+              bit first
 
 #print axioms axisSegment_chain
 #print axioms axisSegment_last

@@ -47,7 +47,8 @@ def frameKey (j : Fin 4) : PhysicalTile 3 String :=
 def family (j : Fin 4) : Tile.Construction.Family.Family String :=
   Tile.Construction.Frames.Frozen.family j (Tile.Construction.Family.Family.ofList [sourceKey j])
 
-theorem sourceKey_zero : sourceKey (0 : Fin 4) = Tile.Construction.Family.FamiliesSmall.bgateKey := by
+theorem sourceKey_zero : sourceKey (0 : Fin 4) =
+    Tile.Construction.Family.FamiliesSmall.bgateKey := by
   rfl
 
 theorem sourceKey_input (j : Fin 4) :
@@ -70,7 +71,8 @@ theorem frameKey_launch (j : Fin 4) :
 
 theorem stock_family (j : Fin 4) :
     (family j).stock = {frameKey j} := by
-  rw [family, Tile.Construction.Frames.Frozen.stock_family, Tile.Construction.Family.Family.stock_ofList]
+  rw [family, Tile.Construction.Frames.Frozen.stock_family,
+      Tile.Construction.Family.Family.stock_ofList]
   simp [frameKey]
 
 #print axioms sourceKey_zero

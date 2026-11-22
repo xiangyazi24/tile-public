@@ -17,16 +17,25 @@ ranks and every atom of their actual Commit decorations.
 set_option autoImplicit false
 namespace Tile.Construction.Tower.Sites
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource Tile.Construction.Prefix.DecoderWitness
-open Tile.Construction.Tower.RecordReindex Tile.Construction.Tower.RecipeReindex Tile.Construction.Tower.HseKeptMaterials SourceMaterial
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource
+open Tile.Construction.Prefix.DecoderWitness
+open Tile.Construction.Tower.RecordReindex Tile.Construction.Tower.RecipeReindex
+open Tile.Construction.Tower.HseKeptMaterials SourceMaterial
 open Classical
 noncomputable section
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
 private theorem outgoing_handoff_bound (r : Occurrence) {target : HandoffTarget}
@@ -86,7 +95,8 @@ theorem writer_unbound_lvl {target : Stage code} {need : Need}
   | dispatchPrevious root phase need writer previous =>
     simp only [Recipe.writer,Option.some.injEq] at hw; subst hw
     change T.hgt writer.owner = T.hgt root.word.sender
-    rw [Tile.Construction.Progress.OwnerDescent.dispatch_owner_root,Tile.Construction.Passes.Cbp.MaterialStep.precedes_root previous]
+    rw [Tile.Construction.Progress.OwnerDescent.dispatch_owner_root,
+        Tile.Construction.Passes.Cbp.MaterialStep.precedes_root previous]
   | selectPhaseZero root phase need zero final choice writer allowed word owner =>
     simp only [Recipe.writer,Option.some.injEq] at hw; subst hw
     cases writer with
@@ -98,7 +108,8 @@ theorem writer_unbound_lvl {target : Stage code} {need : Need}
   | fanOutgoing context frame need gate writer root live bay source word kind nativeFrame allowed =>
     simp only [Recipe.writer,Option.some.injEq] at hw; subst hw
     change T.hgt writer.owner = T.hgt context.word.sender
-    rw [Tile.Construction.Progress.OwnerDescent.dispatch_owner_root,Tile.Construction.Passes.Cbp.MaterialStep.fanWriter_root allowed,word]
+    rw [Tile.Construction.Progress.OwnerDescent.dispatch_owner_root,
+        Tile.Construction.Passes.Cbp.MaterialStep.fanWriter_root allowed,word]
     rfl
   | outgoing context frame need gate writer target last sameSource =>
     simp only [Recipe.writer,Option.some.injEq] at hw; subst hw
@@ -110,7 +121,8 @@ theorem writer_unbound_lvl {target : Stage code} {need : Need}
     rw [Tile.Construction.Progress.OwnerDescent.handoff_sender target,source]
     rcases writer with ⟨ref,parent,wsource,frame',fe,nw,idx,ch,ce⟩
     cases wsource <;> simp only [DelayWriter] at allowed <;>
-      first | exact allowed.elim | (obtain ⟨h,-⟩ := allowed; simp only [SourcePiece.context,DelayRun.word,h])
+      first | exact allowed.elim | (obtain ⟨h,-⟩ := allowed; simp only
+                                      [SourcePiece.context,DelayRun.word,h])
 
 section Material
 variable (y : T.LH.NonseedOccurrence) {Tg : Stage code}
@@ -132,7 +144,8 @@ private theorem material_decoration_good {entry : T.Occ (T.NY y)} {own : Positio
     (r : RegisteredEarlier (T.cs (T.NY y)).ancestry entry own src)
     (hneed : ∀ z, T.RegNeed r z → T.CNeed _ (T.XY y) z entry) :
     ∀ dc, r.decoration = .represented dc → ∀ cell mem,
-      Tile.Construction.Tower.BindingReindex.RefGood (T.Good (T.NY y) entry) (commitAtom dc cell mem).ref := by
+      Tile.Construction.Tower.BindingReindex.RefGood (T.Good (T.NY y) entry)
+          (commitAtom dc cell mem).ref := by
   intro dc hd cell mem
   cases hr : (commitAtom dc cell mem).ref with
   | seed q => trivial
@@ -157,13 +170,15 @@ private def registeredMaterialL {entry : T.Occ (T.NY y)} {own own' : Position 2}
   earlier := by
     rw [T.rank_occL,T.rank_occL]
     exact T.g_edge (T.edge_of_cneed (T.lsite y).2 (hneed _ (Or.inl rfl)))
-  decoration := Tile.Construction.Tower.HseKeptAncestry.castDecoration (by rw [← hs,owner_reindex]) ho
+  decoration := Tile.Construction.Tower.HseKeptAncestry.castDecoration (by rw [← hs,owner_reindex])
+      ho
     (Tile.Construction.Tower.PointedReindex.decoration_reindex (T.good_lookup (T.NY y) entry)
       (T.good_lt (T.NY y) entry) (T.rank_occL _ entry) r.decoration
       (T.material_decoration_good y r hneed))
 
 private theorem writer_material_source (i : Fin (needs hcode hseed Tg).length)
-    {src : AuthSource code hcode hseed} (hs : ((T.chosenMaterial y hT).recipe i).writer = some src) :
+    {src : AuthSource code hcode hseed} (hs : ((T.chosenMaterial y hT).recipe i).writer =
+        some src) :
     (T.regL (T.occL _ (((T.chosenMaterial y hT).realized i).writer src hs).occurrence)).source =
       AuthSource.reindex (T.g (T.NY y)) src := by
   let r := ((T.chosenMaterial y hT).realized i).writer src hs
@@ -210,7 +225,8 @@ private def realizedMaterialL (i : Fin (needs hcode hseed Tg).length) :
     (fun z hz => ⟨Tg,hT,rfl,i,Or.inl ⟨_,_,hz⟩⟩)
     (T.writer_material_source y hT i _) (writer_get_eq hs) (owner_reindex _ _).symm
   auxiliary src hs := T.registeredMaterialL y
-    (((T.chosenMaterial y hT).realized i).auxiliary (choose (aux_exists hs)) (choose_spec (aux_exists hs)).1)
+    (((T.chosenMaterial y hT).realized i).auxiliary (choose (aux_exists hs))
+        (choose_spec (aux_exists hs)).1)
     (fun z hz => ⟨Tg,hT,rfl,i,Or.inr ⟨_,_,hz⟩⟩)
     (T.aux_material_source y hT i _) (choose_spec (aux_exists hs)).2 (owner_reindex _ _).symm
 
@@ -240,7 +256,8 @@ def entryMaterialL : EntryMaterial T.ancL y (Stage.reindex (T.g (T.NY y)) Tg) wh
       exact (T.g_edge hedge).le
   recipe i := castNeed (get_cast_eq' (needs_reindex (T.g (T.NY y)) Tg) i)
     (Recipe.reindex (T.g (T.NY y))
-      ((T.chosenMaterial y hT).recipe (Fin.cast (congrArg List.length (needs_reindex (T.g (T.NY y)) Tg)) i)))
+      ((T.chosenMaterial y hT).recipe (Fin.cast (congrArg List.length
+          (needs_reindex (T.g (T.NY y)) Tg)) i)))
   realized i := castRealized (get_cast_eq' (needs_reindex (T.g (T.NY y)) Tg) i)
     (T.realizedMaterialL y hT (Fin.cast (congrArg List.length (needs_reindex (T.g (T.NY y)) Tg)) i))
 

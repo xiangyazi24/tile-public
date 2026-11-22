@@ -169,12 +169,14 @@ import all Init.Data.Nat.Basic
 /-!
 # The native seed certificate (BOARD input 8) and the static half of `SeedDemandIntake` (13b)
 
-Target: `R5WorldProducer.R5SeedCerts` (in the extended form `Tile.Construction.Seed.Input.R5SeedCertsR5`) for
-the native objects `D = nD code hcode hseed scalePred decoder` (the all-code native seed data),
-`P = R5ResidualsAssembly.nativeParams … = nativeR5ParamsStatic …` and the seed data
-`r5SeedData … nativeSeedPub`, following the static / family / protocol split of an earlier analysis.
+Target: `R5WorldProducer.R5SeedCerts` (in the extended form
+`Tile.Construction.Seed.Input.R5SeedCertsR5`) for the native objects `D = nD code hcode hseed
+scalePred decoder` (the all-code native seed data), `P = R5ResidualsAssembly.nativeParams … =
+nativeR5ParamsStatic …` and the seed data `r5SeedData … nativeSeedPub`, following the static /
+family / protocol split of an earlier analysis.
 
-## Static fields proved here (every valid singleton code, every `n`, scale, decoder; keys `nativeKP n`)
+## Static fields proved here (every valid singleton code, every `n`, scale, decoder; keys `nativeKP
+n`)
 
 * `hcen` (`native_hcen`), `hcentre` (`native_hcentre`), `hseedPos` (`native_hseedPos`);
 * `hclaim` (`native_hclaim`): the native seed table names only `sourceCentre`, whose `zm` face
@@ -186,17 +188,17 @@ the native objects `D = nD code hcode hseed scalePred decoder` (the all-code nat
 * **the exact seed frontier, cell form** (`native_seed_frontier`): every move enabled at the
   native seed is at `readerCell n y₀ s` for an emitted side `s` (`r5Mask (sideIdx s)`).
   Proof: a positive bond into a seed-vacant cell is a residue gate's `zp` face
-  (`fullM_exposed_at`, the location-tracking form of `Tile.Construction.Seed.RootedNative.fullM_exposed`,
-  via `res_closed_at`), and the gate's `zp` neighbour of branch `k` is
-  `readerCell n y₀ (sideIdx k)` (`port_eq_readerCell`, coordinate geometry with
-  `halfScale = 17 hz + 170`).  The tile placed there is not needed: `seed_moves` only uses the
-  cell (`r5SeedCerts_of_cells` replaces `R5SeedCertsR5.r5SeedCerts_of`'s `entryTile`/`hfront`
-  by this cell frontier);
+  (`fullM_exposed_at`, the location-tracking form of
+  `Tile.Construction.Seed.RootedNative.fullM_exposed`, via `res_closed_at`), and the gate's `zp`
+  neighbour of branch `k` is `readerCell n y₀ (sideIdx k)` (`port_eq_readerCell`, coordinate
+  geometry with `halfScale = 17 hz + 170`).  The tile placed there is not needed: `seed_moves` only
+  uses the cell (`r5SeedCerts_of_cells` replaces `R5SeedCertsR5.r5SeedCerts_of`'s
+  `entryTile`/`hfront` by this cell frontier);
 * 13b static half (`rawDemand_seed_active`): a target `RawDemand` at the singleton represented
   seed is at `destination (y₀, s)` for an emitted side `s`, through the code's binding table
-  (`Tile.Construction.Select.CarriedWordSelection.takeable_iff_mem_bindingSet`); `seedDemandIntake_of` /
-  `native_seedDemandIntake` then reduce `SeedDemandIntake` to the family fact that a
-  pre-delivered intake owes a move at its start phase.
+  (`Tile.Construction.Select.CarriedWordSelection.takeable_iff_mem_bindingSet`);
+  `seedDemandIntake_of` / `native_seedDemandIntake` then reduce `SeedDemandIntake` to the family
+  fact that a pre-delivered intake owes a move at its start phase.
 
 ## Static producers still open (stated, not assumed silently)
 
@@ -246,14 +248,15 @@ open Tile.Construction.Seed.MacroSeedBranch (branchTemplates headFix tdnTemplate
 open Tile.Construction.Seed.MacroSeedValid
 open Tile.Construction.Seed.RootedNative
 
-/-- **Residue closure, with the port located** (`Tile.Construction.Seed.RootedNative.res_closed` plus the
-position of the port face: it is the column gate cell `gateCell (resOrigin n)`).  A nonblank face of a residue cell points at a residue cell,
-or is the gate's `zp` port face (label `portCode`), or is the head's `zm` face (pointing at
-the riser top `(Xb, Yb, 6)`). -/
+/-- **Residue closure, with the port located** (`Tile.Construction.Seed.RootedNative.res_closed`
+plus the position of the port face: it is the column gate cell `gateCell (resOrigin n)`).  A
+nonblank face of a residue cell points at a residue cell, or is the gate's `zp` port face (label
+`portCode`), or is the head's `zm` face (pointing at the riser top `(Xb, Yb, 6)`). -/
 theorem res_closed_at (n : ℕ) (w : List Bool) (hw : w ≠ []) {c : SeedCell 3 ℕ}
     (hc : c ∈ resM n w) {d : Direction 3} {a : ℕ} (ha : c.tile d = some a) :
     Position.translate d.step c.position ∈ resPos n w ∨
-      (c.position = gateCell (resOrigin n) ∧ d = dirOf 5 ∧ a = Tile.Construction.Seed.ColumnsTdn.portCode) ∨
+      (c.position = gateCell (resOrigin n) ∧ d = dirOf 5 ∧ a =
+          Tile.Construction.Seed.ColumnsTdn.portCode) ∨
       Position.translate d.step c.position = pos (laneX n) (laneY n) 6 := by
   obtain ⟨i, hi, e, he, rfl⟩ := mem_seedManifest.mp hc
   have he' : e ∈ (colTemplate tdnTemplates w i).map headFix := he
@@ -270,14 +273,18 @@ theorem res_closed_at (n : ℕ) (w : List Bool) (hw : w ≠ []) {c : SeedCell 3 
     obtain ⟨hx, hy, hz, h4⟩ := hh
     have hi0 : i = 0 := by
       by_contra hne
-      have := Tile.Construction.Seed.Columns.colTemplate_lo Tile.Construction.Seed.ColumnsTdn.templates_checks w hne e0 he0
+      have := Tile.Construction.Seed.Columns.colTemplate_lo
+          Tile.Construction.Seed.ColumnsTdn.templates_checks w hne e0 he0
       omega
     subst hi0
     rw [hdk, h4, Tile.Construction.Seed.Columns.translate_step_cellPos' (by norm_num)]
     funext j
     fin_cases j <;>
-      simp [resOrigin, Tile.Construction.Seed.Columns.pos, Tile.Construction.Seed.MacroSeedCensus.pos, hx, hy, hz,
-        Tile.Construction.Seed.MacroSeedLane.laneX_eq, Tile.Construction.Seed.MacroSeedLane.laneY_eq, Tile.Construction.Seed.Columns.dx, Tile.Construction.Seed.Columns.dy,
+      simp [resOrigin, Tile.Construction.Seed.Columns.pos,
+          Tile.Construction.Seed.MacroSeedCensus.pos, hx, hy, hz,
+        Tile.Construction.Seed.MacroSeedLane.laneX_eq,
+            Tile.Construction.Seed.MacroSeedLane.laneY_eq, Tile.Construction.Seed.Columns.dx,
+            Tile.Construction.Seed.Columns.dy,
         Tile.Construction.Seed.Columns.dz] <;> ring
   · have hcode : (headFix e0).code k = e0.code k := headFix_code e0 hh
     have ha0 : e0.tile d = some a := by
@@ -286,14 +293,17 @@ theorem res_closed_at (n : ℕ) (w : List Bool) (hw : w ≠ []) {c : SeedCell 3 
       change decodePort (e0.code (dirIndex d)) = some a
       rw [← hk_def]
       exact ha
-    have hraw := Tile.Construction.Seed.Columns.raw_cellPos Tile.Construction.Seed.ColumnsTdn.templates_checks (resOrigin n) w hi he0
+    have hraw := Tile.Construction.Seed.Columns.raw_cellPos
+        Tile.Construction.Seed.ColumnsTdn.templates_checks (resOrigin n) w hi he0
     by_cases hocc : (seedManifest tdnTemplates (resOrigin n) w).raw
         (Position.translate d.step (cellPos (resOrigin n) i e0)) = none
-    · obtain ⟨hg, hd5⟩ := Tile.Construction.Seed.Columns.seedManifest_exposed Tile.Construction.Seed.ColumnsTdn.templates_checks
+    · obtain ⟨hg, hd5⟩ := Tile.Construction.Seed.Columns.seedManifest_exposed
+        Tile.Construction.Seed.ColumnsTdn.templates_checks
         (resOrigin n) w Tile.Construction.Seed.ColumnsTdn.templates_exposed hraw ha0 hocc
       right; left
       refine ⟨hg, hd5, ?_⟩
-      obtain ⟨t, ht, ht5⟩ := Tile.Construction.Seed.Columns.seedManifest_gate Tile.Construction.Seed.ColumnsTdn.templates_checks
+      obtain ⟨t, ht, ht5⟩ := Tile.Construction.Seed.Columns.seedManifest_gate
+          Tile.Construction.Seed.ColumnsTdn.templates_checks
         (resOrigin n) w Tile.Construction.Seed.ColumnsTdn.templates_exposed hw
       rw [← hg, hraw] at ht
       have hte : e0.tile = t := Option.some.inj ht
@@ -309,11 +319,12 @@ theorem res_closed_at (n : ℕ) (w : List Bool) (hw : w ≠ []) {c : SeedCell 3 
       exact hmem
 
 
-/-- **Whole-seed exposure, with the exposed cell located** (`Tile.Construction.Seed.RootedNative.fullM_exposed`
-plus the position: the exposed face is the `zp` face of the residue gate of a productive side
-`k`, at `move (qt k) (vOff n y₀) (gateCell (resOrigin n))`).  In the emitted manifest, a nonblank face pointing at a
-vacant cell is a `zp` face carrying `ι (portCode, sideIdx k)` for a productive side `k`
-(branch `k` is tagged by the side `sideIdx k` it serves). -/
+/-- **Whole-seed exposure, with the exposed cell located**
+(`Tile.Construction.Seed.RootedNative.fullM_exposed` plus the position: the exposed face is the `zp`
+face of the residue gate of a productive side `k`, at `move (qt k) (vOff n y₀) (gateCell (resOrigin
+n))`).  In the emitted manifest, a nonblank face pointing at a vacant cell is a `zp` face carrying
+`ι (portCode, sideIdx k)` for a productive side `k` (branch `k` is tagged by the side `sideIdx k` it
+serves). -/
 theorem fullM_exposed_at {L : Type} [DecidableEq L] (ι : ℕ × Fin 4 → L) {n : ℕ}
     {y₀ : Position 2} {mask : Fin 4 → Bool} {words : Fin 4 → List Bool}
     (hlen : ∀ k, (words k).length = Tile.Construction.Model.Scale.wordLengthR5 n) {q : Position 3}
@@ -322,7 +333,8 @@ theorem fullM_exposed_at {L : Type} [DecidableEq L] (ι : ℕ × Fin 4 → L) {n
     (hv : (fullM ι n y₀ mask words).raw (Position.translate D.step q) = none) :
     D = dirOf 5 ∧ ∃ k : Fin 4, mask k = true ∧
       q = move (qt k) (vOff n y₀) (gateCell (resOrigin n)) ∧
-      ℓ = ι (Tile.Construction.Seed.ColumnsTdn.portCode, Tile.Construction.Seed.MacroSeedLane.sideIdx k) := by
+      ℓ = ι (Tile.Construction.Seed.ColumnsTdn.portCode,
+          Tile.Construction.Seed.MacroSeedLane.sideIdx k) := by
   obtain ⟨c, hc, rfl, rfl⟩ := raw_eq_some_mem hq
   have occ : ∀ c' ∈ fullM ι n y₀ mask words,
       (fullM ι n y₀ mask words).raw c'.position ≠ none := fun c' h => raw_ne_none_of_mem h

@@ -113,9 +113,9 @@ import all Init.Core
 # `entry` at every PROBE schedule cell, for every `C, M, ds` (P5 step 4)
 
 **Main result** (`live_face_good`): for every `C, M, ds` with `ds ≠ []` and
-the width coupling `hlen`, every live face (`Tile.Construction.Passes.Lift.ProbeTailScheduleEntryFaces.liveB`) of
-every non-fork schedule entry opens onto a schedule cell or onto one of the
-seed contact cells `contactSet C M ds`:
+the width coupling `hlen`, every live face
+(`Tile.Construction.Passes.Lift.ProbeTailScheduleEntryFaces.liveB`) of every non-fork schedule entry
+opens onto a schedule cell or onto one of the seed contact cells `contactSet C M ds`:
 
 * the chain blockers `blockerSet C M` (`qfork`, `drp`, `bw`, the guides and the
   seal marks), which `PassDriverChainRegional.RegionalChainCut.blocked` makes
@@ -141,13 +141,13 @@ the initial probe ledger.
 
 ## Proof
 
-`Tile.Construction.Passes.Lift.ProbeTailScheduleEntryFaces` checks every template: each live face opens into the
-template or is a listed port.  `piece_good` lifts this to a placed piece, and
+`Tile.Construction.Passes.Lift.ProbeTailScheduleEntryFaces` checks every template: each live face
+opens into the template or is a listed port.  `piece_good` lifts this to a placed piece, and
 the per-family lemmas (`chain_good`, `station_good`, `rtail_good`,
 `col_good`, `rhead_good`) show that each port of each placed piece opens onto
 the matching cell of its neighbouring piece, whose existence follows from the
-piece's position (`Tile.Construction.Chain.ProbeTailScheduleEntryPieces`): the next or previous chain
-column, the next or previous station of the row, the station of the previous
+piece's position (`Tile.Construction.Chain.ProbeTailScheduleEntryPieces`): the next or previous
+chain column, the next or previous station of the row, the station of the previous
 row at the same column (reading the bit it wrote, `read_eq_written`), the
 reset pieces between rows, or a contact cell at the two ends.
 -/
@@ -173,7 +173,8 @@ open Tile.Construction.Probe.SeamStartSafe (forkRows)
 /-- **The seed contact cells** of the schedule: the chain blockers, the row-0
 read guards and the row-0 reset-head guard. -/
 def contactSet (C M : ℕ) (ds : List Bool) : Set (Position 3) :=
-  {q | q ∈ blockerSet C M ∨ q ∈ Tile.Construction.Probe.LedgerChainSeparation.initialReadCells C M ds ∨
+  {q | q ∈ blockerSet C M ∨ q ∈ Tile.Construction.Probe.LedgerChainSeparation.initialReadCells C M
+          ds ∨
     q = Tile.Construction.Probe.RowsAllCuts.resetHeadGuard C M ds 0}
 
 /-- A cell is **good** when it is a schedule cell or a seed contact cell. -/

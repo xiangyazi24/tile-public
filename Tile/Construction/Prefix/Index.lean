@@ -53,7 +53,8 @@ def family : Tile.Construction.Family.Family Label where
   Index := R.Index
   gen := R.gen
 
-@[simp] theorem family_stock : R.family.stock = R.stock := Tile.Construction.Family.Family.stock_ofFinset R.stock
+@[simp] theorem family_stock : R.family.stock = R.stock :=
+    Tile.Construction.Family.Family.stock_ofFinset R.stock
 
 theorem mem_stock_iff {t : PhysicalTile 3 Label} :
     t ∈ R.stock ↔ ∃ r : R.RawIndex, R.faces r = t := by

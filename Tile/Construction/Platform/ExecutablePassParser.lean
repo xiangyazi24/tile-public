@@ -183,7 +183,8 @@ private theorem decimalChars_append_digits (n : Nat) (hn : 0 < n) (cs : List Nat
   induction cs generalizing n with
   | nil => exact ⟨n, hn, by simp⟩
   | cons c cs ih =>
-      have hc' : 48 ≤ c ∧ c ≤ 57 := by simpa [decimalDigitB] using (List.all_eq_true.mp hc c (by simp))
+      have hc' : 48 ≤ c ∧ c ≤ 57 := by
+          simpa [decimalDigitB] using (List.all_eq_true.mp hc c (by simp))
       have hcs : cs.all decimalDigitB = true := by
         apply List.all_eq_true.mpr
         intro x hx
@@ -201,7 +202,8 @@ private theorem positiveDecimalB_exists {cs : List Nat} (h : positiveDecimalB cs
   cases cs with
   | nil => simp [positiveDecimalB] at h
   | cons c cs =>
-      have hh : (49 ≤ c ∧ c ≤ 57) ∧ cs.all decimalDigitB = true := by simpa [positiveDecimalB] using h
+      have hh : (49 ≤ c ∧ c ≤ 57) ∧ cs.all decimalDigitB = true := by
+          simpa [positiveDecimalB] using h
       have hn : 0 < c - 48 := by omega
       have hd : c - 48 < 10 := by omega
       obtain ⟨n, _, heq⟩ := decimalChars_append_digits (c - 48) hn cs hh.2
@@ -383,33 +385,41 @@ def passSuffixText (d : Fin 4) (p : Tile.Construction.Labels.SourceSpell.Parity)
 
 /-- The actual source spelling, not an independently assumed grammar.
 The native side index is used unchanged; only `cbpFrameIndex` selects its suffix. -/
-theorem framedPass_text (d : Fin 4) (p : Tile.Construction.Labels.SourceSpell.Parity) (s t : StateName) :
-    Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex d) (storeLabel d p false s t) =
+theorem framedPass_text (d : Fin 4) (p : Tile.Construction.Labels.SourceSpell.Parity)
+    (s t : StateName) :
+    Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex d)
+        (storeLabel d p false s t) =
       passPrefixText d p ++ s.text ++ passMiddleText p ++ t.text ++ passSuffixText d p := by
   cases p <;>
-    simp [storeLabel, wrap_eq, Tile.Construction.Frames.Frozen.label, Tile.Construction.Labels.SourceSpell.lab, stateSpell,
-      bitText, Tile.Construction.Labels.SourceSpell.Parity.text, passPrefixText, passMiddleText, passSuffixText,
+    simp [storeLabel, wrap_eq, Tile.Construction.Frames.Frozen.label,
+        Tile.Construction.Labels.SourceSpell.lab, stateSpell,
+      bitText, Tile.Construction.Labels.SourceSpell.Parity.text, passPrefixText, passMiddleText,
+          passSuffixText,
       String.append_assoc]
     <;> apply String.toList_injective
     <;> simp [String.toList_append]
 
 theorem framedPass_codepoints (d : Fin 4) (p : Tile.Construction.Labels.SourceSpell.Parity)
     (s t : StateName) :
-    codepoints (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex d)
+    codepoints
+        (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex d)
       (storeLabel d p false s t)) =
       codepoints (passPrefixText d p) ++ codepoints s.text ++
       codepoints (passMiddleText p) ++ codepoints t.text ++ codepoints (passSuffixText d p) := by
   rw [framedPass_text]
   simp only [codepoints_append]
 
-def passParityB (d : Fin 4) (p : Tile.Construction.Labels.SourceSpell.Parity) (chars : Chars) : Bool :=
+def passParityB (d : Fin 4) (p : Tile.Construction.Labels.SourceSpell.Parity) (chars : Chars) :
+    Bool :=
   fieldsB (codepoints (passPrefixText d p)) (codepoints (passMiddleText p))
     (codepoints (passSuffixText d p)) chars
 
-theorem passParityB_spec (d : Fin 4) (p : Tile.Construction.Labels.SourceSpell.Parity) (chars : Chars) :
+theorem passParityB_spec (d : Fin 4) (p : Tile.Construction.Labels.SourceSpell.Parity)
+    (chars : Chars) :
     passParityB d p chars = true ↔
       ∃ s t : StateName, chars = codepoints
-        (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex d) (storeLabel d p false s t)) := by
+        (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex d)
+            (storeLabel d p false s t)) := by
   rw [passParityB, fieldsB_spec]
   constructor
   · rintro ⟨a, b, h, ha, hb⟩
@@ -428,7 +438,9 @@ def passLabelB (d : Fin 4) (chars : List Nat) : Bool :=
 theorem passLabelB_spec (d : Fin 4) (chars : List Nat) :
     passLabelB d chars = true ↔
       ∃ (p : Tile.Construction.Labels.SourceSpell.Parity) (s t : StateName),
-        chars = (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex d)
+        chars =
+            (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+            d)
           (storeLabel d p false s t)).toList.map (fun c => c.toNat) := by
   simp only [passLabelB, Bool.or_eq_true, passParityB_spec]
   constructor
@@ -461,7 +473,9 @@ theorem passLabelB_computable :
 theorem passLabelB_false_iff (d : Fin 4) (chars : List Nat) :
     passLabelB d chars = false ↔
       ¬ ∃ (p : Tile.Construction.Labels.SourceSpell.Parity) (s t : StateName),
-        chars = (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex d)
+        chars =
+            (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+            d)
           (storeLabel d p false s t)).toList.map (fun c => c.toNat) := by
   rw [← passLabelB_spec]
   cases passLabelB d chars <;> simp
@@ -470,7 +484,9 @@ theorem passLabelB_false_iff (d : Fin 4) (chars : List Nat) :
 theorem passLabelB_string_spec (d : Fin 4) (label : String) :
     passLabelB d (codepoints label) = true ↔
       ∃ (p : Tile.Construction.Labels.SourceSpell.Parity) (s t : StateName),
-        label = Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex d)
+        label =
+            Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+            d)
           (storeLabel d p false s t) := by
   rw [passLabelB_spec]
   constructor
@@ -481,19 +497,25 @@ theorem passLabelB_string_spec (d : Fin 4) (label : String) :
 
 /-- The four prime-TAKE words are compared explicitly, with even parity only. -/
 def takeLabelB (d : Fin 4) (chars : List Nat) : Bool :=
-  literalB (codepoints (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex d)
+  literalB (codepoints (Tile.Construction.Frames.Frozen.label
+      (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex d)
     (storeLabel d .e true (.q 0) (.q 2282)))) chars ||
-  literalB (codepoints (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex d)
+  literalB (codepoints (Tile.Construction.Frames.Frozen.label
+      (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex d)
     (storeLabel d .e true (.q 1) (.q 1046)))) chars ||
-  literalB (codepoints (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex d)
+  literalB (codepoints (Tile.Construction.Frames.Frozen.label
+      (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex d)
     (storeLabel d .e true (.q 1666) (.q 2282)))) chars ||
-  literalB (codepoints (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex d)
+  literalB (codepoints (Tile.Construction.Frames.Frozen.label
+      (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex d)
     (storeLabel d .e true (.q 2357) (.q 1046)))) chars
 
 theorem takeLabelB_spec (d : Fin 4) (chars : List Nat) :
     takeLabelB d chars = true ↔
       ∃ s t : StateName, Tile.Construction.Take.Prime.SemTake s t ∧
-        chars = (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex d)
+        chars =
+            (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+            d)
           (storeLabel d .e true s t)).toList.map (fun c => c.toNat) := by
   simp only [takeLabelB, Bool.or_eq_true, or_assoc, literalB_spec]
   constructor
@@ -512,11 +534,13 @@ theorem takeLabelB_spec (d : Fin 4) (chars : List Nat) :
 theorem takeLabelB_primrec :
     Primrec (fun x : Fin 4 × List Nat => takeLabelB x.1 x.2) := by
   have ht (s t : StateName) : Primrec (fun x : Fin 4 × List Nat =>
-      literalB (codepoints (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex x.1)
+      literalB (codepoints (Tile.Construction.Frames.Frozen.label
+          (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex x.1)
         (storeLabel x.1 .e true s t))) x.2) :=
     literalB_primrec
       (word := fun d : Fin 4 => codepoints
-        (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex d) (storeLabel d .e true s t)))
+        (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex d)
+            (storeLabel d .e true s t)))
       (Primrec.dom_finite _)
   exact Primrec.or.comp (Primrec.or.comp (Primrec.or.comp
     (ht (.q 0) (.q 2282)) (ht (.q 1) (.q 1046)))
@@ -529,7 +553,9 @@ theorem takeLabelB_computable :
 theorem takeLabelB_false_iff (d : Fin 4) (chars : List Nat) :
     takeLabelB d chars = false ↔
       ¬ ∃ s t : StateName, Tile.Construction.Take.Prime.SemTake s t ∧
-        chars = (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex d)
+        chars =
+            (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+            d)
           (storeLabel d .e true s t)).toList.map (fun c => c.toNat) := by
   rw [← takeLabelB_spec]
   cases takeLabelB d chars <;> simp

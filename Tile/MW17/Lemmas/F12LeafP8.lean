@@ -12,9 +12,9 @@ set_option relaxedAutoImplicit false
 /-!
 # F12 leaf P8a: the backward-translated branch
 
-The P8a case of the proof of MW17 Lemma 5.10: `back` is the backward translation of the pumped path, `P8Data` the
-hypotheses, `back_head`/`back_path` its head and path facts, `full_visible` the omitted-edge fact (R6) for the branch
-`branchD` and `leaf` the resulting leaf.
+The P8a case of the proof of MW17 Lemma 5.10: `back` is the backward translation of the pumped path,
+`P8Data` the hypotheses, `back_head`/`back_path` its head and path facts, `full_visible` the
+omitted-edge fact (R6) for the branch `branchD` and `leaf` the resulting leaf.
 The file contains no `sorry`, `admit`, axiom, unsafe definition or partial definition.
 -/
 

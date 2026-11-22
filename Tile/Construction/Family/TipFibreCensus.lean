@@ -174,10 +174,10 @@ import all Init.Data.Nat.Basic
 /-!
 # `TipFibre`: the native centre's one open hypothesis, from the per-family label census
 
-`Tile.Construction.Family.FamNativeCentre.lean`'s constructor `famNativeCentre` builds the native centre slot
-from one static hypothesis `TipFibre frame` (the source analysis App. B **C2**): for each side `s`, the
-installed inventory fibre on face `tipDir frame s` with label `centreLabel frame s` (the
-spelling of the RACE55 `BaseLabel.centre` port, side-tagged by `s`, framed by `frame`) is a
+`Tile.Construction.Family.FamNativeCentre.lean`'s constructor `famNativeCentre` builds the native
+centre slot from one static hypothesis `TipFibre frame` (the source analysis App. B **C2**): for
+each side `s`, the installed inventory fibre on face `tipDir frame s` with label `centreLabel frame
+s` (the spelling of the RACE55 `BaseLabel.centre` port, side-tagged by `s`, framed by `frame`) is a
 subset of `{claim frame s}`. The reverse inclusion is already proved
 (`claim_mem_fibre`); only the exclusion of foreign owners is open.
 
@@ -186,9 +186,10 @@ This file closes `TipFibre` by the same per-family label-stem technique as
 (`not_XLabel_of_prefix`, `Stem`, `replace_keep`/`replace_hit`):
 every installed family **other than RACE55** has a face-label literal stem that is
 disjoint from the RACE55 centre-port stem `"c43-r1-R5-centre-port["` (read off
-`Race55Source.baseSpell .centre`, via `Tile.Construction.Labels.SourceSpell.rlab "R5-centre-port" []`); and within
-RACE55 itself, the full side/frame-tagged label pins the generator index down to exactly
-`(s, Role.claim)`, whose tile is `claim frame s` (`Tile.Construction.Native.KeysClaims.claimMap_claim`,
+`Race55Source.baseSpell .centre`, via `Tile.Construction.Labels.SourceSpell.rlab "R5-centre-port"
+[]`); and within RACE55 itself, the full side/frame-tagged label pins the generator index down to
+exactly `(s, Role.claim)`, whose tile is `claim frame s`
+(`Tile.Construction.Native.KeysClaims.claimMap_claim`,
 `R5InstalledRaceSourceDecoder.framedClaim_mem_installed`).
 
 ## Status (honest, as checked)
@@ -198,34 +199,35 @@ Closed unconditionally: `.bgate`, `.bgateSide`, `.cdprime`, `.leg`, `.q6d`, `.q6
 keyed-route branch, `.ret`, `.retSide`, `.fan`, `.seed`, `.drp`, and `.race55` itself (the
 index-pinning argument, §Race55 below).
 
-Carried as hypotheses, each for the same reason as in `Tile.Construction.Seed.ForeignLabelCensusHard.lean`
-(the underlying source grammar is generated data, not a closed literal, or its existing
-`Stem`/opaque witness does not expose the actual literal prefix needed to re-check
-disjointness from a *different* stem):
+Carried as hypotheses, each for the same reason as in
+`Tile.Construction.Seed.ForeignLabelCensusHard.lean` (the underlying source grammar is generated
+data, not a closed literal, or its existing `Stem`/opaque witness does not expose the actual literal
+prefix needed to re-check disjointness from a *different* stem):
 
 * `.cbp`'s station branch: reuses `CBPCodebookNamespaced` **unchanged** — its own content
   (`Pre "c43-r1-BF0:"`/`"c43-r1-FUP0:"`/the two literal LFT handoffs) already exposes a
   literal stem disjoint from `R5-centre-port[`, so no new hypothesis is needed here.
 * `.q6e`: a new hypothesis `Q6ECodebookCentreFree`, the same generated-codebook fact as
   `Q6ECodebookStem` but checked against the centre-port stem instead of SEED/DRP.
-* `.f`: a new hypothesis `FCentreFree`. `Tile.Construction.Seed.ForeignLabelCensusHard.lean`'s `f_foreign`
-  already proves `.f` foreign to SEED/DRP, but through the opaque `Stem` witness (`∃ p
+* `.f`: a new hypothesis `FCentreFree`. `Tile.Construction.Seed.ForeignLabelCensusHard.lean`'s
+  `f_foreign` already proves `.f` foreign to SEED/DRP, but through the opaque `Stem` witness (`∃ p
   rest, Sep p ∧ ℓ = p ++ rest`), which never exposes the literal `p` to a caller — so it
   cannot be reused to check disjointness from a *different* excluded stem. Redoing this
   for `.f`'s five sub-components (TRV/DELAY/LFT/TDM/TDN) means re-deriving each of their
   ~30 leaf spellings' literal prefixes directly, the same scale of work as Hard.lean's
   `FLCTrv`/`FLCLft`/`FLCTdm`/`FLCTdn` sections (quoted here as it would need to swap each
   `Stem.lit`/`stem_tac` closing step for a centre-stem check); not done in this pass.
-* `.z10b`: a new hypothesis `Z10BCentreFree`. `Tile.Construction.Seed.ForeignLabelCensusFrameZero.lean` (a separate
-  agent's file) proves `z10b_foreign` against SEED/DRP (`¬ XLabel`) only; it does not
-  address the centre-port stem, so that fact is carried here per the task note.
+* `.z10b`: a new hypothesis `Z10BCentreFree`.
+  `Tile.Construction.Seed.ForeignLabelCensusFrameZero.lean` (a separate agent's file) proves
+  `z10b_foreign` against SEED/DRP (`¬ XLabel`) only; it does not address the centre-port stem, so
+  that fact is carried here per the task note.
 * `.ret`/`.retSide`: a new hypothesis `RetStripCentreSafe`, a generated-codebook fact about
-  `Tile.Construction.Return.RoleData.labelName`'s 290 literal entries (and their `stripDriver`-ed forms),
-  the same status as `CBPCodebookNamespaced`/`Q6ECodebookCentreFree` — read as data, never
+  `Tile.Construction.Return.RoleData.labelName`'s 290 literal entries (and their `stripDriver`-ed
+  forms), the same status as `CBPCodebookNamespaced`/`Q6ECodebookCentreFree` — read as data, never
   decided over as a table.
 * `.ret`/`.retSide`, separately: a new hypothesis `Repair194RowsAvoidK1` — that no row of
-  `Tile.Construction.Return.RoleData.walk11Continuation`/`.realC`/`.realD` (the ~150 rows `repair194` is
-  assembled from) carries `Tile.Construction.Return.RoleData.labelName` index 1
+  `Tile.Construction.Return.RoleData.walk11Continuation`/`.realC`/`.realD` (the ~150 rows
+  `repair194` is assembled from) carries `Tile.Construction.Return.RoleData.labelName` index 1
   (`"c43-r1-RET:R5-centre-port[]"`, whose stripped form is the centre-port stem itself)
   on any face. Found by reading `Tile.Construction.Return.Generated.tileRows` directly, off-line,
   not in Lean: that label occurs only on rows 72 (face `ym`) and 302 (face `yp`), and
@@ -250,7 +252,8 @@ set_option autoImplicit false
 namespace Tile.Construction.Family.FamNativeCentre
 
 -- keep the generated inventory opaque; membership goes through the Inventory API.
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
 open Tile.Checker.FiniteSingletonTrace
@@ -260,12 +263,12 @@ open Tile.Construction.Seed.RootedNative
 
 /-! ## The centre-port stem, and the one argument it decides
 
-`baseSpell .centre = Tile.Construction.Labels.SourceSpell.rlab "R5-centre-port" [] = "c43-r1-R5-centre-port[]"`: a
-closed literal, no free content (`.centre` carries no constructor argument). Every
-`centreLabel frame s` is exactly this literal followed by `"]" ++ "#side" ++ toString
-s.val ++ Tile.Construction.Frames.Frozen.suffix frame`; its first 22 characters never depend on `frame`/`s`,
-so one literal-stem disjointness check (the same technique as `not_XLabel_of_prefix`'s
-`SEED:`/`c43-r1-DRP:` checks) excludes a whole family at once. -/
+`baseSpell .centre = Tile.Construction.Labels.SourceSpell.rlab "R5-centre-port" [] =
+"c43-r1-R5-centre-port[]"`: a closed literal, no free content (`.centre` carries no constructor
+argument). Every `centreLabel frame s` is exactly this literal followed by `"]" ++ "#side" ++
+toString s.val ++ Tile.Construction.Frames.Frozen.suffix frame`; its first 22 characters never
+depend on `frame`/`s`, so one literal-stem disjointness check (the same technique as
+`not_XLabel_of_prefix`'s `SEED:`/`c43-r1-DRP:` checks) excludes a whole family at once. -/
 
 /-- The RACE55 centre-port stem (`Race55Source.baseSpell .centre` before its closing
 `"]"`), independent of `frame` and `s`. -/
@@ -273,9 +276,14 @@ def centreStem : String := "c43-r1-R5-centre-port["
 
 theorem centreLabel_eq (frame s : Fin 4) :
     centreLabel frame s =
-      centreStem ++ ("]" ++ ("#side" ++ toString s.val ++ Tile.Construction.Frames.Frozen.suffix frame)) := by
-  unfold centreLabel Tile.Construction.Race.Race55Source.spell Tile.Construction.Labels.SourceSpell.side Tile.Construction.Labels.SourceSpell.suffix centreStem
-  simp only [Tile.Construction.Race.Race55Source.baseSpell, Tile.Construction.Labels.SourceSpell.rlab, Tile.Construction.Labels.SourceSpell.lab, Tile.Construction.Frames.Frozen.label,
+      centreStem ++ ("]" ++ ("#side" ++ toString s.val ++
+          Tile.Construction.Frames.Frozen.suffix frame)) := by
+  unfold centreLabel Tile.Construction.Race.Race55Source.spell
+      Tile.Construction.Labels.SourceSpell.side Tile.Construction.Labels.SourceSpell.suffix
+      centreStem
+  simp only [Tile.Construction.Race.Race55Source.baseSpell,
+      Tile.Construction.Labels.SourceSpell.rlab, Tile.Construction.Labels.SourceSpell.lab,
+      Tile.Construction.Frames.Frozen.label,
     String.intercalate, String.append_assoc, String.append_empty]
   rw [show ∀ tail : String, ("c43-r1-" ++ ("R5-centre-port" ++ ("[" ++ tail)) : String) =
     "c43-r1-R5-centre-port[" ++ tail from fun _ => rfl]
@@ -341,18 +349,22 @@ theorem bgate_centreFree (frame s j : Fin 4) {i e}
         (toString (Tile.Construction.Frames.FrozenBgate.bfIndex j) ++
           (":north[north17[base,lo[e,e:kH.sel,3]]]" ++
             Tile.Construction.Frames.Frozen.suffix j)) := by
-      rw [hl]; simp [Tile.Construction.Frames.Frozen.label, Tile.Construction.Frames.FrozenBgate.bfLaunch, String.append_assoc]
+      rw [hl]; simp [Tile.Construction.Frames.Frozen.label,
+          Tile.Construction.Frames.FrozenBgate.bfLaunch, String.append_assoc]
     exact false_of_centreLabel_prefix hl' 8 (by decide) (by decide) (by decide)
 
 theorem bgateSide_centreFree (frame s side outer : Fin 4) {i e}
     (h : (r5Inventory.family (.bgateSide side outer)).gen i e = some (centreLabel frame s)) :
     False := by
-  rcases Tile.Construction.Labels.LabelOwnershipR1Gates.installed_side_sound side outer i e _ h with ⟨_, hl⟩ | ⟨_, hl⟩
+  rcases Tile.Construction.Labels.LabelOwnershipR1Gates.installed_side_sound side outer i e _ h with
+      ⟨_, hl⟩ | ⟨_, hl⟩
   · have hsplit : "c43-r1-ret[D,gate]#side" = "c43-r1-r" ++ "et[D,gate]#side" := by decide
     have hl' : centreLabel frame s = "c43-r1-r" ++
-        ("et[D,gate]#side" ++ toString side.val ++ Tile.Construction.Frames.Frozen.suffix outer) := by
+        ("et[D,gate]#side" ++ toString side.val ++ Tile.Construction.Frames.Frozen.suffix
+            outer) := by
       rw [hl]
-      unfold Tile.Construction.Frames.FrozenBgateSides.inputLabel Tile.Construction.Frames.Frozen.label
+      unfold Tile.Construction.Frames.FrozenBgateSides.inputLabel
+          Tile.Construction.Frames.Frozen.label
       rw [hsplit]
       simp only [String.append_assoc]
     exact false_of_centreLabel_prefix hl' 8 (by decide) (by decide) (by decide)
@@ -360,27 +372,34 @@ theorem bgateSide_centreFree (frame s side outer : Fin 4) {i e}
     · refine false_of_centreLabel_prefix (pfx := "c43-r1-RET:ret[D,gate]") hl 9 (by decide)
         (by decide) (by decide)
     · have hl' : centreLabel frame s = "c43-r1-BF" ++
-          (toString (Tile.Construction.Frames.FrozenBgate.bfIndex (Tile.Construction.Frames.FrozenBgateSides.totalFrame side outer)) ++
+          (toString (Tile.Construction.Frames.FrozenBgate.bfIndex
+              (Tile.Construction.Frames.FrozenBgateSides.totalFrame side outer)) ++
             (":north[north17[base,lo[e,e:kH.sel,3]]]" ++
-              Tile.Construction.Frames.Frozen.suffix (Tile.Construction.Frames.FrozenBgateSides.totalFrame side outer))) := by
-        rw [hl]; simp [Tile.Construction.Frames.Frozen.label, Tile.Construction.Frames.FrozenBgate.bfLaunch, String.append_assoc]
+              Tile.Construction.Frames.Frozen.suffix
+                  (Tile.Construction.Frames.FrozenBgateSides.totalFrame side outer))) := by
+        rw [hl]; simp [Tile.Construction.Frames.Frozen.label,
+            Tile.Construction.Frames.FrozenBgate.bfLaunch, String.append_assoc]
       exact false_of_centreLabel_prefix hl' 8 (by decide) (by decide) (by decide)
 
 /-! ## `CDPRIME` -/
 
 theorem cdprime_centreFree (frame s j : Fin 4) {i e}
     (h : (r5Inventory.family (.cdprime j)).gen i e = some (centreLabel frame s)) : False := by
-  change Tile.Construction.Frames.Frozen.tile j (Tile.Construction.Labels.CDprimeString.base.gen i) e = some (centreLabel frame s) at h
+  change Tile.Construction.Frames.Frozen.tile j (Tile.Construction.Labels.CDprimeString.base.gen i)
+      e = some (centreLabel frame s) at h
   rw [Tile.Construction.Frames.Frozen.tile_apply] at h
   cases hs : Tile.Construction.Labels.CDprimeString.base.gen i
       ((FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow j.val)).symm e) with
   | none => simp [hs] at h
   | some s0 =>
-    have hl : Tile.Construction.Frames.Frozen.label j s0 = centreLabel frame s := by simpa [hs] using h
+    have hl : Tile.Construction.Frames.Frozen.label j s0 = centreLabel frame s := by
+        simpa [hs] using h
     change Tile.Construction.Labels.CDprimeSourceSpell.stringFamily.gen i _ = some s0 at hs
-    obtain ⟨p, _, hp⟩ := Tile.Construction.Labels.CDprimeSourceSpell.stringFamily_faceLabelsIn i _ s0 hs
+    obtain ⟨p, _, hp⟩ := Tile.Construction.Labels.CDprimeSourceSpell.stringFamily_faceLabelsIn i _
+        s0 hs
     obtain ⟨rest, hrest⟩ := cdprime_base_prefix p
-    have hl' : centreLabel frame s = "c43-r1-RET:" ++ (rest ++ Tile.Construction.Frames.Frozen.suffix j) := by
+    have hl' : centreLabel frame s = "c43-r1-RET:" ++ (rest ++
+        Tile.Construction.Frames.Frozen.suffix j) := by
       rw [← hl, Tile.Construction.Frames.Frozen.label, ← hp, hrest, String.append_assoc]
     exact false_of_centreLabel_prefix hl' 9 (by decide) (by decide) (by decide)
 
@@ -391,27 +410,35 @@ theorem leg_centreFree (frame s j : Fin 4) {i e}
   by_cases hj : j.val = 0
   · have hj0 : j = 0 := Fin.ext hj
     subst hj0
-    change Tile.Construction.Family.FamiliesSmall.legFamily.gen i e = some (centreLabel frame s) at h
+    change Tile.Construction.Family.FamiliesSmall.legFamily.gen i e =
+        some (centreLabel frame s) at h
     obtain ⟨rest, hrest⟩ := legFamily_prefix i e _ h
     exact false_of_centreLabel_prefix hrest 5 (by decide) (by decide) (by decide)
-  · have hfam : (r5Inventory.family (.leg j)) = Tile.Construction.Frames.FrozenFamilies.frame .leg j := by
-      change (if j.val = 0 then Tile.Construction.Family.FamiliesSmall.legFamily else Tile.Construction.Frames.FrozenFamilies.frame .leg j) =
+  · have hfam : (r5Inventory.family (.leg j)) = Tile.Construction.Frames.FrozenFamilies.frame .leg
+      j := by
+      change (if j.val = 0 then Tile.Construction.Family.FamiliesSmall.legFamily else
+                                  Tile.Construction.Frames.FrozenFamilies.frame .leg j) =
         Tile.Construction.Frames.FrozenFamilies.frame .leg j
       rw [if_neg hj]
     have hmem : (r5Inventory.family (.leg j)).gen i ∈
         (Tile.Construction.Frames.FrozenFamilies.frame .leg j).stock := by
-      rw [← congrArg Tile.Construction.Family.Family.stock hfam]; exact Tile.Construction.Family.Family.gen_mem_stock _ i
+      rw [← congrArg Tile.Construction.Family.Family.stock hfam]; exact
+          Tile.Construction.Family.Family.gen_mem_stock _ i
     obtain ⟨i0, hi0⟩ := Tile.Construction.Family.Family.mem_stock.mp hmem
     rw [← hi0] at h
-    change Tile.Construction.Frames.Frozen.tile j (Tile.Construction.Family.FamiliesSmall.legFamily.gen i0) e = some (centreLabel frame s) at h
+    change Tile.Construction.Frames.Frozen.tile j
+        (Tile.Construction.Family.FamiliesSmall.legFamily.gen i0) e =
+        some (centreLabel frame s) at h
     rw [Tile.Construction.Frames.Frozen.tile_apply] at h
     cases hs : Tile.Construction.Family.FamiliesSmall.legFamily.gen i0
         ((FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow j.val)).symm e) with
     | none => simp [hs] at h
     | some s0 =>
-      have hl : Tile.Construction.Frames.Frozen.label j s0 = centreLabel frame s := by simpa [hs] using h
+      have hl : Tile.Construction.Frames.Frozen.label j s0 = centreLabel frame s := by
+          simpa [hs] using h
       obtain ⟨rest, hrest⟩ := legFamily_prefix i0 _ s0 hs
-      have hl' : centreLabel frame s = "c43-word-" ++ (rest ++ Tile.Construction.Frames.Frozen.suffix j) := by
+      have hl' : centreLabel frame s = "c43-word-" ++ (rest ++
+          Tile.Construction.Frames.Frozen.suffix j) := by
         rw [← hl, Tile.Construction.Frames.Frozen.label, hrest, String.append_assoc]
       exact false_of_centreLabel_prefix hl' 5 (by decide) (by decide) (by decide)
 
@@ -419,7 +446,8 @@ theorem leg_centreFree (frame s j : Fin 4) {i e}
 
 theorem q6d_centreFree (frame s j : Fin 4) {i e}
     (h : (r5Inventory.family (.q6d j)).gen i e = some (centreLabel frame s)) : False := by
-  obtain ⟨s0, hs, hl⟩ := Tile.Construction.Labels.LabelOwnershipR1PrefixDecrement.q6d_installed_sound j i e _ h
+  obtain ⟨s0, hs, hl⟩ :=
+      Tile.Construction.Labels.LabelOwnershipR1PrefixDecrement.q6d_installed_sound j i e _ h
   obtain ⟨p, hp⟩ := hs
   rcases hp with ⟨_, rfl⟩ | ⟨_, rfl⟩
   · have hl' : centreLabel frame s = "c43-r1-north[north17[base," ++
@@ -449,12 +477,15 @@ theorem q6d_centreFree (frame s j : Fin 4) {i e}
 
 theorem q6eStitch_centreFree (frame s j : Fin 4) {i e}
     (h : (r5Inventory.family (.q6eStitch j)).gen i e = some (centreLabel frame s)) : False := by
-  obtain ⟨s0, hs, hl⟩ := Tile.Construction.Labels.LabelOwnershipR1PrefixEvenStitch.installed_sound j i e _ h
+  obtain ⟨s0, hs, hl⟩ := Tile.Construction.Labels.LabelOwnershipR1PrefixEvenStitch.installed_sound j
+      i e _ h
   rcases q6eStitch_source_prefix _ s0 hs with ⟨rest, hrest⟩ | ⟨rest, hrest⟩
-  · have hl' : centreLabel frame s = "c43-r1-r" ++ (rest ++ Tile.Construction.Frames.Frozen.suffix j) := by
+  · have hl' : centreLabel frame s = "c43-r1-r" ++ (rest ++
+      Tile.Construction.Frames.Frozen.suffix j) := by
       rw [hl, Tile.Construction.Frames.Frozen.label, hrest, String.append_assoc]
     exact false_of_centreLabel_prefix hl' 8 (by decide) (by decide) (by decide)
-  · have hl' : centreLabel frame s = "c43-r1-Q" ++ (rest ++ Tile.Construction.Frames.Frozen.suffix j) := by
+  · have hl' : centreLabel frame s = "c43-r1-Q" ++ (rest ++
+      Tile.Construction.Frames.Frozen.suffix j) := by
       rw [hl, Tile.Construction.Frames.Frozen.label, hrest, String.append_assoc]
     exact false_of_centreLabel_prefix hl' 8 (by decide) (by decide) (by decide)
 
@@ -463,15 +494,19 @@ theorem q6eStitch_centreFree (frame s j : Fin 4) {i e}
 set_option backward.isDefEq.respectTransparency false in
 theorem fup_centreFree (frame s side : Fin 4) {i e}
     (h : (r5Inventory.family (.fup side)).gen i e = some (centreLabel frame s)) : False := by
-  change (Tile.Construction.Frames.Frozen.family (Tile.Construction.Passes.Fup.String.outerFrame side)
-      (Tile.Construction.Passes.Fup.Restrict.fupFamily.map (GlueLift.liftTile (Tile.Construction.Passes.Fup.String.labelName side)))).gen i e =
+  change (Tile.Construction.Frames.Frozen.family (Tile.Construction.Passes.Fup.String.outerFrame
+      side)
+      (Tile.Construction.Passes.Fup.Restrict.fupFamily.map
+          (GlueLift.liftTile (Tile.Construction.Passes.Fup.String.labelName side)))).gen i e =
     some (centreLabel frame s) at h
-  simp only [Tile.Construction.Frames.Frozen.family, Tile.Construction.Family.Family.map, Function.comp_apply, Tile.Construction.Frames.Frozen.tile_apply,
+  simp only [Tile.Construction.Frames.Frozen.family, Tile.Construction.Family.Family.map,
+      Function.comp_apply, Tile.Construction.Frames.Frozen.tile_apply,
     GlueLift.liftTile_apply, Option.map_map, Option.map_eq_some_iff] at h
   obtain ⟨k, _, hk⟩ := h
   obtain ⟨rest, hrest⟩ := fup_labelName_prefix side k
   have hl' : centreLabel frame s =
-      "c43-r1-F" ++ (rest ++ Tile.Construction.Frames.Frozen.suffix (Tile.Construction.Passes.Fup.String.outerFrame side)) := by
+      "c43-r1-F" ++ (rest ++ Tile.Construction.Frames.Frozen.suffix
+          (Tile.Construction.Passes.Fup.String.outerFrame side)) := by
     rw [← hk]
     unfold Tile.Construction.Frames.Frozen.label
     rw [hrest, String.append_assoc]
@@ -482,10 +517,13 @@ theorem fup_centreFree (frame s side : Fin 4) {i e}
 theorem originGate_centreFree (frame s j : Fin 4) {i e}
     (h : (r5Inventory.family (.originGate j)).gen i e = some (centreLabel frame s)) : False := by
   change (Tile.Construction.Family.OriginE.gate j).gen i e = some (centreLabel frame s) at h
-  have hmem : (Tile.Construction.Family.OriginE.gate j).gen i ∈ (Tile.Construction.Family.OriginE.gate j).stock :=
+  have hmem : (Tile.Construction.Family.OriginE.gate j).gen i ∈
+      (Tile.Construction.Family.OriginE.gate j).stock :=
     Tile.Construction.Family.Family.gen_mem_stock _ i
-  have heq : (Tile.Construction.Family.OriginE.gate j).gen i = Tile.Construction.Family.OriginE.gateTile j := by
-    simp only [Tile.Construction.Family.OriginE.gate, Tile.Construction.Family.Family.stock_ofList, List.mem_toFinset,
+  have heq : (Tile.Construction.Family.OriginE.gate j).gen i =
+      Tile.Construction.Family.OriginE.gateTile j := by
+    simp only [Tile.Construction.Family.OriginE.gate, Tile.Construction.Family.Family.stock_ofList,
+        List.mem_toFinset,
       List.mem_singleton] at hmem
     exact hmem
   rw [heq] at h
@@ -498,10 +536,13 @@ theorem originGate_centreFree (frame s j : Fin 4) {i e}
 theorem originSeal_centreFree (frame s j : Fin 4) {i e}
     (h : (r5Inventory.family (.originSeal j)).gen i e = some (centreLabel frame s)) : False := by
   change (Tile.Construction.Family.OriginE.sealFamily j).gen i e = some (centreLabel frame s) at h
-  have hmem : (Tile.Construction.Family.OriginE.sealFamily j).gen i ∈ (Tile.Construction.Family.OriginE.sealFamily j).stock :=
+  have hmem : (Tile.Construction.Family.OriginE.sealFamily j).gen i ∈
+      (Tile.Construction.Family.OriginE.sealFamily j).stock :=
     Tile.Construction.Family.Family.gen_mem_stock _ i
-  have heq : (Tile.Construction.Family.OriginE.sealFamily j).gen i = Tile.Construction.Family.OriginE.rotate j Tile.Construction.Family.OriginE.seal0 := by
-    simp only [Tile.Construction.Family.OriginE.sealFamily, Tile.Construction.Family.Family.stock_ofList, List.mem_toFinset,
+  have heq : (Tile.Construction.Family.OriginE.sealFamily j).gen i =
+      Tile.Construction.Family.OriginE.rotate j Tile.Construction.Family.OriginE.seal0 := by
+    simp only [Tile.Construction.Family.OriginE.sealFamily,
+        Tile.Construction.Family.Family.stock_ofList, List.mem_toFinset,
       List.mem_singleton] at hmem
     exact hmem
   rw [heq] at h
@@ -530,10 +571,12 @@ theorem originProbeRace_centreFree (frame s j : Fin 4) {i e}
     False := by
   change (Tile.Construction.Family.OriginE.probeRace j).gen i e = some (centreLabel frame s) at h
   have hstock_eq : (Tile.Construction.Family.OriginE.probeRace j).stock =
-      (Tile.Construction.Family.OriginE.taggedFamily.map (Tile.Construction.Family.OriginE.rotate j)).stock :=
+      (Tile.Construction.Family.OriginE.taggedFamily.map
+          (Tile.Construction.Family.OriginE.rotate j)).stock :=
     congrArg Tile.Construction.Family.Family.stock (Tile.Construction.Family.OriginE.probeRace_eq j)
   have hmem : (Tile.Construction.Family.OriginE.probeRace j).gen i ∈
-      (Tile.Construction.Family.OriginE.taggedFamily.map (Tile.Construction.Family.OriginE.rotate j)).stock := by
+      (Tile.Construction.Family.OriginE.taggedFamily.map
+          (Tile.Construction.Family.OriginE.rotate j)).stock := by
     rw [← hstock_eq]; exact Tile.Construction.Family.Family.gen_mem_stock _ i
   obtain ⟨i', hi'⟩ := Tile.Construction.Family.Family.mem_stock.mp hmem
   rw [← hi'] at h
@@ -541,7 +584,8 @@ theorem originProbeRace_centreFree (frame s j : Fin 4) {i e}
   unfold Tile.Construction.Family.OriginE.rotate at h
   simp only [Option.map_eq_some_iff] at h
   obtain ⟨s0, hs0, hl⟩ := h
-  simp only [Tile.Construction.Family.OriginE.taggedFamily, Tile.Construction.Family.Family.map, Function.comp_apply,
+  simp only [Tile.Construction.Family.OriginE.taggedFamily, Tile.Construction.Family.Family.map,
+      Function.comp_apply,
     GlueLift.liftTile_apply, Option.map_eq_some_iff] at hs0
   obtain ⟨s1, _, hs1⟩ := hs0
   have hl' : centreLabel frame s =
@@ -555,9 +599,11 @@ set_option backward.isDefEq.respectTransparency false in
 theorem originRetCd_centreFree (frame s j : Fin 4) {i e}
     (h : (r5Inventory.family (.originRetCd j)).gen i e = some (centreLabel frame s)) : False := by
   change (Tile.Construction.Family.OriginE.retCd j).gen i e = some (centreLabel frame s) at h
-  have hmem : (Tile.Construction.Family.OriginE.retCd j).gen i ∈ (Tile.Construction.Family.OriginE.retCd j).stock :=
+  have hmem : (Tile.Construction.Family.OriginE.retCd j).gen i ∈
+      (Tile.Construction.Family.OriginE.retCd j).stock :=
     Tile.Construction.Family.Family.gen_mem_stock _ i
-  rw [congrArg Tile.Construction.Family.Family.stock (Tile.Construction.Family.OriginE.retCd_eq j)] at hmem
+  rw [congrArg Tile.Construction.Family.Family.stock (Tile.Construction.Family.OriginE.retCd_eq j)]
+      at hmem
   obtain ⟨i', hi'⟩ := Tile.Construction.Family.Family.mem_stock.mp hmem
   rw [← hi'] at h
   simp only [Tile.Construction.Family.Family.map, Function.comp_apply] at h
@@ -576,15 +622,15 @@ theorem originRetCd_centreFree (frame s j : Fin 4) {i e}
 
 /-! ## `RET` and `RET_SIDE`
 
-`Tile.Construction.Return.RoleData.labelName`'s 290 entries and their `stripDriver`-ed forms (dropping the
-`RET:` tag) are a generated codebook, carried as `RetStripCentreSafe` (the same status as
-`CBPCodebookNamespaced`/`Q6ECodebookCentreFree`), not read here as a table. The side
+`Tile.Construction.Return.RoleData.labelName`'s 290 entries and their `stripDriver`-ed forms
+(dropping the `RET:` tag) are a generated codebook, carried as `RetStripCentreSafe` (the same status
+as `CBPCodebookNamespaced`/`Q6ECodebookCentreFree`), not read here as a table. The side
 rename only ever touches the trailing `"#side0"` tag (`stripDriver_no_hash`), so it
 carries the stripped prefix through untouched, exactly as `sideBase_prefix` does for the
 SEED/DRP census. -/
 
-/-- Carried: a generated-codebook fact about `Tile.Construction.Return.RoleData.labelName`'s 290 literal
-entries (regenerated by `scripts/generate_k1inv_ret_roles.py`, never read here as a
+/-- Carried: a generated-codebook fact about `Tile.Construction.Return.RoleData.labelName`'s 290
+literal entries (regenerated by `scripts/generate_k1inv_ret_roles.py`, never read here as a
 table): every entry already disagrees with the centre-port stem within its own first
 nine characters (the `"c43-r1-RET:"`/`"c43-r1-PRB:"` tags separate it there), and so
 does every entry's `stripDriver`-ed form (dropping the `RET:` tag) *except* index 1
@@ -597,8 +643,10 @@ def RetStripCentreSafe : Prop :=
     (9 ≤ (Tile.Construction.Return.RoleData.labelName k).toList.length ∧
       (Tile.Construction.Return.RoleData.labelName k).toList.take 9 ≠ centreStem.toList.take 9) ∧
     (k.val ≠ 1 →
-      9 ≤ (Tile.Construction.Return.SourceDecomposition.stripDriver (Tile.Construction.Return.RoleData.labelName k)).toList.length ∧
-      (Tile.Construction.Return.SourceDecomposition.stripDriver (Tile.Construction.Return.RoleData.labelName k)).toList.take 9 ≠
+      9 ≤ (Tile.Construction.Return.SourceDecomposition.stripDriver
+          (Tile.Construction.Return.RoleData.labelName k)).toList.length ∧
+      (Tile.Construction.Return.SourceDecomposition.stripDriver
+          (Tile.Construction.Return.RoleData.labelName k)).toList.take 9 ≠
         centreStem.toList.take 9)
 
 theorem labelName_centreSafe (hRet : RetStripCentreSafe) (k : Fin 290) :
@@ -607,10 +655,13 @@ theorem labelName_centreSafe (hRet : RetStripCentreSafe) (k : Fin 290) :
   (hRet k).1
 
 set_option backward.isDefEq.respectTransparency false in
-theorem native255_centreStem (hRet : RetStripCentreSafe) (i : Tile.Construction.Return.SourceDecomposition.native255.Index)
-    (e : Direction 3) (l : String) (h : Tile.Construction.Return.SourceDecomposition.native255.gen i e = some l) :
+theorem native255_centreStem (hRet : RetStripCentreSafe)
+    (i : Tile.Construction.Return.SourceDecomposition.native255.Index)
+    (e : Direction 3) (l : String) (h : Tile.Construction.Return.SourceDecomposition.native255.gen i
+        e = some l) :
     9 ≤ l.toList.length ∧ l.toList.take 9 ≠ centreStem.toList.take 9 := by
-  simp only [Tile.Construction.Return.SourceDecomposition.native255, Tile.Construction.Family.Family.map, Function.comp_apply,
+  simp only [Tile.Construction.Return.SourceDecomposition.native255,
+      Tile.Construction.Family.Family.map, Function.comp_apply,
     GlueLift.liftTile_apply, Option.map_eq_some_iff] at h
   obtain ⟨k, _, hk⟩ := h
   rw [← hk]
@@ -621,8 +672,10 @@ theorem native255_centreStem (hRet : RetStripCentreSafe) (i : Tile.Construction.
 exactly `"c43-r1-R5-centre-port[]" = Race55Source.baseSpell .centre`, not just
 stem-disjoint from it. -/
 theorem stripDriver_centreSafe (hRet : RetStripCentreSafe) (k : Fin 290) (hk : k.val ≠ 1) :
-    9 ≤ (Tile.Construction.Return.SourceDecomposition.stripDriver (Tile.Construction.Return.RoleData.labelName k)).toList.length ∧
-    (Tile.Construction.Return.SourceDecomposition.stripDriver (Tile.Construction.Return.RoleData.labelName k)).toList.take 9 ≠
+    9 ≤ (Tile.Construction.Return.SourceDecomposition.stripDriver
+        (Tile.Construction.Return.RoleData.labelName k)).toList.length ∧
+    (Tile.Construction.Return.SourceDecomposition.stripDriver
+        (Tile.Construction.Return.RoleData.labelName k)).toList.take 9 ≠
       centreStem.toList.take 9 :=
   (hRet k).2 hk
 
@@ -632,12 +685,13 @@ stripped form is the centre-port stem itself, not merely stem-disjoint from it �
 `stripDriver_centreSafe`). **Proved below** (`repair194AvoidsK1_proof`), not carried. -/
 def Repair194AvoidsK1 : Prop :=
   ∀ (i : Tile.Construction.Return.SourceDecomposition.repair194.Index) (e : Direction 3),
-    Tile.Construction.Return.SourceDecomposition.repair194.gen i e ≠ some (Tile.Construction.Return.SourceDecomposition.repairName 1)
+    Tile.Construction.Return.SourceDecomposition.repair194.gen i e ≠
+        some (Tile.Construction.Return.SourceDecomposition.repairName 1)
 
 /-! ### `Repair194AvoidsK1` is provable: RET role 1 is not a designed seam, and is unreached
 
-`Tile.Construction.Return.RoleData.labelName`'s `Fin 290` index carries no semantic "RET docks into the
-RACE55 claim/climb seam" design: it is simply the position, in the Python generator's
+`Tile.Construction.Return.RoleData.labelName`'s `Fin 290` index carries no semantic "RET docks into
+the RACE55 claim/climb seam" design: it is simply the position, in the Python generator's
 `sorted()` ordering of the 290 distinct face-label strings occurring in the native
 305-row stock (`scripts/generate_k1inv_ret_roles.py`), of that entry's own spelling.
 Index 1 sorts first among the `"ret[...]"`-family entries only because `'R' < 'r'` in
@@ -648,8 +702,8 @@ Reading `Tile.Construction.Return.Generated.tileRows` (a literal, structured 305
 `TileRow.toPhysical`/`decodePort` decode raw face code `c` to label index `c - 1`,
 `0` to blank) directly, **off-line, not in Lean**: label value `1` appears on exactly two
 rows — row 72 (face `ym`) and row 302 (face `yp`) — and *neither* row index is a member
-of `Tile.Construction.Return.RoleData.walk11Continuation`, `.realC`, or `.realD`, the three lists `repair194`
-is built from. So `repair194` never reaches label 1. This table-reading fact is carried
+of `Tile.Construction.Return.RoleData.walk11Continuation`, `.realC`, or `.realD`, the three lists
+`repair194` is built from. So `repair194` never reaches label 1. This table-reading fact is carried
 as `Repair194RowsAvoidK1` below (the same status as `RetStripCentreSafe`/
 `CBPCodebookNamespaced`/`Q6ECodebookCentreFree` — a generated-table fact read as data,
 never `decide`d over, regardless of how small the relevant row set is); everything past
@@ -662,9 +716,11 @@ centre-port label (row 72 on face `ym`, row 302 on face `yp` — found by readin
 literal table directly, off-line, not in Lean) are not among the ~150 rows `repair194`
 is assembled from. Same status as `RetStripCentreSafe`: a fact about generated data. -/
 def Repair194RowsAvoidK1 : Prop :=
-  ∀ r ∈ (Tile.Construction.Return.RoleData.walk11Continuation ++ Tile.Construction.Return.RoleData.realC ++ Tile.Construction.Return.RoleData.realD
+  ∀ r ∈ (Tile.Construction.Return.RoleData.walk11Continuation ++
+      Tile.Construction.Return.RoleData.realC ++ Tile.Construction.Return.RoleData.realD
     : List (Fin 305)),
-    ∀ d : Direction 3, (Tile.Construction.Return.SourceDecomposition.sourceTile? r).bind (fun t => t d) ≠
+    ∀ d : Direction 3, (Tile.Construction.Return.SourceDecomposition.sourceTile? r).bind
+        (fun t => t d) ≠
       some (1 : Tile.Construction.Return.Generated.Label)
 
 /-- `repairName` is injective at index 1: if some other index `x` repaired to the same
@@ -673,18 +729,23 @@ contradict `stripDriver (labelName 1) = "c43-r1-R5-centre-port[]"` sharing `cent
 own first nine characters. -/
 theorem repairName_one_only (hRet : RetStripCentreSafe)
     {x : Tile.Construction.Return.Generated.Label}
-    (hxeq : Tile.Construction.Return.SourceDecomposition.repairName x = Tile.Construction.Return.SourceDecomposition.repairName 1) : x = 1 := by
+    (hxeq : Tile.Construction.Return.SourceDecomposition.repairName x =
+        Tile.Construction.Return.SourceDecomposition.repairName 1) : x = 1 := by
   by_contra hxne
   have hxne' : x.val ≠ 1 := fun h => hxne (Fin.ext h)
   obtain ⟨hlen, hD⟩ := (hRet x).2 hxne'
   apply hD
-  have hstripeq : Tile.Construction.Return.SourceDecomposition.stripDriver (Tile.Construction.Return.RoleData.labelName x) =
-      Tile.Construction.Return.SourceDecomposition.stripDriver (Tile.Construction.Return.RoleData.labelName (1 : Fin 290)) := by
+  have hstripeq : Tile.Construction.Return.SourceDecomposition.stripDriver
+      (Tile.Construction.Return.RoleData.labelName x) =
+      Tile.Construction.Return.SourceDecomposition.stripDriver
+          (Tile.Construction.Return.RoleData.labelName (1 : Fin 290)) := by
     have h := hxeq
-    unfold Tile.Construction.Return.SourceDecomposition.repairName Tile.Construction.Return.SourceDecomposition.sourceName at h
+    unfold Tile.Construction.Return.SourceDecomposition.repairName
+        Tile.Construction.Return.SourceDecomposition.sourceName at h
     simpa only [String.append_left_inj] using h
   rw [hstripeq]
-  have h1strip : Tile.Construction.Return.SourceDecomposition.stripDriver (Tile.Construction.Return.RoleData.labelName (1 : Fin 290)) =
+  have h1strip : Tile.Construction.Return.SourceDecomposition.stripDriver
+      (Tile.Construction.Return.RoleData.labelName (1 : Fin 290)) =
       "c43-r1-R5-centre-port[]" := by
     rw [stripDriver_structural 1]; decide
   rw [h1strip]; decide
@@ -693,14 +754,18 @@ theorem repairName_one_only (hRet : RetStripCentreSafe)
 `Repair194RowsAvoidK1`-style hypothesis `hL`) itself avoids `repairName 1` on every
 face. -/
 theorem repairList_avoidsK1 (hRet : RetStripCentreSafe) (L : List (Fin 305))
-    (hL : ∀ r ∈ L, ∀ d : Direction 3, (Tile.Construction.Return.SourceDecomposition.sourceTile? r).bind (fun t => t d) ≠
+    (hL : ∀ r ∈ L, ∀ d : Direction 3, (Tile.Construction.Return.SourceDecomposition.sourceTile?
+        r).bind (fun t => t d) ≠
       some (1 : Tile.Construction.Return.Generated.Label)) :
-    ∀ t ∈ (Tile.Construction.Family.Family.ofList (L.filterMap Tile.Construction.Return.SourceDecomposition.repairTile?)).stock,
-      ∀ e : Direction 3, t e ≠ some (Tile.Construction.Return.SourceDecomposition.repairName 1) := by
+    ∀ t ∈ (Tile.Construction.Family.Family.ofList (L.filterMap
+        Tile.Construction.Return.SourceDecomposition.repairTile?)).stock,
+      ∀ e : Direction 3, t e ≠ some (Tile.Construction.Return.SourceDecomposition.repairName
+          1) := by
   intro t ht e hcontra
   rw [Tile.Construction.Family.Family.stock_ofList, List.mem_toFinset, List.mem_filterMap] at ht
   obtain ⟨j, hjL, hj⟩ := ht
-  change (Tile.Construction.Return.SourceDecomposition.sourceTile? j).map (GlueLift.liftTile Tile.Construction.Return.SourceDecomposition.repairName) =
+  change (Tile.Construction.Return.SourceDecomposition.sourceTile? j).map
+      (GlueLift.liftTile Tile.Construction.Return.SourceDecomposition.repairName) =
     some t at hj
   cases hsrc : Tile.Construction.Return.SourceDecomposition.sourceTile? j with
   | none => rw [hsrc] at hj; exact absurd hj (by simp)
@@ -722,12 +787,15 @@ only rows carrying label 1, per `Repair194RowsAvoidK1`) are never among
 theorem repair194AvoidsK1_proof (hRet : RetStripCentreSafe) (hRows : Repair194RowsAvoidK1) :
     Repair194AvoidsK1 := by
   intro i e hcontra
-  have ht : Tile.Construction.Return.SourceDecomposition.repair194.gen i ∈ Tile.Construction.Return.SourceDecomposition.repair194.stock :=
+  have ht : Tile.Construction.Return.SourceDecomposition.repair194.gen i ∈
+      Tile.Construction.Return.SourceDecomposition.repair194.stock :=
     Tile.Construction.Family.Family.gen_mem_stock _ i
   change Tile.Construction.Return.SourceDecomposition.repair194.gen i ∈
-      ((Tile.Construction.Return.SourceDecomposition.walk11ContinuationNoAin0.union Tile.Construction.Return.SourceDecomposition.realC).union
+      ((Tile.Construction.Return.SourceDecomposition.walk11ContinuationNoAin0.union
+          Tile.Construction.Return.SourceDecomposition.realC).union
         Tile.Construction.Return.SourceDecomposition.realD).stock at ht
-  rw [Tile.Construction.Family.Family.stock_union, Tile.Construction.Family.Family.stock_union, Finset.mem_union, Finset.mem_union] at ht
+  rw [Tile.Construction.Family.Family.stock_union, Tile.Construction.Family.Family.stock_union,
+      Finset.mem_union, Finset.mem_union] at ht
   have hL1 : ∀ r ∈ Tile.Construction.Return.RoleData.walk11Continuation, ∀ d : Direction 3,
       (Tile.Construction.Return.SourceDecomposition.sourceTile? r).bind (fun t => t d) ≠
         some (1 : Tile.Construction.Return.Generated.Label) :=
@@ -741,10 +809,12 @@ theorem repair194AvoidsK1_proof (hRet : RetStripCentreSafe) (hRows : Repair194Ro
         some (1 : Tile.Construction.Return.Generated.Label) :=
     fun r hr d => hRows r (by simp [hr]) d
   rcases ht with (ht | ht) | ht
-  · rw [Tile.Construction.Return.SourceDecomposition.walk11ContinuationNoAin0, Tile.Construction.Family.Family.mem_stock_restrict] at ht
+  · rw [Tile.Construction.Return.SourceDecomposition.walk11ContinuationNoAin0,
+      Tile.Construction.Family.Family.mem_stock_restrict] at ht
     obtain ⟨i', _, hi'⟩ := ht
     have ht' : Tile.Construction.Return.SourceDecomposition.walk11Continuation.gen i' ∈
-        Tile.Construction.Return.SourceDecomposition.walk11Continuation.stock := Tile.Construction.Family.Family.gen_mem_stock _ i'
+        Tile.Construction.Return.SourceDecomposition.walk11Continuation.stock :=
+            Tile.Construction.Family.Family.gen_mem_stock _ i'
     rw [hi'] at ht'
     exact repairList_avoidsK1 hRet _ hL1 _ ht' e hcontra
   · exact repairList_avoidsK1 hRet _ hL2 _ ht e hcontra
@@ -752,21 +822,24 @@ theorem repair194AvoidsK1_proof (hRet : RetStripCentreSafe) (hRows : Repair194Ro
 
 theorem repair194_centreStem (hRet : RetStripCentreSafe) (hk1 : Repair194AvoidsK1)
     (i : Tile.Construction.Return.SourceDecomposition.repair194.Index)
-    (e : Direction 3) (l : String) (h : Tile.Construction.Return.SourceDecomposition.repair194.gen i e = some l) :
+    (e : Direction 3) (l : String) (h : Tile.Construction.Return.SourceDecomposition.repair194.gen i
+        e = some l) :
     9 ≤ l.toList.length ∧ l.toList.take 9 ≠ centreStem.toList.take 9 := by
   obtain ⟨k, hl⟩ := repair194_exists_k i e l h
   by_cases hk : k.val = 1
   · exact absurd (h.trans (by rw [hl, show k = (1 : Fin 290) from Fin.ext hk])) (hk1 i e)
   · obtain ⟨hlen, hD⟩ := stripDriver_centreSafe hRet k hk
     have hrw : Tile.Construction.Return.SourceDecomposition.repairName k =
-        Tile.Construction.Return.SourceDecomposition.stripDriver (Tile.Construction.Return.RoleData.labelName k) ++ "#side0" := rfl
+        Tile.Construction.Return.SourceDecomposition.stripDriver
+            (Tile.Construction.Return.RoleData.labelName k) ++ "#side0" := rfl
     refine ⟨?_, ?_⟩
     · rw [hl, hrw, String.toList_append, List.length_append]; omega
     · rw [hl, hrw, String.toList_append, List.take_append_of_le_length hlen]; exact hD
 
 theorem base_centreStem (hRet : RetStripCentreSafe) (hk1 : Repair194AvoidsK1)
     (i : Tile.Construction.Return.SourceDecomposition.base.Index)
-    (e : Direction 3) (l : String) (h : Tile.Construction.Return.SourceDecomposition.base.gen i e = some l) :
+    (e : Direction 3) (l : String) (h : Tile.Construction.Return.SourceDecomposition.base.gen i e =
+        some l) :
     9 ≤ l.toList.length ∧ l.toList.take 9 ≠ centreStem.toList.take 9 := by
   cases i with
   | inl i =>
@@ -779,8 +852,11 @@ theorem base_centreStem (hRet : RetStripCentreSafe) (hk1 : Repair194AvoidsK1)
 set_option backward.isDefEq.respectTransparency false in
 theorem ret_centreFree (hRet : RetStripCentreSafe) (hk1 : Repair194AvoidsK1) (frame s j : Fin 4)
     {i e} (h : (r5Inventory.family (.ret j)).gen i e = some (centreLabel frame s)) : False := by
-  change (Tile.Construction.Frames.Frozen.family j Tile.Construction.Return.SourceDecomposition.base).gen i e = some (centreLabel frame s) at h
-  simp only [Tile.Construction.Frames.Frozen.family, Tile.Construction.Family.Family.map, Function.comp_apply, Tile.Construction.Frames.Frozen.tile_apply,
+  change
+      (Tile.Construction.Frames.Frozen.family j
+      Tile.Construction.Return.SourceDecomposition.base).gen i e = some (centreLabel frame s) at h
+  simp only [Tile.Construction.Frames.Frozen.family, Tile.Construction.Family.Family.map,
+      Function.comp_apply, Tile.Construction.Frames.Frozen.tile_apply,
     Option.map_eq_some_iff] at h
   obtain ⟨k, hk, hl⟩ := h
   obtain ⟨hlen, hD⟩ := base_centreStem hRet hk1 _ _ k hk
@@ -791,9 +867,11 @@ theorem ret_centreFree (hRet : RetStripCentreSafe) (hk1 : Repair194AvoidsK1) (fr
 set_option backward.isDefEq.respectTransparency false in
 theorem sideBase_centreStem (hRet : RetStripCentreSafe) (hk1 : Repair194AvoidsK1) (side : Fin 4)
     (i : (Tile.Construction.Return.Side.sideBase side).Index)
-    (e : Direction 3) (l : String) (h : (Tile.Construction.Return.Side.sideBase side).gen i e = some l) :
+    (e : Direction 3) (l : String) (h : (Tile.Construction.Return.Side.sideBase side).gen i e =
+        some l) :
     9 ≤ l.toList.length ∧ l.toList.take 9 ≠ centreStem.toList.take 9 := by
-  simp only [Tile.Construction.Return.Side.sideBase, Tile.Construction.Family.Family.map, Function.comp_apply,
+  simp only [Tile.Construction.Return.Side.sideBase, Tile.Construction.Family.Family.map,
+      Function.comp_apply,
     Tile.Construction.Return.Side.sideTile, Option.map_eq_some_iff] at h
   obtain ⟨k1', hk1', hl⟩ := h
   obtain ⟨k, hkeq, _, _, _, _⟩ := repair194_prefix i _ k1' hk1'
@@ -803,11 +881,15 @@ theorem sideBase_centreStem (hRet : RetStripCentreSafe) (hk1 : Repair194AvoidsK1
   obtain ⟨hlen, hD⟩ := stripDriver_centreSafe hRet k hk
   have hno := stripDriver_no_hash k
   have hsplit : Tile.Construction.Return.SourceDecomposition.repairName k =
-      Tile.Construction.Return.SourceDecomposition.stripDriver (Tile.Construction.Return.RoleData.labelName k) ++ "#side0" := rfl
-  obtain ⟨tail', htail'⟩ := Tile.Construction.Labels.ProbeTailStringReplacePrefix.replace_prefix_of_first_byte
-      (Tile.Construction.Return.SourceDecomposition.stripDriver (Tile.Construction.Return.RoleData.labelName k)) "#side0" "#side0"
+      Tile.Construction.Return.SourceDecomposition.stripDriver
+          (Tile.Construction.Return.RoleData.labelName k) ++ "#side0" := rfl
+  obtain ⟨tail', htail'⟩ :=
+      Tile.Construction.Labels.ProbeTailStringReplacePrefix.replace_prefix_of_first_byte
+      (Tile.Construction.Return.SourceDecomposition.stripDriver
+          (Tile.Construction.Return.RoleData.labelName k)) "#side0" "#side0"
       ("#side" ++ toString side.val) (by decide) hno
-  have hl' : l = Tile.Construction.Return.SourceDecomposition.stripDriver (Tile.Construction.Return.RoleData.labelName k) ++ tail' := by
+  have hl' : l = Tile.Construction.Return.SourceDecomposition.stripDriver
+      (Tile.Construction.Return.RoleData.labelName k) ++ tail' := by
     rw [← hl]
     unfold Tile.Construction.Return.Side.sideLabel
     rw [hkeq, hsplit, htail']
@@ -821,12 +903,15 @@ theorem retSide_centreFree (hRet : RetStripCentreSafe) (hk1 : Repair194AvoidsK1)
     (h : (r5Inventory.family (.retSide side j)).gen i e = some (centreLabel frame s0)) :
     False := by
   change (Tile.Construction.Frames.Frozen.family j
-      (Tile.Construction.Return.Side.sideBase (Tile.Construction.Return.Side.sideOfId side))).gen i e =
+      (Tile.Construction.Return.Side.sideBase (Tile.Construction.Return.Side.sideOfId side))).gen i
+          e =
     some (centreLabel frame s0) at h
-  simp only [Tile.Construction.Frames.Frozen.family, Tile.Construction.Family.Family.map, Function.comp_apply, Tile.Construction.Frames.Frozen.tile_apply,
+  simp only [Tile.Construction.Frames.Frozen.family, Tile.Construction.Family.Family.map,
+      Function.comp_apply, Tile.Construction.Frames.Frozen.tile_apply,
     Option.map_eq_some_iff] at h
   obtain ⟨s1, hs1, hl⟩ := h
-  obtain ⟨hlen, hD⟩ := sideBase_centreStem hRet hk1 (Tile.Construction.Return.Side.sideOfId side) _ _ s1 hs1
+  obtain ⟨hlen, hD⟩ := sideBase_centreStem hRet hk1 (Tile.Construction.Return.Side.sideOfId side) _
+      _ s1 hs1
   have hl' : centreLabel frame s0 = s1 ++ Tile.Construction.Frames.Frozen.suffix j := by
     rw [← hl, Tile.Construction.Frames.Frozen.label]
   exact false_of_centreLabel_prefix hl' 9 hlen (by decide) hD
@@ -838,7 +923,8 @@ unchanged); the side rename hits exactly the token after `c43-r1-` and keeps the
 one, so the renamed label begins `c43-r1-F` or `c43-r1-B`. -/
 
 theorem fan_labelName_centreStem (side : Fin 4) (g : Tile.Construction.Passes.Fan.Core.Label) :
-    ∃ pfx rest, Tile.Construction.Passes.Fan.String.labelName side g = pfx ++ rest ∧ 8 ≤ pfx.toList.length ∧
+    ∃ pfx rest, Tile.Construction.Passes.Fan.String.labelName side g = pfx ++ rest ∧ 8 ≤
+        pfx.toList.length ∧
       pfx.toList.take 8 ≠ centreStem.toList.take 8 := by
   unfold Tile.Construction.Passes.Fan.String.labelName Tile.Construction.Passes.Fan.String.sideSpell
   rcases fan_spell_pre g with ⟨r, hr⟩ | ⟨r, hr⟩
@@ -875,14 +961,18 @@ theorem fan_labelName_centreStem (side : Fin 4) (g : Tile.Construction.Passes.Fa
 theorem fan_centreFree (frame s side : Fin 4) {i e}
     (h : (r5Inventory.family (.fan side)).gen i e = some (centreLabel frame s)) : False := by
   change Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Fan.String.outerFrame side)
-    ((Tile.Construction.Passes.Fan.String.sourceFamily side).gen i) e = some (centreLabel frame s) at h
+    ((Tile.Construction.Passes.Fan.String.sourceFamily side).gen i) e =
+        some (centreLabel frame s) at h
   rw [Tile.Construction.Frames.Frozen.tile_apply] at h
   obtain ⟨s0, hs0, hl⟩ := Option.map_eq_some_iff.mp h
-  change (Tile.Construction.Passes.Fan.String.ownFamily.gen i _).map (Tile.Construction.Passes.Fan.String.labelName side) = some s0 at hs0
+  change (Tile.Construction.Passes.Fan.String.ownFamily.gen i _).map
+      (Tile.Construction.Passes.Fan.String.labelName side) = some s0 at hs0
   obtain ⟨g, _, hg⟩ := Option.map_eq_some_iff.mp hs0
   obtain ⟨pfx, rest, hpr, hlen, hD⟩ := fan_labelName_centreStem side g
   have hl' : centreLabel frame s = pfx ++
-      (rest ++ Tile.Construction.Frames.Frozen.suffix (Tile.Construction.Passes.Fan.String.outerFrame side)) := by
+      (rest ++
+          Tile.Construction.Frames.Frozen.suffix (Tile.Construction.Passes.Fan.String.outerFrame
+          side)) := by
     rw [← hl, ← hg, Tile.Construction.Frames.Frozen.label, hpr, String.append_assoc]
   exact false_of_centreLabel_prefix hl' 8 hlen (by decide) hD
 
@@ -946,7 +1036,8 @@ theorem cbp_sideSpell_centreStem (d : Fin 4) (x : String) (hx : CBPNative x) :
     exact ⟨cbpLft true, t2, rfl, by unfold cbpLft; decide, by unfold cbpLft; decide⟩
 
 theorem cbp_invalid_centreStem (d : Fin 4) (n : Nat) :
-    ∃ pfx rest, Tile.Construction.Family.SelectSpelling.sideSpell d ("~CBP-invalid:" ++ toString n) = pfx ++ rest ∧
+    ∃ pfx rest, Tile.Construction.Family.SelectSpelling.sideSpell d
+        ("~CBP-invalid:" ++ toString n) = pfx ++ rest ∧
       8 ≤ pfx.toList.length ∧ pfx.toList.take 8 ≠ centreStem.toList.take 8 := by
   unfold Tile.Construction.Family.SelectSpelling.sideSpell
   obtain ⟨t1, h1⟩ := replace_keep "~CBP-invalid:" (toString n) "BF0" ("BF" ++ toString d.val)
@@ -959,7 +1050,8 @@ theorem cbp_invalid_centreStem (d : Fin 4) (n : Nat) :
 
 theorem cbp_spell_centreStem (hcb : CBPCodebookNamespaced) (d : Fin 4)
     (l : Bool × Tile.Construction.Select.Select.Label) :
-    ∃ pfx rest, Tile.Construction.Family.SelectSpelling.spell d l = pfx ++ rest ∧ 8 ≤ pfx.toList.length ∧
+    ∃ pfx rest, Tile.Construction.Family.SelectSpelling.spell d l = pfx ++ rest ∧ 8 ≤
+        pfx.toList.length ∧
       pfx.toList.take 8 ≠ centreStem.toList.take 8 := by
   unfold Tile.Construction.Family.SelectSpelling.spell
   cases h : Tile.Construction.Family.SelectSpelling.nativeSpell? l.1 l.2 with
@@ -982,7 +1074,8 @@ theorem cbp_route_centreStem (d : Fin 4) (parity : Bool)
           Tile.Construction.Family.SelectKeyedRoute.parityName (!parity) ++ "," ++
           Tile.Construction.Family.SelectKeyedRoute.parityName (!parity) ++ ":kH.al,3]]]", ?_,
           by decide, by decide⟩
-      unfold Tile.Construction.Family.SelectKeyedRoute.spell Tile.Construction.Family.SelectKeyedRoute.launchSpell
+      unfold Tile.Construction.Family.SelectKeyedRoute.spell
+          Tile.Construction.Family.SelectKeyedRoute.launchSpell
       simp only [htoString, ← String.append_assoc]
       rw [hMergeBF]
       simp [String.append_assoc]
@@ -991,7 +1084,8 @@ theorem cbp_route_centreStem (d : Fin 4) (parity : Bool)
           Tile.Construction.Family.SelectKeyedRoute.parityName (!parity) ++ "," ++
           Tile.Construction.Family.SelectKeyedRoute.parityName (!parity) ++ ":kH.pa,3]]]", ?_,
           by decide, by decide⟩
-      unfold Tile.Construction.Family.SelectKeyedRoute.spell Tile.Construction.Family.SelectKeyedRoute.launchSpell
+      unfold Tile.Construction.Family.SelectKeyedRoute.spell
+          Tile.Construction.Family.SelectKeyedRoute.launchSpell
       simp only [htoString, ← String.append_assoc]
       rw [hMergeBF]
       simp [String.append_assoc]
@@ -1000,7 +1094,8 @@ theorem cbp_route_centreStem (d : Fin 4) (parity : Bool)
           Tile.Construction.Family.SelectKeyedRoute.parityName (!parity) ++ "," ++
           Tile.Construction.Family.SelectKeyedRoute.parityName (!parity) ++ ":kFUP.1,3]]]", ?_,
           by decide, by decide⟩
-      unfold Tile.Construction.Family.SelectKeyedRoute.spell Tile.Construction.Family.SelectKeyedRoute.launchSpell
+      unfold Tile.Construction.Family.SelectKeyedRoute.spell
+          Tile.Construction.Family.SelectKeyedRoute.launchSpell
       simp only [htoString, ← String.append_assoc]
       rw [hMergeFUP]
       simp [String.append_assoc]
@@ -1009,31 +1104,38 @@ theorem cbp_route_centreStem (d : Fin 4) (parity : Bool)
           Tile.Construction.Family.SelectKeyedRoute.parityName (!parity) ++ "," ++
           Tile.Construction.Family.SelectKeyedRoute.parityName (!parity) ++ ":kLFT1.H,3]]]", ?_,
           by decide, by decide⟩
-      unfold Tile.Construction.Family.SelectKeyedRoute.spell Tile.Construction.Family.SelectKeyedRoute.launchSpell
+      unfold Tile.Construction.Family.SelectKeyedRoute.spell
+          Tile.Construction.Family.SelectKeyedRoute.launchSpell
       simp [String.append_assoc, htoString]
   · refine ⟨"c43-r1-BF",
         toString d.val ++ ":" ++ Tile.Construction.Family.SelectKeyedRoute.stem parity p ++
           "#" ++ Tile.Construction.Family.SelectKeyedRoute.keyName key, ?_, by decide, by decide⟩
     cases p with
     | launch => exact absurd rfl hp
-    | _ => unfold Tile.Construction.Family.SelectKeyedRoute.spell; simp [String.append_assoc, htoString]
+    | _ => unfold Tile.Construction.Family.SelectKeyedRoute.spell; simp
+            [String.append_assoc, htoString]
 
 theorem cbp_centreFree (hcb : CBPCodebookNamespaced) (frame s side : Fin 4) {i e}
     (h : (r5Inventory.family (.cbp side)).gen i e = some (centreLabel frame s)) : False := by
   obtain ⟨s0, hs, hl⟩ := Tile.Construction.Labels.LabelOwnershipCBP.installed_sound side i e _ h
-  have hl2 : centreLabel frame s = s0 ++ Tile.Construction.Frames.Frozen.suffix (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side) := by
+  have hl2 : centreLabel frame s = s0 ++ Tile.Construction.Frames.Frozen.suffix
+      (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side) := by
     rw [← hl, Tile.Construction.Frames.Frozen.label]
   rcases hs with ⟨_, g, _, rfl⟩ | ⟨parity, key, p, _, rfl⟩
   · obtain ⟨pfx, rest, hpr, hlen, hD⟩ := cbp_spell_centreStem hcb side g
     rw [hpr] at hl2
     have hl' : centreLabel frame s = pfx ++
-        (rest ++ Tile.Construction.Frames.Frozen.suffix (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)) := by
+        (rest ++
+            Tile.Construction.Frames.Frozen.suffix (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+            side)) := by
       rw [hl2, String.append_assoc]
     exact false_of_centreLabel_prefix hl' 8 hlen (by decide) hD
   · obtain ⟨pfx, rest, hpr, hlen, hD⟩ := cbp_route_centreStem side parity key p
     rw [hpr] at hl2
     have hl' : centreLabel frame s = pfx ++
-        (rest ++ Tile.Construction.Frames.Frozen.suffix (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)) := by
+        (rest ++
+            Tile.Construction.Frames.Frozen.suffix (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+            side)) := by
       rw [hl2, String.append_assoc]
     exact false_of_centreLabel_prefix hl' 8 hlen (by decide) hD
 
@@ -1050,38 +1152,46 @@ constructors). -/
 
 /-- `(r5Inventory.family (.race55 j))`'s stock is `(Tile.Construction.Frames.Frozen.family j
 Race55Source.stringFamily)`'s stock, uniformly in `j` (the `j = 0` catalog shortcut and
-`Tile.Construction.Frames.Frozen.stock_family_zero` agree). Stated at the stock level, not the generator
-level, so it can transport a `gen i ∈ stock` fact without needing `i` itself to change
+`Tile.Construction.Frames.Frozen.stock_family_zero` agree). Stated at the stock level, not the
+generator level, so it can transport a `gen i ∈ stock` fact without needing `i` itself to change
 type (`r5Inventory.family (.race55 j)` only unfolds to the native source family through
 several non-reducible catalog layers, which blocks a direct `change`/`rw` on `.gen i`
 once `i`'s type is fixed). -/
 theorem race55_stock_eq (j : Fin 4) :
     (r5Inventory.family (.race55 j)).stock =
-      (Tile.Construction.Frames.Frozen.family j Tile.Construction.Race.Race55Source.stringFamily).stock := by
+      (Tile.Construction.Frames.Frozen.family j
+          Tile.Construction.Race.Race55Source.stringFamily).stock := by
   have hfam : (r5Inventory.family (.race55 j)) =
       if j.val = 0 then Tile.Construction.Race.Race55Source.stringFamily
-        else Tile.Construction.Frames.Frozen.family j Tile.Construction.Race.Race55Source.stringFamily := rfl
+        else Tile.Construction.Frames.Frozen.family j
+                Tile.Construction.Race.Race55Source.stringFamily := rfl
   rw [hfam]
   by_cases hj : j.val = 0
   · have hj0 : j = 0 := Fin.ext hj
     subst hj0
-    show Tile.Construction.Race.Race55Source.stringFamily.stock = (Tile.Construction.Frames.Frozen.family 0 Tile.Construction.Race.Race55Source.stringFamily).stock
+    show Tile.Construction.Race.Race55Source.stringFamily.stock =
+        (Tile.Construction.Frames.Frozen.family 0
+        Tile.Construction.Race.Race55Source.stringFamily).stock
     rw [Tile.Construction.Frames.Frozen.stock_family_zero]
   · rw [if_neg hj]
 
 /-- The RACE55 label of a typed source pair, as a closed form in `baseSpell`. -/
 theorem race55_label_eq (j : Fin 4) (g : Tile.Construction.Race.Race55Source.Label) :
     Tile.Construction.Frames.Frozen.label j (Tile.Construction.Race.Race55Source.spell g) =
-      Tile.Construction.Race.Race55Source.baseSpell g.2 ++ "#side" ++ toString g.1.val ++ Tile.Construction.Frames.Frozen.suffix j := by
-  unfold Tile.Construction.Frames.Frozen.label Tile.Construction.Race.Race55Source.spell Tile.Construction.Labels.SourceSpell.side Tile.Construction.Labels.SourceSpell.suffix
+      Tile.Construction.Race.Race55Source.baseSpell g.2 ++ "#side" ++ toString g.1.val ++
+          Tile.Construction.Frames.Frozen.suffix j := by
+  unfold Tile.Construction.Frames.Frozen.label Tile.Construction.Race.Race55Source.spell
+      Tile.Construction.Labels.SourceSpell.side Tile.Construction.Labels.SourceSpell.suffix
   simp only [String.append_assoc]
 
 /-- A literal stem for `baseSpell bLabel`, carried through the side/frame suffix, excludes
 `bLabel` from matching the centre label at all (the index need not be known). -/
-theorem false_of_baseSpell_prefix {bLabel : Tile.Construction.Race.Race55Source.BaseLabel} {STEM rest : String}
+theorem false_of_baseSpell_prefix {bLabel : Tile.Construction.Race.Race55Source.BaseLabel}
+    {STEM rest : String}
     {i1 j frame s : Fin 4}
     (hstem : Tile.Construction.Race.Race55Source.baseSpell bLabel = STEM ++ rest)
-    (heq : Tile.Construction.Race.Race55Source.baseSpell bLabel ++ "#side" ++ toString i1.val ++ Tile.Construction.Frames.Frozen.suffix j =
+    (heq : Tile.Construction.Race.Race55Source.baseSpell bLabel ++ "#side" ++ toString i1.val ++
+        Tile.Construction.Frames.Frozen.suffix j =
       centreLabel frame s)
     (n : Nat) (hn1 : n ≤ STEM.toList.length) (hn2 : n ≤ centreStem.toList.length)
     (hD : STEM.toList.take n ≠ centreStem.toList.take n) : False := by
@@ -1093,72 +1203,86 @@ theorem false_of_baseSpell_prefix {bLabel : Tile.Construction.Race.Race55Source.
 /-- **The only `BaseLabel` whose spelling can side/frame-tag down to a centre label is
 `.centre` itself.** The other eight constructors each have a literal stem disjoint from
 `R5-centre-port` (the same per-constructor read-off as `race55_base_prefix`). -/
-theorem race55_bLabel_centre {i1 j frame s : Fin 4} {bLabel : Tile.Construction.Race.Race55Source.BaseLabel}
-    (heq : Tile.Construction.Race.Race55Source.baseSpell bLabel ++ "#side" ++ toString i1.val ++ Tile.Construction.Frames.Frozen.suffix j =
+theorem race55_bLabel_centre {i1 j frame s : Fin 4}
+    {bLabel : Tile.Construction.Race.Race55Source.BaseLabel}
+    (heq : Tile.Construction.Race.Race55Source.baseSpell bLabel ++ "#side" ++ toString i1.val ++
+        Tile.Construction.Frames.Frozen.suffix j =
       centreLabel frame s) :
     bLabel = Tile.Construction.Race.Race55Source.BaseLabel.centre := by
   have hrlab : ∀ (fam : String) (args : List String),
       Tile.Construction.Labels.SourceSpell.rlab fam args =
         "c43-r1-" ++ fam ++ "[" ++ (String.intercalate "," args ++ "]") := by
     intro fam args
-    simp only [Tile.Construction.Labels.SourceSpell.rlab, Tile.Construction.Labels.SourceSpell.lab, String.append_assoc]
+    simp only [Tile.Construction.Labels.SourceSpell.rlab, Tile.Construction.Labels.SourceSpell.lab,
+        String.append_assoc]
   cases bLabel with
   | centre => rfl
   | guideFork p =>
     exfalso
-    obtain ⟨rest, hstem⟩ : ∃ rest, Tile.Construction.Race.Race55Source.baseSpell (Tile.Construction.Race.Race55Source.BaseLabel.guideFork p) =
+    obtain ⟨rest, hstem⟩ : ∃ rest, Tile.Construction.Race.Race55Source.baseSpell
+        (Tile.Construction.Race.Race55Source.BaseLabel.guideFork p) =
         "c43-r1-" ++ "guide-fork" ++ "[" ++ rest :=
       ⟨_, by simp only [Tile.Construction.Race.Race55Source.baseSpell]; exact hrlab _ _⟩
     exact false_of_baseSpell_prefix hstem heq 9 (by decide) (by decide) (by decide)
   | resetTerminal p =>
     exfalso
     obtain ⟨rest, hstem⟩ :
-        ∃ rest, Tile.Construction.Race.Race55Source.baseSpell (Tile.Construction.Race.Race55Source.BaseLabel.resetTerminal p) =
+        ∃ rest, Tile.Construction.Race.Race55Source.baseSpell
+            (Tile.Construction.Race.Race55Source.BaseLabel.resetTerminal p) =
         "c43-r1-" ++ "reset-start" ++ "[" ++ rest :=
       ⟨_, by simp only [Tile.Construction.Race.Race55Source.baseSpell]; exact hrlab _ _⟩
     exact false_of_baseSpell_prefix hstem heq 9 (by decide) (by decide) (by decide)
   | launchNorth p =>
     exfalso
-    obtain ⟨rest, hstem⟩ : ∃ rest, Tile.Construction.Race.Race55Source.baseSpell (Tile.Construction.Race.Race55Source.BaseLabel.launchNorth p) =
+    obtain ⟨rest, hstem⟩ : ∃ rest, Tile.Construction.Race.Race55Source.baseSpell
+        (Tile.Construction.Race.Race55Source.BaseLabel.launchNorth p) =
         "c43-r1-" ++ "north" ++ "[" ++ rest :=
       ⟨_, by simp only [Tile.Construction.Race.Race55Source.baseSpell]; exact hrlab _ _⟩
     exact false_of_baseSpell_prefix hstem heq 9 (by decide) (by decide) (by decide)
   | apexEdge p k =>
     exfalso
-    obtain ⟨rest, hstem⟩ : ∃ rest, Tile.Construction.Race.Race55Source.baseSpell (Tile.Construction.Race.Race55Source.BaseLabel.apexEdge p k) =
+    obtain ⟨rest, hstem⟩ : ∃ rest, Tile.Construction.Race.Race55Source.baseSpell
+        (Tile.Construction.Race.Race55Source.BaseLabel.apexEdge p k) =
         "c43-r1-" ++ "edge" ++ "[" ++ rest :=
       ⟨_, by simp only [Tile.Construction.Race.Race55Source.baseSpell]; exact hrlab _ _⟩
     exact false_of_baseSpell_prefix hstem heq 9 (by decide) (by decide) (by decide)
   | climb =>
     exfalso
-    obtain ⟨rest, hstem⟩ : ∃ rest, Tile.Construction.Race.Race55Source.baseSpell Tile.Construction.Race.Race55Source.BaseLabel.climb =
+    obtain ⟨rest, hstem⟩ : ∃ rest, Tile.Construction.Race.Race55Source.baseSpell
+        Tile.Construction.Race.Race55Source.BaseLabel.climb =
         "c43-r1-" ++ "win-climb" ++ "[" ++ rest :=
       ⟨_, by simp only [Tile.Construction.Race.Race55Source.baseSpell]; exact hrlab _ _⟩
     exact false_of_baseSpell_prefix hstem heq 9 (by decide) (by decide) (by decide)
   | startEdge k =>
     exfalso
-    obtain ⟨rest, hstem⟩ : ∃ rest, Tile.Construction.Race.Race55Source.baseSpell (Tile.Construction.Race.Race55Source.BaseLabel.startEdge k) =
+    obtain ⟨rest, hstem⟩ : ∃ rest, Tile.Construction.Race.Race55Source.baseSpell
+        (Tile.Construction.Race.Race55Source.BaseLabel.startEdge k) =
         "c43-r1-" ++ "ret" ++ "[" ++ rest :=
-      ⟨_, by simp only [Tile.Construction.Race.Race55Source.baseSpell, Tile.Construction.Labels.SourceSpell.chain]; exact hrlab _ _⟩
+      ⟨_, by simp only [Tile.Construction.Race.Race55Source.baseSpell,
+              Tile.Construction.Labels.SourceSpell.chain]; exact hrlab _ _⟩
     exact false_of_baseSpell_prefix hstem heq 9 (by decide) (by decide) (by decide)
   | aEntry =>
     exfalso
-    obtain ⟨rest, hstem⟩ : ∃ rest, Tile.Construction.Race.Race55Source.baseSpell Tile.Construction.Race.Race55Source.BaseLabel.aEntry =
+    obtain ⟨rest, hstem⟩ : ∃ rest, Tile.Construction.Race.Race55Source.baseSpell
+        Tile.Construction.Race.Race55Source.BaseLabel.aEntry =
         "c43-r1-" ++ "ret" ++ "[" ++ rest :=
       ⟨_, by simp only [Tile.Construction.Race.Race55Source.baseSpell]; exact hrlab _ _⟩
     exact false_of_baseSpell_prefix hstem heq 9 (by decide) (by decide) (by decide)
   | ainEdge0 =>
     exfalso
-    obtain ⟨rest, hstem⟩ : ∃ rest, Tile.Construction.Race.Race55Source.baseSpell Tile.Construction.Race.Race55Source.BaseLabel.ainEdge0 =
+    obtain ⟨rest, hstem⟩ : ∃ rest, Tile.Construction.Race.Race55Source.baseSpell
+        Tile.Construction.Race.Race55Source.BaseLabel.ainEdge0 =
         "c43-r1-" ++ "ret" ++ "[" ++ rest :=
-      ⟨_, by simp only [Tile.Construction.Race.Race55Source.baseSpell, Tile.Construction.Labels.SourceSpell.chain]; exact hrlab _ _⟩
+      ⟨_, by simp only [Tile.Construction.Race.Race55Source.baseSpell,
+              Tile.Construction.Labels.SourceSpell.chain]; exact hrlab _ _⟩
     exact false_of_baseSpell_prefix hstem heq 9 (by decide) (by decide) (by decide)
 
 /-- Side and frame are both pinned by the side-tagged suffix once the `BaseLabel` is
 `.centre` (a finite check over the four-element rotation group). -/
 theorem sideFrame_eq_of_append :
     ∀ a b c d : Fin 4,
-      toString a.val ++ Tile.Construction.Frames.Frozen.suffix c = toString b.val ++ Tile.Construction.Frames.Frozen.suffix d →
+      toString a.val ++ Tile.Construction.Frames.Frozen.suffix c = toString b.val ++
+          Tile.Construction.Frames.Frozen.suffix d →
       a = b ∧ c = d := by decide
 
 /-- **The only `Role` with a `.centre` port at the local direction `ym` is `Role.claim`.**
@@ -1166,7 +1290,8 @@ A finite case split on the five `Role` constructors, unfolding `nativeTile` and 
 serial in/out directions; the only non-`claim` producer of a `.centre` label is the
 terminal apex `.apex p 54` at `yp`, excluded here by direction (`ym ≠ yp`). -/
 theorem centre_at_ym_only_claim {r : Tile.Construction.Race.Race55Source.Role}
-    (h : Tile.Construction.Race.Race55Source.nativeTile r Tile.Construction.Race.Race55Source.ym = some Tile.Construction.Race.Race55Source.BaseLabel.centre) :
+    (h : Tile.Construction.Race.Race55Source.nativeTile r Tile.Construction.Race.Race55Source.ym =
+        some Tile.Construction.Race.Race55Source.BaseLabel.centre) :
     r = Tile.Construction.Race.Race55Source.Role.claim := by
   cases r with
   | fork p =>
@@ -1175,18 +1300,23 @@ theorem centre_at_ym_only_claim {r : Tile.Construction.Race.Race55Source.Role}
     split_ifs at h <;> simp_all
   | apex p k =>
     exfalso
-    simp only [Tile.Construction.Race.Race55Source.nativeTile, Tile.Construction.Race.Race55Source.serial, Tile.Construction.Race.Race55Source.aOutLabel,
-      Tile.Construction.Race.Race55Source.aInLabel, Tile.Construction.Race.Race55Source.aIn, Tile.Construction.Race.Race55Source.aOut] at h
+    simp only [Tile.Construction.Race.Race55Source.nativeTile,
+        Tile.Construction.Race.Race55Source.serial, Tile.Construction.Race.Race55Source.aOutLabel,
+      Tile.Construction.Race.Race55Source.aInLabel, Tile.Construction.Race.Race55Source.aIn,
+          Tile.Construction.Race.Race55Source.aOut] at h
     split_ifs at h <;> simp_all
   | claim => rfl
   | start k =>
     exfalso
-    simp only [Tile.Construction.Race.Race55Source.nativeTile, Tile.Construction.Race.Race55Source.serial, Tile.Construction.Race.Race55Source.sInLabel,
-      Tile.Construction.Race.Race55Source.sOutLabel, Tile.Construction.Race.Race55Source.sIn, Tile.Construction.Race.Race55Source.sOut] at h
+    simp only [Tile.Construction.Race.Race55Source.nativeTile,
+        Tile.Construction.Race.Race55Source.serial, Tile.Construction.Race.Race55Source.sInLabel,
+      Tile.Construction.Race.Race55Source.sOutLabel, Tile.Construction.Race.Race55Source.sIn,
+          Tile.Construction.Race.Race55Source.sOut] at h
     split_ifs at h <;> simp_all
   | ain0 =>
     exfalso
-    simp only [Tile.Construction.Race.Race55Source.nativeTile, Tile.Construction.Race.Race55Source.serial] at h
+    simp only [Tile.Construction.Race.Race55Source.nativeTile,
+        Tile.Construction.Race.Race55Source.serial] at h
     split_ifs at h <;> simp_all
 
 set_option backward.isDefEq.respectTransparency false in
@@ -1197,11 +1327,13 @@ theorem race55_pins {frame s j : Fin 4} {i}
     (h : (r5Inventory.family (.race55 j)).gen i (tipDir frame s) = some (centreLabel frame s)) :
     j = frame ∧ (r5Inventory.family (.race55 j)).gen i = claim frame s := by
   have hmem : (r5Inventory.family (.race55 j)).gen i ∈
-      (Tile.Construction.Frames.Frozen.family j Tile.Construction.Race.Race55Source.stringFamily).stock := by
+      (Tile.Construction.Frames.Frozen.family j
+          Tile.Construction.Race.Race55Source.stringFamily).stock := by
     rw [← race55_stock_eq]; exact Tile.Construction.Family.Family.gen_mem_stock _ i
   obtain ⟨i0, hi0⟩ := Tile.Construction.Family.Family.mem_stock.mp hmem
   rw [← hi0] at h ⊢
-  change Tile.Construction.Frames.Frozen.tile j (Tile.Construction.Race.Race55Source.stringFamily.gen i0) (tipDir frame s) =
+  change Tile.Construction.Frames.Frozen.tile j
+      (Tile.Construction.Race.Race55Source.stringFamily.gen i0) (tipDir frame s) =
     some (centreLabel frame s) at h
   rw [Tile.Construction.Frames.Frozen.tile_apply] at h
   obtain ⟨s0, hs0, hlab⟩ := Option.map_eq_some_iff.mp h
@@ -1215,12 +1347,14 @@ theorem race55_pins {frame s j : Fin 4} {i}
   have heq' : toString i0.1.val ++ Tile.Construction.Frames.Frozen.suffix j =
       toString s.val ++ Tile.Construction.Frames.Frozen.suffix frame := by
     have h2 := heq
-    rw [show Tile.Construction.Race.Race55Source.baseSpell Tile.Construction.Race.Race55Source.BaseLabel.centre = centreStem ++ "]" from rfl,
+    rw [show Tile.Construction.Race.Race55Source.baseSpell
+        Tile.Construction.Race.Race55Source.BaseLabel.centre = centreStem ++ "]" from rfl,
       centreLabel_eq] at h2
     simpa only [String.append_assoc, String.append_right_inj] using h2
   obtain ⟨his, hjf⟩ := sideFrame_eq_of_append i0.1 s j frame heq'
   refine ⟨hjf, ?_⟩
-  have hlocal : (Tile.Construction.Race.Race55Source.rot i0.1).symm ((Tile.Construction.Race.Race55Source.rot j).symm (tipDir frame s)) =
+  have hlocal : (Tile.Construction.Race.Race55Source.rot i0.1).symm
+      ((Tile.Construction.Race.Race55Source.rot j).symm (tipDir frame s)) =
       Tile.Construction.Race.Race55Source.ym := by
     rw [his, hjf]
     unfold tipDir
@@ -1228,9 +1362,11 @@ theorem race55_pins {frame s j : Fin 4} {i}
   rw [hlocal] at hb
   have hclaim := centre_at_ym_only_claim hb
   have hi0eq : i0 = (s, Tile.Construction.Race.Race55Source.Role.claim) := Prod.ext his hclaim
-  show Tile.Construction.Frames.Frozen.tile j (Tile.Construction.Race.Race55Source.stringFamily.gen i0) = claim frame s
+  show Tile.Construction.Frames.Frozen.tile j (Tile.Construction.Race.Race55Source.stringFamily.gen
+      i0) = claim frame s
   rw [hi0eq, hjf]
-  show Tile.Construction.Frames.Frozen.tile frame (Tile.Construction.Race.Race55Source.claimTile s) = claim frame s
+  show Tile.Construction.Frames.Frozen.tile frame (Tile.Construction.Race.Race55Source.claimTile
+      s) = claim frame s
   rfl
 
 /-! ## `.q6e`, `.f`, `.z10b`: carried hypotheses
@@ -1238,9 +1374,9 @@ theorem race55_pins {frame s j : Fin 4} {i}
 See the module docstring for why each is carried rather than discharged here. -/
 
 /-- Carried, analogous to `Q6ECodebookStem` but checked against the centre-port stem
-instead of SEED/DRP: every entry of the generated Q6E codebook `Tile.Construction.Prefix.EvenLabelData.labelAt`
-is either long enough to disagree with the centre-port stem within its own first nine
-characters, or is the lookup default `""`. -/
+instead of SEED/DRP: every entry of the generated Q6E codebook
+`Tile.Construction.Prefix.EvenLabelData.labelAt` is either long enough to disagree with the
+centre-port stem within its own first nine characters, or is the lookup default `""`. -/
 def Q6ECodebookCentreFree : Prop :=
   ∀ k : Nat, (9 ≤ (Tile.Construction.Prefix.EvenLabelData.labelAt k).toList.length ∧
       (Tile.Construction.Prefix.EvenLabelData.labelAt k).toList.take 9 ≠ centreStem.toList.take 9) ∨
@@ -1248,19 +1384,21 @@ def Q6ECodebookCentreFree : Prop :=
 
 set_option linter.unusedVariables false in
 /-- **`.q6e` carries no centre-port label**, every frame: every face label of the structural
-`Tile.Construction.Prefix.Lo3PrefixEven.sourceFamily j` begins with a stem of `Tile.Construction.Prefix.EvenSourceLabels.stemsC`, and
-every stem is prefix-incomparable with `centreStem`.  The codebook argument `hq6e` of the
-former literal family is no longer read. -/
+`Tile.Construction.Prefix.Lo3PrefixEven.sourceFamily j` begins with a stem of
+`Tile.Construction.Prefix.EvenSourceLabels.stemsC`, and every stem is prefix-incomparable with
+`centreStem`.  The codebook argument `hq6e` of the former literal family is no longer read. -/
 theorem q6e_centreFree (hq6e : Q6ECodebookCentreFree) (frame s j : Fin 4) {i e}
     (h : (r5Inventory.family (.q6e j)).gen i e = some (centreLabel frame s)) : False := by
-  change (Tile.Construction.Prefix.Lo3PrefixEven.sourceFamily j).gen i e = some (centreLabel frame s) at h
-  apply Tile.Construction.Prefix.EvenSourceLabels.not_prefix_of_incomp (q := centreStem.toList) (by decide)
+  change (Tile.Construction.Prefix.Lo3PrefixEven.sourceFamily j).gen i e =
+      some (centreLabel frame s) at h
+  apply Tile.Construction.Prefix.EvenSourceLabels.not_prefix_of_incomp (q := centreStem.toList)
+      (by decide)
     (Tile.Construction.Prefix.EvenSourceLabels.family_stem j i e _ h)
   rw [centreLabel_eq, String.toList_append]
   exact List.prefix_append _ _
 
-/-- Carried: `.f`'s own census (`Tile.Construction.Seed.ForeignLabelCensusHard.f_foreign`) proves SEED/DRP
-foreignness through the opaque `Stem` witness, which hides the literal prefix needed to
+/-- Carried: `.f`'s own census (`Tile.Construction.Seed.ForeignLabelCensusHard.f_foreign`) proves
+SEED/DRP foreignness through the opaque `Stem` witness, which hides the literal prefix needed to
 re-check disjointness from a *different* stem (`R5-centre-port[`); re-deriving it for all
 ~30 leaf spellings of the five sub-components (TRV/DELAY/LFT/TDM/TDN) was not done in this
 pass (see the module docstring). -/
@@ -1268,8 +1406,8 @@ def FCentreFree : Prop :=
   ∀ (j frame s : Fin 4) (i : (r5Inventory.family (.f j)).Index) (e : Direction 3),
     (r5Inventory.family (.f j)).gen i e ≠ some (centreLabel frame s)
 
-/-- Carried per the task note: `Tile.Construction.Seed.ForeignLabelCensusFrameZero.lean`'s `z10b_foreign` proves
-SEED/DRP foreignness only; it does not address the centre-port stem. -/
+/-- Carried per the task note: `Tile.Construction.Seed.ForeignLabelCensusFrameZero.lean`'s
+`z10b_foreign` proves SEED/DRP foreignness only; it does not address the centre-port stem. -/
 def Z10BCentreFree : Prop :=
   ∀ (j frame s : Fin 4) (i : (r5Inventory.family (.z10b j)).Index) (e : Direction 3),
     (r5Inventory.family (.z10b j)).gen i e ≠ some (centreLabel frame s)

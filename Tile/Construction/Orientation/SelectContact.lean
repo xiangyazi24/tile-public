@@ -22,13 +22,17 @@ set_option autoImplicit false
 namespace Tile.Construction.Orientation.SelectContact
 
 open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
-open Tile.Construction.Select.Select Tile.Construction.Passes.Choice Tile.Construction.Labels.SelExhaustion Tile.Construction.Native.SelectClassifier
-open Tile.Construction.Orientation.SelectOccurrence Tile.Construction.Orientation.SelectOccurrenceChecked
+open Tile.Construction.Select.Select Tile.Construction.Passes.Choice
+open Tile.Construction.Labels.SelExhaustion Tile.Construction.Native.SelectClassifier
+open Tile.Construction.Orientation.SelectOccurrence
+open Tile.Construction.Orientation.SelectOccurrenceChecked
 open Tile.Construction.Orientation.SelectSourceContact Tile.Construction.Orientation.SelectFibre
 open Tile.Construction.Passes.Delay.DepositRepairStock
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock Data.stock Data.rows
-  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory Tile.Construction.Passes.Delay.DepositRepairStock.E
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock Data.stock Data.rows
+  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+      Tile.Construction.Passes.Delay.DepositRepairStock.E
   Tile.Construction.Passes.Delay.DepositRepairStock.N
 
 /-- The exact source incoming set provides a stock witness and a matching
@@ -49,7 +53,8 @@ assumed or asserted. -/
 theorem positive_contact {k : Fin 4} (o : EvenOccurrence k)
     (other : PhysicalTile 3 String) (e : Direction 3)
     (hstock : other ∈ starInventory.stock)
-    (hpositive : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw o.tile other e) :
+    (hpositive : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
+        o.tile other e) :
     (e = o.pred ∧ ∃ label : String,
       o.tile o.pred = some label ∧ other o.pred.opposite = some label) ∨
     (∃ z : EvenOccurrence k, other = z.tile ∧ e.opposite = z.pred) ∨
@@ -58,7 +63,8 @@ theorem positive_contact {k : Fin 4} (o : EvenOccurrence k)
   obtain ⟨label, hsource, hother⟩ :=
     Tile.Construction.Orientation.Projection.positive_faces _ _ _ hpositive
   let perm : Direction 3 ≃ Direction 3 :=
-    Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex k).val)
+    Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow
+        (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex k).val)
   let d : Direction 3 := perm.symm e
   have he : σk k d = e := by
     change perm (perm.symm e) = e

@@ -24,17 +24,25 @@ SELECT station with no choice. Every other record is *bound*.
 set_option autoImplicit false
 namespace Tile.Construction.Tower.Sites
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource Tile.Construction.Tower.RecordReindex
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource
+open Tile.Construction.Tower.RecordReindex
 open Tile.Construction.Tower.PullbackAncestry Tile.Construction.Tower.LineageTransport
 open Classical
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
@@ -55,14 +63,16 @@ def Unbound : AuthSource code hcode hseed → Prop
   | .selectStation _ c => c = none
   | _ => False
 
-theorem isOutStation_of_view {p : SourcePiece} (h : (outView p).isSome = true) : IsOutStation p := by
+theorem isOutStation_of_view {p : SourcePiece} (h : (outView p).isSome = true) :
+    IsOutStation p := by
   cases p <;> first | trivial | (simp [outView] at h)
 
 theorem isCbpStation_of_view {p : Dispatch.SourcePiece} (h : (dispView p).isSome = true) :
     IsCbpStation p := by
   cases p <;> first | trivial | (simp [dispView] at h)
 
-theorem view_of_isOutStation {p : SourcePiece} (h : IsOutStation p) : (outView p).isSome = true := by
+theorem view_of_isOutStation {p : SourcePiece} (h : IsOutStation p) : (outView p).isSome =
+    true := by
   cases p <;> first | rfl | exact h.elim
 
 theorem view_of_isCbpStation {p : Dispatch.SourcePiece} (h : IsCbpStation p) :
@@ -83,7 +93,8 @@ theorem pendingDispatch_unbound {f : ℕ → ℕ} {r r' : Dispatch.Occurrence}
 
 /-! ## Extensionality of roles -/
 
-theorem selectStationRole_ext {r s : SelectStationRole} (hw : r.word = s.word) (hs : r.side = s.side)
+theorem selectStationRole_ext {r s : SelectStationRole} (hw : r.word = s.word)
+    (hs : r.side = s.side)
     (ho : r.odd = s.odd) (hf : r.frame = s.frame) (hc : r.column.val = s.column.val)
     (hsl : r.slot.val = s.slot.val) (hst : r.trace.state = s.trace.state)
     (hwp : r.trace.writtenPrefix = s.trace.writtenPrefix) (hrow : r.trace.row = s.trace.row) :
@@ -148,7 +159,8 @@ theorem strict {f : ℕ → ℕ} {a b : AuthSource code hcode hseed} (hu : ¬ Un
       | some ref =>
         obtain ⟨hnc,hrow⟩ := hrest
         subst hnc
-        change _ = AuthSource.selectStation (SelectStationRole.reindex f role) (some (ref.reindex f))
+        change _ = AuthSource.selectStation (SelectStationRole.reindex f role)
+            (some (ref.reindex f))
         rw [selectStationRole_ext (r := role') (s := SelectStationRole.reindex f role)
           hw hs ho hf hc hsl hst hwp hrow]
     | _ => exact h.elim
@@ -235,7 +247,8 @@ theorem outgoing_factor {f g : ℕ → ℕ} {a b : Occurrence} (h : SourceTransp
     · change a.choice.map (EntryRef.reindex (g ∘ f)) = _
       rw [hst.2,ref_option_comp]
   · obtain ⟨⟨v,ha,hb⟩,hc,hc',hseen⟩ := (pendingOut_iff f a b).mp hp
-    refine ⟨?_,?_,hfr.symm,hidx.symm,Or.inr ((pendingOut_iff g b _).mpr ⟨⟨outViewReindex f v,hb,?_⟩,hc',?_,?_⟩)⟩
+    refine ⟨?_,?_,hfr.symm,hidx.symm,Or.inr ((pendingOut_iff g b _).mpr
+        ⟨⟨outViewReindex f v,hb,?_⟩,hc',?_,?_⟩)⟩
     · change a.ref.reindex (g ∘ f) = _
       rw [href,EntryRef.reindex_comp]
     · change a.parent.reindex (g ∘ f) = _
@@ -264,7 +277,8 @@ theorem dispatching_factor {f g : ℕ → ℕ} {a b : Dispatch.Occurrence}
     · change a.choice.map (EntryRef.reindex (g ∘ f)) = _
       rw [hst.2,ref_option_comp]
   · obtain ⟨⟨v,ha,hb⟩,hc,hc',hseen⟩ := (pendingDisp_iff f a b).mp hp
-    refine ⟨?_,?_,hidx.symm,Or.inr ((pendingDisp_iff g b _).mpr ⟨⟨dispViewReindex f v,hb,?_⟩,hc',?_,?_⟩)⟩
+    refine ⟨?_,?_,hidx.symm,Or.inr ((pendingDisp_iff g b _).mpr
+        ⟨⟨dispViewReindex f v,hb,?_⟩,hc',?_,?_⟩)⟩
     · change a.ref.reindex (g ∘ f) = _
       rw [href,EntryRef.reindex_comp]
     · change a.parent.reindex (g ∘ f) = _
@@ -326,7 +340,8 @@ theorem factor {f g : ℕ → ℕ} {a b : AuthSource code hcode hseed}
 def NonReceiver (s : AuthSource code hcode hseed) : Prop :=
   ∀ (c : ReceiverContext code) (r : ReceiverRole hcode hseed c), s ≠ .receiver c r
 
-theorem nonReceiver_of_unbound {s : AuthSource code hcode hseed} (h : Unbound s) : NonReceiver s := by
+theorem nonReceiver_of_unbound {s : AuthSource code hcode hseed} (h : Unbound s) :
+    NonReceiver s := by
   rintro c r rfl
   exact h
 

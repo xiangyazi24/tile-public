@@ -8,8 +8,8 @@ import Tile.Construction.Prefix.Source
 /-!
 # Raw parents persist into every predecessor-closed substate
 
-`docs/r5-m1m2-proof.md` §3.3 (claim-centre and late-pass cases) and an earlier draft FIRST-DECODE §2:
-an old TAKE present before an event has its claim and its earlier stations present before
+`docs/r5-m1m2-proof.md` §3.3 (claim-centre and late-pass cases) and an earlier draft FIRST-DECODE
+§2: an old TAKE present before an event has its claim and its earlier stations present before
 the same event.  The field `first_decode_legality` supplies an authenticated ancestry only
 for some history of the AFTER state, which need not pass through the BEFORE state.  The
 bridge is the static orientation certificate.
@@ -40,15 +40,22 @@ open Tile.Construction.Passes.Out.OutgoingSource.PaperStatic
 
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 /-- Every direction is one of the six enumerated faces. -/
-theorem direction_surj (e : Direction 3) : ∃ k : Fin 6, Tile.Construction.Family.Seed.direction k = e := by
+theorem direction_surj (e : Direction 3) : ∃ k : Fin 6, Tile.Construction.Family.Seed.direction k =
+    e := by
   obtain ⟨a, s⟩ := e
   fin_cases a <;> cases s
   · exact ⟨0, rfl⟩
@@ -60,7 +67,8 @@ theorem direction_surj (e : Direction 3) : ∃ k : Fin 6, Tile.Construction.Fami
 
 /-- A stock tile with one glued face is in the certificate domain. -/
 theorem mem_nonblankStock (t : TileType 3 (GluePort String))
-    (ht : t ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock) (e : Direction 3) (l : String)
+    (ht : t ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
+        (e : Direction 3) (l : String)
     (he : t e = some l) : t ∈ nonblankStock := by
   unfold nonblankStock
   refine Finset.mem_filter.mpr ⟨ht, ?_⟩

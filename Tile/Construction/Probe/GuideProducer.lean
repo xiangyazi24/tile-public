@@ -65,7 +65,8 @@ theorem passSchedule_hits (D : Driver d Label) (S : System d Label) (c : Positio
         obtain ⟨m, hm, hmc⟩ := List.mem_map.mp (hc s b)
         refine ⟨Move.toPlacement S (translateMove (D.origin w.length) m),
           List.mem_append_left _ ?_, ?_⟩
-        · unfold Tile.Construction.Passes.Driver.Driver.stationSchedule Tile.Construction.Passes.Driver.Driver.placed
+        · unfold Tile.Construction.Passes.Driver.Driver.stationSchedule
+            Tile.Construction.Passes.Driver.Driver.placed
           rw [List.map_map]
           exact List.mem_map.mpr ⟨m, hm, rfl⟩
         · simp [translateMove, hmc]
@@ -79,12 +80,14 @@ def guideCell : Position 3 := pos 31 8 6
 
 /-- The eight PROBE6 coordinate templates are the source geometries of the eight
 parity/read/write triples (`Tile.Construction.Passes.Lift.ProbeGeometry.shape`). -/
-theorem shape_cover : ∀ n, n < 8 → ∃ p b w : Bool, Tile.Construction.Passes.Lift.ProbeGeometry.shape p b w = n := by
+theorem shape_cover : ∀ n, n < 8 → ∃ p b w : Bool,
+    Tile.Construction.Passes.Lift.ProbeGeometry.shape p b w = n := by
   decide
 
 /-- Every source station geometry passes through the guide cell: it is the forty-first cell of
 the guide polyline, the turning point `(31, 8, 6)`. -/
-theorem guide_mem_positions (p b w : Bool) : guideCell ∈ Tile.Construction.Passes.Lift.ProbeGeometry.positions p b w := by
+theorem guide_mem_positions (p b w : Bool) : guideCell ∈
+    Tile.Construction.Passes.Lift.ProbeGeometry.positions p b w := by
   have h40 : Tile.Construction.Prefix.ProbeGuide.thisPoint (40 : Fin 63) = (31, 8, 6) := by decide
   have hg : guideCell ∈ Tile.Construction.Passes.Lift.ProbeGeometry.guide :=
     List.mem_map.mpr ⟨40, List.mem_finRange _, by simp only [h40, guideCell]⟩

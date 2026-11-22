@@ -173,7 +173,8 @@ theorem driver_template_decomposition (μ : Mode) (p : Parity)
       nativeReturnPiece μ p s b ++
       guidePiece μ p (delta s b).2 ++
       [(pos 31 1 0,forkTile μ p s b)] := by
-  simp only [Tile.Construction.Passes.Delay.Driver.driver,Tile.Construction.Passes.Delay.Driver.localMoves,
+  simp only [Tile.Construction.Passes.Delay.Driver.driver,
+      Tile.Construction.Passes.Delay.Driver.localMoves,
     stationPiece,nativeStationPiece,nativeStore_decomposition]
   simp only [List.append_assoc]
 
@@ -262,7 +263,8 @@ theorem runTerminalPrefix_route (S : System 3 Label)
     (hpre : RouteOK S (canonicalIndex S.tileSet) A (readerCornerPrefix μ p s b))
     (hdis : ∀ m ∈ ((List.finRange (northRunCount b (delta s b).1)).map
         (runMove μ p s b)) ++ [storeBridge μ p s b,firstTerminalNative μ p s b],
-      m.1 ∉ Tile.Construction.Passes.Delay.IndexedRoute.occupiedAfter A (readerCornerPrefix μ p s b)) :
+      m.1 ∉ Tile.Construction.Passes.Delay.IndexedRoute.occupiedAfter A
+          (readerCornerPrefix μ p s b)) :
     RouteOK S (canonicalIndex S.tileSet) A (runTerminalPrefix μ p s b) := by
   let zero : Fin (northRunCount b (delta s b).1) :=
     ⟨0,by have h := northRunCount_gt_one b (delta s b).1; omega⟩

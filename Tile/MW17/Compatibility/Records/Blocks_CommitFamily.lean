@@ -62,9 +62,12 @@ def mw17Literal_CommitFamily_equiv
     (Layout : Type*) [Fintype Layout] [DecidableEq Layout]
     (simulatorDim : ℕ) (scale : ℕ+)
     (SimulatorTile TargetTile : Type*) [DecidableEq SimulatorTile] :
-    Tile.Blocks.mw17Literal_CommitFamily Layout simulatorDim scale SimulatorTile TargetTile ≃ Tile.Blocks.CommitFamily Layout simulatorDim scale SimulatorTile TargetTile where
-  toFun x := ⟨x.targetCount, x.width, x.targetOf, x.code, x.code_injective, x.requiredBit, x.pairAllowed, x.layout, x.layouts, x.layout_mem, x.cross_layout_id_unique⟩
-  invFun x := ⟨x.targetCount, x.width, x.targetOf, x.code, x.code_injective, x.requiredBit, x.pairAllowed, x.layout, x.layouts, x.layout_mem, x.cross_layout_id_unique⟩
+    Tile.Blocks.mw17Literal_CommitFamily Layout simulatorDim scale SimulatorTile TargetTile ≃
+        Tile.Blocks.CommitFamily Layout simulatorDim scale SimulatorTile TargetTile where
+  toFun x := ⟨x.targetCount, x.width, x.targetOf, x.code, x.code_injective, x.requiredBit,
+      x.pairAllowed, x.layout, x.layouts, x.layout_mem, x.cross_layout_id_unique⟩
+  invFun x := ⟨x.targetCount, x.width, x.targetOf, x.code, x.code_injective, x.requiredBit,
+      x.pairAllowed, x.layout, x.layouts, x.layout_mem, x.cross_layout_id_unique⟩
   left_inv x := by cases x; rfl
   right_inv x := by cases x; rfl
 
@@ -74,71 +77,92 @@ end Tile.Blocks
 namespace MW17.Compatibility.Records.Blocks_CommitFamily
 open MW17.Compatibility
 universe receipt_u0 receipt_u1 receipt_u2
-run_cmd assertLiteralRecordMetadata ``Tile.Blocks.mw17Literal_CommitFamily ``Tile.Blocks.CommitFamily
+run_cmd assertLiteralRecordMetadata ``Tile.Blocks.mw17Literal_CommitFamily
+            ``Tile.Blocks.CommitFamily
 
 theorem literal_carrier_type :
     (literal_const_type% @Tile.Blocks.CommitFamily.{receipt_u0, receipt_u1, receipt_u2}) =
-      (literal_record_type% @Tile.Blocks.mw17Literal_CommitFamily.{receipt_u0, receipt_u1, receipt_u2}
+      (literal_record_type% @Tile.Blocks.mw17Literal_CommitFamily.{receipt_u0, receipt_u1,
+                              receipt_u2}
         replacing Tile.Blocks.mw17Literal_CommitFamily with Tile.Blocks.CommitFamily) := rfl
 
 theorem literal_constructor_type :
     (literal_const_type% @Tile.Blocks.CommitFamily.mk.{receipt_u0, receipt_u1, receipt_u2}) =
-      (literal_record_type% @Tile.Blocks.mw17Literal_CommitFamily.mk.{receipt_u0, receipt_u1, receipt_u2}
+      (literal_record_type% @Tile.Blocks.mw17Literal_CommitFamily.mk.{receipt_u0, receipt_u1,
+                              receipt_u2}
         replacing Tile.Blocks.mw17Literal_CommitFamily with Tile.Blocks.CommitFamily) := rfl
 
 theorem literal_field_targetCount_type :
-    (literal_const_type% @Tile.Blocks.CommitFamily.targetCount.{receipt_u0, receipt_u1, receipt_u2}) =
-      (literal_record_type% @Tile.Blocks.mw17Literal_CommitFamily.targetCount.{receipt_u0, receipt_u1, receipt_u2}
+    (literal_const_type% @Tile.Blocks.CommitFamily.targetCount.{receipt_u0, receipt_u1,
+                            receipt_u2}) =
+      (literal_record_type% @Tile.Blocks.mw17Literal_CommitFamily.targetCount.{receipt_u0,
+                              receipt_u1, receipt_u2}
         replacing Tile.Blocks.mw17Literal_CommitFamily with Tile.Blocks.CommitFamily) := rfl
 
 theorem literal_field_width_type :
     (literal_const_type% @Tile.Blocks.CommitFamily.width.{receipt_u0, receipt_u1, receipt_u2}) =
-      (literal_record_type% @Tile.Blocks.mw17Literal_CommitFamily.width.{receipt_u0, receipt_u1, receipt_u2}
+      (literal_record_type% @Tile.Blocks.mw17Literal_CommitFamily.width.{receipt_u0, receipt_u1,
+                              receipt_u2}
         replacing Tile.Blocks.mw17Literal_CommitFamily with Tile.Blocks.CommitFamily) := rfl
 
 theorem literal_field_targetOf_type :
     (literal_const_type% @Tile.Blocks.CommitFamily.targetOf.{receipt_u0, receipt_u1, receipt_u2}) =
-      (literal_record_type% @Tile.Blocks.mw17Literal_CommitFamily.targetOf.{receipt_u0, receipt_u1, receipt_u2}
+      (literal_record_type% @Tile.Blocks.mw17Literal_CommitFamily.targetOf.{receipt_u0, receipt_u1,
+                              receipt_u2}
         replacing Tile.Blocks.mw17Literal_CommitFamily with Tile.Blocks.CommitFamily) := rfl
 
 theorem literal_field_code_type :
     (literal_const_type% @Tile.Blocks.CommitFamily.code.{receipt_u0, receipt_u1, receipt_u2}) =
-      (literal_record_type% @Tile.Blocks.mw17Literal_CommitFamily.code.{receipt_u0, receipt_u1, receipt_u2}
+      (literal_record_type% @Tile.Blocks.mw17Literal_CommitFamily.code.{receipt_u0, receipt_u1,
+                              receipt_u2}
         replacing Tile.Blocks.mw17Literal_CommitFamily with Tile.Blocks.CommitFamily) := rfl
 
 theorem literal_field_code_injective_type :
-    (literal_const_type% @Tile.Blocks.CommitFamily.code_injective.{receipt_u0, receipt_u1, receipt_u2}) =
-      (literal_record_type% @Tile.Blocks.mw17Literal_CommitFamily.code_injective.{receipt_u0, receipt_u1, receipt_u2}
+    (literal_const_type% @Tile.Blocks.CommitFamily.code_injective.{receipt_u0, receipt_u1,
+                            receipt_u2}) =
+      (literal_record_type% @Tile.Blocks.mw17Literal_CommitFamily.code_injective.{receipt_u0,
+                              receipt_u1, receipt_u2}
         replacing Tile.Blocks.mw17Literal_CommitFamily with Tile.Blocks.CommitFamily) := rfl
 
 theorem literal_field_requiredBit_type :
-    (literal_const_type% @Tile.Blocks.CommitFamily.requiredBit.{receipt_u0, receipt_u1, receipt_u2}) =
-      (literal_record_type% @Tile.Blocks.mw17Literal_CommitFamily.requiredBit.{receipt_u0, receipt_u1, receipt_u2}
+    (literal_const_type% @Tile.Blocks.CommitFamily.requiredBit.{receipt_u0, receipt_u1,
+                            receipt_u2}) =
+      (literal_record_type% @Tile.Blocks.mw17Literal_CommitFamily.requiredBit.{receipt_u0,
+                              receipt_u1, receipt_u2}
         replacing Tile.Blocks.mw17Literal_CommitFamily with Tile.Blocks.CommitFamily) := rfl
 
 theorem literal_field_pairAllowed_type :
-    (literal_const_type% @Tile.Blocks.CommitFamily.pairAllowed.{receipt_u0, receipt_u1, receipt_u2}) =
-      (literal_record_type% @Tile.Blocks.mw17Literal_CommitFamily.pairAllowed.{receipt_u0, receipt_u1, receipt_u2}
+    (literal_const_type% @Tile.Blocks.CommitFamily.pairAllowed.{receipt_u0, receipt_u1,
+                            receipt_u2}) =
+      (literal_record_type% @Tile.Blocks.mw17Literal_CommitFamily.pairAllowed.{receipt_u0,
+                              receipt_u1, receipt_u2}
         replacing Tile.Blocks.mw17Literal_CommitFamily with Tile.Blocks.CommitFamily) := rfl
 
 theorem literal_field_layout_type :
     (literal_const_type% @Tile.Blocks.CommitFamily.layout.{receipt_u0, receipt_u1, receipt_u2}) =
-      (literal_record_type% @Tile.Blocks.mw17Literal_CommitFamily.layout.{receipt_u0, receipt_u1, receipt_u2}
+      (literal_record_type% @Tile.Blocks.mw17Literal_CommitFamily.layout.{receipt_u0, receipt_u1,
+                              receipt_u2}
         replacing Tile.Blocks.mw17Literal_CommitFamily with Tile.Blocks.CommitFamily) := rfl
 
 theorem literal_field_layouts_type :
     (literal_const_type% @Tile.Blocks.CommitFamily.layouts.{receipt_u0, receipt_u1, receipt_u2}) =
-      (literal_record_type% @Tile.Blocks.mw17Literal_CommitFamily.layouts.{receipt_u0, receipt_u1, receipt_u2}
+      (literal_record_type% @Tile.Blocks.mw17Literal_CommitFamily.layouts.{receipt_u0, receipt_u1,
+                              receipt_u2}
         replacing Tile.Blocks.mw17Literal_CommitFamily with Tile.Blocks.CommitFamily) := rfl
 
 theorem literal_field_layout_mem_type :
-    (literal_const_type% @Tile.Blocks.CommitFamily.layout_mem.{receipt_u0, receipt_u1, receipt_u2}) =
-      (literal_record_type% @Tile.Blocks.mw17Literal_CommitFamily.layout_mem.{receipt_u0, receipt_u1, receipt_u2}
+    (literal_const_type% @Tile.Blocks.CommitFamily.layout_mem.{receipt_u0, receipt_u1,
+                            receipt_u2}) =
+      (literal_record_type% @Tile.Blocks.mw17Literal_CommitFamily.layout_mem.{receipt_u0,
+                              receipt_u1, receipt_u2}
         replacing Tile.Blocks.mw17Literal_CommitFamily with Tile.Blocks.CommitFamily) := rfl
 
 theorem literal_field_cross_layout_id_unique_type :
-    (literal_const_type% @Tile.Blocks.CommitFamily.cross_layout_id_unique.{receipt_u0, receipt_u1, receipt_u2}) =
-      (literal_record_type% @Tile.Blocks.mw17Literal_CommitFamily.cross_layout_id_unique.{receipt_u0, receipt_u1, receipt_u2}
+    (literal_const_type% @Tile.Blocks.CommitFamily.cross_layout_id_unique.{receipt_u0, receipt_u1,
+                            receipt_u2}) =
+      (literal_record_type%
+          @Tile.Blocks.mw17Literal_CommitFamily.cross_layout_id_unique.{receipt_u0, receipt_u1,
+              receipt_u2}
         replacing Tile.Blocks.mw17Literal_CommitFamily with Tile.Blocks.CommitFamily) := rfl
 
 end MW17.Compatibility.Records.Blocks_CommitFamily
@@ -155,5 +179,6 @@ end MW17.Compatibility.Records.Blocks_CommitFamily
 #print axioms MW17.Compatibility.Records.Blocks_CommitFamily.literal_field_layout_type
 #print axioms MW17.Compatibility.Records.Blocks_CommitFamily.literal_field_layouts_type
 #print axioms MW17.Compatibility.Records.Blocks_CommitFamily.literal_field_layout_mem_type
-#print axioms MW17.Compatibility.Records.Blocks_CommitFamily.literal_field_cross_layout_id_unique_type
+#print axioms
+    MW17.Compatibility.Records.Blocks_CommitFamily.literal_field_cross_layout_id_unique_type
 #print axioms Tile.Blocks.mw17Literal_CommitFamily_equiv

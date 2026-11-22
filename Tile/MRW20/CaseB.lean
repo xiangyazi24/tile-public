@@ -59,7 +59,8 @@ theorem caseBCurve_cases (hbm : b ≤ m) {z : ℤ} (hz : z ≤ 0) :
 /-- The reversed piece `E[P_{b..m}]^← + t·w` on the window `[−4(m − b), 0]`. -/
 theorem caseBCurve_last (hbm : b ≤ m) (hf0 : f 0 = embPt P (4 * m)) {n : ℕ}
     (hn : n ≤ 4 * (m - b)) :
-    caseBCurve P i j b m t f (-(4 * ((m : ℤ) - b)) + n) = embPt P (4 * m - n) + shiftPt P i j t := by
+    caseBCurve P i j b m t f (-(4 * ((m : ℤ) - b)) + n) = embPt P (4 * m - n) +
+        shiftPt P i j t := by
   rcases Nat.eq_zero_or_pos n with rfl | hpos
   · rw [caseBCurve_first P i j b m t f (z := -(4 * ((m : ℤ) - b)) + ((0 : ℕ) : ℤ)) (by simp)]
     simp [hf0]
@@ -289,7 +290,8 @@ theorem OrdinaryState.start_off_cut {h : IsShield S P i j k} (hm : IsDominant P 
 
 /-- **Row 36i, the equation `P_τ + q·w = P_m`** (F2 §1.4, "impossible when `m' > m`").  A point
 of `E[P_{b..m}] + q·w` (`q ≥ 1`) is never `pos(P_m)` when `m < m'`. -/
-theorem OrdinaryState.translate_ne_end {h : IsShield S P i j k} (hst : OrdinaryState h m₀ u m v s a f)
+theorem OrdinaryState.translate_ne_end {h : IsShield S P i j k}
+    (hst : OrdinaryState h m₀ u m v s a f)
     {b t m' : ℕ} (hext : ExtremalContact P i j k u m b t m') (hB : m < m') {q : ℕ} (hq : 1 ≤ q)
     {τ : ℕ} (h1 : 4 * b ≤ τ) (h2 : τ ≤ 4 * m)
     (e : embPt P τ + shiftPt P i j q = scale4Position (pathPos P m)) : False := by
@@ -456,7 +458,8 @@ theorem IsShield.caseB_shape (h : IsShield S P i j k) (hst : OrdinaryState h m�
 
 /-- **Row 36i, H2′** (mrw. 2259–2263; F2 §1.4): `f' ⊆ C` and `f' ∩ c = {P_{m'}}`. -/
 theorem IsShield.caseB_inC (h : IsShield S P i j k) (hm : IsDominant P i j k m₀)
-    (hst : OrdinaryState h m₀ u m v s a f) {b t m' : ℕ} (hext : ExtremalContact P i j k u m b t m') :
+    (hst : OrdinaryState h m₀ u m v s a f) {b t m' : ℕ}
+        (hext : ExtremalContact P i j k u m b t m') :
     StateCurveInWorkspace h (caseBCurve P i j b m t f) := by
   have hk := h.lt_len
   have hlo := hst.contact.lo

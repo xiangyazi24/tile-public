@@ -9,8 +9,9 @@ import Tile.MW17.Compatibility.Placement
 set_option autoImplicit false
 
 /-! Literal ordinary-definition comparison input.
-Frozen source: 7b72466be00a4979047e2512c7d0009c2e150126 frozen/Definitions/Def_Tile_Simulation_IntrinsicUniversality_r3.lean.txt:129
-Only self identifiers are fresh; dependencies still require accepted rows. -/
+Frozen source: 7b72466be00a4979047e2512c7d0009c2e150126
+frozen/Definitions/Def_Tile_Simulation_IntrinsicUniversality_r3.lean.txt:129 Only self identifiers
+are fresh; dependencies still require accepted rows. -/
 
 namespace Tile.Simulation
 section
@@ -49,10 +50,12 @@ universe receipt_u0
 
 theorem literal_type_eq :
     (literal_const_type% @Tile.Simulation.FiniteSeedTemperatureOneATAM.{receipt_u0}) =
-      (literal_const_type% @Tile.Simulation.mw17Literal_FiniteSeedTemperatureOneATAM.{receipt_u0}) := rfl
+      (literal_const_type%
+          @Tile.Simulation.mw17Literal_FiniteSeedTemperatureOneATAM.{receipt_u0}) := rfl
 
 theorem literal_value_eq :
-    @Tile.Simulation.FiniteSeedTemperatureOneATAM.{receipt_u0} = @Tile.Simulation.mw17Literal_FiniteSeedTemperatureOneATAM.{receipt_u0} := rfl
+    @Tile.Simulation.FiniteSeedTemperatureOneATAM.{receipt_u0} =
+        @Tile.Simulation.mw17Literal_FiniteSeedTemperatureOneATAM.{receipt_u0} := rfl
 
 end MW17.Compatibility.Ordinary.Simulation_FiniteSeedTemperatureOneATAM
 

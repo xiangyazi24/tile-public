@@ -17,7 +17,8 @@ namespace Tile.Construction.Passes.Fan.StoreBridge
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
 open Tile.Construction.Passes.Fan.Core Tile.Construction.Passes.Fan.StructuralMachine
 open Tile.Construction.Passes.Fan.StructuralReader Tile.Construction.Passes.Fan.Station
-open Tile.Construction.Passes.Fan.StoreBridgeReceivers Tile.Construction.Passes.Fan.StoreBridgeExclusion
+open Tile.Construction.Passes.Fan.StoreBridgeReceivers
+open Tile.Construction.Passes.Fan.StoreBridgeExclusion
 open Tile.Construction.Passes.Fan.StructuralStore
 open Tile.Construction.Passes.Fan.StructuralRouteRoles
 open Tile.Construction.Passes.Fan.StructuralCanonicalInventory
@@ -143,7 +144,8 @@ theorem bridge_localStep (S : System 3 Label)
 /-- The bridge lies beyond every earlier run position, hence is vacant at
 the cut immediately before the final run row is consumed. -/
 theorem bridge_vacant (p : Parity) (s : State) (b : Bool) :
-    (storeBridge p s b).1 ∉ Tile.Construction.Passes.Fan.NorthRunRoute.occupied p b (lastIndex s b).val := by
+    (storeBridge p s b).1 ∉ Tile.Construction.Passes.Fan.NorthRunRoute.occupied p b
+        (lastIndex s b).val := by
   have h := Tile.Construction.Passes.Fan.NorthRunRoute.next_vacant p b (lastIndex s b).val
   have he : runPos p b ((lastIndex s b).val+1) = (storeBridge p s b).1 := by
     have hn := count_two b (output s b).1

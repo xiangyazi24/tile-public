@@ -16,8 +16,8 @@ import all Init.Core
 /-!
 # The R5 support home: the three crossing sites, anchor freedom, and the P12 residual
 
-`Tile.Construction.Native.RetentionHome` reduces A6 to `HomeInterfaces` for a support home, and builds the
-home `supportHome` from an abstract transit relation.  This file instantiates the
+`Tile.Construction.Native.RetentionHome` reduces A6 to `HomeInterfaces` for a support home, and
+builds the home `supportHome` from an abstract transit relation.  This file instantiates the
 transit relation for R5 from the boundary census
 (`.tilecc/rebuild/tables/design-round5/a6/BOUNDARY-CENSUS.md`):
 
@@ -36,8 +36,8 @@ Pass `i` of the leg puts a local template cell `u` at
 
   `T + rot_j (ox + u.x, y + 17 i + u.y, z + dz·i + u.z)`
 
-in the sender's block-centred frame (the `Tile.Construction.Model.Scale.landAux` walker's frame). The
-leg data are the census's values, written symbolically.  The census found the
+in the sender's block-centred frame (the `Tile.Construction.Model.Scale.landAux` walker's frame).
+The leg data are the census's values, written symbolically.  The census found the
 cut offsets to be the same at `n = 1, 2, 3, 64`: `c/2 - y_TDN = 90` for chain 0,
 and `39` in chain 1's frame.
 
@@ -51,8 +51,8 @@ and `39` in chain 1's frame.
 
 At `n = 1` (`L = 2785`, `h = 5273`) these are the census rows
 (`89721`, `89777`, `5287/5288`, `89913`, `89964`).  `c0_lands`, `c1_lands` and
-`c3_lands` check the TDN legs against the committed walker `Tile.Construction.Model.Scale.land`: each
-leg's TDN end is the walker's landing cell for the solved counters, for every `n`.
+`c3_lands` check the TDN legs against the committed walker `Tile.Construction.Model.Scale.land`:
+each leg's TDN end is the walker's landing cell for the solved counters, for every `n`.
 The stage-origin values (`17h + 80` and so on) come from the census and are not
 derived here from a pass-level walker.
 
@@ -60,8 +60,8 @@ derived here from a pass-level walker.
 
 * **Concrete:** the five legs, their pass ranges, the side rotations (all four,
   because a block's orientation is its runtime race winner and the home is
-  position-only), the block embedding (`c·b + c/2 + ·`, the `Tile.Construction.Model.Repr` frame), and
-  the half-space cut, which is `outTransit`'s `blockIndex p ≠ b`.
+  position-only), the block embedding (`c·b + c/2 + ·`, the `Tile.Construction.Model.Repr` frame),
+  and the half-space cut, which is `outTransit`'s `blockIndex p ≠ b`.
 * **A parameter:** the per-pass template `PassTemplates.cells`. These are the
   exact station and route cells of `lift.lift_pass` / `native_and_guide` /
   `trv_route4`, which the census enumerates in Python. They are constrained only
@@ -76,8 +76,8 @@ derived here from a pass-level walker.
   block. In particular none is an anchor. The R5 anchor, the race claim cell and
   the seed read-out cell are all the one centre cell `(0, 0, −14)`: the decoder
   reads the centre for both the `SEEDC` and commit branches,
-  `Tile.Construction.Native.CommitDecoder.decode_eq_some_iff`. The proof is symbolic in `n`: it uses only
-  `c(n) ≥ 340`.
+  `Tile.Construction.Native.CommitDecoder.decode_eq_some_iff`. The proof is symbolic in `n`: it uses
+  only `c(n) ≥ 340`.
 * `r5Home_anchor_agree`: the first interface.
 * `R5CommitBeforeTransit`: the P12 temporal residual, stated below.
   `r5_transit_authorized` derives the second interface from it, through finite
@@ -161,8 +161,9 @@ def Leg.place (l : Leg) (i : ℤ) (u : Pt) : Pt :=
   let v := rot (l.ox + u.1, l.y + 17 * i + u.2.1, l.z + l.dz * i + u.2.2) l.j
   (l.T.1 + v.1, l.T.2.1 + v.2.1, l.T.2.2 + v.2.2)
 
-/-- The walker's landing cell after `q` passes of a TDN leg (`Tile.Construction.Model.Scale.landAux`'s
-last-stage formula `rot (ox − 1, y + 17q + 1, z − 7q) + T`). -/
+/-- The walker's landing cell after `q` passes of a TDN leg
+(`Tile.Construction.Model.Scale.landAux`'s last-stage formula `rot (ox − 1, y + 17q + 1, z − 7q) +
+T`). -/
 def Leg.landing (l : Leg) (q : ℤ) : Pt :=
   let v := rot (l.ox - 1, l.y + 17 * q + 1, l.z + l.dz * q) l.j
   (l.T.1 + v.1, l.T.2.1 + v.2.1, l.T.2.2 + v.2.2)
@@ -171,10 +172,11 @@ def Leg.landing (l : Leg) (q : ℤ) : Pt :=
 def vec (p : Pt) : Position 3 := ![p.1, p.2.1, p.2.2]
 
 /-- **The block embedding.**  A point `v` of block `b`'s centred frame, turned by
-`side` quarter turns, sits at `c·b + c/2 + rot_side v` (the `Tile.Construction.Model.Repr` frame shift
-`(c/2, c/2, c/2)`). -/
+`side` quarter turns, sits at `c·b + c/2 + rot_side v` (the `Tile.Construction.Model.Repr` frame
+shift `(c/2, c/2, c/2)`). -/
 def place (n : ℕ) (b : Position 3) (side : ℕ) (v : Pt) : Position 3 :=
-  fun k => scaleInt (Tile.Construction.Model.Repr.blockScale n) * b k + Tile.Construction.Model.Repr.halfScale n + vec (rot v side) k
+  fun k => scaleInt (Tile.Construction.Model.Repr.blockScale n) * b k +
+      Tile.Construction.Model.Repr.halfScale n + vec (rot v side) k
 
 /-! ## 2. Templates, OutCells, transit and home -/
 
@@ -211,7 +213,8 @@ theorem leg_place_z (n : ℕ) (s : Site) (i : ℤ) (u : Pt) :
   cases s <;> simp [leg, Leg.place, rot_z]
 
 theorem place_z (n : ℕ) (b : Position 3) (side : ℕ) (v : Pt) :
-    place n b side v 2 = scaleInt (Tile.Construction.Model.Repr.blockScale n) * b 2 + Tile.Construction.Model.Repr.halfScale n + v.2.2 := by
+    place n b side v 2 = scaleInt (Tile.Construction.Model.Repr.blockScale n) * b 2 +
+        Tile.Construction.Model.Repr.halfScale n + v.2.2 := by
   simp [place, vec, rot_z]
 
 /-! ## 4. Finite birth of occupied cells -/
@@ -230,8 +233,8 @@ variable {SL TL : Type*} [DecidableEq SL] [DecidableEq TL] {n : ℕ}
 commit event (its `R1_SA` take, or `SEEDC`) precedes every transit placement:
 every legal attachment at a transit cell of sender `b`, from a producible state,
 happens when `b` already decodes; and a transit cell occupied in the seed has a
-sender decoding in the seed.  (By `Tile.Construction.Native.CommitDecoder.decode_eq_some_iff`, decoding
-is exactly presence of the commit event.)  Not yet proved; BOARD P12. -/
+sender decoding in the seed.  (By `Tile.Construction.Native.CommitDecoder.decode_eq_some_iff`,
+decoding is exactly presence of the commit event.)  Not yet proved; BOARD P12. -/
 structure R5CommitBeforeTransit : Prop where
   /-- Seed transit cells have a decoded sender. -/
   seed : ∀ b p, r5Transit n tpl b p → S.seedState.1 p ≠ none →
@@ -264,7 +267,8 @@ theorem halfScale_eq (n : ℕ) : Tile.Construction.Model.Repr.halfScale n = 17 *
   have hc := (Tile.Construction.Model.Scale.scaleR5_closed_form n).2.1
   unfold Tile.Construction.Model.Repr.halfScale hz
   rw [hc]
-  have e : (34 * Tile.Construction.Model.Scale.heightR5 n + 340) / 2 = 17 * Tile.Construction.Model.Scale.heightR5 n + 170 := by omega
+  have e : (34 * Tile.Construction.Model.Scale.heightR5 n + 340) / 2 = 17 *
+      Tile.Construction.Model.Scale.heightR5 n + 170 := by omega
   rw [e]
   push_cast
   ring

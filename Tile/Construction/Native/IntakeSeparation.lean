@@ -214,7 +214,8 @@ theorem apexLocal_z (C M m : ℕ) (k : Fin 55) : apexLocal C M m k 2 = -14 := by
   norm_num
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
-  (D : Tile.Construction.Model.Witness.R5CodeData Tile.Construction.Platform.TileNumbering.platform Tile.Construction.Platform.TileNumbering.tileIndex code hcode)
+  (D : Tile.Construction.Model.Witness.R5CodeData Tile.Construction.Platform.TileNumbering.platform
+      Tile.Construction.Platform.TileNumbering.tileIndex code hcode)
 
 theorem apexCell_eq (C M m : ℕ) (b : Macro) (s : Side) (k : Fin 55) :
     apexCell D C M m b s k = (laneF D.n b s).ρ (apexLocal C M m k) := rfl

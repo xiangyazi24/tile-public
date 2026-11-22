@@ -69,8 +69,8 @@ family constructors are closed.
   (`cbp_foreign`) conditional on `CBPCodebookNamespaced` and `.q6e`
   (`q6e_foreign`) conditional on `Q6ECodebookStem`, each a statement about a
   generated codebook only.
-- `Tile.Construction.Seed.ForeignLabelCensusFrameZero.lean`: `.z10b` (`z10b_foreign`) unconditionally,
-  through per-component spelling lemmas for the seed block, both DROP7 writers
+- `Tile.Construction.Seed.ForeignLabelCensusFrameZero.lean`: `.z10b` (`z10b_foreign`)
+  unconditionally, through per-component spelling lemmas for the seed block, both DROP7 writers
   and the six core components of `Z10BStructural.base` (none of which route
   through `Tile.Construction.FrameZero.LabelData`); and the assembly
   `foreignLabelCensus_native (hcbp) (hq6e) : ForeignLabelCensus` with
@@ -109,7 +109,8 @@ already-proved registry obligations (`installed_sound`, `installed_side_sound`).
 Every frame-zero face is `Tile.Construction.Labels.SourceSpell.pfx "RET" base` for a rooted `base`
 (`Tile.Construction.Labels.CDprimeSourceSpell.spell`), which always reduces to `"c43-r1-RET:" ++
 (base with its own "c43-r1-" stripped)`; every physical frame then adds the
-frame suffix (`Tile.Construction.Labels.CDprimeString.family`, `Tile.Construction.Frames.Frozen.label`). -/
+frame suffix (`Tile.Construction.Labels.CDprimeString.family`,
+`Tile.Construction.Frames.Frozen.label`). -/
 
 /-- `rlab` always renders in the restart namespace: it is `lab` applied to
 `"c43-r1-" ++ family`, so its value is literally `"c43-r1-"` followed by the
@@ -117,13 +118,15 @@ rest of the render, for every family name and argument list. -/
 theorem rlab_prefix (fam : String) (args : List String) :
     Tile.Construction.Labels.SourceSpell.rlab fam args =
       "c43-r1-" ++ (fam ++ ("[" ++ (String.intercalate "," args ++ "]"))) := by
-  simp only [Tile.Construction.Labels.SourceSpell.rlab, Tile.Construction.Labels.SourceSpell.lab, String.append_assoc]
+  simp only [Tile.Construction.Labels.SourceSpell.rlab, Tile.Construction.Labels.SourceSpell.lab,
+      String.append_assoc]
 
 /-- `Tile.Construction.Labels.SourceSpell.pfx driver` applied to a value that already carries the
 restart root renders `"c43-r1-" ++ driver ++ ":"` followed by that value's own
 tail, read off the literal 7-character length of `"c43-r1-"`. -/
 theorem pfx_of_append (driver tail : String) :
-    Tile.Construction.Labels.SourceSpell.pfx driver ("c43-r1-" ++ tail) = "c43-r1-" ++ driver ++ ":" ++ tail := by
+    Tile.Construction.Labels.SourceSpell.pfx driver ("c43-r1-" ++ tail) = "c43-r1-" ++ driver ++
+        ":" ++ tail := by
   have hstarts : ("c43-r1-" ++ tail).startsWith "c43-r1-" = true := by
     simp [String.startsWith_string_iff]
   unfold Tile.Construction.Labels.SourceSpell.pfx
@@ -140,33 +143,39 @@ theorem cdprime_base_prefix (p : Tile.Construction.Labels.CDprime.Port) :
   have hconv : ∀ rest : String, "c43-r1-" ++ "RET" ++ ":" ++ rest = "c43-r1-RET:" ++ rest := by
     intro rest; congr 1
   have hmain : ∀ (fam : String) (args : List String),
-      Tile.Construction.Labels.SourceSpell.pfx "RET" (Tile.Construction.Labels.SourceSpell.rlab fam args) =
+      Tile.Construction.Labels.SourceSpell.pfx "RET" (Tile.Construction.Labels.SourceSpell.rlab fam
+          args) =
         "c43-r1-RET:" ++ (fam ++ ("[" ++ (String.intercalate "," args ++ "]"))) := by
     intro fam args
     rw [rlab_prefix, pfx_of_append, hconv]
   cases p with
   | konn => exact ⟨_, hmain "ret" ["konn"]⟩
-  | cEdge i => exact ⟨_, hmain "ret" [Tile.Construction.Labels.SourceSpell.ChainFamily.c.tupleText, toString i.val]⟩
+  | cEdge i => exact ⟨_, hmain "ret" [Tile.Construction.Labels.SourceSpell.ChainFamily.c.tupleText,
+      toString i.val]⟩
   | dEntry => exact ⟨_, hmain "ret" ["D", "entry"]⟩
   | dCont => exact ⟨_, hmain "ret" ["D", "cont"]⟩
   | dStop => exact ⟨_, hmain "ret" ["D", "stop"]⟩
-  | contEdge i => exact ⟨_, hmain "ret" [Tile.Construction.Labels.SourceSpell.ChainFamily.dcont.tupleText, toString i.val]⟩
+  | contEdge i =>
+      exact ⟨_, hmain "ret" [Tile.Construction.Labels.SourceSpell.ChainFamily.dcont.tupleText,
+      toString i.val]⟩
   | dGate => exact ⟨_, hmain "ret" ["D", "gate"]⟩
 
 /-! ## `LEG` (`.leg`)
 
-`Tile.Construction.Family.FamiliesSmall.legFamily` is `Family.ofList Tile.Construction.Family.FamiliesSmall.legKeys`, a fixed
-74-entry literal table (the v7f census keys).  It is the list of role tiles of the
-source constructor (`Tile.Construction.Labels.LegSource.keys_eq`), and every face of a role tile is
-the spelling of a source label (`Tile.Construction.Labels.LegSource.tile_face`), which begins with
-`"c43-word-"` (`leg_spell_prefix`, one case per label). -/
+`Tile.Construction.Family.FamiliesSmall.legFamily` is `Family.ofList
+Tile.Construction.Family.FamiliesSmall.legKeys`, a fixed 74-entry literal table (the v7f census
+keys).  It is the list of role tiles of the source constructor
+(`Tile.Construction.Labels.LegSource.keys_eq`), and every face of a role tile is the spelling of a
+source label (`Tile.Construction.Labels.LegSource.tile_face`), which begins with `"c43-word-"`
+(`leg_spell_prefix`, one case per label). -/
 
 /-- Every `LEG` source label is spelled `"c43-word-"` followed by its name. -/
 theorem leg_spell_prefix (l : Tile.Construction.Labels.LegSource.Label) :
     (Tile.Construction.Labels.LegSource.spell l).toList.take 9 = ("c43-word-" : String).toList := by
   cases l <;> (try (rename_i b; cases b)) <;> decide
 
-theorem legKeys_prefix : ∀ t ∈ Tile.Construction.Family.FamiliesSmall.legKeys, ∀ (e : Direction 3) (l : String),
+theorem legKeys_prefix : ∀ t ∈ Tile.Construction.Family.FamiliesSmall.legKeys, ∀ (e : Direction 3)
+    (l : String),
     t e = some l → l.toList.take 9 = ("c43-word-" : String).toList := by
   intro t ht e l hl
   rw [← Tile.Construction.Labels.LegSource.keys_eq] at ht
@@ -174,12 +183,17 @@ theorem legKeys_prefix : ∀ t ∈ Tile.Construction.Family.FamiliesSmall.legKey
   obtain ⟨lab, rfl⟩ := Tile.Construction.Labels.LegSource.tile_face r e l hl
   exact leg_spell_prefix lab
 
-/-- Every generator face of `Tile.Construction.Family.FamiliesSmall.legFamily` spells `"c43-word-" ++ rest`. -/
-theorem legFamily_prefix (i : Tile.Construction.Family.FamiliesSmall.legFamily.Index) (e : Direction 3) (l : String)
-    (h : Tile.Construction.Family.FamiliesSmall.legFamily.gen i e = some l) : ∃ rest, l = "c43-word-" ++ rest := by
-  have hmem : Tile.Construction.Family.FamiliesSmall.legFamily.gen i ∈ Tile.Construction.Family.FamiliesSmall.legFamily.stock :=
+/-- Every generator face of `Tile.Construction.Family.FamiliesSmall.legFamily` spells
+`"c43-word-" ++ rest`. -/
+theorem legFamily_prefix (i : Tile.Construction.Family.FamiliesSmall.legFamily.Index)
+    (e : Direction 3) (l : String)
+    (h : Tile.Construction.Family.FamiliesSmall.legFamily.gen i e = some l) : ∃ rest, l =
+        "c43-word-" ++ rest := by
+  have hmem : Tile.Construction.Family.FamiliesSmall.legFamily.gen i ∈
+      Tile.Construction.Family.FamiliesSmall.legFamily.stock :=
     Tile.Construction.Family.Family.gen_mem_stock _ i
-  have hmem2 : Tile.Construction.Family.FamiliesSmall.legFamily.gen i ∈ Tile.Construction.Family.FamiliesSmall.legKeys := by
+  have hmem2 : Tile.Construction.Family.FamiliesSmall.legFamily.gen i ∈
+      Tile.Construction.Family.FamiliesSmall.legKeys := by
     unfold Tile.Construction.Family.FamiliesSmall.legFamily at hmem
     rwa [Tile.Construction.Family.Family.stock_ofList, List.mem_toFinset] at hmem
   have htake := legKeys_prefix _ hmem2 e l h
@@ -192,14 +206,14 @@ theorem legFamily_prefix (i : Tile.Construction.Family.FamiliesSmall.legFamily.I
 /-! ## `Q6D` (`.q6d`)
 
 Every face is a framed `north17` HEAD landing key
-(`Tile.Construction.Labels.LabelOwnershipR1PrefixDecrement.q6d_installed_sound`), and every `labelSpell (.north _)`
-renders through `northBase`, i.e. starts with `"c43-r1-north["`. -/
+(`Tile.Construction.Labels.LabelOwnershipR1PrefixDecrement.q6d_installed_sound`), and every
+`labelSpell (.north _)` renders through `northBase`, i.e. starts with `"c43-r1-north["`. -/
 
 /-! ## `Q6ESTITCH` (`.q6eStitch`)
 
 Every splice face is a reset path, fork, periodic-return, or cap-reentry
-label (`Tile.Construction.Labels.LabelOwnershipR1PrefixEvenStitch.installed_sound`). Every one of those
-four source constructors spells either in the raw `"c43-r1-r"` (`reset-*`)
+label (`Tile.Construction.Labels.LabelOwnershipR1PrefixEvenStitch.installed_sound`). Every one of
+those four source constructors spells either in the raw `"c43-r1-r"` (`reset-*`)
 namespace or inside `Tile.Construction.Prefix.Stitch.namespaceReset`/the direct `Q6SER`,
 `Q6RET` and `Q6SEAL` wrappers, i.e. `"c43-r1-Q"`. -/
 
@@ -312,22 +326,33 @@ Every face is a side-tagged source-role spelling
 `Tile.Construction.Labels.SourceSpell.rlab`/`chain` render, hence `"c43-r1-" ++ fam ++ "[" ++ ⋯`. -/
 
 theorem race55_base_prefix (b : Tile.Construction.Race.Race55Source.BaseLabel) :
-    (∃ rest, Tile.Construction.Race.Race55Source.baseSpell b = "c43-r1-" ++ "guide-fork" ++ "[" ++ rest) ∨
-    (∃ rest, Tile.Construction.Race.Race55Source.baseSpell b = "c43-r1-" ++ "reset-start" ++ "[" ++ rest) ∨
-    (∃ rest, Tile.Construction.Race.Race55Source.baseSpell b = "c43-r1-" ++ "north" ++ "[" ++ rest) ∨
+    (∃ rest, Tile.Construction.Race.Race55Source.baseSpell b = "c43-r1-" ++ "guide-fork" ++ "[" ++
+        rest) ∨
+    (∃ rest, Tile.Construction.Race.Race55Source.baseSpell b = "c43-r1-" ++ "reset-start" ++ "[" ++
+        rest) ∨
+    (∃ rest, Tile.Construction.Race.Race55Source.baseSpell b = "c43-r1-" ++ "north" ++ "[" ++
+        rest) ∨
     (∃ rest, Tile.Construction.Race.Race55Source.baseSpell b = "c43-r1-" ++ "edge" ++ "[" ++ rest) ∨
-    (∃ rest, Tile.Construction.Race.Race55Source.baseSpell b = "c43-r1-" ++ "R5-centre-port" ++ "[" ++ rest) ∨
-    (∃ rest, Tile.Construction.Race.Race55Source.baseSpell b = "c43-r1-" ++ "win-climb" ++ "[" ++ rest) ∨
-    (∃ rest, Tile.Construction.Race.Race55Source.baseSpell b = "c43-r1-" ++ "ret" ++ "[" ++ rest) := by
+    (∃ rest, Tile.Construction.Race.Race55Source.baseSpell b = "c43-r1-" ++ "R5-centre-port" ++
+        "[" ++ rest) ∨
+    (∃ rest, Tile.Construction.Race.Race55Source.baseSpell b = "c43-r1-" ++ "win-climb" ++ "[" ++
+        rest) ∨
+    (∃ rest, Tile.Construction.Race.Race55Source.baseSpell b = "c43-r1-" ++ "ret" ++ "[" ++
+        rest) := by
   have hrlab : ∀ (fam : String) (args : List String),
       Tile.Construction.Labels.SourceSpell.rlab fam args =
         "c43-r1-" ++ fam ++ "[" ++ (String.intercalate "," args ++ "]") := by
     intro fam args
-    simp [Tile.Construction.Labels.SourceSpell.rlab, Tile.Construction.Labels.SourceSpell.lab, String.append_assoc]
+    simp [Tile.Construction.Labels.SourceSpell.rlab, Tile.Construction.Labels.SourceSpell.lab,
+        String.append_assoc]
   cases b with
-  | guideFork p => exact Or.inl ⟨_, by simp only [Tile.Construction.Race.Race55Source.baseSpell]; exact hrlab _ _⟩
-  | resetTerminal p => exact Or.inr (Or.inl ⟨_, by simp only [Tile.Construction.Race.Race55Source.baseSpell]; exact hrlab _ _⟩)
-  | launchNorth p => exact Or.inr (Or.inr (Or.inl ⟨_, by simp only [Tile.Construction.Race.Race55Source.baseSpell]; exact hrlab _ _⟩))
+  | guideFork p =>
+      exact Or.inl ⟨_, by simp only [Tile.Construction.Race.Race55Source.baseSpell]; exact hrlab _
+                              _⟩
+  | resetTerminal p => exact Or.inr (Or.inl ⟨_, by
+      simp only [Tile.Construction.Race.Race55Source.baseSpell]; exact hrlab _ _⟩)
+  | launchNorth p => exact Or.inr (Or.inr (Or.inl ⟨_, by
+      simp only [Tile.Construction.Race.Race55Source.baseSpell]; exact hrlab _ _⟩))
   | apexEdge p k => exact Or.inr (Or.inr (Or.inr (Or.inl ⟨_, by
       simp only [Tile.Construction.Race.Race55Source.baseSpell]; exact hrlab _ _⟩)))
   | centre => exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨_, by
@@ -335,11 +360,13 @@ theorem race55_base_prefix (b : Tile.Construction.Race.Race55Source.BaseLabel) :
   | climb => exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨_, by
       simp only [Tile.Construction.Race.Race55Source.baseSpell]; exact hrlab _ _⟩)))))
   | startEdge k => exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨_, by
-      simp only [Tile.Construction.Race.Race55Source.baseSpell, Tile.Construction.Labels.SourceSpell.chain]; exact hrlab _ _⟩)))))
+      simp only [Tile.Construction.Race.Race55Source.baseSpell,
+          Tile.Construction.Labels.SourceSpell.chain]; exact hrlab _ _⟩)))))
   | aEntry => exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨_, by
       simp only [Tile.Construction.Race.Race55Source.baseSpell]; exact hrlab _ _⟩)))))
   | ainEdge0 => exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨_, by
-      simp only [Tile.Construction.Race.Race55Source.baseSpell, Tile.Construction.Labels.SourceSpell.chain]; exact hrlab _ _⟩)))))
+      simp only [Tile.Construction.Race.Race55Source.baseSpell,
+          Tile.Construction.Labels.SourceSpell.chain]; exact hrlab _ _⟩)))))
 
 /-! ## `ORIGIN_E_GATE` (`.originGate`) and `ORIGIN_E_SEAL` (`.originSeal`)
 
@@ -359,8 +386,8 @@ equation lemmas, never through unfolding. -/
 
 /-! ## `FUP` (`.fup`)
 
-Every generated code (the construction's spelling `Tile.Construction.Passes.Fup.G4Spell.tailG`, 7888 codes)
-is wrapped by `fupPrefix`/`fanPrefix`, which always prepend the literal
+Every generated code (the construction's spelling `Tile.Construction.Passes.Fup.G4Spell.tailG`, 7888
+codes) is wrapped by `fupPrefix`/`fanPrefix`, which always prepend the literal
 `"c43-r1-F"` (from `"FUP"` or `"FAN"`) regardless of the dictionary's own
 content; the two FAN handoff codes are two fixed exceptional indices, not a
 separate scan. -/
@@ -371,15 +398,18 @@ theorem fup_labelName_prefix (side : Fin 4) (k : Fin 7888) :
   have hFAN : "c43-r1-FAN" = "c43-r1-F" ++ "AN" := by decide
   unfold Tile.Construction.Passes.Fup.String.labelName
   split_ifs
-  · refine ⟨"AN" ++ Tile.Construction.Passes.Fup.String.sideText side ++ ":" ++ "north[north17[base,lo[e,e:kFAN" ++
+  · refine ⟨"AN" ++ Tile.Construction.Passes.Fup.String.sideText side ++ ":" ++
+      "north[north17[base,lo[e,e:kFAN" ++
       Tile.Construction.Passes.Fup.String.sideText side ++ ".14,3]]]", ?_⟩
     unfold Tile.Construction.Passes.Fup.String.fanEven Tile.Construction.Passes.Fup.String.fanPrefix
     rw [hFAN]; simp only [String.append_assoc]
-  · refine ⟨"AN" ++ Tile.Construction.Passes.Fup.String.sideText side ++ ":" ++ "north[north17[base,lo[o,o:kFAN" ++
+  · refine ⟨"AN" ++ Tile.Construction.Passes.Fup.String.sideText side ++ ":" ++
+      "north[north17[base,lo[o,o:kFAN" ++
       Tile.Construction.Passes.Fup.String.sideText side ++ ".14,3]]]", ?_⟩
     unfold Tile.Construction.Passes.Fup.String.fanOdd Tile.Construction.Passes.Fup.String.fanPrefix
     rw [hFAN]; simp only [String.append_assoc]
-  · refine ⟨"UP" ++ Tile.Construction.Passes.Fup.String.sideText side ++ ":" ++ Tile.Construction.Passes.Fup.G4Spell.tailG k, ?_⟩
+  · refine ⟨"UP" ++ Tile.Construction.Passes.Fup.String.sideText side ++ ":" ++
+      Tile.Construction.Passes.Fup.G4Spell.tailG k, ?_⟩
     unfold Tile.Construction.Passes.Fup.String.fupPrefix
     rw [hFUP]; simp only [String.append_assoc]
 
@@ -396,7 +426,8 @@ with the very next character ∈ {'B','F','n','e','g','r'} -- never `'D'`. The
 caller combining this with the station branch supplies this lemma as the
 `Or.inr` disjunct of `nativeAllows`. -/
 
-/-! ## `RET` and its side images (`Tile.Construction.Return.SourceDecomposition`, `Tile.Construction.Return.Side`)
+/-! ## `RET` and its side images (`Tile.Construction.Return.SourceDecomposition`,
+`Tile.Construction.Return.Side`)
 
 `Tile.Construction.Return.RoleData.labelName : Fin 290 → String` is a flat literal table (one
 `s!"..."`-free `if`/`then` chain, regenerated by a script, never touched
@@ -410,8 +441,9 @@ only ever deletes that `"RET:"` tag or substitutes the one PRB literal, and
 keep the needed 8-character safety, again pinned once over all 290 cases.
 `Tile.Construction.Return.Side.sideLabel`'s `.replace "#side0" (...)` only ever
 touches that trailing tag: its needle's first byte (`'#'`) never occurs in
-the namespace-safe prefix, so `Tile.Construction.Labels.ProbeTailStringReplacePrefix.replace_prefix_of_first_byte`
-transports the same prefix safety through the side relabelling untouched. -/
+the namespace-safe prefix, so
+`Tile.Construction.Labels.ProbeTailStringReplacePrefix.replace_prefix_of_first_byte` transports the
+same prefix safety through the side relabelling untouched. -/
 
 /-- The four prefix facts a label needs for `not_XLabel_of_prefix` at `n = 8`,
 packaged so they can be carried through `Tile.Construction.Frames.Frozen`/`.replace` wrappers
@@ -460,16 +492,22 @@ theorem labelName_prefix_safe :
 /-- `stripDriver (labelName k)` in closed, `.replace`-free form: the one PRB literal, or
 `"c43-r1-"` followed by the text after the 11-character tag. -/
 theorem stripDriver_structural (k : Fin 290) :
-    Tile.Construction.Return.SourceDecomposition.stripDriver (Tile.Construction.Return.RoleData.labelName k) =
+    Tile.Construction.Return.SourceDecomposition.stripDriver
+        (Tile.Construction.Return.RoleData.labelName k) =
       if k.val = 0 then "c43-r1-win-climb[in]"
-      else "c43-r1-" ++ String.ofList ((Tile.Construction.Return.RoleData.labelName k).toList.drop 11) :=
+      else "c43-r1-" ++ String.ofList ((Tile.Construction.Return.RoleData.labelName k).toList.drop
+              11) :=
   Tile.Construction.Return.LabelShape.stripDriver_eq k
 
 theorem stripDriver_prefix_safe (k : Fin 290) :
-    1 ≤ (Tile.Construction.Return.SourceDecomposition.stripDriver (Tile.Construction.Return.RoleData.labelName k)).toList.length ∧
-      (Tile.Construction.Return.SourceDecomposition.stripDriver (Tile.Construction.Return.RoleData.labelName k)).toList.take 1 ≠ ['S'] ∧
-      8 ≤ (Tile.Construction.Return.SourceDecomposition.stripDriver (Tile.Construction.Return.RoleData.labelName k)).toList.length ∧
-      (Tile.Construction.Return.SourceDecomposition.stripDriver (Tile.Construction.Return.RoleData.labelName k)).toList.take 8 ≠
+    1 ≤ (Tile.Construction.Return.SourceDecomposition.stripDriver
+        (Tile.Construction.Return.RoleData.labelName k)).toList.length ∧
+      (Tile.Construction.Return.SourceDecomposition.stripDriver
+          (Tile.Construction.Return.RoleData.labelName k)).toList.take 1 ≠ ['S'] ∧
+      8 ≤ (Tile.Construction.Return.SourceDecomposition.stripDriver
+          (Tile.Construction.Return.RoleData.labelName k)).toList.length ∧
+      (Tile.Construction.Return.SourceDecomposition.stripDriver
+          (Tile.Construction.Return.RoleData.labelName k)).toList.take 8 ≠
         ("c43-r1-DRP:" : String).toList.take 8 := by
   rcases Tile.Construction.Return.LabelShape.stripDriver_shape k with ⟨-, he⟩ | ⟨-, p, rest, he, hs, -⟩ <;>
     rw [he]
@@ -486,7 +524,8 @@ theorem repairName_prefix_safe (k : Fin 290) :
         ("c43-r1-DRP:" : String).toList.take 8 := by
   obtain ⟨hpos, hS, hn1, hD⟩ := stripDriver_prefix_safe k
   have hrw : Tile.Construction.Return.SourceDecomposition.repairName k =
-      Tile.Construction.Return.SourceDecomposition.stripDriver (Tile.Construction.Return.RoleData.labelName k) ++ "#side0" := rfl
+      Tile.Construction.Return.SourceDecomposition.stripDriver
+          (Tile.Construction.Return.RoleData.labelName k) ++ "#side0" := rfl
   rw [hrw]
   exact prefixSafe_append "#side0" hpos hS hn1 hD
 
@@ -496,10 +535,12 @@ only replaces the leading tag or substitutes the one PRB literal. -/
 theorem stripDriver_no_hash (k : Fin 290) :
     ∀ i (_ : i < (Tile.Construction.Return.SourceDecomposition.stripDriver
         (Tile.Construction.Return.RoleData.labelName k)).toByteArray.size),
-      (Tile.Construction.Return.SourceDecomposition.stripDriver (Tile.Construction.Return.RoleData.labelName k)).toByteArray[i] ≠
+      (Tile.Construction.Return.SourceDecomposition.stripDriver
+          (Tile.Construction.Return.RoleData.labelName k)).toByteArray[i] ≠
         ("#side0" : String).toByteArray[0] := by
   have hhash : ("#side0" : String).toByteArray[0] = 35 := by decide +kernel
-  have hnb : NoByte 35 (Tile.Construction.Return.SourceDecomposition.stripDriver (Tile.Construction.Return.RoleData.labelName k)) :=
+  have hnb : NoByte 35 (Tile.Construction.Return.SourceDecomposition.stripDriver
+      (Tile.Construction.Return.RoleData.labelName k)) :=
     Tile.Construction.Return.LabelShape.stripDriver_noHash k
   intro i hi
   rw [hhash]
@@ -508,29 +549,36 @@ theorem stripDriver_no_hash (k : Fin 290) :
 /-- Every face label of a `repairTile?`-built family is `repairName k` for
 some source index `k`. -/
 theorem repairList_exists_k (L : List (Fin 305)) :
-    (Tile.Construction.Family.Family.ofList (L.filterMap Tile.Construction.Return.SourceDecomposition.repairTile?)).FaceLabelsIn
-      (fun _ ℓ => ∃ k : Fin 290, ℓ = Tile.Construction.Return.SourceDecomposition.repairName k) := by
+    (Tile.Construction.Family.Family.ofList (L.filterMap
+        Tile.Construction.Return.SourceDecomposition.repairTile?)).FaceLabelsIn
+      (fun _ ℓ => ∃ k : Fin 290, ℓ = Tile.Construction.Return.SourceDecomposition.repairName
+          k) := by
   intro i e l h
-  have hmem : (Tile.Construction.Family.Family.ofList (L.filterMap Tile.Construction.Return.SourceDecomposition.repairTile?)).gen i ∈
-      (Tile.Construction.Family.Family.ofList (L.filterMap Tile.Construction.Return.SourceDecomposition.repairTile?)).stock :=
+  have hmem : (Tile.Construction.Family.Family.ofList
+      (L.filterMap Tile.Construction.Return.SourceDecomposition.repairTile?)).gen i ∈
+      (Tile.Construction.Family.Family.ofList (L.filterMap
+          Tile.Construction.Return.SourceDecomposition.repairTile?)).stock :=
     Tile.Construction.Family.Family.gen_mem_stock _ i
   rw [Tile.Construction.Family.Family.stock_ofList, List.mem_toFinset, List.mem_filterMap] at hmem
   obtain ⟨j, _, hj⟩ := hmem
   rw [show Tile.Construction.Return.SourceDecomposition.repairTile? j =
-      (Tile.Construction.Return.SourceDecomposition.sourceTile? j).map (GlueLift.liftTile Tile.Construction.Return.SourceDecomposition.repairName)
+      (Tile.Construction.Return.SourceDecomposition.sourceTile? j).map
+          (GlueLift.liftTile Tile.Construction.Return.SourceDecomposition.repairName)
       from rfl, Option.map_eq_some_iff] at hj
   obtain ⟨t0, _, hteq⟩ := hj
   rw [← hteq, GlueLift.liftTile_apply, Option.map_eq_some_iff] at h
   obtain ⟨k, _, hk⟩ := h
   exact ⟨k, hk.symm⟩
 
-theorem faceLabelsIn_restrict {F : Tile.Construction.Family.Family String} {p : F.Index → Prop} [DecidablePred p]
+theorem faceLabelsIn_restrict {F : Tile.Construction.Family.Family String} {p : F.Index → Prop}
+    [DecidablePred p]
     {P : Direction 3 → String → Prop} (hF : F.FaceLabelsIn P) :
     (F.restrict p).FaceLabelsIn P := by
   intro i e l h
   exact hF i.1 e l h
 
-theorem faceLabelsIn_union {F G : Tile.Construction.Family.Family String} {P : Direction 3 → String → Prop}
+theorem faceLabelsIn_union {F G : Tile.Construction.Family.Family String}
+    {P : Direction 3 → String → Prop}
     (hF : F.FaceLabelsIn P) (hG : G.FaceLabelsIn P) :
     (F.union G).FaceLabelsIn P := by
   intro i e l h
@@ -543,12 +591,15 @@ theorem faceLabelsIn_union {F G : Tile.Construction.Family.Family String} {P : D
 more `.replace`/`Tile.Construction.Frames.Frozen` wrap). -/
 theorem repair194_exists_k :
     Tile.Construction.Return.SourceDecomposition.repair194.FaceLabelsIn
-      (fun _ ℓ => ∃ k : Fin 290, ℓ = Tile.Construction.Return.SourceDecomposition.repairName k) := by
+      (fun _ ℓ => ∃ k : Fin 290, ℓ = Tile.Construction.Return.SourceDecomposition.repairName
+          k) := by
   refine faceLabelsIn_union (faceLabelsIn_union ?_ (repairList_exists_k _))
     (repairList_exists_k _)
-  exact faceLabelsIn_restrict (repairList_exists_k Tile.Construction.Return.RoleData.walk11Continuation)
+  exact faceLabelsIn_restrict
+      (repairList_exists_k Tile.Construction.Return.RoleData.walk11Continuation)
 
-theorem repair194_prefix (i : Tile.Construction.Return.SourceDecomposition.repair194.Index) (e : Direction 3) (l : String)
+theorem repair194_prefix (i : Tile.Construction.Return.SourceDecomposition.repair194.Index)
+    (e : Direction 3) (l : String)
     (h : Tile.Construction.Return.SourceDecomposition.repair194.gen i e = some l) :
     ∃ k : Fin 290, l = Tile.Construction.Return.SourceDecomposition.repairName k ∧
       1 ≤ (Tile.Construction.Return.SourceDecomposition.repairName k).toList.length ∧

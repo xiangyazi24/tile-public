@@ -27,7 +27,8 @@ namespace MW17
 
 /-- The glue with index `u` lies on one of the first `|S|(3m+1)+1` columns beyond `ℓ` on side `s`
 (paper S17, L1). Abscissae are doubled. -/
-def InWindow {Label : Type*} [DecidableEq Label] (S : Tile.ATAM.System 2 Label) (m : ℕ+) (P : List (PTile Label))
+def InWindow {Label : Type*} [DecidableEq Label] (S : Tile.ATAM.System 2 Label) (m : ℕ+)
+    (P : List (PTile Label))
     (s : Side) (u : ℕ) : Prop :=
   match s with
   | .plus => ell2 S m < mid2 P u 0 ∧
@@ -586,7 +587,8 @@ theorem lemma_5_8_window_of_short_clearance.{w} {Label : Type w} [DecidableEq La
   have hcard : (S.tileSet.image (fun τ => τ s.dir)).card * (3 * (m : ℕ)) <
       (Finset.range C0).card := by
     rw [Finset.card_range, hC0]
-    exact short_image_fiber_capacity (S.tileSet.image (fun τ => τ s.dir)).card S.tileSet.card (m : ℕ)
+    exact short_image_fiber_capacity (S.tileSet.image (fun τ => τ s.dir)).card S.tileSet.card
+        (m : ℕ)
       (Finset.card_image_le (s := S.tileSet) (f := fun τ => τ s.dir))
   have hm3 : 1 ≤ 3 * (m : ℕ) := by
     have hmpos := m.pos

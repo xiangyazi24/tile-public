@@ -10,16 +10,16 @@ import Tile.Construction.Select.PrefixStations
 `docs/r5-colored-one-step-proof.md` §6.1 (`S c`: "the native-even SELECT station list of
 `c.selectWord` through the TAKE at `K = 4n(p−1)+nℓ+j`; the candidate j is that of t in the
 LIVE record") and §6.5. The reverse direction (an actual TAKE station takes a binding
-candidate) is `Tile.Construction.Invariant.StationTake.station_take_candidate`. This module proves the forward
-direction for a **prospective** SELECT, with no history:
+candidate) is `Tile.Construction.Invariant.StationTake.station_take_candidate`. This module proves
+the forward direction for a **prospective** SELECT, with no history:
 
 * `FRun`, `effect_of_frun`: a legal semantic SELECT run over a symbol list (each symbol with
   its own action) is realized by an installed option path with the same output and event
   vectors, chained through the installed state code (`PrefixEffectFact.forward`);
 * `frun_dead`, `frun_skip_flags`, `take_step`: the semantic run of the LIVE row up to the
   flag of ordinal `j`: everything before the LIVE segment is inert, the earlier flags of the
-  segment are skipped (none is the forced flag `f`, `Tile.Construction.Encoding.SideEncoder.f_is_last`), flag `j` is
-  taken;
+  segment are skipped (none is the forced flag `f`,
+  `Tile.Construction.Encoding.SideEncoder.f_is_last`), flag `j` is taken;
 * `takeRole_exists`: for a receiver context whose input encodes the SELECT row with LIVE
   `(p, s)` and every tile index `j` whose tile binds the LIVE record across `segDir s`,
   there is an even semantic TAKE station of the context's native SELECT (`ScriptRole`)
@@ -209,7 +209,8 @@ theorem prefix_of_ne_E {l rowW rest : List Sym} {x : Sym} (hx : x ≠ Sym.E)
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
 theorem cbpFrame_sideIdx (d : Fin 4) :
-    Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex (Tile.Construction.Seed.MacroSeedLane.sideIdx d) = d := by
+    Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex (Tile.Construction.Seed.MacroSeedLane.sideIdx
+        d) = d := by
   fin_cases d <;> rfl
 
 /-- **The installed SELECT takes every binding candidate.** For a receiver context whose
@@ -217,47 +218,60 @@ input encodes the SELECT row with LIVE `(p, s)`, and every tile index `j` whose 
 the LIVE record across `segDir s`, the native SELECT of the context has an even semantic
 TAKE station at the column of site `bindingSite n p s j`. -/
 theorem takeRole_exists (context : ReceiverContext code) {p : Nat} {s : Fin 4}
-    (hEnc : Tile.Construction.Select.Payload.Encodes code hcode (Tile.Construction.Model.Scale.widths code.tiles.length).1
+    (hEnc : Tile.Construction.Select.Payload.Encodes code hcode
+        (Tile.Construction.Model.Scale.widths code.tiles.length).1
       context.original.bits p s)
     (j : Fin code.tiles.length)
-    (hbind : tileAt code j ∈ bindingSet code hcode (Tile.Construction.Select.CarriedWordSelection.recTile code p hEnc.1)
+    (hbind : tileAt code j ∈
+        bindingSet code hcode (Tile.Construction.Select.CarriedWordSelection.recTile code p hEnc.1)
       (Tile.Construction.Select.CarriedWordSelection.segDir s)) :
-    ∃ take : SelectStationRole, Tile.Construction.Progress.CaseEntry.ScriptRole hcode hseed context take ∧
+    ∃ take : SelectStationRole, Tile.Construction.Progress.CaseEntry.ScriptRole hcode hseed context
+        take ∧
       take.IsTake ∧ take.column.val = Tile.Construction.Select.Sites.siteBit code.tiles.length
         (Tile.Construction.Model.Scale.widths code.tiles.length).1
         (Tile.Construction.Select.PrefixStations.bindingSite code.tiles.length p s j.val) := by
   classical
-  have hEnc' : Tile.Construction.Select.Payload.Encodes code hcode (Tile.Construction.Model.Scale.widths code.tiles.length).1
+  have hEnc' : Tile.Construction.Select.Payload.Encodes code hcode
+      (Tile.Construction.Model.Scale.widths code.tiles.length).1
       context.selectWord.bits p s :=
     Tile.Construction.Prefix.q6Run_head_encodes code hcode _ context.original.bits p s hEnc
   obtain ⟨hp, dig, cb, probe, hfr, hw, hv⟩ := hEnc'
-  set cc := Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig cb probe with hcc
+  set cc := Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig cb probe with
+      hcc
   set mk := Tile.Construction.Passes.Out.CarriedWord.selInMarks (p, s) with hmk
   have hwf := Tile.Construction.Select.CarriedWordSelection.codeContent_wf code hcode dig cb probe
   have hccn : cc.n = code.tiles.length := rfl
   obtain ⟨A, R, hAR, hA, -⟩ :=
-    Tile.Construction.Select.Take.render_live_split cc hwf _ hfr.1 hw mk p (by rw [hccn]; exact hp) s rfl
+    Tile.Construction.Select.Take.render_live_split cc hwf _ hfr.1 hw mk p (by rw [hccn]; exact hp)
+        s rfl
   -- the marks of the LIVE segment
   set ms := cc.tab p s with hms
   have hmsEq : ms = List.ofFn (Tile.Construction.Encoding.SideEncoder.markAt code hcode
-      (Tile.Construction.Select.CarriedWordSelection.recTile code p hp) (Tile.Construction.Select.CarriedWordSelection.segDir s)) :=
+      (Tile.Construction.Select.CarriedWordSelection.recTile code p hp)
+          (Tile.Construction.Select.CarriedWordSelection.segDir s)) :=
     Tile.Construction.Select.CarriedWordSelection.codeTab_eq code hcode p hp s
   have hmslen : ms.length = code.tiles.length := by rw [hmsEq, List.length_ofFn]
   have hjlt : j.val < ms.length := by rw [hmslen]; exact j.isLt
-  have hbinds := ((Tile.Construction.Encoding.SideEncoder.mem_bindingSet code hcode _ _ _).mp hbind).2
-  have hget : ∀ (i : Nat) (hi : i < ms.length), ms[i] = Tile.Construction.Encoding.SideEncoder.markAt
-      code hcode (Tile.Construction.Select.CarriedWordSelection.recTile code p hp) (Tile.Construction.Select.CarriedWordSelection.segDir s)
+  have hbinds := ((Tile.Construction.Encoding.SideEncoder.mem_bindingSet code hcode _ _ _).mp
+      hbind).2
+  have hget : ∀ (i : Nat) (hi : i < ms.length), ms[i] =
+      Tile.Construction.Encoding.SideEncoder.markAt
+      code hcode (Tile.Construction.Select.CarriedWordSelection.recTile code p hp)
+          (Tile.Construction.Select.CarriedWordSelection.segDir s)
       ⟨i, by rw [← hmslen]; exact hi⟩ := by
     intro i hi
     simp only [hmsEq, List.getElem_ofFn]
   have hmj : ms[j.val] = Mark.y ∨ ms[j.val] = Mark.f := by
     rw [hget]
     have hne : Tile.Construction.Encoding.SideEncoder.markAt code hcode
-        (Tile.Construction.Select.CarriedWordSelection.recTile code p hp) (Tile.Construction.Select.CarriedWordSelection.segDir s) j ≠ Mark.n :=
-      fun h => ((Tile.Construction.Encoding.SideEncoder.markAt_eq_n_iff code hcode _ _ j).mp h) hbinds
+        (Tile.Construction.Select.CarriedWordSelection.recTile code p hp)
+            (Tile.Construction.Select.CarriedWordSelection.segDir s) j ≠ Mark.n :=
+      fun h => ((Tile.Construction.Encoding.SideEncoder.markAt_eq_n_iff code hcode _ _ j).mp h)
+          hbinds
     revert hne
     cases Tile.Construction.Encoding.SideEncoder.markAt code hcode
-      (Tile.Construction.Select.CarriedWordSelection.recTile code p hp) (Tile.Construction.Select.CarriedWordSelection.segDir s) j <;> simp
+      (Tile.Construction.Select.CarriedWordSelection.recTile code p hp)
+          (Tile.Construction.Select.CarriedWordSelection.segDir s) j <;> simp
   have hnotf : ∀ m ∈ ms.take j.val, m ≠ Mark.f := by
     intro m hm hmf
     obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hm
@@ -271,17 +285,22 @@ theorem takeRole_exists (context : ReceiverContext code) {p : Nat} {s : Fin 4}
   have hflags : Tile.Construction.Passes.Out.CarriedWord.flagSyms true none none 0 ms =
       Tile.Construction.Passes.Out.CarriedWord.flagSyms true none none 0 (ms.take j.val) ++
         (Sym.flag ms[j.val] false false ::
-          Tile.Construction.Passes.Out.CarriedWord.flagSyms true none none (j.val + 1) (ms.drop (j.val + 1))) := by
+          Tile.Construction.Passes.Out.CarriedWord.flagSyms true none none (j.val + 1)
+              (ms.drop (j.val + 1))) := by
     conv_lhs => rw [hsplit]
-    rw [Tile.Construction.Take.Sites.flagSyms_append, List.length_take, Nat.min_eq_left (le_of_lt hjlt),
+    rw [Tile.Construction.Take.Sites.flagSyms_append, List.length_take,
+        Nat.min_eq_left (le_of_lt hjlt),
       zero_add]
     simp [Tile.Construction.Passes.Out.CarriedWord.flagSyms]
   set fj := Sym.flag ms[j.val] false false with hfj
-  set pre := A ++ Sym.SEG true :: Tile.Construction.Passes.Out.CarriedWord.flagSyms true none none 0 (ms.take j.val)
+  set pre := A ++ Sym.SEG true :: Tile.Construction.Passes.Out.CarriedWord.flagSyms true none none 0
+      (ms.take j.val)
     with hpre
-  set rest' := Tile.Construction.Passes.Out.CarriedWord.flagSyms true none none (j.val + 1) (ms.drop (j.val + 1)) ++ R
+  set rest' := Tile.Construction.Passes.Out.CarriedWord.flagSyms true none none (j.val + 1)
+      (ms.drop (j.val + 1)) ++ R
     with hrest'
-  have hrender : Tile.Construction.Passes.Out.CarriedWord.render cc mk = (pre ++ [fj]) ++ rest' := by
+  have hrender : Tile.Construction.Passes.Out.CarriedWord.render cc mk = (pre ++ [fj]) ++
+      rest' := by
     rw [hAR]
     have hem : mk.em = none := rfl
     have ht : mk.t = none := rfl
@@ -301,7 +320,9 @@ theorem takeRole_exists (context : ReceiverContext code) {p : Nat} {s : Fin 4}
   -- the semantic run
   have hcount := Tile.Construction.Passes.Out.CarriedWord.render_count_live cc mk p s rfl hp.1 hp.2
   rw [hAR] at hcount
-  simp only [List.count_append, List.count_cons, Tile.Construction.Passes.Out.CarriedWord.count_live_flagSyms,
+  simp only
+      [List.count_append, List.count_cons,
+      Tile.Construction.Passes.Out.CarriedWord.count_live_flagSyms,
     beq_self_eq_true, if_true] at hcount
   have hA0 : ∀ x ∈ A, x ≠ Sym.SEG true := fun x hx hxe =>
     by subst hxe; have := List.count_pos_iff.mpr hx; omega
@@ -333,7 +354,8 @@ theorem takeRole_exists (context : ReceiverContext code) {p : Nat} {s : Fin 4}
   | cons _ _ _ out' ev' _ r hr hs hb hk hnil =>
   cases hnil
   have hev : namedTakeB u false r.bp r.t = true := by
-    have hl := (Tile.Construction.Take.PrimeRecognition.expectedEvents_last_true (sig qF) fj Act.take 5).mpr
+    have hl := (Tile.Construction.Take.PrimeRecognition.expectedEvents_last_true (sig qF) fj
+        Act.take 5).mpr
       ⟨rfl, hsem⟩
     have h2 : ([false] ++ (eA ++ (expectedEvents (sig qA) (Sym.SEG true) Act.skip
         (encF (Sym.SEG true)).length ++ eF) ++ expectedEvents (sig qF) fj Act.take 5)).getLast? =
@@ -359,23 +381,29 @@ theorem takeRole_exists (context : ReceiverContext code) {p : Nat} {s : Fin 4}
       List.getElem_cons_zero]
   let colF : Fin context.selectWord.bits.length := ⟨I₀.length, hcollt⟩
   have hpath : Tile.Construction.Select.PrefixEffect.OutputPath
-      (Tile.Construction.Passes.Out.OutgoingSource.cbpData (Tile.Construction.Seed.MacroSeedLane.sideIdx (2 + context.side)) false) 3
+      (Tile.Construction.Passes.Out.OutgoingSource.cbpData
+          (Tile.Construction.Seed.MacroSeedLane.sideIdx (2 + context.side)) false) 3
       (context.selectWord.bits.take colF.val) o₁ u := by
-    change Tile.Construction.Select.PrefixEffect.OutputPath _ 3 (context.selectWord.bits.take I₀.length) o₁ u
+    change Tile.Construction.Select.PrefixEffect.OutputPath _ 3
+        (context.selectWord.bits.take I₀.length) o₁ u
     rw [htake]; exact P₁.output
   have hread : r.b = context.selectWord.bits[colF.val]'colF.isLt := hb.trans hgetcol.symm
   let tr : SelectColumn (Tile.Construction.Seed.MacroSeedLane.sideIdx (2 + context.side)) false
       context.selectWord.bits colF := ⟨o₁, u, hpath, r, hr, hs, hread⟩
-  have h8 := Tile.Construction.Select.PrefixStations.slot_eight_lt (Tile.Construction.Seed.MacroSeedLane.sideIdx (2 + context.side))
+  have h8 := Tile.Construction.Select.PrefixStations.slot_eight_lt
+      (Tile.Construction.Seed.MacroSeedLane.sideIdx (2 + context.side))
     false r.b r.bp rfl hb
   let take : SelectStationRole :=
-    ⟨context.selectWord, Tile.Construction.Seed.MacroSeedLane.sideIdx (2 + context.side), false, colF, tr, ⟨8, h8⟩,
+    ⟨context.selectWord, Tile.Construction.Seed.MacroSeedLane.sideIdx (2 + context.side), false,
+        colF, tr, ⟨8, h8⟩,
       context.selectFrame hcode hseed, (cbpFrame_sideIdx (2 + context.side)).symm⟩
   refine ⟨take, ⟨rfl, rfl, rfl, rfl⟩, ⟨?_, ?_⟩, ?_⟩
   · have key : ∀ b : Bool, b = false →
-        ∀ h8 : 8 < ((Tile.Construction.Passes.Out.OutgoingSource.cbpData (Tile.Construction.Seed.MacroSeedLane.sideIdx (2 + context.side))
+        ∀ h8 : 8 < ((Tile.Construction.Passes.Out.OutgoingSource.cbpData
+            (Tile.Construction.Seed.MacroSeedLane.sideIdx (2 + context.side))
           false).slots b r.bp).length,
-        (((Tile.Construction.Passes.Out.OutgoingSource.cbpData (Tile.Construction.Seed.MacroSeedLane.sideIdx (2 + context.side))
+        (((Tile.Construction.Passes.Out.OutgoingSource.cbpData
+            (Tile.Construction.Seed.MacroSeedLane.sideIdx (2 + context.side))
           false).slots b r.bp).get ⟨8, h8⟩).2.2 = Tile.Construction.Select.Select.Mode.choice := by
       intro b hb' h8'
       subst hb'
@@ -388,10 +416,12 @@ theorem takeRole_exists (context : ReceiverContext code) {p : Nat} {s : Fin 4}
   · change I₀.length = _
     have hlenF := Tile.Construction.Select.SiteIndex.len_flagSyms true none none 0 (ms.take j.val)
     rw [List.length_take, Nat.min_eq_left (le_of_lt hjlt)] at hlenF
-    have hpreLen : (pre.flatMap encF).length = (Tile.Construction.Select.SiteIndex.bits A).length + 6 + 6 * j.val := by
+    have hpreLen : (pre.flatMap encF).length = (Tile.Construction.Select.SiteIndex.bits A).length +
+        6 + 6 * j.val := by
       rw [hpre, List.flatMap_append, List.length_append, List.flatMap_cons, List.length_append]
       change (Tile.Construction.Select.SiteIndex.bits A).length + ((encF (Sym.SEG true)).length +
-        (Tile.Construction.Select.SiteIndex.bits (Tile.Construction.Passes.Out.CarriedWord.flagSyms true none none 0 (ms.take j.val))).length) = _
+        (Tile.Construction.Select.SiteIndex.bits (Tile.Construction.Passes.Out.CarriedWord.flagSyms
+            true none none 0 (ms.take j.val))).length) = _
       rw [hlenF]; simp [encF, enc]; ring
     have h4 : ((encF fj).take 4).length = 4 := by simp [hfj, encF, enc]
     rw [hI₀, List.length_append, List.length_append, hpreLen, h4, List.length_singleton]
@@ -399,7 +429,8 @@ theorem takeRole_exists (context : ReceiverContext code) {p : Nat} {s : Fin 4}
     have hpos : 0 < code.tiles.length := lt_of_le_of_lt (Nat.zero_le _) j.isLt
     have hjn := j.isLt
     have hs4 := s.isLt
-    unfold Tile.Construction.Select.Sites.siteBit Tile.Construction.Select.PrefixStations.bindingSite
+    unfold Tile.Construction.Select.Sites.siteBit
+        Tile.Construction.Select.PrefixStations.bindingSite
     have hk1 : (4 * code.tiles.length * (p - 1) + code.tiles.length * s.val + j.val) /
         code.tiles.length = 4 * (p - 1) + s.val := by
       rw [show 4 * code.tiles.length * (p - 1) + code.tiles.length * s.val + j.val =

@@ -11,15 +11,18 @@ import Tile.Construction.Prefix.NorthStationHeads
 /-!
 # The Z10B source base: a label under an odd-Q6SER head contains no `@`
 
-For the head list `H` (the fine odd heads by their grammar, `Tile.Construction.Prefix.NorthStationHeads.oddHeadsL`;
-it equals `Tile.Construction.Family.OwnedFrameZero.oddHeads`, `Tile.Construction.Family.OwnedBaseAt.walk_heads`), `Ok ℓ` says: if `ℓ` begins with a
-head of `H` then the frame delimiter `@` does not occur in `ℓ`. `base_ok` proves `Ok` for every
-face label of the Z10B source base
+For the head list `H` (the fine odd heads by their grammar,
+`Tile.Construction.Prefix.NorthStationHeads.oddHeadsL`; it equals
+`Tile.Construction.Family.OwnedFrameZero.oddHeads`,
+`Tile.Construction.Family.OwnedBaseAt.walk_heads`), `Ok ℓ` says: if `ℓ` begins with a head of `H`
+then the frame delimiter `@` does not occur in `ℓ`. `base_ok` proves `Ok` for every face label of
+the Z10B source base
 
-  `Tile.Construction.FrameZero.Seed.family ∪ (Tile.Construction.FrameZero.Drop.family ∪ Tile.Construction.FrameZero.Core.coreFamily)`
+  `Tile.Construction.FrameZero.Seed.family ∪ (Tile.Construction.FrameZero.Drop.family ∪
+  Tile.Construction.FrameZero.Core.coreFamily)`
 
-by the structural walk of `Tile.Construction.Seed.ForeignLabelCensusFrameZero` (same tile and family layer, one case per
-generator constructor). Each leaf is closed in one of two ways:
+by the structural walk of `Tile.Construction.Seed.ForeignLabelCensusFrameZero` (same tile and family
+layer, one case per generator constructor). Each leaf is closed in one of two ways:
 
 * **stem**: the spelling begins with a literal stem of `P` and every stem of `P` is
   prefix-incomparable with every head of `H` (`P_sep`, a closed literal fact), so the label is
@@ -29,8 +32,9 @@ generator constructor). Each leaf is closed in one of two ways:
   spellings carry arbitrary string parameters, so "no `@`" is not available for them.
 * **no `@`**: the spelling is an append tree of closed literals, decimal numerals and parity
   letters (the private port label, the reset entry, the PROBE reset ports), or a PROBE station
-  label (character grammar `Tile.Construction.Passes.Lift.SpellChars.labelChars`, `probe_noat`), or an odd Q6SER
-  station label (the hypothesis `hN`, the statement `Tile.Construction.Family.OwnedFrameZero.OddNoAt`).
+  label (character grammar `Tile.Construction.Passes.Lift.SpellChars.labelChars`, `probe_noat`), or
+  an odd Q6SER station label (the hypothesis `hN`, the statement
+  `Tile.Construction.Family.OwnedFrameZero.OddNoAt`).
 
 The PROBE repair appends `#side0`, which keeps "no `@`". No stock or generated table is
 inspected. No `sorry`, `axiom` or `native_decide`.
@@ -49,8 +53,10 @@ open Tile.Construction.Family.OwnedFamOddHeads
 
 /-! ## 1. Heads, stems, the predicate -/
 
-/-- The fine odd-Q6SER heads, as the strings of the grammar heads `Tile.Construction.Prefix.NorthStationHeads.oddHeadsL`
-(the same list as `Tile.Construction.Family.OwnedFrameZero.oddHeads`, `Tile.Construction.Family.OwnedBaseAt.walk_heads`). -/
+/-- The fine odd-Q6SER heads, as the strings of the grammar heads
+`Tile.Construction.Prefix.NorthStationHeads.oddHeadsL` (the same list as
+`Tile.Construction.Family.OwnedFrameZero.oddHeads`,
+`Tile.Construction.Family.OwnedBaseAt.walk_heads`). -/
 def H : List String := Tile.Construction.Prefix.NorthStationHeads.oddHeadsL.map String.ofList
 
 /-- The character lists of `H` are the grammar heads. -/
@@ -300,8 +306,11 @@ theorem faceOk_of_stock {F : Family String}
 /-! ## 4. Seed block -/
 
 /-- Every LEG source port spells in `c43-word-`. -/
-theorem leg_ok (l : Tile.Construction.Labels.LegSource.Label) : Ok (Tile.Construction.Labels.LegSource.spell l) := by
-  cases l <;> (try (rename_i b; cases b)) <;> dsimp only [Tile.Construction.Labels.LegSource.spell] <;> ok_tac
+theorem leg_ok (l : Tile.Construction.Labels.LegSource.Label) :
+    Ok (Tile.Construction.Labels.LegSource.spell l) := by
+  cases
+      l <;> (try (rename_i b; cases
+              b)) <;> dsimp only [Tile.Construction.Labels.LegSource.spell] <;> ok_tac
 
 /-- The private root glue begins `DRP7_Q6SER_PRIVATE:`. -/
 theorem root_ok : Ok Tile.Construction.FrameZero.Seed.privateRootGlue := by
@@ -312,7 +321,8 @@ theorem root_ok : Ok Tile.Construction.FrameZero.Seed.privateRootGlue := by
 theorem seed_ok : FaceOk Tile.Construction.FrameZero.Seed.family := by
   apply faceOk_of_stock
   intro τ ht e l hl
-  have hleg (r : Tile.Construction.Labels.LegSource.Role) (h : Tile.Construction.Labels.LegSource.tile r e = some l) :
+  have hleg (r : Tile.Construction.Labels.LegSource.Role)
+      (h : Tile.Construction.Labels.LegSource.tile r e = some l) :
       Ok l := by
     obtain ⟨m, rfl⟩ := Tile.Construction.Labels.LegSource.tile_face r e _ h
     exact leg_ok m
@@ -321,7 +331,8 @@ theorem seed_ok : FaceOk Tile.Construction.FrameZero.Seed.family := by
   rcases ht with ((hs | hc) | hp) | hr
   · obtain ⟨r, _, _, rfl⟩ := (Tile.Construction.FrameZero.Seed.mem_support_stock τ).mp hs
     exact hleg r hl
-  · rw [Tile.Construction.FrameZero.Seed.controllerFamily, Tile.Construction.Family.Family.stock_ofList] at hc
+  · rw [Tile.Construction.FrameZero.Seed.controllerFamily,
+      Tile.Construction.Family.Family.stock_ofList] at hc
     simp only [List.mem_toFinset, List.mem_map] at hc
     obtain ⟨r, _, rfl⟩ := hc
     exact hleg r hl
@@ -329,13 +340,15 @@ theorem seed_ok : FaceOk Tile.Construction.FrameZero.Seed.family := by
     subst τ
     rcases e with ⟨axis, sign⟩
     fin_cases axis <;> cases sign <;>
-      simp [Tile.Construction.FrameZero.Seed.predecessorTile, Tile.Construction.Family.FamiliesSmall.mk, xm, xp, ym, yp, zm] at hl
+      simp [Tile.Construction.FrameZero.Seed.predecessorTile,
+          Tile.Construction.Family.FamiliesSmall.mk, xm, xp, ym, yp, zm] at hl
     all_goals (subst hl; exact leg_ok .predecessor)
   · rw [Tile.Construction.FrameZero.Seed.mem_root_stock] at hr
     subst τ
     rcases e with ⟨axis, sign⟩
     fin_cases axis <;> cases sign <;>
-      simp [Tile.Construction.FrameZero.Seed.rootTile, Tile.Construction.Family.FamiliesSmall.mk, xm, xp, ym, yp, zm] at hl
+      simp [Tile.Construction.FrameZero.Seed.rootTile, Tile.Construction.Family.FamiliesSmall.mk,
+          xm, xp, ym, yp, zm] at hl
     all_goals (subst hl; exact root_ok)
 
 /-! ## 5. DROP block -/
@@ -410,16 +423,19 @@ closed literal without `@`. The other first labels are in the working-reset name
 theorem reset_first_ok (a : Tile.Construction.Prefix.Stitch.ResetPhase) :
     Ok (Tile.Construction.Prefix.WorkingReset.firstLabel a) := by
   cases a <;> dsimp only [Tile.Construction.Prefix.WorkingReset.firstLabel,
-    Tile.Construction.Prefix.WorkingReset.resetEntry, Tile.Construction.Prefix.WorkingReset.namespaceReset] <;> ok_tac
+    Tile.Construction.Prefix.WorkingReset.resetEntry,
+        Tile.Construction.Prefix.WorkingReset.namespaceReset] <;> ok_tac
 
 theorem reset_final_ok (a : Tile.Construction.Prefix.Stitch.ResetPhase) :
     Ok (Tile.Construction.Prefix.WorkingReset.finalLabel a) := by
   cases a <;> dsimp only [Tile.Construction.Prefix.WorkingReset.finalLabel,
-    Tile.Construction.Prefix.WorkingReset.returnEntry, Tile.Construction.Prefix.WorkingReset.namespaceReset] <;> ok_tac
+    Tile.Construction.Prefix.WorkingReset.returnEntry,
+        Tile.Construction.Prefix.WorkingReset.namespaceReset] <;> ok_tac
 
 theorem reset_edge_ok (a : Tile.Construction.Prefix.Stitch.ResetPhase) (k : Nat) :
     Ok (Tile.Construction.Prefix.WorkingReset.edge a k) := by
-  dsimp only [Tile.Construction.Prefix.WorkingReset.edge, Tile.Construction.Prefix.WorkingReset.namespaceReset]
+  dsimp only [Tile.Construction.Prefix.WorkingReset.edge,
+      Tile.Construction.Prefix.WorkingReset.namespaceReset]
   ok_tac
 
 /-- Every working-reset role face. -/
@@ -428,7 +444,8 @@ theorem reset_role_ok (r : Tile.Construction.Prefix.WorkingReset.ResetRole) (e :
   cases r with
   | inl pi =>
     obtain ⟨a, i⟩ := pi
-    simp only [Tile.Construction.Prefix.WorkingReset.faces, Tile.Construction.Prefix.WorkingReset.resetTile] at h
+    simp only [Tile.Construction.Prefix.WorkingReset.faces,
+        Tile.Construction.Prefix.WorkingReset.resetTile] at h
     split_ifs at h <;> simp only [Option.some.injEq] at h
     all_goals subst h
     all_goals first
@@ -437,7 +454,8 @@ theorem reset_role_ok (r : Tile.Construction.Prefix.WorkingReset.ResetRole) (e :
       | with_reducible exact reset_edge_ok _ _
   | inr b =>
     cases b <;>
-      simp only [Tile.Construction.Prefix.WorkingReset.faces, Tile.Construction.Prefix.WorkingReset.resetFork,
+      simp only [Tile.Construction.Prefix.WorkingReset.faces,
+          Tile.Construction.Prefix.WorkingReset.resetFork,
         Bool.false_eq_true, ↓reduceIte] at h <;>
       split_ifs at h <;> simp only [Option.some.injEq] at h
     all_goals subst h
@@ -447,7 +465,8 @@ theorem reset_role_ok (r : Tile.Construction.Prefix.WorkingReset.ResetRole) (e :
 
 theorem return_port_ok (a : Tile.Construction.Prefix.Return.Port) :
     Ok (Tile.Construction.Prefix.Return.spell a) := by
-  cases a <;> dsimp only [Tile.Construction.Prefix.Return.spell, Tile.Construction.Prefix.Return.lab] <;> ok_tac
+  cases a <;> dsimp only [Tile.Construction.Prefix.Return.spell,
+                  Tile.Construction.Prefix.Return.lab] <;> ok_tac
 
 theorem noAt_phaseStem (p : Bool) (ph : Tile.Construction.Prefix.ProbeResetLN.Phase) :
     NoAt (Tile.Construction.Prefix.ProbeResetLN.phaseStem p ph) := by
@@ -469,8 +488,10 @@ theorem seal_port_ok (a : Tile.Construction.Prefix.SealLN.Port) :
     Ok (Tile.Construction.Prefix.SealLN.spell a) := by
   cases a with
   | launch => exact ok_of_noat (probe_noat (.north (.lo false .head 3)))
-  | _ => dsimp only [Tile.Construction.Prefix.SealLN.spell, Tile.Construction.Prefix.SealLN.oddNamespace,
-      Tile.Construction.Prefix.WorkingReset.resetEntry, Tile.Construction.Prefix.WorkingReset.returnExit]; ok_tac
+  | _ => dsimp only [Tile.Construction.Prefix.SealLN.spell,
+      Tile.Construction.Prefix.SealLN.oddNamespace,
+      Tile.Construction.Prefix.WorkingReset.resetEntry,
+          Tile.Construction.Prefix.WorkingReset.returnExit]; ok_tac
 
 theorem side0_noat : NoAt "#side0" := noAt_lit (by decide)
 
@@ -492,17 +513,21 @@ theorem core_ok (hN : ∀ l : Tile.Construction.Prefix.PrefixStructuralReader.La
   · obtain ⟨r, hr⟩ := Tile.Construction.Prefix.Return.recipe.gen_surjective i
     change Tile.Construction.Prefix.Return.recipe.gen i e = some l at h
     rw [← hr] at h
-    change (Tile.Construction.Prefix.Return.typedFaces r e).map Tile.Construction.Prefix.Return.spell = some l at h
+    change (Tile.Construction.Prefix.Return.typedFaces r e).map
+        Tile.Construction.Prefix.Return.spell = some l at h
     obtain ⟨m, _, rfl⟩ := Option.map_eq_some_iff.mp h
     exact return_port_ok m
   · obtain ⟨r, hr⟩ := Tile.Construction.Prefix.SealLN.recipe.gen_surjective i
     change Tile.Construction.Prefix.SealLN.recipe.gen i e = some l at h
     rw [← hr] at h
-    change (Tile.Construction.Prefix.SealLN.typedFaces r e).map Tile.Construction.Prefix.SealLN.spell = some l at h
+    change (Tile.Construction.Prefix.SealLN.typedFaces r e).map
+        Tile.Construction.Prefix.SealLN.spell = some l at h
     obtain ⟨m, _, rfl⟩ := Option.map_eq_some_iff.mp h
     exact seal_port_ok m
-  · change Tile.Construction.FrameZero.Probe.repair (Tile.Construction.Prefix.ProbeFamily.stringFamily.gen i) e = some l at h
-    have hbase : ∀ f m, (Tile.Construction.Prefix.ProbeFamily.stringFamily.gen i) f = some m → NoAt m := by
+  · change Tile.Construction.FrameZero.Probe.repair
+      (Tile.Construction.Prefix.ProbeFamily.stringFamily.gen i) e = some l at h
+    have hbase : ∀ f m, (Tile.Construction.Prefix.ProbeFamily.stringFamily.gen i) f = some m →
+        NoAt m := by
       intro f m hm
       obtain ⟨a, _, rfl⟩ := Option.map_eq_some_iff.mp hm
       exact probe_noat a

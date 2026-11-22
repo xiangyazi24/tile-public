@@ -19,9 +19,12 @@ set_option autoImplicit false
 namespace Tile.Construction.Prefix.DoubleRoute
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
-open Tile.Construction.Prefix.NativeReturn Tile.Construction.Prefix.StationShift Tile.Construction.Prefix.Station Tile.Construction.Prefix.Tail Tile.Construction.Prefix.Guide
-open Tile.Construction.Prefix.ResetReceivers Tile.Construction.Prefix.OddCoverage Tile.Construction.Prefix.StoreRoute Tile.Construction.Prefix.StoreSchedule
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
+open Tile.Construction.Prefix.NativeReturn Tile.Construction.Prefix.StationShift
+open Tile.Construction.Prefix.Station Tile.Construction.Prefix.Tail Tile.Construction.Prefix.Guide
+open Tile.Construction.Prefix.ResetReceivers Tile.Construction.Prefix.OddCoverage
+open Tile.Construction.Prefix.StoreRoute Tile.Construction.Prefix.StoreSchedule
 
 /-- Keep only internal double-store edge labels, without decoding any wrapper. -/
 def doubleKey : Label → Option (Bool × State × Bool × Fin 29)
@@ -55,19 +58,22 @@ private theorem rawStore_noDouble (s : State) (b : Bool) (a : StoreAtom (s,b)) :
       bridgeStartTile,northCornerTile,tile2,doubleKey] <;> split_ifs <;> simp_all [doubleKey]
   | inr a =>
     cases a with
-    | inl i => simp [rawStoreRoleCell,northRunTile,tile2,doubleKey]; split_ifs <;> simp_all [doubleKey]
+    | inl i => simp [rawStoreRoleCell,northRunTile,tile2,
+                doubleKey]; split_ifs <;> simp_all [doubleKey]
     | inr a =>
       cases a <;> simp [rawStoreRoleCell,storeTerminalCell,storeTerminalIndex,
         oddTerminal,tile2,doubleKey] <;> split_ifs <;> simp_all [doubleKey]
 
 private theorem shiftedStore_noDouble (s : State) (b : Bool) (q : Position 3)
-    (t : PhysicalTile 3 Label) (h : NoDoubleEdge t) : NoDoubleEdge (shiftedStoreTile true s b q t) := by
+    (t : PhysicalTile 3 Label) (h : NoDoubleEdge t) : NoDoubleEdge
+        (shiftedStoreTile true s b q t) := by
   intro d
   unfold shiftedStoreTile
   split_ifs <;> first | rfl | exact h d
 
 private theorem nativeStore_noDouble (s : State) (b : Bool) (q : Position 3)
-    (t : PhysicalTile 3 Label) (h : NoDoubleEdge t) : NoDoubleEdge (nativeStoreTile true s b q t) := by
+    (t : PhysicalTile 3 Label) (h : NoDoubleEdge t) : NoDoubleEdge
+        (nativeStoreTile true s b q t) := by
   intro d
   unfold nativeStoreTile
   split_ifs <;> first | rfl | exact wrap_noDouble s t h d
@@ -116,7 +122,8 @@ private theorem marker_noDouble (s : State) (i : Fin 90) : NoDoubleEdge (markerT
 private theorem backwrite_noDouble (i : Fin 534) :
     NoDoubleEdge (Tile.Construction.Prefix.Backwrite.backwriteTile i) := by
   intro d
-  unfold Tile.Construction.Prefix.Backwrite.backwriteTile Tile.Construction.Prefix.Backwrite.incoming Tile.Construction.Prefix.Backwrite.outgoing
+  unfold Tile.Construction.Prefix.Backwrite.backwriteTile
+      Tile.Construction.Prefix.Backwrite.incoming Tile.Construction.Prefix.Backwrite.outgoing
   split_ifs <;> rfl
 
 private theorem guide_noDouble (s : State) (b : Bool) (q : Position 3) (i : Fin 63) :

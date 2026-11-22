@@ -20,32 +20,44 @@ occurrence the Commit's block as owner. -/
 set_option autoImplicit false
 namespace Tile.Construction.Tower.HseKeep
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource Tile.Construction.Prefix.DecoderWitness
-open Tile.Construction.Tower.KeptHistory Tile.Construction.Tower.BindingReindex Tile.Construction.Tower.ReferenceOwner
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource
+open Tile.Construction.Prefix.DecoderWitness
+open Tile.Construction.Tower.KeptHistory Tile.Construction.Tower.BindingReindex
+open Tile.Construction.Tower.ReferenceOwner
 open Classical
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
 /-- A block decoded in `X`. -/
 def Dec (X : (simulator code hcode hseed).State) (b : Position 2) : Prop :=
-  ∃ t, (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice X.1 b = some t
+  ∃ t, (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice X.1
+      b = some t
 
 /-- The represented value is the fixed prime layout's decode. -/
 theorem represented_eq_decode (X : (simulator code hcode hseed).State) (b : Position 2) :
-    (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice X.1 b =
+    (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice X.1
+        b =
       (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).decode
         (Blocks.extract (Tile.Construction.Model.Repr.blockScale code.tiles.length) X.1
           (Tile.Construction.Encoding.GridLayout.slice.embed b)) := by
   have hR : representation code hcode hseed =
-      (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).toRepresentation (targetDim := 2) :=
+      (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).toRepresentation
+          (targetDim := 2) :=
     Tile.Construction.Platform.Construction.representation_eq code hcode hseed 0 []
   rw [hR]
   rfl
@@ -54,7 +66,8 @@ theorem represented_eq_decode (X : (simulator code hcode hseed).State) (b : Posi
 theorem dec_of_witness {X A : (simulator code hcode hseed).State} {block : Position 2}
     {t : TileType 2 (GluePort code.Label)} (w : ExactDecoderWitness code hcode hseed A block t)
     (sub : Configuration.IsSubconfiguration A.1 X.1) : Dec X block :=
-  ⟨t,by rw [represented_eq_decode]; exact Tile.Construction.Tower.WitnessTransfer.decode_of_sub w sub⟩
+  ⟨t,by rw [represented_eq_decode]; exact Tile.Construction.Tower.WitnessTransfer.decode_of_sub w
+          sub⟩
 
 /-- A smaller rank than an occurrence's rank is itself an occurrence rank. -/
 theorem exists_rank_of_lt {X : (simulator code hcode hseed).State}
@@ -80,7 +93,8 @@ abbrev Good : ℕ → Prop := KeepRank cX.history (Keep cX)
 /-- Every finite Commit decoration decodes its block in `X`. -/
 theorem dec_commit {x : cX.history.NonseedOccurrence} {po : Position 2}
     (c : DecoratedCommit cX.history x po) : Dec X po :=
-  dec_of_witness c.commit.witness (Tile.Construction.Invariant.ParentPresent.past_sub x c.commit.past)
+  dec_of_witness c.commit.witness (Tile.Construction.Invariant.ParentPresent.past_sub x
+      c.commit.past)
 
 theorem dec_decoration {x : cX.history.NonseedOccurrence} {po co : Position 2}
     (d : ParentDecoration cX.history x po co) (h : Dec X co) : Dec X po := by

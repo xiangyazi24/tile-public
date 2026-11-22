@@ -134,12 +134,18 @@ theorem modePositions_x_bounds (mode : Tile.Construction.Seed.ReadWriteBit.BitMo
   rw [Tile.Construction.Seed.ReadWriteBit.modePositions] at hposition
   obtain ⟨slot, _, rfl⟩ := Finset.mem_image.mp hposition
   cases mode <;> cases slot <;>
-    norm_num [Tile.Construction.Seed.ReadWriteBit.slotPosition, Tile.Construction.Seed.ReadWriteBit.rootPosition,
-      Tile.Construction.Seed.ReadWriteBit.risePosition, Tile.Construction.Seed.ReadWriteBit.turnPosition,
-      Tile.Construction.Seed.ReadWriteBit.preBlockPosition, Tile.Construction.Seed.ReadWriteBit.blockerPosition,
-      Tile.Construction.Seed.ReadWriteBit.entryPosition, Tile.Construction.Seed.ReadWriteBit.returnPosition,
-      Tile.Construction.Seed.ReadWriteBit.branchPosition, Tile.Construction.Seed.ReadWriteBit.livePosition,
-      Tile.Construction.Seed.ReadWriteBit.upPosition, Tile.Construction.Seed.ReadWriteBit.downPosition, Tile.Construction.Seed.ReadWriteBit.pt]
+    norm_num [Tile.Construction.Seed.ReadWriteBit.slotPosition,
+        Tile.Construction.Seed.ReadWriteBit.rootPosition,
+      Tile.Construction.Seed.ReadWriteBit.risePosition,
+          Tile.Construction.Seed.ReadWriteBit.turnPosition,
+      Tile.Construction.Seed.ReadWriteBit.preBlockPosition,
+          Tile.Construction.Seed.ReadWriteBit.blockerPosition,
+      Tile.Construction.Seed.ReadWriteBit.entryPosition,
+          Tile.Construction.Seed.ReadWriteBit.returnPosition,
+      Tile.Construction.Seed.ReadWriteBit.branchPosition,
+          Tile.Construction.Seed.ReadWriteBit.livePosition,
+      Tile.Construction.Seed.ReadWriteBit.upPosition,
+          Tile.Construction.Seed.ReadWriteBit.downPosition, Tile.Construction.Seed.ReadWriteBit.pt]
 
 private theorem footprint_owned_x_bounds
     (footprint : Footprint 3) (lower upper : Int)
@@ -267,14 +273,22 @@ theorem modePositions_in_L0 (mode : Tile.Construction.Seed.ReadWriteBit.BitMode)
   rw [Tile.Construction.Seed.ReadWriteBit.modePositions] at hposition
   obtain ⟨slot, _, rfl⟩ := Finset.mem_image.mp hposition
   cases mode <;> cases slot <;>
-    norm_num [Tile.Construction.Seed.LayerDiscipline.InLayer, Tile.Construction.Seed.LayerDiscipline.Depth6,
-      Tile.Construction.Seed.LayerDiscipline.layerOf, Tile.Construction.Seed.ReadWriteBit.slotPosition,
-      Tile.Construction.Seed.ReadWriteBit.rootPosition, Tile.Construction.Seed.ReadWriteBit.risePosition,
-      Tile.Construction.Seed.ReadWriteBit.turnPosition, Tile.Construction.Seed.ReadWriteBit.preBlockPosition,
-      Tile.Construction.Seed.ReadWriteBit.blockerPosition, Tile.Construction.Seed.ReadWriteBit.entryPosition,
-      Tile.Construction.Seed.ReadWriteBit.returnPosition, Tile.Construction.Seed.ReadWriteBit.branchPosition,
-      Tile.Construction.Seed.ReadWriteBit.livePosition, Tile.Construction.Seed.ReadWriteBit.upPosition,
-      Tile.Construction.Seed.ReadWriteBit.downPosition, Tile.Construction.Seed.ReadWriteBit.pt, Matrix.cons_val_two]
+    norm_num [Tile.Construction.Seed.LayerDiscipline.InLayer,
+        Tile.Construction.Seed.LayerDiscipline.Depth6,
+      Tile.Construction.Seed.LayerDiscipline.layerOf,
+          Tile.Construction.Seed.ReadWriteBit.slotPosition,
+      Tile.Construction.Seed.ReadWriteBit.rootPosition,
+          Tile.Construction.Seed.ReadWriteBit.risePosition,
+      Tile.Construction.Seed.ReadWriteBit.turnPosition,
+          Tile.Construction.Seed.ReadWriteBit.preBlockPosition,
+      Tile.Construction.Seed.ReadWriteBit.blockerPosition,
+          Tile.Construction.Seed.ReadWriteBit.entryPosition,
+      Tile.Construction.Seed.ReadWriteBit.returnPosition,
+          Tile.Construction.Seed.ReadWriteBit.branchPosition,
+      Tile.Construction.Seed.ReadWriteBit.livePosition,
+          Tile.Construction.Seed.ReadWriteBit.upPosition,
+      Tile.Construction.Seed.ReadWriteBit.downPosition, Tile.Construction.Seed.ReadWriteBit.pt,
+          Matrix.cons_val_two]
 
 /-- Translation along the word axis preserves the two physical planes of the
 competition layer. -/

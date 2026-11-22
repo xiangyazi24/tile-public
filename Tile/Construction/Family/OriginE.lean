@@ -17,10 +17,10 @@ public import Tile.Construction.Family.OriginERetCDData
 # Origin-e transport from the pinned source stock
 
 The probe/race family uses the 17,842 distinct native six-face keys in
-`origin_transport_pin.json` (SHA256 d20d3f4f4fd19705697b2e98552e8e43b89039b562c07c25cc04c2425ce5b923).
-The pin contains 17,844 records: two decision-fork keys occur twice, once in
-the probe inventory and once in the race runtime. The source family is mapped
-through the exact `WRITER_ORIGIN_E:` prefix, then through the four-frame
+`origin_transport_pin.json` (SHA256
+d20d3f4f4fd19705697b2e98552e8e43b89039b562c07c25cc04c2425ce5b923). The pin contains 17,844 records:
+two decision-fork keys occur twice, once in the probe inventory and once in the race runtime. The
+source family is mapped through the exact `WRITER_ORIGIN_E:` prefix, then through the four-frame
 rotation and suffix action from `origin_transport_union.py`.
 
 The seal and four already-rotated gates are the pin's literal replacements.
@@ -81,10 +81,12 @@ theorem probeRace_eq (j : Fin 4) : probeRace j = taggedFamily.map (rotate j) := 
 
 /-- `ORIGIN_E_RET_CD_Fj`: the 195-key RET/CD′ base product, tagged and rotated. -/
 @[irreducible] def retCd (j : Fin 4) : Family Label :=
-  (Tile.Construction.Family.OriginERetCDData.nativeFamily.map (GlueLift.liftTile tag)).map (rotate j)
+  (Tile.Construction.Family.OriginERetCDData.nativeFamily.map (GlueLift.liftTile tag)).map
+      (rotate j)
 
 theorem retCd_eq (j : Fin 4) : retCd j =
-    (Tile.Construction.Family.OriginERetCDData.nativeFamily.map (GlueLift.liftTile tag)).map (rotate j) := by
+    (Tile.Construction.Family.OriginERetCDData.nativeFamily.map (GlueLift.liftTile tag)).map
+        (rotate j) := by
   unfold retCd
   rfl
 

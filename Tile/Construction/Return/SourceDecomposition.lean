@@ -38,7 +38,8 @@ def stripDriver (s : String) : String :=
   if s = "c43-r1-PRB:win-climb[in]" then "c43-r1-win-climb[in]"
   else s.replace "c43-r1-RET:" "c43-r1-"
 
-def repairName (i : Tile.Construction.Return.Generated.Label) : String := stripDriver (sourceName i) ++ "#side0"
+def repairName (i : Tile.Construction.Return.Generated.Label) : String :=
+    stripDriver (sourceName i) ++ "#side0"
 
 def repairTile? (i : Fin 305) : Option (PhysicalTile 3 String) :=
   (sourceTile? i).map (GlueLift.liftTile repairName)
@@ -49,13 +50,15 @@ def syntheticCDTiles : Finset (PhysicalTile 3 Tile.Construction.Return.Generated
 def nativeSet : Finset (PhysicalTile 3 Tile.Construction.Return.Generated.Label) :=
   Tile.Construction.Return.Generated.tileSet \ syntheticCDTiles
 
-def nativeTyped : Tile.Construction.Family.Family Tile.Construction.Return.Generated.Label := Tile.Construction.Family.Family.ofFinset nativeSet
+def nativeTyped : Tile.Construction.Family.Family Tile.Construction.Return.Generated.Label :=
+    Tile.Construction.Family.Family.ofFinset nativeSet
 
 def native255 : Tile.Construction.Family.Family String :=
   nativeTyped.map (GlueLift.liftTile sourceName)
 
 def walk11Continuation : Tile.Construction.Family.Family String :=
-  Tile.Construction.Family.Family.ofList (Tile.Construction.Return.RoleData.walk11Continuation.filterMap repairTile?)
+  Tile.Construction.Family.Family.ofList
+      (Tile.Construction.Return.RoleData.walk11Continuation.filterMap repairTile?)
 
 def retAin0? : Option (PhysicalTile 3 String) :=
   repairTile? Tile.Construction.Return.RoleData.ain0
@@ -64,17 +67,20 @@ def walk11ContinuationNoAin0 : Tile.Construction.Family.Family String :=
   walk11Continuation.restrict fun i => some (walk11Continuation.gen i) ≠ retAin0?
 
 def realC : Tile.Construction.Family.Family String :=
-  Tile.Construction.Family.Family.ofList (Tile.Construction.Return.RoleData.realC.filterMap repairTile?)
+  Tile.Construction.Family.Family.ofList (Tile.Construction.Return.RoleData.realC.filterMap
+      repairTile?)
 
 def realD : Tile.Construction.Family.Family String :=
-  Tile.Construction.Family.Family.ofList (Tile.Construction.Return.RoleData.realD.filterMap repairTile?)
+  Tile.Construction.Family.Family.ofList (Tile.Construction.Return.RoleData.realD.filterMap
+      repairTile?)
 
 def repair194 : Tile.Construction.Family.Family String :=
   (walk11ContinuationNoAin0.union realC).union realD
 
 def base : Tile.Construction.Family.Family String := native255.union repair194
 
-theorem native_stock : nativeTyped.stock = Tile.Construction.Return.Generated.tileSet \ syntheticCDTiles := by
+theorem native_stock : nativeTyped.stock = Tile.Construction.Return.Generated.tileSet \
+    syntheticCDTiles := by
   exact Tile.Construction.Family.Family.stock_ofFinset nativeSet
 
 theorem native_string_stock :

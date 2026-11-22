@@ -86,7 +86,8 @@ theorem cover_single (c : Cell) : Cover [c] [segBox c c] := by
 
 /-- The Q6SER `axisSegment` is the library one (same body). -/
 theorem q6_axisSegment_eq (a b : Cell) :
-    Tile.Construction.Prefix.Guide.axisSegment a b = Tile.Checker.SegmentBoxes.axisSegment a b := rfl
+    Tile.Construction.Prefix.Guide.axisSegment a b = Tile.Checker.SegmentBoxes.axisSegment a b :=
+        rfl
 
 /-- The Q6SER `polyline` is the library one. -/
 theorem q6_polyline_eq : ∀ xs : List Cell,
@@ -108,8 +109,10 @@ theorem cover_q6polyline (xs : List Cell) :
 polyline from its second corner. -/
 theorem polyline_drop_unit {a b : Cell} {r : List Cell}
     (h : Tile.Construction.Prefix.Guide.axisSegment a b = [b]) :
-    (Tile.Construction.Prefix.Guide.polyline (a :: b :: r)).drop 1 = Tile.Construction.Prefix.Guide.polyline (b :: r) := by
-  show Tile.Construction.Prefix.Guide.axisSegment a b ++ (Tile.Construction.Prefix.Guide.polyline (b :: r)).drop 1 = _
+    (Tile.Construction.Prefix.Guide.polyline (a :: b :: r)).drop 1 =
+        Tile.Construction.Prefix.Guide.polyline (b :: r) := by
+  show Tile.Construction.Prefix.Guide.axisSegment a b ++
+      (Tile.Construction.Prefix.Guide.polyline (b :: r)).drop 1 = _
   rw [h]
   cases r <;> rfl
 

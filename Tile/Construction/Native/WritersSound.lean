@@ -14,7 +14,8 @@ public import Tile.Construction.Native.Shell
 
 
 /-!
-# Native writers with produced-state data (BOARD P4, `NativeCertificates.sound`; the source analysis, the source analysis)
+# Native writers with produced-state data (BOARD P4, `NativeCertificates.sound`; the source
+analysis, the source analysis)
 
 `Tile.Construction.Native.WritersFull.nativeWritersFull` uses permissive semantic data: every
 assembly supported in the view is reachable, every port alphabet is `Set.univ`,

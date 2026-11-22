@@ -34,7 +34,8 @@ private def gateHeader (s : Fin 4) : PhysicalTile 3 String :=
 private theorem gate_digit (s : Fin 4) :
     Tile.Construction.Labels.SelExhaustion.DigitBF (gateIndex s) (gateLabel s) := by
   refine ⟨":north[north17[base,lo[e,e:kH.sel,3]]]" ++
-    Tile.Construction.Frames.Frozen.suffix (Tile.Construction.Frames.FrozenBgateSides.totalFrame s 2), ?_⟩
+    Tile.Construction.Frames.Frozen.suffix (Tile.Construction.Frames.FrozenBgateSides.totalFrame s
+        2), ?_⟩
   fin_cases s <;> decide +kernel
 
 private theorem gate_bf (s : Fin 4) :
@@ -45,7 +46,8 @@ private theorem gate_bf (s : Fin 4) :
 /-- A foreign H.sel port can only be on +z. A foreign H.out port
     is a different literal, even if its side digit and frame agree. -/
 private theorem no_foreign_gate (s : Fin 4) :
-    ¬ Tile.Construction.Labels.BFNamespaceCensus.ForeignBF Tile.Construction.Labels.CDprime.zm (gateLabel s) := by
+    ¬ Tile.Construction.Labels.BFNamespaceCensus.ForeignBF Tile.Construction.Labels.CDprime.zm
+        (gateLabel s) := by
   rintro ⟨d, frame, tail, htail, hlabel, hdir⟩
   simp only [Tile.Construction.Labels.BFNamespaceCensus.bfTails, List.mem_cons,
     List.not_mem_nil, or_false] at htail
@@ -141,7 +143,8 @@ theorem four_source_launch_faces (k : Fin 4) :
 private theorem first_slot (d : Fin 4) (bb bp : Bool) :
     ((Tile.Construction.Select.Confine.ED d).slots bb bp)[0]? =
       some (Tile.Construction.Select.Select.pos (-1) 1 1,
-        (Tile.Construction.Select.Confine.ED d).luKind, Tile.Construction.Select.Select.Mode.plain) := by
+        (Tile.Construction.Select.Confine.ED d).luKind,
+            Tile.Construction.Select.Select.Mode.plain) := by
   fin_cases d <;> cases bb <;> cases bp <;> rfl
 
 private theorem render_header_face (k : Fin 4) :
@@ -149,13 +152,15 @@ private theorem render_header_face (k : Fin 4) :
       ((Tile.Construction.Family.FamNativeSelected2.evenTable k).base.data.luTile
         (Tile.Construction.Family.FamNativeSelected2.evenTable k).selS)
         Tile.Construction.Labels.CDprime.zm =
-      some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex k)
+      some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+          k)
         (Tile.Construction.Family.SelectSpelling.spell k (false, (5, [3])))) := by
   unfold Tile.Construction.Native.SelectClassifier.renderSelect
   rw [Tile.Construction.Frames.Frozen.tile_apply]
   have hz :
       (FrameAction.dirPerm
-        (Tile.Construction.Native.QT.rhoPow (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex k).val)).symm
+        (Tile.Construction.Native.QT.rhoPow (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+            k).val)).symm
         Tile.Construction.Labels.CDprime.zm = Tile.Construction.Select.Select.zm := by
     fin_cases k <;> rfl
   rw [hz, GlueLift.liftTile_apply, four_source_launch_faces k]
@@ -173,7 +178,8 @@ private theorem header_face (s : Fin 4) :
   -- The imported equality uses the expanded sideIdx; align that
   -- notation with the local gateIndex without a brittle rewrite.
   have hspell :
-      Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex (gateIndex s))
+      Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+          (gateIndex s))
         (Tile.Construction.Family.SelectSpelling.spell (gateIndex s) (false, (5, [3]))) =
       Tile.Construction.Select.Confine.selPortE ((2 : Fin 4) + s) := by
     simpa only [gateIndex] using
@@ -218,13 +224,15 @@ private theorem header_unique_in_cbp (s : Fin 4)
       (Tile.Construction.Select.Confine.ED d).luKind, Tile.Construction.Select.Select.Mode.plain) :=
     Option.some.inj (hy.symm.trans (first_slot d bb bp))
   have hfirst : t = Tile.Construction.Native.SelectClassifier.renderSelect (gateIndex s) false
-      ((Tile.Construction.Select.Confine.ED d).tile (Tile.Construction.Select.Confine.ED d).luKind r) := by
+      ((Tile.Construction.Select.Confine.ED d).tile (Tile.Construction.Select.Confine.ED d).luKind
+          r) := by
     change t = Tile.Construction.Native.SelectClassifier.renderSelect (gateIndex s) false
       ((Tile.Construction.Select.Confine.ED d).tile y.2.1 r) at htile
     rw [hyval] at htile
     exact htile
   have hLU :
-      (Tile.Construction.Select.Confine.ED d).tile (Tile.Construction.Select.Confine.ED d).luKind r =
+      (Tile.Construction.Select.Confine.ED d).tile (Tile.Construction.Select.Confine.ED d).luKind
+          r =
         (Tile.Construction.Select.Confine.ED d).luTile r.s :=
     (even_wf (gateIndex s)).tile_lu r
   have hsecond : t = Tile.Construction.Native.SelectClassifier.renderSelect (gateIndex s) false
@@ -287,7 +295,8 @@ theorem gateLaunchSide_all (s : Fin 4) :
 
 /-- The P5 seam repair preserves each of these four launch fibres. -/
 theorem repaired_gate_fibre (s : Fin 4) :
-    Tile.Construction.Platform.TileNumbering.installedInventory.fibre Tile.Construction.Labels.CDprime.zm
+    Tile.Construction.Platform.TileNumbering.installedInventory.fibre
+        Tile.Construction.Labels.CDprime.zm
       (some (gateLabel s)) = {gateHeader s} := by
   calc
     _ = Tile.Construction.Labels.Inventory.r5Inventory.fibre Tile.Construction.Labels.CDprime.zm

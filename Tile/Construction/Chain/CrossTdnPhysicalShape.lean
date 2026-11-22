@@ -14,8 +14,8 @@ public import Tile.Construction.Passes.Tdn.KSep
 # Source phase and physical slot of generated TDN cells
 
 This refines the all-word local shape with the phase and physical slot of the TDN position
-schedule (`Tile.Construction.Passes.Tdn.Chain.fullCells_kind`). In particular a west segment cannot occur at
-slot zero.
+schedule (`Tile.Construction.Passes.Tdn.Chain.fullCells_kind`). In particular a west segment cannot
+occur at slot zero.
 -/
 
 set_option autoImplicit false
@@ -49,7 +49,8 @@ theorem tdnCells_physical_shape (n : ℕ)
   obtain ⟨κ, k, c, hc, ⟨hk, -⟩, rfl⟩ := Tile.Construction.Passes.Tdn.Chain.fullCells_kind hq
   refine ⟨w.length, k, c, hw, ?_, ?_, legLocal_cAt_slot w u c k⟩
   · cases κ <;> simp only [Tile.Construction.Passes.Tdn.KSep.slotOK] at hk <;> omega
-  · cases κ <;> simp only [Tile.Construction.Passes.Tdn.KSep.slotOK, Tile.Construction.Passes.Tdn.KSep.kCells] at hk hc
+  · cases κ <;> simp only [Tile.Construction.Passes.Tdn.KSep.slotOK,
+                  Tile.Construction.Passes.Tdn.KSep.kCells] at hk hc
     · exact Or.inl ⟨p, _, hc⟩
     · exact Or.inr (Or.inl ⟨p, hc, hk⟩)
     · exact Or.inr (Or.inr (Or.inl ⟨p, true, hc, Or.inl ⟨rfl, hk⟩⟩))

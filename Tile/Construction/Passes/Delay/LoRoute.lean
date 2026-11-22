@@ -55,7 +55,8 @@ private theorem loInternalLabel_false {l g : Tile.Construction.Passes.Delay.Core
     (hg : isLoInternal g = true) : False :=
   loInternalLabel_ne l g hl hg (Option.some.inj he)
 
-private theorem noLoInternal_tile2 (d₁ d₂ : Direction 3) (g₁ g₂ : Tile.Construction.Passes.Delay.Core.Label)
+private theorem noLoInternal_tile2 (d₁ d₂ : Direction 3)
+    (g₁ g₂ : Tile.Construction.Passes.Delay.Core.Label)
     (h₁ : isLoInternal g₁ = false) (h₂ : isLoInternal g₂ = false) :
     NoLoInternal (tile2 d₁ g₁ d₂ g₂) := by
   intro e g hg he
@@ -309,7 +310,8 @@ theorem loTail_normalized (μ : Mode) (p : Parity) (s : DState) (b : Bool) :
       (fun (q,t) => (q,changedLoTile μ p s b q t))) =
     (List.finRange (loCount p)).map (loMove μ p (delta s b).2) := by
   set_option backward.isDefEq.respectTransparency false in
-    cases p <;> simp [loCount,evenLoTail,oddLoTail,List.finRange_succ,List.map_cons,List.map_nil,loMove]
+    cases p <;> simp [loCount,evenLoTail,oddLoTail,List.finRange_succ,List.map_cons,List.map_nil,
+        loMove]
     all_goals repeat' apply And.intro
     all_goals funext e <;>
       simp [changedLoTile,tile2,pos] <;> split_ifs <;> simp_all [xm,xp,zp]
@@ -475,12 +477,14 @@ theorem loPiece_route (S : System 3 Label)
       have h := lo_internal_localStep S hstock hpositive μ p s b i _ hp hv
       simpa only [move,loNat,Nat.mod_eq_of_lt (show k < loCount p by omega),
         Nat.mod_eq_of_lt hk,i] using h
-    have h := Tile.Construction.Passes.Delay.IndexedRoute.indexed_range_route S (canonicalIndex S.tileSet)
+    have h := Tile.Construction.Passes.Delay.IndexedRoute.indexed_range_route S
+        (canonicalIndex S.tileSet)
       move (Tile.Construction.Passes.Delay.IndexedRoute.rangeOccupied B move) (loCount p)
       (Tile.Construction.Passes.Delay.IndexedRoute.rangeOccupied_succ B move) hstep
       (loCount p) 0 (by omega)
     have heq : (List.range' 0 (loCount p)).map move = loPiece μ p (delta s b).2 := by
-      cases p <;> simp [move,loNat,loPiece,loCount,List.range',List.finRange_succ,List.map_cons,List.map_nil]
+      cases p <;> simp [move,loNat,loPiece,loCount,List.range',List.finRange_succ,List.map_cons,
+          List.map_nil]
     simpa [heq,Tile.Construction.Passes.Delay.IndexedRoute.rangeOccupied] using h
 
 
@@ -531,7 +535,8 @@ theorem return_lo_localStep (S : System 3 Label)
     rw [hstock]
     change (t ∈ delayFamily.stock ∧ t xm =
       some (.north μ (.lo p (delta s b).2 0))) ↔ _
-    rw [← Tile.Construction.Family.Family.mem_fibre,delayFamily_lo_fibre μ p s b ⟨0,by cases p <;> decide⟩]
+    rw [← Tile.Construction.Family.Family.mem_fibre,delayFamily_lo_fibre μ p s b
+        ⟨0,by cases p <;> decide⟩]
   · intro e he
     by_cases hin : e = xm
     · subst e

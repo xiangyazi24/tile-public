@@ -37,7 +37,8 @@ theorem segmentPosition_eq (first final : Bool) (n : Nat) (hn : n < 79) :
     by_cases hw : n < 77
     · have hi : n-47 < 30 := by omega
       have he : 47+(n-47) = n := by omega
-      have hlookup := sourceMove_west .D .even Tile.Construction.Passes.Delay.Control.initial first final ⟨n-47,hi⟩
+      have hlookup := sourceMove_west .D .even Tile.Construction.Passes.Delay.Control.initial first
+          final ⟨n-47,hi⟩
       simp only [he] at hlookup
       rw [hlookup]
       simp only [indexedPosition,hl,dite_false,hw,ite_true]

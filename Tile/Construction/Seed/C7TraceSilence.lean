@@ -8,8 +8,8 @@ import Tile.Construction.Seed.C7ImageSilence
 /-!
 # Which cells the compiled reader can actually hear
 
-`Tile.Construction.Seed.C7ImageSilence` reduces a run's image silence to a check on one placement, and
-leaves the check itself open.  This file settles it, by pinning down the reader's
+`Tile.Construction.Seed.C7ImageSilence` reduces a run's image silence to a check on one placement,
+and leaves the check itself open.  This file settles it, by pinning down the reader's
 finite support.
 
 The compiled trace decoder is the composite of the centre reader and the
@@ -42,12 +42,14 @@ variable (P : Tile.Construction.Platform.Spec) (code : CanonicalTargetCode 2)
 /-- **The cells of block `q` that the compiled reader can inspect.**  Three
 families and no more: the centre, the markers, and the row completion cells. -/
 def TraceSample (q : Position 2) (p : Position 3) : Prop :=
-  p = absCell (Tile.Construction.Seed.CompilerC7.nT code) q (centerCell (Tile.Construction.Seed.CompilerC7.nT code)) ∨
+  p = absCell (Tile.Construction.Seed.CompilerC7.nT code) q
+      (centerCell (Tile.Construction.Seed.CompilerC7.nT code)) ∨
   (∃ (s : Side4) (j : Fin (Tile.Construction.Seed.CompilerC7.nT code)),
     p = absCell (Tile.Construction.Seed.CompilerC7.nT code) q
       (markerCell (Tile.Construction.Seed.CompilerC7.nT code) s j)) ∨
   ∃ (hn : 0 < Tile.Construction.Seed.CompilerC7.nT code) (s : Side4),
-    p = absCell (Tile.Construction.Seed.CompilerC7.nT code) q (Tile.Construction.Seed.CompilerC7.doneCell code hn s)
+    p = absCell (Tile.Construction.Seed.CompilerC7.nT code) q
+        (Tile.Construction.Seed.CompilerC7.doneCell code hn s)
 
 /-- Reading a marker cell of block `q` off the grid. -/
 theorem extract_marker (raw : RawAssembly 3 (GluePort P.Label))
@@ -58,8 +60,10 @@ theorem extract_marker (raw : RawAssembly 3 (GluePort P.Label))
         (markerCell (Tile.Construction.Seed.CompilerC7.nT code) s j)
       = raw (absCell (Tile.Construction.Seed.CompilerC7.nT code) q
           (markerCell (Tile.Construction.Seed.CompilerC7.nT code) s j)) :=
-  Tile.Construction.Seed.CompilerC7.extract_absCell P (Tile.Construction.Seed.CompilerC7.nT code) raw q _
-    (Tile.Construction.Encoding.GridLayout.block_confined (Tile.Construction.Seed.CompilerC7.nT code) s (.marker j)).1
+  Tile.Construction.Seed.CompilerC7.extract_absCell P (Tile.Construction.Seed.CompilerC7.nT code)
+      raw q _
+    (Tile.Construction.Encoding.GridLayout.block_confined
+        (Tile.Construction.Seed.CompilerC7.nT code) s (.marker j)).1
 
 /-- Reading a row completion cell of block `q` off the grid. -/
 theorem extract_done (raw : RawAssembly 3 (GluePort P.Label))
@@ -70,9 +74,12 @@ theorem extract_done (raw : RawAssembly 3 (GluePort P.Label))
         (Tile.Construction.Seed.CompilerC7.doneCell code hn s)
       = raw (absCell (Tile.Construction.Seed.CompilerC7.nT code) q
           (Tile.Construction.Seed.CompilerC7.doneCell code hn s)) :=
-  Tile.Construction.Seed.CompilerC7.extract_absCell P (Tile.Construction.Seed.CompilerC7.nT code) raw q _
-    (Tile.Construction.Encoding.GridLayout.block_confined (Tile.Construction.Seed.CompilerC7.nT code) s
-      (.sel ⟨Tile.Construction.Encoding.GridLayout.entriesPerSide (Tile.Construction.Seed.CompilerC7.nT code) - 1, by
+  Tile.Construction.Seed.CompilerC7.extract_absCell P (Tile.Construction.Seed.CompilerC7.nT code)
+      raw q _
+    (Tile.Construction.Encoding.GridLayout.block_confined
+        (Tile.Construction.Seed.CompilerC7.nT code) s
+      (.sel ⟨Tile.Construction.Encoding.GridLayout.entriesPerSide
+          (Tile.Construction.Seed.CompilerC7.nT code) - 1, by
         have := Tile.Construction.Seed.CompilerC7.entriesPerSide_pos hn
         omega⟩)).1
 
@@ -84,9 +91,11 @@ theorem selectionComplete_eq_of_samples_eq (c₁ c₂ : Tile.Construction.Seed.C
       Tile.Construction.Seed.CompilerC7.markAtEntry P code c₁ s j
         = Tile.Construction.Seed.CompilerC7.markAtEntry P code c₂ s j)
     (hdone : ∀ (hn : 0 < Tile.Construction.Seed.CompilerC7.nT code) (s : Side4),
-      (Tile.Construction.Seed.CompilerC7.readCell P code c₁ (Tile.Construction.Seed.CompilerC7.doneCell code hn s)).bind
+      (Tile.Construction.Seed.CompilerC7.readCell P code c₁
+          (Tile.Construction.Seed.CompilerC7.doneCell code hn s)).bind
           (Tile.Construction.Seed.CompilerC7.readDone P)
-        = (Tile.Construction.Seed.CompilerC7.readCell P code c₂ (Tile.Construction.Seed.CompilerC7.doneCell code hn s)).bind
+        = (Tile.Construction.Seed.CompilerC7.readCell P code c₂
+            (Tile.Construction.Seed.CompilerC7.doneCell code hn s)).bind
           (Tile.Construction.Seed.CompilerC7.readDone P)) :
     Tile.Construction.Seed.CompilerC7.selectionComplete P code c₁
       = Tile.Construction.Seed.CompilerC7.selectionComplete P code c₂ := by
@@ -124,9 +133,11 @@ theorem traceDecode_eq_of_samples_eq (c₁ c₂ : Tile.Construction.Seed.Compile
       Tile.Construction.Seed.CompilerC7.markAtEntry P code c₁ s j
         = Tile.Construction.Seed.CompilerC7.markAtEntry P code c₂ s j)
     (hdone : ∀ (hn : 0 < Tile.Construction.Seed.CompilerC7.nT code) (s : Side4),
-      (Tile.Construction.Seed.CompilerC7.readCell P code c₁ (Tile.Construction.Seed.CompilerC7.doneCell code hn s)).bind
+      (Tile.Construction.Seed.CompilerC7.readCell P code c₁
+          (Tile.Construction.Seed.CompilerC7.doneCell code hn s)).bind
           (Tile.Construction.Seed.CompilerC7.readDone P)
-        = (Tile.Construction.Seed.CompilerC7.readCell P code c₂ (Tile.Construction.Seed.CompilerC7.doneCell code hn s)).bind
+        = (Tile.Construction.Seed.CompilerC7.readCell P code c₂
+            (Tile.Construction.Seed.CompilerC7.doneCell code hn s)).bind
           (Tile.Construction.Seed.CompilerC7.readDone P)) :
     traceDecode (Tile.Construction.Seed.CompilerC7.readers P code) c₁
       = traceDecode (Tile.Construction.Seed.CompilerC7.readers P code) c₂ := by
@@ -152,11 +163,14 @@ theorem traceDecode_extract_place_of_not_sample
         (Blocks.extract (Tile.Construction.Seed.CompilerC7.compile P code).scale raw
           (Tile.Construction.Encoding.GridLayout.slice.embed q)) := by
   refine traceDecode_eq_of_samples_eq P code _ _ ?_ ?_ ?_
-  · rw [Tile.Construction.Seed.CompilerC7.centerOwner_extract, Tile.Construction.Seed.CompilerC7.centerOwner_extract,
+  · rw [Tile.Construction.Seed.CompilerC7.centerOwner_extract,
+      Tile.Construction.Seed.CompilerC7.centerOwner_extract,
       Configuration.place_of_ne raw tile (fun h => havoid (Or.inl h.symm))]
   · intro s j
-    show (Tile.Construction.Seed.CompilerC7.readCell P code _ _).bind (Tile.Construction.Seed.CompilerC7.readMark P)
-      = (Tile.Construction.Seed.CompilerC7.readCell P code _ _).bind (Tile.Construction.Seed.CompilerC7.readMark P)
+    show (Tile.Construction.Seed.CompilerC7.readCell P code _ _).bind
+        (Tile.Construction.Seed.CompilerC7.readMark P)
+      = (Tile.Construction.Seed.CompilerC7.readCell P code _ _).bind
+          (Tile.Construction.Seed.CompilerC7.readMark P)
     rw [extract_marker, extract_marker,
       Configuration.place_of_ne raw tile
         (fun h => havoid (Or.inr (Or.inl ⟨s, j, h.symm⟩)))]
@@ -172,7 +186,8 @@ theorem represented_place_eq_of_not_sample
     (raw : RawAssembly 3 (GluePort P.Label))
     (p : Position 3) (tile : Tile.Construction.Platform.Spec.Tile' P)
     (havoid : ∀ q : Position 2, ¬ TraceSample code q p) :
-    (Tile.Construction.Seed.CompiledCommitSoundness.representation P code).represented Tile.Construction.Encoding.GridLayout.slice
+    (Tile.Construction.Seed.CompiledCommitSoundness.representation P code).represented
+        Tile.Construction.Encoding.GridLayout.slice
         (raw.place p tile)
       = (Tile.Construction.Seed.CompiledCommitSoundness.representation P code).represented
           Tile.Construction.Encoding.GridLayout.slice raw :=
@@ -191,8 +206,10 @@ theorem ownerTraceNeutral_of_not_sample
 
 /-! ## 4. A parent's output write is inaudible everywhere -/
 
-private theorem traceDoneCell_inBox (hn : 0 < Tile.Construction.Seed.CompilerC7.nT code) (s : Side4) :
-    InBox (Tile.Construction.Seed.CompilerC7.nT code) (Tile.Construction.Seed.CompilerC7.doneCell code hn s) := by
+private theorem traceDoneCell_inBox (hn : 0 < Tile.Construction.Seed.CompilerC7.nT code)
+    (s : Side4) :
+    InBox (Tile.Construction.Seed.CompilerC7.nT code) (Tile.Construction.Seed.CompilerC7.doneCell
+        code hn s) := by
   let i : Fin (entriesPerSide (Tile.Construction.Seed.CompilerC7.nT code)) :=
     ⟨entriesPerSide (Tile.Construction.Seed.CompilerC7.nT code) - 1, by
       have h := Tile.Construction.Seed.CompilerC7.entriesPerSide_pos hn
@@ -214,7 +231,8 @@ theorem outCell_not_traceSample (b : Position 2) (s : Side4)
   unfold TraceSample at hsample
   have hwordBox : InBox (Tile.Construction.Seed.CompilerC7.nT code)
       (sCell (Tile.Construction.Seed.CompilerC7.nT code) s.opp j) := by
-    simpa [sCell] using (block_confined (Tile.Construction.Seed.CompilerC7.nT code) s.opp (.word j)).1
+    simpa [sCell] using (block_confined (Tile.Construction.Seed.CompilerC7.nT code) s.opp
+        (.word j)).1
   have hcenterBox : InBox (Tile.Construction.Seed.CompilerC7.nT code)
       (centerCell (Tile.Construction.Seed.CompilerC7.nT code)) :=
     (block_confined (Tile.Construction.Seed.CompilerC7.nT code) s.opp (.word j)).2.1
@@ -222,7 +240,8 @@ theorem outCell_not_traceSample (b : Position 2) (s : Side4)
   · rw [hq] at hsample
     have habs_inj : ∀ {u v : Position 3},
         absCell (Tile.Construction.Seed.CompilerC7.nT code) (b + (Side4.dir s).step) u
-          = absCell (Tile.Construction.Seed.CompilerC7.nT code) (b + (Side4.dir s).step) v → u = v := by
+          = absCell (Tile.Construction.Seed.CompilerC7.nT code) (b + (Side4.dir s).step) v → u =
+              v := by
       intro u v h
       exact Position.translate_injective
         (blockOrigin (Tile.Construction.Seed.CompilerC7.nT code) (b + (Side4.dir s).step))
@@ -259,7 +278,8 @@ theorem outCell_not_traceSample (b : Position 2) (s : Side4)
       rw [blockIndex_abs (Tile.Construction.Seed.CompilerC7.nT code) (b + (Side4.dir s).step)
           (sCell (Tile.Construction.Seed.CompilerC7.nT code) s.opp j) hwordBox,
         blockIndex_abs (Tile.Construction.Seed.CompilerC7.nT code) q p hp] at hidx
-      exact (Blocks.SliceEmbedding.embed_injective Tile.Construction.Encoding.GridLayout.slice hidx).symm
+      exact (Blocks.SliceEmbedding.embed_injective Tile.Construction.Encoding.GridLayout.slice
+          hidx).symm
     rcases hsample with hcenter | hrest
     · exact hq (hblock hcenterBox hcenter)
     · rcases hrest with hmarker | hdone
@@ -276,8 +296,10 @@ theorem outCell_not_traceSample (b : Position 2) (s : Side4)
 producibility, no validity, no target state, and no condition on the tile. -/
 theorem represented_place_outCell_eq
     (raw : RawAssembly 3 (GluePort P.Label)) (b : Position 2) (s : Side4)
-    (j : Fin (Tile.Construction.Seed.CompilerC7.nT code)) (tile : Tile.Construction.Platform.Spec.Tile' P) :
-    (Tile.Construction.Seed.CompiledCommitSoundness.representation P code).represented Tile.Construction.Encoding.GridLayout.slice
+    (j : Fin (Tile.Construction.Seed.CompilerC7.nT code))
+        (tile : Tile.Construction.Platform.Spec.Tile' P) :
+    (Tile.Construction.Seed.CompiledCommitSoundness.representation P code).represented
+        Tile.Construction.Encoding.GridLayout.slice
         (raw.place (absCell (Tile.Construction.Seed.CompilerC7.nT code) b
           (outCell (Tile.Construction.Seed.CompilerC7.nT code) s j)) tile)
       = (Tile.Construction.Seed.CompiledCommitSoundness.representation P code).represented
@@ -288,9 +310,11 @@ theorem represented_place_outCell_eq
 /-- The same fact in the shape the image-silence induction consumes. -/
 theorem ownerTraceNeutral_outCell
     (raw : RawAssembly 3 (GluePort P.Label)) (b : Position 2) (s : Side4)
-    (j : Fin (Tile.Construction.Seed.CompilerC7.nT code)) (tile : Tile.Construction.Platform.Spec.Tile' P) :
+    (j : Fin (Tile.Construction.Seed.CompilerC7.nT code))
+        (tile : Tile.Construction.Platform.Spec.Tile' P) :
     Tile.Construction.Seed.C7ImageSilence.OwnerTraceNeutral P code raw
-      (absCell (Tile.Construction.Seed.CompilerC7.nT code) b (outCell (Tile.Construction.Seed.CompilerC7.nT code) s j)) tile :=
+      (absCell (Tile.Construction.Seed.CompilerC7.nT code) b
+          (outCell (Tile.Construction.Seed.CompilerC7.nT code) s j)) tile :=
   ownerTraceNeutral_of_not_sample P code raw _ tile
     (outCell_not_traceSample code b s j)
 

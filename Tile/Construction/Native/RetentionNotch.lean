@@ -62,10 +62,12 @@ theorem notch_is_tdn12 (n : ℕ) (side : Fin 4) (s : Site) (i : ℤ) (u : Pt)
       -8 ≤ u.2.2 ∧ u.2.2 ≤ 18)
     (hout : ¬ InCube (Tile.Construction.Model.Repr.halfScale n) (rot ((leg n s).place i u) side))
     (hd : 113 ≤ depthOf (Tile.Construction.Model.Repr.halfScale n) (face side s)
-      (recv (Tile.Construction.Model.Scale.scaleR5 n) (face side s) (rot ((leg n s).place i u) side))) :
+      (recv (Tile.Construction.Model.Scale.scaleR5 n) (face side s)
+          (rot ((leg n s).place i u) side))) :
     ((s = .c0tdn ∧ i = 11) ∨ (s = .c1tdn ∧ i = 8) ∨ (s = .c3tdn ∧ i = 2)) ∧
       depthOf (Tile.Construction.Model.Repr.halfScale n) (face side s)
-        (recv (Tile.Construction.Model.Scale.scaleR5 n) (face side s) (rot ((leg n s).place i u) side)) =
+        (recv (Tile.Construction.Model.Scale.scaleR5 n) (face side s)
+            (rot ((leg n s).place i u) side)) =
           97 + u.2.1 ∧
       16 ≤ u.2.1 := by
   have hH := halfScale_eq n

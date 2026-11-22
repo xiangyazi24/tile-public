@@ -27,15 +27,19 @@ open Tile.ATAM Tile.Geometry
 
 /-- The common ordered local cells, including the terminal gate. -/
 def cells (p b : Bool) (w : List Bool) : List Tile.Construction.Model.Scale.Pt :=
-  Tile.Construction.Chain.TableEqsLiftPass.stationsOf (Tile.Construction.Passes.Tdn.KTables.stationCells p) w.length (b :: w) ++
-    Tile.Construction.Chain.TableEqsLift.sxL (32 * (w.length : ℤ)) (Tile.Construction.Passes.Tdn.KTables.prefixCells p) ++
-    Tile.Construction.Chain.TableEqsLiftPass.segsOf (Tile.Construction.Passes.Tdn.KTables.segCells p) w.length (b :: w) ++ Tile.Construction.Passes.Tdn.KTables.headCells p
+  Tile.Construction.Chain.TableEqsLiftPass.stationsOf
+      (Tile.Construction.Passes.Tdn.KTables.stationCells p) w.length (b :: w) ++
+    Tile.Construction.Chain.TableEqsLift.sxL (32 * (w.length : ℤ))
+        (Tile.Construction.Passes.Tdn.KTables.prefixCells p) ++
+    Tile.Construction.Chain.TableEqsLiftPass.segsOf (Tile.Construction.Passes.Tdn.KTables.segCells
+        p) w.length (b :: w) ++ Tile.Construction.Passes.Tdn.KTables.headCells p
 
 /-- The TDN position schedule has this exact ordered local geometry, independently of
 the base. (The numeric pass `fullSched` places these positions:
 `original_cells`, module `R5TdnNumericBridge`.) -/
 theorem fullCells_local (p b : Bool) (w : List Bool) (u : Position 3) :
-    (Tile.Construction.Passes.Tdn.KPass.fullCells p b w u).map (Tile.Construction.Chain.TdnBox.legLocal w u) = cells p b w := by
+    (Tile.Construction.Passes.Tdn.KPass.fullCells p b w u).map
+        (Tile.Construction.Chain.TdnBox.legLocal w u) = cells p b w := by
   rw [← Tile.Construction.Chain.TdmBox.tdmSched_eq_fullCells]
   exact Tile.Construction.Chain.TableEqsLiftPass.tdm_local_eq p b w u
 

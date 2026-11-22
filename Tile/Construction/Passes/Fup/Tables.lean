@@ -327,7 +327,8 @@ theorem firstTable_head : ∀ (j : Fin 9) (p : Bool),
 /-! ## The pass-0 station cells are the cells of the stations
 
 The pass-0 station tables are the typed stations placed by `entOf 0` (`stationT`): their cells
-are the station cells (`Tile.Construction.Passes.Lift.Lift1StationShear.cellL`), with no entry computed. -/
+are the station cells (`Tile.Construction.Passes.Lift.Lift1StationShear.cellL`), with no entry
+computed. -/
 
 /-- Placing a typed move by `entOf 0` keeps its cell. -/
 theorem cells_entOf0 {α : Type} (g : α → Tile.Construction.Passes.Fup.TemplateTables.FLab)
@@ -342,13 +343,15 @@ theorem cells_entOf0 {α : Type} (g : α → Tile.Construction.Passes.Fup.Templa
 /-- **The pass-0 station cells are the station's cells.** -/
 theorem stationTable_cells0 (p b : Bool) :
     (stationTable 0 p b).map Entry.cell =
-      (Tile.Construction.Passes.Lift.Lift1J.stationL (if p then .odd else .even) b b).map Tile.Construction.Passes.Lift.Lift1StationShear.cellL := by
+      (Tile.Construction.Passes.Lift.Lift1J.stationL (if p then .odd else .even) b b).map
+          Tile.Construction.Passes.Lift.Lift1StationShear.cellL := by
   cases p <;> cases b
   all_goals exact cells_entOf0 _ _
 
 /-- A pass-0 station cell is a station cell. -/
 theorem stationTable_mem0 {p b : Bool} {e : Entry} (he : e ∈ stationTable 0 p b) :
-    e.cell ∈ (Tile.Construction.Passes.Lift.Lift1J.stationL (if p then .odd else .even) b b).map Tile.Construction.Passes.Lift.Lift1StationShear.cellL := by
+    e.cell ∈ (Tile.Construction.Passes.Lift.Lift1J.stationL (if p then .odd else .even) b b).map
+        Tile.Construction.Passes.Lift.Lift1StationShear.cellL := by
   rw [← stationTable_cells0 p b]
   exact List.mem_map_of_mem he
 

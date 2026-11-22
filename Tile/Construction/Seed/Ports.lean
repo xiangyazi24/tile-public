@@ -13,8 +13,8 @@ public import Tile.Construction.Seed.MacroSeedCensus
 /-!
 # SeedPortsClosed from the seed's exposed faces (BOARD P13/P15)
 
-`Tile.Construction.Seed.Closure.SeedPortsClosed S X` (no seed-family type bonds into a seed-vacant cell)
-splits into a **geometric** and a **label** part:
+`Tile.Construction.Seed.Closure.SeedPortsClosed S X` (no seed-family type bonds into a seed-vacant
+cell) splits into a **geometric** and a **label** part:
 
 * `ExposedOnlyPorts S P` (seed geometry): every nonblank seed face that points at a
   seed-vacant cell is a `+z` face carrying a port label (`P ℓ`); the census finds exactly

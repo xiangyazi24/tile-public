@@ -11,7 +11,8 @@ import Mathlib.Tactic.FinCases
 /-!
 # MW17-SEED: a valid simulation whose simulator seed leaves the origin block
 
-Checked 2026-11-10 (controller, realplane stage): 31 theorems, standard axioms. one controller fix (explicit type ascription for the singleton seed lookup).
+Checked 2026-11-10 (controller, realplane stage): 31 theorems, standard axioms. one controller fix
+(explicit type ascription for the singleton seed lookup).
 
 A scale-two equivalent-production witness for MW17-SEED. The target seed is
 the singleton at the origin. The simulator seed occupies (0,0), (1,0), and

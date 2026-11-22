@@ -11,15 +11,22 @@ set_option autoImplicit false
 namespace Tile.Construction.Select.PrefixPlain
 
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0
 open Tile.Construction.Select.PrefixEffect (EffectPath OutputPath namedTakeB)
 noncomputable section
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2}
   {hcode : code.Valid} {hseed : code.seed.length = 1}
@@ -244,7 +251,8 @@ theorem station_prefix_events_false
       ∀ e ∈ events, e = false := by
   exact station_prefix_events_false_of_noTake
     (Tile.Construction.Take.Sites.noTakeBeforeDecode_of_encoded code hcode
-      (Tile.Construction.Transport.SenderPrime.cdInputEncoded (Tile.Construction.Invariant.CleanRoot.chainFacts code hcode hseed)))
+      (Tile.Construction.Transport.SenderPrime.cdInputEncoded
+          (Tile.Construction.Invariant.CleanRoot.chainFacts code hcode hseed)))
     ancestry materials ctx hund child role choice hsrc anch
 
 /-- A currently named-TAKE row can occur in an undecoded receiver only before
@@ -270,7 +278,8 @@ theorem station_named_preSA
       role.trace.row.bp role.trace.row.t = true) : role.slot.val < 8 := by
   classical
   have hodd : role.odd = false := anch.2.2.1
-  obtain ⟨-, -, -, -, hb0, -, -⟩ := Tile.Construction.Take.PrimeRecognition.namedTake_names _ _ _ _ hnamed
+  obtain ⟨-, -, -, -, hb0, -, -⟩ := Tile.Construction.Take.PrimeRecognition.namedTake_names _ _ _ _
+      hnamed
   by_contra hlt
   have h8 : 8 ≤ role.slot.val := Nat.le_of_not_gt hlt
   obtain ⟨a8,r8,ch8,hanc,hreg8,hcol8,hslot8,hw8,hs8,ho8,hf8,hpre8,hrow8⟩ :=
@@ -279,13 +288,16 @@ theorem station_named_preSA
   have hodd8 : r8.odd = false := ho8.trans hodd
   have hb8 : r8.trace.row.b = false := by rw [hrow]; exact hb0
   have hmode : (((Tile.Construction.Passes.Out.OutgoingSource.cbpData r8.side r8.odd).slots
-      r8.trace.row.b r8.trace.row.bp).get r8.slot).2.2 = Tile.Construction.Select.Select.Mode.choice := by
-    have h := Tile.Construction.Return.Take.slot_eight r8.side r8.odd r8.trace.row.b r8.trace.row.bp hodd8 hb8
+      r8.trace.row.b r8.trace.row.bp).get r8.slot).2.2 =
+          Tile.Construction.Select.Select.Mode.choice := by
+    have h := Tile.Construction.Return.Take.slot_eight r8.side r8.odd r8.trace.row.b r8.trace.row.bp
+        hodd8 hb8
     rw [← hslot8] at h
     rw [List.get_eq_getElem, (List.getElem_eq_iff r8.slot.isLt).mpr h]
   have htake : r8.IsTake := ⟨hmode, by rw [hrow]; exact hnamed⟩
   have hdec := Tile.Construction.Take.Sites.noTakeBeforeDecode_of_encoded code hcode
-    (Tile.Construction.Transport.SenderPrime.cdInputEncoded (Tile.Construction.Invariant.CleanRoot.chainFacts code hcode hseed))
+    (Tile.Construction.Transport.SenderPrime.cdInputEncoded
+        (Tile.Construction.Invariant.CleanRoot.chainFacts code hcode hseed))
     st placements run raw ancestry materials a8 r8 ch8 hreg8 htake
   have hsend : r8.word.sender = ctx.receiver := by rw [hw8,anch.1]; rfl
   rw [hsend] at hdec

@@ -148,7 +148,8 @@ theorem localStep (S : System 3 Label)
       obtain ⟨g,hg,he,_⟩ := (GluePhysics.bond_pos_iff S.glue _ _).mp hbond
       have hface : t (out b k).opposite = some (.north (port p s b k)) := by
         rw [hg,Option.some.inj he]
-      have hm := Tile.Construction.Family.Family.mem_fibre.mpr ⟨by simpa only [hstock] using ht,hface⟩
+      have hm := Tile.Construction.Family.Family.mem_fibre.mpr
+          ⟨by simpa only [hstock] using ht,hface⟩
       rw [canonical_fibre] at hm
       exact hm
     · intro ht

@@ -194,12 +194,14 @@ source child bonds on its other five faces. -/
 private def NodeFaces (parent : Fin 6) (t : PhysicalTile 3 String) : Prop :=
   ∀ j : Fin 6,
     if j = parent then
-      t (Tile.Construction.Family.Seed.direction j) = Tile.Construction.Family.Seed.bond (Tile.Construction.Family.Seed.oppositeCode parent.val)
+      t (Tile.Construction.Family.Seed.direction j) = Tile.Construction.Family.Seed.bond
+          (Tile.Construction.Family.Seed.oppositeCode parent.val)
     else
       t (Tile.Construction.Family.Seed.direction j) = none ∨
         t (Tile.Construction.Family.Seed.direction j) = Tile.Construction.Family.Seed.bond j.val
 
-private theorem direction_surjective : Function.Surjective Tile.Construction.Family.Seed.direction := by
+private theorem direction_surjective : Function.Surjective
+    Tile.Construction.Family.Seed.direction := by
   rintro ⟨axis, sign⟩
   fin_cases axis <;> cases sign
   · exact ⟨0, rfl⟩
@@ -218,23 +220,28 @@ private theorem tile_direction (f : Fin 6 → GluePort String) (j : Fin 6) :
     Tile.Checker.TreeStock.zm, Tile.Checker.TreeStock.zp]
 
 private theorem node_decode (parent : Fin 6) (t : PhysicalTile 3 String)
-    (h : NodeFaces parent t) : Tile.Construction.Family.Seed.node parent (nodeMask parent t) = t := by
+    (h : NodeFaces parent t) : Tile.Construction.Family.Seed.node parent (nodeMask parent t) =
+        t := by
   funext d
   obtain ⟨j, rfl⟩ := direction_surjective d
   change Tile.Construction.Family.Seed.tile (fun side =>
-    if side = parent then Tile.Construction.Family.Seed.bond (Tile.Construction.Family.Seed.oppositeCode parent.val)
+    if side = parent then Tile.Construction.Family.Seed.bond
+                            (Tile.Construction.Family.Seed.oppositeCode parent.val)
     else if Nat.testBit (nodeMask parent t).val
       (if side.val < parent.val then side.val else side.val - 1)
-    then Tile.Construction.Family.Seed.bond side.val else none) (Tile.Construction.Family.Seed.direction j) = _
+    then Tile.Construction.Family.Seed.bond side.val else none)
+        (Tile.Construction.Family.Seed.direction j) = _
   rw [tile_direction]
   by_cases hp : j = parent
   · subst j
     have hh : t (Tile.Construction.Family.Seed.direction parent) =
-        Tile.Construction.Family.Seed.bond (Tile.Construction.Family.Seed.oppositeCode parent.val) := by
+        Tile.Construction.Family.Seed.bond (Tile.Construction.Family.Seed.oppositeCode
+            parent.val) := by
       simpa [NodeFaces] using h parent
     simpa using hh.symm
   · have hj : t (Tile.Construction.Family.Seed.direction j) = none ∨
-        t (Tile.Construction.Family.Seed.direction j) = Tile.Construction.Family.Seed.bond j.val := by
+        t (Tile.Construction.Family.Seed.direction j) = Tile.Construction.Family.Seed.bond
+            j.val := by
       simpa [NodeFaces, hp] using h j
     let i := childIndex parent j hp
     have hslot : childSlot parent i = j := childSlot_index parent j hp
@@ -252,7 +259,8 @@ private theorem node_decode (parent : Fin 6) (t : PhysicalTile 3 String)
     · simp [he]
 
 private theorem normalize_bond (k : Nat) :
-    (Tile.Construction.Family.Seed.bond k).map Tile.Construction.Family.Seed.normalize = Tile.Construction.Family.Seed.bond k := by
+    (Tile.Construction.Family.Seed.bond k).map Tile.Construction.Family.Seed.normalize =
+        Tile.Construction.Family.Seed.bond k := by
   simp only [Tile.Construction.Family.Seed.bond, Option.map_some]
   unfold Tile.Construction.Family.Seed.directionName
   split <;> decide
@@ -263,16 +271,19 @@ private theorem node_faces_normalized (parent : Fin 6) (t : PhysicalTile 3 Strin
     Tile.ATAM.GlueLift.liftTile Tile.Construction.Family.Seed.normalize t = t := by
   funext d
   obtain ⟨j, rfl⟩ := direction_surjective d
-  change (t (Tile.Construction.Family.Seed.direction j)).map Tile.Construction.Family.Seed.normalize =
+  change (t (Tile.Construction.Family.Seed.direction j)).map
+      Tile.Construction.Family.Seed.normalize =
     t (Tile.Construction.Family.Seed.direction j)
   by_cases hp : j = parent
   · have hj : t (Tile.Construction.Family.Seed.direction j) =
-        Tile.Construction.Family.Seed.bond (Tile.Construction.Family.Seed.oppositeCode parent.val) := by
+        Tile.Construction.Family.Seed.bond (Tile.Construction.Family.Seed.oppositeCode
+            parent.val) := by
       simpa [NodeFaces, hp] using h j
     rw [hj]
     exact normalize_bond _
   · have hj : t (Tile.Construction.Family.Seed.direction j) = none ∨
-        t (Tile.Construction.Family.Seed.direction j) = Tile.Construction.Family.Seed.bond j.val := by
+        t (Tile.Construction.Family.Seed.direction j) = Tile.Construction.Family.Seed.bond
+            j.val := by
       simpa [NodeFaces, hp] using h j
     rcases hj with hj | hj
     · rw [hj]
@@ -284,7 +295,8 @@ private theorem node_faces_normalized (parent : Fin 6) (t : PhysicalTile 3 Strin
 private theorem node_faces_mem (parent : Fin 6) (t : PhysicalTile 3 String)
     (h : NodeFaces parent t) :
     t ∈ Tile.Construction.Family.SeedFrozenRoots.seedFamily.stock := by
-  rw [Tile.Construction.Family.SeedFrozenRoots.seedFamily, Tile.Construction.Family.Family.stock_union]
+  rw [Tile.Construction.Family.SeedFrozenRoots.seedFamily,
+      Tile.Construction.Family.Family.stock_union]
   apply Finset.mem_union_left
   rw [Tile.Construction.Family.Seed.seedFamily_eq]
   apply Tile.Construction.Family.Family.mem_stock.mpr
@@ -317,7 +329,8 @@ private def moved (k : Fin 4) (t : Tile.Construction.Seed.Columns.PTile) : Physi
   mapTile (runtimeLabel ∘ sideLabel k) (rotateTile (qt k) t)
 
 private def SameFaces (u v : PhysicalTile 3 String) : Prop :=
-  ∀ j : Fin 6, u (Tile.Construction.Family.Seed.direction j) = v (Tile.Construction.Family.Seed.direction j)
+  ∀ j : Fin 6, u (Tile.Construction.Family.Seed.direction j) =
+      v (Tile.Construction.Family.Seed.direction j)
 
 private instance (u v : PhysicalTile 3 String) : Decidable (SameFaces u v) := by
   unfold SameFaces
@@ -374,17 +387,22 @@ private theorem private_template_shapes :
     (List.mem_filter.mpr ⟨he, by simpa using hp⟩)
 
 private theorem tdn_root_mem (i : Fin 2) :
-    Tile.Construction.Family.SeedFrozenRoots.tdnRoot i ∈ Tile.Construction.Family.SeedFrozenRoots.seedFamily.stock := by
-  rw [Tile.Construction.Family.SeedFrozenRoots.seedFamily, Tile.Construction.Family.Family.stock_union]
+    Tile.Construction.Family.SeedFrozenRoots.tdnRoot i ∈
+        Tile.Construction.Family.SeedFrozenRoots.seedFamily.stock := by
+  rw [Tile.Construction.Family.SeedFrozenRoots.seedFamily,
+      Tile.Construction.Family.Family.stock_union]
   apply Finset.mem_union_right
-  rw [Tile.Construction.Family.SeedFrozenRoots.tdnRoots, Tile.Construction.Family.Family.stock_ofList]
+  rw [Tile.Construction.Family.SeedFrozenRoots.tdnRoots,
+      Tile.Construction.Family.Family.stock_ofList]
   fin_cases i <;> simp
 
 /-- Every branch-template key with a private SEED face is supplied by the
 source SEED family on either active frame. -/
 theorem private_branch_classified (k : Fin 4) (hk : k = 0 ∨ k = 2)
     (t : Tile.Construction.Seed.Columns.PTile)
-    (ht : t ∈ Tile.Construction.Seed.Columns.tileSet Tile.Construction.Seed.MacroSeedBranch.branchTemplates)
+    (ht : t ∈
+        Tile.Construction.Seed.Columns.tileSet
+        Tile.Construction.Seed.MacroSeedBranch.branchTemplates)
     (hp : ¬RuntimeOnly t) :
     mapTile (runtimeLabel ∘ sideLabel k) (rotateTile (qt k) t) ∈
       Tile.Construction.Family.SeedFrozenRoots.seedFamily.stock := by
@@ -434,10 +452,13 @@ private theorem private_shapes_three : ∀ b f l : Bool,
   cases b <;> cases f <;> cases l <;> decide +kernel
 
 private theorem odd_root_mem (i : Fin 2) :
-    Tile.Construction.Family.SeedFrozenRoots.oddRoot i ∈ Tile.Construction.Family.SeedFrozenRoots.seedFamily.stock := by
-  rw [Tile.Construction.Family.SeedFrozenRoots.seedFamily, Tile.Construction.Family.Family.stock_union]
+    Tile.Construction.Family.SeedFrozenRoots.oddRoot i ∈
+        Tile.Construction.Family.SeedFrozenRoots.seedFamily.stock := by
+  rw [Tile.Construction.Family.SeedFrozenRoots.seedFamily,
+      Tile.Construction.Family.Family.stock_union]
   apply Finset.mem_union_right
-  rw [Tile.Construction.Family.SeedFrozenRoots.tdnRoots, Tile.Construction.Family.Family.stock_ofList]
+  rw [Tile.Construction.Family.SeedFrozenRoots.tdnRoots,
+      Tile.Construction.Family.Family.stock_ofList]
   fin_cases i <;> simp
 
 /-- Every private branch key in an odd frame is a source SEED node or one
@@ -445,7 +466,9 @@ of the two mixed odd roots. The finite certificate checks source face roles;
 the final inclusion uses their exact SEED constructor indices. -/
 theorem private_branch_classified_odd (k : Fin 4) (hk : k = 1 ∨ k = 3)
     (t : Tile.Construction.Seed.Columns.PTile)
-    (ht : t ∈ Tile.Construction.Seed.Columns.tileSet Tile.Construction.Seed.MacroSeedBranch.branchTemplates)
+    (ht : t ∈
+        Tile.Construction.Seed.Columns.tileSet
+        Tile.Construction.Seed.MacroSeedBranch.branchTemplates)
     (hp : ¬RuntimeOnly t) :
     mapTile (runtimeLabel ∘ sideLabel k) (rotateTile (qt k) t) ∈
       Tile.Construction.Family.SeedFrozenRoots.seedFamily.stock := by
@@ -476,7 +499,9 @@ theorem private_branch_classified_odd (k : Fin 4) (hk : k = 1 ∨ k = 3)
 
 /-- Source node/root classification for private branch keys on every side. -/
 theorem private_branch_classified_all (k : Fin 4) (t : Tile.Construction.Seed.Columns.PTile)
-    (ht : t ∈ Tile.Construction.Seed.Columns.tileSet Tile.Construction.Seed.MacroSeedBranch.branchTemplates)
+    (ht : t ∈
+        Tile.Construction.Seed.Columns.tileSet
+        Tile.Construction.Seed.MacroSeedBranch.branchTemplates)
     (hp : ¬RuntimeOnly t) :
     mapTile (runtimeLabel ∘ sideLabel k) (rotateTile (qt k) t) ∈
       Tile.Construction.Family.SeedFrozenRoots.seedFamily.stock := by
@@ -521,9 +546,11 @@ private def stationShearedRows (b : Bool) : List PRow :=
   let j : Tile.Construction.Passes.Tdn.Core.Pass := ⟨11, by decide⟩
   let p : Tile.Construction.Passes.Tdn.Core.Parity := false
   (Tile.Construction.Passes.Tdn.Station.outerBaseMoves j p b).flatMap fun m =>
-    (if m.1 = Tile.Construction.Passes.Tdn.Station.outerShift (Tile.Construction.Passes.Tdn.Station.northAfter p) then
+    (if m.1 = Tile.Construction.Passes.Tdn.Station.outerShift
+        (Tile.Construction.Passes.Tdn.Station.northAfter p) then
       stationNorthBridgeRows b
-    else if m.1 = Tile.Construction.Passes.Tdn.Station.outerShift (Tile.Construction.Passes.Tdn.Station.returnAfter p) then
+    else if m.1 = Tile.Construction.Passes.Tdn.Station.outerShift
+            (Tile.Construction.Passes.Tdn.Station.returnAfter p) then
       stationReturnBridgeRows b
     else []) ++ [atRow m.1 m.2]
 
@@ -612,9 +639,11 @@ private theorem station_sheared_row_mem (b : Bool) (r : PRow)
   have hbase : atRow m.1 m.2 ∈ stationBaseRows b :=
     List.mem_map.mpr ⟨m, hm, rfl⟩
   let p : Tile.Construction.Passes.Tdn.Core.Parity := false
-  by_cases hn : m.1 = Tile.Construction.Passes.Tdn.Station.outerShift (Tile.Construction.Passes.Tdn.Station.northAfter p)
+  by_cases hn : m.1 = Tile.Construction.Passes.Tdn.Station.outerShift
+      (Tile.Construction.Passes.Tdn.Station.northAfter p)
   · have hn' : m.1 =
-        Tile.Construction.Passes.Tdn.Station.outerShift (Tile.Construction.Passes.Tdn.Station.northAfter false) := hn
+        Tile.Construction.Passes.Tdn.Station.outerShift
+            (Tile.Construction.Passes.Tdn.Station.northAfter false) := hn
     simp only [if_pos hn', List.mem_append] at hrow
     rcases hrow with hb | hs
     · apply station_bridge_row_mem b r
@@ -624,11 +653,14 @@ private theorem station_sheared_row_mem (b : Bool) (r : PRow)
       subst r
       exact station_base_row_mem b _ hbase
   · by_cases hret : m.1 =
-        Tile.Construction.Passes.Tdn.Station.outerShift (Tile.Construction.Passes.Tdn.Station.returnAfter p)
+        Tile.Construction.Passes.Tdn.Station.outerShift
+            (Tile.Construction.Passes.Tdn.Station.returnAfter p)
     · have hn' : m.1 ≠
-          Tile.Construction.Passes.Tdn.Station.outerShift (Tile.Construction.Passes.Tdn.Station.northAfter false) := hn
+          Tile.Construction.Passes.Tdn.Station.outerShift
+              (Tile.Construction.Passes.Tdn.Station.northAfter false) := hn
       have hret' : m.1 =
-          Tile.Construction.Passes.Tdn.Station.outerShift (Tile.Construction.Passes.Tdn.Station.returnAfter false) := hret
+          Tile.Construction.Passes.Tdn.Station.outerShift
+              (Tile.Construction.Passes.Tdn.Station.returnAfter false) := hret
       simp only [if_neg hn', if_pos hret', List.mem_append] at hrow
       rcases hrow with hb | hs
       · apply station_bridge_row_mem b r
@@ -638,9 +670,11 @@ private theorem station_sheared_row_mem (b : Bool) (r : PRow)
         subst r
         exact station_base_row_mem b _ hbase
     · have hn' : m.1 ≠
-          Tile.Construction.Passes.Tdn.Station.outerShift (Tile.Construction.Passes.Tdn.Station.northAfter false) := hn
+          Tile.Construction.Passes.Tdn.Station.outerShift
+              (Tile.Construction.Passes.Tdn.Station.northAfter false) := hn
       have hret' : m.1 ≠
-          Tile.Construction.Passes.Tdn.Station.outerShift (Tile.Construction.Passes.Tdn.Station.returnAfter false) := hret
+          Tile.Construction.Passes.Tdn.Station.outerShift
+              (Tile.Construction.Passes.Tdn.Station.returnAfter false) := hret
       simp only [if_neg hn', if_neg hret', List.nil_append,
         List.mem_singleton] at hrow
       subst r
@@ -770,7 +804,8 @@ private def classBSource (first last : Bool) : Finset PRow :=
   (classBSourceRows first last).toFinset
 
 private def classBGeneratedRows (b first last : Bool) : List PRow :=
-  ((Tile.Construction.Seed.MacroSeedBranch.branchTemplates b first last).filter (fun e => e.route)).map
+  ((Tile.Construction.Seed.MacroSeedBranch.branchTemplates b first last).filter
+      (fun e => e.route)).map
     (fun e => ((e.x, e.y, e.z), faceRow (mapTile labelName e.tile)))
 
 private def classBGenerated (b first last : Bool) : Finset PRow :=
@@ -926,13 +961,15 @@ theorem classB_sourceRole (b first last : Bool) (e : Tile.Construction.Seed.Colu
 
 /-- A source SEED index witnesses membership without enumerating its stock. -/
 private theorem seed_index_mem
-    (i : Tile.Construction.Family.Seed.rawFamily.Index) (k : Fin 4) (t : Tile.Construction.Seed.Columns.PTile)
+    (i : Tile.Construction.Family.Seed.rawFamily.Index) (k : Fin 4)
+        (t : Tile.Construction.Seed.Columns.PTile)
     (h : ((Tile.Construction.Family.Seed.rawFamily.map
       (Tile.ATAM.GlueLift.liftTile Tile.Construction.Family.Seed.normalize)).gen i) =
       mapTile (runtimeLabel ∘ sideLabel k) (rotateTile (qt k) t)) :
     mapTile (runtimeLabel ∘ sideLabel k) (rotateTile (qt k) t) ∈
       Tile.Construction.Family.SeedFrozenRoots.seedFamily.stock := by
-  rw [Tile.Construction.Family.SeedFrozenRoots.seedFamily, Tile.Construction.Family.Family.stock_union]
+  rw [Tile.Construction.Family.SeedFrozenRoots.seedFamily,
+      Tile.Construction.Family.Family.stock_union]
   apply Finset.mem_union_left
   rw [Tile.Construction.Family.Seed.seedFamily_eq]
   exact Tile.Construction.Family.Family.mem_stock.mpr ⟨i, h⟩
@@ -1025,7 +1062,9 @@ theorem lane_all_sides (k : Fin 4) (t : Tile.Construction.Seed.Columns.PTile)
 The two entry branches retain the existing class-A/class-B generated-row
 equality dependencies; no installed stock membership is assumed. -/
 theorem runtime_template_sourceRole (t : Tile.Construction.Seed.Columns.PTile)
-    (ht : t ∈ Tile.Construction.Seed.Columns.tileSet Tile.Construction.Seed.MacroSeedBranch.branchTemplates)
+    (ht : t ∈
+        Tile.Construction.Seed.Columns.tileSet
+        Tile.Construction.Seed.MacroSeedBranch.branchTemplates)
     (hr : RuntimeOnly t) :
     ∃ role : SourceRole, mapTile labelName t = sourceTile role := by
   unfold Tile.Construction.Seed.Columns.tileSet at ht

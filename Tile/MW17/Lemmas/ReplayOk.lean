@@ -15,8 +15,9 @@ set_option relaxedAutoImplicit false
 /-!
 # Replay over a low produced assembly
 
-For the Section 6 argument of MW17 Theorem 6.1: `replay_ok` shows that replaying a grown path `E` that is nowhere h-successful over a
-low producible state `α` of a temperature-one system gives a producible state `β = replayAsm α E`, again low.
+For the Section 6 argument of MW17 Theorem 6.1: `replay_ok` shows that replaying a grown path `E`
+that is nowhere h-successful over a low producible state `α` of a temperature-one system gives a
+producible state `β = replayAsm α E`, again low.
 -/
 
 namespace MW17.LemmaTN

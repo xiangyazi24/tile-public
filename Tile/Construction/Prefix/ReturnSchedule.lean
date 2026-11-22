@@ -21,10 +21,14 @@ set_option autoImplicit false
 namespace Tile.Construction.Prefix.ReturnSchedule
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
-open Tile.Construction.Prefix.NativeReturn Tile.Construction.Prefix.StationShift Tile.Construction.Prefix.Station Tile.Construction.Prefix.Tail
-open Tile.Construction.Prefix.ResetReceivers Tile.Construction.Prefix.StoreRoute Tile.Construction.Prefix.StoreSchedule Tile.Construction.Prefix.StoreExit
-open Tile.Construction.Prefix.DoubleRoute Tile.Construction.Prefix.DoubleSchedule Tile.Construction.Prefix.ReturnRoute
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
+open Tile.Construction.Prefix.NativeReturn Tile.Construction.Prefix.StationShift
+open Tile.Construction.Prefix.Station Tile.Construction.Prefix.Tail
+open Tile.Construction.Prefix.ResetReceivers Tile.Construction.Prefix.StoreRoute
+open Tile.Construction.Prefix.StoreSchedule Tile.Construction.Prefix.StoreExit
+open Tile.Construction.Prefix.DoubleRoute Tile.Construction.Prefix.DoubleSchedule
+open Tile.Construction.Prefix.ReturnRoute
 
 /-- The native return starts east of the completed store, at z=0. -/
 theorem return_start_position (s : State) (b : Bool) :
@@ -54,10 +58,12 @@ private theorem reader_before (b final : Bool) :
   have hr : ∀ r,BeforeReturn (readerPos b r) := by
     intro r
     cases r <;> cases b <;> simp [BeforeReturn,readerPos,pos]
-  have hb : ∀ q ∈ Tile.Construction.Prefix.ReaderSchedule.initialOccupied b final,BeforeReturn q := by
+  have hb : ∀ q ∈ Tile.Construction.Prefix.ReaderSchedule.initialOccupied b final,
+      BeforeReturn q := by
     cases b <;> cases final <;>
       simp [Tile.Construction.Prefix.ReaderSchedule.initialOccupied,BeforeReturn,pos]
-  have hf : ∀ q ∈ Tile.Construction.Prefix.ReaderSchedule.occupied b final .back,BeforeReturn q := by
+  have hf : ∀ q ∈ Tile.Construction.Prefix.ReaderSchedule.occupied b final .back,
+      BeforeReturn q := by
     unfold Tile.Construction.Prefix.ReaderSchedule.occupied
     rw [List.foldl_map]
     exact preserves_fold BeforeReturn _ (readerPos b) _ hb hr
@@ -146,7 +152,8 @@ theorem double_exit_localStep (S : System 3 Label)
     have hindex : (canonicalIndex S.tileSet).lookup (zm,some (.doubleOut true s b)) =
         Tile.Construction.Prefix.OddFamily.stationFamily.fibre zm (some (.doubleOut true s b)) := by
       ext t
-      rw [PortIndex.mem_lookup_iff _ _ (canonicalIndex_checkB S.tileSet),Tile.Construction.Family.Family.mem_fibre,hstock]
+      rw [PortIndex.mem_lookup_iff _ _ (canonicalIndex_checkB S.tileSet),
+          Tile.Construction.Family.Family.mem_fibre,hstock]
     rw [hindex,station_tail_return_fibre s b hs]
   · intro d hd
     rcases double_exit_other_faces s b final d hd with ho | hn

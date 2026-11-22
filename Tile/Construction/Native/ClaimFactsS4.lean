@@ -208,13 +208,13 @@ import all Init.Core
 concrete tail `tailC` at the delivered digits `seedProbe n` (row count `m = heightR5`).  For a
 payload whose digits have another value this is incompatible with its own P5 run:
 `bridge_start_ne` — the P5 run of digits `ds` hands off at `apexCell … (val ds) … 0`
-(`Tile.Construction.Intake.TailLaws.lane_p5Exit`), which is not the first bridge cell `apexCell … m … 0` of
-`tailC … m` when `val ds ≠ m` (`claimPos_inj_m`).  `IntakeTailOccurs` asks the same only for
+(`Tile.Construction.Intake.TailLaws.lane_p5Exit`), which is not the first bridge cell `apexCell … m
+… 0` of `tailC … m` when `val ds ≠ m` (`claimPos_inj_m`).  `IntakeTailOccurs` asks the same only for
 payloads that `Occurs` (the word of a delivered input with digits `seedProbe n`); it is implied
 by the S3 form (`intakeTailOccurs_of_concrete`).  `schedPlaced_of_last_occ`
-(`Tile.Construction.Intake.TailConcrete.schedPlaced_of_last` with the last-placement premise only for the job's
-own argument) and `winner_writes4` use it, with the per-claim `WinnerOccurs`: the argument of the
-winner's non-waiting intake job occurs.
+(`Tile.Construction.Intake.TailConcrete.schedPlaced_of_last` with the last-placement premise only
+for the job's own argument) and `winner_writes4` use it, with the per-claim `WinnerOccurs`: the
+argument of the winner's non-waiting intake job occurs.
 
 ## 2. The frame of the unchanged jobs
 
@@ -224,8 +224,8 @@ The claim writes one cell, the centre.  `claimFrameW_of_local`, `claimFrameR_of_
 `claimS4_realized` uses `good_frame` directly.  `claimLocal_of_zones` reduces `ClaimLocal` to
 zones: aux slots are inert (`aux_local`), and a view inside the halo of a zone disjoint from the
 centre zone misses the centre (`centre_not_mem_halo`, from `nbr_mem_centreZone`).
-`centreZone_disjoint_facts` collects the `Tile.Construction.Native.ZoneTable` Z1/Z2 facts for those zones (other blocks'
-in-cube zones, every chain, the SELECT/Q6SER/OUT zones of `b`).
+`centreZone_disjoint_facts` collects the `Tile.Construction.Native.ZoneTable` Z1/Z2 facts for those
+zones (other blocks' in-cube zones, every chain, the SELECT/Q6SER/OUT zones of `b`).
 
 ## 3. `SelOwn`, proved
 
@@ -233,18 +233,19 @@ in-cube zones, every chain, the SELECT/Q6SER/OUT zones of `b`).
 (`lane_deep_wOwnF`: a lane-box point at chain height `≥ 9` is owned by the receiver and is no
 handoff guard).  In the lane of `incoming b s` (frame `2`, `fr_eq_lane` from
 `Tile.Construction.Return.RetResidue.retLane_eq_retFrame`):
-* RET (`ret_own`): `retBase + c`, `c` a RET template cell (`Tile.Construction.Probe.RegionBounds.retTemplate_bounds`):
-  `x ∈ [32(C-M)-3, 32C+81]`, `y ∈ [13, 17h+56]`, `z ∈ [-15, -2]`;
+* RET (`ret_own`): `retBase + c`, `c` a RET template cell
+  (`Tile.Construction.Probe.RegionBounds.retTemplate_bounds`): `x ∈ [32(C-M)-3, 32C+81]`, `y ∈ [13,
+  17h+56]`, `z ∈ [-15, -2]`;
 * C′/D′ (`cd_own`): `retBase + cdOff k + c = (c.x, 17 + c.y, c.z)` (`k = C - M`), `cellsK_box`;
 * SELECT (`sel_own`, `sel_point_own`): the SELECT map of side `a.d = opp s` is the lane of
   `incoming b s`; lane point `(32(len-1) - 32m + c.x, 17 + c.y, c.z)` for a slot cell `c`.
 
 ## Carried, by exact name
 
-* static: `IntakeTailOccurs`; `Tile.Construction.Native.ZoneTable.SelSlotsLow` (slot rows `y ≥ -1`, existing) and
-  `SelSlotsFlat` (slot `z ∈ [-35, 21]`, new; `Tile.Construction.Select.Fits.InBox` only gives `[-60, 60]`);
-  `ClaimLocal` (or, through `claimLocal_of_zones`, a view/zone per non-aux family);
-  as before `CentreIsRace`, `1 ≤ mR`, `LaunchFibre`, `SelZoneZ1`;
+* static: `IntakeTailOccurs`; `Tile.Construction.Native.ZoneTable.SelSlotsLow` (slot rows `y ≥ -1`,
+  existing) and `SelSlotsFlat` (slot `z ∈ [-35, 21]`, new; `Tile.Construction.Select.Fits.InBox`
+  only gives `[-60, 60]`); `ClaimLocal` (or, through `claimLocal_of_zones`, a view/zone per non-aux
+  family); as before `CentreIsRace`, `1 ≤ mR`, `LaunchFibre`, `SelZoneZ1`;
 * per claim (`ClaimFactsS4`): decoding unchanged, the cell above the centre vacant, the winner's
   argument with its receipt and `kR ≤ |a.word|`, `SelClauses` and the C′/D′ cells vacant after the
   claim, `WinnerOccurs`.
@@ -252,15 +253,16 @@ handoff guard).  In the lane of `incoming b s` (frame `2`, `fr_eq_lane` from
 ## What the zone table does not have (for `ClaimLocal`)
 
 No `FamilyLocal` theorem exists for the dispatch, OUT, intake, centre or selected families
-(only `R5ViewsCensus.inert_local`); `Tile.Construction.Native.ZoneTable` has no dispatch zone and no zone for the intake
-tail after Q6SER (P5 rows and the RACE55 bridge, whose last cell is the tip, in the centre zone of
-the receiver).
+(only `R5ViewsCensus.inert_local`); `Tile.Construction.Native.ZoneTable` has no dispatch zone and no
+zone for the intake tail after Q6SER (P5 rows and the RACE55 bridge, whose last cell is the tip, in
+the centre zone of the receiver).
 
 No `sorry`, `axiom` or `native_decide`; `decide` only on the fixed C′/D′ pieces `headC`, `perC`.
 -/
 
 open Tile.Construction.Return.CdNativeJ (cellsK)
-open Tile.Construction.Return.CdNativeJ (cellsK cdOff headC perC tailC persC sh mem_persC head_geom per_geom tail_geom cdFullJ cdFull_cell)
+open Tile.Construction.Return.CdNativeJ (cellsK cdOff headC perC tailC persC sh mem_persC head_geom
+    per_geom tail_geom cdFullJ cdFull_cell)
 set_option autoImplicit false
 set_option linter.unusedVariables false
 set_option linter.unusedSectionVars false
@@ -290,7 +292,8 @@ open Tile.Construction.Passes.Out.BtermLiftJ (P Pt)
 open Tile.Construction.Labels.CDprime (Port)
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
-  {D : R5CodeData Tile.Construction.Platform.TileNumbering.platform Tile.Construction.Platform.TileNumbering.tileIndex code
+  {D : R5CodeData Tile.Construction.Platform.TileNumbering.platform
+      Tile.Construction.Platform.TileNumbering.tileIndex code
     hcode}
 
 /-- The `y`/`z` extent of the fixed C′/D′ pieces (five fixed local pieces; `decide` on them as in

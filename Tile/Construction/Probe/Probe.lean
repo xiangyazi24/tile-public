@@ -23,8 +23,9 @@ the value was nonzero) or the terminal bridge (`terminal`).
 
 This module packages one PROBE6 pass at generation parity `p` as a
 `Tile.Construction.Passes.Driver.Driver` over the same pinned Q6SER / PROBE6 overlay stock,
-discharges its `Obligations` from the station routes of `Tile.Construction.Prefix.ReaderProbeStationRoute`
-(the templates lie in the slab `-1 ≤ x ≤ 31`, `Tile.Construction.Passes.Driver.Extent`), and states
+discharges its `Obligations` from the station routes of
+`Tile.Construction.Prefix.ReaderProbeStationRoute` (the templates lie in the slab `-1 ≤ x ≤ 31`,
+`Tile.Construction.Passes.Driver.Extent`), and states
 
 * `probe_pass_forced`: the forced pass with endpoint frontier exactly the
   handoff of the key of the run;

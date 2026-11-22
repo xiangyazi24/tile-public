@@ -66,11 +66,11 @@ theorem glue_unique {S : System 2 Label} {P : List (PTile Label)} (hP : IsPath S
     omega
 
 
-/-- **Auxiliary localization lemma (not a transcription of Lemma 5.10(ii); cold Pro the source analysis).**
-Suffix form of the lower-visible-glue clause of Lemma 5.10(ii): if the concatenation
-`P_{0..k} D_{0..a} R` has a lower visible glue on `ℓ` than `P` (frozen `LowerVisibleGlueOnEll`), then the
-witness glue is not in the common prefix `P_{0..k} D_{0..a-1}` shared with `E = P_{0..k} D_{0..|D|-2}`:
-it is the junction glue `D_a R_0` or a glue of `R` (index `≥ k + a + 1`). -/
+/-- **Auxiliary localization lemma (not a transcription of Lemma 5.10(ii); cold Pro the source
+analysis).** Suffix form of the lower-visible-glue clause of Lemma 5.10(ii): if the concatenation
+`P_{0..k} D_{0..a} R` has a lower visible glue on `ℓ` than `P` (frozen `LowerVisibleGlueOnEll`),
+then the witness glue is not in the common prefix `P_{0..k} D_{0..a-1}` shared with `E = P_{0..k}
+D_{0..|D|-2}`: it is the junction glue `D_a R_0` or a glue of `R` (index `≥ k + a + 1`). -/
 theorem lowerVisible_suffix
     {S : System 2 Label} {m : ℕ+} {P D Rp : List (PTile Label)} {k a : ℕ}
     (hE : EnclosingBranch S m P k D)
@@ -143,22 +143,26 @@ theorem lowerVisible_suffix
     exact hvE.2.2 r hg (by omega) hx h1
 
 
-/-- Suffix-global form of "`Q` has a lower visible glue on `ℓ` than `P`": the witness glue of the *whole path*
-`Q`, visible relative to `Q`, has index `≥ base` (for `Q = P_{0..k} D_{0..a} R` and `base = k + a + 1`: the junction
-glue `D_a R_0` or a glue of `R`).  This is the REPAIR used for Lemma 5.10(ii) / Theorem 5.11, not the printed phrase
-"`R` has a lower visible glue": that one is `RHasLowerVisibleGlueOnEll` (visibility relative to `R`, junction
-excluded), which is false from the local data, see `Lemma510Local.local_counterexample`. -/
-def LowerVisibleGlueFrom (S : System 2 Label) (m : ℕ+) (base : ℕ) (Q P : List (PTile Label)) : Prop :=
+/-- Suffix-global form of "`Q` has a lower visible glue on `ℓ` than `P`": the witness glue of
+the *whole path* `Q`, visible relative to `Q`, has index `≥ base` (for `Q = P_{0..k} D_{0..a} R` and
+`base = k + a + 1`: the junction glue `D_a R_0` or a glue of `R`).  This is the REPAIR used for
+Lemma 5.10(ii) / Theorem 5.11, not the printed phrase "`R` has a lower visible glue": that one is
+`RHasLowerVisibleGlueOnEll` (visibility relative to `R`, junction excluded), which is false from the
+local data, see `Lemma510Local.local_counterexample`. -/
+def LowerVisibleGlueFrom (S : System 2 Label) (m : ℕ+) (base : ℕ) (Q P : List (PTile Label)) :
+    Prop :=
   ∃ r, base ≤ r ∧ VisibleGlueOn Q (ell2 S m) r ∧
     ∀ v, VisibleGlueOn P (ell2 S m) v → mid2 Q r 1 < mid2 P v 1
 
-/-- **Repaired form of MW17 Lemma 5.10(ii) (suffix-global; errata entry for Lemma 5.10(ii), id assigned by the
-controller; cold Pro the source analysis).**  As `lemma_5_10_plain`, but the lower visible glue on `ℓ` of the concatenation
-`P_{0..k} D_{0..a} R` is localized to the appended part (index `≥ k + a + 1`: the junction glue `D_a R_0` or a glue
-of `R`), visibility being relative to the whole concatenation.  This is NOT the printed clause "`R` has a lower
-visible glue on `ℓ` than `P`" (strict-local: a glue internal to `R`, visible relative to `R`), which is
-`lemma_5_10_printed` (provable only vacuously) and is false from the local data (`Lemma510Local.local_counterexample`).
-It is what the proof mechanism of Lemma 5.10 gives and what the blocking argument of Theorem 5.11 uses. -/
+/-- **Repaired form of MW17 Lemma 5.10(ii) (suffix-global; errata entry for Lemma 5.10(ii), id
+assigned by the controller; cold Pro the source analysis).**  As `lemma_5_10_plain`, but the lower
+visible glue on `ℓ` of the concatenation `P_{0..k} D_{0..a} R` is localized to the appended part
+(index `≥ k + a + 1`: the junction glue `D_a R_0` or a glue of `R`), visibility being relative to
+the whole concatenation.  This is NOT the printed clause "`R` has a lower visible glue on `ℓ` than
+`P`" (strict-local: a glue internal to `R`, visible relative to `R`), which is `lemma_5_10_printed`
+(provable only vacuously) and is false from the local data (`Lemma510Local.local_counterexample`).
+It is what the proof mechanism of Lemma 5.10 gives and what the blocking argument of Theorem 5.11
+uses. -/
 theorem lemma_5_10_suffix
     (S : Tile.ATAM.System 2 Label) (htemp : S.TemperatureOne)
     (N : ℕ) (hN : 20 * (S.tileSet.card + 1) ≤ N) (m : ℕ+)
@@ -222,23 +226,26 @@ theorem thm_5_11_suffix
     · exact Or.inl h
     · exact Or.inr (lowerVisible_suffix hE hS ha h)
 
-/-- The printed clause of Lemma 5.10(ii), second alternative: "`R` has a lower visible glue on `ℓ` than `P`", read
-literally with the conventions of Section 2.3 and Definition 5.1 (cold Pro the source analysis): the glues of the path `R`
-are `glue(R_s R_{s+1})` (the junction `glue(D_a R_0)` is not one of them) and visibility is relative to `R`. -/
+/-- The printed clause of Lemma 5.10(ii), second alternative: "`R` has a lower visible glue on `ℓ`
+than `P`", read literally with the conventions of Section 2.3 and Definition 5.1 (cold Pro the
+source analysis): the glues of the path `R` are `glue(R_s R_{s+1})` (the junction `glue(D_a R_0)` is
+not one of them) and visibility is relative to `R`. -/
 def RHasLowerVisibleGlueOnEll (S : System 2 Label) (m : ℕ+) (Rp P : List (PTile Label)) : Prop :=
   ∃ r, VisibleGlueOn Rp (ell2 S m) r ∧
     ∀ v, VisibleGlueOn P (ell2 S m) v → mid2 Rp r 1 < mid2 P v 1
 
 /-- **MW17 Lemma 5.10, printed clause (ii) (strict-local).**  Conclusion 2(ii) is
-`¬ Visible (P_{0..k} D_{0..a} R) k ∨ "R has a lower visible glue on ℓ than P"` with the latter read as
-`RHasLowerVisibleGlueOnEll S m R P`.
+`¬ Visible (P_{0..k} D_{0..a} R) k ∨ "R has a lower visible glue on ℓ than P"` with the latter read
+as `RHasLowerVisibleGlueOnEll S m R P`.
 
-NOT CONTENT.  This statement is provable here only vacuously: the hypotheses of Lemma 5.10 (`S` temperature one,
-`N ≥ 20(|U|+1)`, `ShapeFacts`) are contradictory by `MW17.Final.shapeFacts_false_of_wide_threshold` (Lemma 5.10 is a step of
-the proof by contradiction of Theorem 6.1), so it follows by `False.elim` and carries no geometric information.
-The clause is false from the local data alone: `Lemma510Local.local_counterexample` (a one-tile-type, `m = 1`
-configuration, cold Pro the source analysis section Q3) satisfies the local data of conclusion 2 with the strict-local clause
-failing.  The repaired statements proved with content are `lemma_5_10_suffix` and `thm_5_11_suffix`. -/
+NOT CONTENT.  This statement is provable here only vacuously: the hypotheses of Lemma 5.10 (`S`
+temperature one, `N ≥ 20(|U|+1)`, `ShapeFacts`) are contradictory by
+`MW17.Final.shapeFacts_false_of_wide_threshold` (Lemma 5.10 is a step of the proof by contradiction
+of Theorem 6.1), so it follows by `False.elim` and carries no geometric information. The clause is
+false from the local data alone: `Lemma510Local.local_counterexample` (a one-tile-type, `m = 1`
+configuration, cold Pro the source analysis section Q3) satisfies the local data of conclusion 2
+with the strict-local clause failing.  The repaired statements proved with content are
+`lemma_5_10_suffix` and `thm_5_11_suffix`. -/
 theorem lemma_5_10_printed
     (S : Tile.ATAM.System 2 Label) (htemp : S.TemperatureOne)
     (N : ℕ) (hN : 20 * (S.tileSet.card + 1) ≤ N) (m : ℕ+)

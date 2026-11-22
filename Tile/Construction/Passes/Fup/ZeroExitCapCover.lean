@@ -32,7 +32,8 @@ theorem fupZero_column_place (root : Dispatch.Root)
     (root.fupFrame 0).place (Position.translate offset point) =
       (root.phaseFrame phase.val).place
         (Position.translate offset (Position.translate (pos 0 17 0) point)) := by
-  rw [Tile.Construction.Passes.Fup.ZeroStopGeometry.fupZero_place_from_last_cbp root phase lastPhase]
+  rw [Tile.Construction.Passes.Fup.ZeroStopGeometry.fupZero_place_from_last_cbp root phase
+      lastPhase]
   congr 1
   funext axis
   simp [Position.translate]
@@ -70,7 +71,8 @@ theorem fupZero_exit_cap_sites (root : Dispatch.Root)
   have positive : 0 < (root.phaseWord phase.val).bits.length :=
     lt_of_le_of_lt (Nat.zero_le _) exit.column.isLt
   have transfer : ∀ q : Position 3,
-      q ∈ (Tile.Construction.Passes.Out.BtermLiftJ.bodyM ((root.phaseWord phase.val).bits.length-1)).map Prod.fst →
+      q ∈ (Tile.Construction.Passes.Out.BtermLiftJ.bodyM
+          ((root.phaseWord phase.val).bits.length-1)).map Prod.fst →
       ∀ site : Position 3, site = (root.phaseFrame phase.val).place q →
       site ∈ exit.returnMoves.map (fun move => (root.phaseFrame phase.val).place move.1) := by
     intro q member site siteEq
@@ -145,8 +147,10 @@ source retained by the actual current entry's EdgeData. -/
 namespace Tile.Construction.Passes.Fup.ZeroExitCapCover
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
 open Tile.Construction.Passes.Out.OutgoingSource
 
 noncomputable section

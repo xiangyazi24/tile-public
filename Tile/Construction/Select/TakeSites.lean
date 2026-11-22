@@ -60,7 +60,8 @@ theorem site_decomp (n k : ℕ) (hk : k < 4 * n * n) :
     · exact h
   have hq : k / n < 4 * n := (Nat.div_lt_iff_lt_mul hn).2 (by nlinarith)
   have hq4 : k / n / 4 < n := (Nat.div_lt_iff_lt_mul (by norm_num)).2 (by linarith)
-  refine ⟨k / n / 4 + 1, k / n % 4, k % n, Nat.le_add_left _ _, Nat.succ_le_of_lt hq4, Nat.mod_lt _ (by norm_num),
+  refine ⟨k / n / 4 + 1, k / n % 4, k % n, Nat.le_add_left _ _, Nat.succ_le_of_lt hq4,
+      Nat.mod_lt _ (by norm_num),
     Nat.mod_lt _ hn, ?_⟩
   have h1 := Nat.div_add_mod k n
   have h2 := Nat.div_add_mod (k / n) 4

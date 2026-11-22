@@ -23,16 +23,23 @@ set_option autoImplicit false
 namespace Tile.Construction.Tower.Sites
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
 open Tile.ATAM.System
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource
 open Classical
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 /-! ## A dependency rank -/
 
@@ -243,7 +250,8 @@ def st : (i : ℕ) → {s : S.State // P.Inv i s}
 
 theorem st_succ_pos {i : ℕ} (h : ∃ v, P.k v = i) :
     (P.st (i+1)).1 = S.attachState (P.st i).1 (P.node (Classical.choose h)).position
-      (P.node (Classical.choose h)).tile (P.canAttach_of_inv (P.st i).2 (Classical.choose_spec h)) := by
+      (P.node (Classical.choose h)).tile (P.canAttach_of_inv (P.st i).2
+          (Classical.choose_spec h)) := by
   show (P.next i (P.st i)).1 = _
   unfold next
   rw [dif_pos h]
@@ -447,7 +455,8 @@ theorem siteEdge_wf : WellFounded T.SiteEdge :=
 
 theorem siteEdge_finite (y : T.Site) : Set.Finite {x | Relation.TransGen T.SiteEdge x y} := by
   apply ((T.chronology_finite y.1).preimage Subtype.val_injective.injOn).subset
-  have hl : ∀ {a b : T.Site}, Relation.TransGen T.SiteEdge a b → Relation.TransGen T.Edge a.1 b.1 := by
+  have hl : ∀ {a b : T.Site}, Relation.TransGen T.SiteEdge a b →
+      Relation.TransGen T.Edge a.1 b.1 := by
     intro a b h
     induction h with
     | single h => exact .single h
@@ -556,7 +565,8 @@ theorem finish_cells (p : Position 3) (t : TileType 3 (GluePort String)) :
   · intro h
     rw [T.hfinish] at h
     obtain ⟨n,hn⟩ := (T.chain.toOmegaChain.limit_eq_some_iff p t).mp h
-    rcases Tile.Construction.Tower.KeptHistory.seed_or_occurrence (T.cs n).history hn with hs | ⟨o,ho,ht⟩
+    rcases Tile.Construction.Tower.KeptHistory.seed_or_occurrence (T.cs n).history hn with
+        hs | ⟨o,ho,ht⟩
     · left; rw [seedState_raw]; exact hs
     · right
       let v : T.Site := ⟨p,⟨n,o,ho⟩⟩

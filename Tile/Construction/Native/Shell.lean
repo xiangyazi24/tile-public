@@ -44,8 +44,8 @@ public import Tile.Construction.Prefix.ReaderChainMaterial
 # The static shell of the native `R5Params` (BOARD P2, M1.1; an earlier analysis)
 
 This file supplies every **non-family** field of
-`Tile.Construction.Model.ServiceModel.R5Params D.simulator (TileType 2 (GluePort code.Label)) D.n (r5C D.n) (r5M D.n)`
-for an actual code-indexed `D : R5CodeData`, at every size `D.n`, leaving the
+`Tile.Construction.Model.ServiceModel.R5Params D.simulator (TileType 2 (GluePort code.Label)) D.n
+(r5C D.n) (r5M D.n)` for an actual code-indexed `D : R5CodeData`, at every size `D.n`, leaving the
 families `fam` (M1.2–M1.4 program transports) a parameter.  No `n = 1` file and
 no `r5System` file is used.
 

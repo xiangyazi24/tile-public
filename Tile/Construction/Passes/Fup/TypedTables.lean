@@ -31,11 +31,12 @@ import all Init.GetElem
 # The pass-`0` FUP route tables from the generator
 
 A route table entry is a cell and a stock row.  The cells are the moves of the typed pieces in table
-order (`Tile.Construction.Passes.Lift.Lift1J.stationL` for the stations, `Tile.Construction.Passes.Lift.Lift1RouteJ.TR`, `LoR`, `WR`, `HR` for the route),
-in the table's frame.  The row of a tile is its first occurrence in the serial pass (`rowOf`: the
-generator's `Stock.index`), i.e. its first index in `Tile.Construction.Passes.Fup.TypedFamily.templates0`, which is itself built
-from the same pieces.  So every entry is linked to its template by a lemma (`rowOf_link`), with no
-table compared against the stock.
+order (`Tile.Construction.Passes.Lift.Lift1J.stationL` for the stations,
+`Tile.Construction.Passes.Lift.Lift1RouteJ.TR`, `LoR`, `WR`, `HR` for the route), in the table's
+frame.  The row of a tile is its first occurrence in the serial pass (`rowOf`: the generator's
+`Stock.index`), i.e. its first index in `Tile.Construction.Passes.Fup.TypedFamily.templates0`, which
+is itself built from the same pieces.  So every entry is linked to its template by a lemma
+(`rowOf_link`), with no table compared against the stock.
 
 Cost rule: `rowOf` is never evaluated at a concrete tile.  A row numeral a consumer needs is an
 offset lemma, proved from the piece positions in a duplicate-free `templates0`, never by evaluation.
@@ -49,7 +50,8 @@ open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace
 open Tile.Construction.Passes.Lift.Lift1J (Parity relabel stationL MoveL)
 open Tile.Construction.Passes.Lift.Lift1RouteJ (TR LoR WR HR MoveR)
 open Tile.Construction.Passes.Fup.TemplateTables (FLab stL rtL)
-open Tile.Construction.Passes.Fup.TypedFamily (templates0 templatesP stationTiles routeTiles tileBitDep faces)
+open Tile.Construction.Passes.Fup.TypedFamily (templates0 templatesP stationTiles routeTiles
+    tileBitDep faces)
 
 /-! ## Rows -/
 
@@ -75,7 +77,8 @@ def entOf {α : Type} (dx : ℤ) (g : α → FLab) (m : Position 3 × PhysicalTi
   (m.1 0 + dx, m.1 1, m.1 2, rowOf (relabel g m.2))
 
 /-- Station `b` of parity `p`. -/
-def stationT (p : Parity) (b : Bool) : List (ℤ × ℤ × ℤ × ℕ) := (stationL p b b).map (entOf 0 (stL p b))
+def stationT (p : Parity) (b : Bool) : List (ℤ × ℤ × ℤ × ℕ) :=
+    (stationL p b b).map (entOf 0 (stL p b))
 
 /-- The route's tail (`first`), in its station's frame. -/
 def firstT (p : Parity) : List (ℤ × ℤ × ℤ × ℕ) := TR.map (entOf (-31) (rtL p))
@@ -96,13 +99,15 @@ theorem mem_templatesP_station0 (p : Parity) (m : MoveL)
     (List.mem_map_of_mem (f := fun m => relabel (stL p false) m.2) hm)))
 
 theorem mem_templatesP_route (p : Parity) (m : MoveR)
-    (hm : m ∈ TR ++ LoR true ++ WR ++ LoR false ++ HR) : faces (relabel (rtL p) m.2) ∈ templatesP p := by
+    (hm : m ∈ TR ++ LoR true ++ WR ++ LoR false ++ HR) : faces (relabel (rtL p) m.2) ∈
+        templatesP p := by
   unfold templatesP routeTiles
   exact List.mem_map_of_mem (List.mem_append_right _
     (List.mem_map_of_mem (f := fun m => relabel (rtL p) m.2) hm))
 
-/-- Station `1` is station `0` except for its bit-dependent tiles: each of its tiles is bit-dependent or
-has the faces of a tile of station `0` (one check per parity over the two parameter-free stations). -/
+/-- Station `1` is station `0` except for its bit-dependent tiles: each of its tiles is
+bit-dependent or has the faces of a tile of station `0` (one check per parity over the two
+parameter-free stations). -/
 def station1B (p : Parity) : Bool :=
   (stationTiles p true).all fun t =>
     tileBitDep t || (stationTiles p false).any fun u => decide (faces u = faces t)
@@ -129,7 +134,8 @@ theorem mem_templatesP_station1 (p : Parity) (m : MoveL)
     rw [← of_decide_eq_true he]
     exact List.mem_map_of_mem (List.mem_append_left _ (List.mem_append_left _ hu))
 
-theorem mem_templates0_of {p : Parity} {r : List (Option FLab)} (h : r ∈ templatesP p) : r ∈ templates0 := by
+theorem mem_templates0_of {p : Parity} {r : List (Option FLab)} (h : r ∈ templatesP p) : r ∈
+    templates0 := by
   unfold templates0
   cases p
   · exact List.mem_append_left _ h
@@ -155,7 +161,8 @@ theorem stationT_link (p : Parity) (b : Bool) (e : ℤ × ℤ × ℤ × ℕ) (he
   exact ⟨m, hm, rfl, rowOf_link _ (stationT_mem p b m hm)⟩
 
 theorem firstT_link (p : Parity) (e : ℤ × ℤ × ℤ × ℕ) (he : e ∈ firstT p) :
-    ∃ m ∈ TR, e = entOf (-31) (rtL p) m ∧ templates0[e.2.2.2]? = some (faces (relabel (rtL p) m.2)) := by
+    ∃ m ∈ TR, e = entOf (-31) (rtL p) m ∧ templates0[e.2.2.2]? =
+        some (faces (relabel (rtL p) m.2)) := by
   obtain ⟨m, hm, rfl⟩ := List.mem_map.mp he
   refine ⟨m, hm, rfl, rowOf_link _ (route_mem p m ?_)⟩
   simp only [List.mem_append]
@@ -170,7 +177,8 @@ theorem segT_link (p : Parity) (east : Bool) (e : ℤ × ℤ × ℤ × ℕ) (he 
   cases east <;> rcases hm with hm | hm <;> simp [hm]
 
 theorem headT_link (p : Parity) (e : ℤ × ℤ × ℤ × ℕ) (he : e ∈ headT p) :
-    ∃ m ∈ HR, e = entOf 1 (rtL p) m ∧ templates0[e.2.2.2]? = some (faces (relabel (rtL p) m.2)) := by
+    ∃ m ∈ HR, e = entOf 1 (rtL p) m ∧ templates0[e.2.2.2]? =
+        some (faces (relabel (rtL p) m.2)) := by
   obtain ⟨m, hm, rfl⟩ := List.mem_map.mp he
   refine ⟨m, hm, rfl, rowOf_link _ (route_mem p m ?_)⟩
   simp only [List.mem_append]

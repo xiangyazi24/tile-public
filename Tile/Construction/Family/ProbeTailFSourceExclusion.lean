@@ -45,7 +45,8 @@ theorem SourceOK.framed_ne {H : List String} {s : String} (hs : SourceOK H s)
   rcases hs with hs | ⟨hu, hn⟩
   · have hn := (hs.append (Tile.Construction.Frames.Frozen.suffix j)).not_headIn
     have hm : HeadIn H (Tile.Construction.Frames.Frozen.label k l) :=
-      Tile.Construction.Family.ProbeTailOwnStrings.HeadIn.append hc (Tile.Construction.Frames.Frozen.suffix k)
+      Tile.Construction.Family.ProbeTailOwnStrings.HeadIn.append hc
+          (Tile.Construction.Frames.Frozen.suffix k)
     intro he
     apply hn
     change HeadIn H (Tile.Construction.Frames.Frozen.label j s)
@@ -57,7 +58,8 @@ theorem SourceOK.framed_ne {H : List String} {s : String} (hs : SourceOK H s)
 source and outer tags normalized together. -/
 theorem render_ne {H : List String} (g : FGlue) (hg : SourceOK H g.1)
     (j k : Fin 4) (l : String) (hl : Closed l) (hc : HeadIn H l) :
-    render ((FrameAction.standard String).rotLabel j g) ≠ Tile.Construction.Frames.Frozen.label k l := by
+    render ((FrameAction.standard String).rotLabel j g) ≠
+        Tile.Construction.Frames.Frozen.label k l := by
   rw [render_rotLabel]
   exact hg.framed_ne (g.2 + j) k l hl hc
 
@@ -67,10 +69,13 @@ theorem source_ok_of_components (H : List String)
     (htrv : Tile.Construction.Travel.TrvFamily.trvFamily.FaceLabelsIn (fun _ s => SourceOK H s))
     (hdly : Tile.Construction.Passes.Delay.Inventory.delayFamily.FaceLabelsIn
       (fun _ a => SourceOK H (Tile.Construction.Family.F0DelayTagged.taggedSpell a).1))
-    (hlft : Tile.Construction.Passes.Lift.CopyFamily.lftFamily.FaceLabelsIn (fun _ s => SourceOK H s))
-    (htdm : Tile.Construction.Passes.Tdm.PassFamily.componentFamily.FaceLabelsIn (fun _ s => SourceOK H s))
+    (hlft : Tile.Construction.Passes.Lift.CopyFamily.lftFamily.FaceLabelsIn
+        (fun _ s => SourceOK H s))
+    (htdm : Tile.Construction.Passes.Tdm.PassFamily.componentFamily.FaceLabelsIn
+        (fun _ s => SourceOK H s))
     (htdn : Tile.Construction.Family.F0Tdn.componentFamily.FaceLabelsIn (fun _ s => SourceOK H s))
-    (d : Direction 3) (g : FGlue) (hg : Tile.Construction.Labels.LabelOwnershipR1F.sourceAllows d g) :
+    (d : Direction 3) (g : FGlue) (hg : Tile.Construction.Labels.LabelOwnershipR1F.sourceAllows d
+        g) :
     SourceOK H g.1 := by
   rcases hg with (((⟨i, s, hf, rfl⟩ | ⟨i, a, hf, rfl⟩) | ⟨i, s, hf, rfl⟩) |
     ⟨i, s, hf, rfl⟩) | ⟨i, s, hf, rfl⟩
@@ -84,7 +89,8 @@ theorem source_ok_of_components (H : List String)
 theorem baseAllows_excludes (H : List String)
     (hs : ∀ d g, Tile.Construction.Labels.LabelOwnershipR1F.sourceAllows d g → SourceOK H g.1)
     (j k : Fin 4) (d : Direction 3) (l : String) (hl : Closed l) (hc : HeadIn H l) :
-    ¬ Tile.Construction.Labels.LabelOwnershipR1F.baseAllows j d (Tile.Construction.Frames.Frozen.label k l) := by
+    ¬ Tile.Construction.Labels.LabelOwnershipR1F.baseAllows j d
+        (Tile.Construction.Frames.Frozen.label k l) := by
   rintro ⟨g, hg, he⟩
   exact render_ne g (hs _ g hg) j k l hl hc he
 

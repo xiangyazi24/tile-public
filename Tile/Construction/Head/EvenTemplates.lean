@@ -16,10 +16,11 @@ public import Tile.Construction.Chain.Templates
 `Tile.Construction.Native.WritersFull.evenTemplates` (the source analysis) is the home map that
 `Tile.Construction.Model.Witness.R5Residuals.home_interfaces` must use instead of `passTemplates`
 (`R5HomeCollisionParent.anchorCoreExists_of_even`).  `Tile.Construction.Native.WritersFull`
-itself transitively imports `Tile.Construction.Model.Witness` (through `Tile.Construction.Native.Writers` /
-`Tile.Construction.Native.RegionShallow` → `Tile.Construction.Chain.RegionOwned` → `Tile.Construction.Intake.Lane` → `R5WorldProducer` →
-`R5BlockNear` → `Tile.Construction.Model.Witness`), so `Tile.Construction.Model.Witness` cannot import
-`Tile.Construction.Native.WritersFull` directly without a cycle.
+itself transitively imports `Tile.Construction.Model.Witness` (through
+`Tile.Construction.Native.Writers` / `Tile.Construction.Native.RegionShallow` →
+`Tile.Construction.Chain.RegionOwned` → `Tile.Construction.Intake.Lane` → `R5WorldProducer` →
+`R5BlockNear` → `Tile.Construction.Model.Witness`), so `Tile.Construction.Model.Witness` cannot
+import `Tile.Construction.Native.WritersFull` directly without a cycle.
 
 This file carries exactly the three declarations `evenTemplates` needs
 (`IsFinal`, `tdnEven`, `evenTemplates` itself) on the small import path that

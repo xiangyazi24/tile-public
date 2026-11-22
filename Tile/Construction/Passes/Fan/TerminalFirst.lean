@@ -18,7 +18,8 @@ namespace Tile.Construction.Passes.Fan.TerminalFirst
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
 open Tile.Construction.Passes.Fan.Core Tile.Construction.Passes.Fan.StructuralMachine
 open Tile.Construction.Passes.Fan.StructuralReader Tile.Construction.Passes.Fan.Station
-open Tile.Construction.Passes.Fan.TerminalFirstReceivers Tile.Construction.Passes.Fan.TerminalFirstExclusion
+open Tile.Construction.Passes.Fan.TerminalFirstReceivers
+open Tile.Construction.Passes.Fan.TerminalFirstExclusion
 open Tile.Construction.Passes.Fan.StructuralStore
 open Tile.Construction.Passes.Fan.StructuralRouteRoles
 open Tile.Construction.Passes.Fan.StructuralCanonicalInventory
@@ -69,7 +70,8 @@ theorem station_fibre (p : Parity) (s : State) (b : Bool) :
   · intro ht
     have he := Finset.mem_singleton.mp ht
     subst t
-    exact ⟨next_mem_station p s b,by cases p <;> simp [nextMove,rawNextMove,receiveDir,port,tile2,xp,xm,zp]⟩
+    exact ⟨next_mem_station p s b,by cases p <;> simp [nextMove,rawNextMove,receiveDir,port,tile2,
+        xp,xm,zp]⟩
 
 /-- Shared launchers and release routes cannot receive the first terminal interior port. -/
 private theorem canonical_fibre (p : Parity) (s : State) (b : Bool) :
@@ -120,7 +122,8 @@ private theorem first_localStep (S : System 3 Label)
   refine ⟨?_,hfresh,?_,?_⟩
   · funext a
     cases p <;> fin_cases a <;>
-      simp [terminalMove,nextMove,storeX,out,nbr,Position.translate,Direction.step,AxisSign.coefficient,xp,zm,pos] <;> omega
+      simp [terminalMove,nextMove,storeX,out,nbr,Position.translate,Direction.step,
+          AxisSign.coefficient,xp,zm,pos] <;> omega
   · apply Tile.Construction.Passes.Fan.ExcursionExit.indexedIncoming_of_fibre S hstock hpos
       _ _ (out p) (.north (port p s b))
     · cases p <;> simp [terminalMove,terminalTile,out,port,tile2,ym,xp,zm]
@@ -134,7 +137,8 @@ private theorem first_localStep (S : System 3 Label)
       have hprev : nbr (terminalMove p s b).1 ym = (storeBridge p s b).1 := by
         funext a
         fin_cases a <;>
-          simp [terminalMove,storeBridge,nbr,Position.translate,Direction.step,AxisSign.coefficient,ym,pos] <;> omega
+          simp [terminalMove,storeBridge,nbr,Position.translate,Direction.step,AxisSign.coefficient,
+              ym,pos] <;> omega
       exact hprev.symm ▸ hback
     · right
       rw [indexedIncoming_eq_incomingTiles S _ (canonicalIndex_checkB _)]

@@ -54,17 +54,20 @@ theorem source_sound :
 and requires the source label with exactly that frame's suffix. -/
 def allows (j : Fin 4) (e : Direction 3) (l : String) : Prop :=
   ∃ s, sourceAllows
-      ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow j.val)).symm e) s ∧
+      ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow
+          j.val)).symm e) s ∧
     l = Tile.Construction.Frames.Frozen.label j s
 
 /-- All source-generated frame images satisfy the rotated constructor grammar. -/
 theorem frame_sound (j : Fin 4) :
     (Tile.Construction.Frames.FrozenFamilies.frame .q6estitch j).FaceLabelsIn (allows j) := by
   intro i e l h
-  change Tile.Construction.Frames.Frozen.tile j (Tile.Construction.Prefix.Stitch.family.gen i) e = some l at h
+  change Tile.Construction.Frames.Frozen.tile j (Tile.Construction.Prefix.Stitch.family.gen i) e =
+      some l at h
   rw [Tile.Construction.Frames.Frozen.tile_apply] at h
   cases hs : Tile.Construction.Prefix.Stitch.family.gen i
-      ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow j.val)).symm e) with
+      ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow
+          j.val)).symm e) with
   | none => simp [hs] at h
   | some s =>
     have hl : Tile.Construction.Frames.Frozen.label j s = l := by simpa [hs] using h
@@ -73,7 +76,8 @@ theorem frame_sound (j : Fin 4) :
 /-- The installed family uses the direct structural source at frame zero and
 its physical frame images at frames one through three. -/
 theorem installed_sound (j : Fin 4) :
-    (Tile.Construction.Labels.Inventory.r5Inventory.family (.q6eStitch j)).FaceLabelsIn (allows j) := by
+    (Tile.Construction.Labels.Inventory.r5Inventory.family (.q6eStitch j)).FaceLabelsIn
+        (allows j) := by
   change (if j.val = 0 then Tile.Construction.Prefix.Stitch.family
     else Tile.Construction.Frames.FrozenFamilies.frame .q6estitch j).FaceLabelsIn (allows j)
   by_cases hj : j.val = 0
@@ -82,7 +86,8 @@ theorem installed_sound (j : Fin 4) :
     intro i e l h
     have h0 := frame_sound (0 : Fin 4) i e l
     apply h0
-    simpa [Tile.Construction.Frames.FrozenFamilies.frame, Tile.Construction.Frames.FrozenFamilies.source,
+    simpa [Tile.Construction.Frames.FrozenFamilies.frame,
+        Tile.Construction.Frames.FrozenFamilies.source,
       Tile.Construction.Frames.Frozen.family_gen_zero] using h
   · simpa [hj] using frame_sound j
 

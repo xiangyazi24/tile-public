@@ -17,7 +17,8 @@ component is excluded using source constructors and label namespaces. -/
 set_option autoImplicit false
 namespace Tile.Construction.FrameZero.Lo3
 open Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Spelling
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.PrefixStructuralReader
+open Tile.Construction.Prefix.Spelling
 
 /-- The unframed source union has exactly the odd station's LU receiver at LO3.
 This is unconditional in both the source state and the arbitrary read bit. -/

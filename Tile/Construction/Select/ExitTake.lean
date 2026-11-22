@@ -76,7 +76,8 @@ theorem run_active (D : Data) (opts : Nat → Bool → List (Bool × Nat)) (acti
     intro ps nodes h n hn k hk out events t hp
     have hh : nodes.all (guardB ps) = true ∧
         (nodes.all (localB opts active ps edge bs.isEmpty b) = true ∧
-        runCheck opts active edge (tails ps) bs (nextLevel opts ps edge bs.isEmpty b nodes) = true) := by
+        runCheck opts active edge (tails ps) bs (nextLevel opts ps edge bs.isEmpty b nodes) =
+            true) := by
       simpa only [runCheck,Bool.and_eq_true] using h
     have hl := local_sound (List.all_eq_true.mp hh.2.1 n hn)
     cases k with
@@ -97,10 +98,13 @@ theorem run_active (D : Data) (opts : Nat → Bool → List (Bool × Nat)) (acti
 theorem terminal_active (D : Data) (ct : SelCode) (start : Nat)
     (hTree : Tile.Construction.Select.TraceTable.TreeOK D)
     (hCheck : prefixLocalCheck D ct start = true) :
-    ∀ x ∈ ct, x.1.1 = phFin → ∀ k, k < (encF Tile.Construction.Passes.Out.CarriedWord.Sym.E).length → ∀ out events t,
-      EffectPath D namedTakeB x.2 ((encF Tile.Construction.Passes.Out.CarriedWord.Sym.E).take k) out events t →
+    ∀ x ∈ ct, x.1.1 = phFin → ∀ k, k <
+        (encF Tile.Construction.Passes.Out.CarriedWord.Sym.E).length → ∀ out events t,
+      EffectPath D namedTakeB x.2 ((encF Tile.Construction.Passes.Out.CarriedWord.Sym.E).take k) out
+          events t →
       4 ≤ D.keyOf t := by
-  let opts := Tile.Construction.Select.TraceTable.optsT (Tile.Construction.Select.TraceTable.recTree D)
+  let opts := Tile.Construction.Select.TraceTable.optsT
+      (Tile.Construction.Select.TraceTable.recTree D)
   let active := activeT D (Tile.Construction.Select.TraceTable.recTree D)
   have hOpts : ∀ s b, D.opts s b = opts s b :=
     fun s b => (Tile.Construction.Select.TraceTable.optsT_eq D hTree s b).symm
@@ -112,7 +116,8 @@ theorem terminal_active (D : Data) (ct : SelCode) (start : Nat)
   have hn : ¬ x.1.1 ≠ phFin := fun hne => hne hp
   simp only [hn,decide_false,Bool.false_or] at h
   have := run_active D opts active namedTakeB hOpts _ _ [initial (singletonPlans terminalPlan) x.2]
-    h (initial (singletonPlans terminalPlan) x.2) (List.mem_singleton_self _) k hk out events t hpath
+    h (initial (singletonPlans terminalPlan) x.2) (List.mem_singleton_self _) k hk out events t
+        hpath
   exact ((hActive t).mp this).2
 
 /-- The four installed even tables pass the local check. -/
@@ -135,9 +140,12 @@ theorem treeOK_even (i : Fin 4) :
 /-! ## 2. A body run, its successor code and its TAKE events -/
 
 /-- A step that sets `taken` is a semantic TAKE: its fifth event bit is true. -/
-theorem take_event {q : Tile.Construction.Passes.Out.CarriedWord.SState} {s s' : Tile.Construction.Passes.Out.CarriedWord.Sym}
-    {a : Tile.Construction.Encoding.SelectionAutomaton.Act} {r : Tile.Construction.Passes.Out.CarriedWord.SState}
-    (h : Tile.Construction.Passes.Out.CarriedWord.selectStep (fun _ => a) q s = some (s',r)) (hr : r.taken.isSome = true)
+theorem take_event {q : Tile.Construction.Passes.Out.CarriedWord.SState}
+    {s s' : Tile.Construction.Passes.Out.CarriedWord.Sym}
+    {a : Tile.Construction.Encoding.SelectionAutomaton.Act}
+        {r : Tile.Construction.Passes.Out.CarriedWord.SState}
+    (h : Tile.Construction.Passes.Out.CarriedWord.selectStep (fun _ => a) q s = some (s',r))
+        (hr : r.taken.isSome = true)
     (hq : q.taken.isSome = false) :
     true ∈ expectedEvents (sig q) s a (encF s).length := by
   rcases q with ⟨b0,live,first,ord,taken⟩
@@ -148,13 +156,15 @@ theorem take_event {q : Tile.Construction.Passes.Out.CarriedWord.SState} {s s' :
     | flag m e t =>
       cases live with
       | false =>
-        simp only [Tile.Construction.Passes.Out.CarriedWord.selectStep,Bool.false_eq_true,↓reduceIte,Option.some.injEq,
+        simp only [Tile.Construction.Passes.Out.CarriedWord.selectStep,Bool.false_eq_true,
+            ↓reduceIte,Option.some.injEq,
           Prod.mk.injEq] at h
         rw [← h.2] at hr
         simp at hr
       | true =>
         cases m <;> cases a <;>
-          simp only [Tile.Construction.Passes.Out.CarriedWord.selectStep,Tile.Construction.Passes.Out.CarriedWord.selMark,↓reduceIte,Option.map_some,
+          simp only [Tile.Construction.Passes.Out.CarriedWord.selectStep,
+              Tile.Construction.Passes.Out.CarriedWord.selMark,↓reduceIte,Option.map_some,
             Option.map_none,reduceCtorEq,Option.some.injEq,Prod.mk.injEq] at h
         all_goals obtain ⟨-,rfl⟩ := h
         all_goals first
@@ -163,15 +173,18 @@ theorem take_event {q : Tile.Construction.Passes.Out.CarriedWord.SState} {s s' :
              · cases e <;> cases t <;> decide
              · simp [semanticTake,sig,isTake])
     | B star dag =>
-      simp only [Tile.Construction.Passes.Out.CarriedWord.selectStep,Option.some.injEq,Prod.mk.injEq] at h
+      simp only [Tile.Construction.Passes.Out.CarriedWord.selectStep,Option.some.injEq,
+          Prod.mk.injEq] at h
       rw [← h.2] at hr
       simp at hr
     | SEG l =>
-      simp only [Tile.Construction.Passes.Out.CarriedWord.selectStep,Option.some.injEq,Prod.mk.injEq] at h
+      simp only [Tile.Construction.Passes.Out.CarriedWord.selectStep,Option.some.injEq,
+          Prod.mk.injEq] at h
       rw [← h.2] at hr
       simp at hr
     | _ =>
-      simp only [Tile.Construction.Passes.Out.CarriedWord.selectStep,Option.some.injEq,Prod.mk.injEq] at h
+      simp only [Tile.Construction.Passes.Out.CarriedWord.selectStep,Option.some.injEq,
+          Prod.mk.injEq] at h
       rw [← h.2] at hr
       simp at hr
 
@@ -179,11 +192,13 @@ theorem take_event {q : Tile.Construction.Passes.Out.CarriedWord.SState} {s s' :
 legal semantic successor; if that successor has taken, an event was true. -/
 theorem body_split (D : Data) (ct : SelCode) (start : Nat)
     (hFact : PrefixEffectFact D ct start) :
-    ∀ (body : List Tile.Construction.Passes.Out.CarriedWord.Sym) (p : Ph) (q : Tile.Construction.Passes.Out.CarriedWord.SState) (c : Nat),
+    ∀ (body : List Tile.Construction.Passes.Out.CarriedWord.Sym) (p : Ph)
+        (q : Tile.Construction.Passes.Out.CarriedWord.SState) (c : Nat),
       (∀ s ∈ body, s ∈ selAlphabetF) → PhRun p body → lookupCode ct (p,sig q) = some c →
       ∀ (rest out events : List Bool) (t : Nat),
         EffectPath D namedTakeB c (body.flatMap encF ++ rest) out events t →
-        ∃ (q' : Tile.Construction.Passes.Out.CarriedWord.SState) (u : Nat) (o₁ o₂ e₁ e₂ : List Bool),
+        ∃ (q' : Tile.Construction.Passes.Out.CarriedWord.SState) (u : Nat)
+            (o₁ o₂ e₁ e₂ : List Bool),
           out = o₁ ++ o₂ ∧ events = e₁ ++ e₂ ∧
           lookupCode ct (body.foldl phStep p,sig q') = some u ∧
           EffectPath D namedTakeB u rest o₂ e₂ t ∧
@@ -252,31 +267,38 @@ theorem evenData_wf (i : Fin 4) : (Tile.Construction.Family.Select.evenData i).W
   exact (Tile.Construction.Labels.SelExhaustion.tab i).base.wf
 
 theorem evenData_selEnd (i : Fin 4) :
-    (Tile.Construction.Family.Select.evenData i).selEndCheckB (evenCode i) (Tile.Construction.Labels.SelExhaustion.tab i).base.keyALIGN =
+    (Tile.Construction.Family.Select.evenData i).selEndCheckB (evenCode i)
+        (Tile.Construction.Labels.SelExhaustion.tab i).base.keyALIGN =
       true := by
   rw [← Tile.Construction.Select.WordTrace.tab_data i]
   exact (Tile.Construction.Labels.SelExhaustion.tab i).sel_end
 
-theorem evenData_liveKeys (i : Fin 4) : (Tile.Construction.Family.Select.evenData i).liveKeys = [0,1,2,3] :=
+theorem evenData_liveKeys (i : Fin 4) : (Tile.Construction.Family.Select.evenData i).liveKeys =
+    [0,1,2,3] :=
   (Tile.Construction.Passes.Cbp.Keys.liveKeyTables i false).2.2.2.1
 
 /-- **A live exit key on an encoded SELECT word was preceded by a semantic TAKE.**
 The path reads all but the last bit; the exit row reads the last bit. -/
 theorem exit_took (code : CanonicalTargetCode 2) (hcode : code.Valid) (i : Fin 4)
     (W : Nat) (v : List Bool) (p : Nat) (s : Fin 4)
-    (hEnc : Tile.Construction.Select.Payload.Encodes code hcode W v p s) (L : Nat) (hL : L + 1 = v.length)
+    (hEnc : Tile.Construction.Select.Payload.Encodes code hcode W v p s) (L : Nat)
+        (hL : L + 1 = v.length)
     (out events : List Bool) (u : Nat)
-    (hpath : EffectPath (Tile.Construction.Family.Select.evenData i) namedTakeB 3 (v.take L) out events u)
-    (r : Row) (hr : r ∈ (Tile.Construction.Family.Select.evenData i).rows) (hs : r.s = u) (hb : v[L]? = some r.b)
+    (hpath : EffectPath (Tile.Construction.Family.Select.evenData i) namedTakeB 3 (v.take L) out
+        events u)
+    (r : Row) (hr : r ∈ (Tile.Construction.Family.Select.evenData i).rows) (hs : r.s = u)
+        (hb : v[L]? = some r.b)
     (hlive : (Tile.Construction.Family.Select.evenData i).keyOf r.t < 4) :
     ∃ c : Nat, events[c]? = some true := by
   obtain ⟨_,dig,cb,probe,hfr,hw,hv⟩ := hEnc
   set cc := Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig cb probe
   set body := rowF cc (Tile.Construction.Passes.Out.CarriedWord.selInMarks (p,s))
-  have hv' : v = true :: (body ++ [Tile.Construction.Passes.Out.CarriedWord.Sym.E]).flatMap encF := by
+  have hv' : v = true :: (body ++ [Tile.Construction.Passes.Out.CarriedWord.Sym.E]).flatMap
+      encF := by
     rw [hv,Tile.Construction.Select.Payload.rowWord,render_eq_rowF]
     rfl
-  obtain ⟨hph,hfin⟩ := render_phRun cc hfr (Tile.Construction.Passes.Out.CarriedWord.selInMarks (p,s)) rfl
+  obtain ⟨hph,hfin⟩ := render_phRun cc hfr (Tile.Construction.Passes.Out.CarriedWord.selInMarks
+      (p,s)) rfl
   have halpha := rowF_sel cc (p,s)
   have hFact := prefixEffectFact_even i
   have hE : (encF Tile.Construction.Passes.Out.CarriedWord.Sym.E).length = 6 := rfl
@@ -288,7 +310,8 @@ theorem exit_took (code : CanonicalTargetCode 2) (hcode : code.Valid) (i : Fin 4
     rw [hv',hflat,List.length_cons,List.length_append,hE]; omega
   have hLv : L = 1 + ((body.flatMap encF).length + 5) := by omega
   have htake : v.take L =
-      true :: (body.flatMap encF ++ (encF Tile.Construction.Passes.Out.CarriedWord.Sym.E).take 5) := by
+      true :: (body.flatMap encF ++ (encF Tile.Construction.Passes.Out.CarriedWord.Sym.E).take
+          5) := by
     rw [hv',hflat,hLv,Nat.add_comm 1,List.take_succ_cons]
     congr 1
     rw [List.take_append,List.take_of_length_le (by omega),Nat.add_sub_cancel_left]
@@ -315,19 +338,24 @@ theorem exit_took (code : CanonicalTargetCode 2) (hcode : code.Valid) (i : Fin 4
       terminal_active _ _ _ (treeOK_even i) (prefixLocalCheck_even i) _ hx rfl 5
         (by rw [hE]; omega) o₂ e₂ u hE5
     have hfull : EffectPath (Tile.Construction.Family.Select.evenData i) namedTakeB u'
-        ((encF Tile.Construction.Passes.Out.CarriedWord.Sym.E).take 6) (o₂ ++ [r.bp]) (e₂ ++ [namedTakeB u r.b r.bp r.t])
+        ((encF Tile.Construction.Passes.Out.CarriedWord.Sym.E).take 6) (o₂ ++ [r.bp])
+            (e₂ ++ [namedTakeB u r.b r.bp r.t])
         r.t := by
-      have h6 : (encF Tile.Construction.Passes.Out.CarriedWord.Sym.E).take 6 = (encF Tile.Construction.Passes.Out.CarriedWord.Sym.E).take 5 ++ [r.b] := by
+      have h6 : (encF Tile.Construction.Passes.Out.CarriedWord.Sym.E).take 6 =
+          (encF Tile.Construction.Passes.Out.CarriedWord.Sym.E).take 5 ++ [r.b] := by
         rw [List.take_add_one,hlast,Option.toList_some]
       rw [h6]
       exact hE5.append (.cons u r.b [] [] [] r.t r hr hs rfl hku (.nil r.t))
     obtain ⟨hout,-⟩ := hFact.terminal_reverse _ hx rfl 6 (by rw [hE]) r.t _ _ hfull
-    have hfull' : EffectPath (Tile.Construction.Family.Select.evenData i) namedTakeB u' (encF Tile.Construction.Passes.Out.CarriedWord.Sym.E)
+    have hfull' : EffectPath (Tile.Construction.Family.Select.evenData i) namedTakeB u'
+        (encF Tile.Construction.Passes.Out.CarriedWord.Sym.E)
         (o₂ ++ [r.bp]) (e₂ ++ [namedTakeB u r.b r.bp r.t]) r.t := by
-      have : (encF Tile.Construction.Passes.Out.CarriedWord.Sym.E).take 6 = encF Tile.Construction.Passes.Out.CarriedWord.Sym.E := by
+      have : (encF Tile.Construction.Passes.Out.CarriedWord.Sym.E).take 6 =
+          encF Tile.Construction.Passes.Out.CarriedWord.Sym.E := by
         rw [← hE, List.take_length]
       rwa [this] at hfull
-    rw [show (encF Tile.Construction.Passes.Out.CarriedWord.Sym.E).take 6 = encF Tile.Construction.Passes.Out.CarriedWord.Sym.E by
+    rw [show (encF Tile.Construction.Passes.Out.CarriedWord.Sym.E).take 6 =
+        encF Tile.Construction.Passes.Out.CarriedWord.Sym.E by
       rw [← hE, List.take_length]] at hout
     -- the end check at this final-phase code
     have hend := List.all_eq_true.mp (evenData_selEnd i) _ hx
@@ -341,8 +369,10 @@ theorem exit_took (code : CanonicalTargetCode 2) (hcode : code.Valid) (i : Fin 4
       have hne' : (sig q').2.2.2 = false := by simpa using hne
       simp only [hne',Bool.false_eq_true,
         evenData_liveKeys] at hkey
-      have : (Tile.Construction.Family.Select.evenData i).keyOf r.t = 0 ∨ (Tile.Construction.Family.Select.evenData i).keyOf r.t = 1 ∨
-          (Tile.Construction.Family.Select.evenData i).keyOf r.t = 2 ∨ (Tile.Construction.Family.Select.evenData i).keyOf r.t = 3 := by
+      have : (Tile.Construction.Family.Select.evenData i).keyOf r.t = 0 ∨
+          (Tile.Construction.Family.Select.evenData i).keyOf r.t = 1 ∨
+          (Tile.Construction.Family.Select.evenData i).keyOf r.t = 2 ∨
+              (Tile.Construction.Family.Select.evenData i).keyOf r.t = 3 := by
         omega
       rcases this with h | h | h | h <;> rw [h] at hkey <;> simp at hkey
     have htrue : true ∈ e₁ := by

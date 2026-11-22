@@ -16,9 +16,9 @@ import Tile.Construction.Take.Sites
 * `outgoing_decoded`: actual outgoing material descends through outgoing and
   dispatch edges, with its owner, to an actual dispatch occurrence (no outgoing
   source is initial);
-* `noPostSelectBeforeDecode_of`: an earlier draft D's `Tile.Construction.Progress.CaseNoHead.NoPostSelectBeforeDecode`
-  (an actual SELECT return has its sender decoded) from `NoTakeBeforeDecode` and
-  the residual `ReturnHasTake`.
+* `noPostSelectBeforeDecode_of`: an earlier draft D's
+  `Tile.Construction.Progress.CaseNoHead.NoPostSelectBeforeDecode` (an actual SELECT return has its
+  sender decoded) from `NoTakeBeforeDecode` and the residual `ReturnHasTake`.
 
 ## Residual
 
@@ -31,15 +31,22 @@ NoPostSelectBeforeDecode
 set_option autoImplicit false
 namespace Tile.Construction.Progress.PostDecode
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Progress.OwnerDescent
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Progress.OwnerDescent
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
@@ -68,7 +75,8 @@ def ReturnHasTake (code : CanonicalTargetCode 2) (hcode : code.Valid)
           sr.word.sender = role.word.sender
 
 /-- **NoPostSelectBeforeDecode** from the semantic-TAKE decode and `ReturnHasTake`. -/
-theorem noPostSelectBeforeDecode_of (noTake : Tile.Construction.Progress.CaseEntry.NoTakeBeforeDecode code hcode hseed)
+theorem noPostSelectBeforeDecode_of
+    (noTake : Tile.Construction.Progress.CaseEntry.NoTakeBeforeDecode code hcode hseed)
     (ret : ReturnHasTake code hcode hseed) :
     Tile.Construction.Progress.CaseNoHead.NoPostSelectBeforeDecode code hcode hseed := by
   intro st placements run raw ancestry materials o role choice hreg

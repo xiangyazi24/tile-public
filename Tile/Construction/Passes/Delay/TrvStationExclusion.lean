@@ -14,8 +14,10 @@ indices remain symbolic; terminal receiver overrides belong to routeFamily. -/
 set_option autoImplicit false
 namespace Tile.Construction.Passes.Delay.TrvStationExclusion
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace
-open Tile.Construction.Travel.TrvControl Tile.Construction.Travel.TrvSpelling Tile.Construction.Travel.TrvReader Tile.Construction.Travel.TrvStore
-open Tile.Construction.Travel.TrvReturn Tile.Construction.Travel.TrvGuide Tile.Construction.Travel.TrvStation
+open Tile.Construction.Travel.TrvControl Tile.Construction.Travel.TrvSpelling
+open Tile.Construction.Travel.TrvReader Tile.Construction.Travel.TrvStore
+open Tile.Construction.Travel.TrvReturn Tile.Construction.Travel.TrvGuide
+open Tile.Construction.Travel.TrvStation
 open Tile.Construction.Passes.Delay.FrameExclusion Tile.Construction.Passes.Delay.OriginBoundary
 open Tile.Construction.Passes.Delay.OriginBoundary
 
@@ -224,7 +226,8 @@ theorem station_face_closed (p : Parity) (s : State) (b : Bool)
 
 theorem station_no_internal_member {e : Direction 3} {g : Tile.Construction.Passes.Delay.Core.Label}
     (hq : InternalReceiverQuery e g) (t : PhysicalTile 3 String)
-    (ht : t ∈ stationFamily.fibre e (some (Tile.Construction.Passes.Delay.Spelling.spell g))) : False := by
+    (ht : t ∈ stationFamily.fibre e (some (Tile.Construction.Passes.Delay.Spelling.spell g))) :
+        False := by
   obtain ⟨hs,hf⟩ := Tile.Construction.Family.Family.mem_fibre.mp ht
   obtain ⟨p,s,b,q,hm⟩ := mem_stationFamily_stock_iff t |>.mp hs
   obtain ⟨a,ha⟩ := station_face_closed p s b q t hm e _ hf
@@ -234,8 +237,10 @@ theorem station_no_internal_member {e : Direction 3} {g : Tile.Construction.Pass
 from its routes; their terminal launch alternatives remain explicit work. -/
 theorem trv_internal_receiver_iff {e : Direction 3} {g : Tile.Construction.Passes.Delay.Core.Label}
     (hq : InternalReceiverQuery e g) (t : PhysicalTile 3 String) :
-    t ∈ Tile.Construction.Travel.TrvFamily.trvFamily.fibre e (some (Tile.Construction.Passes.Delay.Spelling.spell g)) ↔
-      t ∈ Tile.Construction.Travel.TrvRoute.routeFamily.fibre e (some (Tile.Construction.Passes.Delay.Spelling.spell g)) := by
+    t ∈ Tile.Construction.Travel.TrvFamily.trvFamily.fibre e
+        (some (Tile.Construction.Passes.Delay.Spelling.spell g)) ↔
+      t ∈ Tile.Construction.Travel.TrvRoute.routeFamily.fibre e
+          (some (Tile.Construction.Passes.Delay.Spelling.spell g)) := by
   rw [Tile.Construction.Travel.TrvFamily.trv_fibre_eq_union,Finset.mem_union]
   exact or_iff_right (station_no_internal_member hq t)
 

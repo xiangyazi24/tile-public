@@ -13,12 +13,14 @@ modes. Thus every last station atom is post-choice, without examining
 control rows, option tables, or future source completions.
 
 Source: PassDriverBF{,0o,1e,1o,2e,2o,3e,3o}Generated.slots10/slots11;
-Tile.Construction.Passes.Cbp.Elbow.elbowSlots; Tile.Construction.Prefix.Source.SelectStationRole.ChoiceBinding.
-No source record or transport relation is changed. -/
+Tile.Construction.Passes.Cbp.Elbow.elbowSlots;
+Tile.Construction.Prefix.Source.SelectStationRole.ChoiceBinding. No source record or transport
+relation is changed. -/
 set_option autoImplicit false
 namespace Tile.Construction.Tower.ChoiceCut
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Select.Select Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Out.OutgoingSource
+open Tile.Construction.Select.Select Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Out.OutgoingSource
 
 /-- Actual slot mode, independent of its physical kind and source row. -/
 def isChoice (slot : Slot) : Bool := decide (slot.2.2 = Mode.choice)
@@ -33,7 +35,8 @@ theorem any_of_take (xs : List Slot) (n : Nat)
 /-- Only six original slots are reduced: the read-one choice is index 5
 for each original even/odd side and each written bit. -/
 theorem read_one_short_prefix (side : Fin 4) (odd written : Bool) :
-    (((if odd then Tile.Construction.Family.Select.oddData side else Tile.Construction.Family.Select.evenData side).slots
+    (((if odd then Tile.Construction.Family.Select.oddData side else
+                    Tile.Construction.Family.Select.evenData side).slots
       true written).take 6).any isChoice = true := by
   fin_cases side <;> cases odd <;> cases written <;> rfl
 
@@ -68,7 +71,8 @@ theorem cbp_slots_any_choice (side : Fin 4) (odd read written : Bool) :
       cases odd with
       | false =>
           refine ⟨(Tile.Construction.Select.Select.pos 0 (-1) 0,
-            Tile.Construction.Native.SelectClassifier.commitKind side false written,Mode.choice),?_,rfl⟩
+            Tile.Construction.Native.SelectClassifier.commitKind side false written,Mode.choice),?_,
+                rfl⟩
           exact List.mem_of_getElem?
             (Tile.Construction.Native.SelectClassifier.even_commit_getElem side written)
       | true =>
@@ -78,7 +82,8 @@ theorem cbp_slots_any_choice (side : Fin 4) (odd read written : Bool) :
       | false =>
           exact any_of_take _ 6 (read_one_short_prefix side false written)
       | true =>
-          change (Tile.Construction.Passes.Cbp.Elbow.elbowSlots ((Tile.Construction.Family.Select.oddData side).slots true written)).any
+          change (Tile.Construction.Passes.Cbp.Elbow.elbowSlots
+              ((Tile.Construction.Family.Select.oddData side).slots true written)).any
             isChoice = true
           rw [elbow_any_choice]
           exact any_of_take _ 6 (read_one_short_prefix side true written)

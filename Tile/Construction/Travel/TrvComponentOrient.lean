@@ -8,8 +8,8 @@ import Tile.Construction.Travel.TrvLabelDir
 /-!
 # Every bond inside the TRAVEL component is directed
 
-The tiles of the installed frame-zero TRAVEL family `Tile.Construction.Travel.TrvFamily.trvFamily` are of three
-kinds (`mem_trv_cases`):
+The tiles of the installed frame-zero TRAVEL family `Tile.Construction.Travel.TrvFamily.trvFamily`
+are of three kinds (`mem_trv_cases`):
 
 * station entries `strTile p s b en` (input `en.ind`);
 * keyed-route roles `roleTile p k r = relabel (portSpell p k) (sourceFaces r)` (input
@@ -19,8 +19,8 @@ kinds (`mem_trv_cases`):
 Each kind is `Oriented RecvDir` (`station_oriented`, `role_oriented`, `tail0_oriented`): its input
 face carries a label received there, and every other labelled face `e` carries a label received
 on `e.opposite`.  Since the receiving direction is a function of the spelling
-(`Tile.Construction.Travel.TrvLabelDir.recvDir_functional`), **every bond between two TRAVEL tiles, in any frames,
-is on the input face of one of them** (`framed_pair`), and the frames agree.
+(`Tile.Construction.Travel.TrvLabelDir.recvDir_functional`), **every bond between two TRAVEL tiles,
+in any frames, is on the input face of one of them** (`framed_pair`), and the frames agree.
 
 Every role and head tile is installed (`roleTile_mem`, `tail0Tile_mem`); the role coverage of the
 fixed reference pieces is one kernel check (`roles_cover`).
@@ -203,7 +203,8 @@ theorem keyName_fs (k : Key) :
     (keyName k).toList.reverse[1]? ≠ some 'F' ∧ 2 ≤ (keyName k).toList.length := by
   cases k <;> exact ⟨by decide, by decide⟩
 
-theorem keyed_fs (k : Key) (base : String) : FrameSafe (Tile.Construction.Travel.TrvRoute.keyed k base) := by
+theorem keyed_fs (k : Key) (base : String) : FrameSafe
+    (Tile.Construction.Travel.TrvRoute.keyed k base) := by
   unfold Tile.Construction.Travel.TrvRoute.keyed
   exact fs_append _ _ (keyName_fs k).1 (keyName_fs k).2
 
@@ -211,18 +212,21 @@ theorem tilde_fs (m : String) (hm : m = "~D" ∨ m = "~T") :
     m.toList.reverse[1]? ≠ some 'F' ∧ 2 ≤ m.toList.length := by
   rcases hm with rfl | rfl <;> exact ⟨by decide, by decide⟩
 
-theorem launch_fs (p : Parity) (k : Key) : FrameSafe (Tile.Construction.Travel.TrvRoute.nextLaunch p k) := by
+theorem launch_fs (p : Parity) (k : Key) : FrameSafe
+    (Tile.Construction.Travel.TrvRoute.nextLaunch p k) := by
   cases k
   case contD | nextD => exact Or.inl (Tile.Construction.Travel.TrvStationOrient.northPort_endsBr _)
   case contT | nextT => exact Or.inl (Tile.Construction.Travel.TrvStationOrient.northPort_endsBr _)
   case delayD =>
     show FrameSafe (Tile.Construction.Passes.Delay.NorthSpelling.portSpell _ ++ "~" ++ "D")
     rw [String.append_assoc]
-    exact fs_append _ _ (tilde_fs "~D" (Or.inl (by decide))).1 (tilde_fs "~D" (Or.inl (by decide))).2
+    exact fs_append _ _ (tilde_fs "~D" (Or.inl (by decide))).1
+        (tilde_fs "~D" (Or.inl (by decide))).2
   case delayT =>
     show FrameSafe (Tile.Construction.Passes.Delay.NorthSpelling.portSpell _ ++ "~" ++ "T")
     rw [String.append_assoc]
-    exact fs_append _ _ (tilde_fs "~T" (Or.inr (by decide))).1 (tilde_fs "~T" (Or.inr (by decide))).2
+    exact fs_append _ _ (tilde_fs "~T" (Or.inr (by decide))).1
+        (tilde_fs "~T" (Or.inr (by decide))).2
   case tdmD =>
     show FrameSafe (_ ++ (if false = true then "~T" else "~D"))
     exact fs_append _ _ (by decide) (by decide)
@@ -251,20 +255,23 @@ theorem oriented_fs {T : PhysicalTile 3 String} {i : Direction 3} (hT : Oriented
   · exact recvDir_fs (hT.2 d a h hd)
 
 theorem suffix_facts (j : Fin 4) (hj : j.val ≠ 0) :
-    (Tile.Construction.Frames.Frozen.suffix j).toList.getLast? = some (Tile.Construction.Travel.TrvStationOrient.lastChar j) ∧
+    (Tile.Construction.Frames.Frozen.suffix j).toList.getLast? =
+        some (Tile.Construction.Travel.TrvStationOrient.lastChar j) ∧
     (Tile.Construction.Frames.Frozen.suffix j).toList.reverse[1]? = some 'F' ∧
     2 ≤ (Tile.Construction.Frames.Frozen.suffix j).toList.length := by
   fin_cases j
   · exact absurd rfl hj
   all_goals exact ⟨by decide, by decide, by decide⟩
 
-theorem lastChar_ne (j : Fin 4) (hj : j.val ≠ 0) : Tile.Construction.Travel.TrvStationOrient.lastChar j ≠ ']' := by
+theorem lastChar_ne (j : Fin 4) (hj : j.val ≠ 0) :
+    Tile.Construction.Travel.TrvStationOrient.lastChar j ≠ ']' := by
   fin_cases j
   · exact absurd rfl hj
   all_goals decide
 
 theorem label_last_ne0 (j : Fin 4) (hj : j.val ≠ 0) (a : String) :
-    (Tile.Construction.Frames.Frozen.label j a).toList.getLast? = some (Tile.Construction.Travel.TrvStationOrient.lastChar j) := by
+    (Tile.Construction.Frames.Frozen.label j a).toList.getLast? =
+        some (Tile.Construction.Travel.TrvStationOrient.lastChar j) := by
   unfold Tile.Construction.Frames.Frozen.label
   rw [String.toList_append, List.getLast?_append, (suffix_facts j hj).1]
   rfl
@@ -284,14 +291,16 @@ theorem not_fs_label (j : Fin 4) (hj : j.val ≠ 0) (a : String) :
     exact lastChar_ne j hj (Option.some.inj h)
   · exact h (label_second_ne0 j hj a)
 
-theorem label_zero_eq (j : Fin 4) (hj : j.val = 0) (a : String) : Tile.Construction.Frames.Frozen.label j a = a := by
+theorem label_zero_eq (j : Fin 4) (hj : j.val = 0) (a : String) :
+    Tile.Construction.Frames.Frozen.label j a = a := by
   have : j = 0 := Fin.ext hj
   subst this
   exact Tile.Construction.Frames.Frozen.label_zero a
 
 /-- A framed label whose base is frame-safe determines its frame and its base. -/
 theorem frame_eq {a c : String} {j j' : Fin 4} (ha : FrameSafe a) (hc : FrameSafe c)
-    (h : Tile.Construction.Frames.Frozen.label j a = Tile.Construction.Frames.Frozen.label j' c) : j = j' ∧ a = c := by
+    (h : Tile.Construction.Frames.Frozen.label j a = Tile.Construction.Frames.Frozen.label j' c) :
+        j = j' ∧ a = c := by
   have hjj : j = j' := by
     by_cases hj : j.val = 0 <;> by_cases hj' : j'.val = 0
     · exact Fin.ext (hj.trans hj'.symm)
@@ -318,7 +327,8 @@ theorem pieces_roles_check :
     (pieces.all fun y => match y.2 with | .role _ => true | _ => false) = true := by
   decide +kernel
 
-theorem pieces_role (y : Tile.Construction.Passes.Out.BtermLiftJ.Pt × RT) (hy : y ∈ pieces) : ∃ r, y.2 = .role r := by
+theorem pieces_role (y : Tile.Construction.Passes.Out.BtermLiftJ.Pt × RT) (hy : y ∈ pieces) : ∃ r,
+    y.2 = .role r := by
   have := List.all_eq_true.mp pieces_roles_check y hy
   rcases hr : y.2 with r | _ | _
   · exact ⟨r, rfl⟩
@@ -381,28 +391,33 @@ theorem routeTile_cases (i : Tile.Construction.Travel.TrvRoute.RouteIndex) :
   · exact Or.inr ⟨x.1, x.2.1, h⟩
 
 /-- Every tile of the TRAVEL keyed routes is a reset-tail head or a role tile. -/
-theorem route_cases (t : PhysicalTile 3 String) (ht : t ∈ Tile.Construction.Travel.TrvRoute.routeFamily.stock) :
+theorem route_cases (t : PhysicalTile 3 String) (ht : t ∈
+    Tile.Construction.Travel.TrvRoute.routeFamily.stock) :
     (∃ p k r, t = roleTile p k r) ∨ (∃ p k, t = tail0Tile p k) := by
   obtain ⟨i, rfl⟩ := Tile.Construction.Family.Family.mem_stock.mp ht
   exact routeTile_cases i
 
 /-- **The three kinds of TRAVEL tiles.** -/
-theorem mem_trv_cases (t : PhysicalTile 3 String) (ht : t ∈ Tile.Construction.Travel.TrvFamily.trvFamily.stock) :
+theorem mem_trv_cases (t : PhysicalTile 3 String) (ht : t ∈
+    Tile.Construction.Travel.TrvFamily.trvFamily.stock) :
     (∃ p s b en, en ∈ entsT p b (written s b) ∧ t = strTile p s b en) ∨
     (∃ p k r, t = roleTile p k r) ∨ (∃ p k, t = tail0Tile p k) := by
   rcases (Tile.Construction.Travel.TrvFamily.mem_trvFamily_stock_iff t).mp ht with hs | hr
   · left
-    obtain ⟨p, s, b, q, h⟩ := (Tile.Construction.Travel.TrvStation.mem_stationFamily_stock_iff t).mp hs
+    obtain ⟨p, s, b, q, h⟩ := (Tile.Construction.Travel.TrvStation.mem_stationFamily_stock_iff t).mp
+        hs
     rw [stationPiece_eqT, ← entsT_map, List.map_map] at h
     obtain ⟨en, hen, he⟩ := List.mem_map.mp h
     exact ⟨p, s, b, en, hen, (congrArg Prod.snd he).symm⟩
   · exact Or.inr (route_cases t hr)
 
 /-- Every TRAVEL tile is oriented on the input face of its kind. -/
-theorem trv_oriented (t : PhysicalTile 3 String) (ht : t ∈ Tile.Construction.Travel.TrvFamily.trvFamily.stock) :
+theorem trv_oriented (t : PhysicalTile 3 String) (ht : t ∈
+    Tile.Construction.Travel.TrvFamily.trvFamily.stock) :
     ∃ i, Oriented t i ∧ (t i).isSome = true := by
   rcases mem_trv_cases t ht with ⟨p, s, b, en, hen, rfl⟩ | ⟨p, k, r, rfl⟩ | ⟨p, k, rfl⟩
-  · exact ⟨en.ind, station_oriented p s b en hen, Tile.Construction.Travel.TrvStationOrient.in_some p s b en hen⟩
+  · exact ⟨en.ind, station_oriented p s b en hen, Tile.Construction.Travel.TrvStationOrient.in_some
+      p s b en hen⟩
   · exact ⟨inR r, role_oriented p k r, by rw [role_in]; rfl⟩
   · exact ⟨ym, tail0_oriented p k, by rw [tail0_ym]; rfl⟩
 

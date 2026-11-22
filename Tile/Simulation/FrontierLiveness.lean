@@ -12,8 +12,8 @@ public import Tile.Simulation.CanonicalSimulation
 /-!
 # Terminal soundness is a liveness statement
 
-Definition 2.1(2) of MPSTWW14 (Meunier et al., arXiv v2 p. 11, long version) asks for an equality of terminal
-images:
+Definition 2.1(2) of MPSTWW14 (Meunier et al., arXiv v2 p. 11, long version) asks for an equality of
+terminal images:
 
 ```
 { R*(a') | a' in A_2[S] } = A_2[T].

@@ -9,17 +9,18 @@ import Tile.Construction.Family.FProbeHeadsL
 /-!
 # The combined PROBE/reset/CHAIN heads as character lists
 
-`HL` is the list of the 57 heads `Tile.Construction.Family.ProbeTailFCombinedTransport.heads` written as character
-lists; it is `Tile.Construction.Family.FProbe.HL`, and `H_toList` is the PROBE copy's check against the string
-heads.  A literal stem is then separated from the heads by a comparison of character
-lists (`sep_of_list`), which decodes only the stem.  The leaf tactic `fsl_stem_lit` closes
-`Pre "literal"` this way (the pattern of `OwnedFamFHeadsL`).
+`HL` is the list of the 57 heads `Tile.Construction.Family.ProbeTailFCombinedTransport.heads`
+written as character lists; it is `Tile.Construction.Family.FProbe.HL`, and `H_toList` is the PROBE
+copy's check against the string heads.  A literal stem is then separated from the heads by a
+comparison of character lists (`sep_of_list`), which decodes only the stem.  The leaf tactic
+`fsl_stem_lit` closes `Pre "literal"` this way (the pattern of `OwnedFamFHeadsL`).
 
 No `sorry`, `axiom` or `native_decide`.
 -/
 
-/-! Copy of `Tile.Construction.Family.FProbeHeadsL` with the side-tag aware leaf predicate `Tile.Construction.Family.FSide.OK`
-(`Tile.Construction.Family.FSideStems`): keyed suffixes use `suffix_okS`, mode suffixes `mode_okS`. -/
+/-! Copy of `Tile.Construction.Family.FProbeHeadsL` with the side-tag aware leaf predicate
+`Tile.Construction.Family.FSide.OK` (`Tile.Construction.Family.FSideStems`): keyed suffixes use
+`suffix_okS`, mode suffixes `mode_okS`. -/
 
 set_option autoImplicit false
 
@@ -27,11 +28,13 @@ namespace Tile.Construction.Family.FSide
 
 open Tile.Construction.Family.OwnedCore
 
-/-- The combined heads as character lists (the same list as `Tile.Construction.Family.FProbe.HL`). -/
+/-- The combined heads as character lists (the same list as
+`Tile.Construction.Family.FProbe.HL`). -/
 def HL : List (List Char) := Tile.Construction.Family.FProbe.HL
 
-/-- The character-list heads, from the PROBE copy's check (`Tile.Construction.Family.FProbe.H_toList`): both
-modules read the same head list `Tile.Construction.Family.ProbeTailFCombinedTransport.heads`. -/
+/-- The character-list heads, from the PROBE copy's check
+(`Tile.Construction.Family.FProbe.H_toList`): both modules read the same head list
+`Tile.Construction.Family.ProbeTailFCombinedTransport.heads`. -/
 theorem H_toList : H.map String.toList = HL := Tile.Construction.Family.FProbe.H_toList
 
 /-- Prefix-incomparability with every head, on character lists. -/

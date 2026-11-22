@@ -28,21 +28,24 @@ set_option autoImplicit false
 namespace Tile.Construction.Orientation.Prefixe
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader
 open Tile.Construction.Prefix.EvenRoute
 open Tile.Construction.Prefix.EvenStation (spellTile evenSpell)
 open Tile.Construction.Family.OwnedFrame (turnJ tile_face)
 open Tile.Construction.Passes.Delay.DepositRepairStock (starInventory)
 open Tile.Construction.Passes.Out.OutgoingSource.PaperStatic (nonblankStock)
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
   Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
 
 -- Prevent declaration elaboration from evaluating the station's entire source list.
 -- `route` is an abbreviation of stationPiece; its target must also be guarded.
 -- Explicit source equations and named rewrites below retain their original meaning.
 attribute [local irreducible] Tile.Construction.Prefix.EvenStation.stationPiece
-  Tile.Construction.Prefix.EvenRoute.cell Tile.Construction.Prefix.EvenRoute.seg Tile.Construction.Prefix.EvenRoute.segStart
+  Tile.Construction.Prefix.EvenRoute.cell Tile.Construction.Prefix.EvenRoute.seg
+      Tile.Construction.Prefix.EvenRoute.segStart
 
 /-- All actual original source occurrences; no contact certificate is stored. -/
 structure Src where
@@ -152,7 +155,8 @@ private theorem reader_input_nonblank (s : State) (b : Bool) (i : Nat)
 end Reader
 
 section Return
-open Tile.Construction.Prefix.EvenStoreReceivers.NativeGeometry (returnFirst returnFirst_position returnFirst_faces)
+open Tile.Construction.Prefix.EvenStoreReceivers.NativeGeometry
+    (returnFirst returnFirst_position returnFirst_faces)
 open Tile.Construction.Prefix.EvenDoubleReturnReceivers
 
 private theorem return_first_input_nonblank (s : State) (b : Bool) :
@@ -171,7 +175,8 @@ private theorem return_first_input_nonblank (s : State) (b : Bool) :
       rw [returnFirst_position]
       rfl
     have hf : (returnFirst s b).2 zm = some (.doubleOut false s b) := by
-      change Tile.Construction.Prefix.Station.nativeReturnTile false s b (returnFirst s b).1 _ zm = _
+      change Tile.Construction.Prefix.Station.nativeReturnTile false s b (returnFirst s b).1 _ zm =
+          _
       simp [Tile.Construction.Prefix.Station.nativeReturnTile, ht, hsite, xm, zm]
     rw [hf]
     exact Option.some_ne_none _
@@ -204,39 +209,50 @@ theorem segment_input_nonblank (s : State) (b : Bool) (X : Seg) (i : Nat)
     obtain ⟨r, _, _, hc, hd, _⟩ :=
       Tile.Construction.Prefix.EvenStoreReceivers.store_source_spec s b i hi
     rw [hc, hd]
-    exact spelled_nonblank (Tile.Construction.Prefix.EvenStoreReceivers.NativeGeometry.input_face s b r)
+    exact spelled_nonblank (Tile.Construction.Prefix.EvenStoreReceivers.NativeGeometry.input_face s
+        b r)
   | double =>
     have ht := Tile.Construction.Prefix.EvenDoubleReturnReceivers.double_hasTail s b i hi
     have hb : i < 28 := by
-      simpa only [Tile.Construction.Prefix.EvenDoubleReturnReceivers.double_segment_length s b ht] using hi
+      simpa only [Tile.Construction.Prefix.EvenDoubleReturnReceivers.double_segment_length s b ht]
+          using hi
     let j : Fin 28 := ⟨i, hb⟩
     change (cell s b (segStart s b .double + j.val)).2
       (inDir s b (segStart s b .double + j.val)) ≠ none
     rw [Tile.Construction.Prefix.EvenDoubleReturnReceivers.NativeDouble.source_spec s b ht j,
       Tile.Construction.Prefix.EvenDoubleReturnReceivers.NativeDouble.source_inDir s b ht j]
-    exact spelled_nonblank (Tile.Construction.Prefix.EvenDoubleReturnReceivers.NativeDouble.input_face s b j)
+    exact spelled_nonblank
+        (Tile.Construction.Prefix.EvenDoubleReturnReceivers.NativeDouble.input_face s b j)
   | ret => exact return_input_nonblank s b i hi
   | lo =>
-    obtain ⟨r, _, hc, hd, _, _⟩ := Tile.Construction.Prefix.EvenLoMarkerReceivers.lo_source_spec s b i hi
+    obtain ⟨r, _, hc, hd, _, _⟩ := Tile.Construction.Prefix.EvenLoMarkerReceivers.lo_source_spec s b
+        i hi
     rw [hc, hd]
-    exact spelled_nonblank (Tile.Construction.Prefix.EvenLoMarkerReceivers.NativeGeometry.lo_input_face s b r)
+    exact spelled_nonblank
+        (Tile.Construction.Prefix.EvenLoMarkerReceivers.NativeGeometry.lo_input_face s b r)
   | marker =>
-    obtain ⟨j, _, hc, hd, _, _⟩ := Tile.Construction.Prefix.EvenLoMarkerReceivers.marker_source_spec s b i hi
+    obtain ⟨j, _, hc, hd, _, _⟩ := Tile.Construction.Prefix.EvenLoMarkerReceivers.marker_source_spec
+        s b i hi
     rw [hc, hd]
-    exact spelled_nonblank (Tile.Construction.Prefix.EvenLoMarkerReceivers.NativeGeometry.marker_input_face s b j)
+    exact spelled_nonblank
+        (Tile.Construction.Prefix.EvenLoMarkerReceivers.NativeGeometry.marker_input_face s b j)
   | detour =>
-    obtain ⟨j, _, hc, hd, _, hf, _⟩ := Tile.Construction.Prefix.EvenTailReceivers.detour_source_spec s b i hi
+    obtain ⟨j, _, hc, hd, _, hf, _⟩ := Tile.Construction.Prefix.EvenTailReceivers.detour_source_spec
+        s b i hi
     rw [hc, hd]
     change Tile.Construction.Prefix.EvenStation.detourTile j
       (Tile.Construction.Prefix.EvenTailReceivers.NativeGeometry.Detour.incoming j) ≠ none
     rw [hf]
     exact Option.some_ne_none _
   | guide =>
-    obtain ⟨j, _, hc, hd, _⟩ := Tile.Construction.Prefix.EvenTailReceivers.guide_source_spec s b i hi
+    obtain ⟨j, _, hc, hd, _⟩ := Tile.Construction.Prefix.EvenTailReceivers.guide_source_spec s b i
+        hi
     rw [hc, hd]
-    exact spelled_nonblank (Tile.Construction.Prefix.EvenTailReceivers.NativeGeometry.Guide.input_face s b j)
+    exact spelled_nonblank
+        (Tile.Construction.Prefix.EvenTailReceivers.NativeGeometry.Guide.input_face s b j)
   | fork =>
-    obtain ⟨_, hc, hd, hf, _, _⟩ := Tile.Construction.Prefix.EvenTailReceivers.fork_source_spec s b i hi
+    obtain ⟨_, hc, hd, hf, _, _⟩ := Tile.Construction.Prefix.EvenTailReceivers.fork_source_spec s b
+        i hi
     rw [hd, hf]
     exact Option.some_ne_none _
 
@@ -260,27 +276,33 @@ theorem tile_mem (s : Src) : tileRaw s ∈ nonblankStock := by
 
 /-- The seed port is an odd HEAD LO3 label. Compare literal characters only. -/
 theorem seed_port_chars : Tile.Construction.Labels.DRPString.portLabel.toList =
-    ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1', '7', '[', 'b', 'a', 's', 'e', ',', 'l', 'o', '[', 'o', ',', 'o', ':', 'k', 'Q', '6', 'S', 'E', 'R', '.', 'H', 'E', 'A', 'D', ',', '3', ']', ']', ']'] := by
+    ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1',
+        '7', '[', 'b', 'a', 's', 'e', ',', 'l', 'o', '[', 'o', ',', 'o', ':', 'k', 'Q', '6', 'S',
+        'E', 'R', '.', 'H', 'E', 'A', 'D', ',', '3', ']', ']', ']'] := by
   kernel_rfl
 
-theorem seed_port_closed : Tile.Construction.Prefix.EvenSourceLabels.Closed Tile.Construction.Labels.DRPString.portLabel := by
+theorem seed_port_closed : Tile.Construction.Prefix.EvenSourceLabels.Closed
+    Tile.Construction.Labels.DRPString.portLabel := by
   unfold Tile.Construction.Prefix.EvenSourceLabels.Closed
   rw [seed_port_chars]
   decide
 
 /-- None of the finitely many grammar stems starts the odd seed port.
 The decision is over fixed character lists, never over tiles or a stock. -/
-theorem seed_port_not_stemmed : ¬ Tile.Construction.Prefix.EvenSourceLabels.Stemmed Tile.Construction.Labels.DRPString.portLabel := by
+theorem seed_port_not_stemmed : ¬ Tile.Construction.Prefix.EvenSourceLabels.Stemmed
+    Tile.Construction.Labels.DRPString.portLabel := by
   unfold Tile.Construction.Prefix.EvenSourceLabels.Stemmed
   rw [seed_port_chars]
   decide
 
 /-- A closed even-source label remains separate from every framed seed port. -/
-theorem shaped_not_port (turn : Fin 4) (l : String) (h : Tile.Construction.Prefix.EvenSourceLabels.Shaped l) :
+theorem shaped_not_port (turn : Fin 4) (l : String)
+    (h : Tile.Construction.Prefix.EvenSourceLabels.Shaped l) :
     ¬ Tile.Construction.Seed.RootedNative.portP (Tile.Construction.Frames.Frozen.label turn l) := by
   rintro ⟨k, hk⟩
   rw [Tile.Construction.Orientation.ResidueGate.port_eq] at hk
-  have he := (Tile.Construction.Family.ProbeTailOwnStrings.label_eq_of_closed h.2 seed_port_closed hk).2
+  have he := (Tile.Construction.Family.ProbeTailOwnStrings.label_eq_of_closed h.2 seed_port_closed
+      hk).2
   exact seed_port_not_stemmed (he ▸ h.1)
 
 /-- Every actual even-station face label is separate from the seed port. -/
@@ -323,7 +345,8 @@ theorem zero_bound (s : State) (b : Bool) : 0 < (route s b).length := by
 
 /-- The FORK launch is the actual next-state, false-bit LU occurrence. -/
 theorem fork_launch_cell (s : State) (b : Bool) :
-    (cell (step s b).2 false 0).2 = Tile.Construction.Prefix.EvenTailReceivers.Fork.nextTile s b := by
+    (cell (step s b).2 false 0).2 = Tile.Construction.Prefix.EvenTailReceivers.Fork.nextTile s
+        b := by
   have h := Tile.Construction.Prefix.EvenReaderGeometry.reader_current (step s b).2 false
     Tile.Construction.Prefix.ReaderSchedule.Edge.lu
   exact congrArg Prod.snd h
@@ -341,7 +364,8 @@ theorem segment_case (turn : Fin 4) (s : State) (b : Bool) (X : Seg)
           simpa only [Tile.Construction.Prefix.EvenReaderReceivers.reader_length] using hi
         exact Or.inr (Or.inl
           ⟨⟨turn, s, c, ⟨segStart s c .reader + i + 1,
-            Tile.Construction.Prefix.EvenReaderReceivers.reader_next_bound s c i hic⟩⟩, ht.symm, hd⟩)
+            Tile.Construction.Prefix.EvenReaderReceivers.reader_next_bound s c i hic⟩⟩, ht.symm,
+                hd⟩)
   | store =>
       rcases Tile.Construction.Prefix.EvenStoreReceivers.store_positive_contact
         turn s b i hi u e hu hp with hin | ⟨ht, hd⟩
@@ -355,14 +379,16 @@ theorem segment_case (turn : Fin 4) (s : State) (b : Bool) (X : Seg)
       · exact Or.inl hin
       · exact Or.inr (Or.inl
           ⟨⟨turn, s, b, ⟨segStart s b .double + i + 1,
-            Tile.Construction.Prefix.EvenDoubleReturnReceivers.double_next_bound s b i hi⟩⟩, ht.symm, hd⟩)
+            Tile.Construction.Prefix.EvenDoubleReturnReceivers.double_next_bound s b i hi⟩⟩,
+                ht.symm, hd⟩)
   | ret =>
       rcases Tile.Construction.Prefix.EvenDoubleReturnReceivers.return_positive_contact
         turn s b i hi u e hu hp with hin | ⟨ht, hd⟩
       · exact Or.inl hin
       · exact Or.inr (Or.inl
           ⟨⟨turn, s, b, ⟨segStart s b .ret + i + 1,
-            Tile.Construction.Prefix.EvenDoubleReturnReceivers.return_next_bound s b i hi⟩⟩, ht.symm, hd⟩)
+            Tile.Construction.Prefix.EvenDoubleReturnReceivers.return_next_bound s b i hi⟩⟩,
+                ht.symm, hd⟩)
   | lo =>
       rcases Tile.Construction.Prefix.EvenLoMarkerReceivers.lo_positive_contact
         turn s b i hi u e hu hp with hin | ⟨ht, hd⟩
@@ -376,7 +402,8 @@ theorem segment_case (turn : Fin 4) (s : State) (b : Bool) (X : Seg)
       · exact Or.inl hin
       · exact Or.inr (Or.inl
           ⟨⟨turn, s, b, ⟨segStart s b .marker + i + 1,
-            Tile.Construction.Prefix.EvenLoMarkerReceivers.marker_next_bound s b i hi⟩⟩, ht.symm, hd⟩)
+            Tile.Construction.Prefix.EvenLoMarkerReceivers.marker_next_bound s b i hi⟩⟩, ht.symm,
+                hd⟩)
   | detour =>
       rcases Tile.Construction.Prefix.EvenTailReceivers.detour_positive_contact
         turn s b i hi u e hu hp with hin | ⟨ht, hd⟩
@@ -407,7 +434,8 @@ theorem case (s : Src) : Case s := by
   intro u e hu hp
   obtain ⟨X, i, hi, hk⟩ := segment_of_index s.state s.bit s.index.val s.index.isLt
   have hp' : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
-      (Tile.Construction.Frames.Frozen.tile s.turn (cell s.state s.bit (segStart s.state s.bit X + i)).2)
+      (Tile.Construction.Frames.Frozen.tile s.turn (cell s.state s.bit
+          (segStart s.state s.bit X + i)).2)
       u e := by
     simpa only [tileRaw, hk] using hp
   change e = turnJ s.turn (inDir s.state s.bit s.index.val) ∨

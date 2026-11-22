@@ -12,8 +12,8 @@ import Tile.Construction.Family.OwnedFamNoFork
 /-!
 # The owned law for a source in the odd Q6SER namespace: family count
 
-`owned_odd_of_parts` is `Tile.Construction.Family.OwnedCore.owned_of_parts` for ANY source `(S, f, σ, Dom, X)` that
-presents only labels of a literal head set on the non-exempt faces of its domain
+`owned_odd_of_parts` is `Tile.Construction.Family.OwnedCore.owned_of_parts` for ANY source `(S, f,
+σ, Dom, X)` that presents only labels of a literal head set on the non-exempt faces of its domain
 (`Presents (HeadIn H) f σ Dom X`), with the catalogue families proved free of that namespace
 plugged in.  The `Presents` fact of a concrete consumer is not proved here.
 
@@ -29,7 +29,8 @@ set_option autoImplicit false
 
 namespace Tile.Construction.Family.OwnedFamAssembly
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
   Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace

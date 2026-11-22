@@ -28,16 +28,23 @@ premise beyond the clean/root ownership that packs the roots. -/
 set_option autoImplicit false
 namespace Tile.Construction.Return.RelativeExtension
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Tower.FrozenBirthContract
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Tower.FrozenBirthContract
 open Tile.Construction.Tower.RecordsOnOrderedHistory Tile.Construction.Return.OrderedMerge
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
@@ -55,7 +62,8 @@ theorem raw_receiver_admitted
     (context : ReceiverContext code) (role : ReceiverRole hcode hseed context)
     (source : (Tile.Construction.Tower.BirthStep.prevOf T child atRank parent earlier).source =
       .receiver context role) :
-    Tile.Construction.Select.SeamLifts.Admitted raw child (Tile.Construction.Tower.BirthStep.prevOf T child atRank) := by
+    Tile.Construction.Select.SeamLifts.Admitted raw child
+        (Tile.Construction.Tower.BirthStep.prevOf T child atRank) := by
   cases role with
   | q6 column index =>
       exact Tile.Construction.Prefix.ChainRegistration.raw_q6_admitted raw T child atRank
@@ -85,7 +93,8 @@ theorem raw_receiver_admitted
       · have last : index.val + 1 = (context.cdMoves hcode hseed).length := by
           have bound := index.isLt
           omega
-        exact Tile.Construction.Select.CdSelectRawRegistration.raw_cd_select_admitted raw T child atRank
+        exact Tile.Construction.Select.CdSelectRawRegistration.raw_cd_select_admitted raw T child
+            atRank
           parent earlier parentRef context index source last
 
 /-- Every original SELECT-return parent admits the actual next birth.
@@ -102,7 +111,8 @@ theorem raw_select_return_admitted
     (role : SelectReturnRole) (choice : Tile.Construction.Passes.Out.OutgoingSource.EntryRef)
     (source : (Tile.Construction.Tower.BirthStep.prevOf T child atRank parent earlier).source =
       .selectReturn role choice) :
-    Tile.Construction.Select.SeamLifts.Admitted raw child (Tile.Construction.Tower.BirthStep.prevOf T child atRank) := by
+    Tile.Construction.Select.SeamLifts.Admitted raw child
+        (Tile.Construction.Tower.BirthStep.prevOf T child atRank) := by
   by_cases terminal : role.extra = false ∧ role.index.val + 1 = role.moves.length
   · exact Tile.Construction.Select.ReturnDispatchRegistration.select_return_dispatch_admitted
       raw n T child atRank parent earlier parentRef role choice source terminal.1 terminal.2
@@ -151,14 +161,17 @@ theorem relativeExtension_of_sourceRegistration
 remaining hypothesis is the original SourceRegistration, for each code. -/
 theorem joint_sender_material_of_sourceRegistration
     (hsrc : ∀ (code : CanonicalTargetCode 2) (hcode : code.Valid)
-      (hseed : code.seed.length = 1), Tile.Construction.Tower.BirthStep.SourceRegistration code hcode hseed) :
+      (hseed : code.seed.length = 1), Tile.Construction.Tower.BirthStep.SourceRegistration code
+          hcode hseed) :
     ∀ (certificate : Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Certificate),
       Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Valid certificate →
-      Tile.Construction.Passes.Cbp.RawCbp.SourcePrefixCorrect → Tile.Construction.Passes.Cbp.InstalledContracts.InstalledHeaderFacts →
+      Tile.Construction.Passes.Cbp.RawCbp.SourcePrefixCorrect →
+          Tile.Construction.Passes.Cbp.InstalledContracts.InstalledHeaderFacts →
       Tile.Construction.Platform.StaticContracts.InstalledCbp.LiveKeyTables →
       Tile.Construction.Platform.StaticContracts.InstalledCbp.HeaderClosures →
       Tile.Construction.Platform.StaticContracts.InstalledCbp.ResidueAbsorption →
-      Tile.Construction.Passes.Lift.LftCodebook.Codebook → Tile.Construction.Travel.RouteOK.TrvCodebook →
+      Tile.Construction.Passes.Lift.LftCodebook.Codebook →
+          Tile.Construction.Travel.RouteOK.TrvCodebook →
       ∀ (code : CanonicalTargetCode 2) (hcode : code.Valid)
         (_h1 : code.temperature = 1) (hseed : code.seed.length = 1),
       BirthAuthentication code hcode hseed :=
@@ -169,19 +182,23 @@ theorem joint_sender_material_of_sourceRegistration
 certificate, authentication, clean and attachability binders. -/
 theorem relative_extension_of_sourceRegistration
     (hsrc : ∀ (code : CanonicalTargetCode 2) (hcode : code.Valid)
-      (hseed : code.seed.length = 1), Tile.Construction.Tower.BirthStep.SourceRegistration code hcode hseed) :
+      (hseed : code.seed.length = 1), Tile.Construction.Tower.BirthStep.SourceRegistration code
+          hcode hseed) :
     ∀ (certificate : Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Certificate),
       Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Valid certificate →
-      Tile.Construction.Passes.Cbp.RawCbp.SourcePrefixCorrect → Tile.Construction.Passes.Cbp.InstalledContracts.InstalledHeaderFacts →
+      Tile.Construction.Passes.Cbp.RawCbp.SourcePrefixCorrect →
+          Tile.Construction.Passes.Cbp.InstalledContracts.InstalledHeaderFacts →
       Tile.Construction.Platform.StaticContracts.InstalledCbp.LiveKeyTables →
       Tile.Construction.Platform.StaticContracts.InstalledCbp.HeaderClosures →
       Tile.Construction.Platform.StaticContracts.InstalledCbp.ResidueAbsorption →
-      Tile.Construction.Passes.Lift.LftCodebook.Codebook → Tile.Construction.Travel.RouteOK.TrvCodebook →
+      Tile.Construction.Passes.Lift.LftCodebook.Codebook →
+          Tile.Construction.Travel.RouteOK.TrvCodebook →
       ∀ (code : CanonicalTargetCode 2) (hcode : code.Valid)
         (_h1 : code.temperature = 1) (hseed : code.seed.length = 1),
       BirthAuthentication code hcode hseed → CleanAndRootOwnership code hcode hseed →
       RepresentationCommitSound.CommitAttachable (representation code hcode hseed)
-        Tile.Construction.Encoding.GridLayout.slice (simulator code hcode hseed) (code.system hcode) →
+        Tile.Construction.Encoding.GridLayout.slice (simulator code hcode hseed)
+            (code.system hcode) →
       RelativeExtension code hcode hseed :=
   fun _ _ _ _ _ _ _ _ _ code hcode _ hseed _ clean _ =>
     relativeExtension_of_sourceRegistration (hsrc code hcode hseed) clean

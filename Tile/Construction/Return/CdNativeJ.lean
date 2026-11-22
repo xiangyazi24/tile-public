@@ -158,8 +158,8 @@ of the SELECT row, one quarter turn per side).
 
 ## Source data
 
-The tiles are the structural C′/D′ roles `Tile.Construction.Labels.CDprime` (`c i`, `fork`, `cont i`,
-`stop`; their exact source faces `sourceFaces`, semantic ports `Port`), not the generated stock
+The tiles are the structural C′/D′ roles `Tile.Construction.Labels.CDprime` (`c i`, `fork`, `cont
+i`, `stop`; their exact source faces `sourceFaces`, semantic ports `Port`), not the generated stock
 `PassDriverCDprimeGenerated`.  The geometry is the source polylines: C′ walks `cStep` from
 `KONN + (-1,0,0) = (-3,-4,-2)` to `(-1,4,0)`, the fork sits at `(-1,3,0)`, a D′ period walks
 `contStep` from `(-1,3,-1)` to `(-33,4,0)` into the fork of the next station west, DSTOP sits at
@@ -174,9 +174,10 @@ gate.
    receiving face of its port or points the opposite way; `recv_out`: a producing face admits
    exactly the port's receiver.  By cases on the role constructors.
 2. **Five fixed local pieces** (§2), kernel-checked once by the step grammar `routeB` (copied
-   from `Tile.Construction.Passes.Out.BtermLiftJ` for these roles): C′ + fork followed by a period (fork's stop branch
-   blocked by `s = (-1,2,0)`) or by DSTOP (cont branch blocked by `c = (-1,3,-1)`); a period
-   followed by a period or by DSTOP (same blockers one station west); DSTOP and the gate.
+   from `Tile.Construction.Passes.Out.BtermLiftJ` for these roles): C′ + fork followed by a period
+   (fork's stop branch blocked by `s = (-1,2,0)`) or by DSTOP (cont branch blocked by `c =
+   (-1,3,-1)`); a period followed by a period or by DSTOP (same blockers one station west); DSTOP
+   and the gate.
 3. **Assembly for every `k`** (§3): `good_route` by induction over the periods
    (`Tile.Construction.Passes.Out.BtermLiftJ.GoodRoute.append`).
 4. **Geometry for every `k`** (§4): `cellsK_nodup`, `cellsK_off` from bounded facts of the local
@@ -203,8 +204,8 @@ gate.
    with the two frame-coherence equations as hypotheses.
 8. **The composite pass** (§9): `composite_regional` (any prefix ending in SELECT's regional cut,
    then `regionalRunJ_of_cut`, widened) and `ret_cd_select_run`: `retNative ++ cdFullJ ++ schedJ`
-   as one regional run to SELECT's exit, indexed by `(b, s, n, m, k, a)` as `Tile.Construction.Return.RetNativeJ`
-   requires.
+   as one regional run to SELECT's exit, indexed by `(b, s, n, m, k, a)` as
+   `Tile.Construction.Return.RetNativeJ` requires.
 
 ## The C′ entry cut (`CdEntryJ`, at the state where KONN is placed)
 
@@ -425,7 +426,8 @@ theorem mem_dirs (d : Direction 3) : d ∈ dirs := by
 /-- An entry `(cell, tile)` placed at shift `s`. -/
 def toMove (s : Pt) (x : Pt × RT) : PhysicalMove 3 Port := (P (x.1 + s), tileOf x.2)
 
-/-- The checked step grammar (as `Tile.Construction.Passes.Out.BtermLiftJ.stepB`, on the C′/D′ roles). -/
+/-- The checked step grammar (as `Tile.Construction.Passes.Out.BtermLiftJ.stepB`, on the C′/D′
+roles). -/
 def stepB (Bl : List Pt) (pred : Pt) (a b : Pt × RT) : Bool :=
   dirs.any fun d =>
     match tileOf a.2 d with
@@ -587,7 +589,8 @@ theorem good_per_step (k : ℕ) (B : Finset (Position 3))
       (perPiece.map (toMove (sh (k + 1))) ++ (persM k ++ tailM)) := by
   obtain ⟨C, hC⟩ := persM_tailM_cons k
   rw [hC] at hrest ⊢
-  refine Tile.Construction.Passes.Out.BtermLiftJ.GoodRoute.append _ _ (P (forkC + sh k)) _ _ ?_ hrest
+  refine Tile.Construction.Passes.Out.BtermLiftJ.GoodRoute.append _ _ (P (forkC + sh k)) _ _ ?_
+      hrest
     (by simp [perPiece]) ?_
   · by_cases hk : k = 0
     · subst hk
@@ -653,7 +656,8 @@ theorem good_route (k : ℕ) : GoodRoute refSys (blockers k) (P (konnC + sh k)) 
   obtain ⟨C, hC⟩ := persM_tailM_cons k
   rw [routeM]
   rw [hC] at hrest ⊢
-  refine Tile.Construction.Passes.Out.BtermLiftJ.GoodRoute.append _ _ (P (forkC + sh k)) _ _ ?_ hrest
+  refine Tile.Construction.Passes.Out.BtermLiftJ.GoodRoute.append _ _ (P (forkC + sh k)) _ _ ?_
+      hrest
     (by simp [headPiece]) ?_
   · by_cases hk : k = 0
     · subst hk
@@ -1038,7 +1042,8 @@ open Tile.Construction.Passes.Choice (Entry)
 open Tile.ATAM.R5Service (Macro)
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
-  (D : R5CodeData Tile.Construction.Platform.TileNumbering.platform Tile.Construction.Platform.TileNumbering.tileIndex code
+  (D : R5CodeData Tile.Construction.Platform.TileNumbering.platform
+      Tile.Construction.Platform.TileNumbering.tileIndex code
     hcode)
 
 theorem add_sh_zero (c : Pt) : c + sh 0 = c := by
@@ -1100,13 +1105,14 @@ at SELECT's first station, placed by SELECT's own affine map.  Both coherence eq
 
 /-! ## 8. Consuming RET's exit: the C′/D′ frame of the native RET run
 
-`Tile.Construction.Return.RetNativeJ` ends in `RetExitN D frame b s n m V fin` (claim side `s`, `n + 1` bit anchors,
-`m + 1` row anchors; frame `frameN D frame b s n m = retFrame (centre b) frame s n m`, spelling
-`fN frame s`): the RET walk placed, inside `V` the only attachment the transported `cprimeIn` at
-RET-frame `KONN + (-1,0,0) = (-3,-4,12)`.  The C′/D′ frame of entry station `k` is the RET frame
-shifted by `cdOff k = (-32 k, 0, 14)` (`Tile.Construction.Native.RetLaunch.cd_entry_position`: C′/D′ station
-`k` of the writer frame sits at RET's `retBase`, `k = C - M`): C′/D′ `a_k + (-3,-4,-2)` is
-RET's `(-3,-4,12)`, C′/D′ KONN `a_k + (-2,-4,-2)` is RET's last BSTOP tile `(-2,-4,12)`. -/
+`Tile.Construction.Return.RetNativeJ` ends in `RetExitN D frame b s n m V fin` (claim side `s`, `n +
+1` bit anchors, `m + 1` row anchors; frame `frameN D frame b s n m = retFrame (centre b) frame s n
+m`, spelling `fN frame s`): the RET walk placed, inside `V` the only attachment the transported
+`cprimeIn` at RET-frame `KONN + (-1,0,0) = (-3,-4,12)`.  The C′/D′ frame of entry station `k` is the
+RET frame shifted by `cdOff k = (-32 k, 0, 14)`
+(`Tile.Construction.Native.RetLaunch.cd_entry_position`: C′/D′ station `k` of the writer frame sits
+at RET's `retBase`, `k = C - M`): C′/D′ `a_k + (-3,-4,-2)` is RET's `(-3,-4,12)`, C′/D′ KONN `a_k +
+(-2,-4,-2)` is RET's last BSTOP tile `(-2,-4,12)`. -/
 
 open Tile.Construction.Return.Generated (inventoryTileAt cprimeIn bstopT)
 

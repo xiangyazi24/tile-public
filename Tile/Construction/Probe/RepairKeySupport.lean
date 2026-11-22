@@ -32,7 +32,8 @@ theorem dirPerm_symm_zm (q : QuarterTurn) :
 
 /-- Exact production frame transport at the fixed downward face. -/
 theorem frozen_zm (j : Fin 4) (t : PhysicalTile 3 String) :
-    Tile.Construction.Frames.Frozen.tile j t zm = (t zm).map (Tile.Construction.Frames.Frozen.label j) := by
+    Tile.Construction.Frames.Frozen.tile j t zm = (t zm).map
+        (Tile.Construction.Frames.Frozen.label j) := by
   rw [Tile.Construction.Frames.Frozen.tile_apply, dirPerm_symm_zm]
 
 /-- No label or support approximation is used in this rotated-face identity. -/
@@ -44,7 +45,8 @@ theorem oldFork_rot_apply (j : Fin 4) (p : Bool) (d : Direction 3) :
 
 theorem oldFork_rot_xm (j : Fin 4) (p : Bool) :
     oldFork j p (Tile.Construction.Race.Race55Source.rot j Tile.Construction.Race.Race55Source.xm) =
-      some (Tile.Construction.Frames.Frozen.label j (Tile.Construction.Race.Race55Source.baseSpell (.guideFork p))) := by
+      some (Tile.Construction.Frames.Frozen.label j (Tile.Construction.Race.Race55Source.baseSpell
+          (.guideFork p))) := by
   rw [oldFork_rot_apply]
   rfl
 
@@ -57,7 +59,8 @@ theorem oldFork_rot_yp (j : Fin 4) (p : Bool) :
 
 theorem oldFork_rot_zp (j : Fin 4) (p : Bool) :
     oldFork j p (Tile.Construction.Race.Race55Source.rot j Tile.Construction.Race.Race55Source.zp) =
-      some (Tile.Construction.Frames.Frozen.label j (Tile.Construction.Race.Race55Source.baseSpell (.launchNorth p))) := by
+      some (Tile.Construction.Frames.Frozen.label j (Tile.Construction.Race.Race55Source.baseSpell
+          (.launchNorth p))) := by
   rw [oldFork_rot_apply]
   rfl
 
@@ -75,13 +78,16 @@ theorem twoSupported_ne_oldFork (t : PhysicalTile 3 String) (ht : TwoSupported t
     (Tile.Construction.Race.Race55Source.rot j Tile.Construction.Race.Race55Source.yp)
     (Tile.Construction.Race.Race55Source.rot j Tile.Construction.Race.Race55Source.zp)
   · intro h
-    exact (by decide : Tile.Construction.Race.Race55Source.xm ≠ Tile.Construction.Race.Race55Source.yp)
+    exact (by decide : Tile.Construction.Race.Race55Source.xm ≠
+                Tile.Construction.Race.Race55Source.yp)
       ((Tile.Construction.Race.Race55Source.rot j).injective h)
   · intro h
-    exact (by decide : Tile.Construction.Race.Race55Source.xm ≠ Tile.Construction.Race.Race55Source.zp)
+    exact (by decide : Tile.Construction.Race.Race55Source.xm ≠
+                Tile.Construction.Race.Race55Source.zp)
       ((Tile.Construction.Race.Race55Source.rot j).injective h)
   · intro h
-    exact (by decide : Tile.Construction.Race.Race55Source.yp ≠ Tile.Construction.Race.Race55Source.zp)
+    exact (by decide : Tile.Construction.Race.Race55Source.yp ≠
+                Tile.Construction.Race.Race55Source.zp)
       ((Tile.Construction.Race.Race55Source.rot j).injective h)
   · rw [oldFork_rot_xm]
     simp only [ne_eq, reduceCtorEq, not_false_eq_true]
@@ -100,33 +106,39 @@ theorem nonblank_zm_ne_oldFork (t : PhysicalTile 3 String) (ht : t zm ≠ none)
 
 theorem frozen_odd_fork_zm (j : Fin 4) :
     Tile.Construction.Frames.Frozen.tile j (Tile.Construction.Prefix.Return.faces .fork) zm =
-      some (Tile.Construction.Frames.Frozen.label j (Tile.Construction.Prefix.Return.spell .forkIn)) := by
+      some
+          (Tile.Construction.Frames.Frozen.label j
+          (Tile.Construction.Prefix.Return.spell .forkIn)) := by
   rw [frozen_zm, Tile.Construction.Return.PeriodicReturnFibres.odd_fork_zm]
   rfl
 
 theorem frozen_resetFork_zm (j : Fin 4) (b : Bool) :
     Tile.Construction.Frames.Frozen.tile j (Tile.Construction.Prefix.WorkingReset.resetFork b) zm =
-      some (Tile.Construction.Frames.Frozen.label j (Tile.Construction.Prefix.WorkingReset.firstLabel
+      some
+          (Tile.Construction.Frames.Frozen.label j (Tile.Construction.Prefix.WorkingReset.firstLabel
         (if b then .lowerFirst else .lowerMiddle))) := by
   rw [frozen_zm, Tile.Construction.Reset.WorkingResetFibres.resetFork_zm]
   rfl
 
 theorem frozen_odd_ne_oldFork (j : Fin 4) (r : Tile.Construction.Prefix.Return.Role)
     (k : Fin 4) (p : Bool) :
-    Tile.Construction.Frames.Frozen.tile j (Tile.Construction.Prefix.Return.faces r) ≠ oldFork k p := by
+    Tile.Construction.Frames.Frozen.tile j (Tile.Construction.Prefix.Return.faces r) ≠
+        oldFork k p := by
   by_cases hr : r = .fork
   · subst r
     apply nonblank_zm_ne_oldFork
     rw [frozen_odd_fork_zm]
     simp only [ne_eq, reduceCtorEq, not_false_eq_true]
   · apply twoSupported_ne_oldFork
-    exact Tile.Construction.Return.PeriodicReturnFibres.twoSupported_map _ (Tile.Construction.Frames.Frozen.label j)
+    exact Tile.Construction.Return.PeriodicReturnFibres.twoSupported_map _
+        (Tile.Construction.Frames.Frozen.label j)
       (Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow j.val)).symm
       (Tile.Construction.Return.PeriodicReturnFibres.odd_serial_twoSupported r hr)
 
 theorem frozen_resetFork_ne_oldFork (j : Fin 4) (b : Bool)
     (k : Fin 4) (p : Bool) :
-    Tile.Construction.Frames.Frozen.tile j (Tile.Construction.Prefix.WorkingReset.resetFork b) ≠ oldFork k p := by
+    Tile.Construction.Frames.Frozen.tile j (Tile.Construction.Prefix.WorkingReset.resetFork b) ≠
+        oldFork k p := by
   apply nonblank_zm_ne_oldFork
   rw [frozen_resetFork_zm]
   simp only [ne_eq, reduceCtorEq, not_false_eq_true]

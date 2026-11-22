@@ -27,9 +27,12 @@ of `Tile.Construction.Prefix.ReaderTemplates` take their seven geometries from i
 set_option autoImplicit false
 namespace Tile.Construction.Passes.Lift.SemanticGeometry
 open Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader
-open Tile.Construction.Prefix.Store Tile.Construction.Prefix.NativeReturn Tile.Construction.Prefix.StationShift
-open Tile.Construction.Prefix.Tail Tile.Construction.Prefix.Guide Tile.Construction.Prefix.Backwrite Tile.Construction.Prefix.Station
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader
+open Tile.Construction.Prefix.Store Tile.Construction.Prefix.NativeReturn
+open Tile.Construction.Prefix.StationShift
+open Tile.Construction.Prefix.Tail Tile.Construction.Prefix.Guide Tile.Construction.Prefix.Backwrite
+open Tile.Construction.Prefix.Station
 
 def rawStore (b w : Bool) : List (Position 3) :=
   let y := sourceStoreY w
@@ -83,7 +86,8 @@ def positions (b w tail trigger : Bool) : List (Position 3) :=
     (if tail then marker else []) ++ (if trigger then backwrite else []) ++
     guide ++ [pos 31 1 0]
 
-/-- The cells after the common reader prefix: the two remaining branch cells and the station path. -/
+/-- The cells after the common reader prefix: the two remaining branch cells and the station
+path. -/
 def suffix (b w tail trigger : Bool) : List (Position 3) :=
   [readerPos b .branchBack, readerPos b .branchLow] ++ store b w ++
     (if tail then double w else []) ++ returning w ++
@@ -93,7 +97,8 @@ def suffix (b w tail trigger : Bool) : List (Position 3) :=
 
 /-- A station's cells are the reader prefix of its read bit followed by its suffix. -/
 theorem positions_eq (b w tail trigger : Bool) :
-    positions b w tail trigger = Tile.Checker.ReaderStock.readerPrefix b ++ suffix b w tail trigger := by
+    positions b w tail trigger = Tile.Checker.ReaderStock.readerPrefix b ++
+        suffix b w tail trigger := by
   cases b <;>
   first
   | (simp only [positions, suffix, Tile.Checker.ReaderStock.readerPrefix, readerPos, branchY,

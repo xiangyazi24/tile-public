@@ -8,7 +8,9 @@ import Tile.MW17.Visibility
 /-!
 # MW17 Lemma 5.5: a kernel-checkable counterexample
 
-Compiled by the controller (lean/mrw20-real, 35 theorems, standard axioms); draft Pro the source analysis. The kernel check is of the positional form below; the lift to the tile-level printed statement is the one-tile-system argument of this docstring (paper level, not kernel-checked).
+Compiled by the controller (lean/mrw20-real, 35 theorems, standard axioms); draft Pro the source
+analysis. The kernel check is of the positional form below; the lift to the tile-level printed
+statement is the one-tile-system argument of this docstring (paper level, not kernel-checked).
 
 MW17 Lemma 5.5 claims, in particular, that the east-pointing south-visible
 bonds of `P[0..j]` remain east-pointing and south-visible in the maximal

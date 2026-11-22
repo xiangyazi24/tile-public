@@ -18,21 +18,23 @@ import Tile.Construction.Probe.TailSchedule
 `(rowDriverS …).cutOccupied` of the row (`Tile.Construction.Passes.Cbp.Adm0.receiverNeeds`).
 
 * Row `k + 1`: the structural driver simulates the numeric one cell for cell
-  (`Tile.Construction.Probe.TailSim.rowSim`, `DriverCellSim.cutOccupied_eq`), every numeric occupied need is a
-  cell of numeric row `k` or its reset (`Tile.Construction.Probe.RowProducers.successor_occupied_has_producer`),
-  and the structural schedules have the numeric cells (`Tile.Construction.Probe.TailSchedule.rowSchedule_positions`,
-  `Tile.Construction.Probe.TailSim.resetScheduleAtS_positions`): the writer is an actual PROBE role of row `k` or
-  RESET role of row `k` of the same context.
+  (`Tile.Construction.Probe.TailSim.rowSim`, `DriverCellSim.cutOccupied_eq`), every numeric occupied
+  need is a cell of numeric row `k` or its reset
+  (`Tile.Construction.Probe.RowProducers.successor_occupied_has_producer`), and the structural
+  schedules have the numeric cells (`Tile.Construction.Probe.TailSchedule.rowSchedule_positions`,
+  `Tile.Construction.Probe.TailSim.resetScheduleAtS_positions`): the writer is an actual PROBE role
+  of row `k` or RESET role of row `k` of the same context.
 * Row `0`: every occupied need is an input read guard or a CHAIN cell
-  (`Tile.Construction.Probe.LedgerChainSeparation.first_occupied_initial_or_written`); the read guards are cells of
-  the actual Q6SER schedule on the delivered word (`Tile.Construction.Prefix.ReaderChainMaterial.delivered_occ_covered`,
-  the DRP-stop alternative excluded by its height), i.e. Q6 roles of the same context
+  (`Tile.Construction.Probe.LedgerChainSeparation.first_occupied_initial_or_written`); the read
+  guards are cells of the actual Q6SER schedule on the delivered word
+  (`Tile.Construction.Prefix.ReaderChainMaterial.delivered_occ_covered`, the DRP-stop alternative
+  excluded by its height), i.e. Q6 roles of the same context
   (`Tile.Construction.Chain.Q6ChainGeometry.q6_positions`); the CHAIN cells are CHAIN roles
   (`Tile.Construction.Probe.TailSim.walkMovesS_pos`).
 
 The writer is registered strictly before the entry by receiver PathAnc
-(`Tile.Construction.Tower.EntryAncestry.entry_receiver_seen`): every such role precedes the PROBE role in the
-receiver source order.  No geometry, writer or registration premise is added.
+(`Tile.Construction.Tower.EntryAncestry.entry_receiver_seen`): every such role precedes the PROBE
+role in the receiver source order.  No geometry, writer or registration premise is added.
 -/
 
 set_option autoImplicit false
@@ -40,8 +42,10 @@ set_option autoImplicit false
 namespace Tile.Construction.Probe.EntryCover
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
 open Tile.Construction.Tower.EntryAncestry (RBefore rPhase entry_receiver_seen)
 
 noncomputable section
@@ -53,12 +57,15 @@ variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.
 /-- A cell of the numeric PROBE row schedule is the site of an actual PROBE role. -/
 theorem probe_role_of_numeric (ctx : ReceiverContext code) (row : Fin (ctx.height+1))
     (point : Position 3)
-    (hp : point ∈ ((Tile.Construction.Probe.RowFrame.rowDriver ctx.C ctx.M ctx.fields.ds row.val).passSchedule
+    (hp : point ∈ ((Tile.Construction.Probe.RowFrame.rowDriver ctx.C ctx.M ctx.fields.ds
+        row.val).passSchedule
       Tile.Construction.Native.ProbeTailLawU.refP5 Tile.Construction.Prefix.Q6serGen.pInitial
-        (true :: Tile.Construction.Probe.RowFrame.probeTail ctx.fields.ds row.val)).map (·.position)) :
+        (true :: Tile.Construction.Probe.RowFrame.probeTail ctx.fields.ds row.val)).map
+            (·.position)) :
     ∃ i : Fin (ctx.probeMoves hcode hseed row).length,
       ((ctx.probeMoves hcode hseed row).get i).1 = ctx.place point := by
-  rw [← Tile.Construction.Probe.TailSchedule.rowSchedule_positions (simulator code hcode hseed) Tile.Construction.Native.ProbeTailLawU.refP5
+  rw [← Tile.Construction.Probe.TailSchedule.rowSchedule_positions (simulator code hcode hseed)
+      Tile.Construction.Native.ProbeTailLawU.refP5
     ctx.side] at hp
   obtain ⟨pl, hpl, hpos⟩ := List.mem_map.mp hp
   have hm : (ctx.place pl.position, pl.tile) ∈ ctx.probeMoves hcode hseed row := by
@@ -70,13 +77,15 @@ theorem probe_role_of_numeric (ctx : ReceiverContext code) (row : Fin (ctx.heigh
 /-- A cell of the numeric reset schedule of a row is the site of an actual RESET role. -/
 theorem reset_role_of_numeric (ctx : ReceiverContext code) (row : Fin ctx.height)
     (point : Position 3)
-    (hp : point ∈ (Tile.Construction.Probe.RowLedger.resetScheduleAt Tile.Construction.Native.ProbeTailLawU.refP5
+    (hp : point ∈ (Tile.Construction.Probe.RowLedger.resetScheduleAt
+        Tile.Construction.Native.ProbeTailLawU.refP5
       (Tile.Construction.Probe.RowFrame.rowOffset ctx.C ctx.M ctx.fields.ds row.val)
       (Tile.Construction.Probe.RowFrame.rowParity row.val)
       (Tile.Construction.Probe.RowFrame.probeTail ctx.fields.ds row.val).length).map (·.position)) :
     ∃ i : Fin (ctx.resetMoves hcode hseed row).length,
       ((ctx.resetMoves hcode hseed row).get i).1 = ctx.place point := by
-  rw [← Tile.Construction.Probe.TailSim.resetScheduleAtS_positions (simulator code hcode hseed) Tile.Construction.Native.ProbeTailLawU.refP5 _
+  rw [← Tile.Construction.Probe.TailSim.resetScheduleAtS_positions (simulator code hcode hseed)
+      Tile.Construction.Native.ProbeTailLawU.refP5 _
     ctx.side] at hp
   obtain ⟨pl, hpl, hpos⟩ := List.mem_map.mp hp
   have hm : (ctx.place pl.position, pl.tile) ∈ ctx.resetMoves hcode hseed row := by
@@ -102,17 +111,20 @@ include hcode hseed in
 Q6 role of the same context. -/
 theorem q6_role_of_delivered (ctx : ReceiverContext code) (point : Position 3)
     (pl : Tile.Construction.Native.ProbeTailLawU.refP5.Placement)
-    (hpl : pl ∈ Tile.Construction.Prefix.ReaderChainMaterial.qSchedule Tile.Construction.Native.ProbeTailLawU.refP5 ctx.C ctx.fields.word)
+    (hpl : pl ∈ Tile.Construction.Prefix.ReaderChainMaterial.qSchedule
+        Tile.Construction.Native.ProbeTailLawU.refP5 ctx.C ctx.fields.word)
     (hpos : pl.position = point) :
     ∃ (col : Fin ctx.original.bits.length) (i : Fin (ctx.q6Moves col).length),
       ((ctx.q6Moves col).get i).1 = ctx.place point := by
   have hmem : ctx.place point ∈
-      ((Tile.Construction.Prefix.ReaderChainMaterial.qSchedule Tile.Construction.Native.ProbeTailLawU.refP5 ctx.C ctx.original.bits).map
+      ((Tile.Construction.Prefix.ReaderChainMaterial.qSchedule
+          Tile.Construction.Native.ProbeTailLawU.refP5 ctx.C ctx.original.bits).map
         System.Placement.position).map ctx.place := by
     refine List.mem_map.mpr ⟨point, List.mem_map.mpr ⟨pl, ?_, hpos⟩, rfl⟩
     rw [ctx.word_eq]
     exact hpl
-  rw [← Tile.Construction.Chain.Q6ChainGeometry.q6_positions (hcode := hcode) (hseed := hseed) ctx] at hmem
+  rw [← Tile.Construction.Chain.Q6ChainGeometry.q6_positions (hcode := hcode) (hseed := hseed) ctx]
+      at hmem
   obtain ⟨m, hm, hm1⟩ := List.mem_map.mp hmem
   obtain ⟨col, -, hcol⟩ := List.mem_flatMap.mp hm
   obtain ⟨i, hi⟩ := List.mem_iff_get.mp hcol
@@ -129,8 +141,10 @@ theorem readCell_ne_drp (C M : ℕ) (ds : List Bool) (q : Position 3)
   have h1 := congrFun h 1
   cases hb : t.2.1 <;>
     simp [hb, Position.translate_apply, Tile.Construction.Passes.Driver.Driver.origin_apply,
-      Tile.Construction.Probe.Probe.probeDriver, Tile.Construction.Probe.RowFrame.rowOffset, Tile.Construction.Prefix.Q6serGen.readGuard,
-      Tile.Construction.Prefix.ReaderChainMaterial.drpStop, Tile.Checker.TreeStock.pos] at h1 <;> omega
+      Tile.Construction.Probe.Probe.probeDriver, Tile.Construction.Probe.RowFrame.rowOffset,
+          Tile.Construction.Prefix.Q6serGen.readGuard,
+      Tile.Construction.Prefix.ReaderChainMaterial.drpStop,
+          Tile.Checker.TreeStock.pos] at h1 <;> omega
 
 /-! ### Static writer classification of the PROBE cut -/
 
@@ -138,8 +152,10 @@ theorem readCell_ne_drp (C M : ℕ) (ds : List Bool) (q : Position 3)
 an actual RESET role of row `k`. -/
 theorem probe_succ_point (ctx : ReceiverContext code) (row : Fin (ctx.height+1)) (k : Nat)
     (hk : row.val = k+1) (point : Position 3)
-    (hp : point ∈ (Tile.Construction.Prefix.ProbeTailDrivers.rowDriverS ctx.side ctx.C ctx.M ctx.fields.ds row.val).cutOccupied
-      Tile.Construction.Prefix.ProbeState.State.head true (Tile.Construction.Probe.RowFrame.probeTail ctx.fields.ds row.val)) :
+    (hp : point ∈ (Tile.Construction.Prefix.ProbeTailDrivers.rowDriverS ctx.side ctx.C ctx.M
+        ctx.fields.ds row.val).cutOccupied
+      Tile.Construction.Prefix.ProbeState.State.head true
+          (Tile.Construction.Probe.RowFrame.probeTail ctx.fields.ds row.val)) :
     (∃ i : Fin (ctx.probeMoves hcode hseed ⟨k, by have := row.isLt; omega⟩).length,
       ((ctx.probeMoves hcode hseed ⟨k, by have := row.isLt; omega⟩).get i).1 = ctx.place point) ∨
     (∃ i : Fin (ctx.resetMoves hcode hseed ⟨k, by have := row.isLt; omega⟩).length,
@@ -151,18 +167,25 @@ theorem probe_succ_point (ctx : ReceiverContext code) (row : Fin (ctx.height+1))
     have := row.isLt
     omega
   rw [hk] at hp
-  have hq : point ∈ (Tile.Construction.Probe.RowFrame.rowDriver ctx.C ctx.M ctx.fields.ds (k+1)).cutOccupied
-      Tile.Construction.Prefix.Q6serGen.pInitial true (Tile.Construction.Probe.RowFrame.probeTail ctx.fields.ds (k+1)) := by
+  have hq : point ∈ (Tile.Construction.Probe.RowFrame.rowDriver ctx.C ctx.M ctx.fields.ds
+      (k+1)).cutOccupied
+      Tile.Construction.Prefix.Q6serGen.pInitial true (Tile.Construction.Probe.RowFrame.probeTail
+          ctx.fields.ds (k+1)) := by
     exact Eq.mp (congrArg (fun X => point ∈ X)
-      ((Tile.Construction.Probe.TailSim.rowSim ctx.side ctx.C ctx.M ctx.fields.ds (k+1)).cutOccupied_eq
-        Tile.Construction.Prefix.Q6serGen.pInitial true (Tile.Construction.Probe.RowFrame.probeTail ctx.fields.ds (k+1)))) hp
-  rcases Finset.mem_union.mp (Tile.Construction.Probe.RowProducers.successor_occupied_has_producer Tile.Construction.Native.ProbeTailLawU.refP5
+      ((Tile.Construction.Probe.TailSim.rowSim ctx.side ctx.C ctx.M ctx.fields.ds
+          (k+1)).cutOccupied_eq
+        Tile.Construction.Prefix.Q6serGen.pInitial true (Tile.Construction.Probe.RowFrame.probeTail
+            ctx.fields.ds (k+1)))) hp
+  rcases Finset.mem_union.mp (Tile.Construction.Probe.RowProducers.successor_occupied_has_producer
+      Tile.Construction.Native.ProbeTailLawU.refP5
       ctx.C ctx.M ctx.fields.ds hds k hkv hq) with h | h
   · left
-    simp only [Tile.Construction.Probe.RowLedger.probeEffect, Tile.Construction.Passes.Driver.Driver.passCells, List.mem_toFinset] at h
+    simp only [Tile.Construction.Probe.RowLedger.probeEffect,
+        Tile.Construction.Passes.Driver.Driver.passCells, List.mem_toFinset] at h
     exact probe_role_of_numeric ctx ⟨k, by have := row.isLt; omega⟩ point h
   · right
-    simp only [Tile.Construction.Probe.RowLedger.resetEffectAt, Tile.Construction.Probe.RowLedger.scheduleEffect,
+    simp only [Tile.Construction.Probe.RowLedger.resetEffectAt,
+        Tile.Construction.Probe.RowLedger.scheduleEffect,
       List.mem_toFinset] at h
     exact reset_role_of_numeric ctx ⟨k, by have := row.isLt; omega⟩ point h
 
@@ -170,23 +193,31 @@ include hcode hseed in
 /-- Every occupied need of PROBE row `0` is a cell of an actual Q6 role or CHAIN role. -/
 theorem probe_zero_point (ctx : ReceiverContext code) (row : Fin (ctx.height+1))
     (hrow : row.val = 0) (point : Position 3)
-    (hp : point ∈ (Tile.Construction.Prefix.ProbeTailDrivers.rowDriverS ctx.side ctx.C ctx.M ctx.fields.ds row.val).cutOccupied
-      Tile.Construction.Prefix.ProbeState.State.head true (Tile.Construction.Probe.RowFrame.probeTail ctx.fields.ds row.val)) :
+    (hp : point ∈ (Tile.Construction.Prefix.ProbeTailDrivers.rowDriverS ctx.side ctx.C ctx.M
+        ctx.fields.ds row.val).cutOccupied
+      Tile.Construction.Prefix.ProbeState.State.head true
+          (Tile.Construction.Probe.RowFrame.probeTail ctx.fields.ds row.val)) :
     (∃ (col : Fin ctx.original.bits.length) (i : Fin (ctx.q6Moves col).length),
       ((ctx.q6Moves col).get i).1 = ctx.place point) ∨
     (∃ i : Fin ctx.chainMoves.length, (ctx.chainMoves.get i).1 = ctx.place point) := by
   rw [hrow] at hp
-  have hq : point ∈ (Tile.Construction.Probe.RowFrame.rowDriver ctx.C ctx.M ctx.fields.ds 0).cutOccupied
-      Tile.Construction.Prefix.Q6serGen.pInitial true (Tile.Construction.Probe.RowFrame.probeTail ctx.fields.ds 0) := by
+  have hq : point ∈ (Tile.Construction.Probe.RowFrame.rowDriver ctx.C ctx.M ctx.fields.ds
+      0).cutOccupied
+      Tile.Construction.Prefix.Q6serGen.pInitial true (Tile.Construction.Probe.RowFrame.probeTail
+          ctx.fields.ds 0) := by
     exact Eq.mp (congrArg (fun X => point ∈ X)
       ((Tile.Construction.Probe.TailSim.rowSim ctx.side ctx.C ctx.M ctx.fields.ds 0).cutOccupied_eq
-        Tile.Construction.Prefix.Q6serGen.pInitial true (Tile.Construction.Probe.RowFrame.probeTail ctx.fields.ds 0))) hp
-  rcases Tile.Construction.Probe.LedgerChainSeparation.first_occupied_initial_or_written ctx.C ctx.M ctx.fields.ds
+        Tile.Construction.Prefix.Q6serGen.pInitial true (Tile.Construction.Probe.RowFrame.probeTail
+            ctx.fields.ds 0))) hp
+  rcases Tile.Construction.Probe.LedgerChainSeparation.first_occupied_initial_or_written ctx.C ctx.M
+      ctx.fields.ds
       ctx.fields.probe_length point hq with hr | hw
   · left
-    have hinit : point ∈ Tile.Construction.Prefix.ProbeTailDiagnosticInitialMaterial.initialOccNeed ctx.C ctx.M ctx.fields.ds :=
+    have hinit : point ∈ Tile.Construction.Prefix.ProbeTailDiagnosticInitialMaterial.initialOccNeed
+        ctx.C ctx.M ctx.fields.ds :=
       Finset.mem_union_left _ (Finset.mem_union_right _ hr)
-    rcases Tile.Construction.Prefix.ReaderChainMaterial.delivered_occ_covered Tile.Construction.Native.ProbeTailLawU.refP5 ctx.C ctx.M
+    rcases Tile.Construction.Prefix.ReaderChainMaterial.delivered_occ_covered
+        Tile.Construction.Native.ProbeTailLawU.refP5 ctx.C ctx.M
         ctx.fields.d0 ctx.fields.d1 ctx.fields.mark ctx.fields.counter0
         ctx.fields.fields ctx.fields.body ctx.fields.ds ctx.fields.fields_length
         ctx.fields.full_length ctx.fields.probe_length point hinit with hd | ⟨pl, hpl, hpos⟩
@@ -234,7 +265,8 @@ theorem probe_entry_cover {raw : RawSkeleton history} {N : Nat}
       ((needs hcode hseed (.receiver ctx (.probe row))).get i)) := by
   have member := List.get_mem (needs hcode hseed (.receiver ctx (.probe row))) i
   generalize (needs hcode hseed (.receiver ctx (.probe row))).get i = need at member ⊢
-  have listed : need ∈ ((Tile.Construction.Prefix.ProbeTailDrivers.rowDriverS ctx.side ctx.C ctx.M ctx.fields.ds
+  have listed : need ∈ ((Tile.Construction.Prefix.ProbeTailDrivers.rowDriverS ctx.side ctx.C ctx.M
+      ctx.fields.ds
       row.val).cutOccupied Tile.Construction.Prefix.ProbeState.State.head true
         (Tile.Construction.Probe.RowFrame.probeTail ctx.fields.ds row.val)).toList.map
           (fun point => (⟨.cut, ctx.place point⟩ : Need)) := by

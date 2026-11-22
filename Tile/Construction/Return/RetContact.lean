@@ -40,8 +40,8 @@ It also checks that every repaired row other than `199` has an input assignment.
 
 A positive bond of `fN j s (row i)` on face `θ d` with `d ≠ p` meets a U* tile `B` carrying
 the same label on the opposite face.  The label is in the RET namespace, so `B` is in U0
-(`Tile.Construction.Race.Labels.star_fibre_subset_U0`) and `owner_cases_frame` makes `B` a repaired RET row
-`k` of the same frame and side, a RACE55 role, or the side gate.  Row `k` carries `c` on
+(`Tile.Construction.Race.Labels.star_fibre_subset_U0`) and `owner_cases_frame` makes `B` a repaired
+RET row `k` of the same frame and side, a RACE55 role, or the side gate.  Row `k` carries `c` on
 `d.opposite`, so it is in the bucket and its input is `d.opposite`; a RACE55 role must receive
 through a port of the same base label, which the check restricts to `ain0` on `xp`; the gate
 case is the `286` clause.
@@ -62,11 +62,16 @@ open Tile.Construction.Race.Race55Source (BaseLabel Role nativeTile)
 open Tile.Construction.Race.Labels
 open Tile.Construction.Race.Spell
 open Tile.Construction.Race.RetFibre
-open Tile.Construction.Passes.Delay.DepositRepairStock Tile.Construction.Passes.Delay.DepositRepairInternal Tile.Construction.Passes.Delay.DepositCatalogForeign
+open Tile.Construction.Passes.Delay.DepositRepairStock
+open Tile.Construction.Passes.Delay.DepositRepairInternal
+open Tile.Construction.Passes.Delay.DepositCatalogForeign
 
-attribute [local irreducible] Tile.Construction.Labels.Inventory.r5Inventory Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+attribute [local irreducible] Tile.Construction.Labels.Inventory.r5Inventory
+    Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
 attribute [local irreducible] E N starInventory
 
 /-! ## 1. Data and checker -/
@@ -109,7 +114,8 @@ def visit (p : PState) (i : ℕ) : PState :=
       match inventoryTileAt i dd with
       | none => p
       | some c =>
-        (indexBucket (Tile.Construction.Return.Generated.directionRows dd.opposite) (c.val + 1)).toList.foldl
+        (indexBucket (Tile.Construction.Return.Generated.directionRows dd.opposite)
+            (c.val + 1)).toList.foldl
           (fun p k => if k = i then p else assign p k (oppIdx d)) p) p
 
 /-- The propagation, one queued row per step. -/
@@ -236,7 +242,8 @@ theorem start_inv : Inv start.1 := by
   · subst h; decide +kernel
   · simp [start, h] at hj
 
-theorem predList_face (k : ℕ) (h : predList.getD k 6 ≠ 6) : faceOn k (predList.getD k 6) = true := by
+theorem predList_face (k : ℕ) (h : predList.getD k 6 ≠ 6) : faceOn k (predList.getD k 6) =
+    true := by
   have hk : k < 305 := by
     by_contra hk
     exact h (List.getD_eq_default _ _ (by
@@ -252,14 +259,17 @@ def predOf (k : ℕ) : Option (Direction 3) := dirOf (predList.getD k 6)
 
 /-- The six directions in row order. -/
 def directions : List (Direction 3) :=
-  [Tile.Construction.Return.Generated.xm, Tile.Construction.Return.Generated.xp, Tile.Construction.Return.Generated.ym,
-    Tile.Construction.Return.Generated.yp, Tile.Construction.Return.Generated.zm, Tile.Construction.Return.Generated.zp]
+  [Tile.Construction.Return.Generated.xm, Tile.Construction.Return.Generated.xp,
+      Tile.Construction.Return.Generated.ym,
+    Tile.Construction.Return.Generated.yp, Tile.Construction.Return.Generated.zm,
+        Tile.Construction.Return.Generated.zp]
 
 theorem mem_directions : ∀ d : Direction 3, d ∈ directions := by
   rintro ⟨axis, sign⟩
   fin_cases axis <;> cases sign <;>
     simp [directions, Tile.Construction.Return.Generated.xm, Tile.Construction.Return.Generated.xp,
-      Tile.Construction.Return.Generated.ym, Tile.Construction.Return.Generated.yp, Tile.Construction.Return.Generated.zm,
+      Tile.Construction.Return.Generated.ym, Tile.Construction.Return.Generated.yp,
+          Tile.Construction.Return.Generated.zm,
       Tile.Construction.Return.Generated.zp]
 
 /-- The label codes of the RET_START edges. -/
@@ -270,7 +280,8 @@ def faceOK (d : Direction 3) (c : Label) : Bool :=
   decide (RetNs (stripped c)) && decide (c.val ≠ 41) && decide (c.val ∉ startCodes) &&
     decide (c.val = 276 → d.opposite = Tile.Construction.Return.Generated.xp) &&
     decide (c.val = 286 → d.opposite = Tile.Construction.Return.Generated.yp) &&
-    (indexBucket (Tile.Construction.Return.Generated.directionRows d.opposite) (c.val + 1)).toList.all
+    (indexBucket (Tile.Construction.Return.Generated.directionRows d.opposite)
+        (c.val + 1)).toList.all
       fun k => decide (k < 305) &&
         match predOf k with
         | some q => decide (q = d.opposite)
@@ -338,7 +349,8 @@ theorem retNs_take {y : String} (h : RetNs y) :
 
 /-- A RACE55 base label spelled in the RET namespace is a RET_START edge, the A entry or the
 AIN edge. -/
-theorem retNs_baseSpell (b : BaseLabel) (h : RetNs (Tile.Construction.Race.Race55Source.baseSpell b)) :
+theorem retNs_baseSpell (b : BaseLabel) (h : RetNs
+    (Tile.Construction.Race.Race55Source.baseSpell b)) :
     (∃ k, b = .startEdge k) ∨ b = .aEntry ∨ b = .ainEdge0 := by
   have h11 := retNs_take h
   rw [take11] at h11
@@ -348,11 +360,13 @@ theorem retNs_baseSpell (b : BaseLabel) (h : RetNs (Tile.Construction.Race.Race5
   | ainEdge0 => exact Or.inr (Or.inr rfl)
   | _ => exact absurd h11 (by simp only [cls11] <;> decide)
 
-theorem sOut91_ne_xp : Tile.Construction.Race.Race55Source.sOut ⟨91, by omega⟩ ≠ Tile.Construction.Return.Generated.xp := by
+theorem sOut91_ne_xp : Tile.Construction.Race.Race55Source.sOut ⟨91, by omega⟩ ≠
+    Tile.Construction.Return.Generated.xp := by
   decide
 
 theorem gate_dir (j s : Fin 4) :
-    rotD j s Tile.Construction.Return.Generated.yp = Tile.Construction.Frames.FrozenBgateSides.inputDir s j := by
+    rotD j s Tile.Construction.Return.Generated.yp =
+        Tile.Construction.Frames.FrozenBgateSides.inputDir s j := by
   revert j s
   decide
 
@@ -365,12 +379,14 @@ row with its own input assignment, RACE55 `ain0`, or the side gate. -/
 theorem ret_contact (hc : retCheck = true) (i : ℕ) (p : Direction 3) (hp : predOf i = some p)
     (j s : Fin 4) (tile : PhysicalTile 3 String) (e : Direction 3)
     (ht : tile ∈ starInventory.stock)
-    (hpos : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw (fN j s (inventoryTileAt i)) tile e) :
+    (hpos : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
+        (fN j s (inventoryTileAt i)) tile e) :
     (e = rotD j s p ∧ ∃ label : String, fN j s (inventoryTileAt i) (rotD j s p) = some label ∧
       tile (rotD j s p).opposite = some label) ∨
     (∃ k q, predOf k = some q ∧ tile = fN j s (inventoryTileAt k) ∧ e.opposite = rotD j s q) ∨
     (tile = raceTile j s .ain0 ∧ e.opposite = theta j s Tile.Construction.Race.Race55Source.xp) ∨
-    (tile = Tile.Construction.Frames.FrozenBgateSides.key s j ∧ e.opposite = Tile.Construction.Frames.FrozenBgateSides.inputDir s j) := by
+    (tile = Tile.Construction.Frames.FrozenBgateSides.key s j ∧ e.opposite =
+        Tile.Construction.Frames.FrozenBgateSides.inputDir s j) := by
   obtain ⟨label, hX, hT⟩ := Tile.Construction.Orientation.Projection.positive_faces _ _ _ hpos
   obtain ⟨d, rfl⟩ := rotD_surjective j s e
   by_cases hdp : d = p
@@ -469,7 +485,8 @@ theorem ret_contact (hc : retCheck = true) (i : ℕ) (p : Direction 3) (hp : pre
       | _ =>
         exfalso
         (try unfold Tile.Construction.Race.Race55Source.aInLabel at hbl') <;> (try unfold Tile.Construction.Race.Race55Source.aOutLabel at hbl') <;>
-          (try unfold Tile.Construction.Race.Race55Source.sInLabel at hbl') <;> (try split at hbl') <;> cases hbl'
+          (try unfold Tile.Construction.Race.Race55Source.sInLabel
+                  at hbl') <;> (try split at hbl') <;> cases hbl'
     · exact absurd (by rw [← hcode]; rfl) h41
   · -- the side gate
     right; right; right

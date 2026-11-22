@@ -12,7 +12,8 @@ import Tile.Construction.Return.WriterHead
 # Every C′/D′ entry need has an actual earlier receiver writer
 
 `EntryRecipeCover`, receiver stage `.cd`.  The needs are the literal C′/D′ blockers
-`Tile.Construction.Return.CdNativeJ.blockersL (C-M)` in the C′/D′ frame `cdPlace = retFrame ∘ (· + cdOff)`:
+`Tile.Construction.Return.CdNativeJ.blockersL (C-M)` in the C′/D′ frame `cdPlace = retFrame ∘ (· +
+cdOff)`:
 
 * KONN `konnC + sh k`: the last RET move (`Tile.Construction.Probe.ReceiverEntryParentGeometry.
   retMoves_last_position`);
@@ -29,8 +30,10 @@ set_option autoImplicit false
 namespace Tile.Construction.Return.CdEntryCover
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
 open Tile.Construction.Tower.EntryAncestry (RBefore rPhase)
 open Tile.Construction.Probe.EntryCover Tile.Construction.Return.RetEntryCover
 open Tile.Checker.TreeStock (pos)
@@ -44,7 +47,8 @@ variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.
 /-- The C′/D′ frame is the receiver lane translated by `retBase + cdOff`. -/
 theorem cdPlace_lane (ctx : ReceiverContext code) (p : Position 3) :
     ctx.cdPlace hcode hseed p = ctx.place (Position.translate
-      (Tile.Construction.Prefix.ReaderRetFrame.retBase (Tile.Construction.Model.PayloadScale.r5C code.tiles.length)
+      (Tile.Construction.Prefix.ReaderRetFrame.retBase (Tile.Construction.Model.PayloadScale.r5C
+          code.tiles.length)
         (Tile.Construction.Model.PayloadScale.r5M code.tiles.length))
       (Position.translate (Tile.Construction.Return.CdNativeJ.cdOff ctx.cdWidth) p)) := by
   unfold ReceiverContext.cdPlace
@@ -90,13 +94,16 @@ theorem cd_point (ctx : ReceiverContext code) (point : Tile.Construction.Passes.
     congr 1
     funext a
     fin_cases a <;>
-      simp [Tile.Construction.Prefix.ReaderRetFrame.retBase, Tile.Construction.Return.CdNativeJ.cdOff, Tile.Construction.Passes.Out.BtermLiftJ.P, Tile.Construction.Return.CdNativeJ.cC,
+      simp [Tile.Construction.Prefix.ReaderRetFrame.retBase,
+          Tile.Construction.Return.CdNativeJ.cdOff, Tile.Construction.Passes.Out.BtermLiftJ.P,
+          Tile.Construction.Return.CdNativeJ.cC,
         Tile.Construction.Return.CdNativeJ.sh, Position.translate_apply, pos, hk] <;> omega
   · -- the writer resets: the CHAIN M27 exit guards
     have hjC : j ≤ ctx.C := by
       have hle := Tile.Construction.Model.PayloadScale.r5M_le_r5C code.tiles.length
       have : (j : ℤ) < ctx.cdWidth := by exact_mod_cast hj
-      have hC' : (ctx.C : ℤ) = Tile.Construction.Model.PayloadScale.r5C code.tiles.length := by rw [hC]
+      have hC' : (ctx.C : ℤ) = Tile.Construction.Model.PayloadScale.r5C code.tiles.length := by
+          rw [hC]
       omega
     obtain ⟨i, -, hi⟩ := Tile.Construction.Select.ExitCapGeometry.middle_component ctx j hjC
     refine ⟨.chain i, trivial, by simp only [rPhase]; omega, ?_⟩
@@ -105,7 +112,9 @@ theorem cd_point (ctx : ReceiverContext code) (point : Tile.Construction.Passes.
     congr 1
     funext a
     fin_cases a <;>
-      simp [Tile.Construction.Prefix.ReaderRetFrame.retBase, Tile.Construction.Return.CdNativeJ.cdOff, Tile.Construction.Passes.Out.BtermLiftJ.P, Tile.Construction.Return.CdNativeJ.sC,
+      simp [Tile.Construction.Prefix.ReaderRetFrame.retBase,
+          Tile.Construction.Return.CdNativeJ.cdOff, Tile.Construction.Passes.Out.BtermLiftJ.P,
+          Tile.Construction.Return.CdNativeJ.sC,
         Tile.Construction.Return.CdNativeJ.sh, Position.translate_apply, pos, hk] <;> omega
 
 /-! ### The C′/D′ family cover -/
@@ -126,7 +135,8 @@ theorem cd_entry_cover {raw : RawSkeleton history} {N : Nat}
   have member := List.get_mem (needs hcode hseed (.receiver ctx .cd)) i
   generalize (needs hcode hseed (.receiver ctx .cd)).get i = need at member ⊢
   have listed : need ∈ (Tile.Construction.Return.CdNativeJ.blockersL ctx.cdWidth).map
-      (fun point => (⟨.cut, ctx.cdPlace hcode hseed (Tile.Construction.Passes.Out.BtermLiftJ.P point)⟩ : Need)) := by
+      (fun point => (⟨.cut, ctx.cdPlace hcode hseed (Tile.Construction.Passes.Out.BtermLiftJ.P
+                      point)⟩ : Need)) := by
     simpa only [needs, receiverNeeds] using member
   obtain ⟨point, hpoint, rfl⟩ := List.mem_map.mp listed
   obtain ⟨R, hallowed, hphase, hsite⟩ := cd_point (hcode := hcode) (hseed := hseed) ctx point hpoint

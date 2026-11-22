@@ -28,7 +28,8 @@ set_option autoImplicit false
 namespace Tile.Construction.Passes.Out.FanOutGateWhole
 
 open Tile.ATAM Tile.Geometry Tile.Checker.TreeStock
-open Tile.Construction.Passes.Fan.Core Tile.Construction.Passes.Fan.OutGateString Tile.Construction.Labels.StringReplaceCertificate
+open Tile.Construction.Passes.Fan.Core Tile.Construction.Passes.Fan.OutGateString
+open Tile.Construction.Labels.StringReplaceCertificate
 
 private def readerText (q : Bool) : String :=
   if q then "c43-r1-BF0:north[north17[base,ln[o,o:kH.out,0]]]"
@@ -74,8 +75,10 @@ private theorem template_reader (q : Bool) :
   cases q <;> decide +kernel
 
 attribute [local irreducible] Tile.Construction.Family.SelectSpelling.evenTemplates
-  Tile.Construction.Family.SelectSpelling.oddTemplates Tile.Construction.Family.SelectSpelling.stationNames
-  Tile.Construction.Family.SelectSpelling.keyNames Tile.Construction.Family.SelectSpelling.evenPrivate
+  Tile.Construction.Family.SelectSpelling.oddTemplates
+      Tile.Construction.Family.SelectSpelling.stationNames
+  Tile.Construction.Family.SelectSpelling.keyNames
+      Tile.Construction.Family.SelectSpelling.evenPrivate
   Tile.Construction.Family.SelectSpelling.oddPrivate
 
 theorem nativeSpell_readerStart (q : Bool) :
@@ -110,7 +113,8 @@ theorem sourceLauncher_eq_installedOutLU (side : Fin 4) (q : Bool) :
     sourceLauncher side q = installedOutLU side q := by
   unfold sourceLauncher installedOutLU
   rw [Tile.Construction.Passes.Out.LaunchForkUniform.frame_eq]
-  apply congrArg (Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Fan.String.outerFrame side))
+  apply congrArg (Tile.Construction.Frames.Frozen.tile
+      (Tile.Construction.Passes.Fan.String.outerFrame side))
   funext e
   simp only [taggedOutLU, GlueLift.liftTile_apply, nativeOutLU_faces]
   by_cases hz : e = zm
@@ -132,7 +136,8 @@ open Tile.Checker.TreeStock
 open Tile.Construction.Labels.Inventory
 
 attribute [local irreducible] Tile.Construction.Family.Inventory.stock
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
 
 def launchLabel (side : Fin 4) (q : Bool) : String :=
   Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Fan.String.outerFrame side)
@@ -144,7 +149,8 @@ theorem launchLabel_exact (side : Fin 4) (q : Bool) :
       "c43-r1-BF" ++ toString side.val ++
         (if q then ":north[north17[base,lo[o,o:kH.out,3]]]"
          else ":north[north17[base,lo[e,e:kH.out,3]]]") ++
-        Tile.Construction.Frames.Frozen.suffix (Tile.Construction.Passes.Fan.String.outerFrame side) := by
+        Tile.Construction.Frames.Frozen.suffix (Tile.Construction.Passes.Fan.String.outerFrame
+            side) := by
   have hspell : Tile.Construction.Passes.Fan.Spelling.spell (.bfLaunch q) =
       "c43-r1-" ++ ("BF0" ++
         (if q then ":north[north17[base,lo[o,o:kH.out,3]]]"
@@ -155,14 +161,16 @@ theorem launchLabel_exact (side : Fin 4) (q : Bool) :
        else ":north[north17[base,lo[e,e:kH.out,3]]]") ∈
         Tile.Construction.Labels.BFNamespaceCensus.bfTails := by
     cases q <;> decide
-  unfold launchLabel Tile.Construction.Frames.Frozen.label Tile.Construction.Passes.Fan.String.labelName
+  unfold launchLabel Tile.Construction.Frames.Frozen.label
+      Tile.Construction.Passes.Fan.String.labelName
   rw [hspell, Tile.Construction.Labels.BFNamespaceCensus.fan_side_bf side _ htail]
 
 theorem launch_digit (side : Fin 4) (q : Bool) :
     Tile.Construction.Labels.SelExhaustion.DigitBF side (launchLabel side q) := by
   refine ⟨(if q then ":north[north17[base,lo[o,o:kH.out,3]]]"
     else ":north[north17[base,lo[e,e:kH.out,3]]]") ++
-      Tile.Construction.Frames.Frozen.suffix (Tile.Construction.Passes.Fan.String.outerFrame side), ?_⟩
+      Tile.Construction.Frames.Frozen.suffix (Tile.Construction.Passes.Fan.String.outerFrame side),
+          ?_⟩
   simpa only [Tile.Construction.Labels.SelExhaustion.bfStem, String.append_assoc] using
     launchLabel_exact side q
 
@@ -170,7 +178,8 @@ theorem launch_digit (side : Fin 4) (q : Bool) :
 theorem own_no_launch_zm (q : Bool) (t : PhysicalTile 3 Tile.Construction.Passes.Fan.Core.Label)
     (ht : t ∈ Tile.Construction.Passes.Fan.String.ownFamily.stock) :
     t zm ≠ some (.bfLaunch q) := by
-  rw [Tile.Construction.Passes.Fan.String.ownFamily, Tile.Construction.Family.Family.stock_union, Finset.mem_union] at ht
+  rw [Tile.Construction.Passes.Fan.String.ownFamily, Tile.Construction.Family.Family.stock_union,
+      Finset.mem_union] at ht
   rcases ht with hs | hr
   · exact Tile.Construction.Passes.Fan.StructuralLaunchStation.stationFamily_noLaunch q t hs
   · exact Tile.Construction.Passes.Fan.StructuralRouteRoles.routeRoleFamily_noLaunch_zm q t hr
@@ -185,11 +194,13 @@ theorem fan_no_launch_zm (side sourceSide : Fin 4) (q : Bool)
   unfold Tile.Construction.Orientation.Fan.fanTile at face
   rw [Tile.Construction.Frames.Frozen.tile_apply] at face
   have hz : (Tile.Construction.Family.FrameAction.dirPerm
-      (Tile.Construction.Native.QT.rhoPow (Tile.Construction.Passes.Fan.String.outerFrame sourceSide).val)).symm zm = zm := by
+      (Tile.Construction.Native.QT.rhoPow (Tile.Construction.Passes.Fan.String.outerFrame
+          sourceSide).val)).symm zm = zm := by
     fin_cases sourceSide <;> rfl
   rw [hz, GlueLift.liftTile_apply, Option.map_map] at face
   obtain ⟨g, hg, hgl⟩ := Option.map_eq_some_iff.mp face
-  change Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Fan.String.outerFrame sourceSide)
+  change Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Fan.String.outerFrame
+      sourceSide)
       (Tile.Construction.Passes.Fan.String.labelName sourceSide g) =
     Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Fan.String.outerFrame side)
       (Tile.Construction.Passes.Fan.String.labelName side (.bfLaunch q)) at hgl
@@ -225,7 +236,8 @@ theorem star_owning (side : Fin 4) (q : Bool) (u : PhysicalTile 3 String)
     rcases Tile.Construction.Labels.SelExhaustion.cbp_face_class
       Tile.Construction.Family.CodebookPremisesProved.cbpCodebookNamespaced
       k i zm (launchLabel side q) hface with hd | hs
-    · have hk : k = side := Tile.Construction.Labels.SelExhaustion.DigitBF.inj hd (launch_digit side q)
+    · have hk : k = side := Tile.Construction.Labels.SelExhaustion.DigitBF.inj hd
+        (launch_digit side q)
       subst k
       simpa only [r5Inventory, PartialCatalog.finalInventory,
         PartialCatalog.family, partialCatalog, Option.get] using hf
@@ -251,10 +263,13 @@ theorem star_owning (side : Fin 4) (q : Bool) (u : PhysicalTile 3 String)
   by_cases ho : ∃ k : Fin 4, f = .originGate k
   · obtain ⟨k, rfl⟩ := ho
     change (Tile.Construction.Family.OriginE.gate k).gen i zm = some (launchLabel side q) at hface
-    have hm : (Tile.Construction.Family.OriginE.gate k).gen i ∈ (Tile.Construction.Family.OriginE.gate k).stock :=
+    have hm : (Tile.Construction.Family.OriginE.gate k).gen i ∈
+        (Tile.Construction.Family.OriginE.gate k).stock :=
       Tile.Construction.Family.Family.gen_mem_stock _ i
-    have heq : (Tile.Construction.Family.OriginE.gate k).gen i = Tile.Construction.Family.OriginE.gateTile k := by
-      simpa only [Tile.Construction.Family.OriginE.gate, Tile.Construction.Family.Family.stock_ofList,
+    have heq : (Tile.Construction.Family.OriginE.gate k).gen i =
+        Tile.Construction.Family.OriginE.gateTile k := by
+      simpa only [Tile.Construction.Family.OriginE.gate,
+          Tile.Construction.Family.Family.stock_ofList,
         List.mem_toFinset, List.mem_singleton] using hm
     rw [heq] at hface
     exfalso
@@ -283,17 +298,20 @@ open Tile.Construction.Native.SelectClassifier (renderSelect)
 open Tile.Construction.Passes.Out.FanOutOwner (launchLabel)
 open Tile.Construction.Select.Fibres (StockLabel)
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock Data.stock Data.rows
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock Data.stock Data.rows
 
 theorem even_wf (side : Fin 4) : (Tile.Construction.Family.Select.evenData side).WF := by
   simpa only [Tile.Construction.Orientation.CertSelNativeProved.tab_data] using (tab side).base.wf
 
 /-- This is the one source LU kind with its source-state parameter symbolic. -/
 theorem even_lu_zm (side : Fin 4) (s : Nat) :
-    (Tile.Construction.Family.Select.evenData side).luTile s Tile.Construction.Select.Select.zm = some (5, [s]) := by
+    (Tile.Construction.Family.Select.evenData side).luTile s Tile.Construction.Select.Select.zm =
+        some (5, [s]) := by
   have hk := Tile.Construction.Orientation.SelectHeader.source_header_kind side
   rw [Tile.Construction.Orientation.CertSelNativeProved.tab_data] at hk
-  change ((Tile.Construction.Family.Select.evenData side).tile (Tile.Construction.Family.Select.evenData side).luKind
+  change ((Tile.Construction.Family.Select.evenData side).tile
+      (Tile.Construction.Family.Select.evenData side).luKind
     ⟨s, false, false, 0⟩) Tile.Construction.Select.Select.zm = _
   rw [hk]
   rfl
@@ -308,7 +326,8 @@ theorem even_numeric_launch1_inv (side : Fin 4) (t : PTile)
   have hw : D.WF := even_wf side
   rcases (Tile.Construction.Orientation.SelectOccurrence.stock_coverage D t).mp ht with
       ⟨o, rfl⟩ | he
-  · have hclass : Tile.Construction.Select.ShapeFacts.cls o.slot.2.1 Tile.Construction.Select.Select.zm = some 5 := by
+  · have hclass : Tile.Construction.Select.ShapeFacts.cls o.slot.2.1
+      Tile.Construction.Select.Select.zm = some 5 := by
       simpa only [Tile.Construction.Select.Confine.canon_five] using
         (Tile.Construction.Orientation.SelectSourceContact.class_of_tile_face
           D o.slot.2.1 o.row Tile.Construction.Select.Select.zm (5, [1]) face)
@@ -343,7 +362,8 @@ theorem even_launch1_stockLabel (side : Fin 4) : StockLabel side (5, [1]) := by
   omega
 
 theorem launch1_noOddKeyed (side : Fin 4) :
-    Tile.Construction.Select.Confine.NoOddKeyed side Tile.Construction.Select.Select.zp (5, [1]) := by
+    Tile.Construction.Select.Confine.NoOddKeyed side Tile.Construction.Select.Select.zp
+        (5, [1]) := by
   constructor
   · intro t ht l hl
     obtain ⟨_, v, hv⟩ := Tile.Construction.Select.StoreSpelling.stock_validP true _
@@ -362,11 +382,13 @@ theorem even_owned_inv (side : Fin 4) (u : PhysicalTile 3 String)
     fin_cases side <;> rfl
   have hlab : launchLabel side false = Tile.Construction.Select.Fibres.rlab side (5, [1]) := by
     unfold launchLabel Tile.Construction.Select.Fibres.rlab
-    rw [← Tile.Construction.Passes.Out.LaunchForkUniform.frame_eq, Tile.Construction.Passes.Fan.OutLauncherSpelling.labelName_launch]
+    rw [← Tile.Construction.Passes.Out.LaunchForkUniform.frame_eq,
+        Tile.Construction.Passes.Fan.OutLauncherSpelling.labelName_launch]
   have hface : u (σk side Tile.Construction.Select.Select.zp).opposite =
       some (Tile.Construction.Select.Fibres.rlab side (5, [1])) := by
     simpa only [hz, hlab] using face
-  rcases Tile.Construction.Select.Confine.receiver_cbp side (Tile.Construction.Select.SpellInjProved.h1 side)
+  rcases Tile.Construction.Select.Confine.receiver_cbp side
+      (Tile.Construction.Select.SpellInjProved.h1 side)
       (5, [1]) (even_launch1_stockLabel side) Tile.Construction.Select.Select.zp u own hface with
       ⟨t, ht, l, hf, hc, hv, hu⟩ | hn
   · have hc5 : l.1 = 5 := Tile.Construction.Select.Confine.canon_eq_five
@@ -377,7 +399,8 @@ theorem even_owned_inv (side : Fin 4) (u : PhysicalTile 3 String)
       simpa only [hl] using hf
     have htile := even_numeric_launch1_inv side t ht ht1
     rw [hu, htile]
-    exact Tile.Construction.Labels.SelExhaustion.render_eq side ((Tile.Construction.Family.Select.evenData side).luTile 1)
+    exact Tile.Construction.Labels.SelExhaustion.render_eq side
+        ((Tile.Construction.Family.Select.evenData side).luTile 1)
   · exact (hn (launch1_noOddKeyed side)).elim
 
 end Tile.Construction.Passes.Out.FanOutEven
@@ -492,7 +515,8 @@ private theorem separated_face_lookup
 theorem odd_slot_of_out_spell (side : Fin 4) (r : Row) (x : Slot)
     (hx : x ∈ (Tile.Construction.Family.Select.oddData side).elbow.slots r.b r.bp)
     (l : Label)
-    (hl : (Tile.Construction.Family.Select.oddData side).elbow.tile x.2.1 r Tile.Construction.Select.Select.zm = some l)
+    (hl : (Tile.Construction.Family.Select.oddData side).elbow.tile x.2.1 r
+        Tile.Construction.Select.Select.zm = some l)
     (v : String) (hv : nativeSpell? true l = some v)
     (hspell : spell side (true, l) =
       Tile.Construction.Passes.Fan.String.labelName side (.bfLaunch true)) :
@@ -560,21 +584,24 @@ theorem render_out_lu (side : Fin 4) :
     Tile.Construction.Native.SelectClassifier.renderSelect side true
         ((Tile.Construction.Family.Select.oddData side).luTile 1) =
       Tile.Construction.Passes.Fan.OutGateString.installedOutLU side true := by
-  change Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
+  change Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+      side)
       (GlueLift.liftTile (fun l => spell side (true, l))
         ((Tile.Construction.Family.Select.oddData side).luTile 1)) =
     Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
       (GlueLift.liftTile (spell side)
         (GlueLift.liftTile (fun l => (true, l))
           ((Tile.Construction.Family.Select.oddData side).luTile 1)))
-  apply congrArg (Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side))
+  apply congrArg (Tile.Construction.Frames.Frozen.tile
+      (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side))
   funext e
   simp only [GlueLift.liftTile_apply, Option.map_map, Function.comp_def]
 
 theorem odd_out_rendered_inv (side : Fin 4) (t : PTile)
     (ht : t ∈ (Tile.Construction.Family.Select.oddData side).elbow.stock)
     (hf : Tile.Construction.Native.SelectClassifier.renderSelect side true t zm =
-      some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
+      some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+          side)
         (Tile.Construction.Passes.Fan.String.labelName side (.bfLaunch true)))) :
     Tile.Construction.Native.SelectClassifier.renderSelect side true t =
       Tile.Construction.Passes.Fan.OutGateString.installedOutLU side true := by
@@ -585,7 +612,8 @@ theorem odd_out_rendered_inv (side : Fin 4) (t : PTile)
     GlueLift.liftTile_apply] at hf
   simp only [Option.map_map] at hf
   obtain ⟨l, hl, he⟩ := Option.map_eq_some_iff.mp hf
-  have hs := Tile.Construction.Frames.Frozen.label_injective (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side) he
+  have hs := Tile.Construction.Frames.Frozen.label_injective
+      (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side) he
   rw [odd_out_source_inv side t ht l hl hs]
   exact render_out_lu side
 
@@ -608,7 +636,8 @@ theorem odd_out_launch_exact (side : Fin 4) :
 theorem valid_even_spell_ne_odd_out (side : Fin 4) (l : Label)
     (ht : ∃ value, evenTemplates[l.1]? = some value)
     (hv : ∃ value, nativeSpell? false l = some value) :
-    spell side (false, l) ≠ Tile.Construction.Passes.Fan.String.labelName side (.bfLaunch true) := by
+    spell side (false, l) ≠ Tile.Construction.Passes.Fan.String.labelName side
+        (.bfLaunch true) := by
   intro heq
   obtain ⟨⟨ar, km, template⟩, htemplate⟩ := ht
   obtain ⟨value, hvalue⟩ := hv
@@ -629,7 +658,8 @@ theorem valid_even_spell_ne_odd_out (side : Fin 4) (l : Label)
 theorem even_stock_face_ne_odd_out (side : Fin 4) (t : PTile)
     (ht : t ∈ (Tile.Construction.Family.Select.evenData side).stock)
     (e : Direction 3) (l : Label) (hface : t e = some l) :
-    spell side (false, l) ≠ Tile.Construction.Passes.Fan.String.labelName side (.bfLaunch true) := by
+    spell side (false, l) ≠ Tile.Construction.Passes.Fan.String.labelName side
+        (.bfLaunch true) := by
   obtain ⟨htemplate, hspell⟩ := stock_valid (Tile.Construction.Family.Select.evenData side)
     (even_stock_valid side) l ⟨t, ht, e, hface⟩
   exact valid_even_spell_ne_odd_out side l htemplate hspell
@@ -660,7 +690,8 @@ theorem nonlaunch_prefix (side : Fin 4) (parity : Bool) (key : Key)
   | tailEdge i =>
     left
     refine ⟨s!"dge[tail,{parityName parity},{i.val}]#{keyName key}", ?_⟩
-    simp only [spell, stem, Tile.Construction.Seed.RootedNative.str_toString, String.append_assoc] <;>
+    simp only [spell, stem, Tile.Construction.Seed.RootedNative.str_toString,
+        String.append_assoc] <;>
     simp only [← String.append_assoc (s₁ := ":") (s₂ := "edge[tail,"),
       ← String.append_assoc (s₁ := ":e") (s₂ := "dge[tail,"),
       ← String.append_assoc (s₁ := "]") (s₂ := "#"),
@@ -670,7 +701,8 @@ theorem nonlaunch_prefix (side : Fin 4) (parity : Bool) (key : Key)
   | lowerEdge phase i =>
     left
     refine ⟨s!"dge[lower,{parityName parity},{phaseName phase},{i.val}]#{keyName key}", ?_⟩
-    simp only [spell, stem, Tile.Construction.Seed.RootedNative.str_toString, String.append_assoc] <;>
+    simp only [spell, stem, Tile.Construction.Seed.RootedNative.str_toString,
+        String.append_assoc] <;>
     simp only [← String.append_assoc (s₁ := ":") (s₂ := "edge[lower,"),
       ← String.append_assoc (s₁ := ":e") (s₂ := "dge[lower,"),
       ← String.append_assoc (s₁ := "]") (s₂ := "#"),
@@ -680,7 +712,8 @@ theorem nonlaunch_prefix (side : Fin 4) (parity : Bool) (key : Key)
   | westEdge i =>
     left
     refine ⟨s!"dge[west,{parityName parity},{i.val}]#{keyName key}", ?_⟩
-    simp only [spell, stem, Tile.Construction.Seed.RootedNative.str_toString, String.append_assoc] <;>
+    simp only [spell, stem, Tile.Construction.Seed.RootedNative.str_toString,
+        String.append_assoc] <;>
     simp only [← String.append_assoc (s₁ := ":") (s₂ := "edge[west,"),
       ← String.append_assoc (s₁ := ":e") (s₂ := "dge[west,"),
       ← String.append_assoc (s₁ := "]") (s₂ := "#"),
@@ -690,7 +723,8 @@ theorem nonlaunch_prefix (side : Fin 4) (parity : Bool) (key : Key)
   | headEdge i =>
     left
     refine ⟨s!"dge[head,{parityName parity},{i.val}]#{keyName key}", ?_⟩
-    simp only [spell, stem, Tile.Construction.Seed.RootedNative.str_toString, String.append_assoc] <;>
+    simp only [spell, stem, Tile.Construction.Seed.RootedNative.str_toString,
+        String.append_assoc] <;>
     simp only [← String.append_assoc (s₁ := ":") (s₂ := "edge[head,"),
       ← String.append_assoc (s₁ := ":e") (s₂ := "dge[head,"),
       ← String.append_assoc (s₁ := "]") (s₂ := "#"),
@@ -700,7 +734,8 @@ theorem nonlaunch_prefix (side : Fin 4) (parity : Bool) (key : Key)
   | tailFork =>
     right
     refine ⟨s!"eset-tail-fork[{parityName parity}]#{keyName key}", ?_⟩
-    simp only [spell, stem, Tile.Construction.Seed.RootedNative.str_toString, String.append_assoc] <;>
+    simp only [spell, stem, Tile.Construction.Seed.RootedNative.str_toString,
+        String.append_assoc] <;>
     simp only [← String.append_assoc (s₁ := ":") (s₂ := "reset-tail-fork["),
       ← String.append_assoc (s₁ := ":r") (s₂ := "eset-tail-fork["),
       ← String.append_assoc (s₁ := "]") (s₂ := "#"),
@@ -710,7 +745,8 @@ theorem nonlaunch_prefix (side : Fin 4) (parity : Bool) (key : Key)
   | resetLower phase =>
     right
     refine ⟨s!"eset-lower[{parityName parity},{phaseName phase}]#{keyName key}", ?_⟩
-    simp only [spell, stem, Tile.Construction.Seed.RootedNative.str_toString, String.append_assoc] <;>
+    simp only [spell, stem, Tile.Construction.Seed.RootedNative.str_toString,
+        String.append_assoc] <;>
     simp only [← String.append_assoc (s₁ := ":") (s₂ := "reset-lower["),
       ← String.append_assoc (s₁ := ":r") (s₂ := "eset-lower["),
       ← String.append_assoc (s₁ := "]") (s₂ := "#"),
@@ -720,7 +756,8 @@ theorem nonlaunch_prefix (side : Fin 4) (parity : Bool) (key : Key)
   | resetWestIn =>
     right
     refine ⟨s!"eset-west-in[{parityName parity}]#{keyName key}", ?_⟩
-    simp only [spell, stem, Tile.Construction.Seed.RootedNative.str_toString, String.append_assoc] <;>
+    simp only [spell, stem, Tile.Construction.Seed.RootedNative.str_toString,
+        String.append_assoc] <;>
     simp only [← String.append_assoc (s₁ := ":") (s₂ := "reset-west-in["),
       ← String.append_assoc (s₁ := ":r") (s₂ := "eset-west-in["),
       ← String.append_assoc (s₁ := "]") (s₂ := "#"),
@@ -730,7 +767,8 @@ theorem nonlaunch_prefix (side : Fin 4) (parity : Bool) (key : Key)
   | resetArrive =>
     right
     refine ⟨s!"eset-arrive[{parityName parity}]#{keyName key}", ?_⟩
-    simp only [spell, stem, Tile.Construction.Seed.RootedNative.str_toString, String.append_assoc] <;>
+    simp only [spell, stem, Tile.Construction.Seed.RootedNative.str_toString,
+        String.append_assoc] <;>
     simp only [← String.append_assoc (s₁ := ":") (s₂ := "reset-arrive["),
       ← String.append_assoc (s₁ := ":r") (s₂ := "eset-arrive["),
       ← String.append_assoc (s₁ := "]") (s₂ := "#"),
@@ -740,7 +778,8 @@ theorem nonlaunch_prefix (side : Fin 4) (parity : Bool) (key : Key)
   | resetUpper =>
     right
     refine ⟨s!"eset-upper[{parityName parity}]#{keyName key}", ?_⟩
-    simp only [spell, stem, Tile.Construction.Seed.RootedNative.str_toString, String.append_assoc] <;>
+    simp only [spell, stem, Tile.Construction.Seed.RootedNative.str_toString,
+        String.append_assoc] <;>
     simp only [← String.append_assoc (s₁ := ":") (s₂ := "reset-upper["),
       ← String.append_assoc (s₁ := ":r") (s₂ := "eset-upper["),
       ← String.append_assoc (s₁ := "]") (s₂ := "#"),
@@ -758,7 +797,8 @@ theorem spell_eq_out_port (side : Fin 4) (parity : Bool) (key : Key) (p : Port)
     (h : spell side parity key p =
       Tile.Construction.Passes.Fan.String.labelName side (.bfLaunch true)) : p = .launch := by
   by_contra hn
-  have ha : (Tile.Construction.Passes.Fan.String.labelName side (.bfLaunch true)).toList[11]? = some 'n' := by
+  have ha : (Tile.Construction.Passes.Fan.String.labelName side (.bfLaunch true)).toList[11]? =
+      some 'n' := by
     rw [Tile.Construction.Passes.Out.FanOutOddInverse.odd_out_exact]
     fin_cases side <;> rfl
   rcases nonlaunch_prefix side parity key p hn with ⟨rest, hp⟩ | ⟨rest, hp⟩
@@ -776,16 +816,22 @@ theorem spell_eq_out_port (side : Fin 4) (parity : Bool) (key : Key) (p : Port)
     cases hr
 
 theorem keyed_out_impossible (side : Fin 4) (i : Index) :
-    Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side) (sourceTile side i) zm ≠
-      some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
+    Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
+        (sourceTile side i) zm ≠
+      some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+          side)
         (Tile.Construction.Passes.Fan.String.labelName side (.bfLaunch true))) := by
   intro h
-  rw [Tile.Construction.Frames.Frozen.tile_apply, Tile.Construction.Odd.AlignInventory.frame_zm] at h
-  change ((sourceTile side i) zm).map (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)) =
+  rw [Tile.Construction.Frames.Frozen.tile_apply, Tile.Construction.Odd.AlignInventory.frame_zm]
+      at h
+  change ((sourceTile side i) zm).map (Tile.Construction.Frames.Frozen.label
+      (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)) =
     (some (Tile.Construction.Passes.Fan.String.labelName side (.bfLaunch true))).map
-      (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)) at h
+      (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+          side)) at h
   have hsource := Option.map_injective
-    (Tile.Construction.Frames.Frozen.label_injective (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)) h
+    (Tile.Construction.Frames.Frozen.label_injective
+        (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)) h
   obtain ⟨p, hp, he⟩ := Option.map_eq_some_iff.mp hsource
   have hport := spell_eq_out_port side i.parity i.key p he
   subst p
@@ -803,10 +849,12 @@ open Tile.Checker.FiniteSingletonTrace (PhysicalTile)
 /-- Physical ownership is a derived intermediate of the whole-U* theorem. -/
 theorem odd_owned_inv (side : Fin 4) (t : PhysicalTile 3 String)
     (own : t ∈ (Tile.Construction.Family.Select.physicalFamily side).stock)
-    (face : t zm = some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Fan.String.outerFrame side)
+    (face : t zm = some (Tile.Construction.Frames.Frozen.label
+        (Tile.Construction.Passes.Fan.String.outerFrame side)
       (Tile.Construction.Passes.Fan.String.labelName side (.bfLaunch true)))) :
     t = Tile.Construction.Passes.Fan.OutGateString.installedOutLU side true := by
-  have hframe : Tile.Construction.Passes.Fan.String.outerFrame side = Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side := by
+  have hframe : Tile.Construction.Passes.Fan.String.outerFrame side =
+      Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side := by
     fin_cases side <;> rfl
   rw [hframe] at face
   rcases Tile.Construction.Native.SelectClassifier.physical_source_inv side t own with
@@ -818,15 +866,19 @@ theorem odd_owned_inv (side : Fin 4) (t : PhysicalTile 3 String)
         change Tile.Construction.Native.SelectClassifier.renderSelect side false source
           Tile.Construction.Family.SelectKeyedRoute.zm = _ at face
         unfold Tile.Construction.Native.SelectClassifier.renderSelect at face
-        rw [Tile.Construction.Frames.Frozen.tile_apply, Tile.Construction.Odd.AlignInventory.frame_zm,
+        rw [Tile.Construction.Frames.Frozen.tile_apply,
+            Tile.Construction.Odd.AlignInventory.frame_zm,
           GlueLift.liftTile_apply] at face
         change ((source zm).map
             (fun l => Tile.Construction.Family.SelectSpelling.spell side (false, l))).map
-              (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)) =
+              (Tile.Construction.Frames.Frozen.label
+                  (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)) =
           (some (Tile.Construction.Passes.Fan.String.labelName side (.bfLaunch true))).map
-            (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)) at face
+            (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+                side)) at face
         have h := Option.map_injective
-          (Tile.Construction.Frames.Frozen.label_injective (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)) face
+          (Tile.Construction.Frames.Frozen.label_injective
+              (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)) face
         exact EvenAlignExclusion.even_stock_zm_ne_odd_out side source hsource h
     | true =>
         exact odd_out_rendered_inv side source hsource face
@@ -848,7 +900,8 @@ attribute [local irreducible] Tile.Construction.Family.Inventory.stock
 theorem star_launcher_receiver (side : Fin 4) (q : Bool)
     (u : PhysicalTile 3 String)
     (stock : u ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
-    (face : u zm = some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Fan.String.outerFrame side)
+    (face : u zm = some (Tile.Construction.Frames.Frozen.label
+        (Tile.Construction.Passes.Fan.String.outerFrame side)
       (Tile.Construction.Passes.Fan.String.labelName side (.bfLaunch q)))) :
     u = Tile.Construction.Passes.Fan.OutGateString.installedOutLU side q := by
   have own := Tile.Construction.Passes.Out.FanOutOwner.star_owning side q u stock face

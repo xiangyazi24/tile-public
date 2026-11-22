@@ -14,8 +14,9 @@ public import Tile.Construction.Passes.Delay.PrefixGeometry
 /-!
 # The deposit cells of the final turned DELAY strip
 
-The repaired deposit path `Tile.Construction.Passes.Delay.DepositRepairGeometry.points ph bit first final` (offset
-`v = depositOffset ph`) carries, in the generation frame relative to the last column origin:
+The repaired deposit path `Tile.Construction.Passes.Delay.DepositRepairGeometry.points ph bit first
+final` (offset `v = depositOffset ph`) carries, in the generation frame relative to the last column
+origin:
 
 * `read_cell`: the deposited read guard `(44 | 46, v+1, 0)` (the bit store column of the
   excursion, `(bx, Yb, -2) → (bx, Yb, 3)` translated);
@@ -96,7 +97,8 @@ theorem points_eq (ph : Nat) (bit first final : Bool) :
 /-- Literal corner lookup. -/
 macro "corner_simp" : tactic =>
   `(tactic| (simp [corners, repairedExcursionCorners,
-    Tile.Construction.Passes.Delay.StructuralRouteGeometry.excursionCorners, Tile.Construction.Passes.Delay.DepositRepairGeometry.translate] <;> omega))
+    Tile.Construction.Passes.Delay.StructuralRouteGeometry.excursionCorners,
+        Tile.Construction.Passes.Delay.DepositRepairGeometry.translate] <;> omega))
 
 /-- The deposited read guard. -/
 theorem read_cell (ph : Nat) (bit first final : Bool) :
@@ -105,11 +107,15 @@ theorem read_cell (ph : Nat) (bit first final : Bool) :
   rw [points_eq]
   generalize depositOffset ph = v
   cases first
-  · exact seg_mem _ 6 (44 + (if bit then 0 else 2), v + 1, -2) (44 + (if bit then 0 else 2), v + 1, 3)
-      (by cases final <;> cases bit <;> corner_simp) (by cases final <;> cases bit <;> corner_simp) _
+  · exact seg_mem _ 6 (44 + (if bit then 0 else 2), v + 1, -2)
+      (44 + (if bit then 0 else 2), v + 1, 3)
+      (by cases final <;> cases bit <;> corner_simp) (by cases final <;> cases bit <;> corner_simp)
+          _
       (z_mem _ _ (-2) 3 0 (by omega))
-  · exact seg_mem _ 14 (44 + (if bit then 0 else 2), v + 1, -2) (44 + (if bit then 0 else 2), v + 1, 3)
-      (by cases final <;> cases bit <;> corner_simp) (by cases final <;> cases bit <;> corner_simp) _
+  · exact seg_mem _ 14 (44 + (if bit then 0 else 2), v + 1, -2)
+      (44 + (if bit then 0 else 2), v + 1, 3)
+      (by cases final <;> cases bit <;> corner_simp) (by cases final <;> cases bit <;> corner_simp)
+          _
       (z_mem _ _ (-2) 3 0 (by omega))
 
 /-- The non-final exit guard. -/

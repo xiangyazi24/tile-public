@@ -16,12 +16,13 @@ public import Tile.Construction.Native.KeysClaims
 file builds it **in the native simulator** as the growing-tip one-cell pass of the source analysis
 Appendix B (plan `the transport plan` §2.3): it is *not* the transported
 `R5FamiliesCentre.centreProgData`, whose entry `raceEntry` demands all four bridges complete
-and so misses a claim enabled by a single arrived tip (the source analysis App. B §1, the lattice point
-`k = (55,0,0,0)`).
+and so misses a claim enabled by a single arrived tip (the source analysis App. B §1, the lattice
+point `k = (55,0,0,0)`).
 
 ## Data (App. B §2), at an arbitrary outer frame `frame`
 
-* `centre D b = NativeR5ParamsM1.nativeCentre D b` (= `Tile.Construction.Seed.MacroSeedDecode.centreCell`);
+* `centre D b = NativeR5ParamsM1.nativeCentre D b` (=
+  `Tile.Construction.Seed.MacroSeedDecode.centreCell`);
 * `claim frame s = framedClaim frame s`, the installed RACE55 claim role; it is the claim
   tile of the native records (`claim_eq_transport`: `nativeClaimTransport frame par` sends
   the legacy `Tile.Construction.Race.Race.claimTile par s` to it, for every parity vector `par`);
@@ -65,17 +66,17 @@ set of each terminal apex at its inward face is `{claim s}`), stated as the inve
 inclusion; the claim's own membership is proved (`claim_mem_fibre`), so the hypothesis is
 not vacuous and only the exclusion of foreign owners remains.  It is open because the
 face-label `Registry` (`R5LabelOwnershipRegistry`) has a proof only for the RACE55 schema
-(`Tile.Construction.Labels.LabelOwnershipRace55.installed_sound`); the other 20 schemas' grammars are needed to
-exclude foreign owners by `Inventory.fibre_eq_ownerBiUnion`.  It is a static fact,
+(`Tile.Construction.Labels.LabelOwnershipRace55.installed_sound`); the other 20 schemas' grammars
+are needed to exclude foreign owners by `Inventory.fibre_eq_ownerBiUnion`.  It is a static fact,
 independent of `D`, `b` and the world.
 
 ## Board inputs this reduces
 
 `R5ResidualsAssembly` open data **d5 (`fam`)**, centre slot: `famNativeCentre` supplies
-`fam.centre` for every block from `TipFibre frame` alone (the source analysis N6 targets C1, C3, C4, C5
-proved; C2 reduced to `TipFibre`).  The remaining centre obligations are not family fields
-but world transactions of P4 (the source analysis App. B C6–C9): the admission `admitted` of every source
-state of a running centre (tip discipline and vertical arrival safety, C6), the seed idle
+`fam.centre` for every block from `TipFibre frame` alone (the source analysis N6 targets C1, C3, C4,
+C5 proved; C2 reduced to `TipFibre`).  The remaining centre obligations are not family fields
+but world transactions of P4 (the source analysis App. B C6–C9): the admission `admitted` of every
+source state of a running centre (tip discipline and vertical arrival safety, C6), the seed idle
 facts (C6), the first-tip source activation (C7), the later-tip cursor update and the
 losing-intake inertness after a claim (C8; its static half is `claim_inert`), the
 claim→SELECT launch seam (C9; static half `framedClaim_launch`), and the identification of
@@ -96,7 +97,8 @@ open Tile.Construction.Model.Witness (R5CodeData)
 open Tile.Construction.Native.CommonRaceSourceDecoder (framedClaim)
 
 -- Keep the finite inventory abstract; nothing below enumerates it.
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
 
 noncomputable section
 
@@ -105,11 +107,13 @@ noncomputable section
 /-- **The direction from the centre to the tip of side `s`**: the input face of the claim
 role (`serial ym zp`) after its inner side rotation and the outer frame. -/
 def tipDir (frame s : Fin 4) : Direction 3 :=
-  Tile.Construction.Race.Race55Source.rot frame (Tile.Construction.Race.Race55Source.rot s Tile.Construction.Race.Race55Source.ym)
+  Tile.Construction.Race.Race55Source.rot frame (Tile.Construction.Race.Race55Source.rot s
+      Tile.Construction.Race.Race55Source.ym)
 
 /-- A tip direction is horizontal. -/
 theorem tipDir_ne_vertical : ∀ frame s : Fin 4,
-    tipDir frame s ≠ Tile.Construction.Race.Race55Source.zm ∧ tipDir frame s ≠ Tile.Construction.Race.Race55Source.zp := by
+    tipDir frame s ≠ Tile.Construction.Race.Race55Source.zm ∧ tipDir frame s ≠
+        Tile.Construction.Race.Race55Source.zp := by
   decide
 
 /-! ## 2. Source faces of the claim and of the terminal apex -/
@@ -119,15 +123,19 @@ def claim (frame s : Fin 4) : Tile3 String := framedClaim frame s
 
 /-- The side-`s` centre label, in frame `frame`. -/
 def centreLabel (frame s : Fin 4) : String :=
-  Tile.Construction.Frames.Frozen.label frame (Tile.Construction.Race.Race55Source.spell (s, .centre))
+  Tile.Construction.Frames.Frozen.label frame (Tile.Construction.Race.Race55Source.spell
+      (s, .centre))
 
 /-- Faces of a source-family generator (the general form of `Race55Source.claim_face`). -/
 theorem stringFamily_face (i : Tile.Construction.Race.Race55Source.Index) (d : Direction 3) :
     Tile.Construction.Race.Race55Source.stringFamily.gen i d =
-      (Tile.Construction.Race.Race55Source.nativeTile i.2 ((Tile.Construction.Race.Race55Source.rot i.1).symm d)).map
+      (Tile.Construction.Race.Race55Source.nativeTile i.2
+          ((Tile.Construction.Race.Race55Source.rot i.1).symm d)).map
         (fun g => Tile.Construction.Race.Race55Source.spell (i.1, g)) := by
-  simp [Tile.Construction.Race.Race55Source.stringFamily, Tile.Construction.Family.Family.lift, Tile.Construction.Family.Family.map, GlueLift.liftTile_apply,
-    Tile.Construction.Race.Race55Source.typedFamily, Tile.Construction.Race.Race55Source.typedTile, Option.map_map, Function.comp_def]
+  simp [Tile.Construction.Race.Race55Source.stringFamily, Tile.Construction.Family.Family.lift,
+      Tile.Construction.Family.Family.map, GlueLift.liftTile_apply,
+    Tile.Construction.Race.Race55Source.typedFamily, Tile.Construction.Race.Race55Source.typedTile,
+        Option.map_map, Function.comp_def]
 
 /-! ### The open static input (App. B C2) -/
 
@@ -135,13 +143,15 @@ theorem stringFamily_face (i : Tile.Construction.Race.Race55Source.Index) (d : D
 side-`s` centre label on the face `tipDir frame s` is the claim of side `s`.  The reverse
 inclusion is `claim_mem_fibre`.  Static, independent of the code data and of the world. -/
 def TipFibre (frame : Fin 4) : Prop :=
-  ∀ s : Side, Tile.Construction.Labels.Inventory.r5Inventory.fibre (tipDir frame s) (some (centreLabel frame s)) ⊆
+  ∀ s : Side, Tile.Construction.Labels.Inventory.r5Inventory.fibre (tipDir frame s)
+      (some (centreLabel frame s)) ⊆
     {claim frame s}
 
 section Native
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
-variable (D : R5CodeData Tile.Construction.Platform.TileNumbering.platform Tile.Construction.Platform.TileNumbering.tileIndex code hcode) (frame : Fin 4)
+variable (D : R5CodeData Tile.Construction.Platform.TileNumbering.platform
+    Tile.Construction.Platform.TileNumbering.tileIndex code hcode) (frame : Fin 4)
 
 /-! ## 3. The classifier and centre frontier exactness (C3) -/
 

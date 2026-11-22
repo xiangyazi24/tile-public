@@ -13,9 +13,9 @@ public import Tile.Geometry.SegmentCorners
 # Slot positions of the SELECT station shapes, from their corners
 
 The slot positions of the four station shapes of the BF tables are the polylines through the
-station corners of `Tile.Construction.Passes.Cbp.Level.Boxes` (`slotPts_polyline`: the even shapes are those of
-`BF.data`; the odd shapes after the elbow are those of `BF0o.data.elbow`).  This module reads
-their position facts off those corners, with no slot enumerated:
+station corners of `Tile.Construction.Passes.Cbp.Level.Boxes` (`slotPts_polyline`: the even shapes
+are those of `BF.data`; the odd shapes after the elbow are those of `BF0o.data.elbow`).  This module
+reads their position facts off those corners, with no slot enumerated:
 
 * `even_points`, `odd_elbow_points`: the slot points as polylines;
 * `raw_coords`, `elbow_y`: the raw odd shape (`SA, SA2, SB`) against its elbowed form
@@ -250,7 +250,8 @@ theorem even_off (b bp : Bool) (x : Slot) (hx : x ∈ BF.data.slots b bp) :
 
 /-! ## 6. Distinct positions and the number of slots -/
 
-/-- **The even slot positions are distinct** (`Tile.Construction.Passes.Cbp.Level.Boxes.nodup_S`). -/
+/-- **The even slot positions are distinct**
+(`Tile.Construction.Passes.Cbp.Level.Boxes.nodup_S`). -/
 theorem even_pos_nodup (b bp : Bool) : ((BF.data.slots b bp).map Prod.fst).Nodup := by
   have h : ((BF.data.slots b bp).map (fun s => toPt s.1)).Nodup := nodup_S false (b, bp, 0)
   have h' : (((BF.data.slots b bp).map Prod.fst).map toPt).Nodup := by

@@ -28,7 +28,8 @@ def receiveDir (p : Parity) : Direction 3 := if p then zp else xm
 /-- The raw second terminal move retains the source next-edge label. -/
 def rawNextMove (p : Parity) (s : State) (b : Bool) : Position 3 × PhysicalTile 3 Label :=
   if p then (pos (-1) (sourceStoreY (output s b).1) 1,
-    tile2 zp (.north (.oddRepair (transition p s b) 0)) xp (.north (.oddRepair (transition p s b) 1)))
+    tile2 zp (.north (.oddRepair (transition p s b) 0)) xp
+        (.north (.oddRepair (transition p s b) 1)))
   else (pos 1 (sourceStoreY (output s b).1) 2,
     tile2 xm (.north (.evenJog (transition p s b) 0)) xp (.north (.evenJog (transition p s b) 1)))
 
@@ -182,7 +183,8 @@ theorem next_mem_native (p : Parity) (s : State) (b : Bool) :
     cases p <;> simp [rawNextMove,rawStorePiece,evenTerminal,oddTerminal,transitionOf]
   apply List.mem_flatMap.mpr
   refine ⟨_,hraw,?_⟩
-  have hs : northShift (sourceStoreY (output s b).1) (rawNextMove p s b).1 = (nextMove p s b).1 := by
+  have hs : northShift (sourceStoreY (output s b).1) (rawNextMove p s b).1 =
+      (nextMove p s b).1 := by
     cases p <;> simp [northShift,rawNextMove,nextMove,pos]
   have ht := changed_next p p s s b b
   by_cases hb : (rawNextMove p s b).1 = pos (storeX p) (sourceStoreY (output s b).1) 2

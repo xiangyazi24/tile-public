@@ -25,7 +25,8 @@ private theorem reset_namespace_ne_exit (a : String) : namespaceReset a ≠ retu
   intro h
   have he := congrArg (fun s : String => s.toList[13]?) h
   change (("c43-r1-Q6SER-working-reset[" ++ a) ++ "]").toList[13]? = _ at he
-  rw [String.append_assoc, Tile.Construction.Return.PeriodicReturnFibres.prefix_char _ _ _ (by decide)] at he
+  rw [String.append_assoc, Tile.Construction.Return.PeriodicReturnFibres.prefix_char _ _ _
+      (by decide)] at he
   cases he
 
 private theorem reset_first_ne_exit (p : ResetPhase) : firstLabel p ≠ returnExit := by

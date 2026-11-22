@@ -18,9 +18,12 @@ set_option autoImplicit false
 namespace Tile.Construction.Passes.Delay.PrefixReceivers
 open Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
 open Tile.Construction.Passes.Delay.Control Tile.Construction.Passes.Delay.Core
-open Tile.Construction.Passes.Delay.StructuralRouteGeometry Tile.Construction.Passes.Delay.StructuralRoutePrefix
-open Tile.Construction.Passes.Delay.StructuralRouteContinuation Tile.Construction.Passes.Delay.StructuralRouteRoles
-open Tile.Construction.Passes.Delay.SerialClassifier Tile.Construction.Passes.Delay.StructuralSerialReceivers
+open Tile.Construction.Passes.Delay.StructuralRouteGeometry
+open Tile.Construction.Passes.Delay.StructuralRoutePrefix
+open Tile.Construction.Passes.Delay.StructuralRouteContinuation
+open Tile.Construction.Passes.Delay.StructuralRouteRoles
+open Tile.Construction.Passes.Delay.SerialClassifier
+open Tile.Construction.Passes.Delay.StructuralSerialReceivers
 
 def prefixIncoming (k : DKey) (i : Fin (prefixPoints 31 0 k).length) : Direction 3 :=
   Tile.Construction.Passes.Fan.StructuralGuide.toward (point (prefixPoints 31 0 k) i)
@@ -135,13 +138,16 @@ theorem delayFamily_prefixEdge_fibre (μ : Mode) (p : Parity) (s : DState)
       {prefixTile μ p (keyOf s) 31 0 ⟨i.val+1,hi⟩} := by
   apply Tile.Construction.Passes.Delay.SegmentReceivers.delayFamily_fibre_singleton
   · have hn (k : DKey) (n : Nat) (e : Direction 3) (t : PhysicalTile 3 Label)
-        (ht : t ∈ Tile.Construction.Passes.Delay.Station.stationFamily.stock) : t e ≠ some (prefixEdge μ p k n) := by
+        (ht : t ∈ Tile.Construction.Passes.Delay.Station.stationFamily.stock) : t e ≠
+            some (prefixEdge μ p k n) := by
       cases k <;> simp only [prefixEdge] <;>
-        exact Tile.Construction.Passes.Delay.StructuralWestExclusion.stationFamily_noRoute _ _ _ _ _ t ht
+        exact Tile.Construction.Passes.Delay.StructuralWestExclusion.stationFamily_noRoute _ _ _ _ _
+            t ht
     exact hn (keyOf s) i.val (prefixOutgoing (keyOf s) i).opposite
   · intro μ' p' k' r hf
     exact role_prefixEdge_receiver_eq μ μ' p p' (keyOf s) k' i hi r hf
-  · exact Tile.Construction.Family.Family.gen_mem_stock Tile.Construction.Passes.Delay.StructuralRouteRoles.routeFamily
+  · exact Tile.Construction.Family.Family.gen_mem_stock
+      Tile.Construction.Passes.Delay.StructuralRouteRoles.routeFamily
       ⟨(μ,p,⟨s,hlive⟩),.prefix ⟨i.val+1,hi⟩⟩
   · rw [← hmatch]
     simpa [prefixTile,prefixIncoming] using serialTile_incoming_face

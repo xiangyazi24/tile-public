@@ -158,7 +158,8 @@ namespace Tile.Construction.Passes.Delay.DepositProbeTailBoundary
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
 open Tile.Construction.Passes.Delay.Control
 
-attribute [local irreducible] Tile.Construction.Labels.Inventory.r5Inventory Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+attribute [local irreducible] Tile.Construction.Labels.Inventory.r5Inventory
+    Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
 
 inductive Query where
   | reset (mode : Mode) (parity : Parity) (token : Tile.Construction.Passes.Delay.Core.ResetToken)
@@ -179,7 +180,8 @@ theorem query_mode (q : Query) : ∃ stem μ,
     querySpell q = stem ++ "~" ++ Tile.Construction.Passes.Delay.WestSpelling.modeSpell μ := by
   cases q with
   | reset μ p t =>
-    refine ⟨"c43-r1-reset-start[" ++ Tile.Construction.Passes.Delay.WestSpelling.paritySpell p ++ "," ++
+    refine ⟨"c43-r1-reset-start[" ++ Tile.Construction.Passes.Delay.WestSpelling.paritySpell p ++
+        "," ++
       Tile.Construction.Passes.Delay.NorthSpelling.resetTokenSpell t ++ "]",μ,?_⟩
     unfold querySpell Tile.Construction.Passes.Delay.NorthSpelling.resetStartSpell
     rw [show "]~" = "]" ++ "~" from by decide]
@@ -188,16 +190,20 @@ theorem query_mode (q : Query) : ∃ stem μ,
   | excursion μ p ph b f z n => exact ⟨_,μ,rfl⟩
 
 theorem render_eq_frame (s : String) (j : Fin 4) :
-    Tile.Construction.Family.F0DelayTagged.render (s,j) = Tile.Construction.Labels.SourceSpell.frame s j := by
-  unfold Tile.Construction.Family.F0DelayTagged.render Tile.Construction.Labels.SourceSpell.frame Tile.Construction.Labels.SourceSpell.suffix
+    Tile.Construction.Family.F0DelayTagged.render (s,j) =
+        Tile.Construction.Labels.SourceSpell.frame s j := by
+  unfold Tile.Construction.Family.F0DelayTagged.render Tile.Construction.Labels.SourceSpell.frame
+      Tile.Construction.Labels.SourceSpell.suffix
   split_ifs <;> simp [String.append_assoc]
 
 theorem frozen_eq_frame (s : String) (j : Fin 4) :
-    Tile.Construction.Frames.Frozen.label j s = Tile.Construction.Labels.SourceSpell.frame s j := rfl
+    Tile.Construction.Frames.Frozen.label j s = Tile.Construction.Labels.SourceSpell.frame s j :=
+        rfl
 
 theorem mode_ne_closed (stem : String) (μ : Mode) (s : String)
     (hs : Tile.Construction.Labels.SourceLabelGrammar.Closed s) (j k : Fin 4) :
-    Tile.Construction.Family.F0DelayTagged.render (stem ++ "~" ++ Tile.Construction.Passes.Delay.WestSpelling.modeSpell μ,j) ≠
+    Tile.Construction.Family.F0DelayTagged.render (stem ++ "~" ++
+        Tile.Construction.Passes.Delay.WestSpelling.modeSpell μ,j) ≠
       Tile.Construction.Labels.SourceSpell.frame s k := by
   rw [render_eq_frame]
   cases μ with
@@ -213,8 +219,10 @@ theorem mode_ne_closed (stem : String) (μ : Mode) (s : String)
     simpa only [Tile.Construction.Passes.Delay.WestSpelling.modeSpell,String.append_assoc] using h
 
 theorem mode_ne_side (stem : String) (μ : Mode) (s : String) (j k side : Fin 4) :
-    Tile.Construction.Family.F0DelayTagged.render (stem ++ "~" ++ Tile.Construction.Passes.Delay.WestSpelling.modeSpell μ,j) ≠
-      Tile.Construction.Labels.SourceSpell.frame (Tile.Construction.Labels.SourceSpell.side s side) k := by
+    Tile.Construction.Family.F0DelayTagged.render (stem ++ "~" ++
+        Tile.Construction.Passes.Delay.WestSpelling.modeSpell μ,j) ≠
+      Tile.Construction.Labels.SourceSpell.frame (Tile.Construction.Labels.SourceSpell.side s side)
+          k := by
   rw [render_eq_frame]
   cases μ with
   | D =>
@@ -228,13 +236,16 @@ theorem mode_ne_side (stem : String) (μ : Mode) (s : String) (j k side : Fin 4)
     rw [show "~T" = "~" ++ "T" from by decide] at h
     simpa only [Tile.Construction.Passes.Delay.WestSpelling.modeSpell,String.append_assoc] using h
 
-theorem append_closed (s : String) : Tile.Construction.Labels.SourceLabelGrammar.Closed (s ++ "]") := by
-  unfold Tile.Construction.Labels.SourceLabelGrammar.Closed Tile.Construction.Labels.SourceLabelGrammar.lastChar
+theorem append_closed (s : String) : Tile.Construction.Labels.SourceLabelGrammar.Closed
+    (s ++ "]") := by
+  unfold Tile.Construction.Labels.SourceLabelGrammar.Closed
+      Tile.Construction.Labels.SourceLabelGrammar.lastChar
   rw [String.toList_append,List.getLast?_append]
   rfl
 
 theorem rlab_closed (name : String) (args : List String) :
-    Tile.Construction.Labels.SourceLabelGrammar.Closed (Tile.Construction.Labels.SourceSpell.rlab name args) := by
+    Tile.Construction.Labels.SourceLabelGrammar.Closed
+        (Tile.Construction.Labels.SourceSpell.rlab name args) := by
   unfold Tile.Construction.Labels.SourceSpell.rlab Tile.Construction.Labels.SourceSpell.lab
   exact append_closed _
 
@@ -243,31 +254,38 @@ theorem side_zero (s : String) : Tile.Construction.Labels.SourceSpell.side s 0 =
   rw [show "#side" ++ toString (0 : Fin 4).val = "#side0" from by decide]
 
 theorem guide_closed (p : Bool) :
-    Tile.Construction.Labels.SourceLabelGrammar.Closed (Tile.Construction.Race.Race55Source.baseSpell (.guideFork p)) := by
+    Tile.Construction.Labels.SourceLabelGrammar.Closed
+        (Tile.Construction.Race.Race55Source.baseSpell (.guideFork p)) := by
   unfold Tile.Construction.Race.Race55Source.baseSpell
   exact rlab_closed _ _
 
 theorem launch_closed (p : Bool) :
-    Tile.Construction.Labels.SourceLabelGrammar.Closed (Tile.Construction.Race.Race55Source.baseSpell (.launchNorth p)) := by
+    Tile.Construction.Labels.SourceLabelGrammar.Closed
+        (Tile.Construction.Race.Race55Source.baseSpell (.launchNorth p)) := by
   unfold Tile.Construction.Race.Race55Source.baseSpell
   exact rlab_closed _ _
 
 /-- The side-zero edit changes a label on yp and preserves its three
 source constructor alternatives. -/
 theorem sideZeroFork_faces (p : Bool) (e : Direction 3) (g : String)
-    (h : Tile.Construction.Prefix.InventoryRepair.sideZeroFork (Tile.Construction.Prefix.ProbeTailForkReplacementDesign.sourceFork p) e = some g) :
+    (h : Tile.Construction.Prefix.InventoryRepair.sideZeroFork
+        (Tile.Construction.Prefix.ProbeTailForkReplacementDesign.sourceFork p) e = some g) :
     g = Tile.Construction.Race.Race55Source.baseSpell (.guideFork p) ∨
-      g = Tile.Construction.Labels.SourceSpell.side (Tile.Construction.Race.Race55Source.baseSpell (.resetTerminal p)) 0 ∨
+      g = Tile.Construction.Labels.SourceSpell.side (Tile.Construction.Race.Race55Source.baseSpell
+          (.resetTerminal p)) 0 ∨
       g = Tile.Construction.Race.Race55Source.baseSpell (.launchNorth p) := by
   by_cases he : e = yp
   · subst e
     apply Or.inr ∘ Or.inl
     rw [side_zero]
-    simpa [Tile.Construction.Prefix.InventoryRepair.sideZeroFork,Tile.Construction.Prefix.ProbeTailForkReplacementDesign.sourceFork,
-      GlueLift.liftTile_apply,Tile.Construction.Race.Race55Source.nativeTile,Tile.Construction.Race.Race55Source.xm,Tile.Construction.Race.Race55Source.yp,
+    simpa [Tile.Construction.Prefix.InventoryRepair.sideZeroFork,
+        Tile.Construction.Prefix.ProbeTailForkReplacementDesign.sourceFork,
+      GlueLift.liftTile_apply,Tile.Construction.Race.Race55Source.nativeTile,
+          Tile.Construction.Race.Race55Source.xm,Tile.Construction.Race.Race55Source.yp,
       Tile.Construction.Race.Race55Source.zp,xm,yp,zp] using h.symm
   · simp only [Tile.Construction.Prefix.InventoryRepair.sideZeroFork,if_neg he] at h
-    change (Tile.Construction.Race.Race55Source.nativeTile (.fork p) e).map Tile.Construction.Race.Race55Source.baseSpell = some g at h
+    change (Tile.Construction.Race.Race55Source.nativeTile (.fork p) e).map
+        Tile.Construction.Race.Race55Source.baseSpell = some g at h
     obtain ⟨b,hb,hg⟩ := Option.map_eq_some_iff.mp h
     have hp := (Tile.Construction.Race.Race55Source.nativeTile_some_iff _ _ _).mp hb
     cases hp with
@@ -277,10 +295,14 @@ theorem sideZeroFork_faces (p : Bool) (e : Direction 3) (g : String)
 
 theorem oldFork_faces (k : Fin 4) (p : Bool) (e : Direction 3) (g : String)
     (h : Tile.Construction.Prefix.ProbeTailForkReplacementDesign.oldFork k p e = some g) :
-    g = Tile.Construction.Labels.SourceSpell.frame (Tile.Construction.Race.Race55Source.baseSpell (.guideFork p)) k ∨
-      g = Tile.Construction.Labels.SourceSpell.frame (Tile.Construction.Labels.SourceSpell.side (Tile.Construction.Race.Race55Source.baseSpell (.resetTerminal p)) 0) k ∨
-      g = Tile.Construction.Labels.SourceSpell.frame (Tile.Construction.Race.Race55Source.baseSpell (.launchNorth p)) k := by
-  simp only [Tile.Construction.Prefix.ProbeTailForkReplacementDesign.oldFork,Tile.Construction.Frames.Frozen.tile_apply] at h
+    g = Tile.Construction.Labels.SourceSpell.frame (Tile.Construction.Race.Race55Source.baseSpell
+        (.guideFork p)) k ∨
+      g = Tile.Construction.Labels.SourceSpell.frame (Tile.Construction.Labels.SourceSpell.side
+          (Tile.Construction.Race.Race55Source.baseSpell (.resetTerminal p)) 0) k ∨
+      g = Tile.Construction.Labels.SourceSpell.frame (Tile.Construction.Race.Race55Source.baseSpell
+          (.launchNorth p)) k := by
+  simp only [Tile.Construction.Prefix.ProbeTailForkReplacementDesign.oldFork,
+      Tile.Construction.Frames.Frozen.tile_apply] at h
   obtain ⟨s,hs,hg⟩ := Option.map_eq_some_iff.mp h
   rcases sideZeroFork_faces p _ s hs with rfl | rfl | rfl
   · exact Or.inl (by simpa only [frozen_eq_frame] using hg.symm)
@@ -288,7 +310,8 @@ theorem oldFork_faces (k : Fin 4) (p : Bool) (e : Direction 3) (g : String)
   · exact Or.inr (Or.inr (by simpa only [frozen_eq_frame] using hg.symm))
 
 theorem query_ne_oldFork (q : Query) (j k : Fin 4) (p : Bool) (e : Direction 3) :
-    Tile.Construction.Prefix.ProbeTailForkReplacementDesign.oldFork k p e ≠ some (framedQuery q j) := by
+    Tile.Construction.Prefix.ProbeTailForkReplacementDesign.oldFork k p e ≠
+        some (framedQuery q j) := by
   intro h
   obtain ⟨stem,μ,hm⟩ := query_mode q
   rcases oldFork_faces k p e _ h with hg | hr | hn
@@ -300,11 +323,13 @@ theorem query_ne_oldFork (q : Query) (j k : Fin 4) (p : Bool) (e : Direction 3) 
 
 theorem seamLabel_eq (s : Fin 4) (p : Bool) :
     Tile.Construction.Prefix.ProbeTailForkReplacementDesign.seamLabel s p =
-      Tile.Construction.Labels.SourceSpell.frame (Tile.Construction.Labels.SourceSpell.side (Tile.Construction.Race.Race55Source.baseSpell (.resetTerminal p)) s) 2 := rfl
+      Tile.Construction.Labels.SourceSpell.frame (Tile.Construction.Labels.SourceSpell.side
+          (Tile.Construction.Race.Race55Source.baseSpell (.resetTerminal p)) s) 2 := rfl
 
 theorem query_ne_seamFork (q : Query) (j k : Fin 4) (p : Bool) (e : Direction 3) :
     Tile.Construction.FrameZero.ApexSeamRepair.seamFork k p e ≠ some (framedQuery q j) := by
-  unfold Tile.Construction.FrameZero.ApexSeamRepair.seamFork Tile.Construction.Prefix.ProbeTailForkReplacementDesign.newFork
+  unfold Tile.Construction.FrameZero.ApexSeamRepair.seamFork
+      Tile.Construction.Prefix.ProbeTailForkReplacementDesign.newFork
   split_ifs with he
   · intro h
     obtain ⟨stem,μ,hm⟩ := query_mode q
@@ -323,44 +348,56 @@ theorem U5_fibre_query (q : Query) (j : Fin 4) (e : Direction 3) :
 theorem frame_ne_of_take (a b : String) (n : Nat)
     (ha : n ≤ a.toList.length) (hb : n ≤ b.toList.length)
     (hne : a.toList.take n ≠ b.toList.take n) (j k : Fin 4) :
-    Tile.Construction.Labels.SourceSpell.frame a j ≠ Tile.Construction.Labels.SourceSpell.frame b k := by
+    Tile.Construction.Labels.SourceSpell.frame a j ≠ Tile.Construction.Labels.SourceSpell.frame b
+        k := by
   intro h
   have ht := congrArg (fun s : String => s.toList.take n) h
-  simp only [Tile.Construction.Labels.SourceSpell.frame,Tile.Construction.Labels.SourceSpell.suffix,String.toList_append] at ht
+  simp only [Tile.Construction.Labels.SourceSpell.frame,Tile.Construction.Labels.SourceSpell.suffix,
+      String.toList_append] at ht
   rw [List.take_append_of_le_length ha,List.take_append_of_le_length hb] at ht
   exact hne ht
 
 theorem gate_ne_guide (μ : Mode) (p : Parity) (b : Bool) (j k : Fin 4) :
-    Tile.Construction.Family.F0DelayTagged.render (Tile.Construction.Family.F0DelayTagged.gateBase μ p,j) ≠
-      Tile.Construction.Labels.SourceSpell.frame (Tile.Construction.Race.Race55Source.baseSpell (.guideFork b)) k := by
+    Tile.Construction.Family.F0DelayTagged.render (Tile.Construction.Family.F0DelayTagged.gateBase μ
+        p,j) ≠
+      Tile.Construction.Labels.SourceSpell.frame (Tile.Construction.Race.Race55Source.baseSpell
+          (.guideFork b)) k := by
   rw [render_eq_frame]
   apply frame_ne_of_take _ _ 8
   all_goals cases μ <;> cases p <;> cases b <;> decide
 
 theorem gate_ne_launch (μ : Mode) (p : Parity) (b : Bool) (j k : Fin 4) :
-    Tile.Construction.Family.F0DelayTagged.render (Tile.Construction.Family.F0DelayTagged.gateBase μ p,j) ≠
-      Tile.Construction.Labels.SourceSpell.frame (Tile.Construction.Race.Race55Source.baseSpell (.launchNorth b)) k := by
+    Tile.Construction.Family.F0DelayTagged.render (Tile.Construction.Family.F0DelayTagged.gateBase μ
+        p,j) ≠
+      Tile.Construction.Labels.SourceSpell.frame (Tile.Construction.Race.Race55Source.baseSpell
+          (.launchNorth b)) k := by
   rw [render_eq_frame]
   apply frame_ne_of_take _ _ 35
   all_goals cases μ <;> cases p <;> cases b <;> decide
 
 theorem gate_ne_resetSide (μ : Mode) (p : Parity) (b : Bool) (j k side : Fin 4) :
-    Tile.Construction.Family.F0DelayTagged.render (Tile.Construction.Family.F0DelayTagged.gateBase μ p,j) ≠
-      Tile.Construction.Labels.SourceSpell.frame (Tile.Construction.Labels.SourceSpell.side (Tile.Construction.Race.Race55Source.baseSpell (.resetTerminal b)) side) k := by
+    Tile.Construction.Family.F0DelayTagged.render (Tile.Construction.Family.F0DelayTagged.gateBase μ
+        p,j) ≠
+      Tile.Construction.Labels.SourceSpell.frame (Tile.Construction.Labels.SourceSpell.side
+          (Tile.Construction.Race.Race55Source.baseSpell (.resetTerminal b)) side) k := by
   rw [render_eq_frame]
-  have hb : 8 ≤ (Tile.Construction.Race.Race55Source.baseSpell (.resetTerminal b)).toList.length := by
+  have hb : 8 ≤ (Tile.Construction.Race.Race55Source.baseSpell
+      (.resetTerminal b)).toList.length := by
     cases b <;> decide
   apply frame_ne_of_take _ _ 8
   · cases μ <;> cases p <;> decide
-  · simp only [Tile.Construction.Labels.SourceSpell.side,Tile.Construction.Labels.SourceSpell.suffix,String.toList_append,List.length_append]
+  · simp only [Tile.Construction.Labels.SourceSpell.side,
+      Tile.Construction.Labels.SourceSpell.suffix,String.toList_append,List.length_append]
     omega
-  · simp only [Tile.Construction.Labels.SourceSpell.side,Tile.Construction.Labels.SourceSpell.suffix,String.toList_append]
+  · simp only [Tile.Construction.Labels.SourceSpell.side,
+      Tile.Construction.Labels.SourceSpell.suffix,String.toList_append]
     rw [List.take_append_of_le_length hb]
     cases μ <;> cases p <;> cases b <;> decide
 
 theorem gate_ne_oldFork (μ : Mode) (p : Parity) (j k : Fin 4) (b : Bool) (e : Direction 3) :
     Tile.Construction.Prefix.ProbeTailForkReplacementDesign.oldFork k b e ≠
-      some (Tile.Construction.Family.F0DelayTagged.render (Tile.Construction.Family.F0DelayTagged.gateBase μ p,j)) := by
+      some (Tile.Construction.Family.F0DelayTagged.render
+          (Tile.Construction.Family.F0DelayTagged.gateBase μ p,j)) := by
   intro h
   rcases oldFork_faces k b e _ h with hg | hr | hn
   · exact gate_ne_guide μ p b j k hg
@@ -369,8 +406,10 @@ theorem gate_ne_oldFork (μ : Mode) (p : Parity) (j k : Fin 4) (b : Bool) (e : D
 
 theorem gate_ne_seamFork (μ : Mode) (p : Parity) (j k : Fin 4) (b : Bool) (e : Direction 3) :
     Tile.Construction.FrameZero.ApexSeamRepair.seamFork k b e ≠
-      some (Tile.Construction.Family.F0DelayTagged.render (Tile.Construction.Family.F0DelayTagged.gateBase μ p,j)) := by
-  unfold Tile.Construction.FrameZero.ApexSeamRepair.seamFork Tile.Construction.Prefix.ProbeTailForkReplacementDesign.newFork
+      some (Tile.Construction.Family.F0DelayTagged.render
+          (Tile.Construction.Family.F0DelayTagged.gateBase μ p,j)) := by
+  unfold Tile.Construction.FrameZero.ApexSeamRepair.seamFork
+      Tile.Construction.Prefix.ProbeTailForkReplacementDesign.newFork
   split_ifs with he
   · intro h
     exact gate_ne_resetSide μ p b j 2 (k+2)
@@ -379,9 +418,11 @@ theorem gate_ne_seamFork (μ : Mode) (p : Parity) (j k : Fin 4) (b : Bool) (e : 
 
 theorem U5_fibre_gate (μ : Mode) (p : Parity) (j : Fin 4) (e : Direction 3) :
     Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.fibre e
-        (some (Tile.Construction.Family.F0DelayTagged.render (Tile.Construction.Family.F0DelayTagged.gateBase μ p,j))) =
+        (some (Tile.Construction.Family.F0DelayTagged.render
+            (Tile.Construction.Family.F0DelayTagged.gateBase μ p,j))) =
       Tile.Construction.Labels.Inventory.r5Inventory.fibre e
-        (some (Tile.Construction.Family.F0DelayTagged.render (Tile.Construction.Family.F0DelayTagged.gateBase μ p,j))) :=
+        (some (Tile.Construction.Family.F0DelayTagged.render
+            (Tile.Construction.Family.F0DelayTagged.gateBase μ p,j))) :=
   Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam_fibre_eq e _
     (fun k b _ => gate_ne_oldFork μ p j k b e)
     (fun k b _ => gate_ne_seamFork μ p j k b e)

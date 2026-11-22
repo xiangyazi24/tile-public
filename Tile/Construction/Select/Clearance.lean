@@ -17,16 +17,21 @@ have disjoint bands; the existing lane depth bound supplies `Deep`.
 set_option autoImplicit false
 namespace Tile.Construction.Select.Clearance
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Progress.CaseEntry Tile.Construction.Progress.CaseHeadNoClaim Tile.Construction.Intake.ReceiverCube
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Progress.CaseEntry Tile.Construction.Progress.CaseHeadNoClaim
+open Tile.Construction.Intake.ReceiverCube
 open Tile.Construction.Intake.Bands Tile.Construction.Seed.Interior
 open Tile.Construction.Chain.RetentionHome (Lz hz)
 open Tile.Construction.Prefix.ReaderRetFrame (retBase)
 open Tile.Construction.Model.ServiceInstallLayout (opp rotSide)
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
@@ -37,7 +42,8 @@ theorem selectFrame_lane (context : ReceiverContext code) (u : Position 3) :
       context.place (Position.translate ![0,17,0] u) := by
   have htie : ((2 : Fin 4).val + context.side.val) % 4 = (2 + context.side).val := by
     rw [Fin.val_add]
-  have hrot : QuarterTurn.rotatePosition (Tile.Construction.Native.QT.rhoPow (2 + context.side).val) u =
+  have hrot : QuarterTurn.rotatePosition (Tile.Construction.Native.QT.rhoPow (2 + context.side).val)
+      u =
       Tile.Construction.Return.RetNativeJ.rotP 2 context.side u :=
     (Tile.Construction.Return.CdCoherence.rotP_tie 2 context.side (2 + context.side) htie u).symm
   have heq : (context.selectFrame hcode hseed).place u =
@@ -54,25 +60,31 @@ theorem selectFrame_lane (context : ReceiverContext code) (u : Position 3) :
   simp only [ReceiverContext.retWidth, ReceiverContext.M, ReceiverContext.height,
     ReceiverContext.cdWidth, ReceiverContext.C, receiverC_eq, receiverM_eq, receiverHeight_eq]
   rw [context_centre_at, ← retLane_eq_retFrame_at code.tiles.length (hC_r5 code.tiles.length) rfl]
-  have hk : ((Tile.Construction.Model.PayloadScale.r5C code.tiles.length - Tile.Construction.Model.PayloadScale.r5M code.tiles.length : ℕ) : ℤ) +
-      Tile.Construction.Model.PayloadScale.r5M code.tiles.length = Tile.Construction.Model.PayloadScale.r5C code.tiles.length := by
-    exact_mod_cast Nat.sub_add_cancel (Tile.Construction.Model.PayloadScale.r5M_le_r5C code.tiles.length)
+  have hk : ((Tile.Construction.Model.PayloadScale.r5C code.tiles.length -
+      Tile.Construction.Model.PayloadScale.r5M code.tiles.length : ℕ) : ℤ) +
+      Tile.Construction.Model.PayloadScale.r5M code.tiles.length =
+          Tile.Construction.Model.PayloadScale.r5C code.tiles.length := by
+    exact_mod_cast Nat.sub_add_cancel (Tile.Construction.Model.PayloadScale.r5M_le_r5C
+        code.tiles.length)
   show context.place _ = _
   congr 1
   funext i
   fin_cases i <;>
-    simp [Position.translate_apply, retBase, Tile.Construction.Return.CdNativeJ.cdOff, Tile.Checker.TreeStock.pos] <;>
+    simp [Position.translate_apply, retBase, Tile.Construction.Return.CdNativeJ.cdOff,
+        Tile.Checker.TreeStock.pos] <;>
     omega
 
 /-- The local coordinates of an anchored even station, before the lane translation. -/
 theorem station_local_bounds (context : ReceiverContext code) (role : SelectStationRole)
     (hr : ScriptRole hcode hseed context role) :
     -1 ≤ role.localPosition 0 ∧
-    role.localPosition 0 ≤ 32 * (Tile.Construction.Model.PayloadScale.r5C code.tiles.length : ℤ) + 63 ∧
+    role.localPosition 0 ≤ 32 * (Tile.Construction.Model.PayloadScale.r5C code.tiles.length : ℤ) +
+        63 ∧
     -1 ≤ role.localPosition 1 ∧ role.localPosition 1 ≤ 20 ∧
     0 ≤ role.localPosition 2 ∧ role.localPosition 2 ≤ 7 := by
   obtain ⟨hw, -, hodd, -⟩ := hr
-  have hbits : role.word.bits.length = Tile.Construction.Model.PayloadScale.r5C code.tiles.length + 2 := by
+  have hbits : role.word.bits.length = Tile.Construction.Model.PayloadScale.r5C code.tiles.length +
+      2 := by
     rw [hw]; exact Tile.Construction.Select.Cube.selectWord_length context
   have hcol : role.column.val < Tile.Construction.Model.PayloadScale.r5C code.tiles.length + 2 :=
     lt_of_lt_of_eq role.column.isLt hbits
@@ -100,7 +112,8 @@ theorem station_lane (context : ReceiverContext code) (role : SelectStationRole)
 theorem station_band (context : ReceiverContext code) (role : SelectStationRole)
     (hr : ScriptRole hcode hseed context role) :
     ∃ u : Tile.Construction.Model.Scale.Pt, Band u ∧ role.position =
-      Tile.Construction.Chain.RetentionCommit.at_ code.tiles.length (Tile.Construction.Encoding.GridLayout.slice.embed context.receiver)
+      Tile.Construction.Chain.RetentionCommit.at_ code.tiles.length
+          (Tile.Construction.Encoding.GridLayout.slice.embed context.receiver)
         (rotSide (opp context.side) u) := by
   rw [station_lane context role hr]
   obtain ⟨x0,x1,y0,y1,z0,z1⟩ := station_local_bounds context role hr
@@ -120,9 +133,11 @@ theorem station_deep (context : ReceiverContext code) (role : SelectStationRole)
   rw [station_lane context role hr]
   obtain ⟨x0,x1,y0,y1,z0,z1⟩ := station_local_bounds context role hr
   have hCL := Tile.Construction.Model.PayloadScale.r5C_le_Lz code.tiles.length
-  have hh : (0 : ℤ) ≤ hz code.tiles.length := Tile.Construction.Model.ServiceInstallLayout.hz_nonneg _
+  have hh : (0 : ℤ) ≤ hz code.tiles.length := Tile.Construction.Model.ServiceInstallLayout.hz_nonneg
+      _
   refine Tile.Construction.Progress.PreEntryDeep.lane_deep_place
-    (C := Tile.Construction.Model.PayloadScale.r5C code.tiles.length) (K := Tile.Construction.Model.Scale.heightR5 code.tiles.length)
+    (C := Tile.Construction.Model.PayloadScale.r5C code.tiles.length)
+        (K := Tile.Construction.Model.Scale.heightR5 code.tiles.length)
     context ⟨hCL, le_rfl, ?_, ?_, ?_, ?_, ?_, ?_⟩ ?_ <;>
     simp only [Position.translate_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons] <;>
@@ -142,7 +157,8 @@ theorem station_ne_losing_intake (context other : ReceiverContext code)
   have hopp : opp context.side ≠ opp other.side := by
     intro h
     have := congrArg opp h
-    rw [Tile.Construction.Model.ServiceInstallLayout.opp_opp, Tile.Construction.Model.ServiceInstallLayout.opp_opp] at this
+    rw [Tile.Construction.Model.ServiceInstallLayout.opp_opp,
+        Tile.Construction.Model.ServiceInstallLayout.opp_opp] at this
     exact hside this.symm
   exact band_apart _ _ hopp u v hu hv (at_inj _ _ he)
 

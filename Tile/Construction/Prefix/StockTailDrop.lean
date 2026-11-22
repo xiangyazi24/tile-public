@@ -13,16 +13,18 @@ public import Tile.Construction.Prefix.StockProbeLabels
 /-!
 # The DROP7 writer with typed labels
 
-`Tile.Construction.Prefix.DropSource.writer` builds the DROP7 writer (`drop7.writer`) with String labels: the DRP identity
-stations (the PROBE6 station constructor at the absorbing state), the keyed reset route, the DRP and DRP7
-relabelings, and the shear that lifts the rows below `y + 13` by seven and bridges each crossing edge with seven
-`dz` tiles. This module runs the same construction on typed labels: a station label, a reset-route port or the
-route's reset start (`DBase`), a `dz` bridge label of one of these, or the launch (`DLab`). The prefixes and the
-key are spelling only. `spell` gives the String label of the source.
+`Tile.Construction.Prefix.DropSource.writer` builds the DROP7 writer (`drop7.writer`) with String
+labels: the DRP identity stations (the PROBE6 station constructor at the absorbing state), the keyed
+reset route, the DRP and DRP7 relabelings, and the shear that lifts the rows below `y + 13` by seven
+and bridges each crossing edge with seven `dz` tiles. This module runs the same construction on
+typed labels: a station label, a reset-route port or the route's reset start (`DBase`), a `dz`
+bridge label of one of these, or the launch (`DLab`). The prefixes and the key are spelling only.
+`spell` gives the String label of the source.
 
-Both DROP7 writers of the stock (the private one of the Q6SER replay, 565 bits, and the old B0 one, 79 bits) have
-the same distinct tiles as the writer of the two-bit word `[true, false]`, up to the launch and the private prefix
-(checked against the pinned rows, `docs/refactor/Q6SER-STRUCTURAL.md` section 9.8); `writer2` is that writer.
+Both DROP7 writers of the stock (the private one of the Q6SER replay, 565 bits, and the old B0 one,
+79 bits) have the same distinct tiles as the writer of the two-bit word `[true, false]`, up to the
+launch and the private prefix (checked against the pinned rows, `docs/refactor/Q6SER-STRUCTURAL.md`
+section 9.8); `writer2` is that writer.
 -/
 
 set_option autoImplicit false
@@ -104,7 +106,8 @@ namespace Tile.Construction.Prefix.StockTailDrop
 
 open Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
 
-/-- A label of the DRP pass before the DRP7 shear. A station's reset start is the route's reset start. -/
+/-- A label of the DRP pass before the DRP7 shear. A station's reset start is the route's reset
+start. -/
 inductive DBase where
   | st (l : Tile.Construction.Prefix.ProbeReader.Label)
   | rs (p : Tile.Construction.Prefix.ProbeResetLN.Port)
@@ -144,7 +147,8 @@ def resetPiece (p : Bool) (ph : Tile.Construction.Prefix.ProbeResetLN.Phase) : L
 
 /-- `Tile.Construction.Prefix.DropSource.resetFork`. -/
 def resetFork (p first : Bool) : TAt :=
-  ((0,8,5), fun e => (Tile.Construction.Prefix.ProbeResetLN.forkTile p first e).map fun q => .base (.rs q))
+  ((0,8,5), fun e => (Tile.Construction.Prefix.ProbeResetLN.forkTile p first e).map fun q => .base
+      (.rs q))
 
 /-- `Tile.Construction.Prefix.DropSource.routeRaw`. -/
 def routeRaw (p : Bool) (ox y : Int) (n : Nat) : List TAt :=
@@ -157,7 +161,8 @@ def routeRaw (p : Bool) (ox y : Int) (n : Nat) : List TAt :=
       (moved (x,y,0))) ++ [moved (x-32,y,0) (resetFork p false)]
   tail ++ lower ++ (resetPiece p .head).map (moved (ox-1,y,0))
 
-/-- `Tile.Construction.Prefix.DropSource.keyedRoute`: the first tile receives the reset start, the last publishes the launch. -/
+/-- `Tile.Construction.Prefix.DropSource.keyedRoute`: the first tile receives the reset start, the
+last publishes the launch. -/
 def keyedRoute (p : Bool) (ox y : Int) (n : Nat) : List TAt :=
   let raw := routeRaw p ox y n
   raw.zipIdx.map fun ti =>
@@ -190,11 +195,14 @@ def shearStep (y : Int) (previous : Option TAt) (rev : List TAt) (t : TAt) : Opt
         let q := pts[j.val]'(by simp [pts])
         let prev := if h : j.val=0 then a.1 else pts[j.val-1]'(by simp [pts]; omega)
         let next := if h : j.val+1<7 then pts[j.val+1]'(by simpa [pts] using h) else b.1
-        ((q, fun e => if e = Tile.Construction.Prefix.NativeReturn.toward q next then some (.dz g (j.val+1))
-          else if e = Tile.Construction.Prefix.NativeReturn.toward q prev then some (.dz g j.val) else none) : TAt)
+        ((q, fun e => if e = Tile.Construction.Prefix.NativeReturn.toward q next then some (.dz g
+            (j.val+1))
+          else if e = Tile.Construction.Prefix.NativeReturn.toward q prev then
+                  some (.dz g j.val) else none) : TAt)
       let ap := withFace a di (some (.dz g 0))
       let endpoint : Pt := (b.1.1,b.1.2.1,z0+step*6)
-      let bp := withFace (withFace b od none) (Tile.Construction.Prefix.NativeReturn.toward b.1 endpoint) (some (.dz g 7))
+      let bp := withFace (withFace b od none) (Tile.Construction.Prefix.NativeReturn.toward b.1
+          endpoint) (some (.dz g 7))
       some (bp :: (bridges.reverse ++ ap::rest))
     | _ => none
   | _, _ => some (b::rev)
@@ -218,13 +226,16 @@ def spellBase : DBase → String
   | .start => "c43-r1-reset-start[e,DRP.PFX]"
 
 def spell7 (g : DBase) : String :=
-  Tile.Construction.Prefix.DropSource.prefixLabel "DRP7" (Tile.Construction.Prefix.DropSource.prefixLabel "DRP" (spellBase g))
+  Tile.Construction.Prefix.DropSource.prefixLabel "DRP7"
+      (Tile.Construction.Prefix.DropSource.prefixLabel "DRP" (spellBase g))
 
-/-- The String label of the source writer with launch `launch`, private (`DRP7_Q6SER_PRIVATE:`) or not. -/
+/-- The String label of the source writer with launch `launch`, private (`DRP7_Q6SER_PRIVATE:`) or
+not. -/
 def spell (priv : Bool) (launch : String) : DLab → String
   | .launch => launch
   | .base g => (if priv then "DRP7_Q6SER_PRIVATE:" else "") ++ spell7 g
-  | .dz g k => (if priv then "DRP7_Q6SER_PRIVATE:" else "") ++ "DRP7:dz[" ++ spell7 g ++ "," ++ toString k ++ "]"
+  | .dz g k => (if priv then "DRP7_Q6SER_PRIVATE:" else "") ++ "DRP7:dz[" ++ spell7 g ++ "," ++
+                  toString k ++ "]"
 
 /-! ## Labels as numbers -/
 
@@ -248,11 +259,13 @@ theorem decB_encB (g : DBase) (h : smallB g = true) : decB (encB g) = some g := 
   cases g with
   | st l =>
     have h1 : 4 * Tile.Construction.Prefix.StockProbeLabels.enc l % 4 = 0 := by omega
-    have h2 : 4 * Tile.Construction.Prefix.StockProbeLabels.enc l / 4 = Tile.Construction.Prefix.StockProbeLabels.enc l := by omega
+    have h2 : 4 * Tile.Construction.Prefix.StockProbeLabels.enc l / 4 =
+        Tile.Construction.Prefix.StockProbeLabels.enc l := by omega
     simp [decB, encB, h1, h2, Tile.Construction.Prefix.StockProbeLabels.dec_enc l h]
   | rs p =>
     have h1 : (4 * Tile.Construction.Prefix.StockTail.encR p + 1) % 4 = 1 := by omega
-    have h2 : (4 * Tile.Construction.Prefix.StockTail.encR p + 1) / 4 = Tile.Construction.Prefix.StockTail.encR p := by omega
+    have h2 : (4 * Tile.Construction.Prefix.StockTail.encR p + 1) / 4 =
+        Tile.Construction.Prefix.StockTail.encR p := by omega
     simp [decB, encB, h1, h2, Tile.Construction.Prefix.StockTail.decR_encR]
   | start => rfl
 

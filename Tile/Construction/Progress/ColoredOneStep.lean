@@ -25,15 +25,22 @@ import Tile.Construction.Progress.FiniteEnvelope
 set_option autoImplicit false
 namespace Tile.Construction.Progress.ColoredOneStep
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Progress.FiniteEnvelope Tile.Construction.Platform.Semantics
+open Tile.Construction.Tower.History Tile.Construction.Passes.Cbp.Adm0
+open Tile.Construction.Progress.FiniteEnvelope Tile.Construction.Platform.Semantics
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 /-! ## 1. Lemma A: a production inside a finite extension is finite -/
 
@@ -133,7 +140,8 @@ def SiteConsistent (script : List (Position d × TileType d (GluePort Label))) :
 theorem parentAt_mono (S : System d Label) {X Y : RawAssembly d (GluePort Label)}
     (hsub : Configuration.IsSubconfiguration X Y)
     {script : List (Position d × TileType d (GluePort Label))} {i : Fin script.length}
-    (h : Tile.Construction.Progress.FirstMissing.ParentAt S X script i) : Tile.Construction.Progress.FirstMissing.ParentAt S Y script i := by
+    (h : Tile.Construction.Progress.FirstMissing.ParentAt S X script i) :
+        Tile.Construction.Progress.FirstMissing.ParentAt S Y script i := by
   obtain ⟨e,nb,hb,hsrc⟩ := h
   refine ⟨e,nb,hb,?_⟩
   rcases hsrc with h | h
@@ -167,7 +175,8 @@ production that places every entry and changes only script sites. -/
 theorem realize_script (S : System d Label) (X : S.State)
     (script : List (Position d × TileType d (GluePort Label)))
     (stock : ∀ a ∈ script, a.2 ∈ S.tileSet)
-    (parent : ∀ i : Fin script.length, Tile.Construction.Progress.FirstMissing.ParentAt S X.1 script i)
+    (parent : ∀ i : Fin script.length, Tile.Construction.Progress.FirstMissing.ParentAt S X.1 script
+        i)
     (compatible : Tile.Construction.Progress.FirstMissing.Compatible X.1 script)
     (consistent : SiteConsistent script) :
     ∃ Z : S.State, S.FiniteProduces X Z ∧ Configuration.IsSubconfiguration X.1 Z.1 ∧
@@ -194,7 +203,8 @@ theorem realize_script (S : System d Label) (X : S.State)
     intro Y hk hpar hcomp
     by_cases hmiss : ∃ a ∈ script, Y.1 a.1 ≠ some a.2
     · obtain ⟨a,ha,hvac,hcan⟩ :=
-        Tile.Construction.Progress.FirstMissing.first_missing_canAttach S Y script stock hpar hcomp hmiss
+        Tile.Construction.Progress.FirstMissing.first_missing_canAttach S Y script stock hpar hcomp
+            hmiss
       let Y' := S.attachState Y a.1 a.2 hcan
       have hY' : Y'.1 = Y.1.place a.1 a.2 := S.attachState_val Y a.1 a.2 hcan
       have hstep : S.OneStep Y Y' := S.canAttach_oneStep Y a.1 a.2 hcan
@@ -243,12 +253,15 @@ variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.
 theorem represented_after_script {G Z : RawAssembly 3 (GluePort String)}
     {alpha : RawAssembly 2 (GluePort code.Label)} {x y : Position 2}
     {u t : TileType 2 (GluePort code.Label)}
-    (hdecG : (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice G = alpha)
+    (hdecG : (representation code hcode hseed).represented
+        Tile.Construction.Encoding.GridLayout.slice G = alpha)
     (hxy : x ≠ y) (hx : alpha x = some u)
     (hsub : Configuration.IsSubconfiguration G Z)
     (hnew : ∀ p, Z p ≠ G p → InCube code x p ∨ InCube code y p)
-    (hy : (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice Z y = some t) :
-    (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice Z = alpha.place y t := by
+    (hy : (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice
+        Z y = some t) :
+    (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice Z =
+        alpha.place y t := by
   funext q
   by_cases hqy : q = y
   · subst hqy
@@ -257,7 +270,8 @@ theorem represented_after_script {G Z : RawAssembly 3 (GluePort String)}
   rw [Configuration.place_of_ne _ _ hqy]
   by_cases hqx : q = x
   · subst hqx
-    have hG : (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice G q = some u := by
+    have hG : (representation code hcode hseed).represented
+        Tile.Construction.Encoding.GridLayout.slice G q = some u := by
       rw [hdecG]; exact hx
     rw [Blocks.Representation.represented_mono _ _ hsub q u hG,hx]
   · rw [← hdecG,Blocks.Representation.represented_apply,Blocks.Representation.represented_apply]
@@ -283,7 +297,8 @@ def FiniteDecodeLift (code : CanonicalTargetCode 2) (hcode : code.Valid)
     LineageCertificate code hcode hseed source alpha →
     ∃ finish : (simulator code hcode hseed).State,
       (simulator code hcode hseed).FiniteProduces source finish ∧
-      (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice finish.1 = beta.1
+      (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice
+          finish.1 = beta.1
 
 /-- OPEN (`docs/r5-colored-one-step-proof.md` §2.4; M3 §6 CP2 delivery followed by
 the M3 receiver lift; shared with M4 CaseNoHead through `DeliveryScript`): for an
@@ -300,14 +315,17 @@ def ColoredScript (code : CanonicalTargetCode 2) (hcode : code.Valid)
       t ∈ (code.system hcode).tileSet →
       0 < bondStrength (code.system hcode).glue.interactionLaw t u e →
       ∃ script : List (Position 3 × TileType 3 (GluePort String)),
-        (∀ a ∈ script, a.2 ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock) ∧
+        (∀ a ∈ script, a.2 ∈
+            Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock) ∧
         (∀ i : Fin script.length,
-          Tile.Construction.Progress.FirstMissing.ParentAt (simulator code hcode hseed) G.1 script i) ∧
+          Tile.Construction.Progress.FirstMissing.ParentAt (simulator code hcode hseed) G.1 script
+              i) ∧
         Tile.Construction.Progress.FirstMissing.Compatible G.1 script ∧ SiteConsistent script ∧
         (∀ a ∈ script, InCube code (Position.translate e.step y) a.1 ∨ InCube code y a.1) ∧
         ∀ X : RawAssembly 3 (GluePort String), Configuration.IsSubconfiguration G.1 X →
           (∀ a ∈ script, X a.1 = some a.2) →
-          (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice X y = some t
+          (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice
+              X y = some t
 
 /-! ## 5. Reductions -/
 
@@ -364,26 +382,32 @@ theorem finiteDecodeLift_of (h1 : code.temperature = 1)
     exact hin a ha
   · exact hdecy Z.1 hsub hall
 
-/-- **The ledger field `colored_one_step`** (`Tile.Construction.Platform.PointwiseUniversalReduction.lean` lines 130–145)
-from its single residual `ColoredScript`. -/
+/-- **The ledger field `colored_one_step`**
+(`Tile.Construction.Platform.PointwiseUniversalReduction.lean` lines 130–145) from its single
+residual `ColoredScript`. -/
 theorem colored_one_step_field
-    (hcolored : ∀ (certificate : Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Certificate),
+    (hcolored : ∀ (certificate :
+        Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Certificate),
       Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Valid certificate →
-      Tile.Construction.Passes.Cbp.RawCbp.SourcePrefixCorrect → Tile.Construction.Passes.Cbp.InstalledContracts.InstalledHeaderFacts →
+      Tile.Construction.Passes.Cbp.RawCbp.SourcePrefixCorrect →
+          Tile.Construction.Passes.Cbp.InstalledContracts.InstalledHeaderFacts →
       Tile.Construction.Platform.StaticContracts.InstalledCbp.LiveKeyTables →
       Tile.Construction.Platform.StaticContracts.InstalledCbp.HeaderClosures →
       Tile.Construction.Platform.StaticContracts.InstalledCbp.ResidueAbsorption →
-      Tile.Construction.Passes.Lift.LftCodebook.Codebook → Tile.Construction.Travel.RouteOK.TrvCodebook →
+      Tile.Construction.Passes.Lift.LftCodebook.Codebook →
+          Tile.Construction.Travel.RouteOK.TrvCodebook →
       ∀ (code : CanonicalTargetCode 2) (hcode : code.Valid)
         (_h1 : code.temperature = 1) (hseed : code.seed.length = 1),
       ColoredScript code hcode hseed) :
     ∀ (certificate : Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Certificate),
       Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Valid certificate →
-      Tile.Construction.Passes.Cbp.RawCbp.SourcePrefixCorrect → Tile.Construction.Passes.Cbp.InstalledContracts.InstalledHeaderFacts →
+      Tile.Construction.Passes.Cbp.RawCbp.SourcePrefixCorrect →
+          Tile.Construction.Passes.Cbp.InstalledContracts.InstalledHeaderFacts →
       Tile.Construction.Platform.StaticContracts.InstalledCbp.LiveKeyTables →
       Tile.Construction.Platform.StaticContracts.InstalledCbp.HeaderClosures →
       Tile.Construction.Platform.StaticContracts.InstalledCbp.ResidueAbsorption →
-      Tile.Construction.Passes.Lift.LftCodebook.Codebook → Tile.Construction.Travel.RouteOK.TrvCodebook →
+      Tile.Construction.Passes.Lift.LftCodebook.Codebook →
+          Tile.Construction.Travel.RouteOK.TrvCodebook →
       ∀ (code : CanonicalTargetCode 2) (hcode : code.Valid)
         (_h1 : code.temperature = 1) (hseed : code.seed.length = 1),
       RelativeExtension code hcode hseed →

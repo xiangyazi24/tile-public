@@ -19,13 +19,16 @@ set_option autoImplicit false
 namespace Tile.Construction.Orientation.SelectHeadBoundary
 
 open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
-open Tile.Construction.Select.Select Tile.Construction.Labels.SelExhaustion Tile.Construction.Native.SelectClassifier
+open Tile.Construction.Select.Select Tile.Construction.Labels.SelExhaustion
+open Tile.Construction.Native.SelectClassifier
 open Tile.Construction.Orientation.SelectExtras Tile.Construction.Orientation.SelectKeyedFibre
 open Tile.Construction.Orientation.SelectKeyedTail
 open Tile.Construction.Passes.Delay.DepositRepairStock
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock Data.stock Data.rows
-  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory Tile.Construction.Passes.Delay.DepositRepairStock.E
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock Data.stock Data.rows
+  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+      Tile.Construction.Passes.Delay.DepositRepairStock.E
   Tile.Construction.Passes.Delay.DepositRepairStock.N
 
 def keyClass (key : Key) : Fin 4 :=
@@ -42,8 +45,10 @@ theorem output_spelling (k : Fin 4) (key : Key) :
   cases key <;> fin_cases k <;> rfl
 
 theorem output_label (k : Fin 4) (key : Key) :
-    outputLabel k key = Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex k)
+    outputLabel k key = Tile.Construction.Frames.Frozen.label
+        (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex k)
       (Tile.Construction.Family.SelectKeyedRoute.spell k false key (.tailEdge 0)) := by
-  exact congrArg (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex k)) (output_spelling k key)
+  exact congrArg (Tile.Construction.Frames.Frozen.label
+      (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex k)) (output_spelling k key)
 
 end Tile.Construction.Orientation.SelectHeadBoundary

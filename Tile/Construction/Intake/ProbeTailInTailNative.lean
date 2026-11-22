@@ -51,8 +51,10 @@ theorem chainTmpl_yz (k : CKind) :
     have h := Tile.Construction.Chain.TemplateBoxes.chainTmpl_box k e he
     refine decide_eq_true ?_
     cases k <;>
-      simp only [Tile.Construction.Chain.TemplateBoxes.InChainBox, Tile.Construction.Chain.TemplateBoxes.chainLo,
-        Tile.Construction.Chain.TemplateBoxes.chainHi, Tile.Construction.Chain.Chain.Entry.cell] at h <;>
+      simp only [Tile.Construction.Chain.TemplateBoxes.InChainBox,
+          Tile.Construction.Chain.TemplateBoxes.chainLo,
+        Tile.Construction.Chain.TemplateBoxes.chainHi, Tile.Construction.Chain.Chain.Entry.cell]
+            at h <;>
       omega
 
 theorem resetTail_yz (p : Parity) :
@@ -239,7 +241,8 @@ theorem schedCell_of_complete_mem (S : System 3 Tile.Construction.Prefix.Q6serGe
 
 theorem seedProbe_coupling (n : ℕ) :
     (probeWord (rowWord (seedProbe n) 0)).length = r5M n + 2 := by
-  simp only [Tile.Construction.Probe.Word.probeRow_length, Tile.Construction.Seed.MacroSeedWord.seedProbe,
+  simp only [Tile.Construction.Probe.Word.probeRow_length,
+      Tile.Construction.Seed.MacroSeedWord.seedProbe,
     Tile.Construction.Model.Params.paddedBitsLE_length, Tile.Construction.Model.PayloadScale.r5M]
   omega
 

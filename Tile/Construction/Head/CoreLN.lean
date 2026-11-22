@@ -24,7 +24,8 @@ set_option autoImplicit false
 namespace Tile.Construction.Head.CoreLN
 
 open Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Spelling
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.PrefixStructuralReader
+open Tile.Construction.Prefix.Spelling
 open Tile.Construction.Prefix.StationRouteReceivers
 
 /-- Both possible LN spellings retain the closing brackets of their source
@@ -106,7 +107,8 @@ theorem probe_repaired_ln_no_receiver (s : State) (e : Direction 3)
   change Tile.Construction.FrameZero.Probe.repair
     (Tile.Construction.Prefix.ProbeFamily.stringFamily.gen i) e ≠ _
   exact repair_ln_no_receiver s e _
-    (Tile.Construction.Family.Family.gen_mem_stock Tile.Construction.Prefix.ProbeFamily.stringFamily i)
+    (Tile.Construction.Family.Family.gen_mem_stock Tile.Construction.Prefix.ProbeFamily.stringFamily
+        i)
 
 /-- The actual restricted reset stock inherits the established exclusion
 through its proved source-subset map, including the retained launch roles. -/
@@ -149,7 +151,8 @@ theorem core_ln_fibre (s : State) (b : Bool) :
     (Tile.Construction.Prefix.StringLN.return_ln_no_receiver s xm)
   have hseal := fibre_empty_of_no_receiver Tile.Construction.Prefix.SealLN.family s xm
     (Tile.Construction.Prefix.SealLN.seal_ln_no_receiver s xm)
-  simp only [Tile.Construction.FrameZero.Core.coreFamily, Tile.Construction.Family.Family.fibre_union,
+  simp only [Tile.Construction.FrameZero.Core.coreFamily,
+      Tile.Construction.Family.Family.fibre_union,
     Tile.Construction.Prefix.StringLN.string_ln_fibre s b, hworking, hreturn, hseal,
     probe_repaired_ln_fibre_empty, probe_reset_ln_fibre_empty, Finset.union_empty]
 

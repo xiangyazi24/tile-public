@@ -3,8 +3,9 @@ Copyright (c) 2026 Xiang Huang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiang Huang
 -/
-/- Verified by the designated CHECK. Source-derived delta from an earlier draft: result c90cd63230abb3df7e849e5f428a060e980a39b9.
-Reuses accepted canonical prerequisite; original embedded copy is archived, not duplicated. -/
+/- Verified by the designated CHECK. Source-derived delta from an earlier draft: result
+c90cd63230abb3df7e849e5f428a060e980a39b9. Reuses accepted canonical prerequisite; original embedded
+copy is archived, not duplicated. -/
 import Tile.Construction.Select.StopCover
 import Tile.Construction.Select.OwnClearance
 import Tile.Construction.Select.Cube
@@ -14,8 +15,10 @@ set_option autoImplicit false
 namespace Tile.Construction.Select.Q6IndexedWriters
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
   {hseed : code.seed.length = 1}
@@ -202,7 +205,8 @@ namespace Tile.Construction.Select.ReadGeometry
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
 open Tile.Checker.TreeStock (pos)
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Out.OutgoingSource
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Out.OutgoingSource
 open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
@@ -247,13 +251,15 @@ theorem q6_driver_origin_eq (n : Nat) :
   induction n with
   | zero => rfl
   | succ n ih =>
-    change Position.translate (pos (-32) 0 0) (Tile.Construction.Prefix.PrefixReader.q6serDriver.origin n) =
+    change Position.translate (pos (-32) 0 0)
+        (Tile.Construction.Prefix.PrefixReader.q6serDriver.origin n) =
       Position.translate (pos (-32) 0 0)
         ((Tile.Construction.Passes.Delay.Driver.driver .D .even).origin n)
     exact congrArg (Position.translate (pos (-32) 0 0)) ih
 
 theorem q6_stationOrigin_eq_columnOrigin (length column : Nat) :
-    stationOrigin Tile.Construction.Prefix.PrefixReader.q6serDriver length column = columnOrigin length column := by
+    stationOrigin Tile.Construction.Prefix.PrefixReader.q6serDriver length column =
+        columnOrigin length column := by
   simp only [columnOrigin, stationOrigin, q6_driver_origin_eq]
 
 /-- The existing full Q6 store move is at the exact SELECT read-strip site. -/
@@ -262,9 +268,12 @@ theorem store_read_site (context : ReceiverContext code)
     (selectStoreMove context (originalColumn context column)).1 =
       (context.selectFrame hcode hseed).place
         (Position.translate (columnOrigin context.selectWord.bits.length column.val)
-          (Tile.Construction.Passes.Delay.Driver.readGuard (context.selectWord.bits.get column))) := by
-  have origins : stationOrigin Tile.Construction.Prefix.PrefixReader.q6serDriver context.original.bits.length
-      (originalColumn context column).val = columnOrigin context.selectWord.bits.length column.val := by
+          (Tile.Construction.Passes.Delay.Driver.readGuard (context.selectWord.bits.get
+              column))) := by
+  have origins : stationOrigin Tile.Construction.Prefix.PrefixReader.q6serDriver
+      context.original.bits.length
+      (originalColumn context column).val = columnOrigin context.selectWord.bits.length
+          column.val := by
     rw [q6_stationOrigin_eq_columnOrigin]
     simpa only [originalColumn] using
       (congrArg (fun length => columnOrigin length column.val)
@@ -277,7 +286,8 @@ theorem store_read_site (context : ReceiverContext code)
   calc
     (selectStoreMove context (originalColumn context column)).1 =
         context.place (Position.translate
-          (stationOrigin Tile.Construction.Prefix.PrefixReader.q6serDriver context.original.bits.length
+          (stationOrigin Tile.Construction.Prefix.PrefixReader.q6serDriver
+              context.original.bits.length
             (originalColumn context column).val)
           (pos 2 (if output then 17 else 19) 0)) :=
       selectStoreMove_position context (originalColumn context column)
@@ -294,7 +304,8 @@ theorem store_read_site (context : ReceiverContext code)
         (pos 2 (if bit then 17 else 19) 0))) hbit
     _ = (context.selectFrame hcode hseed).place
           (Position.translate (columnOrigin context.selectWord.bits.length column.val)
-            (Tile.Construction.Passes.Delay.Driver.readGuard (context.selectWord.bits.get column))) := by
+            (Tile.Construction.Passes.Delay.Driver.readGuard (context.selectWord.bits.get
+                column))) := by
       rw [Tile.Construction.Select.ChainGeometry.select_frame_place]
       congr 1
       cases written : context.selectWord.bits.get column <;>
@@ -359,8 +370,10 @@ and the exact earlier Q6 normalized-store column/index registration. -/
 namespace Tile.Construction.Select.ReadCover
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
 open Tile.Construction.Passes.Out.OutgoingSource Tile.Construction.Select.ReadGeometry
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
@@ -428,7 +441,8 @@ theorem select_read_cover {raw : RawSkeleton history} {N : Nat}
         change source ∈ [] at member
         simp only [List.not_mem_nil] at member
     | selectStation before _ oldChoice newChoice edge choiceStep =>
-      obtain ⟨_, _, _, _, advance⟩ := Tile.Construction.Invariant.SourceAncestry.stationEdge_facts edge
+      obtain ⟨_, _, _, _, advance⟩ := Tile.Construction.Invariant.SourceAncestry.stationEdge_facts
+          edge
       rcases advance with ⟨slot, _⟩ | ⟨_, nextColumn, _⟩ <;> omega
 
 /-- A read-tagged member is exactly its literal unchanged strip element. -/

@@ -37,7 +37,8 @@ open Tile.Construction.Passes.Out.OutgoingSource
 
 /-- The outgoing source evaluator on the DELAY control is the DELAY word run. -/
 theorem bitRun_delay_eq : ∀ (s : Tile.Construction.Passes.Delay.Control.DState) (w : List Bool),
-    bitRun Tile.Construction.Passes.Delay.Control.delta s w = Tile.Construction.Passes.Delay.Word.run s w
+    bitRun Tile.Construction.Passes.Delay.Control.delta s w =
+        Tile.Construction.Passes.Delay.Word.run s w
   | _, [] => rfl
   | s, b :: w => by
     simp only [bitRun, Tile.Construction.Passes.Delay.Word.run, bitRun_delay_eq _ w]
@@ -50,7 +51,8 @@ theorem run_key_eq (run : DelayRun) :
   exact congrArg (fun x => Tile.Construction.Passes.Delay.Control.keyOf x.2) (bitRun_delay_eq _ _)
 
 /-- The last generation of a DELAY stage on word `w`. -/
-def lastGeneration (w : List Bool) : ℕ := Tile.Construction.Passes.Delay.Transducer.phasePass (w.length - 1)
+def lastGeneration (w : List Bool) : ℕ := Tile.Construction.Passes.Delay.Transducer.phasePass
+    (w.length - 1)
 
 /-- The premise of `stage_stop`: a true head and at least two bits. -/
 def Stoppable (w : List Bool) : Prop := w.head? = some true ∧ 2 ≤ w.length
@@ -206,7 +208,8 @@ theorem tdm_output (j : Fin 3) (w : List Bool) : Engine.output (.tdm j) w = w :=
   tdm_bitRun j _ w
 
 /-- The TRAVEL header state writes the bit it reads. -/
-theorem travel_output_head (mode : Tile.Construction.Travel.TrvKey.Mode) (b : Bool) (w : List Bool) :
+theorem travel_output_head (mode : Tile.Construction.Travel.TrvKey.Mode) (b : Bool)
+    (w : List Bool) :
     (Engine.output (.travel mode) (b :: w)).head? = some b := by
   simp only [Engine.output, bitRun, Engine.delta, Engine.initial, List.head?_cons]
   cases mode <;> cases b <;> rfl

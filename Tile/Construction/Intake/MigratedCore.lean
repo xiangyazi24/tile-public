@@ -26,18 +26,21 @@ open Tile.Construction.Seed.RootedNative (CBPCodebookNamespaced seedClosure)
 noncomputable section
 
 attribute [local irreducible] Tile.Construction.Family.Inventory.stock
-  Tile.Construction.Platform.TileNumbering.platform Tile.Construction.Passes.Fup.FanJForm.refFup Tile.Construction.Passes.Fup.PieceGenerated.tileSet
+  Tile.Construction.Platform.TileNumbering.platform Tile.Construction.Passes.Fup.FanJForm.refFup
+      Tile.Construction.Passes.Fup.PieceGenerated.tileSet
 
 /-- The bonus receiver row used only at the FUP-to-FAN boundary. The
 argument is the outgoing FUP parity; FAN starts at its negation. -/
 def fupLaunchTile (p : Bool) :=
-  (Tile.Construction.Passes.Fup.PieceGenerated.decodeEntry (Tile.Construction.Passes.Fup.FanTables.fanLU p)).2
+  (Tile.Construction.Passes.Fup.PieceGenerated.decodeEntry
+      (Tile.Construction.Passes.Fup.FanTables.fanLU p)).2
 
 private theorem inventoryTileAt_of_lookup (i : Nat)
     (r : Tile.Construction.Passes.Fup.PieceGenerated.TileRow)
     (h : Tile.Construction.Passes.Fup.PieceGenerated.tileRows[i]? = some r) :
     Tile.Construction.Passes.Fup.PieceGenerated.inventoryTileAt i = r.toPhysical := by
-  unfold Tile.Construction.Passes.Fup.PieceGenerated.inventoryTileAt Tile.Construction.Passes.Fup.PieceGenerated.tileRowArray
+  unfold Tile.Construction.Passes.Fup.PieceGenerated.inventoryTileAt
+      Tile.Construction.Passes.Fup.PieceGenerated.tileRowArray
   rw [List.getElem?_toArray, h]
   rfl
 
@@ -45,13 +48,15 @@ private theorem inventoryTileAt_of_lookup (i : Nat)
 private theorem tileRows_fan (k : Nat) (hk : k < 2) :
     Tile.Construction.Passes.Fup.PieceGenerated.tileRows[7884 + k]? =
       some (Tile.Construction.Passes.Fup.G4Rows.encodeRow
-        ([Tile.Construction.Passes.Fup.TypedFamily.fanRowT .even, Tile.Construction.Passes.Fup.TypedFamily.fanRowT .odd].getD k [])) := by
+        ([Tile.Construction.Passes.Fup.TypedFamily.fanRowT .even,
+            Tile.Construction.Passes.Fup.TypedFamily.fanRowT .odd].getD k [])) := by
   have hlt : 7884 + k < Tile.Construction.Passes.Fup.G4Rows.stockRowsT.length := by
     rw [Tile.Construction.Passes.Fup.G4Rows.stockRowsT_length]
     omega
   change Tile.Construction.Passes.Fup.G4Rows.tileRowsG[7884 + k]? = _
   unfold Tile.Construction.Passes.Fup.G4Rows.tileRowsG
-  rw [List.getElem?_map, List.getElem?_eq_getElem hlt, ← Tile.Construction.Passes.Fup.G4Rows.getD_of_lt _ [] _ hlt,
+  rw [List.getElem?_map,
+      List.getElem?_eq_getElem hlt, ← Tile.Construction.Passes.Fup.G4Rows.getD_of_lt _ [] _ hlt,
     Tile.Construction.Passes.Fup.G4Rows.stockRowsT_fan k] <;> rfl
 
 /-- Only the two boundary rows are read, through FAN's typed launch rows. -/
@@ -74,13 +79,15 @@ theorem fupLaunchTile_excluded (p : Bool) :
   rw [Tile.Construction.Passes.Fup.Restrict.excludedRows_eq, List.mem_toFinset]
   cases p
   · have h : fupLaunchTile false =
-        (Tile.Construction.Passes.Fup.G4Rows.encodeRow (Tile.Construction.Passes.Fup.TypedFamily.fanRowT .odd)).toPhysical := by
+        (Tile.Construction.Passes.Fup.G4Rows.encodeRow
+            (Tile.Construction.Passes.Fup.TypedFamily.fanRowT .odd)).toPhysical := by
       change Tile.Construction.Passes.Fup.PieceGenerated.inventoryTileAt 7885 = _
       exact inventoryTileAt_of_lookup _ _ (tileRows_fan 1 (by omega))
     rw [h]
     exact List.mem_map_of_mem (List.mem_cons_of_mem _ List.mem_cons_self)
   · have h : fupLaunchTile true =
-        (Tile.Construction.Passes.Fup.G4Rows.encodeRow (Tile.Construction.Passes.Fup.TypedFamily.fanRowT .even)).toPhysical := by
+        (Tile.Construction.Passes.Fup.G4Rows.encodeRow
+            (Tile.Construction.Passes.Fup.TypedFamily.fanRowT .even)).toPhysical := by
       change Tile.Construction.Passes.Fup.PieceGenerated.inventoryTileAt 7884 = _
       exact inventoryTileAt_of_lookup _ _ (tileRows_fan 0 (by omega))
     rw [h]
@@ -127,7 +134,8 @@ private theorem take_not_mem_drop {α : Type} {x : α}
 /-- A numeric row in the genuine source prefix is owned. The proof uses the
 already checked physical-row nodup theorem, not a new stock comparison. -/
 theorem inventoryTileAt_owned (i : Nat) (hi : i < 7884) :
-    Tile.Construction.Passes.Fup.PieceGenerated.inventoryTileAt i ∈ Tile.Construction.Passes.Fup.Restrict.fupFamily.stock := by
+    Tile.Construction.Passes.Fup.PieceGenerated.inventoryTileAt i ∈
+        Tile.Construction.Passes.Fup.Restrict.fupFamily.stock := by
   have hil : i < Tile.Construction.Passes.Fup.PieceGenerated.tileRows.length := by
     rw [Tile.Construction.Passes.Fup.PieceGenerated.tileRows_length]
     change i < 7886
@@ -146,7 +154,8 @@ theorem inventoryTileAt_owned (i : Nat) (hi : i < 7884) :
   rw [List.map_take] at htake
   have hn := Tile.Construction.Passes.Fup.RestrictPhysicalCore.physicalRows_nodup
     Tile.Construction.Passes.Fup.RestrictAnchorCert.generated_anchor_nodup
-  rw [Tile.Construction.Passes.Fup.Restrict.fupFamily_eq, Tile.Construction.Family.Family.stock_ofFinset]
+  rw [Tile.Construction.Passes.Fup.Restrict.fupFamily_eq,
+      Tile.Construction.Family.Family.stock_ofFinset]
   apply Finset.mem_sdiff.mpr
   constructor
   · exact Tile.Construction.Passes.Fup.PieceGenerated.inventoryTileAt_mem i (by

@@ -43,15 +43,15 @@ Q6 / CHAIN / PROBE / reset:
   `qSchedule`.
 * **CHAIN / PROBE / reset internal, and their mutual separation**: coarse lane
   boxes overlap (CHAIN `y ≤ 94` / PROBE `y ≤ 17h+55`; `schedCell_bounds`), so the
-  fine geometry of `Tile.Construction.Intake.ProbeTailApexWriteSeparation` is needed; it is stated for the
-  numeric `completeSchedule`, and transporting the structural
+  fine geometry of `Tile.Construction.Intake.ProbeTailApexWriteSeparation` is needed; it is stated
+  for the numeric `completeSchedule`, and transporting the structural
   `walkMovesS`/`rowDriverS`/`resetScheduleAtS` positions onto it is a substantial
   new obligation.
 * **Q6 vs CHAIN/PROBE/reset, and CHAIN/PROBE/reset vs APEX**: the native
-  separations (`Q6P5.q6_p5_off_of_occurs`, `Tile.Construction.Intake.ProbeTailApexWriteSeparation.p5_off`)
-  are stated for the `fQ`/`fPN` numeric lists under `Occurs`; the
-  receiver-context lists are the structural ones and no checked bridge identifies
-  the placements (DS2, `DS2-REPORT.md`). Restricting to positions does not remove
+  separations (`Q6P5.q6_p5_off_of_occurs`,
+  `Tile.Construction.Intake.ProbeTailApexWriteSeparation.p5_off`) are stated for the `fQ`/`fPN`
+  numeric lists under `Occurs`; the receiver-context lists are the structural ones and no checked
+  bridge identifies the placements (DS2, `DS2-REPORT.md`). Restricting to positions does not remove
   the bridge: the numeric position transport itself is unproved.
 
 Per `DS2-REPORT.md` and an earlier analysis this is the same obstruction as the
@@ -61,14 +61,18 @@ assert the full `IntakeFunctional`. -/
 set_option autoImplicit false
 namespace Tile.Construction.Intake.Functional
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Progress.CaseHeadNoClaim Tile.Construction.Intake.ReceiverCube
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Progress.CaseHeadNoClaim Tile.Construction.Intake.ReceiverCube
 open Tile.Construction.Model.ServiceInstallLayout (opp)
 open Tile.Construction.Chain.RetentionHome (Lz hz)
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
@@ -77,11 +81,14 @@ variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.
 
 /-- The apex offset is injective on `Fin 55`. -/
 theorem apex_index_inj (k l : Fin 55)
-    (h : Tile.Construction.Intake.TailConcrete.apexOff k = Tile.Construction.Intake.TailConcrete.apexOff l) : k = l := by
-  have hn : Tile.Construction.Intake.TailRuns.offN k.val = Tile.Construction.Intake.TailRuns.offN l.val := by
+    (h : Tile.Construction.Intake.TailConcrete.apexOff k =
+        Tile.Construction.Intake.TailConcrete.apexOff l) : k = l := by
+  have hn : Tile.Construction.Intake.TailRuns.offN k.val =
+      Tile.Construction.Intake.TailRuns.offN l.val := by
     rw [Tile.Construction.Intake.TailRuns.offN_eq k, Tile.Construction.Intake.TailRuns.offN_eq l]
     exact h
-  exact Fin.ext (Tile.Construction.Intake.TailRuns.offN_inj (Nat.le_of_lt k.isLt) (Nat.le_of_lt l.isLt) hn)
+  exact Fin.ext (Tile.Construction.Intake.TailRuns.offN_inj (Nat.le_of_lt k.isLt)
+      (Nat.le_of_lt l.isLt) hn)
 
 /-! ## 2. Same-side cross-family separations (the `y` lane coordinate)
 
@@ -163,7 +170,8 @@ theorem apex_ne_claim (context : ReceiverContext code) (k : Fin 55) :
       (ReceiverRole.move (hcode := hcode) (hseed := hseed) (context := context)
         .claim).1 := by
   intro h
-  rw [Tile.Construction.Intake.OwnIntakeRet.apex_lane, Tile.Construction.Intake.OwnIntakeRet.claim_lane] at h
+  rw [Tile.Construction.Intake.OwnIntakeRet.apex_lane,
+      Tile.Construction.Intake.OwnIntakeRet.claim_lane] at h
   have hq := Tile.Construction.Intake.OwnIntakeRet.place_inj context h
   have h1 := congrFun hq 1
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,

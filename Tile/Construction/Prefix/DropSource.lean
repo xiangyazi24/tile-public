@@ -110,11 +110,13 @@ def withFace (t : TileAt) (e : Direction 3) (l : Option String) : TileAt :=
 def resetPiece (p : Bool) (ph : Tile.Construction.Prefix.ProbeResetLN.Phase) : List TileAt :=
   (List.finRange (Tile.Construction.Prefix.ProbeResetLN.points ph).length).map fun i =>
     ((Tile.Construction.Prefix.ProbeResetLN.points ph)[i.val], fun e =>
-      (Tile.Construction.Prefix.ProbeResetLN.serialTile p ph i e).map Tile.Construction.Prefix.ProbeResetLN.spell)
+      (Tile.Construction.Prefix.ProbeResetLN.serialTile p ph i e).map
+          Tile.Construction.Prefix.ProbeResetLN.spell)
 
 def resetFork (p first : Bool) : TileAt :=
   ((0,8,5), fun e =>
-    (Tile.Construction.Prefix.ProbeResetLN.forkTile p first e).map Tile.Construction.Prefix.ProbeResetLN.spell)
+    (Tile.Construction.Prefix.ProbeResetLN.forkTile p first e).map
+        Tile.Construction.Prefix.ProbeResetLN.spell)
 
 /-- Raw keyed route ordered exactly as drp.keyed_route. The launch spelling on
 the intermediate head is overwritten after keying, so it has no runtime role. -/

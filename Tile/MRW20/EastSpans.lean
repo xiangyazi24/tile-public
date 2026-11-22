@@ -155,7 +155,8 @@ theorem exceptionalColumns_card (hP : ProduciblePath S P) :
   obtain ⟨hfin, hcard⟩ := crossedColumns_card_le V ⟨_, hhp⟩ hconn _ hO
   refine ⟨hfin, ?_⟩
   have h1 : V.card ≤ V0.card + 1 := Finset.card_insert_le _ _
-  have h2 : S.seed.support.ncard = V0.card := Set.ncard_eq_toFinset_card S.seed.support S.seed_finite
+  have h2 : S.seed.support.ncard = V0.card := Set.ncard_eq_toFinset_card S.seed.support
+      S.seed_finite
   unfold exceptionalColumns
   omega
 
@@ -423,7 +424,8 @@ theorem lemma_4_3 (shieldLemma : ShieldLemmaStatement Label) (htemp : S.Temperat
         (fun a h => h.east_or_west)
         (fun i j hi hj hei hx =>
           (lemma23_east S P (hlast.last_visible_north (by have := hi.1; omega)) hi hj hei hx).2)
-        (fun W hW hWv => lemma_4_2 shieldLemma htemp hP hlast W hW hWv) with h | ⟨a, hlo, ha, haE, hall⟩
+        (fun W hW hWv => lemma_4_2 shieldLemma htemp hP hlast W hW hWv) with
+            h | ⟨a, hlo, ha, haE, hall⟩
     · exact Or.inl h
     · refine Or.inr ⟨a, hlo, ha, haE, fun x h1 h2 h3 => ?_⟩
       obtain ⟨s, hVs, hcs, hes⟩ := hall x h1 h2 h3

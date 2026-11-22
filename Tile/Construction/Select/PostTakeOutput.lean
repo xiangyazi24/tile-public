@@ -24,8 +24,10 @@ encoded SELECT word:
 set_option autoImplicit false
 namespace Tile.Construction.Select.PostTakeOutput
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Passes.Out.CarriedWord Tile.Construction.Select.Select Tile.Construction.Select.PrefixEffect Tile.Construction.Take.PrimeRecognition
-open Tile.Construction.Select.ExitTake Tile.Construction.Select.Output Tile.Construction.Select.NoTakeOutput
+open Tile.Construction.Passes.Out.CarriedWord Tile.Construction.Select.Select
+open Tile.Construction.Select.PrefixEffect Tile.Construction.Take.PrimeRecognition
+open Tile.Construction.Select.ExitTake Tile.Construction.Select.Output
+open Tile.Construction.Select.NoTakeOutput
 open Tile.Construction.Encoding.SelectionAutomaton (Act)
 
 /-! ## 1. Semantic steps -/
@@ -41,7 +43,8 @@ theorem step_taken_mono (q : SState) (s : Sym) (a : Act) (u : Sym) (r : SState)
     cases live <;> cases m <;> cases a <;>
       simp_all [selectStep, selMark] <;>
       rcases h with ⟨rfl,rfl⟩ <;> simp_all
-  all_goals (simp only [selectStep, Option.some.injEq, Prod.mk.injEq] at h; obtain ⟨-, rfl⟩ := h; rfl)
+  all_goals (simp only [selectStep, Option.some.injEq, Prod.mk.injEq] at h; obtain ⟨-, rfl⟩ :=
+              h; rfl)
 
 /-- A taken state emits no semantic TAKE. -/
 theorem semanticTake_of_taken (q : SState) (s : Sym) (a : Act) (hq : q.taken.isSome = true) :
@@ -340,9 +343,11 @@ theorem even_events_output_unique
   obtain ⟨hph,hfin⟩ := render_phRun cc hfr (selInMarks (p,s)) rfl
   have halpha := rowF_sel cc (p,s)
   have hfact := prefixEffectFact_even side
-  have hs₁ := hsel_prefix_effect (Tile.Construction.Family.Select.evenData side) (evenCode side) 3 hfact
+  have hs₁ := hsel_prefix_effect (Tile.Construction.Family.Select.evenData side) (evenCode side) 3
+      hfact
     body halpha hph hfin input out₁ ev₁ t₁ hword h₁
-  have hs₂ := hsel_prefix_effect (Tile.Construction.Family.Select.evenData side) (evenCode side) 3 hfact
+  have hs₂ := hsel_prefix_effect (Tile.Construction.Family.Select.evenData side) (evenCode side) 3
+      hfact
     body halpha hph hfin input out₂ ev₂ t₂ hword h₂
   have hout := hsel_events_output_unique hs₁ hs₂ hev
   exact ⟨hout, Tile.Construction.Return.Take.outputPath_unique
@@ -366,7 +371,8 @@ theorem even_after_true
   obtain ⟨hph,hfin⟩ := render_phRun cc hfr (selInMarks (p,s)) rfl
   have halpha := rowF_sel cc (p,s)
   have hfact := prefixEffectFact_even side
-  have hs := hsel_prefix_effect (Tile.Construction.Family.Select.evenData side) (evenCode side) 3 hfact
+  have hs := hsel_prefix_effect (Tile.Construction.Family.Select.evenData side) (evenCode side) 3
+      hfact
     body halpha hph hfin input out ev t hword h
   exact hsel_after_true hs he
 
@@ -377,11 +383,14 @@ theorem post_take_unique
     (side : Fin 4) (W : Nat) (v : List Bool) (p : Nat) (s : Fin 4)
     (hEnc : Tile.Construction.Select.Payload.Encodes code hcode W v p s)
     {k : Nat} {T E : List Bool} {tT : Nat}
-    (hT : EffectPath (Tile.Construction.Family.Select.evenData side) namedTakeB 3 (v.take (k+1)) T (E ++ [true]) tT)
+    (hT : EffectPath (Tile.Construction.Family.Select.evenData side) namedTakeB 3 (v.take (k+1)) T
+        (E ++ [true]) tT)
     {n : Nat} (hkn : k + 1 ≤ n) (hn : n ≤ v.length)
     {o₁ o₂ ev₁ ev₂ : List Bool} {t₁ t₂ : Nat}
-    (h₁ : EffectPath (Tile.Construction.Family.Select.evenData side) namedTakeB 3 (v.take n) o₁ ev₁ t₁)
-    (h₂ : EffectPath (Tile.Construction.Family.Select.evenData side) namedTakeB 3 (v.take n) o₂ ev₂ t₂)
+    (h₁ : EffectPath (Tile.Construction.Family.Select.evenData side) namedTakeB 3 (v.take n) o₁ ev₁
+        t₁)
+    (h₂ : EffectPath (Tile.Construction.Family.Select.evenData side) namedTakeB 3 (v.take n) o₂ ev₂
+        t₂)
     (hp₁ : T <+: o₁) (hp₂ : T <+: o₂) : o₁ = o₂ ∧ t₁ = t₂ := by
   have hW := Tile.Construction.Select.ExitTake.evenData_wf side
   have hsplit : v.take n = v.take (k+1) ++ (v.drop (k+1)).take (n - (k+1)) := by
@@ -389,7 +398,8 @@ theorem post_take_unique
   have hTlen : T.length = k + 1 := by
     rw [hT.lengths.1, List.length_take]; omega
   have key : ∀ {o ev : List Bool} {t : Nat},
-      EffectPath (Tile.Construction.Family.Select.evenData side) namedTakeB 3 (v.take n) o ev t → T <+: o →
+      EffectPath (Tile.Construction.Family.Select.evenData side) namedTakeB 3 (v.take n) o ev t →
+          T <+: o →
       ∃ g, ev = E ++ true :: g ∧ ∀ e ∈ g, e = false := by
     intro o ev t h hp
     have h' := h
@@ -420,12 +430,15 @@ theorem post_take_unique
 /-- **The control before the last input bit is keyed.** -/
 theorem last_keyed (i : Fin 4) (dig : Bool × Bool) (cb : List (List (Bool × Bool)))
     (probe : List Bool) (p : ℕ) (s : Fin 4)
-    (hfr : Framed (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig cb probe))
+    (hfr : Framed (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig cb
+        probe))
     (v : List Bool) (hv : v = Tile.Construction.Select.Payload.rowWord code hcode dig cb probe p s)
     (L : Nat) (hL : L + 1 = v.length) (out events : List Bool) (u : Nat)
-    (hpath : EffectPath (Tile.Construction.Family.Select.evenData i) namedTakeB 3 (v.take L) out events u) :
+    (hpath : EffectPath (Tile.Construction.Family.Select.evenData i) namedTakeB 3 (v.take L) out
+        events u) :
     4 ≤ (Tile.Construction.Family.Select.evenData i).keyOf u := by
-  set cc := Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig cb probe with hcc
+  set cc := Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig cb probe with
+      hcc
   set body := rowF cc (selInMarks (p,s))
   have hv' : v = true :: (body ++ [Sym.E]).flatMap encF := by
     rw [hv,Tile.Construction.Select.Payload.rowWord,render_eq_rowF]
@@ -451,7 +464,8 @@ theorem last_keyed (i : Fin 4) (dig : Bool × Bool) (cb : List (List (Bool × Bo
       .cons 3 true [] [] [] r0.t r0 hr0 hs0 hb0 hk0 (.nil r0.t)
     obtain ⟨-,-,hcode0⟩ := hFact.header_reverse r0.t [r0.bp] [namedTakeB 3 true r0.bp r0.t] hhead
     obtain ⟨body',used,q',u',o₂,e₁,e₂,hrun,ho,-,hcode',hE5⟩ :=
-      select_body_split _ _ _ hFact body ph0 Tile.Construction.Select.Select.Data.q0 r0.t halpha hph hcode0
+      select_body_split _ _ _ hFact body ph0 Tile.Construction.Select.Select.Data.q0 r0.t halpha hph
+          hcode0
         ((encF Sym.E).take 5) out' events' u hrest
     rw [hfin] at hcode'
     have hx := mem_of_lookupCode hcode'

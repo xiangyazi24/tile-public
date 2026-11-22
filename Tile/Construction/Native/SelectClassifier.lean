@@ -36,7 +36,8 @@ open Tile.Construction.Select.Select
 
 /-- Unmodified source data; the odd commit kind is transformed separately. -/
 def selectData (d : Fin 4) (odd : Bool) : Data :=
-  if odd then Tile.Construction.Family.Select.oddData d else Tile.Construction.Family.Select.evenData d
+  if odd then Tile.Construction.Family.Select.oddData d else
+                  Tile.Construction.Family.Select.evenData d
 
 /-- Actual read-zero commit kind, after the odd source elbow rewrite. -/
 def commitKind (d : Fin 4) (odd bp : Bool) : Kind :=
@@ -82,9 +83,13 @@ theorem even_commit_getElem (d : Fin 4) (bp : Bool) :
 face retains its source store spelling with the fixed frame suffix. -/
 theorem renderedCommit_up (d : Fin 4) (odd bp : Bool) (r : Row) :
     renderedCommit d odd bp r zp =
-      some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex d)
-        (Tile.Construction.Family.SelectSpelling.spell d (odd, (storeClass odd bp, [r.s,r.t])))) := by
-  have hz : (Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex d).val)).symm zp = zp := by
+      some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+          d)
+        (Tile.Construction.Family.SelectSpelling.spell d (odd,
+            (storeClass odd bp, [r.s,r.t])))) := by
+  have hz : (Tile.Construction.Family.FrameAction.dirPerm
+      (Tile.Construction.Native.QT.rhoPow (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+      d).val)).symm zp = zp := by
     fin_cases d <;> rfl
   unfold renderedCommit renderSelect
   rw [Tile.Construction.Frames.Frozen.tile_apply, hz, GlueLift.liftTile_apply, commitTile_up]

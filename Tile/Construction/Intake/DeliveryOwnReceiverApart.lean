@@ -14,7 +14,8 @@ versus source SELECT/dispatch), in the lane coordinates of the source's incoming
 
 Fix a receiver context `c` whose SELECT data are those of the source selection's TAKE
 (`ScriptRole c sel.role`). SELECT's frame is the lane translated by `(0,17,0)`
-(`Tile.Construction.Select.Clearance.selectFrame_lane`), and every dispatch frame is that frame shifted.
+(`Tile.Construction.Select.Clearance.selectFrame_lane`), and every dispatch frame is that frame
+shifted.
 
 * **Trunk** (`trunk_lane`): every AL/PA, FUP and FAN cell of the root is a lane point of
   height `≥ -1` at lane row `≥ 33`, below the centre row `17h+56` and west of `32L+17`.
@@ -22,12 +23,13 @@ Fix a receiver context `c` whose SELECT data are those of the source selection's
   point of height `≤ -2` (PROBE/reset bodies, APEX, claim, RET), a Q6 cell (lane row `≤ 25`)
   or a C′/D′ cell (lane rows `13…21`).
 * **SELECT continuation**: its stations are native even stations of the TAKE's word
-  (`Tile.Construction.Select.OwnClearance.station_ne_receiver`); its extra and keyed return are lane points
-  `(x, 17+y, z)` of the fixed return polylines (`Tile.Construction.Return.RetSep.cell_cases`). Against CHAIN the only
-  template coincidences modulo the column pitch are `M` with the head handoff (one column
-  apart, excluded since `M` columns are `≤ C`) and `HE` with a reset segment (excluded since
-  `HE` sits at column `1` and segments at shifts `≥ 1`); against Q6 the high cells sit at
-  column offsets `≤ 30` and row `25` only at height `≤ -2`.
+  (`Tile.Construction.Select.OwnClearance.station_ne_receiver`); its extra and keyed return are lane
+  points `(x, 17+y, z)` of the fixed return polylines
+  (`Tile.Construction.Return.RetSep.cell_cases`). Against CHAIN the only template coincidences
+  modulo the column pitch are `M` with the head handoff (one column apart, excluded since `M`
+  columns are `≤ C`) and `HE` with a reset segment (excluded since `HE` sits at column `1` and
+  segments at shifts `≥ 1`); against Q6 the high cells sit at column offsets `≤ 30` and row `25`
+  only at height `≤ -2`.
 * **Losing sides**: every cell above is in the source side's strict band, so it misses every
   non-claim intake role of another incoming side (`Tile.Construction.Intake.Bands.band_apart`).
 
@@ -36,8 +38,11 @@ All finite checks scan fixed geometric source polylines and templates only.
 set_option autoImplicit false
 namespace Tile.Construction.Intake.DeliveryOwnReceiverApart
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Progress.CaseEntry Tile.Construction.Progress.CaseHeadNoClaim Tile.Construction.Intake.ReceiverCube
-open Tile.Construction.Intake.Bands Tile.Construction.Intake.OwnIntakeRet Tile.Construction.Intake.OwnIntakeCd Tile.Construction.Select.Clearance
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Progress.CaseEntry Tile.Construction.Progress.CaseHeadNoClaim
+open Tile.Construction.Intake.ReceiverCube
+open Tile.Construction.Intake.Bands Tile.Construction.Intake.OwnIntakeRet
+open Tile.Construction.Intake.OwnIntakeCd Tile.Construction.Select.Clearance
   Tile.Construction.Select.OwnClearance
 open Tile.Construction.Chain.RetentionHome (Lz hz)
 open Tile.Construction.Prefix.ReaderRetFrame (retBase)
@@ -46,9 +51,12 @@ open Tile.Construction.Intake.DeliveryMoves
 open Tile.Construction.Passes.Out.OutgoingSource (StringMove NativeFrame)
 open Tile.Construction.Passes.Out.OutgoingSource.Dispatch (CbpExit)
 noncomputable section
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
 
 /-! ## 1. Fixed template facts -/
@@ -58,7 +66,8 @@ open Tile.Construction.Prefix.Q6serGen (CKind chainTmpl)
 open Tile.Construction.Passes.Out.BtermLiftJ (Pt)
 open Tile.Construction.Return.RetSep (G0 G1 G2)
 
-/-- Every cell of a CHAIN template polyline (`Tile.Construction.Intake.OwnIntakeCd.chainCorners`) is at row `≤ 25`. -/
+/-- Every cell of a CHAIN template polyline (`Tile.Construction.Intake.OwnIntakeCd.chainCorners`) is
+at row `≤ 25`. -/
 theorem chain_turns_row : ∀ n < 9, ∀ c ∈ Tile.Geometry.Segments.polyline (chainCorners n),
     c.2.1 ≤ 25 := by
   decide +kernel
@@ -69,11 +78,14 @@ theorem chain_row_le (k : CKind) : ∀ t ∈ chainTmpl k, t.2.1 ≤ 25 :=
 
 /-- Return polyline facts: height `≥ -1`, `x ∈ [-32,2]`, rows `2…25`; the low rows `≤ 7`
 of `G0` are the tail columns `0,1` at height `≥ 0`; `G1`, `G2` start at row `8`. -/
-theorem g0_facts : ∀ a ∈ G0, -1 ≤ a.2.2 ∧ a.2.2 ≤ 11 ∧ -32 ≤ a.1 ∧ a.1 ≤ 1 ∧ 2 ≤ a.2.1 ∧ a.2.1 ≤ 25 ∧
+theorem g0_facts : ∀ a ∈ G0, -1 ≤ a.2.2 ∧ a.2.2 ≤ 11 ∧ -32 ≤ a.1 ∧ a.1 ≤ 1 ∧ 2 ≤ a.2.1 ∧ a.2.1 ≤
+    25 ∧
     (a.2.1 ≤ 7 → (a.1 = 0 ∨ a.1 = 1) ∧ 0 ≤ a.2.2) := by decide
-theorem g1_facts : ∀ a ∈ G1, -1 ≤ a.2.2 ∧ a.2.2 ≤ 11 ∧ -32 ≤ a.1 ∧ a.1 ≤ 2 ∧ 8 ≤ a.2.1 ∧ a.2.1 ≤ 25 := by
+theorem g1_facts : ∀ a ∈ G1, -1 ≤ a.2.2 ∧ a.2.2 ≤ 11 ∧ -32 ≤ a.1 ∧ a.1 ≤ 2 ∧ 8 ≤ a.2.1 ∧ a.2.1 ≤
+    25 := by
   decide
-theorem g2_facts : ∀ a ∈ G2, -1 ≤ a.2.2 ∧ a.2.2 ≤ 11 ∧ -32 ≤ a.1 ∧ a.1 ≤ 2 ∧ 8 ≤ a.2.1 ∧ a.2.1 ≤ 25 := by
+theorem g2_facts : ∀ a ∈ G2, -1 ≤ a.2.2 ∧ a.2.2 ≤ 11 ∧ -32 ≤ a.1 ∧ a.1 ≤ 2 ∧ 8 ≤ a.2.1 ∧ a.2.1 ≤
+    25 := by
   decide
 
 /-- The CHAIN/return contacts modulo the column pitch. -/
@@ -92,8 +104,9 @@ def okN0 (n : ℕ) (d : ℤ) : Bool :=
 def okN1 (n : ℕ) (d : ℤ) : Bool := decide (n = 3) && decide (d = -32)
 def okN2 (_ : ℕ) (_ : ℤ) : Bool := false
 
-/-- The same contacts on the template polylines (`Tile.Construction.Intake.OwnIntakeCd.chainCorners`), with the kind
-given by its number (`Tile.Construction.Intake.OwnIntakeCd.kindIdx`: `M` is `2`, `HE` is `3`). -/
+/-- The same contacts on the template polylines
+(`Tile.Construction.Intake.OwnIntakeCd.chainCorners`), with the kind given by its number
+(`Tile.Construction.Intake.OwnIntakeCd.kindIdx`: `M` is `2`, `HE` is `3`). -/
 theorem contactN0 : ∀ n < 9, ∀ t ∈ Tile.Geometry.Segments.polyline (chainCorners n), ∀ a ∈ G0,
     t.2.1 = a.2.1 + 17 → t.2.2 = a.2.2 → (t.1 - a.1 + 1) % 32 = 0 →
       okN0 n (t.1 - a.1 + 1) = true := by
@@ -137,10 +150,13 @@ end Templates
 
 section Q6
 /-- High Q6SER cells: from row `19` at height `≥ -1` the column offset is in `[-1,30]`;
-from row `25` the height is `≤ -2` (the source station cells, `Tile.Construction.Prefix.StationCellBounds.qgeom_cell`). -/
-theorem q6_high {g : ℕ} (hg : g < 7) {u : Position 3} (hu : u ∈ Tile.Construction.Prefix.Q6serGen.qgeom g) :
+from row `25` the height is `≤ -2` (the source station cells,
+`Tile.Construction.Prefix.StationCellBounds.qgeom_cell`). -/
+theorem q6_high {g : ℕ} (hg : g < 7) {u : Position 3}
+    (hu : u ∈ Tile.Construction.Prefix.Q6serGen.qgeom g) :
     (19 ≤ u 1 → -1 ≤ u 2 → -1 ≤ u 0 ∧ u 0 ≤ 30) ∧ (25 ≤ u 1 → u 2 ≤ -2) ∧ u 1 ≤ 25 := by
-  obtain ⟨-, -, h25, hhigh, hrow, -, -⟩ := Tile.Construction.Prefix.StationCellBounds.qgeom_cell hg hu
+  obtain ⟨-, -, h25, hhigh, hrow, -, -⟩ := Tile.Construction.Prefix.StationCellBounds.qgeom_cell hg
+      hu
   exact ⟨hhigh, hrow, h25⟩
 
 end Q6
@@ -211,26 +227,36 @@ open Tile.Construction.Chain.Chain (mtail qtail wtail)
 /-- The lane shape of an own receiver role: a CHAIN key, a point of height `≤ -2`, a Q6 cell
 of a column `< C+2`, or a C′/D′ cell. -/
 def RoleLane (n : ℕ) (q : Position 3) : Prop :=
-  (∃ part ∈ ((.P, (Tile.Construction.Model.PayloadScale.r5C n : ℤ) + 2) :: (.F, (Tile.Construction.Model.PayloadScale.r5C n : ℤ) + 1) ::
-      (mtail (Tile.Construction.Model.PayloadScale.r5C n) ++ (qtail 2 (Tile.Construction.Model.PayloadScale.r5C n) ++
-        wtail (Tile.Construction.Model.PayloadScale.r5C n) (Tile.Construction.Model.PayloadScale.r5M n))) : List (CKind × ℤ)),
+  (∃ part ∈ ((.P, (Tile.Construction.Model.PayloadScale.r5C n : ℤ) + 2) ::
+      (.F, (Tile.Construction.Model.PayloadScale.r5C n : ℤ) + 1) ::
+      (mtail (Tile.Construction.Model.PayloadScale.r5C n) ++
+          (qtail 2 (Tile.Construction.Model.PayloadScale.r5C n) ++
+        wtail (Tile.Construction.Model.PayloadScale.r5C n)
+            (Tile.Construction.Model.PayloadScale.r5M n))) : List (CKind × ℤ)),
       ∃ t ∈ chainTmpl part.1, q 0 = 32 * part.2 + t.1 ∧ q 1 = t.2.1 ∧ q 2 = t.2.2.1) ∨
   q 2 ≤ -2 ∨
-  (∃ g < 7, ∃ u ∈ Tile.Construction.Prefix.Q6serGen.qgeom g, ∃ j : ℕ, j < Tile.Construction.Model.PayloadScale.r5C n + 2 ∧
+  (∃ g < 7, ∃ u ∈ Tile.Construction.Prefix.Q6serGen.qgeom g, ∃ j : ℕ, j <
+      Tile.Construction.Model.PayloadScale.r5C n + 2 ∧
       q 0 = u 0 + 32 * (j : ℤ) ∧ q 1 = u 1 ∧ q 2 = u 2) ∨
-  CdLane (Tile.Construction.Model.PayloadScale.r5C n - Tile.Construction.Model.PayloadScale.r5M n) (q 0) (q 1) (q 2)
+  CdLane (Tile.Construction.Model.PayloadScale.r5C n - Tile.Construction.Model.PayloadScale.r5M n)
+      (q 0) (q 1) (q 2)
 
 theorem chainKey_lane (n : ℕ) (e : Tile.Construction.Probe.ScheduleIdx.IdxEntry)
-    (he : e ∈ Tile.Construction.Probe.ScheduleIdx.chainIdx (Tile.Construction.Model.PayloadScale.r5C n) (Tile.Construction.Model.PayloadScale.r5M n)) :
+    (he : e ∈ Tile.Construction.Probe.ScheduleIdx.chainIdx
+        (Tile.Construction.Model.PayloadScale.r5C n) (Tile.Construction.Model.PayloadScale.r5M n)) :
     RoleLane n (Tile.Construction.Intake.LaneExtra.keyPos e.1) := by
   obtain ⟨part, hp, t, ht, hpt⟩ := chain_entry _ _ e he
   left
   refine ⟨part, hp, t, ht, ?_, ?_, ?_⟩ <;>
-    simp only [Tile.Construction.Intake.LaneExtra.keyPos_0, Tile.Construction.Intake.LaneExtra.keyPos_1, Tile.Construction.Intake.LaneExtra.keyPos_2, hpt]
+    simp only [Tile.Construction.Intake.LaneExtra.keyPos_0,
+        Tile.Construction.Intake.LaneExtra.keyPos_1, Tile.Construction.Intake.LaneExtra.keyPos_2,
+        hpt]
 
 theorem completeS_roleLane (n : ℕ) {S : System 3 String} {s : Fin 4} {pl : S.Placement}
-    (hmem : pl ∈ Tile.Construction.Probe.TailSchedule.completeScheduleS S s (Tile.Construction.Model.PayloadScale.r5C n)
-      (Tile.Construction.Model.PayloadScale.r5M n) (Tile.Construction.Seed.MacroSeedWord.seedProbe n)) :
+    (hmem : pl ∈ Tile.Construction.Probe.TailSchedule.completeScheduleS S s
+        (Tile.Construction.Model.PayloadScale.r5C n)
+      (Tile.Construction.Model.PayloadScale.r5M n) (Tile.Construction.Seed.MacroSeedWord.seedProbe
+          n)) :
     RoleLane n pl.position := by
   rcases completeS_chain_or_low n hmem with ⟨e, he, hpos⟩ | hz
   · rw [hpos]; exact chainKey_lane n e he
@@ -251,7 +277,8 @@ theorem role_lane (context : ReceiverContext code) (r : ReceiverRole hcode hseed
     obtain ⟨g, hg, hu⟩ := q6_piece_geom context.original.bits context.word_eq
       context.fields.fields_length column.val column.isLt hmv
     obtain ⟨c0,c1,c2⟩ := q6_station_coords context.original.bits.length column.val column.isLt mv.1
-    have hlen : context.original.bits.length = Tile.Construction.Model.PayloadScale.r5C code.tiles.length + 2 := by
+    have hlen : context.original.bits.length = Tile.Construction.Model.PayloadScale.r5C
+        code.tiles.length + 2 := by
       rw [context.word_eq, ← receiverC_eq]
       exact context.fields.full_length
     have hcol : column.val < Tile.Construction.Model.PayloadScale.r5C code.tiles.length + 2 := by
@@ -267,7 +294,8 @@ theorem role_lane (context : ReceiverContext code) (r : ReceiverRole hcode hseed
     obtain ⟨mv,hmv,rfl⟩ := List.mem_map.mp hm
     simp only [ReceiverContext.C,ReceiverContext.M,receiverC_eq,receiverM_eq] at hmv
     have hpos : mv.1 ∈ (Tile.Construction.Prefix.ProbeTailDrivers.walkMovesS context.side
-        (Tile.Construction.Model.PayloadScale.r5C code.tiles.length) (Tile.Construction.Model.PayloadScale.r5M code.tiles.length)).map
+        (Tile.Construction.Model.PayloadScale.r5C code.tiles.length)
+            (Tile.Construction.Model.PayloadScale.r5M code.tiles.length)).map
           Prod.fst := List.mem_map_of_mem hmv
     rw [Tile.Construction.Probe.TailSim.walkMovesS_pos] at hpos
     obtain ⟨mv',hmv',heq⟩ := List.mem_map.mp hpos
@@ -293,7 +321,8 @@ theorem role_lane (context : ReceiverContext code) (r : ReceiverRole hcode hseed
       exact h
     have hmem := probe_mem_completeS _ _ _ _ _ row.val hrow pl hpl
     rw [show context.C = Tile.Construction.Model.PayloadScale.r5C _ from receiverC_eq _,
-      show context.M = Tile.Construction.Model.PayloadScale.r5M _ from receiverM_eq _,context.probe_eq,
+      show context.M = Tile.Construction.Model.PayloadScale.r5M _ from receiverM_eq _,
+          context.probe_eq,
       receiverProbe_eq] at hmem
     exact ⟨_, rfl, completeS_roleLane _ hmem⟩
   | reset row index =>
@@ -327,17 +356,22 @@ theorem role_lane (context : ReceiverContext code) (r : ReceiverRole hcode hseed
   | cd index =>
     obtain ⟨c, hc, he⟩ := cd_site context index
     refine ⟨_, he, Or.inr (Or.inr (Or.inr ?_))⟩
-    have hk : ((Tile.Construction.Model.PayloadScale.r5C code.tiles.length - Tile.Construction.Model.PayloadScale.r5M code.tiles.length : ℕ) : ℤ) +
-        Tile.Construction.Model.PayloadScale.r5M code.tiles.length = Tile.Construction.Model.PayloadScale.r5C code.tiles.length := by
-      exact_mod_cast Nat.sub_add_cancel (Tile.Construction.Model.PayloadScale.r5M_le_r5C code.tiles.length)
+    have hk : ((Tile.Construction.Model.PayloadScale.r5C code.tiles.length -
+        Tile.Construction.Model.PayloadScale.r5M code.tiles.length : ℕ) : ℤ) +
+        Tile.Construction.Model.PayloadScale.r5M code.tiles.length =
+            Tile.Construction.Model.PayloadScale.r5C code.tiles.length := by
+      exact_mod_cast Nat.sub_add_cancel (Tile.Construction.Model.PayloadScale.r5M_le_r5C
+          code.tiles.length)
     have hcd := cdLane_of _ c hc
     obtain ⟨cx, cy, cz⟩ := c
-    simp only [Position.translate_apply, retBase, Tile.Construction.Return.CdNativeJ.cdOff, Tile.Construction.Passes.Out.BtermLiftJ.P,
+    simp only [Position.translate_apply, retBase, Tile.Construction.Return.CdNativeJ.cdOff,
+        Tile.Construction.Passes.Out.BtermLiftJ.P,
       Tile.Checker.TreeStock.pos, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
       Matrix.tail_cons, Matrix.head_cons]
     have e0 : 32 * ((Tile.Construction.Model.PayloadScale.r5C code.tiles.length : ℤ) -
         Tile.Construction.Model.PayloadScale.r5M code.tiles.length) +
-        (-32 * ((Tile.Construction.Model.PayloadScale.r5C code.tiles.length - Tile.Construction.Model.PayloadScale.r5M code.tiles.length : ℕ) : ℤ)
+        (-32 * ((Tile.Construction.Model.PayloadScale.r5C code.tiles.length -
+            Tile.Construction.Model.PayloadScale.r5M code.tiles.length : ℕ) : ℤ)
           + cx) = cx := by omega
     simp only at hcd
     convert hcd using 1 <;> omega
@@ -364,14 +398,16 @@ theorem trunk_band (context : ReceiverContext code) {q : Position 3}
     (ht : TrunkLane code.tiles.length q) :
     ∃ u : Tile.Construction.Model.Scale.Pt, Band u ∧
       context.place q = Tile.Construction.Chain.RetentionCommit.at_ code.tiles.length
-        (Tile.Construction.Encoding.GridLayout.slice.embed context.receiver) (rotSide (opp context.side) u) :=
+        (Tile.Construction.Encoding.GridLayout.slice.embed context.receiver)
+            (rotSide (opp context.side) u) :=
   lane_band context q ht.2.2.2 ht.2.1
 
 /-- A turned band point of one side misses every non-claim intake role of another side. -/
 theorem band_ne_losing (context other : ReceiverContext code) {p : Position 3}
     (hp : ∃ u : Tile.Construction.Model.Scale.Pt, Band u ∧
       p = Tile.Construction.Chain.RetentionCommit.at_ code.tiles.length
-        (Tile.Construction.Encoding.GridLayout.slice.embed context.receiver) (rotSide (opp context.side) u))
+        (Tile.Construction.Encoding.GridLayout.slice.embed context.receiver)
+            (rotSide (opp context.side) u))
     (r' : ReceiverRole hcode hseed other) (hrec : other.receiver = context.receiver)
     (hside : other.side ≠ context.side) (hi : IsIntake r') (hnc : ¬IsClaim r') :
     p ≠ r'.move.1 := by
@@ -383,7 +419,8 @@ theorem band_ne_losing (context other : ReceiverContext code) {p : Position 3}
   have hopp : opp context.side ≠ opp other.side := by
     intro h
     have := congrArg opp h
-    rw [Tile.Construction.Model.ServiceInstallLayout.opp_opp, Tile.Construction.Model.ServiceInstallLayout.opp_opp] at this
+    rw [Tile.Construction.Model.ServiceInstallLayout.opp_opp,
+        Tile.Construction.Model.ServiceInstallLayout.opp_opp] at this
     exact hside this.symm
   exact band_apart _ _ hopp u v hu hv (Tile.Construction.Intake.Bands.at_inj _ _ he)
 
@@ -420,7 +457,8 @@ theorem cell_facts (m : ℕ) (cl : Pt) (h : cl ∈ cellsM m ++ [headCell m]) :
     push_cast
     refine ⟨by omega, by omega, by omega, by omega, by omega, by omega, fun hy => by omega⟩
 
-variable {word : Tile.Construction.Passes.Out.OutgoingSource.WordVersion} {side : Fin 4} {odd : Bool} {start : ℕ}
+variable {word : Tile.Construction.Passes.Out.OutgoingSource.WordVersion} {side : Fin 4}
+    {odd : Bool} {start : ℕ}
 
 /-- Every keyed-return move is a return cell. -/
 theorem return_cell (exit : CbpExit word side odd start) {C : ℕ} (hlen : word.bits.length = C + 2)
@@ -470,14 +508,16 @@ variable {root : Root} (h : AnchoredRoot code hcode hseed root) (c : ReceiverCon
 include h hf
 
 theorem root_point_lane (u : Position 3)
-    (h0 : -60 ≤ u 0 ∧ u 0 ≤ 32 * (Tile.Construction.Model.PayloadScale.r5C code.tiles.length : ℤ) + 64)
+    (h0 : -60 ≤ u 0 ∧ u 0 ≤ 32 * (Tile.Construction.Model.PayloadScale.r5C code.tiles.length : ℤ) +
+        64)
     (h1 : 16 ≤ u 1 ∧ u 1 ≤ 17 * (root.content.n : ℤ) + 212)
     (h2 : -1 ≤ u 2 ∧ u 2 ≤ 80) : LanePt c (root.frame.place u) := by
   refine ⟨Position.translate ![0,17,0] u, ?_, by rw [hf, selectFrame_lane]⟩
   have hn := content_n_le h
   have hsc := scale_bound code.tiles.length
   have hC := Tile.Construction.Model.PayloadScale.r5C_add_two code.tiles.length
-  have hn' : (root.content.n : ℤ) ≤ Tile.Construction.Model.PayloadScale.r5C code.tiles.length + 2 := by
+  have hn' : (root.content.n : ℤ) ≤ Tile.Construction.Model.PayloadScale.r5C code.tiles.length +
+      2 := by
     exact_mod_cast hn
   simp only [TrunkLane, Position.translate_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons]
@@ -488,7 +528,8 @@ theorem root_point_lane (u : Position 3)
 
 theorem cbpStation_lane (phase : Fin (root.content.n+1))
     (col : Fin (root.phaseWord phase.val).bits.length)
-    (trace : Tile.Construction.Passes.Out.OutgoingSource.CbpColumn root.side (root.phaseParity phase.val)
+    (trace : Tile.Construction.Passes.Out.OutgoingSource.CbpColumn root.side
+        (root.phaseParity phase.val)
       (root.phaseStart phase.val) (root.phaseWord phase.val).bits col)
     {m : StringMove} (hm : m ∈ (SourcePiece.cbpStation root phase col trace).moves) :
     LanePt c ((root.phaseFrame phase.val).place m.1) := by
@@ -533,8 +574,10 @@ theorem cbpReturn_lane (phase : Fin (root.content.n+1))
   obtain ⟨cl, hcl, he⟩ := return_cell exit (phaseWord_length h phase.val) hm
   rw [he]; exact cell_lane h c hf phase cl hcl
 
-theorem fup_point_lane (pass : Fin 9) (o : Position 3) {e : Tile.Construction.Passes.Fup.PieceGenerated.Entry}
-    (ho0 : 0 ≤ o 0 ∧ o 0 ≤ 32 * ((Tile.Construction.Model.PayloadScale.r5C code.tiles.length : ℕ) : ℤ) + 32)
+theorem fup_point_lane (pass : Fin 9) (o : Position 3)
+    {e : Tile.Construction.Passes.Fup.PieceGenerated.Entry}
+    (ho0 : 0 ≤ o 0 ∧ o 0 ≤ 32 * ((Tile.Construction.Model.PayloadScale.r5C code.tiles.length : ℕ) :
+        ℤ) + 32)
     (ho1 : o 1 = 0) (ho2 : o 2 = 0)
     (he : -3 ≤ e.1 ∧ e.1 ≤ 32 ∧ -1 ≤ e.2.1 ∧ e.2.1 ≤ 25 ∧ -1 ≤ e.2.2.1 ∧ e.2.2.1 ≤ 18) :
     LanePt c ((root.fupFrame pass).place
@@ -545,8 +588,10 @@ theorem fup_point_lane (pass : Fin 9) (o : Position 3) {e : Tile.Construction.Pa
   rw [fupFrame_place]
   apply root_point_lane h c hf <;>
     simp only [Pi.add_apply, Position.translate_apply, f0, f1, f2, ho1, ho2,
-      Tile.Construction.Passes.Fup.PieceGenerated.decodeEntry, Tile.Construction.Passes.Fup.PieceGenerated.cellPos_zero,
-      Tile.Construction.Passes.Fup.PieceGenerated.cellPos_one, Tile.Construction.Passes.Fup.PieceGenerated.cellPos_two,
+      Tile.Construction.Passes.Fup.PieceGenerated.decodeEntry,
+          Tile.Construction.Passes.Fup.PieceGenerated.cellPos_zero,
+      Tile.Construction.Passes.Fup.PieceGenerated.cellPos_one,
+          Tile.Construction.Passes.Fup.PieceGenerated.cellPos_two,
       Tile.Construction.Passes.Fup.PieceGenerated.Entry.cell] <;>
     simp [Tile.Checker.TreeStock.pos] <;> omega
 
@@ -560,7 +605,8 @@ theorem fupStation_lane (pass : Fin 9) (col : Fin (root.fupWord pass).bits.lengt
   have he' : e ∈ Tile.Construction.Passes.Fup.SeamTables.pieceOf pass (root.fupParity pass)
       (if (root.fupWord pass).bits[col.val]'col.isLt then .st1 else .st0) := by
     cases hb : (root.fupWord pass).bits[col.val]'col.isLt <;> rw [hb] at he <;> exact he
-  obtain ⟨o0, o1, o2⟩ := stationOrigin_coords (Tile.Construction.Passes.Fup.All.fupDriver (root.fupParity pass))
+  obtain ⟨o0, o1, o2⟩ := stationOrigin_coords (Tile.Construction.Passes.Fup.All.fupDriver
+      (root.fupParity pass))
     rfl rfl rfl _ _ col.isLt
   exact fup_point_lane h c hf pass _ ⟨by omega, by omega⟩ o1 o2 (fup_entry_box _ _ _ he')
 
@@ -570,7 +616,8 @@ theorem fupPrefix_lane (pass : Fin 9) {m : StringMove}
   have hlen := fupWord_length h pass
   simp only [SourcePiece.moves, Tile.Construction.Passes.Out.OutgoingSource.Dispatch.fupMoves] at hm
   obtain ⟨e, he, rfl⟩ := List.mem_map.mp hm
-  have he' : e ∈ Tile.Construction.Passes.Fup.SeamTables.pieceOf pass (root.fupParity pass) .pre := he
+  have he' : e ∈ Tile.Construction.Passes.Fup.SeamTables.pieceOf pass (root.fupParity pass) .pre :=
+      he
   rw [columnOrigin_coords _ _ (by omega)]
   refine fup_point_lane h c hf pass _ ⟨?_, ?_⟩ rfl rfl (fup_entry_box _ _ _ he') <;>
     simp [hlen] <;> omega
@@ -586,25 +633,31 @@ theorem fupSegment_lane (pass : Fin 9) (segment : Fin (root.fupWord pass).bits.l
       (if decide (segment.val = 0) then .segE else .segW) := by
     cases hb : decide (segment.val = 0) <;> rw [hb] at he <;> exact he
   set k := (root.fupWord pass).bits.length - 1 - segment.val with hkv
-  have hk : (k : ℤ) + segment.val + 1 = (Tile.Construction.Model.PayloadScale.r5C code.tiles.length : ℤ) + 2 := by
+  have hk : (k : ℤ) + segment.val + 1 = (Tile.Construction.Model.PayloadScale.r5C
+      code.tiles.length : ℤ) + 2 := by
     have : k + segment.val + 1 = (root.fupWord pass).bits.length := by omega
     exact_mod_cast this.trans hlen
-  have hor : ∀ i, (Tile.Construction.Passes.Fup.Route.routeDriver pass (root.fupParity pass)).origin k i =
-      (k : ℤ) * (Tile.Construction.Passes.Fup.Route.routeDriver pass (root.fupParity pass)).shift i :=
+  have hor : ∀ i, (Tile.Construction.Passes.Fup.Route.routeDriver pass (root.fupParity pass)).origin
+      k i =
+      (k : ℤ) * (Tile.Construction.Passes.Fup.Route.routeDriver pass (root.fupParity pass)).shift
+          i :=
     fun i => Tile.Construction.Passes.Driver.Driver.origin_apply _ _ i
   refine fup_point_lane h c hf pass _ ⟨?_, ?_⟩ ?_ ?_ (fup_entry_box _ _ _ he') <;>
-    rw [hor] <;> simp [Tile.Construction.Passes.Fup.Route.routeDriver, Tile.Construction.Passes.Fup.PieceGenerated.pos] <;> omega
+    rw [hor] <;> simp [Tile.Construction.Passes.Fup.Route.routeDriver,
+                    Tile.Construction.Passes.Fup.PieceGenerated.pos] <;> omega
 
 theorem fupHead_lane (pass : Fin 9) {m : StringMove}
     (hm : m ∈ (SourcePiece.fupHead root pass).moves) :
     LanePt c ((root.fupFrame pass).place m.1) := by
   simp only [SourcePiece.moves, Tile.Construction.Passes.Out.OutgoingSource.Dispatch.fupMoves] at hm
   obtain ⟨e, he, rfl⟩ := List.mem_map.mp hm
-  have he' : e ∈ Tile.Construction.Passes.Fup.SeamTables.pieceOf pass (root.fupParity pass) .head := he
+  have he' : e ∈ Tile.Construction.Passes.Fup.SeamTables.pieceOf pass (root.fupParity pass) .head :=
+      he
   refine fup_point_lane h c hf pass _ ⟨?_, ?_⟩ rfl rfl (fup_entry_box _ _ _ he') <;> simp <;> omega
 
 theorem fan_point_lane (q : Position 3)
-    (h0 : -3 ≤ q 0 ∧ q 0 ≤ 32 * ((Tile.Construction.Model.PayloadScale.r5C code.tiles.length : ℕ) : ℤ) + 64)
+    (h0 : -3 ≤ q 0 ∧ q 0 ≤ 32 * ((Tile.Construction.Model.PayloadScale.r5C code.tiles.length : ℕ) :
+        ℤ) + 64)
     (h1 : -1 ≤ q 1 ∧ q 1 ≤ 25) (h2 : -44 ≤ q 2 ∧ q 2 ≤ 11) :
     LanePt c (root.fanFrame.place q) := by
   obtain ⟨f0, f1, f2⟩ := Tile.Construction.Intake.DispEnvTail.ofsAt_c 0 9
@@ -621,11 +674,13 @@ theorem fanStation_lane (col : Fin root.fanWord.bits.length) {m : StringMove}
     lt_of_lt_of_eq col.isLt (fanWord_length h)
   simp only [SourcePiece.moves] at hm
   obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hm
-  have hq' : q ∈ (Tile.Construction.Passes.Fan.Driver.fanDriver root.fanParity).template (root.fanStateAt col.val)
+  have hq' : q ∈ (Tile.Construction.Passes.Fan.Driver.fanDriver root.fanParity).template
+      (root.fanStateAt col.val)
       (root.fanWord.bits[col.val]'col.isLt) := hq
   obtain ⟨g0, g1, -, -⟩ := Tile.Construction.Passes.Fan.Driver.template_geometry _ _ _ q hq'
   obtain ⟨⟨y1, y2, z1, z2⟩, -⟩ := Tile.Construction.Intake.DispEnvTail.station_box _ _ _ q hq'
-  obtain ⟨o0, o1, o2⟩ := stationOrigin_coords (Tile.Construction.Passes.Fan.Driver.fanDriver root.fanParity)
+  obtain ⟨o0, o1, o2⟩ := stationOrigin_coords (Tile.Construction.Passes.Fan.Driver.fanDriver
+      root.fanParity)
     rfl rfl rfl _ _ col.isLt
   apply fan_point_lane h c hf <;> simp only [Position.translate_apply, o0, o1, o2] <;> omega
 
@@ -650,7 +705,8 @@ theorem fanReset_lane (live : root.fanFinalState = .done) {m : StringMove}
     have hi' : i < root.fanWord.bits.length := List.mem_range.mp (List.mem_reverse.mp hi)
     obtain ⟨x0, x1⟩ := Tile.Construction.Passes.Fan.SegmentSeparation.segment_x_bounds _ _ _ r hrs
     obtain ⟨y0, y1, z0, z1⟩ := segment_yz_any _ _ _ r hrs
-    have hi2 : (i : ℤ) + 1 ≤ (Tile.Construction.Model.PayloadScale.r5C code.tiles.length : ℤ) + 2 := by
+    have hi2 : (i : ℤ) + 1 ≤ (Tile.Construction.Model.PayloadScale.r5C code.tiles.length : ℤ) +
+        2 := by
       have : i + 1 ≤ Tile.Construction.Model.PayloadScale.r5C code.tiles.length + 2 := by omega
       exact_mod_cast this
     simp only [routeColumn] at x0 x1
@@ -677,13 +733,15 @@ theorem fanGate_lane (live : root.fanFinalState = .done) (bay : Fin 3)
     LanePt c (root.fanFrame.place m.1) := by
   simp only [SourcePiece.moves, List.mem_singleton] at hm
   subst hm
-  have hz : -42 ≤ Tile.Construction.Passes.Fan.Core.bayZ bay ∧ Tile.Construction.Passes.Fan.Core.bayZ bay ≤ 0 := by
+  have hz : -42 ≤ Tile.Construction.Passes.Fan.Core.bayZ bay ∧
+      Tile.Construction.Passes.Fan.Core.bayZ bay ≤ 0 := by
     unfold Tile.Construction.Passes.Fan.Core.bayZ; split_ifs <;> omega
   apply fan_point_lane h c hf <;> simp [Tile.Checker.TreeStock.pos] <;> omega
 
 omit h hf in
 /-- **Every placed piece move of the root is a trunk lane point.** -/
-theorem pieceMoves_lane {P : SourcePiece} {m : Tile.Construction.Intake.DeliveryLinks.Move} (hm : m ∈ pieceMoves P)
+theorem pieceMoves_lane {P : SourcePiece} {m : Tile.Construction.Intake.DeliveryLinks.Move}
+    (hm : m ∈ pieceMoves P)
     (ha : AnchoredRoot code hcode hseed P.root) (c : ReceiverContext code)
     (hf : P.root.frame = c.selectFrame hcode hseed) : LanePt c m.1 := by
   obtain ⟨a, ha', rfl⟩ := List.mem_map.mp hm
@@ -748,7 +806,8 @@ theorem mod_zero (a b : ℤ) (h : a = 32 * b) : a % 32 = 0 := by
 
 /-- **A SELECT extra/return cell is no own receiver role** (M3 §7.5 items 2–4). -/
 theorem selCell_not_role (n : ℕ) (cl : Pt)
-    (hcl : cl ∈ cellsM (Tile.Construction.Model.PayloadScale.r5C n + 1) ++ [headCell (Tile.Construction.Model.PayloadScale.r5C n + 1)]) :
+    (hcl : cl ∈ cellsM (Tile.Construction.Model.PayloadScale.r5C n + 1) ++
+        [headCell (Tile.Construction.Model.PayloadScale.r5C n + 1)]) :
     ¬RoleLane n ![cl.1, 17 + cl.2.1, cl.2.2] := by
   obtain ⟨z0, z1, x0, x1, y0, y1, hlow⟩ := cell_facts _ cl hcl
   have hM := Tile.Construction.Model.PayloadScale.r5M_le_r5C n
@@ -762,7 +821,8 @@ theorem selCell_not_role (n : ℕ) (cl : Pt)
       simp only [sh, Prod.fst_add, Prod.snd_add, add_zero] at hx hy hz
       push_cast at hx
       have hc' := hc (by omega) hz.symm
-        (mod_zero _ ((Tile.Construction.Model.PayloadScale.r5C n : ℤ) + 1 + 1 - part.2) (by linarith))
+        (mod_zero _ ((Tile.Construction.Model.PayloadScale.r5C n : ℤ) + 1 + 1 - part.2)
+            (by linarith))
       simp only [ok0, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq] at hc'
       rcases hc' with ⟨hk, hd⟩ | ⟨hk, hd⟩
       · have := hMc hk; omega
@@ -798,7 +858,9 @@ theorem selCell_not_role (n : ℕ) (cl : Pt)
   · simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.tail_cons,
       Matrix.head_cons] at hcd
     obtain ⟨hY1, hY2, -, -, hX, -⟩ := hcd
-    have hK : ((Tile.Construction.Model.PayloadScale.r5C n - Tile.Construction.Model.PayloadScale.r5M n : ℕ) : ℤ) ≤ Tile.Construction.Model.PayloadScale.r5C n := by
+    have hK : ((Tile.Construction.Model.PayloadScale.r5C n -
+        Tile.Construction.Model.PayloadScale.r5M n : ℕ) : ℤ) ≤
+        Tile.Construction.Model.PayloadScale.r5C n := by
       exact_mod_cast Nat.sub_le _ _
     obtain ⟨hxl, -⟩ := hlow (by omega)
     push_cast at hxl
@@ -809,8 +871,10 @@ theorem selCell_band (context : ReceiverContext code) (cl : Pt)
     (hcl : cl ∈ cellsM (Tile.Construction.Model.PayloadScale.r5C code.tiles.length + 1) ++
       [headCell (Tile.Construction.Model.PayloadScale.r5C code.tiles.length + 1)]) :
     ∃ u : Tile.Construction.Model.Scale.Pt, Band u ∧
-      context.place ![cl.1, 17 + cl.2.1, cl.2.2] = Tile.Construction.Chain.RetentionCommit.at_ code.tiles.length
-        (Tile.Construction.Encoding.GridLayout.slice.embed context.receiver) (rotSide (opp context.side) u) := by
+      context.place ![cl.1, 17 + cl.2.1, cl.2.2] = Tile.Construction.Chain.RetentionCommit.at_
+          code.tiles.length
+        (Tile.Construction.Encoding.GridLayout.slice.embed context.receiver)
+            (rotSide (opp context.side) u) := by
   obtain ⟨z0, z1, x0, x1, y0, y1, -⟩ := cell_facts _ cl hcl
   have hsc := Tile.Construction.Dispatch.Cube.scale_bound code.tiles.length
   have hC := Tile.Construction.Model.PayloadScale.r5C_add_two code.tiles.length
@@ -822,7 +886,8 @@ theorem selCell_band (context : ReceiverContext code) (cl : Pt)
 
 /-- The lane point of a SELECT-frame cell. -/
 theorem selectFrame_cell (context : ReceiverContext code) (cl : Pt) :
-    (context.selectFrame hcode hseed).place (P cl) = context.place ![cl.1, 17 + cl.2.1, cl.2.2] := by
+    (context.selectFrame hcode hseed).place (P cl) = context.place
+        ![cl.1, 17 + cl.2.1, cl.2.2] := by
   rw [selectFrame_lane]
   congr 1
   funext i
@@ -833,7 +898,8 @@ end SelectCells
 section Select
 open Tile.Construction.Passes.Out.BtermLiftJ (Pt P cellsM headCell)
 variable {G : (simulator code hcode hseed).State} {alpha : (code.system hcode).State}
-  {cert : Tile.Construction.Passes.Cbp.Adm0.LineageCertificate code hcode hseed G alpha} {x : Position 2}
+  {cert : Tile.Construction.Passes.Cbp.Adm0.LineageCertificate code hcode hseed G alpha}
+      {x : Position 2}
   {u : TileType 2 (GluePort code.Label)}
 
 /-- A raw station move of a role's word is the position of a native station role with the same
@@ -849,7 +915,8 @@ theorem station_role (role : SelectStationRole) (col : Fin role.word.bits.length
   refine ⟨⟨role.word, role.side, role.odd, col, trace, ⟨i, hi⟩, role.frame, role.frame_eq⟩,
     rfl, rfl, rfl, rfl, ?_⟩
   unfold SelectStationRole.position SelectStationRole.localPosition SelectStationRole.station
-    Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.localPosition Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.sourceSlot
+    Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.localPosition
+        Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.sourceSlot
   simp only [hget]
 
 theorem scriptRole_of {c : ReceiverContext code} {role role' : SelectStationRole}
@@ -858,14 +925,16 @@ theorem scriptRole_of {c : ReceiverContext code} {role role' : SelectStationRole
   ⟨hw.trans hr.1, hs.trans hr.2.1, ho.trans hr.2.2.1, hf.trans hr.2.2.2⟩
 
 /-- Every SELECT continuation move is a native station or a lane return cell. -/
-theorem selectContinuation_cases (sel : Tile.Construction.Intake.SourceSelection.SourceSelection cert x u)
+theorem selectContinuation_cases (sel : Tile.Construction.Intake.SourceSelection.SourceSelection
+    cert x u)
     (c : ReceiverContext code) (hr : ScriptRole hcode hseed c sel.role)
     {m : Tile.Construction.Intake.DeliveryLinks.Move} (hm : m ∈ selectContinuation sel) :
     (∃ role' : SelectStationRole, ScriptRole hcode hseed c role' ∧ m.1 = role'.position) ∨
       ∃ cl ∈ cellsM (Tile.Construction.Model.PayloadScale.r5C code.tiles.length + 1) ++
           [headCell (Tile.Construction.Model.PayloadScale.r5C code.tiles.length + 1)],
         m.1 = c.place ![cl.1, 17 + cl.2.1, cl.2.2] := by
-  have hlen : sel.role.word.bits.length = Tile.Construction.Model.PayloadScale.r5C code.tiles.length + 2 := by
+  have hlen : sel.role.word.bits.length = Tile.Construction.Model.PayloadScale.r5C
+      code.tiles.length + 2 := by
     rw [hr.1]; exact Tile.Construction.Select.Cube.selectWord_length c
   unfold selectContinuation at hm
   rcases List.mem_append.mp hm with hm | hm
@@ -897,7 +966,8 @@ theorem selectContinuation_cases (sel : Tile.Construction.Intake.SourceSelection
     rw [he, hr.2.2.2, selectFrame_cell]
 
 /-- **The delivery prefix before the arm misses every own receiver role.** -/
-theorem delivery_ne_own (sel : Tile.Construction.Intake.SourceSelection.SourceSelection cert x u) (bay : Fin 3)
+theorem delivery_ne_own (sel : Tile.Construction.Intake.SourceSelection.SourceSelection cert x u)
+    (bay : Fin 3)
     (c : ReceiverContext code) (hr : ScriptRole hcode hseed c sel.role)
     (r : ReceiverRole hcode hseed c) : ∀ m ∈ delivery sel bay, m.1 ≠ r.move.1 := by
   intro m hm
@@ -918,7 +988,8 @@ theorem delivery_ne_own (sel : Tile.Construction.Intake.SourceSelection.SourceSe
 
 /-- **The delivery prefix before the arm misses every non-claim intake role of another incoming
 side of the same receiver.** -/
-theorem delivery_ne_losing (sel : Tile.Construction.Intake.SourceSelection.SourceSelection cert x u) (bay : Fin 3)
+theorem delivery_ne_losing (sel : Tile.Construction.Intake.SourceSelection.SourceSelection cert x u)
+    (bay : Fin 3)
     (c other : ReceiverContext code) (hr : ScriptRole hcode hseed c sel.role)
     (r' : ReceiverRole hcode hseed other) (hrec : other.receiver = c.receiver)
     (hside : other.side ≠ c.side) (hi : IsIntake r') (hnc : ¬IsClaim r') :

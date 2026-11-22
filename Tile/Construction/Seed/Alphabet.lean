@@ -262,7 +262,8 @@ theorem wordGlue_card : Fintype.card WordGlue = 17 := by
 theorem fixtureGlue_card : Fintype.card FixtureGlue = 1 := by
   decide
 
-private def glueSumEquiv : Glue ≃ (Tile.Construction.GlobalInventory.GlobalGlue ⊕ ReadWriteGlue ⊕ WordGlue ⊕ FixtureGlue) where
+private def glueSumEquiv : Glue ≃ (Tile.Construction.GlobalInventory.GlobalGlue ⊕ ReadWriteGlue ⊕
+    WordGlue ⊕ FixtureGlue) where
   toFun
     | .legacy a => .inl a
     | .readWrite a => .inr (.inl a)
@@ -291,7 +292,8 @@ theorem wordRole_card : Fintype.card WordRole = 19 := by
 theorem fixtureRole_card : Fintype.card FixtureRole = 11 := by
   decide
 
-private def roleSumEquiv : Role ≃ (Tile.Construction.GlobalInventory.Role ⊕ ReadWriteRole ⊕ WordRole ⊕ FixtureRole) where
+private def roleSumEquiv : Role ≃ (Tile.Construction.GlobalInventory.Role ⊕ ReadWriteRole ⊕
+    WordRole ⊕ FixtureRole) where
   toFun
     | .legacy a => .inl a
     | .readWrite a => .inr (.inl a)

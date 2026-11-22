@@ -16,8 +16,8 @@ BOARD row P13 (the seed supertile on the R5 platform), the source analysis §1.2
 `.tilecc/rebuild/P13-SEED-PLAN.md` §B.  The R5 macroseed has exactly one `SEEDC`, at
 the race centre of the seed block, and delivers four residues into the four face
 neighbours of the seed block (`R5/MACROSEED.md` §1, checks C5/C6).  This file proves
-that, for the §7 payload decoder of `Tile.Construction.Model.Witness.R5CodeData`, those two geometric facts
-are all the seed decode needs:
+that, for the §7 payload decoder of `Tile.Construction.Model.Witness.R5CodeData`, those two
+geometric facts are all the seed decode needs:
 
 * **census** (`SeedCentreCensus`): the centre cell of the seed block `y₀` holds a tile
   `τ₀` with `seedOf τ₀ = t₀`, and the centre cell of every other slice block is vacant;
@@ -194,13 +194,16 @@ theorem blockNearRepresented_seed_of_support {D : R5CodeData platform index code
 grid slice, from the census and the support. -/
 theorem seedFields_of_census {D : R5CodeData platform index code hcode}
     {e : PositionCode × ℕ} (hseed : code.seed = [e])
-    (hcen : SeedCentreCensus D Tile.Construction.Encoding.GridLayout.slice (e.1.decode 2) (code.tileOfId e.2))
+    (hcen : SeedCentreCensus D Tile.Construction.Encoding.GridLayout.slice (e.1.decode 2)
+        (code.tileOfId e.2))
     (hsupp : SeedSupport D Tile.Construction.Encoding.GridLayout.slice (e.1.decode 2)) :
     D.representation.represented Tile.Construction.Encoding.GridLayout.slice D.simulator.seed =
         (code.system hcode).seed ∧
-      D.representation.AnchorDecoded Tile.Construction.Encoding.GridLayout.slice D.anchor D.simulator.seed ∧
+      D.representation.AnchorDecoded Tile.Construction.Encoding.GridLayout.slice D.anchor
+          D.simulator.seed ∧
       System.StatewiseHolds D.simulator
-        (Tile.Blocks.DynamicalObligations.BlockNearRepresented D.representation Tile.Construction.Encoding.GridLayout.slice
+        (Tile.Blocks.DynamicalObligations.BlockNearRepresented D.representation
+            Tile.Construction.Encoding.GridLayout.slice
           D.simulator)
         D.simulator.seedState :=
   ⟨seed_decodes_of_census hseed hcen, seed_quiescent_of_census hcen,
@@ -215,18 +218,23 @@ the seed for target position `p₀` sits at `origin(c(n), embed p₀) + frameShi
 No coordinate is reduced modulo the block, so neighbour bands stay in neighbour
 blocks. -/
 def placeR5 (n : ℕ) (p₀ : Position 2) (r : Position 3) : Position 3 :=
-  Position.translate (Blocks.origin (Tile.Construction.Model.Repr.blockScale n) (Tile.Construction.Encoding.GridLayout.slice.embed p₀))
+  Position.translate (Blocks.origin (Tile.Construction.Model.Repr.blockScale n)
+      (Tile.Construction.Encoding.GridLayout.slice.embed p₀))
     (Position.translate (Tile.Construction.Model.Repr.frameShift n) r)
 
 /-- A signed cell whose shifted coordinates lie in `[0, c(n))` is placed at the cell of
 the seed block with offset `blockOff n r`. -/
 theorem placeR5_eq_cellOf (n : ℕ) (p₀ : Position 2) (r : Position 3)
     (hin : ∀ i, 0 ≤ Position.translate (Tile.Construction.Model.Repr.frameShift n) r i ∧
-      Position.translate (Tile.Construction.Model.Repr.frameShift n) r i < scaleInt (Tile.Construction.Model.Repr.blockScale n)) :
+      Position.translate (Tile.Construction.Model.Repr.frameShift n) r i <
+          scaleInt (Tile.Construction.Model.Repr.blockScale n)) :
     placeR5 n p₀ r =
-      cellOf (Tile.Construction.Model.Repr.blockScale n) (Tile.Construction.Encoding.GridLayout.slice.embed p₀) (Tile.Construction.Model.Repr.blockOff n r) := by
+      cellOf (Tile.Construction.Model.Repr.blockScale n)
+          (Tile.Construction.Encoding.GridLayout.slice.embed p₀)
+          (Tile.Construction.Model.Repr.blockOff n r) := by
   funext i
-  simp only [placeR5, cellOf, Blocks.origin, Position.translate_apply, Tile.Construction.Model.Repr.blockOff]
+  simp only [placeR5, cellOf, Blocks.origin, Position.translate_apply,
+      Tile.Construction.Model.Repr.blockOff]
   rw [offset_coe, offsetInt_apply]
   exact congrArg _ (Int.emod_eq_of_lt (hin i).1 (hin i).2).symm
 
@@ -234,7 +242,9 @@ theorem placeR5_eq_cellOf (n : ℕ) (p₀ : Position 2) (r : Position 3)
 `Φ(n, p₀, (0,0,-14)) = cellOf (embed p₀) (centerOff n)`. -/
 theorem placeR5_centre (n : ℕ) (p₀ : Position 2) :
     placeR5 n p₀ (Tile.Construction.Race.Generated.cellPos Tile.Construction.Race.Race.centreCell) =
-      cellOf (Tile.Construction.Model.Repr.blockScale n) (Tile.Construction.Encoding.GridLayout.slice.embed p₀) (Tile.Construction.Model.Repr.centerOff n) :=
+      cellOf (Tile.Construction.Model.Repr.blockScale n)
+          (Tile.Construction.Encoding.GridLayout.slice.embed p₀)
+          (Tile.Construction.Model.Repr.centerOff n) :=
   placeR5_eq_cellOf n p₀ _ (Tile.Construction.Model.Repr.centerOff_shift_inBounds n)
 
 #print axioms decodeSeed_singleton

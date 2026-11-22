@@ -46,7 +46,8 @@ open Tile.Construction.Travel.TrvComponentOrient (FrameSafe fs_append)
 
 def delayBase (p : Bool) : String :=
   Tile.Construction.Passes.Delay.NorthSpelling.portSpell
-    (.lo (Tile.Construction.Passes.Tdm.RouteFamily.delayParity (!p)) Tile.Construction.Passes.Delay.Control.initial 3)
+    (.lo (Tile.Construction.Passes.Tdm.RouteFamily.delayParity (!p))
+        Tile.Construction.Passes.Delay.Control.initial 3)
 
 theorem delay_name_head (s : Tile.Construction.Passes.Delay.Control.DState) :
     ∃ r, Tile.Construction.Passes.Delay.Control.stateName s = "DLY." ++ r := by
@@ -74,7 +75,8 @@ theorem phi_delay_name (s : Tile.Construction.Passes.Delay.Control.DState) :
       dsimp only [Tile.Construction.Passes.Delay.Control.stateName]
       simp [phi, phi_digits]
   | output q f b c =>
-      dsimp only [Tile.Construction.Passes.Delay.Control.stateName, Tile.Construction.Passes.Delay.Control.bitName]
+      dsimp only [Tile.Construction.Passes.Delay.Control.stateName,
+          Tile.Construction.Passes.Delay.Control.bitName]
       cases f <;> cases b <;> cases c <;> simp [phi, phi_digits]
 
 theorem modeStr_phi (μ : Mode) : (modeStr μ).toList.map phi = (modeStr μ).toList := by
@@ -86,14 +88,18 @@ theorem final_launch (j : Pass) (μ : Mode) (p : Bool) (hj : ¬ j.val < 2) :
   dsimp only [Tile.Construction.Passes.Tdm.RouteFamily.nextLaunch]
   rw [dif_neg hj]
   cases μ <;>
-    simp [Tile.Construction.Passes.Delay.NorthSpelling.spell, Tile.Construction.Passes.Tdm.RouteFamily.delayMode,
-      Tile.Construction.Passes.Delay.WestSpelling.modeSpell, modeStr, delayBase, String.append_assoc]
+    simp [Tile.Construction.Passes.Delay.NorthSpelling.spell,
+        Tile.Construction.Passes.Tdm.RouteFamily.delayMode,
+      Tile.Construction.Passes.Delay.WestSpelling.modeSpell, modeStr, delayBase,
+          String.append_assoc]
 
 theorem phi_delayBase (p : Bool) :
     (delayBase p).toList.map phi = (delayBase p).toList := by
   dsimp only [delayBase, Tile.Construction.Passes.Delay.NorthSpelling.portSpell,
-    Tile.Construction.Passes.Delay.NorthSpelling.northBase, Tile.Construction.Passes.Delay.Control.sourceStateName,
-    Tile.Construction.Passes.Tdm.RouteFamily.delayParity, Tile.Construction.Passes.Delay.WestSpelling.paritySpell]
+    Tile.Construction.Passes.Delay.NorthSpelling.northBase,
+        Tile.Construction.Passes.Delay.Control.sourceStateName,
+    Tile.Construction.Passes.Tdm.RouteFamily.delayParity,
+        Tile.Construction.Passes.Delay.WestSpelling.paritySpell]
   cases p <;> simp [phi, phi_delay_name, phi_digits]
 
 theorem delayBase_head (p : Bool) :
@@ -349,7 +355,8 @@ theorem tdm_framed {T U : PhysicalTile 3 String} {i i' : Direction 3}
     (h2 : Tile.Construction.Frames.Frozen.tile j' U e.opposite = some L)
     (he : e ≠ Tile.Construction.Travel.TrvStationOrient.rot j i) :
     j = j' ∧ e.opposite = Tile.Construction.Travel.TrvStationOrient.rot j' i' :=
-  Tile.Construction.Family.FOrientCore.framed recvTdm_functional recvTdm_safe hT hU j j' e L h1 h2 he
+  Tile.Construction.Family.FOrientCore.framed recvTdm_functional recvTdm_safe hT hU j j' e L h1 h2
+      he
 
 end Tile.Construction.Passes.Tdm.ComponentOrient
 

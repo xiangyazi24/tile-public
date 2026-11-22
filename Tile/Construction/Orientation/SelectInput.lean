@@ -22,10 +22,12 @@ set_option autoImplicit false
 namespace Tile.Construction.Orientation.SelectInput
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace
-open Tile.Construction.Select.Select Tile.Construction.Native.SelectClassifier Tile.Construction.Labels.SelExhaustion
+open Tile.Construction.Select.Select Tile.Construction.Native.SelectClassifier
+open Tile.Construction.Labels.SelExhaustion
 open Tile.Construction.Select.BondGraph Tile.Construction.Orientation.SelectOccurrence
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock Data.stock Data.rows
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock Data.stock Data.rows
 
 /-- A generic list search finds its unique satisfying member. No concrete
 list or decision table is evaluated. -/

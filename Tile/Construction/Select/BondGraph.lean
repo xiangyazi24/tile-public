@@ -62,8 +62,8 @@ In each case the neighbour cell is not a slot of that shape (`dangling` records 
   so a head sits at the last slot's `+y` neighbour `(31,2,0)`.
 
 The four sides share the station shapes of side `0` (`installed_slots`, from
-`Tile.Construction.Family.Select.evenData_slots`: the side data differ from `BF.data` only in the machine tables),
-so the shape facts are decided once, on `BF.data`.
+`Tile.Construction.Family.Select.evenData_slots`: the side data differ from `BF.data` only in the
+machine tables), so the shape facts are decided once, on `BF.data`.
 
 No `sorry`, `axiom` or `native_decide`; `decide` only on the four fixed station shapes of
 `BF.data` and the five fixed extras of each side.
@@ -121,7 +121,8 @@ theorem installed_slots (i : Fin 4) :
     (installedData i false).slots = Tile.Construction.Select.Select.BF.data.slots :=
   Tile.Construction.Family.Select.evenData_slots i
 
-/-- The length is that of the station polyline (`Tile.Construction.Select.SlotGeometry.even_length`). -/
+/-- The length is that of the station polyline
+(`Tile.Construction.Select.SlotGeometry.even_length`). -/
 theorem shape_length (i : Fin 4) (b bp : Bool) :
     ((installedData i false).slots b bp).length = shapeLen b := by
   rw [installed_slots i]
@@ -142,7 +143,8 @@ theorem bonded_of_faces {x y : Slot} {o : Direction 3} {F : ℕ × List Sel}
     (dirs.any fun e => bonded x y e) = true :=
   List.any_eq_true.mpr ⟨o, dir_mem_dirs o, by simp [bonded, hpos, hx, hy]⟩
 
-private theorem face_of_uniqueB (D : Tile.Construction.Select.Select.Data) {o : Direction 3} {κ κ' : Kind}
+private theorem face_of_uniqueB (D : Tile.Construction.Select.Select.Data) {o : Direction 3}
+    {κ κ' : Kind}
     (h : D.uniqueB o κ κ' = true) :
     ∃ F, κ.face o = some F ∧ κ'.face o.opposite = some F := by
   unfold Tile.Construction.Select.Select.Data.uniqueB at h
@@ -153,7 +155,8 @@ private theorem face_of_uniqueB (D : Tile.Construction.Select.Select.Data) {o : 
     simp only [hf, Bool.and_eq_true] at h
     exact ⟨(c, A), rfl, of_decide_eq_true h.1.1.1.2⟩
 
-private theorem face_of_uniqueRowB (D : Tile.Construction.Select.Select.Data) {b bp : Bool} {o : Direction 3}
+private theorem face_of_uniqueRowB (D : Tile.Construction.Select.Select.Data) {b bp : Bool}
+    {o : Direction 3}
     {κ κ' : Kind} (h : D.uniqueRowB b bp o κ κ' = true) :
     ∃ F, κ.face o = some F ∧ κ'.face o.opposite = some F := by
   unfold Tile.Construction.Select.Select.Data.uniqueRowB at h
@@ -164,7 +167,8 @@ private theorem face_of_uniqueRowB (D : Tile.Construction.Select.Select.Data) {b
     simp only [hf, Bool.and_eq_true] at h
     exact ⟨(c, A), rfl, of_decide_eq_true h.1.1.1.2⟩
 
-private theorem face_of_choiceB (D : Tile.Construction.Select.Select.Data) {b : Bool} {o : Direction 3} {κ : Kind}
+private theorem face_of_choiceB (D : Tile.Construction.Select.Select.Data) {b : Bool}
+    {o : Direction 3} {κ : Kind}
     (h : D.choiceB b o κ = true) (bp : Bool) :
     ∃ F, κ.face o = some F ∧ (D.choiceKind b bp).face o.opposite = some F := by
   unfold Tile.Construction.Select.Select.Data.choiceB at h
@@ -189,7 +193,8 @@ theorem pathOK_of_routeB (D : Tile.Construction.Select.Select.Data) (b bp final 
   | [], _, _, _ => rfl
   | [_], _, _, _ => rfl
   | x :: y :: rest, occ, hch, h => by
-    simp only [Tile.Construction.Select.Select.Data.routeB, Bool.and_eq_true, decide_eq_true_eq] at h
+    simp only [Tile.Construction.Select.Select.Data.routeB, Bool.and_eq_true, decide_eq_true_eq]
+        at h
     obtain ⟨⟨⟨⟨hpos, -⟩, hrecv⟩, -⟩, hrest⟩ := h
     rw [pathOK_cons, Bool.and_eq_true]
     refine ⟨?_, pathOK_of_routeB D b bp final (y :: rest) (x.1 :: occ)
@@ -210,7 +215,8 @@ theorem pathOK_of_routeB (D : Tile.Construction.Select.Select.Data) (b bp final 
 
 /-- The choice slots of well-formed data carry the choice kind (`Data.WF.choice`). -/
 theorem choice_kind_of_wf {D : Tile.Construction.Select.Select.Data} (hW : D.WF) (b bp : Bool) :
-    ∀ x ∈ D.slots b bp, x.2.2 = Tile.Construction.Select.Select.Mode.choice → x.2.1 = D.choiceKind b bp := by
+    ∀ x ∈ D.slots b bp, x.2.2 = Tile.Construction.Select.Select.Mode.choice → x.2.1 =
+        D.choiceKind b bp := by
   intro x hx hm
   have := List.all_eq_true.mp (hW.choice b bp) x hx
   simpa [hm] using this

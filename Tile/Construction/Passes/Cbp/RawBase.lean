@@ -25,12 +25,14 @@ import all Tile.Construction.Select.BF3oGenerated
 
 /-! # The installed CB/P machine: the definitions the raw source semantics reads
 
-The stage headers (`Tile.Construction.Platform.StaticContracts.InstalledCbp.Header`), the installed tables
-(`Tile.Construction.Passes.Out.OutgoingSource.cbpData`, re-exported from `Tile.Construction.Passes.Out.Data`), the semantic TAKE annotation (`Tile.Construction.Select.PrefixEffect.semTakeB`,
-`namedTakeB`) and the shared key table (`Tile.Construction.Passes.Cbp.Keys.installed_keyTable`), moved here unchanged
-(names, statements, namespaces) from the modules that keep re-exporting them. This module imports
-no pass scan, so `Tile.Construction.Passes.Cbp.RawCbp` and the quotient (`PassDriverBFQuotient*`) can be imported by the
-scan modules (`docs/refactor/BF-STRUCTURAL.md`, debt D2, step 1). -/
+The stage headers (`Tile.Construction.Platform.StaticContracts.InstalledCbp.Header`), the installed
+tables (`Tile.Construction.Passes.Out.OutgoingSource.cbpData`, re-exported from
+`Tile.Construction.Passes.Out.Data`), the semantic TAKE annotation
+(`Tile.Construction.Select.PrefixEffect.semTakeB`, `namedTakeB`) and the shared key table
+(`Tile.Construction.Passes.Cbp.Keys.installed_keyTable`), moved here unchanged (names, statements,
+namespaces) from the modules that keep re-exporting them. This module imports no pass scan, so
+`Tile.Construction.Passes.Cbp.RawCbp` and the quotient (`PassDriverBFQuotient*`) can be imported by
+the scan modules (`docs/refactor/BF-STRUCTURAL.md`, debt D2, step 1). -/
 
 set_option autoImplicit false
 
@@ -84,7 +86,8 @@ theorem namedTakeB_spec (s t : Nat) (b bp : Bool)
     (a z : Tile.Construction.Native.CommonSelectSourceDecoder.StateName)
     (hs : Tile.Construction.Family.SelectSpelling.stationStateNames[s]? = some a)
     (ht : Tile.Construction.Family.SelectSpelling.stationStateNames[t]? = some z) :
-    namedTakeB s b bp t = true ↔ b = false ∧ bp = true ∧ Tile.Construction.Take.Prime.SemTake a z := by
+    namedTakeB s b bp t = true ↔ b = false ∧ bp = true ∧
+        Tile.Construction.Take.Prime.SemTake a z := by
   simp only [namedTakeB,hs,ht,Bool.and_eq_true,Bool.not_eq_true',semTakeB_spec]
   tauto
 
@@ -99,6 +102,7 @@ elbow changes only station shapes and their geometric site index. -/
 theorem installed_keyTable (side : Fin 4) (odd : Bool) :
     (cbpData side odd).keyTable = Tile.Construction.Select.Select.BF.keyTable := by
   fin_cases side <;> cases odd <;>
-    exact (show Tile.Construction.Select.Select.BF.keyTable = Tile.Construction.Select.Select.BF.keyTable from rfl)
+    exact (show Tile.Construction.Select.Select.BF.keyTable =
+        Tile.Construction.Select.Select.BF.keyTable from rfl)
 
 end Tile.Construction.Passes.Cbp.Keys

@@ -12,9 +12,9 @@ import Tile.Simulation.RepresentationCommitSound
 `Tile.Simulation.RepresentationCommitSound` leaves one obligation for an
 arbitrary block representation: a placement that resolves a block from
 undecoded to a target tile names a tile attachable there.  The compiled paper
-program's representation is a trace table, and `Tile.Construction.Seed.TraceDecoder.decodeBlock_trace`
-says that table is extensionally the trace window — the centre owner bound to
-that owner's completed selection row.
+program's representation is a trace table, and
+`Tile.Construction.Seed.TraceDecoder.decodeBlock_trace` says that table is extensionally the trace
+window — the centre owner bound to that owner's completed selection row.
 
 So for the compiled program the obligation can be stated in the compiler's own
 vocabulary, with the anonymous target tile replaced by the two readings that

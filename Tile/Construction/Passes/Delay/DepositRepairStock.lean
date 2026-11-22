@@ -22,9 +22,12 @@ open Tile.Construction.Passes.Delay.Control
 open Tile.Construction.Passes.Fan.StructuralGuide (Pt toward polyline axisSegment)
 open Tile.Construction.Passes.Delay.PrefixGeometry (polyline_cleanCorners)
 
-attribute [local irreducible] Tile.Construction.Labels.Inventory.r5Inventory Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+attribute [local irreducible] Tile.Construction.Labels.Inventory.r5Inventory
+    Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
 
 /-- Every parameter is an actual deposit key of a valid source control. -/
 abbrev Params := Mode × Parity × Tile.Construction.Passes.Delay.DepositRepairGeometry.DepositState
@@ -39,7 +42,8 @@ def oldPoints (a : Params) : List Pt :=
 
 def newPoints (a : Params) : List Pt :=
   match key a with
-  | .deposit ph bit first final => Tile.Construction.Passes.Delay.DepositRepairGeometry.points ph bit first final
+  | .deposit ph bit first final => Tile.Construction.Passes.Delay.DepositRepairGeometry.points ph
+                                      bit first final
   | _ => []
 
 def fields (a : Params) (n : Nat) : Tile.Construction.Passes.Delay.DepositRepairLabels.Fields :=
@@ -54,7 +58,8 @@ def freshTag (a : Params) (n : Nat) : String × Fin 4 :=
 the physical String renderer. -/
 def renderTile (j : Fin 4) (t : PhysicalTile 3 (String × Fin 4)) :
     PhysicalTile 3 String :=
-  GlueLift.liftTile Tile.Construction.Family.F0DelayTagged.render ((Tile.Construction.Family.FrameAction.standard String).rotateTile j t)
+  GlueLift.liftTile Tile.Construction.Family.F0DelayTagged.render
+      ((Tile.Construction.Family.FrameAction.standard String).rotateTile j t)
 
 def oldTile (a : Params) (j : Fin 4) (i : Fin (oldPoints a).length) :
     PhysicalTile 3 String :=
@@ -71,17 +76,20 @@ def serialPort {α : Type} (inputFace : Direction 3) (input : α)
 
 def newInputFace (a : Params) (i : Fin (newPoints a).length) : Direction 3 :=
   toward (Tile.Construction.Passes.Delay.StructuralRoutePrefix.point (newPoints a) i)
-    (Tile.Construction.Passes.Delay.StructuralRoutePrefix.prior (newPoints a) Tile.Construction.Passes.Delay.DepositRepairGeometry.producer i)
+    (Tile.Construction.Passes.Delay.StructuralRoutePrefix.prior (newPoints a)
+        Tile.Construction.Passes.Delay.DepositRepairGeometry.producer i)
 
 def newInput (a : Params) (i : Fin (newPoints a).length) : String × Fin 4 :=
-  if i.val = 0 then Tile.Construction.Family.F0DelayTagged.taggedSpell (.resetStart a.1 a.2.1 (.live (key a)))
+  if i.val = 0 then Tile.Construction.Family.F0DelayTagged.taggedSpell
+                      (.resetStart a.1 a.2.1 (.live (key a)))
   else freshTag a (i.val-1)
 
 def newOutput (a : Params) (i : Fin (newPoints a).length) :
     Option (Direction 3 × (String × Fin 4)) :=
   if h : i.val+1 < (newPoints a).length then
     some (toward (Tile.Construction.Passes.Delay.StructuralRoutePrefix.point (newPoints a) i)
-      (Tile.Construction.Passes.Delay.StructuralRoutePrefix.point (newPoints a) ⟨i.val+1,h⟩),freshTag a i.val)
+      (Tile.Construction.Passes.Delay.StructuralRoutePrefix.point (newPoints a) ⟨i.val+1,h⟩),
+          freshTag a i.val)
   else (Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixFinal a.1 a.2.1 (key a)).map
     (fun dg => (dg.1,Tile.Construction.Family.F0DelayTagged.taggedSpell dg.2))
 
@@ -109,7 +117,9 @@ attribute [local irreducible] E N
 
 /-- Keep each old generator exactly when its complete physical function
 is outside E, in every old family. -/
-noncomputable def retainedFamily (f : Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.Fam) : Tile.Construction.Family.Family String :=
+noncomputable def retainedFamily
+    (f : Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.Fam) :
+    Tile.Construction.Family.Family String :=
   (Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.family f).restrict
     (fun i => (Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.family f).gen i ∉ E)
 
@@ -140,14 +150,16 @@ theorem mem_N_iff (t : PhysicalTile 3 String) :
     exact ⟨⟨a,j,i⟩,h⟩
 
 theorem mem_star_iff (t : PhysicalTile 3 String) :
-    t ∈ starInventory.stock ↔ (t ∈ Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock ∧ t ∉ E) ∨ t ∈ N := by
+    t ∈ starInventory.stock ↔
+        (t ∈ Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock ∧ t ∉ E) ∨ t ∈ N := by
   rw [starInventory,Tile.Construction.Family.Inventory.mem_stock]
   constructor
   · rintro ⟨f,hf⟩
     cases f with
     | inl f =>
       obtain ⟨i,hi,he⟩ := Tile.Construction.Family.Family.mem_stock_restrict.mp hf
-      exact Or.inl ⟨Tile.Construction.Family.Inventory.mem_stock.mpr ⟨f,Tile.Construction.Family.Family.mem_stock.mpr ⟨i,he⟩⟩,he ▸ hi⟩
+      exact Or.inl ⟨Tile.Construction.Family.Inventory.mem_stock.mpr
+          ⟨f,Tile.Construction.Family.Family.mem_stock.mpr ⟨i,he⟩⟩,he ▸ hi⟩
     | inr u =>
       apply Or.inr
       rw [N]
@@ -175,13 +187,16 @@ theorem newPoints_start (a : Params) :
   simp only [newPoints,hk]
   rw [Tile.Construction.Passes.Delay.DepositRepairGeometry.points,polyline_cleanCorners]
   have he : ∃ rest, Tile.Construction.Passes.Delay.DepositRepairGeometry.repairedExcursionCorners
-      (Tile.Construction.Passes.Delay.StructuralRouteGeometry.depositOffset ph) bit first final = (32,5,0) :: rest := by
+      (Tile.Construction.Passes.Delay.StructuralRouteGeometry.depositOffset ph) bit first
+          final = (32,5,0) :: rest := by
     cases first <;> cases final <;>
       dsimp [Tile.Construction.Passes.Delay.DepositRepairGeometry.repairedExcursionCorners,
-        Tile.Construction.Passes.Delay.StructuralRouteGeometry.excursionCorners,Tile.Construction.Passes.Delay.DepositRepairGeometry.translate]
+        Tile.Construction.Passes.Delay.StructuralRouteGeometry.excursionCorners,
+            Tile.Construction.Passes.Delay.DepositRepairGeometry.translate]
     all_goals exact ⟨_,rfl⟩
   obtain ⟨rest,he⟩ := he
-  simp only [Tile.Construction.Passes.Delay.DepositRepairGeometry.corners,he,List.cons_append,List.nil_append,
+  simp only [Tile.Construction.Passes.Delay.DepositRepairGeometry.corners,he,List.cons_append,
+      List.nil_append,
     polyline,List.drop_succ_cons,List.drop_zero]
   norm_num [axisSegment]
 
@@ -190,9 +205,11 @@ theorem newTaggedTile_fresh_face (a : Params) (i : Fin (newPoints a).length) :
   by_cases hz : i.val = 0
   · obtain ⟨rest,hs⟩ := newPoints_start a
     have hn : i.val+1 < (newPoints a).length := by simp [hs,hz]
-    have hh : Tile.Construction.Passes.Delay.StructuralRoutePrefix.point (newPoints a) i = (31,2,0) := by
+    have hh : Tile.Construction.Passes.Delay.StructuralRoutePrefix.point (newPoints a) i =
+        (31,2,0) := by
       simp [Tile.Construction.Passes.Delay.StructuralRoutePrefix.point,hs,hz]
-    have hnxt : Tile.Construction.Passes.Delay.StructuralRoutePrefix.point (newPoints a) ⟨i.val+1,hn⟩ = (32,2,0) := by
+    have hnxt : Tile.Construction.Passes.Delay.StructuralRoutePrefix.point (newPoints a)
+        ⟨i.val+1,hn⟩ = (32,2,0) := by
       simp [Tile.Construction.Passes.Delay.StructuralRoutePrefix.point,hs,hz]
     have hout : newOutput a i = some (xp,freshTag a i.val) := by
       simp only [newOutput,dif_pos hn,hh,hnxt]
@@ -205,20 +222,25 @@ theorem newTaggedTile_fresh_face (a : Params) (i : Fin (newPoints a).length) :
     simp [newTaggedTile,serialPort,newInput,hz]
 
 theorem newTile_fresh_face (a : Params) (j : Fin 4) (i : Fin (newPoints a).length) :
-    ∃ e n, newTile a j i e = some (Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered (fields a n) j) := by
+    ∃ e n, newTile a j i e = some (Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered
+        (fields a n) j) := by
   obtain ⟨e,n,he⟩ := newTaggedTile_fresh_face a i
   refine ⟨(Tile.Construction.Family.FrameAction.standard String).rotDir j e,n,?_⟩
-  simp only [newTile,renderTile,GlueLift.liftTile_apply,Tile.Construction.Family.FrameAction.rotateTile_apply,
+  simp only [newTile,renderTile,GlueLift.liftTile_apply,
+      Tile.Construction.Family.FrameAction.rotateTile_apply,
     Equiv.symm_apply_apply,he,Option.map_some]
-  simp only [freshTag,Tile.Construction.Family.FrameAction.standard_rotLabel,Tile.Construction.Family.FrameAction.tagAdd,
+  simp only [freshTag,Tile.Construction.Family.FrameAction.standard_rotLabel,
+      Tile.Construction.Family.FrameAction.tagAdd,
     Equiv.coe_fn_mk,zero_add,Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered]
 
-theorem N_disjoint_oldStock : Disjoint N Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock := by
+theorem N_disjoint_oldStock :
+    Disjoint N Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock := by
   apply Finset.disjoint_left.mpr
   intro t hn ho
   obtain ⟨a,j,i,rfl⟩ := (mem_N_iff t).mp hn
   obtain ⟨e,n,he⟩ := newTile_fresh_face a j i
-  exact Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered_ne_old_face (fields a n) j _ ho e _ he rfl
+  exact Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered_ne_old_face (fields a n) j
+      _ ho e _ he rfl
 
 /-- Each old generator follows the installed typed DELAY summand and its
 actual normalized renderer, then the F-family catalog entry. -/
@@ -227,11 +249,13 @@ theorem oldTile_mem_U0 (a : Params) (j : Fin 4) (i : Fin (oldPoints a).length) :
   have hlive : (key a).live = true := by
     obtain ⟨ph,bit,first,final,hk⟩ := key_deposit a
     simp [hk,DKey.live]
-  let raw := Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixTile a.1 a.2.1 (key a) 31 0 i
+  let raw := Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixTile a.1 a.2.1 (key a) 31 0
+      i
   have hraw : raw ∈ Tile.Construction.Passes.Delay.Inventory.delayFamily.stock := by
     apply (Tile.Construction.Passes.Delay.Inventory.mem_delayFamily_stock_iff raw).mpr
     apply Or.inr
-    exact Tile.Construction.Family.Family.gen_mem_stock Tile.Construction.Passes.Delay.StructuralRouteRoles.routeFamily
+    exact Tile.Construction.Family.Family.gen_mem_stock
+        Tile.Construction.Passes.Delay.StructuralRouteRoles.routeFamily
       ⟨(a.1,a.2.1,⟨a.2.2.val,hlive⟩),.prefix i⟩
   have htag : GlueLift.liftTile Tile.Construction.Family.F0DelayTagged.taggedSpell raw ∈
       Tile.Construction.Family.F0.taggedFamily.stock := by
@@ -243,7 +267,8 @@ theorem oldTile_mem_U0 (a : Params) (j : Fin 4) (i : Fin (oldPoints a).length) :
   rw [Tile.Construction.Labels.Inventory.r5Inventory,Tile.Construction.Family.Inventory.mem_stock]
   refine ⟨Tile.Construction.Labels.Inventory.Fam.f j,?_⟩
   change oldTile a j i ∈ (Tile.Construction.Family.F0.family j).stock
-  rw [Tile.Construction.Family.F0.family_eq_base,Tile.Construction.Family.F0.mem_stock_baseFamily_iff]
+  rw [Tile.Construction.Family.F0.family_eq_base,
+      Tile.Construction.Family.F0.mem_stock_baseFamily_iff]
   exact ⟨_,htag,rfl⟩
 
 theorem E_subset_U0 : E ⊆ Tile.Construction.Labels.Inventory.r5Inventory.stock := by
@@ -318,9 +343,12 @@ theorem three_image {α β : Type} (f : α → β) (π : Equiv.Perm (Direction 3
   · simpa only [Equiv.symm_apply_apply,map_ne_none] using hc
 
 theorem sourceSerial_cover (xs : List Pt) (producer : Pt)
-    (incoming : Tile.Construction.Passes.Delay.Core.Label) (edge : Nat → Tile.Construction.Passes.Delay.Core.Label)
-    (finalPort : Option (Direction 3 × Tile.Construction.Passes.Delay.Core.Label)) (i : Fin xs.length) :
-    PortCover (Tile.Construction.Passes.Delay.StructuralRoutePrefix.serialTile xs producer incoming edge finalPort i) := by
+    (incoming : Tile.Construction.Passes.Delay.Core.Label)
+        (edge : Nat → Tile.Construction.Passes.Delay.Core.Label)
+    (finalPort : Option (Direction 3 × Tile.Construction.Passes.Delay.Core.Label))
+        (i : Fin xs.length) :
+    PortCover (Tile.Construction.Passes.Delay.StructuralRoutePrefix.serialTile xs producer incoming
+        edge finalPort i) := by
   -- Audit: the source has one input test and at most one output test,
   -- even for degenerate walks. No reachability or distinct-face premise is needed.
   let din := toward (Tile.Construction.Passes.Delay.StructuralRoutePrefix.point xs i)
@@ -353,15 +381,21 @@ theorem sourceSerial_cover (xs : List Pt) (producer : Pt)
       · simp [hi,ho] at he
 
 /-- The three source fork ports are distinct for every symbolic parity. -/
-theorem nativeFork_three (p : Bool) : ThreePorts (Tile.Construction.Race.Race55Source.nativeTile (.fork p)) := by
-  refine ⟨Tile.Construction.Race.Race55Source.xm,Tile.Construction.Race.Race55Source.yp,Tile.Construction.Race.Race55Source.zp,?_,?_,?_,?_,?_,?_⟩
-  all_goals simp [Tile.Construction.Race.Race55Source.nativeTile,Tile.Construction.Race.Race55Source.xm,Tile.Construction.Race.Race55Source.yp,Tile.Construction.Race.Race55Source.zp]
+theorem nativeFork_three (p : Bool) : ThreePorts (Tile.Construction.Race.Race55Source.nativeTile
+    (.fork p)) := by
+  refine ⟨Tile.Construction.Race.Race55Source.xm,Tile.Construction.Race.Race55Source.yp,
+      Tile.Construction.Race.Race55Source.zp,?_,?_,?_,?_,?_,?_⟩
+  all_goals simp [Tile.Construction.Race.Race55Source.nativeTile,
+      Tile.Construction.Race.Race55Source.xm,Tile.Construction.Race.Race55Source.yp,
+      Tile.Construction.Race.Race55Source.zp]
 
 theorem sideZeroFork_three (t : PhysicalTile 3 String) (h : ThreePorts t) :
     ThreePorts (Tile.Construction.Prefix.InventoryRepair.sideZeroFork t) := by
   obtain ⟨a,b,c,hab,hac,hbc,ha,hb,hc⟩ := h
-  have hs (d : Direction 3) : Tile.Construction.Prefix.InventoryRepair.sideZeroFork t d ≠ none ↔ t d ≠ none := by
-    by_cases hd : d = yp <;> simp [Tile.Construction.Prefix.InventoryRepair.sideZeroFork,hd,map_ne_none]
+  have hs (d : Direction 3) : Tile.Construction.Prefix.InventoryRepair.sideZeroFork t d ≠ none ↔
+      t d ≠ none := by
+    by_cases hd : d = yp <;> simp [Tile.Construction.Prefix.InventoryRepair.sideZeroFork,hd,
+        map_ne_none]
   exact ⟨a,b,c,hab,hac,hbc,(hs a).mpr ha,(hs b).mpr hb,(hs c).mpr hc⟩
 
 /-- All actual P5-deleted fork functions retain three ports after framing. -/

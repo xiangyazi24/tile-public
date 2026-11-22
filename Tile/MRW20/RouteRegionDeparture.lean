@@ -183,7 +183,8 @@ theorem shift_back_seg (A B : Position 2) (σ : ℕ) :
 /-- **Assembly.**  If every micro step of the walk `ρ.cutPt 0, …, ρ.cutPt (rcM)` is a right step
 of `δ`, then `E[r̂ + P_iP_j]` is in `D`, edge-aware. -/
 theorem translatedRouteInD_of_steps (h : IsShield S P i j k)
-    (hst : ∀ u < rcM (rW h), (dlt h).RightStep ((rho h).cutPt (u : ℤ)) ((rho h).cutPt ((u + 1 : ℕ) : ℤ))) :
+    (hst : ∀ u < rcM (rW h), (dlt h).RightStep ((rho h).cutPt (u : ℤ))
+        ((rho h).cutPt ((u + 1 : ℕ) : ℤ))) :
     TranslatedRouteInD h := by
   have hW := qStar_contact h
   have h0 : (dlt h).OnCut ((rho h).cutPt ((0 : ℕ) : ℤ)) :=
@@ -194,7 +195,8 @@ theorem translatedRouteInD_of_steps (h : IsShield S P i j k)
     · exact Or.inl h0
     · exact rightStep_closedRight _ (hst u (by omega))
   have hstep : ∀ u < rcM (rW h), ∀ E : UnitEdge,
-      E.Traverses ((rho h).cutPt (u : ℤ)) ((rho h).cutPt ((u + 1 : ℕ) : ℤ)) → (dlt h).RightEdge E := by
+      E.Traverses ((rho h).cutPt (u : ℤ)) ((rho h).cutPt ((u + 1 : ℕ) : ℤ)) →
+          (dlt h).RightEdge E := by
     intro u hu E hE
     obtain ⟨e0, he0, hr⟩ := hst u hu
     rw [traverses_eq hE he0]; exact hr
@@ -327,7 +329,8 @@ theorem dlt_nbr (h : IsShield S P i j k) {c : ℕ} (hc1 : j + 1 ≤ c) (hck : c 
 lies on `ρ` only along the bonds of `ρ` at `r_g`. -/
 theorem rho_nbr (h : IsShield S P i j k) {g : ℕ} (hg : g + 1 < (cutRoute h).length) {Z : Position 2}
     (hZ : Adjacent ((route h)[g]'(by have := (cutRoute_prefix h).length_le; omega)) Z)
-    (hon : (rho h).OnCut (segPt ((route h)[g]'(by have := (cutRoute_prefix h).length_le; omega)) Z 1)) :
+    (hon : (rho h).OnCut (segPt ((route h)[g]'(by have := (cutRoute_prefix h).length_le; omega)) Z
+        1)) :
     Z = rPred h g ∨ Z = (route h)[g + 1]'(by have := (cutRoute_prefix h).length_le; omega) := by
   have hW := qStar_contact h
   have hl := (cutRoute_prefix h).length_le
@@ -340,7 +343,8 @@ theorem rho_nbr (h : IsShield S P i j k) {g : ℕ} (hg : g + 1 < (cutRoute h).le
     exact absurd (by rw [← hx]; omega) (seg1_x_mod hZ)
   · have hx := (rho_ray1 h h1).1
     exact absurd (by rw [hx]; exact glueMid_k_mod h) (seg1_x_mod hZ)
-  · have hs := sym2_of_segPt (pathPos_adjacent P (a := i) (by have := h.lt_len; have := h.lt_ik; omega))
+  · have hs := sym2_of_segPt (pathPos_adjacent P (a := i)
+      (by have := h.lt_len; have := h.lt_ik; omega))
       hZ (by omega) (by omega) (by norm_num : 1 ≤ 4) ew.symm
     rcases Sym2.eq_iff.mp hs with ⟨e1, -⟩ | ⟨e1, e2⟩
     · exact absurd (by rw [e1]; exact List.getElem_mem _) (route_i_not_mem h)
@@ -522,7 +526,8 @@ theorem rho_west_false (h : IsShield S P i j k) {K : ℤ} (hK : 1 ≤ K)
       rw [stepVector_north] at hx
       simp only [Prod.fst_add, add_zero] at hx
       exact Bpt_shieldBase_x h (by rw [Bpt_shieldBase h]; exact hx)
-    · exact segPt_offgrid (pathPos_adjacent P (a := i) (by have := h.lt_len; have := h.lt_ik; omega))
+    · exact segPt_offgrid (pathPos_adjacent P (a := i)
+        (by have := h.lt_len; have := h.lt_ik; omega))
         w (by rw [← ew]; exact qx) (by rw [← ew]; exact qy)
     · rw [em] at qx; simp only [scale4Position] at qx; omega
     · exact segPt_offgrid ((rW h).adjacent_vertexAt hm) σ (by rw [← em]; exact qx)
@@ -586,7 +591,8 @@ theorem corner_right (κ σ : TwoEndedCut) {U S : ℤ} (hX : κ.cutPt U = σ.cut
         exact add_left_cancel (a1.symm.trans a2)
       rw [stepVector_injective this]; exact o1
     · have hp : σ.cutPt (S - 1) = κ.cutPt U + stepVector hs.opposite := by rw [prevS, hX]
-      have gk' := κ.g1_17 (h := hk) (o := ok) (e := hs.opposite) ⟨U - 1, rfl, by rw [sub_add_cancel]⟩
+      have gk' := κ.g1_17 (h := hk) (o := ok) (e := hs.opposite)
+          ⟨U - 1, rfl, by rw [sub_add_cancel]⟩
         ⟨U, rfl, rfl⟩ ek fk hp hR.1
       have o2 := gk'.1.mp hR
       have := order_s3 o1 o2
@@ -614,9 +620,11 @@ variable {S : System 2 Label} {P : TypedPath 2 S.glue.interactionLaw} {i j k : �
 theorem rl (h : IsShield S P i j k) : (cutRoute h).length ≤ (route h).length :=
   (cutRoute_prefix h).length_le
 
-theorem rho_bond (h : IsShield S P i j k) {g σ : ℕ} (hg : g + 1 < (cutRoute h).length) (hσ : σ ≤ 4) :
+theorem rho_bond (h : IsShield S P i j k) {g σ : ℕ} (hg : g + 1 < (cutRoute h).length)
+    (hσ : σ ≤ 4) :
     (rho h).cutPt ((2 + 4 * g + σ : ℕ) : ℤ) =
-      segPt ((route h)[g]'(by have := rl h; omega)) ((route h)[g + 1]'(by have := rl h; omega)) σ := by
+      segPt ((route h)[g]'(by have := rl h; omega)) ((route h)[g + 1]'(by have := rl h; omega))
+          σ := by
   have := rcCut_bond (qStar_contact h) hg hσ
   rwa [rW_vertexAt_route h (by omega), rW_vertexAt_route h hg] at this
 
@@ -628,7 +636,8 @@ theorem route_zero (h : IsShield S P i j k) (h0 : 0 < (cutRoute h).length) :
 theorem dlt_cutPt_vertex (h : IsShield S P i j k) {a : ℕ} (ha1 : j + 1 ≤ a) (hak : a ≤ k) :
     (dlt h).cutPt (((4 * a - 4 * j - 2 : ℕ) : ℤ)) = scale4Position (bv P i j a) ∧
     (dlt h).cutPt (((4 * a - 4 * j - 2 : ℕ) : ℤ) + 1) = segPt (bv P i j a) (bv P i j (a + 1)) 1 ∧
-    (dlt h).cutPt (((4 * a - 4 * j - 2 : ℕ) : ℤ) - 1) = segPt (bv P i j a) (bv P i j (a - 1)) 1 := by
+    (dlt h).cutPt (((4 * a - 4 * j - 2 : ℕ) : ℤ) - 1) =
+        segPt (bv P i j a) (bv P i j (a - 1)) 1 := by
   have hlen := h.lt_len
   refine ⟨?_, ?_, ?_⟩
   · rw [dlt_cutPt_core h (by omega), show 4 * j + 2 + (4 * a - 4 * j - 2) = 4 * a by omega,
@@ -686,13 +695,15 @@ theorem s4_false (h : IsShield S P i j k) (hjk : j < k) : ∀ b c : ℕ,
   induction b with
   | zero =>
     intro c hb e0 _ hc _ _
-    have := bv_inj (P := P) (i := i) (j := j) (by omega) (by omega) ((route_zero h (by omega)).symm.trans e0)
+    have := bv_inj (P := P) (i := i) (j := j) (by omega) (by omega)
+        ((route_zero h (by omega)).symm.trans e0)
     omega
   | succ b ih =>
     intro c hb e0 e1 hc1 hck hcl
     by_cases hp : (route h)[b]'(by have := rl h; omega) = bv P i j (c + 1)
     · rcases Nat.lt_or_ge c k with hlt | hge
-      · exact ih (c + 1) (by omega) hp (by rw [show c + 1 - 1 = c by omega]; exact e0) (by omega) hlt
+      · exact ih (c + 1) (by omega) hp (by rw [show c + 1 - 1 = c by omega]; exact e0) (by omega)
+          hlt
           (fun u hu => hcl u (by omega))
       · obtain rfl : c = k := by omega
         exact rb_false h hjk (m := b) (by omega) hp e0 (hcl _ (by omega))
@@ -816,7 +827,8 @@ theorem lattice_false (h : IsShield S P i j k) (hjk : j < k) {g a : ℕ}
         rho_bond h (g := g) (by omega) (by norm_num), hga, segPt_symm _ _ (by norm_num : 3 ≤ 4)]
     by_cases p1 : (route h)[g]'(by omega) = bv P i j (a + 1)
     · rcases Nat.lt_or_ge a k with hlt | hge
-      · exact s4_false h hjk g (a + 1) (by omega) p1 (by rw [show a + 1 - 1 = a by omega]; exact hga)
+      · exact s4_false h hjk g (a + 1) (by omega) p1 (by rw [show a + 1 - 1 = a by omega]; exact
+                                                          hga)
           (by omega) (by omega) (fun u hu => hcl u (by omega))
       · obtain rfl : a = k := by omega
         exact rb_false h hjk (m := g) (by omega) p1 hga (hcl _ (by omega))
@@ -930,7 +942,8 @@ theorem translatedRouteInD (h : IsShield S P i j k) (hjk : j < k) : TranslatedRo
     · exact ⟨K - 1, by rw [sub_add_cancel, ← e1, ← e2]; exact (UnitEdge.traverses_comm _ _ _).mp hE⟩
   have hs2 : 2 ≤ s := by
     by_contra hs2
-    apply hnotcut s (by rw [rho_cutPt_entry h (by omega), ← dlt_cutPt_core h (by omega)]) (Or.inl ?_)
+    apply hnotcut s (by rw [rho_cutPt_entry h (by omega), ← dlt_cutPt_core h (by omega)])
+        (Or.inl ?_)
     rw [show (s : ℤ) + 1 = ((s + 1 : ℕ) : ℤ) by push_cast; ring, rho_cutPt_entry h (by omega),
       dlt_cutPt_core h (by omega)]
   rcases ((dlt h).onCut_iff _).mp hon with ⟨u, hu, eu⟩ | hr0 | hr1

@@ -10,8 +10,9 @@ import Tile.MW17.Compatibility.OrdinaryGuard
 set_option autoImplicit false
 
 /-! Literal ordinary-definition comparison input.
-Frozen source: 7b72466be00a4979047e2512c7d0009c2e150126 frozen/Definitions/Def_Tile_Blocks_Index_r3.lean.txt:427
-Only self identifiers are fresh; dependencies still require accepted rows. -/
+Frozen source: 7b72466be00a4979047e2512c7d0009c2e150126
+frozen/Definitions/Def_Tile_Blocks_Index_r3.lean.txt:427 Only self identifiers are fresh;
+dependencies still require accepted rows. -/
 
 namespace Tile.Blocks
 section
@@ -44,7 +45,8 @@ run_cmd do
       binders fresh.type == ["Lean.BinderInfo.implicit", "Lean.BinderInfo.default"] do
     throwError "ordinary binder inventory differs"
 
-run_cmd _root_.MW17.Compatibility.assertLiteralOrdinaryNoNativeSelf ``Tile.Blocks.addressEquiv ``Tile.Blocks.mw17Literal_addressEquiv
+run_cmd _root_.MW17.Compatibility.assertLiteralOrdinaryNoNativeSelf ``Tile.Blocks.addressEquiv
+            ``Tile.Blocks.mw17Literal_addressEquiv
 
 namespace MW17.Compatibility.Ordinary.Blocks_addressEquiv
 

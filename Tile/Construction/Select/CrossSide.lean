@@ -55,9 +55,9 @@ import all Init.Data.String.ToSlice
 /-!
 # SELECT labels shared between two sides are in the BF namespace
 
-Behind `Tile.Construction.Select.Confine.Facts.crossSide` (field 8, `take_last`): a label carried both by a tile
-of side `i` and (on the opposite face) by a tile of side `i' ≠ i` of the physical SELECT families
-is no `BStem` (it is not separated from `c43-r1-BF`).
+Behind `Tile.Construction.Select.Confine.Facts.crossSide` (field 8, `take_last`): a label carried
+both by a tile of side `i` and (on the opposite face) by a tile of side `i' ≠ i` of the physical
+SELECT families is no `BStem` (it is not separated from `c43-r1-BF`).
 
 * `side_label`: every label of a side-`i` physical SELECT tile begins with `c43-r1-BF`, or is one
   of the four framed keyed `FUP`/`LFT` launches of side `i` (`launchSet i`). Station tiles: their

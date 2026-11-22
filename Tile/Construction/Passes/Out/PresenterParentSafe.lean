@@ -21,8 +21,8 @@ public import Tile.Construction.Family.FamNativeIntake
 
 ## 1. The Z10B DROP7 writers are not presenters
 
-Both DROP7 writers (`Tile.Construction.FrameZero.Drop.oldFamily`, `privateFamily`) carry, on their `−z`
-face, only labels with a literal stem prefix-incomparable with the Q6SER port
+Both DROP7 writers (`Tile.Construction.FrameZero.Drop.oldFamily`, `privateFamily`) carry, on their
+`−z` face, only labels with a literal stem prefix-incomparable with the Q6SER port
 (`NP.Stem`): the DRP7 relabel `c43-r1-DRP7:…`/`DRP7:…`, the shear bridges `DRP7:dz[…`,
 the B0 launch, and the private namespace `DRP7_Q6SER_PRIVATE:…`.  The private writer's
 `portLabel` is preserved by the source only where the source puts it — on `+z` of the last
@@ -165,7 +165,8 @@ theorem shearAux_clean (y : Int) (ts : List TileAt) (previous : Option TileAt)
         (fun u hu => ht u (by simp [hu]))
         (shearStep_clean y previous rev t next hr (ht t (by simp)) hs) ho
 
-theorem drp_prefix_ne_port (g : String) : prefixLabel "DRP" g ≠ Tile.Construction.Labels.DRPString.portLabel := by
+theorem drp_prefix_ne_port (g : String) : prefixLabel "DRP" g ≠
+    Tile.Construction.Labels.DRPString.portLabel := by
   unfold prefixLabel
   split_ifs
   · intro he
@@ -187,7 +188,8 @@ theorem relabel_drp_zm_ne_port (t : TileAt) :
 
 /-- The source keyed route puts the launch on `+z` only. -/
 theorem keyedRoute_zm_free (p : Bool) (ox y : Int) (n : Nat) :
-    ∀ t ∈ keyedRoute p ox y n Tile.Construction.Labels.DRPString.portLabel, t.2 zm ≠ some Tile.Construction.Labels.DRPString.portLabel := by
+    ∀ t ∈ keyedRoute p ox y n Tile.Construction.Labels.DRPString.portLabel, t.2 zm ≠
+        some Tile.Construction.Labels.DRPString.portLabel := by
   intro t ht
   unfold keyedRoute at ht
   obtain ⟨ti, hti, rfl⟩ := List.mem_map.mp ht
@@ -199,7 +201,8 @@ theorem keyedRoute_zm_free (p : Bool) (ox y : Int) (n : Nat) :
 
 /-- **The private writer's source pass never has the launch on `−z`.** -/
 theorem private_pass_zm_free (bits : List Bool) (ox y : Int) :
-    ∀ t ∈ passTiles bits ox y Tile.Construction.Labels.DRPString.portLabel, t.2 zm ≠ some Tile.Construction.Labels.DRPString.portLabel := by
+    ∀ t ∈ passTiles bits ox y Tile.Construction.Labels.DRPString.portLabel, t.2 zm ≠
+        some Tile.Construction.Labels.DRPString.portLabel := by
   intro t ht
   simp only [passTiles, List.mem_append] at ht
   rcases ht with hs | hr
@@ -252,7 +255,8 @@ theorem private_clean : CleanList Tile.Construction.FrameZero.Drop.privateTiles 
     Tile.Construction.Labels.DRPString.portLabel
   change writer Tile.Construction.FrameZero.Words.privateWord
     (Tile.Construction.FrameZero.Drop.sourceOrigin Tile.Construction.FrameZero.Words.privateWord) 0
-    Tile.Construction.Labels.DRPString.portLabel = some Tile.Construction.FrameZero.Drop.privateRawTiles at hw
+    Tile.Construction.Labels.DRPString.portLabel = some
+        Tile.Construction.FrameZero.Drop.privateRawTiles at hw
   simp only [writer, shear] at hw
   have hraw := shearAux_clean 0 _ none [] Tile.Construction.FrameZero.Drop.privateRawTiles
     (by
@@ -277,7 +281,8 @@ theorem private_clean : CleanList Tile.Construction.FrameZero.Drop.privateTiles 
       exact NP.Stem.append (NP.Stem.lit (by decide)) _
 
 /-- **DROP7 `−z` grammar**: every `−z` label of a DROP7 source tile is port-separated. -/
-theorem drop_zDown_stem (s : PhysicalTile 3 String) (hs : s ∈ Tile.Construction.FrameZero.Drop.family.stock)
+theorem drop_zDown_stem (s : PhysicalTile 3 String)
+    (hs : s ∈ Tile.Construction.FrameZero.Drop.family.stock)
     (ℓ : String) (h : s zm = some ℓ) : NP.Stem ℓ := by
   rw [Tile.Construction.FrameZero.Drop.family_stock, Finset.mem_union] at hs
   rcases hs with hs | hs

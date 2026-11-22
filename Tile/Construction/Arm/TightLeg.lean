@@ -9,14 +9,15 @@ import Tile.Construction.Arm.TightBox
 
 `docs/r5-m3-proof.md` §7.2 (P9). The checked `at_source_local_box` places every source cell of
 pass `i` of leg `idx` in `LocalBox` (heights `[-8, 18]`). Here the same `At` clause places it in
-the tight box of its segment kind (`Tile.Construction.Arm.TightBox.TightSeg`): heights `≤ 11` outside LIFT,
-and the four `liftPass` piece boxes on LIFT. The DELAY station paths have heights `0…7`
-(`dly_station_z`); every other DELAY piece already sits below height `11`.
+the tight box of its segment kind (`Tile.Construction.Arm.TightBox.TightSeg`): heights `≤ 11`
+outside LIFT, and the four `liftPass` piece boxes on LIFT. The DELAY station paths have heights
+`0…7` (`dly_station_z`); every other DELAY piece already sits below height `11`.
 -/
 set_option autoImplicit false
 namespace Tile.Construction.Arm.TightLeg
 open Tile.ATAM Tile.Geometry
-open Tile.Construction.Passes.Out.OutgoingSource (NativeFrame SourcePiece StringMove RunContext RunKind DelayRun)
+open Tile.Construction.Passes.Out.OutgoingSource (NativeFrame SourcePiece StringMove RunContext
+    RunKind DelayRun)
 open Tile.Construction.Passes.Out.OutgoingSource.Dispatch (Root)
 open Tile.Construction.Passes.Out.OutgoingLegs (Seg segAt legAt)
 open Tile.Construction.Passes.Out.OutgoingEnvelope (At fr)
@@ -27,7 +28,8 @@ open Tile.Construction.Arm.TightBox
 section Delay
 open Tile.Construction.Passes.Delay.Control
 open Tile.Construction.Passes.Delay.StructuralRouteGeometry
-open Tile.Construction.Passes.Delay.Cube (mem_continuing tail_box rest_box drop_continuing mem_points polyline_box
+open Tile.Construction.Passes.Delay.Cube (mem_continuing tail_box rest_box drop_continuing
+    mem_points polyline_box
   repaired_box mem_cleanCorners)
 
 /-- **Every DELAY source cell lies at height `-3…11`** of its generation frame. -/
@@ -36,12 +38,15 @@ theorem delay_z (piece : SourcePiece) (run : DelayRun)
     {m : StringMove} (hm : m ∈ piece.moves j) : -3 ≤ (ptOf m.1).2.2 ∧ (ptOf m.1).2.2 ≤ 11 := by
   cases piece with
   | delayStation run' c =>
-    simp only [SourcePiece.context, Tile.Construction.Passes.Out.OutgoingSource.RunKind.delay.injEq] at hk
+    simp only [SourcePiece.context, Tile.Construction.Passes.Out.OutgoingSource.RunKind.delay.injEq]
+        at hk
     subst hk
     simp only [SourcePiece.moves] at hm
     obtain ⟨m0, hm0, rfl⟩ := List.mem_map.mp hm
-    have hpos := (congrArg (m0.1 ∈ ·) (Tile.Construction.Passes.Delay.Positions.localMoves_positions run'.mode
-      run'.parity (Tile.Construction.Passes.Out.OutgoingSource.Engine.stateAt (.delay run'.initial) run'.word.bits c.val)
+    have hpos := (congrArg (m0.1 ∈ ·) (Tile.Construction.Passes.Delay.Positions.localMoves_positions
+        run'.mode
+      run'.parity (Tile.Construction.Passes.Out.OutgoingSource.Engine.stateAt (.delay run'.initial)
+          run'.word.bits c.val)
       (run'.word.bits[c.val]'c.isLt))).mp (List.mem_map.mpr ⟨m0, hm0, rfl⟩)
     have hb := dly_station_z _ _ _ _ hpos
     have hc := c.isLt
@@ -49,7 +54,8 @@ theorem delay_z (piece : SourcePiece) (run : DelayRun)
     simp only [Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons]
     omega
   | delayIdle run' phase key =>
-    simp only [SourcePiece.context, Tile.Construction.Passes.Out.OutgoingSource.RunKind.delay.injEq] at hk
+    simp only [SourcePiece.context, Tile.Construction.Passes.Out.OutgoingSource.RunKind.delay.injEq]
+        at hk
     subst hk
     simp only [SourcePiece.moves] at hm
     obtain ⟨m0, hm0, rfl⟩ := List.mem_map.mp hm
@@ -61,23 +67,28 @@ theorem delay_z (piece : SourcePiece) (run : DelayRun)
     · have := rest_box _ _ _ _ hL hrest
       simp only [InBox] at this; omega
   | delayNew run' h =>
-    simp only [SourcePiece.context, Tile.Construction.Passes.Out.OutgoingSource.RunKind.delay.injEq] at hk
+    simp only [SourcePiece.context, Tile.Construction.Passes.Out.OutgoingSource.RunKind.delay.injEq]
+        at hk
     subst hk
     simp only [SourcePiece.moves] at hm
     obtain ⟨i, -, rfl⟩ := List.mem_map.mp hm
     obtain ⟨ph, bit, first, final, hkey⟩ := h
-    obtain ⟨hv1, hv2, hf, -⟩ := Tile.Construction.Passes.Delay.StageGeometry.keyOf_deposit_conditions
+    obtain ⟨hv1, hv2, hf, -⟩ :=
+        Tile.Construction.Passes.Delay.StageGeometry.keyOf_deposit_conditions
       run'.finalState ph bit first final hkey
     have hpts : Tile.Construction.Passes.Delay.DepositRepairStock.newPoints
-        (Tile.Construction.Passes.Out.OutgoingSource.depositParams run' ⟨ph, bit, first, final, hkey⟩) =
+        (Tile.Construction.Passes.Out.OutgoingSource.depositParams run'
+            ⟨ph, bit, first, final, hkey⟩) =
         Tile.Construction.Passes.Delay.DepositRepairGeometry.points ph bit first final := by
       have hk' : Tile.Construction.Passes.Delay.DepositRepairStock.key
-          (Tile.Construction.Passes.Out.OutgoingSource.depositParams run' ⟨ph, bit, first, final, hkey⟩) =
+          (Tile.Construction.Passes.Out.OutgoingSource.depositParams run'
+              ⟨ph, bit, first, final, hkey⟩) =
           .deposit ph bit first final := hkey
       unfold Tile.Construction.Passes.Delay.DepositRepairStock.newPoints
       rw [hk']
     have hbox : ∀ q ∈ Tile.Construction.Passes.Delay.DepositRepairStock.newPoints
-        (Tile.Construction.Passes.Out.OutgoingSource.depositParams run' ⟨ph, bit, first, final, hkey⟩),
+        (Tile.Construction.Passes.Out.OutgoingSource.depositParams run'
+            ⟨ph, bit, first, final, hkey⟩),
         InBox 31 52 (-12) 24 (-3) 5 q := by
       rw [hpts]
       exact polyline_box _ (fun q hq => repaired_box _ bit first final ⟨hv1, hv2⟩ hf q
@@ -85,12 +96,14 @@ theorem delay_z (piece : SourcePiece) (run : DelayRun)
     have hq := hbox _ (List.getElem_mem i.isLt)
     show -3 ≤ (ptOf (Position.translate _ _)).2.2 ∧ (ptOf (Position.translate _ _)).2.2 ≤ 11
     rw [ptOf_translate, Tile.Construction.Dispatch.Cube.columnOrigin_coords _ _ (by omega)]
-    simp only [InBox, Tile.Construction.Passes.Delay.StructuralRoutePrefix.point, Tile.Checker.TreeStock.pos] at hq ⊢
+    simp only [InBox, Tile.Construction.Passes.Delay.StructuralRoutePrefix.point,
+        Tile.Checker.TreeStock.pos] at hq ⊢
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
       Matrix.cons_val_two, Matrix.tail_cons]
     omega
   | delayTail run' deposit continuing =>
-    simp only [SourcePiece.context, Tile.Construction.Passes.Out.OutgoingSource.RunKind.delay.injEq] at hk
+    simp only [SourcePiece.context, Tile.Construction.Passes.Out.OutgoingSource.RunKind.delay.injEq]
+        at hk
     subst hk
     simp only [SourcePiece.moves] at hm
     obtain ⟨m0, hm0, rfl⟩ := List.mem_map.mp hm
@@ -165,7 +178,8 @@ theorem at_source_tight {n : Nat} {root : Root} {bay : Fin 3} {s idx i : Nat}
     have hk : P.context.kind = .delay run := by rw [hctx]
     have hrl : run.word.bits.length = P.context.word.bits.length := by rw [hctx]
     have hz := delay_z P run hk (by rw [hrl]; exact hL) f.turn ha
-    have hb := Tile.Construction.Passes.Delay.Cube.delay_moves_box P run hk (by rw [hrl]; exact hL) f.turn ha
+    have hb := Tile.Construction.Passes.Delay.Cube.delay_moves_box P run hk (by rw [hrl]; exact hL)
+        f.turn ha
     rw [hrl] at hb
     change InBox _ _ _ _ _ _ (ptOf a.1)
     simp only [InBox] at hb ⊢

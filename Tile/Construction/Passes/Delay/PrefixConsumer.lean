@@ -20,7 +20,8 @@ set_option autoImplicit false
 namespace Tile.Construction.Passes.Delay.PrefixConsumer
 open Tile.ATAM Tile.Geometry Tile.Checker.TreeStock Tile.Checker.FiniteSingletonTrace
 open Tile.Construction.Passes.Delay.Control Tile.Construction.Passes.Delay.Core
-open Tile.Construction.Passes.Delay.StructuralRouteGeometry Tile.Construction.Passes.Delay.StructuralRoutePrefix
+open Tile.Construction.Passes.Delay.StructuralRouteGeometry
+open Tile.Construction.Passes.Delay.StructuralRoutePrefix
 open Tile.Construction.Passes.Delay.StageGeometry Tile.Construction.Passes.Delay.Inventory
 open Tile.Construction.Passes.Delay.PrefixReceivers Tile.Construction.Passes.Delay.PrefixIndexed
 open Tile.Construction.Passes.Delay.IndexedRoute Tile.Construction.Passes.Delay.SerialClassifier
@@ -44,7 +45,8 @@ theorem prefix_localStep (S : System 3 Label)
     ext t
     rw [PortIndex.mem_lookup_iff (canonicalIndex S.tileSet) S.tileSet
       (canonicalIndex_checkB S.tileSet) (_,_) t]
-    rw [hstock,← Tile.Construction.Family.Family.mem_fibre,delayFamily_prefixEdge_fibre μ p s hlive i hi
+    rw [hstock,← Tile.Construction.Family.Family.mem_fibre,
+        delayFamily_prefixEdge_fibre μ p s hlive i hi
       (internal_geometry s i hi).2]
   · intro d hd
     rw [sourceMove_at μ p s i]

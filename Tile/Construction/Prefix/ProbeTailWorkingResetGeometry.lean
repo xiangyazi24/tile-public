@@ -67,7 +67,8 @@ theorem source_segments (p : ResetPhase) :
     rfl
   | _ =>
     simp only [corners, points, Tile.Construction.Prefix.Stitch.tailCorners,
-      Tile.Construction.Prefix.Stitch.lowerFirstCorners, Tile.Construction.Prefix.Stitch.lowerMiddleCorners,
+      Tile.Construction.Prefix.Stitch.lowerFirstCorners,
+          Tile.Construction.Prefix.Stitch.lowerMiddleCorners,
       Tile.Construction.Prefix.Stitch.headCorners, producer, exitPoint, polyline,
       List.drop_succ_cons, List.drop_zero, List.nil_append, List.cons_append,
       List.append_nil, List.append_assoc] <;> rfl

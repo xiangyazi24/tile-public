@@ -197,14 +197,16 @@ theorem passKeys_bridge (S : System 3 Label) (D : Tile.Construction.Passes.Drive
   have station (s : D.State) (b : Bool) (k : ℕ) :
       (D.stationSchedule S s b k).map (placementKey S) =
         (shiftEntries (origin k) (template s b)).map decodeIdx := by
-    simpa only [Tile.Construction.Passes.Driver.Driver.stationSchedule, Tile.Construction.Passes.Driver.Driver.placed,
+    simpa only [Tile.Construction.Passes.Driver.Driver.stationSchedule,
+        Tile.Construction.Passes.Driver.Driver.placed,
       List.map_map, Function.comp_def, placementKey_of_move, horigin k] using
       (translated_moves (D.origin k) (D.template s b) (template s b)
         (htemplate s b))
   induction word generalizing s with
   | nil => rfl
   | cons b rest ih =>
-      simp only [Tile.Construction.Passes.Driver.Driver.passSchedule_cons, passKeys, List.map_append]
+      simp only [Tile.Construction.Passes.Driver.Driver.passSchedule_cons, passKeys,
+          List.map_append]
       rw [station s b rest.length, hstep s b, ih (step s b)]
 
 theorem probePass_bridge (S : System 3 Label) (C M : ℕ)

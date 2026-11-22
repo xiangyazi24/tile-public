@@ -11,8 +11,8 @@ import Tile.Construction.Travel.TrvFamily
 # F source exclusion against the combined PROBE/reset/CHAIN heads: the TRAVEL component
 
 `trv_source_exclusion`: every face label of the frame-zero TRAVEL family
-(`Tile.Construction.Travel.TrvFamily.trvFamily`: stations and the eleven keyed return routes) satisfies
-`OK`, the TRAVEL producer of
+(`Tile.Construction.Travel.TrvFamily.trvFamily`: stations and the eleven keyed return routes)
+satisfies `OK`, the TRAVEL producer of
 `Tile.Construction.Family.ProbeTailFSourceExclusion.source_ok_of_components`.
 
 The tile and list walk is that of `Tile.Construction.Family.OwnedFamFTrv`.  The label leaves:
@@ -30,8 +30,9 @@ The tile and list walk is that of `Tile.Construction.Family.OwnedFamFTrv`.  The 
 No `sorry`, `axiom` or `native_decide`; no stock or generated table is inspected.
 -/
 
-/-! Copy of `Tile.Construction.Family.FProbeTrv` with the side-tag aware leaf predicate `Tile.Construction.Family.FSide.OK`
-(`Tile.Construction.Family.FSideStems`): keyed suffixes use `suffix_okS`, mode suffixes `mode_okS`. -/
+/-! Copy of `Tile.Construction.Family.FProbeTrv` with the side-tag aware leaf predicate
+`Tile.Construction.Family.FSide.OK` (`Tile.Construction.Family.FSideStems`): keyed suffixes use
+`suffix_okS`, mode suffixes `mode_okS`. -/
 
 set_option autoImplicit false
 set_option linter.unusedSimpArgs false
@@ -160,7 +161,8 @@ theorem trv_northPort_stem (g : NorthPort) : Stem (northPortSpell g) := by
   | lo p s n | ln p s n | bi p s | cp p s | branch p s b | q p s b | d p s b | sa p s b =>
     obtain ⟨r, hr⟩ := trv_ssn s
     cases p <;>
-      (dsimp only [northPortSpell, northBase, Tile.Construction.Travel.TrvSpelling.sourceStateName, paritySpell]
+      (dsimp only [northPortSpell, northBase, Tile.Construction.Travel.TrvSpelling.sourceStateName,
+          paritySpell]
        trv_fold hr)
   | store tr e | northPath tr e | evenJog tr e | evenDrop tr e | oddRepair tr e
     | returnPath tr e | bridge tr e o =>
@@ -215,8 +217,10 @@ theorem trv_resetStart_stem (p : Parity) (k : Tile.Construction.Travel.TrvKey.Ke
 /-- The literal key suffix `#TRV…`: last character not `]`, second-to-last not `F`. -/
 theorem keySuffix_facts (k : Tile.Construction.Travel.TrvKey.Key) :
     2 ≤ ("#" ++ Tile.Construction.Travel.TrvKey.keyName k).toList.length ∧
-      Tile.Construction.Family.ProbeTailOwnStrings.penult ("#" ++ Tile.Construction.Travel.TrvKey.keyName k) ≠ some 'F' ∧
-      Tile.Construction.Family.ProbeTailOwnStrings.penult ("#" ++ Tile.Construction.Travel.TrvKey.keyName k) ≠ some 'e' := by
+      Tile.Construction.Family.ProbeTailOwnStrings.penult
+          ("#" ++ Tile.Construction.Travel.TrvKey.keyName k) ≠ some 'F' ∧
+      Tile.Construction.Family.ProbeTailOwnStrings.penult
+          ("#" ++ Tile.Construction.Travel.TrvKey.keyName k) ≠ some 'e' := by
   cases k <;> decide
 
 /-- **A keyed route label is `OK`** on the unframed nonclosed branch of its key suffix,
@@ -227,7 +231,8 @@ theorem keyed_ok (k : Tile.Construction.Travel.TrvKey.Key) (base : String) : OK 
   rw [String.append_assoc]
   exact suffix_okS base _ h1 h2 h3
 
-theorem trv_routeLabel_ok (k : Tile.Construction.Travel.TrvKey.Key) (family : String) (fields : List String) :
+theorem trv_routeLabel_ok (k : Tile.Construction.Travel.TrvKey.Key) (family : String)
+    (fields : List String) :
     OK (routeLabel k family fields) := by
   unfold routeLabel
   exact keyed_ok k _
@@ -238,7 +243,8 @@ theorem trv_tailFork_ok (p : Parity) (k : Tile.Construction.Travel.TrvKey.Key) :
     OK (tailFork p k) := trv_routeLabel_ok _ _ _
 theorem trv_lowerStart_ok (p : Parity) (k : Tile.Construction.Travel.TrvKey.Key) (b : Bool) :
     OK (lowerStart p k b) := trv_routeLabel_ok _ _ _
-theorem trv_lowerEdge_ok (p : Parity) (k : Tile.Construction.Travel.TrvKey.Key) (b : Bool) (i : Nat) :
+theorem trv_lowerEdge_ok (p : Parity) (k : Tile.Construction.Travel.TrvKey.Key) (b : Bool)
+    (i : Nat) :
     OK (lowerEdge p k b i) := trv_routeLabel_ok _ _ _
 theorem trv_westIn_ok (p : Parity) (k : Tile.Construction.Travel.TrvKey.Key) :
     OK (westIn p k) := trv_routeLabel_ok _ _ _
@@ -279,8 +285,10 @@ end TRV
 
 section TRVStation
 
-open Tile.Construction.Travel.TrvSpelling Tile.Construction.Travel.TrvControl Tile.Construction.Travel.TrvReader Tile.Construction.Travel.TrvStore
-  Tile.Construction.Travel.TrvReturn Tile.Construction.Travel.TrvGuide Tile.Construction.Travel.TrvStation
+open Tile.Construction.Travel.TrvSpelling Tile.Construction.Travel.TrvControl
+open Tile.Construction.Travel.TrvReader Tile.Construction.Travel.TrvStore
+  Tile.Construction.Travel.TrvReturn Tile.Construction.Travel.TrvGuide
+      Tile.Construction.Travel.TrvStation
 
 theorem trv_tile2_stem (d₁ : Direction 3) (g₁ : String) (d₂ : Direction 3) (g₂ : String)
     (h₁ : Stem g₁) (h₂ : Stem g₂) : TileStem (tile2 d₁ g₁ d₂ g₂) := by
@@ -519,7 +527,8 @@ theorem trv_routePiece_stem (p : Parity) (k : Tile.Construction.Travel.TrvKey.Ke
 
 end TRVRoute
 
-theorem trv_stationPiece_ok (p : Tile.Construction.Travel.TrvSpelling.Parity) (s : Tile.Construction.Travel.TrvControl.State)
+theorem trv_stationPiece_ok (p : Tile.Construction.Travel.TrvSpelling.Parity)
+    (s : Tile.Construction.Travel.TrvControl.State)
     (b : Bool) : AllOK (Tile.Construction.Travel.TrvStation.stationPiece p s b) :=
   fun x hx => (trv_stationPiece_stem p s b x hx).ok
 

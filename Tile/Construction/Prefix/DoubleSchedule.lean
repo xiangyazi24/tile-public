@@ -21,9 +21,12 @@ set_option autoImplicit false
 namespace Tile.Construction.Prefix.DoubleSchedule
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
-open Tile.Construction.Prefix.NativeReturn Tile.Construction.Prefix.Tail Tile.Construction.Prefix.Station
-open Tile.Construction.Prefix.DoubleRoute Tile.Construction.Prefix.StoreExit Tile.Construction.Prefix.StoreSchedule Tile.Construction.Prefix.StoreRoute
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
+open Tile.Construction.Prefix.NativeReturn Tile.Construction.Prefix.Tail
+open Tile.Construction.Prefix.Station
+open Tile.Construction.Prefix.DoubleRoute Tile.Construction.Prefix.StoreExit
+open Tile.Construction.Prefix.StoreSchedule Tile.Construction.Prefix.StoreRoute
 
 /-- Original doublePiece position, indexed by its source role. -/
 def doublePos (w : Bool) (i : Fin 30) : Position 3 :=
@@ -238,7 +241,8 @@ theorem double_localStep (S : System 3 Label)
         Tile.Construction.Prefix.OddFamily.stationFamily.fibre (edgeOut s b i).opposite
           (some (.doubleEdge true s b i)) := by
       ext t
-      rw [PortIndex.mem_lookup_iff _ _ (canonicalIndex_checkB S.tileSet),Tile.Construction.Family.Family.mem_fibre,hstock]
+      rw [PortIndex.mem_lookup_iff _ _ (canonicalIndex_checkB S.tileSet),
+          Tile.Construction.Family.Family.mem_fibre,hstock]
     rw [hindex,station_double_fibre s b hs i]
   · intro d hd
     rcases double_other_faces s b final i d hd with ho | hn

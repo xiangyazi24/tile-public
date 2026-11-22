@@ -109,12 +109,14 @@ set_option autoImplicit false
 namespace Tile.Construction.Prefix.Lo3PrefixDecrementAbsorption
 
 open Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader
 open Tile.Construction.Prefix.Spelling
 
 /-- The odd replacement key is the HEAD station's LU tile, for either bit. -/
 theorem q6d_head_duplicate (b : Bool) :
-    Tile.Construction.Family.FamiliesSmall.q6dKeys[1] = physicalSpell (readerTile true .head b .lu) := by
+    Tile.Construction.Family.FamiliesSmall.q6dKeys[1] =
+        physicalSpell (readerTile true .head b .lu) := by
   cases b <;> decide +kernel
 
 #print axioms q6d_head_duplicate

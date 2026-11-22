@@ -8,19 +8,22 @@ import Tile.Construction.Travel.TrvStationOrient
 /-!
 # Orientation of the LIFT_1 stations
 
-The LIFT_1 station tiles of `Tile.Construction.Passes.Lift.Lft1Shear.shearedStationFamily` are the entries
-`en ∈ Tile.Construction.Passes.Lift.Lift1J.ents p b (written s b)` of the sheared local station of shape
-`(p, b, written s b)`, spelled in the context `(p, s, b)`:
-`strTile p s b en = relabel (spellC p s b) en.t` (`Tile.Construction.Passes.Lift.Lift1J.shearedStationPiece_eq`).
+The LIFT_1 station tiles of `Tile.Construction.Passes.Lift.Lft1Shear.shearedStationFamily` are the
+entries `en ∈ Tile.Construction.Passes.Lift.Lift1J.ents p b (written s b)` of the sheared local
+station of shape `(p, b, written s b)`, spelled in the context `(p, s, b)`:
+`strTile p s b en = relabel (spellC p s b) en.t`
+(`Tile.Construction.Passes.Lift.Lift1J.shearedStationPiece_eq`).
 
-* `face_out`: in the reference system of `Tile.Construction.Passes.Lift.Lift1J`, every labelled face of an entry other
-  than its receiving face points against the receiving face `dirG γ` of its label.
-* `face_canon`: every face label of an entry is canonical (`Tile.Construction.Passes.Delay.SpellFaithful2.CanonB`).
+* `face_out`: in the reference system of `Tile.Construction.Passes.Lift.Lift1J`, every labelled face
+  of an entry other than its receiving face points against the receiving face `dirG γ` of its label.
+* `face_canon`: every face label of an entry is canonical
+  (`Tile.Construction.Passes.Delay.SpellFaithful2.CanonB`).
 * `strTile_endsBr`: every LIFT_1 station label ends in `]`.
 * `strTile_mem_station`, `mem_station_cases`: the station tiles are exactly the entry tiles.
 
-The LIFT_1 spelling is injective on canonical labels (`Tile.Construction.Passes.Delay.SpellFaithful2.spellG_inj` with the
-codebooks proved in `Tile.Construction.Family.FStationCodebook`).
+The LIFT_1 spelling is injective on canonical labels
+(`Tile.Construction.Passes.Delay.SpellFaithful2.spellG_inj` with the codebooks proved in
+`Tile.Construction.Family.FStationCodebook`).
 
 No `sorry`, `axiom` or `native_decide`; no stock is enumerated.
 -/
@@ -81,10 +84,12 @@ theorem in_some (p : Parity) (s : State) (b : Bool) (en : Ent)
 
 theorem face_canon (p : Parity) (s : State) (b : Bool) (en : Ent)
     (hen : en ∈ ents p b (written s b)) (e : Direction 3) (γ : GLab)
-    (h : relabel (tag p s b) en.t e = some γ) : Tile.Construction.Passes.Delay.SpellFaithful2.CanonB γ = true := by
+    (h : relabel (tag p s b) en.t e = some γ) : Tile.Construction.Passes.Delay.SpellFaithful2.CanonB
+        γ = true := by
   simp only [relabel] at h
   obtain ⟨l, hl, rfl⟩ := Option.map_eq_some_iff.mp h
-  have h1 := List.all_eq_true.mp (Tile.Construction.Passes.Delay.SpellFaithful2.ents_okL p b (written s b)) en hen
+  have h1 := List.all_eq_true.mp (Tile.Construction.Passes.Delay.SpellFaithful2.ents_okL p b
+      (written s b)) en hen
   have h2 := List.all_eq_true.mp h1 e (Tile.Construction.Passes.Out.BtermLiftJ.mem_dirs e)
   rw [hl] at h2
   exact Tile.Construction.Passes.Delay.SpellFaithful2.tag_canon p s b l h2
@@ -131,7 +136,8 @@ theorem stationTile_cases (i : Tile.Construction.Passes.Lift.Lft1Shear.StationIn
     ∃ p s b en, en ∈ ents p b (written s b) ∧
       Tile.Construction.Passes.Lift.Lft1Shear.shearedStationFamily.gen i = strTile p s b en := by
   obtain ⟨x, j⟩ := i
-  have key : ∀ m ∈ Tile.Construction.Passes.Lift.Lft1Shear.shearedStationPiece x.1 x.2.1 x.2.2, ∃ en,
+  have key : ∀ m ∈ Tile.Construction.Passes.Lift.Lft1Shear.shearedStationPiece x.1 x.2.1
+      x.2.2, ∃ en,
       en ∈ ents x.1 x.2.2 (written x.2.1 x.2.2) ∧ m.2 = strTile x.1 x.2.1 x.2.2 en := by
     intro m hm
     rw [shearedStationPiece_eq, ← ents_map, List.map_map] at hm

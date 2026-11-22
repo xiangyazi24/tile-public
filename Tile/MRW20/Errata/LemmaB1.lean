@@ -9,11 +9,12 @@ import Tile.Geometry.RealPlane.HopfChord
 /-!
 # MRW20 Lemma B.1 is false as printed
 
-MRW20 (Meunier, Regnault, Woods, STOC 2020) Appendix B prints Lemma B.1 (Lemma 6.3 of Demaine et al.,
-arXiv:1212.4756), where two shapes overlap when their interiors meet. Three closed unit squares at
-(0,0), (1,1), (2,0), meeting only at two corners, form a bounded, path-connected, regular closed set
-whose interior is disjoint from that of its translate by (1,0) but meets that of its translate by (2,0).
-`lemmaB1_false` refutes the printed universal statement. Errata entry MRW20-S53. controller repairs: the interior of a square by `interior_prod_eq`, and the coordinate bounds by
+MRW20 (Meunier, Regnault, Woods, STOC 2020) Appendix B prints Lemma B.1 (Lemma 6.3 of Demaine et
+al., arXiv:1212.4756), where two shapes overlap when their interiors meet. Three closed unit squares
+at (0,0), (1,1), (2,0), meeting only at two corners, form a bounded, path-connected, regular closed
+set whose interior is disjoint from that of its translate by (1,0) but meets that of its translate
+by (2,0). `lemmaB1_false` refutes the printed universal statement. Errata entry MRW20-S53.
+controller repairs: the interior of a square by `interior_prod_eq`, and the coordinate bounds by
 `simp only [square, Set.mem_prod, Set.mem_Icc]` instead of `simpa`.
 -/
 

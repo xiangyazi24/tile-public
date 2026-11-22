@@ -20,7 +20,8 @@ open Tile.Construction.Passes.Fan.StructuralStore Tile.Construction.Passes.Fan.S
 open Tile.Construction.Passes.Fan.StructuralReturn
 open Tile.Construction.Passes.Fan.ReturnBridgeReceivers
 open Tile.Construction.Passes.Fan.ReturnBridgeExclusion
-open Tile.Construction.Passes.Fan.StructuralCanonicalInventory Tile.Construction.Passes.Fan.StructuralRouteRoles
+open Tile.Construction.Passes.Fan.StructuralCanonicalInventory
+open Tile.Construction.Passes.Fan.StructuralRouteRoles
 
 /-- The producer-side receiver is the inserted bridge; its output-side receiver
 is the original successor with its incoming face patched. -/
@@ -143,7 +144,8 @@ theorem canonical_fibre (p : Parity) (s : State) (b v : Bool) :
     change bfLauncherTile q = t at he
     rw [← he] at hf
     simp [bfLauncherTile,yp,zp,zm,xp] at hf
-  simp only [canonicalFanFamily,Tile.Construction.Family.Family.fibre_union,hs,hr,hb,Finset.union_empty]
+  simp only [canonicalFanFamily,Tile.Construction.Family.Family.fibre_union,hs,hr,hb,
+      Finset.union_empty]
 
 /-- Actual source occurrence immediately above the inserted bridge. -/
 def currentMove (p : Parity) (s : State) (b : Bool) : PhysicalMove 3 Label :=
@@ -178,7 +180,8 @@ theorem crossing_geometry (p : Parity) (w : Bool) :
 /-- The source tile above the bridge keeps its input and patches its downward output. -/
 theorem current_tile (p : Parity) (s : State) (b : Bool) :
     (currentMove p s b).2 =
-      tile2 (crossingBack p (output s b).1) (.north (.returnPath (transition p s b) (crossingIndex p (output s b).1).val))
+      tile2 (crossingBack p (output s b).1) (.north (.returnPath (transition p s b)
+          (crossingIndex p (output s b).1).val))
         ym (.north (.bridge (transition p s b) 1 false)) := by
   have hg := crossing_geometry p (output s b).1
   have hc := (crossesDown_iff p (output s b).1 (crossingIndex p (output s b).1)).mpr rfl
@@ -203,9 +206,12 @@ theorem current_position (p : Parity) (s : State) (b : Bool) :
 theorem next_position (p : Parity) (s : State) (b : Bool) :
     (nextMove p s b).1 = pos (if p then 5 else 3) (sourceStoreY (output s b).1-1) 3 := by
   change northShift (sourceStoreY (output s b).1)
-    (pos (returnPoint p (output s b).1 ⟨(crossingIndex p (output s b).1).val+1,crossing_next_lt p (output s b).1⟩).1
-      (returnPoint p (output s b).1 ⟨(crossingIndex p (output s b).1).val+1,crossing_next_lt p (output s b).1⟩).2.1
-      (returnPoint p (output s b).1 ⟨(crossingIndex p (output s b).1).val+1,crossing_next_lt p (output s b).1⟩).2.2) = _
+    (pos (returnPoint p (output s b).1 ⟨(crossingIndex p (output s b).1).val+1,
+        crossing_next_lt p (output s b).1⟩).1
+      (returnPoint p (output s b).1 ⟨(crossingIndex p (output s b).1).val+1,
+          crossing_next_lt p (output s b).1⟩).2.1
+      (returnPoint p (output s b).1 ⟨(crossingIndex p (output s b).1).val+1,
+          crossing_next_lt p (output s b).1⟩).2.2) = _
   rw [(crossing_geometry p (output s b).1).2.1]
   have hn : ¬sourceStoreY (output s b).1 ≤ sourceStoreY (output s b).1-1 := by omega
   simp [northShift,pos,hn]
@@ -221,7 +227,8 @@ theorem enter_localStep (S : System 3 Label)
   refine ⟨?_,hfresh,?_,?_⟩
   · rw [current_position]
     funext a
-    fin_cases a <;> simp [returnBridge,nbr,Position.translate,Direction.step,AxisSign.coefficient,ym,pos] <;> omega
+    fin_cases a <;> simp [returnBridge,nbr,Position.translate,Direction.step,AxisSign.coefficient,
+                        ym,pos] <;> omega
   · apply Tile.Construction.Passes.Fan.ExcursionExit.indexedIncoming_of_fibre S hstock hpos
       _ _ ym (.north (.bridge (transition p s b) 1 false))
     · rw [current_tile]
@@ -248,7 +255,8 @@ theorem leave_localStep (S : System 3 Label)
   refine ⟨?_,hfresh,?_,?_⟩
   · rw [next_position]
     funext a
-    fin_cases a <;> simp [returnBridge,nbr,Position.translate,Direction.step,AxisSign.coefficient,ym,pos] <;> omega
+    fin_cases a <;> simp [returnBridge,nbr,Position.translate,Direction.step,AxisSign.coefficient,
+                        ym,pos] <;> omega
   · apply Tile.Construction.Passes.Fan.ExcursionExit.indexedIncoming_of_fibre S hstock hpos
       _ _ ym (.north (.bridge (transition p s b) 1 true))
     · simp [returnBridge,tile2,ym,yp]
@@ -276,7 +284,8 @@ theorem crossing_route (S : System 3 Label)
   have he : nbr (returnBridge p s b).1 yp = (currentMove p s b).1 := by
     rw [current_position]
     funext a
-    fin_cases a <;> simp [returnBridge,nbr,Position.translate,Direction.step,AxisSign.coefficient,yp,pos] <;> omega
+    fin_cases a <;> simp [returnBridge,nbr,Position.translate,Direction.step,AxisSign.coefficient,
+                        yp,pos] <;> omega
   rw [he]
   exact Finset.mem_insert_self _ _
 

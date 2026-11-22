@@ -52,9 +52,9 @@ import all Init.Data.String.ToSlice
 /-!
 # Internal even path labels are spelled by no odd tile and no keyed port (`pathSep`), part 2
 
-Part 1 (`Tile.Construction.Select.PathSepData`) holds the data and the checks other than the keyed-port ones;
-the four keyed-port kernel checks and the spelling proofs are here, so one module does not
-retain the kernel memory of all of them.
+Part 1 (`Tile.Construction.Select.PathSepData`) holds the data and the checks other than the
+keyed-port ones; the four keyed-port kernel checks and the spelling proofs are here, so one module
+does not retain the kernel memory of all of them.
 -/
 
 set_option autoImplicit false
@@ -97,7 +97,8 @@ theorem spell_toList (k : Fin 4) (parity : Bool) (key : Key) (p : Port) (hp : p 
         '#' :: (Tile.Construction.Family.SelectKeyedRoute.keyName key).toList) := by
   cases p <;> first
     | exact absurd rfl hp
-    | (simp only [Tile.Construction.Family.SelectKeyedRoute.spell, toString_string, String.toList_append,
+    | (simp only [Tile.Construction.Family.SelectKeyedRoute.spell, toString_string,
+        String.toList_append,
          Nat.toString_eq_repr, repr_digit]
        simp [bfkChars])
 
@@ -159,7 +160,8 @@ def launchHead (k : Fin 4) : Key → List Char
   | .bterm => ['c', '4', '3', '-', 'r', '1', '-', 'n']
 
 theorem launchHead_prefix (k : Fin 4) (parity : Bool) (key : Key) :
-    launchHead k key <+: (Tile.Construction.Family.SelectKeyedRoute.launchSpell k parity key).toList := by
+    launchHead k key <+: (Tile.Construction.Family.SelectKeyedRoute.launchSpell k parity
+        key).toList := by
   cases key <;> cases parity <;>
     simp [Tile.Construction.Family.SelectKeyedRoute.launchSpell, launchHead, bfkChars, nbChars,
       toString_string, String.toList_append,
@@ -179,11 +181,13 @@ theorem bfk_clash_bterm (k : Fin 4) (h : List Char) :
 
 theorem keyedPath (k : Fin 4) (parity : Bool) (key : Key) (p : Port) (h : List Char)
     (hh : h ∈ headsPE) :
-    ¬ (bfkChars k ++ h) <+: (Tile.Construction.Family.SelectKeyedRoute.spell k parity key p).toList := by
+    ¬ (bfkChars k ++ h) <+: (Tile.Construction.Family.SelectKeyedRoute.spell k parity key
+        p).toList := by
   by_cases hp : p = .launch
   · subst hp
     have hl := launchHead_prefix k parity key
-    change launchHead k key <+: (Tile.Construction.Family.SelectKeyedRoute.spell k parity key .launch).toList
+    change launchHead k key <+: (Tile.Construction.Family.SelectKeyedRoute.spell k parity
+        key .launch).toList
       at hl
     cases key
     · exact not_prefix_of_clash_prefix hl (by
@@ -219,7 +223,8 @@ theorem even_int_head (k : Fin 4) (l : Label) (hc : l.1 ∈ intClasses) (hn : l.
     · rename_i e he
       split at h2
       · rename_i cs hcs
-        obtain ⟨hd, hm, R, hR⟩ := headListOK_spec (Tile.Construction.Prefix.Q6ECodebook.asciiDecode_toList _ cs hcs) h2
+        obtain ⟨hd, hm, R, hR⟩ :=
+            headListOK_spec (Tile.Construction.Prefix.Q6ECodebook.asciiDecode_toList _ cs hcs) h2
         obtain ⟨ar, km, t⟩ := e
         simp only at hR
         subst hR
@@ -277,7 +282,8 @@ theorem lo_cases (c : Nat) (hc : c ∈ [91, 92, 93]) :
     ∃ D : Char, D ≠ '3' ∧ NoB ("," ++ String.singleton D ++ "]]]") ∧
       0 < ("," ++ String.singleton D ++ "]]]").utf8ByteSize ∧
       evenTemplates[c]? =
-        some (1, false, ("c43-r1-BF0" ++ P5) ++ ("{0}" ++ ("," ++ String.singleton D ++ "]]]"))) := by
+        some (1, false, ("c43-r1-BF0" ++ P5) ++ ("{0}" ++ ("," ++ String.singleton D ++
+            "]]]"))) := by
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
   rcases hc with rfl | rfl | rfl
   · exact ⟨'0', by decide, by decide, by decide, evenTemplates_91⟩

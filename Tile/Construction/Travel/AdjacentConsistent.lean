@@ -14,7 +14,8 @@ they never replace the actual next read bit by an independent choice.
 set_option autoImplicit false
 namespace Tile.Construction.Travel.AdjacentConsistent
 open Tile.ATAM Tile.Geometry
-open Tile.Construction.Passes.Out.OutgoingSource (WordVersion Engine SourcePiece RunContext NativeFrame bitRun)
+open Tile.Construction.Passes.Out.OutgoingSource (WordVersion Engine SourcePiece RunContext
+    NativeFrame bitRun)
 open Tile.Construction.Passes.Out.OutgoingSource.Dispatch (Root)
 open Tile.Construction.Passes.Out.OutgoingEnvelope (At cK mk0 wTrv)
 open Tile.Construction.Travel.Word (stageVal stageWord)
@@ -26,7 +27,8 @@ open Tile.Construction.Passes.Lift.Lift1J (Parity Ent Pt)
 theorem bitRun_output_get? {State : Type} (delta : State → Bool → Bool × State) :
     ∀ (word : List Bool) (st : State) (c : Nat),
       (bitRun delta st word).1[c]? =
-        word[c]?.map (fun b => (delta (Tile.Construction.Passes.Out.OutgoingSource.controlAt delta st word c) b).1) := by
+        word[c]?.map (fun b => (delta (Tile.Construction.Passes.Out.OutgoingSource.controlAt delta
+                                st word c) b).1) := by
   intro word
   induction word with
   | nil => intro st c; simp [bitRun]
@@ -35,17 +37,21 @@ theorem bitRun_output_get? {State : Type} (delta : State → Bool → Bool × St
     cases c with
     | zero => simp [bitRun,Tile.Construction.Passes.Out.OutgoingSource.controlAt]
     | succ c =>
-      simpa only [bitRun,List.getElem?_cons_succ,Tile.Construction.Passes.Out.OutgoingSource.controlAt,List.take_succ_cons] using
+      simpa only
+          [bitRun,List.getElem?_cons_succ,Tile.Construction.Passes.Out.OutgoingSource.controlAt,
+          List.take_succ_cons] using
         ih (delta st b).2 c
 
 /-- The read bit of the written word is exactly this station's written bit. -/
 theorem travel_output_get (w : List Bool) (mode : Tile.Construction.Travel.TrvKey.Mode)
     (c : Nat) (hc : c < w.length) :
-    (Engine.output (.travel mode) w)[c]'(by rw [Tile.Construction.Passes.Delay.Generation.output_length];exact hc) =
+    (Engine.output (.travel mode) w)[c]'(by
+        rw [Tile.Construction.Passes.Delay.Generation.output_length];exact hc) =
       Tile.Construction.Travel.TrvControl.written (Engine.stateAt (.travel mode) w c) w[c] := by
   have h := bitRun_output_get? (Engine.delta (.travel mode)) w (Engine.initial (.travel mode)) c
   change (Engine.output (.travel mode) w)[c]? =
-    w[c]?.map (fun b => Tile.Construction.Travel.TrvControl.written (Engine.stateAt (.travel mode) w c) b) at h
+    w[c]?.map (fun b => Tile.Construction.Travel.TrvControl.written
+        (Engine.stateAt (.travel mode) w c) b) at h
   have ho : c < (Engine.output (.travel mode) w).length := by
     rw [Tile.Construction.Passes.Delay.Generation.output_length]
     exact hc
@@ -78,12 +84,14 @@ theorem travel_next_eq
     (chainId bay) stage i hj hi
   change w.bits = stageWord (cK root bay) (mk0 root bay) n (chainId bay) stage i at hbits
   rw [←hbits] at hk
-  let key : Tile.Construction.Travel.TrvKey.Key := if stageVal n (chainId bay) stage-i-1 ≠ 0 then .contD else .contT
+  let key : Tile.Construction.Travel.TrvKey.Key := if stageVal n (chainId bay) stage-i-1 ≠
+      0 then .contD else .contT
   have hex : ∃ key, Tile.Construction.Travel.TrvControl.finalKey
       (Engine.finalState (.travel (modeAt (stageVal n (chainId bay) stage) i)) w.bits) =
         some (.live key) := ⟨key,hk⟩
   have hkey : hex.choose = key := by
-    exact Tile.Construction.Travel.TrvControl.FinalKey.live.inj (Option.some.inj (hex.choose_spec.symm.trans hk))
+    exact Tile.Construction.Travel.TrvControl.FinalKey.live.inj
+        (Option.some.inj (hex.choose_spec.symm.trans hk))
   simp only [Tile.Construction.Arm.Passes.passNext,Tile.Construction.Arm.Passes.passPieces,
     Tile.Construction.Arm.Passes.travelPieces,dif_pos hex,List.getLast?_append,
     List.getLast?_singleton,Option.some_or,Option.bind_some,SourcePiece.handoff,hkey] at hn
@@ -97,8 +105,10 @@ theorem travel_next_eq
   rw [hm]
   dsimp only [key] at hn
   split_ifs at hn ⊢ <;>
-    simpa only [Tile.Construction.Passes.Out.OutgoingSource.travelReceiver,Tile.Construction.Travel.TrvKey.receiver,
-      Option.some.injEq,Tile.Construction.Passes.Out.OutgoingSource.HandoffTarget.outgoing.injEq] using hn.symm
+    simpa only [Tile.Construction.Passes.Out.OutgoingSource.travelReceiver,
+        Tile.Construction.Travel.TrvKey.receiver,
+      Option.some.injEq,Tile.Construction.Passes.Out.OutgoingSource.HandoffTarget.outgoing.injEq]
+          using hn.symm
 
 /-- Fixed original shape bounds, with the actual northShift retained. -/
 private def station_bounds_check (p : Parity) (b w : Bool) : Bool :=
@@ -115,7 +125,8 @@ private theorem station_bounds_checked (p : Parity) (b w : Bool) :
 The next read is the old written bit; its written bit remains arbitrary. -/
 private def station_pair_check (p : Parity) (b w v : Bool) : Bool :=
   ((Tile.Construction.Travel.J.entsT p b w).filter fun a => decide (16 ≤ a.c.2.1)).all fun a =>
-    ((Tile.Construction.Travel.J.entsT p.flip w v).filter fun z => decide (z.c.2.1 ≤ 3)).all fun z =>
+    ((Tile.Construction.Travel.J.entsT p.flip w v).filter fun z => decide (z.c.2.1 ≤ 3)).all
+        fun z =>
       decide (a.c ≠ (z.c.1,17+z.c.2.1,z.c.2.2))
 
 private theorem station_pair_checked (p : Parity) (b w v : Bool) :
@@ -134,12 +145,15 @@ theorem station_bounds (p : Parity) (b w : Bool) (a : Ent)
 /-- At the same column the actual written/read bit coupling excludes the
 only possible upper-store versus lower-reader overlap. -/
 theorem station_pair_same_column_ne (p : Parity) (b w v : Bool) (a z : Ent)
-    (ha : a ∈ Tile.Construction.Travel.J.entsT p b w) (hz : z ∈ Tile.Construction.Travel.J.entsT p.flip w v)
+    (ha : a ∈ Tile.Construction.Travel.J.entsT p b w) (hz : z ∈
+        Tile.Construction.Travel.J.entsT p.flip w v)
     (haY : 16 ≤ a.c.2.1) (hzY : z.c.2.1 ≤ 3) :
     a.c ≠ (z.c.1,17+z.c.2.1,z.c.2.2) := by
-  have ha' : a ∈ (Tile.Construction.Travel.J.entsT p b w).filter (fun a => decide (16 ≤ a.c.2.1)) := by
+  have ha' : a ∈ (Tile.Construction.Travel.J.entsT p b w).filter
+      (fun a => decide (16 ≤ a.c.2.1)) := by
     simpa only [List.mem_filter,decide_eq_true_eq] using And.intro ha haY
-  have hz' : z ∈ (Tile.Construction.Travel.J.entsT p.flip w v).filter (fun z => decide (z.c.2.1 ≤ 3)) := by
+  have hz' : z ∈ (Tile.Construction.Travel.J.entsT p.flip w v).filter
+      (fun z => decide (z.c.2.1 ≤ 3)) := by
     simpa only [List.mem_filter,decide_eq_true_eq] using And.intro hz hzY
   have h := List.all_eq_true.mp
     (List.all_eq_true.mp (station_pair_checked p b w v) a ha') z hz'
@@ -304,7 +318,8 @@ private theorem rs_leaf_ne (ph : Phase) (delta : ℤ)
   have heY : e.c.2.1 ≤ 2 := by omega
   have ha' : a ∈ (segC ph).filter (fun a => decide (16 ≤ a.2.1)) := by
     simpa only [List.mem_filter,decide_eq_true_eq] using And.intro ha haY
-  have he' : e ∈ (Tile.Construction.Travel.J.entsT p b v).filter (fun e => decide (e.c.2.1 ≤ 2)) := by
+  have he' : e ∈ (Tile.Construction.Travel.J.entsT p b v).filter
+      (fun e => decide (e.c.2.1 ≤ 2)) := by
     simpa only [List.mem_filter,decide_eq_true_eq] using And.intro he heY
   exact (of_decide_eq_true
     ((List.all_eq_true.mp ((List.all_eq_true.mp h) a ha')) e he')) hEq
@@ -322,7 +337,8 @@ private theorem rs_head_ne (p : Parity) (b v : Bool)
   have heY : e.c.2.1 ≤ 8 := by omega
   have ha' : a ∈ (headPiece.map Prod.fst).filter (fun a => decide (16 ≤ a.2.1)) := by
     simpa only [List.mem_filter,decide_eq_true_eq] using And.intro ha haY
-  have he' : e ∈ (Tile.Construction.Travel.J.entsT p b v).filter (fun e => decide (e.c.2.1 ≤ 8)) := by
+  have he' : e ∈ (Tile.Construction.Travel.J.entsT p b v).filter
+      (fun e => decide (e.c.2.1 ≤ 8)) := by
     simpa only [List.mem_filter,decide_eq_true_eq] using And.intro he heY
   exact (of_decide_eq_true
     ((List.all_eq_true.mp ((List.all_eq_true.mp
@@ -601,9 +617,11 @@ theorem travel_SR (L : Nat) (hL : 2 ≤ L) (p : Parity) (b v : Bool)
 
 /-- Exact source projection, retaining the reset-tail head and excluding
 its prospective next LU. No parity, spelling or key is changed. -/
-theorem travel_route_cells (w : WordVersion) (p : Parity) (mode : Tile.Construction.Travel.TrvKey.Mode)
+theorem travel_route_cells (w : WordVersion) (p : Parity)
+    (mode : Tile.Construction.Travel.TrvKey.Mode)
     (key : Tile.Construction.Travel.TrvKey.Key)
-    (live : Tile.Construction.Travel.TrvControl.finalKey (Engine.finalState (.travel mode) w.bits) = some (.live key))
+    (live : Tile.Construction.Travel.TrvControl.finalKey (Engine.finalState (.travel mode) w.bits) =
+        some (.live key))
     (turn : Fin 4) :
     ((SourcePiece.travelRoute w p mode key live).moves turn).map
       (fun a => Tile.Construction.Passes.Lift.Lift1J.P3 a.1) = trvCells (w.bits.length-1) := by
@@ -612,7 +630,8 @@ theorem travel_route_cells (w : WordVersion) (p : Parity) (mode : Tile.Construct
   simp only [List.map_cons,List.map_map,Function.comp_def] at h
   change ((SourcePiece.travelRoute w p mode key live).moves turn).map
     (fun a => Tile.Construction.Passes.Lift.Lift1J.P3 a.1) = headCell (w.bits.length-1) ::
-      (Tile.Construction.Passes.Out.BtermLiftJ.bodyM (w.bits.length-1)).map (fun a => Tile.Construction.Passes.Lift.Lift1J.P3 a.1) at h
+      (Tile.Construction.Passes.Out.BtermLiftJ.bodyM (w.bits.length-1)).map
+          (fun a => Tile.Construction.Passes.Lift.Lift1J.P3 a.1) at h
   rw [Tile.Construction.Passes.Out.LiftConsistent.BtermStations.bodyM_positions] at h
   exact h
 
@@ -620,11 +639,14 @@ theorem travel_route_cells (w : WordVersion) (p : Parity) (mode : Tile.Construct
 /-- Membership retains the exact column's read/written bits or the exact
 emitted return geometry. It does not adjoin a prospective LU. -/
 private theorem travel_move_geometry (w : WordVersion) (p : Parity)
-    (mode : Tile.Construction.Travel.TrvKey.Mode) (turn : Fin 4) (a : Tile.Construction.Passes.Out.OutgoingSource.StringMove)
-    (ha : a ∈ (Tile.Construction.Arm.Passes.travelPieces w p mode).flatMap (fun P => P.moves turn)) :
+    (mode : Tile.Construction.Travel.TrvKey.Mode) (turn : Fin 4)
+        (a : Tile.Construction.Passes.Out.OutgoingSource.StringMove)
+    (ha : a ∈ (Tile.Construction.Arm.Passes.travelPieces w p mode).flatMap
+        (fun P => P.moves turn)) :
     (∃ (c : Fin w.bits.length) (e : Ent),
       e ∈ Tile.Construction.Travel.J.entsT p w.bits[c.val]
-        (Tile.Construction.Travel.TrvControl.written (Engine.stateAt (.travel mode) w.bits c.val) w.bits[c.val]) ∧
+        (Tile.Construction.Travel.TrvControl.written (Engine.stateAt (.travel mode) w.bits c.val)
+            w.bits[c.val]) ∧
       Tile.Construction.Passes.Lift.Lift1J.P3 a.1 = sx (32*(c.val:Int)) e.c) ∨
     Tile.Construction.Passes.Lift.Lift1J.P3 a.1 ∈ trvCells (w.bits.length-1) := by
   classical
@@ -638,7 +660,8 @@ private theorem travel_move_geometry (w : WordVersion) (p : Parity)
     refine ⟨c,e,he,?_⟩
     rw [←hea]
     rfl
-  · by_cases hex : ∃ key, Tile.Construction.Travel.TrvControl.finalKey (Engine.finalState (.travel mode) w.bits) =
+  · by_cases hex : ∃ key, Tile.Construction.Travel.TrvControl.finalKey
+      (Engine.finalState (.travel mode) w.bits) =
         some (.live key)
     · rw [dif_pos hex] at hP
       have hpiece := List.mem_singleton.mp hP
@@ -656,35 +679,44 @@ theorem travel_written_next_local_ne (w : WordVersion) (p : Parity)
     (mode mode' : Tile.Construction.Travel.TrvKey.Mode) (turn : Fin 4) (hL : 2 ≤ w.bits.length)
     (a b : Tile.Construction.Passes.Out.OutgoingSource.StringMove)
     (ha : a ∈ (Tile.Construction.Arm.Passes.travelPieces w p mode).flatMap (fun P => P.moves turn))
-    (hb : b ∈ (Tile.Construction.Arm.Passes.travelPieces (w.write (Engine.output (.travel mode) w.bits))
+    (hb : b ∈ (Tile.Construction.Arm.Passes.travelPieces
+        (w.write (Engine.output (.travel mode) w.bits))
       p.flip mode').flatMap (fun P => P.moves turn)) :
     a.1 ≠ Tile.Checker.TreeStock.pos 0 17 0 + b.1 := by
   intro he
-  have hpt : Tile.Construction.Passes.Lift.Lift1J.P3 a.1 = up17 (Tile.Construction.Passes.Lift.Lift1J.P3 b.1) := by
+  have hpt : Tile.Construction.Passes.Lift.Lift1J.P3 a.1 =
+      up17 (Tile.Construction.Passes.Lift.Lift1J.P3 b.1) := by
     have h := congrArg Tile.Construction.Passes.Lift.Lift1J.P3 he
-    simpa [Tile.Construction.Passes.Lift.Lift1J.P3,Tile.Checker.TreeStock.pos,Pi.add_apply,up17] using h
+    simpa [Tile.Construction.Passes.Lift.Lift1J.P3,Tile.Checker.TreeStock.pos,Pi.add_apply,up17]
+        using h
   rcases travel_move_geometry w p mode turn a ha with ⟨c,x,hx,hax⟩ | haR
-  · rcases travel_move_geometry (w.write (Engine.output (.travel mode) w.bits)) p.flip mode' turn b hb
+  · rcases travel_move_geometry (w.write (Engine.output (.travel mode) w.bits)) p.flip mode' turn b
+      hb
       with ⟨d,z,hz,hbz⟩ | hbR
     · have hcouple : c.val = d.val →
           (w.write (Engine.output (.travel mode) w.bits)).bits[d.val] =
-            Tile.Construction.Travel.TrvControl.written (Engine.stateAt (.travel mode) w.bits c.val) w.bits[c.val] := by
+            Tile.Construction.Travel.TrvControl.written (Engine.stateAt (.travel mode) w.bits c.val)
+                w.bits[c.val] := by
         intro hcd
         simpa only [WordVersion.write,←hcd] using travel_output_get w.bits mode c.val c.isLt
       rw [hax,hbz] at hpt
       exact station_pair_positions_ne p _ _ _ _ x z hx hz c.val d.val hcouple hpt
     · have hbR' : Tile.Construction.Passes.Lift.Lift1J.P3 b.1 ∈ trvCells (w.bits.length-1) := by
-        simpa only [WordVersion.write,Tile.Construction.Passes.Delay.Generation.output_length] using hbR
+        simpa only [WordVersion.write,Tile.Construction.Passes.Delay.Generation.output_length] using
+            hbR
       rw [hax] at hpt
       exact travel_SR w.bits.length hL p _ _ c.val c.isLt x hx _ hbR' hpt
-  · rcases travel_move_geometry (w.write (Engine.output (.travel mode) w.bits)) p.flip mode' turn b hb
+  · rcases travel_move_geometry (w.write (Engine.output (.travel mode) w.bits)) p.flip mode' turn b
+      hb
       with ⟨d,z,hz,hbz⟩ | hbR
     · have hd : d.val < w.bits.length := by
-        simpa only [WordVersion.write,Tile.Construction.Passes.Delay.Generation.output_length] using d.isLt
+        simpa only [WordVersion.write,Tile.Construction.Passes.Delay.Generation.output_length] using
+            d.isLt
       rw [hbz] at hpt
       exact travel_RS w.bits.length hL p.flip _ _ d.val hd z hz _ haR hpt
     · have hbR' : Tile.Construction.Passes.Lift.Lift1J.P3 b.1 ∈ trvCells (w.bits.length-1) := by
-        simpa only [WordVersion.write,Tile.Construction.Passes.Delay.Generation.output_length] using hbR
+        simpa only [WordVersion.write,Tile.Construction.Passes.Delay.Generation.output_length] using
+            hbR
       exact travel_RR w.bits.length hL _ _ haR hbR' hpt
 
 /-- The retained full-piece list gives an actual local move at a placed site. -/
@@ -730,7 +762,8 @@ theorem adjacent_sameleg_travel_positions_disjoint
   intro x hx hy
   obtain ⟨a,ha,hax⟩ := pass_position_member _ f x hx
   obtain ⟨b,hb,hbx⟩ := pass_position_member _ (f.shift (Tile.Checker.TreeStock.pos 0 17 0)) x hy
-  have hp : f.place a.1 = (f.shift (Tile.Checker.TreeStock.pos 0 17 0)).place b.1 := hax.symm.trans hbx
+  have hp : f.place a.1 = (f.shift (Tile.Checker.TreeStock.pos 0 17 0)).place b.1 :=
+      hax.symm.trans hbx
   rw [Tile.Construction.Tower.PredSeams.frame_shift_place] at hp
   apply travel_written_next_local_ne w p _ _ f.turn hL a b ha hb
   apply QuarterTurn.rotatePosition_injective (Tile.Construction.Native.QT.rhoPow f.turn.val)
@@ -753,7 +786,8 @@ theorem adjacent_sameleg_travel_positions_disjoint
 /-- Position projection of the original emitted TRAVEL pass. Metadata and
 full physical tiles remain in the source list; this projection forgets neither
 an emitted cell nor the distinction from the prospective LU. -/
-noncomputable def TravelPos (w : WordVersion) (p : Parity) (mode : Tile.Construction.Travel.TrvKey.Mode) (turn : Fin 4) :
+noncomputable def TravelPos (w : WordVersion) (p : Parity)
+    (mode : Tile.Construction.Travel.TrvKey.Mode) (turn : Fin 4) :
     List (Position 3) :=
   ((Tile.Construction.Arm.Passes.travelPieces w p mode).flatMap fun P => P.moves turn).map Prod.fst
 
@@ -777,7 +811,8 @@ theorem travel_written_next_bits_local_ne (w w' : WordVersion) (p : Parity)
     (hbits : w'.bits = Engine.output (.travel mode) w.bits)
     (a b : Tile.Construction.Passes.Out.OutgoingSource.StringMove)
     (ha : a ∈ (Tile.Construction.Arm.Passes.travelPieces w p mode).flatMap fun P => P.moves turn)
-    (hb : b ∈ (Tile.Construction.Arm.Passes.travelPieces w' p.flip mode').flatMap fun P => P.moves turn) :
+    (hb : b ∈ (Tile.Construction.Arm.Passes.travelPieces w' p.flip mode').flatMap fun P =>
+        P.moves turn) :
     a.1 ≠ Tile.Checker.TreeStock.pos 0 17 0 + b.1 := by
   have hpos : b.1 ∈ TravelPos w' p.flip mode' turn := List.mem_map_of_mem hb
   rw [travelPos_bits_congr w' (w.write (Engine.output (.travel mode) w.bits))

@@ -32,18 +32,24 @@ theorem reset_spell_prefix (p : Tile.Construction.Prefix.ProbeResetLN.Port) :
       rw [show ("c43-r1-edge[" : String) = "c43-r1-e" ++ "dge[" from rfl]
       simp only [SpellingHead.text, String.append_assoc]
   | continueIn p =>
-      refine ⟨.reset, "eset-start[" ++ Tile.Construction.Prefix.ProbeReader.paritySpell p ++ ",continue]", ?_⟩
-      change "c43-r1-reset-start[" ++ Tile.Construction.Prefix.ProbeReader.paritySpell p ++ ",continue]" = _
+      refine ⟨.reset, "eset-start[" ++ Tile.Construction.Prefix.ProbeReader.paritySpell p ++
+          ",continue]", ?_⟩
+      change "c43-r1-reset-start[" ++ Tile.Construction.Prefix.ProbeReader.paritySpell p ++
+          ",continue]" = _
       rw [show ("c43-r1-reset-start[" : String) = "c43-r1-r" ++ "eset-start[" from rfl]
       simp only [SpellingHead.text, String.append_assoc]
   | terminalIn p =>
-      refine ⟨.reset, "eset-start[" ++ Tile.Construction.Prefix.ProbeReader.paritySpell p ++ ",terminal]", ?_⟩
-      change "c43-r1-reset-start[" ++ Tile.Construction.Prefix.ProbeReader.paritySpell p ++ ",terminal]" = _
+      refine ⟨.reset, "eset-start[" ++ Tile.Construction.Prefix.ProbeReader.paritySpell p ++
+          ",terminal]", ?_⟩
+      change "c43-r1-reset-start[" ++ Tile.Construction.Prefix.ProbeReader.paritySpell p ++
+          ",terminal]" = _
       rw [show ("c43-r1-reset-start[" : String) = "c43-r1-r" ++ "eset-start[" from rfl]
       simp only [SpellingHead.text, String.append_assoc]
   | tailFork p =>
-      refine ⟨.reset, "eset-tail-fork[" ++ Tile.Construction.Prefix.ProbeReader.paritySpell p ++ "]", ?_⟩
-      change "c43-r1-reset-tail-fork[" ++ Tile.Construction.Prefix.ProbeReader.paritySpell p ++ "]" = _
+      refine ⟨.reset, "eset-tail-fork[" ++ Tile.Construction.Prefix.ProbeReader.paritySpell p ++
+          "]", ?_⟩
+      change "c43-r1-reset-tail-fork[" ++ Tile.Construction.Prefix.ProbeReader.paritySpell p ++
+          "]" = _
       rw [show ("c43-r1-reset-tail-fork[" : String) = "c43-r1-r" ++ "eset-tail-fork[" from rfl]
       simp only [SpellingHead.text, String.append_assoc]
   | lower p first =>
@@ -54,17 +60,21 @@ theorem reset_spell_prefix (p : Tile.Construction.Prefix.ProbeResetLN.Port) :
       rw [show ("c43-r1-reset-lower[" : String) = "c43-r1-r" ++ "eset-lower[" from rfl]
       simp only [SpellingHead.text, String.append_assoc]
   | westIn p =>
-      refine ⟨.reset, "eset-west-in[" ++ Tile.Construction.Prefix.ProbeReader.paritySpell p ++ "]", ?_⟩
-      change "c43-r1-reset-west-in[" ++ Tile.Construction.Prefix.ProbeReader.paritySpell p ++ "]" = _
+      refine ⟨.reset, "eset-west-in[" ++ Tile.Construction.Prefix.ProbeReader.paritySpell p ++ "]",
+          ?_⟩
+      change "c43-r1-reset-west-in[" ++ Tile.Construction.Prefix.ProbeReader.paritySpell p ++ "]" =
+          _
       rw [show ("c43-r1-reset-west-in[" : String) = "c43-r1-r" ++ "eset-west-in[" from rfl]
       simp only [SpellingHead.text, String.append_assoc]
   | arrive p =>
-      refine ⟨.reset, "eset-arrive[" ++ Tile.Construction.Prefix.ProbeReader.paritySpell p ++ "]", ?_⟩
+      refine ⟨.reset, "eset-arrive[" ++ Tile.Construction.Prefix.ProbeReader.paritySpell p ++ "]",
+          ?_⟩
       change "c43-r1-reset-arrive[" ++ Tile.Construction.Prefix.ProbeReader.paritySpell p ++ "]" = _
       rw [show ("c43-r1-reset-arrive[" : String) = "c43-r1-r" ++ "eset-arrive[" from rfl]
       simp only [SpellingHead.text, String.append_assoc]
   | upper p =>
-      refine ⟨.reset, "eset-upper[" ++ Tile.Construction.Prefix.ProbeReader.paritySpell p ++ "]", ?_⟩
+      refine ⟨.reset, "eset-upper[" ++ Tile.Construction.Prefix.ProbeReader.paritySpell p ++ "]",
+          ?_⟩
       change "c43-r1-reset-upper[" ++ Tile.Construction.Prefix.ProbeReader.paritySpell p ++ "]" = _
       rw [show ("c43-r1-reset-upper[" : String) = "c43-r1-r" ++ "eset-upper[" from rfl]
       simp only [SpellingHead.text, String.append_assoc]
@@ -91,11 +101,14 @@ theorem reset_source_faces : Tile.Construction.FrameZero.Probe.resetFamily.FaceL
   exact ⟨p, he⟩
 
 theorem reset_framed_faces (j : Fin 4) :
-    (Tile.Construction.Frames.Frozen.family j Tile.Construction.FrameZero.Probe.resetFamily).FaceLabelsIn
+    (Tile.Construction.Frames.Frozen.family j
+        Tile.Construction.FrameZero.Probe.resetFamily).FaceLabelsIn
       (fun _ s => ∃ p : Tile.Construction.Prefix.ProbeResetLN.Port,
-        Tile.Construction.Frames.Frozen.label j (Tile.Construction.Prefix.ProbeResetLN.spell p) = s) := by
+        Tile.Construction.Frames.Frozen.label j (Tile.Construction.Prefix.ProbeResetLN.spell p) =
+            s) := by
   intro i d s h
-  change (Tile.Construction.FrameZero.Probe.resetFamily.gen i _).map (Tile.Construction.Frames.Frozen.label j) = some s at h
+  change (Tile.Construction.FrameZero.Probe.resetFamily.gen i _).map
+      (Tile.Construction.Frames.Frozen.label j) = some s at h
   obtain ⟨s0, hs0, he⟩ := Option.map_eq_some_iff.mp h
   obtain ⟨p, rfl⟩ := reset_source_faces i _ s0 hs0
   exact ⟨p, he⟩

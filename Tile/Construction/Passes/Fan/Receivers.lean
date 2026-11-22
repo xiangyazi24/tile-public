@@ -1133,17 +1133,20 @@ theorem routeRoleFamily_west_fibre (p : Parity) (i : Fin 30) :
     rw [← hr] at hface ⊢
     obtain ⟨j,rfl⟩ := role_receiver_west q p i r hface
     have hm : westTile q j ∈ westFamily.fibre xp (some (.west p (westIncoming i))) :=
-      Tile.Construction.Family.Family.mem_fibre.mpr ⟨Tile.Construction.Family.Family.gen_mem_stock westFamily (q,j),hface⟩
+      Tile.Construction.Family.Family.mem_fibre.mpr ⟨Tile.Construction.Family.Family.gen_mem_stock
+          westFamily (q,j),hface⟩
     rw [west_fibre_xp] at hm
     exact hm
   · intro ht
     simp only [Finset.mem_singleton] at ht
     subst t
-    exact ⟨Tile.Construction.Family.Family.gen_mem_stock routeRoleFamily (p,.west i), by simp [westTile]⟩
+    exact ⟨Tile.Construction.Family.Family.gen_mem_stock routeRoleFamily (p,.west i), by
+        simp [westTile]⟩
 
 /-- Native station and BF launcher faces do not receive west ports. -/
 theorem canonical_west_port_fibre (p : Parity) (w : WestPort) :
-    canonicalFanFamily.fibre xp (some (.west p w)) = routeRoleFamily.fibre xp (some (.west p w)) := by
+    canonicalFanFamily.fibre xp (some (.west p w)) = routeRoleFamily.fibre xp
+        (some (.west p w)) := by
   have hs : Tile.Construction.Passes.Fan.Station.stationFamily.fibre xp
       (some (.west p w)) = ∅ := by
     ext t

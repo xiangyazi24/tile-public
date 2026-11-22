@@ -80,7 +80,8 @@ theorem localStep (S : System 3 Label)
       _ _ xp (.north (.lo p (nextState s b) 0))
     · rw [last_tile]
       simp [tile2,xp,xm]
-    · exact Tile.Construction.Passes.Fan.ReturnLoRoute.canonical_fibre p s b 0 (by cases p <;> decide)
+    · exact Tile.Construction.Passes.Fan.ReturnLoRoute.canonical_fibre p s b 0
+        (by cases p <;> decide)
   · intro e he
     by_cases hb : e = xm
     · subst e

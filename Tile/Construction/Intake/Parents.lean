@@ -25,15 +25,19 @@ namespace Tile.Construction.Intake.ForwardBoundaries
 open Tile.ATAM Tile.Geometry Tile.Simulation
 open Tile.Checker.FiniteSingletonTrace
 open Tile.Checker.TreeStock (pos xm xp ym yp zm zp)
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Intake.Chain Tile.Construction.Chain.Render
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Intake.Chain
+open Tile.Construction.Chain.Render
 open Tile.Construction.Chain.ProbeTailRouteChain (walkMovesT headA exitT)
 
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
-  Tile.Construction.Labels.Inventory.r5Inventory Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
+  Tile.Construction.Labels.Inventory.r5Inventory
+      Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
   Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
   Tile.Construction.Platform.Construction.codeData
 
@@ -97,7 +101,8 @@ theorem plain_link (hcode : code.Valid) (hseed : code.seed.length = 1)
     rw [← place_step, hp]
   · apply (GluePhysics.bond_pos_iff _ _ _).mpr
     refine ⟨Tile.Construction.Frames.Frozen.label c.turn l, ?_, ?_,
-      strength_pos (hcode := hcode) (hseed := hseed) (Tile.Construction.Frames.Frozen.label c.turn l)⟩
+      strength_pos (hcode := hcode) (hseed := hseed) (Tile.Construction.Frames.Frozen.label c.turn
+          l)⟩
     · change Tile.Construction.Frames.Frozen.tile c.turn b.2
         (Tile.Construction.Family.OwnedFrame.turnJ c.turn e) = _
       rw [Tile.Construction.Family.OwnedFrame.tile_face, hl] <;> rfl
@@ -199,7 +204,8 @@ theorem original_length (c : ReceiverContext code) :
 /-- Exact final source state, not only qdone = true. -/
 theorem original_done (c : ReceiverContext code) :
     (q6Run .head c.original.bits).2 = .done := by
-  have hn : (Tile.Construction.Prefix.ReaderWord.qrun Tile.Construction.Prefix.Q6serGen.qInitial c.original.bits).2 =
+  have hn : (Tile.Construction.Prefix.ReaderWord.qrun Tile.Construction.Prefix.Q6serGen.qInitial
+      c.original.bits).2 =
       Tile.Construction.Prefix.Q6serGen.QState.q_DONE_15_0_p := by
     rw [c.word_eq]
     unfold Tile.Construction.Prefix.ReaderChainJoin.DeliveredInput.word
@@ -213,7 +219,8 @@ theorem original_done (c : ReceiverContext code) :
     (q6Run_sourceState Tile.Construction.Prefix.Q6serGen.qInitial c.original.bits)
   change (q6Run .head c.original.bits).2 =
     Tile.Construction.Prefix.Q6serGen.sourceState
-      (Tile.Construction.Prefix.ReaderWord.qrun Tile.Construction.Prefix.Q6serGen.qInitial c.original.bits).2 at h
+      (Tile.Construction.Prefix.ReaderWord.qrun Tile.Construction.Prefix.Q6serGen.qInitial
+          c.original.bits).2 at h
   rw [hn] at h
   exact h
 
@@ -249,7 +256,8 @@ theorem q6_last_of_snoc (hcode : code.Valid) (hseed : code.seed.length = 1)
     List.getLast?_map,
     word_snoc_last (simulator code hcode hseed) pre 0 .head bit]
   <;> simp only [Nat.zero_add, Option.map_some,
-    Tile.Construction.Intake.Chain.frame, Tile.Construction.Passes.Lift.SemanticWord.last, plainImage, q6Last]
+    Tile.Construction.Intake.Chain.frame, Tile.Construction.Passes.Lift.SemanticWord.last,
+        plainImage, q6Last]
 
 private theorem q6_chain_source_seam (C : ℕ) (pre : List Bool) (bit : Bool)
     (hlen : pre.length = C + 1)
@@ -337,8 +345,10 @@ theorem probe_zero_head (hcode : code.Valid) (hseed : code.seed.length = 1)
     rw [Position.translate_apply, Position.translate_apply,
       Tile.Construction.Passes.Driver.Driver.origin_apply]
     fin_cases axis <;>
-      simp [D, Tile.Construction.Prefix.ProbeTailDrivers.rowDriverS, Tile.Construction.Passes.Driver.Driver.offset,
-        Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS, Tile.Construction.Probe.RowFrame.rowOffset,
+      simp [D, Tile.Construction.Prefix.ProbeTailDrivers.rowDriverS,
+          Tile.Construction.Passes.Driver.Driver.offset,
+        Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS,
+            Tile.Construction.Probe.RowFrame.rowOffset,
         Tile.Construction.Probe.RowFrame.rowParity, w, pos] <;> ring
   have ht : pl.tile = (p5Image c (exitT c.C c.M)).2 := by
     change Tile.Construction.Prefix.ProbeTailDrivers.luS c.side .even .head =
@@ -386,13 +396,18 @@ end Tile.Construction.Intake.ForwardBoundaries
 
 namespace Tile.Construction.Intake.Parents
 open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Intake.Chain Tile.Construction.Progress.CaseHeadNoClaim
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Intake.Chain
+open Tile.Construction.Progress.CaseHeadNoClaim
 open Tile.Construction.Prefix.ProbeState (State step)
 noncomputable section
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 /-- Serial nonempty blocks join through their actual last and first moves. -/
 theorem chain_flatMap_succ {α : Type} {R : α → α → Prop} :
     ∀ (n : Nat) (g : Fin (n + 1) → List α),
@@ -447,7 +462,8 @@ theorem context_row_done (c : ReceiverContext code) (k : Nat) (hk : k ≤ c.heig
     have hl := Tile.Construction.Probe.Word.rowWord_length c.fields.ds k
     rw [he] at hl
     exact c.fields.digits_nonempty (List.length_eq_zero_iff.mp hl.symm)
-  have h := Tile.Construction.Probe.ForwardChain.lastPair_probeWord (Tile.Construction.Probe.Word.rowWord c.fields.ds k) hne
+  have h := Tile.Construction.Probe.ForwardChain.lastPair_probeWord
+      (Tile.Construction.Probe.Word.rowWord c.fields.ds k) hne
   change (step (Tile.Construction.Probe.ForwardChain.lastPair .head true (c.probeWord k).tail).1
     (Tile.Construction.Probe.ForwardChain.lastPair .head true (c.probeWord k).tail).2).2 = _ at h
   have hv := Tile.Construction.Probe.Word.rowWord_val c.fields.ds k (by
@@ -456,14 +472,17 @@ theorem context_row_done (c : ReceiverContext code) (k : Nat) (hk : k ≤ c.heig
   rw [Tile.Construction.Intake.Sites.height_val c] at hv
   by_cases hlt : k < c.height
   · rw [if_pos hlt]
-    have hb : (Tile.Construction.Probe.Word.decr true (Tile.Construction.Probe.Word.rowWord c.fields.ds k)).2 = false := by
-      cases hb : (Tile.Construction.Probe.Word.decr true (Tile.Construction.Probe.Word.rowWord c.fields.ds k)).2
+    have hb : (Tile.Construction.Probe.Word.decr true (Tile.Construction.Probe.Word.rowWord
+        c.fields.ds k)).2 = false := by
+      cases hb : (Tile.Construction.Probe.Word.decr true
+          (Tile.Construction.Probe.Word.rowWord c.fields.ds k)).2
       · rfl
       · have hz := (Tile.Construction.Probe.Word.borrow_iff_zero _).mp hb
         omega
     exact h.trans (congrArg State.done hb)
   · rw [if_neg hlt]
-    have hb : (Tile.Construction.Probe.Word.decr true (Tile.Construction.Probe.Word.rowWord c.fields.ds k)).2 = true :=
+    have hb : (Tile.Construction.Probe.Word.decr true (Tile.Construction.Probe.Word.rowWord
+        c.fields.ds k)).2 = true :=
       (Tile.Construction.Probe.Word.borrow_iff_zero _).mpr (by omega)
     exact h.trans (congrArg State.done hb)
 
@@ -471,45 +490,57 @@ theorem context_row_done (c : ReceiverContext code) (k : Nat) (hk : k ≤ c.heig
 def probeFirst (c : ReceiverContext code) (k : Nat) : PhysicalMove 3 String :=
   (c.place (Position.translate
     (Position.translate (Tile.Construction.Probe.RowFrame.rowOffset c.C c.M c.fields.ds k)
-      ((Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS c.side (Tile.Construction.Probe.RowFrame.rowParity k)).origin
+      ((Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS c.side
+          (Tile.Construction.Probe.RowFrame.rowParity k)).origin
         (Tile.Construction.Probe.RowFrame.probeTail c.fields.ds k).length))
     (Tile.Checker.TreeStock.pos (-1) 1 1)),
-    Tile.Construction.Prefix.ProbeTailDrivers.luS c.side (Tile.Construction.Probe.RowFrame.rowParity k) .head)
+    Tile.Construction.Prefix.ProbeTailDrivers.luS c.side
+        (Tile.Construction.Probe.RowFrame.rowParity k) .head)
 
 def probeLast (c : ReceiverContext code) (k : Nat) : PhysicalMove 3 String :=
-  Tile.Construction.Probe.ForwardChain.placedMove c (Tile.Construction.Probe.RowFrame.rowOffset c.C c.M c.fields.ds k)
+  Tile.Construction.Probe.ForwardChain.placedMove c (Tile.Construction.Probe.RowFrame.rowOffset c.C
+      c.M c.fields.ds k)
     (Tile.Checker.TreeStock.pos 31 1 0,
-      Tile.Construction.Prefix.ProbeStation.forkTile (Tile.Construction.Prefix.ProbeTailDrivers.bitOf (Tile.Construction.Probe.RowFrame.rowParity k))
+      Tile.Construction.Prefix.ProbeStation.forkTile
+          (Tile.Construction.Prefix.ProbeTailDrivers.bitOf
+          (Tile.Construction.Probe.RowFrame.rowParity k))
         (Tile.Construction.Probe.ForwardChain.lastPair .head true (c.probeWord k).tail).1
         (Tile.Construction.Probe.ForwardChain.lastPair .head true (c.probeWord k).tail).2)
 
 def resetFirst (c : ReceiverContext code) (k : Nat) : PhysicalMove 3 String :=
-  Tile.Construction.Reset.ForwardChain.placedSourceMove c (Tile.Construction.Probe.RowFrame.rowOffset c.C c.M c.fields.ds k)
-    (Tile.Construction.Reset.TailHead.tailSourceMove (Tile.Construction.Probe.RowFrame.rowParity k) 0)
+  Tile.Construction.Reset.ForwardChain.placedSourceMove c
+      (Tile.Construction.Probe.RowFrame.rowOffset c.C c.M c.fields.ds k)
+    (Tile.Construction.Reset.TailHead.tailSourceMove (Tile.Construction.Probe.RowFrame.rowParity k)
+        0)
 
 def resetLast (c : ReceiverContext code) (k : Nat) : PhysicalMove 3 String :=
   Tile.Construction.Reset.ForwardChain.placedSourceMove c (Position.translate
     (Tile.Construction.Probe.RowFrame.rowOffset c.C c.M c.fields.ds k)
     (Tile.Construction.Chain.Chain.cellPos (Tile.Construction.Chain.Chain.col
       (-((Tile.Construction.Probe.RowFrame.probeTail c.fields.ds k).length : Int)))))
-    (Tile.Construction.Reset.TailHead.headSourceMove (Tile.Construction.Probe.RowFrame.rowParity k) (Fin.last 50))
+    (Tile.Construction.Reset.TailHead.headSourceMove (Tile.Construction.Probe.RowFrame.rowParity k)
+        (Fin.last 50))
 
 theorem context_probe_eq (c : ReceiverContext code) (row : Fin (c.height + 1)) :
     c.probeMoves hcode hseed row =
-      ((Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS c.side (Tile.Construction.Probe.RowFrame.rowParity row.val)).passSchedule
+      ((Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS c.side
+          (Tile.Construction.Probe.RowFrame.rowParity row.val)).passSchedule
         (simulator code hcode hseed) .head (c.probeWord row.val)).map
           (Tile.Construction.Probe.ForwardChain.placedPlacement c
             (Tile.Construction.Probe.RowFrame.rowOffset c.C c.M c.fields.ds row.val)) := by
   unfold ReceiverContext.probeMoves Tile.Construction.Prefix.ProbeTailDrivers.rowDriverS
   rw [Tile.Construction.Reset.ForwardChain.offset_passSchedule (S := simulator code hcode hseed)
-    (Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS c.side (Tile.Construction.Probe.RowFrame.rowParity row.val))
-    (Tile.Construction.Probe.RowFrame.rowOffset c.C c.M c.fields.ds row.val) .head (c.probeWord row.val), List.map_map]
+    (Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS c.side
+        (Tile.Construction.Probe.RowFrame.rowParity row.val))
+    (Tile.Construction.Probe.RowFrame.rowOffset c.C c.M c.fields.ds row.val) .head
+        (c.probeWord row.val), List.map_map]
   rfl
 
 theorem context_probe_head (c : ReceiverContext code) (row : Fin (c.height + 1)) :
     (c.probeMoves hcode hseed row).head? = some (probeFirst c row.val) := by
   rw [context_probe_eq]
-  have he : c.probeWord row.val = true :: Tile.Construction.Probe.RowFrame.probeTail c.fields.ds row.val := rfl
+  have he : c.probeWord row.val = true :: Tile.Construction.Probe.RowFrame.probeTail c.fields.ds
+      row.val := rfl
   rw [he, Tile.Construction.Probe.ForwardChain.probe_pass_head]
   rfl
 
@@ -523,7 +554,8 @@ theorem context_probe_last (c : ReceiverContext code) (row : Fin (c.height + 1))
 theorem context_reset_eq (c : ReceiverContext code) (row : Fin c.height) :
     c.resetMoves hcode hseed row =
       (Tile.Construction.Prefix.ProbeTailDrivers.resetScheduleS (simulator code hcode hseed) c.side
-        (Tile.Construction.Probe.RowFrame.rowParity row.val) (Tile.Construction.Probe.RowFrame.probeTail c.fields.ds row.val).length).map
+        (Tile.Construction.Probe.RowFrame.rowParity row.val)
+            (Tile.Construction.Probe.RowFrame.probeTail c.fields.ds row.val).length).map
           (Tile.Construction.Reset.ForwardChain.lanePlacement c
             (Tile.Construction.Probe.RowFrame.rowOffset c.C c.M c.fields.ds row.val)) := by
   unfold ReceiverContext.resetMoves Tile.Construction.Prefix.ProbeTailDrivers.resetScheduleAtS
@@ -626,7 +658,8 @@ theorem intake_script_split (c : ReceiverContext code) :
     intakeScript hcode hseed c =
       ((List.finRange c.original.bits.length).flatMap (fun col => c.q6Moves col)) ++
         c.chainMoves ++
-        ((List.range (c.height + 1)).flatMap (Tile.Construction.Intake.Sites.rowMoves hcode hseed c)) ++
+        ((List.range (c.height + 1)).flatMap (Tile.Construction.Intake.Sites.rowMoves hcode hseed
+            c)) ++
         apexTail (hcode := hcode) (hseed := hseed) c := by
   unfold intakeScript
   rw [Tile.Construction.Intake.Sites.intakeRoles_eq]
@@ -647,30 +680,38 @@ theorem probe_first_succ (c : ReceiverContext code) (k : Nat) :
         (Tile.Construction.Chain.Chain.cellPos (Tile.Construction.Chain.Chain.col
           (-((Tile.Construction.Probe.RowFrame.probeTail c.fields.ds k).length : Int)))))
         (Tile.Checker.TreeStock.pos (-1) 18 1)),
-        Tile.Construction.Prefix.ProbeTailDrivers.luS c.side (Tile.Construction.Probe.RowFrame.rowParity k).flip .head) := by
+        Tile.Construction.Prefix.ProbeTailDrivers.luS c.side
+            (Tile.Construction.Probe.RowFrame.rowParity k).flip .head) := by
   apply Prod.ext
   · change c.place (Position.translate
       (Position.translate (Tile.Construction.Probe.RowFrame.rowOffset c.C c.M c.fields.ds (k + 1))
-        ((Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS c.side (Tile.Construction.Probe.RowFrame.rowParity (k + 1))).origin
+        ((Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS c.side
+            (Tile.Construction.Probe.RowFrame.rowParity (k + 1))).origin
           (Tile.Construction.Probe.RowFrame.probeTail c.fields.ds (k + 1)).length)) _) = _
-    rw [Tile.Construction.Probe.RowFrame.rowOffset_succ, Tile.Construction.Probe.RowFrame.probeTail_length_succ]
+    rw [Tile.Construction.Probe.RowFrame.rowOffset_succ,
+        Tile.Construction.Probe.RowFrame.probeTail_length_succ]
     congr 1
     funext a
     simp only [Position.translate_apply]
     rw [Tile.Construction.Passes.Driver.Driver.origin_apply]
-    fin_cases a <;> dsimp [Position.translate, Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS,
-      Tile.Construction.Chain.Chain.cellPos, Tile.Construction.Chain.Chain.col, Tile.Checker.TreeStock.pos] <;> ring
-  · change Tile.Construction.Prefix.ProbeTailDrivers.luS c.side (Tile.Construction.Probe.RowFrame.rowParity (k + 1)) .head = _
+    fin_cases a <;> dsimp
+                        [Position.translate, Tile.Construction.Prefix.ProbeTailDrivers.probeDriverS,
+      Tile.Construction.Chain.Chain.cellPos, Tile.Construction.Chain.Chain.col,
+          Tile.Checker.TreeStock.pos] <;> ring
+  · change Tile.Construction.Prefix.ProbeTailDrivers.luS c.side
+      (Tile.Construction.Probe.RowFrame.rowParity (k + 1)) .head = _
     rw [Tile.Construction.Probe.RowFrame.rowParity_succ]
 
 
 /-- The terminal row's actual exit is the first APEX site and full tile. -/
 theorem apex_zero_eq (c : ReceiverContext code) :
     (ReceiverRole.apex 0 : ReceiverRole hcode hseed c).move =
-      (c.place (Position.translate (Tile.Construction.Probe.RowFrame.rowOffset c.C c.M c.fields.ds c.height)
+      (c.place (Position.translate (Tile.Construction.Probe.RowFrame.rowOffset c.C c.M c.fields.ds
+          c.height)
         (Tile.Checker.TreeStock.pos 31 2 0)),
         Tile.Construction.Intake.TailConcrete.apexTile c.side
-          (Tile.Construction.Prefix.ProbeTailDrivers.bitOf (Tile.Construction.Probe.RowFrame.rowParity c.height)) 0) := by
+          (Tile.Construction.Prefix.ProbeTailDrivers.bitOf
+              (Tile.Construction.Probe.RowFrame.rowParity c.height)) 0) := by
   apply Prod.ext
   · rw [Tile.Construction.Intake.OwnIntakeRet.apex_lane]
     congr 1
@@ -685,10 +726,12 @@ theorem apex_zero_eq (c : ReceiverContext code) :
       change (receiverHeight code.tiles.length : Int) = _
       rw [Tile.Construction.Intake.ReceiverCube.receiverHeight_eq]
       rfl
-    have hN := Tile.Construction.Probe.RowFrame.tail_length_of_coupling c.M c.fields.ds c.fields.probe_length c.height
+    have hN := Tile.Construction.Probe.RowFrame.tail_length_of_coupling c.M c.fields.ds
+        c.fields.probe_length c.height
     funext a
     fin_cases a <;> simp [Tile.Construction.Probe.RowFrame.rowOffset, Position.translate_apply,
-      Tile.Checker.TreeStock.pos, Tile.Construction.Intake.TailConcrete.apexOff, hN] <;> push_cast <;> omega
+      Tile.Checker.TreeStock.pos, Tile.Construction.Intake.TailConcrete.apexOff,
+          hN] <;> push_cast <;> omega
   · rfl
 
 
@@ -700,7 +743,8 @@ def rowBlock (c : ReceiverContext code) (row : Fin (c.height + 1)) :
 theorem row_block_eq (c : ReceiverContext code) (row : Fin (c.height + 1)) :
     rowBlock (hcode := hcode) (hseed := hseed) c row =
       Tile.Construction.Intake.Sites.rowMoves hcode hseed c row.val := by
-  unfold rowBlock Tile.Construction.Intake.Sites.rowMoves ReceiverContext.probeMoves ReceiverContext.resetMoves
+  unfold rowBlock Tile.Construction.Intake.Sites.rowMoves ReceiverContext.probeMoves
+      ReceiverContext.resetMoves
   split_ifs <;> rfl
 
 theorem row_block_head (c : ReceiverContext code) (row : Fin (c.height + 1)) :
@@ -722,7 +766,8 @@ theorem row_block_last_final (c : ReceiverContext code) :
 
 theorem row_blocks_eq (c : ReceiverContext code) :
     (List.finRange (c.height + 1)).flatMap (rowBlock (hcode := hcode) (hseed := hseed) c) =
-      (List.range (c.height + 1)).flatMap (Tile.Construction.Intake.Sites.rowMoves hcode hseed c) := by
+      (List.range (c.height + 1)).flatMap (Tile.Construction.Intake.Sites.rowMoves hcode hseed
+          c) := by
   calc
     _ = (List.finRange (c.height + 1)).flatMap
         (fun row => Tile.Construction.Intake.Sites.rowMoves hcode hseed c row.val) := by
@@ -738,7 +783,8 @@ theorem probe_to_reset (c : ReceiverContext code) (k : Nat) (hk : k < c.height) 
   have hq := context_row_done c k (Nat.le_of_lt hk)
   rw [if_pos hk] at hq
   exact Tile.Construction.Reset.ProbeResetSeams.done_false_to_tail c
-    (Tile.Construction.Probe.RowFrame.rowOffset c.C c.M c.fields.ds k) (Tile.Construction.Probe.RowFrame.rowParity k)
+    (Tile.Construction.Probe.RowFrame.rowOffset c.C c.M c.fields.ds k)
+        (Tile.Construction.Probe.RowFrame.rowParity k)
     (Tile.Construction.Probe.ForwardChain.lastPair .head true (c.probeWord k).tail).1
     (Tile.Construction.Probe.ForwardChain.lastPair .head true (c.probeWord k).tail).2 hq
 
@@ -758,13 +804,15 @@ theorem probe_to_apex (c : ReceiverContext code) :
   rw [if_neg (Nat.lt_irrefl _)] at hq
   rw [apex_zero_eq]
   exact Tile.Construction.Reset.ProbeResetSeams.done_true_to_apex c
-    (Tile.Construction.Probe.RowFrame.rowOffset c.C c.M c.fields.ds c.height) (Tile.Construction.Probe.RowFrame.rowParity c.height)
+    (Tile.Construction.Probe.RowFrame.rowOffset c.C c.M c.fields.ds c.height)
+        (Tile.Construction.Probe.RowFrame.rowParity c.height)
     (Tile.Construction.Probe.ForwardChain.lastPair .head true (c.probeWord c.height).tail).1
     (Tile.Construction.Probe.ForwardChain.lastPair .head true (c.probeWord c.height).tail).2 hq
 
 private theorem intake_chain_of_parts (c : ReceiverContext code)
     (hstart : ∃ a b,
-      ((List.finRange c.original.bits.length).flatMap (fun col => c.q6Moves col)).getLast? = some a ∧
+      ((List.finRange c.original.bits.length).flatMap (fun col => c.q6Moves col)).getLast? =
+          some a ∧
       c.chainMoves.head? = some b ∧ Link hcode hseed a b)
     (hnext : ∃ a, c.chainMoves.getLast? = some a ∧ Link hcode hseed a (probeFirst c 0))
     (hreset : ∀ k, k < c.height → Link hcode hseed (probeLast c k) (resetFirst c k))

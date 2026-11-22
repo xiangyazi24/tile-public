@@ -26,7 +26,8 @@ namespace Tile.Construction.Head.EvenHeadPrefixEven
 open Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
 open Tile.Construction.Head.EvenHeadStation
 
-attribute [local irreducible] Tile.Construction.Family.Family.stock Tile.Construction.Family.Inventory.stock
+attribute [local irreducible] Tile.Construction.Family.Family.stock
+    Tile.Construction.Family.Inventory.stock
 
 private theorem fibre_empty_of_no_query (F : Tile.Construction.Family.Family String)
     (h : ∀ (t : PhysicalTile 3 String), t ∈ F.stock → t xm ≠ some query) :
@@ -53,7 +54,8 @@ theorem probe_reset_fibre_empty :
 /-- Exact full local receiver fibre, including every actual source summand. -/
 theorem sourceBase_fibre :
     Tile.Construction.Prefix.Lo3PrefixEven.sourceBase.fibre xm (some query) = {receiver} := by
-  simp only [Tile.Construction.Prefix.Lo3PrefixEven.sourceBase, Tile.Construction.Family.Family.fibre_union,
+  simp only [Tile.Construction.Prefix.Lo3PrefixEven.sourceBase,
+      Tile.Construction.Family.Family.fibre_union,
     station_fibre, seal_fibre_empty, probe_station_fibre_empty,
     probe_reset_fibre_empty, Finset.union_empty]
 

@@ -92,7 +92,8 @@ theorem direction_ne_opposite (d : Direction 3) : d ≠ d.opposite := by
 /-- A geometric neighbour equation is one of the six coordinate unit steps.
 Only the six direction constructors are split, independently of any path. -/
 private theorem unitStep_of_nbr (a b : Pt) (e : Direction 3)
-    (h : nbr (Tile.Construction.Prefix.ProbeTailRoutePt.cp a) e = Tile.Construction.Prefix.ProbeTailRoutePt.cp b) : UnitStep a b := by
+    (h : nbr (Tile.Construction.Prefix.ProbeTailRoutePt.cp a) e =
+        Tile.Construction.Prefix.ProbeTailRoutePt.cp b) : UnitStep a b := by
   have hx := congrFun h 0
   have hy := congrFun h 1
   have hz := congrFun h 2
@@ -116,7 +117,8 @@ private theorem unit_next_of_extended_chain (xs : List Pt) (a z : Pt)
       ((a :: (xs ++ [z]))[i+1]'(by simp; omega)))
       (toward ((a :: (xs ++ [z]))[i+1]'(by simp; omega))
         ((a :: (xs ++ [z]))[i+1+1]'(by simp; omega))) =
-      Tile.Construction.Prefix.ProbeTailRoutePt.cp ((a :: (xs ++ [z]))[i+1+1]'(by simp; omega)) := h.geometry
+      Tile.Construction.Prefix.ProbeTailRoutePt.cp ((a :: (xs ++ [z]))[i+1+1]'(by simp; omega)) :=
+          h.geometry
   have hu := unitStep_of_nbr _ _ _ hg
   simpa only [List.getElem_cons_succ,
     List.getElem_append_left (show i < xs.length by omega),
@@ -139,7 +141,8 @@ theorem seal_unit_next (p : Tile.Construction.Prefix.SealLN.Phase) (i : ℕ)
     (h : i + 1 < (Tile.Construction.Prefix.SealLN.points p).length) :
     UnitStep ((Tile.Construction.Prefix.SealLN.points p)[i]'(by omega))
       (Tile.Construction.Prefix.SealLN.points p)[i + 1] :=
-  unit_next_of_extended_chain _ _ _ (Tile.Construction.Prefix.ProbeTailSealGeometry.extended_chain p) i h
+  unit_next_of_extended_chain _ _ _ (Tile.Construction.Prefix.ProbeTailSealGeometry.extended_chain
+      p) i h
 
 /-- Consecutive reset roles have opposite output/input faces. -/
 theorem rInF_succ (p : ResetPhase) (i : Fin (points p).length)
@@ -458,7 +461,8 @@ private theorem cap_output_target
 
 /-- Output of an unpatched seal serial role. -/
 private theorem seal_serial_output_target
-    (p : Tile.Construction.Prefix.SealLN.Phase) (i : Fin (Tile.Construction.Prefix.SealLN.points p).length)
+    (p : Tile.Construction.Prefix.SealLN.Phase) (i : Fin
+        (Tile.Construction.Prefix.SealLN.points p).length)
     (hp : p = .west ∨ p = .head) :
     ∃ q, recv (sOutW p i) = some q ∧ nodeInW q = sOutW p i ∧
       nodeInF q = (sOutF p i).opposite := by

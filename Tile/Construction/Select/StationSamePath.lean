@@ -19,24 +19,33 @@ delivery prefix `pre sel bay fork`:
   choice slot `(0,-1,0)`), hence IS `sel.take` (`occurrence_eq_of_position`);
 * `later_row_eq`: a station of a later column has the row of the continuation's column trace
   `colTrace sel.exit c`: its TAKE-column ancestor (`column_ancestor_trace`) gives the TAKE
-  prefix, and `Tile.Construction.Select.PostTakeOutput.post_take_unique` fixes first the written prefix
-  and control, then (one keyed step further) the written bit;
+  prefix, and `Tile.Construction.Select.PostTakeOutput.post_take_unique` fixes first the written
+  prefix and control, then (one keyed step further) the written bit;
 * `post_take_mem_pre`: the move is in `takeRest sel` (TAKE column, slot `> 8`) or in
   `laterStations sel` (later column).
 -/
 set_option autoImplicit false
 namespace Tile.Construction.Select.StationSamePath
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Invariant.ParentPresent Tile.Construction.Invariant.SourceAncestry
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Invariant.ParentPresent
+open Tile.Construction.Invariant.SourceAncestry
 open Tile.Construction.Passes.Out.OutgoingSource (WordVersion EntryRef cbpData CbpColumn)
-open Tile.Construction.Select.PrefixEffect (EffectPath OutputPath namedTakeB effectPath_of_outputPath)
+open Tile.Construction.Select.PrefixEffect (EffectPath OutputPath namedTakeB
+    effectPath_of_outputPath)
 noncomputable section
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 variable {G : (simulator code hcode hseed).State} {alpha : (code.system hcode).State}
 
@@ -52,23 +61,29 @@ theorem mem_drop_of_getElem {α : Type} (l : List α) (i j : ℕ) (hj : j < l.le
 /-- A station's move is the entry at its slot of its own placed raw station. -/
 theorem mem_placed_station (r : SelectStationRole) (i : ℕ) (hi : i ≤ r.slot.val) :
     (r.position, r.tile) ∈ Tile.Construction.Intake.DeliveryMoves.placed r.frame
-      ((Tile.Construction.Intake.DeliveryMoves.stationRaw r.side r.odd r.word.bits.length r.column.val
+      ((Tile.Construction.Intake.DeliveryMoves.stationRaw r.side r.odd r.word.bits.length
+          r.column.val
         r.trace.row).drop i) := by
   have hlen : r.slot.val < (Tile.Construction.Intake.DeliveryMoves.placed r.frame
-      (Tile.Construction.Intake.DeliveryMoves.stationRaw r.side r.odd r.word.bits.length r.column.val
+      (Tile.Construction.Intake.DeliveryMoves.stationRaw r.side r.odd r.word.bits.length
+          r.column.val
         r.trace.row)).length := by
-    simp only [Tile.Construction.Intake.DeliveryMoves.placed, Tile.Construction.Intake.DeliveryMoves.stationRaw, List.length_map]
+    simp only [Tile.Construction.Intake.DeliveryMoves.placed,
+        Tile.Construction.Intake.DeliveryMoves.stationRaw, List.length_map]
     exact r.slot.isLt
   have h := mem_drop_of_getElem _ i r.slot.val hlen hi
   have e : Tile.Construction.Intake.DeliveryMoves.placed r.frame
-      ((Tile.Construction.Intake.DeliveryMoves.stationRaw r.side r.odd r.word.bits.length r.column.val
+      ((Tile.Construction.Intake.DeliveryMoves.stationRaw r.side r.odd r.word.bits.length
+          r.column.val
         r.trace.row).drop i) = (Tile.Construction.Intake.DeliveryMoves.placed r.frame
-      (Tile.Construction.Intake.DeliveryMoves.stationRaw r.side r.odd r.word.bits.length r.column.val
+      (Tile.Construction.Intake.DeliveryMoves.stationRaw r.side r.odd r.word.bits.length
+          r.column.val
         r.trace.row)).drop i := by
     unfold Tile.Construction.Intake.DeliveryMoves.placed; simp [List.map_drop]
   rw [e]
   convert h using 1
-  simp only [Tile.Construction.Intake.DeliveryMoves.placed, Tile.Construction.Intake.DeliveryMoves.stationRaw, List.getElem_map]
+  simp only [Tile.Construction.Intake.DeliveryMoves.placed,
+      Tile.Construction.Intake.DeliveryMoves.stationRaw, List.getElem_map]
   rfl
 
 /-! ## 2. The same receiver context -/
@@ -100,7 +115,8 @@ theorem station_script (cert : LineageCertificate code hcode hseed G alpha)
       _ = sel.role.word.sender := (congrArg WordVersion.sender hwordP).symm
       _ = x := hsenderP
   have hctx : ctxA = ctxP :=
-    Tile.Construction.Intake.ProspectiveWordCoupling.claim_context_unique_any cert.ancestry hclaimA hclaimP
+    Tile.Construction.Intake.ProspectiveWordCoupling.claim_context_unique_any cert.ancestry hclaimA
+        hclaimP
       (hrA.trans hrP.symm)
   subst hctx
   exact ⟨hwordA.trans hwordP.symm, hsideA.trans hsideP.symm, hoddA,
@@ -112,7 +128,8 @@ theorem station_script (cert : LineageCertificate code hcode hseed G alpha)
 theorem slot8_localPosition (r : SelectStationRole) (hodd : r.odd = false)
     (hb : r.trace.row.b = false) (h8 : r.slot.val = 8) :
     r.station.localPosition = Tile.Construction.Select.Select.pos 0 (-1) 0 := by
-  have hget := Tile.Construction.Return.Take.slot_eight r.side r.odd r.trace.row.b r.trace.row.bp hodd hb
+  have hget := Tile.Construction.Return.Take.slot_eight r.side r.odd r.trace.row.b r.trace.row.bp
+      hodd hb
   have h : ((cbpData r.side r.odd).slots r.trace.row.b r.trace.row.bp)[r.slot.val]? =
       some ((Tile.Construction.Select.Select.pos 0 (-1) 0,
         Tile.Construction.Native.SelectClassifier.commitKind r.side false r.trace.row.bp,
@@ -124,8 +141,10 @@ theorem slot8_localPosition (r : SelectStationRole) (hodd : r.odd = false)
 
 theorem take_read_zero {cert : LineageCertificate code hcode hseed G alpha}
     {x : Position 2} {u : TileType 2 (GluePort code.Label)}
-    (sel : Tile.Construction.Intake.SourceSelection.SourceSelection cert x u) : sel.role.trace.row.b = false := by
-  obtain ⟨-, -, -, -, hb, -, -⟩ := Tile.Construction.Take.PrimeRecognition.namedTake_names _ _ _ _ sel.is_take.2
+    (sel : Tile.Construction.Intake.SourceSelection.SourceSelection cert x u) :
+        sel.role.trace.row.b = false := by
+  obtain ⟨-, -, -, -, hb, -, -⟩ := Tile.Construction.Take.PrimeRecognition.namedTake_names _ _ _ _
+      sel.is_take.2
   exact hb
 
 /-- **A station of the TAKE column at slot `≥ 8` has the TAKE's row and written prefix.** -/
@@ -200,7 +219,8 @@ theorem take_effect {cert : LineageCertificate code hcode hseed G alpha}
   have hstep : EffectPath (cbpData sel.role.side sel.role.odd) namedTakeB
       sel.role.trace.state [sel.role.word.bits[sel.role.column.val]'sel.role.column.isLt]
       [sel.role.trace.row.bp]
-      [namedTakeB sel.role.trace.state (sel.role.word.bits[sel.role.column.val]'sel.role.column.isLt)
+      [namedTakeB sel.role.trace.state
+          (sel.role.word.bits[sel.role.column.val]'sel.role.column.isLt)
         sel.role.trace.row.bp sel.role.trace.row.t] sel.role.trace.row.t :=
     .cons _ _ [] [] [] _ sel.role.trace.row sel.role.trace.row_mem sel.role.trace.source_eq
       sel.role.trace.read_eq (Tile.Construction.Select.Tail.take_keyed sel) (.nil _)
@@ -218,7 +238,8 @@ theorem later_row_eq (cert : LineageCertificate code hcode hseed G alpha)
     {x : Position 2} {u : TileType 2 (GluePort code.Label)}
     (sel : Tile.Construction.Intake.SourceSelection.SourceSelection cert x u)
     (col : Fin sel.role.word.bits.length)
-    (tr : Tile.Construction.Prefix.Source.SelectColumn sel.role.side sel.role.odd sel.role.word.bits col)
+    (tr : Tile.Construction.Prefix.Source.SelectColumn sel.role.side sel.role.odd sel.role.word.bits
+        col)
     (hcol : sel.role.column.val < col.val)
     (hT : sel.role.trace.writtenPrefix ++ [sel.role.trace.row.bp] <+: tr.writtenPrefix) :
     tr.row = (Tile.Construction.Select.Tail.colTrace sel.exit col.val col.isLt).row := by
@@ -226,57 +247,83 @@ theorem later_row_eq (cert : LineageCertificate code hcode hseed G alpha)
   have hW := Tile.Construction.Select.Tail.sel_wf sel
   have hcc : sel.role.column.val + 1 ≤ col.val := hcol
   have hcl := col.isLt
-  have hEncP : Tile.Construction.Select.Payload.Encodes code hcode (Tile.Construction.Model.Scale.widths code.tiles.length).1
+  have hEncP : Tile.Construction.Select.Payload.Encodes code hcode
+      (Tile.Construction.Model.Scale.widths code.tiles.length).1
       sel.role.word.bits sel.p sel.s :=
     ⟨sel.hp, sel.dig, Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length,
       Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length,
-      Tile.Construction.Transport.SenderPrime.framed_seed sel.dig, Tile.Construction.Transport.SenderPrime.seedCB_widths code.tiles.length,
+      Tile.Construction.Transport.SenderPrime.framed_seed sel.dig,
+          Tile.Construction.Transport.SenderPrime.seedCB_widths code.tiles.length,
       sel.input⟩
   obtain ⟨E, hTP⟩ := take_effect sel
   have hTo : sel.role.trace.writtenPrefix ++ [sel.role.trace.row.bp] =
-      sel.exit.output.take (sel.role.column.val + 1) := Tile.Construction.Select.Tail.take_prefix sel
-  have hpct : sel.role.trace.writtenPrefix ++ [sel.role.trace.row.bp] <+: (Tile.Construction.Select.Tail.colTrace sel.exit col.val col.isLt).writtenPrefix := by
+      sel.exit.output.take (sel.role.column.val + 1) := Tile.Construction.Select.Tail.take_prefix
+          sel
+  have hpct : sel.role.trace.writtenPrefix ++ [sel.role.trace.row.bp] <+:
+      (Tile.Construction.Select.Tail.colTrace sel.exit col.val col.isLt).writtenPrefix := by
     rw [Tile.Construction.Select.Tail.colTrace_prefix, hTo,
-      show sel.exit.output.take (sel.role.column.val + 1) = (sel.exit.output.take col.val).take (sel.role.column.val + 1) by
+      show sel.exit.output.take (sel.role.column.val + 1) =
+          (sel.exit.output.take col.val).take (sel.role.column.val + 1) by
         rw [List.take_take]; congr 1; omega]
     exact List.take_prefix _ _
   -- the written prefixes and controls agree
   obtain ⟨e₁, h₁⟩ := effectPath_of_outputPath namedTakeB tr.path
-  obtain ⟨e₂, h₂⟩ := effectPath_of_outputPath namedTakeB (Tile.Construction.Select.Tail.colTrace sel.exit col.val col.isLt).path
+  obtain ⟨e₂, h₂⟩ := effectPath_of_outputPath namedTakeB
+      (Tile.Construction.Select.Tail.colTrace sel.exit col.val col.isLt).path
   rw [hD] at h₁ h₂
-  obtain ⟨hwp, hst⟩ := Tile.Construction.Select.PostTakeOutput.post_take_unique hcode sel.role.side _ sel.role.word.bits
+  obtain ⟨hwp, hst⟩ := Tile.Construction.Select.PostTakeOutput.post_take_unique hcode sel.role.side
+      _ sel.role.word.bits
     sel.p sel.s hEncP hTP (n := col.val) (by omega) (le_of_lt col.isLt) h₁ h₂ hT hpct
   -- the canonical control is keyed
-  have hkey : 4 ≤ (cbpData sel.role.side sel.role.odd).keyOf (Tile.Construction.Select.Tail.colTrace sel.exit col.val col.isLt).state := by
+  have hkey : 4 ≤ (cbpData sel.role.side sel.role.odd).keyOf
+      (Tile.Construction.Select.Tail.colTrace sel.exit col.val col.isLt).state := by
     by_cases hlast : col.val + 1 < sel.role.word.bits.length
     · exact Tile.Construction.Select.Tail.colTrace_keyed sel.exit col.val hlast
     · rw [hD]
       exact Tile.Construction.Select.PostTakeOutput.last_keyed hcode sel.role.side sel.dig
-        (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length) (Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length)
-        sel.p sel.s (Tile.Construction.Transport.SenderPrime.framed_seed sel.dig) sel.role.word.bits sel.input col.val (by omega) _ _ _ h₂
+        (Tile.Construction.Seed.MacroSeedWord.seedCB code.tiles.length)
+            (Tile.Construction.Seed.MacroSeedWord.seedProbe code.tiles.length)
+        sel.p sel.s (Tile.Construction.Transport.SenderPrime.framed_seed sel.dig) sel.role.word.bits
+            sel.input col.val (by omega) _ _ _ h₂
   have hkey₁ : 4 ≤ (cbpData sel.role.side sel.role.odd).keyOf tr.state := by
     rw [hst]; exact hkey
   -- one keyed step further fixes the written bit
   have hs₁ : EffectPath (cbpData sel.role.side sel.role.odd) namedTakeB tr.state
-      [sel.role.word.bits[col.val]'col.isLt] [tr.row.bp] [namedTakeB tr.state (sel.role.word.bits[col.val]'col.isLt) tr.row.bp tr.row.t]
+      [sel.role.word.bits[col.val]'col.isLt] [tr.row.bp]
+          [namedTakeB tr.state (sel.role.word.bits[col.val]'col.isLt) tr.row.bp tr.row.t]
       tr.row.t :=
     .cons _ _ [] [] [] _ tr.row tr.row_mem tr.source_eq tr.read_eq hkey₁ (.nil _)
-  have hs₂ : EffectPath (cbpData sel.role.side sel.role.odd) namedTakeB (Tile.Construction.Select.Tail.colTrace sel.exit col.val col.isLt).state
-      [sel.role.word.bits[col.val]'col.isLt] [(Tile.Construction.Select.Tail.colTrace sel.exit col.val col.isLt).row.bp] [namedTakeB (Tile.Construction.Select.Tail.colTrace sel.exit col.val col.isLt).state (sel.role.word.bits[col.val]'col.isLt) (Tile.Construction.Select.Tail.colTrace sel.exit col.val col.isLt).row.bp (Tile.Construction.Select.Tail.colTrace sel.exit col.val col.isLt).row.t]
+  have hs₂ : EffectPath (cbpData sel.role.side sel.role.odd) namedTakeB
+      (Tile.Construction.Select.Tail.colTrace sel.exit col.val col.isLt).state
+      [sel.role.word.bits[col.val]'col.isLt] [(Tile.Construction.Select.Tail.colTrace sel.exit
+          col.val col.isLt).row.bp] [namedTakeB (Tile.Construction.Select.Tail.colTrace sel.exit
+          col.val col.isLt).state (sel.role.word.bits[col.val]'col.isLt)
+          (Tile.Construction.Select.Tail.colTrace sel.exit col.val col.isLt).row.bp
+          (Tile.Construction.Select.Tail.colTrace sel.exit col.val col.isLt).row.t]
       (Tile.Construction.Select.Tail.colTrace sel.exit col.val col.isLt).row.t :=
-    .cons _ _ [] [] [] _ (Tile.Construction.Select.Tail.colTrace sel.exit col.val col.isLt).row (Tile.Construction.Select.Tail.colTrace sel.exit col.val col.isLt).row_mem (Tile.Construction.Select.Tail.colTrace sel.exit col.val col.isLt).source_eq (Tile.Construction.Select.Tail.colTrace sel.exit col.val col.isLt).read_eq hkey (.nil _)
+    .cons _ _ [] [] [] _ (Tile.Construction.Select.Tail.colTrace sel.exit col.val col.isLt).row
+        (Tile.Construction.Select.Tail.colTrace sel.exit col.val col.isLt).row_mem
+        (Tile.Construction.Select.Tail.colTrace sel.exit col.val col.isLt).source_eq
+        (Tile.Construction.Select.Tail.colTrace sel.exit col.val col.isLt).read_eq hkey (.nil _)
   obtain ⟨e₁', h₁'⟩ := effectPath_of_outputPath namedTakeB tr.path
-  obtain ⟨e₂', h₂'⟩ := effectPath_of_outputPath namedTakeB (Tile.Construction.Select.Tail.colTrace sel.exit col.val col.isLt).path
+  obtain ⟨e₂', h₂'⟩ := effectPath_of_outputPath namedTakeB
+      (Tile.Construction.Select.Tail.colTrace sel.exit col.val col.isLt).path
   have g₁ := h₁'.append hs₁
   have g₂ := h₂'.append hs₂
   rw [← List.take_succ_eq_append_getElem col.isLt, hD] at g₁ g₂
-  obtain ⟨hout, -⟩ := Tile.Construction.Select.PostTakeOutput.post_take_unique hcode sel.role.side _ sel.role.word.bits
+  obtain ⟨hout, -⟩ := Tile.Construction.Select.PostTakeOutput.post_take_unique hcode sel.role.side _
+      sel.role.word.bits
     sel.p sel.s hEncP hTP (n := col.val + 1) (by omega) col.isLt g₁ g₂
     (hT.trans (List.prefix_append _ _)) (hpct.trans (List.prefix_append _ _))
   rw [hwp] at hout
-  have hbp : tr.row.bp = (Tile.Construction.Select.Tail.colTrace sel.exit col.val col.isLt).row.bp := List.singleton_inj.mp (List.append_cancel_left hout)
-  exact Tile.Construction.Select.Select.Data.row_eq_of_opts _ hW.optsFun_prop (Tile.Construction.Select.Tail.colTrace sel.exit col.val col.isLt).row tr.row (Tile.Construction.Select.Tail.colTrace sel.exit col.val col.isLt).row_mem
-    tr.row_mem (by rw [tr.source_eq, (Tile.Construction.Select.Tail.colTrace sel.exit col.val col.isLt).source_eq, hst]) (by rw [tr.read_eq, (Tile.Construction.Select.Tail.colTrace sel.exit col.val col.isLt).read_eq]) hbp
+  have hbp : tr.row.bp = (Tile.Construction.Select.Tail.colTrace sel.exit col.val
+      col.isLt).row.bp := List.singleton_inj.mp (List.append_cancel_left hout)
+  exact Tile.Construction.Select.Select.Data.row_eq_of_opts _ hW.optsFun_prop
+      (Tile.Construction.Select.Tail.colTrace sel.exit col.val col.isLt).row tr.row
+      (Tile.Construction.Select.Tail.colTrace sel.exit col.val col.isLt).row_mem
+    tr.row_mem (by rw [tr.source_eq, (Tile.Construction.Select.Tail.colTrace sel.exit col.val
+        col.isLt).source_eq, hst]) (by rw [tr.read_eq, (Tile.Construction.Select.Tail.colTrace
+        sel.exit col.val col.isLt).read_eq]) hbp
 
 /-- **Same-path identity at a later column.** -/
 theorem later_column_mem (cert : LineageCertificate code hcode hseed G alpha)
@@ -290,12 +337,14 @@ theorem later_column_mem (cert : LineageCertificate code hcode hseed G alpha)
   obtain ⟨hw, hs, hodd, hf⟩ := station_script cert sel hreg hsender
   -- the TAKE prefix is a prefix of the station's written prefix
   obtain ⟨anc, r', c', -, hreg', hcol', hlast', hw', hs', ho', hf', hpre'⟩ :=
-    Tile.Construction.Select.Trace.column_ancestor_trace cert.ancestry o r c hreg sel.role.column.val hcol
+    Tile.Construction.Select.Trace.column_ancestor_trace cert.ancestry o r c hreg
+        sel.role.column.val hcol
   have hsender' : r'.word.sender = x := by rw [hw']; exact hsender
   have hb' : r'.trace.row.b = false :=
     (Tile.Construction.Select.Trace.read_eq_of (hw'.trans hw) hcol').trans (take_read_zero sel)
   have h8' : 8 ≤ r'.slot.val := by
-    have hget := Tile.Construction.Return.Take.slot_eight r'.side r'.odd r'.trace.row.b r'.trace.row.bp
+    have hget := Tile.Construction.Return.Take.slot_eight r'.side r'.odd r'.trace.row.b
+        r'.trace.row.bp
       (ho'.trans hodd) hb'
     have := (List.getElem?_eq_some_iff.mp hget).1
     omega
@@ -313,7 +362,8 @@ theorem later_column_mem (cert : LineageCertificate code hcode hseed G alpha)
   subst hf
   have hrow := later_row_eq cert sel col tr hcol hT
   unfold Tile.Construction.Intake.DeliveryMoves.laterStations
-  refine List.mem_flatMap.mpr ⟨col, List.mem_filter.mpr ⟨List.mem_finRange col, by simpa using hcol⟩, ?_⟩
+  refine List.mem_flatMap.mpr ⟨col, List.mem_filter.mpr
+      ⟨List.mem_finRange col, by simpa using hcol⟩, ?_⟩
   have hm := mem_placed_station ⟨sel.role.word, sel.role.side, sel.role.odd, col, tr, sl,
     sel.role.frame, fe⟩ 0 (Nat.zero_le _)
   simp only [List.drop_zero] at hm

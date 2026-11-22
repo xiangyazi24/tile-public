@@ -26,11 +26,12 @@ mode.  The lists below are these heads written as character lists:
 * `HProbeL`: the 42 PROBE heads: at each parity the fifteen north heads and the guide entry,
   guide edge, guide fork and the three reset-start keys.
 
-The installed string lists (`Tile.Construction.Family.OwnedFrameZero.oddHeads`, `Tile.Construction.Family.OwnedSplit.Hrest`, `Tile.Construction.FrameZero.ProbeTailOwnClass.HProbe`)
-are compared with these lists once each, where they are defined or first read.  A label under a
-head of a string list is under its character list (`headInL_of_mem`), and a stem separated from
-every character list is separated from the strings (`sep_of_charSep`), so checks against the
-heads read the grammar.
+The installed string lists (`Tile.Construction.Family.OwnedFrameZero.oddHeads`,
+`Tile.Construction.Family.OwnedSplit.Hrest`, `Tile.Construction.FrameZero.ProbeTailOwnClass.HProbe`)
+are compared with these lists once each, where they are defined or first read.  A label under a head
+of a string list is under its character list (`headInL_of_mem`), and a stem separated from every
+character list is separated from the strings (`sep_of_charSep`), so checks against the heads read
+the grammar.
 
 No `sorry`, `axiom` or `native_decide`.
 -/
@@ -123,8 +124,8 @@ theorem mem_of_map {H : List String} {HL : List (List Char)} (hH : H.map String.
   rw [← hH]
   exact List.mem_map.mpr ⟨s, hs, rfl⟩
 
-/-- A label under a head of the string list `H` (the unfolded `Tile.Construction.Family.OwnedCore.HeadIn H ℓ`) is under a
-character list of `HL`. -/
+/-- A label under a head of the string list `H` (the unfolded
+`Tile.Construction.Family.OwnedCore.HeadIn H ℓ`) is under a character list of `HL`. -/
 theorem headInL_of_mem {H : List String} {HL : List (List Char)}
     (hH : H.map String.toList = HL) {ℓ : String} (h : ∃ s ∈ H, s.toList <+: ℓ.toList) :
     HeadInL HL ℓ := by

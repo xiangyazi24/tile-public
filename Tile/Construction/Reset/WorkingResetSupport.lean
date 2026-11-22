@@ -34,19 +34,24 @@ theorem resetTile_twoSupported (p : ResetPhase) (i : Fin (points p).length) :
   · rw [dif_pos hn]
     have ho : e ≠ Tile.Construction.Prefix.NativeReturn.toward
         ((points p)[i.val]) ((points p)[i.val + 1]'hn) := by
-      simpa only [outgoingDir, Tile.Construction.Prefix.ProbeTailWorkingResetGeometryDirections.outgoingDir,
+      simpa only
+          [outgoingDir,
+          Tile.Construction.Prefix.ProbeTailWorkingResetGeometryDirections.outgoingDir,
         dif_pos hn] using hout
     exact if_neg ho
   · rw [dif_neg hn]
     have ho : e ≠ finalDirection p := by
-      simpa only [outgoingDir, Tile.Construction.Prefix.ProbeTailWorkingResetGeometryDirections.outgoingDir,
+      simpa only
+          [outgoingDir,
+          Tile.Construction.Prefix.ProbeTailWorkingResetGeometryDirections.outgoingDir,
         dif_neg hn] using hout
     exact if_neg ho
 
 theorem frozen_resetTile_twoSupported (p : ResetPhase) (i : Fin (points p).length)
     (j : Fin 4) : TwoSupported (Tile.Construction.Frames.Frozen.tile j (resetTile p i)) :=
   twoSupported_map _ (Tile.Construction.Frames.Frozen.label j)
-    (Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow j.val)).symm (resetTile_twoSupported p i)
+    (Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow j.val)).symm
+        (resetTile_twoSupported p i)
 
 /-- The true three-face fork is distinguished from an old deletion key by
 its nonblank downward face; it is not treated as a two-face serial tile. -/

@@ -14,8 +14,8 @@ public import Tile.Construction.Prefix.ProbeFamily
 /-!
 # The receiver decoder of the typed PROBE station stock (P5T, step 4)
 
-Every tile of the typed PROBE station source (`Tile.Construction.Prefix.ProbeFamily.stationFamily`, all
-parities, all 47 countdown states, both bits) has one input face, and its input label names
+Every tile of the typed PROBE station source (`Tile.Construction.Prefix.ProbeFamily.stationFamily`,
+all parities, all 47 countdown states, both bits) has one input face, and its input label names
 the tile.  This module writes that down:
 
 * `rcv l`: the tile that receives label `l` (`none` for the external reset start labels and
@@ -698,9 +698,11 @@ theorem spec_lotail (q : Position 3) (x : T3)
         by_cases h1 : e = xm
         · subst h1; simp [nativeLoTile, loNF, tile2]; decide
         · by_cases h2 : e = xp
-          · subst h2; simp [nativeLoTile, loNF, tile2, show (xp : Direction 3) ≠ zp by decide, show (xp : Direction 3) ≠ xm by decide]
+          · subst h2; simp [nativeLoTile, loNF, tile2, show (xp : Direction 3) ≠ zp by decide,
+              show (xp : Direction 3) ≠ xm by decide]
           · by_cases h3 : e = zp
-            · subst h3; simp [nativeLoTile, loNF, tile2, show (zp : Direction 3) ≠ xp by decide, show (zp : Direction 3) ≠ xm by decide]
+            · subst h3; simp [nativeLoTile, loNF, tile2, show (zp : Direction 3) ≠ xp by decide,
+                show (zp : Direction 3) ≠ xm by decide]
             · simp [nativeLoTile, loNF, tile2, h1, h2, h3]
       rw [this]
       exact spec_lo false _ 2 (by decide)
@@ -715,9 +717,11 @@ theorem spec_lotail (q : Position 3) (x : T3)
       by_cases h1 : e = xm
       · subst h1; simp [nativeLoTile, loNF, tile2]; decide
       · by_cases h2 : e = xp
-        · subst h2; simp [nativeLoTile, loNF, tile2, show (xp : Direction 3) ≠ zp by decide, show (xp : Direction 3) ≠ xm by decide]
+        · subst h2; simp [nativeLoTile, loNF, tile2, show (xp : Direction 3) ≠ zp by decide,
+            show (xp : Direction 3) ≠ xm by decide]
         · by_cases h3 : e = zp
-          · subst h3; simp [nativeLoTile, loNF, tile2, show (zp : Direction 3) ≠ xp by decide, show (zp : Direction 3) ≠ xm by decide]
+          · subst h3; simp [nativeLoTile, loNF, tile2, show (zp : Direction 3) ≠ xp by decide,
+              show (zp : Direction 3) ≠ xm by decide]
           · simp [nativeLoTile, loNF, tile2, h1, h2, h3]
     rw [this]
     exact spec_lo true _ 0 (by decide)
@@ -742,7 +746,8 @@ end Station
 /-- **The PROBE station decoder is consistent on the typed station stock.** -/
 theorem D_ok : DecoderOK Tile.Construction.Prefix.ProbeFamily.stationFamily.stock D := by
   intro x hx f l hf
-  obtain ⟨p, s, b, q, hm⟩ := (Tile.Construction.Prefix.ProbeFamily.mem_stationFamily_stock_iff x).mp hx
+  obtain ⟨p, s, b, q, hm⟩ := (Tile.Construction.Prefix.ProbeFamily.mem_stationFamily_stock_iff x).mp
+      hx
   exact spec_station p s b q x hm f l hf
 
 end Tile.Construction.Probe.TailRouteProbeDecoder

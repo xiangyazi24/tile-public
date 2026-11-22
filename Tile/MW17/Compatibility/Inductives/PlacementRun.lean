@@ -30,27 +30,32 @@ end Tile.ATAM.System
 namespace MW17.Compatibility.Inductives.PlacementRun
 universe receipt_u0
 open MW17.Compatibility
-run_cmd assertLiteralInductiveMetadata ``Tile.ATAM.System.mw17Literal_PlacementRun ``Tile.ATAM.System.PlacementRun [`nil, `cons]
+run_cmd assertLiteralInductiveMetadata ``Tile.ATAM.System.mw17Literal_PlacementRun
+            ``Tile.ATAM.System.PlacementRun [`nil, `cons]
 
 theorem literal_carrier_type :
     (literal_const_type% @Tile.ATAM.System.PlacementRun.{receipt_u0}) =
       (literal_inductive_type% @Tile.ATAM.System.mw17Literal_PlacementRun.{receipt_u0}
-        replacing Tile.ATAM.System.mw17Literal_PlacementRun with Tile.ATAM.System.PlacementRun) := rfl
+        replacing Tile.ATAM.System.mw17Literal_PlacementRun with Tile.ATAM.System.PlacementRun) :=
+            rfl
 
 theorem literal_nil_type :
     (literal_const_type% @Tile.ATAM.System.PlacementRun.nil.{receipt_u0}) =
       (literal_inductive_type% @Tile.ATAM.System.mw17Literal_PlacementRun.nil.{receipt_u0}
-        replacing Tile.ATAM.System.mw17Literal_PlacementRun with Tile.ATAM.System.PlacementRun) := rfl
+        replacing Tile.ATAM.System.mw17Literal_PlacementRun with Tile.ATAM.System.PlacementRun) :=
+            rfl
 
 theorem literal_cons_type :
     (literal_const_type% @Tile.ATAM.System.PlacementRun.cons.{receipt_u0}) =
       (literal_inductive_type% @Tile.ATAM.System.mw17Literal_PlacementRun.cons.{receipt_u0}
-        replacing Tile.ATAM.System.mw17Literal_PlacementRun with Tile.ATAM.System.PlacementRun) := rfl
+        replacing Tile.ATAM.System.mw17Literal_PlacementRun with Tile.ATAM.System.PlacementRun) :=
+            rfl
 
 theorem literal_recursor_type :
     (literal_const_type% @Tile.ATAM.System.PlacementRun.rec.{receipt_u0}) =
       (literal_inductive_type% @Tile.ATAM.System.mw17Literal_PlacementRun.rec.{receipt_u0}
-        replacing Tile.ATAM.System.mw17Literal_PlacementRun with Tile.ATAM.System.PlacementRun) := rfl
+        replacing Tile.ATAM.System.mw17Literal_PlacementRun with Tile.ATAM.System.PlacementRun) :=
+            rfl
 
 theorem literal_iff {d : ℕ} {Label : Type receipt_u0} [DecidableEq Label]
     (S : Tile.ATAM.System d Label) (before : S.State)

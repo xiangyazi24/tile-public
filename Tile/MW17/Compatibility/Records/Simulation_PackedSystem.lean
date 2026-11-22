@@ -38,7 +38,8 @@ end Tile.Simulation
 namespace MW17.Compatibility.Records.Simulation_PackedSystem
 open MW17.Compatibility
 universe receipt_u0
-run_cmd assertLiteralRecordMetadata ``Tile.Simulation.mw17Literal_PackedSystem ``Tile.Simulation.PackedSystem
+run_cmd assertLiteralRecordMetadata ``Tile.Simulation.mw17Literal_PackedSystem
+            ``Tile.Simulation.PackedSystem
 
 theorem literal_carrier_type :
     (literal_const_type% @Tile.Simulation.PackedSystem.{receipt_u0}) =

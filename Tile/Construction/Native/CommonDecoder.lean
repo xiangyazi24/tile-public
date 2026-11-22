@@ -77,9 +77,10 @@ def frameOfLabel (side : Fin 4) (s : String) : Option (Fin 4) :=
   else none
 
 /-- **The physical gate of a claim label**: the source side turned by the installed frame,
-`frame + side`. The framed claim `Tile.Construction.Frames.Frozen.tile frame (claimTile side)` is the source claim
-turned first by `side` and then by `frame`, so its incoming face points along gate `frame + side`;
-the SELECT stations it gates are `D.station (frame + side)` (station frame `rotQn d`). -/
+`frame + side`. The framed claim `Tile.Construction.Frames.Frozen.tile frame (claimTile side)` is
+the source claim turned first by `side` and then by `frame`, so its incoming face points along gate
+`frame + side`; the SELECT stations it gates are `D.station (frame + side)` (station frame `rotQn
+d`). -/
 def gateOfLabel (s : String) : Option (Fin 4) :=
   (sideOfLabel s).bind fun side => (frameOfLabel side s).map (· + side)
 

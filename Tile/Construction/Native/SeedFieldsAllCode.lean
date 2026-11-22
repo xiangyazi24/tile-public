@@ -22,14 +22,16 @@ namespace Tile.Construction.Native.SeedFieldsAllCode
 open Tile.ATAM Tile.Geometry Tile.Simulation
 
 -- Transport through installed witnesses without enumerating the inventory.
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
 
 /-- Every valid singleton code has a native certified seed at arbitrary scale
 predecessor and decoder. Both stock arguments are derived from installed
 source generators, with no frame, tile-count, or mask restriction. -/
 noncomputable def nativeSeedCertified (code : CanonicalTargetCode 2)
     (hcode : code.Valid) (hseed : code.seed.length = 1) (scalePred : ℕ)
-    (decoder : List (Option ℕ)) : Tile.Construction.Native.SeedFields.NativeSeedCertified code hcode := by
+    (decoder : List (Option ℕ)) : Tile.Construction.Native.SeedFields.NativeSeedCertified code
+        hcode := by
   let input := Tile.Construction.Seed.CodeBuilderSeedInput.ofSingleton code hseed
   refine Tile.Construction.Native.SeedFields.nativeSeedCertifiedOfInput code hcode input
     input.seed_eq scalePred decoder ?_ ?_
@@ -43,7 +45,8 @@ noncomputable def nativeSeedCertified (code : CanonicalTargetCode 2)
 noncomputable def nativeSeedData (code : CanonicalTargetCode 2)
     (hcode : code.Valid) (hseed : code.seed.length = 1) (scalePred : ℕ)
     (decoder : List (Option ℕ)) :
-    Tile.Construction.Model.Witness.R5CodeData Tile.Construction.Platform.TileNumbering.platform Tile.Construction.Platform.TileNumbering.tileIndex code hcode :=
+    Tile.Construction.Model.Witness.R5CodeData Tile.Construction.Platform.TileNumbering.platform
+        Tile.Construction.Platform.TileNumbering.tileIndex code hcode :=
   (nativeSeedCertified code hcode hseed scalePred decoder).data
 
 #print axioms nativeSeedCertified

@@ -41,18 +41,23 @@ theorem family_fixed
     (hs : ∀ d g, Tile.Construction.Labels.LabelOwnershipR1F.sourceAllows d g → SourceOK HProbe g.1)
     (j : Fin 4) (t : PhysicalTile 3 String) (ht : t ∈ (Inv.family (.f j)).stock) :
     Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll t = t :=
-  Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll_of_not_delete6 t (family_not_delete6 hs j t ht)
+  Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll_of_not_delete6 t
+      (family_not_delete6 hs j t ht)
 
 /-- Source grammar exclusion transfers to the actual installed F schema,
 including arbitrary independent catalogue and query frames. The PROBE source
 invariant is used solely to establish exact seam identity. -/
 theorem installed_absent (H : List String)
     (hs : ∀ d g, Tile.Construction.Labels.LabelOwnershipR1F.sourceAllows d g → SourceOK H g.1)
-    (hguide : ∀ d g, Tile.Construction.Labels.LabelOwnershipR1F.sourceAllows d g → SourceOK HProbe g.1)
-    (j k : Fin 4) (l : String) (hl : Tile.Construction.Prefix.EvenSourceLabels.Closed l) (hc : HeadIn H l) :
-    Tile.Construction.Probe.TailOwnPlatform.Absent (.f j) (Tile.Construction.Frames.Frozen.label k l) := by
+    (hguide : ∀ d g, Tile.Construction.Labels.LabelOwnershipR1F.sourceAllows d g →
+        SourceOK HProbe g.1)
+    (j k : Fin 4) (l : String) (hl : Tile.Construction.Prefix.EvenSourceLabels.Closed l)
+        (hc : HeadIn H l) :
+    Tile.Construction.Probe.TailOwnPlatform.Absent (.f j)
+        (Tile.Construction.Frames.Frozen.label k l) := by
   intro x hx d he
-  change x ∈ ((Inv.family (.f j)).map Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll).stock at hx
+  change x ∈
+      ((Inv.family (.f j)).map Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll).stock at hx
   rw [Tile.Construction.Family.Family.stock_map] at hx
   obtain ⟨t, ht, rfl⟩ := Finset.mem_image.mp hx
   rw [family_fixed hguide j t ht] at he

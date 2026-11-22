@@ -184,7 +184,8 @@ theorem entry_fibre : family.fibre ym (some resetEntry) = {headTile} := by
 head's entry wire, matching the source `scan[-1].face('yp')` substitution. -/
 theorem completed_fork_head_bond (s : Tile.Construction.Prefix.State.State) (b : Bool)
     (h : (Tile.Construction.Prefix.Transition.step s b).2 = .done) :
-    Tile.Construction.Prefix.Spelling.physicalSpell (Tile.Construction.Prefix.Station.forkTile true s b) yp =
+    Tile.Construction.Prefix.Spelling.physicalSpell (Tile.Construction.Prefix.Station.forkTile true
+        s b) yp =
       headTile ym := by
   rw [head_receives]
   have hport : Tile.Construction.Prefix.Station.forkTile true s b yp =

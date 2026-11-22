@@ -129,8 +129,8 @@ import all Init.Core
 
 `pass_fits`: for every `n` and every table in `allTables`, every cell of the declared SELECT
 pass on the delivered row, translated by the SELECT frame `frameOf n len`, is strictly inside
-the block (`Tile.Construction.Select.Sites.Bounded n`). The hypothesis is that the probe is no wider than the
-fixed width, `probe.length ≤ (widths n).2`.
+the block (`Tile.Construction.Select.Sites.Bounded n`). The hypothesis is that the probe is no wider
+than the fixed width, `probe.length ≤ (widths n).2`.
 
 The proof has three parts:
 
@@ -143,8 +143,8 @@ The proof has three parts:
 * **Closed forms**: the frame is `(-(32L+17) + 32(len-1), -a+18, 0)` and `origin m` is
   `(-32m, 0, 0)`. So `x ∈ [-(32L+17) - 60, -(32L+17) + 32(L-1) + 60]`,
   `y ∈ [-a-42, -a+138]` and `|z| ≤ 60`. With `a ≥ 32L + 320` and `c/2 = a + 113`
-  (`Tile.Construction.Model.Scale.radius_bounds`, `scaleR5_closed_form`), each coordinate is strictly inside
-  `(-c/2, c/2)`.
+  (`Tile.Construction.Model.Scale.radius_bounds`, `scaleR5_closed_form`), each coordinate is
+  strictly inside `(-c/2, c/2)`.
 
 The whole along-state need not fit: its entry state is any producible state. That is why
 `R5SelectLocal` places only `inside n` of the side state. `pass_fits` shows the part the
@@ -184,7 +184,8 @@ theorem len_bits_P : ∀ l : List Bool, (bits (l.map Sym.P)).length = 6 * l.leng
 
 theorem len_render (c : Content) (hwf : c.WF) (w : ℕ) (hcb : c.cb.length = 15)
     (hw : ∀ x ∈ c.cb, x.length = w) (mk : Marks) :
-    1 + (bits (render c mk)).length = Tile.Construction.Model.Scale.wordLength c.n w c.probe.length := by
+    1 + (bits (render c mk)).length = Tile.Construction.Model.Scale.wordLength c.n w
+        c.probe.length := by
   simp only [render, preSyms, postSyms, bits_append, bits_cons, List.length_append,
     len_recsFrom c hwf mk c.n 1 le_rfl (by omega), len_cbSyms mk.sstar w 0 c.cb hw,
     hcb, len_bits_P]

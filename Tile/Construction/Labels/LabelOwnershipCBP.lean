@@ -36,11 +36,14 @@ def nativeAllows (side : Fin 4) (e : Direction 3) (s : String) : Prop :=
 
 def allows (side : Fin 4) (e : Direction 3) (l : String) : Prop :=
   ∃ s, nativeAllows side
-      ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side).val)).symm e) s ∧
-    Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side) s = l
+      ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow
+          (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side).val)).symm e) s ∧
+    Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
+        s = l
 
 theorem station_sound (side : Fin 4) :
-    (Tile.Construction.Family.Select.stationStringFamily side).FaceLabelsIn (stationAllows side) := by
+    (Tile.Construction.Family.Select.stationStringFamily side).FaceLabelsIn
+        (stationAllows side) := by
   intro i e s h
   change ((Tile.Construction.Passes.Cbp.Elbow.cbp side).gen i e).map
     (Tile.Construction.Family.SelectSpelling.spell side) = some s at h
@@ -61,8 +64,10 @@ theorem frame_sound (side : Fin 4) :
   intro i e l h
   change ((Tile.Construction.Family.Select.stringFamily side).gen i
     ((Tile.Construction.Family.FrameAction.dirPerm
-      (Tile.Construction.Native.QT.rhoPow (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side).val)).symm e)).map
-        (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)) = some l at h
+      (Tile.Construction.Native.QT.rhoPow (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+          side).val)).symm e)).map
+        (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+            side)) = some l at h
   obtain ⟨s, hs, hl⟩ := Option.map_eq_some_iff.mp h
   exact ⟨s, native_sound side i _ s hs, hl⟩
 

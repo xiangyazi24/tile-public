@@ -166,14 +166,15 @@ theorem sideOf_eq_sideString (j : Fin code.tiles.length) (s : Side4) :
 /-! ## 4. Reading a copied side string back as a set of target tiles -/
 
 /-- The target tiles named by a printed side string: every entry whose mark is
-not `n`, decoded at its index.  This is `Tile.Construction.Encoding.SideEncoder.listOf`'s rule, but applied
-to an arbitrary copied list rather than to the string of a fixed anchor. -/
+not `n`, decoded at its index.  This is `Tile.Construction.Encoding.SideEncoder.listOf`'s rule, but
+applied to an arbitrary copied list rather than to the string of a fixed anchor. -/
 def readOff (l : List (Mark × Fin code.tiles.length)) : Finset (TargetTile code) :=
   (l.filterMap fun p => if p.1 = Mark.n then none else some (tileAt code p.2)).toFinset
 
 /-- On the encoder's own output, `readOff` is `Tile.Construction.Encoding.SideEncoder.listOf`. -/
 theorem readOff_sideString (t' : TargetTile code) (e : Direction 2) :
-    readOff code (Tile.Construction.Encoding.SideEncoder.sideString code hcode t' e) = listOf code hcode t' e :=
+    readOff code (Tile.Construction.Encoding.SideEncoder.sideString code hcode t' e) =
+        listOf code hcode t' e :=
   rfl
 
 /-! ## 5. Identification: matching the selected number against the listing -/

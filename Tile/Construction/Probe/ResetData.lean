@@ -84,11 +84,11 @@ theorem headHead_cell (p : Parity) : (headHead p).cell = (-1, 8, 6) := by
 
 /-! ### The cells of the pieces, from the source corners
 
-Every piece is a source restart path translated along `x` (`Tile.Construction.Prefix.ResetSegments`): the tail and
-the lower paths by `31` (`Tile.Construction.Prefix.Stitch.tailCorners`, `lowerFirstCorners`,
-`lowerMiddleCorners`), the west chain by `31`, the head by `-1` (`headCorners`).  So the cell lists
-of the pieces are rule-built lists of the corners, and the facts below are decided on those lists;
-no generated entry is read. -/
+Every piece is a source restart path translated along `x`
+(`Tile.Construction.Prefix.ResetSegments`): the tail and the lower paths by `31`
+(`Tile.Construction.Prefix.Stitch.tailCorners`, `lowerFirstCorners`, `lowerMiddleCorners`), the west
+chain by `31`, the head by `-1` (`headCorners`).  So the cell lists of the pieces are rule-built
+lists of the corners, and the facts below are decided on those lists; no generated entry is read. -/
 
 /-- The cells of a piece, rewritten through the source path it translates. -/
 theorem cells_of_points {L : List Entry} {P : List Cell} {d : ℤ}
@@ -97,7 +97,8 @@ theorem cells_of_points {L : List Entry} {P : List Cell} {d : ℤ}
 
 /-- The cells of a column piece: its lower path, the west chain and the middle fork. -/
 def colCells (s : Bool) : List Cell :=
-  (Tile.Construction.Prefix.Stitch.points (if s then .lowerFirst else .lowerMiddle)).map (resetShift 31) ++
+  (Tile.Construction.Prefix.Stitch.points (if s then .lowerFirst else .lowerMiddle)).map
+      (resetShift 31) ++
     (Tile.Construction.Prefix.Stitch.points .west).map (resetShift 31) ++ [(-1, 8, 5)]
 
 theorem colT_cells (p : Parity) (s : Bool) : (colT p s).map Entry.cell = colCells s := by
@@ -119,7 +120,8 @@ theorem tail_cells (p : Parity) :
   rw [entry_cell_map, resetTail_points]
 
 theorem head_cells (p : Parity) :
-    (resetHead p).map Entry.cell = (Tile.Construction.Prefix.ProbeResetLN.points .head).map (resetShift (-1)) :=
+    (resetHead p).map Entry.cell = (Tile.Construction.Prefix.ProbeResetLN.points .head).map
+        (resetShift (-1)) :=
   cells_of_points (resetHead_points p)
 
 theorem nextLu_cell (p : Parity) : (nextLu p).cell = (-1, 18, 1) := by
@@ -137,7 +139,8 @@ theorem colExit_cell (p : Parity) (final : Bool) : (colExit p final).cell = colE
   · exact headHead_cell p
 
 theorem tail_nodup (p : Parity) : ((resetTail p ++ [colHead p true]).map Entry.cell).Nodup := by
-  have h : ((Tile.Construction.Prefix.Stitch.points .tail).map (resetShift 31) ++ [((31, 8, 5) : Cell)] ++
+  have h : ((Tile.Construction.Prefix.Stitch.points .tail).map (resetShift 31) ++
+      [((31, 8, 5) : Cell)] ++
       [((31, 8, 4) : Cell)]).Nodup := by
     decide +kernel
   rw [List.map_append, tail_cells, List.map_singleton, colHead_cell]
@@ -171,8 +174,10 @@ theorem writes_mem (p : Parity) :
       ((-1, 25, 4) : Cell) ∈ (resetHead p).map Entry.cell ∧
       ((-1, 21, -1) : Cell) ∈ (resetHead p).map Entry.cell := by
   have h : ((31, 18, 1) : Cell) ∈ colCells true ∧ ((31, 19, 0) : Cell) ∈ colCells false ∧
-      ((-1, 25, 4) : Cell) ∈ (Tile.Construction.Prefix.ProbeResetLN.points .head).map (resetShift (-1)) ∧
-      ((-1, 21, -1) : Cell) ∈ (Tile.Construction.Prefix.ProbeResetLN.points .head).map (resetShift (-1)) := by
+      ((-1, 25, 4) : Cell) ∈ (Tile.Construction.Prefix.ProbeResetLN.points .head).map
+          (resetShift (-1)) ∧
+      ((-1, 21, -1) : Cell) ∈ (Tile.Construction.Prefix.ProbeResetLN.points .head).map
+          (resetShift (-1)) := by
     decide +kernel
   rw [colT_cells, colT_cells, head_cells]
   exact h

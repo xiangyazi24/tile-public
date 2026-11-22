@@ -21,8 +21,8 @@ quantified over a supplied one. The route is:
 5. `takeClassification` makes the occurrence an even SELECT station with `IsTake` on side
    `sideIdx side`;
 6. `cert.roots` applied to this witness makes its owner `x`;
-7. `Tile.Construction.Select.Input.select_station_input` gives the actual strictly earlier receiver CD
-   occurrence whose context `c` fixes the station's word, side, parity and frame; the
+7. `Tile.Construction.Select.Input.select_station_input` gives the actual strictly earlier receiver
+   CD occurrence whose context `c` fixes the station's word, side, parity and frame; the
    owner of the station is `c.selectWord.sender = c.receiver`, hence `c.receiver = x`,
    and the decoder side is `2 + c.side`.
 
@@ -31,15 +31,22 @@ its centre a native seed tile) or carries a `DecodedTake` record. -/
 set_option autoImplicit false
 namespace Tile.Construction.Progress.DecodedTake
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.DecoderWitness Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0
+open Tile.Construction.Tower.History Tile.Construction.Prefix.DecoderWitness
+open Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
@@ -58,9 +65,11 @@ structure DecodedTake {G : (simulator code hcode hseed).State} {alpha : (code.sy
   /-- The actual TAKE occurrence. -/
   take : cert.history.NonseedOccurrence
   take_position : (cert.history.placement take).position =
-    Blocks.cellOf (Tile.Construction.Model.Repr.blockScale code.tiles.length) (Tile.Construction.Encoding.GridLayout.slice.embed x)
+    Blocks.cellOf (Tile.Construction.Model.Repr.blockScale code.tiles.length)
+        (Tile.Construction.Encoding.GridLayout.slice.embed x)
       (Tile.Construction.Select.Sites.station code.tiles.length side index)
-  take_prime : Tile.Construction.Take.Prime.TakePrime (Tile.Construction.Seed.MacroSeedLane.sideIdx side) index
+  take_prime : Tile.Construction.Take.Prime.TakePrime
+      (Tile.Construction.Seed.MacroSeedLane.sideIdx side) index
     (cert.history.placement take).tile
   role : SelectStationRole
   choice : Option Tile.Construction.Passes.Out.OutgoingSource.EntryRef
@@ -98,9 +107,11 @@ theorem decodedTake {G : (simulator code hcode hseed).State} {alpha : (code.syst
     {u : TileType 2 (GluePort code.Label)} (hx : alpha.1 x = some u) :
     (∃ centerTile : TileType 3 (GluePort String),
         (simulator code hcode hseed).seed
-          (Blocks.cellOf (Tile.Construction.Model.Repr.blockScale code.tiles.length) (Tile.Construction.Encoding.GridLayout.slice.embed x)
+          (Blocks.cellOf (Tile.Construction.Model.Repr.blockScale code.tiles.length)
+              (Tile.Construction.Encoding.GridLayout.slice.embed x)
             (Tile.Construction.Model.Repr.centerOff code.tiles.length)) = some centerTile ∧
-        (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).seedOf centerTile = some u) ∨
+        (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).seedOf centerTile =
+            some u) ∨
       Nonempty (DecodedTake cert x u) := by
   obtain ⟨w⟩ := ExactDecoderWitness.nonempty_of_decode (layout_decode cert hx)
   have hroot := cert.roots x u w
@@ -115,26 +126,36 @@ theorem decodedTake {G : (simulator code hcode hseed).State} {alpha : (code.syst
       take_class passTiles pass_present pass_class entry_eq =>
     right
     have hbound : index < Tile.Construction.Select.Sites.siteCount code.tiles.length := by
-      rw [← Tile.Construction.Invariant.RootOwnership.layout_entryCount code hcode hseed side]; exact bound
-    have hentry : Tile.Construction.Select.Sites.cand code code.tiles.length side index = some u := by
+      rw [← Tile.Construction.Invariant.RootOwnership.layout_entryCount code hcode hseed
+          side]; exact bound
+    have hentry : Tile.Construction.Select.Sites.cand code code.tiles.length side index =
+        some u := by
       rw [← entry_eq, Tile.Construction.Platform.Construction.layout_eq_positional]; rfl
-    have hprime : Tile.Construction.Take.Prime.TakePrime (Tile.Construction.Seed.MacroSeedLane.sideIdx side) index takeTile :=
-      (Tile.Construction.Platform.Construction.take_iff code hcode hseed 0 [] side index takeTile).mp take_class
+    have hprime : Tile.Construction.Take.Prime.TakePrime
+        (Tile.Construction.Seed.MacroSeedLane.sideIdx side) index takeTile :=
+      (Tile.Construction.Platform.Construction.take_iff code hcode hseed 0 [] side index
+          takeTile).mp take_class
     have hst := Tile.Construction.Invariant.RootOwnership.layout_station code hcode hseed
     have hG : G.1 (Blocks.cellOf (Tile.Construction.Model.Repr.blockScale code.tiles.length)
-        (Tile.Construction.Encoding.GridLayout.slice.embed x) (Tile.Construction.Select.Sites.station code.tiles.length side index)) =
+        (Tile.Construction.Encoding.GridLayout.slice.embed x)
+            (Tile.Construction.Select.Sites.station code.tiles.length side index)) =
         some takeTile := by
       rw [← hst]; exact take_present
-    rcases Tile.Construction.Invariant.RootOwnership.final_seed_or_occurrence cert.history hG with hs | ⟨o,hpos,htile⟩
-    · exact absurd hprime (Tile.Construction.Take.Classification.seedNoTakePrime code hcode hseed _ _ _ _ hs)
-    have hprime' : Tile.Construction.Take.Prime.TakePrime (Tile.Construction.Seed.MacroSeedLane.sideIdx side) index
+    rcases Tile.Construction.Invariant.RootOwnership.final_seed_or_occurrence cert.history hG with
+        hs | ⟨o,hpos,htile⟩
+    · exact absurd hprime (Tile.Construction.Take.Classification.seedNoTakePrime code hcode hseed _
+        _ _ _ hs)
+    have hprime' : Tile.Construction.Take.Prime.TakePrime
+        (Tile.Construction.Seed.MacroSeedLane.sideIdx side) index
         (cert.history.placement o).tile := by rw [htile]; exact hprime
     obtain ⟨role, choice, hreg, hIsTake, hodd, hside⟩ :=
-      Tile.Construction.Take.Classification.takeClassification code hcode hseed cert.ancestry o side index
+      Tile.Construction.Take.Classification.takeClassification code hcode hseed cert.ancestry o side
+          index
         hprime'
     have hown : (cert.ancestry.registration o).source.owner = x := by
       apply hroot.2 o
-      refine ⟨(Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).station side index, ?_, ?_⟩
+      refine ⟨(Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).station side
+          index, ?_, ?_⟩
       · simp only [ExactDecoderWitness.cells]
         exact Finset.mem_insert_of_mem
           (Finset.mem_image.mpr ⟨index, Finset.mem_range.mpr (Nat.lt_succ_self index), rfl⟩)

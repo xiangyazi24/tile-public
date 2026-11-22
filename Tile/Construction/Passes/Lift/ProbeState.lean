@@ -139,7 +139,8 @@ def sourceImage : Tile.Construction.Prefix.Q6serGen.PState → NamedState
   | .p_S_b1_seen0_p00010 => namedStart (startPrefix 5)
 
 /-- The state used to index the existing typed source station. -/
-def sourceState (s : Tile.Construction.Prefix.Q6serGen.PState) : Tile.Construction.Prefix.ProbeState.State :=
+def sourceState (s : Tile.Construction.Prefix.Q6serGen.PState) :
+    Tile.Construction.Prefix.ProbeState.State :=
   (sourceImage s).state
 
 /-- Exact PROBE6 source spelling assigned by the constructor translation. -/

@@ -22,7 +22,8 @@ not yet an equality with the complete frozen local inventory.
 set_option autoImplicit false
 namespace Tile.Construction.Prefix.ProbeResetLN
 open Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Spelling Tile.Construction.Prefix.StationRouteReceivers
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.PrefixStructuralReader
+open Tile.Construction.Prefix.Spelling Tile.Construction.Prefix.StationRouteReceivers
 open Tile.Construction.Prefix.NativeReturn (Pt toward)
 open Tile.Construction.Prefix.Guide (polyline)
 
@@ -59,12 +60,16 @@ def phaseStem (p : Bool) : Phase → String
 /-- Original rlab spellings, with the head's actual opposite-parity Probe launch. -/
 def spell : Port → String
   | .edge p ph i => "c43-r1-edge[" ++ phaseStem p ph ++ "," ++ toString i ++ "]"
-  | .continueIn p => "c43-r1-reset-start[" ++ Tile.Construction.Prefix.ProbeReader.paritySpell p ++ ",continue]"
-  | .terminalIn p => "c43-r1-reset-start[" ++ Tile.Construction.Prefix.ProbeReader.paritySpell p ++ ",terminal]"
-  | .tailFork p => "c43-r1-reset-tail-fork[" ++ Tile.Construction.Prefix.ProbeReader.paritySpell p ++ "]"
+  | .continueIn p => "c43-r1-reset-start[" ++ Tile.Construction.Prefix.ProbeReader.paritySpell p ++
+                      ",continue]"
+  | .terminalIn p => "c43-r1-reset-start[" ++ Tile.Construction.Prefix.ProbeReader.paritySpell p ++
+                      ",terminal]"
+  | .tailFork p => "c43-r1-reset-tail-fork[" ++ Tile.Construction.Prefix.ProbeReader.paritySpell
+                      p ++ "]"
   | .lower p first => "c43-r1-reset-lower[" ++ Tile.Construction.Prefix.ProbeReader.paritySpell p ++
       (if first then ",first]" else ",middle]")
-  | .westIn p => "c43-r1-reset-west-in[" ++ Tile.Construction.Prefix.ProbeReader.paritySpell p ++ "]"
+  | .westIn p => "c43-r1-reset-west-in[" ++ Tile.Construction.Prefix.ProbeReader.paritySpell p ++
+                  "]"
   | .arrive p => "c43-r1-reset-arrive[" ++ Tile.Construction.Prefix.ProbeReader.paritySpell p ++ "]"
   | .upper p => "c43-r1-reset-upper[" ++ Tile.Construction.Prefix.ProbeReader.paritySpell p ++ "]"
   | .launch p => Tile.Construction.Prefix.ProbeReader.labelSpell (.north (.lo (!p) .head 3))
@@ -133,7 +138,8 @@ def family : Tile.Construction.Family.Family String := recipe.family
 theorem mem_stock_iff (t : PhysicalTile 3 String) :
     t ∈ family.stock ↔ ∃ r : Role, faces r = t := by
   change t ∈ recipe.family.stock ↔ _
-  rw [Tile.Construction.Prefix.Index.Recipe.family_stock, Tile.Construction.Prefix.Index.Recipe.mem_stock_iff]
+  rw [Tile.Construction.Prefix.Index.Recipe.family_stock,
+      Tile.Construction.Prefix.Index.Recipe.mem_stock_iff]
   rfl
 
 private theorem prefix_char (k : Nat) (pre tail : String)
@@ -187,25 +193,30 @@ private theorem spell_grammar (port : Port) :
     refine Or.inr ⟨"c43-r1-reset-start[",
       Tile.Construction.Prefix.ProbeReader.paritySpell p ++ ",continue]", ?_,
       by decide, by decide, by decide⟩
-    change "c43-r1-reset-start[" ++ Tile.Construction.Prefix.ProbeReader.paritySpell p ++ ",continue]" = _
+    change "c43-r1-reset-start[" ++ Tile.Construction.Prefix.ProbeReader.paritySpell p ++
+        ",continue]" = _
     exact append_assoc3 _ _ _
   | terminalIn p =>
     refine Or.inr ⟨"c43-r1-reset-start[",
       Tile.Construction.Prefix.ProbeReader.paritySpell p ++ ",terminal]", ?_,
       by decide, by decide, by decide⟩
-    change "c43-r1-reset-start[" ++ Tile.Construction.Prefix.ProbeReader.paritySpell p ++ ",terminal]" = _
+    change "c43-r1-reset-start[" ++ Tile.Construction.Prefix.ProbeReader.paritySpell p ++
+        ",terminal]" = _
     exact append_assoc3 _ _ _
   | tailFork p =>
     refine Or.inr ⟨"c43-r1-reset-tail-fork[",
       Tile.Construction.Prefix.ProbeReader.paritySpell p ++ "]", ?_,
       by decide, by decide, by decide⟩
-    change "c43-r1-reset-tail-fork[" ++ Tile.Construction.Prefix.ProbeReader.paritySpell p ++ "]" = _
+    change "c43-r1-reset-tail-fork[" ++ Tile.Construction.Prefix.ProbeReader.paritySpell p ++ "]" =
+        _
     exact append_assoc3 _ _ _
   | lower p first =>
     refine Or.inr ⟨"c43-r1-reset-lower[",
-      Tile.Construction.Prefix.ProbeReader.paritySpell p ++ (if first then ",first]" else ",middle]"), ?_,
+      Tile.Construction.Prefix.ProbeReader.paritySpell p ++
+          (if first then ",first]" else ",middle]"), ?_,
       by decide, by decide, by decide⟩
-    change "c43-r1-reset-lower[" ++ Tile.Construction.Prefix.ProbeReader.paritySpell p ++ (if first then ",first]" else ",middle]") = _
+    change "c43-r1-reset-lower[" ++ Tile.Construction.Prefix.ProbeReader.paritySpell p ++
+        (if first then ",first]" else ",middle]") = _
     exact append_assoc3 _ _ _
   | westIn p =>
     refine Or.inr ⟨"c43-r1-reset-west-in[",

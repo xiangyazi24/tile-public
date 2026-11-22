@@ -21,7 +21,8 @@ set_option autoImplicit false
 namespace Tile.Construction.Passes.Lift.SemanticWord
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace
 open Tile.Checker.TreeStock Tile.Gadgets.Competition
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader
 open Tile.Construction.Prefix.Station Tile.Construction.Prefix.Spelling
 
 attribute [local irreducible] Tile.Construction.Platform.TileNumbering.platform

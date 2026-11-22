@@ -54,12 +54,12 @@ import all Init.Data.String.ToSlice
 /-!
 # No keyed-return port spells the even launch or head label
 
-`launchSep.noKeyed`, `headSep.noKeyed` of `Tile.Construction.Select.Confine.Facts` (field 8): a valid even launch
-`(5, [t])` / head label `(37, [v])` spelling has the prefix `c43-r1-BF<k>` + `P5` / `P37`; the
-spelling rule shows that no keyed spelling has it (`keyed5`, `keyed37`: the first characters of
-the stems decide it), except the odd keyed `ALIGN`/`PACE` launches, which are the even launches
-of `H.al` / `H.pa` (`keyed_align`, `keyed_pace`), i.e. `t = 0` / `t = 2`. An invalid even spelling
-begins with `~`, every keyed spelling with `c`.
+`launchSep.noKeyed`, `headSep.noKeyed` of `Tile.Construction.Select.Confine.Facts` (field 8): a
+valid even launch `(5, [t])` / head label `(37, [v])` spelling has the prefix `c43-r1-BF<k>` + `P5`
+/ `P37`; the spelling rule shows that no keyed spelling has it (`keyed5`, `keyed37`: the first
+characters of the stems decide it), except the odd keyed `ALIGN`/`PACE` launches, which are the even
+launches of `H.al` / `H.pa` (`keyed_align`, `keyed_pace`), i.e. `t = 0` / `t = 2`. An invalid even
+spelling begins with `~`, every keyed spelling with `c`.
 
 No `sorry`, `axiom` or `native_decide`.
 -/
@@ -86,8 +86,8 @@ def digitChar (k : Fin 4) : Char := Char.ofNat (48 + k.val)
 /-! ## The keyed spellings, read off the spelling rule
 
 A keyed spelling of a port other than the launch is `c43-r1-BF<k>:` + its stem + `#` + key name
-(`Tile.Construction.Family.SelectKeyedRoute.spell`), and every stem begins with `edge[` or with one of
-five `reset-` heads (`stemHead_prefix`).  So it has the prefix `c43-r1-BF<k>:` + head, which
+(`Tile.Construction.Family.SelectKeyedRoute.spell`), and every stem begins with `edge[` or with one
+of five `reset-` heads (`stemHead_prefix`).  So it has the prefix `c43-r1-BF<k>:` + head, which
 neither is a prefix of the even launch or head-label prefix nor has one as a prefix
 (`heads_ok`: six heads per side).  The launch spellings are the 32 closed strings of
 `launchSpell`. -/
@@ -138,14 +138,16 @@ private theorem heads_ok (k : Fin 4) : ∀ h ∈ heads,
 
 private theorem spell_prefix (k : Fin 4) (parity : Bool) (key : Key) (p : Port)
     (hp : p ≠ .launch) :
-    preK k ++ stemHead p <+: (Tile.Construction.Family.SelectKeyedRoute.spell k parity key p).toList := by
+    preK k ++ stemHead p <+: (Tile.Construction.Family.SelectKeyedRoute.spell k parity key
+        p).toList := by
   have hs : Tile.Construction.Family.SelectKeyedRoute.spell k parity key p =
       ("c43-r1-BF" ++ toString k.val ++ ":") ++
         (Tile.Construction.Family.SelectKeyedRoute.stem parity p ++
           ("#" ++ Tile.Construction.Family.SelectKeyedRoute.keyName key)) := by
     cases p with
     | launch => exact absurd rfl hp
-    | _ => unfold Tile.Construction.Family.SelectKeyedRoute.spell; simp [String.append_assoc, htoString]
+    | _ => unfold Tile.Construction.Family.SelectKeyedRoute.spell; simp
+            [String.append_assoc, htoString]
   rw [hs, String.toList_append, preK]
   refine (List.prefix_append_right_inj _).mpr ((stemHead_prefix parity p).trans ?_)
   rw [String.toList_append]
@@ -185,7 +187,8 @@ theorem keyed37 (k : Fin 4) (parity : Bool) (key : Key) (p : Port) :
     ['c'] <+: (Tile.Construction.Family.SelectKeyedRoute.spell k parity key p).toList :=
   (keyed_spec k parity key p).2
 
-theorem keyed_align (k : Fin 4) : Tile.Construction.Family.SelectKeyedRoute.spell k true .align .launch =
+theorem keyed_align (k : Fin 4) : Tile.Construction.Family.SelectKeyedRoute.spell k
+    true .align .launch =
     "c43-r1-" ++ (("BF" ++ toString k.val) ++ (P5 ++ ("H.al" ++ ",3]]]"))) := by
   match k with
   | 0 => decide +kernel
@@ -193,7 +196,8 @@ theorem keyed_align (k : Fin 4) : Tile.Construction.Family.SelectKeyedRoute.spel
   | 2 => decide +kernel
   | 3 => decide +kernel
 
-theorem keyed_pace (k : Fin 4) : Tile.Construction.Family.SelectKeyedRoute.spell k true .pace .launch =
+theorem keyed_pace (k : Fin 4) : Tile.Construction.Family.SelectKeyedRoute.spell k
+    true .pace .launch =
     "c43-r1-" ++ (("BF" ++ toString k.val) ++ (P5 ++ ("H.pa" ++ ",3]]]"))) := by
   match k with
   | 0 => decide +kernel
@@ -230,7 +234,8 @@ theorem launch_noKeyed (k : Fin 4) (t : Nat) (h0 : t ≠ 0) (h2 : t ≠ 2) (pari
 
 /-- **`headSep.noKeyed`.** -/
 theorem head_noKeyed (k : Fin 4) (w : Nat) (parity : Bool) (key : Key) (p : Port) :
-    Tile.Construction.Family.SelectKeyedRoute.spell k parity key p ≠ spell k (false, (37, [w])) := by
+    Tile.Construction.Family.SelectKeyedRoute.spell k parity key p ≠
+        spell k (false, (37, [w])) := by
   intro h
   by_cases hw : w < keyNames.size
   · obtain ⟨R', hR'⟩ := head_prefix k w hw

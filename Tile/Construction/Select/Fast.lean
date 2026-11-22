@@ -14,9 +14,9 @@ public import Tile.Checker.TreeStockFast
 /-!
 # Logarithmic table lookups for the BF scan checks
 
-The ALIGN/PACE/OUT symbol, end and header checks of `Tile.Construction.Select.Scan` read the machine table
-through `Data.opts s b = optTable.getD (2 s + b) []` and `Data.keyOf`, a walk over thousands of
-rows at every bit.  This module states the same checks over the balanced index tree of per-state
+The ALIGN/PACE/OUT symbol, end and header checks of `Tile.Construction.Select.Scan` read the machine
+table through `Data.opts s b = optTable.getD (2 s + b) []` and `Data.keyOf`, a walk over thousands
+of rows at every bit.  This module states the same checks over the balanced index tree of per-state
 records `recTree D` (`Checker.IndexTree`), whose lookups are logarithmic, and proves them equal to
 the `Data` checks whenever `TreeOK D` (one linear kernel check per table).  A table module then
 evaluates the tree form by `decide +kernel`.
@@ -67,7 +67,8 @@ theorem zipRecs_get : ∀ (ks : List ℕ) (os : List (List (Bool × ℕ))) (s : 
   | k :: ks, os, 0, _ => by simp [zipRecs]
   | k :: ks, os, s + 1, h => by
       simp only [zipRecs, List.getElem?_cons_succ, List.getD_cons_succ]
-      rw [zipRecs_get ks (os.drop 2) s (by simpa using h), zipRecs_drop_two, zipRecs_drop_two, show 2 * s + 2 = 2 * (s + 1) by omega,
+      rw [zipRecs_get ks (os.drop 2) s (by simpa using h), zipRecs_drop_two, zipRecs_drop_two,
+          show 2 * s + 2 = 2 * (s + 1) by omega,
         show 2 * s + 1 + 2 = 2 * (s + 1) + 1 by omega]
 
 /-- A complete tree of depth `d` over the first `2^d - 1` elements, and the rest. -/
@@ -156,7 +157,8 @@ namespace Tile.Construction.Select.Select
 
 open Tile.Checker.IndexTree
 open Tile.Construction.Passes.Out.CarriedWord
-open Tile.Construction.Select.TraceTable (Rec recTree TreeOK keyT optsT keyT_eq optsT_eq build build_spec)
+open Tile.Construction.Select.TraceTable (Rec recTree TreeOK keyT optsT keyT_eq optsT_eq build
+    build_spec)
 
 /-! ## 2. Table runs over the record tree -/
 
@@ -221,7 +223,8 @@ the balanced tree `codeTree ct`, sound once `codesOK` holds (one linear check pe
 /-- One mixed-radix digit: `a` shifted by the radix `r`, plus `b`. -/
 def digitMR (r a b : ℕ) : ℕ := a * r + b
 
-theorem digitMR_inj {r a b a' b' : ℕ} (hb : b < r) (hb' : b' < r) (h : digitMR r a b = digitMR r a' b') :
+theorem digitMR_inj {r a b a' b' : ℕ} (hb : b < r) (hb' : b' < r)
+    (h : digitMR r a b = digitMR r a' b') :
     a = a' ∧ b = b' := by
   unfold digitMR at h
   have hr : 0 < r := by omega
@@ -359,7 +362,8 @@ theorem boolToNat_inj {a b : Bool} (h : a.toNat = b.toNat) : a = b := by
   cases a <;> cases b <;> simp_all
 
 /-- A flag as the last digit: equal codes give equal digits. -/
-theorem digitMR_toNat_inj {a a' : ℕ} {b b' : Bool} (h : digitMR 2 a b.toNat = digitMR 2 a' b'.toNat) :
+theorem digitMR_toNat_inj {a a' : ℕ} {b b' : Bool}
+    (h : digitMR 2 a b.toNat = digitMR 2 a' b'.toNat) :
     a = a' ∧ b = b' :=
   let h' := digitMR_inj (boolToNat_lt_two b) (boolToNat_lt_two b') h
   ⟨h'.1, boolToNat_inj h'.2⟩
@@ -381,7 +385,8 @@ theorem aStateCode_lt (q : AState) (h : q.bst < 32 ∧ q.em < 32) : aStateCode q
   unfold aStateCode digitMR
   omega
 
-theorem aStateCode_inj {q q' : AState} (hq : q.em < 32) (hq' : q'.em < 32) (h : aStateCode q = aStateCode q') :
+theorem aStateCode_inj {q q' : AState} (hq : q.em < 32) (hq' : q'.em < 32)
+    (h : aStateCode q = aStateCode q') :
     q = q' := by
   obtain ⟨h1, h2⟩ := digitMR_toNat_inj h
   obtain ⟨h3, h4⟩ := digitMR_inj hq hq' h1
@@ -394,7 +399,8 @@ def alignKeyCode : KeyCode (Ph × AState) where
   ok g := decide (g.1.2.1 < 32) && decide (g.2.bst < 32) && decide (g.2.em < 32)
   inj a b ha hb h := by
     simp only [Bool.and_eq_true, decide_eq_true_eq] at ha hb
-    obtain ⟨h1, h2⟩ := digitMR_inj (aStateCode_lt _ ⟨ha.1.2, ha.2⟩) (aStateCode_lt _ ⟨hb.1.2, hb.2⟩) h
+    obtain ⟨h1, h2⟩ := digitMR_inj (aStateCode_lt _ ⟨ha.1.2, ha.2⟩) (aStateCode_lt _ ⟨hb.1.2, hb.2⟩)
+        h
     exact Prod.ext (phCode_inj ha.1.1 hb.1.1 h1) (aStateCode_inj ha.2 hb.2 h2)
 
 /-- The code of a PACE state (`wk` below `32`), below `64`. -/
@@ -405,7 +411,8 @@ theorem pStateCode_lt (q : PState) (h : q.wk < 32) : pStateCode q < 64 := by
   unfold pStateCode digitMR
   omega
 
-theorem pStateCode_inj {q q' : PState} (hq : q.wk < 32) (hq' : q'.wk < 32) (h : pStateCode q = pStateCode q') :
+theorem pStateCode_inj {q q' : PState} (hq : q.wk < 32) (hq' : q'.wk < 32)
+    (h : pStateCode q = pStateCode q') :
     q = q' := by
   obtain ⟨h1, h2⟩ := digitMR_inj hq hq' h
   have h3 := boolToNat_inj h1
@@ -424,9 +431,11 @@ def paceKeyCode : KeyCode (Ph × PState) where
 /-- The code of a finite OUT state `(digit count, OState)` (numbers below `32`),
 below `262144`. -/
 def oStateCode (g : ℕ × OState) : ℕ :=
-  digitMR 2 (digitMR 2 (digitMR 32 (digitMR 2 (digitMR 32 g.1 g.2.dig) g.2.insel.toNat) g.2.seg) g.2.tgt.toNat) g.2.ok.toNat
+  digitMR 2 (digitMR 2 (digitMR 32 (digitMR 2 (digitMR 32 g.1 g.2.dig) g.2.insel.toNat) g.2.seg)
+      g.2.tgt.toNat) g.2.ok.toNat
 
-def oStateOK (g : ℕ × OState) : Bool := decide (g.1 < 32) && decide (g.2.dig < 32) && decide (g.2.seg < 32)
+def oStateOK (g : ℕ × OState) : Bool := decide (g.1 < 32) && decide (g.2.dig < 32) &&
+    decide (g.2.seg < 32)
 
 theorem oStateCode_lt (g : ℕ × OState) (h : oStateOK g = true) : oStateCode g < 262144 := by
   simp only [oStateOK, Bool.and_eq_true, decide_eq_true_eq] at h
@@ -557,7 +566,8 @@ theorem routeDirectionF_eq (current next : Position 3) :
 /-- `Data.geomB` with cells compared as triples. -/
 def geomF (p : Position 3) : Bool :=
   decide (-1 ≤ p 0) && decide (p 0 ≤ 31) &&
-  (!(decide (p 0 = -1)) || (decide (p 2 ≤ 2) && !(decide (tripleKey p = tripleKey (pos (-1) 1 0))))) &&
+  (!(decide (p 0 = -1)) || (decide (p 2 ≤ 2) && !(decide
+      (tripleKey p = tripleKey (pos (-1) 1 0))))) &&
   (!(decide (p 0 = 31)) || decide (tripleKey p = tripleKey (pos 31 1 0)) || decide (6 ≤ p 2))
 
 theorem geomF_eq (p : Position 3) : geomF p = Data.geomB p := by
@@ -604,7 +614,8 @@ theorem routeF_eq (b bp final : Bool) :
       simp only [List.map_cons] at ih
       obtain ⟨py, κy, my⟩ := y
       cases my <;>
-        simp only [routeF, routeB, routeDirectionF_eq, tripleKey_eq_iff, mem_map_tripleKey, othersF_eq, ih]
+        simp only [routeF, routeB, routeDirectionF_eq, tripleKey_eq_iff, mem_map_tripleKey,
+            othersF_eq, ih]
 
 end Data
 

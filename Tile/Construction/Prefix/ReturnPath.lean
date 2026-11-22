@@ -22,8 +22,10 @@ set_option autoImplicit false
 namespace Tile.Construction.Prefix.ReturnPath
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
-open Tile.Construction.Prefix.NativeReturn Tile.Construction.Prefix.StationShift Tile.Construction.Prefix.Station
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
+open Tile.Construction.Prefix.NativeReturn Tile.Construction.Prefix.StationShift
+open Tile.Construction.Prefix.Station
 open Tile.Construction.Prefix.ReturnInternal Tile.Construction.Prefix.ResetReceivers
 
 abbrev PathIndex (s : State) (b : Bool) := Fin (returnPoints true (step s b).1).length

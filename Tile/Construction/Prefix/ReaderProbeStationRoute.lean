@@ -18,15 +18,17 @@ import all Tile.Construction.Prefix.ReaderTemplates
 # The numeric PROBE6 station routes
 
 `Q6serGen.ptemplate p s b` is the cell list of the typed station
-`Tile.Construction.Prefix.ProbeStation.stationPiece` zipped with the stock numbers of its source roles
-(`ptemplate_numRoute`). This module proves the two route checks of a station (`station_route_lu`,
-`station_route_head`) from the route lemma of `Tile.Construction.Prefix.StockProbeRoute.rows_steps`, along the chain of
-the typed station (`Tile.Construction.Prefix.ProbeForwardBonds.station_chain`).
+`Tile.Construction.Prefix.ProbeStation.stationPiece` zipped with the stock numbers of its source
+roles (`ptemplate_numRoute`). This module proves the two route checks of a station
+(`station_route_lu`, `station_route_head`) from the route lemma of
+`Tile.Construction.Prefix.StockProbeRoute.rows_steps`, along the chain of the typed station
+(`Tile.Construction.Prefix.ProbeForwardBonds.station_chain`).
 
 Three facts are read from the pinned stock data, each once, in its own theorem:
 
 * `station_numbers`: the installed numbers of every station (`Q6serGen.pidx`, `Q6serGen.pLu`)
-  are PROBE6 row numbers at which the layout reads the rows of the station (`Tile.Construction.Prefix.Stock.prAt`);
+  are PROBE6 row numbers at which the layout reads the rows of the station
+  (`Tile.Construction.Prefix.Stock.prAt`);
 * `station_rows_pinned`: every label sent by a station row has a pinned code;
 * `head_receivers`: the reset-start port of the four terminal decision forks is received by the
   head row of the reset inventory, and by no other row.
@@ -52,8 +54,8 @@ open Tile.Construction.Prefix.ProbeTailRoutePt (nbr_xp nbr_xm nbr_yp nbr_ym nbr_
 /-! ## 1. The rows of a station -/
 
 /-! The label-code searches over the generated tables, one piece per parity and bit. The 47
-states are listed by their numbering (`Tile.Construction.Prefix.StockProbe.allStates`), so no piece decides over the
-`Fintype` of the prefix subtypes. -/
+states are listed by their numbering (`Tile.Construction.Prefix.StockProbe.allStates`), so no piece
+decides over the `Fintype` of the prefix subtypes. -/
 
 /-! ## 2. Reader, middle and fork rows -/
 

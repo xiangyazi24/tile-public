@@ -14,9 +14,9 @@ public import Tile.Construction.Prefix.ProbeResetLN
 /-!
 # The PROBE reset family: receiver decoder and serial phases (P5T, step 4)
 
-The retained PROBE reset (`Tile.Construction.Prefix.ProbeResetLN`) is a set of serial source paths (tail,
-lower first/middle, west, head, terminal bridge) and two forks, with typed ports `Port`.  This
-module works in a source system whose tile set is the typed reset stock
+The retained PROBE reset (`Tile.Construction.Prefix.ProbeResetLN`) is a set of serial source paths
+(tail, lower first/middle, west, head, terminal bridge) and two forks, with typed ports `Port`.
+This module works in a source system whose tile set is the typed reset stock
 `stockT = image typedFaces`:
 
 * `serial_eq`: normal form of a serial tile (output face/port, input face/port);
@@ -269,12 +269,14 @@ def phaseMove (q : Bool) (ph : Phase) (v : Position 3) (i : Fin (points ph).leng
   (Position.translate v (cp (points ph)[i.val]), serialTile q ph i)
 
 /-- The nonfinal out-face is the face toward the next point. -/
-theorem outFace_next (ph : Phase) (i : Fin (points ph).length) (h : i.val + 1 < (points ph).length) :
+theorem outFace_next (ph : Phase) (i : Fin (points ph).length)
+    (h : i.val + 1 < (points ph).length) :
     outFace ph i = toward (points ph)[i.val] (points ph)[i.val + 1] := by
   unfold outFace
   simp [h]
 
-theorem outFace_last (ph : Phase) (i : Fin (points ph).length) (h : ¬ i.val + 1 < (points ph).length) :
+theorem outFace_last (ph : Phase) (i : Fin (points ph).length)
+    (h : ¬ i.val + 1 < (points ph).length) :
     outFace ph i = finalDirection ph := by
   unfold outFace
   simp [h]

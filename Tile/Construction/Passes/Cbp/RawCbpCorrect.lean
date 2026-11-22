@@ -188,7 +188,8 @@ theorem source_corridor (side : Fin 4) {stage : Header} (phase : Phase stage)
               exact False.elim (survives (rawPath_bad_finish side tail rfl))
           | prefixStep phase seenPrefix read candidateInput candidateOutput next effect proper candidate =>
               have restLength :
-                  (seenPrefix.extend read (outputBit candidateOutput seenPrefix.input.length) proper).input.length +
+                  (seenPrefix.extend read (outputBit candidateOutput seenPrefix.input.length)
+                      proper).input.length +
                     input.length = 6 := by
                 simp only [Prefix.extend,List.length_append,List.length_singleton]
                 simp only [List.length_cons] at completeLength
@@ -196,8 +197,10 @@ theorem source_corridor (side : Fin 4) {stage : Header} (phase : Phase stage)
               obtain ⟨wholeInput,wholeOutput,next',effect',member,input_eq,output_eq,finish_eq⟩ :=
                 ih _ _ _ _ tail restLength survives
               refine ⟨wholeInput,wholeOutput,next',effect',member,?_,?_,finish_eq⟩
-              · simpa only [Prefix.extend,List.append_assoc,List.cons_append,List.nil_append] using input_eq
-              · simpa only [Prefix.extend,List.append_assoc,List.cons_append,List.nil_append] using output_eq
+              · simpa only [Prefix.extend,List.append_assoc,List.cons_append,List.nil_append] using
+                  input_eq
+              · simpa only [Prefix.extend,List.append_assoc,List.cons_append,List.nil_append] using
+                  output_eq
           | complete phase seenPrefix read wholeInput wholeOutput next effect last candidate =>
               have empty : input = [] := by
                 apply List.eq_nil_of_length_eq_zero
@@ -212,7 +215,8 @@ theorem source_corridor (side : Fin 4) {stage : Header} (phase : Phase stage)
                 exact full
               · have old := candidate.2.2
                 rw [last] at old
-                have full : bits wholeOutput = (bits wholeOutput).take 5 ++ [outputBit wholeOutput 5] := rfl
+                have full : bits wholeOutput = (bits wholeOutput).take 5 ++
+                    [outputBit wholeOutput 5] := rfl
                 simpa only [old] using full
 
 
@@ -262,27 +266,37 @@ theorem event_corridor (side : Fin 4) {stage : Header} (phase : Phase stage)
               have event_eq : (if seenPrefix.input.length = 4 then effect else .plain) =
                   (if seenPrefix.input.length = 4 then wholeEffect else .plain) := by
                 by_cases fourth : seenPrefix.input.length = 4
-                · have same := prefix_effects_agree side stage phase seenPrefix read reachable fourth
-                    candidateInput candidateOutput wholeInput wholeOutput next wholeNext effect wholeEffect
+                · have same := prefix_effects_agree side stage phase seenPrefix read reachable
+                    fourth
+                    candidateInput candidateOutput wholeInput wholeOutput next
+                        wholeNext effect wholeEffect
                     candidate fixedCandidate (by simpa only [fourth] using currentOutput.symm)
                   simpa only [fourth,↓reduceIte] using same
                 · simp only [fourth,↓reduceIte]
               have restLength :
-                  (seenPrefix.extend read (outputBit candidateOutput seenPrefix.input.length) proper).input.length +
+                  (seenPrefix.extend read (outputBit candidateOutput seenPrefix.input.length)
+                      proper).input.length +
                     input.length = 6 := by
                 simp only [Prefix.extend,List.length_append,List.length_singleton]
                 simp only [List.length_cons] at completeLength
                 omega
               have restReach := RawReach.next reachable
-                (RawEdge.prefixStep phase seenPrefix read candidateInput candidateOutput next effect proper candidate)
+                (RawEdge.prefixStep phase seenPrefix read candidateInput candidateOutput next
+                    effect proper candidate)
               have restInput : bits wholeInput =
-                  (seenPrefix.extend read (outputBit candidateOutput seenPrefix.input.length) proper).input ++ input := by
-                simpa only [Prefix.extend,List.append_assoc,List.cons_append,List.nil_append] using input_eq
+                  (seenPrefix.extend read (outputBit candidateOutput seenPrefix.input.length)
+                      proper).input ++ input := by
+                simpa only [Prefix.extend,List.append_assoc,List.cons_append,List.nil_append] using
+                    input_eq
               have restOutput : bits wholeOutput =
-                  (seenPrefix.extend read (outputBit candidateOutput seenPrefix.input.length) proper).output ++ tailOutput := by
-                simpa only [Prefix.extend,List.append_assoc,List.cons_append,List.nil_append] using output_eq
-              have restEvents := ih _ tailOutput tailEffects _ tail restReach restLength survives restInput restOutput
-              have nextEvents : tailEffects = (symbolEffects wholeEffect).drop (seenPrefix.input.length+1) := by
+                  (seenPrefix.extend read (outputBit candidateOutput seenPrefix.input.length)
+                      proper).output ++ tailOutput := by
+                simpa only [Prefix.extend,List.append_assoc,List.cons_append,List.nil_append] using
+                    output_eq
+              have restEvents := ih _ tailOutput tailEffects _ tail restReach restLength survives
+                  restInput restOutput
+              have nextEvents : tailEffects = (symbolEffects wholeEffect).drop
+                  (seenPrefix.input.length+1) := by
                 simpa only [Prefix.extend,List.length_append,List.length_singleton] using restEvents
               rw [event_eq,nextEvents]
               exact (symbolEffects_drop_step wholeEffect seenPrefix.input.length proper).symm
@@ -305,7 +319,8 @@ theorem six_bit_correct (side : Fin 4) : SixBitCorrect side := by
   constructor
   · rintro ⟨path,survives⟩
     obtain ⟨wholeInput,wholeOutput,next,effect,member,input_eq,output_eq,finish_eq⟩ :=
-      source_corridor side phase Prefix.empty (bits input) output effects finish path (by rfl) survives
+      source_corridor side phase Prefix.empty (bits input) output effects finish path (by rfl)
+          survives
     have sameInput : wholeInput = input := bits_injective
       (by simpa only [Prefix.empty,List.nil_append] using input_eq)
     subst wholeInput
@@ -549,15 +564,19 @@ theorem select_body_prefix_projection (side : Fin 4) (first live taken flag : Bo
     rfl
   · have four : count ≤ 4 := by omega
     have head_eq :
-        ([input 0,input 1,input 2,if input 0 && live then flag else input 3] : List Bool).take count =
-        ([input' 0,input' 1,input' 2,if input' 0 && live then flag else input' 3] : List Bool).take count := by
+        ([input 0,input 1,input 2,if input 0 && live then flag else input 3] : List Bool).take
+            count =
+        ([input' 0,input' 1,input' 2,if input' 0 && live then flag else input' 3] : List Bool).take
+            count := by
       interval_cases count <;> simp_all [bits]
     have project (symbol written : Bit6) (next : Next .select) (effect : Effect)
         (member : (written,next,effect) ∈
           sourceOptions side (.body (.select first live taken flag)) symbol) :
         (bits written).take count =
-          ([symbol 0,symbol 1,symbol 2,if symbol 0 && live then flag else symbol 3] : List Bool).take count := by
-      have full := select_body_head_four side first live taken flag symbol written next effect member
+          ([symbol 0,symbol 1,symbol 2,if symbol 0 && live then flag else symbol 3] :
+              List Bool).take count := by
+      have full := select_body_head_four side first live taken flag symbol written next
+                                                      effect member
       have shorter := congrArg (List.take count) full
       simpa only [List.take_take,Nat.min_eq_left four] using shorter
     constructor
@@ -888,7 +907,8 @@ theorem out_bChoices_head_five (side : Fin 4) (ds : List Bool) (selected : Bool)
       · simp only [if_pos incomplete,List.not_mem_nil] at member
       · rw [if_neg incomplete] at member
         rw [choice_singleton_output member]
-        simp [outHead5,recordHead,bits,Tile.Construction.Passes.Lift.SourceBits.segment,make,h0,h1,h2,h3]
+        simp [outHead5,recordHead,bits,Tile.Construction.Passes.Lift.SourceBits.segment,make,h0,h1,
+            h2,h3]
   | flag =>
       have leading := bKind_flag_head input kind
       simp only [bChoices,outChoices,kind] at member
@@ -915,7 +935,8 @@ theorem out_body_head_five (side : Fin 4) (ds : List Bool) (selected : Bool)
   rcases body_output_cases side (.out ds selected segmentIndex target good)
       input output next event member with ⟨rfl,rfl⟩ | ⟨choice,option⟩
   · simp [outHead5,recordHead,bits,separator,make]
-  · exact out_bChoices_head_five side ds selected segmentIndex target good input output choice option
+  · exact out_bChoices_head_five side ds selected segmentIndex target good input output choice
+      option
 
 /-- Logical transfer of actual option witnesses whose five-bit heads are
 fixed. Its hypotheses are discharged by the original source clauses. -/
@@ -966,27 +987,33 @@ theorem pace_body_prefix_projection (side : Fin 4) (dagger : Bool) (walker count
   have head_eq : (paceHead5 walker input).take count = (paceHead5 walker input').take count := by
     interval_cases count <;> simp_all [paceHead5,recordHead,bits]
   exact head_five_projection side (.body (.pace dagger walker)) (paceHead5 walker)
-    (pace_body_head_five side dagger walker) count bound input input' head_eq admitted admitted' prefixOutput
+    (pace_body_head_five side dagger walker) count bound input input' head_eq admitted admitted'
+        prefixOutput
 
 theorem out_body_prefix_projection (side : Fin 4) (ds : List Bool) (selected : Bool)
     (segmentIndex : Nat) (target good : Bool) (count : Nat) (bound : count ≤ 5)
     (input input' : Bit6) (same : (bits input).take count = (bits input').take count)
     (admitted : ∃ output next event,
-      (output,next,event) ∈ sourceOptions side (.body (.out ds selected segmentIndex target good)) input)
+      (output,next,event) ∈ sourceOptions side (.body (.out ds selected segmentIndex target good))
+          input)
     (admitted' : ∃ output next event,
-      (output,next,event) ∈ sourceOptions side (.body (.out ds selected segmentIndex target good)) input')
+      (output,next,event) ∈ sourceOptions side (.body (.out ds selected segmentIndex target good))
+          input')
     (prefixOutput : List Bool) :
     (∃ output next event,
-      (output,next,event) ∈ sourceOptions side (.body (.out ds selected segmentIndex target good)) input ∧
+      (output,next,event) ∈ sourceOptions side (.body (.out ds selected segmentIndex target good))
+          input ∧
       (bits output).take count = prefixOutput) ↔
     (∃ output next event,
-      (output,next,event) ∈ sourceOptions side (.body (.out ds selected segmentIndex target good)) input' ∧
+      (output,next,event) ∈ sourceOptions side (.body (.out ds selected segmentIndex target good))
+          input' ∧
       (bits output).take count = prefixOutput) := by
   have head_eq : (outHead5 side ds selected segmentIndex input).take count =
       (outHead5 side ds selected segmentIndex input').take count := by
     interval_cases count <;> simp_all [outHead5,recordHead,bits]
   exact head_five_projection side (.body (.out ds selected segmentIndex target good))
-    (outHead5 side ds selected segmentIndex) (out_body_head_five side ds selected segmentIndex target good)
+    (outHead5 side ds selected segmentIndex) (out_body_head_five side ds selected segmentIndex
+        target good)
     count bound input input' head_eq admitted admitted' prefixOutput
 
 

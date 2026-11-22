@@ -16,13 +16,18 @@ Thus an undecoded neighbour lies at one of the three installed delivery bays.
 set_option autoImplicit false
 namespace Tile.Construction.Intake.FacingBay
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Out.OutgoingSource Tile.Construction.Passes.Cbp.Adm0
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Out.OutgoingSource Tile.Construction.Passes.Cbp.Adm0
 open Tile.Construction.Model.ServiceInstallLayout (destination incoming exitSide)
 noncomputable section
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 variable {G : (simulator code hcode hseed).State} {alpha : (code.system hcode).State}
 
@@ -58,7 +63,8 @@ theorem receiver_input_sender_decoded
     (role : ReceiverRole hcode hseed c)
     (hreg : (cert.ancestry.registration child).source = .receiver c role) :
     ∃ t, alpha.1 c.original.sender = some t := by
-  rcases Tile.Construction.Labels.ForeignIntakePrefix.receiver_seed_or_handoff cert.ancestry child c role hreg with
+  rcases Tile.Construction.Labels.ForeignIntakePrefix.receiver_seed_or_handoff cert.ancestry child c
+      role hreg with
       ⟨anchor,hword,hrecv,hside⟩ | ⟨parent,x,hx,target⟩
   · rw [hword]
     exact ⟨_, seed_origin_decoded cert⟩
@@ -70,7 +76,8 @@ theorem receiver_input_sender_decoded
 
 theorem excluded_eq_input_side (c : ReceiverContext code) :
     Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex c.selectSide + 2 = c.side := by
-  have h : ∀ s : Fin 4, Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex (Tile.Construction.Seed.MacroSeedLane.sideIdx (2+s)) + 2 = s := by
+  have h : ∀ s : Fin 4, Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+      (Tile.Construction.Seed.MacroSeedLane.sideIdx (2+s)) + 2 = s := by
     decide
   exact h c.side
 
@@ -79,7 +86,8 @@ There is no additional excluded-side or incoming-sender premise. -/
 theorem facing_bay (cert : LineageCertificate code hcode hseed G alpha)
     (y : Position 2) (e : Direction 2) (u : TileType 2 (GluePort code.Label))
     (hy : alpha.1 y = none)
-    (sel : Tile.Construction.Intake.SourceSelection.SourceSelection cert (Position.translate e.step y) u) :
+    (sel : Tile.Construction.Intake.SourceSelection.SourceSelection cert
+        (Position.translate e.step y) u) :
     ∃ bay : Fin 3, destination (Tile.Construction.Intake.ProspectiveReceiver.edge sel bay) = y := by
   obtain ⟨side,hside⟩ := Tile.Construction.Intake.DeliveryGeometry.side_of_dir e
   have hd : destination (Position.translate e.step y,side) = y :=

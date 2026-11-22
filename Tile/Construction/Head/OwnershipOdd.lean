@@ -27,11 +27,14 @@ open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace
 open Tile.Checker.TreeStock
 open Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Spelling
 open Tile.Construction.Passes.Out.OutgoingSource.PaperStatic Tile.Construction.Orientation.Heads
-open Tile.Construction.Family.OwnedCore Tile.Construction.Family.OwnedFrame Tile.Construction.Family.OwnedFrameZero
-open Tile.Construction.Family.OwnedFamHeads Tile.Construction.Family.OwnedSplit Tile.Construction.Family.OwnedPresent
+open Tile.Construction.Family.OwnedCore Tile.Construction.Family.OwnedFrame
+open Tile.Construction.Family.OwnedFrameZero
+open Tile.Construction.Family.OwnedFamHeads Tile.Construction.Family.OwnedSplit
+open Tile.Construction.Family.OwnedPresent
 open Tile.Construction.Family.OwnedSpecial
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
   Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
 
 def headLabel : String := outputLabel true
@@ -71,7 +74,8 @@ theorem presents_of_head (turn : Fin 4) (Ns : String → Prop)
   exact hlabel ▸ hNs
 
 theorem presents_odd (turn : Fin 4) :
-    Presents (HeadIn oddHeads) (Tile.Construction.Frames.Frozen.tile turn) (turnJ turn) Dom Exempt :=
+    Presents (HeadIn oddHeads) (Tile.Construction.Frames.Frozen.tile turn) (turnJ turn) Dom
+        Exempt :=
   presents_of_head turn _ (head_odd.append _)
 
 theorem presents_rest (turn : Fin 4) :
@@ -85,7 +89,8 @@ theorem presents_coarse (turn : Fin 4) :
 
 theorem owned_of_rest_free (turn : Fin 4) (k : Inv.Fam)
     (h : Free (HeadIn (ln0H :: Hrest)) (Inv.family k)) :
-    FamOwned Tile.Construction.Family.Owned.Sz (Tile.Construction.Frames.Frozen.tile turn) (turnJ turn) Dom Exempt k :=
+    FamOwned Tile.Construction.Family.Owned.Sz (Tile.Construction.Frames.Frozen.tile turn)
+        (turnJ turn) Dom Exempt k :=
   famOwned_of_free (presents_rest turn)
     (free_installed_of_old (HeadIn (ln0H :: Hrest)) k h
       (fun j p _ => not_headIn_of_stemIn seam_sep_rest (seam_grammar (j + 2) p)))
@@ -93,7 +98,8 @@ theorem owned_of_rest_free (turn : Fin 4) (k : Inv.Fam)
 /-- The two Q6D keys cannot receive the HEAD output on its opposite face.
 The odd LN key faces xp, while a receiver is being queried at xm. -/
 theorem owned_q6d (turn j : Fin 4) :
-    FamOwned Tile.Construction.Family.Owned.Sz (Tile.Construction.Frames.Frozen.tile turn) (turnJ turn)
+    FamOwned Tile.Construction.Family.Owned.Sz (Tile.Construction.Frames.Frozen.tile turn)
+        (turnJ turn)
       Dom Exempt (.q6d j) := by
   intro u hu e he x hx hxe _hs
   change u = base true at hu
@@ -106,8 +112,10 @@ theorem owned_q6d (turn j : Fin 4) :
   exfalso
   have hrest : HeadIn (ln0H :: Hrest) (Tile.Construction.Frames.Frozen.label turn headLabel) :=
     head_rest.append _
-  have hodd : HeadIn oddHeads (Tile.Construction.Frames.Frozen.label turn headLabel) := head_odd.append _
-  rcases Tile.Construction.Family.ExemptWorld.mem_installed_family_cases hx with ⟨hx', _⟩ | ⟨j', p, _, rfl, _⟩
+  have hodd : HeadIn oddHeads (Tile.Construction.Frames.Frozen.label turn headLabel) :=
+      head_odd.append _
+  rcases Tile.Construction.Family.ExemptWorld.mem_installed_family_cases hx with
+      ⟨hx', _⟩ | ⟨j', p, _, rfl, _⟩
   · obtain ⟨i, rfl⟩ := Tile.Construction.Family.Family.mem_stock.mp hx'
     obtain ⟨s0, ⟨p, hp⟩, hl⟩ :=
       Tile.Construction.Labels.LabelOwnershipR1PrefixDecrement.q6d_installed_sound j i _ _ hxe
@@ -141,7 +149,8 @@ theorem owned_q6d (turn j : Fin 4) :
 /-- The actual Z10B owner, with cross-frame aliases eliminated using the
 proved weak no-at-sign theorem on the complete source base. -/
 theorem owned_z10b (turn j : Fin 4) :
-    FamOwned Tile.Construction.Family.Owned.Sz (Tile.Construction.Frames.Frozen.tile turn) (turnJ turn)
+    FamOwned Tile.Construction.Family.Owned.Sz (Tile.Construction.Frames.Frozen.tile turn)
+        (turnJ turn)
       Dom Exempt (.z10b j) := by
   intro u hu e he x hx hxe _hs
   change u = base true at hu
@@ -151,8 +160,10 @@ theorem owned_z10b (turn j : Fin 4) :
     exact he h
   subst e
   rw [output_eq] at hxe
-  have hin : HeadIn oddHeads (Tile.Construction.Frames.Frozen.label turn headLabel) := head_odd.append _
-  rcases Tile.Construction.Family.ExemptWorld.mem_installed_family_cases hx with ⟨hx', _⟩ | ⟨j', p, _, rfl, _⟩
+  have hin : HeadIn oddHeads (Tile.Construction.Frames.Frozen.label turn headLabel) :=
+      head_odd.append _
+  rcases Tile.Construction.Family.ExemptWorld.mem_installed_family_cases hx with
+      ⟨hx', _⟩ | ⟨j', p, _, rfl, _⟩
   · obtain ⟨y, hy, rfl⟩ := (z10b_stock j x).mp hx'
     by_cases hj : j = turn
     · subst j
@@ -177,7 +188,8 @@ theorem owned_z10b (turn j : Fin 4) :
 /-- Genuine whole-U5 ownership. Every one of the 21 installed family
 constructors is covered by proved grammar or its explicit owner argument. -/
 theorem head_owned (turn : Fin 4) :
-    Tile.Construction.Family.ExemptWorld.OwnedX Tile.Construction.Family.Owned.Sz (Tile.Construction.Frames.Frozen.tile turn)
+    Tile.Construction.Family.ExemptWorld.OwnedX Tile.Construction.Family.Owned.Sz
+        (Tile.Construction.Frames.Frozen.tile turn)
       (turnJ turn) Dom Exempt :=
   Tile.Construction.Family.OwnedFamAssembly.owned_odd_of_parts _ _ _ _ _ (presents_coarse turn)
     (fun j => owned_of_rest_free turn (.drp j) (drp_free j))
@@ -191,7 +203,8 @@ theorem head_owned (turn : Fin 4) :
 in the same-frame complete Z10B base, with its xm face preserved. -/
 theorem receiver_source (turn : Fin 4) (x : PhysicalTile 3 String)
     (hx : x ∈ Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock)
-    (hf : x (turnJ turn xp).opposite = some (Tile.Construction.Frames.Frozen.label turn headLabel)) :
+    (hf : x (turnJ turn xp).opposite = some (Tile.Construction.Frames.Frozen.label turn
+        headLabel)) :
     ∃ y ∈ Tile.Construction.FrameZero.Z10BStructural.base.stock,
       x = Tile.Construction.Frames.Frozen.tile turn y ∧ y xm = some headLabel := by
   have howned := head_owned turn (base true) rfl xp

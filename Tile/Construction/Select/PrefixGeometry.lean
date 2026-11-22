@@ -18,12 +18,17 @@ prospective shape's position Nodup supplies index uniqueness.
 set_option autoImplicit false
 namespace Tile.Construction.Select.PrefixGeometry
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Progress.CaseEntry Tile.Construction.Intake.OwnIntakeRet Tile.Construction.Select.Clearance
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Progress.CaseEntry Tile.Construction.Intake.OwnIntakeRet
+open Tile.Construction.Select.Clearance
 open Tile.Construction.Select.Select
 noncomputable section
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
@@ -31,9 +36,11 @@ theorem slotPos (r : SelectStationRole) (hodd : r.odd = false) :
     Tile.Construction.Select.RowGeom.SlotPos r.side r.station.localPosition := by
   refine ⟨r.trace.row.b,r.trace.row.bp,r.station.sourceSlot,?_,rfl⟩
   have h : r.station.sourceSlot ∈
-      (Tile.Construction.Passes.Out.OutgoingSource.cbpData r.side r.odd).slots r.trace.row.b r.trace.row.bp :=
+      (Tile.Construction.Passes.Out.OutgoingSource.cbpData r.side r.odd).slots r.trace.row.b
+          r.trace.row.bp :=
     List.getElem_mem _
-  simpa only [Tile.Construction.Passes.Out.OutgoingSource.cbpData,hodd,Bool.false_eq_true,↓reduceIte] using h
+  simpa only [Tile.Construction.Passes.Out.OutgoingSource.cbpData,hodd,Bool.false_eq_true,
+      ↓reduceIte] using h
 
 theorem station_origin (r : SelectStationRole) :
     r.localPosition = ![32 * (r.column.val : ℤ),0,0] + r.station.localPosition := by
@@ -59,8 +66,10 @@ theorem anchored_position_eq (c : ReceiverContext code) (a b : SelectStationRole
   have h2 := congrFun hloc 2
   simp only [Pi.add_apply,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,
     Matrix.tail_cons,Matrix.head_cons,zero_add] at h0 h1 h2
-  obtain ⟨⟨ax0,ax1,-⟩,aw,a31,-⟩ := Tile.Construction.Select.RowGeom.slotPos_range _ _ (slotPos a ha.2.2.1)
-  obtain ⟨⟨bx0,bx1,-⟩,bw,b31,-⟩ := Tile.Construction.Select.RowGeom.slotPos_range _ _ (slotPos b hb.2.2.1)
+  obtain ⟨⟨ax0,ax1,-⟩,aw,a31,-⟩ := Tile.Construction.Select.RowGeom.slotPos_range _ _
+      (slotPos a ha.2.2.1)
+  obtain ⟨⟨bx0,bx1,-⟩,bw,b31,-⟩ := Tile.Construction.Select.RowGeom.slotPos_range _ _
+      (slotPos b hb.2.2.1)
   have hc : a.column.val = b.column.val := by
     by_contra hn
     rcases Nat.lt_or_gt_of_ne hn with hlt | hlt
@@ -154,31 +163,41 @@ theorem preSA_tile_eq (c : ReceiverContext code) (a b : SelectStationRole)
   have hread' : b.trace.row.b = false := by
     have hreads : a.trace.row.b = b.trace.row.b := by
       rw [trace_read_getD a,trace_read_getD b]
-      have haw := congrArg (fun w : Tile.Construction.Passes.Out.OutgoingSource.WordVersion => w.bits.getD a.column.val false) ha.1
-      have hbw := congrArg (fun w : Tile.Construction.Passes.Out.OutgoingSource.WordVersion => w.bits.getD b.column.val false) hb.1
+      have haw := congrArg (fun w : Tile.Construction.Passes.Out.OutgoingSource.WordVersion =>
+          w.bits.getD a.column.val false) ha.1
+      have hbw := congrArg (fun w : Tile.Construction.Passes.Out.OutgoingSource.WordVersion =>
+          w.bits.getD b.column.val false) hb.1
       exact haw.trans ((congrArg (fun k => c.selectWord.bits.getD k false) hcol).trans hbw.symm)
     exact hreads.symm.trans hread
-  have hDa : Tile.Construction.Passes.Out.OutgoingSource.cbpData a.side a.odd = Tile.Construction.Family.Select.evenData a.side := by
+  have hDa : Tile.Construction.Passes.Out.OutgoingSource.cbpData a.side a.odd =
+      Tile.Construction.Family.Select.evenData a.side := by
     rw [ha.2.2.1]; rfl
-  have hDb : Tile.Construction.Passes.Out.OutgoingSource.cbpData b.side b.odd = Tile.Construction.Family.Select.evenData a.side := by
+  have hDb : Tile.Construction.Passes.Out.OutgoingSource.cbpData b.side b.odd =
+      Tile.Construction.Family.Select.evenData a.side := by
     rw [hb.2.2.1,← hside]; rfl
-  have hga : ((Tile.Construction.Family.Select.evenData a.side).slots false a.trace.row.bp)[a.slot.val]? =
+  have hga : ((Tile.Construction.Family.Select.evenData a.side).slots false
+      a.trace.row.bp)[a.slot.val]? =
       some a.station.sourceSlot := by
     have h : ((Tile.Construction.Passes.Out.OutgoingSource.cbpData a.side a.odd).slots
         a.trace.row.b a.trace.row.bp)[a.slot.val]? = some a.station.sourceSlot :=
       List.getElem?_eq_getElem a.slot.isLt
     simpa only [hDa,hread] using h
-  have hgb : ((Tile.Construction.Family.Select.evenData a.side).slots false b.trace.row.bp)[b.slot.val]? =
+  have hgb : ((Tile.Construction.Family.Select.evenData a.side).slots false
+      b.trace.row.bp)[b.slot.val]? =
       some b.station.sourceSlot := by
     have h : ((Tile.Construction.Passes.Out.OutgoingSource.cbpData b.side b.odd).slots
         b.trace.row.b b.trace.row.bp)[b.slot.val]? = some b.station.sourceSlot :=
       List.getElem?_eq_getElem b.slot.isLt
     simpa only [hDb,hread'] using h
-  have hmatch : ((Tile.Construction.Family.Select.evenData a.side).slots false b.trace.row.bp)[a.slot.val]? =
-      some a.station.sourceSlot := (pref8_get a.side a.trace.row.bp b.trace.row.bp _ hslot).symm.trans hga
-  have hn : (((Tile.Construction.Family.Select.evenData a.side).slots false b.trace.row.bp).map Prod.fst).Nodup :=
+  have hmatch : ((Tile.Construction.Family.Select.evenData a.side).slots false
+      b.trace.row.bp)[a.slot.val]? =
+      some a.station.sourceSlot := (pref8_get a.side a.trace.row.bp b.trace.row.bp _
+          hslot).symm.trans hga
+  have hn : (((Tile.Construction.Family.Select.evenData a.side).slots false b.trace.row.bp).map
+      Prod.fst).Nodup :=
     Tile.Construction.Select.BondGraph.shape_pos_nodup a.side false b.trace.row.bp
-  have hi : a.slot.val < (((Tile.Construction.Family.Select.evenData a.side).slots false b.trace.row.bp).map Prod.fst).length := by
+  have hi : a.slot.val < (((Tile.Construction.Family.Select.evenData a.side).slots false
+      b.trace.row.bp).map Prod.fst).length := by
     simpa only [List.length_map] using (List.getElem?_eq_some_iff.mp hmatch).1
   have hidx : a.slot.val = b.slot.val := by
     apply (List.getElem?_inj hi hn).mp
@@ -189,16 +208,21 @@ theorem preSA_tile_eq (c : ReceiverContext code) (a b : SelectStationRole)
     a.slot.val hslot a.station.sourceSlot b.station.sourceSlot hga hgb).2
   have hraw' : a.station.rawTile = b.station.rawTile := by
     unfold Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.rawTile
-    change (Tile.Construction.Passes.Out.OutgoingSource.cbpData a.side a.odd).tile a.station.sourceSlot.2.1 a.trace.row =
-      (Tile.Construction.Passes.Out.OutgoingSource.cbpData b.side b.odd).tile b.station.sourceSlot.2.1 b.trace.row
+    change (Tile.Construction.Passes.Out.OutgoingSource.cbpData a.side a.odd).tile
+        a.station.sourceSlot.2.1 a.trace.row =
+      (Tile.Construction.Passes.Out.OutgoingSource.cbpData b.side b.odd).tile
+          b.station.sourceSlot.2.1 b.trace.row
     rw [hDa,hDb]
     exact hraw
   unfold SelectStationRole.tile Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.fullTile
     Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.sourceTile
-  change Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex a.side)
-      (GlueLift.liftTile (fun l => Tile.Construction.Family.SelectSpelling.spell a.side (a.odd,l)) a.station.rawTile) =
+  change Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+      a.side)
+      (GlueLift.liftTile (fun l => Tile.Construction.Family.SelectSpelling.spell a.side (a.odd,l))
+          a.station.rawTile) =
     Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex b.side)
-      (GlueLift.liftTile (fun l => Tile.Construction.Family.SelectSpelling.spell b.side (b.odd,l)) b.station.rawTile)
+      (GlueLift.liftTile (fun l => Tile.Construction.Family.SelectSpelling.spell b.side (b.odd,l))
+          b.station.rawTile)
   rw [ha.2.2.1,hb.2.2.1,hside,hraw']
 
 /-- A shared anchored position in the same complete row has the same full tile. -/
@@ -208,23 +232,28 @@ theorem sameRow_tile_eq (c : ReceiverContext code) (a b : SelectStationRole)
     a.tile = b.tile := by
   obtain ⟨hcol,hloc⟩ := anchored_position_eq c a b ha hb hpos
   have hside : a.side = b.side := ha.2.1.trans hb.2.1.symm
-  have hDa : Tile.Construction.Passes.Out.OutgoingSource.cbpData a.side a.odd = Tile.Construction.Family.Select.evenData a.side := by
+  have hDa : Tile.Construction.Passes.Out.OutgoingSource.cbpData a.side a.odd =
+      Tile.Construction.Family.Select.evenData a.side := by
     rw [ha.2.2.1]; rfl
-  have hDb : Tile.Construction.Passes.Out.OutgoingSource.cbpData b.side b.odd = Tile.Construction.Family.Select.evenData a.side := by
+  have hDb : Tile.Construction.Passes.Out.OutgoingSource.cbpData b.side b.odd =
+      Tile.Construction.Family.Select.evenData a.side := by
     rw [hb.2.2.1,← hside]; rfl
-  have hga : ((Tile.Construction.Family.Select.evenData a.side).slots a.trace.row.b a.trace.row.bp)[a.slot.val]? =
+  have hga : ((Tile.Construction.Family.Select.evenData a.side).slots a.trace.row.b
+      a.trace.row.bp)[a.slot.val]? =
       some a.station.sourceSlot := by
     have h : ((Tile.Construction.Passes.Out.OutgoingSource.cbpData a.side a.odd).slots
         a.trace.row.b a.trace.row.bp)[a.slot.val]? = some a.station.sourceSlot :=
       List.getElem?_eq_getElem a.slot.isLt
     simpa only [hDa] using h
-  have hgb : ((Tile.Construction.Family.Select.evenData a.side).slots a.trace.row.b a.trace.row.bp)[b.slot.val]? =
+  have hgb : ((Tile.Construction.Family.Select.evenData a.side).slots a.trace.row.b
+      a.trace.row.bp)[b.slot.val]? =
       some b.station.sourceSlot := by
     have h : ((Tile.Construction.Passes.Out.OutgoingSource.cbpData b.side b.odd).slots
         b.trace.row.b b.trace.row.bp)[b.slot.val]? = some b.station.sourceSlot :=
       List.getElem?_eq_getElem b.slot.isLt
     simpa only [hDb,← hrow] using h
-  have hn : (((Tile.Construction.Family.Select.evenData a.side).slots a.trace.row.b a.trace.row.bp).map Prod.fst).Nodup :=
+  have hn : (((Tile.Construction.Family.Select.evenData a.side).slots a.trace.row.b
+      a.trace.row.bp).map Prod.fst).Nodup :=
     Tile.Construction.Select.BondGraph.shape_pos_nodup a.side a.trace.row.b a.trace.row.bp
   have hi : a.slot.val < (((Tile.Construction.Family.Select.evenData a.side).slots
       a.trace.row.b a.trace.row.bp).map Prod.fst).length := by
@@ -238,15 +267,20 @@ theorem sameRow_tile_eq (c : ReceiverContext code) (a b : SelectStationRole)
     exact hga.symm.trans (by rw [hidx]; exact hgb)
   have hraw : a.station.rawTile = b.station.rawTile := by
     unfold Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.rawTile
-    change (Tile.Construction.Passes.Out.OutgoingSource.cbpData a.side a.odd).tile a.station.sourceSlot.2.1 a.trace.row =
-      (Tile.Construction.Passes.Out.OutgoingSource.cbpData b.side b.odd).tile b.station.sourceSlot.2.1 b.trace.row
+    change (Tile.Construction.Passes.Out.OutgoingSource.cbpData a.side a.odd).tile
+        a.station.sourceSlot.2.1 a.trace.row =
+      (Tile.Construction.Passes.Out.OutgoingSource.cbpData b.side b.odd).tile
+          b.station.sourceSlot.2.1 b.trace.row
     rw [hDa,hDb,hrow,hslot]
   unfold SelectStationRole.tile Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.fullTile
     Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.sourceTile
-  change Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex a.side)
-      (GlueLift.liftTile (fun l => Tile.Construction.Family.SelectSpelling.spell a.side (a.odd,l)) a.station.rawTile) =
+  change Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+      a.side)
+      (GlueLift.liftTile (fun l => Tile.Construction.Family.SelectSpelling.spell a.side (a.odd,l))
+          a.station.rawTile) =
     Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex b.side)
-      (GlueLift.liftTile (fun l => Tile.Construction.Family.SelectSpelling.spell b.side (b.odd,l)) b.station.rawTile)
+      (GlueLift.liftTile (fun l => Tile.Construction.Family.SelectSpelling.spell b.side (b.odd,l))
+          b.station.rawTile)
   rw [ha.2.2.1,hb.2.2.1,hside,hraw]
 
 end

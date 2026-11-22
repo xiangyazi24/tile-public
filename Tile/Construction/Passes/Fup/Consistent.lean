@@ -39,8 +39,10 @@ theorem fupWord_pos (root : Root) (pass : Fin 9) : 0 < (root.fupWord pass).bits.
 
 /-- The exact original placed full-tile list, not a reference schedule. -/
 theorem fupMoves_eq (root : Root) (pass : Fin 9) :
-    Tile.Construction.Intake.DeliveryMoves.fupMoves root pass = placed (root.fupFrame pass) (sourceRow root pass) := by
-  simp only [Tile.Construction.Intake.DeliveryMoves.fupMoves,pieceMoves,Dispatch.SourcePiece.frame,sourceRow,
+    Tile.Construction.Intake.DeliveryMoves.fupMoves root pass =
+        placed (root.fupFrame pass) (sourceRow root pass) := by
+  simp only [Tile.Construction.Intake.DeliveryMoves.fupMoves,pieceMoves,Dispatch.SourcePiece.frame,
+      sourceRow,
     placed,List.map_append,List.map_flatMap]
 
 /-- Actual input bits with the fixed grid's padding outside the word domain. -/
@@ -61,9 +63,11 @@ private theorem entries_cells (side : Fin 4) (a : Nat)
   apply List.map_congr_left
   intro e _
   apply Prod.ext
-  · simp [Tile.Construction.Passes.Lift.Lift1J.P3,Tile.Construction.Passes.Cbp.Level.toPt,Position.translate,Tile.Checker.TreeStock.pos,X,add_comm]
+  · simp [Tile.Construction.Passes.Lift.Lift1J.P3,Tile.Construction.Passes.Cbp.Level.toPt,
+      Position.translate,Tile.Checker.TreeStock.pos,X,add_comm]
   · apply Prod.ext <;>
-      simp [Tile.Construction.Passes.Lift.Lift1J.P3,Tile.Construction.Passes.Cbp.Level.toPt,Position.translate,Tile.Checker.TreeStock.pos,X]
+      simp [Tile.Construction.Passes.Lift.Lift1J.P3,Tile.Construction.Passes.Cbp.Level.toPt,
+          Position.translate,Tile.Checker.TreeStock.pos,X]
 
 private theorem finRange_flatMap {K : Type} : ∀ (L : Nat) (F : Nat → List K),
     (List.finRange L).flatMap (fun i => F i.val) = (List.range L).flatMap F
@@ -93,7 +97,8 @@ private theorem segments_cells (pass : Fin 9) (odd : Bool) (L : Nat) (hL : 0 < L
     (List.range L).flatMap (fun s =>
       (entryPts (Tile.Construction.Passes.Fup.RouteTables.segTable pass odd (decide (s=0)))).map
         (· + X (L-1-s))) =
-    (entryPts (Tile.Construction.Passes.Fup.RouteTables.segTable pass odd true)).map (· + X (L-1)) ++
+    (entryPts (Tile.Construction.Passes.Fup.RouteTables.segTable pass odd true)).map
+        (· + X (L-1)) ++
       fam (List.range (L-1)).reverse
         (fun _ => entryPts (Tile.Construction.Passes.Fup.RouteTables.segTable pass odd false)) := by
   cases L with
@@ -131,13 +136,15 @@ theorem sourceRow_cells (root : Root) (pass : Fin 9) :
     rw [ho,entries_cells]
     simp only [fupLevel,fupBeta,List.getD_eq_getElem _ _ c.isLt]
   have hp : cells (Dispatch.SourcePiece.fupPrefix root pass).moves =
-      (entryPts (Tile.Construction.Passes.Fup.RouteTables.prefixTable pass (root.fupParity pass))).map (· + X (L-1)) := by
+      (entryPts (Tile.Construction.Passes.Fup.RouteTables.prefixTable pass
+          (root.fupParity pass))).map (· + X (L-1)) := by
     simp only [Dispatch.SourcePiece.moves]
     rw [Tile.Construction.Passes.Fup.Links.columnOrigin_eq (by omega),entries_cells]
   have hr (s : Fin L) : cells (Dispatch.SourcePiece.fupSegment root pass s).moves =
       (entryPts (Tile.Construction.Passes.Fup.RouteTables.segTable pass (root.fupParity pass)
         (decide (s.val=0)))).map (· + X (L-1-s.val)) := by
-    simp only [Dispatch.SourcePiece.moves,Tile.Construction.Passes.Fup.Links.routeOrigin,entries_cells]
+    simp only [Dispatch.SourcePiece.moves,Tile.Construction.Passes.Fup.Links.routeOrigin,
+        entries_cells]
     rfl
   have hh : cells (Dispatch.SourcePiece.fupHead root pass).moves =
       entryPts (Tile.Construction.Passes.Fup.RouteTables.headTable pass (root.fupParity pass)) := by
@@ -146,13 +153,16 @@ theorem sourceRow_cells (root : Root) (pass : Fin 9) :
       fin_cases axis <;> rfl
     simp only [Dispatch.SourcePiece.moves,he,entries_cells,X_zero,List.map_id',add_zero]
   simp only [sourceRow,cells,List.map_append,List.map_flatMap]
-  change (List.finRange L).flatMap (fun c => cells (Dispatch.SourcePiece.fupStation root pass c).moves) ++
+  change (List.finRange L).flatMap (fun c => cells (Dispatch.SourcePiece.fupStation root pass
+      c).moves) ++
     cells (Dispatch.SourcePiece.fupPrefix root pass).moves ++
-    (List.finRange L).flatMap (fun s => cells (Dispatch.SourcePiece.fupSegment root pass s).moves) ++
+    (List.finRange L).flatMap (fun s => cells (Dispatch.SourcePiece.fupSegment root pass
+        s).moves) ++
     cells (Dispatch.SourcePiece.fupHead root pass).moves = _
   simp_rw [hs,hr]
   rw [hp,hh,
-    finRange_flatMap L (fun a => ((fupLevel pass (root.fupParity pass)).S (fupBeta root pass a)).map (· + X a)),
+    finRange_flatMap L (fun a => ((fupLevel pass (root.fupParity pass)).S (fupBeta root pass a)).map
+        (· + X a)),
     finRange_flatMap L (fun s => (entryPts (Tile.Construction.Passes.Fup.RouteTables.segTable pass
       (root.fupParity pass) (decide (s=0)))).map (· + X (L-1-s))),
     segments_cells pass (root.fupParity pass) L hL]

@@ -32,8 +32,8 @@ import all Tile.Construction.Passes.Tdn.KCells
 # LIFT, TDN and OUT pieces are shears of one unsheared route (piece tables)
 
 There is no Lean LIFT pass: `PassDriverLFTGenerated*` is the LFT stock only (tiles,
-ports), with no driver or schedule.  So `Tile.Construction.Chain.LiftOutBox.liftPass` (assembled from
-the tables `PassDriverLiftOutGenerated.lift*`, cut from `lift_r5.lift_pass('lft', ..)`)
+ports), with no driver or schedule.  So `Tile.Construction.Chain.LiftOutBox.liftPass` (assembled
+from the tables `PassDriverLiftOutGenerated.lift*`, cut from `lift_r5.lift_pass('lft', ..)`)
 has no Lean object to be compared with.  What the generators do determine is the
 relation between the tables: `lift.lift_pass` builds a LIFT pass (`dz = +7`) and a
 TDN/TDM pass (`dz = -7`) as `lift.shear(tiles, 0, dz, ..)` of the same unsheared
@@ -46,8 +46,9 @@ second cell's `(x, y)` from the first cell's `z` toward its own, `SHEAR_BRIDGE`)
 proves, piece by piece (both parities; decided on the tables), with the unsheared
 pieces `u*` computed from the TDN tables by `unshearL (-7)`:
 
-* `tdn_pieces_shear`: `shearL (-7) u* = ` the TDN cell tables of `Tile.Construction.Passes.Tdn.KTables`
-  (`stationCells`, `prefixCells`, `segCells`, `headCells`), i.e. `u*` is a preimage;
+* `tdn_pieces_shear`: `shearL (-7) u* = ` the TDN cell tables of
+  `Tile.Construction.Passes.Tdn.KTables` (`stationCells`, `prefixCells`, `segCells`, `headCells`),
+  i.e. `u*` is a preimage;
 * `lift_pieces_shear`: `shearL 7 u* = ` the LIFT tables of `Tile.Construction.Chain.LiftOutBox`
   (`liftSt p b b`, `liftPre`, `liftSegE`, `liftSegW`, `liftHead`) in their frames
   (route pieces `+31`, head `-1` along `x`);

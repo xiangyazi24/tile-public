@@ -22,20 +22,26 @@ a rigid lane placement and the frozen frame of the same turn carry positive
 bonds (`frame_link`).
 
 * Q6: the receiver Q6 columns are exactly the structural Q6 chronology
-  `Tile.Construction.Passes.Lift.SemanticWord.word` on the delivered word, which is one positive chain
-  (`word_chain`: station chains and the station-to-station seams). -/
+  `Tile.Construction.Passes.Lift.SemanticWord.word` on the delivered word, which is one positive
+  chain (`word_chain`: station chains and the station-to-station seams). -/
 set_option autoImplicit false
 namespace Tile.Construction.Intake.Chain
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Progress.CaseHeadNoClaim
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Progress.CaseHeadNoClaim
 open Tile.Gadgets.Competition (PositiveBond)
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
 attribute [local irreducible] Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
@@ -78,10 +84,12 @@ theorem frame_link (c : ReceiverContext code) {a b : (simulator code hcode hseed
     rw [← place_step,hp]
   · apply (GluePhysics.bond_pos_iff _ _ _).mpr
     refine ⟨Tile.Construction.Frames.Frozen.label c.turn l,?_,?_,strength_pos _⟩
-    · change Tile.Construction.Frames.Frozen.tile c.turn b.tile (Tile.Construction.Family.OwnedFrame.turnJ c.turn e) = _
+    · change Tile.Construction.Frames.Frozen.tile c.turn b.tile
+        (Tile.Construction.Family.OwnedFrame.turnJ c.turn e) = _
       rw [Tile.Construction.Family.OwnedFrame.tile_face,hl]
       rfl
-    · change Tile.Construction.Frames.Frozen.tile c.turn a.tile (Tile.Construction.Family.OwnedFrame.turnJ c.turn e).opposite = _
+    · change Tile.Construction.Frames.Frozen.tile c.turn a.tile
+        (Tile.Construction.Family.OwnedFrame.turnJ c.turn e).opposite = _
       rw [Tile.Construction.Family.OwnedFrame.tile_face_opp,hr]
       rfl
 
@@ -107,12 +115,14 @@ theorem flat_word (T : System 3 String) :
     ∀ (w : List Bool) (U : ℕ → Position 3) (s : Tile.Construction.Prefix.State.State),
       (∀ k, U (k+1) = Tile.Construction.Passes.Lift.SemanticWord.nextOrigin (U k)) →
       (List.finRange w.length).flatMap (fun col =>
-          Tile.Construction.Passes.Lift.SemanticWord.station T (U col.val) (q6Run s (w.take col.val)).2 (w.get col)) =
+          Tile.Construction.Passes.Lift.SemanticWord.station T (U col.val)
+              (q6Run s (w.take col.val)).2 (w.get col)) =
         Tile.Construction.Passes.Lift.SemanticWord.word T (U 0) s w
   | [], U, s, _ => rfl
   | b :: w, U, s, hU => by
     show (List.finRange (w.length+1)).flatMap (fun col : Fin (w.length+1) =>
-        Tile.Construction.Passes.Lift.SemanticWord.station T (U col.val) (q6Run s ((b :: w).take col.val)).2
+        Tile.Construction.Passes.Lift.SemanticWord.station T (U col.val)
+            (q6Run s ((b :: w).take col.val)).2
           ((b :: w).get col)) = _
     rw [List.finRange_succ,List.flatMap_cons,List.flatMap_map]
     have ih := flat_word T w (fun k => U (k+1)) (Tile.Construction.Prefix.Transition.step s b).2
@@ -122,7 +132,8 @@ theorem flat_word (T : System 3 String) :
     rfl
 
 theorem stationOrigin_eq (L k : ℕ) (hk : k < L) :
-    Tile.Construction.Passes.Out.OutgoingSource.stationOrigin Tile.Construction.Prefix.PrefixReader.q6serDriver L k = colOrigin k := by
+    Tile.Construction.Passes.Out.OutgoingSource.stationOrigin
+        Tile.Construction.Prefix.PrefixReader.q6serDriver L k = colOrigin k := by
   funext i
   obtain ⟨c0,c1,c2⟩ := Tile.Construction.Intake.ReceiverCube.q6_station_coords L k hk 0
   fin_cases i
@@ -137,7 +148,8 @@ theorem stationOrigin_eq (L k : ℕ) (hk : k < L) :
     simpa [colOrigin,Tile.Checker.TreeStock.pos] using this
 
 theorem q6Moves_eq (c : ReceiverContext code) (col : Fin c.original.bits.length) :
-    c.q6Moves col = (Tile.Construction.Passes.Lift.SemanticWord.station (simulator code hcode hseed) (colOrigin col.val)
+    c.q6Moves col = (Tile.Construction.Passes.Lift.SemanticWord.station (simulator code hcode hseed)
+        (colOrigin col.val)
       (q6Run .head (c.original.bits.take col.val)).2 (c.original.bits.get col)).map (frame c) := by
   rw [← stationOrigin_eq _ _ col.isLt]
   unfold ReceiverContext.q6Moves
@@ -147,7 +159,8 @@ theorem q6Moves_eq (c : ReceiverContext code) (col : Fin c.original.bits.length)
 /-- The receiver Q6 columns, flattened, are the framed structural chronology. -/
 theorem q6_flat (c : ReceiverContext code) :
     (List.finRange c.original.bits.length).flatMap (fun col => c.q6Moves col) =
-      (Tile.Construction.Passes.Lift.SemanticWord.word (simulator code hcode hseed) (colOrigin 0) .head
+      (Tile.Construction.Passes.Lift.SemanticWord.word (simulator code hcode hseed)
+          (colOrigin 0) .head
         c.original.bits).map (frame c) := by
   rw [← flat_word _ c.original.bits colOrigin .head colOrigin_succ,List.map_flatMap]
   congr 1

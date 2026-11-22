@@ -20,7 +20,8 @@ namespace Tile.Construction.Probe.P5FramedStationGuide
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
 open Tile.Construction.Prefix.ProbeState Tile.Construction.Prefix.ProbeReader
-open Tile.Construction.FrameZero.ProbeSemantics Tile.Construction.Prefix.ProbeTailForkReplacementDesign
+open Tile.Construction.FrameZero.ProbeSemantics
+open Tile.Construction.Prefix.ProbeTailForkReplacementDesign
 
 /-- A legal strict prefix of END with borrow=true. This is a semantic stock
 witness, not a claim that a seed-fed execution reaches the state. -/
@@ -40,13 +41,15 @@ theorem terminalIndex_isTerminal (p : Bool) : IsTerminalStationRole (terminalInd
 /-- oldFork is DEFINED as frame-after-sideZeroFork, exactly the order of the
 actual installed structural station. There is no alternative tag order here. -/
 theorem terminal_gen_eq_oldFork (j : Fin 4) (p : Bool) :
-    (Tile.Construction.Frames.Frozen.family j Tile.Construction.FrameZero.Probe.stationFamily).gen (terminalIndex p) =
+    (Tile.Construction.Frames.Frozen.family j Tile.Construction.FrameZero.Probe.stationFamily).gen
+        (terminalIndex p) =
       oldFork j p := by
   exact P5StructuralForkIdentity.framed_terminal_gen_eq_oldFork j (terminalIndex p)
     (terminalIndex_isTerminal p)
 
 theorem oldFork_mem_framed_station (j : Fin 4) (p : Bool) :
-    oldFork j p ∈ (Tile.Construction.Frames.Frozen.family j Tile.Construction.FrameZero.Probe.stationFamily).stock := by
+    oldFork j p ∈ (Tile.Construction.Frames.Frozen.family j
+        Tile.Construction.FrameZero.Probe.stationFamily).stock := by
   rw [← terminal_gen_eq_oldFork j p]
   exact Tile.Construction.Family.Family.gen_mem_stock _ _
 

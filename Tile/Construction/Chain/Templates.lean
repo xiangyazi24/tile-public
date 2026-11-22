@@ -15,8 +15,8 @@ public import Tile.Construction.Model.ServiceModel
 /-!
 # The chain templates from the generator schedules
 
-`Tile.Construction.Chain.Footprint.ChainTemplates n` carries the local cells of each chain-leg pass and
-their template box as a field.  This module builds the templates from the generator
+`Tile.Construction.Chain.Footprint.ChainTemplates n` carries the local cells of each chain-leg pass
+and their template box as a field.  This module builds the templates from the generator
 schedules, so the box is proved from the tables instead of assumed, and joins the
 generator frames to the leg placement `Tile.Construction.Chain.RetentionHome.Leg.place`.
 
@@ -53,29 +53,29 @@ OUT, LIFT, TRAVEL, DELAY, TDM, TDN.  `kindCells` gives the leg-local cells of a 
 each kind:
 
 * TDN: every position of the TDN position schedule `fullCells p b w u` (the same for every
-  pass `TDN.(j+1)`) with `|w| + 1 = L`, in `Tile.Construction.Chain.TdnBox.legLocal` (a union over parity,
-  bit, word and base); `tdnCells_iff_fullSched` (module `R5TdnNumericBridge`) proves it is
+  pass `TDN.(j+1)`) with `|w| + 1 = L`, in `Tile.Construction.Chain.TdnBox.legLocal` (a union over
+  parity, bit, word and base); `tdnCells_iff_fullSched` (module `R5TdnNumericBridge`) proves it is
   the set of cells of the numeric passes `fullSched j S p b w u`;
-* TRAVEL: every position of the TRAVEL position schedule `Tile.Construction.Travel.Cells.runCells p st w` over
-  a row of `L` symbols, in `Tile.Construction.Travel.ChainTravelBox.legLocal`, together with the keyed return route
-  (a parameter); `travelCells_iff_passSchedule` (module `R5TravelNumericBridge`) proves it is
-  the set of cells of the numeric passes `travelDriver p`;
+* TRAVEL: every position of the TRAVEL position schedule `Tile.Construction.Travel.Cells.runCells p
+  st w` over a row of `L` symbols, in `Tile.Construction.Travel.ChainTravelBox.legLocal`, together
+  with the keyed return route (a parameter); `travelCells_iff_passSchedule` (module
+  `R5TravelNumericBridge`) proves it is the set of cells of the numeric passes `travelDriver p`;
 * DELAY: the round-`g` cells `RoundCell p0 w g` of an admissible word of length `L`,
   in `dlyLocal`; `delay_sched_cover` shows every placement of `stageSched` is one;
 * OUT, LIFT, TDM and the TRAVEL keyed return route: not yet Lean tables; each is a
   field of `GenBoxes n` (cells and their box), so the sibling box lemmas plug in.
 
 `genTemplates n G : ChainTemplates n` has `box` proved from `tdnk_fullCells_stdBox`,
-`Tile.Construction.Travel.Cells.runCells_stdBox`, `roundCell_exact` and the `GenBoxes` fields.  The join
-theorems `tdn_join_cells`, `travel_join_cells`, `delay_join` put every carried generator
+`Tile.Construction.Travel.Cells.runCells_stdBox`, `roundCell_exact` and the `GenBoxes` fields.  The
+join theorems `tdn_join_cells`, `travel_join_cells`, `delay_join` put every carried generator
 position into `chainCells n (genTemplates n G) b` (`tdn_join` and `travel_join`, for the
 numeric passes, are in the bridge modules).
 
 ## The `core` of `R5Writers`
 
-`Tile.Construction.Model.ServiceModel.R5Writers.core : Macro → Set Cell` must lie in its block (`core_home`),
-so it is the in-block part of the chain footprint, `chainCore n tpl c` (not `chainCells`
-itself: `chainCells` also holds the crossing cells beyond the block face).
+`Tile.Construction.Model.ServiceModel.R5Writers.core : Macro → Set Cell` must lie in its block
+(`core_home`), so it is the in-block part of the chain footprint, `chainCore n tpl c` (not
+`chainCells` itself: `chainCells` also holds the crossing cells beyond the block face).
 `chainCore_home` and `chainCore_not_strip` have exactly the field shapes.
 -/
 
@@ -113,20 +113,26 @@ end Frames
 pass `TDN.(j+1)` over any system (`tdnCells_iff_fullSched`, module `R5TdnNumericBridge`). -/
 def tdnCells (n : ℕ) : Set Pt :=
   {v | ∃ (p bb : Bool) (w : List Bool) (u : Position 3), (w.length : ℤ) + 1 = Lz n ∧
-      ∃ q ∈ Tile.Construction.Passes.Tdn.KPass.fullCells p bb w u, v = Tile.Construction.Chain.TdnBox.legLocal w u q}
+      ∃ q ∈ Tile.Construction.Passes.Tdn.KPass.fullCells p bb w u, v =
+          Tile.Construction.Chain.TdnBox.legLocal w u q}
 
 /-- **TRAVEL station cells**: every leg-local position of the TRAVEL position schedule over a
 row of `L` symbols (any parity, start state). -/
 def travelCells (n : ℕ) : Set Pt :=
-  {v | ∃ (p : Bool) (st : Fin Tile.Construction.Travel.Cells.nStates) (w : List Bool), (w.length : ℤ) = Lz n ∧
-      ∃ q ∈ Tile.Construction.Travel.Cells.runCells p st w, v = Tile.Construction.Travel.ChainTravelBox.legLocal w.length q}
+  {v | ∃ (p : Bool) (st : Fin Tile.Construction.Travel.Cells.nStates) (w : List Bool),
+      (w.length : ℤ) = Lz n ∧
+      ∃ q ∈ Tile.Construction.Travel.Cells.runCells p st w, v =
+          Tile.Construction.Travel.ChainTravelBox.legLocal w.length q}
 
 /-- **DELAY cells of pass `i`**: the round-`i` cells of an admissible word of length `L`
 (first symbol `1`, at least two symbols), in the leg frame. -/
 def delayCells (n : ℕ) (i : ℤ) : Set Pt :=
-  {v | ∃ (p0 : Tile.Construction.Passes.Delay.Control.Parity) (w : List Bool) (g : ℕ), w.head? = some true ∧
-    2 ≤ w.length ∧ (w.length : ℤ) = Lz n ∧ (g : ℤ) = i ∧ g ≤ Tile.Construction.Passes.Delay.Stage.lastPass w ∧
-      ∃ c, Tile.Construction.Passes.Delay.Stage.RoundCell p0 w g c ∧ v = Tile.Construction.Chain.DelayBox.dlyLocal w.length g c}
+  {v | ∃ (p0 : Tile.Construction.Passes.Delay.Control.Parity) (w : List Bool) (g : ℕ), w.head? =
+      some true ∧
+    2 ≤ w.length ∧ (w.length : ℤ) = Lz n ∧ (g : ℤ) = i ∧ g ≤
+        Tile.Construction.Passes.Delay.Stage.lastPass w ∧
+      ∃ c, Tile.Construction.Passes.Delay.Stage.RoundCell p0 w g c ∧ v =
+          Tile.Construction.Chain.DelayBox.dlyLocal w.length g c}
 
 theorem tdnCells_box (n : ℕ) : ∀ v ∈ tdnCells n, stdBox n v := by
   rintro v ⟨p, bb, w, u, hw, q, hq, rfl⟩

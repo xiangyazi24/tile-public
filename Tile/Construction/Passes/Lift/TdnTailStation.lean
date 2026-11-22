@@ -109,7 +109,8 @@ namespace Tile.Construction.Passes.Lift.TdnTailStation
 The two Boolean parameters choose local geometry, not a stock or control
 state census.  This is the local bridge for an arbitrary-word pass. -/
 theorem station_cells (p b : Bool) :
-    (Tile.Construction.Passes.Tdn.StructJ.stationN p b).map (fun m => Tile.Construction.Passes.Lift.Lift1J.P3 m.1) =
+    (Tile.Construction.Passes.Tdn.StructJ.stationN p b).map
+        (fun m => Tile.Construction.Passes.Lift.Lift1J.P3 m.1) =
       Tile.Construction.Passes.Tdn.KTables.stationCells p b := by
   cases p <;> cases b <;> decide +kernel
 

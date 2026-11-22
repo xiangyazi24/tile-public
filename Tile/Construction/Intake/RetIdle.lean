@@ -27,7 +27,8 @@ private theorem poly_reg {x0 x1 y0 y1 z0 z1 : ℤ} {xs : List Tile.Construction.
   Tile.Geometry.SegmentCorners.polyline_inReg h
 
 /-- Route A (RET_START, the first fork, the A period, ASTOP) stays above the plane `z = 0`:
-every corner of its rule does (`Tile.Construction.Return.WinnerReturnForced.hCells_eq` and the other rule equations). -/
+every corner of its rule does (`Tile.Construction.Return.WinnerReturnForced.hCells_eq` and the other
+rule equations). -/
 private theorem ret_A_z :
     ∀ c ∈ hCells ++ aPCells ++ astopCells, 0 < c.2.2 := by
   have hR : ∀ c ∈ hCellsR ++ aPCellsR ++ astopCellsR,

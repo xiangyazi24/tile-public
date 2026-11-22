@@ -13,13 +13,13 @@ import Tile.Construction.Chain.LiftOutBox
 /-! # Tight per-kind pass boxes of the installed outgoing pieces
 
 `docs/r5-m3-proof.md` §7.2 (P9: same-owner different-bay outgoing prefixes). The checked
-`LocalBox` (`Tile.Construction.Arm.Consistent.at_source_local_box`) has height range `[-8, 18]`, too coarse to
-separate the three chains of one sender. Here every source cell of pass `i` of leg `idx` is placed
-in the box of its segment kind (`TightAt`):
+`LocalBox` (`Tile.Construction.Arm.Consistent.at_source_local_box`) has height range `[-8, 18]`, too
+coarse to separate the three chains of one sender. Here every source cell of pass `i` of leg `idx`
+is placed in the box of its segment kind (`TightAt`):
 
 * OUT (CBP slots, extra, BTERM): heights `[-1, 11]`;
-* LIFT₁/COPY: the four piece boxes of `Tile.Construction.Chain.LiftOutBox.liftPass` (stations, prefix, lower
-  segments, head);
+* LIFT₁/COPY: the four piece boxes of `Tile.Construction.Chain.LiftOutBox.liftPass` (stations,
+  prefix, lower segments, head);
 * TRAVEL, TDM: heights `≤ 11`; TDN: the standard box;
 * repaired DELAY: `x ∈ [-3, 32L+20]`, `y ∈ [-15, 25]`, heights `[-3, 11]`.
 
@@ -46,7 +46,8 @@ theorem dly_station_z (p : Tile.Construction.Passes.Delay.Control.Parity) (b w :
 
 /-- The TDM station cells have heights `≤ 7`. -/
 theorem tdm_station_z (pass : Fin 3) (mode p b : Bool) :
-    ∀ q ∈ (Tile.Construction.Passes.Out.OutgoingSource.tdmStation pass mode p b).map Prod.fst, q 2 ≤ 7 := by
+    ∀ q ∈ (Tile.Construction.Passes.Out.OutgoingSource.tdmStation pass mode p b).map Prod.fst, q 2 ≤
+        7 := by
   revert pass; cases mode <;> cases p <;> cases b <;> decide +kernel
 
 /-! ## 2. Boxes -/
@@ -90,8 +91,10 @@ theorem body_z (k : ℕ) {m} (hm : m ∈ bodyM k) : -1 ≤ (ptOf m.1).2.2 ∧ (p
   obtain ⟨z0, z1, -⟩ := cell_facts k cl hcl
   rw [he]; exact ⟨z0, z1⟩
 
-theorem outStation_t (word : Tile.Construction.Passes.Out.OutgoingSource.WordVersion) (side : Fin 4) (odd : Bool)
-    (c : Fin word.bits.length) (trace : Tile.Construction.Passes.Out.OutgoingSource.OutColumn side odd word.bits c)
+theorem outStation_t (word : Tile.Construction.Passes.Out.OutgoingSource.WordVersion) (side : Fin 4)
+    (odd : Bool)
+    (c : Fin word.bits.length) (trace : Tile.Construction.Passes.Out.OutgoingSource.OutColumn side
+        odd word.bits c)
     (j : Fin 4) {m} (hm : m ∈ (SourcePiece.outStation word side odd c trace).moves j) :
     InBox (-3) (32 * (word.bits.length : ℤ)) (-1) 25 (-1) 11 (ptOf m.1) := by
   simp only [SourcePiece.moves] at hm
@@ -104,7 +107,8 @@ theorem outStation_t (word : Tile.Construction.Passes.Out.OutgoingSource.WordVer
     Matrix.cons_val_two, Matrix.tail_cons]
   omega
 
-theorem outExtra_t (word : Tile.Construction.Passes.Out.OutgoingSource.WordVersion) (side : Fin 4) (odd : Bool)
+theorem outExtra_t (word : Tile.Construction.Passes.Out.OutgoingSource.WordVersion) (side : Fin 4)
+    (odd : Bool)
     (exit : Tile.Construction.Passes.Out.OutgoingSource.OutExit word side odd)
     (j : Fin 4) {m} (hm : m ∈ (SourcePiece.outExtra word side odd exit).moves j) :
     InBox (-3) (32 * (word.bits.length : ℤ)) (-1) 25 (-1) 11 (ptOf m.1) := by
@@ -116,7 +120,8 @@ theorem outExtra_t (word : Tile.Construction.Passes.Out.OutgoingSource.WordVersi
     Matrix.cons_val_one, Matrix.head_cons, Matrix.cons_val_two, Matrix.tail_cons]
   omega
 
-theorem bterm_t (word : Tile.Construction.Passes.Out.OutgoingSource.WordVersion) (side : Fin 4) (odd : Bool)
+theorem bterm_t (word : Tile.Construction.Passes.Out.OutgoingSource.WordVersion) (side : Fin 4)
+    (odd : Bool)
     (exit : Tile.Construction.Passes.Out.OutgoingSource.OutExit word side odd)
     (j : Fin 4) {m} (hm : m ∈ (SourcePiece.bterm word side odd exit).moves j) :
     InBox (-3) (32 * (word.bits.length : ℤ)) (-1) 25 (-1) 11 (ptOf m.1) := by
@@ -133,21 +138,28 @@ theorem liftPass_box (odd : Bool) (sh : List (Bool × Bool)) (hn : sh ≠ []) :
   have hn1 : 1 ≤ sh.length := List.length_pos_iff.mpr hn
   intro c hc
   rcases List.mem_append.mp hc with hc | hc
-  · obtain ⟨k, -, hk, b, b', c0, h0, rfl⟩ := Tile.Construction.Chain.LiftOutBox.mem_stations 0 sh c hc
-    have := Tile.Construction.Chain.LiftOutBox.of_all (Tile.Construction.Chain.LiftOutBox.liftSt_box odd b b') h0
+  · obtain ⟨k, -, hk, b, b', c0, h0, rfl⟩ := Tile.Construction.Chain.LiftOutBox.mem_stations 0 sh c
+      hc
+    have := Tile.Construction.Chain.LiftOutBox.of_all (Tile.Construction.Chain.LiftOutBox.liftSt_box
+        odd b b') h0
     simp only [LiftB, Tile.Construction.Chain.LiftOutBox.sx]; omega
   · rcases Tile.Construction.Chain.LiftOutBox.mem_route hc with ⟨c0, h0, rfl⟩ | ⟨c0, h0, rfl⟩ |
         ⟨k, hk, c0, h0, rfl⟩ | ⟨c0, h0, rfl⟩
-    · have := Tile.Construction.Chain.LiftOutBox.of_all (Tile.Construction.Chain.LiftOutBox.liftPre_box odd) h0
+    · have := Tile.Construction.Chain.LiftOutBox.of_all
+        (Tile.Construction.Chain.LiftOutBox.liftPre_box odd) h0
       simp only [LiftB, Tile.Construction.Chain.LiftOutBox.sx]; omega
-    · have := Tile.Construction.Chain.LiftOutBox.of_all (Tile.Construction.Chain.LiftOutBox.liftSegE_box odd) h0
+    · have := Tile.Construction.Chain.LiftOutBox.of_all
+        (Tile.Construction.Chain.LiftOutBox.liftSegE_box odd) h0
       simp only [LiftB, Tile.Construction.Chain.LiftOutBox.sx]; omega
-    · have := Tile.Construction.Chain.LiftOutBox.of_all (Tile.Construction.Chain.LiftOutBox.liftSegW_box odd) h0
+    · have := Tile.Construction.Chain.LiftOutBox.of_all
+        (Tile.Construction.Chain.LiftOutBox.liftSegW_box odd) h0
       simp only [LiftB, Tile.Construction.Chain.LiftOutBox.sx]; omega
-    · have := Tile.Construction.Chain.LiftOutBox.of_all (Tile.Construction.Chain.LiftOutBox.liftHead_box odd) h0
+    · have := Tile.Construction.Chain.LiftOutBox.of_all
+        (Tile.Construction.Chain.LiftOutBox.liftHead_box odd) h0
       simp only [LiftB, Tile.Construction.Chain.LiftOutBox.sx]; omega
 
-theorem lift1_t (word : Tile.Construction.Passes.Out.OutgoingSource.WordVersion) (p : Tile.Construction.Passes.Delay.Control.Parity)
+theorem lift1_t (word : Tile.Construction.Passes.Out.OutgoingSource.WordVersion)
+    (p : Tile.Construction.Passes.Delay.Control.Parity)
     (key : Tile.Construction.Passes.Lift.Lft1Route.RouteKey)
     (live : Tile.Construction.Passes.Lift.Lft1Shear.finalRouteKey
       (Tile.Construction.Passes.Out.OutgoingSource.Engine.finalState .lift1 word.bits) = some key)
@@ -157,8 +169,11 @@ theorem lift1_t (word : Tile.Construction.Passes.Out.OutgoingSource.WordVersion)
   have hw : word.bits ≠ [] := List.ne_nil_of_length_pos hL
   simp only [SourcePiece.moves] at hm
   obtain ⟨m', hm', rfl⟩ := List.mem_map.mp hm
-  have hc : Tile.Construction.Passes.Lift.PaintLiftGeom.cellOf m' ∈ Tile.Construction.Chain.LiftOutBox.liftPass (Tile.Construction.Passes.Lift.PaintLiftGeom.tabOdd p)
-      (Tile.Construction.Passes.Lift.PaintLiftGeom.shapes p Tile.Construction.Passes.Lift.Lft1Control.initial word.bits) := by
+  have hc : Tile.Construction.Passes.Lift.PaintLiftGeom.cellOf m' ∈
+      Tile.Construction.Chain.LiftOutBox.liftPass
+      (Tile.Construction.Passes.Lift.PaintLiftGeom.tabOdd p)
+      (Tile.Construction.Passes.Lift.PaintLiftGeom.shapes p
+          Tile.Construction.Passes.Lift.Lft1Control.initial word.bits) := by
     rw [← Tile.Construction.Passes.Lift.PaintLiftGeom.lift1_pass_cells p key word.bits hw]
     exact List.mem_map_of_mem hm'
   have hb := liftPass_box _ _ (by
@@ -169,14 +184,17 @@ theorem lift1_t (word : Tile.Construction.Passes.Out.OutgoingSource.WordVersion)
   rw [Tile.Construction.Passes.Lift.PaintLiftGeom.shapes_length] at hb
   exact hb
 
-theorem copy_t (word : Tile.Construction.Passes.Out.OutgoingSource.WordVersion) (p : Tile.Construction.Passes.Delay.Control.Parity)
+theorem copy_t (word : Tile.Construction.Passes.Out.OutgoingSource.WordVersion)
+    (p : Tile.Construction.Passes.Delay.Control.Parity)
     (pass : Fin 2) (mode : Bool) (hL : 1 ≤ word.bits.length) (j : Fin 4) {m}
     (hm : m ∈ (SourcePiece.copy word p pass mode).moves j) :
     LiftB (word.bits.length : ℤ) (ptOf m.1) := by
   have hw : word.bits ≠ [] := List.ne_nil_of_length_pos hL
   simp only [SourcePiece.moves] at hm
   obtain ⟨m', hm', rfl⟩ := List.mem_map.mp hm
-  have hc : Tile.Construction.Passes.Lift.PaintLiftGeom.cellOf m' ∈ Tile.Construction.Chain.LiftOutBox.liftPass (Tile.Construction.Passes.Lift.PaintLiftGeom.tabOdd p)
+  have hc : Tile.Construction.Passes.Lift.PaintLiftGeom.cellOf m' ∈
+      Tile.Construction.Chain.LiftOutBox.liftPass
+      (Tile.Construction.Passes.Lift.PaintLiftGeom.tabOdd p)
       (word.bits.map fun b => (b, b)) := by
     rw [← Tile.Construction.Passes.Lift.PaintLiftGeom.copy_pass_cells p pass mode word.bits hw]
     exact List.mem_map_of_mem hm'
@@ -187,11 +205,13 @@ theorem copy_t (word : Tile.Construction.Passes.Out.OutgoingSource.WordVersion) 
   rw [List.length_map] at hb
   exact hb
 
-theorem travelStation_t (word : Tile.Construction.Passes.Out.OutgoingSource.WordVersion) (p : Tile.Construction.Passes.Delay.Control.Parity)
+theorem travelStation_t (word : Tile.Construction.Passes.Out.OutgoingSource.WordVersion)
+    (p : Tile.Construction.Passes.Delay.Control.Parity)
     (mode : Tile.Construction.Travel.TrvKey.Mode) (c : Fin word.bits.length)
     (j : Fin 4) {m} (hm : m ∈ (SourcePiece.travelStation word p mode c).moves j) :
     InBox (-3) (32 * (word.bits.length : ℤ)) (-1) 25 (-8) 11 (ptOf m.1) := by
-  simp only [SourcePiece.moves, Tile.Construction.Passes.Out.OutgoingSource.shiftMoves, List.map_map] at hm
+  simp only [SourcePiece.moves, Tile.Construction.Passes.Out.OutgoingSource.shiftMoves,
+      List.map_map] at hm
   obtain ⟨x, hx, rfl⟩ := List.mem_map.mp hm
   have h := Tile.Construction.Transport.PieceBoxStations.travel_station_cell p _ _ hx
   have hc := c.isLt
@@ -202,9 +222,11 @@ theorem travelStation_t (word : Tile.Construction.Passes.Out.OutgoingSource.Word
   omega
 
 theorem travelRoute_t (word : Tile.Construction.Passes.Out.OutgoingSource.WordVersion)
-    (p : Tile.Construction.Passes.Delay.Control.Parity) (mode : Tile.Construction.Travel.TrvKey.Mode) (key : Tile.Construction.Travel.TrvKey.Key)
+    (p : Tile.Construction.Passes.Delay.Control.Parity)
+        (mode : Tile.Construction.Travel.TrvKey.Mode) (key : Tile.Construction.Travel.TrvKey.Key)
     (live : Tile.Construction.Travel.TrvControl.finalKey
-      (Tile.Construction.Passes.Out.OutgoingSource.Engine.finalState (.travel mode) word.bits) = some (.live key))
+      (Tile.Construction.Passes.Out.OutgoingSource.Engine.finalState (.travel mode) word.bits) =
+          some (.live key))
     (hL : 1 ≤ word.bits.length)
     (j : Fin 4) {m} (hm : m ∈ (SourcePiece.travelRoute word p mode key live).moves j) :
     InBox (-3) (32 * (word.bits.length : ℤ)) (-1) 25 (-8) 11 (ptOf m.1) := by
@@ -212,7 +234,8 @@ theorem travelRoute_t (word : Tile.Construction.Passes.Out.OutgoingSource.WordVe
   have hz : (ptOf m.1).2.2 ≤ 11 := by
     simp only [SourcePiece.moves] at hm
     obtain ⟨m', hm', rfl⟩ := List.mem_map.mp hm
-    simp only [Tile.Construction.Travel.J.trvRoute, Tile.Construction.Travel.J.outRouteRL, List.map_cons, List.mem_cons,
+    simp only [Tile.Construction.Travel.J.trvRoute, Tile.Construction.Travel.J.outRouteRL,
+        List.map_cons, List.mem_cons,
       List.map_map] at hm'
     rcases hm' with rfl | hm'
     · show (ptOf (P (headCell _))).2.2 ≤ 11
@@ -223,16 +246,19 @@ theorem travelRoute_t (word : Tile.Construction.Passes.Out.OutgoingSource.WordVe
   simp only [StdBox, InBox] at hb ⊢
   exact ⟨hb.1, hb.2.1, hb.2.2.1, hb.2.2.2.1, by omega, hz⟩
 
-theorem tdmStation_t (word : Tile.Construction.Passes.Out.OutgoingSource.WordVersion) (pass : Fin 3) (mode p : Bool)
+theorem tdmStation_t (word : Tile.Construction.Passes.Out.OutgoingSource.WordVersion) (pass : Fin 3)
+    (mode p : Bool)
     (c : Fin word.bits.length)
     (j : Fin 4) {m} (hm : m ∈ (SourcePiece.tdmStation word pass mode p c).moves j) :
     InBox (-3) (32 * (word.bits.length : ℤ)) (-1) 25 (-8) 11 (ptOf m.1) := by
   have hb := Tile.Construction.Transport.PieceBoxTD.tdmStation_box word pass mode p c j hm
-  simp only [SourcePiece.moves, Tile.Construction.Passes.Out.OutgoingSource.shiftMoves, List.map_map] at hm
+  simp only [SourcePiece.moves, Tile.Construction.Passes.Out.OutgoingSource.shiftMoves,
+      List.map_map] at hm
   obtain ⟨x, hx, rfl⟩ := List.mem_map.mp hm
   have hz := tdm_station_z pass mode p _ x.1 (List.mem_map_of_mem hx)
   have hc := c.isLt
-  have hz' : (ptOf (Position.translate (Tile.Construction.Passes.Out.OutgoingSource.columnOrigin word.bits.length c.val)
+  have hz' : (ptOf (Position.translate (Tile.Construction.Passes.Out.OutgoingSource.columnOrigin
+      word.bits.length c.val)
       x.1)).2.2 ≤ 11 := by
     rw [ptOf_translate, Tile.Construction.Dispatch.Cube.columnOrigin_coords _ _ hc]
     simp only [Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons]
@@ -247,13 +273,15 @@ open Tile.Construction.Passes.Tdn.RouteJ
 theorem ent_z : ∀ e ∈ eT ++ eLo true ++ eLo false ++ eW ++ eH, e.c.2.2 ≤ 11 := by
   decide +kernel
 
-theorem mvS_z {L' : Type} (M : PhysicalTile 3 Tile.Construction.Passes.Lift.Lift1RouteJ.LR → PhysicalTile 3 L') (i : ℤ)
+theorem mvS_z {L' : Type} (M : PhysicalTile 3 Tile.Construction.Passes.Lift.Lift1RouteJ.LR →
+    PhysicalTile 3 L') (i : ℤ)
     (en : EntR) (h : en.c.2.2 ≤ 11) : (ptOf (mvS M (sh32 i) en).1).2.2 ≤ 11 := by
   obtain ⟨⟨a, b, z⟩, t, ind⟩ := en
   change z + 0 ≤ 11
   simpa using h
 
-theorem routeBody_z {L' : Type} (M : PhysicalTile 3 Tile.Construction.Passes.Lift.Lift1RouteJ.LR → PhysicalTile 3 L')
+theorem routeBody_z {L' : Type} (M : PhysicalTile 3 Tile.Construction.Passes.Lift.Lift1RouteJ.LR →
+    PhysicalTile 3 L')
     (n : ℕ) {m : PhysicalMove 3 L'} (hm : m ∈ routeBody M n) :
     (ptOf m.1).2.2 ≤ 11 := by
   unfold routeBody segG at hm
@@ -268,7 +296,8 @@ theorem routeBody_z {L' : Type} (M : PhysicalTile 3 Tile.Construction.Passes.Lif
 
 end Tdn
 
-theorem tdmRoute_t (word : Tile.Construction.Passes.Out.OutgoingSource.WordVersion) (pass : Fin 3) (mode p : Bool)
+theorem tdmRoute_t (word : Tile.Construction.Passes.Out.OutgoingSource.WordVersion) (pass : Fin 3)
+    (mode p : Bool)
     (hL : 1 ≤ word.bits.length)
     (j : Fin 4) {m} (hm : m ∈ (SourcePiece.tdmRoute word pass mode p).moves j) :
     InBox (-3) (32 * (word.bits.length : ℤ)) (-1) 25 (-8) 11 (ptOf m.1) := by

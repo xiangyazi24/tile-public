@@ -147,24 +147,30 @@ private theorem side_noFup (side : Fin 4) (q : Bool) (replacement : String) :
   · fin_cases side <;> cases q <;> decide +kernel
 
 private theorem launch_template_lookup (q : Bool) :
-    (if q then Tile.Construction.Family.SelectSpelling.oddTemplates else Tile.Construction.Family.SelectSpelling.evenTemplates)[5]? =
+    (if q then Tile.Construction.Family.SelectSpelling.oddTemplates else
+                Tile.Construction.Family.SelectSpelling.evenTemplates)[5]? =
       some (1, false, launchTemplate q) := by
   cases q <;> decide +kernel
 
 private theorem launch_station_lookup :
     Tile.Construction.Family.SelectSpelling.stationNames[1]? = some "H.out" := by
-  simp only [Tile.Construction.Family.SelectSpelling.stationNames, Tile.Construction.Family.SelectSpelling.stationStateNames]
+  simp only [Tile.Construction.Family.SelectSpelling.stationNames,
+      Tile.Construction.Family.SelectSpelling.stationStateNames]
   rw [Array.getElem?_map, Array.getElem?_append_left (by decide)]
   rfl
 
 -- The source dictionary is accessed only through the two checked lookup lemmas.
 attribute [local irreducible] Tile.Construction.Family.SelectSpelling.evenTemplates
-  Tile.Construction.Family.SelectSpelling.oddTemplates Tile.Construction.Family.SelectSpelling.stationNames
-  Tile.Construction.Family.SelectSpelling.keyNames Tile.Construction.Family.SelectSpelling.evenPrivate Tile.Construction.Family.SelectSpelling.oddPrivate
+  Tile.Construction.Family.SelectSpelling.oddTemplates
+      Tile.Construction.Family.SelectSpelling.stationNames
+  Tile.Construction.Family.SelectSpelling.keyNames
+      Tile.Construction.Family.SelectSpelling.evenPrivate
+      Tile.Construction.Family.SelectSpelling.oddPrivate
 
 /-- OUT's native template 5 at station 1 spells the source BF launch label. -/
 theorem nativeSpell_launch (q : Bool) :
-    Tile.Construction.Family.SelectSpelling.nativeSpell? q (5, [1]) = some (spell (.bfLaunch q)) := by
+    Tile.Construction.Family.SelectSpelling.nativeSpell? q (5, [1]) =
+        some (spell (.bfLaunch q)) := by
   rw [spell_launch]
   simp only [Tile.Construction.Family.SelectSpelling.nativeSpell?, launch_template_lookup]
   simp only [Bool.false_eq_true, ↓reduceIte, launch_station_lookup]
@@ -175,7 +181,8 @@ all four sides and both parities. -/
 theorem labelName_launch (side : Fin 4) (q : Bool) :
     Tile.Construction.Passes.Fan.String.labelName side (.bfLaunch q) =
       Tile.Construction.Family.SelectSpelling.spell side (q, (5, [1])) := by
-  simp only [Tile.Construction.Passes.Fan.String.labelName, spell_launch, Tile.Construction.Passes.Fan.String.sideSpell, launch_noFan,
+  simp only [Tile.Construction.Passes.Fan.String.labelName, spell_launch,
+      Tile.Construction.Passes.Fan.String.sideSpell, launch_noFan,
     Tile.Construction.Family.SelectSpelling.spell, nativeSpell_launch, Option.getD_some,
     Tile.Construction.Family.SelectSpelling.sideSpell]
   simp only [launch_header]

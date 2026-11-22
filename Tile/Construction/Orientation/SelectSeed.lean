@@ -20,11 +20,14 @@ set_option autoImplicit false
 namespace Tile.Construction.Orientation.SelectSeed
 
 open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
-open Tile.Construction.Select.Select Tile.Construction.Labels.SelExhaustion Tile.Construction.Select.CertNative
+open Tile.Construction.Select.Select Tile.Construction.Labels.SelExhaustion
+open Tile.Construction.Select.CertNative
 open Tile.Construction.Orientation.SelectOccurrence Tile.Construction.Orientation.SelectInput
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock Data.stock Data.rows
-  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory Tile.Construction.Platform.Construction.simulator
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock Data.stock Data.rows
+  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+      Tile.Construction.Platform.Construction.simulator
 
 /-- The literal BF namespace fixes byte seven, independently of all suffixes. -/
 theorem digitBF_char7 {k : Fin 4} {label : String} (h : DigitBF k label) :

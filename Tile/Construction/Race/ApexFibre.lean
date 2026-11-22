@@ -10,19 +10,20 @@ import Tile.Construction.Family.TipFibre
 /-!
 # RACE55 bridge edges and centre port: whole-U* receiver fibres, every frame and side
 
-`Tile.Construction.Race.ApexEdgeFibre.apexEdgeFibre_native` is the bridge-edge receiver census at outer frame `2`.
-Its per-family exclusions (`*_edgeFree`) are stated for an arbitrary label with the edge stem
-`c43-r1-edge[R5-apex39,`, so only the RACE55 pin depends on the frame.  This file re-proves the
-pin at an arbitrary outer frame `j` (`race55_edge_pins_frame`) and assembles
+`Tile.Construction.Race.ApexEdgeFibre.apexEdgeFibre_native` is the bridge-edge receiver census at
+outer frame `2`. Its per-family exclusions (`*_edgeFree`) are stated for an arbitrary label with the
+edge stem `c43-r1-edge[R5-apex39,`, so only the RACE55 pin depends on the frame.  This file
+re-proves the pin at an arbitrary outer frame `j` (`race55_edge_pins_frame`) and assembles
 
 * `apexEdge_U0`: in U0, the only tile carrying `raceLabel j s (apexEdge p k)` on the face
   `(theta j s (aOut k)).opposite` is `raceTile j s (apex p (k+1))`;
 * `apexEdge_star`, `centre_star`: the same in the repaired stock U*
   (`Tile.Construction.Race.Labels.star_fibre_subset_U0_race`), and for the centre port
-  (`Tile.Construction.Family.FamNativeCentre.tipFibre_native_all`, every frame): the claim of the same side and frame.
+  (`Tile.Construction.Family.FamNativeCentre.tipFibre_native_all`, every frame): the claim of the
+  same side and frame.
 
-The Q6E and CBP codebook inputs are the proved `Tile.Construction.Family.CodebookPremisesProved` facts.  No stock,
-codebook or table is enumerated.
+The Q6E and CBP codebook inputs are the proved `Tile.Construction.Family.CodebookPremisesProved`
+facts.  No stock, codebook or table is enumerated.
 -/
 
 set_option autoImplicit false
@@ -31,7 +32,8 @@ namespace Tile.Construction.Race.ApexFibre
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace
 open Tile.Construction.Labels.Inventory
-open Tile.Construction.Race.Race55Source (Role BaseLabel nativeTile aIn aOut aInLabel aOutLabel parityName)
+open Tile.Construction.Race.Race55Source (Role BaseLabel nativeTile aIn aOut aInLabel aOutLabel
+    parityName)
 open Tile.Construction.Family.FamNativeCentre
 open Tile.Construction.Race.Labels
 
@@ -70,7 +72,8 @@ theorem apexEdge_pin_frame {s i1 j j' : Fin 4} {par p' : Bool} {k k' : Fin 54}
   rw [String.append_right_inj, String.append_right_inj] at heq
   have heq' : ("" : String) ++ (toString k'.val ++ ("]" ++ ("#side" ++
       (toString i1.val ++ Tile.Construction.Frames.Frozen.suffix j')))) =
-      "" ++ (toString k.val ++ ("]" ++ ("#side" ++ (toString s.val ++ Tile.Construction.Frames.Frozen.suffix j)))) := by
+      "" ++ (toString k.val ++ ("]" ++ ("#side" ++ (toString s.val ++
+          Tile.Construction.Frames.Frozen.suffix j)))) := by
     simpa only [String.empty_append] using heq
   obtain ⟨hk', hrest⟩ := Tile.Construction.Race.ApexEdgeSep.repr_bracket_inj_string heq'
   rw [String.append_right_inj] at hrest
@@ -166,7 +169,8 @@ theorem apexEdge_U0 (j s : Fin 4) (par : Bool) (k : ℕ) (hk : k + 1 < 55) :
 
 /-- **The bridge-edge receiver fibre in U*.** -/
 theorem apexEdge_star (j s : Fin 4) (par : Bool) (k : ℕ) (hk : k + 1 < 55) :
-    Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.fibre (theta j s (aOut ⟨k, by omega⟩)).opposite
+    Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.fibre
+        (theta j s (aOut ⟨k, by omega⟩)).opposite
         (some (raceLabel j s (.apexEdge par ⟨k, by omega⟩))) ⊆
       {raceTile j s (.apex par ⟨k + 1, hk⟩)} :=
   (star_fibre_subset_U0_race _ j s (.apexEdge par ⟨k, by omega⟩) trivial).trans
@@ -180,7 +184,8 @@ theorem tipDir_eq (j s : Fin 4) : tipDir j s = theta j s Race55Source.ym := rfl
 
 /-- **The centre-port receiver fibre in U***: the claim of the same side and frame. -/
 theorem centre_star (j s : Fin 4) :
-    Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.fibre (theta j s Race55Source.ym)
+    Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.fibre
+        (theta j s Race55Source.ym)
         (some (raceLabel j s .centre)) ⊆ {raceTile j s .claim} := by
   have h := tipFibre_native_all j s
   rw [tipDir_eq, centreLabel_eq_raceLabel, claim_eq_raceTile] at h

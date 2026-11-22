@@ -13,9 +13,9 @@ public import Tile.Construction.Family.OwnedSpellInjChars
 # Delimiter-free fields of the Q6SER station spelling
 
 A character is a *field character* (`fldB`) when it is none of `,`, `]`, `@`. Every atomic
-field of the character grammar `Tile.Construction.Family.OwnedSpellInjChars.labelChars` (parity letter, bit,
-decimal numeral, bit word, source state name, parity-qualified state key, store-edge name,
-bridge direction word) consists of field characters only (`Free`). This is the fact behind
+field of the character grammar `Tile.Construction.Family.OwnedSpellInjChars.labelChars` (parity
+letter, bit, decimal numeral, bit word, source state name, parity-qualified state key, store-edge
+name, bridge direction word) consists of field characters only (`Free`). This is the fact behind
 both the field separation used for injectivity and the absence of `@`.
 -/
 

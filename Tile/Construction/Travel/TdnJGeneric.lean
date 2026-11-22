@@ -17,20 +17,25 @@ public import Tile.Construction.Passes.Regional
 @[expose] public section
 
 /-!
-# Renamed drivers and window runs in a joint system (generic part of `Tile.Construction.Travel.TdnJ`)
+# Renamed drivers and window runs in a joint system (generic part of
+`Tile.Construction.Travel.TdnJ`)
 
-The statements of `Tile.Construction.Travel.TdnJ` that mention no TDN data, moved verbatim (same names, same
-namespace) so that their users (`Tile.Construction.Passes.Fan.JointCheckedPieces`, `Tile.Construction.Passes.Delay.StageJ`, `Tile.Construction.Passes.Fan.J`,
-`Tile.Construction.Passes.Fup.FanJForm`, `Tile.Construction.Native.ProbeTailLawU`, `Tile.Construction.Passes.Out.BtermLiftJ`, `Tile.Construction.Travel.J`, `Tile.Construction.Passes.Tdn.StructJ`, `Tile.Construction.Passes.Tdn.RouteJ`) need
-not import the TDN pass stack:
+The statements of `Tile.Construction.Travel.TdnJ` that mention no TDN data, moved verbatim (same
+names, same namespace) so that their users (`Tile.Construction.Passes.Fan.JointCheckedPieces`,
+`Tile.Construction.Passes.Delay.StageJ`, `Tile.Construction.Passes.Fan.J`,
+`Tile.Construction.Passes.Fup.FanJForm`, `Tile.Construction.Native.ProbeTailLawU`,
+`Tile.Construction.Passes.Out.BtermLiftJ`, `Tile.Construction.Travel.J`,
+`Tile.Construction.Passes.Tdn.StructJ`, `Tile.Construction.Passes.Tdn.RouteJ`) need not import the
+TDN pass stack:
 
 * `mapTiles_stations`, `mapTiles_lastStation`, `finalExit_mapTiles`, `placed_mapTiles`, `plMap`,
   `passSchedule_mapTiles`: a renamed driver schedules the renamed placements;
 * `RRunJ` and `RRunJ.append`, `RRunJ.occ`, `RRunJ.occ_mem`, `RRunJ.vac`: window runs;
 * `mapTiles_regionalCut_of`: a renamed regional cut from positional clauses.
 
-`Tile.Construction.Travel.TdnJ` imports this module and keeps the TDN statements.  (The window-run layer itself still
-imports the Q6SER checker modules through `Tile.Construction.Probe.WindowRunEffect`; that is outside this split.)
+`Tile.Construction.Travel.TdnJ` imports this module and keeps the TDN statements.  (The window-run
+layer itself still imports the Q6SER checker modules through
+`Tile.Construction.Probe.WindowRunEffect`; that is outside this split.)
 -/
 
 set_option autoImplicit false

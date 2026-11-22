@@ -22,9 +22,12 @@ import Tile.Construction.FrameZero.ApexSeamCatalogProduction
 set_option autoImplicit false
 
 open Tile.Checker.FiniteSingletonTrace in
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 
 attribute [local irreducible] Tile.Construction.Passes.Lift.Lift1J.stockG
 
@@ -108,7 +111,8 @@ theorem delay_base_fs (a : Tile.Construction.Passes.Delay.Core.Label) :
 theorem render_label (g : FGlue) :
     render g = Tile.Construction.Frames.Frozen.label g.2 g.1 := by
   rcases g with ⟨s, j⟩
-  fin_cases j <;> simp [render, Tile.Construction.Frames.Frozen.label, Tile.Construction.Frames.Frozen.suffix, String.append_assoc]
+  fin_cases j <;> simp [render, Tile.Construction.Frames.Frozen.label,
+      Tile.Construction.Frames.Frozen.suffix, String.append_assoc]
 
 /- Actual F0/Four generator fold. The conclusion keeps the same t. -/
 
@@ -163,8 +167,10 @@ namespace Tile.Construction.Family.FirstLNOwner
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace
 open Tile.Checker.TreeStock (xm)
 open Tile.Construction.Labels.Inventory
-open Tile.Construction.Family.OwnedCore Tile.Construction.Family.OwnedFamHeads Tile.Construction.Family.OwnedFamGroupA
-  Tile.Construction.Family.OwnedFamGroupB Tile.Construction.Family.OwnedFamRet Tile.Construction.Family.OwnedFamCbp
+open Tile.Construction.Family.OwnedCore Tile.Construction.Family.OwnedFamHeads
+open Tile.Construction.Family.OwnedFamGroupA
+  Tile.Construction.Family.OwnedFamGroupB Tile.Construction.Family.OwnedFamRet
+      Tile.Construction.Family.OwnedFamCbp
 open Tile.Construction.Family.ProbeTailOwnForeign (drp_grammar q6d_grammar)
 
 abbrev Parity := Tile.Construction.Passes.Delay.Control.Parity

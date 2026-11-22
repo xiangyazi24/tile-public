@@ -148,8 +148,8 @@ import all Init.Data.Nat.Basic
 /-!
 # P13: the R5 macroseed program is a valid seed (`SeedValid index 1`), for every `n`
 
-`Tile.Construction.Seed.MacroSeedProgram.r5Program` lists the `SEEDC` at the placed race centre and the
-placed `seedRelM` cells (trunk and hub; per active side `k` the turned lane and the turned
+`Tile.Construction.Seed.MacroSeedProgram.r5Program` lists the `SEEDC` at the placed race centre and
+the placed `seedRelM` cells (trunk and hub; per active side `k` the turned lane and the turned
 TDN_12 residue branch), with tile ids left as parameters.  This file fixes those ids to
 the platform numbering of explicit physical tiles and proves the consumer field
 `R5CodeData.seedValid : program.SeedValid index 1` (`P13-SEED-PLAN.md` §A), uniformly in
@@ -157,8 +157,8 @@ the target size `n`, the branch mask and the four words.
 
 ## The tiles (plan §A, hostile review the source analysis items 1, 6, 7)
 
-Every tile is built in the side-`S` frame over the `Tile.Construction.Seed.Columns` natural-number labels
-(`0..5` = `SEED:xm..zp`, `≥ 6` runtime), with face codes `a + 1` for label `a`:
+Every tile is built in the side-`S` frame over the `Tile.Construction.Seed.Columns` natural-number
+labels (`0..5` = `SEED:xm..zp`, `≥ 6` runtime), with face codes `a + 1` for label `a`:
 
 * the centre component (`centreM`): `SEEDC` at `(0,0,-14)` with `zm = SEED:zm`; the
   trunk `(0,0,-15..-31)` with `zp = zm = SEED:zm`; the hub `(0,0,-32)` with
@@ -188,10 +188,11 @@ signed offset `r` is the platform index of the exact tile `fullM` has at `placeR
   `z` axis), then the placement is a translation.
 * connectivity: every piece reaches its root by explicit bond chains (`centre_reach`,
   `north_reach`, `west_reach`, `riser_reach`, `head_reach`, and the residue by
-  `Tile.Construction.Seed.Columns.reach_root`), each moved by `Tile.Construction.Seed.MacroSeedGlue.reach_move` (only positivity
-  of relabelled glues is needed), plus one hub–lane bond per active side
-  (`hub_edge`).  `bindingConnected_of_reach_root` and `stable_one_of_bindingConnected`
-  give `Stable 1`, and `bindingConnected_gridConnected` gives `IsAssembly`.
+  `Tile.Construction.Seed.Columns.reach_root`), each moved by
+  `Tile.Construction.Seed.MacroSeedGlue.reach_move` (only positivity of relabelled glues is needed),
+  plus one hub–lane bond per active side (`hub_edge`).  `bindingConnected_of_reach_root` and
+  `stable_one_of_bindingConnected` give `Stable 1`, and `bindingConnected_gridConnected` gives
+  `IsAssembly`.
 
 The hypotheses of the headline `r5Seed_valid` are the stock (`hstockC`, `hstockS`: the
 finitely many relabelled key tiles are platform tiles), glue positivity (`hglue`), and
@@ -431,7 +432,8 @@ theorem res_coords {n : ℕ} {w : List Bool} {q : Position 3} (hq : q ∈ resPos
   obtain ⟨cell, hc, rfl⟩ := List.mem_map.mp hq
   obtain ⟨i, hi, e, he, rfl⟩ := mem_seedManifest.mp hc
   refine ⟨i, hi, e, he, ?_, ?_, ?_⟩ <;>
-    simp [Tile.Construction.Seed.Columns.colCell, cellPos, resOrigin, Tile.Construction.Seed.Columns.pos, Tile.Construction.Seed.MacroSeedCensus.pos]
+    simp [Tile.Construction.Seed.Columns.colCell, cellPos, resOrigin,
+        Tile.Construction.Seed.Columns.pos, Tile.Construction.Seed.MacroSeedCensus.pos]
 
 theorem laneY_pos (n : ℕ) : 58 ≤ laneY n := by
   have := half_ge n; have := Lz_nonneg n; rw [laneY_eq]; omega
@@ -440,7 +442,8 @@ theorem laneX_neg (n : ℕ) : laneX n ≤ -58 := by
   have := Lz_nonneg n; rw [laneX_eq]; omega
 
 /-- **The side-`S` cells lie in the quadrant `x ≤ 0 < y`.** -/
-theorem side0 (n : ℕ) {w : List Bool} (hlen : w.length = Tile.Construction.Model.Scale.wordLengthR5 n)
+theorem side0 (n : ℕ) {w : List Bool} (hlen : w.length =
+    Tile.Construction.Model.Scale.wordLengthR5 n)
     {q : Position 3} (hq : q ∈ lanePath n ++ resPos n w) : q 0 ≤ 0 ∧ 1 ≤ q 1 := by
   have hY := laneY_pos n
   have hX := laneX_neg n
@@ -482,7 +485,8 @@ theorem side_nodup (n : ℕ) (w : List Bool) :
     (lanePath n ++ resPos n w).Nodup := by
   rw [List.nodup_append]
   refine ⟨lanePath_nodup n,
-    Tile.Construction.Seed.Columns.seedManifest_position_nodup branchTemplates_checks (resOrigin n) w, ?_⟩
+    Tile.Construction.Seed.Columns.seedManifest_position_nodup branchTemplates_checks (resOrigin n)
+        w, ?_⟩
   rintro a ha b hb rfl
   obtain ⟨i, hi, e, he, h0, h1, h2⟩ := res_coords hb
   have hbd := branchTemplates_bounds _ _ _ e he
@@ -499,7 +503,8 @@ theorem side_nodup (n : ℕ) (w : List Bool) :
       subst hhe
       simp [headEntry] at h2
       omega
-    · have hlo := Tile.Construction.Seed.Columns.colTemplate_lo branchTemplates_checks w (by omega : i ≠ 0) e he
+    · have hlo := Tile.Construction.Seed.Columns.colTemplate_lo branchTemplates_checks w
+        (by omega : i ≠ 0) e he
       have : (32 : ℤ) * i ≥ 32 := by exact_mod_cast (by omega : 32 * i ≥ 32)
       omega
 
@@ -710,7 +715,8 @@ theorem west_reach : ∀ j : ℕ, (j : ℤ) < -laneX n →
       · rw [westT_code1, westT, if_neg (by push_cast at hj ⊢; omega)]; rfl
 
 theorem riser_reach : ∀ j : ℕ, j < 38 →
-    Reach physics.interactionLaw (pieceM n w).raw (pos (laneX n) (laneY n) (-31 + (j : ℤ))) lane1 := by
+    Reach physics.interactionLaw (pieceM n w).raw (pos (laneX n) (laneY n) (-31 + (j : ℤ)))
+        lane1 := by
   have hX := laneX_neg n
   obtain ⟨j1, hj1⟩ : ∃ j1 : ℕ, (j1 : ℤ) + 1 = -laneX n := ⟨(-laneX n - 1).toNat, by omega⟩
   intro j
@@ -740,7 +746,8 @@ omit hP in
 theorem head_pos : cellPos (resOrigin n) 0 headEntry = pos (laneX n) (laneY n) 7 := by
   funext i
   fin_cases i <;>
-    simp [cellPos, resOrigin, Tile.Construction.Seed.Columns.pos, Tile.Construction.Seed.MacroSeedCensus.pos, headEntry, laneX_eq,
+    simp [cellPos, resOrigin, Tile.Construction.Seed.Columns.pos,
+        Tile.Construction.Seed.MacroSeedCensus.pos, headEntry, laneX_eq,
       laneY_eq] <;> ring
 
 omit hP in
@@ -752,7 +759,8 @@ omit hP in
 theorem w_ne_nil (hlen : w.length = Tile.Construction.Model.Scale.wordLengthR5 n) : w ≠ [] := by
   intro h
   rw [h] at hlen
-  simp [Tile.Construction.Model.Scale.wordLengthR5, Tile.Construction.Model.Scale.wordLength] at hlen
+  simp [Tile.Construction.Model.Scale.wordLengthR5, Tile.Construction.Model.Scale.wordLength]
+      at hlen
 
 theorem head_reach (hlen : w.length = Tile.Construction.Model.Scale.wordLengthR5 n) :
     Reach physics.interactionLaw (pieceM n w).raw (cellPos (resOrigin n) 0 headEntry) lane1 := by
@@ -782,7 +790,8 @@ theorem piece_reach (hlen : w.length = Tile.Construction.Model.Scale.wordLengthR
     have hL : 0 < w.length := List.length_pos_iff.mpr hw
     obtain ⟨i, hi, e, he, rfl⟩ := mem_seedManifest.mp hc
     have hsub : Configuration.IsSubconfiguration (resM n w).raw (pieceM n w).raw :=
-      Tile.Construction.Seed.MacroSeedGlue.raw_isSub_of_subset (fun c hc => List.mem_append_right _ hc) hP
+      Tile.Construction.Seed.MacroSeedGlue.raw_isSub_of_subset
+          (fun c hc => List.mem_append_right _ hc) hP
     have h1 := Tile.Construction.Seed.MacroSeedGlue.reach_mono hsub
       (Tile.Construction.Seed.Columns.reach_root branchTemplates_checks (resOrigin n) w hw hi he)
     have h2 := Tile.Construction.Seed.MacroSeedGlue.reach_mono hsub
@@ -867,7 +876,8 @@ theorem fullM_sub_side {k : Fin 4} (hm : mask k = true) :
     Configuration.IsSubconfiguration
       (movedM (qt k) (vOff n y₀) (ι ∘ sideLabel k) (pieceM n (words k))).raw
       (fullM ι n y₀ mask words).raw := by
-  refine Tile.Construction.Seed.MacroSeedGlue.raw_isSub_of_subset (fun c hc => ?_) (fullM_nodup hlen)
+  refine Tile.Construction.Seed.MacroSeedGlue.raw_isSub_of_subset (fun c hc => ?_)
+      (fullM_nodup hlen)
   obtain ⟨c0, hc0, rfl⟩ := List.mem_map.mp hc
   exact mem_fullM_side hm hc0
 
@@ -895,7 +905,8 @@ abbrev hubDir (k : Fin 4) : Direction 3 := (qt k).rotateDirection (dirOf 3)
 
 theorem hubDir_idx : ∀ k : Fin 4, dirIndex (hubDir k) = ![3, 0, 2, 1] k := by decide
 
-theorem hubDir_idx_lt (k : Fin 4) : dirIndex (hubDir k) < 6 := Tile.Construction.Seed.Columns.dirIndex_lt _
+theorem hubDir_idx_lt (k : Fin 4) : dirIndex (hubDir k) < 6 :=
+    Tile.Construction.Seed.Columns.dirIndex_lt _
 
 theorem hub_code {mask : Fin 4 → Bool} {k : Fin 4} (hm : mask k = true) :
     (hubE mask).code (dirIndex (hubDir k)) = dirIndex (hubDir k) + 1 := by
@@ -960,7 +971,8 @@ theorem hub_edge (hlen : ∀ k, (words k).length = Tile.Construction.Model.Scale
     rw [QuarterTurn.rotateDirection_opposite, QuarterTurn.rotateDirection_inverse,
       Tile.Construction.Seed.Columns.opposite_dirOf (by norm_num)]
     show Option.map _ (decodePort ((northT n 0).code (dirIndex (dirOf (opp 3))))) = _
-    rw [Tile.Construction.Seed.Columns.dirIndex_dirOf (by decide), show opp 3 = 2 from rfl, northT_code2]
+    rw [Tile.Construction.Seed.Columns.dirIndex_dirOf (by decide), show opp 3 = 2 from rfl,
+        northT_code2]
     simp [decodePort, sideLabel]
 
 end Hub
@@ -989,7 +1001,8 @@ theorem centre_reachW {c : SeedCell 3 ℕ} (hc : c ∈ centreM mask) :
     · obtain ⟨j, hj, rfl⟩ := List.mem_map.mp hc
       exact centre_reach mask hC j (List.mem_range.mp hj)
   exact Tile.Construction.Seed.MacroSeedGlue.reach_mono (fullM_sub_centre hlen)
-    (Tile.Construction.Seed.MacroSeedGlue.reach_move physics G (fun a => hglue _) .zero (vOff n y₀) _ hS)
+    (Tile.Construction.Seed.MacroSeedGlue.reach_move physics G (fun a => hglue _) .zero (vOff n y₀)
+        _ hS)
 
 theorem side_reachW {k : Fin 4} (hm : mask k = true) {c : SeedCell 3 ℕ}
     (hc : c ∈ pieceM n (words k)) :
@@ -997,7 +1010,8 @@ theorem side_reachW {k : Fin 4} (hm : mask k = true) {c : SeedCell 3 ℕ}
       (rootW n y₀) := by
   have hP := pieceM_nodup (n := n) (words k)
   have h1 := Tile.Construction.Seed.MacroSeedGlue.reach_mono (fullM_sub_side hlen hm)
-    (Tile.Construction.Seed.MacroSeedGlue.reach_move physics G (fun a => hglue _) (qt k) (vOff n y₀) _
+    (Tile.Construction.Seed.MacroSeedGlue.reach_move physics G (fun a => hglue _) (qt k) (vOff n y₀)
+        _
       (piece_reach n (words k) hP (hlen k) c hc))
   have hhub : (⟨pos 0 0 (-15 - ((17 : ℕ) : ℤ)), (trunkT mask 17).tile⟩ : SeedCell 3 ℕ) ∈
       centreM mask :=
@@ -1011,7 +1025,8 @@ theorem side_reachW {k : Fin 4} (hm : mask k = true) {c : SeedCell 3 ℕ}
 /-- **The emitted seed is binding-connected**, for every `n`, mask and words of length `L`. -/
 theorem fullM_bindingConnected :
     BindingConnected G.interactionLaw (fullM ι n y₀ mask words).raw := by
-  refine Tile.Construction.Seed.MacroSeedGlue.bindingConnected_of_reach_root (rootW n y₀) (fun p hp => ?_)
+  refine Tile.Construction.Seed.MacroSeedGlue.bindingConnected_of_reach_root (rootW n y₀)
+      (fun p hp => ?_)
   rw [Manifest.support_raw] at hp
   simp only [Manifest.supportFinset, Finset.mem_coe, List.mem_toFinset, List.mem_map] at hp
   obtain ⟨c, hc, rfl⟩ := hp

@@ -110,7 +110,8 @@ theorem bondG_runs {a : ℕ} (ha : a < 11) {x : Point}
     (hx : SegmentHits (pathPos pathG a, pathPos pathG (a + 1)) x) : RunsG x := by
   unfold RunsG
   interval_cases a <;>
-    simp [SegmentHits, OnSegment, scale4Position, pG0, pG1, pG2, pG3, pG4, pG5, pG6, pG7, pG8, pG9, pG10, pG11] at hx <;> omega
+    simp [SegmentHits, OnSegment, scale4Position, pG0, pG1, pG2, pG3, pG4, pG5, pG6, pG7, pG8, pG9,
+        pG10, pG11] at hx <;> omega
 
 theorem obstaclesG_runs {s : Segment} (hs : s ∈ obstacles sysE pathG) {x : Point}
     (hx : SegmentHits s x) : RunsG x := by
@@ -160,7 +161,8 @@ theorem embG_low {t : ℕ} (h1 : 4 ≤ t) (h2 : t ≤ 8) :
   have hn1 : 1 ≤ n := by omega
   have hn2 : n ≤ 2 := by omega
   interval_cases n <;>
-    simp [SegmentHits, OnSegment, scale4Position, pG0, pG1, pG2, pG3, pG4, pG5, pG6, pG7, pG8, pG9, pG10, pG11] at hb <;> omega
+    simp [SegmentHits, OnSegment, scale4Position, pG0, pG1, pG2, pG3, pG4, pG5, pG6, pG7, pG8, pG9,
+        pG10, pG11] at hb <;> omega
 
 /-! ### The shield `(0, 3, 10)` -/
 
@@ -201,7 +203,8 @@ theorem shieldG : IsShield sysE pathG 0 3 10 where
     intro a _ hak x hx hhit
     have hr := (onOpenRay_north_iff _ _).mp hx
     have hR := bondG_runs (by omega) hhit
-    simp [shieldBase, glueMid, scale4Midpoint, pG0, pG1, pG2, pG3, pG4, pG5, pG6, pG7, pG8, pG9, pG10, pG11] at hr
+    simp [shieldBase, glueMid, scale4Midpoint, pG0, pG1, pG2, pG3, pG4, pG5, pG6, pG7, pG8, pG9,
+        pG10, pG11] at hr
     unfold RunsG at hR
     omega
 
@@ -283,10 +286,12 @@ theorem contactG : StateContact shieldG 1 2 4 (initialCurve pathG 2) where
       rw [he] at hR
       exact transG_meet (by omega) (by omega) hR
     · have := ((onOpenRay_north_iff _ _).mp hr).2
-      simp [glueMid, scale4Midpoint, pG0, pG1, pG2, pG3, pG4, pG5, pG6, pG7, pG8, pG9, pG10, pG11] at this
+      simp [glueMid, scale4Midpoint, pG0, pG1, pG2, pG3, pG4, pG5, pG6, pG7, pG8, pG9, pG10, pG11]
+          at this
       omega
 
-/-- **Row 36 non-vacuity**: `(1, 2, 4, f₀)` is an ordinary state of D5-3 W (the source analysis §2). -/
+/-- **Row 36 non-vacuity**: `(1, 2, 4, f₀)` is an ordinary state of D5-3 W (the source analysis
+§2). -/
 theorem stateG : OrdinaryState shieldG 2 1 2 4 0 0 (initialCurve pathG 2) :=
   ⟨shieldG.initial_partialState domG, contactG⟩
 

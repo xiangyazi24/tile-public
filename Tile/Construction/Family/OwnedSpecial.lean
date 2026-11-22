@@ -20,14 +20,15 @@ Three catalogue families carry a label of the odd Q6SER stations; none of them i
   `lo[<p>,<p>:kQ6SER.HEAD,3]` on `zm` (both parities).
 * `.f j`: the TDN route head carries `portLabel` on `zp`.
 
-`Tile.Construction.Family.OwnedPresent` shows that a non-exempt face of the G2 source never presents the launch
-literal (`g2_presents_noLo`: its namespace is `ln0H :: Hrest`), and presents `ln o head 0` only
-on `xp`.  Hence
+`Tile.Construction.Family.OwnedPresent` shows that a non-exempt face of the G2 source never presents
+the launch literal (`g2_presents_noLo`: its namespace is `ln0H :: Hrest`), and presents `ln o head
+0` only on `xp`.  Hence
 
 * `g2Fam_of_free`: a family free of `HeadIn (ln0H :: Hrest)` satisfies `G2Fam`;
 * `drp_free`, `g2Fam_drp`: `.drp j`, from the DRP face grammar
   (`Tile.Construction.Seed.ClosureZLabels.raw_allDrp`, `repaired_face`);
-* `g2Fam_q6d`: `.q6d j`, from `Tile.Construction.Labels.LabelOwnershipR1PrefixDecrement.q6d_installed_sound`; the odd `ln` key
+* `g2Fam_q6d`: `.q6d j`, from
+  `Tile.Construction.Labels.LabelOwnershipR1PrefixDecrement.q6d_installed_sound`; the odd `ln` key
   face is `xp`, so it could only receive across a source face `xm`, which is exempt;
 * `g2Fam_f`: `.f j` from the freeness of its stock of `HeadIn (ln0H :: Hrest)` (hypothesis
   here; the walk of the five F components is `Tile.Construction.Family.OwnedFamF`).
@@ -39,7 +40,8 @@ set_option autoImplicit false
 
 namespace Tile.Construction.Family.OwnedSpecial
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
   Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
 
 open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
@@ -60,16 +62,19 @@ open Tile.Construction.Model.ServiceInstallLayout (opp)
 
 /-! ## 1. Free families -/
 
-theorem seam_charSep : ∀ p ∈ seamStems, ∀ c ∈ ln0H.toList :: Tile.Construction.Prefix.NorthStationHeads.HrestL,
+theorem seam_charSep : ∀ p ∈ seamStems, ∀ c ∈ ln0H.toList ::
+    Tile.Construction.Prefix.NorthStationHeads.HrestL,
     ¬ p.toList <+: c ∧ ¬ c <+: p.toList := by
   decide +kernel
 
 theorem seam_sep_rest : ∀ p ∈ seamStems, Sep p (ln0H :: Hrest) := fun p hp =>
-  Tile.Construction.Prefix.NorthStationHeads.sep_of_charSep (Tile.Construction.Prefix.NorthStationHeads.map_cons_toList Hrest_toList ln0H)
+  Tile.Construction.Prefix.NorthStationHeads.sep_of_charSep
+      (Tile.Construction.Prefix.NorthStationHeads.map_cons_toList Hrest_toList ln0H)
     (seam_charSep p hp)
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
-  (D : Tile.Construction.Model.Witness.R5CodeData Tile.Construction.Platform.TileNumbering.platform Tile.Construction.Platform.TileNumbering.tileIndex code hcode)
+  (D : Tile.Construction.Model.Witness.R5CodeData Tile.Construction.Platform.TileNumbering.platform
+      Tile.Construction.Platform.TileNumbering.tileIndex code hcode)
 
 /-! ## 2. `.drp j` -/
 
@@ -78,10 +83,12 @@ theorem drp_stem_charSep : ∀ c ∈ ln0H.toList :: Tile.Construction.Prefix.Nor
   decide +kernel
 
 theorem drp_stem_sep : Sep "c43-r1-DRP:" (ln0H :: Hrest) :=
-  Tile.Construction.Prefix.NorthStationHeads.sep_of_charSep (Tile.Construction.Prefix.NorthStationHeads.map_cons_toList Hrest_toList ln0H)
+  Tile.Construction.Prefix.NorthStationHeads.sep_of_charSep
+      (Tile.Construction.Prefix.NorthStationHeads.map_cons_toList Hrest_toList ln0H)
     drp_stem_charSep
 
-theorem port_headIn : HeadIn [loH] Tile.Construction.Labels.DRPString.portLabel := headIn_of_any (by decide)
+theorem port_headIn : HeadIn [loH] Tile.Construction.Labels.DRPString.portLabel :=
+    headIn_of_any (by decide)
 
 /-- **`.drp j` is free of `HeadIn (ln0H :: Hrest)`**: its faces are in the namespace
 `c43-r1-DRP:` or carry the launch literal. -/
@@ -118,11 +125,13 @@ theorem loE_charSep : ∀ c ∈ ln0H.toList :: Tile.Construction.Prefix.NorthSta
   decide +kernel
 
 theorem lnE_sep : Sep lnE (ln0H :: Hrest) :=
-  Tile.Construction.Prefix.NorthStationHeads.sep_of_charSep (Tile.Construction.Prefix.NorthStationHeads.map_cons_toList Hrest_toList ln0H)
+  Tile.Construction.Prefix.NorthStationHeads.sep_of_charSep
+      (Tile.Construction.Prefix.NorthStationHeads.map_cons_toList Hrest_toList ln0H)
     lnE_charSep
 
 theorem loE_sep : Sep loE (ln0H :: Hrest) :=
-  Tile.Construction.Prefix.NorthStationHeads.sep_of_charSep (Tile.Construction.Prefix.NorthStationHeads.map_cons_toList Hrest_toList ln0H)
+  Tile.Construction.Prefix.NorthStationHeads.sep_of_charSep
+      (Tile.Construction.Prefix.NorthStationHeads.map_cons_toList Hrest_toList ln0H)
     loE_charSep
 
 macro "key_tac" : tactic =>
@@ -140,13 +149,15 @@ theorem loE_headIn (n : Nat) : HeadIn [loE] (labelSpell (.north (.lo false .head
   unfold loE
   key_tac
 
-theorem suffix_inj (j j' : Fin 4) (h : Tile.Construction.Frames.Frozen.suffix j = Tile.Construction.Frames.Frozen.suffix j') :
+theorem suffix_inj (j j' : Fin 4) (h : Tile.Construction.Frames.Frozen.suffix j =
+    Tile.Construction.Frames.Frozen.suffix j') :
     j = j' := by
   fin_cases j <;> fin_cases j' <;> first | rfl | exact absurd h (by decide)
 
 /-- The same base label in two frames: the frames agree. -/
 theorem frame_eq_of_same {j j' : Fin 4} {a : String}
-    (h : Tile.Construction.Frames.Frozen.label j a = Tile.Construction.Frames.Frozen.label j' a) : j = j' :=
+    (h : Tile.Construction.Frames.Frozen.label j a = Tile.Construction.Frames.Frozen.label j' a) :
+        j = j' :=
   suffix_inj j j' ((String.append_right_inj a).mp h)
 
 theorem cons_of_rest {ℓ : String} (h : HeadIn Hrest ℓ) : HeadIn (ln0H :: Hrest) ℓ :=

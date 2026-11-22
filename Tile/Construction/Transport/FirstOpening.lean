@@ -14,8 +14,8 @@ A finitely produced state `before`, a legal attachment `p, tile` into a block `B
 are vacant.  Append the attachment to the placement run of `before`: the new tile is the occurrence
 of maximal rank of the appended finite history, and every other occurrence is a placement of
 `before`'s run, hence present in `before` and so outside `B`.  `BirthAuthentication` supplies the
-records; the sender induction (`Tile.Construction.Transport.SenderPrime.inv_all`) gives, by the registration kind of the
-new tile:
+records; the sender induction (`Tile.Construction.Transport.SenderPrime.inv_all`) gives, by the
+registration kind of the new tile:
 
 * a receiver role of `r`: `B` is `r`'s receiver block (`receiverCube`); the HEAD of `r` is the new
   tile itself (a strictly earlier HEAD would occupy `B`), so its `SrcEnc` witness, backed by strict
@@ -33,17 +33,25 @@ set_option autoImplicit false
 namespace Tile.Construction.Transport.FirstOpening
 
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Invariant.SourceAncestry Tile.Construction.Prefix.DecoderWitness Tile.Construction.Transport.WitnessTransport
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Invariant.SourceAncestry Tile.Construction.Prefix.DecoderWitness
+open Tile.Construction.Transport.WitnessTransport
   Tile.Construction.Transport.SenderCommit Tile.Construction.Transport.SenderPrime
 
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 /-! ## 1. Geometry of neighbouring blocks -/
 
@@ -61,19 +69,24 @@ theorem embed_adjacent (y : Position 2) (e : Direction 2) :
 
 /-- A block and its face neighbour across `f` are adjacent. -/
 theorem adjacent_vec (b : Position 3) (f : Fin 4) :
-    Geometry.Adjacent b (b + Tile.Construction.Chain.RetentionHome.vec (Tile.Construction.Chain.RetentionCommit.dirOf f)) := by
+    Geometry.Adjacent b (b + Tile.Construction.Chain.RetentionHome.vec
+        (Tile.Construction.Chain.RetentionCommit.dirOf f)) := by
   fin_cases f
   · refine ⟨⟨1, .positive⟩, ?_⟩
-    ext i; fin_cases i <;> simp [Position.translate, Tile.Construction.Chain.RetentionHome.vec, Tile.Construction.Chain.RetentionCommit.dirOf,
+    ext i; fin_cases i <;> simp [Position.translate, Tile.Construction.Chain.RetentionHome.vec,
+        Tile.Construction.Chain.RetentionCommit.dirOf,
       Direction.step, AxisSign.coefficient, Pi.single_apply, add_comm]
   · refine ⟨⟨0, .positive⟩, ?_⟩
-    ext i; fin_cases i <;> simp [Position.translate, Tile.Construction.Chain.RetentionHome.vec, Tile.Construction.Chain.RetentionCommit.dirOf,
+    ext i; fin_cases i <;> simp [Position.translate, Tile.Construction.Chain.RetentionHome.vec,
+        Tile.Construction.Chain.RetentionCommit.dirOf,
       Direction.step, AxisSign.coefficient, Pi.single_apply, add_comm]
   · refine ⟨⟨1, .negative⟩, ?_⟩
-    ext i; fin_cases i <;> simp [Position.translate, Tile.Construction.Chain.RetentionHome.vec, Tile.Construction.Chain.RetentionCommit.dirOf,
+    ext i; fin_cases i <;> simp [Position.translate, Tile.Construction.Chain.RetentionHome.vec,
+        Tile.Construction.Chain.RetentionCommit.dirOf,
       Direction.step, AxisSign.coefficient, Pi.single_apply, add_comm]
   · refine ⟨⟨0, .negative⟩, ?_⟩
-    ext i; fin_cases i <;> simp [Position.translate, Tile.Construction.Chain.RetentionHome.vec, Tile.Construction.Chain.RetentionCommit.dirOf,
+    ext i; fin_cases i <;> simp [Position.translate, Tile.Construction.Chain.RetentionHome.vec,
+        Tile.Construction.Chain.RetentionCommit.dirOf,
       Direction.step, AxisSign.coefficient, Pi.single_apply, add_comm]
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
@@ -124,13 +137,16 @@ theorem firstOpeningSponsor (F : ChainFacts code hcode hseed)
       some ((placements ++ [pl]).get x).tile
     rw [List.get_eq_getElem, List.getElem_append_left hxlt]
     exact run.final_value_of_mem (simulator code hcode hseed) (List.getElem_mem _)
-  have hvacB : ∀ q, Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length) q =
-      Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length) pl.position → before.1 q = none :=
+  have hvacB : ∀ q, Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length)
+      q =
+      Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length) pl.position →
+          before.1 q = none :=
     fun q hq => hvac q ((Blocks.mem_cells_iff _ _ _).mpr hq)
   have hnot : ∀ x : Fin (placements ++ [pl]).length, x ≠ o →
       Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length)
           ((SourceHistory.finite (placements ++ [pl]) run').placement x).position ≠
-        Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length) pl.position := by
+        Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length)
+            pl.position := by
     intro x hx heq
     have h := hpresent x hx
     rw [hvacB _ heq] at h
@@ -170,7 +186,8 @@ theorem firstOpeningSponsor (F : ChainFacts code hcode hseed)
       (w : ExactDecoderWitness code hcode hseed
         ((simulator code hcode hseed).attachState before pl.position pl.tile hcan) b t),
       BackedBelow raw o w →
-      (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice before.1 b = some t :=
+      (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice
+          before.1 b = some t :=
     fun b t w hw => (w.of_present before hsub (hpresW b t w hw)).represented_eq
   -- the registration of the new tile
   have hinv := inv_all F ancestry o
@@ -180,10 +197,12 @@ theorem firstOpeningSponsor (F : ChainFacts code hcode hseed)
   cases s with
   | receiver r role =>
     have hm : role.move.1 = pl.position := congrArg Prod.fst hnode
-    have hB : Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length) pl.position =
+    have hB : Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length)
+        pl.position =
         Tile.Construction.Encoding.GridLayout.slice.embed r.receiver := by
       rw [← hm]
-      exact Tile.Construction.Intake.ReceiverCube.receiverCube (code := code) (hcode := hcode) (hseed := hseed) r role
+      exact Tile.Construction.Intake.ReceiverCube.receiverCube (code := code) (hcode := hcode)
+          (hseed := hseed) r role
     obtain ⟨head, -, ⟨col, idx, hhead, -, -⟩, -, p', s', hp', -, -, b, hb, w, hback⟩ := hinv
     have hho : head = o := by
       by_contra hne
@@ -191,15 +210,18 @@ theorem firstOpeningSponsor (F : ChainFacts code hcode hseed)
       have hn := (ancestry.registration head).node_eq
       rw [hhead] at hn
       have hm' : (ReceiverRole.q6 (hcode := hcode) (hseed := hseed) col idx).move.1 =
-          ((SourceHistory.finite (placements ++ [pl]) run').placement head).position := congrArg Prod.fst hn
+          ((SourceHistory.finite (placements ++ [pl]) run').placement head).position :=
+              congrArg Prod.fst hn
       rw [← hm', hB]
-      exact Tile.Construction.Intake.ReceiverCube.receiverCube (code := code) (hcode := hcode) (hseed := hseed) r
+      exact Tile.Construction.Intake.ReceiverCube.receiverCube (code := code) (hcode := hcode)
+          (hseed := hseed) r
         (.q6 col idx)
     rw [hho] at hback
     have hrepb := hrep _ _ w hback
     refine ⟨b, (Configuration.mem_support _ _).mpr (by rw [hrepb]; exact Option.some_ne_none _), ?_⟩
     rw [hB, hb]
-    exact Or.inr (embed_adjacent r.receiver (Tile.Construction.Select.CarriedWordSelection.segDir s'))
+    exact Or.inr (embed_adjacent r.receiver (Tile.Construction.Select.CarriedWordSelection.segDir
+        s'))
   | selectStation role choice =>
     exfalso
     obtain ⟨src, context, index, -, hsrc, hw, hsd, hodd, hfr⟩ :=
@@ -212,10 +234,12 @@ theorem firstOpeningSponsor (F : ChainFacts code hcode hseed)
     have hn := (ancestry.registration src).node_eq
     rw [hsrc] at hn
     have hm' : (ReceiverRole.cd (hcode := hcode) (hseed := hseed) index).move.1 =
-        ((SourceHistory.finite (placements ++ [pl]) run').placement src).position := congrArg Prod.fst hn
+        ((SourceHistory.finite (placements ++ [pl]) run').placement src).position :=
+            congrArg Prod.fst hn
     have hpos : role.position = pl.position := congrArg Prod.fst hnode
     rw [← hm', ← hpos,
-      Tile.Construction.Intake.ReceiverCube.receiverCube (code := code) (hcode := hcode) (hseed := hseed) context
+      Tile.Construction.Intake.ReceiverCube.receiverCube (code := code) (hcode := hcode)
+          (hseed := hseed) context
         (.cd index),
       Tile.Construction.Select.Cube.selectCube (code := code) (hcode := hcode) (hseed := hseed) role
         ⟨context, hw, hsd, hodd, hfr⟩, hw]
@@ -232,21 +256,26 @@ theorem firstOpeningSponsor (F : ChainFacts code hcode hseed)
     have hn := (ancestry.registration src).node_eq
     rw [hsrc] at hn
     have hm' : (ReceiverRole.cd (hcode := hcode) (hseed := hseed) index).move.1 =
-        ((SourceHistory.finite (placements ++ [pl]) run').placement src).position := congrArg Prod.fst hn
+        ((SourceHistory.finite (placements ++ [pl]) run').placement src).position :=
+            congrArg Prod.fst hn
     have hpos : role.position = pl.position := congrArg Prod.fst hnode
     rw [← hm', ← hpos,
-      Tile.Construction.Intake.ReceiverCube.receiverCube (code := code) (hcode := hcode) (hseed := hseed) context
+      Tile.Construction.Intake.ReceiverCube.receiverCube (code := code) (hcode := hcode)
+          (hseed := hseed) context
         (.cd index),
-      Tile.Construction.Select.Cube.selectReturnCube (code := code) (hcode := hcode) (hseed := hseed) role
+      Tile.Construction.Select.Cube.selectReturnCube (code := code) (hcode := hcode)
+          (hseed := hseed) role
         ⟨context, hw, hsd, hodd, hfr⟩, hw]
     rfl
   | dispatch d =>
     exfalso
     obtain ⟨hA, -, a, ha, -, b, hb, w, hback⟩ := hinv
     have hpos : d.position = pl.position := congrArg Prod.fst hnode
-    have hB : Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length) pl.position =
+    have hB : Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length)
+        pl.position =
         Tile.Construction.Encoding.GridLayout.slice.embed b := by
-      rw [← hpos, Tile.Construction.Dispatch.Cube.dispatchCube (code := code) (hcode := hcode) (hseed := hseed)
+      rw [← hpos, Tile.Construction.Dispatch.Cube.dispatchCube (code := code) (hcode := hcode)
+          (hseed := hseed)
         d hA, Tile.Construction.Dispatch.Anchor.owner_eq, ← hb]
     apply hpresW _ _ w hback _ (center_mem_cells w)
     apply hvacB

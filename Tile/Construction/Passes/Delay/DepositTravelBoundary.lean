@@ -127,51 +127,67 @@ set_option autoImplicit false
 namespace Tile.Construction.Passes.Delay.DepositTravelBoundary
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
 open Tile.Construction.Passes.Delay.Control
-open Tile.Construction.Passes.Delay.DepositProbeTailBoundary Tile.Construction.Passes.Delay.DepositCatalogForeign
+open Tile.Construction.Passes.Delay.DepositProbeTailBoundary
+open Tile.Construction.Passes.Delay.DepositCatalogForeign
 
-attribute [local irreducible] Tile.Construction.Travel.TrvControl.row Tile.Construction.Travel.TrvControl.stateName
-  Tile.Construction.Travel.TrvControl.sourceStateName Tile.Construction.Travel.TrvControl.written Tile.Construction.Travel.TrvControl.step
-  Tile.Construction.Travel.TrvSpelling.sourceStateName Tile.Construction.Travel.TrvSpelling.transitionTuple
+attribute [local irreducible] Tile.Construction.Travel.TrvControl.row
+    Tile.Construction.Travel.TrvControl.stateName
+  Tile.Construction.Travel.TrvControl.sourceStateName Tile.Construction.Travel.TrvControl.written
+      Tile.Construction.Travel.TrvControl.step
+  Tile.Construction.Travel.TrvSpelling.sourceStateName
+      Tile.Construction.Travel.TrvSpelling.transitionTuple
 
 def travelMode : Mode → Tile.Construction.Travel.TrvKey.Mode | .D => .D | .T => .T
 
-def initialLU (μ : Mode) (p : Tile.Construction.Passes.Delay.Control.Parity) : PhysicalTile 3 String :=
-  Tile.Construction.Travel.TrvReader.readerTile p (Tile.Construction.Travel.TrvControl.initial (travelMode μ)) false .lu
+def initialLU (μ : Mode) (p : Tile.Construction.Passes.Delay.Control.Parity) :
+    PhysicalTile 3 String :=
+  Tile.Construction.Travel.TrvReader.readerTile p (Tile.Construction.Travel.TrvControl.initial
+      (travelMode μ)) false .lu
 
-def renderedLU (r : Fin 4) (μ : Mode) (p : Tile.Construction.Passes.Delay.Control.Parity) : PhysicalTile 3 String :=
+def renderedLU (r : Fin 4) (μ : Mode) (p : Tile.Construction.Passes.Delay.Control.Parity) :
+    PhysicalTile 3 String :=
   Tile.Construction.Frames.Frozen.tile r (initialLU μ p)
 
 def trvComponent (j : Fin 4) : Tile.Construction.Family.Family String :=
-  (Tile.Construction.Family.F0Four.trvTagged.frame (Tile.Construction.Family.FrameAction.standard String) j).lift
+  (Tile.Construction.Family.F0Four.trvTagged.frame (Tile.Construction.Family.FrameAction.standard
+      String) j).lift
     Tile.Construction.Family.F0TaggedCore.render
 
-def loPayload (p : Tile.Construction.Passes.Delay.Control.Parity) (s : Tile.Construction.Travel.TrvControl.State) : String :=
-  Tile.Construction.Travel.TrvSpelling.paritySpell p ++ "," ++ Tile.Construction.Travel.TrvSpelling.sourceStateName p s
+def loPayload (p : Tile.Construction.Passes.Delay.Control.Parity)
+    (s : Tile.Construction.Travel.TrvControl.State) : String :=
+  Tile.Construction.Travel.TrvSpelling.paritySpell p ++ "," ++
+      Tile.Construction.Travel.TrvSpelling.sourceStateName p s
 
-theorem lo3_formula (p : Tile.Construction.Passes.Delay.Control.Parity) (s : Tile.Construction.Travel.TrvControl.State) :
+theorem lo3_formula (p : Tile.Construction.Passes.Delay.Control.Parity)
+    (s : Tile.Construction.Travel.TrvControl.State) :
     Tile.Construction.Travel.TrvSpelling.northPortSpell (.lo p s 3) =
       "c43-r1-north[north17[base,lo[" ++ loPayload p s ++ ",3]]]" := by
-  dsimp only [Tile.Construction.Travel.TrvSpelling.northPortSpell,Tile.Construction.Travel.TrvSpelling.northBase,loPayload]
+  dsimp only [Tile.Construction.Travel.TrvSpelling.northPortSpell,
+      Tile.Construction.Travel.TrvSpelling.northBase,loPayload]
   rw [show "c43-r1-north[north17[base,lo[" =
     "c43-r1-north[north17[base," ++ "lo[" by decide]
   rw [show ",3]]]" = "," ++ "3" ++ "]" ++ "]]" by decide]
   rw [show toString (3 : Nat) = "3" by decide]
   simp only [String.append_assoc]
 
-theorem ln0_formula (p : Tile.Construction.Passes.Delay.Control.Parity) (s : Tile.Construction.Travel.TrvControl.State) :
+theorem ln0_formula (p : Tile.Construction.Passes.Delay.Control.Parity)
+    (s : Tile.Construction.Travel.TrvControl.State) :
     Tile.Construction.Travel.TrvSpelling.northPortSpell (.ln p s 0) =
       "c43-r1-north[north17[base,ln[" ++ loPayload p s ++ ",0]]]" := by
-  dsimp only [Tile.Construction.Travel.TrvSpelling.northPortSpell,Tile.Construction.Travel.TrvSpelling.northBase,loPayload]
+  dsimp only [Tile.Construction.Travel.TrvSpelling.northPortSpell,
+      Tile.Construction.Travel.TrvSpelling.northBase,loPayload]
   rw [show "c43-r1-north[north17[base,ln[" =
     "c43-r1-north[north17[base," ++ "ln[" by decide]
   rw [show ",0]]]" = "," ++ "0" ++ "]" ++ "]]" by decide]
   rw [show toString ((0 : Fin 2).val) = "0" by decide]
   simp only [String.append_assoc]
 
-theorem lu_eq_of_lo3_eq (p q : Tile.Construction.Passes.Delay.Control.Parity) (s t : Tile.Construction.Travel.TrvControl.State) (b c : Bool)
+theorem lu_eq_of_lo3_eq (p q : Tile.Construction.Passes.Delay.Control.Parity)
+    (s t : Tile.Construction.Travel.TrvControl.State) (b c : Bool)
     (h : Tile.Construction.Travel.TrvSpelling.northPortSpell (.lo p s 3) =
       Tile.Construction.Travel.TrvSpelling.northPortSpell (.lo q t 3)) :
-    Tile.Construction.Travel.TrvReader.readerTile p s b .lu = Tile.Construction.Travel.TrvReader.readerTile q t c .lu := by
+    Tile.Construction.Travel.TrvReader.readerTile p s b .lu =
+        Tile.Construction.Travel.TrvReader.readerTile q t c .lu := by
   have hp : loPayload p s = loPayload q t := by
     rw [lo3_formula,lo3_formula] at h
     exact (String.append_right_inj "c43-r1-north[north17[base,lo[").mp
@@ -187,28 +203,34 @@ theorem initial_lo3 (μ : Mode) (p : Tile.Construction.Passes.Delay.Control.Pari
     Tile.Construction.Travel.TrvSpelling.northPortSpell
       (.lo p (Tile.Construction.Travel.TrvControl.initial (travelMode μ)) 3) =
       Tile.Construction.Family.F0DelayTagged.gateBase μ p := by
-  have hc : Tile.Construction.Travel.TrvControl.sourceStateName (Tile.Construction.Travel.TrvControl.initial (travelMode μ)) =
+  have hc : Tile.Construction.Travel.TrvControl.sourceStateName
+      (Tile.Construction.Travel.TrvControl.initial (travelMode μ)) =
       "TRV.H" ++ Tile.Construction.Passes.Delay.WestSpelling.modeSpell μ := by
     cases μ with
     | D =>
       rw [travelMode,Tile.Construction.Travel.TrvControl.sourceStateName,
-        Tile.Construction.Travel.TrvControl.stateName_initial_D,Tile.Construction.Travel.TrvControl.renderStateName]
+        Tile.Construction.Travel.TrvControl.stateName_initial_D,
+            Tile.Construction.Travel.TrvControl.renderStateName]
       rfl
     | T =>
       rw [travelMode,Tile.Construction.Travel.TrvControl.sourceStateName,
-        Tile.Construction.Travel.TrvControl.stateName_initial_T,Tile.Construction.Travel.TrvControl.renderStateName]
+        Tile.Construction.Travel.TrvControl.stateName_initial_T,
+            Tile.Construction.Travel.TrvControl.renderStateName]
       rfl
-  have hp : Tile.Construction.Travel.TrvSpelling.paritySpell p = Tile.Construction.Passes.Delay.WestSpelling.paritySpell p := by
+  have hp : Tile.Construction.Travel.TrvSpelling.paritySpell p =
+      Tile.Construction.Passes.Delay.WestSpelling.paritySpell p := by
     cases p <;> rfl
   rw [lo3_formula]
-  unfold loPayload Tile.Construction.Travel.TrvSpelling.sourceStateName Tile.Construction.Family.F0DelayTagged.gateBase
+  unfold loPayload Tile.Construction.Travel.TrvSpelling.sourceStateName
+      Tile.Construction.Family.F0DelayTagged.gateBase
   rw [hc,hp]
   rw [show ":kTRV.H" = ":k" ++ "TRV.H" by decide]
   simp only [String.append_assoc]
 
 theorem initialLU_face (μ : Mode) (p : Tile.Construction.Passes.Delay.Control.Parity) :
     initialLU μ p zm = some (Tile.Construction.Family.F0DelayTagged.gateBase μ p) := by
-  simpa only [initialLU,Tile.Construction.Travel.TrvReader.readerTile,ite_true] using congrArg some (initial_lo3 μ p)
+  simpa only [initialLU,Tile.Construction.Travel.TrvReader.readerTile,ite_true] using congrArg some
+      (initial_lo3 μ p)
 
 theorem initialLU_mem (μ : Mode) (p : Tile.Construction.Passes.Delay.Control.Parity) :
     initialLU μ p ∈ Tile.Construction.Travel.TrvFamily.trvFamily.stock := by
@@ -218,28 +240,35 @@ theorem initialLU_mem (μ : Mode) (p : Tile.Construction.Passes.Delay.Control.Pa
   refine ⟨p,Tile.Construction.Travel.TrvControl.initial (travelMode μ),false,
     Tile.Construction.Travel.TrvReader.readerPos false .lu,?_⟩
   have hr : (Tile.Construction.Travel.TrvReader.readerPos false .lu,initialLU μ p) ∈
-      Tile.Construction.Travel.TrvReader.readerPiece p (Tile.Construction.Travel.TrvControl.initial (travelMode μ)) false := by
+      Tile.Construction.Travel.TrvReader.readerPiece p (Tile.Construction.Travel.TrvControl.initial
+          (travelMode μ)) false := by
     apply List.mem_map.mpr
     exact ⟨.lu,by simp,rfl⟩
-  simp only [Tile.Construction.Travel.TrvStation.stationPiece,Tile.Construction.Travel.TrvStation.nativeStationPiece,List.mem_append]
+  simp only [Tile.Construction.Travel.TrvStation.stationPiece,
+      Tile.Construction.Travel.TrvStation.nativeStationPiece,List.mem_append]
   exact Or.inl (Or.inl (Or.inl (Or.inl hr)))
 
 theorem plain_frame_tile (j : Fin 4) (t : PhysicalTile 3 String) :
     GlueLift.liftTile Tile.Construction.Family.F0TaggedCore.render
       ((Tile.Construction.Family.FrameAction.standard String).rotateTile j
-        (GlueLift.liftTile (Tile.Construction.Family.FrameAction.tag0 String) t)) = Tile.Construction.Frames.Frozen.tile j t := by
+        (GlueLift.liftTile (Tile.Construction.Family.FrameAction.tag0 String) t)) =
+            Tile.Construction.Frames.Frozen.tile j t := by
   rw [Tile.Construction.Family.FrameAction.standard_rotateTile_tag0]
   funext e
   simp only [GlueLift.liftTile_apply,Option.map_map,Tile.Construction.Frames.Frozen.tile_apply]
   congr 1
   funext s
-  change Tile.Construction.Family.F0DelayTagged.render (s,j) = Tile.Construction.Frames.Frozen.label j s
+  change Tile.Construction.Family.F0DelayTagged.render (s,j) =
+      Tile.Construction.Frames.Frozen.label j s
   rw [render_eq_frame,frozen_eq_frame]
 
 theorem component_stock (j : Fin 4) :
-    (trvComponent j).stock = Tile.Construction.Travel.TrvFamily.trvFamily.stock.image (Tile.Construction.Frames.Frozen.tile j) := by
-  rw [trvComponent,Tile.Construction.Family.Family.stock_lift,Tile.Construction.Family.Family.stock_frame,Tile.Construction.Family.F0Four.trvTagged,
-    Tile.Construction.Family.F0TaggedCore.plainTagged,Tile.Construction.Family.Family.stock_lift,Finset.image_image,Finset.image_image]
+    (trvComponent j).stock = Tile.Construction.Travel.TrvFamily.trvFamily.stock.image
+        (Tile.Construction.Frames.Frozen.tile j) := by
+  rw [trvComponent,Tile.Construction.Family.Family.stock_lift,
+      Tile.Construction.Family.Family.stock_frame,Tile.Construction.Family.F0Four.trvTagged,
+    Tile.Construction.Family.F0TaggedCore.plainTagged,Tile.Construction.Family.Family.stock_lift,
+        Finset.image_image,Finset.image_image]
   apply Finset.image_congr
   intro t _
   exact plain_frame_tile j t
@@ -251,9 +280,11 @@ theorem renderedLU_mem (r : Fin 4) (μ : Mode) (p : Tile.Construction.Passes.Del
 
 theorem renderedLU_face (r : Fin 4) (μ : Mode) (p : Tile.Construction.Passes.Delay.Control.Parity) :
     renderedLU r μ p zm =
-      some (Tile.Construction.Family.F0DelayTagged.render (Tile.Construction.Family.F0DelayTagged.gateBase μ p,r)) := by
+      some (Tile.Construction.Family.F0DelayTagged.render
+          (Tile.Construction.Family.F0DelayTagged.gateBase μ p,r)) := by
   change (initialLU μ p _).map (Tile.Construction.Frames.Frozen.label r) = _
-  have hz : (Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow r.val)).symm zm = zm := by
+  have hz : (Tile.Construction.Family.FrameAction.dirPerm
+      (Tile.Construction.Native.QT.rhoPow r.val)).symm zm = zm := by
     fin_cases r <;> rfl
   rw [hz,initialLU_face]
   simp only [Option.map_some]
@@ -262,13 +293,17 @@ theorem renderedLU_face (r : Fin 4) (μ : Mode) (p : Tile.Construction.Passes.De
 
 
 /-! Source-level receiving grammar. -/
-open Tile.Construction.Travel.TrvSpelling Tile.Construction.Travel.TrvReader Tile.Construction.Travel.TrvStore
-open Tile.Construction.Travel.TrvReturn Tile.Construction.Travel.TrvGuide Tile.Construction.Travel.TrvStation
+open Tile.Construction.Travel.TrvSpelling Tile.Construction.Travel.TrvReader
+open Tile.Construction.Travel.TrvStore
+open Tile.Construction.Travel.TrvReturn Tile.Construction.Travel.TrvGuide
+open Tile.Construction.Travel.TrvStation
 open Tile.Construction.Passes.Delay.DepositPrefixForeign
 
 /-- A source label excludes every independently framed gate query. -/
-def GateFree (s : String) : Prop := ∀ (k : Fin 4) (μ : Mode) (p : Tile.Construction.Passes.Delay.Control.Parity) (r : Fin 4),
-  Tile.Construction.Labels.SourceSpell.frame s k ≠ Tile.Construction.Family.F0DelayTagged.render (Tile.Construction.Family.F0DelayTagged.gateBase μ p,r)
+def GateFree (s : String) : Prop := ∀ (k : Fin 4) (μ : Mode)
+    (p : Tile.Construction.Passes.Delay.Control.Parity) (r : Fin 4),
+  Tile.Construction.Labels.SourceSpell.frame s k ≠ Tile.Construction.Family.F0DelayTagged.render
+      (Tile.Construction.Family.F0DelayTagged.gateBase μ p,r)
 
 /-- A literal separating prefix persists after the physical frame suffix. -/
 theorem prefix_gate_free (s : String) (hs : PrefixHead s) : GateFree s := by
@@ -284,9 +319,11 @@ theorem namespace_gate_free (s : String) (c : Char)
   exact gate_ne_namespace s c hc hn μ p r k h.symm
 
 /-- Unframed exclusion follows by specializing both frames to zero. -/
-theorem gate_free_base (s : String) (hs : GateFree s) (μ : Mode) (p : Tile.Construction.Passes.Delay.Control.Parity) :
+theorem gate_free_base (s : String) (hs : GateFree s) (μ : Mode)
+    (p : Tile.Construction.Passes.Delay.Control.Parity) :
     s ≠ Tile.Construction.Family.F0DelayTagged.gateBase μ p := by
-  simpa only [Tile.Construction.Labels.SourceLabelGrammar.frame_zero,Tile.Construction.Family.F0DelayTagged.render,
+  simpa only [Tile.Construction.Labels.SourceLabelGrammar.frame_zero,
+      Tile.Construction.Family.F0DelayTagged.render,
     Fin.val_zero,ite_true] using hs 0 μ p 0
 
 /-- All north roles except LO have a literal role prefix distinct from LO. -/
@@ -300,13 +337,15 @@ theorem north_nonlo_free (a : NorthPort) (ha : NonLo a) : GateFree (northPortSpe
     dsimp only [northPortSpell,northBase]
     q6foreign_prefix_tac
 
-theorem guide_free (p : Tile.Construction.Passes.Delay.Control.Parity) (s : Tile.Construction.Travel.TrvControl.State) (a : GuidePort) :
+theorem guide_free (p : Tile.Construction.Passes.Delay.Control.Parity)
+    (s : Tile.Construction.Travel.TrvControl.State) (a : GuidePort) :
     GateFree (guidePortSpell p s a) := by
   apply prefix_gate_free
   cases a <;> dsimp only [guidePortSpell] <;> q6foreign_prefix_tac
 
 /-- A zero-level LO port and a level-three gate have different final fields. -/
-theorem lo0_ne_gate (p : Tile.Construction.Passes.Delay.Control.Parity) (s : Tile.Construction.Travel.TrvControl.State)
+theorem lo0_ne_gate (p : Tile.Construction.Passes.Delay.Control.Parity)
+    (s : Tile.Construction.Travel.TrvControl.State)
     (μ : Mode) (q : Tile.Construction.Passes.Delay.Control.Parity) : northPortSpell (.lo p s 0) ≠
       Tile.Construction.Family.F0DelayTagged.gateBase μ q := by
   intro h
@@ -351,7 +390,8 @@ theorem north_tile2_noGate (d₁ d₂ : Direction 3) (a b : NorthPort)
   · exact gate_free_base _ (north_nonlo_free b hb) μ p (Option.some.inj h)
 
 /-- Every raw store role uses the store, north path, bridge or repair grammar. -/
-theorem basic_store_noGate (p : Tile.Construction.Passes.Delay.Control.Parity) (s : Tile.Construction.Travel.TrvControl.State) (b : Bool) :
+theorem basic_store_noGate (p : Tile.Construction.Passes.Delay.Control.Parity)
+    (s : Tile.Construction.Travel.TrvControl.State) (b : Bool) :
     NoGateZm (startTile p s b) ∧ NoGateZm (startSecondTile p s b) ∧
       NoGateZm (bridgeStartTile p s b) ∧ NoGateZm (northCornerTile p s b) := by
   simp only [startTile,startSecondTile,bridgeStartTile,northCornerTile]
@@ -360,7 +400,8 @@ theorem basic_store_noGate (p : Tile.Construction.Passes.Delay.Control.Parity) (
     north_tile2_noGate _ _ _ _ trivial trivial,
     north_tile2_noGate _ _ _ _ trivial trivial⟩
 
-theorem terminal_noGate (p : Tile.Construction.Passes.Delay.Control.Parity) (s : Tile.Construction.Travel.TrvControl.State) (b : Bool) :
+theorem terminal_noGate (p : Tile.Construction.Passes.Delay.Control.Parity)
+    (s : Tile.Construction.Travel.TrvControl.State) (b : Bool) :
     NoGatePiece (evenTerminal p s b) ∧ NoGatePiece (oddTerminal p s b) := by
   simp only [evenTerminal,oddTerminal,noGate_cons,noGate_nil,and_true]
   exact ⟨⟨north_tile2_noGate _ _ _ _ trivial trivial,
@@ -370,7 +411,8 @@ theorem terminal_noGate (p : Tile.Construction.Passes.Delay.Control.Parity) (s :
     north_tile2_noGate _ _ _ _ trivial trivial,north_tile2_noGate _ _ _ _ trivial trivial,
     north_tile2_noGate _ _ _ _ trivial trivial,north_tile2_noGate _ _ _ _ trivial trivial⟩⟩
 
-theorem raw_store_noGate (p : Tile.Construction.Passes.Delay.Control.Parity) (s : Tile.Construction.Travel.TrvControl.State) (b : Bool) :
+theorem raw_store_noGate (p : Tile.Construction.Passes.Delay.Control.Parity)
+    (s : Tile.Construction.Travel.TrvControl.State) (b : Bool) :
     NoGatePiece (rawStorePiece p s b) := by
   obtain ⟨h₁,h₂,h₃,h₄⟩ := basic_store_noGate p s b
   obtain ⟨he,ho⟩ := terminal_noGate p s b
@@ -382,12 +424,14 @@ theorem raw_store_noGate (p : Tile.Construction.Passes.Delay.Control.Parity) (s 
       (intro i _; exact north_tile2_noGate _ _ _ _ trivial trivial)
 
 /-- The store shear changes only horizontal faces. -/
-theorem changed_store_zm (p : Tile.Construction.Passes.Delay.Control.Parity) (s : Tile.Construction.Travel.TrvControl.State) (b : Bool)
+theorem changed_store_zm (p : Tile.Construction.Passes.Delay.Control.Parity)
+    (s : Tile.Construction.Travel.TrvControl.State) (b : Bool)
     (q : Position 3) (t : PhysicalTile 3 String) :
     changedStoreTile p s b q t zm = t zm := by
   simp [changedStoreTile,zm,yp,ym]
 
-theorem native_store_noGate (p : Tile.Construction.Passes.Delay.Control.Parity) (s : Tile.Construction.Travel.TrvControl.State) (b : Bool) :
+theorem native_store_noGate (p : Tile.Construction.Passes.Delay.Control.Parity)
+    (s : Tile.Construction.Travel.TrvControl.State) (b : Bool) :
     NoGatePiece (nativeStorePiece p s b) := by
   unfold nativeStorePiece
   rw [noGate_flatMap]
@@ -402,7 +446,8 @@ theorem native_store_noGate (p : Tile.Construction.Passes.Delay.Control.Parity) 
   · exact ht
 
 /-- The only LO value emitted by the ordinary return path has level zero. -/
-theorem return_noGate (p : Tile.Construction.Passes.Delay.Control.Parity) (s : Tile.Construction.Travel.TrvControl.State) (b : Bool)
+theorem return_noGate (p : Tile.Construction.Passes.Delay.Control.Parity)
+    (s : Tile.Construction.Travel.TrvControl.State) (b : Bool)
     (i : Fin (returnPoints p (Tile.Construction.Travel.TrvControl.written s b)).length) :
     NoGateZm (returnTile p s b i) := by
   intro μ q h
@@ -411,15 +456,18 @@ theorem return_noGate (p : Tile.Construction.Passes.Delay.Control.Parity) (s : T
   · exact gate_free_base _
       (north_nonlo_free (.returnPath (transitionOf p s b) i.val) trivial) μ q (Option.some.inj h)
   · exact gate_free_base _
-      (north_nonlo_free (.returnPath (transitionOf p s b) (i.val+1)) trivial) μ q (Option.some.inj h)
+      (north_nonlo_free (.returnPath (transitionOf p s b) (i.val+1)) trivial) μ q
+          (Option.some.inj h)
   · exact lo0_ne_gate _ _ μ q (Option.some.inj h)
 
-theorem changed_return_zm (p : Tile.Construction.Passes.Delay.Control.Parity) (s : Tile.Construction.Travel.TrvControl.State) (b : Bool)
+theorem changed_return_zm (p : Tile.Construction.Passes.Delay.Control.Parity)
+    (s : Tile.Construction.Travel.TrvControl.State) (b : Bool)
     (i : Fin (returnPoints p (Tile.Construction.Travel.TrvControl.written s b)).length) :
     changedReturnTile p s b i zm = returnTile p s b i zm := by
   simp [changedReturnTile,zm,ym,yp]
 
-theorem native_return_path_noGate (p : Tile.Construction.Passes.Delay.Control.Parity) (s : Tile.Construction.Travel.TrvControl.State) (b : Bool) :
+theorem native_return_path_noGate (p : Tile.Construction.Passes.Delay.Control.Parity)
+    (s : Tile.Construction.Travel.TrvControl.State) (b : Bool) :
     NoGatePiece (nativeReturnPath p s b) := by
   unfold nativeReturnPath
   rw [noGate_flatMap]
@@ -433,18 +481,21 @@ theorem native_return_path_noGate (p : Tile.Construction.Passes.Delay.Control.Pa
   · exact ht
 
 /-- Raw LO tails have horizontal input and upward output, hence no lower face. -/
-theorem lo_tail_blank (p : Tile.Construction.Passes.Delay.Control.Parity) (s : Tile.Construction.Travel.TrvControl.State) (b : Bool) :
+theorem lo_tail_blank (p : Tile.Construction.Passes.Delay.Control.Parity)
+    (s : Tile.Construction.Travel.TrvControl.State) (b : Bool) :
     (∀ m ∈ evenLoTail p s b, m.2 zm = none) ∧
     (∀ m ∈ oddLoTail p s b, m.2 zm = none) := by
   simp [evenLoTail,oddLoTail,tile2,zm,xm,xp,zp]
 
 /-- The installed LO repair removes its upward launch and replaces a side
 face, while keeping its blank lower face. -/
-theorem changed_lo_zm (p : Tile.Construction.Passes.Delay.Control.Parity) (s : Tile.Construction.Travel.TrvControl.State) (b : Bool)
+theorem changed_lo_zm (p : Tile.Construction.Passes.Delay.Control.Parity)
+    (s : Tile.Construction.Travel.TrvControl.State) (b : Bool)
     (q : Position 3) (t : PhysicalTile 3 String) : changedLoTile p s b q t zm = t zm := by
   simp [changedLoTile,zm,zp,xp]
 
-theorem native_return_noGate (p : Tile.Construction.Passes.Delay.Control.Parity) (s : Tile.Construction.Travel.TrvControl.State) (b : Bool) :
+theorem native_return_noGate (p : Tile.Construction.Passes.Delay.Control.Parity)
+    (s : Tile.Construction.Travel.TrvControl.State) (b : Bool) :
     NoGatePiece (nativeReturnPiece p s b) := by
   rw [nativeReturnPiece,noGate_append]
   refine ⟨native_return_path_noGate p s b,?_⟩
@@ -460,7 +511,8 @@ theorem native_return_noGate (p : Tile.Construction.Passes.Delay.Control.Parity)
   rw [hb] at h
   contradiction
 
-theorem guide_noGate (p : Tile.Construction.Passes.Delay.Control.Parity) (s : Tile.Construction.Travel.TrvControl.State) (i : Fin 63) :
+theorem guide_noGate (p : Tile.Construction.Passes.Delay.Control.Parity)
+    (s : Tile.Construction.Travel.TrvControl.State) (i : Fin 63) :
     NoGateZm (guideTile p s i) := by
   intro μ q h
   simp only [guideTile] at h
@@ -468,13 +520,16 @@ theorem guide_noGate (p : Tile.Construction.Passes.Delay.Control.Parity) (s : Ti
   all_goals exact gate_free_base _ (guide_free _ _ _) μ q h
 
 /-- The station fork emits LO3 upward, never on its lower face. -/
-theorem fork_zm_blank (p : Tile.Construction.Passes.Delay.Control.Parity) (s : Tile.Construction.Travel.TrvControl.State) (b : Bool) :
+theorem fork_zm_blank (p : Tile.Construction.Passes.Delay.Control.Parity)
+    (s : Tile.Construction.Travel.TrvControl.State) (b : Bool) :
     forkTile p s b zm = none := by simp [forkTile,zm,xm,zp,yp]
 
 /-- Among the reader roles, only LU can receive the base gate. Its entire
 physical value is determined by that LO3 equality. -/
-theorem reader_gate_eq (q : Tile.Construction.Passes.Delay.Control.Parity) (s : Tile.Construction.Travel.TrvControl.State) (b : Bool)
-    (role : Tile.Construction.Travel.TrvReader.Role) (μ : Mode) (p : Tile.Construction.Passes.Delay.Control.Parity)
+theorem reader_gate_eq (q : Tile.Construction.Passes.Delay.Control.Parity)
+    (s : Tile.Construction.Travel.TrvControl.State) (b : Bool)
+    (role : Tile.Construction.Travel.TrvReader.Role) (μ : Mode)
+        (p : Tile.Construction.Passes.Delay.Control.Parity)
     (h : readerTile q s b role zm = some (Tile.Construction.Family.F0DelayTagged.gateBase μ p)) :
     readerTile q s b role = initialLU μ p := by
   cases role
@@ -490,9 +545,11 @@ theorem reader_gate_eq (q : Tile.Construction.Passes.Delay.Control.Parity) (s : 
   all_goals cases b <;> simp [readerTile,zm,xm,xp,ym,yp,zp] at h
 
 /-- The actual station list has no other downward gate receiver. -/
-theorem station_gate_eq (q : Tile.Construction.Passes.Delay.Control.Parity) (s : Tile.Construction.Travel.TrvControl.State) (b : Bool)
+theorem station_gate_eq (q : Tile.Construction.Passes.Delay.Control.Parity)
+    (s : Tile.Construction.Travel.TrvControl.State) (b : Bool)
     (m : Position 3 × PhysicalTile 3 String) (hm : m ∈ stationPiece q s b)
-    (μ : Mode) (p : Tile.Construction.Passes.Delay.Control.Parity) (hf : m.2 zm = some (Tile.Construction.Family.F0DelayTagged.gateBase μ p)) :
+    (μ : Mode) (p : Tile.Construction.Passes.Delay.Control.Parity)
+        (hf : m.2 zm = some (Tile.Construction.Family.F0DelayTagged.gateBase μ p)) :
     m.2 = initialLU μ p := by
   simp only [stationPiece,nativeStationPiece,List.mem_append] at hm
   rcases hm with (((hm | hm) | hm) | hm) | hm
@@ -521,7 +578,8 @@ theorem route_label_free (key : Tile.Construction.Travel.TrvKey.Key) (family : S
   unfold routeLabel keyed
   repeat (first | exact hc | apply char_append)
 
-theorem route_reset_free (p : Tile.Construction.Passes.Delay.Control.Parity) (key : Tile.Construction.Travel.TrvKey.Key) :
+theorem route_reset_free (p : Tile.Construction.Passes.Delay.Control.Parity)
+    (key : Tile.Construction.Travel.TrvKey.Key) :
     GateFree (Tile.Construction.Travel.TrvRoute.resetStart p key) := by
   apply namespace_gate_free _ 'r' ?_ (by decide)
   dsimp only [Tile.Construction.Travel.TrvRoute.resetStart]
@@ -533,7 +591,8 @@ theorem route_reset_free (p : Tile.Construction.Passes.Delay.Control.Parity) (ke
 def FrameNoGateZm (t : PhysicalTile 3 String) : Prop :=
   ∀ (k : Fin 4) (μ : Mode) (p : Tile.Construction.Passes.Delay.Control.Parity) (r : Fin 4),
     (t zm).map (Tile.Construction.Frames.Frozen.label k) ≠
-      some (Tile.Construction.Family.F0DelayTagged.render (Tile.Construction.Family.F0DelayTagged.gateBase μ p,r))
+      some (Tile.Construction.Family.F0DelayTagged.render
+          (Tile.Construction.Family.F0DelayTagged.gateBase μ p,r))
 
 def FrameNoGatePiece (xs : List (Position 3 × PhysicalTile 3 String)) : Prop :=
   ∀ m ∈ xs, FrameNoGateZm m.2
@@ -560,11 +619,13 @@ theorem serial_noGate (xs : List Tile.Construction.Travel.TrvRoute.Pt)
     intro n heq
     subst a
     exact hedge n k μ p r he
-  have hf := (Tile.Construction.Passes.Delay.TrvRouteExclusion.serial_final_of_face xs producer incoming
+  have hf := (Tile.Construction.Passes.Delay.TrvRouteExclusion.serial_final_of_face xs producer
+      incoming
     edge (some (d,out)) i zm a hin' hedge' ha).2
   exact hd (Prod.mk.inj (Option.some.inj hf)).1
 
-theorem tail_route_noGate (p : Tile.Construction.Passes.Delay.Control.Parity) (key : Tile.Construction.Travel.TrvKey.Key) (x : Int) :
+theorem tail_route_noGate (p : Tile.Construction.Passes.Delay.Control.Parity)
+    (key : Tile.Construction.Travel.TrvKey.Key) (x : Int) :
     FrameNoGatePiece (tailPiece p key x) := by
   apply serial_noGate
   · exact route_reset_free p key
@@ -572,7 +633,8 @@ theorem tail_route_noGate (p : Tile.Construction.Passes.Delay.Control.Parity) (k
     exact route_label_free key "edge" _ 'e' (by decide) (by decide)
   · decide
 
-theorem lower_route_noGate (p : Tile.Construction.Passes.Delay.Control.Parity) (key : Tile.Construction.Travel.TrvKey.Key)
+theorem lower_route_noGate (p : Tile.Construction.Passes.Delay.Control.Parity)
+    (key : Tile.Construction.Travel.TrvKey.Key)
     (first : Bool) (x : Int) : FrameNoGatePiece (lowerPiece p key first x) := by
   apply serial_noGate
   · exact route_label_free key "reset-lower" _ 'r' (by decide) (by decide)
@@ -580,7 +642,8 @@ theorem lower_route_noGate (p : Tile.Construction.Passes.Delay.Control.Parity) (
     exact route_label_free key "edge" _ 'e' (by decide) (by decide)
   · decide
 
-theorem head_route_noGate (p : Tile.Construction.Passes.Delay.Control.Parity) (key : Tile.Construction.Travel.TrvKey.Key) :
+theorem head_route_noGate (p : Tile.Construction.Passes.Delay.Control.Parity)
+    (key : Tile.Construction.Travel.TrvKey.Key) :
     FrameNoGatePiece (headPiece p key) := by
   apply serial_noGate
   · exact route_label_free key "reset-upper" _ 'r' (by decide) (by decide)
@@ -590,19 +653,23 @@ theorem head_route_noGate (p : Tile.Construction.Passes.Delay.Control.Parity) (k
 
 /-- The two actual keyed forks expose only their private lower-start port
 on zm. Their north launch is on zp. -/
-theorem route_forks_noGate (p : Tile.Construction.Passes.Delay.Control.Parity) (key : Tile.Construction.Travel.TrvKey.Key) :
+theorem route_forks_noGate (p : Tile.Construction.Passes.Delay.Control.Parity)
+    (key : Tile.Construction.Travel.TrvKey.Key) :
     FrameNoGateZm (tailForkTile p key) ∧ FrameNoGateZm (middleForkTile p key) := by
   constructor <;> intro k μ q r h
   · have he : Tile.Construction.Frames.Frozen.label k (lowerStart p key true) =
-        Tile.Construction.Family.F0DelayTagged.render (Tile.Construction.Family.F0DelayTagged.gateBase μ q,r) := by
+        Tile.Construction.Family.F0DelayTagged.render
+            (Tile.Construction.Family.F0DelayTagged.gateBase μ q,r) := by
       simpa [tailForkTile,zm,xp,zp] using h
     exact route_label_free key "reset-lower" _ 'r' (by decide) (by decide) k μ q r he
   · have he : Tile.Construction.Frames.Frozen.label k (lowerStart p key false) =
-        Tile.Construction.Family.F0DelayTagged.render (Tile.Construction.Family.F0DelayTagged.gateBase μ q,r) := by
+        Tile.Construction.Family.F0DelayTagged.render
+            (Tile.Construction.Family.F0DelayTagged.gateBase μ q,r) := by
       simpa [middleForkTile,zm,xp,zp] using h
     exact route_label_free key "reset-lower" _ 'r' (by decide) (by decide) k μ q r he
 
-theorem west_route_noGate (p : Tile.Construction.Passes.Delay.Control.Parity) (key : Tile.Construction.Travel.TrvKey.Key) (x : Int) :
+theorem west_route_noGate (p : Tile.Construction.Passes.Delay.Control.Parity)
+    (key : Tile.Construction.Travel.TrvKey.Key) (x : Int) :
     FrameNoGatePiece (westPiece p key x) := by
   intro m hm k μ q r h
   obtain ⟨i,_,rfl⟩ := List.mem_map.mp hm
@@ -610,7 +677,8 @@ theorem west_route_noGate (p : Tile.Construction.Passes.Delay.Control.Parity) (k
 
 /-- The entire actual keyed-route list has no downward receiver, for every
 source/query frame. No key-specific terminal launch is excluded by spelling. -/
-theorem route_piece_noGate (p : Tile.Construction.Passes.Delay.Control.Parity) (key : Tile.Construction.Travel.TrvKey.Key) (n : Fin 5) :
+theorem route_piece_noGate (p : Tile.Construction.Passes.Delay.Control.Parity)
+    (key : Tile.Construction.Travel.TrvKey.Key) (n : Fin 5) :
     FrameNoGatePiece (routePiece p key n) := by
   unfold routePiece
   simp only [frameNoGate_append]
@@ -640,33 +708,41 @@ theorem route_member_noGate (t : PhysicalTile 3 String)
 /-- Both source LO3 and the queried gate end with the literal source closing
 bracket, so their normalized outer frame is determined before base parsing. -/
 theorem gate_closed (μ : Mode) (p : Tile.Construction.Passes.Delay.Control.Parity) :
-    Tile.Construction.Labels.SourceLabelGrammar.Closed (Tile.Construction.Family.F0DelayTagged.gateBase μ p) := by
-  unfold Tile.Construction.Family.F0DelayTagged.gateBase Tile.Construction.Labels.SourceLabelGrammar.Closed
+    Tile.Construction.Labels.SourceLabelGrammar.Closed
+        (Tile.Construction.Family.F0DelayTagged.gateBase μ p) := by
+  unfold Tile.Construction.Family.F0DelayTagged.gateBase
+      Tile.Construction.Labels.SourceLabelGrammar.Closed
   exact Tile.Construction.Labels.SourceLabelGrammar.lastChar_append _ (by decide)
 
 theorem zm_frame (k : Fin 4) :
-    (Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow k.val)).symm zm = zm := by
+    (Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow k.val)).symm
+        zm = zm := by
   fin_cases k <;> rfl
 
 /-- Complete reverse classification of the actual framed TRAVEL stock.
 Matching serialized LO3 determines its whole LU tile, including the LN0 face. -/
-theorem component_receiver (k r : Fin 4) (μ : Mode) (p : Tile.Construction.Passes.Delay.Control.Parity)
+theorem component_receiver (k r : Fin 4) (μ : Mode)
+    (p : Tile.Construction.Passes.Delay.Control.Parity)
     (t : PhysicalTile 3 String) (ht : t ∈ (trvComponent k).stock)
-    (hf : t zm = some (Tile.Construction.Family.F0DelayTagged.render (Tile.Construction.Family.F0DelayTagged.gateBase μ p,r))) :
+    (hf : t zm = some (Tile.Construction.Family.F0DelayTagged.render
+        (Tile.Construction.Family.F0DelayTagged.gateBase μ p,r))) :
     k = r ∧ t = renderedLU r μ p := by
   rw [component_stock] at ht
   obtain ⟨u,hu,rfl⟩ := Finset.mem_image.mp ht
   rw [Tile.Construction.Frames.Frozen.tile_apply,zm_frame] at hf
   rcases Tile.Construction.Travel.TrvFamily.mem_trvFamily_stock_iff u |>.mp hu with hs | hr
-  · obtain ⟨q,s,b,pos,hm⟩ := Tile.Construction.Travel.TrvStation.mem_stationFamily_stock_iff u |>.mp hs
+  · obtain ⟨q,s,b,pos,hm⟩ := Tile.Construction.Travel.TrvStation.mem_stationFamily_stock_iff u |>.mp
+      hs
     obtain ⟨a,ha,he⟩ := Option.map_eq_some_iff.mp hf
     obtain ⟨pre,hpre⟩ := Tile.Construction.Passes.Delay.TrvStationExclusion.station_face_closed
       q s b pos u hm zm a ha
     have hclosed : Tile.Construction.Labels.SourceLabelGrammar.Closed a := by
       rw [hpre]
-      simp [Tile.Construction.Labels.SourceLabelGrammar.Closed,Tile.Construction.Labels.SourceLabelGrammar.lastChar,String.toList_append]
+      simp [Tile.Construction.Labels.SourceLabelGrammar.Closed,
+          Tile.Construction.Labels.SourceLabelGrammar.lastChar,String.toList_append]
     have hfr : Tile.Construction.Labels.SourceSpell.frame a k =
-        Tile.Construction.Labels.SourceSpell.frame (Tile.Construction.Family.F0DelayTagged.gateBase μ p) r := by
+        Tile.Construction.Labels.SourceSpell.frame (Tile.Construction.Family.F0DelayTagged.gateBase
+            μ p) r := by
       simpa only [frozen_eq_frame,render_eq_frame] using he
     obtain ⟨hkr,heq⟩ := Tile.Construction.Labels.SourceLabelGrammar.frame_eq_of_unframed
       hclosed.unframed (gate_closed μ p).unframed hfr
@@ -678,9 +754,11 @@ theorem component_receiver (k r : Fin 4) (μ : Mode) (p : Tile.Construction.Pass
 
 /-- Exact cross-frame receiver fibre: the actual initial LU when the
 normalized component and query frames agree, and an empty fibre otherwise. -/
-theorem trv_gate_fibre (k r : Fin 4) (μ : Mode) (p : Tile.Construction.Passes.Delay.Control.Parity) :
+theorem trv_gate_fibre (k r : Fin 4) (μ : Mode) (p :
+    Tile.Construction.Passes.Delay.Control.Parity) :
     (trvComponent k).fibre zm
-      (some (Tile.Construction.Family.F0DelayTagged.render (Tile.Construction.Family.F0DelayTagged.gateBase μ p,r))) =
+      (some (Tile.Construction.Family.F0DelayTagged.render
+          (Tile.Construction.Family.F0DelayTagged.gateBase μ p,r))) =
     if k = r then {renderedLU r μ p} else ∅ := by
   ext t
   rw [Tile.Construction.Family.Family.mem_fibre]
@@ -710,15 +788,19 @@ theorem north_namespace (a : NorthPort) : (northPortSpell a).toList[7]? = some '
     | exact (by decide : ("c43-r1-north[north17[bridge," : String).toList[7]? = some 'n')
 
 /-- North and dlyx have distinct literal namespaces after all frame suffixes. -/
-theorem north_no_dlyx (a : NorthPort) (k r : Fin 4) (ν : Mode) (q : Tile.Construction.Passes.Delay.Control.Parity)
+theorem north_no_dlyx (a : NorthPort) (k r : Fin 4) (ν : Mode)
+    (q : Tile.Construction.Passes.Delay.Control.Parity)
     (ph : Nat) (bit first final : Bool) (n : Nat) :
-    Tile.Construction.Frames.Frozen.label k (northPortSpell a) ≠ Tile.Construction.Family.F0DelayTagged.render
-      (Tile.Construction.Passes.Delay.Spelling.routeSpell ν q (.deposit ph bit first final) (.excursionEdge n),r) := by
+    Tile.Construction.Frames.Frozen.label k (northPortSpell a) ≠
+        Tile.Construction.Family.F0DelayTagged.render
+      (Tile.Construction.Passes.Delay.Spelling.routeSpell ν q (.deposit ph bit first final)
+          (.excursionEdge n),r) := by
   intro h
   have hsource := frame_char (northPortSpell a) k 7 'n' (north_namespace a)
   have hquery : (Tile.Construction.Passes.Delay.Spelling.routeSpell ν q
       (.deposit ph bit first final) (.excursionEdge n)).toList[7]? = some 'e' := by
-    dsimp only [Tile.Construction.Passes.Delay.Spelling.routeSpell,Tile.Construction.Passes.Delay.Spelling.routePortSpell]
+    dsimp only [Tile.Construction.Passes.Delay.Spelling.routeSpell,
+        Tile.Construction.Passes.Delay.Spelling.routePortSpell]
     simp only [String.append_assoc]
     apply char_append
     exact (by decide : ("c43-r1-edge[dlyx," : String).toList[7]? = some 'e')
@@ -729,10 +811,13 @@ theorem north_no_dlyx (a : NorthPort) (k r : Fin 4) (ν : Mode) (q : Tile.Constr
 
 /-- The actual LU's two north faces remain outside every dlyx query after
 independently chosen source and query frames. -/
-theorem renderedLU_no_dlyx (k : Fin 4) (μ : Mode) (p : Tile.Construction.Passes.Delay.Control.Parity) (e : Direction 3)
-    (r : Fin 4) (ν : Mode) (q : Tile.Construction.Passes.Delay.Control.Parity) (ph : Nat) (bit first final : Bool) (n : Nat) :
+theorem renderedLU_no_dlyx (k : Fin 4) (μ : Mode) (p :
+    Tile.Construction.Passes.Delay.Control.Parity) (e : Direction 3)
+    (r : Fin 4) (ν : Mode) (q : Tile.Construction.Passes.Delay.Control.Parity) (ph : Nat)
+        (bit first final : Bool) (n : Nat) :
     renderedLU k μ p e ≠ some (Tile.Construction.Family.F0DelayTagged.render
-      (Tile.Construction.Passes.Delay.Spelling.routeSpell ν q (.deposit ph bit first final) (.excursionEdge n),r)) := by
+      (Tile.Construction.Passes.Delay.Spelling.routeSpell ν q (.deposit ph bit first final)
+          (.excursionEdge n),r)) := by
   intro h
   change ((initialLU μ p) _).map (Tile.Construction.Frames.Frozen.label k) = _ at h
   simp only [initialLU,Tile.Construction.Travel.TrvReader.readerTile] at h

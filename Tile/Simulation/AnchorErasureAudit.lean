@@ -139,7 +139,8 @@ theorem a55_no_erased_edge (p q : Position 1)
   all_goals
     rintro ⟨⟨i, sign⟩, he⟩
     have hh := congrFun he 0
-    fin_cases i; cases sign <;> norm_num [Position.translate, Direction.step, AxisSign.coefficient] at hh
+    fin_cases i; cases sign <;> norm_num [Position.translate, Direction.step, AxisSign.coefficient]
+                                    at hh
 
 theorem a55_no_legal_core : ¬ ∃ core : a55_system.State, core.1 = a55_erased := by
   rintro ⟨core, he⟩

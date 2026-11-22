@@ -31,7 +31,8 @@ theorem actual_final_xyz
     (e : Tile.ATAM.R5Service.Edge)
     (b : Tile.ATAM.R5Service.Macro)
     (hc : laneCell n e (keyPos x.1) ∈
-      Tile.Construction.Model.ServiceModel.crossCells n (Tile.Construction.Chain.CrossSplit.passTemplates n) b) :
+      Tile.Construction.Model.ServiceModel.crossCells n
+          (Tile.Construction.Chain.CrossSplit.passTemplates n) b) :
     ∃ u ∈ tdnCells n,
       u.1 = (keyPos x.1) 0 ∧
       u.2.1 = (keyPos x.1) 1 + 17 ∧
@@ -54,10 +55,12 @@ theorem actual_final_xyz
     have h' := congrArg
       (Tile.Construction.Model.ServiceModel.centred n (slice.embed (destination e))) h
     simpa only [Tile.Construction.Model.ServiceModel.centred_at, hf] using h'.symm
-  have hxcoord := Tile.Construction.Chain.CrossFinalX.final_local_x n side s i u (keyPos x.1) hs hcoord
+  have hxcoord := Tile.Construction.Chain.CrossFinalX.final_local_x n side s i u (keyPos x.1) hs
+      hcoord
   have hz := congrFun hp 2
   have hslic : (slice.embed b) 2 = 0 := rfl
-  rw [Tile.Construction.Chain.CrossStageDepth.laneCell_z, Tile.Construction.Intake.LaneExtra.keyPos_2,
+  rw [Tile.Construction.Chain.CrossStageDepth.laneCell_z,
+      Tile.Construction.Intake.LaneExtra.keyPos_2,
     Tile.Construction.Chain.RetentionHome.place_z, hslic, mul_zero, zero_add,
     Tile.Construction.Chain.CrossFinalZ.final_site_z n s i u hs] at hz
   have hz' : (keyPos x.1) 2 = 7 + u.2.2 := by

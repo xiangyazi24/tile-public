@@ -129,12 +129,13 @@ def finitePairsOK : Bool :=
 
 /-! ### The check on the corners
 
-Both sides are polylines: the chain template of kind `K` through `Tile.Construction.Chain.Chain.chainTurns K`
-(`Tile.Construction.Chain.Chain.cellsK_covers`), the TDN pieces through `Rule.stationTurns`, `Rule.prefixTurns`,
-`Rule.segTurns`, `Rule.headTurns` (`Tile.Construction.Passes.Tdn.KTables.*_covers`).  For a chain box and a TDN
-box, either the `y`/`z` equations and `t.y ≤ 8` have no solution on the two boxes, or every
-multiple of `32` in the box range of `c.x - t.x` is the offset the phase allows.  The kernel
-checks this on the box pairs (`boxesOK_all`), with no cell of either side listed. -/
+Both sides are polylines: the chain template of kind `K` through
+`Tile.Construction.Chain.Chain.chainTurns K` (`Tile.Construction.Chain.Chain.cellsK_covers`), the
+TDN pieces through `Rule.stationTurns`, `Rule.prefixTurns`, `Rule.segTurns`, `Rule.headTurns`
+(`Tile.Construction.Passes.Tdn.KTables.*_covers`).  For a chain box and a TDN box, either the
+`y`/`z` equations and `t.y ≤ 8` have no solution on the two boxes, or every multiple of `32` in the
+box range of `c.x - t.x` is the offset the phase allows.  The kernel checks this on the box pairs
+(`boxesOK_all`), with no cell of either side listed. -/
 
 /-- The offset `c.x - t.x` a phase allows for a chain cell of kind `K`. -/
 private def allowedOff : CKind → Phase → Option ℤ
@@ -226,14 +227,18 @@ private theorem pairOK_of_box {K : CKind} {t : ℤ × ℤ × ℤ × ℕ} {phase 
 private def boxesOK (K : CKind) : Bool :=
   (Tile.Geometry.Segments.pieceBoxes (Tile.Construction.Chain.Chain.chainTurns K)).all fun bt =>
     ([false, true].all fun p => [false, true].all fun b =>
-      (Tile.Geometry.Segments.pieceBoxes (Tile.Construction.Passes.Tdn.TDNKGenerated.Rule.stationTurns p b)).all
+      (Tile.Geometry.Segments.pieceBoxes
+          (Tile.Construction.Passes.Tdn.TDNKGenerated.Rule.stationTurns p b)).all
         (pairBoxOK (allowedOff K .station) bt)) &&
-    (Tile.Geometry.Segments.pieceBoxes Tile.Construction.Passes.Tdn.TDNKGenerated.Rule.prefixTurns).all
+    (Tile.Geometry.Segments.pieceBoxes
+        Tile.Construction.Passes.Tdn.TDNKGenerated.Rule.prefixTurns).all
       (pairBoxOK (allowedOff K .pre) bt) &&
     ([false, true].all fun east =>
-      (Tile.Geometry.Segments.pieceBoxes (Tile.Construction.Passes.Tdn.TDNKGenerated.Rule.segTurns east)).all
+      (Tile.Geometry.Segments.pieceBoxes (Tile.Construction.Passes.Tdn.TDNKGenerated.Rule.segTurns
+          east)).all
         (pairBoxOK (allowedOff K (.segment east)) bt)) &&
-    (Tile.Geometry.Segments.pieceBoxes Tile.Construction.Passes.Tdn.TDNKGenerated.Rule.headTurns).all
+    (Tile.Geometry.Segments.pieceBoxes
+        Tile.Construction.Passes.Tdn.TDNKGenerated.Rule.headTurns).all
       (pairBoxOK (allowedOff K .head) bt)
 
 /-- One kernel check per kind, on the corners. -/
@@ -243,7 +248,8 @@ private theorem boxesOK_all (K : CKind) : boxesOK K = true := by
 theorem finitePairsOK_true : finitePairsOK = true := by
   unfold finitePairsOK
   refine List.all_eq_true.mpr fun K _ => List.all_eq_true.mpr fun t ht => ?_
-  have htc : (t.1, t.2.1, t.2.2.1) ∈ Tile.Construction.Chain.Chain.cellsK K := List.mem_map.mpr ⟨t, ht, rfl⟩
+  have htc : (t.1, t.2.1, t.2.2.1) ∈ Tile.Construction.Chain.Chain.cellsK K :=
+      List.mem_map.mpr ⟨t, ht, rfl⟩
   obtain ⟨bt, hbt, htin⟩ := Tile.Construction.Chain.Chain.cellsK_covers K _ htc
   have hB := List.all_eq_true.mp (boxesOK_all K) bt hbt
   simp only [Bool.and_eq_true, List.all_eq_true] at hB

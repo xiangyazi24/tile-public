@@ -57,12 +57,14 @@ theorem name_q1666 : InstalledCbp.name 745 = some (.q 1666) := by
 
 theorem name_q2357 : InstalledCbp.name 1513 = some (.q 2357) := by
   rw [InstalledCbp.name,← Tile.Construction.Select.PrefixNames.fastName_eq]
-  exact nameFromPositive_some Tile.Construction.Family.SelectSpelling.stationPositiveQOrder 1513 2356
+  exact nameFromPositive_some Tile.Construction.Family.SelectSpelling.stationPositiveQOrder 1513
+      2356
     (by decide) (by decide +kernel)
 
 theorem name_q2282 : InstalledCbp.name 1430 = some (.q 2282) := by
   rw [InstalledCbp.name,← Tile.Construction.Select.PrefixNames.fastName_eq]
-  exact nameFromPositive_some Tile.Construction.Family.SelectSpelling.stationPositiveQOrder 1430 2281
+  exact nameFromPositive_some Tile.Construction.Family.SelectSpelling.stationPositiveQOrder 1430
+      2281
     (by decide) (by decide +kernel)
 
 theorem name_q1046 : InstalledCbp.name 58 = some (.q 1046) := by

@@ -28,7 +28,8 @@ set_option autoImplicit false
 namespace Tile.Construction.Prefix.EvenTailReceivers.NativeFibre.Detour
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader
 open Tile.Construction.Prefix.EvenStation
 open Tile.Construction.Prefix.EvenRoute
 open Tile.Construction.Prefix.PrefixeTypedEven
@@ -108,7 +109,8 @@ end Tile.Construction.Prefix.EvenTailReceivers.NativeFibre.Detour
 namespace Tile.Construction.Prefix.EvenTailReceivers.NativeGeometry.Detour
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader
 open Tile.Construction.Prefix.EvenStation
 open Tile.Construction.Prefix.EvenRoute
 open Tile.Construction.Prefix.NativeReturn (Pt toward)
@@ -441,7 +443,8 @@ theorem last_lo_position (s : State) (b : Bool) :
     (cell s b (segStart s b .lo+2)).1 = pos 7 1 0 := by
   rw [cell_seg s b .lo 2 (by rw [lo_length]; decide)]
   have hshift (w : Bool) :
-      Tile.Construction.Prefix.StationShift.northShift (Tile.Construction.Prefix.Store.sourceStoreY w)
+      Tile.Construction.Prefix.StationShift.northShift (Tile.Construction.Prefix.Store.sourceStoreY
+          w)
         (pos 7 1 0) = pos 7 1 0 := by cases w <;> rfl
   simpa only [seg, spellMoves, Tile.Construction.Prefix.StationShift.shiftedLoTail,
     Bool.false_eq_true, if_false, Tile.Construction.Prefix.NativeReturn.evenLoTail,
@@ -491,7 +494,8 @@ end Tile.Construction.Prefix.EvenTailReceivers.NativeGeometry.Detour
 namespace Tile.Construction.Prefix.EvenTailReceivers.NativeFibre.Detour
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader
 open Tile.Construction.Prefix.EvenStation
 open Tile.Construction.Prefix.EvenRoute
 open Tile.Construction.Prefix.PrefixeTypedEven
@@ -572,7 +576,8 @@ namespace Tile.Construction.Prefix.EvenTailReceivers.NativeGeometry.Guide
 attribute [local irreducible] Tile.Construction.Prefix.EvenStation.detour
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader
 open Tile.Construction.Prefix.Guide Tile.Construction.Prefix.Station
 open Tile.Construction.Prefix.NativeReturn (toward)
 open Tile.Construction.Prefix.EvenStation (spellTile evenSpell)
@@ -785,8 +790,10 @@ namespace Tile.Construction.Prefix.EvenTailReceivers.NativeGeometry.Guide
 attribute [local irreducible] Tile.Construction.Prefix.EvenStation.detour
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader
-open Tile.Construction.Prefix.NativeReturn Tile.Construction.Prefix.StationShift Tile.Construction.Prefix.Tail
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader
+open Tile.Construction.Prefix.NativeReturn Tile.Construction.Prefix.StationShift
+open Tile.Construction.Prefix.Tail
 open Tile.Construction.Prefix.EvenRoute
 open Tile.Construction.Prefix.ProbeTailRoutePt (nbr_xp nbr_zp)
 
@@ -971,8 +978,10 @@ namespace Tile.Construction.Prefix.EvenTailReceivers.NativeFibre.Guide
 attribute [local irreducible] Tile.Construction.Prefix.EvenStation.detour
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
-open Tile.Construction.Prefix.NativeReturn Tile.Construction.Prefix.StationShift Tile.Construction.Prefix.Station
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
+open Tile.Construction.Prefix.NativeReturn Tile.Construction.Prefix.StationShift
+open Tile.Construction.Prefix.Station
 open Tile.Construction.Prefix.Guide
 open Tile.Construction.Prefix.EvenStation (reader native spellTile evenSpell family)
 open Tile.Construction.Prefix.EvenRoute
@@ -1395,7 +1404,8 @@ end Tile.Construction.Prefix.EvenTailReceivers.NativeFibre.Guide
 namespace Tile.Construction.Prefix.EvenTailReceivers.Guide
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Guide
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Guide
 open Tile.Construction.Prefix.EvenStation (spellTile evenSpell)
 open Tile.Construction.Prefix.EvenRoute
 open Tile.Construction.Prefix.EvenTailReceivers.NativeGeometry.Guide
@@ -1406,8 +1416,10 @@ open Tile.Construction.Family.ProbeTailOwnStrings (HeadIn Sep not_headIn_of_sep)
 open Tile.Construction.Prefix.EvenStationHeads (EvenNs doneE)
 open Tile.Construction.Prefix.EvenStoreReceivers (pre_app self_pre)
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
-  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
+  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+      Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
 
 theorem query_evenNs (s : State) (b : Bool) (i : Fin 63) :
     EvenNs (evenSpell (query s b i)) := by
@@ -1494,14 +1506,17 @@ end Tile.Construction.Prefix.EvenTailReceivers.Guide
 namespace Tile.Construction.Prefix.EvenTailReceivers
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader
 open Tile.Construction.Prefix.EvenStation (spellTile evenSpell)
 open Tile.Construction.Prefix.EvenRoute
 open Tile.Construction.Family.OwnedFrame (turnJ)
 open NativeGeometry.Guide
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
-  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
+  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+      Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
 
 /-- Exact source role and chronological faces at every original GUIDE ordinal. -/
 theorem guide_source_spec (s : State) (b : Bool) (i : Nat)
@@ -1555,7 +1570,8 @@ end Tile.Construction.Prefix.EvenTailReceivers
 namespace Tile.Construction.Prefix.EvenTailReceivers.NativeFibre.Detour
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader
 open Tile.Construction.Prefix.EvenStation Tile.Construction.Prefix.EvenRoute
 open NativeGeometry.Detour
 
@@ -1584,7 +1600,8 @@ end Tile.Construction.Prefix.EvenTailReceivers.NativeFibre.Detour
 namespace Tile.Construction.Prefix.EvenTailReceivers
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader
 open Tile.Construction.Prefix.EvenStation Tile.Construction.Prefix.EvenRoute
 open NativeGeometry.Detour NativeFibre.Detour
 
@@ -1594,8 +1611,10 @@ open Tile.Construction.Family.ProbeTailOwnStrings (HeadIn not_headIn_of_sep)
 open Tile.Construction.Prefix.EvenStationHeads (EvenNs doneE)
 open Tile.Construction.Prefix.EvenStoreReceivers (pre_app self_pre)
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
-  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
+  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+      Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
 
 theorem detour_role_mem (s : State) (b : Bool) (hs : isTrigger s b = true)
     (i : Fin detour.length) :
@@ -1715,7 +1734,8 @@ theorem detour_positive_contact
   · exact Or.inl (congrArg (turnJ turn) (hin.trans (detour_inDir s b hs j).symm))
   · subst d
     have hsout : Tile.Construction.Frames.Frozen.tile turn (cell s b (segStart s b .detour+i)).2
-        (turnJ turn (outgoing j))=some (Tile.Construction.Frames.Frozen.label turn (outputLabel j)) := by
+        (turnJ turn (outgoing j))=some (Tile.Construction.Frames.Frozen.label turn
+            (outputLabel j)) := by
       rw [cell_detour s b hs j]
       change Tile.Construction.Frames.Frozen.tile turn (detourTile j) (turnJ turn (outgoing j))=_
       simp only [tile_face, output_face j, Option.map_some]
@@ -1731,8 +1751,10 @@ end Tile.Construction.Prefix.EvenTailReceivers
 namespace Tile.Construction.Prefix.EvenTailReceivers.NativeFibre.Fork
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
-open Tile.Construction.Prefix.NativeReturn Tile.Construction.Prefix.StationShift Tile.Construction.Prefix.Station
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
+open Tile.Construction.Prefix.NativeReturn Tile.Construction.Prefix.StationShift
+open Tile.Construction.Prefix.Station
 open Tile.Construction.Prefix.Guide Tile.Construction.Prefix.Tail
 open Tile.Construction.Prefix.EvenStation (reader spellTile evenSpell)
 open Tile.Construction.Prefix.EvenRoute
@@ -2053,7 +2075,8 @@ end Tile.Construction.Prefix.EvenTailReceivers.NativeFibre.Fork
 namespace Tile.Construction.Prefix.EvenTailReceivers.Fork
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader
 open Tile.Construction.Prefix.Station (forkTile resetKey)
 open Tile.Construction.Prefix.EvenStation (reader spellTile evenSpell)
 open Tile.Construction.Prefix.EvenRoute
@@ -2064,8 +2087,10 @@ open Tile.Construction.Prefix.EvenStationHeads (EvenNs doneE)
 open Tile.Construction.Prefix.EvenStoreReceivers (pre_app self_pre north_prefix)
 open Tile.Construction.Prefix.EvenTailReceivers.NativeFibre.Fork
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
-  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
+  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+      Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
 
 def tile (s : State) (b : Bool) : PhysicalTile 3 String :=
   spellTile (forkTile false s b)
@@ -2074,7 +2099,8 @@ def nextTile (s : State) (b : Bool) : PhysicalTile 3 String :=
   spellTile (reader (step s b).2 false .lu)
 
 def firstReset : Tile.Construction.Prefix.Stitch.StitchRole :=
-  .workingReset .tail ⟨0,Tile.Construction.Prefix.ProbeTailRouteChainReceiver.reset_length_pos .tail⟩
+  .workingReset .tail
+      ⟨0,Tile.Construction.Prefix.ProbeTailRouteChainReceiver.reset_length_pos .tail⟩
 
 theorem fork_segment (s : State) (b : Bool) :
     seg s b .fork = [(pos 31 1 0,tile s b)] := rfl
@@ -2208,20 +2234,25 @@ theorem retained_seal_no_reset (t : PhysicalTile 3 String)
   obtain ⟨r,rfl⟩ := Tile.Construction.Family.Family.mem_stock.mp ht
   let r0 : Tile.Construction.Prefix.Lo3PrefixEven.SealRole := r
   have hmap :
-      (Tile.Construction.Prefix.SealLN.typedFaces (Tile.Construction.Prefix.EvenSealContact.emb r0) d).map
-        Tile.Construction.Prefix.Lo3PrefixEven.sealSpell = some Tile.Construction.Prefix.Stitch.resetEntry :=
+      (Tile.Construction.Prefix.SealLN.typedFaces (Tile.Construction.Prefix.EvenSealContact.emb r0)
+          d).map
+        Tile.Construction.Prefix.Lo3PrefixEven.sealSpell =
+            some Tile.Construction.Prefix.Stitch.resetEntry :=
     (Tile.Construction.Prefix.EvenSealContact.sealTile_apply r0 d).symm.trans hf
   obtain ⟨p,hp,he⟩ := Option.map_eq_some_iff.mp hmap
-  have hw : Tile.Construction.Prefix.ProbeTailRouteChainTyped.TW (Tile.Construction.Prefix.EvenSealContact.cr r0) d =
+  have hw : Tile.Construction.Prefix.ProbeTailRouteChainTyped.TW
+      (Tile.Construction.Prefix.EvenSealContact.cr r0) d =
       some (Tile.Construction.Prefix.ProbeTailRouteChainTyped.sealW p) :=
     (Tile.Construction.Prefix.EvenSealContact.tw_eq r0 d).symm.trans
       (congrArg (Option.map Tile.Construction.Prefix.ProbeTailRouteChainTyped.sealW) hp)
   have hs : Tile.Construction.Prefix.EvenSealContact.SealPort p := by
     rcases Tile.Construction.Prefix.ProbeTailRouteChainTyped.ioT_cases _ _ _ d _ hw with ⟨_,hl⟩ | ho
-    · change Tile.Construction.Prefix.EvenSealContact.IsSealW (Tile.Construction.Prefix.ProbeTailRouteChainTyped.sealW p)
+    · change Tile.Construction.Prefix.EvenSealContact.IsSealW
+        (Tile.Construction.Prefix.ProbeTailRouteChainTyped.sealW p)
       exact hl.symm ▸ Tile.Construction.Prefix.EvenSealContact.in_sealW r0
     · exact (Tile.Construction.Prefix.EvenSealContact.out_sealW r0 ho).1
-  have hc : Tile.Construction.Prefix.EvenSealContact.SealCls Tile.Construction.Prefix.Stitch.resetEntry :=
+  have hc : Tile.Construction.Prefix.EvenSealContact.SealCls
+      Tile.Construction.Prefix.Stitch.resetEntry :=
     he ▸ Tile.Construction.Prefix.EvenSealContact.seal_cls hs
   exact Tile.Construction.Prefix.EvenSealContact.not_seal_reset hc
 
@@ -2230,7 +2261,8 @@ theorem stitch_reset_receiver (t : PhysicalTile 3 String)
     (hf : t ym = some Tile.Construction.Prefix.Stitch.resetEntry) :
     t = Tile.Construction.Prefix.Stitch.faces firstReset := by
   obtain ⟨r,rfl,_⟩ :=
-    (Tile.Construction.Prefix.Stitch.mem_fibre_iff ym Tile.Construction.Prefix.Stitch.resetEntry t).mp
+    (Tile.Construction.Prefix.Stitch.mem_fibre_iff ym Tile.Construction.Prefix.Stitch.resetEntry
+        t).mp
       (Tile.Construction.Family.Family.mem_fibre.mpr ⟨ht,hf⟩)
   change Tile.Construction.Prefix.Stitch.faces r ym = some _ at hf
   cases hc : Tile.Construction.Prefix.EvenWire.toChain r with
@@ -2244,7 +2276,8 @@ theorem stitch_reset_receiver (t : PhysicalTile 3 String)
     | _ => cases hc
   | some c =>
     rw [Tile.Construction.Prefix.EvenWire.faces_eq r c hc] at hf ⊢
-    change (Tile.Construction.Prefix.ProbeTailRouteChainTyped.TW c ym).map Tile.Construction.Prefix.EvenWire.spellE =
+    change (Tile.Construction.Prefix.ProbeTailRouteChainTyped.TW c ym).map
+        Tile.Construction.Prefix.EvenWire.spellE =
       some (Tile.Construction.Prefix.EvenWire.spellE .resetEntry) at hf
     obtain ⟨w,hw,he⟩ := Option.map_eq_some_iff.mp hf
     have hwe : w = .resetEntry := Tile.Construction.Prefix.EvenWire.spellE_injective he
@@ -2259,10 +2292,12 @@ theorem stitch_reset_receiver (t : PhysicalTile 3 String)
       rw [hdir]
       change Tile.Construction.Passes.Lift.ChainStock.faces c ym = _
       rw [Tile.Construction.Prefix.ProbeTailRouteChainTyped.faces_eq]
-      change (Tile.Construction.Prefix.ProbeTailRouteChainTyped.TW c ym).map Tile.Construction.Prefix.ProbeTailRouteChainWire.spellW = _
+      change (Tile.Construction.Prefix.ProbeTailRouteChainTyped.TW c ym).map
+          Tile.Construction.Prefix.ProbeTailRouteChainWire.spellW = _
       rw [hw]
       rfl
-    have heq := Tile.Construction.Prefix.ProbeTailRouteChainReceiver.node_eq_of_receiver_face hn hface
+    have heq := Tile.Construction.Prefix.ProbeTailRouteChainReceiver.node_eq_of_receiver_face hn
+        hface
     have hc' : c = .inl (.inl ⟨.tail,
         ⟨0,Tile.Construction.Prefix.ProbeTailRouteChainReceiver.reset_length_pos .tail⟩⟩) :=
       Tile.Construction.Prefix.ProbeTailRouteChainReceiver.Node.role.inj heq
@@ -2278,10 +2313,12 @@ theorem launch_output_receiver (turn : Fin 4) (s : State) (b : Bool)
     (u : PhysicalTile 3 String)
     (hu : u ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
     (hf : u (turnJ turn zp).opposite =
-      some (Tile.Construction.Frames.Frozen.label turn (evenSpell (.north (.lo false (step s b).2 3))))) :
+      some (Tile.Construction.Frames.Frozen.label turn (evenSpell
+          (.north (.lo false (step s b).2 3))))) :
     u = Tile.Construction.Frames.Frozen.tile turn (nextTile s b) := by
   have hf' : u (turnJ turn zm) =
-      some (Tile.Construction.Frames.Frozen.label turn (evenSpell (.north (.lo false (step s b).2 3)))) := by
+      some (Tile.Construction.Frames.Frozen.label turn (evenSpell
+          (.north (.lo false (step s b).2 3)))) := by
     calc
       u (turnJ turn zm) = u (turnJ turn zp).opposite := by
         simpa only [show zp.opposite = zm from rfl] using
@@ -2303,11 +2340,13 @@ theorem reset_output_receiver (turn : Fin 4) (s : State) (b : Bool)
     (u : PhysicalTile 3 String)
     (hu : u ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
     (hf : u (turnJ turn yp).opposite =
-      some (Tile.Construction.Frames.Frozen.label turn (evenSpell (.resetStart false (resetKey (step s b).2))))) :
+      some (Tile.Construction.Frames.Frozen.label turn (evenSpell
+          (.resetStart false (resetKey (step s b).2))))) :
     (step s b).2 = .done ∧
       u = Tile.Construction.Orientation.EvenSplice.tileRaw (.stitch turn firstReset) := by
   have hf' : u (turnJ turn ym) =
-      some (Tile.Construction.Frames.Frozen.label turn (evenSpell (.resetStart false (resetKey (step s b).2)))) := by
+      some (Tile.Construction.Frames.Frozen.label turn (evenSpell
+          (.resetStart false (resetKey (step s b).2)))) := by
     calc
       u (turnJ turn ym) = u (turnJ turn yp).opposite := by
         simpa only [show yp.opposite = ym from rfl] using
@@ -2357,7 +2396,8 @@ theorem positive_contact (turn : Fin 4) (s : State) (b : Bool)
   · exact Or.inl (congrArg (turnJ turn) hm)
   · subst d
     have hsource : Tile.Construction.Frames.Frozen.tile turn (tile s b) (turnJ turn zp) =
-        some (Tile.Construction.Frames.Frozen.label turn (evenSpell (.north (.lo false (step s b).2 3)))) := by
+        some (Tile.Construction.Frames.Frozen.label turn (evenSpell
+            (.north (.lo false (step s b).2 3)))) := by
       rw [tile_face,launch_face]
       rfl
     have he := Option.some.inj (hs.symm.trans hsource)
@@ -2367,13 +2407,15 @@ theorem positive_contact (turn : Fin 4) (s : State) (b : Bool)
     rfl
   · subst d
     have hsource : Tile.Construction.Frames.Frozen.tile turn (tile s b) (turnJ turn yp) =
-        some (Tile.Construction.Frames.Frozen.label turn (evenSpell (.resetStart false (resetKey (step s b).2)))) := by
+        some (Tile.Construction.Frames.Frozen.label turn (evenSpell
+            (.resetStart false (resetKey (step s b).2)))) := by
       rw [tile_face,reset_face]
       rfl
     have he := Option.some.inj (hs.symm.trans hsource)
     obtain ⟨hq,htile⟩ := reset_output_receiver turn s b u hu (hr.trans (congrArg some he))
     refine Or.inr (Or.inr ⟨hq,.stitch turn firstReset,htile.symm,?_⟩)
-    change (turnJ turn yp).opposite = turnJ turn (Tile.Construction.Prefix.EvenStitchContact.roleIn firstReset)
+    change (turnJ turn yp).opposite = turnJ turn (Tile.Construction.Prefix.EvenStitchContact.roleIn
+        firstReset)
     rw [firstReset_input,←turnJ_opp]
     rfl
 
@@ -2398,13 +2440,16 @@ end Tile.Construction.Prefix.EvenTailReceivers.Fork
 namespace Tile.Construction.Prefix.EvenTailReceivers
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader
 open Tile.Construction.Prefix.EvenStation (evenSpell)
 open Tile.Construction.Prefix.EvenRoute
 open Tile.Construction.Family.OwnedFrame (turnJ)
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
-  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
+  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+      Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
 
 /-- Complete source and face data for every original FORK ordinal. -/
 theorem fork_source_spec (s : State) (b : Bool) (i : Nat)
@@ -2417,7 +2462,8 @@ theorem fork_source_spec (s : State) (b : Bool) (i : Nat)
     (cell s b (segStart s b .fork + i)).2 zp =
       some (evenSpell (.north (.lo false (step s b).2 3))) ∧
     (cell s b (segStart s b .fork + i)).2 yp =
-      some (evenSpell (.resetStart false (Tile.Construction.Prefix.Station.resetKey (step s b).2))) := by
+      some (evenSpell (.resetStart false (Tile.Construction.Prefix.Station.resetKey
+          (step s b).2))) := by
   obtain ⟨hi0,hcell⟩ := Fork.cell_fork s b i hi
   refine ⟨hi0,hcell,?_,?_,?_,?_⟩
   · rw [hi0,Nat.add_zero]
@@ -2438,7 +2484,8 @@ theorem fork_positive_contact (turn : Fin 4) (s : State) (b : Bool)
     (hp : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
       (Tile.Construction.Frames.Frozen.tile turn (cell s b (segStart s b .fork + i)).2) u e) :
     e = turnJ turn (inDir s b (segStart s b .fork + i)) ∨
-    (u = Tile.Construction.Frames.Frozen.tile turn (Fork.nextTile s b) ∧ e.opposite = turnJ turn zm) ∨
+    (u = Tile.Construction.Frames.Frozen.tile turn (Fork.nextTile s b) ∧ e.opposite =
+        turnJ turn zm) ∨
     ((step s b).2 = .done ∧
       ∃ s' : Tile.Construction.Orientation.EvenSplice.Src,
         Tile.Construction.Orientation.EvenSplice.tileRaw s' = u ∧
@@ -2455,8 +2502,10 @@ namespace Tile.Construction.Prefix.EvenTailReceivers.Handoff
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
 open Tile.Construction.Family.OwnedFrame (turnJ)
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
-  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
+  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+      Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
 
 end Tile.Construction.Prefix.EvenTailReceivers.Handoff
 
@@ -2523,7 +2572,8 @@ end Tile.Construction.Prefix.EvenTailReceivers.Handoff
 #print axioms Tile.Construction.Prefix.EvenTailReceivers.NativeGeometry.Guide.input_face
 #print axioms Tile.Construction.Prefix.EvenTailReceivers.NativeGeometry.Guide.output_face
 #print axioms Tile.Construction.Prefix.EvenTailReceivers.NativeGeometry.Guide.support
-#print axioms Tile.Construction.Prefix.EvenTailReceivers.NativeGeometry.Guide.successor_input_direction
+#print axioms
+    Tile.Construction.Prefix.EvenTailReceivers.NativeGeometry.Guide.successor_input_direction
 #print axioms Tile.Construction.Prefix.EvenTailReceivers.NativeGeometry.Guide.adjacent
 #print axioms Tile.Construction.Prefix.EvenTailReceivers.NativeGeometry.Guide.length
 #print axioms Tile.Construction.Prefix.EvenTailReceivers.NativeGeometry.Guide.cell_role

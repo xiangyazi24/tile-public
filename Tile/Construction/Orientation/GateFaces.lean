@@ -13,8 +13,8 @@ public import Tile.Construction.Native.SeedCerts
 /-!
 # Orientation: `GateFaces` from the stability of the seed
 
-`Tile.Construction.Orientation.Cone.GateFaces`: at every valid singleton code, a seed tile of `S*` whose
-`zp` neighbour is vacant has a nonblank face other than `zp`.
+`Tile.Construction.Orientation.Cone.GateFaces`: at every valid singleton code, a seed tile of `S*`
+whose `zp` neighbour is vacant has a nonblank face other than `zp`.
 
 Proof.  The seed of `S*` is the emitted manifest `fullM` (`simulator_seed_raw`), which lists
 two distinct trunk cells (`centreM`, `j = 0, 1`), so the cut that separates one seed position
@@ -36,8 +36,10 @@ open Tile.Checker.TreeStock Tile.Checker.FiniteSeed
 open Tile.Construction.Seed.MacroSeedValid (fullM centreM trunkT mem_fullM_centre)
 open Tile.Construction.Seed.MacroSeedGlue (moveCell move move_injective raw_ne_none_of_mem)
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
-  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory Tile.Construction.Platform.Construction.simulator
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
+  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+      Tile.Construction.Platform.Construction.simulator
 
 /-- The emitted seed lists two distinct occupied cells. -/
 theorem two_cells (code : CanonicalTargetCode 2) (hcode : code.Valid)
@@ -64,14 +66,16 @@ theorem two_cells (code : CanonicalTargetCode 2) (hcode : code.Valid)
 /-- **`GateFaces`.** -/
 theorem gateFaces : Tile.Construction.Orientation.Cone.GateFaces := by
   intro code hcode hseed position t hpos hvac
-  obtain ⟨q, hq, hqne⟩ : ∃ q, (Tile.Construction.Platform.Construction.simulator code hcode hseed 0 []).seed q ≠ none ∧
+  obtain ⟨q, hq, hqne⟩ : ∃ q, (Tile.Construction.Platform.Construction.simulator code hcode hseed 0
+      []).seed q ≠ none ∧
       q ≠ position := by
     obtain ⟨p₁, p₂, hne, h₁, h₂⟩ := two_cells code hcode hseed
     by_cases h : p₁ = position
     · exact ⟨p₂, h₂, fun h' => hne (h.trans h'.symm)⟩
     · exact ⟨p₁, h₁, h⟩
   let side : Window 3 := fun p => decide (p ≠ position)
-  have hcut : NontrivialCut (Tile.Construction.Platform.Construction.simulator code hcode hseed 0 []).seed side := by
+  have hcut : NontrivialCut (Tile.Construction.Platform.Construction.simulator code hcode hseed 0
+      []).seed side := by
     refine ⟨⟨position, ?_, ?_⟩, ⟨q, hq, ?_⟩⟩
     · change _ ≠ none
       rw [hpos]; exact Option.some_ne_none _

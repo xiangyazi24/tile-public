@@ -100,8 +100,8 @@ def rowBucketSortCheckB (count : Nat) (buckets : Array (Array Nat))
     decide (sortPairs (bucketIncidences buckets) = codeIncidences codes)
 
 /-- Boolean list equality written on the recursor, with the recursive call in tail position of `&&`:
-the kernel's evaluation depth does not grow with the list, unlike `List.hasDecEq` (one nested `match` per
-element, which exceeds the default `maxRecDepth` on a 7886-row stock). -/
+the kernel's evaluation depth does not grow with the list, unlike `List.hasDecEq` (one nested
+`match` per element, which exceeds the default `maxRecDepth` on a 7886-row stock). -/
 noncomputable def listEqBy {α : Type} (eq : α → α → Bool) (xs : List α) : List α → Bool :=
   List.rec (motive := fun _ => List α → Bool)
     (fun ys => List.casesOn ys true (fun _ _ => false))
@@ -130,7 +130,8 @@ theorem pairEqB_sound (a b : Nat × Nat) (h : pairEqB a b = true) : a = b := by
   rw [Nat.eq_of_beq_eq_true h.1, Nat.eq_of_beq_eq_true h.2]
 
 /-- `rowBucketSortCheckB` with its list equality in the kernel-depth-safe form. -/
-noncomputable def rowBucketSortFastB (count : Nat) (buckets : Array (Array Nat)) (codes : Array Nat) : Bool :=
+noncomputable def rowBucketSortFastB (count : Nat) (buckets : Array (Array Nat))
+    (codes : Array Nat) : Bool :=
   Nat.beq codes.size count &&
     listEqBy pairEqB (sortPairs (bucketIncidences buckets)) (codeIncidences codes)
 

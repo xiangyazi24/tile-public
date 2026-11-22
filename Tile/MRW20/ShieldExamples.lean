@@ -56,14 +56,16 @@ theorem rootSystem_support (r : Position 2) : (rootSystem r).seed.support = {r} 
 
 /-- Every pair of horizontally adjacent `U` tiles binds, in both orientations. -/
 theorem step_east (r : Position 2) (x y : ℤ) :
-    PositiveRouteStep (rootSystem r).glue.interactionLaw (pos2 x y, uTile) (pos2 (x + 1) y, uTile) := by
+    PositiveRouteStep (rootSystem r).glue.interactionLaw (pos2 x y, uTile)
+        (pos2 (x + 1) y, uTile) := by
   refine ⟨west, ?_, ?_⟩
   · funext k; fin_cases k <;> simp [pos2, Position.translate, west, Direction.step,
       AxisSign.coefficient]
   · simp [bondStrength, rootSystem, uTile, GluePhysics.interactionLaw, GluePhysics.bond]
 
 theorem step_west (r : Position 2) (x y : ℤ) :
-    PositiveRouteStep (rootSystem r).glue.interactionLaw (pos2 x y, uTile) (pos2 (x - 1) y, uTile) := by
+    PositiveRouteStep (rootSystem r).glue.interactionLaw (pos2 x y, uTile)
+        (pos2 (x - 1) y, uTile) := by
   refine ⟨east, ?_, ?_⟩
   · funext k; fin_cases k <;> simp [pos2, Position.translate, east, Direction.step,
       AxisSign.coefficient]
@@ -176,8 +178,10 @@ theorem anchor_mem : (pos2 0 0, pos2 (-1) 0) ∈ obstacles sysE pathE ∧
   · rw [rootSystem_support, Set.mem_singleton_iff] at h1
     exact pos2_ne (by decide) h1
 
-theorem lastE : GlueVisible sysE pathE (pathE.nodes.length - 2) north := visE 1 (by decide) _ (Or.inl rfl)
-theorem lastW : GlueVisible sysW pathW (pathW.nodes.length - 2) north := visW 1 (by decide) _ (Or.inl rfl)
+theorem lastE : GlueVisible sysE pathE (pathE.nodes.length - 2) north :=
+    visE 1 (by decide) _ (Or.inl rfl)
+theorem lastW : GlueVisible sysW pathW (pathW.nodes.length - 2) north :=
+    visW 1 (by decide) _ (Or.inl rfl)
 
 theorem eastE (a : ℕ) (ha : a < 2) : GluePoints pathE a east := by
   rw [gluePoints_east_iff]
@@ -191,13 +195,15 @@ theorem westW (a : ℕ) (ha : a < 2) : GluePoints pathW a west := by
 
 /-- Row 13 non-vacuity (east): all hypotheses of `lemma23_east` hold for glues `0, 1`. -/
 example : 0 < 1 ∧ GluePoints pathE 1 east :=
-  lemma23_east sysE pathE lastE (visE 0 (by decide) _ (Or.inr rfl)) (visE 1 (by decide) _ (Or.inr rfl))
+  lemma23_east sysE pathE lastE (visE 0 (by decide) _ (Or.inr rfl))
+      (visE 1 (by decide) _ (Or.inr rfl))
     (eastE 0 (by decide)) (by decide)
 
 /-- Row 13 non-vacuity (west): all hypotheses of `lemma23_west` hold for glues `0, 1` of the
 mirrored instance. -/
 example : 0 < 1 ∧ GluePoints pathW 1 west :=
-  lemma23_west sysW pathW lastW (visW 0 (by decide) _ (Or.inr rfl)) (visW 1 (by decide) _ (Or.inr rfl))
+  lemma23_west sysW pathW lastW (visW 0 (by decide) _ (Or.inr rfl))
+      (visW 1 (by decide) _ (Or.inr rfl))
     (westW 0 (by decide)) (by decide)
 
 /-- Row 14: `(0, 1, 1)` is a shield of `P` (`j = k`). -/
@@ -221,7 +227,8 @@ theorem shieldE : IsShield sysE pathE 0 1 1 where
 north end tail, and the start of the cut (the midpoint of glue `0`) lies in the workspace. -/
 example : pathPos pathE 0 0 < pathPos pathE 1 0 ∧ shieldE.cut.d0 = .negative ∧
     shieldE.cut.d1 = .positive ∧ shieldE.cut.core.pt 0 ∈ shieldE.workspace :=
-  ⟨shieldE.vector_east, rfl, rfl, Or.inl ⟨0, by rw [shieldE.cut.cutPt_core le_rfl (by positivity)]; rfl⟩⟩
+  ⟨shieldE.vector_east, rfl, rfl, Or.inl ⟨0, by rw [shieldE.cut.cutPt_core le_rfl
+                                                  (by positivity)]; rfl⟩⟩
 
 /-- Row 17: the prefix WLOG applies to the producible path `P` with shield `(0,1,1)`. -/
 example : IsShield sysE (pathE.take 3 (by decide)) 0 1 1 ∧

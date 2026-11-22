@@ -29,16 +29,19 @@ private theorem frozen_union_fibre (F G : Tile.Construction.Family.Family String
     (Tile.Construction.Frames.Frozen.family j (F.union G)).fibre d port =
       (Tile.Construction.Frames.Frozen.family j F).fibre d port ∪
         (Tile.Construction.Frames.Frozen.family j G).fibre d port := by
-  simp only [Tile.Construction.Family.Family.fibre, Tile.Construction.Frames.Frozen.stock_family, Tile.Construction.Family.Family.stock_union,
+  simp only [Tile.Construction.Family.Family.fibre, Tile.Construction.Frames.Frozen.stock_family,
+      Tile.Construction.Family.Family.stock_union,
     Finset.image_union, Finset.filter_union]
 
 /-- Uses the production sourceFamily and all four of its real summands.
 No disjointness or stock cardinality is required; both frames are independent. -/
 theorem q6e_fibre_empty (j k : Fin 4) (d : Direction 3)
     (q : QueryHead) (tail : String) :
-    (sourceFamily j).fibre d (some (Tile.Construction.Frames.Frozen.label k (q.text ++ tail))) = ∅ := by
+    (sourceFamily j).fibre d (some (Tile.Construction.Frames.Frozen.label k
+        (q.text ++ tail))) = ∅ := by
   unfold sourceFamily sourceBase
-  rw [frozen_union_fibre, Tile.Construction.Head.EvenStationPrivateExclusion.evenStation_fibre_empty,
+  rw [frozen_union_fibre,
+      Tile.Construction.Head.EvenStationPrivateExclusion.evenStation_fibre_empty,
     Finset.empty_union, frozen_union_fibre, seal_fibre_empty, Finset.empty_union]
   have h := Tile.Construction.Probe.PrivateExclusion.probe_components_fibre_empty
     j k d (q.qtail ++ tail)

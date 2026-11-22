@@ -275,11 +275,13 @@ theorem reset_reset_distant (S : System 3 Label) (n m : ℕ) (ds : List Bool)
 /-- One absolute row translation is exactly the local `upCell` operation. -/
 theorem row_cell_succ (n m : ℕ) (ds : List Bool) (i : ℕ) (a : ℤ) (c : Cell) :
     Position.translate (rowOffset n m ds (i + 1)) (cp a c) =
-      Position.translate (rowOffset n m ds i) (cp a (Tile.Construction.Probe.RowChain.upCell c)) := by
+      Position.translate (rowOffset n m ds i) (cp a (Tile.Construction.Probe.RowChain.upCell
+          c)) := by
   rw [rowOffset_succ]
   funext z
   fin_cases z <;>
-    simp [Position.translate_apply, cp, cellPos, addCell, col, Tile.Construction.Probe.RowChain.upCell, pos] <;> ring
+    simp [Position.translate_apply, cp, cellPos, addCell, col,
+        Tile.Construction.Probe.RowChain.upCell, pos] <;> ring
 
 /-- The source station interval and the actual reset class imply precisely
 the offset condition consumed by the finite probe/reset certificate. -/

@@ -16,11 +16,12 @@ public import Tile.Construction.Orientation.Seed
 The assembly of the field `orientation` (`PaperStatic.ExistsCertificate`).  A **cone** is a type
 `Src` of source roles, each with a certificate tile `tile s` and a designated input face
 `input s`.  The cone carrier is the image of `tile`; aliases (two sources on one physical tile)
-are kept as separate predecessor faces, as in `Tile.Construction.Orientation.Projection.certificate`.
+are kept as separate predecessor faces, as in
+`Tile.Construction.Orientation.Projection.certificate`.
 
 `certificate tile input`: a cone tile gets the inputs of its sources; every other tile gets all its
-nonblank faces, except a `zp` face carrying a seed port label (`Tile.Construction.Seed.RootedNative.portP`) on a
-tile that has another nonblank face (`Ex`).
+nonblank faces, except a `zp` face carrying a seed port label
+(`Tile.Construction.Seed.RootedNative.portP`) on a tile that has another nonblank face (`Ex`).
 
 `ConeLaw tile input` is the checked shape of the family contact theorems, with the **closure**
 built in: a positive bond of a source tile with any U* tile is on that source's input, or the
@@ -29,15 +30,16 @@ child named by a family law therefore has to be a source, with its own law.
 
 `valid`: all six clauses of `PaperStatic.Valid` from
 
-* `hlaw` — the cone law (the family laws, wired per family in `Tile.Construction.Orientation.OrientationCertificate`);
+* `hlaw` — the cone law (the family laws, wired per family in
+  `Tile.Construction.Orientation.OrientationCertificate`);
 * `hin` — every source input is nonblank; `hinOK` — no source input is an exposed port face;
 * `hhead` — the ordinary HEAD of each parity and turn is a source tile with input `zm`;
 * `hzm` — every U* tile carrying a port label on `zm` is a source tile (the residue gate's
   receivers; it follows from the gate's own law, `zm_of_gateLaw`);
 * `hgate` — a seed tile whose `zp` neighbour is vacant has a nonblank face other than `zp`.
 
-The seed-base clauses use `Tile.Construction.Orientation.Seed.occupied_of_input` (the only exposed seed faces
-are `zp` port faces).  No `sorry`, `axiom` or `native_decide`; no stock is enumerated.
+The seed-base clauses use `Tile.Construction.Orientation.Seed.occupied_of_input` (the only exposed
+seed faces are `zp` port faces).  No `sorry`, `axiom` or `native_decide`; no stock is enumerated.
 -/
 
 set_option autoImplicit false
@@ -49,15 +51,18 @@ open Tile.Checker.TreeStock
 open Tile.Construction.Passes.Out.OutgoingSource.PaperStatic
 open Tile.Construction.Orientation.Outside (bond_symm mem_nonblank tile_stock)
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
-  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory Tile.Construction.Platform.Construction.simulator
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
+  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+      Tile.Construction.Platform.Construction.simulator
 
 /-- A seed port face: `zp` carrying a port label. -/
 def PortFace (t : PhysicalTile 3 String) (d : Direction 3) : Prop :=
   d = zp ∧ ∃ l, t zp = some l ∧ Tile.Construction.Seed.RootedNative.portP l
 
 /-- The excluded face of a tile off the cone: a port face, on a tile with another face. -/
-def Ex (t : Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Tile) (d : Direction 3) : Prop :=
+def Ex (t : Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Tile) (d : Direction 3) :
+    Prop :=
   PortFace t.val d ∧ ∃ d', d' ≠ zp ∧ (t.val d').isSome = true
 
 section Cone
@@ -66,7 +71,8 @@ variable {Src : Type} (tile : Src → Tile.Construction.Passes.Out.OutgoingSourc
   (input : Src → Direction 3)
 
 /-- The cone carrier: the tiles of the sources. -/
-def InCone (t : Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Tile) : Prop := ∃ s, tile s = t
+def InCone (t : Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Tile) : Prop := ∃ s,
+    tile s = t
 
 /-- **The cone certificate.** -/
 noncomputable def certificate : Certificate := by
@@ -75,7 +81,8 @@ noncomputable def certificate : Certificate := by
       Finset.univ.filter fun d => ∃ s, tile s = t ∧ input s = d
     else Finset.univ.filter fun d => (t.val d).isSome = true ∧ ¬ Ex t d⟩
 
-theorem mem_predecessors (t : Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Tile) (d : Direction 3) :
+theorem mem_predecessors (t : Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Tile)
+    (d : Direction 3) :
     d ∈ (certificate tile input).predecessors t ↔
       (∃ s, tile s = t ∧ input s = d) ∨
         (¬ InCone tile t ∧ (t.val d).isSome = true ∧ ¬ Ex t d) := by
@@ -111,7 +118,8 @@ theorem zp_opposite : (zp : Direction 3).opposite = zm := rfl
 theorem contact (hlaw : ConeLaw tile input) (hzm : ZmClosed tile)
     (role : Role (certificate tile input)) (u : PhysicalTile 3 String) (e : Direction 3)
     (hstock : u ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
-    (hpos : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw (tileOf role) u e) :
+    (hpos : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
+        (tileOf role) u e) :
     (e = pred role ∧ Prev role u) ∨
       ∃ child : Role (certificate tile input), u = tileOf child ∧ e.opposite = pred child := by
   obtain ⟨label, hX, hT⟩ := Tile.Construction.Orientation.Projection.positive_faces _ _ _ hpos
@@ -126,7 +134,8 @@ theorem contact (hlaw : ConeLaw tile input) (hzm : ZmClosed tile)
     fun h => ⟨⟨⟨u, hnb⟩, ⟨e.opposite, h⟩⟩, rfl, rfl⟩
   obtain ⟨t, d, hd⟩ := role
   change t.val e = some label at hX
-  change 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw t.val u e at hpos
+  change 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw t.val u e
+      at hpos
   rcases (mem_predecessors tile input t d).mp hd with ⟨s, rfl, rfl⟩ | ⟨hXt, -, -⟩
   · rcases hlaw s u e hstock hpos with h | ⟨s', hu, hin⟩
     · exact Or.inl (hprev h)
@@ -139,7 +148,8 @@ theorem contact (hlaw : ConeLaw tile input) (hzm : ZmClosed tile)
       by_cases hXu : InCone tile ⟨u, hnb⟩
       · obtain ⟨s, hs⟩ := hXu
         have hsv : (tile s).val = u := congrArg Subtype.val hs
-        have hpos' : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw (tile s).val t.val
+        have hpos' : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
+            (tile s).val t.val
             e.opposite := by
           rw [hsv]; exact bond_symm _ _ _ hpos
         rcases hlaw s t.val e.opposite (tile_stock t) hpos' with h | ⟨s', ht, -⟩
@@ -202,8 +212,10 @@ theorem head (hhead : ∀ (parity : Bool) (turn : Fin 4), ∃ s,
 def GateFaces : Prop :=
   ∀ (code : CanonicalTargetCode 2) (hcode : code.Valid) (hseed : code.seed.length = 1)
     (position : Position 3) (t : PhysicalTile 3 String),
-    (Tile.Construction.Platform.Construction.simulator code hcode hseed 0 []).seed position = some t →
-    (Tile.Construction.Platform.Construction.simulator code hcode hseed 0 []).seed (nbr position zp) = none →
+    (Tile.Construction.Platform.Construction.simulator code hcode hseed 0 []).seed position =
+        some t →
+    (Tile.Construction.Platform.Construction.simulator code hcode hseed 0 []).seed
+        (nbr position zp) = none →
     ∃ d, d ≠ zp ∧ (t d).isSome = true
 
 /-- **The seed base, at every seed position** (root and other). -/
@@ -211,7 +223,8 @@ theorem base (hin : ∀ s, ((tile s).val (input s)).isSome = true)
     (hinOK : ∀ s, ¬ PortFace (tile s).val (input s)) (hgate : GateFaces)
     (code : CanonicalTargetCode 2) (hcode : code.Valid) (hseed : code.seed.length = 1)
     (position : Position 3) (role : Role (certificate tile input))
-    (hvalue : (Tile.Construction.Platform.Construction.simulator code hcode hseed 0 []).seed position =
+    (hvalue : (Tile.Construction.Platform.Construction.simulator code hcode hseed 0 []).seed
+        position =
       some (tileOf role)) :
     InitiallyOccupied (certificate tile input) code hcode hseed position role := by
   obtain ⟨label, hl⟩ := nonblank_pred tile input hin role
@@ -230,7 +243,8 @@ theorem base (hin : ∀ s, ((tile s).val (input s)).isSome = true)
       | none =>
         obtain ⟨d', hd', hs'⟩ := hgate code hcode hseed position t.val hvalue hn
         exact absurd ⟨⟨rfl, label, hl, hp⟩, d', hd', hs'⟩ hEx
-  · exact Tile.Construction.Orientation.Seed.occupied_of_input code hcode hseed position (tileOf role)
+  · exact Tile.Construction.Orientation.Seed.occupied_of_input code hcode hseed position
+      (tileOf role)
       (pred role) label hvalue hl hport
 
 /-- **All six clauses of `PaperStatic.Valid`** for the cone certificate. -/

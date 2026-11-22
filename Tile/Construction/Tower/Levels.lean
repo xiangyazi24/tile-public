@@ -25,17 +25,25 @@ consumer's level. -/
 set_option autoImplicit false
 namespace Tile.Construction.Tower.Sites
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource Tile.Construction.Prefix.DecoderWitness
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource
+open Tile.Construction.Prefix.DecoderWitness
 open Tile.Construction.Tower.ReferenceOwner
 open Classical
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
@@ -256,7 +264,8 @@ theorem selectReceiver_lvl {N : ℕ} {e v : T.Occ N} {context : ReceiverContext 
     simp only [SourceMaterial.stage,Option.some.injEq,SourceMaterial.Stage.select.injEq] at hstage
     have hrw : role.word = context.selectWord := by rw [← hword,← hstage]
     obtain ⟨src,c',index,-,hsrc,hw',-⟩ :=
-      Tile.Construction.Invariant.SourceAncestry.select_station_ancestor (T.cs N).ancestry e role ch he
+      Tile.Construction.Invariant.SourceAncestry.select_station_ancestor (T.cs N).ancestry e role ch
+          he
     have hsrc' : T.reg N src = .receiver c' (.cd index) := hsrc
     have hsel : context.selectWord = c'.selectWord := hrw.symm.trans hw'
     have hhead : context.head = c'.head := congrArg WordVersion.anchor hsel
@@ -326,7 +335,8 @@ theorem realized_writer_lvl {N : ℕ} {e : T.Occ N} {own : Position 2}
     rw [Tile.Construction.Progress.OwnerDescent.dispatch_owner_root]
     rcases writer with ⟨ref,parent,source,index,choice,choiceEq⟩
     cases phase <;> cases source <;> simp only [SourceMaterial.DispatchPrecedes] at previous <;>
-      first | exact previous.elim | (obtain ⟨rfl,-⟩ := previous; exact le_refl _) | (obtain ⟨rfl,-,-⟩ := previous; exact le_refl _)
+      first | exact previous.elim | (obtain ⟨rfl,-⟩ := previous; exact le_refl
+                                      _) | (obtain ⟨rfl,-,-⟩ := previous; exact le_refl _)
   | selectPhaseZero root phase need zero final choice writer allowed word owner =>
     simp only [SourceMaterial.Recipe.writer,Option.some.injEq] at hs
     subst hs
@@ -362,7 +372,8 @@ theorem realized_writer_lvl {N : ℕ} {e : T.Occ N} {own : Position 2}
     rw [Tile.Construction.Progress.OwnerDescent.handoff_sender target,source]
     rcases writer with ⟨ref,parent,wsource,frame',fe,nw,idx,ch,ce⟩
     cases wsource <;> simp only [SourceMaterial.DelayWriter] at allowed <;>
-      first | exact allowed.elim | (obtain ⟨h,-⟩ := allowed; simp only [SourcePiece.context,DelayRun.word,h,le_refl])
+      first | exact allowed.elim | (obtain ⟨h,-⟩ := allowed; simp only
+                                      [SourcePiece.context,DelayRun.word,h,le_refl])
 
 theorem realized_aux_lvl {N : ℕ} {e : T.Occ N} {own : Position 2}
     {Tg : SourceMaterial.Stage code} {need : SourceMaterial.Need}
@@ -440,7 +451,8 @@ def DNeed (N : ℕ) (z o : T.Occ N) : Prop :=
 def CNeed (N : ℕ) (w z e : T.Occ N) : Prop :=
   ∃ (Tg : SourceMaterial.Stage code) (hT : SourceMaterial.stage (T.reg N w) = some Tg),
     ((T.cs N).materials.material w Tg hT).entry = e ∧
-    ∃ i, (∃ src hs, T.RegNeed ((((T.cs N).materials.material w Tg hT).realized i).writer src hs) z) ∨
+    ∃ i, (∃ src hs, T.RegNeed ((((T.cs N).materials.material w Tg hT).realized i).writer src hs)
+        z) ∨
       (∃ src hs, T.RegNeed ((((T.cs N).materials.material w Tg hT).realized i).auxiliary src hs) z)
 
 /-! ## Order -/

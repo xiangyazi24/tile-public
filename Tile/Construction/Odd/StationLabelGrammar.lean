@@ -108,7 +108,8 @@ theorem labelSpell_append_ne_private (g : Label) (extra : String)
 
 theorem labelSpell_ne_private (g : Label) (j k : Fin 4)
     (q : QueryHead) (tail : String) :
-    Tile.Construction.Frames.Frozen.label j (labelSpell g) ≠ Tile.Construction.Frames.Frozen.label k (q.text ++ tail) := by
+    Tile.Construction.Frames.Frozen.label j (labelSpell g) ≠
+        Tile.Construction.Frames.Frozen.label k (q.text ++ tail) := by
   simpa only [String.append_empty] using
     labelSpell_append_ne_private g "" j k q tail
 

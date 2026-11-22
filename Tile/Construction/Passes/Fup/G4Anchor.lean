@@ -35,23 +35,24 @@ import all Init.GetElem
 /-!
 # G4 step 2: distinct row anchors on the encoded stock (AnchorGen restated)
 
-`Tile.Construction.Passes.Fup.RestrictCodeCore.anchorCode` of a row is `7889 · rank + code` on its first nonblank face in the order
-`ym, yp, zm, zp, xm, xp` (`anchorCode_eq`).  On the encoded stock:
+`Tile.Construction.Passes.Fup.RestrictCodeCore.anchorCode` of a row is `7889 · rank + code` on its
+first nonblank face in the order `ym, yp, zm, zp, xm, xp` (`anchorCode_eq`).  On the encoded stock:
 
-* **Across passes** (arithmetic): row `876 j + r` has the zero pattern of template `r` (`codeG_zero_iff`), so
-  the same anchor face, and there the code `c0 r + 876 j` (the anchor label is never a launch); its anchor is
-  `key0 r + 876 j` (`anchorG_pass`).  FAN's rows have anchor `2 · 7889 + 7885 + p` (`anchorG_fan`).  Since an
-  anchor code of pass `0` lies in `1 … 876`, the anchor determines the face, the pass and the pass-`0` key.
-* **Pass `0`** (`key0_inj`): the keys of the 876 templates are distinct.  Each parity's three pieces (station
-  `0`, station `1`'s bit-dependent tiles, route) are checked two at a time (`pairOK`: every tile's anchor
-  code lies in its parity's range, and the keys of the two pieces together have no repetition; six decides,
-  each reading two parameter-free pieces labelled at the identity transition, `Tile.Construction.Passes.Fup.IdentityTiles`,
-  and transported to the installed pieces by `stationTiles_eq` / `routeTiles_eq`); the parities
-  are separated by the code range (even `1 … 433`, odd
-  `434 … 876`).  No decide reads a parity's whole template list or `templates0`.
+* **Across passes** (arithmetic): row `876 j + r` has the zero pattern of template `r`
+  (`codeG_zero_iff`), so the same anchor face, and there the code `c0 r + 876 j` (the anchor label
+  is never a launch); its anchor is `key0 r + 876 j` (`anchorG_pass`).  FAN's rows have anchor `2 ·
+  7889 + 7885 + p` (`anchorG_fan`).  Since an anchor code of pass `0` lies in `1 … 876`, the anchor
+  determines the face, the pass and the pass-`0` key.
+* **Pass `0`** (`key0_inj`): the keys of the 876 templates are distinct.  Each parity's three pieces
+  (station `0`, station `1`'s bit-dependent tiles, route) are checked two at a time (`pairOK`: every
+  tile's anchor code lies in its parity's range, and the keys of the two pieces together have no
+  repetition; six decides, each reading two parameter-free pieces labelled at the identity
+  transition, `Tile.Construction.Passes.Fup.IdentityTiles`, and transported to the installed pieces
+  by `stationTiles_eq` / `routeTiles_eq`); the parities are separated by the code range (even `1 …
+  433`, odd `434 … 876`).  No decide reads a parity's whole template list or `templates0`.
 
-`generatedG_anchor_nodup` is `PassDriverFupAnchorGen.generated_anchor_nodup'` on `tileRowsG`.  Checked on the
-data first (Python, codec mirror, 2026-11-12).  Plain file, not imported by `Tile`.
+`generatedG_anchor_nodup` is `PassDriverFupAnchorGen.generated_anchor_nodup'` on `tileRowsG`.
+Checked on the data first (Python, codec mirror, 2026-11-12).  Plain file, not imported by `Tile`.
 -/
 
 set_option autoImplicit false
@@ -64,7 +65,8 @@ open Tile.Construction.Passes.Fup.TemplateTables (FLab)
 open Tile.Construction.Passes.Fup.TypedFamily (stationTiles routeTiles tileBitDep faces passLab)
 open Tile.Construction.Passes.Fup.IdentityTiles (idStationTiles idRouteTiles stationTiles_eq
   routeTiles_eq)
-open Tile.Construction.Passes.Fup.G4Rows (tlab c0 codeG labG faceAt portCode tileRowsG tileRowsG_length
+open Tile.Construction.Passes.Fup.G4Rows (tlab c0 codeG labG faceAt portCode tileRowsG
+    tileRowsG_length
   tileRowsG_get? stockRowsT_fan codeG_shift codeG_last_launch)
 open Tile.Construction.Passes.Fup.G4Faces (tilesP allT allT_length tlab_eq)
 open Tile.Construction.Passes.Fup.PieceGenerated (TileRow)
@@ -72,14 +74,16 @@ open Tile.Construction.Passes.Fup.RestrictCodeCore (anchorCode)
 
 /-! ## The anchor as face and code -/
 
-/-- The anchor face of six codes: the first nonblank in `ym, yp, zm, zp, xm, xp` (indices `2, 3, 4, 5, 0, 1`). -/
+/-- The anchor face of six codes: the first nonblank in `ym, yp, zm, zp, xm, xp` (indices `2, 3, 4,
+5, 0, 1`). -/
 def afdC (c : ℕ → ℕ) : ℕ :=
   if c 2 ≠ 0 then 2 else if c 3 ≠ 0 then 3 else if c 4 ≠ 0 then 4 else if c 5 ≠ 0 then 5
   else if c 0 ≠ 0 then 0 else 1
 
 /-- The rank of a face in the anchor order. -/
 def rk (i : ℕ) : ℕ :=
-  if i = 2 then 0 else if i = 3 then 1 else if i = 4 then 2 else if i = 5 then 3 else if i = 0 then 4 else 5
+  if i = 2 then
+      0 else if i = 3 then 1 else if i = 4 then 2 else if i = 5 then 3 else if i = 0 then 4 else 5
 
 theorem rk_le (i : ℕ) : rk i ≤ 5 := by
   unfold rk
@@ -96,7 +100,8 @@ theorem afdC_congr (c c' : ℕ → ℕ) (h : ∀ i, c i = 0 ↔ c' i = 0) : afdC
   simp only [ne_eq, h]
 
 /-- The anchor of stock row `s`. -/
-def anchorG (s : ℕ) : ℕ := anchorCode ⟨codeG s 0, codeG s 1, codeG s 2, codeG s 3, codeG s 4, codeG s 5⟩
+def anchorG (s : ℕ) : ℕ := anchorCode ⟨codeG s 0, codeG s 1, codeG s 2, codeG s 3, codeG s 4,
+    codeG s 5⟩
 
 theorem tileRowsG_getElem (s : ℕ) (h : s < tileRowsG.length) :
     tileRowsG[s] = ⟨codeG s 0, codeG s 1, codeG s 2, codeG s 3, codeG s 4, codeG s 5⟩ := by
@@ -107,7 +112,8 @@ theorem tileRowsG_getElem (s : ℕ) (h : s < tileRowsG.length) :
 /-! ## Template keys, piece by piece -/
 
 /-- The pass-`0` code of a template tile on face `i`. -/
-def codeT (t : PhysicalTile 3 FLab) (i : ℕ) : ℕ := portCode (((faces t).getD i none).map (passLab 0))
+def codeT (t : PhysicalTile 3 FLab) (i : ℕ) : ℕ :=
+    portCode (((faces t).getD i none).map (passLab 0))
 
 /-- The anchor key of a template tile. -/
 def keyT (t : PhysicalTile 3 FLab) : ℕ := 7889 * rk (afdC (codeT t)) + codeT t (afdC (codeT t))
@@ -174,15 +180,18 @@ theorem an_o1R : pairOK .odd ((stationTiles .odd true).filter tileBitDep)
   rw [stationTiles_eq, routeTiles_eq]
   exact idAn_o1R
 
-theorem pieces_anchorOK {p : Parity} {S0 S1 R : List (PhysicalTile 3 FLab)} (h01 : pairOK p S0 S1 = true)
+theorem pieces_anchorOK {p : Parity} {S0 S1 R : List (PhysicalTile 3 FLab)}
+    (h01 : pairOK p S0 S1 = true)
     (h0R : pairOK p S0 R = true) : ∀ t ∈ (S0 ++ S1) ++ R, anchorOK p t = true := by
   intro t ht
   rcases List.mem_append.mp ht with h | h
   · exact (pairOK_spec h01).1 t h
   · exact (pairOK_spec h0R).1 t (List.mem_append_right _ h)
 
-theorem pieces_nodup {p : Parity} {S0 S1 R : List (PhysicalTile 3 FLab)} (h01 : pairOK p S0 S1 = true)
-    (h0R : pairOK p S0 R = true) (h1R : pairOK p S1 R = true) : (((S0 ++ S1) ++ R).map keyT).Nodup := by
+theorem pieces_nodup {p : Parity} {S0 S1 R : List (PhysicalTile 3 FLab)}
+    (h01 : pairOK p S0 S1 = true)
+    (h0R : pairOK p S0 R = true) (h1R : pairOK p S1 R = true) :
+        (((S0 ++ S1) ++ R).map keyT).Nodup := by
   have n01 := (pairOK_spec h01).2
   have n0R := (pairOK_spec h0R).2
   have n1R := (pairOK_spec h1R).2
@@ -230,7 +239,8 @@ theorem key0_eq (r : ℕ) (hl : r < allT.length) : key0 r = keyT allT[r] := by
   unfold key0 keyT
   rw [c0_fun r hl]
 
-theorem anchor_range (r : ℕ) (hr : r < 876) : 1 ≤ c0 r (afdC (c0 r)) ∧ c0 r (afdC (c0 r)) ≤ 876 := by
+theorem anchor_range (r : ℕ) (hr : r < 876) : 1 ≤ c0 r (afdC (c0 r)) ∧ c0 r (afdC (c0 r)) ≤
+    876 := by
   have hl : r < allT.length := by rw [allT_length]; exact hr
   rw [c0_fun r hl]
   have hmem : allT[r] ∈ tilesP .even ++ tilesP .odd := List.getElem_mem hl
@@ -285,7 +295,8 @@ theorem anchorG_fan (k : ℕ) (hk : k < 2) : anchorG (7884 + k) = 2 * 7889 + 788
   rcases (show k = 0 ∨ k = 1 by omega) with rfl | rfl <;> decide
 
 /-- **The anchors of the encoded stock rows are pairwise distinct.** -/
-theorem anchorG_inj (s t : ℕ) (hs : s < 7886) (ht : t < 7886) (h : anchorG s = anchorG t) : s = t := by
+theorem anchorG_inj (s t : ℕ) (hs : s < 7886) (ht : t < 7886) (h : anchorG s = anchorG t) : s =
+    t := by
   have pass : ∀ u, u < 7884 → anchorG u = key0 (u % 876) + 876 * (u / 876) ∧
       7889 * rk (afdC (c0 (u % 876))) + 1 ≤ key0 (u % 876) ∧
       key0 (u % 876) ≤ 7889 * rk (afdC (c0 (u % 876))) + 876 ∧ rk (afdC (c0 (u % 876))) ≤ 5 := by
@@ -305,15 +316,19 @@ theorem anchorG_inj (s t : ℕ) (hs : s < 7886) (ht : t < 7886) (h : anchorG s =
     obtain ⟨h5, h6, h7, h8⟩ := pass t ht'
     have ha : s / 876 ≤ 8 := by omega
     have hb : t / 876 ≤ 8 := by omega
-    -- equal anchors have equal ranks: the windows `[7889 R + 1, 7889 R + 7884]` of different ranks are apart
+    -- equal anchors have equal ranks: the windows `[7889 R + 1, 7889 R + 7884]` of different ranks
+    -- are apart
     have hR : rk (afdC (c0 (s % 876))) = rk (afdC (c0 (t % 876))) := by
-      rcases Nat.lt_trichotomy (rk (afdC (c0 (s % 876)))) (rk (afdC (c0 (t % 876)))) with hlt | heq | hgt
+      rcases Nat.lt_trichotomy (rk (afdC (c0 (s % 876)))) (rk (afdC (c0 (t % 876)))) with
+          hlt | heq | hgt
       · exfalso
-        have h9 : 7889 * rk (afdC (c0 (s % 876))) + 7889 ≤ 7889 * rk (afdC (c0 (t % 876))) := by omega
+        have h9 : 7889 * rk (afdC (c0 (s % 876))) + 7889 ≤ 7889 * rk (afdC (c0 (t % 876))) := by
+            omega
         omega
       · exact heq
       · exfalso
-        have h9 : 7889 * rk (afdC (c0 (t % 876))) + 7889 ≤ 7889 * rk (afdC (c0 (s % 876))) := by omega
+        have h9 : 7889 * rk (afdC (c0 (t % 876))) + 7889 ≤ 7889 * rk (afdC (c0 (s % 876))) := by
+            omega
         omega
     rw [hR] at h2 h3
     have hq : s / 876 = t / 876 := by omega

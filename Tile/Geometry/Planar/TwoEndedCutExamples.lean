@@ -349,7 +349,8 @@ theorem g1_11_example : ∀ p, exL.StrictLeft p → exL.StrictLeft p := by
   exact (exL.g1_11 exL (by decide) (by decide) (fun e h => Or.inl h) w hw hw).2.1
 
 /-- G1.12 for two different cuts sharing the steps `(0,0) → (1,0) → (1,1)`. -/
-theorem g1_12_example : ∀ q, UnitStep (1, 0) q → ¬ exL.OnCut q → ¬ (exStep .negative .positive).OnCut q →
+theorem g1_12_example : ∀ q, UnitStep (1, 0) q → ¬ exL.OnCut
+    q → ¬ (exStep .negative .positive).OnCut q →
     (exL.StrictLeft q ↔ (exStep .negative .positive).StrictLeft q) ∧
       (exL.StrictRight q ↔ (exStep .negative .positive).StrictRight q) :=
   (exL.g1_12 (exStep .negative .positive) (u := (0, 0)) (p := (1, 0)) (v := (1, 1))

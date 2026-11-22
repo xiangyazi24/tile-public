@@ -26,18 +26,24 @@ namespace Tile.Construction.Native.ProgramSerialization
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
 open Tile.Simulation.CanonicalSingletonRoot
-open Tile.Construction.Native.ExecutableDecoder (row decodeRank commitB centreAt sideAt centreIdx seedId index)
+open Tile.Construction.Native.ExecutableDecoder (row decodeRank commitB centreAt sideAt centreIdx
+    seedId index)
 open Tile.Simulation.BoundedLengthSearch (firstBelow firstBelow_spec)
 
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Model.Scale.widths Tile.Construction.Model.Scale.pitch Tile.Construction.Platform.Platform.tileIndex
-  Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
-  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Model.Scale.widths
+    Tile.Construction.Model.Scale.pitch Tile.Construction.Platform.Platform.tileIndex
+  Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
+      Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+      Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 
 /-- The complete decoder table of a target code at its native scale. -/
 def decoderRows (code : CanonicalTargetCode 2) : List (Option ℕ) :=
-  ProgramData.rowsOf Tile.Construction.Platform.Platform.tileIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length)
+  ProgramData.rowsOf Tile.Construction.Platform.Platform.tileIndex
+      (Tile.Construction.Model.Repr.blockScale code.tiles.length)
     (row code)
 
 theorem decoderRows_primrec : Primrec decoderRows := by
@@ -48,7 +54,8 @@ theorem decoderRows_primrec : Primrec decoderRows := by
       (PlatformTileIndex.nat_pow_primrec.comp
         (Tile.Construction.Platform.ExecutableScale.scaleR5_primrec.comp
           Tile.Construction.Platform.ExecutableScale.tilesLength_primrec) (Primrec.const 3))
-  exact Primrec.list_map (Primrec.list_range.comp hlen) Tile.Construction.Native.ExecutableDecoder.row_primrec
+  exact Primrec.list_map (Primrec.list_range.comp hlen)
+      Tile.Construction.Native.ExecutableDecoder.row_primrec
 
 /-- Every output of the rank decoder is the seed id or below the tile count. -/
 theorem decodeRank_out (n s r i : ℕ) (h : decodeRank n s r = some i) : i = s ∨ i < n := by
@@ -90,7 +97,8 @@ theorem row_rootCode_lt (code : CanonicalTargetCode 2) (hcode : code.Valid)
 theorem system_eq_of_seed_eq {p q : ProgramData} (temperature : ℕ)
     (htemperature : 0 < temperature)
     (hp : p.SeedValid Tile.Construction.Platform.Platform.tileIndex temperature)
-    (hq : q.SeedValid Tile.Construction.Platform.Platform.tileIndex temperature) (h : p.seed = q.seed) :
+    (hq : q.SeedValid Tile.Construction.Platform.Platform.tileIndex temperature)
+        (h : p.seed = q.seed) :
     p.system Tile.Construction.Platform.Platform.tileIndex temperature htemperature hp =
       q.system Tile.Construction.Platform.Platform.tileIndex temperature htemperature hq := by
   cases p
@@ -103,7 +111,8 @@ theorem system_eq_of_seed_eq {p q : ProgramData} (temperature : ℕ)
 theorem scale_eq (code : CanonicalTargetCode 2) (p : ProgramData)
     (hscale : p.scalePred = Tile.Construction.Platform.ExecutableScale.scalePred code) :
     p.scale = Tile.Construction.Model.Repr.blockScale code.tiles.length :=
-  PNat.eq (by rw [ProgramData.scale_val, hscale]; exact Tile.Construction.Platform.ExecutableScale.scalePred_spec code)
+  PNat.eq (by rw [ProgramData.scale_val, hscale]; exact
+                  Tile.Construction.Platform.ExecutableScale.scalePred_spec code)
 
 /-- **Adequacy from one rooted simulation.**  A program with the native scale
 and the rooted decoder table is adequate for a valid temperature-one target as
@@ -118,13 +127,18 @@ theorem adequate_of_rooted (code : CanonicalTargetCode 2) (hcode : code.Valid)
       (Tile.Construction.Tower.History.representation (rootCode code) (rootCode_valid code hcode h1)
         (rootCode_singleton code))
       Tile.Construction.Encoding.GridLayout.slice
-      (p.system Tile.Construction.Platform.Platform.tileIndex 1 Nat.one_pos hseedValid) (code.system hcode)) :
-    ProgramAdequate Tile.Construction.Platform.Platform.platform Tile.Construction.Platform.Platform.tileIndex 1 Nat.one_pos
+      (p.system Tile.Construction.Platform.Platform.tileIndex 1 Nat.one_pos hseedValid)
+          (code.system hcode)) :
+    ProgramAdequate Tile.Construction.Platform.Platform.platform
+        Tile.Construction.Platform.Platform.tileIndex 1 Nat.one_pos
       Tile.Construction.Encoding.GridLayout.slice code hcode p := by
-  have hs : p.scale = Tile.Construction.Model.Repr.blockScale (rootCode code).tiles.length := scale_eq code p hscale
+  have hs : p.scale = Tile.Construction.Model.Repr.blockScale (rootCode code).tiles.length :=
+      scale_eq code p hscale
   have hrows : p.decoder = ProgramData.rowsOf Tile.Construction.Platform.Platform.tileIndex
-      (Tile.Construction.Model.Repr.blockScale (rootCode code).tiles.length) (row (rootCode code)) := hdecoder
-  exact ProgramData.programAdequate_of_rows p Tile.Construction.Platform.Platform.tileIndex 1 Nat.one_pos
+      (Tile.Construction.Model.Repr.blockScale (rootCode code).tiles.length)
+          (row (rootCode code)) := hdecoder
+  exact ProgramData.programAdequate_of_rows p Tile.Construction.Platform.Platform.tileIndex 1
+      Nat.one_pos
     Tile.Construction.Encoding.GridLayout.slice code hcode (row (rootCode code)) hs
     hrows (row_rootCode_lt code hcode h1)
     (Tile.Construction.Tower.History.representation (rootCode code) (rootCode_valid code hcode h1)

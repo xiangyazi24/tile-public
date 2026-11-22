@@ -14,8 +14,9 @@ public import Tile.Construction.Origin.Orient
 
 `outMaskLit` is one fixed candidate datum recovered from the baseline literal definition.
 `outAtL` reads its three-bit sender fields. The independent kernel run
-`Tile.Construction.Origin.ContactRun.originCheck_true` validates the local contact conditions on all 18,037
-installed rows and the seal/gate directions; `Tile.Construction.Origin.Contact.core` proves their soundness.
+`Tile.Construction.Origin.ContactRun.originCheck_true` validates the local contact conditions on all
+18,037 installed rows and the seal/gate directions; `Tile.Construction.Origin.Contact.core` proves
+their soundness.
 
 This verified-checker intermediate removes the elaboration-time evaluator. The whole-stock
 contact certificate remains, and no equality with the DFS walk or source-to-installed fidelity

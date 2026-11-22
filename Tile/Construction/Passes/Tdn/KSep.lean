@@ -115,15 +115,18 @@ def canDiff (κ κ' : Kind) (Δ : ℤ) : Bool :=
 (`stationCells_corners`, `prefixCells_corners`, `segCells_corners`, `headCells_corners`). -/
 
 theorem stationCells_covers_turns (p b : Bool) :
-    Covers (stationCells p b) (pieceBoxes (Tile.Construction.Passes.Tdn.KTables.Corners.stationTurns p b)) := by
+    Covers (stationCells p b) (pieceBoxes (Tile.Construction.Passes.Tdn.KTables.Corners.stationTurns
+        p b)) := by
   rw [stationCells_corners]; exact Tile.Geometry.Segments.covers_polyline _
 
 theorem prefixCells_covers_turns (p : Bool) :
-    Covers (prefixCells p) (pieceBoxes Tile.Construction.Passes.Tdn.KTables.Corners.prefixTurns) := by
+    Covers (prefixCells p)
+        (pieceBoxes Tile.Construction.Passes.Tdn.KTables.Corners.prefixTurns) := by
   rw [prefixCells_corners]; exact Tile.Geometry.Segments.covers_polyline _
 
 theorem segCells_covers_turns (p east : Bool) :
-    Covers (segCells p east) (pieceBoxes (Tile.Construction.Passes.Tdn.KTables.Corners.segTurns east)) := by
+    Covers (segCells p east) (pieceBoxes (Tile.Construction.Passes.Tdn.KTables.Corners.segTurns
+        east)) := by
   rw [segCells_corners]; exact Tile.Geometry.Segments.covers_polyline _
 
 theorem headCells_covers_turns (p : Bool) :
@@ -209,10 +212,11 @@ end Tile.Construction.Passes.Tdn.KSep
 
 /-! ## Where the position schedule places, by piece (row-free)
 
-`BitAt`, `PieceAt` and `bitAt_unique` keep the names they had in `Tile.Construction.Passes.Tdn.Chain`.
-`fullCells_kind` is the position form of `Tile.Construction.Passes.Tdn.Chain.placed_kind`: every position of
-`fullCells p b w u` is a cell of a piece template at a slot that piece may occupy, a station
-reading the bit of the row at its slot. -/
+`BitAt`, `PieceAt` and `bitAt_unique` keep the names they had in
+`Tile.Construction.Passes.Tdn.Chain`. `fullCells_kind` is the position form of
+`Tile.Construction.Passes.Tdn.Chain.placed_kind`: every position of `fullCells p b w u` is a cell of
+a piece template at a slot that piece may occupy, a station reading the bit of the row at its
+slot. -/
 
 namespace Tile.Construction.Passes.Tdn.Chain
 

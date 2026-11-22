@@ -24,14 +24,14 @@ template box `dlyBox`: `x ∈ [-3, 32L + 15]`, `y ∈ [-1, 25]`, `z ∈ [-8, 18]
 leg-local frame whose first pass has its first LU (the westmost station, reading the
 first symbol of the word) at `(-1, 1, 1)`, stations `32` apart going east, pass `g`
 shifted by `(0, 17g, 0)`.  This module reads the concrete generated DELAY tables and
-measures where the placed cells of a stage (`Tile.Construction.Passes.Delay.Stage.RoundCell`, which by
-`stageSched_cells` covers every placement of `Tile.Construction.Passes.Delay.StageForced.stageSched`) actually lie
-in that frame.
+measures where the placed cells of a stage (`Tile.Construction.Passes.Delay.Stage.RoundCell`, which
+by `stageSched_cells` covers every placement of
+`Tile.Construction.Passes.Delay.StageForced.stageSched`) actually lie in that frame.
 
 ## The frame
 
-`Tile.Construction.Passes.Delay.Stage` places the station of pass `g` with `k` symbols still to read at
-offset `(-32k, 17g, 0)` (`delay_origin`: the driver origin is `k • (-32, 0, 0)`), its LU
+`Tile.Construction.Passes.Delay.Stage` places the station of pass `g` with `k` symbols still to read
+at offset `(-32k, 17g, 0)` (`delay_origin`: the driver origin is `k • (-32, 0, 0)`), its LU
 at the zero-origin cell `(-1, 1, 1)` of the template.  The station reading the first
 symbol has `k = L - 1` (`firstRead_index`), so it is the westmost one.  Hence the
 leg-local template cell of a stage cell `c` of pass `g` is
@@ -265,7 +265,8 @@ theorem lastPass_eq_dlyLast (n : ℕ) (hn : w.length = Tile.Construction.Model.S
     have := (Tile.Construction.Chain.Footprint.params n).2.2.2.2.2
     unfold Tile.Construction.Chain.RetentionHome.Lz at this
     omega
-  rw [lastPass_eq, hn, Tile.Construction.Chain.Footprint.dlyLast, Tile.Construction.Chain.RetentionHome.Lz]
+  rw [lastPass_eq, hn, Tile.Construction.Chain.Footprint.dlyLast,
+      Tile.Construction.Chain.RetentionHome.Lz]
   omega
 
 end Rounds
@@ -280,7 +281,8 @@ include hw hL
 
 omit hw hL in
 /-- The exact DELAY box lies in the footprint's `dlyBox`. -/
-theorem exactBox_dlyBox (n : ℕ) (u : Tile.Construction.Model.Scale.Pt) (h : ExactBox (Tile.Construction.Chain.RetentionHome.Lz n) u) :
+theorem exactBox_dlyBox (n : ℕ) (u : Tile.Construction.Model.Scale.Pt)
+    (h : ExactBox (Tile.Construction.Chain.RetentionHome.Lz n) u) :
     Tile.Construction.Chain.Footprint.dlyBox n u := by
   unfold ExactBox at h
   unfold Tile.Construction.Chain.Footprint.dlyBox

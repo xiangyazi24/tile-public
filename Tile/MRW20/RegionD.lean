@@ -69,7 +69,8 @@ theorem IsShield.cutD_cutPt (h : IsShield S P i j k) {t : ℤ} (ht : 0 ≤ t) :
     have hc2 : h.cut.d1.coefficient = 1 := rfl
     rw [hc1, hc2, hmc, hmd]
     refine Prod.ext rfl ?_
-    show _ + 1 * (t - ((4 * (k - j) : ℕ) : ℤ)) = _ + 1 * (t + 4 * ((j : ℤ) - i) - ((4 * (k - i) : ℕ) : ℤ))
+    show _ + 1 * (t - ((4 * (k - j) : ℕ) : ℤ)) = _ + 1 *
+        (t + 4 * ((j : ℤ) - i) - ((4 * (k - i) : ℕ) : ℤ))
     push_cast [Nat.cast_sub hjk, Nat.cast_sub h.lt_ik.le]
     ring
 

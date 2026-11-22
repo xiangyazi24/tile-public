@@ -127,13 +127,16 @@ theorem final_localMove (before : Occurrence) (run : DelayRun)
     before.localMove=
       (Position.translate (columnOrigin run.word.bits.length (run.word.bits.length-1))
           (pos 45 (Tile.Construction.Passes.Delay.StructuralRouteGeometry.depositOffset ph+4) 0),
-        Tile.Construction.Passes.Delay.DepositRepairStock.newTile (depositParams run dep) before.frame.turn
-          (Tile.Construction.Passes.Delay.DepositRepairContacts.lastIndex (depositParams run dep))) := by
+        Tile.Construction.Passes.Delay.DepositRepairStock.newTile (depositParams run dep)
+            before.frame.turn
+          (Tile.Construction.Passes.Delay.DepositRepairContacts.lastIndex
+              (depositParams run dep))) := by
   obtain ⟨hb,hf,_,_⟩ := final_key_data run ph bit first hk
   subst bit
   subst first
   let a := depositParams run dep
-  have hka : Tile.Construction.Passes.Delay.DepositRepairStock.key a=.deposit ph true false true := hk
+  have hka : Tile.Construction.Passes.Delay.DepositRepairStock.key a=.deposit ph true false true :=
+      hk
   have hgeo := (Tile.Construction.Passes.Delay.DepositRepairContacts.final_last_geometry a ph hka).1
   have hn : 0<(Tile.Construction.Passes.Delay.DepositRepairStock.newPoints a).length := by
     obtain ⟨rest,hr⟩ := Tile.Construction.Passes.Delay.DepositRepairStock.newPoints_start a
@@ -150,7 +153,8 @@ theorem final_localMove (before : Occurrence) (run : DelayRun)
     simp only [Option.map_some]
     change some (_,_) = some (_,_)
     rw [show (⟨(Tile.Construction.Passes.Delay.DepositRepairStock.newPoints a).length-1,by omega⟩ :
-      Fin (Tile.Construction.Passes.Delay.DepositRepairStock.newPoints a).length)=Tile.Construction.Passes.Delay.DepositRepairContacts.lastIndex a from rfl]
+      Fin (Tile.Construction.Passes.Delay.DepositRepairStock.newPoints
+          a).length)=Tile.Construction.Passes.Delay.DepositRepairContacts.lastIndex a from rfl]
     rw [hgeo]
   exact Tile.Construction.Tower.PredSeams.getElem_of_getLast? _ _ before.index.isLt hlast hl
 
@@ -175,13 +179,15 @@ private theorem frame_contact_coordinate (run : DelayRun) (ph : Nat) (c : Int)
     17*(run.generation:Int)+Tile.Construction.Passes.Delay.StructuralRouteGeometry.depositOffset ph=
       32*((run.original.bits.length:Int)-c)-15 := by
   rcases run with ⟨original,⟨origin,turn⟩,mode,parity,generation⟩
-  change 17*(generation:Int)+Tile.Construction.Passes.Delay.StructuralRouteGeometry.depositOffset ph=
+  change 17*(generation:Int)+Tile.Construction.Passes.Delay.StructuralRouteGeometry.depositOffset
+      ph=
     32*((original.bits.length:Int)-c)-15
   fin_cases turn <;>
     have hx := congrFun hp 0 <;>
     have hy := congrFun hp 1 <;>
     simp [DelayRun.frame,DelayRun.turnedFrame,NativeFrame.place,
-      QuarterTurn.rotatePosition,Tile.Construction.Native.QT.rhoPow,Tile.Construction.Native.QT.comp,Tile.Construction.Native.QT.rho,
+      QuarterTurn.rotatePosition,Tile.Construction.Native.QT.rhoPow,
+          Tile.Construction.Native.QT.comp,Tile.Construction.Native.QT.rho,
       Position.translate,pos,Matrix.vecHead,Matrix.vecTail,
       Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two] at hx hy <;> omega
 
@@ -239,7 +245,8 @@ theorem route_contact_false (before after : Occurrence) (run : DelayRun)
     (hfirst : after.index.val=0)
     (w : WordVersion) (p : Parity) (mode : Tile.Construction.Travel.TrvKey.Mode)
     (key : Tile.Construction.Travel.TrvKey.Key)
-    (live : Tile.Construction.Travel.TrvControl.finalKey (Engine.finalState (.travel mode) w.bits)=some (.live key))
+    (live : Tile.Construction.Travel.TrvControl.finalKey
+        (Engine.finalState (.travel mode) w.bits)=some (.live key))
     (hchild : after.source=.travelRoute w p mode key live) : False := by
   obtain ⟨hf,hctx,hfr⟩ := final_target before after run dep ph bit first hk hsource htarget
   have hn := after.nonemptyWord
@@ -272,7 +279,9 @@ arbitrarily late stages or post-exhaustion rows is needed. -/
 private theorem contact_outsBefore (run : DelayRun) (ph : Nat) (bit first : Bool)
     (hk : run.key=.deposit ph bit first true) (c : Nat)
     (hc : c<run.original.bits.length)
-    (he : 17*(run.generation:Int)+Tile.Construction.Passes.Delay.StructuralRouteGeometry.depositOffset ph=
+    (he :
+        17*(run.generation:Int)+Tile.Construction.Passes.Delay.StructuralRouteGeometry.depositOffset
+        ph=
       32*((run.original.bits.length:Int)-(c:Int))-15) :
     Tile.Construction.Passes.Delay.Word.outsBefore run.generation=run.original.bits.length-c-1 := by
   obtain ⟨_,_,hph,hOut⟩ := final_key_data run ph bit first hk
@@ -325,7 +334,8 @@ theorem station_true_header_column_zero (before after : Occurrence) (run : Delay
   have hstage := (Tile.Construction.Passes.Delay.Word.stage_keys run.original.bits hhead hL).1
     (Tile.Construction.Passes.Delay.Word.outsBefore run.generation) (by rw [hm]; omega)
   rw [hg] at hstage
-  have hkey := hk.symm.trans ((Tile.Construction.Passes.Delay.Generation.run_key_eq run).trans hstage)
+  have hkey := hk.symm.trans ((Tile.Construction.Passes.Delay.Generation.run_key_eq run).trans
+      hstage)
   have hfinal := (DKey.deposit.inj hkey).2.2.2
   have hlastout : Tile.Construction.Passes.Delay.Word.outsBefore run.generation=
       run.original.bits.length-1 := of_decide_eq_true hfinal.symm
@@ -335,7 +345,8 @@ private abbrev badState : Tile.Construction.Travel.TrvControl.State := ⟨11,by 
 
 /-- Only the two literal header rows are inspected. -/
 private theorem travel_header_false_sink (mode : Tile.Construction.Travel.TrvKey.Mode) :
-    Tile.Construction.Travel.TrvControl.step (Tile.Construction.Travel.TrvControl.initial mode) false=badState := by
+    Tile.Construction.Travel.TrvControl.step (Tile.Construction.Travel.TrvControl.initial mode)
+        false=badState := by
   cases mode <;> decide
 
 /-- Only the two transitions of literal row 11 are inspected. -/
@@ -364,7 +375,8 @@ theorem false_header_prefix_sink (mode : Tile.Construction.Travel.TrvKey.Mode)
       cases c with
       | zero => omega
       | succ c => exact ⟨bs.take c,rfl⟩
-  simp only [Engine.stateAt,Tile.Construction.Passes.Out.OutgoingSource.controlAt,hr,bitRun,Engine.delta,Engine.initial]
+  simp only [Engine.stateAt,Tile.Construction.Passes.Out.OutgoingSource.controlAt,hr,bitRun,
+      Engine.delta,Engine.initial]
   rw [travel_header_false_sink]
   exact sink_prefix_run mode rest
 
@@ -467,7 +479,8 @@ private theorem actual_travel_first_lu
       after.frame.place
         (Position.translate (columnOrigin w.bits.length c.val)
           (pos (-1) 1 1)) at hp
-    apply QuarterTurn.rotatePosition_injective (Tile.Construction.Native.QT.rhoPow after.frame.turn.val)
+    apply QuarterTurn.rotatePosition_injective (Tile.Construction.Native.QT.rhoPow
+        after.frame.turn.val)
     exact add_left_cancel hp
   have hpred :
       after.predecessorLocal =
@@ -495,7 +508,8 @@ private theorem actual_travel_first_lu_face
         (Tile.Construction.Travel.TrvSpelling.northPortSpell
           (.lo p (Engine.stateAt (.travel mu) w.bits c.val) 3))) := by
   have ht := (actual_travel_first_lu after w p mu c hchild hfirst).1
-  rw [ht,Tile.Construction.Passes.Out.OutgoingSource.plainTile_eq,Tile.Construction.Frames.Frozen.tile_apply]
+  rw [ht,Tile.Construction.Passes.Out.OutgoingSource.plainTile_eq,
+      Tile.Construction.Frames.Frozen.tile_apply]
   have hz :
       ((Tile.Construction.Family.FrameAction.dirPerm
         (Tile.Construction.Native.QT.rhoPow after.frame.turn.val)).symm zm) = zm := by
@@ -646,7 +660,8 @@ theorem delay_new_handoff_entry
       some (.outgoing after.source.context after.frame))
     (hlast : before.index.val+1=(before.source.moves before.frame.turn).length)
     (hfirst : after.index.val=0) :
-    Tile.Construction.Passes.Cbp.Adm0.SourceMaterial.IsEntry (code := code) (hcode := hcode) (hseed := hseed)
+    Tile.Construction.Passes.Cbp.Adm0.SourceMaterial.IsEntry (code := code) (hcode := hcode)
+        (hseed := hseed)
       (.outgoing after) := by
   obtain ⟨ph,bit,first,hk⟩ := target_final_key before after run dep hsource htarget
   have hctx := (final_target before after run dep ph bit first hk hsource htarget).2.1
@@ -669,7 +684,8 @@ theorem delay_new_handoff_entry
         have hne := false_header_lo_ne_gate mode run.mode p w.bits c.val hhead' (by omega)
         exact hne (final_station_lo_contact before after run dep ph bit first hk hsource
           hsuccessor htarget hlast hfirst w p mode c hchild)
-    simpa only [Tile.Construction.Passes.Cbp.Adm0.SourceMaterial.IsEntry,hchild] using And.intro hz hfirst
+    simpa only [Tile.Construction.Passes.Cbp.Adm0.SourceMaterial.IsEntry,hchild] using And.intro hz
+        hfirst
   case travelRoute w p mode key live =>
     exact (route_contact_false before after run dep ph bit first hk hsource hsuccessor
       htarget hlast hfirst w p mode key live hchild).elim
@@ -681,28 +697,35 @@ theorem delay_new_handoff_entry
 /-- Every outgoing source handoff enters its actual run context. This
 consumes all previously checked arms and the final-DELAY proof above. -/
 theorem handoffEntry (code : CanonicalTargetCode 2) (hcode : code.Valid)
-    (hseed : code.seed.length=1) : Tile.Construction.Passes.Cbp.MaterialStep.HandoffEntry code hcode hseed := by
+    (hseed : code.seed.length=1) : Tile.Construction.Passes.Cbp.MaterialStep.HandoffEntry code hcode
+        hseed := by
   intro before after hsuccessor htarget hlast hfirst
   cases hsource : before.source
   case bterm w side odd ex =>
-    exact Tile.Construction.Intake.HandoffEntryGeometry.bterm_handoff_entry before after hsource htarget hfirst
+    exact Tile.Construction.Intake.HandoffEntryGeometry.bterm_handoff_entry before after hsource
+        htarget hfirst
   case lift1 w p key live =>
-    exact Tile.Construction.Intake.HandoffEntryGeometry.lift_handoff_entry before after hsource htarget hfirst
+    exact Tile.Construction.Intake.HandoffEntryGeometry.lift_handoff_entry before after hsource
+        htarget hfirst
   case copy w p pass mode =>
     by_cases hp : pass.val=0
-    · exact Tile.Construction.Intake.HandoffEntryGeometry.copy_zero_handoff_entry before after hsource hp htarget hfirst
-    · exact Tile.Construction.Intake.HandoffEntryGeometry.copy_one_handoff_entry before after hsource hp
+    · exact Tile.Construction.Intake.HandoffEntryGeometry.copy_zero_handoff_entry before after
+        hsource hp htarget hfirst
+    · exact Tile.Construction.Intake.HandoffEntryGeometry.copy_one_handoff_entry before after
+        hsource hp
         hsuccessor htarget hlast hfirst
   case travelRoute w p mode key live =>
     exact Tile.Construction.Intake.HandoffEntryGeometry.travel_handoff_entry before after hsource
       hsuccessor htarget hlast hfirst
   case delayIdle run ph key =>
-    exact Tile.Construction.Intake.HandoffEntryGeometry.delay_idle_handoff_entry before after hsource
+    exact Tile.Construction.Intake.HandoffEntryGeometry.delay_idle_handoff_entry before after
+        hsource
       hsuccessor htarget hlast hfirst
   case delayNew run dep =>
     exact delay_new_handoff_entry before after run dep hsource hsuccessor htarget hlast hfirst
   case delayTail run dep hc =>
-    exact Tile.Construction.Intake.HandoffEntryGeometry.delay_tail_handoff_entry before after hsource
+    exact Tile.Construction.Intake.HandoffEntryGeometry.delay_tail_handoff_entry before after
+        hsource
       hsuccessor htarget hlast hfirst
   case tdmRoute w pass mode p =>
     exact Tile.Construction.Intake.HandoffEntryGeometry.tdm_handoff_entry before after hsource

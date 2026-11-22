@@ -12,10 +12,10 @@ set_option relaxedAutoImplicit false
 /-!
 # Lemma S: line-entry setup and last contact
 
-Lemma S is an internal lemma of the Section 6 argument for MW17 Theorem 6.1 (not printed in MW17).  This file
-proves `MW17.LemmaS.line_setup`: the line entry (i)-(iv) of (S-ii), which builds the low closed return graph,
-applies `StopGeo.stop_geo`, and exposes the two possible last-contact outcomes.  The file is complete: no
-`sorry`, no `admit`, no `native_decide`, no new axiom.
+Lemma S is an internal lemma of the Section 6 argument for MW17 Theorem 6.1 (not printed in MW17).
+This file proves `MW17.LemmaS.line_setup`: the line entry (i)-(iv) of (S-ii), which builds the low
+closed return graph, applies `StopGeo.stop_geo`, and exposes the two possible last-contact outcomes.
+The file is complete: no `sorry`, no `admit`, no `native_decide`, no new axiom.
 -/
 
 namespace MW17.LemmaS

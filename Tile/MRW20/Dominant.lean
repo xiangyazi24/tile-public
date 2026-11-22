@@ -108,7 +108,8 @@ theorem eligible_iff_ray (P : TypedPath 2 law) {i j k a : ℕ}
           ((pathPos P a 1 : ℚ) - (pathPos P a 0 - pathPos P i 0 - 1 / 2) /
             (pathPos P j 0 - pathPos P i 0) * (pathPos P j 1 - pathPos P i 1)) =
           ((pathPos P j 0 : ℚ) - pathPos P i 0) * (4 * pathPos P a 1) -
-            ((pathPos P j 1 : ℚ) - pathPos P i 1) * (4 * pathPos P a 0 - 4 * pathPos P i 0 - 2) := by
+            ((pathPos P j 1 : ℚ) - pathPos P i 1) * (4 * pathPos P a 0 - 4 * pathPos P i 0 -
+                2) := by
         field_simp
         ring
       rw [e]

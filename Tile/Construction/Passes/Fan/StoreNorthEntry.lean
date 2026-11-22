@@ -17,7 +17,8 @@ namespace Tile.Construction.Passes.Fan.StoreNorthEntry
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
 open Tile.Construction.Passes.Fan.Core Tile.Construction.Passes.Fan.StructuralMachine
 open Tile.Construction.Passes.Fan.StructuralReader Tile.Construction.Passes.Fan.Station
-open Tile.Construction.Passes.Fan.StoreNorthEntryReceivers Tile.Construction.Passes.Fan.StoreNorthEntryExclusion
+open Tile.Construction.Passes.Fan.StoreNorthEntryReceivers
+open Tile.Construction.Passes.Fan.StoreNorthEntryExclusion
 open Tile.Construction.Passes.Fan.StructuralStore
 open Tile.Construction.Passes.Fan.StructuralRouteRoles
 open Tile.Construction.Passes.Fan.StructuralCanonicalInventory
@@ -68,7 +69,8 @@ theorem station_fibre (p : Parity) (s : State) (b : Bool) :
   · intro ht
     have he := Finset.mem_singleton.mp ht
     subst t
-    exact ⟨first_mem_station p s b,by simp [firstMove,northRunTile,firstIndex,tile2,ym,yp,transitionOf]⟩
+    exact ⟨first_mem_station p s b,by simp [firstMove,northRunTile,firstIndex,tile2,ym,yp,
+        transitionOf]⟩
 
 /-- Shared launchers and release routes cannot receive the northPath-0 store port. -/
 theorem canonical_fibre (p : Parity) (s : State) (b : Bool) :

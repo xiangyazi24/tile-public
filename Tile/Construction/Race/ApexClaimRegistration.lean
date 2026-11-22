@@ -20,9 +20,9 @@ successor tile on the successor's input face.  This module turns that into the r
 contact `Tile.Construction.Select.InteriorLift.ReceiverContact` of each role:
 
 * the input face of `apex (k+1)` looks at `apex k`; the input face of `apex 0` looks at the
-  last PROBE fork of the terminal row (`Tile.Construction.Intake.Parents.apex_zero_eq`, `probeLast`); the
-  input face of the claim looks at `apex 54`.  Each is the role's source predecessor cell,
-  hence blocked;
+  last PROBE fork of the terminal row (`Tile.Construction.Intake.Parents.apex_zero_eq`,
+  `probeLast`); the input face of the claim looks at `apex 54`.  Each is the role's source
+  predecessor cell, hence blocked;
 * the successor tile sits at the successor role's site: `apex k → apex (k+1)` by the race
   offsets (`Tile.Construction.Intake.TailRuns.geo_out`), `apex 54 → claim` at the centre
   (`apexOff_last`), `claim → ret 0` directly above the centre
@@ -38,27 +38,35 @@ set_option autoImplicit false
 namespace Tile.Construction.Race.ApexClaimRegistration
 
 open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep Tile.Construction.Select.SeamLifts
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Select.SeamLifts
 open Tile.Construction.Select.InteriorLift Tile.Construction.Tower.PredCell
 open Tile.Construction.Race.Race55Source (aIn aOut sIn)
 open Tile.Construction.Race.Labels (theta raceTile)
 
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 /-! ## 1. Direction maps -/
 
 /-- The RACE55 face map of frame `2` is the RET/lane direction map `rotD 2`. -/
-theorem theta_two (s : Fin 4) (d : Direction 3) : theta 2 s d = Tile.Construction.Return.RetNativeJ.rotD 2 s d := by
+theorem theta_two (s : Fin 4) (d : Direction 3) : theta 2 s d =
+    Tile.Construction.Return.RetNativeJ.rotD 2 s d := by
   fin_cases s <;> rcases d with ⟨a, sign⟩ <;> fin_cases a <;> cases sign <;> rfl
 
 /-- The lane's southward face is the frame-2 image of the race `ym`. -/
 theorem turn_ym (s : Fin 4) :
-    Tile.Construction.Family.OwnedFrame.turnJ (s + 2) Race55Source.ym = Tile.Construction.Return.RetNativeJ.rotD 2 s Race55Source.ym := by
+    Tile.Construction.Family.OwnedFrame.turnJ (s + 2) Race55Source.ym =
+        Tile.Construction.Return.RetNativeJ.rotD 2 s Race55Source.ym := by
   fin_cases s <;> rfl
 
 theorem aIn_succ (k : ℕ) (hk : k + 1 < 55) :
@@ -72,7 +80,8 @@ variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.
 theorem apex_site (r : ReceiverContext code) (k : Fin 55) :
     (ReceiverRole.apex k : ReceiverRole hcode hseed r).move.1 =
       Position.translate (r.centre hcode hseed)
-        (Tile.Construction.Return.RetNativeJ.rotP 2 r.side (Tile.Construction.Intake.TailConcrete.apexOff k)) := rfl
+        (Tile.Construction.Return.RetNativeJ.rotP 2 r.side
+            (Tile.Construction.Intake.TailConcrete.apexOff k)) := rfl
 
 /-- The output face of `apex k` looks at `apex (k+1)`. -/
 theorem apex_next_site (r : ReceiverContext code) (k : ℕ) (hk : k + 1 < 55) :
@@ -94,7 +103,8 @@ theorem apex_back_site (r : ReceiverContext code) (k : ℕ) (hk : k + 1 < 55) :
     nbr (ReceiverRole.apex ⟨k + 1, hk⟩ : ReceiverRole hcode hseed r).move.1
         (Tile.Construction.Return.RetNativeJ.rotD 2 r.side (aIn ⟨k + 1, hk⟩)) =
       (ReceiverRole.apex ⟨k, by omega⟩ : ReceiverRole hcode hseed r).move.1 := by
-  rw [aIn_succ k hk, Tile.Construction.Return.CdInstalledRepair.rotD_opposite, ← apex_next_site r k hk]
+  rw [aIn_succ k hk, Tile.Construction.Return.CdInstalledRepair.rotD_opposite, ← apex_next_site r k
+      hk]
   exact nbr_nbr_opposite _ _
 
 /-- One lane step south of `v + (31,2,0)` is the fork cell `v + (31,1,0)`. -/
@@ -134,7 +144,8 @@ theorem claim_back_site (r : ReceiverContext code) :
         (Tile.Construction.Return.RetNativeJ.rotD 2 r.side Race55Source.ym) =
       (ReceiverRole.apex ⟨54, by omega⟩ : ReceiverRole hcode hseed r).move.1 := by
   rw [apex_site]
-  have hlast : Tile.Construction.Intake.TailConcrete.apexOff ⟨54, by omega⟩ = Direction.step Race55Source.ym :=
+  have hlast : Tile.Construction.Intake.TailConcrete.apexOff ⟨54, by omega⟩ =
+      Direction.step Race55Source.ym :=
     Tile.Construction.Intake.TailConcrete.apexOff_last
   rw [hlast]
   change nbr (r.centre hcode hseed) _ = _
@@ -155,7 +166,8 @@ theorem ret_first (r : ReceiverContext code) :
       (r.retMoves hcode hseed).get ⟨0, h⟩ =
         (nbr (r.centre hcode hseed) Race55Source.zp,
           raceTile 2 r.side (.start ⟨0, by omega⟩)) := by
-  obtain ⟨rest, hrest⟩ := Tile.Construction.Intake.PreEntryScript.ret_moves_cons (hcode := hcode) (hseed := hseed) r
+  obtain ⟨rest, hrest⟩ := Tile.Construction.Intake.PreEntryScript.ret_moves_cons (hcode := hcode)
+      (hseed := hseed) r
   have hlen : 0 < (r.retMoves hcode hseed).length := by rw [hrest]; simp
   have hhead : (r.retMoves hcode hseed)[0]? =
       some (nbr (r.centre hcode hseed) Race55Source.zp,
@@ -201,7 +213,8 @@ theorem apex_contact (r : ReceiverContext code) (k : Fin 55) :
     exact predCell_mem_Blk _
   by_cases hlast : k + 1 < 55
   · rcases Tile.Construction.Race.Contact.apex_positive_contact 2 r.side
-        (Tile.Construction.Prefix.ProbeTailDrivers.bitOf (Tile.Construction.Probe.RowFrame.rowParity r.height)) k hlast t e ht hpos with
+        (Tile.Construction.Prefix.ProbeTailDrivers.bitOf (Tile.Construction.Probe.RowFrame.rowParity
+            r.height)) k hlast t e ht hpos with
       ⟨he, -⟩ | ⟨htile, he⟩
     · left
       rw [he, theta_two]
@@ -211,7 +224,8 @@ theorem apex_contact (r : ReceiverContext code) (k : Fin 55) :
       have he' : e = Tile.Construction.Return.RetNativeJ.rotD 2 r.side (aOut ⟨k, by omega⟩) := by
         have := congrArg Direction.opposite he
         rw [Direction.opposite_opposite, theta_two, aIn_succ k hlast,
-          Tile.Construction.Return.CdInstalledRepair.rotD_opposite, Direction.opposite_opposite] at this
+          Tile.Construction.Return.CdInstalledRepair.rotD_opposite,
+              Direction.opposite_opposite] at this
         exact this
       refine Prod.ext ?_ ?_
       · rw [he']
@@ -220,14 +234,16 @@ theorem apex_contact (r : ReceiverContext code) (k : Fin 55) :
   · have h54 : k = 54 := by omega
     subst h54
     rcases Tile.Construction.Race.Contact.apex54_positive_contact 2 r.side
-        (Tile.Construction.Prefix.ProbeTailDrivers.bitOf (Tile.Construction.Probe.RowFrame.rowParity r.height)) t e ht hpos with
+        (Tile.Construction.Prefix.ProbeTailDrivers.bitOf (Tile.Construction.Probe.RowFrame.rowParity
+            r.height)) t e ht hpos with
       ⟨he, -⟩ | ⟨htile, he⟩
     · left
       rw [he, theta_two]
       exact hinput
     · right
       refine ⟨.claim, ReceiverEdge.claim _ rfl, ?_⟩
-      have he' : e = (Tile.Construction.Return.RetNativeJ.rotD 2 r.side Race55Source.ym).opposite := by
+      have he' : e = (Tile.Construction.Return.RetNativeJ.rotD 2 r.side
+          Race55Source.ym).opposite := by
         have := congrArg Direction.opposite he
         rw [Direction.opposite_opposite, theta_two] at this
         exact this

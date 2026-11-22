@@ -25,8 +25,8 @@ The route tiles are the structural TDN route roles
 source order `Tile.Construction.Passes.Tdm.RouteOrder.shearedRoleOrder`.  The geometry is the
 serial route geometry shared with LIFT_1 (`Tile.Construction.Passes.Delay.StructuralRouteGeometry`:
 tail, lower paths, west chain, forks, head; the LIFT_1 local pieces
-`Tile.Construction.Passes.Lift.Lift1RouteJ.tailPieceR` …, with the same label constructors `LR`), sheared
-by the TDN `dz = -7` cut (§2, `shearMovesT`: the `-7` twin of
+`Tile.Construction.Passes.Lift.Lift1RouteJ.tailPieceR` …, with the same label constructors `LR`),
+sheared by the TDN `dz = -7` cut (§2, `shearMovesT`: the `-7` twin of
 `Tile.Construction.Passes.Lift.Lft1Shear.shearMoves`).  No generated stock or table is read.
 
 ## Proof architecture (no stock enumeration, no generated-table decide)
@@ -181,8 +181,8 @@ end Shear
 
 /-! ## 3. The route blocks
 
-The same five blocks as `Tile.Construction.Passes.Lift.Lift1RouteJ` (tail and tail fork; first and middle
-lower paths; west chain and middle fork; head), each sheared by `-7`. -/
+The same five blocks as `Tile.Construction.Passes.Lift.Lift1RouteJ` (tail and tail fork; first and
+middle lower paths; west chain and middle fork; head), each sheared by `-7`. -/
 
 def TR : List MoveR := shearMovesT (tailPieceR 31 ++ [(pos 31 8 5, tailForkTileR)])
 def LoR (first : Bool) : List MoveR := shearMovesT (lowerPieceR first 31)
@@ -512,7 +512,8 @@ end RouteRef
 
 section BlockGood
 
-open Tile.Construction.Passes.Out.BtermLiftJ (dirs mem_dirs mv P nbr_P mv_add blk GoodRoute GoodStep)
+open Tile.Construction.Passes.Out.BtermLiftJ (dirs mem_dirs mv P nbr_P mv_add blk GoodRoute
+    GoodStep)
 
 variable {L' : Type} [DecidableEq L']
 
@@ -588,7 +589,8 @@ section Assemble
 
 attribute [local irreducible] eT eLo eW eH luE TR LoR WR HR
 
-open Tile.Construction.Passes.Out.BtermLiftJ (P blk GoodRoute GoodRoute.mono GoodRoute.append blk_sub)
+open Tile.Construction.Passes.Out.BtermLiftJ (P blk GoodRoute GoodRoute.mono GoodRoute.append
+    blk_sub)
 
 variable {L' : Type} [DecidableEq L']
 
@@ -686,8 +688,10 @@ variable (S : System 3 L') (M : PhysicalTile 3 LR → PhysicalTile 3 L')
     ((lo f).map (mvS M s) ++ [mvS M s (headE w)]))
   (hWc : ∀ m : ℕ, 1 ≤ m → m < n → GoodRoute S (BR n) (P ((30, 8, 5) + sh32 (m : ℤ)))
     (w.map (mvS M (sh32 (m : ℤ))) ++ [mvS M (sh32 ((m : ℤ) - 1)) (headE (lo false))]))
-  (hWl : GoodRoute S (BR n) (P ((30, 8, 5) + sh32 0)) (w.map (mvS M (sh32 0)) ++ [mvS M (sh32 0) (headE h)]))
-  (hH : GoodRoute S (BR n) (P ((-1, 8, 5) + sh32 0)) (h.map (mvS M (sh32 0)) ++ [mvS M (sh32 0) lu]))
+  (hWl : GoodRoute S (BR n) (P ((30, 8, 5) + sh32 0))
+      (w.map (mvS M (sh32 0)) ++ [mvS M (sh32 0) (headE h)]))
+  (hH : GoodRoute S (BR n) (P ((-1, 8, 5) + sh32 0))
+      (h.map (mvS M (sh32 0)) ++ [mvS M (sh32 0) lu]))
   (eLo : ∀ f, (lo f).getLast?.map EntR.c = some (30, 8, 5))
   (eWl : w.getLast?.map EntR.c = some (-1, 8, 5))
   (nW : w ≠ []) (nH : h ≠ []) (nLo : ∀ f, lo f ≠ [])
@@ -807,7 +811,8 @@ theorem good_routeM (S : System 3 L') (M : PhysicalTile 3 LR → PhysicalTile 3 
       refine GoodRoute.mono (blk_sub ?_) _ _ h
       intro c hc; simp only [List.mem_singleton] at hc; subst hc
       rw [guide_shift m hm1]
-      exact mem_BR (List.mem_append_left _ (List.mem_map.mpr ⟨m - 1, List.mem_range.mpr (by omega), rfl⟩)))
+      exact mem_BR (List.mem_append_left _ (List.mem_map.mpr
+          ⟨m - 1, List.mem_range.mpr (by omega), rfl⟩)))
     (GoodRoute.mono (blk_sub (by
       intro c hc; simp only [List.mem_singleton] at hc; subst hc
       rw [sh32_zero, add_zero]
@@ -820,7 +825,8 @@ theorem good_routeM (S : System 3 L') (M : PhysicalTile 3 LR → PhysicalTile 3 
   have hTg := GoodRoute.mono (blk_sub (B := BR n) (by
     intro c hc; simp only [List.mem_singleton] at hc; subst hc
     rw [guide_shift' n hn]
-    exact mem_BR (List.mem_append_left _ (List.mem_map.mpr ⟨n - 1, List.mem_range.mpr (by omega), rfl⟩)))) _ _
+    exact mem_BR (List.mem_append_left _ (List.mem_map.mpr
+        ⟨n - 1, List.mem_range.mpr (by omega), rfl⟩)))) _ _
     (bg [(31, 8, 6)] (headE (eLo true)) (sh32 ((n : ℤ) - 1)) ⟨_, headE_mem sLt, rfl, rfl⟩
       (31, 1, 0) eT sT hT)
   obtain ⟨n', rfl⟩ : ∃ n', n = n' + 1 := ⟨n - 1, by omega⟩
@@ -859,7 +865,8 @@ def cellsR (n : ℕ) : List Pt :=
     ((List.range n).reverse.flatMap (fun i => (cS (decide (i + 1 = n))).map (· + sh32 (i : ℤ))) ++
       cH.map (· + sh32 0))
 
-theorem routeM_fst {L' : Type} [DecidableEq L'] (M : PhysicalTile 3 LR → PhysicalTile 3 L') (n : ℕ) :
+theorem routeM_fst {L' : Type} [DecidableEq L'] (M : PhysicalTile 3 LR → PhysicalTile 3 L')
+    (n : ℕ) :
     (routeM M n).map Prod.fst = (cellsR n).map P := by
   simp [routeM, cellsR, segG, headM, cT, cS, cH, mvS, List.map_map, Function.comp_def,
     List.map_flatMap]
@@ -896,7 +903,8 @@ theorem shift_eq (a b : Pt) (i j : ℤ) (h : a + sh32 i = b + sh32 j) :
   exact ⟨h.1, h.2.1, h.2.2⟩
 
 theorem mem_segC {n m : ℕ} {c : Pt}
-    (h : c ∈ (List.range m).reverse.flatMap (fun i => (cS (decide (i + 1 = n))).map (· + sh32 (i : ℤ)))) :
+    (h : c ∈ (List.range m).reverse.flatMap (fun i => (cS (decide (i + 1 = n))).map
+        (· + sh32 (i : ℤ)))) :
     ∃ i, i < m ∧ ∃ c0 ∈ cS (decide (i + 1 = n)), c = c0 + sh32 (i : ℤ) := by
   simp only [List.mem_flatMap, List.mem_reverse, List.mem_range, List.mem_map] at h
   obtain ⟨i, hi, c0, hc0, rfl⟩ := h
@@ -1090,10 +1098,10 @@ end RouteJ
 /-! ## 13. The route blocks are the structural TDN route roles, in source order
 
 `Tile.Construction.Passes.Tdn.Route` gives the sheared keyed route as role tiles
-(`shearedRoleTile j p r`) in the source order `Tile.Construction.Passes.Tdm.RouteOrder.shearedRoleOrder`
-(each Fin-7 bridge chain inserted before the shifted endpoint role), without
-positions.  `roleTileL` mirrors `shearedRoleTile` with local labels
-(`roleTileL_spell`: symbolic, every pass and parity); each fixed block's tiles
+(`shearedRoleTile j p r`) in the source order
+`Tile.Construction.Passes.Tdm.RouteOrder.shearedRoleOrder` (each Fin-7 bridge chain inserted before
+the shifted endpoint role), without positions.  `roleTileL` mirrors `shearedRoleTile` with local
+labels (`roleTileL_spell`: symbolic, every pass and parity); each fixed block's tiles
 are the local role tiles of the corresponding role block (a check on the five
 fixed local blocks, `blocks_roles`); hence the tiles of the whole route over
 `n` stations are, in order, `shearedRoleOrder (n - 1)` (`routeBody_roles`). -/
@@ -1138,7 +1146,8 @@ def roleTileU : Role → PhysicalTile 3 LR
 def clearAndSetL (t : PhysicalTile 3 LR) (old bridge : Direction 3) (g : LR) : PhysicalTile 3 LR :=
   setFaceR (setFaceR t old none) bridge (some g)
 
-/-- Mirror of `Tile.Construction.Passes.Tdn.Route.baseTile` (the five pairs of cut endpoints edited). -/
+/-- Mirror of `Tile.Construction.Passes.Tdn.Route.baseTile` (the five pairs of cut endpoints
+edited). -/
 def baseTileL : Role → PhysicalTile 3 LR
   | .lowerFirst i =>
       if i.val = 10 then setFaceR (lowerTileL true i) yp (some (.shear (crossedL .lowerFirstUp) 0))
@@ -1185,7 +1194,8 @@ def roleTileL : ShearedRole → PhysicalTile 3 LR
 
 theorem relabel_setFaceR (g : LR → String) (t : PhysicalTile 3 LR) (d : Direction 3)
     (o : Option LR) :
-    relabel g (setFaceR t d o) = Tile.Construction.Family.F0Tdm.withFace (relabel g t) d (o.map g) := by
+    relabel g (setFaceR t d o) = Tile.Construction.Family.F0Tdm.withFace (relabel g t) d
+        (o.map g) := by
   funext e
   simp only [relabel, setFaceR, Tile.Construction.Family.F0Tdm.withFace]
   split_ifs <;> rfl
@@ -1208,7 +1218,8 @@ theorem roleTileU_spell (j : Pass) (p : Bool) (r : Role) :
   cases r with
   | tail i => rw [roleTileU, tailTileL, serialTile_relabel]; rfl
   | tailFork =>
-    funext e; simp only [roleTileU, relabel, tailForkTileR, Tile.Construction.Passes.Tdn.Route.roleTile,
+    funext e; simp only [roleTileU, relabel, tailForkTileR,
+        Tile.Construction.Passes.Tdn.Route.roleTile,
       Tile.Construction.Passes.Tdn.Route.tailForkTile]; split_ifs <;> rfl
   | lowerFirst i => rw [roleTileU, lowerTileL, serialTile_relabel]; rfl
   | lowerMiddle i => rw [roleTileU, lowerTileL, serialTile_relabel]; rfl
@@ -1216,32 +1227,37 @@ theorem roleTileU_spell (j : Pass) (p : Bool) (r : Role) :
     funext e; simp only [roleTileU, relabel, westTileR, Tile.Construction.Passes.Tdn.Route.roleTile,
       Tile.Construction.Passes.Tdn.Route.westTile]; split_ifs <;> rfl
   | middleFork =>
-    funext e; simp only [roleTileU, relabel, middleForkTileR, Tile.Construction.Passes.Tdn.Route.roleTile,
+    funext e; simp only [roleTileU, relabel, middleForkTileR,
+        Tile.Construction.Passes.Tdn.Route.roleTile,
       Tile.Construction.Passes.Tdn.Route.middleForkTile]; split_ifs <;> rfl
   | head i => rw [roleTileU, headTileL, serialTile_relabel]; rfl
 
 /-- **The local role tiles spelled are the TDN source role tiles**, every pass
 and parity. -/
 theorem roleTileL_spell (j : Pass) (p : Bool) (r : ShearedRole) :
-    relabel (spellT j p) (roleTileL r) = Tile.Construction.Passes.Tdn.Route.shearedRoleTile j p r := by
+    relabel (spellT j p) (roleTileL r) = Tile.Construction.Passes.Tdn.Route.shearedRoleTile j p
+        r := by
   cases r with
   | base r =>
     have hb := roleTileU_spell j p
     cases r with
     | lowerFirst i =>
-      simp only [roleTileL, baseTileL, Tile.Construction.Passes.Tdn.Route.shearedRoleTile, Tile.Construction.Passes.Tdn.Route.baseTile]
+      simp only [roleTileL, baseTileL, Tile.Construction.Passes.Tdn.Route.shearedRoleTile,
+          Tile.Construction.Passes.Tdn.Route.baseTile]
       have h := hb (.lowerFirst i)
       simp only [roleTileU, Tile.Construction.Passes.Tdn.Route.roleTile] at h
       split_ifs <;> simp only [clearAndSetL, relabel_setFaceR, h, Option.map_some,
         Option.map_none, Tile.Construction.Passes.Tdn.Route.clearAndSet] <;> rfl
     | lowerMiddle i =>
-      simp only [roleTileL, baseTileL, Tile.Construction.Passes.Tdn.Route.shearedRoleTile, Tile.Construction.Passes.Tdn.Route.baseTile]
+      simp only [roleTileL, baseTileL, Tile.Construction.Passes.Tdn.Route.shearedRoleTile,
+          Tile.Construction.Passes.Tdn.Route.baseTile]
       have h := hb (.lowerMiddle i)
       simp only [roleTileU, Tile.Construction.Passes.Tdn.Route.roleTile] at h
       split_ifs <;> simp only [clearAndSetL, relabel_setFaceR, h, Option.map_some,
         Option.map_none, Tile.Construction.Passes.Tdn.Route.clearAndSet] <;> rfl
     | head i =>
-      simp only [roleTileL, baseTileL, Tile.Construction.Passes.Tdn.Route.shearedRoleTile, Tile.Construction.Passes.Tdn.Route.baseTile]
+      simp only [roleTileL, baseTileL, Tile.Construction.Passes.Tdn.Route.shearedRoleTile,
+          Tile.Construction.Passes.Tdn.Route.baseTile]
       have h := hb (.head i)
       simp only [roleTileU, Tile.Construction.Passes.Tdn.Route.roleTile] at h
       split_ifs <;> simp only [clearAndSetL, relabel_setFaceR, h, Option.map_some,
@@ -1254,9 +1270,12 @@ theorem roleTileL_spell (j : Pass) (p : Bool) (r : ShearedRole) :
     funext e
     cases c <;>
     simp only [roleTileL, bridgeRoleL, Tile.Construction.Passes.Tdn.Route.shearedRoleTile,
-      Tile.Construction.Passes.Tdn.Route.bridgeTile, Tile.Construction.Passes.Tdn.Station.shearBridgeTile,
+      Tile.Construction.Passes.Tdn.Route.bridgeTile,
+          Tile.Construction.Passes.Tdn.Station.shearBridgeTile,
       Tile.Construction.Passes.Tdm.North.tile2] <;>
-    split_ifs <;> simp only [relabel, tile2R, Tile.Construction.Passes.Tdm.North.tile2] <;> split_ifs <;> rfl
+    split_ifs <;> simp only
+                    [relabel, tile2R,
+                    Tile.Construction.Passes.Tdm.North.tile2] <;> split_ifs <;> rfl
 
 /-! The fixed blocks are role blocks (checked on the five fixed local blocks). -/
 
@@ -1470,7 +1489,8 @@ def cRoute : List Pt :=
 /-- Station cells avoid the route-block cells, and each station has its guide
 cell `(31,8,6)`. -/
 def offN (p b : Bool) : Bool :=
-  ((entsN p b).all fun en => !(cRoute.contains en.c)) && (entsN p b).any fun en => en.c == (31, 8, 6)
+  ((entsN p b).all fun en => !(cRoute.contains en.c)) && (entsN p b).any fun en => en.c ==
+      (31, 8, 6)
 
 theorem offN_ff : offN false false = true := by decide +kernel
 theorem offN_ft : offN false true = true := by decide +kernel

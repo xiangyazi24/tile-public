@@ -738,8 +738,9 @@ theorem patternOf_neighbour {present : Side4 → Bool} {c : SeedCell n}
 A cell's pattern depends on the cell only through a bounded amount of data:
 which sides are written (at the hub), whether the cell sits at an end of its
 own run, and which side it belongs to.  Spelling that out is what keeps the
-emitted seed primitive recursive -- `archive/pre-prune-20261102:Tile/Section4/Paper/CompilerC7Computable.lean`
-computes the tile identity from exactly these finitely many cases. -/
+emitted seed primitive recursive --
+`archive/pre-prune-20261102:Tile/Section4/Paper/CompilerC7Computable.lean` computes the tile
+identity from exactly these finitely many cases. -/
 
 /-- The stem base: a column of one, open upward only. -/
 def stemBasePattern : Direction 3 → Fin 3 := fun e =>

@@ -16,8 +16,8 @@ character map `M ↦ N` (no other `M` occurs in a TDM station label):
   for every non-shear local label `l` (the TDM pass `jm` read as a TDN pass).
 
 Hence equal TDM station labels have equal modes and equal TDN spellings, and the TDN station
-spelling is injective on canonical labels (`Tile.Construction.Probe.SpellFaithful3.spellN_inj`).  `RecvM L d`: `L` is
-the TDM spelling of a canonical TDN-reference label received on `d`;
+spelling is injective on canonical labels (`Tile.Construction.Probe.SpellFaithful3.spellN_inj`).
+`RecvM L d`: `L` is the TDM spelling of a canonical TDN-reference label received on `d`;
 **`recvM_functional`**.
 
 No `sorry`, `axiom` or `native_decide`; `decide` only on characters and literal heads.
@@ -57,7 +57,8 @@ theorem phi_store (e : Tile.Construction.Passes.Lift.Lft1Spelling.StoreEdge) :
   cases e <;> decide
 
 theorem phi_inout (o : Bool) :
-    (if o = true then "out" else "in").toList.map phi = (if o = true then "out" else "in").toList := by
+    (if o = true then "out" else "in").toList.map phi =
+        (if o = true then "out" else "in").toList := by
   cases o <;> decide
 
 theorem pass_lt (x : Pass) : x.val < 11 := by omega
@@ -79,11 +80,16 @@ local syntax "tdm_phi" ident ident ident : tactic
 macro_rules
   | `(tactic| tdm_phi $p:ident $b:ident $μ:ident) => `(tactic| (
     dsimp only [spellM, spellBaseM, spellN, Tile.Construction.Passes.Tdn.StructJ.spellBase, modeStr,
-      Tile.Construction.Passes.Tdm.North.lo, Tile.Construction.Passes.Tdm.North.localLab, Tile.Construction.Passes.Tdm.North.transitionLab,
-      Tile.Construction.Passes.Tdm.North.transitionFields, Tile.Construction.Passes.Tdm.North.bridgeLab, Tile.Construction.Passes.Tdm.North.sa,
-      Tile.Construction.Passes.Tdm.North.baseLab, Tile.Construction.Passes.Tdm.North.rawLab, Tile.Construction.Passes.Tdm.North.stateName,
-      Tile.Construction.Passes.Tdm.North.bitName, Tile.Construction.Passes.Tdm.Core.modeSpell, Tile.Construction.Passes.Tdm.Core.passName,
-      Tile.Construction.Passes.Tdm.Core.parityName, Tile.Construction.Passes.Tdm.Core.guidePortSpell,
+      Tile.Construction.Passes.Tdm.North.lo, Tile.Construction.Passes.Tdm.North.localLab,
+          Tile.Construction.Passes.Tdm.North.transitionLab,
+      Tile.Construction.Passes.Tdm.North.transitionFields,
+          Tile.Construction.Passes.Tdm.North.bridgeLab, Tile.Construction.Passes.Tdm.North.sa,
+      Tile.Construction.Passes.Tdm.North.baseLab, Tile.Construction.Passes.Tdm.North.rawLab,
+          Tile.Construction.Passes.Tdm.North.stateName,
+      Tile.Construction.Passes.Tdm.North.bitName, Tile.Construction.Passes.Tdm.Core.modeSpell,
+          Tile.Construction.Passes.Tdm.Core.passName,
+      Tile.Construction.Passes.Tdm.Core.parityName,
+          Tile.Construction.Passes.Tdm.Core.guidePortSpell,
       Tile.Construction.Passes.Tdm.ForkFamily.resetStartForkSpelling,
       Tile.Construction.Passes.Tdn.Core.lo, Tile.Construction.Passes.Tdn.Core.northBase,
       Tile.Construction.Passes.Tdn.Core.stateName, Tile.Construction.Passes.Tdn.Core.passName,
@@ -96,8 +102,12 @@ macro_rules
       Tile.Construction.Passes.Tdn.Station.transitionFields,
       Tile.Construction.Passes.Tdn.Station.bridgeLab, Tile.Construction.Passes.Tdn.Station.sa,
       Tile.Construction.Passes.Tdn.Station.baseLab, Tile.Construction.Passes.Tdn.Station.rawLab,
-      Tile.Construction.Passes.Lift.SpellFaithful.intercalate1, Tile.Construction.Passes.Lift.SpellFaithful.intercalate2, Tile.Construction.Passes.Lift.SpellFaithful.intercalate3,
-      Tile.Construction.Passes.Lift.SpellFaithful.intercalate4, Tile.Construction.Probe.SpellFaithful3.intercalate5, Tile.Construction.Probe.SpellFaithful3.intercalate6,
+      Tile.Construction.Passes.Lift.SpellFaithful.intercalate1,
+          Tile.Construction.Passes.Lift.SpellFaithful.intercalate2,
+          Tile.Construction.Passes.Lift.SpellFaithful.intercalate3,
+      Tile.Construction.Passes.Lift.SpellFaithful.intercalate4,
+          Tile.Construction.Probe.SpellFaithful3.intercalate5,
+          Tile.Construction.Probe.SpellFaithful3.intercalate6,
       Tile.Construction.Probe.SpellFaithful3.intercalate7, castP]
     cases $p:ident <;> cases $b:ident <;> cases $μ:ident <;>
       simp [phi, phi_digits, phi_bit, phi_store, phi_inout, pass_lt]))
@@ -142,7 +152,8 @@ theorem phi_sa (jm : Pass) (μ : Mode) (p b : Bool) (v : Bool) :
       (spellN (castP jm) p b (.sa v)).toList ++ (modeStr μ).toList := by
   tdm_phi p b μ
 
-theorem phi_store' (jm : Pass) (μ : Mode) (p b : Bool) (e : Tile.Construction.Passes.Lift.Lft1Spelling.StoreEdge) :
+theorem phi_store' (jm : Pass) (μ : Mode) (p b : Bool)
+    (e : Tile.Construction.Passes.Lift.Lft1Spelling.StoreEdge) :
     (spellM jm μ p b (.store e)).toList.map phi =
       (spellN (castP jm) p b (.store e)).toList ++ (modeStr μ).toList := by
   tdm_phi p b μ

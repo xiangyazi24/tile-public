@@ -95,19 +95,28 @@ theorem start_route (S : System 3 Label)
     (hstock : S.tileSet = canonicalFanFamily.stock) (hpos : ∀ g, 0 < S.glue.strength g)
     (p : Parity) (s : State) (b : Bool) :
     RouteOK S (canonicalIndex S.tileSet) {pos 1 (sourceStartY b) 0}
-      (startMoves p s b ++ [Tile.Construction.Passes.Fan.StoreNorthEntryReceivers.firstMove p s b]) := by
+      (startMoves p s b ++ [Tile.Construction.Passes.Fan.StoreNorthEntryReceivers.firstMove p s
+          b]) := by
   cases p
-  · simp only [startMoves,Bool.false_eq_true,↓reduceIte,List.append_nil,List.cons_append,List.nil_append,RouteOK]
-    refine ⟨⟨zp,Tile.Construction.Passes.Fan.StoreLift.storeLift_localStep S hstock hpos false s b _ ?_ ?_⟩,
-      ⟨⟨zp,Tile.Construction.Passes.Fan.StoreCorner.storeCorner_localStep S hstock hpos false s b _ ?_ ?_⟩,
-      ⟨⟨yp,Tile.Construction.Passes.Fan.StoreNorthEntry.northEntry_localStep S hstock hpos false s b _ ?_ ?_⟩,trivial⟩⟩⟩
+  · simp only [startMoves,Bool.false_eq_true,↓reduceIte,List.append_nil,List.cons_append,
+      List.nil_append,RouteOK]
+    refine ⟨⟨zp,Tile.Construction.Passes.Fan.StoreLift.storeLift_localStep S hstock hpos false s b _
+        ?_ ?_⟩,
+      ⟨⟨zp,Tile.Construction.Passes.Fan.StoreCorner.storeCorner_localStep S hstock hpos false s b _
+          ?_ ?_⟩,
+      ⟨⟨yp,Tile.Construction.Passes.Fan.StoreNorthEntry.northEntry_localStep S hstock hpos false s b
+          _ ?_ ?_⟩,trivial⟩⟩⟩
     all_goals try dsimp only [Tile.Construction.Passes.Fan.StoreNorthEntryReceivers.firstMove]
     all_goals cases b <;> decide
   · simp only [startMoves,↓reduceIte,List.append_nil,List.cons_append,List.nil_append,RouteOK]
-    refine ⟨⟨xm,Tile.Construction.Passes.Fan.StoreOddEntry.oddEntry_localStep S hstock hpos s b _ ?_ ?_⟩,
-      ⟨⟨zp,Tile.Construction.Passes.Fan.StoreLift.storeLift_localStep S hstock hpos true s b _ ?_ ?_⟩,
-      ⟨⟨zp,Tile.Construction.Passes.Fan.StoreCorner.storeCorner_localStep S hstock hpos true s b _ ?_ ?_⟩,
-      ⟨⟨yp,Tile.Construction.Passes.Fan.StoreNorthEntry.northEntry_localStep S hstock hpos true s b _ ?_ ?_⟩,trivial⟩⟩⟩⟩
+    refine ⟨⟨xm,Tile.Construction.Passes.Fan.StoreOddEntry.oddEntry_localStep S hstock hpos s b _ ?_
+        ?_⟩,
+      ⟨⟨zp,Tile.Construction.Passes.Fan.StoreLift.storeLift_localStep S hstock hpos true s b _ ?_
+          ?_⟩,
+      ⟨⟨zp,Tile.Construction.Passes.Fan.StoreCorner.storeCorner_localStep S hstock hpos true s b _
+          ?_ ?_⟩,
+      ⟨⟨yp,Tile.Construction.Passes.Fan.StoreNorthEntry.northEntry_localStep S hstock hpos true s b
+          _ ?_ ?_⟩,trivial⟩⟩⟩⟩
     all_goals try dsimp only [Tile.Construction.Passes.Fan.StoreNorthEntryReceivers.firstMove]
     all_goals cases b <;> decide
 
@@ -141,16 +150,19 @@ theorem bridge_suffix_route (S : System 3 Label)
     (p : Parity) (s : State) (b : Bool) :
     RouteOK S (canonicalIndex S.tileSet)
       (Tile.Construction.Passes.Fan.NorthRunRoute.occupied p b (northRunCount b (output s b).1))
-      (storeBridge p s b :: Tile.Construction.Passes.Fan.StoreTerminalEntryReceivers.terminalMove p s b ::
+      (storeBridge p s b :: Tile.Construction.Passes.Fan.StoreTerminalEntryReceivers.terminalMove p
+          s b ::
        Tile.Construction.Passes.Fan.TerminalFirstReceivers.nextMove p s b ::
        (List.range' 0 (Tile.Construction.Passes.Fan.TerminalTailReceivers.count p + 1)).map
          (Tile.Construction.Passes.Fan.TerminalTail.currentMove p s b)) := by
   cases p
-  · exact ⟨⟨yp,Tile.Construction.Passes.Fan.StoreTerminalEntry.source_localStep_even S hstock hpos s b⟩,
+  · exact ⟨⟨yp,Tile.Construction.Passes.Fan.StoreTerminalEntry.source_localStep_even S hstock hpos s
+      b⟩,
       ⟨⟨xp,Tile.Construction.Passes.Fan.TerminalFirst.source_localStep_even S hstock hpos s b⟩,
       ⟨⟨xp,Tile.Construction.Passes.Fan.TerminalSecond.source_localStep_even S hstock hpos s b⟩,
         Tile.Construction.Passes.Fan.TerminalTailRoute.suffix_route S hstock hpos false s b⟩⟩⟩
-  · exact ⟨⟨yp,Tile.Construction.Passes.Fan.StoreTerminalEntry.source_localStep_odd S hstock hpos s b⟩,
+  · exact ⟨⟨yp,Tile.Construction.Passes.Fan.StoreTerminalEntry.source_localStep_odd S hstock hpos s
+      b⟩,
       ⟨⟨zm,Tile.Construction.Passes.Fan.TerminalFirst.source_localStep_odd S hstock hpos s b⟩,
       ⟨⟨xp,Tile.Construction.Passes.Fan.TerminalSecond.source_localStep_odd S hstock hpos s b⟩,
         Tile.Construction.Passes.Fan.TerminalTailRoute.suffix_route S hstock hpos true s b⟩⟩⟩
@@ -200,12 +212,14 @@ theorem run_terminal_route (S : System 3 Label)
 
 /-- Occupied cells after the checked ground/vertical store start. -/
 def afterStart (p : Parity) (s : State) (b : Bool) : Finset (Position 3) :=
-  Tile.Construction.Passes.Fan.RouteComposition.occupiedAfter {pos 1 (sourceStartY b) 0} (startMoves p s b)
+  Tile.Construction.Passes.Fan.RouteComposition.occupiedAfter {pos 1 (sourceStartY b) 0}
+      (startMoves p s b)
 
 /-- The common corner is already placed when the run starts. -/
 theorem corner_mem_afterStart (p : Parity) (s : State) (b : Bool) :
     pos (storeX p) (sourceStartY b) 2 ∈ afterStart p s b := by
-  cases p <;> simp [afterStart,Tile.Construction.Passes.Fan.RouteComposition.occupiedAfter,startMoves]
+  cases p <;> simp [afterStart,Tile.Construction.Passes.Fan.RouteComposition.occupiedAfter,
+      startMoves]
 
 /-- Projected native continuation coordinates miss the earlier ground and
 vertical start cells. Only parity and the two source height choices matter. -/
@@ -236,22 +250,28 @@ theorem continuation_fresh (p : Parity) (s : State) (b : Bool) :
 
 /-- Natural and finite indexing enumerate the same complete native run. -/
 theorem run_enumeration (p : Parity) (s : State) (b : Bool) :
-    (List.range' 0 (northRunCount b (output s b).1)).map (Tile.Construction.Passes.Fan.NorthRunRoute.move p s b) =
+    (List.range' 0 (northRunCount b (output s b).1)).map
+        (Tile.Construction.Passes.Fan.NorthRunRoute.move p s b) =
       (List.finRange (northRunCount b (output s b).1)).map (nativeRunMove p s b) := by
   apply List.ext_getElem
   · simp
   · intro i h₁ h₂
-    simp [Tile.Construction.Passes.Fan.NorthRunRoute.move,nativeRunMove,rawRunMove,northRunTile,transitionOf]
+    simp [Tile.Construction.Passes.Fan.NorthRunRoute.move,nativeRunMove,rawRunMove,northRunTile,
+        transitionOf]
 
 /-- The first natural run row is the sentinel checked by start_route. -/
 theorem run_zero (p : Parity) (s : State) (b : Bool) :
-    Tile.Construction.Passes.Fan.NorthRunRoute.move p s b 0 = Tile.Construction.Passes.Fan.StoreNorthEntryReceivers.firstMove p s b := by
+    Tile.Construction.Passes.Fan.NorthRunRoute.move p s b 0 =
+        Tile.Construction.Passes.Fan.StoreNorthEntryReceivers.firstMove p s b := by
   have h := Tile.Construction.Passes.Fan.StoreNorthEntryReceivers.changed_first p p s s b b
     (Tile.Construction.Passes.Fan.StoreNorthEntryReceivers.firstMove p s b).2
   apply Prod.ext
-  · simp [Tile.Construction.Passes.Fan.NorthRunRoute.move,runPos,Tile.Construction.Passes.Fan.StoreNorthEntryReceivers.firstMove]
-  · simpa [Tile.Construction.Passes.Fan.NorthRunRoute.move,runPos,Tile.Construction.Passes.Fan.StoreNorthEntryReceivers.firstMove,
-      Tile.Construction.Passes.Fan.StoreNorthEntryReceivers.firstIndex,northRunTile,transitionOf] using h
+  · simp [Tile.Construction.Passes.Fan.NorthRunRoute.move,runPos,
+      Tile.Construction.Passes.Fan.StoreNorthEntryReceivers.firstMove]
+  · simpa [Tile.Construction.Passes.Fan.NorthRunRoute.move,runPos,
+      Tile.Construction.Passes.Fan.StoreNorthEntryReceivers.firstMove,
+      Tile.Construction.Passes.Fan.StoreNorthEntryReceivers.firstIndex,northRunTile,
+          transitionOf] using h
 
 /-- Complete native store route from the last reader blocker, including every
 native insertion and patched terminal row. The final DST is the route sentinel. -/
@@ -263,15 +283,18 @@ theorem nativeStorePiece_route (S : System 3 Label)
   let rest := (List.range' 0 n).map (Tile.Construction.Passes.Fan.NorthRunRoute.move p s b) ++
     storeBridge p s b :: terminalMoves p s b
   have hr : RouteOK S (canonicalIndex S.tileSet) {pos (storeX p) (sourceStartY b) 2} rest := by
-    simpa only [Tile.Construction.Passes.Fan.NorthRunRoute.occupied,Finset.range_zero,Finset.image_empty,
+    simpa only [Tile.Construction.Passes.Fan.NorthRunRoute.occupied,Finset.range_zero,
+        Finset.image_empty,
       Finset.insert_empty] using run_terminal_route S hstock hpos p s b n 0 (by omega)
-  have hext := Tile.Construction.Passes.Fan.RouteComposition.route_addOccupied S (canonicalIndex S.tileSet)
+  have hext := Tile.Construction.Passes.Fan.RouteComposition.route_addOccupied S
+      (canonicalIndex S.tileSet)
     _ (afterStart p s b) rest hr (by
       simpa only [rest,n,run_enumeration] using continuation_fresh p s b)
   have hset : {pos (storeX p) (sourceStartY b) 2} ∪ afterStart p s b = afterStart p s b := by
     simp [corner_mem_afterStart]
   rw [hset] at hext
-  have hn : 0 < n := Tile.Construction.Passes.Fan.StoreNorthEntryReceivers.count_pos b (output s b).1
+  have hn : 0 < n := Tile.Construction.Passes.Fan.StoreNorthEntryReceivers.count_pos b
+      (output s b).1
   have hn' : n = (n-1)+1 := by omega
   have hrest : rest = Tile.Construction.Passes.Fan.StoreNorthEntryReceivers.firstMove p s b ::
       ((List.range' 1 (n-1)).map (Tile.Construction.Passes.Fan.NorthRunRoute.move p s b) ++

@@ -29,7 +29,8 @@ open Tile.Construction.FrameZero.ProbeTailProbeMappedCore
 /-- A decoded typed receiver becomes the complete repaired station fibre. -/
 theorem station_decoded_fibre (d : Direction 3) (l : Label)
     (v : PhysicalTile 3 Label) (hR : Recv v d l) (hv : v ∈ TS) :
-    Tile.Construction.FrameZero.Probe.stationFamily.fibre d (some (labelSpell l)) = {mapTile v} := by
+    Tile.Construction.FrameZero.Probe.stationFamily.fibre d (some (labelSpell l)) =
+        {mapTile v} := by
   have hraw := Tile.Construction.Prefix.ProbeTailFrameZeroProbe.probe_string_singleton d l v
     (typed_fibre_of_recv d l v hR hv)
   cases l with
@@ -53,7 +54,8 @@ theorem base_decoded_fibre (d : Direction 3) (l : Label)
 /-- The same receiver translation holds for the actual Q6E source stock. -/
 theorem q6e_decoded_fibre (d : Direction 3) (l : Label)
     (v : PhysicalTile 3 Label) (hR : Recv v d l) (hv : v ∈ TS) :
-    Tile.Construction.Prefix.Lo3PrefixEven.sourceBase.fibre d (some (labelSpell l)) = {mapTile v} := by
+    Tile.Construction.Prefix.Lo3PrefixEven.sourceBase.fibre d (some (labelSpell l)) =
+        {mapTile v} := by
   rw [Tile.Construction.Probe.TailProbeUnion.q6e_fibre_eq_station d l v (decoded_of_recv v d l hR)]
   exact station_decoded_fibre d l v hR hv
 

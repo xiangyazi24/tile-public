@@ -16,15 +16,16 @@ public import Tile.Construction.Passes.Lift.Lift1RouteJ
 The LIFT slots of the native OUT image must be painted with the source
 generator's own tiles (`Tile.Construction.Passes.Lift.Lft1Shear.shearedStationPiece p s b` for the
 stations of LIFT_1; the copy passes reuse the same local stations, §15 of
-`Tile.Construction.Passes.Lift.Lift1J`).  This module proves, for every context `(p, s, b)` and every
-word, that the sheared station sequence is a `Tile.Construction.Passes.Lift.PaintChain.BondChain`:
+`Tile.Construction.Passes.Lift.Lift1J`).  This module proves, for every context `(p, s, b)` and
+every word, that the sheared station sequence is a
+`Tile.Construction.Passes.Lift.PaintChain.BondChain`:
 
 * `station_chain`: the sheared source station followed by its exit (the next
   station's LU, or the keyed route's stand-in) is a chain.  It is the good
-  route `Tile.Construction.Passes.Lift.Lift1J.good_glob` of the global reference system, pushed through
-  the source spelling `spellG` (`Tile.Construction.Passes.Lift.PaintChain.goodRoute_bondChain`); the
-  per-shape kernel checks `Tile.Construction.Passes.Lift.Lift1J.allShapes` are reused, nothing is
-  re-enumerated.
+  route `Tile.Construction.Passes.Lift.Lift1J.good_glob` of the global reference system, pushed
+  through the source spelling `spellG`
+  (`Tile.Construction.Passes.Lift.PaintChain.goodRoute_bondChain`); the per-shape kernel checks
+  `Tile.Construction.Passes.Lift.Lift1J.allShapes` are reused, nothing is re-enumerated.
 * `stations_chain`: the stations of a word, each at its `32 i` offset
   (`stationsAt`, which is `shearMoves` of the source `stationRun`:
   `shear_stationRun`), followed by the final station's route stand-in, form
@@ -114,7 +115,8 @@ theorem exitCell_true : exitCell true = (31, 2, 0) := rfl
 
 /-- The reader LU does not depend on the read bit. -/
 theorem readerTile_lu_indep (p : Parity) (s : State) (b : Bool) :
-    Tile.Construction.Passes.Lift.Lft1Reader.readerTile p s b .lu = Tile.Construction.Passes.Lift.Lft1Reader.readerTile p s false .lu := rfl
+    Tile.Construction.Passes.Lift.Lft1Reader.readerTile p s b .lu =
+        Tile.Construction.Passes.Lift.Lft1Reader.readerTile p s false .lu := rfl
 
 /-- The sheared source station starts with the reader LU at `(-1, 1, 1)`. -/
 theorem station_head (p : Parity) (s : State) (b : Bool) :
@@ -184,7 +186,8 @@ theorem stations_chain (p : Parity) : ∀ (bits : List Bool) (s : State) (i : �
   | [], _, _, h, _ => absurd rfl h
   | [b], s, i, _, hk => by
       have hq : (stationRun p s i [b]).2 = step s b := by
-        rw [Tile.Construction.Passes.Lift.Lft1Shear.stationRun_cons_snd, Tile.Construction.Passes.Lift.Lft1Shear.stationRun_nil_snd]
+        rw [Tile.Construction.Passes.Lift.Lft1Shear.stationRun_cons_snd,
+            Tile.Construction.Passes.Lift.Lft1Shear.stationRun_nil_snd]
       rw [hq] at hk ⊢
       have h := bondChain_tx (32 * (i : ℤ)) _ (station_chain p s b true (fun _ => hk))
       rw [List.map_append, List.map_singleton, exitCell_true] at h
@@ -214,7 +217,8 @@ theorem stations_chain (p : Parity) : ∀ (bits : List Bool) (s : State) (i : �
       have hbond := BondChain.last_bonds _ _ a hfalse ha
       have hhead : (stationsAt p (step s b) (i + 1) (b' :: w) ++
           [tx (32 * ((i : ℤ) + ((b :: b' :: w).length : ℤ) - 1))
-            (P (31, 2, 0), relabel spellG (t0Tile p (stationRun p (step s b) (i + 1) (b' :: w)).2))]).head? =
+            (P (31, 2, 0), relabel spellG (t0Tile p (stationRun p (step s b) (i + 1)
+                (b' :: w)).2))]).head? =
           some (tx (32 * (((i + 1 : ℕ) : ℤ))) (P (-1, 1, 1),
             Tile.Construction.Passes.Lift.Lft1Reader.readerTile p (step s b) b' .lu)) := by
         rw [show stationsAt p (step s b) (i + 1) (b' :: w) =
@@ -243,7 +247,8 @@ theorem lift1_stations_chain (p : Parity) (bits : List Bool) (hb : bits ≠ [])
 /-- The first move of the station list of a word: the reader LU at `(-1, 1, 1)`. -/
 theorem stationsAt_head (p : Parity) (s : State) (i : ℕ) (b : Bool) (w : List Bool) :
     (stationsAt p s i (b :: w)).head? =
-      some (tx (32 * (i : ℤ)) (P (-1, 1, 1), Tile.Construction.Passes.Lift.Lft1Reader.readerTile p s b .lu)) := by
+      some (tx (32 * (i : ℤ)) (P (-1, 1, 1), Tile.Construction.Passes.Lift.Lft1Reader.readerTile p s
+          b .lu)) := by
   show ((shearedStationPiece p s b).map (tx (32 * (i : ℤ))) ++ _).head? = _
   rw [List.head?_append, List.head?_map, station_head]
   rfl

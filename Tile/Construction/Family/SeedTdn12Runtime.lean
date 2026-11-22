@@ -51,16 +51,20 @@ theorem sourceTile_mem_component (r : SourceRole) :
   cases r with
   | station b i =>
     apply Or.inl ∘ Or.inl ∘ Or.inl
-    rw [Tile.Construction.Passes.Tdn.Station.shearedStationFamily, Tile.Construction.Family.Family.stock_union]
+    rw [Tile.Construction.Passes.Tdn.Station.shearedStationFamily,
+        Tile.Construction.Family.Family.stock_union]
     apply Finset.mem_union_left
-    exact Tile.Construction.Family.Family.mem_stock.mpr ⟨⟨((11, false), b), ⟨i.val, by simpa only [stationCount] using i.isLt⟩⟩, rfl⟩
+    exact Tile.Construction.Family.Family.mem_stock.mpr
+        ⟨⟨((11, false), b), ⟨i.val, by simpa only [stationCount] using i.isLt⟩⟩, rfl⟩
   | stationBridge b c i =>
     apply Or.inl ∘ Or.inl ∘ Or.inl
-    rw [Tile.Construction.Passes.Tdn.Station.shearedStationFamily, Tile.Construction.Family.Family.stock_union]
+    rw [Tile.Construction.Passes.Tdn.Station.shearedStationFamily,
+        Tile.Construction.Family.Family.stock_union]
     apply Finset.mem_union_right
     exact Tile.Construction.Family.Family.mem_stock.mpr ⟨(((11, false), b), c, i), rfl⟩
   | guide i =>
-    exact Or.inl (Or.inl (Or.inr (Tile.Construction.Family.Family.mem_stock.mpr ⟨((11, false), i), rfl⟩)))
+    exact Or.inl (Or.inl (Or.inr (Tile.Construction.Family.Family.mem_stock.mpr
+        ⟨((11, false), i), rfl⟩)))
   | fork =>
     exact Or.inl (Or.inr (Tile.Construction.Family.Family.mem_stock.mpr ⟨(11, false), rfl⟩))
   | route r =>

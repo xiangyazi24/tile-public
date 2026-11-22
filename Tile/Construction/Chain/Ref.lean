@@ -36,11 +36,15 @@ private theorem receiver_of_regular
     Tile.Construction.Chain.ProbeTailNonblankFaces.regular_sound hreg hu e hn
   refine ⟨Tile.Construction.Prefix.PrefixReader.tileOf r, ?_⟩
   rw [← indexedIncoming_eq_incomingTiles refP5 Tile.Construction.Chain.Chain.idx
-    Tile.Construction.Native.ProbeTailLawU.idx_checkRef (Tile.Construction.Prefix.PrefixReader.tileOf u.2) e]
-  change Tile.Construction.Prefix.Q6serGen.stock.tileAt (N := Tile.Construction.Prefix.Q6serGen.labelCount) r ∈
+    Tile.Construction.Native.ProbeTailLawU.idx_checkRef
+        (Tile.Construction.Prefix.PrefixReader.tileOf u.2) e]
+  change Tile.Construction.Prefix.Q6serGen.stock.tileAt
+      (N := Tile.Construction.Prefix.Q6serGen.labelCount) r ∈
     indexedIncoming refP5
-      (Tile.Construction.Prefix.Q6serGen.stock.portIndex (N := Tile.Construction.Prefix.Q6serGen.labelCount))
-      (Tile.Construction.Prefix.Q6serGen.stock.tileAt (N := Tile.Construction.Prefix.Q6serGen.labelCount) u.2) e
+      (Tile.Construction.Prefix.Q6serGen.stock.portIndex
+          (N := Tile.Construction.Prefix.Q6serGen.labelCount))
+      (Tile.Construction.Prefix.Q6serGen.stock.tileAt (N :=
+          Tile.Construction.Prefix.Q6serGen.labelCount) u.2) e
   rw [Tile.Checker.TreeStock.Stock.indexedIncoming_tileAt refP5
     Tile.Construction.Native.ProbeTailLawU.refP5_glue Tile.Construction.Prefix.Q6serGen.stock_ok]
   exact List.mem_toFinset.mpr (List.mem_map_of_mem hr)

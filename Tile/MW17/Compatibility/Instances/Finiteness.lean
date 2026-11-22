@@ -14,7 +14,8 @@ Fresh bodies may not refer to their own native instance. -/
 namespace MW17.Compatibility.Instances
 open Lean Elab Command Meta
 
-def assertFinitenessInstance (native fresh : Name) (binders : List BinderInfo) : CommandElabM Unit := do
+def assertFinitenessInstance (native fresh : Name) (binders : List BinderInfo) :
+    CommandElabM Unit := do
   let state := instanceExtension.getState (← getEnv)
   let some n := state.instanceNames.find? native | throwError "native instance is not registered"
   let some f := state.instanceNames.find? fresh | throwError "literal instance is not registered"
@@ -24,7 +25,8 @@ def assertFinitenessInstance (native fresh : Name) (binders : List BinderInfo) :
   let .local := f.attrKind | throwError "comparison instance escaped local scope"
   let .defnInfo ni ← getConstInfo native | throwError "expected native instance definition"
   let .defnInfo fi ← getConstInfo fresh | throwError "expected literal instance definition"
-  unless ni.levelParams.isEmpty && fi.levelParams.isEmpty && ni.safety == .safe && fi.safety == .safe do
+  unless ni.levelParams.isEmpty && fi.levelParams.isEmpty && ni.safety == .safe &&
+      fi.safety == .safe do
     throwError "instance universe arity or safety differs"
   let rec spine : Expr → List BinderInfo
     | .forallE _ _ b bi => bi :: spine b
@@ -42,7 +44,8 @@ local instance mw17Literal_instFintype : Fintype AxisSign where
   elems := {negative, positive}
   complete s := by cases s <;> simp
 
-run_cmd _root_.MW17.Compatibility.Instances.assertFinitenessInstance ``Tile.Geometry.AxisSign.instFintype ``Tile.Geometry.AxisSign.mw17Literal_instFintype []
+run_cmd _root_.MW17.Compatibility.Instances.assertFinitenessInstance
+            ``Tile.Geometry.AxisSign.instFintype ``Tile.Geometry.AxisSign.mw17Literal_instFintype []
 
 theorem mw17Literal_instFintype_type :
     (literal_const_type% @Tile.Geometry.AxisSign.instFintype) =
@@ -58,7 +61,9 @@ section
 local instance mw17Literal_instFintype {d : ℕ} : Fintype (Direction d) :=
   Fintype.ofEquiv (Fin d × AxisSign) equivProd.symm
 
-run_cmd _root_.MW17.Compatibility.Instances.assertFinitenessInstance ``Tile.Geometry.Direction.instFintype ``Tile.Geometry.Direction.mw17Literal_instFintype [.implicit]
+run_cmd _root_.MW17.Compatibility.Instances.assertFinitenessInstance
+            ``Tile.Geometry.Direction.instFintype ``Tile.Geometry.Direction.mw17Literal_instFintype
+            [.implicit]
 
 theorem mw17Literal_instFintype_type :
     (literal_const_type% @Tile.Geometry.Direction.instFintype) =

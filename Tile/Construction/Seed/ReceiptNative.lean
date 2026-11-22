@@ -241,11 +241,12 @@ def framedEntry (k : Fin 4) (a : Entry) : Tile3 String :=
 def gateE : Entry :=
   ⟨-1, 18, 0, 0, 0, 0, 0, 111, 269, true, 6, false⟩
 
-/-! Each entry sits at a fixed template position (`Tile.Construction.Seed.MacroSeedBranch.gateIdx`, `markerIdx`,
-`keyIdx`); the check reads that one position. -/
+/-! Each entry sits at a fixed template position (`Tile.Construction.Seed.MacroSeedBranch.gateIdx`,
+`markerIdx`, `keyIdx`); the check reads that one position. -/
 
 theorem gateE_at : ∀ b l : Bool,
-    (branchTemplates b true l)[Tile.Construction.Seed.MacroSeedBranch.gateIdx b l]? = some gateE := by decide +kernel
+    (branchTemplates b true l)[Tile.Construction.Seed.MacroSeedBranch.gateIdx b l]? =
+        some gateE := by decide +kernel
 
 theorem gateE_mem (b l : Bool) : gateE ∈ branchTemplates b true l :=
   List.mem_of_getElem? (gateE_at b l)

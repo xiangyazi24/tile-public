@@ -149,8 +149,10 @@ namespace Tile.Construction.Passes.Fup.ZeroStopCover
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
 open Tile.Checker.TreeStock (pos)
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
 open Tile.Construction.Passes.Out.OutgoingSource
 
 noncomputable section
@@ -280,7 +282,8 @@ theorem fupZero_stop_cover {raw : RawSkeleton history} {N : Nat}
     change (root.fupFrame 0).place (pos (-1) 8 4) ∈
       final.source.moves.map (fun m => final.source.frame.place m.1)
     rw [hpiece]
-    exact Tile.Construction.Passes.Fup.ZeroStopGeometry.fupZero_stop_return_mem root phase exit key hphase
+    exact Tile.Construction.Passes.Fup.ZeroStopGeometry.fupZero_stop_return_mem root phase exit key
+        hphase
   obtain ⟨a, haN, writer, hle, hreg, hsource, hsite⟩ :=
     Tile.Construction.Passes.Cbp.NonzeroCbpReturnCover.completed_dispatch_return_writer
       T terminal (hc ▸ ht) final hregistered root phase exit key hpiece hlast

@@ -12,8 +12,10 @@ set_option autoImplicit false
 namespace Tile.Construction.Select.EntryRecipeCover
 open Tile.ATAM Tile.Geometry Tile.Simulation
 open Tile.Checker.TreeStock (pos)
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
 open Tile.Construction.Passes.Out.OutgoingSource
 noncomputable section
 
@@ -121,7 +123,8 @@ theorem select_entry_cover {raw : RawSkeleton history} {N : Nat}
   cases kind : ((needs hcode hseed
       (.select ⟨after.word,after.side,after.odd,after.frame,after.frame_eq⟩)).get i).kind with
   | read column bit =>
-    exact Tile.Construction.Select.ReadCover.select_read_branch T c hc reg hedge after choice registered entry i
+    exact Tile.Construction.Select.ReadCover.select_read_branch T c hc reg hedge after choice
+        registered entry i
       column bit kind
   | exit column final =>
     exact Tile.Construction.Select.ExitCapCover.select_exit_cap_branch T c hc reg hedge after choice
@@ -130,7 +133,8 @@ theorem select_entry_cover {raw : RawSkeleton history} {N : Nat}
     exact Tile.Construction.Select.ExitCapCover.select_exit_cap_branch T c hc reg hedge after choice
       registered entry i (by rw [kind]; trivial)
   | stop =>
-    exact Tile.Construction.Select.StopCover.select_stop_branch T c hc reg hedge after choice registered entry i kind
+    exact Tile.Construction.Select.StopCover.select_stop_branch T c hc reg hedge after choice
+        registered entry i kind
   | parent => exact select_parent_branch T c hc reg hedge after choice registered entry i kind
   | cut =>
     have member := List.get_mem (needs hcode hseed
@@ -153,7 +157,8 @@ theorem select_family_cover {raw : RawSkeleton history} {N : Nat}
       ((needs hcode hseed (.select data)).get i)) := by
   cases registered : reg.source with
   | selectStation after choice =>
-    have hd : (⟨after.word,after.side,after.odd,after.frame,after.frame_eq⟩ : SelectStage)=data := by
+    have hd : (⟨after.word,after.side,after.odd,after.frame,after.frame_eq⟩ :
+        SelectStage)=data := by
       simpa only [registered,stage,Option.some.injEq,Stage.select.injEq] using hstage
     subst data
     exact select_entry_cover T c hc reg hedge after choice registered entry i

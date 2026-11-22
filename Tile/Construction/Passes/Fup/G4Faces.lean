@@ -33,23 +33,24 @@ import all Init.GetElem
 /-!
 # G4 step 2: where launches and LU inputs sit, and the row shift in the consumers' form
 
-`Tile.Construction.Passes.Fup.G4Rows.bucketG_shift` shifts a bucket along the passes unless a pass-`0` launch face hands the code over.
-The two designed exceptions of `PassDriverFupRowShift.rowShift_census` come from where the two special labels
-sit in the templates:
+`Tile.Construction.Passes.Fup.G4Rows.bucketG_shift` shifts a bucket along the passes unless a
+pass-`0` launch face hands the code over. The two designed exceptions of
+`PassDriverFupRowShift.rowShift_census` come from where the two special labels sit in the templates:
 
-* a **launch** label sits only on the `zp` face (face `5`) of the head's last tile, templates `432` (even) and
-  `875` (odd) (`launch_face`);
-* an **LU input** (`luLab q`, `rdr q idS (lo false 3)`) sits on a `zm` face (face `4`) only at the LU tile,
-  templates `0` and `433` (`lu_face`).
+* a **launch** label sits only on the `zp` face (face `5`) of the head's last tile, templates `432`
+  (even) and `875` (odd) (`launch_face`);
+* an **LU input** (`luLab q`, `rdr q idS (lo false 3)`) sits on a `zm` face (face `4`) only at the
+  LU tile, templates `0` and `433` (`lu_face`).
 
-Both are read from the pieces, one parameter-free piece at a time: `checkIdx Q k piece` checks every tile of the
-piece with its template index `k + m` (`ck_*`, six pieces: station `0`, station `1`'s bit-dependent tiles and
-the route, per parity), and `checkIdx_append` joins them by the piece lengths (`Tile.Construction.Passes.Fup.G4Length`), so `templates0`
-is never evaluated as a whole.
+Both are read from the pieces, one parameter-free piece at a time: `checkIdx Q k piece` checks every
+tile of the piece with its template index `k + m` (`ck_*`, six pieces: station `0`, station `1`'s
+bit-dependent tiles and the route, per parity), and `checkIdx_append` joins them by the piece
+lengths (`Tile.Construction.Passes.Fup.G4Length`), so `templates0` is never evaluated as a whole.
 
-`rowShiftG_census` is `PassDriverFupRowShift.rowShift_census` on the encoded stock (face index `i`, receivers
-`recvG`): for `j ≤ 7`, or `j ≤ 8` off the head's last tile, every face of a pass-`0` row keeps its receivers
-shifted by `876 j`, except the LU tile's `zm` face (`launchZmB`).  Plain file, not imported by `Tile`.
+`rowShiftG_census` is `PassDriverFupRowShift.rowShift_census` on the encoded stock (face index `i`,
+receivers `recvG`): for `j ≤ 7`, or `j ≤ 8` off the head's last tile, every face of a pass-`0` row
+keeps its receivers shifted by `876 j`, except the LU tile's `zm` face (`launchZmB`).  Plain file,
+not imported by `Tile`.
 -/
 
 set_option autoImplicit false
@@ -61,9 +62,11 @@ open Tile.Construction.Passes.Lift.Lift1J (Parity)
 open Tile.Construction.Passes.Fup.TemplateTables (FLab)
 open Tile.Construction.Passes.Fup.TypedFamily (templates0 stationTiles routeTiles tileBitDep faces)
 open Tile.Construction.Passes.Fup.G4Codec (enc0 dec0 isLaunch enc0_spec)
-open Tile.Construction.Passes.Fup.G4Length (stationTiles_length stationL_length_even stationL_length_odd
+open Tile.Construction.Passes.Fup.G4Length (stationTiles_length stationL_length_even
+    stationL_length_odd
   stationBitDep_length_even stationBitDep_length_odd routeTiles_length)
-open Tile.Construction.Passes.Fup.G4Rows (tlab c0 c0_cases luLab codeG codeG_shift codeG_base bucketG
+open Tile.Construction.Passes.Fup.G4Rows (tlab c0 c0_cases luLab codeG codeG_shift codeG_base
+    bucketG
   bucketG_shift getD_of_lt tlab_occ enc0_lu_lt dec0_lu)
 
 /-! ## The template tiles, piece by piece -/
@@ -161,17 +164,19 @@ theorem okL_spec {k i : ℕ} {x : FLab} (h : okL k i x = true) (hl : isLaunch x 
   rw [hl] at h
   simpa using h
 
-theorem okU_spec {k : ℕ} {x : FLab} (h : okU k 4 x = true) (hx : isLU x = true) : k = 0 ∨ k = 433 := by
+theorem okU_spec {k : ℕ} {x : FLab} (h : okU k 4 x = true) (hx : isLU x = true) : k = 0 ∨ k =
+    433 := by
   unfold okU at h
   rw [hx] at h
   simpa using h
 
 /-! One decide per parameter-free piece (offsets `0, 142, 208 | 433, 579, 651`), each on the piece
-labelled at the identity transition (`Tile.Construction.Passes.Fup.IdentityTiles`, no transition table read), then
-transported to the installed piece by `stationTiles_eq` / `routeTiles_eq`. -/
+labelled at the identity transition (`Tile.Construction.Passes.Fup.IdentityTiles`, no transition
+table read), then transported to the installed piece by `stationTiles_eq` / `routeTiles_eq`. -/
 
 theorem idCk_e0 :
-    checkIdx Q 0 (Tile.Construction.Passes.Fup.IdentityTiles.idStationTiles .even false) = true := by
+    checkIdx Q 0 (Tile.Construction.Passes.Fup.IdentityTiles.idStationTiles .even false) =
+        true := by
   decide +kernel
 theorem idCk_e1 :
     checkIdx Q 142
@@ -182,7 +187,8 @@ theorem idCk_eR :
     checkIdx Q 208 (Tile.Construction.Passes.Fup.IdentityTiles.idRouteTiles .even) = true := by
   decide +kernel
 theorem idCk_o0 :
-    checkIdx Q 433 (Tile.Construction.Passes.Fup.IdentityTiles.idStationTiles .odd false) = true := by
+    checkIdx Q 433 (Tile.Construction.Passes.Fup.IdentityTiles.idStationTiles .odd false) =
+        true := by
   decide +kernel
 theorem idCk_o1 :
     checkIdx Q 579
@@ -246,7 +252,8 @@ theorem okFace_at (r i : ℕ) (hr : r < 876) (hi : i < 6) : okFace r i (tlab r i
   exact List.all_eq_true.mp hq i (List.mem_range.mpr hi)
 
 /-- **A launch sits only on face `5` of the head's last tile** (templates `432`, `875`). -/
-theorem launch_face (r i : ℕ) (hr : r < 876) (x : FLab) (ht : tlab r i = some x) (hl : isLaunch x = true) :
+theorem launch_face (r i : ℕ) (hr : r < 876) (x : FLab) (ht : tlab r i = some x)
+    (hl : isLaunch x = true) :
     i = 5 ∧ (r = 432 ∨ r = 875) := by
   have hlen : r < allT.length := by rw [allT_length]; exact hr
   have hi : i < 6 := by
@@ -260,7 +267,8 @@ theorem launch_face (r i : ℕ) (hr : r < 876) (x : FLab) (ht : tlab r i = some 
   exact okL_spec h.1 hl
 
 /-- **An LU input sits on a `zm` face only at the LU tile** (templates `0`, `433`). -/
-theorem lu_face (r : ℕ) (hr : r < 876) (q : Parity) (ht : tlab r 4 = some (luLab q)) : r = 0 ∨ r = 433 := by
+theorem lu_face (r : ℕ) (hr : r < 876) (q : Parity) (ht : tlab r 4 = some (luLab q)) : r = 0 ∨ r =
+    433 := by
   have h := okFace_at r 4 hr (by decide)
   rw [ht] at h
   simp only [okFace, Bool.and_eq_true] at h
@@ -304,10 +312,11 @@ theorem handover (r r' i : ℕ) (hr : r < 876) (hr' : r' < 876) (hu : c0 r i ≠
       have := enc0_lu_lt p.flip
       omega
 
-/-- **The row condition of every pass-`0` face** (`PassDriverFupRowShift.rowShift_census` on the encoded
-stock): the LU tile's `zm` face is the designed exception; the head's last `zp` face keeps its receivers
-before the last pass. -/
-theorem rowShiftG_census (j r : ℕ) (hr : r < 876) (hj : j ≤ 7 ∨ (j ≤ 8 ∧ r ≠ 432 ∧ r ≠ 875)) (i : ℕ) :
+/-- **The row condition of every pass-`0` face** (`PassDriverFupRowShift.rowShift_census` on the
+encoded stock): the LU tile's `zm` face is the designed exception; the head's last `zp` face keeps
+its receivers before the last pass. -/
+theorem rowShiftG_census (j r : ℕ) (hr : r < 876) (hj : j ≤ 7 ∨ (j ≤ 8 ∧ r ≠ 432 ∧ r ≠ 875))
+    (i : ℕ) :
     (i = 4 ∧ (r = 0 ∨ r = 433)) ∨ RowShiftG (876 * j) r i := by
   by_cases hex : i = 4 ∧ (r = 0 ∨ r = 433)
   · exact Or.inl hex

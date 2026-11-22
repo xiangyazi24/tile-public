@@ -67,8 +67,8 @@ variable {L : Type} [DecidableEq L] {platform : TilePlatform 3 L}
   {index : PlatformTileIndex platform} {code : CanonicalTargetCode 2} {hcode : code.Valid}
 
 /-- The affine seed layout implies the exact support predicate consumed by
-`Tile.Construction.Seed.MacroSeedDecode.seedFields_of_census`. Each occupied cell has the block index
-specified by its box, and that offset is zero or one signed coordinate step. -/
+`Tile.Construction.Seed.MacroSeedDecode.seedFields_of_census`. Each occupied cell has the block
+index specified by its box, and that offset is zero or one signed coordinate step. -/
 theorem seedSupport_of_layout {D : R5CodeData platform index code hcode}
     {slice : SliceEmbedding 2 3} {y₀ : Position 2}
     (h : SeedLayout D.n (slice.embed y₀) D.simulator) : SeedSupport D slice y₀ := by
@@ -82,7 +82,8 @@ theorem seedSupport_of_layout {D : R5CodeData platform index code hcode}
 seed block and its face neighbours, for every size and productive-side mask. -/
 theorem seedSupport_r5 (D : R5CodeData platform index code hcode) {y₀ : Position 2}
     {mask : Fin 4 → Bool} {words : Fin 4 → List Bool} {tidC : ℕ} {tid : Position 3 → ℕ}
-    (hprog : D.program.seed = Tile.Construction.Seed.MacroSeedProgram.r5SeedList D.n y₀ mask words tidC tid)
+    (hprog : D.program.seed = Tile.Construction.Seed.MacroSeedProgram.r5SeedList D.n y₀ mask words
+        tidC tid)
     (hlen : ∀ k, (words k).length = Tile.Construction.Model.Scale.wordLengthR5 D.n) :
     SeedSupport D Tile.Construction.Encoding.GridLayout.slice y₀ :=
   seedSupport_of_layout (Tile.Construction.Seed.MacroSeedProgram.seedLayout_r5 D hprog hlen)

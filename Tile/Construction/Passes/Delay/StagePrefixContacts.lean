@@ -43,12 +43,15 @@ private theorem reader_outside_boundary (b : Bool) (m n : Int)
 
 private theorem store_outside_boundary (p : Parity) (b w : Bool) (m n : Int)
     (hm : m = 0 ∨ m = 1) (hn : n = -1 ∨ n = 0 ∨ n = 1) :
-    ∀ r ∈ (nativeStorePositions p b w), ¬BoundaryRegion (Position.translate (pos (-32*m) (-17*n) 0) r) := by
-  rcases hm with rfl | rfl <;> rcases hn with rfl | rfl | rfl <;> cases p <;> cases b <;> cases w <;> decide
+    ∀ r ∈ (nativeStorePositions p b w), ¬BoundaryRegion
+        (Position.translate (pos (-32*m) (-17*n) 0) r) := by
+  rcases hm with rfl | rfl <;> rcases hn with
+                                  rfl | rfl | rfl <;> cases p <;> cases b <;> cases w <;> decide
 
 private theorem return_outside_boundary (p : Parity) (w : Bool) (m n : Int)
     (hm : m = 0 ∨ m = 1) (hn : n = -1 ∨ n = 0 ∨ n = 1) :
-    ∀ r ∈ (nativeReturnPositions p w), ¬BoundaryRegion (Position.translate (pos (-32*m) (-17*n) 0) r) := by
+    ∀ r ∈ (nativeReturnPositions p w), ¬BoundaryRegion
+        (Position.translate (pos (-32*m) (-17*n) 0) r) := by
   rcases hm with rfl | rfl <;> rcases hn with rfl | rfl | rfl <;> cases p <;> cases w <;> decide
 
 private theorem guide_outside_boundary  (m n : Int)

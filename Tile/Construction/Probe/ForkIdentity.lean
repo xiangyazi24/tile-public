@@ -108,8 +108,10 @@ set_option autoImplicit false
 namespace Tile.Construction.Probe.P5StructuralForkIdentity
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace
-open Tile.Construction.Prefix.ProbeState Tile.Construction.Prefix.ProbeReader Tile.Construction.Prefix.ProbeStation
-open Tile.Construction.FrameZero.ProbeSemantics Tile.Construction.Prefix.ProbeTailForkReplacementDesign
+open Tile.Construction.Prefix.ProbeState Tile.Construction.Prefix.ProbeReader
+open Tile.Construction.Prefix.ProbeStation
+open Tile.Construction.FrameZero.ProbeSemantics
+open Tile.Construction.Prefix.ProbeTailForkReplacementDesign
 
 /-- The terminal successor determines all six source faces, independently
 of the predecessor state or input bit. -/
@@ -144,7 +146,8 @@ theorem framed_terminal_gen_eq_oldFork (j : Fin 4)
     Tile.Construction.Frames.Frozen.tile j (Tile.Construction.FrameZero.Probe.stationFamily.gen i) =
       oldFork j i.1.1 := by
   change Tile.Construction.Frames.Frozen.tile j
-    (Tile.Construction.FrameZero.Probe.repair (Tile.Construction.Prefix.ProbeFamily.stringFamily.gen i)) = _
+    (Tile.Construction.FrameZero.Probe.repair (Tile.Construction.Prefix.ProbeFamily.stringFamily.gen
+        i)) = _
   rw [repair_terminal i hi, terminal_gen_physical i hi]
   rfl
 

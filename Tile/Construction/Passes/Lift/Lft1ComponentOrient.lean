@@ -10,14 +10,16 @@ import Tile.Construction.Passes.Delay.DepositLiftBoundary
 /-!
 # The LIFT_1 tiles are oriented
 
-Every tile of `Tile.Construction.Passes.Lift.Lft1Shear.lift1Family` (sheared stations and sheared keyed routes) is
-`OrientedBy RecvL` on its receiving face (`lift1_oriented`), the LIFT_1 relation is functional
-(`Tile.Construction.Passes.Lift.Lft1LabelDir.recvL_functional`) and frame-safe (`recvL_safe`).  With
-`Tile.Construction.Family.FOrientCore.framed` this is the within-LIFT_1 outgoing law in every frame: a bond of two
-framed LIFT_1 tiles off the first input face joins tiles of one frame, on the partner's input.
+Every tile of `Tile.Construction.Passes.Lift.Lft1Shear.lift1Family` (sheared stations and sheared
+keyed routes) is `OrientedBy RecvL` on its receiving face (`lift1_oriented`), the LIFT_1 relation is
+functional (`Tile.Construction.Passes.Lift.Lft1LabelDir.recvL_functional`) and frame-safe
+(`recvL_safe`).  With `Tile.Construction.Family.FOrientCore.framed` this is the within-LIFT_1
+outgoing law in every frame: a bond of two framed LIFT_1 tiles off the first input face joins tiles
+of one frame, on the partner's input.
 
 `lft_component_stock`: the LFT component of frame `j` is the frozen-frame image of
-`Tile.Construction.Passes.Lift.CopyFamily.lftFamily` (LIFT_1 together with the LIFT_2/LIFT_3 copy passes).
+`Tile.Construction.Passes.Lift.CopyFamily.lftFamily` (LIFT_1 together with the LIFT_2/LIFT_3 copy
+passes).
 
 No `sorry`, `axiom` or `native_decide`; no stock is enumerated.
 -/
@@ -70,20 +72,23 @@ theorem route_oriented (p : Parity) (k : RouteKey) (en : EntR) (hen : en ∈ all
     have hd := (recvR_in p k en hen).2
     have hil : inLabR en = l := by simp only [inLabR, hl, Option.getD_some]
     rw [hil] at hd
-    exact Or.inr ⟨p, k, l, Tile.Construction.Passes.Lift.SpellFaithful.allE_shallow en hen _ l hl, rfl, hd⟩
+    exact Or.inr ⟨p, k, l, Tile.Construction.Passes.Lift.SpellFaithful.allE_shallow en hen _ l hl,
+        rfl, hd⟩
   · intro e L h he
     change (en.t e).map (spellR p k) = some L at h
     obtain ⟨l, hl, rfl⟩ := Option.map_eq_some_iff.mp h
     have ho := face_outR p k en hen e (p, k, l)
       (by simp only [relabel, hl, Option.map_some, tagR]) he
-    refine Or.inr ⟨p, k, l, Tile.Construction.Passes.Lift.SpellFaithful.allE_shallow en hen _ l hl, rfl, ?_⟩
+    refine Or.inr ⟨p, k, l, Tile.Construction.Passes.Lift.SpellFaithful.allE_shallow en hen _ l hl,
+        rfl, ?_⟩
     rw [ho, Direction.opposite_opposite]
 
 /-! ## The LIFT_1 relation is functional and frame-safe -/
 
 theorem recvL_fun : Functional RecvL := fun _ _ _ h h' => recvL_functional h h'
 
-theorem keyed_fs (k : RouteKey) (base : String) : FrameSafe (Tile.Construction.Passes.Lift.Lft1Route.keyed k base) := by
+theorem keyed_fs (k : RouteKey) (base : String) : FrameSafe
+    (Tile.Construction.Passes.Lift.Lft1Route.keyed k base) := by
   unfold Tile.Construction.Passes.Lift.Lft1Route.keyed
   cases k <;> exact fs_append _ _ (by decide) (by decide)
 
@@ -106,13 +111,15 @@ theorem fs_snoc (x y : String) (c d : Char) (hy : y.toList = [d])
   intro h
   exact hc (Option.some.inj h)
 
-theorem launch_fs (p : Parity) (k : RouteKey) : FrameSafe (Tile.Construction.Passes.Lift.Lft1Route.nextLaunch p k) := by
+theorem launch_fs (p : Parity) (k : RouteKey) : FrameSafe
+    (Tile.Construction.Passes.Lift.Lft1Route.nextLaunch p k) := by
   unfold Tile.Construction.Passes.Lift.Lft1Route.nextLaunch
   cases k
   · exact fs_snoc _ _ '~' 'D' (by decide) (last_append _ _ _ (by decide)) (by decide)
   · exact fs_snoc _ _ '~' 'T' (by decide) (last_append _ _ _ (by decide)) (by decide)
 
-theorem route_fs (p : Parity) (k : RouteKey) (l : LR) (hl : Tile.Construction.Passes.Lift.SpellFaithful.Shallow l) :
+theorem route_fs (p : Parity) (k : RouteKey) (l : LR)
+    (hl : Tile.Construction.Passes.Lift.SpellFaithful.Shallow l) :
     FrameSafe (spellR p k l) := by
   cases l with
   | resetStart => exact Or.inl (Tile.Construction.Passes.Lift.Lft1LabelDir.rst_endsBr p k)
@@ -130,9 +137,12 @@ theorem recvL_safe : Safe RecvL := by
 
 theorem lft_component_stock (j : Fin 4) :
     (Tile.Construction.Passes.Delay.DepositLiftBoundary.lftComponent j).stock =
-      Tile.Construction.Passes.Lift.CopyFamily.lftFamily.stock.image (Tile.Construction.Frames.Frozen.tile j) := by
-  rw [Tile.Construction.Passes.Delay.DepositLiftBoundary.lftComponent, Tile.Construction.Family.Family.stock_lift, Tile.Construction.Family.Family.stock_frame,
-    Tile.Construction.Family.F0Four.lftTagged, Tile.Construction.Family.F0TaggedCore.plainTagged, Tile.Construction.Family.Family.stock_lift,
+      Tile.Construction.Passes.Lift.CopyFamily.lftFamily.stock.image
+          (Tile.Construction.Frames.Frozen.tile j) := by
+  rw [Tile.Construction.Passes.Delay.DepositLiftBoundary.lftComponent,
+      Tile.Construction.Family.Family.stock_lift, Tile.Construction.Family.Family.stock_frame,
+    Tile.Construction.Family.F0Four.lftTagged, Tile.Construction.Family.F0TaggedCore.plainTagged,
+        Tile.Construction.Family.Family.stock_lift,
     Finset.image_image, Finset.image_image]
   apply Finset.image_congr
   intro t _

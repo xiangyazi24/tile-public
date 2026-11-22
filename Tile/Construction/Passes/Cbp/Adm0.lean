@@ -16,12 +16,18 @@ open Tile.Construction.Prefix.DecoderWitness Tile.Construction.Prefix.Source
 universe u
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 
 namespace SourceMaterial
@@ -76,7 +82,8 @@ def strip (word : WordVersion) (frame : NativeFrame) : List Need :=
         (Tile.Construction.Passes.Delay.Driver.readGuard (word.bits.get column)))⟩,
      ⟨.exit column.val (decide (column.val+1 = word.bits.length)),
       frame.place (Position.translate (columnOrigin word.bits.length column.val)
-        (Tile.Construction.Passes.Delay.Driver.exitGuard (decide (column.val+1 = word.bits.length))))⟩]) ++
+        (Tile.Construction.Passes.Delay.Driver.exitGuard (decide
+            (column.val+1 = word.bits.length))))⟩]) ++
   [⟨.cap,frame.place (Position.translate (columnOrigin word.bits.length (word.bits.length-1))
       (Tile.Checker.TreeStock.pos 31 1 1))⟩,
    ⟨.stop,frame.place (Tile.Checker.TreeStock.pos (-1) 8 4)⟩,
@@ -89,7 +96,8 @@ writer in the current PROBE row. -/
 def resetSites {code : CanonicalTargetCode 2} (context : ReceiverContext code)
     (row : Fin context.height) : List (Position 3) :=
   let n := (Tile.Construction.Probe.RowFrame.probeTail context.fields.ds row.val).length
-  let offset := Tile.Construction.Probe.RowFrame.rowOffset context.C context.M context.fields.ds row.val
+  let offset := Tile.Construction.Probe.RowFrame.rowOffset context.C context.M context.fields.ds
+      row.val
   ((Tile.Checker.TreeStock.pos 31 1 0) ::
     ((List.range (n+1)).map (fun column => Position.translate
       (Tile.Checker.TreeStock.pos (-32*(column : Int)) 0 0)
@@ -103,19 +111,24 @@ reserve, completion, or generic occupied-site predicate is part of this data. -/
 @[irreducible] def receiverNeeds {code : CanonicalTargetCode 2} (hcode : code.Valid)
     (hseed : code.seed.length = 1) (context : ReceiverContext code) :
     ReceiverPhase context → List Need
-  | .q6 => ((Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.entryOcc context.C context.M context.fields).toList.map
+  | .q6 => ((Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.entryOcc context.C context.M
+      context.fields).toList.map
       (fun point => ⟨.cut,context.place point⟩))
   | .chain => ((Tile.Construction.Chain.Chain.blockerSet context.C context.M).toList.map
       (fun point => ⟨.cut,context.place point⟩))
   | .probe row =>
-      (((Tile.Construction.Prefix.ProbeTailDrivers.rowDriverS context.side context.C context.M context.fields.ds row.val).cutOccupied Tile.Construction.Prefix.ProbeState.State.head true
+      (((Tile.Construction.Prefix.ProbeTailDrivers.rowDriverS context.side context.C context.M
+          context.fields.ds row.val).cutOccupied Tile.Construction.Prefix.ProbeState.State.head true
           (Tile.Construction.Probe.RowFrame.probeTail context.fields.ds row.val)).toList.map
         (fun point => ⟨.cut,context.place point⟩))
   | .reset row => (resetSites context row).map (fun point => ⟨.cut,point⟩)
-  | .ret => (Tile.Construction.Return.WinnerReturnForced.blockers context.retWidth context.height).map
-      (fun cell => ⟨.cut,(context.retFrame hcode hseed).ρ (Tile.Checker.TreeStock.pos cell.1 cell.2.1 cell.2.2)⟩)
+  | .ret => (Tile.Construction.Return.WinnerReturnForced.blockers context.retWidth
+              context.height).map
+      (fun cell => ⟨.cut,(context.retFrame hcode hseed).ρ
+          (Tile.Checker.TreeStock.pos cell.1 cell.2.1 cell.2.2)⟩)
   | .cd => (Tile.Construction.Return.CdNativeJ.blockersL context.cdWidth).map
-      (fun point => ⟨.cut,context.cdPlace hcode hseed (Tile.Construction.Passes.Out.BtermLiftJ.P point)⟩)
+      (fun point => ⟨.cut,context.cdPlace hcode hseed (Tile.Construction.Passes.Out.BtermLiftJ.P
+          point)⟩)
 
 @[irreducible] def needs {code : CanonicalTargetCode 2} (hcode : code.Valid)
     (hseed : code.seed.length = 1) : Stage code → List Need
@@ -172,7 +185,8 @@ def receiverChainPieces {code : CanonicalTargetCode 2} (context : ReceiverContex
     List (Tile.Construction.Prefix.Q6serGen.CKind × Int) :=
   (.P,(context.C : Int)+2) :: (.F,(context.C : Int)+1) ::
     (Tile.Construction.Chain.Chain.mtail context.C ++
-      (Tile.Construction.Chain.Chain.qtail 2 context.C ++ Tile.Construction.Chain.Chain.wtail context.C context.M))
+      (Tile.Construction.Chain.Chain.qtail 2 context.C ++
+          Tile.Construction.Chain.Chain.wtail context.C context.M))
 
 /-- A particular source component and ordinal of the actual flattened
 CHAIN. Both the global occurrence index and its complete framed move are
@@ -182,9 +196,11 @@ def chainPieceWriter {code : CanonicalTargetCode 2} (context : ReceiverContext c
     (index : Fin context.chainMoves.length) : Prop :=
   ∃ before after : List (Tile.Construction.Prefix.Q6serGen.CKind × Int),
     receiverChainPieces context = before ++ (kind,column) :: after ∧
-    index.val = (Tile.Construction.Prefix.ProbeTailDrivers.routeS context.side before).length + ordinal ∧
+    index.val = (Tile.Construction.Prefix.ProbeTailDrivers.routeS context.side before).length +
+        ordinal ∧
     ∃ move : StringMove,
-      (Tile.Construction.Prefix.ProbeTailDrivers.pmS context.side (kind,column))[ordinal]? = some move ∧
+      (Tile.Construction.Prefix.ProbeTailDrivers.pmS context.side (kind,column))[ordinal]? =
+          some move ∧
       context.chainMoves.get index = (context.place move.1,move.2)
 
 /-- The complete odd native store returnPort of the actual Q6 transition.
@@ -195,9 +211,11 @@ def selectStoreMove {code : CanonicalTargetCode 2} (context : ReceiverContext co
   let state := q6StateBefore context.original.bits column.val
   let bit := context.original.bits.get column
   let move := Tile.Construction.Prefix.StoreRoute.terminalCell state bit .returnPort
-  let offset := stationOrigin Tile.Construction.Prefix.PrefixReader.q6serDriver context.original.bits.length column.val
+  let offset := stationOrigin Tile.Construction.Prefix.PrefixReader.q6serDriver
+      context.original.bits.length column.val
   (context.place (Position.translate offset move.1),
-    Tile.Construction.Frames.Frozen.tile context.turn (Tile.Construction.Prefix.Spelling.physicalSpell move.2))
+    Tile.Construction.Frames.Frozen.tile context.turn
+        (Tile.Construction.Prefix.Spelling.physicalSpell move.2))
 
 /-- Every demanded SELECT guard has its literal earlier source writer:
 Q6 normalized store for a read, M27 for a nonfinal exit, F25 for both the
@@ -233,19 +251,24 @@ theorem selectStoreMove_mem {code : CanonicalTargetCode 2} (context : ReceiverCo
   let bit := context.original.bits.get column
   have terminal : Tile.Construction.Prefix.StoreRoute.terminalCell state bit .returnPort ∈
       (Tile.Construction.Prefix.StationShift.shiftedStorePiece true state bit).map
-        (fun move => (move.1,Tile.Construction.Prefix.Station.nativeStoreTile true state bit move.1 move.2)) := by
+        (fun move => (move.1,Tile.Construction.Prefix.Station.nativeStoreTile true state bit move.1
+                        move.2)) := by
     rw [Tile.Construction.Prefix.StoreSchedule.store_source_schedule]
     have listed : Tile.Construction.Prefix.StoreRoute.terminalCell state bit .returnPort ∈
-        Tile.Construction.Prefix.StoreSchedule.terminalRoles.map (Tile.Construction.Prefix.StoreRoute.terminalCell state bit) :=
-      List.mem_map.mpr ⟨.returnPort,by simp [Tile.Construction.Prefix.StoreSchedule.terminalRoles],rfl⟩
+        Tile.Construction.Prefix.StoreSchedule.terminalRoles.map
+            (Tile.Construction.Prefix.StoreRoute.terminalCell state bit) :=
+      List.mem_map.mpr ⟨.returnPort,by simp [Tile.Construction.Prefix.StoreSchedule.terminalRoles],
+          rfl⟩
     simp only [List.mem_append]
     tauto
   have station : Tile.Construction.Prefix.StoreRoute.terminalCell state bit .returnPort ∈
       Tile.Construction.Prefix.Station.stationPiece true state bit := by
-    simp only [Tile.Construction.Prefix.Station.stationPiece,Tile.Construction.Prefix.Station.nativePiece,List.mem_append]
+    simp only [Tile.Construction.Prefix.Station.stationPiece,
+        Tile.Construction.Prefix.Station.nativePiece,List.mem_append]
     tauto
   have spelled : ((Tile.Construction.Prefix.StoreRoute.terminalCell state bit .returnPort).1,
-      Tile.Construction.Prefix.Spelling.physicalSpell (Tile.Construction.Prefix.StoreRoute.terminalCell state bit .returnPort).2) ∈
+      Tile.Construction.Prefix.Spelling.physicalSpell
+          (Tile.Construction.Prefix.StoreRoute.terminalCell state bit .returnPort).2) ∈
       q6SourcePiece true state bit := by
     simp only [q6SourcePiece,↓reduceIte]
     exact List.mem_map.mpr ⟨_,station,rfl⟩
@@ -258,7 +281,8 @@ height 17/19, before the existing source origin and lane frame. -/
 theorem selectStoreMove_position {code : CanonicalTargetCode 2} (context : ReceiverContext code)
     (column : Fin context.original.bits.length) :
     (selectStoreMove context column).1 = context.place
-      (Position.translate (stationOrigin Tile.Construction.Prefix.PrefixReader.q6serDriver context.original.bits.length column.val)
+      (Position.translate (stationOrigin Tile.Construction.Prefix.PrefixReader.q6serDriver
+          context.original.bits.length column.val)
         (Tile.Checker.TreeStock.pos 2
           (if (Tile.Construction.Prefix.Transition.step
             (q6StateBefore context.original.bits column.val)
@@ -337,7 +361,8 @@ inductive Recipe (code : CanonicalTargetCode 2) (hcode : code.Valid)
       (site : writer.move.1 = need.position) : Recipe code hcode hseed (.select data) need
   | incoming (context : ReceiverContext code) (phase : ReceiverPhase context) (need : Need)
       (allowed : IncomingNeed context phase need) (gate writer : Occurrence)
-      (target : gate.source.handoff gate.frame = some (.q6 context.original true context.firstFrame))
+      (target : gate.source.handoff gate.frame = some (.q6 context.original true
+          context.firstFrame))
       (last : gate.index.val+1 = (gate.source.moves gate.frame.turn).length)
       (gateRef : context.gate = gate.ref) (sameSource : writer.source.context = gate.source.context)
       (frame : writer.frame = gate.frame) (site : writer.position = need.position) :
@@ -346,7 +371,8 @@ inductive Recipe (code : CanonicalTargetCode 2) (hcode : code.Valid)
       (allowed : IncomingNeed context phase need) (anchor : SeedQ6Anchor code hcode hseed)
       (word : context.original = seedQ6Word code hcode hseed anchor.branch)
       (receiver : context.receiver = seedQ6Receiver code hseed anchor.branch)
-      (side : context.side = Tile.Construction.Model.ServiceInstallLayout.opp (Tile.Construction.Seed.MacroSeedLane.sideIdx anchor.branch))
+      (side : context.side = Tile.Construction.Model.ServiceInstallLayout.opp
+          (Tile.Construction.Seed.MacroSeedLane.sideIdx anchor.branch))
       (frame : context.firstFrame = seedQ6FirstFrame code hseed anchor.branch)
       (gate : context.gate = .seed (seedQ6GatePosition code hseed anchor.branch))
       (tile : TileType 3 (GluePort String))
@@ -369,15 +395,18 @@ inductive Recipe (code : CanonicalTargetCode 2) (hcode : code.Valid)
       (live : root.fanFinalState = .done) (bay : Fin 3)
       (source : gate.source = .fanGate root live bay)
       (word : context.word = root.bayWord bay gate.parent)
-      (kind : context.kind = .out root.side (!root.fanParity)) (nativeFrame : frame = root.bayFrame bay)
+      (kind : context.kind = .out root.side (!root.fanParity))
+          (nativeFrame : frame = root.bayFrame bay)
       (allowed : FanWriter root writer.source) (site : writer.position = need.position) :
       Recipe code hcode hseed (.outgoing context frame) need
   | outgoing (context : RunContext) (frame : NativeFrame) (need : Need)
       (gate writer : Occurrence)
       (target : gate.source.handoff gate.frame = some (.outgoing context frame))
       (last : gate.index.val+1 = (gate.source.moves gate.frame.turn).length)
-      (sameSource : writer.source.context = gate.source.context) (sameFrame : writer.frame = gate.frame)
-      (site : writer.position = need.position) : Recipe code hcode hseed (.outgoing context frame) need
+      (sameSource : writer.source.context = gate.source.context)
+          (sameFrame : writer.frame = gate.frame)
+      (site : writer.position = need.position) : Recipe code hcode hseed (.outgoing context frame)
+          need
   | delayFinal (context : RunContext) (frame : NativeFrame) (need : Need)
       (gate writer : Occurrence) (run : DelayRun)
       (deposit : ∃ phase bit first final, run.key = .deposit phase bit first final)
@@ -385,8 +414,10 @@ inductive Recipe (code : CanonicalTargetCode 2) (hcode : code.Valid)
       (target : gate.source.handoff gate.frame = some (.outgoing context frame))
       (last : gate.index.val+1 = (gate.source.moves gate.frame.turn).length)
       (allowed : DelayWriter run writer.source)
-      (writerFrame : ∃ old : DelayRun, writer.source.context.kind = .delay old ∧ writer.frame = old.frame)
-      (site : writer.position = need.position) : Recipe code hcode hseed (.outgoing context frame) need
+      (writerFrame : ∃ old : DelayRun, writer.source.context.kind = .delay old ∧ writer.frame =
+          old.frame)
+      (site : writer.position = need.position) : Recipe code hcode hseed (.outgoing context frame)
+          need
 
 /-- The writer is the exact constructor selected by the recipe. A native
 seed atom is represented separately and has its literal full seed lookup. -/
@@ -418,7 +449,8 @@ def IsEntry {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.se
     AuthSource code hcode hseed → Prop
   | .receiver _ (.q6 column index) => column.val = 0 ∧ index.val = 0
   | .receiver _ (.chain index) | .receiver _ (.probe _ index)
-  | .receiver _ (.reset _ index) | .receiver _ (.ret index) | .receiver _ (.cd index) => index.val = 0
+  | .receiver _ (.reset _ index) | .receiver _ (.ret
+                                      index) | .receiver _ (.cd index) => index.val = 0
   | .receiver _ (.apex _) | .receiver _ .claim => False
   | .selectStation role _ => role.column.val = 0 ∧ role.slot.val = 0
   | .selectReturn .. => False
@@ -475,7 +507,8 @@ structure EntryMaterial {code : CanonicalTargetCode 2} {hcode : code.Valid}
   at_or_before : history.rank entry ≤ history.rank child
   recipe : ∀ index : Fin (needs hcode hseed target).length,
     Recipe code hcode hseed target ((needs hcode hseed target).get index)
-  realized : ∀ index, Realized ancestry entry (ancestry.registration child).source.owner (recipe index)
+  realized : ∀ index, Realized ancestry entry (ancestry.registration child).source.owner
+      (recipe index)
 
 /-- The joint producer supplies these finite actual cuts for every source
 stage which has occurred. This is certificate data; its existence theorem
@@ -508,7 +541,8 @@ have undecoded receiver-owned material. M3 §§1 and 4.3. -/
 structure LineageCertificate (code : CanonicalTargetCode 2) (hcode : code.Valid)
     (hseed : code.seed.length = 1) (source : (simulator code hcode hseed).State)
     (alpha : (code.system hcode).State) extends SourceCertificate code hcode hseed source where
-  decode_eq : (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice source.1 = alpha.1
+  decode_eq : (representation code hcode hseed).represented
+      Tile.Construction.Encoding.GridLayout.slice source.1 = alpha.1
   owner_decoded : ∀ child : history.NonseedOccurrence,
     ∃ tile, alpha.1 (ancestry.registration child).source.owner = some tile
 
@@ -626,7 +660,8 @@ def Realized {code : CanonicalTargetCode 2} {hcode : code.Valid}
   List.Forall₂ (SourceTransport.Source f) recipe.auxiliary nextRecipe.auxiliary ∧
   (∀ oldSource (oldWriter : recipe.writer = some oldSource)
     newSource (newWriter : nextRecipe.writer = some newSource),
-    Registered f occurrence (before.writer oldSource oldWriter) (after.writer newSource newWriter)) ∧
+    Registered f occurrence (before.writer oldSource oldWriter)
+        (after.writer newSource newWriter)) ∧
   ∀ oldSource (oldMember : oldSource ∈ recipe.auxiliary),
     ∃ (newSource : AuthSource code hcode hseed) (newMember : newSource ∈ nextRecipe.auxiliary),
       Registered f occurrence (before.auxiliary oldSource oldMember)
@@ -668,7 +703,8 @@ structure SourceEmbedding {code : CanonicalTargetCode 2} {hcode : code.Valid}
     (after : SourceCertificate code hcode hseed last) where
   history : before.history.Embedding after.history
   occurrence : before.history.NonseedOccurrence → after.history.NonseedOccurrence
-  rank_eq : ∀ child, after.history.rank (occurrence child) = history.rankMap (before.history.rank child)
+  rank_eq : ∀ child, after.history.rank (occurrence child) =
+      history.rankMap (before.history.rank child)
   node_eq : ∀ child, after.history.placement (occurrence child) = before.history.placement child
   alias_eq : ∀ child,
     (after.raw.sourceAlias (occurrence child)).val = (before.raw.sourceAlias child).val
@@ -761,7 +797,8 @@ theorem LineageCertificate.typed {code : CanonicalTargetCode 2} {hcode : code.Va
     {alpha : (code.system hcode).State}
     (certificate : LineageCertificate code hcode hseed source alpha) :
     (simulator code hcode hseed).Producible source ∧
-      (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice source.1 = alpha.1 :=
+      (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice
+          source.1 = alpha.1 :=
   ⟨certificate.history.producible,certificate.decode_eq⟩
 
 /-- M1/M2 §4.2 and M3 §4.2's joint chronological producer. It CHOOSES
@@ -787,7 +824,8 @@ def CleanAndRootOwnership (code : CanonicalTargetCode 2) (hcode : code.Valid)
     (_materials : SourceMaterial.AuthenticatedMaterials ancestry),
     DecoderRootOwnership history ancestry.registration ∧
       ((simulator code hcode hseed).FiniteProduces (simulator code hcode hseed).seedState source →
-        (representation code hcode hseed).MapsCleanly Tile.Construction.Encoding.GridLayout.slice source.1)
+        (representation code hcode hseed).MapsCleanly Tile.Construction.Encoding.GridLayout.slice
+            source.1)
 
 /-- M3 §4.3: extend the GIVEN certificate along an arbitrary actual relative
 production, preserving its old records with dependency rescheduling. The

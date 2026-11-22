@@ -11,18 +11,19 @@ import Lean.Elab.Tactic
 /-!
 # Family `f` against the four private CHAIN heads: the stem predicate and its leaf tactic
 
-`chainHeads` (`Tile.Construction.Family.ProbeTailChainPrivateClass`) are the four private namespaces of the odd CHAIN
-script: working reset, periodic return, direct return and the odd seal.  All four begin with
-`c43-r1-Q6SE`.  Every face label of the five F components begins with one of six coarse roots
-(`fRoots`): `c43-r1-north[`, `c43-r1-guide-`, `c43-r1-edge[`, `c43-r1-reset-`, `c43-r1-shear[`
+`chainHeads` (`Tile.Construction.Family.ProbeTailChainPrivateClass`) are the four private namespaces
+of the odd CHAIN script: working reset, periodic return, direct return and the odd seal.  All four
+begin with `c43-r1-Q6SE`.  Every face label of the five F components begins with one of six coarse
+roots (`fRoots`): `c43-r1-north[`, `c43-r1-guide-`, `c43-r1-edge[`, `c43-r1-reset-`, `c43-r1-shear[`
 and the unused excursion literal; each root is prefix-incomparable with every CHAIN head
 (`sep_0` .. `sep_5`, literal comparisons).
 
 `Stem ℓ`: `ℓ` begins with a literal separated from every CHAIN head.  This is exactly
-`Tile.Construction.Family.ProbeTailFSourceTransport.SepStem chainHeads` (`stem_sepStem`).  The leaf tactic
-`fc_stem_lit` closes `Pre "literal"` by looking up a root of the literal in the elaborator and
-emitting one decided prefix fact.  The component walks (`Tile.Construction.Family.FChainTrv`, `…Tdm`, `…Tdn`)
-follow the structural walks of `Tile.Construction.Family.OwnedFamFTrv`/`Tdm`/`Tdn` with this predicate.
+`Tile.Construction.Family.ProbeTailFSourceTransport.SepStem chainHeads` (`stem_sepStem`).  The leaf
+tactic `fc_stem_lit` closes `Pre "literal"` by looking up a root of the literal in the elaborator
+and emitting one decided prefix fact.  The component walks (`Tile.Construction.Family.FChainTrv`,
+`…Tdm`, `…Tdn`) follow the structural walks of `Tile.Construction.Family.OwnedFamFTrv`/`Tdm`/`Tdn`
+with this predicate.
 
 No `sorry`, `axiom` or `native_decide`; no stock or generated table is inspected.
 -/

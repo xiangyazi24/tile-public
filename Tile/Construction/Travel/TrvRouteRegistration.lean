@@ -28,8 +28,10 @@ theorem native_moves (p : Parity) (k : Key) (m : Nat) :
     Tile.Construction.Travel.J.trvRoute p k m =
       (P (headCell m),tail0Tile p k)::
         (bodyM m).map (fun a => (a.1,relabel (Tile.Construction.Travel.J.portSpell p k) a.2)) := by
-  simp only [Tile.Construction.Travel.J.trvRoute,Tile.Construction.Travel.J.outRouteRL,List.map_cons,List.map_map,
-    Tile.Construction.Passes.Lift.Lift1J.relabelMove,Tile.Construction.Passes.Lift.Lift1J.relabel_relabel,Function.comp_def]
+  simp only [Tile.Construction.Travel.J.trvRoute,Tile.Construction.Travel.J.outRouteRL,
+      List.map_cons,List.map_map,
+    Tile.Construction.Passes.Lift.Lift1J.relabelMove,
+        Tile.Construction.Passes.Lift.Lift1J.relabel_relabel,Function.comp_def]
   rfl
 
 /-- Physical rendering keeps the complete original emitted source. -/
@@ -62,7 +64,8 @@ theorem native_unique (p : Parity) (k : Key) (m : Nat) :
     ((Tile.Construction.Travel.J.trvRoute p k m).map Prod.fst).Nodup := by
   have unique : ((Tile.Construction.Passes.Out.BtermLiftJ.routeM m).map Prod.fst).Nodup := by
     rw [Tile.Construction.Passes.Out.BtermLiftJ.routeM_fst]
-    exact (Tile.Construction.Passes.Out.BtermLiftJ.cellsM_nodup m).map Tile.Construction.Passes.Out.BtermLiftJ.P_injective
+    exact (Tile.Construction.Passes.Out.BtermLiftJ.cellsM_nodup m).map
+        Tile.Construction.Passes.Out.BtermLiftJ.P_injective
   have off : P (headCell m)∉(Tile.Construction.Passes.Out.BtermLiftJ.routeM m).map Prod.fst := by
     rw [Tile.Construction.Passes.Out.BtermLiftJ.routeM_fst]
     rintro h
@@ -131,7 +134,8 @@ theorem native_inputs (p : Parity) (k : Key) (m i : Nat) (a : StringMove)
     (current : (Tile.Construction.Travel.J.trvRoute p k m)[i]?=some a)
     (d : Direction 3) (orientation : Tile.Construction.Travel.TrvComponentOrient.Oriented a.2 d) :
     nbr a.1 d=previous (producer m) (Tile.Construction.Travel.J.trvRoute p k m) i := by
-  apply Tile.Construction.Passes.Tdm.RouteRegistration.chain_inputs Tile.Construction.Travel.TrvLabelDir.RecvDir
+  apply Tile.Construction.Passes.Tdm.RouteRegistration.chain_inputs
+      Tile.Construction.Travel.TrvLabelDir.RecvDir
     (fun _ _ _ h h' => Tile.Construction.Travel.TrvLabelDir.recvDir_functional h h')
     _ _ (producer_unique p k m) (Tile.Construction.Arm.Parents.Travel.route_chain p k m)
     _ _ i a current d orientation
@@ -168,7 +172,8 @@ private theorem previous_nonzero {L : Type} (pred : Position 3)
 
 /-- The actual occurrence has an internally recovered native input and
 predecessor. The reset head and keyed roles retain complete physical tiles. -/
-theorem occurrence_entry (word : WordVersion) (p : Parity) (mode : Tile.Construction.Travel.TrvKey.Mode)
+theorem occurrence_entry (word : WordVersion) (p : Parity)
+    (mode : Tile.Construction.Travel.TrvKey.Mode)
     (k : Key) (live : Tile.Construction.Travel.TrvControl.finalKey
       (Engine.finalState (.travel mode) word.bits)=some (.live k))
     (r : Occurrence) (source : r.source=.travelRoute word p mode k live) :
@@ -193,7 +198,8 @@ theorem occurrence_entry (word : WordVersion) (p : Parity) (mode : Tile.Construc
   have lookup (i : Nat) (hi : i<(r.source.moves r.frame.turn).length) :
       (r.source.moves r.frame.turn)[i]'hi=
         ((xs[i]'(lt_of_lt_of_eq hi length)).1,
-          Tile.Construction.Frames.Frozen.tile r.frame.turn (xs[i]'(lt_of_lt_of_eq hi length)).2) := by
+          Tile.Construction.Frames.Frozen.tile r.frame.turn (xs[i]'(lt_of_lt_of_eq hi
+              length)).2) := by
     have same := congrArg (fun ys : List StringMove => ys[i]?) moves
     simp only [List.getElem?_map,List.getElem?_eq_getElem hi,
       List.getElem?_eq_getElem (lt_of_lt_of_eq hi length),Option.map_some,Option.some.injEq] at same
@@ -214,10 +220,12 @@ theorem occurrence_entry (word : WordVersion) (p : Parity) (mode : Tile.Construc
     next zero =>
       rw [zero,source,SourcePiece.producer]
       simp only [previous]
-      rw [Tile.Construction.Passes.Fup.Links.columnOrigin_eq (by omega),producer,Tile.Construction.Passes.Out.BtermLiftJ.nbr_P]
+      rw [Tile.Construction.Passes.Fup.Links.columnOrigin_eq (by omega),producer,
+          Tile.Construction.Passes.Out.BtermLiftJ.nbr_P]
       funext axis
       fin_cases axis <;>
-        simp [headCell,sh,Tile.Construction.Passes.Out.BtermLiftJ.P,Tile.Construction.Passes.Out.BtermLiftJ.mv,Tile.Construction.Passes.Out.BtermLiftJ.dv,
+        simp [headCell,sh,Tile.Construction.Passes.Out.BtermLiftJ.P,
+            Tile.Construction.Passes.Out.BtermLiftJ.mv,Tile.Construction.Passes.Out.BtermLiftJ.dv,
           Position.translate_apply,Tile.Checker.TreeStock.pos,ym] <;> ring
     next nonzero =>
       rw [lookup (r.index.val-1) (by omega)]
@@ -226,14 +234,18 @@ theorem occurrence_entry (word : WordVersion) (p : Parity) (mode : Tile.Construc
     rw [move,pred]
     exact native_inputs p k _ r.index.val a (List.getElem?_eq_getElem bound) d oriented
   refine ⟨a,d,member,move,oriented,?_,?_⟩
-  · change r.frame.direction (Tile.Construction.Select.Select.routeDirection r.localMove.1 r.predecessorLocal)=_
+  · change r.frame.direction (Tile.Construction.Select.Select.routeDirection r.localMove.1
+      r.predecessorLocal)=_
     rw [Tile.Construction.Orientation.SelectInput.routeDirection_eq_of_nbr _ _ _ aligned]
-  · change nbr (r.frame.place r.localMove.1) (Tile.Construction.Family.OwnedFrame.turnJ r.frame.turn d)=
+  · change nbr (r.frame.place r.localMove.1) (Tile.Construction.Family.OwnedFrame.turnJ r.frame.turn
+      d)=
       r.frame.place r.predecessorLocal
     rw [Tile.Construction.Return.KeyedReturnContact.place_nbr,aligned]
 
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
-open Tile.Construction.Passes.Out.OutgoingPassWriters Tile.Construction.Passes.Out.OutgoingStationChain
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Passes.Out.OutgoingPassWriters
+open Tile.Construction.Passes.Out.OutgoingStationChain
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length=1}
   {finish : (simulator code hcode hseed).State}
   {history : SourceHistory code hcode hseed finish}
@@ -253,9 +265,11 @@ theorem station_writer {raw : RawSkeleton history} {N : Nat} (T : Tower raw N)
       (w : Occurrence), (T.1 b (lt_trans hb ha)).source=.outgoing w ∧
       w.source=.travelStation word p mode column ∧ w.frame=r.frame ∧ w.index.val=index.val := by
   exact route_station_writer T
-    (Tile.Construction.Travel.StripWriters.travelFamily (code:=code) (hcode:=hcode) (hseed:=hseed) word p mode)
+    (Tile.Construction.Travel.StripWriters.travelFamily (code:=code) (hcode:=hcode) (hseed:=hseed)
+        word p mode)
     a ha r registered (by rw [source]; trivial)
-    (fun r' same entry => by simp only [Tile.Construction.Passes.Cbp.Adm0.SourceMaterial.IsEntry,same,source] at entry)
+    (fun r' same entry => by simp only [Tile.Construction.Passes.Cbp.Adm0.SourceMaterial.IsEntry,
+                                same,source] at entry)
     (fun before join => by
       rw [source] at join
       cases join with
@@ -269,11 +283,14 @@ private theorem station_guide_position (word : WordVersion) (p : Parity)
         Position.translate (columnOrigin word.bits.length column.val)
           (Tile.Checker.TreeStock.pos 31 8 6) := by
   let i : Fin 63 := ⟨40,by decide⟩
-  have point : Tile.Construction.Passes.Fan.StructuralGuide.thisPoint i=(31,8,6) := by decide +kernel
+  have point : Tile.Construction.Passes.Fan.StructuralGuide.thisPoint i=(31,8,6) := by
+      decide +kernel
   let state := Engine.stateAt (.travel mode) word.bits column.val
   let next := Tile.Construction.Travel.TrvControl.step state (word.bits[column.val]'column.isLt)
-  let native := (Tile.Checker.TreeStock.pos 31 8 6,Tile.Construction.Travel.TrvGuide.guideTile p next i)
-  have emitted : native∈Tile.Construction.Travel.TrvStation.stationPiece p state (word.bits[column.val]'column.isLt) := by
+  let native := (Tile.Checker.TreeStock.pos 31 8 6,Tile.Construction.Travel.TrvGuide.guideTile p
+      next i)
+  have emitted : native∈Tile.Construction.Travel.TrvStation.stationPiece p state
+      (word.bits[column.val]'column.isLt) := by
     unfold Tile.Construction.Travel.TrvStation.stationPiece
     apply List.mem_append_left
     apply List.mem_append_right
@@ -301,8 +318,10 @@ theorem guide_not_birth {raw : RawSkeleton history} {N : Nat} (T : Tower raw N)
     (position : r.frame.place (Position.translate (columnOrigin word.bits.length column.val)
       (Tile.Checker.TreeStock.pos 31 8 6))=(history.placement c).position) : False := by
   obtain ⟨index,eq⟩ := station_guide_position word p mode column r.frame.turn
-  obtain ⟨b,hb,w,hw,ws,wf,wi⟩ := station_writer T a ha r registered word p mode k live source column index
-  have placed := Tile.Construction.Passes.Out.OutgoingPassWriters.writer_position w (.travelStation word p mode column)
+  obtain ⟨b,hb,w,hw,ws,wf,wi⟩ := station_writer T a ha r registered word p mode k live source column
+      index
+  have placed := Tile.Construction.Passes.Out.OutgoingPassWriters.writer_position w
+      (.travelStation word p mode column)
     r.frame index ws wf wi
   rw [eq] at placed
   have node := (T.1 b (lt_trans hb ha)).node_eq
@@ -343,10 +362,12 @@ private theorem reference_blank (role : Role) (d : Direction 3)
   | none => rfl
   | some port =>
     have actual : Tile.Construction.Passes.Out.BtermLiftJ.tileOf (.role role) d=some port := face
-    rcases Tile.Construction.Passes.Out.BtermLiftJ.face_spec (.role role) d port actual with ⟨receiver,direction⟩ | direction
+    rcases Tile.Construction.Passes.Out.BtermLiftJ.face_spec (.role role) d port actual with
+        ⟨receiver,direction⟩ | direction
     · have input := Tile.Construction.Travel.TrvComponentOrient.recvR_inPort port role receiver.symm
       exact (off (by rw [direction,input];rfl)).elim
-    · have inhabited := Tile.Construction.Passes.Out.BtermLiftJ.recv_out (.role role) d port actual direction
+    · have inhabited := Tile.Construction.Passes.Out.BtermLiftJ.recv_out (.role role) d port actual
+        direction
       change incomingTiles Tile.Construction.Passes.Out.BtermLiftJ.refSys
         (Tile.Construction.Family.SelectKeyedRoute.sourceFaces role) d={_} at inhabited
       rw [empty] at inhabited
@@ -368,11 +389,15 @@ theorem body_step_mask (p : Parity) (k : Key) (m i : Nat)
   have refNext : (Tile.Construction.Passes.Out.BtermLiftJ.routeM m)[i+1]?=some next := by
     rw [Tile.Construction.Passes.Out.BtermLiftJ.routeM_eq,List.getElem?_append_left nextBound]
     exact successor
-  have checked := Tile.Construction.Passes.Tdm.RouteRegistration.good_at Tile.Construction.Passes.Out.BtermLiftJ.refSys
-    (Tile.Construction.Passes.Out.BtermLiftJ.blockers m) (P (headCell m)) _ (Tile.Construction.Passes.Out.BtermLiftJ.good_route m)
+  have checked := Tile.Construction.Passes.Tdm.RouteRegistration.good_at
+      Tile.Construction.Passes.Out.BtermLiftJ.refSys
+    (Tile.Construction.Passes.Out.BtermLiftJ.blockers m) (P (headCell m)) _
+        (Tile.Construction.Passes.Out.BtermLiftJ.good_route m)
       i old next refCurrent refNext
-  rw [Tile.Construction.Passes.Out.BtermLiftJ.routeM_eq,previous_append _ _ _ _ (by omega)] at checked
-  obtain ⟨role,tile⟩ := Tile.Construction.Travel.TrvComponentOrient.bodyM_role m old (List.mem_of_getElem? current)
+  rw [Tile.Construction.Passes.Out.BtermLiftJ.routeM_eq,previous_append _ _ _ _ (by omega)]
+      at checked
+  obtain ⟨role,tile⟩ := Tile.Construction.Travel.TrvComponentOrient.bodyM_role m old
+      (List.mem_of_getElem? current)
   have nativeCurrent : (Tile.Construction.Travel.J.trvRoute p k m)[i+1]?=
       some (old.1,relabel (Tile.Construction.Travel.J.portSpell p k) old.2) := by
     rw [native_moves,List.getElem?_cons_succ,List.getElem?_map,current]
@@ -416,12 +441,14 @@ theorem native_step_mask (p : Parity) (k : Key) (m i : Nat) (old next : StringMo
       change P (Tile.Construction.Passes.Out.BtermLiftJ.mv (headCell m) Tile.Checker.TreeStock.zp)=
         P ((0,2,1)+sh (m+1))
       congr 1
-      simp [Tile.Construction.Passes.Out.BtermLiftJ.mv,Tile.Construction.Passes.Out.BtermLiftJ.dv,headCell,sh,Tile.Checker.TreeStock.zp]
+      simp [Tile.Construction.Passes.Out.BtermLiftJ.mv,Tile.Construction.Passes.Out.BtermLiftJ.dv,
+          headCell,sh,Tile.Checker.TreeStock.zp]
     · intro d off
       by_cases input : d=ym
       · exact Or.inl (by rw [input]; rfl)
       · apply Or.inr; apply Or.inr
-        change (Tile.Construction.Travel.J.tail0RL d).map (Tile.Construction.Travel.J.spellRL p k)=none
+        change (Tile.Construction.Travel.J.tail0RL d).map (Tile.Construction.Travel.J.spellRL p
+            k)=none
         simp only [Tile.Construction.Travel.J.tail0RL,if_neg input,if_neg off,Option.map_none]
   | succ i =>
     rw [native_moves,List.getElem?_cons_succ,List.getElem?_map] at current successor
@@ -432,13 +459,20 @@ theorem native_step_mask (p : Parity) (k : Key) (m i : Nat) (old next : StringMo
     refine ⟨out,edge,?_⟩
     intro d off
     rcases mask d off with prior | blocked | blank
-    · exact Or.inl (by rw [previous_body p k m i (by have := (List.getElem?_eq_some_iff.mp ha).1;omega)];exact prior)
+    · exact Or.inl (by rw [previous_body p k m i (by have :=
+                                                        (List.getElem?_eq_some_iff.mp
+                                                        ha).1;omega)];exact prior)
     · exact Or.inr (Or.inl blocked)
-    · exact Or.inr (Or.inr (by change (a.2 d).map (Tile.Construction.Travel.J.portSpell p k)=none;rw [blank];rfl))
+    · exact Or.inr (Or.inr (by change (a.2 d).map (Tile.Construction.Travel.J.portSpell p k)=none;rw
+                                [blank];rfl))
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
-  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+      Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
 open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
 private theorem route_stop_mem_Blk (r : Occurrence) :
     r.frame.place (Tile.Checker.TreeStock.pos (-1) 8 4) ∈
@@ -470,7 +504,8 @@ private theorem head_not_birth {raw : RawSkeleton history} {N : Nat} (T : Tower 
     (by rw [source];trivial) 0 (Nat.zero_le _)
   let index : Fin (r.source.moves r.frame.turn).length := ⟨0,by have := r.index.isLt;omega⟩
   have head : (r.source.moves r.frame.turn)[0]?=some
-      (P (headCell (word.bits.length-1)),Tile.Construction.Frames.Frozen.tile r.frame.turn (tail0Tile p k)) := by
+      (P (headCell (word.bits.length-1)),Tile.Construction.Frames.Frozen.tile r.frame.turn
+          (tail0Tile p k)) := by
     rw [source,source_moves,native_moves]
     rfl
   have point := congrArg Prod.fst
@@ -493,17 +528,22 @@ theorem blocker_not_birth {raw : RawSkeleton history} {N : Nat} (T : Tower raw N
     (k : Key) (live : Tile.Construction.Travel.TrvControl.finalKey
       (Engine.finalState (.travel mode) word.bits)=some (.live k))
     (source : r.source=.travelRoute word p mode k live)
-    (fresh : (history.placement c).position∉(AuthSource.outgoing r : AuthSource code hcode hseed).Blk)
-    (q : Position 3) (blocked : q∈Tile.Construction.Passes.Out.BtermLiftJ.blockers (word.bits.length-1))
+    (fresh : (history.placement c).position∉(AuthSource.outgoing r :
+        AuthSource code hcode hseed).Blk)
+    (q : Position 3) (blocked : q∈Tile.Construction.Passes.Out.BtermLiftJ.blockers
+        (word.bits.length-1))
     (position : r.frame.place q=(history.placement c).position) : False := by
-  simp only [Tile.Construction.Passes.Out.BtermLiftJ.blockers,List.mem_toFinset,List.mem_map] at blocked
+  simp only [Tile.Construction.Passes.Out.BtermLiftJ.blockers,List.mem_toFinset,List.mem_map]
+      at blocked
   obtain ⟨point,member,rfl⟩ := blocked
-  simp only [Tile.Construction.Passes.Out.BtermLiftJ.blockersL,List.mem_cons,List.mem_map,List.mem_range] at member
+  simp only [Tile.Construction.Passes.Out.BtermLiftJ.blockersL,List.mem_cons,List.mem_map,
+      List.mem_range] at member
   rcases member with head | stop | ⟨column,bound,rfl⟩
   · rw [head] at position
     exact head_not_birth T c hc a ha r registered word p mode k live source position
   · rw [stop] at position
-    change r.frame.place (Tile.Checker.TreeStock.pos (-1) 8 4)=(history.placement c).position at position
+    change r.frame.place (Tile.Checker.TreeStock.pos (-1) 8 4)=(history.placement c).position
+        at position
     exact fresh (position ▸ route_stop_mem_Blk (code:=code) (hcode:=hcode) (hseed:=hseed) r)
   · have positive : 0<word.bits.length := by
       have h := r.nonemptyWord
@@ -511,15 +551,18 @@ theorem blocker_not_birth {raw : RawSkeleton history} {N : Nat} (T : Tower raw N
       exact List.length_pos_of_ne_nil h
     have hc' : column<word.bits.length := by omega
     have coordinate : P ((0,8,6)+sh (column+1))=
-        Position.translate (columnOrigin word.bits.length column) (Tile.Checker.TreeStock.pos 31 8 6) := by
+        Position.translate (columnOrigin word.bits.length column)
+            (Tile.Checker.TreeStock.pos 31 8 6) := by
       rw [Tile.Construction.Passes.Fup.Links.columnOrigin_eq hc']
       funext axis
       fin_cases axis <;>
-        simp [Tile.Construction.Passes.Out.BtermLiftJ.P,sh,Position.translate_apply,Tile.Checker.TreeStock.pos] <;> ring
+        simp [Tile.Construction.Passes.Out.BtermLiftJ.P,sh,Position.translate_apply,
+            Tile.Checker.TreeStock.pos] <;> ring
     rw [coordinate] at position
     exact guide_not_birth T c hc a ha r registered word p mode k live source ⟨column,hc'⟩ position
 
-theorem occurrence_step_mask (word : WordVersion) (p : Parity) (mode : Tile.Construction.Travel.TrvKey.Mode)
+theorem occurrence_step_mask (word : WordVersion) (p : Parity)
+    (mode : Tile.Construction.Travel.TrvKey.Mode)
     (k : Key) (live : Tile.Construction.Travel.TrvControl.finalKey
       (Engine.finalState (.travel mode) word.bits)=some (.live k))
     (r : Occurrence) (source : r.source=.travelRoute word p mode k live)
@@ -529,7 +572,9 @@ theorem occurrence_step_mask (word : WordVersion) (p : Parity) (mode : Tile.Cons
         nbr r.localMove.1 d∈Tile.Construction.Passes.Out.BtermLiftJ.blockers (word.bits.length-1) ∨
         r.tile (r.frame.direction d)=none := by
   let xs := Tile.Construction.Travel.J.trvRoute p k (word.bits.length-1)
-  let render : StringMove → StringMove := fun a => (a.1,Tile.Construction.Frames.Frozen.tile r.frame.turn a.2)
+  let render : StringMove → StringMove := fun a => (a.1,
+                                                      Tile.Construction.Frames.Frozen.tile
+                                                      r.frame.turn a.2)
   have moves : r.source.moves r.frame.turn=xs.map render := by
     rw [source]
     exact source_moves word p mode k live r.frame.turn
@@ -554,10 +599,12 @@ theorem occurrence_step_mask (word : WordVersion) (p : Parity) (mode : Tile.Cons
         have h := r.nonemptyWord
         rw [source] at h
         exact List.length_pos_of_ne_nil h
-      rw [Tile.Construction.Passes.Fup.Links.columnOrigin_eq (by omega),producer,Tile.Construction.Passes.Out.BtermLiftJ.nbr_P]
+      rw [Tile.Construction.Passes.Fup.Links.columnOrigin_eq (by omega),producer,
+          Tile.Construction.Passes.Out.BtermLiftJ.nbr_P]
       funext axis
       fin_cases axis <;>
-        simp [headCell,sh,Tile.Construction.Passes.Out.BtermLiftJ.P,Tile.Construction.Passes.Out.BtermLiftJ.mv,Tile.Construction.Passes.Out.BtermLiftJ.dv,
+        simp [headCell,sh,Tile.Construction.Passes.Out.BtermLiftJ.P,
+            Tile.Construction.Passes.Out.BtermLiftJ.mv,Tile.Construction.Passes.Out.BtermLiftJ.dv,
           Position.translate_apply,Tile.Checker.TreeStock.pos,ym] <;> ring
     next nonzero =>
       rw [lookup (r.index.val-1) (by omega)]
@@ -575,7 +622,8 @@ theorem occurrence_step_mask (word : WordVersion) (p : Parity) (mode : Tile.Cons
       change r.localMove.2 (r.frame.direction d)=none
       rw [move]
       change Tile.Construction.Frames.Frozen.tile r.frame.turn old.2
-        ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow r.frame.turn.val)) d)=none
+        ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow
+            r.frame.turn.val)) d)=none
       simp only [Tile.Construction.Frames.Frozen.tile_apply,Equiv.symm_apply_apply]
       rw [blank]
       rfl
@@ -586,7 +634,8 @@ theorem raw_serial_position {raw : RawSkeleton history} {N : Nat} (T : Tower raw
     (c : history.NonseedOccurrence) (hc : history.rank c=N)
     (a : history.NonseedOccurrence) (ha : history.rank a<history.rank c)
     (parent : (raw.parent c).atom.ref=.birth (history.rank a))
-    (r : Occurrence) (registered : (Tile.Construction.Tower.BirthStep.prevOf T c hc a ha).source=.outgoing r)
+    (r : Occurrence) (registered : (Tile.Construction.Tower.BirthStep.prevOf T c hc a
+        ha).source=.outgoing r)
     (word : WordVersion) (p : Parity) (mode : Tile.Construction.Travel.TrvKey.Mode)
     (k : Key) (live : Tile.Construction.Travel.TrvControl.finalKey
       (Engine.finalState (.travel mode) word.bits)=some (.live k))
@@ -594,19 +643,25 @@ theorem raw_serial_position {raw : RawSkeleton history} {N : Nat} (T : Tower raw
     (more : r.index.val+1<(r.source.moves r.frame.turn).length) :
     (history.placement c).position=
       r.frame.place ((r.source.moves r.frame.turn)[r.index.val+1]'more).1 := by
-  obtain ⟨position,stock,positive,fresh⟩ := Tile.Construction.Select.InteriorLift.birth_contact T c hc a ha parent
+  obtain ⟨position,stock,positive,fresh⟩ := Tile.Construction.Select.InteriorLift.birth_contact T c
+      hc a ha parent
   rw [registered] at position positive fresh
   let e := (raw.parent c).direction.opposite
   change (history.placement c).position=nbr r.position e at position
-  change 0<bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw r.tile (history.placement c).tile e at positive
-  obtain ⟨label,parentFace,childFace⟩ := Tile.Construction.Orientation.Projection.positive_faces _ _ _ positive
-  let d := (Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow r.frame.turn.val)).symm e
+  change 0<bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw r.tile
+      (history.placement c).tile e at positive
+  obtain ⟨label,parentFace,childFace⟩ := Tile.Construction.Orientation.Projection.positive_faces _ _
+      _ positive
+  let d := (Tile.Construction.Family.FrameAction.dirPerm
+      (Tile.Construction.Native.QT.rhoPow r.frame.turn.val)).symm e
   have physical : r.frame.direction d=e := by
-    change (Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow r.frame.turn.val)) d=e
+    change (Tile.Construction.Family.FrameAction.dirPerm
+        (Tile.Construction.Native.QT.rhoPow r.frame.turn.val)) d=e
     exact Equiv.apply_symm_apply _ e
   have placed : nbr r.position e=r.frame.place (nbr r.localMove.1 d) := by
     rw [←physical]
-    change nbr (r.frame.place r.localMove.1) (Tile.Construction.Family.OwnedFrame.turnJ r.frame.turn d)=_
+    change nbr (r.frame.place r.localMove.1) (Tile.Construction.Family.OwnedFrame.turnJ r.frame.turn
+        d)=_
     exact Tile.Construction.Return.KeyedReturnContact.place_nbr r.frame _ d
   obtain ⟨out,edge,mask⟩ := occurrence_step_mask word p mode k live r source more
   have forward : d=out := by
@@ -614,7 +669,8 @@ theorem raw_serial_position {raw : RawSkeleton history} {N : Nat} (T : Tower raw
     rcases mask d different with prior | blocked | blank
     · apply fresh
       rw [position,placed,prior]
-      exact Tile.Construction.Tower.PredCell.predCell_mem_Blk (AuthSource.outgoing r : AuthSource code hcode hseed)
+      exact Tile.Construction.Tower.PredCell.predCell_mem_Blk
+          (AuthSource.outgoing r : AuthSource code hcode hseed)
     · exact blocker_not_birth T c hc a (hc ▸ha) r registered word p mode k live source fresh
         (nbr r.localMove.1 d) blocked (position.trans placed).symm
     · rw [physical] at blank
@@ -624,7 +680,8 @@ theorem raw_serial_position {raw : RawSkeleton history} {N : Nat} (T : Tower raw
 
 /-- Positive source ordinals retain their original body role and its
 true input direction; index zero remains the actual reset head. -/
-theorem occurrence_role (word : WordVersion) (p : Parity) (mode : Tile.Construction.Travel.TrvKey.Mode)
+theorem occurrence_role (word : WordVersion) (p : Parity)
+    (mode : Tile.Construction.Travel.TrvKey.Mode)
     (k : Key) (live : Tile.Construction.Travel.TrvControl.finalKey
       (Engine.finalState (.travel mode) word.bits)=some (.live k))
     (r : Occurrence) (source : r.source=.travelRoute word p mode k live)
@@ -633,13 +690,15 @@ theorem occurrence_role (word : WordVersion) (p : Parity) (mode : Tile.Construct
       r.inputFace=r.frame.direction (inR role) ∧
       nbr r.position (r.frame.direction (inR role))=r.predecessorPosition := by
   have lookup : ((Tile.Construction.Travel.J.trvRoute p k (word.bits.length-1)).map
-      (fun a => (a.1,Tile.Construction.Frames.Frozen.tile r.frame.turn a.2)))[r.index.val]?=some r.localMove := by
+      (fun a => (a.1,Tile.Construction.Frames.Frozen.tile r.frame.turn a.2)))[r.index.val]?=some
+          r.localMove := by
     rw [←source_moves word p mode k live r.frame.turn,←source]
     exact List.getElem?_eq_getElem r.index.isLt
   rw [List.getElem?_map] at lookup
   obtain ⟨native,emitted,eq⟩ := Option.map_eq_some_iff.mp lookup
   obtain ⟨body,role,bodyIndex,bodyTile,full⟩ :=
-    Tile.Construction.Travel.TrvNoninitialReceiver.trv_route_noninitial p k (word.bits.length-1) r.index.val
+    Tile.Construction.Travel.TrvNoninitialReceiver.trv_route_noninitial p k (word.bits.length-1)
+        r.index.val
       positive native emitted
   rw [full] at eq
   have tile : r.tile=Tile.Construction.Frames.Frozen.tile r.frame.turn (roleTile p k role) :=
@@ -658,7 +717,8 @@ theorem occurrence_role (word : WordVersion) (p : Parity) (mode : Tile.Construct
   rw [dir] at input adjacent
   exact ⟨role,tile,input,adjacent⟩
 
-private theorem route_choice_none (word : WordVersion) (p : Parity) (mode : Tile.Construction.Travel.TrvKey.Mode)
+private theorem route_choice_none (word : WordVersion) (p : Parity)
+    (mode : Tile.Construction.Travel.TrvKey.Mode)
     (k : Key) (live : Tile.Construction.Travel.TrvControl.finalKey
       (Engine.finalState (.travel mode) word.bits)=some (.live k))
     (r : Occurrence) (source : r.source=.travelRoute word p mode k live) : r.choice=none := by
@@ -674,7 +734,8 @@ private theorem route_choice_none (word : WordVersion) (p : Parity) (mode : Tile
 
 /-- The genuine indexed original next occurrence, with its full source
 role and SourceSuccessor data. This does not assume a receiver law. -/
-theorem serial_successor (word : WordVersion) (p : Parity) (mode : Tile.Construction.Travel.TrvKey.Mode)
+theorem serial_successor (word : WordVersion) (p : Parity)
+    (mode : Tile.Construction.Travel.TrvKey.Mode)
     (k : Key) (live : Tile.Construction.Travel.TrvControl.finalKey
       (Engine.finalState (.travel mode) word.bits)=some (.live k))
     (r : Occurrence) (source : r.source=.travelRoute word p mode k live) (ref : EntryRef)
@@ -701,7 +762,8 @@ theorem serial_successor (word : WordVersion) (p : Parity) (mode : Tile.Construc
   have predecessor : after.predecessorPosition=r.position := by
     change r.frame.place after.predecessorLocal=r.frame.place r.localMove.1
     rw [pred]
-  obtain ⟨role,tile,input,adjacent⟩ := occurrence_role word p mode k live after source (by dsimp [after];omega)
+  obtain ⟨role,tile,input,adjacent⟩ := occurrence_role word p mode k live after source
+      (by dsimp [after];omega)
   have adjacent' : nbr after.position after.inputFace=r.position := by
     rw [input]
     exact adjacent.trans predecessor
@@ -712,12 +774,14 @@ theorem serial_successor (word : WordVersion) (p : Parity) (mode : Tile.Construc
   have linked := serial r.index.val
     (by simpa only [Tile.Construction.Intake.DeliveryMoves.placed,List.length_map] using more)
   simp only [Tile.Construction.Intake.DeliveryMoves.placed,List.getElem_map] at linked
-  change Tile.Construction.Intake.DeliveryLinks.SLink (r.position,r.tile) (after.position,after.tile) at linked
+  change Tile.Construction.Intake.DeliveryLinks.SLink (r.position,r.tile)
+      (after.position,after.tile) at linked
   obtain ⟨d,edge,bond⟩ := linked
   have direction : d=after.inputFace :=
     Tile.Construction.Prefix.StationRoute.nbr_dir_inj (edge.trans adjacent'.symm)
   rw [direction] at bond
-  obtain ⟨label,childFace,parentFace⟩ := Tile.Construction.Orientation.Projection.positive_faces _ _ _ bond
+  obtain ⟨label,childFace,parentFace⟩ := Tile.Construction.Orientation.Projection.positive_faces _ _
+      _ bond
   refine ⟨after,role,⟨graph,rfl,predecessor.symm,adjacent',label,childFace,parentFace⟩,
     rfl,rfl,rfl,rfl,rfl,rfl,tile,input⟩
 
@@ -727,7 +791,8 @@ theorem raw_serial_receiver {raw : RawSkeleton history} {N : Nat} (T : Tower raw
     (c : history.NonseedOccurrence) (hc : history.rank c=N)
     (a : history.NonseedOccurrence) (ha : history.rank a<history.rank c)
     (parent : (raw.parent c).atom.ref=.birth (history.rank a))
-    (r : Occurrence) (registered : (Tile.Construction.Tower.BirthStep.prevOf T c hc a ha).source=.outgoing r)
+    (r : Occurrence) (registered : (Tile.Construction.Tower.BirthStep.prevOf T c hc a
+        ha).source=.outgoing r)
     (word : WordVersion) (p : Parity) (mode : Tile.Construction.Travel.TrvKey.Mode)
     (k : Key) (live : Tile.Construction.Travel.TrvControl.finalKey
       (Engine.finalState (.travel mode) word.bits)=some (.live k))
@@ -738,9 +803,12 @@ theorem raw_serial_receiver {raw : RawSkeleton history} {N : Nat} (T : Tower raw
       after.parent=r.ref ∧ after.choice=none ∧
       (history.placement c).position=after.position ∧
       after.tile=Tile.Construction.Frames.Frozen.tile r.frame.turn (roleTile p k role) ∧
-      (history.placement c).tile∈Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock ∧
+      (history.placement
+          c).tile∈Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock ∧
       (history.placement c).tile (r.frame.direction (inR role))=some
-        (Tile.Construction.Frames.Frozen.label r.frame.turn (Tile.Construction.Travel.J.portSpell p k (Tile.Construction.Travel.TrvComponentOrient.inPort role))) := by
+        (Tile.Construction.Frames.Frozen.label r.frame.turn
+            (Tile.Construction.Travel.J.portSpell p k
+            (Tile.Construction.Travel.TrvComponentOrient.inPort role))) := by
   obtain ⟨after,role,successor,same,ref,parentEq,none,frame,move,tile,input⟩ :=
     serial_successor word p mode k live r source (.birth (history.rank c)) more
   have placed : (history.placement c).position=after.position := by
@@ -748,22 +816,28 @@ theorem raw_serial_receiver {raw : RawSkeleton history} {N : Nat} (T : Tower raw
     change (history.placement c).position=after.frame.place after.localMove.1
     rw [frame,move]
     exact h
-  obtain ⟨position,stock,positive,fresh⟩ := Tile.Construction.Select.InteriorLift.birth_contact T c hc a ha parent
+  obtain ⟨position,stock,positive,fresh⟩ := Tile.Construction.Select.InteriorLift.birth_contact T c
+      hc a ha parent
   rw [registered] at position positive fresh
   let e := (raw.parent c).direction.opposite
   change (history.placement c).position=nbr r.position e at position
-  change 0<bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw r.tile (history.placement c).tile e at positive
-  obtain ⟨label,parentFace,childFace⟩ := Tile.Construction.Orientation.Projection.positive_faces _ _ _ positive
+  change 0<bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw r.tile
+      (history.placement c).tile e at positive
+  obtain ⟨label,parentFace,childFace⟩ := Tile.Construction.Orientation.Projection.positive_faces _ _
+      _ positive
   have back : nbr r.position after.inputFace.opposite=after.position := by
     rw [←successor.adjacent]
     exact nbr_nbr_opposite _ _
   have direction : e=after.inputFace.opposite :=
     Tile.Construction.Prefix.StationRoute.nbr_dir_inj (position.symm.trans (placed.trans back.symm))
   have nativeFace : after.tile after.inputFace=some
-      (Tile.Construction.Frames.Frozen.label r.frame.turn (Tile.Construction.Travel.J.portSpell p k (Tile.Construction.Travel.TrvComponentOrient.inPort role))) := by
+      (Tile.Construction.Frames.Frozen.label r.frame.turn
+          (Tile.Construction.Travel.J.portSpell p k
+          (Tile.Construction.Travel.TrvComponentOrient.inPort role))) := by
     rw [tile,input]
     change Tile.Construction.Frames.Frozen.tile r.frame.turn (roleTile p k role)
-      ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow r.frame.turn.val)) (inR role))=_
+      ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow
+          r.frame.turn.val)) (inR role))=_
     simp only [Tile.Construction.Frames.Frozen.tile_apply,Equiv.symm_apply_apply,
       Tile.Construction.Travel.TrvComponentOrient.role_in,Option.map_some]
   obtain ⟨glue,afterFace,beforeFace⟩ := successor.port

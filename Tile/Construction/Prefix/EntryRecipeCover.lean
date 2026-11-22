@@ -13,8 +13,10 @@ set_option autoImplicit false
 namespace Tile.Construction.Prefix.EntryRecipeCover
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
-open Tile.Construction.Passes.Out.OutgoingSource Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Passes.Out.OutgoingSource Tile.Construction.Passes.Cbp.Adm0
+open Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
 
 noncomputable section
 
@@ -54,7 +56,8 @@ theorem q6_entry_cover {raw : RawSkeleton history} {N : Nat}
     have site : ((needs hcode hseed (.receiver context .q6)).get i).position =
         context.place point := (congrArg Need.position sameNeed).symm
     have inside := Finset.mem_toList.mp pointMem
-    simp only [Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.entryOcc, Finset.mem_union, Finset.mem_singleton] at inside
+    simp only [Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.entryOcc, Finset.mem_union,
+        Finset.mem_singleton] at inside
     rcases inside with (((read | exits) | cap) | gate) | stop
     · exact Tile.Construction.Passes.Tdn.IncomingReadCover.incoming_read_cut_branch T c hc reg edge
         context column index registered entry m parent i point read site

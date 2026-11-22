@@ -8,8 +8,8 @@ import Tile.MRW20.SideRegion
 /-!
 # MRW20 Lemma 3.1, row 36j: the boundary cut `g` of a partial state
 
-MRW20 PLAN v10 §2 row **36j** (mrw. 1937–1939, 2327–2359; the source analysis §1.6 step 3).  For a partial
-state `(m, f)` (H1–H3 only) the curve
+MRW20 PLAN v10 §2 row **36j** (mrw. 1937–1939, 2327–2359; the source analysis §1.6 step 3).  For a
+partial state `(m, f)` (H1–H3 only) the curve
 `g = concat(f, E[P_{m..k}], [P_k, l^k(0)], l^k)`
 is simple and begins and ends with a vertical ray, so on the carrier `TwoEndedCut` it is the cut
 `IsShield.stateCut` (south tail `L_{m₀} + s·P_iP_j`, the tail of `f`; north tail `l^k`).  Its

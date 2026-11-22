@@ -28,7 +28,8 @@ open Tile.Construction.Native.SelectClassifier (selectData renderedCommit)
 skip-row decoder, by unfolding the identical lookup predicates. -/
 theorem selectData_skipRowNames (d : Fin 4) (odd : Bool) (r : Row)
     (hr : r ∈ (selectData d odd).rows) : Tile.Construction.Select.SkipRows.RowNames r := by
-  simpa [Tile.Construction.Select.SkipRows.RowNames, Tile.Construction.Native.SelectClassifier.RowNames] using
+  simpa [Tile.Construction.Select.SkipRows.RowNames,
+      Tile.Construction.Native.SelectClassifier.RowNames] using
     Tile.Construction.Native.SelectClassifier.selectData_rowNames d odd r hr
 
 end Tile.Construction.Select.RowNamesTransfer

@@ -133,12 +133,14 @@ open Tile.Construction.Native.KeyData (NativeKeyParams)
 /-! ## 2. The native data and its seed specification -/
 
 -- Keep the finite inventory abstract; nothing below enumerates it.
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
 
 /-- The actual all-code native data (abbreviation). -/
 noncomputable abbrev nD (code : CanonicalTargetCode 2) (hcode : code.Valid)
     (hseed : code.seed.length = 1) (scalePred : ℕ) (decoder : List (Option ℕ)) :
-    Tile.Construction.Model.Witness.R5CodeData Tile.Construction.Platform.TileNumbering.platform Tile.Construction.Platform.TileNumbering.tileIndex code hcode :=
+    Tile.Construction.Model.Witness.R5CodeData Tile.Construction.Platform.TileNumbering.platform
+        Tile.Construction.Platform.TileNumbering.tileIndex code hcode :=
   Tile.Construction.Native.SeedFieldsAllCode.nativeSeedData code hcode hseed scalePred decoder
 
 /-! ## 3. The key data: the gate tile of a publication -/

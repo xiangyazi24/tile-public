@@ -14,7 +14,8 @@ The terminal receiver override is classified separately and retained. -/
 set_option autoImplicit false
 namespace Tile.Construction.Passes.Delay.TrvRouteExclusion
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Passes.Delay.Control Tile.Construction.Passes.Delay.Core Tile.Construction.Passes.Delay.Spelling
+open Tile.Construction.Passes.Delay.Control Tile.Construction.Passes.Delay.Core
+open Tile.Construction.Passes.Delay.Spelling
 open Tile.Construction.Passes.Delay.FrameExclusion Tile.Construction.Passes.Delay.OriginBoundary
 open Tile.Construction.Passes.Delay.OriginBoundary
 
@@ -25,20 +26,26 @@ theorem query_mode_tail {e : Direction 3} {g : Label} (hq : InternalReceiverQuer
   cases hq with
   | north μ a =>
     cases μ <;> (dsimp only [spell,Tile.Construction.Passes.Delay.NorthSpelling.spell,
-      Tile.Construction.Passes.Delay.WestSpelling.modeSpell]) <;> simp [String.toList_append,List.reverse_append]
+      Tile.Construction.Passes.Delay.WestSpelling.modeSpell]) <;> simp [String.toList_append,
+          List.reverse_append]
   | guide μ p s a =>
-    cases a <;> cases μ <;> (dsimp only [spell,Tile.Construction.Passes.Delay.NorthSpelling.guidePortSpell,
-      Tile.Construction.Passes.Delay.WestSpelling.modeSpell]) <;> simp [String.toList_append,List.reverse_append]
+    cases a <;> cases μ <;> (dsimp only
+                                [spell,Tile.Construction.Passes.Delay.NorthSpelling.guidePortSpell,
+      Tile.Construction.Passes.Delay.WestSpelling.modeSpell]) <;> simp [String.toList_append,
+          List.reverse_append]
   | resetStart μ p k =>
     cases μ <;> (dsimp only [spell,Tile.Construction.Passes.Delay.NorthSpelling.resetStartSpell,
-      Tile.Construction.Passes.Delay.WestSpelling.modeSpell]) <;> simp [String.toList_append,List.reverse_append]
+      Tile.Construction.Passes.Delay.WestSpelling.modeSpell]) <;> simp [String.toList_append,
+          List.reverse_append]
   | west w =>
     rcases w with ⟨μ,p,k,a⟩
     cases μ <;> simp [spell,Tile.Construction.Passes.Delay.WestSpelling.spell,
-      Tile.Construction.Passes.Delay.WestSpelling.modeSpell,String.toList_append,List.reverse_append]
+      Tile.Construction.Passes.Delay.WestSpelling.modeSpell,String.toList_append,
+          List.reverse_append]
   | route μ p k a =>
     cases μ <;> simp [spell,routeSpell,
-      Tile.Construction.Passes.Delay.WestSpelling.modeSpell,String.toList_append,List.reverse_append]
+      Tile.Construction.Passes.Delay.WestSpelling.modeSpell,String.toList_append,
+          List.reverse_append]
 
 /-- Semantic route keys, rather than route offsets or state rows, distinguish
 all private TRV wires from the DELAY mode suffix. -/
@@ -59,12 +66,15 @@ theorem serial_final_of_face (xs : List Tile.Construction.Travel.TrvRoute.Pt)
     (finalPort : Option (Direction 3 × String)) (i : Fin xs.length)
     (e : Direction 3) (s : String)
     (hin : s ≠ incoming) (hedge : ∀ n, s ≠ edge n)
-    (hf : Tile.Construction.Travel.TrvRoute.serialTile xs producer incoming edge finalPort i e = some s) :
+    (hf : Tile.Construction.Travel.TrvRoute.serialTile xs producer incoming edge finalPort i e =
+        some s) :
     i.val + 1 = xs.length ∧ finalPort = some (e,s) := by
   by_cases hi : e = Tile.Construction.Passes.Fan.StructuralGuide.toward
-      (Tile.Construction.Travel.TrvRoute.point xs i) (Tile.Construction.Travel.TrvRoute.prior xs producer i)
+      (Tile.Construction.Travel.TrvRoute.point xs i) (Tile.Construction.Travel.TrvRoute.prior xs
+          producer i)
   · have h : (if i.val = 0 then incoming else edge (i.val - 1)) = s := by
-      exact Option.some.inj (by simpa only [Tile.Construction.Travel.TrvRoute.serialTile,hi,ite_true] using hf)
+      exact Option.some.inj (by simpa only [Tile.Construction.Travel.TrvRoute.serialTile,hi,
+                                  ite_true] using hf)
     by_cases hz : i.val = 0
     · exact False.elim (hin (by simpa only [hz,ite_true] using h.symm))
     · exact False.elim (hedge _ (by simpa only [hz,ite_false] using h.symm))

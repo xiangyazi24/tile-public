@@ -21,14 +21,14 @@ produced by the station fork).  The exempt laws only need it off those faces.
   `fRnU (standR j p)` the next LU);
 * `familyLocalX_simulator` (from `Installed`, `OwnedX`, the unit glue);
 * **`tdnLawRX_simulator`**, **`routeLawRX_simulator`**: `TdnLawRX (fnU s)`, `RouteLawRX (fRnU s)`
-  in `D.simulator`, from `OwnedX` alone (`Installed` is `Tile.Construction.Family.InstalledTdn.installed_fnU`,
-  `installed_fRnU` with the Q6SER landing);
+  in `D.simulator`, from `OwnedX` alone (`Installed` is
+  `Tile.Construction.Family.InstalledTdn.installed_fnU`, `installed_fRnU` with the Q6SER landing);
 * `ownedX_of_families`: `OwnedX` is a per-family statement over the installed (P5
   seam-repaired) inventory summands; `mem_installed_family_cases` relates an installed family to
   the v7g family of the same name (surviving tiles, plus the seam keys replacing old forks);
-* **the two literal shared labels** (the source analysis §4): the launch `lo …,3` sits, among all station
-  faces, only on the exempt `zm` face (`station_lo3_only_zm`), so `OwnedX` never meets it at a
-  station receiver; on the route it is the exit's launch face, whose fibre is the patched LU
+* **the two literal shared labels** (the source analysis §4): the launch `lo …,3` sits, among all
+  station faces, only on the exempt `zm` face (`station_lo3_only_zm`), so `OwnedX` never meets it at
+  a station receiver; on the route it is the exit's launch face, whose fibre is the patched LU
   (an image tile); the dormant reset `c43-r1-reset-start[e,dormant-bad]` is no TDN reset label
   (`tdn_reset_ne_dormant`).
 
@@ -40,7 +40,8 @@ set_option autoImplicit false
 namespace Tile.Construction.Family.ExemptWorld
 
 -- keep the generated inventory opaque; membership goes through the Inventory API.
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
 open Tile.Construction.Native.RotatedRef
@@ -55,7 +56,8 @@ section Local
 variable {La Lb : Type} [DecidableEq La] [DecidableEq Lb]
 
 /-- **Family locality on the non-exempt faces.** -/
-structure FamilyLocalX (U : System 3 Lb) (S : System 3 La) (f : PhysicalTile 3 La → PhysicalTile 3 Lb)
+structure FamilyLocalX (U : System 3 Lb) (S : System 3 La)
+    (f : PhysicalTile 3 La → PhysicalTile 3 Lb)
     (σ : Direction 3 → Direction 3) (Dom : PhysicalTile 3 La → Prop)
     (X : PhysicalTile 3 La → Direction 3 → Prop) : Prop where
   bond : ∀ a b, 0 < U.glue.interactionLaw.strength a b ↔ a = b ∧ b.isSome
@@ -74,7 +76,8 @@ open Tile.Construction.Model.Witness (R5CodeData)
 open Tile.Simulation (CanonicalTargetCode)
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
-  (D : R5CodeData Tile.Construction.Platform.TileNumbering.platform Tile.Construction.Platform.TileNumbering.tileIndex code hcode)
+  (D : R5CodeData Tile.Construction.Platform.TileNumbering.platform
+      Tile.Construction.Platform.TileNumbering.tileIndex code hcode)
 
 variable {La : Type} [DecidableEq La]
 
@@ -89,9 +92,10 @@ def OwnedX (S : System 3 La) (f : PhysicalTile 3 La → PhysicalTile 3 String)
 /-! ### Installed families versus v7g families
 
 The installed stock is the P5 seam-repaired inventory
-`Tile.Construction.Platform.TileNumbering.installedInventory = mapInventory seamRepairAll r5Inventory`: the same family names
-(`Fam`), each family mapped tile by tile by `seamRepairAll`, which fixes every tile except the six
-deleted terminal-fork keys (`Delete6`) and sends `oldFork j p` (`j ≠ 2`) to `seamFork j p`. -/
+`Tile.Construction.Platform.TileNumbering.installedInventory = mapInventory seamRepairAll
+r5Inventory`: the same family names (`Fam`), each family mapped tile by tile by `seamRepairAll`,
+which fixes every tile except the six deleted terminal-fork keys (`Delete6`) and sends `oldFork j p`
+(`j ≠ 2`) to `seamFork j p`. -/
 
 /-- **Installed family stock**: the image of the v7g family stock under `seamRepairAll`. -/
 theorem mem_installed_family_iff (k : Tile.Construction.Labels.Inventory.r5Inventory.Fam)
@@ -116,7 +120,8 @@ theorem mem_installed_family_cases {k : Tile.Construction.Labels.Inventory.r5Inv
   obtain ⟨y, hy, rfl⟩ := (mem_installed_family_iff k x).1 hx
   by_cases hd : Tile.Construction.Prefix.ProbeTailForkReplacementDesign.Delete6 y
   · obtain ⟨j, p, hj, rfl⟩ := (Tile.Construction.FrameZero.ApexSeamRepair.delete6_iff y).1 hd
-    exact Or.inr ⟨j, p, hj, Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll_oldFork j p, hy⟩
+    exact Or.inr ⟨j, p, hj, Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll_oldFork j p,
+        hy⟩
   · rw [Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll_of_not_delete6 y hd]
     exact Or.inl ⟨hy, hd⟩
 
@@ -130,8 +135,9 @@ theorem mem_installed_family_of_old {k : Tile.Construction.Labels.Inventory.r5In
     ⟨y, hy, Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll_of_not_delete6 y hd⟩
 
 /-- **`OwnedX` per inventory summand**: the platform stock is the union of the installed
-families (`Tile.Construction.Platform.TileNumbering.installedInventory`, the P5 seam-repaired catalog; same family names as
-`r5Inventory`, each family's stock related to the v7g one by `mem_installed_family_cases`). -/
+families (`Tile.Construction.Platform.TileNumbering.installedInventory`, the P5 seam-repaired
+catalog; same family names as `r5Inventory`, each family's stock related to the v7g one by
+`mem_installed_family_cases`). -/
 theorem ownedX_of_families {S : System 3 La} {f : PhysicalTile 3 La → PhysicalTile 3 String}
     {σ : Direction 3 → Direction 3} {Dom : PhysicalTile 3 La → Prop}
     {X : PhysicalTile 3 La → Direction 3 → Prop}

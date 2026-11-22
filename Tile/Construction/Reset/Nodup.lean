@@ -46,14 +46,16 @@ theorem pass_positions_nodup_of_geometry
       refine ⟨?_, ih (G.step s b), ?_⟩
       · have hloc := hlocal s b
         have ht := hloc.map (Position.translate_injective (G.origin w.length))
-        simpa only [Tile.Construction.Passes.Driver.Driver.stationSchedule, Tile.Construction.Passes.Driver.Driver.placed,
+        simpa only [Tile.Construction.Passes.Driver.Driver.stationSchedule,
+            Tile.Construction.Passes.Driver.Driver.placed,
           List.map_map, Function.comp_def,
           Move.toPlacement_position, translateMove] using ht
       · intro x hx y hy he
         have hleft :
             ∃ u ∈ G.template s b,
               x = Position.translate (G.origin w.length) u.1 := by
-          simp only [Tile.Construction.Passes.Driver.Driver.stationSchedule, Tile.Construction.Passes.Driver.Driver.placed,
+          simp only [Tile.Construction.Passes.Driver.Driver.stationSchedule,
+              Tile.Construction.Passes.Driver.Driver.placed,
             List.map_map] at hx
           obtain ⟨u, hu, hx⟩ := List.mem_map.mp hx
           exact ⟨u, hu, by
@@ -112,9 +114,11 @@ theorem probe_positions_nodup_offset (S : System 3 Label) (p : Parity)
   set_option backward.isDefEq.respectTransparency false in
     rw [Tile.Construction.Probe.RowTransport.offset_passSchedule]
   have h := pass_positions_nodup_of_geometry S (Tile.Construction.Probe.Probe.probeDriver p)
-    (Tile.Construction.Probe.Probe.probe_template_nodup p) (Tile.Construction.Probe.Probe.probeExtent p).separated s w
+    (Tile.Construction.Probe.Probe.probe_template_nodup p)
+        (Tile.Construction.Probe.Probe.probeExtent p).separated s w
   have ht := h.map (Position.translate_injective v)
-  simpa only [List.map_map, Tile.Construction.Probe.RowTransport.shiftPlacement, Function.comp_def] using ht
+  simpa only [List.map_map, Tile.Construction.Probe.RowTransport.shiftPlacement, Function.comp_def]
+      using ht
 
 /-- A generic list-level adapter used for both reset-internal and
 stage-to-stage composition. -/

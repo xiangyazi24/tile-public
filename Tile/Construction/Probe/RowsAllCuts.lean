@@ -57,7 +57,8 @@ def roundEffect (S : System 3 Label) (n m : ℕ) (ds : List Bool) (k : ℕ) : Ef
 theorem roundEffect_mayWrite (S : System 3 Label) (n m : ℕ) (ds : List Bool) (k : ℕ) :
     (roundEffect S n m ds k).mayWrite = (probeEffect S n m ds k).mayWrite ∪
       (resetEffectAt S (rowOffset n m ds k) (rowParity k) (probeTail ds k).length).mayWrite := by
-  simp only [roundEffect, roundSchedule, scheduleEffect, probeEffect, Tile.Construction.Passes.Driver.Driver.passCells,
+  simp only [roundEffect, roundSchedule, scheduleEffect, probeEffect,
+      Tile.Construction.Passes.Driver.Driver.passCells,
     resetEffectAt, probeWord_eq_cons_tail, List.map_append, List.toFinset_append]
 
 /-- The whole earlier round misses both kinds of later required vacancy.
@@ -94,7 +95,8 @@ def FutureVacancies (S : System 3 Label) (n m : ℕ) (ds : List Bool)
   ∀ j, k ≤ j → j ≤ val ds →
     (rowDriver n m ds j).cutVacant pInitial true (probeTail ds j) ⊆ L.vacant ∧
       (j < val ds →
-        (resetNeedAt S (rowOffset n m ds j) (rowParity j) (probeTail ds j).length).vacant ⊆ L.vacant)
+        (resetNeedAt S (rowOffset n m ds j) (rowParity j) (probeTail ds j).length).vacant ⊆
+            L.vacant)
 
 /-- The exact chronological schedule from chain entry to row `k`. -/
 def entrySchedule (S : System 3 Label) (n m : ℕ) (ds : List Bool) : ℕ → List S.Placement

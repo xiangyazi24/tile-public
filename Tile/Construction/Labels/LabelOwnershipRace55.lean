@@ -25,7 +25,8 @@ theorem installed_sound (j : Fin 4) :
     (Tile.Construction.Labels.Inventory.r5Inventory.family (.race55 j)).FaceLabelsIn
       (Tile.Construction.Race.Race55Source.allows j) := by
   change (if j.val = 0 then Tile.Construction.Race.Race55Source.stringFamily
-    else Tile.Construction.Frames.Frozen.family j Tile.Construction.Race.Race55Source.stringFamily).FaceLabelsIn
+    else Tile.Construction.Frames.Frozen.family j
+            Tile.Construction.Race.Race55Source.stringFamily).FaceLabelsIn
       (Tile.Construction.Race.Race55Source.allows j)
   by_cases hj : j.val = 0
   · have hj0 : j = 0 := Fin.ext hj

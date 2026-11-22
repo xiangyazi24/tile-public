@@ -134,8 +134,10 @@ theorem readDirection_injective : Function.Injective readDirection := by
   intro a b h
   cases a <;> cases b
   · rfl
-  · exact ((by decide : Tile.Construction.Orientation.Side4.layerUp ≠ Tile.Construction.Orientation.Side4.layerDown) h).elim
-  · exact ((by decide : Tile.Construction.Orientation.Side4.layerDown ≠ Tile.Construction.Orientation.Side4.layerUp) h).elim
+  · exact ((by decide : Tile.Construction.Orientation.Side4.layerUp ≠
+                  Tile.Construction.Orientation.Side4.layerDown) h).elim
+  · exact ((by decide : Tile.Construction.Orientation.Side4.layerDown ≠
+                  Tile.Construction.Orientation.Side4.layerUp) h).elim
   · rfl
 
 /-- Neither bit can select the same door that its occupancy blocker fills. -/

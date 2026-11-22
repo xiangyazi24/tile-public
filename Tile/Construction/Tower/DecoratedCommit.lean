@@ -9,10 +9,11 @@ import Tile.Construction.Transport.SenderPrime
 # Decorated Commits from backed witnesses
 
 A witness in the final assembly whose cells are seed cells or strict raw ancestors of `child`
-(`Tile.Construction.Transport.SenderPrime.BackedBelow`) is an `EarlierCommit` of `child`: it moves into `child`'s finite
-past (`earlier_present`, `of_present`), and every cell carries its earlier atom with its lookup
-there (`CommitDependencies`).  This is the `DecoratedCommit` form of the sender Commit (transport
-proof §4.2 (i)) consumed by `ParentDecoration.represented` and by the field plans the source analysis/the source analysis.
+(`Tile.Construction.Transport.SenderPrime.BackedBelow`) is an `EarlierCommit` of `child`: it moves
+into `child`'s finite past (`earlier_present`, `of_present`), and every cell carries its earlier
+atom with its lookup there (`CommitDependencies`).  This is the `DecoratedCommit` form of the sender
+Commit (transport proof §4.2 (i)) consumed by `ParentDecoration.represented` and by the field plans
+the source analysis/the source analysis.
 
 * `earlier_present`: an occurrence of smaller rank is present in the finite past;
 * `decoratedCommit_of_backedBelow`: the `DecoratedCommit` with the witness's target;
@@ -24,15 +25,21 @@ set_option autoImplicit false
 namespace Tile.Construction.Tower.DecoratedCommit
 
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Invariant.SourceAncestry Tile.Construction.Prefix.DecoderWitness Tile.Construction.Transport.WitnessTransport
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Invariant.SourceAncestry Tile.Construction.Prefix.DecoderWitness
+open Tile.Construction.Transport.WitnessTransport
   Tile.Construction.Transport.SenderCommit Tile.Construction.Transport.SenderPrime
 
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
   {finish : (simulator code hcode hseed).State} {history : SourceHistory code hcode hseed finish}

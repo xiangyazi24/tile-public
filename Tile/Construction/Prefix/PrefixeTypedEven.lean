@@ -13,8 +13,8 @@ public import Tile.Construction.Prefix.EvenStation
 /-!
 # The typed even Q6SER station spells no label under a fine odd head
 
-`Tile.Construction.Prefix.EvenStation.stationPiece s b` is the typed generator of the even bit station
-(native reader, store, double store, return, LO tail, tail marker, the repaired BACKWRITE
+`Tile.Construction.Prefix.EvenStation.stationPiece s b` is the typed generator of the even bit
+station (native reader, store, double store, return, LO tail, tail marker, the repaired BACKWRITE
 detour, guide and fork), all at parity `e`.
 
 * `EvenL l`: the typed label `l` has parity `e` wherever its constructor carries a parity; a
@@ -117,12 +117,14 @@ theorem backwriteResume_off : Off Tile.Construction.Prefix.EvenStation.backwrite
   show Off "c43-r1-Q6SER[backwrite,e,resume]"
   off_lit
 
-theorem backwriteEdge_off (i : Nat) : Off (Tile.Construction.Prefix.EvenStation.backwriteEdge i) := by
+theorem backwriteEdge_off (i : Nat) : Off (Tile.Construction.Prefix.EvenStation.backwriteEdge
+    i) := by
   show Off ("c43-r1-edge[Q6SER,backwrite,e," ++ toString i ++ "]")
   off_tac
 
 /-- **The even spelling of an even typed label is outside the fine odd namespace.** -/
-theorem evenSpell_off (l : Label) (h : EvenL l) : Off (Tile.Construction.Prefix.EvenStation.evenSpell l) := by
+theorem evenSpell_off (l : Label) (h : EvenL l) : Off
+    (Tile.Construction.Prefix.EvenStation.evenSpell l) := by
   cases l with
   | north g => exact north_off g h
   | downDown g =>
@@ -491,7 +493,8 @@ theorem detour_off (i : Fin Tile.Construction.Prefix.EvenStation.detour.length) 
 /-- **Every face label of every tile of the typed even station is outside the fine odd
 namespace.** -/
 theorem station_off (s : State) (b : Bool) (q : Position 3) (t : PhysicalTile 3 String)
-    (hm : (q, t) ∈ Tile.Construction.Prefix.EvenStation.stationPiece s b) (e : Direction 3) (ℓ : String)
+    (hm : (q, t) ∈ Tile.Construction.Prefix.EvenStation.stationPiece s b) (e : Direction 3)
+        (ℓ : String)
     (h : t e = some ℓ) : Off ℓ := by
   simp only [Tile.Construction.Prefix.EvenStation.stationPiece, List.mem_append] at hm
   rcases hm with (hm | hm) | hm

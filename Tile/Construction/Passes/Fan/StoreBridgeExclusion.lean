@@ -111,7 +111,8 @@ theorem noBridgeZero_forkTile (p : Parity) (s : State) (b : Bool) :
 open Tile.Construction.Passes.Fan.Route Tile.Construction.Passes.Fan.StructuralRouteRoles
 open Tile.Construction.Passes.Fan.StructuralSerialReceivers
 
-theorem roleTile_noBridgeZero (p : Parity) (r : Tile.Construction.Passes.Fan.StructuralRouteRoles.Role) :
+theorem roleTile_noBridgeZero (p : Parity)
+    (r : Tile.Construction.Passes.Fan.StructuralRouteRoles.Role) :
     NoBridgeZero (roleTile p r) := by
   intro e tr
   cases r with

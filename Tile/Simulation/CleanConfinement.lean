@@ -14,7 +14,8 @@ public import Tile.ATAM.InventoryExtension
 /-!
 # Support confinement: the reusable core of clean mapping
 
-Gate D2 of the Section 4 checklist asks for one clause of Definition 2.1 of MPSTWW14 (Meunier et al., long version):
+Gate D2 of the Section 4 checklist asks for one clause of Definition 2.1 of MPSTWW14 (Meunier et
+al., long version):
 
 ```
 clean : ∀ source : simulator.State, simulator.Producible source →

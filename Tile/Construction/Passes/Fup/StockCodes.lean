@@ -61,13 +61,15 @@ theorem stockR_fcode (s : ℕ) (d : Direction 3) :
   unfold stockR receiverIndices fcode
   rcases h : inventoryTileAt s d with _ | l <;> simp [faceCode]
 
-/-- The bucket law of the computed receiver buckets (`Tile.Construction.Passes.Fup.Stock.mem_directionRows`). -/
+/-- The bucket law of the computed receiver buckets
+(`Tile.Construction.Passes.Fup.Stock.mem_directionRows`). -/
 theorem mem_bucket (e : Direction 3) (u s : ℕ) :
     s ∈ (indexBucket (directionRows e) u).toList ↔ s < stockCount ∧ fcode s e = u := by
   rw [Array.mem_toList_iff]
   exact mem_directionRows e u s
 
-/-- Every computed receiver bucket is increasing (`Tile.Construction.Passes.Fup.Stock.directionRows_sorted`). -/
+/-- Every computed receiver bucket is increasing
+(`Tile.Construction.Passes.Fup.Stock.directionRows_sorted`). -/
 theorem bucket_inc (e : Direction 3) (u : ℕ) :
     (indexBucket (directionRows e) u).toList.Pairwise (· < ·) :=
   directionRows_sorted e u

@@ -143,14 +143,16 @@ set_option autoImplicit false
 namespace Tile.Construction.Passes.Delay.BgateExclusion
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace
 open Tile.Construction.Labels.Inventory
-open Tile.Construction.Passes.Delay.Core Tile.Construction.Passes.Delay.Spelling Tile.Construction.Passes.Delay.FrameExclusion
+open Tile.Construction.Passes.Delay.Core Tile.Construction.Passes.Delay.Spelling
+open Tile.Construction.Passes.Delay.FrameExclusion
 open Tile.Construction.Passes.Delay.Core Tile.Construction.Passes.Delay.Spelling
 open Tile.Construction.Passes.Delay.InventoryWrappers Tile.Construction.Passes.Delay.OriginExclusion
 open Tile.Construction.Passes.Delay.OriginBoundary
 
 theorem sourceKey_closed (j : Fin 4) (e : Direction 3) (s : String)
     (hs : Tile.Construction.Frames.FrozenBgate.sourceKey j e = some s) : ∃ a, s = a ++ "]" := by
-  simp only [Tile.Construction.Frames.FrozenBgate.sourceKey,Tile.Construction.Family.FamiliesSmall.mk] at hs
+  simp only [Tile.Construction.Frames.FrozenBgate.sourceKey,
+      Tile.Construction.Family.FamiliesSmall.mk] at hs
   split_ifs at hs <;> cases hs
   · exact ⟨"c43-r1-RET:ret[D,gate",rfl⟩
   · exact ⟨"c43-r1-BF" ++ toString (Tile.Construction.Frames.FrozenBgate.bfIndex j) ++

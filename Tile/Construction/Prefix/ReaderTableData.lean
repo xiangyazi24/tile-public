@@ -96,11 +96,13 @@ def oddTable : Table where
   lu := Q6serGen.qLu
   head := Q6serGen.qHead
 
-theorem odd_localMoves : oddTable.localMoves = Tile.Construction.Prefix.PrefixReader.localMoves := (rfl)
+theorem odd_localMoves : oddTable.localMoves = Tile.Construction.Prefix.PrefixReader.localMoves :=
+    (rfl)
 theorem odd_luTile : oddTable.luTile = Tile.Construction.Prefix.PrefixReader.luTile := rfl
 theorem odd_exitGuard : Table.exitGuard = Tile.Construction.Prefix.PrefixReader.exitGuard := (rfl)
 
-/-- The generic handoff tile of the odd table is `Tile.Construction.Prefix.PrefixReader.headTile`. -/
+/-- The generic handoff tile of the odd table is
+`Tile.Construction.Prefix.PrefixReader.headTile`. -/
 theorem odd_headTile : oddTable.headTile = Tile.Construction.Prefix.PrefixReader.headTile := rfl
 
 end

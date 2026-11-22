@@ -31,24 +31,25 @@ import all Init.GetElem
 /-!
 # G4 census, the shear labels of a LIFT_1 station
 
-`Tile.Construction.Passes.Fup.G4CensusStation` gives the census of the non-shear labels of the sheared station `stationL p b b`.
-Here the shear labels are added, so the census covers every label:
+`Tile.Construction.Passes.Fup.G4CensusStation` gives the census of the non-shear labels of the
+sheared station `stationL p b b`. Here the shear labels are added, so the census covers every label:
 
   `Occ l (stationL p b b) ↔ l ∈ stationAllLabs p b`.
 
 The shear (`shearGoL`) inserts, at each consecutive pair of moves crossing the plane `y = 13`, seven
-bridge tiles whose labels are exactly `shear g 0..7`, where `g` is the crossed glue (`bridgeMoves_occ`);
-the two tiles at the crossing get `shear g 0` and `shear g 7` (on the erased tiles).  So, symbolically
-(`shear_all`, by induction over `shearGoL`, generalising the pilot's `shear_occ`):
+bridge tiles whose labels are exactly `shear g 0..7`, where `g` is the crossed glue
+(`bridgeMoves_occ`); the two tiles at the crossing get `shear g 0` and `shear g 7` (on the erased
+tiles).  So, symbolically (`shear_all`, by induction over `shearGoL`, generalising the pilot's
+`shear_occ`):
 
   `Occ l (shearMovesL ms) ↔ OccT l (segT none none ms) ∨ l ∈ bridgeLabs ms`,
 
-where `bridgeLabs ms` lists `shear g 0..7` for the crossed glue `g` of every crossing pair of `ms`.  For a
-station the crossings are the north run's shear index and the return path's shear hole (G4-a):
+where `bridgeLabs ms` lists `shear g 0..7` for the crossed glue `g` of every crossing pair of `ms`.
+For a station the crossings are the north run's shear index and the return path's shear hole (G4-a):
 `shear (northPath (northShear b)) k` and `shear (returnPath (returnShearHole p b)) k`, `k < 8`.
 
-What is evaluated: as in `Tile.Construction.Passes.Fup.G4CensusStation`, the station's unsheared pieces (one `censusAll` per station
-shape).  Plain file, not imported by `Tile`.
+What is evaluated: as in `Tile.Construction.Passes.Fup.G4CensusStation`, the station's unsheared
+pieces (one `censusAll` per station shape).  Plain file, not imported by `Tile`.
 -/
 
 set_option autoImplicit false
@@ -148,7 +149,8 @@ theorem shearGo_all (l : LL) (rest : List MoveL) :
       · have hs : shearGoL oldPrev sp (cur :: rest) =
             beforeBridgeL sp (crossedGlueL oldPrev true) true ::
               (bridgeMovesL sp (shiftedL cur) (crossedGlueL oldPrev true) true ++
-                shearGoL cur (afterBridgeL (shiftedL cur) (crossedGlueL oldPrev true) true) rest) := by
+                shearGoL cur (afterBridgeL (shiftedL cur) (crossedGlueL oldPrev true) true)
+                    rest) := by
           simp only [shearGoL, List.cons_append]
           rw [if_pos hu]
         have ht : eraseTile (a, oldPrev, some cur) =

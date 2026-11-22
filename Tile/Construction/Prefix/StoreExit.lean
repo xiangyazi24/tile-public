@@ -17,9 +17,12 @@ set_option autoImplicit false
 namespace Tile.Construction.Prefix.StoreExit
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
-open Tile.Construction.Prefix.NativeReturn Tile.Construction.Prefix.StationShift Tile.Construction.Prefix.Station Tile.Construction.Prefix.Tail Tile.Construction.Prefix.Guide
-open Tile.Construction.Prefix.ResetReceivers Tile.Construction.Prefix.OddCoverage Tile.Construction.Prefix.StoreRoute Tile.Construction.Prefix.StoreSchedule
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
+open Tile.Construction.Prefix.NativeReturn Tile.Construction.Prefix.StationShift
+open Tile.Construction.Prefix.Station Tile.Construction.Prefix.Tail Tile.Construction.Prefix.Guide
+open Tile.Construction.Prefix.ResetReceivers Tile.Construction.Prefix.OddCoverage
+open Tile.Construction.Prefix.StoreRoute Tile.Construction.Prefix.StoreSchedule
 
 inductive ExitKind where
   | tail | direct
@@ -135,20 +138,23 @@ private theorem rawStore_noExit (s : State) (b : Bool) (a : StoreAtom (s,b)) :
         northCornerTile,tile2,exitFace,exitKey,xp,xm,ym,yp,zm,zp]
   | inr a =>
     cases a with
-    | inl i => cases k <;> simp [rawStoreRoleCell,northRunTile,tile2,exitFace,exitKey,xp,xm,ym,yp,zp]
+    | inl i => cases k <;> simp [rawStoreRoleCell,northRunTile,tile2,exitFace,exitKey,xp,xm,ym,yp,
+        zp]
     | inr a =>
       cases k <;> cases a <;>
         simp [rawStoreRoleCell,storeTerminalCell,storeTerminalIndex,oddTerminal,
           tile2,exitFace,exitKey,xp,xm,ym,yp,zm,zp]
 
 private theorem shiftedStore_noExit (s : State) (b : Bool) (q : Position 3)
-    (t : PhysicalTile 3 Label) (h : NoExitInput t) : NoExitInput (shiftedStoreTile true s b q t) := by
+    (t : PhysicalTile 3 Label) (h : NoExitInput t) : NoExitInput
+        (shiftedStoreTile true s b q t) := by
   intro k
   unfold shiftedStoreTile
   split_ifs <;> first | rfl | exact h k
 
 private theorem nativeStore_noExit (s : State) (b : Bool) (q : Position 3)
-    (t : PhysicalTile 3 Label) (h : NoExitInput t) : NoExitInput (nativeStoreTile true s b q t) := by
+    (t : PhysicalTile 3 Label) (h : NoExitInput t) : NoExitInput
+        (nativeStoreTile true s b q t) := by
   intro k
   have hw := wrap_noExit s t h k
   cases k <;> simpa [nativeStoreTile,exitFace,xm,xp,zm,zp] using hw
@@ -197,7 +203,8 @@ private theorem marker_noExit (s : State) (i : Fin 90) : NoExitInput (markerTile
 private theorem backwrite_noExit (i : Fin 534) :
     NoExitInput (Tile.Construction.Prefix.Backwrite.backwriteTile i) := by
   intro k
-  unfold Tile.Construction.Prefix.Backwrite.backwriteTile Tile.Construction.Prefix.Backwrite.incoming Tile.Construction.Prefix.Backwrite.outgoing
+  unfold Tile.Construction.Prefix.Backwrite.backwriteTile
+      Tile.Construction.Prefix.Backwrite.incoming Tile.Construction.Prefix.Backwrite.outgoing
   split_ifs <;> rfl
 
 private theorem guide_noExit (s : State) (b : Bool) (q : Position 3) (i : Fin 63) :
@@ -518,9 +525,11 @@ theorem store_exit_localStep (S : System 3 Label)
     have hop : (exitOut k).opposite=exitFace k := by cases k <;> decide
     rw [hop]
     have hindex : (canonicalIndex S.tileSet).lookup (exitFace k,some (exitPort s b k)) =
-        Tile.Construction.Prefix.OddFamily.stationFamily.fibre (exitFace k) (some (exitPort s b k)) := by
+        Tile.Construction.Prefix.OddFamily.stationFamily.fibre (exitFace k)
+            (some (exitPort s b k)) := by
       ext t
-      rw [PortIndex.mem_lookup_iff _ _ (canonicalIndex_checkB S.tileSet),Tile.Construction.Family.Family.mem_fibre,hstock]
+      rw [PortIndex.mem_lookup_iff _ _ (canonicalIndex_checkB S.tileSet),
+          Tile.Construction.Family.Family.mem_fibre,hstock]
     rw [hindex,station_exit_fibre s b k hk]
   · intro e he
     rcases exit_other_faces s b final k hk e he with ho | hn

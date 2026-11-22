@@ -65,28 +65,39 @@ open Tile.Construction.Labels.CDprime
 Chain edges retain their singleton-tuple argument; fork interfaces use direct
 arguments, as in the source generator audited in the source analysis. -/
 def spell : Port → String
-  | .konn => Tile.Construction.Labels.SourceSpell.pfx "RET" (Tile.Construction.Labels.SourceSpell.rlab "ret" ["konn"])
-  | .cEdge i => Tile.Construction.Labels.SourceSpell.pfx "RET" (Tile.Construction.Labels.SourceSpell.chain .c i.val)
-  | .dEntry => Tile.Construction.Labels.SourceSpell.pfx "RET" (Tile.Construction.Labels.SourceSpell.rlab "ret" ["D", "entry"])
-  | .dCont => Tile.Construction.Labels.SourceSpell.pfx "RET" (Tile.Construction.Labels.SourceSpell.rlab "ret" ["D", "cont"])
-  | .dStop => Tile.Construction.Labels.SourceSpell.pfx "RET" (Tile.Construction.Labels.SourceSpell.rlab "ret" ["D", "stop"])
-  | .contEdge i => Tile.Construction.Labels.SourceSpell.pfx "RET" (Tile.Construction.Labels.SourceSpell.chain .dcont i.val)
-  | .dGate => Tile.Construction.Labels.SourceSpell.pfx "RET" (Tile.Construction.Labels.SourceSpell.rlab "ret" ["D", "gate"])
+  | .konn => Tile.Construction.Labels.SourceSpell.pfx "RET"
+              (Tile.Construction.Labels.SourceSpell.rlab "ret" ["konn"])
+  | .cEdge i => Tile.Construction.Labels.SourceSpell.pfx "RET"
+                  (Tile.Construction.Labels.SourceSpell.chain .c i.val)
+  | .dEntry => Tile.Construction.Labels.SourceSpell.pfx "RET"
+                  (Tile.Construction.Labels.SourceSpell.rlab "ret" ["D", "entry"])
+  | .dCont => Tile.Construction.Labels.SourceSpell.pfx "RET"
+                  (Tile.Construction.Labels.SourceSpell.rlab "ret" ["D", "cont"])
+  | .dStop => Tile.Construction.Labels.SourceSpell.pfx "RET"
+                  (Tile.Construction.Labels.SourceSpell.rlab "ret" ["D", "stop"])
+  | .contEdge i => Tile.Construction.Labels.SourceSpell.pfx "RET"
+                      (Tile.Construction.Labels.SourceSpell.chain .dcont i.val)
+  | .dGate => Tile.Construction.Labels.SourceSpell.pfx "RET"
+                  (Tile.Construction.Labels.SourceSpell.rlab "ret" ["D", "gate"])
 
 /-- The shared algebra preserves the existing source port spelling, including
 the two arbitrary chain indices. This compares source definitions only. -/
 private theorem c_chain_spell (s : String) :
-    Tile.Construction.Labels.SourceSpell.pfx "RET" (Tile.Construction.Labels.SourceSpell.rlab "ret" ["('C',)", s]) =
+    Tile.Construction.Labels.SourceSpell.pfx "RET" (Tile.Construction.Labels.SourceSpell.rlab "ret"
+        ["('C',)", s]) =
       "c43-r1-RET:ret[('C',)," ++ s ++ "]" := by
   apply String.toList_injective
-  simp [Tile.Construction.Labels.SourceSpell.pfx, Tile.Construction.Labels.SourceSpell.rlab, Tile.Construction.Labels.SourceSpell.lab,
+  simp [Tile.Construction.Labels.SourceSpell.pfx, Tile.Construction.Labels.SourceSpell.rlab,
+      Tile.Construction.Labels.SourceSpell.lab,
     String.startsWith_string_iff, String.toList_append]
 
 private theorem dcont_chain_spell (s : String) :
-    Tile.Construction.Labels.SourceSpell.pfx "RET" (Tile.Construction.Labels.SourceSpell.rlab "ret" ["('Dcont',)", s]) =
+    Tile.Construction.Labels.SourceSpell.pfx "RET" (Tile.Construction.Labels.SourceSpell.rlab "ret"
+        ["('Dcont',)", s]) =
       "c43-r1-RET:ret[('Dcont',)," ++ s ++ "]" := by
   apply String.toList_injective
-  simp [Tile.Construction.Labels.SourceSpell.pfx, Tile.Construction.Labels.SourceSpell.rlab, Tile.Construction.Labels.SourceSpell.lab,
+  simp [Tile.Construction.Labels.SourceSpell.pfx, Tile.Construction.Labels.SourceSpell.rlab,
+      Tile.Construction.Labels.SourceSpell.lab,
     String.startsWith_string_iff, String.toList_append]
 
 theorem spell_eq_legacy (p : Port) : spell p = Tile.Construction.Labels.CDprime.spell p := by

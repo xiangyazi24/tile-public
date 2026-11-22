@@ -15,12 +15,13 @@ public import Tile.Construction.Take.Prime
 # Foreign label heads: neither a SELECT store face nor the SEED centre bond
 
 `docs/r5-m1m2-proof.md` §0.1: the prime TAKE face is a side-`i` store label
-`c43-r1-BF<i>:north[north17[base,store[…` (`Tile.Construction.Take.Prime.TakePrime`), and the prime decoder's
-seed table recognizes exactly the source SEED centre `Tile.Construction.Native.CommonSeedSourceDecoder.sourceCentre`,
-whose only glue is `SEED:zm` on `-z`.  A label is **foreign** (`Fg`) when it begins with a
-literal that separates from every store head (one of the existing BF stems
-`Tile.Construction.Labels.BFNamespaceCensus.Stem`, `Tile.Construction.Labels.SelExhaustion.BStem`, or a direct store-head separation) and
-from the SEED bonds (`Tile.Construction.Seed.RootedNative.Stem`, whose literals do not begin with `S`).
+`c43-r1-BF<i>:north[north17[base,store[…` (`Tile.Construction.Take.Prime.TakePrime`), and the prime
+decoder's seed table recognizes exactly the source SEED centre
+`Tile.Construction.Native.CommonSeedSourceDecoder.sourceCentre`, whose only glue is `SEED:zm` on
+`-z`.  A label is **foreign** (`Fg`) when it begins with a literal that separates from every store
+head (one of the existing BF stems `Tile.Construction.Labels.BFNamespaceCensus.Stem`,
+`Tile.Construction.Labels.SelExhaustion.BStem`, or a direct store-head separation) and from the SEED
+bonds (`Tile.Construction.Seed.RootedNative.Stem`, whose literals do not begin with `S`).
 
 * `Fg.append`, `FgTile.frame`, `FgTile.lift`: closure under right-append, the frozen frames
   and uniform label maps;
@@ -42,7 +43,8 @@ def StoreSep (p : String) : Prop :=
 
 /-- Not a store label: one of the BF stems, or a direct store-head separation. -/
 def NB (l : String) : Prop :=
-  Tile.Construction.Labels.BFNamespaceCensus.Stem l ∨ Tile.Construction.Labels.SelExhaustion.BStem l ∨
+  Tile.Construction.Labels.BFNamespaceCensus.Stem l ∨
+      Tile.Construction.Labels.SelExhaustion.BStem l ∨
     ∃ p rest, StoreSep p ∧ l = p ++ rest
 
 /-- Not a SEED bond. -/
@@ -60,7 +62,8 @@ theorem NB.append {l : String} (h : NB l) (x : String) : NB (l ++ x) := by
 theorem Fg.append {l : String} (h : Fg l) (x : String) : Fg (l ++ x) :=
   ⟨h.1.append x, h.2.append x⟩
 
-theorem Fg.label {l : String} (h : Fg l) (j : Fin 4) : Fg (Tile.Construction.Frames.Frozen.label j l) :=
+theorem Fg.label {l : String} (h : Fg l) (j : Fin 4) :
+    Fg (Tile.Construction.Frames.Frozen.label j l) :=
   h.append _
 
 theorem Fg.of_stems {l : String} (h1 : Tile.Construction.Labels.BFNamespaceCensus.Stem l)
@@ -70,7 +73,8 @@ theorem prefix_append_str (p r : String) : p.toList <+: (p ++ r).toList := by
   rw [String.toList_append]; exact List.prefix_append _ _
 
 /-- A framed store label begins with its side's store head. -/
-theorem storeLabel_framed_head (i : Fin 4) (p : Tile.Construction.Labels.SourceSpell.Parity) (bp : Bool)
+theorem storeLabel_framed_head (i : Fin 4) (p : Tile.Construction.Labels.SourceSpell.Parity)
+    (bp : Bool)
     (s t : StateName) (j : Fin 4) :
     (Tile.Construction.Take.LastClosed.storeHead i).toList <+:
       (Tile.Construction.Frames.Frozen.label j (storeLabel i p bp s t)).toList := by
@@ -82,12 +86,15 @@ theorem storeLabel_framed_head (i : Fin 4) (p : Tile.Construction.Labels.SourceS
 /-- A framed store label is in the BF namespace. -/
 theorem storeLabel_BFNs (i : Fin 4) (p : Tile.Construction.Labels.SourceSpell.Parity) (bp : Bool)
     (s t : StateName) (j : Fin 4) :
-    Tile.Construction.Labels.SelExhaustion.BFNs (Tile.Construction.Frames.Frozen.label j (storeLabel i p bp s t)) :=
+    Tile.Construction.Labels.SelExhaustion.BFNs (Tile.Construction.Frames.Frozen.label j
+        (storeLabel i p bp s t)) :=
   (Tile.Construction.Take.LastClosed.storeLabel_digit i p bp s t j).BFNs
 
 /-- **A label that is not a store label.** -/
-theorem NB.ne_store {l : String} (h : NB l) (i : Fin 4) (p : Tile.Construction.Labels.SourceSpell.Parity) (bp : Bool)
-    (s t : StateName) (j : Fin 4) : l ≠ Tile.Construction.Frames.Frozen.label j (storeLabel i p bp s t) := by
+theorem NB.ne_store {l : String} (h : NB l) (i : Fin 4)
+    (p : Tile.Construction.Labels.SourceSpell.Parity) (bp : Bool)
+    (s t : StateName) (j : Fin 4) : l ≠ Tile.Construction.Frames.Frozen.label j
+        (storeLabel i p bp s t) := by
   intro he
   have hb := storeLabel_BFNs i p bp s t j
   rw [← he] at hb
@@ -147,10 +154,12 @@ theorem FgTile.not_takePrime {t : TileType 3 (GluePort String)} (h : FgTile t) (
 
 /-- The source SEED centre carries `SEED:zm` on `-z`. -/
 theorem sourceCentre_zm :
-    Tile.Construction.Native.CommonSeedSourceDecoder.sourceCentre Tile.Checker.TreeStock.zm = some "SEED:zm" := by
+    Tile.Construction.Native.CommonSeedSourceDecoder.sourceCentre Tile.Checker.TreeStock.zm =
+        some "SEED:zm" := by
   unfold Tile.Construction.Native.CommonSeedSourceDecoder.sourceCentre
   rw [GlueLift.liftTile_apply]
-  have h : Tile.Construction.Family.Seed.centre 15 Tile.Checker.TreeStock.zm = some ("SEED:" ++ "zm") := by
+  have h : Tile.Construction.Family.Seed.centre 15 Tile.Checker.TreeStock.zm =
+      some ("SEED:" ++ "zm") := by
     unfold Tile.Construction.Family.Seed.centre Tile.Construction.Family.Seed.tile
     simp only [Tile.Checker.TreeStock.zm, Tile.Checker.TreeStock.xm, Tile.Checker.TreeStock.xp,
       Tile.Checker.TreeStock.ym, Tile.Checker.TreeStock.yp]

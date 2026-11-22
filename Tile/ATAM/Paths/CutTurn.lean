@@ -40,7 +40,8 @@ theorem g1_17_turnBeats (κ : TwoEndedCut) {u x y z : Position 2}
   have hux : Adjacent u x := unitStep_ofPosition_iff.mp h1.unitStep
   have hxy : Adjacent x y := unitStep_ofPosition_iff.mp h2.unitStep
   have key := κ.g1_17_positional hux hxy hxz h1 h2 hoff
-  refine ⟨key.1.trans ⟨fun h => ⟨hux, hxy, hxz, h⟩, ?_⟩, key.2.trans ⟨fun h => ⟨hux, hxz, hxy, h⟩, ?_⟩⟩
+  refine ⟨key.1.trans ⟨fun h => ⟨hux, hxy, hxz, h⟩, ?_⟩,
+      key.2.trans ⟨fun h => ⟨hux, hxz, hxy, h⟩, ?_⟩⟩
   · rintro ⟨hux', hxy', hxz', h⟩
     exact h
   · rintro ⟨hux', hxz', hxy', h⟩

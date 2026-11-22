@@ -99,7 +99,8 @@ theorem pgeom_shape_polyline (p b w : Bool) :
 def shapeBoxes (p b w : Bool) : List Box := cornerBoxes (probeCorners p b w).tail
 
 theorem shape_covers (p b w : Bool) :
-    Cover (pgCells (Tile.Construction.Passes.Lift.ProbeGeometry.shape p b w)) (shapeBoxes p b w) := by
+    Cover (pgCells (Tile.Construction.Passes.Lift.ProbeGeometry.shape p b w))
+        (shapeBoxes p b w) := by
   intro c hc
   obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hc
   rw [pgeom_shape_polyline] at hq

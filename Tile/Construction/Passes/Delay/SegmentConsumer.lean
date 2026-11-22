@@ -15,11 +15,13 @@ set_option autoImplicit false
 namespace Tile.Construction.Passes.Delay.SegmentConsumer
 open Tile.ATAM Tile.Geometry Tile.Checker.TreeStock Tile.Checker.FiniteSingletonTrace
 open Tile.Construction.Passes.Delay.Control Tile.Construction.Passes.Delay.Core
-open Tile.Construction.Passes.Delay.StructuralRouteGeometry Tile.Construction.Passes.Delay.StructuralRoutePrefix
+open Tile.Construction.Passes.Delay.StructuralRouteGeometry
+open Tile.Construction.Passes.Delay.StructuralRoutePrefix
 open Tile.Construction.Passes.Delay.StructuralRouteContinuation
 open Tile.Construction.Passes.Delay.SegmentGeometry Tile.Construction.Passes.Delay.SegmentRoute
 open Tile.Construction.Passes.Delay.SegmentStarts Tile.Construction.Passes.Delay.SegmentReceivers
-open Tile.Construction.Passes.Delay.SegmentIndexed Tile.Construction.Passes.Delay.SegmentIndexedGeometry
+open Tile.Construction.Passes.Delay.SegmentIndexed
+open Tile.Construction.Passes.Delay.SegmentIndexedGeometry
 open Tile.Construction.Passes.Delay.IndexedRoute Tile.Construction.Passes.Delay.Inventory
 
 /-- Exact accumulated driver cut before the current indexed source cell. -/
@@ -101,8 +103,10 @@ theorem source_edge_receiver (μ : Mode) (p : Parity) (s : DState)
       rw [hn46,hnextMove]
       refine ⟨.west (Tile.Construction.Passes.Delay.West.label μ p (keyOf s) .entrance),
         lower_final_output μ p (keyOf s) first i hnext,?_⟩
-      simpa [Tile.Construction.Passes.Delay.West.incoming,xm,xp,Direction.opposite,AxisSign.opposite] using
-        Tile.Construction.Passes.Delay.StructuralWestJoint.delayFamily_west_fibre μ p s ⟨0,by decide⟩ hs
+      simpa [Tile.Construction.Passes.Delay.West.incoming,xm,xp,Direction.opposite,
+          AxisSign.opposite] using
+        Tile.Construction.Passes.Delay.StructuralWestJoint.delayFamily_west_fibre μ p s
+            ⟨0,by decide⟩ hs
   · have hn47 : 47 ≤ n := by have hlen := lower_length first; omega
     by_cases hw : n < 77
     · let i : Fin 30 := ⟨n-47,by omega⟩
@@ -114,10 +118,12 @@ theorem source_edge_receiver (μ : Mode) (p : Parity) (s : DState)
         rw [hadd,sourceMove_west μ p s first final ⟨i.val+1,hi⟩]
         refine ⟨.west (Tile.Construction.Passes.Delay.West.label μ p (keyOf s)
           (Tile.Construction.Passes.Delay.West.incoming ⟨i.val+1,hi⟩)),?_,?_⟩
-        · have hf := (Tile.Construction.Passes.Delay.West.west_edge_matches μ p (keyOf s) i hi).trans
+        · have hf := (Tile.Construction.Passes.Delay.West.west_edge_matches μ p (keyOf s) i
+            hi).trans
             (Tile.Construction.Passes.Delay.West.west_faces μ p (keyOf s) ⟨i.val+1,hi⟩).1
           simp only [westTile,hf,Option.map_some]
-        · simpa [xm,xp,Direction.opposite,AxisSign.opposite] using Tile.Construction.Passes.Delay.StructuralWestJoint.delayFamily_west_fibre
+        · simpa [xm,xp,Direction.opposite,AxisSign.opposite] using
+            Tile.Construction.Passes.Delay.StructuralWestJoint.delayFamily_west_fibre
             μ p s ⟨i.val+1,hi⟩ hs
       · have hi29 : i = ⟨29,Nat.lt_succ_self 29⟩ := by
           apply Fin.ext
@@ -128,18 +134,21 @@ theorem source_edge_receiver (μ : Mode) (p : Parity) (s : DState)
         rw [show (47 : Nat)+29+1 = 77 by omega,sourceMove_fork]
         refine ⟨.west (Tile.Construction.Passes.Delay.West.label μ p (keyOf s) .arrive),?_,?_⟩
         · simp only [westTile,Tile.Construction.Passes.Delay.West.west_last_out,Option.map_some]
-        · simpa [xm,xp,Direction.opposite,AxisSign.opposite] using delayFamily_west_arrive_fibre μ p s hs
+        · simpa [xm,xp,Direction.opposite,AxisSign.opposite] using delayFamily_west_arrive_fibre μ p
+            s hs
     · have hn77 : n = 77 := by omega
       subst n
       rw [sourceMove_fork,sourceMove_exit]
       cases final
       · refine ⟨.route μ p (keyOf s) (.lowerStart false),?_,?_⟩
         · simp [segmentOutput,lower_length,middleForkTile,xp,zm,zp]
-        · simpa [segmentOutput,lower_length,segmentExitMove,zm,zp,Direction.opposite,AxisSign.opposite] using
+        · simpa [segmentOutput,lower_length,segmentExitMove,zm,zp,Direction.opposite,
+            AxisSign.opposite] using
             delayFamily_lowerStart_fibre μ p s hs false
       · refine ⟨.route μ p (keyOf s) .upperStart,?_,?_⟩
         · simp [segmentOutput,lower_length,middleForkTile,xp,zm,zp]
-        · simpa [segmentOutput,lower_length,segmentExitMove,zm,zp,Direction.opposite,AxisSign.opposite] using
+        · simpa [segmentOutput,lower_length,segmentExitMove,zm,zp,Direction.opposite,
+            AxisSign.opposite] using
             delayFamily_upperStart_fibre μ p s hs
 
 /-- Every nonselected face is empty or blocked by the exact accumulated

@@ -228,7 +228,8 @@ theorem routePath_contact (hq : Admissible h q) : ContactWalk h (routePath hq) :
   have hterm : ((glueMid P k).1 = 4 * lastV (routePath hq) 0 + 2 ∨
         (glueMid P k).1 = 4 * lastV (routePath hq) 0 - 2) ∧
       (glueMid P k).2 ≤ 4 * lastV (routePath hq) 1 ∧
-      (∀ u < 2, ∀ E : UnitEdge, E.Traverses (segPt (lastV (routePath hq)) (tstar P k (routePath hq)) u)
+      (∀ u < 2, ∀ E : UnitEdge, E.Traverses (segPt (lastV (routePath hq)) (tstar P k (routePath hq))
+          u)
         (segPt (lastV (routePath hq)) (tstar P k (routePath hq)) (u + 1)) → h.cut.RightEdge E) ∧
       (∀ g, g + 2 = (routePath hq).vertices.length → s((routePath hq).vertexAt g,
         (routePath hq).vertexAt (g + 1)) ≠ s(pathPos P k, pathPos P (k + 1))) := by

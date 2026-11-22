@@ -16,8 +16,8 @@ public import Tile.Construction.Select.Payload
 /-!
 # P13: the seed words as model payloads, and `SeedInputSound`
 
-* `seedWord_eq_delivered`: the seed word (`Tile.Construction.Seed.MacroSeedWord.seedWord`) is the delivered
-  Q6SER word `deliveredWord false false false c₀ fs body P` of its own fields: the first
+* `seedWord_eq_delivered`: the seed word (`Tile.Construction.Seed.MacroSeedWord.seedWord`) is the
+  delivered Q6SER word `deliveredWord false false false c₀ fs body P` of its own fields: the first
   counter, the fourteen further counters with unmarked separators, the record symbols as
   `BodySymbol`s and the probe digits.  So it is a model payload:
   `seedInput code hcode n r d hn : DeliveredInput (r5C n) (r5M n)` and
@@ -195,7 +195,8 @@ def seedInput (n r : ℕ) (d : Fin 4) (hn : code.tiles.length = n) :
   full_length := by
     rw [← seedWord_eq_delivered, seedWord_length code hcode n r d hn, r5C_add_two]
   probe_length := by
-    rw [show Tile.Construction.Probe.Word.rowWord (seedProbe n) 0 = seedProbe n from rfl, Tile.Construction.Probe.Word.probeWord_length]
+    rw [show Tile.Construction.Probe.Word.rowWord (seedProbe n) 0 = seedProbe n from rfl,
+        Tile.Construction.Probe.Word.probeWord_length]
     simp [seedProbe, r5M]
     omega
 
@@ -219,7 +220,8 @@ theorem r5SeedWords_length (n i₀ : ℕ) (hn : code.tiles.length = n) (k : Fin 
 (`d_k = -k`) of record `i₀ + 1` has a binding mark, i.e. tile `i₀` binds on that side
 and the neighbour there has something to read. -/
 def r5Mask (i₀ : ℕ) : Fin 4 → Bool :=
-  fun k => (Tile.Construction.Select.CarriedWordSelection.codeTab code hcode (i₀ + 1) (sideIdx k)).any (· != Mark.n)
+  fun k => (Tile.Construction.Select.CarriedWordSelection.codeTab code hcode (i₀ + 1)
+              (sideIdx k)).any (· != Mark.n)
 
 /-! ## 4. `SeedInputSound` in A7's form -/
 
@@ -237,7 +239,8 @@ theorem seedWord_eq_rowWord (n r : ℕ) (d : Fin 4) :
       rowWord code hcode (false, false) (seedCB n) (seedProbe n) r d := rfl
 
 /-- The seed probe is `R5Params.probeDs` (the probe `pass_fits_r5` reads). -/
-theorem seedProbe_eq (n : ℕ) : seedProbe n = (Tile.Construction.Model.Params.ofTargetSize n).probeDs := rfl
+theorem seedProbe_eq (n : ℕ) : seedProbe n = (Tile.Construction.Model.Params.ofTargetSize
+    n).probeDs := rfl
 
 theorem seed_framed (n : ℕ) :
     Framed (codeContent code hcode (false, false) (seedCB n) (seedProbe n)) := by
@@ -257,7 +260,8 @@ theorem seed_framed (n : ℕ) :
 
 /-- **The seed word encodes its `LIVE` mark** (A7's `Encodes`, width `(widths n).1`). -/
 theorem seedWord_encodes (n r : ℕ) (d : Fin 4) (hr : 1 ≤ r ∧ r ≤ code.tiles.length) :
-    Encodes code hcode (Tile.Construction.Model.Scale.widths n).1 (seedWord code hcode n r d) r d := by
+    Encodes code hcode (Tile.Construction.Model.Scale.widths n).1 (seedWord code hcode n r d) r
+        d := by
   refine ⟨hr, (false, false), seedCB n, seedProbe n, seed_framed code hcode n, ?_, rfl⟩
   intro x hx
   simp only [seedCB, List.mem_map] at hx
@@ -268,8 +272,8 @@ theorem seedWord_encodes (n r : ℕ) (d : Fin 4) (hr : 1 ≤ r ∧ r ≤ code.ti
 
 The seed block `y₀` sends on side `s` (towards `y₀ + sideStep s`) iff branch
 `sideIdx s` is emitted (`r5Mask`).  The edge `(y₀, s)` is `incoming b s'` for exactly one
-`(b, s')` (`Tile.Construction.Model.ServiceInstallLayout.eq_incoming_iff`), so the intake of `(b, s')` is
-pre-delivered iff `(incoming b s').1 = y₀` and branch `sideIdx (incoming b s').2` is
+`(b, s')` (`Tile.Construction.Model.ServiceInstallLayout.eq_incoming_iff`), so the intake of `(b,
+s')` is pre-delivered iff `(incoming b s').1 = y₀` and branch `sideIdx (incoming b s').2` is
 emitted; its argument carries the seed word of record `i₀ + 1` with `LIVE` on segment
 `(incoming b s').2`.
 
@@ -300,11 +304,12 @@ end Data
 
 /-! ## 6. The codec fact
 
-The model's `WordCodec` (`Tile.Construction.Model.Witness.codec`, the word a parent tile offers on an edge) is not
-defined in this file.  The seed side needs one fact of it, stated here as a named
+The model's `WordCodec` (`Tile.Construction.Model.Witness.codec`, the word a parent tile offers on
+an edge) is not defined in this file.  The seed side needs one fact of it, stated here as a named
 hypothesis: the word the seed tile `code.tileOfId i₀` offers on side `s` is the seed word
-of record `i₀ + 1` with `LIVE` on segment `s` (the exit side; `Tile.Construction.Select.CarriedWordSelection.segDir`).
-The concrete codec `Tile.Construction.Model.WordCodec.r5Codec` satisfies it on every side
+of record `i₀ + 1` with `LIVE` on segment `s` (the exit side;
+`Tile.Construction.Select.CarriedWordSelection.segDir`). The concrete codec
+`Tile.Construction.Model.WordCodec.r5Codec` satisfies it on every side
 (`Tile.Construction.Model.WordCodec.seedCodecFact_holds`; `R5SeedCertsR5.seedCodecFact_r5`). -/
 
 

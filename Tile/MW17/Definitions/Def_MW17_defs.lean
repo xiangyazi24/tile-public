@@ -264,8 +264,8 @@ def tauIndex (u w : Pos) : ℕ :=
 
 /-- `P_{0..i} x` is a right turn from `P` at `i` (L545-554): with `u = pos(P_{i-1}) - pos(P_i)`,
 `pos(P_{i+1}) - pos(P_i)` appears in `τ` and `pos(x) - pos(P_i)` appears after it in `τ`.  ("Appears
-after `P_i P_{i+1}` in `τ`", L554, presupposes that `P_i P_{i+1}` appears in `τ`; this makes the right
-and left turn predicates mirror images.) -/
+after `P_i P_{i+1}` in `τ`", L554, presupposes that `P_i P_{i+1}` appears in `τ`; this makes the
+right and left turn predicates mirror images.) -/
 def RightTurnAt (S : System 2 Label) (P : List (PTile Label)) (i : ℕ) (x : PTile Label) :
     Prop :=
   0 < i ∧ i + 1 < P.length ∧ IsPath S (P.take (i + 1) ++ [x]) ∧
@@ -292,19 +292,20 @@ def TurnsFrom (S : System 2 Label) (s : Side) (Q P : List (PTile Label)) : Prop 
 /-! ## 7. Enclosing branches (Definition 5.9, L1245-1256) -/
 
 /-- Definition 5.9: `D` is an enclosing branch for `P ∈ PU` at `k`.  `P_{0..k}` contains `P`'s
-visible glue on `ℓ`; `D` is a path; `P_{0..k} D_{0..|D|-2}` grows from the seed (plan B0); `pos(D_0) = pos(P_{k+1})`;
-`P_k` interacts with `D_0` (then `glue(P_k D_0) = glue(P_k P_{k+1})`: same side of `P_k`, same
-index); that glue is visible relative to `P_{0..k} D_{0..|D|-2}`; and (1) `pos(D_{|D|-1})` lies in
-`dom σ ∪ pos(P_{0..k})`, or (2) `mid(D_{|D|-2}, D_{|D|-1})` is on `ℓ` strictly below every point
-of `E_P ∩ ℓ`, i.e. below every glue midpoint of `P` on `ℓ` (`ℓ` has half-integer abscissa).
+visible glue on `ℓ`; `D` is a path; `P_{0..k} D_{0..|D|-2}` grows from the seed (plan B0);
+`pos(D_0) = pos(P_{k+1})`; `P_k` interacts with `D_0` (then `glue(P_k D_0) = glue(P_k P_{k+1})`:
+same side of `P_k`, same index); that glue is visible relative to `P_{0..k} D_{0..|D|-2}`; and (1)
+`pos(D_{|D|-1})` lies in `dom σ ∪ pos(P_{0..k})`, or (2) `mid(D_{|D|-2}, D_{|D|-1})` is on `ℓ`
+strictly below every point of `E_P ∩ ℓ`, i.e. below every glue midpoint of `P` on `ℓ` (`ℓ` has
+half-integer abscissa).
 
-Two further clauses (cold audit an earlier draft-AUDIT-1 §2.7): every tile of `D` is an inventory tile (MW17
-paths consist of tiles `((x, y), t) ∈ ℤ² × T`, L413-414); and the grown reference `P_{0..k} D` never
-steps back onto the position two steps earlier.  For `|D| ≥ 3` the second clause follows from `D` and
-`P_{0..k} D_{0..|D|-2}` being paths (Def 5.9, L1248-1249); it excludes only `|D| = 2` with
-`pos(D_1) = pos(P_k)`.  The turn of Lemma 5.10(ii) (L545-554) measured against this reference needs
-a forward direction there, as in plan PLAN §7.10 `Geometry/Planar/Turn` ("nonbacktracking
-alternatives") and row EC ("departs ε-wards of the excluded next tile"). -/
+Two further clauses (cold audit an earlier draft-AUDIT-1 §2.7): every tile of `D` is an inventory
+tile (MW17 paths consist of tiles `((x, y), t) ∈ ℤ² × T`, L413-414); and the grown reference
+`P_{0..k} D` never steps back onto the position two steps earlier.  For `|D| ≥ 3` the second clause
+follows from `D` and `P_{0..k} D_{0..|D|-2}` being paths (Def 5.9, L1248-1249); it excludes only
+`|D| = 2` with `pos(D_1) = pos(P_k)`.  The turn of Lemma 5.10(ii) (L545-554) measured against this
+reference needs a forward direction there, as in plan PLAN §7.10 `Geometry/Planar/Turn`
+("nonbacktracking alternatives") and row EC ("departs ε-wards of the excluded next tile"). -/
 def EnclosingBranch (S : System 2 Label) (m : ℕ+) (P : List (PTile Label)) (k : ℕ)
     (D : List (PTile Label)) : Prop :=
   HSuccessful S m P ∧

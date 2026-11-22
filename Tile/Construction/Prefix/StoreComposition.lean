@@ -158,7 +158,8 @@ theorem store_routeOK (S : System 3 Label)
   obtain ⟨rest,hr⟩ := ofFn_nonempty _ (northRun_pos b (step s b).1) (northCell s b)
   have hnt := north_terminal_routeOK S hstock s b final hnorth hbridge hterminal
   rw [hfin,hr]
-  simp only [initialRoles,List.map_cons,List.map_nil,List.cons_append,List.nil_append,List.append_assoc]
+  simp only [initialRoles,List.map_cons,List.map_nil,List.cons_append,List.nil_append,
+      List.append_assoc]
   refine ⟨⟨_,store_initial_localStep S hstock s b final .start (hinitial .start)⟩,?_⟩
   rw [hpos]
   refine ⟨⟨_,store_initial_localStep S hstock s b final .second (hinitial .second)⟩,?_⟩
@@ -167,8 +168,10 @@ theorem store_routeOK (S : System 3 Label)
   rw [hpos]
   refine ⟨⟨_,store_corner_localStep S hstock s b final (hnorth 0)⟩,?_⟩
   rw [hpos]
-  have ho : insert (initialPos b .northCorner) (cornerOccupied b final)=northOccupied b final 0 := by
-    simp [cornerOccupied,initialOccupied,initialOrdinal,initialRoles,northOccupied,northBaseOccupied]
+  have ho : insert (initialPos b .northCorner) (cornerOccupied b final)=northOccupied b final
+      0 := by
+    simp [cornerOccupied,initialOccupied,initialOrdinal,initialRoles,northOccupied,
+        northBaseOccupied]
   change RouteOK S (canonicalIndex S.tileSet)
     (insert (initialPos b .northCorner) (cornerOccupied b final))
     (northCell s b ⟨0,northRun_pos b (step s b).1⟩ :: rest ++

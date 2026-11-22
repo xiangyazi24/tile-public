@@ -375,7 +375,8 @@ theorem OrdinaryState.contact_step {h : IsShield S P i j k} (hm : IsDominant P i
           rw [← e]; simp
         refine hτ (embPt_tile_index P (by omega) ?_ e')
         simp only [scale4Position, shiftPt, Prod.fst_sub, Prod.snd_sub]
-        exact ⟨by rw [← mul_sub]; exact dvd_mul_right _ _, by rw [← mul_sub]; exact dvd_mul_right _ _⟩
+        exact ⟨by rw [← mul_sub]; exact dvd_mul_right _ _, by rw [← mul_sub]; exact dvd_mul_right _
+                                                                _⟩
       · have eτ : τ = 4 * (τ / 4) + τ % 4 := (Nat.div_add_mod τ 4).symm
         have et : t' = 4 * (t' / 4) + t' % 4 := (Nat.div_add_mod t' 4).symm
         rw [eτ, et] at e

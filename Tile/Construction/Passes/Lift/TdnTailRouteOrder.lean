@@ -25,17 +25,23 @@ namespace Tile.Construction.Passes.Lift.TdnTailRouteOrder
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace
 
 /-- Annotation retains the complete ordered position list. -/
-theorem annotated_cells (pr : Tile.Construction.Model.Scale.Pt) (ms : List Tile.Construction.Passes.Lift.Lift1RouteJ.MoveR) :
-    (Tile.Construction.Passes.Tdn.RouteJ.annotateR pr ms).map Tile.Construction.Passes.Tdn.RouteJ.EntR.c = ms.map (fun m => Tile.Construction.Passes.Lift.Lift1J.P3 m.1) := by
+theorem annotated_cells (pr : Tile.Construction.Model.Scale.Pt)
+    (ms : List Tile.Construction.Passes.Lift.Lift1RouteJ.MoveR) :
+    (Tile.Construction.Passes.Tdn.RouteJ.annotateR pr ms).map
+        Tile.Construction.Passes.Tdn.RouteJ.EntR.c = ms.map
+        (fun m => Tile.Construction.Passes.Lift.Lift1J.P3 m.1) := by
   induction ms generalizing pr with
   | nil => rfl
   | cons m ms ih => simp only [Tile.Construction.Passes.Tdn.RouteJ.annotateR, List.map_cons, ih]
 
 /-- A block shifted along the row has the shifted list of source cells. -/
-theorem block_cells {L : Type} (M : PhysicalTile 3 Tile.Construction.Passes.Lift.Lift1RouteJ.LR → PhysicalTile 3 L)
+theorem block_cells {L : Type} (M : PhysicalTile 3 Tile.Construction.Passes.Lift.Lift1RouteJ.LR →
+    PhysicalTile 3 L)
     (x : ℤ) (es : List Tile.Construction.Passes.Tdn.RouteJ.EntR) :
-    (es.map (Tile.Construction.Passes.Tdn.RouteJ.mvS M (x, 0, 0))).map (fun m => Tile.Construction.Passes.Lift.Lift1J.P3 m.1) =
-      Tile.Construction.Chain.TableEqsLift.sxL x (es.map Tile.Construction.Passes.Tdn.RouteJ.EntR.c) := by
+    (es.map (Tile.Construction.Passes.Tdn.RouteJ.mvS M (x, 0, 0))).map
+        (fun m => Tile.Construction.Passes.Lift.Lift1J.P3 m.1) =
+      Tile.Construction.Chain.TableEqsLift.sxL x (es.map
+          Tile.Construction.Passes.Tdn.RouteJ.EntR.c) := by
   simp only [List.map_map, Tile.Construction.Chain.TableEqsLift.sxL]
   apply List.map_congr_left
   intro e he
@@ -45,7 +51,8 @@ theorem block_cells {L : Type} (M : PhysicalTile 3 Tile.Construction.Passes.Lift
 
 /-- Suffix lengths, in source station order, are the descending range. -/
 theorem suffix_indices (w : List Bool) :
-    (Tile.Construction.Chain.TdmBox.sufStations w).map Prod.snd = (List.range w.length).reverse := by
+    (Tile.Construction.Chain.TdmBox.sufStations w).map Prod.snd =
+        (List.range w.length).reverse := by
   induction w with
   | nil => rfl
   | cons b w ih =>
@@ -64,28 +71,40 @@ theorem segsOf_range (Q : Bool → List (ℤ × ℤ × ℤ)) (n : ℕ) (v : List
 
 /-- Exact ordered route cells, in the station frame with the first station
 at x=0.  Prefix and head include their forks/gate, but never the next LU. -/
-theorem route_cells {L : Type} (M : PhysicalTile 3 Tile.Construction.Passes.Lift.Lift1RouteJ.LR → PhysicalTile 3 L)
+theorem route_cells {L : Type} (M : PhysicalTile 3 Tile.Construction.Passes.Lift.Lift1RouteJ.LR →
+    PhysicalTile 3 L)
     (p b : Bool) (w : List Bool) :
-    (Tile.Construction.Passes.Tdn.RouteJ.routeBody M (w.length + 1)).map (fun m => Tile.Construction.Passes.Lift.Lift1J.P3 m.1) =
-      Tile.Construction.Chain.TableEqsLift.sxL (32 * (w.length : ℤ)) (Tile.Construction.Passes.Tdn.KTables.prefixCells p) ++
-      Tile.Construction.Chain.TableEqsLiftPass.segsOf (Tile.Construction.Passes.Tdn.KTables.segCells p) w.length (b :: w) ++
+    (Tile.Construction.Passes.Tdn.RouteJ.routeBody M (w.length + 1)).map
+        (fun m => Tile.Construction.Passes.Lift.Lift1J.P3 m.1) =
+      Tile.Construction.Chain.TableEqsLift.sxL (32 * (w.length : ℤ))
+          (Tile.Construction.Passes.Tdn.KTables.prefixCells p) ++
+      Tile.Construction.Chain.TableEqsLiftPass.segsOf (Tile.Construction.Passes.Tdn.KTables.segCells
+          p) w.length (b :: w) ++
       Tile.Construction.Passes.Tdn.KTables.headCells p := by
-  have hT : Tile.Construction.Passes.Tdn.RouteJ.eT.map Tile.Construction.Passes.Tdn.RouteJ.EntR.c = Tile.Construction.Passes.Tdn.KTables.prefixCells p :=
+  have hT : Tile.Construction.Passes.Tdn.RouteJ.eT.map Tile.Construction.Passes.Tdn.RouteJ.EntR.c =
+      Tile.Construction.Passes.Tdn.KTables.prefixCells p :=
     (annotated_cells _ _).trans (Tile.Construction.Passes.Lift.TdnTailRoute.prefix_cells p)
-  have hH : Tile.Construction.Passes.Tdn.RouteJ.eH.map Tile.Construction.Passes.Tdn.RouteJ.EntR.c = Tile.Construction.Passes.Tdn.KTables.headCells p :=
+  have hH : Tile.Construction.Passes.Tdn.RouteJ.eH.map Tile.Construction.Passes.Tdn.RouteJ.EntR.c =
+      Tile.Construction.Passes.Tdn.KTables.headCells p :=
     (annotated_cells _ _).trans (Tile.Construction.Passes.Lift.TdnTailRoute.head_cells p)
-  have hS (first : Bool) : (Tile.Construction.Passes.Tdn.RouteJ.eLo first ++ Tile.Construction.Passes.Tdn.RouteJ.eW).map Tile.Construction.Passes.Tdn.RouteJ.EntR.c =
+  have hS (first : Bool) : (Tile.Construction.Passes.Tdn.RouteJ.eLo
+      first ++ Tile.Construction.Passes.Tdn.RouteJ.eW).map
+      Tile.Construction.Passes.Tdn.RouteJ.EntR.c =
       Tile.Construction.Passes.Tdn.KTables.segCells p first := by
     unfold Tile.Construction.Passes.Tdn.RouteJ.eLo Tile.Construction.Passes.Tdn.RouteJ.eW
     rw [List.map_append, annotated_cells, annotated_cells, ← List.map_append]
     exact Tile.Construction.Passes.Lift.TdnTailRoute.segment_cells p first
-  have hseg : (Tile.Construction.Passes.Tdn.RouteJ.segG Tile.Construction.Passes.Tdn.RouteJ.eLo Tile.Construction.Passes.Tdn.RouteJ.eW M (w.length + 1) (w.length + 1)).map
+  have hseg : (Tile.Construction.Passes.Tdn.RouteJ.segG Tile.Construction.Passes.Tdn.RouteJ.eLo
+      Tile.Construction.Passes.Tdn.RouteJ.eW M (w.length + 1) (w.length + 1)).map
       (fun m => Tile.Construction.Passes.Lift.Lift1J.P3 m.1) =
-        Tile.Construction.Chain.TableEqsLiftPass.segsOf (Tile.Construction.Passes.Tdn.KTables.segCells p) w.length (b :: w) := by
+        Tile.Construction.Chain.TableEqsLiftPass.segsOf
+            (Tile.Construction.Passes.Tdn.KTables.segCells p) w.length (b :: w) := by
     unfold Tile.Construction.Passes.Tdn.RouteJ.segG
     rw [List.map_flatMap, segsOf_range]
-    simp only [List.length_cons, Tile.Construction.Passes.Tdn.RouteJ.sh32, block_cells, hS, Nat.add_right_cancel_iff]
-  simp only [Tile.Construction.Passes.Tdn.RouteJ.routeBody, List.map_append, Tile.Construction.Passes.Tdn.RouteJ.sh32]
+    simp only [List.length_cons, Tile.Construction.Passes.Tdn.RouteJ.sh32, block_cells, hS,
+        Nat.add_right_cancel_iff]
+  simp only [Tile.Construction.Passes.Tdn.RouteJ.routeBody, List.map_append,
+      Tile.Construction.Passes.Tdn.RouteJ.sh32]
   rw [block_cells, hT, block_cells, hH, hseg]
   simp only [Nat.cast_add, Nat.cast_one, add_sub_cancel_right, mul_zero,
     Tile.Construction.Chain.TableEqsLift.sxL]

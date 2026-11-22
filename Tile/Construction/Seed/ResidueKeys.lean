@@ -162,31 +162,31 @@ import all Init.Core
 # The literal TDN_12 residue at the native key, marker, gate and guard cells
 
 Three static facts of `Tile.Construction.Seed.StaticFacts` about the native macroseed
-`(fullM runtimeLabel n y₀ mask words).raw` (`Tile.Construction.Seed.InputsNative.nativeSeed_raw`), proved for
-every valid singleton code, every `n`, every mask and every word:
+`(fullM runtimeLabel n y₀ mask words).raw` (`Tile.Construction.Seed.InputsNative.nativeSeed_raw`),
+proved for every valid singleton code, every `n`, every mask and every word:
 
-* `seedKeys` (**`Tile.Construction.Seed.InputsNative.SeedKeys`**, soundness of the receipt table): a parity-`e`
-  native publication receipt on an emitted side carries the seed payload.  Every key cell
+* `seedKeys` (**`Tile.Construction.Seed.InputsNative.SeedKeys`**, soundness of the receipt table): a
+  parity-`e` native publication receipt on an emitted side carries the seed payload.  Every key cell
   `keyCell j β` the receipt names is occupied, hence a residue cell of the branch serving the
-  side (`Tile.Construction.Seed.MacroSeedProgram.neighbourResidue_r5`), and the extracted residue tables occupy the
-  key cell of bit `β` at gate-relative column `32 j + 2` (depth `114` for `1`, `116` for `0`)
-  only when `β` is bit `j` of the branch word (`resCell_key`).
-* `seedReceiptsPresent` (**`Tile.Construction.Seed.StaticFacts.SeedReceiptsPresent`**, completeness): on every
-  emitted side the literal receipt is in the seed.  The committed templates hold, in every
-  column, the `DST_ST` key `(2, 17 | 19, 0)` of the column's bit, and in column `0` the head
-  marker `(-1, 25, 4)` and the gate `(-1, 18, 0)` (`keyEntry_mem`, `markerEntry_mem`,
+  side (`Tile.Construction.Seed.MacroSeedProgram.neighbourResidue_r5`), and the extracted residue
+  tables occupy the key cell of bit `β` at gate-relative column `32 j + 2` (depth `114` for `1`,
+  `116` for `0`) only when `β` is bit `j` of the branch word (`resCell_key`).
+* `seedReceiptsPresent` (**`Tile.Construction.Seed.StaticFacts.SeedReceiptsPresent`**,
+  completeness): on every emitted side the literal receipt is in the seed.  The committed templates
+  hold, in every column, the `DST_ST` key `(2, 17 | 19, 0)` of the column's bit, and in column `0`
+  the head marker `(-1, 25, 4)` and the gate `(-1, 18, 0)` (`keyEntry_mem`, `markerEntry_mem`,
   `gateEntry_mem`); their face labels are exactly `keySource e β`, `markerSource e`,
   `gateSource e` (`keyEntry_tile`, `markerEntry_tile`, `gateEntry_tile`), and the branch's
   rotation and relabelling is the catalog frame action of the served side
-  (`Tile.Construction.Seed.Inventory.runtime_tile_frame`), so the emitted tiles are `keyTile s e j β`,
-  `markerTile s e`, `tdnGate s e`.  The cells: `res_move` (template coordinates
+  (`Tile.Construction.Seed.Inventory.runtime_tile_frame`), so the emitted tiles are `keyTile s e j
+  β`, `markerTile s e`, `tdnGate s e`.  The cells: `res_move` (template coordinates
   `(x, y, z)` of branch `k` are the sender point `landing12 + (x + 1, y - 18, z)` on side
   `sideIdx k`), against `keyCell_eq`, `recvCell … drpStop` and `gate_move`.
 * `nativeSeedReceiptTable`: the receipt table `NativeSeedReceiptTable … (nativeKP n)` outright
   (`Tile.Construction.Seed.StaticFacts.nativeSeedReceiptTable_of`).
-* `seedQ6Occupied` (**`Tile.Construction.Seed.StaticFacts.SeedQ6Occupied`**): the occupied need of every fed
-  intake's relocated Q6SER entry cut (launch parent `(-1,1,0)`, the read guard of each station's
-  bit, its exit guard) is a residue template cell (`cutOcc_template`: chain-frame
+* `seedQ6Occupied` (**`Tile.Construction.Seed.StaticFacts.SeedQ6Occupied`**): the occupied need of
+  every fed intake's relocated Q6SER entry cut (launch parent `(-1,1,0)`, the read guard of each
+  station's bit, its exit guard) is a residue template cell (`cutOcc_template`: chain-frame
   `(32 i + e.x, e.y - 17, e.z)`; the read guard is the key `keyEntry`, the nonfinal exit guard
   `(31,19,0)` of a non-last column, the final exit guard `(31,18,1)` of the last column, the
   parent the gate), and every residue template cell of an emitted branch is occupied
@@ -195,9 +195,9 @@ every valid singleton code, every `n`, every mask and every word:
   `SeedQ6Occupied` discharged.
 
 No `sorry`, `axiom` or `native_decide`.  `decide +kernel` only on the eight committed column
-templates (membership of five literal entries, as `Tile.Construction.Seed.MacroSeedBranch.head_mem`) and on the
-small extracted residue tables `resCol` / `resEnd`; `decide` on the six-face literal tiles of
-three template entries against their source tiles.  No decision over stock or generated
+templates (membership of five literal entries, as `Tile.Construction.Seed.MacroSeedBranch.head_mem`)
+and on the small extracted residue tables `resCol` / `resEnd`; `decide` on the six-face literal
+tiles of three template entries against their source tiles.  No decision over stock or generated
 inventory tables, and none over a whole word.
 -/
 
@@ -273,7 +273,8 @@ theorem runtimeOnly_of {e : Entry} (h : runtimeB e = true) : RuntimeOnly e.tile 
   intro d a hd
   simp only [runtimeB, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true,
     Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq] at h
-  have hc : e.code (Tile.Construction.Seed.Columns.dirIndex d) = 0 ∨ 7 ≤ e.code (Tile.Construction.Seed.Columns.dirIndex d) := by
+  have hc : e.code (Tile.Construction.Seed.Columns.dirIndex d) = 0 ∨ 7 ≤
+      e.code (Tile.Construction.Seed.Columns.dirIndex d) := by
     generalize Tile.Construction.Seed.Columns.dirIndex d = k
     rcases k with _ | _ | _ | _ | _ | k
     · exact h.1
@@ -307,7 +308,8 @@ theorem res_tile_at {k : Fin 4} (hm : mask k = true) {i : ℕ} (hi : i < (words 
         (move (qt k) (vOff n y₀) (Tile.Construction.Seed.Columns.cellPos (resOrigin n) i e)) =
       some (mapTile (runtimeLabel ∘ sideLabel k) (rotateTile (qt k) e.tile)) := by
   have hc : Tile.Construction.Seed.Columns.colCell (resOrigin n) i e ∈ pieceM n (words k) :=
-    List.mem_append_right _ (Tile.Construction.Seed.Columns.mem_seedManifest.mpr ⟨i, hi, e, he, rfl⟩)
+    List.mem_append_right _ (Tile.Construction.Seed.Columns.mem_seedManifest.mpr
+        ⟨i, hi, e, he, rfl⟩)
   exact Manifest.raw_apply_of_mem_of_position_nodup
     (mem_fullM_side (ι := runtimeLabel) (y₀ := y₀) (words := words) hm hc) (fullM_nodup hlen)
 
@@ -318,11 +320,15 @@ theorem res_gate {k : Fin 4} (hm : mask k = true) :
         (Tile.Construction.Model.ServiceInstallLayout.gateCell n y₀ (sideIdx k)) =
       some (Tile.Construction.Native.KeyData.tdnGate (sideIdx k) false) := by
   have h0 : 0 < (words k).length := List.length_pos_iff.mpr (w_ne_nil n (words k) (hlen k))
-  have he : gateEntry ∈ Tile.Construction.Seed.Columns.colTemplate branchTemplates (words k) 0 := gateEntry_mem _ _
-  have hpos : Tile.Construction.Seed.Columns.gateCell (resOrigin n) = Tile.Construction.Seed.Columns.cellPos (resOrigin n) 0 gateEntry := by
-    simp [Tile.Construction.Seed.Columns.gateCell, Tile.Construction.Seed.Columns.cellPos, gateEntry]
+  have he : gateEntry ∈ Tile.Construction.Seed.Columns.colTemplate branchTemplates (words k) 0 :=
+      gateEntry_mem _ _
+  have hpos : Tile.Construction.Seed.Columns.gateCell (resOrigin n) =
+      Tile.Construction.Seed.Columns.cellPos (resOrigin n) 0 gateEntry := by
+    simp [Tile.Construction.Seed.Columns.gateCell, Tile.Construction.Seed.Columns.cellPos,
+        gateEntry]
   rw [← Tile.Construction.Seed.InputsNative.gate_move, hpos, res_tile_at hlen hm h0 he,
-    Tile.Construction.Seed.Inventory.runtime_tile_frame k _ (runtimeOnly_of gateEntry_runtime), gateEntry_tile]
+    Tile.Construction.Seed.Inventory.runtime_tile_frame k _ (runtimeOnly_of gateEntry_runtime),
+        gateEntry_tile]
   rfl
 
 end Fullm
@@ -340,7 +346,8 @@ open Tile.Construction.Prefix.Q6serTable (oddTable)
 
 /-- Coordinates of a carried/parent cell of the Q6SER driver at `qFrame C`. -/
 theorem q6_coords (C k : ℕ) (g : Position 3) :
-    let q := Position.translate ((oddTable.driver.offset (Tile.Construction.Prefix.ReaderRetFrame.qFrame C)).origin k)
+    let q := Position.translate ((oddTable.driver.offset
+        (Tile.Construction.Prefix.ReaderRetFrame.qFrame C)).origin k)
       (Position.translate (Tile.Construction.Prefix.ReaderRetFrame.qFrame C) g)
     q 0 = g 0 + 32 * ((C : ℤ) + 1) - 32 * (k : ℤ) ∧ q 1 = g 1 ∧ q 2 = g 2 := by
   have hshift : oddTable.driver.shift = Checker.TreeStock.pos (-32) 0 0 := rfl
@@ -354,8 +361,10 @@ theorem q6_coords (C k : ℕ) (g : Position 3) :
 guard) and the launch parent of the driver at `qFrame C` is, in chain-frame coordinates,
 `(32 i + e.x, e.y - 17, e.z)` for a template entry `e` of column `i` of `W`. -/
 theorem cutOcc_template {C : ℕ} {w : List Bool} (hwl : w.length = C + 1) {q : Position 3}
-    (hq : q ∈ (oddTable.driver.offset (Tile.Construction.Prefix.ReaderRetFrame.qFrame C)).cutOccupied Tile.Construction.Prefix.Q6serGen.qInitial true w) :
-    ∃ i < (true :: w).length, ∃ e ∈ Tile.Construction.Seed.Columns.colTemplate branchTemplates (true :: w) i,
+    (hq : q ∈ (oddTable.driver.offset (Tile.Construction.Prefix.ReaderRetFrame.qFrame
+        C)).cutOccupied Tile.Construction.Prefix.Q6serGen.qInitial true w) :
+    ∃ i < (true :: w).length, ∃ e ∈ Tile.Construction.Seed.Columns.colTemplate branchTemplates
+        (true :: w) i,
       q 0 = 32 * (i : ℤ) + e.x ∧ q 1 = e.y - 17 ∧ q 2 = e.z := by
   unfold Driver.cutOccupied at hq
   rcases Finset.mem_union.mp hq with hq | hq
@@ -363,7 +372,8 @@ theorem cutOcc_template {C : ℕ} {w : List Bool} (hwl : w.length = C + 1) {q : 
     obtain ⟨pre, hpre⟩ := Driver.mem_stations _ _ _ _ ht
     obtain ⟨g', hg', rfl⟩ := Finset.mem_image.mp hq
     change g' ∈ Finset.image (Position.translate (Tile.Construction.Prefix.ReaderRetFrame.qFrame C))
-      ({Tile.Construction.Prefix.Q6serGen.readGuard t.2.1, Tile.Construction.Prefix.Q6serTable.Table.exitGuard t.2.2.isEmpty} :
+      ({Tile.Construction.Prefix.Q6serGen.readGuard t.2.1,
+          Tile.Construction.Prefix.Q6serTable.Table.exitGuard t.2.2.isEmpty} :
         Finset (Position 3)) at hg'
     obtain ⟨g, hg, rfl⟩ := Finset.mem_image.mp hg'
     obtain ⟨h0, h1, h2⟩ := q6_coords C t.2.2.length g
@@ -382,9 +392,12 @@ theorem cutOcc_template {C : ℕ} {w : List Bool} (hwl : w.length = C + 1) {q : 
         rw [hbit]; exact keyEntry_mem _ _ _
       all_goals
         first
-        | (rw [h0]; cases t.2.1 <;> simp [keyEntry, Tile.Construction.Prefix.Q6serGen.readGuard, Checker.TreeStock.pos] <;> omega)
-        | (rw [h1]; cases t.2.1 <;> simp [keyEntry, Tile.Construction.Prefix.Q6serGen.readGuard, Checker.TreeStock.pos])
-        | (rw [h2]; cases t.2.1 <;> simp [keyEntry, Tile.Construction.Prefix.Q6serGen.readGuard, Checker.TreeStock.pos])
+        | (rw [h0]; cases t.2.1 <;> simp [keyEntry, Tile.Construction.Prefix.Q6serGen.readGuard,
+                                        Checker.TreeStock.pos] <;> omega)
+        | (rw [h1]; cases t.2.1 <;> simp [keyEntry, Tile.Construction.Prefix.Q6serGen.readGuard,
+            Checker.TreeStock.pos])
+        | (rw [h2]; cases t.2.1 <;> simp [keyEntry, Tile.Construction.Prefix.Q6serGen.readGuard,
+            Checker.TreeStock.pos])
     · rw [Finset.mem_singleton] at hg
       subst hg
       by_cases hfin : t.2.2 = []

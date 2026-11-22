@@ -59,8 +59,8 @@ service invariant together with two new, precise obligations:
   decoded in the seed.
 
 The receiver alternatives are needed.  `c0_gate_reader_in_box` shows, for every
-`n`, that chain 0's final TDN gate `G` (the `Tile.Construction.Model.Scale.land` cell of `c0_lands`) and
-the receiver's Q6SER reader `U = G + (0,0,1)` both lie in the sender's box
+`n`, that chain 0's final TDN gate `G` (the `Tile.Construction.Model.Scale.land` cell of `c0_lands`)
+and the receiver's Q6SER reader `U = G + (0,0,1)` both lie in the sender's box
 envelope.  Both are outside the sender's cube, at receiver depth 115
 (`c0_gate_depth`).  So the blanket form, that only `b`'s post jobs write in
 `b`'s envelope, is false for box templates (the source analysis §5).  The residual is stated
@@ -145,7 +145,8 @@ theorem strip_face_unique {H : ℤ} (hH : 124 ≤ H) {f f' : Fin 4} {w : Pt}
 
 /-- `c = 2H`. -/
 theorem scale_eq_two_half (n : ℕ) :
-    (Tile.Construction.Model.Scale.scaleR5 n : ℤ) = 2 * Tile.Construction.Model.Repr.halfScale n := by
+    (Tile.Construction.Model.Scale.scaleR5 n : ℤ) = 2 *
+        Tile.Construction.Model.Repr.halfScale n := by
   rw [scale_eq, halfScale_eq]; ring
 
 theorem half_ge (n : ℕ) : 170 ≤ Tile.Construction.Model.Repr.halfScale n := by
@@ -164,7 +165,8 @@ theorem strip_of_outside (n : ℕ) (side : Fin 4) (s : Site) (i : ℤ) (u : Pt)
       -8 ≤ u.2.2 ∧ u.2.2 ≤ 18)
     (hout : ¬ InCube (Tile.Construction.Model.Repr.halfScale n) (rot ((leg n s).place i u) side)) :
     InStrip (Tile.Construction.Model.Repr.halfScale n) (face side s)
-      (recv (Tile.Construction.Model.Scale.scaleR5 n) (face side s) (rot ((leg n s).place i u) side)) := by
+      (recv (Tile.Construction.Model.Scale.scaleR5 n) (face side s)
+          (rot ((leg n s).place i u) side)) := by
   have hH := halfScale_eq n
   have hc := scale_eq n
   have hw := width_lt_half n
@@ -190,13 +192,15 @@ theorem ediv_block (c H b x : ℤ) (hc : c = 2 * H) (h0 : -H ≤ x) (h1 : x < H)
 
 /-- The cell at centred offset `w` of block `q`. -/
 def at_ (n : ℕ) (q : Position 3) (w : Pt) : Position 3 :=
-  fun k => scaleInt (Tile.Construction.Model.Repr.blockScale n) * q k + Tile.Construction.Model.Repr.halfScale n + vec w k
+  fun k => scaleInt (Tile.Construction.Model.Repr.blockScale n) * q k +
+      Tile.Construction.Model.Repr.halfScale n + vec w k
 
 theorem place_eq_at (n : ℕ) (b : Position 3) (side : ℕ) (v : Pt) :
     place n b side v = at_ n b (rot v side) := rfl
 
 theorem scaleInt_eq (n : ℕ) :
-    scaleInt (Tile.Construction.Model.Repr.blockScale n) = (Tile.Construction.Model.Scale.scaleR5 n : ℤ) := rfl
+    scaleInt (Tile.Construction.Model.Repr.blockScale n) =
+        (Tile.Construction.Model.Scale.scaleR5 n : ℤ) := rfl
 
 /-- A centred offset in the cube stays in its block. -/
 theorem blockIndex_at (n : ℕ) (q : Position 3) {w : Pt}
@@ -205,7 +209,8 @@ theorem blockIndex_at (n : ℕ) (q : Position 3) {w : Pt}
   have hc := scale_eq_two_half n
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := h
   funext k
-  change (scaleInt (Tile.Construction.Model.Repr.blockScale n) * q k + Tile.Construction.Model.Repr.halfScale n + vec w k) /
+  change (scaleInt (Tile.Construction.Model.Repr.blockScale n) * q k +
+      Tile.Construction.Model.Repr.halfScale n + vec w k) /
     scaleInt (Tile.Construction.Model.Repr.blockScale n) = q k
   rw [scaleInt_eq]
   fin_cases k

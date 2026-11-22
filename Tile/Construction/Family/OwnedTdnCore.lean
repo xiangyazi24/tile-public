@@ -8,9 +8,9 @@ import Tile.Construction.Family.ExemptWorld
 /-!
 # The TDN `OwnedX` census: the per-family interface
 
-`Tile.Construction.Family.ExemptWorld.OwnedX` for the uniform TDN maps is a statement over the whole platform stock,
-i.e. over the R5 inventory summands (`ownedX_of_families`).  This file fixes the per-family
-obligations the census files prove, one file per family group:
+`Tile.Construction.Family.ExemptWorld.OwnedX` for the uniform TDN maps is a statement over the whole
+platform stock, i.e. over the R5 inventory summands (`ownedX_of_families`).  This file fixes the
+per-family obligations the census files prove, one file per family group:
 
 * `FamOwnedN s k`, `FamOwnedR s k`: the station / route fibre census of the installed family `k`
   (the catalog family `k` after the P5 key replacement, `InstInv`) on the non-exempt faces
@@ -48,14 +48,15 @@ abbrev InstInv := Tile.Construction.Platform.TileNumbering.installedInventory
 
 An installed family is the v7g family with each deleted fork `oldFork j p` (`j ≠ 2`) replaced by
 `seamFork j p`, which agrees with `oldFork j p` off the output face `outputDir j`
-(`Tile.Construction.FrameZero.ApexSeamRepair.seamFork_off_output`).  So freeness of the v7g family transfers once the new
-output labels `seamLabel (j + 2) p` are free as well. -/
+(`Tile.Construction.FrameZero.ApexSeamRepair.seamFork_off_output`).  So freeness of the v7g family
+transfers once the new output labels `seamLabel (j + 2) p` are free as well. -/
 
 /-- A property of labels on every face of an installed family tile, from the same property on
 the v7g family and on the output labels of the seam keys replacing its old forks. -/
 theorem installed_faces_of_old (k : Inv.Fam) (P : String → Prop)
     (hold : ∀ x ∈ (Inv.family k).stock, ∀ d ℓ, x d = some ℓ → P ℓ)
-    (hseam : ∀ j p, j ≠ 2 → P (Tile.Construction.Prefix.ProbeTailForkReplacementDesign.seamLabel (j + 2) p)) :
+    (hseam : ∀ j p, j ≠ 2 → P (Tile.Construction.Prefix.ProbeTailForkReplacementDesign.seamLabel
+        (j + 2) p)) :
     ∀ x ∈ (InstInv.family k).stock, ∀ d ℓ, x d = some ℓ → P ℓ := by
   intro x hx d ℓ hxd
   rcases Tile.Construction.Family.ExemptWorld.mem_installed_family_cases hx with

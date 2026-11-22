@@ -19,10 +19,11 @@ import all Tile.Construction.Passes.Fup.PieceGenerated
 The stock rows as physical tiles (`inventoryTileAt`, `tileSet_inventory_iff`), the face codes of
 the stock along a direction (`directionCodes`, `expectedCodes`), and the bridge from a bucket array
 to the port graph of one direction.  `directionEntries_of_spec` takes the bucket law (a row is in
-the bucket of a code exactly when its face carries the code), which `Tile.Construction.Passes.Fup.Stock` proves
-for buckets computed from the rows (`Tile.Checker.RowBuckets`); `directionEntries_of_row_check`
-takes the Bool sort check `rowBucketSortCheckB` instead (the route the literal bucket files
-`PassDriverFUPStockDir*` used before the buckets were computed).
+the bucket of a code exactly when its face carries the code), which
+`Tile.Construction.Passes.Fup.Stock` proves for buckets computed from the rows
+(`Tile.Checker.RowBuckets`); `directionEntries_of_row_check` takes the Bool sort check
+`rowBucketSortCheckB` instead (the route the literal bucket files `PassDriverFUPStockDir*` used
+before the buckets were computed).
 -/
 
 set_option autoImplicit false
@@ -45,7 +46,8 @@ def faceCode : GluePort Label → Nat
   | none => 0
   | some label => label.val + 1
 
-theorem tileRows_length : tileRows.length = stockCount := Tile.Construction.Passes.Fup.G4Rows.tileRowsG_length
+theorem tileRows_length : tileRows.length = stockCount :=
+    Tile.Construction.Passes.Fup.G4Rows.tileRowsG_length
 
 theorem faceCode_injective : Function.Injective faceCode := by
   intro a b hab

@@ -66,10 +66,13 @@ open Tile.Construction.Prefix.Source (SelectReturnRole AuthSource)
 the original headPiece front, not a replacement path or a generated table.
 The final runs of headStep are two -x, seven -y, then one +z. -/
 theorem headPiece_suffix :
-    ∃ front : List (Tile.Construction.Passes.Out.BtermLiftJ.Pt × Tile.Construction.Passes.Out.BtermLiftJ.RT),
+    ∃ front : List (Tile.Construction.Passes.Out.BtermLiftJ.Pt ×
+        Tile.Construction.Passes.Out.BtermLiftJ.RT),
     Tile.Construction.Passes.Out.BtermLiftJ.headPiece = front ++
-      [(((0, 18, -1) : Tile.Construction.Passes.Out.BtermLiftJ.Pt), Tile.Construction.Passes.Out.BtermLiftJ.RT.role (.head 49)),
-       (((0, 18, 0) : Tile.Construction.Passes.Out.BtermLiftJ.Pt), Tile.Construction.Passes.Out.BtermLiftJ.RT.role (.head 50))] := by
+      [(((0, 18, -1) : Tile.Construction.Passes.Out.BtermLiftJ.Pt),
+          Tile.Construction.Passes.Out.BtermLiftJ.RT.role (.head 49)),
+       (((0, 18, 0) : Tile.Construction.Passes.Out.BtermLiftJ.Pt),
+           Tile.Construction.Passes.Out.BtermLiftJ.RT.role (.head 50))] := by
   exact ⟨Tile.Construction.Passes.Out.BtermLiftJ.headPiece.take 49, rfl⟩
 
 theorem head49_move :
@@ -92,11 +95,14 @@ theorem bodyM_suffix (m : Nat) :
        (pos (-1) 18 0, sourceFaces (.head 50))] := by
   obtain ⟨headPrefix, headSuffix⟩ := headPiece_suffix
   refine ⟨Tile.Construction.Passes.Out.BtermLiftJ.tailPiece.map
-      (Tile.Construction.Passes.Out.BtermLiftJ.toMove (Tile.Construction.Passes.Out.BtermLiftJ.sh (m + 1))) ++
+      (Tile.Construction.Passes.Out.BtermLiftJ.toMove (Tile.Construction.Passes.Out.BtermLiftJ.sh
+          (m + 1))) ++
     ((Tile.Construction.Passes.Out.BtermLiftJ.segPiece .first).map
-      (Tile.Construction.Passes.Out.BtermLiftJ.toMove (Tile.Construction.Passes.Out.BtermLiftJ.sh (m + 1))) ++
+      (Tile.Construction.Passes.Out.BtermLiftJ.toMove (Tile.Construction.Passes.Out.BtermLiftJ.sh
+          (m + 1))) ++
       (Tile.Construction.Passes.Out.BtermLiftJ.segsM m ++ headPrefix.map
-        (Tile.Construction.Passes.Out.BtermLiftJ.toMove (Tile.Construction.Passes.Out.BtermLiftJ.sh 0)))), ?_⟩
+        (Tile.Construction.Passes.Out.BtermLiftJ.toMove (Tile.Construction.Passes.Out.BtermLiftJ.sh
+            0)))), ?_⟩
   unfold Tile.Construction.Passes.Out.BtermLiftJ.bodyM
   rw [headSuffix, List.map_append]
   simp only [List.map_cons, List.map_nil, head49_move, head50_move, List.append_assoc]
@@ -129,22 +135,26 @@ def terminalTile (side : Fin 4) (odd : Bool) (key : Key) : PhysicalTile 3 String
     (GlueLift.liftTile (spell side odd key) (sourceFaces (.head 50)))
 
 def launchLabel (side : Fin 4) (odd : Bool) (key : Key) : String :=
-  Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side) (launchSpell side odd key)
+  Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
+      (launchSpell side odd key)
 
 def inputLabel (side : Fin 4) (odd : Bool) (key : Key) : String :=
-  Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side) (spell side odd key (.headEdge 49))
+  Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
+      (spell side odd key (.headEdge 49))
 
 /-- Rendering the exact two-entry source suffix preserves both full tiles.
 This does not reconstruct exit.key from any physical tile. -/
 theorem return_moves_suffix (before : SelectReturnRole) (body : before.extra = false) :
     ∃ front : List StringMove, before.moves = front ++
-      [(pos (-1) 18 (-1), Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex before.side)
+      [(pos (-1) 18 (-1), Tile.Construction.Frames.Frozen.tile
+          (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex before.side)
           (GlueLift.liftTile (spell before.side before.odd before.exit.key)
             (sourceFaces (.head 49)))),
        (pos (-1) 18 0, terminalTile before.side before.odd before.exit.key)] := by
   obtain ⟨front, suffix⟩ := bodyM_suffix (before.word.bits.length - 1)
   refine ⟨front.map (fun m => (m.1,
-    Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex before.side)
+    Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+        before.side)
       (GlueLift.liftTile (spell before.side before.odd before.exit.key) m.2))), ?_⟩
   simp only [SelectReturnRole.moves, body, Bool.false_eq_true, if_false,
     CbpExit.returnMoves, suffix, List.map_append, List.map_cons, List.map_nil, terminalTile]
@@ -162,7 +172,8 @@ theorem terminal_node (before : SelectReturnRole) (body : before.extra = false)
     (last : before.index.val + 1 = before.moves.length) :
     (before.position, before.tile) =
       (before.frame.place (pos (-1) 18 0),
-       Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex before.side)
+       Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+           before.side)
          (GlueLift.liftTile (spell before.side before.odd before.exit.key)
            (sourceFaces (.head 50)))) := by
   change (before.frame.place before.localMove.1, before.localMove.2) = _
@@ -251,12 +262,16 @@ theorem terminalTile_faces (side : Fin 4) (odd : Bool) (key : Key) (d : Directio
       else if d = zp then some (launchLabel side odd key) else none := by
   unfold terminalTile
   rw [Tile.Construction.Frames.Frozen.tile_apply, GlueLift.liftTile_apply, head50_faces]
-  change ((if (Tile.Construction.Family.OwnedFrame.turnJ (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)).symm d = zm
+  change ((if (Tile.Construction.Family.OwnedFrame.turnJ
+      (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)).symm d = zm
       then some (.headEdge 49)
-      else if (Tile.Construction.Family.OwnedFrame.turnJ (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)).symm d = zp
+      else if (Tile.Construction.Family.OwnedFrame.turnJ
+              (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)).symm d = zp
         then some .launch else none).map (spell side odd key)).map
-      (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)) = _
-  simp only [pullback_eq_vertical (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side) .negative d,
+      (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+          side)) = _
+  simp only [pullback_eq_vertical (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side) .negative
+      d,
     pullback_eq_vertical (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side) .positive d]
   split_ifs <;> rfl
 
@@ -333,16 +348,21 @@ namespace Tile.Construction.Select.ReturnDispatchRegistration
 open Tile.ATAM Tile.Geometry Tile.Simulation
 open Tile.Checker.TreeStock (pos)
 open Tile.Construction.Family.SelectKeyedRoute (zm zp launchSpell)
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
 open Tile.Construction.Passes.Out.OutgoingSource (EntryRef)
 open Tile.Construction.Select.TerminalReturnGeometry
 
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
   {hseed : code.seed.length = 1}
@@ -362,9 +382,11 @@ theorem actual_child_contact (raw : RawSkeleton history) (n : Nat)
     (terminal : before.index.val + 1 = before.moves.length) :
     (raw.parent c).direction.opposite = zp ∧
       (history.placement c).position = before.frame.place (pos (-1) 18 1) ∧
-      (history.placement c).tile ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock ∧
+      (history.placement c).tile ∈
+          Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock ∧
       (history.placement c).tile zm = some (Tile.Construction.Frames.Frozen.label
-        (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex before.side) (launchSpell before.side false .align)) := by
+        (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex before.side)
+            (launchSpell before.side false .align)) := by
   obtain ⟨position, stock, positive, fresh⟩ :=
     Tile.Construction.Select.InteriorLift.birth_contact T c hc p hp hpar
   rw [hprev] at position positive fresh
@@ -393,7 +415,8 @@ theorem actual_child_contact (raw : RawSkeleton history) (n : Nat)
     rw [forward] at parentFace
     exact Option.some.inj (parentFace.symm.trans (terminal_launch before body terminal))
   have face : (history.placement c).tile zm = some (Tile.Construction.Frames.Frozen.label
-      (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex before.side) (launchSpell before.side false .align)) := by
+      (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex before.side)
+          (launchSpell before.side false .align)) := by
     rw [forward] at childFace
     change (history.placement c).tile zm = some label at childFace
     simpa only [labelEq, launchLabel, even, align] using childFace
@@ -455,11 +478,11 @@ in the consolidated Tile.Construction.Select.ReturnDispatchRegistration module. 
 not a standalone import target and does not introduce actual_child_node as
 an axiom or caller premise.
 
-Required original imports include Tile.Construction.Select.SeamLifts, Tile.Construction.Return.KeyedReturnLinks,
-and Tile.Construction.Transport.TrunkTraces. Accepted canonical dependencies are
-Tile.Construction.Align.RetainedAlignKey (checkpoint 48, bd300aa6413e2ae509848e9b96524b92cd9d2af9)
-and Tile.Construction.Odd.AlignHeaderAndEntry (checkpoint 49,
-1c9531e26a5395d53802fa6328fd566e28de88ba).
+Required original imports include Tile.Construction.Select.SeamLifts,
+Tile.Construction.Return.KeyedReturnLinks, and Tile.Construction.Transport.TrunkTraces. Accepted
+canonical dependencies are Tile.Construction.Align.RetainedAlignKey (checkpoint 48,
+bd300aa6413e2ae509848e9b96524b92cd9d2af9) and Tile.Construction.Odd.AlignHeaderAndEntry (checkpoint
+49, 1c9531e26a5395d53802fa6328fd566e28de88ba).
 -/
 
 set_option autoImplicit false
@@ -468,7 +491,8 @@ namespace Tile.Construction.Select.ReturnDispatchRegistration
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
 open Tile.Checker.TreeStock (pos)
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain
 open Tile.Construction.Passes.Out.OutgoingSource (EntryRef)
 open Tile.Construction.Passes.Out.OutgoingSource.Dispatch (Root)
 open Tile.Construction.Select.SeamReification (cbpHeader)
@@ -500,10 +524,14 @@ theorem initial_phaseFrame_place (root : Root) :
 
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
   {hseed : code.seed.length = 1}
@@ -524,7 +552,8 @@ theorem select_return_dispatch_admitted
       .selectReturn before oldChoice)
     (body : before.extra = false)
     (terminal : before.index.val + 1 = before.moves.length) :
-    Tile.Construction.Select.SeamLifts.Admitted raw c (Tile.Construction.Tower.BirthStep.prevOf T c hc) := by
+    Tile.Construction.Select.SeamLifts.Admitted raw c (Tile.Construction.Tower.BirthStep.prevOf T c
+        hc) := by
   have hchild :
       ((history.placement c).position, (history.placement c).tile) =
         (before.frame.place (pos (-1) 18 1), cbpHeader before.side true 0) :=
@@ -535,7 +564,8 @@ theorem select_return_dispatch_admitted
     (Tile.Construction.Tower.Outputs.selectReturnPriorB raw n T p hp' before oldChoice hs).1
   obtain ⟨root, hword, hsender, hjob, hversion, hanchor, hside, hparity, hframe,
       _hcanonical, hselected⟩ :=
-    Tile.Construction.Select.SeamLifts.s2_root_binding raw n T c hc p hp before oldChoice hprev body terminal
+    Tile.Construction.Select.SeamLifts.s2_root_binding raw n T c hc p hp before oldChoice hprev body
+        terminal
   have hphaseParity : root.phaseParity 0 = true := by
     change Bool.not root.parity = true
     rw [hparity, hodd]
@@ -553,7 +583,8 @@ theorem select_return_dispatch_admitted
       _ = (before.frame.place (pos (-1) 18 1), cbpHeader before.side true 0) := by
         rw [initial_phaseFrame_place, hframe, hphaseParity, initial_phaseStart_zero, hside]
       _ = ((history.placement c).position, (history.placement c).tile) := hchild.symm
-  exact Tile.Construction.Select.SeamLifts.s2_lift raw c p hp (Tile.Construction.Tower.BirthStep.prevOf T c hc) hpar
+  exact Tile.Construction.Select.SeamLifts.s2_lift raw c p hp
+      (Tile.Construction.Tower.BirthStep.prevOf T c hc) hpar
     before oldChoice hprev root a phase column
     (Tile.Construction.Transport.TrunkTraces.phaseTrace root phase column) hpiece body terminal
     hword hsender hjob hversion hanchor hside hparity hframe hphase hcolumn

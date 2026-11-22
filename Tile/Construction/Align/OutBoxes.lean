@@ -74,7 +74,8 @@ macro "ap_leg " n:term : tactic => `(tactic| (
     simp only [kindBox, stdBox, dlyBox] at hu
     simp only [APBox] at hp
     fin_cases d <;> fin_cases side <;>
-      simp [Leg.place, rot, rot1, T1, T31, T32, T33, yF, Tile.Construction.Model.Scale.px, Far] at hlo hhi ⊢ <;>
+      simp [Leg.place, rot, rot1, T1, T31, T32, T33, yF, Tile.Construction.Model.Scale.px, Far]
+          at hlo hhi ⊢ <;>
       omega
   · intro side i u hlo hhi hu k
     obtain ⟨hH, hR14, hRh, hb1, hb2, hL1⟩ := params $n
@@ -84,7 +85,8 @@ macro "ap_leg " n:term : tactic => `(tactic| (
     simp only [kindBox, stdBox, dlyBox] at hu
     rw [hH]
     fin_cases side <;> fin_cases k <;>
-      simp [vec, Leg.place, rot, rot1, T1, T31, T32, T33, yF, Tile.Construction.Model.Scale.px] at hlo hhi ⊢ <;>
+      simp [vec, Leg.place, rot, rot1, T1, T31, T32, T33, yF, Tile.Construction.Model.Scale.px]
+          at hlo hhi ⊢ <;>
       omega))
 
 /-! ## 3. Same block and different blocks -/

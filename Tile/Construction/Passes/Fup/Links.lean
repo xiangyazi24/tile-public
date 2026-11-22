@@ -31,8 +31,9 @@ import all Tile.Construction.Prefix.EvenLabelData
 /-!
 # Positive links of the FUP part of a dispatch trunk
 
-The FUP part of the dispatch trunk of a root (`Tile.Construction.Passes.Out.OutgoingSource.Dispatch`): for every pass
-`pass : Fin 9`, the placed moves (`placed P = P.moves.map (P.frame.place ·.1, ·.2)`) of
+The FUP part of the dispatch trunk of a root
+(`Tile.Construction.Passes.Out.OutgoingSource.Dispatch`): for every pass `pass : Fin 9`, the placed
+moves (`placed P = P.moves.map (P.frame.place ·.1, ·.2)`) of
 
   `fupStation` columns `0, …, L-1`, `fupPrefix`, `fupSegment` segments `0, …, L-1`, `fupHead`
 
@@ -42,14 +43,16 @@ the next pass (`fup_pass_seam`, `PieceJoin.fupPass`); all nine passes form one s
 (`fup_trunk_serial`).
 
 Every link comes from the installed whole-stock route checks of the FUP pieces
-(`Tile.Construction.Passes.Fup.All.stationTable_route`, `Tile.Construction.Passes.Fup.Route.prefix_check / seg_check / head_check`,
-`Tile.Construction.Passes.Fup.HandoffCheck.handoff_check`): a passing `rawRouteCheck` step says the next tile is
-the unique stock receiver of the current tile's face toward it, hence (through the checked port
-index) the two facing faces carry one label (`check_link`).  The exit entry of each checked
-piece is the first entry of the next piece in its own offset (literal cells and the origin
-recursions).  The FUP tile `fupTile side t` carries the frozen frame `Tile.Construction.Passes.Fup.String.outerFrame side`,
-which is the turn `cbpFrameIndex side` of every dispatch frame (`Root.frame_eq`, `shift` keeps
-the turn), so `frame_sLink` transports each raw link to the placed tiles.
+(`Tile.Construction.Passes.Fup.All.stationTable_route`,
+`Tile.Construction.Passes.Fup.Route.prefix_check / seg_check / head_check`,
+`Tile.Construction.Passes.Fup.HandoffCheck.handoff_check`): a passing `rawRouteCheck` step says the
+next tile is the unique stock receiver of the current tile's face toward it, hence (through the
+checked port index) the two facing faces carry one label (`check_link`).  The exit entry of each
+checked piece is the first entry of the next piece in its own offset (literal cells and the origin
+recursions).  The FUP tile `fupTile side t` carries the frozen frame
+`Tile.Construction.Passes.Fup.String.outerFrame side`, which is the turn `cbpFrameIndex side` of
+every dispatch frame (`Root.frame_eq`, `shift` keeps the turn), so `frame_sLink` transports each raw
+link to the placed tiles.
 
 No table, stock or entry list is decided here; only the installed checks are consumed.
 -/
@@ -63,7 +66,8 @@ open Tile.Checker.TreeStock (pos)
 open Tile.Construction.Intake.DeliveryLinks (Move SLink Serial)
 open Tile.Construction.Passes.Out.OutgoingSource (NativeFrame StringMove stationOrigin columnOrigin)
 open Tile.Construction.Passes.Out.OutgoingSource.Dispatch (Root SourcePiece fupTile fupMoves)
-open Tile.Construction.Passes.Fup.PieceGenerated (Entry Cell cellPos decodeEntry inventoryTileAt rawRouteCheck)
+open Tile.Construction.Passes.Fup.PieceGenerated (Entry Cell cellPos decodeEntry inventoryTileAt
+    rawRouteCheck)
 
 /-! ## 1. Raw links from the route check -/
 
@@ -91,17 +95,21 @@ theorem check_link {occ : List Cell} {a b : Entry} {rest : List Entry}
     rw [Tile.Construction.Passes.Fup.PieceGenerated.receivers_indices, hrecv]
     simp
   unfold Tile.Construction.Passes.Fup.PieceGenerated.receivers at hmem
-  cases ha : inventoryTileAt a.row (Tile.Construction.Passes.Fup.PieceGenerated.cellDir a.cell b.cell) with
+  cases ha : inventoryTileAt a.row (Tile.Construction.Passes.Fup.PieceGenerated.cellDir a.cell
+      b.cell) with
   | none => rw [ha] at hmem; simp at hmem
   | some l =>
     rw [ha] at hmem
     dsimp only at hmem
     rw [← Tile.Construction.Passes.Fup.PieceGenerated.portIndex_lookup,
       Tile.Checker.FiniteSingletonTrace.PortIndex.mem_lookup_iff _
-        Tile.Construction.Passes.Fup.PieceGenerated.tileSet Tile.Construction.Passes.Fup.PieceGenerated.portIndex_check] at hmem
-    refine ⟨(Tile.Construction.Passes.Fup.PieceGenerated.cellDir a.cell b.cell).opposite, ?_, l, hmem.2, ?_⟩
+        Tile.Construction.Passes.Fup.PieceGenerated.tileSet
+            Tile.Construction.Passes.Fup.PieceGenerated.portIndex_check] at hmem
+    refine ⟨(Tile.Construction.Passes.Fup.PieceGenerated.cellDir a.cell b.cell).opposite, ?_, l,
+        hmem.2, ?_⟩
     · have hb : cellPos b.cell =
-          nbr (cellPos a.cell) (Tile.Construction.Passes.Fup.PieceGenerated.cellDir a.cell b.cell) := by
+          nbr (cellPos a.cell) (Tile.Construction.Passes.Fup.PieceGenerated.cellDir a.cell
+              b.cell) := by
         rw [Tile.Construction.Passes.Fup.PieceGenerated.cellPos_nbr, hstep]
       show Position.translate _ (Position.translate v (cellPos b.cell)) =
         Position.translate v (cellPos a.cell)
@@ -109,7 +117,8 @@ theorem check_link {occ : List Cell} {a b : Entry} {rest : List Entry}
       simp only [nbr, Position.translate, Direction.step_opposite]
       abel
     · show inventoryTileAt a.row
-          (Tile.Construction.Passes.Fup.PieceGenerated.cellDir a.cell b.cell).opposite.opposite = some l
+          (Tile.Construction.Passes.Fup.PieceGenerated.cellDir a.cell b.cell).opposite.opposite =
+              some l
       rw [Direction.opposite_opposite]; exact ha
 
 theorem check_tail {occ : List Cell} {a b : Entry} {rest : List Entry}
@@ -158,17 +167,20 @@ def phi (side : Fin 4) (f : NativeFrame) (m : RawMove) : Move :=
   (f.place m.1, fupTile side m.2)
 
 theorem cbpFrameIndex_eq_outerFrame (side : Fin 4) :
-    Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side = Tile.Construction.Passes.Fup.String.outerFrame side := by
+    Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side =
+        Tile.Construction.Passes.Fup.String.outerFrame side := by
   fin_cases side <;> rfl
 
 /-- **Frame transport**: a raw link of FUP tiles is a positive link of the placed tiles,
 for a native frame with the FUP outer frame as its turn. -/
-theorem sLink_phi {side : Fin 4} {f : NativeFrame} (hf : f.turn = Tile.Construction.Passes.Fup.String.outerFrame side)
+theorem sLink_phi {side : Fin 4} {f : NativeFrame}
+    (hf : f.turn = Tile.Construction.Passes.Fup.String.outerFrame side)
     {a b : RawMove} (h : RLink a b) : SLink (phi side f a) (phi side f b) := by
   obtain ⟨e, hpos, l, hb, ha⟩ := h
   have hlink := Tile.Construction.Intake.DeliveryLinks.frame_sLink f a.1 b.1
     (GlueLift.liftTile (Tile.Construction.Passes.Fup.String.labelName side) a.2)
-    (GlueLift.liftTile (Tile.Construction.Passes.Fup.String.labelName side) b.2) e hpos (Tile.Construction.Passes.Fup.String.labelName side l)
+    (GlueLift.liftTile (Tile.Construction.Passes.Fup.String.labelName side) b.2) e hpos
+        (Tile.Construction.Passes.Fup.String.labelName side l)
     (by simp [GlueLift.liftTile_apply, hb]) (by simp [GlueLift.liftTile_apply, ha])
   unfold phi fupTile
   rw [← hf]
@@ -181,7 +193,8 @@ def Ch : Move → List Move → Prop
   | _, [] => True
   | x, y :: l => SLink x y ∧ Ch y l
 
-theorem ch_phi {side : Fin 4} {f : NativeFrame} (hf : f.turn = Tile.Construction.Passes.Fup.String.outerFrame side) :
+theorem ch_phi {side : Fin 4} {f : NativeFrame} (hf : f.turn =
+    Tile.Construction.Passes.Fup.String.outerFrame side) :
     ∀ {x : RawMove} {l : List RawMove}, RCh x l → Ch (phi side f x) (l.map (phi side f))
   | _, [], _ => trivial
   | _, _ :: _, h => ⟨sLink_phi hf h.1, ch_phi hf h.2⟩
@@ -286,7 +299,8 @@ theorem head?_flatMap {n : Nat} (hn : 0 < n) (g : Fin n → List Move) {y : Move
   exact head?_append_of h
 
 /-- A checked piece followed by its exit, at offset `v`, placed by `f`. -/
-theorem path_of_check {side : Fin 4} {f : NativeFrame} (hf : f.turn = Tile.Construction.Passes.Fup.String.outerFrame side)
+theorem path_of_check {side : Fin 4} {f : NativeFrame}
+    (hf : f.turn = Tile.Construction.Passes.Fup.String.outerFrame side)
     {occ : List Cell} {tbl : List Entry} {ex : Entry} (v : Position 3)
     (h : rawRouteCheck occ (tbl ++ [ex]) = true) :
     PathTo ((tbl.map (rawAt v)).map (phi side f)) (phi side f (rawAt v ex)) := by
@@ -296,7 +310,8 @@ theorem path_of_check {side : Fin 4} {f : NativeFrame} (hf : f.turn = Tile.Const
     have hc := ch_phi hf (check_ch v (show rawRouteCheck occ (a :: (t ++ [ex])) = true from h))
     simpa [PathTo, List.map_append] using hc
 
-theorem serial_of_check {side : Fin 4} {f : NativeFrame} (hf : f.turn = Tile.Construction.Passes.Fup.String.outerFrame side)
+theorem serial_of_check {side : Fin 4} {f : NativeFrame}
+    (hf : f.turn = Tile.Construction.Passes.Fup.String.outerFrame side)
     {occ : List Cell} {tbl : List Entry} (v : Position 3) (h : rawRouteCheck occ tbl = true) :
     Serial ((tbl.map (rawAt v)).map (phi side f)) := by
   cases tbl with
@@ -318,7 +333,8 @@ theorem head?_placed {side : Fin 4} {f : NativeFrame} {tbl : List Entry} {a : En
 def placed (P : SourcePiece) : List Move := P.moves.map fun m => (P.frame.place m.1, m.2)
 
 theorem placed_fupMoves (side : Fin 4) (f : NativeFrame) (v : Position 3) (es : List Entry) :
-    (fupMoves side v es).map (fun m => (f.place m.1, m.2)) = (es.map (rawAt v)).map (phi side f) := by
+    (fupMoves side v es).map (fun m => (f.place m.1, m.2)) =
+        (es.map (rawAt v)).map (phi side f) := by
   simp only [fupMoves, List.map_map]
   rfl
 
@@ -334,13 +350,15 @@ theorem fupFrame_turn (pass : Fin 9) :
 theorem fupWord_length_pos (pass : Fin 9) : 0 < (root.fupWord pass).bits.length := by
   simp [Root.fupWord, Root.rawPhaseWord]
 
-theorem origin_pos {Lb : Type} [DecidableEq Lb] {D : Tile.Construction.Passes.Driver.Driver 3 Lb} {s : ℤ}
+theorem origin_pos {Lb : Type} [DecidableEq Lb] {D : Tile.Construction.Passes.Driver.Driver 3 Lb}
+    {s : ℤ}
     (h : D.shift = pos s 0 0) (k : ℕ) : D.origin k = pos ((k : ℤ) * s) 0 0 := by
   funext a
   rw [Tile.Construction.Passes.Driver.Driver.origin_apply, h]
   fin_cases a <;> simp [pos]
 
-theorem stationOrigin_pos {Lb : Type} [DecidableEq Lb] {D : Tile.Construction.Passes.Driver.Driver 3 Lb}
+theorem stationOrigin_pos {Lb : Type} [DecidableEq Lb]
+    {D : Tile.Construction.Passes.Driver.Driver 3 Lb}
     (h : D.shift = pos (-32) 0 0) {L c : ℕ} (hc : c < L) :
     stationOrigin D L c = pos (32 * (c : ℤ)) 0 0 := by
   unfold stationOrigin
@@ -373,13 +391,16 @@ theorem pos_zero : pos 0 0 0 = (0 : Position 3) := by
   funext a; fin_cases a <;> rfl
 
 theorem exitTable_true (j : Fin 9) (p : Bool) :
-    Tile.Construction.Passes.Fup.Tables.exitTable j p true = (31, 2, 0, Tile.Construction.Passes.Fup.Tables.resetRow j p) := rfl
+    Tile.Construction.Passes.Fup.Tables.exitTable j p true =
+        (31, 2, 0, Tile.Construction.Passes.Fup.Tables.resetRow j p) := rfl
 
 theorem exitTable_false (j : Fin 9) (p : Bool) :
-    Tile.Construction.Passes.Fup.Tables.exitTable j p false = (31, 1, 1, Tile.Construction.Passes.Fup.Tables.launchRow j p) := rfl
+    Tile.Construction.Passes.Fup.Tables.exitTable j p false =
+        (31, 1, 1, Tile.Construction.Passes.Fup.Tables.launchRow j p) := rfl
 
 theorem segExit_true (j : Fin 9) (p : Bool) :
-    Tile.Construction.Passes.Fup.RouteTables.segExit j p true = (-1, 8, 6, Tile.Construction.Passes.Fup.RouteTables.headRow j p) :=
+    Tile.Construction.Passes.Fup.RouteTables.segExit j p true =
+        (-1, 8, 6, Tile.Construction.Passes.Fup.RouteTables.headRow j p) :=
   rfl
 
 theorem segExit_false (j : Fin 9) (p : Bool) :
@@ -408,7 +429,8 @@ theorem station_path (pass : Fin 9) (c : Fin (root.fupWord pass).bits.length) :
 theorem station_head (pass : Fin 9) (c : Fin (root.fupWord pass).bits.length) :
     (placed (.fupStation root pass c)).head? =
       some (phi root.side (root.fupFrame pass) (rawAt (pos (32 * (c.val : ℤ)) 0 0)
-        ((-1 : ℤ), (1 : ℤ), (1 : ℤ), Tile.Construction.Passes.Fup.Tables.launchRow pass (root.fupParity pass)))) := by
+        ((-1 : ℤ), (1 : ℤ), (1 : ℤ), Tile.Construction.Passes.Fup.Tables.launchRow pass
+            (root.fupParity pass)))) := by
   rw [station_placed]
   exact head?_placed _ (Tile.Construction.Passes.Fup.Tables.stationTable_head _ _ _)
 
@@ -475,7 +497,8 @@ theorem prefix_head (pass : Fin 9) :
 
 theorem segment_placed (pass : Fin 9) (s : Fin (root.fupWord pass).bits.length) :
     placed (.fupSegment root pass s) =
-      ((Tile.Construction.Passes.Fup.RouteTables.segTable pass (root.fupParity pass) (decide (s.val = 0))).map
+      ((Tile.Construction.Passes.Fup.RouteTables.segTable pass (root.fupParity pass)
+          (decide (s.val = 0))).map
         (rawAt (pos (32 * (((root.fupWord pass).bits.length - 1 - s.val : ℕ) : ℤ)) 0 0))).map
         (phi root.side (root.fupFrame pass)) := by
   rw [← routeOrigin pass (root.fupParity pass)]
@@ -496,7 +519,8 @@ theorem segment_head (pass : Fin 9) (s : Fin (root.fupWord pass).bits.length) :
       some (phi root.side (root.fupFrame pass)
         (rawAt (pos (32 * (((root.fupWord pass).bits.length - 1 - s.val : ℕ) : ℤ)) 0 0)
           ((31 : ℤ), (8 : ℤ), (4 : ℤ),
-            Tile.Construction.Passes.Fup.RouteTables.segRow pass (root.fupParity pass) (decide (s.val = 0))))) := by
+            Tile.Construction.Passes.Fup.RouteTables.segRow pass (root.fupParity pass)
+                (decide (s.val = 0))))) := by
   rw [segment_placed]
   exact head?_placed _ (Tile.Construction.Passes.Fup.RouteTables.segTable_head _ _ _)
 
@@ -537,7 +561,8 @@ theorem segments_path (pass : Fin 9) :
 
 theorem head_placed (pass : Fin 9) :
     placed (.fupHead root pass) =
-      ((Tile.Construction.Passes.Fup.RouteTables.headTable pass (root.fupParity pass)).map (rawAt 0)).map
+      ((Tile.Construction.Passes.Fup.RouteTables.headTable pass (root.fupParity pass)).map
+          (rawAt 0)).map
         (phi root.side (root.fupFrame pass)) :=
   placed_fupMoves _ _ _ _
 
@@ -577,7 +602,8 @@ theorem segments_head (pass : Fin 9) :
 theorem stations_head (pass : Fin 9) :
     (stations root pass).head? =
       some (phi root.side (root.fupFrame pass) (rawAt 0
-        ((-1 : ℤ), (1 : ℤ), (1 : ℤ), Tile.Construction.Passes.Fup.Tables.launchRow pass (root.fupParity pass)))) := by
+        ((-1 : ℤ), (1 : ℤ), (1 : ℤ), Tile.Construction.Passes.Fup.Tables.launchRow pass
+            (root.fupParity pass)))) := by
   have hL := fupWord_length_pos root pass
   refine head?_flatMap hL _ ?_
   rw [station_head]
@@ -605,13 +631,16 @@ def Seam (l m : List Move) : Prop :=
   ∀ a b, l.getLast? = some a → m.head? = some b → SLink a b
 
 theorem ofsAt_shift : ∀ (l : ℕ) (u : Position 3),
-    Tile.Construction.Passes.Fup.Stage.ofsAt (Position.translate Tile.Construction.Passes.Fup.Seam.V u) l =
-      Position.translate Tile.Construction.Passes.Fup.Seam.V (Tile.Construction.Passes.Fup.Stage.ofsAt u l)
+    Tile.Construction.Passes.Fup.Stage.ofsAt (Position.translate Tile.Construction.Passes.Fup.Seam.V
+        u) l =
+      Position.translate Tile.Construction.Passes.Fup.Seam.V
+          (Tile.Construction.Passes.Fup.Stage.ofsAt u l)
   | 0, _ => rfl
   | l + 1, u => ofsAt_shift l (Position.translate Tile.Construction.Passes.Fup.Seam.V u)
 
 theorem parAt_succ : ∀ (q : Bool) (k : ℕ),
-    Tile.Construction.Passes.Fup.Stage.parAt q (k + 1) = !Tile.Construction.Passes.Fup.Stage.parAt q k
+    Tile.Construction.Passes.Fup.Stage.parAt q (k + 1) =
+        !Tile.Construction.Passes.Fup.Stage.parAt q k
   | _, 0 => rfl
   | q, k + 1 => parAt_succ (!q) k
 
@@ -637,7 +666,8 @@ theorem fupFrame_succ (pass next : Fin 9) (step : next.val = pass.val + 1) (u : 
 theorem getLast?_head (pass : Fin 9) :
     (placed (.fupHead root pass)).getLast? =
       some (phi root.side (root.fupFrame pass)
-        (rawAt 0 (Tile.Construction.Passes.Fup.RouteTables.headLast pass (root.fupParity pass)))) := by
+        (rawAt 0 (Tile.Construction.Passes.Fup.RouteTables.headLast pass
+            (root.fupParity pass)))) := by
   rw [head_placed, ← Tile.Construction.Passes.Fup.RouteTables.headBody_append]
   simp
 
@@ -652,13 +682,16 @@ theorem fup_pass_seam (pass next : Fin 9) (step : next.val = pass.val + 1)
   simp only [Option.some.injEq] at ha hb
   subst ha hb
   have hj : pass.val < 8 := by have := next.isLt; omega
-  have hnext : next = pass + 1 := Fin.ext (by rw [Tile.Construction.Passes.Fup.Stage.succ_val pass hj, step])
+  have hnext : next = pass + 1 := Fin.ext (by rw [Tile.Construction.Passes.Fup.Stage.succ_val pass
+      hj, step])
   have hpar : root.fupParity next = !root.fupParity pass := by
     unfold Root.fupParity; rw [step, parAt_succ]
-  have hcheck := Tile.Construction.Passes.Fup.HandoffCheck.handoff_check pass (root.fupParity pass) hj
+  have hcheck := Tile.Construction.Passes.Fup.HandoffCheck.handoff_check pass (root.fupParity pass)
+      hj
   rw [← Tile.Construction.Passes.Fup.RouteTables.headBody_append, List.append_assoc] at hcheck
   have hl := sLink_phi (fupFrame_turn root pass)
-    (check_last_link (Tile.Construction.Passes.Fup.RouteTables.headBody pass (root.fupParity pass)) hcheck 0)
+    (check_last_link (Tile.Construction.Passes.Fup.RouteTables.headBody pass (root.fupParity pass))
+        hcheck 0)
   convert hl using 1
   apply Prod.ext
   · show (root.fupFrame next).place _ = (root.fupFrame pass).place _
@@ -734,7 +767,8 @@ theorem serial_flatMap_succ : ∀ (n : Nat) (g : Fin (n+1) → List Move),
 theorem fupPass_head (pass : Fin 9) :
     (fupPass root pass).head? =
       some (phi root.side (root.fupFrame pass) (rawAt 0
-        ((-1 : ℤ), (1 : ℤ), (1 : ℤ), Tile.Construction.Passes.Fup.Tables.launchRow pass (root.fupParity pass)))) := by
+        ((-1 : ℤ), (1 : ℤ), (1 : ℤ), Tile.Construction.Passes.Fup.Tables.launchRow pass
+            (root.fupParity pass)))) := by
   unfold fupPass
   rw [List.append_assoc, List.append_assoc]
   exact head?_append_of (stations_head root pass)

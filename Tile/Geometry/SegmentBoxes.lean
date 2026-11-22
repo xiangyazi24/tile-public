@@ -199,9 +199,9 @@ theorem colClashB_false_of_sepBoxesB {bad : Int → Bool} {S T : List Box} {L1 L
 
 /-! ## Boxes apart after a shift
 
-The plain test of `Tile.Construction.Passes.Cbp.GridNodup`-style checks: `a ≠ b + v` for `a` in one box and `b` in
-another.  `shift b v` is the componentwise sum; on `ℤ × ℤ × ℤ` with Mathlib's `Prod` addition,
-`b + v = shift b v` holds by `rfl`. -/
+The plain test of `Tile.Construction.Passes.Cbp.GridNodup`-style checks: `a ≠ b + v` for `a` in one
+box and `b` in another.  `shift b v` is the componentwise sum; on `ℤ × ℤ × ℤ` with Mathlib's `Prod`
+addition, `b + v = shift b v` holds by `rfl`. -/
 
 /-- The cell `b` shifted by `v`. -/
 def shift (b v : Pt3) : Pt3 := (b.1 + v.1, b.2.1 + v.2.1, b.2.2 + v.2.2)
@@ -472,9 +472,10 @@ theorem nodup_of_nodupRunsB {L : List Pt3} (h : nodupRunsB L = true) : L.Nodup :
 /-! ## Polylines and their corner boxes
 
 The station, guide, probe and route pieces are written as `polyline corners`; the same
-`axisSegment`/`polyline` bodies occur in several geometry modules (`Tile.Construction.Passes.Fan.StructuralGuide`,
-`Tile.Construction.Prefix.ProbeGuide`, `Tile.Construction.Prefix.Guide`, `Tile.Construction.Labels.DRPString`), each with its own name, and each
-equals the library version by induction (`polyline` of the client, unfolded, is this one).
+`axisSegment`/`polyline` bodies occur in several geometry modules
+(`Tile.Construction.Passes.Fan.StructuralGuide`, `Tile.Construction.Prefix.ProbeGuide`,
+`Tile.Construction.Prefix.Guide`, `Tile.Construction.Labels.DRPString`), each with its own name, and
+each equals the library version by induction (`polyline` of the client, unfolded, is this one).
 `cover_polyline` reads a cover off the corners: no cell of the polyline is computed. -/
 
 -- The axis segments and polylines are those of `Tile.Geometry.Segments` (one definition for the

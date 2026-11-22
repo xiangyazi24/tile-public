@@ -23,7 +23,8 @@ private theorem frozen_union_fibre (F G : Tile.Construction.Family.Family String
     (Tile.Construction.Frames.Frozen.family j (F.union G)).fibre d port =
       (Tile.Construction.Frames.Frozen.family j F).fibre d port ∪
         (Tile.Construction.Frames.Frozen.family j G).fibre d port := by
-  simp only [Tile.Construction.Family.Family.fibre, Tile.Construction.Frames.Frozen.stock_family, Tile.Construction.Family.Family.stock_union,
+  simp only [Tile.Construction.Family.Family.fibre, Tile.Construction.Frames.Frozen.stock_family,
+      Tile.Construction.Family.Family.stock_union,
     Finset.image_union, Finset.filter_union]
 
 /-- Exact source union of the repaired station and retained reset components. -/

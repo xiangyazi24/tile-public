@@ -19,17 +19,26 @@ import Tile.Construction.Tower.RecordChain
 set_option autoImplicit false
 namespace Tile.Construction.Tower.RecordChainFacts
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource Tile.Construction.Tower.RecordReindex
-open Tile.Construction.Tower.PullbackAncestry Tile.Construction.Tower.PullbackMaterials Tile.Construction.Tower.FrozenBirthContract Tile.Construction.Tower.RecordChain
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource
+open Tile.Construction.Tower.RecordReindex
+open Tile.Construction.Tower.PullbackAncestry Tile.Construction.Tower.PullbackMaterials
+open Tile.Construction.Tower.FrozenBirthContract Tile.Construction.Tower.RecordChain
 open Classical
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
@@ -43,7 +52,8 @@ variable (clean : CleanAndRootOwnership code hcode hseed)
 def OldFacts (S : Stage code hcode hseed) (i : Fin S.L.length) (o : c.history.NonseedOccurrence) :
     Prop :=
   (S.raw.sourceAlias i).val = (c.raw.sourceAlias o).val ∧
-  (S.anc.registration i).source = AuthSource.reindex T.h.rankMap (c.ancestry.registration o).source ∧
+  (S.anc.registration i).source = AuthSource.reindex T.h.rankMap
+      (c.ancestry.registration o).source ∧
   CertificateTransport.Atom T.h.rankMap (c.raw.parent o).atom (S.raw.parent i).atom ∧
   (S.raw.parent i).direction = (c.raw.parent o).direction ∧
   (∀ (q : c.history.NonseedOccurrence)
@@ -62,7 +72,8 @@ def OldFacts (S : Stage code hcode hseed) (i : Fin S.L.length) (o : c.history.No
           (S.mat.material i TT' hT'))
 
 /-- The copied record at the new event satisfies the old facts. -/
-theorem copyStage_oldFacts (s : Stage code hcode hseed) (pl : (simulator code hcode hseed).Placement)
+theorem copyStage_oldFacts (s : Stage code hcode hseed)
+    (pl : (simulator code hcode hseed).Placement)
     (en : (simulator code hcode hseed).CanAttach s.X pl.position pl.tile)
     (o : c.history.NonseedOccurrence) (hc : CopyOK T s o) (hp : pl = c.history.placement o)
     (i : Fin (copyStage clean T s pl en o hc hp).L.length) (hi : i.val = s.L.length) :
@@ -236,7 +247,8 @@ theorem old_at_step (m : ℕ) : ∀ (o : c.history.NonseedOccurrence),
 
 /-- The record at the image of every old occurrence is its copy. -/
 theorem chain_oldFacts (o : c.history.NonseedOccurrence)
-    (hk : T.h.rankMap (c.history.rank o) < (chain clean birth T (T.h.rankMap (c.history.rank o)+1)).L.length) :
+    (hk : T.h.rankMap (c.history.rank o) < (chain clean birth T
+        (T.h.rankMap (c.history.rank o)+1)).L.length) :
     OldFacts T (chain clean birth T (T.h.rankMap (c.history.rank o)+1)) ⟨_,hk⟩ o :=
   (old_at_step clean birth T _ o rfl hk).2
 

@@ -18,9 +18,9 @@ the singleton `{input t}`; every other tile gets all its nonblank faces except t
 `Ex` (the plan excludes a `zp` face carrying a `portP` label, for the seed base clauses).
 
 The cone's obligation is its **whole-U\* law** (`ConeLaw`), the checked shape of
-`Tile.Construction.Return.RetContactRun.ret_positive_contact` and `Tile.Construction.Race.Contact.*_positive_contact`: a
-positive bond of a cone tile with any U* tile is on its input face, or the partner is a cone
-tile whose input is the opposite face.
+`Tile.Construction.Return.RetContactRun.ret_positive_contact` and
+`Tile.Construction.Race.Contact.*_positive_contact`: a positive bond of a cone tile with any U* tile
+is on its input face, or the partner is a cone tile whose input is the opposite face.
 
 `contact`: given the cone law and the compatibility `ExOK` of the exclusion, **every** role of
 the certificate satisfies `PaperStatic.Valid.contact`, including every role of a tile outside
@@ -34,10 +34,10 @@ So the partner side of a bond between an outside producer and a cone tile is dis
 cone tile's own whole-U* law; no fibre of the outside tile's labels is needed.  This settles, for
 this certificate, the rows that the orientation plan keeps outside the cone: the RACE55 fork
 (`Race55Source.Role.fork`, three ports), the standalone CDPRIME string and the original native
-RET rows (`Tile.Construction.Return.SourceDecomposition.native255`).  They need no family law unless some cone law names one
-of them as a child, in which case it belongs to the cone and its law is that family's
-obligation.  The checked contacts between them and cone tiles (CDPRIME `stop` → ordinary BGATE
-input, the fork's reset face → the apex head input `θ(ym)`) are on the cone tile's input face,
+RET rows (`Tile.Construction.Return.SourceDecomposition.native255`).  They need no family law unless
+some cone law names one of them as a child, in which case it belongs to the cone and its law is that
+family's obligation.  The checked contacts between them and cone tiles (CDPRIME `stop` → ordinary
+BGATE input, the fork's reset face → the apex head input `θ(ym)`) are on the cone tile's input face,
 as the cone law requires.
 
 `nonblank_pred`, `coverage` and `head` are the other three `Valid` clauses for this
@@ -53,21 +53,26 @@ namespace Tile.Construction.Orientation.Outside
 open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
 open Tile.Construction.Passes.Out.OutgoingSource.PaperStatic
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
-  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory Tile.Construction.Platform.Construction.simulator
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
+  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+      Tile.Construction.Platform.Construction.simulator
 
 /-- A positive bond read from the other side. -/
 theorem bond_symm (u v : PhysicalTile 3 String) (e : Direction 3)
     (h : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw u v e) :
-    0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw v u e.opposite := by
+    0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw v u
+        e.opposite := by
   change 0 < Tile.Construction.Platform.TileNumbering.glue.bond (u e) (v e.opposite) at h
-  change 0 < Tile.Construction.Platform.TileNumbering.glue.bond (v e.opposite) (u e.opposite.opposite)
+  change 0 < Tile.Construction.Platform.TileNumbering.glue.bond (v e.opposite)
+      (u e.opposite.opposite)
   rw [Direction.opposite_opposite]
   obtain ⟨l, hu, hv, hs⟩ := (GluePhysics.bond_pos_iff _ _ _).mp h
   exact (GluePhysics.bond_pos_iff _ _ _).mpr ⟨l, hv, hu, hs⟩
 
 /-- A U* tile with a nonblank face is a certificate tile. -/
-theorem mem_nonblank {u : PhysicalTile 3 String} (hu : u ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
+theorem mem_nonblank {u : PhysicalTile 3 String} (hu : u ∈
+    Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
     {e : Direction 3} {l : String} (he : u e = some l) : u ∈ nonblankStock :=
   (Tile.Construction.Orientation.Projection.mem_nonblankStock_iff u).mpr
     ⟨hu, Tile.Construction.Orientation.Projection.nonblank_of_face u e l he⟩
@@ -89,7 +94,8 @@ noncomputable def certificate : Certificate := by
   exact ⟨fun t => if X t then {input t}
     else Finset.univ.filter fun d => (t.val d).isSome = true ∧ ¬ Ex t d⟩
 
-theorem mem_predecessors (t : Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Tile) (d : Direction 3) :
+theorem mem_predecessors (t : Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Tile)
+    (d : Direction 3) :
     d ∈ (certificate X input Ex).predecessors t ↔
       (X t ∧ d = input t) ∨ (¬ X t ∧ (t.val d).isSome = true ∧ ¬ Ex t d) := by
   classical

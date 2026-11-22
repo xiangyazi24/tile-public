@@ -18,11 +18,11 @@ reverse step of the source polyline for the serial edge labels (guide, excursion
 lower, head).  A tile is `Oriented t d0` when its face `d0` carries a label received there and
 every other nonblank face carries a label sent there (`d = (recv g).opposite`).
 
-`own_oriented`: every tile of the FAN-owned source family `Tile.Construction.Passes.Fan.String.ownFamily`
-(station roles and release-route roles) is oriented at some face.  The input of a tile is that
-face (`input`, unique by `oriented_unique`).  Consequently the typed contact closure inside the
-family is automatic (`own_closure`): a non-input face carrying `g` faces, in any tile carrying `g`
-on the opposite face, exactly that tile's input.
+`own_oriented`: every tile of the FAN-owned source family
+`Tile.Construction.Passes.Fan.String.ownFamily` (station roles and release-route roles) is oriented
+at some face.  The input of a tile is that face (`input`, unique by `oriented_unique`).
+Consequently the typed contact closure inside the family is automatic (`own_closure`): a non-input
+face carrying `g` faces, in any tile carrying `g` on the opposite face, exactly that tile's input.
 
 Geometry: the serial labels use the actual source point lists; the facts used about them
 (consecutive points one unit apart, the endpoint and bay faces) are bounded checks over these
@@ -69,7 +69,8 @@ def recvNorth : NorthPort → Direction 3
   | .evenDrop _ _ => zp
   | .oddRepair _ e => if e = 0 ∨ e = 4 then zp else xm
   | .returnPath tr i =>
-      edgeRecv (Tile.Construction.Passes.Fan.StructuralReturn.returnPoints tr.parity tr.writtenBit) (i - 1)
+      edgeRecv (Tile.Construction.Passes.Fan.StructuralReturn.returnPoints tr.parity tr.writtenBit)
+          (i - 1)
   | .bridge _ n _ => if n.val = 0 then ym else yp
 
 /-- **The receiving face of every typed FAN label.** -/
@@ -87,7 +88,8 @@ def recv : Label → Direction 3
   | .route _ .tailFork => xp
   | .route _ (.lowerStart _) => zp
   | .route _ .upperStart => zm
-  | .route _ (.lowerEdge first k) => edgeRecv (Tile.Construction.Passes.Fan.Route.lowerPoints first 31) k
+  | .route _ (.lowerEdge first k) => edgeRecv (Tile.Construction.Passes.Fan.Route.lowerPoints first
+                                      31) k
   | .route _ (.headEdge k) => edgeRecv (Tile.Construction.Passes.Fan.Route.headPoints (-1)) k
   | .gateWire _ _ => zm
   | .bfLaunch _ => zm
@@ -315,13 +317,15 @@ theorem role_oriented (p : Parity) (r : Role) : ∃ d0, Oriented (roleTile p r) 
 section Station
 
 open Tile.Construction.Passes.Fan.StructuralReader (readerTile readerPiece)
-open Tile.Construction.Passes.Fan.StructuralGuide (guideTile guidePiece thisPoint prevPoint nextPoint)
+open Tile.Construction.Passes.Fan.StructuralGuide (guideTile guidePiece thisPoint prevPoint
+    nextPoint)
 open Tile.Construction.Passes.Fan.Station
 
 /-! ### Reader -/
 
 theorem reader_oriented (p : Parity) (s : State) (b : Bool)
-    (r : Tile.Construction.Passes.Fan.StructuralReader.Role) : ∃ d0, Oriented (readerTile p s b r) d0 := by
+    (r : Tile.Construction.Passes.Fan.StructuralReader.Role) : ∃ d0,
+        Oriented (readerTile p s b r) d0 := by
   cases r with
   | lu => exact ⟨zm, tile2_oriented zm (.north (.lo p s 3)) xp (.north (.ln p s 0)) rfl rfl⟩
   | ln => exact ⟨xm, tile2_oriented xm (.north (.ln p s 0)) xp (.north (.ln p s 1)) rfl rfl⟩
@@ -355,9 +359,11 @@ theorem readerPiece_oriented (p : Parity) (s : State) (b : Bool) :
 /-- The guide geometry: every guide tile receives its incoming port and sends its outgoing one. -/
 def guideB : Bool :=
   (List.finRange 63).all fun i =>
-    decide (toward (thisPoint i) (prevPoint i) = recv (.guide false .dead (Tile.Construction.Passes.Fan.StructuralGuide.incoming i))) &&
+    decide (toward (thisPoint i) (prevPoint i) = recv (.guide false .dead
+        (Tile.Construction.Passes.Fan.StructuralGuide.incoming i))) &&
     decide (toward (thisPoint i) (nextPoint i) =
-      (recv (.guide false .dead (Tile.Construction.Passes.Fan.StructuralGuide.outgoing i))).opposite)
+      (recv (.guide false .dead (Tile.Construction.Passes.Fan.StructuralGuide.outgoing
+          i))).opposite)
 
 theorem guideB_true : guideB = true := by decide +kernel
 
@@ -370,7 +376,8 @@ theorem guide_oriented (p : Parity) (q : State) (i : Fin 63) :
   have h := List.all_eq_true.mp guideB_true i (List.mem_finRange i)
   simp only [Bool.and_eq_true, decide_eq_true_eq] at h
   have ht : guideTile p q i = tile2 (toward (thisPoint i) (prevPoint i))
-      (.guide p q (Tile.Construction.Passes.Fan.StructuralGuide.incoming i)) (toward (thisPoint i) (nextPoint i))
+      (.guide p q (Tile.Construction.Passes.Fan.StructuralGuide.incoming i))
+          (toward (thisPoint i) (nextPoint i))
       (.guide p q (Tile.Construction.Passes.Fan.StructuralGuide.outgoing i)) := rfl
   rw [ht]
   exact tile2_oriented _ _ _ _ (by rw [recv_guide]; exact h.1.symm) (by rw [recv_guide]; exact h.2)
@@ -398,15 +405,19 @@ open Tile.Construction.Passes.Fan.StructuralExcursion (excursionPoints excursion
 /-- The excursion geometry, for each of the eight written triples. -/
 def excB (w : Output) : Bool :=
   (List.finRange (excursionPoints w).length).all fun i =>
-    decide (toward (excursionPoint w i) (Tile.Construction.Passes.Fan.StructuralExcursion.predecessor w i) =
+    decide
+        (toward (excursionPoint w i) (Tile.Construction.Passes.Fan.StructuralExcursion.predecessor w
+        i) =
       recvExc w (Tile.Construction.Passes.Fan.StructuralExcursion.incoming i)) &&
-    decide (toward (excursionPoint w i) (Tile.Construction.Passes.Fan.StructuralExcursion.successor w i) =
+    decide (toward (excursionPoint w i) (Tile.Construction.Passes.Fan.StructuralExcursion.successor
+        w i) =
       (recvExc w (Tile.Construction.Passes.Fan.StructuralExcursion.outgoing w i)).opposite)
 
 theorem excB_true : ∀ w, excB w = true := by decide +kernel
 
 theorem exc_oriented (p : Parity) (s : State) (b : Bool)
-    (i : Fin (Tile.Construction.Passes.Fan.StructuralExcursion.excursionPoints (output s b)).length) :
+    (i : Fin (Tile.Construction.Passes.Fan.StructuralExcursion.excursionPoints
+        (output s b)).length) :
     ∃ d0, Oriented (Tile.Construction.Passes.Fan.StructuralExcursion.excursionTile p s b i) d0 := by
   have h := List.all_eq_true.mp (excB_true (output s b)) i (List.mem_finRange i)
   simp only [Bool.and_eq_true, decide_eq_true_eq] at h
@@ -418,12 +429,14 @@ theorem exc_oriented (p : Parity) (s : State) (b : Bool)
         (.excursion p s b (Tile.Construction.Passes.Fan.StructuralExcursion.incoming i))
         (toward (Tile.Construction.Passes.Fan.StructuralExcursion.excursionPoint (output s b) i)
           (Tile.Construction.Passes.Fan.StructuralExcursion.successor (output s b) i))
-        (.excursion p s b (Tile.Construction.Passes.Fan.StructuralExcursion.outgoing (output s b) i)) := rfl
+        (.excursion p s b (Tile.Construction.Passes.Fan.StructuralExcursion.outgoing (output s b)
+            i)) := rfl
   rw [ht]
   exact tile2_oriented _ _ _ _ (by rw [recv_exc]; exact h.1.symm) (by rw [recv_exc]; exact h.2)
 
 theorem excPiece_oriented (p : Parity) (s : State) (b : Bool) :
-    ∀ x ∈ Tile.Construction.Passes.Fan.StructuralExcursion.excursionPiece p s b, ∃ d0, Oriented x.2 d0 := by
+    ∀ x ∈ Tile.Construction.Passes.Fan.StructuralExcursion.excursionPiece p s b, ∃ d0,
+        Oriented x.2 d0 := by
   intro x hx
   obtain ⟨i, -, rfl⟩ := List.mem_map.mp hx
   exact exc_oriented p s b i
@@ -639,16 +652,25 @@ open Tile.Construction.Passes.Fan.StructuralReturn (returnPoints returnPoint ret
 /-- The return geometry, for each parity and written bit. -/
 def retB (p : Parity) (w : Bool) : Bool :=
   (List.finRange (returnPoints p w).length).all fun i =>
-    decide (i.val ≠ 0 → toward (returnPoint p w i) (Tile.Construction.Passes.Fan.StructuralReturn.predecessor p w i) =
+    decide
+        (i.val ≠ 0 →
+        toward (returnPoint p w i) (Tile.Construction.Passes.Fan.StructuralReturn.predecessor p w
+        i) =
       edgeRecv (returnPoints p w) (i.val - 1)) &&
-    decide (i.val = 0 → toward (returnPoint p w i) (Tile.Construction.Passes.Fan.StructuralReturn.predecessor p w i) = xm) &&
-    decide (toward (returnPoint p w i) (Tile.Construction.Passes.Fan.StructuralReturn.successor p w i) =
+    decide
+        (i.val = 0 →
+        toward (returnPoint p w i) (Tile.Construction.Passes.Fan.StructuralReturn.predecessor p w
+        i) = xm) &&
+    decide (toward (returnPoint p w i) (Tile.Construction.Passes.Fan.StructuralReturn.successor p w
+        i) =
       (if i.val + 1 < (returnPoints p w).length then edgeRecv (returnPoints p w) i.val
         else xm).opposite) &&
     decide (crossesDown p w i = true →
-      toward (returnPoint p w i) (Tile.Construction.Passes.Fan.StructuralReturn.predecessor p w i) ≠ ym) &&
+      toward (returnPoint p w i) (Tile.Construction.Passes.Fan.StructuralReturn.predecessor p w i) ≠
+          ym) &&
     decide (crossesIn p w i = true → i.val ≠ 0 ∧
-      toward (returnPoint p w i) (Tile.Construction.Passes.Fan.StructuralReturn.predecessor p w i) = yp)
+      toward (returnPoint p w i) (Tile.Construction.Passes.Fan.StructuralReturn.predecessor p w i) =
+          yp)
 
 theorem retB_true : ∀ p w, retB p w = true := by decide +kernel
 
@@ -680,7 +702,8 @@ theorem return_oriented (p : Parity) (s : State) (b : Bool)
   simp only [Bool.and_eq_true, decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨hA, hA0⟩, hB⟩, hD⟩, hI⟩ := h
   have hout : ∀ d g, d ≠ toward (returnPoint p (output s b).1 i)
-      (Tile.Construction.Passes.Fan.StructuralReturn.predecessor p (output s b).1 i) → returnTile p s b i d = some g →
+      (Tile.Construction.Passes.Fan.StructuralReturn.predecessor p (output s b).1 i) →
+          returnTile p s b i d = some g →
       d = (recv g).opposite := by
     intro d g hd hg
     simp only [returnTile, if_neg hd] at hg
@@ -773,7 +796,9 @@ theorem nativeReturnPiece_oriented (p : Parity) (s : State) (b : Bool) :
   · exact nativeReturnPath_oriented p s b x hx
   · obtain ⟨y, hy, rfl⟩ := List.mem_map.mp hx
     cases p
-    · simp only [Bool.false_eq_true, ↓reduceIte, Tile.Construction.Passes.Fan.StructuralReturn.evenLoTail, List.mem_cons, List.not_mem_nil,
+    · simp only
+        [Bool.false_eq_true, ↓reduceIte, Tile.Construction.Passes.Fan.StructuralReturn.evenLoTail,
+        List.mem_cons, List.not_mem_nil,
         or_false] at hy
       rcases hy with rfl | rfl | rfl
       · have he : changedLoTile false s b (pos 5 1 0)
@@ -793,7 +818,8 @@ theorem nativeReturnPiece_oriented (p : Parity) (s : State) (b : Bool) :
           simp [changedLoTile, show pos 6 1 0 ≠ pos 7 1 0 by decide]
         exact ⟨xm, by rw [he]; exact tile2_oriented _ _ _ _ rfl rfl⟩
       · exact ⟨xm, lo_changed_oriented _ _ _ _ rfl _⟩
-    · simp only [↓reduceIte, Tile.Construction.Passes.Fan.StructuralReturn.oddLoTail, List.mem_cons, List.not_mem_nil,
+    · simp only [↓reduceIte, Tile.Construction.Passes.Fan.StructuralReturn.oddLoTail, List.mem_cons,
+        List.not_mem_nil,
         or_false] at hy
       subst hy
       exact ⟨xm, lo_changed_oriented _ _ _ _ rfl _⟩
@@ -824,11 +850,14 @@ end Station
 /-! ## 6. The FAN-owned family -/
 
 /-- **Every tile of the FAN-owned source family is oriented.** -/
-theorem own_oriented (t : PhysicalTile 3 Label) (ht : t ∈ Tile.Construction.Passes.Fan.String.ownFamily.stock) :
+theorem own_oriented (t : PhysicalTile 3 Label) (ht : t ∈
+    Tile.Construction.Passes.Fan.String.ownFamily.stock) :
     ∃ d0, Oriented t d0 := by
-  rw [Tile.Construction.Passes.Fan.String.ownFamily, Tile.Construction.Family.Family.stock_union, Finset.mem_union] at ht
+  rw [Tile.Construction.Passes.Fan.String.ownFamily, Tile.Construction.Family.Family.stock_union,
+      Finset.mem_union] at ht
   rcases ht with ht | ht
-  · obtain ⟨p, s, b, q, hq⟩ := (Tile.Construction.Passes.Fan.Station.mem_stationFamily_stock_iff t).mp ht
+  · obtain ⟨p, s, b, q, hq⟩ := (Tile.Construction.Passes.Fan.Station.mem_stationFamily_stock_iff
+      t).mp ht
     exact stationPiece_oriented p s b _ hq
   · obtain ⟨⟨p, r⟩, rfl⟩ := Tile.Construction.Family.Family.mem_stock.mp ht
     exact role_oriented p r
@@ -838,7 +867,8 @@ noncomputable def input (t : PhysicalTile 3 Label) : Direction 3 := by
   classical
   exact if h : ∃ d0, Oriented t d0 then Classical.choose h else zm
 
-theorem input_spec (t : PhysicalTile 3 Label) (ht : t ∈ Tile.Construction.Passes.Fan.String.ownFamily.stock) :
+theorem input_spec (t : PhysicalTile 3 Label) (ht : t ∈
+    Tile.Construction.Passes.Fan.String.ownFamily.stock) :
     Oriented t (input t) := by
   classical
   have h := own_oriented t ht
@@ -847,13 +877,15 @@ theorem input_spec (t : PhysicalTile 3 Label) (ht : t ∈ Tile.Construction.Pass
   exact Classical.choose_spec h
 
 /-- A face carrying a label received there is the input. -/
-theorem input_of_recv {t : PhysicalTile 3 Label} (ht : t ∈ Tile.Construction.Passes.Fan.String.ownFamily.stock)
+theorem input_of_recv {t : PhysicalTile 3 Label} (ht : t ∈
+    Tile.Construction.Passes.Fan.String.ownFamily.stock)
     {d : Direction 3} {g : Label} (hd : t d = some g) (hr : recv g = d) : d = input t :=
   oriented_unique (input_spec t ht) hd hr
 
 /-- **Typed contact closure inside the FAN-owned family.** A non-input face of `x` carrying `g`
 faces, in every own tile `y` carrying `g` on the opposite face, the input of `y`. -/
-theorem own_closure {x y : PhysicalTile 3 Label} (hx : x ∈ Tile.Construction.Passes.Fan.String.ownFamily.stock)
+theorem own_closure {x y : PhysicalTile 3 Label} (hx : x ∈
+    Tile.Construction.Passes.Fan.String.ownFamily.stock)
     (hy : y ∈ Tile.Construction.Passes.Fan.String.ownFamily.stock) (d : Direction 3) (g : Label)
     (hxd : x d = some g) (hyd : y d.opposite = some g) (hne : d ≠ input x) :
     d.opposite = input y := by

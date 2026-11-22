@@ -14,13 +14,14 @@ import Lean.Elab.Tactic
 Every face label of the five F components (TRV, DELAY, LFT, TDM, TDN) begins with one of six
 coarse roots (`fRoots`): `c43-r1-north[`, `c43-r1-guide-`, `c43-r1-edge[`, `c43-r1-reset-`,
 `c43-r1-shear[` and the unused excursion literal.  `Stem ℓ` says exactly that.  Unlike the
-earlier per-target walks (`Tile.Construction.Family.FChain`, `Tile.Construction.Family.CensusF`, `Tile.Construction.Family.FCentreFree`, …), the predicate
-does not mention a target namespace: a separation from any head list `H` follows from six
-literal comparisons (`Stem.not_headIn_of`), so this walk serves every later target.
+earlier per-target walks (`Tile.Construction.Family.FChain`, `Tile.Construction.Family.CensusF`,
+`Tile.Construction.Family.FCentreFree`, …), the predicate does not mention a target namespace: a
+separation from any head list `H` follows from six literal comparisons (`Stem.not_headIn_of`), so
+this walk serves every later target.
 
 The component walks (`Tile.Construction.Family.FRootTrv`, `…Tdm`, `…Tdn`, `…Lft`) are the walks of
-`Tile.Construction.Family.FChain*` with this leaf predicate; `fr_stem_lit` closes `Pre "literal"` by finding the
-root of the literal in the elaborator and emitting one decided prefix fact.
+`Tile.Construction.Family.FChain*` with this leaf predicate; `fr_stem_lit` closes `Pre "literal"` by
+finding the root of the literal in the elaborator and emitting one decided prefix fact.
 
 No `sorry`, `axiom` or `native_decide`; no stock or generated table is inspected.
 -/

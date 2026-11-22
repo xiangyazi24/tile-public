@@ -53,7 +53,8 @@ def mw17Literal_CofinalModelsWitness_equiv
     (simulator : System simulatorDim SimulatorLabel)
     (target : System targetDim TargetLabel)
     (alpha : target.State) :
-    Tile.Simulation.mw17Literal_CofinalModelsWitness R slice simulator target alpha ≃ Tile.Simulation.CofinalModelsWitness R slice simulator target alpha where
+    Tile.Simulation.mw17Literal_CofinalModelsWitness R slice simulator target alpha ≃
+        Tile.Simulation.CofinalModelsWitness R slice simulator target alpha where
   toFun x := ⟨x.reps, x.typed, x.forward, x.cofinal⟩
   invFun x := ⟨x.reps, x.typed, x.forward, x.cofinal⟩
   left_inv x := by cases x; rfl
@@ -65,37 +66,50 @@ end Tile.Simulation
 namespace MW17.Compatibility.Records.Simulation_CofinalModelsWitness
 open MW17.Compatibility
 universe receipt_u0 receipt_u1
-run_cmd assertLiteralRecordMetadata ``Tile.Simulation.mw17Literal_CofinalModelsWitness ``Tile.Simulation.CofinalModelsWitness
+run_cmd assertLiteralRecordMetadata ``Tile.Simulation.mw17Literal_CofinalModelsWitness
+            ``Tile.Simulation.CofinalModelsWitness
 
 theorem literal_carrier_type :
     (literal_const_type% @Tile.Simulation.CofinalModelsWitness.{receipt_u0, receipt_u1}) =
-      (literal_record_type% @Tile.Simulation.mw17Literal_CofinalModelsWitness.{receipt_u0, receipt_u1}
-        replacing Tile.Simulation.mw17Literal_CofinalModelsWitness with Tile.Simulation.CofinalModelsWitness) := rfl
+      (literal_record_type% @Tile.Simulation.mw17Literal_CofinalModelsWitness.{receipt_u0,
+                              receipt_u1}
+        replacing Tile.Simulation.mw17Literal_CofinalModelsWitness with
+            Tile.Simulation.CofinalModelsWitness) := rfl
 
 theorem literal_constructor_type :
     (literal_const_type% @Tile.Simulation.CofinalModelsWitness.mk.{receipt_u0, receipt_u1}) =
-      (literal_record_type% @Tile.Simulation.mw17Literal_CofinalModelsWitness.mk.{receipt_u0, receipt_u1}
-        replacing Tile.Simulation.mw17Literal_CofinalModelsWitness with Tile.Simulation.CofinalModelsWitness) := rfl
+      (literal_record_type% @Tile.Simulation.mw17Literal_CofinalModelsWitness.mk.{receipt_u0,
+                              receipt_u1}
+        replacing Tile.Simulation.mw17Literal_CofinalModelsWitness with
+            Tile.Simulation.CofinalModelsWitness) := rfl
 
 theorem literal_field_reps_type :
     (literal_const_type% @Tile.Simulation.CofinalModelsWitness.reps.{receipt_u0, receipt_u1}) =
-      (literal_record_type% @Tile.Simulation.mw17Literal_CofinalModelsWitness.reps.{receipt_u0, receipt_u1}
-        replacing Tile.Simulation.mw17Literal_CofinalModelsWitness with Tile.Simulation.CofinalModelsWitness) := rfl
+      (literal_record_type% @Tile.Simulation.mw17Literal_CofinalModelsWitness.reps.{receipt_u0,
+                              receipt_u1}
+        replacing Tile.Simulation.mw17Literal_CofinalModelsWitness with
+            Tile.Simulation.CofinalModelsWitness) := rfl
 
 theorem literal_field_typed_type :
     (literal_const_type% @Tile.Simulation.CofinalModelsWitness.typed.{receipt_u0, receipt_u1}) =
-      (literal_record_type% @Tile.Simulation.mw17Literal_CofinalModelsWitness.typed.{receipt_u0, receipt_u1}
-        replacing Tile.Simulation.mw17Literal_CofinalModelsWitness with Tile.Simulation.CofinalModelsWitness) := rfl
+      (literal_record_type% @Tile.Simulation.mw17Literal_CofinalModelsWitness.typed.{receipt_u0,
+                              receipt_u1}
+        replacing Tile.Simulation.mw17Literal_CofinalModelsWitness with
+            Tile.Simulation.CofinalModelsWitness) := rfl
 
 theorem literal_field_forward_type :
     (literal_const_type% @Tile.Simulation.CofinalModelsWitness.forward.{receipt_u0, receipt_u1}) =
-      (literal_record_type% @Tile.Simulation.mw17Literal_CofinalModelsWitness.forward.{receipt_u0, receipt_u1}
-        replacing Tile.Simulation.mw17Literal_CofinalModelsWitness with Tile.Simulation.CofinalModelsWitness) := rfl
+      (literal_record_type% @Tile.Simulation.mw17Literal_CofinalModelsWitness.forward.{receipt_u0,
+                              receipt_u1}
+        replacing Tile.Simulation.mw17Literal_CofinalModelsWitness with
+            Tile.Simulation.CofinalModelsWitness) := rfl
 
 theorem literal_field_cofinal_type :
     (literal_const_type% @Tile.Simulation.CofinalModelsWitness.cofinal.{receipt_u0, receipt_u1}) =
-      (literal_record_type% @Tile.Simulation.mw17Literal_CofinalModelsWitness.cofinal.{receipt_u0, receipt_u1}
-        replacing Tile.Simulation.mw17Literal_CofinalModelsWitness with Tile.Simulation.CofinalModelsWitness) := rfl
+      (literal_record_type% @Tile.Simulation.mw17Literal_CofinalModelsWitness.cofinal.{receipt_u0,
+                              receipt_u1}
+        replacing Tile.Simulation.mw17Literal_CofinalModelsWitness with
+            Tile.Simulation.CofinalModelsWitness) := rfl
 
 end MW17.Compatibility.Records.Simulation_CofinalModelsWitness
 

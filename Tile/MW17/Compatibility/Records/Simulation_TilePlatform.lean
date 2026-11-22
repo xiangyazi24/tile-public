@@ -37,7 +37,8 @@ end Tile.Simulation
 namespace MW17.Compatibility.Records.Simulation_TilePlatform
 open MW17.Compatibility
 universe receipt_u0
-run_cmd assertLiteralRecordMetadata ``Tile.Simulation.mw17Literal_TilePlatform ``Tile.Simulation.TilePlatform
+run_cmd assertLiteralRecordMetadata ``Tile.Simulation.mw17Literal_TilePlatform
+            ``Tile.Simulation.TilePlatform
 
 theorem literal_carrier_type :
     (literal_const_type% @Tile.Simulation.TilePlatform.{receipt_u0}) =

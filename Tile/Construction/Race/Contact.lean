@@ -23,8 +23,8 @@ outside the family.  Its own input orientation belongs to the RET family.
 The statements have the shape of the earlier draft's `R5StarHeadContacts.source_positive_contact`.
 Each is the generic `serial_contact` applied to a receiver-fibre theorem
 (`Tile.Construction.Race.ApexFibre.apexEdge_star`, `centre_star`,
-`Tile.Construction.Race.RetFibre.climb_star`, `startEdge_star`, `aEntry_star`, `ainEdge0_star`) and to the
-geometric link `dout.opposite = din(child)` of the two serial routes.
+`Tile.Construction.Race.RetFibre.climb_star`, `startEdge_star`, `aEntry_star`, `ainEdge0_star`) and
+to the geometric link `dout.opposite = din(child)` of the two serial routes.
 
 The fork (`Race55Source.Role.fork`) has three outgoing faces and is not a serial role; the
 orientation plan (`docs/r5-orientation-close-plan.md` §2) keeps it outside the forced cone,
@@ -36,18 +36,24 @@ set_option autoImplicit false
 namespace Tile.Construction.Race.Contact
 
 open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
-open Tile.Construction.Race.Race55Source (Role BaseLabel nativeTile aIn aOut aInLabel aOutLabel sIn sOut
+open Tile.Construction.Race.Race55Source (Role BaseLabel nativeTile aIn aOut aInLabel aOutLabel sIn
+    sOut
   sInLabel sOutLabel)
 open Tile.Construction.Return.Generated (inventoryTileAt)
 open Tile.Construction.Return.RetNativeJ (fN)
 open Tile.Construction.Race.Labels
 open Tile.Construction.Race.ApexFibre
 open Tile.Construction.Race.RetFibre
-open Tile.Construction.Passes.Delay.DepositRepairStock Tile.Construction.Passes.Delay.DepositRepairInternal Tile.Construction.Passes.Delay.DepositCatalogForeign
+open Tile.Construction.Passes.Delay.DepositRepairStock
+open Tile.Construction.Passes.Delay.DepositRepairInternal
+open Tile.Construction.Passes.Delay.DepositCatalogForeign
 
-attribute [local irreducible] Tile.Construction.Labels.Inventory.r5Inventory Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+attribute [local irreducible] Tile.Construction.Labels.Inventory.r5Inventory
+    Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
 attribute [local irreducible] E N starInventory
 
 /-! ## The generic serial contact -/
@@ -64,7 +70,8 @@ theorem serial_contact {j s : Fin 4} {r : Role} {din dout cin : Direction 3} {bo
       (some (raceLabel j s bout)) ⊆ {child})
     (tile : PhysicalTile 3 String) (e : Direction 3)
     (ht : tile ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
-    (hpos : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw (raceTile j s r) tile e) :
+    (hpos : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
+        (raceTile j s r) tile e) :
     (e = theta j s din ∧ ∃ label : String, raceTile j s r (theta j s din) = some label ∧
       tile (theta j s din).opposite = some label) ∨
     (tile = child ∧ e.opposite = theta j s cin) := by
@@ -148,7 +155,8 @@ set_option linter.constructorNameAsVariable false in
 theorem claim_positive_contact (j s : Fin 4)
     (tile : PhysicalTile 3 String) (e : Direction 3)
     (ht : tile ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
-    (hpos : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw (raceTile j s .claim) tile e) :
+    (hpos : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
+        (raceTile j s .claim) tile e) :
     (e = theta j s Race55Source.ym ∧ ∃ label : String,
       raceTile j s .claim (theta j s Race55Source.ym) = some label ∧
       tile (theta j s Race55Source.ym).opposite = some label) ∨
@@ -211,7 +219,8 @@ set_option linter.constructorNameAsVariable false in
 theorem ain0_positive_contact (j s : Fin 4)
     (tile : PhysicalTile 3 String) (e : Direction 3)
     (ht : tile ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
-    (hpos : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw (raceTile j s .ain0) tile e) :
+    (hpos : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
+        (raceTile j s .ain0) tile e) :
     (e = theta j s Race55Source.xp ∧ ∃ label : String,
       raceTile j s .ain0 (theta j s Race55Source.xp) = some label ∧
       tile (theta j s Race55Source.xp).opposite = some label) ∨

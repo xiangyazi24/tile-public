@@ -16,15 +16,15 @@ The codec of the service model says which word a parent tile offers on an edge a
 which target tile entry `j` of a word names.  It is built from the existing
 encoding: A7's SELECT-input row `Tile.Construction.Select.Payload.rowWord` (the word of the code's
 carried content with one `LIVE` mark), at the R5 counters and probe of the seed
-word (`Tile.Construction.Seed.MacroSeedWord.seedWord = rowWord … (seedCB n) (seedProbe n)`), and A7's
-decoder `decodePayload` is its decoder.
+word (`Tile.Construction.Seed.MacroSeedWord.seedWord = rowWord … (seedCB n) (seedProbe n)`), and
+A7's decoder `decodePayload` is its decoder.
 
 ## The `LIVE` segment is the exit side
 
 Segment `s` of record `r` lists the tiles placed one `s`-step from the record tile
-(`b2.py` `rho`; `Tile.Construction.Select.CarriedWordSelection.codeTab_eq`: `Binds (recTile r) (segDir s) t` with
-`segDir s = (side4 (s + 2)).dir`, the direction from the child back to the parent).  On
-the edge `e = (x, s')` the child is at `x + sideStep s'`, so the segment to read is
+(`b2.py` `rho`; `Tile.Construction.Select.CarriedWordSelection.codeTab_eq`: `Binds (recTile r)
+(segDir s) t` with `segDir s = (side4 (s + 2)).dir`, the direction from the child back to the
+parent).  On the edge `e = (x, s')` the child is at `x + sideStep s'`, so the segment to read is
 `e.2 = s'`, the sender's exit side, which is where the installed OUT tables
 (`T.side = -w`) write `LIVE` (`outSide_neg_exit`).  The receiver's SELECT input side is
 `opp s'` (`R5SelectJob`: `sideOf = opp`).  So the codec offers, on edge `e`, the row with
@@ -82,7 +82,8 @@ theorem tileOfId_tileIdx {t : TileType 2 (GluePort code.Label)} (ht : t ∈ code
     tileIdx code t < code.tiles.length ∧ code.tileOfId (tileIdx code t) = t := by
   have hm : t ∈ code.tiles.map code.decodeTile := by
     simpa [CanonicalTargetCode.tileFinset] using ht
-  have hlt : tileIdx code t < (code.tiles.map code.decodeTile).length := List.idxOf_lt_length_iff.mpr hm
+  have hlt : tileIdx code t < (code.tiles.map code.decodeTile).length :=
+      List.idxOf_lt_length_iff.mpr hm
   rw [List.length_map] at hlt
   refine ⟨hlt, ?_⟩
   rw [tileOfId_eq_getElem code _ hlt]
@@ -104,9 +105,10 @@ A delivered word is not the offered word: TRAVEL decrements the working digits o
 sending chain's counters.  The receiver's PFX pass restores them before SELECT, per
 ROUND3 §6.3 (`.tilecc/rebuild/ROUND3.md`, the PFX pass: working row at `+17`, `a := b` in
 every `CB` counter, `S*` cleared, `B*`/`B†`/`EM`/`T` cleared, `LIVE` and `D` kept); in Lean
-`Tile.Construction.Passes.Out.CarriedWord.pfx_pass : pfxPass (render c mk) = render c.restore (pfxMarks mk)` (rationale
-at the head of `Tile.Construction.Passes.Out.CarriedWord.lean`).  This is the construction's design, not a sentence of
-the source paper.  The codec comparison is made after that restore. -/
+`Tile.Construction.Passes.Out.CarriedWord.pfx_pass : pfxPass (render c mk) = render c.restore
+(pfxMarks mk)` (rationale at the head of `Tile.Construction.Passes.Out.CarriedWord.lean`).  This is
+the construction's design, not a sentence of the source paper.  The codec comparison is made after
+that restore. -/
 
 open Tile.Construction.Passes.Out.CarriedWord (Content Marks render pfxPass pfxMarks pfx_pass)
 open Tile.Construction.Select.SiteIndex (bits)
@@ -127,7 +129,8 @@ open Tile.Construction.Passes.Out.CarriedWord (outSide)
 /-- **The installed tables write the exit side**: with `T.side = -w`, OUT's segment for
 slot `j` is `exitSide w j` for every winner (ROUND3 `ρ_d(k)`). -/
 theorem outSide_neg_exit (w : Side) (j : Fin 3) :
-    outSide (-w) (Tile.Construction.Chain.RetentionCommit.faceIdx (slotSite j)).val = exitSide w j := by
+    outSide (-w) (Tile.Construction.Chain.RetentionCommit.faceIdx (slotSite j)).val =
+        exitSide w j := by
   fin_cases w <;> fin_cases j <;> decide
 
 end Tile.Construction.Model.WordCodec

@@ -90,8 +90,10 @@ set_option autoImplicit false
 set_option linter.unusedSimpArgs false
 namespace Tile.Construction.Prefix.Q6Lo3ForeignResidual
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Spelling
-open Tile.Construction.Labels.Inventory Tile.Construction.Prefix.Lo3ForeignFrames Tile.Construction.Prefix.Lo3ForeignBoundary
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.PrefixStructuralReader
+open Tile.Construction.Prefix.Spelling
+open Tile.Construction.Labels.Inventory Tile.Construction.Prefix.Lo3ForeignFrames
+open Tile.Construction.Prefix.Lo3ForeignBoundary
 
 /-! RET side maps are justified by byte-level source-label substitution
 certificates. The substitution certificate is independent of physical stock. -/

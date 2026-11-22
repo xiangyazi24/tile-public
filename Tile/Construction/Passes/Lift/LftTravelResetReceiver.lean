@@ -58,7 +58,8 @@ private theorem lift_renderStateName_noV (n : Tile.Construction.Passes.Lift.Lft1
 
 private theorem lift_sourceName_noV (s : Tile.Construction.Passes.Lift.Lft1Control.State) :
     'V' ∉ (Tile.Construction.Passes.Lift.Lft1Control.sourceStateName s).toList := by
-  change 'V' ∉ (Tile.Construction.Passes.Lift.Lft1Control.renderStateName (Tile.Construction.Passes.Lift.Lft1Control.stateName s)).toList
+  change 'V' ∉ (Tile.Construction.Passes.Lift.Lft1Control.renderStateName
+      (Tile.Construction.Passes.Lift.Lft1Control.stateName s)).toList
   exact lift_renderStateName_noV (Tile.Construction.Passes.Lift.Lft1Control.stateName s)
 
 private theorem lift_resetToken_noV (s : Tile.Construction.Passes.Lift.Lft1Control.State) :
@@ -70,9 +71,11 @@ private theorem lift_resetToken_noV (s : Tile.Construction.Passes.Lift.Lft1Contr
   | some k =>
     cases k <;> simp only [Tile.Construction.Passes.Lift.Lft1Spelling.resetTokenSpell, h] <;> decide
 
-private theorem lift_resetStart_noV (p : Parity) (s : Tile.Construction.Passes.Lift.Lft1Control.State) :
+private theorem lift_resetStart_noV (p : Parity) (s :
+    Tile.Construction.Passes.Lift.Lft1Control.State) :
     'V' ∉ (Tile.Construction.Passes.Lift.Lft1Spelling.resetStartSpell p s).toList := by
-  change 'V' ∉ ("c43-r1-reset-start[" ++ Tile.Construction.Passes.Lift.Lft1Spelling.paritySpell p ++ "," ++
+  change 'V' ∉ ("c43-r1-reset-start[" ++ Tile.Construction.Passes.Lift.Lft1Spelling.paritySpell p ++
+      "," ++
     Tile.Construction.Passes.Lift.Lft1Spelling.resetTokenSpell s ++ "]").toList
   exact noV_append (noV_append (noV_append (noV_append (by decide)
     (by cases p <;> decide)) (by decide)) (lift_resetToken_noV s)) (by decide)
@@ -83,7 +86,8 @@ private theorem trv_reset_hasV (p : Parity) (k : Tile.Construction.Travel.TrvKey
   simp only [String.toList_append, List.mem_append, trv_key_hasV, or_true, true_or]
 
 private theorem lift1_reset_face_ne (p : Parity) (k : Tile.Construction.Travel.TrvKey.Key)
-    (t : PhysicalTile 3 String) (ht : t ∈ Tile.Construction.Passes.Lift.Lft1Shear.lift1Family.stock) :
+    (t : PhysicalTile 3 String)
+        (ht : t ∈ Tile.Construction.Passes.Lift.Lft1Shear.lift1Family.stock) :
     t ym ≠ some (Tile.Construction.Travel.TrvRoute.resetStart p k) := by
   intro ha
   obtain ⟨i, hOrt, -⟩ := Tile.Construction.Passes.Lift.LftCopyGrammar.lift1_source_oriented t ht
@@ -102,7 +106,8 @@ private theorem lift1_reset_face_ne (p : Parity) (k : Tile.Construction.Travel.T
       rw [← hreset, heq]
       exact trv_reset_hasV p k
   · exact trv_routeReset_noL p k
-      (heq ▸ lft_route_hasL q c l (Tile.Construction.Passes.Lift.LftCopyGrammar.RouteFace_shallow hRt))
+      (heq ▸ lft_route_hasL q c l (Tile.Construction.Passes.Lift.LftCopyGrammar.RouteFace_shallow
+          hRt))
 
 private theorem copy_reset_face_ne (p : Parity) (k : Tile.Construction.Travel.TrvKey.Key)
     (q : Parity) (j0 : Pass) (mu : Mode) (bits : List Bool)
@@ -113,7 +118,8 @@ private theorem copy_reset_face_ne (p : Parity) (k : Tile.Construction.Travel.Tr
   have hgood := shearMoves_faceGood (orderedPass q j0 mu bits) m hm
   rcases hgood ym (Tile.Construction.Travel.TrvRoute.resetStart p k) hface with
       ⟨c, n, hshear⟩ | ⟨T0, ⟨x, hx, hTx⟩, hface0⟩
-  · have hs : Tile.Construction.Travel.TrvLabelDir.Char7 's' (Tile.Construction.Travel.TrvRoute.resetStart p k) := by
+  · have hs : Tile.Construction.Travel.TrvLabelDir.Char7 's'
+      (Tile.Construction.Travel.TrvRoute.resetStart p k) := by
       rw [hshear]
       exact shearLabel_char7 c n
     exact absurd (char7_eq (rst_c7 p k) hs) (by decide)
@@ -130,7 +136,8 @@ theorem lft_travel_reset_receiver_ne
     (ht : t ∈ Tile.Construction.Passes.Lift.CopyFamily.lftFamily.stock)
     (f j : Fin 4) :
     Tile.Construction.Frames.Frozen.tile j t (rot f ym) ≠
-      some (Tile.Construction.Frames.Frozen.label f (Tile.Construction.Travel.TrvRoute.resetStart p k)) := by
+      some (Tile.Construction.Frames.Frozen.label f (Tile.Construction.Travel.TrvRoute.resetStart p
+          k)) := by
   intro face
   have hRecv : RecvDir (Tile.Construction.Travel.TrvRoute.resetStart p k) ym :=
     Or.inr (Or.inr ⟨p, k, rfl, rfl⟩)
@@ -139,7 +146,8 @@ theorem lft_travel_reset_receiver_ne
   obtain ⟨a, ha, hlabel⟩ := Option.map_eq_some_iff.mp face
   obtain ⟨i, hOrt, -⟩ := Tile.Construction.Passes.Lift.LftCopyGrammar.lftFamily_oriented t ht
   obtain ⟨hframe, hlab⟩ := frame_eq
-    (Tile.Construction.Family.FOrientCore.oriented_fs (R := RecvLft) recvLft_safe hOrt _ a ha) hFS hlabel
+    (Tile.Construction.Family.FOrientCore.oriented_fs (R := RecvLft) recvLft_safe hOrt _ a ha) hFS
+        hlabel
   rw [hlab, hframe] at ha
   simp only [rot, Equiv.symm_apply_apply] at ha
   rw [lftFamily, Tile.Construction.Family.Family.stock_union, Finset.mem_union] at ht

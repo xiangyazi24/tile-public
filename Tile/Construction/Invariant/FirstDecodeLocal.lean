@@ -11,9 +11,9 @@ import Tile.Construction.Select.Sites
 # First-decode legality for one event, from three event-local hypotheses
 
 `docs/r5-m1m2-proof.md` §3.3 and an earlier draft FIRST-DECODE §§3–4.  The generic theorem
-`Tile.Construction.Native.CommitLegal.commitLegal_of_layout` assumes its seed, take-last and authentication
-premises for **every** producible state and event.  The field `first_decode_legality` fixes
-one event `before → after` and supplies an authenticated ancestry of a history of `after`
+`Tile.Construction.Native.CommitLegal.commitLegal_of_layout` assumes its seed, take-last and
+authentication premises for **every** producible state and event.  The field `first_decode_legality`
+fixes one event `before → after` and supplies an authenticated ancestry of a history of `after`
 only.  This file localizes the generic argument to that one event:
 
 * `SeedCentreFresh L event`: the event does not newly place a seed-classified tile at the
@@ -54,8 +54,10 @@ def TakeClassification (code : CanonicalTargetCode 2) (hcode : code.Valid)
     {history : SourceHistory code hcode hseed finish} {raw : RawSkeleton history}
     (ancestry : AuthenticatedAncestry raw) (child : history.NonseedOccurrence)
     (d : Fin 4) (k : Nat),
-    Tile.Construction.Take.Prime.TakePrime (Tile.Construction.Seed.MacroSeedLane.sideIdx d) k (history.placement child).tile →
-    ∃ (role : SelectStationRole) (choice : Option Tile.Construction.Passes.Out.OutgoingSource.EntryRef),
+    Tile.Construction.Take.Prime.TakePrime (Tile.Construction.Seed.MacroSeedLane.sideIdx d) k
+        (history.placement child).tile →
+    ∃ (role : SelectStationRole)
+        (choice : Option Tile.Construction.Passes.Out.OutgoingSource.EntryRef),
       (ancestry.registration child).source = .selectStation role choice ∧
       role.IsTake ∧ role.odd = false ∧ role.side = Tile.Construction.Seed.MacroSeedLane.sideIdx d
 
@@ -66,7 +68,8 @@ def NoSeedCentreBirth (code : CanonicalTargetCode 2) (hcode : code.Valid)
   ∀ {finish : (simulator code hcode hseed).State}
     {history : SourceHistory code hcode hseed finish} {raw : RawSkeleton history}
     (_ancestry : AuthenticatedAncestry raw) (child : history.NonseedOccurrence),
-    (Tile.Construction.Take.PrimeLayout.primeDecodeTables code hcode hseed).seedOf (history.placement child).tile =
+    (Tile.Construction.Take.PrimeLayout.primeDecodeTables code hcode hseed).seedOf
+        (history.placement child).tile =
       none
 
 /-! ## 1. The generic event-local argument -/
@@ -130,7 +133,8 @@ theorem canAttach_of_event (slice : Blocks.SliceEmbedding 2 3)
     (q : Position 2) (tile : TileType 2 (GluePort code.Label))
     (howner : Tile.Blocks.ownerBlock scale event = slice.embed q)
     (h0 : L.decode (Blocks.extract scale before.1 (Tile.Blocks.ownerBlock scale event)) = none)
-    (h1 : L.decode (Blocks.extract scale after.1 (Tile.Blocks.ownerBlock scale event)) = some tile) :
+    (h1 : L.decode (Blocks.extract scale after.1 (Tile.Blocks.ownerBlock scale event)) =
+        some tile) :
     (code.system hcode).CanAttach alpha q tile := by
   classical
   set b := Tile.Blocks.ownerBlock scale event with hb
@@ -176,7 +180,8 @@ theorem canAttach_of_event (slice : Blocks.SliceEmbedding 2 3)
         rw [← howner, ← he, hxs]
         exact (hstable d k c event.tile hlt).symm
       obtain ⟨e, u, hu, hmem⟩ := hauth q d k tile howner hbirth hentry
-      obtain ⟨hstock, hbond⟩ := Tile.Construction.Encoding.SideEncoder.bindingSet_spec code hcode u e tile hmem
+      obtain ⟨hstock, hbond⟩ := Tile.Construction.Encoding.SideEncoder.bindingSet_spec code hcode u
+          e tile hmem
       refine canAttach_of_neighbour alpha q tile u e hstock htemp ?_ ?_ hbond
       · show alpha.1 q = none
         rw [hα]
@@ -215,7 +220,8 @@ end Generic
 variable (code : CanonicalTargetCode 2) (hcode : code.Valid) (hseed : code.seed.length = 1)
 
 /-- The prime positional layout L′ of S*. -/
-noncomputable abbrev layoutStar := Tile.Construction.Platform.Construction.layout code hcode hseed 0 []
+noncomputable abbrev layoutStar := Tile.Construction.Platform.Construction.layout code hcode hseed 0
+    []
 
 /-- L′ is separated. -/
 theorem layoutStar_separated : Separated (layoutStar code hcode hseed) := by
@@ -224,10 +230,12 @@ theorem layoutStar_separated : Separated (layoutStar code hcode hseed) := by
 
 /-- L′'s entry ignores the block content. -/
 theorem layoutStar_entry (d : Fin 4) (k : Nat)
-    (c c' : Configuration (Blocks.Offset 3 (Tile.Construction.Model.Repr.blockScale code.tiles.length))
+    (c c' : Configuration (Blocks.Offset 3 (Tile.Construction.Model.Repr.blockScale
+        code.tiles.length))
       (TileType 3 (GluePort String))) :
     (layoutStar code hcode hseed).entry d k c = (layoutStar code hcode hseed).entry d k c' := by
-  rw [layoutStar, Tile.Construction.Platform.Construction.entry_eq, Tile.Construction.Platform.Construction.entry_eq]
+  rw [layoutStar, Tile.Construction.Platform.Construction.entry_eq,
+      Tile.Construction.Platform.Construction.entry_eq]
 
 /-- **First-decode legality for one event of S***, in the exact form of the conclusion of
 `first_decode_legality`, from the three event-local hypotheses. -/
@@ -240,29 +248,37 @@ theorem first_decode_of_event (htemp : code.temperature = 1)
     (hauth : TakeAuthAt hcode (simulator code hcode hseed) (layoutStar code hcode hseed)
       Tile.Construction.Encoding.GridLayout.slice event)
     (x : Position 2) (tile : TileType 2 (GluePort code.Label))
-    (h0 : (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice before.1 x = none)
-    (h1 : (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice after.1 x =
+    (h0 : (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice
+        before.1 x = none)
+    (h1 : (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice
+        after.1 x =
       some tile)
     (alpha : (code.system hcode).State)
     (hα : alpha.1 =
-      (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice before.1) :
+      (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice
+          before.1) :
     (code.system hcode).CanAttach alpha x tile := by
   have hR : representation code hcode hseed =
       (layoutStar code hcode hseed).toRepresentation (targetDim := 2) :=
     Tile.Construction.Platform.Construction.representation_eq code hcode hseed 0 []
   rw [hR] at h0 h1 hα
-  have howner : Tile.Blocks.ownerBlock (Tile.Construction.Model.Repr.blockScale code.tiles.length) event =
+  have howner : Tile.Blocks.ownerBlock (Tile.Construction.Model.Repr.blockScale code.tiles.length)
+      event =
       Tile.Construction.Encoding.GridLayout.slice.embed x := by
-    refine (Tile.Blocks.changed_represented_maps_to_ownerBlock (Tile.Construction.Model.Repr.blockScale code.tiles.length)
-      ((layoutStar code hcode hseed).toRepresentation (targetDim := 2)) Tile.Construction.Encoding.GridLayout.slice
+    refine (Tile.Blocks.changed_represented_maps_to_ownerBlock
+        (Tile.Construction.Model.Repr.blockScale code.tiles.length)
+      ((layoutStar code hcode hseed).toRepresentation (targetDim := 2))
+          Tile.Construction.Encoding.GridLayout.slice
       event x ?_).symm
     rw [h0, h1]; simp
   have h0' : (layoutStar code hcode hseed).decode
-      (Blocks.extract _ before.1 (Tile.Blocks.ownerBlock (Tile.Construction.Model.Repr.blockScale code.tiles.length) event)) =
+      (Blocks.extract _ before.1 (Tile.Blocks.ownerBlock
+          (Tile.Construction.Model.Repr.blockScale code.tiles.length) event)) =
         none := by
     rw [howner]; exact h0
   have h1' : (layoutStar code hcode hseed).decode
-      (Blocks.extract _ after.1 (Tile.Blocks.ownerBlock (Tile.Construction.Model.Repr.blockScale code.tiles.length) event)) =
+      (Blocks.extract _ after.1 (Tile.Blocks.ownerBlock (Tile.Construction.Model.Repr.blockScale
+          code.tiles.length) event)) =
         some tile := by
     rw [howner]; exact h1
   exact canAttach_of_event hcode (simulator code hcode hseed) (layoutStar code hcode hseed)

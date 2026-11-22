@@ -174,7 +174,8 @@ ends with the head piece; its **last head tile** is the gate.  We prove:
   `11` and `12`; the head has `51` tiles, `headLen_eq`);
 * `gateSource_zp`: its output face `zp` carries `nextLaunch 11 p`, the launch of
   the first `Q6SER` station at the flipped parity (`q6serLaunch (!p)`,
-  `Tile.Construction.Passes.Tdn.Route.headTile_last_zp`, `Tile.Construction.Passes.Tdn.Core.nextLaunch_last`);
+  `Tile.Construction.Passes.Tdn.Route.headTile_last_zp`,
+  `Tile.Construction.Passes.Tdn.Core.nextLaunch_last`);
 * `gateSource_zm`: its input face `zm` carries `headEdge 11 p 49`, whose spelling
   is `c43-r1-edge[head,e,49]#Q6SER-land` at `p = e` (`headEdge_spelling_e`),
   the private `zm` of the eight `TDN.12` keys of the frozen census;
@@ -188,14 +189,14 @@ action: tag `0`, turn by `ρʲ` and add `j` to every tag
 (`FrameAction.standard`), render (`Tile.Construction.Family.F0TaggedCore.render`, `@Fj` suffix).
 `tdnGate_mem_baseFamily` places it in `Tile.Construction.Family.F0.baseFamily j` (the
 `tdnTagged` summand), and `tdnGate_mem_platform` in
-`Tile.Construction.Platform.TileNumbering.platform.tileSet` through the installed catalog row `.f j`.
-`tdnGate_zm`/`tdnGate_zp` give its two vertical faces in frame `j`.
+`Tile.Construction.Platform.TileNumbering.platform.tileSet` through the installed catalog row `.f
+j`. `tdnGate_zm`/`tdnGate_zp` give its two vertical faces in frame `j`.
 
 ## The side-to-frame map
 
 The publication receipt places the gate at `gateCell n b s = place n _ s _`,
-i.e. the chain-0 gate cell turned by `Tile.Construction.Model.Scale.rot · s`; `rot_side` shows this is
-the lattice turn `ρ^s` (`QT.rhoPow s`), the same turn the catalog frame `s`
+i.e. the chain-0 gate cell turned by `Tile.Construction.Model.Scale.rot · s`; `rot_side` shows this
+is the lattice turn `ρ^s` (`QT.rhoPow s`), the same turn the catalog frame `s`
 applies to faces.  So the gate of side `s` is `tdnGate s p`.
 
 ## What is supplied and what is not
@@ -222,7 +223,8 @@ open Tile.Construction.Passes.Tdn.Route (headTile headEdge shearedRoleTile)
 open Tile.Construction.Passes.Delay.StructuralRouteGeometry (headPoints)
 open Tile.Construction.Native.Shell (NativeKeyData)
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
 
 /-! ## 1. The gate in the source -/
 
@@ -248,7 +250,8 @@ theorem gateSource_eq_headTile (p : Bool) :
     gateSource p = headTile ⟨11, by omega⟩ p gateIdx := by
   have h11 : gateIdx.val ≠ 11 := by rw [gateIdx_val]; omega
   have h12 : gateIdx.val ≠ 12 := by rw [gateIdx_val]; omega
-  simp only [gateSource, Tile.Construction.Passes.Tdn.Route.shearedRoleTile, Tile.Construction.Passes.Tdn.Route.baseTile,
+  simp only [gateSource, Tile.Construction.Passes.Tdn.Route.shearedRoleTile,
+      Tile.Construction.Passes.Tdn.Route.baseTile,
     if_neg h11, if_neg h12]
 
 /-- **The gate launches the opposite-parity `Q6SER`** on `zp`. -/
@@ -277,11 +280,14 @@ theorem tdnGate_apply (j : Fin 4) (p : Bool) (d : Direction 3) :
       (gateSource p ((Tile.Construction.Native.QT.rhoPow j.val).inverse.rotateDirection d)).map
         (fun l => Tile.Construction.Family.F0TaggedCore.render (l, j)) := by
   have h0 : ∀ k : Fin 4, (0 : Fin 4) + k = k := by decide
-  simp only [tdnGate, GlueLift.liftTile_apply, Tile.Construction.Family.FrameAction.rotateTile_apply,
-    Tile.Construction.Family.FrameAction.standard_rotDir_symm_apply, Tile.Construction.Family.FrameAction.standard_rotLabel, Option.map_map]
+  simp only
+      [tdnGate, GlueLift.liftTile_apply, Tile.Construction.Family.FrameAction.rotateTile_apply,
+    Tile.Construction.Family.FrameAction.standard_rotDir_symm_apply,
+        Tile.Construction.Family.FrameAction.standard_rotLabel, Option.map_map]
   congr 1
   funext l
-  simp [Tile.Construction.Family.FrameAction.tagAdd, Tile.Construction.Family.FrameAction.tag0, h0, Function.comp_apply]
+  simp [Tile.Construction.Family.FrameAction.tagAdd, Tile.Construction.Family.FrameAction.tag0, h0,
+      Function.comp_apply]
 
 /-- **The installed gate launches `Q6SER` at parity `!p`, tagged `@Fj`, on `zp`.** -/
 theorem tdnGate_zp (j : Fin 4) (p : Bool) :

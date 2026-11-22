@@ -29,23 +29,32 @@ exists, without any decoder argument. -/
 set_option autoImplicit false
 namespace Tile.Construction.Progress.OwnerDescent
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Progress.FiniteEnvelope
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Progress.FiniteEnvelope
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
 /-- Backward strong induction on birth rank along the chosen positive parents. -/
 theorem exists_ancestor {P Q : AuthSource code hcode hseed → Prop}
-    (init : ∀ (s : AuthSource code hcode hseed) (parent self : Tile.Construction.Passes.Out.OutgoingSource.EntryRef),
+    (init : ∀ (s : AuthSource code hcode hseed) (parent self :
+        Tile.Construction.Passes.Out.OutgoingSource.EntryRef),
       s.Initial parent self → P s → Q s)
-    (edge : ∀ (ref : Tile.Construction.Passes.Out.OutgoingSource.EntryRef) (s t : AuthSource code hcode hseed),
+    (edge : ∀ (ref : Tile.Construction.Passes.Out.OutgoingSource.EntryRef)
+        (s t : AuthSource code hcode hseed),
       AuthSourceEdge ref s t → P t → Q t ∨ P s)
     {source : (simulator code hcode hseed).State} {history : SourceHistory code hcode hseed source}
     {raw : RawSkeleton history} (ancestry : AuthenticatedAncestry raw)
@@ -99,7 +108,8 @@ theorem selectDescent_init (y : Position 2) (s : AuthSource code hcode hseed)
   | dispatch role => exact h.elim
   | outgoing role => exact h.elim
 
-theorem selectDescent_edge (y : Position 2) (ref : Tile.Construction.Passes.Out.OutgoingSource.EntryRef)
+theorem selectDescent_edge (y : Position 2) (ref :
+    Tile.Construction.Passes.Out.OutgoingSource.EntryRef)
     (s t : AuthSource code hcode hseed) (hedge : AuthSourceEdge ref s t)
     (hP : SelectDescent y t) : ClaimOf y t ∨ SelectDescent y s := by
   cases hedge with
@@ -287,7 +297,8 @@ theorem postDescent_init (y : Position 2) (s : AuthSource code hcode hseed)
   | dispatch role => exact h.elim
   | outgoing role => exact h.elim
 
-theorem postDescent_edge (y : Position 2) (ref : Tile.Construction.Passes.Out.OutgoingSource.EntryRef)
+theorem postDescent_edge (y : Position 2)
+    (ref : Tile.Construction.Passes.Out.OutgoingSource.EntryRef)
     (s t : AuthSource code hcode hseed) (hedge : AuthSourceEdge ref s t)
     (hP : PostDescent y t) : ReturnOf y t ∨ PostDescent y s := by
   cases hedge with
@@ -335,7 +346,8 @@ variable {source : (simulator code hcode hseed).State}
 
 /-- Owner-`y` dispatch material has an earlier owner-`y` SELECT return. -/
 theorem dispatch_selectPresent {ancestry : AuthenticatedAncestry raw} {y : Position 2}
-    {child : history.NonseedOccurrence} {role : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence}
+    {child : history.NonseedOccurrence}
+        {role : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence}
     (hreg : (ancestry.registration child).source = .dispatch role) (hy : role.owner = y) :
     SelectPresent ancestry y := by
   have hP : PostDescent y (ancestry.registration child).source := by rw [hreg]; exact hy
@@ -345,7 +357,8 @@ theorem dispatch_selectPresent {ancestry : AuthenticatedAncestry raw} {y : Posit
 
 /-- Owner-`y` outgoing material has an earlier owner-`y` SELECT return. -/
 theorem outgoing_selectPresent {ancestry : AuthenticatedAncestry raw} {y : Position 2}
-    {child : history.NonseedOccurrence} {role : Tile.Construction.Passes.Out.OutgoingSource.Occurrence}
+    {child : history.NonseedOccurrence}
+        {role : Tile.Construction.Passes.Out.OutgoingSource.Occurrence}
     (hreg : (ancestry.registration child).source = .outgoing role) (hy : role.owner = y) :
     SelectPresent ancestry y := by
   have hP : PostDescent y (ancestry.registration child).source := by rw [hreg]; exact hy

@@ -11,8 +11,8 @@ import Tile.Construction.Head.EvenStationPrivateExclusion
 /-!
 # Installed receivers of an even stitch label
 
-The even splice `Tile.Construction.Prefix.Stitch` (even working reset, even periodic return, cap re-entry)
-spells its private labels under four even heads (`evenHeads`): `…working-reset-even[`,
+The even splice `Tile.Construction.Prefix.Stitch` (even working reset, even periodic return, cap
+re-entry) spells its private labels under four even heads (`evenHeads`): `…working-reset-even[`,
 `…direct-return-even[`, `c43-r1-Q6RET-even[`, `c43-r1-Q6SEAL-even[`.  This module locates every
 installed U5 tile presenting such a label, in any query frame `k`:
 
@@ -22,10 +22,10 @@ installed U5 tile presenting such a label, in any query frame `k`:
   even-head label (`hF`, the one input outside this module: the F source walk).
 
 The seventeen other catalogue families are excluded by their stem grammars (`foreign_free`);
-in a Z10B frame the seed and DROP stems (`Tile.Construction.Chain.Platform.seed_stem`, `drop_stem`) and the
-six core components (odd station, odd working reset, odd return, odd seal by literal stems; the
-two PROBE components by the private-`Q` fibre exclusion) present no even label; in a Q6E frame the
-even station has the station stems and the PROBE components are excluded, leaving the even
+in a Z10B frame the seed and DROP stems (`Tile.Construction.Chain.Platform.seed_stem`, `drop_stem`)
+and the six core components (odd station, odd working reset, odd return, odd seal by literal stems;
+the two PROBE components by the private-`Q` fibre exclusion) present no even label; in a Q6E frame
+the even station has the station stems and the PROBE components are excluded, leaving the even
 seal.  The P5 seam repair fixes every tile presenting a `c43-r1-Q…` label.
 
 No `sorry`, `axiom` or `native_decide`; no stock or generated table is inspected.
@@ -179,33 +179,41 @@ macro "ev_lit" : tactic =>
 
 theorem wr_stem (r : Tile.Construction.Prefix.WorkingReset.ResetRole) (e : Direction 3) (l : String)
     (h : Tile.Construction.Prefix.WorkingReset.faces r e = some l) : StemIn coreStems l := by
-  rcases Tile.Construction.Prefix.PeriodicReturnContact.wr_label_cases r e l h with ⟨m, rfl⟩ | rfl | rfl
+  rcases Tile.Construction.Prefix.PeriodicReturnContact.wr_label_cases r e l h with
+      ⟨m, rfl⟩ | rfl | rfl
   · exact ⟨"c43-r1-Q6SER-working-reset[", by simp [coreStems], m ++ "]", String.append_assoc ..⟩
   · ev_lit
   · ev_lit
 
-theorem return_stem (p : Tile.Construction.Prefix.Return.Port) : StemIn coreStems (Tile.Construction.Prefix.Return.spell p) := by
+theorem return_stem (p : Tile.Construction.Prefix.Return.Port) :
+    StemIn coreStems (Tile.Construction.Prefix.Return.spell p) := by
   cases p with
   | entrance n =>
-    exact ⟨"c43-r1-Q6SER-periodic-return[", by simp [coreStems], "entrance" ++ "," ++ toString n ++ "]", by
+    exact ⟨"c43-r1-Q6SER-periodic-return[", by simp [coreStems], "entrance" ++ "," ++ toString n ++
+        "]", by
       change "c43-r1-Q6SER-periodic-return[" ++ "entrance" ++ "," ++ toString n ++ "]" = _
       simp only [String.append_assoc]⟩
   | middle n =>
-    exact ⟨"c43-r1-Q6SER-periodic-return[", by simp [coreStems], "middle" ++ "," ++ toString n ++ "]", by
+    exact ⟨"c43-r1-Q6SER-periodic-return[", by simp [coreStems], "middle" ++ "," ++ toString n ++
+        "]", by
       change "c43-r1-Q6SER-periodic-return[" ++ "middle" ++ "," ++ toString n ++ "]" = _
       simp only [String.append_assoc]⟩
   | terminal n =>
-    exact ⟨"c43-r1-Q6SER-periodic-return[", by simp [coreStems], "terminal" ++ "," ++ toString n ++ "]", by
+    exact ⟨"c43-r1-Q6SER-periodic-return[", by simp [coreStems], "terminal" ++ "," ++ toString n ++
+        "]", by
       change "c43-r1-Q6SER-periodic-return[" ++ "terminal" ++ "," ++ toString n ++ "]" = _
       simp only [String.append_assoc]⟩
   | _ => ev_lit
 
-theorem seal_stem (p : Tile.Construction.Prefix.SealLN.Port) : StemIn coreStems (Tile.Construction.Prefix.SealLN.spell p) := by
+theorem seal_stem (p : Tile.Construction.Prefix.SealLN.Port) :
+    StemIn coreStems (Tile.Construction.Prefix.SealLN.spell p) := by
   cases p with
   | edge ph i =>
     exact ⟨"c43-r1-Q6SEAL-odd[", by simp [coreStems],
-      ("c43-r1-edge[Q6SEAL," ++ Tile.Construction.Prefix.SealLN.phaseName ph ++ "," ++ toString i ++ "]") ++ "]", by
-      change "c43-r1-Q6SEAL-odd[" ++ ("c43-r1-edge[Q6SEAL," ++ Tile.Construction.Prefix.SealLN.phaseName ph ++
+      ("c43-r1-edge[Q6SEAL," ++ Tile.Construction.Prefix.SealLN.phaseName ph ++ "," ++ toString i ++
+          "]") ++ "]", by
+      change "c43-r1-Q6SEAL-odd[" ++ ("c43-r1-edge[Q6SEAL," ++
+          Tile.Construction.Prefix.SealLN.phaseName ph ++
         "," ++ toString i ++ "]") ++ "]" = _
       simp only [String.append_assoc]⟩
   | forkIn =>
@@ -223,7 +231,8 @@ theorem seal_stem (p : Tile.Construction.Prefix.SealLN.Port) : StemIn coreStems 
   | launch =>
     refine ⟨"c43-r1-n", by simp [coreStems], "orth[north17[base," ++
       ("lo[" ++ Tile.Construction.Prefix.ProbeReader.paritySpell false ++ "," ++
-        Tile.Construction.Prefix.ProbeReader.stateSpell false .head ++ "," ++ toString 3 ++ "]") ++ "]]", ?_⟩
+        Tile.Construction.Prefix.ProbeReader.stateSpell false .head ++ "," ++ toString 3 ++ "]") ++
+            "]]", ?_⟩
     show Tile.Construction.Prefix.ProbeReader.northBase _ = _
     unfold Tile.Construction.Prefix.ProbeReader.northBase
     rw [show ("c43-r1-north[north17[base," : String) = "c43-r1-n" ++ "orth[north17[base," from rfl]
@@ -237,14 +246,16 @@ theorem evenSpell_stem (g : Tile.Construction.Prefix.PrefixStructuralReader.Labe
   | backwriteResume => ev_lit
   | _ => exact labelSpell_stem _
 
-theorem backwriteEdge_stem (n : Nat) : StemIn coreStems (Tile.Construction.Prefix.EvenStation.backwriteEdge n) :=
+theorem backwriteEdge_stem (n : Nat) : StemIn coreStems
+    (Tile.Construction.Prefix.EvenStation.backwriteEdge n) :=
   ⟨"c43-r1-e", by simp [coreStems], "dge[Q6SER,backwrite,e," ++ toString n ++ "]", by
     unfold Tile.Construction.Prefix.EvenStation.backwriteEdge
     rw [show ("c43-r1-edge[Q6SER,backwrite,e," : String) =
       "c43-r1-e" ++ "dge[Q6SER,backwrite,e," from rfl]
     simp only [String.append_assoc]⟩
 
-theorem detour_stem (i : Fin Tile.Construction.Prefix.EvenStation.detour.length) (d : Direction 3) (l : String)
+theorem detour_stem (i : Fin Tile.Construction.Prefix.EvenStation.detour.length) (d : Direction 3)
+    (l : String)
     (h : Tile.Construction.Prefix.EvenStation.detourTile i d = some l) : StemIn coreStems l := by
   unfold Tile.Construction.Prefix.EvenStation.detourTile at h
   split_ifs at h <;> (try cases h) <;>
@@ -260,8 +271,10 @@ theorem evenStation_stem (t : PhysicalTile 3 String)
   rw [Tile.Construction.Prefix.Index.Recipe.family_stock] at ht
   obtain ⟨i, rfl⟩ := (Tile.Construction.Prefix.Index.Recipe.mem_stock_iff _).mp ht
   have hm := List.getElem_mem i.2.isLt
-  change ((Tile.Construction.Prefix.EvenStation.stationPiece i.1.1 i.1.2)[i.2.val]'i.2.isLt).2 d = some l at h
-  generalize (Tile.Construction.Prefix.EvenStation.stationPiece i.1.1 i.1.2)[i.2.val]'i.2.isLt = a at hm h
+  change ((Tile.Construction.Prefix.EvenStation.stationPiece i.1.1 i.1.2)[i.2.val]'i.2.isLt).2 d =
+      some l at h
+  generalize (Tile.Construction.Prefix.EvenStation.stationPiece i.1.1 i.1.2)[i.2.val]'i.2.isLt =
+      a at hm h
   change a.2 d = some l at h
   simp only [Tile.Construction.Prefix.EvenStation.stationPiece, List.mem_append] at hm
   rcases hm with (hm | hm) | hm
@@ -281,7 +294,8 @@ theorem evenStation_stem (t : PhysicalTile 3 String)
 /-- The odd station, working reset, return and seal components have only core stems. -/
 theorem core4_stem (y : PhysicalTile 3 String)
     (hy : y ∈ Tile.Construction.Prefix.OddFamily.stringFamily.stock ∨
-      y ∈ Tile.Construction.Prefix.WorkingReset.family.stock ∨ y ∈ Tile.Construction.Prefix.Return.family.stock ∨
+      y ∈ Tile.Construction.Prefix.WorkingReset.family.stock ∨ y ∈
+          Tile.Construction.Prefix.Return.family.stock ∨
       y ∈ Tile.Construction.Prefix.SealLN.family.stock) (d : Direction 3) (l : String)
     (h : y d = some l) : StemIn coreStems l := by
   rcases hy with hy | hy | hy | hy
@@ -294,24 +308,28 @@ theorem core4_stem (y : PhysicalTile 3 String)
   · change y ∈ Tile.Construction.Prefix.Return.recipe.family.stock at hy
     rw [Tile.Construction.Prefix.Index.Recipe.family_stock] at hy
     obtain ⟨r, rfl⟩ := (Tile.Construction.Prefix.Return.mem_stock_iff y).mp hy
-    change (Tile.Construction.Prefix.Return.typedFaces r d).map Tile.Construction.Prefix.Return.spell = some l at h
+    change (Tile.Construction.Prefix.Return.typedFaces r d).map
+        Tile.Construction.Prefix.Return.spell = some l at h
     obtain ⟨p, _, rfl⟩ := Option.map_eq_some_iff.mp h
     exact return_stem p
   · obtain ⟨r, rfl⟩ := (Tile.Construction.Prefix.SealLN.mem_stock_iff y).mp hy
-    change (Tile.Construction.Prefix.SealLN.typedFaces r d).map Tile.Construction.Prefix.SealLN.spell = some l at h
+    change (Tile.Construction.Prefix.SealLN.typedFaces r d).map
+        Tile.Construction.Prefix.SealLN.spell = some l at h
     obtain ⟨p, _, rfl⟩ := Option.map_eq_some_iff.mp h
     exact seal_stem p
 
 /-! ## 4. The platform receivers -/
 
-private theorem fam_of_mem (I : Tile.Construction.Family.Inventory String) (x : PhysicalTile 3 String)
+private theorem fam_of_mem (I : Tile.Construction.Family.Inventory String)
+    (x : PhysicalTile 3 String)
     (hx : x ∈ I.stock) : ∃ f, x ∈ (I.family f).stock :=
   Tile.Construction.Family.Inventory.mem_stock.mp hx
 
 /-- The Q6ESTITCH catalogue stock in frame `j`. -/
 theorem q6eStitch_stock (j : Fin 4) :
     (Inv.family (.q6eStitch j)).stock =
-      Tile.Construction.Prefix.Stitch.family.stock.image (Tile.Construction.Frames.Frozen.tile j) := by
+      Tile.Construction.Prefix.Stitch.family.stock.image
+          (Tile.Construction.Frames.Frozen.tile j) := by
   change (if j.val = 0 then Tile.Construction.Prefix.Stitch.family
     else Tile.Construction.Frames.FrozenFamilies.frame .q6estitch j).stock = _
   by_cases h : j.val = 0
@@ -331,17 +349,23 @@ theorem q6eStitch_stock (j : Fin 4) :
 /-- A PROBE component never presents a private `c43-r1-Q…` label, in any frame. -/
 private theorem probe_not (j k : Fin 4) (y : PhysicalTile 3 String) (D : Direction 3)
     (tail : String)
-    (hy : y ∈ Tile.Construction.FrameZero.Probe.stationFamily.stock ∨ y ∈ Tile.Construction.FrameZero.Probe.resetFamily.stock)
-    (hd : Tile.Construction.Frames.Frozen.tile j y D = some (Tile.Construction.Frames.Frozen.label k ("c43-r1-Q" ++ tail))) : False := by
+    (hy : y ∈ Tile.Construction.FrameZero.Probe.stationFamily.stock ∨ y ∈
+        Tile.Construction.FrameZero.Probe.resetFamily.stock)
+    (hd : Tile.Construction.Frames.Frozen.tile j y D =
+        some (Tile.Construction.Frames.Frozen.label k ("c43-r1-Q" ++ tail))) : False := by
   rcases hy with hy | hy
-  · have hx : Tile.Construction.Frames.Frozen.tile j y ∈ (Tile.Construction.Frames.Frozen.family j Tile.Construction.FrameZero.Probe.stationFamily).fibre D
+  · have hx : Tile.Construction.Frames.Frozen.tile j y ∈
+      (Tile.Construction.Frames.Frozen.family j
+      Tile.Construction.FrameZero.Probe.stationFamily).fibre D
         (some (Tile.Construction.Frames.Frozen.label k ("c43-r1-Q" ++ tail))) := by
       refine Tile.Construction.Family.Family.mem_fibre.mpr ⟨?_, hd⟩
       rw [Tile.Construction.Frames.Frozen.stock_family]
       exact Finset.mem_image_of_mem _ hy
     rw [Tile.Construction.Probe.PrivateExclusion.probeStation_fibre_empty] at hx
     exact absurd hx (Finset.notMem_empty _)
-  · have hx : Tile.Construction.Frames.Frozen.tile j y ∈ (Tile.Construction.Frames.Frozen.family j Tile.Construction.FrameZero.Probe.resetFamily).fibre D
+  · have hx : Tile.Construction.Frames.Frozen.tile j y ∈
+      (Tile.Construction.Frames.Frozen.family j Tile.Construction.FrameZero.Probe.resetFamily).fibre
+      D
         (some (Tile.Construction.Frames.Frozen.label k ("c43-r1-Q" ++ tail))) := by
       refine Tile.Construction.Family.Family.mem_fibre.mpr ⟨?_, hd⟩
       rw [Tile.Construction.Frames.Frozen.stock_family]
@@ -355,11 +379,14 @@ a retained even-seal tile of the structural Q6E source, with the same face, prov
 family carries no even label. -/
 theorem platform_even (hF : ∀ j, Free EvenCls (InstInv.family (.f j)))
     (k : Fin 4) (L : String) (hc : EvenCls L) (D : Direction 3)
-    (x : PhysicalTile 3 String) (hx : x ∈ Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock)
+    (x : PhysicalTile 3 String)
+        (hx : x ∈ Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock)
     (hxD : x D = some (Tile.Construction.Frames.Frozen.label k L)) :
-    (∃ j : Fin 4, x ∈ (Tile.Construction.Frames.Frozen.family j Tile.Construction.Prefix.Stitch.family).fibre D
+    (∃ j : Fin 4, x ∈ (Tile.Construction.Frames.Frozen.family j
+        Tile.Construction.Prefix.Stitch.family).fibre D
       (some (Tile.Construction.Frames.Frozen.label k L))) ∨
-    (∃ j : Fin 4, x ∈ (Tile.Construction.Frames.Frozen.family j Tile.Construction.Prefix.Lo3PrefixEven.sealFamily).fibre D
+    (∃ j : Fin 4, x ∈ (Tile.Construction.Frames.Frozen.family j
+        Tile.Construction.Prefix.Lo3PrefixEven.sealFamily).fibre D
       (some (Tile.Construction.Frames.Frozen.label k L))) := by
   have hcf : EvenCls (Tile.Construction.Frames.Frozen.label k L) := evenCls_append hc _
   obtain ⟨fam, hfam⟩ := fam_of_mem Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam x hx
@@ -369,7 +396,8 @@ theorem platform_even (hF : ∀ j, Free EvenCls (InstInv.family (.f j)))
     cases fam with
     | z10b j =>
       exfalso
-      have hmem : x ∈ ((Tile.Construction.Frames.Frozen.family j Tile.Construction.FrameZero.Z10BStructural.base).map
+      have hmem : x ∈ ((Tile.Construction.Frames.Frozen.family j
+          Tile.Construction.FrameZero.Z10BStructural.base).map
           Tile.Construction.FrameZero.ApexSeamRepair.seamRepairAll).fibre D
           (some (Tile.Construction.Frames.Frozen.label k ("c43-r1-Q" ++ tail))) :=
         Tile.Construction.Family.Family.mem_fibre.mpr ⟨hfam, hxD⟩
@@ -380,9 +408,12 @@ theorem platform_even (hF : ∀ j, Free EvenCls (InstInv.family (.f j)))
       have hface := hd
       rw [Tile.Construction.Frames.Frozen.tile_apply] at hface
       obtain ⟨m, hm, hml⟩ := Option.map_eq_some_iff.mp hface
-      rcases (Tile.Construction.FrameZero.Z10BStructural.mem_base_stock y).mp hy with hy' | hy' | hy'
-      · exact framed_stem_ne SD_sep (Tile.Construction.Chain.Platform.seed_stem y hy' _ m hm) j k hc hml
-      · exact framed_stem_ne SD_sep (Tile.Construction.Chain.Platform.drop_stem y hy' _ m hm) j k hc hml
+      rcases (Tile.Construction.FrameZero.Z10BStructural.mem_base_stock y).mp hy with
+          hy' | hy' | hy'
+      · exact framed_stem_ne SD_sep (Tile.Construction.Chain.Platform.seed_stem y hy' _ m hm) j k hc
+          hml
+      · exact framed_stem_ne SD_sep (Tile.Construction.Chain.Platform.drop_stem y hy' _ m hm) j k hc
+          hml
       · rw [Tile.Construction.FrameZero.Core.coreFamily] at hy'
         simp only [Tile.Construction.Family.Family.stock_union, Finset.mem_union] at hy'
         rcases hy' with hy' | hy' | hy' | hy' | hy' | hy'
@@ -401,7 +432,8 @@ theorem platform_even (hF : ∀ j, Free EvenCls (InstInv.family (.f j)))
         Tile.Construction.Family.Family.mem_fibre.mpr ⟨hfam, hxD⟩
       rw [Tile.Construction.Probe.SeamRepairPrivateExclusion.repaired_q_fibre_eq] at hmem
       obtain ⟨hs, hd⟩ := Tile.Construction.Family.Family.mem_fibre.mp hmem
-      rw [Tile.Construction.Prefix.Lo3PrefixEven.sourceFamily, Tile.Construction.Frames.Frozen.stock_family] at hs
+      rw [Tile.Construction.Prefix.Lo3PrefixEven.sourceFamily,
+          Tile.Construction.Frames.Frozen.stock_family] at hs
       obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hs
       have hface := hd
       rw [Tile.Construction.Frames.Frozen.tile_apply] at hface

@@ -31,8 +31,8 @@ import all Tile.Construction.Select.Generated
 `R5SelectWorldFacts.facts_of`) is the nondeterministic form of a table's committed SELECT
 certificates. It was checked by `#eval` on `BF`, `BF1e`, `BF2e`, `BF3e`, not in Lean. This module
 proves it, stated as `TraceFact D selStart selCode` (the same five fields, with `T.base.data`,
-`T.selStart`, `T.selCode` as parameters; `OptPath` is `Tile.Construction.Select.WordTrace.OptPath` verbatim). The
-Round3 adapter instantiates it at `Tile.Construction.Labels.SelExhaustion.tab k`.
+`T.selStart`, `T.selCode` as parameters; `OptPath` is `Tile.Construction.Select.WordTrace.OptPath`
+verbatim). The Round3 adapter instantiates it at `Tile.Construction.Labels.SelExhaustion.tab k`.
 
 Method:
 * option paths are followed as state sets (`runSet`); `optPath_mem` shows every endpoint lies in
@@ -62,8 +62,8 @@ inductive OptPath (D : Data) : ℕ → List Bool → ℕ → Prop
   | cons (s : ℕ) (b : Bool) (bs : List Bool) (t : ℕ) (r : Row) (hr : r ∈ D.rows) (hs : r.s = s)
       (hb : r.b = b) (hk : 4 ≤ D.keyOf s) (h : OptPath D r.t bs t) : OptPath D s (b :: bs) t
 
-/-- `Tile.Construction.Select.WordTrace.SelTraceFact T` with `T.base.data`, `T.selStart`, `T.selCode` as
-parameters. -/
+/-- `Tile.Construction.Select.WordTrace.SelTraceFact T` with `T.base.data`, `T.selStart`,
+`T.selCode` as parameters. -/
 structure TraceFact (D : Data) (selStart : ℕ) (selCode : SelCode) : Prop where
   header : ∀ t, OptPath D selStart [true] t →
     ∃ x ∈ selCode, x.1.1 = ph0 ∧ x.2 = t
@@ -79,7 +79,8 @@ structure TraceFact (D : Data) (selStart : ℕ) (selCode : SelCode) : Prop where
 /-! ## 2. Per-state records in a balanced tree
 
 `Rec`, `zipRecs`, `build`, `recTree`, `recAt`, `TreeOK`, `recAt_eq`, `keyT`, `optsT` and their
-lemmas live in `Tile.Construction.Select.Fast` (same names), where the BF table certificates use them. -/
+lemmas live in `Tile.Construction.Select.Fast` (same names), where the BF table certificates use
+them. -/
 
 /-! ## 3. Option paths as state sets -/
 

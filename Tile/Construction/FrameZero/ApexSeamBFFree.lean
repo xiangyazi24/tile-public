@@ -100,9 +100,9 @@ import all Init.Core
 /-!
 # P5 repair: neither the deleted nor the inserted fork keys carry a CBP (`c43-r1-BF`) label
 
-The SELECT exhaustion (`Tile.Construction.Labels.SelExhaustion`) reads receivers of a BF label (`BFNs`:
-`c43-r1-BF` prefix) as a fibre of the old inventory. After the P5 key replacement the installed
-stock is `r5InventorySeam`. That fibre is unchanged when no deleted key (`oldFork j p`,
+The SELECT exhaustion (`Tile.Construction.Labels.SelExhaustion`) reads receivers of a BF label
+(`BFNs`: `c43-r1-BF` prefix) as a fibre of the old inventory. After the P5 key replacement the
+installed stock is `r5InventorySeam`. That fibre is unchanged when no deleted key (`oldFork j p`,
 `j ≠ 2`) and no inserted key (`seamFork j p`, `j ≠ 2`) carries the label on the queried face.
 These are the two side conditions of `r5InventorySeam_fibre_eq`.
 

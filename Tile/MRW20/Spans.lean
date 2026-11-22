@@ -265,7 +265,8 @@ example : SpanOnColumn planeSystem east3 0 0 1 ∧ SpanPointsEast east3 0 0 ∧
       (by rw [east3_pos1]; rfl)⟩
   have heast : GluePoints east3 0 east := by
     rw [gluePoints_east_iff, east3_pos0, east3_pos1]
-    exact ⟨by simp [east3], by simp [ATAM.Transport2D.Example.pt2], by simp [ATAM.Transport2D.Example.pt2]⟩
+    exact ⟨by simp [east3], by simp [ATAM.Transport2D.Example.pt2], by
+        simp [ATAM.Transport2D.Example.pt2]⟩
   refine ⟨⟨⟨hv south (Or.inr rfl), hv north (Or.inl rfl), rfl⟩, ?_⟩, ⟨heast, heast⟩, rfl,
     by simp [spanHeight]⟩
   rw [glueColumn_of_east heast, east3_pos0]; rfl

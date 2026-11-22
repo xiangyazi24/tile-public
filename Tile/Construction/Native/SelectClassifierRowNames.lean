@@ -47,7 +47,8 @@ def RowNames (r : Row) : Prop :=
     Tile.Construction.Family.SelectSpelling.stationNames[r.t]? = some t.text
 
 /-- The semantic array and its String image have the same indexed entries. -/
-theorem stationNames_get? (i : Nat) (hi : i < Tile.Construction.Family.SelectSpelling.stationStateNames.size) :
+theorem stationNames_get? (i : Nat)
+    (hi : i < Tile.Construction.Family.SelectSpelling.stationStateNames.size) :
     Tile.Construction.Family.SelectSpelling.stationNames[i]? =
       some (Tile.Construction.Family.SelectSpelling.stationStateNames[i].text) := by
   simp [Tile.Construction.Family.SelectSpelling.stationNames, hi]

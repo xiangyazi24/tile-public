@@ -39,13 +39,15 @@ theorem initial_vacant (p : Parity) (s : State) (b : Bool)
     cases p <;> simp only [count,Bool.false_eq_true,↓reduceIte] at hk
     all_goals interval_cases k
     all_goals norm_num [nextMove,rawNextMove,northShift,pos,storeX] at hx
-  have hsecond : (nextMove p s b k).1 ≠ (Tile.Construction.Passes.Fan.TerminalSecond.currentMove p s b).1 := by
+  have hsecond : (nextMove p s b k).1 ≠ (Tile.Construction.Passes.Fan.TerminalSecond.currentMove p s
+      b).1 := by
     intro he
     have hx := congrFun he (0 : Fin 3)
     cases p <;> simp only [count,Bool.false_eq_true,↓reduceIte] at hk
     all_goals interval_cases k
     all_goals norm_num [nextMove,rawNextMove,northShift,pos,
-      Tile.Construction.Passes.Fan.TerminalSecond.currentMove,Tile.Construction.Passes.Fan.TerminalFirstReceivers.nextMove] at hx
+      Tile.Construction.Passes.Fan.TerminalSecond.currentMove,
+          Tile.Construction.Passes.Fan.TerminalFirstReceivers.nextMove] at hx
   intro hm
   rcases Finset.mem_insert.mp hm with he | hm
   · exact hsecond he

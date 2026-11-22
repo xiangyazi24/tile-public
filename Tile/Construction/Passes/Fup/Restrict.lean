@@ -48,12 +48,16 @@ def excludedRows : List TileRow := tileRows.drop 7884
 def excludedTiles : Finset Tile.Construction.Passes.Fup.PieceGenerated.PhysicalTile :=
   (excludedRows.map TileRow.toPhysical).toFinset
 
-/-- The excluded rows are FAN's two typed launch rows (the stock is the FUP rows, then these two). -/
+/-- The excluded rows are FAN's two typed launch rows (the stock is the FUP rows, then these
+two). -/
 theorem excludedRows_eq : excludedRows =
-    [Tile.Construction.Passes.Fup.G4Rows.encodeRow (Tile.Construction.Passes.Fup.TypedFamily.fanRowT .even),
-      Tile.Construction.Passes.Fup.G4Rows.encodeRow (Tile.Construction.Passes.Fup.TypedFamily.fanRowT .odd)] := by
+    [Tile.Construction.Passes.Fup.G4Rows.encodeRow
+        (Tile.Construction.Passes.Fup.TypedFamily.fanRowT .even),
+      Tile.Construction.Passes.Fup.G4Rows.encodeRow
+          (Tile.Construction.Passes.Fup.TypedFamily.fanRowT .odd)] := by
   unfold excludedRows
-  change (Tile.Construction.Passes.Fup.G4Rows.stockRowsT.map Tile.Construction.Passes.Fup.G4Rows.encodeRow).drop 7884 = _
+  change (Tile.Construction.Passes.Fup.G4Rows.stockRowsT.map
+      Tile.Construction.Passes.Fup.G4Rows.encodeRow).drop 7884 = _
   first
     | rw [List.drop_map]
     | rw [← List.map_drop]

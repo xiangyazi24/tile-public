@@ -33,7 +33,8 @@ corresponding source leaf, including the odd elbow transformation. -/
 theorem commitTile_mem_source (d : Fin 4) (odd bp : Bool) (r : Row)
     (hr : r ∈ (selectData d odd).rows) (hread : r.b = false) (hwrite : r.bp = bp) :
     commitTile d odd bp r ∈
-      (if odd then (Tile.Construction.Family.Select.oddData d).elbow else Tile.Construction.Family.Select.evenData d).stock := by
+      (if odd then (Tile.Construction.Family.Select.oddData d).elbow else
+                      Tile.Construction.Family.Select.evenData d).stock := by
   cases odd with
   | false =>
     apply (Tile.Construction.Family.Select.evenData d).tile_mem_stock r hr
@@ -49,7 +50,8 @@ theorem commitTile_mem_source (d : Fin 4) (odd bp : Bool) (r : Row)
 /-- The tagged actual commit lies in the CBP side family for every source row. -/
 theorem commitTile_tagged_mem (d : Fin 4) (odd bp : Bool) (r : Row)
     (hr : r ∈ (selectData d odd).rows) (hread : r.b = false) (hwrite : r.bp = bp) :
-    GlueLift.liftTile (fun l => (odd,l)) (commitTile d odd bp r) ∈ (Tile.Construction.Passes.Cbp.Elbow.cbp d).stock := by
+    GlueLift.liftTile (fun l => (odd,l)) (commitTile d odd bp r) ∈
+        (Tile.Construction.Passes.Cbp.Elbow.cbp d).stock := by
   rw [Tile.Construction.Family.Select.cbp_data, Tile.Construction.Passes.Cbp.Elbow.stock_cbpFamily]
   have hm := commitTile_mem_source d odd bp r hr hread hwrite
   cases odd with
@@ -67,7 +69,8 @@ theorem renderedCommit_mem_physical (d : Fin 4) (odd bp : Bool) (r : Row)
     (Tile.Construction.Family.SelectKeyedRoute.stringFamily d)).stock
   rw [Tile.Construction.Family.Family.stock_union]
   apply Finset.mem_union_left
-  rw [Tile.Construction.Family.Select.stationStringFamily, Tile.Construction.Family.Family.stock_lift]
+  rw [Tile.Construction.Family.Select.stationStringFamily,
+      Tile.Construction.Family.Family.stock_lift]
   refine Finset.mem_image.mpr ⟨_, commitTile_tagged_mem d odd bp r hr hread hwrite, ?_⟩
   funext q
   simp only [GlueLift.liftTile_apply, Option.map_map]

@@ -14,15 +14,17 @@ public import Tile.Construction.FrameZero.ReaderDrop
 /-!
 # The foreign label census: `.z10b`, and the assembled census
 
-Companion of `Tile.Construction.Seed.ForeignLabelCensus.lean` and `Tile.Construction.Seed.ForeignLabelCensusHard.lean`
-for the last census field (`ForeignLabelCensus`, `Tile.Construction.Seed.RootedNative.lean`).
+Companion of `Tile.Construction.Seed.ForeignLabelCensus.lean` and
+`Tile.Construction.Seed.ForeignLabelCensusHard.lean` for the last census field
+(`ForeignLabelCensus`, `Tile.Construction.Seed.RootedNative.lean`).
 
 ## `.z10b`
 
 The installed Z10B frame `j` is `Tile.Construction.Frames.Frozen.family j Z10BStructural.base`,
 and the source base is the union
 
-  `Tile.Construction.FrameZero.Seed.family ∪ (Tile.Construction.FrameZero.Drop.family ∪ Tile.Construction.FrameZero.Core.coreFamily)`
+  `Tile.Construction.FrameZero.Seed.family ∪ (Tile.Construction.FrameZero.Drop.family ∪
+  Tile.Construction.FrameZero.Core.coreFamily)`
 
 with the core a six-component union (odd stations, working reset, periodic
 return, seal, and the two repaired PROBE components). No component routes

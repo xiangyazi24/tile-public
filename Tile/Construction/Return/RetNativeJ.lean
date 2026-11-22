@@ -176,11 +176,11 @@ import all Init.Core
 /-!
 # The native RET run: the RET half of `R5FamNativeSelected.RetCdRun.run`
 
-`Tile.Construction.Return.WinnerReturnForced.ret_forced` is the winner return on the **source** RET stock: from the entry
-cut `RetCut` (claim and readers occupied, walk and C′ entry vacant, the first RET_START tile the
-only move) it is one forced prefix of length `50(n+1)+53(m+1)+61` (`walk n m`) ending with the
-C′ input `cprimeIn` the only move.  This file transports it to an arbitrary joint system `U`
-through an affine grid frame and a tile renaming, as a **regional declared run**
+`Tile.Construction.Return.WinnerReturnForced.ret_forced` is the winner return on the **source** RET
+stock: from the entry cut `RetCut` (claim and readers occupied, walk and C′ entry vacant, the first
+RET_START tile the only move) it is one forced prefix of length `50(n+1)+53(m+1)+61` (`walk n m`)
+ending with the C′ input `cprimeIn` the only move.  This file transports it to an arbitrary joint
+system `U` through an affine grid frame and a tile renaming, as a **regional declared run**
 (`RegionalDeclRun`, the run form of the selected slot), and instantiates it in the native frame of
 block `b` (claim at the centre, RET_START above it), for every frame and every claim side.
 
@@ -190,10 +190,12 @@ block `b` (claim at the centre, RET_START above it), for every frame and every c
    `RouteCut`) whose first move is the only attachment inside a window `V` runs as a
    `RegionalDeclRun V` of its moves (no alternatives) and ends with its exit the only attachment
    inside `V`.  The regional twin of `route_forcedPrefix_handoff` (the induction of
-   `Tile.Construction.Passes.Fan.JointCheckedPieces.route_pendingR` with no pending moves, producing the declared-run type).
+   `Tile.Construction.Passes.Fan.JointCheckedPieces.route_pendingR` with no pending moves, producing
+   the declared-run type).
 2. **Reference system** (§2): `refRet`, the RET stock at temperature one (one-tile seed, the
-   pattern of `Tile.Construction.Travel.TdnJ.refSys`).  `walk_routeOK` is the whole-stock route certificate there.
-   `walk_row`: every walk entry's stock row is a row of one of the seven templates (`retRows`).
+   pattern of `Tile.Construction.Travel.TdnJ.refSys`).  `walk_routeOK` is the whole-stock route
+   certificate there. `walk_row`: every walk entry's stock row is a row of one of the seven
+   templates (`retRows`).
 3. **Receiver law and J-form** (§3): `RetLaw σ f U X` — temperature one, and on every face `e`
    outside the exception set `X` of every template tile `t`, the receivers in `U` of the face
    `σ e` of `f t` are the `f`-images of the reference receivers.  `RetXSafe X`: every exception
@@ -211,11 +213,12 @@ block `b` (claim at the centre, RET_START above it), for every frame and every c
 5. **The native frame** (§5): `retFrame c frame s n m` — the affine frame sending the source claim
    cell `a_n + (49,39,0)` to `c` with linear part the two quarter turns of the claim side `s` and
    the frozen frame (`rotP`, direction map `rotD`); `fN frame s` — the native spelling of a RET
-   tile as installed: the frame-zero repair name (`Tile.Construction.Return.SourceDecomposition.repairName`), the side image
-   (`Tile.Construction.Return.Side.sideTile s` for `s ≠ 0`, the installed `sideFamily`; unchanged for
-   `s = 0`, the installed `retFamily`), the frozen frame (`Tile.Construction.Frames.Frozen.tile frame`).
-   `fN_face`: the face `rotD frame s e` of `fN frame s t` is the renamed face `e` of `t`, so
-   `rotD` is the direction map the native stock realizes.  `retFrame_claim` (the claim cell goes
+   tile as installed: the frame-zero repair name
+   (`Tile.Construction.Return.SourceDecomposition.repairName`), the side image
+   (`Tile.Construction.Return.Side.sideTile s` for `s ≠ 0`, the installed `sideFamily`; unchanged
+   for `s = 0`, the installed `retFamily`), the frozen frame (`Tile.Construction.Frames.Frozen.tile
+   frame`). `fN_face`: the face `rotD frame s e` of `fN frame s t` is the renamed face `e` of `t`,
+   so `rotD` is the direction map the native stock realizes.  `retFrame_claim` (the claim cell goes
    to the centre), `retFrame_start` (RET_START's first cell goes to the cell above the centre).
 6. **The native RET run** (§6): `retNative D frame b s n m` (the schedule; `retNative_head`: its
    first entry is the native RET_START move at `vcell b zp`, `retNative_first_cell`: the cell
@@ -226,7 +229,8 @@ block `b` (claim at the centre, RET_START above it), for every frame and every c
    does not reduce, so `decide` cannot check it), and the RET residue
    `RetResidue` (readers occupied, the rest of the walk and the C′ entry vacant, nothing else
    attachable inside `V`), the regional run to the **C′-input exit cut** `RetExitN`.  The first
-   move's enabledness is not assumed: it is `Tile.Construction.Native.RetLaunch.start_attach_iff_vacant`.
+   move's enabledness is not assumed: it is
+   `Tile.Construction.Native.RetLaunch.start_attach_iff_vacant`.
 7. **`RetCdRun` side obstruction** (§7): `retcd_head_serves` — any `RetCdRun` must offer, at
    the first entry of `retcd b a`, the native RET_START of *every* claim side that occurs at a
    producible entry state; `startTile_injective`; `retcd_three_sides_false`: three pairwise
@@ -455,17 +459,20 @@ def retFrame (c : Position 3) (frame s : Fin 4) (n m : ℕ) : AffineFrame where
     simp only [Position.translate, rotP_add]
     abel
 
-theorem rotP_zstep (frame s : Fin 4) : rotP frame s (Direction.step Tile.Construction.Race.Race55Source.zp) =
+theorem rotP_zstep (frame s : Fin 4) : rotP frame s
+    (Direction.step Tile.Construction.Race.Race55Source.zp) =
     Direction.step Tile.Construction.Race.Race55Source.zp := by
   fin_cases frame <;> fin_cases s <;> funext i <;> fin_cases i <;> rfl
 
 /-- The first RET_START cell is the claim cell plus `+z`. -/
 theorem startPos_eq (n m : ℕ) :
     cellPos (atE (aAnchor m n) startHead).cell =
-      Position.translate (Direction.step Tile.Construction.Race.Race55Source.zp) (claimPos n m) := by
+      Position.translate (Direction.step Tile.Construction.Race.Race55Source.zp)
+          (claimPos n m) := by
   funext i
   fin_cases i <;> simp [claimPos, atE, Entry.cell, addCell, aAnchor, startHead, startT, claimCell,
-    claimEntry, cellPos, Position.translate, pos, Tile.Construction.Race.Race55Source.zp, Direction.step,
+    claimEntry, cellPos, Position.translate, pos, Tile.Construction.Race.Race55Source.zp,
+        Direction.step,
     AxisSign.coefficient]
 
 /-- **RET_START's first cell goes to the cell above the claim** (for every frame and side: the
@@ -491,8 +498,10 @@ def sideImg (s : Fin 4) (t : Tile.Checker.FiniteSingletonTrace.PhysicalTile 3 St
   if s = 0 then t else Tile.Construction.Return.Side.sideTile s t
 
 /-- **The native spelling of a RET tile** of side `s` in frame `frame`: the frame-zero repair
-name (`Tile.Construction.Return.SourceDecomposition.repairName`), the installed side image, the frozen frame. -/
-def fN (frame s : Fin 4) (t : PhysicalTile) : Tile.Checker.FiniteSingletonTrace.PhysicalTile 3 String :=
+name (`Tile.Construction.Return.SourceDecomposition.repairName`), the installed side image, the
+frozen frame. -/
+def fN (frame s : Fin 4) (t : PhysicalTile) : Tile.Checker.FiniteSingletonTrace.PhysicalTile 3
+    String :=
   Tile.Construction.Frames.Frozen.tile frame
     (sideImg s (GlueLift.liftTile Tile.Construction.Return.SourceDecomposition.repairName t))
 
@@ -517,7 +526,8 @@ theorem fN_face (frame s : Fin 4) (t : PhysicalTile) (e : Direction 3) :
   · simp only [fN, sideImg, sideName, hs, if_false, Tile.Construction.Frames.Frozen.tile,
       Tile.Construction.Return.Side.sideTile, GlueLift.liftTile, rotD]
     change (((t ((rhoPow s.val).inverse.rotateDirection ((rhoPow frame.val).inverse.rotateDirection
-        ((rhoPow frame.val).rotateDirection ((rhoPow s.val).rotateDirection e))))).map _).map _).map _ = _
+        ((rhoPow frame.val).rotateDirection ((rhoPow s.val).rotateDirection e))))).map _).map _).map
+            _ = _
     rw [QuarterTurn.rotateDirection_inverse, QuarterTurn.rotateDirection_inverse]
     cases t e <;> rfl
 

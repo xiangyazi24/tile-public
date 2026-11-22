@@ -34,7 +34,8 @@ open Tile.Simulation
 
 universe u
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
   Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
 
 /-- Every finite-seed temperature-one target is the relabeling of a valid
@@ -56,10 +57,12 @@ theorem coversUpTo_finiteSeedTemperatureOne :
 pointwise universality for all finite-seed temperature-one targets. -/
 theorem pointwiseUniversalAt_of_compiler
     (compiler :
-      ExecutableCompiler Tile.Construction.Platform.Platform.platform Tile.Construction.Platform.Platform.tileIndex
+      ExecutableCompiler Tile.Construction.Platform.Platform.platform
+          Tile.Construction.Platform.Platform.tileIndex
         1 Nat.one_pos Tile.Construction.Encoding.GridLayout.slice
         (fun code : CanonicalTargetCode 2 => code.temperature = 1)) :
-    PointwiseUniversalAt Tile.Construction.Platform.Platform.platform 1 Tile.Construction.Encoding.GridLayout.slice
+    PointwiseUniversalAt Tile.Construction.Platform.Platform.platform 1
+        Tile.Construction.Encoding.GridLayout.slice
       (FiniteSeedTemperatureOneATAM.{u} (d := 2)) :=
   compiler.coversUpTo_pointwiseUniversalAt
     coversUpTo_finiteSeedTemperatureOne.{u}

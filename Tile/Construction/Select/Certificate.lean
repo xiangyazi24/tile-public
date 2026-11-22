@@ -22,8 +22,8 @@ table.  The route checks (`routeB`) are the physical content: along each of the
 four shapes, for both exits, every step is a unique-receiver step or the
 choice step, every other face is blocked or unreceived, and the fork's exit is
 the next launch or the handoff head.  The route checks compare cells as integer triples
-(`Data.routeF_eq` in `Tile.Construction.Select.Fast`).  The `nodup`, `choice`, `choiceMem` and geometry
-fields read no stock: the shapes are corner polylines with the choice slot at the fork
+(`Data.routeF_eq` in `Tile.Construction.Select.Fast`).  The `nodup`, `choice`, `choiceMem` and
+geometry fields read no stock: the shapes are corner polylines with the choice slot at the fork
 (`Tile.Construction.Select.Station`).
 -/
 
@@ -43,28 +43,36 @@ theorem data_optsFun : data.optTable.all (fun l => decide ((l.map Prod.fst).Nodu
 
 theorem data_complete : data.completeB = true := by decide +kernel
 
-theorem data_route_ff0 : data.routeB false false false (occList false false) (data.slots false false) = true := by
+theorem data_route_ff0 : data.routeB false false false (occList false false)
+    (data.slots false false) = true := by
   rw [← Data.routeF_eq]
   decide +kernel
-theorem data_route_ff1 : data.routeB false false true (occList false true) (data.slots false false) = true := by
+theorem data_route_ff1 : data.routeB false false true (occList false true)
+    (data.slots false false) = true := by
   rw [← Data.routeF_eq]
   decide +kernel
-theorem data_route_ft0 : data.routeB false true false (occList false false) (data.slots false true) = true := by
+theorem data_route_ft0 : data.routeB false true false (occList false false)
+    (data.slots false true) = true := by
   rw [← Data.routeF_eq]
   decide +kernel
-theorem data_route_ft1 : data.routeB false true true (occList false true) (data.slots false true) = true := by
+theorem data_route_ft1 : data.routeB false true true (occList false true) (data.slots false true) =
+    true := by
   rw [← Data.routeF_eq]
   decide +kernel
-theorem data_route_tf0 : data.routeB true false false (occList true false) (data.slots true false) = true := by
+theorem data_route_tf0 : data.routeB true false false (occList true false) (data.slots true false) =
+    true := by
   rw [← Data.routeF_eq]
   decide +kernel
-theorem data_route_tf1 : data.routeB true false true (occList true true) (data.slots true false) = true := by
+theorem data_route_tf1 : data.routeB true false true (occList true true) (data.slots true false) =
+    true := by
   rw [← Data.routeF_eq]
   decide +kernel
-theorem data_route_tt0 : data.routeB true true false (occList true false) (data.slots true true) = true := by
+theorem data_route_tt0 : data.routeB true true false (occList true false) (data.slots true true) =
+    true := by
   rw [← Data.routeF_eq]
   decide +kernel
-theorem data_route_tt1 : data.routeB true true true (occList true true) (data.slots true true) = true := by
+theorem data_route_tt1 : data.routeB true true true (occList true true) (data.slots true true) =
+    true := by
   rw [← Data.routeF_eq]
   decide +kernel
 
@@ -121,8 +129,9 @@ theorem data_wf : data.WF where
 
 #print axioms data_wf
 
-/-- The record tree of the BF table lists its states (`Tile.Construction.Select.Fast`): the scan checks of
-`Tile.Construction.Select.Align`, `Tile.Construction.Passes.Pace`, `Tile.Construction.Select.PhysicalCarriedWord` and `Tile.Construction.Select.BF0eOut` read the table
+/-- The record tree of the BF table lists its states (`Tile.Construction.Select.Fast`): the scan
+checks of `Tile.Construction.Select.Align`, `Tile.Construction.Passes.Pace`,
+`Tile.Construction.Select.PhysicalCarriedWord` and `Tile.Construction.Select.BF0eOut` read the table
 through it. -/
 theorem treeOK : Tile.Construction.Select.TraceTable.TreeOK data := by decide +kernel
 

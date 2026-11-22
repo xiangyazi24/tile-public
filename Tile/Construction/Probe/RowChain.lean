@@ -92,10 +92,12 @@ theorem gOut_pgeoOf (p : Parity) (s : PState) (b : Bool) :
 theorem origin_parity (p p' : Parity) (j : ℕ) :
     (probeDriver p).origin j = (probeDriver p').origin j := by
   funext i
-  rw [Tile.Construction.Passes.Driver.Driver.origin_apply, Tile.Construction.Passes.Driver.Driver.origin_apply]
+  rw [Tile.Construction.Passes.Driver.Driver.origin_apply,
+      Tile.Construction.Passes.Driver.Driver.origin_apply]
   rfl
 
-/-- A probe pass writes exactly one symbol per input symbol, so corresponding stations have the same suffix lengths. -/
+/-- A probe pass writes exactly one symbol per input symbol, so corresponding stations have the same
+suffix lengths. -/
 theorem prun_length (s : PState) (w : List Bool) : (prun s w).1.length = w.length := by
   induction w generalizing s with
   | nil => rfl
@@ -114,10 +116,12 @@ theorem stations_align (p p' : Parity) (v : Position 3) :
   induction u with
   | nil =>
       intro s s' b t0 ht0 t ht _
-      simp only [Tile.Construction.Passes.Driver.Driver.stations_cons, Tile.Construction.Passes.Driver.Driver.stations_nil, List.mem_singleton] at ht0
+      simp only [Tile.Construction.Passes.Driver.Driver.stations_cons,
+          Tile.Construction.Passes.Driver.Driver.stations_nil, List.mem_singleton] at ht0
       subst ht0
       have ht' : t ∈ ((probeDriver p').offset v).stations s' [(pdelta s b).1] := ht
-      simp only [Tile.Construction.Passes.Driver.Driver.stations_cons, Tile.Construction.Passes.Driver.Driver.stations_nil, List.mem_singleton] at ht'
+      simp only [Tile.Construction.Passes.Driver.Driver.stations_cons,
+          Tile.Construction.Passes.Driver.Driver.stations_nil, List.mem_singleton] at ht'
       subst ht'
       rfl
   | cons b' u ih =>
@@ -155,7 +159,8 @@ theorem row_placement (S : System 3 Label) (p : Parity) (s0 : PState) (w : List 
     conv_lhs => rw [← cellPos_posCell q.1]
     exact probe_origin_cp p _ _
 
-/-- Translation by one generation agrees with the integer-cell operation used by the separation certificates. -/
+/-- Translation by one generation agrees with the integer-cell operation used by the separation
+certificates. -/
 theorem translate_up (q : Position 3) :
     Position.translate (pos 0 17 0) q = cellPos (upCell (posCell q)) := by
   funext i

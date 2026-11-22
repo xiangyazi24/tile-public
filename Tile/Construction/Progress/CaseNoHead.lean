@@ -47,16 +47,25 @@ CaseNoHead
 set_option autoImplicit false
 namespace Tile.Construction.Progress.CaseNoHead
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Progress.FiniteEnvelope Tile.Construction.Progress.OwnerDescent
-open Tile.Construction.Progress.ReceiverIdentity Tile.Construction.Invariant.RootOwnership Tile.Construction.Progress.CaseHeadNoClaim
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Progress.FiniteEnvelope
+open Tile.Construction.Progress.OwnerDescent
+open Tile.Construction.Progress.ReceiverIdentity Tile.Construction.Invariant.RootOwnership
+open Tile.Construction.Progress.CaseHeadNoClaim
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
@@ -65,7 +74,8 @@ variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.
 /-- The HEAD reader site of the incoming edge on side `side` of `y`
 (`ReceiverContext.headPosition` without a context). -/
 def headSite (n : ℕ) (y : Position 2) (side : Fin 4) : Position 3 :=
-  Tile.Construction.Intake.Lane.laneCell n (Tile.Construction.Model.ServiceInstallLayout.incoming y side) (Tile.Checker.TreeStock.pos (-1) 1 1)
+  Tile.Construction.Intake.Lane.laneCell n (Tile.Construction.Model.ServiceInstallLayout.incoming y
+      side) (Tile.Checker.TreeStock.pos (-1) 1 1)
 
 /-- The installed odd HEAD tile of side `side` (`AuthSource.receiverHeadTile`). -/
 def headTile (side : Fin 4) : TileType 3 (GluePort String) :=
@@ -98,10 +108,12 @@ def NoHeadSetting (code : CanonicalTargetCode 2) (hcode : code.Valid) (hseed : c
     (ancestry : AuthenticatedAncestry raw),
     SourceMaterial.AuthenticatedMaterials ancestry →
     ∀ y : Position 2,
-      (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice st.1 y = none →
+      (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice st.1
+          y = none →
       ¬ReceiverPresent ancestry y → ¬ClaimPresent ancestry y → ¬SelectPresent ancestry y →
       ∀ (e : Direction 2) (u : TileType 2 (GluePort code.Label)),
-        (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice st.1
+        (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice
+            st.1
           (Position.translate e.step y) = some u →
         P st placements run raw ancestry y (Position.translate e.step y)
 
@@ -125,7 +137,8 @@ def Extracts {st : (simulator code hcode hseed).State}
     (ancestry : AuthenticatedAncestry raw)
     (G : (simulator code hcode hseed).State) (alpha : (code.system hcode).State)
     (cert : LineageCertificate code hcode hseed G alpha) : Prop :=
-  alpha.1 = (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice st.1 ∧
+  alpha.1 = (representation code hcode hseed).represented
+      Tile.Construction.Encoding.GridLayout.slice st.1 ∧
   Configuration.IsSubconfiguration G.1 st.1 ∧
   (∀ p τ, (simulator code hcode hseed).seed p = some τ → G.1 p = some τ) ∧
   (∀ o : (SourceHistory.finite placements run).NonseedOccurrence,
@@ -150,8 +163,8 @@ def DecodedOwnerExtraction (code : CanonicalTargetCode 2) (hcode : code.Valid)
 M4 §2.1 lines 101–105): for a demanded tile `t` of `y` that the decoded
 neighbour `x = y + e` binds on face `e` (`0 < bondStrength t u e`; CP2 builds a
 delivery toward `y` only then, otherwise `x`'s row halts), on the retained
-owner-`x` certificate and the bay toward `y`, a finite script of installed tiles, each with a threshold parent
-earlier in the script or present in `G`, compatible with `G`, inside
+owner-`x` certificate and the bay toward `y`, a finite script of installed tiles, each with a
+threshold parent earlier in the script or present in `G`, compatible with `G`, inside
 `B(x) ∪ B(y)`, ending at the HEAD of `y`'s side facing `x`, whose site is vacant
 in `G`. -/
 def DeliveryScriptLocal (code : CanonicalTargetCode 2) (hcode : code.Valid)
@@ -164,21 +177,25 @@ def DeliveryScriptLocal (code : CanonicalTargetCode 2) (hcode : code.Valid)
     (ancestry : AuthenticatedAncestry raw),
     SourceMaterial.AuthenticatedMaterials ancestry →
     ∀ y : Position 2,
-      (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice st.1 y = none →
+      (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice st.1
+          y = none →
       ¬ReceiverPresent ancestry y → ¬ClaimPresent ancestry y → ¬SelectPresent ancestry y →
       ∀ (t : TileType 2 (GluePort code.Label)), t ∈ (code.system hcode).tileSet →
       ∀ (e : Direction 2) (u : TileType 2 (GluePort code.Label)),
-        (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice st.1
+        (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice
+            st.1
           (Position.translate e.step y) = some u →
         0 < bondStrength (code.system hcode).glue.interactionLaw t u e →
     ∀ (G : (simulator code hcode hseed).State) (alpha : (code.system hcode).State)
       (cert : LineageCertificate code hcode hseed G alpha), Extracts ancestry G alpha cert →
     ∃ (script : List (Position 3 × TileType 3 (GluePort String))) (side : Fin 4),
-      (Tile.Construction.Model.ServiceInstallLayout.incoming y side).1 = Position.translate e.step y ∧
+      (Tile.Construction.Model.ServiceInstallLayout.incoming y side).1 =
+          Position.translate e.step y ∧
       (∃ pre, script = pre ++ [(headSite code.tiles.length y side,headTile side)]) ∧
       G.1 (headSite code.tiles.length y side) = none ∧
       (∀ a ∈ script, a.2 ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock) ∧
-      (∀ i : Fin script.length, Tile.Construction.Progress.FirstMissing.ParentAt (simulator code hcode hseed) G.1 script i) ∧
+      (∀ i : Fin script.length, Tile.Construction.Progress.FirstMissing.ParentAt
+          (simulator code hcode hseed) G.1 script i) ∧
       Tile.Construction.Progress.FirstMissing.Compatible G.1 script ∧
       (∀ a ∈ script, InCube code (Position.translate e.step y) a.1 ∨ InCube code y a.1)
 
@@ -205,7 +222,8 @@ def NoPostSelectBeforeDecode (code : CanonicalTargetCode 2) (hcode : code.Valid)
 theorem parentAt_mono {S : System 3 String} {G X : RawAssembly 3 (GluePort String)}
     (hsub : Configuration.IsSubconfiguration G X)
     {script : List (Position 3 × TileType 3 (GluePort String))} {i : Fin script.length}
-    (h : Tile.Construction.Progress.FirstMissing.ParentAt S G script i) : Tile.Construction.Progress.FirstMissing.ParentAt S X script i := by
+    (h : Tile.Construction.Progress.FirstMissing.ParentAt S G script i) :
+        Tile.Construction.Progress.FirstMissing.ParentAt S X script i := by
   obtain ⟨e,nb,hb,hsrc⟩ := h
   refine ⟨e,nb,hb,?_⟩
   rcases hsrc with h | h
@@ -226,17 +244,21 @@ theorem caseNoHead_of (h1 : code.temperature = 1)
   obtain ⟨G,alpha,cert,hext⟩ :=
     extraction st placements run raw ancestry materials y hund hnr hnc hns e u hx
   obtain ⟨script,side,-,⟨pre,hpre⟩,hvacG,hstock,hpar,hcompatG,hin⟩ :=
-    delivery st placements run raw ancestry materials y hund hnr hnc hns t ht e u hx hbond G alpha cert
+    delivery st placements run raw ancestry materials y hund hnr hnc hns t ht e u hx hbond G alpha
+        cert
       hext
   obtain ⟨-,hsub,hseedG,homit⟩ := hext
   set x := Position.translate e.step y with hxdef
-  have hxdec : (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice st.1 x ≠ none := by
+  have hxdec : (representation code hcode hseed).represented
+      Tile.Construction.Encoding.GridLayout.slice st.1 x ≠ none := by
     rw [hx]; exact Option.some_ne_none _
   /- Locality: every occupant of X on B(x) ∪ B(y) is in G. -/
-  have retained : ∀ p τ, (InCube code x p ∨ InCube code y p) → st.1 p = some τ → G.1 p = some τ := by
+  have retained : ∀ p τ, (InCube code x p ∨ InCube code y p) → st.1 p = some τ → G.1 p =
+      some τ := by
     intro p τ hp hτ
     by_contra hG
-    rcases final_seed_or_occurrence (SourceHistory.finite placements run) hτ with hsp | ⟨o,hpos,htile⟩
+    rcases final_seed_or_occurrence (SourceHistory.finite placements run) hτ with
+        hsp | ⟨o,hpos,htile⟩
     · exact hG (hseedG p τ hsp)
     · have hund' := homit o (by rw [hpos,htile]; exact hG)
       have hnode := (ancestry.registration o).node_eq
@@ -260,7 +282,8 @@ theorem caseNoHead_of (h1 : code.temperature = 1)
           have := congrArg Prod.fst hnode
           simp only [AuthSource.move] at this
           rw [this,hpos]
-        have hy' := own c'.receiver rfl (hmv ▸ Tile.Construction.Intake.ReceiverCube.receiverCube c' r')
+        have hy' := own c'.receiver rfl (hmv ▸ Tile.Construction.Intake.ReceiverCube.receiverCube c'
+            r')
         exact hnr ⟨o,c',r',hs,hy'⟩
       | selectStation sr ch =>
         rcases henv with hin' | ⟨hf,-⟩
@@ -309,7 +332,8 @@ theorem caseNoHead_of (h1 : code.temperature = 1)
     hcompat hmissing
   refine ⟨a.1,a.2,?_,hcan⟩
   rcases hin a ha with hax | hay
-  · exact Tile.Construction.Progress.DemandSupport.mem_demandCells_of_blockIndex_neighbor Tile.Construction.Encoding.GridLayout.slice y e hax
+  · exact Tile.Construction.Progress.DemandSupport.mem_demandCells_of_blockIndex_neighbor
+      Tile.Construction.Encoding.GridLayout.slice y e hax
   · exact inEnvelope_of_inCube hay
 
 #print axioms headSite_eq

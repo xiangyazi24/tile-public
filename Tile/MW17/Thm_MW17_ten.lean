@@ -36,8 +36,8 @@ theorem not_printedShapeData_of_globalClean.{u, v}
     (fun a ha _ => hclean a ha) hshapes
 
 /-- Corollary of `MW17.thm_6_1`: fixed-target production-equivalence form with the printed
-`10 |U|` threshold.  `EquivalentProductions` carries the clean mapping and (bridge) the printed shape
-data, so no clean clause appears among the hypotheses. -/
+`10 |U|` threshold.  `EquivalentProductions` carries the clean mapping and (bridge) the printed
+shape data, so no clean clause appears among the hypotheses. -/
 theorem not_equivalentProductions_flippedL.{u, v} {Label : Type v} [DecidableEq Label]
     (S : Tile.ATAM.System 2 Label) (htemp : S.TemperatureOne)
     (N : ℕ) (hN : 10 * S.tileSet.card ≤ N) (m : ℕ+)

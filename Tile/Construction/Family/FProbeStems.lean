@@ -10,16 +10,18 @@ import Tile.Construction.Family.ProbeTailFSourceLeaves
 /-!
 # Family `f` against the combined PROBE/reset/CHAIN heads: stems and the leaf tactic
 
-`Tile.Construction.Family.ProbeTailFCombinedTransport.heads = HP5 ++ chainHeads` are the query heads of every closed
-PROBE station label, PROBE reset port and private CHAIN wire.  The F source exclusion
-(`Tile.Construction.Family.ProbeTailFSourceExclusion.SourceOK heads`) holds for a label that begins with a literal
-prefix-incomparable with every head (`Stem`, the `SepStem` branch) or that is unframed and not
-closed (the keyed and mode-tagged route labels, `Tile.Construction.Family.ProbeTailFSourceLeaves`).
+`Tile.Construction.Family.ProbeTailFCombinedTransport.heads = HP5 ++ chainHeads` are the query heads
+of every closed PROBE station label, PROBE reset port and private CHAIN wire.  The F source
+exclusion (`Tile.Construction.Family.ProbeTailFSourceExclusion.SourceOK heads`) holds for a label
+that begins with a literal prefix-incomparable with every head (`Stem`, the `SepStem` branch) or
+that is unframed and not closed (the keyed and mode-tagged route labels,
+`Tile.Construction.Family.ProbeTailFSourceLeaves`).
 
 The leaf tactic `fp_stem_lit` closes `Pre "literal"` by one kernel decision of `Sep` of that
-literal against the finite head list (the same check as `Tile.Construction.Family.ProbeTailOwnLftSource.lft_stem_tac`).
-The component walks (`Tile.Construction.Family.FProbeTrv`, `…Tdm`, `…Tdn`) follow `Tile.Construction.Family.FChainTrv`/`Tdm`/`Tdn`
-with this predicate.
+literal against the finite head list (the same check as
+`Tile.Construction.Family.ProbeTailOwnLftSource.lft_stem_tac`). The component walks
+(`Tile.Construction.Family.FProbeTrv`, `…Tdm`, `…Tdn`) follow
+`Tile.Construction.Family.FChainTrv`/`Tdm`/`Tdn` with this predicate.
 
 No `sorry`, `axiom` or `native_decide`; no stock or generated table is inspected.
 -/

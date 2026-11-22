@@ -23,16 +23,18 @@ exit tile:
 * N (new DELAY deposit tiles) never carries it (`N_no_launch`: entry reset and final handoff by
   the DELAY query separation of a PROBE label, fresh interior labels are not old labels);
 * in U5 the platform fibre of a closed P5 class label is the installation image of the Z10B
-  and structural Q6E source fibres (`Tile.Construction.Probe.TailOwnPlatform.platform_fibre`, all other families
-  absent: `Tile.Construction.Family.ProbeTailOwnForeign.foreign_absent`, `Tile.Construction.Family.FProbe.probe_absent`), and both source
-  fibres are the decoded PROBE receiver of the label, the LU
+  and structural Q6E source fibres (`Tile.Construction.Probe.TailOwnPlatform.platform_fibre`, all
+  other families absent: `Tile.Construction.Family.ProbeTailOwnForeign.foreign_absent`,
+  `Tile.Construction.Family.FProbe.probe_absent`), and both source fibres are the decoded PROBE
+  receiver of the label, the LU
   (`Tile.Construction.FrameZero.ProbeTailProbeMappedFibre.base_decoded_fibre`, `q6e_decoded_fibre`).
 
 **Receiver contact of the last CHAIN role** (`chain_probe_contact`).  Input and non-exit faces
-are blocked as in `Tile.Construction.Chain.Registration.chain_contact`; on the route's exit face the typed
-receiver must be the exit node, so the wire is the launch and the face is `zp`, and the child is
-the framed exit tile at the exit cell, i.e. the first move of PROBE row 0
-(`Tile.Construction.Intake.ForwardBoundaries.probe_zero_head`).  The registration is the `chainProbe` edge.
+are blocked as in `Tile.Construction.Chain.Registration.chain_contact`; on the route's exit face the
+typed receiver must be the exit node, so the wire is the launch and the face is `zp`, and the child
+is the framed exit tile at the exit cell, i.e. the first move of PROBE row 0
+(`Tile.Construction.Intake.ForwardBoundaries.probe_zero_head`).  The registration is the
+`chainProbe` edge.
 -/
 
 set_option autoImplicit false
@@ -40,22 +42,31 @@ set_option autoImplicit false
 namespace Tile.Construction.Chain.ProbeRegistration
 
 open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep Tile.Construction.Select.SeamLifts
-open Tile.Construction.Select.InteriorLift Tile.Construction.Tower.PredCell Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Select.SeamLifts
+open Tile.Construction.Select.InteriorLift Tile.Construction.Tower.PredCell
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
 open Tile.Construction.Chain.Registration
 open Tile.Construction.Chain.ProbeTailRouteChain (Ann walkA walkMovesT exitT exitA chainBlockers)
-open Tile.Construction.Prefix.ProbeTailRouteChainReceiver (Node nodeTile nodeInF nodeInW recv chainExitStock exitTileT)
+open Tile.Construction.Prefix.ProbeTailRouteChainReceiver
+    (Node nodeTile nodeInF nodeInW recv chainExitStock exitTileT)
 open Tile.Construction.Prefix.ProbeTailRouteChainWire (W spellW launchS)
 open Tile.Construction.Family.OwnedFrame (turnJ)
 open Tile.Construction.Chain.Render (zmD zpD)
 
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
 
 /-! ## 1. N carries no launch label -/
 
@@ -63,7 +74,8 @@ section NewTiles
 
 open Tile.Construction.Passes.Out.OutgoingSource.PaperStatic
 open Tile.Construction.Passes.Delay.Control Tile.Construction.Passes.Delay.DepositRepairStock
-open Tile.Construction.Passes.Delay.DepositRepairInternal Tile.Construction.Passes.Delay.DepositPrefixForeign
+open Tile.Construction.Passes.Delay.DepositRepairInternal
+open Tile.Construction.Passes.Delay.DepositPrefixForeign
 
 /-- The PROBE launch label. -/
 abbrev launchLabel : Tile.Construction.Prefix.ProbeReader.Label := .north (.lo false .head 3)
@@ -72,13 +84,16 @@ theorem launch_eq : launchS = Tile.Construction.Prefix.ProbeReader.labelSpell la
 
 theorem launch_ne_query (turn : Fin 4) (μ : Mode) (p : Parity) (g : String)
     (hg : ForeignQuery μ p g) (j : Fin 4) :
-    Tile.Construction.Frames.Frozen.label turn launchS ≠ Tile.Construction.Family.F0DelayTagged.render (g, j) :=
+    Tile.Construction.Frames.Frozen.label turn launchS ≠
+        Tile.Construction.Family.F0DelayTagged.render (g, j) :=
   ((probe_label_head launchLabel).frame turn).ne_query (foreign_query_rendered μ p g hg j)
 
 theorem launch_ne_final (turn : Fin 4) (a : Params) (j : Fin 4)
     (d : Direction 3) (l : Tile.Construction.Passes.Delay.Core.Label)
-    (hf : Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixFinal a.1 a.2.1 (key a) = some (d, l)) :
-    Tile.Construction.Frames.Frozen.label turn launchS ≠ Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered l j := by
+    (hf : Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixFinal a.1 a.2.1 (key a) =
+        some (d, l)) :
+    Tile.Construction.Frames.Frozen.label turn launchS ≠
+        Tile.Construction.Passes.Delay.DepositRepairLabels.boundaryRendered l j := by
   obtain ⟨ph, bit, first, final, hk⟩ := key_deposit a
   rw [hk] at hf
   cases final with
@@ -99,7 +114,8 @@ theorem launch_ne_final (turn : Fin 4) (a : Params) (j : Fin 4)
 
 /-- The framed exit LU is an installed U5 tile. -/
 theorem exit_mem_U5 (turn : Fin 4) :
-    Tile.Construction.Frames.Frozen.tile turn exitTileT ∈ Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock :=
+    Tile.Construction.Frames.Frozen.tile turn exitTileT ∈
+        Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock :=
   (Tile.Construction.FrameZero.ApexSeamRepair.mem_r5InventorySeam_stock_iff _).mpr
     (Or.inl ⟨Tile.Construction.Probe.Lu.framed_sourceLu_mem_old_stock turn false .head false,
       Tile.Construction.Probe.Lu.framed_sourceLu_not_delete6 turn false .head false⟩)
@@ -113,10 +129,12 @@ theorem new_no_launch (turn : Fin 4) (a : Params) (j : Fin 4)
   · rw [Tile.Construction.Passes.Delay.DepositBoundaryEncoding.boundary_reset] at hspell
     exact launch_ne_query turn a.1 a.2.1 _
       (Or.inl ⟨key a, Tile.Construction.Passes.Delay.DepositRepairFibres.key_live a, rfl⟩) j hspell
-  · have hold : Tile.Construction.Frames.Frozen.tile turn exitTileT ∈ Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock := by
+  · have hold : Tile.Construction.Frames.Frozen.tile turn exitTileT ∈
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock := by
       rw [Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock]
       exact Finset.mem_union_right _ (exit_mem_U5 turn)
-    exact Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered_ne_old_face (fields a n) j
+    exact Tile.Construction.Passes.Delay.DepositRepairLabels.freshRendered_ne_old_face (fields a n)
+        j
       (Tile.Construction.Frames.Frozen.tile turn exitTileT) hold Tile.Checker.TreeStock.zm
       (Tile.Construction.Frames.Frozen.label turn launchS)
       (Tile.Construction.Probe.Lu.framed_sourceLu_zm turn false .head false) hfresh.symm
@@ -153,24 +171,30 @@ def platSystem : System 3 String where
 
 theorem platSystem_on : Tile.Construction.Probe.TailOwnPlatform.OnPlatform platSystem where
   tileSet _ := Iff.rfl
-  bond := Tile.Construction.Native.RotatedRef.pos_bond_iff Tile.Construction.Platform.TileNumbering.glue (fun _ => Nat.one_pos)
+  bond := Tile.Construction.Native.RotatedRef.pos_bond_iff
+      Tile.Construction.Platform.TileNumbering.glue (fun _ => Nat.one_pos)
 
-theorem own_turn_zp (j : Fin 4) : Tile.Construction.FrameZero.ProbeTailOwnFibre.turn j zpD = zpD := by
+theorem own_turn_zp (j : Fin 4) : Tile.Construction.FrameZero.ProbeTailOwnFibre.turn j zpD =
+    zpD := by
   fin_cases j <;> rfl
 
 /-- The decoded PROBE receiver of the launch label: the even HEAD LU on `zm`. -/
 theorem launch_recv :
-    Tile.Construction.FrameZero.ProbeTailRouteProbeChain.Recv (Tile.Construction.Prefix.ProbeReader.rawTile false .head false .lu)
+    Tile.Construction.FrameZero.ProbeTailRouteProbeChain.Recv
+        (Tile.Construction.Prefix.ProbeReader.rawTile false .head false .lu)
       zpD.opposite launchLabel :=
   ⟨rfl, rfl, rfl⟩
 
 theorem lu_mem_TS :
-    Tile.Construction.Prefix.ProbeReader.rawTile false .head false .lu ∈ Tile.Construction.FrameZero.ProbeTailRouteProbeChain.TS :=
-  Tile.Construction.Family.Family.mem_stock.mpr ⟨Tile.Construction.Probe.Lu.luIndex false .head false,
+    Tile.Construction.Prefix.ProbeReader.rawTile false .head false .lu ∈
+        Tile.Construction.FrameZero.ProbeTailRouteProbeChain.TS :=
+  Tile.Construction.Family.Family.mem_stock.mpr ⟨Tile.Construction.Probe.Lu.luIndex false .head
+      false,
     Tile.Construction.Probe.Lu.stationTile_luIndex false .head false⟩
 
 theorem lu_map :
-    Tile.Construction.FrameZero.ProbeTailProbeMappedCore.mapTile (Tile.Construction.Prefix.ProbeReader.rawTile false .head false .lu) =
+    Tile.Construction.FrameZero.ProbeTailProbeMappedCore.mapTile
+        (Tile.Construction.Prefix.ProbeReader.rawTile false .head false .lu) =
       exitTileT :=
   Tile.Construction.Probe.Lu.sourceLu_repair false .head false
 
@@ -180,7 +204,8 @@ theorem U5_launch_receiver (turn : Fin 4) (u : PhysicalTile 3 String)
     (hx : x ∈ Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock)
     (hface : x zmD = some (Tile.Construction.Frames.Frozen.label turn launchS)) :
     x = Tile.Construction.Probe.TailOwnPlatform.inst turn exitTileT := by
-  have hinst : Tile.Construction.Probe.TailOwnPlatform.inst turn u (Tile.Construction.FrameZero.ProbeTailOwnFibre.turn turn zpD) =
+  have hinst : Tile.Construction.Probe.TailOwnPlatform.inst turn u
+      (Tile.Construction.FrameZero.ProbeTailOwnFibre.turn turn zpD) =
       some (Tile.Construction.Frames.Frozen.label turn launchS) :=
     Tile.Construction.FrameZero.ProbeTailOwnFibre.inst_face turn u zpD launchS
       (Tile.Construction.Chain.ProbeTailProbeWorldConnector.probe_closed launchLabel) hu
@@ -196,8 +221,10 @@ theorem U5_launch_receiver (turn : Fin 4) (u : PhysicalTile 3 String)
     (fun k hk => Tile.Construction.Family.ProbeTailOwnForeign.foreign_absent k hk _
       (Tile.Construction.FrameZero.ProbeTailOwnClass.p5Cls_append _ _ hclass))
     (fun j' => Tile.Construction.Family.FProbe.probe_absent j' turn launchLabel)] at hmem
-  rw [launch_eq, Tile.Construction.FrameZero.ProbeTailProbeMappedFibre.base_decoded_fibre _ _ _ launch_recv lu_mem_TS,
-    Tile.Construction.FrameZero.ProbeTailProbeMappedFibre.q6e_decoded_fibre _ _ _ launch_recv lu_mem_TS,
+  rw [launch_eq, Tile.Construction.FrameZero.ProbeTailProbeMappedFibre.base_decoded_fibre _ _ _
+      launch_recv lu_mem_TS,
+    Tile.Construction.FrameZero.ProbeTailProbeMappedFibre.q6e_decoded_fibre _ _ _ launch_recv
+        lu_mem_TS,
     Finset.union_self, Finset.image_singleton, Finset.mem_singleton, lu_map] at hmem
   exact hmem
 
@@ -208,7 +235,8 @@ theorem star_launch_receiver (turn : Fin 4) (u : PhysicalTile 3 String)
     (hx : x ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
     (hface : x zmD = some (Tile.Construction.Frames.Frozen.label turn launchS)) :
     x = Tile.Construction.Frames.Frozen.tile turn exitTileT := by
-  rcases (Tile.Construction.Passes.Delay.DepositRepairStock.mem_star_iff x).mp hx with ⟨hold, _⟩ | hnew
+  rcases (Tile.Construction.Passes.Delay.DepositRepairStock.mem_star_iff x).mp hx with
+      ⟨hold, _⟩ | hnew
   · rw [U5_launch_receiver turn u hu x hold hface]
     apply Tile.Construction.Chain.Render.fixed_of_zm
     change Tile.Construction.Probe.Lu.sourceLu false .head false zmD ≠ none
@@ -223,14 +251,16 @@ theorem zero_step_last (n m i : ℕ) (hi : i + 1 = (walkA n m).length) :
       LocalStepOK zeroSystem (canonicalIndex zeroSystem.tileSet) occ
         ⟨((walkA n m)[i]'(by omega)).move, out, (exitA n m).move⟩ ∧
       ∀ p ∈ occ, p ∈ chainBlockers n m ∨ p ∈ ((walkA n m).take i).map Ann.pos := by
-  have hroute := Tile.Construction.Chain.ProbeTailRouteChain.chain_routeOK_source_with_exit zeroSystem rfl
+  have hroute := Tile.Construction.Chain.ProbeTailRouteChain.chain_routeOK_source_with_exit
+      zeroSystem rfl
     zero_strength n m
   have hlen : (walkMovesT n m).length = (walkA n m).length := List.length_map _
   have hL : i + 1 < (walkMovesT n m ++ [exitT n m]).length := by
     rw [List.length_append, hlen]
     simp only [List.length_singleton]
     omega
-  obtain ⟨occ, out, hstep, hocc⟩ := Tile.Construction.Return.RetRegistration.routeOK_step_occ _ _ i hL hroute
+  obtain ⟨occ, out, hstep, hocc⟩ := Tile.Construction.Return.RetRegistration.routeOK_step_occ _ _ i
+      hL hroute
   have h1 : (walkMovesT n m ++ [exitT n m])[i]'(by omega) =
       ((walkA n m)[i]'(by omega)).move := by
     rw [List.getElem_append_left (by omega)]
@@ -253,17 +283,21 @@ theorem zero_step_last (n m i : ℕ) (hi : i + 1 = (walkA n m).length) :
     exact List.mem_map.mpr ⟨a, ha, rfl⟩
 
 theorem zero_contact_last (n m i : ℕ) (hi : i + 1 = (walkA n m).length)
-    (r : Tile.Construction.Passes.Lift.ChainStock.Role) (hr : ((walkA n m)[i]'(by omega)).node = .role r)
-    (d : Direction 3) (w : W) (hprod : Tile.Construction.Passes.Lift.ChainStock.faces r d = some (spellW w))
+    (r : Tile.Construction.Passes.Lift.ChainStock.Role)
+        (hr : ((walkA n m)[i]'(by omega)).node = .role r)
+    (d : Direction 3) (w : W) (hprod : Tile.Construction.Passes.Lift.ChainStock.faces r d =
+        some (spellW w))
     (q : Node) (hq : recv w = some q) (hqw : nodeInW q = w) (hqf : nodeInF q = d.opposite) :
     (nbr ((walkA n m)[i]'(by omega)).pos d ∈ chainBlockers n m ∨
       nbr ((walkA n m)[i]'(by omega)).pos d ∈ ((walkA n m).take i).map Ann.pos) ∨
     (nbr ((walkA n m)[i]'(by omega)).pos d = (exitA n m).pos ∧ nodeTile q = exitTileT) := by
   obtain ⟨occ, out, hstep, hocc⟩ := zero_step_last n m i hi
-  have hinc := Tile.Construction.Prefix.ProbeTailRouteChainReceiver.indexedIncoming_eq_node zeroSystem rfl
+  have hinc := Tile.Construction.Prefix.ProbeTailRouteChainReceiver.indexedIncoming_eq_node
+      zeroSystem rfl
     zero_strength hprod hq hqw hqf
   obtain ⟨hadj, -, hfwd, hlat⟩ := hstep
-  have htile : (((walkA n m)[i]'(by omega)).move).2 = Tile.Construction.Passes.Lift.ChainStock.faces r := by
+  have htile : (((walkA n m)[i]'(by omega)).move).2 =
+      Tile.Construction.Passes.Lift.ChainStock.faces r := by
     change nodeTile ((walkA n m)[i]'(by omega)).node = _
     rw [hr]
     rfl
@@ -311,7 +345,8 @@ theorem chain_probe_contact (context : ReceiverContext code) (i : Fin context.ch
   obtain ⟨r, hr⟩ := walk_role context.C context.M i.val (by omega)
   have hparent : (ReceiverRole.chain i : ReceiverRole hcode hseed context).move =
       (context.place ((walkA context.C context.M)[i.val]'(by omega)).pos,
-        Tile.Construction.Frames.Frozen.tile context.turn (Tile.Construction.Passes.Lift.ChainStock.faces r)) := by
+        Tile.Construction.Frames.Frozen.tile context.turn
+            (Tile.Construction.Passes.Lift.ChainStock.faces r)) := by
     change context.chainMoves.get i = _
     rw [List.get_eq_getElem, chain_get context i.val i.isLt, hr, render_role]
   rw [hparent] at hpos ⊢
@@ -327,7 +362,8 @@ theorem chain_probe_contact (context : ReceiverContext code) (i : Fin context.ch
   rw [Tile.Construction.Prefix.ProbeTailRouteChainTyped.faces_eq] at hl0'
   change ((Tile.Construction.Prefix.ProbeTailRouteChainTyped.TW r) d).map spellW = some l0 at hl0'
   obtain ⟨w, hw, rfl⟩ := Option.map_eq_some_iff.mp hl0'
-  rcases Tile.Construction.Prefix.ProbeTailRouteChainTyped.ioT_cases _ _ _ _ _ hw with ⟨hin, -⟩ | hout
+  rcases Tile.Construction.Prefix.ProbeTailRouteChainTyped.ioT_cases _ _ _ _ _ hw with
+      ⟨hin, -⟩ | hout
   · -- the input face
     left
     have hentry := walk_entry context.C context.M i.val (by omega)
@@ -336,7 +372,8 @@ theorem chain_probe_contact (context : ReceiverContext code) (i : Fin context.ch
       nbr _ (Tile.Construction.Prefix.ProbeTailRouteChainTyped.inF r) ∈ _ at hentry
     rw [← hin] at hentry
     exact frame_blocked_mem_Blk context i _ hentry
-  · obtain ⟨q, hq, hqw, hqf⟩ := Tile.Construction.Prefix.ProbeTailRouteChainReceiver.output_target hout
+  · obtain ⟨q, hq, hqw, hqf⟩ := Tile.Construction.Prefix.ProbeTailRouteChainReceiver.output_target
+      hout
     rcases zero_contact_last context.C context.M i.val hwi r hr d w hl0 q hq hqw hqf with
       hblk | ⟨hposEq, htileEq⟩
     · left

@@ -13,11 +13,12 @@ public import Tile.Construction.Passes.Lift.PaintLiftRoute
 /-!
 # G10 paint, LIFT_1: the whole sheared source pass is a bond chain
 
-`Tile.Construction.Passes.Lift.Lft1Shear.shearedPass p k bits` is the source LIFT_1 pass over the word
-`bits`: the stations read from `initial` at `x = 32 i`, then the keyed route of
-key `k`, one shear of the whole sequence.  `Tile.Construction.Passes.Lift.Lift1J.shearedPass_source` splits
-it into the driver's station row and the sheared route; with
-`Tile.Construction.Passes.Lift.PaintLiftStation.shear_stationRun` the row is `stationsAt p initial 0 bits`.
+`Tile.Construction.Passes.Lift.Lft1Shear.shearedPass p k bits` is the source LIFT_1 pass over the
+word `bits`: the stations read from `initial` at `x = 32 i`, then the keyed route of
+key `k`, one shear of the whole sequence.  `Tile.Construction.Passes.Lift.Lift1J.shearedPass_source`
+splits it into the driver's station row and the sheared route; with
+`Tile.Construction.Passes.Lift.PaintLiftStation.shear_stationRun` the row is `stationsAt p initial 0
+bits`.
 
 * `lift1_pass_eq`: the split, in these terms.
 * `lift1_pass_chain`: **the pass, then LIFT_2's LU stand-in, is a bond chain**
@@ -27,7 +28,8 @@ it into the driver's station row and the sheared route; with
   `lift1_stations_chain`, route by `route_chain`, seam by
   `station_route_bond`.
 * `lift1_pass_head`: the pass starts with the reader LU at `(-1, 1, 1)`,
-  whose `-z` face is the `bterm` launch (`Tile.Construction.Passes.Lift.PaintLiftStation.out_lift1_bond`).
+  whose `-z` face is the `bterm` launch
+  (`Tile.Construction.Passes.Lift.PaintLiftStation.out_lift1_bond`).
 * `lift1_lift2_bond`: the pass's last move bonds to LIFT_2's actual first LU
   (the copy pass at the opposite parity, mode `k`), through
   `Tile.Construction.Passes.Lift.Lift1J.lift1_launch_eq_lift2_lu`.
@@ -95,7 +97,8 @@ theorem lift1_pass_chain (p : Parity) (k : RouteKey) (bits : List Bool) (hb : bi
 
 /-- LIFT_2's first LU: the copy pass's reader LU at the opposite parity, mode
 `mu = (k = T)`, spelled by the copy spelling. -/
-def copyLU (p : Parity) (j : Tile.Construction.Passes.Lift.CopyFamily.Pass) (mu : Bool) : PhysicalTile 3 String :=
+def copyLU (p : Parity) (j : Tile.Construction.Passes.Lift.CopyFamily.Pass) (mu : Bool) :
+    PhysicalTile 3 String :=
   relabel (spellG2 j mu) (relabel (tag p identityState false) (readerTileL false .lu))
 
 /-- The copy LU receives the LIFT_1 route's launch on `-z`. -/

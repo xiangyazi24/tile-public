@@ -28,19 +28,29 @@ No embedding `cX → cH` is used (that one is false in general). -/
 set_option autoImplicit false
 namespace Tile.Construction.Tower.HseExtraction
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource Tile.Construction.Prefix.DecoderWitness
-open Tile.Construction.Tower.KeptHistory Tile.Construction.Tower.BindingReindex Tile.Construction.Tower.DecorationReindex Tile.Construction.Tower.RecordReindex
-open Tile.Construction.Tower.RecipeReindex Tile.Construction.Tower.HseKeep Tile.Construction.Tower.HseKeptAncestry Tile.Construction.Tower.HseKeptMaterials
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource
+open Tile.Construction.Prefix.DecoderWitness
+open Tile.Construction.Tower.KeptHistory Tile.Construction.Tower.BindingReindex
+open Tile.Construction.Tower.DecorationReindex Tile.Construction.Tower.RecordReindex
+open Tile.Construction.Tower.RecipeReindex Tile.Construction.Tower.HseKeep
+open Tile.Construction.Tower.HseKeptAncestry Tile.Construction.Tower.HseKeptMaterials
 open Tile.Construction.Tower.LineageTransport Tile.Construction.Platform.Semantics SourceMaterial
 open Classical
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
@@ -60,12 +70,16 @@ variable {X : (simulator code hcode hseed).State} (cX : SourceCertificate code h
 
 /-- Every block decoded in `X` is decoded identically in the kept state. -/
 theorem represented_kept :
-    (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice K.state.1 =
-      (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice X.1 := by
+    (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice
+        K.state.1 =
+      (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice
+          X.1 := by
   funext q
-  cases hq : (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice X.1 q with
+  cases hq : (representation code hcode hseed).represented
+      Tile.Construction.Encoding.GridLayout.slice X.1 q with
   | none =>
-    cases hH : (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice K.state.1 q with
+    cases hH : (representation code hcode hseed).represented
+        Tile.Construction.Encoding.GridLayout.slice K.state.1 q with
     | none => rfl
     | some t =>
       have hX := Representation.represented_mono (representation code hcode hseed)
@@ -107,7 +121,8 @@ def certH (clean : CleanAndRootOwnership code hcode hseed) :
 
 /-- The kept lineage certificate over `beta`. -/
 def lineageH (clean : CleanAndRootOwnership code hcode hseed) {beta : (code.system hcode).State}
-    (hrep : (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice X.1 = beta.1) :
+    (hrep : (representation code hcode hseed).represented
+        Tile.Construction.Encoding.GridLayout.slice X.1 = beta.1) :
     LineageCertificate code hcode hseed K.state beta where
   toSourceCertificate := certH cX K clean
   decode_eq := by
@@ -126,7 +141,8 @@ variable {G X : (simulator code hcode hseed).State} {alpha beta : (code.system h
   (c : LineageCertificate code hcode hseed G alpha) (cX : SourceCertificate code hcode hseed X)
   (e : SourceEmbedding c.toSourceCertificate cX)
   (hαβ : (code.system hcode).Produces alpha beta)
-  (hrep : (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice X.1 = beta.1)
+  (hrep : (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice
+      X.1 = beta.1)
   (K : KeptHistory cX.history (Keep cX))
 
 include hαβ hrep in
@@ -192,10 +208,12 @@ def embH (clean : CleanAndRootOwnership code hcode hseed) :
     exact (alias_rel cX K _ _ (src_occE c cX e hαβ hrep K o)).trans (e.alias_eq o)
   source := by
     intro o
-    exact source_comp e.history.rankMap (rk cX) _ _ _ (e.source o) (source_rel cX K _ _ (src_occE c cX e hαβ hrep K o))
+    exact source_comp e.history.rankMap (rk cX) _ _ _ (e.source o)
+        (source_rel cX K _ _ (src_occE c cX e hαβ hrep K o))
   parent := by
     intro o
-    exact atom_comp e.history.rankMap (rk cX) (e.parent o) (parent_rel cX K _ _ (src_occE c cX e hαβ hrep K o))
+    exact atom_comp e.history.rankMap (rk cX) (e.parent o)
+        (parent_rel cX K _ _ (src_occE c cX e hαβ hrep K o))
   direction := by
     intro o
     exact (direction_rel cX K _ _ (src_occE c cX e hαβ hrep K o)).trans (e.direction o)
@@ -258,16 +276,19 @@ theorem hse_of (ext : RelativeExtension code hcode hseed)
 theorem hereditary_safe_extraction :
     ∀ (certificate : Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Certificate),
       Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Valid certificate →
-      Tile.Construction.Passes.Cbp.RawCbp.SourcePrefixCorrect → Tile.Construction.Passes.Cbp.InstalledContracts.InstalledHeaderFacts →
+      Tile.Construction.Passes.Cbp.RawCbp.SourcePrefixCorrect →
+          Tile.Construction.Passes.Cbp.InstalledContracts.InstalledHeaderFacts →
       Tile.Construction.Platform.StaticContracts.InstalledCbp.LiveKeyTables →
       Tile.Construction.Platform.StaticContracts.InstalledCbp.HeaderClosures →
       Tile.Construction.Platform.StaticContracts.InstalledCbp.ResidueAbsorption →
-      Tile.Construction.Passes.Lift.LftCodebook.Codebook → Tile.Construction.Travel.RouteOK.TrvCodebook →
+      Tile.Construction.Passes.Lift.LftCodebook.Codebook →
+          Tile.Construction.Travel.RouteOK.TrvCodebook →
       ∀ (code : CanonicalTargetCode 2) (hcode : code.Valid)
         (_h1 : code.temperature = 1) (hseed : code.seed.length = 1),
       RelativeExtension code hcode hseed → CleanAndRootOwnership code hcode hseed →
       RepresentationCommitSound.CommitAttachable (representation code hcode hseed)
-        Tile.Construction.Encoding.GridLayout.slice (simulator code hcode hseed) (code.system hcode) →
+        Tile.Construction.Encoding.GridLayout.slice (simulator code hcode hseed)
+            (code.system hcode) →
       CertifiedSteps.HSE (LineageCertificate code hcode hseed) (@LineageEmb code hcode hseed) :=
   fun _ _ _ _ _ _ _ _ _ _ _ _ _ ext clean _ => hse_of ext clean
 

@@ -11,8 +11,10 @@ set_option autoImplicit false
 namespace Tile.Construction.Passes.Fup.FanEntryRecipeCover
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep Tile.Construction.Passes.Out.OutgoingSource
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep Tile.Construction.Passes.Out.OutgoingSource
 
 noncomputable section
 
@@ -45,16 +47,20 @@ theorem fup_entry_cover {raw : RawSkeleton history} {N : Nat}
       simpa only [registered, IsEntry, piece] using entry
     cases kind : ((needs hcode hseed (.dispatch root (.fup current))).get i).kind with
     | read k bit =>
-      exact Tile.Construction.Passes.Fup.FanReadCover.fup_read_branch T c hc reg edge after registered
+      exact Tile.Construction.Passes.Fup.FanReadCover.fup_read_branch T c hc reg edge after
+          registered
         root current column piece zero first.1 first.2 i (by rw [kind]; trivial)
     | exit k final =>
-      exact Tile.Construction.Passes.Fup.FanExitCapCover.fup_exit_cap_branch T c hc reg edge after registered
+      exact Tile.Construction.Passes.Fup.FanExitCapCover.fup_exit_cap_branch T c hc reg edge after
+          registered
         root current column piece zero first.1 first.2 i (by rw [kind]; trivial)
     | cap =>
-      exact Tile.Construction.Passes.Fup.FanExitCapCover.fup_exit_cap_branch T c hc reg edge after registered
+      exact Tile.Construction.Passes.Fup.FanExitCapCover.fup_exit_cap_branch T c hc reg edge after
+          registered
         root current column piece zero first.1 first.2 i (by rw [kind]; trivial)
     | stop =>
-      exact Tile.Construction.Passes.Fup.FanStopCover.fup_stop_branch T c hc reg edge after registered
+      exact Tile.Construction.Passes.Fup.FanStopCover.fup_stop_branch T c hc reg edge after
+          registered
         root current column piece zero first.1 first.2 i kind
     | parent =>
       exact Tile.Construction.Passes.Fup.FanParentCover.fup_parent_branch (prevOf T c hc) reg edge
@@ -86,10 +92,12 @@ theorem fan_entry_cover {raw : RawSkeleton history} {N : Nat}
     exact Tile.Construction.Passes.Fup.FanReadCover.fan_read_branch T c hc reg edge after registered
       root column piece first.1 first.2 i (by rw [kind]; trivial)
   | exit k final =>
-    exact Tile.Construction.Passes.Fup.FanExitCapCover.fan_exit_cap_branch T c hc reg edge after registered
+    exact Tile.Construction.Passes.Fup.FanExitCapCover.fan_exit_cap_branch T c hc reg edge after
+        registered
       root column piece first.1 first.2 i (by rw [kind]; trivial)
   | cap =>
-    exact Tile.Construction.Passes.Fup.FanExitCapCover.fan_exit_cap_branch T c hc reg edge after registered
+    exact Tile.Construction.Passes.Fup.FanExitCapCover.fan_exit_cap_branch T c hc reg edge after
+        registered
       root column piece first.1 first.2 i (by rw [kind]; trivial)
   | stop =>
     exact Tile.Construction.Passes.Fup.FanStopCover.fan_stop_branch T c hc reg edge after registered

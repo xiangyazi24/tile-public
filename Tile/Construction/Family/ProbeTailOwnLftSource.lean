@@ -50,69 +50,148 @@ private theorem stem_mixed {s : String} (h : PStem s) : Mixed s :=
 these lists, so the kernel decodes only the stem's own literal, not every head string again
 for every stem. -/
 private def HL : List (List Char) :=
-  [['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1', '7', '[', 'b', 'a', 's', 'e', ',', 'l', 'o', '[', 'o', ',', 'o', ':', 'k', 'P', 'R', 'O', 'B', 'E', '6', '.'],
-   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1', '7', '[', 'b', 'a', 's', 'e', ',', 'l', 'n', '[', 'o', ',', 'o', ':', 'k', 'P', 'R', 'O', 'B', 'E', '6', '.'],
-   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1', '7', '[', 'b', 'a', 's', 'e', ',', 'b', 'i', '[', 'o', ',', 'o', ':', 'k', 'P', 'R', 'O', 'B', 'E', '6', '.'],
-   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1', '7', '[', 'b', 'a', 's', 'e', ',', 'c', 'p', '[', 'o', ',', 'o', ':', 'k', 'P', 'R', 'O', 'B', 'E', '6', '.'],
-   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1', '7', '[', 'b', 'a', 's', 'e', ',', 'b', 'r', 'a', 'n', 'c', 'h', '[', 'o', ',', 'o', ':', 'k', 'P', 'R', 'O', 'B', 'E', '6', '.'],
-   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1', '7', '[', 'b', 'a', 's', 'e', ',', 'q', '[', 'o', ',', 'o', ':', 'k', 'P', 'R', 'O', 'B', 'E', '6', '.'],
-   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1', '7', '[', 'b', 'a', 's', 'e', ',', 'd', '[', 'o', ',', 'o', ':', 'k', 'P', 'R', 'O', 'B', 'E', '6', '.'],
-   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1', '7', '[', 'b', 'a', 's', 'e', ',', 's', 'a', '[', 'o', ',', 'o', ':', 'k', 'P', 'R', 'O', 'B', 'E', '6', '.'],
-   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1', '7', '[', 'b', 'a', 's', 'e', ',', 's', 't', 'o', 'r', 'e', '[', 'o', ',', 'o', ':', 'k', 'P', 'R', 'O', 'B', 'E', '6', '.'],
-   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1', '7', '[', 'b', 'a', 's', 'e', ',', 'n', 'p', '[', 'o', ',', 'o', ':', 'k', 'P', 'R', 'O', 'B', 'E', '6', '.'],
-   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1', '7', '[', 'b', 'a', 's', 'e', ',', 'e', 'v', 'e', 'n', '-', 'j', 'o', 'g', '[', 'o', ',', 'o', ':', 'k', 'P', 'R', 'O', 'B', 'E', '6', '.'],
-   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1', '7', '[', 'b', 'a', 's', 'e', ',', 'e', 'v', 'e', 'n', '-', 'd', 'r', 'o', 'p', '[', 'o', ',', 'o', ':', 'k', 'P', 'R', 'O', 'B', 'E', '6', '.'],
-   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1', '7', '[', 'b', 'a', 's', 'e', ',', 'o', 'd', 'd', '-', 'r', 'e', 'p', 'a', 'i', 'r', '[', 'o', ',', 'o', ':', 'k', 'P', 'R', 'O', 'B', 'E', '6', '.'],
-   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1', '7', '[', 'b', 'a', 's', 'e', ',', 'r', 'e', 't', 'u', 'r', 'n', '[', 'o', ',', 'o', ':', 'k', 'P', 'R', 'O', 'B', 'E', '6', '.'],
-   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1', '7', '[', 'b', 'r', 'i', 'd', 'g', 'e', ',', 'o', ',', 'o', ':', 'k', 'P', 'R', 'O', 'B', 'E', '6', '.'],
-   ['c', '4', '3', '-', 'r', '1', '-', 'g', 'u', 'i', 'd', 'e', '-', 'i', 'n', '[', 'o', ',', 'P', 'R', 'O', 'B', 'E', '6', '.'],
-   ['c', '4', '3', '-', 'r', '1', '-', 'e', 'd', 'g', 'e', '[', 'g', 'u', 'i', 'd', 'e', ',', 'o', ',', 'P', 'R', 'O', 'B', 'E', '6', '.'],
-   ['c', '4', '3', '-', 'r', '1', '-', 'g', 'u', 'i', 'd', 'e', '-', 'f', 'o', 'r', 'k', '[', 'o', ',', 'P', 'R', 'O', 'B', 'E', '6', '.'],
-   ['c', '4', '3', '-', 'r', '1', '-', 'r', 'e', 's', 'e', 't', '-', 's', 't', 'a', 'r', 't', '[', 'o', ',', 'c', 'o', 'n', 't', 'i', 'n', 'u', 'e', ']'],
-   ['c', '4', '3', '-', 'r', '1', '-', 'r', 'e', 's', 'e', 't', '-', 's', 't', 'a', 'r', 't', '[', 'o', ',', 't', 'e', 'r', 'm', 'i', 'n', 'a', 'l', ']'],
-   ['c', '4', '3', '-', 'r', '1', '-', 'r', 'e', 's', 'e', 't', '-', 's', 't', 'a', 'r', 't', '[', 'o', ',', 'd', 'o', 'r', 'm', 'a', 'n', 't', '-', 'P', 'R', 'O', 'B', 'E', '6', '.'],
-   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1', '7', '[', 'b', 'a', 's', 'e', ',', 'l', 'o', '[', 'e', ',', 'e', ':', 'k', 'P', 'R', 'O', 'B', 'E', '6', '.'],
-   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1', '7', '[', 'b', 'a', 's', 'e', ',', 'l', 'n', '[', 'e', ',', 'e', ':', 'k', 'P', 'R', 'O', 'B', 'E', '6', '.'],
-   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1', '7', '[', 'b', 'a', 's', 'e', ',', 'b', 'i', '[', 'e', ',', 'e', ':', 'k', 'P', 'R', 'O', 'B', 'E', '6', '.'],
-   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1', '7', '[', 'b', 'a', 's', 'e', ',', 'c', 'p', '[', 'e', ',', 'e', ':', 'k', 'P', 'R', 'O', 'B', 'E', '6', '.'],
-   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1', '7', '[', 'b', 'a', 's', 'e', ',', 'b', 'r', 'a', 'n', 'c', 'h', '[', 'e', ',', 'e', ':', 'k', 'P', 'R', 'O', 'B', 'E', '6', '.'],
-   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1', '7', '[', 'b', 'a', 's', 'e', ',', 'q', '[', 'e', ',', 'e', ':', 'k', 'P', 'R', 'O', 'B', 'E', '6', '.'],
-   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1', '7', '[', 'b', 'a', 's', 'e', ',', 'd', '[', 'e', ',', 'e', ':', 'k', 'P', 'R', 'O', 'B', 'E', '6', '.'],
-   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1', '7', '[', 'b', 'a', 's', 'e', ',', 's', 'a', '[', 'e', ',', 'e', ':', 'k', 'P', 'R', 'O', 'B', 'E', '6', '.'],
-   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1', '7', '[', 'b', 'a', 's', 'e', ',', 's', 't', 'o', 'r', 'e', '[', 'e', ',', 'e', ':', 'k', 'P', 'R', 'O', 'B', 'E', '6', '.'],
-   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1', '7', '[', 'b', 'a', 's', 'e', ',', 'n', 'p', '[', 'e', ',', 'e', ':', 'k', 'P', 'R', 'O', 'B', 'E', '6', '.'],
-   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1', '7', '[', 'b', 'a', 's', 'e', ',', 'e', 'v', 'e', 'n', '-', 'j', 'o', 'g', '[', 'e', ',', 'e', ':', 'k', 'P', 'R', 'O', 'B', 'E', '6', '.'],
-   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1', '7', '[', 'b', 'a', 's', 'e', ',', 'e', 'v', 'e', 'n', '-', 'd', 'r', 'o', 'p', '[', 'e', ',', 'e', ':', 'k', 'P', 'R', 'O', 'B', 'E', '6', '.'],
-   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1', '7', '[', 'b', 'a', 's', 'e', ',', 'o', 'd', 'd', '-', 'r', 'e', 'p', 'a', 'i', 'r', '[', 'e', ',', 'e', ':', 'k', 'P', 'R', 'O', 'B', 'E', '6', '.'],
-   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1', '7', '[', 'b', 'a', 's', 'e', ',', 'r', 'e', 't', 'u', 'r', 'n', '[', 'e', ',', 'e', ':', 'k', 'P', 'R', 'O', 'B', 'E', '6', '.'],
-   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1', '7', '[', 'b', 'r', 'i', 'd', 'g', 'e', ',', 'e', ',', 'e', ':', 'k', 'P', 'R', 'O', 'B', 'E', '6', '.'],
-   ['c', '4', '3', '-', 'r', '1', '-', 'g', 'u', 'i', 'd', 'e', '-', 'i', 'n', '[', 'e', ',', 'P', 'R', 'O', 'B', 'E', '6', '.'],
-   ['c', '4', '3', '-', 'r', '1', '-', 'e', 'd', 'g', 'e', '[', 'g', 'u', 'i', 'd', 'e', ',', 'e', ',', 'P', 'R', 'O', 'B', 'E', '6', '.'],
-   ['c', '4', '3', '-', 'r', '1', '-', 'g', 'u', 'i', 'd', 'e', '-', 'f', 'o', 'r', 'k', '[', 'e', ',', 'P', 'R', 'O', 'B', 'E', '6', '.'],
-   ['c', '4', '3', '-', 'r', '1', '-', 'r', 'e', 's', 'e', 't', '-', 's', 't', 'a', 'r', 't', '[', 'e', ',', 'c', 'o', 'n', 't', 'i', 'n', 'u', 'e', ']'],
-   ['c', '4', '3', '-', 'r', '1', '-', 'r', 'e', 's', 'e', 't', '-', 's', 't', 'a', 'r', 't', '[', 'e', ',', 't', 'e', 'r', 'm', 'i', 'n', 'a', 'l', ']'],
-   ['c', '4', '3', '-', 'r', '1', '-', 'r', 'e', 's', 'e', 't', '-', 's', 't', 'a', 'r', 't', '[', 'e', ',', 'd', 'o', 'r', 'm', 'a', 'n', 't', '-', 'P', 'R', 'O', 'B', 'E', '6', '.'],
+  [['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1',
+      '7', '[', 'b', 'a', 's', 'e', ',', 'l', 'o', '[', 'o', ',', 'o', ':', 'k', 'P', 'R', 'O', 'B',
+      'E', '6', '.'],
+   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1',
+       '7', '[', 'b', 'a', 's', 'e', ',', 'l', 'n', '[', 'o', ',', 'o', ':', 'k', 'P', 'R', 'O',
+       'B', 'E', '6', '.'],
+   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1',
+       '7', '[', 'b', 'a', 's', 'e', ',', 'b', 'i', '[', 'o', ',', 'o', ':', 'k', 'P', 'R', 'O',
+       'B', 'E', '6', '.'],
+   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1',
+       '7', '[', 'b', 'a', 's', 'e', ',', 'c', 'p', '[', 'o', ',', 'o', ':', 'k', 'P', 'R', 'O',
+       'B', 'E', '6', '.'],
+   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1',
+       '7', '[', 'b', 'a', 's', 'e', ',', 'b', 'r', 'a', 'n', 'c', 'h', '[', 'o', ',', 'o', ':',
+       'k', 'P', 'R', 'O', 'B', 'E', '6', '.'],
+   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1',
+       '7', '[', 'b', 'a', 's', 'e', ',', 'q', '[', 'o', ',', 'o', ':', 'k', 'P', 'R', 'O', 'B',
+       'E', '6', '.'],
+   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1',
+       '7', '[', 'b', 'a', 's', 'e', ',', 'd', '[', 'o', ',', 'o', ':', 'k', 'P', 'R', 'O', 'B',
+       'E', '6', '.'],
+   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1',
+       '7', '[', 'b', 'a', 's', 'e', ',', 's', 'a', '[', 'o', ',', 'o', ':', 'k', 'P', 'R', 'O',
+       'B', 'E', '6', '.'],
+   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1',
+       '7', '[', 'b', 'a', 's', 'e', ',', 's', 't', 'o', 'r', 'e', '[', 'o', ',', 'o', ':', 'k',
+       'P', 'R', 'O', 'B', 'E', '6', '.'],
+   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1',
+       '7', '[', 'b', 'a', 's', 'e', ',', 'n', 'p', '[', 'o', ',', 'o', ':', 'k', 'P', 'R', 'O',
+       'B', 'E', '6', '.'],
+   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1',
+       '7', '[', 'b', 'a', 's', 'e', ',', 'e', 'v', 'e', 'n', '-', 'j', 'o', 'g', '[', 'o', ',',
+       'o', ':', 'k', 'P', 'R', 'O', 'B', 'E', '6', '.'],
+   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1',
+       '7', '[', 'b', 'a', 's', 'e', ',', 'e', 'v', 'e', 'n', '-', 'd', 'r', 'o', 'p', '[', 'o',
+       ',', 'o', ':', 'k', 'P', 'R', 'O', 'B', 'E', '6', '.'],
+   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1',
+       '7', '[', 'b', 'a', 's', 'e', ',', 'o', 'd', 'd', '-', 'r', 'e', 'p', 'a', 'i', 'r', '[',
+       'o', ',', 'o', ':', 'k', 'P', 'R', 'O', 'B', 'E', '6', '.'],
+   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1',
+       '7', '[', 'b', 'a', 's', 'e', ',', 'r', 'e', 't', 'u', 'r', 'n', '[', 'o', ',', 'o', ':',
+       'k', 'P', 'R', 'O', 'B', 'E', '6', '.'],
+   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1',
+       '7', '[', 'b', 'r', 'i', 'd', 'g', 'e', ',', 'o', ',', 'o', ':', 'k', 'P', 'R', 'O', 'B',
+       'E', '6', '.'],
+   ['c', '4', '3', '-', 'r', '1', '-', 'g', 'u', 'i', 'd', 'e', '-', 'i', 'n', '[', 'o', ',', 'P',
+       'R', 'O', 'B', 'E', '6', '.'],
+   ['c', '4', '3', '-', 'r', '1', '-', 'e', 'd', 'g', 'e', '[', 'g', 'u', 'i', 'd', 'e', ',', 'o',
+       ',', 'P', 'R', 'O', 'B', 'E', '6', '.'],
+   ['c', '4', '3', '-', 'r', '1', '-', 'g', 'u', 'i', 'd', 'e', '-', 'f', 'o', 'r', 'k', '[', 'o',
+       ',', 'P', 'R', 'O', 'B', 'E', '6', '.'],
+   ['c', '4', '3', '-', 'r', '1', '-', 'r', 'e', 's', 'e', 't', '-', 's', 't', 'a', 'r', 't', '[',
+       'o', ',', 'c', 'o', 'n', 't', 'i', 'n', 'u', 'e', ']'],
+   ['c', '4', '3', '-', 'r', '1', '-', 'r', 'e', 's', 'e', 't', '-', 's', 't', 'a', 'r', 't', '[',
+       'o', ',', 't', 'e', 'r', 'm', 'i', 'n', 'a', 'l', ']'],
+   ['c', '4', '3', '-', 'r', '1', '-', 'r', 'e', 's', 'e', 't', '-', 's', 't', 'a', 'r', 't', '[',
+       'o', ',', 'd', 'o', 'r', 'm', 'a', 'n', 't', '-', 'P', 'R', 'O', 'B', 'E', '6', '.'],
+   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1',
+       '7', '[', 'b', 'a', 's', 'e', ',', 'l', 'o', '[', 'e', ',', 'e', ':', 'k', 'P', 'R', 'O',
+       'B', 'E', '6', '.'],
+   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1',
+       '7', '[', 'b', 'a', 's', 'e', ',', 'l', 'n', '[', 'e', ',', 'e', ':', 'k', 'P', 'R', 'O',
+       'B', 'E', '6', '.'],
+   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1',
+       '7', '[', 'b', 'a', 's', 'e', ',', 'b', 'i', '[', 'e', ',', 'e', ':', 'k', 'P', 'R', 'O',
+       'B', 'E', '6', '.'],
+   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1',
+       '7', '[', 'b', 'a', 's', 'e', ',', 'c', 'p', '[', 'e', ',', 'e', ':', 'k', 'P', 'R', 'O',
+       'B', 'E', '6', '.'],
+   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1',
+       '7', '[', 'b', 'a', 's', 'e', ',', 'b', 'r', 'a', 'n', 'c', 'h', '[', 'e', ',', 'e', ':',
+       'k', 'P', 'R', 'O', 'B', 'E', '6', '.'],
+   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1',
+       '7', '[', 'b', 'a', 's', 'e', ',', 'q', '[', 'e', ',', 'e', ':', 'k', 'P', 'R', 'O', 'B',
+       'E', '6', '.'],
+   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1',
+       '7', '[', 'b', 'a', 's', 'e', ',', 'd', '[', 'e', ',', 'e', ':', 'k', 'P', 'R', 'O', 'B',
+       'E', '6', '.'],
+   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1',
+       '7', '[', 'b', 'a', 's', 'e', ',', 's', 'a', '[', 'e', ',', 'e', ':', 'k', 'P', 'R', 'O',
+       'B', 'E', '6', '.'],
+   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1',
+       '7', '[', 'b', 'a', 's', 'e', ',', 's', 't', 'o', 'r', 'e', '[', 'e', ',', 'e', ':', 'k',
+       'P', 'R', 'O', 'B', 'E', '6', '.'],
+   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1',
+       '7', '[', 'b', 'a', 's', 'e', ',', 'n', 'p', '[', 'e', ',', 'e', ':', 'k', 'P', 'R', 'O',
+       'B', 'E', '6', '.'],
+   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1',
+       '7', '[', 'b', 'a', 's', 'e', ',', 'e', 'v', 'e', 'n', '-', 'j', 'o', 'g', '[', 'e', ',',
+       'e', ':', 'k', 'P', 'R', 'O', 'B', 'E', '6', '.'],
+   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1',
+       '7', '[', 'b', 'a', 's', 'e', ',', 'e', 'v', 'e', 'n', '-', 'd', 'r', 'o', 'p', '[', 'e',
+       ',', 'e', ':', 'k', 'P', 'R', 'O', 'B', 'E', '6', '.'],
+   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1',
+       '7', '[', 'b', 'a', 's', 'e', ',', 'o', 'd', 'd', '-', 'r', 'e', 'p', 'a', 'i', 'r', '[',
+       'e', ',', 'e', ':', 'k', 'P', 'R', 'O', 'B', 'E', '6', '.'],
+   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1',
+       '7', '[', 'b', 'a', 's', 'e', ',', 'r', 'e', 't', 'u', 'r', 'n', '[', 'e', ',', 'e', ':',
+       'k', 'P', 'R', 'O', 'B', 'E', '6', '.'],
+   ['c', '4', '3', '-', 'r', '1', '-', 'n', 'o', 'r', 't', 'h', '[', 'n', 'o', 'r', 't', 'h', '1',
+       '7', '[', 'b', 'r', 'i', 'd', 'g', 'e', ',', 'e', ',', 'e', ':', 'k', 'P', 'R', 'O', 'B',
+       'E', '6', '.'],
+   ['c', '4', '3', '-', 'r', '1', '-', 'g', 'u', 'i', 'd', 'e', '-', 'i', 'n', '[', 'e', ',', 'P',
+       'R', 'O', 'B', 'E', '6', '.'],
+   ['c', '4', '3', '-', 'r', '1', '-', 'e', 'd', 'g', 'e', '[', 'g', 'u', 'i', 'd', 'e', ',', 'e',
+       ',', 'P', 'R', 'O', 'B', 'E', '6', '.'],
+   ['c', '4', '3', '-', 'r', '1', '-', 'g', 'u', 'i', 'd', 'e', '-', 'f', 'o', 'r', 'k', '[', 'e',
+       ',', 'P', 'R', 'O', 'B', 'E', '6', '.'],
+   ['c', '4', '3', '-', 'r', '1', '-', 'r', 'e', 's', 'e', 't', '-', 's', 't', 'a', 'r', 't', '[',
+       'e', ',', 'c', 'o', 'n', 't', 'i', 'n', 'u', 'e', ']'],
+   ['c', '4', '3', '-', 'r', '1', '-', 'r', 'e', 's', 'e', 't', '-', 's', 't', 'a', 'r', 't', '[',
+       'e', ',', 't', 'e', 'r', 'm', 'i', 'n', 'a', 'l', ']'],
+   ['c', '4', '3', '-', 'r', '1', '-', 'r', 'e', 's', 'e', 't', '-', 's', 't', 'a', 'r', 't', '[',
+       'e', ',', 'd', 'o', 'r', 'm', 'a', 'n', 't', '-', 'P', 'R', 'O', 'B', 'E', '6', '.'],
    ['c', '4', '3', '-', 'r', '1', '-', 'e', 'd', 'g', 'e', '[', 't', 'a', 'i', 'l', ','],
    ['c', '4', '3', '-', 'r', '1', '-', 'e', 'd', 'g', 'e', '[', 'l', 'o', 'w', 'e', 'r', ','],
    ['c', '4', '3', '-', 'r', '1', '-', 'e', 'd', 'g', 'e', '[', 'w', 'e', 's', 't', ','],
    ['c', '4', '3', '-', 'r', '1', '-', 'e', 'd', 'g', 'e', '[', 'h', 'e', 'a', 'd', ','],
    ['c', '4', '3', '-', 'r', '1', '-', 'e', 'd', 'g', 'e', '[', 'b', 'r', 'i', 'd', 'g', 'e', ','],
-   ['c', '4', '3', '-', 'r', '1', '-', 'r', 'e', 's', 'e', 't', '-', 't', 'a', 'i', 'l', '-', 'f', 'o', 'r', 'k', '['],
+   ['c', '4', '3', '-', 'r', '1', '-', 'r', 'e', 's', 'e', 't', '-', 't', 'a', 'i', 'l', '-', 'f',
+       'o', 'r', 'k', '['],
    ['c', '4', '3', '-', 'r', '1', '-', 'r', 'e', 's', 'e', 't', '-', 'l', 'o', 'w', 'e', 'r', '['],
-   ['c', '4', '3', '-', 'r', '1', '-', 'r', 'e', 's', 'e', 't', '-', 'w', 'e', 's', 't', '-', 'i', 'n', '['],
-   ['c', '4', '3', '-', 'r', '1', '-', 'r', 'e', 's', 'e', 't', '-', 'a', 'r', 'r', 'i', 'v', 'e', '['],
+   ['c', '4', '3', '-', 'r', '1', '-', 'r', 'e', 's', 'e', 't', '-', 'w', 'e', 's', 't', '-', 'i',
+       'n', '['],
+   ['c', '4', '3', '-', 'r', '1', '-', 'r', 'e', 's', 'e', 't', '-', 'a', 'r', 'r', 'i', 'v', 'e',
+       '['],
    ['c', '4', '3', '-', 'r', '1', '-', 'r', 'e', 's', 'e', 't', '-', 'u', 'p', 'p', 'e', 'r', '['],
    ['c', '4', '3', '-', 'r', '1', '-', 'r', '2', '-', 'p', 'o', 'r', 't', '[', ']'],
-   ['c', '4', '3', '-', 'r', '1', '-', 'Q', '6', 'S', 'E', 'R', '-', 'w', 'o', 'r', 'k', 'i', 'n', 'g', '-', 'r', 'e', 's', 'e', 't', '['],
-   ['c', '4', '3', '-', 'r', '1', '-', 'Q', '6', 'S', 'E', 'R', '-', 'p', 'e', 'r', 'i', 'o', 'd', 'i', 'c', '-', 'r', 'e', 't', 'u', 'r', 'n', '['],
-   ['c', '4', '3', '-', 'r', '1', '-', 'Q', '6', 'S', 'E', 'R', '-', 'd', 'i', 'r', 'e', 'c', 't', '-', 'r', 'e', 't', 'u', 'r', 'n', '['],
+   ['c', '4', '3', '-', 'r', '1', '-', 'Q', '6', 'S', 'E', 'R', '-', 'w', 'o', 'r', 'k', 'i', 'n',
+       'g', '-', 'r', 'e', 's', 'e', 't', '['],
+   ['c', '4', '3', '-', 'r', '1', '-', 'Q', '6', 'S', 'E', 'R', '-', 'p', 'e', 'r', 'i', 'o', 'd',
+       'i', 'c', '-', 'r', 'e', 't', 'u', 'r', 'n', '['],
+   ['c', '4', '3', '-', 'r', '1', '-', 'Q', '6', 'S', 'E', 'R', '-', 'd', 'i', 'r', 'e', 'c', 't',
+       '-', 'r', 'e', 't', 'u', 'r', 'n', '['],
    ['c', '4', '3', '-', 'r', '1', '-', 'Q', '6', 'S', 'E', 'A', 'L', '-', 'o', 'd', 'd', '[']]
 
 private theorem HL_eq : H.map String.toList = HL := by decide +kernel
 
 /-- `Sep` against `H` from the character-list form of the heads. -/
 private theorem sep_of_HL {s : String}
-    (h : ∀ c ∈ HL, ¬ s.toList <+: c ∧ ¬ c <+: s.toList) : Tile.Construction.Family.OwnedCore.Sep s H := by
+    (h : ∀ c ∈ HL, ¬ s.toList <+: c ∧ ¬ c <+: s.toList) :
+        Tile.Construction.Family.OwnedCore.Sep s H := by
   intro hd hm
   apply h
   rw [← HL_eq]
@@ -148,7 +227,8 @@ theorem lft_stateName_head (s : Tile.Construction.Passes.Lift.Lft1Control.State)
   | final k =>
       exact ⟨"END." ++ Tile.Construction.Passes.Lift.Lft1Control.renderFinalKey k, by
         rw [← String.append_assoc]
-        exact congrArg (· ++ Tile.Construction.Passes.Lift.Lft1Control.renderFinalKey k) (by decide)⟩
+        exact congrArg (· ++ Tile.Construction.Passes.Lift.Lft1Control.renderFinalKey k)
+            (by decide)⟩
 
 /-! ## LIFT_1 source spellings -/
 
@@ -494,7 +574,8 @@ private theorem allIn_stationPiece (p : Parity) (s : State) (b : Bool) :
 /-! ## LIFT_1 keyed-route traversal -/
 
 private theorem tileIn_serialTile {P : String → Prop}
-    (xs : List Tile.Construction.Passes.Fan.StructuralGuide.Pt) (producer : Tile.Construction.Passes.Fan.StructuralGuide.Pt)
+    (xs : List Tile.Construction.Passes.Fan.StructuralGuide.Pt)
+        (producer : Tile.Construction.Passes.Fan.StructuralGuide.Pt)
     (incoming : String) (edge : Nat → String)
     (finalPort : Option (Direction 3 × String)) (i : Fin xs.length)
     (hin : P incoming) (hedge : ∀ n, P (edge n))
@@ -518,7 +599,8 @@ private theorem tileIn_serialTile {P : String → Prop}
     · cases h
 
 private theorem allIn_serialPiece {P : String → Prop}
-    (xs : List Tile.Construction.Passes.Fan.StructuralGuide.Pt) (producer : Tile.Construction.Passes.Fan.StructuralGuide.Pt)
+    (xs : List Tile.Construction.Passes.Fan.StructuralGuide.Pt)
+        (producer : Tile.Construction.Passes.Fan.StructuralGuide.Pt)
     (incoming : String) (edge : Nat → String)
     (finalPort : Option (Direction 3 × String))
     (hin : P incoming) (hedge : ∀ n, P (edge n))
@@ -583,9 +665,11 @@ private theorem allIn_routePieceN (p : Parity) (k : RouteKey) (n : Nat) :
 /-! ## Copy passes: use only the whole-word mode suffix, except the restored launch -/
 
 private theorem mode_last (x : String) (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode) :
-    Tile.Construction.Family.ProbeTailOwnStrings.lastChar (Tile.Construction.Passes.Lift.CopyFamily.modeSpell mu x) =
+    Tile.Construction.Family.ProbeTailOwnStrings.lastChar
+        (Tile.Construction.Passes.Lift.CopyFamily.modeSpell mu x) =
       some (if mu then 'T' else 'D') := by
-  unfold Tile.Construction.Passes.Lift.CopyFamily.modeSpell Tile.Construction.Passes.Lift.CopyFamily.modeName
+  unfold Tile.Construction.Passes.Lift.CopyFamily.modeSpell
+      Tile.Construction.Passes.Lift.CopyFamily.modeName
   rw [Tile.Construction.Family.ProbeTailOwnStrings.lastChar_append _ (by cases mu <;> decide)]
   cases mu <;> decide
 
@@ -612,7 +696,8 @@ private theorem tileIn_copyTile (j : Tile.Construction.Passes.Lift.CopyFamily.Pa
 
 private theorem allIn_copyMap (j : Tile.Construction.Passes.Lift.CopyFamily.Pass)
     (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode) (xs : List Move) :
-    AllIn Mixed (xs.map fun (q, t) => (q, Tile.Construction.Passes.Lift.CopyFamily.copyTile j mu t)) := by
+    AllIn Mixed (xs.map fun (q, t) => (q, Tile.Construction.Passes.Lift.CopyFamily.copyTile j mu
+                                        t)) := by
   rw [allIn_map]
   rintro ⟨q, t⟩ _
   exact tileIn_copyTile j mu t
@@ -643,19 +728,24 @@ private theorem trvLaunch_stem (p : Parity)
       (Tile.Construction.Travel.TrvControl.initial mu)
   cases p <;>
     (dsimp only [Tile.Construction.Travel.TrvRoute.trvLaunch,
-      Tile.Construction.Travel.TrvSpelling.northPortSpell, Tile.Construction.Travel.TrvSpelling.northBase,
-      Tile.Construction.Travel.TrvSpelling.sourceStateName, Tile.Construction.Travel.TrvSpelling.paritySpell]
+      Tile.Construction.Travel.TrvSpelling.northPortSpell,
+          Tile.Construction.Travel.TrvSpelling.northBase,
+      Tile.Construction.Travel.TrvSpelling.sourceStateName,
+          Tile.Construction.Travel.TrvSpelling.paritySpell]
      simp only [hr, ← String.append_assoc, String.reduceAppend]
      lft_stem_tac)
 
-private theorem copy_nextLaunch_mixed (p : Parity) (j : Tile.Construction.Passes.Lift.CopyFamily.Pass)
-    (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode) : Mixed (Tile.Construction.Passes.Lift.CopyFamily.nextLaunch p j mu) := by
+private theorem copy_nextLaunch_mixed (p : Parity)
+    (j : Tile.Construction.Passes.Lift.CopyFamily.Pass)
+    (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode) :
+        Mixed (Tile.Construction.Passes.Lift.CopyFamily.nextLaunch p j mu) := by
   unfold Tile.Construction.Passes.Lift.CopyFamily.nextLaunch
   split
   · exact mode_mixed _ mu
   · exact Or.inl (trvLaunch_stem p.flip (if mu then .T else .D))
 
-private theorem allIn_copyOrderedPass (p : Parity) (j : Tile.Construction.Passes.Lift.CopyFamily.Pass)
+private theorem allIn_copyOrderedPass (p : Parity)
+    (j : Tile.Construction.Passes.Lift.CopyFamily.Pass)
     (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode) (bits : List Bool) :
     AllIn Mixed (Tile.Construction.Passes.Lift.CopyFamily.orderedPass p j mu bits) := by
   simp only [Tile.Construction.Passes.Lift.CopyFamily.orderedPass, allIn_append, allIn_flatMap]
@@ -681,16 +771,19 @@ theorem lft_source_exclusion :
         Tile.Construction.Family.ProbeTailFCombinedTransport.heads s) := by
   rintro ((⟨⟨p, s, b⟩, i⟩ | ⟨⟨p, k, n0⟩, i⟩) |
       ⟨⟨p, j, mu, n0, u, v⟩, i⟩) e l h
-  · simp only [Tile.Construction.Passes.Lift.CopyFamily.lftFamily, lift1Family, Tile.Construction.Family.Family.union, Sum.elim_inl,
+  · simp only [Tile.Construction.Passes.Lift.CopyFamily.lftFamily, lift1Family,
+      Tile.Construction.Family.Family.union, Sum.elim_inl,
       shearedStationFamily] at h
     exact Or.inl (allIn_shearMoves shearLabel_stem _ (allIn_stationPiece p s b) _
       (List.getElem_mem i.isLt) e l h)
-  · simp only [Tile.Construction.Passes.Lift.CopyFamily.lftFamily, lift1Family, Tile.Construction.Family.Family.union, Sum.elim_inl,
+  · simp only [Tile.Construction.Passes.Lift.CopyFamily.lftFamily, lift1Family,
+      Tile.Construction.Family.Family.union, Sum.elim_inl,
       Sum.elim_inr, shearedRouteFamily] at h
     exact allIn_shearMoves
       (fun g k => stem_mixed (shearLabel_stem g k)) _ (allIn_routePieceN p k _) _
       (List.getElem_mem i.isLt) e l h
-  · simp only [Tile.Construction.Passes.Lift.CopyFamily.lftFamily, Tile.Construction.Family.Family.union, Sum.elim_inr,
+  · simp only [Tile.Construction.Passes.Lift.CopyFamily.lftFamily,
+      Tile.Construction.Family.Family.union, Sum.elim_inr,
       Tile.Construction.Passes.Lift.CopyFamily.copyFamily] at h
     rw [List.getD_eq_getElem _ _ i.isLt] at h
     exact allIn_shearMoves

@@ -10,8 +10,8 @@ import Tile.Geometry.RealPlane.TwoEndedReal
 # Real workspace of an MRW20 shield
 
 Compiled by the controller on lean/mrw20-real (merge of lean/mrw20-int and lean/realplane):
-mw17-sync-check, 22 theorems, axioms propext, Classical.choice, Quot.sound. Draft Pro the source analysis.
-TwoEndedReal imports Tile.Geometry.RealPlane.Join.
+mw17-sync-check, 22 theorems, axioms propext, Classical.choice, Quot.sound. Draft Pro the source
+analysis. TwoEndedReal imports Tile.Geometry.RealPlane.Join.
 
 Definition 8 and Claims 3.2 and 3.3 are realized on the scale-four grid
 used by IsShield.cut. A tile position x is therefore embedded as

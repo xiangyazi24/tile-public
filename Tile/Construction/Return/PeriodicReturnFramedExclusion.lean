@@ -6,7 +6,8 @@ Authors: Xiang Huang
 /-
 All-frame label exclusion for the actual even periodic-return source family.
 The checked map uses production Family.map and actual Tile.Construction.Labels.SourceSpell.frame.
-The final Tile.Construction.Frames.Frozen/seamRepairAll installation adapter is a separate obligation.
+The final Tile.Construction.Frames.Frozen/seamRepairAll installation adapter is a separate
+obligation.
 -/
 module
 public import Tile.Construction.Return.PeriodicReturnEvenExclusion

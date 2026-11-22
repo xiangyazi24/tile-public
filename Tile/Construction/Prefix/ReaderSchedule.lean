@@ -16,7 +16,8 @@ store/return/marker/BACKWRITE/guide or the station exits. -/
 set_option autoImplicit false
 namespace Tile.Construction.Prefix.ReaderSchedule
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.StationRouteReceivers
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.PrefixStructuralReader
+open Tile.Construction.Prefix.StationRouteReceivers
 open Tile.Construction.Prefix.ReaderRoute
 open Tile.Construction.Prefix.Transition (hasTail)
 
@@ -77,19 +78,23 @@ private theorem receiving_fibre (s : State) (b : Bool) (k : Edge) :
     cases b with
     | false =>
       have hop : ym.opposite=yp := by decide
-      simpa [out,port,targetRole,receiver,inputFace,inputBit,inputRole,hop] using station_reader_fibre s (.branch false)
+      simpa [out,port,targetRole,receiver,inputFace,inputBit,inputRole,hop] using
+          station_reader_fibre s (.branch false)
     | true =>
       have hop : yp.opposite=ym := by decide
-      simpa [out,port,targetRole,receiver,inputFace,inputBit,inputRole,hop] using station_reader_fibre s (.branch true)
+      simpa [out,port,targetRole,receiver,inputFace,inputBit,inputRole,hop] using
+          station_reader_fibre s (.branch true)
   | branch => exact station_reader_fibre s (.back b)
   | back =>
     cases b with
     | false =>
       have hop : ym.opposite=yp := by decide
-      simpa [out,port,targetRole,receiver,inputFace,inputBit,inputRole,hop] using station_reader_fibre s (.low false)
+      simpa [out,port,targetRole,receiver,inputFace,inputBit,inputRole,hop] using
+          station_reader_fibre s (.low false)
     | true =>
       have hop : yp.opposite=ym := by decide
-      simpa [out,port,targetRole,receiver,inputFace,inputBit,inputRole,hop] using station_reader_fibre s (.low true)
+      simpa [out,port,targetRole,receiver,inputFace,inputBit,inputRole,hop] using
+          station_reader_fibre s (.low true)
 
 private theorem next_position (b : Bool) (k : Edge) :
     nbr (readerPos b (sourceRole k)) (out b k) = readerPos b (targetRole k) := by
@@ -123,9 +128,11 @@ theorem reader_localStep (S : System 3 Label)
   · change indexedIncoming S _ (readerTile true s b (sourceRole k)) (out b k) = _
     simp only [indexedIncoming,output_face,hstrength,↓reduceIte]
     have hi : (canonicalIndex S.tileSet).lookup ((out b k).opposite,some (port s b k)) =
-        Tile.Construction.Prefix.OddFamily.stationFamily.fibre (out b k).opposite (some (port s b k)) := by
+        Tile.Construction.Prefix.OddFamily.stationFamily.fibre (out b k).opposite
+            (some (port s b k)) := by
       ext t
-      rw [PortIndex.mem_lookup_iff _ _ (canonicalIndex_checkB S.tileSet),Tile.Construction.Family.Family.mem_fibre,hstock]
+      rw [PortIndex.mem_lookup_iff _ _ (canonicalIndex_checkB S.tileSet),
+          Tile.Construction.Family.Family.mem_fibre,hstock]
     rw [hi,receiving_fibre]
   · intro e he
     rcases other_faces s b final k e he with ho | hb

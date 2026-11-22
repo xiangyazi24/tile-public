@@ -26,7 +26,8 @@ open Tile.Construction.Select.Select Tile.Construction.Labels.SelExhaustion
 open Tile.Construction.Orientation.SelectOccurrence Tile.Construction.Orientation.SelectInput
 open Tile.Construction.Select.ShapeFacts (boundary cls)
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock Data.stock Data.rows
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock Data.stock Data.rows
 
 /-- Unit neighbour directions at one source cell are injective. -/
 theorem neighbour_direction_injective (p : Position 3) (d e : Direction 3)
@@ -48,7 +49,8 @@ theorem class_of_tile_face (D : Data) (kind : Kind) (r : Row)
 
 /-- Reindex the actual source lookup at the existing shape theorem's data. -/
 theorem even_slot_at {k : Fin 4} (o : EvenOccurrence k) :
-    ((Tile.Construction.Family.Select.evenData k).slots o.row.b o.row.bp)[o.index]? = some o.slot := by
+    ((Tile.Construction.Family.Select.evenData k).slots o.row.b o.row.bp)[o.index]? =
+        some o.slot := by
   rw [← Tile.Construction.Orientation.CertSelNativeProved.tab_data k]
   exact o.slot_at
 

@@ -27,9 +27,9 @@ right shore of the cut `c` (`IsShield.cut`), and every unit micro step of these 
 
 * Row 27a: `backShift P i j = P_jP_i`, `GraphVertex`, `GraphEdge` (exactly the paper's three
   edge families, unordered via `Sym2`; no other grid edge).
-* Row 28: `Terminal`, `TerminalPt`, `RouteCurve`, `RouteStep`, `Admissible` (the paper's `S`; the printed height filter
-  `S̄` is **not** used, S20: it can be empty; the plan's `S̄` is this full family),
-  `candidates`, `candidates_domain`, `candidates_finite`, `srcRoute_admissible`
+* Row 28: `Terminal`, `TerminalPt`, `RouteCurve`, `RouteStep`, `Admissible` (the paper's `S`; the
+  printed height filter `S̄` is **not** used, S20: it can be empty; the plan's `S̄` is this full
+  family), `candidates`, `candidates_domain`, `candidates_finite`, `srcRoute_admissible`
   (`P_{i..k}` is admissible), `qStar` = the unique `succH`-greatest candidate
   (`exists_unique_succH_greatest`), `route = q*_{1..}`.
 * Row 28a: `FinalEdgeDeg` inspects only the last two vertices; `normalize` drops exactly the
@@ -375,7 +375,8 @@ theorem srcRoute_admissible (h : IsShield S P i j k) : Admissible h (srcRoute P 
       rw [List.getElem_tail, hget]
       simp only [List.length_tail, hL] at hm
       rw [← segPt_zero (pathPos P (i + (m + 1))) (pathPos P (i + (m + 1) + 1))]
-      exact h.onCut_segPt (by omega) (by omega) (by norm_num) (fun _ => by omega) (fun _ => by omega)
+      exact h.onCut_segPt (by omega) (by omega) (by norm_num) (fun _ => by omega)
+          (fun _ => by omega)
     · obtain ⟨m, hm, rfl⟩ := Geometry.mem_zip_tail_iff.mp he
       simp only [List.getElem_tail, hget]
       simp only [List.length_tail, hL] at hm
@@ -538,7 +539,8 @@ theorem cutRoute_ne_nil (h : IsShield S P i j k) : cutRoute h ≠ [] :=
   normalize_ne_nil (route_ne_nil h)
 
 /-- `r̂_0 = pos(P_{i+1})`. -/
-theorem cutRoute_head (h : IsShield S P i j k) : ∃ rest, cutRoute h = pathPos P (i + 1) :: rest := by
+theorem cutRoute_head (h : IsShield S P i j k) : ∃ rest, cutRoute h = pathPos P (i + 1) ::
+    rest := by
   obtain ⟨rest, hr⟩ := route_head h
   obtain ⟨t, ht⟩ := cutRoute_prefix h
   rw [hr] at ht

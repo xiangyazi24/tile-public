@@ -29,8 +29,10 @@ open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
 open Tile.Checker.TreeStock
 open Tile.Construction.Passes.Out.OutgoingSource.PaperStatic
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
-  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory Tile.Construction.Platform.Construction.simulator
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
+  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+      Tile.Construction.Platform.Construction.simulator
 
 /-- Structural six-direction ABI, independent of the catalog. -/
 theorem direction_surjective (direction : Direction 3) :
@@ -55,7 +57,8 @@ theorem nonblank_of_face (tile : PhysicalTile 3 String) (direction : Direction 3
 
 theorem mem_nonblankStock_iff (tile : PhysicalTile 3 String) :
     tile ∈ nonblankStock ↔
-      tile ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock ∧ nonblank tile = true := by
+      tile ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock ∧ nonblank tile =
+          true := by
   unfold nonblankStock
   exact Finset.mem_filter
 
@@ -69,7 +72,8 @@ theorem positive_faces (u v : PhysicalTile 3 String) (e : Direction 3)
 
 section Projection
 
-variable {Source : Type} (sourceTile : Source → Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Tile)
+variable {Source : Type}
+    (sourceTile : Source → Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Tile)
   (sourcePred : Source → Direction 3)
 
 /-- Keep exactly the predecessor directions realized by actual source roles.

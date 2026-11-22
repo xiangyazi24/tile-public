@@ -34,7 +34,8 @@ open Tile.Construction.Family.SelectSpelling (spell nativeSpell? oddTemplates)
 open Tile.Construction.Select.StoreSpelling
 open Tile.Construction.Prefix.Q6ECodebook (asciiDecode_toList)
 
-attribute [local irreducible] Tile.Construction.Select.Select.Data.stock Tile.Construction.Select.Select.Data.rows
+attribute [local irreducible] Tile.Construction.Select.Select.Data.stock
+    Tile.Construction.Select.Select.Data.rows
 
 /-- Public-template provenance removes every private-spelling alternative.
 The existing head certificate is projected at the actual template; no new

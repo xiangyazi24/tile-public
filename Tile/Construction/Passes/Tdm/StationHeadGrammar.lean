@@ -9,9 +9,10 @@ import Tile.Construction.Passes.Delay.StemClash
 # The station constructor heads of a TDM or TDN pass, by their grammar
 
 A station label of a pass with mode name `m` (`TDM`, `TDN`) begins with one of these heads:
-a north17 base port `w` of `Tile.Construction.Passes.Delay.StemClash.northPorts` at parity `p` (`northBase ++ w[p,p:k<m>.`), the
-north17 bridge, the guide entry, the guide edge and the guide fork at parity `p`, for TDM the
-reset start, and the shear tag.  `heads m t reset` lists them as character lists in this order.
+a north17 base port `w` of `Tile.Construction.Passes.Delay.StemClash.northPorts` at parity `p`
+(`northBase ++ w[p,p:k<m>.`), the north17 bridge, the guide entry, the guide edge and the guide fork
+at parity `p`, for TDM the reset start, and the shear tag.  `heads m t reset` lists them as
+character lists in this order.
 
 A literal head list `H` with `H.map String.toList = heads m t reset` is separated from a stem
 `p` exactly when `p` is prefix-incomparable with every listed character list (`sep_of_sepL`,

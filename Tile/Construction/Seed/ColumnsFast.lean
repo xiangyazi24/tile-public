@@ -12,8 +12,8 @@ public import Tile.Construction.Seed.Columns
 /-!
 # Linear-pass forms of the column-template checks
 
-`Tile.Construction.Seed.Columns.checksB` and `exposedB` compare pairs of template entries: `nodupB`, `bridgeB`
-and `occB` are quadratic in the template size, and their `Int` comparisons dominated the
+`Tile.Construction.Seed.Columns.checksB` and `exposedB` compare pairs of template entries: `nodupB`,
+`bridgeB` and `occB` are quadratic in the template size, and their `Int` comparisons dominated the
 kernel cost of the instances (9 GiB for `bridgeB`, 5.6 GiB for `nodupB`, 11 GiB for `exposedB`).
 This module replaces those three parts by one pass over numeric keys: a bit mask of the
 occupied cells (entries of a template lie in a fixed window of coordinates, where the key is

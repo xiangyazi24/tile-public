@@ -24,14 +24,22 @@ set_option autoImplicit false
 namespace Tile.Construction.Progress.CaseEntrySf
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
 open Tile.Construction.Encoding.SideEncoder
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Progress.CaseEntry Tile.Construction.Progress.CaseHeadNoClaim
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Progress.CaseEntry
+open Tile.Construction.Progress.CaseHeadNoClaim
 noncomputable section
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
   {hseed : code.seed.length = 1}
 abbrev sfW : Nat := (Tile.Construction.Model.Scale.widths code.tiles.length).1
@@ -41,24 +49,28 @@ retains the complete option path of all preceding columns. -/
 structure SfPlan (c : ReceiverContext code) where
   p : Nat
   s : Fin 4
-  hEnc : Tile.Construction.Select.Payload.Encodes code hcode (sfW (code := code)) c.original.bits p s
+  hEnc : Tile.Construction.Select.Payload.Encodes code hcode (sfW (code := code)) c.original.bits p
+      s
   jf : Fin code.tiles.length
   isF : markAt code hcode (Tile.Construction.Select.CarriedWordSelection.recTile code p hEnc.1)
     (Tile.Construction.Select.CarriedWordSelection.segDir s) jf = Mark.f
   take : SelectStationRole
   take_role : ScriptRole hcode hseed c take
   take_isTake : take.IsTake
-  take_column : take.column.val = Tile.Construction.Select.Sites.siteBit code.tiles.length (sfW (code := code))
+  take_column : take.column.val = Tile.Construction.Select.Sites.siteBit code.tiles.length
+      (sfW (code := code))
     (Tile.Construction.Select.PrefixStations.bindingSite code.tiles.length p s jf.val)
   /-- At the final binder every installed current option emits TAKE. -/
-  take_all_named : ∀ r ∈ (Tile.Construction.Passes.Out.OutgoingSource.cbpData take.side take.odd).rows,
+  take_all_named : ∀ r ∈ (Tile.Construction.Passes.Out.OutgoingSource.cbpData take.side
+      take.odd).rows,
     r.s = take.trace.state → r.b = false →
     Tile.Construction.Select.PrefixEffect.namedTakeB r.s r.b r.bp r.t = true
 
 /-- The installed even SELECT realizes the final binder's TAKE from the encoded input. -/
 theorem SfPlan.nonempty_of_input_f (c : ReceiverContext code)
     (p : Nat) (s : Fin 4)
-    (hEnc : Tile.Construction.Select.Payload.Encodes code hcode (sfW (code := code)) c.original.bits p s)
+    (hEnc : Tile.Construction.Select.Payload.Encodes code hcode (sfW (code := code)) c.original.bits
+        p s)
     (jf : Fin code.tiles.length)
     (hf : markAt code hcode (Tile.Construction.Select.CarriedWordSelection.recTile code p hEnc.1)
       (Tile.Construction.Select.CarriedWordSelection.segDir s) jf = Mark.f) :
@@ -74,7 +86,8 @@ theorem prefixColumn_exists (role : SelectStationRole) (j : Nat) (hj : j < role.
         ⟨j, lt_trans hj role.column.isLt⟩,
       tr.writtenPrefix = role.trace.writtenPrefix.take j ∧
       role.trace.writtenPrefix[j]? = some tr.row.bp ∧
-      4 ≤ (Tile.Construction.Passes.Out.OutgoingSource.cbpData role.side role.odd).keyOf tr.state := by
+      4 ≤ (Tile.Construction.Passes.Out.OutgoingSource.cbpData role.side role.odd).keyOf
+          tr.state := by
   have hjl : j < role.word.bits.length := lt_trans hj role.column.isLt
   have htake : role.word.bits.take role.column.val =
       role.word.bits.take j ++
@@ -161,7 +174,8 @@ def rolesThroughTake (take : SelectStationRole) : List SelectStationRole :=
   (List.finRange take.column.val).flatMap (priorColumnRoles take) ++
     currentColumnRoles take
 
-theorem rolesThroughTake_scriptRole {c : ReceiverContext code} (P : SfPlan (hcode := hcode) (hseed := hseed) c) :
+theorem rolesThroughTake_scriptRole {c : ReceiverContext code}
+    (P : SfPlan (hcode := hcode) (hseed := hseed) c) :
     ∀ r ∈ rolesThroughTake P.take, ScriptRole hcode hseed c r := by
   intro r hr
   rcases List.mem_append.mp hr with hr | hr
@@ -171,7 +185,8 @@ theorem rolesThroughTake_scriptRole {c : ReceiverContext code} (P : SfPlan (hcod
   · obtain ⟨i,hi,rfl⟩ := List.mem_map.mp hr
     simpa only [ScriptRole, currentStation] using P.take_role
 
-theorem take_mem_rolesThroughTake {c : ReceiverContext code} (P : SfPlan (hcode := hcode) (hseed := hseed) c) :
+theorem take_mem_rolesThroughTake {c : ReceiverContext code}
+    (P : SfPlan (hcode := hcode) (hseed := hseed) c) :
     P.take ∈ rolesThroughTake P.take := by
   apply List.mem_append_right
   apply List.mem_map.mpr
@@ -179,11 +194,13 @@ theorem take_mem_rolesThroughTake {c : ReceiverContext code} (P : SfPlan (hcode 
   cases P.take
   rfl
 
-theorem pass_mem_rolesThroughTake {c : ReceiverContext code} (P : SfPlan (hcode := hcode) (hseed := hseed) c)
+theorem pass_mem_rolesThroughTake {c : ReceiverContext code}
+    (P : SfPlan (hcode := hcode) (hseed := hseed) c)
     (k : Nat)
     (hk : k < Tile.Construction.Select.PrefixStations.bindingSite
       code.tiles.length P.p P.s P.jf.val)
-    (hlt : Tile.Construction.Select.Sites.siteBit code.tiles.length (sfW (code := code)) k < P.take.column.val)
+    (hlt : Tile.Construction.Select.Sites.siteBit code.tiles.length (sfW (code := code)) k <
+        P.take.column.val)
     (h8 : 8 < ((Tile.Construction.Passes.Out.OutgoingSource.cbpData P.take.side P.take.odd).slots
       (prefixColumn P.take _ hlt).row.b
       (prefixColumn P.take _ hlt).row.bp).length) :
@@ -226,9 +243,11 @@ theorem deep_sf (c : ReceiverContext code) (r : SelectStationRole)
 /-- Every prospective station tile belongs to the repaired installed stock. -/
 theorem station_mem_stock (r : SelectStationRole) :
     r.tile ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock := by
-  change Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex r.side)
+  change Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+      r.side)
     (GlueLift.liftTile (fun l => Tile.Construction.Family.SelectSpelling.spell r.side (r.odd,l))
-      ((Tile.Construction.Passes.Out.OutgoingSource.cbpData r.side r.odd).tile r.station.sourceSlot.2.1
+      ((Tile.Construction.Passes.Out.OutgoingSource.cbpData r.side r.odd).tile
+          r.station.sourceSlot.2.1
         r.trace.row)) ∈ _
   rw [Tile.Construction.Passes.Cbp.Stock.render_eq]
   apply Tile.Construction.Passes.Cbp.Stock.render_mem_star r.side r.odd
@@ -383,7 +402,8 @@ theorem columnTrace_join (take : SelectStationRole) (hodd : take.odd = false)
 /-- The full placed station list at any retained column. -/
 def columnMoves (take : SelectStationRole) (j : Fin (take.column.val+1)) :
     List Tile.Construction.Intake.DeliveryLinks.Move :=
-  Tile.Construction.Passes.Cbp.StationLinks.stationMoves take.side take.odd take.frame take.word.bits.length j.val
+  Tile.Construction.Passes.Cbp.StationLinks.stationMoves take.side take.odd take.frame
+      take.word.bits.length j.val
     (columnTrace take j.val (Nat.lt_succ_iff.mp j.isLt)).row
 
 /-- Every retained column is nonempty, by the installed launch slot. -/
@@ -403,22 +423,26 @@ theorem columnMoves_pos (take : SelectStationRole) (j : Fin (take.column.val+1))
 
 /-- All full columns through the final TAKE form one serial chain. -/
 theorem fullColumns_serial (take : SelectStationRole) (hodd : take.odd = false) :
-    Tile.Construction.Intake.DeliveryLinks.Serial ((List.finRange (take.column.val+1)).flatMap (columnMoves take)) := by
+    Tile.Construction.Intake.DeliveryLinks.Serial ((List.finRange (take.column.val+1)).flatMap
+        (columnMoves take)) := by
   refine (Tile.Construction.Passes.Fup.Links.serial_flatMap_succ take.column.val (columnMoves take)
-    (fun j => Tile.Construction.Passes.Cbp.StationLinks.station_serial take.side take.odd take.frame take.frame_eq
+    (fun j => Tile.Construction.Passes.Cbp.StationLinks.station_serial take.side take.odd take.frame
+        take.frame_eq
       take.word.bits.length j.val _)
     (fun j => List.ne_nil_of_length_pos (columnMoves_pos take j)) ?_).1
   intro j a b ha hb
   have h₁ := columnMoves_pos take j.castSucc
   have h₂ := columnMoves_pos take j.succ
-  have hg₁ : (columnMoves take j.castSucc)[(columnMoves take j.castSucc).length-1]'(by omega) = a := by
+  have hg₁ : (columnMoves take j.castSucc)[(columnMoves take j.castSucc).length-1]'(by omega) =
+      a := by
     rw [List.getLast?_eq_getElem?, List.getElem?_eq_getElem (by omega)] at ha
     exact Option.some.inj ha
   have hg₂ : (columnMoves take j.succ)[0]'h₂ = b := by
     rw [List.head?_eq_getElem?, List.getElem?_eq_getElem h₂] at hb
     exact Option.some.inj hb
   rw [← hg₁, ← hg₂]
-  exact Tile.Construction.Passes.Cbp.StationLinks.column_seam take.side take.odd take.frame take.frame_eq
+  exact Tile.Construction.Passes.Cbp.StationLinks.column_seam take.side take.odd take.frame
+      take.frame_eq
     take.word.bits.length j.val (lt_of_le_of_lt (Nat.succ_le_iff.mpr j.isLt) take.column.isLt)
     _ _ (columnTrace_join take hodd j.val j.isLt) h₁ h₂
 
@@ -449,22 +473,30 @@ theorem entryScript_priorColumn (take : SelectStationRole) (j : Fin take.column.
   let tr := prefixColumn take j.val j.isLt
   let f := fun slot : Tile.Construction.Select.Select.Slot =>
     (take.frame.place (Position.translate
-        (Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin take.side take.odd take.word.bits.length j.val)
+        (Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin take.side take.odd
+            take.word.bits.length j.val)
         slot.1),
-      Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex take.side)
-        (GlueLift.liftTile (fun l => Tile.Construction.Family.SelectSpelling.spell take.side (take.odd,l))
-          ((Tile.Construction.Passes.Out.OutgoingSource.cbpData take.side take.odd).tile slot.2.1 tr.row)))
+      Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+          take.side)
+        (GlueLift.liftTile (fun l => Tile.Construction.Family.SelectSpelling.spell take.side
+            (take.odd,l))
+          ((Tile.Construction.Passes.Out.OutgoingSource.cbpData take.side take.odd).tile slot.2.1
+              tr.row)))
   have he := map_finRange_get
-    ((Tile.Construction.Passes.Out.OutgoingSource.cbpData take.side take.odd).slots tr.row.b tr.row.bp) f
+    ((Tile.Construction.Passes.Out.OutgoingSource.cbpData take.side take.odd).slots tr.row.b
+        tr.row.bp) f
   calc
     entryScript (priorColumnRoles take j) =
-        (List.finRange ((Tile.Construction.Passes.Out.OutgoingSource.cbpData take.side take.odd).slots
+        (List.finRange ((Tile.Construction.Passes.Out.OutgoingSource.cbpData take.side
+            take.odd).slots
           tr.row.b tr.row.bp).length).map (fun i => f
-            (((Tile.Construction.Passes.Out.OutgoingSource.cbpData take.side take.odd).slots tr.row.b tr.row.bp).get i)) := by
+            (((Tile.Construction.Passes.Out.OutgoingSource.cbpData take.side take.odd).slots
+                tr.row.b tr.row.bp).get i)) := by
       unfold entryScript priorColumnRoles
       rw [List.map_map]
       rfl
-    _ = ((Tile.Construction.Passes.Out.OutgoingSource.cbpData take.side take.odd).slots tr.row.b tr.row.bp).map f := he
+    _ = ((Tile.Construction.Passes.Out.OutgoingSource.cbpData take.side take.odd).slots tr.row.b
+        tr.row.bp).map f := he
     _ = columnMoves take j.castSucc := by
       unfold columnMoves
       simp only [Fin.val_castSucc]
@@ -477,13 +509,18 @@ theorem entryScript_currentColumn (take : SelectStationRole) :
       (columnMoves take (Fin.last take.column.val)).take (take.slot.val+1) := by
   let f := fun slot : Tile.Construction.Select.Select.Slot =>
     (take.frame.place (Position.translate
-        (Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin take.side take.odd take.word.bits.length
+        (Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin take.side take.odd
+            take.word.bits.length
           take.column.val) slot.1),
-      Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex take.side)
-        (GlueLift.liftTile (fun l => Tile.Construction.Family.SelectSpelling.spell take.side (take.odd,l))
-          ((Tile.Construction.Passes.Out.OutgoingSource.cbpData take.side take.odd).tile slot.2.1 take.trace.row)))
+      Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+          take.side)
+        (GlueLift.liftTile (fun l => Tile.Construction.Family.SelectSpelling.spell take.side
+            (take.odd,l))
+          ((Tile.Construction.Passes.Out.OutgoingSource.cbpData take.side take.odd).tile slot.2.1
+              take.trace.row)))
   have he := map_finRange_take
-    ((Tile.Construction.Passes.Out.OutgoingSource.cbpData take.side take.odd).slots take.trace.row.b take.trace.row.bp)
+    ((Tile.Construction.Passes.Out.OutgoingSource.cbpData take.side take.odd).slots take.trace.row.b
+        take.trace.row.bp)
     f (take.slot.val+1) (Nat.succ_le_iff.mpr take.slot.isLt)
   calc
     entryScript (currentColumnRoles take) =
@@ -533,7 +570,8 @@ theorem rolesThroughTake_serial (take : SelectStationRole) (hodd : take.odd = fa
 
 /-- At simulator temperature one a serial chain supplies all nonfirst script parents. -/
 theorem scriptParent_of_serial (script : List Tile.Construction.Intake.DeliveryLinks.Move)
-    (hs : Tile.Construction.Intake.DeliveryLinks.Serial script) (i : Fin script.length) (hi : 0 < i.val) :
+    (hs : Tile.Construction.Intake.DeliveryLinks.Serial script) (i : Fin script.length)
+        (hi : 0 < i.val) :
     Tile.Construction.Progress.FirstMissing.ScriptParent (simulator code hcode hseed) script i := by
   have hp : i.val-1+1 = i.val := Nat.sub_add_cancel hi
   have hlt : i.val-1 < i.val := Nat.sub_lt hi Nat.zero_lt_one
@@ -541,7 +579,8 @@ theorem scriptParent_of_serial (script : List Tile.Construction.Intake.DeliveryL
   obtain ⟨e,he,hbond⟩ := hs (i.val-1) hslt
   refine ⟨e,⟨i.val-1,lt_trans hlt i.isLt⟩,hlt,?_,?_⟩
   · simpa only [List.get_eq_getElem, hp] using he.symm
-  · rw [Tile.Construction.Platform.Construction.simulator_temperature, Tile.Construction.Platform.Construction.simulator_glue]
+  · rw [Tile.Construction.Platform.Construction.simulator_temperature,
+      Tile.Construction.Platform.Construction.simulator_glue]
     simpa only [List.get_eq_getElem, hp] using (Nat.succ_le_iff.mpr hbond)
 
 /-- Every CaseEntry context has the final-binder plan, from its actual HEAD. -/
@@ -571,7 +610,8 @@ theorem entryScript_sf : EntryScript code hcode hseed
 
 theorem passStation_facts (context : ReceiverContext code) (take : SelectStationRole)
     (hrole : Tile.Construction.Progress.CaseEntry.ScriptRole hcode hseed context take)
-    (j : Nat) (hlt : Tile.Construction.Select.Sites.siteBit code.tiles.length (Tile.Construction.Model.Scale.widths code.tiles.length).1 j <
+    (j : Nat) (hlt : Tile.Construction.Select.Sites.siteBit code.tiles.length
+        (Tile.Construction.Model.Scale.widths code.tiles.length).1 j <
       take.column.val)
     (hb : (prefixColumn take _ hlt).row.b = false) (hbp : (prefixColumn take _ hlt).row.bp = false)
     (h8 : 8 < ((Tile.Construction.Passes.Out.OutgoingSource.cbpData take.side take.odd).slots
@@ -580,7 +620,8 @@ theorem passStation_facts (context : ReceiverContext code) (take : SelectStation
         Blocks.cellOf (Tile.Construction.Model.Repr.blockScale code.tiles.length)
           (Tile.Construction.Encoding.GridLayout.slice.embed context.receiver)
           (Tile.Construction.Select.Sites.station code.tiles.length (2 + context.side) j) ∧
-      (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).IsPass (2 + context.side) j
+      (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).IsPass
+          (2 + context.side) j
         (prefixStation take _ hlt ⟨8, h8⟩).tile := by
   obtain ⟨hw, hs, hodd, hframe⟩ := hrole
   set r := prefixStation take _ hlt ⟨8, h8⟩ with hr
@@ -589,11 +630,13 @@ theorem passStation_facts (context : ReceiverContext code) (take : SelectStation
   have hbp' : r.trace.row.bp = false := hbp
   have hslot : r.slot.val = 8 := rfl
   have hloc := Tile.Construction.Invariant.StationCell.commit_slot_eight r hodd' hb' hslot
-  have hlenw : take.word.bits.length = Tile.Construction.Model.Scale.wordLengthR5 code.tiles.length := by
+  have hlenw : take.word.bits.length = Tile.Construction.Model.Scale.wordLengthR5
+      code.tiles.length := by
     rw [hw]; exact Tile.Construction.Invariant.FirstDecodeChronology.selectWord_length context
   have hm : r.column.val < Tile.Construction.Model.Scale.wordLengthR5 code.tiles.length := by
     rw [← hlenw]; exact lt_trans hlt take.column.isLt
-  have hpos := Tile.Construction.Invariant.StationCell.commit_position hcode hseed context r hframe hloc hm
+  have hpos := Tile.Construction.Invariant.StationCell.commit_position hcode hseed context r hframe
+      hloc hm
   refine ⟨hpos, ?_⟩
   rw [Tile.Construction.Platform.Construction.pass_iff]
   have hside : r.side = Tile.Construction.Seed.MacroSeedLane.sideIdx (2 + context.side) := by
@@ -607,14 +650,19 @@ a receiver context whose input encodes a SELECT row, an even TAKE station of its
 SELECT at site `k` with positional candidate `t`, and any raw assembly holding the claim,
 the TAKE tile and the PASS tiles of every earlier site: the receiver decodes to `t`. -/
 theorem take_decodes_exact (context : ReceiverContext code) {p : Nat} {s : Fin 4}
-    (hEnc : Tile.Construction.Select.Payload.Encodes code hcode (Tile.Construction.Model.Scale.widths code.tiles.length).1
+    (hEnc : Tile.Construction.Select.Payload.Encodes code hcode
+        (Tile.Construction.Model.Scale.widths code.tiles.length).1
       context.original.bits p s)
-    (take : SelectStationRole) (hrole : Tile.Construction.Progress.CaseEntry.ScriptRole hcode hseed context take)
-    (htake : take.IsTake) (k : Nat) (hk : k < Tile.Construction.Select.Sites.siteCount code.tiles.length)
+    (take : SelectStationRole) (hrole : Tile.Construction.Progress.CaseEntry.ScriptRole hcode hseed
+        context take)
+    (htake : take.IsTake) (k : Nat) (hk : k < Tile.Construction.Select.Sites.siteCount
+        code.tiles.length)
     (hcol : take.column.val =
-      Tile.Construction.Select.Sites.siteBit code.tiles.length (Tile.Construction.Model.Scale.widths code.tiles.length).1 k)
+      Tile.Construction.Select.Sites.siteBit code.tiles.length
+          (Tile.Construction.Model.Scale.widths code.tiles.length).1 k)
     (t : TileType 2 (GluePort code.Label))
-    (hcand : Tile.Construction.Select.Sites.cand code code.tiles.length (2 + context.side) k = some t)
+    (hcand : Tile.Construction.Select.Sites.cand code code.tiles.length (2 + context.side) k =
+        some t)
     (X : RawAssembly 3 (GluePort String))
     (hclaim : X (context.centre hcode hseed) = some context.claimTile)
     (htakeX : X take.position = some take.tile)
@@ -624,11 +672,13 @@ theorem take_decodes_exact (context : ReceiverContext code) {p : Nat} {s : Fin 4
         (prefixColumn take _ hlt).row.b (prefixColumn take _ hlt).row.bp).length),
       X (prefixStation take _ hlt ⟨8, h8⟩).position =
         some (prefixStation take _ hlt ⟨8, h8⟩).tile) :
-    (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice X context.receiver =
+    (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice X
+        context.receiver =
       some t := by
   have hrole' := hrole
   obtain ⟨hw, hs, hodd, hframe⟩ := hrole'
-  have hsideIdx : take.side = Tile.Construction.Seed.MacroSeedLane.sideIdx (2 + context.side) := by rw [hs]; rfl
+  have hsideIdx : take.side = Tile.Construction.Seed.MacroSeedLane.sideIdx (2 + context.side) := by
+      rw [hs]; rfl
   change (Tile.Construction.Platform.Construction.layout code hcode hseed 0 []).decode
     (Blocks.extract (Tile.Construction.Model.Repr.blockScale code.tiles.length) X
       (Tile.Construction.Encoding.GridLayout.slice.embed context.receiver)) = some t
@@ -637,16 +687,20 @@ theorem take_decodes_exact (context : ReceiverContext code) {p : Nat} {s : Fin 4
   apply Tile.Construction.Native.CommitDecoder.CommitLayout.decode_commit _ (τ := context.claimTile)
     (d := 2 + context.side) (k := k)
   · rw [Blocks.extract_apply, Tile.Construction.Invariant.RootOwnership.layout_center,
-      ← Tile.Construction.Intake.ReceiverCube.context_centre (hcode := hcode) (hseed := hseed) context]
+      ← Tile.Construction.Intake.ReceiverCube.context_centre (hcode := hcode) (hseed := hseed)
+          context]
     exact hclaim
   · rw [Tile.Construction.Take.Decode.layout_seedOf]
-    change Tile.Construction.Native.CommonSeedSourceDecoder.sourceSeedOf code hseed context.claimTile = none
+    change Tile.Construction.Native.CommonSeedSourceDecoder.sourceSeedOf code hseed
+        context.claimTile = none
     unfold Tile.Construction.Native.CommonSeedSourceDecoder.sourceSeedOf
     rw [if_neg hns.ne_sourceCentre]
   · exact Tile.Construction.Take.Decode.claim_sideOf context
-  · refine ⟨by rw [Tile.Construction.Invariant.RootOwnership.layout_entryCount]; exact hk, ⟨take.tile, ?_, ?_⟩, ?_⟩
+  · refine ⟨by rw [Tile.Construction.Invariant.RootOwnership.layout_entryCount]; exact hk,
+      ⟨take.tile, ?_, ?_⟩, ?_⟩
     · rw [Blocks.extract_apply, Tile.Construction.Invariant.RootOwnership.layout_station,
-        ← Tile.Construction.Take.Address.take_position hcode hseed context take hodd hframe htake k hk hcol]
+        ← Tile.Construction.Take.Address.take_position hcode hseed context take hodd hframe htake k
+            hk hcol]
       exact htakeX
     · rw [Tile.Construction.Platform.Construction.take_iff, ← hsideIdx]
       exact Tile.Construction.Take.Decode.take_tile_prime take hodd htake k
@@ -662,7 +716,8 @@ theorem take_decodes_exact (context : ReceiverContext code) {p : Nat} {s : Fin 4
         have hold := Tile.Construction.Select.PrefixStations.prefixColumn_bp take _ hlt
         rw [hbpOld] at hold
         exact Option.some.inj (hnew.symm.trans hold)
-      have h8 := Tile.Construction.Select.PrefixStations.slot_eight_lt take.side take.odd _ (prefixColumn take _ hlt).row.bp hodd hb
+      have h8 := Tile.Construction.Select.PrefixStations.slot_eight_lt take.side take.odd _
+          (prefixColumn take _ hlt).row.bp hodd hb
       obtain ⟨hpos, hpass⟩ := passStation_facts context take hrole j hlt hb hbp h8
       refine ⟨_, ?_, hpass⟩
       rw [Blocks.extract_apply, Tile.Construction.Invariant.RootOwnership.layout_station, ← hpos]
@@ -696,8 +751,10 @@ theorem scriptForcesDecode_sf :
     exact hall _ (List.mem_map.mpr ⟨P.take, take_mem_rolesThroughTake P, rfl⟩)
 
   have hpassX : ∀ j, j < k →
-      ∀ (hlt : Tile.Construction.Select.Sites.siteBit code.tiles.length (sfW (code := code)) j < P.take.column.val)
-        (h8 : 8 < ((Tile.Construction.Passes.Out.OutgoingSource.cbpData P.take.side P.take.odd).slots
+      ∀ (hlt : Tile.Construction.Select.Sites.siteBit code.tiles.length (sfW (code := code)) j <
+          P.take.column.val)
+        (h8 : 8 < ((Tile.Construction.Passes.Out.OutgoingSource.cbpData P.take.side
+            P.take.odd).slots
           (prefixColumn P.take _ hlt).row.b
           (prefixColumn P.take _ hlt).row.bp).length),
         X (prefixStation P.take _ hlt ⟨8,h8⟩).position =

@@ -193,7 +193,8 @@ theorem template_array_shape {odd : Bool} {n : Nat}
     (t : LocatedTree (Template odd) 0 n) {i : Nat} {value : Nat × Bool × String}
     (h : (t.render Template.render).toList.toArray[i]? = some value) :
     TemplateShape odd i value := by
-  simpa only [Nat.zero_add] using LocatedTree.array_lookup_property Template.render (TemplateShape odd)
+  simpa only [Nat.zero_add] using LocatedTree.array_lookup_property Template.render
+      (TemplateShape odd)
     (fun _ d => d.shape) t h
 
 /-- Namespace preservation also applies directly to the public arrays. -/

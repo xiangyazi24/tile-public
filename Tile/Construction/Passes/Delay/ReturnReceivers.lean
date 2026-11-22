@@ -407,7 +407,9 @@ theorem terminal_returnHead_localStep_parity (S : System 3 Label)
     have hq : (lastTerminal μ p s b).1 =
         pos 2 (sourceStoreY (delta s b).1 + 1) 0 := by
       cases p <;> simp [lastTerminal,penultimateTerminal,
-        Tile.Construction.Passes.Delay.TerminalIndexed.terminalMove,Tile.Construction.Passes.Delay.TerminalIndexed.terminalCount,terminalMoves,evenTerminal,oddTerminal,
+        Tile.Construction.Passes.Delay.TerminalIndexed.terminalMove,
+            Tile.Construction.Passes.Delay.TerminalIndexed.terminalCount,terminalMoves,evenTerminal,
+            oddTerminal,
         patchMove,northShift,pos]
     change nbr (lastTerminal μ p s b).1 xp = _
     rw [hq]
@@ -418,7 +420,9 @@ theorem terminal_returnHead_localStep_parity (S : System 3 Label)
   · have hface : (lastTerminal μ p s b).2 xp =
         some (.north μ (.returnPath (transitionOf p s b) 0)) := by
       cases p <;> simp [lastTerminal,penultimateTerminal,
-        Tile.Construction.Passes.Delay.TerminalIndexed.terminalMove,Tile.Construction.Passes.Delay.TerminalIndexed.terminalCount,terminalMoves,evenTerminal,oddTerminal,
+        Tile.Construction.Passes.Delay.TerminalIndexed.terminalMove,
+            Tile.Construction.Passes.Delay.TerminalIndexed.terminalCount,terminalMoves,evenTerminal,
+            oddTerminal,
         patchMove,changedStoreTile,tile2,xp,zp,storeX,pos]
     have hop : xp.opposite = xm := by decide
     simp only [indexedIncoming,hface,hpositive,↓reduceIte,hop]
@@ -437,12 +441,16 @@ theorem terminal_returnHead_localStep_parity (S : System 3 Label)
         have hq5 : (lastTerminal μ p s b).1 =
             pos 2 (sourceStoreY (delta s b).1 + 1) 0 := by
           cases p <;> simp [lastTerminal,penultimateTerminal,
-        Tile.Construction.Passes.Delay.TerminalIndexed.terminalMove,Tile.Construction.Passes.Delay.TerminalIndexed.terminalCount,terminalMoves,evenTerminal,oddTerminal,
+        Tile.Construction.Passes.Delay.TerminalIndexed.terminalMove,
+            Tile.Construction.Passes.Delay.TerminalIndexed.terminalCount,terminalMoves,evenTerminal,
+            oddTerminal,
             patchMove,northShift,pos]
         have hq4 : (penultimateTerminal μ p s b).1 =
             pos 2 (sourceStoreY (delta s b).1 + 1) 1 := by
           cases p <;> simp [lastTerminal,penultimateTerminal,
-        Tile.Construction.Passes.Delay.TerminalIndexed.terminalMove,Tile.Construction.Passes.Delay.TerminalIndexed.terminalCount,terminalMoves,evenTerminal,oddTerminal,
+        Tile.Construction.Passes.Delay.TerminalIndexed.terminalMove,
+            Tile.Construction.Passes.Delay.TerminalIndexed.terminalCount,terminalMoves,evenTerminal,
+            oddTerminal,
             patchMove,northShift,pos]
         rw [hq5,hq4]
         ext k
@@ -454,7 +462,8 @@ theorem terminal_returnHead_localStep_parity (S : System 3 Label)
     · right
       have hxp : d ≠ xp := by simpa only using hne
       cases p <;> simp [indexedIncoming,lastTerminal,penultimateTerminal,
-        Tile.Construction.Passes.Delay.TerminalIndexed.terminalMove,Tile.Construction.Passes.Delay.TerminalIndexed.terminalCount,terminalMoves,
+        Tile.Construction.Passes.Delay.TerminalIndexed.terminalMove,
+            Tile.Construction.Passes.Delay.TerminalIndexed.terminalCount,terminalMoves,
         evenTerminal,oddTerminal,patchMove,changedStoreTile,tile2,hzp,hxp,
         storeX,pos]
 

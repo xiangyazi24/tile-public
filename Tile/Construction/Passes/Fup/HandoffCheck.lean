@@ -68,9 +68,9 @@ parities.  This is where the corrected generator (`relabel_route` now sets the
 last head tile's `zp` to the next pass's launch label, as `lift.keyed_route`
 does) is used: the last head tile's `zp` face has exactly the next launch
 tile as receiver.  Pass `0` is proved from the generator
-(`Tile.Construction.Passes.Fup.TemplateTables.handoff_route0`: the head's walk, and the receiver of its last face from
-the pass relabelling and the pinned numbering; no receiver bucket is read); the passes
-`1..7` are pass `0` with their rows shifted (`Tile.Construction.Passes.Fup.RouteShift`).
+(`Tile.Construction.Passes.Fup.TemplateTables.handoff_route0`: the head's walk, and the receiver of
+its last face from the pass relabelling and the pinned numbering; no receiver bucket is read); the
+passes `1..7` are pass `0` with their rows shifted (`Tile.Construction.Passes.Fup.RouteShift`).
 -/
 
 set_option autoImplicit false
@@ -85,7 +85,8 @@ open Tile.Construction.Passes.Fup.SeamTables
 open Tile.Construction.Passes.Fup.RouteShift
 
 /-- The pass-`0` handoff facts (cells, blank or blocked faces, the launch label), both parities. -/
-theorem handoffFacts : ∀ p : Bool, Tile.Construction.Passes.Fup.TemplateTables.handoffB p = true := by
+theorem handoffFacts : ∀ p : Bool, Tile.Construction.Passes.Fup.TemplateTables.handoffB p =
+    true := by
   decide +kernel
 
 private theorem head0 (p : Bool) :

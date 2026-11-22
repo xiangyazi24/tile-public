@@ -57,7 +57,8 @@ def sideZeroFork (t : PhysicalTile 3 String) : PhysicalTile 3 String :=
 
 /-- A small semantic fork family; duplicate source indices quotient by their
 six physical faces through `Family.stock`. -/
-def forkReplacement (F : Tile.Construction.Family.Family String) : Tile.Construction.Family.Family String :=
+def forkReplacement (F : Tile.Construction.Family.Family String) :
+    Tile.Construction.Family.Family String :=
   (F.restrict fun i => terminalFork (F.gen i) = true).map sideZeroFork
 
 end Tile.Construction.Prefix.InventoryRepair

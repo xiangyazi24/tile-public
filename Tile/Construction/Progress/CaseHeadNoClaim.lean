@@ -47,16 +47,24 @@ CaseHeadNoClaim
 set_option autoImplicit false
 namespace Tile.Construction.Progress.CaseHeadNoClaim
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Progress.FiniteEnvelope Tile.Construction.Progress.OwnerDescent
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Progress.FiniteEnvelope
+open Tile.Construction.Progress.OwnerDescent
 open Tile.Construction.Progress.ReceiverIdentity Tile.Construction.Invariant.RootOwnership
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
@@ -158,14 +166,16 @@ def Setting (code : CanonicalTargetCode 2) (hcode : code.Valid) (hseed : code.se
       (c : ReceiverContext code) (role : ReceiverRole hcode hseed c),
       (ancestry.registration child).source = .receiver c role →
       ¬ClaimPresent ancestry c.receiver → ¬SelectPresent ancestry c.receiver →
-      (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice st.1 c.receiver = none →
+      (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice st.1
+          c.receiver = none →
       P st placements run raw ancestry c
 
 /-- OPEN, static (CP3 §§3–7): every `I(c)` tile is an installed full tile. -/
 def IntakeStock (code : CanonicalTargetCode 2) (hcode : code.Valid)
     (hseed : code.seed.length = 1) : Prop :=
   Setting code hcode hseed fun _ _ _ _ _ c =>
-    ∀ a ∈ intakeScript hcode hseed c, a.2 ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock
+    ∀ a ∈ intakeScript hcode hseed c, a.2 ∈
+        Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock
 
 /-- OPEN, static: one prescribed full tile per `I(c)` site (equal sites of
 two entries, e.g. a shared LO occurrence, carry equal tiles). -/
@@ -250,8 +260,10 @@ theorem claimPresent_of_retCd {source : (simulator code hcode hseed).State}
   exact ⟨a,context,ha,hy⟩
 
 theorem embed_eq_of_cube {n : ℕ} {p : Position 3} {a b : Position 2}
-    (ha : Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale n) p = Tile.Construction.Encoding.GridLayout.slice.embed a)
-    (hb : Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale n) p = Tile.Construction.Encoding.GridLayout.slice.embed b) : a = b :=
+    (ha : Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale n) p =
+        Tile.Construction.Encoding.GridLayout.slice.embed a)
+    (hb : Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale n) p =
+        Tile.Construction.Encoding.GridLayout.slice.embed b) : a = b :=
   embed_injective (ha.symm.trans hb)
 
 /-- **Case §2.2** from its residuals. -/
@@ -263,19 +275,29 @@ theorem caseHeadNoClaim_of (h1 : code.temperature = 1)
     (seedR : SeedIntake code hcode hseed) (exportR : ForeignExportIntake code hcode hseed) :
     CaseHeadNoClaim code hcode hseed := by
   classical
-  intro st placements run raw ancestry materials y t hdemand ⟨⟨child,c,role,hreg,hy⟩,hnoclaim,hnosel⟩
+  intro st placements run raw ancestry materials y t hdemand
+      ⟨⟨child,c,role,hreg,hy⟩,hnoclaim,hnosel⟩
   subst hy
-  have hund : (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice st.1
+  have hund : (representation code hcode hseed).represented
+      Tile.Construction.Encoding.GridLayout.slice st.1
       c.receiver = none :=
-    (Tile.Construction.Progress.DemandSupport.demand_support _ _ _ (by rw [CanonicalTargetCode.system_temperature]; exact h1)
+    (Tile.Construction.Progress.DemandSupport.demand_support _ _ _
+        (by rw [CanonicalTargetCode.system_temperature]; exact h1)
       hdemand).2.1
-  have hstock := stock st placements run raw ancestry materials child c role hreg hnoclaim hnosel hund
-  have hfun := functional st placements run raw ancestry materials child c role hreg hnoclaim hnosel hund
-  have hclaimSite := claimSite st placements run raw ancestry materials child c role hreg hnoclaim hnosel hund
-  have hpar := parents st placements run raw ancestry materials child c role hreg hnoclaim hnosel hund
-  have hsides := sides st placements run raw ancestry materials child c role hreg hnoclaim hnosel hund
-  have hseedR := seedR st placements run raw ancestry materials child c role hreg hnoclaim hnosel hund
-  have hexport := exportR st placements run raw ancestry materials child c role hreg hnoclaim hnosel hund
+  have hstock := stock st placements run raw ancestry materials child c role hreg hnoclaim hnosel
+      hund
+  have hfun := functional st placements run raw ancestry materials child c role hreg hnoclaim hnosel
+      hund
+  have hclaimSite := claimSite st placements run raw ancestry materials child c role hreg hnoclaim
+      hnosel hund
+  have hpar := parents st placements run raw ancestry materials child c role hreg hnoclaim hnosel
+      hund
+  have hsides := sides st placements run raw ancestry materials child c role hreg hnoclaim hnosel
+      hund
+  have hseedR := seedR st placements run raw ancestry materials child c role hreg hnoclaim hnosel
+      hund
+  have hexport := exportR st placements run raw ancestry materials child c role hreg hnoclaim hnosel
+      hund
   -- every intake site is in B(c.receiver)
   have hcubeR : ∀ r : ReceiverRole hcode hseed c,
       Blocks.blockIndex (Tile.Construction.Model.Repr.blockScale code.tiles.length) r.move.1 =
@@ -285,7 +307,8 @@ theorem caseHeadNoClaim_of (h1 : code.temperature = 1)
   have occupant : ∀ r ∈ intakeRoles hcode hseed c, ∀ τ, st.1 r.move.1 = some τ →
       τ = r.move.2 ∧ ¬IsClaim r := by
     intro r hr τ hτ
-    rcases final_seed_or_occurrence (SourceHistory.finite placements run) hτ with hsp | ⟨o,hpos,htile⟩
+    rcases final_seed_or_occurrence (SourceHistory.finite placements run) hτ with
+        hsp | ⟨o,hpos,htile⟩
     · rcases hseedR r hr with hn | ⟨hnc,hs⟩
       · rw [hn] at hsp; cases hsp
       · rw [hs] at hsp
@@ -304,7 +327,8 @@ theorem caseHeadNoClaim_of (h1 : code.temperature = 1)
           simp only [AuthSource.move] at this
           rw [this,hpos]
         have hrecv : c'.receiver = c.receiver :=
-          embed_eq_of_cube (hmv ▸ Tile.Construction.Intake.ReceiverCube.receiverCube c' r') (hcubeR r)
+          embed_eq_of_cube (hmv ▸ Tile.Construction.Intake.ReceiverCube.receiverCube c' r')
+              (hcubeR r)
         have hnotclaim : IsIntake r' ∧ ¬IsClaim r' := by
           by_contra hbad
           apply hnoclaim
@@ -356,7 +380,8 @@ theorem caseHeadNoClaim_of (h1 : code.temperature = 1)
           rw [htile] at ht
           exact ⟨ht,hnc⟩
   -- compatibility, the missing claim, and absent-entry parents
-  have hcompat : Tile.Construction.Progress.FirstMissing.Compatible st.1 (intakeScript hcode hseed c) := by
+  have hcompat : Tile.Construction.Progress.FirstMissing.Compatible st.1
+      (intakeScript hcode hseed c) := by
     intro a ha
     obtain ⟨r,hr,rfl⟩ := List.mem_map.mp ha
     rcases hval : st.1 r.move.1 with _ | τ
@@ -399,7 +424,8 @@ theorem caseHeadNoClaim_of (h1 : code.temperature = 1)
   have hlen : (intakeScript hcode hseed c).length = (intakeRoles hcode hseed c).length :=
     List.length_map _
   have hget : ∀ (i : Fin (intakeScript hcode hseed c).length),
-      (intakeScript hcode hseed c).get i = ((intakeRoles hcode hseed c).get (Fin.cast hlen i)).move := by
+      (intakeScript hcode hseed c).get i = ((intakeRoles hcode hseed c).get
+          (Fin.cast hlen i)).move := by
     intro i
     unfold intakeScript
     first
@@ -409,7 +435,8 @@ theorem caseHeadNoClaim_of (h1 : code.temperature = 1)
       | simp
   have hparent : ∀ i : Fin (intakeScript hcode hseed c).length,
       st.1 ((intakeScript hcode hseed c).get i).1 ≠ some ((intakeScript hcode hseed c).get i).2 →
-        Tile.Construction.Progress.FirstMissing.ParentAt (simulator code hcode hseed) st.1 (intakeScript hcode hseed c) i := by
+        Tile.Construction.Progress.FirstMissing.ParentAt (simulator code hcode hseed) st.1
+            (intakeScript hcode hseed c) i := by
     intro i hne
     rcases hpar (Fin.cast hlen i) with hh | ⟨e,j,hj,hpos,hbond⟩
     · rw [hget i] at hne

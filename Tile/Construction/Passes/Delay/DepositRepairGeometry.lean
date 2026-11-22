@@ -16,7 +16,8 @@ set_option autoImplicit false
 namespace Tile.Construction.Passes.Delay.DepositRepairGeometry
 open Tile.Construction.Passes.Delay.Control
 open Tile.Construction.Passes.Fan.StructuralGuide (Pt polyline axisSegment toward)
-open Tile.Construction.Passes.Delay.StructuralRouteGeometry (depositOffset excursionCorners cleanCorners)
+open Tile.Construction.Passes.Delay.StructuralRouteGeometry
+    (depositOffset excursionCorners cleanCorners)
 open Tile.Construction.Passes.Delay.PrefixGeometry
 open Tile.Construction.Passes.Delay.PrefixAdjacency
 
@@ -87,7 +88,8 @@ theorem final_nodup (v : Int) (hv : 1 ≤ v ∧ v ≤ 17) :
   simp only [translate]
   simp only [polyline, List.cons_append, List.drop_succ_cons, List.drop_zero, List.append_nil]
   simp only [List.nodup_cons, List.nodup_append', axisSegment_nodup,
-    List.mem_append, List.mem_cons, not_or, List.disjoint_append_right, List.disjoint_append_left, true_and]
+    List.mem_append, List.mem_cons, not_or, List.disjoint_append_right, List.disjoint_append_left,
+        true_and]
   repeat' constructor
   all_goals first
   | exact producer_ne_first
@@ -163,8 +165,10 @@ theorem continuing_first_nodup (bit : Bool) :
        simp only [InSegment, Prod.ext_iff] at hc hd <;> norm_num at * <;> omega)
 
 theorem producer_points_nodup (s : DState) (ph : Nat) (bit first final : Bool)
-    (hk : keyOf s = .deposit ph bit first final) : (producer :: points ph bit first final).Nodup := by
-  have hc := Tile.Construction.Passes.Delay.StageGeometry.keyOf_deposit_conditions s ph bit first final hk
+    (hk : keyOf s = .deposit ph bit first final) : (producer ::
+        points ph bit first final).Nodup := by
+  have hc := Tile.Construction.Passes.Delay.StageGeometry.keyOf_deposit_conditions s ph bit first
+      final hk
   rw [points, polyline_cleanCorners]
   cases final with
   | true => obtain ⟨rfl,rfl⟩ := hc.2.2.2 rfl
@@ -202,7 +206,8 @@ theorem pointPosition_injective :
   have hz := congrFun h 2
   rcases a with ⟨ax,ay,az⟩
   rcases b with ⟨bx,byy,bz⟩
-  simp [Tile.Construction.Passes.Delay.StageGeometry.pointPosition,Tile.Checker.TreeStock.pos] at hx hy hz
+  simp [Tile.Construction.Passes.Delay.StageGeometry.pointPosition,Tile.Checker.TreeStock.pos]
+      at hx hy hz
   exact Prod.ext hx (Prod.ext hy hz)
 
 /-- A simple unit walk never uses its incoming face as its outgoing face. -/
@@ -218,8 +223,10 @@ theorem three_faces_distinct (a b c : Pt) (hab : Adjacent a b)
     Tile.Construction.Passes.Delay.StageGeometry.pointPosition a =
         Tile.ATAM.nbr (Tile.Construction.Passes.Delay.StageGeometry.pointPosition b) (toward b a) :=
       (adjacent_geometry b a hba).1.symm
-    _ = Tile.ATAM.nbr (Tile.Construction.Passes.Delay.StageGeometry.pointPosition b) (toward b c) := by rw [he]
-    _ = Tile.Construction.Passes.Delay.StageGeometry.pointPosition c := (adjacent_geometry b c hbc).1
+    _ = Tile.ATAM.nbr (Tile.Construction.Passes.Delay.StageGeometry.pointPosition b)
+        (toward b c) := by rw [he]
+    _ = Tile.Construction.Passes.Delay.StageGeometry.pointPosition c :=
+        (adjacent_geometry b c hbc).1
 
 /-- Indexed serial-face distinction, usable on the producer-extended walk.
 The last tile's external boundary face is handled by the suffix equations. -/
@@ -243,7 +250,8 @@ theorem continuing_suffix (ph : Nat) (bit first : Bool) :
   all_goals
     simp only [List.map_cons,List.map_nil,List.take_succ_cons,List.take_zero,
       List.drop_succ_cons,List.drop_zero,List.cons_append,List.nil_append]
-    simp only [translate,polyline,List.cons_append,List.drop_succ_cons,List.drop_zero,List.append_nil]
+    simp only [translate,polyline,List.cons_append,List.drop_succ_cons,List.drop_zero,
+        List.append_nil]
     norm_num [axisSegment]
     simp only [show List.range 6 = List.range 4 ++ [4,5] from by decide,
       List.map_append,List.map_cons,List.map_nil,List.append_assoc]

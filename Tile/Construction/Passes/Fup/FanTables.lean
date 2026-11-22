@@ -100,7 +100,8 @@ open Tile.Construction.Passes.Fup.RouteShift
 open Tile.Construction.Passes.Fup.TemplateTables (Pl ent par headP headP_ent headP_tmpl tlab_rowOf
   rowOf_lt stockR_of_recvG lastStepT stepPart rawRouteCheckG_cons_cons rawRouteCheckG_snoc
   split_last handoffB)
-open Tile.Construction.Passes.Fup.G4Rows (tlab c0 c0_cases c0_le codeG codeG_shift codeG_decomp labG_pass
+open Tile.Construction.Passes.Fup.G4Rows (tlab c0 c0_cases c0_le codeG codeG_shift codeG_decomp
+    labG_pass
   nextLab_last stockRowsT_fan bucketG mem_bucketG bucketG_sorted)
 open Tile.Construction.Passes.Fup.G4Faces (recvG launch_face lu_face)
 open Tile.Construction.Passes.Fup.G4Rows (luLab codeG_base tlab_occ enc0_lu_lt dec0_lu codeG_fan)
@@ -135,7 +136,8 @@ The last head tile of `FUP.9` is pass `0`'s last head tile with its row shifted 
 FAN's launch label `.fan` of the flipped parity (`nextLab_last`), code `7884 + parityBit`.  That
 code sits on a `zm` face only on FAN's own launch row: FUP rows carry codes up to `7884` on `zm`,
 and a launch label only on `zp` (`launch_face`).  The cells and the blank or blocked faces are pass
-`0`'s (`Tile.Construction.Passes.Fup.TemplateTables.handoffB`, checked once in `Tile.Construction.Passes.Fup.HandoffCheck`). -/
+`0`'s (`Tile.Construction.Passes.Fup.TemplateTables.handoffB`, checked once in
+`Tile.Construction.Passes.Fup.HandoffCheck`). -/
 
 /-- FAN's launch rows carry FAN's launch code on `zm`. -/
 theorem codeG_fanRow (k : ℕ) (hk : k < 2) : codeG (7884 + k) 4 = 7885 + k := by
@@ -149,7 +151,8 @@ theorem codeG_launch8 {r : ℕ} (hr : r < 876) {q : Parity} {k : RouteKey}
     codeG (876 * 8 + r) 5 = 7885 + parityBit q.flip := by
   unfold codeG
   rw [labG_pass 8 (by decide) r 5 hr, ht]
-  show Tile.Construction.Passes.Fup.G4Codec.enc (Tile.Construction.Passes.Fup.TypedFamily.nextLab ⟨8, by decide⟩ q) + 1 = 7885 + parityBit q.flip
+  show Tile.Construction.Passes.Fup.G4Codec.enc (Tile.Construction.Passes.Fup.TypedFamily.nextLab
+      ⟨8, by decide⟩ q) + 1 = 7885 + parityBit q.flip
   rw [nextLab_last q]
   show 7884 + parityBit q.flip + 1 = 7885 + parityBit q.flip
   omega
@@ -163,7 +166,8 @@ theorem recvG_fan {r : ℕ} (hr : r < 876) {q : Parity} {k : RouteKey}
   unfold recvG
   rw [hc, if_neg (by omega)]
   show bucketG 4 _ = _
-  apply Tile.Construction.Passes.Fup.G4Rows.eq_of_mem_iff (bucketG_sorted _ _) (List.pairwise_singleton _ _)
+  apply Tile.Construction.Passes.Fup.G4Rows.eq_of_mem_iff (bucketG_sorted _ _)
+      (List.pairwise_singleton _ _)
   intro s
   rw [mem_bucketG, List.mem_singleton]
   constructor
@@ -321,7 +325,8 @@ theorem lu_zm_code (q : Parity) : codeG (launchIdx q) 4 = enc0 (luLab q) + 1 := 
 /-- **The `zm` bucket of a pass-`0` LU code**: its LU row alone. -/
 theorem lu_bucket (q : Parity) : bucketG 4 (enc0 (luLab q) + 1) = [launchIdx q] := by
   have hE := enc0_lu_lt q
-  apply Tile.Construction.Passes.Fup.G4Rows.eq_of_mem_iff (bucketG_sorted _ _) (List.pairwise_singleton _ _)
+  apply Tile.Construction.Passes.Fup.G4Rows.eq_of_mem_iff (bucketG_sorted _ _)
+      (List.pairwise_singleton _ _)
   intro s
   rw [mem_bucketG, List.mem_singleton]
   constructor

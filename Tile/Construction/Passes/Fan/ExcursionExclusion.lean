@@ -27,10 +27,12 @@ open Tile.Construction.Passes.Fan.StructuralReturn
 open Tile.Construction.Passes.Fan.Station
 
 def NoExcEdge (t : PhysicalTile 3 Label) : Prop :=
-  ∀ (e : Direction 3) (q : Parity) (st : State) (bit : Bool) (k : Nat), t e ≠ some (.excursion q st bit (.edge k))
+  ∀ (e : Direction 3) (q : Parity) (st : State) (bit : Bool) (k : Nat), t e ≠
+      some (.excursion q st bit (.edge k))
 
 private theorem noExcEdge_tile2 (d₁ d₂ : Direction 3) (g₁ g₂ : Label)
-    (h₁ : ∀ q st bit k, g₁ ≠ .excursion q st bit (.edge k)) (h₂ : ∀ q st bit k, g₂ ≠ .excursion q st bit (.edge k)) :
+    (h₁ : ∀ q st bit k, g₁ ≠ .excursion q st bit (.edge k))
+        (h₂ : ∀ q st bit k, g₂ ≠ .excursion q st bit (.edge k)) :
     NoExcEdge (tile2 d₁ g₁ d₂ g₂) := by
   intro e q st bit k
   simp only [tile2]
@@ -218,7 +220,8 @@ theorem noExcEdge_forkTile (p : Parity) (s : State) (b : Bool) :
 open Tile.Construction.Passes.Fan.Route Tile.Construction.Passes.Fan.StructuralRouteRoles
 open Tile.Construction.Passes.Fan.StructuralSerialReceivers
 
-theorem roleTile_noExcEdge (p : Parity) (r : Tile.Construction.Passes.Fan.StructuralRouteRoles.Role) :
+theorem roleTile_noExcEdge (p : Parity)
+    (r : Tile.Construction.Passes.Fan.StructuralRouteRoles.Role) :
     NoExcEdge (roleTile p r) := by
   intro e q st bit k
   cases r with

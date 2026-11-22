@@ -43,7 +43,8 @@ set_option autoImplicit false
 namespace Tile.Construction.Head.EvenHeadExtras
 
 open Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Spelling
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.PrefixStructuralReader
+open Tile.Construction.Prefix.Spelling
 
 /-- The source-primary even HEAD first-reader wire. -/
 def q : String := labelSpell (.north (.ln false .head 0))
@@ -160,7 +161,8 @@ private theorem probe_physical_append_no_q
 its Boolean role selector need not be evaluated. -/
 private theorem probe_repair_no_q
     (a : PhysicalTile 3 Tile.Construction.Prefix.ProbeReader.Label) (e : Direction 3) :
-    Tile.Construction.FrameZero.Probe.repair (Tile.Construction.Prefix.ProbeReader.physicalSpell a) e ≠
+    Tile.Construction.FrameZero.Probe.repair (Tile.Construction.Prefix.ProbeReader.physicalSpell a)
+        e ≠
       some q := by
   intro hf
   unfold Tile.Construction.FrameZero.Probe.repair at hf

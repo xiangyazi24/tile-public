@@ -657,7 +657,8 @@ theorem oddOriginalStation_no_keyed_nonlaunch
   let D : Data := Tile.Construction.Family.Select.oddData k
   let q : Direction 3 :=
     (Tile.Construction.Family.FrameAction.dirPerm
-      (Tile.Construction.Native.QT.rhoPow (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex k).val)).symm e
+      (Tile.Construction.Native.QT.rhoPow (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+          k).val)).symm e
   intro he
   cases hf : D.tile x.2.1 r q with
   | none =>

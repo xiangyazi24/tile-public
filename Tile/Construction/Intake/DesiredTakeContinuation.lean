@@ -22,13 +22,18 @@ or production of an incoming delivery prefix.
 set_option autoImplicit false
 namespace Tile.Construction.Intake.DesiredTakeContinuation
 open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Progress.CaseEntry Tile.Construction.Progress.CaseHeadNoClaim
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Progress.CaseEntry Tile.Construction.Progress.CaseHeadNoClaim
 open Tile.Construction.Intake.Chain Tile.Construction.Progress.ColoredOneStep
 noncomputable section
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
 abbrev Move := PhysicalMove 3 String
@@ -40,7 +45,8 @@ def desiredList (c : ReceiverContext code) (take : SelectStationRole) : List Mov
 
 theorem chosen_roles_native (c : ReceiverContext code) (take : SelectStationRole)
     (hrole : ScriptRole hcode hseed c take) :
-    ∀ r ∈ Tile.Construction.Progress.CaseEntrySf.rolesThroughTake take, ScriptRole hcode hseed c r := by
+    ∀ r ∈ Tile.Construction.Progress.CaseEntrySf.rolesThroughTake take,
+        ScriptRole hcode hseed c r := by
   intro r hr
   rcases List.mem_append.mp hr with hr | hr
   · obtain ⟨j, hj⟩ := List.mem_flatMap.mp hr
@@ -86,7 +92,8 @@ theorem chosen_select_functional (c : ReceiverContext code) (take : SelectStatio
 /-- The chosen SELECT block is internally consistent; arbitrary alternate paths are not used. -/
 theorem select_consistent (c : ReceiverContext code) (take : SelectStationRole)
     (hrole : ScriptRole hcode hseed c take) :
-    SiteConsistent (entryScript (Tile.Construction.Progress.CaseEntrySf.rolesThroughTake take)) := by
+    SiteConsistent (entryScript (Tile.Construction.Progress.CaseEntrySf.rolesThroughTake
+        take)) := by
   intro a ha b hb hp
   obtain ⟨r, hr, rfl⟩ := List.mem_map.mp ha
   obtain ⟨r', hr', rfl⟩ := List.mem_map.mp hb
@@ -124,7 +131,8 @@ theorem retCd_ne_intake (c : ReceiverContext code) (r r' : ReceiverRole hcode hs
     (hr : IsRetCd r) (hr' : IsIntake r') : r.move.1 ≠ r'.move.1 := by
   have hn : ¬ IsRetCd r' := by cases r' <;> simp_all [IsRetCd, IsIntake]
   have lane : ∀ q : Position 3, r'.move.1 = c.place q →
-      Tile.Construction.Intake.OwnIntakeCd.IntakeLane code.tiles.length q → r.move.1 ≠ r'.move.1 := by
+      Tile.Construction.Intake.OwnIntakeCd.IntakeLane code.tiles.length q → r.move.1 ≠
+          r'.move.1 := by
     intro q hq hl
     cases r with
     | ret i => exact Tile.Construction.Intake.OwnIntakeRet.own_ret_clear c r' hn i
@@ -143,7 +151,8 @@ theorem retCd_ne_intake (c : ReceiverContext code) (r r' : ReceiverRole hcode hs
   | reset row i =>
     obtain ⟨q, hq, hl⟩ := Tile.Construction.Intake.OwnIntakeCd.reset_lane c row i
     exact lane q hq hl
-  | apex i => exact (Tile.Construction.Intake.OwnIntakeRet.apexClaim_clear c _ (Or.inl ⟨i,rfl⟩)).1 r hr
+  | apex i => exact (Tile.Construction.Intake.OwnIntakeRet.apexClaim_clear c _ (Or.inl ⟨i,rfl⟩)).1 r
+                  hr
   | claim => exact (Tile.Construction.Intake.OwnIntakeRet.apexClaim_clear c _ (Or.inr rfl)).1 r hr
   | ret _ => exact hr'.elim
   | cd _ => exact hr'.elim
@@ -155,14 +164,16 @@ theorem retCd_functional (c : ReceiverContext code) (r r' : ReceiverRole hcode h
   | ret i =>
     cases r' with
     | ret j => exact congrArg Prod.snd (List.inj_on_of_nodup_map
-        (Tile.Construction.Return.RetCdFunctional.ret_pos_nodup c) (List.get_mem _ i) (List.get_mem _ j) hp)
+        (Tile.Construction.Return.RetCdFunctional.ret_pos_nodup c) (List.get_mem _ i)
+            (List.get_mem _ j) hp)
     | cd j => exact absurd hp (Tile.Construction.Return.RetCdFunctional.ret_ne_cd c i j)
     | _ => exact hr'.elim
   | cd i =>
     cases r' with
     | ret j => exact absurd hp.symm (Tile.Construction.Return.RetCdFunctional.ret_ne_cd c j i)
     | cd j => exact congrArg Prod.snd (List.inj_on_of_nodup_map
-        (Tile.Construction.Return.RetCdFunctional.cd_pos_nodup c) (List.get_mem _ i) (List.get_mem _ j) hp)
+        (Tile.Construction.Return.RetCdFunctional.cd_pos_nodup c) (List.get_mem _ i)
+            (List.get_mem _ j) hp)
     | _ => exact hr'.elim
   | _ => exact hr.elim
 
@@ -216,9 +227,11 @@ theorem stock (c : ReceiverContext code) (take : SelectStationRole) :
   rcases List.mem_append.mp ha with ha | ha
   · obtain ⟨r, hr, rfl⟩ := List.mem_map.mp ha
     rcases receiverRoles_cases c r hr with hr | hr
-    · exact Tile.Construction.Intake.Stock.role_mem_star c r (Tile.Construction.Intake.Bands.isIntake_of_mem c r hr)
+    · exact Tile.Construction.Intake.Stock.role_mem_star c r
+        (Tile.Construction.Intake.Bands.isIntake_of_mem c r hr)
     · cases r with
-      | ret i => exact Tile.Construction.Intake.PreEntryScript.ret_moves_stock c _ (List.get_mem _ i)
+      | ret i => exact Tile.Construction.Intake.PreEntryScript.ret_moves_stock c _
+                  (List.get_mem _ i)
       | cd i => exact Tile.Construction.Intake.PreEntryScript.cd_moves_stock c _ (List.get_mem _ i)
       | _ => exact hr.elim
   · obtain ⟨r, hr, rfl⟩ := List.mem_map.mp ha
@@ -246,10 +259,12 @@ theorem claim_mem (c : ReceiverContext code) (take : SelectStationRole) :
   exact List.mem_map.mpr ⟨.claim, by simp [intakeRoles], rfl⟩
 
 theorem decode (c : ReceiverContext code) {p : Nat} {side : Fin 4}
-    (hEnc : Tile.Construction.Select.Payload.Encodes code hcode (Tile.Construction.Model.Scale.widths code.tiles.length).1
+    (hEnc : Tile.Construction.Select.Payload.Encodes code hcode
+        (Tile.Construction.Model.Scale.widths code.tiles.length).1
       c.original.bits p side)
     (take : SelectStationRole) (hrole : ScriptRole hcode hseed c take)
-    (htake : take.IsTake) (k : Nat) (hk : k < Tile.Construction.Select.Sites.siteCount code.tiles.length)
+    (htake : take.IsTake) (k : Nat) (hk : k < Tile.Construction.Select.Sites.siteCount
+        code.tiles.length)
     (hcol : take.column.val = Tile.Construction.Select.Sites.siteBit code.tiles.length
       (Tile.Construction.Model.Scale.widths code.tiles.length).1 k)
     (t : TileType 2 (GluePort code.Label))
@@ -257,15 +272,18 @@ theorem decode (c : ReceiverContext code) {p : Nat} {side : Fin 4}
     (X : RawAssembly 3 (GluePort String))
     (hall : ∀ a ∈ desiredList (hcode := hcode) (hseed := hseed) c take,
       X a.1 = some a.2) :
-    (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice X c.receiver = some t := by
-  apply Tile.Construction.Intake.ProspectiveReceiver.decode_from_script c hEnc take hrole htake k hk hcol t hcand X
+    (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice X
+        c.receiver = some t := by
+  apply Tile.Construction.Intake.ProspectiveReceiver.decode_from_script c hEnc take hrole htake k hk
+      hcol t hcand X
   · exact hall _ (claim_mem c take)
   · intro a ha
     apply hall a
     exact List.mem_append_right _ (List.mem_append_right _ ha)
 
 theorem intake_ends_claim (c : ReceiverContext code) :
-    ∃ front : List Move, intakeScript hcode hseed c = front ++ [(c.centre hcode hseed,c.claimTile)] := by
+    ∃ front : List Move, intakeScript hcode hseed c = front ++
+        [(c.centre hcode hseed,c.claimTile)] := by
   simp only [intakeScript, intakeRoles, List.map_append, List.map_cons, List.map_nil]
   exact ⟨_, rfl⟩
 
@@ -277,8 +295,10 @@ theorem link_sLink {a b : Move} (h : Link hcode hseed a b) :
 /-- The two splices are at the very same claim tile and the chosen prefix's own LU. -/
 theorem serial (c : ReceiverContext code) (take : SelectStationRole)
     (hrole : ScriptRole hcode hseed c take) (hcol : 0 < take.column.val) :
-    Tile.Construction.Intake.DeliveryLinks.Serial (desiredList (hcode := hcode) (hseed := hseed) c take) := by
-  obtain ⟨lu, tail, hs, hc, hi⟩ := Tile.Construction.Progress.CaseEntrySf.rolesThroughTake_first take hcol
+    Tile.Construction.Intake.DeliveryLinks.Serial (desiredList (hcode := hcode) (hseed := hseed) c
+        take) := by
+  obtain ⟨lu, tail, hs, hc, hi⟩ := Tile.Construction.Progress.CaseEntrySf.rolesThroughTake_first
+      take hcol
   have hlu0 := chosen_roles_native c take hrole lu (by rw [hs]; exact List.mem_cons_self)
   have hlu : IsEntryRole hcode hseed c lu :=
     ⟨hlu0.1,hlu0.2.1,hlu0.2.2.1,hlu0.2.2.2,hc,hi⟩
@@ -303,7 +323,8 @@ theorem serial (c : ReceiverContext code) (take : SelectStationRole)
       (front ++ [(c.centre hcode hseed,c.claimTile)]) := by
     rw [← hfront]
     exact (Tile.Construction.Intake.Parents.intake_chain c).imp (fun _ _ h => link_sLink h)
-  have hall := Tile.Construction.Intake.PreEntryScript.chain_splice front (c.centre hcode hseed,c.claimTile)
+  have hall := Tile.Construction.Intake.PreEntryScript.chain_splice front
+      (c.centre hcode hseed,c.claimTile)
     (c.retMoves hcode hseed ++ c.cdMoves hcode hseed ++
       ((lu.position,lu.tile) :: entryScript tail)) hint
     (by simpa only [List.cons_append, List.append_assoc] using hm)
@@ -315,7 +336,8 @@ theorem serial (c : ReceiverContext code) (take : SelectStationRole)
 
 theorem headRole_move (c : ReceiverContext code) (r : ReceiverRole hcode hseed c)
     (hr : IsHeadRole r) :
-    r.move = Tile.Construction.Intake.DeliveryScript.headEntry code.tiles.length c.receiver c.side := by
+    r.move = Tile.Construction.Intake.DeliveryScript.headEntry code.tiles.length c.receiver
+        c.side := by
   obtain ⟨col,i,hcol,hi,he⟩ := Tile.Construction.Select.SeamReification.q6FirstMove hcode hseed c
   cases r with
   | q6 col' i' =>
@@ -329,7 +351,8 @@ theorem headRole_move (c : ReceiverContext code) (r : ReceiverRole hcode hseed c
 /-- HEAD is the first full tile, irrespective of its present occupancy. -/
 theorem head_first (c : ReceiverContext code) (take : SelectStationRole) :
     (desiredList (hcode := hcode) (hseed := hseed) c take).head? =
-      some (Tile.Construction.Intake.DeliveryScript.headEntry code.tiles.length c.receiver c.side) := by
+      some (Tile.Construction.Intake.DeliveryScript.headEntry code.tiles.length c.receiver
+          c.side) := by
   have hn : intakeRoles hcode hseed c ≠ [] := by
     intro he
     have hm : (ReceiverRole.claim : ReceiverRole hcode hseed c) ∈ intakeRoles hcode hseed c := by
@@ -340,7 +363,8 @@ theorem head_first (c : ReceiverContext code) (take : SelectStationRole) :
   | nil => exact False.elim (hn he)
   | cons r rs =>
     have hr := Tile.Construction.Intake.Parents.intake_first_role c ⟨0,by rw [he]; simp⟩ rfl
-    have hr' : IsHeadRole r := by simpa only [List.get_eq_getElem, he, List.getElem_cons_zero] using hr
+    have hr' : IsHeadRole r := by
+        simpa only [List.get_eq_getElem, he, List.getElem_cons_zero] using hr
     simp only [desiredList, intakeScript, he, List.map_cons, List.cons_append, List.head?_cons]
     exact congrArg some (headRole_move c r hr')
 
@@ -352,7 +376,8 @@ theorem take_last (c : ReceiverContext code) (take : SelectStationRole) :
       ⟨take.slot.val + 1 - 1, by omega⟩ = take := by
     cases take
     rfl
-  have hl : (Tile.Construction.Progress.CaseEntrySf.currentColumnRoles take).getLast? = some take := by
+  have hl : (Tile.Construction.Progress.CaseEntrySf.currentColumnRoles take).getLast? =
+      some take := by
     rw [Tile.Construction.Progress.CaseEntrySf.currentColumnRoles,
       Tile.Construction.Reset.ForwardChain.finMap_last _ (by omega), he]
   simp only [desiredList, entryScript, List.getLast?_append, List.getLast?_map,
@@ -361,12 +386,14 @@ theorem take_last (c : ReceiverContext code) (take : SelectStationRole) :
 /-- A syntactic HEAD/rest split of the exact list. -/
 theorem head_split (c : ReceiverContext code) (take : SelectStationRole) :
     ∃ rest : List Move, desiredList (hcode := hcode) (hseed := hseed) c take =
-      Tile.Construction.Intake.DeliveryScript.headEntry code.tiles.length c.receiver c.side :: rest := by
+      Tile.Construction.Intake.DeliveryScript.headEntry code.tiles.length c.receiver c.side ::
+          rest := by
   have hh := head_first (hcode := hcode) (hseed := hseed) c take
   cases he : desiredList (hcode := hcode) (hseed := hseed) c take with
   | nil => simp only [he, List.head?_nil, reduceCtorEq] at hh
   | cons a rest =>
-    have ha : a = Tile.Construction.Intake.DeliveryScript.headEntry code.tiles.length c.receiver c.side := by
+    have ha : a = Tile.Construction.Intake.DeliveryScript.headEntry code.tiles.length c.receiver
+        c.side := by
       simpa only [he, List.head?_cons, Option.some.injEq] using hh
     exact ⟨rest, congrArg (fun a => a :: rest) ha⟩
 
@@ -376,17 +403,22 @@ theorem specified_continuation_exists
     {G : (simulator code hcode hseed).State} {alpha : (code.system hcode).State}
     {cert : Tile.Construction.Passes.Cbp.Adm0.LineageCertificate code hcode hseed G alpha}
     (y : Position 2) (e : Direction 2) {u : TileType 2 (GluePort code.Label)}
-    (sel : Tile.Construction.Intake.SourceSelection.SourceSelection cert (Position.translate e.step y) u)
+    (sel : Tile.Construction.Intake.SourceSelection.SourceSelection cert
+        (Position.translate e.step y) u)
     (bay : Fin 3)
-    (hface : Tile.Construction.Model.ServiceInstallLayout.destination (Tile.Construction.Intake.ProspectiveReceiver.edge sel bay) = y)
-    (futureGate futureHead : Tile.Construction.Passes.Out.OutgoingSource.EntryRef) (futureVersion : Nat)
+    (hface : Tile.Construction.Model.ServiceInstallLayout.destination
+        (Tile.Construction.Intake.ProspectiveReceiver.edge sel bay) = y)
+    (futureGate futureHead : Tile.Construction.Passes.Out.OutgoingSource.EntryRef)
+        (futureVersion : Nat)
     (t : TileType 2 (GluePort code.Label)) (ht : t ∈ (code.system hcode).tileSet)
     (hb : 0 < bondStrength (code.system hcode).glue.interactionLaw t u e) :
     ∃ (take : SelectStationRole) (rest : List Move),
-      let c := Tile.Construction.Intake.ProspectiveReceiver.context sel bay futureGate futureHead futureVersion
+      let c := Tile.Construction.Intake.ProspectiveReceiver.context sel bay futureGate futureHead
+          futureVersion
       let script := desiredList (hcode := hcode) (hseed := hseed) c take
       ScriptRole hcode hseed c take ∧ take.IsTake ∧
-      script = Tile.Construction.Intake.DeliveryScript.headEntry code.tiles.length y c.side :: rest ∧
+      script = Tile.Construction.Intake.DeliveryScript.headEntry code.tiles.length y c.side ::
+          rest ∧
       script.getLast? = some (take.position,take.tile) ∧
       Tile.Construction.Intake.DeliveryLinks.Serial script ∧
       (∀ a ∈ script, a.2 ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock) ∧
@@ -394,14 +426,17 @@ theorem specified_continuation_exists
       SiteConsistent script ∧
       ∀ X : RawAssembly 3 (GluePort String),
         (∀ a ∈ script, X a.1 = some a.2) →
-        (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice X y = some t := by
-  let c := Tile.Construction.Intake.ProspectiveReceiver.context sel bay futureGate futureHead futureVersion
+        (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice X
+            y = some t := by
+  let c := Tile.Construction.Intake.ProspectiveReceiver.context sel bay futureGate futureHead
+      futureVersion
   obtain ⟨take,j,hr,hta,hk,hcol,hcand,hs,hd⟩ :=
     Tile.Construction.Intake.ProspectiveReceiver.specified_take_exists y e sel bay hface
       futureGate futureHead futureVersion t ht hb
   obtain ⟨rest,hrst⟩ := head_split c take
   have hy : c.receiver = y := hface
-  have hpos : 0 < take.column.val := by rw [hcol]; unfold Tile.Construction.Select.Sites.siteBit; omega
+  have hpos : 0 < take.column.val := by
+      rw [hcol]; unfold Tile.Construction.Select.Sites.siteBit; omega
   refine ⟨take,rest,hr,hta,?_,take_last c take,serial c take hr hpos,stock c take,?_,
     consistent c take hr,?_⟩
   · simpa only [hy] using hrst

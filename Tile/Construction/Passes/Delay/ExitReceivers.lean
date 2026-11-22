@@ -61,7 +61,8 @@ private theorem exitWireLabel_false {l g : Tile.Construction.Passes.Delay.Core.L
     (hg : isExitWire g = true) : False :=
   exitWireLabel_ne l g hl hg (Option.some.inj he)
 
-private theorem noExitWire_tile2 (d₁ d₂ : Direction 3) (g₁ g₂ : Tile.Construction.Passes.Delay.Core.Label)
+private theorem noExitWire_tile2 (d₁ d₂ : Direction 3)
+    (g₁ g₂ : Tile.Construction.Passes.Delay.Core.Label)
     (h₁ : isExitWire g₁ = false) (h₂ : isExitWire g₂ = false) :
     NoExitWire (tile2 d₁ g₁ d₂ g₂) := by
   intro e g hg he

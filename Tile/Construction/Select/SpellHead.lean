@@ -49,13 +49,15 @@ import all Init.Data.String.ToSlice
 `spell_head`: if template `c` of a parity's table begins with `c43-r1-BF0` and a literal head
 `Q` without `{`, `B`, `F` bytes, then every side-`d` spelling of a label of class `c` is the
 invalid fallback `~…` or begins with `c43-r1-BF<d>` and `Q` (placeholder and side
-substitutions keep the head: `Tile.Construction.Select.StoreSpelling.replace_keep`, `side_bf`, `side_keep`).
+substitutions keep the head: `Tile.Construction.Select.StoreSpelling.replace_keep`, `side_bf`,
+`side_keep`).
 
 `entry_not_foreign`: the even entry label `101` (the commit's `+x` source face, template
 `c43-r1-BF0:north[north17[base,sa[e,e:k{0},0]]]`) never spells, under any frame suffix, as a foreign
 BF port `c43-r1-BF<d>` + a `bfTailsU` tail + a frame suffix: the head `:north[north17[base,sa` is
-prefix-incomparable with every tail. This is `Tile.Construction.Select.Confine.Facts.entryNotPort` (field 8),
-adapted in `Tile.Construction.Select.StaticProved`. `bfTailsU` is `Tile.Construction.Labels.SelExhaustion.bfTails` verbatim.
+prefix-incomparable with every tail. This is `Tile.Construction.Select.Confine.Facts.entryNotPort`
+(field 8), adapted in `Tile.Construction.Select.StaticProved`. `bfTailsU` is
+`Tile.Construction.Labels.SelExhaustion.bfTails` verbatim.
 
 No `sorry`, `axiom` or `native_decide`.
 -/

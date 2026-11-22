@@ -15,21 +15,22 @@ public import Tile.Construction.Prefix.StockLabels
 /-!
 # The rendered part of the Q6SER / PROBE6 stock tail
 
-The 1,707 tail rows (the rows that are neither Q6SER nor PROBE6 station tiles) are, apart from 42 seed and word
-rows, tiles of existing source renderers (checked against the pinned rows, section 9.8 of
-`docs/refactor/Q6SER-STRUCTURAL.md`):
+The 1,707 tail rows (the rows that are neither Q6SER nor PROBE6 station tiles) are, apart from 42
+seed and word rows, tiles of existing source renderers (checked against the pinned rows, section 9.8
+of `docs/refactor/Q6SER-STRUCTURAL.md`):
 
 - `Tile.Construction.Prefix.ProbeResetLN` (the PROBE6 reset inventory, both parities, 387 rows);
 - `Tile.Construction.Prefix.WorkingReset` (the odd Q6SER working reset, 189 rows);
 - `Tile.Construction.Prefix.Return` (the odd periodic return, 107 rows);
 - `Tile.Construction.Prefix.SealLN` (the Q6SEAL cap, west and head, 116 rows);
-- `Tile.Construction.Prefix.DropSource` (the private and the old DROP7 writer, 433 rows each), run on typed labels as
-  `Tile.Construction.Prefix.StockTailDrop.writer`.
+- `Tile.Construction.Prefix.DropSource` (the private and the old DROP7 writer, 433 rows each), run
+  on typed labels as `Tile.Construction.Prefix.StockTailDrop.writer`.
 
-This module gives their tiles typed labels (`GLab`): the renderer's own port types, with the seams that two
-families share sent to one label (`ofReset`, `ofSeal`, `ofDrop`, `workFirst`, `workFinal`). A tail row is a role
-(`TRole`) with natural-number positions, rendered by `roleFace`; the remaining rows are literal (`TRole.lit`).
-`encR` (in `Tile.Construction.Prefix.StockTailDrop`), `encRet`, `encSeal` number the port labels, with decoders and their laws.
+This module gives their tiles typed labels (`GLab`): the renderer's own port types, with the seams
+that two families share sent to one label (`ofReset`, `ofSeal`, `ofDrop`, `workFirst`, `workFinal`).
+A tail row is a role (`TRole`) with natural-number positions, rendered by `roleFace`; the remaining
+rows are literal (`TRole.lit`). `encR` (in `Tile.Construction.Prefix.StockTailDrop`), `encRet`,
+`encSeal` number the port labels, with decoders and their laws.
 -/
 
 set_option autoImplicit false
@@ -38,9 +39,9 @@ namespace Tile.Construction.Prefix.StockTail
 
 open Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
 
-/-- A label of the stock: a Q6SER label, a PROBE6 label, a port of one of the tail renderers (the PROBE6 reset
-inventory `rst`, the namespaced Q6SER working reset `work`, the periodic return `ret`, the Q6SEAL `sealP`), or a
-private label of the literal rows (`.tail k`). -/
+/-- A label of the stock: a Q6SER label, a PROBE6 label, a port of one of the tail renderers (the
+PROBE6 reset inventory `rst`, the namespaced Q6SER working reset `work`, the periodic return `ret`,
+the Q6SEAL `sealP`), or a private label of the literal rows (`.tail k`). -/
 inductive GLab where
   | q6 (l : Tile.Construction.Prefix.PrefixStructuralReader.Label)
   | pr (l : Tile.Construction.Prefix.ProbeReader.Label)
@@ -54,33 +55,36 @@ inductive GLab where
 
 /-! ## Shared seams -/
 
-/-- A PROBE6 reset port as a stock label: the reset starts and the launch are PROBE6 station labels. -/
+/-- A PROBE6 reset port as a stock label: the reset starts and the launch are PROBE6 station
+labels. -/
 def ofReset : Tile.Construction.Prefix.ProbeResetLN.Port → GLab
   | .continueIn p => .pr (.resetStart p .continueKey)
   | .terminalIn p => .pr (.resetStart p .terminalKey)
   | .launch p => .pr (.north (.lo (!p) .head 3))
   | p => .rst p
 
-/-- A Q6SEAL port as a stock label: the original reset is the Q6SER reset start, the direct return is the
-periodic return's exit, the launch is the even PROBE6 head. -/
+/-- A Q6SEAL port as a stock label: the original reset is the Q6SER reset start, the direct return
+is the periodic return's exit, the launch is the even PROBE6 head. -/
 def ofSeal : Tile.Construction.Prefix.SealLN.Port → GLab
   | .originalReset => .q6 (.resetStart true .complete)
   | .directReturn => .ret .toQ0
   | .launch => .pr (.north (.lo false .head 3))
   | p => .sealP p
 
-/-- A DROP7 writer label as a stock label: the private writer's launch is the Q6SER head, the old writer's launch
-(`c43-r1-B0:north[...]`) is its own label. -/
+/-- A DROP7 writer label as a stock label: the private writer's launch is the Q6SER head, the old
+writer's launch (`c43-r1-B0:north[...]`) is its own label. -/
 def ofDrop (priv : Bool) : Tile.Construction.Prefix.StockTailDrop.DLab → GLab
   | .launch => if priv then .q6 (.north (.lo true .head 3)) else .drop false .launch
   | l => .drop priv l
 
-/-! ## The working reset with typed labels (`Tile.Construction.Prefix.WorkingReset.resetTile`, label by label) -/
+/-! ## The working reset with typed labels (`Tile.Construction.Prefix.WorkingReset.resetTile`, label
+by label) -/
 
 section Work
 
 /-- The reset phase of the working reset as a PROBE6 reset phase (same edge stems). -/
-def phaseOf : Tile.Construction.Prefix.Stitch.ResetPhase → Tile.Construction.Prefix.ProbeResetLN.Phase
+def phaseOf : Tile.Construction.Prefix.Stitch.ResetPhase →
+    Tile.Construction.Prefix.ProbeResetLN.Phase
   | .tail => .tail
   | .lowerFirst => .lowerFirst
   | .lowerMiddle => .lowerMiddle
@@ -103,7 +107,8 @@ def workFinal : Tile.Construction.Prefix.Stitch.ResetPhase → GLab
   | .head => .ret .fromHead
 
 /-- `Tile.Construction.Prefix.WorkingReset.resetTile` with typed labels. -/
-def workTile (p : Tile.Construction.Prefix.Stitch.ResetPhase) (i : Fin (Tile.Construction.Prefix.Stitch.points p).length) : PhysicalTile 3 GLab :=
+def workTile (p : Tile.Construction.Prefix.Stitch.ResetPhase)
+    (i : Fin (Tile.Construction.Prefix.Stitch.points p).length) : PhysicalTile 3 GLab :=
   let q := (Tile.Construction.Prefix.Stitch.points p)[i.val]
   let prev := if h : i.val = 0 then Tile.Construction.Prefix.Stitch.producer p
     else (Tile.Construction.Prefix.Stitch.points p)[i.val - 1]'(by omega)
@@ -111,23 +116,28 @@ def workTile (p : Tile.Construction.Prefix.Stitch.ResetPhase) (i : Fin (Tile.Con
   fun d =>
     if d = Tile.Construction.Prefix.NativeReturn.toward q prev then some il
     else if h : i.val + 1 < (Tile.Construction.Prefix.Stitch.points p).length then
-      if d = Tile.Construction.Prefix.NativeReturn.toward q ((Tile.Construction.Prefix.Stitch.points p)[i.val + 1]'h) then
+      if d = Tile.Construction.Prefix.NativeReturn.toward q
+          ((Tile.Construction.Prefix.Stitch.points p)[i.val + 1]'h) then
         some (.work (.edge true (phaseOf p) i.val))
       else none
     else if d = Tile.Construction.Prefix.Stitch.finalDirection p then some (workFinal p) else none
 
 /-- `Tile.Construction.Prefix.WorkingReset.resetFork` with typed labels. -/
 def workFork (first : Bool) : PhysicalTile 3 GLab := fun d =>
-  if d = Tile.Construction.Prefix.Return.xp then some (.work (if first then .tailFork true else .arrive true))
-  else if d = Tile.Construction.Prefix.Return.zm then some (workFirst (if first then .lowerFirst else .lowerMiddle))
+  if d = Tile.Construction.Prefix.Return.xp then some
+                                                  (.work
+      (if first then .tailFork true else .arrive true))
+  else if d = Tile.Construction.Prefix.Return.zm then some
+                                                          (workFirst (if first
+      then .lowerFirst else .lowerMiddle))
   else if d = Tile.Construction.Prefix.Return.zp then some (workFirst .head) else none
 
 end Work
 
 /-! ## Tail roles -/
 
-/-- A role of the tail: a tile of one of the four renderers, by its source role with natural-number positions,
-or a literal row. -/
+/-- A role of the tail: a tile of one of the four renderers, by its source role with natural-number
+positions, or a literal row. -/
 inductive TRole where
   | rstSerial (p : Bool) (ph : Tile.Construction.Prefix.ProbeResetLN.Phase) (i : Nat)
   | rstFork (p first : Bool)
@@ -145,8 +155,8 @@ inductive TRole where
   | dropT (priv : Bool) (j : Nat)
   | lit (k : Nat)
 
-/-- The face of a rendered role on direction `q` (`none` outside the renderer's positions; a literal role has no
-rendered faces). -/
+/-- The face of a rendered role on direction `q` (`none` outside the renderer's positions; a literal
+role has no rendered faces). -/
 def roleFace : TRole → Direction 3 → Option GLab
   | .rstSerial p ph i, q =>
     if h : i < (Tile.Construction.Prefix.ProbeResetLN.points ph).length then
@@ -155,7 +165,8 @@ def roleFace : TRole → Direction 3 → Option GLab
   | .rstFork p first, q => (Tile.Construction.Prefix.ProbeResetLN.forkTile p first q).map ofReset
   | .rstGuard, _ => none
   | .work ph i, q =>
-    if h : i < (Tile.Construction.Prefix.Stitch.points ph).length then workTile ph ⟨i, h⟩ q else none
+    if h : i < (Tile.Construction.Prefix.Stitch.points ph).length then
+        workTile ph ⟨i, h⟩ q else none
   | .workFork first, q => workFork first q
   | .retEntrance i, q =>
     if h : i < 35 then (Tile.Construction.Prefix.Return.entranceTile ⟨i, h⟩ q).map .ret else none
@@ -177,7 +188,8 @@ def roleFace : TRole → Direction 3 → Option GLab
       (Tile.Construction.Prefix.SealLN.serialTile .head ⟨i, h⟩ q).map ofSeal
     else none
   | .sealFork, q => (Tile.Construction.Prefix.SealLN.forkTile q).map ofSeal
-  | .dropT priv j, q => (Tile.Construction.Prefix.StockTailDrop.writer2[j]?.bind fun t => t.2 q).map (ofDrop priv)
+  | .dropT priv j, q => (Tile.Construction.Prefix.StockTailDrop.writer2[j]?.bind fun t => t.2 q).map
+                          (ofDrop priv)
   | .lit _, _ => none
 
 /-! ## Port labels as numbers -/
@@ -250,7 +262,8 @@ def decSeal (c : Nat) : Option Tile.Construction.Prefix.SealLN.Port :=
     | 1 => some .forkIn | 2 => some .continuePort | 3 => some .stopPort
     | 4 => some .originalReset | 5 => some .directReturn | 6 => some .launch | _ => none
 
-theorem decSeal_encSeal (p : Tile.Construction.Prefix.SealLN.Port) : decSeal (encSeal p) = some p := by
+theorem decSeal_encSeal (p : Tile.Construction.Prefix.SealLN.Port) : decSeal (encSeal p) =
+    some p := by
   cases p with
   | edge ph i =>
     have hl := sealIdx_lt ph

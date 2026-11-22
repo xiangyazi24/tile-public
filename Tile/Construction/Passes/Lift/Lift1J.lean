@@ -206,8 +206,8 @@ spelled in the context `(p, s, b)` (the shear commutes with spelling,
    offset).
 5. **Source identification** (§13–14): `template_source` (with the source
    spelling `spellG` the templates are `shearedStationPiece`),
-   **`shearedPass_source`** (the source pass `Tile.Construction.Passes.Lift.Lft1Shear.shearedPass` is the
-   driver's station row followed by the sheared keyed route),
+   **`shearedPass_source`** (the source pass `Tile.Construction.Passes.Lift.Lft1Shear.shearedPass`
+   is the driver's station row followed by the sheared keyed route),
    `bterm_launch_first` (OUT → LIFT_1 seam), `final_reset_spell` (the last
    fork's exit label is the keyed route's reset input).
 6. **LIFT_2/3** (§15–16): the copy passes' stations are the same driver's
@@ -216,8 +216,8 @@ spelled in the context `(p, s, b)` (the shear commutes with spelling,
 
 ## Not covered (stopped)
 
-The LIFT_1 keyed return route itself (`Tile.Construction.Passes.Lift.Lft1Route.routePieceN`, sheared:
-tail, lower/west/fork segments, head) has no RouteOK here: the station pass
+The LIFT_1 keyed return route itself (`Tile.Construction.Passes.Lift.Lft1Route.routePieceN`,
+sheared: tail, lower/west/fork segments, head) has no RouteOK here: the station pass
 ends at its declared handoff (the route stand-in `t0Tile` at the reset tail's
 first cell `(31, 2, 0)`), and the LIFT_1 → LIFT_2 seam is proved at the
 station-shape and launch-label level only.
@@ -237,7 +237,8 @@ open Tile.Construction.Passes.Lift.Lft1Spelling (StoreEdge GuidePort northPortSp
 open Tile.Construction.Passes.Out.BtermLiftJ (dirs mem_dirs mv dv P P_injective nbr_P)
 open Tile.Construction.Passes.Fan.StructuralGuide (toward thisPoint prevPoint)
 
-/-! Sections 1–7 and 12 (the generator and the eight shapes) are in `Tile.Construction.Passes.Lift.Lift1JBase`. -/
+/-! Sections 1–7 and 12 (the generator and the eight shapes) are in
+`Tile.Construction.Passes.Lift.Lift1JBase`. -/
 
 attribute [local irreducible] stockG
 
@@ -529,11 +530,12 @@ theorem spellG_comp_tag (p : Parity) (s : State) (b : Bool) :
     spellG ∘ tag p s b = spellC p s b := funext (spellG_tag p s b)
 
 /-- **The driver's stations are the source stations**: with the source
-spelling, the template of `(s, b)` is `Tile.Construction.Passes.Lift.Lft1Shear.shearedStationPiece p s b`
-translated by `v`. -/
+spelling, the template of `(s, b)` is `Tile.Construction.Passes.Lift.Lft1Shear.shearedStationPiece p
+s b` translated by `v`. -/
 theorem template_source (p : Parity) (v : Position 3) (s : State) (b : Bool) :
     (liftDriver (relabel spellG) p v).template s b =
-      (Tile.Construction.Passes.Lift.Lft1Shear.shearedStationPiece p s b).map (translateMove v) := by
+      (Tile.Construction.Passes.Lift.Lft1Shear.shearedStationPiece p s b).map
+          (translateMove v) := by
   rw [shearedStationPiece_eq, ← ents_map]
   simp only [liftDriver, List.map_map]
   congr 1
@@ -543,13 +545,15 @@ theorem template_source (p : Parity) (v : Position 3) (s : State) (b : Bool) :
 /-- The first move of a station is the source reader LU. -/
 theorem first_source (p : Parity) (v : Position 3) (s : State) (b : Bool) :
     (liftDriver (relabel spellG) p v).first s b =
-      translateMove v (pos (-1) 1 1, Tile.Construction.Passes.Lift.Lft1Reader.readerTile p s b .lu) := by
+      translateMove v (pos (-1) 1 1, Tile.Construction.Passes.Lift.Lft1Reader.readerTile p s
+          b .lu) := by
   simp only [liftDriver, relabel_relabel, spellG_comp_tag, readerTile_eq]
   rfl
 
 /-- **The final exit is the keyed route's reset input**: at a productive final
 state, the label the last fork produces on `yp` is the source reset-start
-label `Tile.Construction.Passes.Lift.Lft1Route.resetStart p k` received by the route's first tile. -/
+label `Tile.Construction.Passes.Lift.Lft1Route.resetStart p k` received by the route's first
+tile. -/
 theorem final_reset_spell (p : Parity) (q : State)
     (k : Tile.Construction.Passes.Lift.Lft1Route.RouteKey)
     (hk : Tile.Construction.Passes.Lift.Lft1Shear.finalRouteKey q = some k) :
@@ -677,17 +681,20 @@ theorem stationAt_ends (p : Parity) (s : State) (b : Bool) (i : ℕ) :
 
 theorem shearMoves_stationAt (p : Parity) (s : State) (b : Bool) (i : ℕ) :
     shearMoves (stationAt p s b i) =
-      (Tile.Construction.Passes.Lift.Lft1Shear.shearedStationPiece p s b).map (tx (32 * (i : ℤ))) := by
+      (Tile.Construction.Passes.Lift.Lft1Shear.shearedStationPiece p s b).map
+          (tx (32 * (i : ℤ))) := by
   have : stationAt p s b i =
       (Tile.Construction.Passes.Lift.Lft1Station.stationPiece p s b).map (tx (32 * (i : ℤ))) := rfl
   rw [this, shearMoves_tx]
   rfl
 
 /-- The source keyed route starts at the reset tail's first cell, `y = 2`. -/
-theorem routePieceN_head (p : Parity) (k : Tile.Construction.Passes.Lift.Lft1Route.RouteKey) (n : ℕ) :
+theorem routePieceN_head (p : Parity) (k : Tile.Construction.Passes.Lift.Lft1Route.RouteKey)
+    (n : ℕ) :
     ∃ r R, Tile.Construction.Passes.Lift.Lft1Route.routePieceN p k n = r :: R ∧ r.1 1 = 2 := by
   simp only [Tile.Construction.Passes.Lift.Lft1Route.routePieceN,
-    Tile.Construction.Passes.Lift.Lft1Route.tailPiece, Tile.Construction.Passes.Lift.Lft1Route.serialPiece,
+    Tile.Construction.Passes.Lift.Lft1Route.tailPiece,
+        Tile.Construction.Passes.Lift.Lft1Route.serialPiece,
     Tile.Construction.Passes.Delay.StructuralRouteGeometry.tailPoints,
     Tile.Construction.Passes.Fan.StructuralGuide.polyline]
   simp only [List.length_cons, List.finRange_succ, List.map_cons,
@@ -824,7 +831,8 @@ theorem noShear_all : ∀ (p : Parity) (b w : Bool), noShearOK p b w = true := b
 theorem copyStation_eq (p : Parity) (j : Tile.Construction.Passes.Lift.CopyFamily.Pass)
     (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode) (b : Bool) :
     Tile.Construction.Passes.Lift.CopyFamily.shearedStationPiece p j mu b =
-      (stationL p b b).map (relabelMove (spellW (Tile.Construction.Passes.Lift.CopyFamily.copySpell j mu ∘
+      (stationL p b b).map (relabelMove (spellW (Tile.Construction.Passes.Lift.CopyFamily.copySpell
+          j mu ∘
         baseL p Tile.Construction.Passes.Lift.CopyFamily.identityState b))) := by
   rw [stationL, ← shearMoves_relabel]
   unfold Tile.Construction.Passes.Lift.CopyFamily.shearedStationPiece
@@ -850,7 +858,8 @@ def spellG2 (j : Tile.Construction.Passes.Lift.CopyFamily.Pass)
   | .prv p s b l => spellW (Tile.Construction.Passes.Lift.CopyFamily.copySpell j mu ∘ baseL p s b) l
 
 theorem spellG2_tag (j : Tile.Construction.Passes.Lift.CopyFamily.Pass)
-    (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode) (p : Parity) (s : State) (b : Bool) (l : LL) :
+    (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode) (p : Parity) (s : State) (b : Bool)
+        (l : LL) :
     spellG2 j mu (tag p s b l) =
       spellW (Tile.Construction.Passes.Lift.CopyFamily.copySpell j mu ∘ baseL p s b) l := by
   cases l with
@@ -864,7 +873,8 @@ theorem template_copy (p : Parity) (j : Tile.Construction.Passes.Lift.CopyFamily
     (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode) (v : Position 3) (b : Bool) :
     (liftDriver (relabel (spellG2 j mu)) p v).template
         Tile.Construction.Passes.Lift.CopyFamily.identityState b =
-      (Tile.Construction.Passes.Lift.CopyFamily.shearedStationPiece p j mu b).map (translateMove v) := by
+      (Tile.Construction.Passes.Lift.CopyFamily.shearedStationPiece p j mu b).map
+          (translateMove v) := by
   rw [copyStation_eq, ← ents_map]
   simp only [liftDriver, Tile.Construction.Passes.Lift.CopyFamily.identity_written, List.map_map]
   congr 1
@@ -877,8 +887,8 @@ theorem template_copy (p : Parity) (j : Tile.Construction.Passes.Lift.CopyFamily
 /-! ## 16. The spelled LIFT_1 → LIFT_2 seam
 
 The keyed route of LIFT_1 ends with the head path's `zp` face
-`Tile.Construction.Passes.Lift.Lft1Route.nextLaunch p k`; it is exactly the `zm` face of the first LU
-of the LIFT_2 copy pass at the opposite parity in mode `k`
+`Tile.Construction.Passes.Lift.Lft1Route.nextLaunch p k`; it is exactly the `zm` face of the first
+LU of the LIFT_2 copy pass at the opposite parity in mode `k`
 (`copySpell 0 (k = T)` of the LU label at the identity state).  The two
 `String.replace`s of `copySpell` are evaluated through the bounded semantic
 certificates of `Tile.Construction.Labels.StringReplaceCertificate`. -/
@@ -929,8 +939,10 @@ theorem copy_lu_spell (p : Parity) (mu : Tile.Construction.Passes.Lift.CopyFamil
       luCopied p ++ "~" ++ Tile.Construction.Passes.Lift.CopyFamily.modeName mu := by
   rw [lu_spell]
   simp only [Tile.Construction.Passes.Lift.CopyFamily.copySpell,
-    Tile.Construction.Passes.Lift.CopyFamily.modeSpell, Tile.Construction.Passes.Lift.CopyFamily.copyBaseSpell,
-    Tile.Construction.Passes.Lift.CopyFamily.passName, Tile.Construction.Passes.Lift.CopyFamily.passKey,
+    Tile.Construction.Passes.Lift.CopyFamily.modeSpell,
+        Tile.Construction.Passes.Lift.CopyFamily.copyBaseSpell,
+    Tile.Construction.Passes.Lift.CopyFamily.passName,
+        Tile.Construction.Passes.Lift.CopyFamily.passKey,
     Tile.Construction.Passes.Lift.CopyFamily.passNumber]
   rw [show (toString ((0 : Fin 2).val + 2)) = "2" from rfl]
   rw [show ("LFT." ++ "2" : String) = "LFT.2" from rfl,

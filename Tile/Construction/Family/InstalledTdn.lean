@@ -54,7 +54,8 @@ set_option autoImplicit false
 namespace Tile.Construction.Family.InstalledTdn
 
 -- keep the generated inventory opaque; membership goes through the Inventory API.
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
 
 open Tile.ATAM Tile.Geometry
 open Tile.Checker.TreeStock Tile.Checker.FiniteSingletonTrace
@@ -110,7 +111,8 @@ theorem tdn_outerBase_mem (j : Tile.Construction.Passes.Tdn.Core.Pass) (p b : Bo
     Tile.Construction.Family.Family.mem_stock.mpr
       ⟨⟨((j, p), b), i⟩, congrArg Prod.snd hi⟩
   apply tdn_station_summand
-  rw [Tile.Construction.Passes.Tdn.Station.shearedStationFamily, Tile.Construction.Family.Family.stock_union]
+  rw [Tile.Construction.Passes.Tdn.Station.shearedStationFamily,
+      Tile.Construction.Family.Family.stock_union]
   exact Finset.mem_union_left _ hbase
 
 theorem tdn_bridge_mem (j : Tile.Construction.Passes.Tdn.Core.Pass) (p b : Bool)
@@ -118,7 +120,8 @@ theorem tdn_bridge_mem (j : Tile.Construction.Passes.Tdn.Core.Pass) (p b : Bool)
     Tile.Construction.Passes.Tdn.Station.bridgeTile j p b c k ∈
       Tile.Construction.Family.F0Tdn.componentFamily.stock := by
   apply tdn_station_summand
-  rw [Tile.Construction.Passes.Tdn.Station.shearedStationFamily, Tile.Construction.Family.Family.stock_union]
+  rw [Tile.Construction.Passes.Tdn.Station.shearedStationFamily,
+      Tile.Construction.Family.Family.stock_union]
   exact Finset.mem_union_right _
     (Tile.Construction.Family.Family.mem_stock.mpr ⟨(((j, p), b), c, k), rfl⟩)
 
@@ -183,7 +186,8 @@ theorem tdn_srcStation_mem (j : Tile.Construction.Passes.Tdn.Core.Pass) (p b : B
       (Tile.Construction.Family.Family.mem_stock.mpr ⟨(j, p), rfl⟩)
 
 theorem tdn_context_mem (j : Tile.Construction.Passes.Tdn.Core.Pass) (p b : Bool)
-    (en : Tile.Construction.Passes.Lift.Lift1J.Ent) (hen : en ∈ Tile.Construction.Passes.Tdn.StructJ.entsN p b) :
+    (en : Tile.Construction.Passes.Lift.Lift1J.Ent) (hen : en ∈
+        Tile.Construction.Passes.Tdn.StructJ.entsN p b) :
     relabel Tile.Construction.Passes.Tdn.StructJ.spellG
       (relabel (Tile.Construction.Passes.Tdn.StructJ.tag j p b) en.t) ∈
         Tile.Construction.Family.F0Tdn.componentFamily.stock := by
@@ -206,7 +210,8 @@ the six deleted terminal-fork keys. The callers supply that exclusion per compon
 theorem frame_of_plain_tagged_mem (s : Side) (t : PhysicalTile 3 String)
     (ht : GlueLift.liftTile (FrameAction.tag0 String) t ∈
       Tile.Construction.Family.F0.taggedFamily.stock)
-    (hnd : ¬ Tile.Construction.Prefix.ProbeTailForkReplacementDesign.Delete6 (Tile.Construction.Native.KeyParams.frameTile s t)) :
+    (hnd : ¬ Tile.Construction.Prefix.ProbeTailForkReplacementDesign.Delete6
+        (Tile.Construction.Native.KeyParams.frameTile s t)) :
     Tile.Construction.Native.KeyParams.frameTile s t ∈ NativeStock := by
   have hb : Tile.Construction.Native.KeyParams.frameTile s t ∈
       (Tile.Construction.Family.F0.baseFamily s).stock :=
@@ -216,14 +221,17 @@ theorem frame_of_plain_tagged_mem (s : Side) (t : PhysicalTile 3 String)
     change Tile.Construction.Native.KeyParams.frameTile s t ∈
       (Tile.Construction.Family.F0.family s).stock
     exact Tile.Construction.Family.F0.base_stock_subset s hb
-  have hm : Tile.Construction.Native.KeyParams.frameTile s t ∈ Tile.Construction.Labels.Inventory.r5Inventory.stock :=
-    Tile.Construction.Family.Inventory.mem_stock.mpr ⟨Tile.Construction.Labels.Inventory.Fam.f s, hf⟩
+  have hm : Tile.Construction.Native.KeyParams.frameTile s t ∈
+      Tile.Construction.Labels.Inventory.r5Inventory.stock :=
+    Tile.Construction.Family.Inventory.mem_stock.mpr ⟨Tile.Construction.Labels.Inventory.Fam.f s,
+        hf⟩
   exact Tile.Construction.Platform.TileNumbering.mem_platform_of_mem_old_stock _ hm hnd
 
 theorem frame_trv_mem (s : Side) (t : PhysicalTile 3 String)
     (ht : t ∈ Tile.Construction.Travel.TrvFamily.trvFamily.stock) :
     Tile.Construction.Native.KeyParams.frameTile s t ∈ NativeStock := by
-  refine frame_of_plain_tagged_mem s t ?_ (Tile.Construction.Family.ApexSeamF0GuideFree.trv_frameTile_not_delete6 s t ht)
+  refine frame_of_plain_tagged_mem s t ?_
+      (Tile.Construction.Family.ApexSeamF0GuideFree.trv_frameTile_not_delete6 s t ht)
   rw [Tile.Construction.Family.F0.tagged_stock]
   apply Finset.mem_union_left
   apply (Tile.Construction.Family.F0Four.mem_stock_iff _).mpr
@@ -233,7 +241,8 @@ theorem frame_trv_mem (s : Side) (t : PhysicalTile 3 String)
 theorem frame_lft_mem (s : Side) (t : PhysicalTile 3 String)
     (ht : t ∈ Tile.Construction.Passes.Lift.CopyFamily.lftFamily.stock) :
     Tile.Construction.Native.KeyParams.frameTile s t ∈ NativeStock := by
-  refine frame_of_plain_tagged_mem s t ?_ (Tile.Construction.Family.ApexSeamF0GuideFree.lft_frameTile_not_delete6 s t ht)
+  refine frame_of_plain_tagged_mem s t ?_
+      (Tile.Construction.Family.ApexSeamF0GuideFree.lft_frameTile_not_delete6 s t ht)
   rw [Tile.Construction.Family.F0.tagged_stock]
   apply Finset.mem_union_left
   apply (Tile.Construction.Family.F0Four.mem_stock_iff _).mpr

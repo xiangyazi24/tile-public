@@ -150,10 +150,10 @@ theorem chk_HSX : stepChk .HS .X = true := by decide +kernel
 
 The cells of every template are the polyline through its turning points (`chainTurns`): the
 working reset's tail, lower paths, west chain and head (`P`, `F`, `M`, `HE`, the serial route
-corners of `Tile.Construction.Passes.Delay.StructuralRouteGeometry`), the Q6RET period and terminal (`Q`, `TC`), the seal
-(`W`, `HS`) and the exit cell (`X`).  `cellsK_poly` checks this once per template; the facts below
-about the cells (memberships, no repeated cell, separation) are then tests on the corners and the
-segment boxes (`Tile.Geometry.Segments`), with no cell enumerated. -/
+corners of `Tile.Construction.Passes.Delay.StructuralRouteGeometry`), the Q6RET period and terminal
+(`Q`, `TC`), the seal (`W`, `HS`) and the exit cell (`X`).  `cellsK_poly` checks this once per
+template; the facts below about the cells (memberships, no repeated cell, separation) are then tests
+on the corners and the segment boxes (`Tile.Geometry.Segments`), with no cell enumerated. -/
 
 open Tile.Geometry.Segments (polyline pieceBoxes Covers covers_polyline covers_single InReg
   region_of_covers ClipApart apart_of_clip nodup_polyline)

@@ -14,7 +14,8 @@ set_option autoImplicit false
 namespace Tile.Construction.Dispatch.RootPhysicalFields
 
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0
 open Tile.Construction.Passes.Out.OutgoingSource
 open Tile.Construction.Passes.Out.OutgoingSource.Dispatch (Root)
 
@@ -174,9 +175,11 @@ theorem physicalProgramEq_of_original
   · simp only [Root.fanFinalState, hfanBits]
   · intro bay fa fb
     change
-      ((Tile.Construction.Passes.Fan.StructuralWord.fanRun Tile.Construction.Passes.Fan.StructuralWord.fanInit
+      ((Tile.Construction.Passes.Fan.StructuralWord.fanRun
+          Tile.Construction.Passes.Fan.StructuralWord.fanInit
         a.fanWord.bits).1.map (Tile.Construction.Passes.Fan.StructuralWord.bayBit bay)) =
-      ((Tile.Construction.Passes.Fan.StructuralWord.fanRun Tile.Construction.Passes.Fan.StructuralWord.fanInit
+      ((Tile.Construction.Passes.Fan.StructuralWord.fanRun
+          Tile.Construction.Passes.Fan.StructuralWord.fanInit
         b.fanWord.bits).1.map (Tile.Construction.Passes.Fan.StructuralWord.bayBit bay))
     rw [hfanBits]
   · intro bay

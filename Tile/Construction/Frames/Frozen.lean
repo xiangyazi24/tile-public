@@ -36,22 +36,26 @@ theorem label_injective (j : Fin 4) : Function.Injective (label j) := by
 
 /-- Source-frame-0 face rotation and fixed-frame String suffixing. -/
 def tile (j : Fin 4) (t : PhysicalTile 3 String) : PhysicalTile 3 String :=
-  fun d => (t ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow j.val)).symm d)).map (label j)
+  fun d => (t ((Tile.Construction.Family.FrameAction.dirPerm
+      (Tile.Construction.Native.QT.rhoPow j.val)).symm d)).map (label j)
 
 @[simp] theorem tile_apply (j : Fin 4) (t : PhysicalTile 3 String)
     (d : Direction 3) :
     tile j t d =
-      (t ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow j.val)).symm d)).map (label j) := rfl
+      (t ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow
+          j.val)).symm d)).map (label j) := rfl
 
 theorem tile_injective (j : Fin 4) : Function.Injective (tile j) := by
   intro s t h
   funext d
-  have hd := congrFun h ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow j.val)) d)
+  have hd := congrFun h ((Tile.Construction.Family.FrameAction.dirPerm
+      (Tile.Construction.Native.QT.rhoPow j.val)) d)
   simp only [tile, Equiv.symm_apply_apply] at hd
   exact Option.map_injective (label_injective j) hd
 
 /-- The `j`-th physical family, always imaged directly from the original F0. -/
-def family (j : Fin 4) (F : Tile.Construction.Family.Family String) : Tile.Construction.Family.Family String :=
+def family (j : Fin 4) (F : Tile.Construction.Family.Family String) :
+    Tile.Construction.Family.Family String :=
   F.map (tile j)
 
 theorem stock_family (j : Fin 4) (F : Tile.Construction.Family.Family String) :
@@ -72,7 +76,8 @@ theorem mem_stock_image {j : Fin 4} {F : Tile.Construction.Family.Family String}
   funext d
   rcases d with ⟨axis, sign⟩
   fin_cases axis <;> cases sign <;>
-    simp [tile, hlabel, Tile.Construction.Native.QT.rhoPow, Tile.Construction.Family.FrameAction.dirPerm,
+    simp [tile, hlabel, Tile.Construction.Native.QT.rhoPow,
+        Tile.Construction.Family.FrameAction.dirPerm,
       QuarterTurn.inverse, QuarterTurn.rotateDirection,
       QuarterTurn.rotateAxis, QuarterTurn.rotateSign]
 

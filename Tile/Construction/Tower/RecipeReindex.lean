@@ -16,16 +16,24 @@ reindexes of the old ones. Every recipe constraint is a pure source relation. -/
 set_option autoImplicit false
 namespace Tile.Construction.Tower.RecipeReindex
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource Tile.Construction.Tower.RecordReindex
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource
+open Tile.Construction.Tower.RecordReindex
 open Tile.Construction.Tower.EdgeReindex SourceMaterial SourceTransport
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
@@ -47,7 +55,8 @@ def DispatchPhase.reindex (f : Nat → Nat) (root : Dispatch.Root) :
   | .fan => .fan
 
 def Stage.reindex (f : Nat → Nat) : Stage code → Stage code
-  | .receiver context phase => .receiver (receiverContext f context) (ReceiverPhase.reindex f context phase)
+  | .receiver context phase => .receiver (receiverContext f context)
+                                  (ReceiverPhase.reindex f context phase)
   | .select data => .select { data with word := data.word.reindex f }
   | .dispatch root phase => .dispatch (dispatchRoot f root) (DispatchPhase.reindex f root phase)
   | .outgoing context frame => .outgoing (RunContext.reindex f context) frame
@@ -173,7 +182,8 @@ theorem incomingNeed_reindex (f : Nat → Nat) {context : ReceiverContext code}
   cases phase <;> exact h
 
 theorem dispatchPrecedes_reindex (f : Nat → Nat) {root : Dispatch.Root}
-    (phase : DispatchPhase root) (piece : Dispatch.SourcePiece) (h : DispatchPrecedes root phase piece) :
+    (phase : DispatchPhase root) (piece : Dispatch.SourcePiece)
+        (h : DispatchPrecedes root phase piece) :
     DispatchPrecedes (dispatchRoot f root) (DispatchPhase.reindex f root phase)
       (dispatchPiece f piece) := by
   cases phase <;> cases piece <;>
@@ -216,13 +226,15 @@ def Recipe.reindex (f : Nat → Nat) {T : Stage code} {need : Need} :
         (by rw [ReceiverRole.reindex_move]; exact site)
   | .incoming context phase need allowed gate writer target last gateRef sameSource frame site =>
       .incoming (receiverContext f context) (ReceiverPhase.reindex f context phase) need
-        (incomingNeed_reindex f phase need allowed) (outgoingReindex f gate) (outgoingReindex f writer)
+        (incomingNeed_reindex f phase need allowed) (outgoingReindex f gate)
+            (outgoingReindex f writer)
         (by
           change (outgoingPiece f gate.source).handoff gate.frame = _
           rw [handoff_reindex,target]
           rfl)
         (last.trans (congrArg List.length
-          (Tile.Construction.Tower.LineageTransport.outgoing_moves_reindex f gate.source gate.frame.turn)).symm)
+          (Tile.Construction.Tower.LineageTransport.outgoing_moves_reindex f gate.source
+              gate.frame.turn)).symm)
         (congrArg (EntryRef.reindex f) gateRef)
         (by
           change (outgoingPiece f writer.source).context = (outgoingPiece f gate.source).context
@@ -240,7 +252,8 @@ def Recipe.reindex (f : Nat → Nat) {T : Stage code} {need : Need} :
   | .selectPhaseZero root phase need zero final choice writer allowed word owner side parity frame
       body last site =>
       .selectPhaseZero (dispatchRoot f root) phase need zero (SelectReturnRole.reindex f final)
-        (choice.reindex f) (AuthSource.reindex f writer) (selectorWriter_reindex f final writer allowed)
+        (choice.reindex f) (AuthSource.reindex f writer) (selectorWriter_reindex f final writer
+            allowed)
         (by exact word) (by exact owner) side parity frame body (by exact last)
         (by rw [move_reindex]; exact site)
   | .fanOutgoing context frame need gate writer root live bay source word kind nativeFrame allowed
@@ -260,7 +273,8 @@ def Recipe.reindex (f : Nat → Nat) {T : Stage code} {need : Need} :
           rw [handoff_reindex,target]
           rfl)
         (last.trans (congrArg List.length
-          (Tile.Construction.Tower.LineageTransport.outgoing_moves_reindex f gate.source gate.frame.turn)).symm)
+          (Tile.Construction.Tower.LineageTransport.outgoing_moves_reindex f gate.source
+              gate.frame.turn)).symm)
         (by
           change (outgoingPiece f writer.source).context = (outgoingPiece f gate.source).context
           rw [outgoingPiece_context,outgoingPiece_context,sameSource])
@@ -275,7 +289,8 @@ def Recipe.reindex (f : Nat → Nat) {T : Stage code} {need : Need} :
           rw [handoff_reindex,target]
           rfl)
         (last.trans (congrArg List.length
-          (Tile.Construction.Tower.LineageTransport.outgoing_moves_reindex f gate.source gate.frame.turn)).symm)
+          (Tile.Construction.Tower.LineageTransport.outgoing_moves_reindex f gate.source
+              gate.frame.turn)).symm)
         (delayWriter_reindex f run writer.source allowed)
         (by
           obtain ⟨old,hk,hf⟩ := writerFrame

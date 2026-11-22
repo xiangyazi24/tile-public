@@ -107,8 +107,8 @@ theorem tdnk_fullCells_box (p b : Bool) (w : List Bool) (u : Position 3) :
   rw [e]
   exact ⟨h1, h2, h3, h4, h5, by omega⟩
 
-/-- **A `TDN` pass of the R5 word length lies in `Tile.Construction.Chain.Footprint.stdBox`** in its leg
-frame (`fullCells`, row-free). -/
+/-- **A `TDN` pass of the R5 word length lies in `Tile.Construction.Chain.Footprint.stdBox`** in its
+leg frame (`fullCells`, row-free). -/
 theorem tdnk_fullCells_stdBox (n : ℕ) (p b : Bool) (w : List Bool) (u : Position 3)
     (hn : (w.length : ℤ) + 1 = Tile.Construction.Chain.RetentionHome.Lz n) :
     ∀ q ∈ fullCells p b w u, Tile.Construction.Chain.Footprint.stdBox n (legLocal w u q) := by

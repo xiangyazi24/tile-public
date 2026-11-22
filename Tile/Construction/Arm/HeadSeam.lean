@@ -31,7 +31,8 @@ open Tile.Construction.Passes.Out.OutgoingEnvelope
 open Tile.Construction.Passes.Out.OutgoingLegs
   (segAt legAt len tdnOff)
 open Tile.Construction.Intake.SourceSelection (SourceSelection)
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 /-- Exactly the SOURCE route body's last six-face tile, with the actual
 TDN.12 spelling and the actual outer frame; not the alternate routeN list. -/
@@ -57,7 +58,8 @@ private theorem tdn11_moves_last (w : WordVersion) (p : Bool) (j : Fin 4) :
       GlueLift.liftTile (Tile.Construction.Passes.Tdn.RouteJ.spellT ⟨11, by omega⟩ p) en.t =
         Tile.Construction.Native.KeyData.gateSource p := by
     rw [ht]
-    change Tile.Construction.Passes.Lift.Lift1J.relabel (Tile.Construction.Passes.Tdn.RouteJ.spellT ⟨11, by omega⟩ p)
+    change Tile.Construction.Passes.Lift.Lift1J.relabel
+        (Tile.Construction.Passes.Tdn.RouteJ.spellT ⟨11, by omega⟩ p)
       (Tile.Construction.Passes.Tdn.RouteJ.roleTileL
         (.base (.head Tile.Construction.Native.KeyData.gateIdx))) =
       Tile.Construction.Passes.Tdn.Route.shearedRoleTile ⟨11, by omega⟩ p
@@ -67,7 +69,8 @@ private theorem tdn11_moves_last (w : WordVersion) (p : Bool) (j : Fin 4) :
   -- plainTile and frameTile are definitionally the same installed renderer.
   change ((SourcePiece.tdnRoute w ⟨11, by omega⟩ p).moves j).getLast? =
     some (pos (-1) 18 (-7),
-      Tile.Construction.Native.KeyParams.frameTile j (Tile.Construction.Native.KeyData.gateSource p)) at hlast
+      Tile.Construction.Native.KeyParams.frameTile j (Tile.Construction.Native.KeyData.gateSource
+          p)) at hlast
   simpa only [Tile.Construction.Native.KeyParams.tdnGate_eq_frameTile] using hlast
 
 /-- A last arm element whose expansion has a last move yields the last
@@ -153,7 +156,8 @@ private theorem at_tdn11_even
         Tile.Construction.Passes.Out.OutgoingParity.fanParity_eq ρ (anchored_parity ha),
         canonical_n hc] at hbit
       rw [hbit]
-      have hk : Tile.Construction.Passes.Fan.StructuralWord.chainId bay ∈ Tile.Construction.Model.Scale.chains := by
+      have hk : Tile.Construction.Passes.Fan.StructuralWord.chainId bay ∈
+          Tile.Construction.Model.Scale.chains := by
         rcases Tile.Construction.Passes.Out.OutgoingEnvelope.chainId_cases bay with h | h | h <;>
           simp [h, Tile.Construction.Model.Scale.chains]
       exact Tile.Construction.Passes.Out.OutgoingParity.tdn11_parity_false _ _ _ 0 0 0 _ hk
@@ -166,7 +170,8 @@ private theorem vertical_frame_neighbor (f : NativeFrame) :
   unfold NativeFrame.place Position.translate
   funext d
   fin_cases turn <;> fin_cases d <;>
-    simp [Tile.Construction.Native.QT.rhoPow, Tile.Construction.Native.QT.rho, Tile.Construction.Native.QT.comp, QuarterTurn.rotatePosition,
+    simp [Tile.Construction.Native.QT.rhoPow, Tile.Construction.Native.QT.rho,
+        Tile.Construction.Native.QT.comp, QuarterTurn.rotatePosition,
       Direction.step, AxisSign.coefficient, pos, zm, Pi.single_apply,
       Matrix.vecHead, Matrix.vecTail] <;> ring
 
@@ -295,7 +300,8 @@ theorem productive_arm_head_seam
       rfl
     change (Tile.Construction.Frames.Frozen.tile (side + 2)
       (Tile.Construction.Prefix.Spelling.physicalSpell
-        (Tile.Construction.Prefix.PrefixStructuralReader.readerTile true .head true .lu))) zm = some g
+        (Tile.Construction.Prefix.PrefixStructuralReader.readerTile true .head true .lu))) zm =
+            some g
     rw [← hs]
     exact hr
   have hpos : Position.translate zm.step

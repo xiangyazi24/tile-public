@@ -10,11 +10,12 @@ import Tile.Construction.Family.OwnedFamFTrv
 
 Every face label of every tile of the F0 TDN component
 (`Tile.Construction.Family.F0Tdn.componentFamily`: the sheared copy stations, the 63-cell guide, the
-decision fork and the keyed return route) is `Tile.Construction.Family.OwnedFamF.Stem`, on every face.
+decision fork and the keyed return route) is `Tile.Construction.Family.OwnedFamF.Stem`, on every
+face.
 
-The tile and list layers are those of `Tile.Construction.Family.AlphabetPresenter.NP.FLCTdn`.  The label layer is
-finer: station, bridge and guide labels separate at the parity `e` or at the root `T` of the
-pass name `TDN.<n>`; the reset start at the key (`TDN<n>`, or `Q6SER-land` on pass twelve,
+The tile and list layers are those of `Tile.Construction.Family.AlphabetPresenter.NP.FLCTdn`.  The
+label layer is finer: station, bridge and guide labels separate at the parity `e` or at the root `T`
+of the pass name `TDN.<n>`; the reset start at the key (`TDN<n>`, or `Q6SER-land` on pass twelve,
 against the head `…reset-start[o,Q6SER-complete]`).
 
 There is no `+z` exception here.  The pass-twelve route head launches
@@ -83,7 +84,8 @@ theorem serialTile_TS (xs : List Tile.Construction.Passes.Tdm.RouteFamily.Pt)
     (edge : Nat → String) (finalPort : Option (Direction 3 × String))
     (i : Fin xs.length) (hin : Stem incoming) (hedge : ∀ n, Stem (edge n))
     (hfin : ∀ d g, finalPort = some (d, g) → Stem g) :
-    TS (Tile.Construction.Passes.Tdm.RouteFamily.serialTile xs producer incoming edge finalPort i) := by
+    TS (Tile.Construction.Passes.Tdm.RouteFamily.serialTile xs producer incoming edge finalPort
+        i) := by
   intro e l h
   simp only [Tile.Construction.Passes.Tdm.RouteFamily.serialTile] at h
   split at h
@@ -114,17 +116,21 @@ theorem stem_ofRest {p : String} (hp : List.Mem p fRest) : Stem p :=
 
 /-- The north17 base stem of a port word at parity `e` (`Pre.north`, spelled as the TDN station
 labels spell it). -/
-theorem pre_northE {w : String} (hw : List.Mem w Tile.Construction.Passes.Delay.StemClash.northPorts) :
+theorem pre_northE {w : String}
+    (hw : List.Mem w Tile.Construction.Passes.Delay.StemClash.northPorts) :
     Pre ("c43-r1-north[north17[base," ++ w ++ "[e") := by
   have h := Pre.north hw .even
-  simpa only [Tile.Construction.Passes.Delay.StemClash.northBase, StemTail.word, String.append_assoc, String.reduceAppend]
+  simpa only [Tile.Construction.Passes.Delay.StemClash.northBase, StemTail.word,
+      String.append_assoc, String.reduceAppend]
     using h
 
 /-- The north17 base stem of a port word at parity `o` before a `T` state root. -/
-theorem pre_northT {w : String} (hw : List.Mem w Tile.Construction.Passes.Delay.StemClash.northPorts) :
+theorem pre_northT {w : String}
+    (hw : List.Mem w Tile.Construction.Passes.Delay.StemClash.northPorts) :
     Pre ("c43-r1-north[north17[base," ++ w ++ "[o,o:kT") := by
   have h := Pre.north hw .travel
-  simpa only [Tile.Construction.Passes.Delay.StemClash.northBase, StemTail.word, String.append_assoc, String.reduceAppend]
+  simpa only [Tile.Construction.Passes.Delay.StemClash.northBase, StemTail.word,
+      String.append_assoc, String.reduceAppend]
     using h
 
 theorem passName_root (j : Pass) : ∃ r, passName j = "T" ++ r :=
@@ -202,10 +208,12 @@ theorem nextLaunch_stem (j : Pass) (p : Parity) : Stem (nextLaunch j p) := by
 theorem baseLab_stem (family : String) (j : Pass) (p : Parity) (fields : List String)
     (he : Pre ("c43-r1-north[north17[base," ++ family ++ "[e"))
     (ho : Pre ("c43-r1-north[north17[base," ++ family ++ "[o,o:kT")) :
-    Stem (Tile.Construction.Passes.Tdn.Station.baseLab family (parityName p :: stateName j p :: fields)) := by
+    Stem (Tile.Construction.Passes.Tdn.Station.baseLab family
+        (parityName p :: stateName j p :: fields)) := by
   obtain ⟨r, hr⟩ := intercalate_head2 (parityName p) (stateName j p) fields
   obtain ⟨t, ht⟩ := passName_root j
-  unfold Tile.Construction.Passes.Tdn.Station.baseLab northBase Tile.Construction.Passes.Tdn.Station.rawLab
+  unfold Tile.Construction.Passes.Tdn.Station.baseLab northBase
+      Tile.Construction.Passes.Tdn.Station.rawLab
   rw [hr]
   cases p
   · have h := (Stem.lit he).append ("," ++ stateName j false ++ r ++ "]" ++ "]]")
@@ -214,7 +222,8 @@ theorem baseLab_stem (family : String) (j : Pass) (p : Parity) (fields : List St
       String.append_assoc] using h
   · have h := (Stem.lit ho).append (t ++ r ++ "]" ++ "]]")
     have e : ("[o,o:kT" : String) = "[" ++ ("o" ++ ("," ++ ("o" ++ (":k" ++ "T")))) := by decide
-    simpa only [Tile.Construction.Passes.Tdn.Core.parityName, Tile.Construction.Passes.Tdn.Core.stateName, ht, ↓reduceIte, e,
+    simpa only [Tile.Construction.Passes.Tdn.Core.parityName,
+        Tile.Construction.Passes.Tdn.Core.stateName, ht, ↓reduceIte, e,
       String.append_assoc] using h
 
 theorem localLab_stem (j : Pass) (p : Parity) (family : String) (fields : List String)
@@ -1149,7 +1158,8 @@ theorem nativeStation_TS (j : Pass) (p : Parity) (b : Bool) :
       | (apply patchLo3_TS; famf_tdn_ts)
 
 open Tile.Construction.Passes.Tdn.Station in
-theorem outerBaseMove_TS (j : Pass) (p : Parity) (b : Bool) (m : Tile.Construction.Passes.Tdm.North.Move)
+theorem outerBaseMove_TS (j : Pass) (p : Parity) (b : Bool)
+    (m : Tile.Construction.Passes.Tdm.North.Move)
     (h : TS m.2) : TS (outerBaseMove j p b m).2 := by
   unfold outerBaseMove
   dsimp only
@@ -1170,7 +1180,8 @@ theorem stationBridge_TS (i : Tile.Construction.Passes.Tdn.Station.stationBridge
     TS (Tile.Construction.Passes.Tdn.Station.stationBridgeFamily.gen i) := by
   change TS (Tile.Construction.Passes.Tdn.Station.bridgeTile i.1.1.1 i.1.1.2 i.1.2 i.2.1 i.2.2)
   unfold Tile.Construction.Passes.Tdn.Station.bridgeTile
-  split <;> split <;> simp only [Tile.Construction.Passes.Tdn.Station.shearBridgeTile] <;> famf_tdn_ts
+  split <;> split <;> simp only
+                          [Tile.Construction.Passes.Tdn.Station.shearBridgeTile] <;> famf_tdn_ts
 
 /-! ## Guide and fork -/
 
@@ -1267,7 +1278,8 @@ theorem component_stock_TS :
   rw [Tile.Construction.Family.F0Tdn.component_stock] at ht
   simp only [Finset.mem_union] at ht
   rcases ht with ((hs | hg) | hf) | hr
-  · rw [Tile.Construction.Passes.Tdn.Station.shearedStationFamily, Tile.Construction.Family.Family.stock_union,
+  · rw [Tile.Construction.Passes.Tdn.Station.shearedStationFamily,
+      Tile.Construction.Family.Family.stock_union,
       Finset.mem_union] at hs
     rcases hs with hb | hb
     · exact stock_TS_of_gen stationBase_TS t hb

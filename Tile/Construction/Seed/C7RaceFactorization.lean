@@ -9,8 +9,8 @@ import Tile.Construction.Seed.TraceCommitSound
 /-!
 # Factoring the parent-output half of the C7 build stage
 
-`Tile/Construction/Seed/Tile.Construction.Seed.C7BuildStages.lean` reduces the build clause of the top
-theorem to two propositions about a platform: `raceCompleteness`, which finishes
+`Tile/Construction/Seed/Tile.Construction.Seed.C7BuildStages.lean` reduces the build clause of the
+top theorem to two propositions about a platform: `raceCompleteness`, which finishes
 a decoded parent's output and exposes the facing child's input superside without
 changing the represented image, and `selectionCompleteness`, which runs the
 child's own computation.  Neither is proved there, and neither follows from the
@@ -103,7 +103,8 @@ theorem parentDecoded_of_represented
     (slice := Tile.Construction.Encoding.GridLayout.slice) (c := st.1) (x := q)] at h
   intro hnone
   have h' : Option.map (Tile.Construction.Seed.TraceDecoder.decodedTile code)
-      (Tile.Construction.Seed.TraceDecoder.traceDecode (Tile.Construction.Seed.CompilerC7.readers P code)
+      (Tile.Construction.Seed.TraceDecoder.traceDecode (Tile.Construction.Seed.CompilerC7.readers P
+          code)
         (Tile.Construction.Seed.C7BuildStages.c7BlockAt P code st q)) = some t := h
   rw [hnone] at h'
   simp at h'
@@ -115,15 +116,18 @@ occupied.  This is an endpoint predicate only: it names no producer. -/
 def OutputSupersidePresent (b : Position 2) (s : Side4)
     (st : (Tile.Construction.Seed.CompiledCommitSoundness.simulator P code).State) : Prop :=
   ∀ j : Fin (Tile.Construction.Seed.CompilerC7.nT code),
-    st.1 (Tile.Construction.Encoding.GridLayout.absCell (Tile.Construction.Seed.CompilerC7.nT code) b
-      (Tile.Construction.Encoding.GridLayout.outCell (Tile.Construction.Seed.CompilerC7.nT code) s j)) ≠ none
+    st.1 (Tile.Construction.Encoding.GridLayout.absCell (Tile.Construction.Seed.CompilerC7.nT code)
+        b
+      (Tile.Construction.Encoding.GridLayout.outCell (Tile.Construction.Seed.CompilerC7.nT code) s
+          j)) ≠ none
 
 /-- **The parent-output / child-input seam.**  Once the parent block's `outCell`
 family is physically present, the compiled block reader sees the whole facing
 input superside of the neighbouring block.  This is `neighbour_superside` --
 Theorem 3 of the grid layout -- read through the compiler's block extraction; it
-is the same route the seed instance `Tile.Construction.Seed.C7BuildStages.inputSupersidePresent_seed`
-already takes, with the seed's own occupancy replaced by the hypothesis. -/
+is the same route the seed instance
+`Tile.Construction.Seed.C7BuildStages.inputSupersidePresent_seed` already takes, with the seed's own
+occupancy replaced by the hypothesis. -/
 theorem inputSupersidePresent_of_outputSupersidePresent
     (b : Position 2) (s : Side4)
     (st : (Tile.Construction.Seed.CompiledCommitSoundness.simulator P code).State)
@@ -134,13 +138,18 @@ theorem inputSupersidePresent_of_outputSupersidePresent
   change Blocks.extract (Tile.Construction.Seed.CompilerC7.compile P code).scale st.1
       (Tile.Construction.Encoding.GridLayout.slice.embed (b + (Side4.dir s).step))
       (Blocks.offset (Tile.Construction.Seed.CompilerC7.compile P code).scale
-        (Tile.Construction.Encoding.GridLayout.sCell (Tile.Construction.Seed.CompilerC7.nT code) s.opp j)) ≠ none
+        (Tile.Construction.Encoding.GridLayout.sCell (Tile.Construction.Seed.CompilerC7.nT code)
+            s.opp j)) ≠ none
   rw [Tile.Construction.Seed.CompilerC7.compile_scale P code]
-  rw [Tile.Construction.Seed.CompilerC7.extract_absCell P (Tile.Construction.Seed.CompilerC7.nT code) st.1
+  rw [Tile.Construction.Seed.CompilerC7.extract_absCell P
+      (Tile.Construction.Seed.CompilerC7.nT code) st.1
     (b + (Side4.dir s).step)
-    (Tile.Construction.Encoding.GridLayout.sCell (Tile.Construction.Seed.CompilerC7.nT code) s.opp j)
-    (Tile.Construction.Encoding.GridLayout.block_confined (Tile.Construction.Seed.CompilerC7.nT code) s.opp (.word j)).1]
-  rw [← Tile.Construction.Encoding.GridLayout.neighbour_superside (Tile.Construction.Seed.CompilerC7.nT code) b s j]
+    (Tile.Construction.Encoding.GridLayout.sCell (Tile.Construction.Seed.CompilerC7.nT code) s.opp
+        j)
+    (Tile.Construction.Encoding.GridLayout.block_confined
+        (Tile.Construction.Seed.CompilerC7.nT code) s.opp (.word j)).1]
+  rw [← Tile.Construction.Encoding.GridLayout.neighbour_superside
+      (Tile.Construction.Seed.CompilerC7.nT code) b s j]
   exact hout j
 
 /-! ## 4. What the platform still has to supply -/
@@ -164,10 +173,12 @@ structure ParentOutputWitness
   /-- The state the parent's output run reaches. -/
   finish : (Tile.Construction.Seed.CompiledCommitSoundness.simulator P code).State
   /-- It is reached by finitely many legal attachments of the same system. -/
-  produces : (Tile.Construction.Seed.CompiledCommitSoundness.simulator P code).FiniteProduces source finish
+  produces : (Tile.Construction.Seed.CompiledCommitSoundness.simulator P code).FiniteProduces source
+      finish
   /-- The anchor invariant survives the run. -/
   checkpoint : (Tile.Construction.Seed.CompiledCommitSoundness.representation P code).AnchorDecoded
-    Tile.Construction.Encoding.GridLayout.slice (Tile.Construction.Seed.CompilerC7.c7Anchor P code) finish.1
+    Tile.Construction.Encoding.GridLayout.slice (Tile.Construction.Seed.CompilerC7.c7Anchor P code)
+        finish.1
   /-- And the run is semantically silent: it decodes to the same target state. -/
   image_silent : (Tile.Construction.Seed.CompiledCommitSoundness.representation P code).represented
       Tile.Construction.Encoding.GridLayout.slice finish.1

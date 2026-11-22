@@ -22,10 +22,13 @@ open Tile.Construction.Passes.Delay.DepositRepairStock
 attribute [local irreducible] Tile.Construction.Family.Inventory.stock starInventory E N
 attribute [local irreducible] Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
 
 /-- Exactly the repaired inventory, with the existing native unit glue. -/
-def platform : TilePlatform 3 String := starInventory.platform Tile.Construction.Platform.TileNumbering.glue
+def platform : TilePlatform 3 String := starInventory.platform
+    Tile.Construction.Platform.TileNumbering.glue
 
 theorem platform_stock : platform.tileSet = starInventory.stock := rfl
 
@@ -34,10 +37,12 @@ theorem platform_glue : platform.glue = Tile.Construction.Platform.TileNumbering
 /-- The same comparison used by the original platform, exposed directly
 so its constructive comparison is available to the finite sort. -/
 def tileLE (left right : TileType 3 (GluePort String)) : Prop :=
-  Tile.Construction.Platform.TileNumbering.faceKey left ≤ Tile.Construction.Platform.TileNumbering.faceKey right
+  Tile.Construction.Platform.TileNumbering.faceKey left ≤
+      Tile.Construction.Platform.TileNumbering.faceKey right
 
 local instance tileLEDecidable : DecidableRel tileLE := fun left right =>
-  inferInstanceAs (Decidable (Tile.Construction.Platform.TileNumbering.faceKey left ≤ Tile.Construction.Platform.TileNumbering.faceKey right))
+  inferInstanceAs (Decidable (Tile.Construction.Platform.TileNumbering.faceKey left ≤
+      Tile.Construction.Platform.TileNumbering.faceKey right))
 
 local instance tileLETrans : IsTrans (TileType 3 (GluePort String)) tileLE :=
   ⟨fun _ _ _ hab hbc => hab.trans hbc⟩
@@ -46,7 +51,8 @@ local instance tileLEAntisymm : Std.Antisymm tileLE :=
   ⟨fun _ _ hab hba => Tile.Construction.Platform.TileNumbering.faceKey_injective (hab.antisymm hba)⟩
 
 local instance tileLETotal : Std.Total tileLE :=
-  ⟨fun left right => le_total (Tile.Construction.Platform.TileNumbering.faceKey left) (Tile.Construction.Platform.TileNumbering.faceKey right)⟩
+  ⟨fun left right => le_total (Tile.Construction.Platform.TileNumbering.faceKey left)
+      (Tile.Construction.Platform.TileNumbering.faceKey right)⟩
 
 /-- The repaired stock sorted by the unchanged physical six-face key. -/
 def tileList : List (TileType 3 (GluePort String)) := starInventory.stock.sort tileLE

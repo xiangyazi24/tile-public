@@ -17,7 +17,8 @@ namespace Tile.Construction.Passes.Fan.TerminalTail
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
 open Tile.Construction.Passes.Fan.Core Tile.Construction.Passes.Fan.StructuralMachine
 open Tile.Construction.Passes.Fan.StructuralReader Tile.Construction.Passes.Fan.Station
-open Tile.Construction.Passes.Fan.TerminalTailReceivers Tile.Construction.Passes.Fan.TerminalTailExclusion
+open Tile.Construction.Passes.Fan.TerminalTailReceivers
+open Tile.Construction.Passes.Fan.TerminalTailExclusion
 open Tile.Construction.Passes.Fan.StructuralStore
 open Tile.Construction.Passes.Fan.StructuralRouteRoles
 open Tile.Construction.Passes.Fan.StructuralCanonicalInventory
@@ -147,10 +148,12 @@ theorem localStep (S : System 3 Label)
     · cases p <;> simp only [count,Bool.false_eq_true,↓reduceIte] at hk
       all_goals interval_cases k
       all_goals simp [currentMove,nextMove,rawNextMove,changedStoreTile,storeX,pos,
-        Tile.Construction.Passes.Fan.TerminalSecondReceivers.nextMove,Tile.Construction.Passes.Fan.TerminalSecondReceivers.rawNextMove,
+        Tile.Construction.Passes.Fan.TerminalSecondReceivers.nextMove,
+            Tile.Construction.Passes.Fan.TerminalSecondReceivers.rawNextMove,
         out,port,tile2,ym,yp,xp,xm,zp,zm]
     · have he : (out p k).opposite = receiveDir p k := by
-        cases p <;> by_cases h : k < 2 <;> simp [out,receiveDir,h,xp,xm,zp,zm,Direction.opposite,AxisSign.opposite]
+        cases p <;> by_cases h : k < 2 <;> simp [out,receiveDir,h,xp,xm,zp,zm,Direction.opposite,
+            AxisSign.opposite]
       rw [he]
       exact canonical_fibre p s b k hk
   · intro e he
@@ -162,7 +165,8 @@ theorem localStep (S : System 3 Label)
         all_goals interval_cases k
         all_goals funext a; fin_cases a <;>
           simp [currentMove,backMove,nextMove,rawNextMove,northShift,
-            Tile.Construction.Passes.Fan.TerminalSecondReceivers.nextMove,Tile.Construction.Passes.Fan.TerminalFirstReceivers.nextMove,
+            Tile.Construction.Passes.Fan.TerminalSecondReceivers.nextMove,
+                Tile.Construction.Passes.Fan.TerminalFirstReceivers.nextMove,
             back,nbr,Position.translate,Direction.step,AxisSign.coefficient,xm,zp,pos] <;> omega
       exact hp.symm ▸ hback
     · right
@@ -171,7 +175,8 @@ theorem localStep (S : System 3 Label)
       cases p <;> simp only [count,Bool.false_eq_true,↓reduceIte] at hk
       all_goals interval_cases k
       all_goals simp_all [currentMove,nextMove,rawNextMove,changedStoreTile,storeX,pos,
-        Tile.Construction.Passes.Fan.TerminalSecondReceivers.nextMove,Tile.Construction.Passes.Fan.TerminalSecondReceivers.rawNextMove,
+        Tile.Construction.Passes.Fan.TerminalSecondReceivers.nextMove,
+            Tile.Construction.Passes.Fan.TerminalSecondReceivers.rawNextMove,
         tile2,out,back,xp,xm,yp,ym,zp,zm]
 
 #print axioms canonical_fibre

@@ -10,8 +10,9 @@ import Tile.MW17.Compatibility.OrdinaryGuard
 set_option autoImplicit false
 
 /-! Literal ordinary-definition comparison input.
-Frozen source: 7b72466be00a4979047e2512c7d0009c2e150126 frozen/Definitions/Def_Tile_ATAM_LocalConsistency_r3.lean.txt:22
-Only self identifiers are fresh; dependencies still require accepted rows. -/
+Frozen source: 7b72466be00a4979047e2512c7d0009c2e150126
+frozen/Definitions/Def_Tile_ATAM_LocalConsistency_r3.lean.txt:22 Only self identifiers are fresh;
+dependencies still require accepted rows. -/
 
 namespace Tile.ATAM
 section
@@ -41,11 +42,14 @@ run_cmd do
   let rec binders : Expr → List String
     | .forallE _ _ body bi => reprStr bi :: binders body
     | _ => []
-  unless binders native.type == ["Lean.BinderInfo.implicit", "Lean.BinderInfo.implicit", "Lean.BinderInfo.default"] &&
-      binders fresh.type == ["Lean.BinderInfo.implicit", "Lean.BinderInfo.implicit", "Lean.BinderInfo.default"] do
+  unless binders native.type == ["Lean.BinderInfo.implicit", "Lean.BinderInfo.implicit",
+      "Lean.BinderInfo.default"] &&
+      binders fresh.type == ["Lean.BinderInfo.implicit", "Lean.BinderInfo.implicit",
+          "Lean.BinderInfo.default"] do
     throwError "ordinary binder inventory differs"
 
-run_cmd _root_.MW17.Compatibility.assertLiteralOrdinaryNoNativeSelf ``Tile.ATAM.NoGlueMismatches ``Tile.ATAM.mw17Literal_NoGlueMismatches
+run_cmd _root_.MW17.Compatibility.assertLiteralOrdinaryNoNativeSelf ``Tile.ATAM.NoGlueMismatches
+            ``Tile.ATAM.mw17Literal_NoGlueMismatches
 
 namespace MW17.Compatibility.Ordinary.ATAM_NoGlueMismatches
 universe receipt_u0
@@ -55,7 +59,8 @@ theorem literal_type_eq :
       (literal_const_type% @Tile.ATAM.mw17Literal_NoGlueMismatches.{receipt_u0}) := rfl
 
 theorem literal_value_eq :
-    @Tile.ATAM.NoGlueMismatches.{receipt_u0} = @Tile.ATAM.mw17Literal_NoGlueMismatches.{receipt_u0} := rfl
+    @Tile.ATAM.NoGlueMismatches.{receipt_u0} =
+        @Tile.ATAM.mw17Literal_NoGlueMismatches.{receipt_u0} := rfl
 
 end MW17.Compatibility.Ordinary.ATAM_NoGlueMismatches
 

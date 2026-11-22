@@ -206,8 +206,9 @@ import all Init.Data.Nat.Basic
 /-!
 # The intake tail's carried laws: rotated window transport, the bridge census, the fork seam
 
-`Tile.Construction.Intake.TailRuns` carried three things: `RotatedWindowTransport` (for `P5LaneRun`), the bridge
-receiver census `ApexLaw`, and the spelling seam at the P5 terminal fork.  This file
+`Tile.Construction.Intake.TailRuns` carried three things: `RotatedWindowTransport` (for
+`P5LaneRun`), the bridge receiver census `ApexLaw`, and the spelling seam at the P5 terminal fork.
+This file
 
 ## §1 proves `RotatedWindowTransport` (`rotatedWindowTransport`)
 
@@ -225,8 +226,10 @@ and `untransCorr v Y : Corr (translateSystem v Y) Y` (`enabledAt_translate_iff`,
 
 ## §2 reduces `ApexLaw` to two fibre facts of the installed inventory
 
-* `last`: **proved** from `Tile.Construction.Family.FamNativeCentre.TipFibre 2` (`incomingTiles_tip`); `TipFibre` is
-  itself `Tile.Construction.Family.TipFibreCensus.tipFibre_native` from the census hypotheses carried there.
+* `last`: **proved** from `Tile.Construction.Family.FamNativeCentre.TipFibre 2`
+  (`incomingTiles_tip`); `TipFibre` is itself
+  `Tile.Construction.Family.TipFibreCensus.tipFibre_native` from the census hypotheses carried
+  there.
 * `next`: from `ApexEdgeFibre s par` — the inventory fibre of each bridge edge label on its
   receiving face is contained in `{apex (k+1)}` (the same fibre form as `TipFibre`, for the
   labels `edge[R5-apex39,p,k]`); the reverse inclusion is proved (`apex_mem_stock`,
@@ -252,7 +255,8 @@ set_option linter.unusedSectionVars false
 namespace Tile.Construction.Intake.TailLaws
 
 -- keep the generated inventory opaque; membership goes through the Inventory API.
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
 
 open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
 open Tile.Construction.Probe.CrossBlock (WindowRun)
@@ -313,7 +317,8 @@ open Tile.Construction.Model.Witness (R5CodeData)
 
 /-- The spelled label of a bridge edge. -/
 def edgeLabel (s : Fin 4) (par : Bool) (k : Fin 55) : String :=
-  Tile.Construction.Frames.Frozen.label 2 (Tile.Construction.Race.Race55Source.spell (s, aOutLabel par k))
+  Tile.Construction.Frames.Frozen.label 2 (Tile.Construction.Race.Race55Source.spell
+      (s, aOutLabel par k))
 
 /-- **Carried (inventory fibre census, the `TipFibre` form for the bridge edges)**: the only
 installed tile carrying the edge label of `apex k` on the face that meets its output is
@@ -345,7 +350,8 @@ theorem aInLabel_succ (par : Bool) (k : ℕ) (hk : k + 1 < 55) :
   rw [dif_neg (by simp), dif_neg (by simp; omega)]
   rfl
 
-theorem rotD_opposite (s : Fin 4) (e : Direction 3) : rotD 2 s e.opposite = (rotD 2 s e).opposite := by
+theorem rotD_opposite (s : Fin 4) (e : Direction 3) : rotD 2 s e.opposite =
+    (rotD 2 s e).opposite := by
   simp only [rotD, QuarterTurn.rotateDirection_opposite]
 
 end Census

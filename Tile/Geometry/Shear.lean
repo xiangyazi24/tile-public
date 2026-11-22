@@ -12,9 +12,11 @@ public import Tile.Geometry.Segments
 # The `+7` shear of a cell path above the cut `y = 13`
 
 The LIFT pieces are sheared: every cell with `y ≥ 13` moves by `+7` in `z`, and where the path
-crosses the cut a vertical bridge of seven cells is inserted (`Tile.Construction.Passes.Lift.Lift1JBase.shearMovesL`,
-`Tile.Construction.Passes.Lift.Lift1RouteJBase.shearMovesR`, mirrors of `Tile.Construction.Passes.Lift.Lft1Shear.shearMoves`).  This file holds the
-same operation on bare cells (`shear`) and the one fact the geometry needs:
+crosses the cut a vertical bridge of seven cells is inserted
+(`Tile.Construction.Passes.Lift.Lift1JBase.shearMovesL`,
+`Tile.Construction.Passes.Lift.Lift1RouteJBase.shearMovesR`, mirrors of
+`Tile.Construction.Passes.Lift.Lft1Shear.shearMoves`).  This file holds the same operation on bare
+cells (`shear`) and the one fact the geometry needs:
 
 * `covers_shear`: if a path whose crossings of the cut are unit `y`-steps (`IsChain Step`) is
   covered by the boxes `S`, then its shear is covered by `shearBoxes S`, the boxes cut at the
@@ -413,8 +415,8 @@ theorem getLast?_finRange {n : ℕ} (h : 0 < n) :
 /-! ## The north shift with bridge cells
 
 The LIFT stations are lifted by one row at the store row `y = Y` before the shear
-(`Tile.Construction.Passes.Lift.Lft1Station.northShift`), with a bridge cell at `y = Y` before the lifted store cell
-and after the lifted return cell. -/
+(`Tile.Construction.Passes.Lift.Lft1Station.northShift`), with a bridge cell at `y = Y` before the
+lifted store cell and after the lifted return cell. -/
 
 /-- The north shift of a cell: `+1` in `y` at `y ≥ Y`. -/
 def nsP (Y : ℤ) (q : Pt) : Pt := (q.1, q.2.1 + (if Y ≤ q.2.1 then 1 else 0), q.2.2)

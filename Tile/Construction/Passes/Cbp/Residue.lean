@@ -60,7 +60,8 @@ theorem evenTable_data (side : Fin 4) :
   fin_cases side <;> rfl
 
 /-- Reuse the already certified balanced view of the installed lists. -/
-theorem even_treeOK (side : Fin 4) : Tile.Construction.Select.TraceTable.TreeOK (cbpData side false) := by
+theorem even_treeOK (side : Fin 4) : Tile.Construction.Select.TraceTable.TreeOK
+    (cbpData side false) := by
   fin_cases side
   · exact Tile.Construction.Select.TraceTable.treeOK_BF
   · exact Tile.Construction.Select.TraceTable.treeOK_BF1e

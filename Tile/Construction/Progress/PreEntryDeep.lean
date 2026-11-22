@@ -15,7 +15,8 @@ face of the receiver's block (`Tile.Construction.Chain.RegionOwned.deep_depth`).
 
 * `lane_deep_place`: a deep lane point of the context's own incoming lane is `Deep`;
 * `ret_deep`, `cd_deep`: the RET walk and the CD route (heights from
-  `Tile.Construction.Probe.RegionBounds.retTemplate_bounds` and `Tile.Construction.Native.ClaimFactsS4.cellsK_box`);
+  `Tile.Construction.Probe.RegionBounds.retTemplate_bounds` and
+  `Tile.Construction.Native.ClaimFactsS4.cellsK_box`);
 * `lu_localPosition`, `lu_position`: the LU station is slot `(-1,1,1)` of the
   even select shape at column origin `0`, so its site is `cdPlace (-1,1,1)`,
   the lane point `(-1,18,1)`;
@@ -23,12 +24,16 @@ face of the receiver's block (`Tile.Construction.Chain.RegionOwned.deep_depth`).
 set_option autoImplicit false
 namespace Tile.Construction.Progress.PreEntryDeep
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Seed.Interior Tile.Construction.Progress.CaseClaimNoEntry Tile.Construction.Intake.ReceiverCube
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Seed.Interior
+open Tile.Construction.Progress.CaseClaimNoEntry Tile.Construction.Intake.ReceiverCube
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
@@ -43,7 +48,8 @@ theorem lane_deep_place (context : ReceiverContext code) {C K : ℕ} {q : Positi
   rw [Tile.Construction.Chain.RegionOwned.deep_home hb]
   unfold Tile.Construction.Intake.Lane.laneCell
   rw [Tile.Construction.Model.ServiceModel.centred_at]
-  have := Tile.Construction.Chain.RegionOwned.deep_depth hb hy (Tile.Construction.Model.ServiceInstallLayout.incoming context.receiver
+  have := Tile.Construction.Chain.RegionOwned.deep_depth hb hy
+      (Tile.Construction.Model.ServiceInstallLayout.incoming context.receiver
     context.side).2 f
   omega
 
@@ -57,15 +63,19 @@ open Tile.Construction.Prefix.ReaderRetFrame (retBase)
 
 /-- Every native RET walk cell in the RET lane frame has chain height `≥ 9`. -/
 theorem ret_walk_high (n : ℕ) (en : Tile.Construction.Return.Generated.Entry)
-    (hen : en ∈ walk (Tile.Construction.Model.PayloadScale.r5M n + 1) (Tile.Construction.Model.Scale.heightR5 n)) :
-    9 ≤ (Position.translate (retBase (Tile.Construction.Model.PayloadScale.r5C n) (Tile.Construction.Model.PayloadScale.r5M n))
+    (hen : en ∈ walk (Tile.Construction.Model.PayloadScale.r5M n + 1)
+        (Tile.Construction.Model.Scale.heightR5 n)) :
+    9 ≤ (Position.translate (retBase (Tile.Construction.Model.PayloadScale.r5C n)
+        (Tile.Construction.Model.PayloadScale.r5M n))
         (Tile.Construction.Return.Generated.cellPos en.cell)) 1 := by
-  have hc : en.cell ∈ cellsWA (Tile.Construction.Model.PayloadScale.r5M n + 1) (Tile.Construction.Model.Scale.heightR5 n) ++
+  have hc : en.cell ∈ cellsWA (Tile.Construction.Model.PayloadScale.r5M n + 1)
+      (Tile.Construction.Model.Scale.heightR5 n) ++
       cellsWB (Tile.Construction.Model.Scale.heightR5 n) := by
     rw [← walk_cells]
     exact List.mem_map_of_mem (List.mem_append_left _ hen)
   have hb := Tile.Construction.Probe.RegionBounds.retTemplate_bounds hc
-  have hM : (Tile.Construction.Model.PayloadScale.r5M n : ℤ) ≤ Tile.Construction.Model.PayloadScale.r5C n := by
+  have hM : (Tile.Construction.Model.PayloadScale.r5M n : ℤ) ≤
+      Tile.Construction.Model.PayloadScale.r5C n := by
     exact_mod_cast Tile.Construction.Model.PayloadScale.r5M_le_r5C n
   have hCL := Tile.Construction.Model.PayloadScale.r5C_le_Lz n
   push_cast at hb
@@ -75,16 +85,24 @@ theorem ret_walk_high (n : ℕ) (en : Tile.Construction.Return.Generated.Entry)
 
 /-- Every C′/D′ cell in the RET lane frame has chain height `≥ 9`. -/
 theorem cd_point_high (n : ℕ) (c : Tile.Construction.Passes.Out.BtermLiftJ.Pt)
-    (hc : c ∈ Tile.Construction.Return.CdNativeJ.cellsK (Tile.Construction.Model.PayloadScale.r5C n - Tile.Construction.Model.PayloadScale.r5M n)) :
-    9 ≤ (Position.translate (retBase (Tile.Construction.Model.PayloadScale.r5C n) (Tile.Construction.Model.PayloadScale.r5M n))
-        (Position.translate (Tile.Construction.Return.CdNativeJ.cdOff (Tile.Construction.Model.PayloadScale.r5C n - Tile.Construction.Model.PayloadScale.r5M n))
+    (hc : c ∈ Tile.Construction.Return.CdNativeJ.cellsK
+        (Tile.Construction.Model.PayloadScale.r5C n - Tile.Construction.Model.PayloadScale.r5M n)) :
+    9 ≤ (Position.translate (retBase (Tile.Construction.Model.PayloadScale.r5C n)
+        (Tile.Construction.Model.PayloadScale.r5M n))
+        (Position.translate (Tile.Construction.Return.CdNativeJ.cdOff
+            (Tile.Construction.Model.PayloadScale.r5C n - Tile.Construction.Model.PayloadScale.r5M
+            n))
           (Tile.Construction.Passes.Out.BtermLiftJ.P c))) 1 := by
-  have hb := Tile.Construction.Native.ClaimFactsS4.cellsK_box (Tile.Construction.Model.PayloadScale.r5C n - Tile.Construction.Model.PayloadScale.r5M n) c hc
-  have hk : ((Tile.Construction.Model.PayloadScale.r5C n - Tile.Construction.Model.PayloadScale.r5M n : ℕ) : ℤ) + Tile.Construction.Model.PayloadScale.r5M n =
+  have hb := Tile.Construction.Native.ClaimFactsS4.cellsK_box
+      (Tile.Construction.Model.PayloadScale.r5C n - Tile.Construction.Model.PayloadScale.r5M n) c hc
+  have hk : ((Tile.Construction.Model.PayloadScale.r5C n -
+      Tile.Construction.Model.PayloadScale.r5M n : ℕ) : ℤ) +
+      Tile.Construction.Model.PayloadScale.r5M n =
       Tile.Construction.Model.PayloadScale.r5C n := by
     have := Nat.sub_add_cancel (Tile.Construction.Model.PayloadScale.r5M_le_r5C n)
     exact_mod_cast this
-  have hM : (Tile.Construction.Model.PayloadScale.r5M n : ℤ) ≤ Tile.Construction.Model.PayloadScale.r5C n := by
+  have hM : (Tile.Construction.Model.PayloadScale.r5M n : ℤ) ≤
+      Tile.Construction.Model.PayloadScale.r5C n := by
     exact_mod_cast Tile.Construction.Model.PayloadScale.r5M_le_r5C n
   have hCL := Tile.Construction.Model.PayloadScale.r5C_le_Lz n
   have hh : (0 : ℤ) ≤ hz n := Tile.Construction.Model.ServiceInstallLayout.hz_nonneg n
@@ -97,9 +115,11 @@ theorem cd_point_high (n : ℕ) (c : Tile.Construction.Passes.Out.BtermLiftJ.Pt)
 theorem ret_deep (context : ReceiverContext code)
     (index : Fin (context.retMoves hcode hseed).length) :
     Deep code.tiles.length
-      (ReceiverRole.move (hcode := hcode) (hseed := hseed) (context := context) (.ret index)).1 := by
+      (ReceiverRole.move (hcode := hcode) (hseed := hseed) (context := context)
+          (.ret index)).1 := by
   show Deep _ ((context.retMoves hcode hseed).get index).1
-  obtain ⟨m,hm,hmeq⟩ : ∃ m ∈ context.retMoves hcode hseed, m = (context.retMoves hcode hseed).get index :=
+  obtain ⟨m,hm,hmeq⟩ : ∃ m ∈ context.retMoves hcode hseed, m =
+      (context.retMoves hcode hseed).get index :=
     ⟨_,List.get_mem _ _,rfl⟩
   rw [← hmeq]
   unfold ReceiverContext.retMoves at hm
@@ -120,7 +140,8 @@ theorem cd_deep (context : ReceiverContext code)
     Deep code.tiles.length
       (ReceiverRole.move (hcode := hcode) (hseed := hseed) (context := context) (.cd index)).1 := by
   show Deep _ ((context.cdMoves hcode hseed).get index).1
-  obtain ⟨m,hm,hmeq⟩ : ∃ m ∈ context.cdMoves hcode hseed, m = (context.cdMoves hcode hseed).get index :=
+  obtain ⟨m,hm,hmeq⟩ : ∃ m ∈ context.cdMoves hcode hseed, m =
+      (context.cdMoves hcode hseed).get index :=
     ⟨_,List.get_mem _ _,rfl⟩
   rw [← hmeq]
   unfold ReceiverContext.cdMoves at hm
@@ -148,7 +169,8 @@ theorem retCd_deep (context : ReceiverContext code) (r : ReceiverRole hcode hsee
 /-- Slot 0 of every even select shape is the launch site `(-1,1,1)`. -/
 theorem even_slot_zero (d : Fin 4) (b bp : Bool)
     (h : 0 < ((Tile.Construction.Family.Select.evenData d).slots b bp).length) :
-    (((Tile.Construction.Family.Select.evenData d).slots b bp)[0]'h).1 = Tile.Checker.TreeStock.pos (-1) 1 1 := by
+    (((Tile.Construction.Family.Select.evenData d).slots b bp)[0]'h).1 =
+        Tile.Checker.TreeStock.pos (-1) 1 1 := by
   fin_cases d <;> cases b <;> cases bp <;> rfl
 
 /-- The LU station (even, column 0, slot 0) sits at local `(-1,1,1)`. -/
@@ -159,12 +181,15 @@ theorem lu_localPosition (lu : SelectStationRole) (hodd : lu.odd = false)
   simp only at hodd hcol hslot
   subst hodd hslot
   unfold SelectStationRole.localPosition SelectStationRole.station
-    Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.localPosition Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.sourceSlot
+    Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.localPosition
+        Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.sourceSlot
     Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin
   simp only [hcol, Nat.sub_zero]
-  have hcbp : Tile.Construction.Passes.Out.OutgoingSource.cbpData side false = Tile.Construction.Family.Select.evenData side := by
+  have hcbp : Tile.Construction.Passes.Out.OutgoingSource.cbpData side false =
+      Tile.Construction.Family.Select.evenData side := by
     simp [Tile.Construction.Passes.Out.OutgoingSource.cbpData]
-  have key : ∀ (D : Tile.Construction.Select.Select.Data), D = Tile.Construction.Family.Select.evenData side →
+  have key : ∀ (D : Tile.Construction.Select.Select.Data), D =
+      Tile.Construction.Family.Select.evenData side →
       ∀ (h : 0 < (D.slots trace.row.b trace.row.bp).length),
         ((D.slots trace.row.b trace.row.bp)[0]'h).1 = Tile.Checker.TreeStock.pos (-1) 1 1 := by
     rintro D rfl h
@@ -174,7 +199,8 @@ theorem lu_localPosition (lu : SelectStationRole) (hodd : lu.odd = false)
 
 /-- The frame turn `2 + s` agrees with the RET frame rotation on `(-1,1,1)`. -/
 theorem turn_rotP (s : Fin 4) :
-    QuarterTurn.rotatePosition (Tile.Construction.Native.QT.rhoPow (2 + s).val) (Tile.Checker.TreeStock.pos (-1) 1 1) =
+    QuarterTurn.rotatePosition (Tile.Construction.Native.QT.rhoPow (2 + s).val)
+        (Tile.Checker.TreeStock.pos (-1) 1 1) =
       rotP 2 s (Tile.Checker.TreeStock.pos (-1) 1 1) := by
   fin_cases s <;> funext i <;> fin_cases i <;> rfl
 
@@ -201,16 +227,21 @@ theorem lu_deep (context : ReceiverContext code) (lu : SelectStationRole)
   simp only [ReceiverContext.retWidth, ReceiverContext.M, ReceiverContext.height,
     ReceiverContext.cdWidth, ReceiverContext.C, receiverC_eq, receiverM_eq, receiverHeight_eq]
   rw [context_centre_at, ← retLane_eq_retFrame_at code.tiles.length (hC_r5 code.tiles.length) rfl]
-  have hk : ((Tile.Construction.Model.PayloadScale.r5C code.tiles.length - Tile.Construction.Model.PayloadScale.r5M code.tiles.length : ℕ) : ℤ) +
-      Tile.Construction.Model.PayloadScale.r5M code.tiles.length = Tile.Construction.Model.PayloadScale.r5C code.tiles.length := by
+  have hk : ((Tile.Construction.Model.PayloadScale.r5C code.tiles.length -
+      Tile.Construction.Model.PayloadScale.r5M code.tiles.length : ℕ) : ℤ) +
+      Tile.Construction.Model.PayloadScale.r5M code.tiles.length =
+          Tile.Construction.Model.PayloadScale.r5C code.tiles.length := by
     have := Nat.sub_add_cancel (Tile.Construction.Model.PayloadScale.r5M_le_r5C code.tiles.length)
     exact_mod_cast this
   have hCL := Tile.Construction.Model.PayloadScale.r5C_le_Lz code.tiles.length
-  have hh : (0 : ℤ) ≤ hz code.tiles.length := Tile.Construction.Model.ServiceInstallLayout.hz_nonneg code.tiles.length
+  have hh : (0 : ℤ) ≤ hz code.tiles.length := Tile.Construction.Model.ServiceInstallLayout.hz_nonneg
+      code.tiles.length
   have hC0 : (0 : ℤ) ≤ Tile.Construction.Model.PayloadScale.r5C code.tiles.length := by positivity
   refine lane_deep_place (C := Tile.Construction.Model.PayloadScale.r5C code.tiles.length)
-    (K := Tile.Construction.Model.Scale.heightR5 code.tiles.length) context ⟨hCL, le_rfl, ?_, ?_, ?_, ?_, ?_, ?_⟩ ?_ <;>
-    simp [Position.translate_apply, retBase, Tile.Construction.Return.CdNativeJ.cdOff, Tile.Checker.TreeStock.pos] <;>
+    (K := Tile.Construction.Model.Scale.heightR5 code.tiles.length) context
+        ⟨hCL, le_rfl, ?_, ?_, ?_, ?_, ?_, ?_⟩ ?_ <;>
+    simp [Position.translate_apply, retBase, Tile.Construction.Return.CdNativeJ.cdOff,
+        Tile.Checker.TreeStock.pos] <;>
     (try unfold hz at hh) <;> omega
 
 end Ret

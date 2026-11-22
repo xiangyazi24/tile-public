@@ -132,8 +132,8 @@ import all Init.Core
 
 The station constructor inverse only examines the four symbolic slot shapes
 and the five fixed extras in each source leaf. It never enumerates transition
-rows or the physical stock. Physical source writes are reflected through the fixed frame and cannot come
-from the structural keyed-return branch. The remaining boundary is the
+rows or the physical stock. Physical source writes are reflected through the fixed frame and cannot
+come from the structural keyed-return branch. The remaining boundary is the
 class-template renderer: the read bit and bond suffix must recover the
 structured store class. This module does not claim that final converse.
 -/
@@ -148,7 +148,8 @@ open Tile.Checker.FiniteSingletonTrace
 
 /-- The actual source leaf after the odd elbow transformation. -/
 def installedData (d : Fin 4) (odd : Bool) : Data :=
-  if odd then (Tile.Construction.Family.Select.oddData d).elbow else Tile.Construction.Family.Select.evenData d
+  if odd then (Tile.Construction.Family.Select.oddData d).elbow else
+                  Tile.Construction.Family.Select.evenData d
 
 /-- The store-class filter of each symbolic shape is either empty or the
 single commit constructor. No source transition table is unfolded. -/
@@ -180,9 +181,11 @@ theorem physical_source_inv (d : Fin 4) (τ : PhysicalTile 3 String)
     (Tile.Construction.Family.SelectKeyedRoute.stringFamily d)).stock at hσ
   rw [Tile.Construction.Family.Family.stock_union] at hσ
   rcases Finset.mem_union.mp hσ with hs | hr
-  · rw [Tile.Construction.Family.Select.stationStringFamily, Tile.Construction.Family.Family.stock_lift] at hs
+  · rw [Tile.Construction.Family.Select.stationStringFamily,
+      Tile.Construction.Family.Family.stock_lift] at hs
     obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hs
-    rw [Tile.Construction.Family.Select.cbp_data, Tile.Construction.Passes.Cbp.Elbow.stock_cbpFamily] at hu
+    rw [Tile.Construction.Family.Select.cbp_data,
+        Tile.Construction.Passes.Cbp.Elbow.stock_cbpFamily] at hu
     rcases Finset.mem_union.mp hu with he | ho
     · obtain ⟨t, hsource, rfl⟩ := Finset.mem_image.mp he
       left
@@ -199,7 +202,8 @@ theorem physical_source_inv (d : Fin 4) (τ : PhysicalTile 3 String)
       simp only [GlueLift.liftTile_apply, Option.map_map]
       rfl
   · obtain ⟨i, hi⟩ := Tile.Construction.Family.Family.mem_stock.mp hr
-    exact Or.inr ⟨i, congrArg (Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex d)) hi.symm⟩
+    exact Or.inr ⟨i, congrArg (Tile.Construction.Frames.Frozen.tile
+        (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex d)) hi.symm⟩
 
 set_option maxHeartbeats 800000 in
 /-- Every keyed-return spelling has a route or launch header, which is

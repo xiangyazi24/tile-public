@@ -18,8 +18,8 @@ interface.  No race or selection dynamics are proved here.
 
 The launch predicate only reads existing C7 data.  Its parent is required to
 decode through `Tile.Construction.Seed.CompilerC7.readers`, and the child input superside is the
-occupancy of the already named `Tile.Construction.Encoding.GridLayout.sCell` family.  The target tile is
-still required to have a positive represented contribution from the winning
+occupancy of the already named `Tile.Construction.Encoding.GridLayout.sCell` family.  The target
+tile is still required to have a positive represented contribution from the winning
 side; thus neither the predicate nor its witnesses collapse to a shell.
 -/
 
@@ -55,7 +55,8 @@ def inputSupersidePresent (y : Position 2) (s : Side4)
   ∀ j : Fin (Tile.Construction.Seed.CompilerC7.nT code),
     c7BlockAt P code st y
         (Blocks.offset (Tile.Construction.Seed.CompilerC7.compile P code).scale
-          (Tile.Construction.Encoding.GridLayout.sCell (Tile.Construction.Seed.CompilerC7.nT code) s j)) ≠ none
+          (Tile.Construction.Encoding.GridLayout.sCell (Tile.Construction.Seed.CompilerC7.nT code) s
+              j)) ≠ none
 
 /-- A parent block has a nonempty compiled trace reading. -/
 def parentDecoded (y : Position 2)
@@ -107,14 +108,16 @@ def raceCompleteness (hcode : code.Valid) : Prop :=
       ∀ source : (Tile.Construction.Seed.CompiledCommitSoundness.simulator P code).State,
         (Tile.Construction.Seed.CompiledCommitSoundness.simulator P code).Producible source →
         (Tile.Construction.Seed.CompiledCommitSoundness.representation P code).AnchorDecoded
-          Tile.Construction.Encoding.GridLayout.slice (Tile.Construction.Seed.CompilerC7.c7Anchor P code) source.1 →
+          Tile.Construction.Encoding.GridLayout.slice (Tile.Construction.Seed.CompilerC7.c7Anchor P
+              code) source.1 →
         (Tile.Construction.Seed.CompiledCommitSoundness.representation P code).represented
             Tile.Construction.Encoding.GridLayout.slice source.1 = alpha.1 →
           ∃ launchedState : (Tile.Construction.Seed.CompiledCommitSoundness.simulator P code).State,
             (Tile.Construction.Seed.CompiledCommitSoundness.simulator P code).FiniteProduces
                 source launchedState ∧
               (Tile.Construction.Seed.CompiledCommitSoundness.representation P code).AnchorDecoded
-                Tile.Construction.Encoding.GridLayout.slice (Tile.Construction.Seed.CompilerC7.c7Anchor P code)
+                Tile.Construction.Encoding.GridLayout.slice
+                    (Tile.Construction.Seed.CompilerC7.c7Anchor P code)
                 launchedState.1 ∧
               (Tile.Construction.Seed.CompiledCommitSoundness.representation P code).represented
                   Tile.Construction.Encoding.GridLayout.slice launchedState.1 = alpha.1 ∧
@@ -133,7 +136,8 @@ def selectionCompleteness (hcode : code.Valid) : Prop :=
       ∀ launchedState : (Tile.Construction.Seed.CompiledCommitSoundness.simulator P code).State,
         (Tile.Construction.Seed.CompiledCommitSoundness.simulator P code).Producible launchedState →
         (Tile.Construction.Seed.CompiledCommitSoundness.representation P code).AnchorDecoded
-          Tile.Construction.Encoding.GridLayout.slice (Tile.Construction.Seed.CompilerC7.c7Anchor P code) launchedState.1 →
+          Tile.Construction.Encoding.GridLayout.slice (Tile.Construction.Seed.CompilerC7.c7Anchor P
+              code) launchedState.1 →
         (Tile.Construction.Seed.CompiledCommitSoundness.representation P code).represented
             Tile.Construction.Encoding.GridLayout.slice launchedState.1 = alpha.1 →
         launchedFrom P code e y launchedState →
@@ -141,7 +145,8 @@ def selectionCompleteness (hcode : code.Valid) : Prop :=
             (Tile.Construction.Seed.CompiledCommitSoundness.simulator P code).FiniteProduces
                 launchedState finish ∧
               (Tile.Construction.Seed.CompiledCommitSoundness.representation P code).AnchorDecoded
-                Tile.Construction.Encoding.GridLayout.slice (Tile.Construction.Seed.CompilerC7.c7Anchor P code) finish.1 ∧
+                Tile.Construction.Encoding.GridLayout.slice
+                    (Tile.Construction.Seed.CompilerC7.c7Anchor P code) finish.1 ∧
               (Tile.Construction.Seed.CompiledCommitSoundness.representation P code).represented
                   Tile.Construction.Encoding.GridLayout.slice finish.1 = alpha.1.place y t
 
@@ -151,7 +156,8 @@ def sidedStages (hcode : code.Valid)
     (hrace : raceCompleteness P code hcode)
     (hselect : selectionCompleteness P code hcode) :
     SidedBuildStages
-      (Tile.Construction.Seed.CompiledCommitSoundness.representation P code) Tile.Construction.Encoding.GridLayout.slice
+      (Tile.Construction.Seed.CompiledCommitSoundness.representation P code)
+          Tile.Construction.Encoding.GridLayout.slice
       (Tile.Construction.Seed.CompilerC7.c7Anchor P code)
       (Tile.Construction.Seed.CompiledCommitSoundness.simulator P code) (code.system hcode) where
   LaunchedFrom := launchedFrom P code
@@ -163,7 +169,8 @@ def anchorStages (hcode : code.Valid)
     (hrace : raceCompleteness P code hcode)
     (hselect : selectionCompleteness P code hcode) :
     AnchorBuildStages
-      (Tile.Construction.Seed.CompiledCommitSoundness.representation P code) Tile.Construction.Encoding.GridLayout.slice
+      (Tile.Construction.Seed.CompiledCommitSoundness.representation P code)
+          Tile.Construction.Encoding.GridLayout.slice
       (Tile.Construction.Seed.CompilerC7.c7Anchor P code)
       (Tile.Construction.Seed.CompiledCommitSoundness.simulator P code) (code.system hcode) := by
   have htemperature : 1 ≤ (code.system hcode).temperature := by
@@ -198,7 +205,8 @@ theorem c7_anchorBuildOneBlock (hcode : code.Valid)
     (hrace : raceCompleteness P code hcode)
     (hselect : selectionCompleteness P code hcode) :
     AnchorBuildOneBlock
-      (Tile.Construction.Seed.CompiledCommitSoundness.representation P code) Tile.Construction.Encoding.GridLayout.slice
+      (Tile.Construction.Seed.CompiledCommitSoundness.representation P code)
+          Tile.Construction.Encoding.GridLayout.slice
       (Tile.Construction.Seed.CompilerC7.c7Anchor P code)
       (Tile.Construction.Seed.CompiledCommitSoundness.simulator P code) (code.system hcode) :=
   AnchorBuildStages.anchorBuildOneBlock
@@ -219,16 +227,21 @@ private theorem parentDecoded_seed_origin
         ((Tile.Construction.Seed.CompilerC7.compile P code).decodeSeed P.index)
         (Tile.Construction.Encoding.GridLayout.slice.embed 0)) ≠ none
   rw [Tile.Construction.Seed.CompilerC7.traceDecode_extract P code _ 0,
-    Tile.Construction.Seed.CompilerC7.compile_decodeSeed P code, Tile.Construction.Seed.CompilerC7.absCell_zero]
-  have hseed : Tile.Construction.Seed.Supertile.rawSeed (Tile.Construction.Seed.CompilerC7.nT code) P
-      (Tile.Construction.Seed.CompilerC7.markOf code) (Tile.Construction.Seed.CompilerC7.writesSide code)
+    Tile.Construction.Seed.CompilerC7.compile_decodeSeed P code,
+        Tile.Construction.Seed.CompilerC7.absCell_zero]
+  have hseed : Tile.Construction.Seed.Supertile.rawSeed (Tile.Construction.Seed.CompilerC7.nT code)
+      P
+      (Tile.Construction.Seed.CompilerC7.markOf code) (Tile.Construction.Seed.CompilerC7.writesSide
+          code)
       (centerCell (Tile.Construction.Seed.CompilerC7.nT code)) = some P.seedCenter :=
     Tile.Construction.Seed.Supertile.rawSeed_apply (Tile.Construction.Seed.CompilerC7.nT code) P
-    (Tile.Construction.Seed.CompilerC7.markOf code) (Tile.Construction.Seed.CompilerC7.writesSide code)
+    (Tile.Construction.Seed.CompilerC7.markOf code) (Tile.Construction.Seed.CompilerC7.writesSide
+        code)
     (c := Tile.Construction.Seed.Supertile.centre (Tile.Construction.Seed.CompilerC7.nT code)) rfl
   have hlt := Tile.Construction.Seed.CompilerC7.seedTargetId_lt code hadm hcode
   rw [hseed]
-  simp [Tile.Construction.Seed.CompilerC7.ownerOfTile_seedCenter, Tile.Construction.Seed.CompilerC7.selectionComplete, hlt]
+  simp [Tile.Construction.Seed.CompilerC7.ownerOfTile_seedCenter,
+      Tile.Construction.Seed.CompilerC7.selectionComplete, hlt]
 
 private theorem parentDecoded_seed_nonzero
     {q : Position 2} (hq : q ≠ 0) :
@@ -240,11 +253,15 @@ private theorem parentDecoded_seed_nonzero
         (Tile.Construction.Encoding.GridLayout.slice.embed q)) ≠ none
   rw [Tile.Construction.Seed.CompilerC7.traceDecode_extract P code _ q,
     Tile.Construction.Seed.CompilerC7.compile_decodeSeed P code]
-  have hnone : Tile.Construction.Seed.Supertile.rawSeed (Tile.Construction.Seed.CompilerC7.nT code) P
-      (Tile.Construction.Seed.CompilerC7.markOf code) (Tile.Construction.Seed.CompilerC7.writesSide code)
-      (absCell (Tile.Construction.Seed.CompilerC7.nT code) q (centerCell (Tile.Construction.Seed.CompilerC7.nT code))) = none :=
+  have hnone : Tile.Construction.Seed.Supertile.rawSeed (Tile.Construction.Seed.CompilerC7.nT code)
+      P
+      (Tile.Construction.Seed.CompilerC7.markOf code) (Tile.Construction.Seed.CompilerC7.writesSide
+          code)
+      (absCell (Tile.Construction.Seed.CompilerC7.nT code) q
+          (centerCell (Tile.Construction.Seed.CompilerC7.nT code))) = none :=
     Tile.Construction.Seed.Supertile.rawSeed_eq_none (Tile.Construction.Seed.CompilerC7.nT code) P
-      (Tile.Construction.Seed.CompilerC7.markOf code) (Tile.Construction.Seed.CompilerC7.writesSide code)
+      (Tile.Construction.Seed.CompilerC7.markOf code) (Tile.Construction.Seed.CompilerC7.writesSide
+          code)
       (fun c _ => Tile.Construction.Seed.CompilerC7.seedPos_ne_other_centre
         (Tile.Construction.Seed.CompilerC7.nT code) q hq c)
   rw [hnone]
@@ -266,24 +283,31 @@ theorem inputSupersidePresent_seed
       ((Tile.Construction.Seed.CompilerC7.compile P code).decodeSeed P.index)
       (Tile.Construction.Encoding.GridLayout.slice.embed ((Side4.dir s).step))
       (Blocks.offset (Tile.Construction.Seed.CompilerC7.compile P code).scale
-        (Tile.Construction.Encoding.GridLayout.sCell (Tile.Construction.Seed.CompilerC7.nT code) s.opp j)) ≠ none
+        (Tile.Construction.Encoding.GridLayout.sCell (Tile.Construction.Seed.CompilerC7.nT code)
+            s.opp j)) ≠ none
   rw [Tile.Construction.Seed.CompilerC7.compile_scale P code]
-  rw [Tile.Construction.Seed.CompilerC7.extract_absCell P (Tile.Construction.Seed.CompilerC7.nT code)
+  rw [Tile.Construction.Seed.CompilerC7.extract_absCell P
+      (Tile.Construction.Seed.CompilerC7.nT code)
     ((Tile.Construction.Seed.CompilerC7.compile P code).decodeSeed P.index)
     ((Side4.dir s).step)
-    (Tile.Construction.Encoding.GridLayout.sCell (Tile.Construction.Seed.CompilerC7.nT code) s.opp j)
-    (Tile.Construction.Encoding.GridLayout.block_confined (Tile.Construction.Seed.CompilerC7.nT code) s.opp (.word j)).1]
+    (Tile.Construction.Encoding.GridLayout.sCell (Tile.Construction.Seed.CompilerC7.nT code) s.opp
+        j)
+    (Tile.Construction.Encoding.GridLayout.block_confined
+        (Tile.Construction.Seed.CompilerC7.nT code) s.opp (.word j)).1]
   have hseam :
       absCell (Tile.Construction.Seed.CompilerC7.nT code) ((Side4.dir s).step)
-          (Tile.Construction.Encoding.GridLayout.sCell (Tile.Construction.Seed.CompilerC7.nT code) s.opp j) =
+          (Tile.Construction.Encoding.GridLayout.sCell (Tile.Construction.Seed.CompilerC7.nT code)
+              s.opp j) =
         absCell (Tile.Construction.Seed.CompilerC7.nT code) 0
-          (Tile.Construction.Encoding.GridLayout.outCell (Tile.Construction.Seed.CompilerC7.nT code) s j) := by
+          (Tile.Construction.Encoding.GridLayout.outCell (Tile.Construction.Seed.CompilerC7.nT code)
+              s j) := by
     simpa using (Tile.Construction.Encoding.GridLayout.neighbour_superside
       (Tile.Construction.Seed.CompilerC7.nT code) 0 s j).symm
   rw [hseam, Tile.Construction.Seed.CompilerC7.absCell_zero,
     Tile.Construction.Seed.CompilerC7.compile_decodeSeed P code]
   rw [Tile.Construction.Seed.Supertile.rawSeed_outCell (Tile.Construction.Seed.CompilerC7.nT code) P
-    (Tile.Construction.Seed.CompilerC7.markOf code) (Tile.Construction.Seed.CompilerC7.writesSide code) hn s hs j]
+    (Tile.Construction.Seed.CompilerC7.markOf code) (Tile.Construction.Seed.CompilerC7.writesSide
+        code) hn s hs j]
   exact Option.some_ne_none _
 
 /-- A concrete positive seam state: the compiled seed, an adjacent child, and
@@ -316,12 +340,14 @@ theorem launched_seed_of_mark
         intro h
         exact hnone ⟨j, h⟩
       exact hmark hj)
-  have hB : Tile.Construction.Seed.CompilerC7.BindsT code (Tile.Construction.Seed.CompilerC7.seedTargetTile code)
+  have hB : Tile.Construction.Seed.CompilerC7.BindsT code
+      (Tile.Construction.Seed.CompilerC7.seedTargetTile code)
       (Tile.Construction.Encoding.SideEncoder.tileAt code j) (Side4.dir s).opposite := by
     unfold Tile.Construction.Seed.CompilerC7.markOf at hj
     unfold Tile.Construction.Seed.CompilerC7.markT at hj
     by_cases hbind : Tile.Construction.Seed.CompilerC7.BindsT code
-        (Tile.Construction.Seed.CompilerC7.seedTargetTile code) (Tile.Construction.Encoding.SideEncoder.tileAt code j)
+        (Tile.Construction.Seed.CompilerC7.seedTargetTile code)
+            (Tile.Construction.Encoding.SideEncoder.tileAt code j)
         (Side4.dir s).opposite
     · exact hbind
     · simp [hbind] at hj
@@ -348,7 +374,8 @@ theorem launched_seed_of_mark
     unfold contribution
     rw [hzero, hrepr]
     change 0 < bondStrength code.gluePhysics.interactionLaw
-      (Tile.Construction.Encoding.SideEncoder.tileAt code j) (Tile.Construction.Seed.CompilerC7.seedTargetTile code)
+      (Tile.Construction.Encoding.SideEncoder.tileAt code j)
+          (Tile.Construction.Seed.CompilerC7.seedTargetTile code)
         (Side4.dir s).opposite
     exact hB
 

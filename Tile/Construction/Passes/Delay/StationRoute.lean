@@ -70,7 +70,8 @@ def stationInitial (μ : Mode) (p : Parity) (s : DState) (b final : Bool) :
 
 private theorem positions_avoid_initial (p : Parity) (b w final : Bool) :
     (Tile.Construction.Passes.Delay.Positions.stationPositions p b w).all
-      (fun q => decide (q ∉ ({readGuard b,exitGuard final,pos (-1) 1 0} : Finset (Position 3)))) = true := by
+      (fun q => decide (q ∉ ({readGuard b,exitGuard final,pos (-1) 1 0} : Finset (Position 3)))) =
+          true := by
   cases p <;> cases b <;> cases w <;> cases final <;> decide
 
 /-- Every actual station destination avoids the fixed initial blockers. -/
@@ -115,7 +116,8 @@ theorem actual_suffix_vacant (μ : Mode) (p : Parity) (s : DState) (b final : Bo
     (pre tail : List (PhysicalMove 3 Label))
     (hsplit : wholeStation μ p s b = pre ++ tail)
     (m : PhysicalMove 3 Label) (hm : m ∈ tail) :
-    m.1 ∉ Tile.Construction.Passes.Delay.LoRoute.occupiedAfter (stationInitial μ p s b final) pre := by
+    m.1 ∉ Tile.Construction.Passes.Delay.LoRoute.occupiedAfter (stationInitial μ p s b final)
+        pre := by
   apply suffix_vacant _ pre tail m
   · rw [←hsplit]
     exact wholeStation_nodup μ p s b
@@ -201,7 +203,8 @@ theorem throughTerminal_route (S : System 3 Label)
   let B := Tile.Construction.Passes.Delay.LoRoute.occupiedAfter A pre
   have hcut : Tile.Construction.Passes.Delay.TerminalIndexed.TerminalCut μ p s b B := by
     constructor
-    · change (storeBridge μ p s b).1 ∈ Tile.Construction.Passes.Delay.IndexedRoute.occupiedAfter A pre
+    · change (storeBridge μ p s b).1 ∈ Tile.Construction.Passes.Delay.IndexedRoute.occupiedAfter A
+        pre
       rw [Tile.Construction.Passes.Delay.IndexedRoute.mem_occupiedAfter]
       right
       simp [pre,beforeTerminal]
@@ -212,18 +215,21 @@ theorem throughTerminal_route (S : System 3 Label)
         simp [wholeStation,throughGuide,throughLo,throughReturn,throughTerminal,
           pre,tail,List.append_assoc]
       apply actual_suffix_vacant μ p s b final pre tail hs
-      have hm : Tile.Construction.Passes.Delay.TerminalIndexed.terminalMove μ p s b i ∈ terminalMoves μ p s b := by
+      have hm : Tile.Construction.Passes.Delay.TerminalIndexed.terminalMove μ p s b i ∈
+          terminalMoves μ p s b := by
         apply List.getElem_mem
       simp only [tail,List.mem_append]
       exact Or.inl (Or.inl (Or.inl (Or.inl hm)))
-  have ht := Tile.Construction.Passes.Delay.TerminalIndexed.terminalMoves_route S hstock hpositive μ p s b B hcut
+  have ht := Tile.Construction.Passes.Delay.TerminalIndexed.terminalMoves_route S hstock hpositive μ
+      p s b B hcut
   have hp := runTerminal_route S hstock hpositive μ p s b final
   have hp' : RouteOK S (canonicalIndex S.tileSet) A
       (pre ++ [firstTerminalNative μ p s b]) := by
     simpa [runTerminalPrefix,pre,beforeTerminal,List.append_assoc] using hp
   have hh := terminalMoves_first μ p s b
   rw [hh] at ht
-  have h := Tile.Construction.Passes.Delay.IndexedRoute.route_splice S (canonicalIndex S.tileSet) A pre
+  have h := Tile.Construction.Passes.Delay.IndexedRoute.route_splice S (canonicalIndex S.tileSet) A
+      pre
     (firstTerminalNative μ p s b) (terminalMoves μ p s b).tail hp' ht
   change RouteOK S (canonicalIndex S.tileSet) A (pre ++ terminalMoves μ p s b)
   rw [hh]
@@ -247,9 +253,11 @@ theorem throughReturn_route (S : System 3 Label)
   let A := stationInitial μ p s b final
   let pre := throughTerminal μ p s b
   have hs := terminal_last_split μ p s b
-  have hocc : insert (lastTerminal μ p s b).1 (Tile.Construction.Passes.Delay.LoRoute.occupiedAfter A pre.dropLast) =
+  have hocc : insert (lastTerminal μ p s b).1 (Tile.Construction.Passes.Delay.LoRoute.occupiedAfter
+      A pre.dropLast) =
       Tile.Construction.Passes.Delay.LoRoute.occupiedAfter A pre := by
-    conv_rhs => change Tile.Construction.Passes.Delay.LoRoute.occupiedAfter A (throughTerminal μ p s b); rw [hs]
+    conv_rhs => change Tile.Construction.Passes.Delay.LoRoute.occupiedAfter A
+                    (throughTerminal μ p s b); rw [hs]
     simp [Tile.Construction.Passes.Delay.LoRoute.occupiedAfter,List.foldl_append,pre]
   apply fullReturnPrefix_route S hstock hpositive μ p s b pre hs A
     (throughTerminal_route S hstock hpositive μ p s b final)
@@ -261,7 +269,8 @@ theorem throughReturn_route (S : System 3 Label)
       penultimateTerminal,Tile.Construction.Passes.Delay.TerminalIndexed.terminalMove,
       Tile.Construction.Passes.Delay.TerminalIndexed.terminalCount,List.dropLast_append]
   · change ReturnPathCut μ p s b
-      (insert (lastTerminal μ p s b).1 (Tile.Construction.Passes.Delay.LoRoute.occupiedAfter A pre.dropLast))
+      (insert (lastTerminal μ p s b).1 (Tile.Construction.Passes.Delay.LoRoute.occupiedAfter A
+          pre.dropLast))
     rw [hocc]
     constructor
     · have he : nbr (returnMove μ p s b ⟨0,by cases p <;> cases (delta s b).1 <;> decide⟩).1
@@ -270,7 +279,8 @@ theorem throughReturn_route (S : System 3 Label)
             (predecessor p (delta s b).1 ⟨0,by cases p <;> cases (delta s b).1 <;> decide⟩)) =
           (lastTerminal μ p s b).1 := by
         cases p <;> by_cases hw : (delta s b).1 = true <;>
-          simp [returnMove,returnPoints,evenReturnPoints,oddReturnPoints,sourceStoreY,returnPoint,predecessor,
+          simp [returnMove,returnPoints,evenReturnPoints,oddReturnPoints,sourceStoreY,returnPoint,
+              predecessor,
             Tile.Construction.Passes.Fan.StructuralGuide.toward,lastTerminal,
             Tile.Construction.Passes.Delay.TerminalIndexed.terminalMove,
             Tile.Construction.Passes.Delay.TerminalIndexed.terminalCount,terminalMoves,
@@ -280,7 +290,8 @@ theorem throughReturn_route (S : System 3 Label)
           ⟨0,by cases p <;> cases (delta s b).1 <;> decide⟩).1
           (Tile.Construction.Passes.Fan.StructuralGuide.toward
             (returnPoint p (delta s b).1 ⟨0,by cases p <;> cases (delta s b).1 <;> decide⟩)
-            (predecessor p (delta s b).1 ⟨0,by cases p <;> cases (delta s b).1 <;> decide⟩)) ∈ Tile.Construction.Passes.Delay.LoRoute.occupiedAfter A pre := by
+            (predecessor p (delta s b).1 ⟨0,by cases p <;> cases (delta s b).1 <;> decide⟩)) ∈
+                Tile.Construction.Passes.Delay.LoRoute.occupiedAfter A pre := by
         rw [he,←hocc]
         exact Finset.mem_insert_self _ _
       exact he'
@@ -349,7 +360,8 @@ theorem throughLo_route (S : System 3 Label)
   apply fullLoPrefix_route S hstock hpositive μ p s b pre hs
     (stationInitial μ p s b final) (throughReturn_route S hstock hpositive μ p s b final)
   · change pos (6 - (loCount p : Int)) 1 0 ∈
-      Tile.Construction.Passes.Delay.IndexedRoute.occupiedAfter (stationInitial μ p s b final) pre.dropLast
+      Tile.Construction.Passes.Delay.IndexedRoute.occupiedAfter (stationInitial μ p s b final)
+          pre.dropLast
     rw [Tile.Construction.Passes.Delay.IndexedRoute.mem_occupiedAfter]
     right
     rw [←hprev]
@@ -367,7 +379,8 @@ theorem throughLo_route (S : System 3 Label)
 
 private theorem occupied_dropLast_subset (A : Finset (Position 3))
     (xs : List (PhysicalMove 3 Label)) :
-    Tile.Construction.Passes.Delay.LoRoute.occupiedAfter A xs.dropLast ⊆ Tile.Construction.Passes.Delay.LoRoute.occupiedAfter A xs := by
+    Tile.Construction.Passes.Delay.LoRoute.occupiedAfter A xs.dropLast ⊆
+        Tile.Construction.Passes.Delay.LoRoute.occupiedAfter A xs := by
   induction xs generalizing A with
   | nil => exact Finset.Subset.refl _
   | cons x xs ih =>

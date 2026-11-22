@@ -17,8 +17,8 @@ public import Tile.Construction.Labels.ReplaceChunks
 Every return label `Tile.Construction.Return.RoleData.labelName k` is one of four source spellings
 (`ReturnSource.SourceLabel.spell`): the PRB literal (index 0), or the tag `c43-r1-RET:` followed by
 a stem (`ret[`, `seed-link`, `R5-centre-port[`) and a remainder. For a wire the remainder is a body
-of the return body grammar (`Tile.Construction.Return.BodyGrammar.Body.spell`: a singleton-tuple literal, a comma and
-decimal digits, or one of thirteen port literals) followed by `]`.
+of the return body grammar (`Tile.Construction.Return.BodyGrammar.Body.spell`: a singleton-tuple
+literal, a comma and decimal digits, or one of thirteen port literals) followed by `]`.
 
 Each piece is a short literal in which no occurrence of the tag can start (`NoStartIn`) and which
 has no `#` byte (`NoByte 35`); both properties are closed under `++`. So every fact below is proved
@@ -28,9 +28,9 @@ labels; the only closed checks are on literals of at most 24 bytes.
 Injectivity is proved the same way (`labelName_injective`, `stripDriver_labelName_injective`):
 the spelling of a source label determines its constructor by literal heads, a body determines
 its family or port and its digits, and an index is recovered from its body by `bodyIndex`, a
-left inverse of `Tile.Construction.Return.BodyGrammar.bodyAt` on the wire range. The closed checks there are on the
-grammar's literal tables (ten tuple literals, thirteen port literals, ten digits) and on the
-nine short numeral lists, never on the 290 labels.
+left inverse of `Tile.Construction.Return.BodyGrammar.bodyAt` on the wire range. The closed checks
+there are on the grammar's literal tables (ten tuple literals, thirteen port literals, ten digits)
+and on the nine short numeral lists, never on the 290 labels.
 
 Main results: `labelName_shape`, `stripDriver_ret`, `stripDriver_shape`, `stripDriver_eq`,
 `stripDriver_wire`, `stripDriver_noHashChar`, `labelName_injective`,
@@ -108,13 +108,16 @@ theorem retStem_piece {p : String} (hp : RetStem p) : RetPiece p := by
   unfold RetPiece
   rcases hp with rfl | rfl | rfl <;> decide +kernel
 
-/-- **The shape of every return label**, from `Tile.Construction.Return.RoleData.decode`'s grammar. -/
+/-- **The shape of every return label**, from `Tile.Construction.Return.RoleData.decode`'s
+grammar. -/
 theorem labelName_shape (k : Fin 290) :
     (k.val = 0 ∧ Tile.Construction.Return.RoleData.labelName k = "c43-r1-PRB:win-climb[in]") ∨
-      (k.val ≠ 0 ∧ ∃ p rest, Tile.Construction.Return.RoleData.labelName k = "c43-r1-RET:" ++ (p ++ rest) ∧
+      (k.val ≠ 0 ∧ ∃ p rest, Tile.Construction.Return.RoleData.labelName k = "c43-r1-RET:" ++
+          (p ++ rest) ∧
         RetStem p ∧ RetPiece rest) := by
   have hclose : RetPiece "]" := by unfold RetPiece; decide +kernel
-  unfold Tile.Construction.Return.RoleData.labelName Tile.Construction.Return.RoleData.decode Tile.Construction.Return.Source.decodeWith
+  unfold Tile.Construction.Return.RoleData.labelName Tile.Construction.Return.RoleData.decode
+      Tile.Construction.Return.Source.decodeWith
   by_cases hc : k = Tile.Construction.Return.RoleData.centreIndex
   · rw [if_pos hc]
     have hk1 : k.val = 1 := by rw [hc]; rfl
@@ -129,7 +132,8 @@ theorem labelName_shape (k : Fin 290) :
     · rw [if_neg h2]
       by_cases h289 : k.val < 289
       · rw [if_pos h289]
-        exact Or.inr ⟨by omega, "ret[", (Tile.Construction.Return.BodyGrammar.bodyAt k.val).spell ++ "]", rfl,
+        exact Or.inr ⟨by omega, "ret[", (Tile.Construction.Return.BodyGrammar.bodyAt k.val).spell ++
+            "]", rfl,
           Or.inl rfl, RetPiece.append (retPiece_body _) hclose⟩
       · rw [if_neg h289]
         exact Or.inr ⟨by omega, "seed-link", "", by decide +kernel, Or.inr (Or.inl rfl),
@@ -149,9 +153,11 @@ theorem ret_ne_prb (tail : String) : "c43-r1-RET:" ++ tail ≠ "c43-r1-PRB:win-c
     ("c43-r1-PRB:win-climb[in]" : String).toList.take 8) hh
 
 /-- `stripDriver` on a tagged label: the one leading tag becomes `c43-r1-`, and the text after
-it is kept, since no further tag can start in it (`Tile.Construction.Labels.ReplaceChunks.replace_chunks`). -/
+it is kept, since no further tag can start in it
+(`Tile.Construction.Labels.ReplaceChunks.replace_chunks`). -/
 theorem stripDriver_ret (t : String) (ht : NoStartIn t "c43-r1-RET:") (ht0 : 0 < t.utf8ByteSize) :
-    Tile.Construction.Return.SourceDecomposition.stripDriver ("c43-r1-RET:" ++ t) = "c43-r1-" ++ t := by
+    Tile.Construction.Return.SourceDecomposition.stripDriver ("c43-r1-RET:" ++ t) = "c43-r1-" ++
+        t := by
   unfold Tile.Construction.Return.SourceDecomposition.stripDriver
   rw [if_neg (ret_ne_prb t)]
   have hpat : ("c43-r1-RET:" : String) ≠ "" := by decide +kernel
@@ -173,9 +179,11 @@ theorem stripDriver_ret (t : String) (ht : NoStartIn t "c43-r1-RET:") (ht0 : 0 <
 
 /-- The stripped spelling: the PRB substitute, or `c43-r1-`, a stem and a remainder. -/
 theorem stripDriver_shape (k : Fin 290) :
-    (k.val = 0 ∧ Tile.Construction.Return.SourceDecomposition.stripDriver (Tile.Construction.Return.RoleData.labelName k) =
+    (k.val = 0 ∧ Tile.Construction.Return.SourceDecomposition.stripDriver
+        (Tile.Construction.Return.RoleData.labelName k) =
         "c43-r1-win-climb[in]") ∨
-      (k.val ≠ 0 ∧ ∃ p rest, Tile.Construction.Return.SourceDecomposition.stripDriver (Tile.Construction.Return.RoleData.labelName k) =
+      (k.val ≠ 0 ∧ ∃ p rest, Tile.Construction.Return.SourceDecomposition.stripDriver
+          (Tile.Construction.Return.RoleData.labelName k) =
         ("c43-r1-" ++ p) ++ rest ∧ RetStem p ∧ RetPiece rest) := by
   rcases labelName_shape k with ⟨h0, hl⟩ | ⟨h0, p, rest, hl, hs, hr⟩
   · left
@@ -191,9 +199,11 @@ theorem stripDriver_shape (k : Fin 290) :
 /-- `stripDriver (labelName k)` in closed, `.replace`-free form: the PRB literal, or `"c43-r1-"`
 followed by the text after the 11-character tag. -/
 theorem stripDriver_eq (k : Fin 290) :
-    Tile.Construction.Return.SourceDecomposition.stripDriver (Tile.Construction.Return.RoleData.labelName k) =
+    Tile.Construction.Return.SourceDecomposition.stripDriver
+        (Tile.Construction.Return.RoleData.labelName k) =
       if k.val = 0 then "c43-r1-win-climb[in]"
-      else "c43-r1-" ++ String.ofList ((Tile.Construction.Return.RoleData.labelName k).toList.drop 11) := by
+      else "c43-r1-" ++ String.ofList ((Tile.Construction.Return.RoleData.labelName k).toList.drop
+              11) := by
   rcases labelName_shape k with ⟨h0, hl⟩ | ⟨h0, p, rest, hl, hs, hr⟩
   · rw [if_pos h0, hl]
     simp [Tile.Construction.Return.SourceDecomposition.stripDriver]
@@ -205,32 +215,37 @@ theorem stripDriver_eq (k : Fin 290) :
 
 /-- No byte of a stripped label is `#`. -/
 theorem stripDriver_noHash (k : Fin 290) :
-    NoByte 35 (Tile.Construction.Return.SourceDecomposition.stripDriver (Tile.Construction.Return.RoleData.labelName k)) := by
+    NoByte 35 (Tile.Construction.Return.SourceDecomposition.stripDriver
+        (Tile.Construction.Return.RoleData.labelName k)) := by
   rcases stripDriver_shape k with ⟨-, he⟩ | ⟨-, p, rest, he, hs, hr⟩ <;> rw [he]
   · decide +kernel
   · exact NoByte.append (NoByte.append (by decide +kernel) (retStem_piece hs).2.1) hr.2.1
 
 /-- No `'#'` character in a stripped label. -/
 theorem stripDriver_noHashChar (k : Fin 290) :
-    '#' ∉ (Tile.Construction.Return.SourceDecomposition.stripDriver (Tile.Construction.Return.RoleData.labelName k)).toList := by
+    '#' ∉ (Tile.Construction.Return.SourceDecomposition.stripDriver
+        (Tile.Construction.Return.RoleData.labelName k)).toList := by
   rcases stripDriver_shape k with ⟨-, he⟩ | ⟨-, p, rest, he, hs, hr⟩ <;> rw [he]
   · decide +kernel
   · rw [String.toList_append, List.mem_append, not_or]
     exact ⟨by rcases hs with rfl | rfl | rfl <;> decide +kernel, hr.2.2⟩
 
 theorem stripDriver_prb :
-    Tile.Construction.Return.SourceDecomposition.stripDriver "c43-r1-PRB:win-climb[in]" = "c43-r1-win-climb[in]" := by
+    Tile.Construction.Return.SourceDecomposition.stripDriver "c43-r1-PRB:win-climb[in]" =
+        "c43-r1-win-climb[in]" := by
   simp [Tile.Construction.Return.SourceDecomposition.stripDriver]
 
 /-- A wire label (`2 ≤ k < 289`) spelled from its body. -/
 theorem labelName_wire (k : Fin 290) (h2 : 2 ≤ k.val) (h289 : k.val < 289) :
     Tile.Construction.Return.RoleData.labelName k =
-      "c43-r1-RET:" ++ ("ret[" ++ ((Tile.Construction.Return.BodyGrammar.bodyAt k.val).spell ++ "]")) := by
+      "c43-r1-RET:" ++ ("ret[" ++ ((Tile.Construction.Return.BodyGrammar.bodyAt k.val).spell ++
+          "]")) := by
   have hc : k ≠ Tile.Construction.Return.RoleData.centreIndex := by
     intro h
     have h1 : k.val = 1 := by rw [h]; rfl
     omega
-  unfold Tile.Construction.Return.RoleData.labelName Tile.Construction.Return.RoleData.decode Tile.Construction.Return.Source.decodeWith
+  unfold Tile.Construction.Return.RoleData.labelName Tile.Construction.Return.RoleData.decode
+      Tile.Construction.Return.Source.decodeWith
   rw [if_neg hc]
   unfold Tile.Construction.Return.RoleData.decodeNonCentre
   rw [if_neg (by omega), if_pos h289]
@@ -238,7 +253,8 @@ theorem labelName_wire (k : Fin 290) (h2 : 2 ≤ k.val) (h289 : k.val < 289) :
 
 /-- A stripped wire label lies in the `c43-r1-ret[` namespace. -/
 theorem stripDriver_wire (k : Fin 290) (h2 : 2 ≤ k.val) (h289 : k.val < 289) :
-    Tile.Construction.Return.SourceDecomposition.stripDriver (Tile.Construction.Return.RoleData.labelName k) =
+    Tile.Construction.Return.SourceDecomposition.stripDriver
+        (Tile.Construction.Return.RoleData.labelName k) =
       "c43-r1-ret[" ++ ((Tile.Construction.Return.BodyGrammar.bodyAt k.val).spell ++ "]") := by
   have hclose : RetPiece "]" := by unfold RetPiece; decide +kernel
   have hstem : RetStem "ret[" := Or.inl rfl
@@ -359,7 +375,8 @@ theorem spell_injective : Function.Injective Tile.Construction.Return.Source.Sou
   rw [String.toList_injective
     (List.append_cancel_right (List.append_cancel_left (List.append_cancel_left hl)))]
 
-theorem toSource_injective : Function.Injective Tile.Construction.Return.Source.NonCentreLabel.toSource := by
+theorem toSource_injective :
+    Function.Injective Tile.Construction.Return.Source.NonCentreLabel.toSource := by
   intro a b h
   cases a <;> cases b <;> simp_all [Tile.Construction.Return.Source.NonCentreLabel.toSource]
 
@@ -458,7 +475,8 @@ theorem bodyIndex_bodyAt {i : Nat} (h2 : 2 ≤ i) (h289 : i < 289) :
 /-- **The 290 return labels are pairwise distinct**, by the grammar. -/
 theorem labelName_injective : Function.Injective Tile.Construction.Return.RoleData.labelName := by
   intro a b h
-  have hd : Tile.Construction.Return.RoleData.decode a = Tile.Construction.Return.RoleData.decode b := spell_injective h
+  have hd : Tile.Construction.Return.RoleData.decode a =
+      Tile.Construction.Return.RoleData.decode b := spell_injective h
   by_cases ha : a = Tile.Construction.Return.RoleData.centreIndex
   · have hb := (Tile.Construction.Return.RoleData.decode_eq_centre_iff b).mp
       (hd ▸ (Tile.Construction.Return.RoleData.decode_eq_centre_iff a).mpr ha)
@@ -468,7 +486,8 @@ theorem labelName_injective : Function.Injective Tile.Construction.Return.RoleDa
       (hd.trans ((Tile.Construction.Return.RoleData.decode_eq_centre_iff b).mpr hb)))
   have ha1 : a.val ≠ 1 := fun h1 => ha (Fin.ext (by rw [h1]; rfl))
   have hb1 : b.val ≠ 1 := fun h1 => hb (Fin.ext (by rw [h1]; rfl))
-  have hdn : Tile.Construction.Return.RoleData.decodeNonCentre a = Tile.Construction.Return.RoleData.decodeNonCentre b := by
+  have hdn : Tile.Construction.Return.RoleData.decodeNonCentre a =
+      Tile.Construction.Return.RoleData.decodeNonCentre b := by
     have h' := hd
     unfold Tile.Construction.Return.RoleData.decode Tile.Construction.Return.Source.decodeWith at h'
     rw [if_neg ha, if_neg hb] at h'
@@ -481,7 +500,8 @@ theorem labelName_injective : Function.Injective Tile.Construction.Return.RoleDa
   · exact absurd hdn (by simp)
   · exact absurd hdn (by simp)
   · exact absurd hdn (by simp)
-  · have hbody := congrArg bodyIndex (Body.spell_inj (Tile.Construction.Return.Source.NonCentreLabel.retWire.inj hdn))
+  · have hbody := congrArg bodyIndex (Body.spell_inj
+      (Tile.Construction.Return.Source.NonCentreLabel.retWire.inj hdn))
     rw [bodyIndex_bodyAt a2 a289, bodyIndex_bodyAt b2 b289] at hbody
     exact hbody
   · exact absurd hdn (by simp)
@@ -493,11 +513,14 @@ end Injective
 
 /-- **`stripDriver ∘ labelName` is injective**: stripping the tag loses no information. -/
 theorem stripDriver_labelName_injective {a b : Fin 290}
-    (h : Tile.Construction.Return.SourceDecomposition.stripDriver (Tile.Construction.Return.RoleData.labelName a) =
-      Tile.Construction.Return.SourceDecomposition.stripDriver (Tile.Construction.Return.RoleData.labelName b)) : a = b := by
+    (h : Tile.Construction.Return.SourceDecomposition.stripDriver
+        (Tile.Construction.Return.RoleData.labelName a) =
+      Tile.Construction.Return.SourceDecomposition.stripDriver
+          (Tile.Construction.Return.RoleData.labelName b)) : a = b := by
   have key : ∀ {k : Fin 290} {p rest : String}, RetStem p → RetPiece rest →
       Tile.Construction.Return.RoleData.labelName k = "c43-r1-RET:" ++ (p ++ rest) →
-      Tile.Construction.Return.SourceDecomposition.stripDriver (Tile.Construction.Return.RoleData.labelName k) = "c43-r1-" ++ (p ++ rest) := by
+      Tile.Construction.Return.SourceDecomposition.stripDriver
+          (Tile.Construction.Return.RoleData.labelName k) = "c43-r1-" ++ (p ++ rest) := by
     intro k p rest hp hr hl
     rw [hl, stripDriver_ret _ (noStart_append (retStem_piece hp).1 hr.1)
       (by rw [String.utf8ByteSize_append]; have := retStem_size hp; omega)]

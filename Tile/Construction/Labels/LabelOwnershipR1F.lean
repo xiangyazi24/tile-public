@@ -153,7 +153,8 @@ theorem installed_sound (j : Fin 4) :
     (Tile.Construction.Labels.Inventory.r5Inventory.family (.f j)).FaceLabelsIn (allows j) := by
   intro i e l h
   have hs : (Tile.Construction.Labels.Inventory.r5Inventory.family (.f j)).gen i ∈
-      (Tile.Construction.Family.F0.family j).stock := Tile.Construction.Family.Family.mem_stock.mpr ⟨i, rfl⟩
+      (Tile.Construction.Family.F0.family j).stock := Tile.Construction.Family.Family.mem_stock.mpr
+          ⟨i, rfl⟩
   rcases (Tile.Construction.Family.F0.mem_stock_family_iff j _).mp hs with
     ⟨u, hu, heq⟩ | ⟨hj, r, heq⟩
   · have hb := (Tile.Construction.Family.F0.mem_stock_baseFamily_iff j _).mpr ⟨u, hu, heq⟩

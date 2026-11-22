@@ -26,12 +26,15 @@ namespace Tile.Construction.Head.ContactOdd
 
 open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
 open Tile.Checker.TreeStock
-open Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Spelling Tile.Construction.Prefix.StationRouteReceivers
+open Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Spelling
+open Tile.Construction.Prefix.StationRouteReceivers
 open Tile.Construction.Passes.Out.OutgoingSource.PaperStatic Tile.Construction.Orientation.Heads
 open Tile.Construction.Family.OwnedFrame
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
-  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory Tile.Construction.Passes.Delay.DepositRepairStock.E
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
+  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+      Tile.Construction.Passes.Delay.DepositRepairStock.E
   Tile.Construction.Passes.Delay.DepositRepairStock.N
 
 /-- Exact LN0 fibre of the actual complete frame-zero Z10B base. -/
@@ -40,7 +43,8 @@ theorem base_ln_fibre (s : Tile.Construction.Prefix.State.State) (b : Bool) :
       {physicalSpell (readerTile true s b .ln)} := by
   calc
     _ = Tile.Construction.FrameZero.Core.coreFamily.fibre xm (some (labelSpell (lnPort s))) := by
-      simp only [Tile.Construction.FrameZero.Z10BStructural.base, Tile.Construction.Family.Family.fibre_union,
+      simp only [Tile.Construction.FrameZero.Z10BStructural.base,
+          Tile.Construction.Family.Family.fibre_union,
         Tile.Construction.Head.BaseExtras.seed_ln_fibre_empty s xm,
         Tile.Construction.Head.BaseExtras.drop_ln_fibre_empty s xm, Finset.empty_union]
     _ = _ := Tile.Construction.Head.CoreLN.core_ln_fibre s b
@@ -72,7 +76,8 @@ theorem receiverPred_eq_opposite (turn : Fin 4) :
 theorem U5_receiver_unique (turn : Fin 4) (t : PhysicalTile 3 String)
     (ht : t ∈ Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock)
     (hf : t (output turn).opposite =
-      some (Tile.Construction.Frames.Frozen.label turn (outputLabel true))) : t = receiver turn := by
+      some (Tile.Construction.Frames.Frozen.label turn (outputLabel true))) : t =
+          receiver turn := by
   obtain ⟨y,hy,he,hinput⟩ := Tile.Construction.Head.OwnershipOdd.receiver_source turn t ht hf
   have hy' : y = receiverBase := base_ln_receiver_unique .head false y hy hinput
   exact he.trans (congrArg (Tile.Construction.Frames.Frozen.tile turn) hy')
@@ -81,8 +86,10 @@ theorem U5_receiver_unique (turn : Fin 4) (t : PhysicalTile 3 String)
 theorem star_receiver_unique (turn : Fin 4) (t : PhysicalTile 3 String)
     (ht : t ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
     (hf : t (output turn).opposite =
-      some (Tile.Construction.Frames.Frozen.label turn (outputLabel true))) : t = receiver turn := by
-  rcases (Tile.Construction.Passes.Delay.DepositRepairStock.mem_star_iff t).mp ht with ⟨hold,_⟩ | hnew
+      some (Tile.Construction.Frames.Frozen.label turn (outputLabel true))) : t =
+          receiver turn := by
+  rcases (Tile.Construction.Passes.Delay.DepositRepairStock.mem_star_iff t).mp ht with
+      ⟨hold,_⟩ | hnew
   · exact U5_receiver_unique turn t hold hf
   · exact False.elim (Tile.Construction.Head.NewExclusion.N_no_head true turn t hnew
       (output turn).opposite hf)
@@ -91,7 +98,8 @@ theorem star_receiver_unique (turn : Fin 4) (t : PhysicalTile 3 String)
 designated input, or meets the genuine LN input role on the opposite face.
 The target quantifier ranges over the entire actual U* stock. -/
 theorem positive_contact (turn : Fin 4) (t : PhysicalTile 3 String)
-    (e : Direction 3) (ht : t ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
+    (e : Direction 3)
+        (ht : t ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
     (hpos : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
       (ordinaryHead true turn) t e) :
     e = zm ∨ (t = receiver turn ∧ receiverPred turn = e.opposite) := by

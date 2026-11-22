@@ -241,7 +241,8 @@ theorem IsShield.vector_east {S : System 2 Label} {P : TypedPath 2 S.glue.intera
     have hlast : GlueVisible S (P.take (k + 2) (by omega))
         ((P.take (k + 2) (by omega)).nodes.length - 2) north := by
       rw [take_last_glue P hk]; exact hQ.vis_k
-    have hx : pathPos (P.take (k + 2) (by omega)) j 0 < pathPos (P.take (k + 2) (by omega)) i 0 := by
+    have hx : pathPos (P.take (k + 2) (by omega)) j 0 <
+        pathPos (P.take (k + 2) (by omega)) i 0 := by
       rw [pathPos_take P _ (by omega) (by omega), pathPos_take P _ (by omega) (by omega)]
       exact hgt
     have := (lemma23_east S (P.take (k + 2) (by omega)) hlast hQ.vis_j hQ.vis_i hQ.east_j hx).1

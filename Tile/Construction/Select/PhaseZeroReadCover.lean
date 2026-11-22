@@ -27,7 +27,8 @@ set_option autoImplicit false
 namespace Tile.Construction.Select.PhaseZeroReadCover
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Invariant.ParentPresent Tile.Construction.Invariant.SourceAncestry
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Invariant.ParentPresent Tile.Construction.Invariant.SourceAncestry
 open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.Ancestry
 open Tile.Construction.Passes.Out.OutgoingSource (EntryRef)
 
@@ -158,8 +159,10 @@ end Tile.Construction.Select.PhaseZeroReadCover
 namespace Tile.Construction.Select.PhaseZeroReadCover
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Tower.BlockedOccupied
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Tower.BlockedOccupied
 open Tile.Construction.Passes.Out.OutgoingSource (EntryRef)
 
 noncomputable section
@@ -211,7 +214,8 @@ theorem station_prior_writer {raw : RawSkeleton history} {N : Nat}
         rw [first] at hq
         exact (take_zero_map hq).elim
       | selectStation before after oldChoice newChoice edge choiceLink =>
-        obtain ⟨hw, hs, ho, hf, -⟩ := Tile.Construction.Invariant.SourceAncestry.stationEdge_facts edge
+        obtain ⟨hw, hs, ho, hf, -⟩ := Tile.Construction.Invariant.SourceAncestry.stationEdge_facts
+            edge
         rw [hps] at hstep
         rcases hstep with hprior | hsite
         · obtain ⟨a, ha, r, choice', hlt, hreg, hw', hs', ho', hf', hposition⟩ :=
@@ -229,12 +233,14 @@ theorem completed_station_writer {raw : RawSkeleton history} {N : Nat}
     (T : Tower raw N) (p : history.NonseedOccurrence) (hp : history.rank p < N)
     (role : SelectStationRole) (choice : Option EntryRef)
     (hsrc : (T.1 p hp).source = .selectStation role choice)
-    (last : role.slot.val + 1 = ((Tile.Construction.Passes.Out.OutgoingSource.cbpData role.side role.odd).slots
+    (last : role.slot.val + 1 = ((Tile.Construction.Passes.Out.OutgoingSource.cbpData role.side
+        role.odd).slots
       role.trace.row.b role.trace.row.bp).length)
     (q : Position 3)
     (listed : q ∈ ((Tile.Construction.Passes.Out.OutgoingSource.cbpData role.side role.odd).slots
       role.trace.row.b role.trace.row.bp).map (fun x => role.frame.place
-        (Position.translate (Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin role.side role.odd
+        (Position.translate (Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin role.side
+            role.odd
           role.word.bits.length role.column.val) x.1))) :
     ∃ (a : history.NonseedOccurrence) (ha : history.rank a < N)
       (r : SelectStationRole) (choice' : Option EntryRef),
@@ -263,12 +269,14 @@ theorem completed_station_selectorWriter {raw : RawSkeleton history} {N : Nat}
     (final : SelectReturnRole)
     (hw : role.word = final.word) (hs : role.side = final.side)
     (ho : role.odd = final.odd) (hf : role.frame = final.frame)
-    (last : role.slot.val + 1 = ((Tile.Construction.Passes.Out.OutgoingSource.cbpData role.side role.odd).slots
+    (last : role.slot.val + 1 = ((Tile.Construction.Passes.Out.OutgoingSource.cbpData role.side
+        role.odd).slots
       role.trace.row.b role.trace.row.bp).length)
     (q : Position 3)
     (listed : q ∈ ((Tile.Construction.Passes.Out.OutgoingSource.cbpData role.side role.odd).slots
       role.trace.row.b role.trace.row.bp).map (fun x => role.frame.place
-        (Position.translate (Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin role.side role.odd
+        (Position.translate (Tile.Construction.Passes.Out.OutgoingSource.cbpStationOrigin role.side
+            role.odd
           role.word.bits.length role.column.val) x.1))) :
     ∃ (a : history.NonseedOccurrence) (ha : history.rank a < history.rank c),
       SelectorWriter final ((prevOf T c hc) a ha).source ∧
@@ -295,7 +303,8 @@ end Tile.Construction.Select.PhaseZeroReadCover
 
 namespace Tile.Construction.Select.PhaseZeroReadCover
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Prefix.Source Tile.Construction.Passes.Out.OutgoingSource Tile.Construction.Select.Trace
+open Tile.Construction.Prefix.Source Tile.Construction.Passes.Out.OutgoingSource
+open Tile.Construction.Select.Trace
 
 noncomputable section
 
@@ -449,8 +458,10 @@ namespace Tile.Construction.Select.PhaseZeroReadCover
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
 open Tile.Checker.TreeStock (pos)
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
 open Tile.Construction.Passes.Out.OutgoingSource
 
 noncomputable section
@@ -474,7 +485,8 @@ theorem phaseZero_read_covers {raw : RawSkeleton history} {N : Nat}
         ⟨.read column.val ((root.phaseWord phase.val).bits.get column),
           (root.phaseFrame phase.val).place
             (Position.translate (columnOrigin (root.phaseWord phase.val).bits.length column.val)
-              (Tile.Construction.Passes.Delay.Driver.readGuard ((root.phaseWord phase.val).bits.get column)))⟩) := by
+              (Tile.Construction.Passes.Delay.Driver.readGuard ((root.phaseWord phase.val).bits.get
+                  column)))⟩) := by
   obtain ⟨selected, terminal, selectedRole, final, choice, hs, ht,
     selectedRef, selectedSource, terminalSource, take, word, writtenPrefixProof,
     output, body, last, owner, side, parity, frame,
@@ -512,7 +524,8 @@ theorem phaseZero_read_covers {raw : RawSkeleton history} {N : Nat}
     ⟨.read column.val ((root.phaseWord phase.val).bits.get column),
       (root.phaseFrame phase.val).place
         (Position.translate (columnOrigin (root.phaseWord phase.val).bits.length column.val)
-          (Tile.Construction.Passes.Delay.Driver.readGuard ((root.phaseWord phase.val).bits.get column)))⟩
+          (Tile.Construction.Passes.Delay.Driver.readGuard ((root.phaseWord phase.val).bits.get
+              column)))⟩
   have site : q = need.position := by
     change role.frame.place (Position.translate
         (cbpStationOrigin role.side role.odd role.word.bits.length role.column.val)
@@ -523,7 +536,8 @@ theorem phaseZero_read_covers {raw : RawSkeleton history} {N : Nat}
           (Tile.Construction.Passes.Delay.Driver.readGuard role.trace.row.bp)) =
       (root.phaseFrame phase.val).place
         (Position.translate (columnOrigin (root.phaseWord phase.val).bits.length column.val)
-          (Tile.Construction.Passes.Delay.Driver.readGuard ((root.phaseWord phase.val).bits.get column)))
+          (Tile.Construction.Passes.Delay.Driver.readGuard ((root.phaseWord phase.val).bits.get
+              column)))
     rw [sameColumn, bit]
   let writer := ((prevOf T c hc) a ha).source
   let recipe : Recipe code hcode hseed (.dispatch root (.cbp phase)) need :=

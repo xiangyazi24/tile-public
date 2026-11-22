@@ -14,13 +14,15 @@ the carried word, route key, frame or source model.
 set_option autoImplicit false
 namespace Tile.Construction.Travel.TightZ
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Passes.Out.OutgoingSource (SourcePiece WordVersion StringMove NativeFrame Engine columnOrigin)
+open Tile.Construction.Passes.Out.OutgoingSource (SourcePiece WordVersion StringMove NativeFrame
+    Engine columnOrigin)
 open Tile.Construction.Passes.Out.OutgoingFrames (ptOf)
 noncomputable section
 
 /-- The station's actual column translation changes only its x coordinate. -/
 theorem travelStation_source_z_tight (w : WordVersion)
-    (p : Tile.Construction.Passes.Delay.Control.Parity) (mode : Tile.Construction.Travel.TrvKey.Mode)
+    (p : Tile.Construction.Passes.Delay.Control.Parity)
+        (mode : Tile.Construction.Travel.TrvKey.Mode)
     (c : Fin w.bits.length) (turn : Fin 4) {m : StringMove}
     (hm : m ∈ (SourcePiece.travelStation w p mode c).moves turn) :
     -1 ≤ (ptOf m.1).2.2 ∧ (ptOf m.1).2.2 ≤ 11 := by
@@ -39,7 +41,8 @@ theorem travelStation_source_z_tight (w : WordVersion)
 /-- Classify the literal source piece without constructing an occurrence or
 replacing its word, route key or liveness witness. -/
 private theorem travel_kind_cases (P : SourcePiece)
-    (p : Tile.Construction.Passes.Delay.Control.Parity) (mode : Tile.Construction.Travel.TrvKey.Mode)
+    (p : Tile.Construction.Passes.Delay.Control.Parity)
+        (mode : Tile.Construction.Travel.TrvKey.Mode)
     (hk : P.context.kind = .travel p mode) :
     (∃ w c, P = SourcePiece.travelStation w p mode c) ∨
       ∃ w key live, P = SourcePiece.travelRoute w p mode key live := by
@@ -52,20 +55,24 @@ private theorem travel_kind_cases (P : SourcePiece)
     exact Or.inr ⟨w,key,live,rfl⟩
   all_goals cases hk
 
-private theorem leg_place_z (l : Tile.Construction.Chain.RetentionHome.Leg) (i : Int) (u : Tile.Construction.Model.Scale.Pt) :
+private theorem leg_place_z (l : Tile.Construction.Chain.RetentionHome.Leg) (i : Int)
+    (u : Tile.Construction.Model.Scale.Pt) :
     (l.place i u).2.2 = l.T.2.2 + l.z + l.dz * i + u.2.2 := by
-  simp only [Tile.Construction.Chain.RetentionHome.Leg.place,Tile.Construction.Chain.RetentionHome.rot_z]
+  simp only [Tile.Construction.Chain.RetentionHome.Leg.place,
+      Tile.Construction.Chain.RetentionHome.rot_z]
   ring
 
 /-- Literal leg normalization, independent of the carried word or pass. -/
 private theorem leg2_z (n : Nat) (i : Int) (u : Tile.Construction.Model.Scale.Pt) :
-    ((Tile.Construction.Passes.Out.OutgoingLegs.legAt n (2 : Fin 3) 2).place i u).2.2 = 42 + u.2.2 := by
+    ((Tile.Construction.Passes.Out.OutgoingLegs.legAt n (2 : Fin 3) 2).place i u).2.2 = 42 +
+        u.2.2 := by
   rw [leg_place_z]
   change 0 + 42 + 0 * i + u.2.2 = _
   ring
 
 private theorem leg9_z (n : Nat) (i : Int) (u : Tile.Construction.Model.Scale.Pt) :
-    ((Tile.Construction.Passes.Out.OutgoingLegs.legAt n (2 : Fin 3) 9).place i u).2.2 = 21 + u.2.2 := by
+    ((Tile.Construction.Passes.Out.OutgoingLegs.legAt n (2 : Fin 3) 9).place i u).2.2 = 21 +
+        u.2.2 := by
   rw [leg_place_z]
   change 0 + 21 + 0 * i + u.2.2 = _
   ring
@@ -77,13 +84,17 @@ private theorem leg9_z (n : Nat) (i : Int) (u : Tile.Construction.Model.Scale.Pt
 private theorem fr_z (n : Nat) (root : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Root)
     (bay : Fin 3) (s idx i : Nat) (u : Position 3) :
     ((Tile.Construction.Passes.Out.OutgoingEnvelope.fr n root bay s idx i).place u) 2 =
-      (Tile.Construction.Chain.RetentionHome.place n (Tile.Construction.Encoding.GridLayout.slice.embed root.word.sender) s (0,0,0)) 2 +
-        ((Tile.Construction.Passes.Out.OutgoingLegs.legAt n bay idx).place (i : Int) (ptOf u)).2.2 := by
-  simp only [Tile.Construction.Passes.Out.OutgoingEnvelope.fr,Tile.Construction.Passes.Out.OutgoingFrames.legFrame_place,
+      (Tile.Construction.Chain.RetentionHome.place n
+          (Tile.Construction.Encoding.GridLayout.slice.embed root.word.sender) s (0,0,0)) 2 +
+        ((Tile.Construction.Passes.Out.OutgoingLegs.legAt n bay idx).place (i : Int)
+            (ptOf u)).2.2 := by
+  simp only [Tile.Construction.Passes.Out.OutgoingEnvelope.fr,
+      Tile.Construction.Passes.Out.OutgoingFrames.legFrame_place,
     Tile.Construction.Chain.RetentionHome.place_z]
   ring
 
-private theorem at_travel_frame {n : Nat} {root : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Root}
+private theorem at_travel_frame {n : Nat}
+    {root : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Root}
     {bay : Fin 3} {s idx i stage : Nat} {P : SourcePiece} {frame : NativeFrame}
     (hseg : Tile.Construction.Passes.Out.OutgoingLegs.segAt bay idx = .trv stage)
     (hA : Tile.Construction.Passes.Out.OutgoingEnvelope.At n root bay s idx i P.context frame) :
@@ -114,16 +125,23 @@ private theorem head_walk_points :
       (List.ofFn Tile.Construction.Family.SelectKeyedRoute.headStep) =
       Tile.Construction.Passes.Delay.StructuralRouteGeometry.headPoints 0 0 := by rfl
 
-private theorem toMove_sh_z (k : Nat) (a : Tile.Construction.Passes.Out.BtermLiftJ.Pt × Tile.Construction.Passes.Out.BtermLiftJ.RT) :
-    (ptOf (Tile.Construction.Passes.Out.BtermLiftJ.toMove (Tile.Construction.Passes.Out.BtermLiftJ.sh k) a).1).2.2 = a.1.2.2 := by
-  simp [Tile.Construction.Passes.Out.BtermLiftJ.toMove,Tile.Construction.Passes.Out.BtermLiftJ.sh,Tile.Construction.Passes.Out.BtermLiftJ.P,ptOf]
+private theorem toMove_sh_z (k : Nat) (a : Tile.Construction.Passes.Out.BtermLiftJ.Pt ×
+    Tile.Construction.Passes.Out.BtermLiftJ.RT) :
+    (ptOf (Tile.Construction.Passes.Out.BtermLiftJ.toMove
+        (Tile.Construction.Passes.Out.BtermLiftJ.sh k) a).1).2.2 = a.1.2.2 := by
+  simp [Tile.Construction.Passes.Out.BtermLiftJ.toMove,Tile.Construction.Passes.Out.BtermLiftJ.sh,
+      Tile.Construction.Passes.Out.BtermLiftJ.P,ptOf]
 
 private theorem headCell_z (k : Nat) :
-    (ptOf (Tile.Construction.Passes.Out.BtermLiftJ.P (Tile.Construction.Passes.Out.BtermLiftJ.headCell k))).2.2 = 0 := by
-  simp [Tile.Construction.Passes.Out.BtermLiftJ.headCell,Tile.Construction.Passes.Out.BtermLiftJ.sh,Tile.Construction.Passes.Out.BtermLiftJ.P,ptOf]
+    (ptOf
+        (Tile.Construction.Passes.Out.BtermLiftJ.P (Tile.Construction.Passes.Out.BtermLiftJ.headCell
+        k))).2.2 = 0 := by
+  simp [Tile.Construction.Passes.Out.BtermLiftJ.headCell,Tile.Construction.Passes.Out.BtermLiftJ.sh,
+      Tile.Construction.Passes.Out.BtermLiftJ.P,ptOf]
 
 
-private theorem tailPiece_z {a : Tile.Construction.Passes.Out.BtermLiftJ.Pt × Tile.Construction.Passes.Out.BtermLiftJ.RT}
+private theorem tailPiece_z {a : Tile.Construction.Passes.Out.BtermLiftJ.Pt ×
+                                Tile.Construction.Passes.Out.BtermLiftJ.RT}
     (ha : a ∈ Tile.Construction.Passes.Out.BtermLiftJ.tailPiece) : -1 ≤ a.1.2.2 ∧ a.1.2.2 ≤ 11 := by
   rcases List.mem_append.mp ha with ha | ha
   · have hc := List.mem_of_mem_drop (List.of_mem_zip ha).1
@@ -137,29 +155,37 @@ private theorem tailPiece_z {a : Tile.Construction.Passes.Out.BtermLiftJ.Pt × T
 
 private theorem lowerPiece_z (ph : Tile.Construction.Family.SelectKeyedRoute.Phase)
     {a : Tile.Construction.Passes.Out.BtermLiftJ.Pt × Tile.Construction.Passes.Out.BtermLiftJ.RT}
-    (ha : a ∈ Tile.Construction.Passes.Out.BtermLiftJ.lowerPiece ph) : -1 ≤ a.1.2.2 ∧ a.1.2.2 ≤ 11 := by
+    (ha : a ∈ Tile.Construction.Passes.Out.BtermLiftJ.lowerPiece ph) : -1 ≤ a.1.2.2 ∧ a.1.2.2 ≤
+        11 := by
   have hc := (List.of_mem_zip ha).1
   rw [lower_walk_points ph] at hc
   have h := Tile.Construction.Passes.Delay.Cube.lower_box 0 _ a.1 hc
   simp only [Tile.Construction.Passes.Delay.Cube.InBox] at h
   omega
 
-private theorem walk_xm_z (k : Nat) (c : Tile.Construction.Passes.Out.BtermLiftJ.Pt) {a : Tile.Construction.Passes.Out.BtermLiftJ.Pt}
+private theorem walk_xm_z (k : Nat) (c : Tile.Construction.Passes.Out.BtermLiftJ.Pt)
+    {a : Tile.Construction.Passes.Out.BtermLiftJ.Pt}
     (ha : a ∈ Tile.Construction.Passes.Out.BtermLiftJ.walk c
       (List.replicate k Tile.Construction.Family.SelectKeyedRoute.xm)) : a.2.2 = c.2.2 := by
   induction k generalizing c with
   | zero =>
-      simp only [List.replicate_zero,Tile.Construction.Passes.Out.BtermLiftJ.walk,List.mem_singleton] at ha
+      simp only [List.replicate_zero,Tile.Construction.Passes.Out.BtermLiftJ.walk,
+          List.mem_singleton] at ha
       subst a
       rfl
   | succ k ih =>
-      simp only [List.replicate_succ,Tile.Construction.Passes.Out.BtermLiftJ.walk,List.mem_cons] at ha
+      simp only [List.replicate_succ,Tile.Construction.Passes.Out.BtermLiftJ.walk,List.mem_cons]
+          at ha
       rcases ha with rfl | ha
       · rfl
-      · have h := ih (Tile.Construction.Passes.Out.BtermLiftJ.mv c Tile.Construction.Family.SelectKeyedRoute.xm) ha
-        simpa [Tile.Construction.Passes.Out.BtermLiftJ.mv,Tile.Construction.Passes.Out.BtermLiftJ.dv,Tile.Construction.Family.SelectKeyedRoute.xm] using h
+      · have h := ih (Tile.Construction.Passes.Out.BtermLiftJ.mv c
+          Tile.Construction.Family.SelectKeyedRoute.xm) ha
+        simpa [Tile.Construction.Passes.Out.BtermLiftJ.mv,
+            Tile.Construction.Passes.Out.BtermLiftJ.dv,Tile.Construction.Family.SelectKeyedRoute.xm]
+            using h
 
-private theorem westPiece_z {a : Tile.Construction.Passes.Out.BtermLiftJ.Pt × Tile.Construction.Passes.Out.BtermLiftJ.RT}
+private theorem westPiece_z {a : Tile.Construction.Passes.Out.BtermLiftJ.Pt ×
+                                Tile.Construction.Passes.Out.BtermLiftJ.RT}
     (ha : a ∈ Tile.Construction.Passes.Out.BtermLiftJ.westPiece) : -1 ≤ a.1.2.2 ∧ a.1.2.2 ≤ 11 := by
   have hc := (List.of_mem_zip ha).1
   have h := walk_xm_z 29 (-2,8,5) hc
@@ -168,14 +194,17 @@ private theorem westPiece_z {a : Tile.Construction.Passes.Out.BtermLiftJ.Pt × T
 
 private theorem segPiece_z (ph : Tile.Construction.Family.SelectKeyedRoute.Phase)
     {a : Tile.Construction.Passes.Out.BtermLiftJ.Pt × Tile.Construction.Passes.Out.BtermLiftJ.RT}
-    (ha : a ∈ Tile.Construction.Passes.Out.BtermLiftJ.segPiece ph) : -1 ≤ a.1.2.2 ∧ a.1.2.2 ≤ 11 := by
-  simp only [Tile.Construction.Passes.Out.BtermLiftJ.segPiece,List.mem_append,List.mem_singleton] at ha
+    (ha : a ∈ Tile.Construction.Passes.Out.BtermLiftJ.segPiece ph) : -1 ≤ a.1.2.2 ∧ a.1.2.2 ≤
+        11 := by
+  simp only [Tile.Construction.Passes.Out.BtermLiftJ.segPiece,List.mem_append,List.mem_singleton]
+      at ha
   rcases ha with (ha | ha) | rfl
   · exact lowerPiece_z ph ha
   · exact westPiece_z ha
   · norm_num
 
-private theorem headPiece_z {a : Tile.Construction.Passes.Out.BtermLiftJ.Pt × Tile.Construction.Passes.Out.BtermLiftJ.RT}
+private theorem headPiece_z {a : Tile.Construction.Passes.Out.BtermLiftJ.Pt ×
+                                Tile.Construction.Passes.Out.BtermLiftJ.RT}
     (ha : a ∈ Tile.Construction.Passes.Out.BtermLiftJ.headPiece) : -1 ≤ a.1.2.2 ∧ a.1.2.2 ≤ 11 := by
   have hc := (List.of_mem_zip ha).1
   rw [head_walk_points] at hc
@@ -203,26 +232,32 @@ theorem bodyM_source_z_tight (k : Nat) {m : Position 3 ×
 /-- The actual unsheared keyed TRAVEL route has the same tight band for
 arbitrary carried words and keys, including its reset-tail head. -/
 theorem travelRoute_source_z_tight (w : WordVersion)
-    (p : Tile.Construction.Passes.Delay.Control.Parity) (mode : Tile.Construction.Travel.TrvKey.Mode)
+    (p : Tile.Construction.Passes.Delay.Control.Parity)
+        (mode : Tile.Construction.Travel.TrvKey.Mode)
     (key : Tile.Construction.Travel.TrvKey.Key)
-    (live : Tile.Construction.Travel.TrvControl.finalKey (Engine.finalState (.travel mode) w.bits) = some (.live key))
+    (live : Tile.Construction.Travel.TrvControl.finalKey (Engine.finalState (.travel mode) w.bits) =
+        some (.live key))
     (turn : Fin 4) {m : StringMove}
     (hm : m ∈ (SourcePiece.travelRoute w p mode key live).moves turn) :
     -1 ≤ (ptOf m.1).2.2 ∧ (ptOf m.1).2.2 ≤ 11 := by
   obtain ⟨a,ha,rfl⟩ := List.mem_map.mp hm
-  simp only [Tile.Construction.Travel.J.trvRoute,Tile.Construction.Travel.J.outRouteRL,List.map_cons,List.mem_cons,
+  simp only [Tile.Construction.Travel.J.trvRoute,Tile.Construction.Travel.J.outRouteRL,
+      List.map_cons,List.mem_cons,
     List.map_map] at ha
   rcases ha with rfl | ha
   · change -1 ≤ (ptOf (Tile.Construction.Passes.Out.BtermLiftJ.P
         (Tile.Construction.Passes.Out.BtermLiftJ.headCell (w.bits.length - 1)))).2.2 ∧
-        (ptOf (Tile.Construction.Passes.Out.BtermLiftJ.P (Tile.Construction.Passes.Out.BtermLiftJ.headCell (w.bits.length - 1)))).2.2 ≤ 11
+        (ptOf
+            (Tile.Construction.Passes.Out.BtermLiftJ.P
+            (Tile.Construction.Passes.Out.BtermLiftJ.headCell (w.bits.length - 1)))).2.2 ≤ 11
     rw [headCell_z]
     omega
   · obtain ⟨b,hb,rfl⟩ := List.mem_map.mp ha
     exact bodyM_source_z_tight _ hb
 
 private theorem travelPiece_source_z_tight (P : SourcePiece)
-    (p : Tile.Construction.Passes.Delay.Control.Parity) (mode : Tile.Construction.Travel.TrvKey.Mode)
+    (p : Tile.Construction.Passes.Delay.Control.Parity)
+        (mode : Tile.Construction.Travel.TrvKey.Mode)
     (hk : P.context.kind = .travel p mode) (turn : Fin 4) {m : StringMove}
     (hm : m ∈ P.moves turn) : -1 ≤ (ptOf m.1).2.2 ∧ (ptOf m.1).2.2 ≤ 11 := by
   rcases travel_kind_cases P p mode hk with ⟨w,c,rfl⟩ | ⟨w,key,live,rfl⟩
@@ -231,7 +266,8 @@ private theorem travelPiece_source_z_tight (P : SourcePiece)
 
 /-- The actual source pieces in chain3 legs2 and9 occupy disjoint vertical
 bands. Both frames are the literal frames supplied by the same At invariant. -/
-theorem at_leg2_leg9_disjoint {n : Nat} {root : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Root}
+theorem at_leg2_leg9_disjoint {n : Nat}
+    {root : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Root}
     {s i j : Nat} {P Q : SourcePiece} {f g : NativeFrame} {a b : StringMove}
     (hA : Tile.Construction.Passes.Out.OutgoingEnvelope.At n root (2 : Fin 3) s 2 i P.context f)
     (hB : Tile.Construction.Passes.Out.OutgoingEnvelope.At n root (2 : Fin 3) s 9 j Q.context g)

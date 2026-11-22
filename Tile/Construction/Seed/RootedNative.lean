@@ -208,8 +208,8 @@ import all Init.Data.Nat.Basic
 # `SeedRooted` for the native all-code seed data (BOARD P13/P15, I2)
 
 Target: the `R5Residuals` field `seed_rooted` for
-`Tile.Construction.Native.SeedFieldsAllCode.nativeSeedData code hcode hseed scalePred decoder`, for every
-valid code with a one-entry seed, every scale predecessor and every decoder list.
+`Tile.Construction.Native.SeedFieldsAllCode.nativeSeedData code hcode hseed scalePred decoder`, for
+every valid code with a one-entry seed, every scale predecessor and every decoder list.
 
 ## What is discharged from source (every valid singleton code, `n`, scale, decoder)
 
@@ -223,8 +223,8 @@ valid code with a one-entry seed, every scale predecessor and every decoder list
   (`native_seed_eq`: `simulator.seed = fullM.raw`) every nonblank face at a seed-vacant
   cell is a residue gate's `+z` face with label `runtimeLabel (portCode, k)`
   (`centre_closed`, `lane_closed`, `res_closed`, assembled in `fullM_exposed`; the residue
-  half is transported from the committed `Tile.Construction.Seed.ColumnsTdn.templates_exposed` through
-  `headFix`, with no new table check).  `xNoPortBelow`: SEED `−z` labels are
+  half is transported from the committed `Tile.Construction.Seed.ColumnsTdn.templates_exposed`
+  through `headFix`, with no new table check).  `xNoPortBelow`: SEED `−z` labels are
   `SEED:zm/zp`, DRP `−z` labels are private (namespace byte ≠ `n`), the port label has
   byte `n`.
 * **Item 4, `SeedOnGate`**, follows from the exposure (`seedOnGate_of_exposed`).
@@ -233,9 +233,9 @@ valid code with a one-entry seed, every scale predecessor and every decoder list
   stock-free census `ForeignLabelCensus` (`xBondsOnlyUp_of_census`,
   `xEntryOnlyUp_presenter`).
 * **`K` contains the TDN₁₂ first `R1_LU`** (`tdn12_reader_presenter`): the v7g root
-  `Tile.Construction.Family.SeedFrozenRoots.oddRoot 1` presents `lo[e,e:kTDN.12,3]@F1` on `+z` and the installed F₁
-  reader receives it on `−z`.  The v6 census choice `K = Q6SER first LU` therefore makes
-  `XEntryOnlyUp` false on the installed platform.
+  `Tile.Construction.Family.SeedFrozenRoots.oddRoot 1` presents `lo[e,e:kTDN.12,3]@F1` on `+z` and
+  the installed F₁ reader receives it on `−z`.  The v6 census choice `K = Q6SER first LU` therefore
+  makes `XEntryOnlyUp` false on the installed platform.
 
 ## Open premises of `seedRooted_native`
 
@@ -272,7 +272,8 @@ section Presenter
 
 variable {SL : Type} [DecidableEq SL]
 
-theorem up_opposite : (Tile.Construction.Seed.Closure.up : Direction 3).opposite = Tile.Construction.Seed.Rooted.zDown := rfl
+theorem up_opposite : (Tile.Construction.Seed.Closure.up : Direction 3).opposite =
+    Tile.Construction.Seed.Rooted.zDown := rfl
 
 end Presenter
 
@@ -284,13 +285,14 @@ end Presenter
 
 /-! ## Whole-seed exposure (`ExposedOnlyPorts`), every `n`, word and mask
 
-The emitted seed is `Tile.Construction.Seed.MacroSeedValid.fullM`: the centre component (`SEEDC`, trunk, hub)
-and, per productive side `k`, the lane and the TDN₁₂ residue branch, turned by `qt k`.
+The emitted seed is `Tile.Construction.Seed.MacroSeedValid.fullM`: the centre component (`SEEDC`,
+trunk, hub) and, per productive side `k`, the lane and the TDN₁₂ residue branch, turned by `qt k`.
 Every nonblank face of a piece points at a cell of the same piece, at the hub, at the
 branch head, or at the riser top, all of which are seed cells; the only exception is the
 `zp` face of a residue gate, which carries the Q6SER port label.  The residue half is
-transported from the committed TDN₁₂ exposure check `Tile.Construction.Seed.ColumnsTdn.templates_exposed`
-through `headFix` (which only adds the head's `zm` face); no new table check is made. -/
+transported from the committed TDN₁₂ exposure check
+`Tile.Construction.Seed.ColumnsTdn.templates_exposed` through `headFix` (which only adds the head's
+`zm` face); no new table check is made. -/
 
 section Exposure
 
@@ -364,14 +366,18 @@ theorem res_closed (n : ℕ) (w : List Bool) (hw : w ≠ []) {c : SeedCell 3 ℕ
     obtain ⟨hx, hy, hz, h4⟩ := hh
     have hi0 : i = 0 := by
       by_contra hne
-      have := Tile.Construction.Seed.Columns.colTemplate_lo Tile.Construction.Seed.ColumnsTdn.templates_checks w hne e0 he0
+      have := Tile.Construction.Seed.Columns.colTemplate_lo
+          Tile.Construction.Seed.ColumnsTdn.templates_checks w hne e0 he0
       omega
     subst hi0
     rw [hdk, h4, Tile.Construction.Seed.Columns.translate_step_cellPos' (by norm_num)]
     funext j
     fin_cases j <;>
-      simp [resOrigin, Tile.Construction.Seed.Columns.pos, Tile.Construction.Seed.MacroSeedCensus.pos, hx, hy, hz,
-        Tile.Construction.Seed.MacroSeedLane.laneX_eq, Tile.Construction.Seed.MacroSeedLane.laneY_eq, Tile.Construction.Seed.Columns.dx, Tile.Construction.Seed.Columns.dy,
+      simp [resOrigin, Tile.Construction.Seed.Columns.pos,
+          Tile.Construction.Seed.MacroSeedCensus.pos, hx, hy, hz,
+        Tile.Construction.Seed.MacroSeedLane.laneX_eq,
+            Tile.Construction.Seed.MacroSeedLane.laneY_eq, Tile.Construction.Seed.Columns.dx,
+            Tile.Construction.Seed.Columns.dy,
         Tile.Construction.Seed.Columns.dz] <;> ring
   · have hcode : (headFix e0).code k = e0.code k := headFix_code e0 hh
     have ha0 : e0.tile d = some a := by
@@ -380,14 +386,17 @@ theorem res_closed (n : ℕ) (w : List Bool) (hw : w ≠ []) {c : SeedCell 3 ℕ
       change decodePort (e0.code (dirIndex d)) = some a
       rw [← hk_def]
       exact ha
-    have hraw := Tile.Construction.Seed.Columns.raw_cellPos Tile.Construction.Seed.ColumnsTdn.templates_checks (resOrigin n) w hi he0
+    have hraw := Tile.Construction.Seed.Columns.raw_cellPos
+        Tile.Construction.Seed.ColumnsTdn.templates_checks (resOrigin n) w hi he0
     by_cases hocc : (seedManifest tdnTemplates (resOrigin n) w).raw
         (Position.translate d.step (cellPos (resOrigin n) i e0)) = none
-    · obtain ⟨hg, hd5⟩ := Tile.Construction.Seed.Columns.seedManifest_exposed Tile.Construction.Seed.ColumnsTdn.templates_checks
+    · obtain ⟨hg, hd5⟩ := Tile.Construction.Seed.Columns.seedManifest_exposed
+        Tile.Construction.Seed.ColumnsTdn.templates_checks
         (resOrigin n) w Tile.Construction.Seed.ColumnsTdn.templates_exposed hraw ha0 hocc
       right; left
       refine ⟨hd5, ?_⟩
-      obtain ⟨t, ht, ht5⟩ := Tile.Construction.Seed.Columns.seedManifest_gate Tile.Construction.Seed.ColumnsTdn.templates_checks
+      obtain ⟨t, ht, ht5⟩ := Tile.Construction.Seed.Columns.seedManifest_gate
+          Tile.Construction.Seed.ColumnsTdn.templates_checks
         (resOrigin n) w Tile.Construction.Seed.ColumnsTdn.templates_exposed hw
       rw [← hg, hraw] at ht
       have hte : e0.tile = t := Option.some.inj ht
@@ -714,28 +723,34 @@ open Tile.Construction.Seed.MacroSeedValid
 
 /-- The port labels: the Q6SER head launch `lo[o,o:kQ6SER.HEAD,3]` in each frame tag. -/
 def portP (ℓ : String) : Prop :=
-  ∃ k : Fin 4, ℓ = Tile.Construction.Seed.Inventory.runtimeLabel (Tile.Construction.Seed.ColumnsTdn.portCode, k)
+  ∃ k : Fin 4, ℓ = Tile.Construction.Seed.Inventory.runtimeLabel
+      (Tile.Construction.Seed.ColumnsTdn.portCode, k)
 
 section SeedEq
 
 -- Transport through installed witnesses without unfolding the inventory.
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
 
 /-- **The native simulator's seed is the emitted manifest** (`decodeSeed_eq_raw`), with
 the stock hypotheses supplied by the installed all-code bridges. -/
 theorem native_seed_eq (code : CanonicalTargetCode 2) (hcode : code.Valid)
     (hseed : code.seed.length = 1) (scalePred : ℕ) (decoder : List (Option ℕ)) :
-    (Tile.Construction.Native.SeedFieldsAllCode.nativeSeedData code hcode hseed scalePred decoder).simulator.seed
+    (Tile.Construction.Native.SeedFieldsAllCode.nativeSeedData code hcode hseed scalePred
+        decoder).simulator.seed
       = (fullM Tile.Construction.Seed.Inventory.runtimeLabel code.tiles.length
           (Tile.Construction.Seed.CodeBuilderSeedInput.ofSingleton code hseed).origin
           ((Tile.Construction.Seed.CodeBuilderSeedInput.ofSingleton code hseed).mask hcode)
-          ((Tile.Construction.Seed.CodeBuilderSeedInput.ofSingleton code hseed).words hcode)).raw := by
-  change (r5ValidProgram scalePred decoder Tile.Construction.Platform.TileNumbering.tileIndex Tile.Construction.Seed.Inventory.runtimeLabel
+          ((Tile.Construction.Seed.CodeBuilderSeedInput.ofSingleton code hseed).words
+              hcode)).raw := by
+  change (r5ValidProgram scalePred decoder Tile.Construction.Platform.TileNumbering.tileIndex
+      Tile.Construction.Seed.Inventory.runtimeLabel
       code.tiles.length (Tile.Construction.Seed.CodeBuilderSeedInput.ofSingleton code hseed).origin
       ((Tile.Construction.Seed.CodeBuilderSeedInput.ofSingleton code hseed).mask hcode)
       ((Tile.Construction.Seed.CodeBuilderSeedInput.ofSingleton code hseed).words hcode)).decodeSeed
         Tile.Construction.Platform.TileNumbering.tileIndex = _
-  exact decodeSeed_eq_raw ((Tile.Construction.Seed.CodeBuilderSeedInput.ofSingleton code hseed).words_length hcode)
+  exact decodeSeed_eq_raw ((Tile.Construction.Seed.CodeBuilderSeedInput.ofSingleton code
+      hseed).words_length hcode)
     ((Tile.Construction.Seed.AllCodeSeedStockCentre.hstockC_input
       ((Tile.Construction.Seed.CodeBuilderSeedInput.ofSingleton code hseed).mask hcode)).mpr
       (Tile.Construction.Seed.AllCodeSeedStockCentre.hstockC
@@ -753,7 +768,8 @@ decoder: a nonblank seed face at a seed-vacant cell is a `+z` face with a port l
 theorem native_exposedOnlyPorts (code : CanonicalTargetCode 2) (hcode : code.Valid)
     (hseed : code.seed.length = 1) (scalePred : ℕ) (decoder : List (Option ℕ)) :
     Tile.Construction.Seed.Ports.ExposedOnlyPorts
-      (Tile.Construction.Native.SeedFieldsAllCode.nativeSeedData code hcode hseed scalePred decoder).simulator
+      (Tile.Construction.Native.SeedFieldsAllCode.nativeSeedData code hcode hseed scalePred
+          decoder).simulator
       portP := by
   intro q e t hq ht ℓ hte
   rw [native_seed_eq] at hq ht
@@ -770,20 +786,26 @@ theorem native_exposedOnlyPorts (code : CanonicalTargetCode 2) (hcode : code.Val
 
 /-- The port label has the north namespace byte `n` at index 7. -/
 theorem port_char (k : Fin 4) :
-    (Tile.Construction.Seed.Inventory.runtimeLabel (Tile.Construction.Seed.ColumnsTdn.portCode, k)).toList[7]? = some 'n' := by
-  have hname : Tile.Construction.Seed.Inventory.labelName Tile.Construction.Seed.ColumnsTdn.portCode = Tile.Construction.Labels.DRPString.portLabel := by
-    simp only [Tile.Construction.Seed.Inventory.labelName, Tile.Construction.Seed.ColumnsTdn.portCode_name, Option.getD_some]
+    (Tile.Construction.Seed.Inventory.runtimeLabel (Tile.Construction.Seed.ColumnsTdn.portCode,
+        k)).toList[7]? = some 'n' := by
+  have hname : Tile.Construction.Seed.Inventory.labelName
+      Tile.Construction.Seed.ColumnsTdn.portCode =
+      Tile.Construction.Labels.DRPString.portLabel := by
+    simp only [Tile.Construction.Seed.Inventory.labelName,
+        Tile.Construction.Seed.ColumnsTdn.portCode_name, Option.getD_some]
     rfl
   unfold Tile.Construction.Seed.Inventory.runtimeLabel
   rw [hname]
   fin_cases k <;> decide
 
 /-- No frame suffix contains the byte `n`. -/
-theorem suffix_no_n : ∀ j : Fin 4, 'n' ∉ (Tile.Construction.Frames.Frozen.suffix j).toList := by decide
+theorem suffix_no_n : ∀ j : Fin 4, 'n' ∉ (Tile.Construction.Frames.Frozen.suffix j).toList := by
+    decide
 
 /-- A frame suffix does not create the namespace byte. -/
 theorem char7_of_label (j : Fin 4) (a : String)
-    (h : (Tile.Construction.Frames.Frozen.label j a).toList[7]? = some 'n') : a.toList[7]? = some 'n' := by
+    (h : (Tile.Construction.Frames.Frozen.label j a).toList[7]? = some 'n') : a.toList[7]? =
+        some 'n' := by
   unfold Tile.Construction.Frames.Frozen.label at h
   rw [String.toList_append] at h
   by_cases hl : 7 < a.toList.length
@@ -793,13 +815,15 @@ theorem char7_of_label (j : Fin 4) (a : String)
 
 /-- A type whose `−z` label has the north namespace byte is not in `seedClosure`. -/
 theorem not_seedClosure_of_zDown (u : TileType 3 (GluePort String)) (ℓ : String)
-    (hu : u Tile.Construction.Seed.Rooted.zDown = some ℓ) (hc : ℓ.toList[7]? = some 'n') : ¬ seedClosure u := by
+    (hu : u Tile.Construction.Seed.Rooted.zDown = some ℓ)
+        (hc : ℓ.toList[7]? = some 'n') : ¬ seedClosure u := by
   rintro (hs | ⟨j, hd⟩)
   · rcases Tile.Construction.Seed.A7SeedStatic.seedFamily_zm_label u hs _ hu with h | h
     · rw [h] at hc; exact absurd hc (by decide)
     · rw [h] at hc; exact absurd hc (by decide)
   · change u ∈ (Tile.Construction.Labels.DRPString.frame j).stock at hd
-    have hm : (Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow j.val)).symm Tile.Construction.Seed.Rooted.zDown =
+    have hm : (Tile.Construction.Family.FrameAction.dirPerm
+        (Tile.Construction.Native.QT.rhoPow j.val)).symm Tile.Construction.Seed.Rooted.zDown =
         Tile.Checker.TreeStock.zm := by
       fin_cases j <;> rfl
     rcases (Tile.Construction.Labels.DRPString.mem_stock_frame_iff j u).mp hd with ⟨i, -, rfl⟩ | rfl
@@ -845,12 +869,14 @@ def XLabel (ℓ : String) : Prop := seedLabel ℓ ∨ drpLabel ℓ
 
 /-! ### SEED side -/
 
-theorem seedLabel_dir (m : ℕ) : seedLabel ("SEED:" ++ Tile.Construction.Family.Seed.directionName m) := by
+theorem seedLabel_dir (m : ℕ) : seedLabel ("SEED:" ++
+    Tile.Construction.Family.Seed.directionName m) := by
   unfold Tile.Construction.Family.Seed.directionName seedLabel
   split <;> decide
 
 theorem normalize_seed (m : ℕ) :
-    Tile.Construction.Family.Seed.normalize ("SEED:" ++ Tile.Construction.Family.Seed.directionName m) =
+    Tile.Construction.Family.Seed.normalize ("SEED:" ++
+        Tile.Construction.Family.Seed.directionName m) =
       "SEED:" ++ Tile.Construction.Family.Seed.directionName m := by
   unfold Tile.Construction.Family.Seed.directionName
   split <;> decide
@@ -872,14 +898,17 @@ theorem tile_face (f : Fin 6 → GluePort String) (d : Direction 3) (a : String)
     fin_cases ax <;> cases sg <;> simp_all [xm, xp, ym, yp, zm, Tile.Construction.Seed.Closure.up]
 
 /-- **SEED side.**  Off `+z`, every face of an installed SEED type is a seed bond. -/
-theorem seed_side (u : TileType 3 (GluePort String)) (hu : u ∈ Tile.Construction.Family.SeedFrozenRoots.seedFamily.stock)
+theorem seed_side (u : TileType 3 (GluePort String))
+    (hu : u ∈ Tile.Construction.Family.SeedFrozenRoots.seedFamily.stock)
     (d : Direction 3) (ℓ : String) (h : u d = some ℓ) (hd : d ≠ Tile.Construction.Seed.Closure.up) :
     seedLabel ℓ := by
-  rw [Tile.Construction.Family.SeedFrozenRoots.seedFamily, Tile.Construction.Family.Family.stock_union] at hu
+  rw [Tile.Construction.Family.SeedFrozenRoots.seedFamily,
+      Tile.Construction.Family.Family.stock_union] at hu
   rcases Finset.mem_union.mp hu with hu | hu
   · rw [Tile.Construction.Family.Seed.seedFamily_eq] at hu
     obtain ⟨i, rfl⟩ := Tile.Construction.Family.Family.mem_stock.mp hu
-    change (Tile.Construction.Family.Seed.rawFamily.gen i d).map Tile.Construction.Family.Seed.normalize = some ℓ at h
+    change (Tile.Construction.Family.Seed.rawFamily.gen i d).map
+        Tile.Construction.Family.Seed.normalize = some ℓ at h
     obtain ⟨a, ha, rfl⟩ := Option.map_eq_some_iff.mp h
     rcases i with ⟨parent, mask⟩ | ⟨parent, mask, tag⟩ | mask
     · change Tile.Construction.Family.Seed.node parent mask d = some a at ha
@@ -915,8 +944,10 @@ theorem seed_side (u : TileType 3 (GluePort String)) (hu : u ∈ Tile.Constructi
            subst hk
            rw [normalize_seed]
            exact seedLabel_dir _)
-  · change u ∈ ([Tile.Construction.Family.SeedFrozenRoots.tdnRoot 0, Tile.Construction.Family.SeedFrozenRoots.tdnRoot 1,
-      Tile.Construction.Family.SeedFrozenRoots.oddRoot 0, Tile.Construction.Family.SeedFrozenRoots.oddRoot 1].toFinset) at hu
+  · change u ∈ ([Tile.Construction.Family.SeedFrozenRoots.tdnRoot 0,
+      Tile.Construction.Family.SeedFrozenRoots.tdnRoot 1,
+      Tile.Construction.Family.SeedFrozenRoots.oddRoot 0,
+          Tile.Construction.Family.SeedFrozenRoots.oddRoot 1].toFinset) at hu
     have hroot : ∀ (p : Fin 5) (m : Fin 16) (launch : String),
         u = Tile.Construction.Family.SeedFrozenRoots.rootAtLaunch p m launch → seedLabel ℓ := by
       intro p m launch hu'
@@ -968,7 +999,8 @@ theorem nativeLabel_drp (g : Tile.Construction.Prefix.ProbeReader.Label) :
     | north port =>
       cases port <;>
         (dsimp only [Tile.Construction.Prefix.ProbeReader.labelSpell,
-          Tile.Construction.Prefix.ProbeReader.northPortSpell, Tile.Construction.Prefix.ProbeReader.northBase]
+          Tile.Construction.Prefix.ProbeReader.northPortSpell,
+              Tile.Construction.Prefix.ProbeReader.northBase]
          simp only [String.append_assoc]
          exact SourcePre.append (SourcePre.lit (by decide)) _)
     | guide p s port =>
@@ -982,7 +1014,8 @@ theorem nativeLabel_drp (g : Tile.Construction.Prefix.ProbeReader.Label) :
       simp only [String.append_assoc]
       exact SourcePre.append (SourcePre.lit (by decide)) _
   obtain ⟨tail, ht⟩ := hp
-  obtain ⟨rest, hr⟩ := Tile.Construction.Labels.ProbeTailStringReplacePrefix.replace_prefix_of_first_byte
+  obtain ⟨rest, hr⟩ :=
+      Tile.Construction.Labels.ProbeTailStringReplacePrefix.replace_prefix_of_first_byte
     "c43-r1-" tail "PROBE6.BAD" "DRP.c" (by decide) (by
       intro i hi
       change i < 7 at hi
@@ -1001,9 +1034,11 @@ theorem native_tile_drp (t : PhysicalTile 3 Tile.Construction.Prefix.ProbeReader
 
 theorem station_drp (p b : Bool) (t : PhysicalTile 3 String)
     (ht : t ∈ Tile.Construction.Labels.DRPString.stationTiles p b) : DTile t := by
-  simp only [Tile.Construction.Labels.DRPString.stationTiles, List.mem_append, List.mem_singleton] at ht
+  simp only [Tile.Construction.Labels.DRPString.stationTiles, List.mem_append, List.mem_singleton]
+      at ht
   rcases ht with (ht | ht) | rfl
-  · simp only [Tile.Construction.Labels.DRPSourceNative.nativeTiles, Tile.Construction.Labels.DRPSourceNative.nativePiece,
+  · simp only [Tile.Construction.Labels.DRPSourceNative.nativeTiles,
+      Tile.Construction.Labels.DRPSourceNative.nativePiece,
       List.mem_map] at ht
     obtain ⟨_, ⟨⟨q,u⟩, _, rfl⟩, rfl⟩ := ht
     exact native_tile_drp u
@@ -1013,11 +1048,13 @@ theorem station_drp (p b : Bool) (t : PhysicalTile 3 String)
     unfold Tile.Construction.Labels.DRPString.stationFork at ha
     split_ifs at ha <;> cases ha <;> exact Or.inr (drp_drp _)
 
-theorem serial_drp (points : List Tile.Construction.Labels.DRPString.Pt) (producer : Tile.Construction.Labels.DRPString.Pt)
+theorem serial_drp (points : List Tile.Construction.Labels.DRPString.Pt)
+    (producer : Tile.Construction.Labels.DRPString.Pt)
     (incoming : String) (edge : Nat → String) (finalFace : Direction 3 × String)
     (hin : drpLabel incoming) (hedge : ∀ n, drpLabel (edge n))
     (hfinal : finalFace.1 = zp ∨ drpLabel finalFace.2) (i : Fin points.length) :
-    DTile (Tile.Construction.Labels.DRPString.serialTile points producer incoming edge finalFace i) := by
+    DTile (Tile.Construction.Labels.DRPString.serialTile points producer incoming edge finalFace
+        i) := by
   intro d a ha
   by_cases hz : i.val = 0 <;> by_cases hn : i.val + 1 < points.length
   all_goals
@@ -1030,11 +1067,13 @@ theorem serial_drp (points : List Tile.Construction.Labels.DRPString.Pt) (produc
        · exact Or.inl (by rw [← hf]; assumption)
        · exact Or.inr hf)
 
-theorem serial_list_drp (points : List Tile.Construction.Labels.DRPString.Pt) (producer : Tile.Construction.Labels.DRPString.Pt)
+theorem serial_list_drp (points : List Tile.Construction.Labels.DRPString.Pt)
+    (producer : Tile.Construction.Labels.DRPString.Pt)
     (incoming : String) (edge : Nat → String) (finalFace : Direction 3 × String)
     (hin : drpLabel incoming) (hedge : ∀ n, drpLabel (edge n))
     (hfinal : finalFace.1 = zp ∨ drpLabel finalFace.2) (t : PhysicalTile 3 String)
-    (ht : t ∈ Tile.Construction.Labels.DRPString.serialTiles points producer incoming edge finalFace) : DTile t := by
+    (ht : t ∈ Tile.Construction.Labels.DRPString.serialTiles points producer incoming edge
+        finalFace) : DTile t := by
   obtain ⟨i, _, rfl⟩ := List.mem_map.mp ht
   exact serial_drp points producer incoming edge finalFace hin hedge hfinal i
 
@@ -1046,7 +1085,8 @@ theorem fork_drp (t : PhysicalTile 3 String)
 
 theorem route_drp (p cont : Bool) (n : Fin 5) (t : PhysicalTile 3 String)
     (ht : t ∈ Tile.Construction.Labels.DRPString.routeTiles p cont n) : DTile t := by
-  simp only [Tile.Construction.Labels.DRPString.routeTiles, List.mem_append, List.mem_singleton] at ht
+  simp only [Tile.Construction.Labels.DRPString.routeTiles, List.mem_append, List.mem_singleton]
+      at ht
   rcases ht with ((ht | rfl) | ht) | ht
   · exact serial_list_drp _ _ _ _ _ (drp_drp _) (fun _ => drp_drp _)
       (Or.inr (drp_drp _)) t ht
@@ -1067,12 +1107,15 @@ theorem route_drp (p cont : Bool) (n : Fin 5) (t : PhysicalTile 3 String)
       split_ifs at ha <;> cases ha <;> exact ⟨_, rfl⟩
   · exact serial_list_drp _ _ _ _ _ (drp_drp _) (fun _ => drp_drp _) (Or.inl rfl) t ht
 
-theorem raw_drp (i : Tile.Construction.Labels.DRPString.SourceRole) : DTile (Tile.Construction.Labels.DRPString.rawGen i) := by
+theorem raw_drp (i : Tile.Construction.Labels.DRPString.SourceRole) :
+    DTile (Tile.Construction.Labels.DRPString.rawGen i) := by
   rcases i with (⟨s,k⟩ | ⟨r,k⟩) | ⟨p,cont⟩
   · exact station_drp _ _ _ (List.getElem_mem k.isLt)
   · exact route_drp _ _ _ _ (List.mem_of_mem_dropLast (List.getElem_mem k.isLt))
   · intro d a ha
-    simp only [Tile.Construction.Labels.DRPString.rawGen, Tile.Construction.Labels.DRPString.routeHead, Tile.Construction.Labels.DRPString.headTile] at ha
+    simp only [Tile.Construction.Labels.DRPString.rawGen,
+        Tile.Construction.Labels.DRPString.routeHead, Tile.Construction.Labels.DRPString.headTile]
+        at ha
     split_ifs at ha <;>
       first
         | exact Or.inl (by assumption)
@@ -1080,7 +1123,8 @@ theorem raw_drp (i : Tile.Construction.Labels.DRPString.SourceRole) : DTile (Til
 
 theorem repaired_drp : DTile Tile.Construction.Labels.DRPString.repairedHead := by
   intro d a ha
-  simp only [Tile.Construction.Labels.DRPString.repairedHead, Tile.Construction.Labels.DRPString.headTile] at ha
+  simp only [Tile.Construction.Labels.DRPString.repairedHead,
+      Tile.Construction.Labels.DRPString.headTile] at ha
   split_ifs at ha <;>
     first
       | exact Or.inl (by assumption)
@@ -1093,12 +1137,15 @@ theorem drp_side (j : Fin 4) (u : TileType 3 (GluePort String))
     (d : Direction 3) (ℓ : String) (h : u d = some ℓ) (hd : d ≠ Tile.Construction.Seed.Closure.up) :
     drpLabel ℓ := by
   change u ∈ (Tile.Construction.Labels.DRPString.frame j).stock at hu
-  have hzp : (Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow j.val)).symm Tile.Construction.Seed.Closure.up = zp := by
+  have hzp : (Tile.Construction.Family.FrameAction.dirPerm
+      (Tile.Construction.Native.QT.rhoPow j.val)).symm Tile.Construction.Seed.Closure.up = zp := by
     fin_cases j <;> rfl
-  have hd' : (Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow j.val)).symm d ≠ zp := by
+  have hd' : (Tile.Construction.Family.FrameAction.dirPerm
+      (Tile.Construction.Native.QT.rhoPow j.val)).symm d ≠ zp := by
     intro he
     rw [← hzp] at he
-    exact hd ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow j.val)).symm.injective he)
+    exact hd ((Tile.Construction.Family.FrameAction.dirPerm
+        (Tile.Construction.Native.QT.rhoPow j.val)).symm.injective he)
   have key : ∀ s : PhysicalTile 3 String, DTile s → u = Tile.Construction.Frames.Frozen.tile j s →
       drpLabel ℓ := by
     intro s hs hus
@@ -1130,7 +1177,8 @@ end ItemTwo
 /-- The native simulator's tile set is the installed inventory stock. -/
 theorem native_tileSet (code : CanonicalTargetCode 2) (hcode : code.Valid)
     (hseed : code.seed.length = 1) (scalePred : ℕ) (decoder : List (Option ℕ)) :
-    (Tile.Construction.Native.SeedFieldsAllCode.nativeSeedData code hcode hseed scalePred decoder).simulator.tileSet
+    (Tile.Construction.Native.SeedFieldsAllCode.nativeSeedData code hcode hseed scalePred
+        decoder).simulator.tileSet
       = Tile.Construction.Platform.TileNumbering.installedInventory.stock := rfl
 
 end Tile.Construction.Seed.RootedNative

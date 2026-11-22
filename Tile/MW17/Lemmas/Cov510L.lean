@@ -14,11 +14,12 @@ open Tile Tile.ATAM Tile.Geometry Tile.Blocks
 
 /-! # A local counterexample to the printed clause of Lemma 5.10(ii)
 
-Cold Pro the source analysis, section Q3: in the one-tile-type, `m = 1` system with seed `{(6,2)}`, the local data of
-conclusion 2 of Lemma 5.10 hold for an enclosing branch `D` of an `h`-successful `P`, a candidate
-`Q = P_{0..10} D_{0..1} R` is `h`-successful and turns right, `glue(P_k P_{k+1})` stays visible, the suffix-global
-clause (repaired form) holds with the junction glue `D_1 R_0` as witness, but `R` has no glue on `ℓ` at all.
-This kernel-checks the configuration (all coordinates as printed in the source analysis). -/
+Cold Pro the source analysis, section Q3: in the one-tile-type, `m = 1` system with seed `{(6,2)}`,
+the local data of conclusion 2 of Lemma 5.10 hold for an enclosing branch `D` of an `h`-successful
+`P`, a candidate `Q = P_{0..10} D_{0..1} R` is `h`-successful and turns right, `glue(P_k P_{k+1})`
+stays visible, the suffix-global clause (repaired form) holds with the junction glue `D_1 R_0` as
+witness, but `R` has no glue on `ℓ` at all. This kernel-checks the configuration (all coordinates as
+printed in the source analysis). -/
 
 namespace Lemma510Local
 
@@ -75,13 +76,17 @@ theorem interacts_of (p c : Pos) (d : Direction 2) (h : Position.translate d.ste
 theorem interacts_pt {a b : ℤ × ℤ} (h : adj a b) : Interacts sys (pt a) (pt b) := by
   rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
   · exact interacts_of _ _ east (by
-      funext k; fin_cases k <;> simp [east, Direction.step, AxisSign.coefficient, Position.translate] <;> omega)
+      funext k; fin_cases k <;> simp [east, Direction.step, AxisSign.coefficient,
+                                  Position.translate] <;> omega)
   · exact interacts_of _ _ west (by
-      funext k; fin_cases k <;> simp [west, Direction.step, AxisSign.coefficient, Position.translate] <;> omega)
+      funext k; fin_cases k <;> simp [west, Direction.step, AxisSign.coefficient,
+                                  Position.translate] <;> omega)
   · exact interacts_of _ _ north (by
-      funext k; fin_cases k <;> simp [north, Direction.step, AxisSign.coefficient, Position.translate] <;> omega)
+      funext k; fin_cases k <;> simp [north, Direction.step, AxisSign.coefficient,
+                                  Position.translate] <;> omega)
   · exact interacts_of _ _ south (by
-      funext k; fin_cases k <;> simp [south, Direction.step, AxisSign.coefficient, Position.translate] <;> omega)
+      funext k; fin_cases k <;> simp [south, Direction.step, AxisSign.coefficient,
+                                  Position.translate] <;> omega)
 
 theorem tl_map {L : List (ℤ × ℤ)} {i : ℕ} (h : i < L.length) : tl (L.map pt) i = pt (g L i) := by
   unfold tl g
@@ -201,7 +206,8 @@ theorem visible_map (L : List (ℤ × ℤ)) (i : ℕ) (hi : i + 1 < L.length)
     rw [mid0 hj, mid1 hj, mid0 hi, mid1 hi]
     exact h j (by omega) hj hji
 
-theorem bounded_iff {n c : ℕ} {p : ℕ → Prop} (hp : ∀ i, p i → i < n) (h : ∀ i, i < n → (p i ↔ i = c))
+theorem bounded_iff {n c : ℕ} {p : ℕ → Prop} (hp : ∀ i, p i → i < n)
+    (h : ∀ i, i < n → (p i ↔ i = c))
     (hc : c < n) : ∀ i, p i ↔ i = c := by
   intro i
   constructor
@@ -225,8 +231,10 @@ theorem vgo_unique (L : List (ℤ × ℤ)) (x2 : ℤ) (c : ℕ) (hc : c < L.leng
 
 /-- `P` (28 tiles, the source analysis Q3 section 2). -/
 def Pl : List (ℤ × ℤ) :=
-  [(7, 2), (8, 2), (8, 3), (7, 3), (6, 3), (5, 3), (5, 2), (5, 1), (5, 0), (5, -1), (6, -1), (7, -1),
-    (7, -2), (6, -2), (5, -2), (4, -2), (4, -1), (4, 0), (4, 1), (4, 2), (4, 3), (4, 4), (4, 5), (4, 6),
+  [(7, 2), (8, 2), (8, 3), (7, 3), (6, 3), (5, 3), (5, 2), (5, 1), (5, 0), (5, -1), (6, -1),
+      (7, -1),
+    (7, -2), (6, -2), (5, -2), (4, -2), (4, -1), (4, 0), (4, 1), (4, 2), (4, 3), (4, 4), (4, 5),
+        (4, 6),
     (4, 7), (4, 8), (4, 9), (4, 10)]
 
 /-- The enclosing branch `D` (4 tiles, section 3). -/
@@ -325,19 +333,21 @@ theorem enclosing : EnclosingBranch sys 1 (Pl.map pt) 10 (Dl.map pt) := by
     · rw [len_map, ps_map (by decide)]
       rfl
 
-/-- Local counterexample to the printed (strict-local) clause of Lemma 5.10(ii) (cold Pro the source analysis, section Q3).
+/-- Local counterexample to the printed (strict-local) clause of Lemma 5.10(ii) (cold Pro the source
+analysis, section Q3).
 
-One tile type with the same strength-1 glue on all four sides, temperature 1, seed `{(6,2)}`, `m = 1`
-(`h = 10`, `ℓ : x = 15/2`).  `P` is `h`-successful with visible glue `glue(P_0 P_1) ∈ V⁺` on `ℓ`; `D` is an
-enclosing branch at `k = 10`; the candidate `Q = P_{0..10} D_{0..1} R` is `h`-successful, turns right from
-`P_{0..10} D`, and `glue(P_k P_{k+1})` stays visible in `Q`, so the first alternative of 5.10(ii) fails.  The suffix-global
-(repaired) clause `LowerVisibleGlueFrom (k+a+1)` holds with the junction glue `D_1 R_0` at height `0` as witness,
-but the printed clause `RHasLowerVisibleGlueOnEll` ("`R` has a lower visible glue on `ℓ`") fails, and so does the
+One tile type with the same strength-1 glue on all four sides, temperature 1, seed `{(6,2)}`, `m =
+1` (`h = 10`, `ℓ : x = 15/2`).  `P` is `h`-successful with visible glue `glue(P_0 P_1) ∈ V⁺` on `ℓ`;
+`D` is an enclosing branch at `k = 10`; the candidate `Q = P_{0..10} D_{0..1} R` is `h`-successful,
+turns right from `P_{0..10} D`, and `glue(P_k P_{k+1})` stays visible in `Q`, so the first
+alternative of 5.10(ii) fails.  The suffix-global (repaired) clause `LowerVisibleGlueFrom (k+a+1)`
+holds with the junction glue `D_1 R_0` at height `0` as witness, but the printed clause
+`RHasLowerVisibleGlueOnEll` ("`R` has a lower visible glue on `ℓ`") fails, and so does the
 junction-excluding global clause `LowerVisibleGlueFrom (k+a+2)`: `R` has no glue on `ℓ`.
 
-(Only the local data of conclusion 2 are checked: this is not an instance of the hypotheses of Lemma 5.10, whose
-`Lemma58Pair` and `ShapeFacts` hypotheses are not asserted here; the hypotheses of Lemma 5.10 are jointly
-contradictory, see `lemma_5_10_printed`.) -/
+(Only the local data of conclusion 2 are checked: this is not an instance of the hypotheses of
+Lemma 5.10, whose `Lemma58Pair` and `ShapeFacts` hypotheses are not asserted here; the hypotheses of
+Lemma 5.10 are jointly contradictory, see `lemma_5_10_printed`.) -/
 theorem local_counterexample :
     ∃ (S : System 2 Unit) (m : ℕ+) (P D Rp : List (PTile Unit)) (k a : ℕ),
       S.TemperatureOne ∧ ell2 S m = 15 ∧

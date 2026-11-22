@@ -23,9 +23,11 @@ set_option autoImplicit false
 namespace Tile.Construction.Passes.Tdn.IndexedWriters
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
 open Tile.Construction.Passes.Out.OutgoingSource
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
   {hseed : code.seed.length = 1}
@@ -170,7 +172,8 @@ theorem station_index_writer {raw : RawSkeleton history} {N : Nat}
         (column : Fin word.bits.length) (frame : NativeFrame),
       station.source = .tdnStation word pass parity column → station.frame = frame →
       ∀ (targetColumn : Fin word.bits.length)
-        (targetIndex : Fin ((SourcePiece.tdnStation word pass parity targetColumn).moves frame.turn).length),
+        (targetIndex : Fin ((SourcePiece.tdnStation word pass parity targetColumn).moves
+            frame.turn).length),
       (targetColumn.val < column.val ∨
         (targetColumn.val = column.val ∧ targetIndex.val ≤ station.index.val)) →
       ∃ (a : history.NonseedOccurrence) (ha : history.rank a ≤ history.rank p)
@@ -222,7 +225,8 @@ theorem station_index_writer {raw : RawSkeleton history} {N : Nat}
             · have columns : targetColumn = previousColumn := Fin.ext (by omega)
               subst targetColumn
               have lengths : (previous.source.moves previous.frame.turn).length =
-                  ((SourcePiece.tdnStation word pass parity previousColumn).moves frame.turn).length := by
+                  ((SourcePiece.tdnStation word pass parity previousColumn).moves
+                      frame.turn).length := by
                 rw [previousPiece, priorFrame]
               have finalIndex := last.trans lengths
               exact Or.inr ⟨rfl, by have h := targetIndex.isLt; omega⟩
@@ -241,7 +245,8 @@ theorem station_writer_before_route {raw : RawSkeleton history} {N : Nat}
     (word : WordVersion) (pass : Fin 12) (parity : Bool)
     (piece : route.source = .tdnRoute word pass parity)
     (targetColumn : Fin word.bits.length)
-    (targetIndex : Fin ((SourcePiece.tdnStation word pass parity targetColumn).moves route.frame.turn).length) :
+    (targetIndex : Fin ((SourcePiece.tdnStation word pass parity targetColumn).moves
+        route.frame.turn).length) :
     ∃ (a : history.NonseedOccurrence) (ha : history.rank a < history.rank p)
       (writer : Occurrence),
       (T.1 a (lt_trans ha hp)).source = .outgoing writer ∧
@@ -290,7 +295,8 @@ end Tile.Construction.Passes.Tdn.IndexedWriters
 namespace Tile.Construction.Passes.Tdn.IncomingReadGeometry
 
 open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Out.OutgoingSource
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Out.OutgoingSource
 open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
 open Tile.Checker.TreeStock (pos)
 
@@ -303,22 +309,26 @@ variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
 def readLocal (context : ReceiverContext code) (column : Fin context.original.bits.length) :
     Position 3 :=
   Tile.Construction.Chain.Chain.cp (column.val : Int)
-    (Tile.Construction.Probe.RowReset.posCell (Tile.Construction.Prefix.Q6serGen.readGuard (context.original.bits.get column)))
+    (Tile.Construction.Probe.RowReset.posCell (Tile.Construction.Prefix.Q6serGen.readGuard
+        (context.original.bits.get column)))
 
 def readSite (context : ReceiverContext code) (column : Fin context.original.bits.length) :
     Position 3 := context.place (readLocal context column)
 
 theorem bitAt_original (context : ReceiverContext code)
     (column : Fin context.original.bits.length) :
-    Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.bitAt context.fields column.val = context.original.bits.get column := by
+    Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.bitAt context.fields column.val =
+        context.original.bits.get column := by
   unfold Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.bitAt
   rw [← context.word_eq, List.getElem?_eq_getElem column.isLt] <;> rfl
 
 /-- Exact classification of the unchanged inputReadCells arm. -/
 theorem input_read_iff (context : ReceiverContext code) (point : Position 3) :
-    point ∈ Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.inputReadCells context.C context.M context.fields ↔
+    point ∈ Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.inputReadCells context.C context.M
+        context.fields ↔
       ∃ column : Fin context.original.bits.length, point = readLocal context column := by
-  change point ∈ Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.inputReadCells (receiverC code.tiles.length)
+  change point ∈ Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.inputReadCells
+      (receiverC code.tiles.length)
     (receiverM code.tiles.length) context.fields ↔ _
   unfold Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.inputReadCells
   constructor
@@ -342,7 +352,8 @@ theorem input_read_iff (context : ReceiverContext code) (point : Position 3) :
 /-- Classify a requested read-cut position through the exact original word. -/
 theorem read_cut_classification (context : ReceiverContext code) (need : Need)
     (point : Position 3)
-    (read : point ∈ Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.inputReadCells context.C context.M context.fields)
+    (read : point ∈ Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.inputReadCells context.C
+        context.M context.fields)
     (site : need.position = context.place point) :
     ∃ column : Fin context.original.bits.length, need.position = readSite context column := by
   obtain ⟨column, same⟩ := (input_read_iff context point).mp read
@@ -353,13 +364,15 @@ theorem read_cut_classification (context : ReceiverContext code) (need : Need)
 /-- The exact source spelling of the structural station key at its actual pass. -/
 def stationKey (pass : Fin 12) (parity bit : Bool) : PhysicalTile 3 String :=
   Tile.Construction.Passes.Lift.Lift1J.relabel Tile.Construction.Passes.Tdn.StructJ.spellG
-    (Tile.Construction.Passes.Lift.Lift1J.relabel (Tile.Construction.Passes.Tdn.StructJ.tag pass parity bit) (Tile.Construction.Passes.Tdn.StructJ.keyL parity))
+    (Tile.Construction.Passes.Lift.Lift1J.relabel (Tile.Construction.Passes.Tdn.StructJ.tag pass
+        parity bit) (Tile.Construction.Passes.Tdn.StructJ.keyL parity))
 
 /-- Existing native template membership, transported by template_source only. -/
 theorem source_key_mem (pass : Fin 12) (parity bit : Bool) :
     (Tile.Construction.Native.KeyParams.keySourceCell bit, stationKey pass parity bit) ∈
       Tile.Construction.Passes.Tdn.StructJ.srcStation pass parity bit := by
-  have member := Tile.Construction.Passes.Tdn.StructJ.key_mem_template (Tile.Construction.Passes.Lift.Lift1J.relabel Tile.Construction.Passes.Tdn.StructJ.spellG)
+  have member := Tile.Construction.Passes.Tdn.StructJ.key_mem_template
+      (Tile.Construction.Passes.Lift.Lift1J.relabel Tile.Construction.Passes.Tdn.StructJ.spellG)
     pass parity 0 bit
   rw [Tile.Construction.Passes.Tdn.StructJ.template_source] at member
   simpa [stationKey, translateMove, Position.translate] using member
@@ -395,10 +408,12 @@ theorem stationReadMove_index (word : WordVersion) (pass : Fin 12) (parity : Boo
 theorem incoming_bits_frame (context : ReceiverContext code) (gate : Occurrence)
     (word : WordVersion) (pass : Fin 12) (parity : Bool)
     (piece : gate.source = .tdnRoute word pass parity)
-    (target : gate.source.handoff gate.frame = some (.q6 context.original true context.firstFrame)) :
+    (target : gate.source.handoff gate.frame = some (.q6 context.original true
+        context.firstFrame)) :
     context.original.bits = word.bits ∧
       context.firstFrame = gate.frame.shift (pos 0 17 (-7)) := by
-  obtain ⟨other, otherPass, otherParity, otherPiece, bits⟩ := Tile.Construction.Invariant.ReceiverInput.handoff_q6 target
+  obtain ⟨other, otherPass, otherParity, otherPiece, bits⟩ :=
+      Tile.Construction.Invariant.ReceiverInput.handoff_q6 target
   have same : word = other := (SourcePiece.tdnRoute.inj (piece.symm.trans otherPiece)).1
   obtain ⟨_, _, _, _, frame⟩ := Tile.Construction.Tower.PredSeams.handoff_q6_frame target
   exact ⟨bits.trans (congrArg WordVersion.bits same.symm), frame⟩
@@ -407,12 +422,16 @@ theorem incoming_bits_frame (context : ReceiverContext code) (gate : Occurrence)
 theorem read_cell_shift (length column : Nat) (bound : column < length) (bit : Bool) :
     pos 0 17 (-7) + Tile.Construction.Chain.Chain.cp (column : Int)
       (Tile.Construction.Probe.RowReset.posCell (Tile.Construction.Prefix.Q6serGen.readGuard bit)) =
-      Position.translate (columnOrigin length column) (Tile.Construction.Native.KeyParams.keySourceCell bit) := by
+      Position.translate (columnOrigin length column)
+          (Tile.Construction.Native.KeyParams.keySourceCell bit) := by
   rw [Tile.Construction.Passes.Fup.Links.columnOrigin_eq bound]
   cases bit <;> funext axis <;> fin_cases axis <;>
-    simp [Tile.Construction.Native.KeyParams.keySourceCell, Tile.Construction.Chain.Chain.cp, Tile.Construction.Chain.Chain.cellPos,
-      Tile.Construction.Chain.Chain.addCell, Tile.Construction.Chain.Chain.col, Tile.Construction.Probe.RowReset.posCell,
-      Tile.Construction.Prefix.Q6serGen.readGuard, Position.translate, pos, Matrix.vecHead, Matrix.vecTail] <;> ring
+    simp [Tile.Construction.Native.KeyParams.keySourceCell, Tile.Construction.Chain.Chain.cp,
+        Tile.Construction.Chain.Chain.cellPos,
+      Tile.Construction.Chain.Chain.addCell, Tile.Construction.Chain.Chain.col,
+          Tile.Construction.Probe.RowReset.posCell,
+      Tile.Construction.Prefix.Q6serGen.readGuard, Position.translate, pos, Matrix.vecHead,
+          Matrix.vecTail] <;> ring
 
 /-- Preserve the given handoff's actual word/pass/parity, the corresponding original
 column and bit, and an exact source-list index of its whole native key move. -/
@@ -424,11 +443,13 @@ theorem incoming_read_station_index (context : ReceiverContext code) (gate : Occ
     ∃ sourceColumn : Fin word.bits.length,
       sourceColumn.val = column.val ∧
       word.bits.get sourceColumn = context.original.bits.get column ∧
-      ∃ index : Fin ((SourcePiece.tdnStation word pass parity sourceColumn).moves gate.frame.turn).length,
+      ∃ index : Fin ((SourcePiece.tdnStation word pass parity sourceColumn).moves
+          gate.frame.turn).length,
         ((SourcePiece.tdnStation word pass parity sourceColumn).moves gate.frame.turn).get index =
           stationReadMove word pass parity sourceColumn gate.frame.turn ∧
         gate.frame.place
-          (((SourcePiece.tdnStation word pass parity sourceColumn).moves gate.frame.turn).get index).1 =
+          (((SourcePiece.tdnStation word pass parity sourceColumn).moves gate.frame.turn).get
+              index).1 =
           readSite context column := by
   obtain ⟨bits, frame⟩ := incoming_bits_frame context gate word pass parity piece target
   let sourceColumn : Fin word.bits.length := ⟨column.val, by rw [← bits]; exact column.isLt⟩
@@ -438,7 +459,8 @@ theorem incoming_read_station_index (context : ReceiverContext code) (gate : Occ
   refine ⟨sourceColumn, rfl, sameBit, index, sameMove, ?_⟩
   rw [sameMove]
   unfold stationReadMove readSite readLocal
-  rw [← Tile.Construction.Tower.PredSeams.firstFrame_place, frame, Tile.Construction.Tower.PredSeams.frame_shift_place]
+  rw [← Tile.Construction.Tower.PredSeams.firstFrame_place, frame,
+      Tile.Construction.Tower.PredSeams.frame_shift_place]
   change gate.frame.place (Position.translate (columnOrigin word.bits.length sourceColumn.val)
     (Tile.Construction.Native.KeyParams.keySourceCell (word.bits.get sourceColumn))) = _
   rw [sameBit]
@@ -453,9 +475,11 @@ theorem incoming_read_source (context : ReceiverContext code) (gate : Occurrence
     ∃ (word : WordVersion) (pass : Fin 12) (parity : Bool),
       gate.source = .tdnRoute word pass parity ∧
       ∃ (sourceColumn : Fin word.bits.length)
-        (index : Fin ((SourcePiece.tdnStation word pass parity sourceColumn).moves gate.frame.turn).length),
+        (index : Fin ((SourcePiece.tdnStation word pass parity sourceColumn).moves
+            gate.frame.turn).length),
         gate.frame.place
-          (((SourcePiece.tdnStation word pass parity sourceColumn).moves gate.frame.turn).get index).1 =
+          (((SourcePiece.tdnStation word pass parity sourceColumn).moves gate.frame.turn).get
+              index).1 =
           readSite context column := by
   obtain ⟨word, pass, parity, piece, _⟩ := Tile.Construction.Tower.PredSeams.handoff_q6_frame target
   obtain ⟨sourceColumn, _, _, index, _, site⟩ :=
@@ -469,9 +493,11 @@ end Tile.Construction.Passes.Tdn.IncomingReadGeometry
 namespace Tile.Construction.Passes.Tdn.IncomingReadCover
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
 open Tile.Construction.Passes.Out.OutgoingSource
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
 open Tile.Construction.Passes.Tdn.IndexedWriters Tile.Construction.Passes.Tdn.IncomingReadGeometry
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
@@ -582,7 +608,8 @@ theorem incoming_read_cut_branch {raw : RawSkeleton history} {N : Nat}
     (m : Nat) (parent : (raw.parent c).atom.ref = .birth m)
     (i : Fin (needs hcode hseed (.receiver context .q6)).length)
     (point : Position 3)
-    (read : point ∈ Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.inputReadCells context.C context.M context.fields)
+    (read : point ∈ Tile.Construction.Passes.Tdn.Tdn12PrefixReaderJoin.inputReadCells context.C
+        context.M context.fields)
     (site : ((needs hcode hseed (.receiver context .q6)).get i).position = context.place point) :
     Nonempty (SourceCover (prevOf T c hc) (.receiver context .q6)
       ((needs hcode hseed (.receiver context .q6)).get i)) := by

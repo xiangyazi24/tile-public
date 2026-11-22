@@ -14,10 +14,11 @@ public import Tile.Construction.Select.Transfer
 # The OUT checks of winner side `d` from the OUT checks of side `0`
 
 The finite OUT scan of winner side `d` (`outStepN d`) reads the side only through `turnSeg d dig`,
-the segment index the digit value `dig` selects (`Tile.Construction.Passes.Out.CarriedWord.outStep`, `SEG` case). Once both
-digits are read (digit count `2`), a side-`d` state with digit value `dig < 4` behaves as the
-side-`0` state with digit value `turnSeg d dig` (`outRelabel`): the same written symbol, the
-relabelled successor (`gstep_outRelabel`), the same key; no third digit is admissible (`outAdm`).
+the segment index the digit value `dig` selects (`Tile.Construction.Passes.Out.CarriedWord.outStep`,
+`SEG` case). Once both digits are read (digit count `2`), a side-`d` state with digit value `dig <
+4` behaves as the side-`0` state with digit value `turnSeg d dig` (`outRelabel`): the same written
+symbol, the relabelled successor (`gstep_outRelabel`), the same key; no third digit is admissible
+(`outAdm`).
 
 The side-`d` machine table agrees with the side-`0` table outside the few states from which a row
 that tests the side digit is reachable (`Data.TablesAgree`,

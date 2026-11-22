@@ -35,6 +35,7 @@ end SourceRole
 
 /-- Macroseed geometry and the served side's tag `sideIdx k` on a source tile. -/
 def sourceImage (k : Fin 4) (u : PhysicalTile 3 String) : PhysicalTile 3 String :=
-  GlueLift.liftTile (fun l => render (l, Tile.Construction.Seed.MacroSeedLane.sideIdx k)) (rotateTile (qt k) u)
+  GlueLift.liftTile (fun l => render (l, Tile.Construction.Seed.MacroSeedLane.sideIdx k))
+      (rotateTile (qt k) u)
 
 end Tile.Construction.Seed.OddRuntimeTransport

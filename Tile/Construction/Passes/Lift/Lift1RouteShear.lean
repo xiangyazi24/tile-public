@@ -14,17 +14,19 @@ public import Tile.Construction.Passes.Delay.Route
 /-!
 # The LIFT_1 route blocks lie in the sheared segment boxes of their corners
 
-The route blocks (`Tile.Construction.Passes.Lift.Lift1RouteJBase.TR`, `LoR`, `WR`, `HR`, annotated as `eT`, `eLo`, `eW`, `eH`)
-are sheared serial pieces of the source corner polylines (reset tail, `lowerCorners`,
-`headCorners`) and the west chain: their cells are the shear (`Tile.Geometry.Shear.shear`) of
-those polylines (`eT_cells`, `eLo_cells`, `eH_cells`, by the generic lemmas `annotateR_cells`,
-`shearMovesR_cells`, `serialPieceR_cells`), so they lie in the sheared segment boxes of the
-corners (`Shear.covers_shear`): `coverT`, `coverLo`, `coverH`, `coverW`, with no cell computed.
+The route blocks (`Tile.Construction.Passes.Lift.Lift1RouteJBase.TR`, `LoR`, `WR`, `HR`, annotated
+as `eT`, `eLo`, `eW`, `eH`) are sheared serial pieces of the source corner polylines (reset tail,
+`lowerCorners`, `headCorners`) and the west chain: their cells are the shear
+(`Tile.Geometry.Shear.shear`) of those polylines (`eT_cells`, `eLo_cells`, `eH_cells`, by the
+generic lemmas `annotateR_cells`, `shearMovesR_cells`, `serialPieceR_cells`), so they lie in the
+sheared segment boxes of the corners (`Shear.covers_shear`): `coverT`, `coverLo`, `coverH`,
+`coverW`, with no cell computed.
 
 The cells of the five fixed blocks (`cT`, `cS f`, `cH`, the head with the LU cell) and their
 bounded facts `geo` (no repeated cell, slabs, which blocks exclude which cells) are here too,
-checked once on the fixed blocks; the route over `n` stations (`Tile.Construction.Passes.Lift.Lift1RouteJ`) and the FUP pass
-tables (`Tile.Construction.Passes.Fup.Cells`) both read them.
+checked once on the fixed blocks; the route over `n` stations
+(`Tile.Construction.Passes.Lift.Lift1RouteJ`) and the FUP pass tables
+(`Tile.Construction.Passes.Fup.Cells`) both read them.
 
 This module needs only the route generator and the geometry library (no FUP table, no Mathlib),
 so the FUP pass tables can read their cells off these boxes.  The station analogue is

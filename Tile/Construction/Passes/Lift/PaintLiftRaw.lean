@@ -13,8 +13,8 @@ public import Tile.Construction.Passes.Lift.PaintLiftRoute
 /-!
 # G10 paint, LIFT keyed route: the unsheared local route and its spellings
 
-`Tile.Construction.Passes.Lift.Lift1RouteJ` mirrors the LIFT_1 keyed route with context-free labels `LR`
-and proves `shearedRoute_eq`: the sheared source route is the sheared local
+`Tile.Construction.Passes.Lift.Lift1RouteJ` mirrors the LIFT_1 keyed route with context-free labels
+`LR` and proves `shearedRoute_eq`: the sheared source route is the sheared local
 route `routeR n` spelled by `spellR p k`.  The copy passes LIFT_2/3
 (`Tile.Construction.Passes.Lift.CopyFamily`) use the **same** local route with a different spelling
 (`copySpell`, and the pass's own launch on the last tile), so the spelling
@@ -43,8 +43,10 @@ open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.Tree
 open Tile.Construction.Passes.Lift.Lft1Shear (shearMoves setFace)
 open Tile.Construction.Passes.Lift.Lft1Route (RouteKey routePieceN)
 open Tile.Construction.Passes.Out.BtermLiftJ (P dirs mem_dirs)
-open Tile.Construction.Passes.Lift.Lift1J (Parity relabel relabelMove relabel_relabel tx shearMoves_tx)
-open Tile.Construction.Passes.Lift.Lift1RouteJ (LR MoveR spellWR baseR spellR txR TR LoR WR HR routeR
+open Tile.Construction.Passes.Lift.Lift1J (Parity relabel relabelMove relabel_relabel tx
+    shearMoves_tx)
+open Tile.Construction.Passes.Lift.Lift1RouteJ (LR MoveR spellWR baseR spellR txR TR LoR WR HR
+    routeR
   tailPieceR tailForkTileR lowerPieceR westPieceR westTileR middleForkTileR headPieceR
   serialPiece_eq tailPiece_eq headPiece_eq tailForkTile_eq TB LoB WB HB routePieceN_blocks
   lowR_blocks Low_of_lowR head_of_headLowR below_WR shear_flatMap shear_app shear_id Low_tx
@@ -92,11 +94,13 @@ theorem TB_eq (p : Parity) (k : RouteKey) : TB p k = TBr.map (relabelMove (spell
 
 theorem LoB_eq (p : Parity) (k : RouteKey) (f : Bool) :
     LoB p k f = (LoBr f).map (relabelMove (spellR p k)) := by
-  simp only [LoB, LoBr, Tile.Construction.Passes.Lift.Lft1Route.lowerPiece, lowerPieceR, ← serialPiece_eq]
+  simp only [LoB, LoBr, Tile.Construction.Passes.Lift.Lft1Route.lowerPiece,
+      lowerPieceR, ← serialPiece_eq]
   rfl
 
 theorem WB_eq (p : Parity) (k : RouteKey) : WB p k = WR.map (relabelMove (spellR p k)) := by
-  simp only [WB, WR, List.map_append, Tile.Construction.Passes.Lift.Lft1Route.westPiece, westPieceR, List.map_map]
+  simp only [WB, WR, List.map_append, Tile.Construction.Passes.Lift.Lft1Route.westPiece, westPieceR,
+      List.map_map]
   congr 1
   · congr 1
     funext i
@@ -154,7 +158,8 @@ theorem shear_head (base : LR → String) :
   rfl
 
 /-- **The shear of the spelled raw route is the spelled sheared route**, for any
-base spelling (`Tile.Construction.Passes.Lift.Lift1RouteJ.shearedRoute_eq` with the spelling abstracted). -/
+base spelling (`Tile.Construction.Passes.Lift.Lift1RouteJ.shearedRoute_eq` with the spelling
+abstracted). -/
 theorem shear_rawR (base : LR → String) (n : ℕ) :
     shearMoves ((rawR n).map (relabelMove (spellWR base))) =
       (routeR n).map (relabelMove (spellWR base)) := by
@@ -330,8 +335,10 @@ theorem setLastLaunch_append (m : SMove) (launch : String) :
   | [a] => rfl
   | a :: a' :: A => by
       rw [show (a :: a' :: A) ++ [m] = a :: ((a' :: A) ++ [m]) from rfl,
-        show Tile.Construction.Passes.Lift.CopyFamily.setLastLaunch (a :: ((a' :: A) ++ [m])) launch =
-          a :: Tile.Construction.Passes.Lift.CopyFamily.setLastLaunch ((a' :: A) ++ [m]) launch from rfl,
+        show Tile.Construction.Passes.Lift.CopyFamily.setLastLaunch (a :: ((a' :: A) ++ [m]))
+            launch =
+          a :: Tile.Construction.Passes.Lift.CopyFamily.setLastLaunch ((a' :: A) ++ [m]) launch from
+              rfl,
         setLastLaunch_append m launch (a' :: A)]
       rfl
 

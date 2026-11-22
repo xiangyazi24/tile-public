@@ -15,7 +15,8 @@ public import Tile.Construction.Select.BF3eSelect
 /-!
 # The even SELECT tables of the installed sides
 
-`evenTable`, moved out of `Tile.Construction.Family.FamNativeSelected2` (same namespace, same full name).
+`evenTable`, moved out of `Tile.Construction.Family.FamNativeSelected2` (same namespace, same full
+name).
 -/
 
 set_option autoImplicit false

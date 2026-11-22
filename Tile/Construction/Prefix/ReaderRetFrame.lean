@@ -157,7 +157,9 @@ theorem trigger_origin_eq_ret_offset (C M : ℕ) (ds : List Bool)
     exact_mod_cast triggerSuffix_length_add_two M ds hlen
   funext a
   fin_cases a <;>
-    simp [qFrame, retBase, Position.translate_apply, Tile.Construction.Passes.Driver.Driver.origin_apply,
+    simp
+        [qFrame, retBase, Position.translate_apply,
+        Tile.Construction.Passes.Driver.Driver.origin_apply,
       q6serDriver, pos] <;> omega
 
 /-- BACKWRITE's physical position is the B-corner reader in the chain frame.
@@ -167,7 +169,8 @@ theorem backwrite_eq_ret_cb (C M : ℕ) (ds : List Bool)
     Position.translate (qFrame C)
       (Position.translate (q6serDriver.origin (triggerSuffix ds).length) backwriteCell) =
       Position.translate (retBase C M)
-        (Tile.Construction.Return.Generated.cellPos Tile.Construction.Return.WinnerReturnForced.cbCell) :=
+        (Tile.Construction.Return.Generated.cellPos
+            Tile.Construction.Return.WinnerReturnForced.cbCell) :=
   q6_backwrite_eq_ret_cb (retBase C M) (qFrame C) (triggerSuffix ds)
     (trigger_origin_eq_ret_offset C M ds hlen)
 

@@ -63,12 +63,14 @@ theorem station_terminal_cell {code : CanonicalTargetCode 2} (j : Fin 9) (p b : 
     omega
   obtain ⟨pastN,dn,stepN,_⟩ :=
     Tile.Construction.Passes.Fup.Registration.checked_step (code := code) i
-      [Tile.Construction.Passes.Fup.Fup.readGuardCell b, Tile.Construction.Passes.Fup.Fup.exitGuardCell false, (-1,1,0)]
+      [Tile.Construction.Passes.Fup.Fup.readGuardCell b,
+          Tile.Construction.Passes.Fup.Fup.exitGuardCell false, (-1,1,0)]
       (es ++ [Tile.Construction.Passes.Fup.Tables.exitTable j p false])
       (Tile.Construction.Passes.Fup.All.stationTable_route j p b false) hn
   obtain ⟨pastR,dr,stepR,_⟩ :=
     Tile.Construction.Passes.Fup.Registration.checked_step (code := code) i
-      [Tile.Construction.Passes.Fup.Fup.readGuardCell b, Tile.Construction.Passes.Fup.Fup.exitGuardCell true, (-1,1,0)]
+      [Tile.Construction.Passes.Fup.Fup.readGuardCell b,
+          Tile.Construction.Passes.Fup.Fup.exitGuardCell true, (-1,1,0)]
       (es ++ [Tile.Construction.Passes.Fup.Tables.exitTable j p true])
       (Tile.Construction.Passes.Fup.All.stationTable_route j p b true) hr
   have endN : (es ++ [Tile.Construction.Passes.Fup.Tables.exitTable j p false])[i+1]'hn =
@@ -104,7 +106,8 @@ theorem station_exit_owned (j : Fin 9) (p final : Bool) :
     have member : ((-1 : ℤ),1,1,Tile.Construction.Passes.Fup.Tables.launchRow j p) ∈
         Tile.Construction.Passes.Fup.Tables.stationTable j p false := by
       exact head_mem head
-    simpa only [Tile.Construction.Passes.Fup.Tables.exitTable,Bool.false_eq_true,if_false,decodeEntry,Entry.row] using
+    simpa only [Tile.Construction.Passes.Fup.Tables.exitTable,Bool.false_eq_true,if_false,
+        decodeEntry,Entry.row] using
       Tile.Construction.Passes.Fup.PieceOwned.station_owned j p false _ member
   · have head := Tile.Construction.Passes.Fup.RouteTables.prefixTable_head j p
     have member : ((31 : ℤ),2,0,Tile.Construction.Passes.Fup.Tables.resetRow j p) ∈
@@ -128,7 +131,8 @@ def finality (root : Dispatch.Root) (pass : Fin 9)
 
 def exit (root : Dispatch.Root) (pass : Fin 9)
     (column : Fin (root.fupWord pass).bits.length) : Entry :=
-  Tile.Construction.Passes.Fup.Tables.exitTable pass (root.fupParity pass) (finality root pass column)
+  Tile.Construction.Passes.Fup.Tables.exitTable pass (root.fupParity pass)
+      (finality root pass column)
 
 abbrev stationRoute (root : Dispatch.Root) (pass : Fin 9)
     (column : Fin (root.fupWord pass).bits.length) : List Entry :=
@@ -136,7 +140,8 @@ abbrev stationRoute (root : Dispatch.Root) (pass : Fin 9)
 
 def blockers (root : Dispatch.Root) (pass : Fin 9)
     (column : Fin (root.fupWord pass).bits.length) : List Cell :=
-  [Tile.Construction.Passes.Fup.Fup.readGuardCell ((root.fupWord pass).bits[column.val]'column.isLt),
+  [Tile.Construction.Passes.Fup.Fup.readGuardCell ((root.fupWord
+      pass).bits[column.val]'column.isLt),
    Tile.Construction.Passes.Fup.Fup.exitGuardCell (finality root pass column), (-1,1,0)]
 
 def move (root : Dispatch.Root) (pass : Fin 9)
@@ -262,7 +267,8 @@ theorem next_column_head (root : Dispatch.Root) (pass : Fin 9)
   · simp only [move, offset_eq, decodeEntry, Entry.cell]
     funext a
     fin_cases a <;>
-      simp [cellPos, Tile.Checker.TreeStock.pos, Tile.Construction.Passes.Fup.PieceGenerated.pos, Position.translate_apply,
+      simp [cellPos, Tile.Checker.TreeStock.pos, Tile.Construction.Passes.Fup.PieceGenerated.pos,
+          Position.translate_apply,
         successor] <;> push_cast <;> ring
   · rfl
 
@@ -275,7 +281,8 @@ theorem next_column_producer (root : Dispatch.Root) (pass : Fin 9)
   rw [offset_eq, offset_eq]
   funext a
   fin_cases a <;>
-    simp [cellPos, Tile.Checker.TreeStock.pos, Tile.Construction.Passes.Fup.PieceGenerated.pos, Position.translate_apply,
+    simp [cellPos, Tile.Checker.TreeStock.pos, Tile.Construction.Passes.Fup.PieceGenerated.pos,
+        Position.translate_apply,
       successor] <;> push_cast <;> ring
 
 theorem last_column_offset (root : Dispatch.Root) (pass : Fin 9)
@@ -381,7 +388,8 @@ theorem station_next {code : CanonicalTargetCode 2} (r : Dispatch.Occurrence) (n
       rw [oldMove]
       change Position.translate _ (cellPos _) = _
       rw [oldCell]
-    have nextEntry : (stationRoute root pass column)[ordinal+1]'(route_bound root pass column _ hi) =
+    have nextEntry : (stationRoute root pass column)[ordinal+1]'(route_bound root pass column _
+        hi) =
         exit root pass column := by
       dsimp only [stationRoute]
       rw [List.getElem_append_right (by omega)]
@@ -436,8 +444,11 @@ end Tile.Construction.Passes.Fup.StationRegistration.Route
 namespace Tile.Construction.Passes.Fup.StationRegistration.Material
 
 open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep Tile.Construction.Select.SeamLifts
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Select.SeamLifts
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
 open Tile.Construction.Passes.Out.OutgoingSource
 open Tile.Construction.Passes.Fup.PieceGenerated
 
@@ -473,7 +484,8 @@ theorem station_read_need (root : Dispatch.Root) (pass : Fin 9)
     (⟨.read column.val ((root.fupWord pass).bits.get column),
       (root.fupFrame pass).place
         (Position.translate (columnOrigin (root.fupWord pass).bits.length column.val)
-          (Tile.Construction.Passes.Delay.Driver.readGuard ((root.fupWord pass).bits.get column)))⟩ : Need) ∈
+          (Tile.Construction.Passes.Delay.Driver.readGuard ((root.fupWord pass).bits.get
+              column)))⟩ : Need) ∈
       needs hcode hseed (.dispatch root (.fup pass)) := by
   unfold needs strip
   apply List.mem_append_left
@@ -545,8 +557,10 @@ theorem station_blocker_not_birth (T : Tower raw N)
     (source : r.source = .fupStation root pass column)
     (q : Cell)
     (member : q ∈
-      [Tile.Construction.Passes.Fup.Fup.readGuardCell ((root.fupWord pass).bits[column.val]'column.isLt),
-       Tile.Construction.Passes.Fup.Fup.exitGuardCell (decide (column.val+1 = (root.fupWord pass).bits.length)),
+      [Tile.Construction.Passes.Fup.Fup.readGuardCell ((root.fupWord
+          pass).bits[column.val]'column.isLt),
+       Tile.Construction.Passes.Fup.Fup.exitGuardCell (decide
+           (column.val+1 = (root.fupWord pass).bits.length)),
        ((-1 : Int),1,0)]) :
     (root.fupFrame pass).place
       (Position.translate
@@ -580,16 +594,21 @@ end Tile.Construction.Passes.Fup.StationRegistration.Material
 namespace Tile.Construction.Passes.Fup.StationRegistration
 
 open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep Tile.Construction.Select.SeamLifts
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Select.SeamLifts
 open Tile.Construction.Passes.Out.OutgoingSource
 open Tile.Construction.Passes.Fup.PieceGenerated
-open Tile.Construction.Passes.Fup.StationRegistration.Route Tile.Construction.Passes.Fup.StationRegistration.Material
+open Tile.Construction.Passes.Fup.StationRegistration.Route
+open Tile.Construction.Passes.Fup.StationRegistration.Material
 
 noncomputable section
 
 attribute [local irreducible] Tile.Construction.Family.Inventory.stock
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N tileRows
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N tileRows
 
 /-- Recover the source input from an actual placed neighbor equality. -/
 theorem inputFace_eq_of_placed_nbr (r : Dispatch.Occurrence)
@@ -669,7 +688,8 @@ theorem raw_fup_station_node (T : Tower raw N)
     Tile.Construction.Passes.Fup.Registration.render_injective root.side (tile.symm.trans oldTile)
   have nativePositive := positive
   rw [oldTile] at nativePositive
-  have classification := Tile.Construction.Passes.Fup.Registration.checked_contact root.side k hk input
+  have classification := Tile.Construction.Passes.Fup.Registration.checked_contact root.side k hk
+      input
     assigned past (decodeEntry ((entries root pass column)[r.index.val]'indexBound))
     (decodeEntry ((stationRoute root pass column)[r.index.val+1]'
       (route_bound root pass column r.index.val indexBound))) out row step
@@ -698,7 +718,8 @@ theorem raw_fup_station_node (T : Tower raw N)
       (Position.translate (offset root pass column)
         (decodeEntry ((entries root pass column)[r.index.val]'indexBound)).1))
       (Tile.Construction.Family.OwnedFrame.turnJ r.frame.turn d) = _
-    rw [Tile.Construction.Return.KeyedReturnContact.place_nbr, Tile.Construction.Passes.Fup.Registration.translate_nbr]
+    rw [Tile.Construction.Return.KeyedReturnContact.place_nbr,
+        Tile.Construction.Passes.Fup.Registration.translate_nbr]
 
   rcases classification with ⟨forward, exactTile⟩ | blocked
   · obtain ⟨after, href, hparent, hnone, graph, afterFrame, predecessor, afterMove⟩ :=

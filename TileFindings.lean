@@ -3,7 +3,8 @@ Copyright (c) 2026 Xiang Huang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiang Huang
 -/
--- Small Lean counterexamples to printed statements, the negative-result modules they sit beside, and the
+-- Small Lean counterexamples to printed statements, the negative-result modules they sit beside,
+-- and the
 -- finite-or-omega Window Movie Lemma (Lemma 3.3) and Corollary 3.4 with their omega example.
 import Tile.Negative.ThreeD.Capstone
 import Tile.Movies.Counterexamples.TranslatedSeed
@@ -119,7 +120,8 @@ import Tile.MW17.Errata.Corollary56
 -- Local source-atom evidence retained against pruning.
 import Tile.Construction.Seed.ErrataEvidence
 
--- the accepted build final: paper counterparts, printed-form errata and the strengthened MW17 closure.
+-- the accepted build final: paper counterparts, printed-form errata and the strengthened MW17
+-- closure.
 import Tile.MRW20.RealAuxCurves
 import Tile.Geometry.RealPlane.AppendixBGeneral
 import Tile.MW17.Errata.ProofSteps

@@ -37,9 +37,11 @@ open Tile.Construction.Orientation.SelectOccurrence (Occurrence)
 open Tile.Construction.Passes.Delay.DepositRepairStock (starInventory)
 open Tile.Construction.Passes.Out.OutgoingSource.PaperStatic (nonblankStock)
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
   Tile.Construction.Select.Select.Data.stock Tile.Construction.Select.Select.Data.rows
-  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory Tile.Construction.Passes.Delay.DepositRepairStock.E
+  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+      Tile.Construction.Passes.Delay.DepositRepairStock.E
   Tile.Construction.Passes.Delay.DepositRepairStock.N
 
 noncomputable section
@@ -68,8 +70,10 @@ theorem tileMap_spec (k : Fin 4) (u : PTile)
 
 theorem map_station (k : Fin 4) (r : Row)
     (hr : r ∈ (Tile.Construction.Family.Select.oddData k).rows) :
-    (Tile.Construction.Head.EvenCbpRegistration.station (Tile.Construction.Family.Select.oddData k) r).map (mapMove k r.b) =
-      Tile.Construction.Head.EvenCbpRegistration.station (Tile.Construction.Family.Select.oddData k).elbow r :=
+    (Tile.Construction.Head.EvenCbpRegistration.station (Tile.Construction.Family.Select.oddData k)
+        r).map (mapMove k r.b) =
+      Tile.Construction.Head.EvenCbpRegistration.station
+          (Tile.Construction.Family.Select.oddData k).elbow r :=
   Tile.Construction.Odd.CbpRegistration.Elbow.map_station k r hr
 
 theorem slot_length (k : Fin 4) (r : Row)
@@ -99,13 +103,15 @@ theorem mapOcc_row_mem {k : Fin 4} (o : OldOccurrence k) :
 
 /-- The index of an old occurrence is a slot index of the elbow data. -/
 theorem mapOcc_index_lt {k : Fin 4} (o : OldOccurrence k) :
-    o.index < ((Tile.Construction.Family.Select.oddData k).elbow.slots o.row.b o.row.bp).length := by
+    o.index < ((Tile.Construction.Family.Select.oddData k).elbow.slots o.row.b
+        o.row.bp).length := by
   rw [slot_length k o.row o.row_mem]
   exact o.index_lt
 
 def mapOcc {k : Fin 4} (o : OldOccurrence k) : OddOccurrence k :=
   ⟨o.row, mapOcc_row_mem o, o.index,
-    ((Tile.Construction.Family.Select.oddData k).elbow.slots o.row.b o.row.bp)[o.index]'(mapOcc_index_lt o),
+    ((Tile.Construction.Family.Select.oddData k).elbow.slots o.row.b
+        o.row.bp)[o.index]'(mapOcc_index_lt o),
     List.getElem?_eq_getElem (mapOcc_index_lt o)⟩
 
 theorem mapOcc_position {k : Fin 4} (o : OldOccurrence k) :
@@ -219,7 +225,8 @@ def unmapOcc {k : Fin 4} (o : OddOccurrence k) : OldOccurrence k := by
     have h := o.row_mem
     rw [Tile.Construction.Passes.Cbp.Elbow.rows_elbow] at h
     exact h
-  have hi : o.index < ((Tile.Construction.Family.Select.oddData k).slots o.row.b o.row.bp).length := by
+  have hi : o.index < ((Tile.Construction.Family.Select.oddData k).slots o.row.b
+      o.row.bp).length := by
     rw [← slot_length k o.row hr]
     exact o.index_lt
   exact ⟨o.row, hr, o.index,
@@ -259,7 +266,8 @@ def pred (o : OddOccurrence k) : Direction 3 :=
 
 theorem input_face (o : OddOccurrence k) :
     o.tile o.pred = (o.sourceTile o.sourcePred).map
-      (fun l => Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex k)
+      (fun l =>
+          Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex k)
         (Tile.Construction.Family.SelectSpelling.spell k (true, l))) := by
   unfold tile pred renderSelect
   rw [Tile.Construction.Frames.Frozen.tile_apply, Tile.Construction.Labels.SelExhaustion.σk_symm]
@@ -267,7 +275,8 @@ theorem input_face (o : OddOccurrence k) :
 
 theorem input_of_source (o : OddOccurrence k) (l : Label)
     (hl : o.sourceTile o.sourcePred = some l) :
-    o.tile o.pred = some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex k)
+    o.tile o.pred = some (Tile.Construction.Frames.Frozen.label
+        (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex k)
       (Tile.Construction.Family.SelectSpelling.spell k (true, l))) := by
   rw [o.input_face, hl]
   rfl
@@ -285,7 +294,8 @@ theorem owning (o : OddOccurrence k) :
     o.tile ∈ (Tile.Construction.Family.Select.physicalFamily k).stock := by
   have htag : GlueLift.liftTile (fun l : Label => (true, l)) o.sourceTile ∈
       (Tile.Construction.Passes.Cbp.Elbow.cbp k).stock := by
-    rw [Tile.Construction.Family.Select.cbp_data, Tile.Construction.Passes.Cbp.Elbow.stock_cbpFamily]
+    rw [Tile.Construction.Family.Select.cbp_data,
+        Tile.Construction.Passes.Cbp.Elbow.stock_cbpFamily]
     exact Finset.mem_union_right _ (Finset.mem_image.mpr ⟨_, o.source_mem, rfl⟩)
   rw [Tile.Construction.Family.Select.stock_physicalFamily]
   refine Finset.mem_image.mpr ⟨GlueLift.liftTile (Tile.Construction.Family.SelectSpelling.spell k)
@@ -294,7 +304,8 @@ theorem owning (o : OddOccurrence k) :
       (Tile.Construction.Family.SelectKeyedRoute.stringFamily k)).stock
     rw [Tile.Construction.Family.Family.stock_union]
     apply Finset.mem_union_left
-    rw [Tile.Construction.Family.Select.stationStringFamily, Tile.Construction.Family.Family.stock_lift]
+    rw [Tile.Construction.Family.Select.stationStringFamily,
+        Tile.Construction.Family.Family.stock_lift]
     exact Finset.mem_image.mpr ⟨_, htag, rfl⟩
   · rw [Tile.Construction.Labels.SelExhaustion.liftTile_comp]
     rfl
@@ -306,8 +317,10 @@ theorem label_digit (o : OddOccurrence k) (d : Direction 3) (l : Label)
         (Tile.Construction.Family.SelectSpelling.spell k (true, l))) := by
   obtain ⟨⟨entry, ht⟩, v, hv⟩ :=
     Tile.Construction.Odd.SlotReceiver.stock_valid k o.sourceTile o.source_mem d l hl
-  obtain ⟨rest, he⟩ := Tile.Construction.Select.StoreSpelling.spell_bf_of_some true k l entry ht v hv
-  have hd : Tile.Construction.Labels.SelExhaustion.DigitBF k (Tile.Construction.Family.SelectSpelling.spell k (true, l)) :=
+  obtain ⟨rest, he⟩ := Tile.Construction.Select.StoreSpelling.spell_bf_of_some true k l entry ht v
+      hv
+  have hd : Tile.Construction.Labels.SelExhaustion.DigitBF k
+      (Tile.Construction.Family.SelectSpelling.spell k (true, l)) :=
     ⟨rest, he⟩
   exact hd.append _
 
@@ -492,7 +505,8 @@ private def system (k : Fin 4) : System 3 Label :=
 
 private theorem system_stock (k : Fin 4) :
     (system k).tileSet = (Tile.Construction.Family.Select.oddData k).stock := by
-  have hD : Tile.Construction.Family.Select.oddData k = (Tile.Construction.Align.Chain.oddTable k).base.data := by
+  have hD : Tile.Construction.Family.Select.oddData k =
+      (Tile.Construction.Align.Chain.oddTable k).base.data := by
     fin_cases k <;> rfl
   rw [hD]
   rfl
@@ -601,7 +615,8 @@ private theorem shared_choice_face (k : Fin 4) (b : Bool)
     (h1 : ((Tile.Construction.Family.Select.oddData k).choiceKind b true).face q = some F) :
     q = if b then ym else xp := by
   rw [choice_kinds] at h0 h1
-  rcases Tile.Construction.Passes.Cbp.StationLinks.dir_cases q with rfl | rfl | rfl | rfl | rfl | rfl
+  rcases Tile.Construction.Passes.Cbp.StationLinks.dir_cases q with
+      rfl | rfl | rfl | rfl | rfl | rfl
   all_goals cases b <;>
     simp_all [BF0o.choiceKind, BF0o.k8, BF0o.k9, BF0o.k191, BF0o.k192,
       Kind.face, xm, xp, ym, yp, zm, zp, Fin.ext_iff]
@@ -616,7 +631,8 @@ private theorem option_row_mem (k : Fin 4) (r : Row)
     ⟨(((Tile.Construction.Family.Select.oddData k).mem_rows r).mp hr).1, hp⟩
 
 theorem step_receiver {k : Fin 4} (o : OldOccurrence k) (y : Slot)
-    (hy : ((Tile.Construction.Family.Select.oddData k).slots o.row.b o.row.bp)[o.index + 1]? = some y)
+    (hy : ((Tile.Construction.Family.Select.oddData k).slots o.row.b o.row.bp)[o.index + 1]? =
+        some y)
     (l : Label)
     (hs : o.sourceTile (routeDirection o.slot.1 y.1) = some l)
     (v : PTile) (hv : v ∈ (Tile.Construction.Family.Select.oddData k).stock)
@@ -850,7 +866,8 @@ private theorem ordinary_receiver {k : Fin 4} (o : OldOccurrence k)
       rw [hj]
       exact OddSupport.fork_at k o.row.b o.row.bp
     exact Option.some.inj (o.slot_at.symm.trans hat)
-  let y : Slot := ((Tile.Construction.Family.Select.oddData k).slots o.row.b o.row.bp)[o.index + 1]'hn
+  let y : Slot := ((Tile.Construction.Family.Select.oddData k).slots o.row.b o.row.bp)[o.index +
+      1]'hn
   have hy : ((Tile.Construction.Family.Select.oddData k).slots o.row.b o.row.bp)[
       o.index + 1]? = some y :=
     List.getElem?_eq_getElem hn
@@ -939,7 +956,8 @@ private theorem fork_input {k : Fin 4} (o : OldOccurrence k)
     exact List.getElem_mem hlt
   have hgeom : Tile.Construction.Select.Select.Data.geomB o.previous.1 = true :=
     List.all_eq_true.mp
-      ((Tile.Construction.Passes.Cbp.StationLinks.odd_wf k).geometry o.row.b o.row.bp) o.previous hmem
+      ((Tile.Construction.Passes.Cbp.StationLinks.odd_wf k).geometry o.row.b o.row.bp) o.previous
+          hmem
   rw [hfork] at hforkface
   change BF0o.k132.face q.opposite = some F at hforkface
   have hxp : BF0o.k132.face xp = none := by
@@ -1080,7 +1098,8 @@ theorem source_receiver_orientation {k : Fin 4} (o : OddOccurrence k)
     (hr : v d.opposite = some l) :
     (∃ z : OddOccurrence k, v = z.sourceTile ∧ d.opposite = z.sourcePred) ∨
       (v ∈ (Tile.Construction.Family.Select.oddData k).elbow.extras ∧
-        d.opposite = Tile.Construction.Select.Select.ym ∧ v Tile.Construction.Select.Select.ym ≠ none) := by
+        d.opposite = Tile.Construction.Select.Select.ym ∧ v Tile.Construction.Select.Select.ym ≠
+            none) := by
   obtain ⟨a, rfl⟩ := Transport.mapOcc_surjective k o
   let oldd := Tile.Construction.Odd.CbpRegistration.Elbow.faceFor l d
   have hinv : Tile.Construction.Odd.CbpRegistration.Elbow.faceFor l oldd = d :=
@@ -1112,7 +1131,8 @@ theorem source_receiver_orientation {k : Fin 4} (o : OddOccurrence k)
       transport.unique (Tile.Construction.Odd.CbpRegistration.Elbow.extras_transport k w hextra)
     subst v
     have direction := congrArg (Tile.Construction.Odd.CbpRegistration.Elbow.faceFor l) hinput
-    rw [Tile.Construction.Odd.CbpRegistration.Elbow.faceFor_opposite, hinv, elbow_faceFor_ym] at direction
+    rw [Tile.Construction.Odd.CbpRegistration.Elbow.faceFor_opposite, hinv, elbow_faceFor_ym]
+        at direction
     exact Or.inr ⟨hextra, direction, hblank⟩
 
 namespace OddHead
@@ -1144,7 +1164,8 @@ def outputLabel (k : Fin 4) (key : Key) : String :=
 private theorem rendered_face (k : Fin 4) (v : Tile.Construction.Select.Select.PTile)
     (d : Direction 3) :
     renderSelect k true v (σk k d) =
-      (v d).map (fun l => Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex k)
+      (v d).map (fun l => Tile.Construction.Frames.Frozen.label
+          (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex k)
         (Tile.Construction.Family.SelectSpelling.spell k (true, l))) := by
   unfold renderSelect
   rw [Tile.Construction.Frames.Frozen.tile_apply, σk_symm]
@@ -1162,7 +1183,8 @@ theorem output_face (k : Fin 4) (key : Key) :
 theorem support (k : Fin 4) (key : Key) (e : Direction 3)
     (hne : tile k key e ≠ none) : e = pred k ∨ e = output k := by
   let perm : Direction 3 ≃ Direction 3 :=
-    Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex k).val)
+    Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow
+        (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex k).val)
   let d := perm.symm e
   have he : σk k d = e := Equiv.apply_symm_apply perm e
   have hs : sourceHead key d ≠ none := by
@@ -1185,7 +1207,8 @@ theorem owning (k : Fin 4) (key : Key) :
     tile k key ∈ (Tile.Construction.Family.Select.physicalFamily k).stock := by
   have htag : GlueLift.liftTile (fun l => (true, l)) (sourceHead key) ∈
       (Tile.Construction.Passes.Cbp.Elbow.cbp k).stock := by
-    rw [Tile.Construction.Family.Select.cbp_data, Tile.Construction.Passes.Cbp.Elbow.stock_cbpFamily]
+    rw [Tile.Construction.Family.Select.cbp_data,
+        Tile.Construction.Passes.Cbp.Elbow.stock_cbpFamily]
     exact Finset.mem_union_right _ (Finset.mem_image.mpr
       ⟨sourceHead key, source_mem k key, rfl⟩)
   rw [Tile.Construction.Family.Select.stock_physicalFamily]
@@ -1196,7 +1219,8 @@ theorem owning (k : Fin 4) (key : Key) :
       (Tile.Construction.Family.SelectKeyedRoute.stringFamily k)).stock
     rw [Tile.Construction.Family.Family.stock_union]
     apply Finset.mem_union_left
-    rw [Tile.Construction.Family.Select.stationStringFamily, Tile.Construction.Family.Family.stock_lift]
+    rw [Tile.Construction.Family.Select.stationStringFamily,
+        Tile.Construction.Family.Family.stock_lift]
     exact Finset.mem_image.mpr ⟨_, htag, rfl⟩
   · rw [Tile.Construction.Labels.SelExhaustion.liftTile_comp]
     rfl
@@ -1214,7 +1238,8 @@ theorem member_star (k : Fin 4) (key : Key) :
   have h5 : tile k key ∈ Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock :=
     (Tile.Construction.FrameZero.ApexSeamRepair.mem_r5InventorySeam_stock_iff _).mpr
       (Or.inl ⟨h0, hkeep⟩)
-  exact Tile.Construction.Passes.Delay.DepositRepairStock.old_mem_star _ h5 (cbp_not_E k _ (owning k key))
+  exact Tile.Construction.Passes.Delay.DepositRepairStock.old_mem_star _ h5
+      (cbp_not_E k _ (owning k key))
 
 theorem pred_ne_zp (k : Fin 4) : pred k ≠ Tile.Construction.Select.Select.zp := by
   fin_cases k <;> intro h <;> cases h
@@ -1244,13 +1269,15 @@ theorem receiver (k : Fin 4) (key : Key)
 theorem keyed_input (k : Fin 4) (key : Key) :
     (output k).opposite =
       Tile.Construction.Orientation.Keyed.input (.keyed k ⟨true, key, .tailRest 0⟩) := by
-  change (σk k Tile.Construction.Select.Select.zp).opposite = σk k Tile.Construction.Select.Select.zm
+  change (σk k Tile.Construction.Select.Select.zp).opposite =
+      σk k Tile.Construction.Select.Select.zm
   exact σk_opp k Tile.Construction.Select.Select.zp
 
 theorem positive_contact (k : Fin 4) (key : Key)
     (u : PhysicalTile 3 String) (e : Direction 3)
     (hu : u ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
-    (hp : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw (tile k key) u e) :
+    (hp : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw (tile k key)
+        u e) :
     e = pred k ∨ ∃ child : Tile.Construction.Orientation.Keyed.Src,
       Tile.Construction.Orientation.Keyed.tileRaw child = u ∧
         e.opposite = Tile.Construction.Orientation.Keyed.input child := by
@@ -1272,12 +1299,14 @@ end OddHead
 theorem station_contact {k : Fin 4} (o : OddOccurrence k)
     (other : PhysicalTile 3 String) (e : Direction 3)
     (stock : other ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
-    (bond : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw o.tile other e) :
+    (bond : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw o.tile
+        other e) :
     e = o.pred ∨
       (∃ z : OddOccurrence k, other = z.tile ∧ e.opposite = z.pred) ∨
       (∃ key : Tile.Construction.Family.SelectKeyedRoute.Key,
         other = OddHead.tile k key ∧ e.opposite = OddHead.pred k) := by
-  let perm := Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex k).val)
+  let perm := Tile.Construction.Family.FrameAction.dirPerm
+      (Tile.Construction.Native.QT.rhoPow (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex k).val)
   let d := perm.symm e
   have he : Tile.Construction.Labels.SelExhaustion.σk k d = e := Equiv.apply_symm_apply perm e
   by_cases hd : d = o.sourcePred
@@ -1288,7 +1317,8 @@ theorem station_contact {k : Fin 4} (o : OddOccurrence k)
     some label at hface
   rw [← he] at hface
   unfold Tile.Construction.Native.SelectClassifier.renderSelect at hface
-  rw [Tile.Construction.Frames.Frozen.tile_apply, Tile.Construction.Labels.SelExhaustion.σk_symm] at hface
+  rw [Tile.Construction.Frames.Frozen.tile_apply, Tile.Construction.Labels.SelExhaustion.σk_symm]
+      at hface
   simp only [GlueLift.liftTile_apply, Option.map_map, Function.comp_def] at hface
   obtain ⟨l, hl, hlabel⟩ := Option.map_eq_some_iff.mp hface
   have hnot : ¬ (o.index = 0 ∧ d = zm) := by
@@ -1298,7 +1328,8 @@ theorem station_contact {k : Fin 4} (o : OddOccurrence k)
     o.index o.slot o.slot_at d l hl hnot
   have hm : other ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.fibre
       (Tile.Construction.Labels.SelExhaustion.σk k d).opposite
-      (some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex k)
+      (some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+          k)
         (Tile.Construction.Family.SelectSpelling.spell k (true, l)))) := by
     apply Tile.Construction.Family.Inventory.mem_fibre.mpr
     refine ⟨stock, ?_⟩
@@ -1309,20 +1340,24 @@ theorem station_contact {k : Fin 4} (o : OddOccurrence k)
   rcases source_receiver_orientation o d l hl hd v hvstock hvface with
     ⟨z, hz, hpred⟩ | ⟨hextra, hpred, hnonblank⟩
   · refine Or.inr (Or.inl ⟨z, ?_, ?_⟩)
-    · exact hvEq.symm.trans (congrArg (Tile.Construction.Native.SelectClassifier.renderSelect k true) hz)
+    · exact hvEq.symm.trans (congrArg (Tile.Construction.Native.SelectClassifier.renderSelect k
+        true) hz)
     · calc
         e.opposite = (Tile.Construction.Labels.SelExhaustion.σk k d).opposite :=
           congrArg Direction.opposite he.symm
-        _ = Tile.Construction.Labels.SelExhaustion.σk k d.opposite := Tile.Construction.Labels.SelExhaustion.σk_opp k d
+        _ = Tile.Construction.Labels.SelExhaustion.σk k d.opposite :=
+            Tile.Construction.Labels.SelExhaustion.σk_opp k d
         _ = z.pred := congrArg (Tile.Construction.Labels.SelExhaustion.σk k) hpred
   · obtain ⟨key, hk⟩ := Tile.Construction.Orientation.SelectOddExtras.source_coverage k v
       hextra ym hnonblank
     refine Or.inr (Or.inr ⟨key, ?_, ?_⟩)
-    · exact hvEq.symm.trans (congrArg (Tile.Construction.Native.SelectClassifier.renderSelect k true) hk)
+    · exact hvEq.symm.trans (congrArg (Tile.Construction.Native.SelectClassifier.renderSelect k
+        true) hk)
     · calc
         e.opposite = (Tile.Construction.Labels.SelExhaustion.σk k d).opposite :=
           congrArg Direction.opposite he.symm
-        _ = Tile.Construction.Labels.SelExhaustion.σk k d.opposite := Tile.Construction.Labels.SelExhaustion.σk_opp k d
+        _ = Tile.Construction.Labels.SelExhaustion.σk k d.opposite :=
+            Tile.Construction.Labels.SelExhaustion.σk_opp k d
         _ = OddHead.pred k := congrArg (Tile.Construction.Labels.SelExhaustion.σk k) hpred
 
 /-- Every original odd occurrence and every nonblank original odd extra. -/

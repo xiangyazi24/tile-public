@@ -29,12 +29,14 @@ open Tile.Gadgets.CounterProbe
 /-- Rotate a placed point about its layout centre and move that centre to the
 supplied common centre. Positions are integer-valued functions, so the vector
 operations are pointwise. -/
-def frameMap (commonCenter : Position 3) (L : Layout.Data) (side : Tile.Construction.Orientation.Side4)
+def frameMap (commonCenter : Position 3) (L : Layout.Data)
+    (side : Tile.Construction.Orientation.Side4)
     (p : Position 3) : Position 3 :=
   commonCenter + side.turn.rotatePosition (p - L.center)
 
 /-- All four affine maps send the canonical centre to the supplied centre. -/
-@[simp] theorem frameMap_center (c : Position 3) (L : Layout.Data) (side : Tile.Construction.Orientation.Side4) :
+@[simp] theorem frameMap_center (c : Position 3) (L : Layout.Data)
+    (side : Tile.Construction.Orientation.Side4) :
     frameMap c L side L.center = c := by
   have hz : side.turn.rotatePosition (0 : Position 3) = 0 := by
     cases side <;> ext i <;> fin_cases i <;> rfl
@@ -42,7 +44,8 @@ def frameMap (commonCenter : Position 3) (L : Layout.Data) (side : Tile.Construc
 
 /-- The affine map is injective: cancel translation, rotation, and subtraction
 in that order. This is the self-avoidance transport used below. -/
-theorem frameMap_injective (c : Position 3) (L : Layout.Data) (side : Tile.Construction.Orientation.Side4) :
+theorem frameMap_injective (c : Position 3) (L : Layout.Data)
+    (side : Tile.Construction.Orientation.Side4) :
     Function.Injective (frameMap c L side) := by
   intro p q h
   have hrot : side.turn.rotatePosition (p - L.center) =
@@ -51,7 +54,8 @@ theorem frameMap_injective (c : Position 3) (L : Layout.Data) (side : Tile.Const
   simpa using congrArg (fun v : Position 3 => v + L.center) hsub
 
 /-- Both translations and the quarter turn preserve and reflect grid adjacency. -/
-theorem frameMap_adjacent_iff (c : Position 3) (L : Layout.Data) (side : Tile.Construction.Orientation.Side4)
+theorem frameMap_adjacent_iff (c : Position 3) (L : Layout.Data)
+    (side : Tile.Construction.Orientation.Side4)
     (p q : Position 3) :
     Adjacent (frameMap c L side p) (frameMap c L side q) ↔ Adjacent p q := by
   change Adjacent
@@ -62,7 +66,8 @@ theorem frameMap_adjacent_iff (c : Position 3) (L : Layout.Data) (side : Tile.Co
     (Adjacent.translate_iff (-L.center) p q)
 
 /-- Mapping a self-avoiding position list introduces no repeated cell. -/
-theorem nodup_map_frameMap (c : Position 3) (L : Layout.Data) (side : Tile.Construction.Orientation.Side4)
+theorem nodup_map_frameMap (c : Position 3) (L : Layout.Data)
+    (side : Tile.Construction.Orientation.Side4)
     {l : List (Position 3)} (h : l.Nodup) :
     (l.map (frameMap c L side)).Nodup :=
   h.map (frameMap_injective c L side)

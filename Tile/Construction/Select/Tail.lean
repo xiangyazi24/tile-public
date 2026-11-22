@@ -21,8 +21,8 @@ constructs them from the exit's option path and proves the station seams:
   path; the last column is the exit's own trace);
 * `station_next` (the `cbpNext` data): a keyed column trace agreeing with the exit output is
   continued by `colTrace (c+1)` (same control, written prefix extended), by
-  `Tile.Construction.Return.Take.outputPath_unique`; `station_last_row`: at the last column its row is the
-  exit row; `colTrace_succ`, `colTrace_last_row` are the instances for `colTrace` itself;
+  `Tile.Construction.Return.Take.outputPath_unique`; `station_last_row`: at the last column its row
+  is the exit row; `colTrace_succ`, `colTrace_last_row` are the instances for `colTrace` itself;
 * `take_next`, `take_last_row`: the same seams for the actual TAKE trace of a
   `SourceSelection` (its output is a prefix of the exit output).
 -/
@@ -32,7 +32,8 @@ set_option autoImplicit false
 namespace Tile.Construction.Select.Tail
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0
 open Tile.Construction.Select.PrefixEffect (OutputPath)
 open Tile.Construction.Passes.Out.OutgoingSource (cbpData CbpColumn WordVersion)
 open Tile.Construction.Passes.Out.OutgoingSource.Dispatch (CbpExit)
@@ -74,7 +75,8 @@ theorem col_exists (exit : CbpExit word side odd start) (c : Nat) (hc : c < word
   by_cases hlast : c + 1 < word.bits.length
   · have hP := exit.trace.path
     rw [take_split word.bits c exit.column.val (by omega) (by omega)] at hP
-    obtain ⟨o₁, o₂, u, ho, P₁, P₂⟩ := Tile.Construction.Select.PrefixStations.outputPath_split _ _ hP
+    obtain ⟨o₁, o₂, u, ho, P₁, P₂⟩ := Tile.Construction.Select.PrefixStations.outputPath_split _ _
+        hP
     cases P₂ with
     | cons _ _ _ out _ r hr hs hb hk _ =>
       have hlen : o₁.length = c := by
@@ -109,7 +111,8 @@ theorem colTrace_bp (exit : CbpExit word side odd start) (c : Nat) (hc : c < wor
     (colTrace exit c hc).row.bp = exit.output[c]'(by rw [output_length]; exact hc) :=
   (Classical.choose_spec (col_exists exit c hc)).2.1
 
-theorem colTrace_keyed (exit : CbpExit word side odd start) (c : Nat) (hc : c + 1 < word.bits.length) :
+theorem colTrace_keyed (exit : CbpExit word side odd start) (c : Nat)
+    (hc : c + 1 < word.bits.length) :
     4 ≤ (cbpData side odd).keyOf (colTrace exit c (by omega)).state :=
   (Classical.choose_spec (col_exists exit c (by omega))).2.2 hc
 
@@ -154,13 +157,15 @@ theorem station_last_row (exit : CbpExit word side odd start) {c : Nat} {hc : c 
     simp only [output_eq]
     rw [List.getElem_append_right (by rw [prefix_length]; omega)]
     simp [prefix_length]
-  refine (Tile.Construction.Select.Select.Data.row_eq_of_opts _ hW.optsFun_prop exit.trace.row tr.row
+  refine (Tile.Construction.Select.Select.Data.row_eq_of_opts _ hW.optsFun_prop exit.trace.row
+      tr.row
     exit.trace.row_mem tr.row_mem ?_ ?_ (hbp.trans hb.symm))
   · rw [tr.source_eq, exit.trace.source_eq, hst]
   · rw [tr.read_eq, exit.trace.read_eq]
     simp only [hcol]
 
-theorem colTrace_succ (exit : CbpExit word side odd start) (c : Nat) (hc : c + 1 < word.bits.length) :
+theorem colTrace_succ (exit : CbpExit word side odd start) (c : Nat)
+    (hc : c + 1 < word.bits.length) :
     (colTrace exit (c + 1) hc).state = (colTrace exit c (by omega)).row.t ∧
       (colTrace exit (c + 1) hc).writtenPrefix =
         (colTrace exit c (by omega)).writtenPrefix ++ [(colTrace exit c (by omega)).row.bp] := by
@@ -193,7 +198,8 @@ theorem sel_wf (sel : SourceSelection cert x u) :
 theorem take_keyed (sel : SourceSelection cert x u) :
     4 ≤ (cbpData sel.role.side sel.role.odd).keyOf sel.role.trace.state := by
   rw [← sel.role.trace.source_eq]
-  exact Tile.Construction.Invariant.StationTake.take_source_keyed sel.role.side sel.role.odd _ _ _ _ sel.is_take.2
+  exact Tile.Construction.Invariant.StationTake.take_source_keyed sel.role.side sel.role.odd _ _ _ _
+      sel.is_take.2
 
 theorem take_prefix (sel : SourceSelection cert x u) :
     sel.role.trace.writtenPrefix ++ [sel.role.trace.row.bp] =

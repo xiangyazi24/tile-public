@@ -47,7 +47,8 @@ deterministic table scan, and proves the `PieceJoin` side conditions:
 * `phaseTrace ρ phase c`, `phaseExit ρ phase` (key `ρ.phaseKey phase`);
   `phaseTrace_succ` (the `cbpNext` join data), `phaseExit_output_next` /
   `phaseExit_output_fup` (the `cbpPhase` / `cbpFup` output equations, from
-  `Tile.Construction.Align.PaceJ.BFTableJ.phase_table`), and the `PieceJoin` constructors themselves.
+  `Tile.Construction.Align.PaceJ.BFTableJ.phase_table`), and the `PieceJoin` constructors
+  themselves.
 
 The check runs once, on the side-`0` table (`check_0e`, a kernel evaluation of the linear
 `phaseCheck`). Every other installed table agrees with it outside the states that can reach a
@@ -214,7 +215,8 @@ def phaseCheck (t : Tile.Checker.IndexTree.T Rec) (T : BFTable) : Bool :=
     codeEndB finG t T.data.n (paceCodeOf T.paceCode)
 
 theorem bits_render (c : Content) (mk : Marks) :
-    Tile.Construction.Select.SiteIndex.bits (render c mk) = (rowF c mk).flatMap encF ++ encF Sym.E := by
+    Tile.Construction.Select.SiteIndex.bits (render c mk) = (rowF c mk).flatMap encF ++
+        encF Sym.E := by
   rw [render_eq_rowF]
   simp [Tile.Construction.Select.SiteIndex.bits]
 
@@ -244,10 +246,14 @@ open Tile.Construction.Align.Chain (sideTable phaseT)
 
 theorem sideTable_treeOK (side : Fin 4) (odd : Bool) : TreeOK (sideTable side odd).data := by
   fin_cases side <;> cases odd
-  exacts [Tile.Construction.Select.TraceTable.treeOK_BF, Tile.Construction.Passes.Out.PrefixEffectBF.treeOK_BF0o,
-    Tile.Construction.Select.TraceTable.treeOK_BF1e, Tile.Construction.Passes.Out.PrefixEffectBF.treeOK_BF1o,
-    Tile.Construction.Select.TraceTable.treeOK_BF2e, Tile.Construction.Passes.Out.PrefixEffectBF.treeOK_BF2o,
-    Tile.Construction.Select.TraceTable.treeOK_BF3e, Tile.Construction.Passes.Out.PrefixEffectBF.treeOK_BF3o]
+  exacts [Tile.Construction.Select.TraceTable.treeOK_BF,
+      Tile.Construction.Passes.Out.PrefixEffectBF.treeOK_BF0o,
+    Tile.Construction.Select.TraceTable.treeOK_BF1e,
+        Tile.Construction.Passes.Out.PrefixEffectBF.treeOK_BF1o,
+    Tile.Construction.Select.TraceTable.treeOK_BF2e,
+        Tile.Construction.Passes.Out.PrefixEffectBF.treeOK_BF2o,
+    Tile.Construction.Select.TraceTable.treeOK_BF3e,
+        Tile.Construction.Passes.Out.PrefixEffectBF.treeOK_BF3o]
 
 theorem check_0e : phaseCheck (recTree BF.data) (sideTable 0 false) = true := by decide +kernel
 
@@ -335,7 +341,8 @@ theorem scanRun_drop {start : Nat} {word : List Bool} (h : ScanRun D start word)
   rw [← List.take_append_drop c word, scanRun_append] at h
   exact h.2
 
-theorem scanRun_at {start : Nat} {word : List Bool} (h : ScanRun D start word) (c : Fin word.length) :
+theorem scanRun_at {start : Nat} {word : List Bool} (h : ScanRun D start word)
+    (c : Fin word.length) :
     (D.tableScan start (lift (word.take c.val))).1 < D.n ∧
       D.opts (D.tableScan start (lift (word.take c.val))).1 (word[c.val]'c.isLt) ≠ [] := by
   have h2 := scanRun_drop h c.val
@@ -360,7 +367,8 @@ theorem scan_take_succ (start : Nat) (word : List Bool) (c : Fin word.length) :
     D.tableScan start (lift (word.take (c.val + 1))) =
       ((D.pick (D.tableScan start (lift (word.take c.val))).1 (word[c.val]'c.isLt) false).2,
         (D.tableScan start (lift (word.take c.val))).2 ++
-          [(D.pick (D.tableScan start (lift (word.take c.val))).1 (word[c.val]'c.isLt) false).1]) := by
+          [(D.pick (D.tableScan start (lift (word.take c.val))).1 (word[c.val]'c.isLt)
+              false).1]) := by
   rw [List.take_succ_eq_append_getElem c.isLt, lift_append, D.tableScan_append]
   simp [lift, Data.tableScan]
 
@@ -369,7 +377,8 @@ theorem scanColumn_succ (hM : SameMachine (cbpData side odd) D) (start : Nat) (w
     (h : ScanRun D start word) (c d : Fin word.length) (hcd : d.val = c.val + 1) :
     (scanColumn hM start word h d).state = (scanColumn hM start word h c).row.t ∧
       (scanColumn hM start word h d).writtenPrefix =
-        (scanColumn hM start word h c).writtenPrefix ++ [(scanColumn hM start word h c).row.bp] := by
+        (scanColumn hM start word h c).writtenPrefix ++ [(scanColumn hM start word h
+            c).row.bp] := by
   have hs := scan_take_succ (D := D) start word c
   simp only [scanColumn]
   rw [hcd, hs]
@@ -432,7 +441,8 @@ theorem phaseWord_pos (phase : Nat) : 0 < (root.phaseWord phase).bits.length := 
 
 theorem lift_phaseWord (phase : Nat) :
     lift (root.phaseWord phase).bits =
-      (true, false) :: Tile.Construction.Align.PaceJ.BFTableJ.phaseWord root.content root.live root.chosen.val phase := by
+      (true, false) :: Tile.Construction.Align.PaceJ.BFTableJ.phaseWord root.content root.live
+          root.chosen.val phase := by
   show lift (true :: Tile.Construction.Select.SiteIndex.bits _) = _
   rw [lift_cons, Tile.Construction.Align.PaceJ.BFTableJ.phaseWord, bitsF_eq_lift]
   rfl
@@ -442,17 +452,21 @@ theorem phase_facts (phase : Fin (root.content.n + 1)) :
     ((sideTable root.side (root.phaseParity phase.val)).data.tableScan (root.phaseStart phase.val)
         (lift (root.phaseWord phase.val).bits)).2 = root.rawPhaseWord (phase.val + 1) ∧
       (sideTable root.side (root.phaseParity phase.val)).data.keyOf
-        ((sideTable root.side (root.phaseParity phase.val)).data.tableScan (root.phaseStart phase.val)
+        ((sideTable root.side (root.phaseParity phase.val)).data.tableScan
+            (root.phaseStart phase.val)
           (lift (root.phaseWord phase.val).bits)).1 = keyId (root.phaseKey phase.val) := by
   set T := sideTable root.side (root.phaseParity phase.val)
-  have hf := Tile.Construction.Align.PaceJ.BFTableJ.phase_table T root.content root.framed root.wellFormed
+  have hf := Tile.Construction.Align.PaceJ.BFTableJ.phase_table T root.content root.framed
+      root.wellFormed
     root.live.1 root.firstLive root.lastLive root.live.2 root.chosen.val root.chosen.isLt phase.val
     (by omega)
   rw [lift_phaseWord, Data.tableScan_fst]
   refine ⟨hf.1, ?_⟩
   have h2 : T.data.keyOf (Data.tableRun T.data (root.phaseStart phase.val) ((true, false) ::
-      Tile.Construction.Align.PaceJ.BFTableJ.phaseWord root.content root.live root.chosen.val phase.val)) =
-      Tile.Construction.Align.PaceJ.BFTableJ.phaseKid T root.chosen.val root.content.n phase.val := hf.2
+      Tile.Construction.Align.PaceJ.BFTableJ.phaseWord root.content root.live root.chosen.val
+          phase.val)) =
+      Tile.Construction.Align.PaceJ.BFTableJ.phaseKid T root.chosen.val root.content.n phase.val :=
+          hf.2
   rw [h2]
   obtain ⟨ha, hp, hu⟩ : T.keyALIGN = 0 ∧ T.keyPACE = 2 ∧ T.keyFUP = 1 :=
     sideTable_keys root.side (root.phaseParity phase.val)
@@ -503,7 +517,8 @@ theorem phaseExit_output_next (phase next : Fin (root.content.n + 1))
   rw [phaseExit_output, hstep]
   rfl
 
-theorem phaseExit_output_fup (phase : Fin (root.content.n + 1)) (hlast : phase.val = root.content.n) :
+theorem phaseExit_output_fup (phase : Fin (root.content.n + 1))
+    (hlast : phase.val = root.content.n) :
     (phaseExit root phase).output = (root.fupWord 0).bits := by
   rw [phaseExit_output, hlast]
   rfl

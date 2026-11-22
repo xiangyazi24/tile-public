@@ -20,9 +20,9 @@ import all Tile.Construction.Select.Generated
 /-!
 # The even gate launch: who spells it, and which stock tile carries it
 
-Label facts behind `Tile.Construction.Select.Confine.Facts.gateKinds` (field 8, `take_last`): a side-`k` SELECT
-tile carrying the even gate port (the framed spelling of the even launch `(5, [3])`, station
-`H.sel`) is the `LU` tile of a row from state `3`.
+Label facts behind `Tile.Construction.Select.Confine.Facts.gateKinds` (field 8, `take_last`): a
+side-`k` SELECT tile carrying the even gate port (the framed spelling of the even launch `(5, [3])`,
+station `H.sel`) is the `LU` tile of a row from state `3`.
 
 * `even_eq_launch3`: an even label spelled like `(5, [3])` is `(5, [3])`. The even templates
   separate from the head `P5 = :north[north17[base,lo[e,e:k` (`headsE5`), except `5, 91, 92, 93`
@@ -151,7 +151,8 @@ theorem launch_shape_eq (k : Fin 4) (l : Label) (v : String) (B : String) (D : C
       "c43-r1-" ++ (("BF" ++ toString k.val) ++ (P5 ++ (stationNames[a] ++ B))) := by
     unfold spell
     rw [hv, Option.getD_some]
-    exact spell_one_exact k P5 B _ P5_noB (by subst hB; rcases hD with rfl | rfl | rfl | rfl <;> decide)
+    exact spell_one_exact k P5 B _ P5_noB (by subst hB; rcases hD with
+                                                rfl | rfl | rfl | rfl <;> decide)
       (stationName_noB a ha) (by decide)
       (by subst hB; rw [String.utf8ByteSize_append, String.utf8ByteSize_append]
           have : 0 < ("," : String).utf8ByteSize := by decide
@@ -240,7 +241,8 @@ theorem even_eq_launch3 (k : Fin 4) (l : Label) (v : String) (hv : nativeSpell? 
           · obtain ⟨R, hR⟩ := prefix_of_isPrefixOf ht h4
             obtain ⟨R', hR'⟩ := side_fup k R
             have hl := congrArg String.toList
-              ((hR'.symm.trans ((congrArg (sideSpell k) hR).symm.trans hsp.symm)).trans (h.trans hL))
+              ((hR'.symm.trans ((congrArg (sideSpell k) hR).symm.trans hsp.symm)).trans
+                  (h.trans hL))
             rw [hB, String.toList_append] at hl
             exact prefix_contra hl (by decide) (by decide)
         · obtain ⟨R, hR⟩ := prefix_of_isPrefixOf ht h3
@@ -295,18 +297,24 @@ theorem sideRows_avoid3 :
 replacement rows do not target state `3`. -/
 
 theorem gateCheck_BF1e : gateCheck BF1e.data = true :=
-  gateCheck_of_stock Tile.Construction.Select.ReachTable.slots_BF1e Tile.Construction.Select.ReachTable.extras_BF1e
-    (Tile.Construction.Select.ReachTable.optAll_BF1e _ (gateCheck_opts gateCheck_BF) sideRows_avoid3.1
+  gateCheck_of_stock Tile.Construction.Select.ReachTable.slots_BF1e
+      Tile.Construction.Select.ReachTable.extras_BF1e
+    (Tile.Construction.Select.ReachTable.optAll_BF1e _ (gateCheck_opts gateCheck_BF)
+        sideRows_avoid3.1
       sideRows_avoid3.2)
     gateCheck_BF
 theorem gateCheck_BF2e : gateCheck BF2e.data = true :=
-  gateCheck_of_stock Tile.Construction.Select.ReachTable.slots_BF2e Tile.Construction.Select.ReachTable.extras_BF2e
-    (Tile.Construction.Select.ReachTable.optAll_BF2e _ (gateCheck_opts gateCheck_BF) sideRows_avoid3.1
+  gateCheck_of_stock Tile.Construction.Select.ReachTable.slots_BF2e
+      Tile.Construction.Select.ReachTable.extras_BF2e
+    (Tile.Construction.Select.ReachTable.optAll_BF2e _ (gateCheck_opts gateCheck_BF)
+        sideRows_avoid3.1
       sideRows_avoid3.2)
     gateCheck_BF
 theorem gateCheck_BF3e : gateCheck BF3e.data = true :=
-  gateCheck_of_stock Tile.Construction.Select.ReachTable.slots_BF3e Tile.Construction.Select.ReachTable.extras_BF3e
-    (Tile.Construction.Select.ReachTable.optAll_BF3e _ (gateCheck_opts gateCheck_BF) sideRows_avoid3.1
+  gateCheck_of_stock Tile.Construction.Select.ReachTable.slots_BF3e
+      Tile.Construction.Select.ReachTable.extras_BF3e
+    (Tile.Construction.Select.ReachTable.optAll_BF3e _ (gateCheck_opts gateCheck_BF)
+        sideRows_avoid3.1
       sideRows_avoid3.2)
     gateCheck_BF
 

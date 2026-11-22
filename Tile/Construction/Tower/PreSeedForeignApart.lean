@@ -17,8 +17,9 @@ armMoves sel.root bay fork`.
 
 * `seed_apart`: the native seed is vacant at every prefix site. The SELECT
   continuation and trunk are deep in the source block `x ≠` seed block
-  (`Tile.Construction.Intake.DeliveryPrefixDeep.delivery_deep`, `Tile.Construction.Seed.Interior.seed_vacant_of_deep`);
-  every arm move is an `O[sel.root,bay]` occurrence outside the seed block
+  (`Tile.Construction.Intake.DeliveryPrefixDeep.delivery_deep`,
+  `Tile.Construction.Seed.Interior.seed_vacant_of_deep`); every arm move is an `O[sel.root,bay]`
+  occurrence outside the seed block
   (`Tile.Construction.Passes.Out.OutgoingSiteApart.o_seed_vacant`).
 * `foreign_apart`: no actual old occurrence whose registered source has an owner other
   than the source block `x = sel.root.word.sender` lies on a prefix site. Non-outgoing
@@ -32,13 +33,18 @@ armMoves sel.root bay fork`.
 set_option autoImplicit false
 namespace Tile.Construction.Tower.PreSeedForeignApart
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource
 open Tile.Construction.Invariant.RootOwnership
 noncomputable section
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 variable {G : (simulator code hcode hseed).State} {alpha : (code.system hcode).State}
 
@@ -46,35 +52,43 @@ variable {G : (simulator code hcode hseed).State} {alpha : (code.system hcode).S
 destination cube. -/
 theorem arm_occurrence (cert : LineageCertificate code hcode hseed G alpha)
     (y : Position 2) (e : Direction 2) {u : TileType 2 (GluePort code.Label)}
-    (sel : Tile.Construction.Intake.SourceSelection.SourceSelection cert (Position.translate e.step y) u)
-    (bay : Fin 3) (hface : Tile.Construction.Model.ServiceInstallLayout.destination (Tile.Construction.Intake.ProspectiveReceiver.edge sel bay) = y)
+    (sel : Tile.Construction.Intake.SourceSelection.SourceSelection cert
+        (Position.translate e.step y) u)
+    (bay : Fin 3) (hface : Tile.Construction.Model.ServiceInstallLayout.destination
+        (Tile.Construction.Intake.ProspectiveReceiver.edge sel bay) = y)
     (fork : EntryRef) {a : Tile.Construction.Intake.DeliveryLinks.Move}
     (ha : a ∈ Tile.Construction.Arm.Passes.armMoves sel.root bay fork) :
-    ∃ z : Occurrence, Tile.Construction.Passes.Out.OutgoingEnvelope.O_at code hcode hseed sel.root bay z ∧
+    ∃ z : Occurrence, Tile.Construction.Passes.Out.OutgoingEnvelope.O_at code hcode hseed sel.root
+        bay z ∧
       z.position = a.1 ∧
       (Tile.Construction.Progress.FiniteEnvelope.InCube code sel.root.word.sender a.1 ∨
         Tile.Construction.Progress.FiniteEnvelope.InCube code y a.1) := by
-  obtain ⟨z, hz, hpos, -⟩ := Tile.Construction.Arm.Geometry.armMoves_O sel.anchored sel.canonical bay fork ha
+  obtain ⟨z, hz, hpos, -⟩ := Tile.Construction.Arm.Geometry.armMoves_O sel.anchored sel.canonical
+      bay fork ha
   refine ⟨z, hz, hpos, ?_⟩
   rw [← hpos]
   rcases Tile.Construction.Arm.Cube.o_cube hz with hc | hc
   · exact Or.inl hc
   · right
     have hc' : Tile.Construction.Progress.FiniteEnvelope.InCube code
-        (Tile.Construction.Model.ServiceInstallLayout.destination (Tile.Construction.Intake.ProspectiveReceiver.edge sel bay)) z.position := hc
+        (Tile.Construction.Model.ServiceInstallLayout.destination
+            (Tile.Construction.Intake.ProspectiveReceiver.edge sel bay)) z.position := hc
     rwa [hface] at hc'
 
 /-- **SeedApart: the native seed is vacant at every site of the delivery prefix.** -/
 theorem seed_apart (cert : LineageCertificate code hcode hseed G alpha)
     (y : Position 2) (hy : alpha.1 y = none) (e : Direction 2)
     {u : TileType 2 (GluePort code.Label)}
-    (sel : Tile.Construction.Intake.SourceSelection.SourceSelection cert (Position.translate e.step y) u)
-    (bay : Fin 3) (hface : Tile.Construction.Model.ServiceInstallLayout.destination (Tile.Construction.Intake.ProspectiveReceiver.edge sel bay) = y)
+    (sel : Tile.Construction.Intake.SourceSelection.SourceSelection cert
+        (Position.translate e.step y) u)
+    (bay : Fin 3) (hface : Tile.Construction.Model.ServiceInstallLayout.destination
+        (Tile.Construction.Intake.ProspectiveReceiver.edge sel bay) = y)
     (fork : EntryRef) :
     ∀ a ∈ Tile.Construction.Intake.DeliveryPrefixStock.pre sel bay fork,
       (simulator code hcode hseed).seed a.1 = none := by
   have hx := Tile.Construction.Intake.ProspectiveReceiverAmbient.selection_sender_ne_seed cert sel
-  have hyR : (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice G.1 y = none := by
+  have hyR : (representation code hcode hseed).represented
+      Tile.Construction.Encoding.GridLayout.slice G.1 y = none := by
     rw [cert.decode_eq]; exact hy
   have hyS := Tile.Construction.Seed.Interior.ne_origin_of_undecoded cert.history.producible hyR
   intro a ha
@@ -96,10 +110,13 @@ delivery prefix** (owner `y` included: it is undecoded). -/
 theorem foreign_apart (cert : LineageCertificate code hcode hseed G alpha)
     (y : Position 2) (hy : alpha.1 y = none) (e : Direction 2)
     {u : TileType 2 (GluePort code.Label)}
-    (sel : Tile.Construction.Intake.SourceSelection.SourceSelection cert (Position.translate e.step y) u)
-    (bay : Fin 3) (hface : Tile.Construction.Model.ServiceInstallLayout.destination (Tile.Construction.Intake.ProspectiveReceiver.edge sel bay) = y)
+    (sel : Tile.Construction.Intake.SourceSelection.SourceSelection cert
+        (Position.translate e.step y) u)
+    (bay : Fin 3) (hface : Tile.Construction.Model.ServiceInstallLayout.destination
+        (Tile.Construction.Intake.ProspectiveReceiver.edge sel bay) = y)
     (fork : EntryRef) :
-    ∀ a ∈ Tile.Construction.Intake.DeliveryPrefixStock.pre sel bay fork, ∀ o : cert.history.NonseedOccurrence,
+    ∀ a ∈ Tile.Construction.Intake.DeliveryPrefixStock.pre sel bay fork, ∀ o :
+        cert.history.NonseedOccurrence,
       (cert.ancestry.registration o).source.owner ≠ sel.root.word.sender →
       (cert.history.placement o).position = a.1 → False := by
   intro a ha o hne hp
@@ -123,11 +140,13 @@ theorem foreign_apart (cert : LineageCertificate code hcode hseed G alpha)
       · exact hney (embed_injective (hin.symm.trans hc))
     · cases hs : (cert.ancestry.registration o).source with
       | outgoing w =>
-        obtain ⟨ρ, bay', hw⟩ := Tile.Construction.Labels.ForeignIntakeGeometry.registered_O_at cert.ancestry o w hs
+        obtain ⟨ρ, bay', hw⟩ := Tile.Construction.Labels.ForeignIntakeGeometry.registered_O_at
+            cert.ancestry o w hs
         have hn := (cert.ancestry.registration o).node_eq
         rw [hs] at hn
         have hwpos : w.position = (cert.history.placement o).position := congrArg Prod.fst hn
-        have hsame := Tile.Construction.Passes.Out.OutgoingSiteApart.o_sender_unique hz hw (hpos.trans (hp.symm.trans hwpos.symm))
+        have hsame := Tile.Construction.Passes.Out.OutgoingSiteApart.o_sender_unique hz hw
+            (hpos.trans (hp.symm.trans hwpos.symm))
         have howner : w.owner = ρ.word.sender := by
           obtain ⟨-, -, s, -, idx, i, -, hsend, -⟩ := hw
           exact hsend
@@ -144,8 +163,10 @@ source block**, at that site with that tile (finite or omega history). -/
 theorem occupant_own (cert : LineageCertificate code hcode hseed G alpha)
     (y : Position 2) (hy : alpha.1 y = none) (e : Direction 2)
     {u : TileType 2 (GluePort code.Label)}
-    (sel : Tile.Construction.Intake.SourceSelection.SourceSelection cert (Position.translate e.step y) u)
-    (bay : Fin 3) (hface : Tile.Construction.Model.ServiceInstallLayout.destination (Tile.Construction.Intake.ProspectiveReceiver.edge sel bay) = y)
+    (sel : Tile.Construction.Intake.SourceSelection.SourceSelection cert
+        (Position.translate e.step y) u)
+    (bay : Fin 3) (hface : Tile.Construction.Model.ServiceInstallLayout.destination
+        (Tile.Construction.Intake.ProspectiveReceiver.edge sel bay) = y)
     (fork : EntryRef) (a : Tile.Construction.Intake.DeliveryLinks.Move)
     (ha : a ∈ Tile.Construction.Intake.DeliveryPrefixStock.pre sel bay fork)
     {t : TileType 3 (GluePort String)} (hG : G.1 a.1 = some t) :

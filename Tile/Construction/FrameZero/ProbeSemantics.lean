@@ -13,7 +13,8 @@ public import Tile.Construction.FrameZero.Probe
 set_option autoImplicit false
 namespace Tile.Construction.FrameZero.ProbeSemantics
 open Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.ProbeState Tile.Construction.Prefix.ProbeReader Tile.Construction.Prefix.ProbeStation
+open Tile.Construction.Prefix.ProbeState Tile.Construction.Prefix.ProbeReader
+open Tile.Construction.Prefix.ProbeStation
 open Tile.Construction.FrameZero.Probe
 
 /-- The appended station singleton is indexed by the length of its semantic prefix. -/
@@ -190,7 +191,8 @@ private theorem guideFork_startsWith (p : Parity) (s : State) :
     (guidePortSpell p s .fork).startsWith
       "c43-r1-guide-fork[" = true := by
   change
-    ("c43-r1-guide-fork[" ++ paritySpell p ++ "," ++ sourceName s ++ "]").startsWith "c43-r1-guide-fork[" = true
+    ("c43-r1-guide-fork[" ++ paritySpell p ++ "," ++ sourceName s ++ "]").startsWith
+        "c43-r1-guide-fork[" = true
   simp only [String.append_assoc]
   exact startsWith_append_self _ _
 
@@ -303,7 +305,8 @@ private theorem bitsCode_no_l (w : List Bool) :
     'l' ∉ (Tile.Construction.Prefix.State.bitsCode w).toList := by
   induction w with
   | nil => simp [Tile.Construction.Prefix.State.bitsCode]
-  | cons b w ih => cases b <;> simp [Tile.Construction.Prefix.State.bitsCode, String.toList_append, ih]
+  | cons b w ih => cases b <;> simp [Tile.Construction.Prefix.State.bitsCode, String.toList_append,
+      ih]
 
 private theorem sourceName_no_l (s : State) : 'l' ∉ (sourceName s).toList := by
   have append_no_l (a b : String) (ha : 'l' ∉ a.toList) (hb : 'l' ∉ b.toList) :
@@ -507,7 +510,8 @@ theorem terminalFork_physicalSpell_iff (t : PhysicalTile 3 Label) :
   have heq : Tile.Construction.Prefix.InventoryRepair.terminalFork (physicalSpell t) =
       (forkPrefix (t xm) && terminalPort (t yp)) := by
     cases hx : t xm <;> cases hy : t yp <;>
-      simp only [Tile.Construction.Prefix.InventoryRepair.terminalFork, physicalSpell, hx, hy, Option.map_none,
+      simp only [Tile.Construction.Prefix.InventoryRepair.terminalFork, physicalSpell, hx, hy,
+          Option.map_none,
         Option.map_some, forkPrefix, terminalPort] <;> rfl
   rw [heq, Bool.and_eq_true, forkPrefix_iff, terminalPort_iff]
 
@@ -518,7 +522,8 @@ theorem terminalFork_finalFork_iff (p : Parity) (s : State) (b : Bool) :
   rw [terminalFork_physicalSpell_iff]
   simp [fork_guide_bond, fork_reset_port]
 
-open Tile.Construction.Prefix.ProbeStore Tile.Construction.Prefix.ProbeNativeReturn Tile.Construction.Prefix.ProbeStationShift
+open Tile.Construction.Prefix.ProbeStore Tile.Construction.Prefix.ProbeNativeReturn
+open Tile.Construction.Prefix.ProbeStationShift
 
 private def NoReset (t : PhysicalTile 3 Label) : Prop :=
   ∀ (e : Direction 3) (p : Parity) (k : ResetKey), t e ≠ some (.resetStart p k)
@@ -622,7 +627,8 @@ def IsTerminalStationRole (i : Tile.Construction.Prefix.ProbeFamily.StationIndex
 
 /-- Exact semantic meaning of the physical detector on each source occurrence. -/
 theorem terminalFork_stringFamily_gen_iff (i : Tile.Construction.Prefix.ProbeFamily.StationIndex) :
-    Tile.Construction.Prefix.InventoryRepair.terminalFork (Tile.Construction.Prefix.ProbeFamily.stringFamily.gen i) = true ↔
+    Tile.Construction.Prefix.InventoryRepair.terminalFork
+        (Tile.Construction.Prefix.ProbeFamily.stringFamily.gen i) = true ↔
       IsTerminalStationRole i := by
   rcases i with ⟨⟨p, s, b⟩, j⟩
   change Tile.Construction.Prefix.InventoryRepair.terminalFork
@@ -657,7 +663,8 @@ theorem terminalFork_stringFamily_gen_iff (i : Tile.Construction.Prefix.ProbeFam
 theorem repair_terminal (i : Tile.Construction.Prefix.ProbeFamily.StationIndex)
     (hi : IsTerminalStationRole i) :
     repair (Tile.Construction.Prefix.ProbeFamily.stringFamily.gen i) =
-      Tile.Construction.Prefix.InventoryRepair.sideZeroFork (Tile.Construction.Prefix.ProbeFamily.stringFamily.gen i) := by
+      Tile.Construction.Prefix.InventoryRepair.sideZeroFork
+          (Tile.Construction.Prefix.ProbeFamily.stringFamily.gen i) := by
   simp [repair, (terminalFork_stringFamily_gen_iff i).mpr hi]
 
 #print axioms Tile.Construction.FrameZero.Probe.mem_reset_stock

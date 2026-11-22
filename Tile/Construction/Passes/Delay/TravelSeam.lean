@@ -54,7 +54,8 @@ private theorem at_final_key
     · exact heq
   have hkEnd := Tile.Construction.Passes.Delay.Generation.key_last run hstop hG
   rw [hk] at hkEnd
-  have hparts : ph = Tile.Construction.Passes.Delay.Generation.lastGeneration run.original.bits % 32 ∧
+  have hparts : ph = Tile.Construction.Passes.Delay.Generation.lastGeneration run.original.bits %
+      32 ∧
       bit = true ∧ first = false := by
     simpa only [Tile.Construction.Passes.Delay.Control.DKey.deposit.injEq, and_true] using hkEnd
   rcases hparts with ⟨hphase,hbit,hfirst⟩
@@ -119,7 +120,8 @@ private theorem scheduled_neighbor (run : DelayRun)
         (Position.translate
           (Tile.Construction.Passes.Out.OutgoingSource.columnOrigin run.word.bits.length
             (run.word.bits.length-1))
-          (pos 45 (Tile.Construction.Passes.Delay.StructuralRouteGeometry.depositOffset ph+4) 0))) zp =
+          (pos 45 (Tile.Construction.Passes.Delay.StructuralRouteGeometry.depositOffset ph+4) 0)))
+              zp =
       run.turnedFrame.place (pos (-1) 1 1) := by
   have hLen : run.word.bits.length = run.original.bits.length := by
     change (Tile.Construction.Passes.Delay.Word.stageRow run.original.bits run.generation).length =
@@ -133,7 +135,8 @@ private theorem scheduled_neighbor (run : DelayRun)
   rcases run with ⟨original, ⟨origin, turn⟩, mode, parity, generation⟩
   fin_cases turn <;> funext d <;> fin_cases d <;>
     simp [DelayRun.frame,DelayRun.turnedFrame,NativeFrame.place,
-      QuarterTurn.rotatePosition,Tile.Construction.Native.QT.rhoPow,Tile.Construction.Native.QT.comp,Tile.Construction.Native.QT.rho,
+      QuarterTurn.rotatePosition,Tile.Construction.Native.QT.rhoPow,
+          Tile.Construction.Native.QT.comp,Tile.Construction.Native.QT.rho,
       Position.translate, pos, nbr, zp,Direction.step,
       AxisSign.coefficient,Pi.single_apply,
       Matrix.vecHead,Matrix.vecTail,Matrix.cons_val_zero,
@@ -175,7 +178,8 @@ private theorem actual_travel_first
           Tile.Construction.Travel.TrvControl.initial mu := rfl
     rw [hc, Tile.Construction.Passes.Out.OutgoingSource.plainTile_eq]
     simp [Tile.Construction.Passes.Delay.DepositTravelBoundary.renderedLU,
-      Tile.Construction.Passes.Delay.DepositTravelBoundary.initialLU,Tile.Construction.Travel.TrvReader.readerTile,
+      Tile.Construction.Passes.Delay.DepositTravelBoundary.initialLU,
+          Tile.Construction.Travel.TrvReader.readerTile,
       NativeFrame.place, Position.translate, pos, mu]
   have hblocks := Tile.Construction.Passes.Fup.Links.head?_flatMap hwlen
     (fun c : Fin w.bits.length =>
@@ -265,7 +269,8 @@ private theorem scheduled_delay_travel_seam_of_leg
       (run.frame.place (Position.translate
         (Tile.Construction.Passes.Out.OutgoingSource.columnOrigin run.word.bits.length
           (run.word.bits.length-1))
-        (pos 45 (Tile.Construction.Passes.Delay.StructuralRouteGeometry.depositOffset ph+4) 0))) zp =
+        (pos 45 (Tile.Construction.Passes.Delay.StructuralRouteGeometry.depositOffset ph+4) 0)))
+            zp =
       F.place (pos (-1) 1 1) :=
     scheduled_neighbor run ph hL hg hph
   have hturn : F.turn = (1 : Fin 4) + run.frame.turn := by
@@ -281,7 +286,8 @@ private theorem scheduled_delay_travel_seam_of_leg
   cases hy
   apply Tile.Construction.Arm.Parents.physical_bond_sLink _ _ zp hp
   have hpositive : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
-      (Tile.Construction.Passes.Delay.DepositRepairStock.newTile a run.frame.turn (Tile.Construction.Passes.Delay.DepositRepairContacts.lastIndex a))
+      (Tile.Construction.Passes.Delay.DepositRepairStock.newTile a run.frame.turn
+          (Tile.Construction.Passes.Delay.DepositRepairContacts.lastIndex a))
       (Tile.Construction.Passes.Delay.DepositTravelBoundary.renderedLU F.turn a.1
         (Tile.Construction.Passes.Delay.Control.uniformLaunch a.2.1 ph)) zp := by omega
   simpa only [p,mu,w,F,a,depositParams] using hpositive

@@ -13,10 +13,10 @@ set_option relaxedAutoImplicit false
 /-!
 # F12: composition of turns and a latest member
 
-Turns of a path (`TurnAt`), their composition (`compose`, S18 of the proof of MW17 Lemma 5.10), transitivity
-and irreflexivity of `turnsFrom`, existence of a latest member (`exists_latest`), the index bound
-`turn_index_ge` and translation invariance (`turnAt_translate`).  No hypothesis beyond the stated ones; the
-file is complete: no `sorry`, no `admit`, no `native_decide`, no new axiom.
+Turns of a path (`TurnAt`), their composition (`compose`, S18 of the proof of MW17 Lemma 5.10),
+transitivity and irreflexivity of `turnsFrom`, existence of a latest member (`exists_latest`), the
+index bound `turn_index_ge` and translation invariance (`turnAt_translate`).  No hypothesis beyond
+the stated ones; the file is complete: no `sorry`, no `admit`, no `native_decide`, no new axiom.
 -/
 
 namespace MW17.Turns

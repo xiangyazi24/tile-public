@@ -179,8 +179,8 @@ structure OrdinaryState (h : IsShield S P i j k) (m₀ u m v s : ℕ) (a : ℤ) 
   contact : StateContact h u m v f
 
 /-- **Row 36c, the special case** (mrw. 1942–1946; SC-H4′, D1.3).  H1–H3, `i + 1 ≤ u ≤ m ≤ k`,
-`v = k`: `pos(P_u) + P_iP_j = pos(P_k)` (same tile type, typed seam) and `pos(P_{u+1}) + P_iP_j = pos(P_{k+1})`, and
-`E[P_{u..m}] + P_iP_j` meets `c`, and `g_n`, only inside `[P_k, l^k(0)]`. -/
+`v = k`: `pos(P_u) + P_iP_j = pos(P_k)` (same tile type, typed seam) and `pos(P_{u+1}) + P_iP_j =
+pos(P_{k+1})`, and `E[P_{u..m}] + P_iP_j` meets `c`, and `g_n`, only inside `[P_k, l^k(0)]`. -/
 structure SpecialState (h : IsShield S P i j k) (m₀ u m s : ℕ) (a : ℤ) (f : ℤ → Point) :
     Prop extends PartialState h m₀ m s a f where
   lo : i + 1 ≤ u

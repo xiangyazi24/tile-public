@@ -33,25 +33,26 @@ import all Tile.Construction.Prefix.EvenLabelData
 
 `docs/r5-transport-proof.md` §1.2. Let `w = true :: bits (render c mk)` with `Framed c`,
 `mk.sstar = none`, `mk.bdag = some a`, `1 ≤ a ≤ c.n`. For the installed OUT table
-`cbpData side odd` and its exit record `Tile.Construction.Passes.Out.OutgoingSource.OutExit` (an arbitrary installed
-option path from `H.out = 1` over all columns but the last, then an installed row reading the
-last bit and reaching key `3`):
+`cbpData side odd` and its exit record `Tile.Construction.Passes.Out.OutgoingSource.OutExit` (an
+arbitrary installed option path from `H.out = 1` over all columns but the last, then an installed
+row reading the last bit and reaching key `3`):
 
 * `outExit_output` (W2-out): every exit writes `true :: bits (render c (outMarks side c a))`;
 * `outExit_halt` (W2-halt): if the LIVE segment `c.tab a (outSide side (digVal c.dig))` has no
   mark `≠ n`, there is no exit;
 * `outExit_live` (W2-live): if it has one, an exit exists.
 
-Route: `Tile.Construction.Passes.Out.PrefixEffectBF` (the eight installed OUT tables, deterministic on the active
-closure of `H.out`) identifies every exit with the deterministic table scan (`exit_scan`); the
-algebraic `BFOutTable.out_table` computes that scan as `outPass side`; `Tile.Construction.Passes.Out.CarriedWord.out_pass`
-evaluates `outPass` on the stage word. The source data `cbpData side odd` and the certified
-table share their machine (`outTable_machine`; the odd elbow changes only station shapes).
+Route: `Tile.Construction.Passes.Out.PrefixEffectBF` (the eight installed OUT tables, deterministic
+on the active closure of `H.out`) identifies every exit with the deterministic table scan
+(`exit_scan`); the algebraic `BFOutTable.out_table` computes that scan as `outPass side`;
+`Tile.Construction.Passes.Out.CarriedWord.out_pass` evaluates `outPass` on the stage word. The
+source data `cbpData side odd` and the certified table share their machine (`outTable_machine`; the
+odd elbow changes only station shapes).
 
 **Change against the paper's Lean map (reported).** The paper's `out_body_split`
-(output-tracking analogue of `Tile.Construction.Select.ExitTake.body_split`) is not needed: the OUT tables
-are deterministic on the reachable active states, so no per-symbol split of the option path is
-required; the exit is the deterministic scan as a whole (`exit_scan`). The output is stated as
+(output-tracking analogue of `Tile.Construction.Select.ExitTake.body_split`) is not needed: the OUT
+tables are deterministic on the reachable active states, so no per-symbol split of the option path
+is required; the exit is the deterministic scan as a whole (`exit_scan`). The output is stated as
 the `bterm`/`outExtra` piece output `exit.trace.writtenPrefix ++ [exit.trace.row.bp]`
 (`SourcePiece.output`), which is what the paper's `exit.output` denotes. -/
 set_option autoImplicit false
@@ -81,9 +82,14 @@ def outTable : Fin 4 → Bool → BFOutTable
 
 theorem outTable_fact (side : Fin 4) (odd : Bool) : OutPrefixEffectFact (outTable side odd) := by
   fin_cases side <;> cases odd
-  exacts [Tile.Construction.Passes.Out.PrefixEffectBF.fact_0e, Tile.Construction.Passes.Out.PrefixEffectBF.fact_0o, Tile.Construction.Passes.Out.PrefixEffectBF.fact_1e,
-    Tile.Construction.Passes.Out.PrefixEffectBF.fact_1o, Tile.Construction.Passes.Out.PrefixEffectBF.fact_2e, Tile.Construction.Passes.Out.PrefixEffectBF.fact_2o,
-    Tile.Construction.Passes.Out.PrefixEffectBF.fact_3e, Tile.Construction.Passes.Out.PrefixEffectBF.fact_3o]
+  exacts [Tile.Construction.Passes.Out.PrefixEffectBF.fact_0e,
+      Tile.Construction.Passes.Out.PrefixEffectBF.fact_0o,
+      Tile.Construction.Passes.Out.PrefixEffectBF.fact_1e,
+    Tile.Construction.Passes.Out.PrefixEffectBF.fact_1o,
+        Tile.Construction.Passes.Out.PrefixEffectBF.fact_2e,
+        Tile.Construction.Passes.Out.PrefixEffectBF.fact_2o,
+    Tile.Construction.Passes.Out.PrefixEffectBF.fact_3e,
+        Tile.Construction.Passes.Out.PrefixEffectBF.fact_3o]
 
 theorem outTable_side (side : Fin 4) (odd : Bool) : (outTable side odd).side = side := by
   fin_cases side <;> cases odd <;> rfl
@@ -184,7 +190,8 @@ theorem word_table (side : Fin 4) (odd : Bool) (c : Content) (hc : Framed c) (mk
 theorem outExit_output {side : Fin 4} {odd : Bool} (w : WordVersion) (c : Content) (mk : Marks)
     (a : ℕ) (hw : w.bits = true :: bits (render c mk)) (hc : Framed c) (hs : mk.sstar = none)
     (hdag : mk.bdag = some a) (h1 : 1 ≤ a) (han : a ≤ c.n) (exit : OutExit w side odd) :
-    exit.trace.writtenPrefix ++ [exit.trace.row.bp] = true :: bits (render c (outMarks side c a)) := by
+    exit.trace.writtenPrefix ++ [exit.trace.row.bp] = true ::
+        bits (render c (outMarks side c a)) := by
   have hact := word_active side odd c hc mk hs
   rw [← hw] at hact
   have he := exit_scan exit hact

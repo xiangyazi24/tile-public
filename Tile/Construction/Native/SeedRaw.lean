@@ -39,7 +39,8 @@ open Tile.Construction.Seed.MacroSeedDecode (placeR5)
 open Tile.Construction.Seed.MacroSeedBranch (branchTemplates)
 open Tile.Construction.Seed.MacroSeedValid
 
-attribute [local irreducible] Tile.Construction.Model.Scale.widths Tile.Construction.Model.Scale.pitch Tile.Construction.Platform.Platform.tileIndex
+attribute [local irreducible] Tile.Construction.Model.Scale.widths
+    Tile.Construction.Model.Scale.pitch Tile.Construction.Platform.Platform.tileIndex
 
 /-! ## 1. Keyed manifests -/
 
@@ -60,7 +61,8 @@ def laneK (n : ℕ) : List ((ℤ × ℤ × ℤ) × Entry) :=
 
 /-- The residue origin as a triple. -/
 def resOriginT (n : ℕ) : ℤ × ℤ × ℤ :=
-  (-(32 * (Tile.Construction.Model.Scale.wordLengthR5 n : ℤ) + 17), Tile.Construction.Model.Repr.halfScale n + 97, 0)
+  (-(32 * (Tile.Construction.Model.Scale.wordLengthR5 n : ℤ) + 17),
+      Tile.Construction.Model.Repr.halfScale n + 97, 0)
 
 /-- The side-`S` residue branch of word `w`. -/
 def resK (n : ℕ) (w : List Bool) : List ((ℤ × ℤ × ℤ) × Entry) :=
@@ -93,9 +95,12 @@ def rhoT (k : Fin 4) (t : ℤ × ℤ × ℤ) : ℤ × ℤ × ℤ :=
 
 /-- The placement `placeR5` on triples, from the block origin `(a, b)`. -/
 def placeT (n : ℕ) (a b : ℤ) (t : ℤ × ℤ × ℤ) : ℤ × ℤ × ℤ :=
-  ((Tile.Construction.Model.Scale.scaleR5 n : ℤ) * a + (Tile.Construction.Model.Repr.halfScale n + t.1),
-    (Tile.Construction.Model.Scale.scaleR5 n : ℤ) * b + (Tile.Construction.Model.Repr.halfScale n + t.2.1),
-    (Tile.Construction.Model.Scale.scaleR5 n : ℤ) * 0 + (Tile.Construction.Model.Repr.halfScale n + t.2.2))
+  ((Tile.Construction.Model.Scale.scaleR5 n : ℤ) * a +
+      (Tile.Construction.Model.Repr.halfScale n + t.1),
+    (Tile.Construction.Model.Scale.scaleR5 n : ℤ) * b +
+        (Tile.Construction.Model.Repr.halfScale n + t.2.1),
+    (Tile.Construction.Model.Scale.scaleR5 n : ℤ) * 0 +
+        (Tile.Construction.Model.Repr.halfScale n + t.2.2))
 
 /-! ## 2. Exactness -/
 
@@ -120,7 +125,8 @@ theorem laneM_eq (n : ℕ) :
 theorem resM_eq (n : ℕ) (w : List Bool) :
     resM n w = (resK n w).map fun c => (⟨toPos c.1, c.2.tile⟩ : SeedCell 3 ℕ) := by
   unfold resK
-  simp only [resM, seedManifest, Tile.Construction.Seed.Columns.column, List.map_flatMap, List.map_map]
+  simp only [resM, seedManifest, Tile.Construction.Seed.Columns.column, List.map_flatMap,
+      List.map_map]
   apply List.flatMap_congr
   intro i _
   apply List.map_congr_left
@@ -142,8 +148,10 @@ theorem placeR5_rho (n : ℕ) (y₀ : Position 2) (k : Fin 4) (t : ℤ × ℤ ×
   funext i
   fin_cases k <;> fin_cases i <;>
     simp [placeR5, rho, rhoT, placeT, toPos, Position.translate, Blocks.origin,
-      Blocks.scaleInt, Tile.Construction.Model.Repr.frameShift, Tile.Construction.Model.Repr.blockScale, Tile.Construction.Seed.MacroSeedCensus.pos,
-      Tile.Construction.Encoding.GridLayout.slice, Blocks.SliceEmbedding.plane2In3, Tile.Construction.Race.Generated.pos,
+      Blocks.scaleInt, Tile.Construction.Model.Repr.frameShift,
+          Tile.Construction.Model.Repr.blockScale, Tile.Construction.Seed.MacroSeedCensus.pos,
+      Tile.Construction.Encoding.GridLayout.slice, Blocks.SliceEmbedding.plane2In3,
+          Tile.Construction.Race.Generated.pos,
       PNat.mk_coe] <;> ring
 
 /-- **The emitted manifest is the keyed manifest.** -/
@@ -194,22 +202,28 @@ theorem seed_eq_keyed (scalePred : ℕ) (decoder : List (Option ℕ)) (n : ℕ)
     (Tile.Construction.Seed.Seed.program scalePred decoder n y₀ mask words).seed =
       (keyedRel n mask words).map (placement n (y₀ 0) (y₀ 1)) := by
   have hseed := r5ValidProgram_seed (index := Tile.Construction.Platform.Platform.tileIndex)
-    (ι := Tile.Construction.Seed.Inventory.runtimeLabel) (n := n) (y₀ := y₀) (mask := mask) (words := words)
+    (ι := Tile.Construction.Seed.Inventory.runtimeLabel) (n := n) (y₀ := y₀) (mask := mask)
+        (words := words)
     scalePred decoder
   change (r5ValidProgram scalePred decoder Tile.Construction.Platform.Platform.tileIndex
     Tile.Construction.Seed.Inventory.runtimeLabel n y₀ mask words).seed = _
   rw [hseed]
   have hpos := fullM_pos Tile.Construction.Seed.Inventory.runtimeLabel n y₀ mask words
-  have hnodup := fullM_nodup (ι := Tile.Construction.Seed.Inventory.runtimeLabel) (y₀ := y₀) (mask := mask) hlen
+  have hnodup := fullM_nodup (ι := Tile.Construction.Seed.Inventory.runtimeLabel) (y₀ := y₀)
+      (mask := mask) hlen
   set M := fullM Tile.Construction.Seed.Inventory.runtimeLabel n y₀ mask words with hM
   have hstep : (centreRel :: seedRelM n words mask).map (fun r =>
-      (⟨posCode (placeR5 n y₀ r), r5Tid Tile.Construction.Platform.Platform.tileIndex Tile.Construction.Seed.Inventory.runtimeLabel
+      (⟨posCode (placeR5 n y₀ r), r5Tid Tile.Construction.Platform.Platform.tileIndex
+          Tile.Construction.Seed.Inventory.runtimeLabel
         n y₀ mask words r⟩ : SeedPlacementCode)) =
-      M.map (fun c => (⟨posCode c.position, tidOf Tile.Construction.Platform.Platform.tileIndex (M.raw c.position)⟩ :
+      M.map (fun c => (⟨posCode c.position, tidOf Tile.Construction.Platform.Platform.tileIndex
+                          (M.raw c.position)⟩ :
         SeedPlacementCode)) := by
     have hcomp : (fun c : SeedCell 3 String => (⟨posCode c.position,
-        tidOf Tile.Construction.Platform.Platform.tileIndex (M.raw c.position)⟩ : SeedPlacementCode)) =
-        (fun p => (⟨posCode p, tidOf Tile.Construction.Platform.Platform.tileIndex (M.raw p)⟩ : SeedPlacementCode)) ∘
+        tidOf Tile.Construction.Platform.Platform.tileIndex (M.raw c.position)⟩ :
+            SeedPlacementCode)) =
+        (fun p => (⟨posCode p, tidOf Tile.Construction.Platform.Platform.tileIndex (M.raw p)⟩ :
+                    SeedPlacementCode)) ∘
           SeedCell.position := by
       funext c
       simp only [Function.comp_apply]
@@ -217,9 +231,11 @@ theorem seed_eq_keyed (scalePred : ℕ) (decoder : List (Option ℕ)) (n : ℕ)
     rfl
   rw [hstep]
   have hraw : M.map (fun c => (⟨posCode c.position,
-      tidOf Tile.Construction.Platform.Platform.tileIndex (M.raw c.position)⟩ : SeedPlacementCode)) =
+      tidOf Tile.Construction.Platform.Platform.tileIndex (M.raw c.position)⟩ :
+          SeedPlacementCode)) =
       M.map (fun c => (⟨posCode c.position,
-        tidOf Tile.Construction.Platform.Platform.tileIndex (some c.tile)⟩ : SeedPlacementCode)) := by
+        tidOf Tile.Construction.Platform.Platform.tileIndex (some c.tile)⟩ :
+            SeedPlacementCode)) := by
     apply List.map_congr_left
     intro c hc
     rw [Manifest.raw_apply_of_mem_of_position_nodup hc hnodup]
@@ -304,7 +320,8 @@ noncomputable def nativeSeedRaw (code : CanonicalTargetCode 2) : List SeedPlacem
 /-- **The installed native seed is the raw seed.** -/
 theorem program_seed_eq_raw (code : CanonicalTargetCode 2) (hcode : code.Valid)
     (hseed : code.seed.length = 1) (scalePred : ℕ) (decoder : List (Option ℕ)) :
-    (Tile.Construction.Platform.Construction.codeData code hcode hseed scalePred decoder).program.seed =
+    (Tile.Construction.Platform.Construction.codeData code hcode hseed scalePred
+        decoder).program.seed =
       nativeSeedRaw code := by
   rw [Tile.Construction.Platform.Construction.program_eq]
   let input := Tile.Construction.Seed.CodeBuilderSeedInput.ofSingleton code hseed

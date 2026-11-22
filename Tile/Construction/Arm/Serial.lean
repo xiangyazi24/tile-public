@@ -31,11 +31,14 @@ handoff; no new assumption about the future receiver is involved. -/
 private theorem seam_of_target {ctx next target : RunContext}
     {f nf tf : NativeFrame}
     (hp : Tile.Construction.Arm.Passes.passNext ctx f = some (.outgoing next nf) ∧
-      Seam ((Tile.Construction.Arm.Passes.passPieces ctx).flatMap fun P => placed f (P.moves f.turn))
-        ((Tile.Construction.Arm.Passes.passPieces next).flatMap fun P => placed nf (P.moves nf.turn)))
+      Seam ((Tile.Construction.Arm.Passes.passPieces ctx).flatMap fun P =>
+          placed f (P.moves f.turn))
+        ((Tile.Construction.Arm.Passes.passPieces next).flatMap fun P =>
+            placed nf (P.moves nf.turn)))
     (ht : Tile.Construction.Arm.Passes.passNext ctx f = some (.outgoing target tf)) :
     Seam ((Tile.Construction.Arm.Passes.passPieces ctx).flatMap fun P => placed f (P.moves f.turn))
-      ((Tile.Construction.Arm.Passes.passPieces target).flatMap fun P => placed tf (P.moves tf.turn)) := by
+      ((Tile.Construction.Arm.Passes.passPieces target).flatMap fun P =>
+          placed tf (P.moves tf.turn)) := by
   have he := hp.1.symm.trans ht
   simp only [Option.some.injEq,HandoffTarget.outgoing.injEq] at he
   obtain ⟨rfl,rfl⟩ := he
@@ -43,7 +46,8 @@ private theorem seam_of_target {ctx next target : RunContext}
 
 /-- The actual route chosen in travelPieces is pinned to the same observed
 live key. The prefix stations remain unchanged. -/
-private theorem travel_last_piece (w : WordVersion) (p : Tile.Construction.Passes.Delay.Control.Parity)
+private theorem travel_last_piece (w : WordVersion)
+    (p : Tile.Construction.Passes.Delay.Control.Parity)
     (mode : Tile.Construction.Travel.TrvKey.Mode) (key : Tile.Construction.Travel.TrvKey.Key)
     (hk : Tile.Construction.Travel.TrvControl.finalKey (Engine.finalState (.travel mode) w.bits) =
       some (.live key)) :
@@ -71,17 +75,21 @@ private theorem non_delay_next_seam {n : Nat} {root : Root} {bay : Fin 3}
     (target : RunContext) (tf : NativeFrame)
     (hnext : Tile.Construction.Arm.Passes.passNext ctx f = some (.outgoing target tf)) :
     Seam ((Tile.Construction.Arm.Passes.passPieces ctx).flatMap fun P => placed f (P.moves f.turn))
-      ((Tile.Construction.Arm.Passes.passPieces target).flatMap fun P => placed tf (P.moves tf.turn)) := by
+      ((Tile.Construction.Arm.Passes.passPieces target).flatMap fun P =>
+          placed tf (P.moves tf.turn)) := by
   obtain ⟨w,k⟩ := ctx
   cases k with
   | out side odd =>
       exact Tile.Construction.Passes.Out.LiftSeam.out_lift_at w side odd f hcb hs hA target tf hnext
   | lift1 p =>
-      exact Tile.Construction.Passes.Lift.CopyHandoffSeams.lift1_copy0_at w p f hcb hA target tf hnext
+      exact Tile.Construction.Passes.Lift.CopyHandoffSeams.lift1_copy0_at w p f hcb hA target tf
+          hnext
   | copy p j mode =>
       fin_cases j
-      · exact Tile.Construction.Passes.Lift.CopyHandoffSeams.copy0_copy1_at w p mode f hA target tf hnext
-      · exact seam_of_target (Tile.Construction.Travel.CopyTravelSeam.copy1_travel_at w p mode f hA) hnext
+      · exact Tile.Construction.Passes.Lift.CopyHandoffSeams.copy0_copy1_at w p mode f hA target tf
+          hnext
+      · exact seam_of_target (Tile.Construction.Travel.CopyTravelSeam.copy1_travel_at w p mode f hA)
+          hnext
   | travel p mode =>
       obtain ⟨key,hk,hh,-,-,hseam⟩ :=
         Tile.Construction.Travel.HandoffSeams.travel_at_actual_next_seam w p mode f hcb hA
@@ -97,19 +105,22 @@ private theorem non_delay_next_seam {n : Nat} {root : Root} {bay : Fin 3}
       by_cases hj : j.val < 2
       · let j0 : Fin 2 := ⟨j.val,hj⟩
         exact seam_of_target
-          (Tile.Construction.Passes.Tdm.NegativeShearHandoffSeams.scheduled_tdm_interpass w j0 mode p f hA) hnext
+          (Tile.Construction.Passes.Tdm.NegativeShearHandoffSeams.scheduled_tdm_interpass w j0 mode
+              p f hA) hnext
       · have he : j = (2 : Fin 3) := by
           apply Fin.ext
           change j.val = 2
           omega
         subst j
         exact seam_of_target
-          (Tile.Construction.Passes.Tdm.NegativeShearHandoffSeams.scheduled_tdm2_delay_seam w mode p f hA) hnext
+          (Tile.Construction.Passes.Tdm.NegativeShearHandoffSeams.scheduled_tdm2_delay_seam w mode p
+              f hA) hnext
   | tdn j p =>
       by_cases hj : j.val < 11
       · let j0 : Fin 11 := ⟨j.val,hj⟩
         exact seam_of_target
-          (Tile.Construction.Passes.Tdm.NegativeShearHandoffSeams.scheduled_tdn_interpass w j0 p f hA) hnext
+          (Tile.Construction.Passes.Tdm.NegativeShearHandoffSeams.scheduled_tdn_interpass w j0 p f
+              hA) hnext
       · have hl : (Tile.Construction.Arm.Passes.passPieces ⟨w,.tdn j p⟩).getLast? =
             some (.tdnRoute w j p) := by
           simp only [Tile.Construction.Arm.Passes.passPieces,List.getLast?_append,
@@ -122,14 +133,16 @@ private theorem non_delay_next_seam {n : Nat} {root : Root} {bay : Fin 3}
 new path, so its checked handoff controls the complete pass seam. -/
 private theorem final_delay_next_seam {n : Nat} {root : Root} {bay : Fin 3}
     {s idx i : Nat} (run : Tile.Construction.Passes.Out.OutgoingSource.DelayRun) (f : NativeFrame)
-    (hA : Tile.Construction.Passes.Out.OutgoingEnvelope.At n root bay s idx i ⟨run.word,.delay run⟩ f)
+    (hA : Tile.Construction.Passes.Out.OutgoingEnvelope.At n root bay s idx i ⟨run.word,.delay run⟩
+        f)
     (ph : Nat) (bit first : Bool) (hk : run.key = .deposit ph bit first true)
     (target : RunContext) (tf : NativeFrame)
     (hnext : Tile.Construction.Arm.Passes.passNext ⟨run.word,.delay run⟩ f =
       some (.outgoing target tf)) :
     Seam ((Tile.Construction.Arm.Passes.passPieces ⟨run.word,.delay run⟩).flatMap
       fun P => placed f (P.moves f.turn))
-      ((Tile.Construction.Arm.Passes.passPieces target).flatMap fun P => placed tf (P.moves tf.turn)) := by
+      ((Tile.Construction.Arm.Passes.passPieces target).flatMap fun P =>
+          placed tf (P.moves tf.turn)) := by
   let P := SourcePiece.delayNew run ⟨ph,bit,first,true,hk⟩
   have he : Tile.Construction.Arm.Passes.delayEnd run = [P] := by
     unfold Tile.Construction.Arm.Passes.delayEnd
@@ -178,7 +191,8 @@ theorem pass_next_seam {n : Nat} {root : Root} {bay : Fin 3}
     (target : RunContext) (tf : NativeFrame)
     (hnext : Tile.Construction.Arm.Passes.passNext ctx f = some (.outgoing target tf)) :
     Seam ((Tile.Construction.Arm.Passes.passPieces ctx).flatMap fun P => placed f (P.moves f.turn))
-      ((Tile.Construction.Arm.Passes.passPieces target).flatMap fun P => placed tf (P.moves tf.turn)) := by
+      ((Tile.Construction.Arm.Passes.passPieces target).flatMap fun P =>
+          placed tf (P.moves tf.turn)) := by
   classical
   by_cases hd : ∃ run, ctx.kind = .delay run
   · obtain ⟨run,hk⟩ := hd
@@ -186,12 +200,15 @@ theorem pass_next_seam {n : Nat} {root : Root} {bay : Fin 3}
     subst ctx
     cases hk : run.key with
     | idle ph =>
-        exact Tile.Construction.Passes.Delay.ContinuationSeams.scheduled_delay_continuing_of_next run f hA
+        exact Tile.Construction.Passes.Delay.ContinuationSeams.scheduled_delay_continuing_of_next
+            run f hA
           (by simp only [hk,Tile.Construction.Passes.Delay.West.continuing]) target tf hnext
     | deposit ph bit first final =>
         cases final with
         | false =>
-            exact Tile.Construction.Passes.Delay.ContinuationSeams.scheduled_delay_continuing_of_next run f hA
+            exact
+                Tile.Construction.Passes.Delay.ContinuationSeams.scheduled_delay_continuing_of_next
+                run f hA
               (by simp only [hk,Tile.Construction.Passes.Delay.West.continuing]) target tf hnext
         | true => exact final_delay_next_seam run f hA ph bit first hk target tf hnext
     | dormant =>
@@ -200,10 +217,12 @@ theorem pass_next_seam {n : Nat} {root : Root} {bay : Fin 3}
   · exact non_delay_next_seam ctx f hcb hs hA (fun run hk => hd ⟨run,hk⟩)
       target tf hnext
 
-private def block (ctx : RunContext) (f : NativeFrame) : List Tile.Construction.Intake.DeliveryLinks.Move :=
+private def block (ctx : RunContext) (f : NativeFrame) :
+    List Tile.Construction.Intake.DeliveryLinks.Move :=
   (Tile.Construction.Arm.Passes.passPieces ctx).flatMap fun P => placed f (P.moves f.turn)
 
-private def whole (k : Nat) (ctx : RunContext) (f : NativeFrame) : List Tile.Construction.Intake.DeliveryLinks.Move :=
+private def whole (k : Nat) (ctx : RunContext) (f : NativeFrame) :
+    List Tile.Construction.Intake.DeliveryLinks.Move :=
   (Tile.Construction.Arm.Passes.armFrom k ctx f).flatMap fun x => placed x.2 (x.1.moves x.2.turn)
 
 private theorem block_ne_nil_of_piece (ctx : RunContext) (f : NativeFrame)
@@ -224,7 +243,8 @@ private theorem scheduled_block_ne_nil {n : Nat} {root : Root} {bay : Fin 3}
     {s idx i : Nat} {ctx : RunContext} {f : NativeFrame}
     (hcb : root.content.cb = Tile.Construction.Seed.MacroSeedWord.seedCB n)
     (hA : Tile.Construction.Passes.Out.OutgoingEnvelope.At n root bay s idx i ctx f)
-    (hout : Tile.Construction.Passes.Out.OutgoingLegs.segAt bay idx = .out → Tile.Construction.Arm.Passes.OutLive ctx) :
+    (hout : Tile.Construction.Passes.Out.OutgoingLegs.segAt bay idx = .out →
+        Tile.Construction.Arm.Passes.OutLive ctx) :
     block ctx f ≠ [] := by
   classical
   have hw := Tile.Construction.Arm.Parents.at_bits_nonempty hA
@@ -235,28 +255,33 @@ private theorem scheduled_block_ne_nil {n : Nat} {root : Root} {bay : Fin 3}
       have he : Nonempty (Tile.Construction.Passes.Out.OutgoingSource.OutExit w side odd) := by
         by_contra hn
         obtain ⟨P,hP,-⟩ := Tile.Construction.Arm.Passes.pass_last hcb hA hout
-        simp only [Tile.Construction.Arm.Passes.passPieces,Tile.Construction.Arm.Passes.outPieces,dif_neg hn,
+        simp only [Tile.Construction.Arm.Passes.passPieces,Tile.Construction.Arm.Passes.outPieces,
+            dif_neg hn,
           List.getLast?_nil,reduceCtorEq] at hP
       let ex := Classical.choice he
       apply block_ne_nil_of_piece _ f (.bterm w side odd ex)
-      · simp only [Tile.Construction.Arm.Passes.passPieces,Tile.Construction.Arm.Passes.outPieces,dif_pos he]
+      · simp only [Tile.Construction.Arm.Passes.passPieces,Tile.Construction.Arm.Passes.outPieces,
+          dif_pos he]
         apply List.mem_append_right
         simp [ex]
       · rw [Tile.Construction.Arm.Parents.bterm_source]
-        change Tile.Construction.Return.KeyedReturnLinks.placed f (Tile.Construction.Arm.Passes.toCbp ex).returnMoves ≠ []
+        change Tile.Construction.Return.KeyedReturnLinks.placed f
+            (Tile.Construction.Arm.Passes.toCbp ex).returnMoves ≠ []
         rw [Tile.Construction.Return.KeyedReturnLinks.placed_returnMoves]
         obtain ⟨rest,hr⟩ := Tile.Construction.Return.KeyedReturnLinks.bodyM_cons (w.bits.length-1)
         simp [hr]
   | lift1 p =>
       have he := Tile.Construction.Passes.Lift.CopyHandoffSeams.lift1_key_of_at w p f hcb hA
       apply block_ne_nil_of_piece _ f (.lift1 w p he.choose he.choose_spec)
-      · simp only [Tile.Construction.Arm.Passes.passPieces,Tile.Construction.Arm.Passes.liftPieces,dif_pos he,
+      · simp only [Tile.Construction.Arm.Passes.passPieces,Tile.Construction.Arm.Passes.liftPieces,
+          dif_pos he,
           List.mem_singleton]
       · obtain ⟨b,tail,hbits⟩ := List.exists_cons_of_ne_nil hw
         have hn0 (key : Tile.Construction.Passes.Lift.Lft1Route.RouteKey) :
             Tile.Construction.Passes.Lift.Lft1Shear.shearedPass p key w.bits ≠ [] := by
           rw [hbits]
-          exact Tile.Construction.Passes.Fup.Links.ne_nil_of_head? (Tile.Construction.Passes.Lift.PaintLiftPass.lift1_pass_head p key b tail)
+          exact Tile.Construction.Passes.Fup.Links.ne_nil_of_head?
+              (Tile.Construction.Passes.Lift.PaintLiftPass.lift1_pass_head p key b tail)
         have hn := hn0 he.choose
         intro hz
         have hl := congrArg List.length hz
@@ -269,7 +294,8 @@ private theorem scheduled_block_ne_nil {n : Nat} {root : Root} {bay : Fin 3}
       · obtain ⟨b,tail,hbits⟩ := List.exists_cons_of_ne_nil hw
         have hn : Tile.Construction.Passes.Lift.CopyFamily.shearedPass p j mode w.bits ≠ [] := by
           rw [hbits]
-          exact Tile.Construction.Passes.Fup.Links.ne_nil_of_head? (Tile.Construction.Passes.Lift.PaintLiftCopy.copy_pass_head p j mode b tail)
+          exact Tile.Construction.Passes.Fup.Links.ne_nil_of_head?
+              (Tile.Construction.Passes.Lift.PaintLiftCopy.copy_pass_head p j mode b tail)
         intro hz
         have hl := congrArg List.length hz
         simp only [placed,SourcePiece.moves,List.length_map,List.length_nil] at hl
@@ -281,7 +307,8 @@ private theorem scheduled_block_ne_nil {n : Nat} {root : Root} {bay : Fin 3}
       · change SourcePiece.travelStation w p mode c ∈
           (List.finRange w.bits.length).map (SourcePiece.travelStation w p mode) ++ _
         exact List.mem_append_left _ (List.mem_map.mpr ⟨c,List.mem_finRange c,rfl⟩)
-      · exact Tile.Construction.Passes.Fup.Links.ne_nil_of_head? (Tile.Construction.Arm.Parents.travelStation_head w p mode c f)
+      · exact Tile.Construction.Passes.Fup.Links.ne_nil_of_head?
+          (Tile.Construction.Arm.Parents.travelStation_head w p mode c f)
   | delay run =>
       have he := Tile.Construction.Arm.Passes.at_delay hA run rfl
       have hew : w = run.word := congrArg RunContext.word he
@@ -291,21 +318,24 @@ private theorem scheduled_block_ne_nil {n : Nat} {root : Root} {bay : Fin 3}
       · change SourcePiece.delayStation run c ∈
           (List.finRange run.word.bits.length).map (SourcePiece.delayStation run) ++ _
         exact List.mem_append_left _ (List.mem_map.mpr ⟨c,List.mem_finRange c,rfl⟩)
-      · exact Tile.Construction.Passes.Fup.Links.ne_nil_of_head? (Tile.Construction.Arm.Parents.delayStation_head run c f)
+      · exact Tile.Construction.Passes.Fup.Links.ne_nil_of_head?
+          (Tile.Construction.Arm.Parents.delayStation_head run c f)
   | tdm j mode p =>
       let c : Fin w.bits.length := ⟨0,hL⟩
       apply block_ne_nil_of_piece _ f (.tdmStation w j mode p c)
       · change SourcePiece.tdmStation w j mode p c ∈
           (List.finRange w.bits.length).map (SourcePiece.tdmStation w j mode p) ++ _
         exact List.mem_append_left _ (List.mem_map.mpr ⟨c,List.mem_finRange c,rfl⟩)
-      · exact Tile.Construction.Passes.Fup.Links.ne_nil_of_head? (Tile.Construction.Arm.Parents.tdmStation_head w j mode p c f)
+      · exact Tile.Construction.Passes.Fup.Links.ne_nil_of_head?
+          (Tile.Construction.Arm.Parents.tdmStation_head w j mode p c f)
   | tdn j p =>
       let c : Fin w.bits.length := ⟨0,hL⟩
       apply block_ne_nil_of_piece _ f (.tdnStation w j p c)
       · change SourcePiece.tdnStation w j p c ∈
           (List.finRange w.bits.length).map (SourcePiece.tdnStation w j p) ++ _
         exact List.mem_append_left _ (List.mem_map.mpr ⟨c,List.mem_finRange c,rfl⟩)
-      · exact Tile.Construction.Passes.Fup.Links.ne_nil_of_head? (Tile.Construction.Arm.Parents.tdnStation_head w j p c f)
+      · exact Tile.Construction.Passes.Fup.Links.ne_nil_of_head?
+          (Tile.Construction.Arm.Parents.tdnStation_head w j p c f)
 
 private theorem whole_succ (k : Nat) (ctx : RunContext) (f : NativeFrame) :
     whole (k+1) ctx f =
@@ -314,9 +344,11 @@ private theorem whole_succ (k : Nat) (ctx : RunContext) (f : NativeFrame) :
         | some (.outgoing ctx' f') => whole k ctx' f'
         | _ => [] := by
   cases hn : Tile.Construction.Arm.Passes.passNext ctx f with
-  | none => simp [whole,block,Tile.Construction.Arm.Passes.armFrom,hn,List.flatMap_map,Function.comp_def]
+  | none => simp [whole,block,Tile.Construction.Arm.Passes.armFrom,hn,List.flatMap_map,
+      Function.comp_def]
   | some target =>
-      cases target <;> simp [whole,block,Tile.Construction.Arm.Passes.armFrom,hn,List.flatMap_map,Function.comp_def]
+      cases target <;> simp [whole,block,Tile.Construction.Arm.Passes.armFrom,hn,List.flatMap_map,
+          Function.comp_def]
 
 /-- Every recursive OUT is impossible after a strict handoff advance.
     This is the same arithmetic argument as armFrom_last, no new invariant. -/
@@ -426,22 +458,27 @@ theorem armMoves_serial
       (root.bayWord bay fork) root.side (!root.fanParity))
   · obtain ⟨s,hs,hA⟩ := Tile.Construction.Arm.Passes.out_at ha hc bay fork
     have hout : Tile.Construction.Passes.Out.OutgoingLegs.segAt bay 0 = .out →
-        Tile.Construction.Arm.Passes.OutLive (Tile.Construction.Arm.Passes.outCtx root bay fork) := by
+        Tile.Construction.Arm.Passes.OutLive (Tile.Construction.Arm.Passes.outCtx root bay
+            fork) := by
       intro _ side odd hk
       simp only [Tile.Construction.Arm.Passes.outCtx,RunKind.out.injEq] at hk
       obtain ⟨rfl,rfl⟩ := hk
       exact hex
     change Serial (whole (Tile.Construction.Arm.Passes.armFuel root.content.n bay)
       (Tile.Construction.Arm.Passes.outCtx root bay fork) (root.bayFrame bay))
-    exact (whole_serial_head (Tile.Construction.Passes.Out.OutgoingEnvelope.canonical_cb hc) hs _ hA hout).1
+    exact (whole_serial_head (Tile.Construction.Passes.Out.OutgoingEnvelope.canonical_cb hc) hs _ hA
+        hout).1
   · cases hk : Tile.Construction.Arm.Passes.armFuel root.content.n bay with
     | zero => simpa only [Tile.Construction.Arm.Passes.armMoves,Tile.Construction.Arm.Passes.arm,hk,
-        Tile.Construction.Arm.Passes.armFrom,List.flatMap_nil] using Tile.Construction.Intake.DeliveryLinks.serial_nil
+        Tile.Construction.Arm.Passes.armFrom,List.flatMap_nil] using
+            Tile.Construction.Intake.DeliveryLinks.serial_nil
     | succ k =>
-        have he : Tile.Construction.Arm.Passes.passPieces (Tile.Construction.Arm.Passes.outCtx root bay fork) = [] := by
+        have he : Tile.Construction.Arm.Passes.passPieces (Tile.Construction.Arm.Passes.outCtx root
+            bay fork) = [] := by
           simp only [Tile.Construction.Arm.Passes.outCtx,Tile.Construction.Arm.Passes.passPieces,
             Tile.Construction.Arm.Passes.outPieces,dif_neg hex]
-        have hn : Tile.Construction.Arm.Passes.passNext (Tile.Construction.Arm.Passes.outCtx root bay fork)
+        have hn : Tile.Construction.Arm.Passes.passNext (Tile.Construction.Arm.Passes.outCtx root
+            bay fork)
             (root.bayFrame bay) = none := by
           simp only [Tile.Construction.Arm.Passes.passNext,he,List.getLast?_nil,Option.bind_none]
         simpa only [Tile.Construction.Arm.Passes.armMoves,Tile.Construction.Arm.Passes.arm,hk,

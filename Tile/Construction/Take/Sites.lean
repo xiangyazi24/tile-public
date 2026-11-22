@@ -155,10 +155,12 @@ variable (code : CanonicalTargetCode 2) (hcode : code.Valid)
 
 /-- An earlier site bit of the TAKE's own input, read in full, was written `0`. -/
 theorem prefix_site_zero (W : ℕ) (dig : Bool × Bool) (cb : List (List (Bool × Bool)))
-    (probe : List Bool) (hfr : Framed (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig cb probe))
+    (probe : List Bool) (hfr : Framed (Tile.Construction.Select.CarriedWordSelection.codeContent
+        code hcode dig cb probe))
     (hw : ∀ x ∈ cb, x.length = W) (p : ℕ) (s : Fin 4) (inp out ev : List Bool)
     (h : SemanticTakePrefix Tile.Construction.Select.Select.Data.q0
-      (render (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig cb probe) (selInMarks (p, s)))
+      (render (Tile.Construction.Select.CarriedWordSelection.codeContent code hcode dig cb probe)
+          (selInMarks (p, s)))
       inp out ev)
     (j : ℕ) (hj : j < Tile.Construction.Select.Sites.siteCount code.tiles.length)
     (hlt : Tile.Construction.Select.Sites.siteBit code.tiles.length W j < inp.length) :
@@ -170,11 +172,13 @@ theorem prefix_site_zero (W : ℕ) (dig : Bool × Bool) (cb : List (List (Bool �
     Tile.Construction.Select.TakeSites.site_decomp code.tiles.length j (by
       unfold Tile.Construction.Select.Sites.siteCount at hj; exact hj)
   set S : Fin 4 := ⟨s', hs'⟩ with hS
-  obtain ⟨A, R, hAR, hA⟩ := Tile.Construction.Select.SiteIndex.render_split c hwf W hfr.1 hw (selInMarks (p, s)) r
+  obtain ⟨A, R, hAR, hA⟩ := Tile.Construction.Select.SiteIndex.render_split c hwf W hfr.1 hw
+      (selInMarks (p, s)) r
     ⟨hr1, by rw [hn]; exact hrn⟩ S
   have htab : (c.tab r S).length = code.tiles.length := hwf r S hr1 (by rw [hn]; exact hrn)
   have hj'l : j' < (c.tab r S).length := by rw [htab]; exact hj'
-  have hpos : Tile.Construction.Select.Sites.siteBit code.tiles.length W j = (bits A).length + (6 * j' + 4) + 1 := by
+  have hpos : Tile.Construction.Select.Sites.siteBit code.tiles.length W j = (bits A).length +
+      (6 * j' + 4) + 1 := by
     have hpos0 : 0 < code.tiles.length := by omega
     have hk1 : j / code.tiles.length = 4 * (r - 1) + s' := by
       rw [hk, show 4 * code.tiles.length * (r - 1) + code.tiles.length * s' + j' =
@@ -188,12 +192,14 @@ theorem prefix_site_zero (W : ℕ) (dig : Bool × Bool) (cb : List (List (Bool �
     rw [hk1, hk2, hA, hn, hk]
     ring
   -- the flag of site `j` in the rendered row
-  have hsplit : c.tab r S = (c.tab r S).take j' ++ (c.tab r S)[j'] :: (c.tab r S).drop (j' + 1) := by
+  have hsplit : c.tab r S = (c.tab r S).take j' ++ (c.tab r S)[j'] ::
+      (c.tab r S).drop (j' + 1) := by
     conv_lhs => rw [← List.take_append_drop j' (c.tab r S)]
     rw [List.drop_eq_getElem_cons hj'l]
   have hflags : flagSyms (decide ((selInMarks (p, s)).live = some (r, S))) (selInMarks (p, s)).em
       (selInMarks (p, s)).t 0 (c.tab r S) =
-      flagSyms (decide ((selInMarks (p, s)).live = some (r, S))) none none 0 ((c.tab r S).take j') ++
+      flagSyms (decide ((selInMarks (p, s)).live = some (r, S))) none none 0
+          ((c.tab r S).take j') ++
         Sym.flag (c.tab r S)[j'] false false ::
           flagSyms (decide ((selInMarks (p, s)).live = some (r, S))) none none (j' + 1)
             ((c.tab r S).drop (j' + 1)) := by
@@ -219,34 +225,42 @@ encoded word wrote `0` at every earlier site bit. -/
 theorem takeSitesPassed : Tile.Construction.Take.Decode.TakeSitesPassed code hcode := by
   intro role hodd htake p s hEnc j hj
   obtain ⟨d, hd⟩ : ∃ d, Tile.Construction.Seed.MacroSeedLane.sideIdx d = role.side :=
-    (Finite.surjective_of_injective Tile.Construction.Invariant.FirstDecodeChronology.sideIdx_injective) role.side
+    (Finite.surjective_of_injective
+        Tile.Construction.Invariant.FirstDecodeChronology.sideIdx_injective) role.side
   have hside : role.side = Tile.Construction.Seed.MacroSeedLane.sideIdx d := hd.symm
   -- the canonical TAKE prefix with the station's own written prefix
   have hD : Tile.Construction.Passes.Out.OutgoingSource.cbpData role.side role.odd =
-      Tile.Construction.Family.Select.evenData (Tile.Construction.Seed.MacroSeedLane.sideIdx d) := by
+      Tile.Construction.Family.Select.evenData (Tile.Construction.Seed.MacroSeedLane.sideIdx
+          d) := by
     rw [hodd, hside]; rfl
   have hpath := role.trace.path
   rw [hD] at hpath
   obtain ⟨events, hev⟩ := Tile.Construction.Select.PrefixEffect.effectPath_of_outputPath
     Tile.Construction.Select.PrefixEffect.namedTakeB hpath
-  have hr : role.trace.row ∈ (Tile.Construction.Family.Select.evenData (Tile.Construction.Seed.MacroSeedLane.sideIdx d)).rows := by
+  have hr : role.trace.row ∈ (Tile.Construction.Family.Select.evenData
+      (Tile.Construction.Seed.MacroSeedLane.sideIdx d)).rows := by
     have := role.trace.row_mem
     rwa [hD] at this
   have hbit : role.word.bits[role.column.val]? = some role.trace.row.b := by
     rw [role.trace.read_eq, List.getElem?_eq_getElem role.column.isLt]
-  have hk : 4 ≤ (Tile.Construction.Family.Select.evenData (Tile.Construction.Seed.MacroSeedLane.sideIdx d)).keyOf role.trace.row.s := by
-    have := Tile.Construction.Invariant.StationTake.take_source_keyed role.side role.odd role.trace.row.s
+  have hk : 4 ≤ (Tile.Construction.Family.Select.evenData
+      (Tile.Construction.Seed.MacroSeedLane.sideIdx d)).keyOf role.trace.row.s := by
+    have := Tile.Construction.Invariant.StationTake.take_source_keyed role.side role.odd
+        role.trace.row.s
       role.trace.row.b role.trace.row.bp role.trace.row.t htake.2
     rwa [hD] at this
-  have hpath' : Tile.Construction.Select.PrefixEffect.EffectPath (Tile.Construction.Family.Select.evenData (Tile.Construction.Seed.MacroSeedLane.sideIdx d))
+  have hpath' : Tile.Construction.Select.PrefixEffect.EffectPath
+      (Tile.Construction.Family.Select.evenData (Tile.Construction.Seed.MacroSeedLane.sideIdx d))
       Tile.Construction.Select.PrefixEffect.namedTakeB 3 (role.word.bits.take role.column.val)
       role.trace.writtenPrefix events role.trace.row.s := by
     rw [role.trace.source_eq]; exact hev
   have hc := (Tile.Construction.Take.PrimeRecognition.canonical_current_iff_named code hcode d
-    (Tile.Construction.Model.Scale.widths code.tiles.length).1 role.word.bits p s hEnc role.column.val role.trace.row hr
+    (Tile.Construction.Model.Scale.widths code.tiles.length).1 role.word.bits p s hEnc
+        role.column.val role.trace.row hr
     hbit hk role.trace.writtenPrefix events hpath').mpr htake.2
   -- the TAKE's own site `k` bounds `j`
-  obtain ⟨k, hkc, hlen, -⟩ := Tile.Construction.Select.Take.encodes_take_candidate code hcode _ _ p s d hEnc
+  obtain ⟨k, hkc, hlen, -⟩ := Tile.Construction.Select.Take.encodes_take_candidate code hcode _ _ p
+      s d hEnc
     _ _ _ hc
   have hcol : role.column.val = Tile.Construction.Select.Sites.siteBit code.tiles.length
       (Tile.Construction.Model.Scale.widths code.tiles.length).1 k := by
@@ -263,7 +277,8 @@ theorem takeSitesPassed : Tile.Construction.Take.Decode.TakeSitesPassed code hco
   obtain ⟨dig, cb, probe, hfr, hw, -, hsel⟩ := hc
   generalize hI : role.word.bits.take role.column.val ++ [role.trace.row.b] = I at hsel
   generalize hO : role.trace.writtenPrefix ++ [role.trace.row.bp] = O at hsel
-  generalize hE : events ++ [Tile.Construction.Select.PrefixEffect.namedTakeB role.trace.row.s role.trace.row.b
+  generalize hE : events ++ [Tile.Construction.Select.PrefixEffect.namedTakeB role.trace.row.s
+      role.trace.row.b
     role.trace.row.bp role.trace.row.t] = E at hsel
   cases hsel with
   | header inp out ev tail =>

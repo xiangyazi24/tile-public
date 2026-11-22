@@ -13,8 +13,8 @@ Every face label of every tile of the F0 TDN component
 decision fork and the keyed return route) is `Tile.Construction.Family.FChain.Stem`, on every face.
 
 The structural walk is that of `Tile.Construction.Family.OwnedFamFTdn` (layers of
-`Tile.Construction.Family.AlphabetPresenter.NP.FLCTdn`); only the leaf predicate changes.  The pass-twelve
-launch literal `c43-r1-north[north17[base,lo[o,o:kQ6SER.HEAD,3]]]` has the root
+`Tile.Construction.Family.AlphabetPresenter.NP.FLCTdn`); only the leaf predicate changes.  The
+pass-twelve launch literal `c43-r1-north[north17[base,lo[o,o:kQ6SER.HEAD,3]]]` has the root
 `c43-r1-north[`, separated from every CHAIN head.
 
 No `sorry`, `axiom` or `native_decide`; no stock or generated table is inspected.
@@ -73,11 +73,13 @@ theorem ite_TS {c : Prop} [Decidable c] {a b : PhysicalTile 3 String}
 
 /-- The generic serial route tile: faces are the incoming label, an edge label,
 or the final port label. -/
-theorem serialTile_TS (xs : List Tile.Construction.Passes.Tdm.RouteFamily.Pt) (producer : Tile.Construction.Passes.Tdm.RouteFamily.Pt) (incoming : String)
+theorem serialTile_TS (xs : List Tile.Construction.Passes.Tdm.RouteFamily.Pt)
+    (producer : Tile.Construction.Passes.Tdm.RouteFamily.Pt) (incoming : String)
     (edge : Nat → String) (finalPort : Option (Direction 3 × String))
     (i : Fin xs.length) (hin : Stem incoming) (hedge : ∀ n, Stem (edge n))
     (hfin : ∀ d g, finalPort = some (d, g) → Stem g) :
-    TS (Tile.Construction.Passes.Tdm.RouteFamily.serialTile xs producer incoming edge finalPort i) := by
+    TS (Tile.Construction.Passes.Tdm.RouteFamily.serialTile xs producer incoming edge finalPort
+        i) := by
   intro e l h
   simp only [Tile.Construction.Passes.Tdm.RouteFamily.serialTile] at h
   split at h
@@ -110,7 +112,8 @@ macro "fc_tdn_fold" ht:ident : tactic =>
 
 theorem lo_stem (j : Pass) (p : Parity) (k : Nat) : Stem (lo j p k) := by
   obtain ⟨t, ht⟩ := passName_root j
-  cases p <;> (dsimp only [Tile.Construction.Passes.Tdn.Core.lo, northBase, stateName]; fc_tdn_fold ht)
+  cases p <;> (dsimp only [Tile.Construction.Passes.Tdn.Core.lo, northBase, stateName]; fc_tdn_fold
+                  ht)
 
 theorem shear_stem (crossed : String) (k : Nat) : Stem (shearSpelling crossed k) := by
   unfold shearSpelling; fc_np_stem_tac
@@ -156,10 +159,12 @@ theorem nextLaunch_stem (j : Pass) (p : Parity) : Stem (nextLaunch j p) := by
 theorem baseLab_stem (family : String) (j : Pass) (p : Parity) (fields : List String)
     (he : Pre ("c43-r1-north[north17[base," ++ family ++ "[e"))
     (ho : Pre ("c43-r1-north[north17[base," ++ family ++ "[o,o:kT")) :
-    Stem (Tile.Construction.Passes.Tdn.Station.baseLab family (parityName p :: stateName j p :: fields)) := by
+    Stem (Tile.Construction.Passes.Tdn.Station.baseLab family
+        (parityName p :: stateName j p :: fields)) := by
   obtain ⟨r, hr⟩ := intercalate_head2 (parityName p) (stateName j p) fields
   obtain ⟨t, ht⟩ := passName_root j
-  unfold Tile.Construction.Passes.Tdn.Station.baseLab northBase Tile.Construction.Passes.Tdn.Station.rawLab
+  unfold Tile.Construction.Passes.Tdn.Station.baseLab northBase
+      Tile.Construction.Passes.Tdn.Station.rawLab
   rw [hr]
   cases p
   · have h := (Stem.lit he).append ("," ++ stateName j false ++ r ++ "]" ++ "]]")
@@ -168,7 +173,8 @@ theorem baseLab_stem (family : String) (j : Pass) (p : Parity) (fields : List St
       String.append_assoc] using h
   · have h := (Stem.lit ho).append (t ++ r ++ "]" ++ "]]")
     have e : ("[o,o:kT" : String) = "[" ++ ("o" ++ ("," ++ ("o" ++ (":k" ++ "T")))) := by decide
-    simpa only [Tile.Construction.Passes.Tdn.Core.parityName, Tile.Construction.Passes.Tdn.Core.stateName, ht, ↓reduceIte, e,
+    simpa only [Tile.Construction.Passes.Tdn.Core.parityName,
+        Tile.Construction.Passes.Tdn.Core.stateName, ht, ↓reduceIte, e,
       String.append_assoc] using h
 
 theorem localLab_stem (j : Pass) (p : Parity) (family : String) (fields : List String)
@@ -382,7 +388,8 @@ theorem nativeStation_TS (j : Pass) (p : Parity) (b : Bool) :
       | (apply patchLo3_TS; fc_np_ts_tac)
 
 open Tile.Construction.Passes.Tdn.Station in
-theorem outerBaseMove_TS (j : Pass) (p : Parity) (b : Bool) (m : Tile.Construction.Passes.Tdm.North.Move)
+theorem outerBaseMove_TS (j : Pass) (p : Parity) (b : Bool)
+    (m : Tile.Construction.Passes.Tdm.North.Move)
     (h : TS m.2) : TS (outerBaseMove j p b m).2 := by
   unfold outerBaseMove
   dsimp only
@@ -403,7 +410,8 @@ theorem stationBridge_TS (i : Tile.Construction.Passes.Tdn.Station.stationBridge
     TS (Tile.Construction.Passes.Tdn.Station.stationBridgeFamily.gen i) := by
   change TS (Tile.Construction.Passes.Tdn.Station.bridgeTile i.1.1.1 i.1.1.2 i.1.2 i.2.1 i.2.2)
   unfold Tile.Construction.Passes.Tdn.Station.bridgeTile
-  split <;> split <;> simp only [Tile.Construction.Passes.Tdn.Station.shearBridgeTile] <;> fc_np_ts_tac
+  split <;> split <;> simp only
+                          [Tile.Construction.Passes.Tdn.Station.shearBridgeTile] <;> fc_np_ts_tac
 
 /-! ## Guide and fork -/
 
@@ -500,7 +508,8 @@ theorem component_stock_TS :
   rw [Tile.Construction.Family.F0Tdn.component_stock] at ht
   simp only [Finset.mem_union] at ht
   rcases ht with ((hs | hg) | hf) | hr
-  · rw [Tile.Construction.Passes.Tdn.Station.shearedStationFamily, Tile.Construction.Family.Family.stock_union,
+  · rw [Tile.Construction.Passes.Tdn.Station.shearedStationFamily,
+      Tile.Construction.Family.Family.stock_union,
       Finset.mem_union] at hs
     rcases hs with hb | hb
     · exact stock_TS_of_gen stationBase_TS t hb

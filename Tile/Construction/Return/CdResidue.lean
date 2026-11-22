@@ -12,8 +12,9 @@ public import Tile.Construction.Return.CdCoherence
 /-!
 # The C′/D′ residue and the B_GATE launch
 
-`Tile.Construction.Return.CdNativeJ.cd_select_seam` consumes `CdResidue` (the C′/D′ readers, the C′/D′ cells vacant,
-SELECT's positional clauses) and `GateJ` (the B_GATE tile's faces).  This file reduces both.
+`Tile.Construction.Return.CdNativeJ.cd_select_seam` consumes `CdResidue` (the C′/D′ readers, the
+C′/D′ cells vacant, SELECT's positional clauses) and `GateJ` (the B_GATE tile's faces).  This file
+reduces both.
 
 ## 1. Who writes the C′/D′ readers (source)
 
@@ -46,9 +47,9 @@ The zone facts this needs (for the zone table):
 
 ## 3. The B_GATE faces (`gateJ_of_fibre`)
 
-`key_blank`: every face of the installed side gate `Tile.Construction.Frames.FrozenBgateSides.key s frame` other than
-the turned `+y` input and `+z` is blank (the source gate row carries nothing on `±x`, `-y`, `-z`);
-so `GateJ.blank` holds structurally.  The launch: `key` carries
+`key_blank`: every face of the installed side gate `Tile.Construction.Frames.FrozenBgateSides.key s
+frame` other than the turned `+y` input and `+z` is blank (the source gate row carries nothing on
+`±x`, `-y`, `-z`); so `GateJ.blank` holds structurally.  The launch: `key` carries
 `label tf (bfLaunch tf)` on `+z`, `tf = s + frame`; with the carried `LaunchFibre` (the
 installed inventory's fibre of that label on `-z` is SELECT's first tile, the analogue of
 `GateFibre`) `GateJ` holds.
@@ -78,7 +79,8 @@ open Tile.ATAM.R5Service (Macro)
 section Native
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
-  (D : R5CodeData Tile.Construction.Platform.TileNumbering.platform Tile.Construction.Platform.TileNumbering.tileIndex code
+  (D : R5CodeData Tile.Construction.Platform.TileNumbering.platform
+      Tile.Construction.Platform.TileNumbering.tileIndex code
     hcode)
 
 /-! ## 3. The B_GATE faces -/

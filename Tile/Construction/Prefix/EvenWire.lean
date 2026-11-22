@@ -8,11 +8,11 @@ import Tile.Construction.Prefix.ProbeTailRouteChainReceiver
 /-!
 # The even splice as a respelling of the typed CHAIN wires
 
-The even working reset and periodic return of `Tile.Construction.Prefix.Stitch` have exactly the geometry of
-the odd ones: the reset phases share `Tile.Construction.Prefix.Stitch.points`, `producer` and
-`finalDirection`, and the return uses the same typed faces with `spellEven`.  So each of their
-source tiles is the typed CHAIN tile `Tile.Construction.Prefix.ProbeTailRouteChainTyped.TW` spelled by the even map
-`spellE` (`reset_eq`, `fork_eq`, `ret_eq`).
+The even working reset and periodic return of `Tile.Construction.Prefix.Stitch` have exactly the
+geometry of the odd ones: the reset phases share `Tile.Construction.Prefix.Stitch.points`,
+`producer` and `finalDirection`, and the return uses the same typed faces with `spellEven`.  So each
+of their source tiles is the typed CHAIN tile `Tile.Construction.Prefix.ProbeTailRouteChainTyped.TW`
+spelled by the even map `spellE` (`reset_eq`, `fork_eq`, `ret_eq`).
 
 * `spellE_injective`: the even spelling of the wires is injective (closed prefix per tag, then
   the decimal parameter, as `Tile.Construction.Prefix.ProbeTailRouteChainWire.spellW_injective`);
@@ -30,11 +30,14 @@ set_option linter.constructorNameAsVariable false
 namespace Tile.Construction.Prefix.EvenWire
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace
-open Tile.Construction.Prefix.ProbeTailRouteChainWire (W spellW Tag tag num ofTag ofTag_tag num_inj Incomparable
+open Tile.Construction.Prefix.ProbeTailRouteChainWire
+    (W spellW Tag tag num ofTag ofTag_tag num_inj Incomparable
   prefix_cases preT)
-open Tile.Construction.Prefix.ProbeTailRouteChainTyped (ioT ioOut ioT_cases TW inF inW outs firstW finalW rInF rInW
+open Tile.Construction.Prefix.ProbeTailRouteChainTyped
+    (ioT ioOut ioT_cases TW inF inW outs firstW finalW rInF rInW
   rOutF rOutW rPrev retW retInF retInW retOuts)
-open Tile.Construction.Prefix.ProbeTailRouteChainReceiver (Node recv nodeInF output_target recv_inW direction_ne_opposite)
+open Tile.Construction.Prefix.ProbeTailRouteChainReceiver
+    (Node recv nodeInF output_target recv_inW direction_ne_opposite)
 open Tile.Construction.Prefix.Stitch (ResetPhase points)
 
 /-! ## 1. The even spelling -/
@@ -90,7 +93,8 @@ def restE : W → String
 theorem spellE_eq (w : W) : spellE w = preE (tag w) ++ restE w := by
   cases w with
   | rEdge p k =>
-      show Tile.Construction.Prefix.Stitch.edge p k = ("c43-r1-Q6SER-working-reset-even[" ++ "c43-r1-edge[" ++
+      show Tile.Construction.Prefix.Stitch.edge p k = ("c43-r1-Q6SER-working-reset-even[" ++
+          "c43-r1-edge[" ++
         Tile.Construction.Prefix.Stitch.edgeStem p ++ ",") ++ (toString k ++ "]" ++ "]")
       unfold Tile.Construction.Prefix.Stitch.edge Tile.Construction.Prefix.Stitch.namespaceReset
       simp only [String.append_assoc]
@@ -113,7 +117,8 @@ theorem spellE_eq (w : W) : spellE w = preE (tag w) ++ restE w := by
       unfold Tile.Construction.Prefix.Return.lab
       simp only [String.append_assoc]
   | sEdge p i =>
-      show Tile.Construction.Prefix.SealLN.oddNamespace _ = ("c43-r1-Q6SEAL-odd[" ++ "c43-r1-edge[Q6SEAL," ++
+      show Tile.Construction.Prefix.SealLN.oddNamespace _ =
+          ("c43-r1-Q6SEAL-odd[" ++ "c43-r1-edge[Q6SEAL," ++
         Tile.Construction.Prefix.SealLN.phaseName p ++ ",") ++ (toString i ++ "]" ++ "]")
       unfold Tile.Construction.Prefix.SealLN.oddNamespace
       simp only [String.append_assoc]
@@ -176,10 +181,12 @@ theorem spellE_retW (p : Tile.Construction.Prefix.Return.Port) :
     spellE (retW p) = Tile.Construction.Prefix.Return.spellEven p := by cases p <;> rfl
 
 theorem producer_eq (p : ResetPhase) :
-    Tile.Construction.Prefix.Stitch.producer p = Tile.Construction.Prefix.WorkingReset.producer p := by cases p <;> rfl
+    Tile.Construction.Prefix.Stitch.producer p = Tile.Construction.Prefix.WorkingReset.producer
+        p := by cases p <;> rfl
 
 theorem finalDirection_eq (p : ResetPhase) :
-    Tile.Construction.Prefix.Stitch.finalDirection p = Tile.Construction.Prefix.WorkingReset.finalDirection p := by
+    Tile.Construction.Prefix.Stitch.finalDirection p =
+        Tile.Construction.Prefix.WorkingReset.finalDirection p := by
   cases p <;> rfl
 
 theorem reset_eq (p : ResetPhase) (i : Fin (points p).length) :
@@ -197,27 +204,33 @@ theorem fork_eq (b : Bool) :
     Tile.Construction.Prefix.Stitch.resetFork b = spellTileE (TW (.inl (.inr b))) := by
   funext d
   cases b <;>
-    simp only [Tile.Construction.Prefix.Stitch.resetFork, spellTileE, TW, inF, inW, outs, ioT, ioOut,
+    simp only [Tile.Construction.Prefix.Stitch.resetFork, spellTileE, TW, inF, inW, outs, ioT,
+        ioOut,
       Bool.false_eq_true, ↓reduceIte] <;> split_ifs <;> simp_all <;> rfl
 
 theorem ret_eq (r : Tile.Construction.Prefix.Return.Role) :
     Tile.Construction.Prefix.Return.evenFaces r = spellTileE (TW (.inr (.inl r))) := by
   funext e
-  show (Tile.Construction.Prefix.Return.typedFaces r e).map Tile.Construction.Prefix.Return.spellEven = _
-  simp only [spellTileE, TW, inF, inW, outs, ← Tile.Construction.Prefix.ProbeTailRouteChainTyped.ret_typed_eq,
+  show (Tile.Construction.Prefix.Return.typedFaces r e).map
+      Tile.Construction.Prefix.Return.spellEven = _
+  simp only
+      [spellTileE, TW, inF, inW,
+      outs, ← Tile.Construction.Prefix.ProbeTailRouteChainTyped.ret_typed_eq,
     Option.map_map]
   congr 1
   funext p
   exact (spellE_retW p).symm
 
 /-- The typed CHAIN role of a respelled stitch role (`none` for the cap re-entry). -/
-def toChain : Tile.Construction.Prefix.Stitch.StitchRole → Option Tile.Construction.Passes.Lift.ChainStock.Role
+def toChain : Tile.Construction.Prefix.Stitch.StitchRole →
+    Option Tile.Construction.Passes.Lift.ChainStock.Role
   | .workingReset p i => some (.inl (.inl ⟨p, i⟩))
   | .resetFork b => some (.inl (.inr b))
   | .periodicReturn r => some (.inr (.inl r))
   | .capReentry => none
 
-theorem faces_eq (r : Tile.Construction.Prefix.Stitch.StitchRole) (c : Tile.Construction.Passes.Lift.ChainStock.Role)
+theorem faces_eq (r : Tile.Construction.Prefix.Stitch.StitchRole)
+    (c : Tile.Construction.Passes.Lift.ChainStock.Role)
     (h : toChain r = some c) : Tile.Construction.Prefix.Stitch.faces r = spellTileE (TW c) := by
   cases r with
   | workingReset p i => cases h; exact reset_eq p i
@@ -228,7 +241,8 @@ theorem faces_eq (r : Tile.Construction.Prefix.Stitch.StitchRole) (c : Tile.Cons
 /-! ## 3. Receivers -/
 
 /-- **A respelled role carrying an output wire on the opposite face is its odd receiver.** -/
-theorem typed_recv {c c' : Tile.Construction.Passes.Lift.ChainStock.Role} {o : Direction 3} {w : W} {q : Node}
+theorem typed_recv {c c' : Tile.Construction.Passes.Lift.ChainStock.Role} {o : Direction 3} {w : W}
+    {q : Node}
     (hout : (o, w) ∈ outs c) (hrecv : recv w = some q)
     (hface : spellTileE (TW c') o.opposite = some (spellE w)) : q = .role c' := by
   obtain ⟨w', hw', hspell⟩ := Option.map_eq_some_iff.mp hface
@@ -260,7 +274,8 @@ theorem spellE_ne_cap14 (w : W) : spellE w ≠ cap14 := by
 /-- The cap re-entry's faces. -/
 theorem capReentry_some {d : Direction 3} {l : String}
     (h : Tile.Construction.Prefix.Stitch.capReentry d = some l) :
-    (d = Tile.Construction.Prefix.Return.xp ∧ l = spellE .toQ0) ∨ (d = Tile.Construction.Prefix.Return.zm ∧ l = cap14) := by
+    (d = Tile.Construction.Prefix.Return.xp ∧ l = spellE .toQ0) ∨
+        (d = Tile.Construction.Prefix.Return.zm ∧ l = cap14) := by
   unfold Tile.Construction.Prefix.Stitch.capReentry at h
   split_ifs at h with h1 h2
   · exact Or.inl ⟨h1, (Option.some.inj h).symm⟩

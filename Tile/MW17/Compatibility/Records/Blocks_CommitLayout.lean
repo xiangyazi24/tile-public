@@ -35,9 +35,12 @@ structure mw17Literal_CommitLayout
 def mw17Literal_CommitLayout_equiv
     (simulatorDim : ℕ) (scale : ℕ+) (SimulatorTile : Type*)
     [DecidableEq SimulatorTile] (width : ℕ) :
-    Tile.Blocks.mw17Literal_CommitLayout simulatorDim scale SimulatorTile width ≃ Tile.Blocks.CommitLayout simulatorDim scale SimulatorTile width where
-  toFun x := ⟨x.bitCell, x.bitCell_injective, x.bitTile, x.bitTile_injective, x.sealCell, x.sealTiles, x.sealTiles_nonempty⟩
-  invFun x := ⟨x.bitCell, x.bitCell_injective, x.bitTile, x.bitTile_injective, x.sealCell, x.sealTiles, x.sealTiles_nonempty⟩
+    Tile.Blocks.mw17Literal_CommitLayout simulatorDim scale SimulatorTile width ≃
+        Tile.Blocks.CommitLayout simulatorDim scale SimulatorTile width where
+  toFun x := ⟨x.bitCell, x.bitCell_injective, x.bitTile, x.bitTile_injective, x.sealCell,
+      x.sealTiles, x.sealTiles_nonempty⟩
+  invFun x := ⟨x.bitCell, x.bitCell_injective, x.bitTile, x.bitTile_injective, x.sealCell,
+      x.sealTiles, x.sealTiles_nonempty⟩
   left_inv x := by cases x; rfl
   right_inv x := by cases x; rfl
 
@@ -47,7 +50,8 @@ end Tile.Blocks
 namespace MW17.Compatibility.Records.Blocks_CommitLayout
 open MW17.Compatibility
 universe receipt_u0
-run_cmd assertLiteralRecordMetadata ``Tile.Blocks.mw17Literal_CommitLayout ``Tile.Blocks.CommitLayout
+run_cmd assertLiteralRecordMetadata ``Tile.Blocks.mw17Literal_CommitLayout
+            ``Tile.Blocks.CommitLayout
 
 theorem literal_carrier_type :
     (literal_const_type% @Tile.Blocks.CommitLayout.{receipt_u0}) =

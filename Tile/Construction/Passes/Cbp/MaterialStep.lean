@@ -11,14 +11,16 @@ import Tile.Construction.Tower.FrozenBirth
 /-!
 # The prior-relative material step
 
-Review the source analysis §6.3 (`MaterialStep'`) and the source analysis §4.  `Tile.Construction.Tower.BirthStep.MaterialStep` asks, for a
-candidate registration `reg` of the next occurrence `c` of a corrected tower (with `EdgeData`
-and the prior SELECT root binding), a `MaterialPrior` at every stage of `reg.source`.
+Review the source analysis §6.3 (`MaterialStep'`) and the source analysis §4.
+`Tile.Construction.Tower.BirthStep.MaterialStep` asks, for a candidate registration `reg` of the
+next occurrence `c` of a corrected tower (with `EdgeData` and the prior SELECT root binding), a
+`MaterialPrior` at every stage of `reg.source`.
 
 * **Decorations** (`earlierPrior_of_seen`): every recipe writer and auxiliary is stage-local or
   outgoing (`recipe_sources`, from the recipe constructor fields), so its decoration is `.same`
   or the advanced Commit of the proved setting-B sender output
-  (`Tile.Construction.Tower.Ancestry.senderCommitB`, `Tile.Construction.Tower.AdvanceCommit.advanceCommit`).
+  (`Tile.Construction.Tower.Ancestry.senderCommitB`,
+  `Tile.Construction.Tower.AdvanceCommit.advanceCommit`).
 * **Entries** (`material_at_entry`): at a stage entry the material is built from a
   `SourceCover` of every need (an actual `Recipe` with every named source registered earlier).
 * **Non-entries** (`materialPrior_mono`, `nonentry_stage`): the material of the actual raw
@@ -37,18 +39,26 @@ set_option autoImplicit false
 namespace Tile.Construction.Passes.Cbp.MaterialStep
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep Tile.Construction.Prefix.DecoderWitness
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Prefix.DecoderWitness
 open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
 open Tile.Construction.Passes.Out.OutgoingSource (EntryRef)
 
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
@@ -84,12 +94,15 @@ theorem owner_of_stage {s : AuthSource code hcode hseed} {target : Stage code}
 theorem selector_owner {final : SelectReturnRole} {s : AuthSource code hcode hseed}
     (h : SelectorWriter final s) : s.owner = final.word.sender := by
   cases s with
-  | selectStation role choice => exact congrArg Tile.Construction.Passes.Out.OutgoingSource.WordVersion.sender h.1
-  | selectReturn role choice => exact congrArg Tile.Construction.Passes.Out.OutgoingSource.WordVersion.sender h.1
+  | selectStation role choice =>
+      exact congrArg Tile.Construction.Passes.Out.OutgoingSource.WordVersion.sender h.1
+  | selectReturn role choice =>
+      exact congrArg Tile.Construction.Passes.Out.OutgoingSource.WordVersion.sender h.1
   | _ => exact (h : False).elim
 
 theorem precedes_root {root : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Root}
-    {phase : DispatchPhase root} {s : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.SourcePiece}
+    {phase : DispatchPhase root}
+        {s : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.SourcePiece}
     (h : DispatchPrecedes root phase s) : s.root = root := by
   cases phase <;> cases s <;>
     first
@@ -97,7 +110,8 @@ theorem precedes_root {root : Tile.Construction.Passes.Out.OutgoingSource.Dispat
     | exact h.1
 
 theorem fanWriter_root {root : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Root}
-    {s : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.SourcePiece} (h : FanWriter root s) : s.root = root := by
+    {s : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.SourcePiece} (h : FanWriter root s) :
+        s.root = root := by
   cases s <;>
     first
     | exact (h : False).elim
@@ -191,11 +205,13 @@ def dFirst : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.SourcePiece �
   | _ => False
 
 theorem stage_dispatch (r : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence) :
-    stage (code := code) (hcode := hcode) (hseed := hseed) (.dispatch r) = some (dStage r.source) := by
+    stage (code := code) (hcode := hcode) (hseed := hseed) (.dispatch r) =
+        some (dStage r.source) := by
   rcases r with ⟨ref, parent, source, index, choice, ce⟩
   cases source <;> rfl
 
-theorem isEntry_dispatch (r : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence) (hd : dFirst r.source)
+theorem isEntry_dispatch (r : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence)
+    (hd : dFirst r.source)
     (h0 : r.index.val = 0) :
     IsEntry (code := code) (hcode := hcode) (hseed := hseed) (.dispatch r) := by
   rcases r with ⟨ref, parent, source, index, choice, ce⟩
@@ -224,7 +240,8 @@ theorem dispatch_join_stage {a b : Tile.Construction.Passes.Out.OutgoingSource.D
   | fanReset => exact Or.inl rfl
   | fanHead => exact Or.inl rfl
 
-theorem dispatch_pending_stage {parent child : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence}
+theorem dispatch_pending_stage
+    {parent child : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence}
     (h : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.PendingRefinement parent child) :
     dStage (code := code) child.source = dStage parent.source := by
   unfold Tile.Construction.Passes.Out.OutgoingSource.Dispatch.PendingRefinement at h
@@ -238,7 +255,8 @@ theorem dispatch_pending_stage {parent child : Tile.Construction.Passes.Out.Outg
     rfl
   · exact h.elim
 
-theorem fanBranch_stage {parent child : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence}
+theorem fanBranch_stage
+    {parent child : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence}
     (h : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.FanBranch parent child) :
     dStage (code := code) child.source = dStage parent.source := by
   unfold Tile.Construction.Passes.Out.OutgoingSource.Dispatch.FanBranch at h
@@ -251,7 +269,8 @@ theorem fanBranch_stage {parent child : Tile.Construction.Passes.Out.OutgoingSou
   · exact h.elim
 
 theorem isEntry_outStation (r : Tile.Construction.Passes.Out.OutgoingSource.Occurrence)
-    {w : Tile.Construction.Passes.Out.OutgoingSource.WordVersion} {side : Fin 4} {odd : Bool} {c : Fin w.bits.length}
+    {w : Tile.Construction.Passes.Out.OutgoingSource.WordVersion} {side : Fin 4} {odd : Bool}
+        {c : Fin w.bits.length}
     {t : Tile.Construction.Passes.Out.OutgoingSource.OutColumn side odd w.bits c}
     (hs : r.source = .outStation w side odd c t) (hc : c.val = 0) (h0 : r.index.val = 0) :
     IsEntry (code := code) (hcode := hcode) (hseed := hseed) (.outgoing r) := by
@@ -259,7 +278,8 @@ theorem isEntry_outStation (r : Tile.Construction.Passes.Out.OutgoingSource.Occu
   subst hs
   exact ⟨hc, h0⟩
 
-theorem outgoingJoin_entry {parent : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence}
+theorem outgoingJoin_entry
+    {parent : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence}
     {child : Tile.Construction.Passes.Out.OutgoingSource.Occurrence}
     (h : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.OutgoingJoin parent child) :
     IsEntry (code := code) (hcode := hcode) (hseed := hseed) (.outgoing child) := by
@@ -274,7 +294,8 @@ theorem outgoing_join_context {a b : Tile.Construction.Passes.Out.OutgoingSource
     (j : Tile.Construction.Passes.Out.OutgoingSource.PieceJoin a b) : b.context = a.context := by
   cases j <;> rfl
 
-theorem outgoing_pending_context {parent child : Tile.Construction.Passes.Out.OutgoingSource.Occurrence}
+theorem outgoing_pending_context
+    {parent child : Tile.Construction.Passes.Out.OutgoingSource.Occurrence}
     (h : Tile.Construction.Passes.Out.OutgoingSource.PendingRefinement parent child) :
     child.source.context = parent.source.context := by
   unfold Tile.Construction.Passes.Out.OutgoingSource.PendingRefinement at h
@@ -286,9 +307,11 @@ theorem outgoing_pending_context {parent child : Tile.Construction.Passes.Out.Ou
     rfl
   · exact h.elim
 
-theorem select_stage_congr {w w' : Tile.Construction.Passes.Out.OutgoingSource.WordVersion} {s s' : Fin 4}
+theorem select_stage_congr {w w' : Tile.Construction.Passes.Out.OutgoingSource.WordVersion}
+    {s s' : Fin 4}
     {o o' : Bool} {f f' : Tile.Construction.Passes.Out.OutgoingSource.NativeFrame}
-    {e : f.turn = Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex s} {e' : f'.turn = Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex s'}
+    {e : f.turn = Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex s}
+        {e' : f'.turn = Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex s'}
     (hw : w = w') (hs : s = s') (ho : o = o') (hf : f = f') :
     (Stage.select (code := code) ⟨w, s, o, f, e⟩) = .select ⟨w', s', o', f', e'⟩ := by
   subst hw hs ho hf
@@ -492,7 +515,8 @@ def materialPrior_mono {p c : history.NonseedOccurrence}
     recipe := m.recipe
     realized := fun i => {
       writer := fun s hs => earlierPrior_mono hpc hprev howner ((m.realized i).writer s hs)
-      auxiliary := fun s hs => earlierPrior_mono hpc hprev howner ((m.realized i).auxiliary s hs) } }
+      auxiliary := fun s hs => earlierPrior_mono hpc hprev howner
+          ((m.realized i).auxiliary s hs) } }
 
 /-- **Non-entry stage witness.** A non-entry candidate with `EdgeData` has an earlier
 registration (its raw parent) of the same stage and owner. -/
@@ -511,8 +535,8 @@ theorem nonentry_stage (hhand : HandoffEntry code hcode hseed) {raw : RawSkeleto
     have hps := stage_step hhand he hstage hne
     exact ⟨par, hpp, hps, (owner_of_stage hps).trans (owner_of_stage hstage).symm⟩
 
-/-- **EntryRecipeCover** (OPEN, the fibre classification of entry needs, the source analysis §4.2): at a
-stage entry, every need has an actual recipe whose writer and auxiliaries are earlier
+/-- **EntryRecipeCover** (OPEN, the fibre classification of entry needs, the source analysis §4.2):
+at a stage entry, every need has an actual recipe whose writer and auxiliaries are earlier
 registered sources. -/
 def EntryRecipeCover (code : CanonicalTargetCode 2) (hcode : code.Valid)
     (hseed : code.seed.length = 1) : Prop :=
@@ -521,7 +545,8 @@ def EntryRecipeCover (code : CanonicalTargetCode 2) (hcode : code.Valid)
     (n : Nat) (T : Tower raw n) (c : history.NonseedOccurrence) (hc : history.rank c = n)
     (reg : AuthRegistration history c),
     EdgeData (raw := raw) (prevOf T c hc) reg →
-    (∀ d : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence, reg.source = .dispatch d →
+    (∀ d : Tile.Construction.Passes.Out.OutgoingSource.Dispatch.Occurrence,
+        reg.source = .dispatch d →
       SelectedRootBindingPrior (prevOf T c hc) d.source.root) →
     IsEntry reg.source →
     ∀ target, stage reg.source = some target →
@@ -547,7 +572,8 @@ theorem materialStep_of (hcover : EntryRecipeCover code hcode hseed)
 theorem birthAuthentication_of (hreg : SourceRegistration code hcode hseed)
     (hcover : EntryRecipeCover code hcode hseed) (hhand : HandoffEntry code hcode hseed) :
     BirthAuthentication code hcode hseed :=
-  Tile.Construction.Tower.OwnerStable.birthAuthentication_of_open hreg Tile.Construction.Tower.Ancestry.senderCommitB
+  Tile.Construction.Tower.OwnerStable.birthAuthentication_of_open hreg
+      Tile.Construction.Tower.Ancestry.senderCommitB
     (materialStep_of hcover hhand)
 
 /-- **`FrozenFiniteBirth`** (RX's `relative_extension` contract) from the same three items. -/
@@ -555,7 +581,8 @@ theorem frozenFiniteBirth_of' (hreg : SourceRegistration code hcode hseed)
     (hcover : EntryRecipeCover code hcode hseed) (hhand : HandoffEntry code hcode hseed)
     (clean : CleanAndRootOwnership code hcode hseed) :
     Tile.Construction.Tower.FrozenBirthContract.FrozenFiniteBirth code hcode hseed clean :=
-  Tile.Construction.Tower.FrozenBirth.frozenFiniteBirth_of hreg Tile.Construction.Tower.Ancestry.senderCommitB
+  Tile.Construction.Tower.FrozenBirth.frozenFiniteBirth_of hreg
+      Tile.Construction.Tower.Ancestry.senderCommitB
     (materialStep_of hcover hhand) clean
 
 end

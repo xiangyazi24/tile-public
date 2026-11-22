@@ -15,8 +15,8 @@ import Mathlib.Tactic.Ring
 # Real-plane curve operations and the selected oblique ray
 
 Compiled 2026-11-10 (stage realplane, mw17-sync-check): 32 theorems, axioms propext,
-Classical.choice, Quot.sound. MRW20 section 2.5.2 uses an arbitrary real interval, not the normalized
-[0,1] clock of Printed.printedConcat. The translation of the second curve
+Classical.choice, Quot.sound. MRW20 section 2.5.2 uses an arbitrary real interval, not the
+normalized [0,1] clock of Printed.printedConcat. The translation of the second curve
 is exactly t ↦ t + (c - b). Reversal is t ↦ -t on the negated interval.
 
 The oblique ray is expressed at the ordinary real tile-coordinate scale.

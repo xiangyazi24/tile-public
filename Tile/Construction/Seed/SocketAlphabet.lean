@@ -15,8 +15,8 @@ aimed back at the source that opened it.  `a62_stock_receiver` is the whole
 point of the design: inside this inventory, showing the socket of `e.opposite`
 on face `e` identifies the tile as that one cap and nothing else.
 
-This used to live inside `archive/pre-prune-20261102:Tile/Construction/Seed/ContainedGrowth.lean`, downstream
-of the whole §4 seed geometry.  It is split out here, with the same names in
+This used to live inside `archive/pre-prune-20261102:Tile/Construction/Seed/ContainedGrowth.lean`,
+downstream of the whole §4 seed geometry.  It is split out here, with the same names in
 the same namespace, because the alphabet itself depends on nothing but the
 direction type, while `Tile/Construction/Platform/Spec.lean` -- which sits far
 upstream of the geometry -- has to be able to name it.  That is the import edge

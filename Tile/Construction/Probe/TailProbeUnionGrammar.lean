@@ -86,13 +86,16 @@ theorem spell_eq_probe_cases (r : Port) (l : Label)
   cases r with
   | continueIn p =>
       exact Or.inl ⟨p, rfl,
-        (Tile.Construction.Prefix.ProbeTailSpellReflect.labelSpell_injective ((continue_alias p).symm.trans h)).symm⟩
+        (Tile.Construction.Prefix.ProbeTailSpellReflect.labelSpell_injective
+            ((continue_alias p).symm.trans h)).symm⟩
   | terminalIn p =>
       exact Or.inr (Or.inl ⟨p, rfl,
-        (Tile.Construction.Prefix.ProbeTailSpellReflect.labelSpell_injective ((terminal_alias p).symm.trans h)).symm⟩)
+        (Tile.Construction.Prefix.ProbeTailSpellReflect.labelSpell_injective
+            ((terminal_alias p).symm.trans h)).symm⟩)
   | launch p =>
       exact Or.inr (Or.inr ⟨p, rfl,
-        (Tile.Construction.Prefix.ProbeTailSpellReflect.labelSpell_injective ((launch_alias p).symm.trans h)).symm⟩)
+        (Tile.Construction.Prefix.ProbeTailSpellReflect.labelSpell_injective
+            ((launch_alias p).symm.trans h)).symm⟩)
   | _ => cases l <;> simp [resetClass, probeClass] at hk
 
 end Tile.Construction.Probe.TailProbeUnionGrammar

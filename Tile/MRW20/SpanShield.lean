@@ -124,12 +124,14 @@ theorem flip_glueVisible_north {a : ℕ} (h : GlueVisible S P a north) :
   have := glueVisible_map vflip h
   rwa [vflip_dir_north] at this
 
-theorem flip_gluePoints_east {a : ℕ} (h : GluePoints P a east) : GluePoints (vflip.path P : TypedPath 2 (vflip.system S).glue.interactionLaw) a east := by
+theorem flip_gluePoints_east {a : ℕ} (h : GluePoints P a east) :
+    GluePoints (vflip.path P : TypedPath 2 (vflip.system S).glue.interactionLaw) a east := by
   have := gluePoints_map vflip h
   rwa [vflip_dir_east] at this
 
 theorem flip_pathPos (a : ℕ) (i : Fin 2) :
-    pathPos (vflip.path P : TypedPath 2 (vflip.system S).glue.interactionLaw) a i = if i = 0 then pathPos P a 0 else -pathPos P a 1 := by
+    pathPos (vflip.path P : TypedPath 2 (vflip.system S).glue.interactionLaw) a i = if i =
+        0 then pathPos P a 0 else -pathPos P a 1 := by
   rw [pathPos_sys]
   fin_cases i
   · show vflip.pos (pathPos P a) 0 = pathPos P a 0
@@ -138,7 +140,8 @@ theorem flip_pathPos (a : ℕ) (i : Fin 2) :
     exact vflip_pos_one _
 
 /-- The vertical mirror maps a down span `(s, n)` to the up span `(n, s)`. -/
-theorem flip_isSpan {s n : ℕ} (h : IsSpan S P s n) : IsSpan (vflip.system S) (vflip.path P) n s := by
+theorem flip_isSpan {s n : ℕ} (h : IsSpan S P s n) :
+    IsSpan (vflip.system S) (vflip.path P) n s := by
   refine ⟨flip_glueVisible_north h.2.1, flip_glueVisible_south h.1, ?_⟩
   have := h.2.2
   simp only [glueMid, scale4Midpoint] at this ⊢
@@ -146,9 +149,12 @@ theorem flip_isSpan {s n : ℕ} (h : IsSpan S P s n) : IsSpan (vflip.system S) (
   simp only [Fin.isValue, ↓reduceIte]
   omega
 
-theorem flip_lastUniqueEast (h : LastUniqueEast S P) : LastUniqueEast (vflip.system S) (vflip.path P) := by
-  have hlast : (vflip.path P : TypedPath 2 (vflip.system S).glue.interactionLaw).last.1 0 = P.last.1 0 := by
-    rw [show (vflip.path P : TypedPath 2 (vflip.system S).glue.interactionLaw).last = vflip.node P.last from LatticeSymmetry.path_last vflip P]
+theorem flip_lastUniqueEast (h : LastUniqueEast S P) :
+    LastUniqueEast (vflip.system S) (vflip.path P) := by
+  have hlast : (vflip.path P : TypedPath 2 (vflip.system S).glue.interactionLaw).last.1 0 =
+      P.last.1 0 := by
+    rw [show (vflip.path P : TypedPath 2 (vflip.system S).glue.interactionLaw).last =
+        vflip.node P.last from LatticeSymmetry.path_last vflip P]
     exact vflip_pos_zero _
   refine ⟨fun q hq => ?_, fun a ha => ?_⟩
   · rw [show (vflip.system S).seed.support = vflip.pos '' S.seed.support from

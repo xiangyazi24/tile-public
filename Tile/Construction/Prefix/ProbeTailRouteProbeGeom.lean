@@ -13,11 +13,12 @@ public import Tile.Construction.Prefix.ProbeStation
 /-!
 # Geometry of the PROBE station polylines (P5T, step 4)
 
-The typed PROBE station `Tile.Construction.Prefix.ProbeStation.stationPiece p s b` has two source polylines
-whose tiles are given by `toward`: the return path (`Tile.Construction.Prefix.ProbeNativeReturn`, one of
-four point lists, chosen by the parity `p` and the written bit `w`) and the guide
-(`Tile.Construction.Prefix.ProbeGuide`, one list).  This module reads them at natural-number indices and
-proves, as closed checks on these source point lists (no state, label or stock occurs):
+The typed PROBE station `Tile.Construction.Prefix.ProbeStation.stationPiece p s b` has two source
+polylines whose tiles are given by `toward`: the return path
+(`Tile.Construction.Prefix.ProbeNativeReturn`, one of four point lists, chosen by the parity `p` and
+the written bit `w`) and the guide (`Tile.Construction.Prefix.ProbeGuide`, one list).  This module
+reads them at natural-number indices and proves, as closed checks on these source point lists (no
+state, label or stock occurs):
 
 * the input face of each return / guide tile differs from its output face, and the input face of
   the next tile is the opposite of the output face (`ret_in_ne_out`, `ret_in_succ`,

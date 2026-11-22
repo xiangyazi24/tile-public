@@ -10,14 +10,14 @@ import Tile.Construction.Invariant.StationCell
 /-!
 # The BEFORE-state chronology of the first-decode cases
 
-`docs/r5-m1m2-proof.md` §3.3 and an earlier draft FIRST-DECODE §2: every occupied in-range prime TAKE
-has its claim and every earlier advertised station already occupied.  This file discharges
+`docs/r5-m1m2-proof.md` §3.3 and an earlier draft FIRST-DECODE §2: every occupied in-range prime
+TAKE has its claim and every earlier advertised station already occupied.  This file discharges
 the hypotheses `SeedCentreFresh` and `TakeLastPositionalAt before` of
 `Tile.Construction.Invariant.FirstDecodeLocal.first_decode_of_event` from
 
 * an authenticated ancestry of a history of the AFTER state and a valid orientation
-  certificate (`Tile.Construction.Invariant.ParentPresent.ancestor_present_producible` carries ancestors into the
-  BEFORE state);
+  certificate (`Tile.Construction.Invariant.ParentPresent.ancestor_present_producible` carries
+  ancestors into the BEFORE state);
 * the classification statements of lane C: `TakeClassification`, `NoSeedCentreBirth` and
   `SeedNoTakePrime` (named hypotheses until `Tile.Construction.Take.Classification.lean` lands);
 * `SiteBitsZero`, for the receivers of the history: the Q6-normalized word reads `0` at
@@ -41,7 +41,9 @@ namespace Tile.Construction.Invariant.FirstDecodeChronology
 open Tile.ATAM Tile.Geometry Tile.Simulation
 open Tile.Construction.Native.CommitDecoder
 open Tile.Construction.Native.CommitLegal
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Invariant.ParentPresent Tile.Construction.Invariant.SourceAncestry Tile.Construction.Invariant.FirstDecodeLocal
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Invariant.ParentPresent Tile.Construction.Invariant.SourceAncestry
+open Tile.Construction.Invariant.FirstDecodeLocal
 open Tile.Construction.Passes.Out.OutgoingSource.PaperStatic
 
 /-- **(C) The native seed has no prime TAKE tile.** -/
@@ -55,7 +57,8 @@ def SeedNoTakePrime (code : CanonicalTargetCode 2) (hcode : code.Valid)
 advertised site bit. -/
 def SiteBitsZero {code : CanonicalTargetCode 2} (context : ReceiverContext code) : Prop :=
   ∀ j, j < Tile.Construction.Select.Sites.siteCount code.tiles.length →
-    ∀ h : Tile.Construction.Select.Sites.siteBit code.tiles.length (Tile.Construction.Model.Scale.widths code.tiles.length).1 j <
+    ∀ h : Tile.Construction.Select.Sites.siteBit code.tiles.length
+        (Tile.Construction.Model.Scale.widths code.tiles.length).1 j <
         context.selectWord.bits.length,
       context.selectWord.bits[Tile.Construction.Select.Sites.siteBit code.tiles.length
         (Tile.Construction.Model.Scale.widths code.tiles.length).1 j]'h = false
@@ -73,18 +76,21 @@ theorem q6Run_length (state : Tile.Construction.Prefix.State.State) (v : List Bo
 
 /-- The receiver's original input has the native word length. -/
 theorem original_length {code : CanonicalTargetCode 2} (context : ReceiverContext code) :
-    context.original.bits.length = Tile.Construction.Model.Scale.wordLengthR5 code.tiles.length := by
+    context.original.bits.length = Tile.Construction.Model.Scale.wordLengthR5
+        code.tiles.length := by
   rw [context.word_eq]
   have h := context.fields.full_length
   change context.fields.word.length = _ at h
   rw [h]
-  have hC : receiverC code.tiles.length = Tile.Construction.Model.PayloadScale.r5C code.tiles.length := by
+  have hC : receiverC code.tiles.length = Tile.Construction.Model.PayloadScale.r5C
+      code.tiles.length := by
     unfold receiverC; rfl
   rw [hC]
   exact Tile.Construction.Model.PayloadScale.r5C_add_two code.tiles.length
 
 theorem selectWord_length {code : CanonicalTargetCode 2} (context : ReceiverContext code) :
-    context.selectWord.bits.length = Tile.Construction.Model.Scale.wordLengthR5 code.tiles.length := by
+    context.selectWord.bits.length = Tile.Construction.Model.Scale.wordLengthR5
+        code.tiles.length := by
   change (q6Run .head context.original.bits).1.length = _
   rw [q6Run_length, original_length]
 
@@ -92,13 +98,16 @@ theorem selectWord_length {code : CanonicalTargetCode 2} (context : ReceiverCont
 theorem take_station_local (role : SelectStationRole) (hodd : role.odd = false)
     (htake : role.IsTake) :
     role.station.localPosition = Tile.Construction.Select.Select.pos 0 (-1) 0 := by
-  obtain ⟨-, -, -, -, hb, -, -⟩ := Tile.Construction.Take.PrimeRecognition.namedTake_names role.trace.row.s
+  obtain ⟨-, -, -, -, hb, -, -⟩ := Tile.Construction.Take.PrimeRecognition.namedTake_names
+      role.trace.row.s
     role.trace.row.t role.trace.row.b role.trace.row.bp htake.2
-  apply Tile.Construction.Take.Address.choice_slot_pos role.side role.odd role.trace.row.b role.trace.row.bp
+  apply Tile.Construction.Take.Address.choice_slot_pos role.side role.odd role.trace.row.b
+      role.trace.row.bp
     hodd hb
   · exact List.getElem_mem _
   · have := htake.1
-    simpa [Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.sourceSlot, SelectStationRole.station] using this
+    simpa [Tile.Construction.Passes.Out.OutgoingSource.CbpStationRole.sourceSlot,
+        SelectStationRole.station] using this
 
 /-- The read bit of a station is its word bit at its column. -/
 theorem station_read {role : SelectStationRole} {w : List Bool} (c : Nat)
@@ -134,12 +143,14 @@ theorem station_present (htemp : code.temperature = 1)
       (Tile.Construction.Encoding.GridLayout.slice.embed context.receiver)
       (Tile.Construction.Model.Repr.blockOff code.tiles.length
         (Tile.Construction.Select.Sites.rotQn (2 + context.side : Fin 4)
-          (Tile.Construction.Invariant.StationCell.commitCell code.tiles.length role.column.val)))) = some ρ := by
+          (Tile.Construction.Invariant.StationCell.commitCell code.tiles.length
+              role.column.val)))) = some ρ := by
   have h := ancestor_present_producible htemp valid raw before hbefore hsub hanc hchild
   have hnode := (ancestry.registration anc).node_eq
   rw [hreg] at hnode
   have hpos : role.position = (history.placement anc).position := congrArg Prod.fst hnode
-  rw [← Tile.Construction.Invariant.StationCell.commit_position hcode hseed context role hframe hloc hm, hpos]
+  rw [← Tile.Construction.Invariant.StationCell.commit_position hcode hseed context role hframe hloc
+      hm, hpos]
   exact ⟨_, h⟩
 
 /-- **The event places no seed-classified centre tile.** -/
@@ -194,7 +205,8 @@ theorem takeLastAt_before (htemp : code.temperature = 1)
   change k < Tile.Construction.Select.Sites.siteCount code.tiles.length at hk
   change before.1 (Blocks.cellOf (Tile.Construction.Model.Repr.blockScale code.tiles.length) b
     (Tile.Construction.Select.Sites.station code.tiles.length d k)) = some τ at hτ
-  change Tile.Construction.Take.Prime.TakePrime (Tile.Construction.Seed.MacroSeedLane.sideIdx d) k τ at htake
+  change Tile.Construction.Take.Prime.TakePrime (Tile.Construction.Seed.MacroSeedLane.sideIdx d) k τ
+      at htake
   set P := Blocks.cellOf (Tile.Construction.Model.Repr.blockScale code.tiles.length) b
     (Tile.Construction.Select.Sites.station code.tiles.length d k) with hP
   -- the TAKE is an occurrence of the AFTER history
@@ -216,12 +228,14 @@ theorem takeLastAt_before (htemp : code.temperature = 1)
   have hd : d = 2 + context.side := by
     apply sideIdx_injective
     rw [← hside, hs]; rfl
-  have hlenw : role.word.bits.length = Tile.Construction.Model.Scale.wordLengthR5 code.tiles.length := by
+  have hlenw : role.word.bits.length = Tile.Construction.Model.Scale.wordLengthR5
+      code.tiles.length := by
     rw [hw]; exact selectWord_length context
   have hm : role.column.val < Tile.Construction.Model.Scale.wordLengthR5 code.tiles.length := by
     rw [← hlenw]; exact role.column.isLt
   -- the block and the column of the TAKE
-  have hpos := Tile.Construction.Invariant.StationCell.commit_position hcode hseed context role hframe
+  have hpos := Tile.Construction.Invariant.StationCell.commit_position hcode hseed context role
+      hframe
     (take_station_local role hodd hIsTake) hm
   have hnode := (ancestry.registration o).node_eq
   rw [hreg] at hnode
@@ -230,7 +244,8 @@ theorem takeLastAt_before (htemp : code.temperature = 1)
   have hPd : P = Blocks.cellOf (Tile.Construction.Model.Repr.blockScale code.tiles.length) b
       (Tile.Construction.Select.Sites.station code.tiles.length (2 + context.side) k) := by
     rw [hP, hd]
-  obtain ⟨hb, hcol⟩ := Tile.Construction.Invariant.StationCell.commitCell_station_eq code.tiles.length _ b
+  obtain ⟨hb, hcol⟩ := Tile.Construction.Invariant.StationCell.commitCell_station_eq
+      code.tiles.length _ b
     (2 + context.side) _ k hm hk (hpos.symm.trans hPd)
   subst hb
   refine ⟨?_, fun σ _ _ j hj => ?_⟩
@@ -258,10 +273,12 @@ theorem takeLastAt_before (htemp : code.temperature = 1)
       rw [List.getElem?_eq_getElem (by rw [selectWord_length]; omega), hz] at this
       exact (Option.some.inj this).symm
     have hodd1 : r1.odd = false := ho1.trans hodd
-    have hlen8 : 8 < ((Tile.Construction.Passes.Out.OutgoingSource.cbpData r1.side r1.odd).slots r1.trace.row.b
+    have hlen8 : 8 < ((Tile.Construction.Passes.Out.OutgoingSource.cbpData r1.side r1.odd).slots
+        r1.trace.row.b
         r1.trace.row.bp).length := by
       have key : ∀ (o b : Bool), o = false → b = false →
-          8 < ((Tile.Construction.Passes.Out.OutgoingSource.cbpData r1.side o).slots b r1.trace.row.bp).length := by
+          8 < ((Tile.Construction.Passes.Out.OutgoingSource.cbpData r1.side o).slots b
+              r1.trace.row.bp).length := by
         intro o b ho hb
         subst ho; subst hb
         exact (List.getElem?_eq_some_iff.mp
@@ -271,7 +288,8 @@ theorem takeLastAt_before (htemp : code.temperature = 1)
       station_slot_ancestor ancestry a1 r1 c1 hreg1 8 (by omega)
     have hb2 : r2.trace.row.b = false := by
       have := station_read (role := r2) (w := context.selectWord.bits) _
-        (congrArg Tile.Construction.Passes.Out.OutgoingSource.WordVersion.bits (hw2.trans (hw1.trans hw)))
+        (congrArg Tile.Construction.Passes.Out.OutgoingSource.WordVersion.bits
+            (hw2.trans (hw1.trans hw)))
         (hcol2.trans hcol1)
       rw [List.getElem?_eq_getElem (by rw [selectWord_length]; omega), hz] at this
       exact (Option.some.inj this).symm
@@ -305,12 +323,15 @@ theorem first_decode_of_take_auth (htemp : code.temperature = 1)
     (hauth : TakeAuthAt hcode (simulator code hcode hseed) (layoutStar code hcode hseed)
       Tile.Construction.Encoding.GridLayout.slice event)
     (x : Position 2) (tile : TileType 2 (GluePort code.Label))
-    (h0 : (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice before.1 x = none)
-    (h1 : (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice after.1 x =
+    (h0 : (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice
+        before.1 x = none)
+    (h1 : (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice
+        after.1 x =
       some tile)
     (alpha : (code.system hcode).State)
     (hα : alpha.1 =
-      (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice before.1) :
+      (representation code hcode hseed).represented Tile.Construction.Encoding.GridLayout.slice
+          before.1) :
     (code.system hcode).CanAttach alpha x tile :=
   first_decode_of_event code hcode hseed htemp event
     (seedCentreFresh_of code hcode hseed hnoSeed hbefore event ancestry)

@@ -23,8 +23,10 @@ domain face, including when that face is exempt from ownership.
 
 Inherited checked finite certificates are reused, not regenerated: the literal
 head covers and namespace separations used by `Tile.Construction.Family.OwnedPresent`,
-`Tile.Construction.Family.OwnedSpecial`, and `Tile.Construction.Family.OwnedFamAssembly`; the frame-suffix facts in
-`Tile.Construction.Family.OwnedFrame`/`Tile.Construction.Family.OwnedFrameZero`; `Tile.Construction.Family.OwnedFrameZero.seamFork_off_odd`; and
+`Tile.Construction.Family.OwnedSpecial`, and `Tile.Construction.Family.OwnedFamAssembly`; the
+frame-suffix facts in
+`Tile.Construction.Family.OwnedFrame`/`Tile.Construction.Family.OwnedFrameZero`;
+`Tile.Construction.Family.OwnedFrameZero.seamFork_off_odd`; and
 `Tile.Construction.Family.OwnedSource.fork_faces`. Structural label-spelling and base-stock no-at
 proofs are reused through `Tile.Construction.Family.OwnedSpellInjNoAt.oddNoAt` and
 `Tile.Construction.Family.OwnedBaseAtClosed.baseOddNoAt_closed`.
@@ -38,12 +40,16 @@ namespace Tile.Construction.Prefix.RouteOwnership
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace
 open Tile.Checker.TreeStock (xm xp)
-open Tile.Construction.Family.OwnedCore Tile.Construction.Family.OwnedAssembly Tile.Construction.Family.Owned Tile.Construction.Family.OwnedFrame Tile.Construction.Family.OwnedFrameZero
-open Tile.Construction.Family.OwnedFamHeads Tile.Construction.Family.OwnedSplit Tile.Construction.Family.OwnedPresent Tile.Construction.Family.OwnedSpecial
+open Tile.Construction.Family.OwnedCore Tile.Construction.Family.OwnedAssembly
+open Tile.Construction.Family.Owned Tile.Construction.Family.OwnedFrame
+open Tile.Construction.Family.OwnedFrameZero
+open Tile.Construction.Family.OwnedFamHeads Tile.Construction.Family.OwnedSplit
+open Tile.Construction.Family.OwnedPresent Tile.Construction.Family.OwnedSpecial
 open Tile.Construction.Prefix.State (State)
 open Tile.Construction.Prefix.Spelling (labelSpell)
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
   Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
 
 /-- A framed source face presents precisely the framed native label. -/
@@ -197,9 +203,11 @@ theorem route_owned_z10b (turn : Fin 4) (t : State × Bool × List Bool)
 with an arbitrary frozen frame and no target-code data. -/
 theorem route_owned (turn : Fin 4) (t : Tile.Construction.Prefix.State.State × Bool × List Bool)
     (final : Bool) :
-    Tile.Construction.Family.ExemptWorld.OwnedX Tile.Construction.Family.Owned.Sz (Tile.Construction.Frames.Frozen.tile turn)
+    Tile.Construction.Family.ExemptWorld.OwnedX Tile.Construction.Family.Owned.Sz
+        (Tile.Construction.Frames.Frozen.tile turn)
       (Tile.Construction.Family.OwnedFrame.turnJ turn)
-      (Tile.Construction.Family.Owned.DomRoute (Tile.Construction.Family.OwnedAssembly.srcRoute t final))
+      (Tile.Construction.Family.Owned.DomRoute (Tile.Construction.Family.OwnedAssembly.srcRoute t
+          final))
       (Tile.Construction.Family.Owned.XRoute (Tile.Construction.Family.OwnedAssembly.srcOcc t final)
         (Tile.Construction.Family.OwnedAssembly.srcRoute t final)) :=
   Tile.Construction.Family.OwnedFamAssembly.owned_odd_of_parts _ _ _ _ _
@@ -207,7 +215,8 @@ theorem route_owned (turn : Fin 4) (t : Tile.Construction.Prefix.State.State × 
     (fun j => route_owned_of_free turn t final (.drp j) (drp_free j))
     (fun j => route_owned_of_free turn t final (.f j) (Tile.Construction.Family.OwnedFamF.f_free j))
     (route_owned_q6d turn t final)
-    (fun j => Tile.Construction.Prefix.PrefixeTypedOwned.famOwned_q6e (route_presents_odd turn t final _) j
+    (fun j => Tile.Construction.Prefix.PrefixeTypedOwned.famOwned_q6e
+        (route_presents_odd turn t final _) j
       (Tile.Construction.Prefix.PrefixeTypedOwned.repoint_holds j))
     (route_owned_z10b turn t final)
 
@@ -216,8 +225,10 @@ after framing. This installation fact is independent of a route or exemption. -/
 theorem install_of_odd_face (turn : Fin 4) (x : PhysicalTile 3 String)
     (hx : x ∈ Sz.tileSet) (d : Direction 3) (l : String)
     (hxl : x d = some l) (hhead : HeadIn oddHeads l) :
-    Tile.Construction.Frames.Frozen.tile turn x ∈ Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock := by
-  change Tile.Construction.Frames.Frozen.tile turn x ∈ Tile.Construction.Platform.TileNumbering.platform.tileSet
+    Tile.Construction.Frames.Frozen.tile turn x ∈
+        Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock := by
+  change Tile.Construction.Frames.Frozen.tile turn x ∈
+      Tile.Construction.Platform.TileNumbering.platform.tileSet
   apply Tile.Construction.Platform.TileNumbering.mem_platform_of_mem_old_stock
   · exact Tile.Construction.Family.Inventory.mem_stock.mpr
       ⟨.z10b turn, (z10b_stock turn _).mpr ⟨x, hx, rfl⟩⟩
@@ -227,7 +238,8 @@ theorem install_of_odd_face (turn : Fin 4) (x : PhysicalTile 3 String)
         some (Tile.Construction.Frames.Frozen.label turn l) := by
       rw [tile_face, hxl]
       rfl
-    rw [heq, Tile.Construction.Prefix.ProbeTailForkReplacementDesign.oldFork, Tile.Construction.Frames.Frozen.tile_apply] at h1
+    rw [heq, Tile.Construction.Prefix.ProbeTailForkReplacementDesign.oldFork,
+        Tile.Construction.Frames.Frozen.tile_apply] at h1
     obtain ⟨lf, hlf, hlab⟩ := Option.map_eq_some_iff.mp h1
     have hf := Tile.Construction.Family.OwnedSource.fork_faces p _ lf
       (by rw [hlf]; exact Option.mem_toList.mpr rfl)

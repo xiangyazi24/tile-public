@@ -191,8 +191,8 @@ import all Mathlib.Algebra.Order.CauSeq.Completion
 /-!
 # P13: the centre census of the emitted R5 macroseed, for every `n` (A2, A3)
 
-`Tile.Construction.Seed.MacroSeedDecode` reduces the P13 fields `seed_decodes` (A2) and `seed_quiescent`
-(A3) of `R5Residuals` to the **centre census** `SeedCentreCensus`: the seed block's
+`Tile.Construction.Seed.MacroSeedDecode` reduces the P13 fields `seed_decodes` (A2) and
+`seed_quiescent` (A3) of `R5Residuals` to the **centre census** `SeedCentreCensus`: the seed block's
 centre holds the `SEEDC`, every other slice block's centre is vacant.  This file proves
 the census for the macroseed geometry that `macroseed.py` emits
 (`.tilecc/rebuild/tables/design-round5/macroseed/macroseed.py`, `build`), uniformly in
@@ -209,8 +209,8 @@ With `L = wordLengthR5 n`, `a = radiusR5 n`, `c = scaleR5 n`:
   the lane `(0,y,-32)` for `y = 1..Yb`, `(x,Yb,-32)` for `x = -1..Xb`, the riser
   `(Xb,Yb,z)` for `z = -31..6` (`lanePath`), with `Yb = c - a - 55` (`= c + yd - 56`)
   and `Xb = -(32L + 58)` (`= px - 41`); then the residue branch, a
-  `Tile.Construction.Seed.Columns.seedManifest T o w` with `o` on the plane `z = 0` (for the TDN_12 residue
-  `o = (px, c + yd - 17, 0)` and the branch head is the template cell `(-41, -39, 7)`).
+  `Tile.Construction.Seed.Columns.seedManifest T o w` with `o` on the plane `z = 0` (for the TDN_12
+  residue `o = (px, c + yd - 17, 0)` and the branch head is the template cell `(-41, -39, 7)`).
 
 ## Why the census holds for every `n`
 
@@ -259,7 +259,8 @@ def rho : Fin 4 → Position 3 → Position 3
 TDN_12 delivered residue (`seed_tdn12.py`), whose column origin is `(px, c + yd - 17, 0)`
 (it reads the row 17 rows below the delivered row); the branch head sits at the column
 coordinates `(-41, -39, 7)`. -/
-def laneY (n : ℕ) : ℤ := (Tile.Construction.Model.Scale.scaleR5 n : ℤ) - Tile.Construction.Model.Scale.radiusR5 n - 55
+def laneY (n : ℕ) : ℤ := (Tile.Construction.Model.Scale.scaleR5 n : ℤ) -
+    Tile.Construction.Model.Scale.radiusR5 n - 55
 
 /-- `Xb = px - 41 = -(32L + 58)`: the riser column. -/
 def laneX (n : ℕ) : ℤ := -(32 * (Tile.Construction.Model.Scale.wordLengthR5 n : ℤ) + 58)
@@ -280,7 +281,8 @@ and for each side `k` the rotated lane and the rotated residue branch
 def seedRel (n : ℕ) (T : Tile.Construction.Seed.Columns.Templates) (o : Fin 4 → Position 3)
     (words : Fin 4 → List Bool) : List (Position 3) :=
   trunk ++ (List.finRange 4).flatMap fun k =>
-    (lanePath n ++ (Tile.Construction.Seed.Columns.seedManifest T (o k) (words k)).map (·.position)).map (rho k)
+    (lanePath n ++ (Tile.Construction.Seed.Columns.seedManifest T (o k) (words k)).map
+        (·.position)).map (rho k)
 
 /-! ## The kernel check on the templates -/
 
@@ -290,7 +292,8 @@ theorem rho_z (k : Fin 4) (p : Position 3) : rho k p 2 = p 2 := by
   fin_cases k <;> rfl
 
 /-- The riser column is strictly inside one block side: `0 < 32L + 58 < c`. -/
-theorem laneX_bounds (n : ℕ) : 0 < -laneX n ∧ -laneX n < Tile.Construction.Model.Scale.scaleR5 n := by
+theorem laneX_bounds (n : ℕ) : 0 < -laneX n ∧ -laneX n <
+    Tile.Construction.Model.Scale.scaleR5 n := by
   have h := (Tile.Construction.Model.Scale.scaleR5_closed_form n).2.2.1
   unfold laneX
   omega
@@ -314,7 +317,8 @@ theorem ne_mul_of_bounds {c v d : ℤ} (hv : 0 < v) (hvc : v < c) : v ≠ c * d 
 theorem residue_z_ne {T : Tile.Construction.Seed.Columns.Templates}
     (hT : ∀ b f l, ∀ e ∈ T b f l, e.z ≠ -14) {o : Position 3} (ho : o 2 = 0)
     {w : List Bool} {p : Position 3}
-    (hp : p ∈ (Tile.Construction.Seed.Columns.seedManifest T o w).map (·.position)) : p 2 ≠ -14 := by
+    (hp : p ∈ (Tile.Construction.Seed.Columns.seedManifest T o w).map (·.position)) : p 2 ≠
+        -14 := by
   obtain ⟨cell, hc, rfl⟩ := List.mem_map.mp hp
   obtain ⟨i, -, e, he, rfl⟩ := Tile.Construction.Seed.Columns.mem_seedManifest.mp hc
   have hez := hT _ _ _ e he
@@ -341,7 +345,8 @@ theorem lanePath_z (n : ℕ) {p : Position 3} (hp : p ∈ lanePath n) (hz : p 2 
 theorem seedRel_centre_free (n : ℕ) {T : Tile.Construction.Seed.Columns.Templates}
     (hT : ∀ b f l, ∀ e ∈ T b f l, e.z ≠ -14) {o : Fin 4 → Position 3} (ho : ∀ k, o k 2 = 0)
     (words : Fin 4 → List Bool) {r : Position 3} (hr : r ∈ seedRel n T o words)
-    (dx dy : ℤ) : r ≠ pos ((Tile.Construction.Model.Scale.scaleR5 n : ℤ) * dx) ((Tile.Construction.Model.Scale.scaleR5 n : ℤ) * dy) (-14) := by
+    (dx dy : ℤ) : r ≠ pos ((Tile.Construction.Model.Scale.scaleR5 n : ℤ) * dx)
+        ((Tile.Construction.Model.Scale.scaleR5 n : ℤ) * dy) (-14) := by
   intro hre
   have hz : r 2 = -14 := by rw [hre]; rfl
   unfold seedRel at hr
@@ -372,33 +377,42 @@ theorem seedRel_centre_free (n : ℕ) {T : Tile.Construction.Seed.Columns.Templa
 difference, laterally, and not at all vertically. -/
 theorem placeR5_apply (n : ℕ) (p : Position 2) (r : Position 3) (i : Fin 3) :
     placeR5 n p r i =
-      scaleInt (Tile.Construction.Model.Repr.blockScale n) * Tile.Construction.Encoding.GridLayout.slice.embed p i +
+      scaleInt (Tile.Construction.Model.Repr.blockScale n) *
+          Tile.Construction.Encoding.GridLayout.slice.embed p i +
         Tile.Construction.Model.Repr.frameShift n i + r i := by
   simp [placeR5, Position.translate_apply, Blocks.origin, add_assoc]
 
 /-- If a placed cell of block `y₀` is the placed race centre of block `y`, its signed
 coordinates are `(c·(y-y₀), -14)`. -/
 theorem rel_of_placeR5_eq (n : ℕ) {y₀ y : Position 2} {r : Position 3}
-    (h : placeR5 n y₀ r = placeR5 n y (Tile.Construction.Race.Generated.cellPos Tile.Construction.Race.Race.centreCell)) :
-    r = pos ((Tile.Construction.Model.Scale.scaleR5 n : ℤ) * (y 0 - y₀ 0)) ((Tile.Construction.Model.Scale.scaleR5 n : ℤ) * (y 1 - y₀ 1)) (-14) := by
-  have hs : scaleInt (Tile.Construction.Model.Repr.blockScale n) = (Tile.Construction.Model.Scale.scaleR5 n : ℤ) := rfl
+    (h : placeR5 n y₀ r = placeR5 n y (Tile.Construction.Race.Generated.cellPos
+        Tile.Construction.Race.Race.centreCell)) :
+    r = pos ((Tile.Construction.Model.Scale.scaleR5 n : ℤ) * (y 0 - y₀ 0))
+        ((Tile.Construction.Model.Scale.scaleR5 n : ℤ) * (y 1 - y₀ 1)) (-14) := by
+  have hs : scaleInt (Tile.Construction.Model.Repr.blockScale n) =
+      (Tile.Construction.Model.Scale.scaleR5 n : ℤ) := rfl
   funext i
   have hi := congrFun h i
   rw [placeR5_apply, placeR5_apply, hs] at hi
   fin_cases i <;>
-    simp [Tile.Construction.Encoding.GridLayout.slice, SliceEmbedding.plane2In3_embed, Tile.Construction.Race.Generated.cellPos,
-      Tile.Construction.Race.Generated.pos, Tile.Construction.Race.Race.centreCell, pos] at hi ⊢ <;> linarith
+    simp [Tile.Construction.Encoding.GridLayout.slice, SliceEmbedding.plane2In3_embed,
+        Tile.Construction.Race.Generated.cellPos,
+      Tile.Construction.Race.Generated.pos, Tile.Construction.Race.Race.centreCell,
+          pos] at hi ⊢ <;> linarith
 
 /-- Two target blocks with the same placed race centre are equal. -/
 theorem eq_of_placeR5_centre_eq (n : ℕ) {y₀ y : Position 2}
-    (h : placeR5 n y₀ (Tile.Construction.Race.Generated.cellPos Tile.Construction.Race.Race.centreCell) =
-      placeR5 n y (Tile.Construction.Race.Generated.cellPos Tile.Construction.Race.Race.centreCell)) : y₀ = y := by
+    (h : placeR5 n y₀ (Tile.Construction.Race.Generated.cellPos
+        Tile.Construction.Race.Race.centreCell) =
+      placeR5 n y (Tile.Construction.Race.Generated.cellPos
+          Tile.Construction.Race.Race.centreCell)) : y₀ = y := by
   have hr := rel_of_placeR5_eq n h
   have hc : (0 : ℤ) < Tile.Construction.Model.Scale.scaleR5 n := by
     have := (Tile.Construction.Model.Scale.scaleR5_closed_form n).2.1; omega
   have h0 := congrFun hr 0
   have h1 := congrFun hr 1
-  simp [Tile.Construction.Race.Generated.cellPos, Tile.Construction.Race.Generated.pos, Tile.Construction.Race.Race.centreCell,
+  simp [Tile.Construction.Race.Generated.cellPos, Tile.Construction.Race.Generated.pos,
+      Tile.Construction.Race.Race.centreCell,
     pos] at h0 h1
   funext i
   fin_cases i
@@ -415,10 +429,12 @@ variable {L : Type} [DecidableEq L] {platform : TilePlatform 3 L}
 /-- The decoder's centre cell of `D` is the placed race centre, when `D` has R5's scale
 and centre (`D.scale_eq` and the centre agreeing with `centerOff D.n` coordinatewise). -/
 theorem centreCell_eq_placeR5 (D : R5CodeData platform index code hcode)
-    (hcenter : ∀ i, ((D.center i : Fin D.scale) : ℕ) = ((Tile.Construction.Model.Repr.centerOff D.n i : Fin _) : ℕ))
+    (hcenter : ∀ i, ((D.center i : Fin D.scale) : ℕ) =
+        ((Tile.Construction.Model.Repr.centerOff D.n i : Fin _) : ℕ))
     (y : Position 2) :
     centreCell D Tile.Construction.Encoding.GridLayout.slice y =
-      placeR5 D.n y (Tile.Construction.Race.Generated.cellPos Tile.Construction.Race.Race.centreCell) := by
+      placeR5 D.n y (Tile.Construction.Race.Generated.cellPos
+          Tile.Construction.Race.Race.centreCell) := by
   rw [placeR5_centre]
   funext i
   simp only [centreCell, cellOf]
@@ -429,14 +445,16 @@ list is the `SEEDC` placement at the placed race centre of `y₀` followed by pl
 of `seedRel` cells (all through `placeR5 D.n y₀`), and the seed table names the `SEEDC`
 tile `t₀`, then `SeedCentreCensus` holds. -/
 theorem census_emitted (D : R5CodeData platform index code hcode)
-    (hcenter : ∀ i, ((D.center i : Fin D.scale) : ℕ) = ((Tile.Construction.Model.Repr.centerOff D.n i : Fin _) : ℕ))
+    (hcenter : ∀ i, ((D.center i : Fin D.scale) : ℕ) =
+        ((Tile.Construction.Model.Repr.centerOff D.n i : Fin _) : ℕ))
     {T : Tile.Construction.Seed.Columns.Templates} (hT : ∀ b f l, ∀ e ∈ T b f l, e.z ≠ -14)
     {o : Fin 4 → Position 3} (ho : ∀ k, o k 2 = 0) (words : Fin 4 → List Bool)
     {y₀ : Position 2} {t₀ : TileType 2 (GluePort code.Label)}
     {seedc : SeedPlacementCode} {rest : List SeedPlacementCode}
     (hprog : D.program.seed = seedc :: rest)
     (hseedc : seedc.position 3 =
-      placeR5 D.n y₀ (Tile.Construction.Race.Generated.cellPos Tile.Construction.Race.Race.centreCell))
+      placeR5 D.n y₀ (Tile.Construction.Race.Generated.cellPos
+          Tile.Construction.Race.Race.centreCell))
     (hrest : ∀ e ∈ rest, ∃ r ∈ seedRel D.n T o words, e.position 3 = placeR5 D.n y₀ r)
     (htable : D.seedOf (index.decodeTileId seedc.tileId) = some t₀) :
     SeedCentreCensus D Tile.Construction.Encoding.GridLayout.slice y₀ t₀ := by
@@ -448,7 +466,8 @@ theorem census_emitted (D : R5CodeData platform index code hcode)
       (by simp)
   · intro y hy
     rw [hsim]
-    cases hdec : D.program.decodeSeed index (centreCell D Tile.Construction.Encoding.GridLayout.slice y) with
+    cases hdec : D.program.decodeSeed index (centreCell D
+        Tile.Construction.Encoding.GridLayout.slice y) with
     | none => rfl
     | some τ =>
         exfalso

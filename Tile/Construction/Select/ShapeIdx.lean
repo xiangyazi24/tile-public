@@ -32,14 +32,15 @@ import all Tile.Construction.Prefix.EvenLabelData
 /-!
 # Path-order facts of the even SELECT shapes, and their Prop forms (chunk (c), part 3)
 
-`Tile.Construction.Select.ShapeFacts.recvAll_eq` places every receiver of a non-boundary glued face at the
-neighbouring position.  For the prefix invariant of the confinement induction we also need its
+`Tile.Construction.Select.ShapeFacts.recvAll_eq` places every receiver of a non-boundary glued face
+at the neighbouring position.  For the prefix invariant of the confinement induction we also need
+its
 **path order**: the receiver either has the sender's cell as the predecessor cell in its own
 shape (a forward bond), or sits at the sender's predecessor cell (a backward bond).  On a forward
 bond whose facing value list is `[t]`, the receiver carries no `s`.  (Shapes are compared by cell,
-not by index: the four shapes share their tail cells at different indices.)  The launch slot (index `0`) carries
-no `t`.  All checks are `decide +kernel` on the fixed shapes; the second half of the file unpacks
-them, and `recvAll_eq`, `launchAll_eq`, `commitAll_eq`, into the Prop lemmas used by
+not by index: the four shapes share their tail cells at different indices.)  The launch slot (index
+`0`) carries no `t`.  All checks are `decide +kernel` on the fixed shapes; the second half of the
+file unpacks them, and `recvAll_eq`, `launchAll_eq`, `commitAll_eq`, into the Prop lemmas used by
 `Tile.Construction.Select.Confine`.
 
 No `sorry`, `axiom` or `native_decide`; `decide +kernel` only on the fixed shapes and extras.
@@ -53,7 +54,8 @@ open Tile.ATAM Tile.Geometry
 open Tile.Construction.Select.Select (Row Label Kind Slot Sel Data PTile pos xm xp ym yp zm zp)
 open Tile.Construction.Select.Fibres (canon)
 open Tile.Construction.Select.BondGraph (shapeLen dirs)
-open Tile.Construction.Select.ShapeFacts (evenData_side shapes mem_shapes boundary after cls recvOK recvAll
+open Tile.Construction.Select.ShapeFacts (evenData_side shapes mem_shapes boundary after cls recvOK
+    recvAll
   launchAll commitAll)
 
 /-- The index check of one glued face `(A, j, y, f)`: every receiver `z` (index `j'` of shape
@@ -116,9 +118,11 @@ theorem recv (i : Fin 4) {bb bp : Bool} {j : ℕ} {y : Slot} {f : Direction 3} {
       (after bb' j' = true → after bb j = true ∨ (bb = false ∧ j = 8) ∨
         (j = 4 ∧ bb' = true ∧ j' = 5)) ∧
       (z.2.1.face f.opposite).map Prod.snd = some A ∧
-      ((1 ≤ j' ∧ (((Tile.Construction.Family.Select.evenData i).slots bb' bp')[j' - 1]?).map Prod.fst = some y.1 ∧
+      ((1 ≤ j' ∧ (((Tile.Construction.Family.Select.evenData i).slots bb' bp')[j' - 1]?).map
+          Prod.fst = some y.1 ∧
           (A = [Sel.t] → Sel.s ∉ z.2.1.sels)) ∨
-        (1 ≤ j ∧ (((Tile.Construction.Family.Select.evenData i).slots bb bp)[j - 1]?).map Prod.fst = some z.1)) := by
+        (1 ≤ j ∧ (((Tile.Construction.Family.Select.evenData i).slots bb bp)[j - 1]?).map Prod.fst =
+            some z.1)) := by
   have h1 := Tile.Construction.Select.ShapeFacts.recvAll_eq i
   have h2 := idxAll_eq i
   unfold recvAll at h1
@@ -185,7 +189,8 @@ theorem recv_extra (i : Fin 4) {bb bp : Bool} {j : ℕ} {y : Slot} {f : Directio
 class `37` on `-y`; extras carry no class `5` on `±z`, and class `37` on `-y` only with one value
 below `4`. -/
 theorem launch_zm (i : Fin 4) {bb bp : Bool} {j : ℕ} {z : Slot}
-    (hz : ((Tile.Construction.Family.Select.evenData i).slots bb bp)[j]? = some z) (hc : cls z.2.1 zm = some 5) :
+    (hz : ((Tile.Construction.Family.Select.evenData i).slots bb bp)[j]? = some z)
+        (hc : cls z.2.1 zm = some 5) :
     j = 0 ∧ z.1 = pos (-1) 1 1 := by
   have h := Tile.Construction.Select.ShapeFacts.launchAll_eq i
   unfold launchAll at h
@@ -196,7 +201,8 @@ theorem launch_zm (i : Fin 4) {bb bp : Bool} {j : ℕ} {z : Slot}
   exact h1.1.2
 
 theorem no_ym37 (i : Fin 4) {bb bp : Bool} {j : ℕ} {z : Slot}
-    (hz : ((Tile.Construction.Family.Select.evenData i).slots bb bp)[j]? = some z) : cls z.2.1 ym ≠ some 37 := by
+    (hz : ((Tile.Construction.Family.Select.evenData i).slots bb bp)[j]? = some z) : cls z.2.1 ym ≠
+        some 37 := by
   have h := Tile.Construction.Select.ShapeFacts.launchAll_eq i
   unfold launchAll at h
   simp only [Bool.and_eq_true, List.all_eq_true] at h
@@ -204,7 +210,8 @@ theorem no_ym37 (i : Fin 4) {bb bp : Bool} {j : ℕ} {z : Slot}
   simp only [bne_iff_ne, ne_eq, Bool.and_eq_true] at h1
   exact h1.2
 
-theorem extra_launch (i : Fin 4) (t : PTile) (ht : t ∈ (Tile.Construction.Family.Select.evenData i).extras) :
+theorem extra_launch (i : Fin 4) (t : PTile) (ht : t ∈
+    (Tile.Construction.Family.Select.evenData i).extras) :
     (t zp).map (fun x => canon x.1) ≠ some 5 ∧ (t zm).map (fun x => canon x.1) ≠ some 5 ∧
       ∀ c A, t ym = some (c, A) → c = 37 → ∃ v, A = [v] ∧ v < 4 := by
   have h := Tile.Construction.Select.ShapeFacts.launchAll_eq i
@@ -223,11 +230,14 @@ theorem extra_launch (i : Fin 4) (t : PTile) (ht : t ∈ (Tile.Construction.Fami
 
 /-- The commit layout of the read-zero shapes, the fork and the read-one choice. -/
 theorem commit_pos (i : Fin 4) (bp : Bool) :
-    (((Tile.Construction.Family.Select.evenData i).slots false bp)[8]?).map Prod.fst = some (pos 0 (-1) 0) ∧
+    (((Tile.Construction.Family.Select.evenData i).slots false bp)[8]?).map Prod.fst =
+        some (pos 0 (-1) 0) ∧
     (((Tile.Construction.Family.Select.evenData i).slots false bp)[8]?).map (fun z => z.2.1) =
       some (Tile.Construction.Native.SelectClassifier.commitKind i false bp) ∧
-    (((Tile.Construction.Family.Select.evenData i).slots false bp)[7]?).map Prod.fst = some (pos 1 (-1) 0) ∧
-    (((Tile.Construction.Family.Select.evenData i).slots false bp)[9]?).map Prod.fst = some (pos 0 (-1) 1) := by
+    (((Tile.Construction.Family.Select.evenData i).slots false bp)[7]?).map Prod.fst =
+        some (pos 1 (-1) 0) ∧
+    (((Tile.Construction.Family.Select.evenData i).slots false bp)[9]?).map Prod.fst =
+        some (pos 0 (-1) 1) := by
   have h := Tile.Construction.Select.ShapeFacts.commitAll_eq i
   unfold commitAll at h
   simp only [Bool.and_eq_true, List.all_eq_true] at h
@@ -286,7 +296,9 @@ theorem branchAll_eq_cells (D : Data) :
 def ofPt (q : Tile.Geometry.Segments.Pt) : Position 3 := pos q.1 q.2.1 q.2.2
 
 private theorem ofPt_toPt (p : Position 3) : ofPt (Tile.Construction.Passes.Cbp.Level.toPt p) = p :=
-  Tile.Construction.Select.SlotGeometry.toPt_inj (by simp only [ofPt, Tile.Construction.Select.SlotGeometry.toPt_pos, Prod.mk.eta])
+  Tile.Construction.Select.SlotGeometry.toPt_inj (by simp only
+                                                      [ofPt,
+      Tile.Construction.Select.SlotGeometry.toPt_pos, Prod.mk.eta])
 
 /-- **The even slot cells are the cells of the station polyline**
 (`Tile.Construction.Select.SlotGeometry.even_points`). -/
@@ -303,12 +315,14 @@ private theorem even_cells (b bp : Bool) :
 private theorem branchAll_corners :
     (shapes.all fun bb =>
       ((Tile.Geometry.Segments.polyline
-          (Tile.Construction.Passes.Cbp.Level.Boxes.stationCorners false bb.1 bb.2)).map ofPt).zipIdx.all
+          (Tile.Construction.Passes.Cbp.Level.Boxes.stationCorners false bb.1 bb.2)).map
+              ofPt).zipIdx.all
         fun zj => branchOK bb.1 zj.1 zj.2) = true := by
   decide +kernel
 
 /-- The branch cells and the read guard, read off the station corners. -/
-theorem branchAll_eq (i : Fin 4) : branchAll (Tile.Construction.Family.Select.evenData i) = true := by
+theorem branchAll_eq (i : Fin 4) : branchAll (Tile.Construction.Family.Select.evenData i) =
+    true := by
   rw [branchAll_eq_cells]
   simp only [Tile.Construction.Family.Select.evenData_slots i, even_cells]
   exact branchAll_corners

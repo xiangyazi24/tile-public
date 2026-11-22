@@ -14,12 +14,12 @@ set_option relaxedAutoImplicit false
 /-!
 # Lemma T (transfer)
 
-Lemma T (transfer) is an internal lemma of the Section 6 argument for MW17 Theorem 6.1 (it is not printed in
-MW17): let `R` be a record of the h-successful path `P` and `X` an h-successful path that agrees with `P` up to
-`R.k`, steps to the first tile of `R.D`, has `R.k` visible and meets `ℓ` at the same height; then `X` conflicts
-with the typed word `Epre R`.  `lemma_T` proves this from `TEscape.lemmaT_escape_contact`, the record-level
-wrapper of the planar APIs `StopGeo.stop_geo` and `Escape.escape`.  The file is complete: no `sorry`, no
-`admit`, no `native_decide`, no new axiom.
+Lemma T (transfer) is an internal lemma of the Section 6 argument for MW17 Theorem 6.1 (it is not
+printed in MW17): let `R` be a record of the h-successful path `P` and `X` an h-successful path that
+agrees with `P` up to `R.k`, steps to the first tile of `R.D`, has `R.k` visible and meets `ℓ` at
+the same height; then `X` conflicts with the typed word `Epre R`.  `lemma_T` proves this from
+`TEscape.lemmaT_escape_contact`, the record-level wrapper of the planar APIs `StopGeo.stop_geo` and
+`Escape.escape`.  The file is complete: no `sorry`, no `admit`, no `native_decide`, no new axiom.
 -/
 
 namespace MW17.LemmaTN

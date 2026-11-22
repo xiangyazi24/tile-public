@@ -215,7 +215,8 @@ theorem onL_vertex (h : IsShield S P i j k) {m₀ : ℕ} (hm : IsDominant P i j 
   have hij := h.lt_ij
   rcases hv with rfl | ⟨n, h1, h2, rfl⟩ | ⟨n, h1, h2, rfl⟩
   · exact absurd rfl hy
-  · have := (h.claim36 hm).1 (4 * n) (by omega) (by omega) (by rw [embPt_tile P (by omega)]; exact hL)
+  · have := (h.claim36 hm).1 (4 * n) (by omega) (by omega)
+      (by rw [embPt_tile P (by omega)]; exact hL)
     rw [embPt_tile P (by omega)] at this
     exact scale4Position_injective this
   · exfalso
@@ -714,9 +715,9 @@ theorem contact_run_forward (h : IsShield S P i j k) {a b m₀ : ℕ} (hb : b < 
 seed-anchored `P` with `j < k`, given row 33 and the clean branch of row 34 (`pos(R) = r̂`):
 there are `u₀, v₀` with `i+1 ≤ u₀ ≤ k`, `j+1 ≤ v₀ ≤ k`, the typed seam
 `P_{u₀} = P_{v₀} + P_jP_i` (Conclusion 2), the run `R_{a..b} = P_{u₀..m₀}` read in one direction
-forward, `u₀ + (b − a) = m₀` (so `u₀ < m₀`; Claim 3.10 via `contact_run_forward`), and the tile-level Conclusion 4: along the run only `R_a + P_iP_j` is a
-tile of `P_{i+1..k}`, namely `P_{v₀}`.  Open: `m₀ ≤ v₀`, Conclusion 3 (`⊆ C⁺`), and the
-micro-curve form of Conclusion 4. -/
+forward, `u₀ + (b − a) = m₀` (so `u₀ < m₀`; Claim 3.10 via `contact_run_forward`), and the
+tile-level Conclusion 4: along the run only `R_a + P_iP_j` is a tile of `P_{i+1..k}`, namely
+`P_{v₀}`.  Open: `m₀ ≤ v₀`, Conclusion 3 (`⊆ C⁺`), and the micro-curve form of Conclusion 4. -/
 theorem claim315_partial (h : IsShield S P i j k) {parent : Node 2 (GluePort Label)}
     (hP : SeedAnchored S parent P) (hlen : P.nodes.length = k + 2) (hjk : j < k) {m₀ : ℕ}
     (hm : IsDominant P i j k m₀) (h33 : TranslatedRouteInD h)

@@ -40,23 +40,28 @@ namespace Tile.Construction.Seed.HeadTransfer
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace
 open Tile.Checker.TreeStock (zm)
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 
 /-- The actual typed odd HEAD input label has the existing native seed
 launch spelling. Only this literal label and four frame suffixes reduce. -/
 theorem head_label_eq (j : Fin 4) :
     Tile.Construction.Frames.Frozen.label j
       (Tile.Construction.Prefix.Spelling.labelSpell (.north (.lo true .head 3))) =
-      Tile.Construction.Family.F0TaggedCore.render (Tile.Construction.Prefix.NativeSpell.loHead, j) := by
+      Tile.Construction.Family.F0TaggedCore.render (Tile.Construction.Prefix.NativeSpell.loHead,
+          j) := by
   fin_cases j <;> rfl
 
 /-- Existing typed-label separation excludes this native HEAD label from
 every face of N. The U5 witness is the already-installed native reader. -/
 theorem head_not_on_new (j : Fin 4) (t : PhysicalTile 3 String)
     (ht : t ∈ Tile.Construction.Passes.Delay.DepositRepairStock.N) (e : Direction 3) :
-    t e ≠ some (Tile.Construction.Family.F0TaggedCore.render (Tile.Construction.Prefix.NativeSpell.loHead, j)) := by
+    t e ≠ some (Tile.Construction.Family.F0TaggedCore.render
+        (Tile.Construction.Prefix.NativeSpell.loHead, j)) := by
   have witness : Tile.Construction.Prefix.NativeSpell.readerTile j zm =
       some (Tile.Construction.Frames.Frozen.label j
         (Tile.Construction.Prefix.Spelling.labelSpell (.north (.lo true .head 3)))) := by
@@ -64,15 +69,18 @@ theorem head_not_on_new (j : Fin 4) (t : PhysicalTile 3 String)
     exact Tile.Construction.Prefix.NativeSpell.readerTile_zm j
   simpa only [head_label_eq] using
     (Tile.Construction.Prefix.StationContact.N_no_label (.north (.lo true .head 3)) j
-      (Tile.Construction.Prefix.NativeSpell.readerTile j) (Tile.Construction.Prefix.NativeSpell.readerTile_installed j)
+      (Tile.Construction.Prefix.NativeSpell.readerTile j)
+          (Tile.Construction.Prefix.NativeSpell.readerTile_installed j)
       zm witness t ht e)
 
 /-- The full repaired U* HEAD fibre lies in the existing U5 fibre. -/
 theorem head_star_fibre_subset (j : Fin 4) (e : Direction 3) :
     Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.fibre e
-        (some (Tile.Construction.Family.F0TaggedCore.render (Tile.Construction.Prefix.NativeSpell.loHead, j))) ⊆
+        (some (Tile.Construction.Family.F0TaggedCore.render
+            (Tile.Construction.Prefix.NativeSpell.loHead, j))) ⊆
       Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.fibre e
-        (some (Tile.Construction.Family.F0TaggedCore.render (Tile.Construction.Prefix.NativeSpell.loHead, j))) :=
+        (some (Tile.Construction.Family.F0TaggedCore.render
+            (Tile.Construction.Prefix.NativeSpell.loHead, j))) :=
   Tile.Construction.Tower.StarTransfer.star_fibre_subset_seam e _
     (fun t ht => head_not_on_new j t ht e)
 
@@ -80,7 +88,8 @@ theorem head_star_fibre_subset (j : Fin 4) (e : Direction 3) :
 whole attaching tile in U*, rather than merely identifying one port. -/
 theorem head_star_no_extra (j : Fin 4) (t : PhysicalTile 3 String)
     (ht : t ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
-    (hf : t zm = some (Tile.Construction.Family.F0TaggedCore.render (Tile.Construction.Prefix.NativeSpell.loHead, j))) :
+    (hf : t zm = some (Tile.Construction.Family.F0TaggedCore.render
+        (Tile.Construction.Prefix.NativeSpell.loHead, j))) :
     t = Tile.Construction.Prefix.NativeSpell.readerTile j := by
   have h5 := head_star_fibre_subset j zm (Tile.Construction.Family.Inventory.mem_fibre.mpr ⟨ht, hf⟩)
   exact Tile.Construction.Family.N1HeadFibre.head_installed_no_extra j t
@@ -103,10 +112,14 @@ open Tile.Checker.TreeStock (pos zm zp)
 open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
 open Tile.Construction.Seed.HeadTransfer
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
   {hseed : code.seed.length = 1}
@@ -139,15 +152,19 @@ theorem frame_gate_head (frame : Tile.Construction.Passes.Out.OutgoingSource.Nat
   funext i
   fin_cases turn <;> fin_cases i <;>
     simp [Tile.Construction.Passes.Out.OutgoingSource.NativeFrame.place, Position.translate,
-      QuarterTurn.rotatePosition, Tile.Construction.Native.QT.rhoPow, Tile.Construction.Native.QT.rho, Tile.Construction.Native.QT.comp, pos,
+      QuarterTurn.rotatePosition, Tile.Construction.Native.QT.rhoPow,
+          Tile.Construction.Native.QT.rho, Tile.Construction.Native.QT.comp, pos,
       Matrix.vecHead, Matrix.vecTail] <;> ring
 
 /-- Existing source spelling identifies the whole canonical HEAD with
 the native reader used by the proved U5 fibre theorem. -/
-theorem context_head_tile (branch : Fin 4) (head : Tile.Construction.Passes.Out.OutgoingSource.EntryRef) :
+theorem context_head_tile (branch : Fin 4) (head :
+    Tile.Construction.Passes.Out.OutgoingSource.EntryRef) :
     AuthSource.receiverHeadTile
-        (Tile.Construction.Seed.DesiredReceiver.context (hcode := hcode) (hseed := hseed) branch head) =
-      Tile.Construction.Prefix.NativeSpell.readerTile (Tile.Construction.Seed.MacroSeedLane.sideIdx branch) := by
+        (Tile.Construction.Seed.DesiredReceiver.context (hcode := hcode) (hseed := hseed) branch
+            head) =
+      Tile.Construction.Prefix.NativeSpell.readerTile (Tile.Construction.Seed.MacroSeedLane.sideIdx
+          branch) := by
   have hlocal : Tile.Construction.Prefix.Spelling.physicalSpell
       (Tile.Construction.Prefix.PrefixStructuralReader.readerTile true .head true .lu) =
       Tile.Construction.Seed.FirstAttach.firstReaderTile := by
@@ -195,24 +212,28 @@ theorem raw_seed_head (raw : RawSkeleton history) (c : history.NonseedOccurrence
       (raw.parent c).atom.position = (history.placement c).position := by
     rw [← (raw.parent c).adjacent, Direction.step_opposite, Position.translate_neg]
   rw [Tile.Construction.Platform.Construction.simulator_seed_raw] at hp hv
-  have hv' : (Tile.Construction.Seed.MacroSeedValid.fullM Tile.Construction.Seed.Inventory.runtimeLabel code.tiles.length
+  have hv' : (Tile.Construction.Seed.MacroSeedValid.fullM
+      Tile.Construction.Seed.Inventory.runtimeLabel code.tiles.length
       (nativeSeedInput code hseed).origin ((nativeSeedInput code hseed).mask hcode)
       ((nativeSeedInput code hseed).words hcode)).raw
       (Position.translate (raw.parent c).direction.opposite.step
         (raw.parent c).atom.position) = none := by rw [hback]; exact hv
   obtain ⟨hdir, branch, active, hgate, hlabel⟩ :=
-    Tile.Construction.Native.SeedCerts.fullM_exposed_at Tile.Construction.Seed.Inventory.runtimeLabel
+    Tile.Construction.Native.SeedCerts.fullM_exposed_at
+        Tile.Construction.Seed.Inventory.runtimeLabel
       ((nativeSeedInput code hseed).words_length hcode) hp hparent hv'
   have hgate' : (raw.parent c).atom.position = seedQ6GatePosition code hseed branch := by
     exact hgate.trans (Tile.Construction.Seed.MacroSeedValid.move_eq code.tiles.length
       (nativeSeedInput code hseed).origin branch
-      (Tile.Construction.Seed.Columns.gateCell (Tile.Construction.Seed.MacroSeedLane.resOrigin code.tiles.length)))
+      (Tile.Construction.Seed.Columns.gateCell (Tile.Construction.Seed.MacroSeedLane.resOrigin
+          code.tiles.length)))
   have hf : (raw.parent c).direction = zm := by
     have h := (Direction.opposite_opposite (raw.parent c).direction).symm
     rw [hdir] at h
     exact h
   have ht : (history.placement c).tile =
-      Tile.Construction.Prefix.NativeSpell.readerTile (Tile.Construction.Seed.MacroSeedLane.sideIdx branch) := by
+      Tile.Construction.Prefix.NativeSpell.readerTile (Tile.Construction.Seed.MacroSeedLane.sideIdx
+          branch) := by
     apply head_star_no_extra _ _ (history.placement_mem c)
     rw [hf, hlabel, Tile.Construction.Prefix.NativeSpell.loHead_render] at hchild
     exact hchild
@@ -222,13 +243,16 @@ theorem raw_seed_head (raw : RawSkeleton history) (c : history.NonseedOccurrence
   have hhead : Position.translate zp.step (seedQ6GatePosition code hseed branch) =
       (Tile.Construction.Seed.DesiredReceiver.context (hcode := hcode) (hseed := hseed)
         branch (.birth (history.rank c))).headPosition := by
-    rw [← Tile.Construction.Seed.DesiredReceiver.context_gatePosition branch (.birth (history.rank c))]
+    rw [← Tile.Construction.Seed.DesiredReceiver.context_gatePosition branch
+        (.birth (history.rank c))]
     unfold ReceiverContext.gatePosition ReceiverContext.headPosition
     simpa only [Tile.Construction.Tower.PredSeams.firstFrame_place] using
-      frame_gate_head (Tile.Construction.Seed.DesiredReceiver.context (hcode := hcode) (hseed := hseed)
+      frame_gate_head (Tile.Construction.Seed.DesiredReceiver.context (hcode := hcode)
+          (hseed := hseed)
         branch (.birth (history.rank c))).firstFrame
   exact ⟨branch, active, hbound.1.trans hgate',
-    Prod.ext (hpos.trans hhead) (ht.trans (context_head_tile branch (.birth (history.rank c))).symm)⟩
+    Prod.ext (hpos.trans hhead) (ht.trans (context_head_tile branch
+        (.birth (history.rank c))).symm)⟩
 
 #check raw_seed_head
 #print axioms raw_seed_head
@@ -239,12 +263,17 @@ end Tile.Construction.Seed.RawSeedHead
 namespace Tile.Construction.Seed.ActualSeedAdmission
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
   {hseed : code.seed.length = 1}

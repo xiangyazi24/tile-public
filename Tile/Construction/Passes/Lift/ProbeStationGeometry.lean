@@ -18,7 +18,8 @@ open ProbeState (sourceState)
 /-- The unchanged numeric station and the typed station at its translated
 state have exactly the same ordered positions. Tile-label correspondence
 is separate; this theorem transports only the established emitted-bit flag. -/
-theorem station_positions_eq (p : Tile.Construction.Prefix.Q6serGen.Parity) (s : Tile.Construction.Prefix.Q6serGen.PState) (b : Bool) :
+theorem station_positions_eq (p : Tile.Construction.Prefix.Q6serGen.Parity)
+    (s : Tile.Construction.Prefix.Q6serGen.PState) (b : Bool) :
     (Tile.Construction.Probe.Probe.localMoves p s b).map Prod.fst =
       (Tile.Construction.Prefix.ProbeStation.stationPiece (sourceParity p) (sourceState s) b).map
         Prod.fst := by

@@ -9,18 +9,18 @@ Authors: Xiang Huang
 `tag p s b (inLab en)` of an original station entry `en ∈ entsT p b (written s b)`
 is that entry's own tagged local tile, on `en.ind`:
 `recvTile (tag …) = some (relabel (tag p s b) en.t)` and `dirG (tag …) = en.ind`.
-`Tile.Construction.Passes.Delay.SpellFaithful2.trv_spellG_inj` (checked, codebooks in `Tile.Construction.Family.FStationCodebook`)
-makes the String label determine that global label.  Hence the receiving String
-label of a station entry determines the whole tagged local tile, and therefore
-(after spelling) the whole String tile — independently of the state/bit context
+`Tile.Construction.Passes.Delay.SpellFaithful2.trv_spellG_inj` (checked, codebooks in
+`Tile.Construction.Family.FStationCodebook`) makes the String label determine that global label.
+Hence the receiving String label of a station entry determines the whole tagged local tile, and
+therefore (after spelling) the whole String tile — independently of the state/bit context
 the other candidate came from.
 
 Combined with the checked orientation/separation layer
-(`Tile.Construction.Family.FOrientCore` for frames and input faces, `Tile.Construction.Travel.TrvComponentOrient.mem_trv_cases`
-for the three kinds of TRAVEL stock, `Tile.Construction.Travel.TrvLabelDir` for the spelling
-separation of station, keyed-port and route-reset labels) this yields the
-full-tile inverse: a stock tile that carries the station entry's receiving label
-on the entry's receiving face *is* the entry's tile.  No blank-face or
+(`Tile.Construction.Family.FOrientCore` for frames and input faces,
+`Tile.Construction.Travel.TrvComponentOrient.mem_trv_cases` for the three kinds of TRAVEL stock,
+`Tile.Construction.Travel.TrvLabelDir` for the spelling separation of station, keyed-port and
+route-reset labels) this yields the full-tile inverse: a stock tile that carries the station entry's
+receiving label on the entry's receiving face *is* the entry's tile.  No blank-face or
 orientation-only conclusion is used: the hypothesis is exactly a nonempty
 receiving-face equality.
 -/
@@ -67,7 +67,8 @@ theorem input_from_query {R : String → Direction 3 → Prop}
     (oriented : OrientedBy R t i)
     (label : String) (d : Direction 3) (receiving : R label d)
     (f f' : Fin 4)
-    (face : Tile.Construction.Frames.Frozen.tile f' t (rot f d) = some (Tile.Construction.Frames.Frozen.label f label)) :
+    (face : Tile.Construction.Frames.Frozen.tile f' t (rot f d) =
+        some (Tile.Construction.Frames.Frozen.label f label)) :
     f' = f ∧ d = i ∧ t i = some label := by
   rw [Tile.Construction.Frames.Frozen.tile_apply] at face
   obtain ⟨a, ha, labels⟩ := Option.map_eq_some_iff.mp face
@@ -115,23 +116,30 @@ theorem spellG_tag_ne_resetStart (p : Parity) (s : State) (b : Bool) (en : Ent)
   have hF := allShapesT p b (written s b)
   have hin : inOK p b en = true := (hF.ent en hen).1
   have hlab : en.t en.ind = some (inLab en) := inFace_some hin
-  have hcanon : Tile.Construction.Passes.Delay.SpellFaithful2.CanonT (tag p s b (inLab en)) = true :=
+  have hcanon : Tile.Construction.Passes.Delay.SpellFaithful2.CanonT (tag p s b (inLab en)) =
+      true :=
     face_canon p s b en hen en.ind (tag p s b (inLab en))
       (by simp only [relabel, hlab, Option.map_some])
   rcases station_class (tag p s b (inLab en)) hcanon with
     ⟨g, hg⟩ | ⟨p0, x0, g, hg⟩ | ⟨-, p0, x0, hg⟩
-  · have hne : northPortSpell g = Tile.Construction.Travel.TrvRoute.resetStart p' k := hg.symm.trans h
+  · have hne : northPortSpell g = Tile.Construction.Travel.TrvRoute.resetStart p' k :=
+      hg.symm.trans h
     exact absurd (char7_eq (northPort_c7 g) (hne ▸ rst_c7 p' k)) (by decide)
-  · have hne : guidePortSpell p0 x0 g = Tile.Construction.Travel.TrvRoute.resetStart p' k := hg.symm.trans h
+  · have hne : guidePortSpell p0 x0 g = Tile.Construction.Travel.TrvRoute.resetStart p' k :=
+      hg.symm.trans h
     rcases guidePort_c7 p0 x0 g with hc | hc <;>
       exact absurd (char7_eq hc (hne ▸ rst_c7 p' k)) (by decide)
-  · have hcanon0 : Tile.Construction.Passes.Delay.SpellFaithful2.CanonT (GLab.rdr p0 x0 .reset) = true := rfl
+  · have hcanon0 : Tile.Construction.Passes.Delay.SpellFaithful2.CanonT (GLab.rdr p0 x0 .reset) =
+      true := rfl
     have hge : tag p s b (inLab en) = GLab.rdr p0 x0 .reset :=
-      Tile.Construction.Passes.Delay.SpellFaithful2.trv_spellG_inj Tile.Construction.Family.FStationCodebook.trvName
-        Tile.Construction.Family.FStationCodebook.trvFinal (tag p s b (inLab en)) (GLab.rdr p0 x0 .reset)
+      Tile.Construction.Passes.Delay.SpellFaithful2.trv_spellG_inj
+          Tile.Construction.Family.FStationCodebook.trvName
+        Tile.Construction.Family.FStationCodebook.trvFinal (tag p s b (inLab en))
+            (GLab.rdr p0 x0 .reset)
         hcanon hcanon0 (hg.trans (by rfl))
     have hreset : inLab en = .reset := eq_reset_of_tag hge
-    simp [Tile.Construction.Passes.Lift.Lift1J.inOK, hreset, Tile.Construction.Passes.Lift.Lift1J.isPriv] at hin
+    simp [Tile.Construction.Passes.Lift.Lift1J.inOK, hreset,
+        Tile.Construction.Passes.Lift.Lift1J.isPriv] at hin
 
 /-! ## The inverse -/
 
@@ -149,7 +157,8 @@ theorem travel_station_inverse (p : Parity) (s : State) (b : Bool) (en : Ent)
     (ht : t ∈ Tile.Construction.Travel.TrvFamily.trvFamily.stock) (f g : Fin 4)
     (face : Tile.Construction.Frames.Frozen.tile g t (rot f en.ind) =
       Tile.Construction.Frames.Frozen.tile f (strTile p s b en) (rot f en.ind)) :
-    Tile.Construction.Frames.Frozen.tile g t = Tile.Construction.Frames.Frozen.tile f (strTile p s b en) := by
+    Tile.Construction.Frames.Frozen.tile g t = Tile.Construction.Frames.Frozen.tile f
+        (strTile p s b en) := by
   have hF := allShapesT p b (written s b)
   have hin : inOK p b en = true := (hF.ent en hen).1
   have hlab : en.t en.ind = some (inLab en) := inFace_some hin
@@ -157,7 +166,8 @@ theorem travel_station_inverse (p : Parity) (s : State) (b : Bool) (en : Ent)
   have hSpell : strTile p s b en en.ind = some (spellG (tag p s b (inLab en))) := by
     rw [strTile_eq]
     simp only [relabel, hlab, Option.map_some]
-  have hcanon : Tile.Construction.Passes.Delay.SpellFaithful2.CanonT (tag p s b (inLab en)) = true :=
+  have hcanon : Tile.Construction.Passes.Delay.SpellFaithful2.CanonT (tag p s b (inLab en)) =
+      true :=
     face_canon p s b en hen en.ind (tag p s b (inLab en))
       (by simp only [relabel, hlab, Option.map_some])
   have hdir : dirG (tag p s b (inLab en)) = en.ind := (recv_in p s b hF en hen).2
@@ -192,7 +202,8 @@ theorem travel_station_inverse (p : Parity) (s : State) (b : Bool) (en : Ent)
         some (spellG (tag p' s' b' (inLab en'))) := by
       rw [strTile_eq]
       simp only [relabel, hlab', Option.map_some]
-    have hcanon' : Tile.Construction.Passes.Delay.SpellFaithful2.CanonT (tag p' s' b' (inLab en')) = true :=
+    have hcanon' : Tile.Construction.Passes.Delay.SpellFaithful2.CanonT (tag p' s' b' (inLab en')) =
+        true :=
       face_canon p' s' b' en' hen' en'.ind (tag p' s' b' (inLab en'))
         (by simp only [relabel, hlab', Option.map_some])
     have hspell : spellG (tag p s b (inLab en)) = spellG (tag p' s' b' (inLab en')) := by
@@ -202,7 +213,8 @@ theorem travel_station_inverse (p : Parity) (s : State) (b : Bool) (en : Ent)
       rw [hSpell'] at h1
       exact (Option.some.inj h1).symm
     have hγ : tag p s b (inLab en) = tag p' s' b' (inLab en') :=
-      Tile.Construction.Passes.Delay.SpellFaithful2.trv_spellG_inj Tile.Construction.Family.FStationCodebook.trvName
+      Tile.Construction.Passes.Delay.SpellFaithful2.trv_spellG_inj
+          Tile.Construction.Family.FStationCodebook.trvName
         Tile.Construction.Family.FStationCodebook.trvFinal _ _ hcanon hcanon' hspell
     have htagged : relabel (tag p s b) en.t = relabel (tag p' s' b') en'.t := by
       have h1 := (recv_in p s b hF en hen).1
@@ -236,7 +248,8 @@ theorem travel_station_inverse (p : Parity) (s : State) (b : Bool) (en : Ent)
       have hopp : RecvDir (spellG (tag p s b (inLab en))) en.ind.opposite :=
         (tail0_oriented p' k).2 en.ind _ hTface hne
       exact Direction.opposite_ne_self en.ind (recvDir_functional hopp hRecv)
-    have hrst : spellG (tag p s b (inLab en)) = Tile.Construction.Travel.TrvRoute.resetStart p' k := by
+    have hrst : spellG (tag p s b (inLab en)) = Tile.Construction.Travel.TrvRoute.resetStart p'
+        k := by
       rw [hind, tail0_ym p' k] at hTface
       exact (Option.some.inj hTface).symm
     exact (spellG_tag_ne_resetStart p s b en hen p' k hrst).elim

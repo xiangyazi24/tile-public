@@ -14,10 +14,11 @@ public import Tile.Construction.Chain.SepXBoxes
 # Box covers of the PROBE6 reset pieces
 
 The reset pieces are the source restart paths translated along `x`
-(`Tile.Construction.Prefix.ResetSegments`), so each is covered by the boxes of the corner segments of its source
-path (`Tile.Construction.Prefix.Stitch.tailCorners`, `lowerFirstCorners`, `lowerMiddleCorners`,
-`headCorners`), translated by the same amount.  A `sepX` separation of two pieces is then one
-`sepAllB` check on their boxes (`Tile.Construction.Chain.SepXBoxes.sepX_of_covers`); no cell is listed.
+(`Tile.Construction.Prefix.ResetSegments`), so each is covered by the boxes of the corner segments
+of its source path (`Tile.Construction.Prefix.Stitch.tailCorners`, `lowerFirstCorners`,
+`lowerMiddleCorners`, `headCorners`), translated by the same amount.  A `sepX` separation of two
+pieces is then one `sepAllB` check on their boxes
+(`Tile.Construction.Chain.SepXBoxes.sepX_of_covers`); no cell is listed.
 
 No `sorry`, `axiom` or `native_decide`.
 -/
@@ -35,15 +36,18 @@ open Tile.Checker.SegmentBoxes (Box Cover cornerBoxes shift shiftBox segBox segB
 
 theorem tail_points_eq :
     Tile.Construction.Prefix.Stitch.points .tail =
-      (Tile.Construction.Prefix.Guide.polyline Tile.Construction.Prefix.Stitch.tailCorners).dropLast := rfl
+      (Tile.Construction.Prefix.Guide.polyline
+          Tile.Construction.Prefix.Stitch.tailCorners).dropLast := rfl
 
 theorem lowerFirst_points_eq :
     Tile.Construction.Prefix.Stitch.points .lowerFirst =
-      Tile.Construction.Prefix.Guide.polyline Tile.Construction.Prefix.Stitch.lowerFirstCorners := rfl
+      Tile.Construction.Prefix.Guide.polyline Tile.Construction.Prefix.Stitch.lowerFirstCorners :=
+          rfl
 
 theorem lowerMiddle_points_eq :
     Tile.Construction.Prefix.Stitch.points .lowerMiddle =
-      Tile.Construction.Prefix.Guide.polyline Tile.Construction.Prefix.Stitch.lowerMiddleCorners := rfl
+      Tile.Construction.Prefix.Guide.polyline Tile.Construction.Prefix.Stitch.lowerMiddleCorners :=
+          rfl
 
 theorem head_points_eq :
     Tile.Construction.Prefix.ProbeResetLN.points .head =
@@ -79,11 +83,13 @@ theorem lower_covers (p : Parity) (s : Bool) :
     Cover ((if s then resetLowerFirst p else resetLowerMid p).map Entry.cell) (lowerBoxes s) := by
   cases s
   · show Cover ((resetLowerMid p).map Entry.cell)
-      ((cornerBoxes Tile.Construction.Prefix.Stitch.lowerMiddleCorners).map fun b => shiftBox b (31, 0, 0))
+      ((cornerBoxes Tile.Construction.Prefix.Stitch.lowerMiddleCorners).map fun b =>
+          shiftBox b (31, 0, 0))
     rw [entry_cell_map, resetLowerMid_points, lowerMiddle_points_eq, map_resetShift]
     exact (cover_q6polyline _).map_shift _
   · show Cover ((resetLowerFirst p).map Entry.cell)
-      ((cornerBoxes Tile.Construction.Prefix.Stitch.lowerFirstCorners).map fun b => shiftBox b (31, 0, 0))
+      ((cornerBoxes Tile.Construction.Prefix.Stitch.lowerFirstCorners).map fun b =>
+          shiftBox b (31, 0, 0))
     rw [entry_cell_map, resetLowerFirst_points, lowerFirst_points_eq, map_resetShift]
     exact (cover_q6polyline _).map_shift _
 

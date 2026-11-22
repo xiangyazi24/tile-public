@@ -39,7 +39,8 @@ theorem stationFamily_noWest (e : Direction 3)
 theorem stationFamily_noRoute (e : Direction 3) (μ : Mode) (p : Parity)
     (k : DKey) (port : RoutePort) (t : PhysicalTile 3 Tile.Construction.Passes.Delay.Core.Label)
     (ht : t ∈ stationFamily.stock) : t e ≠ some (.route μ p k port) := by
-  exact Tile.Construction.Passes.Delay.StationExclusion.stationFamily_noForbidden e (.route μ p k port) t ht
+  exact Tile.Construction.Passes.Delay.StationExclusion.stationFamily_noForbidden e
+      (.route μ p k port) t ht
 
 #check stationFamily_noWest
 #print axioms stationFamily_noWest
@@ -174,11 +175,13 @@ theorem routeFamily_west_fibre (μ : Mode) (p : Parity) (s : DState)
     have hk : keyOf s'.val = keyOf s := congrArg WestLabel.key hwest
     have hj : j = i := incoming_injective (congrArg WestLabel.port hwest)
     subst μ'; subst p'; subst j
-    change Tile.Construction.Passes.Delay.StructuralRouteContinuation.westTile μ p (keyOf s'.val) i ∈
+    change Tile.Construction.Passes.Delay.StructuralRouteContinuation.westTile μ p (keyOf s'.val)
+        i ∈
       {Tile.Construction.Passes.Delay.StructuralRouteContinuation.westTile μ p (keyOf s) i}
     simp [hk]
   · intro ht
-    have ht' : t = Tile.Construction.Passes.Delay.StructuralRouteContinuation.westTile μ p (keyOf s) i := by
+    have ht' : t = Tile.Construction.Passes.Delay.StructuralRouteContinuation.westTile μ p (keyOf s)
+        i := by
       simpa using ht
     subst t
     have hlive : (keyOf s).live = true := by

@@ -30,7 +30,8 @@ open Tile.Construction.Orientation.SelectKeyedOrientation
 open Tile.Construction.Labels.SelExhaustion (σk σk_symm σk_opp)
 open Tile.Construction.Passes.Out.BtermLiftJ (inDir)
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
   Tile.Construction.Select.Select.Data.stock Tile.Construction.Select.Select.Data.rows
 
 /-- Invert an actual framed keyed face, retaining both the source port and
@@ -42,7 +43,8 @@ theorem rendered_face_some (k : Fin 4) (idx : Index) (d : Direction 3)
         (spell k idx.parity idx.key p) = label := by
   rw [renderKeyed, Tile.Construction.Frames.Frozen.tile_apply, σk_symm] at h
   change ((sourceFaces idx.role d).map (spell k idx.parity idx.key)).map
-    (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex k)) = some label at h
+    (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex k)) =
+        some label at h
   obtain ⟨s, hs, hlabel⟩ := Option.map_eq_some_iff.mp h
   obtain ⟨p, hp, rfl⟩ := Option.map_eq_some_iff.mp hs
   exact ⟨p, hp, hlabel⟩

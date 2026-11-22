@@ -16,7 +16,8 @@ namespace Tile.Construction.Passes.Fan.NorthRun
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
 open Tile.Construction.Passes.Fan.Core Tile.Construction.Passes.Fan.StructuralMachine
 open Tile.Construction.Passes.Fan.StructuralReader Tile.Construction.Passes.Fan.Station
-open Tile.Construction.Passes.Fan.NorthRunReceivers Tile.Construction.Passes.Fan.StoreNorthEntryExclusion
+open Tile.Construction.Passes.Fan.NorthRunReceivers
+open Tile.Construction.Passes.Fan.StoreNorthEntryExclusion
 open Tile.Construction.Passes.Fan.StructuralStore
 open Tile.Construction.Passes.Fan.StructuralRouteRoles
 open Tile.Construction.Passes.Fan.StructuralCanonicalInventory

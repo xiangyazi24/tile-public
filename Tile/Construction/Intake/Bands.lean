@@ -28,14 +28,18 @@ in no turned band (`band_apart`, `centre_not_band`). Hence `SidesDisjoint`
 set_option autoImplicit false
 namespace Tile.Construction.Intake.Bands
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Progress.CaseHeadNoClaim Tile.Construction.Intake.ReceiverCube
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Progress.CaseHeadNoClaim Tile.Construction.Intake.ReceiverCube
 open Tile.Construction.Model.ServiceInstallLayout (opp rotSide gX gY)
 open Tile.Construction.Chain.RetentionCommit (at_)
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
@@ -43,12 +47,15 @@ variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.
 /-- The intake band `x ≤ 0, y < 0`. -/
 def Band (u : Tile.Construction.Model.Scale.Pt) : Prop := u.1 ≤ 0 ∧ u.2.1 < 0
 
-theorem at_inj (n : ℕ) (D : Position 3) {w w' : Tile.Construction.Model.Scale.Pt} (h : at_ n D w = at_ n D w') :
+theorem at_inj (n : ℕ) (D : Position 3) {w w' : Tile.Construction.Model.Scale.Pt}
+    (h : at_ n D w = at_ n D w') :
     w = w' := by
-  rw [← Tile.Construction.Model.ServiceModel.centred_at n D w, h, Tile.Construction.Model.ServiceModel.centred_at]
+  rw [← Tile.Construction.Model.ServiceModel.centred_at n D w, h,
+      Tile.Construction.Model.ServiceModel.centred_at]
 
 /-- Two band points turned by different sides differ. -/
-theorem band_apart (k d : Fin 4) (hkd : k ≠ d) (u v : Tile.Construction.Model.Scale.Pt) (hu : Band u) (hv : Band v) :
+theorem band_apart (k d : Fin 4) (hkd : k ≠ d) (u v : Tile.Construction.Model.Scale.Pt)
+    (hu : Band u) (hv : Band v) :
     rotSide k u ≠ rotSide d v := by
   obtain ⟨ux, uy, uz⟩ := u
   obtain ⟨vx, vy, vz⟩ := v
@@ -67,10 +74,12 @@ theorem centre_not_band (k : Fin 4) (u : Tile.Construction.Model.Scale.Pt) (hu :
 
 /-- A lane point of the context is the centred point of the turned lane offset. -/
 theorem place_eq_at (context : ReceiverContext code) (q : Position 3) :
-    context.place q = at_ code.tiles.length (Tile.Construction.Encoding.GridLayout.slice.embed context.receiver)
+    context.place q = at_ code.tiles.length (Tile.Construction.Encoding.GridLayout.slice.embed
+        context.receiver)
       (rotSide (opp context.side) (gX code.tiles.length + q 0 + 1,
         gY code.tiles.length + q 1 - 1, q 2)) := by
-  unfold ReceiverContext.place Tile.Construction.Intake.Lane.laneCell Tile.Construction.Intake.Lane.lanePt
+  unfold ReceiverContext.place Tile.Construction.Intake.Lane.laneCell
+      Tile.Construction.Intake.Lane.lanePt
   rw [(Tile.Construction.Model.ServiceInstallLayout.destination_incoming _ _).1]
   rfl
 
@@ -79,7 +88,8 @@ theorem lane_band (context : ReceiverContext code) (q : Position 3)
     (hx : q 0 ≤ 32 * Tile.Construction.Chain.RetentionHome.Lz code.tiles.length + 17)
     (hy : q 1 < 17 * Tile.Construction.Chain.RetentionHome.hz code.tiles.length + 56) :
     ∃ u : Tile.Construction.Model.Scale.Pt, Band u ∧
-      context.place q = at_ code.tiles.length (Tile.Construction.Encoding.GridLayout.slice.embed context.receiver)
+      context.place q = at_ code.tiles.length (Tile.Construction.Encoding.GridLayout.slice.embed
+          context.receiver)
         (rotSide (opp context.side) u) := by
   refine ⟨_, ⟨?_, ?_⟩, place_eq_at context q⟩ <;> simp only [gX, gY] <;> omega
 
@@ -102,7 +112,8 @@ theorem q6_band (context : ReceiverContext code) (column : Fin context.original.
   obtain ⟨⟨x0,x1⟩,⟨y0,y1⟩,⟨z0,z1⟩⟩ := q6Piece_bounds context.original.bits context.word_eq
     context.fields.fields_length column.val column.isLt hmv
   obtain ⟨c0,c1,c2⟩ := q6_station_coords context.original.bits.length column.val column.isLt mv.1
-  have hlen : context.original.bits.length = Tile.Construction.Model.PayloadScale.r5C code.tiles.length + 2 := by
+  have hlen : context.original.bits.length = Tile.Construction.Model.PayloadScale.r5C
+      code.tiles.length + 2 := by
     rw [context.word_eq, ← receiverC_eq]
     exact context.fields.full_length
   have hcol := column.isLt
@@ -127,7 +138,8 @@ theorem chain_band (context : ReceiverContext code) (index : Fin context.chainMo
   simp only [ReceiverContext.C,ReceiverContext.M,receiverC_eq,receiverM_eq] at hmv
   have hbox := walk_inBox _ _ hmv
   have hpos : mv.1 ∈ (Tile.Construction.Prefix.ProbeTailDrivers.walkMovesS context.side
-      (Tile.Construction.Model.PayloadScale.r5C code.tiles.length) (Tile.Construction.Model.PayloadScale.r5M code.tiles.length)).map
+      (Tile.Construction.Model.PayloadScale.r5C code.tiles.length)
+          (Tile.Construction.Model.PayloadScale.r5M code.tiles.length)).map
         Prod.fst := List.mem_map_of_mem hmv
   rw [Tile.Construction.Probe.TailSim.walkMovesS_pos] at hpos
   obtain ⟨mv',hmv',heq⟩ := List.mem_map.mp hpos
@@ -136,25 +148,31 @@ theorem chain_band (context : ReceiverContext code) (index : Fin context.chainMo
     rw [← hk, ← heq]
     funext i
     fin_cases i <;> rfl
-  have hb := Tile.Construction.Probe.ScheduleIdx.chainIdx_bound _ _ (Tile.Construction.Model.PayloadScale.r5M_le_r5C code.tiles.length)
+  have hb := Tile.Construction.Probe.ScheduleIdx.chainIdx_bound _ _
+      (Tile.Construction.Model.PayloadScale.r5M_le_r5C code.tiles.length)
     e he
   have hC := Tile.Construction.Model.PayloadScale.r5C_add_two code.tiles.length
   obtain ⟨-, hLh, hL, hh⟩ := Tile.Construction.Chain.RegionOwned.scale_facts code.tiles.length
   have hy := hbox.y_hi
   apply lane_band
-  · rw [hpt, Tile.Construction.Intake.LaneExtra.keyPos_0]; unfold Tile.Construction.Chain.RetentionHome.Lz; push_cast [← hC]; omega
+  · rw [hpt, Tile.Construction.Intake.LaneExtra.keyPos_0]; unfold
+      Tile.Construction.Chain.RetentionHome.Lz; push_cast [← hC]; omega
   · push_cast at hy; omega
 
 /-- A complete-chronology position is in the band rectangle `q₀ ≤ 32L+1`, `q₁ ≤ 17h+55`
 (`schedCell_bounds`, `schedCell_yz`). -/
 theorem complete_band (n : ℕ) {p : Position 3}
-    (hp : p ∈ (Tile.Construction.Probe.RowsRegionalComplete.completeSchedule Tile.Construction.Probe.Instance.probeSystem
-      (Tile.Construction.Model.PayloadScale.r5C n) (Tile.Construction.Model.PayloadScale.r5M n) (Tile.Construction.Seed.MacroSeedWord.seedProbe n)).map
+    (hp : p ∈ (Tile.Construction.Probe.RowsRegionalComplete.completeSchedule
+        Tile.Construction.Probe.Instance.probeSystem
+      (Tile.Construction.Model.PayloadScale.r5C n) (Tile.Construction.Model.PayloadScale.r5M n)
+          (Tile.Construction.Seed.MacroSeedWord.seedProbe n)).map
         (·.position)) :
-    p 0 ≤ 32 * Tile.Construction.Chain.RetentionHome.Lz n + 1 ∧ p 1 ≤ 17 * Tile.Construction.Chain.RetentionHome.hz n + 55 := by
+    p 0 ≤ 32 * Tile.Construction.Chain.RetentionHome.Lz n + 1 ∧ p 1 ≤ 17 *
+        Tile.Construction.Chain.RetentionHome.hz n + 55 := by
   obtain ⟨pl,hpl,rfl⟩ := List.mem_map.mp hp
   have hcell := Tile.Construction.Intake.ProbeTailInTailNative.schedCell_of_complete_mem _ _ _ _ hpl
-  have hb := Tile.Construction.Probe.ScheduleIdx.schedCell_bounds _ _ _ (Tile.Construction.Model.PayloadScale.r5M_le_r5C n)
+  have hb := Tile.Construction.Probe.ScheduleIdx.schedCell_bounds _ _ _
+      (Tile.Construction.Model.PayloadScale.r5M_le_r5C n)
     (Tile.Construction.Intake.ProbeTailInTailNative.seedProbe_coupling n) _ hcell
   have hyz := Tile.Construction.Intake.ProbeTailInTailNative.schedCell_yz _ _ _ _ hcell
   rw [Tile.Construction.Intake.TailRuns.val_seedProbe] at hyz
@@ -165,10 +183,13 @@ theorem complete_band (n : ℕ) {p : Position 3}
   omega
 
 theorem completeS_band (n : ℕ) (S : System 3 String) (s : Fin 4) {p : Position 3}
-    (hp : p ∈ (Tile.Construction.Probe.TailSchedule.completeScheduleS S s (Tile.Construction.Model.PayloadScale.r5C n) (Tile.Construction.Model.PayloadScale.r5M n)
+    (hp : p ∈ (Tile.Construction.Probe.TailSchedule.completeScheduleS S s
+        (Tile.Construction.Model.PayloadScale.r5C n) (Tile.Construction.Model.PayloadScale.r5M n)
       (Tile.Construction.Seed.MacroSeedWord.seedProbe n)).map (·.position)) :
-    p 0 ≤ 32 * Tile.Construction.Chain.RetentionHome.Lz n + 1 ∧ p 1 ≤ 17 * Tile.Construction.Chain.RetentionHome.hz n + 55 := by
-  rw [Tile.Construction.Probe.TailSchedule.completeScheduleS_positions S Tile.Construction.Probe.Instance.probeSystem] at hp
+    p 0 ≤ 32 * Tile.Construction.Chain.RetentionHome.Lz n + 1 ∧ p 1 ≤ 17 *
+        Tile.Construction.Chain.RetentionHome.hz n + 55 := by
+  rw [Tile.Construction.Probe.TailSchedule.completeScheduleS_positions S
+      Tile.Construction.Probe.Instance.probeSystem] at hp
   exact complete_band n hp
 
 theorem probe_band (context : ReceiverContext code) (row : Fin (context.height+1))
@@ -178,7 +199,8 @@ theorem probe_band (context : ReceiverContext code) (row : Fin (context.height+1
           (.probe row index)).1 =
         at_ code.tiles.length (Tile.Construction.Encoding.GridLayout.slice.embed context.receiver)
           (rotSide (opp context.side) u) := by
-  show ∃ u : Tile.Construction.Model.Scale.Pt, Band u ∧ ((context.probeMoves hcode hseed row).get index).1 = _
+  show ∃ u : Tile.Construction.Model.Scale.Pt, Band u ∧
+      ((context.probeMoves hcode hseed row).get index).1 = _
   obtain ⟨m,hm,hmeq⟩ : ∃ m ∈ context.probeMoves hcode hseed row,
       m = (context.probeMoves hcode hseed row).get index := ⟨_,List.get_mem _ _,rfl⟩
   rw [← hmeq]
@@ -189,11 +211,13 @@ theorem probe_band (context : ReceiverContext code) (row : Fin (context.height+1
     simp only [ReceiverContext.height, receiverHeight_eq] at h
     rw [context.probe_eq, receiverProbe_eq, Tile.Construction.Intake.TailRuns.val_seedProbe]
     exact h
-  have hmem : pl ∈ Tile.Construction.Probe.TailSchedule.completeScheduleS (simulator code hcode hseed) context.side
+  have hmem : pl ∈ Tile.Construction.Probe.TailSchedule.completeScheduleS
+      (simulator code hcode hseed) context.side
       context.C context.M context.fields.ds :=
     probe_mem_completeS _ _ _ _ _ row.val hrow pl hpl
   rw [show context.C = Tile.Construction.Model.PayloadScale.r5C _ from receiverC_eq _,
-    show context.M = Tile.Construction.Model.PayloadScale.r5M _ from receiverM_eq _, context.probe_eq,
+    show context.M = Tile.Construction.Model.PayloadScale.r5M _ from receiverM_eq _,
+        context.probe_eq,
     receiverProbe_eq] at hmem
   obtain ⟨hx,hy⟩ := completeS_band _ _ _ (List.mem_map_of_mem hmem)
   exact lane_band context _ (by omega) (by omega)
@@ -205,7 +229,8 @@ theorem reset_band (context : ReceiverContext code) (row : Fin context.height)
           (.reset row index)).1 =
         at_ code.tiles.length (Tile.Construction.Encoding.GridLayout.slice.embed context.receiver)
           (rotSide (opp context.side) u) := by
-  show ∃ u : Tile.Construction.Model.Scale.Pt, Band u ∧ ((context.resetMoves hcode hseed row).get index).1 = _
+  show ∃ u : Tile.Construction.Model.Scale.Pt, Band u ∧
+      ((context.resetMoves hcode hseed row).get index).1 = _
   obtain ⟨m,hm,hmeq⟩ : ∃ m ∈ context.resetMoves hcode hseed row,
       m = (context.resetMoves hcode hseed row).get index := ⟨_,List.get_mem _ _,rfl⟩
   rw [← hmeq]
@@ -222,10 +247,13 @@ theorem reset_band (context : ReceiverContext code) (row : Fin context.height)
 
 /-- The APEX rotation `rotP 2 s` on a flat offset is the lane turn `rotSide (opp s)`. -/
 theorem rotP_flat (s : Fin 4) (a : Position 3) (ha : a 2 = 0) :
-    ((Tile.Construction.Return.RetNativeJ.rotP 2 s a 0, Tile.Construction.Return.RetNativeJ.rotP 2 s a 1, Tile.Construction.Return.RetNativeJ.rotP 2 s a 2 - 14) :
+    ((Tile.Construction.Return.RetNativeJ.rotP 2 s a 0,
+        Tile.Construction.Return.RetNativeJ.rotP 2 s a 1, Tile.Construction.Return.RetNativeJ.rotP 2
+        s a 2 - 14) :
         Tile.Construction.Model.Scale.Pt) = rotSide (opp s) (a 0, a 1, -14) := by
   fin_cases s <;>
-    simp [Tile.Construction.Return.RetNativeJ.rotP, Tile.Construction.Native.QT.rhoPow, Tile.Construction.Native.QT.comp, Tile.Construction.Native.QT.rho,
+    simp [Tile.Construction.Return.RetNativeJ.rotP, Tile.Construction.Native.QT.rhoPow,
+        Tile.Construction.Native.QT.comp, Tile.Construction.Native.QT.rho,
       QuarterTurn.rotatePosition, opp, rotSide, ha]
 
 theorem apex_band (context : ReceiverContext code) (index : Fin 55) :
@@ -234,12 +262,15 @@ theorem apex_band (context : ReceiverContext code) (index : Fin 55) :
           (.apex index)).1 =
         at_ code.tiles.length (Tile.Construction.Encoding.GridLayout.slice.embed context.receiver)
           (rotSide (opp context.side) u) := by
-  show ∃ u : Tile.Construction.Model.Scale.Pt, Band u ∧ Position.translate (context.centre hcode hseed)
-    (Tile.Construction.Return.RetNativeJ.rotP 2 context.side (Tile.Construction.Intake.TailConcrete.apexOff index)) = _
+  show ∃ u : Tile.Construction.Model.Scale.Pt, Band u ∧
+      Position.translate (context.centre hcode hseed)
+    (Tile.Construction.Return.RetNativeJ.rotP 2 context.side
+        (Tile.Construction.Intake.TailConcrete.apexOff index)) = _
   have hoff := Tile.Construction.Native.ZoneTable.apexOff_bounds index
   have hz : Tile.Construction.Intake.TailConcrete.apexOff index 2 = 0 := by
     unfold Tile.Construction.Intake.TailConcrete.apexOff; split_ifs <;> rfl
-  refine ⟨(Tile.Construction.Intake.TailConcrete.apexOff index 0, Tile.Construction.Intake.TailConcrete.apexOff index 1, -14),
+  refine ⟨(Tile.Construction.Intake.TailConcrete.apexOff index 0,
+      Tile.Construction.Intake.TailConcrete.apexOff index 1, -14),
     ⟨?_, ?_⟩, ?_⟩
   · dsimp only; omega
   · dsimp only; omega
@@ -250,7 +281,8 @@ theorem apex_band (context : ReceiverContext code) (index : Fin 55) :
 theorem intake_band (context : ReceiverContext code) (r : ReceiverRole hcode hseed context)
     (hi : IsIntake r) (hnc : ¬IsClaim r) :
     ∃ u : Tile.Construction.Model.Scale.Pt, Band u ∧
-      r.move.1 = at_ code.tiles.length (Tile.Construction.Encoding.GridLayout.slice.embed context.receiver)
+      r.move.1 = at_ code.tiles.length (Tile.Construction.Encoding.GridLayout.slice.embed
+          context.receiver)
         (rotSide (opp context.side) u) := by
   cases r with
   | q6 column index => exact q6_band context column index
@@ -265,7 +297,8 @@ theorem intake_band (context : ReceiverContext code) (r : ReceiverRole hcode hse
 /-- The claim site is the centred point `(0,0,-14)`. -/
 theorem claim_at (context : ReceiverContext code) :
     (ReceiverRole.move (hcode := hcode) (hseed := hseed) (context := context) .claim).1 =
-      at_ code.tiles.length (Tile.Construction.Encoding.GridLayout.slice.embed context.receiver) (0, 0, -14) :=
+      at_ code.tiles.length (Tile.Construction.Encoding.GridLayout.slice.embed context.receiver)
+          (0, 0, -14) :=
   context_centre_at context
 
 /-- Members of `I(c)` are intake roles. -/
@@ -307,7 +340,8 @@ theorem sidesDisjoint : SidesDisjoint code hcode hseed := by
   have hopp : opp c.side ≠ opp c'.side := by
     intro h
     have := congrArg opp h
-    rw [Tile.Construction.Model.ServiceInstallLayout.opp_opp, Tile.Construction.Model.ServiceInstallLayout.opp_opp] at this
+    rw [Tile.Construction.Model.ServiceInstallLayout.opp_opp,
+        Tile.Construction.Model.ServiceInstallLayout.opp_opp] at this
     exact hside this.symm
   by_cases hc : IsClaim r
   · cases r with

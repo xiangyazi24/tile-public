@@ -34,11 +34,14 @@ theorem lft_name_hasL (s : Tile.Construction.Passes.Lift.Lft1Control.State) :
 theorem lft_north_hasL (g : Tile.Construction.Passes.Lift.Lft1Spelling.NorthPort) :
     'L' ∈ (Tile.Construction.Passes.Lift.Lft1Spelling.northPortSpell g).toList := by
   cases g <;>
-    (dsimp only [Tile.Construction.Passes.Lift.Lft1Spelling.northPortSpell, Tile.Construction.Passes.Lift.Lft1Spelling.northBase,
-      Tile.Construction.Passes.Lift.Lft1Spelling.transitionTuple, Tile.Construction.Passes.Lift.Lft1Spelling.sourceStateName]) <;>
+    (dsimp only [Tile.Construction.Passes.Lift.Lft1Spelling.northPortSpell,
+        Tile.Construction.Passes.Lift.Lft1Spelling.northBase,
+      Tile.Construction.Passes.Lift.Lft1Spelling.transitionTuple,
+          Tile.Construction.Passes.Lift.Lft1Spelling.sourceStateName]) <;>
     simp [String.toList_append, lft_name_hasL]
 
-theorem lft_guide_hasL (p : Tile.Construction.Passes.Lift.Lift1J.Parity) (s : Tile.Construction.Passes.Lift.Lft1Control.State)
+theorem lft_guide_hasL (p : Tile.Construction.Passes.Lift.Lift1J.Parity)
+    (s : Tile.Construction.Passes.Lift.Lft1Control.State)
     (g : Tile.Construction.Passes.Lift.Lft1Spelling.GuidePort) :
     'L' ∈ (Tile.Construction.Passes.Lift.Lft1Spelling.guidePortSpell p s g).toList := by
   cases g <;> (dsimp only [Tile.Construction.Passes.Lift.Lft1Spelling.guidePortSpell]) <;>
@@ -53,7 +56,8 @@ theorem lft_station_marker (γ : Tile.Construction.Passes.Lift.Lift1J.GLab)
     (hγ : Tile.Construction.Passes.Delay.SpellFaithful2.CanonB γ = true) :
     'L' ∈ (Tile.Construction.Passes.Lift.Lift1J.spellG γ).toList ∨
       (Tile.Construction.Passes.Lift.Lift1J.dirG γ = ym ∧ ∃ p s,
-        Tile.Construction.Passes.Lift.Lift1J.spellG γ = Tile.Construction.Passes.Lift.Lft1Spelling.resetStartSpell p s) := by
+        Tile.Construction.Passes.Lift.Lift1J.spellG γ =
+            Tile.Construction.Passes.Lift.Lft1Spelling.resetStartSpell p s) := by
   rcases Tile.Construction.Passes.Lift.Lft1LabelDir.station_class γ hγ with
       ⟨g, hg⟩ | ⟨p, s, g, hg⟩ | ⟨hd, p, s, hg⟩ | ⟨g, n, hg⟩
   · left; rw [hg]; exact lft_north_hasL g
@@ -70,8 +74,10 @@ theorem lft_keyed_hasL (k : Tile.Construction.Passes.Lift.Lft1Route.RouteKey) (b
   dsimp only [Tile.Construction.Passes.Lift.Lft1Route.keyed]
   simp [String.toList_append, lft_key_hasL]
 
-theorem lft_base_hasL (p : Tile.Construction.Passes.Lift.Lift1J.Parity) (k : Tile.Construction.Passes.Lift.Lft1Route.RouteKey)
-    (l : Tile.Construction.Passes.Lift.Lift1RouteJ.LR) (hl : Tile.Construction.Passes.Lift.SpellFaithful.NotShear l) :
+theorem lft_base_hasL (p : Tile.Construction.Passes.Lift.Lift1J.Parity)
+    (k : Tile.Construction.Passes.Lift.Lft1Route.RouteKey)
+    (l : Tile.Construction.Passes.Lift.Lift1RouteJ.LR)
+        (hl : Tile.Construction.Passes.Lift.SpellFaithful.NotShear l) :
     'L' ∈ (Tile.Construction.Passes.Lift.Lift1RouteJ.spellR p k l).toList := by
   cases l with
   | resetStart =>
@@ -86,8 +92,10 @@ theorem lft_base_hasL (p : Tile.Construction.Passes.Lift.Lift1J.Parity) (k : Til
   | missing => exact (hl : False).elim
   | _ => exact lft_keyed_hasL k _
 
-theorem lft_route_hasL (p : Tile.Construction.Passes.Lift.Lift1J.Parity) (k : Tile.Construction.Passes.Lift.Lft1Route.RouteKey)
-    (l : Tile.Construction.Passes.Lift.Lift1RouteJ.LR) (hl : Tile.Construction.Passes.Lift.SpellFaithful.Shallow l) :
+theorem lft_route_hasL (p : Tile.Construction.Passes.Lift.Lift1J.Parity)
+    (k : Tile.Construction.Passes.Lift.Lft1Route.RouteKey)
+    (l : Tile.Construction.Passes.Lift.Lift1RouteJ.LR)
+        (hl : Tile.Construction.Passes.Lift.SpellFaithful.Shallow l) :
     'L' ∈ (Tile.Construction.Passes.Lift.Lift1RouteJ.spellR p k l).toList := by
   cases l with
   | shear l n => exact lft_shear_hasL _ n (lft_base_hasL p k l hl)
@@ -169,7 +177,8 @@ theorem tdn_lo_avoids (j : Pass) (p : Bool) (n : Nat) :
   decide
 
 theorem tdn_q6_avoids (p : Bool) : AvoidsLV (Tile.Construction.Passes.Tdn.Core.q6serLaunch p) := by
-  dsimp only [Tile.Construction.Passes.Tdn.Core.q6serLaunch, Tile.Construction.Passes.Tdn.Core.northBase]
+  dsimp only [Tile.Construction.Passes.Tdn.Core.q6serLaunch,
+      Tile.Construction.Passes.Tdn.Core.northBase]
   simp only [avoidsLV_append, tdn_par_avoids, true_and, and_true]
   decide
 
@@ -184,16 +193,23 @@ theorem tdn_base_avoids (j : Pass) (p b : Bool) (l : LL) :
     AvoidsLV (Tile.Construction.Passes.Tdn.StructJ.spellBase j p b l) := by
   rcases l with _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ |
       (_ | _ | _) | _ | _ | _ <;>
-    (dsimp only [Tile.Construction.Passes.Tdn.StructJ.spellBase, Tile.Construction.Passes.Tdn.Core.lo, Tile.Construction.Passes.Tdn.Core.northBase,
-      Tile.Construction.Passes.Tdn.Core.guideIn, Tile.Construction.Passes.Tdn.Core.guideEdge, Tile.Construction.Passes.Tdn.Core.guideFork,
+    (dsimp only [Tile.Construction.Passes.Tdn.StructJ.spellBase,
+        Tile.Construction.Passes.Tdn.Core.lo, Tile.Construction.Passes.Tdn.Core.northBase,
+      Tile.Construction.Passes.Tdn.Core.guideIn, Tile.Construction.Passes.Tdn.Core.guideEdge,
+          Tile.Construction.Passes.Tdn.Core.guideFork,
       Tile.Construction.Passes.Tdn.Core.resetStart, Tile.Construction.Passes.Tdn.Station.localLab,
-      Tile.Construction.Passes.Tdn.Station.transitionLab, Tile.Construction.Passes.Tdn.Station.transitionFields,
+      Tile.Construction.Passes.Tdn.Station.transitionLab,
+          Tile.Construction.Passes.Tdn.Station.transitionFields,
       Tile.Construction.Passes.Tdn.Station.bridgeLab, Tile.Construction.Passes.Tdn.Station.sa,
-      Tile.Construction.Passes.Tdn.Station.baseLab, Tile.Construction.Passes.Tdn.Station.rawLab]) <;>
+      Tile.Construction.Passes.Tdn.Station.baseLab,
+          Tile.Construction.Passes.Tdn.Station.rawLab]) <;>
     (try simp only [List.cons_append, List.nil_append,
-      Tile.Construction.Passes.Lift.SpellFaithful.intercalate1, Tile.Construction.Passes.Lift.SpellFaithful.intercalate2,
-      Tile.Construction.Passes.Lift.SpellFaithful.intercalate3, Tile.Construction.Passes.Lift.SpellFaithful.intercalate4,
-      Tile.Construction.Probe.SpellFaithful3.intercalate5, Tile.Construction.Probe.SpellFaithful3.intercalate6,
+      Tile.Construction.Passes.Lift.SpellFaithful.intercalate1,
+          Tile.Construction.Passes.Lift.SpellFaithful.intercalate2,
+      Tile.Construction.Passes.Lift.SpellFaithful.intercalate3,
+          Tile.Construction.Passes.Lift.SpellFaithful.intercalate4,
+      Tile.Construction.Probe.SpellFaithful3.intercalate5,
+          Tile.Construction.Probe.SpellFaithful3.intercalate6,
       Tile.Construction.Probe.SpellFaithful3.intercalate7, avoidsLV_append,
       tdn_par_avoids, tdn_state_avoids, tdn_pass_avoids, tdn_key_avoids,
       tdn_bit_avoids, nat_avoidsLV, store_edge_avoids, inout_avoids,
@@ -204,7 +220,8 @@ theorem tdn_spellN_avoids (j : Pass) (p b : Bool) (l : LL) :
     AvoidsLV (Tile.Construction.Passes.Tdn.StructJ.spellN j p b l) := by
   induction l with
   | shear l n ih =>
-    dsimp only [Tile.Construction.Passes.Tdn.StructJ.spellN, Tile.Construction.Passes.Tdn.Core.shearSpelling]
+    dsimp only [Tile.Construction.Passes.Tdn.StructJ.spellN,
+        Tile.Construction.Passes.Tdn.Core.shearSpelling]
     simp only [avoidsLV_append, ih, nat_avoidsLV, true_and, and_true]
     decide
   | missing => change AvoidsLV "<missing-crossing>"; decide
@@ -214,21 +231,25 @@ theorem tdn_spellT_avoids (j : Pass) (p : Bool) (l : Tile.Construction.Passes.Li
     AvoidsLV (Tile.Construction.Passes.Tdn.RouteJ.spellT j p l) := by
   induction l with
   | shear l n ih =>
-    dsimp only [Tile.Construction.Passes.Tdn.RouteJ.spellT, Tile.Construction.Passes.Tdn.Core.shearSpelling]
+    dsimp only [Tile.Construction.Passes.Tdn.RouteJ.spellT,
+        Tile.Construction.Passes.Tdn.Core.shearSpelling]
     simp only [avoidsLV_append, ih, nat_avoidsLV, true_and, and_true]
     decide
   | launch => exact tdn_next_avoids j p
   | missing => change AvoidsLV "<missing-crossing>"; decide
   | _ =>
-    dsimp only [Tile.Construction.Passes.Tdn.RouteJ.spellT, Tile.Construction.Passes.Tdn.Core.resetStart,
+    dsimp only [Tile.Construction.Passes.Tdn.RouteJ.spellT,
+        Tile.Construction.Passes.Tdn.Core.resetStart,
       Tile.Construction.Passes.Tdn.Route.tailEdge, Tile.Construction.Passes.Tdn.Route.tailFork,
       Tile.Construction.Passes.Tdn.Route.lowerStart, Tile.Construction.Passes.Tdn.Route.lowerEdge,
       Tile.Construction.Passes.Tdn.Route.westIn, Tile.Construction.Passes.Tdn.Route.westEdge,
       Tile.Construction.Passes.Tdn.Route.westArrive, Tile.Construction.Passes.Tdn.Route.upperStart,
       Tile.Construction.Passes.Tdn.Route.headEdge, Tile.Construction.Passes.Tdn.Route.routeLabel,
       Tile.Construction.Passes.Tdn.Route.keyed]
-    try simp only [Tile.Construction.Passes.Lift.SpellFaithful.intercalate1, Tile.Construction.Passes.Lift.SpellFaithful.intercalate2,
-      Tile.Construction.Passes.Lift.SpellFaithful.intercalate3, Tile.Construction.Passes.Lift.SpellFaithful.intercalate4,
+    try simp only [Tile.Construction.Passes.Lift.SpellFaithful.intercalate1,
+        Tile.Construction.Passes.Lift.SpellFaithful.intercalate2,
+      Tile.Construction.Passes.Lift.SpellFaithful.intercalate3,
+          Tile.Construction.Passes.Lift.SpellFaithful.intercalate4,
       avoidsLV_append, tdn_par_avoids, tdn_key_avoids, nat_avoidsLV,
       first_middle_avoids, true_and, and_true]
     decide
@@ -255,10 +276,14 @@ theorem tdn_reset_head {L : String} {d : Direction 3}
     rfl
   · obtain ⟨rest, hr⟩ := hhead
     have hs := Tile.Construction.Passes.Tdn.RouteOrient.inLab_shallow en hen
-    obtain ⟨r, hr0⟩ := Tile.Construction.Passes.Delay.SpellFaithful2.spellT_tag j p (Tile.Construction.Passes.Tdn.RouteJ.inLabR en) hs
-    have hc : Tile.Construction.Passes.Delay.SpellFaithful2.codeT (Tile.Construction.Passes.Tdn.RouteJ.inLabR en) = 0 :=
-      Tile.Construction.Passes.Delay.SpellFaithful2.sep_of_pairwise Tile.Construction.Passes.Delay.SpellFaithful2.tagsT_pairwise
-        (Tile.Construction.Passes.Delay.SpellFaithful2.codeT_lt hs) (j := 0) (by decide) (hr0.symm.trans hr)
+    obtain ⟨r, hr0⟩ := Tile.Construction.Passes.Delay.SpellFaithful2.spellT_tag j p
+        (Tile.Construction.Passes.Tdn.RouteJ.inLabR en) hs
+    have hc : Tile.Construction.Passes.Delay.SpellFaithful2.codeT
+        (Tile.Construction.Passes.Tdn.RouteJ.inLabR en) = 0 :=
+      Tile.Construction.Passes.Delay.SpellFaithful2.sep_of_pairwise
+          Tile.Construction.Passes.Delay.SpellFaithful2.tagsT_pairwise
+        (Tile.Construction.Passes.Delay.SpellFaithful2.codeT_lt hs) (j := 0) (by decide)
+            (hr0.symm.trans hr)
     have hl : Tile.Construction.Passes.Tdn.RouteJ.inLabR en = .resetStart := by
       cases hli : Tile.Construction.Passes.Tdn.RouteJ.inLabR en <;>
         simp only [hli, Tile.Construction.Passes.Delay.SpellFaithful2.codeT] at hc <;>
@@ -319,15 +344,18 @@ theorem trv_name_noL (s : Tile.Construction.Travel.TrvControl.State) :
   rcases Tile.Construction.Travel.TrvControl.stateName s with n | μ | k
   · simp [Tile.Construction.Travel.TrvControl.renderStateName, String.toList_append,
       trv_nat_noL, trv_digits_noL]
-  · have header : 'L' ∉ (Tile.Construction.Travel.TrvControl.renderStateName (.header μ)).toList := by
+  · have header : 'L' ∉ (Tile.Construction.Travel.TrvControl.renderStateName
+      (.header μ)).toList := by
       cases μ <;> decide
     exact header
   · cases k with
     | live k =>
-      simp [Tile.Construction.Travel.TrvControl.renderStateName, Tile.Construction.Travel.TrvControl.renderFinalKey,
+      simp [Tile.Construction.Travel.TrvControl.renderStateName,
+          Tile.Construction.Travel.TrvControl.renderFinalKey,
         String.toList_append, trv_key_noL]
     | dormantBad =>
-      have bad : 'L' ∉ (Tile.Construction.Travel.TrvControl.renderStateName (.final .dormantBad)).toList := by
+      have bad : 'L' ∉ (Tile.Construction.Travel.TrvControl.renderStateName
+          (.final .dormantBad)).toList := by
         decide
       exact bad
 
@@ -342,37 +370,46 @@ private theorem noL_name (s : Tile.Construction.Travel.TrvControl.State) :
     NoL (Tile.Construction.Travel.TrvControl.sourceStateName s) := trv_name_noL s
 private theorem noL_parity (p : Tile.Construction.Passes.Delay.Control.Parity) :
     NoL (Tile.Construction.Travel.TrvSpelling.paritySpell p) := trv_parity_noL p
-private theorem noL_bit (b : Bool) : NoL (Tile.Construction.Travel.TrvSpelling.bitSpell b) := trv_bit_noL b
+private theorem noL_bit (b : Bool) : NoL (Tile.Construction.Travel.TrvSpelling.bitSpell b) :=
+    trv_bit_noL b
 private theorem noL_store (e : Tile.Construction.Travel.TrvSpelling.StoreEdge) :
     NoL (Tile.Construction.Travel.TrvSpelling.storeEdgeSpell e) := trv_store_noL e
 private theorem noL_nat (n : Nat) : NoL (toString n) := trv_nat_noL n
-private theorem noL_key (k : Tile.Construction.Travel.TrvKey.Key) : NoL (Tile.Construction.Travel.TrvKey.keyName k) := trv_key_noL k
+private theorem noL_key (k : Tile.Construction.Travel.TrvKey.Key) :
+    NoL (Tile.Construction.Travel.TrvKey.keyName k) := trv_key_noL k
 attribute [local irreducible] NoL
 
 elab "source_noL_step" : tactic => do
   let t ← Lean.Elab.Tactic.getMainTarget
   let s := t.consumeMData.appArg!
   let tac ←
-    if s.isAppOfArity ``HAppend.hAppend 6 || s.isAppOf ``String.append then `(tactic| apply noL_append)
+    if s.isAppOfArity ``HAppend.hAppend 6 || s.isAppOf ``String.append then
+        `(tactic| apply noL_append)
     else if s.isAppOf ``ToString.toString then `(tactic| exact noL_nat _)
     else if s.isAppOf ``ite then `(tactic| apply noL_ite)
-    else if s.isAppOf ``Tile.Construction.Travel.TrvControl.sourceStateName then `(tactic| exact noL_name _)
-    else if s.isAppOf ``Tile.Construction.Travel.TrvSpelling.paritySpell then `(tactic| exact noL_parity _)
-    else if s.isAppOf ``Tile.Construction.Travel.TrvSpelling.bitSpell then `(tactic| exact noL_bit _)
-    else if s.isAppOf ``Tile.Construction.Travel.TrvSpelling.storeEdgeSpell then `(tactic| exact noL_store _)
+    else if s.isAppOf ``Tile.Construction.Travel.TrvControl.sourceStateName then
+            `(tactic| exact noL_name _)
+    else if s.isAppOf ``Tile.Construction.Travel.TrvSpelling.paritySpell then
+            `(tactic| exact noL_parity _)
+    else if s.isAppOf ``Tile.Construction.Travel.TrvSpelling.bitSpell then
+            `(tactic| exact noL_bit _)
+    else if s.isAppOf ``Tile.Construction.Travel.TrvSpelling.storeEdgeSpell then
+            `(tactic| exact noL_store _)
     else if s.isAppOf ``Tile.Construction.Travel.TrvKey.keyName then `(tactic| exact noL_key _)
     else if s.hasFVar || s.hasMVar then throwError "source_noL_step: symbolic source field {s}"
     else `(tactic| simp [NoL])
   Lean.Elab.Tactic.evalTactic tac
 macro "source_noL_tac" : tactic => `(tactic| repeat' source_noL_step)
 
-private theorem noL_scoped (p : Tile.Construction.Passes.Delay.Control.Parity) (s : Tile.Construction.Travel.TrvControl.State) :
+private theorem noL_scoped (p : Tile.Construction.Passes.Delay.Control.Parity)
+    (s : Tile.Construction.Travel.TrvControl.State) :
     NoL (Tile.Construction.Travel.TrvSpelling.sourceStateName p s) := by
   dsimp only [Tile.Construction.Travel.TrvSpelling.sourceStateName]
   source_noL_tac
 private theorem noL_tuple (tr : Tile.Construction.Travel.TrvSpelling.Transition) :
     NoL (Tile.Construction.Travel.TrvSpelling.transitionTuple tr) := by
-  dsimp only [Tile.Construction.Travel.TrvSpelling.transitionTuple, Tile.Construction.Travel.TrvSpelling.sourceStateName]
+  dsimp only [Tile.Construction.Travel.TrvSpelling.transitionTuple,
+      Tile.Construction.Travel.TrvSpelling.sourceStateName]
   source_noL_tac
 
 elab "source_noL_field" : tactic => do
@@ -403,7 +440,8 @@ theorem trv_north_noL (g : Tile.Construction.Travel.TrvSpelling.NorthPort) :
     source_noL_fields
 
 theorem trv_guide_noL (p : Tile.Construction.Passes.Delay.Control.Parity)
-    (s : Tile.Construction.Travel.TrvControl.State) (g : Tile.Construction.Travel.TrvSpelling.GuidePort) :
+    (s : Tile.Construction.Travel.TrvControl.State) (g :
+        Tile.Construction.Travel.TrvSpelling.GuidePort) :
     'L' ∉ (Tile.Construction.Travel.TrvSpelling.guidePortSpell p s g).toList := by
   apply noL_not_mem
   cases g <;> dsimp only [Tile.Construction.Travel.TrvSpelling.guidePortSpell] <;> source_noL_fields
@@ -450,15 +488,20 @@ theorem trv_port_noL (p : Tile.Construction.Passes.Delay.Control.Parity)
   apply noL_not_mem
   cases pi <;> (try cases ‹Tile.Construction.Family.SelectKeyedRoute.Phase›) <;>
     (try exact (hp rfl).elim) <;>
-    dsimp only [Tile.Construction.Travel.J.portSpell, Function.comp_apply, Tile.Construction.Travel.J.portRL,
-      Tile.Construction.Travel.J.spellRL, Tile.Construction.Travel.TrvRoute.tailEdge, Tile.Construction.Travel.TrvRoute.tailFork,
+    dsimp only [Tile.Construction.Travel.J.portSpell, Function.comp_apply,
+        Tile.Construction.Travel.J.portRL,
+      Tile.Construction.Travel.J.spellRL, Tile.Construction.Travel.TrvRoute.tailEdge,
+          Tile.Construction.Travel.TrvRoute.tailFork,
       Tile.Construction.Travel.TrvRoute.lowerStart, Tile.Construction.Travel.TrvRoute.lowerEdge,
       Tile.Construction.Travel.TrvRoute.westIn, Tile.Construction.Travel.TrvRoute.westEdge,
       Tile.Construction.Travel.TrvRoute.westArrive, Tile.Construction.Travel.TrvRoute.upperStart,
-      Tile.Construction.Travel.TrvRoute.headEdge, Tile.Construction.Travel.TrvRoute.routeLabel, Tile.Construction.Travel.TrvRoute.keyed]
+      Tile.Construction.Travel.TrvRoute.headEdge, Tile.Construction.Travel.TrvRoute.routeLabel,
+          Tile.Construction.Travel.TrvRoute.keyed]
   all_goals
-    try simp only [Tile.Construction.Passes.Lift.SpellFaithful.intercalate1, Tile.Construction.Passes.Lift.SpellFaithful.intercalate2,
-      Tile.Construction.Passes.Lift.SpellFaithful.intercalate3, Tile.Construction.Passes.Lift.SpellFaithful.intercalate4]
+    try simp only [Tile.Construction.Passes.Lift.SpellFaithful.intercalate1,
+        Tile.Construction.Passes.Lift.SpellFaithful.intercalate2,
+      Tile.Construction.Passes.Lift.SpellFaithful.intercalate3,
+          Tile.Construction.Passes.Lift.SpellFaithful.intercalate4]
     source_noL_fields
 
 theorem trv_tdnLaunch_noL (p : Tile.Construction.Passes.Delay.Control.Parity) (n : Nat) :
@@ -470,7 +513,8 @@ theorem trv_tdnLaunch_noL (p : Tile.Construction.Passes.Delay.Control.Parity) (n
 /- DELAY's original initial name contains L. Its original suffix is
 excluded here only because an EndsBr fact has already been derived. -/
 theorem trv_launch_Br_noL (p : Tile.Construction.Passes.Delay.Control.Parity)
-    (k : Tile.Construction.Travel.TrvKey.Key) (h : EndsBr (Tile.Construction.Travel.TrvRoute.nextLaunch p k)) :
+    (k : Tile.Construction.Travel.TrvKey.Key) (h : EndsBr
+        (Tile.Construction.Travel.TrvRoute.nextLaunch p k)) :
     'L' ∉ (Tile.Construction.Travel.TrvRoute.nextLaunch p k).toList := by
   cases k with
   | contD => exact trv_north_noL (.lo p.flip (Tile.Construction.Travel.TrvControl.initial .D) 3)
@@ -491,7 +535,8 @@ theorem trv_launch_Br_noL (p : Tile.Construction.Passes.Delay.Control.Parity)
 
 theorem trv_station_r (γ : Tile.Construction.Travel.J.GLab)
     (hγ : Tile.Construction.Passes.Delay.SpellFaithful2.CanonT γ = true)
-    (hr : Char7 'r' (Tile.Construction.Travel.J.spellG γ)) : Tile.Construction.Travel.J.dirG γ = ym := by
+    (hr : Char7 'r' (Tile.Construction.Travel.J.spellG γ)) : Tile.Construction.Travel.J.dirG γ =
+        ym := by
   rcases Tile.Construction.Travel.TrvLabelDir.station_class γ hγ with
     ⟨g, hg⟩ | ⟨p, s, g, hg⟩ | ⟨hd, _⟩
   · rw [hg] at hr
@@ -503,7 +548,8 @@ theorem trv_station_r (γ : Tile.Construction.Travel.J.GLab)
 
 theorem lft_station_r (γ : Tile.Construction.Passes.Lift.Lift1J.GLab)
     (hγ : Tile.Construction.Passes.Delay.SpellFaithful2.CanonB γ = true)
-    (hr : Char7 'r' (Tile.Construction.Passes.Lift.Lift1J.spellG γ)) : Tile.Construction.Passes.Lift.Lift1J.dirG γ = ym := by
+    (hr : Char7 'r' (Tile.Construction.Passes.Lift.Lift1J.spellG γ)) :
+        Tile.Construction.Passes.Lift.Lift1J.dirG γ = ym := by
   rcases Tile.Construction.Passes.Lift.Lft1LabelDir.station_class γ hγ with
     ⟨g, hg⟩ | ⟨p, s, g, hg⟩ | ⟨hd, _⟩ | ⟨g, n, hg⟩
   · rw [hg] at hr
@@ -517,35 +563,49 @@ theorem lft_station_r (γ : Tile.Construction.Passes.Lift.Lift1J.GLab)
 
 /-- The north class of any raw LIFT route label is exactly launch. -/
 theorem lft_route_north_launch (p : Tile.Construction.Passes.Delay.Control.Parity)
-    (k : Tile.Construction.Passes.Lift.Lft1Route.RouteKey) (l : Tile.Construction.Passes.Lift.Lift1RouteJ.LR)
+    (k : Tile.Construction.Passes.Lift.Lft1Route.RouteKey)
+        (l : Tile.Construction.Passes.Lift.Lift1RouteJ.LR)
     (hn : Char7 'n' (Tile.Construction.Passes.Lift.Lift1RouteJ.spellR p k l)) : l = .launch := by
   cases l with
   | launch => rfl
   | shear l n =>
-    exact absurd (char7_eq (Tile.Construction.Passes.Lift.Lft1LabelDir.shear_c7 (Tile.Construction.Passes.Lift.Lift1RouteJ.spellR p k l) n) hn)
+    exact absurd (char7_eq (Tile.Construction.Passes.Lift.Lft1LabelDir.shear_c7
+        (Tile.Construction.Passes.Lift.Lift1RouteJ.spellR p k l) n) hn)
       (by decide)
   | _ =>
     obtain ⟨rest, hn⟩ := hn
-    dsimp only [Tile.Construction.Passes.Lift.Lift1RouteJ.spellR, Tile.Construction.Passes.Lift.Lift1RouteJ.spellWR,
-      Tile.Construction.Passes.Lift.Lift1RouteJ.baseR, Tile.Construction.Passes.Lift.Lft1Route.resetStart,
-      Tile.Construction.Passes.Lift.Lft1Route.tailEdge, Tile.Construction.Passes.Lift.Lft1Route.tailFork,
-      Tile.Construction.Passes.Lift.Lft1Route.lowerStart, Tile.Construction.Passes.Lift.Lft1Route.lowerEdge,
-      Tile.Construction.Passes.Lift.Lft1Route.westIn, Tile.Construction.Passes.Lift.Lft1Route.westEdge,
-      Tile.Construction.Passes.Lift.Lft1Route.westArrive, Tile.Construction.Passes.Lift.Lft1Route.upperStart,
-      Tile.Construction.Passes.Lift.Lft1Route.headEdge, Tile.Construction.Passes.Lift.Lft1Route.routeLabel,
+    dsimp only [Tile.Construction.Passes.Lift.Lift1RouteJ.spellR,
+        Tile.Construction.Passes.Lift.Lift1RouteJ.spellWR,
+      Tile.Construction.Passes.Lift.Lift1RouteJ.baseR,
+          Tile.Construction.Passes.Lift.Lft1Route.resetStart,
+      Tile.Construction.Passes.Lift.Lft1Route.tailEdge,
+          Tile.Construction.Passes.Lift.Lft1Route.tailFork,
+      Tile.Construction.Passes.Lift.Lft1Route.lowerStart,
+          Tile.Construction.Passes.Lift.Lft1Route.lowerEdge,
+      Tile.Construction.Passes.Lift.Lft1Route.westIn,
+          Tile.Construction.Passes.Lift.Lft1Route.westEdge,
+      Tile.Construction.Passes.Lift.Lft1Route.westArrive,
+          Tile.Construction.Passes.Lift.Lft1Route.upperStart,
+      Tile.Construction.Passes.Lift.Lft1Route.headEdge,
+          Tile.Construction.Passes.Lift.Lft1Route.routeLabel,
       Tile.Construction.Passes.Lift.Lft1Route.keyed] at hn
     simp at hn
 
 theorem lft_launch_dir (p : Tile.Construction.Passes.Delay.Control.Parity)
     (k : Tile.Construction.Passes.Lift.Lft1Route.RouteKey) :
     Tile.Construction.Passes.Lift.Lift1RouteJ.dirR (p, k, .launch) = zm := by
-  simpa [Tile.Construction.Passes.Lift.Lift1RouteJ.tagR, Tile.Construction.Passes.Lift.Lift1RouteJ.inLabR,
-    Tile.Construction.Passes.Lift.Lift1RouteJ.luE, Tile.Construction.Passes.Lift.Lift1RouteJ.luTileR] using
-    (Tile.Construction.Passes.Lift.Lift1RouteJ.recvR_in p k Tile.Construction.Passes.Lift.Lift1RouteJ.luE Tile.Construction.Passes.Lift.Lift1RouteJ.luE_mem).2
+  simpa [Tile.Construction.Passes.Lift.Lift1RouteJ.tagR,
+      Tile.Construction.Passes.Lift.Lift1RouteJ.inLabR,
+    Tile.Construction.Passes.Lift.Lift1RouteJ.luE,
+        Tile.Construction.Passes.Lift.Lift1RouteJ.luTileR] using
+    (Tile.Construction.Passes.Lift.Lift1RouteJ.recvR_in p k
+        Tile.Construction.Passes.Lift.Lift1RouteJ.luE
+        Tile.Construction.Passes.Lift.Lift1RouteJ.luE_mem).2
 
 theorem trv_port_lft_station_ne (p : Tile.Construction.Passes.Delay.Control.Parity)
     (k : Tile.Construction.Travel.TrvKey.Key) (π : Tile.Construction.Family.SelectKeyedRoute.Port)
-    (γ : Tile.Construction.Passes.Lift.Lift1J.GLab) (hγ : Tile.Construction.Passes.Delay.SpellFaithful2.CanonB γ = true) :
+    (γ : Tile.Construction.Passes.Lift.Lift1J.GLab) (hγ :
+        Tile.Construction.Passes.Delay.SpellFaithful2.CanonB γ = true) :
     Tile.Construction.Travel.J.portSpell p k π ≠ Tile.Construction.Passes.Lift.Lift1J.spellG γ := by
   intro he
   have hb : EndsBr (Tile.Construction.Travel.J.portSpell p k π) := by
@@ -553,7 +613,8 @@ theorem trv_port_lft_station_ne (p : Tile.Construction.Passes.Delay.Control.Pari
     exact Tile.Construction.Passes.Lift.Lft1LabelDir.station_endsBr γ hγ
   by_cases hπ : π = .launch
   · subst π
-    change Tile.Construction.Travel.TrvRoute.nextLaunch p k = Tile.Construction.Passes.Lift.Lift1J.spellG γ at he
+    change Tile.Construction.Travel.TrvRoute.nextLaunch p k =
+        Tile.Construction.Passes.Lift.Lift1J.spellG γ at he
     have hnL : 'L' ∉ (Tile.Construction.Passes.Lift.Lift1J.spellG γ).toList := by
       rw [← he]
       exact trv_launch_Br_noL p k hb
@@ -632,7 +693,8 @@ theorem trv_north_hasV (g : Tile.Construction.Travel.TrvSpelling.NorthPort) :
       trv_private_name_hasV, trv_tuple_hasV, or_true, true_or]
 
 theorem trv_guide_hasV (p : Tile.Construction.Travel.J.Parity)
-    (s : Tile.Construction.Travel.TrvControl.State) (g : Tile.Construction.Travel.TrvSpelling.GuidePort) :
+    (s : Tile.Construction.Travel.TrvControl.State) (g :
+        Tile.Construction.Travel.TrvSpelling.GuidePort) :
     'V' ∈ (Tile.Construction.Travel.TrvSpelling.guidePortSpell p s g).toList := by
   cases g <;>
     dsimp only [Tile.Construction.Travel.TrvSpelling.guidePortSpell] <;>
@@ -684,7 +746,8 @@ theorem tdn_nextLaunch_endsBr (j : Tile.Construction.Passes.Tdn.Core.Pass) (p : 
   · dsimp only [Tile.Construction.Passes.Tdn.Core.lo, Tile.Construction.Passes.Tdn.Core.northBase]
     apply endsBr_append
     exact endsBr_brbr
-  · dsimp only [Tile.Construction.Passes.Tdn.Core.q6serLaunch, Tile.Construction.Passes.Tdn.Core.northBase]
+  · dsimp only [Tile.Construction.Passes.Tdn.Core.q6serLaunch,
+      Tile.Construction.Passes.Tdn.Core.northBase]
     apply endsBr_append
     exact endsBr_brbr
 
@@ -698,7 +761,8 @@ theorem tdn_north_endsBr {L : String} {d : Direction 3}
 
 theorem trv_station_tdn (γ : Tile.Construction.Travel.J.GLab)
     (hγ : Tile.Construction.Passes.Delay.SpellFaithful2.CanonT γ = true) {d : Direction 3}
-    (h : RecvTdn (Tile.Construction.Travel.J.spellG γ) d) : Tile.Construction.Travel.J.dirG γ = d := by
+    (h : RecvTdn (Tile.Construction.Travel.J.spellG γ) d) : Tile.Construction.Travel.J.dirG γ =
+        d := by
   rcases Tile.Construction.Travel.TrvLabelDir.station_class γ hγ with
     ⟨g, hg⟩ | ⟨p, s, g, hg⟩ | ⟨hd, p, s, hg⟩
   · exact ((recvTdn_avoids h).2 (by rw [hg]; exact trv_north_hasV g)).elim
@@ -725,7 +789,8 @@ theorem trv_tdn3_recv (p : Tile.Construction.Travel.J.Parity) :
     rfl, (Tile.Construction.Passes.Tdn.StructJ.trv_tdn_launch_struct p).2.2.symm, rfl⟩
 
 /-- All original launches remain: TRV, DELAY, TDM, and the three TDN seams. -/
-theorem trv_launch_tdn (p : Tile.Construction.Travel.J.Parity) (k : Tile.Construction.Travel.TrvKey.Key)
+theorem trv_launch_tdn (p : Tile.Construction.Travel.J.Parity)
+    (k : Tile.Construction.Travel.TrvKey.Key)
     {d : Direction 3} (h : RecvTdn (Tile.Construction.Travel.J.portSpell p k .launch) d) :
     inDir .launch = d := by
   have hn : Char7 'n' (Tile.Construction.Travel.J.portSpell p k .launch) := launch_c7 p k

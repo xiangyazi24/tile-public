@@ -92,10 +92,12 @@ def CbpStationRole.rawTile (r : CbpStationRole) : Tile.Construction.Select.Selec
   (cbpData r.side r.odd).tile r.sourceSlot.2.1 r.row
 
 def CbpStationRole.sourceTile (r : CbpStationRole) : PhysicalTile 3 String :=
-  GlueLift.liftTile (fun l => Tile.Construction.Family.SelectSpelling.spell r.side (r.odd,l)) r.rawTile
+  GlueLift.liftTile (fun l => Tile.Construction.Family.SelectSpelling.spell r.side (r.odd,l))
+      r.rawTile
 
 def CbpStationRole.fullTile (r : CbpStationRole) : PhysicalTile 3 String :=
-  Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex r.side) r.sourceTile
+  Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex r.side)
+      r.sourceTile
 
 /-- OUT begins at the actual source's `H.out` header index, rather than at
 an arbitrary numeric control chosen to fit a physical child. -/
@@ -127,7 +129,8 @@ theorem cbp_driver_origin_eq (side : Fin 4) (odd : Bool) (n : Nat) :
   | zero => rfl
   | succ n ih =>
       change Position.translate (pos (-32) 0 0) ((cbpData side odd).driver.origin n) =
-        Position.translate (pos (-32) 0 0) ((Tile.Construction.Passes.Delay.Driver.driver .D .even).origin n)
+        Position.translate (pos (-32) 0 0)
+            ((Tile.Construction.Passes.Delay.Driver.driver .D .even).origin n)
       exact congrArg (Position.translate (pos (-32) 0 0)) ih
 
 theorem cbpStationOrigin_eq (side : Fin 4) (odd : Bool) (length column : Nat) :
@@ -139,12 +142,14 @@ def shiftMoves (v : Position 3) (xs : List StringMove) : List StringMove :=
 
 /-- The two positioned TDM bridge chains, using the exact native bridge
 constructors and the source's -7 shear coordinates. -/
-def tdmNorthBridge (j : Tile.Construction.Passes.Tdm.Core.Pass) (mode p b : Bool) : List StringMove :=
+def tdmNorthBridge (j : Tile.Construction.Passes.Tdm.Core.Pass) (mode p b : Bool) :
+    List StringMove :=
   List.ofFn fun k : Fin 7 =>
     (pos (Tile.Construction.Passes.Tdm.North.storeX p) 13 (2-(k.val : Int)),
       Tile.Construction.Passes.Tdm.StationShear.bridgeTile j mode p b .north k)
 
-def tdmReturnBridge (j : Tile.Construction.Passes.Tdm.Core.Pass) (mode p b : Bool) : List StringMove :=
+def tdmReturnBridge (j : Tile.Construction.Passes.Tdm.Core.Pass) (mode p b : Bool) :
+    List StringMove :=
   List.ofFn fun k : Fin 7 =>
     (pos (Tile.Construction.Passes.Tdm.StationShear.returnX p) 12 (-4+(k.val : Int)),
       Tile.Construction.Passes.Tdm.StationShear.bridgeTile j mode p b .returning k)
@@ -160,7 +165,8 @@ def tdmStation (j : Tile.Construction.Passes.Tdm.Core.Pass) (mode p b : Bool) : 
       tdmReturnBridge j mode p b ++ [moved]
     else [moved]
   let guide := (List.finRange 63).map fun i =>
-    (Tile.Construction.Passes.Tdm.North.point (Tile.Construction.Passes.Fan.StructuralGuide.thisPoint i),
+    (Tile.Construction.Passes.Tdm.North.point
+        (Tile.Construction.Passes.Fan.StructuralGuide.thisPoint i),
       GlueLift.liftTile (Tile.Construction.Passes.Tdm.PassFamily.Guide.relabel (j,mode,p))
         (Tile.Construction.Passes.Tdm.GuideFamily.baseTile i))
   body ++ guide ++ [(pos 31 1 0,Tile.Construction.Passes.Tdm.ForkFamily.forkTile j mode p)]
@@ -195,7 +201,8 @@ structure DelayRun where
 
 def DelayRun.word (r : DelayRun) : WordVersion :=
   { r.original with version := r.original.version+r.generation
-                    bits := Tile.Construction.Passes.Delay.Word.stageRow r.original.bits r.generation }
+                    bits := Tile.Construction.Passes.Delay.Word.stageRow r.original.bits
+                        r.generation }
 
 def DelayRun.initial (r : DelayRun) : Tile.Construction.Passes.Delay.Control.DState :=
   Tile.Construction.Passes.Delay.Word.passStart r.generation
@@ -226,7 +233,8 @@ inductive RunKind where
   | out (side : Fin 4) (odd : Bool)
   | lift1 (parity : Tile.Construction.Passes.Delay.Control.Parity)
   | copy (parity : Tile.Construction.Passes.Delay.Control.Parity) (pass : Fin 2) (mode : Bool)
-  | travel (parity : Tile.Construction.Passes.Delay.Control.Parity) (mode : Tile.Construction.Travel.TrvKey.Mode)
+  | travel (parity : Tile.Construction.Passes.Delay.Control.Parity)
+      (mode : Tile.Construction.Travel.TrvKey.Mode)
   | delay (run : DelayRun)
   | tdm (pass : Fin 3) (mode parity : Bool)
   | tdn (pass : Fin 12) (parity : Bool)
@@ -321,7 +329,8 @@ def SourcePiece.moves (j : Fin 4) : SourcePiece → List StringMove
       let offset := cbpStationOrigin side odd word.bits.length c.val
       (D.slots trace.row.b trace.row.bp).map fun slot =>
         (Position.translate offset slot.1,
-          Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
+          Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+              side)
             (GlueLift.liftTile (fun l => Tile.Construction.Family.SelectSpelling.spell side (odd,l))
               (D.tile slot.2.1 trace.row)))
   | .outExtra word side odd exit =>
@@ -331,37 +340,47 @@ def SourcePiece.moves (j : Fin 4) : SourcePiece → List StringMove
             ((cbpData side odd).head ((cbpData side odd).keyOf exit.trace.row.t))))]
   | .bterm word side odd _ =>
       (Tile.Construction.Passes.Out.BtermLiftJ.bodyM (word.bits.length-1)).map fun m =>
-        (m.1,Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
+        (m.1,Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+            side)
           (GlueLift.liftTile (Tile.Construction.Family.SelectKeyedRoute.spell side odd .bterm) m.2))
   | .lift1 word p key _ =>
-      (Tile.Construction.Passes.Lift.Lft1Shear.shearedPass p key word.bits).map fun m => (m.1,plainTile j m.2)
+      (Tile.Construction.Passes.Lift.Lft1Shear.shearedPass p key word.bits).map fun m =>
+          (m.1,plainTile j m.2)
   | .copy word p pass mode =>
-      (Tile.Construction.Passes.Lift.CopyFamily.shearedPass p pass mode word.bits).map fun m => (m.1,plainTile j m.2)
+      (Tile.Construction.Passes.Lift.CopyFamily.shearedPass p pass mode word.bits).map fun m =>
+          (m.1,plainTile j m.2)
   | .travelStation word p mode c =>
       let s := Engine.stateAt (.travel mode) word.bits c.val
       (shiftMoves (columnOrigin word.bits.length c.val)
         (Tile.Construction.Travel.TrvStation.stationPiece p s (word.bits[c.val]'c.isLt))).map
           fun m => (m.1,plainTile j m.2)
   | .travelRoute word p _ key _ =>
-      (Tile.Construction.Travel.J.trvRoute p key (word.bits.length-1)).map fun m => (m.1,plainTile j m.2)
+      (Tile.Construction.Travel.J.trvRoute p key (word.bits.length-1)).map fun m =>
+          (m.1,plainTile j m.2)
   | .delayStation run c =>
       let s := Engine.stateAt (.delay run.initial) run.word.bits c.val
-      (Tile.Construction.Passes.Delay.Station.stationPiece run.mode run.parity s (run.word.bits[c.val]'c.isLt)).map
+      (Tile.Construction.Passes.Delay.Station.stationPiece run.mode run.parity s
+          (run.word.bits[c.val]'c.isLt)).map
         fun m => (Position.translate (columnOrigin run.word.bits.length c.val) m.1,delayTile j m.2)
   | .delayIdle run phase _ =>
-      (Tile.Construction.Passes.Delay.StructuralRouteContinuation.continuingPiece run.mode run.parity (.idle phase) 0 0
+      (Tile.Construction.Passes.Delay.StructuralRouteContinuation.continuingPiece run.mode
+          run.parity (.idle phase) 0 0
         run.word.bits.length).map fun m => (m.1,delayTile j m.2)
   | .delayNew run h =>
       let a := depositParams run h
-      (List.finRange (Tile.Construction.Passes.Delay.DepositRepairStock.newPoints a).length).map fun i =>
-        let q := Tile.Construction.Passes.Delay.StructuralRoutePrefix.point (Tile.Construction.Passes.Delay.DepositRepairStock.newPoints a) i
+      (List.finRange (Tile.Construction.Passes.Delay.DepositRepairStock.newPoints a).length).map
+          fun i =>
+        let q := Tile.Construction.Passes.Delay.StructuralRoutePrefix.point
+            (Tile.Construction.Passes.Delay.DepositRepairStock.newPoints a) i
         (Position.translate (columnOrigin run.word.bits.length (run.word.bits.length-1))
           (pos q.1 q.2.1 q.2.2),Tile.Construction.Passes.Delay.DepositRepairStock.newTile a j i)
   | .delayTail run _ _ =>
-      let xs := Tile.Construction.Passes.Delay.StructuralRouteContinuation.continuingPiece run.mode run.parity run.key
+      let xs := Tile.Construction.Passes.Delay.StructuralRouteContinuation.continuingPiece run.mode
+          run.parity run.key
         0 0 run.word.bits.length
       let oldPrefixLength :=
-        (Tile.Construction.Passes.Delay.StructuralRouteGeometry.prefixPoints (32*(run.word.bits.length : Int)-1) 0 run.key).length
+        (Tile.Construction.Passes.Delay.StructuralRouteGeometry.prefixPoints
+            (32*(run.word.bits.length : Int)-1) 0 run.key).length
       (xs.drop oldPrefixLength).map fun m => (m.1,delayTile j m.2)
   | .tdmStation word pass mode p c =>
       (shiftMoves (columnOrigin word.bits.length c.val)
@@ -375,7 +394,8 @@ def SourcePiece.moves (j : Fin 4) : SourcePiece → List StringMove
         (Tile.Construction.Passes.Tdn.StructJ.srcStation pass p (word.bits[c.val]'c.isLt))).map
           fun m => (m.1,plainTile j m.2)
   | .tdnRoute word pass p =>
-      (Tile.Construction.Passes.Tdn.RouteJ.routeBody (GlueLift.liftTile (Tile.Construction.Passes.Tdn.RouteJ.spellT pass p))
+      (Tile.Construction.Passes.Tdn.RouteJ.routeBody (GlueLift.liftTile
+          (Tile.Construction.Passes.Tdn.RouteJ.spellT pass p))
         word.bits.length).map fun m => (m.1,plainTile j m.2)
 
 /-- The actual outer-frame constraint for CBP images; F images are rendered
@@ -445,7 +465,8 @@ def Occurrence.predecessorLocal (r : Occurrence) : Position 3 :=
   else (r.source.moves r.frame.turn)[r.index.val-1]'(by omega) |>.1
 
 def Occurrence.inputFace (r : Occurrence) : Direction 3 :=
-  r.frame.direction (Tile.Construction.Select.Select.routeDirection r.localMove.1 r.predecessorLocal)
+  r.frame.direction (Tile.Construction.Select.Select.routeDirection r.localMove.1
+      r.predecessorLocal)
 
 def Occurrence.predecessorPosition (r : Occurrence) : Position 3 :=
   r.frame.place r.predecessorLocal
@@ -493,14 +514,18 @@ def travelReceiver (word : WordVersion) (p : Tile.Construction.Passes.Delay.Cont
   | .delay mode =>
       let run : DelayRun := ⟨word,frame,Tile.Construction.Travel.TrvRoute.delayMode mode,p.flip,0⟩
       .outgoing ⟨run.word,.delay run⟩ frame
-  | .tdm mode => .outgoing ⟨word,.tdm 0 (Tile.Construction.Travel.TrvRoute.tdmMode mode) p.flip.toBool⟩ frame
+  | .tdm mode => .outgoing ⟨word,.tdm 0 (Tile.Construction.Travel.TrvRoute.tdmMode mode)
+                  p.flip.toBool⟩ frame
   | .tdn pass => .outgoing ⟨word,.tdn pass p.flip.toBool⟩ frame
 
 /-- Every handoff is the existing source's literal key, word update and
 native frame update.  The option is absent for a stopped source prefix. -/
 def SourcePiece.handoff (frame : NativeFrame) : SourcePiece → Option HandoffTarget
   | piece@(.bterm word _ odd _) =>
-      some (.outgoing ⟨word.write piece.output,.lift1 (Tile.Construction.Passes.Delay.Control.Parity.ofBool (!odd))⟩
+      some
+          (.outgoing
+          ⟨word.write piece.output,.lift1 (Tile.Construction.Passes.Delay.Control.Parity.ofBool
+          (!odd))⟩
         (frame.shift (pos 0 17 0)))
   | piece@(.lift1 word p key _) =>
       some (.outgoing ⟨word.write piece.output,.copy p.flip 0
@@ -519,7 +544,8 @@ def SourcePiece.handoff (frame : NativeFrame) : SourcePiece → Option HandoffTa
       | .deposit phase _ _ true =>
           some (.outgoing ⟨run.word.write run.original.bits,
             .travel (Tile.Construction.Passes.Delay.Control.uniformLaunch run.parity phase)
-              (Tile.Construction.Passes.Delay.DepositTravelBoundary.travelMode run.mode)⟩ run.turnedFrame)
+              (Tile.Construction.Passes.Delay.DepositTravelBoundary.travelMode run.mode)⟩
+                  run.turnedFrame)
       | _ => none
   | piece@(.tdmRoute word pass mode p) =>
       let nextFrame := frame.shift (pos 0 17 (-7))
@@ -527,7 +553,8 @@ def SourcePiece.handoff (frame : NativeFrame) : SourcePiece → Option HandoffTa
       if h : pass.val < 2 then
         some (.outgoing ⟨nextWord,.tdm ⟨pass.val+1,by omega⟩ mode (!p)⟩ nextFrame)
       else
-        let run : DelayRun := ⟨nextWord,nextFrame,Tile.Construction.Passes.Tdm.RouteFamily.delayMode mode,
+        let run : DelayRun := ⟨nextWord,nextFrame,Tile.Construction.Passes.Tdm.RouteFamily.delayMode
+            mode,
           Tile.Construction.Passes.Tdm.RouteFamily.delayParity (!p),0⟩
         some (.outgoing ⟨run.word,.delay run⟩ nextFrame)
   | piece@(.tdnRoute word pass p) =>
@@ -555,11 +582,14 @@ inductive PieceJoin : SourcePiece → SourcePiece → Prop
   | outBody (word : WordVersion) (side : Fin 4) (odd : Bool) (exit : OutExit word side odd) :
       PieceJoin (.outExtra word side odd exit) (.bterm word side odd exit)
   | travelNext (word : WordVersion) (p : Tile.Construction.Passes.Delay.Control.Parity)
-      (mode : Tile.Construction.Travel.TrvKey.Mode) (c d : Fin word.bits.length) (column : d.val = c.val+1) :
+      (mode : Tile.Construction.Travel.TrvKey.Mode) (c d : Fin word.bits.length)
+          (column : d.val = c.val+1) :
       PieceJoin (.travelStation word p mode c) (.travelStation word p mode d)
   | travelReset (word : WordVersion) (p : Tile.Construction.Passes.Delay.Control.Parity)
-      (mode : Tile.Construction.Travel.TrvKey.Mode) (c : Fin word.bits.length) (column : c.val+1 = word.bits.length)
-      (key : Tile.Construction.Travel.TrvKey.Key) (live : Tile.Construction.Travel.TrvControl.finalKey
+      (mode : Tile.Construction.Travel.TrvKey.Mode) (c : Fin word.bits.length)
+          (column : c.val+1 = word.bits.length)
+      (key : Tile.Construction.Travel.TrvKey.Key) (live :
+          Tile.Construction.Travel.TrvControl.finalKey
         (Engine.finalState (.travel mode) word.bits) = some (.live key)) :
       PieceJoin (.travelStation word p mode c) (.travelRoute word p mode key live)
   | delayNext (run : DelayRun) (c d : Fin run.word.bits.length) (column : d.val = c.val+1) :
@@ -632,7 +662,8 @@ inductive SourceGraph : Occurrence → Occurrence → Prop
       (choice : JoinChoice parent child) :
       SourceGraph parent child
   | handoff (parent child : Occurrence)
-      (target : parent.source.handoff parent.frame = some (.outgoing child.source.context child.frame))
+      (target : parent.source.handoff parent.frame = some
+          (.outgoing child.source.context child.frame))
       (last : parent.index.val+1 = (parent.source.moves parent.frame.turn).length)
       (first : child.index.val = 0) (choice : child.choice = none) :
       SourceGraph parent child
@@ -681,7 +712,8 @@ def OutgoingJoin (parent : Occurrence)
       word = root.bayWord bay parent.parent ∧ side = root.side ∧ odd = !root.fanParity ∧
       column.val = 0 ∧ child.index.val = 0 ∧ child.frame = root.bayFrame bay ∧
       child.choice = none ∧
-      child.tile = fanTile root.side (Tile.Construction.Passes.Fan.Core.bfLauncherTile (!root.fanParity))
+      child.tile = fanTile root.side (Tile.Construction.Passes.Fan.Core.bfLauncherTile
+          (!root.fanParity))
   | _,_ => False
 
 structure OutgoingSuccessor (parent : Occurrence)
@@ -704,28 +736,39 @@ namespace Tile.Construction.Passes.Out.OutgoingSource.StaticF
 open Tile.ATAM Tile.Geometry Tile.Checker.TreeStock
 open Tile.Checker.FiniteSingletonTrace
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.E
-  Tile.Construction.Passes.Delay.DepositRepairStock.N Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.E
+  Tile.Construction.Passes.Delay.DepositRepairStock.N
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
 
 /-- Source roles before any actual-word authentication. The controls and
 read bits range over the original installed source domains, including
 nonproductive controls. The copy family uses its actual bounded source
 word parameters. All route counts are positive. -/
 inductive Piece where
-  | travelStation (parity : Tile.Construction.Passes.Delay.Control.Parity) (state : Tile.Construction.Travel.TrvControl.State)
+  | travelStation (parity : Tile.Construction.Passes.Delay.Control.Parity)
+      (state : Tile.Construction.Travel.TrvControl.State)
       (read : Bool)
-  | travelRoute (parity : Tile.Construction.Passes.Delay.Control.Parity) (key : Tile.Construction.Travel.TrvKey.Key) (n0 : Fin 5)
-  | delayStation (mode : Tile.Construction.Passes.Delay.Control.Mode) (parity : Tile.Construction.Passes.Delay.Control.Parity)
+  | travelRoute (parity : Tile.Construction.Passes.Delay.Control.Parity)
+      (key : Tile.Construction.Travel.TrvKey.Key) (n0 : Fin 5)
+  | delayStation (mode : Tile.Construction.Passes.Delay.Control.Mode)
+      (parity : Tile.Construction.Passes.Delay.Control.Parity)
       (state : Tile.Construction.Passes.Delay.Control.DState) (read : Bool)
-  | delayRoute (mode : Tile.Construction.Passes.Delay.Control.Mode) (parity : Tile.Construction.Passes.Delay.Control.Parity)
+  | delayRoute (mode : Tile.Construction.Passes.Delay.Control.Mode)
+      (parity : Tile.Construction.Passes.Delay.Control.Parity)
       (state : Tile.Construction.Passes.Delay.StructuralRouteRoles.LiveState) (n0 : Fin 5)
   | delayNew (params : Tile.Construction.Passes.Delay.DepositRepairStock.Params)
-  | liftStation (parity : Tile.Construction.Passes.Delay.Control.Parity) (state : Tile.Construction.Passes.Lift.Lft1Control.State)
+  | liftStation (parity : Tile.Construction.Passes.Delay.Control.Parity)
+      (state : Tile.Construction.Passes.Lift.Lft1Control.State)
       (read : Bool)
-  | liftRoute (parity : Tile.Construction.Passes.Delay.Control.Parity) (key : Tile.Construction.Passes.Lift.Lft1Route.RouteKey)
+  | liftRoute (parity : Tile.Construction.Passes.Delay.Control.Parity)
+      (key : Tile.Construction.Passes.Lift.Lft1Route.RouteKey)
       (n0 : Fin 5)
   | copy (parity : Tile.Construction.Passes.Delay.Control.Parity) (pass : Fin 2) (mode : Bool)
       (n0 : Fin 5) (first second : Bool)
@@ -740,39 +783,50 @@ encoding. TDM/TDN source order includes the explicit negative-shear bridge
 chains, rather than treating adjacent family indices as causal edges. -/
 def Piece.moves (j : Fin 4) : Piece → List StringMove
   | .travelStation p state read =>
-      (Tile.Construction.Travel.TrvStation.stationPiece p state read).map fun m => (m.1,plainTile j m.2)
+      (Tile.Construction.Travel.TrvStation.stationPiece p state read).map fun m =>
+          (m.1,plainTile j m.2)
   | .travelRoute p key n0 =>
       (Tile.Construction.Travel.TrvRoute.routePiece p key n0).map fun m => (m.1,plainTile j m.2)
   | .delayStation mode p state read =>
-      (Tile.Construction.Passes.Delay.Station.stationPiece mode p state read).map fun m => (m.1,delayTile j m.2)
+      (Tile.Construction.Passes.Delay.Station.stationPiece mode p state read).map fun m =>
+          (m.1,delayTile j m.2)
   | .delayRoute mode p state n0 =>
       let key := Tile.Construction.Passes.Delay.Control.keyOf state.val
       let n := n0.val+1
       let raw := if Tile.Construction.Passes.Delay.West.continuing key then
         Tile.Construction.Passes.Delay.StructuralRouteContinuation.continuingPiece mode p key 0 0 n
-        else Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixPiece mode p key (32*(n : Int)-1) 0
+        else Tile.Construction.Passes.Delay.StructuralRoutePrefix.prefixPiece mode p key
+                (32*(n : Int)-1) 0
       raw.map fun m => (m.1,delayTile j m.2)
   | .delayNew params =>
-      (List.finRange (Tile.Construction.Passes.Delay.DepositRepairStock.newPoints params).length).map fun i =>
-        let q := Tile.Construction.Passes.Delay.StructuralRoutePrefix.point (Tile.Construction.Passes.Delay.DepositRepairStock.newPoints params) i
+      (List.finRange (Tile.Construction.Passes.Delay.DepositRepairStock.newPoints
+          params).length).map fun i =>
+        let q := Tile.Construction.Passes.Delay.StructuralRoutePrefix.point
+            (Tile.Construction.Passes.Delay.DepositRepairStock.newPoints params) i
         (pos q.1 q.2.1 q.2.2,Tile.Construction.Passes.Delay.DepositRepairStock.newTile params j i)
   | .liftStation p state read =>
-      (Tile.Construction.Passes.Lift.Lft1Shear.shearedStationPiece p state read).map fun m => (m.1,plainTile j m.2)
+      (Tile.Construction.Passes.Lift.Lft1Shear.shearedStationPiece p state read).map fun m =>
+          (m.1,plainTile j m.2)
   | .liftRoute p key n0 =>
-      (Tile.Construction.Passes.Lift.Lft1Shear.shearedRoutePiece p key n0).map fun m => (m.1,plainTile j m.2)
+      (Tile.Construction.Passes.Lift.Lft1Shear.shearedRoutePiece p key n0).map fun m =>
+          (m.1,plainTile j m.2)
   | .copy p pass mode n0 first second =>
       (Tile.Construction.Passes.Lift.CopyFamily.shearedPass p pass mode
-        (Tile.Construction.Passes.Lift.CopyFamily.sourceBits n0 first second)).map fun m => (m.1,plainTile j m.2)
+        (Tile.Construction.Passes.Lift.CopyFamily.sourceBits n0 first second)).map fun m =>
+            (m.1,plainTile j m.2)
   | .tdmStation pass mode p read =>
       (Tile.Construction.Passes.Out.OutgoingSource.tdmStation pass mode p read).map
         fun m => (m.1,plainTile j m.2)
   | .tdmRoute pass mode p n0 =>
-      (Tile.Construction.Passes.Tdn.RouteJ.routeBody (GlueLift.liftTile (tdmRouteSpell pass mode p)) (n0.val+1)).map
+      (Tile.Construction.Passes.Tdn.RouteJ.routeBody (GlueLift.liftTile (tdmRouteSpell pass mode p))
+          (n0.val+1)).map
         fun m => (m.1,plainTile j m.2)
   | .tdnStation pass p read =>
-      (Tile.Construction.Passes.Tdn.StructJ.srcStation pass p read).map fun m => (m.1,plainTile j m.2)
+      (Tile.Construction.Passes.Tdn.StructJ.srcStation pass p read).map fun m =>
+          (m.1,plainTile j m.2)
   | .tdnRoute pass p n0 =>
-      (Tile.Construction.Passes.Tdn.RouteJ.routeBody (GlueLift.liftTile (Tile.Construction.Passes.Tdn.RouteJ.spellT pass p)) (n0.val+1)).map
+      (Tile.Construction.Passes.Tdn.RouteJ.routeBody (GlueLift.liftTile
+          (Tile.Construction.Passes.Tdn.RouteJ.spellT pass p)) (n0.val+1)).map
         fun m => (m.1,plainTile j m.2)
 
 /-- The source-defined producer of the first local role. Routes start at
@@ -847,7 +901,8 @@ namespace Tile.Construction.Passes.Out.OutgoingSource.StaticReturn
 open Tile.ATAM Tile.Geometry Tile.Checker.TreeStock
 open Tile.Checker.FiniteSingletonTrace
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
   Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
 
 /-- The source walker's seven affine serial segments. -/
@@ -922,7 +977,8 @@ def Segment.input (segment : Segment) (i : Fin segment.path.length) : Direction 
 
 def Segment.output (segment : Segment) (i : Fin segment.path.length) : Direction 3 × Port :=
   if h : i.val+1 < segment.path.length then
-    (Tile.Construction.Select.Select.routeDirection (segment.point i) (segment.path[i.val+1]'h),.edge segment i.val)
+    (Tile.Construction.Select.Select.routeDirection (segment.point i)
+        (segment.path[i.val+1]'h),.edge segment i.val)
   else segment.last
 
 def Segment.faces (segment : Segment) (i : Fin segment.path.length) : PhysicalTile 3 Port :=
@@ -954,11 +1010,13 @@ structure Fixture where
     nbr (demo.parents[edge.val]'edge.isLt).parent (demo.parents[edge.val]'edge.isLt).direction
 
 def Fixture.position (fixture : Fixture) : Position 3 :=
-  (Tile.Construction.Return.Generated.decodeEntry (fixture.demo.seed[fixture.cell.val]'fixture.cell.isLt)).1
+  (Tile.Construction.Return.Generated.decodeEntry
+      (fixture.demo.seed[fixture.cell.val]'fixture.cell.isLt)).1
 
 def Fixture.tile (fixture : Fixture) : PhysicalTile 3 String :=
   GlueLift.liftTile Tile.Construction.Return.SourceDecomposition.sourceName
-    (Tile.Construction.Return.Generated.decodeEntry (fixture.demo.seed[fixture.cell.val]'fixture.cell.isLt)).2
+    (Tile.Construction.Return.Generated.decodeEntry
+        (fixture.demo.seed[fixture.cell.val]'fixture.cell.isLt)).2
 
 inductive NativeRole where
   | walk (segment : Segment) (index : Fin segment.path.length)
@@ -979,7 +1037,9 @@ def NativeRole.tile : NativeRole → PhysicalTile 3 String
       if e = zp then some Port.bFork.nativeSpell else if e = ym then some Port.bCont.nativeSpell
       else if e = xm then some Port.bStop.nativeSpell else none
   | .claim => fun e =>
-      if e = ym then some Port.centre.nativeSpell else if e = zp then some Port.climb.nativeSpell else none
+      if e = ym then some Port.centre.nativeSpell else if e =
+                                                          zp then
+                                                          some Port.climb.nativeSpell else none
   | .fixture source => source.tile
 
 /-- START, CLAIM and fixtures are native-only. Repaired A/B retains the
@@ -1000,12 +1060,17 @@ def RepairRole.position : RepairRole → Position 3
 
 def RepairRole.tile : RepairRole → PhysicalTile 3 String
   | .walk segment _ i => GlueLift.liftTile
-      (fun p => Tile.Construction.Return.SourceDecomposition.stripDriver p.nativeSpell ++ "#side0") (segment.faces i)
-  | .aFork => GlueLift.liftTile (fun g => Tile.Construction.Return.SourceDecomposition.stripDriver g ++ "#side0")
+      (fun p => Tile.Construction.Return.SourceDecomposition.stripDriver p.nativeSpell ++ "#side0")
+          (segment.faces i)
+  | .aFork => GlueLift.liftTile (fun g => Tile.Construction.Return.SourceDecomposition.stripDriver
+      g ++ "#side0")
       NativeRole.aFork.tile
-  | .bFork => GlueLift.liftTile (fun g => Tile.Construction.Return.SourceDecomposition.stripDriver g ++ "#side0")
+  | .bFork => GlueLift.liftTile (fun g => Tile.Construction.Return.SourceDecomposition.stripDriver
+      g ++ "#side0")
       NativeRole.bFork.tile
-  | .cd source => GlueLift.liftTile (fun g => Tile.Construction.Return.SourceDecomposition.stripDriver g ++ "#side0")
+  | .cd source => GlueLift.liftTile
+                      (fun g => Tile.Construction.Return.SourceDecomposition.stripDriver g ++
+      "#side0")
       (Tile.Construction.Labels.CDprimeSourceSpell.stringFamily.gen source)
 
 inductive Source where
@@ -1017,13 +1082,15 @@ inductive Source where
 def Source.family : Source → Tile.Construction.Family.Family String
   | .native _ => Tile.Construction.Return.SourceDecomposition.native255
   | .repair _ => Tile.Construction.Return.SourceDecomposition.repair194
-  | .side sid _ => Tile.Construction.Return.Side.sideBase (Tile.Construction.Return.Side.sideOfId sid)
+  | .side sid _ => Tile.Construction.Return.Side.sideBase
+                      (Tile.Construction.Return.Side.sideOfId sid)
   | .cd _ => Tile.Construction.Labels.CDprimeSourceSpell.stringFamily
 
 def Source.tile : Source → PhysicalTile 3 String
   | .native role => role.tile
   | .repair role => role.tile
-  | .side sid role => Tile.Construction.Return.Side.sideTile (Tile.Construction.Return.Side.sideOfId sid) role.tile
+  | .side sid role => Tile.Construction.Return.Side.sideTile
+                          (Tile.Construction.Return.Side.sideOfId sid) role.tile
   | .cd role => Tile.Construction.Labels.CDprimeSourceSpell.stringFamily.gen role
 
 /-- The original-family filter and the repaired global filter are both
@@ -1048,7 +1115,8 @@ namespace Tile.Construction.Passes.Out.OutgoingSource.StaticOrigin
 open Tile.ATAM Tile.Geometry Tile.Checker.TreeStock
 open Tile.Checker.FiniteSingletonTrace
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
   Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
 
 /-- The nonbridge, nonblank reset phases actually retained by the origin
@@ -1062,7 +1130,8 @@ def Phase.source : Phase → Tile.Construction.Prefix.ProbeResetLN.Phase
 
 /-- Keep source length formulas from expanding during the dependent
 constructor's positivity check, as in Tile.Construction.Family.SeedTdn12Runtime.stationCount. -/
-@[irreducible] def stationCount (p : Bool) (state : Tile.Construction.Prefix.ProbeState.State) (read : Bool) : Nat :=
+@[irreducible] def stationCount (p : Bool) (state : Tile.Construction.Prefix.ProbeState.State)
+    (read : Bool) : Nat :=
   (Tile.Construction.Prefix.ProbeStation.stationPiece p state read).length
 
 @[irreducible] def resetCount (phase : Phase) : Nat :=
@@ -1084,7 +1153,8 @@ def ProbeRole.tile : ProbeRole → PhysicalTile 3 String
   | .fork p first => Tile.Construction.Prefix.ProbeResetLN.faces (.fork p first)
 
 def raceTile (role : Tile.Construction.Race.Race55Source.Role) : PhysicalTile 3 String :=
-  GlueLift.liftTile Tile.Construction.Race.Race55Source.baseSpell (Tile.Construction.Race.Race55Source.nativeTile role)
+  GlueLift.liftTile Tile.Construction.Race.Race55Source.baseSpell
+      (Tile.Construction.Race.Race55Source.nativeTile role)
 
 inductive Source where
   | probe (role : ProbeRole)
@@ -1102,11 +1172,15 @@ def Source.family (turn : Fin 4) : Source → Tile.Construction.Family.Family St
 /-- Origin tags are added BEFORE its actual frame map. The gate branch
 uses the already-framed four source literals, including the BF side digit. -/
 def Source.tile (turn : Fin 4) : Source → PhysicalTile 3 String
-  | .probe role => Tile.Construction.Family.OriginE.rotate turn (GlueLift.liftTile Tile.Construction.Family.OriginE.tag role.tile)
-  | .race role => Tile.Construction.Family.OriginE.rotate turn (GlueLift.liftTile Tile.Construction.Family.OriginE.tag (raceTile role))
-  | .ret role => Tile.Construction.Family.OriginE.rotate turn (GlueLift.liftTile Tile.Construction.Family.OriginE.tag role.tile)
+  | .probe role => Tile.Construction.Family.OriginE.rotate turn
+                      (GlueLift.liftTile Tile.Construction.Family.OriginE.tag role.tile)
+  | .race role => Tile.Construction.Family.OriginE.rotate turn
+                      (GlueLift.liftTile Tile.Construction.Family.OriginE.tag (raceTile role))
+  | .ret role => Tile.Construction.Family.OriginE.rotate turn
+                  (GlueLift.liftTile Tile.Construction.Family.OriginE.tag role.tile)
   | .cd role => Tile.Construction.Family.OriginE.rotate turn
-      (GlueLift.liftTile Tile.Construction.Family.OriginE.tag (Tile.Construction.Labels.CDprimeSourceSpell.stringFamily.gen role))
+      (GlueLift.liftTile Tile.Construction.Family.OriginE.tag
+          (Tile.Construction.Labels.CDprimeSourceSpell.stringFamily.gen role))
   | .seal => Tile.Construction.Family.OriginE.rotate turn Tile.Construction.Family.OriginE.seal0
   | .gate => Tile.Construction.Family.OriginE.gateTile turn
 
@@ -1134,12 +1208,18 @@ open Tile.Checker.FiniteSingletonTrace
 
 open Tile.Simulation
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 /-- A nonblank complete physical function, checked on the exact six-face ABI. -/
 def nonblank (tile : PhysicalTile 3 String) : Bool :=
@@ -1148,7 +1228,8 @@ def nonblank (tile : PhysicalTile 3 String) : Bool :=
 /-- The fixed finite domain is precisely the active physical part of U*.
 The certificate never selects a smaller source-control or reachable subset. -/
 @[irreducible] noncomputable def nonblankStock : Finset (PhysicalTile 3 String) :=
-  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock.filter fun tile => nonblank tile = true
+  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock.filter fun tile =>
+      nonblank tile = true
 
 abbrev Tile := {tile : PhysicalTile 3 String // tile ∈ nonblankStock}
 
@@ -1192,13 +1273,15 @@ def Prev {certificate : Certificate} (role : Role certificate)
 /-- Ordinary Q6 HEAD LU for either parity, under the installed frame map.
 `Tile.Construction.Prefix.Decrement.reader_eq_raw` pins both to their actual restored LU source. -/
 def ordinaryHead (parity : Bool) (turn : Fin 4) : PhysicalTile 3 String :=
-  Tile.Construction.Frames.Frozen.tile turn (Tile.Construction.Prefix.Spelling.physicalSpell (Tile.Construction.Prefix.Decrement.reader parity false))
+  Tile.Construction.Frames.Frozen.tile turn (Tile.Construction.Prefix.Spelling.physicalSpell
+      (Tile.Construction.Prefix.Decrement.reader parity false))
 
 /-- The actual singleton initializer's centre, kept separate from any
 runtime source-parent interpretation of its support-mask incidences. -/
 def initialRoot (code : CanonicalTargetCode 2) (hseed : code.seed.length = 1) : Position 3 :=
   let input := Tile.Construction.Seed.CodeBuilderSeedInput.ofSingleton code hseed
-  Tile.Construction.Seed.MacroSeedDecode.placeR5 code.tiles.length input.origin Tile.Construction.Seed.MacroSeedProgram.centreRel
+  Tile.Construction.Seed.MacroSeedDecode.placeR5 code.tiles.length input.origin
+      Tile.Construction.Seed.MacroSeedProgram.centreRel
 
 /-- Occupancy alone is the paper initial base. No exact matching and no
 absence of native RET fixture aliases is asserted. -/
@@ -1219,7 +1302,8 @@ structure Valid (certificate : Certificate) : Prop where
   contact : ∀ (role : Role certificate) (tile : PhysicalTile 3 String)
     (direction : Direction 3),
     tile ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock →
-    0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw (tileOf role) tile direction →
+    0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw (tileOf role) tile
+        direction →
       (direction = pred role ∧ Prev role tile) ∨
         ∃ child : Role certificate, tile = tileOf child ∧ direction.opposite = pred child
   head : ∀ (parity : Bool) (turn : Fin 4),
@@ -1228,13 +1312,15 @@ structure Valid (certificate : Certificate) : Prop where
     (_htemp : code.temperature = 1) (hseed : code.seed.length = 1)
     (position : Position 3) (role : Role certificate),
     position = initialRoot code hseed →
-    (Tile.Construction.Platform.Construction.simulator code hcode hseed 0 []).seed position = some (tileOf role) →
+    (Tile.Construction.Platform.Construction.simulator code hcode hseed 0 []).seed position =
+        some (tileOf role) →
     InitiallyOccupied certificate code hcode hseed position role
   other_base : ∀ (code : CanonicalTargetCode 2) (hcode : code.Valid)
     (_htemp : code.temperature = 1) (hseed : code.seed.length = 1)
     (position : Position 3) (role : Role certificate),
     position ≠ initialRoot code hseed →
-    (Tile.Construction.Platform.Construction.simulator code hcode hseed 0 []).seed position = some (tileOf role) →
+    (Tile.Construction.Platform.Construction.simulator code hcode hseed 0 []).seed position =
+        some (tileOf role) →
     InitiallyOccupied certificate code hcode hseed position role
 
 /-- Existence of the finite paper certificate is an OPEN proposition,
@@ -1250,10 +1336,12 @@ theorem seedState_raw (system : System 3 String) : system.seedState.val = system
 on S*, with the exact same carrier and whole-fibre predecessor relation. -/
 theorem Valid.identified {certificate : Certificate} (valid : Valid certificate)
     (code : CanonicalTargetCode 2) (hcode : code.Valid) (hseed : code.seed.length = 1) :
-    System.PositiveNeighbourIdentified (Tile.Construction.Platform.Construction.simulator code hcode hseed 0 [])
+    System.PositiveNeighbourIdentified (Tile.Construction.Platform.Construction.simulator code hcode
+        hseed 0 [])
       (@tileOf certificate) (@pred certificate) (@Prev certificate) := by
   intro role neighbour direction hstock hpositive
-  have hstock' : neighbour ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock := by
+  have hstock' : neighbour ∈
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock := by
     rw [← Tile.Construction.Platform.Construction.simulator_stock code hcode hseed 0 []]
     exact hstock
   rw [Tile.Construction.Platform.Construction.simulator_glue code hcode hseed 0 []] at hpositive
@@ -1262,7 +1350,8 @@ theorem Valid.identified {certificate : Certificate} (valid : Valid certificate)
 /-- Forget matching while preserving the fixed all-role orientation. -/
 theorem Valid.oriented {certificate : Certificate} (valid : Valid certificate)
     (code : CanonicalTargetCode 2) (hcode : code.Valid) (hseed : code.seed.length = 1) :
-    System.PositiveNeighbourOriented (Tile.Construction.Platform.Construction.simulator code hcode hseed 0 [])
+    System.PositiveNeighbourOriented (Tile.Construction.Platform.Construction.simulator code hcode
+        hseed 0 [])
       (@tileOf certificate) (@pred certificate) := by
   intro role neighbour direction hstock hpositive
   rcases valid.identified code hcode hseed role neighbour direction hstock hpositive with
@@ -1294,7 +1383,8 @@ theorem Valid.finite_occupied {certificate : Certificate} (valid : Valid certifi
     (code : CanonicalTargetCode 2) (hcode : code.Valid) (htemp : code.temperature = 1)
     (hseed : code.seed.length = 1)
     {finish : (Tile.Construction.Platform.Construction.simulator code hcode hseed 0 []).State}
-    (history : (Tile.Construction.Platform.Construction.simulator code hcode hseed 0 []).FiniteProduces
+    (history : (Tile.Construction.Platform.Construction.simulator code hcode hseed 0
+        []).FiniteProduces
       (Tile.Construction.Platform.Construction.simulator code hcode hseed 0 []).seedState finish) :
     System.PredecessorClosed (@tileOf certificate) (@pred certificate) finish.val :=
   System.PredecessorClosed.finiteProduces _ _ _ (valid.oriented code hcode hseed)

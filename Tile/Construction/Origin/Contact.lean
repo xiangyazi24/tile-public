@@ -11,21 +11,22 @@ import Tile.Construction.Orientation.Projection
 # ORIGIN: a linear contact checker over the coded rows, and its soundness
 
 The ORIGIN cone tiles are the probe/race rows (17,842 numeric rows of
-`Tile.Construction.Family.OriginEProbeData.nativeRowsTree`), the 195 RET/CD′ rows (`Tile.Construction.Origin.Codebook.rcRows`)
-and the seal, in every frame `j`; all their tagged faces carry extended codes
-(`Tile.Construction.Origin.Codebook.E`).  The gate receives from them; its odd SELECT output is not part of
-this family.
+`Tile.Construction.Family.OriginEProbeData.nativeRowsTree`), the 195 RET/CD′ rows
+(`Tile.Construction.Origin.Codebook.rcRows`) and the seal, in every frame `j`; all their tagged
+faces carry extended codes (`Tile.Construction.Origin.Codebook.E`).  The gate receives from them;
+its odd SELECT output is not part of this family.
 
 ## The check
 
 `outAt` gives every extended code `c` a **sender face** `outAt c ∈ 0 … 5` (the face indices
 `xm xp ym yp zm zp`), read from the explicit candidate mask
 `Tile.Construction.Origin.OrientLit.outMaskLit`. The independent kernel run in
-`Tile.Construction.Origin.ContactRun` validates this candidate on the installed rows. `rowOK r`: every
-nonblank face `k` of the row with code
+`Tile.Construction.Origin.ContactRun` validates this candidate on the installed rows. `rowOK r`:
+every nonblank face `k` of the row with code
 `c + 1` has `outAt c = k` (the row sends on `k`) or `outAt c = opp k` (the row receives on
 `k`), and exactly one face receives: the row's **input** `inp r`.  The soundness below holds for
-any function `outAt`; the one kernel evaluation of `originCheck` is in `Tile.Construction.Origin.ContactRun`.
+any function `outAt`; the one kernel evaluation of `originCheck` is in
+`Tile.Construction.Origin.ContactRun`.
 
 ## Soundness (`core`)
 
@@ -55,8 +56,9 @@ open Tile.Construction.Origin.Codebook
 
 /-! ## 1. The checker -/
 
-/-- The sender face of code `c`, read from the fixed candidate mask (`Tile.Construction.Origin.OrientLit`). The
-check below validates it; its soundness holds for any `outAt`. -/
+/-- The sender face of code `c`, read from the fixed candidate mask
+(`Tile.Construction.Origin.OrientLit`). The check below validates it; its soundness holds for any
+`outAt`. -/
 def outAt (c : Nat) : Nat := Tile.Construction.Origin.OrientLit.outAtL c
 
 /-- The opposite face index. -/
@@ -148,7 +150,8 @@ def inp (r : TileRow) : Direction 3 :=
   (dirs.find? fun q => faceIn (idx q) (r.code q)).getD xm
 
 /-- The input face receives. -/
-theorem inp_in {r : TileRow} (h : rowOK r = true) : faceIn (idx (inp r)) (r.code (inp r)) = true := by
+theorem inp_in {r : TileRow} (h : rowOK r = true) : faceIn (idx (inp r)) (r.code (inp r)) =
+    true := by
   have hs := h
   simp only [rowOK, Bool.and_eq_true, beq_iff_eq] at hs
   have : ∃ q ∈ dirs, faceIn (idx q) (r.code q) = true := by

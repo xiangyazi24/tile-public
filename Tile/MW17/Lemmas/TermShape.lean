@@ -13,8 +13,8 @@ set_option relaxedAutoImplicit false
 # TERM1 / TERM2 in shape form
 
 `term1` and `term2_no_low_terminal` are `Proofs.term1_terminal_extension_low` and
-`Proofs.term2_no_low_terminal` of `lemmas/Term.lean`, with the hypothesis `EquivalentProductions R ..`
-replaced by `MW17.ShapeFacts S N m`:
+`Proofs.term2_no_low_terminal` of `lemmas/Term.lean`, with the hypothesis `EquivalentProductions R
+..` replaced by `MW17.ShapeFacts S N m`:
 * `term1` uses only `hEP.cage` (seed cells lie below `2m`; was `seed_low hcore`);
 * `term2_no_low_terminal` uses only `hEP.terminalTop` (was `terminal_sound` + `terminal_full_all` +
   `empty_undefined`).
@@ -28,7 +28,8 @@ open Tile Tile.ATAM Tile.Geometry Tile.Blocks MW17
 universe v
 
 set_option linter.unusedVariables false in
-/-- **TERM2** (shape form): a producible terminal simulator assembly has a tile at height `≥ 10m`. -/
+/-- **TERM2** (shape form): a producible terminal simulator assembly has a tile at height `≥
+10m`. -/
 theorem term2_no_low_terminal {Label : Type v} [DecidableEq Label]
     (S : Tile.ATAM.System 2 Label) (N : ℕ) (m : ℕ+) (hEP : ShapeFacts S N m)
     (β : S.State) (hβ : S.Producible β) (hterm : S.Terminal β) :
@@ -84,7 +85,8 @@ theorem term1 {Label : Type v} [DecidableEq Label]
   generalize Nat.find hex = i at hspec hmin
   obtain ⟨hiH, hyi⟩ := hspec
   -- that tile has height exactly `h`
-  have hroot_low : root.1 1 < 2 * scaleInt m := (hEP.cage _ (show S.seed root.1 ≠ none by rw [hroot]; simp)).2.2.2
+  have hroot_low : root.1 1 < 2 * scaleInt m := (hEP.cage _
+      (show S.seed root.1 ≠ none by rw [hroot]; simp)).2.2.2
   have hyeq : ps H i 1 = hHeight m := by
     rcases Nat.eq_zero_or_pos i with rfl | hpos
     · have hstep : PositiveRouteStep S.glue.interactionLaw root (tl H 0) := by

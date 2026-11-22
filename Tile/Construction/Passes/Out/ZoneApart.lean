@@ -15,15 +15,15 @@ public import Tile.Construction.Model.PayloadScale
 /-!
 # Own OUT chains are not only disjoint from, but non-adjacent to, the other slot zones
 
-`Tile.Construction.Native.ZoneTable.LegZoneOK` says every in-block own-chain pass cell avoids the centre box, every
-turned SELECT box and every turned Q6SER box.  For the waiting invariant "while an OUT job
-waits, no foreign move is placed in or next to its window" we need the stronger statement that
-every own-chain cell is **apart** (lattice `L¹` distance at least `2`: neither equal nor
+`Tile.Construction.Native.ZoneTable.LegZoneOK` says every in-block own-chain pass cell avoids the
+centre box, every turned SELECT box and every turned Q6SER box.  For the waiting invariant "while an
+OUT job waits, no foreign move is placed in or next to its window" we need the stronger statement
+that every own-chain cell is **apart** (lattice `L¹` distance at least `2`: neither equal nor
 face-adjacent) from every cell of those boxes.
 
-`Apart p q` is: `Far p q` (Chebyshev distance `≥ 2`, `Tile.Construction.Passes.Out.RimBlank.Far`), or two coordinates
-differ.  Each disjunct excludes `p = q` and face adjacency, and conversely any pair at `L¹`
-distance `≥ 2` satisfies one of them.
+`Apart p q` is: `Far p q` (Chebyshev distance `≥ 2`, `Tile.Construction.Passes.Out.RimBlank.Far`),
+or two coordinates differ.  Each disjunct excludes `p = q` and face adjacency, and conversely any
+pair at `L¹` distance `≥ 2` satisfies one of them.
 
 ## Main results
 
@@ -38,9 +38,10 @@ distance `≥ 2` satisfies one of them.
   lane box `InLaneBox` (`z ≤ 21`) is too loose to separate selected cells from chain 3 (OUT and
   LIFT run at `z = 21 + ...`).
 
-Proof: the `zone_ok` recipe of `Tile.Construction.Native.ZoneTable` (closed `Tile.Construction.Model.Scale` forms, `params`, `dlyLast_le`,
-`omega` per side/turn pair), with the disequality goal replaced by the `Apart` disjunction.
-The centre part follows from `z ≥ -1` (`LegZoneOK`), against `z ≤ -13` in the centre box.
+Proof: the `zone_ok` recipe of `Tile.Construction.Native.ZoneTable` (closed
+`Tile.Construction.Model.Scale` forms, `params`, `dlyLast_le`, `omega` per side/turn pair), with the
+disequality goal replaced by the `Apart` disjunction. The centre part follows from `z ≥ -1`
+(`LegZoneOK`), against `z ≤ -13` in the centre box.
 -/
 
 set_option autoImplicit false
@@ -76,13 +77,15 @@ macro "zone_apart " n:term : tactic => `(tactic| (
     obtain ⟨v1, v2, v3⟩ := v
     simp only [SelBox0] at hv
     fin_cases side <;> fin_cases d <;>
-      simp [Apart, Far, Leg.place, rot, rot1, T1, T31, T32, T33, yF, Tile.Construction.Model.Scale.px] at hlo hhi ⊢ <;>
+      simp [Apart, Far, Leg.place, rot, rot1, T1, T31, T32, T33, yF,
+          Tile.Construction.Model.Scale.px] at hlo hhi ⊢ <;>
       omega
   · intro d v hv
     obtain ⟨v1, v2, v3⟩ := v
     simp only [Q6Box0] at hv
     fin_cases side <;> fin_cases d <;>
-      simp [Apart, Far, Leg.place, rot, rot1, T1, T31, T32, T33, yF, Tile.Construction.Model.Scale.px] at hlo hhi ⊢ <;>
+      simp [Apart, Far, Leg.place, rot, rot1, T1, T31, T32, T33, yF,
+          Tile.Construction.Model.Scale.px] at hlo hhi ⊢ <;>
       omega))
 
 open Tile.Construction.Model.ServiceInstallLayout (gX gY)
@@ -92,7 +95,8 @@ open Tile.Construction.Chain.RegionOwned (InLaneBox)
 `(gX + q₀ + 1, gY + q₁ - 1, q₂)` (`Tile.Construction.Intake.Lane.lanePt` before `rotSide`) of
 `InLaneBox n (r5C n) (heightR5 n) q` with `q₁ ≥ 9` (`R5StrongSelected2.DeepLane`). -/
 def DeepBox0 (n : ℕ) (v : Pt) : Prop :=
-  -32 * Lz n - 117 ≤ v.1 ∧ v.1 ≤ -32 * Lz n - 18 + 32 * (Tile.Construction.Model.PayloadScale.r5C n : ℤ) + 120 ∧
+  -32 * Lz n - 117 ≤ v.1 ∧ v.1 ≤ -32 * Lz n - 18 + 32 *
+      (Tile.Construction.Model.PayloadScale.r5C n : ℤ) + 120 ∧
     -17 * hz n - 47 ≤ v.2.1 ∧ v.2.1 ≤ 38 ∧ -35 ≤ v.2.2 ∧ v.2.2 ≤ 21
 
 macro "deep_apart " n:term : tactic => `(tactic| (
@@ -105,7 +109,8 @@ macro "deep_apart " n:term : tactic => `(tactic| (
   obtain ⟨v1, v2, v3⟩ := v
   simp only [DeepBox0] at hv
   fin_cases side <;> fin_cases d <;>
-    simp [Apart, Far, Leg.place, rot, rot1, T1, T31, T32, T33, yF, Tile.Construction.Model.Scale.px] at hlo hhi ⊢ <;>
+    simp [Apart, Far, Leg.place, rot, rot1, T1, T31, T32, T33, yF, Tile.Construction.Model.Scale.px]
+        at hlo hhi ⊢ <;>
     omega))
 
 end Tile.Construction.Passes.Out.ZoneApart

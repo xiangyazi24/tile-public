@@ -59,8 +59,8 @@ to be unpacked into Prop form by the confinement induction.
 read-one choice itself counts as after: at a site station it is never filled by a correct run).
 
 `extraAll_eq`, `launchAll_eq` and `posAll_eq` read only the shapes and the extras, which the
-four sides share (`Tile.Construction.Family.Select.evenData_slots`, `Tile.Construction.Family.Select.evenData_extras`); they are
-decided once, on `BF.data`.
+four sides share (`Tile.Construction.Family.Select.evenData_slots`,
+`Tile.Construction.Family.Select.evenData_extras`); they are decided once, on `BF.data`.
 
 No `sorry`, `axiom` or `native_decide`; `decide +kernel` only on the fixed shapes and extras.
 -/
@@ -157,7 +157,8 @@ def commitAll (i : Fin 4) (D : Data) : Bool :=
 
 theorem evenData_side (i : Fin 4) :
     Tile.Construction.Family.Select.evenData i =
-      { Tile.Construction.Family.Select.evenData 0 with optTable := (Tile.Construction.Family.Select.evenData i).optTable } := by
+      { Tile.Construction.Family.Select.evenData 0 with optTable :=
+          (Tile.Construction.Family.Select.evenData i).optTable } := by
   fin_cases i <;> rfl
 
 theorem recvAll_opt (D : Data) (o : List (List (Bool × ℕ))) :
@@ -183,16 +184,21 @@ theorem recvAll_eq (i : Fin 4) : recvAll (Tile.Construction.Family.Select.evenDa
   decide +kernel
 
 theorem extraAll_eq (i : Fin 4) : extraAll (Tile.Construction.Family.Select.evenData i) = true := by
-  have h : extraAll (Tile.Construction.Family.Select.evenData i) = extraAll Tile.Construction.Select.Select.BF.data := by
+  have h : extraAll (Tile.Construction.Family.Select.evenData i) =
+      extraAll Tile.Construction.Select.Select.BF.data := by
     unfold extraAll
-    rw [Tile.Construction.Family.Select.evenData_slots i, Tile.Construction.Family.Select.evenData_extras i]
+    rw [Tile.Construction.Family.Select.evenData_slots i,
+        Tile.Construction.Family.Select.evenData_extras i]
   rw [h]
   decide +kernel
 
-theorem launchAll_eq (i : Fin 4) : launchAll (Tile.Construction.Family.Select.evenData i) = true := by
-  have h : launchAll (Tile.Construction.Family.Select.evenData i) = launchAll Tile.Construction.Select.Select.BF.data := by
+theorem launchAll_eq (i : Fin 4) : launchAll (Tile.Construction.Family.Select.evenData i) =
+    true := by
+  have h : launchAll (Tile.Construction.Family.Select.evenData i) =
+      launchAll Tile.Construction.Select.Select.BF.data := by
     unfold launchAll
-    rw [Tile.Construction.Family.Select.evenData_slots i, Tile.Construction.Family.Select.evenData_extras i]
+    rw [Tile.Construction.Family.Select.evenData_slots i,
+        Tile.Construction.Family.Select.evenData_extras i]
   rw [h]
   decide +kernel
 
@@ -203,13 +209,15 @@ theorem posAll_eq (i : Fin 4) : posAll (Tile.Construction.Family.Select.evenData
   rw [Tile.Construction.Family.Select.evenData_slots i]
   simp only [List.all_eq_true, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq, and_assoc]
   intro bb _ z hz
-  obtain ⟨h1, h2, h3, h4, h5, h6⟩ := Tile.Construction.Select.SlotGeometry.even_slot_box bb.1 bb.2 z hz
+  obtain ⟨h1, h2, h3, h4, h5, h6⟩ := Tile.Construction.Select.SlotGeometry.even_slot_box bb.1 bb.2 z
+      hz
   obtain ⟨h8, h9⟩ := Tile.Construction.Select.SlotGeometry.even_off bb.1 bb.2 z hz
-  exact ⟨h1, h2, h3, h4, h5, h6, Tile.Construction.Select.SlotGeometry.even_west bb.1 bb.2 z hz, h8, h9⟩
+  exact ⟨h1, h2, h3, h4, h5, h6, Tile.Construction.Select.SlotGeometry.even_west bb.1 bb.2 z hz, h8,
+      h9⟩
 
 /-- The first ten points of an even station polyline, read off its reader corners
-(`Tile.Construction.Passes.Cbp.Level.Boxes.readerCorners`): the launch cell, the read fork at index `4`, the read
-branch, the commit `(0, y, 0)` at index `8` and the first store cell above it. -/
+(`Tile.Construction.Passes.Cbp.Level.Boxes.readerCorners`): the launch cell, the read fork at index
+`4`, the read branch, the commit `(0, y, 0)` at index `8` and the first store cell above it. -/
 private def readerPts : Bool → List Tile.Geometry.Segments.Pt
   | false => [(-1, 1, 1), (0, 1, 1), (1, 1, 1), (1, 1, 0), (2, 1, 0), (2, 0, 0), (1, 0, 0),
       (1, -1, 0), (0, -1, 0), (0, -1, 1)]
@@ -218,21 +226,26 @@ private def readerPts : Bool → List Tile.Geometry.Segments.Pt
 
 /-- The station polyline begins with the reader points (a computation on the corners only). -/
 private theorem reader_take (b bp : Bool) :
-    (Tile.Geometry.Segments.polyline (Tile.Construction.Passes.Cbp.Level.Boxes.stationCorners false b bp)).take 10 =
+    (Tile.Geometry.Segments.polyline (Tile.Construction.Passes.Cbp.Level.Boxes.stationCorners false
+        b bp)).take 10 =
       readerPts b := by
   cases b <;> cases bp <;> decide
 
-/-- Slot `j < 10` of an even shape sits at reader point `j` (`Tile.Construction.Select.SlotGeometry.even_points`). -/
+/-- Slot `j < 10` of an even shape sits at reader point `j`
+(`Tile.Construction.Select.SlotGeometry.even_points`). -/
 private theorem slot_pt (i : Fin 4) (b bp : Bool) (j : ℕ) (hj : j < 10) :
-    (((Tile.Construction.Family.Select.evenData i).slots b bp)[j]?).map (fun z => Tile.Construction.Passes.Cbp.Level.toPt z.1) =
+    (((Tile.Construction.Family.Select.evenData i).slots b bp)[j]?).map
+        (fun z => Tile.Construction.Passes.Cbp.Level.toPt z.1) =
       (readerPts b)[j]? := by
-  rw [Tile.Construction.Family.Select.evenData_slots i, ← List.getElem?_map, Tile.Construction.Select.SlotGeometry.even_points,
+  rw [Tile.Construction.Family.Select.evenData_slots i, ← List.getElem?_map,
+      Tile.Construction.Select.SlotGeometry.even_points,
     ← reader_take b bp, List.getElem?_take_of_lt hj]
 
 /-- A slot position below index `10`, from the reader points. -/
 private theorem slot_any (i : Fin 4) (b bp : Bool) (j : ℕ) (hj : j < 10) (x y w : ℤ)
     (h : (readerPts b)[j]? = some (x, y, w)) :
-    (((Tile.Construction.Family.Select.evenData i).slots b bp)[j]?).any (fun z => decide (z.1 = pos x y w)) =
+    (((Tile.Construction.Family.Select.evenData i).slots b bp)[j]?).any
+        (fun z => decide (z.1 = pos x y w)) =
       true := by
   have h1 := slot_pt i b bp j hj
   rw [h] at h1
@@ -242,7 +255,8 @@ private theorem slot_any (i : Fin 4) (b bp : Bool) (j : ℕ) (hj : j < 10) (x y 
       rw [hz] at h1
       simp only [Option.map_some, Option.some.injEq] at h1
       have hz1 : z.1 = pos x y w :=
-        Tile.Construction.Select.SlotGeometry.toPt_inj (h1.trans (Tile.Construction.Select.SlotGeometry.toPt_pos x y w).symm)
+        Tile.Construction.Select.SlotGeometry.toPt_inj (h1.trans
+            (Tile.Construction.Select.SlotGeometry.toPt_pos x y w).symm)
       simp [hz1]
 
 /-- The commit slot `8` of a read-zero shape: the installed choice slot
@@ -250,14 +264,16 @@ private theorem slot_any (i : Fin 4) (b bp : Bool) (j : ℕ) (hj : j < 10) (x y 
 private theorem commit_slot (i : Fin 4) (bp : Bool) :
     (((Tile.Construction.Family.Select.evenData i).slots false bp)[8]?).any (fun z =>
       decide (z.1 = pos 0 (-1) 0) &&
-        decide (z.2.1 = Tile.Construction.Native.SelectClassifier.commitKind i false bp)) = true := by
+        decide (z.2.1 = Tile.Construction.Native.SelectClassifier.commitKind i false bp)) =
+            true := by
   rw [Tile.Construction.Native.SelectClassifier.even_commit_getElem i bp]
   simp
 
 /-- The commit, its parents, the fork and the read-one choice: the commit slot is the installed
-choice slot `8` (`Tile.Construction.Native.SelectClassifier.even_commit_getElem`), the other cells are reader
-points of the station corners. -/
-theorem commitAll_eq (i : Fin 4) : commitAll i (Tile.Construction.Family.Select.evenData i) = true := by
+choice slot `8` (`Tile.Construction.Native.SelectClassifier.even_commit_getElem`), the other cells
+are reader points of the station corners. -/
+theorem commitAll_eq (i : Fin 4) : commitAll i (Tile.Construction.Family.Select.evenData i) =
+    true := by
   have h8 := commit_slot i
   unfold commitAll
   simp only [Bool.and_eq_true, List.all_eq_true, List.mem_cons, List.not_mem_nil, or_false,

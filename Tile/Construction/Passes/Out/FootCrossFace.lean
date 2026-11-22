@@ -21,7 +21,8 @@ through **one** face only,
   `crossFace k j = (k mod 4) + face0 j`,  `face0 0 = 0`, `face0 1 = 1`, `face0 2 = 3`
 
 (chain 0 crosses `+y`, chain 1 crosses `+x`, chain 3 crosses `-x` in the unrotated frame,
-matching `Tile.Construction.Chain.RetentionCommit.faceIdx`; a quarter turn `rot1` sends `dirOf f` to `dirOf (f+1)`).
+matching `Tile.Construction.Chain.RetentionCommit.faceIdx`; a quarter turn `rot1` sends `dirOf f` to
+`dirOf (f+1)`).
 
 ## Results
 
@@ -40,9 +41,9 @@ matching `Tile.Construction.Chain.RetentionCommit.faceIdx`; a quarter turn `rot1
 
 Per leg, in the unrotated frame, a chain of bay `j` keeps a margin `2` from the three faces it
 does not cross (`Bound`, `omega` on the closed forms, loose template box).  The zone lemma
-`Tile.Construction.Passes.Out.FootCross.foot_zone` already gives `Core ∨ Transit`; `Core` is in the cube, and
-`transit_face` (a generic `fin_cases` over the turn) picks out the single `Transit` disjunct
-`crossFace` from the bound.  That disjunct is the receiving strip in the neighbour's frame
+`Tile.Construction.Passes.Out.FootCross.foot_zone` already gives `Core ∨ Transit`; `Core` is in the
+cube, and `transit_face` (a generic `fin_cases` over the turn) picks out the single `Transit`
+disjunct `crossFace` from the bound.  That disjunct is the receiving strip in the neighbour's frame
 (`transitF_strip`, `Tile.Construction.Chain.RetentionCommit.at_recv`).
 
 No `sorry`, `axiom` or `native_decide`; `decide` not used.
@@ -81,7 +82,8 @@ macro "bound_ok " n:term : tactic => `(tactic| (
   obtain ⟨x, y, z⟩ := u
   simp only [kindBox, stdBox, dlyBox] at hu
   rw [hH]
-  simp [Leg.place, Bound, rot, rot1, T1, T31, T32, T33, yF, Tile.Construction.Model.Scale.px] at hlo hhi ⊢
+  simp [Leg.place, Bound, rot, rot1, T1, T31, T32, T33, yF, Tile.Construction.Model.Scale.px]
+      at hlo hhi ⊢
   omega))
 
 /-! ## 3. Generic geometry: the bound selects one transit disjunct -/

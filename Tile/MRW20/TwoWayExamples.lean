@@ -173,7 +173,8 @@ theorem rightEdgeF (t : ℕ) (ht : t < 4) {e : UnitEdge}
   by_cases h2 : t ≤ 1
   · left
     refine ⟨((2 + t : ℕ) : ℤ), ?_⟩
-    rw [cutD_cutPtF _ (by omega), show ((2 + t : ℕ) : ℤ) + 1 = ((2 + t + 1 : ℕ) : ℤ) by push_cast; ring,
+    rw [cutD_cutPtF _ (by omega), show ((2 + t : ℕ) : ℤ) + 1 =
+        ((2 + t + 1 : ℕ) : ℤ) by push_cast; ring,
       cutD_cutPtF _ (by omega)]
     convert he using 2 <;> push_cast <;> ring_nf
   · right
@@ -259,7 +260,8 @@ example := initial_contact_upto_b shieldF (by decide) domF m0_mem_F
 example := initial_contact_of_shield shieldF pathF_producible rfl (by decide) domF
 
 /-- The planar crossing on `shieldF`: `pos(P_2) ∈ r`. -/
-example : pathPos pathF 2 ∈ route shieldF := m0_mem_route shieldF pathF_producible rfl (by decide) domF
+example : pathPos pathF 2 ∈ route shieldF := m0_mem_route shieldF pathF_producible rfl (by decide)
+    domF
 
 /-- **Row 35, `v₀ ≥ j + 1`, on `shieldF`** (the contact `r̂_0 + (1,0) = (2,0) = pos(P_2)`). -/
 example : 1 + 1 ≤ 2 :=

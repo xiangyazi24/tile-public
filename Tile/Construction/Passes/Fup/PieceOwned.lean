@@ -44,7 +44,8 @@ private theorem launch_incoming_only_zm (p : Bool) (d : Direction 3)
   simpa using h
 
 private theorem checked_middle_owned (occ : List Cell) (a b c : Entry)
-    (rest : List Entry) (ha : inventoryTileAt a.row ∈ Tile.Construction.Passes.Fup.Restrict.fupFamily.stock)
+    (rest : List Entry)
+        (ha : inventoryTileAt a.row ∈ Tile.Construction.Passes.Fup.Restrict.fupFamily.stock)
     (hc : rawRouteCheck occ (a :: b :: c :: rest) = true) :
     inventoryTileAt b.row ∈ Tile.Construction.Passes.Fup.Restrict.fupFamily.stock := by
   have hr := rawRouteCheck_sound refFup refFup_glue _ _ hc
@@ -53,7 +54,8 @@ private theorem checked_middle_owned (occ : List Cell) (a b c : Entry)
   obtain ⟨⟨d,hd⟩,hr⟩ := hr
   obtain ⟨⟨e,he⟩,hr⟩ := hr
   have haRef : inventoryTileAt a.row ∈ refFup.tileSet := by
-    rw [Tile.Construction.Passes.Fup.Restrict.fupFamily_eq,Tile.Construction.Family.Family.stock_ofFinset] at ha
+    rw [Tile.Construction.Passes.Fup.Restrict.fupFamily_eq,
+        Tile.Construction.Family.Family.stock_ofFinset] at ha
     exact (Finset.mem_sdiff.mp ha).1
   have htwo := route_middle_two_receiver_directions refFup portIndex fupIndex_checkRef
     (occ.map cellPos).toFinset (decodeEntry a) (decodeEntry b) (decodeEntry c)
@@ -82,7 +84,8 @@ private theorem checked_middle_owned (occ : List Cell) (a b c : Entry)
 it is not itself required to be owned or emitted. -/
 theorem checked_table_owned (occ : List Cell) (tbl : List Entry) (ex : Entry)
     (hc : rawRouteCheck occ (tbl ++ [ex]) = true)
-    (hf : ∀ a, tbl.head? = some a → inventoryTileAt a.row ∈ Tile.Construction.Passes.Fup.Restrict.fupFamily.stock) :
+    (hf : ∀ a, tbl.head? = some a → inventoryTileAt a.row ∈
+        Tile.Construction.Passes.Fup.Restrict.fupFamily.stock) :
     ∀ a ∈ tbl, inventoryTileAt a.row ∈ Tile.Construction.Passes.Fup.Restrict.fupFamily.stock := by
   induction tbl generalizing occ with
   | nil => simp
@@ -91,7 +94,8 @@ theorem checked_table_owned (occ : List Cell) (tbl : List Entry) (ex : Entry)
       cases rest with
       | nil => simpa using ha
       | cons b rest =>
-          have hb : inventoryTileAt b.row ∈ Tile.Construction.Passes.Fup.Restrict.fupFamily.stock := by
+          have hb : inventoryTileAt b.row ∈
+              Tile.Construction.Passes.Fup.Restrict.fupFamily.stock := by
             cases rest with
             | nil => exact checked_middle_owned occ a b ex [] ha hc
             | cons c rest => exact checked_middle_owned occ a b c (rest ++ [ex]) ha hc
@@ -106,12 +110,15 @@ private theorem resetRow_lt (j : Fin 9) (p : Bool) :
     Tile.Construction.Passes.Fup.Tables.resetRow j p < 7884 := by
   fin_cases j <;> cases p <;> decide
 
-/-- The first row of a generated table is a template row (`Tile.Construction.Passes.Fup.TemplateTables.rowOf_lt`). -/
-private theorem headD_ent_row_lt {L : List Tile.Construction.Passes.Fup.TemplateTables.Pl} (hL : Tile.Construction.Passes.Fup.TemplateTables.Tmpl L) :
+/-- The first row of a generated table is a template row
+(`Tile.Construction.Passes.Fup.TemplateTables.rowOf_lt`). -/
+private theorem headD_ent_row_lt {L : List Tile.Construction.Passes.Fup.TemplateTables.Pl}
+    (hL : Tile.Construction.Passes.Fup.TemplateTables.Tmpl L) :
     ((L.map Tile.Construction.Passes.Fup.TemplateTables.ent).headD (0, 0, 0, 0)).row < 876 := by
   cases L with
   | nil => exact Nat.zero_lt_succ _
-  | cons x L => exact Tile.Construction.Passes.Fup.TemplateTables.rowOf_lt (hL x (List.mem_cons.mpr (Or.inl rfl)))
+  | cons x L => exact Tile.Construction.Passes.Fup.TemplateTables.rowOf_lt
+                  (hL x (List.mem_cons.mpr (Or.inl rfl)))
 
 private theorem segRow_lt (j : Fin 9) (p east : Bool) :
     Tile.Construction.Passes.Fup.RouteTables.segRow j p east < 7884 := by
@@ -138,7 +145,8 @@ theorem station_owned (j : Fin 9) (p b : Bool) :
       inventoryTileAt a.row ∈ Tile.Construction.Passes.Fup.Restrict.fupFamily.stock := by
   apply checked_table_owned _ _ _ (Tile.Construction.Passes.Fup.All.stationTable_route j p b true)
   intro a ha
-  have he := Option.some.inj ((Tile.Construction.Passes.Fup.Tables.stationTable_head j p b).symm.trans ha)
+  have he := Option.some.inj ((Tile.Construction.Passes.Fup.Tables.stationTable_head j p
+      b).symm.trans ha)
   cases he
   exact fupFirst_owned p j b
 
@@ -147,7 +155,8 @@ theorem prefix_owned (j : Fin 9) (p : Bool) :
       inventoryTileAt a.row ∈ Tile.Construction.Passes.Fup.Restrict.fupFamily.stock := by
   apply checked_table_owned _ _ _ (Tile.Construction.Passes.Fup.Route.prefix_check j p)
   intro a ha
-  have he := Option.some.inj ((Tile.Construction.Passes.Fup.RouteTables.prefixTable_head j p).symm.trans ha)
+  have he := Option.some.inj ((Tile.Construction.Passes.Fup.RouteTables.prefixTable_head j
+      p).symm.trans ha)
   cases he
   exact inventoryTileAt_owned _ (resetRow_lt j p)
 
@@ -156,14 +165,16 @@ theorem segment_owned (j : Fin 9) (p east : Bool) :
       inventoryTileAt a.row ∈ Tile.Construction.Passes.Fup.Restrict.fupFamily.stock := by
   apply checked_table_owned _ _ _ (Tile.Construction.Passes.Fup.Route.seg_check j p east false)
   intro a ha
-  have he := Option.some.inj ((Tile.Construction.Passes.Fup.RouteTables.segTable_head j p east).symm.trans ha)
+  have he := Option.some.inj ((Tile.Construction.Passes.Fup.RouteTables.segTable_head j p
+      east).symm.trans ha)
   cases he
   exact inventoryTileAt_owned _ (segRow_lt j p east)
 
 private theorem head_first_owned (j : Fin 9) (p : Bool) (a : Entry)
     (ha : (Tile.Construction.Passes.Fup.RouteTables.headTable j p).head? = some a) :
     inventoryTileAt a.row ∈ Tile.Construction.Passes.Fup.Restrict.fupFamily.stock := by
-  have he := Option.some.inj ((Tile.Construction.Passes.Fup.RouteTables.headTable_head j p).symm.trans ha)
+  have he := Option.some.inj ((Tile.Construction.Passes.Fup.RouteTables.headTable_head j
+      p).symm.trans ha)
   cases he
   exact inventoryTileAt_owned _ (headRow_lt j p)
 

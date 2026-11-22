@@ -147,7 +147,8 @@ for every productive-side mask. Membership uses explicit source constructors. -/
 set_option autoImplicit false
 namespace Tile.Construction.Seed.AllCodeSeedStockCentre
 open Tile.ATAM Tile.Geometry
-open Tile.Construction.Seed.MacroSeedValid Tile.Construction.Seed.MacroSeedGlue Tile.Construction.Seed.Inventory
+open Tile.Construction.Seed.MacroSeedValid Tile.Construction.Seed.MacroSeedGlue
+open Tile.Construction.Seed.Inventory
 
 /-- Four horizontal child bits of the source hub node. -/
 def hubMask (mask : Fin 4 → Bool) : Fin 32 :=
@@ -157,7 +158,8 @@ def hubMask (mask : Fin 4 → Bool) : Fin 32 :=
 /-- The emitted hub is the source node with parent above and the selected children. -/
 theorem hub_source (mask : Fin 4 → Bool) :
     mapTile (runtimeLabel ∘ sideLabel 0) (hubE mask).tile =
-      GlueLift.liftTile Tile.Construction.Family.Seed.normalize (Tile.Construction.Family.Seed.node 5 (hubMask mask)) := by
+      GlueLift.liftTile Tile.Construction.Family.Seed.normalize
+          (Tile.Construction.Family.Seed.node 5 (hubMask mask)) := by
   cases h0 : mask 0 <;> cases h1 : mask 1 <;>
     cases h2 : mask 2 <;> cases h3 : mask 3 <;>
     funext d <;> rcases d with ⟨axis, sign⟩ <;> fin_cases axis <;> cases sign <;>
@@ -165,22 +167,26 @@ theorem hub_source (mask : Fin 4 → Bool) :
 
 /-- One source centre supplies the downward-facing SEEDC. -/
 theorem seedc_source : mapTile (runtimeLabel ∘ sideLabel 0) seedcE.tile =
-    GlueLift.liftTile Tile.Construction.Family.Seed.normalize (Tile.Construction.Family.Seed.centre 15) := by
+    GlueLift.liftTile Tile.Construction.Family.Seed.normalize
+        (Tile.Construction.Family.Seed.centre 15) := by
   funext d
   rcases d with ⟨axis, sign⟩
   fin_cases axis <;> cases sign <;> rfl
 
 /-- The vertical trunk is the node with parent above and child below. -/
 theorem trunk_source : mapTile (runtimeLabel ∘ sideLabel 0) trunkE.tile =
-    GlueLift.liftTile Tile.Construction.Family.Seed.normalize (Tile.Construction.Family.Seed.node 5 16) := by
+    GlueLift.liftTile Tile.Construction.Family.Seed.normalize
+        (Tile.Construction.Family.Seed.node 5 16) := by
   funext d
   rcases d with ⟨axis, sign⟩
   fin_cases axis <;> cases sign <;> rfl
 
 private theorem base_mem (i : Tile.Construction.Family.Seed.rawFamily.Index) :
-    GlueLift.liftTile Tile.Construction.Family.Seed.normalize (Tile.Construction.Family.Seed.rawFamily.gen i) ∈
+    GlueLift.liftTile Tile.Construction.Family.Seed.normalize
+        (Tile.Construction.Family.Seed.rawFamily.gen i) ∈
       Tile.Construction.Family.SeedFrozenRoots.seedFamily.stock := by
-  change _ ∈ (Tile.Construction.Family.Seed.seedFamily.union Tile.Construction.Family.SeedFrozenRoots.tdnRoots).stock
+  change _ ∈ (Tile.Construction.Family.Seed.seedFamily.union
+      Tile.Construction.Family.SeedFrozenRoots.tdnRoots).stock
   rw [Tile.Construction.Family.Family.stock_union]
   apply Finset.mem_union_left
   rw [Tile.Construction.Family.Seed.seedFamily_eq]
@@ -189,7 +195,8 @@ private theorem base_mem (i : Tile.Construction.Family.Seed.rawFamily.Index) :
 /-- Every centre tile is supplied by the actual source SEED constructors. -/
 theorem centre_seed_stock (mask : Fin 4 → Bool) (t : Tile.Construction.Seed.Columns.PTile)
     (ht : t ∈ centreTiles mask) :
-    mapTile (runtimeLabel ∘ sideLabel 0) t ∈ Tile.Construction.Family.SeedFrozenRoots.seedFamily.stock := by
+    mapTile (runtimeLabel ∘ sideLabel 0) t ∈
+        Tile.Construction.Family.SeedFrozenRoots.seedFamily.stock := by
   simp only [centreTiles, List.mem_cons, List.not_mem_nil, or_false] at ht
   rcases ht with rfl | rfl | rfl
   · rw [seedc_source]
@@ -200,7 +207,8 @@ theorem centre_seed_stock (mask : Fin 4 → Bool) (t : Tile.Construction.Seed.Co
     exact base_mem (.inl (5, hubMask mask))
 
 -- Keep the finite inventory abstract during transport; no stock enumeration is needed.
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
 
 /-- A centre key has an original-catalog generator witness. The platform
 conversion below additionally proves that this source seed key survives the
@@ -219,8 +227,10 @@ centre-stock argument consumed by codeDataOfSeed. Source seed preservation
 discharges the replacement side condition; both stocks remain abstract. -/
 theorem hstockC_input (mask : Fin 4 → Bool) :
     (∀ t ∈ centreTiles mask,
-      mapTile (runtimeLabel ∘ sideLabel 0) t ∈ Tile.Construction.Platform.TileNumbering.platform.tileSet) ↔
-    (∀ t ∈ centreTiles mask, ∃ f, ∃ i : (Tile.Construction.Labels.Inventory.r5Inventory.family f).Index,
+      mapTile (runtimeLabel ∘ sideLabel 0) t ∈
+          Tile.Construction.Platform.TileNumbering.platform.tileSet) ↔
+    (∀ t ∈ centreTiles mask, ∃ f, ∃ i : (Tile.Construction.Labels.Inventory.r5Inventory.family
+        f).Index,
       (Tile.Construction.Labels.Inventory.r5Inventory.family f).gen i =
         mapTile (runtimeLabel ∘ sideLabel 0) t) := by
   constructor
@@ -229,7 +239,8 @@ theorem hstockC_input (mask : Fin 4 → Bool) :
   · intro h t ht
     exact Tile.Construction.Platform.TileNumbering.mem_platform_of_mem_old_stock _
       (Tile.Construction.Family.Inventory.mem_stock_iff_gen.mpr (h t ht))
-      (Tile.Construction.Seed.ApexSeamSeedPreservation.seed_not_delete6 _ (centre_seed_stock mask t ht))
+      (Tile.Construction.Seed.ApexSeamSeedPreservation.seed_not_delete6 _
+          (centre_seed_stock mask t ht))
 
 #print axioms centre_seed_stock
 #print axioms hstockC

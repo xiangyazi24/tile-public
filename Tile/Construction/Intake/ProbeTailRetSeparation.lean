@@ -97,12 +97,13 @@ instance (g : Fin 4) (k : Fin 7) (u r : RC) : Decidable (ResetBad g k u r) :=
 
 /-! ## The three checks, on the rule-built cells
 
-The RET classes are the polylines of the return corners (`Tile.Construction.Return.WinnerReturnForced.hCells_eq` and its
-siblings), a station geometry is the polyline of its source waypoints
-(`Tile.Construction.Prefix.GeometrySegments.pgeom_shape_segments`), a reset piece is a translated source path
-(`Tile.Construction.Prefix.ResetSegments.resetTail_points` and its siblings, the same for both parities) and a chain
-template keeps its installed check.  The probe and reset checks are decided once on these cells,
-built from their corners. -/
+The RET classes are the polylines of the return corners
+(`Tile.Construction.Return.WinnerReturnForced.hCells_eq` and its siblings), a station geometry is
+the polyline of its source waypoints
+(`Tile.Construction.Prefix.GeometrySegments.pgeom_shape_segments`), a reset piece is a translated
+source path (`Tile.Construction.Prefix.ResetSegments.resetTail_points` and its siblings, the same
+for both parities) and a chain template keeps its installed check.  The probe and reset checks are
+decided once on these cells, built from their corners. -/
 
 /-- The RET classes, by their corners. -/
 def retClassR (k : Fin 7) : List RC :=
@@ -128,7 +129,8 @@ theorem retClass_eq : ∀ k : Fin 7, retClass k = retClassR k
 /-- No cell of a station geometry, read from its source waypoints, meets a RET class in a
 PROBE/RET contact. -/
 theorem probe_ret_rule : ∀ (p b w : Bool) (k : Fin 7),
-    ((probeSegments p b w).flatMap fun ab => Tile.Construction.Prefix.Guide.axisSegment ab.1 ab.2).all
+    ((probeSegments p b w).flatMap fun ab => Tile.Construction.Prefix.Guide.axisSegment ab.1
+        ab.2).all
       (fun u => (retClassR k).all (fun r => !decide (ProbeBad k u r))) = true := by
   decide +kernel
 
@@ -148,12 +150,18 @@ theorem probe_ret_checked (g : Fin 8) (k : Fin 7) :
 /-- The reset pieces of either parity, by their source paths: the tail, the first and a middle
 column (lower path, west run, fork) and the head. -/
 def resetCellsR : ℕ → List Tile.Geometry.Segments.Pt
-  | 0 => (Tile.Construction.Prefix.Stitch.points .tail).map (Tile.Construction.Prefix.Q6serGen.resetShift 31) ++ [(31, 8, 5)]
-  | 1 => (Tile.Construction.Prefix.Stitch.points .lowerFirst).map (Tile.Construction.Prefix.Q6serGen.resetShift 31) ++
-      (Tile.Construction.Prefix.Stitch.points .west).map (Tile.Construction.Prefix.Q6serGen.resetShift 31) ++ [(-1, 8, 5)]
-  | 2 => (Tile.Construction.Prefix.Stitch.points .lowerMiddle).map (Tile.Construction.Prefix.Q6serGen.resetShift 31) ++
-      (Tile.Construction.Prefix.Stitch.points .west).map (Tile.Construction.Prefix.Q6serGen.resetShift 31) ++ [(-1, 8, 5)]
-  | 3 => (Tile.Construction.Prefix.ProbeResetLN.points .head).map (Tile.Construction.Prefix.Q6serGen.resetShift (-1))
+  | 0 => (Tile.Construction.Prefix.Stitch.points .tail).map
+          (Tile.Construction.Prefix.Q6serGen.resetShift 31) ++ [(31, 8, 5)]
+  | 1 => (Tile.Construction.Prefix.Stitch.points .lowerFirst).map
+          (Tile.Construction.Prefix.Q6serGen.resetShift 31) ++
+      (Tile.Construction.Prefix.Stitch.points .west).map
+          (Tile.Construction.Prefix.Q6serGen.resetShift 31) ++ [(-1, 8, 5)]
+  | 2 => (Tile.Construction.Prefix.Stitch.points .lowerMiddle).map
+          (Tile.Construction.Prefix.Q6serGen.resetShift 31) ++
+      (Tile.Construction.Prefix.Stitch.points .west).map
+          (Tile.Construction.Prefix.Q6serGen.resetShift 31) ++ [(-1, 8, 5)]
+  | 3 => (Tile.Construction.Prefix.ProbeResetLN.points .head).map
+          (Tile.Construction.Prefix.Q6serGen.resetShift (-1))
   | _ => []
 
 theorem resetClassCells_eq (p : Parity) :
@@ -162,14 +170,18 @@ theorem resetClassCells_eq (p : Parity) :
     change (resetTail p).map Tile.Construction.Prefix.Q6serGen.resetEntryPt = resetCellsR 0
     simp only [Tile.Construction.Prefix.Q6serGen.resetTail_points, resetCellsR]
   | 1, _ => by
-    change (resetLowerFirst p ++ resetWest p ++ resetMfork p).map Tile.Construction.Prefix.Q6serGen.resetEntryPt =
+    change (resetLowerFirst p ++ resetWest p ++ resetMfork p).map
+        Tile.Construction.Prefix.Q6serGen.resetEntryPt =
       resetCellsR 1
-    simp only [List.map_append, Tile.Construction.Prefix.Q6serGen.resetLowerFirst_points, Tile.Construction.Prefix.Q6serGen.resetWest_points,
+    simp only [List.map_append, Tile.Construction.Prefix.Q6serGen.resetLowerFirst_points,
+        Tile.Construction.Prefix.Q6serGen.resetWest_points,
       Tile.Construction.Prefix.Q6serGen.resetMfork_points, resetCellsR]
   | 2, _ => by
-    change (resetLowerMid p ++ resetWest p ++ resetMfork p).map Tile.Construction.Prefix.Q6serGen.resetEntryPt =
+    change (resetLowerMid p ++ resetWest p ++ resetMfork p).map
+        Tile.Construction.Prefix.Q6serGen.resetEntryPt =
       resetCellsR 2
-    simp only [List.map_append, Tile.Construction.Prefix.Q6serGen.resetLowerMid_points, Tile.Construction.Prefix.Q6serGen.resetWest_points,
+    simp only [List.map_append, Tile.Construction.Prefix.Q6serGen.resetLowerMid_points,
+        Tile.Construction.Prefix.Q6serGen.resetWest_points,
       Tile.Construction.Prefix.Q6serGen.resetMfork_points, resetCellsR]
   | 3, _ => by
     change (resetHead p).map Tile.Construction.Prefix.Q6serGen.resetEntryPt = resetCellsR 3
@@ -190,7 +202,8 @@ theorem reset_ret_checked (p : Parity) (g : Fin 4) (k : Fin 7) :
   exact reset_ret_rule g k
 
 /-- The low RET cells as the rule builds them: the B period, BSTOP and the `C'` entry cell,
-read off their corner polylines (`Tile.Construction.Return.WinnerReturnForced.bPCells_eq`, `bstopCells_eq`). -/
+read off their corner polylines (`Tile.Construction.Return.WinnerReturnForced.bPCells_eq`,
+`bstopCells_eq`). -/
 theorem lowCells_eq_rule :
     Tile.Construction.Prefix.ReaderRetMiss.lowCells = bPCellsR ++ bstopCellsR ++ [cprimeCellR] := by
   rw [Tile.Construction.Prefix.ReaderRetMiss.lowCells, bPCells_eq, bstopCells_eq, cprimeIn_cellR]
@@ -229,7 +242,8 @@ theorem probe_cell_ne_ret
   rw [hq1] at h1
   rw [hq2] at h2
   simp only [Position.translate_apply, Tile.Construction.Prefix.ReaderRetFrame.retBase,
-    cellPos_zero, cellPos_one, cellPos_two, Tile.Checker.TreeStock.pos, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons] at h0 h1 h2
+    cellPos_zero, cellPos_one, cellPos_two, Tile.Checker.TreeStock.pos, Matrix.cons_val_zero,
+        Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons] at h0 h1 h2
   have hs := List.all_eq_true.mp
     (List.all_eq_true.mp (probe_ret_checked g k) u hu) r hr
   have hn : ¬ ProbeBad k u r := by
@@ -263,7 +277,8 @@ theorem reset_cell_ne_ret
   rw [hq1] at h1
   rw [hq2] at h2
   simp only [Position.translate_apply, Tile.Construction.Prefix.ReaderRetFrame.retBase,
-    cellPos_zero, cellPos_one, cellPos_two, Tile.Checker.TreeStock.pos, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons] at h0 h1 h2
+    cellPos_zero, cellPos_one, cellPos_two, Tile.Checker.TreeStock.pos, Matrix.cons_val_zero,
+        Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons] at h0 h1 h2
   have hs := List.all_eq_true.mp
     (List.all_eq_true.mp (reset_ret_checked p g k) u hu) r hr
   have hn : ¬ ResetBad g k u r := by
@@ -293,15 +308,18 @@ theorem chain_ne_ret
   have h0 := congrArg (fun q : Position 3 => q 0) (he.trans heq)
   have h1 := congrArg (fun q : Position 3 => q 1) (he.trans heq)
   have h2 := congrArg (fun q : Position 3 => q 2) (he.trans heq)
-  simp only [cp, Tile.Construction.Chain.Chain.cellPos_zero, Tile.Construction.Chain.Chain.cellPos_one,
+  simp only [cp, Tile.Construction.Chain.Chain.cellPos_zero,
+      Tile.Construction.Chain.Chain.cellPos_one,
     Tile.Construction.Chain.Chain.cellPos_two, Tile.Construction.Chain.Chain.addCell, col,
     Position.translate_apply, Tile.Construction.Prefix.ReaderRetFrame.retBase,
-    cellPos_zero, cellPos_one, cellPos_two, Tile.Checker.TreeStock.pos, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons] at h0 h1 h2
+    cellPos_zero, cellPos_one, cellPos_two, Tile.Checker.TreeStock.pos, Matrix.cons_val_zero,
+        Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons] at h0 h1 h2
   rcases Tile.Construction.Prefix.ReaderRetMiss.ret_high_or_low hm hc with hh | hl
   · have hy' : mv.1 1 ≤ 25 := hy
     rw [← he] at hy'
     simp only [cp, Tile.Construction.Chain.Chain.cellPos_one,
-      Tile.Construction.Chain.Chain.addCell, col, zero_add, Matrix.tail_cons, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons] at hy'
+      Tile.Construction.Chain.Chain.addCell, col, zero_add, Matrix.tail_cons, Matrix.cons_val_zero,
+          Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons] at hy'
     omega
   · have hs := List.all_eq_true.mp
       (List.all_eq_true.mp (chain_ret_checked part.1) u hu) c hl
@@ -323,7 +341,8 @@ theorem probe_row_ne_ret
   obtain ⟨j, hj, g, u, hu, he⟩ :=
     Tile.Construction.Probe.RowHistorySeparation.probe_schedule_cell S C M ds i pl hpl
   have hlen' := tail_length_of_coupling M ds hlen i
-  have hcoords := Tile.Construction.Intake.ProbeTailApexWriteSeparation.row_coords C M ds hlen i (-(j : ℤ)) u
+  have hcoords := Tile.Construction.Intake.ProbeTailApexWriteSeparation.row_coords C M ds hlen i
+      (-(j : ℤ)) u
   apply probe_cell_ne_ret C M m i j hi (by omega) g u hu pl.position
   · rw [he, hcoords.1]
     ring
@@ -380,7 +399,8 @@ theorem complete_ne_ret
     (en : Tile.Construction.Return.Generated.Entry)
     (hen : en ∈ walk (M + 1) (val ds) ++ [cprimeIn]) :
     pl.position ≠
-      Position.translate (Tile.Construction.Prefix.ReaderRetFrame.retBase C M) (cellPos en.cell) := by
+      Position.translate (Tile.Construction.Prefix.ReaderRetFrame.retBase C M)
+          (cellPos en.cell) := by
   have hc : en.cell ∈ cellsWA (M + 1) (val ds) ++ cellsWB (val ds) := by
     rw [← walk_cells]
     exact List.mem_map.mpr ⟨en, hen, rfl⟩

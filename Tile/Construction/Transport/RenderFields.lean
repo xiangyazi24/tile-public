@@ -16,8 +16,8 @@ public import Tile.Construction.Select.SiteIndex
 `RenderedEq` (same record count, digits, counters, probe, and segment tables on `1..n`).
 
 * `render_congr`: `RenderedEq c c' → render c mk = render c' mk`.
-* `render_fields_injective` (RenderFields): equal bit rows `bits (render c mk) = bits (render c' mk')`
-  give `RenderedEq c c'`, with no `Framed`/`WF`/`c.n = c'.n`/mark hypothesis.
+* `render_fields_injective` (RenderFields): equal bit rows `bits (render c mk) = bits (render c'
+  mk')` give `RenderedEq c c'`, with no `Framed`/`WF`/`c.n = c'.n`/mark hypothesis.
 * `render_stage_marks` (RenderMarks): equal bit rows of two `stage … 0` renders, with the LIVE
   segment and the T ordinal of the first one in range, give the same LIVE position and T ordinal.
 
@@ -64,7 +64,8 @@ theorem recsFrom_congr {c c' : Content} (mk : Marks) :
       recsFrom c mk r k = recsFrom c' mk r k
   | _, 0, _ => rfl
   | r, k + 1, h => by
-      rw [recsFrom_succ, recsFrom_succ, recSyms_congr mk r (funext fun s => h r s le_rfl (by omega)),
+      rw [recsFrom_succ, recsFrom_succ, recSyms_congr mk r
+          (funext fun s => h r s le_rfl (by omega)),
         recsFrom_congr mk (r + 1) k (fun i s h1 h2 => h i s (by omega) (by omega))]
 
 /-- **render_congr**: `render` reads only the fields of `RenderedEq`. -/
@@ -323,12 +324,14 @@ theorem cbShape_append_S (cb : List (List (Bool × Bool))) (Z : List Tok) :
   | cons k ks => exact ⟨pairToks k ++ cbShape ks ++ .S false :: Z, by simp [cbShape]⟩
 
 theorem cbShape_cancel : ∀ (cb cb' : List (List (Bool × Bool))) (X X' : List Tok),
-    cbShape cb ++ (.S false :: .B false false :: X) = cbShape cb' ++ (.S false :: .B false false :: X') →
+    cbShape cb ++ (.S false :: .B false false :: X) = cbShape cb' ++
+        (.S false :: .B false false :: X') →
       cb = cb' ∧ X = X'
   | [], [], _, _, h => ⟨rfl, by simpa [cbShape] using h⟩
   | [], k :: ks, X, X', h => by
       exfalso
-      simp only [cbShape, List.nil_append, List.cons_append, List.cons.injEq, eq_self_iff_true, true_and] at h
+      simp only [cbShape, List.nil_append, List.cons_append, List.cons.injEq, eq_self_iff_true,
+          true_and] at h
       obtain ⟨Y, hY⟩ := cbShape_append_S ks (.B false false :: X')
       rw [List.append_assoc, hY] at h
       cases k with
@@ -336,14 +339,16 @@ theorem cbShape_cancel : ∀ (cb cb' : List (List (Bool × Bool))) (X X' : List 
       | cons p k => simp [pairToks] at h
   | k :: ks, [], X, X', h => by
       exfalso
-      simp only [cbShape, List.nil_append, List.cons_append, List.cons.injEq, eq_self_iff_true, true_and] at h
+      simp only [cbShape, List.nil_append, List.cons_append, List.cons.injEq, eq_self_iff_true,
+          true_and] at h
       obtain ⟨Y, hY⟩ := cbShape_append_S ks (.B false false :: X)
       rw [List.append_assoc, hY] at h
       cases k with
       | nil => simp [pairToks] at h
       | cons p k => simp [pairToks] at h
   | k :: ks, k' :: ks', X, X', h => by
-      simp only [cbShape, List.cons_append, List.cons.injEq, eq_self_iff_true, true_and, List.append_assoc] at h
+      simp only [cbShape, List.cons_append, List.cons.injEq, eq_self_iff_true, true_and,
+          List.append_assoc] at h
       obtain ⟨Y, hY⟩ := cbShape_append_S ks (.B false false :: X)
       obtain ⟨Y', hY'⟩ := cbShape_append_S ks' (.B false false :: X')
       rw [hY, hY'] at h
@@ -454,7 +459,8 @@ theorem segToks_of_recToks (c : Content) (mk mk' : Marks) (r : ℕ)
   · exact h2
   · exact h3
 
-/-- In the LIVE segment, a T mark at ordinal `j` is seen at the same ordinal under the other marks. -/
+/-- In the LIVE segment, a T mark at ordinal `j` is seen at the same ordinal under the other
+marks. -/
 theorem flag_t_of_toks {em em' t' : Option ℕ} {L' : Bool} {j : ℕ} :
     ∀ (i : ℕ) (ms : List Mark),
       toks (flagSyms true em (some j) i ms) = toks (flagSyms L' em' t' i ms) →
@@ -524,7 +530,8 @@ theorem render_stage_marks {c c' : Content} {lv lv' : ℕ × Fin 4} {j j' : ℕ}
     lv = lv' ∧ j = j' := by
   have hc := render_fields_injective _ _ _ _ h
   rw [← render_congr hc] at h
-  have hst : ∀ (l : ℕ × Fin 4) (i m : ℕ), stage l i m 0 = ⟨none, some 0, none, some l, some 0, some i⟩ := by
+  have hst : ∀ (l : ℕ × Fin 4) (i m : ℕ), stage l i m 0 =
+      ⟨none, some 0, none, some l, some 0, some i⟩ := by
     intro l i m
     simp [stage, cursorMarks]
   obtain ⟨hl, ht⟩ := live_t_of_bits h (by rw [hst]) (by rw [hst]) h1 h2 h3

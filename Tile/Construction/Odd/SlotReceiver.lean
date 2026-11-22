@@ -25,7 +25,8 @@ open Tile.Construction.Select.StoreSpelling
 open Tile.Construction.Select.Select
 
 attribute [local irreducible] Data.stock Data.rows Tile.Construction.Family.Inventory.stock
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
 
 /-- Rows depend only on the original number of states and option list.
 No symbolic shapes, keys, slots or stocks are identified by this lemma. -/
@@ -37,7 +38,8 @@ private theorem rows_of_machine (D E : Data) (hn : D.n = E.n)
 /-- Same-side original machine fields are identical; the odd elbow only
 changes the source geometry.  Different sides are never identified. -/
 theorem rows_eq_even (side : Fin 4) :
-    (Tile.Construction.Family.Select.oddData side).elbow.rows = (Tile.Construction.Family.Select.evenData side).rows := by
+    (Tile.Construction.Family.Select.oddData side).elbow.rows =
+        (Tile.Construction.Family.Select.evenData side).rows := by
   rw [Tile.Construction.Passes.Cbp.Elbow.rows_elbow]
   apply rows_of_machine
   · fin_cases side <;> rfl
@@ -50,7 +52,8 @@ theorem row_bp_eq (side : Fin 4) (r r' : Row)
     (hr' : r' ∈ (Tile.Construction.Family.Select.oddData side).elbow.rows)
     (hb : r.b = true) (hb' : r'.b = true) (hs : r'.s = r.s) : r.bp = r'.bp := by
   have he := Tile.Construction.Orientation.CertSelNativeProved.tab_data side
-  apply Tile.Construction.Orientation.CertSelNativeProved.row_bp_eq (Tile.Construction.Labels.SelExhaustion.tab side).base.wf
+  apply Tile.Construction.Orientation.CertSelNativeProved.row_bp_eq
+      (Tile.Construction.Labels.SelExhaustion.tab side).base.wf
     (Tile.Construction.Orientation.CertSelNativeProved.readOneCheck_tab side) r r' _ _ hb hb' hs
   · rw [he,← rows_eq_even side]
     exact hr
@@ -153,10 +156,13 @@ private theorem slot_alias_source (side : Fin 4) (r : Row) (x : Slot)
     (e : Direction 3) (c : Nat) (A : List Sel)
     (hf : x.2.1.face e = some (c,A)) (hc : AliasClass c) :
     r.b = true ∧ r.bp = aliasWrite c ∧ A = [Sel.s] := by
-  have slots : x ∈ Tile.Construction.Passes.Cbp.Elbow.elbowSlots ((Tile.Construction.Family.Select.oddData side).slots r.b r.bp) := hx
-  rcases Tile.Construction.Select.OddElbowFaces.odd_elbow_face_source side r.b r.bp x slots e (c,A) hf with
+  have slots : x ∈ Tile.Construction.Passes.Cbp.Elbow.elbowSlots
+      ((Tile.Construction.Family.Select.oddData side).slots r.b r.bp) := hx
+  rcases Tile.Construction.Select.OddElbowFaces.odd_elbow_face_source side r.b r.bp x slots e (c,A)
+      hf with
     ⟨y,hy,hyf⟩ | first | second
-  · have same : (Tile.Construction.Family.Select.oddData side).slots r.b r.bp = BF0o.data.slots r.b r.bp := by
+  · have same : (Tile.Construction.Family.Select.oddData side).slots r.b r.bp =
+      BF0o.data.slots r.b r.bp := by
       fin_cases side <;> rfl
     rw [same] at hy
     exact original_alias_source r.b r.bp y hy e c A hyf hc
@@ -276,7 +282,9 @@ nodes. The predicate is not a replacement dictionary or lookup table. -/
 def Form.Pos (i : Nat) : Form → Prop
   | .tail key => i = key.val
   | .edge n => n ≤ 61 ∧ i =
-      if n < 2 then n+103 else if n < 12 then n+104 else if n < 22 then n+105 else if n < 32 then n+106 else
+      if n < 2 then n+103 else if n < 12 then n+104 else if n <
+                                                          22 then
+                                                          n+105 else if n < 32 then n+106 else
       if n < 42 then n-24 else if n < 52 then n-23 else n-22
   | .guide fork => i = if fork then 41 else 102
   | .reset => i = 42
@@ -313,9 +321,12 @@ def Form.Pos (i : Nat) : Form → Prop
   | .bridge b bp n outward => n < 2 ∧ i =
       match b,bp with
       | false,false => if n = 0 then (if outward then 61 else 59) else (if outward then 78 else 77)
-      | false,true => if n = 0 then (if outward then 156 else 155) else (if outward then 175 else 174)
-      | true,false => if n = 0 then (if outward then 212 else 211) else (if outward then 227 else 226)
-      | true,true => if n = 0 then (if outward then 267 else 266) else (if outward then 286 else 285)
+      | false,true => if n = 0 then (if outward then 156 else 155) else
+                                      (if outward then 175 else 174)
+      | true,false => if n = 0 then (if outward then 212 else 211) else
+                                      (if outward then 227 else 226)
+      | true,true => if n = 0 then (if outward then 267 else 266) else
+                                      (if outward then 286 else 285)
   | .store role => i = role.classIndex
 
 /-- A local fact about the actual descriptor at its absolute source index. -/
@@ -354,7 +365,8 @@ theorem position_unique (form : Form) (i j : Nat) (hi : form.Pos i) (hj : form.P
       · exact Or.inl (hi.trans hj.symm)
       · simp only [Form.Pos,if_true] at hi hj
         rcases hi with rfl | rfl <;> rcases hj with rfl | rfl
-        all_goals first | exact Or.inl rfl | exact Or.inr ⟨by simp [AliasClass],by simp [AliasClass],by decide⟩
+        all_goals first | exact Or.inl rfl | exact Or.inr ⟨by simp [AliasClass],by
+            simp [AliasClass],by decide⟩
   | np b bp n =>
       cases b <;> cases bp
       all_goals exact Or.inl (hi.2.trans hj.2.symm)
@@ -385,7 +397,8 @@ elab "odd_source_form" : tactic => do
       let role ← Lean.PrettyPrinter.delab args.back!
       `(Form.store $role)
     else do
-      unless desc.isAppOf ``Tile.Checker.CBPDescriptor.Template.nonStore do throwError "expected original descriptor constructor; got {desc}; goal {ty}"
+      unless desc.isAppOf ``Tile.Checker.CBPDescriptor.Template.nonStore do
+          throwError "expected original descriptor constructor; got {desc}; goal {ty}"
       let .lit (.strVal body) := args.back! | throwError "expected original literal body"
       let head := args[args.size-2]!
       let fields := body.splitOn ","
@@ -416,7 +429,8 @@ elab "odd_source_form" : tactic => do
         else if (← lastNat) == 0 then `(Form.lo true) else `(Form.lo false)
       else if head.isConstOf ``Head.northb then
         if body == "i[o,o:k{0}]]]" then `(Form.bi)
-        else `(Form.branch $(← boolOf (String.ofList (fields.getLast!.toList.takeWhile Char.isDigit))))
+        else `(Form.branch $(← boolOf (String.ofList (fields.getLast!.toList.takeWhile
+            Char.isDigit))))
       else if head.isConstOf ``Head.northc then `(Form.cp)
       else if head.isConstOf ``Head.northq then
         `(Form.q $(← boolOf (String.ofList (fields.getLast!.toList.takeWhile Char.isDigit))))
@@ -511,9 +525,11 @@ theorem Form.entry_render (form : Form) :
       cases role
       all_goals
         dsimp only [Form.asEntry,Form.render,entry,oneEntry,twoEntry,tailName,pairMid,pairBody,
-          endIndex,Tile.Construction.Select.SpellInj.TEntry.tmpl,Tile.Checker.CBPDescriptor.Head.text,
+          endIndex,Tile.Construction.Select.SpellInj.TEntry.tmpl,
+              Tile.Checker.CBPDescriptor.Head.text,
           Tile.Checker.CBPDescriptor.Head.suffix,Tile.Checker.CBPDescriptor.StoreRole.text,
-          Tile.Checker.CBPDescriptor.StoreRole.body,Tile.Checker.CBPDescriptor.StoreRole.fields,bitText]
+          Tile.Checker.CBPDescriptor.StoreRole.body,Tile.Checker.CBPDescriptor.StoreRole.fields,
+              bitText]
         simp only [String.ofList_toList,← String.append_assoc,String.reduceAppend]
         all_goals simp only [String.append_assoc,String.reduceAppend,Bool.false_eq_true,
           if_true,if_false]
@@ -521,9 +537,11 @@ theorem Form.entry_render (form : Form) :
       cases fork
       all_goals
         dsimp only [Form.asEntry,Form.render,entry,oneEntry,twoEntry,tailName,pairMid,pairBody,
-          endIndex,Tile.Construction.Select.SpellInj.TEntry.tmpl,Tile.Checker.CBPDescriptor.Head.text,
+          endIndex,Tile.Construction.Select.SpellInj.TEntry.tmpl,
+              Tile.Checker.CBPDescriptor.Head.text,
           Tile.Checker.CBPDescriptor.Head.suffix,Tile.Checker.CBPDescriptor.StoreRole.text,
-          Tile.Checker.CBPDescriptor.StoreRole.body,Tile.Checker.CBPDescriptor.StoreRole.fields,bitText]
+          Tile.Checker.CBPDescriptor.StoreRole.body,Tile.Checker.CBPDescriptor.StoreRole.fields,
+              bitText]
         simp only [String.ofList_toList,← String.append_assoc,String.reduceAppend]
         all_goals simp only [String.append_assoc,String.reduceAppend,Bool.false_eq_true,
           if_true,if_false]
@@ -531,7 +549,8 @@ theorem Form.entry_render (form : Form) :
       dsimp only [Form.asEntry,Form.render,entry,oneEntry,twoEntry,tailName,pairMid,pairBody,
         endIndex,Tile.Construction.Select.SpellInj.TEntry.tmpl,Tile.Checker.CBPDescriptor.Head.text,
         Tile.Checker.CBPDescriptor.Head.suffix,Tile.Checker.CBPDescriptor.StoreRole.text,
-        Tile.Checker.CBPDescriptor.StoreRole.body,Tile.Checker.CBPDescriptor.StoreRole.fields,bitText]
+        Tile.Checker.CBPDescriptor.StoreRole.body,Tile.Checker.CBPDescriptor.StoreRole.fields,
+            bitText]
       simp only [String.ofList_toList,← String.append_assoc,String.reduceAppend]
       all_goals simp only [String.append_assoc,String.reduceAppend,Bool.false_eq_true,
         if_true,if_false]
@@ -586,7 +605,8 @@ private theorem decimal_suffix (n : Nat) (S : String)
     NoByte.append (NoByte.append (by decide) (noByte_toString 70 (by decide) n)) h70,?_,?_⟩
   · simp only [String.toList_append,List.append_assoc]
     rfl
-  · exact Tile.Construction.Select.StoreSpelling.pos_append_left _ (Tile.Construction.Select.StoreSpelling.pos_append_left _ (by decide))
+  · exact Tile.Construction.Select.StoreSpelling.pos_append_left _
+      (Tile.Construction.Select.StoreSpelling.pos_append_left _ (by decide))
 
 /-- The two source bit fields contain no placeholder or namespace bytes. -/
 private theorem pair_mid_ok (b bp : Bool) :
@@ -800,14 +820,16 @@ private theorem bridge_compare (b bp b' bp' : Bool) (n m : Nat) (out out' : Bool
     dsimp only [Form.asEntry,twoEntry,lastLit]
     have hi := incompS_append ("," ++ toString n).toList ("," ++ toString m).toList
         ",in]]".toList ",out]]".toList (by decide)
-    simp only [String.append_assoc,String.reduceAppend,String.toList_append,List.append_assoc] at ⊢ hi
+    simp only [String.append_assoc,String.reduceAppend,String.toList_append,List.append_assoc]
+        at ⊢ hi
     exact hi
   · apply Or.inr
     apply distinct_of_suffix
     dsimp only [Form.asEntry,twoEntry,lastLit]
     have hi := incompS_append ("," ++ toString n).toList ("," ++ toString m).toList
         ",out]]".toList ",in]]".toList (by decide)
-    simp only [String.append_assoc,String.reduceAppend,String.toList_append,List.append_assoc] at ⊢ hi
+    simp only [String.append_assoc,String.reduceAppend,String.toList_append,List.append_assoc]
+        at ⊢ hi
     exact hi
   · dsimp only [Form.asEntry]
     simpa only [Bool.false_eq_true,if_true,if_false,String.append_assoc,String.reduceAppend] using
@@ -871,7 +893,8 @@ private theorem decimal_field_inj (n m : Nat) (S T : String)
 
 /-- The scanner record retains every semantic source field, independently
 of the absolute descriptor position where that source constructor appears. -/
-theorem Form.entry_injective (form form' : Form) (h : form.asEntry = form'.asEntry) : form = form' := by
+theorem Form.entry_injective (form form' : Form) (h : form.asEntry = form'.asEntry) : form =
+    form' := by
   have htag := tag_eq_of_tail form form' [] [] [] [] (by rw [h])
   cases form <;> cases form'
   all_goals simp [Form.tag] at htag
@@ -1006,14 +1029,16 @@ theorem spell_reflection (side : Fin 4) (l l' : Label)
   rw [hrender,← form.entry_render] at he
   rw [hrender',← form'.entry_render] at he'
   obtain ⟨x,y,hfills,hx,hy,hs⟩ := spell_form side c vs v form.asEntry form.entry_ok he hv
-  obtain ⟨x',y',hfills',hx',hy',hs'⟩ := spell_form side c' vs' v' form'.asEntry form'.entry_ok he' hv'
+  obtain ⟨x',y',hfills',hx',hy',hs'⟩ := spell_form side c' vs' v' form'.asEntry form'.entry_ok he'
+      hv'
   rw [hs,hs'] at h
   have ht : tailL form'.asEntry x'.toList y'.toList = tailL form.asEntry x.toList y.toList := by
     rw [← tailS_toList,← tailS_toList]
     have hh := congrArg String.toList h
     simp only [String.toList_append] at hh
     exact List.append_cancel_left (List.append_cancel_left hh)
-  obtain ⟨hentry,hxx,hyy⟩ := Grammar.tail_entries_eq form' form _ _ _ _ hx'.sep hy'.sep hx.sep hy.sep ht
+  obtain ⟨hentry,hxx,hyy⟩ := Grammar.tail_entries_eq form' form _ _ _ _ hx'.sep hy'.sep hx.sep
+      hy.sep ht
   have hform := Grammar.Form.entry_injective form' form hentry
   subst form'
   refine ⟨Grammar.position_unique form c' c hpos' hpos,?_⟩
@@ -1172,7 +1197,8 @@ theorem even_odd_spell_ne (side : Fin 4) (even odd : Label)
   obtain ⟨P,R,htext,hno,hpar⟩ := Grammar.even_template_parity even.1 _ hte
   change text = "c43-r1-BF0" ++ P ++ R at htext
   subst text
-  obtain ⟨R',hspell⟩ := Tile.Construction.Select.StoreSpelling.spell_head_some false side even P R ar km
+  obtain ⟨R',hspell⟩ := Tile.Construction.Select.StoreSpelling.spell_head_some false side even P R
+      ar km
     (by simpa only [Bool.false_eq_true,if_false] using hte) hno ve hve
   obtain ⟨value,hto⟩ := hTo
   obtain ⟨vo,hvo⟩ := hvo
@@ -1181,7 +1207,8 @@ theorem even_odd_spell_ne (side : Fin 4) (even odd : Label)
   obtain ⟨x,y,hfills,hx,hy,hs⟩ := spell_form side odd.1 odd.2 vo form.asEntry form.entry_ok hto hvo
   have hchars := congrArg String.toList (hspell.symm.trans (heq.trans hs))
   simp only [String.toList_append,List.append_assoc] at hchars
-  have htail : P.toList ++ R'.toList = Tile.Construction.Select.SpellInj.tailL form.asEntry x.toList y.toList := by
+  have htail : P.toList ++ R'.toList = Tile.Construction.Select.SpellInj.tailL form.asEntry x.toList
+      y.toList := by
     rw [← Tile.Construction.Select.SpellInj.tailS_toList]
     exact List.append_cancel_left (List.append_cancel_left (List.append_cancel_left hchars))
   have hp := congrArg Grammar.scanParity htail
@@ -1228,10 +1255,13 @@ private theorem slot_low_source (side : Fin 4) (r : Row) (x : Slot)
     (hf : x.2.1.face e = some (c,A)) (hc : c ≤ 5) :
     (c = 4 ∧ (e = xp ∨ e = xm) ∧ A = [Sel.s]) ∨
       (c = 5 ∧ ((e = zm ∧ A = [Sel.s]) ∨ (e = zp ∧ A = [Sel.t]))) := by
-  have slots : x ∈ Tile.Construction.Passes.Cbp.Elbow.elbowSlots ((Tile.Construction.Family.Select.oddData side).slots r.b r.bp) := hx
-  rcases Tile.Construction.Select.OddElbowFaces.odd_elbow_face_source side r.b r.bp x slots e (c,A) hf with
+  have slots : x ∈ Tile.Construction.Passes.Cbp.Elbow.elbowSlots
+      ((Tile.Construction.Family.Select.oddData side).slots r.b r.bp) := hx
+  rcases Tile.Construction.Select.OddElbowFaces.odd_elbow_face_source side r.b r.bp x slots e (c,A)
+      hf with
     ⟨y,hy,hyf⟩ | first | second
-  · have same : (Tile.Construction.Family.Select.oddData side).slots r.b r.bp = BF0o.data.slots r.b r.bp := by
+  · have same : (Tile.Construction.Family.Select.oddData side).slots r.b r.bp =
+      BF0o.data.slots r.b r.bp := by
       fin_cases side <;> rfl
     rw [same] at hy
     exact original_low_source r.b r.bp y hy e c A hyf hc
@@ -1251,7 +1281,8 @@ the original elbow, at the very same arbitrary machine row. -/
 theorem query_low_source (side : Fin 4) (r : Row) (x : Slot)
     (hx : x ∈ (Tile.Construction.Family.Select.oddData side).elbow.slots r.b r.bp)
     (e : Direction 3) (l : Label)
-    (hf : (Tile.Construction.Family.Select.oddData side).elbow.tile x.2.1 r e = some l) (hc : l.1 ≤ 5) :
+    (hf : (Tile.Construction.Family.Select.oddData side).elbow.tile x.2.1 r e = some l)
+        (hc : l.1 ≤ 5) :
     (l = (4,[r.s]) ∧ (e = xp ∨ e = xm)) ∨
       (l.1 = 5 ∧ ((e = zm ∧ l.2 = [r.s]) ∨ (e = zp ∧ l.2 = [r.t]))) := by
   change (x.2.1.face e).map _ = some l at hf
@@ -1288,13 +1319,15 @@ private theorem singleton_filter_index {α : Type} (p : α → Bool) (a x : α) 
 original list; a kind equality is not substituted for an index proof. -/
 private theorem class_five_zm_index (side : Fin 4) (r : Row) (j : Nat) (x : Slot)
     (hx : ((Tile.Construction.Family.Select.oddData side).elbow.slots r.b r.bp)[j]? = some x)
-    (hf : (Tile.Construction.Family.Select.oddData side).elbow.tile x.2.1 r zm = some (5,r.s :: [])) : j = 0 := by
+    (hf : (Tile.Construction.Family.Select.oddData side).elbow.tile x.2.1 r zm =
+        some (5,r.s :: [])) : j = 0 := by
   change (x.2.1.face zm).map _ = some (5,[r.s]) at hf
   obtain ⟨⟨c,A⟩,hs,he⟩ := Option.map_eq_some_iff.mp hf
   have hc : c = 5 := congrArg Prod.fst he
   subst c
   have hp : Tile.Construction.Odd.AlignSourceInverse.separatedZmB x.2.1 = false := by
-    simp only [Tile.Construction.Odd.AlignSourceInverse.separatedZmB,hs,Tile.Construction.Odd.AlignSourceInverse.odd_template_five]
+    simp only [Tile.Construction.Odd.AlignSourceInverse.separatedZmB,hs,
+        Tile.Construction.Odd.AlignSourceInverse.odd_template_five]
     rfl
   let a : Slot := (pos (-1) 1 1,(Tile.Construction.Family.Select.oddData side).luKind,Mode.plain)
   have hshape : (Tile.Construction.Family.Select.oddData side).elbow.slots r.b r.bp =
@@ -1305,9 +1338,11 @@ private theorem class_five_zm_index (side : Fin 4) (r : Row) (j : Nat) (x : Slot
   rw [hshape] at hx hfilter
   have hlu : a.2.1.face zm = some (5,[Sel.s]) := by fin_cases side <;> rfl
   have hpa : Bool.not (Tile.Construction.Odd.AlignSourceInverse.separatedZmB a.2.1) = true := by
-    simp only [Tile.Construction.Odd.AlignSourceInverse.separatedZmB,hlu,Tile.Construction.Odd.AlignSourceInverse.odd_template_five]
+    simp only [Tile.Construction.Odd.AlignSourceInverse.separatedZmB,hlu,
+        Tile.Construction.Odd.AlignSourceInverse.odd_template_five]
     rfl
-  exact singleton_filter_index (fun (y : Slot) => Bool.not (Tile.Construction.Odd.AlignSourceInverse.separatedZmB y.2.1))
+  exact singleton_filter_index (fun (y : Slot) => Bool.not
+      (Tile.Construction.Odd.AlignSourceInverse.separatedZmB y.2.1))
     a x _ j hpa hfilter hx (by simp only [hp,Bool.not_false])
 
 /-- A permitted original class-five query is the fork's +z field at the
@@ -1371,7 +1406,8 @@ private theorem foreign_shape (form : Form) (xs ys suffix suffix' : List Char)
   have hp := congrArg scanParity h
   rw [hhead] at hh
   rw [hpar] at hp
-  rcases Tile.Construction.Orientation.CertSelNativeProved.bfTails_cases T hT with rfl | rfl | rfl | rfl | rfl | rfl
+  rcases Tile.Construction.Orientation.CertSelNativeProved.bfTails_cases T hT with
+      rfl | rfl | rfl | rfl | rfl | rfl
   · change some true = some false at hp; cases hp
   · exact Or.inr ⟨hh,Or.inl rfl⟩
   · change some true = some false at hp; cases hp
@@ -1383,14 +1419,17 @@ private theorem foreign_shape (form : Form) (xs ys suffix suffix' : List Char)
 kept arbitrary. Only the fixed digit after the name is compared. -/
 private theorem north_digit (P nm : String) (D E : Char) (xs suffix suffix' : List Char)
     (hnm : ',' ∉ nm.toList) (hxs : ∀ c ∈ xs, isSep c = false)
-    (h : (P.toList ++ (xs ++ (Tile.Construction.Orientation.CertSelNativeProved.fld D).toList)) ++ suffix =
-      (P ++ (nm ++ Tile.Construction.Orientation.CertSelNativeProved.fld E)).toList ++ suffix') : D = E := by
+    (h : (P.toList ++ (xs ++ (Tile.Construction.Orientation.CertSelNativeProved.fld D).toList)) ++
+        suffix =
+      (P ++ (nm ++ Tile.Construction.Orientation.CertSelNativeProved.fld E)).toList ++ suffix') :
+          D = E := by
   have hs : ',' ∉ (String.ofList xs).toList := by
     intro hm
     rw [String.toList_ofList] at hm
     have impossible := hxs ',' hm
     cases impossible
-  apply (Tile.Construction.Orientation.CertSelNativeProved.field_eq (P := P) (nm := nm) (st := String.ofList xs)
+  apply (Tile.Construction.Orientation.CertSelNativeProved.field_eq (P := P) (nm := nm)
+      (st := String.ofList xs)
     (D := D) (E := E) (suf := suffix) (suf' := suffix') hnm hs _).2
   simpa only [String.toList_append,String.toList_ofList,List.append_assoc] using h
 
@@ -1400,11 +1439,14 @@ private theorem lo_launch_class (f : Form) (c : Nat) (hpos : f.Pos c)
     (xs ys suffix suffix' : List Char) (hxs : ∀ a ∈ xs, isSep a = false)
     (nm : String) (hnm : ',' ∉ nm.toList)
     (heq : tailL f.asEntry xs ys ++ suffix =
-      (":north[north17[base,lo[o,o:k" ++ (nm ++ Tile.Construction.Orientation.CertSelNativeProved.fld '3')).toList ++ suffix') : c = 5 := by
+      (":north[north17[base,lo[o,o:k" ++
+          (nm ++ Tile.Construction.Orientation.CertSelNativeProved.fld '3')).toList ++ suffix') :
+          c = 5 := by
   have htag := congrArg headTag heq
   rw [(tail_features f xs ys suffix).1] at htag
   have hhead : headTag ((":north[north17[base,lo[o,o:k" ++
-      (nm ++ Tile.Construction.Orientation.CertSelNativeProved.fld '3')).toList ++ suffix') = 5 := by
+      (nm ++ Tile.Construction.Orientation.CertSelNativeProved.fld '3')).toList ++ suffix') =
+          5 := by
     simp only [String.toList_append,List.append_assoc]
     rfl
   rw [hhead] at htag
@@ -1433,7 +1475,8 @@ theorem foreign_classes (form : Form) (c : Nat) (hc : form.Pos c)
     · exact Or.inl ⟨hc,rfl⟩
     · exfalso
       apply (show ('1' : Char) ≠ '0' by decide)
-      apply north_digit ":north[north17[base,ln[o,o:k" "H.out" '1' '0' xs suffix suffix' (by decide) hxs
+      apply north_digit ":north[north17[base,ln[o,o:k" "H.out" '1' '0' xs suffix suffix' (by decide)
+          hxs
       exact h
   · apply Or.inr
     refine ⟨?_,hT⟩
@@ -1477,7 +1520,8 @@ private theorem foreign_query_direction (side : Fin 4) (r : Row)
     (hf : (Tile.Construction.Family.Select.oddData side).elbow.tile x.2.1 r d = some l)
     (hnot : ¬(j = 0 ∧ d = zm)) (owner frame : Fin 4) (T : String)
     (hT : T ∈ Tile.Construction.Labels.BFNamespaceCensus.bfTails)
-    (heq : Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side) (spell side (true,l)) =
+    (heq : Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+        side) (spell side (true,l)) =
       "c43-r1-BF" ++ toString owner.val ++ T ++ Tile.Construction.Frames.Frozen.suffix frame) :
     (l.1 = 4 ∧ (d = xp ∨ d = xm) ∧ T = ":north[north17[base,ln[o,o:kH.out,0]]]") ∨
       (l.1 = 5 ∧ d = zp ∧ (T = ":north[north17[base,lo[o,o:kH.sel,3]]]" ∨
@@ -1505,8 +1549,10 @@ private theorem foreign_receiver_ne_zp (side : Fin 4) (r : Row)
     (d : Direction 3) (l : Label)
     (hf : (Tile.Construction.Family.Select.oddData side).elbow.tile x.2.1 r d = some l)
     (hnot : ¬(j = 0 ∧ d = zm))
-    (hforeign : Tile.Construction.Labels.BFNamespaceCensus.ForeignBF (Tile.Construction.Labels.SelExhaustion.σk side d).opposite
-      (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side) (spell side (true,l)))) :
+    (hforeign : Tile.Construction.Labels.BFNamespaceCensus.ForeignBF
+        (Tile.Construction.Labels.SelExhaustion.σk side d).opposite
+      (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
+          (spell side (true,l)))) :
     (Tile.Construction.Labels.SelExhaustion.σk side d).opposite ≠ zp := by
   obtain ⟨owner,frame,T,hT,heq,_⟩ := hforeign
   rcases foreign_query_direction side r hr j x hx d l hf hnot owner frame T hT heq with
@@ -1523,7 +1569,8 @@ private theorem query_digit (side : Fin 4) (r : Row)
     (d : Direction 3) (l : Label)
     (hf : (Tile.Construction.Family.Select.oddData side).elbow.tile x.2.1 r d = some l) :
     Tile.Construction.Labels.SelExhaustion.DigitBF side
-      (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side) (spell side (true,l))) := by
+      (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
+          (spell side (true,l))) := by
   obtain ⟨⟨entry,ht⟩,v,hv⟩ := query_valid side r hr j x hx d l hf
   obtain ⟨rest,he⟩ := spell_bf_of_some true side l entry ht v hv
   have hd : Tile.Construction.Labels.SelExhaustion.DigitBF side (spell side (true,l)) := ⟨rest,he⟩
@@ -1547,12 +1594,16 @@ private theorem foreign_family_excluded (side : Fin 4) (r : Row)
     (hnot : ¬(j = 0 ∧ d = zm))
     (fam : Tile.Construction.Labels.Inventory.Fam) (hcbp : ∀ k, fam ≠ .cbp k)
     (i : (Tile.Construction.Labels.Inventory.r5Inventory.family fam).Index)
-    (h : (Tile.Construction.Labels.Inventory.r5Inventory.family fam).gen i (Tile.Construction.Labels.SelExhaustion.σk side d).opposite =
-      some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side) (spell side (true,l)))) : False := by
+    (h : (Tile.Construction.Labels.Inventory.r5Inventory.family fam).gen i
+        (Tile.Construction.Labels.SelExhaustion.σk side d).opposite =
+      some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+          side) (spell side (true,l)))) : False := by
   have hb := (query_digit side r hr j x hx d l hf).BFNs
   have hport : (Tile.Construction.Labels.SelExhaustion.σk side d).opposite = zp →
-      Tile.Construction.Labels.BFNamespaceCensus.ForeignBF (Tile.Construction.Labels.SelExhaustion.σk side d).opposite
-        (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side) (spell side (true,l))) → False := by
+      Tile.Construction.Labels.BFNamespaceCensus.ForeignBF
+          (Tile.Construction.Labels.SelExhaustion.σk side d).opposite
+        (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+            side) (spell side (true,l))) → False := by
     intro hz hforeign
     exact foreign_receiver_ne_zp side r hr j x hx d l hf hnot hforeign hz
   cases fam with
@@ -1564,37 +1615,51 @@ private theorem foreign_family_excluded (side : Fin 4) (r : Row)
     rcases Tile.Construction.Labels.LabelOwnershipR1Gates.installed_side_sound fs outer i _ _ h with
       ⟨-,hl'⟩ | ⟨hne,-⟩
     · have hsplit : "c43-r1-ret[D,gate]#side" = "c43-r1-r" ++ "et[D,gate]#side" := by decide
-      have hl'' : Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side) (spell side (true,l)) =
-          "c43-r1-r" ++ ("et[D,gate]#side" ++ toString fs.val ++ Tile.Construction.Frames.Frozen.suffix outer) := by
+      have hl'' :
+          Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+          side) (spell side (true,l)) =
+          "c43-r1-r" ++ ("et[D,gate]#side" ++ toString fs.val ++
+              Tile.Construction.Frames.Frozen.suffix outer) := by
         rw [hl']
-        unfold Tile.Construction.Frames.FrozenBgateSides.inputLabel Tile.Construction.Frames.Frozen.label
+        unfold Tile.Construction.Frames.FrozenBgateSides.inputLabel
+            Tile.Construction.Frames.Frozen.label
         rw [hsplit]
         simp only [String.append_assoc]
       rw [hl''] at hb
-      exact absurd hb (((Tile.Construction.Labels.BFNamespaceCensus.Stem.lit (by decide)).append _).not_BFNs)
+      exact absurd hb (((Tile.Construction.Labels.BFNamespaceCensus.Stem.lit (by decide)).append
+          _).not_BFNs)
     · exact hport (Tile.Construction.Labels.BFNamespaceCensus.bgateSide_dir fs outer i _ _ h hne hb)
         (Tile.Construction.Labels.BFNamespaceCensus.bgateSide_census fs outer i _ _ h hb)
   | originGate k =>
     have hforeign := Tile.Construction.Labels.BFNamespaceCensus.originGate_census k i _ _ h hb
     change (Tile.Construction.Family.OriginE.gate k).gen i _ = some _ at h
-    have hmem : (Tile.Construction.Family.OriginE.gate k).gen i ∈ (Tile.Construction.Family.OriginE.gate k).stock :=
+    have hmem : (Tile.Construction.Family.OriginE.gate k).gen i ∈
+        (Tile.Construction.Family.OriginE.gate k).stock :=
       Tile.Construction.Family.Family.gen_mem_stock _ i
-    have heq : (Tile.Construction.Family.OriginE.gate k).gen i = Tile.Construction.Family.OriginE.gateTile k := by
-      simp only [Tile.Construction.Family.OriginE.gate,Tile.Construction.Family.Family.stock_ofList,List.mem_toFinset,List.mem_singleton] at hmem
+    have heq : (Tile.Construction.Family.OriginE.gate k).gen i =
+        Tile.Construction.Family.OriginE.gateTile k := by
+      simp only [Tile.Construction.Family.OriginE.gate,Tile.Construction.Family.Family.stock_ofList,
+          List.mem_toFinset,List.mem_singleton] at hmem
       exact hmem
     rw [heq] at h
     exact hport (Tile.Construction.Labels.BFNamespaceCensus.originGate_dir k _ _ h hb) hforeign
   | fan fs =>
-    change Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Fan.String.outerFrame fs) ((Tile.Construction.Passes.Fan.String.sourceFamily fs).gen i) _ = some _ at h
+    change Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Fan.String.outerFrame fs)
+        ((Tile.Construction.Passes.Fan.String.sourceFamily fs).gen i) _ = some _ at h
     rw [Tile.Construction.Frames.Frozen.tile_apply] at h
     obtain ⟨s,hs,hl'⟩ := Option.map_eq_some_iff.mp h
-    change (Tile.Construction.Passes.Fan.String.ownFamily.gen i _).map (Tile.Construction.Passes.Fan.String.labelName fs) = some s at hs
+    change (Tile.Construction.Passes.Fan.String.ownFamily.gen i _).map
+        (Tile.Construction.Passes.Fan.String.labelName fs) = some s at hs
     obtain ⟨g,hg,hgs⟩ := Option.map_eq_some_iff.mp hs
     subst hgs
-    rcases Tile.Construction.Orientation.CertSelNativeProved.fan_g_cases g with ⟨p,rfl⟩ | ⟨p,rfl⟩ | hpre
+    rcases Tile.Construction.Orientation.CertSelNativeProved.fan_g_cases g with
+        ⟨p,rfl⟩ | ⟨p,rfl⟩ | hpre
     · obtain ⟨T,hTm,hTne,hTe⟩ := fan_launch_tail p
-      have hL : Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side) (spell side (true,l)) =
-          "c43-r1-BF" ++ toString fs.val ++ T ++ Tile.Construction.Frames.Frozen.suffix (Tile.Construction.Passes.Fan.String.outerFrame fs) := by
+      have hL :
+          Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+          side) (spell side (true,l)) =
+          "c43-r1-BF" ++ toString fs.val ++ T ++ Tile.Construction.Frames.Frozen.suffix
+              (Tile.Construction.Passes.Fan.String.outerFrame fs) := by
         rw [← hl']
         unfold Tile.Construction.Frames.Frozen.label Tile.Construction.Passes.Fan.String.labelName
         rw [hTe,Tile.Construction.Labels.BFNamespaceCensus.fan_side_bf fs T hTm]
@@ -1602,45 +1667,64 @@ private theorem foreign_family_excluded (side : Fin 4) (r : Row)
         ⟨-, -,hln⟩ | ⟨-,hd,-⟩
       · exact hTne hln
       · subst d
-        have hphys : (Tile.Construction.Labels.SelExhaustion.σk side zp).opposite = zm := by fin_cases side <;> rfl
-        have hinv : (Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow (Tile.Construction.Passes.Fan.String.outerFrame fs).val)).symm zm = zm := by
+        have hphys : (Tile.Construction.Labels.SelExhaustion.σk side zp).opposite = zm := by
+            fin_cases side <;> rfl
+        have hinv : (Tile.Construction.Family.FrameAction.dirPerm
+            (Tile.Construction.Native.QT.rhoPow (Tile.Construction.Passes.Fan.String.outerFrame
+            fs).val)).symm zm = zm := by
           fin_cases fs <;> rfl
         rw [hphys,hinv] at hg
         have hmem : Tile.Construction.Passes.Fan.String.ownFamily.gen i ∈
-            (Tile.Construction.Passes.Fan.Station.stationFamily.union Tile.Construction.Passes.Fan.StructuralRouteRoles.routeRoleFamily).stock :=
-          Tile.Construction.Family.Family.gen_mem_stock Tile.Construction.Passes.Fan.String.ownFamily i
+            (Tile.Construction.Passes.Fan.Station.stationFamily.union
+                Tile.Construction.Passes.Fan.StructuralRouteRoles.routeRoleFamily).stock :=
+          Tile.Construction.Family.Family.gen_mem_stock
+              Tile.Construction.Passes.Fan.String.ownFamily i
         rw [Tile.Construction.Family.Family.stock_union] at hmem
         rcases Finset.mem_union.mp hmem with hstation | hroute
-        · exact Tile.Construction.Passes.Fan.StructuralLaunchStation.stationFamily_noLaunch p _ hstation hg
-        · exact Tile.Construction.Passes.Fan.StructuralRouteRoles.routeRoleFamily_noLaunch_zm p _ hroute hg
+        · exact Tile.Construction.Passes.Fan.StructuralLaunchStation.stationFamily_noLaunch p _
+            hstation hg
+        · exact Tile.Construction.Passes.Fan.StructuralRouteRoles.routeRoleFamily_noLaunch_zm p _
+            hroute hg
     · exact Tile.Construction.Orientation.CertSelNativeProved.own_noReader i _ p hg
     · rw [← hl'] at hb
       unfold Tile.Construction.Passes.Fan.String.labelName at hb
-      exact absurd hb (((Tile.Construction.Labels.BFNamespaceCensus.fan_fan0_stem fs _ hpre).label _).not_BFNs)
-  | cdprime j => exact absurd hb ((Tile.Construction.Labels.BFNamespaceCensus.cdprime_faceB j).noBF i _ _ h)
+      exact absurd hb (((Tile.Construction.Labels.BFNamespaceCensus.fan_fan0_stem fs _ hpre).label
+          _).not_BFNs)
+  | cdprime j => exact absurd hb ((Tile.Construction.Labels.BFNamespaceCensus.cdprime_faceB j).noBF
+      i _ _ h)
   | drp j => exact absurd hb ((Tile.Construction.Labels.BFNamespaceCensus.drp_faceB j).noBF i _ _ h)
   | f j => exact absurd hb ((Tile.Construction.Labels.BFNamespaceCensus.f_faceB j).noBF i _ _ h)
-  | fup side => exact absurd hb ((Tile.Construction.Labels.BFNamespaceCensus.fup_faceB side).noBF i _ _ h)
+  | fup side => exact absurd hb ((Tile.Construction.Labels.BFNamespaceCensus.fup_faceB side).noBF i
+      _ _ h)
   | leg j => exact absurd hb ((Tile.Construction.Labels.BFNamespaceCensus.leg_faceB j).noBF i _ _ h)
   | originProbeRace j =>
-    exact absurd hb ((Tile.Construction.Labels.BFNamespaceCensus.originProbeRace_faceB j).noBF i _ _ h)
-  | originRetCd j => exact absurd hb ((Tile.Construction.Labels.BFNamespaceCensus.originRetCd_faceB j).noBF i _ _ h)
-  | originSeal j => exact absurd hb ((Tile.Construction.Labels.BFNamespaceCensus.originSeal_faceB j).noBF i _ _ h)
+    exact absurd hb ((Tile.Construction.Labels.BFNamespaceCensus.originProbeRace_faceB j).noBF i _ _
+        h)
+  | originRetCd j => exact absurd hb ((Tile.Construction.Labels.BFNamespaceCensus.originRetCd_faceB
+      j).noBF i _ _ h)
+  | originSeal j => exact absurd hb ((Tile.Construction.Labels.BFNamespaceCensus.originSeal_faceB
+      j).noBF i _ _ h)
   | q6d j => exact absurd hb ((Tile.Construction.Labels.BFNamespaceCensus.q6d_faceB j).noBF i _ _ h)
-  | q6eStitch j => exact absurd hb ((Tile.Construction.Labels.BFNamespaceCensus.q6eStitch_faceB j).noBF i _ _ h)
+  | q6eStitch j => exact absurd hb ((Tile.Construction.Labels.BFNamespaceCensus.q6eStitch_faceB
+      j).noBF i _ _ h)
   | q6e j =>
     exact absurd hb
-      (Tile.Construction.Labels.BFNamespaceCensus.q6e_noBF Tile.Construction.Family.CodebookPremisesProved.q6eCodebookBF j i _ _ h)
-  | race55 j => exact absurd hb ((Tile.Construction.Labels.BFNamespaceCensus.race55_faceB j).noBF i _ _ h)
+      (Tile.Construction.Labels.BFNamespaceCensus.q6e_noBF
+          Tile.Construction.Family.CodebookPremisesProved.q6eCodebookBF j i _ _ h)
+  | race55 j => exact absurd hb ((Tile.Construction.Labels.BFNamespaceCensus.race55_faceB j).noBF i
+      _ _ h)
   | ret j =>
     exact absurd hb
-      ((Tile.Construction.Labels.BFNamespaceCensus.ret_faceB Tile.Construction.Family.CodebookPremisesProved.retCodebookBF j).noBF i _ _ h)
+      ((Tile.Construction.Labels.BFNamespaceCensus.ret_faceB
+          Tile.Construction.Family.CodebookPremisesProved.retCodebookBF j).noBF i _ _ h)
   | retSide side j =>
     exact absurd hb
-      ((Tile.Construction.Labels.BFNamespaceCensus.retSide_faceB Tile.Construction.Family.CodebookPremisesProved.retCodebookBF side j).noBF
+      ((Tile.Construction.Labels.BFNamespaceCensus.retSide_faceB
+          Tile.Construction.Family.CodebookPremisesProved.retCodebookBF side j).noBF
         i _ _ h)
   | seed => exact absurd hb (Tile.Construction.Labels.BFNamespaceCensus.seed_faceB.noBF i _ _ h)
-  | z10b j => exact absurd hb ((Tile.Construction.Labels.BFNamespaceCensus.z10b_faceB j).noBF i _ _ h)
+  | z10b j => exact absurd hb ((Tile.Construction.Labels.BFNamespaceCensus.z10b_faceB j).noBF i _ _
+      h)
 
 
 
@@ -1654,23 +1738,29 @@ theorem star_owning (side : Fin 4) (r : Row)
     (hnot : ¬(j = 0 ∧ d = zm)) (u : TileType 3 (GluePort String))
     (hu : u ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
     (hface : u (Tile.Construction.Labels.SelExhaustion.σk side d).opposite =
-      some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side) (spell side (true,l)))) :
+      some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+          side) (spell side (true,l)))) :
     u ∈ (Tile.Construction.Family.Select.physicalFamily side).stock := by
   have hd := query_digit side r hr j x hx d l hf
   have hb := hd.BFNs
   have member : u ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.fibre
       (Tile.Construction.Labels.SelExhaustion.σk side d).opposite
-      (some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side) (spell side (true,l)))) :=
+      (some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+          side) (spell side (true,l)))) :=
     Tile.Construction.Family.Inventory.mem_fibre.mpr ⟨hu,hface⟩
   have old := Tile.Construction.Tower.StarTransfer.bfns_star_fibre_subset_seam _ _ hb member
-  have fibre := Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam_fibre_eq (Tile.Construction.Labels.SelExhaustion.σk side d).opposite
-    (some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side) (spell side (true,l))))
+  have fibre := Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam_fibre_eq
+      (Tile.Construction.Labels.SelExhaustion.σk side d).opposite
+    (some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+        side) (spell side (true,l))))
     (fun k p _ h => Tile.Construction.FrameZero.ApexSeamRepair.oldFork_face_not_BF k p
       (Tile.Construction.Labels.SelExhaustion.σk side d).opposite
-      (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side) (spell side (true,l))) h hb)
+      (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
+          (spell side (true,l))) h hb)
     (fun k p _ h => Tile.Construction.FrameZero.ApexSeamRepair.seamFork_face_not_BF k p
       (Tile.Construction.Labels.SelExhaustion.σk side d).opposite
-      (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side) (spell side (true,l))) h hb)
+      (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
+          (spell side (true,l))) h hb)
   rw [fibre] at old
   obtain ⟨hstock,hface⟩ := Tile.Construction.Family.Inventory.mem_fibre.mp old
   obtain ⟨fam,hfam⟩ := Tile.Construction.Family.Inventory.mem_stock.mp hstock
@@ -1683,8 +1773,10 @@ theorem star_owning (side : Fin 4) (r : Row)
     rcases hclass with hd' | hs
     · have hk := Tile.Construction.Labels.SelExhaustion.DigitBF.inj hd' hd
       subst k
-      simpa only [Tile.Construction.Labels.Inventory.r5Inventory,Tile.Construction.Labels.Inventory.PartialCatalog.finalInventory,
-        Tile.Construction.Labels.Inventory.PartialCatalog.family,Tile.Construction.Labels.Inventory.partialCatalog,Option.get] using hfam
+      simpa only [Tile.Construction.Labels.Inventory.r5Inventory,
+          Tile.Construction.Labels.Inventory.PartialCatalog.finalInventory,
+        Tile.Construction.Labels.Inventory.PartialCatalog.family,
+            Tile.Construction.Labels.Inventory.partialCatalog,Option.get] using hfam
     · exact (hs.not_BFNs hb).elim
   · exact (foreign_family_excluded side r hr j x hx d l hf hnot fam
       (fun k hk => hcbp ⟨k,hk⟩) i (by simpa only [hi] using hface)).elim
@@ -1715,7 +1807,8 @@ private theorem keyedTail_tags (parity : Bool) (key : Tile.Construction.Family.S
   all_goals first | exact Or.inl rfl | exact Or.inr (Or.inl rfl) | exact Or.inr (Or.inr rfl)
 
 private theorem keyedTail_not_resetStart (parity : Bool)
-    (key : Tile.Construction.Family.SelectKeyedRoute.Key) (p : Tile.Construction.Family.SelectKeyedRoute.Port) :
+    (key : Tile.Construction.Family.SelectKeyedRoute.Key)
+        (p : Tile.Construction.Family.SelectKeyedRoute.Port) :
     resetStart (keyedTail parity key p).toList = false := by
   cases p <;> dsimp only [keyedTail,Tile.Construction.Family.SelectKeyedRoute.stem]
   all_goals simp only [String.toList_append,List.append_assoc]
@@ -1747,7 +1840,8 @@ private theorem keyedTail_ne (form : Form) (c : Nat) (hpos : form.Pos c) (hge : 
     cases form <;> simp [Form.tag] at htag
 
 private theorem keyed_spell_tail (side : Fin 4) (parity : Bool)
-    (key : Tile.Construction.Family.SelectKeyedRoute.Key) (p : Tile.Construction.Family.SelectKeyedRoute.Port)
+    (key : Tile.Construction.Family.SelectKeyedRoute.Key)
+        (p : Tile.Construction.Family.SelectKeyedRoute.Port)
     (hne : p ≠ .launch) :
     Tile.Construction.Family.SelectKeyedRoute.spell side parity key p =
       "c43-r1-" ++ (("BF" ++ toString side.val) ++ keyedTail parity key p) := by
@@ -1762,7 +1856,8 @@ end Grammar
 private theorem query_class_ge (side : Fin 4) (r : Row) (j : Nat) (x : Slot)
     (hx : ((Tile.Construction.Family.Select.oddData side).elbow.slots r.b r.bp)[j]? = some x)
     (d : Direction 3) (l : Label)
-    (hf : (Tile.Construction.Family.Select.oddData side).elbow.tile x.2.1 r d = some l) : 4 ≤ l.1 := by
+    (hf : (Tile.Construction.Family.Select.oddData side).elbow.tile x.2.1 r d = some l) : 4 ≤
+        l.1 := by
   by_contra hge
   rcases query_low_source side r x (List.mem_of_getElem? hx) d l hf (by omega) with
     ⟨hl,-⟩ | ⟨hc,-⟩
@@ -1796,8 +1891,10 @@ private theorem query_keyed_nonlaunch_ne (side : Fin 4) (r : Row)
 /-- A full original odd numeric tile lies in the installed physical family. -/
 private theorem odd_render_owning (side : Fin 4) (v : PTile)
     (hv : v ∈ (Tile.Construction.Family.Select.oddData side).elbow.stock) :
-    Tile.Construction.Native.SelectClassifier.renderSelect side true v ∈ (Tile.Construction.Family.Select.physicalFamily side).stock := by
-  have htag : GlueLift.liftTile (fun l => (true,l)) v ∈ (Tile.Construction.Passes.Cbp.Elbow.cbp side).stock := by
+    Tile.Construction.Native.SelectClassifier.renderSelect side true v ∈
+        (Tile.Construction.Family.Select.physicalFamily side).stock := by
+  have htag : GlueLift.liftTile (fun l => (true,l)) v ∈
+      (Tile.Construction.Passes.Cbp.Elbow.cbp side).stock := by
     rw [Tile.Construction.Family.Select.cbp_data,Tile.Construction.Passes.Cbp.Elbow.stock_cbpFamily]
     exact Finset.mem_union_right _ (Finset.mem_image.mpr ⟨v,hv,rfl⟩)
   rw [Tile.Construction.Family.Select.stock_physicalFamily]
@@ -1807,7 +1904,8 @@ private theorem odd_render_owning (side : Fin 4) (v : PTile)
       (Tile.Construction.Family.SelectKeyedRoute.stringFamily side)).stock
     rw [Tile.Construction.Family.Family.stock_union]
     apply Finset.mem_union_left
-    rw [Tile.Construction.Family.Select.stationStringFamily,Tile.Construction.Family.Family.stock_lift]
+    rw [Tile.Construction.Family.Select.stationStringFamily,
+        Tile.Construction.Family.Family.stock_lift]
     exact Finset.mem_image.mpr ⟨_,htag,rfl⟩
   · rw [Tile.Construction.Labels.SelExhaustion.liftTile_comp]
     rfl
@@ -1815,32 +1913,45 @@ private theorem odd_render_owning (side : Fin 4) (v : PTile)
 
 /-- Both original deletions preserve this same full odd receiver. -/
 private theorem odd_receiver_survives (side : Fin 4) (v : PTile)
-    (hv : v ∈ (Tile.Construction.Family.Select.oddData side).elbow.stock) (d : Direction 3) (l : Label)
+    (hv : v ∈ (Tile.Construction.Family.Select.oddData side).elbow.stock) (d : Direction 3)
+        (l : Label)
     (hf : v d.opposite = some l) :
-    Tile.Construction.Native.SelectClassifier.renderSelect side true v ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock := by
+    Tile.Construction.Native.SelectClassifier.renderSelect side true v ∈
+        Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock := by
   have hown := odd_render_owning side v hv
   obtain ⟨⟨entry,ht⟩,w,hw⟩ := stock_valid side v hv d.opposite l hf
   obtain ⟨rest,he⟩ := spell_bf_of_some true side l entry ht w hw
   have hd : Tile.Construction.Labels.SelExhaustion.DigitBF side (spell side (true,l)) := ⟨rest,he⟩
-  have hb := (hd.append (Tile.Construction.Frames.Frozen.suffix (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side))).BFNs
-  have hface : Tile.Construction.Native.SelectClassifier.renderSelect side true v (Tile.Construction.Labels.SelExhaustion.σk side d).opposite =
-      some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side) (spell side (true,l))) := by
+  have hb := (hd.append (Tile.Construction.Frames.Frozen.suffix
+      (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side))).BFNs
+  have hface : Tile.Construction.Native.SelectClassifier.renderSelect side true v
+      (Tile.Construction.Labels.SelExhaustion.σk side d).opposite =
+      some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+          side) (spell side (true,l))) := by
     rw [Tile.Construction.Select.Fibres.render_face_opp,hf]
     rfl
-  have member : Tile.Construction.Native.SelectClassifier.renderSelect side true v ∈ Tile.Construction.Labels.Inventory.r5Inventory.fibre
+  have member : Tile.Construction.Native.SelectClassifier.renderSelect side true v ∈
+      Tile.Construction.Labels.Inventory.r5Inventory.fibre
       (Tile.Construction.Labels.SelExhaustion.σk side d).opposite
-      (some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side) (spell side (true,l)))) :=
-    Tile.Construction.Family.Inventory.mem_fibre.mpr ⟨Tile.Construction.Family.Inventory.mem_stock.mpr ⟨.cbp side,hown⟩,hface⟩
-  have fibre := Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam_fibre_eq (Tile.Construction.Labels.SelExhaustion.σk side d).opposite
-    (some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side) (spell side (true,l))))
+      (some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+          side) (spell side (true,l)))) :=
+    Tile.Construction.Family.Inventory.mem_fibre.mpr
+        ⟨Tile.Construction.Family.Inventory.mem_stock.mpr ⟨.cbp side,hown⟩,hface⟩
+  have fibre := Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam_fibre_eq
+      (Tile.Construction.Labels.SelExhaustion.σk side d).opposite
+    (some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+        side) (spell side (true,l))))
     (fun k p _ h => Tile.Construction.FrameZero.ApexSeamRepair.oldFork_face_not_BF k p
       (Tile.Construction.Labels.SelExhaustion.σk side d).opposite
-      (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side) (spell side (true,l))) h hb)
+      (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
+          (spell side (true,l))) h hb)
     (fun k p _ h => Tile.Construction.FrameZero.ApexSeamRepair.seamFork_face_not_BF k p
       (Tile.Construction.Labels.SelExhaustion.σk side d).opposite
-      (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side) (spell side (true,l))) h hb)
+      (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
+          (spell side (true,l))) h hb)
   rw [← fibre] at member
-  exact Tile.Construction.Passes.Delay.DepositRepairStock.old_mem_star _ (Tile.Construction.Family.Inventory.mem_fibre.mp member).1
+  exact Tile.Construction.Passes.Delay.DepositRepairStock.old_mem_star _
+      (Tile.Construction.Family.Inventory.mem_fibre.mp member).1
     (Tile.Construction.Orientation.SelectHeader.cbp_not_E side _ hown)
 
 /-- Actual keyed launch direction, not an assumed input convention,
@@ -1852,13 +1963,15 @@ private theorem query_keyed_launch_ne (side : Fin 4) (r : Row)
     (hf : (Tile.Construction.Family.Select.oddData side).elbow.tile x.2.1 r d = some l)
     (hnot : ¬(j = 0 ∧ d = zm)) (parity : Bool) (key : Tile.Construction.Family.SelectKeyedRoute.Key)
     (hport : Tile.Construction.Family.SelectKeyedRoute.PortFace d.opposite .launch) :
-    Tile.Construction.Family.SelectKeyedRoute.launchSpell side parity key ≠ spell side (true,l) := by
+    Tile.Construction.Family.SelectKeyedRoute.launchSpell side parity key ≠
+        spell side (true,l) := by
   intro heq
   obtain ⟨⟨value,ht⟩,v,hv⟩ := query_valid side r hr j x hx d l hf
   obtain ⟨form,hpos,hrender⟩ := Grammar.original_lookup l.1 value ht
   rw [hrender,← form.entry_render] at ht
   obtain ⟨a,b,-,ha,hb,hs⟩ := spell_form side l.1 l.2 v form.asEntry form.entry_ok ht hv
-  have cut (T : String) (hT : Tile.Construction.Family.SelectKeyedRoute.launchSpell side parity key =
+  have cut (T : String) (hT : Tile.Construction.Family.SelectKeyedRoute.launchSpell side parity
+      key =
       "c43-r1-" ++ (("BF" ++ toString side.val) ++ T)) :
       Tile.Construction.Select.SpellInj.tailL form.asEntry a.toList b.toList = T.toList := by
     have hh := congrArg String.toList (hs.symm.trans (heq.symm.trans hT))
@@ -1875,8 +1988,10 @@ private theorem query_keyed_launch_ne (side : Fin 4) (r : Row)
   | align =>
     cases parity with
     | false =>
-      have he := cut (":north[north17[base,lo[o,o:k" ++ ("H.al" ++ Tile.Construction.Orientation.CertSelNativeProved.fld '3')) (by
-        simp only [Tile.Construction.Family.SelectKeyedRoute.launchSpell,Tile.Construction.Family.SelectKeyedRoute.parityName,
+      have he := cut (":north[north17[base,lo[o,o:k" ++ ("H.al" ++
+          Tile.Construction.Orientation.CertSelNativeProved.fld '3')) (by
+        simp only [Tile.Construction.Family.SelectKeyedRoute.launchSpell,
+            Tile.Construction.Family.SelectKeyedRoute.parityName,
           Bool.not_false,Tile.Construction.Seed.RootedNative.str_toString,String.append_assoc]
         rfl)
       have hc := Grammar.lo_launch_class form l.1 hpos a.toList b.toList [] [] ha.sep
@@ -1885,19 +2000,23 @@ private theorem query_keyed_launch_ne (side : Fin 4) (r : Row)
       exact (show zp.opposite ≠ zp by decide) hport
     | true =>
       have he := cut ":north[north17[base,lo[e,e:kH.al,3]]]" (by
-        simp only [Tile.Construction.Family.SelectKeyedRoute.launchSpell,Tile.Construction.Family.SelectKeyedRoute.parityName,
+        simp only [Tile.Construction.Family.SelectKeyedRoute.launchSpell,
+            Tile.Construction.Family.SelectKeyedRoute.parityName,
           Bool.not_true,Tile.Construction.Seed.RootedNative.str_toString,String.append_assoc]
         rfl)
       have hp := congrArg Grammar.scanParity he
       rw [Grammar.odd_tail_parity] at hp
-      have heven : Grammar.scanParity (":north[north17[base,lo[e,e:kH.al,3]]]" : String).toList = some false := rfl
+      have heven : Grammar.scanParity (":north[north17[base,lo[e,e:kH.al,3]]]" : String).toList =
+          some false := rfl
       rw [heven] at hp
       cases hp
   | pace =>
     cases parity with
     | false =>
-      have he := cut (":north[north17[base,lo[o,o:k" ++ ("H.pa" ++ Tile.Construction.Orientation.CertSelNativeProved.fld '3')) (by
-        simp only [Tile.Construction.Family.SelectKeyedRoute.launchSpell,Tile.Construction.Family.SelectKeyedRoute.parityName,
+      have he := cut (":north[north17[base,lo[o,o:k" ++ ("H.pa" ++
+          Tile.Construction.Orientation.CertSelNativeProved.fld '3')) (by
+        simp only [Tile.Construction.Family.SelectKeyedRoute.launchSpell,
+            Tile.Construction.Family.SelectKeyedRoute.parityName,
           Bool.not_false,Tile.Construction.Seed.RootedNative.str_toString,String.append_assoc]
         rfl)
       have hc := Grammar.lo_launch_class form l.1 hpos a.toList b.toList [] [] ha.sep
@@ -1906,28 +2025,36 @@ private theorem query_keyed_launch_ne (side : Fin 4) (r : Row)
       exact (show zp.opposite ≠ zp by decide) hport
     | true =>
       have he := cut ":north[north17[base,lo[e,e:kH.pa,3]]]" (by
-        simp only [Tile.Construction.Family.SelectKeyedRoute.launchSpell,Tile.Construction.Family.SelectKeyedRoute.parityName,
+        simp only [Tile.Construction.Family.SelectKeyedRoute.launchSpell,
+            Tile.Construction.Family.SelectKeyedRoute.parityName,
           Bool.not_true,Tile.Construction.Seed.RootedNative.str_toString,String.append_assoc]
         rfl)
       have hp := congrArg Grammar.scanParity he
       rw [Grammar.odd_tail_parity] at hp
-      have heven : Grammar.scanParity (":north[north17[base,lo[e,e:kH.pa,3]]]" : String).toList = some false := rfl
+      have heven : Grammar.scanParity (":north[north17[base,lo[e,e:kH.pa,3]]]" : String).toList =
+          some false := rfl
       rw [heven] at hp
       cases hp
   | fup =>
-    have hp : (Tile.Construction.Family.SelectKeyedRoute.launchSpell side parity .fup).toList[7]? = some 'F' := by
+    have hp : (Tile.Construction.Family.SelectKeyedRoute.launchSpell side parity .fup).toList[7]? =
+        some 'F' := by
       cases parity <;>
-        simp only [Tile.Construction.Family.SelectKeyedRoute.launchSpell,Tile.Construction.Family.SelectKeyedRoute.parityName,
-          Bool.not_false,Bool.not_true,Tile.Construction.Seed.RootedNative.str_toString,String.toList_append,List.append_assoc]
+        simp only [Tile.Construction.Family.SelectKeyedRoute.launchSpell,
+            Tile.Construction.Family.SelectKeyedRoute.parityName,
+          Bool.not_false,Bool.not_true,Tile.Construction.Seed.RootedNative.str_toString,
+              String.toList_append,List.append_assoc]
       all_goals rfl
     have he := congrArg (fun text : String => text.toList[7]?) heq
     rw [hp,hB] at he
     cases he
   | bterm =>
-    have hp : (Tile.Construction.Family.SelectKeyedRoute.launchSpell side parity .bterm).toList[7]? = some 'n' := by
+    have hp : (Tile.Construction.Family.SelectKeyedRoute.launchSpell side
+        parity .bterm).toList[7]? = some 'n' := by
       cases parity <;>
-        simp only [Tile.Construction.Family.SelectKeyedRoute.launchSpell,Tile.Construction.Family.SelectKeyedRoute.parityName,
-          Bool.not_false,Bool.not_true,Tile.Construction.Seed.RootedNative.str_toString,String.toList_append,List.append_assoc]
+        simp only [Tile.Construction.Family.SelectKeyedRoute.launchSpell,
+            Tile.Construction.Family.SelectKeyedRoute.parityName,
+          Bool.not_false,Bool.not_true,Tile.Construction.Seed.RootedNative.str_toString,
+              String.toList_append,List.append_assoc]
       all_goals rfl
     have he := congrArg (fun text : String => text.toList[7]?) heq
     rw [hp,hB] at he
@@ -1941,20 +2068,26 @@ private theorem keyed_receiver_excluded (side : Fin 4) (r : Row)
     (d : Direction 3) (l : Label)
     (hf : (Tile.Construction.Family.Select.oddData side).elbow.tile x.2.1 r d = some l)
     (hnot : ¬(j = 0 ∧ d = zm)) (i : Tile.Construction.Family.SelectKeyedRoute.Index)
-    (h : Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
-      (Tile.Construction.Family.SelectKeyedRoute.sourceTile side i) (Tile.Construction.Labels.SelExhaustion.σk side d).opposite =
-      some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side) (spell side (true,l)))) : False := by
-  rw [Tile.Construction.Labels.SelExhaustion.σk_opp,Tile.Construction.Frames.Frozen.tile_apply,Tile.Construction.Labels.SelExhaustion.σk_symm] at h
+    (h : Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+        side)
+      (Tile.Construction.Family.SelectKeyedRoute.sourceTile side i)
+          (Tile.Construction.Labels.SelExhaustion.σk side d).opposite =
+      some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+          side) (spell side (true,l)))) : False := by
+  rw [Tile.Construction.Labels.SelExhaustion.σk_opp,Tile.Construction.Frames.Frozen.tile_apply,
+      Tile.Construction.Labels.SelExhaustion.σk_symm] at h
   change ((Tile.Construction.Family.SelectKeyedRoute.sourceFaces i.role d.opposite).map
     (Tile.Construction.Family.SelectKeyedRoute.spell side i.parity i.key)).map
-    (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)) = some _ at h
+    (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+        side)) = some _ at h
   obtain ⟨a,ha,hL⟩ := Option.map_eq_some_iff.mp h
   obtain ⟨p,hp,rfl⟩ := Option.map_eq_some_iff.mp ha
   have heq := Tile.Construction.Frames.Frozen.label_injective _ hL
   by_cases he : p = .launch
   · subst p
     exact query_keyed_launch_ne side r hr j x hx d l hf hnot i.parity i.key
-      (Tile.Construction.Family.SelectKeyedRoute.sourceFaces_portFace i.role d.opposite .launch hp) heq
+      (Tile.Construction.Family.SelectKeyedRoute.sourceFaces_portFace i.role d.opposite .launch hp)
+          heq
   · exact query_keyed_nonlaunch_ne side r hr j x hx d l hf i.parity i.key p he heq
 
 
@@ -1967,10 +2100,13 @@ theorem slot_star_fibre (side : Fin 4) (r : Row)
     (d : Direction 3) (l : Label)
     (hf : (Tile.Construction.Family.Select.oddData side).elbow.tile x.2.1 r d = some l)
     (hnot : ¬(j = 0 ∧ d = zm)) :
-    Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.fibre (Tile.Construction.Labels.SelExhaustion.σk side d).opposite
-      (some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side) (spell side (true,l)))) =
+    Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.fibre
+        (Tile.Construction.Labels.SelExhaustion.σk side d).opposite
+      (some (Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+          side) (spell side (true,l)))) =
       Finset.image (Tile.Construction.Native.SelectClassifier.renderSelect side true)
-        ((Tile.Construction.Family.Select.oddData side).elbow.stock.filter fun v => v d.opposite = some l) := by
+        ((Tile.Construction.Family.Select.oddData side).elbow.stock.filter fun v => v d.opposite =
+            some l) := by
   classical
   apply Finset.ext
   intro u
@@ -1987,13 +2123,16 @@ theorem slot_star_fibre (side : Fin 4) (r : Row)
       | false =>
         exfalso
         change v ∈ (Tile.Construction.Family.Select.evenData side).stock at hv
-        obtain ⟨hTe,hve⟩ := Tile.Construction.Select.StoreSpelling.stock_valid (Tile.Construction.Family.Select.evenData side)
-          (Tile.Construction.Passes.Out.EvenAlignExclusion.even_stock_valid side) label ⟨v,hv,d.opposite,hlabel⟩
+        obtain ⟨hTe,hve⟩ := Tile.Construction.Select.StoreSpelling.stock_valid
+            (Tile.Construction.Family.Select.evenData side)
+          (Tile.Construction.Passes.Out.EvenAlignExclusion.even_stock_valid side) label
+              ⟨v,hv,d.opposite,hlabel⟩
         obtain ⟨hTo,hvo⟩ := query_valid side r hr j x hx d l hf
         exact even_odd_spell_ne side label l hTe hve hTo hvo hspell
       | true =>
         change v ∈ (Tile.Construction.Family.Select.oddData side).elbow.stock at hv
-        have hquery := (Tile.Construction.Family.Select.oddData side).elbow.tile_mem_stock r hr x (List.mem_of_getElem? hx)
+        have hquery := (Tile.Construction.Family.Select.oddData side).elbow.tile_mem_stock r hr x
+            (List.mem_of_getElem? hx)
         have heq := stock_spell_injective side _ v hquery hv d d.opposite l label hf hlabel hspell
         subst label
         exact Finset.mem_image.mpr ⟨v,Finset.mem_filter.mpr ⟨hv,hlabel⟩,rfl⟩

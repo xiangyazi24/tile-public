@@ -196,7 +196,8 @@ theorem same_col_same_dir_false (hX : κ.X0 = κ.X1) (hd : κ.d0.coefficient = �
   have h2 := κ.end_clear' 0 (Nat.zero_le _) hX
   rw [← hd] at h2
   have hy : κ.y0 = κ.y1 := by
-    rcases coeff_cases κ.d0 with h | h <;> rw [h] at h1 h2 <;> simp only [y0, y1, X0, X1] at * <;> omega
+    rcases coeff_cases κ.d0 with h | h <;> rw [h] at h1 h2 <;> simp only [y0, y1, X0, X1]
+                                                                at * <;> omega
   have hp : κ.core.pt 0 = κ.core.pt κ.m := Prod.ext hX hy
   have := κ.core.pt_inj (Nat.zero_le _) le_rfl hp
   exact κ.nondegenerate this.symm (AxisSign.coefficient_injective hd)
@@ -236,7 +237,8 @@ theorem cutPt_injective : Function.Injective κ.cutPt := by
     have := hinj0 n hn h1.symm h4
     rcases hc0 with h | h <;> rw [h] at h2 h3 <;> omega
   have hAC : ∀ (i j : ℤ), i ≤ 0 → κ.m ≤ j →
-      (κ.X0, κ.y0 + κ.d0.coefficient * (-i)) = (κ.X1, κ.y1 + κ.d1.coefficient * (j - κ.m)) → i = j := by
+      (κ.X0, κ.y0 + κ.d0.coefficient * (-i)) = (κ.X1, κ.y1 + κ.d1.coefficient * (j - κ.m)) → i =
+          j := by
     intro i j hi hj hij
     have h1 : κ.X0 = κ.X1 := (Prod.ext_iff.mp hij).1
     have h2 : κ.y0 + κ.d0.coefficient * (-i) = κ.y1 + κ.d1.coefficient * (j - κ.m) :=
@@ -589,10 +591,12 @@ def truncVertex (i : ℕ) : Point :=
 
 variable {κ B}
 
-theorem Covers.x0 (hB : κ.Covers B) : B.xmin ≤ κ.X0 ∧ κ.X0 ≤ B.xmax ∧ B.ymin ≤ κ.y0 ∧ κ.y0 ≤ B.ymax :=
+theorem Covers.x0 (hB : κ.Covers B) : B.xmin ≤ κ.X0 ∧ κ.X0 ≤ B.xmax ∧ B.ymin ≤ κ.y0 ∧ κ.y0 ≤
+    B.ymax :=
   hB 0 (Nat.zero_le _)
 
-theorem Covers.x1 (hB : κ.Covers B) : B.xmin ≤ κ.X1 ∧ κ.X1 ≤ B.xmax ∧ B.ymin ≤ κ.y1 ∧ κ.y1 ≤ B.ymax :=
+theorem Covers.x1 (hB : κ.Covers B) : B.xmin ≤ κ.X1 ∧ κ.X1 ≤ B.xmax ∧ B.ymin ≤ κ.y1 ∧ κ.y1 ≤
+    B.ymax :=
   hB κ.m le_rfl
 
 theorem Covers.spec0 (hB : κ.Covers B) :
@@ -724,7 +728,8 @@ def truncate (hB : κ.Covers B) : ClosedWalk where
     congr 1
     simp
 
-theorem truncate_vertex (hB : κ.Covers B) (i : ℕ) : (κ.truncate hB).vertex i = κ.truncVertex B i := rfl
+theorem truncate_vertex (hB : κ.Covers B) (i : ℕ) : (κ.truncate hB).vertex i = κ.truncVertex B i :=
+    rfl
 theorem truncate_length (hB : κ.Covers B) : (κ.truncate hB).length = κ.P B + κ.closeL B := rfl
 
 theorem cutPt_ray0' (n : ℕ) : κ.cutPt (-(n : ℤ)) = (κ.X0, κ.y0 + κ.d0.coefficient * n) := by
@@ -1059,7 +1064,9 @@ theorem sideParity_north (c : Cell) :
   have hn : Padded B c.north := by unfold Padded Cell.north; omega
   have := (κ.truncate hB).parity_north c
   rw [κ.truncate_parity hB hn, κ.truncate_parity hB hc,
-    κ.mult_cast_trunc hB (e := c.northEdge) (by simp only [Cell.northEdge, UnitEdge.base, Box.Contains]; omega)
+    κ.mult_cast_trunc hB (e := c.northEdge) (by simp only
+                                                    [Cell.northEdge, UnitEdge.base,
+                                                    Box.Contains]; omega)
       (by simp only [Cell.northEdge, UnitEdge.tip, Box.Contains]; omega)] at this
   exact this
 
@@ -1074,7 +1081,8 @@ theorem sideParity_east (c : Cell) :
   have hn : Padded B c.east := by unfold Padded Cell.east; omega
   have := (κ.truncate hB).parity_east c
   rw [κ.truncate_parity hB hn, κ.truncate_parity hB hc,
-    κ.mult_cast_trunc hB (e := c.eastEdge) (by simp only [Cell.eastEdge, UnitEdge.base, Box.Contains]; omega)
+    κ.mult_cast_trunc hB (e := c.eastEdge) (by simp only
+                                                [Cell.eastEdge, UnitEdge.base, Box.Contains]; omega)
       (by simp only [Cell.eastEdge, UnitEdge.tip, Box.Contains]; omega)] at this
   exact this
 
@@ -1130,7 +1138,8 @@ theorem step_cells (k : ℤ) :
       rw [truncVertex_le hB (by unfold P; omega)]; congr 1; push_cast; omega
     · rw [← hlen]; unfold P; omega
   obtain ⟨a1, a2, a3⟩ := hv k (by omega) (by omega)
-  obtain ⟨b1, b2, b3⟩ := hv (-1) (by omega) (by simp at q4 ⊢; have := (hB.contains_iff 0).mp q4; omega)
+  obtain ⟨b1, b2, b3⟩ := hv (-1) (by omega) (by simp at q4 ⊢; have :=
+                                                  (hB.contains_iff 0).mp q4; omega)
   have hst1 := UnitStep.symm (κ.cutPt_unitStep k).symm
   have hu1 := κ.cutPt_unitStep k
   have hu0 := κ.cutPt_unitStep (-1)
@@ -1142,11 +1151,14 @@ theorem step_cells (k : ℤ) :
   rw [b1, b2] at const0
   have rc := hs.rightCell_parity a3
   rw [a1, a2] at rc
-  have hk : (κ.truncate hB).parity (leftCell (κ.cutPt k) (κ.cutPt (k + 1))) = κ.sideParity (leftCell (κ.cutPt k) (κ.cutPt (k + 1))) :=
+  have hk : (κ.truncate hB).parity (leftCell (κ.cutPt k) (κ.cutPt (k + 1))) =
+      κ.sideParity (leftCell (κ.cutPt k) (κ.cutPt (k + 1))) :=
     κ.truncate_parity hB hc1.1
-  have hk' : (κ.truncate hB).parity (rightCell (κ.cutPt k) (κ.cutPt (k + 1))) = κ.sideParity (rightCell (κ.cutPt k) (κ.cutPt (k + 1))) :=
+  have hk' : (κ.truncate hB).parity (rightCell (κ.cutPt k) (κ.cutPt (k + 1))) =
+      κ.sideParity (rightCell (κ.cutPt k) (κ.cutPt (k + 1))) :=
     κ.truncate_parity hB hc1.2
-  have h0 : (κ.truncate hB).parity (leftCell (κ.cutPt (-1)) (κ.cutPt (-1 + 1))) = κ.sideParity (leftCell (κ.cutPt (-1)) (κ.cutPt 0)) := by
+  have h0 : (κ.truncate hB).parity (leftCell (κ.cutPt (-1)) (κ.cutPt (-1 + 1))) =
+      κ.sideParity (leftCell (κ.cutPt (-1)) (κ.cutPt 0)) := by
     have := κ.truncate_parity hB (hc0.1)
     simpa using this
   have hv0 : κ.leftValue = κ.sideParity (leftCell (κ.cutPt (-1)) (κ.cutPt 0)) := κ.leftValue_eq
@@ -1198,7 +1210,8 @@ theorem cap_diff_const (_hB : κ.Covers B) (w : ClosedWalk)
     | succ n ih =>
       intro h3
       have h3' : B.ymin - 1 + (n : ℤ) + 1 ≤ B.ymax := by push_cast at h3; omega
-      have e : ((B.xmin - 1, B.ymin - 1 + ((n + 1 : ℕ) : ℤ)) : Cell) = Cell.north (B.xmin - 1, B.ymin - 1 + n) :=
+      have e : ((B.xmin - 1, B.ymin - 1 + ((n + 1 : ℕ) : ℤ)) : Cell) =
+          Cell.north (B.xmin - 1, B.ymin - 1 + n) :=
         Prod.ext rfl (by simp [Cell.north]; ring)
       rw [e, hDn _ (by unfold Padded; simp only; omega)
         (by unfold Padded Cell.north; simp only; omega)]
@@ -1478,7 +1491,8 @@ theorem cutPt_translate (k : ℤ) :
     · rw [(κ.translate t).cutPt_core (by omega) (by omega), κ.cutPt_core (by omega) (by omega)]
       show (κ.core.translate t).pt k.toNat = _
       rw [MicroPath.pt_translate _ _ (by have := κ.m_eq; omega)]
-    · rw [(κ.translate t).cutPt_ray1 (by omega), κ.cutPt_ray1 (by omega), translate_X1, translate_y1,
+    · rw [(κ.translate t).cutPt_ray1 (by omega), κ.cutPt_ray1 (by omega), translate_X1,
+        translate_y1,
         hm]
       refine Prod.ext rfl ?_
       show κ.y1 + t 1 + κ.d1.coefficient * (k - κ.m) = κ.y1 + κ.d1.coefficient * (k - κ.m) + t 1
@@ -1607,7 +1621,8 @@ theorem g1_15_reverse :
   · intro p; unfold StrictRight StrictLeft; rw [ho, hp, hv, zmod2_add_one_add_one]
   · intro p; unfold ClosedLeft ClosedRight StrictRight; rw [ho]
     unfold StrictLeft; rw [ho, hp, hv]
-  · intro p; unfold ClosedLeft ClosedRight StrictLeft StrictRight; rw [ho, hp, hv, zmod2_add_one_add_one]
+  · intro p; unfold ClosedLeft ClosedRight StrictLeft StrictRight; rw
+      [ho, hp, hv, zmod2_add_one_add_one]
   · intro c; unfold LeftCell RightCell; rw [hs, hv]
 
 /-- **G1.0, derived incidence.** The open rays `R₀`, `R₁` and the core vertices are pairwise

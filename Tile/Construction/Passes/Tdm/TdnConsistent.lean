@@ -56,12 +56,14 @@ private theorem shifted_shape_positions (w : WordVersion) (p : Bool)
       (Tile.Construction.Passes.Out.OutgoingSource.columnOrigin w.bits.length c.val)
       ((Tile.Construction.Passes.Tdn.StructJ.stationN p (w.bits[c.val]'c.isLt)).map
         (Tile.Construction.Passes.Lift.Lift1J.relabelMove g))).map
-      (fun m => (m.1,Tile.Construction.Passes.Out.OutgoingSource.plainTile turn m.2))).map Prod.fst) =
+      (fun m => (m.1,Tile.Construction.Passes.Out.OutgoingSource.plainTile turn m.2))).map
+          Prod.fst) =
     (Tile.Construction.Passes.Tdn.StructJ.entsN p (w.bits[c.val]'c.isLt)).map
       (fun en => P (sx (32 * (c.val : Int)) en.c)) := by
   simp only [Tile.Construction.Passes.Out.OutgoingSource.shiftMoves,List.map_map,Function.comp_def]
   have hp := congrArg (List.map
-      (Position.translate (Tile.Construction.Passes.Out.OutgoingSource.columnOrigin w.bits.length c.val)))
+      (Position.translate (Tile.Construction.Passes.Out.OutgoingSource.columnOrigin w.bits.length
+          c.val)))
     (relabelled_shape_positions p (w.bits[c.val]'c.isLt) g)
   simp only [List.map_map,Function.comp_def] at hp
   rw [hp]
@@ -226,7 +228,8 @@ theorem tdn_positions_nodup (w : WordVersion)
     (hn : 1 ≤ w.bits.length) :
     (((Tile.Construction.Arm.Passes.passPieces ⟨w,.tdn j p⟩).flatMap
       (fun Q => Q.moves turn)).map Prod.fst).Nodup := by
-  let M : PhysicalTile 3 Tile.Construction.Passes.Lift.Lift1RouteJ.LR → PhysicalTile 3 String := GlueLift.liftTile (Tile.Construction.Passes.Tdn.RouteJ.spellT j p)
+  let M : PhysicalTile 3 Tile.Construction.Passes.Lift.Lift1RouteJ.LR → PhysicalTile 3 String :=
+      GlueLift.liftTile (Tile.Construction.Passes.Tdn.RouteJ.spellT j p)
   have hs :
       (((List.finRange w.bits.length).flatMap
         (fun c => (SourcePiece.tdnStation w j p c).moves turn)).map Prod.fst) =
@@ -255,7 +258,8 @@ theorem tdm_positions_nodup (w : WordVersion)
     (hn : 1 ≤ w.bits.length) :
     (((Tile.Construction.Arm.Passes.passPieces ⟨w,.tdm j mu p⟩).flatMap
       (fun Q => Q.moves turn)).map Prod.fst).Nodup := by
-  let M : PhysicalTile 3 Tile.Construction.Passes.Lift.Lift1RouteJ.LR → PhysicalTile 3 String := GlueLift.liftTile (Tile.Construction.Passes.Out.OutgoingSource.tdmRouteSpell j mu p)
+  let M : PhysicalTile 3 Tile.Construction.Passes.Lift.Lift1RouteJ.LR → PhysicalTile 3 String :=
+      GlueLift.liftTile (Tile.Construction.Passes.Out.OutgoingSource.tdmRouteSpell j mu p)
   have hs :
       (((List.finRange w.bits.length).flatMap
         (fun c => (SourcePiece.tdmStation w j mu p c).moves turn)).map Prod.fst) =

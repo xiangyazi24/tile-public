@@ -21,11 +21,12 @@ public import Tile.Construction.Passes.Delay.StageForced
 /-!
 # The structural DELAY stage in a joint system (J-form)
 
-`Tile.Construction.Passes.Delay.Stage.delay_stage_forced` (`Tile.Construction.Passes.Delay.StageForced.lean:1109`) forces a whole DELAY
-stage in a system whose stock *is* the typed DELAY stock.  This file runs the same stage in an
-arbitrary joint system `U` (for the native world `D.simulator`, `U` over `String` with the frame
-map of the DELAY spelling), as **window runs** (`RRunJ`, uniqueness only inside the window `V`),
-following the J-form pattern of `Tile.Construction.Travel.TdnJ.tdnj_pass_regional` and `Tile.Construction.Passes.Fan.J`:
+`Tile.Construction.Passes.Delay.Stage.delay_stage_forced`
+(`Tile.Construction.Passes.Delay.StageForced.lean:1109`) forces a whole DELAY stage in a system
+whose stock *is* the typed DELAY stock.  This file runs the same stage in an arbitrary joint system
+`U` (for the native world `D.simulator`, `U` over `String` with the frame map of the DELAY
+spelling), as **window runs** (`RRunJ`, uniqueness only inside the window `V`), following the J-form
+pattern of `Tile.Construction.Travel.TdnJ.tdnj_pass_regional` and `Tile.Construction.Passes.Fan.J`:
 
 * §1 the reference system `refDly` (typed DELAY stock, unit glues, temperature one) and the
   receiver law **`DlyCert f U X`**: off the exception faces `X`, the receivers in `U` of a renamed
@@ -39,8 +40,8 @@ following the J-form pattern of `Tile.Construction.Travel.TdnJ.tdnj_pass_regiona
   (`delay_obligations`, `route_obligations`, `continuing_route_ok`, `head_route_ok`,
   `prefix_route_ok`).
 * §3 the four phases of a round (`pass_phaseJ`, `prefix_phaseJ`, `seg_phaseJ`, `head_phaseJ`)
-  and the next cut (`next_cutJ`), ported from `Tile.Construction.Passes.Delay.StageForced` with `Run` replaced by `RRunJ`
-  and the global frontier by the window frontier `Front`.
+  and the next cut (`next_cutJ`), ported from `Tile.Construction.Passes.Delay.StageForced` with
+  `Run` replaced by `RRunJ` and the global frontier by the window frontier `Front`.
 * §4 the last round **stops before the gate** (`last_phaseJ`): the stage's exit is the gate move
   `gateJ`, the only attachment in `V`.  The source `last_forced` places the gate and proves the
   frontier empty (`final_terminal`); in a world where the gate's `zp` face launches the next leg
@@ -75,14 +76,16 @@ noncomputable section
 def unitGlue : GluePhysics Label := ⟨fun _ => 1⟩
 
 /-- A tile of the DELAY stock (the first LU of the initial state). -/
-def refTile : PhysicalTile 3 Label := Tile.Construction.Passes.Delay.Reader.readerTile .D .even initial false .lu
+def refTile : PhysicalTile 3 Label := Tile.Construction.Passes.Delay.Reader.readerTile .D .even
+    initial false .lu
 
 theorem refTile_mem : refTile ∈ delayFamily.stock := by
   apply (Tile.Construction.Passes.Delay.Inventory.mem_delayFamily_stock_iff refTile).mpr
   left
   apply (Tile.Construction.Passes.Delay.Station.mem_stationFamily_stock_iff refTile).mpr
   refine ⟨.D, .even, initial, false, Tile.Construction.Passes.Delay.Reader.readerPos false .lu, ?_⟩
-  simp [Tile.Construction.Passes.Delay.Station.stationPiece, Tile.Construction.Passes.Delay.Station.nativeStationPiece,
+  simp [Tile.Construction.Passes.Delay.Station.stationPiece,
+      Tile.Construction.Passes.Delay.Station.nativeStationPiece,
     Tile.Construction.Passes.Delay.Reader.readerPiece, refTile]
 
 /-- **The DELAY reference system**: the typed DELAY stock (`delayFamily`), every glue of

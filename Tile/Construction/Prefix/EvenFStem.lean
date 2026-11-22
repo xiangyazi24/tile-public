@@ -13,14 +13,14 @@ import Lean.Elab.Tactic
 
 `Stem ℓ`: the character list of `ℓ` begins with a literal `pc` that is prefix-incomparable with
 every station head (`SepC pc`, decided on character lists against `headsC`, the character form
-of `Tile.Construction.Prefix.EvenStationHeads.heads`, `heads_eq`).  Such a label is outside the station namespace
-(`Stem.not_evenNs`), and stems survive appending on the right (`Stem.append`).
+of `Tile.Construction.Prefix.EvenStationHeads.heads`, `heads_eq`).  Such a label is outside the
+station namespace (`Stem.not_evenNs`), and stems survive appending on the right (`Stem.append`).
 
 `qe_stem_lit` closes `Stem "literal"`: it computes (in the elaborator, on the two literals only)
 the shortest prefix of the literal separated from the heads, and emits the decided separation
 of that prefix (shared through an auxiliary lemma when the same prefix recurs).  The structural
-walks of the F components (`Tile.Construction.Prefix.EvenFTrvDelay`, `…Lft`, `…Tdm`, `…Tdn`) are the earlier
-draft's walks `R5StarHeadEvenF*` with this leaf; no family, inventory, state table or tile
+walks of the F components (`Tile.Construction.Prefix.EvenFTrvDelay`, `…Lft`, `…Tdm`, `…Tdn`) are the
+earlier draft's walks `R5StarHeadEvenF*` with this leaf; no family, inventory, state table or tile
 catalogue is inspected by the tactic.
 
 No `sorry`, `axiom` or `native_decide`.
@@ -40,7 +40,8 @@ grammar, `Tile.Construction.Prefix.EvenStationHeads.headsChars`. -/
 def headsC : List (List Char) := Tile.Construction.Prefix.EvenStationHeads.headsChars
 
 /-- The character table is the station head list. -/
-theorem heads_eq : heads = headsC.map String.ofList := Tile.Construction.Prefix.EvenStationHeads.heads_chars
+theorem heads_eq : heads = headsC.map String.ofList :=
+    Tile.Construction.Prefix.EvenStationHeads.heads_chars
 
 /-- A character prefix incomparable with every station head. -/
 def SepC (pc : List Char) : Prop := ∀ q ∈ headsC, ¬ pc <+: q ∧ ¬ q <+: pc

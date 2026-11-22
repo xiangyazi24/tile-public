@@ -18,13 +18,13 @@ separately):
 
 1. **SELECT continuation** of a source selection `sel` (`selectContinuation sel`): the slots of
    the TAKE station after the TAKE slot, the stations of the later columns with the column
-   traces `Tile.Construction.Select.Tail.colTrace sel.exit c`, then the exit's extra and keyed return, all
-   at the TAKE's frame;
+   traces `Tile.Construction.Select.Tail.colTrace sel.exit c`, then the exit's extra and keyed
+   return, all at the TAKE's frame;
 2. **dispatch trunk** of a root `ρ` toward `bay` (`trunkMoves ρ bay`): for every phase
-   `0 … n` the stations with `Tile.Construction.Transport.TrunkTraces.phaseTrace`, the extra and keyed return of
-   `Tile.Construction.Transport.TrunkTraces.phaseExit`; for every FUP pass the stations, the prefix, the segments
-   `0, 1, …, L-1` and the head; the FAN stations, the reset, the FAN head up to the bay fork
-   (`bayForkNat bay + 1` roles) and the bay gate.
+   `0 … n` the stations with `Tile.Construction.Transport.TrunkTraces.phaseTrace`, the extra and
+   keyed return of `Tile.Construction.Transport.TrunkTraces.phaseExit`; for every FUP pass the
+   stations, the prefix, the segments `0, 1, …, L-1` and the head; the FAN stations, the reset, the
+   FAN head up to the bay fork (`bayForkNat bay + 1` roles) and the bay gate.
 
 Every piece is placed by its own frame (`placed`).  `delivery sel bay` is the concatenation
 for the root `sel.root` of the selection.
@@ -35,7 +35,8 @@ set_option autoImplicit false
 namespace Tile.Construction.Intake.DeliveryMoves
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0
 open Tile.Construction.Intake.DeliveryLinks (Move)
 open Tile.Construction.Passes.Out.OutgoingSource (NativeFrame StringMove cbpData cbpStationOrigin)
 open Tile.Construction.Passes.Out.OutgoingSource.Dispatch (Root SourcePiece CbpExit)
@@ -99,9 +100,12 @@ variable (root : Root)
 /-- Phase `phase`: its stations, extra and keyed return. -/
 def phaseMoves (phase : Fin (root.content.n + 1)) : List Move :=
   ((List.finRange (root.phaseWord phase.val).bits.length).flatMap fun c =>
-      pieceMoves (.cbpStation root phase c (Tile.Construction.Transport.TrunkTraces.phaseTrace root phase c))) ++
-    pieceMoves (.cbpExtra root phase (Tile.Construction.Transport.TrunkTraces.phaseExit root phase) rfl) ++
-    pieceMoves (.cbpReturn root phase (Tile.Construction.Transport.TrunkTraces.phaseExit root phase) rfl)
+      pieceMoves (.cbpStation root phase c (Tile.Construction.Transport.TrunkTraces.phaseTrace root
+          phase c))) ++
+    pieceMoves (.cbpExtra root phase (Tile.Construction.Transport.TrunkTraces.phaseExit root phase)
+        rfl) ++
+    pieceMoves (.cbpReturn root phase (Tile.Construction.Transport.TrunkTraces.phaseExit root phase)
+        rfl)
 
 /-- FUP pass `pass`: stations, prefix, segments in source order, head. -/
 def fupMoves (pass : Fin 9) : List Move :=
@@ -132,13 +136,15 @@ end Trunk
 def delivery {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
     {G : (simulator code hcode hseed).State} {alpha : (code.system hcode).State}
     {cert : LineageCertificate code hcode hseed G alpha} {x : Position 2}
-    {u : TileType 2 (GluePort code.Label)} (sel : Tile.Construction.Intake.SourceSelection.SourceSelection cert x u)
+    {u : TileType 2 (GluePort code.Label)}
+        (sel : Tile.Construction.Intake.SourceSelection.SourceSelection cert x u)
     (bay : Fin 3) : List Move :=
   selectContinuation sel ++ trunkMoves sel.root bay
 
 theorem stationRaw_eq_moves (root : Root) (phase : Fin (root.content.n + 1))
     (c : Fin (root.phaseWord phase.val).bits.length) :
-    (SourcePiece.cbpStation root phase c (Tile.Construction.Transport.TrunkTraces.phaseTrace root phase c)).moves =
+    (SourcePiece.cbpStation root phase c (Tile.Construction.Transport.TrunkTraces.phaseTrace root
+        phase c)).moves =
       stationRaw root.side (root.phaseParity phase.val) (root.phaseWord phase.val).bits.length c.val
         (Tile.Construction.Transport.TrunkTraces.phaseTrace root phase c).row := by
   simp only [Tile.Construction.Passes.Out.OutgoingSource.Dispatch.SourcePiece.moves, stationRaw]

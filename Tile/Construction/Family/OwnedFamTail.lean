@@ -12,12 +12,12 @@ import Tile.Construction.Family.OwnedFamNoFork
 /-!
 # The owned law for a source in the tail namespace: family count
 
-`owned_tail_of_parts` is `Tile.Construction.Family.OwnedCore.owned_of_parts` for ANY source `(S, f, σ, Dom, X)`
-with `Presents (HeadIn HTail) f σ Dom X`, `HTail = HOdd ++ HProbe` (odd Q6SER heads and both
-parities of the PROBE heads), with the families proved free of that namespace plugged in.
+`owned_tail_of_parts` is `Tile.Construction.Family.OwnedCore.owned_of_parts` for ANY source `(S, f,
+σ, Dom, X)` with `Presents (HeadIn HTail) f σ Dom X`, `HTail = HOdd ++ HProbe` (odd Q6SER heads and
+both parities of the PROBE heads), with the families proved free of that namespace plugged in.
 A source presenting only `HProbe` (or only `HOdd`) labels presents `HTail`
-(`Tile.Construction.Family.OwnedFamNoFork.presents_mono`).  The `Presents` fact of the tail consumer is not proved
-here.
+(`Tile.Construction.Family.OwnedFamNoFork.presents_mono`).  The `Presents` fact of the tail consumer
+is not proved here.
 
 Open families: 21 → 6 (`drp`, `f`, `q6d`, `q6e`, `race55`, `z10b`).  `race55` is NOT free of
 `HProbe` (`race55_not_free_probe`): its terminal fork reads the PROBE guide fork.  The seam
@@ -31,7 +31,8 @@ set_option autoImplicit false
 
 namespace Tile.Construction.Family.OwnedFamTail
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
   Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace
@@ -57,9 +58,11 @@ theorem sep_mono {p : String} {H H' : List String} (h : Sep p H') (hs : ∀ x �
 /-! ## 2. RACE55 is not free of the PROBE namespace -/
 
 /-- The side-zero terminal fork of parity `o`, a generator of `Race55Source.stringFamily`. -/
-abbrev raceFork : PhysicalTile 3 String := Tile.Construction.Race.Race55Source.stringFamily.gen (0, .fork true)
+abbrev raceFork : PhysicalTile 3 String := Tile.Construction.Race.Race55Source.stringFamily.gen
+    (0, .fork true)
 
 theorem raceFork_guide :
-    raceFork Tile.Construction.Race.Race55Source.xm = some (Tile.Construction.Race.Race55Source.spell (0, .guideFork true)) := rfl
+    raceFork Tile.Construction.Race.Race55Source.xm = some
+        (Tile.Construction.Race.Race55Source.spell (0, .guideFork true)) := rfl
 
 end Tile.Construction.Family.OwnedFamTail

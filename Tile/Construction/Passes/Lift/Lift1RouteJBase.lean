@@ -11,13 +11,15 @@ public import Tile.Construction.Passes.Lift.Lift1JBase
 
 
 /-!
-# The typed LIFT_1 keyed-route generator (sections 1–3, 7, 8 of `Tile.Construction.Passes.Lift.Lift1RouteJ`)
+# The typed LIFT_1 keyed-route generator (sections 1–3, 7, 8 of
+`Tile.Construction.Passes.Lift.Lift1RouteJ`)
 
 The local route labels `LR`, the mirrored source route pieces, their `+7` shear, the sheared
 blocks `TR`/`LoR`/`WR`/`HR`, their annotated entries (`eT`, `eLo`, `eW`, `eH`, `allE`), the
 face grammar `facesOK`, the global route labels `GR` with receiving faces `dirR`, and the
-route reference system.  Split out of `Tile.Construction.Passes.Lift.Lift1RouteJ` (same namespace and names, statements
-verbatim) so that the FUP pass-`0` route checks can read it below the FUP checks.
+route reference system.  Split out of `Tile.Construction.Passes.Lift.Lift1RouteJ` (same namespace
+and names, statements verbatim) so that the FUP pass-`0` route checks can read it below the FUP
+checks.
 -/
 
 set_option autoImplicit false
@@ -160,7 +162,8 @@ theorem headPiece_eq (p : Parity) (k : RouteKey) :
   rw [headPieceR, ← serialPiece_eq]; rfl
 
 theorem tailForkTile_eq (p : Parity) (k : RouteKey) :
-    Tile.Construction.Passes.Lift.Lft1Route.tailForkTile p k = relabel (spellR p k) tailForkTileR := by
+    Tile.Construction.Passes.Lift.Lft1Route.tailForkTile p k =
+        relabel (spellR p k) tailForkTileR := by
   funext e
   simp only [Tile.Construction.Passes.Lift.Lft1Route.tailForkTile, tailForkTileR, relabel]
   split_ifs <;> rfl
@@ -233,7 +236,8 @@ variable (base : LR → String)
 theorem crossedGlue_relabelR (a : MoveR) (up : Bool) :
     Tile.Construction.Passes.Lift.Lft1Shear.crossedGlue (relabelMove (spellWR base) a) up =
       spellWR base (crossedGlueR a up) := by
-  simp only [Tile.Construction.Passes.Lift.Lft1Shear.crossedGlue, crossedGlueR, relabelMove, relabel]
+  simp only [Tile.Construction.Passes.Lift.Lft1Shear.crossedGlue, crossedGlueR, relabelMove,
+      relabel]
   cases a.2 (if up then yp else ym) <;> rfl
 
 theorem beforeBridge_relabelR (a : MoveR) (c : LR) (up : Bool) :
@@ -278,7 +282,8 @@ theorem shearGo_relabelR : ∀ (L : List MoveR) (o sp : MoveR),
         (relabelMove (spellWR base) cur) = crossesDownR o cur := rfl
     have hsh : Tile.Construction.Passes.Lift.Lft1Shear.shifted (relabelMove (spellWR base) cur) =
         relabelMove (spellWR base) (shiftedR cur) := rfl
-    simp only [List.map_cons, Tile.Construction.Passes.Lift.Lft1Shear.shearGo, shearGoR, hup, hdn, hsh,
+    simp only [List.map_cons, Tile.Construction.Passes.Lift.Lft1Shear.shearGo, shearGoR, hup, hdn,
+        hsh,
       crossedGlue_relabelR]
     split_ifs
     · rw [beforeBridge_relabelR, bridgeMoves_relabelR, afterBridge_relabelR,

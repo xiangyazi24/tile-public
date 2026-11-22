@@ -90,7 +90,8 @@ theorem keySpell_injective : Function.Injective keySpell := by
               String.singleton 'o' ++ "rmant" := by
             apply (String.append_right_inj "DLYd").mp
             simpa only [keySpell,String.append_assoc,
-              show "DLYd" ++ (String.singleton 'o' ++ "rmant") = "DLYdormant" from by decide] using h
+              show "DLYd" ++ (String.singleton 'o' ++ "rmant") = "DLYdormant" from by
+                  decide] using h
           exact False.elim (nat_start_ne n _ "rmant" 'o' (by decide) h')
   | dormant =>
       cases b with
@@ -103,7 +104,8 @@ theorem keySpell_injective : Function.Injective keySpell := by
               String.singleton 'o' ++ "rmant" := by
             apply (String.append_right_inj "DLYd").mp
             simpa only [keySpell,String.append_assoc,
-              show "DLYd" ++ (String.singleton 'o' ++ "rmant") = "DLYdormant" from by decide] using h.symm
+              show "DLYd" ++ (String.singleton 'o' ++ "rmant") = "DLYdormant" from by
+                  decide] using h.symm
           exact False.elim (nat_start_ne m _ "rmant" 'o' (by decide) h')
       | dormant => rfl
 

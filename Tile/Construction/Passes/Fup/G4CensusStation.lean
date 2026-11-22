@@ -31,28 +31,30 @@ import all Init.GetElem
 /-!
 # G4 census, all LIFT_1 station families at once
 
-The pilot (`Tile.Construction.Passes.Fup.G4CensusReturn`) settled the method on the hardest family.  Here the same method gives
-the census of **every non-shear label family** of the sheared station `stationL p b b` in one statement
-per station shape:
+The pilot (`Tile.Construction.Passes.Fup.G4CensusReturn`) settled the method on the hardest family.
+Here the same method gives the census of **every non-shear label family** of the sheared station
+`stationL p b b` in one statement per station shape:
 
   `isShear l = false → (Occ l (stationL p b b) ↔ l ∈ stationLabs p b)`
 
 where `stationLabs p b` is written from the piece definitions, family by family:
 
-* reader (`readerTileL`): `lo false 3`, `ln 0`, `ln 1`, `bi`, `cp`, `branch _`, `q b`, `d b`, `sa b`;
+* reader (`readerTileL`): `lo false 3`, `ln 0`, `ln 1`, `bi`, `cp`, `branch _`, `q b`, `d b`, `sa
+  b`;
 * store (`nativeStorePieceL`): `store saSb`, `store sbSc` (odd: `store saSa2`), `northPath n` for
   `n ≤ K` except the shear index `H` (`K = 17, H = 13` for bit `0`; `K = 11, H = 9` for bit `1`: the
   label `northPath (K + 1)` at the store row is replaced by `bridge 0 _`, `changedStoreTileL`), the
-  terminal (even: `evenJog 0 1`, `evenDrop 0 1`; odd: `oddRepair 0..4`), `returnPath 0`, `bridge 0 _`;
-* return path (`nativeReturnPathL`): `returnPath n`, `n < N` except the bridge and shear holes (G4-a),
-  `bridge 1 _`, `lo true 0`;
+  terminal (even: `evenJog 0 1`, `evenDrop 0 1`; odd: `oddRepair 0..4`), `returnPath 0`, `bridge 0
+  _`;
+* return path (`nativeReturnPathL`): `returnPath n`, `n < N` except the bridge and shear holes
+  (G4-a), `bridge 1 _`, `lo true 0`;
 * lo tail (`loPieceL`, `changedLoTileL`): even `lo true 0 1 2`, odd `lo true 0`, `guide entrance`;
 * guide (`guidePieceL`): `guide entrance`, `guide (edge i)` for `i < 62`, `guide fork`;
 * fork (`forkTileL`): `guide fork`, `lo true 3`, `reset`.
 
-The shear itself is symbolic (`shear_occ`, from the pilot).  What is evaluated is the station's pieces,
-each parameter-free: one `censusCheck` per station shape.  `#eval` lines (`G4LABS`) print the label lists
-for diagnosis.  Plain file, not imported by `Tile`.
+The shear itself is symbolic (`shear_occ`, from the pilot).  What is evaluated is the station's
+pieces, each parameter-free: one `censusCheck` per station shape.  `#eval` lines (`G4LABS`) print
+the label lists for diagnosis.  Plain file, not imported by `Tile`.
 -/
 
 set_option autoImplicit false
@@ -90,7 +92,8 @@ def northShear (b : Bool) : ℕ := if b then 9 else 13
 
 def storeLabs (p : Parity) (b : Bool) : List LL :=
   [.store .saSb, .store .sbSc] ++ (if p = .odd then [.store .saSa2] else []) ++
-    ((List.range (northTop b + 1)).filter (fun n => n != northShear b)).map (fun n => LL.northPath n) ++
+    ((List.range (northTop b + 1)).filter (fun n => n != northShear b)).map
+        (fun n => LL.northPath n) ++
     (if p = .odd then (List.range 5).map (fun n => LL.oddRepair n)
       else [.evenJog 0, .evenJog 1, .evenDrop 0, .evenDrop 1]) ++
     [.returnPath 0, .bridge 0 false, .bridge 0 true]
@@ -105,7 +108,8 @@ def returnShearHole (p : Parity) (b : Bool) : ℕ :=
 
 def returnLabs (p : Parity) (b : Bool) : List LL :=
   ((List.range (returnCount p b)).filter
-      (fun n => n != returnBridgeHole p b && n != returnShearHole p b)).map (fun n => LL.returnPath n) ++
+      (fun n => n != returnBridgeHole p b && n != returnShearHole p b)).map
+          (fun n => LL.returnPath n) ++
     [.bridge 1 false, .bridge 1 true, .lo true 0]
 
 def loLabs (p : Parity) : List LL :=

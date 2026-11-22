@@ -15,8 +15,8 @@ public import Tile.ATAM.QuarterTurn
 
 Generic tools for the R5 macroseed (`.tilecc/rebuild/P13-SEED-PLAN.md` §c.3): the whole
 seed is a list of pieces (the `SEEDC`, the trunk, and per side a lane and a
-`Tile.Construction.Seed.Columns` residue branch), each built in the side-`S` frame over natural-number
-labels and then moved into place by a quarter turn, a translation and a label map.
+`Tile.Construction.Seed.Columns` residue branch), each built in the side-`S` frame over
+natural-number labels and then moved into place by a quarter turn, a translation and a label map.
 Nothing here is specific to R5.
 
 * `raw_isSub_of_subset`: a piece whose cells are all listed in a position-injective

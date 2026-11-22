@@ -18,18 +18,28 @@ and occurrence map `toB`. -/
 set_option autoImplicit false
 namespace Tile.Construction.Tower.PullbackMaterials
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource Tile.Construction.Prefix.DecoderWitness
-open Tile.Construction.Tower.BindingReindex Tile.Construction.Tower.DecorationReindex Tile.Construction.Tower.RecordReindex
-open Tile.Construction.Tower.RecipeReindex Tile.Construction.Tower.HseKeptMaterials Tile.Construction.Tower.PullbackAncestry SourceMaterial
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource
+open Tile.Construction.Prefix.DecoderWitness
+open Tile.Construction.Tower.BindingReindex Tile.Construction.Tower.DecorationReindex
+open Tile.Construction.Tower.RecordReindex
+open Tile.Construction.Tower.RecipeReindex Tile.Construction.Tower.HseKeptMaterials
+open Tile.Construction.Tower.PullbackAncestry SourceMaterial
 open Classical
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
@@ -57,7 +67,8 @@ def registeredG (y : B.NonseedOccurrence) {entry : (src y).Q.history.NonseedOccu
   earlier := by
     rw [(src y).toB_rank (good_registered src y hentry r),(src y).toB_rank hentry]
     exact (src y).hlt _ _ (good_registered src y hentry r) hentry r.earlier
-  decoration := Tile.Construction.Tower.HseKeptAncestry.castDecoration (by rw [← hs,owner_reindex]) ho
+  decoration := Tile.Construction.Tower.HseKeptAncestry.castDecoration (by rw [← hs,owner_reindex])
+      ho
     (decoration_reindex (src y).hlook (src y).hlt hentry ((src y).toB_rank hentry)
       r.decoration ((src y).decoration_good hentry r.decoration))
 
@@ -196,7 +207,8 @@ theorem entryMaterialG_rel (y : B.NonseedOccurrence) {T : Stage code}
 theorem material_rel (y : B.NonseedOccurrence) (T : Stage code)
     (hT : stage ((src y).Q.ancestry.registration (src y).x).source = some T) (T' : Stage code)
     (hT' : stage ((ancG src coh).registration y).source = some T') :
-    CertificateTransport.Material (src y).rk (src y).toB ((src y).Q.materials.material (src y).x T hT)
+    CertificateTransport.Material (src y).rk (src y).toB
+        ((src y).Q.materials.material (src y).x T hT)
       ((materialsG src coh).material y T' hT') := by
   change CertificateTransport.Material _ _ _ (castStage _ _)
   rw [material_castStage]

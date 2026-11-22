@@ -21,15 +21,18 @@ open Tile.Construction.Travel.AdjacentConsistent (trvCells)
 low coordinates. Widths, columns, words and pass indices remain symbolic. -/
 private theorem station_low_checked (p b : Bool) :
     ((Tile.Construction.Passes.Tdn.StructJ.entsN p b).filter (fun e => decide (e.c.2.1 ≤ 8))).all
-      (fun e => decide (e.c ∈ (Tile.Construction.Travel.J.entsT (Tile.Construction.Passes.Tdn.StructJ.par p) b b).map Ent.c)) = true := by
+      (fun e => decide (e.c ∈ (Tile.Construction.Travel.J.entsT
+          (Tile.Construction.Passes.Tdn.StructJ.par p) b b).map Ent.c)) = true := by
   cases p <;> cases b <;> decide
 
 /-- The original negative station has an unchanged unsheared position
 below the outer and north bridge bands. This identifies positions only. -/
 theorem negative_station_low_unsheared (p b : Bool) (e : Ent)
     (he : e ∈ Tile.Construction.Passes.Tdn.StructJ.entsN p b) (hy : e.c.2.1 ≤ 8) :
-    e.c ∈ (Tile.Construction.Travel.J.entsT (Tile.Construction.Passes.Tdn.StructJ.par p) b b).map Ent.c := by
-  have hm : e ∈ (Tile.Construction.Passes.Tdn.StructJ.entsN p b).filter (fun e => decide (e.c.2.1 ≤ 8)) :=
+    e.c ∈ (Tile.Construction.Travel.J.entsT (Tile.Construction.Passes.Tdn.StructJ.par p) b b).map
+        Ent.c := by
+  have hm : e ∈ (Tile.Construction.Passes.Tdn.StructJ.entsN p b).filter
+      (fun e => decide (e.c.2.1 ≤ 8)) :=
     List.mem_filter.mpr ⟨he,by simpa only [decide_eq_true_eq] using hy⟩
   exact of_decide_eq_true (List.all_eq_true.mp (station_low_checked p b) e hm)
 
@@ -59,7 +62,8 @@ private theorem low_member {xs : List Pt} {q : Pt} {F : Pt → Prop} [DecidableP
 private theorem offset_eq (q : Pt) (k : Nat) :
     q + Tile.Construction.Passes.Tdn.RouteJ.sh32 k = (q + (-31,0,0)) + sh (k+1) := by
   apply Prod.ext
-  · simp only [Tile.Construction.Passes.Tdn.RouteJ.sh32,sh,Prod.fst_add,Prod.fst,Nat.cast_add,Nat.cast_one]
+  · simp only [Tile.Construction.Passes.Tdn.RouteJ.sh32,sh,Prod.fst_add,Prod.fst,Nat.cast_add,
+      Nat.cast_one]
     ring
   · apply Prod.ext <;> simp [Tile.Construction.Passes.Tdn.RouteJ.sh32,sh]
 
@@ -83,7 +87,8 @@ theorem negative_cells_low_unsheared (L : Nat) (hL : 2 ≤ L) (q : Pt)
   have hlen : L-1+1=L := by omega
   unfold Tile.Construction.Passes.Tdn.RouteJ.cellsR at hq
   simp only [List.mem_append,List.mem_map,List.mem_flatMap,List.mem_reverse,List.mem_range] at hq
-  change q ∈ headCell (L-1) :: Tile.Construction.Passes.Out.LiftConsistent.BtermStations.bodyCells (L-1)
+  change q ∈ headCell (L-1) :: Tile.Construction.Passes.Out.LiftConsistent.BtermStations.bodyCells
+      (L-1)
   simp only [List.mem_cons,Tile.Construction.Passes.Out.LiftConsistent.BtermStations.bodyCells,hlen,
     List.mem_append,List.mem_map]
   rcases hq with ⟨a,ha,rfl⟩ | ⟨i,hi,⟨a,ha,rfl⟩⟩ | ⟨a,ha,rfl⟩
@@ -120,7 +125,8 @@ theorem negative_cells_low_unsheared (L : Nat) (hL : 2 ≤ L) (q : Pt)
 retained until projecting its position. No new source-key premise is used. -/
 theorem negative_route_low_unsheared (L : Nat) (hL : 2 ≤ L)
     {Label : Type} [DecidableEq Label]
-    (M : Tile.Checker.FiniteSingletonTrace.PhysicalTile 3 Tile.Construction.Passes.Lift.Lift1RouteJ.LR →
+    (M : Tile.Checker.FiniteSingletonTrace.PhysicalTile 3
+        Tile.Construction.Passes.Lift.Lift1RouteJ.LR →
       Tile.Checker.FiniteSingletonTrace.PhysicalTile 3 Label)
     (a : Tile.Checker.FiniteSingletonTrace.PhysicalMove 3 Label)
     (ha : a ∈ Tile.Construction.Passes.Tdn.RouteJ.routeBody M L) (hy : a.1 1 ≤ 8) :
@@ -148,7 +154,8 @@ open Tile.Construction.Travel.AdjacentConsistent (up17)
 actual read bit and column; the route branch retains the emitted width. -/
 private def LowGeometry (w : WordVersion) (p : Bool) (q : Position 3) : Prop :=
   (∃ (c : Fin w.bits.length) (e : Ent),
-    e ∈ Tile.Construction.Travel.J.entsT (Tile.Construction.Passes.Tdn.StructJ.par p) w.bits[c.val] w.bits[c.val] ∧
+    e ∈ Tile.Construction.Travel.J.entsT (Tile.Construction.Passes.Tdn.StructJ.par p) w.bits[c.val]
+        w.bits[c.val] ∧
     Tile.Construction.Passes.Lift.Lift1J.P3 q = sx (32*(c.val:Int)) e.c) ∨
   Tile.Construction.Passes.Lift.Lift1J.P3 q ∈ trvCells (w.bits.length-1)
 
@@ -167,7 +174,8 @@ private theorem tdn_low_geometry (w : WordVersion) (j : Tile.Construction.Passes
     (ha : a ∈ (Tile.Construction.Arm.Passes.passPieces ⟨w,.tdn j p⟩).flatMap
       (fun P => P.moves turn)) (hy : a.1 1 ≤ 8) : LowGeometry w p a.1 := by
   obtain ⟨piece,hpiece,ham⟩ := List.mem_flatMap.mp ha
-  simp only [Tile.Construction.Arm.Passes.passPieces,List.mem_append,List.mem_map,List.mem_singleton] at hpiece
+  simp only [Tile.Construction.Arm.Passes.passPieces,List.mem_append,List.mem_map,
+      List.mem_singleton] at hpiece
   rcases hpiece with ⟨c,_,rfl⟩ | rfl
   · have hp := List.mem_map_of_mem (f := Prod.fst) ham
     rw [Tile.Construction.Passes.Tdm.TdnConsistent.tdnStation_positions] at hp
@@ -181,7 +189,8 @@ private theorem tdm_low_geometry (w : WordVersion) (j : Tile.Construction.Passes
     (ha : a ∈ (Tile.Construction.Arm.Passes.passPieces ⟨w,.tdm j mode p⟩).flatMap
       (fun P => P.moves turn)) (hy : a.1 1 ≤ 8) : LowGeometry w p a.1 := by
   obtain ⟨piece,hpiece,ham⟩ := List.mem_flatMap.mp ha
-  simp only [Tile.Construction.Arm.Passes.passPieces,List.mem_append,List.mem_map,List.mem_singleton] at hpiece
+  simp only [Tile.Construction.Arm.Passes.passPieces,List.mem_append,List.mem_map,
+      List.mem_singleton] at hpiece
   rcases hpiece with ⟨c,_,rfl⟩ | rfl
   · have hp := List.mem_map_of_mem (f := Prod.fst) ham
     rw [Tile.Construction.Passes.Tdm.TdnConsistent.tdmStation_positions] at hp
@@ -194,7 +203,8 @@ private def TravelGeometry (w : WordVersion) (p : Parity)
     (mode : Tile.Construction.Travel.TrvKey.Mode) (q : Position 3) : Prop :=
   (∃ (c : Fin w.bits.length) (e : Ent),
     e ∈ Tile.Construction.Travel.J.entsT p w.bits[c.val]
-      (Tile.Construction.Travel.TrvControl.written (Engine.stateAt (.travel mode) w.bits c.val) w.bits[c.val]) ∧
+      (Tile.Construction.Travel.TrvControl.written (Engine.stateAt (.travel mode) w.bits c.val)
+          w.bits[c.val]) ∧
     Tile.Construction.Passes.Lift.Lift1J.P3 q = sx (32*(c.val:Int)) e.c) ∨
   Tile.Construction.Passes.Lift.Lift1J.P3 q ∈ trvCells (w.bits.length-1)
 
@@ -213,15 +223,18 @@ private theorem travel_geometry (w : WordVersion) (p : Parity)
     obtain ⟨e,he,heq⟩ := List.mem_map.mp hp
     exact ⟨Or.inl ⟨c,e,he,by rw [←heq]; rfl⟩,
       (Tile.Construction.Transport.PieceBoxStations.travelStation_box w p mode c turn ham).2.2.2.1⟩
-  · by_cases hex : ∃ key, Tile.Construction.Travel.TrvControl.finalKey (Engine.finalState (.travel mode) w.bits) =
+  · by_cases hex : ∃ key, Tile.Construction.Travel.TrvControl.finalKey
+      (Engine.finalState (.travel mode) w.bits) =
         some (.live key)
     · rw [dif_pos hex] at hpiece
       have hpiece' := List.mem_singleton.mp hpiece
       subst piece
       refine ⟨Or.inr ?_,?_⟩
-      · rw [←Tile.Construction.Travel.AdjacentConsistent.travel_route_cells w p mode hex.choose hex.choose_spec turn]
+      · rw [←Tile.Construction.Travel.AdjacentConsistent.travel_route_cells w p mode hex.choose
+          hex.choose_spec turn]
         exact List.mem_map_of_mem ham
-      · exact (Tile.Construction.Transport.PieceBoxRoutes.travelRoute_box w p mode hex.choose hex.choose_spec
+      · exact (Tile.Construction.Transport.PieceBoxRoutes.travelRoute_box w p mode hex.choose
+          hex.choose_spec
           (by omega) turn ham).2.2.2.1
     · rw [dif_neg hex] at hpiece
       cases hpiece
@@ -242,9 +255,11 @@ private theorem travel_negative_local_ne (w w' : WordVersion) (p : Parity)
   have hlen : w'.bits.length=w.bits.length := by
     rw [hbits,Tile.Construction.Passes.Delay.Generation.output_length]
   intro he
-  have hpt : Tile.Construction.Passes.Lift.Lift1J.P3 a.1 = up17 (Tile.Construction.Passes.Lift.Lift1J.P3 b.1) := by
+  have hpt : Tile.Construction.Passes.Lift.Lift1J.P3 a.1 =
+      up17 (Tile.Construction.Passes.Lift.Lift1J.P3 b.1) := by
     have hh := congrArg Tile.Construction.Passes.Lift.Lift1J.P3 he
-    simpa [Tile.Construction.Passes.Lift.Lift1J.P3,Tile.Checker.TreeStock.pos,Pi.add_apply,up17] using hh
+    simpa [Tile.Construction.Passes.Lift.Lift1J.P3,Tile.Checker.TreeStock.pos,Pi.add_apply,up17]
+        using hh
   have hby : b.1 1 ≤ 8 := by
     have hh := congrFun he (1:Fin 3)
     change a.1 1 = 17+b.1 1 at hh
@@ -254,14 +269,18 @@ private theorem travel_negative_local_ne (w w' : WordVersion) (p : Parity)
   rcases hga with ⟨c,x,hx,hax⟩ | haR
   · rcases hgb with ⟨d,z,hz,hbz⟩ | hbR
     · have hc : c.val=d.val → w'.bits[d.val] =
-          Tile.Construction.Travel.TrvControl.written (Engine.stateAt (.travel mode) w.bits c.val) w.bits[c.val] := by
+          Tile.Construction.Travel.TrvControl.written (Engine.stateAt (.travel mode) w.bits c.val)
+              w.bits[c.val] := by
         intro hcd
-        simpa only [hbits,←hcd] using Tile.Construction.Travel.AdjacentConsistent.travel_output_get w.bits mode c.val c.isLt
+        simpa only [hbits,←hcd] using Tile.Construction.Travel.AdjacentConsistent.travel_output_get
+            w.bits mode c.val c.isLt
       rw [hax,hbz] at hpt
-      exact Tile.Construction.Travel.AdjacentConsistent.station_pair_positions_ne p _ _ _ _ x z hx hz _ _ hc hpt
+      exact Tile.Construction.Travel.AdjacentConsistent.station_pair_positions_ne p _ _ _ _ x z hx
+          hz _ _ hc hpt
     · rw [hlen] at hbR
       rw [hax] at hpt
-      exact Tile.Construction.Travel.AdjacentConsistent.travel_SR _ hL p _ _ c.val c.isLt x hx _ hbR hpt
+      exact Tile.Construction.Travel.AdjacentConsistent.travel_SR _ hL p _ _ c.val c.isLt x hx _ hbR
+          hpt
   · rcases hgb with ⟨d,z,hz,hbz⟩ | hbR
     · rw [hbz] at hpt
       exact Tile.Construction.Travel.AdjacentConsistent.travel_RS _ hL p.flip _ _ d.val
@@ -272,7 +291,8 @@ private theorem travel_negative_local_ne (w w' : WordVersion) (p : Parity)
 /-- Full original TRAVEL to original TDN source comparison. The actual
 next bit list suffices; no identification of WordVersion metadata occurs. -/
 theorem travel_tdn_bits_local_ne (w w' : WordVersion) (p : Parity)
-    (mode : Tile.Construction.Travel.TrvKey.Mode) (j : Tile.Construction.Passes.Tdn.Core.Pass) (turn : Fin 4)
+    (mode : Tile.Construction.Travel.TrvKey.Mode) (j : Tile.Construction.Passes.Tdn.Core.Pass)
+        (turn : Fin 4)
     (hL : 2 ≤ w.bits.length) (hbits : w'.bits=Engine.output (.travel mode) w.bits)
     (a b : StringMove)
     (ha : a ∈ (Tile.Construction.Arm.Passes.travelPieces w p mode).flatMap (fun P => P.moves turn))
@@ -285,7 +305,8 @@ theorem travel_tdn_bits_local_ne (w w' : WordVersion) (p : Parity)
 /-- The same full-source result for TDM, retaining its actual mode/pass
 and spelled routeBody. Entry shift is +17 in y and zero in z. -/
 theorem travel_tdm_bits_local_ne (w w' : WordVersion) (p : Parity)
-    (mode : Tile.Construction.Travel.TrvKey.Mode) (j : Tile.Construction.Passes.Tdm.Core.Pass) (mu : Bool) (turn : Fin 4)
+    (mode : Tile.Construction.Travel.TrvKey.Mode) (j : Tile.Construction.Passes.Tdm.Core.Pass)
+        (mu : Bool) (turn : Fin 4)
     (hL : 2 ≤ w.bits.length) (hbits : w'.bits=Engine.output (.travel mode) w.bits)
     (a b : StringMove)
     (ha : a ∈ (Tile.Construction.Arm.Passes.travelPieces w p mode).flatMap (fun P => P.moves turn))
@@ -314,10 +335,14 @@ theorem copy_station_high_unshift (p : Parity) (b : Bool) (e : Ent)
   exact of_decide_eq_true (List.all_eq_true.mp (positive_station_high_checked p b) e
     (List.mem_filter.mpr ⟨he,by simpa only [decide_eq_true_eq] using hy⟩))
 
-private def positiveTail : List Pt := Tile.Construction.Passes.Lift.Lift1RouteJ.TR.map Tile.Construction.Passes.Lift.PaintLiftGeom.cellOf
+private def positiveTail : List Pt := Tile.Construction.Passes.Lift.Lift1RouteJ.TR.map
+    Tile.Construction.Passes.Lift.PaintLiftGeom.cellOf
 private def positiveSegment (first : Bool) : List Pt :=
-  (Tile.Construction.Passes.Lift.Lift1RouteJ.LoR first ++ Tile.Construction.Passes.Lift.Lift1RouteJ.WR).map Tile.Construction.Passes.Lift.PaintLiftGeom.cellOf
-private def positiveHead : List Pt := Tile.Construction.Passes.Lift.Lift1RouteJ.HR.map Tile.Construction.Passes.Lift.PaintLiftGeom.cellOf
+  (Tile.Construction.Passes.Lift.Lift1RouteJ.LoR
+      first ++ Tile.Construction.Passes.Lift.Lift1RouteJ.WR).map
+      Tile.Construction.Passes.Lift.PaintLiftGeom.cellOf
+private def positiveHead : List Pt := Tile.Construction.Passes.Lift.Lift1RouteJ.HR.map
+    Tile.Construction.Passes.Lift.PaintLiftGeom.cellOf
 
 private theorem positive_tail_below :
     positiveTail.all (fun q => decide (q.2.1 < 16)) = true := by decide
@@ -340,7 +365,8 @@ private theorem high_member {xs : List Pt} {q : Pt} {F : Pt → Prop} [Decidable
     (List.mem_filter.mpr ⟨hq,by simpa only [decide_eq_true_eq] using hy⟩))
 
 private theorem positive_route_cells (L : Nat) :
-    (Tile.Construction.Passes.Lift.Lift1RouteJ.routeR L).map Tile.Construction.Passes.Lift.PaintLiftGeom.cellOf =
+    (Tile.Construction.Passes.Lift.Lift1RouteJ.routeR L).map
+        Tile.Construction.Passes.Lift.PaintLiftGeom.cellOf =
       positiveTail.map (sx (32*(L:Int)-32)) ++
       (List.range L).reverse.flatMap (fun i =>
         (positiveSegment (decide (i+1=L))).map (sx (32*(i:Int)))) ++ positiveHead := by
@@ -356,12 +382,14 @@ private theorem positive_offset (q : Pt) (k : Nat) :
 /-- The high band of the actual emitted positive route. Symbolic
 segment repetitions are preserved, and HR contains no next-pass LU. -/
 theorem copy_route_high_unshift (L : Nat) (hL : 2 ≤ L) (q : Pt)
-    (hq : q ∈ (Tile.Construction.Passes.Lift.Lift1RouteJ.routeR L).map Tile.Construction.Passes.Lift.PaintLiftGeom.cellOf)
+    (hq : q ∈ (Tile.Construction.Passes.Lift.Lift1RouteJ.routeR L).map
+        Tile.Construction.Passes.Lift.PaintLiftGeom.cellOf)
     (hy : 16 ≤ q.2.1) : un7 q ∈ trvCells (L-1) := by
   have hlen : L-1+1=L := by omega
   rw [positive_route_cells] at hq
   simp only [List.mem_append,List.mem_flatMap,List.mem_map,List.mem_reverse,List.mem_range] at hq
-  change un7 q ∈ headCell (L-1) :: Tile.Construction.Passes.Out.LiftConsistent.BtermStations.bodyCells (L-1)
+  change un7 q ∈ headCell (L-1) ::
+      Tile.Construction.Passes.Out.LiftConsistent.BtermStations.bodyCells (L-1)
   simp only [List.mem_cons,Tile.Construction.Passes.Out.LiftConsistent.BtermStations.bodyCells,hlen,
     List.mem_append,List.mem_map]
   rcases hq with (⟨a,ha,rfl⟩ | ⟨i,hi,⟨a,ha,rfl⟩⟩) | ha
@@ -388,16 +416,19 @@ theorem copy_route_high_unshift (L : Nat) (hL : 2 ≤ L) (q : Pt)
 the general stations membership theorem deliberately forgets this data. -/
 private theorem copy_stations_member (p : Parity) :
     ∀ (bits : List Bool) (i : Nat) (q : Pt),
-      q ∈ Tile.Construction.Chain.LiftOutBox.stations (Tile.Construction.Chain.LiftOutBox.liftSt (Tile.Construction.Passes.Lift.PaintLiftGeom.tabOdd p))
+      q ∈ Tile.Construction.Chain.LiftOutBox.stations (Tile.Construction.Chain.LiftOutBox.liftSt
+          (Tile.Construction.Passes.Lift.PaintLiftGeom.tabOdd p))
         i (bits.map (fun b => (b,b))) →
-      ∃ (c : Fin bits.length) (e : Ent), e ∈ Tile.Construction.Passes.Lift.Lift1J.ents p bits[c.val] bits[c.val] ∧
+      ∃ (c : Fin bits.length) (e : Ent), e ∈ Tile.Construction.Passes.Lift.Lift1J.ents p bits[c.val]
+          bits[c.val] ∧
         q = sx (32*((i+c.val:Nat):Int)) e.c := by
   intro bits
   induction bits with
   | nil => intro i q hq; simp [Tile.Construction.Chain.LiftOutBox.stations] at hq
   | cons b bits ih =>
     intro i q hq
-    simp only [List.map_cons,Tile.Construction.Chain.LiftOutBox.stations,List.mem_append,List.mem_map] at hq
+    simp only [List.map_cons,Tile.Construction.Chain.LiftOutBox.stations,List.mem_append,
+        List.mem_map] at hq
     rcases hq with ⟨u,hu,rfl⟩ | hq
     · rw [Tile.Construction.Passes.Lift.CopyConsistent.station_template] at hu
       obtain ⟨e,he,rfl⟩ := List.mem_map.mp hu
@@ -411,16 +442,21 @@ private theorem copy_stations_member (p : Parity) :
 /-- Actual full COPY source membership, projected after undoing only
 its outer high-band shear. The original row bit and column remain indexed. -/
 private theorem copy_high_geometry (w : WordVersion) (p : Parity)
-    (j : Tile.Construction.Passes.Lift.CopyFamily.Pass) (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode) (turn : Fin 4)
+    (j : Tile.Construction.Passes.Lift.CopyFamily.Pass)
+        (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode) (turn : Fin 4)
     (hL : 2 ≤ w.bits.length) (a : StringMove)
     (ha : a ∈ (SourcePiece.copy w p j mu).moves turn) (hy : 16 ≤ a.1 1) :
-    (∃ (c : Fin w.bits.length) (e : Ent), e ∈ Tile.Construction.Travel.J.entsT p w.bits[c.val] w.bits[c.val] ∧
+    (∃ (c : Fin w.bits.length) (e : Ent), e ∈ Tile.Construction.Travel.J.entsT p w.bits[c.val]
+        w.bits[c.val] ∧
       un7 (Tile.Construction.Passes.Lift.Lift1J.P3 a.1)=sx (32*(c.val:Int)) e.c) ∨
     un7 (Tile.Construction.Passes.Lift.Lift1J.P3 a.1) ∈ trvCells (w.bits.length-1) := by
   have hw : w.bits ≠ [] := by intro he; rw [he] at hL; simp at hL
-  have hp := List.mem_map_of_mem (f := fun a : StringMove => Tile.Construction.Passes.Lift.Lift1J.P3 a.1) ha
+  have hp := List.mem_map_of_mem (f := fun a : StringMove =>
+      Tile.Construction.Passes.Lift.Lift1J.P3 a.1) ha
   simp only [SourcePiece.moves,List.map_map,Function.comp_def] at hp
-  change Tile.Construction.Passes.Lift.Lift1J.P3 a.1 ∈ (Tile.Construction.Passes.Lift.CopyFamily.shearedPass p j mu w.bits).map Tile.Construction.Passes.Lift.PaintLiftGeom.cellOf at hp
+  change Tile.Construction.Passes.Lift.Lift1J.P3 a.1 ∈
+      (Tile.Construction.Passes.Lift.CopyFamily.shearedPass p j mu w.bits).map
+      Tile.Construction.Passes.Lift.PaintLiftGeom.cellOf at hp
   rw [Tile.Construction.Passes.Lift.PaintLiftGeom.copy_pass_cells p j mu w.bits hw] at hp
   simp only [Tile.Construction.Chain.LiftOutBox.liftPass,List.length_map,List.mem_append] at hp
   rcases hp with hs | hr
@@ -435,7 +471,8 @@ private theorem copy_high_geometry (w : WordVersion) (p : Parity)
     rw [heq,un7_sx,←hze]
     simp only [Nat.zero_add]
   · right
-    rw [←Tile.Construction.Passes.Lift.PaintLiftGeom.route_cells (Tile.Construction.Passes.Lift.PaintLiftGeom.tabOdd p) w.bits.length (by omega)] at hr
+    rw [←Tile.Construction.Passes.Lift.PaintLiftGeom.route_cells
+        (Tile.Construction.Passes.Lift.PaintLiftGeom.tabOdd p) w.bits.length (by omega)] at hr
     exact copy_route_high_unshift _ hL _ hr hy
 
 
@@ -448,12 +485,14 @@ private theorem travel_y_lower (w : WordVersion) (p : Parity)
   simp only [Tile.Construction.Arm.Passes.travelPieces,List.mem_append,List.mem_map] at hpiece
   rcases hpiece with ⟨c,_,rfl⟩ | hpiece
   · exact (Tile.Construction.Transport.PieceBoxStations.travelStation_box w p mode c turn ham).2.2.1
-  · by_cases hex : ∃ key, Tile.Construction.Travel.TrvControl.finalKey (Engine.finalState (.travel mode) w.bits) =
+  · by_cases hex : ∃ key, Tile.Construction.Travel.TrvControl.finalKey
+      (Engine.finalState (.travel mode) w.bits) =
         some (.live key)
     · rw [dif_pos hex] at hpiece
       have hpiece' := List.mem_singleton.mp hpiece
       subst piece
-      exact (Tile.Construction.Transport.PieceBoxRoutes.travelRoute_box w p mode hex.choose hex.choose_spec
+      exact (Tile.Construction.Transport.PieceBoxRoutes.travelRoute_box w p mode hex.choose
+          hex.choose_spec
         (by omega) turn ham).2.2.1
     · rw [dif_neg hex] at hpiece
       cases hpiece
@@ -464,7 +503,8 @@ theorem copy1_travel_bits_local_ne (w w' : WordVersion) (p : Parity)
     (mode' : Tile.Construction.Travel.TrvKey.Mode) (turn : Fin 4) (hL : 2 ≤ w.bits.length)
     (hbits : w'.bits=w.bits) (a b : StringMove)
     (ha : a ∈ (SourcePiece.copy w p 1 false).moves turn)
-    (hb : b ∈ (Tile.Construction.Arm.Passes.travelPieces w' p.flip mode').flatMap (fun P => P.moves turn)) :
+    (hb : b ∈ (Tile.Construction.Arm.Passes.travelPieces w' p.flip mode').flatMap
+        (fun P => P.moves turn)) :
     a.1 ≠ Tile.Checker.TreeStock.pos 0 17 7+b.1 := by
   have hL' : 2 ≤ w'.bits.length := by rw [hbits]; exact hL
   have hby := travel_y_lower w' p.flip mode' turn hL' b hb
@@ -473,9 +513,11 @@ theorem copy1_travel_bits_local_ne (w w' : WordVersion) (p : Parity)
     have hy := congrFun he (1:Fin 3)
     change a.1 1=17+b.1 1 at hy
     omega
-  have hpt : un7 (Tile.Construction.Passes.Lift.Lift1J.P3 a.1)=up17 (Tile.Construction.Passes.Lift.Lift1J.P3 b.1) := by
+  have hpt : un7 (Tile.Construction.Passes.Lift.Lift1J.P3 a.1)=up17
+      (Tile.Construction.Passes.Lift.Lift1J.P3 b.1) := by
     have hh := congrArg (fun q => un7 (Tile.Construction.Passes.Lift.Lift1J.P3 q)) he
-    simpa [un7,Tile.Construction.Passes.Lift.Lift1J.P3,Tile.Checker.TreeStock.pos,Pi.add_apply,up17] using hh
+    simpa [un7,Tile.Construction.Passes.Lift.Lift1J.P3,Tile.Checker.TreeStock.pos,Pi.add_apply,up17]
+        using hh
   have hga := copy_high_geometry w p 1 false turn hL a ha hay
   have hgb := (travel_geometry w' p.flip mode' turn hL' b hb).1
   rcases hga with ⟨c,x,hx,hax⟩ | haR
@@ -484,10 +526,12 @@ theorem copy1_travel_bits_local_ne (w w' : WordVersion) (p : Parity)
         intro hcd
         simp only [hbits,hcd]
       rw [hax,hbz] at hpt
-      exact Tile.Construction.Travel.AdjacentConsistent.station_pair_positions_ne p _ _ _ _ x z hx hz _ _ hc hpt
+      exact Tile.Construction.Travel.AdjacentConsistent.station_pair_positions_ne p _ _ _ _ x z hx
+          hz _ _ hc hpt
     · rw [hbits] at hbR
       rw [hax] at hpt
-      exact Tile.Construction.Travel.AdjacentConsistent.travel_SR _ hL p _ _ c.val c.isLt x hx _ hbR hpt
+      exact Tile.Construction.Travel.AdjacentConsistent.travel_SR _ hL p _ _ c.val c.isLt x hx _ hbR
+          hpt
   · rcases hgb with ⟨d,z,hz,hbz⟩ | hbR
     · rw [hbz] at hpt
       exact Tile.Construction.Travel.AdjacentConsistent.travel_RS _ hL p.flip _ _ d.val

@@ -75,9 +75,11 @@ open Tile.Construction.Model.Witness (R5CodeData)
 /-- Appending a frozen-frame suffix preserves the private CHAIN prefix. -/
 theorem framed_class (j : Fin 4) (l : String) (hl : ChainCls l) :
     ChainCls (Tile.Construction.Frames.Frozen.label j l) :=
-  Tile.Construction.Family.ProbeTailOwnStrings.HeadIn.append hl (Tile.Construction.Frames.Frozen.suffix j)
+  Tile.Construction.Family.ProbeTailOwnStrings.HeadIn.append hl
+      (Tile.Construction.Frames.Frozen.suffix j)
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid}
-  (D : R5CodeData Tile.Construction.Platform.TileNumbering.platform Tile.Construction.Platform.TileNumbering.tileIndex code hcode)
+  (D : R5CodeData Tile.Construction.Platform.TileNumbering.platform
+      Tile.Construction.Platform.TileNumbering.tileIndex code hcode)
 
 end Tile.Construction.Probe.TailChainPrivatePlatform

@@ -15,7 +15,8 @@ The corresponding full carrier, constructor and projection types are separate ke
 def assertLiteralRecordSchema (n : Name) (universeArity : Nat)
     (parameterBinders : List BinderInfo) (fields : List Name)
     (projectionTails : List (List BinderInfo)) : CommandElabM Unit := do
-  unless fields.length == projectionTails.length do throwError "incomplete literal projection telescope"
+  unless fields.length == projectionTails.length do throwError
+                                                      "incomplete literal projection telescope"
   let env ← getEnv
   let some (.inductInfo i) := env.find? n | throwError "not an inductive: {n}"
   unless i.levelParams.length == universeArity && i.numParams == parameterBinders.length &&
@@ -41,7 +42,8 @@ def assertLiteralRecordSchema (n : Name) (universeArity : Nat)
     if bi == .default then .implicit else bi
   let constants := (n, parameterBinders) ::
     (n ++ `mk, implicitParameters ++ fields.map (fun _ => .default)) ::
-    (fields.zip projectionTails).map (fun (f, tail) => (n ++ f, implicitParameters ++ [.default] ++ tail))
+    (fields.zip projectionTails).map (fun (f, tail) =>
+        (n ++ f, implicitParameters ++ [.default] ++ tail))
   for (name, expected) in constants do
     let some ci := env.find? name | throwError "missing constant: {name}"
     unless ci.levelParams.length == universeArity do

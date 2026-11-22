@@ -19,16 +19,16 @@ import all Tile.Construction.Select.Generated
 /-!
 # The even SELECT tables never return below state `3`
 
-Table facts behind `Tile.Construction.Select.Confine.Facts.reachNo` / `start3` (field 8, `take_last`, through
-`R5SelectWorldFacts.StaticSel`), for the four even tables `BF`, `BF1e`, `BF2e`, `BF3e`
-(`Tile.Construction.Family.Select.evenData`):
+Table facts behind `Tile.Construction.Select.Confine.Facts.reachNo` / `start3` (field 8,
+`take_last`, through `R5SelectWorldFacts.StaticSel`), for the four even tables `BF`, `BF1e`, `BF2e`,
+`BF3e` (`Tile.Construction.Family.Select.evenData`):
 
 * `keyOf_three`: state `3` (the SELECT start `H.sel`) is not live: `4 ≤ keyOf 3`;
 * `step_ge_three`: a row from a non-live state `s ≥ 3` goes to a state `≥ 3`.
 
-So the forward closure of `3` through non-live states (`Tile.Construction.Select.Confine.Reach`) misses `0`, `1`,
-`2` (the Round3 adapter is an induction on `Reach`). Each table is checked in one linear kernel
-pass (`zipCheck`, `decide +kernel`) that walks `keyTable` and `optTable` together.
+So the forward closure of `3` through non-live states (`Tile.Construction.Select.Confine.Reach`)
+misses `0`, `1`, `2` (the Round3 adapter is an induction on `Reach`). Each table is checked in one
+linear kernel pass (`zipCheck`, `decide +kernel`) that walks `keyTable` and `optTable` together.
 
 No `sorry`, `axiom` or `native_decide`.
 -/

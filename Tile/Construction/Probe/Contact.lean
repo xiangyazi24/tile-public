@@ -9,9 +9,10 @@ import Tile.Construction.Prefix.SealReceivers
 /-!
 # Whole-U* outgoing contacts of every PROBE station and reset role, and of the seal launch
 
-For every lane frame `j`, every typed PROBE station role `a` (`Tile.Construction.Probe.StationFaces.TS`) and
-every retained PROBE reset role `r`, every positive contact of the installed tile (`stile j a`,
-`rtile j r`) with ANY tile of the actual repaired stock U* is
+For every lane frame `j`, every typed PROBE station role `a`
+(`Tile.Construction.Probe.StationFaces.TS`) and every retained PROBE reset role `r`, every positive
+contact of the installed tile (`stile j a`, `rtile j r`) with ANY tile of the actual repaired stock
+U* is
 
 * on its designated input face (`turn j (inF a)`, `turn j (rIn r)`), or
 * with an installed PROBE station role whose designated input is the opposite face
@@ -25,12 +26,14 @@ every retained PROBE reset role `r`, every positive contact of the installed til
 `launch_child`: every U* receiver of a framed PROBE launch `lo[p,HEAD,3]` across `zp` is an
 installed station LU with input the opposite face.  `seal_positive_contact`: **every positive
 contact of a framed retained odd seal role is on its input, with the CHAIN role named by its
-output wire (`Tile.Construction.Prefix.SealReceivers.ChainChild`), or with an installed PROBE station role whose
-input is the opposite face** — the third branch of `positive_contact_internal` closed.
+output wire (`Tile.Construction.Prefix.SealReceivers.ChainChild`), or with an installed PROBE
+station role whose input is the opposite face** — the third branch of `positive_contact_internal`
+closed.
 
 The U5 step is `Tile.Construction.Probe.Receivers.station_recv`/`reset_recv`; the typed step is
-`Tile.Construction.Probe.StationFaces.typed_contact`, `Tile.Construction.Probe.ResetFaces.typed_contact` and the spelling
-intersections `Tile.Construction.Probe.TailProbeUnionGrammar.spell_eq_probe_cases`.  No stock, catalogue or state
+`Tile.Construction.Probe.StationFaces.typed_contact`,
+`Tile.Construction.Probe.ResetFaces.typed_contact` and the spelling intersections
+`Tile.Construction.Probe.TailProbeUnionGrammar.spell_eq_probe_cases`.  No stock, catalogue or state
 enumeration; no new finite decision.
 -/
 
@@ -51,10 +54,15 @@ open Tile.Construction.Probe.StationChain (NonTerm)
 open Tile.Construction.Probe.TailRouteReset (ne_opposite)
 open Tile.Construction.Prefix.ProbeResetLN (Role Port typedFaces)
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
-  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
+  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+      Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
 
 /-! ## 1. Children -/
 
@@ -91,7 +99,8 @@ theorem lo3_cases {a : PhysicalTile 3 Label} (ha : a ∈ TS) {d : Direction 3} {
     rfl
   · exact hrs.elim
 
-theorem lo_ne_rs {p q : Bool} {s : Tile.Construction.Prefix.ProbeState.State} {k : Tile.Construction.Prefix.ProbeReader.ResetKey} :
+theorem lo_ne_rs {p q : Bool} {s : Tile.Construction.Prefix.ProbeState.State}
+    {k : Tile.Construction.Prefix.ProbeReader.ResetKey} :
     (Label.north (.lo p s 3)) ≠ .resetStart q k := fun h => by cases h
 
 theorem guard_none (d : Direction 3) : typedFaces .guard d = none := rfl
@@ -102,7 +111,8 @@ theorem ne_guard {r : Role} {d : Direction 3} {g : Port} (h : typedFaces r d = s
   cases h
 
 /-- A reset face carrying the launch is the input or `zp`. -/
-theorem launch_cases (r : Role) {d : Direction 3} {q : Bool} (h : typedFaces r d = some (.launch q)) :
+theorem launch_cases (r : Role) {d : Direction 3} {q : Bool}
+    (h : typedFaces r d = some (.launch q)) :
     d = zp := by
   rcases Tile.Construction.Probe.ResetFaces.face_cases r d _ h with hd | hd
   · rw [hd] at h
@@ -114,14 +124,18 @@ theorem launch_cases (r : Role) {d : Direction 3} {q : Bool} (h : typedFaces r d
 /-- **Every U* receiver of a framed level-3 LO label across `zp`, with a U5 producer, is an
 installed station role with input the opposite face.** -/
 theorem lo3_child (j : Fin 4) (p : Bool) (s : Tile.Construction.Prefix.ProbeState.State)
-    (y0 : PhysicalTile 3 String) (hy0 : y0 ∈ Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock)
+    (y0 : PhysicalTile 3 String)
+        (hy0 : y0 ∈ Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock)
     (dy : Direction 3)
-    (hy0l : y0 dy = some (Tile.Construction.Frames.Frozen.label j (labelSpell (.north (.lo p s 3)))))
-    (x : PhysicalTile 3 String) (hx : x ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
+    (hy0l : y0 dy = some (Tile.Construction.Frames.Frozen.label j
+        (labelSpell (.north (.lo p s 3)))))
+    (x : PhysicalTile 3 String)
+        (hx : x ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
     (hxD : x (turn j zp).opposite =
       some (Tile.Construction.Frames.Frozen.label j (labelSpell (.north (.lo p s 3))))) :
     StationChild j x (turn j zp).opposite := by
-  obtain ⟨y, rfl, hy, halt⟩ := Tile.Construction.Probe.Receivers.station_recv j _ y0 hy0 dy hy0l _ x hx hxD
+  obtain ⟨y, rfl, hy, halt⟩ := Tile.Construction.Probe.Receivers.station_recv j _ y0 hy0 dy hy0l _ x
+      hx hxD
   rw [symm_opp] at hy halt
   rcases halt with hs | hr | ⟨hz, -⟩
   · obtain ⟨a, ha, rfl, had⟩ := Tile.Construction.Probe.Receivers.station_pull hs hy
@@ -142,7 +156,8 @@ theorem lo3_child (j : Fin 4) (p : Bool) (s : Tile.Construction.Prefix.ProbeStat
 theorem station_contact (j : Fin 4) {a : PhysicalTile 3 Label} (ha : a ∈ TS)
     (u : PhysicalTile 3 String) (e : Direction 3)
     (hu : u ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
-    (hpos : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw (stile j a) u e) :
+    (hpos : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
+        (stile j a) u e) :
     e = turn j (inF a) ∨ StationChild j u e.opposite ∨ ResetChild j u e.opposite ∨
       TerminalPort j a e := by
   obtain ⟨g, hxg, hug⟩ := Tile.Construction.Orientation.Projection.positive_faces _ _ _ hpos
@@ -202,10 +217,12 @@ theorem station_contact (j : Fin 4) {a : PhysicalTile 3 Label} (ha : a ∈ TS)
 /-! ## 5. The reset law -/
 
 /-- **Whole-U* outgoing law of every retained PROBE reset role.** -/
-theorem reset_contact (j : Fin 4) (r : Role) (hk : Tile.Construction.FrameZero.Probe.keepReset r = true)
+theorem reset_contact (j : Fin 4) (r : Role) (hk : Tile.Construction.FrameZero.Probe.keepReset r =
+    true)
     (u : PhysicalTile 3 String) (e : Direction 3)
     (hu : u ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
-    (hpos : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw (rtile j r) u e) :
+    (hpos : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
+        (rtile j r) u e) :
     e = turn j (rIn r) ∨ StationChild j u e.opposite ∨ ResetChild j u e.opposite := by
   obtain ⟨g0, hxg, hug⟩ := Tile.Construction.Orientation.Projection.positive_faces _ _ _ hpos
   obtain ⟨d, rfl⟩ : ∃ d, e = turn j d := ⟨(turn j).symm e, by simp⟩
@@ -221,7 +238,8 @@ theorem reset_contact (j : Fin 4) (r : Role) (hk : Tile.Construction.FrameZero.P
       (Tile.Construction.Probe.Receivers.rtile_mem_U5 j hk) _ hxl _ u hu hug
     rw [symm_opp] at hy halt
     rcases halt with hs | hr | ⟨hz, hlau⟩
-    · obtain ⟨a', ha', rfl, l, had', hsp⟩ := Tile.Construction.Probe.Receivers.station_pull_port hs hy
+    · obtain ⟨a', ha', rfl, l, had', hsp⟩ := Tile.Construction.Probe.Receivers.station_pull_port hs
+        hy
       rcases Tile.Construction.Probe.TailProbeUnionGrammar.spell_eq_probe_cases g l hsp with
         ⟨q, rfl, rfl⟩ | ⟨q, rfl, rfl⟩ | ⟨q, rfl, rfl⟩
       · have hdy : d.opposite = yp := rs_face ha' had' trivial
@@ -278,7 +296,8 @@ launch on `zp`) with an installed PROBE station role whose input is the opposite
 theorem seal_positive_contact (turn' : Fin 4) (r : Tile.Construction.Prefix.SealLN.Role)
     (x : PhysicalTile 3 String) (e : Direction 3)
     (hx : x ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
-    (hpos : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw (frameRole turn' r) x e) :
+    (hpos : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw
+        (frameRole turn' r) x e) :
     e = turnJ turn' (sealInF r) ∨ ChainChild turn' x e.opposite ∨
       StationChild turn' x e.opposite := by
   obtain ⟨g, hu, hv⟩ := Tile.Construction.Orientation.Projection.positive_faces _ _ _ hpos
@@ -288,7 +307,8 @@ theorem seal_positive_contact (turn' : Fin 4) (r : Tile.Construction.Prefix.Seal
   have hf : x (turnJ turn' d).opposite = some (Tile.Construction.Frames.Frozen.label turn' l) := hv
   have hH : Tile.Construction.Passes.Delay.DepositPrefixForeign.Head l := by
     have hl2 := hl
-    change (Tile.Construction.Prefix.SealLN.typedFaces r d).map Tile.Construction.Prefix.SealLN.spell = some l at hl2
+    change (Tile.Construction.Prefix.SealLN.typedFaces r d).map
+        Tile.Construction.Prefix.SealLN.spell = some l at hl2
     obtain ⟨p, _, rfl⟩ := Option.map_eq_some_iff.mp hl2
     exact Tile.Construction.Passes.Delay.DepositPrefixForeign.seal_port_head p
   have hl' : spellTile (TW (cr r)) d = some l := by
@@ -303,18 +323,23 @@ theorem seal_positive_contact (turn' : Fin 4) (r : Tile.Construction.Prefix.Seal
     · subst hL
       right; right
       have hdz : d = zp :=
-        (Tile.Construction.FrameZero.ProbeTailOwnBase.seal_face _ ((Tile.Construction.Prefix.SealLN.mem_stock_iff _).mpr ⟨r, rfl⟩) d _ hl
-          (Tile.Construction.FrameZero.ProbeTailOwnClass.probe_headIn (.north (.lo false .head 3)))).1
+        (Tile.Construction.FrameZero.ProbeTailOwnBase.seal_face _
+            ((Tile.Construction.Prefix.SealLN.mem_stock_iff _).mpr ⟨r, rfl⟩) d _ hl
+          (Tile.Construction.FrameZero.ProbeTailOwnClass.probe_headIn
+              (.north (.lo false .head 3)))).1
       subst hdz
-      exact lo3_child turn' false .head _ (Tile.Construction.Prefix.SealReceivers.frame_mem_U5 turn' r) _ hy
+      exact lo3_child turn' false .head _ (Tile.Construction.Prefix.SealReceivers.frame_mem_U5 turn'
+          r) _ hy
         x hx hf
     · right; left
       have hcls : Tile.Construction.Family.ProbeTailChainPrivateClass.ChainCls (spellW w) := by
-        rcases Tile.Construction.Prefix.ProbeTailChainPrivateWire.wire_classification w with h | h | h
+        rcases Tile.Construction.Prefix.ProbeTailChainPrivateWire.wire_classification w with
+            h | h | h
         · exact h
         · exact absurd h (Tile.Construction.Prefix.SealReceivers.out_ne_reset r hout)
         · exact absurd h hL
-      obtain ⟨r', rfl, hr'⟩ := Tile.Construction.Prefix.SealReceivers.star_chain_recv turn' w hcls hH _
+      obtain ⟨r', rfl, hr'⟩ := Tile.Construction.Prefix.SealReceivers.star_chain_recv turn' w hcls
+          hH _
         (Tile.Construction.Prefix.SealReceivers.frame_mem_U5 turn' r) _ hy _ x hx hf
       rw [← turnJ_opp, Equiv.symm_apply_apply] at hr'
       obtain ⟨q, hrecv, _, hdir⟩ := output_target hout

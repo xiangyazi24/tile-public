@@ -27,7 +27,8 @@ open Tile.Construction.Passes.Fan.StructuralReturn
 open Tile.Construction.Passes.Fan.Station
 
 def NoReturnPath (t : PhysicalTile 3 Label) : Prop :=
-  ∀ (e : Direction 3) (q : Parity) (st : State) (bit : Bool) (k : Nat), 0 < k → t e ≠ some (.north (.returnPath (transition q st bit) k))
+  ∀ (e : Direction 3) (q : Parity) (st : State) (bit : Bool) (k : Nat), 0 < k → t e ≠
+      some (.north (.returnPath (transition q st bit) k))
 
 theorem noReturnPath_readerTile (p : Parity) (s : State) (b : Bool)
     (r : Role) : NoReturnPath (readerTile p s b r) := by
@@ -159,7 +160,8 @@ theorem noReturnPath_forkTile (p : Parity) (s : State) (b : Bool) :
 open Tile.Construction.Passes.Fan.Route Tile.Construction.Passes.Fan.StructuralRouteRoles
 open Tile.Construction.Passes.Fan.StructuralSerialReceivers
 
-theorem roleTile_noReturnPath (p : Parity) (r : Tile.Construction.Passes.Fan.StructuralRouteRoles.Role) :
+theorem roleTile_noReturnPath (p : Parity)
+    (r : Tile.Construction.Passes.Fan.StructuralRouteRoles.Role) :
     NoReturnPath (roleTile p r) := by
   intro e q st bit k hk
   cases r with

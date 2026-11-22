@@ -31,14 +31,20 @@ assert that the record is inhabited. -/
 set_option autoImplicit false
 namespace Tile.Construction.Platform.PointwiseUniversalReduction
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.DecoderWitness Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Platform.Semantics
+open Tile.Construction.Tower.History Tile.Construction.Prefix.DecoderWitness
+open Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0
+open Tile.Construction.Platform.Semantics
 universe u
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 /-- The paper's remaining theorem stages, over the installed S* construction.
 The static finite certificate is chosen once, before every target code and
@@ -58,11 +64,13 @@ is unchanged. -/
 theorem joint_sender_material :
     ∀ (certificate : Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Certificate),
       Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Valid certificate →
-      Tile.Construction.Passes.Cbp.RawCbp.SourcePrefixCorrect → Tile.Construction.Passes.Cbp.InstalledContracts.InstalledHeaderFacts →
+      Tile.Construction.Passes.Cbp.RawCbp.SourcePrefixCorrect →
+          Tile.Construction.Passes.Cbp.InstalledContracts.InstalledHeaderFacts →
       Tile.Construction.Platform.StaticContracts.InstalledCbp.LiveKeyTables →
       Tile.Construction.Platform.StaticContracts.InstalledCbp.HeaderClosures →
       Tile.Construction.Platform.StaticContracts.InstalledCbp.ResidueAbsorption →
-      Tile.Construction.Passes.Lift.LftCodebook.Codebook → Tile.Construction.Travel.RouteOK.TrvCodebook →
+      Tile.Construction.Passes.Lift.LftCodebook.Codebook →
+          Tile.Construction.Travel.RouteOK.TrvCodebook →
       ∀ (code : CanonicalTargetCode 2) (hcode : code.Valid)
         (_h1 : code.temperature = 1) (hseed : code.seed.length = 1),
       BirthAuthentication code hcode hseed :=
@@ -75,16 +83,19 @@ theorem joint_sender_material :
 theorem relative_extension :
     ∀ (certificate : Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Certificate),
       Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Valid certificate →
-      Tile.Construction.Passes.Cbp.RawCbp.SourcePrefixCorrect → Tile.Construction.Passes.Cbp.InstalledContracts.InstalledHeaderFacts →
+      Tile.Construction.Passes.Cbp.RawCbp.SourcePrefixCorrect →
+          Tile.Construction.Passes.Cbp.InstalledContracts.InstalledHeaderFacts →
       Tile.Construction.Platform.StaticContracts.InstalledCbp.LiveKeyTables →
       Tile.Construction.Platform.StaticContracts.InstalledCbp.HeaderClosures →
       Tile.Construction.Platform.StaticContracts.InstalledCbp.ResidueAbsorption →
-      Tile.Construction.Passes.Lift.LftCodebook.Codebook → Tile.Construction.Travel.RouteOK.TrvCodebook →
+      Tile.Construction.Passes.Lift.LftCodebook.Codebook →
+          Tile.Construction.Travel.RouteOK.TrvCodebook →
       ∀ (code : CanonicalTargetCode 2) (hcode : code.Valid)
         (_h1 : code.temperature = 1) (hseed : code.seed.length = 1),
       BirthAuthentication code hcode hseed → CleanAndRootOwnership code hcode hseed →
       RepresentationCommitSound.CommitAttachable (representation code hcode hseed)
-        Tile.Construction.Encoding.GridLayout.slice (simulator code hcode hseed) (code.system hcode) →
+        Tile.Construction.Encoding.GridLayout.slice (simulator code hcode hseed)
+            (code.system hcode) →
       RelativeExtension code hcode hseed :=
   Tile.Construction.Return.RelativeExtension.relative_extension_of_sourceRegistration
     Tile.Construction.Travel.SourceRegistrationTotal.sourceRegistration
@@ -94,11 +105,13 @@ prefix and receiver. The former ledger conclusion is unchanged. -/
 theorem colored_one_step :
     ∀ (certificate : Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Certificate),
       Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Valid certificate →
-      Tile.Construction.Passes.Cbp.RawCbp.SourcePrefixCorrect → Tile.Construction.Passes.Cbp.InstalledContracts.InstalledHeaderFacts →
+      Tile.Construction.Passes.Cbp.RawCbp.SourcePrefixCorrect →
+          Tile.Construction.Passes.Cbp.InstalledContracts.InstalledHeaderFacts →
       Tile.Construction.Platform.StaticContracts.InstalledCbp.LiveKeyTables →
       Tile.Construction.Platform.StaticContracts.InstalledCbp.HeaderClosures →
       Tile.Construction.Platform.StaticContracts.InstalledCbp.ResidueAbsorption →
-      Tile.Construction.Passes.Lift.LftCodebook.Codebook → Tile.Construction.Travel.RouteOK.TrvCodebook →
+      Tile.Construction.Passes.Lift.LftCodebook.Codebook →
+          Tile.Construction.Travel.RouteOK.TrvCodebook →
       ∀ (code : CanonicalTargetCode 2) (hcode : code.Valid)
         (_h1 : code.temperature = 1) (hseed : code.seed.length = 1),
       RelativeExtension code hcode hseed →
@@ -114,16 +127,19 @@ No additional caller site-consistency or delivery premise remains. -/
 theorem finite_envelope_move :
     ∀ (certificate : Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Certificate),
       Tile.Construction.Passes.Out.OutgoingSource.PaperStatic.Valid certificate →
-      Tile.Construction.Passes.Cbp.RawCbp.SourcePrefixCorrect → Tile.Construction.Passes.Cbp.InstalledContracts.InstalledHeaderFacts →
+      Tile.Construction.Passes.Cbp.RawCbp.SourcePrefixCorrect →
+          Tile.Construction.Passes.Cbp.InstalledContracts.InstalledHeaderFacts →
       Tile.Construction.Platform.StaticContracts.InstalledCbp.LiveKeyTables →
       Tile.Construction.Platform.StaticContracts.InstalledCbp.HeaderClosures →
       Tile.Construction.Platform.StaticContracts.InstalledCbp.ResidueAbsorption →
-      Tile.Construction.Passes.Lift.LftCodebook.Codebook → Tile.Construction.Travel.RouteOK.TrvCodebook →
+      Tile.Construction.Passes.Lift.LftCodebook.Codebook →
+          Tile.Construction.Travel.RouteOK.TrvCodebook →
       ∀ (code : CanonicalTargetCode 2) (hcode : code.Valid)
         (_h1 : code.temperature = 1) (hseed : code.seed.length = 1),
       BirthAuthentication code hcode hseed → CleanAndRootOwnership code hcode hseed →
       RepresentationCommitSound.CommitAttachable (representation code hcode hseed)
-        Tile.Construction.Encoding.GridLayout.slice (simulator code hcode hseed) (code.system hcode) →
+        Tile.Construction.Encoding.GridLayout.slice (simulator code hcode hseed)
+            (code.system hcode) →
       FiniteEnvelopeMoves code hcode hseed :=
   Tile.Construction.Passes.Cbp.FiniteEnvelopeMove.finite_envelope_move_of_pre_site
     (by
@@ -134,7 +150,8 @@ theorem finite_envelope_move :
 stable target seeds, at every target-label universe. Generic CFF/HSE and
 fixed-envelope omega adapters consume the exact same lineage family. -/
 theorem i2_of_open (h : I2Open) :
-    PointwiseUniversalAt Tile.Construction.Platform.Platform.platform 1 Tile.Construction.Encoding.GridLayout.slice
+    PointwiseUniversalAt Tile.Construction.Platform.Platform.platform 1
+        Tile.Construction.Encoding.GridLayout.slice
       FiniteSeedTemperatureOneATAM.{u} := by
   have residue : Tile.Construction.Platform.StaticContracts.InstalledCbp.ResidueAbsorption :=
     Tile.Construction.Passes.Cbp.InstalledContracts.residueAbsorption
@@ -145,55 +162,81 @@ theorem i2_of_open (h : I2Open) :
   intro code hcode admissible
   obtain ⟨h1,hseed⟩ := admissible
   have authenticated := joint_sender_material certificate valid
-    Tile.Construction.Passes.Cbp.RawCbpCorrect.source_prefix_correct Tile.Construction.Passes.Cbp.InstalledContracts.installedHeaderFacts Tile.Construction.Passes.Cbp.Keys.liveKeyTables headers
-    residue Tile.Construction.Passes.Lift.LftCodebook.codebook Tile.Construction.Travel.TrvCodebook.codebook code hcode h1 hseed
-  have cleanRoots := Tile.Construction.Invariant.CleanRoot.finite_clean_and_root_ownership certificate valid
-    Tile.Construction.Passes.Cbp.RawCbpCorrect.source_prefix_correct Tile.Construction.Passes.Cbp.InstalledContracts.installedHeaderFacts Tile.Construction.Passes.Cbp.Keys.liveKeyTables headers
-    residue Tile.Construction.Passes.Lift.LftCodebook.codebook Tile.Construction.Travel.TrvCodebook.codebook code hcode h1 hseed authenticated
+    Tile.Construction.Passes.Cbp.RawCbpCorrect.source_prefix_correct
+        Tile.Construction.Passes.Cbp.InstalledContracts.installedHeaderFacts
+        Tile.Construction.Passes.Cbp.Keys.liveKeyTables headers
+    residue Tile.Construction.Passes.Lift.LftCodebook.codebook
+        Tile.Construction.Travel.TrvCodebook.codebook code hcode h1 hseed
+  have cleanRoots := Tile.Construction.Invariant.CleanRoot.finite_clean_and_root_ownership
+      certificate valid
+    Tile.Construction.Passes.Cbp.RawCbpCorrect.source_prefix_correct
+        Tile.Construction.Passes.Cbp.InstalledContracts.installedHeaderFacts
+        Tile.Construction.Passes.Cbp.Keys.liveKeyTables headers
+    residue Tile.Construction.Passes.Lift.LftCodebook.codebook
+        Tile.Construction.Travel.TrvCodebook.codebook code hcode h1 hseed authenticated
   have commit : RepresentationCommitSound.CommitAttachable (representation code hcode hseed)
-      Tile.Construction.Encoding.GridLayout.slice (simulator code hcode hseed) (code.system hcode) := by
+      Tile.Construction.Encoding.GridLayout.slice (simulator code hcode hseed)
+          (code.system hcode) := by
     intro before after event beforeProduced x tile wasNone isSome alpha alphaProduced image_eq
     have step : (simulator code hcode hseed).OneStep before after := by
       refine ⟨event.position,event.tile,event.canAttach.1,event.canAttach.2.1,?_⟩
       exact RepresentationCommitSound.event_after_val (simulator code hcode hseed) event
     have afterProduced : (simulator code hcode hseed).Producible after :=
-      beforeProduced.trans _ (System.FiniteProduces.toProduces _ (Relation.ReflTransGen.single step))
+      beforeProduced.trans _ (System.FiniteProduces.toProduces _
+          (Relation.ReflTransGen.single step))
     obtain ⟨history⟩ := SourceHistory.nonempty_of_producible afterProduced
     obtain ⟨raw,ancestry,⟨materials⟩⟩ := authenticated after history
     exact Tile.Construction.Transport.ReceiverGeometry.first_decode_legality certificate valid
-      Tile.Construction.Passes.Cbp.RawCbpCorrect.source_prefix_correct Tile.Construction.Passes.Cbp.InstalledContracts.installedHeaderFacts Tile.Construction.Passes.Cbp.Keys.liveKeyTables headers
-      residue Tile.Construction.Passes.Lift.LftCodebook.codebook Tile.Construction.Travel.TrvCodebook.codebook code hcode h1 hseed
+      Tile.Construction.Passes.Cbp.RawCbpCorrect.source_prefix_correct
+          Tile.Construction.Passes.Cbp.InstalledContracts.installedHeaderFacts
+          Tile.Construction.Passes.Cbp.Keys.liveKeyTables headers
+      residue Tile.Construction.Passes.Lift.LftCodebook.codebook
+          Tile.Construction.Travel.TrvCodebook.codebook code hcode h1 hseed
       event beforeProduced history raw ancestry materials x tile wasNone isSome
       alpha alphaProduced image_eq
   have clean : ∀ source : (simulator code hcode hseed).State,
       (simulator code hcode hseed).FiniteProduces (simulator code hcode hseed).seedState source →
-      (representation code hcode hseed).MapsCleanly Tile.Construction.Encoding.GridLayout.slice source.1 := by
+      (representation code hcode hseed).MapsCleanly Tile.Construction.Encoding.GridLayout.slice
+          source.1 := by
     intro source produced
     obtain ⟨history⟩ := SourceHistory.nonempty_of_producible
       (System.FiniteProduces.toProduces _ produced)
     obtain ⟨raw,ancestry,⟨materials⟩⟩ := authenticated source history
     exact (cleanRoots source history raw ancestry materials).2 produced
   have extension : RelativeExtension code hcode hseed := relative_extension certificate valid
-    Tile.Construction.Passes.Cbp.RawCbpCorrect.source_prefix_correct Tile.Construction.Passes.Cbp.InstalledContracts.installedHeaderFacts Tile.Construction.Passes.Cbp.Keys.liveKeyTables headers
-    residue Tile.Construction.Passes.Lift.LftCodebook.codebook Tile.Construction.Travel.TrvCodebook.codebook code hcode h1 hseed
+    Tile.Construction.Passes.Cbp.RawCbpCorrect.source_prefix_correct
+        Tile.Construction.Passes.Cbp.InstalledContracts.installedHeaderFacts
+        Tile.Construction.Passes.Cbp.Keys.liveKeyTables headers
+    residue Tile.Construction.Passes.Lift.LftCodebook.codebook
+        Tile.Construction.Travel.TrvCodebook.codebook code hcode h1 hseed
     authenticated cleanRoots commit
   have hse : CertifiedSteps.HSE (LineageCertificate code hcode hseed)
-      (@LineageEmb code hcode hseed) := Tile.Construction.Tower.HseExtraction.hereditary_safe_extraction certificate valid
-    Tile.Construction.Passes.Cbp.RawCbpCorrect.source_prefix_correct Tile.Construction.Passes.Cbp.InstalledContracts.installedHeaderFacts Tile.Construction.Passes.Cbp.Keys.liveKeyTables headers
-    residue Tile.Construction.Passes.Lift.LftCodebook.codebook Tile.Construction.Travel.TrvCodebook.codebook code hcode h1 hseed
+      (@LineageEmb code hcode hseed) :=
+          Tile.Construction.Tower.HseExtraction.hereditary_safe_extraction certificate valid
+    Tile.Construction.Passes.Cbp.RawCbpCorrect.source_prefix_correct
+        Tile.Construction.Passes.Cbp.InstalledContracts.installedHeaderFacts
+        Tile.Construction.Passes.Cbp.Keys.liveKeyTables headers
+    residue Tile.Construction.Passes.Lift.LftCodebook.codebook
+        Tile.Construction.Travel.TrvCodebook.codebook code hcode h1 hseed
     extension cleanRoots commit
   have step : CertifiedSteps.Step (LineageCertificate code hcode hseed)
       (@LineageEmb code hcode hseed) := colored_one_step certificate valid
-    Tile.Construction.Passes.Cbp.RawCbpCorrect.source_prefix_correct Tile.Construction.Passes.Cbp.InstalledContracts.installedHeaderFacts Tile.Construction.Passes.Cbp.Keys.liveKeyTables headers
-    residue Tile.Construction.Passes.Lift.LftCodebook.codebook Tile.Construction.Travel.TrvCodebook.codebook code hcode h1 hseed extension hse
+    Tile.Construction.Passes.Cbp.RawCbpCorrect.source_prefix_correct
+        Tile.Construction.Passes.Cbp.InstalledContracts.installedHeaderFacts
+        Tile.Construction.Passes.Cbp.Keys.liveKeyTables headers
+    residue Tile.Construction.Passes.Lift.LftCodebook.codebook
+        Tile.Construction.Travel.TrvCodebook.codebook code hcode h1 hseed extension hse
   have tower : CertifiedSteps.Tower (LineageCertificate code hcode hseed)
       (@LineageEmb code hcode hseed) := Tile.Construction.Tower.Sites.coherent_tower cleanRoots
   let family := Tile.Construction.Platform.Semantics.canonical_of_certified_steps
     (LineageCertificate code hcode hseed) (@LineageEmb code hcode hseed)
     (seedLineage code hcode hseed) (fun certificate => certificate.typed) step hse tower
   have moves := finite_envelope_move certificate valid
-    Tile.Construction.Passes.Cbp.RawCbpCorrect.source_prefix_correct Tile.Construction.Passes.Cbp.InstalledContracts.installedHeaderFacts Tile.Construction.Passes.Cbp.Keys.liveKeyTables headers
-    residue Tile.Construction.Passes.Lift.LftCodebook.codebook Tile.Construction.Travel.TrvCodebook.codebook code hcode h1 hseed
+    Tile.Construction.Passes.Cbp.RawCbpCorrect.source_prefix_correct
+        Tile.Construction.Passes.Cbp.InstalledContracts.installedHeaderFacts
+        Tile.Construction.Passes.Cbp.Keys.liveKeyTables headers
+    residue Tile.Construction.Passes.Lift.LftCodebook.codebook
+        Tile.Construction.Travel.TrvCodebook.codebook code hcode h1 hseed
     authenticated cleanRoots commit
   refine ⟨Tile.Construction.Platform.Semantics.canonical_of_semantics code hcode hseed commit clean
     family.1 family.2 moves,?_⟩

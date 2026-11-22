@@ -33,7 +33,8 @@ set_option autoImplicit false
 namespace Tile.Construction.Head.BaseExtras
 
 open Tile.Geometry Tile.Checker.FiniteSingletonTrace
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Spelling Tile.Construction.Prefix.StationRouteReceivers
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Spelling
+open Tile.Construction.Prefix.StationRouteReceivers
 
 /-- Read inside a fixed prefix without reducing its symbolic suffix. -/
 private theorem prefix_char (k : Nat) (pre tail : String)
@@ -132,13 +133,15 @@ theorem seed_ln_no_receiver (s : State) (e : Direction 3)
   rcases ht with ((hs | hc) | hp) | hr
   · obtain ⟨r, _, _, rfl⟩ := (Tile.Construction.FrameZero.Seed.mem_support_stock t).mp hs
     exact hleg r hf
-  · rw [Tile.Construction.FrameZero.Seed.controllerFamily, Tile.Construction.Family.Family.stock_ofList] at hc
+  · rw [Tile.Construction.FrameZero.Seed.controllerFamily,
+      Tile.Construction.Family.Family.stock_ofList] at hc
     simp only [List.mem_toFinset, List.mem_map] at hc
     obtain ⟨r, _, rfl⟩ := hc
     exact hleg r hf
   · rw [Tile.Construction.FrameZero.Seed.mem_predecessor_stock] at hp
     subst t
-    unfold Tile.Construction.FrameZero.Seed.predecessorTile Tile.Construction.Family.FamiliesSmall.mk at hf
+    unfold Tile.Construction.FrameZero.Seed.predecessorTile
+        Tile.Construction.Family.FamiliesSmall.mk at hf
     split_ifs at hf <;> simp only [Option.some.injEq, reduceCtorEq] at hf
     exact leg_spell_ne_ln .predecessor s hf
   · rw [Tile.Construction.FrameZero.Seed.mem_root_stock] at hr
@@ -169,7 +172,8 @@ private theorem drop_bridge_ne_ln (s : State) (g : String) (k : Nat) :
 
 private theorem old_launch_ne_ln (s : State) :
     Tile.Construction.Labels.DRPString.oldLaunch false ≠ labelSpell (lnPort s) := by
-  apply c_namespace_ne_ln <;> simp [Tile.Construction.Labels.DRPString.oldLaunch, String.toList_append]
+  apply c_namespace_ne_ln <;> simp [Tile.Construction.Labels.DRPString.oldLaunch,
+      String.toList_append]
 
 /-- The private writer preserves an odd HEAD LO3 launch. In the raw case
 LO versus LN differs at character 27; in the wrapped case character zero

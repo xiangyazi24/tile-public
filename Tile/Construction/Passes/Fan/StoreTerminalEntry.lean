@@ -18,7 +18,8 @@ namespace Tile.Construction.Passes.Fan.StoreTerminalEntry
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
 open Tile.Construction.Passes.Fan.Core Tile.Construction.Passes.Fan.StructuralMachine
 open Tile.Construction.Passes.Fan.StructuralReader Tile.Construction.Passes.Fan.Station
-open Tile.Construction.Passes.Fan.StoreTerminalEntryReceivers Tile.Construction.Passes.Fan.StoreTerminalEntryExclusion
+open Tile.Construction.Passes.Fan.StoreTerminalEntryReceivers
+open Tile.Construction.Passes.Fan.StoreTerminalEntryExclusion
 open Tile.Construction.Passes.Fan.StructuralStore
 open Tile.Construction.Passes.Fan.StructuralRouteRoles
 open Tile.Construction.Passes.Fan.StructuralCanonicalInventory
@@ -119,7 +120,8 @@ private theorem terminal_localStep (S : System 3 Label)
   refine ⟨?_,hfresh,?_,?_⟩
   · funext a
     fin_cases a <;>
-      simp [storeBridge,terminalMove,nbr,Position.translate,Direction.step,AxisSign.coefficient,yp,pos] <;> omega
+      simp [storeBridge,terminalMove,nbr,Position.translate,Direction.step,AxisSign.coefficient,yp,
+          pos] <;> omega
   · apply Tile.Construction.Passes.Fan.ExcursionExit.indexedIncoming_of_fibre S hstock hpos
       _ _ yp (.north (.bridge (transition p s b) 0 true))
     · simp [storeBridge,tile2,yp,ym]
@@ -132,7 +134,8 @@ private theorem terminal_localStep (S : System 3 Label)
           pos (storeX p) (sourceStoreY (output s b).1 - 1) 2 := by
         funext a
         fin_cases a <;>
-          simp [storeBridge,nbr,Position.translate,Direction.step,AxisSign.coefficient,ym,pos] <;> omega
+          simp [storeBridge,nbr,Position.translate,Direction.step,AxisSign.coefficient,ym,
+              pos] <;> omega
       exact hprev.symm ▸ hback
     · right
       rw [indexedIncoming_eq_incomingTiles S _ (canonicalIndex_checkB _)]
@@ -160,8 +163,10 @@ theorem localStep_odd (S : System 3 Label)
   terminal_localStep S hstock hpos true s b occupied hfresh hback
 
 private theorem terminal_vacant (p : Parity) (s : State) (b : Bool) :
-    (terminalMove p s b).1 ∉ Tile.Construction.Passes.Fan.NorthRunRoute.occupied p b (northRunCount b (output s b).1) := by
-  have h := Tile.Construction.Passes.Fan.NorthRunRoute.next_vacant p b (northRunCount b (output s b).1)
+    (terminalMove p s b).1 ∉ Tile.Construction.Passes.Fan.NorthRunRoute.occupied p b
+        (northRunCount b (output s b).1) := by
+  have h := Tile.Construction.Passes.Fan.NorthRunRoute.next_vacant p b
+      (northRunCount b (output s b).1)
   have he : runPos p b (northRunCount b (output s b).1 + 1) = (terminalMove p s b).1 := by
     have hend := run_end b (output s b).1
     funext a

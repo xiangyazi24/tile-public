@@ -17,8 +17,8 @@ public import Tile.Construction.Native.KeysClaims
 `Tile.Construction.Native.KeysClaims.nativeR5ParamsStatic` leaves the key part of the native key
 data, `KP : Tile.Construction.Native.KeyData.NativeKeyParams` (key cells, key tiles, head-marker
 tile), a parameter.  This file defines it from the `TDN_12` source, following
-an earlier analysis r1 (`.tilecc/responses/the source analysis-key-projection.md`, commit `931e4d29`),
-and supplies the KP-free bundle `nativeR5ParamsNative` (remaining inputs `sel`,
+an earlier analysis r1 (`.tilecc/responses/the source analysis-key-projection.md`, commit
+`931e4d29`), and supplies the KP-free bundle `nativeR5ParamsNative` (remaining inputs `sel`,
 `fam`, `hidle`, besides the free choices `frame`, `par`).
 
 ## The key: the last `DST_ST` of the final pass (the source analysis §A)
@@ -54,11 +54,12 @@ edits only head indices 11 and 12, so it is the plain head tile
 ## Frames and platform membership
 
 Both tiles are put in frame `s` by the catalog action used for the gate
-(`frameTile`: tag `0`, standard turn by `ρˢ`, render `@Fs`; `Tile.Construction.Native.KeyData.tdnGate`
-is `frameTile s (gateSource p)`, `tdnGate_eq_frameTile`).  `frameTile_mem_platform`
-transports any member of the F0 `TDN` component (`Tile.Construction.Family.F0Tdn.componentFamily`)
-into `Tile.Construction.Platform.TileNumbering.platform.tileSet` through the tagged family, `baseFamily s`,
-`family s` and the catalog row `.f s`: constructor/image membership only, no stock
+(`frameTile`: tag `0`, standard turn by `ρˢ`, render `@Fs`;
+`Tile.Construction.Native.KeyData.tdnGate` is `frameTile s (gateSource p)`, `tdnGate_eq_frameTile`).
+`frameTile_mem_platform` transports any member of the F0 `TDN` component
+(`Tile.Construction.Family.F0Tdn.componentFamily`) into
+`Tile.Construction.Platform.TileNumbering.platform.tileSet` through the tagged family, `baseFamily
+s`, `family s` and the catalog row `.f s`: constructor/image membership only, no stock
 enumeration and no `tileIndex` evaluation.  The key enters the component through
 `stationBaseFamily` (`keySource_mem_component`: an explicit index of
 `outerBaseMoves 11 p β`), the marker through `shearedRouteFamily`.
@@ -83,9 +84,11 @@ set_option autoImplicit false
 namespace Tile.Construction.Native.KeyParams
 
 -- keep the generated inventory opaque; membership goes through the Inventory API.
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
 
-open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.TreeStock Tile.Checker.FiniteSingletonTrace
+open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.TreeStock
+open Tile.Checker.FiniteSingletonTrace
 open Tile.ATAM.R5Service (Macro Side Edge Cell Tile3)
 open Tile.Construction.Passes.Tdn.Core (Pass)
 open Tile.Construction.Passes.Tdn.Station (transitionLab rawNative nativeStation outerBaseMoves
@@ -115,7 +118,8 @@ def frameTile (s : Side) (t : PhysicalTile 3 String) : Tile3 String :=
 
 /-- The installed gate is the frame image of the source gate. -/
 theorem tdnGate_eq_frameTile (s : Side) (p : Bool) :
-    Tile.Construction.Native.KeyData.tdnGate s p = frameTile s (Tile.Construction.Native.KeyData.gateSource p) := rfl
+    Tile.Construction.Native.KeyData.tdnGate s p = frameTile s
+        (Tile.Construction.Native.KeyData.gateSource p) := rfl
 
 /-- **Any member of the F0 `TDN` component, put in frame `s`, is a platform
 tile** (tagged family → `baseFamily s` → `family s` → catalog row `.f s`). -/
@@ -129,7 +133,8 @@ theorem frameTile_mem_platform (s : Side) (t : PhysicalTile 3 String)
       ((Tile.Construction.Family.F0TaggedCore.mem_plainTagged_iff _ _).mpr ⟨t, ht, rfl⟩)
   have hb : frameTile s t ∈ (Tile.Construction.Family.F0.baseFamily s).stock :=
     (Tile.Construction.Family.F0.mem_stock_baseFamily_iff s _).mpr ⟨_, htag, rfl⟩
-  have h : frameTile s t ∈ (Tile.Construction.Labels.Inventory.r5Inventory.family (.f s)).stock := by
+  have h : frameTile s t ∈ (Tile.Construction.Labels.Inventory.r5Inventory.family
+      (.f s)).stock := by
     change frameTile s t ∈ (Tile.Construction.Family.F0.family s).stock
     exact Tile.Construction.Family.F0.base_stock_subset s hb
   have hm : frameTile s t ∈ Tile.Construction.Labels.Inventory.r5Inventory.stock :=

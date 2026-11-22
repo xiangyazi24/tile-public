@@ -20,7 +20,8 @@ set_option autoImplicit false
 namespace Tile.Construction.Chain.ForkGeometry
 
 open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
-open Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0
+open Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
 open Tile.Construction.Prefix.ProbeTailDrivers (pmS routeS)
 
 variable {code : CanonicalTargetCode 2}

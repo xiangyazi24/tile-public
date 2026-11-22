@@ -5,9 +5,9 @@ Authors: Xiang Huang
 -/
 import Tile.Construction.Prefix.EvenFTrvDelay
 
-/-! LIFT walks of the earlier draft's `Tile.Construction.Head.EvenFLft` with the leaf predicate of `Tile.Construction.Prefix.EvenFStem`
-(separation from the even station heads). Fixed-literal byte checks are explicit mismatch
-witnesses; no source stock is inspected. -/
+/-! LIFT walks of the earlier draft's `Tile.Construction.Head.EvenFLft` with the leaf predicate of
+`Tile.Construction.Prefix.EvenFStem` (separation from the even station heads). Fixed-literal byte
+checks are explicit mismatch witnesses; no source stock is inspected. -/
 
 set_option autoImplicit false
 set_option linter.unusedSimpArgs false
@@ -81,7 +81,8 @@ theorem Pre.append {ℓ : String} (h : Pre ℓ) (x : String) : Pre (ℓ ++ x) :=
 abbrev LftGood (p : String) : Prop :=
   Pre p ∧ NoStartIn p "LFT1.END.LFT1D" ∧ NoStartIn p "LFT1D"
 
-/-- A constructor head: `h ++ "L"` has a separated stem and no renaming pattern starts inside `h`. -/
+/-- A constructor head: `h ++ "L"` has a separated stem and no renaming pattern starts inside
+`h`. -/
 abbrev LHead (h : String) : Prop :=
   Pre (h ++ "L") ∧ NoStartIn h "LFT1.END.LFT1D" ∧ NoStartIn h "LFT1D"
 
@@ -151,32 +152,46 @@ theorem lft_state_lstem (h : String) (hh : LHead h) (s : State) :
   generalize Tile.Construction.Passes.Lift.Lft1Control.stateName s = m
   cases m with
   | q c =>
-    have e : ("LFT1.q" : String) = "L" ++ "FT1.q" := by first | (qe_no_start; done) | (simp only [String.reduceAppend]; done) | simp
+    have e : ("LFT1.q" : String) = "L" ++ "FT1.q" := by
+        first | (qe_no_start; done) | (simp only [String.reduceAppend]; done) | simp
     dsimp only [Tile.Construction.Passes.Lift.Lft1Control.renderStateName]
     rw [e]
-    exact good _ _ (by first | (qe_no_start; done) | (simp only [String.reduceAppend]; done) | simp) (by first | (qe_no_start; done) | (simp only [String.reduceAppend]; done) | simp)
+    exact good _ _ (by first | (qe_no_start; done) | (simp only [String.reduceAppend]; done) | simp)
+        (by first | (qe_no_start; done) | (simp only [String.reduceAppend]; done) | simp)
   | header =>
-    have e : ("LFT1.H" : String) = "L" ++ "FT1.H" ++ "" := by first | (qe_no_start; done) | (simp only [String.reduceAppend]; done) | simp
+    have e : ("LFT1.H" : String) = "L" ++ "FT1.H" ++ "" := by
+        first | (qe_no_start; done) | (simp only [String.reduceAppend]; done) | simp
     dsimp only [Tile.Construction.Passes.Lift.Lft1Control.renderStateName]
     rw [e]
-    exact good _ _ (by first | (qe_no_start; done) | (simp only [String.reduceAppend]; done) | simp) (by first | (qe_no_start; done) | (simp only [String.reduceAppend]; done) | simp)
+    exact good _ _ (by first | (qe_no_start; done) | (simp only [String.reduceAppend]; done) | simp)
+        (by first | (qe_no_start; done) | (simp only [String.reduceAppend]; done) | simp)
   | final key =>
     cases key with
     | D =>
-      dsimp only [Tile.Construction.Passes.Lift.Lft1Control.renderStateName, Tile.Construction.Passes.Lift.Lft1Control.renderFinalKey]
+      dsimp only [Tile.Construction.Passes.Lift.Lft1Control.renderStateName,
+          Tile.Construction.Passes.Lift.Lft1Control.renderFinalKey]
       exact Or.inr (Or.inl ⟨h, "", ⟨hp, h1, h2⟩, by
-        rw [show ("LFT1.END." ++ "LFT1D" : String) = "LFT1.END.LFT1D" ++ "" by first | (qe_no_start; done) | (simp only [String.reduceAppend]; done) | simp]⟩)
+        rw [show ("LFT1.END." ++ "LFT1D" : String) = "LFT1.END.LFT1D" ++
+            "" by first | (qe_no_start; done) | (simp only [String.reduceAppend]; done) | simp]⟩)
     | T =>
-      have e : ("LFT1.END." ++ "LFT1T" : String) = "L" ++ "FT1.END.LFT1T" ++ "" := by first | (qe_no_start; done) | (simp only [String.reduceAppend]; done) | simp
-      dsimp only [Tile.Construction.Passes.Lift.Lft1Control.renderStateName, Tile.Construction.Passes.Lift.Lft1Control.renderFinalKey]
+      have e : ("LFT1.END." ++ "LFT1T" : String) = "L" ++ "FT1.END.LFT1T" ++ "" := by
+          first | (qe_no_start; done) | (simp only [String.reduceAppend]; done) | simp
+      dsimp only [Tile.Construction.Passes.Lift.Lft1Control.renderStateName,
+          Tile.Construction.Passes.Lift.Lft1Control.renderFinalKey]
       rw [e]
-      exact good _ _ (by first | (qe_no_start; done) | (simp only [String.reduceAppend]; done) | simp) (by first | (qe_no_start; done) | (simp only [String.reduceAppend]; done) | simp)
+      exact good _ _ (by first | (qe_no_start; done) | (simp only
+                                                          [String.reduceAppend]; done) | simp)
+          (by first | (qe_no_start; done) | (simp only [String.reduceAppend]; done) | simp)
     | dormantBad =>
       have e : ("LFT1.END." ++ "dormant-bad" : String) =
-          "L" ++ "FT1.END.dormant-bad" ++ "" := by first | (qe_no_start; done) | (simp only [String.reduceAppend]; done) | simp
-      dsimp only [Tile.Construction.Passes.Lift.Lft1Control.renderStateName, Tile.Construction.Passes.Lift.Lft1Control.renderFinalKey]
+          "L" ++ "FT1.END.dormant-bad" ++ "" := by
+              first | (qe_no_start; done) | (simp only [String.reduceAppend]; done) | simp
+      dsimp only [Tile.Construction.Passes.Lift.Lft1Control.renderStateName,
+          Tile.Construction.Passes.Lift.Lft1Control.renderFinalKey]
       rw [e]
-      exact good _ _ (by first | (qe_no_start; done) | (simp only [String.reduceAppend]; done) | simp) (by first | (qe_no_start; done) | (simp only [String.reduceAppend]; done) | simp)
+      exact good _ _ (by first | (qe_no_start; done) | (simp only
+                                                          [String.reduceAppend]; done) | simp)
+          (by first | (qe_no_start; done) | (simp only [String.reduceAppend]; done) | simp)
 
 /-- A constructor head followed by the key `LFT1D`. -/
 theorem lft_keyD_lstem (h : String) (hh : LHead h) : LStem (h ++ "LFT1D") :=
@@ -185,14 +200,17 @@ theorem lft_keyD_lstem (h : String) (hh : LHead h) : LStem (h ++ "LFT1D") :=
 /-- A constructor head followed by the key `LFT1T`. -/
 theorem lft_keyT_lstem (h : String) (hh : LHead h) : LStem (h ++ "LFT1T") := by
   obtain ⟨hp, h1, h2⟩ := hh
-  have e : ("LFT1T" : String) = "L" ++ "FT1T" := by first | (qe_no_start; done) | (simp only [String.reduceAppend]; done) | simp
-  refine Or.inl ⟨h ++ "LFT1T", "", ⟨?_, noStartIn_append h1 (by first | (qe_no_start; done) | (simp only [String.reduceAppend]; done) | simp),
-    noStartIn_append h2 (by first | (qe_no_start; done) | (simp only [String.reduceAppend]; done) | simp)⟩, by simp⟩
+  have e : ("LFT1T" : String) = "L" ++ "FT1T" := by
+      first | (qe_no_start; done) | (simp only [String.reduceAppend]; done) | simp
+  refine Or.inl ⟨h ++ "LFT1T", "", ⟨?_, noStartIn_append h1
+      (by first | (qe_no_start; done) | (simp only [String.reduceAppend]; done) | simp),
+    noStartIn_append h2 (by
+        first | (qe_no_start; done) | (simp only [String.reduceAppend]; done) | simp)⟩, by simp⟩
   rw [e, ← String.append_assoc]
   exact Pre.append hp _
 
-/- Peel a folded LIFT_1 spelling: a rename-stable literal head, or a constructor literal head followed
-by a state name. -/
+/- Peel a folded LIFT_1 spelling: a rename-stable literal head, or a constructor literal head
+followed by a state name. -/
 open Lean Elab Tactic Meta in
 /-- Recognize an actual append node without unfolding a symbolic controller. -/
 elab "qe_append_goal" : tactic => withMainContext do
@@ -249,50 +267,67 @@ macro "qe_lft_fold" : tactic =>
       String.reduceAppend]); qe_np_lstem_tac))
 
 /-- **Copy spelling keeps the stem.**  The two LFT1 renamings cannot touch a good literal or
-a constructor head, they write `LFT.<n>` / `LFT<n>` after a constructor head, and the mode suffix only
-appends. -/
-theorem copySpell_stem (j : Tile.Construction.Passes.Lift.CopyFamily.Pass) (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode)
-    {ℓ : String} (h : LStem ℓ) : Stem (Tile.Construction.Passes.Lift.CopyFamily.copySpell j mu ℓ) := by
+a constructor head, they write `LFT.<n>` / `LFT<n>` after a constructor head, and the mode suffix
+only appends. -/
+theorem copySpell_stem (j : Tile.Construction.Passes.Lift.CopyFamily.Pass)
+    (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode)
+    {ℓ : String} (h : LStem ℓ) : Stem (Tile.Construction.Passes.Lift.CopyFamily.copySpell j mu
+        ℓ) := by
   have hname : ∀ j : Tile.Construction.Passes.Lift.CopyFamily.Pass,
-      ∃ r, Tile.Construction.Passes.Lift.CopyFamily.passName j = "L" ++ r ∧ NoStartIn ("L" ++ r) "LFT1D" := by
+      ∃ r, Tile.Construction.Passes.Lift.CopyFamily.passName j = "L" ++ r ∧
+          NoStartIn ("L" ++ r) "LFT1D" := by
     intro j
     refine ⟨"FT." ++ toString (Tile.Construction.Passes.Lift.CopyFamily.passNumber j), ?_, ?_⟩
     · unfold Tile.Construction.Passes.Lift.CopyFamily.passName
-      rw [← String.append_assoc, show ("L" ++ "FT." : String) = "LFT." by first | (qe_no_start; done) | (simp only [String.reduceAppend]; done) | simp]
+      rw [← String.append_assoc, show ("L" ++ "FT." : String) =
+          "LFT." by first | (qe_no_start; done) | (simp only [String.reduceAppend]; done) | simp]
     · fin_cases j
       · change NoStartIn "LFT.2" "LFT1D"
         qe_no_start
       · change NoStartIn "LFT.3" "LFT1D"
         qe_no_start
-  have hkey : ∀ j : Tile.Construction.Passes.Lift.CopyFamily.Pass, ∃ r, Tile.Construction.Passes.Lift.CopyFamily.passKey j = "L" ++ r := by
+  have hkey : ∀ j : Tile.Construction.Passes.Lift.CopyFamily.Pass, ∃ r,
+      Tile.Construction.Passes.Lift.CopyFamily.passKey j = "L" ++ r := by
     intro j
     refine ⟨"FT" ++ toString (Tile.Construction.Passes.Lift.CopyFamily.passNumber j), ?_⟩
     unfold Tile.Construction.Passes.Lift.CopyFamily.passKey
-    rw [← String.append_assoc, show ("L" ++ "FT" : String) = "LFT" by first | (qe_no_start; done) | (simp only [String.reduceAppend]; done) | simp]
-  unfold Tile.Construction.Passes.Lift.CopyFamily.copySpell Tile.Construction.Passes.Lift.CopyFamily.modeSpell Tile.Construction.Passes.Lift.CopyFamily.copyBaseSpell
+    rw [← String.append_assoc, show ("L" ++ "FT" : String) =
+        "LFT" by first | (qe_no_start; done) | (simp only [String.reduceAppend]; done) | simp]
+  unfold Tile.Construction.Passes.Lift.CopyFamily.copySpell
+      Tile.Construction.Passes.Lift.CopyFamily.modeSpell
+      Tile.Construction.Passes.Lift.CopyFamily.copyBaseSpell
   rcases h with ⟨p, rest, ⟨hs, h1, h2⟩, rfl⟩ | ⟨h, rest, ⟨hp, h1, h2⟩, rfl⟩ |
     ⟨h, rest, ⟨hp, h1, h2⟩, rfl⟩
   · obtain ⟨t1, ht1⟩ := replace_keep p rest "LFT1.END.LFT1D"
-      (Tile.Construction.Passes.Lift.CopyFamily.passName j) (by first | (qe_no_start; done) | (simp only [String.reduceAppend]; done) | simp) h1
-    obtain ⟨t2, ht2⟩ := replace_keep p t1 "LFT1D" (Tile.Construction.Passes.Lift.CopyFamily.passKey j) (by first | (qe_no_start; done) | (simp only [String.reduceAppend]; done) | simp) h2
+      (Tile.Construction.Passes.Lift.CopyFamily.passName j)
+          (by first | (qe_no_start; done) | (simp only [String.reduceAppend]; done) | simp) h1
+    obtain ⟨t2, ht2⟩ := replace_keep p t1 "LFT1D" (Tile.Construction.Passes.Lift.CopyFamily.passKey
+        j) (by first | (qe_no_start; done) | (simp only [String.reduceAppend]; done) | simp) h2
     rw [ht1, ht2]
     exact (((Stem.lit hs).append _).append _).append _
   · obtain ⟨r, hr, hn⟩ := hname j
     obtain ⟨t1, ht1⟩ := replace_hit h rest "LFT1.END.LFT1D"
-      (Tile.Construction.Passes.Lift.CopyFamily.passName j) (by first | (qe_no_start; done) | (simp only [String.reduceAppend]; done) | simp) h1
+      (Tile.Construction.Passes.Lift.CopyFamily.passName j)
+          (by first | (qe_no_start; done) | (simp only [String.reduceAppend]; done) | simp) h1
     rw [ht1, hr, ← @String.append_assoc h ("L" ++ r) t1]
     obtain ⟨t2, ht2⟩ := replace_keep (h ++ ("L" ++ r)) t1 "LFT1D"
-      (Tile.Construction.Passes.Lift.CopyFamily.passKey j) (by first | (qe_no_start; done) | (simp only [String.reduceAppend]; done) | simp) (noStartIn_append h2 hn)
+      (Tile.Construction.Passes.Lift.CopyFamily.passKey j)
+          (by first | (qe_no_start; done) | (simp only [String.reduceAppend]; done) | simp)
+          (noStartIn_append h2 hn)
     rw [ht2]
     have hst : Stem (h ++ ("L" ++ r)) := by
       rw [← String.append_assoc]
       exact (Stem.lit hp).append r
     exact ((hst.append _).append _).append _
-  · have hk : NoStartIn (h ++ "LFT1D") "LFT1.END.LFT1D" := noStartIn_append h1 (by first | (qe_no_start; done) | (simp only [String.reduceAppend]; done) | simp)
+  · have hk : NoStartIn (h ++ "LFT1D") "LFT1.END.LFT1D" :=
+      noStartIn_append h1 (by first | (qe_no_start; done) | (simp only
+                                                              [String.reduceAppend]; done) | simp)
     obtain ⟨t1, ht1⟩ := replace_keep (h ++ "LFT1D") rest "LFT1.END.LFT1D"
-      (Tile.Construction.Passes.Lift.CopyFamily.passName j) (by first | (qe_no_start; done) | (simp only [String.reduceAppend]; done) | simp) hk
+      (Tile.Construction.Passes.Lift.CopyFamily.passName j)
+          (by first | (qe_no_start; done) | (simp only [String.reduceAppend]; done) | simp) hk
     rw [← String.append_assoc, ht1, @String.append_assoc h "LFT1D" t1]
-    obtain ⟨t2, ht2⟩ := replace_hit h t1 "LFT1D" (Tile.Construction.Passes.Lift.CopyFamily.passKey j) (by first | (qe_no_start; done) | (simp only [String.reduceAppend]; done) | simp) h2
+    obtain ⟨t2, ht2⟩ := replace_hit h t1 "LFT1D" (Tile.Construction.Passes.Lift.CopyFamily.passKey
+        j) (by first | (qe_no_start; done) | (simp only [String.reduceAppend]; done) | simp) h2
     obtain ⟨r, hr⟩ := hkey j
     rw [ht2, hr]
     have hst : Stem (h ++ ("L" ++ r ++ t2)) := stem_L hp _ _
@@ -322,7 +357,9 @@ theorem northPort_lstem (g : NorthPort) : LStem (northPortSpell g) := by
       qe_lft_fold
   | lo p s n | bi p s | cp p s | branch p s b | q p s b | d p s b | sa p s b =>
     cases p <;>
-      (dsimp only [northPortSpell, northBase, Tile.Construction.Passes.Lift.Lft1Spelling.sourceStateName, paritySpell]
+      (dsimp only
+          [northPortSpell, northBase, Tile.Construction.Passes.Lift.Lft1Spelling.sourceStateName,
+          paritySpell]
        qe_lft_fold)
   | store tr e | northPath tr e | evenJog tr e | evenDrop tr e | oddRepair tr e
     | returnPath tr e | bridge tr e o =>
@@ -657,7 +694,9 @@ theorem allIn_stationPiece (p : Parity) (s : State) (b : Bool) :
 
 /-- A serial route tile carries only its incoming label, an edge label, or
 its final port label. -/
-theorem tileIn_serialTile {P : String → Prop} (xs : List Tile.Construction.Passes.Fan.StructuralGuide.Pt) (producer : Tile.Construction.Passes.Fan.StructuralGuide.Pt)
+theorem tileIn_serialTile {P : String → Prop} (xs :
+    List Tile.Construction.Passes.Fan.StructuralGuide.Pt)
+    (producer : Tile.Construction.Passes.Fan.StructuralGuide.Pt)
     (incoming : String) (edge : Nat → String) (finalPort : Option (Direction 3 × String))
     (i : Fin xs.length) (hin : P incoming) (hedge : ∀ n, P (edge n))
     (hfinal : ∀ d g, finalPort = some (d, g) → P g) :
@@ -679,7 +718,9 @@ theorem tileIn_serialTile {P : String → Prop} (xs : List Tile.Construction.Pas
       · cases h
     · cases h
 
-theorem allIn_serialPiece {P : String → Prop} (xs : List Tile.Construction.Passes.Fan.StructuralGuide.Pt) (producer : Tile.Construction.Passes.Fan.StructuralGuide.Pt)
+theorem allIn_serialPiece {P : String → Prop} (xs :
+    List Tile.Construction.Passes.Fan.StructuralGuide.Pt)
+    (producer : Tile.Construction.Passes.Fan.StructuralGuide.Pt)
     (incoming : String) (edge : Nat → String) (finalPort : Option (Direction 3 × String))
     (hin : P incoming) (hedge : ∀ n, P (edge n))
     (hfinal : ∀ d g, finalPort = some (d, g) → P g) :
@@ -742,7 +783,8 @@ theorem allIn_routePieceN (p : Parity) (k : RouteKey) (n : Nat) :
 
 /-! ## LFT.2/3 copy passes -/
 
-theorem tileIn_copyTile (j : Tile.Construction.Passes.Lift.CopyFamily.Pass) (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode)
+theorem tileIn_copyTile (j : Tile.Construction.Passes.Lift.CopyFamily.Pass)
+    (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode)
     (t : PhysicalTile 3 String) (ht : TileIn LStem t) :
     TileIn Stem (Tile.Construction.Passes.Lift.CopyFamily.copyTile j mu t) := by
   intro e l h
@@ -750,9 +792,11 @@ theorem tileIn_copyTile (j : Tile.Construction.Passes.Lift.CopyFamily.Pass) (mu 
   obtain ⟨a, ha, rfl⟩ := h
   exact copySpell_stem j mu (ht e a ha)
 
-theorem allIn_copyMap (j : Tile.Construction.Passes.Lift.CopyFamily.Pass) (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode)
+theorem allIn_copyMap (j : Tile.Construction.Passes.Lift.CopyFamily.Pass)
+    (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode)
     (xs : List Move) (hxs : AllIn LStem xs) :
-    AllIn Stem (xs.map fun (q, t) => (q, Tile.Construction.Passes.Lift.CopyFamily.copyTile j mu t)) := by
+    AllIn Stem (xs.map fun (q, t) => (q, Tile.Construction.Passes.Lift.CopyFamily.copyTile j mu
+                                        t)) := by
   rw [allIn_map]
   rintro ⟨q, t⟩ hmem
   exact tileIn_copyTile j mu t (hxs _ hmem)
@@ -773,11 +817,13 @@ theorem allIn_setLastLaunch {P : String → Prop} (xs : List Move) (launch : Str
       exact allIn_cons.mpr ⟨hxs.1, ih hxs.2⟩
 
 theorem copy_nextLaunch_stem (p : Parity) (j : Tile.Construction.Passes.Lift.CopyFamily.Pass)
-    (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode) : Stem (Tile.Construction.Passes.Lift.CopyFamily.nextLaunch p j mu) := by
+    (mu : Tile.Construction.Passes.Lift.CopyFamily.Mode) :
+        Stem (Tile.Construction.Passes.Lift.CopyFamily.nextLaunch p j mu) := by
   unfold Tile.Construction.Passes.Lift.CopyFamily.nextLaunch
   split
   · generalize p.flip = q
-    cases q <;> (dsimp only [Tile.Construction.Passes.Lift.CopyFamily.modeSpell, paritySpell]; qe_fold_stem)
+    cases q <;> (dsimp only [Tile.Construction.Passes.Lift.CopyFamily.modeSpell,
+                    paritySpell]; qe_fold_stem)
   · simp only [Tile.Construction.Travel.TrvRoute.trvLaunch]
     exact FTrv.trv_lo_stem _ _ _
 
@@ -808,15 +854,18 @@ shear adds only `c43-r1-shear[` bridge labels. -/
 theorem lft_stem :
     Tile.Construction.Passes.Lift.CopyFamily.lftFamily.FaceLabelsIn (fun _ ℓ => Stem ℓ) := by
   rintro ((⟨⟨p, s, b⟩, i⟩ | ⟨⟨p, k, n0⟩, i⟩) | ⟨⟨p, j, mu, n0, u, v⟩, i⟩) e l h
-  · simp only [Tile.Construction.Passes.Lift.CopyFamily.lftFamily, lift1Family, Tile.Construction.Family.Family.union, Sum.elim_inl,
+  · simp only [Tile.Construction.Passes.Lift.CopyFamily.lftFamily, lift1Family,
+      Tile.Construction.Family.Family.union, Sum.elim_inl,
       shearedStationFamily] at h
     exact (allIn_shearMoves shearLabel_lstem _ (allIn_stationPiece p s b) _
       (List.getElem_mem i.isLt) e l h).stem
-  · simp only [Tile.Construction.Passes.Lift.CopyFamily.lftFamily, lift1Family, Tile.Construction.Family.Family.union, Sum.elim_inl,
+  · simp only [Tile.Construction.Passes.Lift.CopyFamily.lftFamily, lift1Family,
+      Tile.Construction.Family.Family.union, Sum.elim_inl,
       Sum.elim_inr, shearedRouteFamily] at h
     exact (allIn_shearMoves shearLabel_lstem _ (allIn_routePieceN p k _) _
       (List.getElem_mem i.isLt) e l h).stem
-  · simp only [Tile.Construction.Passes.Lift.CopyFamily.lftFamily, Tile.Construction.Family.Family.union, Sum.elim_inr,
+  · simp only [Tile.Construction.Passes.Lift.CopyFamily.lftFamily,
+      Tile.Construction.Family.Family.union, Sum.elim_inr,
       Tile.Construction.Passes.Lift.CopyFamily.copyFamily] at h
     rw [List.getD_eq_getElem _ _ i.isLt] at h
     exact allIn_shearMoves (fun g k => (shearLabel_lstem g k).stem) _

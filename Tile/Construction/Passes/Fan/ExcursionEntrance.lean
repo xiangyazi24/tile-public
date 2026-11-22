@@ -107,7 +107,8 @@ theorem canonical_fibre (p : Parity) (s : State) (b : Bool) :
     · intro ht
       have he := Finset.mem_singleton.mp ht
       subst t
-      exact ⟨Tile.Construction.Passes.Fan.ExcursionJoint.excursion_mem_station p s b _,first_face p s b⟩
+      exact ⟨Tile.Construction.Passes.Fan.ExcursionJoint.excursion_mem_station p s b _,
+          first_face p s b⟩
   have hr : routeRoleFamily.fibre zp (some (.excursion p s b .entrance)) = ∅ := by
     ext t
     simp only [Finset.notMem_empty,iff_false]
@@ -127,7 +128,8 @@ theorem canonical_fibre (p : Parity) (s : State) (b : Bool) :
     rw [← he] at hf
     simp only [bfLauncherTile] at hf
     split_ifs at hf <;> simp_all
-  simp only [canonicalFanFamily,Tile.Construction.Family.Family.fibre_union,hs,hr,hb,Finset.union_empty]
+  simp only [canonicalFanFamily,Tile.Construction.Family.Family.fibre_union,hs,hr,hb,
+      Finset.union_empty]
 
 /-- First excursion move at the source entrance coordinate. -/
 def entryMove (p : Parity) (s : State) (b : Bool) : PhysicalMove 3 Label :=
@@ -135,7 +137,8 @@ def entryMove (p : Parity) (s : State) (b : Bool) : PhysicalMove 3 Label :=
 
 /-- The patched final DST is the terminal suffix's last target. -/
 def storeLast (p : Parity) (s : State) (b : Bool) : PhysicalMove 3 Label :=
-  Tile.Construction.Passes.Fan.TerminalTailReceivers.nextMove p s b (Tile.Construction.Passes.Fan.TerminalTailReceivers.count p - 1)
+  Tile.Construction.Passes.Fan.TerminalTailReceivers.nextMove p s b
+      (Tile.Construction.Passes.Fan.TerminalTailReceivers.count p - 1)
 
 /-- The store-to-excursion edge with the actual native source tile. -/
 theorem entry_localStep (S : System 3 Label)
@@ -149,13 +152,15 @@ theorem entry_localStep (S : System 3 Label)
   · funext a
     cases p <;> fin_cases a <;>
       simp [storeLast,Tile.Construction.Passes.Fan.TerminalTailReceivers.nextMove,
-        Tile.Construction.Passes.Fan.TerminalTailReceivers.rawNextMove,Tile.Construction.Passes.Fan.TerminalTailReceivers.count,
+        Tile.Construction.Passes.Fan.TerminalTailReceivers.rawNextMove,
+            Tile.Construction.Passes.Fan.TerminalTailReceivers.count,
         entryMove,northShift,nbr,Position.translate,Direction.step,AxisSign.coefficient,zm,pos]
     all_goals cases (output s b).1 <;> rfl
   · apply Tile.Construction.Passes.Fan.ExcursionExit.indexedIncoming_of_fibre S hstock hpos
       _ _ zm (.excursion p s b .entrance)
     · cases p <;> simp [storeLast,Tile.Construction.Passes.Fan.TerminalTailReceivers.nextMove,
-        Tile.Construction.Passes.Fan.TerminalTailReceivers.rawNextMove,Tile.Construction.Passes.Fan.TerminalTailReceivers.count,
+        Tile.Construction.Passes.Fan.TerminalTailReceivers.rawNextMove,
+            Tile.Construction.Passes.Fan.TerminalTailReceivers.count,
         changedStoreTile,storeX,pos,tile2,zp,zm,yp,ym,xp]
     · exact canonical_fibre p s b
   · intro e he
@@ -166,7 +171,8 @@ theorem entry_localStep (S : System 3 Label)
         funext a
         cases p <;> fin_cases a <;>
           simp [storeLast,Tile.Construction.Passes.Fan.TerminalTailReceivers.nextMove,
-            Tile.Construction.Passes.Fan.TerminalTailReceivers.rawNextMove,Tile.Construction.Passes.Fan.TerminalTailReceivers.count,
+            Tile.Construction.Passes.Fan.TerminalTailReceivers.rawNextMove,
+                Tile.Construction.Passes.Fan.TerminalTailReceivers.count,
             northShift,nbr,Position.translate,Direction.step,AxisSign.coefficient,zp,pos]
         all_goals cases (output s b).1 <;> rfl
       exact hp.symm ▸ hback
@@ -174,7 +180,8 @@ theorem entry_localStep (S : System 3 Label)
       rw [indexedIncoming_eq_incomingTiles S _ (canonicalIndex_checkB _)]
       apply incomingTiles_of_blank
       cases p <;> simp_all [storeLast,Tile.Construction.Passes.Fan.TerminalTailReceivers.nextMove,
-        Tile.Construction.Passes.Fan.TerminalTailReceivers.rawNextMove,Tile.Construction.Passes.Fan.TerminalTailReceivers.count,
+        Tile.Construction.Passes.Fan.TerminalTailReceivers.rawNextMove,
+            Tile.Construction.Passes.Fan.TerminalTailReceivers.count,
         changedStoreTile,storeX,pos,tile2,zp,zm,yp,ym,xp]
 
 #print axioms canonical_fibre

@@ -44,11 +44,12 @@ pass is its scheduled move).
   A race spelling begins with a literal head that is prefix-incomparable with `c43-r1-BF` and is a
   prefix of no `FUP`/`LFT` launch (`HeadInert`, three `decide`s on the head literals).  The Z10B
   entries are the one generated table involved: `Z10BLabelsInert` (carried, a statement about the
-  codebook `Tile.Construction.FrameZero.LabelData` only, the same status as `Tile.Construction.Labels.BFNamespaceCensus.Q6ECodebookBF`).
-  Off-line: none of the 107,720 entries begins with `c43-r1-BF` or contains `c43-r1-FUP` or
-  `kLFT1.H` (a launch label ends in `]]]`, a frame suffix begins with `@`, so a framed entry
-  equal to a framed launch would contain the launch body).  It can be discharged by the indexed
-  kernel check of `Z10BCodebook.labelAt_zstem` with this predicate.
+  codebook `Tile.Construction.FrameZero.LabelData` only, the same status as
+  `Tile.Construction.Labels.BFNamespaceCensus.Q6ECodebookBF`). Off-line: none of the 107,720 entries
+  begins with `c43-r1-BF` or contains `c43-r1-FUP` or `kLFT1.H` (a launch label ends in `]]]`, a
+  frame suffix begins with `@`, so a framed entry equal to a framed launch would contain the launch
+  body).  It can be discharged by the indexed kernel check of `Z10BCodebook.labelAt_zstem` with this
+  predicate.
 * **Cells** (`sched_cells`).  Every intake cell is `cellAt n b (rot u (opp s))` with `u` in the
   lane-home quadrant (`QuadBox0`) and `u` off the two lane points `(·, gY + 15, 0)` (stations) and
   `(gX, gY + 17, 0)` (the gate) (`IntakeCell`):
@@ -71,9 +72,10 @@ dynamic `WinnerIdleAtGate`.
 ## 2. Selected, dispatch, outgoing: the inert census is false; the exact split
 
 * **selected**: its schedule `lsel2 = rc ++ schedJ` places the SELECT row of turn `x.a.d`
-  (`Tile.Construction.Family.FamNativeSelected2.lsel2`), side-`d` SELECT tiles at the side-`d` stations when the turn is
-  `d`: every face label of such a tile is `DigitBF` or a launch (`R5SelInert.sel_label`), and the
-  commit cell is a station.  So `SelInert` and station-avoidance both fail at the commit tile.
+  (`Tile.Construction.Family.FamNativeSelected2.lsel2`), side-`d` SELECT tiles at the side-`d`
+  stations when the turn is `d`: every face label of such a tile is `DigitBF` or a launch
+  (`R5SelInert.sel_label`), and the commit cell is a station.  So `SelInert` and station-avoidance
+  both fail at the commit tile.
 * **dispatch**: the contract `ChainAInput.native` places `CbpSourceTile`s (`head`, `rows`,
   `returns`: CBP station and keyed tiles of a free side), the FUP route (`fupRender fupSide`,
   whose head carries the `FUP` launch of `launchSet`), and the FAN route (`fanRenderS fanSide`,
@@ -94,19 +96,21 @@ is the selected class's `pfx` history (`R5WorldClauseFix.pfx_selected2`) for the
 ## 3. Static facts for the dispatch and outgoing chains
 
 * `chainCells_ne_gate`, `chainCells_ne_station`, `chainCells_ne_centre`: no own-chain template
-  cell of any block (`Tile.Construction.Chain.Footprint.chainCells`) is a gate, station or centre cell of **any**
-  block (`pt_not_chain`: the argument of `Tile.Construction.Native.ZoneTable.zone_chain_disjoint` for an arbitrary
-  block; gate and stations are deep SELECT points, `gatePt_deep`, `commitPt_deep`).
+  cell of any block (`Tile.Construction.Chain.Footprint.chainCells`) is a gate, station or centre
+  cell of **any** block (`pt_not_chain`: the argument of
+  `Tile.Construction.Native.ZoneTable.zone_chain_disjoint` for an arbitrary block; gate and stations
+  are deep SELECT points, `gatePt_deep`, `commitPt_deep`).
 * `outgoing_static`: parts 3, 4 of `DoneMove` for the outgoing class; part 4 from the window
-  contract (`OutZoneH`, at the board `Tile.Construction.Native.BoardS.native_out_zone`) alone, part 3 from an OUT
-  contract fact.  `outgoing_inertMove`: an outgoing move with an inert tile is an `InertMove`
-  (all cell conditions static).
+  contract (`OutZoneH`, at the board `Tile.Construction.Native.BoardS.native_out_zone`) alone, part
+  3 from an OUT contract fact.  `outgoing_inertMove`: an outgoing move with an inert tile is an
+  `InertMove` (all cell conditions static).
 * `dispatch_static`: parts 3, 4 of `DoneMove` for the dispatch class from two dispatch contract
   facts (the dispatch window `nativeDispZone` does not exclude the gate cell).
 * `dispatch_serves_sched`, `outgoing_serves_sched`: a served move is a placement of its chain.
 
 The file imports only modules that `R5ResidualsAssembly9` imports (or their dependencies), so A9
-can consume it; the premise-free intake instantiation is in `Tile.Construction.Labels.WorldAtActCensusFrameZero`.
+can consume it; the premise-free intake instantiation is in
+`Tile.Construction.Labels.WorldAtActCensusFrameZero`.
 
 No `sorry`, `axiom` or `native_decide`; `decide +kernel` only on the three race heads, the
 eight chain templates and the seven odd Q6SER geometries (fixed literal tables, no stock).
@@ -127,7 +131,8 @@ open Tile.Checker.FiniteSingletonTrace (PhysicalTile)
 
 /-- A label that is no side-digit BF label and no `FUP`/`LFT` launch of any side. -/
 def LabelInert (ℓ : String) : Prop :=
-  ¬ Tile.Construction.Select.StoreSpelling.bfChars <+: ℓ.toList ∧ ∀ i : Fin 4, ℓ ∉ Tile.Construction.Select.StoreSpelling.launchSet i
+  ¬ Tile.Construction.Select.StoreSpelling.bfChars <+: ℓ.toList ∧ ∀ i : Fin 4, ℓ ∉
+      Tile.Construction.Select.StoreSpelling.launchSet i
 
 /-- A literal head that separates from `c43-r1-BF` and begins no launch label. -/
 def HeadInert (H : List Char) : Prop :=

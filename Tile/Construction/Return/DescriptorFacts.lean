@@ -55,7 +55,8 @@ theorem spell_sep (label : SourceLabel) : Sep label.spell := by
 /-- Removing the RET driver prefix keeps a separating `c43-r1-ret[` head,
 even when the unknown wire body contains more replacement matches. -/
 theorem stripped_wire_sep (body : String) :
-    Sep (Tile.Construction.Return.SourceDecomposition.stripDriver (SourceLabel.retWire body).spell) := by
+    Sep (Tile.Construction.Return.SourceDecomposition.stripDriver
+        (SourceLabel.retWire body).spell) := by
   have hne : (SourceLabel.retWire body).spell ≠ "c43-r1-PRB:win-climb[in]" := by
     intro he
     have hp : ("c43-r1-RET:" : String).toList <+:
@@ -107,8 +108,10 @@ theorem stripped_sep (label : SourceLabel) :
 /-- The complete old RET dictionary premise, with no finite dictionary scan. -/
 theorem retCodebookBF :
     ∀ k : Fin 290, Sep (Tile.Construction.Return.RoleData.labelName k) ∧
-      Sep (Tile.Construction.Return.SourceDecomposition.stripDriver (Tile.Construction.Return.RoleData.labelName k)) := by
+      Sep (Tile.Construction.Return.SourceDecomposition.stripDriver
+          (Tile.Construction.Return.RoleData.labelName k)) := by
   intro k
-  exact ⟨spell_sep (Tile.Construction.Return.RoleData.decode k), stripped_sep (Tile.Construction.Return.RoleData.decode k)⟩
+  exact ⟨spell_sep (Tile.Construction.Return.RoleData.decode k),
+      stripped_sep (Tile.Construction.Return.RoleData.decode k)⟩
 
 end Tile.Construction.Return.DescriptorFacts

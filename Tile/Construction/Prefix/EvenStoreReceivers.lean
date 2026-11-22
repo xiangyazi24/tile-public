@@ -31,7 +31,8 @@ set_option autoImplicit false
 
 namespace Tile.Construction.Prefix.EvenStoreReceivers.NativeGeometry
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
 open Tile.Construction.Prefix.NativeReturn Tile.Construction.Prefix.StationShift
 open Tile.Construction.Prefix.Station (wrapNative storeSite nativeStoreTile nativeReturnTile)
 open Tile.Construction.Prefix.EvenStation (evenSpell spellTile)
@@ -443,7 +444,8 @@ def nextMove (s : State) (b : Bool) (r : StoreRole) : PhysicalMove 3 Label :=
 
 theorem doubleFirst_position (s : State) (b : Bool) :
     (doubleFirst s b).1=pos 2 (height s b+1) (-1) := by
-  simp [doubleFirst,Tile.Construction.Prefix.EvenStation.doublePoint,Tile.Construction.Prefix.EvenStation.doublePoints]
+  simp [doubleFirst,Tile.Construction.Prefix.EvenStation.doublePoint,
+      Tile.Construction.Prefix.EvenStation.doublePoints]
 theorem returnFirst_position (s : State) (b : Bool) :
     (returnFirst s b).1=pos 3 (height s b+1) 0 := by
   cases hw : (step s b).1 <;>
@@ -557,10 +559,12 @@ theorem role_geometry (s : State) (b : Bool) (r : StoreRole) (hr : Valid s b r) 
     simp only [nextMove,if_pos rfl,exitMove,output,position]
     cases ht : hasTail s <;> simp only [ht,Bool.false_eq_true,if_true,if_false]
     · rw [returnFirst_position]
-      ext axis; fin_cases axis <;> simp [nbr,Position.translate,pos,Direction.step,AxisSign.coefficient,
+      ext axis; fin_cases axis <;> simp [nbr,Position.translate,pos,Direction.step,
+          AxisSign.coefficient,
         xp,xm,yp,ym,zp,zm]
     · rw [doubleFirst_position]
-      ext axis; fin_cases axis <;> simp [nbr,Position.translate,pos,Direction.step,AxisSign.coefficient,
+      ext axis; fin_cases axis <;> simp [nbr,Position.translate,pos,Direction.step,
+          AxisSign.coefficient,
         xp,xm,yp,ym,zp,zm]
   | _ =>
     simp only [nextMove,nextRole,move,position,output] <;>
@@ -609,7 +613,8 @@ end Tile.Construction.Prefix.EvenStoreReceivers.NativeGeometry
 
 namespace Tile.Construction.Prefix.EvenStoreReceivers.NativeFibre
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Store
 open Tile.Construction.Prefix.NativeReturn Tile.Construction.Prefix.StationShift
 open Tile.Construction.Prefix.Station (wrapNative nativeStoreTile nativeReturnTile nativeLoTile
   firstGuideTile patchedGuidePiece forkTile)
@@ -646,7 +651,9 @@ theorem query_key (s : State) (b : Bool) (r : StoreRole) :
     key (query s b r)=some (s,b,queryTag s b r) := by
   cases r <;> simp only [query,queryTag]
   all_goals try split_ifs
-  all_goals simp [inputPort,wrapped_key,key,Tile.Construction.Prefix.EvenStoreReceivers.NativeGeometry.trans,transition]
+  all_goals simp
+              [inputPort,wrapped_key,key,
+      Tile.Construction.Prefix.EvenStoreReceivers.NativeGeometry.trans,transition]
 theorem query_tag_double (s : State) (b : Bool) (r : StoreRole)
     (h : queryTag s b r=.double) : r=.last ∧ hasTail s=true := by
   cases r <;> simp only [queryTag] at h
@@ -673,7 +680,9 @@ theorem wrap_noKey (s : State) (t : PhysicalTile 3 Label) (h : NoKey t) :
 
 theorem input_key_state (s : State) (b : Bool) (r : StoreRole) :
     key (inputPort s b r)=none ∨ ∃ tag, key (inputPort s b r)=some (s,b,tag) := by
-  cases r <;> simp [inputPort,wrapped_key,key,Tile.Construction.Prefix.EvenStoreReceivers.NativeGeometry.trans,transition]
+  cases r <;> simp
+                  [inputPort,wrapped_key,key,
+      Tile.Construction.Prefix.EvenStoreReceivers.NativeGeometry.trans,transition]
 theorem store_key_state (s : State) (b : Bool) (r : StoreRole) (d : Direction 3)
     (s' : State) (b' : Bool) (tag : Tag)
     (h : (tile s b r d).bind key=some (s',b',tag)) : s=s' ∧ b=b' := by
@@ -709,7 +718,9 @@ private theorem input_key_role (s : State) (b : Bool) (r : StoreRole) (tag : Tag
     (h : key (inputPort s b r)=some (s,b,tag)) :
     r≠.start ∧ tagRole tag=r := by
   cases r <;>
-    simp [inputPort,wrapped_key,key,Tile.Construction.Prefix.EvenStoreReceivers.NativeGeometry.trans,transition] at h <;>
+    simp
+        [inputPort,wrapped_key,key,Tile.Construction.Prefix.EvenStoreReceivers.NativeGeometry.trans,
+        transition] at h <;>
     subst tag <;> simp [tagRole]
 
 private theorem query_tag_role (s : State) (b : Bool) (r : StoreRole) (h : r≠.last) :
@@ -818,7 +829,8 @@ theorem return_key (s : State) (b : Bool)
   unfold shiftedReturnTile at h
   split_ifs at h <;> try (simp [key] at h)
   unfold returnTile at h
-  split_ifs at h <;> simp_all [key,Tile.Construction.Prefix.EvenStoreReceivers.NativeGeometry.trans,transition]
+  split_ifs at h <;> simp_all [key,Tile.Construction.Prefix.EvenStoreReceivers.NativeGeometry.trans,
+      transition]
 theorem return_query_unique (s s' : State) (b b' : Bool) (r : StoreRole)
     (i : Fin (returnPoints false (step s' b').1).length)
     (hf : (returnMove s' b' i).2 (output s r).opposite=some (query s b r)) :
@@ -883,12 +895,15 @@ theorem lo_noKey (s : State) (b : Bool) (q : Position 3) (t : PhysicalTile 3 Lab
     List.map_nil,List.mem_cons,List.not_mem_nil,or_false,Prod.mk.injEq] at hm
   rcases hm with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;>
     intro d <;> simp only [tile2] <;> split_ifs <;> rfl
-theorem marker_noKey (s : State) (i : Fin 90) : NoKey (Tile.Construction.Prefix.Tail.markerTile false s i) := by
+theorem marker_noKey (s : State) (i : Fin 90) : NoKey
+    (Tile.Construction.Prefix.Tail.markerTile false s i) := by
   intro d
-  unfold Tile.Construction.Prefix.Tail.markerTile Tile.Construction.Prefix.Tail.markerIncoming Tile.Construction.Prefix.Tail.markerOutgoing
+  unfold Tile.Construction.Prefix.Tail.markerTile Tile.Construction.Prefix.Tail.markerIncoming
+      Tile.Construction.Prefix.Tail.markerOutgoing
   split_ifs <;> rfl
 theorem guide_noKey (s : State) (b : Bool) (q : Position 3) (i : Fin 63) :
-    NoKey (firstGuideTile false s b q (Tile.Construction.Prefix.Guide.guideTile false (step s b).2 i)) := by
+    NoKey (firstGuideTile false s b q (Tile.Construction.Prefix.Guide.guideTile false (step s b).2
+        i)) := by
   intro d
   unfold firstGuideTile Tile.Construction.Prefix.Guide.guideTile
   split_ifs <;> rfl
@@ -953,9 +968,11 @@ theorem detour_no_query (s : State) (b : Bool) (r : StoreRole)
     exact labelSpell_ne_backwriteResume _ he
   · rw [query_spells,Tile.Construction.Prefix.EvenStoreStart.evenEdge_spell] at he
     have hc := congrArg String.toList he
-    rw [Tile.Construction.Family.OwnedSpellInjChars.labelSpell_eq,String.toList_ofList,String.toList_ofList] at hc
+    rw [Tile.Construction.Family.OwnedSpellInjChars.labelSpell_eq,String.toList_ofList,
+        String.toList_ofList] at hc
     have hk := congrArg Tile.Construction.Family.OwnedSpellInj.labelKey hc
-    rw [Tile.Construction.Family.OwnedSpellInj.labelKey_eq,Tile.Construction.Prefix.EvenStoreStart.evenEdge_key] at hk
+    rw [Tile.Construction.Family.OwnedSpellInj.labelKey_eq,
+        Tile.Construction.Prefix.EvenStoreStart.evenEdge_key] at hk
     rcases query_idx s b r with h | h | h <;> omega
 
 theorem typed_query_unique (s s' : State) (b b' : Bool) (r : StoreRole)
@@ -978,7 +995,8 @@ theorem station_query_unique (s s' : State) (b b' : Bool) (r : StoreRole)
     cases he
     have typed := (spell_face_iff t _ _).mp hf
     rcases List.mem_append.mp hm with hn | hmark
-    · exact congrArg spellTile (typed_query_unique s s' b b' r hr t (native_cases s' b' q t hn) typed)
+    · exact congrArg spellTile (typed_query_unique s s' b b' r hr t (native_cases s' b' q t hn)
+        typed)
     · split_ifs at hmark
       · obtain ⟨i,hi,he⟩ := List.mem_map.mp hmark
         cases he
@@ -1013,16 +1031,20 @@ end Tile.Construction.Prefix.EvenStoreReceivers.NativeFibre
 
 namespace Tile.Construction.Prefix.EvenStoreReceivers
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader
 open Tile.Construction.Prefix.EvenStation (spellTile evenSpell)
-open Tile.Construction.Prefix.EvenRoute Tile.Construction.Prefix.EvenStoreReceivers.NativeGeometry Tile.Construction.Prefix.EvenStoreReceivers.NativeFibre
+open Tile.Construction.Prefix.EvenRoute Tile.Construction.Prefix.EvenStoreReceivers.NativeGeometry
+open Tile.Construction.Prefix.EvenStoreReceivers.NativeFibre
 open Tile.Construction.Prefix.Spelling
 open Tile.Construction.Family.OwnedFrame (turnJ turnJ_opp tile_face)
 open Tile.Construction.Family.ProbeTailOwnStrings (HeadIn Sep not_headIn_of_sep)
 open Tile.Construction.Prefix.EvenStationHeads (EvenNs doneE)
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
-  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
+  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+      Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
 
 theorem role_mem (s : State) (b : Bool) (r : StoreRole) (hr : Valid s b r) :
     spellTile (tile s b r) ∈ Tile.Construction.Prefix.EvenStation.family.stock := by
@@ -1138,11 +1160,14 @@ theorem store_positive_contact
         (Tile.Construction.Prefix.EvenRoute.cell s b
           (Tile.Construction.Prefix.EvenRoute.segStart s b .store+i)).2) u e) :
     e = Tile.Construction.Family.OwnedFrame.turnJ turn
-      (Tile.Construction.Prefix.EvenRoute.inDir s b (Tile.Construction.Prefix.EvenRoute.segStart s b .store+i)) ∨
+      (Tile.Construction.Prefix.EvenRoute.inDir s b (Tile.Construction.Prefix.EvenRoute.segStart s
+          b .store+i)) ∨
     (u = Tile.Construction.Frames.Frozen.tile turn
-        (Tile.Construction.Prefix.EvenRoute.cell s b (Tile.Construction.Prefix.EvenRoute.segStart s b .store+i+1)).2 ∧
+        (Tile.Construction.Prefix.EvenRoute.cell s b (Tile.Construction.Prefix.EvenRoute.segStart s
+            b .store+i+1)).2 ∧
       e.opposite = Tile.Construction.Family.OwnedFrame.turnJ turn
-        (Tile.Construction.Prefix.EvenRoute.inDir s b (Tile.Construction.Prefix.EvenRoute.segStart s b .store+i+1))) := by
+        (Tile.Construction.Prefix.EvenRoute.inDir s b (Tile.Construction.Prefix.EvenRoute.segStart s
+            b .store+i+1))) := by
   rw [store_length] at hi
   obtain ⟨r,hr,he⟩ := role_of_ordinal s b i hi
   rw [Tile.Construction.Prefix.EvenStoreStart.store_start_index,←he] at hp ⊢
@@ -1151,7 +1176,8 @@ theorem store_positive_contact
   have raw : tile s b r d ≠ none := by
     intro hn
     rw [cell_role s b r hr] at hs
-    change Tile.Construction.Frames.Frozen.tile turn (spellTile (tile s b r)) (turnJ turn d)=some l at hs
+    change Tile.Construction.Frames.Frozen.tile turn (spellTile (tile s b r)) (turnJ turn d)=some l
+        at hs
     rw [tile_face,spellTile_face,hn] at hs
     cases hs
   rcases tile_support s b r d raw with hin | hout
@@ -1161,7 +1187,8 @@ theorem store_positive_contact
         (turnJ turn (output s r))=
         some (Tile.Construction.Frames.Frozen.label turn (evenSpell (query s b r))) := by
       rw [cell_role s b r hr]
-      change Tile.Construction.Frames.Frozen.tile turn (spellTile (tile s b r)) (turnJ turn (output s r))=_
+      change Tile.Construction.Frames.Frozen.tile turn (spellTile (tile s b r))
+          (turnJ turn (output s r))=_
       rw [tile_face,role_output] <;> rfl
     have labelEq := Option.some.inj (hs.symm.trans source)
     have recv := output_receiver turn s b r hr u hu (hf.trans (congrArg some labelEq))

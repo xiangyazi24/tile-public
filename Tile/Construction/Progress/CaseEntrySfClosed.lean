@@ -21,13 +21,18 @@ options are identified by comparing their observed next output bit.
 set_option autoImplicit false
 namespace Tile.Construction.Progress.CaseEntrySfClosed
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Progress.CaseEntry Tile.Construction.Progress.CaseEntrySf
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Progress.CaseEntry Tile.Construction.Progress.CaseEntrySf
 open Tile.Construction.Select.PrefixEffect Tile.Construction.Select.NoTakeOutput
 noncomputable section
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
 /-- A prefix output path with the retained emitted bits inherits a plain annotation. -/
@@ -69,10 +74,12 @@ theorem annotation_plain_of_output_prefix {D : Tile.Construction.Select.Select.D
 /-- An earlier chosen column keeps the TAKE path's complete emitted prefix. -/
 theorem prefixColumn_events_false (take : SelectStationRole) (hodd : take.odd = false)
     {events : List Bool}
-    (whole : EffectPath (Tile.Construction.Passes.Out.OutgoingSource.cbpData take.side take.odd) namedTakeB 3
+    (whole : EffectPath (Tile.Construction.Passes.Out.OutgoingSource.cbpData take.side take.odd)
+        namedTakeB 3
       (take.word.bits.take take.column.val) take.trace.writtenPrefix events take.trace.state)
     (plain : ∀ e ∈ events, e = false) (j : Nat) (hj : j < take.column.val) :
-    ∃ ev, EffectPath (Tile.Construction.Passes.Out.OutgoingSource.cbpData take.side take.odd) namedTakeB 3
+    ∃ ev, EffectPath (Tile.Construction.Passes.Out.OutgoingSource.cbpData take.side take.odd)
+        namedTakeB 3
       (take.word.bits.take j) (prefixColumn take j hj).writtenPrefix ev
       (prefixColumn take j hj).state ∧ ∀ e ∈ ev, e = false := by
   have hW : (Tile.Construction.Passes.Out.OutgoingSource.cbpData take.side take.odd).WF := by
@@ -97,7 +104,8 @@ theorem planned_role_events_false {c : ReceiverContext code}
     ∃ ev, EffectPath (Tile.Construction.Passes.Out.OutgoingSource.cbpData r.side r.odd) namedTakeB 3
       (r.word.bits.take r.column.val) r.trace.writtenPrefix ev r.trace.state ∧
       ∀ e ∈ ev, e = false := by
-  have hEnc : Tile.Construction.Select.Payload.Encodes code hcode (Tile.Construction.Model.Scale.widths code.tiles.length).1
+  have hEnc : Tile.Construction.Select.Payload.Encodes code hcode
+      (Tile.Construction.Model.Scale.widths code.tiles.length).1
       P.take.word.bits P.p P.s := by
     rw [P.take_role.1]
     exact Tile.Construction.Prefix.q6Run_head_encodes code hcode _ c.original.bits P.p P.s P.hEnc
@@ -126,7 +134,8 @@ theorem anchored_read_eq (c : ReceiverContext code) (a b : SelectStationRole)
 
 /-- Event-free anchored complete prefixes have the same output and reached control. -/
 theorem anchored_plain_controls (c : ReceiverContext code) {p : Nat} {s : Fin 4}
-    (hEnc : Tile.Construction.Select.Payload.Encodes code hcode (Tile.Construction.Model.Scale.widths code.tiles.length).1
+    (hEnc : Tile.Construction.Select.Payload.Encodes code hcode
+        (Tile.Construction.Model.Scale.widths code.tiles.length).1
       c.selectWord.bits p s)
     (a b : SelectStationRole) (ha : ScriptRole hcode hseed c a)
     (hb : ScriptRole hcode hseed c b) (hcol : a.column.val = b.column.val)
@@ -139,16 +148,21 @@ theorem anchored_plain_controls (c : ReceiverContext code) {p : Nat} {s : Fin 4}
     a.trace.writtenPrefix = b.trace.writtenPrefix ∧ a.trace.state = b.trace.state := by
   have pa' : EffectPath (Tile.Construction.Family.Select.evenData c.selectSide) namedTakeB 3
       (c.selectWord.bits.take a.column.val) a.trace.writtenPrefix ea a.trace.state := by
-    simpa only [ha.1,ha.2.1,ha.2.2.1,Tile.Construction.Passes.Out.OutgoingSource.cbpData, Bool.false_eq_true, if_false] using pa
+    simpa only [ha.1,ha.2.1,ha.2.2.1,Tile.Construction.Passes.Out.OutgoingSource.cbpData,
+        Bool.false_eq_true, if_false] using pa
   have pb' : EffectPath (Tile.Construction.Family.Select.evenData c.selectSide) namedTakeB 3
       (c.selectWord.bits.take a.column.val) b.trace.writtenPrefix eb b.trace.state := by
-    simpa only [hb.1,hb.2.1,hb.2.2.1,Tile.Construction.Passes.Out.OutgoingSource.cbpData, Bool.false_eq_true, if_false,hcol] using pb
-  exact even_eventfree_output_unique hcode c.selectSide (Tile.Construction.Model.Scale.widths code.tiles.length).1
-    c.selectWord.bits p s hEnc ⟨c.selectWord.bits.drop a.column.val,List.take_append_drop _ _⟩ pa' pb' za zb
+    simpa only [hb.1,hb.2.1,hb.2.2.1,Tile.Construction.Passes.Out.OutgoingSource.cbpData,
+        Bool.false_eq_true, if_false,hcol] using pb
+  exact even_eventfree_output_unique hcode c.selectSide
+      (Tile.Construction.Model.Scale.widths code.tiles.length).1
+    c.selectWord.bits p s hEnc ⟨c.selectWord.bits.drop a.column.val,List.take_append_drop _ _⟩ pa'
+        pb' za zb
 
 /-- At an observed plain current option, output uniqueness identifies the whole numeric row. -/
 theorem anchored_plain_rows_eq (c : ReceiverContext code) {p : Nat} {s : Fin 4}
-    (hEnc : Tile.Construction.Select.Payload.Encodes code hcode (Tile.Construction.Model.Scale.widths code.tiles.length).1
+    (hEnc : Tile.Construction.Select.Payload.Encodes code hcode
+        (Tile.Construction.Model.Scale.widths code.tiles.length).1
       c.selectWord.bits p s)
     (a b : SelectStationRole) (ha : ScriptRole hcode hseed c a)
     (hb : ScriptRole hcode hseed c b) (hcol : a.column.val = b.column.val)
@@ -158,7 +172,8 @@ theorem anchored_plain_rows_eq (c : ReceiverContext code) {p : Nat} {s : Fin 4}
     (pb : EffectPath (Tile.Construction.Passes.Out.OutgoingSource.cbpData b.side b.odd) namedTakeB 3
       (b.word.bits.take b.column.val) b.trace.writtenPrefix eb b.trace.state)
     (za : ∀ e ∈ ea, e = false) (zb : ∀ e ∈ eb, e = false)
-    (hkey : 4 ≤ (Tile.Construction.Passes.Out.OutgoingSource.cbpData b.side b.odd).keyOf b.trace.state)
+    (hkey : 4 ≤ (Tile.Construction.Passes.Out.OutgoingSource.cbpData b.side b.odd).keyOf
+        b.trace.state)
     (hna : namedTakeB a.trace.row.s a.trace.row.b a.trace.row.bp a.trace.row.t = false)
     (hnb : namedTakeB b.trace.row.s b.trace.row.b b.trace.row.bp b.trace.row.t = false) :
     a.trace.row = b.trace.row := by
@@ -166,18 +181,23 @@ theorem anchored_plain_rows_eq (c : ReceiverContext code) {p : Nat} {s : Fin 4}
   let D := Tile.Construction.Family.Select.evenData c.selectSide
   have hw : D.WF := Tile.Construction.Select.ExitTake.evenData_wf _
   have hamem : a.trace.row ∈ D.rows := by
-    simpa only [ha.2.1,ha.2.2.1,Tile.Construction.Passes.Out.OutgoingSource.cbpData, Bool.false_eq_true, if_false,D] using a.trace.row_mem
+    simpa only [ha.2.1,ha.2.2.1,Tile.Construction.Passes.Out.OutgoingSource.cbpData,
+        Bool.false_eq_true, if_false,D] using a.trace.row_mem
   have hbmem : b.trace.row ∈ D.rows := by
-    simpa only [hb.2.1,hb.2.2.1,Tile.Construction.Passes.Out.OutgoingSource.cbpData, Bool.false_eq_true, if_false,D] using b.trace.row_mem
+    simpa only [hb.2.1,hb.2.2.1,Tile.Construction.Passes.Out.OutgoingSource.cbpData,
+        Bool.false_eq_true, if_false,D] using b.trace.row_mem
   have hkeyb : 4 ≤ D.keyOf b.trace.state := by
-    simpa only [hb.2.1,hb.2.2.1,Tile.Construction.Passes.Out.OutgoingSource.cbpData, Bool.false_eq_true, if_false,D] using hkey
+    simpa only [hb.2.1,hb.2.2.1,Tile.Construction.Passes.Out.OutgoingSource.cbpData,
+        Bool.false_eq_true, if_false,D] using hkey
   have hkeya : 4 ≤ D.keyOf a.trace.state := by rw [hstate]; exact hkeyb
   have pa' : EffectPath D namedTakeB 3 (c.selectWord.bits.take a.column.val)
       a.trace.writtenPrefix ea a.trace.state := by
-    simpa only [ha.1,ha.2.1,ha.2.2.1,Tile.Construction.Passes.Out.OutgoingSource.cbpData, Bool.false_eq_true, if_false,D] using pa
+    simpa only [ha.1,ha.2.1,ha.2.2.1,Tile.Construction.Passes.Out.OutgoingSource.cbpData,
+        Bool.false_eq_true, if_false,D] using pa
   have pb' : EffectPath D namedTakeB 3 (c.selectWord.bits.take a.column.val)
       b.trace.writtenPrefix eb b.trace.state := by
-    simpa only [hb.1,hb.2.1,hb.2.2.1,Tile.Construction.Passes.Out.OutgoingSource.cbpData, Bool.false_eq_true, if_false,D,hcol] using pb
+    simpa only [hb.1,hb.2.1,hb.2.2.1,Tile.Construction.Passes.Out.OutgoingSource.cbpData,
+        Bool.false_eq_true, if_false,D,hcol] using pb
   have onea : EffectPath D namedTakeB a.trace.state [a.trace.row.b] [a.trace.row.bp]
       [namedTakeB a.trace.state a.trace.row.b a.trace.row.bp a.trace.row.t] a.trace.row.t :=
     .cons _ _ [] [] [] _ a.trace.row hamem a.trace.source_eq rfl hkeya (.nil _)
@@ -189,10 +209,12 @@ theorem anchored_plain_rows_eq (c : ReceiverContext code) {p : Nat} {s : Fin 4}
   have braw : b.word.bits[b.column.val]? = some b.trace.row.b := by
     rw [List.getElem?_eq_getElem b.column.isLt,b.trace.read_eq]
   have abit : c.selectWord.bits[a.column.val]? = some a.trace.row.b :=
-    (congrArg (fun w : Tile.Construction.Passes.Out.OutgoingSource.WordVersion => w.bits[a.column.val]?) ha.1).symm.trans araw
+    (congrArg (fun w : Tile.Construction.Passes.Out.OutgoingSource.WordVersion =>
+        w.bits[a.column.val]?) ha.1).symm.trans araw
   have bbit : c.selectWord.bits[a.column.val]? = some b.trace.row.b :=
     (congrArg (fun i : Nat => c.selectWord.bits[i]?) hcol).trans
-      ((congrArg (fun w : Tile.Construction.Passes.Out.OutgoingSource.WordVersion => w.bits[b.column.val]?) hb.1).symm.trans braw)
+      ((congrArg (fun w : Tile.Construction.Passes.Out.OutgoingSource.WordVersion =>
+          w.bits[b.column.val]?) hb.1).symm.trans braw)
   have hia : c.selectWord.bits.take a.column.val ++ [a.trace.row.b] =
       c.selectWord.bits.take (a.column.val+1) := by
     rw [List.take_add_one,abit]; rfl
@@ -218,14 +240,16 @@ theorem anchored_plain_rows_eq (c : ReceiverContext code) {p : Nat} {s : Fin 4}
     ⟨c.selectWord.bits.drop (a.column.val+1),List.take_append_drop _ _⟩ paa pbb zaa zbb).1
   have hbp : a.trace.row.bp = b.trace.row.bp :=
     (List.cons.inj (List.append_inj' he rfl).2).1
-  exact Tile.Construction.Select.Select.Data.row_eq_of_opts D hw.optsFun_prop b.trace.row a.trace.row
+  exact Tile.Construction.Select.Select.Data.row_eq_of_opts D hw.optsFun_prop b.trace.row
+      a.trace.row
     hbmem hamem (a.trace.source_eq.trans (hstate.trans b.trace.source_eq.symm))
     (anchored_read_eq c a b ha hb hcol) hbp
 
 /-- Every completed earlier chosen column has a plain current annotation. -/
 theorem prefixColumn_named_false (take : SelectStationRole) (hodd : take.odd = false)
     {events : List Bool}
-    (whole : EffectPath (Tile.Construction.Passes.Out.OutgoingSource.cbpData take.side take.odd) namedTakeB 3
+    (whole : EffectPath (Tile.Construction.Passes.Out.OutgoingSource.cbpData take.side take.odd)
+        namedTakeB 3
       (take.word.bits.take take.column.val) take.trace.writtenPrefix events take.trace.state)
     (plain : ∀ e ∈ events, e = false) (j : Nat) (hj : j < take.column.val) :
     namedTakeB (prefixColumn take j hj).row.s (prefixColumn take j hj).row.b
@@ -275,15 +299,18 @@ theorem prefixColumn_named_false (take : SelectStationRole) (hodd : take.odd = f
 /-- The TAKE plan's own complete prefix is event-free. -/
 theorem plan_events_false {c : ReceiverContext code}
     (P : SfPlan (hcode := hcode) (hseed := hseed) c) :
-    ∃ events, EffectPath (Tile.Construction.Passes.Out.OutgoingSource.cbpData P.take.side P.take.odd) namedTakeB 3
+    ∃ events, EffectPath (Tile.Construction.Passes.Out.OutgoingSource.cbpData P.take.side
+        P.take.odd) namedTakeB 3
       (P.take.word.bits.take P.take.column.val) P.take.trace.writtenPrefix events
       P.take.trace.state ∧ ∀ e ∈ events, e = false := by
-  have hEnc : Tile.Construction.Select.Payload.Encodes code hcode (Tile.Construction.Model.Scale.widths code.tiles.length).1
+  have hEnc : Tile.Construction.Select.Payload.Encodes code hcode
+      (Tile.Construction.Model.Scale.widths code.tiles.length).1
       P.take.word.bits P.p P.s := by
     rw [P.take_role.1]
     exact Tile.Construction.Prefix.q6Run_head_encodes code hcode _ c.original.bits P.p P.s P.hEnc
   exact take_trace_events_false P.take P.take_role.2.2.1 P.take_isTake (2+c.side)
-    (by rw [P.take_role.2.1]; rfl) (Tile.Construction.Model.Scale.widths code.tiles.length).1 P.p P.s hEnc
+    (by rw [P.take_role.2.1]; rfl) (Tile.Construction.Model.Scale.widths code.tiles.length).1 P.p
+        P.s hEnc
 
 /-- Each planned role is in an earlier plain column or in the TAKE column itself;
 its current table key is live in either case. -/
@@ -311,7 +338,8 @@ theorem planned_role_facts {c : ReceiverContext code}
     · have hk := Tile.Construction.Invariant.StationTake.take_source_keyed P.take.side P.take.odd
         P.take.trace.row.s P.take.trace.row.b P.take.trace.row.bp P.take.trace.row.t
         P.take_isTake.2
-      change 4 ≤ (Tile.Construction.Passes.Out.OutgoingSource.cbpData P.take.side P.take.odd).keyOf P.take.trace.state
+      change 4 ≤ (Tile.Construction.Passes.Out.OutgoingSource.cbpData P.take.side P.take.odd).keyOf
+          P.take.trace.state
       simpa only [P.take.trace.source_eq] using hk
 
 /-- Actual SELECT material in an undecoded receiver agrees with its prescribed final-binder list. -/
@@ -330,7 +358,8 @@ theorem prefixAgreement_sf : PrefixAgreement code hcode hseed
   obtain ⟨ea,pa,za⟩ := Tile.Construction.Select.PrefixPlain.station_prefix_events_false
     ancestry materials c hund occurrence actual choice hreg hactual
   obtain ⟨eb,pb,zb⟩ := planned_role_events_false P prescribed hr
-  have hEnc : Tile.Construction.Select.Payload.Encodes code hcode (Tile.Construction.Model.Scale.widths code.tiles.length).1
+  have hEnc : Tile.Construction.Select.Payload.Encodes code hcode
+      (Tile.Construction.Model.Scale.widths code.tiles.length).1
       c.selectWord.bits P.p P.s :=
     Tile.Construction.Prefix.q6Run_head_encodes code hcode _ c.original.bits P.p P.s P.hEnc
   have hstate := (anchored_plain_controls c hEnc actual prescribed hactual hplanned
@@ -339,7 +368,8 @@ theorem prefixAgreement_sf : PrefixAgreement code hcode hseed
     actual.trace.source_eq.trans (hstate.trans prescribed.trace.source_eq.symm)
   by_cases hnamed : namedTakeB actual.trace.row.s actual.trace.row.b
       actual.trace.row.bp actual.trace.row.t = true
-  · obtain ⟨-, -, -, -, hb0, -, -⟩ := Tile.Construction.Take.PrimeRecognition.namedTake_names _ _ _ _ hnamed
+  · obtain ⟨-, -, -, -, hb0, -, -⟩ := Tile.Construction.Take.PrimeRecognition.namedTake_names _ _ _
+      _ hnamed
     have hslot := Tile.Construction.Select.PrefixPlain.station_named_preSA ancestry materials c hund
       occurrence actual choice hreg hactual hnamed
     exact Tile.Construction.Select.PrefixGeometry.preSA_tile_eq c actual prescribed hactual hplanned
@@ -350,32 +380,42 @@ theorem prefixAgreement_sf : PrefixAgreement code hcode hseed
     by_cases hbefore : prescribed.column.val < P.take.column.val
     · have hrow := anchored_plain_rows_eq c hEnc actual prescribed hactual hplanned hcol
         pa pb za zb hkey hfalse (hprior hbefore)
-      exact Tile.Construction.Select.PrefixGeometry.sameRow_tile_eq c actual prescribed hactual hplanned hpos hrow
+      exact Tile.Construction.Select.PrefixGeometry.sameRow_tile_eq c actual prescribed hactual
+          hplanned hpos hrow
     · have heq : prescribed.column.val = P.take.column.val :=
         le_antisymm hle (Nat.le_of_not_gt hbefore)
       have hrow := hcurrent heq
       have hsourceTake : actual.trace.row.s = P.take.trace.state :=
-        hsource.trans ((congrArg Tile.Construction.Select.Select.Row.s hrow).trans P.take.trace.source_eq)
-      obtain ⟨-, -, -, -, hread, -, -⟩ := Tile.Construction.Take.PrimeRecognition.namedTake_names _ _ _ _ P.take_isTake.2
+        hsource.trans ((congrArg Tile.Construction.Select.Select.Row.s hrow).trans
+            P.take.trace.source_eq)
+      obtain ⟨-, -, -, -, hread, -, -⟩ := Tile.Construction.Take.PrimeRecognition.namedTake_names _
+          _ _ _ P.take_isTake.2
       have hreadActual : actual.trace.row.b = false :=
         (anchored_read_eq c actual prescribed hactual hplanned hcol).trans
           ((congrArg Tile.Construction.Select.Select.Row.b hrow).trans hread)
       have hside : actual.side = P.take.side := hactual.2.1.trans P.take_role.2.1.symm
       have hodd : actual.odd = P.take.odd := hactual.2.2.1.trans P.take_role.2.2.1.symm
-      have hmem : actual.trace.row ∈ (Tile.Construction.Passes.Out.OutgoingSource.cbpData P.take.side P.take.odd).rows := by
+      have hmem : actual.trace.row ∈ (Tile.Construction.Passes.Out.OutgoingSource.cbpData
+          P.take.side P.take.odd).rows := by
         have hD : Tile.Construction.Passes.Out.OutgoingSource.cbpData actual.side actual.odd =
-            Tile.Construction.Passes.Out.OutgoingSource.cbpData P.take.side P.take.odd := by rw [hside,hodd]
-        exact Eq.mp (congrArg (fun D : Tile.Construction.Select.Select.Data => actual.trace.row ∈ D.rows) hD)
+            Tile.Construction.Passes.Out.OutgoingSource.cbpData P.take.side P.take.odd := by
+                rw [hside,hodd]
+        exact Eq.mp (congrArg (fun D : Tile.Construction.Select.Select.Data => actual.trace.row ∈
+            D.rows) hD)
           actual.trace.row_mem
       have hforced := P.take_all_named actual.trace.row hmem hsourceTake hreadActual
       exact (hnamed hforced).elim
 
 /-- The six prospective-script residuals yield the CaseEntry producer for the intended system. -/
-theorem caseEntry (h1 : code.temperature = 1) : Tile.Construction.Progress.FiniteEnvelope.CaseEntry code hcode hseed := by
-  let enc := Tile.Construction.Transport.SenderPrime.cdInputEncoded (Tile.Construction.Invariant.CleanRoot.chainFacts code hcode hseed)
+theorem caseEntry (h1 : code.temperature = 1) : Tile.Construction.Progress.FiniteEnvelope.CaseEntry
+    code hcode hseed := by
+  let enc := Tile.Construction.Transport.SenderPrime.cdInputEncoded
+      (Tile.Construction.Invariant.CleanRoot.chainFacts code hcode hseed)
   have envelope := Tile.Construction.Passes.Out.OutgoingEnvelope.registrationEnvelope_of_roots
-    (Tile.Construction.Transport.SenderPrime.rootsCanonical (Tile.Construction.Invariant.CleanRoot.chainFacts code hcode hseed))
-  exact Tile.Construction.Progress.CaseEntry.caseEntry_of h1 envelope Tile.Construction.Select.Cube.selectCube
+    (Tile.Construction.Transport.SenderPrime.rootsCanonical
+        (Tile.Construction.Invariant.CleanRoot.chainFacts code hcode hseed))
+  exact Tile.Construction.Progress.CaseEntry.caseEntry_of h1 envelope
+      Tile.Construction.Select.Cube.selectCube
     (Tile.Construction.Return.Take.noPostSelectBeforeDecode_of_encoded enc)
     (Tile.Construction.Take.Sites.noTakeBeforeDecode_of_encoded code hcode enc)
     (S_f (hcode := hcode) (hseed := hseed)) entryScript_sf scriptForcesDecode_sf

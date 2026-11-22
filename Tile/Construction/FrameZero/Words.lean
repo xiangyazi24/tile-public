@@ -34,7 +34,8 @@ def sourceSymBits : Sym → List Bool
 def oldWord : List Bool := true ::
   ([.D false,.D false,.B false false,.B false false,
     .SEG true,.flag .f false false,.SEG false,.flag .f false false,
-    .SEG false,.flag .f false false,.SEG false,.flag .f false false,.E] : List Sym).flatMap sourceSymBits
+    .SEG false,.flag .f false false,.SEG false,.flag .f false false,.E] :
+        List Sym).flatMap sourceSymBits
 
 /-- Post-two-pass private source content. Counter2 retains pristine value1;
 all working digits vanish. The sole target tile has flags f,n,f,n. -/

@@ -29,8 +29,10 @@ open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
 open Tile.Checker.TreeStock
 open Tile.Construction.Passes.Delay.Control Tile.Construction.Passes.Delay.DepositRepairStock
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock starInventory E N
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Platform.Construction.simulator
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock starInventory E N
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Platform.Construction.simulator
 
 /-- Every source is an actual inserted N generator occurrence. -/
 structure Src where
@@ -62,9 +64,11 @@ theorem hinOK : ∀ s : Src,
   have hN : tileRaw s ∈ Tile.Construction.Passes.Delay.DepositRepairStock.N :=
     (Tile.Construction.Passes.Delay.DepositRepairStock.mem_N_iff _).mpr ⟨s.a, s.turn, s.i, rfl⟩
   refine Tile.Construction.Prefix.StationContact.N_no_label (.north (.lo true .head 3)) k
-    (Tile.Construction.Prefix.NativeSpell.readerTile k) (Tile.Construction.Prefix.NativeSpell.readerTile_installed k) zm
+    (Tile.Construction.Prefix.NativeSpell.readerTile k)
+        (Tile.Construction.Prefix.NativeSpell.readerTile_installed k) zm
     (Tile.Construction.Orientation.ResidueGate.reader_zm k) (tileRaw s) hN zp ?_
-  rw [hl, Tile.Construction.Orientation.ResidueGate.port_eq, Tile.Construction.Family.OwnedBaseRecv.spell_portLabel]
+  rw [hl, Tile.Construction.Orientation.ResidueGate.port_eq,
+      Tile.Construction.Family.OwnedBaseRecv.spell_portLabel]
 
 /-- The exact block clause: input, an inserted-N child, or a full-DELAY child. -/
 def Case (s : Src) : Prop :=
@@ -126,7 +130,8 @@ theorem nChild_src :
   rintro u e ⟨a, turn, ht, hi⟩
   refine ⟨⟨a, turn, Tile.Construction.Passes.Delay.DepositRepairInternal.firstIndex a⟩, ht, ?_⟩
   change e.opposite = (Tile.Construction.Family.FrameAction.standard String).rotDir turn
-    (Tile.Construction.Passes.Delay.DepositRepairStock.newInputFace a (Tile.Construction.Passes.Delay.DepositRepairInternal.firstIndex a))
+    (Tile.Construction.Passes.Delay.DepositRepairStock.newInputFace a
+        (Tile.Construction.Passes.Delay.DepositRepairInternal.firstIndex a))
   exact hi
 
 end Tile.Construction.Orientation.DepositBlock

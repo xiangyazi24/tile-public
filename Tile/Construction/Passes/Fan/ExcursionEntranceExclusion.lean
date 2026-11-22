@@ -30,7 +30,8 @@ def NoExcEntrance (t : PhysicalTile 3 Label) : Prop :=
   ∀ (q : Parity) (st : State) (bit : Bool), t zp ≠ some (.excursion q st bit .entrance)
 
 private theorem noExcEntrance_tile2 (d₁ d₂ : Direction 3) (g₁ g₂ : Label)
-    (h₁ : ∀ q st bit, g₁ ≠ .excursion q st bit .entrance) (h₂ : ∀ q st bit, g₂ ≠ .excursion q st bit .entrance) :
+    (h₁ : ∀ q st bit, g₁ ≠ .excursion q st bit .entrance)
+        (h₂ : ∀ q st bit, g₂ ≠ .excursion q st bit .entrance) :
     NoExcEntrance (tile2 d₁ g₁ d₂ g₂) := by
   intro q st bit
   simp only [tile2]
@@ -218,7 +219,8 @@ theorem noExcEntrance_forkTile (p : Parity) (s : State) (b : Bool) :
 open Tile.Construction.Passes.Fan.Route Tile.Construction.Passes.Fan.StructuralRouteRoles
 open Tile.Construction.Passes.Fan.StructuralSerialReceivers
 
-theorem roleTile_noExcEntrance (p : Parity) (r : Tile.Construction.Passes.Fan.StructuralRouteRoles.Role) :
+theorem roleTile_noExcEntrance (p : Parity)
+    (r : Tile.Construction.Passes.Fan.StructuralRouteRoles.Role) :
     NoExcEntrance (roleTile p r) := by
   intro q st bit
   cases r with

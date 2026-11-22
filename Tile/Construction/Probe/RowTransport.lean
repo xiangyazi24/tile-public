@@ -68,7 +68,8 @@ theorem offset_stations (D : Driver 3 Label) (v : Position 3)
   induction w generalizing s with
   | nil => rfl
   | cons b w ih =>
-      simpa only [Tile.Construction.Passes.Driver.Driver.stations_cons, Tile.Construction.Passes.Driver.Driver.offset] using
+      simpa only [Tile.Construction.Passes.Driver.Driver.stations_cons,
+          Tile.Construction.Passes.Driver.Driver.offset] using
         congrArg (fun tail => (s, b, w) :: tail) (ih (D.step s b))
 
 /-- Membership transport with the station element type fixed explicitly.
@@ -96,13 +97,15 @@ theorem offset_passSchedule (D : Driver 3 Label) (S : System 3 Label)
     induction w generalizing s with
     | nil => rfl
     | cons b w ih =>
-        rw [Tile.Construction.Passes.Driver.Driver.passSchedule_cons, Tile.Construction.Passes.Driver.Driver.passSchedule_cons, List.map_append]
+        rw [Tile.Construction.Passes.Driver.Driver.passSchedule_cons,
+            Tile.Construction.Passes.Driver.Driver.passSchedule_cons, List.map_append]
         have htail := ih (D.step s b)
         change (D.offset v).stationSchedule S s b w.length ++
             (D.offset v).passSchedule S (D.step s b) w = _
         rw [htail]
         congr 1
-        simp only [Tile.Construction.Passes.Driver.Driver.stationSchedule, Tile.Construction.Passes.Driver.Driver.offset_placed, List.map_map]
+        simp only [Tile.Construction.Passes.Driver.Driver.stationSchedule,
+            Tile.Construction.Passes.Driver.Driver.offset_placed, List.map_map]
         rfl
 
 end Tile.Construction.Probe.RowTransport

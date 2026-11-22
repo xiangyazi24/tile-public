@@ -95,7 +95,8 @@ theorem lookup_exists (f : (i : Nat) → D i → α)
         · exact ⟨f _ v, by simp only [render, IndexTree.T.get?, render_size,
             if_neg hlt, if_pos heq]⟩
         · obtain ⟨x, hx⟩ := hr (i - nl - 1) (by omega)
-          exact ⟨x, by simpa only [render, IndexTree.T.get?, render_size, if_neg hlt, if_neg heq] using hx⟩
+          exact ⟨x, by simpa only [render, IndexTree.T.get?, render_size, if_neg hlt, if_neg heq]
+                          using hx⟩
 
 /-- Public arrays can be defined from the same rendered tree. This equation
 connects their actual Lean lookup to the structural lookup; no comparison

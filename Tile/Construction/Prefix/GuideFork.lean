@@ -19,16 +19,19 @@ open Tile.Checker.FiniteSingletonTrace
 open Tile.Construction.Prefix.Guide Tile.Construction.Prefix.GuideInterior
 open Tile.Construction.Prefix.NativeReturn (Pt toward)
 open Tile.Construction.Prefix.PathGeometry
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PostLoRoute
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PostLoRoute
 open Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Station
-open Tile.Construction.Prefix.Store Tile.Construction.Prefix.NativeReturn Tile.Construction.Prefix.StationShift
+open Tile.Construction.Prefix.Store Tile.Construction.Prefix.NativeReturn
+open Tile.Construction.Prefix.StationShift
 open Tile.Construction.Prefix.Tail Tile.Construction.Prefix.OddCoverage
 open Tile.Construction.Prefix.StoreRoute Tile.Construction.Prefix.ReturnPath
 open Tile.Construction.Prefix.ResetReceivers
 open Tile.Construction.Prefix.OddContinuation
 open Tile.Construction.Prefix.ReaderSchedule Tile.Construction.Prefix.StoreSchedule
 open Tile.Construction.Prefix.DoubleComposition
-open Tile.Construction.Prefix.StoreExit Tile.Construction.Prefix.DoubleSchedule Tile.Construction.Prefix.ReturnOrder
+open Tile.Construction.Prefix.StoreExit Tile.Construction.Prefix.DoubleSchedule
+open Tile.Construction.Prefix.ReturnOrder
 
 def guideForkKey : Label → Option Unit
   | .guide true _ .fork => some ()
@@ -189,7 +192,8 @@ private theorem marker_noGuideFork (next : State) (i : Fin 90) :
 private theorem backwrite_noGuideFork (i : Fin 534) :
     NoGuideFork (Tile.Construction.Prefix.Backwrite.backwriteTile i) := by
   intro d
-  unfold Tile.Construction.Prefix.Backwrite.backwriteTile Tile.Construction.Prefix.Backwrite.incoming
+  unfold Tile.Construction.Prefix.Backwrite.backwriteTile
+      Tile.Construction.Prefix.Backwrite.incoming
     Tile.Construction.Prefix.Backwrite.outgoing
   split_ifs <;> rfl
 

@@ -53,10 +53,11 @@ public import Tile.Construction.Family.Select
 /-!
 # The outgoing-source vocabulary and the dispatch pieces
 
-The word and frame vocabulary of `Tile.Construction.Passes.Out.OutgoingSource` (`EntryRef`, `WordVersion`, `NativeFrame`, `Engine`,
-`CbpStationRole`, `CbpColumn`, `StringMove`, the station and column origins) and its `Dispatch` namespace
-(`Root`, `SourcePiece`, `fupTile`, `fupMoves`, ...), moved out of `Tile.Construction.Passes.Out.OutgoingSource` under the same
-namespaces (same full names) so that consumers of the dispatch pieces need not import the whole hub.
+The word and frame vocabulary of `Tile.Construction.Passes.Out.OutgoingSource` (`EntryRef`,
+`WordVersion`, `NativeFrame`, `Engine`, `CbpStationRole`, `CbpColumn`, `StringMove`, the station and
+column origins) and its `Dispatch` namespace (`Root`, `SourcePiece`, `fupTile`, `fupMoves`, ...),
+moved out of `Tile.Construction.Passes.Out.OutgoingSource` under the same namespaces (same full
+names) so that consumers of the dispatch pieces need not import the whole hub.
 `Tile.Construction.Passes.Out.OutgoingSource` imports this module.
 -/
 
@@ -90,7 +91,8 @@ structure NativeFrame where
   turn : Fin 4
 
 def NativeFrame.place (f : NativeFrame) (p : Position 3) : Position 3 :=
-  Position.translate f.origin (QuarterTurn.rotatePosition (Tile.Construction.Native.QT.rhoPow f.turn.val) p)
+  Position.translate f.origin (QuarterTurn.rotatePosition
+      (Tile.Construction.Native.QT.rhoPow f.turn.val) p)
 
 def NativeFrame.direction (f : NativeFrame) (e : Direction 3) : Direction 3 :=
   QuarterTurn.rotateDirection (Tile.Construction.Native.QT.rhoPow f.turn.val) e
@@ -141,9 +143,11 @@ def Engine.initial : (m : Engine) → m.State
   | .tdn _ => ()
 
 def Engine.delta : (m : Engine) → m.State → Bool → Bool × m.State
-  | .lift1, s, b => (Tile.Construction.Passes.Lift.Lft1Control.written s b,Tile.Construction.Passes.Lift.Lft1Control.step s b)
+  | .lift1, s, b => (Tile.Construction.Passes.Lift.Lft1Control.written s b,
+                      Tile.Construction.Passes.Lift.Lft1Control.step s b)
   | .copy _, _, b => (b,())
-  | .travel _, s, b => (Tile.Construction.Travel.TrvControl.written s b,Tile.Construction.Travel.TrvControl.step s b)
+  | .travel _, s, b => (Tile.Construction.Travel.TrvControl.written s b,
+                          Tile.Construction.Travel.TrvControl.step s b)
   | .delay _, s, b => Tile.Construction.Passes.Delay.Control.delta s b
   | .tdm _, _, b => (b,())
   | .tdn _, _, b => (b,())
@@ -245,7 +249,8 @@ def CbpExit.extraMoves {word : WordVersion} {side : Fin 4} {odd : Bool} {start :
 def CbpExit.returnMoves {word : WordVersion} {side : Fin 4} {odd : Bool} {start : Nat}
     (exit : CbpExit word side odd start) : List StringMove :=
   (Tile.Construction.Passes.Out.BtermLiftJ.bodyM (word.bits.length-1)).map fun m =>
-    (m.1,Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
+    (m.1,Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+        side)
       (GlueLift.liftTile (Tile.Construction.Family.SelectKeyedRoute.spell side odd exit.key) m.2))
 
 /-- Authentication of this root is an actual-history theorem. The static
@@ -266,10 +271,12 @@ structure Root where
   framed : Tile.Construction.Select.Select.Framed content
   wellFormed : content.WF
   word_eq : word.bits = true :: Tile.Construction.Select.SiteIndex.bits
-    (Tile.Construction.Passes.Out.CarriedWord.render content (Tile.Construction.Passes.Out.CarriedWord.stage live chosen.val content.n 0))
+    (Tile.Construction.Passes.Out.CarriedWord.render content
+        (Tile.Construction.Passes.Out.CarriedWord.stage live chosen.val content.n 0))
 
 def Root.rawPhaseWord (root : Root) (phase : Nat) : List Bool :=
-  true :: Tile.Construction.Select.SiteIndex.bits (Tile.Construction.Passes.Out.CarriedWord.render root.content
+  true :: Tile.Construction.Select.SiteIndex.bits (Tile.Construction.Passes.Out.CarriedWord.render
+      root.content
     (Tile.Construction.Passes.Out.CarriedWord.stage root.live root.chosen.val root.content.n phase))
 
 def Root.phaseWord (root : Root) (phase : Nat) : WordVersion :=
@@ -282,7 +289,8 @@ def Root.phaseFrame (root : Root) (phase : Nat) : NativeFrame :=
   root.frame.shift (pos 0 (17*((phase+1 : Nat) : Int)) 0)
 
 def Root.phaseStart (root : Root) (phase : Nat) : Nat :=
-  ((Tile.Construction.Align.Chain.phaseT root.side root.parity phase).phaseStart root.chosen.val phase).val
+  ((Tile.Construction.Align.Chain.phaseT root.side root.parity phase).phaseStart root.chosen.val
+      phase).val
 
 def Root.phaseKey (root : Root) (phase : Nat) : Tile.Construction.Family.SelectKeyedRoute.Key :=
   if phase+1 ≤ root.chosen.val then .align
@@ -308,19 +316,23 @@ def Root.fanWord (root : Root) : WordVersion :=
   { root.word with version := root.word.version+(root.content.n+1)+9,
                    bits := root.rawPhaseWord (root.content.n+1) }
 
-def Root.fanParity (root : Root) : Bool := Tile.Construction.Passes.Fup.Stage.parAt root.fupFirstParity 9
+def Root.fanParity (root : Root) : Bool := Tile.Construction.Passes.Fup.Stage.parAt
+    root.fupFirstParity 9
 
 def Root.fanFrame (root : Root) : NativeFrame :=
   root.fupFirstFrame.shift (Tile.Construction.Passes.Fup.Stage.ofsAt 0 9)
 
 def Root.fanStateAt (root : Root) (column : Nat) : Tile.Construction.Passes.Fan.Core.State :=
-  (Tile.Construction.Passes.Fan.StructuralWord.fanRun Tile.Construction.Passes.Fan.StructuralWord.fanInit (root.fanWord.bits.take column)).2
+  (Tile.Construction.Passes.Fan.StructuralWord.fanRun
+      Tile.Construction.Passes.Fan.StructuralWord.fanInit (root.fanWord.bits.take column)).2
 
 def Root.fanFinalState (root : Root) : Tile.Construction.Passes.Fan.Core.State :=
-  (Tile.Construction.Passes.Fan.StructuralWord.fanRun Tile.Construction.Passes.Fan.StructuralWord.fanInit root.fanWord.bits).2
+  (Tile.Construction.Passes.Fan.StructuralWord.fanRun
+      Tile.Construction.Passes.Fan.StructuralWord.fanInit root.fanWord.bits).2
 
 def Root.bayWord (root : Root) (bay : Fin 3) (fork : EntryRef) : WordVersion :=
-  { root.fanWord.write ((Tile.Construction.Passes.Fan.StructuralWord.fanRun Tile.Construction.Passes.Fan.StructuralWord.fanInit root.fanWord.bits).1.map
+  { root.fanWord.write ((Tile.Construction.Passes.Fan.StructuralWord.fanRun
+      Tile.Construction.Passes.Fan.StructuralWord.fanInit root.fanWord.bits).1.map
       (Tile.Construction.Passes.Fan.StructuralWord.bayBit bay)) with anchor := fork }
 
 def Root.bayFrame (root : Root) (bay : Fin 3) : NativeFrame :=
@@ -330,10 +342,13 @@ def Root.bayFrame (root : Root) (bay : Fin 3) : NativeFrame :=
 The two old bonus FAN receivers are not used by any piece below. -/
 def fupTile (side : Fin 4)
     (t : Tile.Construction.Passes.Fup.PieceGenerated.PhysicalTile) : PhysicalTile 3 String :=
-  Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Fup.String.outerFrame side) (GlueLift.liftTile (Tile.Construction.Passes.Fup.String.labelName side) t)
+  Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Fup.String.outerFrame side)
+      (GlueLift.liftTile (Tile.Construction.Passes.Fup.String.labelName side) t)
 
-def fanTile (side : Fin 4) (t : PhysicalTile 3 Tile.Construction.Passes.Fan.Core.Label) : PhysicalTile 3 String :=
-  Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Fan.String.outerFrame side) (GlueLift.liftTile (Tile.Construction.Passes.Fan.String.labelName side) t)
+def fanTile (side : Fin 4) (t : PhysicalTile 3 Tile.Construction.Passes.Fan.Core.Label) :
+    PhysicalTile 3 String :=
+  Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Fan.String.outerFrame side)
+      (GlueLift.liftTile (Tile.Construction.Passes.Fan.String.labelName side) t)
 
 def fupMoves (side : Fin 4) (offset : Position 3)
     (entries : List Tile.Construction.Passes.Fup.PieceGenerated.Entry) : List StringMove :=
@@ -346,7 +361,8 @@ installed `headPiece` those children are interleaved with these points,
 so that flattened list's preceding element is not the trunk predecessor. -/
 def fanHead (side : Fin 4) (parity : Bool) : List StringMove :=
   (List.finRange (Tile.Construction.Passes.Fan.Route.headPoints (-1)).length).map fun i =>
-    let q := Tile.Construction.Passes.Fan.Route.point (Tile.Construction.Passes.Fan.Route.headPoints (-1)) i
+    let q := Tile.Construction.Passes.Fan.Route.point (Tile.Construction.Passes.Fan.Route.headPoints
+        (-1)) i
     (pos q.1 q.2.1 q.2.2,fanTile side (Tile.Construction.Passes.Fan.Route.headTile parity (-1) i))
 
 def fanReset (side : Fin 4) (parity : Bool) (length : Nat) : List StringMove :=
@@ -403,7 +419,8 @@ def SourcePiece.moves : SourcePiece → List StringMove
         (root.phaseWord phase.val).bits.length c.val
       (D.slots trace.row.b trace.row.bp).map fun slot =>
         (Position.translate offset slot.1,
-          Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex root.side)
+          Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+              root.side)
             (GlueLift.liftTile (fun l => Tile.Construction.Family.SelectSpelling.spell root.side
               (root.phaseParity phase.val,l)) (D.tile slot.2.1 trace.row)))
   | .cbpExtra _ _ exit _ => exit.extraMoves
@@ -422,9 +439,11 @@ def SourcePiece.moves : SourcePiece → List StringMove
       fupMoves root.side
         ((Tile.Construction.Passes.Fup.Route.routeDriver pass (root.fupParity pass)).origin
           ((root.fupWord pass).bits.length-1-segment.val))
-        (Tile.Construction.Passes.Fup.RouteTables.segTable pass (root.fupParity pass) (decide (segment.val = 0)))
+        (Tile.Construction.Passes.Fup.RouteTables.segTable pass (root.fupParity pass)
+            (decide (segment.val = 0)))
   | .fupHead root pass =>
-      fupMoves root.side 0 (Tile.Construction.Passes.Fup.RouteTables.headTable pass (root.fupParity pass))
+      fupMoves root.side 0 (Tile.Construction.Passes.Fup.RouteTables.headTable pass
+          (root.fupParity pass))
   | .fanStation root c =>
       let offset := stationOrigin (Tile.Construction.Passes.Fan.Driver.fanDriver root.fanParity)
         root.fanWord.bits.length c.val
@@ -451,17 +470,21 @@ def SourcePiece.producer : SourcePiece → Position 3
       Position.translate (cbpStationOrigin root.side (root.phaseParity phase.val)
         (root.phaseWord phase.val).bits.length exit.column.val) (pos 31 2 0)
   | .fupStation root pass c =>
-      Position.translate (stationOrigin (Tile.Construction.Passes.Fup.All.fupDriver (root.fupParity pass))
+      Position.translate (stationOrigin (Tile.Construction.Passes.Fup.All.fupDriver
+          (root.fupParity pass))
         (root.fupWord pass).bits.length c.val) (pos (-1) 1 0)
   | .fupPrefix root pass =>
       Position.translate
-        (columnOrigin (root.fupWord pass).bits.length ((root.fupWord pass).bits.length-1)) (pos 31 1 0)
+        (columnOrigin (root.fupWord pass).bits.length ((root.fupWord pass).bits.length-1))
+            (pos 31 1 0)
   | .fupSegment root pass segment =>
-      Position.translate ((Tile.Construction.Passes.Fup.Route.routeDriver pass (root.fupParity pass)).origin
+      Position.translate ((Tile.Construction.Passes.Fup.Route.routeDriver pass
+          (root.fupParity pass)).origin
         ((root.fupWord pass).bits.length-1-segment.val)) (pos 31 8 5)
   | .fupHead _ _ | .fanHead _ _ => pos (-1) 8 5
   | .fanStation root c =>
-      Position.translate (stationOrigin (Tile.Construction.Passes.Fan.Driver.fanDriver root.fanParity)
+      Position.translate (stationOrigin (Tile.Construction.Passes.Fan.Driver.fanDriver
+          root.fanParity)
         root.fanWord.bits.length c.val) (pos (-1) 1 0)
   | .fanReset root _ =>
       Position.translate (columnOrigin root.fanWord.bits.length (root.fanWord.bits.length-1))
@@ -470,7 +493,8 @@ def SourcePiece.producer : SourcePiece → Position 3
 
 def SourcePiece.choiceReached : SourcePiece → Nat → Bool
   | .cbpStation root phase _ trace,i =>
-      (((cbpData root.side (root.phaseParity phase.val)).slots trace.row.b trace.row.bp).take (i+1)).any
+      (((cbpData root.side (root.phaseParity phase.val)).slots trace.row.b trace.row.bp).take
+          (i+1)).any
         (fun slot => decide (slot.2.2 = Tile.Construction.Select.Select.Mode.choice))
   | .cbpExtra ..,_ | .cbpReturn ..,_ => true
   | _,_ => false
@@ -503,7 +527,8 @@ def Occurrence.predecessorPosition (r : Occurrence) : Position 3 :=
   r.frame.place r.predecessorLocal
 
 def Occurrence.inputFace (r : Occurrence) : Direction 3 :=
-  r.frame.direction (Tile.Construction.Select.Select.routeDirection r.localMove.1 r.predecessorLocal)
+  r.frame.direction (Tile.Construction.Select.Select.routeDirection r.localMove.1
+      r.predecessorLocal)
 
 /-- The choice interpretation is generic in the source header. -/
 def choiceBinding (word : WordVersion) (side : Fin 4) (odd : Bool) (start : Nat)
@@ -516,7 +541,8 @@ def choiceBinding (word : WordVersion) (side : Fin 4) (odd : Bool) (start : Nat)
     let slot := ((cbpData side odd).slots trace.row.b trace.row.bp)[i.val]'i.isLt
     slot.2.2 = Tile.Construction.Select.Select.Mode.choice ∧
     HistoryBinding seed event ref
-      (frame.place (Position.translate (cbpStationOrigin side odd word.bits.length column.val) slot.1))
+      (frame.place (Position.translate (cbpStationOrigin side odd word.bits.length column.val)
+          slot.1))
       (Tile.Construction.Frames.Frozen.tile (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex side)
         (GlueLift.liftTile (fun l => Tile.Construction.Family.SelectSpelling.spell side (odd,l))
           ((cbpData side odd).tile slot.2.1 trace.row)))
@@ -640,7 +666,8 @@ def FanBranch (parent child : Occurrence) : Prop :=
       ∃ i : Fin (Tile.Construction.Passes.Fan.Route.headPoints (-1)).length,
         parent.index.val = i.val ∧
         Tile.Construction.Passes.Fan.Route.forkBay (-1)
-          (Tile.Construction.Passes.Fan.Route.point (Tile.Construction.Passes.Fan.Route.headPoints (-1)) i) = some bay
+          (Tile.Construction.Passes.Fan.Route.point (Tile.Construction.Passes.Fan.Route.headPoints
+              (-1)) i) = some bay
   | _,_ => False
 
 inductive SourceGraph : Occurrence → Occurrence → Prop

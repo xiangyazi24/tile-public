@@ -26,11 +26,13 @@ set_option autoImplicit false
 namespace Tile.Construction.Orientation.SelectKeyedEvenBoundary
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace
-open Tile.Construction.Select.Select Tile.Construction.Labels.SelExhaustion Tile.Construction.Select.CertNative
+open Tile.Construction.Select.Select Tile.Construction.Labels.SelExhaustion
+open Tile.Construction.Select.CertNative
 open Tile.Construction.Orientation.SelectOccurrence
 open Tile.Construction.Family.SelectKeyedRoute (Key Port)
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock Data.stock Data.rows
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock Data.stock Data.rows
 
 /-- The smallest orientation consequence: an arbitrary keyed spelling can
 match an actual even station only on that occurrence's native input. -/
@@ -43,7 +45,8 @@ theorem station_keyed_match_pred {k : Fin 4} (o : EvenOccurrence k)
   by_contra hne
   have hc := Tile.Construction.Orientation.SelectOccurrenceChecked.occurrence_checked o e
     (by rw [hface]; exact Option.some_ne_none _) hne
-  exact Tile.Construction.Orientation.CertSelNativeProved.H3 k l ⟨o.sourceTile, e, hc, hface⟩ parity key p hspell
+  exact Tile.Construction.Orientation.CertSelNativeProved.H3 k l ⟨o.sourceTile, e, hc, hface⟩ parity
+      key p hspell
 
 /-- The stronger existing slot theorem excludes only the first LU entry,
 including when a later face happens to be the occurrence's own input. -/
@@ -81,7 +84,8 @@ theorem station_keyed_match_entry {k : Fin 4} (o : EvenOccurrence k)
   by_contra hentry
   have hc := occurrence_checked_off_entry o e
     (by rw [hface]; exact Option.some_ne_none _) hentry
-  exact Tile.Construction.Orientation.CertSelNativeProved.H3 k l ⟨o.sourceTile, e, hc, hface⟩ parity key p hspell
+  exact Tile.Construction.Orientation.CertSelNativeProved.H3 k l ⟨o.sourceTile, e, hc, hface⟩ parity
+      key p hspell
 
 /-- The station residual is exactly a class-5 launch at source state 0 or 2.
 The source state remains attached to its actual transition occurrence. -/
@@ -115,17 +119,20 @@ theorem extra_keyed_match_output (k : Fin 4) (v : PTile)
       v = Tile.Construction.Orientation.SelectExtras.sourceHead headKey ∧ e = zp ∧
       l = (Tile.Construction.Orientation.SelectExtras.keyCode headKey, []) := by
   have hnonblank : v e ≠ none := by rw [hface]; exact Option.some_ne_none _
-  obtain ⟨headKey, rfl⟩ := Tile.Construction.Orientation.SelectExtras.source_coverage k v hv e hnonblank
+  obtain ⟨headKey, rfl⟩ := Tile.Construction.Orientation.SelectExtras.source_coverage k v hv e
+      hnonblank
   rcases Tile.Construction.Orientation.SelectExtras.source_support headKey e hnonblank with he | he
   · subst e
     have hl : l = (37, [Tile.Construction.Orientation.SelectExtras.keyCode headKey]) :=
-      Option.some.inj (hface.symm.trans (Tile.Construction.Orientation.SelectExtras.source_input headKey))
+      Option.some.inj (hface.symm.trans (Tile.Construction.Orientation.SelectExtras.source_input
+          headKey))
     have hn := Tile.Construction.Select.StoreSpelling.head_noKeyed k
       (Tile.Construction.Orientation.SelectExtras.keyCode headKey) parity key p
     exact False.elim (hn (by simpa only [hl] using hspell))
   · subst e
     exact ⟨headKey, rfl, rfl,
-      Option.some.inj (hface.symm.trans (Tile.Construction.Orientation.SelectExtras.source_output headKey))⟩
+      Option.some.inj (hface.symm.trans (Tile.Construction.Orientation.SelectExtras.source_output
+          headKey))⟩
 
 end Tile.Construction.Orientation.SelectKeyedEvenBoundary
 

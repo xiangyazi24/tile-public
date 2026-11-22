@@ -123,18 +123,20 @@ import all Init.Core
 The FAN of a word of length `L` toward bay `bay`, parity `p`, is, in its own frame, the level
 `fanLevel p bay` of `Tile.Construction.Passes.Cbp.GridNodup`:
 
-* station of column `a`: the cells of `Tile.Construction.Passes.Fan.Station.stationPiece p s b` (read bit
-  `b`, control state `s`); the cells depend on the state only through `stateClass s`
+* station of column `a`: the cells of `Tile.Construction.Passes.Fan.Station.stationPiece p s b`
+  (read bit `b`, control state `s`); the cells depend on the state only through `stateClass s`
   (`stationPts_class`: the states `data false 4` and `data true 4` have their own excursion,
   every other state shares the cells of `header`);
 * last column: the reset tail, its fork and the first reset segment
   (`Dispatch.fanReset side p 1`);
-* not-last columns: a middle reset segment (`Tile.Construction.Passes.Fan.Route.segmentPiece p false 1`);
+* not-last columns: a middle reset segment (`Tile.Construction.Passes.Fan.Route.segmentPiece p false
+  1`);
 * first column: the FAN head up to the bay fork (`bayForkNat bay + 1` roles) and the bay gate.
 
-`fanLevel_ok`: all checks of one FAN level (`Tile.Construction.Passes.Fan.DriverRoute.fan_obligations` and the
-head/gate leaves, here for the source cells).  `fup_fan_ok`: FUP pass 9 and the FAN (offset
-`(0,17,7)`, same read word, the §5.4 boundary slice).
+`fanLevel_ok`: all checks of one FAN level
+(`Tile.Construction.Passes.Fan.DriverRoute.fan_obligations` and the head/gate leaves, here for the
+source cells).  `fup_fan_ok`: FUP pass 9 and the FAN (offset `(0,17,7)`, same read word, the §5.4
+boundary slice).
 -/
 
 set_option autoImplicit false
@@ -163,17 +165,19 @@ def stateClass (s : Tile.Construction.Passes.Fan.Core.State) : Fin 3 :=
   if s = .data false 4 then 1 else if s = .data true 4 then 2 else 0
 
 /-- The cells of a station are the source station positions of the transition's written bits
-(`Tile.Construction.Passes.Fan.Positions.stationPiece_positions`): the control state enters only through
-`output s b`. -/
+(`Tile.Construction.Passes.Fan.Positions.stationPiece_positions`): the control state enters only
+through `output s b`. -/
 theorem pts_stationPiece (p : Bool) (s : Tile.Construction.Passes.Fan.Core.State) (b : Bool) :
     pts (Tile.Construction.Passes.Fan.Station.stationPiece p s b) =
-      (Tile.Construction.Passes.Fan.Positions.stationPositions p b (Tile.Construction.Passes.Fan.StructuralMachine.output s b)).map toPt := by
+      (Tile.Construction.Passes.Fan.Positions.stationPositions p b
+          (Tile.Construction.Passes.Fan.StructuralMachine.output s b)).map toPt := by
   rw [← Tile.Construction.Passes.Fan.Positions.stationPiece_positions, List.map_map]
   rfl
 
 /-- The written bits depend on the state only through its class (the 27-state machine table). -/
 theorem output_class : ∀ (s : Tile.Construction.Passes.Fan.Core.State) (b : Bool),
-    Tile.Construction.Passes.Fan.StructuralMachine.output s b = Tile.Construction.Passes.Fan.StructuralMachine.output (repState (stateClass s)) b := by
+    Tile.Construction.Passes.Fan.StructuralMachine.output s b =
+        Tile.Construction.Passes.Fan.StructuralMachine.output (repState (stateClass s)) b := by
   intro s b
   rw [← Tile.Construction.Passes.Fan.StructuralStateCode.stateOfRank_stateRank s]
   generalize Tile.Construction.Passes.Fan.Core.stateRank s = k
@@ -199,7 +203,8 @@ def fanLevel (p : Bool) (bay : Fin 3) : LevelData where
   Lst := pts (Tile.Construction.Passes.Out.OutgoingSource.Dispatch.fanReset 0 p 1)
   NL := pts (Tile.Construction.Passes.Fan.Route.segmentPiece p false 1)
   Fst := pts ((Tile.Construction.Passes.Out.OutgoingSource.Dispatch.fanHead 0 p).take
-      (Tile.Construction.Passes.Fan.HeadBays.bayForkNat bay + 1)) ++ [(-1, 18, Tile.Construction.Passes.Fan.Core.bayZ bay)]
+      (Tile.Construction.Passes.Fan.HeadBays.bayForkNat bay + 1)) ++
+          [(-1, 18, Tile.Construction.Passes.Fan.Core.bayZ bay)]
 
 
 /-! ## Box covers of the FAN components (`Tile.Checker.SegmentBoxes`)
@@ -212,8 +217,8 @@ its excursion and guide corners and the straight-run boxes of its short literal 
 tables by the
 straight-run boxes of their cells (`segsOf`, one `coverB` check). `disjB_of_covers` turns box
 separation into
-`disjB`, `nodup_of_nodupRunsB` gives `Nodup`. Kept in `Boxes` so that `open Tile.Construction.Passes.Fan.Level` in
-the consumers
+`disjB`, `nodup_of_nodupRunsB` gives `Nodup`. Kept in `Boxes` so that `open
+Tile.Construction.Passes.Fan.Level` in the consumers
 brings no new names. -/
 
 end Tile.Construction.Passes.Fan.Level
@@ -236,7 +241,8 @@ theorem disjB_of_covers {A B : List Pt} {S T : List Box} {v : Pt} (hA : Cover A 
 
 /-- The FAN geometry's `axisSegment` is the library one (same body). -/
 theorem axisSegment_eq (a b : Pt) :
-    Tile.Construction.Passes.Fan.StructuralGuide.axisSegment a b = Tile.Checker.SegmentBoxes.axisSegment
+    Tile.Construction.Passes.Fan.StructuralGuide.axisSegment a b =
+        Tile.Checker.SegmentBoxes.axisSegment
       a b := rfl
 
 /-- The FAN geometry's `polyline` is the library one. -/
@@ -402,7 +408,8 @@ theorem cover_returns (p w : Bool) :
       (segsOf ((Tile.Construction.Passes.Fan.Positions.nativeReturnPositions p w).map toPt)) := by
   cases p <;> cases w <;> exact cover_segsOf (by decide +kernel)
 
-/-- The guide corners (`Tile.Construction.Passes.Fan.StructuralGuide.guidePoints` is their polyline). -/
+/-- The guide corners (`Tile.Construction.Passes.Fan.StructuralGuide.guidePoints` is their
+polyline). -/
 def guideCs : List Pt :=
   [(7,1,0), (12,1,0), (12,6,0), (12,6,7), (31,6,7),
    (31,9,7), (31,9,6), (31,8,6), (31,7,6), (26,7,6),
@@ -412,7 +419,8 @@ theorem guidePoints_eq : Tile.Construction.Passes.Fan.StructuralGuide.guidePoint
     Tile.Construction.Passes.Fan.StructuralGuide.polyline guideCs := rfl
 
 /-- The boxes of a station with read bit `b` and written bits `w`. -/
-def segsStation (p b : Bool) (w : Tile.Construction.Passes.Fan.StructuralMachine.Output) : List Box :=
+def segsStation (p b : Bool) (w : Tile.Construction.Passes.Fan.StructuralMachine.Output) :
+    List Box :=
   segsOf ((Tile.Construction.Passes.Fan.Positions.readerPositions b).map toPt) ++
   segsOf ((Tile.Construction.Passes.Fan.Positions.nativeStorePositions p b w.1).map toPt) ++
   cornerBoxes (Tile.Construction.Passes.Fan.StructuralExcursion.excursionCorners w) ++
@@ -479,17 +487,22 @@ theorem cover_of_covers {L : List Pt} {bs : List (Pt × Pt)}
 /-- Normalized station boxes of the FUP generator. -/
 def fupSegsS (p : Bool) (d : Bits) : List Box :=
   (Tile.Geometry.Shear.shearBoxes
-    (Tile.Construction.Passes.Lift.Lift1StationShear.stBoxes (if p then .odd else .even) d.1 d.1)).map
+    (Tile.Construction.Passes.Lift.Lift1StationShear.stBoxes (if p then .odd else .even) d.1
+        d.1)).map
     fun ab => segBox ab.1 ab.2
 
 def fupSegsLst : List Box :=
-  (Tile.Construction.Passes.Lift.Lift1RouteJ.boxT ++ (Tile.Construction.Passes.Lift.Lift1RouteJ.boxLo true ++ Tile.Construction.Passes.Lift.Lift1RouteJ.boxW)).map
+  (Tile.Construction.Passes.Lift.Lift1RouteJ.boxT ++
+      (Tile.Construction.Passes.Lift.Lift1RouteJ.boxLo true ++
+      Tile.Construction.Passes.Lift.Lift1RouteJ.boxW)).map
     fun ab => segBox ab.1 ab.2
 
 def fupSegsNL : List Box :=
-  (Tile.Construction.Passes.Lift.Lift1RouteJ.boxLo false ++ Tile.Construction.Passes.Lift.Lift1RouteJ.boxW).map fun ab => segBox ab.1 ab.2
+  (Tile.Construction.Passes.Lift.Lift1RouteJ.boxLo false ++
+      Tile.Construction.Passes.Lift.Lift1RouteJ.boxW).map fun ab => segBox ab.1 ab.2
 
-def fupSegsFst : List Box := Tile.Construction.Passes.Lift.Lift1RouteJ.boxH.map fun ab => segBox ab.1 ab.2
+def fupSegsFst : List Box := Tile.Construction.Passes.Lift.Lift1RouteJ.boxH.map fun ab =>
+    segBox ab.1 ab.2
 
 theorem cover_fupGeomS (p : Bool) (d : Bits) :
     Cover ((Tile.Construction.Passes.Fup.Level.fupGeom p).S d) (fupSegsS p d) := by
@@ -1047,7 +1060,8 @@ theorem fup_fan_ok_false_0_rest : pairSameRest (fupLevel 8 false) (fanLevel true
 theorem fup_fan_ok_false_0_right_geom :
     pairRight (Tile.Construction.Passes.Fup.Level.fupGeom false) (fanLevel true 0) 7 = true := by
   simp only [pairRight, Bool.and_eq_true, List.all_cons, List.all_nil, Bool.and_true,
-    Boxes.fanLevel_dom, Tile.Construction.Passes.Fup.Level.fupGeom_dom, fanDom, Tile.Construction.Passes.Fup.Level.fupDom]
+    Boxes.fanLevel_dom, Tile.Construction.Passes.Fup.Level.fupGeom_dom, fanDom,
+        Tile.Construction.Passes.Fup.Level.fupDom]
   repeat' apply And.intro
   all_goals
     with_reducible exact (Boxes.disjB_of_covers
@@ -1073,7 +1087,8 @@ theorem fup_fan_ok_false_0_right : pairRight (fupLevel 8 false) (fanLevel true 0
 theorem fup_fan_ok_false_0_left_geom :
     pairLeft (Tile.Construction.Passes.Fup.Level.fupGeom false) (fanLevel true 0) 7 = true := by
   simp only [pairLeft, Bool.and_eq_true, List.all_cons, List.all_nil, Bool.and_true,
-    Boxes.fanLevel_dom, Tile.Construction.Passes.Fup.Level.fupGeom_dom, fanDom, Tile.Construction.Passes.Fup.Level.fupDom]
+    Boxes.fanLevel_dom, Tile.Construction.Passes.Fup.Level.fupGeom_dom, fanDom,
+        Tile.Construction.Passes.Fup.Level.fupDom]
   repeat' apply And.intro
   all_goals
     with_reducible exact (Boxes.disjB_of_covers
@@ -1118,7 +1133,8 @@ theorem fup_fan_ok_false_1_rest : pairSameRest (fupLevel 8 false) (fanLevel true
 theorem fup_fan_ok_false_1_right_geom :
     pairRight (Tile.Construction.Passes.Fup.Level.fupGeom false) (fanLevel true 1) 7 = true := by
   simp only [pairRight, Bool.and_eq_true, List.all_cons, List.all_nil, Bool.and_true,
-    Boxes.fanLevel_dom, Tile.Construction.Passes.Fup.Level.fupGeom_dom, fanDom, Tile.Construction.Passes.Fup.Level.fupDom]
+    Boxes.fanLevel_dom, Tile.Construction.Passes.Fup.Level.fupGeom_dom, fanDom,
+        Tile.Construction.Passes.Fup.Level.fupDom]
   repeat' apply And.intro
   all_goals
     with_reducible exact (Boxes.disjB_of_covers
@@ -1144,7 +1160,8 @@ theorem fup_fan_ok_false_1_right : pairRight (fupLevel 8 false) (fanLevel true 1
 theorem fup_fan_ok_false_1_left_geom :
     pairLeft (Tile.Construction.Passes.Fup.Level.fupGeom false) (fanLevel true 1) 7 = true := by
   simp only [pairLeft, Bool.and_eq_true, List.all_cons, List.all_nil, Bool.and_true,
-    Boxes.fanLevel_dom, Tile.Construction.Passes.Fup.Level.fupGeom_dom, fanDom, Tile.Construction.Passes.Fup.Level.fupDom]
+    Boxes.fanLevel_dom, Tile.Construction.Passes.Fup.Level.fupGeom_dom, fanDom,
+        Tile.Construction.Passes.Fup.Level.fupDom]
   repeat' apply And.intro
   all_goals
     with_reducible exact (Boxes.disjB_of_covers
@@ -1189,7 +1206,8 @@ theorem fup_fan_ok_false_2_rest : pairSameRest (fupLevel 8 false) (fanLevel true
 theorem fup_fan_ok_false_2_right_geom :
     pairRight (Tile.Construction.Passes.Fup.Level.fupGeom false) (fanLevel true 2) 7 = true := by
   simp only [pairRight, Bool.and_eq_true, List.all_cons, List.all_nil, Bool.and_true,
-    Boxes.fanLevel_dom, Tile.Construction.Passes.Fup.Level.fupGeom_dom, fanDom, Tile.Construction.Passes.Fup.Level.fupDom]
+    Boxes.fanLevel_dom, Tile.Construction.Passes.Fup.Level.fupGeom_dom, fanDom,
+        Tile.Construction.Passes.Fup.Level.fupDom]
   repeat' apply And.intro
   all_goals
     with_reducible exact (Boxes.disjB_of_covers
@@ -1215,7 +1233,8 @@ theorem fup_fan_ok_false_2_right : pairRight (fupLevel 8 false) (fanLevel true 2
 theorem fup_fan_ok_false_2_left_geom :
     pairLeft (Tile.Construction.Passes.Fup.Level.fupGeom false) (fanLevel true 2) 7 = true := by
   simp only [pairLeft, Bool.and_eq_true, List.all_cons, List.all_nil, Bool.and_true,
-    Boxes.fanLevel_dom, Tile.Construction.Passes.Fup.Level.fupGeom_dom, fanDom, Tile.Construction.Passes.Fup.Level.fupDom]
+    Boxes.fanLevel_dom, Tile.Construction.Passes.Fup.Level.fupGeom_dom, fanDom,
+        Tile.Construction.Passes.Fup.Level.fupDom]
   repeat' apply And.intro
   all_goals
     with_reducible exact (Boxes.disjB_of_covers
@@ -1260,7 +1279,8 @@ theorem fup_fan_ok_true_0_rest : pairSameRest (fupLevel 8 true) (fanLevel false 
 theorem fup_fan_ok_true_0_right_geom :
     pairRight (Tile.Construction.Passes.Fup.Level.fupGeom true) (fanLevel false 0) 7 = true := by
   simp only [pairRight, Bool.and_eq_true, List.all_cons, List.all_nil, Bool.and_true,
-    Boxes.fanLevel_dom, Tile.Construction.Passes.Fup.Level.fupGeom_dom, fanDom, Tile.Construction.Passes.Fup.Level.fupDom]
+    Boxes.fanLevel_dom, Tile.Construction.Passes.Fup.Level.fupGeom_dom, fanDom,
+        Tile.Construction.Passes.Fup.Level.fupDom]
   repeat' apply And.intro
   all_goals
     with_reducible exact (Boxes.disjB_of_covers
@@ -1286,7 +1306,8 @@ theorem fup_fan_ok_true_0_right : pairRight (fupLevel 8 true) (fanLevel false 0)
 theorem fup_fan_ok_true_0_left_geom :
     pairLeft (Tile.Construction.Passes.Fup.Level.fupGeom true) (fanLevel false 0) 7 = true := by
   simp only [pairLeft, Bool.and_eq_true, List.all_cons, List.all_nil, Bool.and_true,
-    Boxes.fanLevel_dom, Tile.Construction.Passes.Fup.Level.fupGeom_dom, fanDom, Tile.Construction.Passes.Fup.Level.fupDom]
+    Boxes.fanLevel_dom, Tile.Construction.Passes.Fup.Level.fupGeom_dom, fanDom,
+        Tile.Construction.Passes.Fup.Level.fupDom]
   repeat' apply And.intro
   all_goals
     with_reducible exact (Boxes.disjB_of_covers
@@ -1331,7 +1352,8 @@ theorem fup_fan_ok_true_1_rest : pairSameRest (fupLevel 8 true) (fanLevel false 
 theorem fup_fan_ok_true_1_right_geom :
     pairRight (Tile.Construction.Passes.Fup.Level.fupGeom true) (fanLevel false 1) 7 = true := by
   simp only [pairRight, Bool.and_eq_true, List.all_cons, List.all_nil, Bool.and_true,
-    Boxes.fanLevel_dom, Tile.Construction.Passes.Fup.Level.fupGeom_dom, fanDom, Tile.Construction.Passes.Fup.Level.fupDom]
+    Boxes.fanLevel_dom, Tile.Construction.Passes.Fup.Level.fupGeom_dom, fanDom,
+        Tile.Construction.Passes.Fup.Level.fupDom]
   repeat' apply And.intro
   all_goals
     with_reducible exact (Boxes.disjB_of_covers
@@ -1357,7 +1379,8 @@ theorem fup_fan_ok_true_1_right : pairRight (fupLevel 8 true) (fanLevel false 1)
 theorem fup_fan_ok_true_1_left_geom :
     pairLeft (Tile.Construction.Passes.Fup.Level.fupGeom true) (fanLevel false 1) 7 = true := by
   simp only [pairLeft, Bool.and_eq_true, List.all_cons, List.all_nil, Bool.and_true,
-    Boxes.fanLevel_dom, Tile.Construction.Passes.Fup.Level.fupGeom_dom, fanDom, Tile.Construction.Passes.Fup.Level.fupDom]
+    Boxes.fanLevel_dom, Tile.Construction.Passes.Fup.Level.fupGeom_dom, fanDom,
+        Tile.Construction.Passes.Fup.Level.fupDom]
   repeat' apply And.intro
   all_goals
     with_reducible exact (Boxes.disjB_of_covers
@@ -1402,7 +1425,8 @@ theorem fup_fan_ok_true_2_rest : pairSameRest (fupLevel 8 true) (fanLevel false 
 theorem fup_fan_ok_true_2_right_geom :
     pairRight (Tile.Construction.Passes.Fup.Level.fupGeom true) (fanLevel false 2) 7 = true := by
   simp only [pairRight, Bool.and_eq_true, List.all_cons, List.all_nil, Bool.and_true,
-    Boxes.fanLevel_dom, Tile.Construction.Passes.Fup.Level.fupGeom_dom, fanDom, Tile.Construction.Passes.Fup.Level.fupDom]
+    Boxes.fanLevel_dom, Tile.Construction.Passes.Fup.Level.fupGeom_dom, fanDom,
+        Tile.Construction.Passes.Fup.Level.fupDom]
   repeat' apply And.intro
   all_goals
     with_reducible exact (Boxes.disjB_of_covers
@@ -1428,7 +1452,8 @@ theorem fup_fan_ok_true_2_right : pairRight (fupLevel 8 true) (fanLevel false 2)
 theorem fup_fan_ok_true_2_left_geom :
     pairLeft (Tile.Construction.Passes.Fup.Level.fupGeom true) (fanLevel false 2) 7 = true := by
   simp only [pairLeft, Bool.and_eq_true, List.all_cons, List.all_nil, Bool.and_true,
-    Boxes.fanLevel_dom, Tile.Construction.Passes.Fup.Level.fupGeom_dom, fanDom, Tile.Construction.Passes.Fup.Level.fupDom]
+    Boxes.fanLevel_dom, Tile.Construction.Passes.Fup.Level.fupGeom_dom, fanDom,
+        Tile.Construction.Passes.Fup.Level.fupDom]
   repeat' apply And.intro
   all_goals
     with_reducible exact (Boxes.disjB_of_covers

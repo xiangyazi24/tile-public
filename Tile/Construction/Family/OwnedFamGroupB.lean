@@ -63,7 +63,8 @@ theorem rawLaunch_stem (t : Fin 5) : SS (rawLaunch t) := launch_stem.append _
 theorem tdnLaunch_stem : SS Tile.Construction.Family.SeedFrozenRoots.tdnLaunch :=
   stemIn_tail (stemIn_tail (stemIn_head "" (String.append_empty).symm))
 
-theorem normalize_stem {x : String} (h : SS x) : SS (Tile.Construction.Family.Seed.normalize x) := by
+theorem normalize_stem {x : String} (h : SS x) : SS
+    (Tile.Construction.Family.Seed.normalize x) := by
   unfold Tile.Construction.Family.Seed.normalize
   split_ifs
   · exact launch_stem
@@ -79,13 +80,15 @@ theorem tile_stem (f : Fin 6 → GluePort Label) (hf : ∀ k v, f k = some v →
 
 theorem lift_stem (t : PhysicalTile 3 Label) (ht : ∀ q v, t q = some v → SS v)
     (q : Direction 3) (v : String)
-    (h : Tile.ATAM.GlueLift.liftTile Tile.Construction.Family.Seed.normalize t q = some v) : SS v := by
+    (h : Tile.ATAM.GlueLift.liftTile Tile.Construction.Family.Seed.normalize t q = some v) :
+        SS v := by
   rw [Tile.ATAM.GlueLift.liftTile_apply] at h
   obtain ⟨w, hw, rfl⟩ := Option.map_eq_some_iff.mp h
   exact normalize_stem (ht q w hw)
 
 /-- **The seed registry grammar in stem form.** -/
-theorem seed_label_stem (e : Direction 3) (l : String) (h : Tile.Construction.Labels.LabelOwnershipR1Seed.allows e l) :
+theorem seed_label_stem (e : Direction 3) (l : String)
+    (h : Tile.Construction.Labels.LabelOwnershipR1Seed.allows e l) :
     SS l := by
   have hr : ∀ (p : Fin 5) (m : Fin 16) (x : String), SS x → ∀ q v,
       Tile.Construction.Family.SeedFrozenRoots.rootAtLaunch p m x q = some v → SS v := by
@@ -147,8 +150,10 @@ theorem race55_base_stem (b : Tile.Construction.Race.Race55Source.BaseLabel) :
     have e : ("c43-r1-edge[R5-apex39," : String) =
         "c43-r1-" ++ ("edge" ++ ("[" ++ ("R5-apex39" ++ ","))) := by decide
     refine ⟨_, mem_race55_edge,
-      String.intercalate "," [Tile.Construction.Race.Race55Source.parityName p, toString k.val] ++ "]", ?_⟩
-    show Tile.Construction.Labels.SourceSpell.rlab "edge" ["R5-apex39", Tile.Construction.Race.Race55Source.parityName p, toString k.val] = _
+      String.intercalate "," [Tile.Construction.Race.Race55Source.parityName p, toString k.val] ++
+          "]", ?_⟩
+    show Tile.Construction.Labels.SourceSpell.rlab "edge"
+        ["R5-apex39", Tile.Construction.Race.Race55Source.parityName p, toString k.val] = _
     rw [Tile.Construction.Seed.RootedNative.rlab_prefix, String.intercalate_cons_cons, e]
     simp only [String.append_assoc]
   | centre => exact stemIn_of_any (by decide)
@@ -156,8 +161,10 @@ theorem race55_base_stem (b : Tile.Construction.Race.Race55Source.BaseLabel) :
   | startEdge k =>
     have e : ("c43-r1-ret[" : String) = "c43-r1-" ++ ("ret" ++ "[") := by decide
     refine ⟨_, mem_race55_ret,
-      String.intercalate "," [Tile.Construction.Labels.SourceSpell.ChainFamily.start.tupleText, toString k.val] ++ "]", ?_⟩
-    show Tile.Construction.Labels.SourceSpell.rlab "ret" [Tile.Construction.Labels.SourceSpell.ChainFamily.start.tupleText, toString k.val] = _
+      String.intercalate "," [Tile.Construction.Labels.SourceSpell.ChainFamily.start.tupleText,
+          toString k.val] ++ "]", ?_⟩
+    show Tile.Construction.Labels.SourceSpell.rlab "ret"
+        [Tile.Construction.Labels.SourceSpell.ChainFamily.start.tupleText, toString k.val] = _
     rw [Tile.Construction.Seed.RootedNative.rlab_prefix, e]
     simp only [String.append_assoc]
   | aEntry => exact stemIn_of_any (by decide)
@@ -169,7 +176,8 @@ theorem race55_grammar (j : Fin 4) : StemGrammar race55Stems (Inv.family (.race5
   obtain ⟨g, _, hl⟩ := Tile.Construction.Labels.LabelOwnershipRace55.installed_sound j i e l h
   have hl0 : l = Tile.Construction.Race.Race55Source.baseSpell g.2 ++
       ("#side" ++ toString g.1.val ++ Tile.Construction.Frames.Frozen.suffix j) := by
-    rw [← hl, Tile.Construction.Race.Race55Source.spell, Tile.Construction.Labels.SourceSpell.side, Tile.Construction.Labels.SourceSpell.suffix, Tile.Construction.Frames.Frozen.label,
+    rw [← hl, Tile.Construction.Race.Race55Source.spell, Tile.Construction.Labels.SourceSpell.side,
+        Tile.Construction.Labels.SourceSpell.suffix, Tile.Construction.Frames.Frozen.label,
       String.append_assoc]
   rw [hl0]
   exact (race55_base_stem g.2).append _
@@ -209,7 +217,8 @@ theorem finalLabel_stem (p : ResetPhase) : ST (finalLabel p) := by
 theorem edge_stem (p : ResetPhase) (k : Nat) : ST (Tile.Construction.Prefix.Stitch.edge p k) :=
   namespaceReset_stem _
 
-theorem spellEven_stem (m : Tile.Construction.Prefix.Return.Port) : ST (Tile.Construction.Prefix.Return.spellEven m) := by
+theorem spellEven_stem (m : Tile.Construction.Prefix.Return.Port) :
+    ST (Tile.Construction.Prefix.Return.spellEven m) := by
   have hq : ∀ x : String, ST ("c43-r1-Q6RET-even[" ++ x ++ "]") := fun x =>
     stemIn_tail (stemIn_tail (stemIn_tail (stemIn_head (x ++ "]") (String.append_assoc ..))))
   cases m with
@@ -226,7 +235,8 @@ theorem spellEven_stem (m : Tile.Construction.Prefix.Return.Port) : ST (Tile.Con
 theorem stitch_source_stem (e : Direction 3) (l : String)
     (h : Tile.Construction.Labels.LabelOwnershipR1PrefixEvenStitch.sourceAllows e l) : ST l := by
   rcases h with ⟨p, i, hr⟩ | ⟨b, hr⟩ | ⟨r, hr⟩ | hr
-  · have hmem : l = (if i.val = 0 then firstLabel p else Tile.Construction.Prefix.Stitch.edge p (i.val - 1)) ∨
+  · have hmem : l = (if i.val = 0 then firstLabel p else Tile.Construction.Prefix.Stitch.edge p
+                                                          (i.val - 1)) ∨
         l = Tile.Construction.Prefix.Stitch.edge p i.val ∨ l = finalLabel p := by
       unfold resetTile at hr
       split_ifs at hr <;> simp_all
@@ -259,7 +269,8 @@ theorem q6eStitch_grammar (j : Fin 4) :
     StemGrammar stitchStems (Inv.family (.q6eStitch j)) := by
   apply stemGrammar_of_gen
   intro i e l h
-  obtain ⟨x, hx, hl⟩ := Tile.Construction.Labels.LabelOwnershipR1PrefixEvenStitch.installed_sound j i e l h
+  obtain ⟨x, hx, hl⟩ := Tile.Construction.Labels.LabelOwnershipR1PrefixEvenStitch.installed_sound j
+      i e l h
   rw [hl]
   exact stemIn_frame (stitch_source_stem _ x hx) j
 

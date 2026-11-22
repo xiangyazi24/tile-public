@@ -26,15 +26,22 @@ advertised PASS stores". -/
 set_option autoImplicit false
 namespace Tile.Construction.Select.Trace
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Invariant.ParentPresent Tile.Construction.Invariant.SourceAncestry
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Invariant.ParentPresent Tile.Construction.Invariant.SourceAncestry
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 /-- The written-prefix facts of one SELECT station edge. -/
 theorem stationEdge_trace {before after : SelectStationRole}
@@ -63,7 +70,8 @@ theorem read_at {r : SelectStationRole} {w : List Bool} {c : Nat}
 /-- Two stations of one word at one column read the same bit. -/
 theorem read_eq_of {r r' : SelectStationRole} (hw : r.word = r'.word)
     (hc : r.column.val = r'.column.val) : r.trace.row.b = r'.trace.row.b := by
-  have h1 := read_at (r := r) (congrArg Tile.Construction.Passes.Out.OutgoingSource.WordVersion.bits hw) hc
+  have h1 := read_at (r := r) (congrArg Tile.Construction.Passes.Out.OutgoingSource.WordVersion.bits
+      hw) hc
   have h2 := read_at (r := r') rfl rfl
   rw [h2] at h1
   exact (Option.some.inj h1).symm
@@ -73,7 +81,8 @@ theorem choiceReached_of_eight (r : SelectStationRole) (hodd : r.odd = false)
     (hb : r.trace.row.b = false) (h8 : 8 ≤ r.slot.val) : r.choiceReached = true := by
   have key : ∀ (o b : Bool), o = false → b = false →
       (((Tile.Construction.Passes.Out.OutgoingSource.cbpData r.side o).slots b r.trace.row.bp).take
-        (r.slot.val+1)).any (fun slot => decide (slot.2.2 = Tile.Construction.Select.Select.Mode.choice)) = true := by
+        (r.slot.val+1)).any (fun slot => decide (slot.2.2 =
+            Tile.Construction.Select.Select.Mode.choice)) = true := by
     intro o b ho hb'
     subst ho; subst hb'
     have hget := Tile.Construction.Native.SelectClassifier.even_commit_getElem r.side r.trace.row.bp
@@ -162,7 +171,8 @@ theorem column_ancestor_trace (ancestry : AuthenticatedAncestry raw) :
         (choice' : Option Tile.Construction.Passes.Out.OutgoingSource.EntryRef),
         Anc raw anc child ∧ (ancestry.registration anc).source = .selectStation role' choice' ∧
         role'.column.val = c ∧
-        role'.slot.val + 1 = ((Tile.Construction.Passes.Out.OutgoingSource.cbpData role'.side role'.odd).slots
+        role'.slot.val + 1 = ((Tile.Construction.Passes.Out.OutgoingSource.cbpData role'.side
+            role'.odd).slots
           role'.trace.row.b role'.trace.row.bp).length ∧
         role'.word = role.word ∧ role'.side = role.side ∧ role'.odd = role.odd ∧
         role'.frame = role.frame ∧

@@ -1373,12 +1373,15 @@ theorem recordedGamma_crossings (S : System 2 Label) (c : ℤ) (Rk : TileRank (G
     (O : ℕ → TypedPath 2 S.glue.interactionLaw) (P : TypedPath 2 S.glue.interactionLaw)
     (hPc : Crosses c P)
     (hseedLeft : ∀ x t, S.seed x = some t → x 0 ≤ c)
-    (hanchor : ∀ (r : ℕ) (R : Reference S), refs[r]? = some (some R) → R.parent.1 0 ≤ c ∧ R.path.head.1 0 ≤ c)
+    (hanchor : ∀ (r : ℕ) (R : Reference S), refs[r]? = some (some R) → R.parent.1 0 ≤ c ∧
+        R.path.head.1 0 ≤ c)
     (hOc : ∀ (r : ℕ) (R : Reference S), refs[r]? = some (some R) → Crosses c (O r))
-    (horder : ∀ (r : ℕ) (R : Reference S), refs[r]? = some (some R) → SuccessfulOrder c Rk code (O r) P ∨ O r = P)
+    (horder : ∀ (r : ℕ) (R : Reference S), refs[r]? = some (some R) →
+        SuccessfulOrder c Rk code (O r) P ∨ O r = P)
     (hlow : ∀ (r : ℕ) (R : Reference S), refs[r]? = some (some R) → ∀ k, GlueAt c R.path k →
       glueRow c (O r) ≤ (posAt R.path k) 1)
-    (hpres : ∀ (r : ℕ) (R : Reference S), refs[r]? = some (some R) → ∃ k, k + 1 < R.path.nodes.length ∧
+    (hpres : ∀ (r : ℕ) (R : Reference S), refs[r]? = some (some R) → ∃ k, k + 1 <
+        R.path.nodes.length ∧
       posAt R.path k = posAt (O r) (glueIdx c (O r)) ∧
       posAt R.path (k + 1) = posAt (O r) (glueIdx c (O r) + 1)) :
     (∀ x y r, (recordedGraph S (historyWords S refs)).Adj x y → HorizontalAt (x, y) c r →
@@ -2257,7 +2260,8 @@ theorem recordedGamma_route_or_bridge (S : System 2 Label) (htemp : S.Temperatur
         have hidx : ((Rn.parent :: retainedAt S refs n)[glueIdx c P + 2]'(by simp; omega)).1 =
             g2 := by rw [hwn_get (glueIdx c P + 1) hκ, hg2P]
         rcases (Sym2.mem_iff.mp (show g2 ∈ s(((Rn.parent :: retainedAt S refs n)[i]'(by omega)).1,
-            ((Rn.parent :: retainedAt S refs n)[i + 1]).1) by rw [heq]; exact Sym2.mem_mk_right _ _))
+            ((Rn.parent :: retainedAt S refs n)[i + 1]).1) by
+                rw [heq]; exact Sym2.mem_mk_right _ _))
           with hh | hh
         · have := word_pos_inj hwnd (by omega) (by simp; omega) (hh.symm.trans hidx.symm)
           omega
@@ -2592,7 +2596,8 @@ example (N : ℕ) : ∃ R : TileRank (GluePort (Witness.FlippedL.Label.{0} N)),
   obtain ⟨i0, -⟩ := hsurj P0 hP0
   have hn : 0 < n := Fin.pos i0
   have hpred : ∀ Q, HSucc (Witness.FlippedL.system.{0} N) (height (Blocks.scaleInt 1)) Q →
-      SuccessfulOrder 2 R code Q (e ⟨0, hn⟩) → Conflict (Witness.FlippedL.full.{0} N).1 Q.nodes := by
+      SuccessfulOrder 2 R code Q (e ⟨0, hn⟩) → Conflict (Witness.FlippedL.full.{0} N).1
+          Q.nodes := by
     intro Q hQ hlt
     obtain ⟨i, rfl⟩ := hsurj Q hQ
     exact absurd (Fin.lt_def.mp ((hord i ⟨0, hn⟩).mpr hlt)) (Nat.not_lt_zero _)
@@ -2671,7 +2676,8 @@ reference `E = (1,0) full, (2,0) other` agrees with `P` through `κ = 0` and con
 `P` is compatible with `α ∪ asm(compatiblePrefix α E)`.  FL1 then gives `F ⊇ P[0..0]`,
 `F ≠ E` and the old different tile at `E[|F|]`. -/
 example : ∃ α : sys.State, sys.FiniteProduces sys.seedState α ∧
-    pathEE.nodes.take 1 <+: retainedWord α.1 pathMixed ∧ retainedWord α.1 pathMixed ≠ pathMixed.nodes := by
+    pathEE.nodes.take 1 <+: retainedWord α.1 pathMixed ∧ retainedWord α.1 pathMixed ≠
+        pathMixed.nodes := by
   obtain ⟨α, -, hprod, hplaced, -⟩ := anchored_placementRun sys sys_temp pathEE_anchored
   have hconf : ¬Configuration.Compatible (asm pathMixed.nodes) (asm pathEE.nodes) := by
     intro hc
@@ -2753,7 +2759,8 @@ preserved lowest edge), so FL3 (1) bounds every crossing of the actual recorded 
 example : ∀ x y r,
     (recordedGraph sys (historyWords sys [some ⟨seedNode, pathC⟩])).Adj x y →
       HorizontalAt (x, y) 0 r → glueRow 0 pathC ≤ r ∧
-        (r = glueRow 0 pathC → (x, y) = lowestEdge 0 pathC ∨ (x, y) = (lowestEdge 0 pathC).swap) := by
+        (r = glueRow 0 pathC → (x, y) = lowestEdge 0 pathC ∨ (x, y) =
+            (lowestEdge 0 pathC).swap) := by
   obtain ⟨Rk, -⟩ := exists_tileRank sys.tileSet
   refine (recordedGamma_crossings sys 0 Rk (fun _ => 0) [some ⟨seedNode, pathC⟩]
     (fun _ => pathC) pathC pathC_crosses ?_ ?_ ?_ ?_ ?_ ?_).1

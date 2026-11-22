@@ -134,7 +134,8 @@ theorem Bpt_interior (h : IsShield S P i j k) {s : ℕ} (hs : s ≤ 4 * (P.nodes
 vertex `tstar = r_{|r̂|}`. -/
 theorem fresh_or_deg (h : IsShield S P i j k) {m : ℕ} (hm : m < P.nodes.length) (hmj : m ≠ j)
     (hr : (rho h).StrictRight (scale4Position (bv P i j m))) (hq : bv P i j m ∈ qStar h) :
-    ∃ hlt : (cutRoute h).length < (route h).length, bv P i j m = (route h)[(cutRoute h).length] := by
+    ∃ hlt : (cutRoute h).length < (route h).length, bv P i j m =
+        (route h)[(cutRoute h).length] := by
   have hlen := h.lt_len
   have hij := h.lt_ij
   have hjk := h.le_jk
@@ -203,7 +204,8 @@ theorem ret_false (h : IsShield S P i j k) {b a' c c' : ℕ} (hb : b < (cutRoute
   by_cases hall : ∀ n, c < n → n < c' → bv P i j n ∉ qStar h
   · have hins := insBond_range h hc1 hck hR hstart hend
     have hfr : ∀ n, c < n → n < c' → bv P i j n ∉ qStar h ∧
-        (rho h).StrictRight (scale4Position (bv P i j n)) := fun n h1 h2 => ⟨hall n h1 h2, hvR n h1 h2⟩
+        (rho h).StrictRight (scale4Position (bv P i j n)) := fun n h1 h2 =>
+            ⟨hall n h1 h2, hvR n h1 h2⟩
     rcases Nat.lt_or_ge b a' with hba | hba
     · exact fwd_return_false h hba hb ha' hc1 hcc hck hrb hra hfr hins hz
     · have ha'r : a' < (cutRoute h).length := by
@@ -299,7 +301,8 @@ theorem rho_ray1 (h : IsShield S P i j k) {Z : Point} (hZ : (rho h).OnRay1 Z) :
   rc_ray1 (qStar_contact h) hZ
 
 /-- `l^k(0) + P_jP_i` is not on the column of `l^k` (`x(P_iP_j) > 0`). -/
-theorem Bpt_shieldBase_x (h : IsShield S P i j k) : (Bpt P i j (4 * k + 2)).1 ≠ (glueMid P k).1 := by
+theorem Bpt_shieldBase_x (h : IsShield S P i j k) : (Bpt P i j (4 * k + 2)).1 ≠
+    (glueMid P k).1 := by
   rw [Bpt_shieldBase h]
   have hv := h.vector_east
   simp only [shieldBase, Prod.fst_add]
@@ -409,7 +412,8 @@ theorem tspecial_false (h : IsShield S P i j k) {b c s : ℕ} (hb : b < (cutRout
           intro E hE
           rw [show 4 * m + σ + 1 = 4 * m + (σ + 1) by ring, hpt σ hσ.le, hpt (σ + 1) hσ] at hE
           refine ⟨((rcM (rW h) + (4 - (σ + 1)) : ℕ) : ℤ), ?_⟩
-          have e3 : ((rcM (rW h) + (4 - (σ + 1)) : ℕ) : ℤ) + 1 = ((rcM (rW h) + (4 - σ) : ℕ) : ℤ) := by
+          have e3 : ((rcM (rW h) + (4 - (σ + 1)) : ℕ) : ℤ) + 1 =
+              ((rcM (rW h) + (4 - σ) : ℕ) : ℤ) := by
             omega
           rw [e3]
           show E.Traverses ((rho h).cutPt _) ((rho h).cutPt _)

@@ -128,25 +128,29 @@ theorem row_a0 (side : Fin 4) (odd : Bool) : (cbpData side odd).opts 2774 true =
   fin_cases side <;> cases odd <;> decide +kernel
 theorem row_a1 (side : Fin 4) (odd : Bool) : (cbpData side odd).opts 465 true = [(true,604)] := by
   fin_cases side <;> cases odd <;> decide +kernel
-theorem row_a2 (side : Fin 4) (odd : Bool) : (cbpData side odd).opts 604 false = [(false,1515)] := by
+theorem row_a2 (side : Fin 4) (odd : Bool) : (cbpData side odd).opts 604 false =
+    [(false,1515)] := by
   fin_cases side <;> cases odd <;> decide +kernel
 theorem row_a3 (side : Fin 4) (odd : Bool) : (cbpData side odd).opts 1515 false = [(true,4)] := by
   fin_cases side <;> cases odd <;> decide +kernel
 theorem row_a2' (side : Fin 4) (odd : Bool) : (cbpData side odd).opts 604 true = [(true,1614)] := by
   fin_cases side <;> cases odd <;> decide +kernel
-theorem row_a3' (side : Fin 4) (odd : Bool) : (cbpData side odd).opts 1614 false = [(true,745)] := by
+theorem row_a3' (side : Fin 4) (odd : Bool) : (cbpData side odd).opts 1614 false =
+    [(true,745)] := by
   fin_cases side <;> cases odd <;> decide +kernel
 theorem row_b0 (side : Fin 4) (odd : Bool) : (cbpData side odd).opts 1817 true = [(true,225)] := by
   fin_cases side <;> cases odd <;> decide +kernel
 theorem row_b1 (side : Fin 4) (odd : Bool) : (cbpData side odd).opts 225 true = [(true,406)] := by
   fin_cases side <;> cases odd <;> decide +kernel
-theorem row_b2 (side : Fin 4) (odd : Bool) : (cbpData side odd).opts 406 false = [(false,2561)] := by
+theorem row_b2 (side : Fin 4) (odd : Bool) : (cbpData side odd).opts 406 false =
+    [(false,2561)] := by
   fin_cases side <;> cases odd <;> decide +kernel
 theorem row_b3 (side : Fin 4) (odd : Bool) : (cbpData side odd).opts 2561 false = [(true,5)] := by
   fin_cases side <;> cases odd <;> decide +kernel
 theorem row_b2' (side : Fin 4) (odd : Bool) : (cbpData side odd).opts 406 true = [(true,1779)] := by
   fin_cases side <;> cases odd <;> decide +kernel
-theorem row_b3' (side : Fin 4) (odd : Bool) : (cbpData side odd).opts 1779 false = [(true,1513)] := by
+theorem row_b3' (side : Fin 4) (odd : Bool) : (cbpData side odd).opts 1779 false =
+    [(true,1513)] := by
   fin_cases side <;> cases odd <;> decide +kernel
 
 theorem row_take0 (side : Fin 4) (odd : Bool) :
@@ -163,9 +167,12 @@ theorem row_take2357 (side : Fin 4) (odd : Bool) :
   fin_cases side <;> cases odd <;> decide +kernel
 
 /-- Four actual option edges after a coded state. -/
-theorem four_path {side : Fin 4} {odd : Bool} {s0 s1 s2 s3 s4 : Nat} {r0 r1 r2 r3 w0 w1 w2 w3 : Bool}
-    (e0 : (cbpData side odd).opts s0 r0 = [(w0,s1)]) (e1 : (cbpData side odd).opts s1 r1 = [(w1,s2)])
-    (e2 : (cbpData side odd).opts s2 r2 = [(w2,s3)]) (e3 : (cbpData side odd).opts s3 r3 = [(w3,s4)]) :
+theorem four_path {side : Fin 4} {odd : Bool} {s0 s1 s2 s3 s4 : Nat}
+    {r0 r1 r2 r3 w0 w1 w2 w3 : Bool}
+    (e0 : (cbpData side odd).opts s0 r0 = [(w0,s1)]) (e1 : (cbpData side odd).opts s1 r1 =
+        [(w1,s2)])
+    (e2 : (cbpData side odd).opts s2 r2 = [(w2,s3)]) (e3 : (cbpData side odd).opts s3 r3 =
+        [(w3,s4)]) :
     InstalledCbp.Path side odd s0 [r0,r1,r2,r3] [w0,w1,w2,w3] s4 :=
   .cons (next := s1) (by simp only [InstalledCbp.Edge,e0,List.mem_singleton])
     (.cons (next := s2) (by simp only [InstalledCbp.Edge,e1,List.mem_singleton])
@@ -205,13 +212,15 @@ theorem reach_q2357 (side : Fin 4) (odd : Bool) : InstalledCbp.Reach side odd .s
 
 /-- A reachable actual named TAKE row. -/
 theorem reachableTake_of (side : Fin 4) (odd : Bool) (state next : Nat)
-    (source target : InstalledCbp.Name) (semantic : Tile.Construction.Take.Prime.SemTake source target)
+    (source target : InstalledCbp.Name) (semantic : Tile.Construction.Take.Prime.SemTake source
+        target)
     (reach : InstalledCbp.Reach side odd .select state)
     (row : (true,next) ∈ (cbpData side odd).opts state false)
     (hs : InstalledCbp.name state = some source) (ht : InstalledCbp.name next = some target) :
     InstalledCbp.ReachableTake side odd .select source target :=
   ⟨state,next,false,true,reach,row,
-    (Tile.Construction.Select.PrefixEffect.namedTakeB_spec state next false true source target hs ht).mpr
+    (Tile.Construction.Select.PrefixEffect.namedTakeB_spec state next
+        false true source target hs ht).mpr
       ⟨rfl,rfl,semantic⟩,hs,ht⟩
 
 /-- **C5 existence**: all four semantic pairs, every side and parity. -/
@@ -226,10 +235,12 @@ theorem selectTakesReachable : SelectTakesReachable := by
       Tile.Construction.Passes.Cbp.Headers.name_q1 Tile.Construction.Passes.Cbp.Headers.name_q1046
   · exact reachableTake_of side odd 745 1430 _ _ semantic
       (reach_q1666 side odd) (by rw [row_take1666]; simp)
-      Tile.Construction.Passes.Cbp.Headers.name_q1666 Tile.Construction.Passes.Cbp.Headers.name_q2282
+      Tile.Construction.Passes.Cbp.Headers.name_q1666
+          Tile.Construction.Passes.Cbp.Headers.name_q2282
   · exact reachableTake_of side odd 1513 58 _ _ semantic
       (reach_q2357 side odd) (by rw [row_take2357]; simp)
-      Tile.Construction.Passes.Cbp.Headers.name_q2357 Tile.Construction.Passes.Cbp.Headers.name_q1046
+      Tile.Construction.Passes.Cbp.Headers.name_q2357
+          Tile.Construction.Passes.Cbp.Headers.name_q1046
 
 end Tile.Construction.Passes.Cbp.SelectTakes
 

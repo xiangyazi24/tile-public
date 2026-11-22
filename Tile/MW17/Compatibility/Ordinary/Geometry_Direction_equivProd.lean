@@ -9,8 +9,9 @@ import Tile.MW17.Compatibility.Placement
 set_option autoImplicit false
 
 /-! Literal ordinary-definition comparison input.
-Frozen source: 7b72466be00a4979047e2512c7d0009c2e150126 frozen/Definitions/Def_Tile_Geometry_Direction_r3.lean.txt:70
-Only self identifiers are fresh; dependencies still require accepted rows. -/
+Frozen source: 7b72466be00a4979047e2512c7d0009c2e150126
+frozen/Definitions/Def_Tile_Geometry_Direction_r3.lean.txt:70 Only self identifiers are fresh;
+dependencies still require accepted rows. -/
 
 namespace Tile.Geometry.Direction
 section

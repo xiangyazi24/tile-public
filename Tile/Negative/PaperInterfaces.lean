@@ -14,7 +14,8 @@ set_option relaxedAutoImplicit false
 /-!
 # Source-facing interfaces for MW17
 
-Checked 2026-11-11 (controller, realplane stage): 11 theorems, standard axioms. the controller added the three negations against the literal Definition A.6.
+Checked 2026-11-11 (controller, realplane stage): 11 theorems, standard axioms. the controller added
+the three negations against the literal Definition A.6.
 
 `MW17.Pump.pumpW` is the list-level transcription of the closed-form word in
 MW17 Definition 2.4.  The maintained semantic pumpability interface is instead

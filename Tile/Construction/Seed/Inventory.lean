@@ -29,7 +29,8 @@ set_option autoImplicit false
 namespace Tile.Construction.Seed.Inventory
 
 -- keep the generated inventory opaque; membership goes through the Inventory API.
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSeed
 open Tile.Construction.Seed.MacroSeedValid Tile.Construction.Seed.MacroSeedGlue
 open Tile.Construction.Labels.Inventory Tile.Construction.Family.F0TaggedCore
@@ -48,7 +49,8 @@ def RuntimeOnly (t : Tile.Construction.Seed.Columns.PTile) : Prop :=
 /-- **The served frame turn**: branch `k` is turned by the installed frame turn of the
 side it serves (seed odd-branch repair, option a1). -/
 theorem qt_eq_rhoPow_sideIdx (k : Fin 4) :
-    qt k = Tile.Construction.Native.QT.rhoPow (Tile.Construction.Seed.MacroSeedLane.sideIdx k).val := by
+    qt k = Tile.Construction.Native.QT.rhoPow (Tile.Construction.Seed.MacroSeedLane.sideIdx
+        k).val := by
   fin_cases k <;> rfl
 
 /-- Transport a runtime-only residue key into the ordinary F0 framing API, on every
@@ -58,8 +60,10 @@ theorem runtime_tile_frame (k : Fin 4)
     (t : Tile.Construction.Seed.Columns.PTile) (ht : RuntimeOnly t) :
     mapTile (runtimeLabel ∘ sideLabel k) (rotateTile (qt k) t) =
       GlueLift.liftTile render
-        ((Tile.Construction.Family.FrameAction.standard String).rotateTile (Tile.Construction.Seed.MacroSeedLane.sideIdx k)
-          (GlueLift.liftTile (Tile.Construction.Family.FrameAction.tag0 String) (mapTile labelName t))) := by
+        ((Tile.Construction.Family.FrameAction.standard String).rotateTile
+            (Tile.Construction.Seed.MacroSeedLane.sideIdx k)
+          (GlueLift.liftTile (Tile.Construction.Family.FrameAction.tag0 String)
+              (mapTile labelName t))) := by
   rw [Tile.Construction.Family.FrameAction.standard_rotateTile_tag0, ← qt_eq_rhoPow_sideIdx]
   funext d
   simp only [mapTile, rotateTile, GlueLift.liftTile_apply, Option.map_map]
@@ -80,7 +84,8 @@ after the exact side transformation. Runtime keys are classified once in TDN.
 This is deliberately a proposition, not a claimed certificate. -/
 structure KeyClassification (mask : Fin 4 → Bool) : Prop where
   centre : ∀ t ∈ centreTiles mask,
-    mapTile (runtimeLabel ∘ sideLabel 0) t ∈ Tile.Construction.Family.SeedFrozenRoots.seedFamily.stock
+    mapTile (runtimeLabel ∘ sideLabel 0) t ∈
+        Tile.Construction.Family.SeedFrozenRoots.seedFamily.stock
   side : ∀ k, mask k = true → ∀ t, SideKey t →
     mapTile (runtimeLabel ∘ sideLabel k) (rotateTile (qt k) t) ∈
         Tile.Construction.Family.SeedFrozenRoots.seedFamily.stock ∨

@@ -720,7 +720,8 @@ theorem chk_band :
     ([claimCell, saNext, caCell] ++ hCells ++ aPCells).all
       (fun c => decide (8 ≤ c.2.1)) = true ∧
     ([sbNext] ++ bPCells).all (fun c => decide (c.2.1 ≤ 21)) = true ∧
-    ([cbCell, cprimeIn.cell] ++ binCells ++ bstopCells).all (fun c => decide (c.2.1 ≤ 5)) = true := by
+    ([cbCell, cprimeIn.cell] ++ binCells ++ bstopCells).all (fun c => decide (c.2.1 ≤ 5)) =
+        true := by
   have h : ([claimCellR, saNext, caCell] ++ hCellsR ++ aPCellsR).all
         (fun c => Decidable.decide (8 ≤ c.2.1)) = true ∧
       ([sbNext] ++ bPCellsR).all (fun c => Decidable.decide (c.2.1 ≤ 21)) = true ∧
@@ -1212,7 +1213,8 @@ theorem atE_atE (u v : Cell) (e : Entry) : atE u (atE v e) = atE (addCell u v) e
 theorem atE_bAnchor_zero (e : Entry) : atE (bAnchor ((0 : ℕ) : ℤ)) e = e := by
   simp [atE, bAnchor]
 
-theorem aAnchor_step (m i : ℕ) : addCell (aAnchor m i) (32, 0, 0) = aAnchor m ((i + 1 : ℕ) : ℤ) := by
+theorem aAnchor_step (m i : ℕ) : addCell (aAnchor m i) (32, 0, 0) =
+    aAnchor m ((i + 1 : ℕ) : ℤ) := by
   ext <;> simp [addCell, aAnchor, Nat.cast_add, Nat.cast_one]; ring
 
 theorem bAnchor_step (g : ℕ) : addCell (bAnchor g) (0, 17, 0) = bAnchor ((g + 1 : ℕ) : ℤ) := by
@@ -1237,10 +1239,12 @@ theorem forkB_succ (g : ℕ) :
 /-! ### The remaining routes and their first moves -/
 
 /-- The route from the first B period at `b_(g-1)` to the C' entry. -/
-def RB (g : ℕ) : List (Position 3 × PhysicalTile) := mv (bTail g ++ bstopT) ++ [decodeEntry cprimeIn]
+def RB (g : ℕ) : List (Position 3 × PhysicalTile) := mv (bTail g ++ bstopT) ++
+    [decodeEntry cprimeIn]
 
 /-- The route from ASTOP to the C' entry. -/
-def RM (m : ℕ) : List (Position 3 × PhysicalTile) := mv (atL (bAnchor m) (astopT ++ binFork)) ++ RB m
+def RM (m : ℕ) : List (Position 3 × PhysicalTile) := mv (atL (bAnchor m) (astopT ++ binFork)) ++
+    RB m
 
 /-- The route from the A period at `a_(i-1)` to the C' entry. -/
 def RA (m i : ℕ) : List (Position 3 × PhysicalTile) := mv (aTail m i) ++ RM m
@@ -1277,7 +1281,8 @@ theorem RM_head (m : ℕ) :
   simp [mv, atL]
 
 theorem RA_head_succ (m i : ℕ) :
-    ∃ rest, RA m (i + 1) = decodeEntry (atE (aAnchor m ((i + 1 : ℕ) : ℤ)) (aExit false)) :: rest := by
+    ∃ rest, RA m (i + 1) = decodeEntry (atE (aAnchor m ((i + 1 : ℕ) : ℤ)) (aExit false)) ::
+        rest := by
   refine ⟨mv (atL (aAnchor m i) acontT.tail) ++ mv (atL (aAnchor m i) ainFork) ++ RA m i, ?_⟩
   rw [RA_succ, aPeriod, aExit, if_neg Bool.false_ne_true, ← aAnchor_step, ← atE_atE]
   conv_lhs => rw [chk_heads.1]
@@ -1447,7 +1452,8 @@ theorem blk_sb (n m j : ℕ) (h1 : 1 ≤ j) (h2 : j ≤ m) :
 /-! ## The theorem -/
 
 theorem walk_split (n m : ℕ) :
-    mv (walk n m) ++ [decodeEntry cprimeIn] = mv (atL (aAnchor m n) (startT ++ ainFork)) ++ RA m n := by
+    mv (walk n m) ++ [decodeEntry cprimeIn] = mv (atL (aAnchor m n) (startT ++ ainFork)) ++
+        RA m n := by
   simp [walk, RA, RM, RB, mv_append, List.append_assoc]
 
 theorem map_fst_mv (L : List Entry) : (mv L).map Prod.fst = (L.map Entry.cell).map cellPos := by

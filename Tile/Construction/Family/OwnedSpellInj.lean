@@ -15,8 +15,8 @@ import Tile.Construction.Family.OwnedSource
   field.
 * `labelSpell_injective : Function.Injective Tile.Construction.Prefix.Spelling.labelSpell`, through
   `labelSpell = String.ofList ∘ labelChars`.
-* `oddFaithful : Tile.Construction.Family.OwnedSource.OddFaithful`: spelling the typed odd station system `SL`
-  preserves and reflects its face relation.
+* `oddFaithful : Tile.Construction.Family.OwnedSource.OddFaithful`: spelling the typed odd station
+  system `SL` preserves and reflects its face relation.
 
 No label, state, tile or index is enumerated; the only closed checks are comparisons of
 single literal characters and the fifteen/thirteen constructor keys.

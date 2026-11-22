@@ -26,7 +26,8 @@ private theorem frozen_union_fibre (F G : Tile.Construction.Family.Family String
     (Tile.Construction.Frames.Frozen.family j (F.union G)).fibre d port =
       (Tile.Construction.Frames.Frozen.family j F).fibre d port ∪
         (Tile.Construction.Frames.Frozen.family j G).fibre d port := by
-  simp only [Tile.Construction.Family.Family.fibre, Tile.Construction.Frames.Frozen.stock_family, Tile.Construction.Family.Family.stock_union,
+  simp only [Tile.Construction.Family.Family.fibre, Tile.Construction.Frames.Frozen.stock_family,
+      Tile.Construction.Family.Family.stock_union,
     Finset.image_union, Finset.filter_union]
 
 /-- Exact equality to the actual owner fibre, for arbitrary source/query
@@ -38,7 +39,8 @@ theorem actual_core_reset_fibre_eq (j k : Fin 4) (d : Direction 3) (l : String) 
       (some (Tile.Construction.Frames.Frozen.label k (namespaceReset l))) := by
   have ho := Tile.Construction.Odd.StationPrivateExclusion.oddStation_fibre_empty
     j k d .workingReset (l ++ "]")
-  have ht : Tile.Construction.Odd.StationPrivateExclusion.QueryHead.workingReset.text ++ (l ++ "]") =
+  have ht : Tile.Construction.Odd.StationPrivateExclusion.QueryHead.workingReset.text ++
+      (l ++ "]") =
       namespaceReset l := String.append_assoc.symm
   rw [ht] at ho
   have hp := Tile.Construction.Probe.PrivateExclusion.probe_components_fibre_empty
@@ -54,8 +56,10 @@ theorem actual_core_reset_fibre_eq (j k : Fin 4) (d : Direction 3) (l : String) 
   unfold Tile.Construction.FrameZero.Core.coreFamily
   rw [frozen_union_fibre, ho, Finset.empty_union,
     frozen_union_fibre, frozen_union_fibre,
-    Tile.Construction.Reset.WorkingResetFibres.return_frozen_namespace_fibre_empty, Finset.empty_union,
-    frozen_union_fibre, Tile.Construction.Reset.SealWorkingResetExclusion.seal_frozen_reset_fibre_empty,
+    Tile.Construction.Reset.WorkingResetFibres.return_frozen_namespace_fibre_empty,
+        Finset.empty_union,
+    frozen_union_fibre,
+        Tile.Construction.Reset.SealWorkingResetExclusion.seal_frozen_reset_fibre_empty,
     Finset.empty_union, hp, Finset.union_empty]
 
 end Tile.Construction.FrameZero.CoreWorkingReset

@@ -44,14 +44,17 @@ noncomputable section
 This is induction on the existing definition, without table unfolding. -/
 private theorem ofsAt_succ (u : Position 3) (n : Nat) :
     Tile.Construction.Passes.Fup.Stage.ofsAt u (n + 1) =
-      Position.translate Tile.Construction.Passes.Fup.Seam.V (Tile.Construction.Passes.Fup.Stage.ofsAt u n) := by
+      Position.translate Tile.Construction.Passes.Fup.Seam.V
+          (Tile.Construction.Passes.Fup.Stage.ofsAt u n) := by
   induction n generalizing u with
   | zero => rfl
   | succ n ih =>
-      change Tile.Construction.Passes.Fup.Stage.ofsAt (Position.translate Tile.Construction.Passes.Fup.Seam.V u)
+      change Tile.Construction.Passes.Fup.Stage.ofsAt (Position.translate
+          Tile.Construction.Passes.Fup.Seam.V u)
           (n + 1) =
         Position.translate Tile.Construction.Passes.Fup.Seam.V
-          (Tile.Construction.Passes.Fup.Stage.ofsAt (Position.translate Tile.Construction.Passes.Fup.Seam.V u) n)
+          (Tile.Construction.Passes.Fup.Stage.ofsAt (Position.translate
+              Tile.Construction.Passes.Fup.Seam.V u) n)
       exact ih _
 
 private theorem generation_place_succ (frame : NativeFrame) (n : Nat)
@@ -159,8 +162,10 @@ namespace Tile.Construction.Passes.Fup.FanStopCover
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
 open Tile.Checker.TreeStock (pos)
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
 open Tile.Construction.Passes.Out.OutgoingSource Tile.Construction.Tower.BlockedOccupied
 
 noncomputable section
@@ -347,8 +352,10 @@ set_option autoImplicit false
 namespace Tile.Construction.Passes.Fup.FanStopCover
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
 open Tile.Construction.Passes.Out.OutgoingSource Tile.Construction.Tower.BlockedOccupied
 
 noncomputable section
@@ -417,7 +424,8 @@ theorem fupHead_prior_writer {raw : RawSkeleton history} {N : Nat}
       generalize hparent : (T.1 parent hpN).source = parentSource at edge
       cases edge with
       | selectDispatch old choice after oldRoot oldPhase oldColumn oldTrace oldPiece
-          body last word sender job version anchor side parity frame zero columnZero first pending =>
+          body last word sender job version anchor side parity frame zero columnZero first
+              pending =>
         rw [hpiece] at oldPiece
         cases oldPiece
       | dispatch before after successor =>
@@ -470,8 +478,10 @@ namespace Tile.Construction.Passes.Fup.FanStopCover
 
 open Tile.ATAM Tile.Geometry Tile.Simulation
 open Tile.Checker.TreeStock (pos)
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
-open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial Tile.Construction.Passes.Cbp.MaterialStep
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Cbp.Adm0.SourceMaterial
+open Tile.Construction.Passes.Cbp.MaterialStep
 open Tile.Construction.Passes.Out.OutgoingSource
 
 noncomputable section
@@ -500,7 +510,8 @@ theorem fup_stop_cover {raw : RawSkeleton history} {N : Nat}
     change (root.fupFrame current).place (pos (-1) 8 4) ∈
       final.source.moves.map (fun m => final.source.frame.place m.1)
     rw [hpiece]
-    exact Tile.Construction.Passes.Fup.HeadStopGeometry.fup_stop_head_mem root previous current hstep
+    exact Tile.Construction.Passes.Fup.HeadStopGeometry.fup_stop_head_mem root previous current
+        hstep
   obtain ⟨a, haN, writer, hle, hreg, hsource, hsite⟩ :=
     completed_fupHead_writer T terminal (hc ▸ ht) final hregistered
       root previous hpiece hlast ((root.fupFrame current).place (pos (-1) 8 4)) listed

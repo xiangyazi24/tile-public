@@ -16,8 +16,8 @@ import Tile.Construction.Passes.Fup.TypedRows
 # FUP route checks transport from pass `0` to every pass: the transport and the row condition
 
 The tables of pass `j` are those of pass `0` with every stock row shifted by `876 * j`
-(`Tile.Construction.Passes.Fup.Tables.stationTable_shift` and its siblings), and the cells do not move.
-`rawRouteCheck` reads, at every tile but the last, the cells and the receivers of the tile's
+(`Tile.Construction.Passes.Fup.Tables.stationTable_shift` and its siblings), and the cells do not
+move. `rawRouteCheck` reads, at every tile but the last, the cells and the receivers of the tile's
 row.  So if the receivers of row `r + n` are those of row `r` shifted by `n` (`RowShift`), the
 check of the shifted route equals the check of the original one
 (`rawRouteCheck_shiftEntries`).  A face whose neighbour is a blocker of the route is never
@@ -25,8 +25,8 @@ read for receivers, so the condition is only needed on the other faces (`ShiftOK
 route-check modules then decide pass `0` only.
 
 The row condition follows from the pass relabelling of the stock
-(`Tile.Construction.Passes.Fup.StockG.rowShift_censusG`, from the generator).  It fails, as designed, in two places, both
-excluded:
+(`Tile.Construction.Passes.Fup.StockG.rowShift_censusG`, from the generator).  It fails, as
+designed, in two places, both excluded:
 * the `zm` face of the launch tile (`launchRow 0 p`), whose label is shared with the
   previous pass's rows; its neighbour `(-1,1,0)` is a station blocker (`covered_fast`);
 * the last head tile of parity `e` at the last pass (its `zp` face meets the FAN face
@@ -260,10 +260,13 @@ theorem bodyEntries_forall {P : Entry → Prop}
   have app : ∀ l₁ l₂ : List Entry, (∀ e ∈ l₁, P e) → (∀ e ∈ l₂, P e) → ∀ e ∈ l₁ ++ l₂, P e :=
     fun _ _ h₁ h₂ e he => (List.mem_append.mp he).elim (h₁ e) (h₂ e)
   unfold bodyEntries
-  exact (app _ _ (app _ _ (app _ _ (app _ _ (app _ _ (app _ _ (app _ _ (app _ _ (app _ _ (app _ _ (app _ _ (hst false false) (hst false true)) (hseg false true)) (hseg false false)) (hpre false)) (hhd false)) (hst true false)) (hst true true)) (hseg true true)) (hseg true false)) (hpre true)) (hhd true))
+  exact (app _ _ (app _ _ (app _ _ (app _ _ (app _ _
+      (app _ _ (app _ _ (app _ _ (app _ _ (app _ _ (app _ _ (hst false false) (hst false true))
+      (hseg false true)) (hseg false false)) (hpre false)) (hhd false)) (hst true false))
+      (hst true true)) (hseg true true)) (hseg true false)) (hpre true)) (hhd true))
 
-/-- Every body row is a template row (`Tile.Construction.Passes.Fup.TypedRows`: each entry is linked to its
-template), so below `876`. -/
+/-- Every body row is a template row (`Tile.Construction.Passes.Fup.TypedRows`: each entry is linked
+to its template), so below `876`. -/
 theorem bodyEntries_row_lt : ∀ e ∈ bodyEntries, e.row < 876 := by
   refine bodyEntries_forall ?_ ?_ ?_ ?_
   · intro p b e he
@@ -319,7 +322,7 @@ theorem bodyEntries_row_ne : ∀ e ∈ bodyEntries, e.row ≠ 432 ∧ e.row ≠ 
     · exact headT_dropLast_row_ne .odd e' he'
 
 /-! The row check of a pass is cut into blocks of 128 rows, one declaration each: a kernel check
-reads only the rows and buckets it asks for (`Tile.Construction.Passes.Fup.StockFast`), so the peak follows the
-size of the largest block. -/
+reads only the rows and buckets it asks for (`Tile.Construction.Passes.Fup.StockFast`), so the peak
+follows the size of the largest block. -/
 
 end Tile.Construction.Passes.Fup.RouteShift

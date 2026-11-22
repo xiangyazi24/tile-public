@@ -12,7 +12,8 @@ Printed sentence (Meunier–Regnault–Woods, arXiv:2002.04012v1, Theorem 2.2):
 
 > "Let `c` be a simple closed curve, then `c` cuts `ℝ²` into two connected components."
 
-The printed sentence is not literally true, and has two repairs (the source analysis, "Theorem 2.2"):
+The printed sentence is not literally true, and has two repairs (the source analysis,
+"Theorem 2.2"):
 
 1. **What is cut.** `ℝ²` itself is connected.  The coherent reading is that the *complement of the
    image* of `c` has exactly two connected components.  The statement used here,
@@ -26,8 +27,8 @@ The printed sentence is not literally true, and has two repairs (the source anal
 
 The proof is the vendored development `Tile/External/Schoenflies/` (alonamaloh/schoenflies-lean at
 `05a43d29`, ported to Lean 4.33; see its `NOTICE`).  `Schoenflies.Plane` is
-`EuclideanSpace ℝ (Fin 2)`, which is *not* the `ℝ × ℝ` carrier of `Tile.Geometry.RealPlane.PolyPath`;
-no bridge between the two carriers is made in this module.
+`EuclideanSpace ℝ (Fin 2)`, which is *not* the `ℝ × ℝ` carrier of
+`Tile.Geometry.RealPlane.PolyPath`; no bridge between the two carriers is made in this module.
 
 Axioms: `propext`, `Classical.choice`, `Quot.sound`.
 -/

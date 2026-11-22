@@ -20,17 +20,25 @@ and SELECT roots, terminals are bound. -/
 set_option autoImplicit false
 namespace Tile.Construction.Tower.Sites
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource Tile.Construction.Tower.RecordReindex
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource
+open Tile.Construction.Tower.RecordReindex
 open Tile.Construction.Tower.AuthEdgeReindex
 open Classical
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
 
@@ -114,7 +122,8 @@ theorem rank_snap (y : T.LH.NonseedOccurrence) :
   rfl
 
 theorem placement_snap (y : T.LH.NonseedOccurrence) :
-    T.LH.placement y = (T.cs (T.snap (T.lsite y).1)).history.placement (T.snapOcc (T.lsite y).2) := by
+    T.LH.placement y = (T.cs (T.snap (T.lsite y).1)).history.placement
+        (T.snapOcc (T.lsite y).2) := by
   have h := T.placement_site (T.lsite y)
   rw [T.limitHistory.occ_site] at h
   rw [h]
@@ -133,7 +142,8 @@ theorem good_of_dneed {m : ℕ} (hm : m ≤ T.rk _ (T.snapOcc hp))
     (he : ∀ z : T.Occ (T.snap p), T.rk _ z = m → z ≠ T.snapOcc hp → T.DNeed _ z (T.snapOcc hp)) :
     T.Good (T.snap p) (T.snapOcc hp) m := by
   rcases Nat.lt_or_eq_of_le hm with hlt | heq
-  · obtain ⟨z,hz0⟩ := Tile.Construction.Tower.HseKeep.exists_rank_of_lt (T.cs (T.snap p)).history hlt
+  · obtain ⟨z,hz0⟩ := Tile.Construction.Tower.HseKeep.exists_rank_of_lt (T.cs (T.snap p)).history
+      hlt
     have hz : T.rk _ z = m := hz0
     have hne : z ≠ T.snapOcc hp := by
       rintro rfl
@@ -171,7 +181,8 @@ theorem choice_good :
     Tile.Construction.Tower.BindingReindex.ChoiceRefsGood (T.Good (T.snap p) (T.snapOcc hp))
       (T.reg _ (T.snapOcc hp)) := by
   have hb := ((T.cs (T.snap p)).ancestry.registration (T.snapOcc hp)).choice_bound
-  have hd : ∀ ref, Tile.Construction.Tower.ReferenceOwner.choiceRef (T.reg _ (T.snapOcc hp)) = some ref →
+  have hd : ∀ ref, Tile.Construction.Tower.ReferenceOwner.choiceRef (T.reg _ (T.snapOcc hp)) =
+      some ref →
       ((T.cs (T.snap p)).history.Earlier ref (T.snapOcc hp) ∨
         ref = .birth (T.rk _ (T.snapOcc hp))) →
       Tile.Construction.Tower.BindingReindex.RefGood (T.Good (T.snap p) (T.snapOcc hp)) ref :=
@@ -199,7 +210,8 @@ theorem choice_good :
     · exact hd ref hr (Or.inr (hE.trans hb.1))
 
 theorem head_good :
-    Tile.Construction.Tower.BindingReindex.HeadGood (T.Good (T.snap p) (T.snapOcc hp)) (T.reg _ (T.snapOcc hp)) := by
+    Tile.Construction.Tower.BindingReindex.HeadGood (T.Good (T.snap p) (T.snapOcc hp))
+        (T.reg _ (T.snapOcc hp)) := by
   have hb := ((T.cs (T.snap p)).ancestry.registration (T.snapOcc hp)).root_bound
   change (T.reg _ (T.snapOcc hp)).RootBound _ _ at hb
   generalize hs : T.reg _ (T.snapOcc hp) = a at hb ⊢
@@ -219,7 +231,8 @@ theorem head_good :
 theorem decoration_good {q : T.Occ (T.snap p)}
     (hq : ((T.cs (T.snap p)).raw.parent (T.snapOcc hp)).atom.ref = .birth (T.rk _ q)) :
     ∀ c, (T.cs (T.snap p)).ancestry.represented_parent (T.snapOcc hp) q hq = .represented c →
-      ∀ cell member, Tile.Construction.Tower.BindingReindex.RefGood (T.Good (T.snap p) (T.snapOcc hp))
+      ∀ cell member, Tile.Construction.Tower.BindingReindex.RefGood
+          (T.Good (T.snap p) (T.snapOcc hp))
         (commitAtom c cell member).ref := by
   intro c hc cell member
   exact T.ref_good hp (Or.inl (commitAtom c cell member).earlier)
@@ -409,8 +422,10 @@ theorem sourceEdgeL (y : T.LH.NonseedOccurrence) :
 /-- The parent decoration of a limit occurrence. -/
 def decorationL (y q : T.LH.NonseedOccurrence)
     (hq : ((T.rawL).parent y).atom.ref = .birth (T.LH.rank q)) :
-    Tile.Construction.Prefix.DecoderWitness.ParentDecoration T.LH y (T.regL q).source.owner (T.regL y).source.owner :=
-  Tile.Construction.Tower.HseKeptAncestry.castDecoration (T.owner_parentOfL y q hq) (owner_reindex _ _).symm
+    Tile.Construction.Prefix.DecoderWitness.ParentDecoration T.LH y (T.regL q).source.owner
+        (T.regL y).source.owner :=
+  Tile.Construction.Tower.HseKeptAncestry.castDecoration (T.owner_parentOfL y q hq)
+      (owner_reindex _ _).symm
     (Tile.Construction.Tower.PointedReindex.decoration_reindex (T.lookY y) (T.ltY y) (T.rank_snap y)
       ((T.cs (T.NY y)).ancestry.represented_parent (T.XY y) (T.parentOfL y q hq)
         (T.parentOfL_spec y q hq).1)

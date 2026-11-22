@@ -12,8 +12,8 @@ import Tile.MRW20.RouteRegionSplice
 # MRW20 errata: kernel checks for printed proof steps
 
 Each theorem refutes, on an explicit instance, the literal reading of one printed step recorded in
-`docs/errata/mrw20.md` (entry named in the docstring), or shows that the literal sentence holds and the defect
-is at its call site. compiled and reviewed by the controller.
+`docs/errata/mrw20.md` (entry named in the docstring), or shows that the literal sentence holds and
+the defect is at its call site. compiled and reviewed by the controller.
 -/
 namespace Tile.MRW20.ErrataProofSteps
 
@@ -95,7 +95,8 @@ theorem s12_single_edge_up_span :
   have heast : GluePoints east3 0 east := by
     rw [gluePoints_east_iff, SpanExample.east3_pos0,
       SpanExample.east3_pos1]
-    exact ⟨by simp [east3], by simp [ATAM.Transport2D.Example.pt2], by simp [ATAM.Transport2D.Example.pt2]⟩
+    exact ⟨by simp [east3], by simp [ATAM.Transport2D.Example.pt2], by
+        simp [ATAM.Transport2D.Example.pt2]⟩
   refine ⟨?_, ⟨rfl, by omega⟩⟩
   refine ⟨⟨visible south (Or.inr rfl),
     visible north (Or.inl rfl), rfl⟩, ?_⟩

@@ -13,16 +13,16 @@ import Tile.Construction.Prefix.StringLo3
 /-!
 # `ExitStep`, `G2Source` closed, and G2's forcedness on the catalogue repoint alone
 
-* `exitStep : Tile.Construction.Family.OwnedSource.ExitStep`: the local step from the fork of a visited station to
-  its exit in the Z10B source `Sz`.  Non-final: the fork launches the next LU across `zp`; the
-  receivers of `lo[o,o:kQ6SER.<next>,3]` on `zm` in the whole base are exactly the LU of `next`
-  (`Tile.Construction.Prefix.StringLo3.string_lo3_fibre` inside the odd family; the other components by their
-  label classification: stems, PROBE names, the launch literal only for `next = head`, which
-  `step_ne_head` excludes).  Final: the fork hands over to the working-reset head across `yp`;
-  the receivers of `c43-r1-reset-start[o,Q6SER-complete]` on `ym` are exactly `headTile`
-  (`Tile.Construction.Prefix.WorkingReset.entry_fibre`; no station tile before the fork carries a
-  `resetStart`, the fork's `ym` is blank, the retained seal roles never carry the original reset).
-  The remaining faces of the fork have an occupied neighbour (the last guide cell, the exit
+* `exitStep : Tile.Construction.Family.OwnedSource.ExitStep`: the local step from the fork of a
+  visited station to its exit in the Z10B source `Sz`.  Non-final: the fork launches the next LU
+  across `zp`; the receivers of `lo[o,o:kQ6SER.<next>,3]` on `zm` in the whole base are exactly the
+  LU of `next` (`Tile.Construction.Prefix.StringLo3.string_lo3_fibre` inside the odd family; the
+  other components by their label classification: stems, PROBE names, the launch literal only for
+  `next = head`, which `step_ne_head` excludes).  Final: the fork hands over to the working-reset
+  head across `yp`; the receivers of `c43-r1-reset-start[o,Q6SER-complete]` on `ym` are exactly
+  `headTile` (`Tile.Construction.Prefix.WorkingReset.entry_fibre`; no station tile before the fork
+  carries a `resetStart`, the fork's `ym` is blank, the retained seal roles never carry the original
+  reset). The remaining faces of the fork have an occupied neighbour (the last guide cell, the exit
   guard) or are blank.
 * `g2Source : G2Source D Sz`, no hypothesis.
 * `hroute_of_repoint`: G2 obligation 11 (`hroute` of `g2_typed_contracts_geom`) from the
@@ -35,7 +35,8 @@ set_option autoImplicit false
 
 namespace Tile.Construction.Family.OwnedSourceClosed
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
   Tile.Construction.Family.OwnedSource.xsT
 
 open Tile.ATAM Tile.Geometry Tile.Simulation Tile.Checker.FiniteSingletonTrace
@@ -93,14 +94,16 @@ theorem fork_ym (s : State) (b : Bool) : forkTile true s b ym = none := rfl
 
 theorem mem_inc {x u : PhysicalTile 3 String} {e : Direction 3} :
     x ∈ incomingTiles Sz u e ↔
-      x ∈ Tile.Construction.FrameZero.Z10BStructural.base.stock ∧ x e.opposite = u e ∧ (u e).isSome := by
+      x ∈ Tile.Construction.FrameZero.Z10BStructural.base.stock ∧ x e.opposite = u e ∧
+          (u e).isSome := by
   rw [mem_incomingTiles, Sz_bond]
   exact Iff.rfl
 
 /-! ## 4. Label classification of the non-station components (full form) -/
 
 /-- Seed, DROP7, return, PROBE: a stem, off the namespace, or the launch literal. -/
-def Cls3 (ℓ : String) : Prop := StemIn P ℓ ∨ Off ℓ ∨ ℓ = Tile.Construction.Labels.DRPString.portLabel
+def Cls3 (ℓ : String) : Prop := StemIn P ℓ ∨ Off ℓ ∨ ℓ =
+    Tile.Construction.Labels.DRPString.portLabel
 
 /-- Working reset: a stem or the reset entry. -/
 def ClsW (ℓ : String) : Prop := StemIn P ℓ ∨ ℓ = Tile.Construction.Prefix.WorkingReset.resetEntry
@@ -127,11 +130,14 @@ macro "clsW_tac" : tactic =>
 /-! ### Seed -/
 
 /-- Every LEG label begins with a literal stem of `P`. -/
-theorem leg_stem (l : Tile.Construction.Labels.LegSource.Label) : StemIn P (Tile.Construction.Labels.LegSource.spell l) := by
-  cases l <;> (try (rename_i b; cases b)) <;> dsimp only [Tile.Construction.Labels.LegSource.spell] <;>
+theorem leg_stem (l : Tile.Construction.Labels.LegSource.Label) :
+    StemIn P (Tile.Construction.Labels.LegSource.spell l) := by
+  cases l <;> (try (rename_i b; cases b)) <;> dsimp only
+                                                  [Tile.Construction.Labels.LegSource.spell] <;>
     stem_tac
 
-theorem leg_cls (l : Tile.Construction.Labels.LegSource.Label) : Cls3 (Tile.Construction.Labels.LegSource.spell l) :=
+theorem leg_cls (l : Tile.Construction.Labels.LegSource.Label) :
+    Cls3 (Tile.Construction.Labels.LegSource.spell l) :=
   Or.inl (leg_stem l)
 
 /-- The private root glue begins with a literal stem of `P`. -/
@@ -141,10 +147,12 @@ theorem root_stem : StemIn P Tile.Construction.FrameZero.Seed.privateRootGlue :=
 
 theorem root_cls : Cls3 Tile.Construction.FrameZero.Seed.privateRootGlue := Or.inl root_stem
 
-theorem seed_cls : ∀ τ ∈ Tile.Construction.FrameZero.Seed.family.stock, ∀ (e : Direction 3) (l : String),
+theorem seed_cls : ∀ τ ∈ Tile.Construction.FrameZero.Seed.family.stock, ∀ (e : Direction 3)
+    (l : String),
     τ e = some l → Cls3 l := by
   intro τ ht e l hl
-  have hleg (r : Tile.Construction.Labels.LegSource.Role) (h : Tile.Construction.Labels.LegSource.tile r e = some l) :
+  have hleg (r : Tile.Construction.Labels.LegSource.Role)
+      (h : Tile.Construction.Labels.LegSource.tile r e = some l) :
       Cls3 l := by
     obtain ⟨m, rfl⟩ := Tile.Construction.Labels.LegSource.tile_face r e _ h
     exact leg_cls m
@@ -153,7 +161,8 @@ theorem seed_cls : ∀ τ ∈ Tile.Construction.FrameZero.Seed.family.stock, ∀
   rcases ht with ((hs | hc) | hp) | hr
   · obtain ⟨r, _, _, rfl⟩ := (Tile.Construction.FrameZero.Seed.mem_support_stock τ).mp hs
     exact hleg r hl
-  · rw [Tile.Construction.FrameZero.Seed.controllerFamily, Tile.Construction.Family.Family.stock_ofList] at hc
+  · rw [Tile.Construction.FrameZero.Seed.controllerFamily,
+      Tile.Construction.Family.Family.stock_ofList] at hc
     simp only [List.mem_toFinset, List.mem_map] at hc
     obtain ⟨r, _, rfl⟩ := hc
     exact hleg r hl
@@ -161,13 +170,15 @@ theorem seed_cls : ∀ τ ∈ Tile.Construction.FrameZero.Seed.family.stock, ∀
     subst τ
     rcases e with ⟨axis, sign⟩
     fin_cases axis <;> cases sign <;>
-      simp [Tile.Construction.FrameZero.Seed.predecessorTile, Tile.Construction.Family.FamiliesSmall.mk, xm, xp, ym, yp, zm] at hl
+      simp [Tile.Construction.FrameZero.Seed.predecessorTile,
+          Tile.Construction.Family.FamiliesSmall.mk, xm, xp, ym, yp, zm] at hl
     all_goals (subst hl; exact leg_cls .predecessor)
   · rw [Tile.Construction.FrameZero.Seed.mem_root_stock] at hr
     subst τ
     rcases e with ⟨axis, sign⟩
     fin_cases axis <;> cases sign <;>
-      simp [Tile.Construction.FrameZero.Seed.rootTile, Tile.Construction.Family.FamiliesSmall.mk, xm, xp, ym, yp, zm] at hl
+      simp [Tile.Construction.FrameZero.Seed.rootTile, Tile.Construction.Family.FamiliesSmall.mk,
+          xm, xp, ym, yp, zm] at hl
     all_goals (subst hl; exact root_cls)
 
 /-! ### DROP7 -/
@@ -194,7 +205,8 @@ theorem oldLaunch_stem : StemIn P (Tile.Construction.Labels.DRPString.oldLaunch 
   simp only [Tile.Construction.Labels.DRPString.oldLaunch, Bool.false_eq_true, ↓reduceIte]
   stem_tac
 
-theorem oldLaunch_cls : Cls3 (Tile.Construction.Labels.DRPString.oldLaunch false) := Or.inl oldLaunch_stem
+theorem oldLaunch_cls : Cls3 (Tile.Construction.Labels.DRPString.oldLaunch false) :=
+    Or.inl oldLaunch_stem
 
 /-- The private-prefixed labels begin with a literal stem of `P`. -/
 theorem private_prefix_stem (g : String) : StemIn P ("DRP7_Q6SER_PRIVATE:" ++ g) := by
@@ -203,7 +215,8 @@ theorem private_prefix_stem (g : String) : StemIn P ("DRP7_Q6SER_PRIVATE:" ++ g)
 theorem private_prefix_cls (g : String) : Cls3 ("DRP7_Q6SER_PRIVATE:" ++ g) :=
   Or.inl (private_prefix_stem g)
 
-theorem old_cls : ∀ τ ∈ Tile.Construction.FrameZero.Drop.oldFamily.stock, ∀ (e : Direction 3) (l : String),
+theorem old_cls : ∀ τ ∈ Tile.Construction.FrameZero.Drop.oldFamily.stock, ∀ (e : Direction 3)
+    (l : String),
     τ e = some l → Cls3 l := by
   intro τ hτ e l hl
   by_contra hn
@@ -226,7 +239,8 @@ theorem private_cls : ∀ τ ∈ Tile.Construction.FrameZero.Drop.privateFamily.
     (fun g hg => hn (hg ▸ private_prefix_cls g))] at hm
   exact Finset.notMem_empty _ hm
 
-theorem drop_cls : ∀ τ ∈ Tile.Construction.FrameZero.Drop.family.stock, ∀ (e : Direction 3) (l : String),
+theorem drop_cls : ∀ τ ∈ Tile.Construction.FrameZero.Drop.family.stock, ∀ (e : Direction 3)
+    (l : String),
     τ e = some l → Cls3 l := by
   intro τ hτ e l hl
   rw [Tile.Construction.FrameZero.Drop.family_stock, Finset.mem_union] at hτ
@@ -251,11 +265,13 @@ theorem reset_first_cls (a : Tile.Construction.Prefix.Stitch.ResetPhase) :
 theorem reset_final_cls (a : Tile.Construction.Prefix.Stitch.ResetPhase) :
     ClsW (Tile.Construction.Prefix.WorkingReset.finalLabel a) := by
   cases a <;> dsimp only [Tile.Construction.Prefix.WorkingReset.finalLabel,
-    Tile.Construction.Prefix.WorkingReset.returnEntry, Tile.Construction.Prefix.WorkingReset.namespaceReset] <;> clsW_tac
+    Tile.Construction.Prefix.WorkingReset.returnEntry,
+        Tile.Construction.Prefix.WorkingReset.namespaceReset] <;> clsW_tac
 
 theorem reset_edge_cls (a : Tile.Construction.Prefix.Stitch.ResetPhase) (k : Nat) :
     ClsW (Tile.Construction.Prefix.WorkingReset.edge a k) := by
-  dsimp only [Tile.Construction.Prefix.WorkingReset.edge, Tile.Construction.Prefix.WorkingReset.namespaceReset]
+  dsimp only [Tile.Construction.Prefix.WorkingReset.edge,
+      Tile.Construction.Prefix.WorkingReset.namespaceReset]
   clsW_tac
 
 theorem reset_role_cls (r : Tile.Construction.Prefix.WorkingReset.ResetRole) (e : Direction 3)
@@ -263,7 +279,8 @@ theorem reset_role_cls (r : Tile.Construction.Prefix.WorkingReset.ResetRole) (e 
   cases r with
   | inl pi =>
     obtain ⟨a, i⟩ := pi
-    simp only [Tile.Construction.Prefix.WorkingReset.faces, Tile.Construction.Prefix.WorkingReset.resetTile] at h
+    simp only [Tile.Construction.Prefix.WorkingReset.faces,
+        Tile.Construction.Prefix.WorkingReset.resetTile] at h
     split_ifs at h <;> simp only [Option.some.injEq] at h
     all_goals subst h
     all_goals first
@@ -272,7 +289,8 @@ theorem reset_role_cls (r : Tile.Construction.Prefix.WorkingReset.ResetRole) (e 
       | with_reducible exact reset_edge_cls _ _
   | inr b =>
     cases b <;>
-      simp only [Tile.Construction.Prefix.WorkingReset.faces, Tile.Construction.Prefix.WorkingReset.resetFork,
+      simp only [Tile.Construction.Prefix.WorkingReset.faces,
+          Tile.Construction.Prefix.WorkingReset.resetFork,
         Bool.false_eq_true, ↓reduceIte] at h <;>
       split_ifs at h <;> simp only [Option.some.injEq] at h
     all_goals subst h
@@ -294,10 +312,12 @@ theorem reset_cls : ∀ τ ∈ Tile.Construction.Prefix.WorkingReset.family.stoc
 /-- Every periodic or direct return port begins with a literal stem of `P`. -/
 theorem return_port_stem (a : Tile.Construction.Prefix.Return.Port) :
     StemIn P (Tile.Construction.Prefix.Return.spell a) := by
-  cases a <;> dsimp only [Tile.Construction.Prefix.Return.spell, Tile.Construction.Prefix.Return.lab] <;>
+  cases a <;> dsimp only [Tile.Construction.Prefix.Return.spell,
+                  Tile.Construction.Prefix.Return.lab] <;>
     ((try simp only [String.reduceAppend]); stem_tac)
 
-theorem return_port_cls (a : Tile.Construction.Prefix.Return.Port) : Cls3 (Tile.Construction.Prefix.Return.spell a) :=
+theorem return_port_cls (a : Tile.Construction.Prefix.Return.Port) :
+    Cls3 (Tile.Construction.Prefix.Return.spell a) :=
   Or.inl (return_port_stem a)
 
 theorem return_cls : ∀ τ ∈ Tile.Construction.Prefix.Return.family.stock,
@@ -307,7 +327,8 @@ theorem return_cls : ∀ τ ∈ Tile.Construction.Prefix.Return.family.stock,
   obtain ⟨r, hr⟩ := Tile.Construction.Prefix.Return.recipe.gen_surjective i
   change Tile.Construction.Prefix.Return.recipe.gen i e = some l at h
   rw [← hr] at h
-  change (Tile.Construction.Prefix.Return.typedFaces r e).map Tile.Construction.Prefix.Return.spell = some l at h
+  change (Tile.Construction.Prefix.Return.typedFaces r e).map
+      Tile.Construction.Prefix.Return.spell = some l at h
   obtain ⟨m, _, rfl⟩ := Option.map_eq_some_iff.mp h
   exact return_port_cls m
 
@@ -320,7 +341,8 @@ macro "seal_close" h:ident : tactic =>
       | (exfalso; simp [Tile.Construction.Prefix.SealLN.capIndex] at *)))
 
 theorem seal_face (r : Tile.Construction.Prefix.SealLN.Role) (e : Direction 3)
-    (p : Tile.Construction.Prefix.SealLN.Port) (h : Tile.Construction.Prefix.SealLN.typedFaces r e = some p) :
+    (p : Tile.Construction.Prefix.SealLN.Port) (h : Tile.Construction.Prefix.SealLN.typedFaces r e =
+        some p) :
     p ≠ .originalReset := by
   cases r with
   | cap i =>
@@ -331,15 +353,18 @@ theorem seal_face (r : Tile.Construction.Prefix.SealLN.Role) (e : Direction 3)
     split_ifs at h
     all_goals seal_close h
   | west i =>
-    simp only [Tile.Construction.Prefix.SealLN.typedFaces, Tile.Construction.Prefix.SealLN.serialTile] at h
+    simp only [Tile.Construction.Prefix.SealLN.typedFaces,
+        Tile.Construction.Prefix.SealLN.serialTile] at h
     split_ifs at h
     all_goals seal_close h
   | head i =>
-    simp only [Tile.Construction.Prefix.SealLN.typedFaces, Tile.Construction.Prefix.SealLN.serialTile] at h
+    simp only [Tile.Construction.Prefix.SealLN.typedFaces,
+        Tile.Construction.Prefix.SealLN.serialTile] at h
     split_ifs at h
     all_goals seal_close h
   | fork =>
-    simp only [Tile.Construction.Prefix.SealLN.typedFaces, Tile.Construction.Prefix.SealLN.forkTile] at h
+    simp only [Tile.Construction.Prefix.SealLN.typedFaces, Tile.Construction.Prefix.SealLN.forkTile]
+        at h
     split_ifs at h
     all_goals seal_close h
 
@@ -347,9 +372,11 @@ theorem seal_port_cls (p : Tile.Construction.Prefix.SealLN.Port) (hp : p ≠ .or
     ClsS (Tile.Construction.Prefix.SealLN.spell p) := by
   cases p with
   | launch =>
-    exact Or.inr (Tile.Construction.Prefix.PrefixeTypedProbe.probe_label_off (.north (.lo false .head 3)))
+    exact Or.inr (Tile.Construction.Prefix.PrefixeTypedProbe.probe_label_off
+        (.north (.lo false .head 3)))
   | originalReset => exact absurd rfl hp
-  | _ => dsimp only [Tile.Construction.Prefix.SealLN.spell, Tile.Construction.Prefix.SealLN.oddNamespace,
+  | _ => dsimp only [Tile.Construction.Prefix.SealLN.spell,
+      Tile.Construction.Prefix.SealLN.oddNamespace,
       Tile.Construction.Prefix.WorkingReset.returnExit]; stem_only
 
 theorem seal_cls : ∀ τ ∈ Tile.Construction.Prefix.SealLN.family.stock,
@@ -359,7 +386,8 @@ theorem seal_cls : ∀ τ ∈ Tile.Construction.Prefix.SealLN.family.stock,
   obtain ⟨r, hr⟩ := Tile.Construction.Prefix.SealLN.recipe.gen_surjective i
   change Tile.Construction.Prefix.SealLN.recipe.gen i e = some l at h
   rw [← hr] at h
-  change (Tile.Construction.Prefix.SealLN.typedFaces r e).map Tile.Construction.Prefix.SealLN.spell = some l at h
+  change (Tile.Construction.Prefix.SealLN.typedFaces r e).map
+      Tile.Construction.Prefix.SealLN.spell = some l at h
   obtain ⟨m, hm, rfl⟩ := Option.map_eq_some_iff.mp h
   exact seal_port_cls m (seal_face r e m hm)
 
@@ -384,7 +412,8 @@ theorem headIn_resetEntry : HeadIn oddHeads Tile.Construction.Prefix.WorkingRese
   rw [← spell_resetEntry]
   exact Tile.Construction.Family.OwnedPresent.fineL_headIn_odd _ (Or.inl rfl)
 
-theorem portLabel_ne_resetEntry : Tile.Construction.Labels.DRPString.portLabel ≠ Tile.Construction.Prefix.WorkingReset.resetEntry := by
+theorem portLabel_ne_resetEntry : Tile.Construction.Labels.DRPString.portLabel ≠
+    Tile.Construction.Prefix.WorkingReset.resetEntry := by
   rw [← spell_portLabel, ← spell_resetEntry]
   intro h
   cases Tile.Construction.Family.OwnedSpellInj.labelSpell_injective h
@@ -445,8 +474,10 @@ theorem inc_zp (t : State × Bool × List Bool) :
       · exact (lo_not_clsW _ (reset_cls x hreset _ _ hxe)).elim
       · exact (lo_not_cls3 _ hne (return_cls x hret _ _ hxe)).elim
       · exact (lo_not_clsS _ (seal_cls x hseal _ _ hxe)).elim
-      · exact (lo_not_clsS _ (Or.inr (Tile.Construction.Prefix.PrefixeTypedProbe.station_off x hps _ _ hxe))).elim
-      · exact (lo_not_clsS _ (Or.inr (Tile.Construction.Prefix.PrefixeTypedProbe.reset_off x hpr _ _ hxe))).elim
+      · exact (lo_not_clsS _ (Or.inr (Tile.Construction.Prefix.PrefixeTypedProbe.station_off x hps _
+          _ hxe))).elim
+      · exact (lo_not_clsS _ (Or.inr (Tile.Construction.Prefix.PrefixeTypedProbe.reset_off x hpr _ _
+          hxe))).elim
   · rintro rfl
     refine ⟨spell_mem_Sz (lu_mem_gen _), ?_, rfl⟩
     exact lu_zm _
@@ -485,18 +516,22 @@ theorem inc_yp (t : State × Bool × List Bool) (hdone : (step t.1 t.2.1).2 = .d
           change forkTile true s' b' ym = some _ at hl
           rw [fork_ym] at hl
           cases hl
-      · have hf : x ∈ Tile.Construction.Prefix.WorkingReset.family.fibre Tile.Construction.Prefix.Return.ym
+      · have hf : x ∈ Tile.Construction.Prefix.WorkingReset.family.fibre
+          Tile.Construction.Prefix.Return.ym
             (some Tile.Construction.Prefix.WorkingReset.resetEntry) :=
           Tile.Construction.Family.Family.mem_fibre.mpr ⟨hreset, hxe⟩
         rw [Tile.Construction.Prefix.WorkingReset.entry_fibre, Finset.mem_singleton] at hf
         exact hf
       · exact (reset_not_cls3 (return_cls x hret _ _ hxe)).elim
       · exact (reset_not_clsS (seal_cls x hseal _ _ hxe)).elim
-      · exact (reset_not_clsS (Or.inr (Tile.Construction.Prefix.PrefixeTypedProbe.station_off x hps _ _ hxe))).elim
-      · exact (reset_not_clsS (Or.inr (Tile.Construction.Prefix.PrefixeTypedProbe.reset_off x hpr _ _ hxe))).elim
+      · exact (reset_not_clsS (Or.inr (Tile.Construction.Prefix.PrefixeTypedProbe.station_off x hps
+          _ _ hxe))).elim
+      · exact (reset_not_clsS (Or.inr (Tile.Construction.Prefix.PrefixeTypedProbe.reset_off x hpr _
+          _ hxe))).elim
   · rintro rfl
     refine ⟨?_, Tile.Construction.Prefix.WorkingReset.head_receives, rfl⟩
-    rw [Tile.Construction.FrameZero.Z10BStructural.mem_base_stock, Tile.Construction.FrameZero.Core.mem_core_stock]
+    rw [Tile.Construction.FrameZero.Z10BStructural.mem_base_stock,
+        Tile.Construction.FrameZero.Core.mem_core_stock]
     refine Or.inr (Or.inr (Or.inr (Or.inl ?_)))
     have h := Finset.mem_singleton_self Tile.Construction.Prefix.WorkingReset.headTile
     rw [← Tile.Construction.Prefix.WorkingReset.entry_fibre] at h

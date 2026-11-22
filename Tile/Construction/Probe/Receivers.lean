@@ -17,16 +17,18 @@ import Tile.Construction.Probe.ResetFaces
 
 The installed PROBE station tile of a typed station role `a` in lane frame `j` is
 `stile j a = seamRepairAll (tile j (repair (physicalSpell a)))` (the terminal-fork repair, the
-frame, the P5 seam repair; `Tile.Construction.Prefix.ProbeTailDrivers.stationTileS` up to the side shift), and the installed
-reset tile of a reset role `r` is `rtile j r = seamRepairAll (tile j (faces r))`.
+frame, the P5 seam repair; `Tile.Construction.Prefix.ProbeTailDrivers.stationTileS` up to the side
+shift), and the installed reset tile of a reset role `r` is `rtile j r = seamRepairAll (tile j
+(faces r))`.
 
 * `stile_mem_star`, `rtile_mem_star`: both are tiles of the actual repaired stock U*;
 * `stile_face`, `stile_none`, `rtile_face`, `rtile_none`: their framed faces (every typed face other
   than the terminal reset port keeps its closed spelling);
 * `U5_recv`: **a U5 tile presenting a framed closed P5-class label is the installation image of a
   frame-zero PROBE station or reset tile with the label on the pulled-back face**, or the label is a
-  seal launch received on `zp` (`Tile.Construction.Probe.TailOwnPlatform.platform_fibre` on the stock, with
-  `Tile.Construction.Family.ProbeTailOwnForeign.foreign_absent` and the F absence as input);
+  seal launch received on `zp` (`Tile.Construction.Probe.TailOwnPlatform.platform_fibre` on the
+  stock, with `Tile.Construction.Family.ProbeTailOwnForeign.foreign_absent` and the F absence as
+  input);
 * `star_recv`: the same for every U* tile, given one U5 producer of the framed label (N excluded by
   the new-tile trichotomy `Tile.Construction.Prefix.WorkingResetContact.N_no_head`);
 * `station_pull`, `reset_pull`: the frame-zero tiles are typed roles carrying the typed label;
@@ -52,10 +54,15 @@ open Tile.Construction.Prefix.ProbeReader (Label labelSpell physicalSpell)
 open Tile.Construction.Probe.StationFaces (TS)
 open Tile.Construction.Probe.StationChain (NonTerm)
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock
-  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock
+  Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+      Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
 
 /-! ## 1. The installed tiles -/
 
@@ -68,19 +75,23 @@ def rtile (j : Fin 4) (r : Tile.Construction.Prefix.ProbeResetLN.Role) : Physica
   inst j (Tile.Construction.Prefix.ProbeResetLN.faces r)
 
 theorem repair_mem {a : PhysicalTile 3 Label} (ha : a ∈ TS) :
-    Tile.Construction.FrameZero.Probe.repair (physicalSpell a) ∈ Tile.Construction.FrameZero.Probe.stationFamily.stock := by
-  unfold Tile.Construction.FrameZero.Probe.stationFamily Tile.Construction.Prefix.ProbeFamily.stringFamily
+    Tile.Construction.FrameZero.Probe.repair (physicalSpell a) ∈
+        Tile.Construction.FrameZero.Probe.stationFamily.stock := by
+  unfold Tile.Construction.FrameZero.Probe.stationFamily
+      Tile.Construction.Prefix.ProbeFamily.stringFamily
   rw [Tile.Construction.Family.Family.stock_map, Tile.Construction.Family.Family.stock_map]
   exact Finset.mem_image_of_mem _ (Finset.mem_image_of_mem _ ha)
 
-theorem station_base {y : PhysicalTile 3 String} (hy : y ∈ Tile.Construction.FrameZero.Probe.stationFamily.stock) :
+theorem station_base {y : PhysicalTile 3 String} (hy : y ∈
+    Tile.Construction.FrameZero.Probe.stationFamily.stock) :
     y ∈ Tile.Construction.FrameZero.Z10BStructural.base.stock := by
   apply (Tile.Construction.FrameZero.Z10BStructural.mem_base_stock y).mpr
   right; right
   apply (Tile.Construction.FrameZero.Core.mem_core_stock y).mpr
   exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl hy))))
 
-theorem reset_base {y : PhysicalTile 3 String} (hy : y ∈ Tile.Construction.FrameZero.Probe.resetFamily.stock) :
+theorem reset_base {y : PhysicalTile 3 String} (hy : y ∈
+    Tile.Construction.FrameZero.Probe.resetFamily.stock) :
     y ∈ Tile.Construction.FrameZero.Z10BStructural.base.stock := by
   apply (Tile.Construction.FrameZero.Z10BStructural.mem_base_stock y).mpr
   right; right
@@ -90,7 +101,8 @@ theorem reset_base {y : PhysicalTile 3 String} (hy : y ∈ Tile.Construction.Fra
 theorem base_inst_mem_star (j : Fin 4) {y : PhysicalTile 3 String}
     (hy : y ∈ Tile.Construction.FrameZero.Z10BStructural.base.stock) :
     inst j y ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock := by
-  have hT : Tile.Construction.Frames.Frozen.tile j y ∈ (Tile.Construction.Labels.Inventory.r5Inventory.family (.z10b j)).stock := by
+  have hT : Tile.Construction.Frames.Frozen.tile j y ∈
+      (Tile.Construction.Labels.Inventory.r5Inventory.family (.z10b j)).stock := by
     rw [Tile.Construction.Probe.TailOwnPlatform.z10b_stock]
     exact Finset.mem_image_of_mem _ hy
   exact Tile.Construction.Intake.Stock.seam_mem_star (f := .z10b j) trivial hT
@@ -98,7 +110,8 @@ theorem base_inst_mem_star (j : Fin 4) {y : PhysicalTile 3 String}
 theorem base_inst_mem_U5 (j : Fin 4) {y : PhysicalTile 3 String}
     (hy : y ∈ Tile.Construction.FrameZero.Z10BStructural.base.stock) :
     inst j y ∈ Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock := by
-  have hT : Tile.Construction.Frames.Frozen.tile j y ∈ (Tile.Construction.Labels.Inventory.r5Inventory.family (.z10b j)).stock := by
+  have hT : Tile.Construction.Frames.Frozen.tile j y ∈
+      (Tile.Construction.Labels.Inventory.r5Inventory.family (.z10b j)).stock := by
     rw [Tile.Construction.Probe.TailOwnPlatform.z10b_stock]
     exact Finset.mem_image_of_mem _ hy
   exact Tile.Construction.Intake.Stock.seam_mem_U5 hT
@@ -114,7 +127,8 @@ theorem stile_mem_U5 (j : Fin 4) {a : PhysicalTile 3 Label} (ha : a ∈ TS) :
 
 theorem faces_mem_reset {r : Tile.Construction.Prefix.ProbeResetLN.Role}
     (hk : Tile.Construction.FrameZero.Probe.keepReset r = true) :
-    Tile.Construction.Prefix.ProbeResetLN.faces r ∈ Tile.Construction.FrameZero.Probe.resetFamily.stock :=
+    Tile.Construction.Prefix.ProbeResetLN.faces r ∈
+        Tile.Construction.FrameZero.Probe.resetFamily.stock :=
   (Tile.Construction.FrameZero.Probe.mem_reset_stock _).mpr ⟨r, hk, rfl⟩
 
 /-- **Every installed retained PROBE reset tile is a U* tile.** -/
@@ -193,14 +207,17 @@ theorem reset_closed (g : Tile.Construction.Prefix.ProbeResetLN.Port) :
 
 /-- A typed reset face keeps its framed closed spelling. -/
 theorem rtile_face (j : Fin 4) (r : Tile.Construction.Prefix.ProbeResetLN.Role) (d : Direction 3)
-    (g : Tile.Construction.Prefix.ProbeResetLN.Port) (h : Tile.Construction.Prefix.ProbeResetLN.typedFaces r d = some g) :
-    rtile j r (turn j d) = some (Tile.Construction.Frames.Frozen.label j (Tile.Construction.Prefix.ProbeResetLN.spell g)) :=
+    (g : Tile.Construction.Prefix.ProbeResetLN.Port) (h :
+        Tile.Construction.Prefix.ProbeResetLN.typedFaces r d = some g) :
+    rtile j r (turn j d) = some (Tile.Construction.Frames.Frozen.label j
+        (Tile.Construction.Prefix.ProbeResetLN.spell g)) :=
   Tile.Construction.FrameZero.ProbeTailOwnFibre.inst_face j _ d _ (reset_closed g)
     (by simp only [Tile.Construction.Prefix.ProbeResetLN.faces, h, Option.map_some])
 
 /-- A blank typed reset face stays blank. -/
 theorem rtile_none (j : Fin 4) (r : Tile.Construction.Prefix.ProbeResetLN.Role) (d : Direction 3)
-    (h : Tile.Construction.Prefix.ProbeResetLN.typedFaces r d = none) : rtile j r (turn j d) = none :=
+    (h : Tile.Construction.Prefix.ProbeResetLN.typedFaces r d = none) : rtile j r (turn j d) =
+        none :=
   inst_none j _ d
     (by simp only [Tile.Construction.Prefix.ProbeResetLN.faces, h, Option.map_none])
 
@@ -208,19 +225,22 @@ theorem rtile_none (j : Fin 4) (r : Tile.Construction.Prefix.ProbeResetLN.Role) 
 
 /-- The PROBE frame-zero alternatives of a receiver. -/
 def ProbeAlt (y : PhysicalTile 3 String) (d : Direction 3) (ℓ : String) : Prop :=
-  y ∈ Tile.Construction.FrameZero.Probe.stationFamily.stock ∨ y ∈ Tile.Construction.FrameZero.Probe.resetFamily.stock ∨
+  y ∈ Tile.Construction.FrameZero.Probe.stationFamily.stock ∨ y ∈
+      Tile.Construction.FrameZero.Probe.resetFamily.stock ∨
     (d = zp ∧ (ℓ = oddLaunch ∨ ℓ = evenLaunch))
 
 set_option linter.constructorNameAsVariable false in
 /-- **U5 receivers of a framed closed class label.** -/
 theorem U5_recv (j : Fin 4) (ℓ : String) (hℓ : Closed ℓ) (hc : P5Cls ℓ)
     (hf : ∀ j', Absent (.f j') (Tile.Construction.Frames.Frozen.label j ℓ)) (D : Direction 3)
-    (x : PhysicalTile 3 String) (hx : x ∈ Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock)
+    (x : PhysicalTile 3 String)
+        (hx : x ∈ Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock)
     (hxD : x D = some (Tile.Construction.Frames.Frozen.label j ℓ)) :
     ∃ y, inst j y = x ∧ y ((turn j).symm D) = some ℓ ∧ ProbeAlt y ((turn j).symm D) ℓ := by
   obtain ⟨k, hk⟩ := Tile.Construction.Family.Inventory.mem_stock.mp hx
   have hD : D = turn j ((turn j).symm D) := (Equiv.apply_symm_apply _ _).symm
-  have hrecv : x ∈ Recv (Inv.family k) (turn j ((turn j).symm D)) (Tile.Construction.Frames.Frozen.label j ℓ) := by
+  have hrecv : x ∈ Recv (Inv.family k) (turn j ((turn j).symm D))
+      (Tile.Construction.Frames.Frozen.label j ℓ) := by
     rw [← hD]
     exact Tile.Construction.Family.Family.mem_fibre.mpr ⟨hk, hxD⟩
   by_cases ho : Owner k
@@ -230,7 +250,8 @@ theorem U5_recv (j : Fin 4) (ℓ : String) (hℓ : Closed ℓ) (hc : P5Cls ℓ)
       split_ifs at hrecv with hjj
       · obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hrecv
         refine ⟨y, rfl, (Tile.Construction.Family.Family.mem_fibre.mp hy).2, ?_⟩
-        rcases Tile.Construction.FrameZero.ProbeTailOwnBase.base_fibre_mem _ ℓ hc y hy with h | h | ⟨-, hd, hl⟩
+        rcases Tile.Construction.FrameZero.ProbeTailOwnBase.base_fibre_mem _ ℓ hc y hy with
+            h | h | ⟨-, hd, hl⟩
         · exact Or.inl h
         · exact Or.inr (Or.inl h)
         · exact Or.inr (Or.inr ⟨hd, Or.inl hl⟩)
@@ -240,7 +261,8 @@ theorem U5_recv (j : Fin 4) (ℓ : String) (hℓ : Closed ℓ) (hc : P5Cls ℓ)
       split_ifs at hrecv with hjj
       · obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hrecv
         refine ⟨y, rfl, (Tile.Construction.Family.Family.mem_fibre.mp hy).2, ?_⟩
-        rcases Tile.Construction.FrameZero.ProbeTailOwnBase.q6e_fibre_mem _ ℓ hc y hy with h | h | ⟨-, hd, hl⟩
+        rcases Tile.Construction.FrameZero.ProbeTailOwnBase.q6e_fibre_mem _ ℓ hc y hy with
+            h | h | ⟨-, hd, hl⟩
         · exact Or.inl h
         · exact Or.inr (Or.inl h)
         · exact Or.inr (Or.inr ⟨hd, Or.inr hl⟩)
@@ -252,20 +274,25 @@ theorem U5_recv (j : Fin 4) (ℓ : String) (hℓ : Closed ℓ) (hc : P5Cls ℓ)
       rw [recv_eq_empty (hf j')] at hrecv
       exact absurd hrecv (Finset.notMem_empty _)
     | _ => exact (ho : False).elim
-  · exact absurd hxD (Tile.Construction.Family.ProbeTailOwnForeign.foreign_absent k ho _ (p5Cls_append _ _ hc) x hk D)
+  · exact absurd hxD (Tile.Construction.Family.ProbeTailOwnForeign.foreign_absent k ho _
+      (p5Cls_append _ _ hc) x hk D)
 
 /-- **Whole-U* receivers of a framed closed class label**, given one U5 producer. -/
 theorem star_recv (j : Fin 4) (ℓ : String) (hℓ : Closed ℓ) (hc : P5Cls ℓ)
-    (hf : ∀ j', Absent (.f j') (Tile.Construction.Frames.Frozen.label j ℓ)) (hH : Tile.Construction.Passes.Delay.DepositPrefixForeign.Head ℓ)
-    (y0 : PhysicalTile 3 String) (hy0 : y0 ∈ Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock)
+    (hf : ∀ j', Absent (.f j') (Tile.Construction.Frames.Frozen.label j ℓ))
+        (hH : Tile.Construction.Passes.Delay.DepositPrefixForeign.Head ℓ)
+    (y0 : PhysicalTile 3 String)
+        (hy0 : y0 ∈ Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock)
     (dy : Direction 3) (hy0l : y0 dy = some (Tile.Construction.Frames.Frozen.label j ℓ))
     (D : Direction 3) (x : PhysicalTile 3 String)
     (hx : x ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
     (hxD : x D = some (Tile.Construction.Frames.Frozen.label j ℓ)) :
     ∃ y, inst j y = x ∧ y ((turn j).symm D) = some ℓ ∧ ProbeAlt y ((turn j).symm D) ℓ := by
-  rcases (Tile.Construction.Passes.Delay.DepositRepairStock.mem_star_iff x).mp hx with ⟨hold, _⟩ | hnew
+  rcases (Tile.Construction.Passes.Delay.DepositRepairStock.mem_star_iff x).mp hx with
+      ⟨hold, _⟩ | hnew
   · exact U5_recv j ℓ hℓ hc hf D x hold hxD
-  · exact absurd hxD (Tile.Construction.Prefix.WorkingResetContact.N_no_head hH j y0 hy0 dy hy0l x hnew D)
+  · exact absurd hxD (Tile.Construction.Prefix.WorkingResetContact.N_no_head hH j y0 hy0 dy hy0l x
+      hnew D)
 
 /-! ## 4. Pullback to typed roles -/
 
@@ -287,7 +314,8 @@ theorem spell_ne_side0 (g : Tile.Construction.Prefix.ProbeResetLN.Port) (m : Str
 theorem station_typed {y : PhysicalTile 3 String}
     (hy : y ∈ Tile.Construction.FrameZero.Probe.stationFamily.stock) :
     ∃ a ∈ TS, y = Tile.Construction.FrameZero.Probe.repair (physicalSpell a) := by
-  unfold Tile.Construction.FrameZero.Probe.stationFamily Tile.Construction.Prefix.ProbeFamily.stringFamily at hy
+  unfold Tile.Construction.FrameZero.Probe.stationFamily
+      Tile.Construction.Prefix.ProbeFamily.stringFamily at hy
   rw [Tile.Construction.Family.Family.stock_map, Tile.Construction.Family.Family.stock_map] at hy
   obtain ⟨y', hy', rfl⟩ := Finset.mem_image.mp hy
   obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp hy'
@@ -316,7 +344,8 @@ theorem station_pull {y : PhysicalTile 3 String}
 /-- **Station pullback at a reset port spelling.** -/
 theorem station_pull_port {y : PhysicalTile 3 String}
     (hy : y ∈ Tile.Construction.FrameZero.Probe.stationFamily.stock) {d : Direction 3}
-    {g : Tile.Construction.Prefix.ProbeResetLN.Port} (hd : y d = some (Tile.Construction.Prefix.ProbeResetLN.spell g)) :
+    {g : Tile.Construction.Prefix.ProbeResetLN.Port} (hd : y d =
+        some (Tile.Construction.Prefix.ProbeResetLN.spell g)) :
     ∃ a ∈ TS, y = Tile.Construction.FrameZero.Probe.repair (physicalSpell a) ∧
       ∃ l, a d = some l ∧ Tile.Construction.Prefix.ProbeResetLN.spell g = labelSpell l := by
   obtain ⟨a, ha, rfl⟩ := station_typed hy
@@ -327,7 +356,8 @@ theorem station_pull_port {y : PhysicalTile 3 String}
 theorem reset_pull {y : PhysicalTile 3 String}
     (hy : y ∈ Tile.Construction.FrameZero.Probe.resetFamily.stock) {d : Direction 3} {m : String}
     (hd : y d = some m) :
-    ∃ r, Tile.Construction.FrameZero.Probe.keepReset r = true ∧ y = Tile.Construction.Prefix.ProbeResetLN.faces r ∧
+    ∃ r, Tile.Construction.FrameZero.Probe.keepReset r = true ∧ y =
+        Tile.Construction.Prefix.ProbeResetLN.faces r ∧
       ∃ g, Tile.Construction.Prefix.ProbeResetLN.typedFaces r d = some g ∧
         Tile.Construction.Prefix.ProbeResetLN.spell g = m := by
   obtain ⟨r, hk, rfl⟩ := (Tile.Construction.FrameZero.Probe.mem_reset_stock y).mp hy
@@ -338,29 +368,36 @@ theorem reset_pull {y : PhysicalTile 3 String}
 
 /-- **Whole-U* receivers of a framed typed PROBE label.** -/
 theorem station_recv (j : Fin 4) (l : Label)
-    (y0 : PhysicalTile 3 String) (hy0 : y0 ∈ Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock)
-    (dy : Direction 3) (hy0l : y0 dy = some (Tile.Construction.Frames.Frozen.label j (labelSpell l)))
+    (y0 : PhysicalTile 3 String)
+        (hy0 : y0 ∈ Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock)
+    (dy : Direction 3) (hy0l : y0 dy = some (Tile.Construction.Frames.Frozen.label j
+        (labelSpell l)))
     (D : Direction 3) (x : PhysicalTile 3 String)
     (hx : x ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
     (hxD : x D = some (Tile.Construction.Frames.Frozen.label j (labelSpell l))) :
     ∃ y, inst j y = x ∧ y ((turn j).symm D) = some (labelSpell l) ∧
       ProbeAlt y ((turn j).symm D) (labelSpell l) :=
   star_recv j _ (probe_closed l) (Tile.Construction.FrameZero.ProbeTailOwnClass.probe_headIn l)
-    (fun j' => Tile.Construction.Family.FProbe.probe_absent j' j l) (Tile.Construction.Passes.Delay.DepositPrefixForeign.probe_label_head l)
+    (fun j' => Tile.Construction.Family.FProbe.probe_absent j' j l)
+        (Tile.Construction.Passes.Delay.DepositPrefixForeign.probe_label_head l)
     y0 hy0 dy hy0l D x hx hxD
 
 /-- **Whole-U* receivers of a framed PROBE reset port.** -/
 theorem reset_recv (j : Fin 4) (g : Tile.Construction.Prefix.ProbeResetLN.Port)
-    (y0 : PhysicalTile 3 String) (hy0 : y0 ∈ Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock)
+    (y0 : PhysicalTile 3 String)
+        (hy0 : y0 ∈ Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock)
     (dy : Direction 3)
-    (hy0l : y0 dy = some (Tile.Construction.Frames.Frozen.label j (Tile.Construction.Prefix.ProbeResetLN.spell g)))
+    (hy0l : y0 dy = some (Tile.Construction.Frames.Frozen.label j
+        (Tile.Construction.Prefix.ProbeResetLN.spell g)))
     (D : Direction 3) (x : PhysicalTile 3 String)
     (hx : x ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
-    (hxD : x D = some (Tile.Construction.Frames.Frozen.label j (Tile.Construction.Prefix.ProbeResetLN.spell g))) :
+    (hxD : x D = some (Tile.Construction.Frames.Frozen.label j
+        (Tile.Construction.Prefix.ProbeResetLN.spell g))) :
     ∃ y, inst j y = x ∧ y ((turn j).symm D) = some (Tile.Construction.Prefix.ProbeResetLN.spell g) ∧
       ProbeAlt y ((turn j).symm D) (Tile.Construction.Prefix.ProbeResetLN.spell g) :=
   star_recv j _ (reset_closed g) (Tile.Construction.FrameZero.ProbeTailOwnClass.reset_port_headIn g)
-    (fun j' => Tile.Construction.Family.FProbe.reset_absent j' j g) (Tile.Construction.Passes.Delay.DepositPrefixForeign.probe_reset_port_head g)
+    (fun j' => Tile.Construction.Family.FProbe.reset_absent j' j g)
+        (Tile.Construction.Passes.Delay.DepositPrefixForeign.probe_reset_port_head g)
     y0 hy0 dy hy0l D x hx hxD
 
 end Tile.Construction.Probe.Receivers

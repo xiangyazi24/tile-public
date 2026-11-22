@@ -15,7 +15,8 @@ TAKE suffix is a membership subset; no ambient/history compatibility is used. -/
 set_option autoImplicit false
 namespace Tile.Construction.Select.ContinuationConsistent
 open Tile.ATAM Tile.Geometry Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource
 open Tile.Construction.Passes.Out.OutgoingSource.Dispatch (CbpExit)
 open Tile.Construction.Intake.DeliveryMoves
 open Tile.Construction.Passes.Out.BtermLiftJ (Pt sh tailC segC headPiece segsC bodyM)
@@ -24,12 +25,14 @@ open Tile.Construction.Passes.Lift.Lift1J (P3)
 noncomputable section
 
 /-- Position projection, polymorphic in the unchanged source payload. -/
-def cells {K : Type} (ms : List (Tile.Checker.FiniteSingletonTrace.PhysicalMove 3 K)) : List Pt := ms.map (fun m => P3 m.1)
+def cells {K : Type} (ms : List (Tile.Checker.FiniteSingletonTrace.PhysicalMove 3 K)) : List Pt :=
+    ms.map (fun m => P3 m.1)
 private def eastLocal : List Pt := (tailC ++ segC .first).map (· + ((31,0,0) : Pt))
 
 /-- The original full row, retaining every actual tile and the chosen exit. -/
 def fullRow {w : WordVersion} {side : Fin 4} {odd : Bool} {start : Nat}
-    (rows : Fin w.bits.length → Tile.Construction.Select.Select.Row) (ex : CbpExit w side odd start) :
+    (rows : Fin w.bits.length → Tile.Construction.Select.Select.Row)
+        (ex : CbpExit w side odd start) :
     List StringMove :=
   ((List.finRange w.bits.length).flatMap fun c =>
     stationRaw side odd w.bits.length c.val (rows c)) ++
@@ -43,9 +46,11 @@ theorem beta_dom {L : Nat} (rows : Fin L → Tile.Construction.Select.Select.Row
     ∀ i, beta rows i ∈ (Tile.Construction.Passes.Cbp.Level.cbpLevel false).dom := by
   intro i
   by_cases hi : i < L
-  · simp only [beta,dif_pos hi,Tile.Construction.Passes.Cbp.Level.cbpLevel,Tile.Construction.Passes.Cbp.Level.cbpDom]
+  · simp only [beta,dif_pos hi,Tile.Construction.Passes.Cbp.Level.cbpLevel,
+      Tile.Construction.Passes.Cbp.Level.cbpDom]
     cases (rows ⟨i,hi⟩).b <;> cases (rows ⟨i,hi⟩).bp <;> simp
-  · simp [beta,hi,Tile.Construction.Passes.Cbp.Level.cbpLevel,Tile.Construction.Passes.Cbp.Level.cbpDom]
+  · simp [beta,hi,Tile.Construction.Passes.Cbp.Level.cbpLevel,
+      Tile.Construction.Passes.Cbp.Level.cbpDom]
 
 private theorem origin_cell (side : Fin 4) (odd : Bool)
     (L c : Nat) (hc : c < L) (q : Position 3) :
@@ -58,14 +63,16 @@ private theorem origin_cell (side : Fin 4) (odd : Bool)
 private theorem station_cells {L : Nat} (side : Fin 4) (odd : Bool)
     (rows : Fin L → Tile.Construction.Select.Select.Row) (c : Fin L) :
     cells (stationRaw side odd L c.val (rows c)) =
-      ((Tile.Construction.Passes.Cbp.Level.cbpLevel odd).S (beta rows c.val)).map (· + X c.val) := by
+      ((Tile.Construction.Passes.Cbp.Level.cbpLevel odd).S (beta rows c.val)).map
+          (· + X c.val) := by
   have hb : beta rows c.val = ((rows c).b,(rows c).bp,(0 : Fin 3)) := by
     simp [beta,dif_pos c.isLt]
   rw [hb]
   change cells (stationRaw side odd L c.val (rows c)) =
     (Tile.Construction.Passes.Cbp.Level.slotPts 0 odd (rows c).b (rows c).bp).map (· + X c.val)
   rw [← Tile.Construction.Passes.Cbp.Level.slotPts_side side odd (rows c).b (rows c).bp]
-  simp only [cells,stationRaw,Tile.Construction.Passes.Cbp.Level.slotPts,Tile.Construction.Passes.Cbp.Level.toPt,
+  simp only [cells,stationRaw,Tile.Construction.Passes.Cbp.Level.slotPts,
+      Tile.Construction.Passes.Cbp.Level.toPt,
     List.map_map,Function.comp_def]
   apply List.map_congr_left
   intro sl hsl
@@ -82,7 +89,8 @@ private theorem finRange_flatMap {K : Type} : ∀ (L : Nat) (F : Nat → List K)
 private theorem stations_cells {L : Nat} (side : Fin 4) (odd : Bool)
     (rows : Fin L → Tile.Construction.Select.Select.Row) :
     cells ((List.finRange L).flatMap fun c => stationRaw side odd L c.val (rows c)) =
-      fam (List.range L) (fun a => (Tile.Construction.Passes.Cbp.Level.cbpLevel odd).S (beta rows a)) := by
+      fam (List.range L) (fun a => (Tile.Construction.Passes.Cbp.Level.cbpLevel odd).S
+          (beta rows a)) := by
   simp only [cells,List.map_flatMap]
   change (List.finRange L).flatMap (fun c => cells (stationRaw side odd L c.val (rows c))) = _
   simp_rw [station_cells]
@@ -103,7 +111,8 @@ private theorem middle_cells : ∀ m : Nat,
     simp only [fam,List.range_succ,List.reverse_append,List.reverse_singleton,
       List.singleton_append,List.flatMap_cons]
     congr 1
-    · simp only [Tile.Construction.Passes.Cbp.Level.cbpNL,Tile.Construction.Passes.Cbp.Level.retShift,List.map_map,Function.comp_def]
+    · simp only [Tile.Construction.Passes.Cbp.Level.cbpNL,
+        Tile.Construction.Passes.Cbp.Level.retShift,List.map_map,Function.comp_def]
       apply List.map_congr_left
       intro q hq
       exact shift_last q m
@@ -113,9 +122,11 @@ private theorem body_cells (m : Nat) :
     cells (bodyM m) = eastLocal.map (· + X m) ++
       (fam (List.range m).reverse (fun _ => Tile.Construction.Passes.Cbp.Level.cbpNL) ++
         Tile.Construction.Passes.Cbp.Level.cbpFst) := by
-  rw [show cells (bodyM m) = Tile.Construction.Passes.Out.LiftConsistent.BtermStations.bodyCells m from
+  rw [show cells (bodyM m) = Tile.Construction.Passes.Out.LiftConsistent.BtermStations.bodyCells m
+      from
     Tile.Construction.Passes.Out.LiftConsistent.BtermStations.bodyM_positions m]
-  simp only [Tile.Construction.Passes.Out.LiftConsistent.BtermStations.bodyCells,middle_cells,eastLocal,
+  simp only [Tile.Construction.Passes.Out.LiftConsistent.BtermStations.bodyCells,middle_cells,
+      eastLocal,
     Tile.Construction.Passes.Cbp.Level.cbpFst,List.map_append,List.map_map,Function.comp_def]
   simp only [shift_last,show sh 0 = ((-1,0,0) : Pt) from rfl,List.append_assoc]
 
@@ -133,8 +144,10 @@ private theorem extra_cells {w : WordVersion} {side : Fin 4} {odd : Bool} {start
 
 /-- The arbitrary actual row list uses precisely the existing CBP level. -/
 theorem fullRow_cells {w : WordVersion} {side : Fin 4} {odd : Bool} {start : Nat}
-    (rows : Fin w.bits.length → Tile.Construction.Select.Select.Row) (ex : CbpExit w side odd start) :
-    cells (fullRow rows ex) = (Tile.Construction.Passes.Cbp.Level.cbpLevel odd).cells (beta rows) w.bits.length := by
+    (rows : Fin w.bits.length → Tile.Construction.Select.Select.Row)
+        (ex : CbpExit w side odd start) :
+    cells (fullRow rows ex) = (Tile.Construction.Passes.Cbp.Level.cbpLevel odd).cells (beta rows)
+        w.bits.length := by
   have hr : cells ex.returnMoves = cells (bodyM (w.bits.length-1)) := by
     simp only [cells,CbpExit.returnMoves,List.map_map,Function.comp_def]
   simp only [fullRow,cells,List.map_append]
@@ -142,12 +155,14 @@ theorem fullRow_cells {w : WordVersion} {side : Fin 4} {odd : Bool} {start : Nat
     stationRaw side odd w.bits.length c.val (rows c)) ++
       (cells ex.extraMoves ++ cells ex.returnMoves) = _
   rw [stations_cells,extra_cells,hr,body_cells]
-  simp only [LevelData.cells,Tile.Construction.Passes.Cbp.Level.cbpLevel,Tile.Construction.Passes.Cbp.Level.cbpLst,
+  simp only [LevelData.cells,Tile.Construction.Passes.Cbp.Level.cbpLevel,
+      Tile.Construction.Passes.Cbp.Level.cbpLst,
     Tile.Construction.Passes.Cbp.Level.retShift,eastLocal,List.map_append,List.map_cons,
     List.append_assoc,List.singleton_append,List.cons_append,List.nil_append]
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
-  {G : (Tile.Construction.Tower.History.simulator code hcode hseed).State} {alpha : (code.system hcode).State}
+  {G : (Tile.Construction.Tower.History.simulator code hcode hseed).State}
+      {alpha : (code.system hcode).State}
   {cert : LineageCertificate code hcode hseed G alpha} {x : Position 2}
   {u : TileType 2 (GluePort code.Label)}
 open Tile.Construction.Intake.SourceSelection
@@ -223,9 +238,11 @@ theorem selected_fullRow_cells (sel : SourceSelection cert x u) :
 theorem continuation_subset (sel : SourceSelection cert x u) :
     ∀ m ∈ selectContinuation sel,
       m ∈ placed sel.role.frame (fullRow (selectedRows sel) sel.exit) := by
-  have station_mem (c : Fin sel.role.word.bits.length) (m : Tile.Construction.Intake.DeliveryLinks.Move)
+  have station_mem (c : Fin sel.role.word.bits.length)
+      (m : Tile.Construction.Intake.DeliveryLinks.Move)
       (hm : m ∈ placed sel.role.frame
-        (stationRaw sel.role.side sel.role.odd sel.role.word.bits.length c.val (selectedRows sel c))) :
+        (stationRaw sel.role.side sel.role.odd sel.role.word.bits.length c.val
+            (selectedRows sel c))) :
       m ∈ placed sel.role.frame (fullRow (selectedRows sel) sel.exit) := by
     obtain ⟨a,ha,rfl⟩ := List.mem_map.mp hm
     apply List.mem_map.mpr

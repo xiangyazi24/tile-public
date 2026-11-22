@@ -25,8 +25,8 @@ public import Tile.ATAM.PointwiseInvariant
 `forkRows` lists the two terminal PROBE6 fork rows of the Q6SER stock (the `pDone true`
 station at `(31, 1, 0)`, even then odd).  Below each fork hangs the old terminal bridge column
 `R1_BRIDGE_0/1/2` (`fork → R1_BRIDGE_0 → R1_BRIDGE_1 → R1_BRIDGE_2`, each arrow a `+y` bond).
-The schedule-entry face checks (`Tile.Construction.Chain.ProbeTailNonblankFaces`, `Tile.Construction.Passes.Lift.ProbeTailScheduleEntryContacts`) exempt these two
-rows.
+The schedule-entry face checks (`Tile.Construction.Chain.ProbeTailNonblankFaces`,
+`Tile.Construction.Passes.Lift.ProbeTailScheduleEntryContacts`) exempt these two rows.
 -/
 
 set_option autoImplicit false

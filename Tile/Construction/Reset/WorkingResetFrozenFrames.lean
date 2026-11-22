@@ -52,8 +52,10 @@ theorem return_frozen_namespace_fibre_empty
   rw [Recipe.family_stock] at hu
   obtain ⟨r, rfl⟩ := (Tile.Construction.Prefix.Return.mem_stock_iff u).mp hu
   change ((Tile.Construction.Prefix.Return.typedFaces r
-      ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow j.val)).symm d)).map Tile.Construction.Prefix.Return.spell).map
-      (Tile.Construction.Frames.Frozen.label j) = some (Tile.Construction.Frames.Frozen.label k (namespaceReset l)) at he
+      ((Tile.Construction.Family.FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow
+          j.val)).symm d)).map Tile.Construction.Prefix.Return.spell).map
+      (Tile.Construction.Frames.Frozen.label j) = some (Tile.Construction.Frames.Frozen.label k
+          (namespaceReset l)) at he
   obtain ⟨a, ha, he⟩ := Option.map_eq_some_iff.mp he
   obtain ⟨p, _, hp⟩ := Option.map_eq_some_iff.mp ha
   subst a

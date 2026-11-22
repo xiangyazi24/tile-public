@@ -24,7 +24,8 @@ open Tile.ATAM.R5Service (Tile3)
 open Tile.Checker.FiniteSingletonTrace
 open Tile.Checker.TreeStock (zm zp)
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
 
 /-- Every label of the LEG source grammar is spelled in the `c43-word-` namespace. -/
 private theorem spell_prefix (l : Tile.Construction.Labels.LegSource.Label) :
@@ -37,7 +38,8 @@ theorem legKeysWord_native : Tile.Construction.Prefix.ReaderCensus.LegKeysWord :
   intro t ht e l he
   rw [← Tile.Construction.Labels.LegSource.keys_eq] at ht
   obtain ⟨r, -, rfl⟩ := List.mem_map.mp
-    (show t ∈ Tile.Construction.Labels.LegSource.roles.map Tile.Construction.Labels.LegSource.tile from ht)
+    (show t ∈ Tile.Construction.Labels.LegSource.roles.map Tile.Construction.Labels.LegSource.tile
+        from ht)
   obtain ⟨g, rfl⟩ := Tile.Construction.Labels.LegSource.tile_face r e l he
   exact spell_prefix g
 
@@ -52,7 +54,8 @@ theorem head_raw_no_extra
     (j : Fin 4) (t : Tile3 String)
     (ht : t ∈ Tile.Construction.Labels.Inventory.r5Inventory.stock)
     (hf : t zm =
-      some (Tile.Construction.Family.F0TaggedCore.render (Tile.Construction.Prefix.NativeSpell.loHead, j))) :
+      some (Tile.Construction.Family.F0TaggedCore.render
+          (Tile.Construction.Prefix.NativeSpell.loHead, j))) :
     t = Tile.Construction.Prefix.NativeSpell.readerTile j :=
   (Tile.Construction.Prefix.NativeSpell.readerFibreCensus_of readerTables_native) j t ht hf
 
@@ -61,7 +64,8 @@ theorem head_installed_no_extra
     (j : Fin 4) (t : Tile3 String)
     (ht : t ∈ Tile.Construction.Platform.TileNumbering.installedInventory.stock)
     (hf : t zm =
-      some (Tile.Construction.Family.F0TaggedCore.render (Tile.Construction.Prefix.NativeSpell.loHead, j))) :
+      some (Tile.Construction.Family.F0TaggedCore.render
+          (Tile.Construction.Prefix.NativeSpell.loHead, j))) :
     t = Tile.Construction.Prefix.NativeSpell.readerTile j := by
   have hstock : t ∈ Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.stock := ht
   rcases (Tile.Construction.FrameZero.ApexSeamRepair.mem_r5InventorySeam_stock_iff t).mp hstock with

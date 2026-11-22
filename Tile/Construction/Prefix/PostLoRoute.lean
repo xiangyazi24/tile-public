@@ -21,8 +21,10 @@ retains the native source patch, including its removed xm input on detours.
 set_option autoImplicit false
 namespace Tile.Construction.Prefix.PostLoRoute
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Station
-open Tile.Construction.Prefix.Tail Tile.Construction.Prefix.Guide Tile.Construction.Prefix.ResetReceivers Tile.Construction.Prefix.ReturnPath
+open Tile.Construction.Prefix.State Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.PrefixStructuralReader Tile.Construction.Prefix.Station
+open Tile.Construction.Prefix.Tail Tile.Construction.Prefix.Guide
+open Tile.Construction.Prefix.ResetReceivers Tile.Construction.Prefix.ReturnPath
 
 /-- Final patched guide role, with its original source position. -/
 def guideCell (s : State) (b : Bool) (i : Fin 63) :
@@ -91,8 +93,10 @@ theorem lo_outputs (s : State) (b : Bool) :
       else if isTrigger s b then some .backwriteIn else none) := by
   cases hw : (step s b).1 <;>
     by_cases ht : hasTail s=true <;> by_cases hb : isTrigger s b=true <;>
-    simp [loCell,oddLoRoleTile,nativeLoTile,wrapNative,Tile.Construction.Prefix.StationShift.northShift,
-      Tile.Construction.Prefix.Store.sourceStoreY,Tile.Construction.Prefix.Store.tile2,hw,ht,hb,xp,xm,zm,zp,pos]
+    simp [loCell,oddLoRoleTile,nativeLoTile,wrapNative,
+        Tile.Construction.Prefix.StationShift.northShift,
+      Tile.Construction.Prefix.Store.sourceStoreY,Tile.Construction.Prefix.Store.tile2,hw,ht,hb,xp,
+          xm,zm,zp,pos]
 
 /-- Guide role0 keeps only the entrance appropriate to its original station. -/
 theorem guide_inputs (s : State) (b : Bool) :
@@ -113,7 +117,8 @@ theorem detour_inputs (s : State) (b : Bool) :
     (backwriteCell 0).2 zp=some .backwriteIn := by
   exact ⟨rfl,rfl⟩
 
-private theorem backwrite_last : Tile.Construction.Prefix.Backwrite.backwritePoint 533=(8,1,-1) := by
+private theorem backwrite_last : Tile.Construction.Prefix.Backwrite.backwritePoint
+    533=(8,1,-1) := by
   simp only [Tile.Construction.Prefix.Backwrite.backwritePoint,
     Tile.Construction.Prefix.Backwrite.backwritePoints,List.getElem_append,List.length_append,
     Tile.Construction.Prefix.Backwrite.part0_length,Tile.Construction.Prefix.Backwrite.part1_length,
@@ -122,7 +127,8 @@ private theorem backwrite_last : Tile.Construction.Prefix.Backwrite.backwritePoi
     Tile.Construction.Prefix.Backwrite.part6_length,Tile.Construction.Prefix.Backwrite.part7_length]
   decide
 
-private theorem backwrite_penultimate : Tile.Construction.Prefix.Backwrite.backwritePoint 532=(8,1,-2) := by
+private theorem backwrite_penultimate : Tile.Construction.Prefix.Backwrite.backwritePoint
+    532=(8,1,-2) := by
   simp only [Tile.Construction.Prefix.Backwrite.backwritePoint,
     Tile.Construction.Prefix.Backwrite.backwritePoints,List.getElem_append,List.length_append,
     Tile.Construction.Prefix.Backwrite.part0_length,Tile.Construction.Prefix.Backwrite.part1_length,
@@ -139,14 +145,18 @@ theorem detour_outputs (s : State) (b : Bool) :
   constructor
   · rfl
   · dsimp only [backwriteCell]
-    simp only [Tile.Construction.Prefix.Backwrite.backwriteTile,Tile.Construction.Prefix.Backwrite.predecessor,
+    simp only [Tile.Construction.Prefix.Backwrite.backwriteTile,
+        Tile.Construction.Prefix.Backwrite.predecessor,
       Tile.Construction.Prefix.Backwrite.successor,Tile.Construction.Prefix.Backwrite.outgoing]
-    simp [backwrite_last,backwrite_penultimate,Tile.Construction.Prefix.NativeReturn.toward,zp,zm,pos]
+    simp [backwrite_last,backwrite_penultimate,Tile.Construction.Prefix.NativeReturn.toward,zp,zm,
+        pos]
 
 
 
-open Tile.Construction.Prefix.Store Tile.Construction.Prefix.NativeReturn Tile.Construction.Prefix.StationShift
-open Tile.Construction.Prefix.StoreRoute Tile.Construction.Prefix.StoreSchedule Tile.Construction.Prefix.OddCoverage
+open Tile.Construction.Prefix.Store Tile.Construction.Prefix.NativeReturn
+open Tile.Construction.Prefix.StationShift
+open Tile.Construction.Prefix.StoreRoute Tile.Construction.Prefix.StoreSchedule
+open Tile.Construction.Prefix.OddCoverage
 
 /-- Only the two downward LO entrance namespaces; wrappers never create one. -/
 def detourKey : Label → Option Bool
@@ -166,7 +176,8 @@ private theorem wrap_noDetour (s : State) (t : PhysicalTile 3 Label) (h : NoDeto
   intro d
   unfold wrapNative
   split_ifs
-  · cases ht : t d <;> simp only [ht,Option.map_none,Option.map_some,Option.bind_none,Option.bind_some] <;> rfl
+  · cases ht : t d <;> simp only [ht,Option.map_none,Option.map_some,Option.bind_none,
+                          Option.bind_some] <;> rfl
   · exact h d
 
 private theorem rawReader_noDetour (s : State) (b : Bool) (r : Role) :
@@ -476,11 +487,13 @@ theorem marker_fresh_from_postLo (s : State) (b final : Bool) (i : Fin 90) :
           markerPoint i := source_point_of_pos_eq he
       have hd := doublePoints_rectangle
         (Tile.Construction.Prefix.Store.sourceStoreY (step s b).1 + 1)
-        (doublePoint (Tile.Construction.Prefix.Store.sourceStoreY (step s b).1 + 1) j) (List.getElem_mem _)
+        (doublePoint (Tile.Construction.Prefix.Store.sourceStoreY (step s b).1 + 1) j)
+            (List.getElem_mem _)
       change 2 ≤ (doublePoint (Tile.Construction.Prefix.Store.sourceStoreY (step s b).1 + 1) j).1 ∧
         (doublePoint (Tile.Construction.Prefix.Store.sourceStoreY (step s b).1 + 1) j).1 ≤ 4 ∧
         -14 ≤ (doublePoint (Tile.Construction.Prefix.Store.sourceStoreY (step s b).1 + 1) j).2.2 ∧
-        (doublePoint (Tile.Construction.Prefix.Store.sourceStoreY (step s b).1 + 1) j).2.2 ≤ -1 at hd
+        (doublePoint (Tile.Construction.Prefix.Store.sourceStoreY (step s b).1 + 1) j).2.2 ≤
+            -1 at hd
       rw [hp] at hd
       rcases hr with hr | hr | hr | hr <;> omega
   · obtain ⟨j, hj, he⟩ := Finset.mem_image.mp hin
@@ -493,7 +506,8 @@ theorem marker_fresh_from_postLo (s : State) (b final : Bool) (i : Fin 90) :
 The trigger producer supplies this branch before the detour is installed. -/
 theorem backwrite_fresh_from_postLo (b final w : Bool) (i : Fin 534) :
     (backwriteCell i).1 ∉ postLoOccupied b final w false := by
-  have hm : Tile.Construction.Prefix.Backwrite.backwritePoint i ∈ Tile.Construction.Prefix.Backwrite.backwritePoints :=
+  have hm : Tile.Construction.Prefix.Backwrite.backwritePoint i ∈
+      Tile.Construction.Prefix.Backwrite.backwritePoints :=
     List.getElem_mem _
   have hz := backwrite_z_neg _ hm
   intro hin
@@ -539,7 +553,8 @@ theorem backwrite_occupied_prefix_fresh (b final w : Bool) (i : Fin 534) :
   intro hm
   rcases Finset.mem_union.mp hm with hm | hm
   · rcases Finset.mem_insert.mp hm with he | hm
-    · have hz := backwrite_z_neg (Tile.Construction.Prefix.Backwrite.backwritePoint i) (List.getElem_mem _)
+    · have hz := backwrite_z_neg (Tile.Construction.Prefix.Backwrite.backwritePoint i)
+        (List.getElem_mem _)
       have he := congr_fun he 2
       change (Tile.Construction.Prefix.Backwrite.backwritePoint i).2.2 = 0 at he
       omega
@@ -625,9 +640,11 @@ theorem marker_entry_localStep (S : System 3 Label)
       simpa only [hs,ite_true] using (lo_outputs s b).2
     simp only [indexedIncoming,ho,hstrength,↓reduceIte]
     have hi : (canonicalIndex S.tileSet).lookup (zm.opposite,some (.markIn true (step s b).2))=
-        Tile.Construction.Prefix.OddFamily.stationFamily.fibre zp (some (.markIn true (step s b).2)) := by
+        Tile.Construction.Prefix.OddFamily.stationFamily.fibre zp
+            (some (.markIn true (step s b).2)) := by
       ext t
-      rw [PortIndex.mem_lookup_iff _ _ (canonicalIndex_checkB S.tileSet),Tile.Construction.Family.Family.mem_fibre,hstock]
+      rw [PortIndex.mem_lookup_iff _ _ (canonicalIndex_checkB S.tileSet),
+          Tile.Construction.Family.Family.mem_fibre,hstock]
       rfl
     rw [hi,marker_entry_fibre s b hs]
   · intro d hd
@@ -669,7 +686,8 @@ theorem backwrite_entry_localStep (S : System 3 Label)
     have hi : (canonicalIndex S.tileSet).lookup (zm.opposite,some .backwriteIn)=
         Tile.Construction.Prefix.OddFamily.stationFamily.fibre zp (some .backwriteIn) := by
       ext t
-      rw [PortIndex.mem_lookup_iff _ _ (canonicalIndex_checkB S.tileSet),Tile.Construction.Family.Family.mem_fibre,hstock]
+      rw [PortIndex.mem_lookup_iff _ _ (canonicalIndex_checkB S.tileSet),
+          Tile.Construction.Family.Family.mem_fibre,hstock]
       rfl
     rw [hi,backwrite_entry_fibre s b hs]
   · intro d hd
@@ -700,7 +718,8 @@ private theorem wrap_noGuideEntry (s : State) (t : PhysicalTile 3 Label) (h : No
   intro d
   unfold wrapNative
   split_ifs
-  · cases ht : t d <;> simp only [ht,Option.map_none,Option.map_some,Option.bind_none,Option.bind_some] <;> rfl
+  · cases ht : t d <;> simp only [ht,Option.map_none,Option.map_some,Option.bind_none,
+                          Option.bind_some] <;> rfl
   · exact h d
 
 private theorem rawReader_noGuideEntry (s : State) (b : Bool) (r : Role) :
@@ -738,13 +757,15 @@ private theorem rawStore_noGuideEntry (s : State) (b : Bool) (a : StoreAtom (s,b
         dsimp <;> simp only [tile2] <;> split_ifs <;> rfl
 
 private theorem shiftedStore_noGuideEntry (s : State) (b : Bool) (q : Position 3)
-    (t : PhysicalTile 3 Label) (h : NoGuideEntry t) : NoGuideEntry (shiftedStoreTile true s b q t) := by
+    (t : PhysicalTile 3 Label) (h : NoGuideEntry t) : NoGuideEntry
+        (shiftedStoreTile true s b q t) := by
   intro d
   unfold shiftedStoreTile
   split_ifs <;> first | rfl | exact h d
 
 private theorem nativeStore_noGuideEntry (s : State) (b : Bool) (q : Position 3)
-    (t : PhysicalTile 3 Label) (h : NoGuideEntry t) : NoGuideEntry (nativeStoreTile true s b q t) := by
+    (t : PhysicalTile 3 Label) (h : NoGuideEntry t) : NoGuideEntry
+        (nativeStoreTile true s b q t) := by
   intro d
   unfold nativeStoreTile
   split_ifs <;> first | rfl | exact wrap_noGuideEntry s t h d
@@ -824,7 +845,8 @@ private theorem marker_noGuideEntry_face (s : State) (i : Fin 90) (d : Direction
   · rfl
 
 private theorem backwrite_noGuideEntry_face (i : Fin 534) (d : Direction 3)
-    (hd : d=xm ∨ d=zm) : (Tile.Construction.Prefix.Backwrite.backwriteTile i d).bind guideEntryKey=none := by
+    (hd : d=xm ∨ d=zm) : (Tile.Construction.Prefix.Backwrite.backwriteTile i d).bind
+        guideEntryKey=none := by
   unfold Tile.Construction.Prefix.Backwrite.backwriteTile
   split_ifs with hin hout
   · unfold Tile.Construction.Prefix.Backwrite.incoming
@@ -851,7 +873,8 @@ private theorem lo_noGuideEntry_face (s : State) (b : Bool) (d : Direction 3)
     split_ifs <;> rfl
 
 private theorem native_noGuideEntry_face (s : State) (b : Bool) (q : Position 3)
-    (t : PhysicalTile 3 Label) (h : (q,t) ∈ nativePiece true s b) (d : Direction 3) (hd : d=xm ∨ d=zm) :
+    (t : PhysicalTile 3 Label) (h : (q,t) ∈ nativePiece true s b) (d : Direction 3)
+        (hd : d=xm ∨ d=zm) :
     (t d).bind guideEntryKey=none := by
   simp only [nativePiece,List.mem_append] at h
   rcases h with (((h | h) | h) | h) | h
@@ -938,7 +961,8 @@ private theorem guide_eq_of_shape (s s' : State) (b b' : Bool)
 roles have that face removed and cannot be additional receivers. -/
 theorem ordinary_guide_entry_fibre (s : State) (b : Bool)
     (hs : hasTail s=false) (hb : isTrigger s b=false) :
-    Tile.Construction.Prefix.OddFamily.stationFamily.fibre xm (some (.guide true (step s b).2 .entrance))=
+    Tile.Construction.Prefix.OddFamily.stationFamily.fibre xm
+        (some (.guide true (step s b).2 .entrance))=
       {(guideCell s b 0).2} := by
   ext t
   rw [Tile.Construction.Family.Family.mem_fibre,Finset.mem_singleton]
@@ -965,7 +989,8 @@ theorem ordinary_guide_entry_fibre (s : State) (b : Bool)
 /-- Tail stations alone receive guide entrance on zm after marker role89.
 The source last-marker output on zp is excluded directionally. -/
 theorem tail_guide_entry_fibre (s : State) (b : Bool) (hs : hasTail s=true) :
-    Tile.Construction.Prefix.OddFamily.stationFamily.fibre zm (some (.guide true (step s b).2 .entrance))=
+    Tile.Construction.Prefix.OddFamily.stationFamily.fibre zm
+        (some (.guide true (step s b).2 .entrance))=
       {(guideCell s b 0).2} := by
   ext t
   rw [Tile.Construction.Family.Family.mem_fibre,Finset.mem_singleton]
@@ -1040,10 +1065,13 @@ theorem ordinary_guide_entry_localStep (S : System 3 Label)
     have ho : (loCell s b).2 xp=some (.guide true (step s b).2 .entrance) := by
       simpa only [hs,hb,Bool.false_or,Bool.false_eq_true,ite_false] using (lo_outputs s b).1
     simp only [indexedIncoming,ho,hstrength,↓reduceIte]
-    have hi : (canonicalIndex S.tileSet).lookup (xp.opposite,some (.guide true (step s b).2 .entrance))=
-        Tile.Construction.Prefix.OddFamily.stationFamily.fibre xm (some (.guide true (step s b).2 .entrance)) := by
+    have hi : (canonicalIndex S.tileSet).lookup (xp.opposite,
+        some (.guide true (step s b).2 .entrance))=
+        Tile.Construction.Prefix.OddFamily.stationFamily.fibre xm
+            (some (.guide true (step s b).2 .entrance)) := by
       ext t
-      rw [PortIndex.mem_lookup_iff _ _ (canonicalIndex_checkB S.tileSet),Tile.Construction.Family.Family.mem_fibre,hstock]
+      rw [PortIndex.mem_lookup_iff _ _ (canonicalIndex_checkB S.tileSet),
+          Tile.Construction.Family.Family.mem_fibre,hstock]
       rfl
     rw [hi,ordinary_guide_entry_fibre s b hs hb]
   · intro d hd
@@ -1058,7 +1086,8 @@ theorem ordinary_guide_entry_localStep (S : System 3 Label)
       rw [indexedIncoming,lo_ordinary_other s b hs hb d hx hd]
 
 
-open Tile.Construction.Prefix.StoreComposition Tile.Construction.Prefix.DoubleComposition Tile.Construction.Prefix.ReturnLocalStep
+open Tile.Construction.Prefix.StoreComposition Tile.Construction.Prefix.DoubleComposition
+open Tile.Construction.Prefix.ReturnLocalStep
 
 /-- The next actual source cell after patched LO, in source patch priority. -/
 def postLoNext (s : State) (b : Bool) : Position 3 × PhysicalTile 3 Label :=
@@ -1101,7 +1130,8 @@ private theorem native_split_last (s : State) (b : Bool) :
   simp only [native_last,List.concat_eq_append]
 
 private theorem native_prefix_fold (s : State) (b : Bool) (base : Finset (Position 3)) :
-    (List.ofFn (fun i : Fin ((returnPoints true (step s b).1).length+1) => move s b i.castSucc)).foldl
+    (List.ofFn (fun i : Fin ((returnPoints true (step s b).1).length+1) =>
+        move s b i.castSucc)).foldl
       (fun o m => insert m.1 o) base=occupied base (step s b).1 (Count (step s b).1-1) := by
   have hf := fold_ofFn ((returnPoints true (step s b).1).length+1)
     (fun i => move s b i.castSucc) (occupied base (step s b).1) (by
@@ -1138,7 +1168,8 @@ theorem store_return_postLo_routeOK (S : System 3 Label)
   rw [native_split_last] at hr ⊢
   have hshape : storePrefix s b ++ terminalCell s b .returnPort ::
       ((if hasTail s then List.ofFn (doubleCell s b) else []) ++
-        (List.ofFn (fun i : Fin ((returnPoints true (step s b).1).length+1) => move s b i.castSucc) ++
+        (List.ofFn (fun i : Fin ((returnPoints true (step s b).1).length+1) =>
+            move s b i.castSucc) ++
           [loCell s b]))=pre ++ [loCell s b] := by
     simp only [pre,List.append_assoc,List.cons_append]
   rw [hshape] at hr ⊢
@@ -1148,7 +1179,8 @@ theorem store_return_postLo_routeOK (S : System 3 Label)
       (insert (readerPos b .branchLow) (entryOccupied b final))=
         postLoOccupied b final (step s b).1 (hasTail s) := by
     simp only [pre,List.foldl_append,List.foldl_cons,storePrefix_occupied,terminal_position]
-    change (List.ofFn (fun i : Fin ((returnPoints true (step s b).1).length+1) => move s b i.castSucc)).foldl
+    change (List.ofFn (fun i : Fin ((returnPoints true (step s b).1).length+1) =>
+        move s b i.castSucc)).foldl
       (fun o m => insert m.1 o)
       ((if hasTail s then List.ofFn (doubleCell s b) else []).foldl
         (fun o m => insert m.1 o) (doubleBase b final (step s b).1))=_

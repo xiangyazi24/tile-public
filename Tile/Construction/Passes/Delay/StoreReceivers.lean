@@ -304,7 +304,8 @@ theorem start_receiver_sa (μ μ' : Mode) (p p' : Parity) (s s' : DState)
     (b b' : Bool)
     (hf : startTile μ' p' s' b' xp = some (.north μ (.sa p s b))) :
     μ' = μ ∧ p' = p ∧ s' = s ∧ b' = b := by
-  have h : some (Tile.Construction.Passes.Delay.Core.Label.north μ' (.sa p' s' b')) = some (.north μ (.sa p s b)) := by
+  have h : some (Tile.Construction.Passes.Delay.Core.Label.north μ' (.sa p' s' b')) =
+      some (.north μ (.sa p s b)) := by
     cases p' <;> simpa [startTile, tile2, xp] using hf
   simpa using h
 
@@ -338,7 +339,8 @@ theorem nativeStore_receiver_sa (μ μ' : Mode) (p p' : Parity)
   · simp only [hbridge, ↓reduceIte, List.mem_cons, List.not_mem_nil, or_false] at hpart
     rcases hpart with rfl | rfl
     · simp [storeBridge, tile2, xp, ym, yp] at hf
-    · exact translatedStore_receiver_sa μ μ' p p' s s' b b' _ t (by simpa only [hbridge] using hraw) hf
+    · exact translatedStore_receiver_sa μ μ' p p' s s' b b' _ t (by simpa only [hbridge] using hraw)
+        hf
   · simp only [hbridge, ↓reduceIte, List.mem_singleton] at hpart
     subst x
     exact translatedStore_receiver_sa μ μ' p p' s s' b b' q t hraw hf

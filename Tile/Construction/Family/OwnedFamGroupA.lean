@@ -13,10 +13,12 @@ For each of `bgate`, `bgateSide`, `cdprime`, `leg`, `fup`, `fan`, `originGate`, 
 `originProbeRace`, `originRetCd` a literal stem list `P` and
 `StemGrammar P (Inv.family k)`: every non-blank face label of the v7g family begins with a stem
 of `P`.  Each grammar is read off the family's generator or its registry grammar
-(`Tile.Construction.Labels.LabelOwnershipR1Gates`, `Tile.Construction.Labels.CDprimeSourceSpell`, `Tile.Construction.Passes.Fup.String.labelName`, `Tile.Construction.Passes.Fan.String.labelName`,
-the `Tile.Construction.Family.OriginE` tag); the proofs are the stem ports of `Tile.Construction.Family.CensusA` /
-`Tile.Construction.Seed.ForeignLabelCensus`.  The stems are head-set independent: separation from a consumer's head
-set is one `decide` on the short literal lists (here: `HOdd`).
+(`Tile.Construction.Labels.LabelOwnershipR1Gates`, `Tile.Construction.Labels.CDprimeSourceSpell`,
+`Tile.Construction.Passes.Fup.String.labelName`, `Tile.Construction.Passes.Fan.String.labelName`,
+the `Tile.Construction.Family.OriginE` tag); the proofs are the stem ports of
+`Tile.Construction.Family.CensusA` / `Tile.Construction.Seed.ForeignLabelCensus`.  The stems are
+head-set independent: separation from a consumer's head set is one `decide` on the short literal
+lists (here: `HOdd`).
 
 Literal tables met: `leg` (74 keys, through the existing `legFamily_prefix`) and the four
 `originGate` tiles.  No stock is inspected.  No `sorry`, `axiom` or `native_decide`.
@@ -53,21 +55,26 @@ theorem gates_allows_stem (j : Fin 4) (e : Direction 3) (l : String)
   · exact stemIn_head (Tile.Construction.Frames.Frozen.suffix j) (by rw [hl]; rfl)
   · have hl' : l = "c43-r1-BF" ++
         (toString (Tile.Construction.Frames.FrozenBgate.bfIndex j) ++
-          (":north[north17[base,lo[e,e:kH.sel,3]]]" ++ Tile.Construction.Frames.Frozen.suffix j)) := by
-      rw [hl]; simp [Tile.Construction.Frames.Frozen.label, Tile.Construction.Frames.FrozenBgate.bfLaunch, String.append_assoc]
+          (":north[north17[base,lo[e,e:kH.sel,3]]]" ++ Tile.Construction.Frames.Frozen.suffix
+              j)) := by
+      rw [hl]; simp [Tile.Construction.Frames.Frozen.label,
+          Tile.Construction.Frames.FrozenBgate.bfLaunch, String.append_assoc]
     exact stemIn_tail (stemIn_head _ hl')
 
 theorem bgate_gen (j : Fin 4) : Gen gateStems (.bgate j) := by
   intro i e l h
-  exact gates_allows_stem j e l (Tile.Construction.Labels.LabelOwnershipR1Gates.installed_sound j i e l h)
+  exact gates_allows_stem j e l (Tile.Construction.Labels.LabelOwnershipR1Gates.installed_sound j i
+      e l h)
 
 theorem bgateSide_gen (side outer : Fin 4) : Gen gateSideStems (.bgateSide side outer) := by
   intro i e l h
-  rcases Tile.Construction.Labels.LabelOwnershipR1Gates.installed_side_sound side outer i e l h with ⟨_, hl⟩ | ⟨_, hl⟩
+  rcases Tile.Construction.Labels.LabelOwnershipR1Gates.installed_side_sound side outer i e l h with
+      ⟨_, hl⟩ | ⟨_, hl⟩
   · have hl' : l = "c43-r1-ret[D,gate]#side" ++
         (toString side.val ++ Tile.Construction.Frames.Frozen.suffix outer) := by
       rw [hl]
-      unfold Tile.Construction.Frames.FrozenBgateSides.inputLabel Tile.Construction.Frames.Frozen.label
+      unfold Tile.Construction.Frames.FrozenBgateSides.inputLabel
+          Tile.Construction.Frames.Frozen.label
       exact String.append_assoc ..
     exact stemIn_head _ hl'
   · exact stemIn_tail (gates_allows_stem _ e l hl)
@@ -78,7 +85,8 @@ def cdprimeStems : List String := ["c43-r1-RET:"]
 
 theorem cdprime_gen (j : Fin 4) : Gen cdprimeStems (.cdprime j) := by
   intro i e l h
-  change Tile.Construction.Frames.Frozen.tile j (Tile.Construction.Labels.CDprimeString.base.gen i) e = some l at h
+  change Tile.Construction.Frames.Frozen.tile j (Tile.Construction.Labels.CDprimeString.base.gen i)
+      e = some l at h
   rw [Tile.Construction.Frames.Frozen.tile_apply] at h
   cases hs : Tile.Construction.Labels.CDprimeString.base.gen i
       ((FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow j.val)).symm e) with
@@ -86,7 +94,8 @@ theorem cdprime_gen (j : Fin 4) : Gen cdprimeStems (.cdprime j) := by
   | some x =>
     have hl : Tile.Construction.Frames.Frozen.label j x = l := by simpa [hs] using h
     change Tile.Construction.Labels.CDprimeSourceSpell.stringFamily.gen i _ = some x at hs
-    obtain ⟨p, _, hp⟩ := Tile.Construction.Labels.CDprimeSourceSpell.stringFamily_faceLabelsIn i _ x hs
+    obtain ⟨p, _, hp⟩ := Tile.Construction.Labels.CDprimeSourceSpell.stringFamily_faceLabelsIn i _ x
+        hs
     obtain ⟨rest, hrest⟩ := Tile.Construction.Seed.RootedNative.cdprime_base_prefix p
     have hl' : l = "c43-r1-RET:" ++ (rest ++ Tile.Construction.Frames.Frozen.suffix j) := by
       rw [← hl, Tile.Construction.Frames.Frozen.label, ← hp, hrest, String.append_assoc]
@@ -105,7 +114,8 @@ theorem leg_gen (j : Fin 4) : Gen legStems (.leg j) := by
     exact stemIn_head _ hrest
   · rw [if_neg hj]
     intro i e l h
-    change Tile.Construction.Frames.Frozen.tile j (Tile.Construction.Family.FamiliesSmall.legFamily.gen i) e = some l at h
+    change Tile.Construction.Frames.Frozen.tile j
+        (Tile.Construction.Family.FamiliesSmall.legFamily.gen i) e = some l at h
     rw [Tile.Construction.Frames.Frozen.tile_apply] at h
     cases hs : Tile.Construction.Family.FamiliesSmall.legFamily.gen i
         ((FrameAction.dirPerm (Tile.Construction.Native.QT.rhoPow j.val)).symm e) with
@@ -126,15 +136,19 @@ theorem fup_gen (side : Fin 4) : Gen fupStems (.fup side) := by
   unfold Gen
   change (Tile.Construction.Passes.Fup.String.family side).FaceLabelsIn _
   rw [show Tile.Construction.Passes.Fup.String.family side =
-      Tile.Construction.Frames.Frozen.family (Tile.Construction.Passes.Fup.String.outerFrame side) (Tile.Construction.Passes.Fup.String.sourceFamily side) from rfl,
+      Tile.Construction.Frames.Frozen.family (Tile.Construction.Passes.Fup.String.outerFrame side)
+          (Tile.Construction.Passes.Fup.String.sourceFamily side) from rfl,
     show Tile.Construction.Passes.Fup.String.sourceFamily side =
-      Tile.Construction.Passes.Fup.Restrict.fupFamily.map (GlueLift.liftTile (Tile.Construction.Passes.Fup.String.labelName side)) from rfl]
+      Tile.Construction.Passes.Fup.Restrict.fupFamily.map
+          (GlueLift.liftTile (Tile.Construction.Passes.Fup.String.labelName side)) from rfl]
   intro i e l h
-  simp only [Tile.Construction.Frames.Frozen.family, Tile.Construction.Family.Family.map, Function.comp_apply, Tile.Construction.Frames.Frozen.tile_apply,
+  simp only [Tile.Construction.Frames.Frozen.family, Tile.Construction.Family.Family.map,
+      Function.comp_apply, Tile.Construction.Frames.Frozen.tile_apply,
     GlueLift.liftTile_apply, Option.map_map, Option.map_eq_some_iff] at h
   obtain ⟨k, _, hk⟩ := h
   obtain ⟨rest, hrest⟩ := Tile.Construction.Seed.RootedNative.fup_labelName_prefix side k
-  have hl' : l = "c43-r1-F" ++ (rest ++ Tile.Construction.Frames.Frozen.suffix (Tile.Construction.Passes.Fup.String.outerFrame side)) := by
+  have hl' : l = "c43-r1-F" ++ (rest ++ Tile.Construction.Frames.Frozen.suffix
+      (Tile.Construction.Passes.Fup.String.outerFrame side)) := by
     rw [← hk]
     unfold Tile.Construction.Frames.Frozen.label
     rw [hrest, String.append_assoc]
@@ -152,13 +166,17 @@ theorem fan_gen (side : Fin 4) : Gen fanStems (.fan side) := by
     ((Tile.Construction.Passes.Fan.String.sourceFamily side).gen i) e = some l at h
   rw [Tile.Construction.Frames.Frozen.tile_apply] at h
   obtain ⟨x, hx, hl⟩ := Option.map_eq_some_iff.mp h
-  change (Tile.Construction.Passes.Fan.String.ownFamily.gen i _).map (Tile.Construction.Passes.Fan.String.labelName side) = some x at hx
+  change (Tile.Construction.Passes.Fan.String.ownFamily.gen i _).map
+      (Tile.Construction.Passes.Fan.String.labelName side) = some x at hx
   obtain ⟨g, _, hg⟩ := Option.map_eq_some_iff.mp hx
   subst hl hg
-  rcases Tile.Construction.Family.GateFibre.fan_labelName_sep side g with ⟨rest, hrest⟩ | ⟨rest, hrest⟩
-  · exact stemIn_head (rest ++ Tile.Construction.Frames.Frozen.suffix (Tile.Construction.Passes.Fan.String.outerFrame side))
+  rcases Tile.Construction.Family.GateFibre.fan_labelName_sep side g with
+      ⟨rest, hrest⟩ | ⟨rest, hrest⟩
+  · exact stemIn_head (rest ++ Tile.Construction.Frames.Frozen.suffix
+      (Tile.Construction.Passes.Fan.String.outerFrame side))
       (by rw [Tile.Construction.Frames.Frozen.label, hrest, String.append_assoc])
-  · exact stemIn_tail (stemIn_head (rest ++ Tile.Construction.Frames.Frozen.suffix (Tile.Construction.Passes.Fan.String.outerFrame side))
+  · exact stemIn_tail (stemIn_head (rest ++ Tile.Construction.Frames.Frozen.suffix
+      (Tile.Construction.Passes.Fan.String.outerFrame side))
       (by rw [Tile.Construction.Frames.Frozen.label, hrest, String.append_assoc]))
 
 end Fan
@@ -177,7 +195,8 @@ theorem originProbeRace_gen (j : Fin 4) : Gen originTagStems (.originProbeRace j
   unfold Tile.Construction.Family.OriginE.rotate at h
   simp only [Option.map_eq_some_iff] at h
   obtain ⟨x, hx, hl⟩ := h
-  simp only [Tile.Construction.Family.OriginE.taggedFamily, Tile.Construction.Family.Family.map, Function.comp_apply,
+  simp only [Tile.Construction.Family.OriginE.taggedFamily, Tile.Construction.Family.Family.map,
+      Function.comp_apply,
     GlueLift.liftTile_apply, Option.map_eq_some_iff] at hx
   obtain ⟨s0, _, hs0⟩ := hx
   have hl' : l = "WRITER_ORIGIN_E:" ++
@@ -216,10 +235,13 @@ theorem originSeal_gen (j : Fin 4) : Gen originSealStems (.originSeal j) := by
   unfold Gen
   change (Tile.Construction.Family.OriginE.sealFamily j).FaceLabelsIn _
   intro i e l h
-  have hmem : (Tile.Construction.Family.OriginE.sealFamily j).gen i ∈ (Tile.Construction.Family.OriginE.sealFamily j).stock :=
+  have hmem : (Tile.Construction.Family.OriginE.sealFamily j).gen i ∈
+      (Tile.Construction.Family.OriginE.sealFamily j).stock :=
     Tile.Construction.Family.Family.gen_mem_stock _ i
-  have heq : (Tile.Construction.Family.OriginE.sealFamily j).gen i = Tile.Construction.Family.OriginE.rotate j Tile.Construction.Family.OriginE.seal0 := by
-    simp only [Tile.Construction.Family.OriginE.sealFamily, Tile.Construction.Family.Family.stock_ofList, List.mem_toFinset,
+  have heq : (Tile.Construction.Family.OriginE.sealFamily j).gen i =
+      Tile.Construction.Family.OriginE.rotate j Tile.Construction.Family.OriginE.seal0 := by
+    simp only [Tile.Construction.Family.OriginE.sealFamily,
+        Tile.Construction.Family.Family.stock_ofList, List.mem_toFinset,
       List.mem_singleton] at hmem
     exact hmem
   rw [heq] at h
@@ -246,10 +268,13 @@ theorem originGate_gen (j : Fin 4) : Gen originGateStems (.originGate j) := by
   unfold Gen
   change (Tile.Construction.Family.OriginE.gate j).FaceLabelsIn _
   intro i e l h
-  have hmem : (Tile.Construction.Family.OriginE.gate j).gen i ∈ (Tile.Construction.Family.OriginE.gate j).stock :=
+  have hmem : (Tile.Construction.Family.OriginE.gate j).gen i ∈
+      (Tile.Construction.Family.OriginE.gate j).stock :=
     Tile.Construction.Family.Family.gen_mem_stock _ i
-  have heq : (Tile.Construction.Family.OriginE.gate j).gen i = Tile.Construction.Family.OriginE.gateTile j := by
-    simp only [Tile.Construction.Family.OriginE.gate, Tile.Construction.Family.Family.stock_ofList, List.mem_toFinset,
+  have heq : (Tile.Construction.Family.OriginE.gate j).gen i =
+      Tile.Construction.Family.OriginE.gateTile j := by
+    simp only [Tile.Construction.Family.OriginE.gate, Tile.Construction.Family.Family.stock_ofList,
+        List.mem_toFinset,
       List.mem_singleton] at hmem
     exact hmem
   rw [heq] at h

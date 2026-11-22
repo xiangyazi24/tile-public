@@ -11,17 +11,20 @@ import Tile.Construction.Probe.RowFrame
 /-!
 # Cell/control simulation of the numeric P5 drivers by the structural ones (P5T, step 3)
 
-Route D of the source analysis transfers positional facts from the numeric `refP5` development to the
-structural P5 tail through `Tile.Construction.Prefix.ProbeTailCellSim.DriverCellSim`.  This module instantiates it for
-each driver pair and proves the position equalities of the non-driver pieces:
+Route D of the source analysis transfers positional facts from the numeric `refP5` development to
+the structural P5 tail through `Tile.Construction.Prefix.ProbeTailCellSim.DriverCellSim`.  This
+module instantiates it for each driver pair and proves the position equalities of the non-driver
+pieces:
 
 * `probeSim s p : DriverCellSim (probeDriver p) (probeDriverS s p)`: state map
-  `ProbeState.sourceState`; transitions by `Tile.Construction.Passes.Lift.ProbeTransition.pdelta_next`;
-  template cells by `Tile.Construction.Passes.Lift.ProbeStationGeometry.station_positions_eq`; liveness by
+  `ProbeState.sourceState`; transitions by
+  `Tile.Construction.Passes.Lift.ProbeTransition.pdelta_next`; template cells by
+  `Tile.Construction.Passes.Lift.ProbeStationGeometry.station_positions_eq`; liveness by
   `pHead_isSome` (the numeric handoff exists exactly at the `done` states);
 * `rowSim`: the same after the row offset;
 * `returnSim s p : DriverCellSim (returnDriver p) (returnDriverS s p)`: the column pieces have
-  the cells of the structural reset paths (`numeric_source_list` of the the source analysis modules);
+  the cells of the structural reset paths (`numeric_source_list` of the the source analysis
+  modules);
 * `resetSim`, and the cell equalities of the continue tail (`tailMovesS_pos`), the head path
   (`headMovesS_pos`), the whole reset (`resetScheduleS_positions`), and the chain
   (`walkMovesS_pos`).
@@ -43,7 +46,8 @@ open Tile.Construction.Prefix.Q6serGen (Parity PState pdelta pHead)
 
 /-! ## 1. The PROBE row driver -/
 
-theorem bitOf_eq_sourceParity (p : Parity) : bitOf p = Tile.Construction.Probe.Lu.sourceParity p := by
+theorem bitOf_eq_sourceParity (p : Parity) : bitOf p =
+    Tile.Construction.Probe.Lu.sourceParity p := by
   cases p <;> rfl
 
 /-- The numeric handoff exists exactly at the `done` states of the translated state. -/
@@ -53,7 +57,8 @@ theorem pHead_isSome (p : Parity) (t : PState) :
 
 /-- The station cells agree (`station_positions_eq`). -/
 theorem probe_template_pos (s : Fin 4) (p : Parity) (q : PState) (b : Bool) :
-    ((Tile.Construction.Prefix.ProbeStation.stationPiece (bitOf p) (Tile.Construction.Passes.Lift.ProbeState.sourceState q)
+    ((Tile.Construction.Prefix.ProbeStation.stationPiece (bitOf p)
+        (Tile.Construction.Passes.Lift.ProbeState.sourceState q)
       b).map fun m => (m.1, stationTileS s m.2)).map Prod.fst =
         (Tile.Construction.Probe.Probe.localMoves p q b).map Prod.fst := by
   rw [Tile.Construction.Passes.Lift.ProbeStationGeometry.station_positions_eq, List.map_map,
@@ -62,7 +67,9 @@ theorem probe_template_pos (s : Fin 4) (p : Parity) (q : PState) (b : Bool) :
 
 /-- Liveness agrees: the structural row ends exactly when the numeric handoff exists. -/
 theorem probe_live (p : Parity) (q : PState) (b : Bool) :
-    isDone (Tile.Construction.Prefix.ProbeState.step (Tile.Construction.Passes.Lift.ProbeState.sourceState q) b).2 =
+    isDone
+        (Tile.Construction.Prefix.ProbeState.step
+        (Tile.Construction.Passes.Lift.ProbeState.sourceState q) b).2 =
       (pHead p (pdelta q b).2).isSome := by
   rw [← Tile.Construction.Passes.Lift.ProbeTransition.pdelta_next, pHead_isSome]
 
@@ -82,7 +89,8 @@ def probeSim (s : Fin 4) (p : Parity) :
 /-- The row drivers of every generation. -/
 def rowSim (s : Fin 4) (n m : ℕ) (ds : List Bool) (k : ℕ) :
     DriverCellSim (Tile.Construction.Probe.RowFrame.rowDriver n m ds k) (rowDriverS s n m ds k) :=
-  (probeSim s (Tile.Construction.Probe.RowFrame.rowParity k)).offset (Tile.Construction.Probe.RowFrame.rowOffset n m ds k)
+  (probeSim s (Tile.Construction.Probe.RowFrame.rowParity k)).offset
+      (Tile.Construction.Probe.RowFrame.rowOffset n m ds k)
 
 /-! ## 2. The reset -/
 
@@ -92,7 +100,8 @@ private theorem renderMove_fst (s : Fin 4) (L : List (PhysicalMove 3 String)) :
 
 /-- The column pieces have the cells of the structural reset paths. -/
 theorem colS_pos (s : Fin 4) (p : Parity) (first : Bool) :
-    (colS s p first).map Prod.fst = (mv (Tile.Construction.Probe.Reset.colT p first)).map Prod.fst := by
+    (colS s p first).map Prod.fst = (mv (Tile.Construction.Probe.Reset.colT p first)).map
+        Prod.fst := by
   unfold colS Tile.Construction.Probe.Reset.colT
   rw [renderMove_fst]
   simp only [mv, List.map_append]
@@ -101,12 +110,14 @@ theorem colS_pos (s : Fin 4) (p : Parity) (first : Bool) :
     (Tile.Construction.Reset.TailHead.numeric_middleFork_source_list p)
   simp only [List.map_map, Function.comp_def] at hw hf
   cases first
-  · have hl := congrArg (List.map Prod.fst) (Tile.Construction.Reset.LowerMiddle.numeric_source_list p)
+  · have hl := congrArg (List.map Prod.fst) (Tile.Construction.Reset.LowerMiddle.numeric_source_list
+      p)
     simp only [List.map_map, Function.comp_def] at hl
     simp only [Bool.false_eq_true, ↓reduceIte, List.map_map, Function.comp_def]
     rw [← hl, ← hw, ← hf]
     rfl
-  · have hl := congrArg (List.map Prod.fst) (Tile.Construction.Reset.LowerFirst.numeric_source_list p)
+  · have hl := congrArg (List.map Prod.fst) (Tile.Construction.Reset.LowerFirst.numeric_source_list
+      p)
     simp only [List.map_map, Function.comp_def] at hl
     simp only [↓reduceIte, List.map_map, Function.comp_def]
     rw [← hl, ← hw, ← hf]
@@ -136,7 +147,8 @@ theorem colExit_pos (s : Fin 4) (p : Parity) (final : Bool) :
     rw [Tile.Construction.Chain.Chain.dec_atE, colHead_pos]
     rfl
   · have h := Tile.Construction.Reset.TailHead.head_position p 0
-    have he : Tile.Construction.Probe.Reset.colExit p true = Tile.Construction.Reset.TailHead.headEntry p 0 := by
+    have he : Tile.Construction.Probe.Reset.colExit p true =
+        Tile.Construction.Reset.TailHead.headEntry p 0 := by
       cases p <;> rfl
     change (Tile.Construction.Reset.TailHead.headSourceMove p 0).1 = _
     rw [he]
@@ -167,7 +179,8 @@ theorem tailMovesS_pos (s : Fin 4) (p : Parity) :
   rfl
 
 theorem headMovesS_pos (s : Fin 4) (p : Parity) (n : ℕ) :
-    (headMovesS s p n).map Prod.fst = (Tile.Construction.Probe.Reset.headMoves p n).map Prod.fst := by
+    (headMovesS s p n).map Prod.fst = (Tile.Construction.Probe.Reset.headMoves p n).map
+        Prod.fst := by
   have h := congrArg (List.map Prod.fst)
     (Tile.Construction.Reset.TailHead.numeric_head_source_list_atE (col (-(n : ℤ))) p)
   simp only [List.map_map, Function.comp_def] at h
@@ -182,15 +195,18 @@ theorem headMovesS_pos (s : Fin 4) (p : Parity) (n : ℕ) :
   rw [← h]
   rfl
 
-private theorem placements_pos {S : System 3 String} {SN : System 3 Tile.Construction.Prefix.Q6serGen.Label}
-    (L : List (PhysicalMove 3 String)) (LN : List (PhysicalMove 3 Tile.Construction.Prefix.Q6serGen.Label))
+private theorem placements_pos {S : System 3 String}
+    {SN : System 3 Tile.Construction.Prefix.Q6serGen.Label}
+    (L : List (PhysicalMove 3 String)) (LN : List (PhysicalMove 3
+        Tile.Construction.Prefix.Q6serGen.Label))
     (h : L.map Prod.fst = LN.map Prod.fst) :
     (L.map (Move.toPlacement S)).map (·.position) =
       (LN.map (Move.toPlacement SN)).map (·.position) := by
   simpa only [List.map_map, Function.comp_def, Move.toPlacement_position] using h
 
 /-- **The structural reset has the cells of the numeric reset.** -/
-theorem resetScheduleS_positions (S : System 3 String) (SN : System 3 Tile.Construction.Prefix.Q6serGen.Label)
+theorem resetScheduleS_positions (S : System 3 String)
+    (SN : System 3 Tile.Construction.Prefix.Q6serGen.Label)
     (s : Fin 4) (p : Parity) (n : ℕ) :
     (resetScheduleS S s p n).map (·.position) =
       (Tile.Construction.Probe.Reset.resetSchedule SN p n).map (·.position) := by
@@ -200,7 +216,8 @@ theorem resetScheduleS_positions (S : System 3 String) (SN : System 3 Tile.Const
   congr 2
   exact (resetSim s p n).passSchedule_positions S SN true _
 
-theorem resetScheduleAtS_positions (S : System 3 String) (SN : System 3 Tile.Construction.Prefix.Q6serGen.Label)
+theorem resetScheduleAtS_positions (S : System 3 String)
+    (SN : System 3 Tile.Construction.Prefix.Q6serGen.Label)
     (v : Position 3) (s : Fin 4) (p : Parity) (r : ℕ) :
     (resetScheduleAtS S v s p r).map (·.position) =
       (Tile.Construction.Probe.RowLedger.resetScheduleAt SN v p r).map (·.position) := by
@@ -221,7 +238,8 @@ private theorem zipWith_fst {α β γ δ : Type} (h : α → γ) (g : α → β 
   | _ :: _, [], hl => by simp at hl
 
 theorem roles_length (k : Tile.Construction.Prefix.Q6serGen.CKind) (hk : k ≠ .X) :
-    (Tile.Construction.Prefix.Q6serGen.chainTmpl k).length = (Tile.Construction.Passes.Lift.ChainStock.roles k).length := by
+    (Tile.Construction.Prefix.Q6serGen.chainTmpl k).length =
+        (Tile.Construction.Passes.Lift.ChainStock.roles k).length := by
   have h := congrArg List.length (Tile.Construction.Passes.Lift.ChainStock.chain_source k hk)
   simpa only [List.length_map] using h
 
@@ -254,7 +272,8 @@ private theorem mtail_ne_X (n : ℕ) : ∀ x ∈ Tile.Construction.Chain.Chain.m
       · simp
       · exact ih x hx
 
-private theorem qtail_ne_X (n : ℕ) (c : ℤ) : ∀ x ∈ Tile.Construction.Chain.Chain.qtail c n, x.1 ≠ .X := by
+private theorem qtail_ne_X (n : ℕ) (c : ℤ) : ∀ x ∈ Tile.Construction.Chain.Chain.qtail c n,
+    x.1 ≠ .X := by
   induction n generalizing c with
   | zero => simp [Tile.Construction.Chain.Chain.qtail]
   | succ n ih =>
@@ -263,7 +282,8 @@ private theorem qtail_ne_X (n : ℕ) (c : ℤ) : ∀ x ∈ Tile.Construction.Cha
       · simp
       · exact ih (c + 1) x hx
 
-private theorem wtail_ne_X (n : ℕ) (c : ℤ) : ∀ x ∈ Tile.Construction.Chain.Chain.wtail c n, x.1 ≠ .X := by
+private theorem wtail_ne_X (n : ℕ) (c : ℤ) : ∀ x ∈ Tile.Construction.Chain.Chain.wtail c n,
+    x.1 ≠ .X := by
   induction n generalizing c with
   | zero => simp [Tile.Construction.Chain.Chain.wtail]
   | succ n ih =>
@@ -274,7 +294,8 @@ private theorem wtail_ne_X (n : ℕ) (c : ℤ) : ∀ x ∈ Tile.Construction.Cha
 
 /-- **The structural chain has the cells of the numeric chain.** -/
 theorem walkMovesS_pos (s : Fin 4) (n m : ℕ) :
-    (walkMovesS s n m).map Prod.fst = (Tile.Construction.Chain.Chain.walkMoves n m).map Prod.fst := by
+    (walkMovesS s n m).map Prod.fst = (Tile.Construction.Chain.Chain.walkMoves n m).map
+        Prod.fst := by
   apply routeS_pos
   intro x hx
   simp only [List.mem_cons, List.mem_append] at hx

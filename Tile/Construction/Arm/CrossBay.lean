@@ -12,8 +12,8 @@ import Tile.Construction.Passes.Out.OutgoingSamePath
 the same quarter turn, on different bays, never share a site. In the common sender block the two
 leg cells are equal (`place_inj`, `rot_injective`); the three chains sit in disjoint height bands
 once every source cell is placed in the tight box of its segment kind
-(`Tile.Construction.Arm.TightLeg.at_source_tight`). One `omega` theorem per leg of the lower bay, against every
-leg of the higher bay; all word lengths and pass indices stay symbolic.
+(`Tile.Construction.Arm.TightLeg.at_source_tight`). One `omega` theorem per leg of the lower bay,
+against every leg of the higher bay; all word lengths and pass indices stay symbolic.
 -/
 set_option autoImplicit false
 namespace Tile.Construction.Arm.CrossBay
@@ -42,17 +42,24 @@ theorem cross_0_1_0 (n : ℕ) (c : ℕ) (i j : ℤ) (u v : Tile.Construction.Mod
   have hx := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.1) he
   have hy := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.2.1) he
   have hz := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.2.2) he
-  simp only [Tile.Construction.Passes.Out.OutgoingLegs.len, Tile.Construction.Passes.Out.OutgoingLegs.segs, List.length_cons,
+  simp only [Tile.Construction.Passes.Out.OutgoingLegs.len,
+      Tile.Construction.Passes.Out.OutgoingLegs.segs, List.length_cons,
     List.length_nil] at hc
   interval_cases c
   all_goals
-    simp only [TightSeg, LiftB, InBox, Tile.Construction.Transport.PieceBoxRoutes.StdBox, segAt, Tile.Construction.Passes.Out.OutgoingLegs.segs,
-        legAt, Tile.Construction.Passes.Out.OutgoingLegs.chainLegAt, Tile.Construction.Passes.Out.OutgoingLegs.chainOf,
-        Tile.Construction.Chain.Footprint.chain0, Tile.Construction.Chain.Footprint.chain1, Tile.Construction.Chain.Footprint.chain3,
+    simp only [TightSeg, LiftB, InBox, Tile.Construction.Transport.PieceBoxRoutes.StdBox, segAt,
+        Tile.Construction.Passes.Out.OutgoingLegs.segs,
+        legAt, Tile.Construction.Passes.Out.OutgoingLegs.chainLegAt,
+            Tile.Construction.Passes.Out.OutgoingLegs.chainOf,
+        Tile.Construction.Chain.Footprint.chain0, Tile.Construction.Chain.Footprint.chain1,
+            Tile.Construction.Chain.Footprint.chain3,
         List.getD_cons_zero, List.getD_cons_succ,
-        Tile.Construction.Chain.RetentionHome.Leg.place, Tile.Construction.Model.Scale.rot, Tile.Construction.Model.Scale.rot1,
-        Tile.Construction.Chain.Footprint.T1, Tile.Construction.Chain.Footprint.T31, Tile.Construction.Chain.Footprint.T32,
-        Tile.Construction.Chain.Footprint.T33, Tile.Construction.Chain.Footprint.yF, Tile.Construction.Model.Scale.px,
+        Tile.Construction.Chain.RetentionHome.Leg.place, Tile.Construction.Model.Scale.rot,
+            Tile.Construction.Model.Scale.rot1,
+        Tile.Construction.Chain.Footprint.T1, Tile.Construction.Chain.Footprint.T31,
+            Tile.Construction.Chain.Footprint.T32,
+        Tile.Construction.Chain.Footprint.T33, Tile.Construction.Chain.Footprint.yF,
+            Tile.Construction.Model.Scale.px,
         Fin.isValue, Nat.reduceMod, Function.iterate_succ, Function.iterate_zero,
         Function.comp_apply, id_eq] at hu hv hi hj hx hy hz
     omega
@@ -71,17 +78,24 @@ theorem cross_0_1_1 (n : ℕ) (c : ℕ) (i j : ℤ) (u v : Tile.Construction.Mod
   have hx := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.1) he
   have hy := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.2.1) he
   have hz := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.2.2) he
-  simp only [Tile.Construction.Passes.Out.OutgoingLegs.len, Tile.Construction.Passes.Out.OutgoingLegs.segs, List.length_cons,
+  simp only [Tile.Construction.Passes.Out.OutgoingLegs.len,
+      Tile.Construction.Passes.Out.OutgoingLegs.segs, List.length_cons,
     List.length_nil] at hc
   interval_cases c
   all_goals
-    simp only [TightSeg, LiftB, InBox, Tile.Construction.Transport.PieceBoxRoutes.StdBox, segAt, Tile.Construction.Passes.Out.OutgoingLegs.segs,
-        legAt, Tile.Construction.Passes.Out.OutgoingLegs.chainLegAt, Tile.Construction.Passes.Out.OutgoingLegs.chainOf,
-        Tile.Construction.Chain.Footprint.chain0, Tile.Construction.Chain.Footprint.chain1, Tile.Construction.Chain.Footprint.chain3,
+    simp only [TightSeg, LiftB, InBox, Tile.Construction.Transport.PieceBoxRoutes.StdBox, segAt,
+        Tile.Construction.Passes.Out.OutgoingLegs.segs,
+        legAt, Tile.Construction.Passes.Out.OutgoingLegs.chainLegAt,
+            Tile.Construction.Passes.Out.OutgoingLegs.chainOf,
+        Tile.Construction.Chain.Footprint.chain0, Tile.Construction.Chain.Footprint.chain1,
+            Tile.Construction.Chain.Footprint.chain3,
         List.getD_cons_zero, List.getD_cons_succ,
-        Tile.Construction.Chain.RetentionHome.Leg.place, Tile.Construction.Model.Scale.rot, Tile.Construction.Model.Scale.rot1,
-        Tile.Construction.Chain.Footprint.T1, Tile.Construction.Chain.Footprint.T31, Tile.Construction.Chain.Footprint.T32,
-        Tile.Construction.Chain.Footprint.T33, Tile.Construction.Chain.Footprint.yF, Tile.Construction.Model.Scale.px,
+        Tile.Construction.Chain.RetentionHome.Leg.place, Tile.Construction.Model.Scale.rot,
+            Tile.Construction.Model.Scale.rot1,
+        Tile.Construction.Chain.Footprint.T1, Tile.Construction.Chain.Footprint.T31,
+            Tile.Construction.Chain.Footprint.T32,
+        Tile.Construction.Chain.Footprint.T33, Tile.Construction.Chain.Footprint.yF,
+            Tile.Construction.Model.Scale.px,
         Fin.isValue, Nat.reduceMod, Function.iterate_succ, Function.iterate_zero,
         Function.comp_apply, id_eq] at hu hv hi hj hx hy hz
     omega
@@ -100,17 +114,24 @@ theorem cross_0_1_2 (n : ℕ) (c : ℕ) (i j : ℤ) (u v : Tile.Construction.Mod
   have hx := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.1) he
   have hy := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.2.1) he
   have hz := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.2.2) he
-  simp only [Tile.Construction.Passes.Out.OutgoingLegs.len, Tile.Construction.Passes.Out.OutgoingLegs.segs, List.length_cons,
+  simp only [Tile.Construction.Passes.Out.OutgoingLegs.len,
+      Tile.Construction.Passes.Out.OutgoingLegs.segs, List.length_cons,
     List.length_nil] at hc
   interval_cases c
   all_goals
-    simp only [TightSeg, LiftB, InBox, Tile.Construction.Transport.PieceBoxRoutes.StdBox, segAt, Tile.Construction.Passes.Out.OutgoingLegs.segs,
-        legAt, Tile.Construction.Passes.Out.OutgoingLegs.chainLegAt, Tile.Construction.Passes.Out.OutgoingLegs.chainOf,
-        Tile.Construction.Chain.Footprint.chain0, Tile.Construction.Chain.Footprint.chain1, Tile.Construction.Chain.Footprint.chain3,
+    simp only [TightSeg, LiftB, InBox, Tile.Construction.Transport.PieceBoxRoutes.StdBox, segAt,
+        Tile.Construction.Passes.Out.OutgoingLegs.segs,
+        legAt, Tile.Construction.Passes.Out.OutgoingLegs.chainLegAt,
+            Tile.Construction.Passes.Out.OutgoingLegs.chainOf,
+        Tile.Construction.Chain.Footprint.chain0, Tile.Construction.Chain.Footprint.chain1,
+            Tile.Construction.Chain.Footprint.chain3,
         List.getD_cons_zero, List.getD_cons_succ,
-        Tile.Construction.Chain.RetentionHome.Leg.place, Tile.Construction.Model.Scale.rot, Tile.Construction.Model.Scale.rot1,
-        Tile.Construction.Chain.Footprint.T1, Tile.Construction.Chain.Footprint.T31, Tile.Construction.Chain.Footprint.T32,
-        Tile.Construction.Chain.Footprint.T33, Tile.Construction.Chain.Footprint.yF, Tile.Construction.Model.Scale.px,
+        Tile.Construction.Chain.RetentionHome.Leg.place, Tile.Construction.Model.Scale.rot,
+            Tile.Construction.Model.Scale.rot1,
+        Tile.Construction.Chain.Footprint.T1, Tile.Construction.Chain.Footprint.T31,
+            Tile.Construction.Chain.Footprint.T32,
+        Tile.Construction.Chain.Footprint.T33, Tile.Construction.Chain.Footprint.yF,
+            Tile.Construction.Model.Scale.px,
         Fin.isValue, Nat.reduceMod, Function.iterate_succ, Function.iterate_zero,
         Function.comp_apply, id_eq] at hu hv hi hj hx hy hz
     omega
@@ -129,17 +150,24 @@ theorem cross_0_1_3 (n : ℕ) (c : ℕ) (i j : ℤ) (u v : Tile.Construction.Mod
   have hx := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.1) he
   have hy := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.2.1) he
   have hz := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.2.2) he
-  simp only [Tile.Construction.Passes.Out.OutgoingLegs.len, Tile.Construction.Passes.Out.OutgoingLegs.segs, List.length_cons,
+  simp only [Tile.Construction.Passes.Out.OutgoingLegs.len,
+      Tile.Construction.Passes.Out.OutgoingLegs.segs, List.length_cons,
     List.length_nil] at hc
   interval_cases c
   all_goals
-    simp only [TightSeg, LiftB, InBox, Tile.Construction.Transport.PieceBoxRoutes.StdBox, segAt, Tile.Construction.Passes.Out.OutgoingLegs.segs,
-        legAt, Tile.Construction.Passes.Out.OutgoingLegs.chainLegAt, Tile.Construction.Passes.Out.OutgoingLegs.chainOf,
-        Tile.Construction.Chain.Footprint.chain0, Tile.Construction.Chain.Footprint.chain1, Tile.Construction.Chain.Footprint.chain3,
+    simp only [TightSeg, LiftB, InBox, Tile.Construction.Transport.PieceBoxRoutes.StdBox, segAt,
+        Tile.Construction.Passes.Out.OutgoingLegs.segs,
+        legAt, Tile.Construction.Passes.Out.OutgoingLegs.chainLegAt,
+            Tile.Construction.Passes.Out.OutgoingLegs.chainOf,
+        Tile.Construction.Chain.Footprint.chain0, Tile.Construction.Chain.Footprint.chain1,
+            Tile.Construction.Chain.Footprint.chain3,
         List.getD_cons_zero, List.getD_cons_succ,
-        Tile.Construction.Chain.RetentionHome.Leg.place, Tile.Construction.Model.Scale.rot, Tile.Construction.Model.Scale.rot1,
-        Tile.Construction.Chain.Footprint.T1, Tile.Construction.Chain.Footprint.T31, Tile.Construction.Chain.Footprint.T32,
-        Tile.Construction.Chain.Footprint.T33, Tile.Construction.Chain.Footprint.yF, Tile.Construction.Model.Scale.px,
+        Tile.Construction.Chain.RetentionHome.Leg.place, Tile.Construction.Model.Scale.rot,
+            Tile.Construction.Model.Scale.rot1,
+        Tile.Construction.Chain.Footprint.T1, Tile.Construction.Chain.Footprint.T31,
+            Tile.Construction.Chain.Footprint.T32,
+        Tile.Construction.Chain.Footprint.T33, Tile.Construction.Chain.Footprint.yF,
+            Tile.Construction.Model.Scale.px,
         Fin.isValue, Nat.reduceMod, Function.iterate_succ, Function.iterate_zero,
         Function.comp_apply, id_eq] at hu hv hi hj hx hy hz
     omega
@@ -158,17 +186,24 @@ theorem cross_0_1_4 (n : ℕ) (c : ℕ) (i j : ℤ) (u v : Tile.Construction.Mod
   have hx := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.1) he
   have hy := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.2.1) he
   have hz := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.2.2) he
-  simp only [Tile.Construction.Passes.Out.OutgoingLegs.len, Tile.Construction.Passes.Out.OutgoingLegs.segs, List.length_cons,
+  simp only [Tile.Construction.Passes.Out.OutgoingLegs.len,
+      Tile.Construction.Passes.Out.OutgoingLegs.segs, List.length_cons,
     List.length_nil] at hc
   interval_cases c
   all_goals
-    simp only [TightSeg, LiftB, InBox, Tile.Construction.Transport.PieceBoxRoutes.StdBox, segAt, Tile.Construction.Passes.Out.OutgoingLegs.segs,
-        legAt, Tile.Construction.Passes.Out.OutgoingLegs.chainLegAt, Tile.Construction.Passes.Out.OutgoingLegs.chainOf,
-        Tile.Construction.Chain.Footprint.chain0, Tile.Construction.Chain.Footprint.chain1, Tile.Construction.Chain.Footprint.chain3,
+    simp only [TightSeg, LiftB, InBox, Tile.Construction.Transport.PieceBoxRoutes.StdBox, segAt,
+        Tile.Construction.Passes.Out.OutgoingLegs.segs,
+        legAt, Tile.Construction.Passes.Out.OutgoingLegs.chainLegAt,
+            Tile.Construction.Passes.Out.OutgoingLegs.chainOf,
+        Tile.Construction.Chain.Footprint.chain0, Tile.Construction.Chain.Footprint.chain1,
+            Tile.Construction.Chain.Footprint.chain3,
         List.getD_cons_zero, List.getD_cons_succ,
-        Tile.Construction.Chain.RetentionHome.Leg.place, Tile.Construction.Model.Scale.rot, Tile.Construction.Model.Scale.rot1,
-        Tile.Construction.Chain.Footprint.T1, Tile.Construction.Chain.Footprint.T31, Tile.Construction.Chain.Footprint.T32,
-        Tile.Construction.Chain.Footprint.T33, Tile.Construction.Chain.Footprint.yF, Tile.Construction.Model.Scale.px,
+        Tile.Construction.Chain.RetentionHome.Leg.place, Tile.Construction.Model.Scale.rot,
+            Tile.Construction.Model.Scale.rot1,
+        Tile.Construction.Chain.Footprint.T1, Tile.Construction.Chain.Footprint.T31,
+            Tile.Construction.Chain.Footprint.T32,
+        Tile.Construction.Chain.Footprint.T33, Tile.Construction.Chain.Footprint.yF,
+            Tile.Construction.Model.Scale.px,
         Fin.isValue, Nat.reduceMod, Function.iterate_succ, Function.iterate_zero,
         Function.comp_apply, id_eq] at hu hv hi hj hx hy hz
     omega
@@ -187,17 +222,24 @@ theorem cross_0_2_0 (n : ℕ) (c : ℕ) (i j : ℤ) (u v : Tile.Construction.Mod
   have hx := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.1) he
   have hy := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.2.1) he
   have hz := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.2.2) he
-  simp only [Tile.Construction.Passes.Out.OutgoingLegs.len, Tile.Construction.Passes.Out.OutgoingLegs.segs, List.length_cons,
+  simp only [Tile.Construction.Passes.Out.OutgoingLegs.len,
+      Tile.Construction.Passes.Out.OutgoingLegs.segs, List.length_cons,
     List.length_nil] at hc
   interval_cases c
   all_goals
-    simp only [TightSeg, LiftB, InBox, Tile.Construction.Transport.PieceBoxRoutes.StdBox, segAt, Tile.Construction.Passes.Out.OutgoingLegs.segs,
-        legAt, Tile.Construction.Passes.Out.OutgoingLegs.chainLegAt, Tile.Construction.Passes.Out.OutgoingLegs.chainOf,
-        Tile.Construction.Chain.Footprint.chain0, Tile.Construction.Chain.Footprint.chain1, Tile.Construction.Chain.Footprint.chain3,
+    simp only [TightSeg, LiftB, InBox, Tile.Construction.Transport.PieceBoxRoutes.StdBox, segAt,
+        Tile.Construction.Passes.Out.OutgoingLegs.segs,
+        legAt, Tile.Construction.Passes.Out.OutgoingLegs.chainLegAt,
+            Tile.Construction.Passes.Out.OutgoingLegs.chainOf,
+        Tile.Construction.Chain.Footprint.chain0, Tile.Construction.Chain.Footprint.chain1,
+            Tile.Construction.Chain.Footprint.chain3,
         List.getD_cons_zero, List.getD_cons_succ,
-        Tile.Construction.Chain.RetentionHome.Leg.place, Tile.Construction.Model.Scale.rot, Tile.Construction.Model.Scale.rot1,
-        Tile.Construction.Chain.Footprint.T1, Tile.Construction.Chain.Footprint.T31, Tile.Construction.Chain.Footprint.T32,
-        Tile.Construction.Chain.Footprint.T33, Tile.Construction.Chain.Footprint.yF, Tile.Construction.Model.Scale.px,
+        Tile.Construction.Chain.RetentionHome.Leg.place, Tile.Construction.Model.Scale.rot,
+            Tile.Construction.Model.Scale.rot1,
+        Tile.Construction.Chain.Footprint.T1, Tile.Construction.Chain.Footprint.T31,
+            Tile.Construction.Chain.Footprint.T32,
+        Tile.Construction.Chain.Footprint.T33, Tile.Construction.Chain.Footprint.yF,
+            Tile.Construction.Model.Scale.px,
         Fin.isValue, Nat.reduceMod, Function.iterate_succ, Function.iterate_zero,
         Function.comp_apply, id_eq] at hu hv hi hj hx hy hz
     omega
@@ -216,17 +258,24 @@ theorem cross_0_2_1 (n : ℕ) (c : ℕ) (i j : ℤ) (u v : Tile.Construction.Mod
   have hx := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.1) he
   have hy := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.2.1) he
   have hz := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.2.2) he
-  simp only [Tile.Construction.Passes.Out.OutgoingLegs.len, Tile.Construction.Passes.Out.OutgoingLegs.segs, List.length_cons,
+  simp only [Tile.Construction.Passes.Out.OutgoingLegs.len,
+      Tile.Construction.Passes.Out.OutgoingLegs.segs, List.length_cons,
     List.length_nil] at hc
   interval_cases c
   all_goals
-    simp only [TightSeg, LiftB, InBox, Tile.Construction.Transport.PieceBoxRoutes.StdBox, segAt, Tile.Construction.Passes.Out.OutgoingLegs.segs,
-        legAt, Tile.Construction.Passes.Out.OutgoingLegs.chainLegAt, Tile.Construction.Passes.Out.OutgoingLegs.chainOf,
-        Tile.Construction.Chain.Footprint.chain0, Tile.Construction.Chain.Footprint.chain1, Tile.Construction.Chain.Footprint.chain3,
+    simp only [TightSeg, LiftB, InBox, Tile.Construction.Transport.PieceBoxRoutes.StdBox, segAt,
+        Tile.Construction.Passes.Out.OutgoingLegs.segs,
+        legAt, Tile.Construction.Passes.Out.OutgoingLegs.chainLegAt,
+            Tile.Construction.Passes.Out.OutgoingLegs.chainOf,
+        Tile.Construction.Chain.Footprint.chain0, Tile.Construction.Chain.Footprint.chain1,
+            Tile.Construction.Chain.Footprint.chain3,
         List.getD_cons_zero, List.getD_cons_succ,
-        Tile.Construction.Chain.RetentionHome.Leg.place, Tile.Construction.Model.Scale.rot, Tile.Construction.Model.Scale.rot1,
-        Tile.Construction.Chain.Footprint.T1, Tile.Construction.Chain.Footprint.T31, Tile.Construction.Chain.Footprint.T32,
-        Tile.Construction.Chain.Footprint.T33, Tile.Construction.Chain.Footprint.yF, Tile.Construction.Model.Scale.px,
+        Tile.Construction.Chain.RetentionHome.Leg.place, Tile.Construction.Model.Scale.rot,
+            Tile.Construction.Model.Scale.rot1,
+        Tile.Construction.Chain.Footprint.T1, Tile.Construction.Chain.Footprint.T31,
+            Tile.Construction.Chain.Footprint.T32,
+        Tile.Construction.Chain.Footprint.T33, Tile.Construction.Chain.Footprint.yF,
+            Tile.Construction.Model.Scale.px,
         Fin.isValue, Nat.reduceMod, Function.iterate_succ, Function.iterate_zero,
         Function.comp_apply, id_eq] at hu hv hi hj hx hy hz
     omega
@@ -245,17 +294,24 @@ theorem cross_0_2_2 (n : ℕ) (c : ℕ) (i j : ℤ) (u v : Tile.Construction.Mod
   have hx := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.1) he
   have hy := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.2.1) he
   have hz := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.2.2) he
-  simp only [Tile.Construction.Passes.Out.OutgoingLegs.len, Tile.Construction.Passes.Out.OutgoingLegs.segs, List.length_cons,
+  simp only [Tile.Construction.Passes.Out.OutgoingLegs.len,
+      Tile.Construction.Passes.Out.OutgoingLegs.segs, List.length_cons,
     List.length_nil] at hc
   interval_cases c
   all_goals
-    simp only [TightSeg, LiftB, InBox, Tile.Construction.Transport.PieceBoxRoutes.StdBox, segAt, Tile.Construction.Passes.Out.OutgoingLegs.segs,
-        legAt, Tile.Construction.Passes.Out.OutgoingLegs.chainLegAt, Tile.Construction.Passes.Out.OutgoingLegs.chainOf,
-        Tile.Construction.Chain.Footprint.chain0, Tile.Construction.Chain.Footprint.chain1, Tile.Construction.Chain.Footprint.chain3,
+    simp only [TightSeg, LiftB, InBox, Tile.Construction.Transport.PieceBoxRoutes.StdBox, segAt,
+        Tile.Construction.Passes.Out.OutgoingLegs.segs,
+        legAt, Tile.Construction.Passes.Out.OutgoingLegs.chainLegAt,
+            Tile.Construction.Passes.Out.OutgoingLegs.chainOf,
+        Tile.Construction.Chain.Footprint.chain0, Tile.Construction.Chain.Footprint.chain1,
+            Tile.Construction.Chain.Footprint.chain3,
         List.getD_cons_zero, List.getD_cons_succ,
-        Tile.Construction.Chain.RetentionHome.Leg.place, Tile.Construction.Model.Scale.rot, Tile.Construction.Model.Scale.rot1,
-        Tile.Construction.Chain.Footprint.T1, Tile.Construction.Chain.Footprint.T31, Tile.Construction.Chain.Footprint.T32,
-        Tile.Construction.Chain.Footprint.T33, Tile.Construction.Chain.Footprint.yF, Tile.Construction.Model.Scale.px,
+        Tile.Construction.Chain.RetentionHome.Leg.place, Tile.Construction.Model.Scale.rot,
+            Tile.Construction.Model.Scale.rot1,
+        Tile.Construction.Chain.Footprint.T1, Tile.Construction.Chain.Footprint.T31,
+            Tile.Construction.Chain.Footprint.T32,
+        Tile.Construction.Chain.Footprint.T33, Tile.Construction.Chain.Footprint.yF,
+            Tile.Construction.Model.Scale.px,
         Fin.isValue, Nat.reduceMod, Function.iterate_succ, Function.iterate_zero,
         Function.comp_apply, id_eq] at hu hv hi hj hx hy hz
     omega
@@ -274,17 +330,24 @@ theorem cross_0_2_3 (n : ℕ) (c : ℕ) (i j : ℤ) (u v : Tile.Construction.Mod
   have hx := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.1) he
   have hy := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.2.1) he
   have hz := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.2.2) he
-  simp only [Tile.Construction.Passes.Out.OutgoingLegs.len, Tile.Construction.Passes.Out.OutgoingLegs.segs, List.length_cons,
+  simp only [Tile.Construction.Passes.Out.OutgoingLegs.len,
+      Tile.Construction.Passes.Out.OutgoingLegs.segs, List.length_cons,
     List.length_nil] at hc
   interval_cases c
   all_goals
-    simp only [TightSeg, LiftB, InBox, Tile.Construction.Transport.PieceBoxRoutes.StdBox, segAt, Tile.Construction.Passes.Out.OutgoingLegs.segs,
-        legAt, Tile.Construction.Passes.Out.OutgoingLegs.chainLegAt, Tile.Construction.Passes.Out.OutgoingLegs.chainOf,
-        Tile.Construction.Chain.Footprint.chain0, Tile.Construction.Chain.Footprint.chain1, Tile.Construction.Chain.Footprint.chain3,
+    simp only [TightSeg, LiftB, InBox, Tile.Construction.Transport.PieceBoxRoutes.StdBox, segAt,
+        Tile.Construction.Passes.Out.OutgoingLegs.segs,
+        legAt, Tile.Construction.Passes.Out.OutgoingLegs.chainLegAt,
+            Tile.Construction.Passes.Out.OutgoingLegs.chainOf,
+        Tile.Construction.Chain.Footprint.chain0, Tile.Construction.Chain.Footprint.chain1,
+            Tile.Construction.Chain.Footprint.chain3,
         List.getD_cons_zero, List.getD_cons_succ,
-        Tile.Construction.Chain.RetentionHome.Leg.place, Tile.Construction.Model.Scale.rot, Tile.Construction.Model.Scale.rot1,
-        Tile.Construction.Chain.Footprint.T1, Tile.Construction.Chain.Footprint.T31, Tile.Construction.Chain.Footprint.T32,
-        Tile.Construction.Chain.Footprint.T33, Tile.Construction.Chain.Footprint.yF, Tile.Construction.Model.Scale.px,
+        Tile.Construction.Chain.RetentionHome.Leg.place, Tile.Construction.Model.Scale.rot,
+            Tile.Construction.Model.Scale.rot1,
+        Tile.Construction.Chain.Footprint.T1, Tile.Construction.Chain.Footprint.T31,
+            Tile.Construction.Chain.Footprint.T32,
+        Tile.Construction.Chain.Footprint.T33, Tile.Construction.Chain.Footprint.yF,
+            Tile.Construction.Model.Scale.px,
         Fin.isValue, Nat.reduceMod, Function.iterate_succ, Function.iterate_zero,
         Function.comp_apply, id_eq] at hu hv hi hj hx hy hz
     omega
@@ -303,17 +366,24 @@ theorem cross_0_2_4 (n : ℕ) (c : ℕ) (i j : ℤ) (u v : Tile.Construction.Mod
   have hx := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.1) he
   have hy := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.2.1) he
   have hz := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.2.2) he
-  simp only [Tile.Construction.Passes.Out.OutgoingLegs.len, Tile.Construction.Passes.Out.OutgoingLegs.segs, List.length_cons,
+  simp only [Tile.Construction.Passes.Out.OutgoingLegs.len,
+      Tile.Construction.Passes.Out.OutgoingLegs.segs, List.length_cons,
     List.length_nil] at hc
   interval_cases c
   all_goals
-    simp only [TightSeg, LiftB, InBox, Tile.Construction.Transport.PieceBoxRoutes.StdBox, segAt, Tile.Construction.Passes.Out.OutgoingLegs.segs,
-        legAt, Tile.Construction.Passes.Out.OutgoingLegs.chainLegAt, Tile.Construction.Passes.Out.OutgoingLegs.chainOf,
-        Tile.Construction.Chain.Footprint.chain0, Tile.Construction.Chain.Footprint.chain1, Tile.Construction.Chain.Footprint.chain3,
+    simp only [TightSeg, LiftB, InBox, Tile.Construction.Transport.PieceBoxRoutes.StdBox, segAt,
+        Tile.Construction.Passes.Out.OutgoingLegs.segs,
+        legAt, Tile.Construction.Passes.Out.OutgoingLegs.chainLegAt,
+            Tile.Construction.Passes.Out.OutgoingLegs.chainOf,
+        Tile.Construction.Chain.Footprint.chain0, Tile.Construction.Chain.Footprint.chain1,
+            Tile.Construction.Chain.Footprint.chain3,
         List.getD_cons_zero, List.getD_cons_succ,
-        Tile.Construction.Chain.RetentionHome.Leg.place, Tile.Construction.Model.Scale.rot, Tile.Construction.Model.Scale.rot1,
-        Tile.Construction.Chain.Footprint.T1, Tile.Construction.Chain.Footprint.T31, Tile.Construction.Chain.Footprint.T32,
-        Tile.Construction.Chain.Footprint.T33, Tile.Construction.Chain.Footprint.yF, Tile.Construction.Model.Scale.px,
+        Tile.Construction.Chain.RetentionHome.Leg.place, Tile.Construction.Model.Scale.rot,
+            Tile.Construction.Model.Scale.rot1,
+        Tile.Construction.Chain.Footprint.T1, Tile.Construction.Chain.Footprint.T31,
+            Tile.Construction.Chain.Footprint.T32,
+        Tile.Construction.Chain.Footprint.T33, Tile.Construction.Chain.Footprint.yF,
+            Tile.Construction.Model.Scale.px,
         Fin.isValue, Nat.reduceMod, Function.iterate_succ, Function.iterate_zero,
         Function.comp_apply, id_eq] at hu hv hi hj hx hy hz
     omega
@@ -332,17 +402,24 @@ theorem cross_1_2_0 (n : ℕ) (c : ℕ) (i j : ℤ) (u v : Tile.Construction.Mod
   have hx := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.1) he
   have hy := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.2.1) he
   have hz := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.2.2) he
-  simp only [Tile.Construction.Passes.Out.OutgoingLegs.len, Tile.Construction.Passes.Out.OutgoingLegs.segs, List.length_cons,
+  simp only [Tile.Construction.Passes.Out.OutgoingLegs.len,
+      Tile.Construction.Passes.Out.OutgoingLegs.segs, List.length_cons,
     List.length_nil] at hc
   interval_cases c
   all_goals
-    simp only [TightSeg, LiftB, InBox, Tile.Construction.Transport.PieceBoxRoutes.StdBox, segAt, Tile.Construction.Passes.Out.OutgoingLegs.segs,
-        legAt, Tile.Construction.Passes.Out.OutgoingLegs.chainLegAt, Tile.Construction.Passes.Out.OutgoingLegs.chainOf,
-        Tile.Construction.Chain.Footprint.chain0, Tile.Construction.Chain.Footprint.chain1, Tile.Construction.Chain.Footprint.chain3,
+    simp only [TightSeg, LiftB, InBox, Tile.Construction.Transport.PieceBoxRoutes.StdBox, segAt,
+        Tile.Construction.Passes.Out.OutgoingLegs.segs,
+        legAt, Tile.Construction.Passes.Out.OutgoingLegs.chainLegAt,
+            Tile.Construction.Passes.Out.OutgoingLegs.chainOf,
+        Tile.Construction.Chain.Footprint.chain0, Tile.Construction.Chain.Footprint.chain1,
+            Tile.Construction.Chain.Footprint.chain3,
         List.getD_cons_zero, List.getD_cons_succ,
-        Tile.Construction.Chain.RetentionHome.Leg.place, Tile.Construction.Model.Scale.rot, Tile.Construction.Model.Scale.rot1,
-        Tile.Construction.Chain.Footprint.T1, Tile.Construction.Chain.Footprint.T31, Tile.Construction.Chain.Footprint.T32,
-        Tile.Construction.Chain.Footprint.T33, Tile.Construction.Chain.Footprint.yF, Tile.Construction.Model.Scale.px,
+        Tile.Construction.Chain.RetentionHome.Leg.place, Tile.Construction.Model.Scale.rot,
+            Tile.Construction.Model.Scale.rot1,
+        Tile.Construction.Chain.Footprint.T1, Tile.Construction.Chain.Footprint.T31,
+            Tile.Construction.Chain.Footprint.T32,
+        Tile.Construction.Chain.Footprint.T33, Tile.Construction.Chain.Footprint.yF,
+            Tile.Construction.Model.Scale.px,
         Fin.isValue, Nat.reduceMod, Function.iterate_succ, Function.iterate_zero,
         Function.comp_apply, id_eq] at hu hv hi hj hx hy hz
     omega
@@ -361,17 +438,24 @@ theorem cross_1_2_1 (n : ℕ) (c : ℕ) (i j : ℤ) (u v : Tile.Construction.Mod
   have hx := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.1) he
   have hy := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.2.1) he
   have hz := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.2.2) he
-  simp only [Tile.Construction.Passes.Out.OutgoingLegs.len, Tile.Construction.Passes.Out.OutgoingLegs.segs, List.length_cons,
+  simp only [Tile.Construction.Passes.Out.OutgoingLegs.len,
+      Tile.Construction.Passes.Out.OutgoingLegs.segs, List.length_cons,
     List.length_nil] at hc
   interval_cases c
   all_goals
-    simp only [TightSeg, LiftB, InBox, Tile.Construction.Transport.PieceBoxRoutes.StdBox, segAt, Tile.Construction.Passes.Out.OutgoingLegs.segs,
-        legAt, Tile.Construction.Passes.Out.OutgoingLegs.chainLegAt, Tile.Construction.Passes.Out.OutgoingLegs.chainOf,
-        Tile.Construction.Chain.Footprint.chain0, Tile.Construction.Chain.Footprint.chain1, Tile.Construction.Chain.Footprint.chain3,
+    simp only [TightSeg, LiftB, InBox, Tile.Construction.Transport.PieceBoxRoutes.StdBox, segAt,
+        Tile.Construction.Passes.Out.OutgoingLegs.segs,
+        legAt, Tile.Construction.Passes.Out.OutgoingLegs.chainLegAt,
+            Tile.Construction.Passes.Out.OutgoingLegs.chainOf,
+        Tile.Construction.Chain.Footprint.chain0, Tile.Construction.Chain.Footprint.chain1,
+            Tile.Construction.Chain.Footprint.chain3,
         List.getD_cons_zero, List.getD_cons_succ,
-        Tile.Construction.Chain.RetentionHome.Leg.place, Tile.Construction.Model.Scale.rot, Tile.Construction.Model.Scale.rot1,
-        Tile.Construction.Chain.Footprint.T1, Tile.Construction.Chain.Footprint.T31, Tile.Construction.Chain.Footprint.T32,
-        Tile.Construction.Chain.Footprint.T33, Tile.Construction.Chain.Footprint.yF, Tile.Construction.Model.Scale.px,
+        Tile.Construction.Chain.RetentionHome.Leg.place, Tile.Construction.Model.Scale.rot,
+            Tile.Construction.Model.Scale.rot1,
+        Tile.Construction.Chain.Footprint.T1, Tile.Construction.Chain.Footprint.T31,
+            Tile.Construction.Chain.Footprint.T32,
+        Tile.Construction.Chain.Footprint.T33, Tile.Construction.Chain.Footprint.yF,
+            Tile.Construction.Model.Scale.px,
         Fin.isValue, Nat.reduceMod, Function.iterate_succ, Function.iterate_zero,
         Function.comp_apply, id_eq] at hu hv hi hj hx hy hz
     omega
@@ -390,17 +474,24 @@ theorem cross_1_2_2 (n : ℕ) (c : ℕ) (i j : ℤ) (u v : Tile.Construction.Mod
   have hx := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.1) he
   have hy := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.2.1) he
   have hz := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.2.2) he
-  simp only [Tile.Construction.Passes.Out.OutgoingLegs.len, Tile.Construction.Passes.Out.OutgoingLegs.segs, List.length_cons,
+  simp only [Tile.Construction.Passes.Out.OutgoingLegs.len,
+      Tile.Construction.Passes.Out.OutgoingLegs.segs, List.length_cons,
     List.length_nil] at hc
   interval_cases c
   all_goals
-    simp only [TightSeg, LiftB, InBox, Tile.Construction.Transport.PieceBoxRoutes.StdBox, segAt, Tile.Construction.Passes.Out.OutgoingLegs.segs,
-        legAt, Tile.Construction.Passes.Out.OutgoingLegs.chainLegAt, Tile.Construction.Passes.Out.OutgoingLegs.chainOf,
-        Tile.Construction.Chain.Footprint.chain0, Tile.Construction.Chain.Footprint.chain1, Tile.Construction.Chain.Footprint.chain3,
+    simp only [TightSeg, LiftB, InBox, Tile.Construction.Transport.PieceBoxRoutes.StdBox, segAt,
+        Tile.Construction.Passes.Out.OutgoingLegs.segs,
+        legAt, Tile.Construction.Passes.Out.OutgoingLegs.chainLegAt,
+            Tile.Construction.Passes.Out.OutgoingLegs.chainOf,
+        Tile.Construction.Chain.Footprint.chain0, Tile.Construction.Chain.Footprint.chain1,
+            Tile.Construction.Chain.Footprint.chain3,
         List.getD_cons_zero, List.getD_cons_succ,
-        Tile.Construction.Chain.RetentionHome.Leg.place, Tile.Construction.Model.Scale.rot, Tile.Construction.Model.Scale.rot1,
-        Tile.Construction.Chain.Footprint.T1, Tile.Construction.Chain.Footprint.T31, Tile.Construction.Chain.Footprint.T32,
-        Tile.Construction.Chain.Footprint.T33, Tile.Construction.Chain.Footprint.yF, Tile.Construction.Model.Scale.px,
+        Tile.Construction.Chain.RetentionHome.Leg.place, Tile.Construction.Model.Scale.rot,
+            Tile.Construction.Model.Scale.rot1,
+        Tile.Construction.Chain.Footprint.T1, Tile.Construction.Chain.Footprint.T31,
+            Tile.Construction.Chain.Footprint.T32,
+        Tile.Construction.Chain.Footprint.T33, Tile.Construction.Chain.Footprint.yF,
+            Tile.Construction.Model.Scale.px,
         Fin.isValue, Nat.reduceMod, Function.iterate_succ, Function.iterate_zero,
         Function.comp_apply, id_eq] at hu hv hi hj hx hy hz
     omega
@@ -419,17 +510,24 @@ theorem cross_1_2_3 (n : ℕ) (c : ℕ) (i j : ℤ) (u v : Tile.Construction.Mod
   have hx := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.1) he
   have hy := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.2.1) he
   have hz := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.2.2) he
-  simp only [Tile.Construction.Passes.Out.OutgoingLegs.len, Tile.Construction.Passes.Out.OutgoingLegs.segs, List.length_cons,
+  simp only [Tile.Construction.Passes.Out.OutgoingLegs.len,
+      Tile.Construction.Passes.Out.OutgoingLegs.segs, List.length_cons,
     List.length_nil] at hc
   interval_cases c
   all_goals
-    simp only [TightSeg, LiftB, InBox, Tile.Construction.Transport.PieceBoxRoutes.StdBox, segAt, Tile.Construction.Passes.Out.OutgoingLegs.segs,
-        legAt, Tile.Construction.Passes.Out.OutgoingLegs.chainLegAt, Tile.Construction.Passes.Out.OutgoingLegs.chainOf,
-        Tile.Construction.Chain.Footprint.chain0, Tile.Construction.Chain.Footprint.chain1, Tile.Construction.Chain.Footprint.chain3,
+    simp only [TightSeg, LiftB, InBox, Tile.Construction.Transport.PieceBoxRoutes.StdBox, segAt,
+        Tile.Construction.Passes.Out.OutgoingLegs.segs,
+        legAt, Tile.Construction.Passes.Out.OutgoingLegs.chainLegAt,
+            Tile.Construction.Passes.Out.OutgoingLegs.chainOf,
+        Tile.Construction.Chain.Footprint.chain0, Tile.Construction.Chain.Footprint.chain1,
+            Tile.Construction.Chain.Footprint.chain3,
         List.getD_cons_zero, List.getD_cons_succ,
-        Tile.Construction.Chain.RetentionHome.Leg.place, Tile.Construction.Model.Scale.rot, Tile.Construction.Model.Scale.rot1,
-        Tile.Construction.Chain.Footprint.T1, Tile.Construction.Chain.Footprint.T31, Tile.Construction.Chain.Footprint.T32,
-        Tile.Construction.Chain.Footprint.T33, Tile.Construction.Chain.Footprint.yF, Tile.Construction.Model.Scale.px,
+        Tile.Construction.Chain.RetentionHome.Leg.place, Tile.Construction.Model.Scale.rot,
+            Tile.Construction.Model.Scale.rot1,
+        Tile.Construction.Chain.Footprint.T1, Tile.Construction.Chain.Footprint.T31,
+            Tile.Construction.Chain.Footprint.T32,
+        Tile.Construction.Chain.Footprint.T33, Tile.Construction.Chain.Footprint.yF,
+            Tile.Construction.Model.Scale.px,
         Fin.isValue, Nat.reduceMod, Function.iterate_succ, Function.iterate_zero,
         Function.comp_apply, id_eq] at hu hv hi hj hx hy hz
     omega
@@ -448,17 +546,24 @@ theorem cross_1_2_4 (n : ℕ) (c : ℕ) (i j : ℤ) (u v : Tile.Construction.Mod
   have hx := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.1) he
   have hy := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.2.1) he
   have hz := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.2.2) he
-  simp only [Tile.Construction.Passes.Out.OutgoingLegs.len, Tile.Construction.Passes.Out.OutgoingLegs.segs, List.length_cons,
+  simp only [Tile.Construction.Passes.Out.OutgoingLegs.len,
+      Tile.Construction.Passes.Out.OutgoingLegs.segs, List.length_cons,
     List.length_nil] at hc
   interval_cases c
   all_goals
-    simp only [TightSeg, LiftB, InBox, Tile.Construction.Transport.PieceBoxRoutes.StdBox, segAt, Tile.Construction.Passes.Out.OutgoingLegs.segs,
-        legAt, Tile.Construction.Passes.Out.OutgoingLegs.chainLegAt, Tile.Construction.Passes.Out.OutgoingLegs.chainOf,
-        Tile.Construction.Chain.Footprint.chain0, Tile.Construction.Chain.Footprint.chain1, Tile.Construction.Chain.Footprint.chain3,
+    simp only [TightSeg, LiftB, InBox, Tile.Construction.Transport.PieceBoxRoutes.StdBox, segAt,
+        Tile.Construction.Passes.Out.OutgoingLegs.segs,
+        legAt, Tile.Construction.Passes.Out.OutgoingLegs.chainLegAt,
+            Tile.Construction.Passes.Out.OutgoingLegs.chainOf,
+        Tile.Construction.Chain.Footprint.chain0, Tile.Construction.Chain.Footprint.chain1,
+            Tile.Construction.Chain.Footprint.chain3,
         List.getD_cons_zero, List.getD_cons_succ,
-        Tile.Construction.Chain.RetentionHome.Leg.place, Tile.Construction.Model.Scale.rot, Tile.Construction.Model.Scale.rot1,
-        Tile.Construction.Chain.Footprint.T1, Tile.Construction.Chain.Footprint.T31, Tile.Construction.Chain.Footprint.T32,
-        Tile.Construction.Chain.Footprint.T33, Tile.Construction.Chain.Footprint.yF, Tile.Construction.Model.Scale.px,
+        Tile.Construction.Chain.RetentionHome.Leg.place, Tile.Construction.Model.Scale.rot,
+            Tile.Construction.Model.Scale.rot1,
+        Tile.Construction.Chain.Footprint.T1, Tile.Construction.Chain.Footprint.T31,
+            Tile.Construction.Chain.Footprint.T32,
+        Tile.Construction.Chain.Footprint.T33, Tile.Construction.Chain.Footprint.yF,
+            Tile.Construction.Model.Scale.px,
         Fin.isValue, Nat.reduceMod, Function.iterate_succ, Function.iterate_zero,
         Function.comp_apply, id_eq] at hu hv hi hj hx hy hz
     omega
@@ -477,17 +582,24 @@ theorem cross_1_2_5 (n : ℕ) (c : ℕ) (i j : ℤ) (u v : Tile.Construction.Mod
   have hx := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.1) he
   have hy := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.2.1) he
   have hz := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.2.2) he
-  simp only [Tile.Construction.Passes.Out.OutgoingLegs.len, Tile.Construction.Passes.Out.OutgoingLegs.segs, List.length_cons,
+  simp only [Tile.Construction.Passes.Out.OutgoingLegs.len,
+      Tile.Construction.Passes.Out.OutgoingLegs.segs, List.length_cons,
     List.length_nil] at hc
   interval_cases c
   all_goals
-    simp only [TightSeg, LiftB, InBox, Tile.Construction.Transport.PieceBoxRoutes.StdBox, segAt, Tile.Construction.Passes.Out.OutgoingLegs.segs,
-        legAt, Tile.Construction.Passes.Out.OutgoingLegs.chainLegAt, Tile.Construction.Passes.Out.OutgoingLegs.chainOf,
-        Tile.Construction.Chain.Footprint.chain0, Tile.Construction.Chain.Footprint.chain1, Tile.Construction.Chain.Footprint.chain3,
+    simp only [TightSeg, LiftB, InBox, Tile.Construction.Transport.PieceBoxRoutes.StdBox, segAt,
+        Tile.Construction.Passes.Out.OutgoingLegs.segs,
+        legAt, Tile.Construction.Passes.Out.OutgoingLegs.chainLegAt,
+            Tile.Construction.Passes.Out.OutgoingLegs.chainOf,
+        Tile.Construction.Chain.Footprint.chain0, Tile.Construction.Chain.Footprint.chain1,
+            Tile.Construction.Chain.Footprint.chain3,
         List.getD_cons_zero, List.getD_cons_succ,
-        Tile.Construction.Chain.RetentionHome.Leg.place, Tile.Construction.Model.Scale.rot, Tile.Construction.Model.Scale.rot1,
-        Tile.Construction.Chain.Footprint.T1, Tile.Construction.Chain.Footprint.T31, Tile.Construction.Chain.Footprint.T32,
-        Tile.Construction.Chain.Footprint.T33, Tile.Construction.Chain.Footprint.yF, Tile.Construction.Model.Scale.px,
+        Tile.Construction.Chain.RetentionHome.Leg.place, Tile.Construction.Model.Scale.rot,
+            Tile.Construction.Model.Scale.rot1,
+        Tile.Construction.Chain.Footprint.T1, Tile.Construction.Chain.Footprint.T31,
+            Tile.Construction.Chain.Footprint.T32,
+        Tile.Construction.Chain.Footprint.T33, Tile.Construction.Chain.Footprint.yF,
+            Tile.Construction.Model.Scale.px,
         Fin.isValue, Nat.reduceMod, Function.iterate_succ, Function.iterate_zero,
         Function.comp_apply, id_eq] at hu hv hi hj hx hy hz
     omega
@@ -506,17 +618,24 @@ theorem cross_1_2_6 (n : ℕ) (c : ℕ) (i j : ℤ) (u v : Tile.Construction.Mod
   have hx := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.1) he
   have hy := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.2.1) he
   have hz := congrArg (fun q : Tile.Construction.Model.Scale.Pt => q.2.2) he
-  simp only [Tile.Construction.Passes.Out.OutgoingLegs.len, Tile.Construction.Passes.Out.OutgoingLegs.segs, List.length_cons,
+  simp only [Tile.Construction.Passes.Out.OutgoingLegs.len,
+      Tile.Construction.Passes.Out.OutgoingLegs.segs, List.length_cons,
     List.length_nil] at hc
   interval_cases c
   all_goals
-    simp only [TightSeg, LiftB, InBox, Tile.Construction.Transport.PieceBoxRoutes.StdBox, segAt, Tile.Construction.Passes.Out.OutgoingLegs.segs,
-        legAt, Tile.Construction.Passes.Out.OutgoingLegs.chainLegAt, Tile.Construction.Passes.Out.OutgoingLegs.chainOf,
-        Tile.Construction.Chain.Footprint.chain0, Tile.Construction.Chain.Footprint.chain1, Tile.Construction.Chain.Footprint.chain3,
+    simp only [TightSeg, LiftB, InBox, Tile.Construction.Transport.PieceBoxRoutes.StdBox, segAt,
+        Tile.Construction.Passes.Out.OutgoingLegs.segs,
+        legAt, Tile.Construction.Passes.Out.OutgoingLegs.chainLegAt,
+            Tile.Construction.Passes.Out.OutgoingLegs.chainOf,
+        Tile.Construction.Chain.Footprint.chain0, Tile.Construction.Chain.Footprint.chain1,
+            Tile.Construction.Chain.Footprint.chain3,
         List.getD_cons_zero, List.getD_cons_succ,
-        Tile.Construction.Chain.RetentionHome.Leg.place, Tile.Construction.Model.Scale.rot, Tile.Construction.Model.Scale.rot1,
-        Tile.Construction.Chain.Footprint.T1, Tile.Construction.Chain.Footprint.T31, Tile.Construction.Chain.Footprint.T32,
-        Tile.Construction.Chain.Footprint.T33, Tile.Construction.Chain.Footprint.yF, Tile.Construction.Model.Scale.px,
+        Tile.Construction.Chain.RetentionHome.Leg.place, Tile.Construction.Model.Scale.rot,
+            Tile.Construction.Model.Scale.rot1,
+        Tile.Construction.Chain.Footprint.T1, Tile.Construction.Chain.Footprint.T31,
+            Tile.Construction.Chain.Footprint.T32,
+        Tile.Construction.Chain.Footprint.T33, Tile.Construction.Chain.Footprint.yF,
+            Tile.Construction.Model.Scale.px,
         Fin.isValue, Nat.reduceMod, Function.iterate_succ, Function.iterate_zero,
         Function.comp_apply, id_eq] at hu hv hi hj hx hy hz
     omega
@@ -524,13 +643,15 @@ theorem cross_1_2_6 (n : ℕ) (c : ℕ) (i j : ℤ) (u v : Tile.Construction.Mod
 /-! ## 2. Bay pairs -/
 
 theorem cross_0_1 (n : ℕ) (a c : ℕ) (i j : ℤ) (u v : Tile.Construction.Model.Scale.Pt)
-    (ha : a < Tile.Construction.Passes.Out.OutgoingLegs.len (0 : Fin 3)) (hc : c < Tile.Construction.Passes.Out.OutgoingLegs.len (1 : Fin 3))
+    (ha : a < Tile.Construction.Passes.Out.OutgoingLegs.len (0 : Fin 3))
+        (hc : c < Tile.Construction.Passes.Out.OutgoingLegs.len (1 : Fin 3))
     (hi0 : 0 ≤ i) (hi : i ≤ (legAt n (0 : Fin 3) a).hi)
     (hj0 : 0 ≤ j) (hj : j ≤ (legAt n (1 : Fin 3) c).hi)
     (hu : TightSeg (Tile.Construction.Chain.RetentionHome.Lz n) (segAt (0 : Fin 3) a) u)
     (hv : TightSeg (Tile.Construction.Chain.RetentionHome.Lz n) (segAt (1 : Fin 3) c) v) :
     (legAt n (0 : Fin 3) a).place i u ≠ (legAt n (1 : Fin 3) c).place j v := by
-  simp only [Tile.Construction.Passes.Out.OutgoingLegs.len, Tile.Construction.Passes.Out.OutgoingLegs.segs, List.length_cons,
+  simp only [Tile.Construction.Passes.Out.OutgoingLegs.len,
+      Tile.Construction.Passes.Out.OutgoingLegs.segs, List.length_cons,
     List.length_nil] at ha
   interval_cases a
   · exact cross_0_1_0 n c i j u v hc hi0 hi hj0 hj hu hv
@@ -540,13 +661,15 @@ theorem cross_0_1 (n : ℕ) (a c : ℕ) (i j : ℤ) (u v : Tile.Construction.Mod
   · exact cross_0_1_4 n c i j u v hc hi0 hi hj0 hj hu hv
 
 theorem cross_0_2 (n : ℕ) (a c : ℕ) (i j : ℤ) (u v : Tile.Construction.Model.Scale.Pt)
-    (ha : a < Tile.Construction.Passes.Out.OutgoingLegs.len (0 : Fin 3)) (hc : c < Tile.Construction.Passes.Out.OutgoingLegs.len (2 : Fin 3))
+    (ha : a < Tile.Construction.Passes.Out.OutgoingLegs.len (0 : Fin 3))
+        (hc : c < Tile.Construction.Passes.Out.OutgoingLegs.len (2 : Fin 3))
     (hi0 : 0 ≤ i) (hi : i ≤ (legAt n (0 : Fin 3) a).hi)
     (hj0 : 0 ≤ j) (hj : j ≤ (legAt n (2 : Fin 3) c).hi)
     (hu : TightSeg (Tile.Construction.Chain.RetentionHome.Lz n) (segAt (0 : Fin 3) a) u)
     (hv : TightSeg (Tile.Construction.Chain.RetentionHome.Lz n) (segAt (2 : Fin 3) c) v) :
     (legAt n (0 : Fin 3) a).place i u ≠ (legAt n (2 : Fin 3) c).place j v := by
-  simp only [Tile.Construction.Passes.Out.OutgoingLegs.len, Tile.Construction.Passes.Out.OutgoingLegs.segs, List.length_cons,
+  simp only [Tile.Construction.Passes.Out.OutgoingLegs.len,
+      Tile.Construction.Passes.Out.OutgoingLegs.segs, List.length_cons,
     List.length_nil] at ha
   interval_cases a
   · exact cross_0_2_0 n c i j u v hc hi0 hi hj0 hj hu hv
@@ -556,13 +679,15 @@ theorem cross_0_2 (n : ℕ) (a c : ℕ) (i j : ℤ) (u v : Tile.Construction.Mod
   · exact cross_0_2_4 n c i j u v hc hi0 hi hj0 hj hu hv
 
 theorem cross_1_2 (n : ℕ) (a c : ℕ) (i j : ℤ) (u v : Tile.Construction.Model.Scale.Pt)
-    (ha : a < Tile.Construction.Passes.Out.OutgoingLegs.len (1 : Fin 3)) (hc : c < Tile.Construction.Passes.Out.OutgoingLegs.len (2 : Fin 3))
+    (ha : a < Tile.Construction.Passes.Out.OutgoingLegs.len (1 : Fin 3))
+        (hc : c < Tile.Construction.Passes.Out.OutgoingLegs.len (2 : Fin 3))
     (hi0 : 0 ≤ i) (hi : i ≤ (legAt n (1 : Fin 3) a).hi)
     (hj0 : 0 ≤ j) (hj : j ≤ (legAt n (2 : Fin 3) c).hi)
     (hu : TightSeg (Tile.Construction.Chain.RetentionHome.Lz n) (segAt (1 : Fin 3) a) u)
     (hv : TightSeg (Tile.Construction.Chain.RetentionHome.Lz n) (segAt (2 : Fin 3) c) v) :
     (legAt n (1 : Fin 3) a).place i u ≠ (legAt n (2 : Fin 3) c).place j v := by
-  simp only [Tile.Construction.Passes.Out.OutgoingLegs.len, Tile.Construction.Passes.Out.OutgoingLegs.segs, List.length_cons,
+  simp only [Tile.Construction.Passes.Out.OutgoingLegs.len,
+      Tile.Construction.Passes.Out.OutgoingLegs.segs, List.length_cons,
     List.length_nil] at ha
   interval_cases a
   · exact cross_1_2_0 n c i j u v hc hi0 hi hj0 hj hu hv
@@ -575,7 +700,8 @@ theorem cross_1_2 (n : ℕ) (a c : ℕ) (i j : ℤ) (u v : Tile.Construction.Mod
 
 /-- **Legs of different bays are apart**, for tight source cells. -/
 theorem cross_ne (n : ℕ) (b b' : Fin 3) (hb : b ≠ b') (a c : ℕ)
-    (ha : a < Tile.Construction.Passes.Out.OutgoingLegs.len b) (hc : c < Tile.Construction.Passes.Out.OutgoingLegs.len b') (i j : ℤ)
+    (ha : a < Tile.Construction.Passes.Out.OutgoingLegs.len b)
+        (hc : c < Tile.Construction.Passes.Out.OutgoingLegs.len b') (i j : ℤ)
     (u v : Tile.Construction.Model.Scale.Pt) (hi0 : 0 ≤ i) (hi : i ≤ (legAt n b a).hi)
     (hj0 : 0 ≤ j) (hj : j ≤ (legAt n b' c).hi)
     (hu : TightSeg (Tile.Construction.Chain.RetentionHome.Lz n) (segAt b a) u)
@@ -605,10 +731,13 @@ theorem at_cross_ne {n : ℕ} {ρ ρ' : Root} {b b' : Fin 3} {s s' idx i idx' j 
   have hB' := Tile.Construction.Passes.Out.OutgoingSamePath.at_s hs.symm hB
   have hta := (Tile.Construction.Arm.TightLeg.at_source_tight hA ha).2
   have htb := (Tile.Construction.Arm.TightLeg.at_source_tight hB' hq).2
-  rw [Tile.Construction.Arm.Consistent.at_frame_eq hA, Tile.Construction.Arm.Consistent.at_frame_eq hB'] at he
+  rw [Tile.Construction.Arm.Consistent.at_frame_eq hA,
+      Tile.Construction.Arm.Consistent.at_frame_eq hB'] at he
   unfold fr at he
-  rw [hsend, Tile.Construction.Passes.Out.OutgoingFrames.legFrame_place, Tile.Construction.Passes.Out.OutgoingFrames.legFrame_place] at he
-  have hl := Tile.Construction.Arm.Consistent.rot_injective s (Tile.Construction.Passes.Out.WindowGate.place_inj he)
+  rw [hsend, Tile.Construction.Passes.Out.OutgoingFrames.legFrame_place,
+      Tile.Construction.Passes.Out.OutgoingFrames.legFrame_place] at he
+  have hl := Tile.Construction.Arm.Consistent.rot_injective s
+      (Tile.Construction.Passes.Out.WindowGate.place_inj he)
   exact cross_ne n b b' hb idx idx' hA.1 hB.1 (i : ℤ) (j : ℤ) _ _ (Nat.cast_nonneg _)
     (Tile.Construction.Arm.Consistent.at_pass_le_hi hA) (Nat.cast_nonneg _)
     (Tile.Construction.Arm.Consistent.at_pass_le_hi hB') hta htb hl
@@ -617,7 +746,8 @@ variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.
 
 /-- **P9.** Outgoing occurrences of two roots with the same sender and quarter turn, on
 different bays, sit at different positions. -/
-theorem o_cross_ne {ρ ρ' : Root} {b b' : Fin 3} {z z' : Tile.Construction.Passes.Out.OutgoingSource.Occurrence}
+theorem o_cross_ne {ρ ρ' : Root} {b b' : Fin 3}
+    {z z' : Tile.Construction.Passes.Out.OutgoingSource.Occurrence}
     (hO : Tile.Construction.Passes.Out.OutgoingEnvelope.O_at code hcode hseed ρ b z)
     (hO' : Tile.Construction.Passes.Out.OutgoingEnvelope.O_at code hcode hseed ρ' b' z')
     (hsend : ρ'.word.sender = ρ.word.sender) (hturn : ρ'.frame.turn = ρ.frame.turn)

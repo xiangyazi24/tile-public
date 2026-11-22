@@ -12,8 +12,8 @@ import Tile.MRW20.ResetClaimR
 On the fixture of `InductionExamples` (`stateG`: `(u, m, v) = (1, 2, 4)`, extremal contact
 `extG = (1, 1, 4)`, `w = (2, 1)`) the Claim-R pattern holds with condition L and `¬Ẽ1`
 (`P₃ + 2·w = P₉`), so every premise of `ClaimRContinue` is met.  The second extremal contact
-over `[1, 4]` is `(a₂, t₂, b₂) = (3, 2, 9)` (the source analysis §4.2), and the second partial state is built
-at `b₂ = 9 > v = 4` (the source analysis §4.2, `f₂` with level `3` and cutoff `−8`).
+over `[1, 4]` is `(a₂, t₂, b₂) = (3, 2, 9)` (the source analysis §4.2), and the second partial state
+is built at `b₂ = 9 > v = 4` (the source analysis §4.2, `f₂` with level `3` and cutoff `−8`).
 -/
 
 namespace Tile

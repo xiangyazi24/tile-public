@@ -10,15 +10,17 @@ import Tile.Construction.Race.Labels
 /-!
 # Only the four ORIGIN families carry an ORIGIN-tagged label, in the whole U* stock
 
-`Tile.Construction.Family.OriginE` tags every native face of the probe/race and RET/CD′ products with the literal
-`WRITER_ORIGIN_E:`; the seal and the four gates carry it on one face each.  This module shows
-that **no other tile of U\*** (`Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock`) carries a label
-in that namespace (`WNs`), on any face (`origin_owner`).
+`Tile.Construction.Family.OriginE` tags every native face of the probe/race and RET/CD′ products
+with the literal `WRITER_ORIGIN_E:`; the seal and the four gates carry it on one face each.  This
+module shows that **no other tile of U\***
+(`Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock`) carries a label in that
+namespace (`WNs`), on any face (`origin_owner`).
 
 * **Catalogue families** (`foreign_free`).  The seventeen non-ORIGIN families of the v7g
-  inventory: fourteen by their literal stem grammars (`OwnedFam*`, `Tile.Construction.Family.ProbeTailOwnForeign`;
-  each stem separates from `WRITER_ORIGIN_E:` by a literal comparison), `.f` by the rooted walk
-  `Tile.Construction.Family.FRoot.f_free_of` (six coarse roots), `.q6e` by the structural source stems
+  inventory: fourteen by their literal stem grammars (`OwnedFam*`,
+  `Tile.Construction.Family.ProbeTailOwnForeign`; each stem separates from `WRITER_ORIGIN_E:` by a
+  literal comparison), `.f` by the rooted walk `Tile.Construction.Family.FRoot.f_free_of` (six
+  coarse roots), `.q6e` by the structural source stems
   (`Tile.Construction.Prefix.EvenSourceLabels.family_stem`), `.z10b` by the first-character walk
   `Tile.Construction.Origin.FrameZero.z10b_wfree`.
 * **U\* → U0** (`star_mem_U0`).  U\* = ((U0 \ D6) ∪ S6 \ E) ∪ N; an ORIGIN label has `W` at
@@ -71,7 +73,8 @@ private theorem race55Stems_sep : ∀ p ∈ race55Stems, Sep p W := by decide
 theorem fRoots_sep : ∀ p ∈ Tile.Construction.Family.FRoot.fRoots, Sep p W := by decide
 
 /-- The literal stems of the structural Q6E source separate from the ORIGIN tag. -/
-theorem q6eStems_sep : ∀ p ∈ Tile.Construction.Prefix.EvenSourceLabels.stemsC, Sep (String.ofList p) W := by decide
+theorem q6eStems_sep : ∀ p ∈ Tile.Construction.Prefix.EvenSourceLabels.stemsC,
+    Sep (String.ofList p) W := by decide
 
 /-- The four ORIGIN catalogue families. -/
 def Origin : Fam → Prop
@@ -118,9 +121,12 @@ theorem foreign_free (k : Fam) (hk : ¬ Origin k) : Free WNs (Inv.family k) := b
 
 section Star
 
-attribute [local irreducible] Tile.Construction.Labels.Inventory.r5Inventory Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+attribute [local irreducible] Tile.Construction.Labels.Inventory.r5Inventory
+    Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
 attribute [local irreducible] E N starInventory
 
 theorem prefix_char {p l : String} (h : p.toList <+: l.toList) (n : Nat) (c : Char)
@@ -137,7 +143,8 @@ theorem wNs_chars {l : String} (h : WNs l) :
   exact ⟨prefix_char hpre 0 'W' (by decide), prefix_char hpre 7 'O' (by decide)⟩
 
 /-- An ORIGIN label is not a fresh-deposit or seam-fork label. -/
-theorem not_foreignHead {l : String} (h : WNs l) : ¬ Tile.Construction.Race.Labels.ForeignHead l := by
+theorem not_foreignHead {l : String} (h : WNs l) : ¬ Tile.Construction.Race.Labels.ForeignHead
+    l := by
   obtain ⟨h0, h7⟩ := wNs_chars h
   rintro (h' | h' | h' | ⟨h', -⟩)
   · rw [h0] at h'; exact absurd (Option.some.inj h') (by decide)
@@ -153,7 +160,8 @@ theorem star_mem_U0 (B : PhysicalTile 3 String) (hB : B ∈ starInventory.stock)
     (fun u hu he => not_foreignHead hL (Tile.Construction.Race.Labels.N_foreign u hu e L he))
     (Tile.Construction.Family.Inventory.mem_fibre.mpr ⟨hB, hBe⟩)
   obtain ⟨hs, hface⟩ := Tile.Construction.Family.Inventory.mem_fibre.mp hseam
-  rcases (Tile.Construction.FrameZero.ApexSeamRepair.mem_r5InventorySeam_stock_iff B).mp hs with ⟨h0, -⟩ | ⟨j, p, -, rfl⟩
+  rcases (Tile.Construction.FrameZero.ApexSeamRepair.mem_r5InventorySeam_stock_iff B).mp hs with
+      ⟨h0, -⟩ | ⟨j, p, -, rfl⟩
   · exact h0
   · exfalso
     have hl := Tile.Construction.Race.Labels.seamFork_foreign j p e L (by rw [hface]; simp)
@@ -170,22 +178,27 @@ attribute [local irreducible] E N starInventory Tile.Construction.Family.Invento
 or RET/CD′ tile of some frame, the seal of some frame, or the gate of some frame. -/
 theorem origin_owner (B : PhysicalTile 3 String) (hB : B ∈ starInventory.stock)
     (e : Direction 3) (L : String) (hBe : B e = some L) (hL : WNs L) :
-    ∃ j : Fin 4, B ∈ (Tile.Construction.Family.OriginE.probeRace j).stock ∨ B ∈ (Tile.Construction.Family.OriginE.retCd j).stock ∨
-      B = Tile.Construction.Family.OriginE.rotate j Tile.Construction.Family.OriginE.seal0 ∨ B = Tile.Construction.Family.OriginE.gateTile j := by
-  obtain ⟨k, i, rfl⟩ := Tile.Construction.Family.Inventory.mem_stock_iff_gen.mp (star_mem_U0 _ hB e L hBe hL)
+    ∃ j : Fin 4, B ∈ (Tile.Construction.Family.OriginE.probeRace j).stock ∨ B ∈
+        (Tile.Construction.Family.OriginE.retCd j).stock ∨
+      B = Tile.Construction.Family.OriginE.rotate j Tile.Construction.Family.OriginE.seal0 ∨ B =
+          Tile.Construction.Family.OriginE.gateTile j := by
+  obtain ⟨k, i, rfl⟩ := Tile.Construction.Family.Inventory.mem_stock_iff_gen.mp
+      (star_mem_U0 _ hB e L hBe hL)
   have hk := Tile.Construction.Family.Family.gen_mem_stock _ i
   by_cases ho : Origin k
   · cases k with
     | originGate j =>
       refine ⟨j, Or.inr (Or.inr (Or.inr ?_))⟩
       change _ ∈ (Tile.Construction.Family.OriginE.gate j).stock at hk
-      simpa [Tile.Construction.Family.OriginE.gate, Tile.Construction.Family.Family.stock_ofList] using hk
+      simpa [Tile.Construction.Family.OriginE.gate, Tile.Construction.Family.Family.stock_ofList]
+          using hk
     | originProbeRace j => exact ⟨j, Or.inl hk⟩
     | originRetCd j => exact ⟨j, Or.inr (Or.inl hk)⟩
     | originSeal j =>
       refine ⟨j, Or.inr (Or.inr (Or.inl ?_))⟩
       change _ ∈ (Tile.Construction.Family.OriginE.sealFamily j).stock at hk
-      simpa [Tile.Construction.Family.OriginE.sealFamily, Tile.Construction.Family.Family.stock_ofList] using hk
+      simpa [Tile.Construction.Family.OriginE.sealFamily,
+          Tile.Construction.Family.Family.stock_ofList] using hk
     | _ => exact ho.elim
   · exact (foreign_free k ho _ hk e L hBe hL).elim
 

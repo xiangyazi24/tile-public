@@ -37,8 +37,8 @@ private theorem faceCode_decodePort (c : Nat) (h : c < 7889) : faceCode (decodeP
     simp only [decodePort, dif_pos (show n < 7888 by omega)]
     rfl
 
-/-- Every stock row's codes are below `7889` (`Tile.Construction.Passes.Fup.G4Rows.codeG_lt`), so each decodes and recovers;
-no row is evaluated. -/
+/-- Every stock row's codes are below `7889` (`Tile.Construction.Passes.Fup.G4Rows.codeG_lt`), so
+each decodes and recovers; no row is evaluated. -/
 theorem sourceRowsRecover_checked : sourceRowsRecoverB = true := by
   unfold sourceRowsRecoverB
   rw [List.all_eq_true]

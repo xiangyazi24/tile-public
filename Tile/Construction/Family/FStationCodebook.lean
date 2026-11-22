@@ -8,11 +8,12 @@ import Tile.Construction.Passes.Delay.SpellFaithful2
 /-!
 # The four station codebooks of the TRAVEL and LIFT_1 controllers
 
-`Tile.Construction.Passes.Delay.SpellFaithful2` carries four table facts as hypotheses of its spelling-injectivity theorems
-(`trv_spellG_inj`, `spellG_inj`):
+`Tile.Construction.Passes.Delay.SpellFaithful2` carries four table facts as hypotheses of its
+spelling-injectivity theorems (`trv_spellG_inj`, `spellG_inj`):
 
 * `TrvNameCodebook`, `LiftNameCodebook`: the controller state names are distinct
-  (column `name` of `Tile.Construction.Travel.TrvControl.rows`, `Tile.Construction.Passes.Lift.Lft1Control.rows`);
+  (column `name` of `Tile.Construction.Travel.TrvControl.rows`,
+  `Tile.Construction.Passes.Lift.Lft1Control.rows`);
 * `TrvFinalCodebook`, `LiftFinalCodebook`: a final key is carried by one state only
   (column `finalKey`).
 

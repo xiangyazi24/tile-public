@@ -61,17 +61,20 @@ private theorem upper_station (p : Parity) (b w : Bool) :
   simp [upperBand]
 
 private theorem store_reader_band (p : Parity) (b bp bq : Bool) :
-    NearApart (upperBand (nativeStorePositions p b bp)) (lowerBand (readerPositions bp)) 0 (-1) := by
+    NearApart (upperBand (nativeStorePositions p b bp)) (lowerBand (readerPositions bp)) 0
+        (-1) := by
   unfold NearApart
   cases p <;> cases b <;> cases bp <;> cases bq <;> decide
 
 private theorem store_store_band (p : Parity) (b bp bq : Bool) :
-    NearApart (upperBand (nativeStorePositions p b bp)) (lowerBand (nativeStorePositions p.flip bp bq)) 0 (-1) := by
+    NearApart (upperBand (nativeStorePositions p b bp))
+        (lowerBand (nativeStorePositions p.flip bp bq)) 0 (-1) := by
   unfold NearApart
   cases p <;> cases b <;> cases bp <;> cases bq <;> decide
 
 private theorem store_return_band (p : Parity) (b bp bq : Bool) :
-    NearApart (upperBand (nativeStorePositions p b bp)) (lowerBand (nativeReturnPositions p.flip bq)) 0 (-1) := by
+    NearApart (upperBand (nativeStorePositions p b bp))
+        (lowerBand (nativeReturnPositions p.flip bq)) 0 (-1) := by
   unfold NearApart
   cases p <;> cases b <;> cases bp <;> cases bq <;> decide
 
@@ -91,12 +94,14 @@ private theorem return_reader_band (p : Parity) (b bp bq : Bool) :
   cases p <;> cases b <;> cases bp <;> cases bq <;> decide
 
 private theorem return_store_band (p : Parity) (b bp bq : Bool) :
-    NearApart (upperBand (nativeReturnPositions p bp)) (lowerBand (nativeStorePositions p.flip bp bq)) 0 (-1) := by
+    NearApart (upperBand (nativeReturnPositions p bp))
+        (lowerBand (nativeStorePositions p.flip bp bq)) 0 (-1) := by
   unfold NearApart
   cases p <;> cases b <;> cases bp <;> cases bq <;> decide
 
 private theorem return_return_band (p : Parity) (b bp bq : Bool) :
-    NearApart (upperBand (nativeReturnPositions p bp)) (lowerBand (nativeReturnPositions p.flip bq)) 0 (-1) := by
+    NearApart (upperBand (nativeReturnPositions p bp)) (lowerBand (nativeReturnPositions p.flip bq))
+        0 (-1) := by
   unfold NearApart
   cases p <;> cases b <;> cases bp <;> cases bq <;> decide
 

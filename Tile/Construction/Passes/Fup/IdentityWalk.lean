@@ -14,17 +14,18 @@ import all Tile.Construction.Passes.Fup.IdentityTiles
 /-!
 # The FUP pass-`0` route walks at the identity transition
 
-`Tile.Construction.Passes.Fup.TemplateTables.walkT` walks a route on its typed placements; at every step it reads the receiving
-face of the label handed on (`dirFL`).  For a transition-private label `prv p s b l` that face is
-found in the station of shape `(p, b, written s b)`, which reads the LIFT_1 transition table.  A
-FUP station is at the copy driver's state `idS`, which writes the bit it reads
-(`Tile.Construction.Passes.Fup.IdentityTiles.written_idS`), so on its labels the face is the one of the station of shape
-`(p, b, b)` (`idDir`, `dirFL_eq`).
+`Tile.Construction.Passes.Fup.TemplateTables.walkT` walks a route on its typed placements; at every
+step it reads the receiving face of the label handed on (`dirFL`).  For a transition-private label
+`prv p s b l` that face is found in the station of shape `(p, b, written s b)`, which reads the
+LIFT_1 transition table.  A FUP station is at the copy driver's state `idS`, which writes the bit it
+reads (`Tile.Construction.Passes.Fup.IdentityTiles.written_idS`), so on its labels the face is the
+one of the station of shape `(p, b, b)` (`idDir`, `dirFL_eq`).
 
 The placements of the stations, the return prefix, the segments and the head are rebuilt from the
-labels `stationLab`, `routeLab` (`idStationP`, ...), and the walks of `Tile.Construction.Passes.Fup.TemplateTables` are the
-walks `idWalk` of these placements (`stationWalkB_eq`, `segWalkB_eq`, `prefixWalkB_eq`,
-`headWalkB_eq`).  The only contact with the transition table is the identity law of `idS`.
+labels `stationLab`, `routeLab` (`idStationP`, ...), and the walks of
+`Tile.Construction.Passes.Fup.TemplateTables` are the walks `idWalk` of these placements
+(`stationWalkB_eq`, `segWalkB_eq`, `prefixWalkB_eq`, `headWalkB_eq`).  The only contact with the
+transition table is the identity law of `idS`.
 -/
 set_option autoImplicit false
 
@@ -37,7 +38,8 @@ open Tile.Construction.Passes.Fup.Fup
 open Tile.Construction.Passes.Lift.Lift1J (Parity dirF searchDir stationL)
 open Tile.Construction.Passes.Lift.Lift1RouteJ (dirR TR LoR WR HR)
 open Tile.Construction.Passes.Fup.G4Codec (isLaunch)
-open Tile.Construction.Passes.Fup.TemplateTables (FLab Pl pl shP par stationP prefixP segP headP exitOf
+open Tile.Construction.Passes.Fup.TemplateTables (FLab Pl pl shP par stationP prefixP segP headP
+    exitOf
   stepT walkT stationRt segRt prefixRt stationWalkB segWalkB prefixWalkB headWalkB dirFL idS)
 open Tile.Construction.Passes.Fup.IdentityTiles (stationLab routeLab stL_eq rtL_eq IdState
   stationLab_state routeLab_state written_idS)

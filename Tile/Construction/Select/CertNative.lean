@@ -41,23 +41,23 @@ pinned renderer `renderSelect (sideIdx d) odd`.
 each rendered internal SELECT label.  By `Inventory.incomingTiles_eq_fibre` it is the fibre
 equation `r5Inventory.fibre (σ e).opposite (some (renderSelect … t (σ e))) = f '' (source fibre)`.
 Proving it structurally needs, beyond the census:
-* injectivity of the station spelling `Tile.Construction.Family.SelectSpelling.spell i (odd, ·)` on the source
-  labels (an installed tile `f s` with a different source label of the same spelling would
-  enter the installed fibre without a source receiver);
+* injectivity of the station spelling `Tile.Construction.Family.SelectSpelling.spell i (odd, ·)` on
+  the source labels (an installed tile `f s` with a different source label of the same spelling
+  would enter the installed fibre without a source receiver);
 * separation of the even and odd codebooks of a side and of the four side frames on these
   labels;
 * that no keyed-route tile of the CBP family and no tile of another family (BGATE, FAN, FUP
   carry `c43-r1-BF…`/`c43-r1-FUP…` launches) carries an internal station label.
 The first two are statements about the four generated SELECT codebooks only
-(`Tile.Construction.Family.SelectSpelling.{even,odd}{Templates,Private}`), like `CBPCodebookNamespaced`; none
-follows from a prefix argument.
+(`Tile.Construction.Family.SelectSpelling.{even,odd}{Templates,Private}`), like
+`CBPCodebookNamespaced`; none follows from a prefix argument.
 
 **Odd parity cannot be inhabited with the tables of `allTables`** (source analysis of
-`Tile.Construction.Passes.Cbp.Elbow.elbowSlots`, not a Lean theorem here: the absence of a rendered `SA2` from the
-installed stock is itself an exhaustion statement).  The installed odd CBP
-leaf is the elbowed stock `Do.elbow.stock` (`Tile.Construction.Passes.Cbp.Elbow.cbpFamily`), while the odd tables of
-`R5SelectTakeAll.allTables` (`BF0o … BF3o`) carry the pre-elbow data.  At every odd store
-triple `SA, SA2, SB` the source tile `SA` receives `SA2` on `−x` (a written neighbour, so
+`Tile.Construction.Passes.Cbp.Elbow.elbowSlots`, not a Lean theorem here: the absence of a rendered
+`SA2` from the installed stock is itself an exhaustion statement).  The installed odd CBP
+leaf is the elbowed stock `Do.elbow.stock` (`Tile.Construction.Passes.Cbp.Elbow.cbpFamily`), while
+the odd tables of `R5SelectTakeAll.allTables` (`BF0o … BF3o`) carry the pre-elbow data.  At every
+odd store triple `SA, SA2, SB` the source tile `SA` receives `SA2` on `−x` (a written neighbour, so
 the face is not exceptional under any admissible `X`), while the installed stock no longer
 contains `SA2` (the elbow replaced it by `SA_ELBOW`, whose store bond sits on `−z`).  So the
 receiver-image law at `(SA, −x)` asks for the rendered `SA2` among installed receivers,

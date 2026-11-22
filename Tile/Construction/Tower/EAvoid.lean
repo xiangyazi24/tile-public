@@ -23,8 +23,8 @@ of a DELAY spelling:
 * `E_no_label`: hence no `E` tile carries, on any face, a label with `'c'` at index 0 and a
   different character at index 7;
 * `star_fibre_eq_seam_of_head`: for such a label the U* fibre EQUALS the U5 fibre on every
-  face, since the `N` side is `Tile.Construction.Tower.StarTransfer.N_label_head` (`'!'` at 0, or `'r'`/`'n'`
-  at 7).
+  face, since the `N` side is `Tile.Construction.Tower.StarTransfer.N_label_head` (`'!'` at 0, or
+  `'r'`/`'n'` at 7).
 
 This is EAvoid for every family whose labels are spelled `c43-r1-X…` with `X ∉ {r,e,g,n}`
 (for example the CBP namespace `c43-r1-BF…`, `bfns_star_fibre_eq_seam`), by one structural
@@ -36,12 +36,17 @@ set_option autoImplicit false
 namespace Tile.Construction.Tower.EAvoid
 
 open Tile.ATAM Tile.Geometry Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
-open Tile.Construction.Passes.Delay.DepositRepairStock Tile.Construction.Passes.Delay.DepositRepairInternal Tile.Construction.Passes.Delay.DepositCatalogForeign
+open Tile.Construction.Passes.Delay.DepositRepairStock
+open Tile.Construction.Passes.Delay.DepositRepairInternal
+open Tile.Construction.Passes.Delay.DepositCatalogForeign
 open Tile.Construction.Tower.StarTransfer
 
-attribute [local irreducible] Tile.Construction.Labels.Inventory.r5Inventory Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+attribute [local irreducible] Tile.Construction.Labels.Inventory.r5Inventory
+    Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
 attribute [local irreducible] E N starInventory
 
 /-- The head shape of a DELAY spelling. -/
@@ -58,7 +63,8 @@ theorem DelayHead.g {s : String} (h : s.toList[7]? = some 'g') : DelayHead s :=
 theorem DelayHead.n {s : String} (h : s.toList[7]? = some 'n') : DelayHead s :=
   Or.inr (Or.inr (Or.inr (Or.inr h)))
 
-theorem north_char (μ : Tile.Construction.Passes.Delay.Control.Mode) (port : Tile.Construction.Passes.Delay.Core.NorthPort) :
+theorem north_char (μ : Tile.Construction.Passes.Delay.Control.Mode)
+    (port : Tile.Construction.Passes.Delay.Core.NorthPort) :
     (Tile.Construction.Passes.Delay.NorthSpelling.spell μ port).toList[7]? = some 'n' := by
   unfold Tile.Construction.Passes.Delay.NorthSpelling.spell
   cases port <;>
@@ -67,10 +73,14 @@ theorem north_char (μ : Tile.Construction.Passes.Delay.Control.Mode) (port : Ti
      simp only [String.append_assoc]
      exact char_append _ _ 7 'n' (by decide))
 
-theorem guide_head (μ : Tile.Construction.Passes.Delay.Control.Mode) (p : Tile.Construction.Passes.Delay.Control.Parity)
-    (next : Tile.Construction.Passes.Delay.Control.DState) (port : Tile.Construction.Passes.Delay.Core.GuidePort) :
-    (Tile.Construction.Passes.Delay.NorthSpelling.guidePortSpell μ p next port).toList[7]? = some 'g' ∨
-      (Tile.Construction.Passes.Delay.NorthSpelling.guidePortSpell μ p next port).toList[7]? = some 'e' := by
+theorem guide_head (μ : Tile.Construction.Passes.Delay.Control.Mode)
+    (p : Tile.Construction.Passes.Delay.Control.Parity)
+    (next : Tile.Construction.Passes.Delay.Control.DState)
+        (port : Tile.Construction.Passes.Delay.Core.GuidePort) :
+    (Tile.Construction.Passes.Delay.NorthSpelling.guidePortSpell μ p next port).toList[7]? =
+        some 'g' ∨
+      (Tile.Construction.Passes.Delay.NorthSpelling.guidePortSpell μ p next port).toList[7]? =
+          some 'e' := by
   cases port with
   | entrance =>
     left
@@ -95,27 +105,33 @@ theorem west_head (g : Tile.Construction.Passes.Delay.West.WestLabel) :
   cases port with
   | entrance =>
     left
-    unfold Tile.Construction.Passes.Delay.WestSpelling.spell Tile.Construction.Passes.Delay.WestSpelling.portSpell
+    unfold Tile.Construction.Passes.Delay.WestSpelling.spell
+        Tile.Construction.Passes.Delay.WestSpelling.portSpell
     simp only [String.append_assoc]
     exact char_append _ _ 7 'r' (by decide)
   | edge i =>
     right
-    unfold Tile.Construction.Passes.Delay.WestSpelling.spell Tile.Construction.Passes.Delay.WestSpelling.portSpell
+    unfold Tile.Construction.Passes.Delay.WestSpelling.spell
+        Tile.Construction.Passes.Delay.WestSpelling.portSpell
     simp only [String.append_assoc]
     exact char_append _ _ 7 'e' (by decide)
   | arrive =>
     left
-    unfold Tile.Construction.Passes.Delay.WestSpelling.spell Tile.Construction.Passes.Delay.WestSpelling.portSpell
+    unfold Tile.Construction.Passes.Delay.WestSpelling.spell
+        Tile.Construction.Passes.Delay.WestSpelling.portSpell
     simp only [String.append_assoc]
     exact char_append _ _ 7 'r' (by decide)
 
-theorem route_head (μ : Tile.Construction.Passes.Delay.Control.Mode) (p : Tile.Construction.Passes.Delay.Control.Parity)
-    (k : Tile.Construction.Passes.Delay.Control.DKey) (port : Tile.Construction.Passes.Delay.Core.RoutePort) :
+theorem route_head (μ : Tile.Construction.Passes.Delay.Control.Mode)
+    (p : Tile.Construction.Passes.Delay.Control.Parity)
+    (k : Tile.Construction.Passes.Delay.Control.DKey) (port :
+        Tile.Construction.Passes.Delay.Core.RoutePort) :
     (Tile.Construction.Passes.Delay.Spelling.routeSpell μ p k port).toList[7]? = some 'r' ∨
       (Tile.Construction.Passes.Delay.Spelling.routeSpell μ p k port).toList[7]? = some 'e' := by
   unfold Tile.Construction.Passes.Delay.Spelling.routeSpell
   cases port <;>
-    (unfold Tile.Construction.Passes.Delay.Spelling.routePortSpell; simp only [String.append_assoc]) <;>
+    (unfold Tile.Construction.Passes.Delay.Spelling.routePortSpell; simp only
+        [String.append_assoc]) <;>
     first
       | exact Or.inl (char_append _ _ 7 'r' (by decide))
       | exact Or.inr (char_append _ _ 7 'e' (by decide))
@@ -146,9 +162,11 @@ theorem taggedSpell_head (l : Tile.Construction.Passes.Delay.Core.Label) :
 
 /-- Rendering a rotated tagged label keeps the head. -/
 theorem render_head (j : Fin 4) (x : String × Fin 4) (h : DelayHead x.1) :
-    DelayHead (Tile.Construction.Family.F0DelayTagged.render ((Tile.Construction.Family.FrameAction.standard String).rotLabel j x)) := by
+    DelayHead (Tile.Construction.Family.F0DelayTagged.render
+        ((Tile.Construction.Family.FrameAction.standard String).rotLabel j x)) := by
   have hc : ∀ n c, x.1.toList[n]? = some c →
-      (Tile.Construction.Family.F0DelayTagged.render ((Tile.Construction.Family.FrameAction.standard String).rotLabel j x)).toList[n]? =
+      (Tile.Construction.Family.F0DelayTagged.render ((Tile.Construction.Family.FrameAction.standard
+          String).rotLabel j x)).toList[n]? =
         some c := fun n c hn => render_char x.1 (x.2 + j) n c hn
   rcases h with h | h | h | h | h
   · exact Or.inl (hc 0 'U' h)
@@ -186,7 +204,8 @@ theorem star_fibre_eq_seam_of_head (e : Direction 3) (g : String)
     (h0 : g.toList[0]? = some 'c')
     (h7 : g.toList[7]? ≠ some 'r' ∧ g.toList[7]? ≠ some 'e' ∧ g.toList[7]? ≠ some 'g' ∧
       g.toList[7]? ≠ some 'n') :
-    starInventory.fibre e (some g) = Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.fibre e (some g) := by
+    starInventory.fibre e (some g) =
+        Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.fibre e (some g) := by
   refine star_fibre_eq_seam e g (fun u hu => E_no_label g h0 h7 u hu e) ?_
   intro u hu he
   rcases N_label_head u hu e g he with h | h | h
@@ -197,7 +216,8 @@ theorem star_fibre_eq_seam_of_head (e : Direction 3) (g : String)
 /-- **CBP namespace.** Every `c43-r1-BF…` label has equal U* and U5 fibres on every face. -/
 theorem bfns_star_fibre_eq_seam (e : Direction 3) (g : String)
     (h : Tile.Construction.Labels.BFNamespaceCensus.BFNs g) :
-    starInventory.fibre e (some g) = Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.fibre e (some g) := by
+    starInventory.fibre e (some g) =
+        Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam.fibre e (some g) := by
   obtain ⟨h0, h7⟩ := bfns_chars g h
   refine star_fibre_eq_seam_of_head e g h0 ⟨?_, ?_, ?_, ?_⟩ <;>
     (rw [h7]; decide)

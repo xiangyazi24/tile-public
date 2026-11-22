@@ -10,8 +10,8 @@ import Tile.Construction.Origin.Contact
 
 `originCheck` is evaluated once by the kernel: it checks all 18,037 installed rows against
 the explicit sender-mask candidate in `Tile.Construction.Origin.OrientLit`, including the seal/gate
-directions. Soundness is `Tile.Construction.Origin.Contact.core`. This whole-stock Boolean certificate
-remains; it asserts no equality between the candidate and the DFS walk.
+directions. Soundness is `Tile.Construction.Origin.Contact.core`. This whole-stock Boolean
+certificate remains; it asserts no equality between the candidate and the DFS walk.
 -/
 
 set_option autoImplicit false

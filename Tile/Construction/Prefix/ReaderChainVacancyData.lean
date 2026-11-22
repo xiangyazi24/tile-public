@@ -127,27 +127,36 @@ theorem backwrite_points :
     Tile.Construction.Passes.Lift.SemanticGeometry.backwrite =
       Tile.Construction.Prefix.Backwrite.backwritePoints.map fun q => pos q.1 q.2.1 q.2.2 := by
   apply List.ext_getElem
-  · simp [Tile.Construction.Passes.Lift.SemanticGeometry.backwrite, Tile.Construction.Prefix.Backwrite.backwrite_length]
+  · simp [Tile.Construction.Passes.Lift.SemanticGeometry.backwrite,
+      Tile.Construction.Prefix.Backwrite.backwrite_length]
   · intro i h1 h2
-    simp [Tile.Construction.Passes.Lift.SemanticGeometry.backwrite, Tile.Construction.Prefix.Backwrite.backwritePoint]
+    simp [Tile.Construction.Passes.Lift.SemanticGeometry.backwrite,
+        Tile.Construction.Prefix.Backwrite.backwritePoint]
 
 /-- A Q6SER station geometry against one CHAIN template, link by link: the station is the
 concatenation of its source links (reader, store, double, return, LO, marker, BACKWRITE, guide,
 fork), and each link is checked on its own. -/
 theorem q_chain_links (b w tail trigger : Bool) (bad : ℤ → Bool) (L : List Cell)
     (hr : sepX bad ((([.lu, .ln, .pb, .bl, .en, .branch, .branchBack, .branchLow] :
-      List Tile.Construction.Prefix.PrefixStructuralReader.Role).map (Tile.Construction.Prefix.PrefixStructuralReader.readerPos b)).map posCell) L = true)
-    (hs : sepX bad ((Tile.Construction.Passes.Lift.SemanticGeometry.store b w).map posCell) L = true)
-    (hd : tail = true → sepX bad ((Tile.Construction.Passes.Lift.SemanticGeometry.double w).map posCell) L = true)
-    (hret : sepX bad ((Tile.Construction.Passes.Lift.SemanticGeometry.returning w).map posCell) L = true)
-    (hlo : sepX bad ([Tile.Construction.Prefix.StationShift.northShift (Tile.Construction.Prefix.Store.sourceStoreY w)
+      List Tile.Construction.Prefix.PrefixStructuralReader.Role).map
+          (Tile.Construction.Prefix.PrefixStructuralReader.readerPos b)).map posCell) L = true)
+    (hs : sepX bad ((Tile.Construction.Passes.Lift.SemanticGeometry.store b w).map posCell) L =
+        true)
+    (hd : tail = true → sepX bad ((Tile.Construction.Passes.Lift.SemanticGeometry.double w).map
+        posCell) L = true)
+    (hret : sepX bad ((Tile.Construction.Passes.Lift.SemanticGeometry.returning w).map posCell) L =
+        true)
+    (hlo : sepX bad ([Tile.Construction.Prefix.StationShift.northShift
+        (Tile.Construction.Prefix.Store.sourceStoreY w)
       (pos 7 1 0)].map posCell) L = true)
-    (hm : tail = true → sepX bad (Tile.Construction.Passes.Lift.SemanticGeometry.marker.map posCell) L = true)
+    (hm : tail = true → sepX bad (Tile.Construction.Passes.Lift.SemanticGeometry.marker.map posCell)
+        L = true)
     (hbw : trigger = true → sepX bad ((Tile.Construction.Prefix.Backwrite.backwritePoints.map
       fun q => pos q.1 q.2.1 q.2.2).map posCell) L = true)
     (hg : sepX bad (Tile.Construction.Passes.Lift.SemanticGeometry.guide.map posCell) L = true)
     (hf : sepX bad ([pos 31 1 0].map posCell) L = true) :
-    sepX bad ((Tile.Construction.Passes.Lift.SemanticGeometry.positions b w tail trigger).map posCell) L = true := by
+    sepX bad ((Tile.Construction.Passes.Lift.SemanticGeometry.positions b w tail trigger).map
+        posCell) L = true := by
   have hnil : sepX bad (([] : List (Position 3)).map posCell) L = true := rfl
   unfold Tile.Construction.Passes.Lift.SemanticGeometry.positions
   simp only [List.map_append, sepX_append_left, Bool.and_eq_true]
@@ -305,25 +314,30 @@ theorem final_reader : ∀ b : Bool, ((readerCells b).map posCell).all finalFree
   decide +kernel
 
 theorem final_store : ∀ b w : Bool,
-    ((Tile.Construction.Passes.Lift.SemanticGeometry.store b w).map posCell).all finalFree = true := by
+    ((Tile.Construction.Passes.Lift.SemanticGeometry.store b w).map posCell).all finalFree =
+        true := by
   decide +kernel
 
 theorem final_double : ∀ w : Bool,
-    ((Tile.Construction.Passes.Lift.SemanticGeometry.double w).map posCell).all finalFree = true := by
+    ((Tile.Construction.Passes.Lift.SemanticGeometry.double w).map posCell).all finalFree =
+        true := by
   decide +kernel
 
 theorem final_returning : ∀ w : Bool,
-    ((Tile.Construction.Passes.Lift.SemanticGeometry.returning w).map posCell).all finalFree = true := by
+    ((Tile.Construction.Passes.Lift.SemanticGeometry.returning w).map posCell).all finalFree =
+        true := by
   intro w
   cases w <;> decide
 
 theorem final_lo : ∀ w : Bool, finalFree (posCell (loCell w)) = true := by
   decide +kernel
 
-theorem final_marker : (Tile.Construction.Passes.Lift.SemanticGeometry.marker.map posCell).all finalFree = true := by
+theorem final_marker : (Tile.Construction.Passes.Lift.SemanticGeometry.marker.map posCell).all
+    finalFree = true := by
   decide +kernel
 
-theorem final_guide : (Tile.Construction.Passes.Lift.SemanticGeometry.guide.map posCell).all finalFree = true := by
+theorem final_guide : (Tile.Construction.Passes.Lift.SemanticGeometry.guide.map posCell).all
+    finalFree = true := by
   decide +kernel
 
 theorem final_fork : finalFree (posCell (pos 31 1 0)) = true := by
@@ -403,10 +417,12 @@ abbrev yLow : Cell → Bool := fun c => decide (c.2.1 ≤ 25)
 theorem y_reader : ∀ b : Bool, ((readerCells b).map posCell).all yLow = true := by
   decide +kernel
 
-theorem y_store : ∀ b w : Bool, ((Tile.Construction.Passes.Lift.SemanticGeometry.store b w).map posCell).all yLow = true := by
+theorem y_store : ∀ b w : Bool, ((Tile.Construction.Passes.Lift.SemanticGeometry.store b w).map
+    posCell).all yLow = true := by
   decide +kernel
 
-theorem y_double : ∀ w : Bool, ((Tile.Construction.Passes.Lift.SemanticGeometry.double w).map posCell).all yLow = true := by
+theorem y_double : ∀ w : Bool, ((Tile.Construction.Passes.Lift.SemanticGeometry.double w).map
+    posCell).all yLow = true := by
   decide +kernel
 
 theorem y_returning : ∀ w : Bool,
@@ -417,17 +433,20 @@ theorem y_returning : ∀ w : Bool,
 theorem y_lo : ∀ w : Bool, yLow (posCell (loCell w)) = true := by
   decide +kernel
 
-theorem y_marker : (Tile.Construction.Passes.Lift.SemanticGeometry.marker.map posCell).all yLow = true := by
+theorem y_marker : (Tile.Construction.Passes.Lift.SemanticGeometry.marker.map posCell).all yLow =
+    true := by
   decide +kernel
 
-theorem y_guide : (Tile.Construction.Passes.Lift.SemanticGeometry.guide.map posCell).all yLow = true := by
+theorem y_guide : (Tile.Construction.Passes.Lift.SemanticGeometry.guide.map posCell).all yLow =
+    true := by
   decide +kernel
 
 theorem y_fork : yLow (posCell (pos 31 1 0)) = true := by
   decide
 
 /-- Every BACKWRITE cell is at height at most 25 (`backwrite_y_le`). -/
-theorem y_backwrite : (Tile.Construction.Passes.Lift.SemanticGeometry.backwrite.map posCell).all yLow = true := by
+theorem y_backwrite : (Tile.Construction.Passes.Lift.SemanticGeometry.backwrite.map posCell).all
+    yLow = true := by
   rw [List.all_map, List.all_eq_true]
   intro q hq
   obtain ⟨p, hp, he⟩ := Tile.Construction.Prefix.StationGeometryCells.mem_backwrite hq

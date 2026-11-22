@@ -16,7 +16,8 @@ namespace Tile.Construction.Passes.Fan.TrunkArmSeam
 noncomputable section
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
 open Tile.Checker.TreeStock (pos zm zp)
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0
 open Tile.Construction.Passes.Out.OutgoingSource
   (WordVersion NativeFrame cbpData cbpStationOrigin OutExit)
 open Tile.Construction.Passes.Out.OutgoingSource.Dispatch (Root SourcePiece)
@@ -30,10 +31,12 @@ private theorem trunk_last_gate (root : Root) (bay : Fin 3) :
       some (root.fanFrame.place (pos (-1) 18 (Tile.Construction.Passes.Fan.Core.bayZ bay)),
         Tile.Construction.Passes.Fan.OutGateString.installedGate root.side root.fanParity bay) := by
   have hg :
-      (pieceMoves (.fanGate root (Tile.Construction.Transport.BayWord.fanFinalState_done root) bay)).getLast? =
+      (pieceMoves (.fanGate root (Tile.Construction.Transport.BayWord.fanFinalState_done root)
+          bay)).getLast? =
         some (root.fanFrame.place
           (pos (-1) 18 (Tile.Construction.Passes.Fan.Core.bayZ bay)),
-          Tile.Construction.Passes.Fan.OutGateString.installedGate root.side root.fanParity bay) := by
+          Tile.Construction.Passes.Fan.OutGateString.installedGate root.side root.fanParity
+              bay) := by
     rfl
   unfold trunkMoves Tile.Construction.Intake.DeliveryMoves.fanMoves
   simp only [List.getLast?_append, hg, Option.some_or]
@@ -49,7 +52,8 @@ private theorem delivery_last_gate
     (delivery sel bay).getLast? =
       some (sel.root.fanFrame.place
         (pos (-1) 18 (Tile.Construction.Passes.Fan.Core.bayZ bay)),
-        Tile.Construction.Passes.Fan.OutGateString.installedGate sel.root.side sel.root.fanParity bay) := by
+        Tile.Construction.Passes.Fan.OutGateString.installedGate sel.root.side sel.root.fanParity
+            bay) := by
   unfold delivery
   rw [List.getLast?_append, trunk_last_gate]
   rfl
@@ -88,7 +92,8 @@ private theorem first_out_row_s
     (Tile.Construction.Arm.Passes.outTrace ex (⟨0,hL⟩ : Fin w.bits.length)).row.s = 1 := by
   let c : Fin w.bits.length := ⟨0,hL⟩
   let tr := Tile.Construction.Arm.Passes.outTrace ex c
-  have hp : Tile.Construction.Select.PrefixEffect.OutputPath (cbpData side odd) 1 [] tr.writtenPrefix tr.state := by
+  have hp : Tile.Construction.Select.PrefixEffect.OutputPath (cbpData side odd) 1 []
+      tr.writtenPrefix tr.state := by
     simpa [c, tr] using tr.path
   have hs : tr.state = 1 := nil_path_state hp
   exact tr.source_eq.trans hs
@@ -109,7 +114,8 @@ private theorem native_lu_eq (side : Fin 4) (odd : Bool)
       change (Tile.Construction.Family.Select.oddData side).elbow.tile
         (Tile.Construction.Family.Select.oddData side).luKind r =
         (Tile.Construction.Family.Select.oddData side).elbow.luTile 1
-      rw [Tile.Construction.Passes.Cbp.Elbow.tile_elbow, (Tile.Construction.Passes.Cbp.StationLinks.odd_wf side).tile_lu r, hs]
+      rw [Tile.Construction.Passes.Cbp.Elbow.tile_elbow,
+          (Tile.Construction.Passes.Cbp.StationLinks.odd_wf side).tile_lu r, hs]
       rfl
 
 /-- Complete original BF spelling on the actual first LU; the nesting of
@@ -239,11 +245,13 @@ private theorem native_gate_to_outLU (root : Root) (bay : Fin 3) :
       ((root.bayFrame bay).place (pos (-1) 1 1),
         Tile.Construction.Passes.Fan.OutGateString.installedOutLU root.side (!root.fanParity)) := by
   let odd := !root.fanParity
-  let lab := Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex root.side)
+  let lab := Tile.Construction.Frames.Frozen.label (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex
+      root.side)
     (Tile.Construction.Family.SelectSpelling.spell root.side (odd, (5,[1])))
   have hr : Tile.Construction.Passes.Fan.OutGateString.installedOutLU root.side odd zm =
       some lab := Tile.Construction.Passes.Fan.OutGateString.installedOutLU_zm_code root.side odd
-  have hg : Tile.Construction.Passes.Fan.OutGateString.installedGate root.side root.fanParity bay zp =
+  have hg : Tile.Construction.Passes.Fan.OutGateString.installedGate root.side root.fanParity bay
+      zp =
       some lab := (Tile.Construction.Passes.Fan.OutGateString.gate_out_string_bond
         root.side root.fanParity bay).trans hr
   exact Tile.Construction.Intake.DeliveryLinks.sLink_of_port zm

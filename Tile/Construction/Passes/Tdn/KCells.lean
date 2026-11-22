@@ -17,18 +17,19 @@ import all Tile.Construction.Passes.Tdn.TDNKCellsGenerated
 # The `TDN.k` passes by position only: cells, frames and the position schedule
 
 Everything the TDN pass geometry needs that does not mention a stock row: `pos`, integer cells
-and their lattice positions, the cell templates of the pieces (`Tile.Construction.Passes.Tdn.TDNKCellsGenerated`, the
-same for every pass at a parity), the facts decided on them, the pass frame (`cAt`, `slot`,
-`west`, the consumer frame `consumerBase`), and the **position schedule** `fullCells p b w u`:
-the positions, in placement order, of the whole pass over the row `b :: w` at base `u`
-(stations, prefix, return segments, head).
+and their lattice positions, the cell templates of the pieces
+(`Tile.Construction.Passes.Tdn.TDNKCellsGenerated`, the same for every pass at a parity), the facts
+decided on them, the pass frame (`cAt`, `slot`, `west`, the consumer frame `consumerBase`), and
+the **position schedule** `fullCells p b w u`: the positions, in placement order, of the whole pass
+over the row `b :: w` at base `u` (stations, prefix, return segments, head).
 
-The declarations keep the names they had in `Tile.Construction.Passes.Tdn.TDNPieceGenerated` (`pos`),
-`PassDriverTDNStock` (`Cell`, `cellPos`, …),
-`Tile.Construction.Passes.Tdn.KTables` (`stationCells`, …, the cell facts) and `Tile.Construction.Passes.Tdn.KPass` (`cAt`,
-`slot`, `west`, …); those modules import this one.  `Tile.Construction.Passes.Tdn.KPass.fullSched_positions`
-proves that the positions of the numeric schedule `fullSched` are `fullCells`, so a reader that
-uses positions only can depend on this module and not on the TDN stock rows.
+The declarations keep the names they had in `Tile.Construction.Passes.Tdn.TDNPieceGenerated`
+(`pos`), `PassDriverTDNStock` (`Cell`, `cellPos`, …),
+`Tile.Construction.Passes.Tdn.KTables` (`stationCells`, …, the cell facts) and
+`Tile.Construction.Passes.Tdn.KPass` (`cAt`, `slot`, `west`, …); those modules import this one.
+`Tile.Construction.Passes.Tdn.KPass.fullSched_positions` proves that the positions of the numeric
+schedule `fullSched` are `fullCells`, so a reader that uses positions only can depend on this module
+and not on the TDN stock rows.
 -/
 
 set_option autoImplicit false
@@ -85,10 +86,10 @@ def headCells (p : Bool) : List Cell := if p then cellsOHead else cellsEHead
 /-! ### The turning points
 
 `Corners` states the turning points of the four templates by their rule, the same definitions
-as `Tile.Construction.Passes.Tdn.TDNKGenerated.Rule`: the station of parity `p` and read bit `b` (reader, store
-column at `storeX p` from the start row `startY b` to the store row `storeY b`, return column,
-LO tail, the guide to the fork at `(31, 1, 0)`), the reset tail, the return segment (`east`:
-the first one) and the head.  `stationTurns_eq` and `segTurns_eq` identify the station and
+as `Tile.Construction.Passes.Tdn.TDNKGenerated.Rule`: the station of parity `p` and read bit `b`
+(reader, store column at `storeX p` from the start row `startY b` to the store row `storeY b`,
+return column, LO tail, the guide to the fork at `(31, 1, 0)`), the reset tail, the return segment
+(`east`: the first one) and the head.  `stationTurns_eq` and `segTurns_eq` identify the station and
 segment corners with the rule's turning points, `prefixCells_corners` and `headCells_corners` the
 reset tail and head templates with the polylines of their corners; the facts below are tests on
 these corners and on the boxes of the segments between them. -/

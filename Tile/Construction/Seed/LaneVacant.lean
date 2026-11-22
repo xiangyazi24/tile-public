@@ -381,7 +381,8 @@ def NeighbourResidue (n : ℕ) (p₀ : Position 3) (U : System 3 SL) (ws : Side 
     U.seedState.1 (at_ n (p₀ + vec (dirOf s)) (rotSide s t)) ≠ none →
       -32 * Lz n - 58 ≤ t.1 ∧ t.1 ≤ 0 ∧ t.2.1 + Tile.Construction.Model.Repr.halfScale n ≤ 122 ∧
         (t.2.1 + Tile.Construction.Model.Repr.halfScale n < 113 ∨
-          ResCell (ws s) (t.1 + 32 * Lz n + 17) (t.2.1 + Tile.Construction.Model.Repr.halfScale n) t.2.2)
+          ResCell (ws s) (t.1 + 32 * Lz n + 17) (t.2.1 + Tile.Construction.Model.Repr.halfScale n)
+              t.2.2)
 
 /-! ## 2. The finite column check -/
 

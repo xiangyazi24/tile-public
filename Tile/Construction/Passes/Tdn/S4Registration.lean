@@ -18,20 +18,28 @@ namespace Tile.Construction.Passes.Tdn.S4Registration
 open Tile.ATAM Tile.Geometry Tile.Simulation
 open Tile.Checker.TreeStock (pos zm zp)
 open Tile.Checker.FiniteSingletonTrace
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
-open Tile.Construction.Passes.Out.OutgoingSource (SourcePiece NativeFrame WordVersion Occurrence plainTile Engine)
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Tower.BirthChain Tile.Construction.Tower.BirthStep
+open Tile.Construction.Passes.Out.OutgoingSource (SourcePiece NativeFrame WordVersion Occurrence
+    plainTile Engine)
 open Tile.Construction.Passes.Out.OutgoingSource.Dispatch (Root)
 open Tile.Construction.Passes.Out.OutgoingEnvelope
 open Tile.Construction.Passes.Fan.StructuralWord (chainDigits chainId digVal_chainDigits)
 open Tile.Construction.Passes.Out.CarriedWord (outMarks)
 
 noncomputable section
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Family.Family.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Family.Family.stock Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 /-! Original final TDN11 outgoing-parent registration. The actual strict-prefix
 provenance supplies parity and completed word; birth vacancy excludes the
@@ -47,7 +55,8 @@ theorem tdn11_moves_last (w : WordVersion) (p : Bool) (j : Fin 4) :
   have hlast :
       ((SourcePiece.tdnRoute w 11 p).moves j).getLast? =
         some (pos (-1) 18 (-7),
-          plainTile j (GlueLift.liftTile (Tile.Construction.Passes.Tdn.RouteJ.spellT 11 p) en.t)) := by
+          plainTile j (GlueLift.liftTile (Tile.Construction.Passes.Tdn.RouteJ.spellT 11 p)
+              en.t)) := by
     simp only [SourcePiece.moves, Tile.Construction.Passes.Tdn.RouteJ.routeBody, List.getLast?_map]
     rw [Tile.Construction.Tower.PredSeams.getLast?_append_of _ _
       (Tile.Construction.Tower.PredSeams.getLast?_append_of _ _
@@ -58,22 +67,26 @@ theorem tdn11_moves_last (w : WordVersion) (p : Bool) (j : Fin 4) :
   have hs : GlueLift.liftTile (Tile.Construction.Passes.Tdn.RouteJ.spellT 11 p) en.t =
       Tile.Construction.Native.KeyData.gateSource p := by
     rw [ht]
-    change Tile.Construction.Passes.Lift.Lift1J.relabel (Tile.Construction.Passes.Tdn.RouteJ.spellT 11 p)
-      (Tile.Construction.Passes.Tdn.RouteJ.roleTileL (.base (.head Tile.Construction.Native.KeyData.gateIdx))) =
+    change Tile.Construction.Passes.Lift.Lift1J.relabel
+        (Tile.Construction.Passes.Tdn.RouteJ.spellT 11 p)
+      (Tile.Construction.Passes.Tdn.RouteJ.roleTileL (.base
+          (.head Tile.Construction.Native.KeyData.gateIdx))) =
       Tile.Construction.Passes.Tdn.Route.shearedRoleTile 11 p
         (.base (.head Tile.Construction.Native.KeyData.gateIdx))
     exact Tile.Construction.Passes.Tdn.RouteJ.roleTileL_spell _ _ _
   rw [hs] at hlast
   change ((SourcePiece.tdnRoute w 11 p).moves j).getLast? =
     some (pos (-1) 18 (-7),
-      Tile.Construction.Native.KeyParams.frameTile j (Tile.Construction.Native.KeyData.gateSource p)) at hlast
+      Tile.Construction.Native.KeyParams.frameTile j (Tile.Construction.Native.KeyData.gateSource
+          p)) at hlast
   simpa only [Tile.Construction.Native.KeyParams.tdnGate_eq_frameTile] using hlast
 
 /-- Only the fixed sheared HEAD position list is reduced here. -/
 private theorem head_position_suffix :
     (Tile.Construction.Passes.Tdn.RouteJ.eH.map Tile.Construction.Passes.Tdn.RouteJ.EntR.c) =
       (Tile.Construction.Passes.Tdn.RouteJ.eH.map Tile.Construction.Passes.Tdn.RouteJ.EntR.c).take
-          ((Tile.Construction.Passes.Tdn.RouteJ.eH.map Tile.Construction.Passes.Tdn.RouteJ.EntR.c).length - 2) ++
+          ((Tile.Construction.Passes.Tdn.RouteJ.eH.map
+              Tile.Construction.Passes.Tdn.RouteJ.EntR.c).length - 2) ++
         [(-1, 18, -8), (-1, 18, -7)] := by
   decide +kernel
 
@@ -81,11 +94,14 @@ theorem tdn11_position_suffix (w : WordVersion) (p : Bool) (j : Fin 4) :
     ∃ pre : List (Position 3),
       (((SourcePiece.tdnRoute w 11 p).moves j).map Prod.fst) =
         pre ++ [pos (-1) 18 (-8), pos (-1) 18 (-7)] := by
-  let M : PhysicalTile 3 Tile.Construction.Passes.Lift.Lift1RouteJ.LR → PhysicalTile 3 String := GlueLift.liftTile (Tile.Construction.Passes.Tdn.RouteJ.spellT 11 p)
+  let M : PhysicalTile 3 Tile.Construction.Passes.Lift.Lift1RouteJ.LR → PhysicalTile 3 String :=
+      GlueLift.liftTile (Tile.Construction.Passes.Tdn.RouteJ.spellT 11 p)
   let pre₀ :=
     ((Tile.Construction.Passes.Tdn.RouteJ.eT.map
-      (Tile.Construction.Passes.Tdn.RouteJ.mvS M (Tile.Construction.Passes.Tdn.RouteJ.sh32 ((w.bits.length : Int) - 1)))).map Prod.fst) ++
-    ((Tile.Construction.Passes.Tdn.RouteJ.segG Tile.Construction.Passes.Tdn.RouteJ.eLo Tile.Construction.Passes.Tdn.RouteJ.eW M
+      (Tile.Construction.Passes.Tdn.RouteJ.mvS M (Tile.Construction.Passes.Tdn.RouteJ.sh32
+          ((w.bits.length : Int) - 1)))).map Prod.fst) ++
+    ((Tile.Construction.Passes.Tdn.RouteJ.segG Tile.Construction.Passes.Tdn.RouteJ.eLo
+        Tile.Construction.Passes.Tdn.RouteJ.eW M
       w.bits.length w.bits.length).map Prod.fst)
   let hs := Tile.Construction.Passes.Tdn.RouteJ.eH.map Tile.Construction.Passes.Tdn.RouteJ.EntR.c
   refine ⟨pre₀ ++ ((hs.take (hs.length - 2)).map Tile.Construction.Passes.Out.BtermLiftJ.P), ?_⟩
@@ -94,7 +110,8 @@ theorem tdn11_position_suffix (w : WordVersion) (p : Bool) (j : Fin 4) :
         pre₀ ++ hs.map Tile.Construction.Passes.Out.BtermLiftJ.P := by
     simp only [SourcePiece.moves, Tile.Construction.Passes.Tdn.RouteJ.routeBody,
       List.map_append, List.map_map, Function.comp_def, pre₀, hs, M,
-      Tile.Construction.Passes.Tdn.RouteJ.mvS, Tile.Construction.Passes.Tdn.RouteJ.sh32_zero, add_zero, List.append_assoc] <;> rfl
+      Tile.Construction.Passes.Tdn.RouteJ.mvS, Tile.Construction.Passes.Tdn.RouteJ.sh32_zero,
+          add_zero, List.append_assoc] <;> rfl
   rw [hm]
   have hh := congrArg (List.map Tile.Construction.Passes.Out.BtermLiftJ.P) head_position_suffix
   change hs.map Tile.Construction.Passes.Out.BtermLiftJ.P =
@@ -154,7 +171,8 @@ theorem tdnGate_support (j : Fin 4) (p : Bool) (e : Direction 3)
   all_goals
     exfalso
     apply h
-    rw [Tile.Construction.Native.KeyData.tdnGate_apply, Tile.Construction.Native.KeyData.gateSource_eq_headTile]
+    rw [Tile.Construction.Native.KeyData.tdnGate_apply,
+        Tile.Construction.Native.KeyData.gateSource_eq_headTile]
     fin_cases j <;> rfl
 
 theorem vertical_down (f : NativeFrame) :
@@ -164,7 +182,8 @@ theorem vertical_down (f : NativeFrame) :
   funext axis
   fin_cases turn <;> fin_cases axis <;>
     simp [nbr, NativeFrame.place, Position.translate,
-      QuarterTurn.rotatePosition, Tile.Construction.Native.QT.rhoPow, Tile.Construction.Native.QT.rho, Tile.Construction.Native.QT.comp,
+      QuarterTurn.rotatePosition, Tile.Construction.Native.QT.rhoPow,
+          Tile.Construction.Native.QT.rho, Tile.Construction.Native.QT.comp,
       pos, zm, Direction.step, AxisSign.coefficient, Pi.single_apply,
       Matrix.vecHead, Matrix.vecTail] <;> ring
 
@@ -175,7 +194,8 @@ theorem vertical_up (f : NativeFrame) :
   funext axis
   fin_cases turn <;> fin_cases axis <;>
     simp [nbr, NativeFrame.place, Position.translate,
-      QuarterTurn.rotatePosition, Tile.Construction.Native.QT.rhoPow, Tile.Construction.Native.QT.rho, Tile.Construction.Native.QT.comp,
+      QuarterTurn.rotatePosition, Tile.Construction.Native.QT.rhoPow,
+          Tile.Construction.Native.QT.rho, Tile.Construction.Native.QT.comp,
       pos, zp, Direction.step, AxisSign.coefficient, Pi.single_apply,
       Matrix.vecHead, Matrix.vecTail] <;> ring
 
@@ -188,11 +208,13 @@ theorem final_tdn_contact (before : Occurrence) (w : WordVersion)
     (last : before.index.val + 1 = (before.source.moves before.frame.turn).length)
     (e : Direction 3) (t : PhysicalTile 3 String)
     (ht : t ∈ Tile.Construction.Passes.Delay.DepositRepairStock.starInventory.stock)
-    (hb : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw before.tile t e)
+    (hb : 0 < bondStrength Tile.Construction.Platform.TileNumbering.glue.interactionLaw before.tile
+        t e)
     (hv : nbr before.position e ∉
       (AuthSource.outgoing before : AuthSource code hcode hseed).Blk) :
     e = zp ∧ (nbr before.position e, t) =
-      (before.frame.place (pos (-1) 18 (-6)), Tile.Construction.Prefix.NativeSpell.readerTile before.frame.turn) := by
+      (before.frame.place (pos (-1) 18 (-6)), Tile.Construction.Prefix.NativeSpell.readerTile
+          before.frame.turn) := by
   obtain ⟨hpos, htile, hpred⟩ := tdn11_last_nodes before w false hs last
   change 0 < Tile.Construction.Platform.TileNumbering.glue.bond (before.tile e) (t e.opposite) at hb
   obtain ⟨g, hg, htface, _⟩ :=
@@ -208,7 +230,8 @@ theorem final_tdn_contact (before : Occurrence) (w : WordVersion)
       (AuthSource.outgoing before : AuthSource code hcode hseed)
   · have hg' := Tile.Construction.Prefix.NativeSpell.tdnGate_zp_false before.frame.turn
     rw [← htile, hg] at hg'
-    have he : g = Tile.Construction.Family.F0TaggedCore.render (Tile.Construction.Prefix.NativeSpell.loHead, before.frame.turn) :=
+    have he : g = Tile.Construction.Family.F0TaggedCore.render
+        (Tile.Construction.Prefix.NativeSpell.loHead, before.frame.turn) :=
       Option.some.inj hg'
     have hu : t = Tile.Construction.Prefix.NativeSpell.readerTile before.frame.turn := by
       apply Tile.Construction.Seed.HeadTransfer.head_star_no_extra _ _ ht
@@ -294,7 +317,8 @@ theorem raw_s4_context (raw : RawSkeleton history) {n : Nat}
     change Engine.output (.tdn 11) word.bits = _
     rw [Tile.Construction.Invariant.ReceiverInput.tdn_output, hw]
     exact canonical_final_word_completed root bay hO.2.1
-  let exit := Tile.Construction.Model.ServiceInstallLayout.exitSide (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex root.side) bay
+  let exit := Tile.Construction.Model.ServiceInstallLayout.exitSide
+      (Tile.Construction.Passes.Cbp.Elbow.cbpFrameIndex root.side) bay
   let r :=
     Tile.Construction.Select.SeamLifts.contextOnWord hcode root.word.sender exit
       delivered before.ref (.birth (history.rank child))
@@ -312,7 +336,8 @@ theorem raw_s4_context (raw : RawSkeleton history) {n : Nat}
 /-! 3. The actual native HEAD is the full HEAD of the fresh context. -/
 
 theorem receiverHeadTile_readerTile (r : ReceiverContext code) :
-    AuthSource.receiverHeadTile r = Tile.Construction.Prefix.NativeSpell.readerTile r.firstFrame.turn := by
+    AuthSource.receiverHeadTile r = Tile.Construction.Prefix.NativeSpell.readerTile
+        r.firstFrame.turn := by
   change Tile.Construction.Frames.Frozen.tile r.turn
       (Tile.Construction.Prefix.Spelling.physicalSpell
         (Tile.Construction.Prefix.PrefixStructuralReader.readerTile true .head true .lu)) =

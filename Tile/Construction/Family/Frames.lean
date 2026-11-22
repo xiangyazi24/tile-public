@@ -21,8 +21,8 @@ fresh tag: on `Label₀ × Fin 4` the frame `k` sends `(l, j)` to `(l, j + k)`.
 
 * `FrameAction Label`: a direction permutation and a label permutation for each
   frame.  `FrameAction.standard Label₀` is the design's action on `Label₀ × Fin 4`:
-  frame `k` turns by `ρ^k` (`Tile.Construction.Native.RotationEquivariance.QT.rhoPow`, the turn carrying `F₀` to
-  `F_k`) and adds `k` to every tag (`tagAdd`).
+  frame `k` turns by `ρ^k` (`Tile.Construction.Native.RotationEquivariance.QT.rhoPow`, the turn
+  carrying `F₀` to `F_k`) and adds `k` to every tag (`tagAdd`).
 * `FrameAction.rotateTile k`: the rotated tile, injective.  For the standard action
   it is `liftTile (tagAdd k) ∘ Tile.ATAM.rotateTile (ρ^k)`
   (`standard_rotateTile`), and on a frame-0 tile it is the side tile of

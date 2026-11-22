@@ -14,8 +14,8 @@ public import Tile.Construction.Probe.WindowRunEffect
 /-!
 # Gate 5 (generic part): TDN_12/PFX entry material into Q6SER
 
-an earlier analysis (`/tmp/an earlier draft/tile/the source analysis.md`) identifies the exact producer map
-an incoming writer (the last TDN_12 pass with its keyed return and head/PFX
+an earlier analysis (`/tmp/an earlier draft/tile/the source analysis.md`) identifies the exact
+producer map an incoming writer (the last TDN_12 pass with its keyed return and head/PFX
 gate) must supply at Q6SER entry, and the generic endpoint mechanism that
 turns that material, read off an actual writer `WindowRun`, into
 `Tile.Construction.Prefix.ReaderChainJoin.writerEntryCut.Holds`. This file is the **generic part
@@ -210,16 +210,19 @@ theorem mem_cutOccupied_parts (p : Position 3) :
           (q6serDriver.carried t.1 t.2.1 t.2.2.isEmpty).image (Position.translate (qFrame C)) :=
       fun _ => rfl
     have hp0 : (qDriver C).parent qInitial true I.tailBits.isEmpty =
-        (q6serDriver.parent qInitial true I.tailBits.isEmpty).image (Position.translate (qFrame C)) :=
+        (q6serDriver.parent qInitial true I.tailBits.isEmpty).image
+            (Position.translate (qFrame C)) :=
       rfl
     constructor
     · rintro (⟨t, ht, hp⟩ | hp)
       · exact Or.inl ⟨t, (mem_offset_stations_iff q6serDriver (qFrame C) qInitial
-          (true :: I.tailBits) t).mp ht, by rwa [hc t, Tile.Construction.Passes.Driver.Driver.offset_origin] at hp⟩
+          (true :: I.tailBits) t).mp ht, by
+              rwa [hc t, Tile.Construction.Passes.Driver.Driver.offset_origin] at hp⟩
       · exact Or.inr (by rwa [hp0, Tile.Construction.Passes.Driver.Driver.offset_origin] at hp)
     · rintro (⟨t, ht, hp⟩ | hp)
       · exact Or.inl ⟨t, (mem_offset_stations_iff q6serDriver (qFrame C) qInitial
-          (true :: I.tailBits) t).mpr ht, by rwa [hc t, Tile.Construction.Passes.Driver.Driver.offset_origin]⟩
+          (true :: I.tailBits) t).mpr ht, by
+              rwa [hc t, Tile.Construction.Passes.Driver.Driver.offset_origin]⟩
       · exact Or.inr (by rwa [hp0, Tile.Construction.Passes.Driver.Driver.offset_origin])
   rw [hunfold]
   constructor
@@ -227,7 +230,8 @@ theorem mem_cutOccupied_parts (p : Position 3) :
     · rw [hcarried] at hp
       simp only [Finset.image_insert, Finset.image_singleton, Finset.mem_insert,
         Finset.mem_singleton] at hp
-      have hrlt : t.2.2.length < I.word.length := q6serDriver.stations_length_lt qInitial I.word t ht
+      have hrlt : t.2.2.length < I.word.length := q6serDriver.stations_length_lt qInitial I.word t
+          ht
       have hbit := station_bit I t ht
       rcases hp with hp | hp
       · left

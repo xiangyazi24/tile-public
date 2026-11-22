@@ -11,16 +11,18 @@ import Tile.Construction.Tower.PullbackAncestry
 /-!
 # Tower ancestry: a tower of height `n` is a complete ancestry of the prefix history
 
-`docs/r5-transport-proof.md` §4.1 ("Two settings") and review the source analysis §1 item 1: the setting-A
-sender induction `Tile.Construction.Transport.SenderPrime.inv_all` and every complete-ancestry lemma take an
-`AuthenticatedAncestry raw`, while inside the local step only a corrected `Tower raw n`
-(registrations with `LocalData` of every occurrence of rank `< n`) is available.  Instead of
-re-proving the TowerLocal forms one by one, this module shows that the two settings coincide:
+`docs/r5-transport-proof.md` §4.1 ("Two settings") and review the source analysis §1 item 1: the
+setting-A sender induction `Tile.Construction.Transport.SenderPrime.inv_all` and every
+complete-ancestry lemma take an `AuthenticatedAncestry raw`, while inside the local step only a
+corrected `Tower raw n` (registrations with `LocalData` of every occurrence of rank `< n`) is
+available.  Instead of re-proving the TowerLocal forms one by one, this module shows that the two
+settings coincide:
 
-* the occurrences of rank `< n` are closed under raw parents, so `Tile.Construction.Tower.KeptHistory.keptHistory`
-  gives the actual prefix history `(K raw n).hist` of exactly those occurrences, in order; since
-  they form an initial segment of the ranks, the kept rank map is the identity
-  (`rank_occ`, `rank_src`), lookups agree (`hlook`) and the strict order is preserved trivially;
+* the occurrences of rank `< n` are closed under raw parents, so
+  `Tile.Construction.Tower.KeptHistory.keptHistory` gives the actual prefix history `(K raw n).hist`
+  of exactly those occurrences, in order; since they form an initial segment of the ranks, the kept
+  rank map is the identity (`rank_occ`, `rank_src`), lookups agree (`hlook`) and the strict order is
+  preserved trivially;
 * the tower's registrations, raw parents, prior SELECT root bindings, `EdgeData` and parent
   decorations transport to the prefix history by the checked rank-map transports
   (`registration_reindex`, `atom_reindex`, `decoration_reindex`) at the identity map, and the
@@ -30,9 +32,10 @@ re-proving the TowerLocal forms one by one, this module shows that the two setti
   occurrence by `commit_reindex` at the identity map (`commitBack`).
 
 Hence every setting-A output is a setting-B output.  First consumer: **`senderCommitB`**, the
-step item `Tile.Construction.Tower.BirthStep.SenderCommitB` (review the source analysis §3, output (i) of the joint sender
-induction on the corrected tower), from `Tile.Construction.Labels.SenderOutputs.senderCommit_outgoing` with the
-unconditional chain facts `Tile.Construction.Invariant.CleanRoot.chainFacts`.
+step item `Tile.Construction.Tower.BirthStep.SenderCommitB` (review the source analysis §3, output
+(i) of the joint sender induction on the corrected tower), from
+`Tile.Construction.Labels.SenderOutputs.senderCommit_outgoing` with the unconditional chain facts
+`Tile.Construction.Invariant.CleanRoot.chainFacts`.
 -/
 
 set_option autoImplicit false
@@ -40,19 +43,28 @@ set_option autoImplicit false
 namespace Tile.Construction.Tower.Ancestry
 
 open Tile.ATAM Tile.Geometry Tile.Blocks Tile.Simulation
-open Tile.Construction.Tower.History Tile.Construction.Prefix.Source Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource Tile.Construction.Prefix.DecoderWitness
-open Tile.Construction.Tower.KeptHistory Tile.Construction.Tower.BindingReindex Tile.Construction.Tower.DecorationReindex Tile.Construction.Tower.RecordReindex
+open Tile.Construction.Tower.History Tile.Construction.Prefix.Source
+open Tile.Construction.Passes.Cbp.Adm0 Tile.Construction.Passes.Out.OutgoingSource
+open Tile.Construction.Prefix.DecoderWitness
+open Tile.Construction.Tower.KeptHistory Tile.Construction.Tower.BindingReindex
+open Tile.Construction.Tower.DecorationReindex Tile.Construction.Tower.RecordReindex
 open Tile.Construction.Tower.BirthChain
 open Classical
 
 noncomputable section
 
-attribute [local irreducible] Tile.Construction.Family.Inventory.stock Tile.Construction.Labels.Inventory.r5Inventory
-  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
-  Tile.Construction.Passes.Delay.DepositRepairStock.E Tile.Construction.Passes.Delay.DepositRepairStock.N
+attribute [local irreducible] Tile.Construction.Family.Inventory.stock
+    Tile.Construction.Labels.Inventory.r5Inventory
+  Tile.Construction.FrameZero.ApexSeamRepair.r5InventorySeam
+      Tile.Construction.Passes.Delay.DepositRepairStock.starInventory
+  Tile.Construction.Passes.Delay.DepositRepairStock.E
+      Tile.Construction.Passes.Delay.DepositRepairStock.N
 attribute [local irreducible] Tile.Construction.Passes.Delay.DepositRepairLabels.oldStock
-  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths Tile.Construction.Passes.Delay.DepositRepairLabels.M
-attribute [local irreducible] Tile.Construction.Platform.Construction.simulator Tile.Construction.Platform.Construction.codeData
+  Tile.Construction.Passes.Delay.DepositRepairLabels.oldStrings
+      Tile.Construction.Passes.Delay.DepositRepairLabels.oldLengths
+      Tile.Construction.Passes.Delay.DepositRepairLabels.M
+attribute [local irreducible] Tile.Construction.Platform.Construction.simulator
+    Tile.Construction.Platform.Construction.codeData
 
 variable {code : CanonicalTargetCode 2} {hcode : code.Valid} {hseed : code.seed.length = 1}
   {finish : (simulator code hcode hseed).State} {history : SourceHistory code hcode hseed finish}
@@ -314,17 +326,19 @@ end Prefix
 
 /-! ## 5. Setting B from setting A: the sender Commit -/
 
-/-- **`SenderCommitB`** (review the source analysis §3; `Tile.Construction.Tower.BirthStep.SenderCommitB`): every outgoing
-occurrence registered in a corrected tower has, in its own finite past, a decorated Commit of its
-owner block.  Setting A (`senderCommit_outgoing` with the unconditional chain facts) on the prefix
-history of the tower height, returned by `commitBack`. -/
+/-- **`SenderCommitB`** (review the source analysis §3;
+`Tile.Construction.Tower.BirthStep.SenderCommitB`): every outgoing occurrence registered in a
+corrected tower has, in its own finite past, a decorated Commit of its owner block.  Setting A
+(`senderCommit_outgoing` with the unconditional chain facts) on the prefix history of the tower
+height, returned by `commitBack`. -/
 theorem senderCommitB : Tile.Construction.Tower.BirthStep.SenderCommitB code hcode hseed := by
   intro source history raw n T p hp o hs
   have hreg : ((ancT raw n T).registration ((K raw n).occ p hp)).source = .outgoing o := by
     rw [ancT_source, reg_congr raw n T ((K raw n).src_occ hp) _ hp]
     exact hs
   obtain ⟨-, -, -, -, -, -, -, -, -, dc, -, -⟩ :=
-    Tile.Construction.Labels.SenderOutputs.senderCommit_outgoing (Tile.Construction.Invariant.CleanRoot.chainFacts code hcode hseed)
+    Tile.Construction.Labels.SenderOutputs.senderCommit_outgoing
+        (Tile.Construction.Invariant.CleanRoot.chainFacts code hcode hseed)
       (ancT raw n T) _ o hreg
   rw [hreg] at dc
   have dc' := commitBack raw n dc

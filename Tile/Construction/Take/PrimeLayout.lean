@@ -25,9 +25,11 @@ noncomputable def primeDecodeTables (code : CanonicalTargetCode 2)
     (hcode : code.Valid) (hseed : code.seed.length = 1) :
     R5DecodeTables (L := String) code hcode :=
   { Tile.Construction.Native.StringDecodeTables.nativeDecodeTables code hcode hseed with
-    IsTake := fun d k τ => Tile.Construction.Take.Prime.TakePrime (Tile.Construction.Seed.MacroSeedLane.sideIdx d) k τ
+    IsTake := fun d k τ => Tile.Construction.Take.Prime.TakePrime
+        (Tile.Construction.Seed.MacroSeedLane.sideIdx d) k τ
     take_not_pass := fun d k τ =>
-      Tile.Construction.Take.Prime.takePrime_not_pass (Tile.Construction.Seed.MacroSeedLane.sideIdx d) k τ }
+      Tile.Construction.Take.Prime.takePrime_not_pass (Tile.Construction.Seed.MacroSeedLane.sideIdx
+          d) k τ }
 
 /-- Keep the actual native seed data and geometry, replacing only TAKE. -/
 noncomputable def primeCodeData (code : CanonicalTargetCode 2)
@@ -45,7 +47,8 @@ variable (code : CanonicalTargetCode 2) (hcode : code.Valid)
 /-- The two objects share the actual native raw simulator seed. -/
 theorem prime_seed_eq :
     (primeCodeData code hcode hseed scalePred decoder).simulator.seed =
-      (Tile.Construction.Take.LastNative.ND code hcode hseed scalePred decoder).simulator.seed := rfl
+      (Tile.Construction.Take.LastNative.ND code hcode hseed scalePred decoder).simulator.seed :=
+          rfl
 
 #check primeDecodeTables
 #print axioms primeDecodeTables

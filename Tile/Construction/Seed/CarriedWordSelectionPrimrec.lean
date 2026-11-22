@@ -9,8 +9,8 @@ import Tile.Simulation.BoundedLengthSearch
 /-!
 # The Figure-13 flag table is primitive recursive in the target code
 
-`Tile.Construction.Select.CarriedWordSelection.codeTab code hcode r s` (the marks of record `r`, segment
-`s`) is stated through the dependent glue alphabet `Fin glueStrengths.length`
+`Tile.Construction.Select.CarriedWordSelection.codeTab code hcode r s` (the marks of record `r`,
+segment `s`) is stated through the dependent glue alphabet `Fin glueStrengths.length`
 and `Fin tiles.length` indices.  This module restates it over raw first-order
 data (`codeTabRaw`): a face reads `faces.getD idx none`, an out-of-range glue id
 reads blank, two equal in-range glue ids bond with `glueStrengths.getD g 0`, and
@@ -160,10 +160,13 @@ theorem codeTab_eq_raw (r : ℕ) (s : Fin 4) : codeTab code hcode r s = codeTabR
   unfold codeTab codeTabRaw
   by_cases h : 1 ≤ r ∧ r - 1 < code.tiles.length
   · rw [dif_pos h, if_pos h]
-    have hside : Tile.Construction.Encoding.TileSetEncoder.sideOf code hcode ⟨r - 1, h.2⟩ (side4 (s + 2)) =
-        Tile.Construction.Encoding.SideEncoder.sideString code hcode (tileAt code ⟨r - 1, h.2⟩) (segDir s) := by
+    have hside : Tile.Construction.Encoding.TileSetEncoder.sideOf code hcode ⟨r - 1, h.2⟩
+        (side4 (s + 2)) =
+        Tile.Construction.Encoding.SideEncoder.sideString code hcode (tileAt code ⟨r - 1, h.2⟩)
+            (segDir s) := by
       unfold Tile.Construction.Encoding.TileSetEncoder.sideOf
-      rw [Tile.Construction.Encoding.TileSetEncoder.encT_getElem, Tile.Construction.Encoding.TileSetEncoder.record_sides]
+      rw [Tile.Construction.Encoding.TileSetEncoder.encT_getElem,
+          Tile.Construction.Encoding.TileSetEncoder.record_sides]
       rfl
     rw [hside]
     unfold Tile.Construction.Encoding.SideEncoder.sideString

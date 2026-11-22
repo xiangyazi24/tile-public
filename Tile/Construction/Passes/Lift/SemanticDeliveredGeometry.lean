@@ -123,8 +123,10 @@ namespace Tile.Construction.Passes.Lift.SemanticDeliveredGeometry
 -- Definitions over the Q6ser reader templates (proof data, noncomputable).
 noncomputable section
 open Tile.Geometry Tile.Checker.FiniteSingletonTrace
-open Tile.Construction.Prefix.Q6serGen Tile.Construction.Prefix.Transition Tile.Construction.Prefix.Station
-open Tile.Construction.Prefix.StationTemplateAgreement Tile.Construction.Passes.Lift.SemanticGeometry
+open Tile.Construction.Prefix.Q6serGen Tile.Construction.Prefix.Transition
+open Tile.Construction.Prefix.Station
+open Tile.Construction.Prefix.StationTemplateAgreement
+open Tile.Construction.Passes.Lift.SemanticGeometry
 open Tile.Construction.Prefix.ReaderTriggerWord Tile.Construction.Prefix.ReaderChainMaterial
 open Tile.Construction.Prefix.PrefixReader (q6serDriver)
 

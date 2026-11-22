@@ -58,13 +58,15 @@ def NonSelectTakeFree : Prop :=
   ∀ (side : Fin 4) (odd : Bool) (header : InstalledCbp.Header) (state next : Nat)
     (read written : Bool),
     InstalledCbp.Reach side odd header state → InstalledCbp.Edge side odd state read written next →
-    Tile.Construction.Select.PrefixEffect.namedTakeB state read written next = true → header = .select
+    Tile.Construction.Select.PrefixEffect.namedTakeB state read written
+        next = true → header = .select
 
 /-- C5 existence on the installed arrays: each semantic pair occurs at an
 actual named edge reachable from H.sel. -/
 def SelectTakesReachable : Prop :=
   ∀ (side : Fin 4) (odd : Bool) (source target : InstalledCbp.Name),
-    Tile.Construction.Take.Prime.SemTake source target → InstalledCbp.ReachableTake side odd .select source target
+    Tile.Construction.Take.Prime.SemTake source target →
+        InstalledCbp.ReachableTake side odd .select source target
 
 /-- C6 inclusion on the installed arrays: every actual E post of the
 residue-one set of H.sel is a named E state. -/
@@ -79,7 +81,8 @@ theorem headerClosures_of (exclusion : NonSelectTakeFree) (existence : SelectTak
   constructor
   · rintro ⟨state,next,read,written,reach,edge,named,hs,ht⟩
     exact ⟨exclusion side odd header state next read written reach edge named,
-      ((Tile.Construction.Select.PrefixEffect.namedTakeB_spec state next read written source target hs ht).mp
+      ((Tile.Construction.Select.PrefixEffect.namedTakeB_spec state next
+          read written source target hs ht).mp
         named).2.2⟩
   · rintro ⟨rfl,semantic⟩
     exact existence side odd source target semantic

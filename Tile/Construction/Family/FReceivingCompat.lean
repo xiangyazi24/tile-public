@@ -360,66 +360,57 @@ theorem trv_name_noL (s : Tile.Construction.Travel.TrvControl.State) :
       exact bad
 
 
-private def NoL (s : String) : Prop := 'L' ∉ s.toList
+def NoL (s : String) : Prop := 'L' ∉ s.toList
 private theorem noL_not_mem {s : String} (h : NoL s) : 'L' ∉ s.toList := h
-private theorem noL_append {s t : String} (hs : NoL s) (ht : NoL t) : NoL (s ++ t) := by
+theorem noL_append {s t : String} (hs : NoL s) (ht : NoL t) : NoL (s ++ t) := by
   simpa only [NoL, String.toList_append, List.mem_append, not_or] using And.intro hs ht
-private theorem noL_ite (P : Prop) [Decidable P] {s t : String} (hs : NoL s) (ht : NoL t) :
+theorem noL_ite (P : Prop) [Decidable P] {s t : String} (hs : NoL s) (ht : NoL t) :
     NoL (if P then s else t) := by split <;> assumption
-private theorem noL_name (s : Tile.Construction.Travel.TrvControl.State) :
+theorem noL_name (s : Tile.Construction.Travel.TrvControl.State) :
     NoL (Tile.Construction.Travel.TrvControl.sourceStateName s) := trv_name_noL s
-private theorem noL_parity (p : Tile.Construction.Passes.Delay.Control.Parity) :
+theorem noL_parity (p : Tile.Construction.Passes.Delay.Control.Parity) :
     NoL (Tile.Construction.Travel.TrvSpelling.paritySpell p) := trv_parity_noL p
-private theorem noL_bit (b : Bool) : NoL (Tile.Construction.Travel.TrvSpelling.bitSpell b) :=
+theorem noL_bit (b : Bool) : NoL (Tile.Construction.Travel.TrvSpelling.bitSpell b) :=
     trv_bit_noL b
-private theorem noL_store (e : Tile.Construction.Travel.TrvSpelling.StoreEdge) :
+theorem noL_store (e : Tile.Construction.Travel.TrvSpelling.StoreEdge) :
     NoL (Tile.Construction.Travel.TrvSpelling.storeEdgeSpell e) := trv_store_noL e
-private theorem noL_nat (n : Nat) : NoL (toString n) := trv_nat_noL n
-private theorem noL_key (k : Tile.Construction.Travel.TrvKey.Key) :
+theorem noL_nat (n : Nat) : NoL (toString n) := trv_nat_noL n
+theorem noL_key (k : Tile.Construction.Travel.TrvKey.Key) :
     NoL (Tile.Construction.Travel.TrvKey.keyName k) := trv_key_noL k
 attribute [local irreducible] NoL
 
-elab "source_noL_step" : tactic => do
-  let t ← Lean.Elab.Tactic.getMainTarget
-  let s := t.consumeMData.appArg!
-  let tac ←
-    if s.isAppOfArity ``HAppend.hAppend 6 || s.isAppOf ``String.append then
-        `(tactic| apply noL_append)
-    else if s.isAppOf ``ToString.toString then `(tactic| exact noL_nat _)
-    else if s.isAppOf ``ite then `(tactic| apply noL_ite)
-    else if s.isAppOf ``Tile.Construction.Travel.TrvControl.sourceStateName then
-            `(tactic| exact noL_name _)
-    else if s.isAppOf ``Tile.Construction.Travel.TrvSpelling.paritySpell then
-            `(tactic| exact noL_parity _)
-    else if s.isAppOf ``Tile.Construction.Travel.TrvSpelling.bitSpell then
-            `(tactic| exact noL_bit _)
-    else if s.isAppOf ``Tile.Construction.Travel.TrvSpelling.storeEdgeSpell then
-            `(tactic| exact noL_store _)
-    else if s.isAppOf ``Tile.Construction.Travel.TrvKey.keyName then `(tactic| exact noL_key _)
-    else if s.hasFVar || s.hasMVar then throwError "source_noL_step: symbolic source field {s}"
-    else `(tactic| simp [NoL])
-  Lean.Elab.Tactic.evalTactic tac
+set_option hygiene false in
+/-- One `NoL` step, chosen by the head symbol of the source string: each lemma's conclusion has a
+different head, so at reducible transparency only the intended lemma unifies. -/
+macro "source_noL_step" : tactic => `(tactic| first
+  | with_reducible_and_instances apply Tile.Construction.Family.FReceivingCompat.noL_append
+  | with_reducible exact Tile.Construction.Family.FReceivingCompat.noL_nat _
+  | with_reducible apply @Tile.Construction.Family.FReceivingCompat.noL_ite
+  | with_reducible exact Tile.Construction.Family.FReceivingCompat.noL_name _
+  | with_reducible exact Tile.Construction.Family.FReceivingCompat.noL_parity _
+  | with_reducible exact Tile.Construction.Family.FReceivingCompat.noL_bit _
+  | with_reducible exact Tile.Construction.Family.FReceivingCompat.noL_store _
+  | with_reducible exact Tile.Construction.Family.FReceivingCompat.noL_key _
+  | simp [Tile.Construction.Family.FReceivingCompat.NoL])
 macro "source_noL_tac" : tactic => `(tactic| repeat' source_noL_step)
 
-private theorem noL_scoped (p : Tile.Construction.Passes.Delay.Control.Parity)
+theorem noL_scoped (p : Tile.Construction.Passes.Delay.Control.Parity)
     (s : Tile.Construction.Travel.TrvControl.State) :
     NoL (Tile.Construction.Travel.TrvSpelling.sourceStateName p s) := by
   dsimp only [Tile.Construction.Travel.TrvSpelling.sourceStateName]
   source_noL_tac
-private theorem noL_tuple (tr : Tile.Construction.Travel.TrvSpelling.Transition) :
+theorem noL_tuple (tr : Tile.Construction.Travel.TrvSpelling.Transition) :
     NoL (Tile.Construction.Travel.TrvSpelling.transitionTuple tr) := by
   dsimp only [Tile.Construction.Travel.TrvSpelling.transitionTuple,
       Tile.Construction.Travel.TrvSpelling.sourceStateName]
   source_noL_tac
 
-elab "source_noL_field" : tactic => do
-  let t ← Lean.Elab.Tactic.getMainTarget
-  let s := t.consumeMData.appArg!
-  if s.isAppOf ``Tile.Construction.Travel.TrvSpelling.sourceStateName then
-    Lean.Elab.Tactic.evalTactic (← `(tactic| exact noL_scoped _ _))
-  else if s.isAppOf ``Tile.Construction.Travel.TrvSpelling.transitionTuple then
-    Lean.Elab.Tactic.evalTactic (← `(tactic| exact noL_tuple _))
-  else Lean.Elab.Tactic.evalTactic (← `(tactic| source_noL_step))
+set_option hygiene false in
+/-- A scoped state name or a transition tuple as one field, else one `source_noL_step`. -/
+macro "source_noL_field" : tactic => `(tactic| first
+  | with_reducible exact Tile.Construction.Family.FReceivingCompat.noL_scoped _ _
+  | with_reducible exact Tile.Construction.Family.FReceivingCompat.noL_tuple _
+  | source_noL_step)
 macro "source_noL_fields" : tactic => `(tactic| repeat' source_noL_field)
 
 private theorem noL_northBase (s : String) (hs : NoL s) :

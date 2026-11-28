@@ -43,19 +43,11 @@ open Tile.ATAM Tile.Geometry
 open Tile.Checker.FiniteSingletonTrace Tile.Checker.TreeStock
 open Tile.Construction.Passes.Tdn.Core
 
-open Lean Elab Tactic in
-/-- Succeeds exactly when the argument of the goal is syntactically an append. -/
-elab "fq_is_append" : tactic => do
-  let g ← getMainGoal
-  let t ← instantiateMVars (← g.getType)
-  unless t.isApp && t.appArg!.isAppOf ``HAppend.hAppend do
-    throwError "fq_is_append: the argument is not an append"
-
 /-- Peel a left-associated spelling down to its head literal; never unfold a literal. -/
 macro "fq_peel" : tactic =>
   `(tactic| repeat (first
       | exact Stem.lit (by fsl_stem_lit)
-      | (fq_is_append; apply Stem.append)))
+      | with_reducible apply Stem.append))
 
 /-- Fold the literal pieces of an unfolded spelling and peel. -/
 macro "fq_fold" : tactic =>

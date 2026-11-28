@@ -32,22 +32,22 @@ open Tile.Construction.Passes.Tdm.RouteRef (spellTM RecvTMR)
 open Tile.Construction.Passes.Tdm.SpellInj (phi modeStr)
 open Tile.Construction.Probe.SpellFaithful3 (CanonN NSN)
 
-private def Avoid (c : Char) (s : String) : Prop := c ∉ s.toList
+def Avoid (c : Char) (s : String) : Prop := c ∉ s.toList
 
-private theorem avoid_append {c : Char} {a b : String}
+theorem avoid_append {c : Char} {a b : String}
     (ha : Avoid c a) (hb : Avoid c b) : Avoid c (a ++ b) := by
   simpa only [Avoid, String.toList_append, List.mem_append, not_or] using And.intro ha hb
 
-private theorem avoid_nat (c : Char) (hc : c.isDigit ≠ true) (n : Nat) :
+theorem avoid_nat (c : Char) (hc : c.isDigit ≠ true) (n : Nat) :
     Avoid c (toString n) := by
   intro hn
   exact hc (Tile.Construction.Passes.Lift.SpellFaithful.digits_isDigit n c (by simpa using hn))
 
-private theorem avoid_ite (c : Char) (P : Prop) [Decidable P] {a b : String}
+theorem avoid_ite (c : Char) (P : Prop) [Decidable P] {a b : String}
     (ha : Avoid c a) (hb : Avoid c b) : Avoid c (if P then a else b) := by
   split <;> assumption
 
-private theorem avoid_store (e : Tile.Construction.Passes.Lift.Lft1Spelling.StoreEdge) :
+theorem avoid_store (e : Tile.Construction.Passes.Lift.Lft1Spelling.StoreEdge) :
     Avoid '~' (Tile.Construction.Passes.Lift.Lft1Spelling.storeEdgeSpell e) := by
   cases e <;> simp [Avoid, Tile.Construction.Passes.Lift.Lft1Spelling.storeEdgeSpell]
 
@@ -55,21 +55,15 @@ private theorem avoid_not_mem {c : Char} {s : String} (h : Avoid c s) : c ∉ s.
 
 attribute [local irreducible] Avoid
 
+set_option hygiene false in
 /-- Only source serialization constructors and small literal chunks are
 normalized. Abstract state/pass values are never enumerated. -/
-elab "cross_avoid_step" : tactic => do
-  let t ← Lean.Elab.Tactic.getMainTarget
-  let s := t.consumeMData.appArg!
-  let tac ←
-    if s.isAppOfArity ``HAppend.hAppend 6 || s.isAppOf ``String.append then
-      `(tactic| apply avoid_append)
-    else if s.isAppOf ``ToString.toString then `(tactic| (apply avoid_nat; decide))
-    else if s.isAppOf ``ite then `(tactic| apply avoid_ite)
-    else if s.isAppOf ``Tile.Construction.Passes.Lift.Lft1Spelling.storeEdgeSpell then
-            `(tactic| exact avoid_store _)
-    else if s.hasFVar || s.hasMVar then throwError "cross_avoid_step: symbolic field {s}"
-    else `(tactic| simp [Avoid])
-  Lean.Elab.Tactic.evalTactic tac
+macro "cross_avoid_step" : tactic => `(tactic| first
+  | with_reducible_and_instances apply Tile.Construction.Passes.Tdm.CrossOrient.avoid_append
+  | ((with_reducible apply Tile.Construction.Passes.Tdm.CrossOrient.avoid_nat); decide)
+  | with_reducible apply @Tile.Construction.Passes.Tdm.CrossOrient.avoid_ite
+  | with_reducible exact Tile.Construction.Passes.Tdm.CrossOrient.avoid_store _
+  | simp [Tile.Construction.Passes.Tdm.CrossOrient.Avoid])
 macro "cross_avoid_tac" : tactic => `(tactic| repeat' cross_avoid_step)
 
 private theorem tdn_base_avoids (j : Tile.Construction.Passes.Tdn.Core.Pass) (p b : Bool) (l : LL) :
@@ -252,11 +246,11 @@ theorem trv_delay_launch (p : Tile.Construction.Passes.Delay.Control.Parity)
 
 /-! ## TRAVEL: source words without modes, and the four genuine shared launches -/
 
-private theorem trv_key_avoids (k : Tile.Construction.Travel.TrvKey.Key) :
+theorem trv_key_avoids (k : Tile.Construction.Travel.TrvKey.Key) :
     Avoid '~' (Tile.Construction.Travel.TrvKey.keyName k) := by
   cases k <;> simp [Tile.Construction.Travel.TrvKey.keyName, Avoid]
 
-private theorem trv_name_avoids (s : Tile.Construction.Travel.TrvControl.State) :
+theorem trv_name_avoids (s : Tile.Construction.Travel.TrvControl.State) :
     Avoid '~' (Tile.Construction.Travel.TrvControl.sourceStateName s) := by
   unfold Tile.Construction.Travel.TrvControl.sourceStateName
   cases Tile.Construction.Travel.TrvControl.stateName s with
@@ -272,50 +266,41 @@ private theorem trv_name_avoids (s : Tile.Construction.Travel.TrvControl.State) 
     | dormantBad => simp [Tile.Construction.Travel.TrvControl.renderStateName,
         Tile.Construction.Travel.TrvControl.renderFinalKey, Avoid]
 
-private theorem trv_par_avoids (p : Tile.Construction.Passes.Delay.Control.Parity) :
+theorem trv_par_avoids (p : Tile.Construction.Passes.Delay.Control.Parity) :
     Avoid '~' (Tile.Construction.Travel.TrvSpelling.paritySpell p) := by
   cases p <;> simp [Tile.Construction.Travel.TrvSpelling.paritySpell, Avoid]
 
-private theorem trv_bit_avoids (b : Bool) : Avoid '~'
+theorem trv_bit_avoids (b : Bool) : Avoid '~'
     (Tile.Construction.Travel.TrvSpelling.bitSpell b) := by
   cases b <;> simp [Tile.Construction.Travel.TrvSpelling.bitSpell, Avoid]
 
-private theorem trv_store_avoids (e : Tile.Construction.Travel.TrvSpelling.StoreEdge) :
+theorem trv_store_avoids (e : Tile.Construction.Travel.TrvSpelling.StoreEdge) :
     Avoid '~' (Tile.Construction.Travel.TrvSpelling.storeEdgeSpell e) := by
   cases e <;> simp [Tile.Construction.Travel.TrvSpelling.storeEdgeSpell, Avoid]
 
-private theorem trv_scoped_avoids (p : Tile.Construction.Passes.Delay.Control.Parity)
+theorem trv_scoped_avoids (p : Tile.Construction.Passes.Delay.Control.Parity)
     (s : Tile.Construction.Travel.TrvControl.State) : Avoid '~'
         (Tile.Construction.Travel.TrvSpelling.sourceStateName p s) := by
   dsimp only [Tile.Construction.Travel.TrvSpelling.sourceStateName]
   exact avoid_append (avoid_append (trv_par_avoids p) (by simp [Avoid])) (trv_name_avoids s)
 
-elab "cross_trv_scalar" : tactic => do
-  let t ← Lean.Elab.Tactic.getMainTarget
-  let s := t.consumeMData.appArg!
-  let tac ←
-    if s.isAppOf ``Tile.Construction.Travel.TrvControl.sourceStateName then
-        `(tactic| exact trv_name_avoids _)
-    else if s.isAppOf ``Tile.Construction.Travel.TrvSpelling.sourceStateName then
-            `(tactic| exact trv_scoped_avoids _ _)
-    else if s.isAppOf ``Tile.Construction.Travel.TrvSpelling.paritySpell then
-            `(tactic| exact trv_par_avoids _)
-    else if s.isAppOf ``Tile.Construction.Travel.TrvSpelling.bitSpell then
-            `(tactic| exact trv_bit_avoids _)
-    else if s.isAppOf ``Tile.Construction.Travel.TrvSpelling.storeEdgeSpell then
-            `(tactic| exact trv_store_avoids _)
-    else if s.isAppOf ``Tile.Construction.Travel.TrvKey.keyName then
-            `(tactic| exact trv_key_avoids _)
-    else `(tactic| cross_avoid_step)
-  Lean.Elab.Tactic.evalTactic tac
+set_option hygiene false in
+macro "cross_trv_scalar" : tactic => `(tactic| first
+  | with_reducible exact Tile.Construction.Passes.Tdm.CrossOrient.trv_name_avoids _
+  | with_reducible exact Tile.Construction.Passes.Tdm.CrossOrient.trv_scoped_avoids _ _
+  | with_reducible exact Tile.Construction.Passes.Tdm.CrossOrient.trv_par_avoids _
+  | with_reducible exact Tile.Construction.Passes.Tdm.CrossOrient.trv_bit_avoids _
+  | with_reducible exact Tile.Construction.Passes.Tdm.CrossOrient.trv_store_avoids _
+  | with_reducible exact Tile.Construction.Passes.Tdm.CrossOrient.trv_key_avoids _
+  | cross_avoid_step)
 macro "cross_trv_scalar_tac" : tactic => `(tactic| repeat' cross_trv_scalar)
 
-private theorem trv_tuple_avoids (tr : Tile.Construction.Travel.TrvSpelling.Transition) :
+theorem trv_tuple_avoids (tr : Tile.Construction.Travel.TrvSpelling.Transition) :
     Avoid '~' (Tile.Construction.Travel.TrvSpelling.transitionTuple tr) := by
   dsimp only [Tile.Construction.Travel.TrvSpelling.transitionTuple]
   cross_trv_scalar_tac
 
-private theorem trv_reset_token_avoids (s : Tile.Construction.Travel.TrvControl.State) :
+theorem trv_reset_token_avoids (s : Tile.Construction.Travel.TrvControl.State) :
     Avoid '~' (Tile.Construction.Travel.TrvSpelling.resetTokenSpell s) := by
   unfold Tile.Construction.Travel.TrvSpelling.resetTokenSpell
   cases Tile.Construction.Travel.TrvControl.finalKey s with
@@ -325,14 +310,11 @@ private theorem trv_reset_token_avoids (s : Tile.Construction.Travel.TrvControl.
     | live k => exact trv_key_avoids k
     | dormantBad => simp [Avoid]
 
-elab "cross_trv_step" : tactic => do
-  let t ← Lean.Elab.Tactic.getMainTarget
-  let s := t.consumeMData.appArg!
-  if s.isAppOf ``Tile.Construction.Travel.TrvSpelling.transitionTuple then
-    Lean.Elab.Tactic.evalTactic (← `(tactic| exact trv_tuple_avoids _))
-  else if s.isAppOf ``Tile.Construction.Travel.TrvSpelling.resetTokenSpell then
-    Lean.Elab.Tactic.evalTactic (← `(tactic| exact trv_reset_token_avoids _))
-  else Lean.Elab.Tactic.evalTactic (← `(tactic| cross_trv_scalar))
+set_option hygiene false in
+macro "cross_trv_step" : tactic => `(tactic| first
+  | with_reducible exact Tile.Construction.Passes.Tdm.CrossOrient.trv_tuple_avoids _
+  | with_reducible exact Tile.Construction.Passes.Tdm.CrossOrient.trv_reset_token_avoids _
+  | cross_trv_scalar)
 macro "cross_trv_tac" : tactic => `(tactic| repeat' cross_trv_step)
 
 private theorem trv_north_base_avoids (s : String) (hs : Avoid '~' s) :
@@ -451,47 +433,38 @@ open Tile.Construction.Labels.ReplaceChunks (concat_cons concat_nil)
 variable (c : Char) (hc : c = 'M' ∨ c = 'Y')
 include hc
 
-private theorem lit {s : String} (hM : Avoid 'M' s) (hY : Avoid 'Y' s) : Avoid c s := by
+theorem lit {s : String} (hM : Avoid 'M' s) (hY : Avoid 'Y' s) : Avoid c s := by
   rcases hc with rfl | rfl <;> assumption
 
-private theorem par (p : Tile.Construction.Passes.Delay.Control.Parity) :
+theorem par (p : Tile.Construction.Passes.Delay.Control.Parity) :
     Avoid c (paritySpell p) := by
   apply lit c hc <;> cases p <;> simp [Avoid, paritySpell]
-private theorem bit (b : Bool) : Avoid c (bitSpell b) := by
+theorem bit (b : Bool) : Avoid c (bitSpell b) := by
   apply lit c hc <;> cases b <;> simp [Avoid, bitSpell]
-private theorem edge (e : StoreEdge) : Avoid c (storeEdgeSpell e) := by
+theorem edge (e : StoreEdge) : Avoid c (storeEdgeSpell e) := by
   apply lit c hc <;> cases e <;> simp [Avoid, storeEdgeSpell]
-private theorem key (k : Tile.Construction.Passes.Lift.Lft1Control.FinalKey) :
+theorem key (k : Tile.Construction.Passes.Lift.Lft1Control.FinalKey) :
     Avoid c (Tile.Construction.Passes.Lift.Lft1Control.renderFinalKey k) := by
   apply lit c hc <;> cases k <;> simp
                                   [Avoid, Tile.Construction.Passes.Lift.Lft1Control.renderFinalKey]
 
-private theorem digits (n : Nat) : Avoid c (toString n) :=
+theorem digits (n : Nat) : Avoid c (toString n) :=
   avoid_nat c (by rcases hc with rfl | rfl <;> decide) n
 
-elab "cross_lft_scalar" : tactic => do
-  let t ← Lean.Elab.Tactic.getMainTarget
-  let s := t.consumeMData.appArg!
-  let tac ←
-    if s.isAppOfArity ``HAppend.hAppend 6 || s.isAppOf ``String.append then
-      `(tactic| apply avoid_append)
-    else if s.isAppOf ``ToString.toString then
-      `(tactic| exact digits c hc _)
-    else if s.isAppOf ``ite then `(tactic| apply avoid_ite)
-    else if s.isAppOf ``Tile.Construction.Passes.Lift.Lft1Spelling.paritySpell then
-            `(tactic| exact par c hc _)
-    else if s.isAppOf ``Tile.Construction.Passes.Lift.Lft1Spelling.bitSpell then
-            `(tactic| exact bit c hc _)
-    else if s.isAppOf ``Tile.Construction.Passes.Lift.Lft1Spelling.storeEdgeSpell then
-            `(tactic| exact edge c hc _)
-    else if s.isAppOf ``Tile.Construction.Passes.Lift.Lft1Control.renderFinalKey then
-            `(tactic| exact key c hc _)
-    else if s.hasFVar || s.hasMVar then throwError "cross_lft_scalar: symbolic field {s}"
-    else `(tactic| (apply lit c hc <;> simp [Avoid]))
-  Lean.Elab.Tactic.evalTactic tac
+set_option hygiene false in
+macro "cross_lft_scalar" : tactic => `(tactic| first
+  | with_reducible_and_instances apply Tile.Construction.Passes.Tdm.CrossOrient.avoid_append
+  | with_reducible exact Tile.Construction.Passes.Tdm.CrossOrient.LftClean.digits c hc _
+  | with_reducible apply @Tile.Construction.Passes.Tdm.CrossOrient.avoid_ite
+  | with_reducible exact Tile.Construction.Passes.Tdm.CrossOrient.LftClean.par c hc _
+  | with_reducible exact Tile.Construction.Passes.Tdm.CrossOrient.LftClean.bit c hc _
+  | with_reducible exact Tile.Construction.Passes.Tdm.CrossOrient.LftClean.edge c hc _
+  | with_reducible exact Tile.Construction.Passes.Tdm.CrossOrient.LftClean.key c hc _
+  | (apply Tile.Construction.Passes.Tdm.CrossOrient.LftClean.lit c hc <;>
+      simp [Tile.Construction.Passes.Tdm.CrossOrient.Avoid]))
 macro "cross_lft_scalar_tac" : tactic => `(tactic| repeat' cross_lft_scalar)
 
-private theorem state (s : Tile.Construction.Passes.Lift.Lft1Control.State) :
+theorem state (s : Tile.Construction.Passes.Lift.Lft1Control.State) :
     Avoid c (Tile.Construction.Passes.Lift.Lft1Control.sourceStateName s) := by
   unfold Tile.Construction.Passes.Lift.Lft1Control.sourceStateName
   cases Tile.Construction.Passes.Lift.Lft1Control.stateName s with
@@ -502,18 +475,18 @@ private theorem state (s : Tile.Construction.Passes.Lift.Lft1Control.State) :
   | final k =>
       dsimp only [Tile.Construction.Passes.Lift.Lft1Control.renderStateName]; cross_lft_scalar_tac
 
-private theorem scopedName (p : Tile.Construction.Passes.Delay.Control.Parity)
+theorem scopedName (p : Tile.Construction.Passes.Delay.Control.Parity)
     (s : Tile.Construction.Passes.Lift.Lft1Control.State) :
     Avoid c (sourceStateName p s) := by
   dsimp only [sourceStateName]
   exact avoid_append (avoid_append (par c hc p) (lit c hc (by simp [Avoid]) (by simp [Avoid])))
     (state c hc s)
 
-private theorem routeKey (k : Tile.Construction.Passes.Lift.Lft1Route.RouteKey) :
+theorem routeKey (k : Tile.Construction.Passes.Lift.Lft1Route.RouteKey) :
     Avoid c (Tile.Construction.Passes.Lift.Lft1Route.routeKeyName k) := by
   apply lit c hc <;> cases k <;> simp [Avoid, Tile.Construction.Passes.Lift.Lft1Route.routeKeyName]
 
-private theorem resetToken (s : Tile.Construction.Passes.Lift.Lft1Control.State) :
+theorem resetToken (s : Tile.Construction.Passes.Lift.Lft1Control.State) :
     Avoid c (resetTokenSpell s) := by
   unfold resetTokenSpell
   cases Tile.Construction.Passes.Lift.Lft1Control.finalKey s with
@@ -524,51 +497,39 @@ private theorem resetToken (s : Tile.Construction.Passes.Lift.Lft1Control.State)
     | T => exact key c hc .T
     | dormantBad => exact key c hc .dormantBad
 
-private theorem copyName (j : Tile.Construction.Passes.Lift.CopyFamily.Pass) :
+theorem copyName (j : Tile.Construction.Passes.Lift.CopyFamily.Pass) :
     Avoid c (Tile.Construction.Passes.Lift.CopyFamily.passName j) := by
   dsimp only [Tile.Construction.Passes.Lift.CopyFamily.passName]
   cross_lft_scalar_tac
-private theorem copyKey (j : Tile.Construction.Passes.Lift.CopyFamily.Pass) :
+theorem copyKey (j : Tile.Construction.Passes.Lift.CopyFamily.Pass) :
     Avoid c (Tile.Construction.Passes.Lift.CopyFamily.passKey j) := by
   dsimp only [Tile.Construction.Passes.Lift.CopyFamily.passKey]
   cross_lft_scalar_tac
-private theorem copyMode (mu : Bool) : Avoid c (Tile.Construction.Passes.Lift.CopyFamily.modeName
+theorem copyMode (mu : Bool) : Avoid c (Tile.Construction.Passes.Lift.CopyFamily.modeName
     mu) := by
   dsimp only [Tile.Construction.Passes.Lift.CopyFamily.modeName]
   cross_lft_scalar_tac
 
-elab "cross_lft_field" : tactic => do
-  let t ← Lean.Elab.Tactic.getMainTarget
-  let s := t.consumeMData.appArg!
-  let tac ←
-    if s.isAppOf ``Tile.Construction.Passes.Lift.Lft1Control.sourceStateName then
-        `(tactic| exact state c hc _)
-    else if s.isAppOf ``Tile.Construction.Passes.Lift.Lft1Spelling.sourceStateName then
-            `(tactic| exact scopedName c hc _ _)
-    else if s.isAppOf ``Tile.Construction.Passes.Lift.Lft1Spelling.resetTokenSpell then
-            `(tactic| exact resetToken c hc _)
-    else if s.isAppOf ``Tile.Construction.Passes.Lift.Lft1Route.routeKeyName then
-            `(tactic| exact routeKey c hc _)
-    else if s.isAppOf ``Tile.Construction.Passes.Lift.CopyFamily.passName then
-            `(tactic| exact copyName c hc _)
-    else if s.isAppOf ``Tile.Construction.Passes.Lift.CopyFamily.passKey then
-            `(tactic| exact copyKey c hc _)
-    else if s.isAppOf ``Tile.Construction.Passes.Lift.CopyFamily.modeName then
-            `(tactic| exact copyMode c hc _)
-    else `(tactic| cross_lft_scalar)
-  Lean.Elab.Tactic.evalTactic tac
+set_option hygiene false in
+macro "cross_lft_field" : tactic => `(tactic| first
+  | with_reducible exact Tile.Construction.Passes.Tdm.CrossOrient.LftClean.state c hc _
+  | with_reducible exact Tile.Construction.Passes.Tdm.CrossOrient.LftClean.scopedName c hc _ _
+  | with_reducible exact Tile.Construction.Passes.Tdm.CrossOrient.LftClean.resetToken c hc _
+  | with_reducible exact Tile.Construction.Passes.Tdm.CrossOrient.LftClean.routeKey c hc _
+  | with_reducible exact Tile.Construction.Passes.Tdm.CrossOrient.LftClean.copyName c hc _
+  | with_reducible exact Tile.Construction.Passes.Tdm.CrossOrient.LftClean.copyKey c hc _
+  | with_reducible exact Tile.Construction.Passes.Tdm.CrossOrient.LftClean.copyMode c hc _
+  | cross_lft_scalar)
 macro "cross_lft_field_tac" : tactic => `(tactic| repeat' cross_lft_field)
 
-private theorem tuple (tr : Transition) : Avoid c (transitionTuple tr) := by
+theorem tuple (tr : Transition) : Avoid c (transitionTuple tr) := by
   dsimp only [transitionTuple]
   cross_lft_field_tac
 
-elab "cross_lft_step" : tactic => do
-  let t ← Lean.Elab.Tactic.getMainTarget
-  let s := t.consumeMData.appArg!
-  if s.isAppOf ``Tile.Construction.Passes.Lift.Lft1Spelling.transitionTuple then
-    Lean.Elab.Tactic.evalTactic (← `(tactic| exact tuple c hc _))
-  else Lean.Elab.Tactic.evalTactic (← `(tactic| cross_lft_field))
+set_option hygiene false in
+macro "cross_lft_step" : tactic => `(tactic| first
+  | with_reducible exact Tile.Construction.Passes.Tdm.CrossOrient.LftClean.tuple c hc _
+  | cross_lft_field)
 macro "cross_lft_tac" : tactic => `(tactic| repeat' cross_lft_step)
 
 private theorem northBase (s : String) (hs : Avoid c s) :
@@ -763,25 +724,11 @@ private theorem hasM_key (j : Tile.Construction.Passes.Tdm.Core.Pass) :
   change 'M' ∈ ("TDM" ++ toString (j.val+1)).toList
   simp only [String.toList_append, List.mem_append]
   exact Or.inl (by decide)
+private theorem hasM_append_iff {a b : String} : HasM (a ++ b) ↔ HasM a ∨ HasM b := by
+  simp only [HasM, String.toList_append, List.mem_append]
+private theorem hasM_iff (s : String) : HasM s ↔ 'M' ∈ s.toList := Iff.rfl
 attribute [local irreducible] HasM
 
-/-- Walk the original serializer's append tree until a source pass/key field
-or a fixed literal supplies M. Other symbolic fields are left untouched. -/
-syntax "cross_M_tac" : tactic
-elab_rules : tactic
-  | `(tactic| cross_M_tac) => do
-    let t ← Lean.Elab.Tactic.getMainTarget
-    let s := t.consumeMData.appArg!
-    let tac ←
-      if s.isAppOfArity ``HAppend.hAppend 6 || s.isAppOf ``String.append then
-        `(tactic| first | (apply hasM_left; cross_M_tac) | (apply hasM_right; cross_M_tac))
-      else if s.isAppOf ``Tile.Construction.Passes.Tdm.Core.passName then
-              `(tactic| exact hasM_pass _)
-      else if s.isAppOf ``Tile.Construction.Passes.Tdm.RouteFamily.routeKey then
-              `(tactic| exact hasM_key _)
-      else if s.hasFVar || s.hasMVar then throwError "cross_M_tac: no source M field in {s}"
-      else `(tactic| (unfold HasM; decide))
-    Lean.Elab.Tactic.evalTactic tac
 
 private theorem tdm_base_M (j : Tile.Construction.Passes.Tdm.Core.Pass) (mu : Bool)
     (p b : Bool) (l : LL) (hl : Tile.Construction.Passes.Tdm.SpellInj.NS l) :
@@ -808,7 +755,8 @@ private theorem tdm_base_M (j : Tile.Construction.Passes.Tdm.Core.Pass) (mu : Bo
           Tile.Construction.Probe.SpellFaithful3.intercalate5,
       Tile.Construction.Probe.SpellFaithful3.intercalate6,
           Tile.Construction.Probe.SpellFaithful3.intercalate7]
-    cross_M_tac
+    (try simp only [hasM_append_iff, hasM_pass, true_or, or_true])
+    all_goals simp (config := {decide := true}) only [hasM_iff, true_or, or_true]
 
 theorem tdm_station_M (j : Tile.Construction.Passes.Tdm.Core.Pass) (mu : Bool)
     (gamma : GLab) (hg : CanonN gamma = true) : 'M' ∈ (spellGM j mu gamma).toList := by
@@ -875,7 +823,7 @@ theorem tdm_route_hit (j : Tile.Construction.Passes.Tdm.Core.Pass) (mu : Bool) (
       Tile.Construction.Passes.Tdm.RouteFamily.headEdge,
           Tile.Construction.Passes.Tdm.RouteFamily.routeLabel,
       Tile.Construction.Passes.Tdm.RouteFamily.keyed, Tile.Construction.Passes.Tdm.Core.modeSpell]
-    cross_M_tac
+    simp only [hasM_append_iff, hasM_key, true_or, or_true]
 termination_by l
 
 end Tile.Construction.Passes.Tdm.CrossOrient

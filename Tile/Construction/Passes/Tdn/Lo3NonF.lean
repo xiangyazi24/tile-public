@@ -48,7 +48,7 @@ theorem lo3_prefix (j : Tile.Construction.Passes.Tdn.Core.Pass) (p : Bool) (f : 
      simp only [Bool.false_eq_true, ↓reduceIte, ← String.append_assoc,
        String.reduceAppend]
      repeat (first
-       | (closed_goal; decide)
+       | (decide)
        | apply Tile.Construction.Prefix.EvenSourceLabels.prefix_append_str))
 
 private def heads : List String := [lo3Head false, lo3Head true]

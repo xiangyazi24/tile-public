@@ -171,133 +171,105 @@ theorem tdn_receiver_ne (p : Parity) (s : State) (b : Bool) (en : Ent)
 /-! The shared Q6 namespace needs a semantic discriminator: its original
 source names and recursive spelling grammar contain no uppercase V. -/
 namespace SourceGrammar
-private def NoV (s : String) : Prop := 'V' ∉ s.toList
-private theorem append {a b : String} (ha : NoV a) (hb : NoV b) : NoV (a ++ b) := by
+def NoV (s : String) : Prop := 'V' ∉ s.toList
+theorem append {a b : String} (ha : NoV a) (hb : NoV b) : NoV (a ++ b) := by
   simpa only [NoV, String.toList_append, List.mem_append, not_or] using And.intro ha hb
-private theorem nat (n : Nat) : NoV (toString n) := by
+theorem nat (n : Nat) : NoV (toString n) := by
   intro h
   exact (by decide : ('V').isDigit ≠ true)
     (Tile.Construction.Passes.Lift.SpellFaithful.digits_isDigit n 'V' (by simpa using h))
-private theorem conditional (P : Prop) [Decidable P] {a b : String}
+theorem conditional (P : Prop) [Decidable P] {a b : String}
     (ha : NoV a) (hb : NoV b) : NoV (if P then a else b) := by
   split <;> assumption
-open Lean Elab Tactic Meta in
-elab "trv_noV_step" : tactic => do
-  let t ← getMainTarget
-  let s := t.consumeMData.appArg!
-  let tac ←
-    if s.isAppOfArity ``HAppend.hAppend 6 || s.isAppOf ``String.append then
-      `(tactic| apply append)
-    else if s.isAppOf ``ToString.toString then `(tactic| exact nat _)
-    else if s.isAppOf ``ite then `(tactic| apply conditional)
-    else if let .lit (.strVal _) := s.consumeMData then
-      `(tactic| (unfold NoV; decide))
-    else if s.isAppOf ``Tile.Construction.Prefix.State.bitsCode then
-            `(tactic| exact
-        $(mkIdent `Tile.Construction.Travel.TrvStationRegistration.SourceGrammar.bits_noV) _)
-    else if s.isAppOf ``Tile.Construction.Prefix.State.sourceName then
-            `(tactic| exact
-        $(mkIdent `Tile.Construction.Travel.TrvStationRegistration.SourceGrammar.q6_name_noV) _)
-    else if s.isAppOf ``Tile.Construction.Prefix.ProbeState.boolCode then
-            `(tactic| exact
-        $(mkIdent `Tile.Construction.Travel.TrvStationRegistration.SourceGrammar.probe_bool_noV) _)
-    else if s.isAppOf ``Tile.Construction.Prefix.ProbeState.sourceName then
-            `(tactic| exact
-        $(mkIdent `Tile.Construction.Travel.TrvStationRegistration.SourceGrammar.probe_name_noV) _)
-    else if s.isAppOf ``Tile.Construction.Prefix.Spelling.stateSpell then
-            `(tactic| exact
-        $(mkIdent `Tile.Construction.Travel.TrvStationRegistration.SourceGrammar.q6_state_noV) _ _)
-    else if s.isAppOf ``Tile.Construction.Prefix.Spelling.transitionSpell then
-            `(tactic| exact
-        $(mkIdent `Tile.Construction.Travel.TrvStationRegistration.SourceGrammar.q6_transition_noV)
-        _)
-    else if s.isAppOf ``Tile.Construction.Prefix.Spelling.storeEdgeSpell then
-            `(tactic| exact
-        $(mkIdent `Tile.Construction.Travel.TrvStationRegistration.SourceGrammar.q6_store_noV) _)
-    else if s.isAppOf ``Tile.Construction.Prefix.Spelling.northPortSpell then
-            `(tactic| exact
-        $(mkIdent `Tile.Construction.Travel.TrvStationRegistration.SourceGrammar.q6_north_noV) _)
-    else if s.isAppOf ``Tile.Construction.Prefix.Spelling.guidePortSpell then
-            `(tactic| exact
-        $(mkIdent `Tile.Construction.Travel.TrvStationRegistration.SourceGrammar.q6_guide_noV) _ _
-        _)
-    else if s.isAppOf ``Tile.Construction.Prefix.Spelling.resetKeySpell then
-            `(tactic| exact
-        $(mkIdent `Tile.Construction.Travel.TrvStationRegistration.SourceGrammar.q6_reset_noV) _)
-    else if s.isAppOf ``Tile.Construction.Prefix.ProbeReader.stateSpell then
-            `(tactic| exact
-        $(mkIdent `Tile.Construction.Travel.TrvStationRegistration.SourceGrammar.probe_state_noV) _
-        _)
-    else if s.isAppOf ``Tile.Construction.Prefix.ProbeReader.transitionSpell then
-            `(tactic| exact
-        $(mkIdent
-        `Tile.Construction.Travel.TrvStationRegistration.SourceGrammar.probe_transition_noV) _)
-    else if s.isAppOf ``Tile.Construction.Prefix.ProbeReader.northPortSpell then
-            `(tactic| exact
-        $(mkIdent `Tile.Construction.Travel.TrvStationRegistration.SourceGrammar.probe_north_noV) _)
-    else if s.isAppOf ``Tile.Construction.Prefix.ProbeReader.guidePortSpell then
-            `(tactic| exact
-        $(mkIdent `Tile.Construction.Travel.TrvStationRegistration.SourceGrammar.probe_guide_noV) _
-        _ _)
-    else if s.isAppOf ``Tile.Construction.Prefix.ProbeReader.resetKeySpell then
-            `(tactic| exact
-        $(mkIdent `Tile.Construction.Travel.TrvStationRegistration.SourceGrammar.probe_reset_noV) _)
-    else throwError "original symbolic source field needs a NoV theorem: {s}"
-  evalTactic tac
+set_option hygiene false in
+macro "trv_noV_step" : tactic => `(tactic| first
+  | with_reducible_and_instances
+      apply Tile.Construction.Travel.TrvStationRegistration.SourceGrammar.append
+  | with_reducible exact Tile.Construction.Travel.TrvStationRegistration.SourceGrammar.nat _
+  | with_reducible apply @Tile.Construction.Travel.TrvStationRegistration.SourceGrammar.conditional
+  | with_reducible exact Tile.Construction.Travel.TrvStationRegistration.SourceGrammar.bits_noV _
+  | with_reducible exact Tile.Construction.Travel.TrvStationRegistration.SourceGrammar.q6_name_noV _
+  | with_reducible
+      exact Tile.Construction.Travel.TrvStationRegistration.SourceGrammar.probe_bool_noV _
+  | with_reducible
+      exact Tile.Construction.Travel.TrvStationRegistration.SourceGrammar.probe_name_noV _
+  | with_reducible
+      exact Tile.Construction.Travel.TrvStationRegistration.SourceGrammar.q6_state_noV _ _
+  | with_reducible
+      exact Tile.Construction.Travel.TrvStationRegistration.SourceGrammar.q6_transition_noV _
+  | with_reducible
+      exact Tile.Construction.Travel.TrvStationRegistration.SourceGrammar.q6_store_noV _
+  | with_reducible
+      exact Tile.Construction.Travel.TrvStationRegistration.SourceGrammar.q6_north_noV _
+  | with_reducible
+      exact Tile.Construction.Travel.TrvStationRegistration.SourceGrammar.q6_guide_noV _ _ _
+  | with_reducible
+      exact Tile.Construction.Travel.TrvStationRegistration.SourceGrammar.q6_reset_noV _
+  | with_reducible
+      exact Tile.Construction.Travel.TrvStationRegistration.SourceGrammar.probe_state_noV _ _
+  | with_reducible
+      exact Tile.Construction.Travel.TrvStationRegistration.SourceGrammar.probe_transition_noV _
+  | with_reducible
+      exact Tile.Construction.Travel.TrvStationRegistration.SourceGrammar.probe_north_noV _
+  | with_reducible
+      exact Tile.Construction.Travel.TrvStationRegistration.SourceGrammar.probe_guide_noV _ _ _
+  | with_reducible
+      exact Tile.Construction.Travel.TrvStationRegistration.SourceGrammar.probe_reset_noV _
+  | (unfold Tile.Construction.Travel.TrvStationRegistration.SourceGrammar.NoV; decide))
 
-private theorem bits_noV (w : List Bool) : NoV (Tile.Construction.Prefix.State.bitsCode w) := by
+theorem bits_noV (w : List Bool) : NoV (Tile.Construction.Prefix.State.bitsCode w) := by
   induction w with
   | nil => change NoV ""; unfold NoV; decide
   | cons b w ih =>
     cases b <;> dsimp only [Tile.Construction.Prefix.State.bitsCode] <;>
       apply append <;> first | exact ih | (unfold NoV; decide)
 
-private theorem q6_name_noV (s : Tile.Construction.Prefix.State.State) :
+theorem q6_name_noV (s : Tile.Construction.Prefix.State.State) :
     NoV (Tile.Construction.Prefix.State.sourceName s) := by
   cases s <;> dsimp only [Tile.Construction.Prefix.State.sourceName]
   all_goals repeat trv_noV_step
 
-private theorem probe_bool_noV (b : Bool) : NoV (Tile.Construction.Prefix.ProbeState.boolCode
+theorem probe_bool_noV (b : Bool) : NoV (Tile.Construction.Prefix.ProbeState.boolCode
     b) := by
   cases b <;> unfold NoV Tile.Construction.Prefix.ProbeState.boolCode <;> decide
 
-private theorem probe_name_noV (s : Tile.Construction.Prefix.ProbeState.State) :
+theorem probe_name_noV (s : Tile.Construction.Prefix.ProbeState.State) :
     NoV (Tile.Construction.Prefix.ProbeState.sourceName s) := by
   cases s <;> dsimp only [Tile.Construction.Prefix.ProbeState.sourceName]
   all_goals repeat trv_noV_step
 
-private theorem q6_state_noV (p : Bool) (s : Tile.Construction.Prefix.State.State) :
+theorem q6_state_noV (p : Bool) (s : Tile.Construction.Prefix.State.State) :
     NoV (Tile.Construction.Prefix.Spelling.stateSpell p s) := by
   dsimp only [Tile.Construction.Prefix.Spelling.stateSpell,
       Tile.Construction.Prefix.Spelling.paritySpell]
   repeat trv_noV_step
 
-private theorem q6_transition_noV (t : Tile.Construction.Prefix.PrefixStructuralReader.Transition) :
+theorem q6_transition_noV (t : Tile.Construction.Prefix.PrefixStructuralReader.Transition) :
     NoV (Tile.Construction.Prefix.Spelling.transitionSpell t) := by
   dsimp only [Tile.Construction.Prefix.Spelling.transitionSpell,
       Tile.Construction.Prefix.Spelling.paritySpell,
     Tile.Construction.Prefix.Spelling.bitSpell]
   repeat trv_noV_step
 
-private theorem q6_store_noV (e : Tile.Construction.Prefix.PrefixStructuralReader.StoreEdge) :
+theorem q6_store_noV (e : Tile.Construction.Prefix.PrefixStructuralReader.StoreEdge) :
     NoV (Tile.Construction.Prefix.Spelling.storeEdgeSpell e) := by
   cases e <;> unfold NoV Tile.Construction.Prefix.Spelling.storeEdgeSpell <;> decide
 
-private theorem q6_north_noV (g : Tile.Construction.Prefix.PrefixStructuralReader.NorthPort) :
+theorem q6_north_noV (g : Tile.Construction.Prefix.PrefixStructuralReader.NorthPort) :
     NoV (Tile.Construction.Prefix.Spelling.northPortSpell g) := by
   cases g <;> dsimp only [Tile.Construction.Prefix.Spelling.northPortSpell,
     Tile.Construction.Prefix.Spelling.northBase, Tile.Construction.Prefix.Spelling.paritySpell,
     Tile.Construction.Prefix.Spelling.bitSpell]
   all_goals repeat trv_noV_step
 
-private theorem q6_guide_noV (p : Bool) (s : Tile.Construction.Prefix.State.State)
+theorem q6_guide_noV (p : Bool) (s : Tile.Construction.Prefix.State.State)
     (g : Tile.Construction.Prefix.PrefixStructuralReader.GuidePort) :
     NoV (Tile.Construction.Prefix.Spelling.guidePortSpell p s g) := by
   cases g <;> dsimp only [Tile.Construction.Prefix.Spelling.guidePortSpell,
     Tile.Construction.Prefix.Spelling.paritySpell]
   all_goals repeat trv_noV_step
 
-private theorem q6_reset_noV (k : Tile.Construction.Prefix.PrefixStructuralReader.ResetKey) :
+theorem q6_reset_noV (k : Tile.Construction.Prefix.PrefixStructuralReader.ResetKey) :
     NoV (Tile.Construction.Prefix.Spelling.resetKeySpell k) := by
   cases k <;> dsimp only [Tile.Construction.Prefix.Spelling.resetKeySpell]
   all_goals repeat trv_noV_step
@@ -310,20 +282,20 @@ theorem q6_label_noV (g : Tile.Construction.Prefix.PrefixStructuralReader.Label)
   induction g <;> dsimp only [Tile.Construction.Prefix.Spelling.labelSpell,
     Tile.Construction.Prefix.Spelling.paritySpell, Tile.Construction.Prefix.Spelling.bitSpell]
   all_goals repeat first | assumption | trv_noV_step
-private theorem probe_state_noV (p : Bool) (s : Tile.Construction.Prefix.ProbeState.State) :
+theorem probe_state_noV (p : Bool) (s : Tile.Construction.Prefix.ProbeState.State) :
     NoV (Tile.Construction.Prefix.ProbeReader.stateSpell p s) := by
   dsimp only [Tile.Construction.Prefix.ProbeReader.stateSpell,
       Tile.Construction.Prefix.ProbeReader.paritySpell]
   repeat trv_noV_step
 
-private theorem probe_transition_noV (t : Tile.Construction.Prefix.ProbeReader.Transition) :
+theorem probe_transition_noV (t : Tile.Construction.Prefix.ProbeReader.Transition) :
     NoV (Tile.Construction.Prefix.ProbeReader.transitionSpell t) := by
   dsimp only [Tile.Construction.Prefix.ProbeReader.transitionSpell,
       Tile.Construction.Prefix.ProbeReader.paritySpell,
     Tile.Construction.Prefix.ProbeReader.bitSpell]
   repeat trv_noV_step
 
-private theorem probe_north_noV (g : Tile.Construction.Prefix.ProbeReader.NorthPort) :
+theorem probe_north_noV (g : Tile.Construction.Prefix.ProbeReader.NorthPort) :
     NoV (Tile.Construction.Prefix.ProbeReader.northPortSpell g) := by
   cases g <;> dsimp only [Tile.Construction.Prefix.ProbeReader.northPortSpell,
     Tile.Construction.Prefix.ProbeReader.northBase,
@@ -331,14 +303,14 @@ private theorem probe_north_noV (g : Tile.Construction.Prefix.ProbeReader.NorthP
     Tile.Construction.Prefix.ProbeReader.bitSpell]
   all_goals repeat first | trv_noV_step | split
 
-private theorem probe_guide_noV (p : Bool) (s : Tile.Construction.Prefix.ProbeState.State)
+theorem probe_guide_noV (p : Bool) (s : Tile.Construction.Prefix.ProbeState.State)
     (g : Tile.Construction.Prefix.ProbeReader.GuidePort) :
     NoV (Tile.Construction.Prefix.ProbeReader.guidePortSpell p s g) := by
   cases g <;> dsimp only [Tile.Construction.Prefix.ProbeReader.guidePortSpell,
     Tile.Construction.Prefix.ProbeReader.paritySpell]
   all_goals repeat trv_noV_step
 
-private theorem probe_reset_noV (k : Tile.Construction.Prefix.ProbeReader.ResetKey) :
+theorem probe_reset_noV (k : Tile.Construction.Prefix.ProbeReader.ResetKey) :
     NoV (Tile.Construction.Prefix.ProbeReader.resetKeySpell k) := by
   cases k <;> dsimp only [Tile.Construction.Prefix.ProbeReader.resetKeySpell]
   all_goals repeat trv_noV_step
@@ -788,17 +760,10 @@ def heads : List String :=
    "c43-r1-guide-in[", "c43-r1-edge[guide,",
    "c43-r1-guide-fork[e,TRV.", "c43-r1-guide-fork[o,TRV."]
 
-open Lean Elab Tactic Meta in
-elab "trv_query_stem_step" : tactic => do
-  let t ← getMainTarget
-  let s := t.consumeMData.appArg!
-  let tac ←
-    if s.isAppOfArity ``HAppend.hAppend 6 || s.isAppOf ``String.append then
-      `(tactic| apply StemIn.append)
-    else if let .lit (.strVal _) := s.consumeMData then
-      `(tactic| exact StemIn.lit (by decide))
-    else throwError "not an original literal query head: {s}"
-  evalTactic tac
+set_option hygiene false in
+macro "trv_query_stem_step" : tactic => `(tactic| first
+  | with_reducible_and_instances apply Tile.Construction.Family.OwnedCore.StemIn.append
+  | exact Tile.Construction.Family.OwnedCore.StemIn.lit (by decide))
 
 private theorem name_prefix (s : State) :
     ∃ tail, Tile.Construction.Travel.TrvControl.sourceStateName s = "TRV." ++ tail := by

@@ -187,7 +187,7 @@ private theorem fixed_good_00_long : NoStartIn "c43-r1-north[north17[base,lo" "L
 private theorem fixed_good_00_short : NoStartIn "c43-r1-north[north17[base,lo" "LFT1D" := by
   eh_no_start
 
-private theorem fixed_good_00 : LftGood "c43-r1-north[north17[base,lo" :=
+theorem fixed_good_00 : LftGood "c43-r1-north[north17[base,lo" :=
   ⟨by eh_stem_lit, fixed_good_00_long, fixed_good_00_short⟩
 
 private theorem fixed_good_01_long : NoStartIn "c43-r1-north[north17[base,b" "LFT1.END.LFT1D" := by
@@ -196,7 +196,7 @@ private theorem fixed_good_01_long : NoStartIn "c43-r1-north[north17[base,b" "LF
 private theorem fixed_good_01_short : NoStartIn "c43-r1-north[north17[base,b" "LFT1D" := by
   eh_no_start
 
-private theorem fixed_good_01 : LftGood "c43-r1-north[north17[base,b" :=
+theorem fixed_good_01 : LftGood "c43-r1-north[north17[base,b" :=
   ⟨by eh_stem_lit, fixed_good_01_long, fixed_good_01_short⟩
 
 private theorem fixed_good_02_long : NoStartIn "c43-r1-north[north17[base,c" "LFT1.END.LFT1D" := by
@@ -205,7 +205,7 @@ private theorem fixed_good_02_long : NoStartIn "c43-r1-north[north17[base,c" "LF
 private theorem fixed_good_02_short : NoStartIn "c43-r1-north[north17[base,c" "LFT1D" := by
   eh_no_start
 
-private theorem fixed_good_02 : LftGood "c43-r1-north[north17[base,c" :=
+theorem fixed_good_02 : LftGood "c43-r1-north[north17[base,c" :=
   ⟨by eh_stem_lit, fixed_good_02_long, fixed_good_02_short⟩
 
 private theorem fixed_good_03_long : NoStartIn "c43-r1-north[north17[base,q" "LFT1.END.LFT1D" := by
@@ -214,7 +214,7 @@ private theorem fixed_good_03_long : NoStartIn "c43-r1-north[north17[base,q" "LF
 private theorem fixed_good_03_short : NoStartIn "c43-r1-north[north17[base,q" "LFT1D" := by
   eh_no_start
 
-private theorem fixed_good_03 : LftGood "c43-r1-north[north17[base,q" :=
+theorem fixed_good_03 : LftGood "c43-r1-north[north17[base,q" :=
   ⟨by eh_stem_lit, fixed_good_03_long, fixed_good_03_short⟩
 
 private theorem fixed_good_04_long : NoStartIn "c43-r1-north[north17[base,d" "LFT1.END.LFT1D" := by
@@ -223,7 +223,7 @@ private theorem fixed_good_04_long : NoStartIn "c43-r1-north[north17[base,d" "LF
 private theorem fixed_good_04_short : NoStartIn "c43-r1-north[north17[base,d" "LFT1D" := by
   eh_no_start
 
-private theorem fixed_good_04 : LftGood "c43-r1-north[north17[base,d" :=
+theorem fixed_good_04 : LftGood "c43-r1-north[north17[base,d" :=
   ⟨by eh_stem_lit, fixed_good_04_long, fixed_good_04_short⟩
 
 private theorem fixed_good_05_long : NoStartIn "c43-r1-north[north17[base,s" "LFT1.END.LFT1D" := by
@@ -232,7 +232,7 @@ private theorem fixed_good_05_long : NoStartIn "c43-r1-north[north17[base,s" "LF
 private theorem fixed_good_05_short : NoStartIn "c43-r1-north[north17[base,s" "LFT1D" := by
   eh_no_start
 
-private theorem fixed_good_05 : LftGood "c43-r1-north[north17[base,s" :=
+theorem fixed_good_05 : LftGood "c43-r1-north[north17[base,s" :=
   ⟨by eh_stem_lit, fixed_good_05_long, fixed_good_05_short⟩
 
 private theorem fixed_good_06_long : NoStartIn "c43-r1-north[north17[base,n" "LFT1.END.LFT1D" := by
@@ -241,7 +241,7 @@ private theorem fixed_good_06_long : NoStartIn "c43-r1-north[north17[base,n" "LF
 private theorem fixed_good_06_short : NoStartIn "c43-r1-north[north17[base,n" "LFT1D" := by
   eh_no_start
 
-private theorem fixed_good_06 : LftGood "c43-r1-north[north17[base,n" :=
+theorem fixed_good_06 : LftGood "c43-r1-north[north17[base,n" :=
   ⟨by eh_stem_lit, fixed_good_06_long, fixed_good_06_short⟩
 
 private theorem fixed_good_07_long : NoStartIn "c43-r1-north[north17[base,e" "LFT1.END.LFT1D" := by
@@ -250,7 +250,7 @@ private theorem fixed_good_07_long : NoStartIn "c43-r1-north[north17[base,e" "LF
 private theorem fixed_good_07_short : NoStartIn "c43-r1-north[north17[base,e" "LFT1D" := by
   eh_no_start
 
-private theorem fixed_good_07 : LftGood "c43-r1-north[north17[base,e" :=
+theorem fixed_good_07 : LftGood "c43-r1-north[north17[base,e" :=
   ⟨by eh_stem_lit, fixed_good_07_long, fixed_good_07_short⟩
 
 private theorem fixed_good_08_long : NoStartIn "c43-r1-north[north17[base,o" "LFT1.END.LFT1D" := by
@@ -259,7 +259,7 @@ private theorem fixed_good_08_long : NoStartIn "c43-r1-north[north17[base,o" "LF
 private theorem fixed_good_08_short : NoStartIn "c43-r1-north[north17[base,o" "LFT1D" := by
   eh_no_start
 
-private theorem fixed_good_08 : LftGood "c43-r1-north[north17[base,o" :=
+theorem fixed_good_08 : LftGood "c43-r1-north[north17[base,o" :=
   ⟨by eh_stem_lit, fixed_good_08_long, fixed_good_08_short⟩
 
 private theorem fixed_good_09_long : NoStartIn "c43-r1-north[north17[base,r" "LFT1.END.LFT1D" := by
@@ -268,7 +268,7 @@ private theorem fixed_good_09_long : NoStartIn "c43-r1-north[north17[base,r" "LF
 private theorem fixed_good_09_short : NoStartIn "c43-r1-north[north17[base,r" "LFT1D" := by
   eh_no_start
 
-private theorem fixed_good_09 : LftGood "c43-r1-north[north17[base,r" :=
+theorem fixed_good_09 : LftGood "c43-r1-north[north17[base,r" :=
   ⟨by eh_stem_lit, fixed_good_09_long, fixed_good_09_short⟩
 
 private theorem fixed_good_10_long : NoStartIn "c43-r1-north[north17[base,ln[o"
@@ -278,7 +278,7 @@ private theorem fixed_good_10_long : NoStartIn "c43-r1-north[north17[base,ln[o"
 private theorem fixed_good_10_short : NoStartIn "c43-r1-north[north17[base,ln[o" "LFT1D" := by
   eh_no_start
 
-private theorem fixed_good_10 : LftGood "c43-r1-north[north17[base,ln[o" :=
+theorem fixed_good_10 : LftGood "c43-r1-north[north17[base,ln[o" :=
   ⟨by eh_stem_lit, fixed_good_10_long, fixed_good_10_short⟩
 
 private theorem fixed_good_11_long : NoStartIn "c43-r1-north[north17[br" "LFT1.END.LFT1D" := by
@@ -287,7 +287,7 @@ private theorem fixed_good_11_long : NoStartIn "c43-r1-north[north17[br" "LFT1.E
 private theorem fixed_good_11_short : NoStartIn "c43-r1-north[north17[br" "LFT1D" := by
   eh_no_start
 
-private theorem fixed_good_11 : LftGood "c43-r1-north[north17[br" :=
+theorem fixed_good_11 : LftGood "c43-r1-north[north17[br" :=
   ⟨by eh_stem_lit, fixed_good_11_long, fixed_good_11_short⟩
 
 private theorem fixed_good_12_long : NoStartIn "c43-r1-g" "LFT1.END.LFT1D" := by
@@ -296,7 +296,7 @@ private theorem fixed_good_12_long : NoStartIn "c43-r1-g" "LFT1.END.LFT1D" := by
 private theorem fixed_good_12_short : NoStartIn "c43-r1-g" "LFT1D" := by
   eh_no_start
 
-private theorem fixed_good_12 : LftGood "c43-r1-g" :=
+theorem fixed_good_12 : LftGood "c43-r1-g" :=
   ⟨by eh_stem_lit, fixed_good_12_long, fixed_good_12_short⟩
 
 private theorem fixed_good_13_long : NoStartIn "c43-r1-e" "LFT1.END.LFT1D" := by
@@ -305,7 +305,7 @@ private theorem fixed_good_13_long : NoStartIn "c43-r1-e" "LFT1.END.LFT1D" := by
 private theorem fixed_good_13_short : NoStartIn "c43-r1-e" "LFT1D" := by
   eh_no_start
 
-private theorem fixed_good_13 : LftGood "c43-r1-e" :=
+theorem fixed_good_13 : LftGood "c43-r1-e" :=
   ⟨by eh_stem_lit, fixed_good_13_long, fixed_good_13_short⟩
 
 private theorem fixed_good_14_long : NoStartIn "c43-r1-r" "LFT1.END.LFT1D" := by
@@ -314,7 +314,7 @@ private theorem fixed_good_14_long : NoStartIn "c43-r1-r" "LFT1.END.LFT1D" := by
 private theorem fixed_good_14_short : NoStartIn "c43-r1-r" "LFT1D" := by
   eh_no_start
 
-private theorem fixed_good_14 : LftGood "c43-r1-r" :=
+theorem fixed_good_14 : LftGood "c43-r1-r" :=
   ⟨by eh_stem_lit, fixed_good_14_long, fixed_good_14_short⟩
 
 private theorem fixed_good_15_long : NoStartIn "c43-r1-s" "LFT1.END.LFT1D" := by
@@ -323,7 +323,7 @@ private theorem fixed_good_15_long : NoStartIn "c43-r1-s" "LFT1.END.LFT1D" := by
 private theorem fixed_good_15_short : NoStartIn "c43-r1-s" "LFT1D" := by
   eh_no_start
 
-private theorem fixed_good_15 : LftGood "c43-r1-s" :=
+theorem fixed_good_15 : LftGood "c43-r1-s" :=
   ⟨by eh_stem_lit, fixed_good_15_long, fixed_good_15_short⟩
 
 private theorem fixed_good_16_long : NoStartIn "c43-r1-edge[tail" "LFT1.END.LFT1D" := by
@@ -332,7 +332,7 @@ private theorem fixed_good_16_long : NoStartIn "c43-r1-edge[tail" "LFT1.END.LFT1
 private theorem fixed_good_16_short : NoStartIn "c43-r1-edge[tail" "LFT1D" := by
   eh_no_start
 
-private theorem fixed_good_16 : LftGood "c43-r1-edge[tail" :=
+theorem fixed_good_16 : LftGood "c43-r1-edge[tail" :=
   ⟨by eh_stem_lit, fixed_good_16_long, fixed_good_16_short⟩
 
 private theorem fixed_good_17_long : NoStartIn "c43-r1-reset-tail-fork" "LFT1.END.LFT1D" := by
@@ -341,7 +341,7 @@ private theorem fixed_good_17_long : NoStartIn "c43-r1-reset-tail-fork" "LFT1.EN
 private theorem fixed_good_17_short : NoStartIn "c43-r1-reset-tail-fork" "LFT1D" := by
   eh_no_start
 
-private theorem fixed_good_17 : LftGood "c43-r1-reset-tail-fork" :=
+theorem fixed_good_17 : LftGood "c43-r1-reset-tail-fork" :=
   ⟨by eh_stem_lit, fixed_good_17_long, fixed_good_17_short⟩
 
 private theorem fixed_good_18_long : NoStartIn "c43-r1-reset-lower" "LFT1.END.LFT1D" := by
@@ -350,7 +350,7 @@ private theorem fixed_good_18_long : NoStartIn "c43-r1-reset-lower" "LFT1.END.LF
 private theorem fixed_good_18_short : NoStartIn "c43-r1-reset-lower" "LFT1D" := by
   eh_no_start
 
-private theorem fixed_good_18 : LftGood "c43-r1-reset-lower" :=
+theorem fixed_good_18 : LftGood "c43-r1-reset-lower" :=
   ⟨by eh_stem_lit, fixed_good_18_long, fixed_good_18_short⟩
 
 private theorem fixed_good_19_long : NoStartIn "c43-r1-edge[lower" "LFT1.END.LFT1D" := by
@@ -359,7 +359,7 @@ private theorem fixed_good_19_long : NoStartIn "c43-r1-edge[lower" "LFT1.END.LFT
 private theorem fixed_good_19_short : NoStartIn "c43-r1-edge[lower" "LFT1D" := by
   eh_no_start
 
-private theorem fixed_good_19 : LftGood "c43-r1-edge[lower" :=
+theorem fixed_good_19 : LftGood "c43-r1-edge[lower" :=
   ⟨by eh_stem_lit, fixed_good_19_long, fixed_good_19_short⟩
 
 private theorem fixed_good_20_long : NoStartIn "c43-r1-reset-west-in" "LFT1.END.LFT1D" := by
@@ -368,7 +368,7 @@ private theorem fixed_good_20_long : NoStartIn "c43-r1-reset-west-in" "LFT1.END.
 private theorem fixed_good_20_short : NoStartIn "c43-r1-reset-west-in" "LFT1D" := by
   eh_no_start
 
-private theorem fixed_good_20 : LftGood "c43-r1-reset-west-in" :=
+theorem fixed_good_20 : LftGood "c43-r1-reset-west-in" :=
   ⟨by eh_stem_lit, fixed_good_20_long, fixed_good_20_short⟩
 
 private theorem fixed_good_21_long : NoStartIn "c43-r1-edge[west" "LFT1.END.LFT1D" := by
@@ -377,7 +377,7 @@ private theorem fixed_good_21_long : NoStartIn "c43-r1-edge[west" "LFT1.END.LFT1
 private theorem fixed_good_21_short : NoStartIn "c43-r1-edge[west" "LFT1D" := by
   eh_no_start
 
-private theorem fixed_good_21 : LftGood "c43-r1-edge[west" :=
+theorem fixed_good_21 : LftGood "c43-r1-edge[west" :=
   ⟨by eh_stem_lit, fixed_good_21_long, fixed_good_21_short⟩
 
 private theorem fixed_good_22_long : NoStartIn "c43-r1-reset-arrive" "LFT1.END.LFT1D" := by
@@ -386,7 +386,7 @@ private theorem fixed_good_22_long : NoStartIn "c43-r1-reset-arrive" "LFT1.END.L
 private theorem fixed_good_22_short : NoStartIn "c43-r1-reset-arrive" "LFT1D" := by
   eh_no_start
 
-private theorem fixed_good_22 : LftGood "c43-r1-reset-arrive" :=
+theorem fixed_good_22 : LftGood "c43-r1-reset-arrive" :=
   ⟨by eh_stem_lit, fixed_good_22_long, fixed_good_22_short⟩
 
 private theorem fixed_good_23_long : NoStartIn "c43-r1-reset-upper" "LFT1.END.LFT1D" := by
@@ -395,7 +395,7 @@ private theorem fixed_good_23_long : NoStartIn "c43-r1-reset-upper" "LFT1.END.LF
 private theorem fixed_good_23_short : NoStartIn "c43-r1-reset-upper" "LFT1D" := by
   eh_no_start
 
-private theorem fixed_good_23 : LftGood "c43-r1-reset-upper" :=
+theorem fixed_good_23 : LftGood "c43-r1-reset-upper" :=
   ⟨by eh_stem_lit, fixed_good_23_long, fixed_good_23_short⟩
 
 private theorem fixed_good_24_long : NoStartIn "c43-r1-edge[head" "LFT1.END.LFT1D" := by
@@ -404,7 +404,7 @@ private theorem fixed_good_24_long : NoStartIn "c43-r1-edge[head" "LFT1.END.LFT1
 private theorem fixed_good_24_short : NoStartIn "c43-r1-edge[head" "LFT1D" := by
   eh_no_start
 
-private theorem fixed_good_24 : LftGood "c43-r1-edge[head" :=
+theorem fixed_good_24 : LftGood "c43-r1-edge[head" :=
   ⟨by eh_stem_lit, fixed_good_24_long, fixed_good_24_short⟩
 
 private theorem fixed_head_00_long : NoStartIn "c43-r1-north[north17[base,ln[e,e:k"
@@ -414,7 +414,7 @@ private theorem fixed_head_00_long : NoStartIn "c43-r1-north[north17[base,ln[e,e
 private theorem fixed_head_00_short : NoStartIn "c43-r1-north[north17[base,ln[e,e:k" "LFT1D" := by
   eh_no_start
 
-private theorem fixed_head_00 : LHead "c43-r1-north[north17[base,ln[e,e:k" :=
+theorem fixed_head_00 : LHead "c43-r1-north[north17[base,ln[e,e:k" :=
   ⟨by change Pre "c43-r1-north[north17[base,ln[e,e:kL"; eh_stem_lit,
     fixed_head_00_long, fixed_head_00_short⟩
 
@@ -424,7 +424,7 @@ private theorem fixed_head_01_long : NoStartIn "c43-r1-reset-start[e," "LFT1.END
 private theorem fixed_head_01_short : NoStartIn "c43-r1-reset-start[e," "LFT1D" := by
   eh_no_start
 
-private theorem fixed_head_01 : LHead "c43-r1-reset-start[e," :=
+theorem fixed_head_01 : LHead "c43-r1-reset-start[e," :=
   ⟨by change Pre "c43-r1-reset-start[e,L"; eh_stem_lit,
     fixed_head_01_long, fixed_head_01_short⟩
 
@@ -434,55 +434,46 @@ private theorem fixed_head_02_long : NoStartIn "c43-r1-reset-start[o," "LFT1.END
 private theorem fixed_head_02_short : NoStartIn "c43-r1-reset-start[o," "LFT1D" := by
   eh_no_start
 
-private theorem fixed_head_02 : LHead "c43-r1-reset-start[o," :=
+theorem fixed_head_02 : LHead "c43-r1-reset-start[o," :=
   ⟨by change Pre "c43-r1-reset-start[o,L"; eh_stem_lit,
     fixed_head_02_long, fixed_head_02_short⟩
 
-open Lean Elab Tactic Meta in
-elab "eh_fixed_good" : tactic => withMainContext do
-  let g ← getMainGoal
-  let t ← instantiateMVars (← g.getType)
-  let .lit (.strVal p) := t.appArg! |
-    throwError "eh_fixed_good: expected a literal prefix"
-  match p with
-  | "c43-r1-north[north17[base,lo" => evalTactic (← `(tactic| exact fixed_good_00))
-  | "c43-r1-north[north17[base,b" => evalTactic (← `(tactic| exact fixed_good_01))
-  | "c43-r1-north[north17[base,c" => evalTactic (← `(tactic| exact fixed_good_02))
-  | "c43-r1-north[north17[base,q" => evalTactic (← `(tactic| exact fixed_good_03))
-  | "c43-r1-north[north17[base,d" => evalTactic (← `(tactic| exact fixed_good_04))
-  | "c43-r1-north[north17[base,s" => evalTactic (← `(tactic| exact fixed_good_05))
-  | "c43-r1-north[north17[base,n" => evalTactic (← `(tactic| exact fixed_good_06))
-  | "c43-r1-north[north17[base,e" => evalTactic (← `(tactic| exact fixed_good_07))
-  | "c43-r1-north[north17[base,o" => evalTactic (← `(tactic| exact fixed_good_08))
-  | "c43-r1-north[north17[base,r" => evalTactic (← `(tactic| exact fixed_good_09))
-  | "c43-r1-north[north17[base,ln[o" => evalTactic (← `(tactic| exact fixed_good_10))
-  | "c43-r1-north[north17[br" => evalTactic (← `(tactic| exact fixed_good_11))
-  | "c43-r1-g" => evalTactic (← `(tactic| exact fixed_good_12))
-  | "c43-r1-e" => evalTactic (← `(tactic| exact fixed_good_13))
-  | "c43-r1-r" => evalTactic (← `(tactic| exact fixed_good_14))
-  | "c43-r1-s" => evalTactic (← `(tactic| exact fixed_good_15))
-  | "c43-r1-edge[tail" => evalTactic (← `(tactic| exact fixed_good_16))
-  | "c43-r1-reset-tail-fork" => evalTactic (← `(tactic| exact fixed_good_17))
-  | "c43-r1-reset-lower" => evalTactic (← `(tactic| exact fixed_good_18))
-  | "c43-r1-edge[lower" => evalTactic (← `(tactic| exact fixed_good_19))
-  | "c43-r1-reset-west-in" => evalTactic (← `(tactic| exact fixed_good_20))
-  | "c43-r1-edge[west" => evalTactic (← `(tactic| exact fixed_good_21))
-  | "c43-r1-reset-arrive" => evalTactic (← `(tactic| exact fixed_good_22))
-  | "c43-r1-reset-upper" => evalTactic (← `(tactic| exact fixed_good_23))
-  | "c43-r1-edge[head" => evalTactic (← `(tactic| exact fixed_good_24))
-  | _ => throwError "eh_fixed_good: no stored constructor-prefix certificate"
+set_option hygiene false in
+/-- Close `LftGood "literal"` by the stored certificate of that literal (literals that differ
+fail to unify at reducible transparency, so the first success is the certificate of the goal). -/
+macro "eh_fixed_good" : tactic => `(tactic| first
+  | with_reducible exact Tile.Construction.Head.EvenFExclusion.FLft.fixed_good_00
+  | with_reducible exact Tile.Construction.Head.EvenFExclusion.FLft.fixed_good_01
+  | with_reducible exact Tile.Construction.Head.EvenFExclusion.FLft.fixed_good_02
+  | with_reducible exact Tile.Construction.Head.EvenFExclusion.FLft.fixed_good_03
+  | with_reducible exact Tile.Construction.Head.EvenFExclusion.FLft.fixed_good_04
+  | with_reducible exact Tile.Construction.Head.EvenFExclusion.FLft.fixed_good_05
+  | with_reducible exact Tile.Construction.Head.EvenFExclusion.FLft.fixed_good_06
+  | with_reducible exact Tile.Construction.Head.EvenFExclusion.FLft.fixed_good_07
+  | with_reducible exact Tile.Construction.Head.EvenFExclusion.FLft.fixed_good_08
+  | with_reducible exact Tile.Construction.Head.EvenFExclusion.FLft.fixed_good_09
+  | with_reducible exact Tile.Construction.Head.EvenFExclusion.FLft.fixed_good_10
+  | with_reducible exact Tile.Construction.Head.EvenFExclusion.FLft.fixed_good_11
+  | with_reducible exact Tile.Construction.Head.EvenFExclusion.FLft.fixed_good_12
+  | with_reducible exact Tile.Construction.Head.EvenFExclusion.FLft.fixed_good_13
+  | with_reducible exact Tile.Construction.Head.EvenFExclusion.FLft.fixed_good_14
+  | with_reducible exact Tile.Construction.Head.EvenFExclusion.FLft.fixed_good_15
+  | with_reducible exact Tile.Construction.Head.EvenFExclusion.FLft.fixed_good_16
+  | with_reducible exact Tile.Construction.Head.EvenFExclusion.FLft.fixed_good_17
+  | with_reducible exact Tile.Construction.Head.EvenFExclusion.FLft.fixed_good_18
+  | with_reducible exact Tile.Construction.Head.EvenFExclusion.FLft.fixed_good_19
+  | with_reducible exact Tile.Construction.Head.EvenFExclusion.FLft.fixed_good_20
+  | with_reducible exact Tile.Construction.Head.EvenFExclusion.FLft.fixed_good_21
+  | with_reducible exact Tile.Construction.Head.EvenFExclusion.FLft.fixed_good_22
+  | with_reducible exact Tile.Construction.Head.EvenFExclusion.FLft.fixed_good_23
+  | with_reducible exact Tile.Construction.Head.EvenFExclusion.FLft.fixed_good_24)
 
-open Lean Elab Tactic Meta in
-elab "eh_fixed_head" : tactic => withMainContext do
-  let g ← getMainGoal
-  let t ← instantiateMVars (← g.getType)
-  let .lit (.strVal p) := t.appArg! |
-    throwError "eh_fixed_head: expected a literal prefix"
-  match p with
-  | "c43-r1-north[north17[base,ln[e,e:k" => evalTactic (← `(tactic| exact fixed_head_00))
-  | "c43-r1-reset-start[e," => evalTactic (← `(tactic| exact fixed_head_01))
-  | "c43-r1-reset-start[o," => evalTactic (← `(tactic| exact fixed_head_02))
-  | _ => throwError "eh_fixed_head: no stored constructor-head certificate"
+set_option hygiene false in
+/-- Close `LHead "literal"` by the stored certificate of that literal. -/
+macro "eh_fixed_head" : tactic => `(tactic| first
+  | with_reducible exact Tile.Construction.Head.EvenFExclusion.FLft.fixed_head_00
+  | with_reducible exact Tile.Construction.Head.EvenFExclusion.FLft.fixed_head_01
+  | with_reducible exact Tile.Construction.Head.EvenFExclusion.FLft.fixed_head_02)
 
 /-- `ℓ` begins with a rename-stable stemmed literal, or it is a constructor head followed by one of
 the two names the pass renaming rewrites in place. -/
@@ -515,25 +506,15 @@ theorem LStem.stem {ℓ : String} (h : LStem ℓ) : Stem ℓ := by
     rw [e]
     exact stem_L hh.1 _ _
 
-open Lean Elab Tactic in
-/-- Succeeds exactly when the main goal is a predicate applied to a string literal. -/
-elab "eh_lit_goal" : tactic => do
-  let g ← getMainGoal
-  let t ← instantiateMVars (← g.getType)
-  unless t.isApp do throwError "eh_lit_goal: not an application"
-  match t.appArg! with
-  | .lit (.strVal _) => pure ()
-  | _ => throwError "eh_lit_goal: the argument is not a string literal"
-
 /-- `LftGood` of a concatenation of literals. -/
 macro "eh_lgood_tac" : tactic =>
-  `(tactic| ((try simp only [String.reduceAppend]); eh_lit_goal; first
+  `(tactic| ((try simp only [String.reduceAppend]); first
       | eh_fixed_good
       | exact ⟨by eh_stem_lit, by eh_no_start, by eh_no_start⟩))
 
 /-- `LHead` of a literal head. -/
 macro "eh_lhead_tac" : tactic =>
-  `(tactic| (eh_lit_goal; first
+  `(tactic| (first
       | eh_fixed_head
       | exact ⟨by eh_pre_tac, by eh_no_start, by eh_no_start⟩))
 
@@ -611,28 +592,12 @@ theorem lft_keyT_lstem (h : String) (hh : LHead h) : LStem (h ++ "LFT1T") := by
 
 /- Peel a folded LIFT_1 spelling: a rename-stable literal head, or a constructor literal head
 followed by a state name. -/
-open Lean Elab Tactic Meta in
-/-- Recognize an actual append node without unfolding a symbolic controller. -/
-elab "eh_append_goal" : tactic => withMainContext do
-  let g ← getMainGoal
-  let t ← instantiateMVars (← g.getType)
-  let a := t.appArg!
-  unless a.isAppOfArity ``HAppend.hAppend 6 || a.isAppOfArity ``String.append 2 do
-    throwError "eh_append_goal: expected a syntactic String append"
 
-open Lean Elab Tactic Meta in
+set_option hygiene false in
 /-- Only the explicit source-name application may use the state-name lemma. -/
-elab "eh_lft_state_tac" : tactic => withMainContext do
-  evalTactic (← `(tactic| eh_append_goal))
-  let g ← getMainGoal
-  let t ← instantiateMVars (← g.getType)
-  let a := t.appArg!
-  unless a.appArg!.isAppOfArity ``Tile.Construction.Passes.Lift.Lft1Control.sourceStateName 1 do
-    throwError "eh_lft_state_tac: the right argument is not an opaque LFT source name"
-  let args := a.getAppArgs
-  let .lit (.strVal h) := args[args.size - 2]! |
-    throwError "eh_lft_state_tac: the constructor head is not a literal"
-  evalTactic (← `(tactic| apply lft_state_lstem $(quote h); eh_lhead_tac))
+macro "eh_lft_state_tac" : tactic =>
+  `(tactic| ((with_reducible_and_instances
+      refine Tile.Construction.Head.EvenFExclusion.FLft.lft_state_lstem _ ?_ _); eh_lhead_tac))
 
 open Lean Elab Tactic Meta in
 /-- Use only the separating part of a literal; the remaining spelling is a suffix. -/
@@ -653,9 +618,9 @@ elab "eh_lstem_lit" : tactic => withMainContext do
 macro "eh_np_lstem_tac" : tactic =>
   `(tactic| repeat (first
       | eh_lstem_lit
-      | (eh_append_goal; apply LStem.append; eh_lstem_lit)
+      | ((with_reducible_and_instances apply LStem.append); eh_lstem_lit)
       | eh_lft_state_tac
-      | (eh_append_goal; apply LStem.append)))
+      | with_reducible_and_instances apply LStem.append))
 
 /-- Fold the literal pieces (the state names stay opaque) and peel. -/
 macro "eh_lft_fold" : tactic =>

@@ -66,29 +66,14 @@ def SD : List String :=
 /-- Every seed/DROP stem is prefix-incomparable with every CHAIN head. -/
 theorem SD_sep : ∀ p ∈ SD, Sep p chainHeads := by decide
 
-open Lean Elab Tactic in
-/-- Succeeds exactly when the last argument of the main goal is syntactically an append. -/
-elab "sd_is_append" : tactic => do
-  let g ← getMainGoal
-  let t ← instantiateMVars (← g.getType)
-  unless t.isApp && t.appArg!.isAppOf ``HAppend.hAppend do
-    throwError "sd_is_append: the argument is not an append"
-
-open Lean Elab Tactic in
-/-- Succeeds exactly when the goal has no free or meta variables. -/
-elab "sd_closed_goal" : tactic => do
-  let g ← getMainGoal
-  let t ← instantiateMVars (← g.getType)
-  if t.hasFVar || t.hasExprMVar then throwError "sd_closed_goal: the goal is not closed"
-
 /-- Fold the literal prefix of an unfolded spelling, peel trailing appends, and find the stem
 of the closed literal prefix. -/
 macro "sd_tac" : tactic =>
   `(tactic| ((try simp only [Bool.false_eq_true, ↓reduceIte, ← String.append_assoc,
                String.reduceAppend])
              repeat (first
-               | (sd_is_append; apply StemIn.append)
-               | (sd_closed_goal; exact stemIn_of_any (by decide)))
+               | with_reducible apply StemIn.append
+               | exact stemIn_of_any (by decide))
              done))
 
 theorem leg_stem (l : Tile.Construction.Labels.LegSource.Label) :

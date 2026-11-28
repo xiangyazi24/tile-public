@@ -121,26 +121,18 @@ theorem stemIn_of_any {Q : List String} {ℓ : String}
   obtain ⟨p, hp, hpre⟩ := List.any_eq_true.mp h
   exact stemIn_of_prefix hp (List.isPrefixOf_iff_prefix.mp hpre)
 
-open Lean Elab Tactic in
-/-- Succeeds exactly when the last argument of the main goal is syntactically an append. -/
-elab "is_append" : tactic => do
-  let g ← getMainGoal
-  let t ← instantiateMVars (← g.getType)
-  unless t.isApp && t.appArg!.isAppOf ``HAppend.hAppend do
-    throwError "is_append: the argument is not an append"
-
 /-- Peel trailing appends of a `StemIn` goal down to a closed literal prefix. -/
 macro "stem_tac" : tactic =>
   `(tactic| repeat (first
-      | (is_append; apply StemIn.append)
-      | (closed_goal; exact stemIn_of_any (by decide))))
+      | with_reducible apply StemIn.append
+      | (exact stemIn_of_any (by decide))))
 
 /-- Split a `NoAt` goal along its append tree: numerals, closed literals. -/
 macro "noat_tac0" : tactic =>
   `(tactic| repeat (first
       | (with_reducible exact noAt_nat _)
-      | (is_append; apply noAt_append)
-      | (closed_goal; exact noAt_lit (by decide))))
+      | with_reducible apply noAt_append
+      | (exact noAt_lit (by decide))))
 
 /-! ## 2. The PROBE station labels have no `@` (character grammar) -/
 
@@ -193,8 +185,8 @@ macro "na_tac0" : tactic =>
       | (with_reducible exact na_nat _)
       | (with_reducible exact na_bits _)
       | (with_reducible exact na_storeEdge _)
-      | (is_append; apply na_append)
-      | (closed_goal; exact na_lit (by decide))))
+      | with_reducible apply na_append
+      | (exact na_lit (by decide))))
 
 theorem na_name (s : State) : NA (nameChars s) := by
   cases s <;> dsimp only [nameChars] <;> na_tac0
@@ -208,8 +200,8 @@ theorem na_transition (tr : Transition) : NA (transitionChars tr) := by
     | (with_reducible exact na_state _ _)
     | (with_reducible exact na_parity _)
     | (with_reducible exact na_bool _)
-    | (is_append; apply na_append)
-    | (closed_goal; exact na_lit (by decide)))
+    | with_reducible apply na_append
+    | (exact na_lit (by decide)))
 
 /-- `na_tac0` with names, state keys and transition keys as units, and the bridge direction
 word. -/
@@ -222,9 +214,9 @@ macro "na_tac" : tactic =>
       | (with_reducible exact na_bool _)
       | (with_reducible exact na_nat _)
       | (with_reducible exact na_storeEdge _)
-      | (is_append; apply na_append)
+      | with_reducible apply na_append
       | (with_reducible apply na_ite)
-      | (closed_goal; exact na_lit (by decide))))
+      | (exact na_lit (by decide))))
 
 theorem na_north (g : NorthPort) : NA (northPortChars g) := by
   cases g <;> dsimp only [northPortChars, northBaseChars] <;> na_tac
@@ -245,8 +237,8 @@ theorem na_label (l : Label) : NA (labelChars l) := by
     repeat (first
       | (with_reducible exact na_resetKey _)
       | (with_reducible exact na_parity _)
-      | (is_append; apply na_append)
-      | (closed_goal; exact na_lit (by decide)))
+      | with_reducible apply na_append
+      | (exact na_lit (by decide)))
 
 /-- **No PROBE station label spelling contains `@`.** -/
 theorem probe_noat (l : Label) : NoAt (labelSpell l) := by
@@ -268,9 +260,9 @@ macro "noat_tac" : tactic =>
       | (with_reducible exact probe_noat _)
       | (with_reducible exact noAt_parity _)
       | (with_reducible exact noAt_nat _)
-      | (is_append; apply noAt_append)
+      | with_reducible apply noAt_append
       | (with_reducible apply noAt_ite)
-      | (closed_goal; exact noAt_lit (by decide))))
+      | (exact noAt_lit (by decide))))
 
 /-- Close an `Ok` goal whose label is unfolded to its spelling: a separated literal stem
 (after folding the literal prefix), or no `@` along the append tree. -/

@@ -1102,7 +1102,7 @@ private theorem Away.of_stem {H : List String} {a : String}
 
 macro "lftcopy_dead_away" : tactic =>
   `(tactic| repeat (first
-    | (closed_goal; exact Away.literal (by decide))
+    | (exact Away.literal (by decide))
     | apply Away.append))
 
 private theorem q6_label_away (l : Tile.Construction.Prefix.PrefixStructuralReader.Label) :
@@ -1478,7 +1478,7 @@ private theorem query_first (f : Fin 4) (p : Parity) (q : State) :
   apply Tile.Construction.Passes.Delay.DepositCatalogForeign.char_append
   unfold Tile.Construction.Passes.Lift.Lft1Spelling.resetStartSpell
   repeat (first
-    | (closed_goal; rfl)
+    | decide
     | apply Tile.Construction.Passes.Delay.DepositCatalogForeign.char_append)
 
 private theorem newTile_ne

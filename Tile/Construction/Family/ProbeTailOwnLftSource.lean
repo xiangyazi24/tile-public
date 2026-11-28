@@ -197,19 +197,11 @@ private theorem sep_of_HL {s : String}
   rw [← HL_eq]
   exact List.mem_map_of_mem hm
 
-open Lean Elab Tactic in
-/-- Guard literal `decide` calls: no state, route, role, or table variable may remain. -/
-elab "lft_closed_goal" : tactic => do
-  let g ← getMainGoal
-  let t ← instantiateMVars (← g.getType)
-  if t.hasFVar || t.hasExprMVar then
-    throwError "lft_closed_goal: the goal is not closed"
-
 /-- Peel a left-associated spelling to a closed literal prefix and compare only that prefix
 with the finite list `HProbe`. -/
 macro "lft_stem_tac" : tactic =>
   `(tactic| repeat (first
-      | (lft_closed_goal; exact stem_lit (sep_of_HL (by decide +kernel)))
+      | (exact stem_lit (sep_of_HL (by decide +kernel)))
       | apply stem_append))
 
 

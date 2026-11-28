@@ -248,7 +248,7 @@ theorem evenNs_of_chars {ℓ : String} (h : (headsChars.any fun c => c.isPrefixO
 /-- Peel a left-associated spelling down to a closed prefix under the generated heads. -/
 macro "heads_tac" : tactic =>
   `(tactic| repeat (first
-      | (closed_goal; exact evenNs_of_chars (by decide +kernel))
+      | (exact evenNs_of_chars (by decide +kernel))
       | apply HeadIn.append))
 
 theorem loE_charSep : CharSepIn headsChars loE.toList := by decide +kernel

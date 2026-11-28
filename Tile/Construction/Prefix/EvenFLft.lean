@@ -117,24 +117,14 @@ theorem LStem.stem {ℓ : String} (h : LStem ℓ) : Stem ℓ := by
     rw [e]
     exact stem_L hh.1 _ _
 
-open Lean Elab Tactic in
-/-- Succeeds exactly when the main goal is a predicate applied to a string literal. -/
-elab "qe_lit_goal" : tactic => do
-  let g ← getMainGoal
-  let t ← instantiateMVars (← g.getType)
-  unless t.isApp do throwError "qe_lit_goal: not an application"
-  match t.appArg! with
-  | .lit (.strVal _) => pure ()
-  | _ => throwError "qe_lit_goal: the argument is not a string literal"
-
 /-- `LftGood` of a concatenation of literals. -/
 macro "qe_lgood_tac" : tactic =>
-  `(tactic| ((try simp only [String.reduceAppend]); qe_lit_goal; first
+  `(tactic| ((try simp only [String.reduceAppend]); first
       | exact ⟨by qe_stem_lit, by qe_no_start, by qe_no_start⟩))
 
 /-- `LHead` of a literal head. -/
 macro "qe_lhead_tac" : tactic =>
-  `(tactic| (qe_lit_goal; first
+  `(tactic| (first
       | exact ⟨by qe_pre_tac, by qe_no_start, by qe_no_start⟩))
 
 /-- The state name after a constructor head: one of the three alternatives of `LStem`. -/
@@ -211,28 +201,12 @@ theorem lft_keyT_lstem (h : String) (hh : LHead h) : LStem (h ++ "LFT1T") := by
 
 /- Peel a folded LIFT_1 spelling: a rename-stable literal head, or a constructor literal head
 followed by a state name. -/
-open Lean Elab Tactic Meta in
-/-- Recognize an actual append node without unfolding a symbolic controller. -/
-elab "qe_append_goal" : tactic => withMainContext do
-  let g ← getMainGoal
-  let t ← instantiateMVars (← g.getType)
-  let a := t.appArg!
-  unless a.isAppOfArity ``HAppend.hAppend 6 || a.isAppOfArity ``String.append 2 do
-    throwError "qe_append_goal: expected a syntactic String append"
 
-open Lean Elab Tactic Meta in
+set_option hygiene false in
 /-- Only the explicit source-name application may use the state-name lemma. -/
-elab "qe_lft_state_tac" : tactic => withMainContext do
-  evalTactic (← `(tactic| qe_append_goal))
-  let g ← getMainGoal
-  let t ← instantiateMVars (← g.getType)
-  let a := t.appArg!
-  unless a.appArg!.isAppOfArity ``Tile.Construction.Passes.Lift.Lft1Control.sourceStateName 1 do
-    throwError "qe_lft_state_tac: the right argument is not an opaque LFT source name"
-  let args := a.getAppArgs
-  let .lit (.strVal h) := args[args.size - 2]! |
-    throwError "qe_lft_state_tac: the constructor head is not a literal"
-  evalTactic (← `(tactic| apply lft_state_lstem $(quote h); qe_lhead_tac))
+macro "qe_lft_state_tac" : tactic =>
+  `(tactic| ((with_reducible_and_instances
+      refine Tile.Construction.Prefix.Q6EvenFExclusion.FLft.lft_state_lstem _ ?_ _); qe_lhead_tac))
 
 open Lean Elab Tactic Meta in
 /-- Use only the separating part of a literal; the remaining spelling is a suffix. -/
@@ -257,9 +231,9 @@ elab "qe_lstem_lit" : tactic => withMainContext do
 macro "qe_np_lstem_tac" : tactic =>
   `(tactic| repeat (first
       | qe_lstem_lit
-      | (qe_append_goal; apply LStem.append; qe_lstem_lit)
+      | ((with_reducible_and_instances apply LStem.append); qe_lstem_lit)
       | qe_lft_state_tac
-      | (qe_append_goal; apply LStem.append)))
+      | with_reducible_and_instances apply LStem.append))
 
 /-- Fold the literal pieces (the state names stay opaque) and peel. -/
 macro "qe_lft_fold" : tactic =>

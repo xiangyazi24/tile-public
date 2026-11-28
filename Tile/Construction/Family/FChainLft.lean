@@ -126,24 +126,14 @@ theorem LStem.stem {ℓ : String} (h : LStem ℓ) : Stem ℓ := by
     rw [e]
     exact stem_L hh.1 _ _
 
-open Lean Elab Tactic in
-/-- Succeeds exactly when the main goal is a predicate applied to a string literal. -/
-elab "fc_lit_goal" : tactic => do
-  let g ← getMainGoal
-  let t ← instantiateMVars (← g.getType)
-  unless t.isApp do throwError "fc_lit_goal: not an application"
-  match t.appArg! with
-  | .lit (.strVal _) => pure ()
-  | _ => throwError "fc_lit_goal: the argument is not a string literal"
-
 /-- `LftGood` of a concatenation of literals. -/
 macro "fc_lgood_tac" : tactic =>
-  `(tactic| ((try simp only [String.reduceAppend]); fc_lit_goal; exact
+  `(tactic| ((try simp only [String.reduceAppend]); exact
       ⟨by fc_stem_lit, by decide, by decide⟩))
 
 /-- `LHead` of a literal head. -/
 macro "fc_lhead_tac" : tactic =>
-  `(tactic| (fc_lit_goal; exact ⟨by fc_pre_tac, by decide, by decide⟩))
+  `(tactic| (exact ⟨by fc_pre_tac, by decide, by decide⟩))
 
 /-- The state name after an odd head: one of the three alternatives of `LStem`. -/
 theorem lft_state_lstem (h : String) (hh : LHead h) (s : State) :
@@ -207,7 +197,7 @@ theorem lft_keyT_lstem (h : String) (hh : LHead h) : LStem (h ++ "LFT1T") := by
 by a state name. -/
 macro "fc_np_lstem_tac" : tactic =>
   `(tactic| repeat (first
-      | (fc_lit_goal; exact LStem.lit ⟨by fc_stem_lit, by decide, by decide⟩)
+      | (exact LStem.lit ⟨by fc_stem_lit, by decide, by decide⟩)
       | (with_reducible refine lft_state_lstem _ ?_ _; fc_lhead_tac)
       | apply LStem.append))
 

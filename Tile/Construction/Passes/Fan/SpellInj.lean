@@ -202,157 +202,74 @@ theorem bay_inj {k k' : Bay} (h : bayName k = bayName k') : k = k' := by
 /-! ## 3. The peel tactic -/
 
 section Peel
-open Lean Meta Elab Tactic
 
-meta def appParts? (e : Expr) : Option (Expr × Expr) :=
-  if e.isAppOfArity ``HAppend.hAppend 6 then some (e.appFn!.appArg!, e.appArg!) else none
+/-- `fld_split` with the remainders as character lists. -/
+theorem fld_split_l {a c : String} {r r' : List Char} (ha : Fld a) (hc : Fld c)
+    (hr : sepHeadB r = true) (hr' : sepHeadB r' = true) (h : a.toList ++ r = c.toList ++ r') :
+    a = c ∧ r = r' :=
+  have ⟨h1, h2⟩ := list_fld_split ha hc hr hr' h
+  ⟨String.toList_injective h1, h2⟩
 
-meta def strLit (s : String) : Expr := mkStrLit s
+/-- Equal state-name numbers name the same state. -/
+theorem state_inj {s t : State} (h : toString (stateRank s).val = toString (stateRank t).val) : s = t :=
+  Tile.Construction.Passes.Fan.StructuralStateCode.stateRank_injective (Fin.ext (nat_inj h))
 
-/-- A proof of `Fld x` for a field term `x`. -/
-meta partial def fldProof (x : Expr) : MetaM Expr := do
-  if x.isAppOf ``Tile.Construction.Passes.Fan.Core.paritySpell then mkAppM ``fld_par #[x.appArg!]
-  else if x.isAppOf ``Tile.Construction.Passes.Fan.Core.bitSpell then mkAppM ``fld_bit #[x.appArg!]
-  else if x.isAppOf ``Tile.Construction.Passes.Fan.Spelling.storeEdgeSpell then
-          mkAppM ``fld_edge #[x.appArg!]
-  else if x.isAppOfArity ``ToString.toString 3 then mkAppM ``fld_nat #[x.appArg!]
-  else if x.isAppOfArity ``ite 5 then
-    let args := x.getAppArgs
-    let pa ← fldProof args[3]!
-    let pb ← fldProof args[4]!
-    mkAppOptM ``fld_ite #[args[1]!, args[2]!, none, none, pa, pb]
-  else if (getStringValue? x).isSome then
-    let ty ← mkAppM ``Fld #[x]
-    let inner ← mkEq (← mkAppM ``List.all #[← mkAppM ``String.toList #[x],
-      ← withLocalDeclD `c (mkConst ``Char) fun c => do
-        mkLambdaFVars #[c] (← mkAppM ``not #[← mkAppM ``List.contains #[mkConst ``sepChars, c]])])
-      (mkConst ``Bool.true)
-    let pf ← mkDecideProof inner
-    let r ← mkAppM ``fld_lit #[pf]
-    unless ← isDefEq (← inferType r) ty do throwError "peel: literal field proof"
-    return r
-  else throwError "peel: unknown field {x}"
+/-- A remainder that starts with a separator character. -/
+theorem sh_comma (r : List Char) : sepHeadB (',' :: r) = true := rfl
+theorem sh_rbrack (r : List Char) : sepHeadB (']' :: r) = true := rfl
+theorem sh_colon (r : List Char) : sepHeadB (':' :: r) = true := rfl
+theorem sh_dot (r : List Char) : sepHeadB ('.' :: r) = true := rfl
+theorem sh_hash (r : List Char) : sepHeadB ('#' :: r) = true := rfl
+theorem sh_lbrack (r : List Char) : sepHeadB ('[' :: r) = true := rfl
 
-/-- A proof of `SepHead r`. -/
-meta def sepHeadProof (r : Expr) : MetaM Expr := do
-  match appParts? r with
-  | some (L, R) =>
-    unless (getStringValue? L).isSome do throwError "peel: field followed by a field"
-    let pL ← mkDecideProof (← mkAppM ``SepHead #[L])
-    mkAppM ``sepHead_app #[pL, R]
-  | none =>
-    unless (getStringValue? r).isSome do throwError "peel: field followed by a field"
-    mkDecideProof (← mkAppM ``SepHead #[r])
+set_option hygiene false in
+/-- `sepHeadB r = true` for a remainder starting with a separator character. -/
+macro "sh_tac" : tactic => `(tactic| with_reducible first
+  | exact Tile.Construction.Passes.Fan.SpellInj.sh_comma _ | exact Tile.Construction.Passes.Fan.SpellInj.sh_rbrack _ | exact Tile.Construction.Passes.Fan.SpellInj.sh_colon _
+  | exact Tile.Construction.Passes.Fan.SpellInj.sh_dot _ | exact Tile.Construction.Passes.Fan.SpellInj.sh_hash _ | exact Tile.Construction.Passes.Fan.SpellInj.sh_lbrack _)
 
-/-- Reduce an equation between field values to equations of variables, then substitute. -/
-meta partial def useEq (g : MVarId) (pf : Expr) : MetaM MVarId := g.withContext do
-  let ty ← instantiateMVars (← inferType pf)
-  let some (_, a, b) := ty.eq? | throwError "peel: not an equation"
-  if a == b then return g
-  if a.isFVar && b.isFVar then
-    let g ← g.assert `hpeel ty pf
-    let (h, g) ← g.intro1P
-    return ← Lean.Meta.subst g h
-  if a.isAppOfArity ``Fin.val 2 && b.isAppOfArity ``Fin.val 2 then
-    return ← useEq g (← mkAppM ``Fin.ext #[pf])
-  if a.isAppOf ``Tile.Construction.Passes.Fan.Core.stateRank &&
-      b.isAppOf ``Tile.Construction.Passes.Fan.Core.stateRank then
-    return ← useEq g
-        (mkApp3 (mkConst ``Tile.Construction.Passes.Fan.StructuralStateCode.stateRank_injective)
-        a.appArg!
-      b.appArg! pf)
-  if a.isAppOf ``Tile.Construction.Passes.Fan.Core.bayName &&
-      b.isAppOf ``Tile.Construction.Passes.Fan.Core.bayName then
-    return ← useEq g (← mkAppM ``bay_inj #[pf])
-  let g ← g.assert `hpeel ty pf
-  let (_, g) ← g.intro1P
-  return g
+/-- Compare the characters of two spellings: literal characters are matched one by one (the first
+difference gives `False`), up to the first field on either side. -/
+macro "peel_chars " h:ident : tactic => `(tactic| try
+  simp only [String.toList_append, String.reduceToList, List.cons_append, List.nil_append,
+    List.append_assoc, List.append_nil, List.cons.injEq, Char.reduceEq, true_and, false_and,
+    and_false, and_true, List.append_cancel_left_eq, String.toList_inj] at $h:ident)
 
-/-- An equation between two field terms. -/
-meta def fieldEq (g : MVarId) (x pf : Expr) : MetaM MVarId := do
-  if x.isAppOf ``Tile.Construction.Passes.Fan.Core.paritySpell then
-      useEq g (← mkAppM ``par_inj #[pf])
-  else if x.isAppOf ``Tile.Construction.Passes.Fan.Core.bitSpell then
-          useEq g (← mkAppM ``bit_inj #[pf])
-  else if x.isAppOf ``Tile.Construction.Passes.Fan.Spelling.storeEdgeSpell then
-    useEq g (← mkAppM ``edge_inj #[pf])
-  else if x.isAppOfArity ``ToString.toString 3 then useEq g (← mkAppM ``nat_inj #[pf])
-  else if x.isAppOfArity ``ite 5 then
-    let args := x.getAppArgs
-    let hab ← mkDecideProof (← mkAppM ``Not #[← mkEq args[3]! args[4]!])
-    useEq g (← mkAppM ``ite_inj #[hab, pf])
-  else throwError "peel: unknown field {x}"
+set_option hygiene false in
+/-- `Fld x` for a field term `x` of the FAN spellings (a field, or a two-way choice of fields). -/
+macro "fld_tac" : tactic => `(tactic| with_reducible first
+      | (first
+        | exact Tile.Construction.Passes.Fan.SpellInj.fld_par _ | exact Tile.Construction.Passes.Fan.SpellInj.fld_bit _ | exact Tile.Construction.Passes.Fan.SpellInj.fld_edge _
+        | exact Tile.Construction.Passes.Fan.SpellInj.fld_nat _ | exact Tile.Construction.Passes.Fan.SpellInj.fld_lit (by decide))
+      | (apply Tile.Construction.Passes.Fan.SpellInj.fld_ite <;> first
+        | exact Tile.Construction.Passes.Fan.SpellInj.fld_par _ | exact Tile.Construction.Passes.Fan.SpellInj.fld_bit _ | exact Tile.Construction.Passes.Fan.SpellInj.fld_edge _
+        | exact Tile.Construction.Passes.Fan.SpellInj.fld_nat _ | exact Tile.Construction.Passes.Fan.SpellInj.fld_lit (by decide)))
 
-/-- One peel step on the hypothesis `h`. -/
-elab "peel_step " h:ident : tactic => withMainContext do
-  let decl ← getLocalDeclFromUserName h.getId
-  let g ← getMainGoal
-  let ty ← instantiateMVars decl.type
-  let some (_, lhs, rhs) := ty.eq? | throwError "peel: not an equation"
-  if lhs == rhs then
-    replaceMainGoal [← g.clear decl.fvarId]
-    return
-  let hE := decl.toExpr
-  let close (pfFalse : Expr) : TacticM Unit := do
-    g.assign (← mkFalseElim (← g.getType) pfFalse)
-    replaceMainGoal []
-  let setH (newTy pf : Expr) : TacticM Unit := do
-    let r ← g.replace decl.fvarId pf (some newTy)
-    replaceMainGoal [r.mvarId]
-  match appParts? lhs, appParts? rhs with
-  | none, none =>
-    -- two whole literals
-    let ne ← mkDecideProof (← mkAppM ``Not #[ty])
-    close (mkApp ne hE)
-  | none, some _ =>
-    unless (getStringValue? lhs).isSome do throwError "peel: field at the end"
-    let e ← mkAppM ``HAppend.hAppend #[lhs, strLit ""]
-    let pf ← mkEqTrans (← mkAppOptM ``String.append_empty #[lhs]) hE
-    setH (← mkEq e rhs) pf
-  | some _, none =>
-    unless (getStringValue? rhs).isSome do throwError "peel: field at the end"
-    let e ← mkAppM ``HAppend.hAppend #[rhs, strLit ""]
-    let pf ← mkEqTrans hE (← mkEqSymm (← mkAppOptM ``String.append_empty #[rhs]))
-    setH (← mkEq lhs e) pf
-  | some (x, r), some (y, r') =>
-    match getStringValue? x, getStringValue? y with
-    | some sx, some sy =>
-      if sx == sy then
-        let pf ← mkAppM ``Iff.mp #[← mkAppOptM ``String.append_right_inj #[x, r, r'], hE]
-        setH (← mkEq r r') pf
-      else if sy.startsWith sx && sx != "" then
-        let rest := strLit (String.ofList (sy.toList.drop sx.length))
-        let tail ← mkAppM ``HAppend.hAppend #[rest, r']
-        let new ← mkAppM ``HAppend.hAppend #[x, tail]
-        let assoc ← mkAppOptM ``String.append_assoc #[x, rest, r']
-        let pf := mkApp6 (mkConst ``Eq.trans [Level.one]) (mkConst ``String) lhs rhs new hE assoc
-        setH (← mkEq lhs new) pf
-      else if sx.startsWith sy && sy != "" then
-        let rest := strLit (String.ofList (sx.toList.drop sy.length))
-        let tail ← mkAppM ``HAppend.hAppend #[rest, r]
-        let new ← mkAppM ``HAppend.hAppend #[y, tail]
-        let assoc ← mkAppOptM ``String.append_assoc #[y, rest, r]
-        let pf := mkApp6 (mkConst ``Eq.trans [Level.one]) (mkConst ``String) new lhs rhs
-          (← mkEqSymm assoc) hE
-        setH (← mkEq new rhs) pf
-      else
-        let hA ← mkDecideProof (← mkAppM ``Apart #[x, y])
-        close (← mkAppM ``apart_ne #[hA, r, r', hE])
-    | none, none =>
-      let pf ← mkAppM ``fld_split #[← fldProof x, ← fldProof y, ← sepHeadProof r,
-        ← sepHeadProof r', hE]
-      let r1 ← g.replace decl.fvarId pf (some (mkAnd (← mkEq x y) (← mkEq r r')))
-      replaceMainGoal [r1.mvarId]
-      let hx := mkIdent (← mkFreshUserName `hx)
-      evalTactic (← `(tactic| obtain ⟨$hx, $h⟩ := $h))
-      withMainContext do
-        let hd ← getLocalDeclFromUserName hx.getId
-        let g' ← fieldEq (← getMainGoal) x hd.toExpr
-        replaceMainGoal [g']
-    | _, _ => throwError "peel: a literal against a field"
+set_option hygiene false in
+/-- One field step: split at the first field (`fld_split_l`), identify the two field values, and
+compare the characters that follow. -/
+macro "peel_fld " h:ident : tactic => `(tactic| (
+      obtain ⟨hx, $h:ident⟩ := Tile.Construction.Passes.Fan.SpellInj.fld_split_l (by fld_tac) (by fld_tac) (by sh_tac) (by sh_tac) $h:ident
+      with_reducible first
+        | (have hx' := Tile.Construction.Passes.Fan.SpellInj.state_inj hx; subst hx')
+        | (have hx' := Tile.Construction.Passes.Fan.SpellInj.bay_inj (Tile.Construction.Passes.Fan.SpellInj.nat_inj hx); subst hx')
+        | (have hx' := Fin.ext (Tile.Construction.Passes.Fan.SpellInj.nat_inj hx); subst hx')
+        | (have hx' := Tile.Construction.Passes.Fan.SpellInj.nat_inj hx; subst hx')
+        | (have hx' := Tile.Construction.Passes.Fan.SpellInj.par_inj hx; subst hx')
+        | (have hx' := Tile.Construction.Passes.Fan.SpellInj.bit_inj hx; subst hx')
+        | (have hx' := Tile.Construction.Passes.Fan.SpellInj.edge_inj hx; subst hx')
+        | (have hx' := Tile.Construction.Passes.Fan.SpellInj.ite_inj (by decide) hx; subst hx')
+      peel_chars $h:ident))
 
-/-- Peel the hypothesis `h` completely. -/
-macro "peel " h:ident : tactic => `(tactic| repeat peel_step $h)
+set_option hygiene false in
+/-- Peel the hypothesis `h : spell g = spell g'` completely: character comparison, then field steps
+until the equation is used up (or a character difference closes the goal). -/
+macro "peel " h:ident : tactic => `(tactic| first
+  | exact (Tile.Construction.Passes.Fan.SpellInj.apart_ne (by decide +kernel) _ _ $h:ident).elim
+  | exact absurd $h:ident (by decide +kernel)
+  | (replace $h:ident := congrArg String.toList $h:ident
+     peel_chars $h:ident
+     repeat peel_fld $h:ident))
 
 end Peel
 

@@ -38,19 +38,10 @@ theorem headIn_of_any {H : List String} {ℓ : String}
   obtain ⟨p, hp, hpre⟩ := List.any_eq_true.mp h
   exact ⟨p, hp, List.isPrefixOf_iff_prefix.mp hpre⟩
 
-open Lean Elab Tactic in
-/-- Succeeds exactly when the main goal mentions no local hypothesis or variable (so that a
-following `decide` is run on closed terms only; on an open term it would not fail but run out
-of heartbeats). -/
-elab "closed_goal" : tactic => do
-  let g ← getMainGoal
-  let t ← instantiateMVars (← g.getType)
-  if t.hasFVar || t.hasExprMVar then throwError "closed_goal: the goal is not closed"
-
 /-- Peel a left-associated spelling down to a closed prefix in the head set. -/
 macro "head_tac" : tactic =>
   `(tactic| repeat (first
-      | (closed_goal; exact headIn_of_any (by decide))
+      | (exact headIn_of_any (by decide))
       | apply HeadIn.append))
 
 /-- **Every Q6SER state name begins with `Q6SER.`.** -/

@@ -1672,7 +1672,7 @@ theorem q6e_shear_ne (jf : Fin 4)
     apply HeadIn.append
     apply HeadIn.of_stemIn
     dsimp only [spellT,Tile.Construction.Passes.Tdn.Core.shearSpelling]
-    repeat (first | (closed_goal; exact StemIn.lit (by decide)) | apply StemIn.append)
+    repeat (first | (exact StemIn.lit (by decide)) | apply StemIn.append)
   exact not_headIn_of_sep (all head member) (by rw [← shape]; exact incoming)
 
 theorem nonF_shear_ne (fam : Tile.Construction.Labels.Inventory.Fam) (nonF : ∀ jf, fam ≠ .f jf)

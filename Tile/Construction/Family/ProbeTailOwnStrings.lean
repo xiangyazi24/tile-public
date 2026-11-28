@@ -119,18 +119,10 @@ theorem headIn_of_any {H : List String} {ℓ : String}
   obtain ⟨p, hp, hpre⟩ := List.any_eq_true.mp h
   exact ⟨p, hp, List.isPrefixOf_iff_prefix.mp hpre⟩
 
-open Lean Elab Tactic in
-/-- Succeeds exactly when the main goal mentions no local hypothesis or variable (so that a
-following `decide` runs on closed terms only). -/
-elab "p5_closed_goal" : tactic => do
-  let g ← getMainGoal
-  let t ← instantiateMVars (← g.getType)
-  if t.hasFVar || t.hasExprMVar then throwError "p5_closed_goal: the goal is not closed"
-
 /-- Peel a left-associated spelling down to a closed prefix in the head set. -/
 macro "p5_head_tac" : tactic =>
   `(tactic| repeat (first
-      | (p5_closed_goal; exact headIn_of_any (by decide))
+      | (exact headIn_of_any (by decide))
       | apply HeadIn.append))
 
 /-- Fold the literal head of a spelling, re-associate, and separate it from the head set. -/
@@ -138,7 +130,7 @@ macro "p5_sep_tac" : tactic =>
   `(tactic| ((try simp only [← String.append_assoc, String.reduceAppend])
              (try simp only [String.append_assoc])
              first
-               | (p5_closed_goal; exact not_headIn_lit (by decide))
+               | (exact not_headIn_lit (by decide))
                | (apply not_headIn_of_sep; decide)))
 
 /-! ## 2. Frames are told apart by the last character -/

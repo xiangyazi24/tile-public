@@ -79,21 +79,22 @@ theorem Stem.not_headIn_of {H : List String} (hsep : ∀ p ∈ fRoots, Sep p H) 
   obtain ⟨p, rest, hp, rfl⟩ := h
   exact not_headIn_of_sep (hsep p hp)
 
-open Lean Elab Tactic Meta in
+set_option hygiene false in
 /-- Close `Pre "literal"`: find a root that is a prefix of the literal and emit the decided
 prefix fact with the membership `sep_k` of that root. -/
-elab "fr_stem_lit" : tactic => withMainContext do
-  let g ← getMainGoal
-  let t ← instantiateMVars (← g.getType)
-  unless t.isAppOfArity ``Tile.Construction.Family.FRoot.Pre 1 do
-    throwError "fr_stem_lit: the goal is not `Pre _`"
-  let arg := t.appArg!
-  let .lit (.strVal s) := arg | throwError "fr_stem_lit: not a literal: {arg}"
-  let table : Array String := #["c43-r1-north[", "c43-r1-guide-", "c43-r1-edge[",
-    "c43-r1-reset-", "c43-r1-shear[", "UNUSED-EXCURSION-LABEL"]
-  let some k := table.findIdx? (fun p => p.isPrefixOf s) | throwError "NOSTEM {s}"
-  let nm := Name.mkStr `_root_.Tile.Construction.Family.FRoot s!"sep_{k}"
-  evalTactic (← `(tactic| exact Pre.intro $(mkIdent nm) (by decide)))
+macro "fr_stem_lit" : tactic => `(tactic| first
+  | exact Tile.Construction.Family.FRoot.Pre.intro Tile.Construction.Family.FRoot.sep_0
+      (by decide)
+  | exact Tile.Construction.Family.FRoot.Pre.intro Tile.Construction.Family.FRoot.sep_1
+      (by decide)
+  | exact Tile.Construction.Family.FRoot.Pre.intro Tile.Construction.Family.FRoot.sep_2
+      (by decide)
+  | exact Tile.Construction.Family.FRoot.Pre.intro Tile.Construction.Family.FRoot.sep_3
+      (by decide)
+  | exact Tile.Construction.Family.FRoot.Pre.intro Tile.Construction.Family.FRoot.sep_4
+      (by decide)
+  | exact Tile.Construction.Family.FRoot.Pre.intro Tile.Construction.Family.FRoot.sep_5
+      (by decide))
 
 /-- `Pre` of a concatenation of literals: fold, then look up. -/
 macro "fr_pre_tac" : tactic =>

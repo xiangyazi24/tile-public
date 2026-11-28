@@ -2734,19 +2734,11 @@ private theorem stem_append {s : String} (h : PStem s) (x : String) :
 private theorem stem_mixed {s : String} (h : PStem s) : Mixed s :=
   Or.inl h
 
-open Lean Elab Tactic in
-/-- Guard literal `decide` calls: no state, route, role, or table variable may remain. -/
-elab "lft_closed_goal" : tactic => do
-  let g ← getMainGoal
-  let t ← instantiateMVars (← g.getType)
-  if t.hasFVar || t.hasExprMVar then
-    throwError "lft_closed_goal: the goal is not closed"
-
 /-- Peel a left-associated spelling to a closed literal prefix and compare only that prefix
 with the finite list `HProbe`. -/
 macro "lft_stem_tac" : tactic =>
   `(tactic| repeat (first
-      | (lft_closed_goal; exact stem_lit (by decide +kernel))
+      | (exact stem_lit (by decide +kernel))
       | apply stem_append))
 
 
@@ -5059,7 +5051,7 @@ theorem pfx_bi (j : Pass) (p b : Bool) :
     Tile.Construction.Passes.Tdn.Station.baseLab, Tile.Construction.Passes.Tdn.Station.rawLab,
         Tile.Construction.Passes.Tdn.Core.northBase]
   try simp only [← String.append_assoc, String.reduceAppend]
-  repeat (first | apply Tile.Construction.Prefix.EvenSourceLabels.prefix_append_str | (closed_goal; decide))
+  repeat (first | apply Tile.Construction.Prefix.EvenSourceLabels.prefix_append_str | (decide))
 
 theorem pfx_store (j : Pass) (p b : Bool)
     (e : Tile.Construction.Passes.Lift.Lft1Spelling.StoreEdge) :
@@ -5072,7 +5064,7 @@ theorem pfx_store (j : Pass) (p b : Bool)
     Tile.Construction.Passes.Tdn.Station.baseLab, Tile.Construction.Passes.Tdn.Station.rawLab,
         Tile.Construction.Passes.Tdn.Core.northBase]
   try simp only [← String.append_assoc, String.reduceAppend]
-  repeat (first | apply Tile.Construction.Prefix.EvenSourceLabels.prefix_append_str | (closed_goal; decide))
+  repeat (first | apply Tile.Construction.Prefix.EvenSourceLabels.prefix_append_str | (decide))
 
 theorem pfx_np (j : Pass) (p b : Bool) (k : Nat) :
     ("c43-r1-north[north17[base,np" : String).toList <+:
@@ -5084,7 +5076,7 @@ theorem pfx_np (j : Pass) (p b : Bool) (k : Nat) :
     Tile.Construction.Passes.Tdn.Station.baseLab, Tile.Construction.Passes.Tdn.Station.rawLab,
         Tile.Construction.Passes.Tdn.Core.northBase]
   try simp only [← String.append_assoc, String.reduceAppend]
-  repeat (first | apply Tile.Construction.Prefix.EvenSourceLabels.prefix_append_str | (closed_goal; decide))
+  repeat (first | apply Tile.Construction.Prefix.EvenSourceLabels.prefix_append_str | (decide))
 
 theorem pfx_jog (j : Pass) (p b : Bool) (e : Fin 2) :
     ("c43-r1-north[north17[base,even-jog" : String).toList <+:
@@ -5096,7 +5088,7 @@ theorem pfx_jog (j : Pass) (p b : Bool) (e : Fin 2) :
     Tile.Construction.Passes.Tdn.Station.baseLab, Tile.Construction.Passes.Tdn.Station.rawLab,
         Tile.Construction.Passes.Tdn.Core.northBase]
   try simp only [← String.append_assoc, String.reduceAppend]
-  repeat (first | apply Tile.Construction.Prefix.EvenSourceLabels.prefix_append_str | (closed_goal; decide))
+  repeat (first | apply Tile.Construction.Prefix.EvenSourceLabels.prefix_append_str | (decide))
 
 theorem pfx_drop (j : Pass) (p b : Bool) (e : Fin 2) :
     ("c43-r1-north[north17[base,even-drop" : String).toList <+:
@@ -5108,7 +5100,7 @@ theorem pfx_drop (j : Pass) (p b : Bool) (e : Fin 2) :
     Tile.Construction.Passes.Tdn.Station.baseLab, Tile.Construction.Passes.Tdn.Station.rawLab,
         Tile.Construction.Passes.Tdn.Core.northBase]
   try simp only [← String.append_assoc, String.reduceAppend]
-  repeat (first | apply Tile.Construction.Prefix.EvenSourceLabels.prefix_append_str | (closed_goal; decide))
+  repeat (first | apply Tile.Construction.Prefix.EvenSourceLabels.prefix_append_str | (decide))
 
 theorem pfx_repair (j : Pass) (p b : Bool) (k : Nat) :
     ("c43-r1-north[north17[base,odd-repair" : String).toList <+:
@@ -5120,7 +5112,7 @@ theorem pfx_repair (j : Pass) (p b : Bool) (k : Nat) :
     Tile.Construction.Passes.Tdn.Station.baseLab, Tile.Construction.Passes.Tdn.Station.rawLab,
         Tile.Construction.Passes.Tdn.Core.northBase]
   try simp only [← String.append_assoc, String.reduceAppend]
-  repeat (first | apply Tile.Construction.Prefix.EvenSourceLabels.prefix_append_str | (closed_goal; decide))
+  repeat (first | apply Tile.Construction.Prefix.EvenSourceLabels.prefix_append_str | (decide))
 
 theorem pfx_return (j : Pass) (p b : Bool) (k : Nat) :
     ("c43-r1-north[north17[base,return" : String).toList <+:
@@ -5132,7 +5124,7 @@ theorem pfx_return (j : Pass) (p b : Bool) (k : Nat) :
     Tile.Construction.Passes.Tdn.Station.baseLab, Tile.Construction.Passes.Tdn.Station.rawLab,
         Tile.Construction.Passes.Tdn.Core.northBase]
   try simp only [← String.append_assoc, String.reduceAppend]
-  repeat (first | apply Tile.Construction.Prefix.EvenSourceLabels.prefix_append_str | (closed_goal; decide))
+  repeat (first | apply Tile.Construction.Prefix.EvenSourceLabels.prefix_append_str | (decide))
 
 theorem pfx_bridge (j : Pass) (p b : Bool) (k : Fin 2) (o : Bool) :
     ("c43-r1-north[north17[bridge" : String).toList <+:
@@ -5142,7 +5134,7 @@ theorem pfx_bridge (j : Pass) (p b : Bool) (k : Fin 2) (o : Bool) :
       Tile.Construction.Passes.Tdn.StructJ.spellBase,
       Tile.Construction.Passes.Tdn.Station.bridgeLab]
   try simp only [← String.append_assoc, String.reduceAppend]
-  repeat (first | apply Tile.Construction.Prefix.EvenSourceLabels.prefix_append_str | (closed_goal; decide))
+  repeat (first | apply Tile.Construction.Prefix.EvenSourceLabels.prefix_append_str | (decide))
 
 theorem pfx_guide_in (j : Pass) (p b : Bool) :
     ("c43-r1-g" : String).toList <+:
@@ -5152,7 +5144,7 @@ theorem pfx_guide_in (j : Pass) (p b : Bool) :
   dsimp only [Tile.Construction.Passes.Tdn.StructJ.spellN,
       Tile.Construction.Passes.Tdn.StructJ.spellBase, Tile.Construction.Passes.Tdn.Core.guideIn]
   try simp only [← String.append_assoc, String.reduceAppend]
-  repeat (first | apply Tile.Construction.Prefix.EvenSourceLabels.prefix_append_str | (closed_goal; decide))
+  repeat (first | apply Tile.Construction.Prefix.EvenSourceLabels.prefix_append_str | (decide))
 
 theorem pfx_guide_edge (j : Pass) (p b : Bool) (i : Fin 62) :
     ("c43-r1-e" : String).toList <+:
@@ -5162,7 +5154,7 @@ theorem pfx_guide_edge (j : Pass) (p b : Bool) (i : Fin 62) :
   dsimp only [Tile.Construction.Passes.Tdn.StructJ.spellN,
       Tile.Construction.Passes.Tdn.StructJ.spellBase, Tile.Construction.Passes.Tdn.Core.guideEdge]
   try simp only [← String.append_assoc, String.reduceAppend]
-  repeat (first | apply Tile.Construction.Prefix.EvenSourceLabels.prefix_append_str | (closed_goal; decide))
+  repeat (first | apply Tile.Construction.Prefix.EvenSourceLabels.prefix_append_str | (decide))
 
 theorem pfx_guide_fork (j : Pass) (p b : Bool) :
     ("c43-r1-g" : String).toList <+:
@@ -5172,7 +5164,7 @@ theorem pfx_guide_fork (j : Pass) (p b : Bool) :
   dsimp only [Tile.Construction.Passes.Tdn.StructJ.spellN,
       Tile.Construction.Passes.Tdn.StructJ.spellBase, Tile.Construction.Passes.Tdn.Core.guideFork]
   try simp only [← String.append_assoc, String.reduceAppend]
-  repeat (first | apply Tile.Construction.Prefix.EvenSourceLabels.prefix_append_str | (closed_goal; decide))
+  repeat (first | apply Tile.Construction.Prefix.EvenSourceLabels.prefix_append_str | (decide))
 
 theorem pfx_shearN (j : Pass) (p b : Bool) (l : Tile.Construction.Passes.Lift.Lift1J.LL) (k : Nat) :
     ("c43-r1-s" : String).toList <+:
@@ -5181,7 +5173,7 @@ theorem pfx_shearN (j : Pass) (p b : Bool) (l : Tile.Construction.Passes.Lift.Li
   dsimp only [Tile.Construction.Passes.Tdn.StructJ.spellN,
       Tile.Construction.Passes.Tdn.Core.shearSpelling]
   try simp only [← String.append_assoc, String.reduceAppend]
-  repeat (first | apply Tile.Construction.Prefix.EvenSourceLabels.prefix_append_str | (closed_goal; decide))
+  repeat (first | apply Tile.Construction.Prefix.EvenSourceLabels.prefix_append_str | (decide))
 
 /-! ### The separating character of each station label -/
 
@@ -5377,7 +5369,7 @@ theorem pfx_edge (j : Pass) (p : Bool) (i : Nat) :
       Tile.Construction.Passes.Tdn.Route.tailEdge, Tile.Construction.Passes.Tdn.Route.routeLabel,
     Tile.Construction.Passes.Tdn.Route.keyed]
   try simp only [← String.append_assoc, String.reduceAppend]
-  repeat (first | apply Tile.Construction.Prefix.EvenSourceLabels.prefix_append_str | (closed_goal; decide))
+  repeat (first | apply Tile.Construction.Prefix.EvenSourceLabels.prefix_append_str | (decide))
 
 theorem pfx_edgeL (j : Pass) (p : Bool) (f : Bool) (i : Nat) :
     ("c43-r1-e" : String).toList <+:
@@ -5387,7 +5379,7 @@ theorem pfx_edgeL (j : Pass) (p : Bool) (f : Bool) (i : Nat) :
       Tile.Construction.Passes.Tdn.Route.lowerEdge, Tile.Construction.Passes.Tdn.Route.routeLabel,
     Tile.Construction.Passes.Tdn.Route.keyed]
   try simp only [← String.append_assoc, String.reduceAppend]
-  repeat (first | apply Tile.Construction.Prefix.EvenSourceLabels.prefix_append_str | (closed_goal; decide))
+  repeat (first | apply Tile.Construction.Prefix.EvenSourceLabels.prefix_append_str | (decide))
 
 theorem pfx_edgeW (j : Pass) (p : Bool) (i : Nat) :
     ("c43-r1-e" : String).toList <+:
@@ -5397,7 +5389,7 @@ theorem pfx_edgeW (j : Pass) (p : Bool) (i : Nat) :
       Tile.Construction.Passes.Tdn.Route.westEdge, Tile.Construction.Passes.Tdn.Route.routeLabel,
     Tile.Construction.Passes.Tdn.Route.keyed]
   try simp only [← String.append_assoc, String.reduceAppend]
-  repeat (first | apply Tile.Construction.Prefix.EvenSourceLabels.prefix_append_str | (closed_goal; decide))
+  repeat (first | apply Tile.Construction.Prefix.EvenSourceLabels.prefix_append_str | (decide))
 
 theorem pfx_edgeH (j : Pass) (p : Bool) (i : Nat) :
     ("c43-r1-e" : String).toList <+:
@@ -5407,7 +5399,7 @@ theorem pfx_edgeH (j : Pass) (p : Bool) (i : Nat) :
       Tile.Construction.Passes.Tdn.Route.headEdge, Tile.Construction.Passes.Tdn.Route.routeLabel,
     Tile.Construction.Passes.Tdn.Route.keyed]
   try simp only [← String.append_assoc, String.reduceAppend]
-  repeat (first | apply Tile.Construction.Prefix.EvenSourceLabels.prefix_append_str | (closed_goal; decide))
+  repeat (first | apply Tile.Construction.Prefix.EvenSourceLabels.prefix_append_str | (decide))
 
 theorem pfx_tailFork (j : Pass) (p : Bool) :
     ("c43-r1-r" : String).toList <+:
@@ -5417,7 +5409,7 @@ theorem pfx_tailFork (j : Pass) (p : Bool) :
       Tile.Construction.Passes.Tdn.Route.tailFork, Tile.Construction.Passes.Tdn.Route.routeLabel,
     Tile.Construction.Passes.Tdn.Route.keyed]
   try simp only [← String.append_assoc, String.reduceAppend]
-  repeat (first | apply Tile.Construction.Prefix.EvenSourceLabels.prefix_append_str | (closed_goal; decide))
+  repeat (first | apply Tile.Construction.Prefix.EvenSourceLabels.prefix_append_str | (decide))
 
 theorem pfx_lowerStart (j : Pass) (p : Bool) (f : Bool) :
     ("c43-r1-r" : String).toList <+:
@@ -5427,7 +5419,7 @@ theorem pfx_lowerStart (j : Pass) (p : Bool) (f : Bool) :
       Tile.Construction.Passes.Tdn.Route.lowerStart, Tile.Construction.Passes.Tdn.Route.routeLabel,
     Tile.Construction.Passes.Tdn.Route.keyed]
   try simp only [← String.append_assoc, String.reduceAppend]
-  repeat (first | apply Tile.Construction.Prefix.EvenSourceLabels.prefix_append_str | (closed_goal; decide))
+  repeat (first | apply Tile.Construction.Prefix.EvenSourceLabels.prefix_append_str | (decide))
 
 theorem pfx_westIn (j : Pass) (p : Bool) :
     ("c43-r1-r" : String).toList <+:
@@ -5437,7 +5429,7 @@ theorem pfx_westIn (j : Pass) (p : Bool) :
       Tile.Construction.Passes.Tdn.Route.routeLabel,
     Tile.Construction.Passes.Tdn.Route.keyed]
   try simp only [← String.append_assoc, String.reduceAppend]
-  repeat (first | apply Tile.Construction.Prefix.EvenSourceLabels.prefix_append_str | (closed_goal; decide))
+  repeat (first | apply Tile.Construction.Prefix.EvenSourceLabels.prefix_append_str | (decide))
 
 theorem pfx_westArrive (j : Pass) (p : Bool) :
     ("c43-r1-r" : String).toList <+:
@@ -5447,7 +5439,7 @@ theorem pfx_westArrive (j : Pass) (p : Bool) :
       Tile.Construction.Passes.Tdn.Route.westArrive, Tile.Construction.Passes.Tdn.Route.routeLabel,
     Tile.Construction.Passes.Tdn.Route.keyed]
   try simp only [← String.append_assoc, String.reduceAppend]
-  repeat (first | apply Tile.Construction.Prefix.EvenSourceLabels.prefix_append_str | (closed_goal; decide))
+  repeat (first | apply Tile.Construction.Prefix.EvenSourceLabels.prefix_append_str | (decide))
 
 theorem pfx_upperStart (j : Pass) (p : Bool) :
     ("c43-r1-r" : String).toList <+:
@@ -5457,7 +5449,7 @@ theorem pfx_upperStart (j : Pass) (p : Bool) :
       Tile.Construction.Passes.Tdn.Route.upperStart, Tile.Construction.Passes.Tdn.Route.routeLabel,
     Tile.Construction.Passes.Tdn.Route.keyed]
   try simp only [← String.append_assoc, String.reduceAppend]
-  repeat (first | apply Tile.Construction.Prefix.EvenSourceLabels.prefix_append_str | (closed_goal; decide))
+  repeat (first | apply Tile.Construction.Prefix.EvenSourceLabels.prefix_append_str | (decide))
 
 theorem pfx_resetT (j : Pass) (p : Bool) :
     ("c43-r1-r" : String).toList <+:
@@ -5466,7 +5458,7 @@ theorem pfx_resetT (j : Pass) (p : Bool) :
   dsimp only [Tile.Construction.Passes.Tdn.RouteJ.spellT,
       Tile.Construction.Passes.Tdn.Core.resetStart]
   try simp only [← String.append_assoc, String.reduceAppend]
-  repeat (first | apply Tile.Construction.Prefix.EvenSourceLabels.prefix_append_str | (closed_goal; decide))
+  repeat (first | apply Tile.Construction.Prefix.EvenSourceLabels.prefix_append_str | (decide))
 
 theorem pfx_shearT (j : Pass) (p : Bool) (l : Tile.Construction.Passes.Lift.Lift1RouteJ.LR)
     (k : Nat) :
@@ -5476,7 +5468,7 @@ theorem pfx_shearT (j : Pass) (p : Bool) (l : Tile.Construction.Passes.Lift.Lift
   dsimp only [Tile.Construction.Passes.Tdn.RouteJ.spellT,
       Tile.Construction.Passes.Tdn.Core.shearSpelling]
   try simp only [← String.append_assoc, String.reduceAppend]
-  repeat (first | apply Tile.Construction.Prefix.EvenSourceLabels.prefix_append_str | (closed_goal; decide))
+  repeat (first | apply Tile.Construction.Prefix.EvenSourceLabels.prefix_append_str | (decide))
 
 /-- No actual route entry sits at the launch stand-in's cell. -/
 theorem actualE_cellOK :

@@ -242,9 +242,8 @@ macro "sde_tac" : tactic =>
   `(tactic| ((try simp only [Bool.false_eq_true, ↓reduceIte, ← String.append_assoc,
                String.reduceAppend])
              repeat (first
-               | (sd_is_append; apply StemIn.append)
-               | (sd_closed_goal
-                  exact Tile.Construction.Family.OwnedBaseAtWalk.stemIn_of_any (by decide)))
+               | with_reducible apply StemIn.append
+               | exact Tile.Construction.Family.OwnedBaseAtWalk.stemIn_of_any (by decide))
              done))
 
 theorem leg_stem (l : Tile.Construction.Labels.LegSource.Label) :
@@ -370,9 +369,8 @@ macro "core_tac" : tactic =>
   `(tactic| ((try simp only [Bool.false_eq_true, ↓reduceIte, ← String.append_assoc,
                String.reduceAppend])
              repeat (first
-               | (sd_is_append; apply StemIn.append)
-               | (sd_closed_goal
-                  exact Tile.Construction.Family.OwnedBaseAtWalk.stemIn_of_any (by decide)))
+               | with_reducible apply StemIn.append
+               | exact Tile.Construction.Family.OwnedBaseAtWalk.stemIn_of_any (by decide))
              done))
 
 theorem wr_stem (r : Tile.Construction.Prefix.WorkingReset.ResetRole) (e : Direction 3) (l : String)

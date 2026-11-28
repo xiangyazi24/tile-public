@@ -349,31 +349,21 @@ theorem pos_left {a b : String} (h : 0 < a.utf8ByteSize) : 0 < (a ++ b).utf8Byte
 theorem good_lit {s : String} (h0 : 0 < s.utf8ByteSize) (h : NB s) : GoodP (.lit s) :=
   ⟨h0, h.1, h.2⟩
 
-/-- `decide +kernel`, only on a closed goal. -/
-elab "closed_decide" : tactic => do
-  let t ← Lean.Elab.Tactic.getMainTarget
-  if t.hasFVar || t.hasMVar then throwError "closed_decide: goal is not closed"
-  Lean.Elab.Tactic.evalTactic (← `(tactic| decide +kernel))
-
+set_option hygiene false in
 /-- One `NB` step, chosen by the head symbol of the string (no unification search). -/
-elab "nb_step" : tactic => do
-  let t ← Lean.Elab.Tactic.getMainTarget
-  let s := t.consumeMData.appArg!
-  let tac ←
-    if s.isAppOfArity ``HAppend.hAppend 6 then `(tactic| apply NB.app)
-    else if s.isAppOf ``Tile.Construction.Passes.Fan.Core.paritySpell then `(tactic| exact NB_par _)
-    else if s.isAppOf ``Tile.Construction.Passes.Fan.Core.bitSpell then `(tactic| exact NB_bit _)
-    else if s.isAppOf ``ToString.toString then `(tactic| exact NB_nat _)
-    else if s.isAppOf ``SR then `(tactic| exact NB_SR _)
-    else if s.isAppOf ``Tile.Construction.Passes.Fan.Spelling.storeEdgeSpell then
-            `(tactic| exact NB_edge _)
-    else if s.isAppOf ``ite then `(tactic| apply NB_ite)
-    else `(tactic| closed_decide)
-  Lean.Elab.Tactic.evalTactic tac
+macro "nb_step" : tactic => `(tactic| first
+  | with_reducible apply Tile.Construction.Passes.Fan.SpellWord.NB.app
+  | with_reducible exact Tile.Construction.Passes.Fan.SpellWord.NB_par _
+  | with_reducible exact Tile.Construction.Passes.Fan.SpellWord.NB_bit _
+  | with_reducible exact Tile.Construction.Passes.Fan.SpellWord.NB_nat _
+  | with_reducible exact Tile.Construction.Passes.Fan.SpellWord.NB_SR _
+  | with_reducible exact Tile.Construction.Passes.Fan.SpellWord.NB_edge _
+  | with_reducible apply @Tile.Construction.Passes.Fan.SpellWord.NB_ite
+  | decide +kernel)
 
 macro "nb_tac" : tactic => `(tactic| repeat nb_step)
 
-macro "pos_tac" : tactic => `(tactic| repeat (first | closed_decide | apply pos_left))
+macro "pos_tac" : tactic => `(tactic| repeat (first | decide +kernel | apply pos_left))
 
 theorem good_cons_lit {s : String} {w : List Piece} (h0 : 0 < s.utf8ByteSize) (h : NB s)
     (hw : GoodW w) : GoodW (.lit s :: w) := by

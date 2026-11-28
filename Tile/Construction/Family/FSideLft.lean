@@ -51,19 +51,11 @@ private theorem stem_append {s : String} (h : PStem s) (x : String) :
 private theorem stem_mixed {s : String} (h : PStem s) : Mixed s :=
   Or.inl h
 
-open Lean Elab Tactic in
-/-- Guard literal `decide` calls: no state, route, role, or table variable may remain. -/
-elab "lfs_closed_goal" : tactic => do
-  let g ← getMainGoal
-  let t ← instantiateMVars (← g.getType)
-  if t.hasFVar || t.hasExprMVar then
-    throwError "lfs_closed_goal: the goal is not closed"
-
 /-- Peel a left-associated spelling to a closed literal prefix and compare only that prefix
 with the combined heads, on character lists (`Tile.Construction.Family.FSide.sep_of_list`). -/
 macro "lfs_stem_tac" : tactic =>
   `(tactic| repeat (first
-      | (lfs_closed_goal; exact Tile.Construction.Family.FSide.Stem.lit (by fsl_stem_lit))
+      | (exact Tile.Construction.Family.FSide.Stem.lit (by fsl_stem_lit))
       | apply stem_append))
 
 

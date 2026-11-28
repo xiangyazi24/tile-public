@@ -176,14 +176,6 @@ macro "shape_tac" : tactic =>
 
 /-! ## 2. The four spelling grammars -/
 
-open Lean Elab Tactic in
-/-- Succeeds exactly when the main goal mentions no local hypothesis or metavariable, so that a
-following `decide` runs on closed terms only. -/
-elab "closed_goal" : tactic => do
-  let g ← getMainGoal
-  let t ← instantiateMVars (← g.getType)
-  if t.hasFVar || t.hasExprMVar then throwError "closed_goal: the goal is not closed"
-
 theorem prefix_append_str {p a : String} (h : p.toList <+: a.toList) (b : String) :
     p.toList <+: (a ++ b).toList := by
   rw [String.toList_append]
@@ -198,7 +190,7 @@ theorem q6ser_name_stem (s : Tile.Construction.Prefix.State.State) :
       simp only [Tile.Construction.Prefix.State.sourceName, ← String.append_assoc,
           String.reduceAppend] <;>
       repeat (first
-        | (closed_goal; decide)
+        | (decide)
         | apply prefix_append_str)
   obtain ⟨t, ht⟩ := key
   refine ⟨String.ofList t, ?_⟩

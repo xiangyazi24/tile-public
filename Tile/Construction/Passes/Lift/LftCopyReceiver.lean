@@ -770,24 +770,24 @@ open Tile.Construction.Passes.Lift.CopyFamily (identityState passName passKey)
 private def NoTilde (s : String) : Prop := '~' ∉ s.toList
 private instance (s : String) : Decidable (NoTilde s) :=
     inferInstanceAs (Decidable ('~' ∉ s.toList))
-private theorem app {s t : String} (hs : NoTilde s) (ht : NoTilde t) : NoTilde (s ++ t) := by
+theorem app {s t : String} (hs : NoTilde s) (ht : NoTilde t) : NoTilde (s ++ t) := by
   simpa only [NoTilde, String.toList_append, List.mem_append, not_or] using And.intro hs ht
-private theorem nat_field (n : Nat) : NoTilde (toString n) := by
+theorem nat_field (n : Nat) : NoTilde (toString n) := by
   intro member
   exact (Tile.Construction.Passes.Lift.LftCopyGrammar.noHot_nat n '~' member).2.2 rfl
-private theorem par_field (p : Parity) :
+theorem par_field (p : Parity) :
     NoTilde (Tile.Construction.Passes.Lift.Lft1Spelling.paritySpell p) := by
   cases p <;> decide
-private theorem bit_field (b : Bool) : NoTilde (Tile.Construction.Passes.Lift.Lft1Spelling.bitSpell
+theorem bit_field (b : Bool) : NoTilde (Tile.Construction.Passes.Lift.Lft1Spelling.bitSpell
     b) := by
   cases b <;> decide
-private theorem edge_field (e : Tile.Construction.Passes.Lift.Lft1Spelling.StoreEdge) :
+theorem edge_field (e : Tile.Construction.Passes.Lift.Lft1Spelling.StoreEdge) :
     NoTilde (Tile.Construction.Passes.Lift.Lft1Spelling.storeEdgeSpell e) := by cases e <;> decide
 private theorem final_field (k : Tile.Construction.Passes.Lift.Lft1Control.FinalKey) :
     NoTilde (Tile.Construction.Passes.Lift.Lft1Control.renderFinalKey k) := by cases k <;> decide
-private theorem key_field (k : Tile.Construction.Passes.Lift.Lft1Route.RouteKey) :
+theorem key_field (k : Tile.Construction.Passes.Lift.Lft1Route.RouteKey) :
     NoTilde (Tile.Construction.Passes.Lift.Lft1Route.routeKeyName k) := by cases k <;> decide
-private theorem state_field (s : Tile.Construction.Passes.Lift.Lft1Control.State) :
+theorem state_field (s : Tile.Construction.Passes.Lift.Lft1Control.State) :
     NoTilde (Tile.Construction.Passes.Lift.Lft1Control.sourceStateName s) := by
   change NoTilde (Tile.Construction.Passes.Lift.Lft1Control.renderStateName
       (Tile.Construction.Passes.Lift.Lft1Control.stateName s))
@@ -796,17 +796,20 @@ private theorem state_field (s : Tile.Construction.Passes.Lift.Lft1Control.State
   | q n => exact app (by decide) (nat_field n)
   | header => decide
   | final k => exact app (by decide) (final_field k)
-private theorem tagged_field (p : Parity) (s : Tile.Construction.Passes.Lift.Lft1Control.State) :
+theorem tagged_field (p : Parity) (s : Tile.Construction.Passes.Lift.Lft1Control.State) :
     NoTilde (Tile.Construction.Passes.Lift.Lft1Spelling.sourceStateName p s) :=
   app (app (par_field p) (by decide)) (state_field s)
+/-- A literal leaf: the tilde is not among its characters (`simp` reads the characters of the
+literal; a non-literal field has no character list to read and the leaf fails). -/
+theorem lit_field {s : String} (h : '~' ∉ s.toList) : NoTilde s := h
 attribute [local irreducible] Tile.Construction.Passes.Lift.Lft1Control.sourceStateName
   Tile.Construction.Passes.Lift.Lft1Spelling.sourceStateName
       Tile.Construction.Passes.Lift.Lft1Spelling.transitionTuple
 
-private theorem conditional {c : Prop} [Decidable c] {s t : String}
+theorem conditional {c : Prop} [Decidable c] {s t : String}
     (hs : NoTilde s) (ht : NoTilde t) : NoTilde (if c then s else t) := by split <;> assumption
 
-private theorem transition_field (tr : Tile.Construction.Passes.Lift.Lft1Spelling.Transition) :
+theorem transition_field (tr : Tile.Construction.Passes.Lift.Lft1Spelling.Transition) :
     NoTilde (Tile.Construction.Passes.Lift.Lft1Spelling.transitionTuple tr) := by
   unfold Tile.Construction.Passes.Lift.Lft1Spelling.transitionTuple
   exact app (app (app (app (app (app (app (app (par_field tr.parity)
@@ -814,49 +817,35 @@ private theorem transition_field (tr : Tile.Construction.Passes.Lift.Lft1Spellin
     (bit_field tr.readBit)) (by decide)) (bit_field tr.writtenBit)) (by decide))
     (tagged_field tr.parity tr.next)
 
-open Lean Elab Tactic Meta in
+set_option hygiene false in
 /-- Dispatch only on the original syntactic string constructor. In particular
 append is never guessed for an atomic field or a literal. Every leaf is an
 existing structural field theorem or a checked literal-character decision. -/
-elab "lft_no_tilde" : tactic => do
-  let rec solve (fuel : Nat) (goal : Lean.MVarId) : Lean.Elab.Tactic.TacticM Unit := do
-    match fuel with
-    | 0 => throwError "source string syntax depth"
-    | fuel + 1 =>
-      try
-        goal.assumption
-        return
-      catch _ => pure ()
-      let ty := (← instantiateMVars (← goal.getType)).consumeMData
-      unless ty.isAppOfArity ``NoTilde 1 do
-        throwError "expected source NoTilde goal"
-      let s := ty.getAppArgs[0]!.consumeMData
-      let head := s.getAppFn.constName?.getD Lean.Name.anonymous
-      let proof := if head == ``String.append || head == ``HAppend.hAppend then some ``app
-        else if head == ``ite then some ``conditional
-        else if head == ``ToString.toString then some ``nat_field
-        else if head == ``Tile.Construction.Passes.Lift.Lft1Spelling.paritySpell then
-                some ``par_field
-        else if head == ``Tile.Construction.Passes.Lift.Lft1Spelling.bitSpell then some ``bit_field
-        else if head == ``Tile.Construction.Passes.Lift.Lft1Spelling.storeEdgeSpell then
-                some ``edge_field
-        else if head == ``Tile.Construction.Passes.Lift.Lft1Control.sourceStateName then
-                some ``state_field
-        else if head == ``Tile.Construction.Passes.Lift.Lft1Spelling.sourceStateName then
-                some ``tagged_field
-        else if head == ``Tile.Construction.Passes.Lift.Lft1Route.routeKeyName then some ``key_field
-        else if head == ``Tile.Construction.Passes.Lift.Lft1Spelling.transitionTuple then
-                some ``transition_field
-        else none
-      match proof with
-      | some name =>
-        let goals ← goal.apply (Lean.mkConst name)
-        for child in goals do solve fuel child
-      | none =>
-        let .lit (.strVal _) := s | throwError "unsupported source string field: {s}"
-        goal.assign (← Lean.Meta.mkDecideProof ty)
-  solve 128 (← Lean.Elab.Tactic.getMainGoal)
-  Lean.Elab.Tactic.replaceMainGoal []
+macro "lft_no_tilde" : tactic => `(tactic| focus
+  ((repeat' (first
+    | assumption
+    | with_reducible_and_instances
+        apply Tile.Construction.Passes.Lift.LftCopyReceiver.SourceSeparation.app
+    | with_reducible
+        apply @Tile.Construction.Passes.Lift.LftCopyReceiver.SourceSeparation.conditional
+    | with_reducible
+        exact Tile.Construction.Passes.Lift.LftCopyReceiver.SourceSeparation.nat_field _
+    | with_reducible
+        exact Tile.Construction.Passes.Lift.LftCopyReceiver.SourceSeparation.par_field _
+    | with_reducible
+        exact Tile.Construction.Passes.Lift.LftCopyReceiver.SourceSeparation.bit_field _
+    | with_reducible
+        exact Tile.Construction.Passes.Lift.LftCopyReceiver.SourceSeparation.edge_field _
+    | with_reducible
+        exact Tile.Construction.Passes.Lift.LftCopyReceiver.SourceSeparation.state_field _
+    | with_reducible
+        exact Tile.Construction.Passes.Lift.LftCopyReceiver.SourceSeparation.tagged_field _ _
+    | with_reducible
+        exact Tile.Construction.Passes.Lift.LftCopyReceiver.SourceSeparation.key_field _
+    | with_reducible
+        exact Tile.Construction.Passes.Lift.LftCopyReceiver.SourceSeparation.transition_field _
+    | exact Tile.Construction.Passes.Lift.LftCopyReceiver.SourceSeparation.lit_field
+        (by simp))); done))
 
 private theorem north_field (g : Tile.Construction.Passes.Lift.Lft1Spelling.NorthPort) :
     NoTilde (Tile.Construction.Passes.Lift.Lft1Spelling.northPortSpell g) := by
@@ -2829,7 +2818,7 @@ private theorem away_tag (tag : ForeignTag) : Away tag.spell :=
 
 macro "lft_q6_foreign" : tactic =>
   `(tactic| (apply Or.inr; repeat (first
-    | (closed_goal; exact Away.literal (by decide))
+    | (exact Away.literal (by decide))
     | apply Away.append)))
 
 private theorem probe_label (l : Tile.Construction.Prefix.ProbeReader.Label) :

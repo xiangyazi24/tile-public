@@ -335,31 +335,20 @@ theorem pos_left {a b : String} (h : 0 < a.utf8ByteSize) :
   simp only [String.utf8ByteSize_append]
   omega
 
-/-- This tactic refuses evaluation when any symbolic parameter remains. -/
-elab "copy_closed_decide" : tactic => do
-  let t ← Lean.Elab.Tactic.getMainTarget
-  if t.hasFVar || t.hasMVar then throwError "copy_closed_decide: not a closed goal"
-  Lean.Elab.Tactic.evalTactic (← `(tactic| decide))
-elab "copy_cold_step" : tactic => do
-  let t ← Lean.Elab.Tactic.getMainTarget
-  let s := t.consumeMData.appArg!
-  let tac ←
-    if s.isAppOfArity ``HAppend.hAppend 6 then `(tactic| apply Cold.app)
-    else if s.isAppOf ``Tile.Construction.Passes.Lift.Lft1Spelling.paritySpell then
-            `(tactic| exact cold_par _)
-    else if s.isAppOf ``Tile.Construction.Passes.Lift.Lft1Spelling.bitSpell then
-            `(tactic| exact cold_bit _)
-    else if s.isAppOf ``ToString.toString then `(tactic| exact cold_nat _)
-    else if s.isAppOf ``Tile.Construction.Passes.Lift.Lft1Spelling.storeEdgeSpell then
-            `(tactic| exact cold_edge _)
-    else if s.isAppOf ``ite then `(tactic| apply cold_ite)
-    else `(tactic| (refine ⟨?_, ?_⟩
-                    · copy_closed_decide
-                    · simp [NoHot]))
-  Lean.Elab.Tactic.evalTactic tac
+set_option hygiene false in
+macro "copy_cold_step" : tactic => `(tactic| first
+  | with_reducible apply Tile.Construction.Passes.Lift.LftCopyGrammar.SourceWord.Cold.app
+  | with_reducible exact Tile.Construction.Passes.Lift.LftCopyGrammar.SourceWord.cold_par _
+  | with_reducible exact Tile.Construction.Passes.Lift.LftCopyGrammar.SourceWord.cold_bit _
+  | with_reducible exact Tile.Construction.Passes.Lift.LftCopyGrammar.SourceWord.cold_nat _
+  | with_reducible exact Tile.Construction.Passes.Lift.LftCopyGrammar.SourceWord.cold_edge _
+  | with_reducible apply @Tile.Construction.Passes.Lift.LftCopyGrammar.SourceWord.cold_ite
+  | (refine ⟨?_, ?_⟩
+     · decide
+     · simp [Tile.Construction.Passes.Lift.LftCopyGrammar.NoHot]))
 macro "copy_cold_tac" : tactic => `(tactic| repeat' copy_cold_step)
 macro "copy_pos_tac" : tactic =>
-  `(tactic| repeat (first | copy_closed_decide | apply pos_left))
+  `(tactic| repeat (first | decide | apply pos_left))
 
 theorem good_nil : GoodW [] := fun _ h => absurd h List.not_mem_nil
 theorem good_cons_state {w : List Piece} (hw : GoodW w) : GoodW (.state :: w) := by
@@ -1375,7 +1364,7 @@ open Tile.Construction.Passes.Lift.Lft1Spelling
 
 /-- Old source words contain no capital R. This excludes the scanner's TRV
 patterns, including at state-field boundaries, without enumerating states. -/
-private def NoR (cs : List Char) : Prop := ∀ c ∈ cs, c ≠ 'R'
+def NoR (cs : List Char) : Prop := ∀ c ∈ cs, c ≠ 'R'
 
 private theorem noR_append {xs ys : List Char} (hx : NoR xs) (hy : NoR ys) :
     NoR (xs ++ ys) := by
@@ -1388,10 +1377,10 @@ private def Old (s : String) : Prop :=
   NoR s.toList ∧ ∀ tail, NoR tail →
     unpaintChars (s.toList ++ tail) = s.toList ++ unpaintChars tail
 
-private theorem old_cold (s : String) (hc : NoHot s) (hr : NoR s.toList) : Old s :=
+theorem old_cold (s : String) (hc : NoHot s) (hr : NoR s.toList) : Old s :=
   ⟨hr, fun tail _ => unpaintChars_clean_append _ tail hc⟩
 
-private theorem old_append {s t : String} (hs : Old s) (ht : Old t) : Old (s ++ t) := by
+theorem old_append {s t : String} (hs : Old s) (ht : Old t) : Old (s ++ t) := by
   refine ⟨?_, ?_⟩
   · simpa only [String.toList_append] using noR_append hs.1 ht.1
   · intro tail htail
@@ -1412,23 +1401,23 @@ private theorem old_T : Old "T" := by
   simp only [show ('T' : Char) ≠ 'L' by decide, if_false, if_true]
   split <;> simp_all [NoR]
 
-private theorem old_nat (n : Nat) : Old (toString n) := by
+theorem old_nat (n : Nat) : Old (toString n) := by
   refine old_cold _ (noHot_nat n) ?_
   intro c hc he
   have hd := Tile.Construction.Passes.Lift.SpellFaithful.digits_isDigit n c (by simpa using hc)
   subst c
   exact (by decide : ('R' : Char).isDigit ≠ true) hd
 
-private theorem old_par (p : Parity) : Old (paritySpell p) := by
+theorem old_par (p : Parity) : Old (paritySpell p) := by
   cases p <;> exact old_cold _ (by simp [NoHot, paritySpell]) (by simp [NoR, paritySpell])
 
-private theorem old_bit (b : Bool) : Old (bitSpell b) := by
+theorem old_bit (b : Bool) : Old (bitSpell b) := by
   cases b <;> exact old_cold _ (by simp [NoHot, bitSpell]) (by simp [NoR, bitSpell])
 
-private theorem old_edge (e : StoreEdge) : Old (storeEdgeSpell e) := by
+theorem old_edge (e : StoreEdge) : Old (storeEdgeSpell e) := by
   cases e <;> exact old_cold _ (by simp [NoHot, storeEdgeSpell]) (by simp [NoR, storeEdgeSpell])
 
-private theorem old_ite (c : Prop) [Decidable c] {a b : String}
+theorem old_ite (c : Prop) [Decidable c] {a b : String}
     (ha : Old a) (hb : Old b) : Old (if c then a else b) := by
   split <;> assumption
 
@@ -1442,7 +1431,7 @@ private theorem old_key (k : Tile.Construction.Passes.Lift.Lft1Control.FinalKey)
   · exact old_cold _ (by simp [Tile.Construction.Passes.Lift.Lft1Control.renderFinalKey, NoHot])
       (by simp [Tile.Construction.Passes.Lift.Lft1Control.renderFinalKey, NoR])
 
-private theorem old_state (s : State) :
+theorem old_state (s : State) :
     Old (Tile.Construction.Passes.Lift.Lft1Control.sourceStateName s) := by
   unfold Tile.Construction.Passes.Lift.Lft1Control.sourceStateName
   cases Tile.Construction.Passes.Lift.Lft1Control.stateName s with
@@ -1458,7 +1447,7 @@ private theorem old_state (s : State) :
     exact old_append (old_append old_lft1
       (old_cold _ (by simp [NoHot]) (by simp [NoR]))) (old_key k)
 
-private theorem old_routeKey (k : Tile.Construction.Passes.Lift.Lft1Route.RouteKey) :
+theorem old_routeKey (k : Tile.Construction.Passes.Lift.Lft1Route.RouteKey) :
     Old (Tile.Construction.Passes.Lift.Lft1Route.routeKeyName k) := by
   cases k
   · exact old_key .D
@@ -1469,7 +1458,7 @@ private theorem old_fixed {s : String} (hs : Old s) : unpaint s = s := by
   simp only [List.append_nil, unpaintChars] at h
   exact (congrArg String.ofList h).trans String.ofList_toList
 
-private theorem old_resetToken (s : State) : Old (resetTokenSpell s) := by
+theorem old_resetToken (s : State) : Old (resetTokenSpell s) := by
   unfold resetTokenSpell
   cases Tile.Construction.Passes.Lift.Lft1Control.finalKey s with
   | none =>
@@ -1483,40 +1472,31 @@ private theorem old_resetToken (s : State) : Old (resetTokenSpell s) := by
 
 attribute [local irreducible] Old
 
+set_option hygiene false in
 /-- Structural serialization tactic: applications split into original fields;
 only fixed small literal chunks are reduced, never a state or stock table. -/
-elab "old_source_step" : tactic => do
-  let t ← Lean.Elab.Tactic.getMainTarget
-  let s := t.consumeMData.appArg!
-  let tac ←
-    if s.isAppOfArity ``HAppend.hAppend 6 || s.isAppOf ``String.append then
-        `(tactic| apply old_append)
-    else if s.isAppOf ``Tile.Construction.Passes.Lift.Lft1Control.sourceStateName then
-            `(tactic| exact old_state _)
-    else if s.isAppOf ``Tile.Construction.Passes.Lift.Lft1Spelling.paritySpell then
-            `(tactic| exact old_par _)
-    else if s.isAppOf ``Tile.Construction.Passes.Lift.Lft1Spelling.bitSpell then
-            `(tactic| exact old_bit _)
-    else if s.isAppOf ``Tile.Construction.Passes.Lift.Lft1Spelling.storeEdgeSpell then
-            `(tactic| exact old_edge _)
-    else if s.isAppOf ``Tile.Construction.Passes.Lift.Lft1Route.routeKeyName then
-            `(tactic| exact old_routeKey _)
-    else if s.isAppOf ``Tile.Construction.Passes.Lift.Lft1Spelling.resetTokenSpell then
-            `(tactic| exact old_resetToken _)
-    else if s.isAppOf ``ToString.toString then `(tactic| exact old_nat _)
-    else if s.isAppOf ``ite then `(tactic| apply old_ite)
-    else if s.hasFVar || s.hasMVar then
-      throwError "old_source_step: unhandled symbolic field {s}"
-    else `(tactic| (refine old_cold _ ?_ ?_ <;> simp [NoHot, NoR]))
-  Lean.Elab.Tactic.evalTactic tac
+macro "old_source_step" : tactic => `(tactic| first
+  | with_reducible_and_instances
+      apply Tile.Construction.Passes.Lift.LftCopyGrammar.OldSource.old_append
+  | with_reducible exact Tile.Construction.Passes.Lift.LftCopyGrammar.OldSource.old_state _
+  | with_reducible exact Tile.Construction.Passes.Lift.LftCopyGrammar.OldSource.old_par _
+  | with_reducible exact Tile.Construction.Passes.Lift.LftCopyGrammar.OldSource.old_bit _
+  | with_reducible exact Tile.Construction.Passes.Lift.LftCopyGrammar.OldSource.old_edge _
+  | with_reducible exact Tile.Construction.Passes.Lift.LftCopyGrammar.OldSource.old_routeKey _
+  | with_reducible exact Tile.Construction.Passes.Lift.LftCopyGrammar.OldSource.old_resetToken _
+  | with_reducible exact Tile.Construction.Passes.Lift.LftCopyGrammar.OldSource.old_nat _
+  | with_reducible apply @Tile.Construction.Passes.Lift.LftCopyGrammar.OldSource.old_ite
+  | (refine Tile.Construction.Passes.Lift.LftCopyGrammar.OldSource.old_cold _ ?_ ?_ <;>
+      simp [Tile.Construction.Passes.Lift.LftCopyGrammar.NoHot,
+        Tile.Construction.Passes.Lift.LftCopyGrammar.OldSource.NoR]))
 macro "old_source_tac" : tactic => `(tactic| repeat' old_source_step)
 
-private theorem old_scopedState (p : Parity) (s : State) :
+theorem old_scopedState (p : Parity) (s : State) :
     Old (Tile.Construction.Passes.Lift.Lft1Spelling.sourceStateName p s) := by
   dsimp only [Tile.Construction.Passes.Lift.Lft1Spelling.sourceStateName]
   old_source_tac
 
-private theorem old_transition (tr : Transition) : Old (transitionTuple tr) := by
+theorem old_transition (tr : Transition) : Old (transitionTuple tr) := by
   dsimp only [transitionTuple, Tile.Construction.Passes.Lift.Lft1Spelling.sourceStateName]
   old_source_tac
 
@@ -1529,14 +1509,11 @@ private theorem old_northBase (s : String) (hs : Old s) : Old (northBase s) := b
     (old_append (old_cold _ (by simp [NoHot]) (by simp [NoR])) hs)
     (old_cold _ (by simp [NoHot]) (by simp [NoR]))
 
-elab "old_field_step" : tactic => do
-  let t ← Lean.Elab.Tactic.getMainTarget
-  let s := t.consumeMData.appArg!
-  if s.isAppOf ``Tile.Construction.Passes.Lift.Lft1Spelling.sourceStateName then
-    Lean.Elab.Tactic.evalTactic (← `(tactic| exact old_scopedState _ _))
-  else if s.isAppOf ``Tile.Construction.Passes.Lift.Lft1Spelling.transitionTuple then
-    Lean.Elab.Tactic.evalTactic (← `(tactic| exact old_transition _))
-  else Lean.Elab.Tactic.evalTactic (← `(tactic| old_source_step))
+set_option hygiene false in
+macro "old_field_step" : tactic => `(tactic| first
+  | with_reducible exact Tile.Construction.Passes.Lift.LftCopyGrammar.OldSource.old_scopedState _ _
+  | with_reducible exact Tile.Construction.Passes.Lift.LftCopyGrammar.OldSource.old_transition _
+  | old_source_step)
 macro "old_field_tac" : tactic => `(tactic| repeat' old_field_step)
 
 private theorem old_north (g : NorthPort) : Old (northPortSpell g) := by

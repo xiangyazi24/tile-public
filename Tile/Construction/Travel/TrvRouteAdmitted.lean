@@ -146,17 +146,10 @@ def portHeads : List String :=
    "c43-r1-edge[lower,", "c43-r1-reset-west-in[", "c43-r1-edge[west,",
    "c43-r1-reset-arrive[", "c43-r1-reset-upper[", "c43-r1-edge[head,"]
 
-open Lean Elab Tactic Meta in
-elab "port_stem_step" : tactic => do
-  let t ← getMainTarget
-  let s := t.consumeMData.appArg!
-  let tac ←
-    if s.isAppOfArity ``HAppend.hAppend 6 || s.isAppOf ``String.append then
-      `(tactic| apply StemIn.append)
-    else if let .lit (.strVal _) := s.consumeMData then
-      `(tactic| exact StemIn.lit (by decide))
-    else throwError "not an original literal port head: {s}"
-  evalTactic tac
+set_option hygiene false in
+macro "port_stem_step" : tactic => `(tactic| first
+  | with_reducible_and_instances apply Tile.Construction.Family.OwnedCore.StemIn.append
+  | exact Tile.Construction.Family.OwnedCore.StemIn.lit (by decide))
 
 /-- Every nonlaunch keyed port spelling starts with one of the literal heads. -/
 theorem port_stem (p : Parity) (k : Key) (pi : Port) (hpi : pi ≠ .launch) :

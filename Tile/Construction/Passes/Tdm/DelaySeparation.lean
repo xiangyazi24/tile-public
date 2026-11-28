@@ -22,104 +22,86 @@ namespace DelayFields
 
 /-- A character property of the original serializer, with no replacement
 alphabet and no restriction on its state or numeric fields. -/
-private def NoM (s : String) : Prop := 'M' ∉ s.toList
+def NoM (s : String) : Prop := 'M' ∉ s.toList
 
-private theorem append {a b : String} (ha : NoM a) (hb : NoM b) : NoM (a ++ b) := by
+theorem append {a b : String} (ha : NoM a) (hb : NoM b) : NoM (a ++ b) := by
   simpa only [NoM, String.toList_append, List.mem_append, not_or] using And.intro ha hb
 
-private theorem decimal (n : Nat) : NoM (toString n) := by
+theorem decimal (n : Nat) : NoM (toString n) := by
   intro h
   have hd := Tile.Construction.Passes.Lift.SpellFaithful.digits_isDigit n 'M' (by simpa using h)
   exact (by decide : ('M' : Char).isDigit ≠ true) hd
 
-private theorem conditional (p : Prop) [Decidable p] {a b : String}
+theorem conditional (p : Prop) [Decidable p] {a b : String}
     (ha : NoM a) (hb : NoM b) : NoM (if p then a else b) := by
   split <;> assumption
 
-elab "tdm_delay_noM_step" : tactic => do
-  let t ← Lean.Elab.Tactic.getMainTarget
-  let s := t.consumeMData.appArg!
-  let tac ←
-    if s.isAppOfArity ``HAppend.hAppend 6 || s.isAppOf ``String.append then
-      `(tactic| apply append)
-    else if s.isAppOf ``ToString.toString then `(tactic| exact decimal _)
-    else if s.isAppOf ``ite then `(tactic| apply conditional)
-    else if s.hasFVar || s.hasMVar then throwError "tdm_delay_noM_step: symbolic field {s}"
-    else `(tactic| simp [NoM])
-  Lean.Elab.Tactic.evalTactic tac
+set_option hygiene false in
+macro "tdm_delay_noM_step" : tactic => `(tactic| first
+  | with_reducible_and_instances
+      apply Tile.Construction.Passes.Tdm.StationRegistration.DelayFields.append
+  | with_reducible exact Tile.Construction.Passes.Tdm.StationRegistration.DelayFields.decimal _
+  | with_reducible apply @Tile.Construction.Passes.Tdm.StationRegistration.DelayFields.conditional
+  | simp [Tile.Construction.Passes.Tdm.StationRegistration.DelayFields.NoM])
 
 macro "tdm_delay_noM" : tactic => `(tactic| repeat' tdm_delay_noM_step)
 
-private theorem state (s : Tile.Construction.Passes.Delay.Control.DState) :
+theorem state (s : Tile.Construction.Passes.Delay.Control.DState) :
     NoM (Tile.Construction.Passes.Delay.Control.stateName s) := by
   cases hv : s.val <;> dsimp only [Tile.Construction.Passes.Delay.Control.stateName] <;> rw [hv]
   all_goals dsimp only [Tile.Construction.Passes.Delay.Control.bitName]
   all_goals tdm_delay_noM
 
-private theorem parity (p : Tile.Construction.Passes.Delay.Control.Parity) :
+theorem parity (p : Tile.Construction.Passes.Delay.Control.Parity) :
     NoM (Tile.Construction.Passes.Delay.WestSpelling.paritySpell p) := by
   cases p <;> simp [Tile.Construction.Passes.Delay.WestSpelling.paritySpell, NoM]
 
-private theorem mode (mu : Tile.Construction.Passes.Delay.Control.Mode) :
+theorem mode (mu : Tile.Construction.Passes.Delay.Control.Mode) :
     NoM (Tile.Construction.Passes.Delay.WestSpelling.modeSpell mu) := by
   cases mu <;> simp [Tile.Construction.Passes.Delay.WestSpelling.modeSpell, NoM]
 
-private theorem bit (b : Bool) : NoM (Tile.Construction.Passes.Delay.WestSpelling.bitSpell b) := by
+theorem bit (b : Bool) : NoM (Tile.Construction.Passes.Delay.WestSpelling.bitSpell b) := by
   cases b <;> simp [Tile.Construction.Passes.Delay.WestSpelling.bitSpell, NoM]
 
-private theorem sourceState (p : Tile.Construction.Passes.Delay.Control.Parity)
+theorem sourceState (p : Tile.Construction.Passes.Delay.Control.Parity)
     (s : Tile.Construction.Passes.Delay.Control.DState) :
         NoM (Tile.Construction.Passes.Delay.Control.sourceStateName p s) := by
   rw [Tile.Construction.Passes.Delay.FieldGrammar.sourceStateName_eq]
   exact append (append (parity p) (by simp [NoM])) (state s)
 
-private theorem key (k : Tile.Construction.Passes.Delay.Control.DKey) :
+theorem key (k : Tile.Construction.Passes.Delay.Control.DKey) :
     NoM (Tile.Construction.Passes.Delay.WestSpelling.keySpell k) := by
   cases k <;> dsimp only [Tile.Construction.Passes.Delay.WestSpelling.keySpell]
   all_goals try dsimp only [Tile.Construction.Passes.Delay.WestSpelling.bitSpell]
   all_goals tdm_delay_noM
 
-elab "tdm_delay_scalar" : tactic => do
-  let t ← Lean.Elab.Tactic.getMainTarget
-  let s := t.consumeMData.appArg!
-  let tac ←
-    if s.isAppOf ``Tile.Construction.Passes.Delay.Control.stateName then `(tactic| exact state _)
-    else if s.isAppOf ``Tile.Construction.Passes.Delay.Control.sourceStateName then
-            `(tactic| exact sourceState _ _)
-    else if s.isAppOf ``Tile.Construction.Passes.Delay.StateView.stateName then
-      `(tactic| (change NoM (Tile.Construction.Passes.Delay.Control.stateName _); exact state _))
-    else if s.isAppOf ``Tile.Construction.Passes.Delay.WestSpelling.paritySpell then
-            `(tactic| exact parity _)
-    else if s.isAppOf ``Tile.Construction.Passes.Delay.WestSpelling.modeSpell then
-            `(tactic| exact mode _)
-    else if s.isAppOf ``Tile.Construction.Passes.Delay.WestSpelling.bitSpell then
-            `(tactic| exact bit _)
-    else if s.isAppOf ``Tile.Construction.Passes.Delay.WestSpelling.keySpell then
-            `(tactic| exact key _)
-    else `(tactic| tdm_delay_noM_step)
-  Lean.Elab.Tactic.evalTactic tac
+set_option hygiene false in
+macro "tdm_delay_scalar" : tactic => `(tactic| first
+  | with_reducible exact Tile.Construction.Passes.Tdm.StationRegistration.DelayFields.state _
+  | with_reducible
+      exact Tile.Construction.Passes.Tdm.StationRegistration.DelayFields.sourceState _ _
+  | with_reducible exact Tile.Construction.Passes.Tdm.StationRegistration.DelayFields.parity _
+  | with_reducible exact Tile.Construction.Passes.Tdm.StationRegistration.DelayFields.mode _
+  | with_reducible exact Tile.Construction.Passes.Tdm.StationRegistration.DelayFields.bit _
+  | with_reducible exact Tile.Construction.Passes.Tdm.StationRegistration.DelayFields.key _
+  | tdm_delay_noM_step)
 
 macro "tdm_delay_fields" : tactic => `(tactic| repeat' tdm_delay_scalar)
 
-private theorem transition (tr : Tile.Construction.Passes.Delay.Core.Transition) :
+theorem transition (tr : Tile.Construction.Passes.Delay.Core.Transition) :
     NoM (Tile.Construction.Passes.Delay.NorthSpelling.transitionTuple tr) := by
   dsimp only [Tile.Construction.Passes.Delay.NorthSpelling.transitionTuple]
   tdm_delay_fields
 
-private theorem store (e : Tile.Construction.Passes.Delay.Core.StoreEdge) :
+theorem store (e : Tile.Construction.Passes.Delay.Core.StoreEdge) :
     NoM (Tile.Construction.Passes.Delay.NorthSpelling.storeEdgeSpell e) := by
   cases e <;> simp [Tile.Construction.Passes.Delay.NorthSpelling.storeEdgeSpell, NoM]
 
-elab "tdm_delay_port_step" : tactic => do
-  let t ← Lean.Elab.Tactic.getMainTarget
-  let s := t.consumeMData.appArg!
-  let tac ←
-    if s.isAppOf ``Tile.Construction.Passes.Delay.NorthSpelling.transitionTuple then
-        `(tactic| exact transition _)
-    else if s.isAppOf ``Tile.Construction.Passes.Delay.NorthSpelling.storeEdgeSpell then
-            `(tactic| exact store _)
-    else `(tactic| tdm_delay_scalar)
-  Lean.Elab.Tactic.evalTactic tac
+set_option hygiene false in
+macro "tdm_delay_port_step" : tactic => `(tactic| first
+  | with_reducible exact Tile.Construction.Passes.Tdm.StationRegistration.DelayFields.transition _
+  | with_reducible exact Tile.Construction.Passes.Tdm.StationRegistration.DelayFields.store _
+  | tdm_delay_scalar)
 
 macro "tdm_delay_ports" : tactic => `(tactic| repeat' tdm_delay_port_step)
 

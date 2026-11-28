@@ -485,10 +485,10 @@ def NoT (s : String) : Prop := 'T' ∉ s.toList
 private instance (s : String) : Decidable (NoT s) :=
   inferInstanceAs (Decidable ('T' ∉ s.toList))
 
-private theorem noT_append {a b : String} (ha : NoT a) (hb : NoT b) : NoT (a ++ b) := by
+theorem noT_append {a b : String} (ha : NoT a) (hb : NoT b) : NoT (a ++ b) := by
   simpa only [NoT, String.toList_append, List.mem_append, not_or] using And.intro ha hb
 
-private theorem noT_ite (P : Prop) [Decidable P] {a b : String}
+theorem noT_ite (P : Prop) [Decidable P] {a b : String}
     (ha : NoT a) (hb : NoT b) : NoT (if P then a else b) := by
   split_ifs <;> assumption
 
@@ -503,91 +503,75 @@ theorem noT_bits (bs : List Bool) : NoT (Tile.Construction.Prefix.State.bitsCode
   | cons b bs ih =>
     cases b <;> exact noT_append (by decide) ih
 
-open Lean Elab Tactic Meta in
-elab "tdn_noT_step" : tactic => do
-  let target ← getMainTarget
-  let source := target.consumeMData.appArg!
-  let tac ←
-    if source.isAppOfArity ``HAppend.hAppend 6 || source.isAppOf ``String.append then
-      `(tactic| apply noT_append)
-    else if source.isAppOf ``ToString.toString then `(tactic| exact noT_nat _)
-    else if source.isAppOf ``ite then `(tactic| apply noT_ite)
-    else if let .lit (.strVal _) := source.consumeMData then
-      `(tactic| (unfold NoT; decide))
-    else if source.isAppOf ``Tile.Construction.Prefix.State.bitsCode then
-            `(tactic| exact
-        $(mkIdent
-        `Tile.Construction.Passes.Tdn.StationRegistration.NativeReceiver.SourceAlphabet.noT_bits) _)
-    else if source.isAppOf ``Tile.Construction.Prefix.State.sourceName then
-            `(tactic| exact
-        $(mkIdent
-        `Tile.Construction.Passes.Tdn.StationRegistration.NativeReceiver.SourceAlphabet.q6_name) _)
-    else if source.isAppOf ``Tile.Construction.Prefix.ProbeState.sourceName then
-            `(tactic| exact
-        $(mkIdent
-        `Tile.Construction.Passes.Tdn.StationRegistration.NativeReceiver.SourceAlphabet.probe_name)
-        _)
-    else if source.isAppOf ``Tile.Construction.Prefix.Spelling.paritySpell then
-            `(tactic| exact
-        $(mkIdent
-        `Tile.Construction.Passes.Tdn.StationRegistration.NativeReceiver.SourceAlphabet.q6_parity)
-        _)
-    else if source.isAppOf ``Tile.Construction.Prefix.Spelling.bitSpell then
-            `(tactic| exact
-        $(mkIdent
-        `Tile.Construction.Passes.Tdn.StationRegistration.NativeReceiver.SourceAlphabet.q6_bit) _)
-    else if source.isAppOf ``Tile.Construction.Prefix.Spelling.stateSpell then
-            `(tactic| exact
-        $(mkIdent
-        `Tile.Construction.Passes.Tdn.StationRegistration.NativeReceiver.SourceAlphabet.q6_state) _
-        _)
-    else if source.isAppOf ``Tile.Construction.Prefix.Spelling.transitionSpell then `(tactic| exact $(mkIdent `Tile.Construction.Passes.Tdn.StationRegistration.NativeReceiver.SourceAlphabet.q6_transition) _)
-    else if source.isAppOf ``Tile.Construction.Prefix.Spelling.storeEdgeSpell then
-            `(tactic| exact
-        $(mkIdent
-        `Tile.Construction.Passes.Tdn.StationRegistration.NativeReceiver.SourceAlphabet.q6_store) _)
-    else if source.isAppOf ``Tile.Construction.Prefix.Spelling.northPortSpell then
-            `(tactic| exact
-        $(mkIdent
-        `Tile.Construction.Passes.Tdn.StationRegistration.NativeReceiver.SourceAlphabet.q6_north) _)
-    else if source.isAppOf ``Tile.Construction.Prefix.Spelling.guidePortSpell then
-            `(tactic| exact
-        $(mkIdent
-        `Tile.Construction.Passes.Tdn.StationRegistration.NativeReceiver.SourceAlphabet.q6_guide) _
-        _ _)
-    else if source.isAppOf ``Tile.Construction.Prefix.Spelling.resetKeySpell then
-            `(tactic| exact
-        $(mkIdent
-        `Tile.Construction.Passes.Tdn.StationRegistration.NativeReceiver.SourceAlphabet.q6_reset) _)
-    else if source.isAppOf ``Tile.Construction.Prefix.ProbeReader.paritySpell then `(tactic| exact $(mkIdent `Tile.Construction.Passes.Tdn.StationRegistration.NativeReceiver.SourceAlphabet.probe_parity) _)
-    else if source.isAppOf ``Tile.Construction.Prefix.ProbeReader.bitSpell then
-            `(tactic| exact
-        $(mkIdent
-        `Tile.Construction.Passes.Tdn.StationRegistration.NativeReceiver.SourceAlphabet.probe_bit)
-        _)
-    else if source.isAppOf ``Tile.Construction.Prefix.ProbeReader.stateSpell then
-            `(tactic| exact
-        $(mkIdent
-        `Tile.Construction.Passes.Tdn.StationRegistration.NativeReceiver.SourceAlphabet.probe_state)
-        _ _)
-    else if source.isAppOf ``Tile.Construction.Prefix.ProbeReader.transitionSpell then `(tactic| exact $(mkIdent `Tile.Construction.Passes.Tdn.StationRegistration.NativeReceiver.SourceAlphabet.probe_transition) _)
-    else if source.isAppOf ``Tile.Construction.Prefix.ProbeReader.northPortSpell then
-            `(tactic| exact
-        $(mkIdent
-        `Tile.Construction.Passes.Tdn.StationRegistration.NativeReceiver.SourceAlphabet.probe_north)
-        _)
-    else if source.isAppOf ``Tile.Construction.Prefix.ProbeReader.guidePortSpell then
-            `(tactic| exact
-        $(mkIdent
-        `Tile.Construction.Passes.Tdn.StationRegistration.NativeReceiver.SourceAlphabet.probe_guide)
-        _ _ _)
-    else if source.isAppOf ``Tile.Construction.Prefix.ProbeReader.resetKeySpell then
-            `(tactic| exact
-        $(mkIdent
-        `Tile.Construction.Passes.Tdn.StationRegistration.NativeReceiver.SourceAlphabet.probe_reset)
-        _)
-    else throwError "original symbolic field needs a NoT theorem: {source}"
-  evalTactic tac
+set_option hygiene false in
+macro "tdn_noT_step" : tactic => `(tactic| first
+  | with_reducible_and_instances
+      apply
+        Tile.Construction.Passes.Tdn.StationRegistration.NativeReceiver.SourceAlphabet.noT_append
+  | with_reducible
+      exact Tile.Construction.Passes.Tdn.StationRegistration.NativeReceiver.SourceAlphabet.noT_nat _
+  | with_reducible
+      apply @Tile.Construction.Passes.Tdn.StationRegistration.NativeReceiver.SourceAlphabet.noT_ite
+  | with_reducible
+      exact
+        Tile.Construction.Passes.Tdn.StationRegistration.NativeReceiver.SourceAlphabet.noT_bits _
+  | with_reducible
+      exact Tile.Construction.Passes.Tdn.StationRegistration.NativeReceiver.SourceAlphabet.q6_name _
+  | with_reducible
+      exact
+        Tile.Construction.Passes.Tdn.StationRegistration.NativeReceiver.SourceAlphabet.probe_name _
+  | with_reducible
+      exact
+        Tile.Construction.Passes.Tdn.StationRegistration.NativeReceiver.SourceAlphabet.q6_parity _
+  | with_reducible
+      exact Tile.Construction.Passes.Tdn.StationRegistration.NativeReceiver.SourceAlphabet.q6_bit _
+  | with_reducible
+      exact
+        Tile.Construction.Passes.Tdn.StationRegistration.NativeReceiver.SourceAlphabet.q6_state _ _
+  | with_reducible
+      exact
+        Tile.Construction.Passes.Tdn.StationRegistration.NativeReceiver.SourceAlphabet.q6_transition
+          _
+  | with_reducible
+      exact
+        Tile.Construction.Passes.Tdn.StationRegistration.NativeReceiver.SourceAlphabet.q6_store _
+  | with_reducible
+      exact
+        Tile.Construction.Passes.Tdn.StationRegistration.NativeReceiver.SourceAlphabet.q6_north _
+  | with_reducible
+      exact
+        Tile.Construction.Passes.Tdn.StationRegistration.NativeReceiver.SourceAlphabet.q6_guide
+          _ _ _
+  | with_reducible
+      exact
+        Tile.Construction.Passes.Tdn.StationRegistration.NativeReceiver.SourceAlphabet.q6_reset _
+  | with_reducible
+      exact
+        Tile.Construction.Passes.Tdn.StationRegistration.NativeReceiver.SourceAlphabet.probe_parity
+          _
+  | with_reducible
+      exact
+        Tile.Construction.Passes.Tdn.StationRegistration.NativeReceiver.SourceAlphabet.probe_bit _
+  | with_reducible
+      exact
+        Tile.Construction.Passes.Tdn.StationRegistration.NativeReceiver.SourceAlphabet.probe_state
+          _ _
+  | with_reducible
+      exact
+        Tile.Construction.Passes.Tdn.StationRegistration.NativeReceiver.SourceAlphabet.probe_transition
+          _
+  | with_reducible
+      exact
+        Tile.Construction.Passes.Tdn.StationRegistration.NativeReceiver.SourceAlphabet.probe_north _
+  | with_reducible
+      exact
+        Tile.Construction.Passes.Tdn.StationRegistration.NativeReceiver.SourceAlphabet.probe_guide
+          _ _ _
+  | with_reducible
+      exact
+        Tile.Construction.Passes.Tdn.StationRegistration.NativeReceiver.SourceAlphabet.probe_reset _
+  | (unfold
+      Tile.Construction.Passes.Tdn.StationRegistration.NativeReceiver.SourceAlphabet.NoT; decide))
 
 theorem q6_name (s : Tile.Construction.Prefix.State.State) :
     NoT (Tile.Construction.Prefix.State.sourceName s) := by
@@ -598,18 +582,18 @@ theorem probe_name (s : Tile.Construction.Prefix.ProbeState.State) :
   cases s <;> dsimp only [Tile.Construction.Prefix.ProbeState.sourceName,
     Tile.Construction.Prefix.ProbeState.boolCode] <;> repeat tdn_noT_step
 
-private theorem q6_parity (p : Bool) : NoT (Tile.Construction.Prefix.Spelling.paritySpell p) := by
+theorem q6_parity (p : Bool) : NoT (Tile.Construction.Prefix.Spelling.paritySpell p) := by
   cases p <;> decide
-private theorem q6_bit (p : Bool) : NoT (Tile.Construction.Prefix.Spelling.bitSpell p) := by
+theorem q6_bit (p : Bool) : NoT (Tile.Construction.Prefix.Spelling.bitSpell p) := by
   cases p <;> decide
-private theorem q6_state (p : Bool) (s : Tile.Construction.Prefix.State.State) :
+theorem q6_state (p : Bool) (s : Tile.Construction.Prefix.State.State) :
     NoT (Tile.Construction.Prefix.Spelling.stateSpell p s) := by
   exact noT_append (noT_append (q6_parity p) (by decide)) (q6_name s)
-private theorem q6_transition (tr : Tile.Construction.Prefix.PrefixStructuralReader.Transition) :
+theorem q6_transition (tr : Tile.Construction.Prefix.PrefixStructuralReader.Transition) :
     NoT (Tile.Construction.Prefix.Spelling.transitionSpell tr) := by
   dsimp only [Tile.Construction.Prefix.Spelling.transitionSpell]
   repeat tdn_noT_step
-private theorem q6_store (e : Tile.Construction.Prefix.PrefixStructuralReader.StoreEdge) :
+theorem q6_store (e : Tile.Construction.Prefix.PrefixStructuralReader.StoreEdge) :
     NoT (Tile.Construction.Prefix.Spelling.storeEdgeSpell e) := by cases e <;> decide
 
 theorem q6_north (g : Tile.Construction.Prefix.PrefixStructuralReader.NorthPort) :
@@ -624,7 +608,7 @@ theorem q6_guide (p : Bool) (s : Tile.Construction.Prefix.State.State)
   cases g <;> dsimp only [Tile.Construction.Prefix.Spelling.guidePortSpell]
   all_goals repeat tdn_noT_step
 
-private theorem q6_reset (k : Tile.Construction.Prefix.PrefixStructuralReader.ResetKey) :
+theorem q6_reset (k : Tile.Construction.Prefix.PrefixStructuralReader.ResetKey) :
     NoT (Tile.Construction.Prefix.Spelling.resetKeySpell k) := by
   cases k <;> dsimp only [Tile.Construction.Prefix.Spelling.resetKeySpell]
   all_goals repeat tdn_noT_step
@@ -637,15 +621,15 @@ theorem q6_label (l : Tile.Construction.Prefix.PrefixStructuralReader.Label) :
     dsimp only [Tile.Construction.Prefix.Spelling.labelSpell]
     repeat tdn_noT_step
 
-private theorem probe_parity (p : Bool) : NoT (Tile.Construction.Prefix.ProbeReader.paritySpell
+theorem probe_parity (p : Bool) : NoT (Tile.Construction.Prefix.ProbeReader.paritySpell
     p) := by
   cases p <;> decide
-private theorem probe_bit (p : Bool) : NoT (Tile.Construction.Prefix.ProbeReader.bitSpell p) := by
+theorem probe_bit (p : Bool) : NoT (Tile.Construction.Prefix.ProbeReader.bitSpell p) := by
   cases p <;> decide
-private theorem probe_state (p : Bool) (s : Tile.Construction.Prefix.ProbeState.State) :
+theorem probe_state (p : Bool) (s : Tile.Construction.Prefix.ProbeState.State) :
     NoT (Tile.Construction.Prefix.ProbeReader.stateSpell p s) := by
   exact noT_append (noT_append (probe_parity p) (by decide)) (probe_name s)
-private theorem probe_transition (tr : Tile.Construction.Prefix.ProbeReader.Transition) :
+theorem probe_transition (tr : Tile.Construction.Prefix.ProbeReader.Transition) :
     NoT (Tile.Construction.Prefix.ProbeReader.transitionSpell tr) := by
   dsimp only [Tile.Construction.Prefix.ProbeReader.transitionSpell]
   repeat tdn_noT_step
@@ -663,7 +647,7 @@ theorem probe_guide (p : Bool) (s : Tile.Construction.Prefix.ProbeState.State)
   cases g <;> dsimp only [Tile.Construction.Prefix.ProbeReader.guidePortSpell]
   all_goals repeat tdn_noT_step
 
-private theorem probe_reset (k : Tile.Construction.Prefix.ProbeReader.ResetKey) :
+theorem probe_reset (k : Tile.Construction.Prefix.ProbeReader.ResetKey) :
     NoT (Tile.Construction.Prefix.ProbeReader.resetKeySpell k) := by
   cases k <;> dsimp only [Tile.Construction.Prefix.ProbeReader.resetKeySpell]
   all_goals repeat tdn_noT_step

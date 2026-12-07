@@ -1,5 +1,7 @@
 # Temperature-1 Tile Self-Assembly in Lean 4
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24917184.svg)](https://doi.org/10.5281/zenodo.24917184)
+
 This repository is a machine-checked formalization, in Lean 4 with Mathlib, of the main results of
 three papers on the abstract Tile Assembly Model (aTAM) and the two-handed model (2HAM) at
 temperature 1. It has about 1,000,000 lines of Lean in about 3,080 modules. The papers are:
@@ -178,7 +180,7 @@ repository.
 
 ## Citation
 
-To cite this formalization, use the BibTeX entry below or the "Cite this repository" button on the GitHub page (from [`CITATION.cff`](CITATION.cff)).
+To cite this formalization, use the BibTeX entry below or the "Cite this repository" button on the GitHub page (from [`CITATION.cff`](CITATION.cff)). The DOI is the concept DOI of the Zenodo archive: it always resolves to the latest release. Each release also has its own version DOI, listed on the [Zenodo page](https://doi.org/10.5281/zenodo.24917184); cite that one when a result must be tied to an exact version.
 
 ```bibtex
 @software{huang2026tile,
@@ -187,6 +189,7 @@ To cite this formalization, use the BibTeX entry below or the "Cite this reposit
   year      = {2026},
   version   = {0.4.1},
   publisher = {Zenodo},
+  doi       = {10.5281/zenodo.24917184},
   url       = {https://github.com/xiangyazi24/tile-public}
 }
 ```

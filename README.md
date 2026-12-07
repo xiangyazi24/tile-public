@@ -1,8 +1,8 @@
-# Tile: a Lean 4 formalization of three papers on temperature-1 tile self-assembly
+# Temperature-1 Tile Self-Assembly in Lean 4
 
 This repository is a machine-checked formalization, in Lean 4 with Mathlib, of the main results of
 three papers on the abstract Tile Assembly Model (aTAM) and the two-handed model (2HAM) at
-temperature 1:
+temperature 1. It has about 1,000,000 lines of Lean in about 3,080 modules. The papers are:
 
 - **[MPSTWW14]** P.-E. Meunier, M. J. Patitz, S. M. Summers, G. Theyssier, A. Winslow, D. Woods,
   *Intrinsic universality in tile self-assembly requires cooperation*, SODA 2014
@@ -154,18 +154,26 @@ repository.
   files in that directory and the file headers.
 - Simulator `sim/`: MIT License (`sim/LICENSE`).
 
-## How to cite
+## Citation
+
+To cite this formalization, use the BibTeX entry below or the "Cite this repository" button on the GitHub page (from [`CITATION.cff`](CITATION.cff)).
 
 ```bibtex
-@misc{huang2026tile,
-  author       = {Xiang Huang},
-  title        = {Tile: A {Lean} 4 Formalization of Temperature-1 Tile Self-Assembly
-                  ({MPSTWW14}, {MW17}, {MRW20})},
-  year         = {2026},
-  howpublished = {\url{https://github.com/xiangyazi24/tile-public}},
-  note         = {Lean 4 and Mathlib formalization}
+@software{huang2026tile,
+  author    = {Huang, Xiang},
+  title     = {Temperature-1 Tile Self-Assembly in {Lean}~4},
+  year      = {2026},
+  version   = {0.4.1},
+  publisher = {Zenodo},
+  url       = {https://github.com/xiangyazi24/tile-public}
 }
+```
 
+## References
+
+The three formalized papers:
+
+```bibtex
 @inproceedings{MPSTWW14,
   author    = {Pierre-{\'E}tienne Meunier and Matthew J. Patitz and Scott M. Summers and
                Guillaume Theyssier and Andrew Winslow and Damien Woods},

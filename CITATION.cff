@@ -1,0 +1,70 @@
+cff-version: 1.2.0
+message: "If you use this library, please cite it as below."
+type: software
+title: "Temperature-1 Tile Self-Assembly in Lean 4"
+abstract: >-
+  A Lean 4 formalization, with Mathlib, of the main results of three papers on the
+  abstract Tile Assembly Model and the two-handed model at temperature 1: the
+  impossibility of intrinsic universality without cooperation (Meunier, Patitz,
+  Summers, Theyssier, Winslow, Woods), the failure of intrinsic universality and of
+  bounded Turing machine simulation for the non-cooperative model (Meunier, Woods),
+  and the program-size complexity of self-assembled paths (Meunier, Regnault, Woods).
+  Where a printed statement is false or ill-formed, the repository proves a corrected
+  statement and, where possible, a counterexample to the printed one. The headline
+  theorems depend only on the axioms propext, Classical.choice and Quot.sound.
+authors:
+  - family-names: Huang
+    given-names: Xiang
+    affiliation: "University of Illinois Springfield"
+repository-code: "https://github.com/xiangyazi24/tile-public"
+url: "https://github.com/xiangyazi24/tile-public"
+license: Apache-2.0
+version: 0.4.1
+date-released: 2026-12-07
+keywords:
+  - Lean 4
+  - formal verification
+  - tile self-assembly
+  - abstract Tile Assembly Model
+  - intrinsic universality
+references:
+  - type: conference-paper
+    title: "Intrinsic universality in tile self-assembly requires cooperation"
+    authors:
+      - family-names: Meunier
+        given-names: Pierre-Étienne
+      - family-names: Patitz
+        given-names: Matthew J.
+      - family-names: Summers
+        given-names: Scott M.
+      - family-names: Theyssier
+        given-names: Guillaume
+      - family-names: Winslow
+        given-names: Andrew
+      - family-names: Woods
+        given-names: Damien
+    collection-title: "Proceedings of SODA 2014"
+    year: 2014
+    doi: 10.1137/1.9781611973402.56
+  - type: conference-paper
+    title: "The non-cooperative tile assembly model is not intrinsically universal or capable of bounded Turing machine simulation"
+    authors:
+      - family-names: Meunier
+        given-names: Pierre-Étienne
+      - family-names: Woods
+        given-names: Damien
+    collection-title: "Proceedings of STOC 2017"
+    year: 2017
+    doi: 10.1145/3055399.3055446
+  - type: conference-paper
+    title: "The program-size complexity of self-assembled paths"
+    authors:
+      - family-names: Meunier
+        given-names: Pierre-Étienne
+      - family-names: Regnault
+        given-names: Damien
+      - family-names: Woods
+        given-names: Damien
+    collection-title: "Proceedings of STOC 2020"
+    year: 2020
+    doi: 10.1145/3357713.3384263

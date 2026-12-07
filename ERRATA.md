@@ -3,8 +3,8 @@
 This file lists the errors found in the three papers formalized in this repository, and the
 corrections that the repository proves. Every item names the Lean declarations that prove the
 corrected statement, refute the printed one, or carry the replacement argument; all of them are in
-the import closure of the default target `Tile`. Items without such a declaration (typographical
-slips, and readings that remain open) are not listed.
+the import closure of the default target `Tile`. Items without such a declaration, such as typographical
+slips, are not listed.
 
 Each item gives the printed claim with its location, what is wrong, the corrected statement, and the
 Lean declarations. The tag says what kind of item it is:
